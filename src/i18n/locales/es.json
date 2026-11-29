@@ -394,6 +394,7 @@
     "invalid": "ESE QR NO ES DE UNA SALA"
   },
   "room": {
+    "updateRequired": "HAY UNA VERSIÓN NUEVA: RECARGA LA PÁGINA PARA UNIRTE A ESTA SALA",
     "players": "JUGADORES",
     "invite": "INVITAR",
     "scanToJoin": "ESCANEA EL QR O ENTRA CON EL CÓDIGO",

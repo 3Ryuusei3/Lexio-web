@@ -18,6 +18,7 @@ import {
 } from "../services/rankingCache";
 import { onScoreAdded } from "../realtime/scoresRealtime";
 
+import type { GameModeId } from "../modes/types";
 import arrowLeft from "../assets/arrow-left.svg";
 import arrowRight from "../assets/arrow-right.svg";
 
@@ -41,6 +42,8 @@ interface TopScoresProps {
   }) => void;
   /** Data not there yet (daily challenge loading): "loading" in the box */
   loading?: boolean;
+  /** Game mode whose ranking is shown */
+  mode?: GameModeId;
 }
 
 export default function TopScores({
@@ -51,6 +54,7 @@ export default function TopScores({
   ownGame,
   onOwnPlacement,
   loading = false,
+  mode = "infinite",
 }: TopScoresProps) {
   const { t, i18n } = useTranslation();
   const { highestScore } = useGameStore();
@@ -60,7 +64,7 @@ export default function TopScores({
   const useCache = !ownGame && !highlightCode;
   const cached =
     useCache && !isDailyDifficulty(difficulty)
-      ? cachedDifficultyRanking(difficulty, i18n.language)
+      ? cachedDifficultyRanking(difficulty, i18n.language, mode)
       : undefined;
   const [allTimeScores, setAllTimeScores] = useState<TopScore[]>(
     cached?.allTime ?? [],
@@ -91,6 +95,7 @@ export default function TopScores({
         const ranking = await fetchDifficultyRanking(
           difficulty,
           currentLanguage,
+          mode,
         );
         setAllTimeScores(ranking.allTime);
         setWeeklyScores(ranking.weekly);
@@ -117,12 +122,12 @@ export default function TopScores({
         challengeNumber ? (cachedDailyRanking(challengeNumber) ?? []) : [],
       );
     } else {
-      const known = cachedDifficultyRanking(difficulty, i18n.language);
+      const known = cachedDifficultyRanking(difficulty, i18n.language, mode);
       setAllTimeScores(known?.allTime ?? []);
       setWeeklyScores(known?.weekly ?? []);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [difficulty, i18n.language, isDaily, challengeNumber]);
+  }, [difficulty, i18n.language, isDaily, challengeNumber, mode]);
 
   useEffect(() => {
     fetchScores();
@@ -133,7 +138,9 @@ export default function TopScores({
       const relevant =
         isDaily && challengeNumber
           ? p.challenge_number === challengeNumber
-          : p.difficulty === difficulty && p.language === i18n.language;
+          : (p.mode ?? "infinite") === mode &&
+            p.difficulty === difficulty &&
+            p.language === i18n.language;
       if (!relevant) return;
       if (debounce) clearTimeout(debounce);
       debounce = setTimeout(fetchScores, 500);
@@ -151,6 +158,7 @@ export default function TopScores({
     isDaily,
     challengeNumber,
     highlightCode,
+    mode,
   ]);
 
   // The host saves the final score a moment after everyone reaches the end

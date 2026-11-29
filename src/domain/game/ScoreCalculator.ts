@@ -41,8 +41,8 @@ export class ScoreCalculator {
   /**
    * Calcula los puntos objetivo (meta) para pasar el nivel
    */
-  calculateGoalPoints(levelPoints: number): number {
-    return Math.ceil(levelPoints * 0.45);
+  calculateGoalPoints(levelPoints: number, objectivePct: number = 45): number {
+    return Math.ceil((levelPoints * objectivePct) / 100);
   }
 
   /**
@@ -67,10 +67,14 @@ export class ScoreCalculator {
   /**
    * Calcula estadísticas completas del nivel
    */
-  calculateLevelStats(possibleWords: string[], correctWords: string[]) {
+  calculateLevelStats(
+    possibleWords: string[],
+    correctWords: string[],
+    objectivePct?: number,
+  ) {
     const levelPoints = this.calculateLevelPoints(possibleWords);
     const currentPoints = this.calculateCorrectWordsPoints(correctWords);
-    const goalPoints = this.calculateGoalPoints(levelPoints);
+    const goalPoints = this.calculateGoalPoints(levelPoints, objectivePct);
     const completionPercentage = this.calculateCompletionPercentage(currentPoints, levelPoints);
 
     return {

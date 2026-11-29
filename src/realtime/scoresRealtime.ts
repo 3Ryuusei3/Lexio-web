@@ -8,6 +8,8 @@ import type { RealtimeChannel } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
 
 export interface ScoreAddedPayload {
+  /** Run modes (BABEL…); absent for infinite / daily scores */
+  mode?: string | null;
   difficulty: string | null;
   language: string | null;
   challenge_number: number | null;
@@ -30,6 +32,10 @@ export function onScoreAdded(listener: Listener): () => void {
     channel = supabase
       .channel("scores", { config: { broadcast: { self: false } } })
       .on("broadcast", { event: "score_added" }, ({ payload }) => {
+        listeners.forEach((l) => l(payload as ScoreAddedPayload));
+      })
+      // Run modes' scores (table run_scores); older apps don't listen to it
+      .on("broadcast", { event: "run_score_added" }, ({ payload }) => {
         listeners.forEach((l) => l(payload as ScoreAddedPayload));
       })
       .subscribe();

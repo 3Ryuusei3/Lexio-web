@@ -1,5 +1,7 @@
 import { PostgrestError } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
+import { SUPPORTED_MODES } from "../modes";
+import type { GameModeId } from "../modes/types";
 
 export type DbResponse<T> = {
   data: T | null;
@@ -45,18 +47,33 @@ export async function createRoomWithHost(
   hostName: string,
   difficulty: string,
   roomName?: string,
+  gameMode: GameModeId = "infinite",
 ): Promise<DbResponse<{ room: RoomRow; host: RoomPlayerRow }>> {
   const base = { p_code: code, p_host_name: hostName, p_difficulty: difficulty };
-  let { data, error } = roomName
-    ? await supabase.rpc("create_room_with_host", {
-        ...base,
-        p_room_name: roomName,
-      })
-    : await supabase.rpc("create_room_with_host", base);
+  // Other modes need the 20261130120000_game_modes migration (5 arguments);
+  // infinite rooms are created exactly as before
+  let { data, error } =
+    gameMode !== "infinite"
+      ? await supabase.rpc("create_room_with_host", {
+          ...base,
+          p_room_name: roomName ?? "",
+          p_game_mode: gameMode,
+        })
+      : roomName
+        ? await supabase.rpc("create_room_with_host", {
+            ...base,
+            p_room_name: roomName,
+          })
+        : await supabase.rpc("create_room_with_host", base);
 
   // Database without the 20261125120000_room_group_name migration yet: the
   // 4-argument function doesn't exist -> create it the old way (host name)
-  if (error && roomName && error.code === "PGRST202") {
+  if (
+    error &&
+    roomName &&
+    gameMode === "infinite" &&
+    error.code === "PGRST202"
+  ) {
     ({ data, error } = await supabase.rpc("create_room_with_host", base));
   }
 
@@ -91,14 +108,25 @@ export async function createRoomWithHost(
   };
 }
 
+/** The room is of a mode this version of the app can't play */
+export const UPDATE_REQUIRED = "update_required";
+
 export async function joinRoomAsPlayer(
   code: string,
   playerName: string,
 ): Promise<DbResponse<{ room: RoomRow; player: RoomPlayerRow }>> {
-  const { data, error } = await supabase.rpc("join_room_as_player", {
-    p_code: code,
-    p_player_name: playerName,
+  const base = { p_code: code, p_player_name: playerName };
+  // Tells the server which modes this app knows (rooms of other modes answer
+  // "update_required")
+  let { data, error } = await supabase.rpc("join_room_as_player", {
+    ...base,
+    p_supported_modes: SUPPORTED_MODES,
   });
+
+  // Database without the game_modes migration yet: join the old way
+  if (error && error.code === "PGRST202") {
+    ({ data, error } = await supabase.rpc("join_room_as_player", base));
+  }
 
   if (error) return { data: null, error };
 

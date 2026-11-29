@@ -1,7 +1,9 @@
 import { useState } from "react";
 
 import useGameStore from "../store/useGameStore";
-import { joinRoomAsPlayer } from "../services/multiplayer";
+import i18n from "i18next";
+
+import { joinRoomAsPlayer, UPDATE_REQUIRED } from "../services/multiplayer";
 import { saveRoomSession, unmarkRoomLeft } from "../realtime/roomSession";
 
 /**
@@ -19,7 +21,11 @@ export default function useJoinRoom() {
     try {
       const { data, error } = await joinRoomAsPlayer(code, name);
       if (error || !data) {
-        setJoinError(error?.message || "No se puede acceder a la sala");
+        setJoinError(
+          error?.message?.includes(UPDATE_REQUIRED)
+            ? i18n.t("room.updateRequired")
+            : error?.message || "No se puede acceder a la sala",
+        );
         return false;
       }
       const s = useGameStore.getState();

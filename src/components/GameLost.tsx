@@ -26,7 +26,7 @@ import useRealtimeConnection from "../hooks/useRealtimeConnection";
 import useRoomManager from "../hooks/useRoomManager";
 
 import gameOverSound from "../assets/gameover.mp3";
-import { START_TIME } from "../constant";
+import { getMode } from "../modes";
 import { showToast } from "../atoms/Toast";
 import { saveRoomSession } from "../realtime/roomSession";
 import { countLetters, canFormWord } from "../utils";
@@ -147,7 +147,7 @@ export default function GameLost() {
       still: false,
       mirrored: false,
     });
-    setGameTime(START_TIME);
+    setGameTime(getMode(useGameStore.getState().gameMode).startTime);
     setNumberOfPerfectRounds(0);
     setNumberOfRounds(0);
     setLevelsToAdvance(0);

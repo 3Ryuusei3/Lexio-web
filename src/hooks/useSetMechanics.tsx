@@ -1,38 +1,18 @@
 import { useEffect } from "react";
 
 import useGameStore from "../store/useGameStore";
-
-import { calculateProbability } from "../utils";
-
-import { LEVEL_RANGES } from "../constant";
+import { useLevelConfig } from "../modes";
 
 import Mechanics from "../types/Mechanics";
 
-type MechanicsType = keyof typeof LEVEL_RANGES;
-
-const calculateMechanicsProbability = (
-  level: number,
-  difficultyType: MechanicsType,
-) => {
-  const range = LEVEL_RANGES[difficultyType];
-  return calculateProbability(level, {
-    START: {
-      LEVEL: range.START,
-      PERCENTAGE: 0,
-    },
-    END: {
-      LEVEL: range.END,
-      PERCENTAGE: 100,
-    },
-  });
-};
-
+/** Draws this level's challenges from the active mode's chances */
 const useSetMechanics = (
   gameMechanics: Mechanics,
   level: number,
   shouldGenerate: boolean = true,
 ) => {
   const setGameMechanics = useGameStore((state) => state.setGameMechanics);
+  const { mechanicChances } = useLevelConfig(level);
 
   useEffect(() => {
     // No generar mecánicas si no se debe (ej: daily challenge)
@@ -40,21 +20,15 @@ const useSetMechanics = (
       return;
     }
 
-    const difficulties: MechanicsType[] = [
-      "DARK_LETTER",
-      "FAKE_LETTER",
-      "HIDDEN_LETTER",
-      "FIRST_LETTER",
-      "STILL_LETTER",
-      "MIRRORED_LETTER",
-    ];
-    const newMechanics = difficulties.reduce((acc, type) => {
-      const probability = calculateMechanicsProbability(level, type);
+    const newMechanics = (
+      Object.keys(mechanicChances) as (keyof Mechanics)[]
+    ).reduce((acc, key) => {
       const random = Math.floor(Math.random() * 100);
-      const key = type.split("_")[0].toLowerCase() as keyof Mechanics;
-      return { ...acc, [key]: random < probability };
+      return { ...acc, [key]: random < mechanicChances[key] };
     }, {} as Mechanics);
     setGameMechanics({ ...gameMechanics, ...newMechanics });
+    // Drawn once per screen (as before), when it applies
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shouldGenerate]);
 };
 

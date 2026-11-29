@@ -1,6 +1,6 @@
 import Word from "../types/Word";
 
-import { LEVELS_TO_ADVANCE, THRESHHOLD  } from "../constant";
+import { LEVELS_TO_ADVANCE } from "../constant";
 
 const generateRandomRoomCode = () =>{
   const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
@@ -15,14 +15,6 @@ const generateRandomRoomCode = () =>{
 const isValidPlayerName = (name: string) => {
   return name.length >= 3 && name.length <= 10;
 }
-
-const calculateLevelsToAdvance = (completionPercentage: number): number => {
-  if (completionPercentage === THRESHHOLD.FIVE_STAR) return LEVELS_TO_ADVANCE.FIVE_STAR;
-  if (completionPercentage >= THRESHHOLD.THREE_STAR) return LEVELS_TO_ADVANCE.THREE_STAR;
-  if (completionPercentage >= THRESHHOLD.TWO_STAR) return LEVELS_TO_ADVANCE.TWO_STAR;
-  if (completionPercentage >= THRESHHOLD.ONE_STAR) return LEVELS_TO_ADVANCE.ONE_STAR;
-  return 0;
-};
 
 const calculateProbability = (
   level: number,
@@ -111,7 +103,6 @@ const canFormWord = (wordCount: any, lettersCount: any): boolean => {
 export {
   generateRandomRoomCode,
   isValidPlayerName,
-  calculateLevelsToAdvance,
   calculateProbability,
   getMostCommonLetter,
   getThisWeekDateRange,

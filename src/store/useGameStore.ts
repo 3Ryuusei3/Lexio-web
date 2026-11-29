@@ -6,6 +6,7 @@ import Role from "../types/Role";
 import Word from "../types/Word";
 import Mechanics from "../types/Mechanics";
 import Difficulty from "../types/Difficulty";
+import type { GameModeId } from "../modes/types";
 
 import { START_TIME } from "../constant";
 import { isMobileUserAgent } from "../utils/mobileUserAgent";
@@ -51,6 +52,9 @@ interface GameState {
   setGameMechanics: (difficulty: Mechanics) => void;
   gameDifficulty: Difficulty;
   setGameDifficulty: (difficulty: Difficulty) => void;
+  /** Game mode (rules). The daily challenge is still the difficulty "daily". */
+  gameMode: GameModeId;
+  setGameMode: (mode: GameModeId) => void;
   numberOfRounds: number;
   setNumberOfRounds: (rounds: number | ((prev: number) => number)) => void;
   numberOfPerfectRounds: number;
@@ -91,6 +95,8 @@ interface GameState {
 }
 
 const VALID_DIFFICULTIES: Difficulty[] = ["easy", "medium", "hard", "daily"];
+// Modes that can be chosen and remembered (kept in step with src/modes)
+const VALID_GAME_MODES: GameModeId[] = ["infinite"];
 
 const useGameStore = create<GameState>()(
   persist(
@@ -152,6 +158,8 @@ const useGameStore = create<GameState>()(
       setGameMechanics: (difficulty) => set({ gameMechanics: difficulty }),
       gameDifficulty: "medium",
       setGameDifficulty: (difficulty) => set({ gameDifficulty: difficulty }),
+      gameMode: "infinite",
+      setGameMode: (gameMode) => set({ gameMode }),
       numberOfRounds: 0,
       setNumberOfRounds: (rounds) =>
         set((state) => ({
@@ -206,10 +214,12 @@ const useGameStore = create<GameState>()(
       storage: createJSONStorage(() => localStorage),
       // v1: phones that already played get the sound off once (it used to
       // be on, with no way to turn it off on a phone)
-      version: 1,
+      // v2: game modes (everyone who played before was in infinite)
+      version: 2,
       migrate: (persisted, version) => {
         const state = (persisted ?? {}) as Partial<GameState>;
         if (version < 1 && isMobileUserAgent()) state.volume = 0;
+        if (version < 2) state.gameMode = "infinite";
         return state as GameState;
       },
       // Saved state from older versions may hold a difficulty that no longer
@@ -219,12 +229,16 @@ const useGameStore = create<GameState>()(
         if (!VALID_DIFFICULTIES.includes(state.gameDifficulty as Difficulty)) {
           delete state.gameDifficulty;
         }
+        if (!VALID_GAME_MODES.includes(state.gameMode as GameModeId)) {
+          delete state.gameMode;
+        }
         return { ...current, ...state };
       },
       partialize: (state) => ({
         playerName: state.playerName,
         volume: state.volume,
         gameDifficulty: state.gameDifficulty,
+        gameMode: state.gameMode,
         // Remembered choice; also survives a reload of the host mid-game
         hostPlays: state.hostPlays,
         groupName: state.groupName,

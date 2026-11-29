@@ -11,7 +11,7 @@ import {
 import { clearRoomSession } from "../realtime/roomSession";
 import { countLetters, canFormWord } from "../utils";
 import { showToast } from "../atoms/Toast";
-import { START_TIME } from "../constant";
+import { getMode } from "../modes";
 import Difficulty from "../types/Difficulty";
 import Word from "../types/Word";
 
@@ -47,7 +47,7 @@ export function resetProgress() {
     still: false,
     mirrored: false,
   });
-  s.setGameTime(START_TIME);
+  s.setGameTime(getMode(s.gameMode).startTime);
   s.setNumberOfPerfectRounds(0);
   s.setNumberOfRounds(0);
   s.setLevelsToAdvance(0);

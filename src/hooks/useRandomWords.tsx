@@ -6,7 +6,8 @@ import useLanguageWords from "./useLanguageWords";
 
 import Difficulty from "../types/Difficulty";
 
-import { EARLY_LEVELS, getLanguageConstants } from "../constant";
+import { getLanguageConstants } from "../constant";
+import { useLevelConfig } from "../modes";
 
 const getRandomWord = (words: string[]) => {
   return words[Math.floor(Math.random() * words.length)];
@@ -66,6 +67,7 @@ const useRandomWords = (
     role,
   } = useGameStore();
   const { words, easyWords } = useLanguageWords(difficulty);
+  const { board } = useLevelConfig(level);
 
   useEffect(() => {
     if (words && words.length > 0) {
@@ -85,7 +87,8 @@ const useRandomWords = (
         const word = dailyChallengeWord;
         const wordCount = countLetters(word);
         const filteredWords = words.filter(
-          (w) => w.length >= 4 && w.length <= 9,
+          (w) =>
+            w.length >= board.wordLength[0] && w.length <= board.wordLength[1],
         );
         const possibleWordsList = filteredWords.filter((w) =>
           canFormWord(countLetters(w), wordCount),
@@ -101,12 +104,11 @@ const useRandomWords = (
         return;
       }
 
-      // Lógica normal para dificultades estándar
-      const { WORD_LEVEL_RANGES, RARE_LETTERS } = getLanguageConstants(
-        i18n.language,
-      );
+      // Board of this level, as the mode's BoardSpec says
+      const { RARE_LETTERS } = getLanguageConstants(i18n.language);
+      const [minLength, maxLength] = board.wordLength;
       const filteredWords = words.filter(
-        (word) => word.length >= 4 && word.length <= 9,
+        (word) => word.length >= minLength && word.length <= maxLength,
       );
       const availableWords = filterUsedWords(
         filteredWords,
@@ -120,36 +122,28 @@ const useRandomWords = (
         w.split("").filter((l) => RARE_LETTERS.includes(l)).length;
 
       // Board words allowed at this level (letters and length)
+      const { letterRule, strict: strictRule } = board;
       const fitsLevel = (w: string, strict: boolean): boolean => {
         const upper = w.toUpperCase();
         if (
-          level >= WORD_LEVEL_RANGES.START.MIN &&
-          level <= WORD_LEVEL_RANGES.START.MAX &&
-          !hasLetterCombination(upper, WORD_LEVEL_RANGES.START.LETTERS)
+          letterRule?.combos &&
+          !hasLetterCombination(upper, letterRule.combos)
         )
           return false;
-        if (
-          level >= WORD_LEVEL_RANGES.MID.MIN &&
-          level <= WORD_LEVEL_RANGES.MID.MAX &&
-          !hasAnyLetter(upper, WORD_LEVEL_RANGES.MID.LETTERS)
-        )
+        if (letterRule?.anyOf && !hasAnyLetter(upper, letterRule.anyOf))
           return false;
         if (!strict) return true;
-        if (level <= EARLY_LEVELS.WARMUP.MAX) {
-          return (
-            w.length >= EARLY_LEVELS.WARMUP.MIN_LEN &&
-            w.length <= EARLY_LEVELS.WARMUP.MAX_LEN &&
-            rareCount(w) === 0 &&
-            // The board word itself a common one too
-            easySet.has(w)
-          );
-        }
-        if (level <= EARLY_LEVELS.EARLY.MAX) {
-          return (
-            w.length <= EARLY_LEVELS.EARLY.MAX_LEN &&
-            rareCount(w) <= EARLY_LEVELS.EARLY.MAX_RARE
-          );
-        }
+        if (strictRule.minLen !== undefined && w.length < strictRule.minLen)
+          return false;
+        if (strictRule.maxLen !== undefined && w.length > strictRule.maxLen)
+          return false;
+        if (
+          strictRule.maxRare !== undefined &&
+          rareCount(w) > strictRule.maxRare
+        )
+          return false;
+        // The board word itself a common one too
+        if (strictRule.baseMustBeEasy && !easySet.has(w)) return false;
         return true;
       };
 
@@ -161,13 +155,15 @@ const useRandomWords = (
           (w, i) => w.length <= base.length && canFormWord(wordCounts[i], count),
         );
       };
-      // 12–22 words to find; in the warm-up most of them common ones
+      // Words to find within the range; maybe most of them common ones
+      const [minCount, maxCount] = board.wordCount;
+      const minEasyShare = board.minEasyShare;
       const isGoodBoard = (list: string[], checkEasy: boolean) => {
-        if (list.length < 12 || list.length > 22) return false;
-        if (!checkEasy) return true;
+        if (list.length < minCount || list.length > maxCount) return false;
+        if (!checkEasy || minEasyShare === null) return true;
         const easyShare =
           list.filter((w) => easySet.has(w)).length / list.length;
-        return easyShare >= EARLY_LEVELS.WARMUP.MIN_EASY_SHARE;
+        return easyShare >= minEasyShare;
       };
 
       const pick = (
@@ -186,10 +182,10 @@ const useRandomWords = (
       // Strictest first; if nothing fits, relax step by step (never stuck)
       const strict = wordsToUse.filter((w) => fitsLevel(w, true));
       const loose = wordsToUse.filter((w) => fitsLevel(w, false));
-      const isWarmup = level <= EARLY_LEVELS.WARMUP.MAX;
+      const checksEasy = minEasyShare !== null;
       const chosen =
-        pick(strict, isWarmup, 120) ??
-        (isWarmup ? pick(strict, false, 60) : null) ??
+        pick(strict, checksEasy, 120) ??
+        (checksEasy ? pick(strict, false, 60) : null) ??
         pick(loose.length ? loose : wordsToUse, false, 100);
 
       let word: string;
@@ -214,6 +210,7 @@ const useRandomWords = (
     words,
     easyWords,
     level,
+    board,
     setRandomWord,
     setPossibleWords,
     setHiddenLetterIndex,

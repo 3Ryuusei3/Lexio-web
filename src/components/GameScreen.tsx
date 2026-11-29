@@ -11,16 +11,12 @@ import useRealtimeConnection from "../hooks/useRealtimeConnection";
 import useGameEngine from "../hooks/useGameEngine";
 
 import useGameStore from "../store/useGameStore";
+import { useActiveMode, useLevelConfig } from "../modes";
 
-import { calculateProbability } from "../utils";
 import { insertScoreWithNextId } from "../services/rooms";
 import { saveDailyChallengeScore } from "../services/dailyChallenge";
 
-import {
-  RUNNING_OUT_OF_TIME_PERCENTAGE,
-  SHOW_LETTERS_RANGE,
-  SHUFFLE_INTERVAL,
-} from "../constant";
+import { RUNNING_OUT_OF_TIME_PERCENTAGE } from "../constant";
 
 import hitSound from "../assets/hit.mp3";
 import goalSound from "../assets/goal.mp3";
@@ -79,7 +75,11 @@ export default function GameScreen() {
   const isPlayer = players === "multi" && role === "player";
   const effectiveVolume = isPlayer ? 0 : volume;
 
-  const showLettersPercentage = calculateProbability(level, SHOW_LETTERS_RANGE);
+  // Rules of this level come from the game mode
+  const gameMode = useActiveMode();
+  const levelConfig = useLevelConfig(level);
+  const showLettersPercentage = levelConfig.showLettersPct;
+  const { objectivePct } = levelConfig;
 
   // Multijugador: todos los dispositivos cuentan desde la hora de inicio de la
   // ronda en el servidor y con la misma duración (la que fijó el host).
@@ -110,7 +110,7 @@ export default function GameScreen() {
   const shuffledWordObject = useShuffledWord(
     randomWord,
     gameMechanics,
-    SHUFFLE_INTERVAL,
+    levelConfig.shuffleIntervalMs,
     percentage > 0,
     possibleWords,
     lastLevelWords,
@@ -175,8 +175,12 @@ export default function GameScreen() {
 
   // Calcular estadísticas del nivel usando GameEngine
   const levelStats = useMemo(() => {
-    return gameEngine.getCurrentLevelStats(possibleWords, correctWords);
-  }, [possibleWords, correctWords, gameEngine]);
+    return gameEngine.getCurrentLevelStats(
+      possibleWords,
+      correctWords,
+      objectivePct,
+    );
+  }, [possibleWords, correctWords, gameEngine, objectivePct]);
 
   const { currentPoints, goalPoints, levelPoints, hasReachedGoal } = levelStats;
   const correctWordsPoints = useCallback(() => currentPoints, [currentPoints]);
@@ -259,6 +263,7 @@ export default function GameScreen() {
       const serverStats = gameEngine.getCurrentLevelStats(
         possibleWords,
         merged,
+        objectivePct,
       );
       return serverStats.hasReachedGoal || serverStats.isPerfect;
     }
@@ -272,6 +277,7 @@ export default function GameScreen() {
     gameEngine,
     possibleWords,
     correctWords,
+    objectivePct,
   ]);
 
   const advanceToNextLevel = useCallback(
@@ -299,7 +305,7 @@ export default function GameScreen() {
     (finalPoints: number, currentTimeRemaining?: number) => {
       updateLastLevelWordsAndPoints();
       if (players === "single") {
-        if (gameDifficulty === "daily") {
+        if (gameMode.ranking === "daily") {
           // Obtener valores actuales del store
           const { dailyChallengeInitialTime, gameTime: storeGameTime } =
             useGameStore.getState();
@@ -324,7 +330,7 @@ export default function GameScreen() {
           }).catch((error) => {
             console.error("Error saving daily challenge score:", error);
           });
-        } else {
+        } else if (gameMode.ranking === "rooms") {
           updateHighscoreDB(finalPoints);
         }
       }
@@ -336,7 +342,7 @@ export default function GameScreen() {
       updateHighscoreDB,
       setMode,
       players,
-      gameDifficulty,
+      gameMode,
       playerName,
       currentChallengeNumber,
       i18n.language,
@@ -354,14 +360,14 @@ export default function GameScreen() {
     if (players !== "single" || isEndingLevelRef.current) return;
     isEndingLevelRef.current = true;
     hasCalledEndOfLevelRef.current = true;
-    if (gameDifficulty === "daily") {
+    if (gameMode.singleRound) {
       useGameStore.setState({ gameTime: Math.floor(timeLeft / 1000) });
     }
     endGameAndSaveScore(totalPoints + currentPoints);
   }, [
     surrenderRequest,
     players,
-    gameDifficulty,
+    gameMode,
     timeLeft,
     endGameAndSaveScore,
     totalPoints,
@@ -374,16 +380,15 @@ export default function GameScreen() {
 
     const finalPoints = totalPoints + currentPoints;
 
-    if (gameDifficulty === "daily") {
+    if (gameMode.singleRound) {
       endGameAndSaveScore(finalPoints);
       return;
     }
 
     if (await hasCompletedLevel()) {
-      const levelsAdded = gameEngine.getLevelAdvanceInfo(
+      const levelsAdded = gameMode.levelsToAdvance(
         levelStats.completionPercentage,
-        level,
-      ).levelsToAdvance;
+      );
 
       advanceToNextLevel(levelsAdded);
 
@@ -427,8 +432,7 @@ export default function GameScreen() {
     players,
     role,
     roomCode,
-    gameDifficulty,
-    gameEngine,
+    gameMode,
     numberOfRounds,
     numberOfPerfectRounds,
   ]);
@@ -507,7 +511,7 @@ export default function GameScreen() {
       if ((timeEnded || allWordsGuessed) && !hasCalledEndOfLevelRef.current) {
         hasCalledEndOfLevelRef.current = true;
 
-        if (gameDifficulty === "daily") {
+        if (gameMode.singleRound) {
           const timeRemainingSeconds = Math.floor(timeLeft / 1000);
           useGameStore.setState({ gameTime: timeRemainingSeconds });
         }
@@ -569,6 +573,7 @@ export default function GameScreen() {
     handleEndOfLevel,
     players,
     role,
+    gameMode.singleRound,
   ]);
 
   return (

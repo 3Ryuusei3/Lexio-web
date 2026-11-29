@@ -409,6 +409,7 @@
     "invalid": "THAT QR IS NOT A ROOM"
   },
   "room": {
+    "updateRequired": "THERE IS A NEW VERSION: RELOAD THE PAGE TO JOIN THIS ROOM",
     "players": "PLAYERS",
     "invite": "INVITE",
     "scanToJoin": "SCAN THE QR OR JOIN WITH THE CODE",

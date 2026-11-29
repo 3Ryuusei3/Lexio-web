@@ -1,23 +1,13 @@
-import { THRESHHOLD, LEVELS_TO_ADVANCE } from '../../constant';
+import { LEVELS_TO_ADVANCE } from '../../constant';
+import { levelsToAdvanceFor } from '../../modes/infinite';
 
 export class LevelManager {
   /**
    * Calcula cuántos niveles avanzar basándose en el porcentaje de completitud
    */
   calculateLevelsToAdvance(completionPercentage: number): number {
-    if (completionPercentage === THRESHHOLD.FIVE_STAR) {
-      return LEVELS_TO_ADVANCE.FIVE_STAR;
-    }
-    if (completionPercentage >= THRESHHOLD.THREE_STAR) {
-      return LEVELS_TO_ADVANCE.THREE_STAR;
-    }
-    if (completionPercentage >= THRESHHOLD.TWO_STAR) {
-      return LEVELS_TO_ADVANCE.TWO_STAR;
-    }
-    if (completionPercentage >= THRESHHOLD.ONE_STAR) {
-      return LEVELS_TO_ADVANCE.ONE_STAR;
-    }
-    return 0;
+    // Infinite-mode rule; other modes use their own levelsToAdvance
+    return levelsToAdvanceFor(completionPercentage);
   }
 
   /**

@@ -91,8 +91,16 @@ export class GameEngine {
   /**
    * Calcula estadísticas del nivel actual
    */
-  getCurrentLevelStats(possibleWords: string[], correctWords: string[]) {
-    return this.scoreCalculator.calculateLevelStats(possibleWords, correctWords);
+  getCurrentLevelStats(
+    possibleWords: string[],
+    correctWords: string[],
+    objectivePct?: number,
+  ) {
+    return this.scoreCalculator.calculateLevelStats(
+      possibleWords,
+      correctWords,
+      objectivePct,
+    );
   }
 
   /**

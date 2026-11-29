@@ -31,7 +31,7 @@ import { saveRoomSession, unmarkRoomLeft } from "../realtime/roomSession";
 import { isInstalledPwa } from "../utils/pwa";
 
 import Difficulty from "../types/Difficulty";
-import { START_TIME } from "../constant";
+import { getMode, useActiveMode } from "../modes";
 import { isValidPlayerName } from "../utils";
 
 export default function GameStart() {
@@ -120,7 +120,7 @@ export default function GameStart() {
       still: false,
       mirrored: false,
     });
-    setGameTime(START_TIME);
+    setGameTime(getMode(useGameStore.getState().gameMode).startTime);
     setNumberOfPerfectRounds(0);
     setNumberOfRounds(0);
     setLevelsToAdvance(0);
@@ -142,7 +142,8 @@ export default function GameStart() {
     }
   }, [gameDifficulty, dailyChallenge, loadingChallenge, loadDailyChallenge]);
 
-  useSetMechanics(gameMechanics, level, gameDifficulty !== "daily");
+  const activeMode = useActiveMode();
+  useSetMechanics(gameMechanics, level, activeMode.generatesMechanics);
   useRandomWords(gameDifficulty, players === "multi");
 
   useBackgroundAudio(volume);

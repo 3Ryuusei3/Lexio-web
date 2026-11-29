@@ -35,6 +35,7 @@ import { showToast } from "../atoms/Toast";
 import { primeMobileKeyboard } from "../utils/mobileKeyboard";
 import useMobileLayout from "../hooks/useMobileLayout";
 import { playSound } from "../utils/sound";
+import { useActiveMode } from "../modes";
 
 export default function GameLobby() {
   const {
@@ -109,7 +110,8 @@ export default function GameLobby() {
 
   // Solo generar mecánicas y palabras aleatorias si NO es daily challenge
   // Para daily challenge, estos valores ya están establecidos
-  useSetMechanics(gameMechanics, level, gameDifficulty !== "daily");
+  const activeMode = useActiveMode();
+  useSetMechanics(gameMechanics, level, activeMode.generatesMechanics);
   useRandomWords(gameDifficulty);
   const secondsToRemove = useRemoveSeconds();
 

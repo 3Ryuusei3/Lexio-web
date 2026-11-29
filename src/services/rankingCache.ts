@@ -8,7 +8,10 @@ import TopScore from "../types/TopScore";
 import { DailyChallengeRankingEntry } from "../types/DailyChallenge";
 import { getAllTimeTopScores, getWeeklyTopScores } from "./rooms";
 import { getDailyChallengeRanking } from "./dailyChallenge";
+import { getRunTopScores } from "./runScores";
 import { getThisWeekDateRange } from "../utils";
+import { getMode } from "../modes";
+import type { GameModeId } from "../modes/types";
 
 export interface DifficultyRanking {
   allTime: TopScore[];
@@ -68,29 +71,45 @@ const mapScores = (
     created_at: item.created_at,
   }));
 
-// The weekly list belongs to its week: a new week starts empty
-const difficultyKey = (difficulty: string, language: string) =>
-  `${difficulty}:${language}:${getThisWeekDateRange().start}`;
+// The weekly list belongs to its week: a new week starts empty. Infinite
+// keeps its old key (what's stored keeps working); other modes add theirs.
+const difficultyKey = (
+  difficulty: string,
+  language: string,
+  mode: GameModeId = "infinite",
+) =>
+  `${mode === "infinite" ? "" : `${mode}:`}${difficulty}:${language}:${getThisWeekDateRange().start}`;
 
 export function cachedDifficultyRanking(
   difficulty: string,
   language: string,
+  mode: GameModeId = "infinite",
 ): DifficultyRanking | undefined {
-  return read<DifficultyRanking>(difficultyKey(difficulty, language));
+  return read<DifficultyRanking>(difficultyKey(difficulty, language, mode));
 }
 
-/** All-time + weekly top 10 of a difficulty (both asked at the same time) */
+/** All-time + weekly top 10 of a difficulty (both asked at the same time),
+ *  from the table the mode keeps its scores in */
 export function fetchDifficultyRanking(
   difficulty: string,
   language: string,
+  mode: GameModeId = "infinite",
 ): Promise<DifficultyRanking> {
-  const key = difficultyKey(difficulty, language);
+  const key = difficultyKey(difficulty, language, mode);
+  const fromRuns = getMode(mode).ranking === "run_scores";
   return once(key, async () => {
     const week = getThisWeekDateRange();
-    const [allTime, weekly] = await Promise.all([
-      getAllTimeTopScores(difficulty, language),
-      getWeeklyTopScores(difficulty, language, week.start, week.end),
-    ]);
+    const [allTime, weekly] = await Promise.all(
+      fromRuns
+        ? [
+            getRunTopScores(mode, difficulty, language),
+            getRunTopScores(mode, difficulty, language, week.start, week.end),
+          ]
+        : [
+            getAllTimeTopScores(difficulty, language),
+            getWeeklyTopScores(difficulty, language, week.start, week.end),
+          ],
+    );
     if (allTime.error) throw allTime.error;
     if (weekly.error) throw weekly.error;
     const value: DifficultyRanking = {
