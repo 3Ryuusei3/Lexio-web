@@ -2,8 +2,11 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import BabelPanel from "../../atoms/BabelPanel";
+import StatBox from "../../atoms/StatBox";
+import { formatMultiplier } from "../../atoms/BabelCard";
+import { floorTimeBonus } from "../../modes/babel/economy";
 import { BabelMini } from "../../atoms/BabelCard";
-import { BabelCardsModal } from "../../atoms/BabelFloorBar";
+import { BabelCardsModal, Coin, HeartIcon } from "../../atoms/BabelFloorBar";
 import useBabelStore from "../../store/useBabelStore";
 import useGameStore from "../../store/useGameStore";
 import useMobileLayout from "../../hooks/useMobileLayout";
@@ -20,9 +23,17 @@ import {
 
 /** "Tus cartas": each card as a short line (tile, name, effect); the
  *  whole list in a window */
-export function BabelCardsPanel({ newCardId }: { newCardId?: string | null }) {
+export function BabelCardsPanel({
+  newCardId,
+  newCardIds = [],
+}: {
+  newCardId?: string | null;
+  /** Several new ones (the antesala: what was picked or bought) */
+  newCardIds?: string[];
+}) {
   const { t } = useTranslation();
   const cards = useBabelStore((s) => s.cards);
+  const isNew = (id: string) => id === newCardId || newCardIds.includes(id);
   const [open, setOpen] = useState(false);
   return (
     <BabelPanel
@@ -40,14 +51,16 @@ export function BabelCardsPanel({ newCardId }: { newCardId?: string | null }) {
               return (
                 <li
                   key={c.id}
-                  className={`babel-cards-panel__item is-${kind} ${c.id === newCardId ? "is-new" : ""}`}
+                  className={`babel-cards-panel__item is-${kind} ${isNew(c.id) ? "is-new" : ""}`}
                 >
                   <BabelMini cardId={c.id} />
                   <span className="babel-cards-panel__text">
                     <strong>
                       {t(`babel.cards.${c.id}.name`)}
-                      {c.id === newCardId && (
-                        <span className="babel-card__badge">{t("babel.new")}</span>
+                      {isNew(c.id) && (
+                        <span className="babel-card__badge">
+                          {t("babel.new")}
+                        </span>
                       )}
                     </strong>
                     <small>
@@ -71,7 +84,11 @@ export function BabelCardsPanel({ newCardId }: { newCardId?: string | null }) {
           </button>
         </>
       )}
-      <BabelCardsModal open={open} onClose={() => setOpen(false)} newCardId={newCardId} />
+      <BabelCardsModal
+        open={open}
+        onClose={() => setOpen(false)}
+        newCardId={newCardId}
+      />
     </BabelPanel>
   );
 }
@@ -91,8 +108,10 @@ export function BabelNextPanel({ floor }: { floor: number }) {
   const isBoss = floor >= BOSS_FLOOR;
   const spec = floorSpec(floor, gameDifficulty);
   const { minLen = 0, maxLen = 0 } = floorBoard(floor, e).strict ?? {};
+  // Paraguas: the next floor without challenges (the pacts' stay)
+  const umbrella = useBabelStore((s) => s.umbrellaPending);
   const [cMin, cMax] = spec.challenges.map((n) =>
-    Math.max(0, n - (e.shield ? 1 : 0)),
+    umbrella ? 0 : Math.max(0, n - e.shield),
   );
   const forced = e.forceMechanics.length;
   const after =
@@ -139,7 +158,9 @@ export function BabelNextPanel({ floor }: { floor: number }) {
   return (
     <BabelPanel
       tone={isBoss ? "pink" : "orange"}
-      label={isBoss ? t("babel.stats.nextBoss") : t("babel.stats.next", { floor })}
+      label={
+        isBoss ? t("babel.stats.nextBoss") : t("babel.stats.next", { floor })
+      }
       className="babel-next-panel"
     >
       {isBoss && bossId && (
@@ -157,5 +178,69 @@ export function BabelNextPanel({ floor }: { floor: number }) {
       </dl>
       {after && <span className="babel-next-panel__tag">{after}</span>}
     </BabelPanel>
+  );
+}
+
+/** The run's numbers in a row: the last floor's points and time, the total,
+ *  coins, lives and the pacts' multiplier (summary and antesala) */
+export function BabelRunStats() {
+  const { t } = useTranslation();
+  const cards = useBabelStore((s) => s.cards);
+  const coins = useBabelStore((s) => s.coins);
+  const lives = useBabelStore((s) => s.lives);
+  const result = useBabelStore((s) => s.results[s.results.length - 1]);
+  const totalPoints = useBabelStore((s) => s.totalPoints);
+  const effects = computeEffects(cards);
+  const timeBonus = result ? floorTimeBonus(result) : 0;
+  if (!result) return null;
+  return (
+    <div className="stat-grid babel-v4-stats">
+      <StatBox
+        accent="yellow"
+        label={t("babel.stats.points")}
+        value={result.points + timeBonus}
+        note={
+          timeBonus > 0
+            ? t("babel.stats.pointsNote", {
+                letters: result.points,
+                time: timeBonus,
+              })
+            : undefined
+        }
+        size="sm"
+      />
+      <StatBox
+        accent="cyan"
+        label={t("babel.stats.total")}
+        value={totalPoints}
+        size="sm"
+      />
+      <StatBox
+        accent="white"
+        label={t("babel.stats.time_short")}
+        value={`${result.timeLeft}${t("common.seconds")}`}
+        size="sm"
+      />
+      <StatBox
+        accent="orange"
+        label={t("babel.coins")}
+        value={coins}
+        size="sm"
+        icon={<Coin />}
+      />
+      <StatBox
+        accent="green"
+        label={t("babel.lives")}
+        value={lives}
+        size="sm"
+        icon={<HeartIcon />}
+      />
+      <StatBox
+        accent="pink"
+        label={t("babel.stats.pacts")}
+        value={`×${formatMultiplier(effects.scoreMultiplier)}`}
+        size="sm"
+      />
+    </div>
   );
 }

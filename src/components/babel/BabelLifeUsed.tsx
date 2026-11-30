@@ -14,6 +14,7 @@ import { retryFloor } from "../../modes/babel/controller";
 import { canSteer, sendBabelAction } from "../../modes/babel/room";
 import { computeEffects } from "../../modes/babel/cards";
 import endSound from "../../assets/end.mp3";
+import BabelScroll from "../../atoms/BabelScroll";
 
 /**
  * A floor failed with an extra life: how far it was (points, goal, what was
@@ -39,7 +40,9 @@ export default function BabelLifeUsed() {
       type="button"
       className="btn btn--babel"
       autoFocus
-      onClick={() => (multi ? sendBabelAction({ type: "continue" }) : retryFloor())}
+      onClick={() =>
+        multi ? sendBabelAction({ type: "continue" }) : retryFloor()
+      }
     >
       ↻ {t("babel.life.retry", { floor })}
     </button>
@@ -53,65 +56,77 @@ export default function BabelLifeUsed() {
     <>
       <div className="game__container babel-screen babel-screen--v4 babel-screen--life">
         <BabelPanelActions />
-        <h1 className="screen-ribbon screen-ribbon--pink">{t("babel.life.title")}</h1>
-        <BabelTower
-          floor={floor}
-          lost
-          noShop={computeEffects(cards).noShop}
-          className="babel-box-tower"
-        />
-        <div className="babel-life">
-          <span className="babel-life__heart" aria-hidden="true">
-            <HeartIcon />
-          </span>
-          <div className="babel-life__copy">
-            <p className="babel-life__text">{t("babel.life.text", { floor })}</p>
-            <p className="babel-life__left">{t("babel.life.left", { count: lives })}</p>
+        <h1 className="screen-ribbon screen-ribbon--pink">
+          {t("babel.life.title")}
+        </h1>
+        <BabelScroll>
+          <BabelTower
+            floor={floor}
+            lost
+            noShop={computeEffects(cards).noShop}
+            className="babel-box-tower"
+          />
+          <div className="babel-life">
+            <span className="babel-life__heart" aria-hidden="true">
+              <HeartIcon />
+            </span>
+            <div className="babel-life__copy">
+              <p className="babel-life__text">
+                {t("babel.life.text", { floor })}
+              </p>
+              <p className="babel-life__left">
+                {t("babel.life.left", { count: lives })}
+              </p>
+            </div>
           </div>
-        </div>
-        {result && (
-          <div className="stat-grid babel-v4-stats babel-life__stats">
-            <StatBox
-              accent="yellow"
-              label={t("babel.stats.points")}
-              value={result.points}
-              size="sm"
-            />
-            {result.goal ? (
+          {result && (
+            <div className="stat-grid babel-v4-stats babel-life__stats">
               <StatBox
-                accent="cyan"
-                label={t("babel.life.goal")}
-                value={result.goal}
+                accent="yellow"
+                label={t("babel.stats.points")}
+                value={result.points}
                 size="sm"
               />
-            ) : null}
-            {short !== null && (
+              {result.goal ? (
+                <StatBox
+                  accent="cyan"
+                  label={t("babel.life.goal")}
+                  value={result.goal}
+                  size="sm"
+                />
+              ) : null}
+              {short !== null && (
+                <StatBox
+                  accent="red"
+                  label={t("babel.life.short")}
+                  value={t("babel.life.shortValue", { n: short })}
+                  size="sm"
+                />
+              )}
               <StatBox
-                accent="red"
-                label={t("babel.life.short")}
-                value={t("babel.life.shortValue", { n: short })}
+                accent="green"
+                label={t("babel.lives")}
+                value={lives}
                 size="sm"
+                icon={<HeartIcon />}
               />
-            )}
-            <StatBox
-              accent="green"
-              label={t("babel.lives")}
-              value={lives}
-              size="sm"
-              icon={<HeartIcon />}
-            />
-          </div>
-        )}
-        {missed.length > 0 && (
-          <div className="babel-v4-words babel-life__words">
-            <WordListDisplay
-              lastLevelWords={missed}
-              columns={isMobile ? 3 : Math.min(5, Math.max(3, Math.ceil(missed.length / 3)))}
-              title={t("babel.life.missed", { n: missed.length })}
-            />
-          </div>
-        )}
-        {!isMobile && <div className="babel-v4-actions">{action}</div>}
+            </div>
+          )}
+          {missed.length > 0 && (
+            <div className="babel-v4-words babel-life__words">
+              <WordListDisplay
+                lastLevelWords={missed}
+                columns={
+                  isMobile
+                    ? 3
+                    : Math.min(5, Math.max(3, Math.ceil(missed.length / 3)))
+                }
+                title={t("babel.life.missed", { n: missed.length })}
+              />
+            </div>
+          )}
+          {!isMobile && <div className="babel-v4-actions">{action}</div>}
+        </BabelScroll>
       </div>
       {isMobile && <div className="screen-actions">{action}</div>}
     </>

@@ -445,7 +445,7 @@
     "climb": "SUBIR AL PISO {{floor}}",
     "climbHint": "O SIGUE BUSCANDO: CADA PALABRA DE MÁS DA UNA MONEDA",
     "freeze": "CONGELAR 10 S",
-    "wait": "ESPERA…",
+    "wait": "ESPERA",
     "bossLife": "VIDA",
     "phase": "FASE {{n}}",
     "lifeUsed": "¡VIDA EXTRA USADA! REPITES EL PISO",
@@ -525,13 +525,28 @@
         "swap": {
           "name": "TRUEQUE",
           "desc": "CAMBIA UNA DE TUS CARTAS POR OTRA AL AZAR DEL MISMO TIPO"
+        },
+        "jackpot": {
+          "name": "TRAGAPERRAS",
+          "desc": "ENTRE 0 Y 15 MONEDAS AL AZAR"
+        },
+        "wildcard": {
+          "name": "COMODÍN",
+          "desc": "EN LA PRÓXIMA ELECCIÓN TE QUEDAS DOS CARTAS"
+        },
+        "umbrella": {
+          "name": "PARAGUAS",
+          "desc": "EL PRÓXIMO PISO NO TIENE RETOS (LOS DE LOS PACTOS SÍ)"
         }
       },
       "bought": "COMPRADO",
       "pickSwap": "ELIGE LA CARTA QUE QUIERES CAMBIAR",
       "swapped": "¡{{from}} CAMBIADA POR {{to}}!",
       "swapNone": "NO QUEDABA NINGUNA CARTA PARA CAMBIAR",
-      "paid": "YA ESTÁ PAGADO: AHORA ELIGE LA CARTA"
+      "paid": "YA ESTÁ PAGADO: AHORA ELIGE LA CARTA",
+      "jackpotWon": "¡TRAGAPERRAS: +{{n}} MONEDAS!",
+      "jackpotNone": "TRAGAPERRAS: NADA ESTA VEZ…",
+      "pickTitle": "ELIGE QUÉ COMPRAR"
     },
     "bosses": {
       "title": "JEFE FINAL",
@@ -597,7 +612,8 @@
       },
       "goldenVowels": {
         "name": "VOCALES DE ORO",
-        "desc": "LAS VOCALES VALEN EL DOBLE"
+        "desc": "LAS VOCALES VALEN EL DOBLE",
+        "descUp": "LAS VOCALES VALEN EL TRIPLE"
       },
       "inheritance": {
         "name": "HERENCIA",
@@ -611,11 +627,13 @@
       },
       "hawkEye": {
         "name": "OJO DE HALCÓN",
-        "desc": "NUNCA HABRÁ LETRA OCULTA"
+        "desc": "NUNCA HABRÁ LETRA OCULTA",
+        "descUp": "NUNCA HABRÁ LETRA OCULTA NI LETRAS ESPEJADAS"
       },
       "lantern": {
         "name": "LINTERNA",
-        "desc": "NUNCA HABRÁ LETRA OSCURA"
+        "desc": "NUNCA HABRÁ LETRA OSCURA",
+        "descUp": "NUNCA HABRÁ LETRA OSCURA NI APAGONES DEL JEFE"
       },
       "detector": {
         "name": "DETECTOR",
@@ -624,7 +642,8 @@
       },
       "shorties": {
         "name": "CORTITAS",
-        "desc": "LAS PALABRAS DE 4 LETRAS VALEN EL DOBLE"
+        "desc": "LAS PALABRAS DE 4 LETRAS VALEN EL DOBLE",
+        "descUp": "LAS PALABRAS DE 4 LETRAS VALEN EL TRIPLE"
       },
       "longWords": {
         "name": "LARGUÍSIMAS",
@@ -651,7 +670,8 @@
       },
       "shield": {
         "name": "ESCUDO",
-        "desc": "UN RETO MENOS EN CADA PISO"
+        "desc": "UN RETO MENOS EN CADA PISO",
+        "descUp": "DOS RETOS MENOS EN CADA PISO"
       },
       "againstClock": {
         "name": "CONTRARRELOJ",
@@ -703,7 +723,8 @@
       },
       "hint": {
         "name": "PISTA",
-        "desc": "VES LA PRIMERA LETRA DE LA PALABRA MÁS LARGA"
+        "desc": "VES LA PRIMERA LETRA DE LA PALABRA MÁS LARGA",
+        "descUp": "VES LAS DOS PRIMERAS LETRAS DE LA PALABRA MÁS LARGA"
       },
       "interest": {
         "name": "INTERÉS",
@@ -734,6 +755,49 @@
       "fatigue": {
         "name": "CANSANCIO",
         "desc": "CADA PISO DURA 3 S MENOS QUE EL ANTERIOR"
+      },
+      "combo": {
+        "name": "COMBO",
+        "desc": "CADA PALABRA SEGUIDA SIN FALLAR VALE +1 PUNTO MÁS (HASTA +5; SE REINICIA AL FALLAR)",
+        "descUp": "CADA PALABRA SEGUIDA SIN FALLAR VALE +1 PUNTO MÁS (HASTA +8; SE REINICIA AL FALLAR)"
+      },
+      "finale": {
+        "name": "REMATE",
+        "desc": "LAS PALABRAS DE LOS ÚLTIMOS 10 S VALEN EL DOBLE"
+      },
+      "harvest": {
+        "name": "COSECHA",
+        "desc": "+1 MONEDA POR CADA PALABRA DE 6 O MÁS LETRAS",
+        "descUp": "+2 MONEDAS POR CADA PALABRA DE 6 O MÁS LETRAS"
+      },
+      "kickoff": {
+        "name": "ARRANQUE",
+        "desc": "LAS 3 PRIMERAS PALABRAS DE CADA PISO DAN +3 S",
+        "descUp": "LAS 3 PRIMERAS PALABRAS DE CADA PISO DAN +5 S"
+      },
+      "scholar": {
+        "name": "ERUDITO",
+        "desc": "LAS PALABRAS DE 6 O MÁS LETRAS VALEN EL DOBLE"
+      },
+      "brokenClock": {
+        "name": "RELOJ ROTO",
+        "desc": "NO VES LOS SEGUNDOS, SOLO EL ARO DEL RELOJ"
+      },
+      "thiefPact": {
+        "name": "LADRÓN",
+        "desc": "CADA 20 S SE TAPA UNA PALABRA ENCONTRADA (HAY QUE VOLVER A ESCRIBIRLA)"
+      },
+      "whirlPact": {
+        "name": "REMOLINO",
+        "desc": "LAS LETRAS SE BARAJAN SOLAS CADA 6 S"
+      },
+      "mortgage": {
+        "name": "HIPOTECA",
+        "desc": "+15 MONEDAS AHORA, PERO −3 AL EMPEZAR CADA PISO"
+      },
+      "noLives": {
+        "name": "CORAZÓN ROTO",
+        "desc": "LAS VIDAS EXTRA NO SIRVEN (NI LAS QUE TENGAS)"
       }
     },
     "tabs": {
@@ -789,7 +853,7 @@
       "vote": "VOTAD UNA CARTA · {{s}} S",
       "votes_one": "{{count}} VOTO",
       "votes_other": "{{count}} VOTOS",
-      "voteHint": "TOCA UNA CARTA PARA VOTARLA (PUEDES CAMBIAR). SI HAY EMPATE, DECIDE EL ANFITRIÓN.",
+      "voteHint": "TOCA UNA CARTA PARA VOTARLA (PUEDES CAMBIAR). SE ELIGE CUANDO HAYÁIS VOTADO TODOS; SI HAY EMPATE, DECIDE EL ANFITRIÓN.",
       "waitingFor": "ESPERANDO A {{name}}",
       "captainBuys": "COMPRA {{name}}, EL CAPITÁN, PARA TODOS",
       "rematchError": "NO SE HA PODIDO CREAR LA SALA NUEVA",
@@ -809,7 +873,15 @@
       "use": "USAR",
       "lifeDesc": "SE USA SOLA SI LA SALA FALLA UN PISO",
       "auto": "SE USA SOLA",
-      "passiveNote": "LAS VENTAJAS Y LOS PACTOS FUNCIONAN SOLOS"
+      "passiveNote": "LAS VENTAJAS Y LOS PACTOS FUNCIONAN SOLOS",
+      "voteTitle": "VOTAD UNA CARTA",
+      "closeVote": "ELEGIR YA LA MÁS VOTADA",
+      "votesSoFar_zero": "ESPERANDO VOTOS…",
+      "votesSoFar_one": "{{count}} VOTO · ESPERANDO AL RESTO…",
+      "votesSoFar_other": "{{count}} VOTOS · ESPERANDO AL RESTO…",
+      "shopVoteHint": "TOCA LO QUE COMPRARÍAS: EL CAPITÁN VE VUESTROS VOTOS",
+      "wants_one": "{{count}} LO QUIERE",
+      "wants_other": "{{count}} LO QUIEREN"
     },
     "owned": {
       "advantages": "VENTAJAS",
@@ -896,11 +968,25 @@
       "double": "ECO ×2",
       "half": "TIJERAS ½",
       "echoPending": "ECO: LA VENTAJA QUE ELIJAS CUENTA DOBLE",
-      "scissorsPending": "TIJERAS: EL PACTO QUE ELIJAS CASTIGA LA MITAD"
+      "scissorsPending": "TIJERAS: EL PACTO QUE ELIJAS CASTIGA LA MITAD",
+      "wildcardPending": "COMODÍN: TE QUEDAS DOS CARTAS",
+      "wildcardSecond": "COMODÍN: ELIGE LA SEGUNDA"
     },
     "bossFinish": "CONQUISTAR BABEL",
     "bossBeatenHint": "¡JEFE DERROTADO! SIGUE ESCRIBIENDO PARA SUMAR PUNTOS · INTRO CON EL CAMPO VACÍO PARA TERMINAR",
-    "bossKeepGoing": "¡DERROTADO! SIGUE SUMANDO PUNTOS"
+    "bossKeepGoing": "¡DERROTADO! SIGUE SUMANDO PUNTOS",
+    "bossPhase": "FASE {{n}}",
+    "items": {
+      "title": "TUS OBJETOS"
+    },
+    "ante": {
+      "title": "PISO {{floor}}",
+      "boss": "¡EL JEFE!",
+      "start": "EMPEZAR PISO {{floor}}",
+      "startBoss": "ENFRENTARSE AL JEFE",
+      "toChoice": "ELEGIR CARTA",
+      "umbrella": "PARAGUAS: SIN RETOS"
+    }
   },
   "modes": {
     "infinite": "INFINITO",

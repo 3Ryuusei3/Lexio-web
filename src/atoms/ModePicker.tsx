@@ -2,11 +2,40 @@ import { useTranslation } from "react-i18next";
 
 import type { GameModeId } from "../modes/types";
 
-/** Each mode's symbol on its tile */
-export const MODE_SYMBOL: Partial<Record<GameModeId, string>> = {
-  infinite: "∞",
-  babel: "▲",
-  daily: "☀",
+const stroke = {
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 3.2,
+  strokeLinecap: "round" as const,
+  strokeLinejoin: "round" as const,
+};
+
+/** Each mode's symbol on its tile: thick, simple shapes like the cards'
+ *  icons (24×24, in currentColor) */
+export const MODE_SYMBOL: Partial<Record<GameModeId, React.ReactNode>> = {
+  infinite: (
+    <svg viewBox="0 0 24 24" className="mode-icon">
+      <path
+        {...stroke}
+        d="M12 12c-2.2-3.1-3.9-4.6-6-4.6a4.6 4.6 0 0 0 0 9.2c2.1 0 3.8-1.5 6-4.6s3.9-4.6 6-4.6a4.6 4.6 0 0 1 0 9.2c-2.1 0-3.8-1.5-6-4.6z"
+      />
+    </svg>
+  ),
+  babel: (
+    <svg viewBox="0 0 24 24" className="mode-icon">
+      <path {...stroke} fill="currentColor" d="M12 4 21 19.5H3z" />
+    </svg>
+  ),
+  daily: (
+    <svg viewBox="0 0 24 24" className="mode-icon">
+      <circle cx="12" cy="12" r="4.6" fill="currentColor" />
+      <path
+        {...stroke}
+        strokeWidth={3.2}
+        d="M12 2.2v2.2M12 19.6v2.2M2.2 12h2.2M19.6 12h2.2M5.1 5.1l1.5 1.5M17.4 17.4l1.5 1.5M5.1 18.9l1.5-1.5M17.4 6.6l1.5-1.5"
+      />
+    </svg>
+  ),
 };
 
 /** Where each mode can be played */
@@ -54,7 +83,10 @@ export default function ModePicker({ onPick, dailyPlayed }: Props) {
               <span className="mode-tile__desc">{t(`home.modeDesc.${m}`)}</span>
               <span className="mode-tile__tags">
                 {(MODE_TAGS[m] ?? []).map((tag) => (
-                  <span key={tag} className={`mode-tile__tag mode-tile__tag--${tag}`}>
+                  <span
+                    key={tag}
+                    className={`mode-tile__tag mode-tile__tag--${tag}`}
+                  >
                     {t(`home.tags.${tag}`)}
                   </span>
                 ))}
@@ -83,11 +115,17 @@ export function ModeHeader({
   const { t } = useTranslation();
   return (
     <div className="mode-head">
-      <button type="button" className="btn btn--xs btn--ghost mode-head__back" onClick={onBack}>
+      <button
+        type="button"
+        className="btn btn--xs btn--ghost mode-head__back"
+        onClick={onBack}
+      >
         ‹ {joining ? t("common.back") : t("home.changeMode")}
       </button>
       {joining ? (
-        <span className="mode-head__badge mode-head__badge--join">{t("home.joinRoom")}</span>
+        <span className="mode-head__badge mode-head__badge--join">
+          {t("home.joinRoom")}
+        </span>
       ) : (
         <span className={`mode-head__badge mode-head__badge--${mode}`}>
           <span className="mode-head__icon" aria-hidden="true">

@@ -19,6 +19,8 @@ interface WordListProps {
   revealedWords?: string[];
   /** BABEL Pista: the word whose first letter shows */
   hintWord?: string | null;
+  /** How many of its first letters (Pista mejorada: 2) */
+  hintLetters?: number;
 }
 
 export default function WordList({
@@ -30,6 +32,7 @@ export default function WordList({
   wordPoints,
   revealedWords,
   hintWord,
+  hintLetters = 1,
 }: WordListProps) {
   const { players, role, volume, hostPlays } = useGameStore();
   const prevGuessedCountRef = useRef<number>(0);
@@ -114,7 +117,7 @@ export default function WordList({
                 className={`letter ${
                   !wordObj.guessed &&
                   (revealedWords?.includes(wordObj.word) ||
-                    (letterIndex === 0 && hintWord === wordObj.word))
+                    (letterIndex < hintLetters && hintWord === wordObj.word))
                     ? "letter--peek"
                     : ""
                 }`}

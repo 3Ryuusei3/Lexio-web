@@ -8,19 +8,10 @@ import i18n from "i18next";
 import useGameStore from "../../store/useGameStore";
 import useBabelStore, { INITIAL_RUN } from "../../store/useBabelStore";
 import { insertRunScore } from "../../services/runScores";
-import {
-  finishRoundToLobby,
-  finishRoundToLost,
-  withRetry,
-} from "../../services/multiplayer";
+import { finishRoundToLobby, finishRoundToLost, withRetry } from "../../services/multiplayer";
 import { roomRealtime, useRoomRealtimeStore } from "../../realtime/roomRealtime";
 import type Word from "../../types/Word";
-import {
-  VOTE_MS,
-  isRoomRun,
-  setBabelActionHandler,
-  type BabelAction,
-} from "./room";
+import { VOTE_MS, isRoomRun, setBabelActionHandler, type BabelAction } from "./room";
 
 import {
   CARD_BY_ID,
@@ -48,6 +39,7 @@ import {
   floorCoins,
   floorTimeBonus,
   generateShop,
+  offerSeenKey,
   interestCoins,
   openChest,
   rerollPrice,
@@ -55,6 +47,8 @@ import {
 } from "./economy";
 
 export const FREEZE_SECONDS = 10;
+/** Tragaperras: between 0 and this many coins */
+export const JACKPOT_MAX = 15;
 
 /** Pauses the floor's clock for `seconds` (Congelar, Calma): its start moves
  *  on and, meanwhile, it shows the time it had */
@@ -78,26 +72,33 @@ const prepareFloor = (floor: number, fresh = true) => {
   // Interés: a share of your coins when a new floor starts
   if (fresh && floor > 1) {
     const gain = interestCoins(run.coins, e);
-    if (gain > 0) run.patch({ coins: run.coins + gain });
+    // Hipoteca: some coins go every floor
+    const coins = Math.max(0, run.coins + gain - e.coinsPerFloor);
+    if (coins !== run.coins) run.patch({ coins });
   }
+  // Paraguas: this floor without challenges (the pacts' ones stay)
+  const umbrella = fresh && useBabelStore.getState().umbrellaPending;
   const isBoss = floor >= BOSS_FLOOR;
   const bossId = isBoss && !run.bossId ? bossFor() : run.bossId;
   game.setLevel(floor);
   game.setLevelsToAdvance(0);
   game.setLastLevelWords([]);
-  game.setGameTime(
-    floorTime(floor, game.gameDifficulty, e, run.carriedSeconds + run.extraTime),
-  );
+  game.setGameTime(floorTime(floor, game.gameDifficulty, e, run.carriedSeconds + run.extraTime));
   game.setGameMechanics(
-    isBoss
-      ? { ...NO_MECHANICS, ...Object.fromEntries(e.forceMechanics.map((m) => [m, true])) }
+    isBoss || umbrella
+      ? {
+          ...NO_MECHANICS,
+          ...Object.fromEntries(e.forceMechanics.map((m) => [m, true])),
+        }
       : drawFloorMechanics(floor, game.gameDifficulty, e),
   );
+  if (umbrella) useBabelStore.getState().patch({ umbrellaPending: false });
   useBabelStore.getState().patch({
     floor,
     bossId,
     carriedSeconds: 0,
     floorBonus: 0,
+    floorPoints: 0,
     bossHeal: 0,
     floorErrors: 0,
     freezeShiftMs: 0,
@@ -146,9 +147,7 @@ const goToFloor = (floor: number, fresh = true) => {
 const endRoomRound = () => {
   const { roomCode } = useGameStore.getState();
   if (!roomCode) return;
-  void withRetry(() => finishRoundToLobby(roomCode)).then(() =>
-    roomRealtime.resync(),
-  );
+  void withRetry(() => finishRoundToLobby(roomCode)).then(() => roomRealtime.resync());
 };
 
 /** New run from the start screen */
@@ -198,6 +197,8 @@ export interface FloorOutcome {
   errors: number;
   /** Points needed to pass the floor */
   goal?: number;
+  /** Words of 6+ letters found (Cosecha) */
+  longWordsFound?: number;
 }
 
 const recordFloor = (o: FloorOutcome, passed: boolean): FloorResult => {
@@ -243,6 +244,19 @@ export const completeFloor = (o: FloorOutcome) => {
     finishRun(true);
     return;
   }
+  // First what the floor was (summary), then the card, then what comes
+  run.patch({ notice: null, phase: "summary" });
+  if (isRoomRun()) {
+    useGameStore.getState().setMode("lobby");
+    endRoomRound();
+    return;
+  }
+  useGameStore.getState().setMode("floor");
+};
+
+/** Summary → the card choice (rooms: everyone votes, see closeVote) */
+const openChoice = () => {
+  const run = useBabelStore.getState();
   run.patch({
     choice: drawChoice(run.cards, Math.random, {
       amulet: run.amuletPending,
@@ -250,24 +264,62 @@ export const completeFloor = (o: FloorOutcome) => {
       allowInstantNext: run.floor < BOSS_FLOOR - 1,
     }),
     amuletPending: false,
-    notice: null,
     phase: "choice",
   });
   if (isRoomRun()) {
-    // Everyone votes (15 s): see closeVote
     run.patch({ votes: {}, voteEndsAt: Date.now() + VOTE_MS });
-    useGameStore.getState().setMode("lobby");
-    endRoomRound();
     return;
   }
   useGameStore.getState().setMode("choice");
+};
+
+/** Before every floor: what it brings and your cards ("antesala") */
+const openNext = () => {
+  useBabelStore.getState().patch({ phase: "next", shop: null, pendingPick: null });
+  if (!isRoomRun()) useGameStore.getState().setMode("next");
+};
+
+/** From the antesala: the floor starts */
+export const startNextFloor = () => {
+  const run = useBabelStore.getState();
+  if (run.phase !== "next") return;
+  goToFloor(run.floor + 1);
+};
+
+/** After the card: the shop or the event of this stop, or the antesala */
+const afterChoice = () => {
+  const after = useBabelStore.getState();
+  if (SHOP_AFTER_FLOORS.includes(after.floor) && !effects().noShop) {
+    const shop = generateShop(after.floor, after.cards, effects(), Math.random, after.seenShop);
+    after.patch({
+      shop,
+      seenShop: [...after.seenShop, ...shop.map(offerSeenKey)],
+      shopVotes: {},
+      pendingPick: null,
+      rerolls: 0,
+      phase: "shop",
+      visitedStops: [...after.visitedStops, after.floor],
+    });
+    if (!isRoomRun()) useGameStore.getState().setMode("shop");
+    return;
+  }
+  if (EVENT_AFTER_FLOORS.includes(after.floor)) {
+    after.patch({
+      phase: "event",
+      visitedStops: [...after.visitedStops, after.floor],
+    });
+    if (!isRoomRun()) useGameStore.getState().setMode("event");
+    return;
+  }
+  openNext();
 };
 
 /** Floor failed: an extra life plays it again, otherwise the run ends */
 export const failFloor = (o: FloorOutcome) => {
   recordFloor(o, false);
   const run = useBabelStore.getState();
-  if (run.lives > 0) {
+  // Sin red: the extra lives don't work
+  if (run.lives > 0 && !effects().noLives) {
     // A screen first ("¡vida extra!"), then the same floor again
     run.patch({ lives: run.lives - 1, phase: "life", notice: null });
     if (isRoomRun()) {
@@ -308,9 +360,14 @@ export const addCard = (cardId: string) => {
   const echo = run.echoPending && card.kind === "advantage" && !!card.scalable;
   const scissors = run.scissorsPending && card.kind === "pact" && !!card.scalable;
   if (card.instant === "extraLife") {
-    run.patch({ lives: run.lives + (echo ? 2 : 1), ...(echo ? { echoPending: false } : {}) });
+    run.patch({
+      lives: run.lives + (echo ? 2 : 1),
+      ...(echo ? { echoPending: false } : {}),
+    });
     return;
   }
+  // Hipoteca: its coins come now
+  if (card.coinsOnPick) run.patch({ coins: run.coins + card.coinsOnPick });
   const owned: OwnedCard = {
     id: cardId,
     upgraded: false,
@@ -335,7 +392,7 @@ export const pendingPower = (cardId: string): number => {
 };
 
 /** Event coins */
-export const EVENT_COINS = 15;
+export const EVENT_COINS = 12;
 /** Event seconds (on every floor from then on) */
 export const EVENT_SECONDS = 5;
 export type EventOption = "time" | "card" | "coins" | "upgrade";
@@ -356,15 +413,16 @@ export const chooseEvent = (option: EventOption) => {
     run.patch({ coins: run.coins + EVENT_COINS });
   } else {
     const card =
-      drawCard("advantage", run.cards, [], Math.random, { allowInstantNext: true }) ??
-      drawCard("pact", run.cards);
+      drawCard("advantage", run.cards, [], Math.random, {
+        allowInstantNext: true,
+      }) ?? drawCard("pact", run.cards);
     if (card) {
       addCard(card.id);
       // Said on the next floor (everyone in a room sees it)
       useBabelStore.getState().patch({ notice: `eventCard:${card.id}` });
     }
   }
-  goToFloor(run.floor + 1);
+  openNext();
 };
 
 /** Event, "mejora gratis": back to the rewards without improving */
@@ -381,14 +439,26 @@ export const chooseCard = (cardId: string) => {
   const card = CARD_BY_ID[cardId];
   if (!card || !run.choice?.includes(cardId)) return;
   addCard(cardId);
-  useBabelStore.getState().patch({ choice: null, picked: cardId });
-  // Then the floor's summary, on its own screen
-  if (isRoomRun()) {
-    useBabelStore.getState().patch({ phase: "summary", votes: {}, voteEndsAt: 0 });
+  const after = useBabelStore.getState();
+  // Comodín: a second card from the same choice
+  if (after.wildcardPending && (after.choice?.length ?? 0) > 1) {
+    after.patch({
+      wildcardPending: false,
+      choice: after.choice!.filter((id) => id !== cardId),
+      picked: cardId,
+      votes: {},
+      voteEndsAt: isRoomRun() ? Date.now() + VOTE_MS : 0,
+    });
     return;
   }
-  useBabelStore.getState().patch({ phase: "summary" });
-  useGameStore.getState().setMode("floor");
+  after.patch({
+    choice: null,
+    picked: cardId,
+    votes: {},
+    voteEndsAt: 0,
+    wildcardPending: false,
+  });
+  afterChoice();
 };
 
 /**
@@ -407,9 +477,7 @@ export const closeVote = () => {
   const hostId = useGameStore.getState().playerId;
   const hostVote = hostId !== null ? run.votes[String(hostId)] : undefined;
   const winner =
-    hostVote && tied.includes(hostVote)
-      ? hostVote
-      : tied[Math.floor(Math.random() * tied.length)];
+    hostVote && tied.includes(hostVote) ? hostVote : tied[Math.floor(Math.random() * tied.length)];
   chooseCard(winner);
 };
 
@@ -418,40 +486,23 @@ export const roomVoters = () => {
   const rt = useRoomRealtimeStore.getState();
   const hostPlays = useGameStore.getState().hostPlays;
   return rt.players.filter(
-    (p) =>
-      (p.role === "player" || hostPlays) && !!rt.online[`${p.role}:${p.id}`],
+    (p) => (p.role === "player" || hostPlays) && !!rt.online[`${p.role}:${p.id}`],
   );
 };
 
-/** From the floor summary: the shop (after 5 and 9) or the next floor */
+/** From the floor summary: the card choice */
 export const continueAfterSummary = () => {
   const after = useBabelStore.getState();
   if (after.phase !== "summary") return;
   after.patch({ picked: null });
-  if (SHOP_AFTER_FLOORS.includes(after.floor) && !effects().noShop) {
-    after.patch({
-      shop: generateShop(after.floor, after.cards, effects()),
-      pendingPick: null,
-      rerolls: 0,
-      phase: "shop",
-      visitedStops: [...after.visitedStops, after.floor],
-    });
-    if (!isRoomRun()) useGameStore.getState().setMode("shop");
-    return;
-  }
-  if (EVENT_AFTER_FLOORS.includes(after.floor)) {
-    after.patch({ phase: "event", visitedStops: [...after.visitedStops, after.floor] });
-    if (!isRoomRun()) useGameStore.getState().setMode("event");
-    return;
-  }
-  goToFloor(after.floor + 1);
+  openChoice();
 };
 
 export const leaveShop = () => {
   const run = useBabelStore.getState();
   if (run.phase !== "shop" || run.pendingPick || run.bossOptions) return;
   run.patch({ shop: null, pendingPick: null, bossOptions: null });
-  goToFloor(run.floor + 1);
+  openNext();
 };
 
 export const rerollShop = () => {
@@ -459,10 +510,13 @@ export const rerollShop = () => {
   const price = rerollPrice(run.rerolls);
   // Not while a bought item waits for its card or the boss is being picked
   if (run.coins < price || run.pendingPick || run.bossOptions) return;
+  const shop = generateShop(run.floor, run.cards, effects(), Math.random, run.seenShop);
   run.patch({
     coins: run.coins - price,
     rerolls: run.rerolls + 1,
-    shop: generateShop(run.floor, run.cards, effects()),
+    shop,
+    seenShop: [...run.seenShop, ...shop.map(offerSeenKey)],
+    shopVotes: {},
     pendingPick: null,
   });
 };
@@ -473,6 +527,8 @@ export type BuyResult =
   | {
       ok: true;
       chest?: string | null;
+      /** Tragaperras: the coins it gave */
+      jackpot?: number;
       needsPick?: "exorcist" | "blacksmith" | "swap";
       bossOptions?: BossId[];
     };
@@ -484,7 +540,11 @@ export const buy = (offerKey: string): BuyResult => {
     return { ok: false };
   }
   const remaining = run.shop!.filter((o) => o.key !== offerKey);
-  const pay = { coins: run.coins - offer.price, shop: remaining };
+  // Bought: the votes for it are done
+  const shopVotes = Object.fromEntries(
+    Object.entries(run.shopVotes).filter(([, k]) => k !== offerKey),
+  );
+  const pay = { coins: run.coins - offer.price, shop: remaining, shopVotes };
 
   switch (offer.item) {
     case "extraLife":
@@ -502,6 +562,17 @@ export const buy = (offerKey: string): BuyResult => {
     case "amulet":
       run.patch({ ...pay, amuletPending: true });
       return { ok: true };
+    case "wildcard":
+      run.patch({ ...pay, wildcardPending: true });
+      return { ok: true };
+    case "umbrella":
+      run.patch({ ...pay, umbrellaPending: true });
+      return { ok: true };
+    case "jackpot": {
+      const won = Math.floor(Math.random() * (JACKPOT_MAX + 1));
+      run.patch({ ...pay, coins: pay.coins + won });
+      return { ok: true, jackpot: won };
+    }
     case "card":
       if (!offer.cardId) return { ok: false };
       run.patch(pay);
@@ -551,14 +622,12 @@ export const resolvePick = (cardId: string): string | null => {
     if (!canUpgradeCard(owned)) return null;
     const fromEvent = run.pendingPick === "upgrade";
     run.patch({
-      cards: run.cards.map((c): OwnedCard =>
-        c.id === cardId ? { ...c, upgraded: true } : c,
-      ),
+      cards: run.cards.map((c): OwnedCard => (c.id === cardId ? { ...c, upgraded: true } : c)),
       pendingPick: null,
     });
     if (fromEvent) {
       run.patch({ notice: `eventUpgrade:${cardId}` });
-      goToFloor(run.floor + 1);
+      openNext();
     }
   } else if (run.pendingPick === "swap") {
     const kind = CARD_BY_ID[cardId]?.kind ?? "advantage";
@@ -646,7 +715,11 @@ export const resetBabelRun = () => {
 // ── Room: what the host does with each action ───────────────────────────
 
 /** Host side of the floor being played (set by useBabelFloor) */
-let floorApi: { climb: () => void; freeze: () => void; reveal: () => void } | null = null;
+let floorApi: {
+  climb: () => void;
+  freeze: () => void;
+  reveal: () => void;
+} | null = null;
 export const setBabelFloorApi = (api: typeof floorApi) => {
   floorApi = api;
 };
@@ -668,6 +741,19 @@ const handleAction = (from: number, action: BabelAction) => {
       if (run.phase !== "choice" || !run.choice?.includes(action.cardId)) return;
       run.patch({ votes: { ...run.votes, [String(from)]: action.cardId } });
       return;
+    // After a while the captain (or the host) closes the vote as it is
+    case "closeVote":
+      if (steer && run.phase === "choice" && Date.now() >= run.voteEndsAt) closeVote();
+      return;
+    // Shop: anyone says what they would buy (again: takes it back)
+    case "shopVote": {
+      if (run.phase !== "shop") return;
+      const votes = { ...run.shopVotes };
+      if (!action.key || votes[String(from)] === action.key) delete votes[String(from)];
+      else votes[String(from)] = action.key;
+      run.patch({ shopVotes: votes });
+      return;
+    }
     case "wrong":
       if (run.phase === "floor") wrongWordHandler?.();
       return;
@@ -688,6 +774,7 @@ const handleAction = (from: number, action: BabelAction) => {
     case "continue":
       if (!steer) return;
       if (run.phase === "life") retryFloor();
+      else if (run.phase === "next") startNextFloor();
       else continueAfterSummary();
       return;
     case "event":

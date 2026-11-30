@@ -166,6 +166,7 @@ export default function HostGameView({
           wordPoints={wordPoints}
           revealedWords={babel?.revealedWords}
           hintWord={babel?.hintWord}
+            hintLetters={babel?.hintLetters}
         />
         {babel && input ? (
           <>

@@ -17,12 +17,16 @@ import useBabelStore, {
 import useGameStore from "../../store/useGameStore";
 import { roomRealtime, useRoomRealtimeStore } from "../../realtime/roomRealtime";
 
-export const VOTE_MS = 15000;
+/** Card vote: it closes when everyone voted; after this the captain (or
+ *  the host) can close it with the votes there are (no countdown shown) */
+export const VOTE_MS = 20000;
 const RESEND_MS = 3000;
 const THROTTLE_MS = 120;
 
 export type BabelAction =
   | { type: "vote"; cardId: string }
+  | { type: "closeVote" }
+  | { type: "shopVote"; key: string | null }
   | { type: "freeze" }
   | { type: "reveal" }
   | { type: "cancelPick" }

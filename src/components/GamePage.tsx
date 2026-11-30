@@ -6,6 +6,7 @@ import GameLoading from "./GameLoading";
 import GameRoom from "./GameRoom";
 import BabelChoice from "./babel/BabelChoice";
 import BabelShop from "./babel/BabelShop";
+import BabelNextFloor from "./babel/BabelNextFloor";
 import BabelFloorSummary from "./babel/BabelFloorSummary";
 import BabelSummary from "./babel/BabelSummary";
 import BabelRoomStarting from "./babel/BabelRoomStarting";
@@ -179,6 +180,8 @@ const GamePage = () => {
             <BabelChoice />
           ) : babelPhase === "summary" ? (
             <BabelFloorSummary />
+          ) : babelPhase === "next" ? (
+            <BabelNextFloor />
           ) : babelPhase === "shop" ? (
             <BabelShop />
           ) : babelPhase === "event" ? (
@@ -192,6 +195,8 @@ const GamePage = () => {
           <BabelChoice />
         ) : mode === "floor" ? (
           <BabelFloorSummary />
+        ) : mode === "next" ? (
+          <BabelNextFloor />
         ) : mode === "shop" ? (
           <BabelShop />
         ) : mode === "event" ? (

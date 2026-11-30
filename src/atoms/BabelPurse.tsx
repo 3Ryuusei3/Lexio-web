@@ -6,13 +6,15 @@ import { Coin, HeartIcon } from "./BabelFloorBar";
 export default function BabelPurse({
   lives,
   coins,
+  className = "",
 }: {
   lives: number;
   coins: number;
+  className?: string;
 }) {
   const { t } = useTranslation();
   return (
-    <div className="babel-purse">
+    <div className={`babel-purse ${className}`}>
       <span className="babel-purse__lives" title={t("babel.lives")}>
         <HeartIcon /> {lives}
       </span>

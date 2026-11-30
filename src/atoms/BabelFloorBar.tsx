@@ -14,6 +14,7 @@ import { sendBabelAction } from "../modes/babel/room";
 import type { BabelFloorState } from "../modes/babel/useBabelFloor";
 import { FLOORS } from "../modes/babel/floors";
 import { FREEZE_SECONDS } from "../modes/babel/controller";
+import useMobileLayout from "../hooks/useMobileLayout";
 import BabelGlyph from "./BabelGlyph";
 import BabelOwnedCards from "../components/babel/BabelOwnedCards";
 import { showToast } from "./Toast";
@@ -78,7 +79,8 @@ export function BabelBossRibbon({ babel }: { babel: BabelFloorState }) {
   return (
     <>
       <div className="babel-boss-ribbon" role="status">
-        {t(`babel.bosses.${bossId}.name`)} · {t("babel.phase", { n: babel.bossPhase + 1 })}
+        {t(`babel.bosses.${bossId}.name`)} ·{" "}
+        {t("babel.phase", { n: babel.bossPhase + 1 })}
       </div>
       {babel.blackout && (
         <span className="babel-blackout" aria-hidden="true">
@@ -100,45 +102,36 @@ export function BabelInputActions({
 }) {
   const { t } = useTranslation();
   const floor = useBabelStore((s) => s.floor);
-
-  // Silencer: show the wait while it lasts
-  const [now, setNow] = useState(Date.now());
-  const waiting = babel.cooldownUntil > now;
-  useEffect(() => {
-    if (babel.cooldownUntil <= Date.now()) return;
-    setNow(Date.now());
-    const id = setInterval(() => setNow(Date.now()), 200);
-    const stop = setTimeout(
-      () => clearInterval(id),
-      babel.cooldownUntil - Date.now() + 250,
-    );
-    return () => {
-      clearInterval(id);
-      clearTimeout(stop);
-    };
-  }, [babel.cooldownUntil]);
+  const isMobile = useMobileLayout();
 
   return (
     <>
-      {waiting && (
-        <span className="babel-wait" role="status">
-          {t("babel.wait")} {Math.ceil((babel.cooldownUntil - now) / 1000)}
-        </span>
+      <BabelWaitLock until={babel.cooldownUntil} />
+      {/* Phones: one button for the items (a sheet on top, over the
+          keyboard), so the input keeps its room */}
+      {showFreeze && isMobile && (
+        <BabelItemsButton onFreeze={babel.freeze} onReveal={babel.reveal} />
       )}
-      {showFreeze && babel.freezes > 0 && (
+      {showFreeze && !isMobile && babel.freezes > 0 && (
         <button
           type="button"
           className="btn btn--win babel-freeze-btn"
           onMouseDown={(e) => e.preventDefault()}
           onClick={babel.freeze}
-          aria-label={t("babel.freezeLabel", { s: FREEZE_SECONDS, n: babel.freezes })}
-          title={t("babel.freezeLabel", { s: FREEZE_SECONDS, n: babel.freezes })}
+          aria-label={t("babel.freezeLabel", {
+            s: FREEZE_SECONDS,
+            n: babel.freezes,
+          })}
+          title={t("babel.freezeLabel", {
+            s: FREEZE_SECONDS,
+            n: babel.freezes,
+          })}
         >
           <FreezeIcon />
           <span className="babel-count">{babel.freezes}</span>
         </button>
       )}
-      {showFreeze && babel.magnifiers > 0 && (
+      {showFreeze && !isMobile && babel.magnifiers > 0 && (
         <button
           type="button"
           className="btn btn--win babel-freeze-btn babel-lupa-btn"
@@ -167,6 +160,61 @@ export function BabelInputActions({
   );
 }
 
+/**
+ * El Silenciador: while sending is locked, a lock over the input with the
+ * seconds left and a bar that empties (the row looks off meanwhile)
+ */
+export function BabelWaitLock({ until }: { until: number }) {
+  const { t } = useTranslation();
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    if (until <= Date.now()) return;
+    setNow(Date.now());
+    const id = setInterval(() => setNow(Date.now()), 200);
+    const stop = setTimeout(
+      () => {
+        clearInterval(id);
+        setNow(Date.now());
+      },
+      until - Date.now() + 50,
+    );
+    return () => {
+      clearInterval(id);
+      clearTimeout(stop);
+    };
+  }, [until]);
+  if (until <= now) return null;
+  const left = until - now;
+  return (
+    <span
+      className="babel-lock"
+      role="status"
+      key={until}
+      style={{ "--lock-ms": `${left}ms` } as React.CSSProperties}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect
+          x="4.5"
+          y="10.5"
+          width="15"
+          height="10.5"
+          rx="2.5"
+          fill="currentColor"
+        />
+        <path
+          d="M8 10.5V8a4 4 0 0 1 8 0v2.5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
+      </svg>
+      {t("babel.wait")} {Math.ceil(left / 1000)} s
+      <i aria-hidden="true" />
+    </span>
+  );
+}
+
 /** Desktop, under the input: how far the goal is, or how to climb */
 export function BabelInputHint({ babel }: { babel: BabelFloorState }) {
   const { t } = useTranslation();
@@ -179,8 +227,11 @@ export function BabelInputHint({ babel }: { babel: BabelFloorState }) {
         : babel.isBoss
           ? t("babel.toBeatBoss", { n: missing })
           : babel.canClimb
-          ? t("babel.climbEnterHint")
-          : t("babel.toClimb", { n: missing, floor: Math.min(FLOORS, floor + 1) })}
+            ? t("babel.climbEnterHint")
+            : t("babel.toClimb", {
+                n: missing,
+                floor: Math.min(FLOORS, floor + 1),
+              })}
     </small>
   );
 }
@@ -268,20 +319,78 @@ export function BabelCaptainStrip() {
       ) : (
         <small>{t("babel.room.onlyYou")}</small>
       )}
-      <BabelPowersSheet open={open} onClose={() => setOpen(false)} />
+      <BabelPowersSheet
+        open={open}
+        onClose={() => setOpen(false)}
+        onFreeze={() => sendBabelAction({ type: "freeze" })}
+        onReveal={() => sendBabelAction({ type: "reveal" })}
+      />
     </div>
   );
 }
 
-/** Captain: the cards that are used by hand (today: congelar) */
-function BabelPowersSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+/** Phones: the items used by hand (Congelar, Lupa) behind one button next to
+ *  the input; nothing when there are none */
+export function BabelItemsButton({
+  onFreeze,
+  onReveal,
+}: {
+  onFreeze: () => void;
+  onReveal: () => void;
+}) {
+  const { t } = useTranslation();
+  const count = useBabelStore((s) => s.freezes + s.magnifiers);
+  const [open, setOpen] = useState(false);
+  if (count <= 0) return null;
+  return (
+    <>
+      <button
+        type="button"
+        className="btn btn--win babel-freeze-btn babel-items-btn"
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={() => setOpen(true)}
+        aria-label={t("babel.room.useCards")}
+      >
+        <span className="babel-captain__cards" aria-hidden="true">
+          <i />
+          <i />
+        </span>
+        <span className="babel-count">{count}</span>
+      </button>
+      <BabelPowersSheet
+        open={open}
+        onClose={() => setOpen(false)}
+        onFreeze={onFreeze}
+        onReveal={onReveal}
+      />
+    </>
+  );
+}
+
+/** The items used by hand (Congelar, Lupa): a sheet on top of the screen */
+function BabelPowersSheet({
+  open,
+  onClose,
+  onFreeze,
+  onReveal,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onFreeze: () => void;
+  onReveal: () => void;
+}) {
   const { t } = useTranslation();
   const freezes = useBabelStore((s) => s.freezes);
   const magnifiers = useBabelStore((s) => s.magnifiers);
   const lives = useBabelStore((s) => s.lives);
+  const multi = useBabelStore((s) => s.multi);
   if (!open) return null;
   return createPortal(
-    <div className="modal open babel-sheet-backdrop" onClick={onClose} role="presentation">
+    <div
+      className="modal open babel-sheet-backdrop"
+      onClick={onClose}
+      role="presentation"
+    >
       <div
         className="babel-sheet"
         onClick={(e) => e.stopPropagation()}
@@ -290,7 +399,7 @@ function BabelPowersSheet({ open, onClose }: { open: boolean; onClose: () => voi
         aria-label={t("babel.room.useCards")}
       >
         <div className="babel-sheet__head">
-          <span>★ {t("babel.room.useCards")}</span>
+          <span>{t("babel.items.title")}</span>
           <button
             type="button"
             className="modal__close btn btn--lost btn--xs"
@@ -300,16 +409,27 @@ function BabelPowersSheet({ open, onClose }: { open: boolean; onClose: () => voi
             <img src={closeIcon} alt="" width={16} height={16} />
           </button>
         </div>
-        <small className="babel-sheet__note">{t("babel.room.sheetNote")}</small>
+        {multi && (
+          <small className="babel-sheet__note">
+            {t("babel.room.sheetNote")}
+          </small>
+        )}
         <div className="babel-sheet__row">
-          <span className="babel-sheet__icon babel-sheet__icon--freeze" aria-hidden="true">
+          <span
+            className="babel-sheet__icon babel-sheet__icon--freeze"
+            aria-hidden="true"
+          >
             <FreezeIcon />
           </span>
           <span className="babel-sheet__text">
             <b>
               {t("babel.shop.items.freeze.name")} <em>×{freezes}</em>
             </b>
-            <small>{t("babel.room.freezeDesc", { s: FREEZE_SECONDS })}</small>
+            <small>
+              {multi
+                ? t("babel.room.freezeDesc", { s: FREEZE_SECONDS })
+                : t("babel.shop.items.freeze.desc")}
+            </small>
           </span>
           <button
             type="button"
@@ -317,7 +437,7 @@ function BabelPowersSheet({ open, onClose }: { open: boolean; onClose: () => voi
             disabled={freezes <= 0}
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => {
-              sendBabelAction({ type: "freeze" });
+              onFreeze();
               if (freezes <= 1 && magnifiers <= 0) onClose();
             }}
           >
@@ -326,7 +446,10 @@ function BabelPowersSheet({ open, onClose }: { open: boolean; onClose: () => voi
         </div>
         {magnifiers > 0 && (
           <div className="babel-sheet__row">
-            <span className="babel-sheet__icon babel-sheet__icon--freeze" aria-hidden="true">
+            <span
+              className="babel-sheet__icon babel-sheet__icon--freeze"
+              aria-hidden="true"
+            >
               <BabelGlyph id="magnifier" />
             </span>
             <span className="babel-sheet__text">
@@ -340,7 +463,7 @@ function BabelPowersSheet({ open, onClose }: { open: boolean; onClose: () => voi
               className="btn btn--win btn--sm"
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => {
-                sendBabelAction({ type: "reveal" });
+                onReveal();
                 if (magnifiers <= 1 && freezes <= 0) onClose();
               }}
             >
@@ -357,12 +480,18 @@ function BabelPowersSheet({ open, onClose }: { open: boolean; onClose: () => voi
               <b>
                 {t("babel.shop.items.extraLife.name")} <em>×{lives}</em>
               </b>
-              <small>{t("babel.room.lifeDesc")}</small>
+              <small>
+                {multi
+                  ? t("babel.room.lifeDesc")
+                  : t("babel.shop.items.extraLife.desc")}
+              </small>
             </span>
             <span className="babel-sheet__auto">{t("babel.room.auto")}</span>
           </div>
         )}
-        <small className="babel-sheet__foot">{t("babel.room.passiveNote")}</small>
+        <small className="babel-sheet__foot">
+          {t("babel.room.passiveNote")}
+        </small>
       </div>
     </div>,
     document.body,

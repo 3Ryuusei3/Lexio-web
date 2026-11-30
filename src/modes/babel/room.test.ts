@@ -11,7 +11,11 @@ vi.mock("../../services/runScores", () => ({
 vi.mock("../../realtime/roomRealtime", async () => {
   const { create } = await import("zustand");
   return {
-    roomRealtime: { resync: vi.fn(async () => true), sendEvent: vi.fn(), onEvent: vi.fn(() => () => {}) },
+    roomRealtime: {
+      resync: vi.fn(async () => true),
+      sendEvent: vi.fn(),
+      onEvent: vi.fn(() => () => {}),
+    },
     useRoomRealtimeStore: create(() => ({
       players: [
         { id: 1, name: "HOST", role: "host" },
@@ -29,8 +33,11 @@ import useGameStore from "../../store/useGameStore";
 import useBabelStore, { INITIAL_RUN } from "../../store/useBabelStore";
 import {
   EVENT_COINS,
+  chooseCard,
   chooseEvent,
   closeVote,
+  leaveShop,
+  startNextFloor,
   completeFloor,
   continueAfterSummary,
   failFloor,
@@ -38,8 +45,17 @@ import {
   roomVoters,
 } from "./controller";
 import { sendBabelAction } from "./room";
+import { CARD_BY_ID } from "./cards";
 
-const outcome = { words: [], points: 50, timeLeft: 10, wordsFound: 5, wordsBeyondGoal: 1, perfect: false, errors: 0 };
+const outcome = {
+  words: [],
+  points: 50,
+  timeLeft: 10,
+  wordsFound: 5,
+  wordsBeyondGoal: 1,
+  perfect: false,
+  errors: 0,
+};
 
 describe("BABEL rooms", () => {
   beforeEach(() => {
@@ -51,7 +67,52 @@ describe("BABEL rooms", () => {
       playerId: 1,
       hostPlays: false,
     });
-    useBabelStore.setState({ ...INITIAL_RUN, multi: true, captainId: 2, floor: 3 });
+    useBabelStore.setState({
+      ...INITIAL_RUN,
+      multi: true,
+      captainId: 2,
+      floor: 3,
+    });
+  });
+
+  it("the vote has no countdown: the captain closes it only after a while", () => {
+    completeFloor({ ...outcome, goal: 40 });
+    continueAfterSummary();
+    const choice = useBabelStore.getState().choice!;
+    // A card that goes to the hand (not an instant one, e.g. an extra life)
+    const voted = choice.find((id) => !CARD_BY_ID[id]?.instant) ?? choice[0];
+    // ANA (captain) voted, LUIS didn't: too soon to close it
+    useBabelStore.setState({ votes: { "2": voted } });
+    sendBabelAction({ type: "closeVote" });
+    expect(useBabelStore.getState().phase).toBe("choice");
+    // After the wait the host (or the captain) can close it
+    useBabelStore.setState({ voteEndsAt: Date.now() - 1 });
+    sendBabelAction({ type: "closeVote" });
+    // Floor 3: the shop comes after the card
+    expect(useBabelStore.getState().phase).toBe("shop");
+    const card = CARD_BY_ID[voted];
+    if (card?.instant) {
+      // Every offered card was instant: it was applied, not kept
+      expect(useBabelStore.getState().cards.some((c) => c.id === voted)).toBe(false);
+    } else {
+      expect(useBabelStore.getState().cards.some((c) => c.id === voted)).toBe(true);
+    }
+  });
+
+  it("in the shop anyone votes what they would buy (again takes it back)", () => {
+    useBabelStore.setState({
+      phase: "shop",
+      shop: [{ key: "freeze", item: "freeze", price: 4 }],
+    });
+    useBabelStore.setState({ shopVotes: { "3": "freeze" } });
+    expect(useBabelStore.getState().shopVotes).toEqual({ "3": "freeze" });
+    sendBabelAction({ type: "shopVote", key: "freeze" }); // the host (id 1)
+    expect(useBabelStore.getState().shopVotes).toEqual({
+      "3": "freeze",
+      "1": "freeze",
+    });
+    sendBabelAction({ type: "shopVote", key: "freeze" });
+    expect(useBabelStore.getState().shopVotes).toEqual({ "3": "freeze" });
   });
 
   it("the seconds left count in the run's points; a failed floor's don't", () => {
@@ -65,8 +126,10 @@ describe("BABEL rooms", () => {
     expect(useBabelStore.getState().totalPoints).toBe(90);
   });
 
-  it("a passed floor opens a 15 s vote for everyone", () => {
+  it("a passed floor: its summary, then a vote for everyone", () => {
     completeFloor(outcome);
+    expect(useBabelStore.getState().phase).toBe("summary");
+    sendBabelAction({ type: "continue" }); // the host
     const run = useBabelStore.getState();
     expect(run.phase).toBe("choice");
     expect(run.choice).toHaveLength(3);
@@ -75,16 +138,23 @@ describe("BABEL rooms", () => {
   });
 
   it("most voted wins; a tie goes to the host's vote", () => {
+    useBabelStore.setState({ floor: 4 });
     completeFloor(outcome);
+    continueAfterSummary();
     const [a, b] = useBabelStore.getState().choice!;
     useBabelStore.getState().patch({ votes: { "2": a, "3": b, "1": b } });
     closeVote();
     expect(useBabelStore.getState().picked).toBe(b);
-    expect(useBabelStore.getState().phase).toBe("summary");
+    // No stop after floor 4: the antesala, then the floor
+    expect(useBabelStore.getState().phase).toBe("next");
+    sendBabelAction({ type: "continue" });
+    expect(useBabelStore.getState().phase).toBe("starting");
+    expect(useBabelStore.getState().floor).toBe(5);
   });
 
   it("votes arrive as actions; only the captain uses the powers", () => {
     completeFloor(outcome);
+    continueAfterSummary();
     const [a] = useBabelStore.getState().choice!;
     sendBabelAction({ type: "vote", cardId: a });
     expect(useBabelStore.getState().votes["1"]).toBe(a);
@@ -94,7 +164,12 @@ describe("BABEL rooms", () => {
 
 describe("BABEL alone: extra life and the event", () => {
   beforeEach(() => {
-    useGameStore.setState({ players: "single", role: null, gameMode: "babel", playerId: null });
+    useGameStore.setState({
+      players: "single",
+      role: null,
+      gameMode: "babel",
+      playerId: null,
+    });
     useBabelStore.setState({ ...INITIAL_RUN, floor: 4, lives: 1, coins: 3 });
   });
 
@@ -109,18 +184,48 @@ describe("BABEL alone: extra life and the event", () => {
     expect(useGameStore.getState().mode).toBe("loading");
   });
 
-  it("after floor 6 comes the event; coins are added", () => {
+  it("after floor 6: card, event (coins added), antesala, floor 7", () => {
     useBabelStore.setState({ phase: "summary", floor: 6 });
     continueAfterSummary();
+    expect(useBabelStore.getState().phase).toBe("choice");
+    chooseCard(useBabelStore.getState().choice![0]);
     expect(useBabelStore.getState().phase).toBe("event");
     chooseEvent("coins");
     expect(useBabelStore.getState().coins).toBe(3 + EVENT_COINS);
+    expect(useBabelStore.getState().phase).toBe("next");
+    expect(useGameStore.getState().mode).toBe("next");
+    startNextFloor();
     expect(useBabelStore.getState().floor).toBe(7);
   });
 
-  it("the shop opens after floor 3", () => {
+  it("the shop opens after floor 3's card, then the antesala", () => {
     useBabelStore.setState({ phase: "summary", floor: 3 });
     continueAfterSummary();
+    chooseCard(useBabelStore.getState().choice![0]);
     expect(useBabelStore.getState().phase).toBe("shop");
+    leaveShop();
+    expect(useBabelStore.getState().phase).toBe("next");
+  });
+
+  it("Comodín: two cards from the same choice", () => {
+    useBabelStore.setState({
+      phase: "summary",
+      floor: 4,
+      wildcardPending: true,
+    });
+    continueAfterSummary();
+    const [a, b] = useBabelStore.getState().choice!;
+    chooseCard(a);
+    expect(useBabelStore.getState().phase).toBe("choice");
+    expect(useBabelStore.getState().choice).not.toContain(a);
+    chooseCard(b);
+    expect(useBabelStore.getState().phase).toBe("next");
+    expect(useBabelStore.getState().cards.map((c) => c.id)).toEqual(expect.arrayContaining([a, b]));
+  });
+
+  it("Sin red: the extra lives don't save the floor", () => {
+    useBabelStore.setState({ cards: [{ id: "noLives", upgraded: false }] });
+    failFloor(outcome);
+    expect(useBabelStore.getState().phase).toBe("finished");
   });
 });

@@ -1,4 +1,4 @@
-// choice / floor (summary) / shop / event / life: BABEL, between floors
+// choice / floor (summary) / next (before a floor) / shop / event / life: BABEL, between floors
 type Mode =
   | 'start'
   | 'lobby'
@@ -8,6 +8,7 @@ type Mode =
   | 'room'
   | 'choice'
   | 'floor'
+  | 'next'
   | 'shop'
   | 'event'
   | 'life';

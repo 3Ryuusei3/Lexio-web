@@ -28,7 +28,7 @@ export default function useBabelRoom() {
     return startHostSync(roomCode);
   }, [active, role, roomCode]);
 
-  // Host: the vote ends when time is up or everyone has voted
+  // Host: the vote ends when everyone has voted (or the captain closes it)
   const phase = useBabelStore((s) => s.phase);
   useEffect(() => {
     if (!isHost || phase !== "choice") return;
@@ -38,7 +38,7 @@ export default function useBabelRoom() {
       const voters = roomVoters();
       const allVoted =
         voters.length > 0 && voters.every((p) => run.votes[String(p.id)]);
-      if (allVoted || Date.now() >= run.voteEndsAt) closeVote();
+      if (allVoted) closeVote();
     }, 400);
     return () => clearInterval(id);
   }, [isHost, phase]);

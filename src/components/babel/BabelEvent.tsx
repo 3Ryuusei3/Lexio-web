@@ -22,6 +22,7 @@ import {
 } from "../../modes/babel/controller";
 import { canSteer, sendBabelAction } from "../../modes/babel/room";
 import { canUpgrade, computeEffects } from "../../modes/babel/cards";
+import BabelScroll from "../../atoms/BabelScroll";
 
 /**
  * Between floors 6 and 7: one reward (alone; in a room, the captain). "Mejora
@@ -112,62 +113,74 @@ export default function BabelEvent() {
         <h1 className="screen-ribbon screen-ribbon--event">
           {t("babel.event.title")}
         </h1>
-        <BabelTower
-          floor={floor}
-          passed
-          atStop={floor}
-          noShop={computeEffects(cards).noShop}
-          className="babel-box-tower"
-        />
-        <div className="babel-event__head">
-          <span>
-            {picking
-              ? t("babel.event.upgradeNote")
-              : t("babel.event.stop", params)}
-          </span>
-          <BabelPurse lives={lives} coins={coins} />
-        </div>
-        <BabelPanel className="babel-choice-panel">
-          <h2 className="babel-screen__title babel-choice__title">
-            {picking
-              ? t("babel.event.upgradeTitle")
-              : t("babel.event.subtitle")}
-          </h2>
-          {picking ? (
-            <BabelUpgradePick
-              selected={toUpgrade}
-              onPick={mine ? setToUpgrade : undefined}
-            />
-          ) : (
-            <div
-              className="babel-choice"
-              role="group"
-              aria-label={t("babel.event.subtitle")}
-            >
-              {options.map((o) => (
-                <BabelTileCard
-                  key={o}
-                  tone="event"
-                  variant={isMobile ? "wide" : "tall"}
-                  symbol={<BabelGlyph id={o} />}
-                  kindLabel={t("babel.event.kind")}
-                  name={t(`babel.event.${o}.name`, params)}
-                  desc={t(`babel.event.${o}.desc`, params)}
-                  selected={selected === o}
-                  onClick={mine ? () => setSelected(o) : undefined}
-                />
-              ))}
+        {/* Phones: lives and coins on the box's top-right corner */}
+        {isMobile && (
+          <BabelPurse
+            className="babel-purse--corner"
+            lives={lives}
+            coins={coins}
+          />
+        )}
+        <BabelScroll>
+          <BabelTower
+            floor={floor}
+            passed
+            atStop={floor}
+            noShop={computeEffects(cards).noShop}
+            className="babel-box-tower"
+          />
+          {!isMobile && (
+            <div className="babel-event__head">
+              <span>
+                {picking
+                  ? t("babel.event.upgradeNote")
+                  : t("babel.event.stop", params)}
+              </span>
+              <BabelPurse lives={lives} coins={coins} />
             </div>
           )}
-          <small className="babel-screen__hint">
-            {!mine && captainName
-              ? t("babel.room.waitingFor", { name: captainName })
-              : picking
-                ? t("babel.event.upgradeHint")
-                : t("babel.event.hint", params)}
-          </small>
-        </BabelPanel>
-        {!isMobile && confirm}
+          <BabelPanel className="babel-choice-panel">
+            <h2 className="babel-screen__title babel-choice__title">
+              {picking
+                ? t("babel.event.upgradeTitle")
+                : t("babel.event.subtitle")}
+            </h2>
+            {picking ? (
+              <BabelUpgradePick
+                selected={toUpgrade}
+                onPick={mine ? setToUpgrade : undefined}
+              />
+            ) : (
+              <div
+                className="babel-choice"
+                role="group"
+                aria-label={t("babel.event.subtitle")}
+              >
+                {options.map((o) => (
+                  <BabelTileCard
+                    key={o}
+                    tone="event"
+                    variant={isMobile ? "wide" : "tall"}
+                    symbol={<BabelGlyph id={o} />}
+                    kindLabel={t("babel.event.kind")}
+                    name={t(`babel.event.${o}.name`, params)}
+                    desc={t(`babel.event.${o}.desc`, params)}
+                    selected={selected === o}
+                    onClick={mine ? () => setSelected(o) : undefined}
+                  />
+                ))}
+              </div>
+            )}
+            <small className="babel-screen__hint">
+              {!mine && captainName
+                ? t("babel.room.waitingFor", { name: captainName })
+                : picking
+                  ? t("babel.event.upgradeHint")
+                  : t("babel.event.hint", params)}
+            </small>
+          </BabelPanel>
+          {!isMobile && confirm}
+        </BabelScroll>
       </div>
       {isMobile && <div className="screen-actions">{confirm}</div>}
       <BabelUpgradeModal

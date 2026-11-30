@@ -25,6 +25,10 @@ import {
 
 const STREAK_WORDS = 3;
 const STREAK_WINDOW_MS = 10000;
+/** Arranque: the first words of each floor */
+const KICKOFF_WORDS = 3;
+/** Remate: the last seconds */
+const FINALE_MS = 10000;
 
 interface Params {
   active: boolean;
@@ -60,6 +64,10 @@ export interface BabelFloorState {
   bossPhase: 0 | 1 | 2;
   bossRules: BossRules | null;
   shuffleMs: number | null;
+  /** Reloj roto: the clock without its seconds */
+  hideClock: boolean;
+  /** Pista: how many first letters of the longest word show */
+  hintLetters: number;
   blackout: boolean;
   hideWordLengths: boolean;
   /** Boss silencer: ms until the next word can be sent */
@@ -112,13 +120,13 @@ export default function useBabelFloor({
   const wordsAtGoalRef = useRef<number | null>(null);
 
   const found = words.filter((w) => w.guessed);
+  // Combo / Remate: points the cards add as words come (in the run)
+  const floorPoints = useBabelStore((s) => s.floorPoints);
   const points = useMemo(
     () =>
-      found.reduce(
-        (s, w) => s + babelWordPoints(w.word, POINTS_PER_LETTER, effects),
-        0,
-      ),
-    [found, POINTS_PER_LETTER, effects],
+      floorPoints +
+      found.reduce((s, w) => s + babelWordPoints(w.word, POINTS_PER_LETTER, effects), 0),
+    [found, POINTS_PER_LETTER, effects, floorPoints],
   );
   // The goal grows with what the cards add to every word (Vocales de oro,
   // Cortitas…): half of it on a normal floor, all of it against the boss.
@@ -156,10 +164,9 @@ export default function useBabelFloor({
       points,
       timeLeft: Math.floor(timeLeftMs / 1000),
       wordsFound: found.length,
+      longWordsFound: found.filter((w) => w.word.length >= 6).length,
       wordsBeyondGoal:
-        wordsAtGoalRef.current === null
-          ? 0
-          : Math.max(0, found.length - wordsAtGoalRef.current),
+        wordsAtGoalRef.current === null ? 0 : Math.max(0, found.length - wordsAtGoalRef.current),
       perfect: allFound,
       errors,
       goal,
@@ -192,7 +199,7 @@ export default function useBabelFloor({
 
   // Boss: letters go dark every few seconds
   useEffect(() => {
-    if (!bossRules?.blackoutEveryMs) return;
+    if (!bossRules?.blackoutEveryMs || effects.noBlackout) return;
     const every = bossRules.blackoutEveryMs;
     const lasts = bossRules.blackoutForMs ?? 2000;
     let off: ReturnType<typeof setTimeout> | null = null;
@@ -205,32 +212,86 @@ export default function useBabelFloor({
       if (off) clearTimeout(off);
       setBlackout(false);
     };
-  }, [bossRules?.blackoutEveryMs, bossRules?.blackoutForMs]);
+  }, [bossRules?.blackoutEveryMs, bossRules?.blackoutForMs, effects.noBlackout]);
 
   // Boss thief: covers a found word again every few seconds
   const foundRef = useRef(found);
   foundRef.current = found;
+  // (the Ladrón pact does the same on every floor, slower)
+  const thiefMs = bossRules?.thiefEveryMs ?? (active ? effects.thiefEveryMs : 0);
   useEffect(() => {
-    if (!bossRules?.thiefEveryMs || observer) return;
+    if (!thiefMs || observer) return;
     const id = setInterval(() => {
       const list = foundRef.current;
       if (list.length === 0) return;
       unguessWord(list[Math.floor(Math.random() * list.length)].word);
-    }, bossRules.thiefEveryMs);
+    }, thiefMs);
     return () => clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [bossRules?.thiefEveryMs, observer]);
+  }, [thiefMs, observer]);
+
+  /**
+   * Every word found (by anyone in a room; the host applies it): time from
+   * the cards (Imán, Larguísimas, Racha, Arranque) and points (Combo,
+   * Remate). Each word once per floor, even if the thief covers it again.
+   */
+  const seenWordsRef = useRef<Set<string>>(new Set());
+  const comboRef = useRef(0);
+  const timeLeftNowRef = useRef(timeLeftMs);
+  timeLeftNowRef.current = timeLeftMs;
+  useEffect(() => {
+    if (!active) {
+      seenWordsRef.current = new Set();
+      comboRef.current = 0;
+      recentRef.current = [];
+      return;
+    }
+    if (observer) return;
+    const fresh = found.filter((w) => !seenWordsRef.current.has(w.word));
+    if (fresh.length === 0) return;
+    let seconds = 0;
+    let extra = 0;
+    const now = Date.now();
+    for (const w of fresh) {
+      const nth = seenWordsRef.current.size;
+      seenWordsRef.current.add(w.word);
+      seconds += effects.secondsPerWord;
+      if (w.word.length >= 7) seconds += effects.secondsLongWord;
+      if (nth < KICKOFF_WORDS) seconds += effects.kickoffSeconds;
+      if (effects.streakSeconds) {
+        const recent = [...recentRef.current, now].filter((t) => now - t <= STREAK_WINDOW_MS);
+        if (recent.length >= STREAK_WORDS) {
+          seconds += effects.streakSeconds;
+          recentRef.current = [];
+        } else {
+          recentRef.current = recent;
+        }
+      }
+      if (effects.comboCap) {
+        extra += Math.min(comboRef.current, effects.comboCap);
+        comboRef.current += 1;
+      }
+      if (effects.finale && timeLeftNowRef.current <= FINALE_MS) {
+        extra += babelWordPoints(w.word, POINTS_PER_LETTER, effects);
+      }
+    }
+    if (seconds) addSeconds(seconds);
+    if (extra) {
+      const run = useBabelStore.getState();
+      run.patch({ floorPoints: run.floorPoints + extra });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active, observer, found.length]);
 
   /** A wrong word (anyone's): penalties of the cards, the boss's heal */
   const wrongWord = useCallback(() => {
+    comboRef.current = 0;
     const run = useBabelStore.getState();
     run.patch({
       floorErrors: run.floorErrors + 1,
       ...(bossRules?.healOnWrongPct
         ? {
-            bossHeal:
-              run.bossHeal +
-              Math.round((goalPoints * bossRules.healOnWrongPct) / 100),
+            bossHeal: run.bossHeal + Math.round((goalPoints * bossRules.healOnWrongPct) / 100),
           }
         : {}),
     });
@@ -261,30 +322,14 @@ export default function useBabelFloor({
           // El Eco also heals with repeated words
           const run = useBabelStore.getState();
           run.patch({
-            bossHeal:
-              run.bossHeal +
-              Math.round((goalPoints * bossRules.healOnWrongPct) / 100),
+            bossHeal: run.bossHeal + Math.round((goalPoints * bossRules.healOnWrongPct) / 100),
           });
         }
         clearInput();
         return;
       }
 
-      // A good word: time from the cards
-      let seconds = effects.secondsPerWord;
-      if (word.length >= 7) seconds += effects.secondsLongWord;
-      if (effects.streakSeconds) {
-        const recent = [...recentRef.current, now].filter(
-          (t) => now - t <= STREAK_WINDOW_MS,
-        );
-        if (recent.length >= STREAK_WORDS) {
-          seconds += effects.streakSeconds;
-          recentRef.current = [];
-        } else {
-          recentRef.current = recent;
-        }
-      }
-      if (seconds) addSeconds(seconds);
+      // A good word: what the cards give for it comes below (any player's)
       handleKeyDown(e);
     },
     [
@@ -368,7 +413,10 @@ export default function useBabelFloor({
     bossLifePct,
     bossPhase: phase,
     bossRules,
-    shuffleMs: bossRules?.shuffleEveryMs ?? null,
+    // The boss's whirl, or the Remolino pact's
+    shuffleMs: bossRules?.shuffleEveryMs ?? (effects.shuffleEveryMs || null),
+    hideClock: effects.hideClock,
+    hintLetters: effects.hint,
     blackout,
     hideWordLengths: effects.hideWordLengths || !!bossRules?.hideWordLengths,
     cooldownUntil,

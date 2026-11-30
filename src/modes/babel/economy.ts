@@ -29,25 +29,28 @@ export interface FloorResult {
   coins: number;
   /** Points needed to pass it (boss: its life) */
   goal?: number;
+  /** Words of 6+ letters found (Cosecha) */
+  longWordsFound?: number;
 }
 
-/** Coins for words found past the goal, at most this many per floor */
-export const MAX_COINS_BEYOND_GOAL = 5;
+/** Coins for words found past the goal (one per two), at most this many */
+export const MAX_COINS_BEYOND_GOAL = 3;
 
 /**
- * Coins for a floor passed: words past the goal (up to 5), 1 per 15 s left,
- * 2 for a perfect floor, and Bolsillo's share of the words found. Codicia
- * multiplies it. A normal floor gives some 3–6.
+ * Coins for a floor passed: one per two words past the goal (up to 3), 1
+ * per 20 s left, 2 for a perfect floor, and Bolsillo's share of the words
+ * found. Codicia multiplies it. A normal floor gives some 2–4.
  */
 export const floorCoins = (
   r: Omit<FloorResult, "coins" | "points" | "floor" | "boss">,
   e: BabelEffects,
 ): number => {
   const base =
-    Math.min(MAX_COINS_BEYOND_GOAL, r.wordsBeyondGoal) +
-    Math.floor(r.timeLeft / 15) +
+    Math.min(MAX_COINS_BEYOND_GOAL, Math.floor(r.wordsBeyondGoal / 2)) +
+    Math.floor(r.timeLeft / 20) +
     (r.perfect ? 2 : 0) +
-    Math.floor(e.coinsPerWord * r.wordsFound);
+    Math.floor(e.coinsPerWord * r.wordsFound) +
+    e.coinsPerLongWord * (r.longWordsFound ?? 0);
   return Math.round(base * e.coinMultiplier);
 };
 
@@ -69,6 +72,9 @@ export type ShopItem =
   | "ladder"
   | "amulet"
   | "swap"
+  | "jackpot"
+  | "wildcard"
+  | "umbrella"
   | "card";
 
 export interface ShopOffer {
@@ -80,19 +86,22 @@ export interface ShopOffer {
 }
 
 /** "Cambiar objetos": 2 the first time, then one more each time */
-export const rerollPrice = (rerolls: number) => 2 + rerolls;
-const CARD_PRICE: Record<Rarity, number> = { common: 6, rare: 9, epic: 13 };
+export const rerollPrice = (rerolls: number) => 3 + rerolls;
+const CARD_PRICE: Record<Rarity, number> = { common: 7, rare: 10, epic: 15 };
 export const ITEM_PRICE: Record<Exclude<ShopItem, "card">, number> = {
-  extraLife: 10,
-  freeze: 4,
-  chest: 7,
-  exorcist: 8,
-  blacksmith: 8,
-  sage: 5,
-  magnifier: 5,
-  ladder: 12,
-  amulet: 6,
-  swap: 5,
+  extraLife: 16,
+  freeze: 5,
+  chest: 9,
+  exorcist: 10,
+  blacksmith: 10,
+  sage: 6,
+  magnifier: 6,
+  ladder: 14,
+  amulet: 8,
+  swap: 6,
+  jackpot: 7,
+  wildcard: 12,
+  umbrella: 8,
 };
 /** The second shop (after floor 9) costs this much more */
 export const LATE_SHOP_FACTOR = 1.25;
@@ -108,17 +117,45 @@ export const ownedPacts = (owned: OwnedCard[]) =>
 export const shopPrice = (base: number, floor: number, e: BabelEffects) =>
   Math.round(base * (floor >= 9 ? LATE_SHOP_FACTOR : 1) * e.shopPriceFactor);
 
-/** What the shop sells after `floor` (an extra life always; up to 4 more) */
+/** Offers in a shop: an extra life, 2 items and a card */
+export const SHOP_ITEMS = 2;
+/** How often the shop's card is a pact (otherwise an advantage) */
+export const SHOP_PACT_CHANCE = 0.35;
+
+/** The key that says an offer was already seen in the run ("freeze",
+ *  "card:lantern") */
+export const offerSeenKey = (o: ShopOffer) => (o.cardId ? `card:${o.cardId}` : o.item);
+
+/**
+ * What the shop sells after `floor`: an extra life always, 2 items and a
+ * card (an advantage, sometimes a pact). What the run has not seen yet
+ * (`seen`: offerSeenKey of earlier shops and rerolls) comes first.
+ */
 export const generateShop = (
   floor: number,
   owned: OwnedCard[],
   e: BabelEffects,
   rand: () => number = Math.random,
+  seen: string[] = [],
 ): ShopOffer[] => {
   const price = (item: Exclude<ShopItem, "card">) => shopPrice(ITEM_PRICE[item], floor, e);
-  const offer = (item: Exclude<ShopItem, "card">): ShopOffer => ({ key: item, item, price: price(item) });
-  const offers: ShopOffer[] = [offer("extraLife")];
-  const optional: ShopOffer[] = [offer("freeze"), offer("chest"), offer("magnifier"), offer("amulet")];
+  const offer = (item: Exclude<ShopItem, "card">): ShopOffer => ({
+    key: item,
+    item,
+    price: price(item),
+  });
+  // Sin red: lives are no use, one more item instead
+  const offers: ShopOffer[] = e.noLives ? [] : [offer("extraLife")];
+  const optional: ShopOffer[] = [
+    offer("freeze"),
+    offer("chest"),
+    offer("magnifier"),
+    offer("amulet"),
+    offer("jackpot"),
+    offer("umbrella"),
+  ];
+  // Comodín: never right before the last choice (after 9 none is left)
+  if (floor < 9) optional.push(offer("wildcard"));
   if (ownedPacts(owned).length > 0) optional.push(offer("exorcist"));
   if (upgradableCards(owned).length > 0) optional.push(offer("blacksmith"));
   if (owned.length > 0) optional.push(offer("swap"));
@@ -126,12 +163,24 @@ export const generateShop = (
   if (floor < 9) optional.push(offer("ladder"));
   if (floor === 9) optional.push(offer("sage"));
 
-  // Shuffle the optional ones and take up to 3
-  const shuffled = [...optional].sort(() => rand() - 0.5).slice(0, 3);
+  // Shuffled, the ones not seen yet first
+  const seenSet = new Set(seen);
+  const shuffled = optional
+    .map((o) => ({ o, k: (seenSet.has(o.key) ? 1 : 0) + rand() * 0.99 }))
+    .sort((a, b) => a.k - b.k)
+    .map(({ o }) => o)
+    .slice(0, SHOP_ITEMS + (e.noLives ? 1 : 0));
   offers.push(...shuffled);
 
-  // And a card to buy straight away
-  const card = drawCard("advantage", owned, [], rand, { allowInstantNext: floor < 9 });
+  // And a card to buy straight away (one not seen yet if there is any)
+  const kind = rand() < SHOP_PACT_CHANCE ? "pact" : "advantage";
+  const seenCards = seen.filter((k) => k.startsWith("card:")).map((k) => k.slice(5));
+  const draw = (k: "pact" | "advantage", exclude: string[]) =>
+    drawCard(k, owned, exclude, rand, { allowInstantNext: floor < 9 });
+  const card =
+    draw(kind, seenCards) ??
+    draw(kind === "pact" ? "advantage" : "pact", seenCards) ??
+    draw(kind, []);
   if (card)
     offers.push({
       key: `card:${card.id}`,
@@ -143,10 +192,7 @@ export const generateShop = (
 };
 
 /** Mysterious chest: an epic advantage half of the times, nothing otherwise */
-export const openChest = (
-  owned: OwnedCard[],
-  rand: () => number = Math.random,
-): string | null => {
+export const openChest = (owned: OwnedCard[], rand: () => number = Math.random): string | null => {
   if (rand() < 0.5) return null;
   const ownedIds = new Set(owned.map((o) => o.id));
   const clash = conflictsWith([...ownedIds]);
@@ -216,8 +262,7 @@ export const computeScore = (
   const coins = coinsLeft * COIN_VALUE;
   const subtotal = Math.max(0, letters + time + perfects + bet + boss + coins);
   const noErrors = errors === 0 && floors.length > 0;
-  const multiplier =
-    Math.round(e.scoreMultiplier * (noErrors ? NO_ERRORS_BONUS : 1) * 100) / 100;
+  const multiplier = Math.round(e.scoreMultiplier * (noErrors ? NO_ERRORS_BONUS : 1) * 100) / 100;
   return {
     letters,
     time,

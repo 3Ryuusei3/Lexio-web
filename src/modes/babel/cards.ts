@@ -32,8 +32,8 @@ export interface BabelEffects {
   wrongWordPenalty: number;
   removeMechanics: MechanicKey[];
   forceMechanics: MechanicKey[];
-  /** Ignore one challenge each floor */
-  shield: boolean;
+  /** Challenges less on each floor (Escudo: 1, mejorado 2) */
+  shield: number;
   /** The challenge letters show as they are this % earlier */
   revealBonusPct: number;
   extraLetters: number;
@@ -49,8 +49,8 @@ export interface BabelEffects {
   scoreMultiplier: number;
   /** Seconds the clock doesn't run at the start of each floor (Calma) */
   calmSeconds: number;
-  /** The first letter of the longest word shows (Pista) */
-  hint: boolean;
+  /** First letters of the longest word that show (Pista: 1, mejorada 2) */
+  hint: number;
   /** % of the coins you have, at the start of each floor (Interés) */
   interestPct: number;
   /** Shop prices × this (Tienda cara) */
@@ -59,6 +59,28 @@ export interface BabelEffects {
   fatigueSeconds: number;
   /** Floor Cansancio was picked on (it counts from there) */
   fatigueSince: number;
+  /** Words of 6+ letters (Erudito) */
+  longWordMultiplier: number;
+  /** Each word in a row without a mistake +1 point more, up to this (Combo) */
+  comboCap: number;
+  /** Words in the last 10 s count double (Remate) */
+  finale: boolean;
+  /** Coins per word of 6+ letters (Cosecha) */
+  coinsPerLongWord: number;
+  /** The first 3 words of each floor give these seconds (Arranque) */
+  kickoffSeconds: number;
+  /** The clock shows no seconds (Reloj roto) */
+  hideClock: boolean;
+  /** Every N ms a found word is covered again (Ladrón) */
+  thiefEveryMs: number;
+  /** Letters shuffle by themselves every N ms (Remolino) */
+  shuffleEveryMs: number;
+  /** Coins lost when each floor starts (Hipoteca) */
+  coinsPerFloor: number;
+  /** Extra lives don't work (Sin red) */
+  noLives: boolean;
+  /** No boss blackouts (Linterna mejorada) */
+  noBlackout: boolean;
 }
 
 export const BASE_EFFECTS: BabelEffects = {
@@ -75,7 +97,7 @@ export const BASE_EFFECTS: BabelEffects = {
   wrongWordPenalty: 0,
   removeMechanics: [],
   forceMechanics: [],
-  shield: false,
+  shield: 0,
   revealBonusPct: 0,
   extraLetters: 0,
   coinsPerWord: 0,
@@ -86,11 +108,22 @@ export const BASE_EFFECTS: BabelEffects = {
   noShop: false,
   scoreMultiplier: 1,
   calmSeconds: 0,
-  hint: false,
+  hint: 0,
   interestPct: 0,
   shopPriceFactor: 1,
   fatigueSeconds: 0,
   fatigueSince: 0,
+  longWordMultiplier: 1,
+  comboCap: 0,
+  finale: false,
+  coinsPerLongWord: 0,
+  kickoffSeconds: 0,
+  hideClock: false,
+  thiefEveryMs: 0,
+  shuffleEveryMs: 0,
+  coinsPerFloor: 0,
+  noLives: false,
+  noBlackout: false,
 };
 
 export interface CardDefinition {
@@ -104,6 +137,8 @@ export interface CardDefinition {
   upgradable?: boolean;
   /** Applied when picked (not an ongoing effect) */
   instant?: "extraLife" | "echo" | "scissors";
+  /** Coins given when picked (Hipoteca) */
+  coinsOnPick?: number;
   /** Has a number Eco can double (advantages) or Tijeras can halve (pacts) */
   scalable?: boolean;
   /** `k`: ×2 with Eco, ×0.5 with Tijeras (a pact's punishment only) */
@@ -119,6 +154,8 @@ export const CONFLICTS: [string, string][] = [
   ["shorties", "longTongue"],
   ["extraLetter", "stolen"],
   ["purist", "pricey"],
+  ["whirlPact", "static"],
+  ["noLives", "secondLife"],
 ];
 
 const add = <K extends MechanicKey>(list: K[], key: K) =>
@@ -132,7 +169,10 @@ export const CARDS: CardDefinition[] = [
     rarity: "common",
     upgradable: true,
     scalable: true,
-    apply: (e, up, k) => ({ ...e, timeBonus: e.timeBonus + (up ? 15 : 10) * k }),
+    apply: (e, up, k) => ({
+      ...e,
+      timeBonus: e.timeBonus + (up ? 15 : 10) * k,
+    }),
   },
   {
     id: "lowAim",
@@ -140,14 +180,18 @@ export const CARDS: CardDefinition[] = [
     rarity: "rare",
     upgradable: true,
     scalable: true,
-    apply: (e, up, k) => ({ ...e, objectiveDelta: e.objectiveDelta - (up ? 8 : 5) * k }),
+    apply: (e, up, k) => ({
+      ...e,
+      objectiveDelta: e.objectiveDelta - (up ? 8 : 5) * k,
+    }),
   },
   {
     id: "goldenVowels",
     kind: "advantage",
     rarity: "rare",
+    upgradable: true,
     scalable: true,
-    apply: (e, _up, k) => ({ ...e, vowelMultiplier: 1 + k }),
+    apply: (e, up, k) => ({ ...e, vowelMultiplier: 1 + (up ? 2 : 1) * k }),
   },
   {
     id: "inheritance",
@@ -155,7 +199,10 @@ export const CARDS: CardDefinition[] = [
     rarity: "rare",
     upgradable: true,
     scalable: true,
-    apply: (e, up, k) => ({ ...e, carryOverShare: Math.min(1, (up ? 0.75 : 0.5) * k) }),
+    apply: (e, up, k) => ({
+      ...e,
+      carryOverShare: Math.min(1, (up ? 0.75 : 0.5) * k),
+    }),
   },
   {
     id: "streak",
@@ -169,13 +216,24 @@ export const CARDS: CardDefinition[] = [
     id: "hawkEye",
     kind: "advantage",
     rarity: "common",
-    apply: (e) => ({ ...e, removeMechanics: add(e.removeMechanics, "hidden") }),
+    upgradable: true,
+    apply: (e, up) => ({
+      ...e,
+      removeMechanics: up
+        ? add(add(e.removeMechanics, "hidden"), "mirrored")
+        : add(e.removeMechanics, "hidden"),
+    }),
   },
   {
     id: "lantern",
     kind: "advantage",
     rarity: "common",
-    apply: (e) => ({ ...e, removeMechanics: add(e.removeMechanics, "dark") }),
+    upgradable: true,
+    apply: (e, up) => ({
+      ...e,
+      removeMechanics: add(e.removeMechanics, "dark"),
+      noBlackout: e.noBlackout || up,
+    }),
   },
   {
     id: "detector",
@@ -183,14 +241,18 @@ export const CARDS: CardDefinition[] = [
     rarity: "common",
     upgradable: true,
     scalable: true,
-    apply: (e, up, k) => ({ ...e, revealBonusPct: Math.min(60, (up ? 30 : 20) * k) }),
+    apply: (e, up, k) => ({
+      ...e,
+      revealBonusPct: Math.min(60, (up ? 30 : 20) * k),
+    }),
   },
   {
     id: "shorties",
     kind: "advantage",
     rarity: "common",
+    upgradable: true,
     scalable: true,
-    apply: (e, _up, k) => ({ ...e, shortWordMultiplier: 1 + k }),
+    apply: (e, up, k) => ({ ...e, shortWordMultiplier: 1 + (up ? 2 : 1) * k }),
   },
   {
     id: "longWords",
@@ -214,7 +276,10 @@ export const CARDS: CardDefinition[] = [
     rarity: "common",
     upgradable: true,
     scalable: true,
-    apply: (e, up, k) => ({ ...e, coinsPerWord: e.coinsPerWord + (up ? 1 / 2 : 1 / 3) * k }),
+    apply: (e, up, k) => ({
+      ...e,
+      coinsPerWord: e.coinsPerWord + (up ? 1 / 2 : 1 / 3) * k,
+    }),
   },
   {
     id: "extraLetter",
@@ -235,13 +300,15 @@ export const CARDS: CardDefinition[] = [
     id: "shield",
     kind: "advantage",
     rarity: "rare",
-    apply: (e) => ({ ...e, shield: true }),
+    upgradable: true,
+    apply: (e, up) => ({ ...e, shield: e.shield + (up ? 2 : 1) }),
   },
   {
     id: "hint",
     kind: "advantage",
     rarity: "common",
-    apply: (e) => ({ ...e, hint: true }),
+    upgradable: true,
+    apply: (e, up) => ({ ...e, hint: Math.max(e.hint, up ? 2 : 1) }),
   },
   {
     id: "interest",
@@ -258,6 +325,47 @@ export const CARDS: CardDefinition[] = [
     upgradable: true,
     scalable: true,
     apply: (e, up, k) => ({ ...e, calmSeconds: (up ? 8 : 5) * k }),
+  },
+  {
+    id: "combo",
+    kind: "advantage",
+    rarity: "rare",
+    upgradable: true,
+    apply: (e, up) => ({ ...e, comboCap: Math.max(e.comboCap, up ? 8 : 5) }),
+  },
+  {
+    id: "finale",
+    kind: "advantage",
+    rarity: "rare",
+    apply: (e) => ({ ...e, finale: true }),
+  },
+  {
+    id: "harvest",
+    kind: "advantage",
+    rarity: "common",
+    upgradable: true,
+    scalable: true,
+    apply: (e, up, k) => ({
+      ...e,
+      coinsPerLongWord: e.coinsPerLongWord + (up ? 2 : 1) * k,
+    }),
+  },
+  {
+    id: "kickoff",
+    kind: "advantage",
+    rarity: "common",
+    upgradable: true,
+    scalable: true,
+    apply: (e, up, k) => ({
+      ...e,
+      kickoffSeconds: e.kickoffSeconds + (up ? 5 : 3) * k,
+    }),
+  },
+  {
+    id: "scholar",
+    kind: "advantage",
+    rarity: "epic",
+    apply: (e) => ({ ...e, longWordMultiplier: 2 }),
   },
   {
     id: "echo",
@@ -280,7 +388,10 @@ export const CARDS: CardDefinition[] = [
     rarity: "common",
     multiplier: 1.3,
     scalable: true,
-    apply: (e, _up, k) => ({ ...e, timeBonus: e.timeBonus - Math.round(15 * k) }),
+    apply: (e, _up, k) => ({
+      ...e,
+      timeBonus: e.timeBonus - Math.round(15 * k),
+    }),
   },
   {
     id: "greed",
@@ -328,7 +439,10 @@ export const CARDS: CardDefinition[] = [
     rarity: "common",
     multiplier: 1.2,
     scalable: true,
-    apply: (e, _up, k) => ({ ...e, wrongWordPenalty: e.wrongWordPenalty + Math.max(1, Math.round(2 * k)) }),
+    apply: (e, _up, k) => ({
+      ...e,
+      wrongWordPenalty: e.wrongWordPenalty + Math.max(1, Math.round(2 * k)),
+    }),
   },
   {
     id: "longTongue",
@@ -367,6 +481,49 @@ export const CARDS: CardDefinition[] = [
     apply: (e) => ({ ...e, noShop: true }),
   },
   {
+    id: "brokenClock",
+    kind: "pact",
+    rarity: "common",
+    multiplier: 1.15,
+    apply: (e) => ({ ...e, hideClock: true }),
+  },
+  {
+    id: "thiefPact",
+    kind: "pact",
+    rarity: "rare",
+    multiplier: 1.5,
+    scalable: true,
+    // Tijeras: half the punishment, a word every 40 s
+    apply: (e, _up, k) => ({ ...e, thiefEveryMs: Math.round(20000 / k) }),
+  },
+  {
+    id: "whirlPact",
+    kind: "pact",
+    rarity: "common",
+    multiplier: 1.2,
+    scalable: true,
+    apply: (e, _up, k) => ({ ...e, shuffleEveryMs: Math.round(6000 / k) }),
+  },
+  {
+    id: "mortgage",
+    kind: "pact",
+    rarity: "rare",
+    multiplier: 1.2,
+    coinsOnPick: 15,
+    scalable: true,
+    apply: (e, _up, k) => ({
+      ...e,
+      coinsPerFloor: e.coinsPerFloor + Math.round(3 * k),
+    }),
+  },
+  {
+    id: "noLives",
+    kind: "pact",
+    rarity: "epic",
+    multiplier: 1.5,
+    apply: (e) => ({ ...e, noLives: true }),
+  },
+  {
     id: "stolen",
     kind: "pact",
     rarity: "rare",
@@ -379,7 +536,10 @@ export const CARDS: CardDefinition[] = [
     rarity: "common",
     multiplier: 1.2,
     scalable: true,
-    apply: (e, _up, k) => ({ ...e, shopPriceFactor: e.shopPriceFactor * (1 + k) }),
+    apply: (e, _up, k) => ({
+      ...e,
+      shopPriceFactor: e.shopPriceFactor * (1 + k),
+    }),
   },
   {
     id: "fatigue",
@@ -444,7 +604,11 @@ export const computeEffects = (owned: OwnedCard[]): BabelEffects =>
       : next;
   }, BASE_EFFECTS);
 
-const RARITY_WEIGHT: Record<Rarity, number> = { common: 60, rare: 30, epic: 10 };
+const RARITY_WEIGHT: Record<Rarity, number> = {
+  common: 60,
+  rare: 30,
+  epic: 10,
+};
 
 /** Weighted pick of a card of this kind the player doesn't have yet */
 export const drawCard = (
@@ -498,8 +662,7 @@ export const drawChoice = (
   const add = (kind: CardKind) => {
     const other: CardKind = kind === "advantage" ? "pact" : "advantage";
     const card =
-      drawCard(kind, owned, ids(), rand, draw) ??
-      drawCard(other, owned, ids(), rand, draw);
+      drawCard(kind, owned, ids(), rand, draw) ?? drawCard(other, owned, ids(), rand, draw);
     if (card) picks.push(card);
   };
   add("advantage");
@@ -537,9 +700,10 @@ export const babelWordPoints = (
   const letters = word
     .split("")
     .reduce(
-      (s, l) =>
-        s + (pointsPerLetter[l] ?? 0) * (VOWELS.includes(l) ? e.vowelMultiplier : 1),
+      (s, l) => s + (pointsPerLetter[l] ?? 0) * (VOWELS.includes(l) ? e.vowelMultiplier : 1),
       0,
     );
-  return word.length === 4 ? letters * e.shortWordMultiplier : letters;
+  const byLength =
+    word.length === 4 ? e.shortWordMultiplier : word.length >= 6 ? e.longWordMultiplier : 1;
+  return letters * byLength;
 };

@@ -16,6 +16,8 @@ interface RoundTimerProps {
   clickLabel?: string;
   /** BABEL: the clock is stopped for a while (Congelar) */
   frozen?: boolean;
+  /** BABEL Reloj roto: only the ring, no seconds */
+  hideSeconds?: boolean;
 }
 
 const R = 44;
@@ -34,6 +36,7 @@ export default function RoundTimer({
   onClick,
   clickLabel,
   frozen = false,
+  hideSeconds = false,
 }: RoundTimerProps) {
   const { t } = useTranslation();
   const seconds = Math.max(0, Math.ceil(timeLeft / 1000));
@@ -95,7 +98,7 @@ export default function RoundTimer({
         )}
       </svg>
       <span className="round-timer__face">
-        <span className="round-timer__secs">{seconds}</span>
+        <span className="round-timer__secs">{hideSeconds ? "?" : seconds}</span>
         {frozen && (
           <span className="round-timer__frost" aria-hidden="true">
             ❄︎
@@ -104,7 +107,7 @@ export default function RoundTimer({
         <small className="round-timer__unit">{t("game.secondsShort")}</small>
       </span>
       </div>
-      {urgent && (
+      {urgent && !hideSeconds && (
         <span className="round-timer__warning" role="status">
           {t("game.lastSecondsWarning")}
         </span>

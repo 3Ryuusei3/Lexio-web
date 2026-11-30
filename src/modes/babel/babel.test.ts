@@ -44,7 +44,7 @@ describe("floors", () => {
       expect(cur.letters[0]).toBeGreaterThanOrEqual(prev.letters[0]);
     }
     expect(floorSpec(1, "easy").objective).toBe(40);
-    expect(floorSpec(9, "easy").objective).toBe(53);
+    expect(floorSpec(9, "easy").objective).toBe(60);
   });
 
   it("harder difficulties shift the table", () => {
@@ -56,11 +56,17 @@ describe("floors", () => {
   });
 
   it("cards move goal and time within limits", () => {
-    const e = computeEffects([{ id: "lowAim", upgraded: false }, { id: "hourglass", upgraded: true }]);
+    const e = computeEffects([
+      { id: "lowAim", upgraded: false },
+      { id: "hourglass", upgraded: true },
+    ]);
     expect(floorObjective(1, "easy", e)).toBe(35);
-    expect(floorTime(1, "easy", e)).toBe(90);
-    const hurry = computeEffects([{ id: "hurry", upgraded: false }, { id: "againstClock", upgraded: false }]);
-    expect(floorTime(9, "hard", hurry)).toBe(36);
+    expect(floorTime(1, "easy", e)).toBe(95);
+    const hurry = computeEffects([
+      { id: "hurry", upgraded: false },
+      { id: "againstClock", upgraded: false },
+    ]);
+    expect(floorTime(9, "hard", hurry)).toBe(34);
     // Never below 20 s nor a goal under 25 %
     expect(floorTime(9, "hard", { ...hurry, timeBonus: -100 })).toBe(20);
     expect(floorObjective(1, "easy", { ...BASE_EFFECTS, objectiveDelta: -50 })).toBe(25);
@@ -69,10 +75,12 @@ describe("floors", () => {
   it("first floors have no challenges; counts follow the table", () => {
     expect(Object.values(drawFloorMechanics(1, "easy", BASE_EFFECTS)).some(Boolean)).toBe(false);
     const count = (f: number) =>
-      Object.values(drawFloorMechanics(f, "easy", BASE_EFFECTS, seq(0.99, 0.1, 0.5))).filter(Boolean).length;
+      Object.values(drawFloorMechanics(f, "easy", BASE_EFFECTS, seq(0.99, 0.1, 0.5))).filter(
+        Boolean,
+      ).length;
     expect(count(3)).toBe(1);
     expect(count(6)).toBe(2);
-    expect(count(9)).toBe(2);
+    expect(count(9)).toBe(3);
   });
 
   it("cards remove and force challenges", () => {
@@ -89,8 +97,15 @@ describe("floors", () => {
   });
 
   it("board: word length by floor, extra letter card", () => {
-    expect(floorBoard(1, BASE_EFFECTS).strict).toMatchObject({ minLen: 5, maxLen: 6, baseMustBeEasy: true });
-    expect(floorBoard(9, BASE_EFFECTS).strict).toMatchObject({ minLen: 8, maxLen: 8 });
+    expect(floorBoard(1, BASE_EFFECTS).strict).toMatchObject({
+      minLen: 5,
+      maxLen: 6,
+      baseMustBeEasy: true,
+    });
+    expect(floorBoard(9, BASE_EFFECTS).strict).toMatchObject({
+      minLen: 8,
+      maxLen: 8,
+    });
     const e = computeEffects([{ id: "extraLetter", upgraded: false }]);
     expect(floorBoard(9, e).strict).toMatchObject({ minLen: 9, maxLen: 9 });
   });
@@ -155,7 +170,7 @@ describe("economy", () => {
       expect(won).not.toBe("scissors");
     }
     let seed = 1;
-    const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     for (let i = 0; i < 300; i++) {
       const won = openChest([{ id: "blind", upgraded: false }], rand);
       expect(won).not.toBe("lantern");
@@ -163,29 +178,59 @@ describe("economy", () => {
   });
 
   it("coins per floor", () => {
-    const r = { timeLeft: 25, wordsFound: 8, wordsBeyondGoal: 2, perfect: false };
-    // 2 past the goal + 1 per 15 s left
-    expect(floorCoins(r, BASE_EFFECTS)).toBe(3);
+    const r = {
+      timeLeft: 25,
+      wordsFound: 8,
+      wordsBeyondGoal: 2,
+      perfect: false,
+    };
+    // 1 for 2 words past the goal + 1 per 20 s left
+    expect(floorCoins(r, BASE_EFFECTS)).toBe(2);
     const greedPocket = computeEffects([
       { id: "greed", upgraded: false },
       { id: "pocket", upgraded: false },
     ]);
-    // (2 + 1 + 2 perfect + 8 words / 3) × 1.5
-    expect(floorCoins({ ...r, perfect: true }, greedPocket)).toBe(Math.round((2 + 1 + 2 + 2) * 1.5));
-    // Words past the goal: 5 coins at most
-    expect(floorCoins({ ...r, wordsBeyondGoal: 12, timeLeft: 0 }, BASE_EFFECTS)).toBe(5);
+    // (1 + 1 + 2 perfect + 8 words / 3) × 1.5
+    expect(floorCoins({ ...r, perfect: true }, greedPocket)).toBe(
+      Math.round((1 + 1 + 2 + 2) * 1.5),
+    );
+    // Words past the goal: 3 coins at most
+    expect(floorCoins({ ...r, wordsBeyondGoal: 12, timeLeft: 0 }, BASE_EFFECTS)).toBe(3);
   });
 
   it("prices: the second shop dearer, Tienda cara double", () => {
     const shop3 = generateShop(3, [], BASE_EFFECTS);
     const life3 = shop3.find((o) => o.item === "extraLife")!.price;
     const life9 = generateShop(9, [], BASE_EFFECTS).find((o) => o.item === "extraLife")!.price;
-    expect(life3).toBe(10);
-    expect(life9).toBe(13);
+    expect(life3).toBe(16);
+    expect(life9).toBe(20);
     const pricey = computeEffects([{ id: "pricey", upgraded: false }]);
-    expect(generateShop(3, [], pricey).find((o) => o.item === "extraLife")!.price).toBe(20);
-    expect(rerollPrice(0)).toBe(2);
-    expect(rerollPrice(2)).toBe(4);
+    expect(generateShop(3, [], pricey).find((o) => o.item === "extraLife")!.price).toBe(32);
+    expect(rerollPrice(0)).toBe(3);
+    expect(rerollPrice(2)).toBe(5);
+  });
+
+  it("shop: 4 offers, and what was not seen yet comes first", () => {
+    const shop = generateShop(5, [], BASE_EFFECTS);
+    expect(shop).toHaveLength(4);
+    expect(shop.filter((o) => o.item === "card")).toHaveLength(1);
+    // Everything but magnifier and amulet already seen: those two come
+    const seen = ["freeze", "chest", "ladder", "jackpot", "umbrella", "wildcard"];
+    for (let i = 0; i < 20; i++) {
+      const items = generateShop(5, [], BASE_EFFECTS, Math.random, seen)
+        .filter((o) => o.item !== "extraLife" && o.item !== "card")
+        .map((o) => o.item)
+        .sort();
+      expect(items).toEqual(["amulet", "magnifier"]);
+    }
+    // Pacts can be sold too
+    const kinds = new Set(
+      Array.from(
+        { length: 60 },
+        () => generateShop(5, [], BASE_EFFECTS).find((o) => o.item === "card")!.cardId!,
+      ).map((id) => CARD_BY_ID[id].kind),
+    );
+    expect(kinds).toEqual(new Set(["advantage", "pact"]));
   });
 
   it("shop always sells an extra life; sage only after floor 9", () => {
@@ -198,8 +243,26 @@ describe("economy", () => {
 
   it("final score", () => {
     const floors: FloorResult[] = [
-      { floor: 1, points: 40, timeLeft: 20, wordsFound: 6, wordsBeyondGoal: 0, perfect: true, boss: false, coins: 5 },
-      { floor: 10, points: 100, timeLeft: 30, wordsFound: 9, wordsBeyondGoal: 0, perfect: false, boss: true, coins: 0 },
+      {
+        floor: 1,
+        points: 40,
+        timeLeft: 20,
+        wordsFound: 6,
+        wordsBeyondGoal: 0,
+        perfect: true,
+        boss: false,
+        coins: 5,
+      },
+      {
+        floor: 10,
+        points: 100,
+        timeLeft: 30,
+        wordsFound: 9,
+        wordsBeyondGoal: 0,
+        perfect: false,
+        boss: true,
+        coins: 0,
+      },
     ];
     const s = computeScore(floors, 4, BASE_EFFECTS, 0);
     expect(s.letters).toBe(140);
@@ -211,6 +274,48 @@ describe("economy", () => {
     expect(s.total).toBe(Math.round(510 * 1.1));
     const withErrors = computeScore(floors, 4, BASE_EFFECTS, 2);
     expect(withErrors.total).toBe(510);
+  });
+});
+
+describe("cards of the second batch", () => {
+  it("Erudito doubles words of 6+ letters; Cortitas mejorada triples 4", () => {
+    const e = computeEffects([{ id: "scholar", upgraded: false }]);
+    expect(babelWordPoints("salero", P, e)).toBe(2 * babelWordPoints("salero", P, BASE_EFFECTS));
+    expect(babelWordPoints("sale", P, e)).toBe(babelWordPoints("sale", P, BASE_EFFECTS));
+    const s = computeEffects([{ id: "shorties", upgraded: true }]);
+    expect(babelWordPoints("sale", P, s)).toBe(3 * babelWordPoints("sale", P, BASE_EFFECTS));
+  });
+
+  it("Cosecha: coins for long words; Hipoteca and Ladrón set their rules", () => {
+    const e = computeEffects([{ id: "harvest", upgraded: false }]);
+    const r = {
+      timeLeft: 0,
+      wordsFound: 5,
+      wordsBeyondGoal: 0,
+      perfect: false,
+      longWordsFound: 3,
+    };
+    expect(floorCoins(r, e)).toBe(floorCoins(r, BASE_EFFECTS) + 3);
+    const p = computeEffects([
+      { id: "mortgage", upgraded: false },
+      { id: "thiefPact", upgraded: false },
+    ]);
+    expect(p.coinsPerFloor).toBe(3);
+    expect(p.thiefEveryMs).toBe(20000);
+    expect(p.scoreMultiplier).toBeCloseTo(1.7);
+  });
+
+  it("Remolino and Estático, Sin red and Segunda vida never together", () => {
+    expect(conflictsWith(["static"]).has("whirlPact")).toBe(true);
+    expect(conflictsWith(["noLives"]).has("secondLife")).toBe(true);
+    // With Sin red the shop sells no lives
+    const e = computeEffects([{ id: "noLives", upgraded: false }]);
+    expect(generateShop(5, [], e).some((o) => o.item === "extraLife")).toBe(false);
+  });
+
+  it("Escudo and Pista improved", () => {
+    expect(computeEffects([{ id: "shield", upgraded: true }]).shield).toBe(2);
+    expect(computeEffects([{ id: "hint", upgraded: true }]).hint).toBe(2);
   });
 });
 

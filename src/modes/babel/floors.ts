@@ -27,18 +27,18 @@ export interface FloorSpec {
   showLettersPct: number;
 }
 
-// Softer from floor 5 on (players got stuck around 8): goal grows slowly,
-// a few seconds less each two floors, two challenges at most until the boss
+// The goal climbs ~2,5 points a floor (40 % → 60 %), the clock loses 2 s a
+// floor (80 s → 64 s) and the challenges come sooner (2 from floor 6)
 const TABLE: FloorSpec[] = [
-  { letters: [5, 6], objective: 40, time: 75, challenges: [0, 0], showLettersPct: 60 },
-  { letters: [6, 6], objective: 42, time: 75, challenges: [0, 0], showLettersPct: 60 },
-  { letters: [6, 6], objective: 44, time: 72, challenges: [1, 1], showLettersPct: 55 },
-  { letters: [6, 7], objective: 45, time: 72, challenges: [1, 1], showLettersPct: 55 },
-  { letters: [7, 7], objective: 47, time: 70, challenges: [1, 1], showLettersPct: 50 },
-  { letters: [7, 7], objective: 48, time: 70, challenges: [1, 2], showLettersPct: 50 },
-  { letters: [7, 7], objective: 50, time: 68, challenges: [1, 2], showLettersPct: 45 },
-  { letters: [7, 8], objective: 51, time: 68, challenges: [2, 2], showLettersPct: 45 },
-  { letters: [8, 8], objective: 53, time: 66, challenges: [2, 2], showLettersPct: 40 },
+  { letters: [5, 6], objective: 40, time: 80, challenges: [0, 0], showLettersPct: 60 },
+  { letters: [6, 6], objective: 43, time: 78, challenges: [0, 1], showLettersPct: 60 },
+  { letters: [6, 6], objective: 46, time: 76, challenges: [1, 1], showLettersPct: 55 },
+  { letters: [6, 7], objective: 49, time: 74, challenges: [1, 1], showLettersPct: 55 },
+  { letters: [7, 7], objective: 52, time: 72, challenges: [1, 2], showLettersPct: 50 },
+  { letters: [7, 7], objective: 54, time: 70, challenges: [2, 2], showLettersPct: 50 },
+  { letters: [7, 8], objective: 56, time: 68, challenges: [2, 2], showLettersPct: 45 },
+  { letters: [8, 8], objective: 58, time: 66, challenges: [2, 2], showLettersPct: 45 },
+  { letters: [8, 8], objective: 60, time: 64, challenges: [2, 3], showLettersPct: 40 },
   { letters: [8, 8], objective: BOSS_LIFE_SHARE, time: 90, challenges: [0, 0], showLettersPct: 40 },
 ];
 
@@ -150,7 +150,7 @@ export const drawFloorMechanics = (
   let count = min + Math.floor(rand() * (max - min + 1));
   const pool = poolFor(floor).filter((m) => !e.removeMechanics.includes(m));
   // Shield: one challenge less
-  if (e.shield) count = Math.max(0, count - 1);
+  if (e.shield) count = Math.max(0, count - e.shield);
   const picked: MechanicKey[] = [];
   const left = [...pool];
   while (picked.length < count && left.length > 0) {

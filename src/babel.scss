@@ -106,7 +106,10 @@
   background: var(--card-face);
   border: var(--ink-w-lg) solid var(--card-border);
   border-radius: 1.125rem;
-  box-shadow: 0 var(--ink-drop-lg) 0 var(--clr-ink);
+  // The kind's colour all round, inside the ink edge (thinner than the band)
+  box-shadow:
+    inset 0 0 0 0.1875rem var(--card-band),
+    0 var(--ink-drop-lg) 0 var(--clr-ink);
   transition:
     transform 0.12s,
     outline-color 0.12s;
@@ -153,18 +156,13 @@
     --card-label: var(--clr-babel);
     --card-tile: var(--babel-item-tint);
   }
-  // The band of colour on top (rows: on the left edge)
+  // The band of colour on top (rows: on the left edge). The coloured ring
+  // all round does its job now: no band
   &::before {
-    content: "";
-    position: absolute;
-    inset: 0 0 auto;
-    height: 0.4375rem;
-    background: var(--card-band);
-    border-bottom: 0.125rem solid var(--clr-ink);
-    pointer-events: none;
+    content: none;
   }
-  &--boss::before {
-    background: var(--clr-lose);
+  &--boss {
+    --card-band: var(--clr-lose);
   }
   &--boss {
     --card-face: var(--babel-boss-bg);
@@ -383,7 +381,10 @@
     text-align: left;
     border-width: var(--ink-w);
     border-radius: 0.75rem;
-    box-shadow: 0 0.1875rem 0 var(--clr-ink);
+    // The kind's colour all round too, a touch thinner than the big cards
+    box-shadow:
+      inset 0 0 0 0.15625rem var(--card-band),
+      0 0.1875rem 0 var(--clr-ink);
     outline-offset: 0.1875rem;
 
     // The band on the left edge
@@ -951,30 +952,39 @@ button.game-hud__card.babel-level {
     font-size: 0.875rem;
     color: var(--clr-lose);
   }
+  &__label {
+    display: inline !important;
+  }
+  // Three pieces, one per phase: the boss gets harder at each gap
   &__bar {
-    position: relative;
-    display: block;
+    display: flex;
+    gap: 0.25rem;
     height: 1.125rem;
+  }
+  &__piece {
+    position: relative;
+    flex: 1 1 0;
     background: var(--clr-ink);
     border: 0.1875rem solid var(--clr-ink);
-    border-radius: 0.625rem;
+    border-radius: 0.5rem;
     overflow: hidden;
 
     > span {
       position: absolute;
       inset: 0 auto 0 0;
       background: var(--clr-lose);
-      border-radius: 0.375rem 0 0 0.375rem;
       transition: width 0.3s ease-out;
     }
-    > i {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      width: 0.1875rem;
-      background: var(--clr-cream);
-      opacity: 0.85;
+    &.is-now {
+      outline: 0.125rem solid var(--clr-cream);
+      outline-offset: 0;
+      animation: babel-piece-now 1.2s ease-in-out infinite;
     }
+  }
+}
+@keyframes babel-piece-now {
+  50% {
+    outline-color: transparent;
   }
 }
 .mobile .game-hud__card.babel-level {
@@ -994,9 +1004,22 @@ button.game-hud__card.babel-level {
   gap: 0.25rem;
   padding: 0.375rem 0.5rem;
 
+  // The coins sit on the top-right corner: label and % together on the left
+  &__head {
+    justify-content: flex-start;
+    gap: 0.375rem;
+  }
+
+  &__label {
+    font-size: 0.625rem;
+  }
   &__bar {
+    gap: 0.1875rem;
     height: 0.875rem;
+  }
+  &__piece {
     border-width: 0.125rem;
+    border-radius: 0.375rem;
   }
 }
 
@@ -1154,6 +1177,11 @@ button.game-hud__card.babel-level {
     max-height: none;
     overflow: visible;
     padding: 0.25rem;
+  }
+  // "Ventajas" / "Pactos", bigger
+  .babel-owned__title {
+    margin-bottom: 0.5rem;
+    font-size: 1.125rem;
   }
 }
 // Phones: the sound button keeps its corner next to the row
@@ -1373,7 +1401,8 @@ button.game-hud__card.babel-level {
 .mobile .babel-summary {
   grid-template-columns: minmax(0, 1fr);
 }
-.babel-screen--end > .babel-owned {
+.babel-screen--end > .babel-owned,
+.babel-screen--end > .babel-scroll > .babel-owned {
   width: min(100%, 40rem);
 }
 .mobile .babel-summary__actions .btn {
@@ -1686,7 +1715,8 @@ button.game-hud__card.babel-level {
     flex: 1 1 auto;
   }
 }
-.babel-screen > .babel-box-tower {
+.babel-screen > .babel-box-tower,
+.babel-screen > .babel-scroll > .babel-box-tower {
   align-self: center;
 }
 
@@ -1897,7 +1927,7 @@ html:not(.mobile) .babel-screen--v4 {
     margin-top: 2.25rem;
   }
 }
-.mobile .babel-screen--v4 > .babel-box-tower {
+.mobile .babel-screen--v4 > .babel-scroll > .babel-box-tower {
   margin-top: 1.25rem;
 }
 // The button(s): always at the bottom of the box
@@ -1943,6 +1973,10 @@ html:not(.mobile) .babel-v4-stats > .stat-box {
   > :last-child:nth-child(odd) {
     grid-column: auto;
   }
+}
+// Phones: no notes under the numbers (no room for the extra line)
+.mobile .stat-box__note {
+  display: none;
 }
 .stat-box__note {
   margin-top: 0.125rem;
@@ -2048,6 +2082,14 @@ html:not(.mobile) .babel-v4-stats > .stat-box {
 .babel-v4-panels--floor {
   grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
   align-items: stretch;
+}
+// Antesala: what the floor brings | your cards
+.babel-ante-panels {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: stretch;
+}
+.screen-ribbon--boss {
+  background: var(--clr-lose);
 }
 .babel-v4-panels--end {
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2232,7 +2274,8 @@ html:not(.mobile) .babel-screen--end > .babel-box-tower {
 
 // Desktop floor summary: the panels take the height that's left (no empty
 // band between them and the button)
-html:not(.mobile) .babel-screen--floor .babel-v4-panels--floor {
+html:not(.mobile) .babel-screen--floor .babel-v4-panels--floor,
+html:not(.mobile) .babel-screen--next .babel-ante-panels {
   flex: 1 1 auto;
   max-height: 30rem;
 
@@ -2385,7 +2428,7 @@ html:not(.mobile) .babel-life__stats {
   min-width: 0;
   margin: 0;
 }
-.mobile .babel-screen--end > .babel-summary__ranking {
+.mobile .babel-screen--end > .babel-scroll > .babel-summary__ranking {
   width: 100%;
 }
 
@@ -2726,4 +2769,419 @@ html:not(.mobile) .game-hud:has(~ .babel-captain) .round-burst {
 // Room, not the captain: the offers are only to look at
 .babel-shop-panel.is-watching .babel-shop__buy {
   opacity: 0.4;
+}
+
+// Phones: no hint, lives and coins across the whole width (big numbers fit)
+.mobile .babel-event__head {
+  align-self: stretch;
+
+  > span:first-child {
+    display: none;
+  }
+  > .babel-purse {
+    flex: 1 1 auto;
+    font-size: 1.125rem;
+
+    > span {
+      flex: 1 1 0;
+      justify-content: center;
+    }
+  }
+}
+// Phones: "cambiar objetos" and "tus cartas" side by side
+.mobile .babel-shop__tools {
+  flex-wrap: nowrap;
+  width: 100%;
+
+  > .btn {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    padding-inline: 0.5rem;
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+}
+.mobile .babel-shop .babel-shop__buy {
+  min-width: 0;
+  font-size: 0.75rem;
+}
+
+// Phones: no captain's bar over the board (the captain gets the items
+// button next to the input)
+.mobile .babel-captain {
+  display: none;
+}
+// Phones: room under the boss's ribbon (its challenges, the letters)
+.mobile .game__container.is-boss {
+  padding-top: 1.75rem !important;
+}
+// Phones: the items sheet comes from the top (the keyboard is at the bottom)
+.mobile .modal.babel-sheet-backdrop {
+  justify-content: flex-start;
+
+  .babel-sheet {
+    padding-top: calc(1rem + env(safe-area-inset-top, 0px));
+    border-top: 0;
+    border-bottom: var(--ink-w-lg) solid var(--clr-ink);
+    border-radius: 0 0 1.5rem 1.5rem;
+    animation: babel-sheet-down 0.2s ease-out both;
+  }
+}
+@keyframes babel-sheet-down {
+  from {
+    translate: 0 -100%;
+  }
+}
+// The items button: the two little cards and how many
+.babel-items-btn {
+  gap: 0.25rem;
+}
+
+// El Silenciador: sending is locked for a moment. The input row dims and a
+// lock with the seconds sits on it; a bar under it empties until it opens
+.babel-input-row {
+  position: relative;
+}
+.babel-input-row:has(> .babel-lock) > input {
+  opacity: 0.45;
+  border-color: var(--clr-lose) !important;
+}
+.babel-lock {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.875rem 0.4375rem;
+  font-size: 1rem;
+  white-space: nowrap;
+  color: var(--clr-cream);
+  background: var(--clr-lose-highlight);
+  border: var(--ink-w) solid var(--clr-ink);
+  border-radius: 0.75rem;
+  box-shadow: 0 0.25rem 0 var(--clr-ink);
+  translate: -50% -50%;
+  rotate: -2deg;
+  overflow: hidden;
+  pointer-events: none;
+  animation: babel-lock-in 0.18s ease-out both;
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+  }
+  > i {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 0.1875rem;
+    width: 100%;
+    background: var(--clr-cream);
+    transform-origin: left;
+    animation: babel-lock-bar var(--lock-ms, 3s) linear both;
+  }
+}
+@keyframes babel-lock-in {
+  from {
+    scale: 0.6;
+    opacity: 0;
+  }
+}
+@keyframes babel-lock-bar {
+  to {
+    transform: scaleX(0);
+  }
+}
+.mobile .babel-lock {
+  font-size: 0.875rem;
+}
+
+// Room vote: how many voted so far (no countdown), then "elegir ya"
+.babel-vote-status {
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  color: var(--clr-muted);
+  border: 0.125rem dashed var(--clr-border-primary);
+  border-radius: 0.75rem;
+}
+.babel-shop__message small {
+  display: block;
+  margin-top: 0.125rem;
+  font-size: 0.6875rem;
+  color: var(--clr-muted);
+}
+
+// Desktop: the stops (shop, event) a bit bigger between the floors
+html:not(.mobile) .babel-tower__stop {
+  width: 1.25rem;
+  height: 1.25rem;
+  font-size: 0.75rem;
+
+  &.is-here {
+    width: 1.625rem;
+    height: 1.625rem;
+    font-size: 0.9375rem;
+  }
+}
+// Floor summary: the jump right under the ribbon, then the tower (phones:
+// close to the ribbon, there's no room to spare)
+html .babel-screen--floor.babel-screen--v4 > .babel-summary__jump {
+  margin-top: 1.75rem;
+}
+html .babel-screen--floor.babel-screen--v4 > .babel-summary__jump + .babel-box-tower {
+  margin-top: 0.5rem;
+}
+.mobile .babel-screen--floor > .babel-scroll > .babel-summary__jump {
+  margin-top: 0.25rem;
+}
+.mobile .babel-screen--floor > .babel-scroll > .babel-summary__jump + .babel-box-tower {
+  margin-top: 0.25rem;
+}
+
+// Desktop card choice: no box around the cards (there is room now); the
+// cards a bit bigger, centred in the space between the tower and the button
+html:not(.mobile) .babel-screen--choice .babel-choice-panel {
+  max-height: none;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+
+  > .babel-choice__title {
+    font-size: 1.75rem;
+  }
+  .babel-card--tall {
+    width: 15rem;
+    min-height: 19rem;
+    padding: 0.875rem 0.75rem;
+    gap: 0.375rem;
+
+    .babel-card__tile {
+      width: 4.5rem;
+      height: 4.5rem;
+      font-size: 2.25rem;
+    }
+    .babel-card__name {
+      font-size: 1.375rem;
+    }
+    .babel-card__desc {
+      font-size: 0.875rem;
+    }
+  }
+  .babel-choice {
+    gap: 2rem;
+  }
+  > .babel-screen__hint {
+    margin-top: 1.25rem;
+  }
+}
+
+// Shop: the price as a tag stuck on each offer's bottom-right corner,
+// outside the card (no "comprar" button: tapping the card buys it). The
+// card keeps a little room at the bottom so the corner of the tag that
+// comes in never covers the pacts' "puntos ×" tag.
+.babel-shop__offer {
+  position: relative;
+  display: flex;
+  min-width: 0;
+
+  > .babel-card {
+    flex: 1 1 auto;
+  }
+}
+html .babel-shop .babel-card {
+  padding-bottom: 1.5rem !important;
+}
+.babel-shop__tag {
+  position: absolute;
+  right: -0.75rem;
+  bottom: -0.875rem;
+  z-index: 3;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3125rem;
+  padding: 0.125rem 0.625rem 0.125rem 0.375rem;
+  font-size: 1rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--clr-ink);
+  background: var(--clr-accent-primary);
+  border: 0.15625rem solid var(--clr-ink);
+  border-radius: 999px;
+  box-shadow: 0 0.1875rem 0 var(--clr-ink);
+
+  .babel-coin {
+    width: 1rem;
+    height: 1rem;
+    font-size: 0.5625rem;
+  }
+  // Not enough coins
+  &.is-short {
+    color: var(--clr-cream);
+    background: var(--clr-lose-highlight);
+  }
+  &.is-sold {
+    background: var(--clr-still);
+  }
+}
+.mobile .babel-shop__tag {
+  right: -0.5rem;
+  font-size: 0.875rem;
+}
+// Room under each row for the tags that stick out
+.babel-shop {
+  row-gap: 1.75rem !important;
+  margin-bottom: 0.75rem;
+}
+
+// Phones, BABEL screens: the page never scrolls. The box fills the space
+// between the logo row and the button bar, and only its content scrolls
+// (.babel-scroll), under the ribbon and the corner buttons, which stay put.
+html.mobile body:has(.babel-scroll) {
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+
+  main {
+    height: 100dvh;
+    min-height: 0;
+  }
+  .container {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  .game__container.babel-screen {
+    flex: 0 1 auto;
+    min-height: 0;
+    max-height: 100%;
+  }
+}
+html.mobile:has(.babel-scroll) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+.babel-scroll {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  align-self: stretch;
+  align-items: center;
+  gap: inherit;
+  min-height: 0;
+  // Edge to edge inside the box, so shadows and outlines aren't cut
+  margin: 0 -0.75rem -0.75rem;
+  padding: 0.25rem 0.75rem 0.75rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+
+  > * {
+    flex-shrink: 0;
+  }
+}
+
+// Phones, shop and event: lives and coins on the box's top-right corner,
+// level with the ribbon
+.mobile .babel-purse--corner {
+  position: absolute;
+  top: -0.75rem;
+  right: 0.625rem;
+  z-index: 4;
+  font-size: 0.875rem;
+
+  > span {
+    padding: 0.25rem 0.5rem;
+    gap: 0.25rem;
+  }
+  .babel-coin {
+    width: 0.875rem;
+    height: 0.875rem;
+    font-size: 0.5rem;
+  }
+}
+
+// Shop: no box around the offers (phones and desktop)
+html .babel-shop-panel {
+  max-height: none;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+
+// ── Phones: everything a bit tighter, so the screens fit without scrolling ─
+// The box reaches down to the button bar
+html.mobile body:has(.babel-scroll) main:has(.screen-actions) {
+  padding-bottom: calc(4.25rem + env(safe-area-inset-bottom, 0px));
+}
+.mobile .babel-scroll {
+  padding-top: 0;
+}
+// The jump right under the ribbon
+.mobile .babel-screen--floor > .babel-scroll > .babel-summary__jump {
+  margin-top: 0;
+}
+// The tower: little air above and below
+html.mobile .babel-screen--v4 > .babel-scroll > .babel-box-tower {
+  // (just the room for the "you are here" arrow over the floor)
+  margin-block: 0.875rem 0;
+}
+html.mobile .babel-screen--floor > .babel-scroll > .babel-summary__jump + .babel-box-tower {
+  margin-top: 0;
+}
+// Panels: less padding; the next floor without "después, tienda"
+.mobile .babel-v4-panels {
+  gap: 1.125rem;
+  margin-top: 0.5rem;
+}
+.mobile .babel-panel,
+.mobile .babel-v4-words > .word-review {
+  gap: 0.5rem;
+  padding: 1.125rem 0.625rem 0.625rem;
+}
+.mobile .babel-next-panel__tag {
+  display: none;
+}
+// Card choice and event: no box around the title and the cards
+.mobile .babel-choice-panel {
+  margin-top: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+// Wide cards: less room on top
+html.mobile .babel-card--wide {
+  padding-top: 0.6875rem;
+}
+// Shop and event: the lives on the box's top-left corner, the coins on the
+// top-right one, either side of the ribbon
+html.mobile .babel-purse--corner {
+  left: 0.625rem;
+  right: 0.625rem;
+  justify-content: space-between;
+  overflow: visible;
+  pointer-events: none;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+
+  > span {
+    border: var(--ink-w) solid var(--clr-ink);
+    border-radius: 999px;
+    box-shadow: 0 0.1875rem 0 var(--clr-ink);
+  }
+}
+// Shop: "cambiar objetos" without its icon (no room)
+.mobile .babel-shop__reroll-icon {
+  display: none;
+}
+.mobile .babel-shop {
+  margin-bottom: 1rem;
 }

@@ -2453,16 +2453,22 @@ main {
     }
   }
 
-  // Main actions of each screen, stuck to the bottom like an app
+  // Main actions of each screen, fixed to the bottom like an app (sticky
+  // floated mid-screen on iOS when its toolbar hides); the page keeps room
+  // for it at the end
+  main:has(.screen-actions) {
+    padding-bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));
+  }
   .screen-actions {
-    position: sticky;
+    position: fixed;
+    right: 0;
     bottom: 0;
+    left: 0;
     z-index: 5;
     display: flex;
     gap: 0.5rem;
     width: auto;
-    align-self: stretch;
-    margin: auto -0.75rem 0;
+    margin: 0;
     padding: 0.75rem 0.75rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
     // Fades the content that scrolls under it
     background: linear-gradient(
@@ -3171,7 +3177,8 @@ html:has(.keyboard-reserve) {
 }
 
 // Screen tabs (summary / ranking) don't stretch across wide desktop panels
-.game__container > .segmented-tabs {
+.game__container > .segmented-tabs,
+.game__container > .babel-scroll > .segmented-tabs {
   width: 100%;
   max-width: 24rem;
   align-self: center;
@@ -3309,6 +3316,17 @@ html:not(.mobile) .multi-tab-panel {
 
   > .score__container--box {
     flex: 0 1 auto;
+  }
+}
+// Desktop: half and half, the stats never squeeze the words out of the panel
+html:not(.mobile) .lost-summary {
+  > * {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  > .lost-words > * {
+    width: 100%;
+    max-width: none;
   }
 }
 
@@ -6660,8 +6678,9 @@ html:not(.mobile) .game__container--home > .h-section {
   color: var(--clr-win) !important;
   border-color: var(--clr-win) !important;
 }
+// Phones: its own row, but as wide as its text (like the buttons below)
 .mobile .home-join {
-  align-self: stretch;
+  align-self: center;
   width: auto;
 }
 // Desktop, a mode's menu: header and options on top; "cómo jugar / unirse"
@@ -6867,4 +6886,11 @@ html:not(.mobile) .game__container .wordlist:not(.wordlist--names) .letter {
   .ranking .ranking__row.ranking__row--p2::after {
     animation: none;
   }
+}
+
+// Mode icons (home tiles and the mode's badge): SVG at the icon's text size
+.mode-icon {
+  width: 1.15em;
+  height: 1.15em;
+  overflow: visible;
 }

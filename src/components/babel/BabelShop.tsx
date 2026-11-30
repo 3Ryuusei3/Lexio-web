@@ -13,14 +13,9 @@ import BabelPanelActions from "./BabelPanelActions";
 import BabelChestModal from "./BabelChestModal";
 import BabelUpgradeModal from "./BabelUpgradeModal";
 import useBabelStore from "../../store/useBabelStore";
+import useGameStore from "../../store/useGameStore";
 import useMobileLayout from "../../hooks/useMobileLayout";
-import {
-  buy,
-  chooseBoss,
-  leaveShop,
-  rerollShop,
-  resolvePick,
-} from "../../modes/babel/controller";
+import { buy, chooseBoss, leaveShop, rerollShop, resolvePick } from "../../modes/babel/controller";
 import {
   ownedPacts,
   rerollPrice,
@@ -30,6 +25,7 @@ import {
 import { canSteer, sendBabelAction } from "../../modes/babel/room";
 import useCaptainName from "../../modes/babel/useCaptainName";
 import type { BossId } from "../../modes/babel/bosses";
+import BabelScroll from "../../atoms/BabelScroll";
 
 /** Shop after floors 5 and 9: spend coins, then go on */
 export default function BabelShop() {
@@ -59,17 +55,19 @@ export default function BabelShop() {
   const multi = useBabelStore((s) => s.multi);
   const captainName = useCaptainName();
   const mine = !multi || canSteer();
+  // Room: what each one would buy (the captain sees it on the offers)
+  const shopVotes = useBabelStore((s) => s.shopVotes);
+  const myId = useGameStore((s) => s.playerId);
+  const myShopVote = myId !== null ? shopVotes[String(myId)] : undefined;
+  const wantsFor = (key: string) => Object.values(shopVotes).filter((k) => k === key).length;
   const act = {
-    buy: (key: string) =>
-      multi ? sendBabelAction({ type: "buy", key }) : onBuy(key),
+    buy: (key: string) => (multi ? sendBabelAction({ type: "buy", key }) : onBuy(key)),
     reroll: () => (multi ? sendBabelAction({ type: "reroll" }) : rerollShop()),
     leave: () => (multi ? sendBabelAction({ type: "leaveShop" }) : leaveShop()),
     pick: (cardId: string) =>
       multi ? sendBabelAction({ type: "pick", cardId }) : resolvePick(cardId),
     boss: (bossId: BossId) =>
-      multi
-        ? sendBabelAction({ type: "chooseBoss", bossId })
-        : chooseBoss(bossId),
+      multi ? sendBabelAction({ type: "chooseBoss", bossId }) : chooseBoss(bossId),
   };
 
   // Chest bought: its window (shakes, opens, shows the card)
@@ -98,6 +96,11 @@ export default function BabelShop() {
     if (!r.ok) return;
     setMessage(null);
     if (r.chest !== undefined) setChest(r.chest);
+    if (r.jackpot !== undefined) {
+      setMessage(
+        r.jackpot > 0 ? t("babel.shop.jackpotWon", { n: r.jackpot }) : t("babel.shop.jackpotNone"),
+      );
+    }
   };
 
   const pickable =
@@ -114,12 +117,7 @@ export default function BabelShop() {
   // nothing else to do: no "go on" button then
   const leave = busy ? null : (
     <div className="babel-v4-actions">
-      <button
-        type="button"
-        className="btn babel-shop__leave"
-        disabled={!mine}
-        onClick={act.leave}
-      >
+      <button type="button" className="btn babel-shop__leave" disabled={!mine} onClick={act.leave}>
         {t("babel.shop.leave", { floor: floor + 1 })}
       </button>
     </div>
@@ -129,167 +127,189 @@ export default function BabelShop() {
     <>
       <div className="game__container babel-screen babel-screen--v4 babel-screen--shop">
         <BabelPanelActions />
-        <h1 className="screen-ribbon screen-ribbon--babel">
-          {t("babel.shop.title")}
-        </h1>
-        <BabelTower
-          floor={floor}
-          passed
-          atStop={floor}
-          className="babel-box-tower"
-        />
+        <h1 className="screen-ribbon screen-ribbon--babel">{t("babel.shop.title")}</h1>
+        {/* Phones: lives and coins on the box's top-right corner */}
+        {isMobile && <BabelPurse className="babel-purse--corner" lives={lives} coins={coins} />}
+        <BabelScroll>
+          <BabelTower floor={floor} passed atStop={floor} className="babel-box-tower" />
 
-        <div className="babel-event__head">
-          <span>
-            {pickable
-              ? mine
-                ? t("babel.shop.paid")
-                : ""
-              : bossOptions
-                ? ""
-                : t("babel.shop.subtitle")}
-          </span>
-          <BabelPurse lives={lives} coins={coins} />
-        </div>
-
-        {!mine && captainName && (
-          <p className="babel-shop__message">
-            {t("babel.room.captainBuys", { name: captainName })}
-          </p>
-        )}
-        {message && (
-          <p className="babel-shop__message" role="status">
-            {message}
-          </p>
-        )}
-
-        <BabelPanel
-          className={`babel-choice-panel babel-shop-panel ${mine ? "" : "is-watching"}`}
-        >
-          {pickable ? (
-            <>
-              <h2 className="babel-screen__title babel-choice__title">
-                {pendingPick === "exorcist"
-                  ? t("babel.shop.pickPact")
-                  : pendingPick === "swap"
-                    ? t("babel.shop.pickSwap")
-                    : t("babel.shop.pickUpgrade")}
-              </h2>
-              {pendingPick === "blacksmith" ? (
-                // What each one becomes, before choosing
-                <BabelUpgradePick onPick={mine ? onPick : undefined} />
-              ) : (
-                <BabelOwnedCards
-                  selectable={pickable}
-                  onSelect={mine ? onPick : undefined}
-                />
-              )}
-            </>
-          ) : bossOptions ? (
-            <>
-              <h2 className="babel-screen__title babel-choice__title">
-                {t("babel.shop.chooseBoss")}
-              </h2>
-              <div className="babel-choice">
-                {bossOptions.map((id) => (
-                  <BabelTileCard
-                    key={id}
-                    tone="boss"
-                    variant={isMobile ? "wide" : "tall"}
-                    symbol={<BabelGlyph id="boss" />}
-                    kindLabel={t("babel.bosses.title")}
-                    name={t(`babel.bosses.${id}.name`)}
-                    desc={t(`babel.bosses.${id}.desc`)}
-                    onClick={mine ? () => act.boss(id) : undefined}
-                  />
-                ))}
-              </div>
-            </>
-          ) : (
-            <div
-              className="babel-shop"
-              style={{ "--offers": shown.length } as React.CSSProperties}
-            >
-              {shown.map((offer) => {
-                const sold = !onSale.has(offer.key);
-                const affordable = coins >= offer.price;
-                const footer = sold ? (
-                  <span className="babel-shop__sold">
-                    ✓ {t("babel.shop.bought")}
-                  </span>
-                ) : (
-                  <span className="babel-shop__price">
-                    <span className="babel-price">
-                      <Coin /> {offer.price}
-                    </span>
-                    <span className="babel-shop__buy">
-                      {t("babel.shop.buy")}
-                    </span>
-                  </span>
-                );
-                const props = {
-                  onClick: sold || !mine ? undefined : () => act.buy(offer.key),
-                  disabled: !affordable,
-                  footer,
-                  className: sold ? "is-sold" : "",
-                };
-                return offer.item === "card" && offer.cardId ? (
-                  <BabelCard key={offer.key} cardId={offer.cardId} {...props} />
-                ) : (
-                  <BabelTileCard
-                    key={offer.key}
-                    tone="item"
-                    symbol={<BabelGlyph id={offer.item} />}
-                    kindLabel={t("babel.kind.item")}
-                    name={t(`babel.shop.items.${offer.item}.name`)}
-                    desc={t(`babel.shop.items.${offer.item}.desc`)}
-                    {...props}
-                  />
-                );
-              })}
+          {!isMobile && (
+            <div className="babel-event__head">
+              <span>
+                {pickable
+                  ? mine
+                    ? t("babel.shop.paid")
+                    : ""
+                  : bossOptions
+                    ? ""
+                    : t("babel.shop.subtitle")}
+              </span>
+              <BabelPurse lives={lives} coins={coins} />
             </div>
           )}
 
-          {floor === 9 && bossId && !bossOptions && (
-            <small className="babel-screen__hint">
-              {t("babel.bosses.title")}: {t(`babel.bosses.${bossId}.name`)}
-            </small>
+          {!mine && captainName && (
+            <p className="babel-shop__message">
+              {t("babel.room.captainBuys", { name: captainName })}
+              <small>{t("babel.room.shopVoteHint")}</small>
+            </p>
+          )}
+          {message && (
+            <p className="babel-shop__message" role="status">
+              {message}
+            </p>
           )}
 
-          {!busy && (
-            <div className="babel-shop__tools">
-              <button
-                type="button"
-                className="btn btn--sm btn--ghost"
-                disabled={coins < reroll || busy || !mine}
-                onClick={() => {
-                  setMessage(null);
-                  act.reroll();
-                }}
-              >
-                ↻ {t("babel.shop.reroll", { price: reroll })} <Coin />
-              </button>
-              {cards.length > 0 && (
+          <BabelPanel
+            className={`babel-choice-panel babel-shop-panel ${mine ? "" : "is-watching"}`}
+          >
+            {pickable ? (
+              <>
+                <h2 className="babel-screen__title babel-choice__title">
+                  {pendingPick === "exorcist"
+                    ? t("babel.shop.pickPact")
+                    : pendingPick === "swap"
+                      ? t("babel.shop.pickSwap")
+                      : t("babel.shop.pickUpgrade")}
+                </h2>
+                {pendingPick === "blacksmith" ? (
+                  // What each one becomes, before choosing
+                  <BabelUpgradePick onPick={mine ? onPick : undefined} />
+                ) : (
+                  <BabelOwnedCards selectable={pickable} onSelect={mine ? onPick : undefined} />
+                )}
+              </>
+            ) : bossOptions ? (
+              <>
+                <h2 className="babel-screen__title babel-choice__title">
+                  {t("babel.shop.chooseBoss")}
+                </h2>
+                <div className="babel-choice">
+                  {bossOptions.map((id) => (
+                    <BabelTileCard
+                      key={id}
+                      tone="boss"
+                      variant={isMobile ? "wide" : "tall"}
+                      symbol={<BabelGlyph id="boss" />}
+                      kindLabel={t("babel.bosses.title")}
+                      name={t(`babel.bosses.${id}.name`)}
+                      desc={t(`babel.bosses.${id}.desc`)}
+                      onClick={mine ? () => act.boss(id) : undefined}
+                    />
+                  ))}
+                </div>
+              </>
+            ) : (
+              <>
+                <h2 className="babel-screen__title babel-choice__title">
+                  {t("babel.shop.pickTitle")}
+                </h2>
+                <div
+                  className="babel-shop"
+                  style={{ "--offers": shown.length } as React.CSSProperties}
+                >
+                  {shown.map((offer) => {
+                    const sold = !onSale.has(offer.key);
+                    const affordable = coins >= offer.price;
+                    // The price (or "comprado") as a tag stuck on the offer's
+                    // bottom-right corner, outside the card
+                    const tag = sold ? (
+                      <span className="babel-shop__tag is-sold">✓ {t("babel.shop.bought")}</span>
+                    ) : (
+                      <span
+                        className={`babel-shop__tag ${affordable ? "" : "is-short"}`}
+                        aria-label={`${offer.price} ${t("babel.coins")}`}
+                      >
+                        <Coin /> {offer.price}
+                      </span>
+                    );
+                    const wants = multi ? wantsFor(offer.key) : 0;
+                    const props = {
+                      onClick: sold
+                        ? undefined
+                        : mine
+                          ? () => act.buy(offer.key)
+                          : multi
+                            ? () =>
+                                sendBabelAction({
+                                  type: "shopVote",
+                                  key: offer.key,
+                                })
+                            : undefined,
+                      // Watching: anything can be voted, even what can't be paid
+                      disabled: mine ? !affordable : false,
+                      selected: !mine && myShopVote === offer.key,
+                      extra:
+                        wants > 0 ? (
+                          <span className="babel-card__votes">
+                            {t("babel.room.wants", { count: wants })}
+                          </span>
+                        ) : undefined,
+                      className: sold ? "is-sold" : "",
+                    };
+                    return (
+                      <div key={offer.key} className="babel-shop__offer">
+                        {offer.item === "card" && offer.cardId ? (
+                          <BabelCard cardId={offer.cardId} {...props} />
+                        ) : (
+                          <BabelTileCard
+                            tone="item"
+                            symbol={<BabelGlyph id={offer.item} />}
+                            kindLabel={t("babel.kind.item")}
+                            name={t(`babel.shop.items.${offer.item}.name`)}
+                            desc={t(`babel.shop.items.${offer.item}.desc`)}
+                            {...props}
+                          />
+                        )}
+                        {tag}
+                      </div>
+                    );
+                  })}
+                </div>
+              </>
+            )}
+
+            {floor === 9 && bossId && !bossOptions && (
+              <small className="babel-screen__hint">
+                {t("babel.bosses.title")}: {t(`babel.bosses.${bossId}.name`)}
+              </small>
+            )}
+
+            {!busy && (
+              <div className="babel-shop__tools">
                 <button
                   type="button"
                   className="btn btn--sm btn--ghost"
-                  onClick={() => setCardsOpen(true)}
+                  disabled={coins < reroll || busy || !mine}
+                  onClick={() => {
+                    setMessage(null);
+                    act.reroll();
+                  }}
                 >
-                  {t("babel.tabs.owned", { n: cards.length })}
+                  <span className="babel-shop__reroll-icon" aria-hidden="true">
+                    ↻
+                  </span>{" "}
+                  {t("babel.shop.reroll", { price: reroll })} <Coin />
                 </button>
-              )}
-            </div>
-          )}
-        </BabelPanel>
-        {!isMobile && leave}
+                {cards.length > 0 && (
+                  <button
+                    type="button"
+                    className="btn btn--sm btn--ghost"
+                    onClick={() => setCardsOpen(true)}
+                  >
+                    {t("babel.tabs.owned", { n: cards.length })}
+                  </button>
+                )}
+              </div>
+            )}
+          </BabelPanel>
+          {!isMobile && leave}
+        </BabelScroll>
       </div>
       {isMobile && leave && <div className="screen-actions">{leave}</div>}
       <BabelCardsModal open={cardsOpen} onClose={() => setCardsOpen(false)} />
       <BabelChestModal result={chest} onClose={() => setChest(undefined)} />
-      <BabelUpgradeModal
-        cardId={upgrading}
-        onClose={() => setUpgrading(null)}
-      />
+      <BabelUpgradeModal cardId={upgrading} onClose={() => setUpgrading(null)} />
     </>
   );
 }

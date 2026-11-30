@@ -35,6 +35,8 @@ import { amCaptain, sendBabelAction } from "../../modes/babel/room";
 import {
   BabelBossRibbon,
   BabelCaptainStrip,
+  BabelItemsButton,
+  BabelWaitLock,
   useBabelNotice,
 } from "../../atoms/BabelFloorBar";
 import { FLOORS } from "../../modes/babel/floors";
@@ -129,6 +131,8 @@ export default function PlayerGameView({
   const canClimb = isCaptain && !!babel?.canClimb;
   const cooldownMs = babel?.bossRules?.cooldownMs ?? 0;
   const nextWordAtRef = useRef(0);
+  // El Silenciador: until when sending is locked (shown over the input)
+  const [lockedUntil, setLockedUntil] = useState(0);
   const inputWordRef = useRef(inputWord);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -153,6 +157,7 @@ export default function PlayerGameView({
       if (cooldownMs) {
         if (Date.now() < nextWordAtRef.current) return;
         nextWordAtRef.current = Date.now() + cooldownMs;
+        setLockedUntil(nextWordAtRef.current);
       }
       const attempt = raw.toLowerCase();
       if (attempt.length < 4) {
@@ -292,6 +297,7 @@ export default function PlayerGameView({
             SHOW_LETTERS_PERCENTAGE={board?.show_letters_percentage ?? 0}
             revealedWords={babel?.revealedWords}
             hintWord={babel?.hintWord}
+            hintLetters={babel?.hintLetters}
           />
         )}
         <div className="h-section gap-xs player-actions">
@@ -328,7 +334,10 @@ export default function PlayerGameView({
           {/* Board visible: the last word's row is always there (empty
               until the first word), so nothing moves when it appears */}
           {boardVisible && playerAttempts.length === 0 && (
-            <h4 className="attempt attempt--placeholder txt-center" aria-hidden="true">
+            <h4
+              className="attempt attempt--placeholder txt-center"
+              aria-hidden="true"
+            >
               {"\u00a0"}
             </h4>
           )}
@@ -345,39 +354,47 @@ export default function PlayerGameView({
         </div>
         {/* Right above the device keyboard */}
         <div className={babel ? "babel-input-row" : "babel-input-plain"}>
-        <input
-          ref={inputRef}
-          type="text"
-          className="mx-auto"
-          placeholder={
-            canClimb ? t("babel.keepGoingShort") : t("game.inputWord")
-          }
-          value={inputWord}
-          onChange={handleChange}
-          onKeyDown={handleKeyDown}
-          disabled={percentage === 0}
-          autoFocus={!isMobile}
-          // Mobile: re-focusing after the keyboard was closed must not
-          // shift the page
-          onTouchEnd={isMobile ? focusInputWithoutScroll : undefined}
-          enterKeyHint="send"
-          autoComplete="off"
-          autoCorrect="off"
-          autoCapitalize="none"
-          spellCheck={false}
-        />
-        {canClimb && (
-          <button
-            type="button"
-            className="btn btn--babel babel-climb-btn babel-climb-btn--input"
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={() => sendBabelAction({ type: "climb" })}
-          >
-            {babel?.isBoss
-              ? `★ ${t("babel.bossFinish")}`
-              : `▲ ${t("babel.climbShort", { floor: Math.min(FLOORS, floor + 1) })}`}
-          </button>
-        )}
+          <input
+            ref={inputRef}
+            type="text"
+            className="mx-auto"
+            placeholder={
+              canClimb ? t("babel.keepGoingShort") : t("game.inputWord")
+            }
+            value={inputWord}
+            onChange={handleChange}
+            onKeyDown={handleKeyDown}
+            disabled={percentage === 0}
+            autoFocus={!isMobile}
+            // Mobile: re-focusing after the keyboard was closed must not
+            // shift the page
+            onTouchEnd={isMobile ? focusInputWithoutScroll : undefined}
+            enterKeyHint="send"
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="none"
+            spellCheck={false}
+          />
+          {babel && <BabelWaitLock until={lockedUntil} />}
+          {/* Phones, the captain: the items next to the input */}
+          {babel && isMobileLayout && isCaptain && (
+            <BabelItemsButton
+              onFreeze={() => sendBabelAction({ type: "freeze" })}
+              onReveal={() => sendBabelAction({ type: "reveal" })}
+            />
+          )}
+          {canClimb && (
+            <button
+              type="button"
+              className="btn btn--babel babel-climb-btn babel-climb-btn--input"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => sendBabelAction({ type: "climb" })}
+            >
+              {babel?.isBoss
+                ? `★ ${t("babel.bossFinish")}`
+                : `▲ ${t("babel.climbShort", { floor: Math.min(FLOORS, floor + 1) })}`}
+            </button>
+          )}
         </div>
       </div>
       {isMobile && (

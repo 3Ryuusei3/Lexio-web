@@ -20,7 +20,11 @@ import useBabelStore from "../../store/useBabelStore";
 import useGameStore from "../../store/useGameStore";
 import useMobileLayout from "../../hooks/useMobileLayout";
 import { resetBabelRun, startBabelRun } from "../../modes/babel/controller";
-import { CARD_BY_ID, cardMultiplier, computeEffects } from "../../modes/babel/cards";
+import {
+  CARD_BY_ID,
+  cardMultiplier,
+  computeEffects,
+} from "../../modes/babel/cards";
 import { BOSS_FLOOR } from "../../modes/babel/floors";
 import { requestExit } from "../../utils/leaveToHome";
 import { saveRoomSession } from "../../realtime/roomSession";
@@ -33,6 +37,7 @@ import {
   COIN_VALUE,
   PERFECT_BONUS,
 } from "../../modes/babel/economy";
+import BabelScroll from "../../atoms/BabelScroll";
 
 const formatDuration = (ms: number) => {
   const s = Math.round(ms / 1000);
@@ -70,7 +75,9 @@ export default function BabelSummary() {
   const pacts = cards.filter((c) => CARD_BY_ID[c.id]?.kind === "pact");
 
   const perfectCount = results.filter((r) => r.perfect).length;
-  const timeLeft = results.filter((r) => !r.boss).reduce((s, r) => s + r.timeLeft, 0);
+  const timeLeft = results
+    .filter((r) => !r.boss)
+    .reduce((s, r) => s + r.timeLeft, 0);
   const bossResult = results.find((r) => r.boss);
 
   const rows: { label: string; detail?: string; value: number }[] = score
@@ -90,7 +97,10 @@ export default function BabelSummary() {
         {
           label: t("babel.summary.boss"),
           detail: bossResult
-            ? t("babel.summary.bossDetail", { bonus: BOSS_BONUS, s: bossResult.timeLeft })
+            ? t("babel.summary.bossDetail", {
+                bonus: BOSS_BONUS,
+                s: bossResult.timeLeft,
+              })
             : undefined,
           value: score.boss,
         },
@@ -148,10 +158,15 @@ export default function BabelSummary() {
 
   const lastResult = results[results.length - 1];
   const short =
-    !won && lastResult?.goal ? Math.max(0, lastResult.goal - lastResult.points) : null;
+    !won && lastResult?.goal
+      ? Math.max(0, lastResult.goal - lastResult.points)
+      : null;
 
   const breakdown = score && (
-    <BabelPanel label={t("babel.summary.scoreTitle")} className="babel-summary__box">
+    <BabelPanel
+      label={t("babel.summary.scoreTitle")}
+      className="babel-summary__box"
+    >
       <ul className="babel-summary__rows">
         {rows.map((r) => (
           <li key={r.label} className="babel-row">
@@ -168,7 +183,9 @@ export default function BabelSummary() {
         {score.multiplier !== 1 && (
           <li className="babel-row babel-row--mult">
             <span>
-              {pacts.length > 0 ? t("babel.stats.pacts") : t("babel.summary.multiplier")}{" "}
+              {pacts.length > 0
+                ? t("babel.stats.pacts")
+                : t("babel.summary.multiplier")}{" "}
               <small>
                 {[
                   ...pacts.map(
@@ -197,7 +214,9 @@ export default function BabelSummary() {
         mode="babel"
         difficulty={gameDifficulty}
         ownGame={
-          score ? { name: rankedName, score: score.total, level: reached } : undefined
+          score
+            ? { name: rankedName, score: score.total, level: reached }
+            : undefined
         }
       />
     </div>
@@ -209,7 +228,11 @@ export default function BabelSummary() {
         {t("babel.summary.exit")}
       </button>
       {!multi ? (
-        <button type="button" className="btn btn--babel" onClick={startBabelRun}>
+        <button
+          type="button"
+          className="btn btn--babel"
+          onClick={startBabelRun}
+        >
           {t("babel.summary.playAgain")}
         </button>
       ) : role === "host" ? (
@@ -266,7 +289,12 @@ export default function BabelSummary() {
             size="sm"
           />
         ) : (
-          <StatBox accent="orange" label={t("babel.coins")} value={coins} size="sm" />
+          <StatBox
+            accent="orange"
+            label={t("babel.coins")}
+            value={coins}
+            size="sm"
+          />
         ))}
     </div>
   );
@@ -295,58 +323,63 @@ export default function BabelSummary() {
         >
           {won ? t("babel.summary.won") : t("babel.summary.lost")}
         </h1>
-        <BabelTower
-          floor={reached}
-          passed={won}
-          lost={!won}
-          noShop={computeEffects(cards).noShop}
-          className="babel-box-tower"
-        />
-        {won && bossId && (
-          <p className="babel-summary__boss">
-            {t("babel.boss")}: {t(`babel.bosses.${bossId}.name`)}
-          </p>
-        )}
+        <BabelScroll>
+          <BabelTower
+            floor={reached}
+            passed={won}
+            lost={!won}
+            noShop={computeEffects(cards).noShop}
+            className="babel-box-tower"
+          />
+          {won && bossId && (
+            <p className="babel-summary__boss">
+              {t("babel.boss")}: {t(`babel.bosses.${bossId}.name`)}
+            </p>
+          )}
 
-        {isMobile ? (
-          <>
-            <SegmentedTabs
-              tabs={[
-                { key: "score", label: t("babel.tabs.summary") },
-                { key: "ranking", label: t("babel.tabs.ranking") },
-                { key: "cards", label: t("babel.tabs.cards", { n: cards.length }) },
-              ]}
-              active={tab}
-              onChange={setTab}
-            />
-            {tab === "score" ? (
-              <>
-                {stats}
-                <div className="babel-v4-panels">
-                  {breakdown}
+          {isMobile ? (
+            <>
+              <SegmentedTabs
+                tabs={[
+                  { key: "score", label: t("babel.tabs.summary") },
+                  { key: "ranking", label: t("babel.tabs.ranking") },
+                  {
+                    key: "cards",
+                    label: t("babel.tabs.cards", { n: cards.length }),
+                  },
+                ]}
+                active={tab}
+                onChange={setTab}
+              />
+              {tab === "score" ? (
+                <>
+                  {stats}
+                  <div className="babel-v4-panels">
+                    {breakdown}
+                    {words}
+                  </div>
+                </>
+              ) : tab === "ranking" ? (
+                ranking
+              ) : (
+                <BabelOwnedCards split />
+              )}
+            </>
+          ) : (
+            <>
+              {stats}
+              <div className="babel-v4-panels babel-v4-panels--end">
+                {breakdown}
+                <div className="babel-v4-stack">
                   {words}
+                  <BabelCardsPanel />
                 </div>
-              </>
-            ) : tab === "ranking" ? (
-              ranking
-            ) : (
-              <BabelOwnedCards split />
-            )}
-          </>
-        ) : (
-          <>
-            {stats}
-            <div className="babel-v4-panels babel-v4-panels--end">
-              {breakdown}
-              <div className="babel-v4-stack">
-                {words}
-                <BabelCardsPanel />
+                {ranking}
               </div>
-              {ranking}
-            </div>
-          </>
-        )}
-        {!isMobile && <div className="babel-v4-actions">{actions}</div>}
+            </>
+          )}
+          {!isMobile && <div className="babel-v4-actions">{actions}</div>}
+        </BabelScroll>
       </div>
       {isMobile && <div className="screen-actions">{actions}</div>}
     </>

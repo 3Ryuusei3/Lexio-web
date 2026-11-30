@@ -460,7 +460,7 @@
     "climb": "CLIMB TO FLOOR {{floor}}",
     "climbHint": "OR KEEP LOOKING: EVERY EXTRA WORD GIVES A COIN",
     "freeze": "FREEZE 10 S",
-    "wait": "WAIT…",
+    "wait": "WAIT",
     "bossLife": "LIFE",
     "phase": "PHASE {{n}}",
     "lifeUsed": "EXTRA LIFE USED! PLAY THE FLOOR AGAIN",
@@ -540,13 +540,28 @@
         "swap": {
           "name": "SWAP",
           "desc": "SWAPS ONE OF YOUR CARDS FOR A RANDOM ONE OF THE SAME KIND"
+        },
+        "jackpot": {
+          "name": "SLOT MACHINE",
+          "desc": "BETWEEN 0 AND 15 COINS AT RANDOM"
+        },
+        "wildcard": {
+          "name": "WILDCARD",
+          "desc": "IN THE NEXT CHOICE YOU KEEP TWO CARDS"
+        },
+        "umbrella": {
+          "name": "UMBRELLA",
+          "desc": "THE NEXT FLOOR HAS NO CHALLENGES (THE PACTS' ONES STAY)"
         }
       },
       "bought": "BOUGHT",
       "pickSwap": "PICK THE CARD YOU WANT TO SWAP",
       "swapped": "{{from}} SWAPPED FOR {{to}}!",
       "swapNone": "THERE WAS NO CARD LEFT TO SWAP FOR",
-      "paid": "PAID: NOW PICK THE CARD"
+      "paid": "PAID: NOW PICK THE CARD",
+      "jackpotWon": "SLOT MACHINE: +{{n}} COINS!",
+      "jackpotNone": "SLOT MACHINE: NOTHING THIS TIME…",
+      "pickTitle": "PICK WHAT TO BUY"
     },
     "bosses": {
       "title": "FINAL BOSS",
@@ -612,7 +627,8 @@
       },
       "goldenVowels": {
         "name": "GOLDEN VOWELS",
-        "desc": "VOWELS ARE WORTH DOUBLE"
+        "desc": "VOWELS ARE WORTH DOUBLE",
+        "descUp": "VOWELS ARE WORTH TRIPLE"
       },
       "inheritance": {
         "name": "INHERITANCE",
@@ -626,11 +642,13 @@
       },
       "hawkEye": {
         "name": "HAWK EYE",
-        "desc": "NEVER A HIDDEN LETTER"
+        "desc": "NEVER A HIDDEN LETTER",
+        "descUp": "NEVER A HIDDEN LETTER NOR MIRRORED LETTERS"
       },
       "lantern": {
         "name": "LANTERN",
-        "desc": "NEVER A DARK LETTER"
+        "desc": "NEVER A DARK LETTER",
+        "descUp": "NEVER A DARK LETTER NOR THE BOSS'S BLACKOUTS"
       },
       "detector": {
         "name": "DETECTOR",
@@ -639,7 +657,8 @@
       },
       "shorties": {
         "name": "SHORTIES",
-        "desc": "4-LETTER WORDS ARE WORTH DOUBLE"
+        "desc": "4-LETTER WORDS ARE WORTH DOUBLE",
+        "descUp": "4-LETTER WORDS ARE WORTH TRIPLE"
       },
       "longWords": {
         "name": "LONG ONES",
@@ -666,7 +685,8 @@
       },
       "shield": {
         "name": "SHIELD",
-        "desc": "ONE CHALLENGE LESS ON EVERY FLOOR"
+        "desc": "ONE CHALLENGE LESS ON EVERY FLOOR",
+        "descUp": "TWO CHALLENGES LESS ON EACH FLOOR"
       },
       "againstClock": {
         "name": "AGAINST THE CLOCK",
@@ -718,7 +738,8 @@
       },
       "hint": {
         "name": "HINT",
-        "desc": "YOU SEE THE FIRST LETTER OF THE LONGEST WORD"
+        "desc": "YOU SEE THE FIRST LETTER OF THE LONGEST WORD",
+        "descUp": "YOU SEE THE FIRST TWO LETTERS OF THE LONGEST WORD"
       },
       "interest": {
         "name": "INTEREST",
@@ -749,6 +770,49 @@
       "fatigue": {
         "name": "FATIGUE",
         "desc": "EACH FLOOR LASTS 3 S LESS THAN THE ONE BEFORE"
+      },
+      "combo": {
+        "name": "COMBO",
+        "desc": "EACH WORD IN A ROW WITHOUT A MISTAKE IS WORTH +1 POINT MORE (UP TO +5; RESETS ON A MISTAKE)",
+        "descUp": "EACH WORD IN A ROW WITHOUT A MISTAKE IS WORTH +1 POINT MORE (UP TO +8; RESETS ON A MISTAKE)"
+      },
+      "finale": {
+        "name": "FINISHER",
+        "desc": "WORDS IN THE LAST 10 S ARE WORTH DOUBLE"
+      },
+      "harvest": {
+        "name": "HARVEST",
+        "desc": "+1 COIN FOR EACH WORD OF 6 OR MORE LETTERS",
+        "descUp": "+2 COINS FOR EACH WORD OF 6 OR MORE LETTERS"
+      },
+      "kickoff": {
+        "name": "KICKOFF",
+        "desc": "THE FIRST 3 WORDS OF EACH FLOOR GIVE +3 S",
+        "descUp": "THE FIRST 3 WORDS OF EACH FLOOR GIVE +5 S"
+      },
+      "scholar": {
+        "name": "SCHOLAR",
+        "desc": "WORDS OF 6 OR MORE LETTERS ARE WORTH DOUBLE"
+      },
+      "brokenClock": {
+        "name": "BROKEN CLOCK",
+        "desc": "YOU DON'T SEE THE SECONDS, ONLY THE CLOCK'S RING"
+      },
+      "thiefPact": {
+        "name": "THIEF",
+        "desc": "EVERY 20 S A FOUND WORD IS COVERED AGAIN (TYPE IT AGAIN)"
+      },
+      "whirlPact": {
+        "name": "WHIRL",
+        "desc": "THE LETTERS SHUFFLE BY THEMSELVES EVERY 6 S"
+      },
+      "mortgage": {
+        "name": "MORTGAGE",
+        "desc": "+15 COINS NOW, BUT −3 WHEN EACH FLOOR STARTS"
+      },
+      "noLives": {
+        "name": "BROKEN HEART",
+        "desc": "EXTRA LIVES DON'T WORK (NOT EVEN THE ONES YOU HAVE)"
       }
     },
     "tabs": {
@@ -804,7 +868,7 @@
       "vote": "VOTE A CARD · {{s}} S",
       "votes_one": "{{count}} VOTE",
       "votes_other": "{{count}} VOTES",
-      "voteHint": "TAP A CARD TO VOTE FOR IT (YOU CAN CHANGE). A TIE IS DECIDED BY THE HOST.",
+      "voteHint": "TAP A CARD TO VOTE (YOU CAN CHANGE IT). IT'S PICKED ONCE EVERYONE HAS VOTED; A TIE IS DECIDED BY THE HOST.",
       "waitingFor": "WAITING FOR {{name}}",
       "captainBuys": "{{name}}, THE CAPTAIN, BUYS FOR EVERYONE",
       "rematchError": "COULDN'T CREATE THE NEW ROOM",
@@ -824,7 +888,15 @@
       "use": "USE",
       "lifeDesc": "USED BY ITSELF IF THE ROOM FAILS A FLOOR",
       "auto": "AUTOMATIC",
-      "passiveNote": "ADVANTAGES AND PACTS WORK BY THEMSELVES"
+      "passiveNote": "ADVANTAGES AND PACTS WORK BY THEMSELVES",
+      "voteTitle": "VOTE FOR A CARD",
+      "closeVote": "PICK THE MOST VOTED NOW",
+      "votesSoFar_zero": "WAITING FOR VOTES…",
+      "votesSoFar_one": "{{count}} VOTE · WAITING FOR THE REST…",
+      "votesSoFar_other": "{{count}} VOTES · WAITING FOR THE REST…",
+      "shopVoteHint": "TAP WHAT YOU WOULD BUY: THE CAPTAIN SEES YOUR VOTES",
+      "wants_one": "{{count}} WANTS IT",
+      "wants_other": "{{count}} WANT IT"
     },
     "owned": {
       "advantages": "ADVANTAGES",
@@ -911,11 +983,25 @@
       "double": "ECHO ×2",
       "half": "SCISSORS ½",
       "echoPending": "ECHO: THE ADVANTAGE YOU PICK COUNTS DOUBLE",
-      "scissorsPending": "SCISSORS: THE PACT YOU PICK PUNISHES HALF"
+      "scissorsPending": "SCISSORS: THE PACT YOU PICK PUNISHES HALF",
+      "wildcardPending": "WILDCARD: YOU KEEP TWO CARDS",
+      "wildcardSecond": "WILDCARD: PICK THE SECOND ONE"
     },
     "bossFinish": "CONQUER BABEL",
     "bossBeatenHint": "BOSS BEATEN! KEEP WRITING FOR MORE POINTS · EMPTY ENTER TO FINISH",
-    "bossKeepGoing": "BEATEN! KEEP SCORING"
+    "bossKeepGoing": "BEATEN! KEEP SCORING",
+    "bossPhase": "PHASE {{n}}",
+    "items": {
+      "title": "YOUR ITEMS"
+    },
+    "ante": {
+      "title": "FLOOR {{floor}}",
+      "boss": "THE BOSS!",
+      "start": "START FLOOR {{floor}}",
+      "startBoss": "FACE THE BOSS",
+      "toChoice": "PICK A CARD",
+      "umbrella": "UMBRELLA: NO CHALLENGES"
+    }
   },
   "modes": {
     "infinite": "ENDLESS",

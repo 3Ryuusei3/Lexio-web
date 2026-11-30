@@ -15,10 +15,7 @@ const st = (w = 3.4) => ({
 const fill = { fill: "currentColor" };
 
 const HEART = (
-  <path
-    {...fill}
-    d="M12 21S3 15.2 3 9a4.6 4.6 0 0 1 9-1.6A4.6 4.6 0 0 1 21 9c0 6.2-9 12-9 12z"
-  />
+  <path {...fill} d="M12 21S3 15.2 3 9a4.6 4.6 0 0 1 9-1.6A4.6 4.6 0 0 1 21 9c0 6.2-9 12-9 12z" />
 );
 
 /** Bold text signs (font of the game) */
@@ -38,6 +35,9 @@ const TEXT: Record<string, string> = {
   stolen: "−A",
   boss: "!",
   coins: "$",
+  combo: "+1",
+  harvest: "+$",
+  jackpot: "7",
 };
 
 const SHAPES: Record<string, Shape> = {
@@ -70,9 +70,7 @@ const SHAPES: Record<string, Shape> = {
   secondLife: HEART,
   pocket: <circle {...fill} cx="12" cy="12" r="8" />,
   magnet: <path {...st(3.8)} d="M6.5 3.5v8.5a5.5 5.5 0 0 0 11 0V3.5" />,
-  shield: (
-    <path {...fill} d="M12 2 4 5.2v6.3c0 5.2 3.4 8.6 8 10.5 4.6-1.9 8-5.3 8-10.5V5.2z" />
-  ),
+  shield: <path {...fill} d="M12 2 4 5.2v6.3c0 5.2 3.4 8.6 8 10.5 4.6-1.9 8-5.3 8-10.5V5.2z" />,
   hint: (
     <>
       <path {...fill} d="M12 2.5a7 7 0 0 0-4 12.7V18h8v-2.8A7 7 0 0 0 12 2.5z" />
@@ -175,15 +173,81 @@ const SHAPES: Record<string, Shape> = {
     </>
   ),
   upgrade: <path {...st(3.4)} d="M12 20V5M6 11l6-6 6 6M6 20h12" />,
+  // new cards
+  finale: (
+    <>
+      <path {...st(3.2)} d="M5.5 21.5V3" />
+      <path {...fill} d="M7 3.5h12.5l-3 4.25 3 4.25H7z" />
+    </>
+  ),
+  kickoff: (
+    <path
+      {...fill}
+      d="M7 3.8v16.4a1 1 0 0 0 1.5.9l13-8.2a1 1 0 0 0 0-1.8l-13-8.2A1 1 0 0 0 7 3.8z"
+    />
+  ),
+  scholar: (
+    <>
+      <path {...fill} d="M12 6.5C9.5 4.6 6 4 2.5 4.5v14c3.5-.5 7 .1 9.5 2z" />
+      <path {...fill} d="M12 6.5c2.5-1.9 6-2.5 9.5-2v14c-3.5-.5-7 .1-9.5 2z" opacity={0.55} />
+    </>
+  ),
+  // A clock whose ring is broken at the top
+  brokenClock: (
+    <>
+      <path {...st(3)} d="M16.8 4.9A8.5 8.5 0 1 1 9.2 3.9" />
+      <path {...st(2.6)} d="M9.2 3.9 10.2 5.9 8.6 7" />
+      <path {...st(3)} d="M12.4 9v3.8l2.8 2" />
+    </>
+  ),
+  thiefPact: (
+    <path
+      {...fill}
+      d="M2 9.5c3-1.7 6.5-1.7 10 0 3.5-1.7 7-1.7 10 0-.3 3.6-2.3 6-5 6-2 0-3.5-1.3-5-2.8-1.5 1.5-3 2.8-5 2.8-2.7 0-4.7-2.4-5-6zm5 1.4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm10 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"
+      fillRule="evenodd"
+    />
+  ),
+  // A spiral of half circles, wider each turn
+  whirlPact: (
+    <path
+      {...st(2.6)}
+      d="M12 10.6A1.75 1.75 0 0 1 15.5 10.6A3.5 3.5 0 0 1 8.5 10.6A5.25 5.25 0 0 1 19 10.6A7 7 0 0 1 5 10.6"
+    />
+  ),
+  mortgage: <path {...fill} d="M12 2.5 22 11h-3v10H5V11H2zM10 15v6h4v-6z" fillRule="evenodd" />,
+  // A broken heart: two halves and the crack between them
+  noLives: (
+    <>
+      <path {...fill} d="M11 20.3C6.6 17.3 2.5 13.6 2.5 9a4.6 4.6 0 0 1 8.6-2.3l-1.3 3.6 2.2 2.4-1.6 3.4z" />
+      <path
+        {...fill}
+        d="M13 20.3c4.4-3 8.5-6.7 8.5-11.3a4.6 4.6 0 0 0-8.6-2.3l-.3.8 1.4 3.4-2.2 2.6 1.6 3.4z"
+      />
+    </>
+  ),
+  wildcard: (
+    <>
+      <rect
+        {...st(2.8)}
+        x="3"
+        y="5"
+        width="10"
+        height="15"
+        rx="2.5"
+        transform="rotate(-10 8 12.5)"
+      />
+      <rect {...fill} x="11" y="4" width="10" height="15" rx="2.5" transform="rotate(10 16 11.5)" />
+    </>
+  ),
+  umbrella: (
+    <>
+      <path {...fill} d="M12 3a9.5 9.5 0 0 1 9.5 9.5h-19A9.5 9.5 0 0 1 12 3z" />
+      <path {...st(3)} d="M12 12.5v6a2.5 2.5 0 0 1-5 0" />
+    </>
+  ),
 };
 
-export default function BabelGlyph({
-  id,
-  className = "",
-}: {
-  id: string;
-  className?: string;
-}) {
+export default function BabelGlyph({ id, className = "" }: { id: string; className?: string }) {
   const text = TEXT[id];
   const shape = SHAPES[id];
   if (!text && !shape) return <span className={className}>?</span>;

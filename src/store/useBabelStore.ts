@@ -9,6 +9,7 @@ export type BabelPhase =
   | "floor"
   | "choice"
   | "summary"
+  | "next"
   | "shop"
   | "event"
   | "life"
@@ -60,6 +61,15 @@ export interface BabelRunState {
   skipNext: boolean;
   /** Stops visited (the floor they come after): the tower ticks them */
   visitedStops: number[];
+  /** What the shops have offered in this run (offerSeenKey): new things
+   *  come first */
+  seenShop: string[];
+  /** Room shop: what each player would buy (offer key), for the captain */
+  shopVotes: Record<string, string>;
+  /** Comodín: the next choice gives two cards */
+  wildcardPending: boolean;
+  /** Paraguas: the next floor comes without challenges */
+  umbrellaPending: boolean;
   /** Last thing that happened, shown once (e.g. "+1 vida usada") */
   notice: string | null;
   finished: boolean;
@@ -78,6 +88,8 @@ export interface BabelRunState {
   voteEndsAt: number;
   /** Seconds won or lost during the floor being played */
   floorBonus: number;
+  /** Points the cards add on this floor beyond the words (Combo, Remate) */
+  floorPoints: number;
   /** Boss (El Eco): life healed by wrong words */
   bossHeal: number;
   /** Wrong words in the floor being played (every player) */
@@ -116,6 +128,10 @@ export const INITIAL_RUN: BabelRunState = {
   revealedWords: [],
   skipNext: false,
   visitedStops: [],
+  seenShop: [],
+  shopVotes: {},
+  wildcardPending: false,
+  umbrellaPending: false,
   notice: null,
   finished: false,
   won: false,
@@ -128,6 +144,7 @@ export const INITIAL_RUN: BabelRunState = {
   votes: {},
   voteEndsAt: 0,
   floorBonus: 0,
+  floorPoints: 0,
   bossHeal: 0,
   floorErrors: 0,
   totalPoints: 0,

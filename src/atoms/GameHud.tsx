@@ -82,7 +82,12 @@ export default function GameHud({
   useEffect(() => {
     const was = prev.current;
     prev.current = { goalReached, allFound };
-    const next = allFound && !was.allFound ? "all" : goalReached && !was.goalReached ? "goal" : null;
+    const next =
+      allFound && !was.allFound
+        ? "all"
+        : goalReached && !was.goalReached
+          ? "goal"
+          : null;
     if (!next) return;
     setBurst(next);
     const id = setTimeout(() => setBurst(null), 2400);
@@ -96,26 +101,25 @@ export default function GameHud({
         {babel ? (
           <BabelLevelCard babel={babel} goal={goalReached || allFound} />
         ) : (
-        <div
-          className={`game-hud__card game-hud__card--level ${goalReached || allFound ? "is-goal" : ""} ${level >= 100 ? "is-wide-level" : ""}`}
-        >
-          {!isDaily && (
-            <div className="game-hud__stat">
-              <span className="game-hud__label">
-                {t("common.level").toUpperCase()}
-              </span>
-              <span className="game-hud__value">{level}</span>
-            </div>
-          )}
-          <DifficultyTag
-            gameDifficulty={gameDifficulty}
-          />
-        </div>
+          <div
+            className={`game-hud__card game-hud__card--level ${goalReached || allFound ? "is-goal" : ""} ${level >= 100 ? "is-wide-level" : ""}`}
+          >
+            {!isDaily && (
+              <div className="game-hud__stat">
+                <span className="game-hud__label">
+                  {t("common.level").toUpperCase()}
+                </span>
+                <span className="game-hud__value">{level}</span>
+              </div>
+            )}
+            <DifficultyTag gameDifficulty={gameDifficulty} />
+          </div>
         )}
       </div>
 
       <RoundTimer
         frozen={!!babel && Date.now() < frozenUntil}
+        hideSeconds={!!babel?.hideClock}
         timeLeft={timeLeft}
         percentage={percentage}
         startedAt={startedAt}
@@ -146,33 +150,33 @@ export default function GameHud({
         {babel?.isBoss ? (
           <BabelBossLife babel={babel} />
         ) : (
-        <div
-          className={`game-hud__card game-hud__card--score ${goalReached ? "is-goal" : ""} ${allFound ? "is-perfect" : ""} ${burst ? "is-popping" : ""}`}
-        >
-          <div className="game-hud__stat">
-            <span className="game-hud__label">
-              {isDaily
-                ? t("game.dailyTargetScore").toUpperCase()
-                : t("game.targetScore").toUpperCase()}
-            </span>
-            <span className="game-hud__value">
-              {points}
-              {!isDaily && <small>/{goalPoints}</small>}
-            </span>
-          </div>
-          {babel && <BabelCoinsBadge />}
-          {!isDaily && (
+          <div
+            className={`game-hud__card game-hud__card--score ${goalReached ? "is-goal" : ""} ${allFound ? "is-perfect" : ""} ${burst ? "is-popping" : ""}`}
+          >
             <div className="game-hud__stat">
               <span className="game-hud__label">
-                {t("game.foundWords").toUpperCase()}
+                {isDaily
+                  ? t("game.dailyTargetScore").toUpperCase()
+                  : t("game.targetScore").toUpperCase()}
               </span>
-              <span className="game-hud__value game-hud__value--words">
-                {guessedCount}
-                <small>/{words.length}</small>
+              <span className="game-hud__value">
+                {points}
+                {!isDaily && <small>/{goalPoints}</small>}
               </span>
             </div>
-          )}
-        </div>
+            {babel && <BabelCoinsBadge />}
+            {!isDaily && (
+              <div className="game-hud__stat">
+                <span className="game-hud__label">
+                  {t("game.foundWords").toUpperCase()}
+                </span>
+                <span className="game-hud__value game-hud__value--words">
+                  {guessedCount}
+                  <small>/{words.length}</small>
+                </span>
+              </div>
+            )}
+          </div>
         )}
         {trailing}
       </div>
@@ -203,9 +207,16 @@ function BabelLevelCard({
         className={`game-hud__card game-hud__card--level babel-level ${goal ? "is-goal" : ""} ${babel.isBoss ? "is-boss" : ""}`}
         onClick={isMobile ? () => setOpen(true) : undefined}
         onMouseDown={isMobile ? (e) => e.preventDefault() : undefined}
-        aria-label={isMobile ? `${t("babel.floorOf", { floor })} · ${t("babel.yourCards")}` : undefined}
+        aria-label={
+          isMobile
+            ? `${t("babel.floorOf", { floor })} · ${t("babel.yourCards")}`
+            : undefined
+        }
       >
-        <span className="babel-badge babel-badge--start" title={t("babel.lives")}>
+        <span
+          className="babel-badge babel-badge--start"
+          title={t("babel.lives")}
+        >
           <HeartIcon />
           {lives}
         </span>
@@ -227,7 +238,9 @@ function BabelLevelCard({
         </div>
         {!isMobile && <DifficultyTag gameDifficulty={gameDifficulty} />}
       </Tag>
-      {isMobile && <BabelCardsModal open={open} onClose={() => setOpen(false)} />}
+      {isMobile && (
+        <BabelCardsModal open={open} onClose={() => setOpen(false)} />
+      )}
     </>
   );
 }
@@ -246,27 +259,46 @@ function BabelCoinsBadge() {
   );
 }
 
-/** Boss floor: its life bar (phase marks at 66 % and 33 %) */
+/** Boss floor: its life in three pieces, one per phase (the one it is in
+ *  glows; at the end of each one the boss gets harder) */
 function BabelBossLife({ babel }: { babel: BabelFloorState }) {
   const { t } = useTranslation();
+  const pct = babel.bossLifePct;
+  const pieces: [number, number][] = [
+    [66, 100],
+    [33, 66],
+    [0, 33],
+  ];
   return (
     <div className="game-hud__card game-hud__card--score babel-boss-life">
       <BabelCoinsBadge />
       <span className="babel-boss-life__head">
-        <span className="game-hud__label">{t("babel.bossLife")}</span>
-        <span className="babel-boss-life__pct">{babel.bossLifePct} %</span>
+        <span className="game-hud__label babel-boss-life__label">
+          {t("babel.bossLife")}
+        </span>
+        <span className="babel-boss-life__pct">{pct} %</span>
       </span>
       <span
         className="babel-boss-life__bar"
         role="meter"
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-valuenow={babel.bossLifePct}
+        aria-valuenow={pct}
         aria-label={t("babel.bossLife")}
       >
-        <span style={{ width: `${babel.bossLifePct}%` }} />
-        <i style={{ left: "33%" }} />
-        <i style={{ left: "66%" }} />
+        {pieces.map(([lo, hi], i) => (
+          <span
+            key={lo}
+            className={`babel-boss-life__piece ${babel.bossPhase === i ? "is-now" : ""}`}
+            title={t("babel.bossPhase", { n: i + 1 })}
+          >
+            <span
+              style={{
+                width: `${Math.max(0, Math.min(100, ((pct - lo) / (hi - lo)) * 100))}%`,
+              }}
+            />
+          </span>
+        ))}
       </span>
     </div>
   );
