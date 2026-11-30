@@ -32,7 +32,17 @@ import { isInstalledPwa } from "../utils/pwa";
 
 import Difficulty from "../types/Difficulty";
 import { getMode, useActiveMode } from "../modes";
+import type { GameModeId } from "../modes/types";
+import { startBabelRun } from "../modes/babel/controller";
 import { isValidPlayerName } from "../utils";
+import ModePicker, { ModeHeader } from "../atoms/ModePicker";
+import GroupNameModal from "../atoms/GroupNameModal";
+
+/** Modes that can be played in a room */
+const ROOM_MODES: GameModeId[] = ["infinite", "babel"];
+
+/** The mode was picked once this session: home opens on its menu */
+let modePickedThisSession = false;
 
 export default function GameStart() {
   const {
@@ -62,7 +72,8 @@ export default function GameStart() {
     setNumberOfRounds,
     setLevelsToAdvance,
     setPreviousRoundsWords,
-    setDailyChallengeOriginalDifficulty,
+    gameMode,
+    setGameMode,
   } = useGameStore();
   const [howToPlayModal, setHowToPlayModal] = useState(false);
   // Mobile: ranking is a tab of the screen instead of a modal
@@ -70,7 +81,6 @@ export default function GameStart() {
   const [joinMode, setJoinMode] = useState(false);
   const [joinCode, setJoinCode] = useState("");
   const [codeError, setCodeError] = useState(false);
-  const [groupError, setGroupError] = useState(false);
   const [scannerOpen, setScannerOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   // Phones, in the browser: "Descargar" explains how to install the app
@@ -88,12 +98,16 @@ export default function GameStart() {
   // Mobile: the ranking is its own view (opened with a button, "Volver" to
   // come back) instead of a modal
   const [mobileView, setMobileView] = useState<"play" | "ranking">("play");
+  // Home in two steps: first the mode, then its menu
+  const [homeStep, setHomeStep] = useState<"modes" | "menu">(() =>
+    modePickedThisSession || players === "multi" ? "menu" : "modes",
+  );
   // Mobile ranking tab: its own difficulty (doesn't change the game's).
   // null = follow the difficulty selected to play.
   const [rankingTabDifficulty, setRankingTabDifficulty] =
     useState<Difficulty | null>(null);
-  const [isDailyChallengeSelected, setIsDailyChallengeSelected] =
-    useState(false);
+  // The daily challenge is a mode (remembered, like the difficulty)
+  const isDailyChallengeSelected = gameMode === "daily";
   const isMobileUa = useMobileLayout();
   const showInstall = isMobileUa && !isInstalledPwa();
   const { t, i18n } = useTranslation();
@@ -136,11 +150,10 @@ export default function GameStart() {
   } = useDailyChallenge();
 
   useEffect(() => {
-    if (gameDifficulty === "daily" && !dailyChallenge && !loadingChallenge) {
+    if (isDailyChallengeSelected && !dailyChallenge && !loadingChallenge) {
       loadDailyChallenge();
-      setIsDailyChallengeSelected(true);
     }
-  }, [gameDifficulty, dailyChallenge, loadingChallenge, loadDailyChallenge]);
+  }, [isDailyChallengeSelected, dailyChallenge, loadingChallenge, loadDailyChallenge]);
 
   const activeMode = useActiveMode();
   useSetMechanics(gameMechanics, level, activeMode.generatesMechanics);
@@ -154,13 +167,25 @@ export default function GameStart() {
     if (!hasValidName) setNameModalOpen(true);
   }, [hasValidName, setNameModalOpen]);
 
-  const handleSubmit = async () => {
+  const [groupModalOpen, setGroupModalOpen] = useState(false);
+
+  /** groupName: the one just typed in its window (rooms without a main
+   *  screen ask for it every time, the last one written) */
+  const handleSubmit = async (opts?: { groupName?: string }) => {
     if (!hasValidName) {
       setNameModalOpen(true);
       return;
     }
 
-    if (isDailyChallengeSelected && dailyChallenge) {
+    if (players === "single" && gameMode === "babel") {
+      primeMobileKeyboard();
+      startBabelRun();
+      return;
+    }
+
+    if (players === "single" && isDailyChallengeSelected) {
+      // Still loading today's challenge: nothing to start yet
+      if (!dailyChallenge) return;
       primeMobileKeyboard();
       startDailyChallenge();
       return;
@@ -170,14 +195,14 @@ export default function GameStart() {
       // Same tap opens the keyboard on iOS (see primeMobileKeyboard)
       primeMobileKeyboard();
       setMode("loading");
-      setDailyChallengeOriginalDifficulty(null);
     } else {
       resetGameState();
 
       // Everyone plays on their device: the game needs a group name (the
-      // host plays with its own name)
-      if (hostPlays && !isValidPlayerName(groupName)) {
-        setGroupError(true);
+      // host plays with its own name), asked in a window
+      const group = opts?.groupName ?? groupName;
+      if (hostPlays && (!opts?.groupName || !isValidPlayerName(group))) {
+        setGroupModalOpen(true);
         return;
       }
 
@@ -188,7 +213,8 @@ export default function GameStart() {
         roomCode,
         playerName,
         gameDifficulty,
-        hostPlays ? groupName : undefined,
+        hostPlays ? group : undefined,
+        ROOM_MODES.includes(gameMode) ? gameMode : "infinite",
       );
 
       if (!result.error && result.data) {
@@ -212,6 +238,8 @@ export default function GameStart() {
   };
 
   const handleModeChange = (mode: StartMode) => {
+    // Rooms: only the modes that have them
+    if (mode === "multi" && !ROOM_MODES.includes(gameMode)) setGameMode("infinite");
     setJoinMode(mode === "join");
     setPlayers(mode === "multi" ? "multi" : "single");
     setCodeError(false);
@@ -255,6 +283,9 @@ export default function GameStart() {
       return t("gameStart.startDaily");
     }
     const difficultyLabel = t(`difficulties.${gameDifficulty}`);
+    if (gameMode === "babel" && players === "single") {
+      return t("gameStart.startBabel", { difficulty: difficultyLabel });
+    }
     if (players === "multi") {
       return t("common.startMultiplayer", { difficulty: difficultyLabel });
     } else {
@@ -268,19 +299,55 @@ export default function GameStart() {
       return;
     }
 
-    await loadDailyChallenge();
-    setIsDailyChallengeSelected(true);
+    setGameMode("daily");
+    if (!dailyChallenge) await loadDailyChallenge();
   };
 
   const handleDifficultyChange = (difficulty: Difficulty) => {
     setGameDifficulty(difficulty);
-    setIsDailyChallengeSelected(false);
+    // BABEL keeps its mode; from the daily challenge back to the classic game
+    if (gameMode === "daily") setGameMode("infinite");
   };
 
-  const rankingDifficulty =
-    isDailyChallengeSelected || gameDifficulty === "daily"
-      ? "daily"
-      : gameDifficulty;
+  const handleGameModeChange = (next: GameModeId) => {
+    if (next === "daily") void handleDailyChallenge();
+    else setGameMode(next);
+  };
+
+  // First step: today's challenge loaded, to tag it when not played yet
+  useEffect(() => {
+    if (homeStep === "modes" && hasValidName && !dailyChallenge && !loadingChallenge) {
+      void loadDailyChallenge();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [homeStep, hasValidName]);
+
+  const openMenu = () => {
+    modePickedThisSession = true;
+    setHomeStep("menu");
+    setRankingTabDifficulty(null);
+  };
+  const pickMode = (next: GameModeId) => {
+    if (next === "daily" && !hasValidName) {
+      setNameModalOpen(true);
+      return;
+    }
+    handleModeChange("single");
+    handleGameModeChange(next);
+    openMenu();
+  };
+  const pickJoin = () => {
+    handleModeChange("join");
+    openMenu();
+  };
+  const backToModes = () => {
+    handleModeChange("single");
+    setHomeStep("modes");
+  };
+
+  const rankingDifficulty: Difficulty = isDailyChallengeSelected
+    ? "daily"
+    : gameDifficulty;
 
   // Ranking shown: on mobile the one picked in its tabs (doesn't change the
   // game's difficulty); otherwise / until then, the difficulty selected to play
@@ -304,7 +371,10 @@ export default function GameStart() {
       {/* Mobile only: on desktop the ranking follows the selected difficulty */}
       {isMobileUa && (
         <SegmentedTabs
-          tabs={(["easy", "medium", "hard", "daily"] as Difficulty[]).map(
+          tabs={(gameMode === "babel"
+            ? (["easy", "medium", "hard"] as Difficulty[])
+            : (["easy", "medium", "hard", "daily"] as Difficulty[])
+          ).map(
             (d) => ({
               key: d,
               label: t(`difficulties.${d}`),
@@ -322,6 +392,8 @@ export default function GameStart() {
       {!isMobileUa && retryNote}
       {/* Daily challenge still loading: same box (title, empty rows) */}
       <TopScores
+        periodTabs
+        mode={gameMode === "babel" ? "babel" : "infinite"}
         difficulty={shownRankingDifficulty}
         challengeNumber={
           shownRankingDifficulty === "daily"
@@ -330,6 +402,9 @@ export default function GameStart() {
         }
         loading={shownRankingDifficulty === "daily" && !dailyChallenge}
       />
+      {!isMobileUa && (
+        <small className="top-scores__note">{t("topScores.followsMode")}</small>
+      )}
     </>
   );
 
@@ -346,47 +421,86 @@ export default function GameStart() {
       className={`btn ${
         isDailyChallengeSelected
           ? "btn--daily"
-          : gameDifficulty === "easy"
+          : gameMode === "babel"
+            ? "btn--babel"
+            : gameDifficulty === "easy"
             ? "btn--win"
             : gameDifficulty === "hard"
               ? "btn--lose"
               : ""
       }`}
-      onClick={handleSubmit}
+      onClick={() => void handleSubmit()}
     >
       {getButtonText()}
     </button>
   );
 
   const showForm = !isMobileUa || mobileView === "play";
+  // Joining a room: in the modes step and in the menus of modes with rooms
+  const joinButton = !joinMode && (homeStep === "modes" || gameMode !== "daily") && (
+    <button
+      type="button"
+      className="btn btn--sm btn--ghost home-join"
+      onClick={() => (homeStep === "modes" ? pickJoin() : handleModeChange("join"))}
+    >
+      {t("home.joinRoom")}
+    </button>
+  );
+  const onModes = homeStep === "modes";
 
   return (
     <>
       <div className="game__container game__container--home f-jc-c pos-rel">
         <div className="h-section gap-lg">
           {showForm && (
-            <div className="home__container">
-              <h2 className="highlight">{t("gameStart.nameAndDifficulty")}</h2>
-              <PlayersSelector
-                mode={startMode}
-                onModeChange={handleModeChange}
-                onDifficultyChange={handleDifficultyChange}
+            <div
+              className={`home__container ${onModes ? "home__container--modes" : ""}`}
+            >
+              {onModes ? (
+                <ModePicker
+                  onPick={pickMode}
+                  dailyPlayed={dailyChallenge ? alreadyPlayed : undefined}
+                />
+              ) : (
+              <>
+              <ModeHeader
+                mode={gameMode}
+                onBack={joinMode ? () => handleModeChange("single") : backToModes}
+                joining={joinMode}
               />
+              {/* Alone or a room (modes with rooms); joining has its button */}
+              {ROOM_MODES.includes(gameMode) && !joinMode && (
+                <PlayersSelector
+                  mode={startMode}
+                  onModeChange={handleModeChange}
+                  onDifficultyChange={handleDifficultyChange}
+                  enableJoin={false}
+                />
+              )}
               {/* Each mode's options, stacked in the same space: the box keeps
                   the tallest one's height, so it doesn't jump when switching */}
-              <div className="mode-panels">
+              <div
+                className="mode-panels mode-panels--single"
+              >
                 <div
                   className={`mode-panel ${startMode === "single" ? "is-active" : ""}`}
                   aria-hidden={startMode !== "single"}
                 >
-                  <DifficultySelector
-                    gameDifficulty={gameDifficulty}
-                    onDifficultyChange={handleDifficultyChange}
-                    showDailyChallenge
-                    onDailyChallengeClick={handleDailyChallenge}
-                    loadingDaily={loadingChallenge}
-                    isDailyChallengeSelected={isDailyChallengeSelected}
-                  />
+                  {isDailyChallengeSelected ? (
+                    <div className="daily-info score__container--box dark">
+                      <strong>{t("dailyChallenge.button")}</strong>
+                      <span>
+                        {dailyChallenge
+                          ? `${t("dailyChallenge.challengeNumber", { number: dailyChallenge.challenge_number })} · ${t(`difficulties.${dailyChallenge.difficulty}`)}`
+                          : t("difficulties.hints.daily")}
+                      </span>
+                    </div>
+                  ) : (
+                    <DifficultySelector
+                      gameDifficulty={gameDifficulty}
+                      onDifficultyChange={handleDifficultyChange}
+                    />
+                  )}
                 </div>
                 <div
                   className={`mode-panel ${startMode === "multi" ? "is-active" : ""}`}
@@ -424,33 +538,6 @@ export default function GameStart() {
                       </span>
                     </span>
                   </label>
-                  {/* Group name: only when everyone plays (the host keeps its
-                      own name). Always laid out so the panel doesn't jump. */}
-                  <div
-                    className={`group-name-field ${hostPlays ? "" : "is-hidden"}`}
-                    aria-hidden={!hostPlays}
-                  >
-                    <input
-                      type="text"
-                      placeholder={t("gameStart.groupName")}
-                      value={groupName}
-                      maxLength={10}
-                      autoComplete="off"
-                      autoCorrect="off"
-                      spellCheck={false}
-                      tabIndex={hostPlays ? 0 : -1}
-                      onChange={(e) => {
-                        setGroupError(false);
-                        setGroupName(e.target.value.toUpperCase());
-                      }}
-                      onKeyDown={(e) => e.key === "Enter" && handleSubmit()}
-                    />
-                    <small className={`txt-center ${groupError ? "lost" : ""}`}>
-                      {groupError
-                        ? t("gameStart.groupNameError")
-                        : t("gameStart.groupNameHint")}
-                    </small>
-                  </div>
                 </div>
                 {/* Joining: the room already has its difficulty */}
                 <div
@@ -508,7 +595,20 @@ export default function GameStart() {
                   </div>
                 </div>
               </div>
+              {/* What the selected mode is, right above "empezar" */}
+              {/* Alone or creating a room: the same text */}
+              {!joinMode && (
+                <p className={`mode-explain mode-explain--${gameMode}`}>
+                  {t(`home.explain.${gameMode}`)}
+                </p>
+              )}
+              </>
+              )}
+              {/* Modes with rooms: joining one is always at hand (phones:
+                  its own row; desktop: next to "cómo jugar", under "empezar") */}
+              {isMobileUa && joinButton}
               <div className="h-section gap-xs f-jc-c secondary-actions">
+                {!isMobileUa && joinButton}
                 <button
                   type="button"
                   className="btn btn--sm btn--ghost"
@@ -535,7 +635,7 @@ export default function GameStart() {
                   </button>
                 )}
               </div>
-              {!isMobileUa && (
+              {!isMobileUa && !onModes && (
                 <div className="start-actions">{startButton}</div>
               )}
             </div>
@@ -557,9 +657,11 @@ export default function GameStart() {
               </div>
             )
           ) : (
-            <div className="ranking ranking--lg v-section gap-md top-scores">
-              <div className="score__container--box dark">{rankingPanel}</div>
-            </div>
+            !onModes && (
+              <div className="ranking ranking--lg v-section gap-md top-scores">
+                <div className="score__container--box dark">{rankingPanel}</div>
+              </div>
+            )
           )}
         </div>
         <UserBadge />
@@ -571,8 +673,20 @@ export default function GameStart() {
         </div>
       </div>
       {/* Mobile: outside the panel, stuck to the bottom of the screen */}
-      {isMobileUa && <div className="screen-actions">{startButton}</div>}
+      {isMobileUa && !onModes && mobileView === "play" && (
+        <div className="screen-actions">{startButton}</div>
+      )}
       <InstallModal isOpen={installOpen} setOpen={setInstallOpen} />
+      <GroupNameModal
+        open={groupModalOpen}
+        initial={groupName}
+        onClose={() => setGroupModalOpen(false)}
+        onConfirm={(name) => {
+          setGroupName(name);
+          setGroupModalOpen(false);
+          void handleSubmit({ groupName: name });
+        }}
+      />
       <WordFeedbackModal
         isOpen={feedbackOpen}
         setModalOpen={setFeedbackOpen}

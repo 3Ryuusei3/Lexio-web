@@ -11,6 +11,8 @@ interface WordListDisplayProps {
   columns: number;
   /** Multiplayer: words guessed by this player get their own colour */
   playerName?: string;
+  /** Instead of "ÚLTIMAS PALABRAS" */
+  title?: string;
 }
 
 /**
@@ -21,6 +23,7 @@ export default function WordListDisplay({
   lastLevelWords,
   columns,
   playerName,
+  title,
 }: WordListDisplayProps) {
   const { t, i18n } = useTranslation();
   const { role, hostPlays } = useGameStore();
@@ -30,7 +33,7 @@ export default function WordListDisplay({
 
   return (
     <div className="v-section score__container--box word-review pos-rel">
-      <p>{t("common.lastWords")}</p>
+      <p>{title ?? t("common.lastWords")}</p>
       {/* What tapping a word does (RAE), on hover / tap */}
       <Tooltip message={t("game.wordMeaningHint")}>
         <div className="info-icon">i</div>

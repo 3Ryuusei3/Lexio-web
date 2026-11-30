@@ -7,7 +7,7 @@ import useLanguageWords from "./useLanguageWords";
 import Difficulty from "../types/Difficulty";
 
 import { getLanguageConstants } from "../constant";
-import { useLevelConfig } from "../modes";
+import { useActiveMode, useLevelConfig } from "../modes";
 
 const getRandomWord = (words: string[]) => {
   return words[Math.floor(Math.random() * words.length)];
@@ -62,10 +62,10 @@ const useRandomWords = (
     setHiddenLetterIndex,
     previousRoundsWords,
     dailyChallengeWord,
-    dailyChallengeOriginalDifficulty,
     players,
     role,
   } = useGameStore();
+  const mode = useActiveMode();
   const { words, easyWords } = useLanguageWords(difficulty);
   const { board } = useLevelConfig(level);
 
@@ -79,8 +79,9 @@ const useRandomWords = (
         return;
       }
 
-      if (difficulty === "daily") {
-        if (!dailyChallengeWord || !dailyChallengeOriginalDifficulty) {
+      // Daily challenge: the day's word
+      if (mode.id === "daily") {
+        if (!dailyChallengeWord) {
           return;
         }
 
@@ -218,7 +219,7 @@ const useRandomWords = (
     i18n.language,
     previousRoundsWords,
     dailyChallengeWord,
-    dailyChallengeOriginalDifficulty,
+    mode,
     players,
     role,
     skipGeneration,

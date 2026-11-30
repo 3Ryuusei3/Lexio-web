@@ -44,6 +44,8 @@
   --clr-mirrored: #c88efe;
   --clr-mirrored-dim: #dda9ff;
   --clr-mirrored-highlight: #9b5fd4;
+  --clr-babel: #ff9d3d;
+  --clr-babel-dim: #ffb76a;
 
   --clr-progress-bg: #1c0c2f;
   --clr-progress-on-time: var(--clr-win);
@@ -287,6 +289,15 @@ button,
     &:hover,
     &.selected {
       background-color: var(--clr-still-dim);
+    }
+  }
+
+  &--babel {
+    background-color: var(--clr-babel);
+
+    &:hover,
+    &.selected {
+      background-color: var(--clr-babel-dim);
     }
   }
 }
@@ -3717,7 +3728,7 @@ html:not(.mobile) .multi-tab-panel {
   color: var(--clr-accent-primary);
 }
 .rank-silver {
-  color: var(--clr-win);
+  color: #d6e2fa;
 }
 .rank-bronze {
   color: #ff9a3c;
@@ -4233,7 +4244,7 @@ html:not(.mobile) .game__container--home .difficulty-hint {
   }
 }
 
-// Podium rows: gold / silver (blue) / bronze tint and outline
+// Podium rows: gold / silver / bronze tint and outline
 .ranking .ranking__row.ranking__row--p1,
 .player-row.player-row--p1 {
   background: rgba(255, 204, 31, 0.22);
@@ -4241,8 +4252,8 @@ html:not(.mobile) .game__container--home .difficulty-hint {
 }
 .ranking .ranking__row.ranking__row--p2,
 .player-row.player-row--p2 {
-  background: rgba(29, 255, 238, 0.14);
-  border-color: var(--clr-win);
+  background: rgba(214, 226, 250, 0.2);
+  border-color: #d6e2fa;
 }
 .ranking .ranking__row.ranking__row--p3,
 .player-row.player-row--p3 {
@@ -4253,7 +4264,7 @@ html:not(.mobile) .game__container--home .difficulty-hint {
   color: var(--clr-accent-primary);
 }
 .player-row--p2 h5:first-child {
-  color: var(--clr-win);
+  color: #d6e2fa;
 }
 .player-row--p3 h5:first-child {
   color: #ff9a3c;
@@ -4999,6 +5010,10 @@ html:not(.mobile) .round-timer__warning {
   }
   &.stat-box--green {
     --accent: var(--clr-still);
+  }
+  // BABEL pacts: the pink of the pact cards
+  &.stat-box--pink {
+    --accent: var(--clr-lose);
   }
 }
 
@@ -6136,4 +6151,720 @@ html:not(.mobile) .selectedLetter {
 .selectedLetter .hidden-letter-icon {
   width: 0.8em;
   height: 0.8em;
+}
+
+// Daily challenge: its tag and the difficulty's, side by side
+.mode-tags {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+
+  .difficulty-chip {
+    margin-inline: 0;
+  }
+}
+
+// ===========================================================================
+// Game modes (start screen) and BABEL
+// ===========================================================================
+@each $mode, $color in (
+  infinite: var(--clr-accent-primary),
+  babel: var(--clr-babel),
+  daily: var(--clr-still)
+) {
+  .segmented-tabs__tab--mode-#{$mode} {
+    color: $color !important;
+
+    &.is-active,
+    &.is-active:hover {
+      color: var(--clr-text-primary) !important;
+      background-color: $color;
+    }
+  }
+}
+.mode-panel > .segmented-tabs {
+  margin-bottom: 0.75rem;
+
+  .segmented-tabs__tab {
+    padding: 0.5rem 0.25rem;
+    font-size: 1rem;
+  }
+}
+.mode-hint {
+  display: block;
+  margin-top: 0.5rem;
+  text-align: center;
+  font-size: 0.6875rem;
+  color: var(--clr-muted);
+}
+.daily-info {
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-height: 7.5rem;
+
+  strong {
+    font-size: 1.25rem;
+    color: var(--clr-still);
+  }
+  span {
+    color: var(--clr-cream);
+  }
+  small {
+    color: var(--clr-muted);
+    text-shadow: none;
+  }
+}
+
+// BABEL: board extras (boss effects)
+.game__container.is-blackout .selectedWord > * {
+  filter: brightness(0.12);
+  transition: filter 0.2s;
+}
+.game__container.is-fog .wordlist .word:not(.active) .wordLetters {
+  .letter {
+    display: none;
+  }
+  &::after {
+    content: "? ? ?";
+    opacity: 0.6;
+    letter-spacing: 0.2em;
+  }
+}
+
+// Phones: two tags (daily challenge / BABEL + difficulty) don't fit next to
+// the back button over the logo: they go inside the panel, centred
+.mobile .game__container > .difficulty-tag:has(.mode-tags) {
+  position: static;
+  height: auto;
+  margin: 0 auto -0.25rem;
+}
+
+// ===========================================================================
+// Home in two steps: what to play (mode tiles), then that mode's menu
+// ===========================================================================
+.mode-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
+
+  &__title {
+    margin: 0 0 0.75rem;
+    font-size: 2rem;
+    font-weight: 400;
+    color: var(--clr-cream);
+    text-align: center;
+  }
+  &__list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+  &__join {
+    align-self: center;
+    min-width: 16rem;
+  }
+}
+.mode-tile {
+  --mode: var(--clr-accent-primary);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 1.75rem 1rem 1.5rem;
+  font-family: var(--font-display);
+  color: var(--clr-cream);
+  text-shadow: none;
+  text-align: center;
+  background: var(--clr-dark);
+  border: var(--ink-w-lg) solid var(--clr-ink);
+  border-radius: 1.25rem;
+  box-shadow: 0 var(--ink-drop) 0 var(--clr-ink);
+  cursor: pointer;
+  width: 100%;
+  transition:
+    transform 0.12s,
+    border-color 0.12s,
+    box-shadow 0.12s;
+
+  // Hover: no yellow face (the global button hover); it lifts and takes
+  // its mode's colour on the outline
+  &:hover {
+    background-color: var(--clr-dark);
+    border-color: var(--mode);
+    transform: translateY(-4px);
+    box-shadow:
+      0 calc(var(--ink-drop) + 4px) 0 var(--clr-ink),
+      0 0 0 0.25rem color-mix(in srgb, var(--mode) 25%, transparent);
+  }
+  &:hover &__icon {
+    rotate: 4deg;
+  }
+  &:focus-visible {
+    outline: 0.25rem solid var(--mode);
+    outline-offset: 0.25rem;
+  }
+  &--babel {
+    --mode: var(--clr-babel);
+  }
+  &--daily {
+    --mode: var(--clr-still);
+  }
+  &__icon {
+    display: grid;
+    place-items: center;
+    width: 4.5rem;
+    height: 4.5rem;
+    font-size: 2.375rem;
+    line-height: 1;
+    color: var(--clr-ink);
+    background: var(--mode);
+    border: var(--ink-w) solid var(--clr-ink);
+    border-radius: 1rem;
+    box-shadow: 0 0.3125rem 0 var(--clr-ink);
+    rotate: -4deg;
+    transition: rotate 0.15s;
+  }
+  &__body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.375rem;
+  }
+  &__name {
+    font-size: 2rem;
+    line-height: 1;
+    color: var(--mode);
+  }
+  &__desc {
+    max-width: 14rem;
+    font-size: 0.9375rem;
+    line-height: 1.25;
+    color: var(--clr-text-secondary);
+  }
+  &__tags {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  &__tag {
+    padding: 0.0625rem 0.5rem;
+    font-size: 0.75rem;
+    color: var(--clr-ink);
+    background: var(--clr-muted);
+    border: 0.125rem solid var(--clr-ink);
+    border-radius: 0.375rem;
+
+    &--new {
+      background: var(--clr-accent-primary);
+    }
+  }
+  &__status {
+    font-size: 0.75rem;
+    color: var(--clr-still);
+  }
+  // "¡Nuevo!" sticker hanging from the top-right corner
+  &__new {
+    position: absolute;
+    top: -0.75rem;
+    right: -0.75rem;
+    z-index: 1;
+    padding: 0.125rem 0.625rem;
+    font-size: 0.875rem;
+    color: var(--clr-ink);
+    background: var(--clr-accent-primary);
+    border: var(--ink-w) solid var(--clr-ink);
+    border-radius: 0.625rem;
+    box-shadow: 0 0.1875rem 0 var(--clr-ink);
+    rotate: 8deg;
+
+    &--daily {
+      background: var(--clr-still);
+    }
+  }
+  &__chevron {
+    display: none;
+  }
+}
+// Desktop: the picker alone, in the middle, with room on both sides
+.home__container--modes {
+  width: min(100%, 62rem);
+}
+html:not(.mobile) .game__container--home .home__container--modes {
+  padding-inline: 4rem;
+}
+html:not(.mobile) .game__container--home:has(.home__container--modes) > .h-section {
+  grid-template-columns: minmax(0, 62rem);
+  justify-content: center;
+}
+.home__container--modes .secondary-actions {
+  margin-top: 1.75rem;
+}
+// No tabs to switch (BABEL, daily): only the active panel takes room
+.mode-panels--single > .mode-panel:not(.is-active) {
+  display: none;
+}
+.mode-head__back {
+  font-size: 0.875rem;
+  padding: 0.25rem 0.75rem;
+}
+// Phones: one tile per row (icon left, chevron right)
+.mobile .mode-picker {
+  gap: 0.875rem;
+
+  &__title {
+    margin-bottom: 0.375rem;
+    font-size: 1.375rem;
+  }
+  &__list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+  &__join {
+    width: 100%;
+    min-width: 0;
+  }
+}
+.mobile .mode-tile {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.875rem;
+  padding: 0.75rem 0.875rem;
+  text-align: left;
+
+  &__desc {
+    max-width: none;
+    font-size: 0.75rem;
+  }
+  &__tag {
+    padding: 0 0.375rem;
+    font-size: 0.625rem;
+  }
+  &__status {
+    font-size: 0.625rem;
+  }
+  &__new {
+    top: -0.5rem;
+    right: -0.375rem;
+    font-size: 0.6875rem;
+    padding: 0 0.4375rem;
+  }
+  &:hover {
+    transform: none;
+  }
+
+  &__icon {
+    width: 3rem;
+    height: 3rem;
+    font-size: 1.5rem;
+  }
+  &__body {
+    align-items: flex-start;
+    gap: 0.25rem;
+  }
+  &__name {
+    font-size: 1.375rem;
+  }
+  &__tags {
+    justify-content: flex-start;
+  }
+  &__chevron {
+    display: block;
+    font-size: 1.75rem;
+    color: var(--clr-muted);
+  }
+}
+
+// A mode's menu: "‹ cambiar modo" and the mode's badge
+.mode-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+
+  &__badge {
+    --mode: var(--clr-accent-primary);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.375rem;
+    color: var(--mode);
+
+    &--babel {
+      --mode: var(--clr-babel);
+    }
+    &--daily {
+      --mode: var(--clr-still);
+    }
+    &--join {
+      --mode: var(--clr-win);
+      font-size: 1.125rem;
+    }
+  }
+  &__icon {
+    display: grid;
+    place-items: center;
+    width: 1.875rem;
+    height: 1.875rem;
+    font-size: 1rem;
+    color: var(--clr-ink);
+    background: var(--mode);
+    border: 0.15625rem solid var(--clr-ink);
+    border-radius: 0.5rem;
+    rotate: -4deg;
+  }
+}
+.top-scores__period {
+  flex: 0 0 auto;
+  width: 11rem;
+  margin: 0;
+}
+// Home ranking: "RANKING" + mode · difficulty on the left, weekly / total
+// tabs on the right; rows: place, name, floor/level (small), points
+.top-scores--tabs {
+  .top-scores__arrows--off {
+    display: none !important;
+  }
+  .top-scores__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .top-scores__heading {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+  }
+  .top-scores__title {
+    margin: 0;
+    font-size: 1.75rem;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+  .top-scores__sub {
+    margin: 0.125rem 0 0;
+    text-align: left;
+    color: var(--clr-accent-primary);
+
+    &.is-babel {
+      color: var(--clr-babel);
+    }
+  }
+  // Column names once on top (player, floor / level, points)
+  .ranking .ranking__row--head {
+    padding-block: 0;
+    background: none;
+    border-color: transparent;
+
+    .ranking__cell {
+      font-size: 0.6875rem;
+      color: var(--clr-muted) !important;
+    }
+  }
+  .ranking__cell--level {
+    order: 3;
+    min-width: 2.5rem;
+    color: var(--clr-text-secondary);
+    text-align: right;
+    justify-self: end;
+    padding-right: 0.75rem;
+  }
+  .ranking__cell--score {
+    order: 4;
+    color: var(--clr-accent-primary);
+  }
+  .ranking__row--mine .ranking__cell--level,
+  .ranking__row--mine .ranking__cell--score {
+    color: var(--clr-ink);
+  }
+  .ranking__row:not(.ranking__row--mine) .ranking__cell--name {
+    color: var(--clr-cream);
+  }
+  // Podium: a stripe of its metal on the left, over its tint (the sheen,
+  // glint and sparkles are below, for every ranking)
+  .ranking .ranking__row.ranking__row--p1,
+  .ranking .ranking__row.ranking__row--p2,
+  .ranking .ranking__row.ranking__row--p3 {
+    border-color: var(--clr-ink);
+    border-left-width: 0.3125rem;
+  }
+  .ranking .ranking__row.ranking__row--p1 {
+    background-color: rgba(255, 204, 31, 0.22);
+    border-left-color: var(--clr-accent-primary);
+  }
+  .ranking .ranking__row.ranking__row--p2 {
+    background-color: rgba(214, 226, 250, 0.2);
+    border-left-color: #d6e2fa;
+  }
+  .ranking .ranking__row.ranking__row--p3 {
+    background-color: rgba(255, 154, 60, 0.2);
+    border-left-color: #ff9a3c;
+  }
+  .top-scores__period .segmented-tabs__tab {
+    font-size: 0.8125rem;
+  }
+}
+.top-scores__note {
+  display: block;
+  font-size: 0.625rem;
+  color: var(--clr-muted);
+  text-align: center;
+}
+.mode-head .btn.mode-head__back {
+  padding: 0.3125rem 0.75rem;
+  font-size: 0.8125rem;
+}
+// Desktop home: the same height for every step and mode, so switching never
+// moves the logo or the boxes (the tallest menu is the classic game's)
+html:not(.mobile) .game__container--home > .h-section {
+  min-height: 36.5rem;
+
+  > .home__container {
+    min-height: 100%;
+  }
+}
+// A mode's menu: what it is, right above "empezar"
+.mode-explain {
+  --mode: var(--clr-accent-primary);
+  margin: 0;
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  line-height: 1.35;
+  color: var(--clr-text-secondary);
+  text-align: left;
+  background: var(--clr-dark);
+  border: 0.125rem solid var(--clr-ink);
+  border-left: 0.375rem solid var(--mode);
+  border-radius: 0.875rem;
+
+  &--babel {
+    --mode: var(--clr-babel);
+  }
+  &--daily {
+    --mode: var(--clr-still);
+  }
+}
+.mobile .mode-explain {
+  font-size: 0.75rem;
+  padding: 0.625rem 0.75rem;
+}
+.home-join {
+  align-self: center;
+  color: var(--clr-win) !important;
+  border-color: var(--clr-win) !important;
+}
+.mobile .home-join {
+  align-self: stretch;
+  width: auto;
+}
+// Desktop, a mode's menu: header and options on top; "cómo jugar / unirse"
+// pushed down, right over "empezar", which closes the box at the bottom
+html:not(.mobile) .game__container--home > .h-section:not(:has(.home__container--modes)) {
+  align-items: stretch;
+
+  > .home__container {
+    justify-content: flex-start;
+
+    > .secondary-actions {
+      order: 1;
+      margin-top: auto;
+    }
+    > .start-actions {
+      order: 2;
+    }
+  }
+}
+.mobile .home__container--modes > .home-join {
+  margin-top: 0.75rem;
+}
+.mobile .home__container--modes .secondary-actions {
+  margin-top: 0;
+}
+
+// Desktop board: three columns, each a third of the panel (no background).
+// A found word lights its whole cell (alone: its points on the left); the
+// tiles as big as the column allows
+html:not(.mobile) .game__container .wordlist {
+  --lane-gap: 1.5rem;
+  max-width: none;
+  column-gap: var(--lane-gap);
+  container-type: inline-size;
+
+  > .word {
+    justify-self: stretch;
+  }
+}
+.wordPoints {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  margin-right: auto;
+  padding-inline: 0.5rem;
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  line-height: 1;
+  color: var(--clr-ink);
+  white-space: nowrap;
+
+  small {
+    font-size: 0.75rem;
+  }
+}
+// …and never taller than the screen: with many rows (or a short window) the
+// tiles shrink so the whole board fits without scrolling, like on phones.
+// --board-reserve: everything on screen but the list (HUD, letters, input)
+html:not(.mobile) .game__container .wordlist:not(.wordlist--names) .letter {
+  --tile: clamp(
+    1.25rem,
+    min(
+      ((100cqw - 2 * var(--lane-gap)) / 3 - 5.5rem) / var(--letters, 7) - 1px,
+      (100dvh - var(--board-reserve, 34rem)) / var(--wordlist-rows, 6) - 6px
+    ),
+    3rem
+  );
+  width: var(--tile);
+  height: var(--tile);
+  font-size: calc(var(--tile) * 0.66);
+}
+
+// Podium metals: bronze only the soft sheen; silver the sheen and the glint
+// sweeping across; gold the sheen, the glint (more often) and a sparkle
+.ranking .ranking__row.ranking__row--p3::after {
+  display: none;
+}
+.ranking .ranking__row.ranking__row--p2 {
+  border-color: #d6e2fa;
+}
+.ranking .ranking__row.ranking__row--p1::after {
+  background: linear-gradient(
+    105deg,
+    transparent 36%,
+    rgba(255, 255, 255, 0.45) 46%,
+    rgba(255, 246, 200, 0.12) 52%,
+    transparent 60%
+  );
+  background-size: 300% 100%;
+  animation-duration: 3.6s;
+}
+// Gold only: one tiny glint of light that comes and goes, each time
+// somewhere else, from one end of the row to the other
+.ranking .ranking__row.ranking__row--p1::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: 0.4375rem;
+  height: 0.4375rem;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff6dc' d='M12 0l2.2 9.8L24 12l-9.8 2.2L12 24l-2.2-9.8L0 12l9.8-2.2z'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 0 0.125rem rgba(255, 246, 220, 0.9));
+  opacity: 0;
+  animation: podium-glimmer 6.5s ease-in-out infinite;
+}
+@keyframes podium-glimmer {
+  0.00% {
+    top: 18%;
+    left: 4%;
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  6.00% {
+    opacity: 1;
+    transform: scale(1) rotate(30deg);
+  }
+  12.00%,
+  19.99% {
+    top: 18%;
+    left: 4%;
+    opacity: 0;
+    transform: scale(0.4) rotate(45deg);
+  }
+  20.00% {
+    top: 62%;
+    left: 26%;
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  26.00% {
+    opacity: 1;
+    transform: scale(1) rotate(30deg);
+  }
+  32.00%,
+  39.99% {
+    top: 62%;
+    left: 26%;
+    opacity: 0;
+    transform: scale(0.4) rotate(45deg);
+  }
+  40.00% {
+    top: 22%;
+    left: 48%;
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  46.00% {
+    opacity: 1;
+    transform: scale(1) rotate(30deg);
+  }
+  52.00%,
+  59.99% {
+    top: 22%;
+    left: 48%;
+    opacity: 0;
+    transform: scale(0.4) rotate(45deg);
+  }
+  60.00% {
+    top: 58%;
+    left: 70%;
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  66.00% {
+    opacity: 1;
+    transform: scale(1) rotate(30deg);
+  }
+  72.00%,
+  79.99% {
+    top: 58%;
+    left: 70%;
+    opacity: 0;
+    transform: scale(0.4) rotate(45deg);
+  }
+  80.00% {
+    top: 16%;
+    left: 93%;
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  86.00% {
+    opacity: 1;
+    transform: scale(1) rotate(30deg);
+  }
+  92.00%,
+  99.99% {
+    top: 16%;
+    left: 93%;
+    opacity: 0;
+    transform: scale(0.4) rotate(45deg);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ranking .ranking__row.ranking__row--p1::before {
+    animation: none;
+  }
+  .ranking .ranking__row.ranking__row--p1::after,
+  .ranking .ranking__row.ranking__row--p2::after {
+    animation: none;
+  }
 }

@@ -1,0 +1,221 @@
+import i18n from "i18next";
+import { useTranslation } from "react-i18next";
+
+import {
+  CARD_BY_ID,
+  cardMultiplier,
+  type CardKind,
+  type Rarity,
+} from "../modes/babel/cards";
+import BabelGlyph from "./BabelGlyph";
+
+/** Rarity as a small tag in its colour (common cream, rare cyan, epic
+ *  yellow); rare and epic cards also shine */
+export function BabelGems({ rarity }: { rarity: Rarity }) {
+  const { t } = useTranslation();
+  return (
+    <span className={`babel-rarity babel-rarity--${rarity}`}>
+      {rarity === "epic" && <span aria-hidden="true">★ </span>}
+      {t(`babel.rarity.${rarity}`)}
+    </span>
+  );
+}
+
+export type BabelCardTone = CardKind | "item" | "boss" | "event";
+/** tall: big card (shop, desktop choice) · wide: one row (phone choice) ·
+ *  row: a line of a list (owned cards) */
+export type BabelCardVariant = "tall" | "wide" | "row";
+
+interface BabelTileCardProps {
+  symbol: React.ReactNode;
+  name: string;
+  desc: string;
+  /** Face colour: advantage teal, pact wine; items and bosses dark */
+  tone: BabelCardTone;
+  /** Border colour and gems */
+  rarity?: Rarity;
+  variant?: BabelCardVariant;
+  kindLabel?: string;
+  multiplier?: string;
+  upgradedLabel?: string;
+  /** Eco (×2) / Tijeras (½) on this card */
+  powerLabel?: string;
+  /** Small tag next to the name ("NUEVA") */
+  badge?: string;
+  selected?: boolean;
+  onClick?: () => void;
+  footer?: React.ReactNode;
+  disabled?: boolean;
+  /** Something next to the card's top row (e.g. votes in a room) */
+  extra?: React.ReactNode;
+  className?: string;
+}
+
+/**
+ * Card layout shared by cards, shop items and bosses. The face says the kind
+ * (advantage / pact / item / boss); the border and the gems, the rarity.
+ */
+export function BabelTileCard({
+  symbol,
+  name,
+  desc,
+  tone,
+  rarity,
+  variant = "tall",
+  kindLabel,
+  multiplier,
+  upgradedLabel,
+  powerLabel,
+  badge,
+  selected = false,
+  onClick,
+  footer,
+  disabled = false,
+  extra,
+  className = "",
+}: BabelTileCardProps) {
+  const Tag = onClick ? "button" : "div";
+  const tags = (multiplier || upgradedLabel || powerLabel) && (
+    <span className="babel-card__tags">
+      {multiplier && <span className="babel-card__mult">{multiplier}</span>}
+      {upgradedLabel && <span className="babel-card__up">{upgradedLabel}</span>}
+      {powerLabel && <span className="babel-card__power">{powerLabel}</span>}
+    </span>
+  );
+  return (
+    <Tag
+      type={onClick ? "button" : undefined}
+      className={`babel-card babel-card--${tone} babel-card--${variant} ${rarity ? `babel-card--${rarity}` : ""} ${selected ? "is-selected" : ""} ${className}`}
+      onClick={onClick}
+      disabled={onClick ? disabled : undefined}
+      aria-pressed={onClick && variant !== "row" ? selected : undefined}
+    >
+      {/* Epic: little sparkles twinkling over the face */}
+      {rarity === "epic" && (
+        <span className="babel-card__sparkles" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+          <i />
+          <i />
+        </span>
+      )}
+      <span className="babel-card__tile" aria-hidden="true">
+        <span>{symbol}</span>
+      </span>
+      <span className="babel-card__body">
+        {variant !== "row" && (kindLabel || rarity || extra) && (
+          <span className="babel-card__top">
+            {kindLabel && <span className="babel-card__kind">{kindLabel}</span>}
+            {extra}
+            {rarity && <BabelGems rarity={rarity} />}
+          </span>
+        )}
+        <span className="babel-card__name">
+          {name}
+          {badge && <span className="babel-card__badge">{badge}</span>}
+        </span>
+        <span className="babel-card__desc">{desc}</span>
+        {tags}
+      </span>
+      {variant === "row" && rarity && <BabelGems rarity={rarity} />}
+      {footer}
+    </Tag>
+  );
+}
+
+interface BabelCardProps {
+  cardId: string;
+  upgraded?: boolean;
+  /** ×2 (Eco) or ×0.5 (Tijeras) */
+  power?: number;
+  variant?: BabelCardVariant;
+  selected?: boolean;
+  badge?: string;
+  onClick?: () => void;
+  /** Footer (e.g. price and buy button in the shop) */
+  footer?: React.ReactNode;
+  disabled?: boolean;
+  extra?: React.ReactNode;
+  className?: string;
+}
+
+/** A BABEL card: kind (advantage / pact), rarity, symbol, name, effect */
+export default function BabelCard({
+  cardId,
+  upgraded = false,
+  power = 1,
+  variant = "tall",
+  selected,
+  badge,
+  onClick,
+  footer,
+  disabled = false,
+  extra,
+  className,
+}: BabelCardProps) {
+  const { t } = useTranslation();
+  const card = CARD_BY_ID[cardId];
+  if (!card) return null;
+  const desc =
+    upgraded && card.upgradable
+      ? t(`babel.cards.${cardId}.descUp`)
+      : t(`babel.cards.${cardId}.desc`);
+
+  return (
+    <BabelTileCard
+      symbol={<BabelGlyph id={cardId} />}
+      name={t(`babel.cards.${cardId}.name`)}
+      desc={desc}
+      tone={card.kind}
+      rarity={card.rarity}
+      variant={variant}
+      kindLabel={t(`babel.kind.${card.kind}`)}
+      multiplier={
+        card.kind === "pact" && cardMultiplier({ id: cardId, upgraded }) !== 1
+          ? t("babel.multiplier", {
+              x: formatMultiplier(cardMultiplier({ id: cardId, upgraded })),
+            })
+          : undefined
+      }
+      powerLabel={
+        power > 1 ? t("babel.power.double") : power < 1 ? t("babel.power.half") : undefined
+      }
+      upgradedLabel={upgraded ? t("babel.upgraded") : undefined}
+      badge={badge}
+      selected={selected}
+      onClick={onClick}
+      footer={footer}
+      disabled={disabled}
+      extra={extra}
+      className={className}
+    />
+  );
+}
+
+/** Only the card's tile, border in its rarity (lists of owned cards) */
+export function BabelMini({
+  cardId,
+  title,
+}: {
+  cardId: string;
+  title?: string;
+}) {
+  const card = CARD_BY_ID[cardId];
+  if (!card) return null;
+  return (
+    <span
+      className={`babel-mini babel-mini--${card.kind} babel-mini--${card.rarity}`}
+      title={title}
+      aria-hidden={title ? undefined : true}
+      role={title ? "img" : undefined}
+      aria-label={title}
+    >
+      <BabelGlyph id={cardId} />
+    </span>
+  );
+}
+
+/** 1.3 → "1,3" (in the player's language) */
+export const formatMultiplier = (x: number) =>
+  x.toLocaleString(i18n.language, { maximumFractionDigits: 2 });

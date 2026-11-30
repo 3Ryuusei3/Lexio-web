@@ -52,7 +52,9 @@ interface GameState {
   setGameMechanics: (difficulty: Mechanics) => void;
   gameDifficulty: Difficulty;
   setGameDifficulty: (difficulty: Difficulty) => void;
-  /** Game mode (rules). The daily challenge is still the difficulty "daily". */
+  /** Game mode (rules). gameDifficulty is always a real difficulty (for the
+   *  daily challenge, the challenge's); "daily" as a difficulty only exists
+   *  in the database (see modes/index dbDifficulty) */
   gameMode: GameModeId;
   setGameMode: (mode: GameModeId) => void;
   numberOfRounds: number;
@@ -88,15 +90,13 @@ interface GameState {
   setCurrentChallengeNumber: (num: number | null) => void;
   dailyChallengeWord: string | null;
   setDailyChallengeWord: (word: string | null) => void;
-  dailyChallengeOriginalDifficulty: Difficulty | null;
-  setDailyChallengeOriginalDifficulty: (diff: Difficulty | null) => void;
   dailyChallengeInitialTime: number | null;
   setDailyChallengeInitialTime: (time: number | null) => void;
 }
 
-const VALID_DIFFICULTIES: Difficulty[] = ["easy", "medium", "hard", "daily"];
+const VALID_DIFFICULTIES: Difficulty[] = ["easy", "medium", "hard"];
 // Modes that can be chosen and remembered (kept in step with src/modes)
-const VALID_GAME_MODES: GameModeId[] = ["infinite"];
+const VALID_GAME_MODES: GameModeId[] = ["infinite", "daily", "babel"];
 
 const useGameStore = create<GameState>()(
   persist(
@@ -202,9 +202,6 @@ const useGameStore = create<GameState>()(
       setCurrentChallengeNumber: (num) => set({ currentChallengeNumber: num }),
       dailyChallengeWord: null,
       setDailyChallengeWord: (word) => set({ dailyChallengeWord: word }),
-      dailyChallengeOriginalDifficulty: null,
-      setDailyChallengeOriginalDifficulty: (diff) =>
-        set({ dailyChallengeOriginalDifficulty: diff }),
       dailyChallengeInitialTime: null,
       setDailyChallengeInitialTime: (time) =>
         set({ dailyChallengeInitialTime: time }),
@@ -215,11 +212,16 @@ const useGameStore = create<GameState>()(
       // v1: phones that already played get the sound off once (it used to
       // be on, with no way to turn it off on a phone)
       // v2: game modes (everyone who played before was in infinite)
-      version: 2,
+      // v3: the daily challenge is a mode, not the difficulty "daily"
+      version: 3,
       migrate: (persisted, version) => {
         const state = (persisted ?? {}) as Partial<GameState>;
         if (version < 1 && isMobileUserAgent()) state.volume = 0;
         if (version < 2) state.gameMode = "infinite";
+        if (version < 3 && (state.gameDifficulty as string) === "daily") {
+          state.gameMode = "daily";
+          state.gameDifficulty = "medium";
+        }
         return state as GameState;
       },
       // Saved state from older versions may hold a difficulty that no longer

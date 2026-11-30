@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import BackHomeButton from "../atoms/BackHomeButton";
 import FullscreenButton from "../atoms/FullscreenButton";
 import { QRCodeSVG } from "qrcode.react";
@@ -15,6 +15,8 @@ import useMobileLayout from "../hooks/useMobileLayout";
 import { primeMobileKeyboard } from "../utils/mobileKeyboard";
 import SegmentedTabs from "../atoms/SegmentedTabs";
 import useGroupName from "../hooks/useGroupName";
+import useBabelStore from "../store/useBabelStore";
+import { prepareBabelRoomRun, resetBabelRun } from "../modes/babel/controller";
 
 export default function GameRoom() {
   const { t } = useTranslation();
@@ -28,7 +30,10 @@ export default function GameRoom() {
     setMode,
     randomWord,
     gameDifficulty,
+    gameMode,
   } = useGameStore();
+  const isBabel = gameMode === "babel";
+  const captainId = useBabelStore((s) => s.captainId);
 
   // Genera la palabra de la primera ronda (solo host; respeta la dificultad)
   useRandomWords(gameDifficulty);
@@ -43,6 +48,16 @@ export default function GameRoom() {
 
   const isHost = role === "host";
   const isMobile = useMobileLayout();
+
+  // BABEL host: a clean run for this room while it waits (the captain
+  // picked stays). Not after a reload mid-game: the room isn't waiting.
+  const rtRoomState = useRoomRealtimeStore((s) => s.room?.state);
+  useEffect(() => {
+    if (!isHost || !isBabel || rtRoomState !== "room") return;
+    const keep = useBabelStore.getState().captainId;
+    resetBabelRun();
+    useBabelStore.getState().patch({ multi: true, captainId: keep });
+  }, [isHost, isBabel, rtRoomState]);
 
   const nonHostPlayers = useMemo(
     () => roomPlayers.filter((p) => p.role !== "host"),
@@ -64,6 +79,8 @@ export default function GameRoom() {
     primeMobileKeyboard();
     setIsStarting(true);
     try {
+      // BABEL: the shared run starts on floor 1 (its time comes from it)
+      if (isBabel) prepareBabelRoomRun();
       const { gameTime } = useGameStore.getState();
       const { data, error } = await startRound(roomCode, randomWord, gameTime);
 
@@ -158,13 +175,37 @@ export default function GameRoom() {
                   }
                 />
               )}
-              <h3 className="unguessed ml-auto">{player.score}</h3>
+              {isBabel && player.id === captainId ? (
+                <span className="captain-badge ml-auto">★ {t("babel.room.captain")}</span>
+              ) : isBabel &&
+                isHost &&
+                (player.role === "player" || player.id === playerId) ? (
+                <button
+                  type="button"
+                  className="btn btn--xs btn--ghost ml-auto captain-make"
+                  onClick={() =>
+                    useBabelStore.getState().patch({ captainId: player.id })
+                  }
+                >
+                  {t("babel.room.makeCaptain")}
+                </button>
+              ) : (
+                <h3 className="unguessed ml-auto">{player.score}</h3>
+              )}
             </div>
           ))
         ) : (
           <h3 className="lost txt-center">{t("room.noPlayers")}</h3>
         )}
       </div>
+      {isBabel && (
+        <p className="captain-note">
+          ★{" "}
+          {hostPlays
+            ? t("babel.room.captainNoteShared")
+            : t("babel.room.captainNote")}
+        </p>
+      )}
     </div>
   );
 

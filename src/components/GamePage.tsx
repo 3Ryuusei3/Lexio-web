@@ -4,6 +4,15 @@ import GameLost from "./GameLost";
 import GameLobby from "./GameLobby";
 import GameLoading from "./GameLoading";
 import GameRoom from "./GameRoom";
+import BabelChoice from "./babel/BabelChoice";
+import BabelShop from "./babel/BabelShop";
+import BabelFloorSummary from "./babel/BabelFloorSummary";
+import BabelSummary from "./babel/BabelSummary";
+import BabelRoomStarting from "./babel/BabelRoomStarting";
+import BabelEvent from "./babel/BabelEvent";
+import BabelLifeUsed from "./babel/BabelLifeUsed";
+import useBabelRoom from "../modes/babel/useBabelRoom";
+import useBabelStore from "../store/useBabelStore";
 import ConnectionStatus from "../atoms/ConnectionStatus";
 import { ToastContainer } from "../atoms/Toast";
 
@@ -31,12 +40,16 @@ import { requestExit } from "../utils/leaveToHome";
 const GamePage = () => {
   const { t } = useTranslation();
   const isMobileLayout = useMobileLayout();
-  const { mode, setRoomCode, setMode, players } = useGameStore();
+  const { mode, setRoomCode, setMode, players, gameMode } = useGameStore();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { pathname, search } = useLocation();
   // Única suscripción en tiempo real de la sala (multijugador)
   useRoomSync();
+  // BABEL in a room: the shared run
+  useBabelRoom();
+  const babelPhase = useBabelStore((s) => s.phase);
+  const isBabelRoom = players === "multi" && gameMode === "babel";
   const rtRoundId = useRoomRealtimeStore((s) => s.round?.id ?? 0);
   // En multi, cada ronda monta un GameScreen nuevo aunque se salte el lobby
   const gameScreenKey = players === "multi" ? `round-${rtRoundId}` : "single";
@@ -159,7 +172,32 @@ const GamePage = () => {
         ) : mode === "game" ? (
           <GameScreen key={gameScreenKey} />
         ) : mode === "lost" ? (
-          <GameLost />
+          gameMode === "babel" ? <BabelSummary /> : <GameLost />
+        ) : isBabelRoom && mode === "lobby" ? (
+          // Between floors in a room: the screen comes from the shared run
+          babelPhase === "choice" ? (
+            <BabelChoice />
+          ) : babelPhase === "summary" ? (
+            <BabelFloorSummary />
+          ) : babelPhase === "shop" ? (
+            <BabelShop />
+          ) : babelPhase === "event" ? (
+            <BabelEvent />
+          ) : babelPhase === "life" ? (
+            <BabelLifeUsed />
+          ) : (
+            <BabelRoomStarting />
+          )
+        ) : mode === "choice" ? (
+          <BabelChoice />
+        ) : mode === "floor" ? (
+          <BabelFloorSummary />
+        ) : mode === "shop" ? (
+          <BabelShop />
+        ) : mode === "event" ? (
+          <BabelEvent />
+        ) : mode === "life" ? (
+          <BabelLifeUsed />
         ) : mode === "loading" ? (
           <GameLoading />
         ) : mode === "room" ? (

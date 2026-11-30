@@ -14,6 +14,8 @@ interface RoundTimerProps {
   /** Phones: tapping the clock does what the back button does */
   onClick?: () => void;
   clickLabel?: string;
+  /** BABEL: the clock is stopped for a while (Congelar) */
+  frozen?: boolean;
 }
 
 const R = 44;
@@ -31,6 +33,7 @@ export default function RoundTimer({
   SHOW_LETTERS_PERCENTAGE,
   onClick,
   clickLabel,
+  frozen = false,
 }: RoundTimerProps) {
   const { t } = useTranslation();
   const seconds = Math.max(0, Math.ceil(timeLeft / 1000));
@@ -44,11 +47,11 @@ export default function RoundTimer({
 
   // Last 10 seconds: a beat every second (the key restarts the animation)
   // and a warning under the clock
-  const urgent = seconds > 0 && seconds <= 10;
+  const urgent = !frozen && seconds > 0 && seconds <= 10;
 
   return (
     <div
-      className={`round-timer round-timer--${tone} ${urgent ? "round-timer--urgent" : ""} ${onClick ? "round-timer--button" : ""}`}
+      className={`round-timer round-timer--${tone} ${urgent ? "round-timer--urgent" : ""} ${frozen ? "round-timer--frozen" : ""} ${onClick ? "round-timer--button" : ""}`}
       role={onClick ? "button" : "timer"}
       aria-label={
         onClick && clickLabel
@@ -73,14 +76,31 @@ export default function RoundTimer({
       <div className="round-timer__beat" key={urgent ? seconds : "calm"}>
       <svg className="round-timer__ring" viewBox="0 0 100 100" aria-hidden="true">
         <circle className="round-timer__track" cx="50" cy="50" r={R} />
-        <RingFill
-          key={`${startedAt}-${durationMs}`}
-          startedAt={startedAt}
-          durationMs={durationMs}
-        />
+        {frozen ? (
+          // Stopped: the ring stays where it was
+          <circle
+            className="round-timer__fill is-frozen"
+            cx="50"
+            cy="50"
+            r={R}
+            pathLength={100}
+            style={{ animation: "none", strokeDashoffset: 100 - percentage }}
+          />
+        ) : (
+          <RingFill
+            key={`${startedAt}-${durationMs}`}
+            startedAt={startedAt}
+            durationMs={durationMs}
+          />
+        )}
       </svg>
       <span className="round-timer__face">
         <span className="round-timer__secs">{seconds}</span>
+        {frozen && (
+          <span className="round-timer__frost" aria-hidden="true">
+            ❄︎
+          </span>
+        )}
         <small className="round-timer__unit">{t("game.secondsShort")}</small>
       </span>
       </div>

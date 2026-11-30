@@ -1,0 +1,386 @@
+/**
+ * One BABEL floor while it is played: points with the cards, the goal (or
+ * the boss's life), time won or lost by words, the boss's rules, and when
+ * the floor ends. GameScreen uses it only in BABEL.
+ */
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+
+import { getLanguageConstants } from "../../constant";
+import useBabelStore from "../../store/useBabelStore";
+import Word from "../../types/Word";
+
+import { BASE_EFFECTS, babelWordPoints, computeEffects } from "./cards";
+import { BOSS_BY_ID, bossPhase, type BossRules } from "./bosses";
+import { BOSS_FLOOR } from "./floors";
+import {
+  completeFloor,
+  failFloor,
+  FREEZE_SECONDS,
+  pauseClock,
+  setBabelFloorApi,
+  setBabelWrongWordHandler,
+  type FloorOutcome,
+} from "./controller";
+
+const STREAK_WORDS = 3;
+const STREAK_WINDOW_MS = 10000;
+
+interface Params {
+  active: boolean;
+  /** Only the host (or the solo player) ends floors and applies the rules;
+   *  in a room the phones just show the same numbers */
+  observer?: boolean;
+  words: Word[];
+  possibleWords: string[];
+  /** Goal points from the floor's objective (boss: its life) */
+  goalPoints: number;
+  timeLeftMs: number;
+  /** Round clock reached zero */
+  timeUp: boolean;
+  inputWord: string;
+  handleKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => void;
+  clearInput: () => void;
+  unguessWord: (word: string) => void;
+}
+
+/** Seconds won or lost during the floor (in the run: rooms share them) */
+const addSeconds = (n: number) => {
+  const run = useBabelStore.getState();
+  run.patch({ floorBonus: run.floorBonus + n });
+};
+
+export interface BabelFloorState {
+  isBoss: boolean;
+  points: number;
+  goal: number;
+  goalReached: boolean;
+  /** Boss life left, % */
+  bossLifePct: number;
+  bossPhase: 0 | 1 | 2;
+  bossRules: BossRules | null;
+  shuffleMs: number | null;
+  blackout: boolean;
+  hideWordLengths: boolean;
+  /** Boss silencer: ms until the next word can be sent */
+  cooldownUntil: number;
+  canClimb: boolean;
+  climb: () => void;
+  freezes: number;
+  freeze: () => void;
+  /** Lupa: uses left, and the words it has shown */
+  magnifiers: number;
+  reveal: () => void;
+  revealedWords: string[];
+  /** Pista: the word whose first letter shows */
+  hintWord: string | null;
+  handleKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => void;
+  /** End the run now (give up) */
+  outcomeNow: () => FloorOutcome;
+}
+
+export default function useBabelFloor({
+  active,
+  observer = false,
+  words,
+  possibleWords,
+  goalPoints,
+  timeLeftMs,
+  timeUp,
+  inputWord,
+  handleKeyDown,
+  clearInput,
+  unguessWord,
+}: Params): BabelFloorState {
+  const { i18n } = useTranslation();
+  const { POINTS_PER_LETTER } = getLanguageConstants(i18n.language);
+  const floor = useBabelStore((s) => s.floor);
+  const cards = useBabelStore((s) => s.cards);
+  const bossId = useBabelStore((s) => s.bossId);
+  const freezes = useBabelStore((s) => s.freezes);
+  const effects = useMemo(() => computeEffects(cards), [cards]);
+  const isBoss = active && floor >= BOSS_FLOOR;
+  const boss = isBoss && bossId ? BOSS_BY_ID[bossId] : null;
+
+  const errors = useBabelStore((s) => s.floorErrors);
+  const heal = useBabelStore((s) => s.bossHeal);
+  const [blackout, setBlackout] = useState(false);
+  const [cooldownUntil, setCooldownUntil] = useState(0);
+  const recentRef = useRef<number[]>([]);
+  const endedRef = useRef(false);
+  /** Words found when the goal was first reached */
+  const wordsAtGoalRef = useRef<number | null>(null);
+
+  const found = words.filter((w) => w.guessed);
+  const points = useMemo(
+    () =>
+      found.reduce(
+        (s, w) => s + babelWordPoints(w.word, POINTS_PER_LETTER, effects),
+        0,
+      ),
+    [found, POINTS_PER_LETTER, effects],
+  );
+  // The goal grows with what the cards add to every word (Vocales de oro,
+  // Cortitas…): half of it on a normal floor, all of it against the boss.
+  // Otherwise a few words would do (cards that take points away don't
+  // lower it)
+  const cardBoost = useMemo(() => {
+    const raw = possibleWords.reduce(
+      (s, w) => s + babelWordPoints(w, POINTS_PER_LETTER, BASE_EFFECTS),
+      0,
+    );
+    const withCards = possibleWords.reduce(
+      (s, w) => s + babelWordPoints(w, POINTS_PER_LETTER, effects),
+      0,
+    );
+    return raw > 0 ? Math.max(1, withCards / raw) : 1;
+  }, [possibleWords, POINTS_PER_LETTER, effects]);
+  const scaledGoal = Math.ceil(goalPoints * (1 + (cardBoost - 1) * (isBoss ? 1 : 0.5)));
+  const goal = isBoss ? scaledGoal + heal : scaledGoal;
+  const goalReached = active && goal > 0 && points >= goal;
+  const bossLifePct = isBoss
+    ? Math.max(0, Math.round(((goal - points) / Math.max(1, goal)) * 100))
+    : 0;
+  const phase = bossPhase(bossLifePct);
+  // Beaten: its tricks stop (you may keep finding words for points)
+  const bossRules = boss && !goalReached ? boss.phases[phase] : null;
+  const allFound = words.length > 0 && found.length === words.length;
+
+  if (goalReached && wordsAtGoalRef.current === null) {
+    wordsAtGoalRef.current = found.length;
+  }
+
+  const outcomeNow = useCallback(
+    (): FloorOutcome => ({
+      words,
+      points,
+      timeLeft: Math.floor(timeLeftMs / 1000),
+      wordsFound: found.length,
+      wordsBeyondGoal:
+        wordsAtGoalRef.current === null
+          ? 0
+          : Math.max(0, found.length - wordsAtGoalRef.current),
+      perfect: allFound,
+      errors,
+      goal,
+    }),
+    [words, points, timeLeftMs, found.length, allFound, errors, goal],
+  );
+
+  const end = useCallback(
+    (passed: boolean) => {
+      if (endedRef.current) return;
+      endedRef.current = true;
+      const outcome = outcomeNow();
+      if (passed) completeFloor(outcome);
+      else failFloor(outcome);
+    },
+    [outcomeNow],
+  );
+
+  // When the floor ends by itself
+  useEffect(() => {
+    if (!active || observer || endedRef.current) return;
+    // The boss too: beaten, you can keep writing until you finish it
+    if (allFound) end(true);
+    else if (timeUp) end(goalReached);
+  }, [active, observer, goalReached, allFound, timeUp, end]);
+
+  const climb = useCallback(() => {
+    if (!observer && goalReached) end(true);
+  }, [observer, goalReached, end]);
+
+  // Boss: letters go dark every few seconds
+  useEffect(() => {
+    if (!bossRules?.blackoutEveryMs) return;
+    const every = bossRules.blackoutEveryMs;
+    const lasts = bossRules.blackoutForMs ?? 2000;
+    let off: ReturnType<typeof setTimeout> | null = null;
+    const id = setInterval(() => {
+      setBlackout(true);
+      off = setTimeout(() => setBlackout(false), lasts);
+    }, every);
+    return () => {
+      clearInterval(id);
+      if (off) clearTimeout(off);
+      setBlackout(false);
+    };
+  }, [bossRules?.blackoutEveryMs, bossRules?.blackoutForMs]);
+
+  // Boss thief: covers a found word again every few seconds
+  const foundRef = useRef(found);
+  foundRef.current = found;
+  useEffect(() => {
+    if (!bossRules?.thiefEveryMs || observer) return;
+    const id = setInterval(() => {
+      const list = foundRef.current;
+      if (list.length === 0) return;
+      unguessWord(list[Math.floor(Math.random() * list.length)].word);
+    }, bossRules.thiefEveryMs);
+    return () => clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bossRules?.thiefEveryMs, observer]);
+
+  /** A wrong word (anyone's): penalties of the cards, the boss's heal */
+  const wrongWord = useCallback(() => {
+    const run = useBabelStore.getState();
+    run.patch({
+      floorErrors: run.floorErrors + 1,
+      ...(bossRules?.healOnWrongPct
+        ? {
+            bossHeal:
+              run.bossHeal +
+              Math.round((goalPoints * bossRules.healOnWrongPct) / 100),
+          }
+        : {}),
+    });
+    if (effects.wrongWordPenalty) addSeconds(-effects.wrongWordPenalty);
+  }, [bossRules, goalPoints, effects.wrongWordPenalty]);
+
+  const wrapKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLInputElement>) => {
+      if (e.key !== "Enter") {
+        handleKeyDown(e);
+        return;
+      }
+      const word = inputWord.trim();
+      // Empty Enter with the goal reached: climb
+      if (!word) {
+        climb();
+        return;
+      }
+      const now = Date.now();
+      if (now < cooldownUntil) return; // silencer: wait
+      if (bossRules?.cooldownMs) setCooldownUntil(now + bossRules.cooldownMs);
+
+      const valid = possibleWords.includes(word);
+      const already = words.some((w) => w.word === word && w.guessed);
+      if (!valid || already) {
+        if (!valid) wrongWord();
+        else if (bossRules?.healOnWrongPct) {
+          // El Eco also heals with repeated words
+          const run = useBabelStore.getState();
+          run.patch({
+            bossHeal:
+              run.bossHeal +
+              Math.round((goalPoints * bossRules.healOnWrongPct) / 100),
+          });
+        }
+        clearInput();
+        return;
+      }
+
+      // A good word: time from the cards
+      let seconds = effects.secondsPerWord;
+      if (word.length >= 7) seconds += effects.secondsLongWord;
+      if (effects.streakSeconds) {
+        const recent = [...recentRef.current, now].filter(
+          (t) => now - t <= STREAK_WINDOW_MS,
+        );
+        if (recent.length >= STREAK_WORDS) {
+          seconds += effects.streakSeconds;
+          recentRef.current = [];
+        } else {
+          recentRef.current = recent;
+        }
+      }
+      if (seconds) addSeconds(seconds);
+      handleKeyDown(e);
+    },
+    [
+      handleKeyDown,
+      inputWord,
+      climb,
+      cooldownUntil,
+      bossRules,
+      possibleWords,
+      words,
+      effects,
+      goalPoints,
+      clearInput,
+      wrongWord,
+    ],
+  );
+
+  // Congelar: the clock stops FREEZE_SECONDS (it shows the same time)
+  const timeLeftRef = useRef(timeLeftMs);
+  timeLeftRef.current = timeLeftMs;
+  const freeze = useCallback(() => {
+    const run = useBabelStore.getState();
+    if (run.freezes <= 0 || endedRef.current) return;
+    run.patch({ freezes: run.freezes - 1 });
+    pauseClock(FREEZE_SECONDS, timeLeftRef.current);
+  }, []);
+
+  // Lupa: a whole word shows on the board (it still has to be typed)
+  const magnifiers = useBabelStore((s) => s.magnifiers);
+  const revealedWords = useBabelStore((s) => s.revealedWords);
+  const wordsRef = useRef(words);
+  wordsRef.current = words;
+  const reveal = useCallback(() => {
+    const run = useBabelStore.getState();
+    if (run.magnifiers <= 0 || endedRef.current) return;
+    const hidden = wordsRef.current.filter(
+      (w) => !w.guessed && !run.revealedWords.includes(w.word),
+    );
+    if (hidden.length === 0) return;
+    // The longest ones first: they are the hardest to see
+    const longest = Math.max(...hidden.map((w) => w.word.length));
+    const pool = hidden.filter((w) => w.word.length === longest);
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    run.patch({
+      magnifiers: run.magnifiers - 1,
+      revealedWords: [...run.revealedWords, pick.word],
+    });
+  }, []);
+  // Pista: the first letter of the longest word
+  const hintWord = useMemo(() => {
+    if (!effects.hint || words.length === 0) return null;
+    const longest = Math.max(...words.map((w) => w.word.length));
+    return words.find((w) => w.word.length === longest)?.word ?? null;
+  }, [effects.hint, words]);
+
+  // Calma: the first seconds of each floor the clock doesn't run
+  const calmDoneRef = useRef(false);
+  useEffect(() => {
+    if (!active || observer || calmDoneRef.current || timeLeftMs <= 0) return;
+    calmDoneRef.current = true;
+    if (effects.calmSeconds > 0) pauseClock(effects.calmSeconds, timeLeftMs);
+  }, [active, observer, timeLeftMs, effects.calmSeconds]);
+
+  // Room host: the captain's powers and everyone's wrong words arrive as
+  // actions (see controller.handleAction)
+  useEffect(() => {
+    if (!active || observer) return;
+    setBabelFloorApi({ climb, freeze, reveal });
+    setBabelWrongWordHandler(wrongWord);
+    return () => {
+      setBabelFloorApi(null);
+      setBabelWrongWordHandler(null);
+    };
+  }, [active, observer, climb, freeze, reveal, wrongWord]);
+
+  return {
+    isBoss,
+    points,
+    goal,
+    goalReached,
+    bossLifePct,
+    bossPhase: phase,
+    bossRules,
+    shuffleMs: bossRules?.shuffleEveryMs ?? null,
+    blackout,
+    hideWordLengths: effects.hideWordLengths || !!bossRules?.hideWordLengths,
+    cooldownUntil,
+    canClimb: goalReached,
+    climb,
+    freezes,
+    freeze,
+    magnifiers,
+    reveal,
+    revealedWords,
+    hintWord,
+    handleKeyDown: wrapKeyDown,
+    outcomeNow,
+  };
+}

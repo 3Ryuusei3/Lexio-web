@@ -13,6 +13,12 @@ interface WordListProps {
   percentage: number;
   gameMechanics: Mechanics;
   SHOW_LETTERS_PERCENTAGE: number;
+  /** Alone, desktop: the points of each word found ("+12"), at its left */
+  wordPoints?: (word: string) => number;
+  /** BABEL Lupa: words shown before being found */
+  revealedWords?: string[];
+  /** BABEL Pista: the word whose first letter shows */
+  hintWord?: string | null;
 }
 
 export default function WordList({
@@ -21,6 +27,9 @@ export default function WordList({
   percentage,
   gameMechanics,
   SHOW_LETTERS_PERCENTAGE,
+  wordPoints,
+  revealedWords,
+  hintWord,
 }: WordListProps) {
   const { players, role, volume, hostPlays } = useGameStore();
   const prevGuessedCountRef = useRef<number>(0);
@@ -93,11 +102,22 @@ export default function WordList({
               {wordObj.guessed ? wordObj.guessedByName || playerName : ""}
             </span>
           )}
+          {wordPoints && !showNames && !isMobile && players === "single" && wordObj.guessed && (
+            <span className="wordPoints">
+              +{wordPoints(wordObj.word)} <small>PTS</small>
+            </span>
+          )}
           <span className="wordLetters">
             {wordObj.word.split("").map((letter, letterIndex) => (
               <span
                 key={`${index}-${wordObj.word}-${letter}-${letterIndex}`}
-                className="letter"
+                className={`letter ${
+                  !wordObj.guessed &&
+                  (revealedWords?.includes(wordObj.word) ||
+                    (letterIndex === 0 && hintWord === wordObj.word))
+                    ? "letter--peek"
+                    : ""
+                }`}
               >
                 <span>
                   {gameMechanics.first &&

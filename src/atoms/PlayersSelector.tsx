@@ -13,6 +13,8 @@ interface PlayersSelectorProps {
   mode: StartMode;
   onModeChange: (mode: StartMode) => void;
   enableMulti?: boolean;
+  /** "Unirse" as a tab (the home has its own button for it) */
+  enableJoin?: boolean;
   onDifficultyChange: (difficulty: Difficulty) => void;
 }
 
@@ -20,6 +22,7 @@ export default function PlayersSelector({
   mode,
   onModeChange,
   enableMulti = true,
+  enableJoin = true,
   onDifficultyChange,
 }: PlayersSelectorProps) {
   const { t } = useTranslation();
@@ -64,14 +67,16 @@ export default function PlayersSelector({
               {t("players.createRoom")}
             </span>
           </button>
-          <button
-            type="button"
-            className={`btn ${mode === "join" ? "selected" : ""} btn--xs`}
-            onClick={() => select("join")}
-          >
-            {icon(userPlusIcon)}
-            <span className="players-selector__label">{t("players.join")}</span>
-          </button>
+          {enableJoin && (
+            <button
+              type="button"
+              className={`btn ${mode === "join" ? "selected" : ""} btn--xs`}
+              onClick={() => select("join")}
+            >
+              {icon(userPlusIcon)}
+              <span className="players-selector__label">{t("players.join")}</span>
+            </button>
+          )}
         </>
       )}
     </div>

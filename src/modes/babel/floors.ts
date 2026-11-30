@@ -1,0 +1,165 @@
+/**
+ * The tower: 10 floors that get harder, never too much (cards move these
+ * numbers). Harder difficulties shift the table (goal up, less time, one
+ * more challenge sooner) besides their own word lists.
+ */
+import Difficulty from "../../types/Difficulty";
+import Mechanics from "../../types/Mechanics";
+import type { BoardSpec, MechanicKey } from "../types";
+import type { BabelEffects } from "./cards";
+import { BOSS_LIFE_SHARE } from "./bosses";
+
+export const FLOORS = 10;
+export const BOSS_FLOOR = 10;
+/** A shop opens after these floors */
+export const SHOP_AFTER_FLOORS = [3, 9];
+/** An event after these floors: +5 s per floor, a random card or coins */
+export const EVENT_AFTER_FLOORS = [6];
+
+export interface FloorSpec {
+  /** Board word length */
+  letters: [number, number];
+  /** % of the points to reach (boss: its life) */
+  objective: number;
+  time: number;
+  /** How many challenges: [min, max] */
+  challenges: [number, number];
+  showLettersPct: number;
+}
+
+// Softer from floor 5 on (players got stuck around 8): goal grows slowly,
+// a few seconds less each two floors, two challenges at most until the boss
+const TABLE: FloorSpec[] = [
+  { letters: [5, 6], objective: 40, time: 75, challenges: [0, 0], showLettersPct: 60 },
+  { letters: [6, 6], objective: 42, time: 75, challenges: [0, 0], showLettersPct: 60 },
+  { letters: [6, 6], objective: 44, time: 72, challenges: [1, 1], showLettersPct: 55 },
+  { letters: [6, 7], objective: 45, time: 72, challenges: [1, 1], showLettersPct: 55 },
+  { letters: [7, 7], objective: 47, time: 70, challenges: [1, 1], showLettersPct: 50 },
+  { letters: [7, 7], objective: 48, time: 70, challenges: [1, 2], showLettersPct: 50 },
+  { letters: [7, 7], objective: 50, time: 68, challenges: [1, 2], showLettersPct: 45 },
+  { letters: [7, 8], objective: 51, time: 68, challenges: [2, 2], showLettersPct: 45 },
+  { letters: [8, 8], objective: 53, time: 66, challenges: [2, 2], showLettersPct: 40 },
+  { letters: [8, 8], objective: BOSS_LIFE_SHARE, time: 90, challenges: [0, 0], showLettersPct: 40 },
+];
+
+const DIFFICULTY_SHIFT: Record<
+  "easy" | "medium" | "hard",
+  { objective: number; time: number; extraChallengeFrom: number | null }
+> = {
+  easy: { objective: 0, time: 0, extraChallengeFrom: null },
+  medium: { objective: 2, time: -3, extraChallengeFrom: 7 },
+  hard: { objective: 4, time: -6, extraChallengeFrom: 5 },
+};
+
+const shiftFor = (difficulty: Difficulty) =>
+  DIFFICULTY_SHIFT[difficulty === "daily" ? "medium" : difficulty];
+
+export const floorSpec = (floor: number, difficulty: Difficulty): FloorSpec => {
+  const base = TABLE[Math.min(Math.max(floor, 1), FLOORS) - 1];
+  const shift = shiftFor(difficulty);
+  const isBoss = floor >= BOSS_FLOOR;
+  const extra =
+    !isBoss && shift.extraChallengeFrom !== null && floor >= shift.extraChallengeFrom
+      ? 1
+      : 0;
+  return {
+    ...base,
+    objective: base.objective + shift.objective,
+    time: base.time + (isBoss ? 0 : shift.time),
+    challenges: [
+      Math.min(3, base.challenges[0] + extra),
+      Math.min(3, base.challenges[1] + extra),
+    ],
+  };
+};
+
+/** Goal % with the cards (never below 25 % nor above 85 %) */
+export const floorObjective = (
+  floor: number,
+  difficulty: Difficulty,
+  e: BabelEffects,
+): number => {
+  const spec = floorSpec(floor, difficulty);
+  // The boss's life isn't moved by the goal cards
+  if (floor >= BOSS_FLOOR) return spec.objective;
+  return Math.min(85, Math.max(25, spec.objective + e.objectiveDelta));
+};
+
+/** Floor time with the cards and what was carried over (min 20 s) */
+export const floorTime = (
+  floor: number,
+  difficulty: Difficulty,
+  e: BabelEffects,
+  carriedSeconds = 0,
+): number => {
+  const spec = floorSpec(floor, difficulty);
+  // Cansancio: a few seconds less on every floor after it was picked
+  const fatigue = e.fatigueSeconds * Math.max(0, floor - e.fatigueSince);
+  const time = (spec.time + e.timeBonus - fatigue) * e.timeFactor + carriedSeconds;
+  return Math.max(20, Math.round(time));
+};
+
+export const floorBoard = (
+  floor: number,
+  e: BabelEffects,
+): BoardSpec => {
+  const spec = floorSpec(floor, "easy");
+  // Letra extra / Letra robada: one letter more / less (5 to 9)
+  const [min, max] = spec.letters.map((n) => Math.max(5, Math.min(9, n + e.extraLetters)));
+  return {
+    wordLength: [4, 9],
+    wordCount: floor <= 4 ? [10, 22] : floor <= 7 ? [12, 26] : [14, 30],
+    letterRule: null,
+    strict: {
+      minLen: min,
+      maxLen: max,
+      maxRare: floor <= 3 ? 0 : floor <= 6 ? 1 : undefined,
+      baseMustBeEasy: floor <= 2,
+    },
+    minEasyShare: floor <= 2 ? 0.7 : null,
+  };
+};
+
+/** Challenges that can show up on each floor (more as the tower grows) */
+const poolFor = (floor: number): MechanicKey[] => {
+  const pool: MechanicKey[] = ["still", "dark"];
+  if (floor >= 5) pool.push("fake");
+  if (floor >= 7) pool.push("hidden", "mirrored");
+  if (floor >= 9) pool.push("first");
+  return pool;
+};
+
+export const NO_MECHANICS: Mechanics = {
+  dark: false,
+  fake: false,
+  hidden: false,
+  first: false,
+  still: false,
+  mirrored: false,
+};
+
+/** This floor's challenges, with the cards applied */
+export const drawFloorMechanics = (
+  floor: number,
+  difficulty: Difficulty,
+  e: BabelEffects,
+  rand: () => number = Math.random,
+): Mechanics => {
+  const spec = floorSpec(floor, difficulty);
+  const [min, max] = spec.challenges;
+  let count = min + Math.floor(rand() * (max - min + 1));
+  const pool = poolFor(floor).filter((m) => !e.removeMechanics.includes(m));
+  // Shield: one challenge less
+  if (e.shield) count = Math.max(0, count - 1);
+  const picked: MechanicKey[] = [];
+  const left = [...pool];
+  while (picked.length < count && left.length > 0) {
+    const i = Math.floor(rand() * left.length);
+    picked.push(left.splice(i, 1)[0]);
+  }
+  const mechanics: Mechanics = { ...NO_MECHANICS };
+  for (const m of picked) mechanics[m] = true;
+  // Pacts force theirs on every floor (the boss too)
+  for (const m of e.forceMechanics) mechanics[m] = true;
+  return mechanics;
+};

@@ -26,7 +26,7 @@ import useRealtimeConnection from "../hooks/useRealtimeConnection";
 import useRoomManager from "../hooks/useRoomManager";
 
 import gameOverSound from "../assets/gameover.mp3";
-import { getMode } from "../modes";
+import { getMode, useActiveMode } from "../modes";
 import { showToast } from "../atoms/Toast";
 import { saveRoomSession } from "../realtime/roomSession";
 import { countLetters, canFormWord } from "../utils";
@@ -65,11 +65,10 @@ export default function GameLost() {
     setHiddenLetterIndex,
     setPreviousRoundsWords,
     currentChallengeNumber,
-    dailyChallengeOriginalDifficulty,
     gameTime,
   } = useGameStore();
 
-  const isDailyChallenge = gameDifficulty === "daily";
+  const isDailyChallenge = useActiveMode().id === "daily";
   const isDailyChallengeCompleted =
     isDailyChallenge &&
     lastLevelWords.length > 0 &&
@@ -430,7 +429,6 @@ export default function GameLost() {
         <div className="difficulty-tag">
           <DifficultyTag
             gameDifficulty={gameDifficulty}
-            dailyChallengeOriginalDifficulty={dailyChallengeOriginalDifficulty}
           />
         </div>
         {isDailyChallenge ? (

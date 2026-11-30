@@ -56,7 +56,6 @@ export default function GameLobby() {
     numberOfRounds,
     numberOfPerfectRounds,
     volume,
-    dailyChallengeOriginalDifficulty,
   } = useGameStore();
 
   const isMulti = players === "multi";
@@ -256,7 +255,6 @@ export default function GameLobby() {
         <div className="difficulty-tag">
           <DifficultyTag
             gameDifficulty={gameDifficulty}
-            dailyChallengeOriginalDifficulty={dailyChallengeOriginalDifficulty}
           />
         </div>
         {view?.levelsToAdvance === LEVELS_TO_ADVANCE.FIVE_STAR ? (

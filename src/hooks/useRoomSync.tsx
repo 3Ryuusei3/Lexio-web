@@ -11,7 +11,7 @@ import {
 import { clearRoomSession } from "../realtime/roomSession";
 import { countLetters, canFormWord } from "../utils";
 import { showToast } from "../atoms/Toast";
-import { getMode } from "../modes";
+import { getMode, isGameModeId } from "../modes";
 import Difficulty from "../types/Difficulty";
 import Word from "../types/Word";
 
@@ -161,6 +161,15 @@ export default function useRoomSync() {
       store.setPlayerId(null);
       setTimeout(() => navigate(`/game?id=${newCode}`), 1000);
       return;
+    }
+
+    // The room's game mode (infinite / BABEL): the levels depend on it
+    if (
+      room.game_mode &&
+      isGameModeId(room.game_mode) &&
+      room.game_mode !== store.gameMode
+    ) {
+      store.setGameMode(room.game_mode);
     }
 
     // Dificultad de la sala (el diccionario depende de ella)

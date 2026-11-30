@@ -21,6 +21,8 @@ export type RoomConnection = "idle" | "connecting" | "connected" | "reconnecting
 export interface RtRoom {
   id: number;
   code: string;
+  /** infinite / babel… (needs the game_modes migration) */
+  game_mode?: string | null;
   /** Game's name in the rankings: the group (or the host with a main
    *  screen). Missing until the room_group_name migration is applied. */
   name?: string | null;
@@ -185,6 +187,11 @@ export const serverIsoToLocalMs = (iso: string, offsetMs: number) =>
 // ---------------------------------------------------------------------------
 // Manager
 // ---------------------------------------------------------------------------
+/** Broadcast events other parts of the app listen to (BABEL rooms) */
+export type RoomEvent = "babel" | "babel_request" | "babel_action";
+const ROOM_EVENTS: RoomEvent[] = ["babel", "babel_request", "babel_action"];
+type RoomEventHandler = (payload: unknown) => void;
+
 const WATCHDOG_MS = 4000;
 const RECREATE_AFTER_MS = 8000;
 const PERIODIC_RESYNC_MS = 20000;
@@ -210,6 +217,8 @@ class RoomRealtimeManager {
   /** server_time (ms) del último estado de sala / jugadores aplicado */
   private roomVersion = 0;
   private playersVersion = 0;
+
+  private handlers: Record<string, Set<RoomEventHandler>> = {};
 
   private set = useRoomRealtimeStore.setState;
   private get = useRoomRealtimeStore.getState;
@@ -355,6 +364,27 @@ class RoomRealtimeManager {
       .catch(() => {});
   }
 
+  /** Sends a broadcast event to everyone else in the room (if connected) */
+  sendEvent(event: RoomEvent, payload: unknown) {
+    const ch = this.channel;
+    if (!ch || this.get().connection !== "connected") return false;
+    void ch.send({ type: "broadcast", event, payload }).catch(() => {});
+    return true;
+  }
+
+  /** Listens to a broadcast event; returns the function that stops it */
+  onEvent(event: RoomEvent, handler: RoomEventHandler) {
+    (this.handlers[event] ??= new Set()).add(handler);
+    return () => {
+      this.handlers[event]?.delete(handler);
+    };
+  }
+
+  /** Who this device is in the room */
+  getIdentity() {
+    return this.identity;
+  }
+
   /** Fuerza reconexión del socket y del canal + resync. */
   async forceReconnect() {
     if (!this.identity) return;
@@ -412,7 +442,13 @@ class RoomRealtimeManager {
         const p = payload as { players: RtPlayer[]; server_time: string };
         this.applyPlayers(p.players, p.server_time);
       })
-      .on("presence", { event: "sync" }, () => {
+    for (const event of ROOM_EVENTS) {
+      ch.on("broadcast", { event }, ({ payload }) => {
+        if (this.channel !== ch) return;
+        this.handlers[event]?.forEach((h) => h(payload));
+      });
+    }
+    ch.on("presence", { event: "sync" }, () => {
         if (this.channel !== ch) return;
         const state = ch.presenceState<{ role?: string; host_plays?: boolean }>();
         const online: Record<string, true> = {};

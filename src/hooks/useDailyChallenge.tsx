@@ -18,9 +18,9 @@ export default function useDailyChallenge() {
     playerName,
     setPlayers,
     setGameDifficulty,
+    setGameMode,
     setCurrentChallengeNumber,
     setDailyChallengeWord,
-    setDailyChallengeOriginalDifficulty,
     setDailyChallengeInitialTime,
     setGameMechanics,
     setGameTime,
@@ -64,10 +64,11 @@ export default function useDailyChallenge() {
     if (!dailyChallenge) return;
 
     setPlayers("single");
-    setGameDifficulty("daily");
+    setGameMode("daily");
+    // Played with the challenge's word list
+    setGameDifficulty(dailyChallenge.difficulty);
     setCurrentChallengeNumber(dailyChallenge.challenge_number);
     setDailyChallengeWord(dailyChallenge.word);
-    setDailyChallengeOriginalDifficulty(dailyChallenge.difficulty);
 
     setGameMechanics({
       hidden: dailyChallenge.has_hidden_letter,

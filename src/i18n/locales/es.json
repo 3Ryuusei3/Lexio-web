@@ -111,7 +111,8 @@
     "nameHint": "ASÍ TE VERÁN LOS DEMÁS JUGADORES",
     "groupName": "NOMBRE DEL GRUPO",
     "groupNameHint": "ASÍ SALDRÉIS EN EL RANKING GLOBAL",
-    "groupNameError": "EL NOMBRE DEL GRUPO DEBE TENER ENTRE 3 Y 10 CARACTERES"
+    "groupNameError": "EL NOMBRE DEL GRUPO DEBE TENER ENTRE 3 Y 10 CARACTERES",
+    "startBabel": "EMPEZAR BABEL EN {{difficulty}}"
   },
   "game": {
     "lost": "HAS PERDIDO...",
@@ -203,7 +204,10 @@
     "inWeekly": "¡HAS ENTRADO EN EL TOP SEMANAL! PUESTO {{rank}}",
     "notIn": "ESTA VEZ NO HAS ENTRADO EN EL RANKING",
     "notInHint": "EL 10º DEL TOP SEMANAL LLEGÓ AL NIVEL {{level}}",
-    "empty": "TODAVÍA NO HAY NADIE EN ESTE RANKING. ¡SÉ EL PRIMERO!"
+    "empty": "TODAVÍA NO HAY NADIE EN ESTE RANKING. ¡SÉ EL PRIMERO!",
+    "tabWeek": "SEMANAL",
+    "tabTotal": "TOTAL",
+    "followsMode": "EL RANKING SIGUE AL MODO Y A LA DIFICULTAD QUE TENGAS ELEGIDOS"
   },
   "mechanics": {
     "title": "MECÁNICAS DEL JUEGO",
@@ -429,6 +433,510 @@
         "ELIGE <b>INSTALAR APLICACIÓN</b> O <b>AÑADIR A PANTALLA DE INICIO</b>",
         "CONFIRMA CON <b>INSTALAR</b> Y YA TIENES LEXIO CON SU ICONO"
       ]
+    }
+  },
+  "babel": {
+    "name": "BABEL",
+    "tagline": "10 PISOS, CARTAS Y UN JEFE FINAL",
+    "floor": "PISO",
+    "floorOf": "PISO {{floor}}/10",
+    "coins": "MONEDAS",
+    "lives": "VIDAS",
+    "climb": "SUBIR AL PISO {{floor}}",
+    "climbHint": "O SIGUE BUSCANDO: CADA PALABRA DE MÁS DA UNA MONEDA",
+    "freeze": "CONGELAR 10 S",
+    "wait": "ESPERA…",
+    "bossLife": "VIDA",
+    "phase": "FASE {{n}}",
+    "lifeUsed": "¡VIDA EXTRA USADA! REPITES EL PISO",
+    "choice": {
+      "title": "¡PISO {{floor}} SUPERADO!",
+      "subtitle": "ELIGE UNA CARTA",
+      "picked": "HAS ELEGIDO",
+      "toShop": "IR A LA TIENDA",
+      "pick": "ELEGIR {{card}}",
+      "tapOne": "TOCA UNA CARTA",
+      "hint": "LA VENTAJA TE AYUDA EL RESTO DE LA SUBIDA · EL PACTO LO PONE MÁS DIFÍCIL, PERO MULTIPLICA TUS PUNTOS",
+      "perfect": "¡PISO {{floor}} PERFECTO!",
+      "toEvent": "IR AL EVENTO"
+    },
+    "kind": {
+      "advantage": "VENTAJA",
+      "pact": "PACTO",
+      "item": "OBJETO"
+    },
+    "rarity": {
+      "common": "COMÚN",
+      "rare": "RARA",
+      "epic": "ÉPICA"
+    },
+    "multiplier": "PUNTOS ×{{x}}",
+    "upgraded": "MEJORADA",
+    "yourCards": "TUS CARTAS",
+    "noCards": "TODAVÍA NO TIENES CARTAS",
+    "shop": {
+      "title": "TIENDA",
+      "subtitle": "GASTA TUS MONEDAS ANTES DE SEGUIR",
+      "reroll": "CAMBIAR OBJETOS · {{price}}",
+      "leave": "SEGUIR AL PISO {{floor}}",
+      "buy": "COMPRAR",
+      "chestEmpty": "EL COFRE ESTABA VACÍO…",
+      "chestWon": "¡EL COFRE TENÍA {{card}}!",
+      "pickPact": "ELIGE EL PACTO QUE QUIERES QUITAR",
+      "pickUpgrade": "ELIGE LA CARTA QUE QUIERES MEJORAR",
+      "chooseBoss": "ELIGE A TU JEFE",
+      "items": {
+        "extraLife": {
+          "name": "VIDA EXTRA",
+          "desc": "SI FALLAS UN PISO, LO REPITES"
+        },
+        "freeze": {
+          "name": "CONGELAR",
+          "desc": "PARA EL RELOJ 10 S CUANDO QUIERAS"
+        },
+        "chest": {
+          "name": "COFRE MISTERIOSO",
+          "desc": "UNA VENTAJA ÉPICA… O NADA"
+        },
+        "exorcist": {
+          "name": "EXORCISTA",
+          "desc": "QUITA UN PACTO (Y SU MULTIPLICADOR)"
+        },
+        "blacksmith": {
+          "name": "HERRERO",
+          "desc": "MEJORA UNA VENTAJA O UN PACTO"
+        },
+        "sage": {
+          "name": "SABIO",
+          "desc": "ELIGE QUÉ JEFE TE TOCARÁ"
+        },
+        "magnifier": {
+          "name": "LUPA",
+          "desc": "DESCUBRE UNA PALABRA DEL TABLERO CUANDO QUIERAS (1 USO)"
+        },
+        "ladder": {
+          "name": "ESCALERA",
+          "desc": "TE SALTAS EL PRÓXIMO PISO (SIN PUNTOS)"
+        },
+        "amulet": {
+          "name": "AMULETO",
+          "desc": "EN LA PRÓXIMA ELECCIÓN, 4 CARTAS Y AL MENOS UNA RARA"
+        },
+        "swap": {
+          "name": "TRUEQUE",
+          "desc": "CAMBIA UNA DE TUS CARTAS POR OTRA AL AZAR DEL MISMO TIPO"
+        }
+      },
+      "bought": "COMPRADO",
+      "pickSwap": "ELIGE LA CARTA QUE QUIERES CAMBIAR",
+      "swapped": "¡{{from}} CAMBIADA POR {{to}}!",
+      "swapNone": "NO QUEDABA NINGUNA CARTA PARA CAMBIAR",
+      "paid": "YA ESTÁ PAGADO: AHORA ELIGE LA CARTA"
+    },
+    "bosses": {
+      "title": "JEFE FINAL",
+      "silencer": {
+        "name": "EL SILENCIADOR",
+        "desc": "SOLO PUEDES ENVIAR UNA PALABRA CADA POCOS SEGUNDOS"
+      },
+      "blackout": {
+        "name": "EL APAGÓN",
+        "desc": "CADA POCOS SEGUNDOS TODAS LAS LETRAS SE APAGAN"
+      },
+      "whirl": {
+        "name": "EL REMOLINO",
+        "desc": "LAS LETRAS NO PARAN DE BARAJARSE"
+      },
+      "thief": {
+        "name": "EL LADRÓN",
+        "desc": "VUELVE A TAPAR PALABRAS QUE YA HABÍAS ACERTADO"
+      },
+      "fog": {
+        "name": "LA NIEBLA",
+        "desc": "NO VES CUÁNTAS LETRAS TIENE CADA PALABRA"
+      },
+      "echo": {
+        "name": "EL ECO",
+        "desc": "LAS PALABRAS QUE FALLES O REPITAS LE CURAN"
+      }
+    },
+    "summary": {
+      "won": "¡HAS CONQUISTADO BABEL!",
+      "lost": "LA TORRE TE HA VENCIDO",
+      "reached": "PISO ALCANZADO",
+      "letters": "LETRAS",
+      "time": "TIEMPO SOBRANTE",
+      "perfects": "PISOS PERFECTOS",
+      "bet": "APUESTA",
+      "boss": "JEFE",
+      "coins": "MONEDAS (×5)",
+      "subtotal": "SUBTOTAL",
+      "multiplier": "MULTIPLICADOR",
+      "noErrors": "SIN ERRORES: ×1,1",
+      "total": "PUNTUACIÓN",
+      "duration": "DURACIÓN",
+      "playAgain": "VOLVER A SUBIR",
+      "timeDetail": "{{s}} S × 2",
+      "bossDetail": "{{bonus}} + {{s}} S × 2",
+      "coinsRow": "MONEDAS",
+      "cards": "CARTAS",
+      "exit": "SALIR",
+      "scoreTitle": "DESGLOSE",
+      "reachedShort": "PISO"
+    },
+    "cards": {
+      "hourglass": {
+        "name": "RELOJ DE ARENA",
+        "desc": "+10 S EN CADA PISO",
+        "descUp": "+15 S EN CADA PISO"
+      },
+      "lowAim": {
+        "name": "MIRA BAJA",
+        "desc": "EL OBJETIVO BAJA UN 5 %",
+        "descUp": "EL OBJETIVO BAJA UN 8 %"
+      },
+      "goldenVowels": {
+        "name": "VOCALES DE ORO",
+        "desc": "LAS VOCALES VALEN EL DOBLE"
+      },
+      "inheritance": {
+        "name": "HERENCIA",
+        "desc": "LA MITAD DEL TIEMPO QUE TE SOBRE PASA AL PISO SIGUIENTE",
+        "descUp": "3/4 DEL TIEMPO QUE TE SOBRE PASA AL PISO SIGUIENTE"
+      },
+      "streak": {
+        "name": "RACHA",
+        "desc": "3 PALABRAS EN 10 S SUMAN +3 S",
+        "descUp": "3 PALABRAS EN 10 S SUMAN +5 S"
+      },
+      "hawkEye": {
+        "name": "OJO DE HALCÓN",
+        "desc": "NUNCA HABRÁ LETRA OCULTA"
+      },
+      "lantern": {
+        "name": "LINTERNA",
+        "desc": "NUNCA HABRÁ LETRA OSCURA"
+      },
+      "detector": {
+        "name": "DETECTOR",
+        "desc": "LAS LETRAS TRAMPA SE MUESTRAN ANTES",
+        "descUp": "LAS LETRAS TRAMPA SE MUESTRAN MUCHO ANTES"
+      },
+      "shorties": {
+        "name": "CORTITAS",
+        "desc": "LAS PALABRAS DE 4 LETRAS VALEN EL DOBLE"
+      },
+      "longWords": {
+        "name": "LARGUÍSIMAS",
+        "desc": "CADA PALABRA DE 7 O MÁS LETRAS DA +5 S",
+        "descUp": "CADA PALABRA DE 7 O MÁS LETRAS DA +8 S"
+      },
+      "secondLife": {
+        "name": "SEGUNDA VIDA",
+        "desc": "+1 VIDA: SI FALLAS UN PISO, LO REPITES"
+      },
+      "pocket": {
+        "name": "BOLSILLO",
+        "desc": "+1 MONEDA POR CADA 3 PALABRAS",
+        "descUp": "+1 MONEDA POR CADA 2 PALABRAS"
+      },
+      "extraLetter": {
+        "name": "LETRA EXTRA",
+        "desc": "EL TABLERO TIENE UNA LETRA MÁS (MÁS PALABRAS)"
+      },
+      "magnet": {
+        "name": "IMÁN",
+        "desc": "CADA PALABRA ACERTADA SUMA +1 S",
+        "descUp": "CADA PALABRA ACERTADA SUMA +2 S"
+      },
+      "shield": {
+        "name": "ESCUDO",
+        "desc": "UN RETO MENOS EN CADA PISO"
+      },
+      "againstClock": {
+        "name": "CONTRARRELOJ",
+        "desc": "−15 S EN CADA PISO"
+      },
+      "greed": {
+        "name": "CODICIA",
+        "desc": "OBJETIVO +10 %, PERO MONEDAS ×1,5"
+      },
+      "blind": {
+        "name": "A CIEGAS",
+        "desc": "SIEMPRE HABRÁ LETRA OSCURA"
+      },
+      "mirror": {
+        "name": "ESPEJO ETERNO",
+        "desc": "TODAS LAS LETRAS ESPEJADAS"
+      },
+      "static": {
+        "name": "ESTÁTICO",
+        "desc": "LAS LETRAS NO SE BARAJAN NUNCA"
+      },
+      "silence": {
+        "name": "SILENCIO",
+        "desc": "NO VES CUÁNTAS LETRAS TIENE CADA PALABRA"
+      },
+      "glass": {
+        "name": "CRISTAL",
+        "desc": "CADA PALABRA ERRÓNEA QUITA 2 S"
+      },
+      "longTongue": {
+        "name": "LENGUA LARGA",
+        "desc": "SOLO PUNTÚAN LAS PALABRAS DE 5 O MÁS LETRAS"
+      },
+      "bet": {
+        "name": "APUESTA",
+        "desc": "PISO PERFECTO: +50 % DE SUS PUNTOS. SI NO, −10 %"
+      },
+      "forger": {
+        "name": "FALSARIO",
+        "desc": "SIEMPRE HABRÁ LETRA FALSA"
+      },
+      "hurry": {
+        "name": "PRISA",
+        "desc": "LOS PISOS DURAN UN 20 % MENOS"
+      },
+      "purist": {
+        "name": "PURISTA",
+        "desc": "NO HAY TIENDA"
+      },
+      "hint": {
+        "name": "PISTA",
+        "desc": "VES LA PRIMERA LETRA DE LA PALABRA MÁS LARGA"
+      },
+      "interest": {
+        "name": "INTERÉS",
+        "desc": "AL EMPEZAR CADA PISO, +10 % DE TUS MONEDAS (MÁX. 3)",
+        "descUp": "AL EMPEZAR CADA PISO, +15 % DE TUS MONEDAS (MÁX. 3)"
+      },
+      "calm": {
+        "name": "CALMA",
+        "desc": "EN LOS 5 PRIMEROS SEGUNDOS DE CADA PISO EL RELOJ NO CORRE",
+        "descUp": "EN LOS 8 PRIMEROS SEGUNDOS DE CADA PISO EL RELOJ NO CORRE"
+      },
+      "echo": {
+        "name": "ECO",
+        "desc": "LA PRÓXIMA VENTAJA QUE ELIJAS CUENTA DOBLE"
+      },
+      "scissors": {
+        "name": "TIJERAS",
+        "desc": "EL PRÓXIMO PACTO QUE ELIJAS CASTIGA LA MITAD Y MULTIPLICA LO MISMO"
+      },
+      "stolen": {
+        "name": "LETRA ROBADA",
+        "desc": "EL TABLERO TIENE UNA LETRA MENOS (MENOS PALABRAS)"
+      },
+      "pricey": {
+        "name": "TIENDA CARA",
+        "desc": "TODO EN LA TIENDA CUESTA EL DOBLE"
+      },
+      "fatigue": {
+        "name": "CANSANCIO",
+        "desc": "CADA PISO DURA 3 S MENOS QUE EL ANTERIOR"
+      }
+    },
+    "tabs": {
+      "choose": "CARTAS",
+      "owned": "TUS CARTAS ({{n}})",
+      "shop": "TIENDA",
+      "score": "PUNTUACIÓN",
+      "summary": "RESUMEN",
+      "ranking": "RANKING",
+      "cards": "CARTAS ({{n}})"
+    },
+    "stats": {
+      "floorPoints": "PUNTOS DEL PISO {{floor}}",
+      "perfect": "¡PERFECTO!",
+      "total": "TOTAL",
+      "timeLeft": "TIEMPO SOBRANTE",
+      "pacts": "PACTOS",
+      "next": "PRÓXIMO: PISO {{floor}}",
+      "nextBoss": "PRÓXIMO: EL JEFE",
+      "thenShop": "DESPUÉS, TIENDA",
+      "letters": "{{n}} LETRAS",
+      "lettersRange": "{{min}}–{{max}} LETRAS",
+      "objective": "OBJETIVO {{n}} %",
+      "bossLife": "VIDA {{n}} %",
+      "time": "{{n}} S",
+      "noChallenges": "SIN RETOS",
+      "challenges": "{{n}} RETOS",
+      "challengesOne": "1 RETO",
+      "challengesRange": "{{min}}–{{max}} RETOS",
+      "lastWords": "ÚLTIMAS PALABRAS",
+      "points": "PUNTOS",
+      "time_short": "TIEMPO",
+      "thenEvent": "DESPUÉS, EVENTO",
+      "pointsNote": "{{letters}} + {{time}} POR TIEMPO"
+    },
+    "new": "NUEVA",
+    "effects": {
+      "none": "TODAVÍA NO TIENES CARTAS: ELIGE UNA AL SUPERAR CADA PISO"
+    },
+    "boss": "JEFE",
+    "blackoutNow": "¡APAGÓN!",
+    "keepGoing": "SIGUE: +1 MONEDA POR PALABRA",
+    "climbShort": "SUBIR AL {{floor}}",
+    "freezeLabel": "CONGELAR: EL RELOJ SE PARA {{s}} S (TE QUEDAN {{n}})",
+    "toClimb": "TE FALTAN {{n}} PUNTOS PARA SUBIR AL PISO {{floor}}",
+    "toBeatBoss": "TE FALTAN {{n}} PUNTOS PARA DERROTAR AL JEFE",
+    "climbEnterHint": "INTRO CON EL CAMPO VACÍO TAMBIÉN SUBE · CADA PALABRA DE MÁS DA UNA MONEDA",
+    "keepGoingShort": "¡SIGUE!",
+    "room": {
+      "startError": "NO SE HA PODIDO EMPEZAR EL PISO",
+      "preparing": "PREPARANDO EL PISO…",
+      "retry": "VOLVER A INTENTARLO",
+      "vote": "VOTAD UNA CARTA · {{s}} S",
+      "votes_one": "{{count}} VOTO",
+      "votes_other": "{{count}} VOTOS",
+      "voteHint": "TOCA UNA CARTA PARA VOTARLA (PUEDES CAMBIAR). SI HAY EMPATE, DECIDE EL ANFITRIÓN.",
+      "waitingFor": "ESPERANDO A {{name}}",
+      "captainBuys": "COMPRA {{name}}, EL CAPITÁN, PARA TODOS",
+      "rematchError": "NO SE HA PODIDO CREAR LA SALA NUEVA",
+      "waitingHost": "ESPERANDO AL ANFITRIÓN",
+      "captain": "CAPITÁN",
+      "makeCaptain": "HACER CAPITÁN",
+      "captainNote": "ESTA PANTALLA ENSEÑA EL TABLERO. EL CAPITÁN USA LOS PODERES DESDE SU MÓVIL (CONGELAR Y SUBIR DE PISO); LAS CARTAS SE VOTAN ENTRE TODOS. SI SE VA, LO ES EL SIGUIENTE.",
+      "captainNoteShared": "EL CAPITÁN USA LOS PODERES (CONGELAR Y SUBIR DE PISO); LAS CARTAS SE VOTAN ENTRE TODOS. SI SE VA, LO ES EL SIGUIENTE.",
+      "captainIs": "EL CAPITÁN ES {{name}}",
+      "noCaptain": "SIN CAPITÁN TODAVÍA",
+      "captainUses": "USA LAS CARTAS",
+      "youAreCaptain": "ERES EL CAPITÁN",
+      "useCards": "USAR CARTAS",
+      "onlyYou": "SOLO TÚ PUEDES USAR LAS CARTAS",
+      "sheetNote": "EL EFECTO ES PARA TODA LA SALA. EL RELOJ SIGUE CORRIENDO.",
+      "freezeDesc": "EL RELOJ SE PARA {{s}} S PARA TODOS",
+      "use": "USAR",
+      "lifeDesc": "SE USA SOLA SI LA SALA FALLA UN PISO",
+      "auto": "SE USA SOLA",
+      "passiveNote": "LAS VENTAJAS Y LOS PACTOS FUNCIONAN SOLOS"
+    },
+    "owned": {
+      "advantages": "VENTAJAS",
+      "pacts": "PACTOS",
+      "noAdvantages": "NINGUNA TODAVÍA",
+      "noPacts": "NINGUNO TODAVÍA"
+    },
+    "stops": {
+      "shop": "TIENDA",
+      "event": "EVENTO",
+      "visited": "VISITADA"
+    },
+    "life": {
+      "title": "¡VIDA EXTRA!",
+      "text": "EL PISO {{floor}} NO SE HA SUPERADO, PERO HABÍA UNA VIDA EXTRA: SE REPITE EL PISO.",
+      "left_one": "TE QUEDA {{count}} VIDA",
+      "left_other": "TE QUEDAN {{count}} VIDAS",
+      "left_zero": "YA NO TE QUEDAN VIDAS",
+      "retry": "REPETIR EL PISO {{floor}}",
+      "goal": "OBJETIVO",
+      "short": "TE FALTARON",
+      "shortValue": "{{n}} PTS",
+      "missed": "SE TE ESCAPARON ({{n}})"
+    },
+    "event": {
+      "title": "¡EVENTO!",
+      "subtitle": "ELIGE UNA RECOMPENSA",
+      "kind": "EVENTO",
+      "gotCard": "¡EL EVENTO TE HA DADO {{card}}!",
+      "time": {
+        "name": "+{{s}} S",
+        "desc": "CADA PISO QUE QUEDA DURA {{s}} SEGUNDOS MÁS"
+      },
+      "card": {
+        "name": "CARTA SORPRESA",
+        "desc": "UNA VENTAJA AL AZAR (A VECES RARA O ÉPICA)"
+      },
+      "coins": {
+        "name": "+{{n}} MONEDAS",
+        "desc": "PARA LA TIENDA DEL PISO 9 O PARA LA PUNTUACIÓN FINAL"
+      },
+      "upgrade": {
+        "name": "MEJORA GRATIS",
+        "desc": "MEJORA UNA DE TUS CARTAS: UNA VENTAJA O UN PACTO"
+      },
+      "pick": "ELEGIR {{reward}}",
+      "tapOne": "TOCA UNA RECOMPENSA",
+      "back": "OTRA RECOMPENSA",
+      "improve": "MEJORAR {{card}}",
+      "stop": "PARADA ANTES DEL PISO {{floor}}",
+      "upgradeNote": "MEJORA GRATIS · COMO EL HERRERO DE LA TIENDA",
+      "upgradeTitle": "ELIGE QUÉ MEJORAR",
+      "upgradeHint": "UNA VENTAJA HACE MÁS · UN PACTO MULTIPLICA MÁS CON EL MISMO CASTIGO",
+      "hint": "SOLO UNA · LUEGO SUBES AL PISO {{floor}}",
+      "improved": "¡CARTA MEJORADA: {{card}}!"
+    },
+    "chest": {
+      "opening": "ABRIENDO EL COFRE…"
+    },
+    "panels": {
+      "seeAll": "VER TODAS"
+    },
+    "upgrade": {
+      "becomes": "AL MEJORARLA:",
+      "working": "EL HERRERO TRABAJA…",
+      "done": "¡CARTA MEJORADA!",
+      "pactAfter": "MISMO CASTIGO · PUNTOS ×{{x}}"
+    },
+    "next": {
+      "letters": "LETRAS",
+      "goal": "OBJETIVO",
+      "bossLife": "VIDA DEL JEFE",
+      "time": "TIEMPO",
+      "challenges": "RETOS",
+      "lettersLong": "PRÓXIMAS LETRAS",
+      "goalLong": "PRÓXIMO OBJETIVO",
+      "timeLong": "PRÓXIMO TIEMPO",
+      "challengesLong": "PRÓXIMOS RETOS",
+      "bossLifeLong": "VIDA DEL JEFE"
+    },
+    "lupaLabel": "LUPA: DESCUBRE UNA PALABRA (TE QUEDAN {{n}})",
+    "skipped": "¡ESCALERA! TE SALTAS EL PISO {{floor}}",
+    "power": {
+      "double": "ECO ×2",
+      "half": "TIJERAS ½",
+      "echoPending": "ECO: LA VENTAJA QUE ELIJAS CUENTA DOBLE",
+      "scissorsPending": "TIJERAS: EL PACTO QUE ELIJAS CASTIGA LA MITAD"
+    },
+    "bossFinish": "CONQUISTAR BABEL",
+    "bossBeatenHint": "¡JEFE DERROTADO! SIGUE ESCRIBIENDO PARA SUMAR PUNTOS · INTRO CON EL CAMPO VACÍO PARA TERMINAR",
+    "bossKeepGoing": "¡DERROTADO! SIGUE SUMANDO PUNTOS"
+  },
+  "modes": {
+    "infinite": "INFINITO",
+    "daily": "RETO DIARIO",
+    "babel": "BABEL",
+    "hints": {
+      "infinite": "HASTA DONDE LLEGUES",
+      "daily": "UNO NUEVO CADA DÍA",
+      "babel": "10 PISOS Y UN JEFE"
+    }
+  },
+  "home": {
+    "whatToPlay": "¿A QUÉ JUGAMOS?",
+    "modeDesc": {
+      "infinite": "NIVEL TRAS NIVEL, HASTA QUE EL RELOJ TE GANE",
+      "babel": "SUBE 10 PISOS A GOLPE DE CARTAS Y VENCE AL JEFE",
+      "daily": "UNA PALABRA AL DÍA, LA MISMA PARA TODO EL MUNDO"
+    },
+    "tags": {
+      "solo": "SOLO",
+      "room": "GRUPO",
+      "new": "BETA",
+      "pending": "¡TE ESPERA!"
+    },
+    "dailyPlayed": "YA LO HAS JUGADO HOY",
+    "dailyPending": "AÚN NO LO HAS JUGADO HOY",
+    "joinRoom": "UNIRSE A UNA SALA",
+    "changeMode": "CAMBIAR MODO",
+    "explain": {
+      "infinite": "CADA NIVEL TIENE UN OBJETIVO DE PUNTOS: SI LLEGAS, SUBES; SI NO, SE ACABA. CUANTO MÁS ALTO, MÁS RETOS Y MENOS TIEMPO.",
+      "babel": "10 PISOS CADA VEZ MÁS DIFÍCILES. AL SUPERAR UNO ELIGES UNA CARTA, TRAS EL 5 Y EL 9 HAY TIENDA Y EN EL 10 TE ESPERA EL JEFE.",
+      "daily": "UNA SOLA RONDA CON LA PALABRA DEL DÍA, LA MISMA PARA TODO EL MUNDO. ENCUENTRA TODAS LAS QUE PUEDAS Y COMPARA TU PUNTUACIÓN."
+    },
+    "explainRoom": {
+      "infinite": "TODOS BUSCÁIS EN EL MISMO TABLERO Y SUMÁIS PARA EL GRUPO. SI NO LLEGÁIS AL OBJETIVO, SE ACABA LA PARTIDA.",
+      "babel": "SUBÍS LA TORRE JUNTOS: LAS CARTAS SE VOTAN, LAS MONEDAS SON DE TODOS Y EL CAPITÁN USA LOS PODERES."
     }
   }
 }

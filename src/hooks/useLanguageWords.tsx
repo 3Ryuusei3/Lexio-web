@@ -6,7 +6,6 @@ import easyWordsDataEs from "../data/easy.json";
 import wordsDataEn from "../data/en.json";
 
 import Difficulty from "../types/Difficulty";
-import useGameStore from "../store/useGameStore";
 
 const DIFFICULTY_WORDS_ES = {
   easy: easyWordsDataEs,
@@ -27,11 +26,8 @@ const isWordsDifficulty = (value: unknown): value is WordsDifficulty =>
 
 const useLanguageWords = (difficulty: Difficulty) => {
   const { i18n } = useTranslation();
-  const { dailyChallengeOriginalDifficulty } = useGameStore();
-
   const getWordsForLanguage = () => {
-    const requested =
-      difficulty === "daily" ? dailyChallengeOriginalDifficulty : difficulty;
+    const requested = difficulty;
     // Unknown values (old saved state, a room or daily challenge with another
     // name) fall back to medium instead of crashing the whole page
     const effectiveDifficulty: WordsDifficulty = isWordsDifficulty(requested)

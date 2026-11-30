@@ -9,6 +9,12 @@ import RoundTimer from "./RoundTimer";
 import useMobileLayout from "../hooks/useMobileLayout";
 import { useNavigate } from "react-router-dom";
 import { requestExit } from "../utils/leaveToHome";
+import { useActiveMode } from "../modes";
+import useGameStore from "../store/useGameStore";
+import type { BabelFloorState } from "../modes/babel/useBabelFloor";
+import useBabelStore from "../store/useBabelStore";
+import { BabelDots, CrownIcon } from "./BabelTower";
+import { BabelCardsModal, Coin, HeartIcon } from "./BabelFloorBar";
 
 interface GameHudProps {
   words: Word[];
@@ -16,7 +22,6 @@ interface GameHudProps {
   goalPoints: number;
   level: number;
   gameDifficulty: Difficulty;
-  dailyChallengeOriginalDifficulty: Difficulty | null;
   timeLeft: number;
   percentage: number;
   startedAt: number;
@@ -25,6 +30,8 @@ interface GameHudProps {
   SHOW_LETTERS_PERCENTAGE: number;
   /** Right end of the bar (the sound button on desktop) */
   trailing?: ReactNode;
+  /** BABEL floor: floor of 10, lives and coins, the boss's life */
+  babel?: BabelFloorState;
 }
 
 /**
@@ -37,7 +44,6 @@ export default function GameHud({
   goalPoints,
   level,
   gameDifficulty,
-  dailyChallengeOriginalDifficulty,
   timeLeft,
   percentage,
   startedAt,
@@ -45,15 +51,19 @@ export default function GameHud({
   RUNNING_OUT_OF_TIME_PERCENTAGE,
   SHOW_LETTERS_PERCENTAGE,
   trailing,
+  babel,
 }: GameHudProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   // Phones: no back button in the bar (more room for the level card); the
   // clock does its job when tapped
   const isMobile = useMobileLayout();
+  // BABEL: Congelar / Calma stop the clock for a while
+  const frozenUntil = useBabelStore((s) => s.frozenUntil);
   const guessedCount = words.filter((w) => w.guessed).length;
   const points = correctWordsPoints();
-  const isDaily = gameDifficulty === "daily";
+  const mode = useActiveMode();
+  const isDaily = mode.id === "daily" || gameDifficulty === "daily";
   const goalReached = !isDaily && points >= goalPoints;
   const allFound = words.length > 0 && guessedCount === words.length;
 
@@ -83,6 +93,9 @@ export default function GameHud({
     <div className="game-hud">
       <div className="game-hud__side game-hud__side--start">
         {!isMobile && <BackHomeButton className="back-control--hud" />}
+        {babel ? (
+          <BabelLevelCard babel={babel} goal={goalReached || allFound} />
+        ) : (
         <div
           className={`game-hud__card game-hud__card--level ${goalReached || allFound ? "is-goal" : ""} ${level >= 100 ? "is-wide-level" : ""}`}
         >
@@ -96,12 +109,13 @@ export default function GameHud({
           )}
           <DifficultyTag
             gameDifficulty={gameDifficulty}
-            dailyChallengeOriginalDifficulty={dailyChallengeOriginalDifficulty}
           />
         </div>
+        )}
       </div>
 
       <RoundTimer
+        frozen={!!babel && Date.now() < frozenUntil}
         timeLeft={timeLeft}
         percentage={percentage}
         startedAt={startedAt}
@@ -129,6 +143,9 @@ export default function GameHud({
       )}
 
       <div className="game-hud__side game-hud__side--end">
+        {babel?.isBoss ? (
+          <BabelBossLife babel={babel} />
+        ) : (
         <div
           className={`game-hud__card game-hud__card--score ${goalReached ? "is-goal" : ""} ${allFound ? "is-perfect" : ""} ${burst ? "is-popping" : ""}`}
         >
@@ -143,6 +160,7 @@ export default function GameHud({
               {!isDaily && <small>/{goalPoints}</small>}
             </span>
           </div>
+          {babel && <BabelCoinsBadge />}
           {!isDaily && (
             <div className="game-hud__stat">
               <span className="game-hud__label">
@@ -155,8 +173,101 @@ export default function GameHud({
             </div>
           )}
         </div>
+        )}
         {trailing}
       </div>
+    </div>
+  );
+}
+
+/** BABEL: floor of 10 with its dots, the lives on a badge; on phones it
+ *  opens your cards */
+function BabelLevelCard({
+  babel,
+  goal,
+}: {
+  babel: BabelFloorState;
+  goal: boolean;
+}) {
+  const { t } = useTranslation();
+  const isMobile = useMobileLayout();
+  const floor = useBabelStore((s) => s.floor);
+  const lives = useBabelStore((s) => s.lives);
+  const gameDifficulty = useBabelDifficulty();
+  const [open, setOpen] = useState(false);
+  const Tag = isMobile ? "button" : "div";
+  return (
+    <>
+      <Tag
+        type={isMobile ? "button" : undefined}
+        className={`game-hud__card game-hud__card--level babel-level ${goal ? "is-goal" : ""} ${babel.isBoss ? "is-boss" : ""}`}
+        onClick={isMobile ? () => setOpen(true) : undefined}
+        onMouseDown={isMobile ? (e) => e.preventDefault() : undefined}
+        aria-label={isMobile ? `${t("babel.floorOf", { floor })} · ${t("babel.yourCards")}` : undefined}
+      >
+        <span className="babel-badge babel-badge--start" title={t("babel.lives")}>
+          <HeartIcon />
+          {lives}
+        </span>
+        <div className="game-hud__stat">
+          {babel.isBoss ? (
+            <span className="game-hud__value babel-level__boss">
+              <CrownIcon /> {t("babel.boss")}
+            </span>
+          ) : (
+            <span className="babel-level__floor">
+              <span className="game-hud__label">{t("babel.floor")}</span>
+              <span className="game-hud__value">
+                {floor}
+                <small>/10</small>
+              </span>
+            </span>
+          )}
+          <BabelDots floor={floor} />
+        </div>
+        {!isMobile && <DifficultyTag gameDifficulty={gameDifficulty} />}
+      </Tag>
+      {isMobile && <BabelCardsModal open={open} onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
+const useBabelDifficulty = () => useGameStore((s) => s.gameDifficulty);
+
+/** BABEL: coins on a badge over the score card */
+function BabelCoinsBadge() {
+  const { t } = useTranslation();
+  const coins = useBabelStore((s) => s.coins);
+  return (
+    <span className="babel-badge babel-badge--end" title={t("babel.coins")}>
+      <Coin />
+      {coins}
+    </span>
+  );
+}
+
+/** Boss floor: its life bar (phase marks at 66 % and 33 %) */
+function BabelBossLife({ babel }: { babel: BabelFloorState }) {
+  const { t } = useTranslation();
+  return (
+    <div className="game-hud__card game-hud__card--score babel-boss-life">
+      <BabelCoinsBadge />
+      <span className="babel-boss-life__head">
+        <span className="game-hud__label">{t("babel.bossLife")}</span>
+        <span className="babel-boss-life__pct">{babel.bossLifePct} %</span>
+      </span>
+      <span
+        className="babel-boss-life__bar"
+        role="meter"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={babel.bossLifePct}
+        aria-label={t("babel.bossLife")}
+      >
+        <span style={{ width: `${babel.bossLifePct}%` }} />
+        <i style={{ left: "33%" }} />
+        <i style={{ left: "66%" }} />
+      </span>
     </div>
   );
 }

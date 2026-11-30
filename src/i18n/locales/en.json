@@ -111,7 +111,8 @@
     "nameHint": "THIS IS HOW OTHER PLAYERS WILL SEE YOU",
     "groupName": "GROUP NAME",
     "groupNameHint": "YOUR NAME IN THE GLOBAL RANKING",
-    "groupNameError": "THE GROUP NAME MUST HAVE 3 TO 10 CHARACTERS"
+    "groupNameError": "THE GROUP NAME MUST HAVE 3 TO 10 CHARACTERS",
+    "startBabel": "START BABEL ON {{difficulty}}"
   },
   "game": {
     "lost": "YOU LOST...",
@@ -203,7 +204,10 @@
     "inWeekly": "YOU MADE THIS WEEK'S TOP! PLACE {{rank}}",
     "notIn": "YOU DIDN'T MAKE THE RANKING THIS TIME",
     "notInHint": "THIS WEEK'S 10TH REACHED LEVEL {{level}}",
-    "empty": "NOBODY IN THIS RANKING YET. BE THE FIRST!"
+    "empty": "NOBODY IN THIS RANKING YET. BE THE FIRST!",
+    "tabWeek": "WEEKLY",
+    "tabTotal": "ALL TIME",
+    "followsMode": "THE RANKING FOLLOWS THE MODE AND DIFFICULTY YOU HAVE PICKED"
   },
   "mechanics": {
     "title": "GAME MECHANICS",
@@ -444,6 +448,510 @@
         "CHOOSE <b>INSTALL APP</b> OR <b>ADD TO HOME SCREEN</b>",
         "CONFIRM WITH <b>INSTALL</b> AND LEXIO IS ON YOUR HOME SCREEN"
       ]
+    }
+  },
+  "babel": {
+    "name": "BABEL",
+    "tagline": "10 FLOORS, CARDS AND A FINAL BOSS",
+    "floor": "FLOOR",
+    "floorOf": "FLOOR {{floor}}/10",
+    "coins": "COINS",
+    "lives": "LIVES",
+    "climb": "CLIMB TO FLOOR {{floor}}",
+    "climbHint": "OR KEEP LOOKING: EVERY EXTRA WORD GIVES A COIN",
+    "freeze": "FREEZE 10 S",
+    "wait": "WAIT…",
+    "bossLife": "LIFE",
+    "phase": "PHASE {{n}}",
+    "lifeUsed": "EXTRA LIFE USED! PLAY THE FLOOR AGAIN",
+    "choice": {
+      "title": "FLOOR {{floor}} CLEARED!",
+      "subtitle": "PICK A CARD",
+      "picked": "YOU PICKED",
+      "toShop": "GO TO THE SHOP",
+      "pick": "PICK {{card}}",
+      "tapOne": "TAP A CARD",
+      "hint": "AN ADVANTAGE HELPS YOU FOR THE REST OF THE CLIMB · A PACT MAKES IT HARDER, BUT MULTIPLIES YOUR POINTS",
+      "perfect": "FLOOR {{floor}} PERFECT!",
+      "toEvent": "GO TO THE EVENT"
+    },
+    "kind": {
+      "advantage": "ADVANTAGE",
+      "pact": "PACT",
+      "item": "ITEM"
+    },
+    "rarity": {
+      "common": "COMMON",
+      "rare": "RARE",
+      "epic": "EPIC"
+    },
+    "multiplier": "POINTS ×{{x}}",
+    "upgraded": "UPGRADED",
+    "yourCards": "YOUR CARDS",
+    "noCards": "NO CARDS YET",
+    "shop": {
+      "title": "SHOP",
+      "subtitle": "SPEND YOUR COINS BEFORE GOING ON",
+      "reroll": "NEW ITEMS · {{price}}",
+      "leave": "GO ON TO FLOOR {{floor}}",
+      "buy": "BUY",
+      "chestEmpty": "THE CHEST WAS EMPTY…",
+      "chestWon": "THE CHEST HAD {{card}}!",
+      "pickPact": "PICK THE PACT TO REMOVE",
+      "pickUpgrade": "PICK THE CARD TO UPGRADE",
+      "chooseBoss": "PICK YOUR BOSS",
+      "items": {
+        "extraLife": {
+          "name": "EXTRA LIFE",
+          "desc": "FAIL A FLOOR AND PLAY IT AGAIN"
+        },
+        "freeze": {
+          "name": "FREEZE",
+          "desc": "STOPS THE CLOCK FOR 10 S WHENEVER YOU WANT"
+        },
+        "chest": {
+          "name": "MYSTERY CHEST",
+          "desc": "AN EPIC ADVANTAGE… OR NOTHING"
+        },
+        "exorcist": {
+          "name": "EXORCIST",
+          "desc": "REMOVES A PACT (AND ITS MULTIPLIER)"
+        },
+        "blacksmith": {
+          "name": "BLACKSMITH",
+          "desc": "IMPROVES AN ADVANTAGE OR A PACT"
+        },
+        "sage": {
+          "name": "SAGE",
+          "desc": "PICK WHICH BOSS YOU'LL FACE"
+        },
+        "magnifier": {
+          "name": "MAGNIFIER",
+          "desc": "SHOWS A WORD OF THE BOARD WHENEVER YOU WANT (1 USE)"
+        },
+        "ladder": {
+          "name": "LADDER",
+          "desc": "YOU SKIP THE NEXT FLOOR (NO POINTS)"
+        },
+        "amulet": {
+          "name": "AMULET",
+          "desc": "NEXT CHOICE: 4 CARDS AND AT LEAST ONE RARE"
+        },
+        "swap": {
+          "name": "SWAP",
+          "desc": "SWAPS ONE OF YOUR CARDS FOR A RANDOM ONE OF THE SAME KIND"
+        }
+      },
+      "bought": "BOUGHT",
+      "pickSwap": "PICK THE CARD YOU WANT TO SWAP",
+      "swapped": "{{from}} SWAPPED FOR {{to}}!",
+      "swapNone": "THERE WAS NO CARD LEFT TO SWAP FOR",
+      "paid": "PAID: NOW PICK THE CARD"
+    },
+    "bosses": {
+      "title": "FINAL BOSS",
+      "silencer": {
+        "name": "THE SILENCER",
+        "desc": "ONLY ONE WORD EVERY FEW SECONDS"
+      },
+      "blackout": {
+        "name": "THE BLACKOUT",
+        "desc": "EVERY FEW SECONDS ALL LETTERS GO DARK"
+      },
+      "whirl": {
+        "name": "THE WHIRL",
+        "desc": "LETTERS NEVER STOP SHUFFLING"
+      },
+      "thief": {
+        "name": "THE THIEF",
+        "desc": "COVERS WORDS YOU HAD ALREADY FOUND"
+      },
+      "fog": {
+        "name": "THE FOG",
+        "desc": "YOU DON'T SEE HOW LONG EACH WORD IS"
+      },
+      "echo": {
+        "name": "THE ECHO",
+        "desc": "WRONG OR REPEATED WORDS HEAL IT"
+      }
+    },
+    "summary": {
+      "won": "YOU CONQUERED BABEL!",
+      "lost": "THE TOWER BEAT YOU",
+      "reached": "FLOOR REACHED",
+      "letters": "LETTERS",
+      "time": "TIME LEFT",
+      "perfects": "PERFECT FLOORS",
+      "bet": "BET",
+      "boss": "BOSS",
+      "coins": "COINS (×5)",
+      "subtotal": "SUBTOTAL",
+      "multiplier": "MULTIPLIER",
+      "noErrors": "NO MISTAKES: ×1.1",
+      "total": "SCORE",
+      "duration": "TIME",
+      "playAgain": "CLIMB AGAIN",
+      "timeDetail": "{{s}} S × 2",
+      "bossDetail": "{{bonus}} + {{s}} S × 2",
+      "coinsRow": "COINS",
+      "cards": "CARDS",
+      "exit": "EXIT",
+      "scoreTitle": "BREAKDOWN",
+      "reachedShort": "FLOOR"
+    },
+    "cards": {
+      "hourglass": {
+        "name": "HOURGLASS",
+        "desc": "+10 S ON EVERY FLOOR",
+        "descUp": "+15 S ON EVERY FLOOR"
+      },
+      "lowAim": {
+        "name": "LOW AIM",
+        "desc": "THE GOAL GOES DOWN 5 %",
+        "descUp": "THE GOAL GOES DOWN 8 %"
+      },
+      "goldenVowels": {
+        "name": "GOLDEN VOWELS",
+        "desc": "VOWELS ARE WORTH DOUBLE"
+      },
+      "inheritance": {
+        "name": "INHERITANCE",
+        "desc": "HALF THE TIME LEFT GOES TO THE NEXT FLOOR",
+        "descUp": "3/4 OF THE TIME LEFT GOES TO THE NEXT FLOOR"
+      },
+      "streak": {
+        "name": "STREAK",
+        "desc": "3 WORDS IN 10 S GIVE +3 S",
+        "descUp": "3 WORDS IN 10 S GIVE +5 S"
+      },
+      "hawkEye": {
+        "name": "HAWK EYE",
+        "desc": "NEVER A HIDDEN LETTER"
+      },
+      "lantern": {
+        "name": "LANTERN",
+        "desc": "NEVER A DARK LETTER"
+      },
+      "detector": {
+        "name": "DETECTOR",
+        "desc": "TRICK LETTERS SHOW SOONER",
+        "descUp": "TRICK LETTERS SHOW MUCH SOONER"
+      },
+      "shorties": {
+        "name": "SHORTIES",
+        "desc": "4-LETTER WORDS ARE WORTH DOUBLE"
+      },
+      "longWords": {
+        "name": "LONG ONES",
+        "desc": "EVERY WORD OF 7+ LETTERS GIVES +5 S",
+        "descUp": "EVERY WORD OF 7+ LETTERS GIVES +8 S"
+      },
+      "secondLife": {
+        "name": "SECOND LIFE",
+        "desc": "+1 LIFE: FAIL A FLOOR AND PLAY IT AGAIN"
+      },
+      "pocket": {
+        "name": "POCKET",
+        "desc": "+1 COIN FOR EVERY 3 WORDS",
+        "descUp": "+1 COIN FOR EVERY 2 WORDS"
+      },
+      "extraLetter": {
+        "name": "EXTRA LETTER",
+        "desc": "ONE MORE LETTER ON THE BOARD (MORE WORDS)"
+      },
+      "magnet": {
+        "name": "MAGNET",
+        "desc": "EVERY WORD FOUND GIVES +1 S",
+        "descUp": "EVERY WORD FOUND GIVES +2 S"
+      },
+      "shield": {
+        "name": "SHIELD",
+        "desc": "ONE CHALLENGE LESS ON EVERY FLOOR"
+      },
+      "againstClock": {
+        "name": "AGAINST THE CLOCK",
+        "desc": "−15 S ON EVERY FLOOR"
+      },
+      "greed": {
+        "name": "GREED",
+        "desc": "GOAL +10 %, BUT COINS ×1.5"
+      },
+      "blind": {
+        "name": "BLIND",
+        "desc": "ALWAYS A DARK LETTER"
+      },
+      "mirror": {
+        "name": "ENDLESS MIRROR",
+        "desc": "EVERY LETTER MIRRORED"
+      },
+      "static": {
+        "name": "STATIC",
+        "desc": "LETTERS NEVER SHUFFLE"
+      },
+      "silence": {
+        "name": "SILENCE",
+        "desc": "YOU DON'T SEE HOW LONG EACH WORD IS"
+      },
+      "glass": {
+        "name": "GLASS",
+        "desc": "EVERY WRONG WORD TAKES 2 S"
+      },
+      "longTongue": {
+        "name": "LONG TONGUE",
+        "desc": "ONLY WORDS OF 5+ LETTERS SCORE"
+      },
+      "bet": {
+        "name": "BET",
+        "desc": "PERFECT FLOOR: +50 % OF ITS POINTS. OTHERWISE −10 %"
+      },
+      "forger": {
+        "name": "FORGER",
+        "desc": "ALWAYS A FAKE LETTER"
+      },
+      "hurry": {
+        "name": "HURRY",
+        "desc": "FLOORS LAST 20 % LESS"
+      },
+      "purist": {
+        "name": "PURIST",
+        "desc": "NO SHOP"
+      },
+      "hint": {
+        "name": "HINT",
+        "desc": "YOU SEE THE FIRST LETTER OF THE LONGEST WORD"
+      },
+      "interest": {
+        "name": "INTEREST",
+        "desc": "EACH FLOOR STARTS WITH +10 % OF YOUR COINS (MAX. 3)",
+        "descUp": "EACH FLOOR STARTS WITH +15 % OF YOUR COINS (MAX. 3)"
+      },
+      "calm": {
+        "name": "CALM",
+        "desc": "THE CLOCK DOESN'T RUN DURING THE FIRST 5 SECONDS OF EACH FLOOR",
+        "descUp": "THE CLOCK DOESN'T RUN DURING THE FIRST 8 SECONDS OF EACH FLOOR"
+      },
+      "echo": {
+        "name": "ECHO",
+        "desc": "THE NEXT ADVANTAGE YOU PICK COUNTS DOUBLE"
+      },
+      "scissors": {
+        "name": "SCISSORS",
+        "desc": "THE NEXT PACT YOU PICK PUNISHES HALF AND MULTIPLIES THE SAME"
+      },
+      "stolen": {
+        "name": "STOLEN LETTER",
+        "desc": "THE BOARD HAS ONE LETTER LESS (FEWER WORDS)"
+      },
+      "pricey": {
+        "name": "PRICEY SHOP",
+        "desc": "EVERYTHING IN THE SHOP COSTS DOUBLE"
+      },
+      "fatigue": {
+        "name": "FATIGUE",
+        "desc": "EACH FLOOR LASTS 3 S LESS THAN THE ONE BEFORE"
+      }
+    },
+    "tabs": {
+      "choose": "CARDS",
+      "owned": "YOUR CARDS ({{n}})",
+      "shop": "SHOP",
+      "score": "SCORE",
+      "summary": "SUMMARY",
+      "ranking": "RANKING",
+      "cards": "CARDS ({{n}})"
+    },
+    "stats": {
+      "floorPoints": "FLOOR {{floor}} POINTS",
+      "perfect": "PERFECT!",
+      "total": "TOTAL",
+      "timeLeft": "TIME LEFT",
+      "pacts": "PACTS",
+      "next": "NEXT: FLOOR {{floor}}",
+      "nextBoss": "NEXT: THE BOSS",
+      "thenShop": "THEN, SHOP",
+      "letters": "{{n}} LETTERS",
+      "lettersRange": "{{min}}–{{max}} LETTERS",
+      "objective": "GOAL {{n}} %",
+      "bossLife": "LIFE {{n}} %",
+      "time": "{{n}} S",
+      "noChallenges": "NO CHALLENGES",
+      "challenges": "{{n}} CHALLENGES",
+      "challengesOne": "1 CHALLENGE",
+      "challengesRange": "{{min}}–{{max}} CHALLENGES",
+      "lastWords": "LAST WORDS",
+      "points": "POINTS",
+      "time_short": "TIME",
+      "thenEvent": "THEN, EVENT",
+      "pointsNote": "{{letters}} + {{time}} FOR TIME"
+    },
+    "new": "NEW",
+    "effects": {
+      "none": "NO CARDS YET: PICK ONE AFTER EVERY FLOOR"
+    },
+    "boss": "BOSS",
+    "blackoutNow": "BLACKOUT!",
+    "keepGoing": "KEEP GOING: +1 COIN PER WORD",
+    "climbShort": "UP TO {{floor}}",
+    "freezeLabel": "FREEZE: THE CLOCK STOPS FOR {{s}} S ({{n}} LEFT)",
+    "toClimb": "{{n}} POINTS LEFT TO CLIMB TO FLOOR {{floor}}",
+    "toBeatBoss": "{{n}} POINTS LEFT TO BEAT THE BOSS",
+    "climbEnterHint": "ENTER WITH AN EMPTY FIELD ALSO CLIMBS · EVERY EXTRA WORD GIVES A COIN",
+    "keepGoingShort": "KEEP GOING!",
+    "room": {
+      "startError": "COULDN'T START THE FLOOR",
+      "preparing": "GETTING THE FLOOR READY…",
+      "retry": "TRY AGAIN",
+      "vote": "VOTE A CARD · {{s}} S",
+      "votes_one": "{{count}} VOTE",
+      "votes_other": "{{count}} VOTES",
+      "voteHint": "TAP A CARD TO VOTE FOR IT (YOU CAN CHANGE). A TIE IS DECIDED BY THE HOST.",
+      "waitingFor": "WAITING FOR {{name}}",
+      "captainBuys": "{{name}}, THE CAPTAIN, BUYS FOR EVERYONE",
+      "rematchError": "COULDN'T CREATE THE NEW ROOM",
+      "waitingHost": "WAITING FOR THE HOST",
+      "captain": "CAPTAIN",
+      "makeCaptain": "MAKE CAPTAIN",
+      "captainNote": "THIS SCREEN SHOWS THE BOARD. THE CAPTAIN USES THE POWERS FROM THEIR PHONE (FREEZE AND CLIMB); CARDS ARE VOTED BY EVERYONE. IF THEY LEAVE, THE NEXT ONE TAKES OVER.",
+      "captainNoteShared": "THE CAPTAIN USES THE POWERS (FREEZE AND CLIMB); CARDS ARE VOTED BY EVERYONE. IF THEY LEAVE, THE NEXT ONE TAKES OVER.",
+      "captainIs": "THE CAPTAIN IS {{name}}",
+      "noCaptain": "NO CAPTAIN YET",
+      "captainUses": "USES THE CARDS",
+      "youAreCaptain": "YOU ARE THE CAPTAIN",
+      "useCards": "USE CARDS",
+      "onlyYou": "ONLY YOU CAN USE THE CARDS",
+      "sheetNote": "THE EFFECT IS FOR THE WHOLE ROOM. THE CLOCK KEEPS RUNNING.",
+      "freezeDesc": "THE CLOCK STOPS FOR {{s}} S FOR EVERYONE",
+      "use": "USE",
+      "lifeDesc": "USED BY ITSELF IF THE ROOM FAILS A FLOOR",
+      "auto": "AUTOMATIC",
+      "passiveNote": "ADVANTAGES AND PACTS WORK BY THEMSELVES"
+    },
+    "owned": {
+      "advantages": "ADVANTAGES",
+      "pacts": "PACTS",
+      "noAdvantages": "NONE YET",
+      "noPacts": "NONE YET"
+    },
+    "stops": {
+      "shop": "SHOP",
+      "event": "EVENT",
+      "visited": "VISITED"
+    },
+    "life": {
+      "title": "EXTRA LIFE!",
+      "text": "FLOOR {{floor}} WASN'T PASSED, BUT YOU HAD AN EXTRA LIFE: THE FLOOR IS PLAYED AGAIN.",
+      "left_one": "{{count}} LIFE LEFT",
+      "left_other": "{{count}} LIVES LEFT",
+      "left_zero": "NO LIVES LEFT",
+      "retry": "PLAY FLOOR {{floor}} AGAIN",
+      "goal": "GOAL",
+      "short": "YOU MISSED BY",
+      "shortValue": "{{n}} PTS",
+      "missed": "WORDS THAT GOT AWAY ({{n}})"
+    },
+    "event": {
+      "title": "EVENT!",
+      "subtitle": "PICK A REWARD",
+      "kind": "EVENT",
+      "gotCard": "THE EVENT GAVE YOU {{card}}!",
+      "time": {
+        "name": "+{{s}} S",
+        "desc": "EVERY FLOOR LEFT LASTS {{s}} SECONDS MORE"
+      },
+      "card": {
+        "name": "SURPRISE CARD",
+        "desc": "A RANDOM ADVANTAGE (SOMETIMES RARE OR EPIC)"
+      },
+      "coins": {
+        "name": "+{{n}} COINS",
+        "desc": "FOR THE FLOOR 9 SHOP OR THE FINAL SCORE"
+      },
+      "upgrade": {
+        "name": "FREE UPGRADE",
+        "desc": "IMPROVES ONE OF YOUR CARDS: AN ADVANTAGE OR A PACT"
+      },
+      "pick": "PICK {{reward}}",
+      "tapOne": "TAP A REWARD",
+      "back": "ANOTHER REWARD",
+      "improve": "IMPROVE {{card}}",
+      "stop": "STOP BEFORE FLOOR {{floor}}",
+      "upgradeNote": "FREE UPGRADE · LIKE THE SHOP'S BLACKSMITH",
+      "upgradeTitle": "PICK WHAT TO IMPROVE",
+      "upgradeHint": "AN ADVANTAGE DOES MORE · A PACT MULTIPLIES MORE WITH THE SAME PUNISHMENT",
+      "hint": "ONLY ONE · THEN YOU CLIMB TO FLOOR {{floor}}",
+      "improved": "CARD UPGRADED: {{card}}!"
+    },
+    "chest": {
+      "opening": "OPENING THE CHEST…"
+    },
+    "panels": {
+      "seeAll": "SEE ALL"
+    },
+    "upgrade": {
+      "becomes": "UPGRADED:",
+      "working": "THE BLACKSMITH IS WORKING…",
+      "done": "CARD UPGRADED!",
+      "pactAfter": "SAME PUNISHMENT · POINTS ×{{x}}"
+    },
+    "next": {
+      "letters": "LETTERS",
+      "goal": "GOAL",
+      "bossLife": "BOSS LIFE",
+      "time": "TIME",
+      "challenges": "CHALLENGES",
+      "lettersLong": "NEXT LETTERS",
+      "goalLong": "NEXT GOAL",
+      "timeLong": "NEXT TIME LIMIT",
+      "challengesLong": "NEXT CHALLENGES",
+      "bossLifeLong": "BOSS LIFE"
+    },
+    "lupaLabel": "MAGNIFIER: SHOWS A WORD ({{n}} LEFT)",
+    "skipped": "LADDER! YOU SKIP FLOOR {{floor}}",
+    "power": {
+      "double": "ECHO ×2",
+      "half": "SCISSORS ½",
+      "echoPending": "ECHO: THE ADVANTAGE YOU PICK COUNTS DOUBLE",
+      "scissorsPending": "SCISSORS: THE PACT YOU PICK PUNISHES HALF"
+    },
+    "bossFinish": "CONQUER BABEL",
+    "bossBeatenHint": "BOSS BEATEN! KEEP WRITING FOR MORE POINTS · EMPTY ENTER TO FINISH",
+    "bossKeepGoing": "BEATEN! KEEP SCORING"
+  },
+  "modes": {
+    "infinite": "ENDLESS",
+    "daily": "DAILY CHALLENGE",
+    "babel": "BABEL",
+    "hints": {
+      "infinite": "AS FAR AS YOU GET",
+      "daily": "A NEW ONE EVERY DAY",
+      "babel": "10 FLOORS AND A BOSS"
+    }
+  },
+  "home": {
+    "whatToPlay": "WHAT ARE WE PLAYING?",
+    "modeDesc": {
+      "infinite": "LEVEL AFTER LEVEL, UNTIL THE CLOCK BEATS YOU",
+      "babel": "CLIMB 10 FLOORS WITH CARDS AND BEAT THE BOSS",
+      "daily": "ONE WORD A DAY, THE SAME FOR EVERYONE"
+    },
+    "tags": {
+      "solo": "SOLO",
+      "room": "GROUP",
+      "new": "BETA",
+      "pending": "WAITING!"
+    },
+    "dailyPlayed": "ALREADY PLAYED TODAY",
+    "dailyPending": "NOT PLAYED TODAY YET",
+    "joinRoom": "JOIN A ROOM",
+    "changeMode": "CHANGE MODE",
+    "explain": {
+      "infinite": "EVERY LEVEL HAS A POINTS GOAL: REACH IT AND YOU CLIMB; MISS IT AND IT'S OVER. THE HIGHER, THE MORE CHALLENGES AND THE LESS TIME.",
+      "babel": "10 FLOORS, EACH HARDER. PASS ONE AND PICK A CARD; AFTER 5 AND 9 THERE'S A SHOP, AND THE BOSS WAITS ON 10.",
+      "daily": "ONE ROUND WITH THE WORD OF THE DAY, THE SAME FOR EVERYONE. FIND ALL YOU CAN AND COMPARE YOUR SCORE."
+    },
+    "explainRoom": {
+      "infinite": "YOU ALL SEARCH THE SAME BOARD AND SCORE FOR THE GROUP. MISS THE GOAL AND THE GAME IS OVER.",
+      "babel": "YOU CLIMB THE TOWER TOGETHER: CARDS ARE VOTED, COINS ARE SHARED AND THE CAPTAIN USES THE POWERS."
     }
   }
 }

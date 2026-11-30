@@ -30,6 +30,15 @@ import {
   type RtBoard,
 } from "../../realtime/roomRealtime";
 import { RUNNING_OUT_OF_TIME_PERCENTAGE } from "../../constant";
+import type { BabelFloorState } from "../../modes/babel/useBabelFloor";
+import { amCaptain, sendBabelAction } from "../../modes/babel/room";
+import {
+  BabelBossRibbon,
+  BabelCaptainStrip,
+  useBabelNotice,
+} from "../../atoms/BabelFloorBar";
+import { FLOORS } from "../../modes/babel/floors";
+import useBabelStore from "../../store/useBabelStore";
 
 const SHOW_BOARD_KEY = "wos:player-show-board";
 
@@ -59,6 +68,8 @@ interface PlayerGameViewProps {
   goalPoints: number;
   /** Host playing too: its own letters (it doesn't receive its broadcast) */
   localBoard?: RtBoard | null;
+  /** BABEL room: the shared floor (HUD, boss, captain's powers) */
+  babel?: BabelFloorState;
 }
 
 export default function PlayerGameView({
@@ -81,6 +92,7 @@ export default function PlayerGameView({
   correctWordsPoints,
   goalPoints,
   localBoard,
+  babel,
 }: PlayerGameViewProps) {
   const { t } = useTranslation();
   const isMobile = useMobileUserAgent();
@@ -108,6 +120,15 @@ export default function PlayerGameView({
   };
   const storeDifficulty = useGameStore((s) => s.gameDifficulty);
   const [playerAttempts, setPlayerAttempts] = useState<PlayerAttempt[]>([]);
+  // BABEL: the captain uses the powers (climb, congelar); the boss El
+  // Silenciador makes everyone wait between words
+  useBabelNotice();
+  const captainId = useBabelStore((s) => s.captainId);
+  const floor = useBabelStore((s) => s.floor);
+  const isCaptain = !!babel && captainId !== null && captainId === playerId;
+  const canClimb = isCaptain && !!babel?.canClimb;
+  const cooldownMs = babel?.bossRules?.cooldownMs ?? 0;
+  const nextWordAtRef = useRef(0);
   const inputWordRef = useRef(inputWord);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -124,7 +145,15 @@ export default function PlayerGameView({
   const submitCurrentWord = useCallback(
     async (snapshot?: string) => {
       const raw = (snapshot ?? inputWordRef.current).trim();
-      if (raw === "") return;
+      if (raw === "") {
+        // Captain, goal reached: Enter on an empty field climbs
+        if (canClimb && amCaptain()) sendBabelAction({ type: "climb" });
+        return;
+      }
+      if (cooldownMs) {
+        if (Date.now() < nextWordAtRef.current) return;
+        nextWordAtRef.current = Date.now() + cooldownMs;
+      }
       const attempt = raw.toLowerCase();
       if (attempt.length < 4) {
         clearInput();
@@ -149,6 +178,8 @@ export default function PlayerGameView({
           { word: localWord, status: "invalid" },
           ...prev,
         ]);
+        // BABEL: wrong words count for everyone (cards, boss, no errors)
+        if (babel) sendBabelAction({ type: "wrong" });
       } else if (isValid && playerId && roomCode) {
         setPlayerAttempts((prev) => [
           { word: localWord, status: "pending" },
@@ -176,7 +207,17 @@ export default function PlayerGameView({
         }
       }
     },
-    [clearInput, markWordGuessed, playerId, possibleWords, roomCode, words],
+    [
+      clearInput,
+      markWordGuessed,
+      playerId,
+      possibleWords,
+      roomCode,
+      words,
+      babel,
+      canClimb,
+      cooldownMs,
+    ],
   );
 
   const handleKeyDown = async (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -194,15 +235,13 @@ export default function PlayerGameView({
         goalPoints={goalPoints}
         level={board?.level ?? storeLevel}
         gameDifficulty={(board?.difficulty as Difficulty) ?? storeDifficulty}
-        dailyChallengeOriginalDifficulty={
-          (board?.daily_original_difficulty as Difficulty | null) ?? null
-        }
         timeLeft={timeLeft}
         startedAt={startedAt}
         durationMs={durationMs}
         percentage={percentage}
         RUNNING_OUT_OF_TIME_PERCENTAGE={RUNNING_OUT_OF_TIME_PERCENTAGE}
         SHOW_LETTERS_PERCENTAGE={board?.show_letters_percentage ?? 0}
+        babel={babel}
         trailing={
           !isMobileLayout ? (
             <>
@@ -212,8 +251,9 @@ export default function PlayerGameView({
           ) : undefined
         }
       />
+      {babel && <BabelCaptainStrip />}
       <div
-        className="game__container game__container--player"
+        className={`game__container game__container--player ${babel?.isBoss ? "is-boss" : ""} ${babel?.blackout ? "is-blackout" : ""} ${babel?.hideWordLengths ? "is-fog" : ""}`}
         // Mobile: tapping the board must not close the device keyboard
         onMouseDown={
           isMobile
@@ -225,6 +265,7 @@ export default function PlayerGameView({
       >
         {/* Host that plays, on a phone: sound in the board's corner */}
         {isMobileLayout && <GameSound className="volume-control--panel" />}
+        {babel && <BabelBossRibbon babel={babel} />}
         <div className="game__header">
           <div className="v-section">
             {board ? (
@@ -249,6 +290,8 @@ export default function PlayerGameView({
             percentage={percentage}
             gameMechanics={board?.mechanics ?? NO_MECHANICS}
             SHOW_LETTERS_PERCENTAGE={board?.show_letters_percentage ?? 0}
+            revealedWords={babel?.revealedWords}
+            hintWord={babel?.hintWord}
           />
         )}
         <div className="h-section gap-xs player-actions">
@@ -301,11 +344,14 @@ export default function PlayerGameView({
           )}
         </div>
         {/* Right above the device keyboard */}
+        <div className={babel ? "babel-input-row" : "babel-input-plain"}>
         <input
           ref={inputRef}
           type="text"
           className="mx-auto"
-          placeholder={t("game.inputWord")}
+          placeholder={
+            canClimb ? t("babel.keepGoingShort") : t("game.inputWord")
+          }
           value={inputWord}
           onChange={handleChange}
           onKeyDown={handleKeyDown}
@@ -320,6 +366,19 @@ export default function PlayerGameView({
           autoCapitalize="none"
           spellCheck={false}
         />
+        {canClimb && (
+          <button
+            type="button"
+            className="btn btn--babel babel-climb-btn babel-climb-btn--input"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => sendBabelAction({ type: "climb" })}
+          >
+            {babel?.isBoss
+              ? `★ ${t("babel.bossFinish")}`
+              : `▲ ${t("babel.climbShort", { floor: Math.min(FLOORS, floor + 1) })}`}
+          </button>
+        )}
+        </div>
       </div>
       {isMobile && (
         <KeyboardReserve

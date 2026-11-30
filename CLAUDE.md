@@ -40,9 +40,24 @@ React 18 + TypeScript + Vite, zustand (estado), react-router (una sola ruta), i1
 
 ## Registro de modos (`src/modes/`)
 - `types.ts`: `GameModeDefinition` (startTime, `levelConfig(level, ctx)` → objetivo, revelado, probabilidad de cada reto, `BoardSpec`, barajado; `levelsToAdvance`, `secondsAfterRound`, `generatesMechanics`, `singleRound`, `endsOnGoal`, `ranking: rooms | daily | run_scores`, `modifiers`).
-- `infinite.ts`, `daily.ts`; `index.ts`: `getMode`, `resolveMode`, `useActiveMode`, `useLevelConfig`, `SUPPORTED_MODES`.
-- El diario sigue siendo `gameDifficulty === "daily"` (compatibilidad con BD y salas): `resolveMode` lo convierte en el modo `daily`.
+- `infinite.ts`, `daily.ts`, `babel/`; `index.ts`: `getMode`, `resolveMode`, `dbDifficulty`, `useActiveMode`, `useLevelConfig`, `SUPPORTED_MODES`.
+- El diario es `gameMode = "daily"` con `gameDifficulty` = dificultad del reto. En BD se guarda como `difficulty = 'daily'`: la traducción está solo en `dbDifficulty`.
 - Para añadir un modo: archivo en `modes/`, registrarlo en `MODES`, añadirlo a `VALID_GAME_MODES` del store y al `check` de `run_scores.mode` / `create_room_with_host` en una migración nueva.
+
+## BABEL (`src/modes/babel/`, en solitario y en salas)
+- `floors.ts`: tabla de 10 pisos (letras, objetivo, tiempo, nº de retos) desplazada por dificultad; `drawFloorMechanics` sortea los retos exactos de cada piso.
+- `cards.ts`: catálogo de ventajas y pactos (rareza, multiplicador, `apply`) que se pliega en `BabelEffects`; `drawChoice` ofrece 3: 1 ventaja + 1 pacto + otra (más a menudo ventaja).
+- `bosses.ts`: jefes con 3 fases de reglas (enfriamiento, apagón, barajado, ladrón, niebla, eco). Vida = 60 % de los puntos del tablero.
+- `economy.ts`: monedas por piso, tienda (`generateShop`, cofre…) y `computeScore` con desglose.
+- `controller.ts`: el flujo (piso → carta → resumen → tienda tras 3 y 9 / evento tras 6 → … → jefe → final) entre `useGameStore` y `store/useBabelStore.ts`; guarda en `run_scores` al terminar.
+- `useBabelFloor.ts`: lo que pasa durante un piso (puntos con cartas, botón SUBIR al llegar al objetivo, segundos ganados, reglas del jefe, fin del piso). Lo usa `GameScreen`.
+- Pantallas: `components/babel/` (`BabelChoice`, `BabelFloorSummary`, `BabelShop`, `BabelSummary`, `BabelRoomStarting`), `atoms/BabelCard` (cara por tipo, borde y gemas por rareza; variantes `tall` / `wide` / `row`), `atoms/BabelTower`, `atoms/BabelFloorBar` (piezas del piso). Pantallas nuevas del store en solitario: `choice`, `floor`, `shop`, `event`, `life`. Tienda tras los pisos 3 y 9; evento tras el 6 (+5 s por piso, carta sorpresa o +12 monedas); si se falla con vida extra, pantalla `life` antes de repetir el piso. La torre dibuja esas paradas como cuadraditos (rellenas con ✓ si ya se pasó por ellas) y marca el piso siguiente entre pisos. Las pantallas entre pisos (resumen, elegir carta, vida extra, final) usan las piezas del lobby del infinito: cifras en fila (`StatBox`), paneles con etiqueta (`atoms/BabelPanel`, `components/babel/BabelPanels`) y el botón abajo; en escritorio la caja ocupa el alto de la pantalla. El tiempo sobrante de cada piso superado suma ya en los puntos de la partida (`floorTimeBonus`, 2 por segundo); el desglose final lo cuenta igual. El Herrero enseña en qué queda cada ventaja y anima la mejora (`BabelUpgradeModal`).
+- Cartas: iconos SVG gruesos (`atoms/BabelGlyph`); Eco (la próxima ventaja ×2) y Tijeras (el próximo pacto castiga la mitad, mismo multiplicador) se guardan como `echoPending` / `scissorsPending` y marcan la carta (`OwnedCard.power`); no salen en la última elección. `CONFLICTS`: cartas que se anulan nunca se ofrecen juntas. Los pactos suman sus multiplicadores (no se multiplican) y se pueden mejorar (+0,15). El objetivo de cada piso crece con lo que las cartas suman a las palabras (la mitad; en el jefe, todo); tras vencer al jefe se puede seguir escribiendo («CONQUISTAR BABEL» o Intro vacío para terminar).
+- Congelar / Calma paran el reloj de verdad (`pauseClock`: el inicio del reloj se desplaza y mientras tanto muestra el tiempo que tenía). Objetos nuevos: Lupa (descubre una palabra), Escalera (salta el próximo piso), Amuleto (4 cartas, una rara), Trueque. Precios en `ITEM_PRICE` (tienda del 9 +25 %, cambiar objetos 2, 3, 4…). Monedas por piso: palabras de más (máx. 5) + 1 cada 15 s + 2 si es perfecto; Bolsillo 1 cada 3 palabras.
+- Salas (`room.ts`, `useBabelRoom.ts`): la partida del anfitrión (`useBabelStore`) es la buena y se reparte por broadcast (`babel`, reenvío cada 3 s y a quien lo pida con `babel_request`); los móviles tienen una copia. Los móviles piden cosas con `babel_action` (votar, poderes del capitán, tienda, seguir) y el anfitrión las aplica (`controller.handleAction`). Nada se guarda en BD aparte de `run_scores` (`players = 'multi'`, nombre del grupo). La sala usa los estados de siempre: entre pisos está en `lobby` y la pantalla sale de `run.phase` (`choice` / `summary` / `shop` / `event` / `life` / `starting`).
+- Capitán (`run.captainId`): lo elige el anfitrión en la sala de espera; solo él usa CONGELAR y SUBIR; él o el anfitrión mueven la tienda y el «seguir». Si se va, pasa al siguiente. Las cartas se votan 15 s (empate → voto del anfitrión, si no al azar). El Ladrón no sale en salas. El anfitrión guarda la partida en `sessionStorage` (sobrevive a una recarga).
+- Al llegar al objetivo el piso NO acaba solo: aparece SUBIR (o Intro con el campo vacío); seguir buscando da monedas pero menos bonus de tiempo. Acaba solo al encontrar todas o al agotarse el tiempo.
+- En solitario la partida vive solo en memoria (recargar la termina).
 
 ## Multijugador
 - Estados de sala: `room → loading → game → lobby → … → lost`. El anfitrión genera tablero y decide fin de ronda; los jugadores reciben las letras por broadcast (`sendBoard`, reenvío cada 4 s) y envían palabras con `submit_word` (el servidor guarda las acertadas).
@@ -68,10 +83,10 @@ React 18 + TypeScript + Vite, zustand (estado), react-router (una sola ruta), i1
 - `README.md` está desactualizado (habla de WOSES y de un multijugador "próximamente").
 
 ## Hoja de ruta
-Hecho: **Fase 0** (registro de modos, `run_scores`, `rooms.game_mode`, control de versión al unirse; commit `c2397f8`, migración `20261130120000_game_modes` aplicada).
+Hecho: **Fase 1** (BABEL en solitario, diario como modo, selector de modo; rama `fase-1-babel`). **Fase 0** (registro de modos, `run_scores`, `rooms.game_mode`, control de versión al unirse; commit `c2397f8`, migración `20261130120000_game_modes` aplicada).
 
 **BABEL** (roguelike de 10 pisos), decisiones tomadas:
-- Cada piso acaba al llegar al objetivo; al superarlo se elige 1 de 2 cartas (ventaja o pacto). En sala se vota 15 s; empate → anfitrión, o al azar si no vota.
+- Cada piso acaba al llegar al objetivo; al superarlo se elige 1 de 3 cartas (al menos una ventaja y un pacto). En sala se vota 15 s; empate → anfitrión, o al azar si no vota.
 - Tienda **después** de superar los pisos 5 y 9 (no los sustituye). Moneda: palabras por encima del objetivo, segundos sobrantes, pisos perfectos.
 - Fallar un piso = fin, salvo objeto de vida extra.
 - En sala todo compartido (cartas, monedas, tienda).
@@ -79,6 +94,6 @@ Hecho: **Fase 0** (registro de modos, `run_scores`, `rooms.game_mode`, control d
 - Escalado base: piso 1 con 5–6 letras, 40 %, 75 s y sin retos → piso 9 con 8 letras, 60 %, 60 s y 3 retos. Piso 10 jefe con barra de vida y 3 fases (Silenciador, Apagón, Remolino, Ladrón, Niebla, Bufón, Eco).
 - Puntuación: (letras + bonus de tiempo + perfectos + jefe + monedas × 5) × multiplicador de pactos; +10 % sin errores. Ranking por piso y después puntos, en `run_scores`.
 - Fase 1 empieza por: el diario pasa a ser `gameMode = "daily"` en la app (con `gameDifficulty` = dificultad real del reto; en BD sigue `difficulty = 'daily'`, traducido en un único sitio), selector de modo en el inicio (Infinito / Reto diario / BABEL), y en el reto diario la etiqueta de arriba a la izquierda muestra las dos cosas: RETO DIARIO y la dificultad.
-- Fases: 1 = BABEL en solitario; 2 = BABEL en salas (votación, `run_state` jsonb en `rooms`, tabla `room_votes`); 3 = modo RELÁMPAGO (rondas que acaban al llegar al objetivo, reloj global con segundos por palabra).
+- Fases: 1 = BABEL en solitario; 2 = BABEL en salas (hecho sin migración: estado por broadcast del anfitrión, votación y capitán); 3 = modo RELÁMPAGO (rondas que acaban al llegar al objetivo, reloj global con segundos por palabra).
 
 Ideas aparcadas para el infinito: rampa más suave al principio (objetivo 35 → 45 %, sin retos antes del nivel 8, máximo +2 niveles por ronda hasta el 10) y presión sin techo a partir del 30 (objetivo hasta 70 %, más tiempo quitado, retos dobles).

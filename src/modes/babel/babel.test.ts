@@ -1,0 +1,261 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  BASE_EFFECTS,
+  CARDS,
+  CARD_BY_ID,
+  conflictsWith,
+  babelWordPoints,
+  computeEffects,
+  drawChoice,
+} from "./cards";
+import {
+  FLOORS,
+  drawFloorMechanics,
+  floorBoard,
+  floorObjective,
+  floorSpec,
+  floorTime,
+} from "./floors";
+import { bossPhase, BOSSES } from "./bosses";
+import {
+  computeScore,
+  floorCoins,
+  generateShop,
+  openChest,
+  rerollPrice,
+  type FloorResult,
+} from "./economy";
+import { getLanguageConstants } from "../../constant";
+
+const P = getLanguageConstants("es").POINTS_PER_LETTER as Record<string, number>;
+const seq = (...values: number[]) => {
+  let i = 0;
+  return () => values[i++ % values.length];
+};
+
+describe("floors", () => {
+  it("get harder floor by floor, never extreme", () => {
+    for (let f = 2; f < FLOORS; f++) {
+      const prev = floorSpec(f - 1, "easy");
+      const cur = floorSpec(f, "easy");
+      expect(cur.objective).toBeGreaterThanOrEqual(prev.objective);
+      expect(cur.time).toBeLessThanOrEqual(prev.time);
+      expect(cur.letters[0]).toBeGreaterThanOrEqual(prev.letters[0]);
+    }
+    expect(floorSpec(1, "easy").objective).toBe(40);
+    expect(floorSpec(9, "easy").objective).toBe(53);
+  });
+
+  it("harder difficulties shift the table", () => {
+    expect(floorSpec(4, "medium").objective).toBe(floorSpec(4, "easy").objective + 2);
+    expect(floorSpec(4, "hard").time).toBe(floorSpec(4, "easy").time - 6);
+    expect(floorSpec(5, "hard").challenges[0]).toBe(2);
+    // The boss keeps its time
+    expect(floorSpec(10, "hard").time).toBe(90);
+  });
+
+  it("cards move goal and time within limits", () => {
+    const e = computeEffects([{ id: "lowAim", upgraded: false }, { id: "hourglass", upgraded: true }]);
+    expect(floorObjective(1, "easy", e)).toBe(35);
+    expect(floorTime(1, "easy", e)).toBe(90);
+    const hurry = computeEffects([{ id: "hurry", upgraded: false }, { id: "againstClock", upgraded: false }]);
+    expect(floorTime(9, "hard", hurry)).toBe(36);
+    // Never below 20 s nor a goal under 25 %
+    expect(floorTime(9, "hard", { ...hurry, timeBonus: -100 })).toBe(20);
+    expect(floorObjective(1, "easy", { ...BASE_EFFECTS, objectiveDelta: -50 })).toBe(25);
+  });
+
+  it("first floors have no challenges; counts follow the table", () => {
+    expect(Object.values(drawFloorMechanics(1, "easy", BASE_EFFECTS)).some(Boolean)).toBe(false);
+    const count = (f: number) =>
+      Object.values(drawFloorMechanics(f, "easy", BASE_EFFECTS, seq(0.99, 0.1, 0.5))).filter(Boolean).length;
+    expect(count(3)).toBe(1);
+    expect(count(6)).toBe(2);
+    expect(count(9)).toBe(2);
+  });
+
+  it("cards remove and force challenges", () => {
+    const e = computeEffects([
+      { id: "lantern", upgraded: false },
+      { id: "mirror", upgraded: false },
+      { id: "shield", upgraded: false },
+    ]);
+    for (let i = 0; i < 20; i++) {
+      const m = drawFloorMechanics(4, "easy", e);
+      expect(m.dark).toBe(false);
+      expect(m.mirrored).toBe(true);
+    }
+  });
+
+  it("board: word length by floor, extra letter card", () => {
+    expect(floorBoard(1, BASE_EFFECTS).strict).toMatchObject({ minLen: 5, maxLen: 6, baseMustBeEasy: true });
+    expect(floorBoard(9, BASE_EFFECTS).strict).toMatchObject({ minLen: 8, maxLen: 8 });
+    const e = computeEffects([{ id: "extraLetter", upgraded: false }]);
+    expect(floorBoard(9, e).strict).toMatchObject({ minLen: 9, maxLen: 9 });
+  });
+});
+
+describe("cards", () => {
+  it("every card has a unique id and pacts a multiplier", () => {
+    expect(new Set(CARDS.map((c) => c.id)).size).toBe(CARDS.length);
+    for (const c of CARDS.filter((c) => c.kind === "pact")) {
+      expect(c.multiplier).toBeGreaterThanOrEqual(1);
+    }
+  });
+
+  it("pacts add their multipliers up", () => {
+    const e = computeEffects([
+      { id: "againstClock", upgraded: false },
+      { id: "silence", upgraded: false },
+    ]);
+    expect(e.scoreMultiplier).toBeCloseTo(1 + 0.3 + 0.5);
+  });
+
+  it("offers an advantage and a pact, never one already owned", () => {
+    for (let i = 0; i < 30; i++) {
+      const owned = [{ id: "hourglass", upgraded: false }];
+      const choice = drawChoice(owned);
+      const [a, b] = choice;
+      expect(choice).toHaveLength(3);
+      expect(new Set(choice).size).toBe(3);
+      expect(choice).not.toContain("hourglass");
+      expect(CARDS.find((c) => c.id === a)!.kind).toBe("advantage");
+      expect(CARDS.find((c) => c.id === b)!.kind).toBe("pact");
+    }
+  });
+
+  it("word points with multipliers", () => {
+    // casa: c3 a1 s1 a1 = 6
+    expect(babelWordPoints("casa", P, BASE_EFFECTS)).toBe(6);
+    const gold = computeEffects([{ id: "goldenVowels", upgraded: false }]);
+    expect(babelWordPoints("casa", P, gold)).toBe(8);
+    const shorties = computeEffects([{ id: "shorties", upgraded: false }]);
+    expect(babelWordPoints("casa", P, shorties)).toBe(12);
+    const longTongue = computeEffects([{ id: "longTongue", upgraded: false }]);
+    expect(babelWordPoints("casa", P, longTongue)).toBe(0);
+    expect(babelWordPoints("casas", P, longTongue)).toBe(7);
+  });
+});
+
+describe("bosses", () => {
+  it("three phases by life left", () => {
+    expect(bossPhase(100)).toBe(0);
+    expect(bossPhase(66)).toBe(1);
+    expect(bossPhase(34)).toBe(1);
+    expect(bossPhase(33)).toBe(2);
+    for (const b of BOSSES) expect(b.phases).toHaveLength(3);
+  });
+});
+
+describe("economy", () => {
+  it("the chest never gives Tijeras nor a card that clashes", () => {
+    for (let i = 0; i < 200; i++) {
+      const won = openChest([], () => (i % 100) / 100 + 0.005);
+      expect(won).not.toBe("scissors");
+    }
+    let seed = 1;
+    const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    for (let i = 0; i < 300; i++) {
+      const won = openChest([{ id: "blind", upgraded: false }], rand);
+      expect(won).not.toBe("lantern");
+    }
+  });
+
+  it("coins per floor", () => {
+    const r = { timeLeft: 25, wordsFound: 8, wordsBeyondGoal: 2, perfect: false };
+    // 2 past the goal + 1 per 15 s left
+    expect(floorCoins(r, BASE_EFFECTS)).toBe(3);
+    const greedPocket = computeEffects([
+      { id: "greed", upgraded: false },
+      { id: "pocket", upgraded: false },
+    ]);
+    // (2 + 1 + 2 perfect + 8 words / 3) × 1.5
+    expect(floorCoins({ ...r, perfect: true }, greedPocket)).toBe(Math.round((2 + 1 + 2 + 2) * 1.5));
+    // Words past the goal: 5 coins at most
+    expect(floorCoins({ ...r, wordsBeyondGoal: 12, timeLeft: 0 }, BASE_EFFECTS)).toBe(5);
+  });
+
+  it("prices: the second shop dearer, Tienda cara double", () => {
+    const shop3 = generateShop(3, [], BASE_EFFECTS);
+    const life3 = shop3.find((o) => o.item === "extraLife")!.price;
+    const life9 = generateShop(9, [], BASE_EFFECTS).find((o) => o.item === "extraLife")!.price;
+    expect(life3).toBe(10);
+    expect(life9).toBe(13);
+    const pricey = computeEffects([{ id: "pricey", upgraded: false }]);
+    expect(generateShop(3, [], pricey).find((o) => o.item === "extraLife")!.price).toBe(20);
+    expect(rerollPrice(0)).toBe(2);
+    expect(rerollPrice(2)).toBe(4);
+  });
+
+  it("shop always sells an extra life; sage only after floor 9", () => {
+    expect(generateShop(5, [], BASE_EFFECTS).some((o) => o.item === "extraLife")).toBe(true);
+    for (let i = 0; i < 20; i++) {
+      expect(generateShop(5, [], BASE_EFFECTS).some((o) => o.item === "sage")).toBe(false);
+      expect(generateShop(5, [], BASE_EFFECTS).some((o) => o.item === "exorcist")).toBe(false);
+    }
+  });
+
+  it("final score", () => {
+    const floors: FloorResult[] = [
+      { floor: 1, points: 40, timeLeft: 20, wordsFound: 6, wordsBeyondGoal: 0, perfect: true, boss: false, coins: 5 },
+      { floor: 10, points: 100, timeLeft: 30, wordsFound: 9, wordsBeyondGoal: 0, perfect: false, boss: true, coins: 0 },
+    ];
+    const s = computeScore(floors, 4, BASE_EFFECTS, 0);
+    expect(s.letters).toBe(140);
+    expect(s.time).toBe(40);
+    expect(s.perfects).toBe(50);
+    expect(s.boss).toBe(200 + 30 * 2);
+    expect(s.coins).toBe(20);
+    expect(s.subtotal).toBe(510);
+    expect(s.total).toBe(Math.round(510 * 1.1));
+    const withErrors = computeScore(floors, 4, BASE_EFFECTS, 2);
+    expect(withErrors.total).toBe(510);
+  });
+});
+
+describe("new cards", () => {
+  it("Eco doubles an advantage; Tijeras halves a pact but keeps its multiplier", () => {
+    const echoed = computeEffects([{ id: "hourglass", upgraded: false, power: 2 }]);
+    expect(echoed.timeBonus).toBe(20);
+    const cut = computeEffects([{ id: "againstClock", upgraded: false, power: 0.5 }]);
+    expect(cut.timeBonus).toBe(-8);
+    expect(cut.scoreMultiplier).toBeCloseTo(1.3);
+  });
+
+  it("an improved pact multiplies more, same punishment", () => {
+    const up = computeEffects([{ id: "againstClock", upgraded: true }]);
+    expect(up.timeBonus).toBe(-15);
+    expect(up.scoreMultiplier).toBeCloseTo(1.45);
+  });
+
+  it("cards that clash are never offered together", () => {
+    for (let i = 0; i < 40; i++) {
+      const choice = drawChoice([{ id: "lantern", upgraded: false }]);
+      expect(choice).not.toContain("blind");
+    }
+    expect(conflictsWith(["blind"]).has("lantern")).toBe(true);
+  });
+
+  it("Eco and Tijeras don't show up in the last choice", () => {
+    for (let i = 0; i < 60; i++) {
+      const choice = drawChoice([], Math.random, { allowInstantNext: false });
+      expect(choice).not.toContain("echo");
+      expect(choice).not.toContain("scissors");
+    }
+  });
+
+  it("Amuleto: 4 cards, one rare at least", () => {
+    for (let i = 0; i < 30; i++) {
+      const choice = drawChoice([], Math.random, { amulet: true });
+      expect(choice).toHaveLength(4);
+      expect(choice.some((id) => CARD_BY_ID[id].rarity !== "common")).toBe(true);
+    }
+  });
+
+  it("Cansancio: 3 s less on each floor after it", () => {
+    const e = computeEffects([{ id: "fatigue", upgraded: false, since: 4 }]);
+    expect(floorTime(5, "easy", e, 0)).toBe(floorTime(5, "easy", BASE_EFFECTS, 0) - 3);
+    expect(floorTime(7, "easy", e, 0)).toBe(floorTime(7, "easy", BASE_EFFECTS, 0) - 9);
+  });
+});

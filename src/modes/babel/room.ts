@@ -1,0 +1,177 @@
+/**
+ * BABEL in a room: one shared run.
+ *
+ * - The host's run (useBabelStore) is the real one. It is sent to everyone
+ *   ("babel" broadcast) whenever it changes, every few seconds and when a
+ *   phone asks for it ("babel_request"); the phones keep a copy.
+ * - The phones don't change the run: they ask the host ("babel_action"):
+ *   vote a card, and the captain's powers (congelar, subir), shop and
+ *   "continue". The host checks who sent it and does it.
+ * - Nothing of this is stored in the database: if the host leaves, the run
+ *   ends (like the room's game).
+ */
+import useBabelStore, {
+  INITIAL_RUN,
+  type BabelRunState,
+} from "../../store/useBabelStore";
+import useGameStore from "../../store/useGameStore";
+import { roomRealtime, useRoomRealtimeStore } from "../../realtime/roomRealtime";
+
+export const VOTE_MS = 15000;
+const RESEND_MS = 3000;
+const THROTTLE_MS = 120;
+
+export type BabelAction =
+  | { type: "vote"; cardId: string }
+  | { type: "freeze" }
+  | { type: "reveal" }
+  | { type: "cancelPick" }
+  | { type: "climb" }
+  | { type: "wrong" }
+  | { type: "continue" }
+  | { type: "event"; option: "time" | "card" | "coins" | "upgrade" }
+  | { type: "buy"; key: string }
+  | { type: "reroll" }
+  | { type: "leaveShop" }
+  | { type: "pick"; cardId: string }
+  | { type: "chooseBoss"; bossId: string };
+
+interface ActionMessage {
+  from: number;
+  action: BabelAction;
+}
+
+/** Run as sent: the deadline as time left (clocks differ) */
+type RunMessage = BabelRunState & { voteMsLeft: number };
+
+const runKeys = Object.keys(INITIAL_RUN) as (keyof BabelRunState)[];
+
+const snapshot = (): RunMessage => {
+  const s = useBabelStore.getState();
+  const run = Object.fromEntries(
+    runKeys.map((k) => [k, s[k]]),
+  ) as unknown as BabelRunState;
+  return { ...run, voteMsLeft: Math.max(0, s.voteEndsAt - Date.now()) };
+};
+
+export const isRoomRun = () => {
+  const g = useGameStore.getState();
+  return g.players === "multi" && g.gameMode === "babel";
+};
+export const isRoomHost = () => useGameStore.getState().role === "host";
+export const myPlayerId = () => useGameStore.getState().playerId;
+
+/** This device can use the cards' powers */
+export const amCaptain = () => {
+  const { captainId } = useBabelStore.getState();
+  return captainId !== null && captainId === myPlayerId();
+};
+
+/** Captain's things that the host (main screen) can do too: shop, continue */
+export const canSteer = () => isRoomHost() || amCaptain();
+
+// ── Host ──────────────────────────────────────────────────────────────────
+
+/** Host: what to do with each action (set by the controller, which knows
+ *  the rules); returns nothing, it just changes the run */
+let actionHandler: ((from: number, action: BabelAction) => void) | null = null;
+export const setBabelActionHandler = (
+  h: ((from: number, action: BabelAction) => void) | null,
+) => {
+  actionHandler = h;
+};
+
+const savedKey = (code: string) => `lexio-babel-run:${code}`;
+
+/** Host after a reload: the run of this room as it was (this tab only) */
+export function restoreHostRun(code: string) {
+  try {
+    const raw = sessionStorage.getItem(savedKey(code));
+    if (!raw || useBabelStore.getState().multi) return;
+    const { voteMsLeft, ...run } = JSON.parse(raw) as RunMessage;
+    useBabelStore.getState().patch({
+      ...run,
+      voteEndsAt: Date.now() + (voteMsLeft ?? 0),
+    });
+  } catch {
+    /* nothing saved, or storage not available */
+  }
+}
+
+/** Host: sends the run to everyone while the room is open */
+export function startHostSync(code: string): () => void {
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  const send = () => {
+    timer = null;
+    const run = snapshot();
+    roomRealtime.sendEvent("babel", run);
+    try {
+      sessionStorage.setItem(savedKey(code), JSON.stringify(run));
+    } catch {
+      /* storage full or blocked: only a reload would lose the run */
+    }
+  };
+  const schedule = () => {
+    if (!timer) timer = setTimeout(send, THROTTLE_MS);
+  };
+  const unsubStore = useBabelStore.subscribe(schedule);
+  const interval = setInterval(send, RESEND_MS);
+  const offRequest = roomRealtime.onEvent("babel_request", send);
+  const offAction = roomRealtime.onEvent("babel_action", (payload) => {
+    const m = payload as ActionMessage;
+    if (!m?.action || typeof m.from !== "number") return;
+    actionHandler?.(m.from, m.action);
+  });
+  // Someone (re)connected: send it at once
+  const unsubOnline = useRoomRealtimeStore.subscribe((s, prev) => {
+    if (Object.keys(s.online).length > Object.keys(prev.online).length) schedule();
+  });
+  send();
+  return () => {
+    if (timer) clearTimeout(timer);
+    clearInterval(interval);
+    unsubStore();
+    offRequest();
+    offAction();
+    unsubOnline();
+  };
+}
+
+// ── Players ───────────────────────────────────────────────────────────────
+
+/** Player: keeps its copy of the run up to date */
+export function startPlayerSync(): () => void {
+  const off = roomRealtime.onEvent("babel", (payload) => {
+    const m = payload as RunMessage;
+    if (!m || typeof m.floor !== "number") return;
+    const { voteMsLeft, ...run } = m;
+    useBabelStore.getState().patch({
+      ...run,
+      voteEndsAt: Date.now() + (voteMsLeft ?? 0),
+    });
+    // The floor's rules (goal…) come from the level
+    const game = useGameStore.getState();
+    if (game.level !== run.floor) game.setLevel(run.floor);
+  });
+  const ask = () => roomRealtime.sendEvent("babel_request", {});
+  // Ask as soon as connected (and again if nothing came)
+  const unsubConn = useRoomRealtimeStore.subscribe((s, prev) => {
+    if (s.connection === "connected" && prev.connection !== "connected") ask();
+  });
+  ask();
+  return () => {
+    off();
+    unsubConn();
+  };
+}
+
+/** Anyone: an action on the shared run (the host does it at once) */
+export function sendBabelAction(action: BabelAction) {
+  const from = myPlayerId();
+  if (from === null) return;
+  if (isRoomHost()) {
+    actionHandler?.(from, action);
+    return;
+  }
+  roomRealtime.sendEvent("babel_action", { from, action } satisfies ActionMessage);
+}

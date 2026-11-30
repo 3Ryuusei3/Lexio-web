@@ -1,3 +1,4 @@
+import type { GameModeId } from '../../modes/types';
 import {
   createRoomWithHost,
   joinRoomAsPlayer,
@@ -30,13 +31,15 @@ export class RoomManager {
     hostName: string,
     difficulty: Difficulty,
     /** Group name (rooms where the host plays too); empty -> host name */
-    roomName?: string
+    roomName?: string,
+    gameMode: GameModeId = "infinite"
   ): Promise<DbResponse<RoomInfo>> {
     const result = await createRoomWithHost(
       roomCode,
       hostName,
       difficulty,
-      roomName
+      roomName,
+      gameMode
     );
 
     if (result.error || !result.data) {
@@ -127,14 +130,16 @@ export class RoomManager {
     newRoomCode: string,
     hostName: string,
     difficulty: Difficulty,
-    roomName?: string
+    roomName?: string,
+    gameMode: GameModeId = "infinite"
   ): Promise<DbResponse<RoomInfo>> {
-    // Crear la nueva sala (mismo nombre de grupo)
+    // Crear la nueva sala (mismo nombre de grupo y modo)
     const createResult = await this.createRoom(
       newRoomCode,
       hostName,
       difficulty,
-      roomName
+      roomName,
+      gameMode
     );
     
     if (createResult.error || !createResult.data) {

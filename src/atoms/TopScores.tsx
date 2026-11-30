@@ -19,6 +19,7 @@ import {
 import { onScoreAdded } from "../realtime/scoresRealtime";
 
 import type { GameModeId } from "../modes/types";
+import SegmentedTabs from "./SegmentedTabs";
 import arrowLeft from "../assets/arrow-left.svg";
 import arrowRight from "../assets/arrow-right.svg";
 
@@ -44,6 +45,8 @@ interface TopScoresProps {
   loading?: boolean;
   /** Game mode whose ranking is shown */
   mode?: GameModeId;
+  /** Weekly / all time as two tabs under the title (instead of arrows) */
+  periodTabs?: boolean;
 }
 
 export default function TopScores({
@@ -55,6 +58,7 @@ export default function TopScores({
   onOwnPlacement,
   loading = false,
   mode = "infinite",
+  periodTabs = false,
 }: TopScoresProps) {
   const { t, i18n } = useTranslation();
   const { highestScore } = useGameStore();
@@ -265,11 +269,39 @@ export default function TopScores({
           : "rank-other";
 
   return (
-    <div className={`v-section ${hasTooltip ? "gap-xs" : "gap-md"}`}>
-      <div className="h-section f-jc-sb f-ai-c">
+    <div
+      className={`v-section ${hasTooltip ? "gap-xs" : "gap-md"} ${periodTabs ? "top-scores--tabs" : ""}`}
+    >
+      {periodTabs && (
+        <div className="top-scores__head">
+          <div className="top-scores__heading">
+            <h2 className="top-scores__title">{t("common.ranking")}</h2>
+            <p className={`top-scores__sub ${mode === "babel" ? "is-babel" : ""}`}>
+              {isDaily
+                ? challengeNumber
+                  ? t("dailyChallenge.challengeNumber", { number: challengeNumber })
+                  : t("dailyChallenge.ranking")
+                : `${mode === "babel" ? `${t("babel.name")} · ` : ""}${t(`difficulties.${difficulty}`)}`}
+            </p>
+          </div>
+          {!isDaily && (
+            <SegmentedTabs
+              tabs={[
+                { key: "week", label: t("topScores.tabWeek") },
+                { key: "total", label: t("topScores.tabTotal") },
+              ]}
+              active={showAllTime ? "total" : "week"}
+              onChange={(k) => setShowAllTime(k === "total")}
+              size="sm"
+              className="top-scores__period"
+            />
+          )}
+        </div>
+      )}
+      <div className={`h-section f-jc-sb f-ai-c ${periodTabs ? "top-scores__arrows--off" : ""}`}>
         {/* The daily challenge has one ranking (no arrows): same-size gaps
             instead, so the box looks and measures the same */}
-        {!isDaily ? (
+        {!isDaily && !periodTabs ? (
           <img
             src={arrowLeft}
             alt="arrow-left"
@@ -297,6 +329,7 @@ export default function TopScores({
               </h4>
               {!isDaily && (
                 <p className="top-scores__sub">
+                  {mode === "babel" ? `${t("babel.name")} · ` : ""}
                   {t(`difficulties.${difficulty}`)}
                 </p>
               )}
@@ -319,13 +352,14 @@ export default function TopScores({
                 </p>
               ) : (
                 <p className="txt-center top-scores__sub">
+                  {mode === "babel" ? `${t("babel.name")} · ` : ""}
                   {t(`difficulties.${difficulty}`)}
                 </p>
               )}
             </>
           )}
         </div>
-        {!isDaily ? (
+        {!isDaily && !periodTabs ? (
           <img
             src={arrowRight}
             alt="arrow-right"
@@ -356,11 +390,15 @@ export default function TopScores({
             <span className="ranking__cell ranking__cell--name">
               {t("topScores.player")}
             </span>
-            <span className="ranking__cell ranking__cell--num">
+            <span className="ranking__cell ranking__cell--num ranking__cell--score">
               {t("topScores.columnScore")}
             </span>
-            <span className="ranking__cell ranking__cell--num">
-              {isDaily ? t("topScores.columnTime") : t("topScores.columnLevel")}
+            <span className="ranking__cell ranking__cell--num ranking__cell--level">
+              {isDaily
+                ? t("topScores.columnTime")
+                : mode === "babel"
+                  ? t("babel.floor")
+                  : t("topScores.columnLevel")}
             </span>
           </div>
           {/* Only the places that are taken; the rest are invisible
@@ -419,9 +457,10 @@ export default function TopScores({
               score: 0,
               level: 0,
             };
+            // Only the game just played (or the room's), not every row with
+            // your name
             const isMine =
-              (!!highlightCode && entry.code === highlightCode) ||
-              isOwn(entry);
+              (!!highlightCode && entry.code === highlightCode) || isOwn(entry);
             return (
               <div
                 key={index}
@@ -435,14 +474,20 @@ export default function TopScores({
                 <span className="ranking__cell ranking__cell--name">
                   {entry.name ? entry.name : dots(columnFormat.nameDotsLen)}
                 </span>
-                <span className="ranking__cell ranking__cell--num">
+                <span className="ranking__cell ranking__cell--num ranking__cell--score">
                   {entry.name
-                    ? String(entry.score).padStart(columnFormat.scoreLen, "0")
+                    ? periodTabs
+                      ? new Intl.NumberFormat(i18n.language, {
+                          useGrouping: "always",
+                        } as unknown as Intl.NumberFormatOptions).format(entry.score)
+                      : String(entry.score).padStart(columnFormat.scoreLen, "0")
                     : dots(columnFormat.scoreLen)}
                 </span>
-                <span className="ranking__cell ranking__cell--num">
+                <span className="ranking__cell ranking__cell--num ranking__cell--level">
                   {entry.name && entry.level > 0
-                    ? `${String(entry.level).padStart(columnFormat.levelLen, "0")}`
+                    ? periodTabs
+                      ? entry.level
+                      : `${String(entry.level).padStart(columnFormat.levelLen, "0")}`
                     : dots(2 + columnFormat.levelLen)}
                 </span>
               </div>

@@ -1,0 +1,545 @@
+/**
+ * BABEL cards. After each floor the player picks 1 of 3: at least an
+ * advantage (ventaja) and a pact (pacto: harder, but multiplies the score).
+ * Every card is data; its effect is folded into BabelEffects, which the
+ * floor setup, the game screen and the scoring read.
+ */
+import type { MechanicKey } from "../types";
+
+export type CardKind = "advantage" | "pact";
+export type Rarity = "common" | "rare" | "epic";
+
+export interface BabelEffects {
+  /** Seconds added to every floor */
+  timeBonus: number;
+  /** Goal: % points added (negative = easier) */
+  objectiveDelta: number;
+  /** Floor time multiplier (Prisa: 0.8) */
+  timeFactor: number;
+  vowelMultiplier: number;
+  /** 4-letter words */
+  shortWordMultiplier: number;
+  /** Shorter words don't count (Lengua larga: 5) */
+  minWordLength: number;
+  /** Share of the time left carried to the next floor */
+  carryOverShare: number;
+  secondsPerWord: number;
+  /** Words of 7+ letters */
+  secondsLongWord: number;
+  /** 3 words within 10 s */
+  streakSeconds: number;
+  /** Seconds lost per wrong word */
+  wrongWordPenalty: number;
+  removeMechanics: MechanicKey[];
+  forceMechanics: MechanicKey[];
+  /** Ignore one challenge each floor */
+  shield: boolean;
+  /** The challenge letters show as they are this % earlier */
+  revealBonusPct: number;
+  extraLetters: number;
+  /** Coins per word found (Bolsillo: 1/3, mejorado 1/2) */
+  coinsPerWord: number;
+  coinMultiplier: number;
+  hideWordLengths: boolean;
+  noShuffle: boolean;
+  /** Perfect floor +50 % of its points, otherwise −10 % */
+  perfectBet: boolean;
+  noShop: boolean;
+  /** The pacts' multipliers, added up (1 + each one's extra) */
+  scoreMultiplier: number;
+  /** Seconds the clock doesn't run at the start of each floor (Calma) */
+  calmSeconds: number;
+  /** The first letter of the longest word shows (Pista) */
+  hint: boolean;
+  /** % of the coins you have, at the start of each floor (Interés) */
+  interestPct: number;
+  /** Shop prices × this (Tienda cara) */
+  shopPriceFactor: number;
+  /** Seconds less on each floor than on the one before (Cansancio) */
+  fatigueSeconds: number;
+  /** Floor Cansancio was picked on (it counts from there) */
+  fatigueSince: number;
+}
+
+export const BASE_EFFECTS: BabelEffects = {
+  timeBonus: 0,
+  objectiveDelta: 0,
+  timeFactor: 1,
+  vowelMultiplier: 1,
+  shortWordMultiplier: 1,
+  minWordLength: 4,
+  carryOverShare: 0,
+  secondsPerWord: 0,
+  secondsLongWord: 0,
+  streakSeconds: 0,
+  wrongWordPenalty: 0,
+  removeMechanics: [],
+  forceMechanics: [],
+  shield: false,
+  revealBonusPct: 0,
+  extraLetters: 0,
+  coinsPerWord: 0,
+  coinMultiplier: 1,
+  hideWordLengths: false,
+  noShuffle: false,
+  perfectBet: false,
+  noShop: false,
+  scoreMultiplier: 1,
+  calmSeconds: 0,
+  hint: false,
+  interestPct: 0,
+  shopPriceFactor: 1,
+  fatigueSeconds: 0,
+  fatigueSince: 0,
+};
+
+export interface CardDefinition {
+  id: string;
+  kind: CardKind;
+  rarity: Rarity;
+  /** Score multiplier (pacts) */
+  multiplier?: number;
+  /** Advantages that can be improved once (Herrero, evento). Every pact
+   *  can be: its multiplier goes up (PACT_UPGRADE) */
+  upgradable?: boolean;
+  /** Applied when picked (not an ongoing effect) */
+  instant?: "extraLife" | "echo" | "scissors";
+  /** Has a number Eco can double (advantages) or Tijeras can halve (pacts) */
+  scalable?: boolean;
+  /** `k`: ×2 with Eco, ×0.5 with Tijeras (a pact's punishment only) */
+  apply(e: BabelEffects, upgraded: boolean, k: number): BabelEffects;
+}
+
+/** A pact improved: its multiplier goes up this much (same punishment) */
+export const PACT_UPGRADE = 0.15;
+
+/** Cards that cancel each other: one is never offered if you have the other */
+export const CONFLICTS: [string, string][] = [
+  ["lantern", "blind"],
+  ["shorties", "longTongue"],
+  ["extraLetter", "stolen"],
+  ["purist", "pricey"],
+];
+
+const add = <K extends MechanicKey>(list: K[], key: K) =>
+  list.includes(key) ? list : [...list, key];
+
+export const CARDS: CardDefinition[] = [
+  // ── Advantages ──────────────────────────────────────────────
+  {
+    id: "hourglass",
+    kind: "advantage",
+    rarity: "common",
+    upgradable: true,
+    scalable: true,
+    apply: (e, up, k) => ({ ...e, timeBonus: e.timeBonus + (up ? 15 : 10) * k }),
+  },
+  {
+    id: "lowAim",
+    kind: "advantage",
+    rarity: "rare",
+    upgradable: true,
+    scalable: true,
+    apply: (e, up, k) => ({ ...e, objectiveDelta: e.objectiveDelta - (up ? 8 : 5) * k }),
+  },
+  {
+    id: "goldenVowels",
+    kind: "advantage",
+    rarity: "rare",
+    scalable: true,
+    apply: (e, _up, k) => ({ ...e, vowelMultiplier: 1 + k }),
+  },
+  {
+    id: "inheritance",
+    kind: "advantage",
+    rarity: "rare",
+    upgradable: true,
+    scalable: true,
+    apply: (e, up, k) => ({ ...e, carryOverShare: Math.min(1, (up ? 0.75 : 0.5) * k) }),
+  },
+  {
+    id: "streak",
+    kind: "advantage",
+    rarity: "common",
+    upgradable: true,
+    scalable: true,
+    apply: (e, up, k) => ({ ...e, streakSeconds: (up ? 5 : 3) * k }),
+  },
+  {
+    id: "hawkEye",
+    kind: "advantage",
+    rarity: "common",
+    apply: (e) => ({ ...e, removeMechanics: add(e.removeMechanics, "hidden") }),
+  },
+  {
+    id: "lantern",
+    kind: "advantage",
+    rarity: "common",
+    apply: (e) => ({ ...e, removeMechanics: add(e.removeMechanics, "dark") }),
+  },
+  {
+    id: "detector",
+    kind: "advantage",
+    rarity: "common",
+    upgradable: true,
+    scalable: true,
+    apply: (e, up, k) => ({ ...e, revealBonusPct: Math.min(60, (up ? 30 : 20) * k) }),
+  },
+  {
+    id: "shorties",
+    kind: "advantage",
+    rarity: "common",
+    scalable: true,
+    apply: (e, _up, k) => ({ ...e, shortWordMultiplier: 1 + k }),
+  },
+  {
+    id: "longWords",
+    kind: "advantage",
+    rarity: "rare",
+    upgradable: true,
+    scalable: true,
+    apply: (e, up, k) => ({ ...e, secondsLongWord: (up ? 8 : 5) * k }),
+  },
+  {
+    id: "secondLife",
+    kind: "advantage",
+    rarity: "epic",
+    instant: "extraLife",
+    scalable: true,
+    apply: (e) => e,
+  },
+  {
+    id: "pocket",
+    kind: "advantage",
+    rarity: "common",
+    upgradable: true,
+    scalable: true,
+    apply: (e, up, k) => ({ ...e, coinsPerWord: e.coinsPerWord + (up ? 1 / 2 : 1 / 3) * k }),
+  },
+  {
+    id: "extraLetter",
+    kind: "advantage",
+    rarity: "epic",
+    scalable: true,
+    apply: (e, _up, k) => ({ ...e, extraLetters: e.extraLetters + k }),
+  },
+  {
+    id: "magnet",
+    kind: "advantage",
+    rarity: "rare",
+    upgradable: true,
+    scalable: true,
+    apply: (e, up, k) => ({ ...e, secondsPerWord: (up ? 2 : 1) * k }),
+  },
+  {
+    id: "shield",
+    kind: "advantage",
+    rarity: "rare",
+    apply: (e) => ({ ...e, shield: true }),
+  },
+  {
+    id: "hint",
+    kind: "advantage",
+    rarity: "common",
+    apply: (e) => ({ ...e, hint: true }),
+  },
+  {
+    id: "interest",
+    kind: "advantage",
+    rarity: "rare",
+    upgradable: true,
+    scalable: true,
+    apply: (e, up, k) => ({ ...e, interestPct: (up ? 15 : 10) * k }),
+  },
+  {
+    id: "calm",
+    kind: "advantage",
+    rarity: "common",
+    upgradable: true,
+    scalable: true,
+    apply: (e, up, k) => ({ ...e, calmSeconds: (up ? 8 : 5) * k }),
+  },
+  {
+    id: "echo",
+    kind: "advantage",
+    rarity: "rare",
+    instant: "echo",
+    apply: (e) => e,
+  },
+  {
+    id: "scissors",
+    kind: "advantage",
+    rarity: "epic",
+    instant: "scissors",
+    apply: (e) => e,
+  },
+  // ── Pacts (their multiplier is never halved) ────────────────
+  {
+    id: "againstClock",
+    kind: "pact",
+    rarity: "common",
+    multiplier: 1.3,
+    scalable: true,
+    apply: (e, _up, k) => ({ ...e, timeBonus: e.timeBonus - Math.round(15 * k) }),
+  },
+  {
+    id: "greed",
+    kind: "pact",
+    rarity: "common",
+    multiplier: 1.1,
+    scalable: true,
+    apply: (e, _up, k) => ({
+      ...e,
+      objectiveDelta: e.objectiveDelta + Math.round(10 * k),
+      coinMultiplier: e.coinMultiplier * 1.5,
+    }),
+  },
+  {
+    id: "blind",
+    kind: "pact",
+    rarity: "common",
+    multiplier: 1.25,
+    apply: (e) => ({ ...e, forceMechanics: add(e.forceMechanics, "dark") }),
+  },
+  {
+    id: "mirror",
+    kind: "pact",
+    rarity: "rare",
+    multiplier: 1.4,
+    apply: (e) => ({ ...e, forceMechanics: add(e.forceMechanics, "mirrored") }),
+  },
+  {
+    id: "static",
+    kind: "pact",
+    rarity: "common",
+    multiplier: 1.15,
+    apply: (e) => ({ ...e, noShuffle: true }),
+  },
+  {
+    id: "silence",
+    kind: "pact",
+    rarity: "epic",
+    multiplier: 1.5,
+    apply: (e) => ({ ...e, hideWordLengths: true }),
+  },
+  {
+    id: "glass",
+    kind: "pact",
+    rarity: "common",
+    multiplier: 1.2,
+    scalable: true,
+    apply: (e, _up, k) => ({ ...e, wrongWordPenalty: e.wrongWordPenalty + Math.max(1, Math.round(2 * k)) }),
+  },
+  {
+    id: "longTongue",
+    kind: "pact",
+    rarity: "epic",
+    multiplier: 1.5,
+    apply: (e) => ({ ...e, minWordLength: 5 }),
+  },
+  {
+    id: "bet",
+    kind: "pact",
+    rarity: "rare",
+    multiplier: 1,
+    apply: (e) => ({ ...e, perfectBet: true }),
+  },
+  {
+    id: "forger",
+    kind: "pact",
+    rarity: "common",
+    multiplier: 1.3,
+    apply: (e) => ({ ...e, forceMechanics: add(e.forceMechanics, "fake") }),
+  },
+  {
+    id: "hurry",
+    kind: "pact",
+    rarity: "rare",
+    multiplier: 1.35,
+    scalable: true,
+    apply: (e, _up, k) => ({ ...e, timeFactor: e.timeFactor * (1 - 0.2 * k) }),
+  },
+  {
+    id: "purist",
+    kind: "pact",
+    rarity: "epic",
+    multiplier: 1.6,
+    apply: (e) => ({ ...e, noShop: true }),
+  },
+  {
+    id: "stolen",
+    kind: "pact",
+    rarity: "rare",
+    multiplier: 1.4,
+    apply: (e) => ({ ...e, extraLetters: e.extraLetters - 1 }),
+  },
+  {
+    id: "pricey",
+    kind: "pact",
+    rarity: "common",
+    multiplier: 1.2,
+    scalable: true,
+    apply: (e, _up, k) => ({ ...e, shopPriceFactor: e.shopPriceFactor * (1 + k) }),
+  },
+  {
+    id: "fatigue",
+    kind: "pact",
+    rarity: "common",
+    multiplier: 1.3,
+    scalable: true,
+    apply: (e, _up, k) => ({ ...e, fatigueSeconds: e.fatigueSeconds + 3 * k }),
+  },
+];
+
+export const CARD_BY_ID: Record<string, CardDefinition> = Object.fromEntries(
+  CARDS.map((c) => [c.id, c]),
+);
+
+export interface OwnedCard {
+  id: string;
+  upgraded: boolean;
+  /** ×2: picked with Eco · ×0.5: a pact picked with Tijeras */
+  power?: number;
+  /** Floor it was picked after (Cansancio counts from there) */
+  since?: number;
+}
+
+/** The pact's multiplier, with its improvement */
+export const cardMultiplier = (o: OwnedCard): number => {
+  const m = CARD_BY_ID[o.id]?.multiplier ?? 1;
+  return o.upgraded && CARD_BY_ID[o.id]?.kind === "pact"
+    ? Math.round((m + PACT_UPGRADE) * 100) / 100
+    : m;
+};
+
+/** Can it be improved (Herrero, evento)? Every pact, some advantages */
+export const canUpgrade = (o: OwnedCard): boolean => {
+  const c = CARD_BY_ID[o.id];
+  return !!c && !o.upgraded && (c.kind === "pact" || !!c.upgradable);
+};
+
+/** Ids that clash with these cards (never offered together) */
+export const conflictsWith = (ids: string[]): Set<string> => {
+  const out = new Set<string>();
+  for (const [a, b] of CONFLICTS) {
+    if (ids.includes(a)) out.add(b);
+    if (ids.includes(b)) out.add(a);
+  }
+  return out;
+};
+
+/** Every owned card folded into one set of effects */
+export const computeEffects = (owned: OwnedCard[]): BabelEffects =>
+  owned.reduce((e, o) => {
+    const card = CARD_BY_ID[o.id];
+    if (!card) return e;
+    const next = card.apply(e, o.upgraded, o.power ?? 1);
+    if (o.id === "fatigue" && !e.fatigueSince) next.fatigueSince = o.since ?? 0;
+    // Pacts add up (×1,3 and ×1,4 → ×1,7), they don't multiply each other
+    return card.kind === "pact"
+      ? {
+          ...next,
+          scoreMultiplier: Math.round((next.scoreMultiplier + cardMultiplier(o) - 1) * 100) / 100,
+        }
+      : next;
+  }, BASE_EFFECTS);
+
+const RARITY_WEIGHT: Record<Rarity, number> = { common: 60, rare: 30, epic: 10 };
+
+/** Weighted pick of a card of this kind the player doesn't have yet */
+export const drawCard = (
+  kind: CardKind,
+  owned: OwnedCard[],
+  exclude: string[] = [],
+  rand: () => number = Math.random,
+  /** Eco / Tijeras only where another card comes after */
+  opts: { allowInstantNext?: boolean } = {},
+): CardDefinition | null => {
+  const ownedIds = new Set(owned.map((o) => o.id));
+  // Nothing that would cancel a card you have (or one already offered)
+  const clash = conflictsWith([...ownedIds, ...exclude]);
+  const pool = CARDS.filter(
+    (c) =>
+      c.kind === kind &&
+      !ownedIds.has(c.id) &&
+      !exclude.includes(c.id) &&
+      !clash.has(c.id) &&
+      (opts.allowInstantNext || (c.instant !== "echo" && c.instant !== "scissors")),
+  );
+  if (pool.length === 0) return null;
+  const total = pool.reduce((s, c) => s + RARITY_WEIGHT[c.rarity], 0);
+  let r = rand() * total;
+  for (const c of pool) {
+    r -= RARITY_WEIGHT[c.rarity];
+    if (r <= 0) return c;
+  }
+  return pool[pool.length - 1];
+};
+
+/** Cards offered after a floor */
+export const CHOICE_SIZE = 3;
+
+/** The cards offered after a floor: an advantage, a pact and one more
+ *  (usually an advantage). When one kind runs out, the other fills in. */
+export const drawChoice = (
+  owned: OwnedCard[],
+  rand: () => number = Math.random,
+  opts: {
+    /** Amuleto: 4 cards, at least one rare or epic */
+    amulet?: boolean;
+    /** Eco / Tijeras can come (another choice comes after this one) */
+    allowInstantNext?: boolean;
+  } = {},
+): string[] => {
+  const size = opts.amulet ? CHOICE_SIZE + 1 : CHOICE_SIZE;
+  const draw = { allowInstantNext: opts.allowInstantNext };
+  const picks: CardDefinition[] = [];
+  const ids = () => picks.map((c) => c.id);
+  const add = (kind: CardKind) => {
+    const other: CardKind = kind === "advantage" ? "pact" : "advantage";
+    const card =
+      drawCard(kind, owned, ids(), rand, draw) ??
+      drawCard(other, owned, ids(), rand, draw);
+    if (card) picks.push(card);
+  };
+  add("advantage");
+  add("pact");
+  while (picks.length < size) {
+    const before = picks.length;
+    add(rand() < 0.6 ? "advantage" : "pact");
+    if (picks.length === before) break;
+  }
+  // Amuleto: if none is rare or better, the last one becomes a rare one
+  if (opts.amulet && !picks.some((c) => c.rarity !== "common")) {
+    const ownedIds = new Set(owned.map((o) => o.id));
+    const clash = conflictsWith([...ownedIds, ...ids()]);
+    const rares = CARDS.filter(
+      (c) =>
+        c.rarity !== "common" &&
+        !ownedIds.has(c.id) &&
+        !ids().includes(c.id) &&
+        !clash.has(c.id) &&
+        (opts.allowInstantNext || (c.instant !== "echo" && c.instant !== "scissors")),
+    );
+    if (rares.length) picks[picks.length - 1] = rares[Math.floor(rand() * rares.length)];
+  }
+  return ids();
+};
+
+/** Points of a found word with the cards' multipliers */
+export const babelWordPoints = (
+  word: string,
+  pointsPerLetter: Record<string, number>,
+  e: BabelEffects,
+): number => {
+  if (word.length < e.minWordLength) return 0;
+  const VOWELS = "aeiouáéíóú";
+  const letters = word
+    .split("")
+    .reduce(
+      (s, l) =>
+        s + (pointsPerLetter[l] ?? 0) * (VOWELS.includes(l) ? e.vowelMultiplier : 1),
+      0,
+    );
+  return word.length === 4 ? letters * e.shortWordMultiplier : letters;
+};

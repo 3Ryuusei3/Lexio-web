@@ -11,12 +11,16 @@ import useRealtimeConnection from "../hooks/useRealtimeConnection";
 import useGameEngine from "../hooks/useGameEngine";
 
 import useGameStore from "../store/useGameStore";
-import { useActiveMode, useLevelConfig } from "../modes";
+import useBabelStore from "../store/useBabelStore";
+import { dbDifficulty, useActiveMode, useLevelConfig } from "../modes";
+import useBabelFloor from "../modes/babel/useBabelFloor";
+import { babelWordPoints, computeEffects } from "../modes/babel/cards";
+import { finishRun } from "../modes/babel/controller";
 
 import { insertScoreWithNextId } from "../services/rooms";
 import { saveDailyChallengeScore } from "../services/dailyChallenge";
 
-import { RUNNING_OUT_OF_TIME_PERCENTAGE } from "../constant";
+import { RUNNING_OUT_OF_TIME_PERCENTAGE, getLanguageConstants } from "../constant";
 
 import hitSound from "../assets/hit.mp3";
 import goalSound from "../assets/goal.mp3";
@@ -69,7 +73,6 @@ export default function GameScreen() {
     numberOfPerfectRounds,
     setPreviousRoundsWords,
     currentChallengeNumber,
-    dailyChallengeOriginalDifficulty,
   } = useGameStore();
 
   const isPlayer = players === "multi" && role === "player";
@@ -86,11 +89,27 @@ export default function GameScreen() {
   const rtRound = useRoomRealtimeStore((s) => s.round);
   const clockOffsetMs = useRoomRealtimeStore((s) => s.clockOffsetMs);
   const isMulti = players === "multi";
-  const roundDuration =
+  // BABEL: words and cards win or lose seconds during the floor, so the
+  // clock keeps a fixed start and the duration grows or shrinks
+  // (rooms too: the host's run is shared; its seconds come with it)
+  const isBabel = gameMode.id === "babel";
+  const babelBonus = useBabelStore((st) => st.floorBonus);
+  // Congelar / Calma: the clock's start moves on; meanwhile it shows the
+  // time it had when it stopped
+  const freezeShiftMs = useBabelStore((st) => (isBabel ? st.freezeShiftMs : 0));
+  const frozenUntil = useBabelStore((st) => st.frozenUntil);
+  const frozenLeftMs = useBabelStore((st) => st.frozenLeftMs);
+  const [babelStartedAt] = useState(() => Date.now());
+  const baseDuration =
     isMulti && rtRound?.duration_seconds ? rtRound.duration_seconds : gameTime;
+  const roundDuration = isBabel
+    ? Math.max(1, baseDuration + babelBonus)
+    : baseDuration;
   const roundStartedAtMs =
-    isMulti && rtRound?.started_at
-      ? serverIsoToLocalMs(rtRound.started_at, clockOffsetMs)
+    isBabel && !isMulti
+      ? babelStartedAt + freezeShiftMs
+      : isMulti && rtRound?.started_at
+      ? serverIsoToLocalMs(rtRound.started_at, clockOffsetMs) + freezeShiftMs
       : undefined;
   // The clock only re-renders on whole seconds and when crossing these
   // percentages (bar colour, letter reveal): the bar itself animates in CSS.
@@ -98,7 +117,12 @@ export default function GameScreen() {
   const rtBoardRevealPct = useRoomRealtimeStore(
     (s) => s.board?.show_letters_percentage,
   );
-  const { percentage, timeLeft, startedAt, durationMs } = useProgressBar(
+  const {
+    percentage: rawPercentage,
+    timeLeft: rawTimeLeft,
+    startedAt,
+    durationMs,
+  } = useProgressBar(
     roundDuration,
     roundStartedAtMs,
     [
@@ -107,16 +131,11 @@ export default function GameScreen() {
       ...(rtBoardRevealPct != null ? [rtBoardRevealPct] : []),
     ],
   );
-  const shuffledWordObject = useShuffledWord(
-    randomWord,
-    gameMechanics,
-    levelConfig.shuffleIntervalMs,
-    percentage > 0,
-    possibleWords,
-    lastLevelWords,
-    levelsToAdvance,
-    effectiveVolume,
-  );
+  const clockFrozen = isBabel && Date.now() < frozenUntil;
+  const timeLeft = clockFrozen ? Math.min(rawTimeLeft, frozenLeftMs) : rawTimeLeft;
+  const percentage = clockFrozen
+    ? Math.max(0, Math.min(100, (timeLeft / durationMs) * 100))
+    : rawPercentage;
   const {
     inputWord,
     words,
@@ -125,8 +144,45 @@ export default function GameScreen() {
     handleKeyDown,
     markWordGuessed,
     clearInput,
+    unguessWord,
   } = useInputWords(possibleWords);
   const gameEngine = useGameEngine();
+
+  // Calcular estadísticas del nivel usando GameEngine
+  const levelStats = useMemo(() => {
+    return gameEngine.getCurrentLevelStats(
+      possibleWords,
+      correctWords,
+      objectivePct,
+    );
+  }, [possibleWords, correctWords, gameEngine, objectivePct]);
+
+  // BABEL floor: points with the cards, boss, climbing, time by words
+  const babel = useBabelFloor({
+    active: isBabel,
+    // Room players only show the host's floor
+    observer: isPlayer,
+    words,
+    possibleWords,
+    goalPoints: levelStats.goalPoints,
+    timeLeftMs: timeLeft,
+    timeUp: percentage === 0,
+    inputWord,
+    handleKeyDown,
+    clearInput,
+    unguessWord,
+  });
+
+  const shuffledWordObject = useShuffledWord(
+    randomWord,
+    gameMechanics,
+    (isBabel && babel.shuffleMs) || levelConfig.shuffleIntervalMs,
+    percentage > 0,
+    possibleWords,
+    lastLevelWords,
+    levelsToAdvance,
+    effectiveVolume,
+  );
 
   // Host multijugador: los móviles muestran exactamente sus letras
   const isMultiHost = players === "multi" && role === "host";
@@ -142,8 +198,9 @@ export default function GameScreen() {
             mechanics: gameMechanics,
             show_letters_percentage: showLettersPercentage,
             level,
-            difficulty: gameDifficulty,
-            daily_original_difficulty: dailyChallengeOriginalDifficulty,
+            difficulty: dbDifficulty(gameMode.id, gameDifficulty),
+            daily_original_difficulty:
+              gameMode.id === "daily" ? gameDifficulty : null,
             host_plays: hostPlays,
           }
         : null,
@@ -156,7 +213,7 @@ export default function GameScreen() {
       showLettersPercentage,
       level,
       gameDifficulty,
-      dailyChallengeOriginalDifficulty,
+      gameMode.id,
     ],
   );
   // Reenviar también en cuanto alguien (re)conecta
@@ -173,17 +230,24 @@ export default function GameScreen() {
     return () => clearInterval(id);
   }, [board, onlineKeys]);
 
-  // Calcular estadísticas del nivel usando GameEngine
-  const levelStats = useMemo(() => {
-    return gameEngine.getCurrentLevelStats(
-      possibleWords,
-      correctWords,
-      objectivePct,
-    );
-  }, [possibleWords, correctWords, gameEngine, objectivePct]);
+  const { currentPoints, levelPoints, hasReachedGoal } = levelStats;
+  // What the HUD shows: BABEL counts the cards' multipliers (and the boss
+  // its life)
+  const goalPoints = isBabel ? babel.goal : levelStats.goalPoints;
+  const shownPoints = isBabel ? babel.points : currentPoints;
+  const correctWordsPoints = useCallback(() => shownPoints, [shownPoints]);
 
-  const { currentPoints, goalPoints, levelPoints, hasReachedGoal } = levelStats;
-  const correctWordsPoints = useCallback(() => currentPoints, [currentPoints]);
+  // Points of each word (its row shows them): BABEL with the cards
+  const babelCards = useBabelStore((st) => st.cards);
+  const wordPoints = useMemo(() => {
+    const POINTS_PER_LETTER = getLanguageConstants(i18n.language)
+      .POINTS_PER_LETTER as Record<string, number>;
+    const effects = computeEffects(babelCards);
+    return (w: string) =>
+      isBabel
+        ? babelWordPoints(w, POINTS_PER_LETTER, effects)
+        : w.split("").reduce((sum, l) => sum + (POINTS_PER_LETTER[l] ?? 0), 0);
+  }, [isBabel, babelCards, i18n.language]);
 
   const [hasPlayedGoalSound, setHasPlayedGoalSound] = useState(false);
   const [hasPlayedRevealSound, setHasPlayedRevealSound] = useState(false);
@@ -360,6 +424,10 @@ export default function GameScreen() {
     if (players !== "single" || isEndingLevelRef.current) return;
     isEndingLevelRef.current = true;
     hasCalledEndOfLevelRef.current = true;
+    if (isBabel) {
+      finishRun(false);
+      return;
+    }
     if (gameMode.singleRound) {
       useGameStore.setState({ gameTime: Math.floor(timeLeft / 1000) });
     }
@@ -367,6 +435,7 @@ export default function GameScreen() {
   }, [
     surrenderRequest,
     players,
+    isBabel,
     gameMode,
     timeLeft,
     endGameAndSaveScore,
@@ -500,8 +569,10 @@ export default function GameScreen() {
   // Gestión principal de fin de nivel y sonidos
   useEffect(() => {
     // Solo para singleplayer o host: detectar fin de nivel
+    // (BABEL ends its floors itself, see useBabelFloor)
     const shouldHandleEndOfLevel =
-      players === "single" || (players === "multi" && role === "host");
+      !isBabel &&
+      (players === "single" || (players === "multi" && role === "host"));
 
     if (shouldHandleEndOfLevel) {
       const timeEnded = percentage === 0;
@@ -574,6 +645,7 @@ export default function GameScreen() {
     players,
     role,
     gameMode.singleRound,
+    isBabel,
   ]);
 
   return (
@@ -601,6 +673,7 @@ export default function GameScreen() {
           durationMs={durationMs}
           correctWordsPoints={correctWordsPoints}
           goalPoints={goalPoints}
+          babel={isBabel ? babel : undefined}
         />
       ) : (
         <HostGameView
@@ -609,7 +682,6 @@ export default function GameScreen() {
           goalPoints={goalPoints}
           level={level}
           gameDifficulty={gameDifficulty}
-          dailyChallengeOriginalDifficulty={dailyChallengeOriginalDifficulty}
           gameMechanics={gameMechanics}
           shuffledWordObject={shuffledWordObject}
           percentage={percentage}
@@ -621,10 +693,12 @@ export default function GameScreen() {
           players={players as "single" | "multi"}
           inputWord={inputWord}
           handleChange={handleChange}
-          handleKeyDown={handleKeyDown}
+          handleKeyDown={isBabel ? babel.handleKeyDown : handleKeyDown}
           possibleWords={possibleWords}
           correctWords={correctWords}
           volume={volume}
+          babel={isBabel ? babel : undefined}
+          wordPoints={wordPoints}
         />
       )}
     </>

@@ -43,7 +43,6 @@ export function leaveToHome(navigate: NavigateFunction) {
   s.setRoomId(null);
   s.setPlayerId(null);
   s.setPlayers("single");
-  s.setDailyChallengeOriginalDifficulty(null);
   navigate("/", { replace: true });
   s.setMode("start");
 }

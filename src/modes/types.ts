@@ -5,6 +5,7 @@
  */
 import Difficulty from "../types/Difficulty";
 import Mechanics from "../types/Mechanics";
+import type { BabelEffects } from "./babel/cards";
 
 export type GameModeId = "infinite" | "daily" | "babel" | "relampago";
 
@@ -44,6 +45,8 @@ export interface LevelConfig {
 export interface LevelContext {
   language: string;
   difficulty: Difficulty;
+  /** BABEL: the cards' effects */
+  effects?: BabelEffects;
 }
 
 export interface RoundTimeInput {

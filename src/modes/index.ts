@@ -6,6 +6,9 @@ import Difficulty from "../types/Difficulty";
 
 import infiniteMode from "./infinite";
 import dailyMode from "./daily";
+import babelMode from "./babel";
+import { computeEffects } from "./babel/cards";
+import useBabelStore from "../store/useBabelStore";
 import type { GameModeDefinition, GameModeId, LevelConfig } from "./types";
 
 export type * from "./types";
@@ -13,6 +16,7 @@ export type * from "./types";
 const MODES: Partial<Record<GameModeId, GameModeDefinition>> = {
   infinite: infiniteMode,
   daily: dailyMode,
+  babel: babelMode,
 };
 
 /** Modes this version of the app can play (sent when joining a room) */
@@ -24,12 +28,19 @@ export const isGameModeId = (id: unknown): id is GameModeId =>
 export const getMode = (id: GameModeId): GameModeDefinition =>
   MODES[id] ?? infiniteMode;
 
-/** The daily challenge is still chosen as the difficulty "daily" */
+/** A board from an older app may still say difficulty "daily" */
 export const resolveMode = (
   gameMode: GameModeId,
   difficulty: Difficulty,
 ): GameModeDefinition =>
   difficulty === "daily" ? dailyMode : getMode(gameMode);
+
+/** In the database the daily challenge is still the difficulty "daily"
+ *  (rankings and older apps rely on it): the one place that translates */
+export const dbDifficulty = (
+  gameMode: GameModeId,
+  difficulty: Difficulty,
+): Difficulty => (gameMode === "daily" ? "daily" : difficulty);
 
 export const useActiveMode = (): GameModeDefinition => {
   const gameMode = useGameStore((s) => s.gameMode);
@@ -44,8 +55,15 @@ export const useLevelConfig = (levelOverride?: number): LevelConfig => {
   const difficulty = useGameStore((s) => s.gameDifficulty);
   const { i18n } = useTranslation();
   const level = levelOverride ?? storeLevel;
+  // BABEL: the cards change the rules
+  const cards = useBabelStore((s) => s.cards);
+  const effects = useMemo(
+    () => (mode.id === "babel" ? computeEffects(cards) : undefined),
+    [mode.id, cards],
+  );
   return useMemo(
-    () => mode.levelConfig(level, { language: i18n.language, difficulty }),
-    [mode, level, i18n.language, difficulty],
+    () =>
+      mode.levelConfig(level, { language: i18n.language, difficulty, effects }),
+    [mode, level, i18n.language, difficulty, effects],
   );
 };

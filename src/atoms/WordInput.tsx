@@ -19,6 +19,8 @@ interface WordInputProps {
   percentage: number;
   /** Not used any more (the hit sound plays from the word list) */
   volume?: number;
+  /** Instead of "introduce la palabra" */
+  placeholder?: string;
 }
 
 const WordInput = forwardRef<WordInputHandle, WordInputProps>(
@@ -30,6 +32,7 @@ const WordInput = forwardRef<WordInputHandle, WordInputProps>(
       possibleWords,
       correctWords,
       percentage,
+      placeholder,
     },
     ref,
   ) {
@@ -67,7 +70,7 @@ const WordInput = forwardRef<WordInputHandle, WordInputProps>(
       <input
         type="text"
         className={`mx-auto mt-auto ${animateError ? "animate-error" : ""} ${animateSuccess ? "animate-success" : ""} ${animateRepeated ? "animate-repeated" : ""}`}
-        placeholder={t("game.inputWord")}
+        placeholder={placeholder ?? t("game.inputWord")}
         value={inputWord}
         onChange={handleChange}
         onKeyDown={handleKeyDownWithShake}

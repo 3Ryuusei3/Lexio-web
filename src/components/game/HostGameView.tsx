@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { useTranslation } from "react-i18next";
 
 import GameHud from "../../atoms/GameHud";
 import WordInput, { type WordInputHandle } from "../../atoms/WordInput";
@@ -13,6 +14,14 @@ import useMobileLayout from "../../hooks/useMobileLayout";
 import Word from "../../types/Word";
 import Difficulty from "../../types/Difficulty";
 import { RUNNING_OUT_OF_TIME_PERCENTAGE } from "../../constant";
+import {
+  BabelBossRibbon,
+  BabelCaptainStrip,
+  BabelInputActions,
+  BabelInputHint,
+  useBabelNotice,
+} from "../../atoms/BabelFloorBar";
+import type { BabelFloorState } from "../../modes/babel/useBabelFloor";
 
 interface HostGameViewProps {
   words: Word[];
@@ -20,7 +29,6 @@ interface HostGameViewProps {
   goalPoints: number;
   level: number;
   gameDifficulty: Difficulty;
-  dailyChallengeOriginalDifficulty: Difficulty | null;
   gameMechanics: {
     fake: boolean;
     hidden: boolean;
@@ -43,6 +51,10 @@ interface HostGameViewProps {
   possibleWords: string[];
   correctWords: string[];
   volume: number;
+  /** BABEL floor (status bar, boss, climbing, boss effects on the board) */
+  babel?: BabelFloorState;
+  /** Points of a found word (shown on its row) */
+  wordPoints?: (word: string) => number;
 }
 
 export default function HostGameView({
@@ -51,7 +63,6 @@ export default function HostGameView({
   goalPoints,
   level,
   gameDifficulty,
-  dailyChallengeOriginalDifficulty,
   gameMechanics,
   shuffledWordObject,
   percentage,
@@ -67,12 +78,36 @@ export default function HostGameView({
   possibleWords,
   correctWords,
   volume,
+  babel,
+  wordPoints,
 }: HostGameViewProps) {
+  const { t } = useTranslation();
   const wordInputRef = useRef<WordInputHandle>(null);
   const isMobile = useMobileUserAgent();
   // Mobile layout: "back" goes next to the level box (top row); desktop:
   // the panel's top-left corner
   const isMobileLayout = useMobileLayout();
+  useBabelNotice();
+
+  const input = players === "single" && (
+    <WordInput
+      ref={wordInputRef}
+      inputWord={inputWord}
+      handleChange={handleChange}
+      handleKeyDown={handleKeyDown}
+      possibleWords={possibleWords}
+      correctWords={correctWords}
+      percentage={percentage}
+      volume={volume}
+      placeholder={
+        babel?.canClimb
+          ? babel.isBoss
+            ? t("babel.bossKeepGoing")
+            : t(isMobileLayout ? "babel.keepGoingShort" : "babel.keepGoing")
+          : undefined
+      }
+    />
+  );
 
   return (
     <>
@@ -82,13 +117,13 @@ export default function HostGameView({
         goalPoints={goalPoints}
         level={level}
         gameDifficulty={gameDifficulty}
-        dailyChallengeOriginalDifficulty={dailyChallengeOriginalDifficulty}
         timeLeft={timeLeft}
         startedAt={startedAt}
         durationMs={durationMs}
         percentage={percentage}
         RUNNING_OUT_OF_TIME_PERCENTAGE={RUNNING_OUT_OF_TIME_PERCENTAGE}
         SHOW_LETTERS_PERCENTAGE={showLettersPercentage}
+        babel={babel}
         trailing={
           !isMobileLayout ? (
             <>
@@ -98,8 +133,9 @@ export default function HostGameView({
           ) : undefined
         }
       />
+      {babel && players === "multi" && <BabelCaptainStrip />}
       <div
-        className="game__container"
+        className={`game__container ${babel?.isBoss ? "is-boss" : ""} ${babel?.blackout ? "is-blackout" : ""} ${babel?.hideWordLengths ? "is-fog" : ""}`}
         // Mobile: tapping the board must not close the device keyboard
         onMouseDown={
           isMobile
@@ -109,6 +145,7 @@ export default function HostGameView({
             : undefined
         }
       >
+        {babel && <BabelBossRibbon babel={babel} />}
         <div className="game__header">
           <div className="v-section">
             <WarningMessage gameMechanics={gameMechanics} />
@@ -126,18 +163,20 @@ export default function HostGameView({
           percentage={percentage}
           gameMechanics={gameMechanics}
           SHOW_LETTERS_PERCENTAGE={showLettersPercentage}
+          wordPoints={wordPoints}
+          revealedWords={babel?.revealedWords}
+          hintWord={babel?.hintWord}
         />
-        {players === "single" && (
-          <WordInput
-            ref={wordInputRef}
-            inputWord={inputWord}
-            handleChange={handleChange}
-            handleKeyDown={handleKeyDown}
-            possibleWords={possibleWords}
-            correctWords={correctWords}
-            percentage={percentage}
-            volume={volume}
-          />
+        {babel && input ? (
+          <>
+            <div className="babel-input-row">
+              {input}
+              <BabelInputActions babel={babel} showFreeze />
+            </div>
+            {!isMobileLayout && <BabelInputHint babel={babel} />}
+          </>
+        ) : (
+          input
         )}
         {/* Phones: sound in the board's top-right corner */}
         {isMobileLayout && <GameSound className="volume-control--panel" />}

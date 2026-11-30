@@ -11,6 +11,7 @@ interface SegmentedTabsProps<K extends string> {
   onChange: (key: K) => void;
   /** "sm": compact, for filters inside a section (e.g. ranking difficulty) */
   size?: "md" | "sm";
+  className?: string;
 }
 
 /**
@@ -22,10 +23,11 @@ export default function SegmentedTabs<K extends string>({
   active,
   onChange,
   size = "md",
+  className = "",
 }: SegmentedTabsProps<K>) {
   return (
     <div
-      className={`segmented-tabs ${size === "sm" ? "segmented-tabs--sm" : ""}`}
+      className={`segmented-tabs ${size === "sm" ? "segmented-tabs--sm" : ""} ${className}`}
       role="tablist"
     >
       {tabs.map((tab) => (

@@ -30,6 +30,11 @@ const useInputWords = (initialWords: string[]) => {
     setWords(prev => prev.map(w => w.word === target ? { ...w, guessed: true, guessedByName } : w));
   };
 
+  /** BABEL thief boss: a found word is covered again */
+  const unguessWord = (target: string) => {
+    setWords(prev => prev.map(w => w.word === target ? { ...w, guessed: false, guessedByName: undefined } : w));
+  };
+
   const clearInput = () => setInputWord('');
 
   const correctWords = words.filter(w => w.guessed).map(w => w.word);
@@ -42,6 +47,7 @@ const useInputWords = (initialWords: string[]) => {
     handleKeyDown,
     markWordGuessed,
     clearInput,
+    unguessWord,
   };
 };
 
