@@ -85,6 +85,10 @@ interface GameState {
    *  from the host's own player name. Remembered. */
   groupName: string;
   setGroupName: (name: string) => void;
+  /** Account: solo games played as one of its clans (a group on one
+   *  screen); "" = as the player. Remembered. */
+  soloClan: string;
+  setSoloClan: (name: string) => void;
   setVolume: (volume: number) => void;
   currentChallengeNumber: number | null;
   setCurrentChallengeNumber: (num: number | null) => void;
@@ -190,6 +194,8 @@ const useGameStore = create<GameState>()(
       setHostPlays: (hostPlays) => set({ hostPlays }),
       groupName: "",
       setGroupName: (groupName) => set({ groupName }),
+      soloClan: "",
+      setSoloClan: (soloClan) => set({ soloClan }),
       previousRoundsWords: [],
       setPreviousRoundsWords: (words) =>
         set((state) => ({
@@ -244,6 +250,7 @@ const useGameStore = create<GameState>()(
         // Remembered choice; also survives a reload of the host mid-game
         hostPlays: state.hostPlays,
         groupName: state.groupName,
+        soloClan: state.soloClan,
       }),
     },
   ),

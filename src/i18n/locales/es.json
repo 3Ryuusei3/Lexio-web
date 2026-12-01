@@ -213,6 +213,7 @@
     "thisWeek": "TOP SEMANAL",
     "allTime": "TOP TOTAL",
     "noScores": "Aún no hay puntuaciones registradas",
+    "yourClan": "CLAN",
     "you": "TÚ",
     "updateDelay": "El ranking puede tardar en actualizarse",
     "yourBest": "Tu mejor puntuación",
@@ -223,6 +224,7 @@
     "columnScore": "Pts",
     "columnLevel": "Nv.",
     "columnTime": "Tpo",
+    "you": "TÚ",
     "yourGame": "TU PARTIDA",
     "inAllTime": "¡HAS ENTRADO EN EL TOP TOTAL! PUESTO {{rank}}",
     "inWeekly": "¡HAS ENTRADO EN EL TOP SEMANAL! PUESTO {{rank}}",
@@ -1237,6 +1239,7 @@
     "deleteYes": "SÍ, BORRAR"
   },
   "clans": {
+    "playAs": "JUGAR COMO",
     "title": "CLANES",
     "subtitle": "JUGAD JUNTOS CON UN NOMBRE DE GRUPO QUE SOLO ES VUESTRO",
     "yours": "TUS CLANES",

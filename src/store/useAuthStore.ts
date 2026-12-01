@@ -46,7 +46,10 @@ const useAuthStore = create<AuthState>()((set, get) => {
       useClanStore.getState().clear();
       set({ status: "guest", user: null, profile: null });
       // Signed out: the account's name isn't usable as a guest
-      if (wasAccount) useGameStore.getState().setPlayerName("");
+      if (wasAccount) {
+        useGameStore.getState().setPlayerName("");
+        useGameStore.getState().setSoloClan("");
+      }
       return;
     }
     // Saved profile first: no waiting (nor asking for the name) offline

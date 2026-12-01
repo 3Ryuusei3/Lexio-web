@@ -40,6 +40,7 @@ import {
 } from "../../modes/babel/economy";
 import BabelScroll from "../../atoms/BabelScroll";
 import { primeMobileKeyboard } from "../../utils/mobileKeyboard";
+import { soloPlayName } from "../../utils/soloName";
 
 const formatDuration = (ms: number) => {
   const s = Math.round(ms / 1000);
@@ -69,7 +70,7 @@ export default function BabelSummary() {
   const multi = players === "multi";
   const [creating, setCreating] = useState(false);
   // Rooms: the group's name in the ranking
-  const rankedName = multi ? roomName || playerName : playerName;
+  const rankedName = multi ? roomName || playerName : soloPlayName();
   const [tab, setTab] = useState<"score" | "ranking" | "cards">("score");
   const lastLevelWords = useGameStore((s) => s.lastLevelWords);
   const reached = won ? BOSS_FLOOR : floor;

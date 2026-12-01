@@ -19,6 +19,7 @@ import { babelWordPoints, computeEffects } from "../modes/babel/cards";
 import { finishRun } from "../modes/babel/controller";
 
 import { insertScoreWithNextId } from "../services/rooms";
+import { soloPlayName } from "../utils/soloName";
 import { saveDailyChallengeScore } from "../services/dailyChallenge";
 
 import {
@@ -331,7 +332,7 @@ export default function GameScreen() {
         const createdAt = new Date().toISOString();
         const language = i18n.language;
         const { error } = await insertScoreWithNextId(
-          playerName,
+          soloPlayName(),
           finalPoints,
           level,
           gameDifficulty,
@@ -424,7 +425,7 @@ export default function GameScreen() {
             (dailyChallengeInitialTime || 0) - actualTimeRemaining;
 
           saveDailyChallengeScore({
-            name: playerName,
+            name: soloPlayName(),
             score: finalPoints,
             challenge_number: currentChallengeNumber!,
             time_elapsed: timeElapsed,

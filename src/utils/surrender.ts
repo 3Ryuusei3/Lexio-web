@@ -2,6 +2,7 @@ import i18n from "i18next";
 
 import useGameStore from "../store/useGameStore";
 import { insertScoreWithNextId } from "../services/rooms";
+import { soloPlayName } from "./soloName";
 
 /** Solo game in progress (playing, lobby or countdown): it can be given up
  *  and saved to the ranking instead of just abandoned */
@@ -26,7 +27,7 @@ export function surrender() {
     return;
   }
   void insertScoreWithNextId(
-    s.playerName,
+    soloPlayName(),
     s.totalPoints,
     s.level,
     s.gameDifficulty,

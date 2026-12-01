@@ -7,6 +7,8 @@ import useGameStore from "../store/useGameStore";
 
 import GroupSizeChip from "./GroupSizeChip";
 import VerifiedBadge from "./VerifiedBadge";
+import useAuthStore from "../store/useAuthStore";
+import useClanStore from "../store/useClanStore";
 import ClanEmblem from "./ClanEmblem";
 import TopScore from "../types/TopScore";
 import Difficulty from "../types/Difficulty";
@@ -18,6 +20,8 @@ import {
   cachedDifficultyRanking,
   fetchDailyRanking,
   fetchDifficultyRanking,
+  loadClanBadges,
+  type ClanBadge,
 } from "../services/rankingCache";
 import { onScoreAdded } from "../realtime/scoresRealtime";
 
@@ -86,7 +90,9 @@ export default function TopScores({
         : [],
   );
   const [showAllTime, setShowAllTime] = useState(true);
-  const [roomRank, setRoomRank] = useState<RoomRank | null>(null);
+  const [roomRank, setRoomRank] = useState<
+    (RoomRank & { clan?: ClanBadge }) | null
+  >(null);
 
   const isDaily = difficulty === "daily";
   const today = new Date().toLocaleDateString();
@@ -113,7 +119,15 @@ export default function TopScores({
             difficulty,
             currentLanguage,
           );
-          setRoomRank(rankData);
+          const badges = rankData?.clanId
+            ? await loadClanBadges([rankData.clanId])
+            : null;
+          setRoomRank(
+            rankData && {
+              ...rankData,
+              clan: rankData.clanId ? badges?.get(rankData.clanId) : undefined,
+            },
+          );
         }
       }
     } catch (error) {
@@ -177,6 +191,27 @@ export default function TopScores({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [highlightCode, isDaily, roomRank === null]);
 
+  // Start screen / daily (no game just played): every row that is the
+  // player's ("YOU": their account's games, or a guest's with their name)
+  // or one of their clans' ("CLAN")
+  const playerName = useGameStore((st) => st.playerName);
+  const isAccount = useAuthStore((st) => st.status === "account");
+  const myClans = useClanStore((st) => st.clans);
+  const markMine = !ownGame && !highlightCode;
+  const mineKind = (
+    e:
+      | { name?: string; clan?: unknown; verified?: boolean; user_id?: string | null }
+      | undefined,
+  ): "you" | "clan" | null => {
+    if (!markMine || !e?.name) return null;
+    if (e.clan) {
+      return isAccount && myClans?.some((c) => c.name === e.name) ? "clan" : null;
+    }
+    if (e.name !== playerName) return null;
+    const verified = !!(e.verified || e.user_id);
+    return verified === isAccount ? "you" : null;
+  };
+
   // Where the player's own (single player) game landed in each list
   const isOwn = (e: Partial<TopScore> | undefined) =>
     !!ownGame &&
@@ -223,6 +258,8 @@ export default function TopScores({
     !!highlightCode &&
     !currentScores.some((e) => e.code === highlightCode);
   const isEmpty = shownCount === 0 && !(showOwnRank && roomRank);
+  // "YOU" in the mode's colour: infinite yellow, BABEL orange, daily green
+  const youTone = isDaily ? "daily" : mode;
 
   const columnFormat = useMemo(() => {
     if (isDaily) {
@@ -422,23 +459,35 @@ export default function TopScores({
           {Array.from({ length: shownCount }, (_, index) => {
             if (isDaily) {
               const entry = dailyScores[index];
+              const mine = mineKind(entry);
+              const isMine = !!mine;
               return (
                 <div
                   key={index}
-                  className={`ranking__row ${!entry?.name ? "ranking__row--empty" : index < 3 ? `ranking__row--p${index + 1}` : ""}`}
+                  className={`ranking__row ${isMine ? "ranking__row--mine" : ""} ${!entry?.name ? "ranking__row--empty" : index < 3 ? `ranking__row--p${index + 1}` : ""}`}
                 >
                   <span className="ranking__cell ranking__cell--rank">
                     <span className={rankToneClass(index)}>
                       {String(index + 1).padStart(2, "0")}
                     </span>
                   </span>
-                  {entry?.name && entry.user_id ? (
+                  {entry?.name && (isMine || entry.user_id || entry.clan) ? (
                     <span className="ranking__cell ranking__cell--name ranking__cell--group">
                       <span className="ranking__name-text">{entry.name}</span>
-                      <VerifiedBadge className="ranking__verified" />
+                      {entry.clan ? (
+                        <ClanEmblem
+                          emblem={entry.clan.emblem}
+                          color={entry.clan.color}
+                          size="sm"
+                          className="ranking__clan"
+                        />
+                      ) : (
+                        entry.user_id && <VerifiedBadge className="ranking__verified" />
+                      )}
                       {!entry.is_first_attempt && (
                         <span className="daily-retry-badge"> ↻</span>
                       )}
+                      {mine && <YouTag tone={youTone} kind={mine} />}
                     </span>
                   ) : (
                     <span className="ranking__cell ranking__cell--name">
@@ -472,19 +521,21 @@ export default function TopScores({
             };
             // Only the game just played (or the room's), not every row with
             // your name
-            const isMine =
+            const justPlayed =
               (!!highlightCode && entry.code === highlightCode) || isOwn(entry);
+            const mine = justPlayed ? (entry.clan ? "clan" : "you") : mineKind(entry);
+            const isMine = !!mine;
             return (
               <div
                 key={index}
-                className={`ranking__row ${isMine ? "ranking__row--mine" : !entry.name ? "ranking__row--empty" : index < 3 ? `ranking__row--p${index + 1}` : ""}`}
+                className={`ranking__row ${isMine ? "ranking__row--mine" : ""} ${!entry.name ? "ranking__row--empty" : index < 3 ? `ranking__row--p${index + 1}` : ""}`}
               >
                 <span className="ranking__cell ranking__cell--rank">
                   <span className={rankToneClass(index)}>
                     {String(index + 1).padStart(2, "0")}
                   </span>
                 </span>
-                {entry.name && (entry.players !== undefined || entry.verified) ? (
+                {entry.name && (isMine || entry.players !== undefined || entry.verified || entry.clan) ? (
                   <span className="ranking__cell ranking__cell--name ranking__cell--group">
                     <span className="ranking__name-text">{entry.name}</span>
                     {entry.clan && (
@@ -498,8 +549,10 @@ export default function TopScores({
                     {entry.players !== undefined ? (
                       <GroupSizeChip count={entry.players} />
                     ) : (
-                      <VerifiedBadge className="ranking__verified" />
+                      !entry.clan &&
+                      entry.verified && <VerifiedBadge className="ranking__verified" />
                     )}
+                    {mine && <YouTag tone={youTone} kind={mine} />}
                   </span>
                 ) : (
                   <span className="ranking__cell ranking__cell--name">
@@ -538,7 +591,16 @@ export default function TopScores({
                   <span className="ranking__name-text">
                     {roomRank.name || t("topScores.yourGame")}
                   </span>
+                  {roomRank.clan && (
+                    <ClanEmblem
+                      emblem={roomRank.clan.emblem}
+                      color={roomRank.clan.color}
+                      size="sm"
+                      className="ranking__clan"
+                    />
+                  )}
                   <GroupSizeChip count={roomRank.players ?? 0} />
+                  <YouTag tone={youTone} kind={roomRank.clan ? "clan" : "you"} />
                 </span>
                 <span className="ranking__cell ranking__cell--num">
                   {String(roomRank.score).padStart(columnFormat.scoreLen, "0")}
@@ -552,5 +614,16 @@ export default function TopScores({
         </div>
       </div>
     </div>
+  );
+}
+
+/** "YOU" / "CLAN" on the player's rows, in the mode's colour (the row keeps
+ *  its own look: podium, emblem, chips) */
+function YouTag({ tone, kind }: { tone: string; kind: "you" | "clan" }) {
+  const { t } = useTranslation();
+  return (
+    <span className={`ranking__you ranking__you--${tone}`}>
+      {t(kind === "clan" ? "topScores.yourClan" : "topScores.you")}
+    </span>
   );
 }

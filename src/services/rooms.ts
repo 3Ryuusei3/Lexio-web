@@ -89,6 +89,7 @@ interface RoomRankRow {
   level: number;
   rounds: number | null;
   player_count?: number | null;
+  clan_id?: string | null;
 }
 
 export interface RoomRank {
@@ -99,6 +100,8 @@ export interface RoomRank {
   level: number;
   /** How many played (null: not saved) */
   players: number | null;
+  /** Clan room */
+  clanId?: string | null;
 }
 
 /**
@@ -121,7 +124,9 @@ export async function getRoomRank(
       .not("score", "is", null)
       .returns<RoomRankRow>()
       .maybeSingle();
-  let { data: room, error } = await roomQuery("name, score, level, rounds, player_count");
+  let { data: room, error } = await roomQuery(
+    "name, score, level, rounds, player_count, clan_id",
+  );
   if (missingColumn(error)) ({ data: room, error } = await roomQuery("name, score, level, rounds"));
   if (error || !room) return { data: null, error };
 
@@ -150,6 +155,7 @@ export async function getRoomRank(
       score,
       level,
       players: (room as { player_count?: number | null }).player_count ?? null,
+      clanId: (room as { clan_id?: string | null }).clan_id ?? null,
     },
     error: null,
   };

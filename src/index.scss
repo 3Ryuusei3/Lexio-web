@@ -1490,13 +1490,6 @@ main {
     }
   }
 
-  // This multiplayer game in the global ranking (rows are display: contents,
-  // so the cells carry the colour)
-  .ranking__row--mine > .ranking__cell,
-  .ranking__row--mine > .ranking__cell > span {
-    color: var(--clr-win) !important;
-    text-shadow: 0 var(--text-shadow-position) 0 var(--clr-win-highlight);
-  }
 
   // "···" between the top 10 and this game's own position
   .ranking__row--gap > .ranking__cell {
@@ -4477,14 +4470,22 @@ html:not(.mobile) .lost-summary {
 .ranking .ranking__row--gap {
   display: contents;
 }
-.ranking .ranking__row.ranking__row--mine {
-  background: var(--clr-still);
+// The player's row keeps its look (podium, emblem, chips): only a "YOU" tag
+// in the mode's colour
+.ranking__you {
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 0.2em 0.5em;
+  font-size: 0.72em;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: var(--clr-ink) !important;
+  text-shadow: none !important;
+  background: var(--clr-accent-primary);
+  border-radius: 999px;
 
-  > .ranking__cell,
-  > .ranking__cell > span {
-    color: var(--clr-ink) !important;
-    text-shadow: none !important;
-  }
+  &--babel { background: var(--clr-babel); }
+  &--daily { background: var(--clr-still); }
 }
 .ranking .ranking__row.ranking__row--empty {
   background: transparent;
@@ -7684,11 +7685,7 @@ html:not(.mobile) .game__container--home:has(.home__container--modes) > .h-secti
     order: 4;
     color: var(--clr-accent-primary);
   }
-  .ranking__row--mine .ranking__cell--level,
-  .ranking__row--mine .ranking__cell--score {
-    color: var(--clr-ink);
-  }
-  .ranking__row:not(.ranking__row--mine) .ranking__cell--name {
+  .ranking__row .ranking__cell--name {
     color: var(--clr-cream);
   }
   // Podium: a stripe of its metal on the left, over its tint (the sheen,
@@ -8014,9 +8011,6 @@ html:not(.mobile) .game__container .wordlist:not(.wordlist--names) .letter {
     height: 1.1em;
   }
 }
-.ranking__row--mine .group-size-chip {
-  border-color: currentColor;
-}
 
 // Clan emblem picker: every emblem as a dark tile with the drawing in the
 // clan's colour; the chosen one is a sticker of that colour. Scrolls.
@@ -8101,6 +8095,26 @@ html:not(.mobile) .game__container .wordlist:not(.wordlist--names) .letter {
   height: 1.15em;
   border-width: 0.1rem;
   box-shadow: none;
+}
+
+// Start screen, solo: play as oneself or as one of the account's clans
+.play-as {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+  width: 100%;
+  margin-top: 0.75rem;
+
+  &__label {
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    color: var(--clr-muted);
+  }
+  .play-as__me.verified-badge {
+    margin-left: 0.125rem;
+  }
 }
 
 // Rankings: games played with an account

@@ -19,6 +19,9 @@ export interface DailyChallengeRankingEntry {
   is_first_attempt: boolean;
   /** Played with an account (check mark); absent from the old RPC */
   user_id?: string | null;
+  /** Played as a clan (one screen): its emblem */
+  clan_id?: string | null;
+  clan?: { emblem: string; color: string };
 }
 
 export default DailyChallenge;

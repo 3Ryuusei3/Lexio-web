@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
@@ -39,6 +39,7 @@ import { startBabelRun } from "../modes/babel/controller";
 import { isValidPlayerName } from "../utils";
 import ModePicker, { ModeHeader } from "../atoms/ModePicker";
 import GroupNameModal from "../atoms/GroupNameModal";
+import PlayAsPicker from "../atoms/PlayAsPicker";
 import useClanStore from "../store/useClanStore";
 
 /** Modes that can be played in a room */
@@ -158,6 +159,16 @@ export default function GameStart() {
       loadDailyChallenge();
     }
   }, [isDailyChallengeSelected, dailyChallenge, loadingChallenge, loadDailyChallenge]);
+
+  // Playing as a clan (or back as oneself): has that name played today?
+  const soloClan = useGameStore((s) => s.soloClan);
+  const soloClanSeen = useRef(soloClan);
+  useEffect(() => {
+    if (soloClanSeen.current === soloClan) return;
+    soloClanSeen.current = soloClan;
+    if (dailyChallenge) void loadDailyChallenge();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [soloClan]);
 
   const activeMode = useActiveMode();
   useSetMechanics(gameMechanics, level, activeMode.generatesMechanics);
@@ -536,6 +547,7 @@ export default function GameStart() {
                       onDifficultyChange={handleDifficultyChange}
                     />
                   )}
+                  <PlayAsPicker />
                 </div>
                 <div
                   className={`mode-panel ${startMode === "multi" ? "is-active" : ""}`}

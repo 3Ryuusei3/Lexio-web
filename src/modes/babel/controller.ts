@@ -3,6 +3,7 @@
  * → boss (10) → end. Moves both stores (the game's and the run's) and the
  * screen. Screens call these functions; they hold no rules themselves.
  */
+import { soloPlayName } from "../../utils/soloName";
 import i18n from "i18next";
 
 import useGameStore from "../../store/useGameStore";
@@ -773,7 +774,7 @@ export const finishRun = (won: boolean) => {
     difficulty: game.gameDifficulty,
     language: i18n.language,
     // Rooms: the group's name (or the host's, with a main screen)
-    name: room ? rt.room?.name || game.playerName : game.playerName,
+    name: room ? rt.room?.name || game.playerName : soloPlayName(),
     players: room ? "multi" : "single",
     score: score.total,
     level: reached,

@@ -32,6 +32,7 @@ import { showToast } from "../atoms/Toast";
 import { saveRoomSession } from "../realtime/roomSession";
 import { countLetters, canFormWord } from "../utils";
 import { playSound } from "../utils/sound";
+import { soloPlayName } from "../utils/soloName";
 
 export default function GameLost() {
   const { t } = useTranslation();
@@ -297,7 +298,7 @@ export default function GameLost() {
       hasTooltip
       difficulty={gameDifficulty}
       ownGame={
-        isMulti ? undefined : { name: playerName, score: totalPoints, level }
+        isMulti ? undefined : { name: soloPlayName(), score: totalPoints, level }
       }
       onOwnPlacement={isMulti ? undefined : setPlacement}
     />

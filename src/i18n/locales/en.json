@@ -213,6 +213,7 @@
     "thisWeek": "WEEKLY TOP",
     "allTime": "ALL TIME TOP",
     "noScores": "No scores recorded yet",
+    "yourClan": "CLAN",
     "you": "YOU",
     "updateDelay": "Rankings may take time to update",
     "yourBest": "Your best score",
@@ -223,6 +224,7 @@
     "columnScore": "Pts",
     "columnLevel": "Lvl",
     "columnTime": "Time",
+    "you": "YOU",
     "yourGame": "YOUR GAME",
     "inAllTime": "YOU MADE THE ALL-TIME TOP! PLACE {{rank}}",
     "inWeekly": "YOU MADE THIS WEEK'S TOP! PLACE {{rank}}",
@@ -1252,6 +1254,7 @@
     "deleteYes": "YES, DELETE"
   },
   "clans": {
+    "playAs": "PLAY AS",
     "title": "CLANS",
     "subtitle": "PLAY TOGETHER UNDER A GROUP NAME THAT'S ONLY YOURS",
     "yours": "YOUR CLANS",

@@ -4,6 +4,7 @@ import {
   checkIfAlreadyPlayed,
 } from "../services/dailyChallenge";
 import useGameStore from "../store/useGameStore";
+import { soloPlayName } from "../utils/soloName";
 import DailyChallenge from "../types/DailyChallenge";
 
 export default function useDailyChallenge() {
@@ -17,7 +18,6 @@ export default function useDailyChallenge() {
   const [playedCheck, setPlayedCheck] = useState<boolean | null>(null);
 
   const {
-    playerName,
     setPlayers,
     setGameDifficulty,
     setGameMode,
@@ -37,6 +37,8 @@ export default function useDailyChallenge() {
   const loadDailyChallenge = async () => {
     setLoading(true);
     setError(null);
+    // Unknown again until the answer (the name may have changed)
+    setPlayedCheck(null);
 
     try {
       const { data, error: err } = await getDailyChallenge();
@@ -48,10 +50,9 @@ export default function useDailyChallenge() {
 
       setDailyChallenge(data);
 
+      const name = soloPlayName();
       setPlayedCheck(
-        playerName
-          ? await checkIfAlreadyPlayed(playerName, data.challenge_number)
-          : false,
+        name ? await checkIfAlreadyPlayed(name, data.challenge_number) : false,
       );
     } catch (err) {
       setError("Error cargando reto diario");

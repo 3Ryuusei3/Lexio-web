@@ -76,24 +76,23 @@ const mapScores = (
     score: item.score,
     level: item.level,
     created_at: item.created_at,
+    // A clan's game (room or one screen): its emblem
+    ...(item.clan_id && clans.has(item.clan_id)
+      ? { clan: clans.get(item.clan_id) }
+      : {}),
     ...(item.players === "multi"
-      ? {
-          players: groupSize(item),
-          ...(item.clan_id && clans.has(item.clan_id)
-            ? { clan: clans.get(item.clan_id) }
-            : {}),
-        }
+      ? { players: groupSize(item) }
       : item.user_id
         ? { verified: true }
         : {}),
   }));
 
-type ClanBadge = { emblem: string; color: string };
+export type ClanBadge = { emblem: string; color: string };
 const clanBadges = new Map<string, ClanBadge>();
 
 /** Emblem and colour of the clans in a ranking (one request for the ones not
  *  seen yet; a clan that changes its emblem shows it after a reload) */
-async function loadClanBadges(
+export async function loadClanBadges(
   ids: (string | null | undefined)[],
 ): Promise<Map<string, ClanBadge>> {
   const missing = [...new Set(ids.filter((id): id is string => !!id))].filter(
@@ -187,7 +186,10 @@ export function fetchDailyRanking(
   return once(key, async () => {
     const { data, error } = await getDailyChallengeRanking(challengeNumber);
     if (error) throw error;
-    const value = data ?? [];
+    const clans = await loadClanBadges((data ?? []).map((e) => e.clan_id));
+    const value = (data ?? []).map((e) =>
+      e.clan_id && clans.has(e.clan_id) ? { ...e, clan: clans.get(e.clan_id) } : e,
+    );
     write(key, value);
     return value;
   });
