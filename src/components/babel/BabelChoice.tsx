@@ -48,11 +48,15 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
   const myId = useGameStore((s) => s.playerId);
   const myVote = myId !== null ? votes[String(myId)] : undefined;
   const [now, setNow] = useState(Date.now());
+  // Only the moment the vote can be closed matters: one timer, not a tick
   useEffect(() => {
     if (!multi) return;
-    const id = setInterval(() => setNow(Date.now()), 250);
-    return () => clearInterval(id);
-  }, [multi]);
+    setNow(Date.now());
+    const wait = voteEndsAt - Date.now();
+    if (wait <= 0) return;
+    const id = setTimeout(() => setNow(Date.now()), wait + 20);
+    return () => clearTimeout(id);
+  }, [multi, voteEndsAt]);
   // No countdown: it closes when everyone voted; after a while the captain
   // (or the host) can close it with the votes there are
   // (who's in the room: read here so the count follows it)

@@ -249,14 +249,18 @@ const useShuffledWord = (
       setShuffledWordObject(letterObject);
 
       // Mute shuffle for players in multiplayer
-      const audio = new Audio(shuffleSound);
       const { players, role } = useGameStore.getState();
       const effectiveVol =
         players === "multi" && role === "player" ? 0 : volumeRef.current;
-      audio.volume = effectiveVol;
-      if (effectiveVol > 0) playSound(audio);
+      if (effectiveVol > 0) {
+        // One element for the whole board (not a new one every shuffle)
+        audio ??= new Audio(shuffleSound);
+        audio.volume = effectiveVol;
+        playSound(audio);
+      }
     };
 
+    let audio: HTMLAudioElement | null = null;
     preloadSound(shuffleSound);
     const interval = setInterval(shuffleAndAddLetter, intervalTime);
     return () => clearInterval(interval);

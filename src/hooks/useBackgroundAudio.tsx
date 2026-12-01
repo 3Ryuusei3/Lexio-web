@@ -28,8 +28,17 @@ const useBackgroundAudio = (volume: number = 0.5) => {
     };
     document.addEventListener('click', unlock);
 
+    // Phone locked / app in the background: stop the music (with the iOS
+    // "playback" session it would keep playing and draining the battery)
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') audio.pause();
+      else if (unlockedRef.current && isSoundOn()) audio.play().catch(() => {});
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
     return () => {
       document.removeEventListener('click', unlock);
+      document.removeEventListener('visibilitychange', onVisibility);
       audio.pause();
       audio.currentTime = 0;
     };

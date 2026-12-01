@@ -19,23 +19,11 @@ const useCountdown = (durationSec: number = COUNTDOWN, startedAtMs?: number) => 
     else startedAtRef.current = Date.now();
   }, [startedAtMs, durationSec]);
 
+  // The screen only shows whole seconds (the ring animates in CSS), so a
+  // light tick is enough: no 60 fps re-render loop (battery on phones)
   useEffect(() => {
-    let rafId: number | null = null;
-    let intervalId: ReturnType<typeof setInterval> | null = null;
-
-    const tick = () => setNow(Date.now());
-
-    intervalId = setInterval(tick, 200);
-    const loop = () => {
-      tick();
-      rafId = window.requestAnimationFrame(loop);
-    };
-    rafId = window.requestAnimationFrame(loop);
-
-    return () => {
-      if (intervalId) clearInterval(intervalId);
-      if (rafId) cancelAnimationFrame(rafId);
-    };
+    const id = setInterval(() => setNow(Date.now()), 100);
+    return () => clearInterval(id);
   }, []);
 
   const endAt = startedAtRef.current + durationMsRef.current;

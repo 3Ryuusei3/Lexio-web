@@ -39,7 +39,33 @@ function getContext(): AudioContext | null {
   return context;
 }
 
-// Browsers start audio "suspended" until a tap / key: wake it up then.
+/*
+ * Battery: a running AudioContext keeps the phone's audio hardware awake
+ * (rendering silence) even when nothing plays. So it only runs while a sound
+ * is playing and is suspended a few seconds after the last one ends, when
+ * the page goes to the background, and it is never woken with the sound off.
+ */
+const IDLE_MS = 4000;
+let playing = 0;
+let idleTimer: ReturnType<typeof setTimeout> | null = null;
+
+function scheduleSuspend() {
+  if (idleTimer) clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => {
+    idleTimer = null;
+    if (playing === 0 && context?.state === "running") {
+      void context.suspend().catch(() => {});
+    }
+  }, IDLE_MS);
+}
+
+function resumeContext(ctx: AudioContext) {
+  if (ctx.state !== "running") void ctx.resume().catch(() => {});
+  scheduleSuspend();
+}
+
+// Browsers start audio "suspended" until a tap / key: wake it up then
+// (a resume inside a gesture is what unlocks it on iOS).
 // iOS: play like media (as the <audio> music does), not muted by the
 // silent switch only for the effects.
 if (typeof window !== "undefined") {
@@ -50,12 +76,18 @@ if (typeof window !== "undefined") {
     /* not supported */
   }
   const wake = () => {
+    if (!isSoundOn()) return;
     const ctx = getContext();
-    if (ctx && ctx.state !== "running") void ctx.resume().catch(() => {});
+    if (ctx) resumeContext(ctx);
   };
   for (const ev of ["pointerdown", "keydown", "touchend"]) {
     window.addEventListener(ev, wake, { capture: true, passive: true });
   }
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden" && context?.state === "running") {
+      void context.suspend().catch(() => {});
+    }
+  });
 }
 
 // Same key for "/assets/hit.mp3" and its full URL (audio.src is absolute)
@@ -69,6 +101,9 @@ const keyOf = (src: string) => {
 
 /** Decodes a sound in advance so its first play is already instant */
 export function preloadSound(url: string) {
+  // Sound off: no AudioContext at all (the first play after turning it on
+  // uses the <audio> element and loads the sound then)
+  if (!isSoundOn()) return;
   const src = keyOf(url);
   const ctx = getContext();
   if (!ctx || buffers.has(src) || loading.has(src)) return;
@@ -97,9 +132,14 @@ export function playSound(audio: HTMLAudioElement | null | undefined) {
   if (ctx && src) {
     const buffer = buffers.get(src);
     if (buffer) {
-      if (ctx.state !== "running") void ctx.resume().catch(() => {});
+      resumeContext(ctx);
       const source = ctx.createBufferSource();
       source.buffer = buffer;
+      playing++;
+      source.onended = () => {
+        playing = Math.max(0, playing - 1);
+        scheduleSuspend();
+      };
       const gain = ctx.createGain();
       gain.gain.value = Math.max(0, Math.min(1, audio.volume));
       source.connect(gain).connect(ctx.destination);
