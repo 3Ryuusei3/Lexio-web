@@ -65,7 +65,8 @@ const useProgressBar = (
   }, [startedAtMs, durationMs, checkpointsKey]);
 
   const startedAt = startedAtRef.current;
-  const timeLeft = Math.max(0, startedAt + durationMs - now);
+  // (before it starts — the round's intro — it shows the whole time)
+  const timeLeft = Math.min(durationMs, Math.max(0, startedAt + durationMs - now));
   const percentage = Math.max(0, Math.min(100, (timeLeft / durationMs) * 100 || 0));
 
   return { timeLeft, percentage, startedAt, durationMs };

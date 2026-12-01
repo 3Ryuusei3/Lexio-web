@@ -295,6 +295,8 @@ export default function PlayerGameView({
                   percentage={percentage}
                   gameMechanics={board.mechanics}
                   SHOW_LETTERS_PERCENTAGE={board.show_letters_percentage}
+              goldVowels={babel?.look.goldVowels}
+              tangled={babel?.look.tangled}
                 />
               </>
             ) : (
@@ -312,6 +314,9 @@ export default function PlayerGameView({
             revealedWords={babel?.revealedWords}
             hintWord={babel?.hintWord}
             hintLetters={babel?.hintLetters}
+            minScoringLength={babel?.look.minScoringLength}
+            bonusShort={babel?.look.bonusShort}
+            bonusLong={babel?.look.bonusLong}
           />
         )}
         <div className="h-section gap-xs player-actions">

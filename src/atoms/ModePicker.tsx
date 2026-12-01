@@ -1,6 +1,8 @@
 import { useTranslation } from "react-i18next";
 
 import type { GameModeId } from "../modes/types";
+import userIcon from "./../assets/user.svg";
+import usersIcon from "./../assets/users.svg";
 
 const stroke = {
   fill: "none",
@@ -44,6 +46,8 @@ const MODE_TAGS: Partial<Record<GameModeId, ("solo" | "room")[]>> = {
   babel: ["solo", "room"],
   daily: ["solo"],
 };
+/** Each tag's icon (same as the solo / room selector) */
+const TAG_ICON = { solo: userIcon, room: usersIcon };
 /** New modes: a "¡nuevo!" sticker on the tile's corner */
 const NEW_MODES: GameModeId[] = ["babel"];
 
@@ -87,6 +91,14 @@ export default function ModePicker({ onPick, dailyPlayed }: Props) {
                     key={tag}
                     className={`mode-tile__tag mode-tile__tag--${tag}`}
                   >
+                    {/* Quoted url(): inlined SVGs carry quotes and spaces */}
+                    <span
+                      className="mode-tile__tag-icon"
+                      style={
+                        { "--icon": `url("${TAG_ICON[tag]}")` } as React.CSSProperties
+                      }
+                      aria-hidden="true"
+                    />
                     {t(`home.tags.${tag}`)}
                   </span>
                 ))}

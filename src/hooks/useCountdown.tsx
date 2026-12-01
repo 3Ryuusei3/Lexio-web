@@ -46,9 +46,10 @@ const useCountdown = (durationSec: number = COUNTDOWN, startedAtMs?: number) => 
     if (secondsLeft <= 0 && !roomCode && !finishedRef.current) {
       finishedRef.current = true;
       if (finishTimeoutRef.current) clearTimeout(finishTimeoutRef.current);
+      // "¡YA!" stays a moment (then the letters drop in, see SelectedWord)
       finishTimeoutRef.current = setTimeout(() => {
         setMode('game');
-      }, 450);
+      }, 900);
     }
     return () => {
       if (finishTimeoutRef.current) {

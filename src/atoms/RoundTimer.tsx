@@ -18,6 +18,8 @@ interface RoundTimerProps {
   frozen?: boolean;
   /** BABEL Reloj roto: only the ring, no seconds */
   hideSeconds?: boolean;
+  /** Every word found: the clock stops where it was */
+  stopped?: boolean;
 }
 
 const R = 44;
@@ -37,6 +39,7 @@ export default function RoundTimer({
   clickLabel,
   frozen = false,
   hideSeconds = false,
+  stopped = false,
 }: RoundTimerProps) {
   const { t } = useTranslation();
   const seconds = Math.max(0, Math.ceil(timeLeft / 1000));
@@ -50,12 +53,12 @@ export default function RoundTimer({
 
   // Last 10 seconds: a beat every second (the key restarts the animation)
   // and a warning under the clock
-  const urgent = !frozen && seconds > 0 && seconds <= 10;
+  const urgent = !frozen && !stopped && seconds > 0 && seconds <= 10;
 
   return (
     <div
       data-fx-target="clock"
-      className={`round-timer round-timer--${tone} ${urgent ? "round-timer--urgent" : ""} ${frozen ? "round-timer--frozen" : ""} ${onClick ? "round-timer--button" : ""}`}
+      className={`round-timer round-timer--${tone} ${urgent ? "round-timer--urgent" : ""} ${frozen ? "round-timer--frozen" : ""} ${stopped ? "round-timer--stopped" : ""} ${onClick ? "round-timer--button" : ""}`}
       role={onClick ? "button" : "timer"}
       aria-label={
         onClick && clickLabel
@@ -80,7 +83,7 @@ export default function RoundTimer({
       <div className="round-timer__beat" key={urgent ? seconds : "calm"}>
       <svg className="round-timer__ring" viewBox="0 0 100 100" aria-hidden="true">
         <circle className="round-timer__track" cx="50" cy="50" r={R} />
-        {frozen ? (
+        {frozen || stopped ? (
           // Stopped: the ring stays where it was
           <circle
             className="round-timer__fill is-frozen"

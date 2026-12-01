@@ -21,6 +21,11 @@ interface WordListProps {
   hintWord?: string | null;
   /** How many of its first letters (Pista mejorada: 2) */
   hintLetters?: number;
+  /** BABEL cards: words under this length score nothing (Lengua larga);
+   *  4-letter / 6+ words worth more (Cortitas / Larguísimas) */
+  minScoringLength?: number;
+  bonusShort?: boolean;
+  bonusLong?: boolean;
 }
 
 export default function WordList({
@@ -33,6 +38,9 @@ export default function WordList({
   revealedWords,
   hintWord,
   hintLetters = 1,
+  minScoringLength = 0,
+  bonusShort = false,
+  bonusLong = false,
 }: WordListProps) {
   const { players, role, volume, hostPlays } = useGameStore();
   const prevGuessedCountRef = useRef<number>(0);
@@ -112,6 +120,11 @@ export default function WordList({
             wordObj.guessedByName !== playerName
               ? "word--other"
               : ""
+          } ${wordObj.word.length < minScoringLength ? "word--noscore" : ""} ${
+            (bonusShort && wordObj.word.length === 4) ||
+            (bonusLong && wordObj.word.length >= 6)
+              ? "word--bonus"
+              : ""
           } ${wordObj.stolen ? "word--stolen" : ""} ${
             back.includes(wordObj.word) ? "word--back" : ""
           }`}
@@ -134,6 +147,8 @@ export default function WordList({
             {wordObj.word.split("").map((letter, letterIndex) => (
               <span
                 key={`${index}-${wordObj.word}-${letter}-${letterIndex}`}
+                // (found: the letters turn one after another)
+                style={{ "--li": letterIndex } as React.CSSProperties}
                 className={`letter ${
                   !wordObj.guessed &&
                   (revealedWords?.includes(wordObj.word) ||

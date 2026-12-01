@@ -154,6 +154,8 @@ export default function HostGameView({
               percentage={percentage}
               gameMechanics={gameMechanics}
               SHOW_LETTERS_PERCENTAGE={showLettersPercentage}
+              goldVowels={babel?.look.goldVowels}
+              tangled={babel?.look.tangled}
             />
           </div>
         </div>
@@ -167,6 +169,9 @@ export default function HostGameView({
           revealedWords={babel?.revealedWords}
           hintWord={babel?.hintWord}
             hintLetters={babel?.hintLetters}
+            minScoringLength={babel?.look.minScoringLength}
+            bonusShort={babel?.look.bonusShort}
+            bonusLong={babel?.look.bonusLong}
         />
         {babel && input ? (
           <>

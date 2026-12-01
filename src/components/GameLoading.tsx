@@ -51,19 +51,26 @@ export default function GameLoading() {
   useEffect(() => {
     if (!countdownDone || players !== "multi" || !roomCode) return;
 
-    if (role === "host") {
-      // El host pasa la sala a 'game' (con reintentos si falla la red)
-      void withRetry(() => advanceRoomToGame(roomCode)).then(() =>
-        roomRealtime.resync(),
-      );
-    }
+    // "¡YA!" stays a moment for everyone before the game
+    const hostTimer =
+      role === "host"
+        ? setTimeout(() => {
+            // El host pasa la sala a 'game' (con reintentos si falla la red)
+            void withRetry(() => advanceRoomToGame(roomCode)).then(() =>
+              roomRealtime.resync(),
+            );
+          }, 600)
+        : null;
 
     // Si el evento 'game' no llega, lo preguntamos al servidor.
     // (useRoomSync cambia de pantalla en cuanto el estado sea 'game')
     const interval = setInterval(() => {
       void roomRealtime.resync();
     }, 1500);
-    return () => clearInterval(interval);
+    return () => {
+      clearInterval(interval);
+      if (hostTimer) clearTimeout(hostTimer);
+    };
   }, [countdownDone, players, role, roomCode]);
 
   useEffect(() => {

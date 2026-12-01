@@ -107,11 +107,6 @@ export function BabelInputActions({
   return (
     <>
       <BabelWaitLock until={babel.cooldownUntil} />
-      {/* Phones: one button for the items (a sheet on top, over the
-          keyboard), so the input keeps its room */}
-      {showFreeze && isMobile && (
-        <BabelItemsButton onFreeze={babel.freeze} onReveal={babel.reveal} />
-      )}
       {showFreeze && !isMobile && babel.freezes > 0 && (
         <button
           type="button"
@@ -155,6 +150,11 @@ export function BabelInputActions({
             ? `★ ${t("babel.bossFinish")}`
             : `▲ ${t("babel.climbShort", { floor: Math.min(FLOORS, floor + 1) })}`}
         </button>
+      )}
+      {/* Phones: one button for the items (a sheet on top, over the
+          keyboard), so the input keeps its room; right of "subir" */}
+      {showFreeze && isMobile && (
+        <BabelItemsButton onFreeze={babel.freeze} onReveal={babel.reveal} />
       )}
     </>
   );

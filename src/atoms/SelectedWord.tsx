@@ -11,6 +11,10 @@ interface SelectedWordProps {
   percentage: number;
   gameMechanics: Mechanics;
   SHOW_LETTERS_PERCENTAGE: number;
+  /** BABEL Vocales de oro: the vowels' tiles in gold */
+  goldVowels?: boolean;
+  /** BABEL Estático: the letters never move, every tile tangled */
+  tangled?: boolean;
 }
 
 export default function SelectedWord({
@@ -18,6 +22,8 @@ export default function SelectedWord({
   percentage,
   gameMechanics,
   SHOW_LETTERS_PERCENTAGE,
+  goldVowels = false,
+  tangled = false,
 }: SelectedWordProps) {
   const { i18n } = useTranslation();
   const { POINTS_PER_LETTER } = getLanguageConstants(i18n.language);
@@ -48,8 +54,12 @@ export default function SelectedWord({
       classes.push("common");
     }
 
-    if (letter.isStill && gameMechanics.still) {
+    if ((letter.isStill && gameMechanics.still) || (tangled && !letter.isFake)) {
       classes.push("still");
+    }
+
+    if (goldVowels && "aeiouáéíóú".includes(letter.letter) && !letter.isFake) {
+      classes.push("gold-vowel");
     }
 
     // Dark and hidden letters are never mirrored (they already hide the
@@ -134,6 +144,32 @@ export default function SelectedWord({
       order += 1;
     });
     lastLeft.current = now;
+  }, [tiles]);
+
+  // The round's intro (before the clock runs): the tiles drop into place
+  // one after another, the first time the board shows
+  const introDone = useRef(false);
+  useLayoutEffect(() => {
+    if (introDone.current || tiles.length === 0) return;
+    introDone.current = true;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    let i = 0;
+    tileRefs.current.forEach((el) => {
+      el.animate?.(
+        [
+          { translate: "0 -160%", scale: "0.6", opacity: 0 },
+          { translate: "0 12%", scale: "1.06 0.92", opacity: 1, offset: 0.7 },
+          { translate: "0 0", scale: "1", opacity: 1 },
+        ],
+        {
+          duration: 520,
+          delay: 120 + i * 85,
+          easing: "cubic-bezier(0.3, 0, 0.3, 1)",
+          fill: "backwards",
+        },
+      );
+      i += 1;
+    });
   }, [tiles]);
 
   return (

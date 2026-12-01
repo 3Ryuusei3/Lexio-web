@@ -177,7 +177,8 @@
     "secondsLeft_other": "{{count}} seconds left",
     "goalReached": "GOAL REACHED!",
     "wordMeaningHint": "TAP A WORD TO SEE ITS MEANING. IF IT DOESN'T SHOW UP, TRY IT WITH ACCENTS",
-    "lastSecondsWarning": "LAST SECONDS!"
+    "lastSecondsWarning": "LAST SECONDS!",
+    "timeUp": "TIME'S UP!"
   },
   "howToPlay": {
     "title": "HOW TO PLAY?",
@@ -400,7 +401,25 @@
     "retryNote": "YOU ALREADY PLAYED THIS CHALLENGE TODAY",
     "todayChallenge": "DAILY CHALLENGE",
     "challengeNumber": "CHALLENGE #{{number}}",
-    "description": "A NEW CHALLENGE EVERY DAY!"
+    "description": "A NEW CHALLENGE EVERY DAY!",
+    "info": {
+      "difficulty": "DIFFICULTY",
+      "loading": "LOADING…",
+      "letters": "LETTERS",
+      "words": "WORDS",
+      "time": "TIME",
+      "challenges": "TODAY'S CHALLENGES",
+      "noChallenges": "NONE: JUST YOU AND THE LETTERS",
+      "oneRound": "ONE ROUND · THE SAME FOR EVERYONE",
+      "played": "ALREADY PLAYED TODAY: YOU'LL SHOW WITH ↻ IN THE RANKING",
+      "desc": {
+        "fake": "ONE LETTER IS EXTRA: IT FITS NO WORD",
+        "hidden": "ONE LETTER IS HIDDEN, BUT YOU CAN USE IT",
+        "dark": "ONE LETTER IS COVERED AND MOVES ON EACH SHUFFLE",
+        "still": "ONE LETTER STAYS PUT WHEN SHUFFLING",
+        "first": "FOUND WORDS ONLY SHOW THEIR FIRST LETTER"
+      }
+    }
   },
   "wordFeedback": {
     "buttonText": "MISSING A WORD?",

@@ -38,6 +38,7 @@ import {
   PERFECT_BONUS,
 } from "../../modes/babel/economy";
 import BabelScroll from "../../atoms/BabelScroll";
+import { primeMobileKeyboard } from "../../utils/mobileKeyboard";
 
 const formatDuration = (ms: number) => {
   const s = Math.round(ms / 1000);
@@ -231,7 +232,11 @@ export default function BabelSummary() {
         <button
           type="button"
           className="btn btn--babel"
-          onClick={startBabelRun}
+          onClick={() => {
+            // This tap opens the keyboard for floor 1 (phones)
+            primeMobileKeyboard();
+            startBabelRun();
+          }}
         >
           {t("babel.summary.playAgain")}
         </button>

@@ -5,6 +5,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import TopScores from "../atoms/TopScores";
 import HowToPlayModal from "../atoms/HowToPlayModal";
 import DifficultySelector from "../atoms/DifficultySelector";
+import DailyChallengeInfo from "../atoms/DailyChallengeInfo";
 
 import useRandomWords from "../hooks/useRandomWords";
 import useBackgroundAudio from "../hooks/useBackgroundAudio";
@@ -487,14 +488,10 @@ export default function GameStart() {
                   aria-hidden={startMode !== "single"}
                 >
                   {isDailyChallengeSelected ? (
-                    <div className="daily-info score__container--box dark">
-                      <strong>{t("dailyChallenge.button")}</strong>
-                      <span>
-                        {dailyChallenge
-                          ? `${t("dailyChallenge.challengeNumber", { number: dailyChallenge.challenge_number })} · ${t(`difficulties.${dailyChallenge.difficulty}`)}`
-                          : t("difficulties.hints.daily")}
-                      </span>
-                    </div>
+                    <DailyChallengeInfo
+                      challenge={dailyChallenge}
+                      alreadyPlayed={alreadyPlayed}
+                    />
                   ) : (
                     <DifficultySelector
                       gameDifficulty={gameDifficulty}
@@ -597,7 +594,8 @@ export default function GameStart() {
               </div>
               {/* What the selected mode is, right above "empezar" */}
               {/* Alone or creating a room: the same text */}
-              {!joinMode && (
+              {/* Desktop daily challenge: its panel already says it all */}
+              {!joinMode && !(isDailyChallengeSelected && !isMobileUa) && (
                 <p className={`mode-explain mode-explain--${gameMode}`}>
                   {t(`home.explain.${gameMode}`)}
                 </p>

@@ -21,7 +21,13 @@ import { finishRun } from "../modes/babel/controller";
 import { insertScoreWithNextId } from "../services/rooms";
 import { saveDailyChallengeScore } from "../services/dailyChallenge";
 
-import { RUNNING_OUT_OF_TIME_PERCENTAGE, getLanguageConstants } from "../constant";
+import {
+  LAST_WORD_MS,
+  ROUND_INTRO_MS,
+  TIME_UP_MS,
+  RUNNING_OUT_OF_TIME_PERCENTAGE,
+  getLanguageConstants,
+} from "../constant";
 
 import hitSound from "../assets/hit.mp3";
 import goalSound from "../assets/goal.mp3";
@@ -100,18 +106,18 @@ export default function GameScreen() {
   const freezeShiftMs = useBabelStore((st) => (isBabel ? st.freezeShiftMs : 0));
   const frozenUntil = useBabelStore((st) => st.frozenUntil);
   const frozenLeftMs = useBabelStore((st) => st.frozenLeftMs);
-  const [babelStartedAt] = useState(() => Date.now());
+  // The clock starts after the round's intro (the letters dropping in);
+  // rooms: everyone from the server's start, plus the same intro
+  const [mountedAt] = useState(() => Date.now());
   const baseDuration =
     isMulti && rtRound?.duration_seconds ? rtRound.duration_seconds : gameTime;
   const roundDuration = isBabel
     ? Math.max(1, baseDuration + babelBonus)
     : baseDuration;
   const roundStartedAtMs =
-    isBabel && !isMulti
-      ? babelStartedAt + freezeShiftMs
-      : isMulti && rtRound?.started_at
+    (isMulti && rtRound?.started_at
       ? serverIsoToLocalMs(rtRound.started_at, clockOffsetMs) + freezeShiftMs
-      : undefined;
+      : mountedAt + freezeShiftMs) + ROUND_INTRO_MS;
   // The clock only re-renders on whole seconds and when crossing these
   // percentages (bar colour, letter reveal): the bar itself animates in CSS.
   // Players reveal at the host's threshold, which arrives with the board.
@@ -133,10 +139,17 @@ export default function GameScreen() {
     ],
   );
   const clockFrozen = isBabel && Date.now() < frozenUntil;
-  const timeLeft = clockFrozen ? Math.min(rawTimeLeft, frozenLeftMs) : rawTimeLeft;
-  const percentage = clockFrozen
-    ? Math.max(0, Math.min(100, (timeLeft / durationMs) * 100))
-    : rawPercentage;
+  // Every word found: the clock stops there (the last word's animation
+  // plays, then the round ends)
+  const [doneAt, setDoneAt] = useState<number | null>(null);
+  const stoppedLeftMs =
+    doneAt !== null ? Math.min(durationMs, Math.max(0, startedAt + durationMs - doneAt)) : null;
+  const timeLeft =
+    stoppedLeftMs ?? (clockFrozen ? Math.min(rawTimeLeft, frozenLeftMs) : rawTimeLeft);
+  const percentage =
+    stoppedLeftMs !== null || clockFrozen
+      ? Math.max(0, Math.min(100, (timeLeft / durationMs) * 100))
+      : rawPercentage;
   const {
     inputWord,
     words: typedWords,
@@ -167,6 +180,11 @@ export default function GameScreen() {
         : typedCorrectWords,
     [isBabel, stolenWords, typedCorrectWords],
   );
+  const allWordsFound = words.length > 0 && words.every((w) => w.guessed);
+  useEffect(() => {
+    if (allWordsFound && doneAt === null && rawTimeLeft > 0) setDoneAt(Date.now());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [allWordsFound]);
   const gameEngine = useGameEngine();
 
   // Calcular estadísticas del nivel usando GameEngine
@@ -525,6 +543,8 @@ export default function GameScreen() {
     numberOfRounds,
     numberOfPerfectRounds,
   ]);
+  const endOfLevelRef = useRef(handleEndOfLevel);
+  endOfLevelRef.current = handleEndOfLevel;
 
   useEffect(() => {
     if (!hitAudioRef.current) {
@@ -607,7 +627,12 @@ export default function GameScreen() {
           useGameStore.setState({ gameTime: timeRemainingSeconds });
         }
 
-        handleEndOfLevel();
+        // Every word found: the last one's animation first (clock
+        // stopped). Time's up: "¡se acabó!" for a moment
+        setTimeout(
+          () => endOfLevelRef.current(),
+          allWordsGuessed && !timeEnded ? LAST_WORD_MS : TIME_UP_MS,
+        );
       }
     }
 

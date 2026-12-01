@@ -13,6 +13,13 @@ const LEVELS_TO_ADVANCE = {
   FIVE_STAR: 5,
 };
 const COUNTDOWN = 3.01;
+/** After the countdown: the letters drop into place before the clock runs */
+const ROUND_INTRO_MS = 1400;
+/** The last word found: its animation plays (clock stopped), then the
+ *  round ends */
+const LAST_WORD_MS = 1400;
+/** Time's up (board not finished): "¡se acabó!" shows, then the round ends */
+const TIME_UP_MS = 1600;
 
 const RUNNING_OUT_OF_TIME_PERCENTAGE = 15;
 
@@ -180,6 +187,9 @@ export {
   START_TIME,
   THRESHHOLD,
   COUNTDOWN,
+  ROUND_INTRO_MS,
+  LAST_WORD_MS,
+  TIME_UP_MS,
   LEVELS_TO_ADVANCE,
   RUNNING_OUT_OF_TIME_PERCENTAGE,
   SHOW_LETTERS_RANGE,

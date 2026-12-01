@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import Word from "../types/Word";
@@ -77,7 +77,7 @@ export default function GameHud({
 
   // The moment the round is won (goal reached / every word found): a short
   // celebration over the board
-  const [burst, setBurst] = useState<"goal" | "all" | null>(null);
+  const [burst, setBurst] = useState<"goal" | "all" | "time" | null>(null);
   const prev = useRef({ goalReached, allFound });
   useEffect(() => {
     const was = prev.current;
@@ -93,6 +93,23 @@ export default function GameHud({
     const id = setTimeout(() => setBurst(null), 2400);
     return () => clearTimeout(id);
   }, [goalReached, allFound]);
+
+  // The banner sits in the middle of the board (wherever the board is)
+  const [burstAt, setBurstAt] = useState<{ x: number; y: number } | null>(null);
+  useLayoutEffect(() => {
+    if (!burst) return;
+    const board = document.querySelector(".game__container");
+    if (!board) return setBurstAt(null);
+    const r = board.getBoundingClientRect();
+    setBurstAt({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+  }, [burst]);
+
+  // Time's up without finishing the board: "¡se acabó!" until the next
+  // screen comes
+  const timeUp = timeLeft <= 0 && !allFound;
+  useEffect(() => {
+    if (timeUp) setBurst("time");
+  }, [timeUp]);
 
   return (
     <div className="game-hud">
@@ -119,6 +136,7 @@ export default function GameHud({
 
       <RoundTimer
         frozen={!!babel && Date.now() < frozenUntil}
+        stopped={allFound}
         hideSeconds={!!babel?.hideClock}
         timeLeft={timeLeft}
         percentage={percentage}
@@ -131,11 +149,21 @@ export default function GameHud({
       />
 
       {burst && (
-        <div className="round-burst" role="status" key={burst}>
+        <div
+          className={`round-burst round-burst--${burst} ${burstAt ? "is-centered" : ""}`}
+          role="status"
+          key={burst}
+          style={burstAt ? { left: burstAt.x, top: burstAt.y } : undefined}
+        >
           <span className="round-burst__ribbon">
-            {burst === "all" ? t("game.allWordsFound") : t("game.goalReached")}
+            {burst === "all"
+              ? t("game.allWordsFound")
+              : burst === "time"
+                ? t("game.timeUp")
+                : t("game.goalReached")}
           </span>
-          {Array.from({ length: 10 }, (_, i) => (
+          {/* (sparks only for the good news) */}
+          {(burst === "time" ? [] : Array.from({ length: 10 })).map((_, i) => (
             <span
               key={i}
               className="round-burst__spark"

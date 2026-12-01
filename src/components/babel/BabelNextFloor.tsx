@@ -15,6 +15,7 @@ import BabelScroll from "../../atoms/BabelScroll";
 import BabelTopPurse from "../../atoms/BabelTopPurse";
 import BabelPlayersButton from "../../atoms/BabelPlayersButton";
 import { BabelBackButton } from "../../atoms/BabelReview";
+import { primeMobileKeyboard } from "../../utils/mobileKeyboard";
 
 /**
  * The antesala: right before a floor (after the card, the shop or the
@@ -40,10 +41,13 @@ export default function BabelNextFloor() {
     <button
       type="button"
       className="btn btn--babel babel-climb-btn"
-      onClick={() =>
-        settled &&
-        (multi ? sendBabelAction({ type: "continue" }) : startNextFloor())
-      }
+      onClick={() => {
+        if (!settled) return;
+        // This tap opens the keyboard for the floor (phones)
+        primeMobileKeyboard();
+        if (multi) sendBabelAction({ type: "continue" });
+        else startNextFloor();
+      }}
       autoFocus
     >
       {isBoss

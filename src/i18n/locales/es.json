@@ -177,7 +177,8 @@
     "secondsLeft_other": "Quedan {{count}} segundos",
     "goalReached": "¡OBJETIVO CONSEGUIDO!",
     "wordMeaningHint": "TOCA UNA PALABRA PARA VER SU SIGNIFICADO EN LA RAE. SI NO APARECE, PRUEBA A BUSCARLA CON TILDE",
-    "lastSecondsWarning": "¡ÚLTIMOS SEGUNDOS!"
+    "lastSecondsWarning": "¡ÚLTIMOS SEGUNDOS!",
+    "timeUp": "¡SE ACABÓ!"
   },
   "howToPlay": {
     "title": "¿CÓMO JUGAR?",
@@ -385,7 +386,25 @@
     "retryNote": "YA JUGASTE ESTE RETO ANTES HOY",
     "todayChallenge": "RETO DEL DÍA",
     "challengeNumber": "RETO #{{number}}",
-    "description": "¡UN NUEVO RETO CADA DÍA!"
+    "description": "¡UN NUEVO RETO CADA DÍA!",
+    "info": {
+      "difficulty": "DIFICULTAD",
+      "loading": "CARGANDO…",
+      "letters": "LETRAS",
+      "words": "PALABRAS",
+      "time": "TIEMPO",
+      "challenges": "RETOS DE HOY",
+      "noChallenges": "NINGUNO: SOLO TÚ Y LAS LETRAS",
+      "oneRound": "UNA SOLA RONDA · EL MISMO PARA TODOS",
+      "played": "YA LO JUGASTE HOY: SALDRÁS CON ↻ EN EL RANKING",
+      "desc": {
+        "fake": "UNA LETRA SOBRA: NO SIRVE PARA NINGUNA PALABRA",
+        "hidden": "UNA LETRA NO SE VE, PERO SE PUEDE USAR",
+        "dark": "UNA LETRA SE TAPA Y CAMBIA AL MEZCLAR",
+        "still": "UNA LETRA SE QUEDA FIJA AL MEZCLAR",
+        "first": "AL ACERTAR, SOLO VES LA PRIMERA LETRA"
+      }
+    }
   },
   "wordFeedback": {
     "buttonText": "¿FALTA ALGO?",

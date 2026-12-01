@@ -16,6 +16,7 @@ import { computeEffects } from "../../modes/babel/cards";
 import endSound from "../../assets/end.mp3";
 import BabelScroll from "../../atoms/BabelScroll";
 import BabelTopPurse from "../../atoms/BabelTopPurse";
+import { primeMobileKeyboard } from "../../utils/mobileKeyboard";
 
 /**
  * A floor failed with an extra life: how far it was (points, goal, what was
@@ -41,9 +42,12 @@ export default function BabelLifeUsed() {
       type="button"
       className="btn btn--babel"
       autoFocus
-      onClick={() =>
-        multi ? sendBabelAction({ type: "continue" }) : retryFloor()
-      }
+      onClick={() => {
+        // This tap opens the keyboard for the floor (phones)
+        primeMobileKeyboard();
+        if (multi) sendBabelAction({ type: "continue" });
+        else retryFloor();
+      }}
     >
       ↻ {t("babel.life.retry", { floor })}
     </button>

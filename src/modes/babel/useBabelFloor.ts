@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { getLanguageConstants } from "../../constant";
+import { LAST_WORD_MS, TIME_UP_MS, getLanguageConstants } from "../../constant";
 import useBabelStore from "../../store/useBabelStore";
 import Word from "../../types/Word";
 
@@ -57,6 +57,16 @@ const addSeconds = (n: number) => {
   run.patch({ floorBonus: run.floorBonus + n });
 };
 
+export interface BabelLook {
+  goldVowels: boolean;
+  tangled: boolean;
+  /** Words shorter than this give no points */
+  minScoringLength: number;
+  /** Lengths whose words are worth more (4: Cortitas, 6: 6+ Larguísimas) */
+  bonusShort: boolean;
+  bonusLong: boolean;
+}
+
 export interface BabelFloorState {
   isBoss: boolean;
   points: number;
@@ -85,6 +95,10 @@ export interface BabelFloorState {
   revealedWords: string[];
   /** Pista: the word whose first letter shows */
   hintWord: string | null;
+  /** What the cards change on the board and the list, so it shows:
+   *  Vocales de oro (golden vowels), Estático (every letter tangled),
+   *  Lengua larga (short words don't score), Cortitas / Larguísimas */
+  look: BabelLook;
   handleKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => void;
   /** End the run now (give up) */
   outcomeNow: () => FloorOutcome;
@@ -170,6 +184,8 @@ export default function useBabelFloor({
   // Beaten: its tricks stop (you may keep finding words for points)
   const bossRules = boss && !goalReached ? boss.phases[phase] : null;
   const allFound = words.length > 0 && found.length === words.length;
+  const allFoundRef = useRef(allFound);
+  allFoundRef.current = allFound;
 
   if (goalReached && wordsAtGoalRef.current === null) {
     wordsAtGoalRef.current = found.length;
@@ -208,13 +224,30 @@ export default function useBabelFloor({
     [outcomeNow],
   );
 
-  // When the floor ends by itself
+  // When the floor ends by itself. Every word found: the last one's
+  // animation first (the clock is stopped meanwhile, see GameScreen)
+  const endRef = useRef(end);
+  endRef.current = end;
+  const allFoundTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
     if (!active || observer || endedRef.current) return;
     // The boss too: beaten, you can keep writing until you finish it
-    if (allFound) end(true);
-    else if (timeUp) end(goalReached);
+    if (allFound) {
+      if (!allFoundTimer.current) {
+        allFoundTimer.current = setTimeout(() => endRef.current(true), LAST_WORD_MS);
+      }
+    } else if (timeUp && !allFoundTimer.current) {
+      // Time's up: "¡se acabó!" for a moment, then the floor ends
+      const passed = goalReached;
+      allFoundTimer.current = setTimeout(() => endRef.current(passed), TIME_UP_MS);
+    }
   }, [active, observer, goalReached, allFound, timeUp, end]);
+  useEffect(
+    () => () => {
+      if (allFoundTimer.current) clearTimeout(allFoundTimer.current);
+    },
+    [],
+  );
 
   const climb = useCallback(() => {
     if (!observer && goalReached) end(true);
@@ -248,7 +281,8 @@ export default function useBabelFloor({
     if (!thiefMs || observer) return;
     const id = setInterval(() => {
       const list = foundRef.current;
-      if (list.length === 0) return;
+      // (nothing is taken once every word is found: the floor is ending)
+      if (list.length === 0 || allFoundRef.current) return;
       const run = useBabelStore.getState();
       const word = list[Math.floor(Math.random() * list.length)].word;
       if (run.stolenWords.includes(word)) return;
@@ -492,6 +526,13 @@ export default function useBabelFloor({
     reveal,
     revealedWords,
     hintWord,
+    look: {
+      goldVowels: effects.vowelMultiplier > 1,
+      tangled: effects.noShuffle,
+      minScoringLength: effects.minWordLength,
+      bonusShort: effects.shortWordMultiplier > 1,
+      bonusLong: effects.longWordMultiplier > 1,
+    },
     handleKeyDown: wrapKeyDown,
     outcomeNow,
   };
