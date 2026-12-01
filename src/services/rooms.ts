@@ -19,6 +19,8 @@ interface ScoreRecord {
   players?: string | null;
   /** How many played a group game (20261203120000_player_count) */
   player_count?: number | null;
+  /** Account that played it (solo games: the ✓ in the rankings) */
+  user_id?: string | null;
 }
 
 type DbResponse<T> = {
@@ -29,10 +31,27 @@ type DbResponse<T> = {
 // Only what the rankings show (smaller, faster answers than "*")
 const BASE_COLUMNS =
   "id, code, name, score, level, difficulty, language, created_at, rounds, perfects, players";
-const RANKING_COLUMNS = `${BASE_COLUMNS}, player_count`;
+// Newest first; each step back drops what a database without that
+// migration doesn't have (accounts: user_id, player_count)
+const RANKING_COLUMN_SETS = [
+  `${BASE_COLUMNS}, user_id, player_count`,
+  `${BASE_COLUMNS}, user_id`,
+  BASE_COLUMNS,
+];
 
 /** Undefined column: database without the player_count migration yet */
 const missingColumn = (error: PostgrestError | null) => error?.code === "42703";
+
+async function withColumnFallback<T>(
+  query: (columns: string) => PromiseLike<DbResponse<T>>,
+): Promise<DbResponse<T>> {
+  let res: DbResponse<T> = { data: null, error: null };
+  for (const columns of RANKING_COLUMN_SETS) {
+    res = await query(columns);
+    if (!missingColumn(res.error)) return res;
+  }
+  return res;
+}
 
 // Get all-time top scores for a specific difficulty and language
 export async function getAllTimeTopScores(
@@ -58,8 +77,7 @@ export async function getAllTimeTopScores(
       .order("perfects", { ascending: false })
       .limit(limit)
       .returns<ScoreRecord[]>();
-  const res = await query(RANKING_COLUMNS);
-  return missingColumn(res.error) ? await query(BASE_COLUMNS) : res;
+  return withColumnFallback(query);
 }
 
 interface RoomRankRow {
@@ -162,8 +180,7 @@ export async function getWeeklyTopScores(
       .order("perfects", { ascending: false })
       .limit(limit)
       .returns<ScoreRecord[]>();
-  const res = await query(RANKING_COLUMNS);
-  return missingColumn(res.error) ? await query(BASE_COLUMNS) : res;
+  return withColumnFallback(query);
 }
 
 // Insert a new score

@@ -33,6 +33,7 @@ import {
 import { canSteer, sendBabelAction } from "../../modes/babel/room";
 import useCaptainName from "../../modes/babel/useCaptainName";
 import type { BossId } from "../../modes/babel/bosses";
+import { BossInfoButton } from "../../atoms/BabelBossInfo";
 import BabelScroll from "../../atoms/BabelScroll";
 import BabelTopPurse from "../../atoms/BabelTopPurse";
 import { BabelBackButton } from "../../atoms/BabelReview";
@@ -214,7 +215,10 @@ export default function BabelShop() {
           type="button"
           className="btn btn--babel"
           onClick={() => {
-            sendBabelAction({ type: "shopVote", key: selOffer.key });
+            sendBabelAction({
+              type: "shopVote",
+              key: myShopVote === selOffer.key ? null : selOffer.key,
+            });
             setSel(null);
           }}
         >
@@ -400,9 +404,11 @@ export default function BabelShop() {
             )}
 
             {floor === 9 && bossId && !bossOptions && (
-              <small className="babel-screen__hint">
-                {t("babel.bosses.title")}: {t(`babel.bosses.${bossId}.name`)}
-              </small>
+              <BossInfoButton
+                bossId={bossId}
+                className="babel-shop__boss"
+                label={`${t("babel.bosses.title")}: ${t(`babel.bosses.${bossId}.name`)}`}
+              />
             )}
 
             {!busy && (

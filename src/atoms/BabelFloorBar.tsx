@@ -16,6 +16,8 @@ import { FLOORS } from "../modes/babel/floors";
 import { FREEZE_SECONDS } from "../modes/babel/controller";
 import useMobileLayout from "../hooks/useMobileLayout";
 import BabelGlyph from "./BabelGlyph";
+import { BossInfoModal } from "./BabelBossInfo";
+import { tryClimb, useClimbArmed } from "../modes/babel/climbConfirm";
 import BabelOwnedCards from "../components/babel/BabelOwnedCards";
 import { showToast } from "./Toast";
 import closeIcon from "../assets/close.svg";
@@ -75,13 +77,28 @@ export function useBabelNotice() {
 export function BabelBossRibbon({ babel }: { babel: BabelFloorState }) {
   const { t } = useTranslation();
   const bossId = useBabelStore((s) => s.bossId);
+  const [info, setInfo] = useState(false);
   if (!babel.isBoss || !bossId) return null;
   return (
     <>
-      <div className="babel-boss-ribbon" role="status">
+      {/* A tap: what the boss does and the phase it is in */}
+      <button
+        type="button"
+        className="babel-boss-ribbon"
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={() => setInfo(true)}
+        aria-label={t("babel.bossInfo.what")}
+      >
         {t(`babel.bosses.${bossId}.name`)} ·{" "}
         {t("babel.phase", { n: babel.bossPhase + 1 })}
-      </div>
+        <span className="babel-boss-ribbon__i" aria-hidden="true">i</span>
+      </button>
+      <BossInfoModal
+        bossId={bossId}
+        open={info}
+        onClose={() => setInfo(false)}
+        phase={babel.bossPhase}
+      />
       {babel.blackout && (
         <span className="babel-blackout" aria-hidden="true">
           {t("babel.blackoutNow")}
@@ -140,16 +157,7 @@ export function BabelInputActions({
         </button>
       )}
       {babel.canClimb && (
-        <button
-          type="button"
-          className="btn btn--babel babel-climb-btn babel-climb-btn--input"
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={babel.climb}
-        >
-          {babel.isBoss
-            ? `★ ${t("babel.bossFinish")}`
-            : `▲ ${t("babel.climbShort", { floor: Math.min(FLOORS, floor + 1) })}`}
-        </button>
+        <BabelClimbButton isBoss={babel.isBoss} floor={floor} onClimb={babel.climb} />
       )}
       {/* Phones: one button for the items (a sheet on top, over the
           keyboard), so the input keeps its room; right of "subir" */}
@@ -495,5 +503,36 @@ function BabelPowersSheet({
       </div>
     </div>,
     document.body,
+  );
+}
+
+/**
+ * SUBIR / CONQUISTAR next to the input: two taps (the first one arms it and
+ * it says "otra vez"), so a floor isn't left early by mistake
+ */
+export function BabelClimbButton({
+  isBoss,
+  floor,
+  onClimb,
+}: {
+  isBoss: boolean;
+  floor: number;
+  onClimb: () => void;
+}) {
+  const { t } = useTranslation();
+  const armed = useClimbArmed();
+  return (
+    <button
+      type="button"
+      className={`btn btn--babel babel-climb-btn babel-climb-btn--input ${armed ? "is-armed" : ""}`}
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={() => tryClimb(onClimb)}
+    >
+      {armed
+        ? t("babel.climbAgain")
+        : isBoss
+          ? `★ ${t("babel.bossFinishShort")}`
+          : `▲ ${t("babel.climbShort", { floor: Math.min(FLOORS, floor + 1) })}`}
+    </button>
   );
 }

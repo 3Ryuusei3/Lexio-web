@@ -63,6 +63,7 @@ const mapScores = (
     players?: string | null;
     player_count?: number | null;
     details?: Record<string, unknown> | null;
+    user_id?: string | null;
   }[],
 ): TopScore[] =>
   data.map((item) => ({
@@ -72,7 +73,11 @@ const mapScores = (
     score: item.score,
     level: item.level,
     created_at: item.created_at,
-    ...(item.players === "multi" ? { players: groupSize(item) } : {}),
+    ...(item.players === "multi"
+      ? { players: groupSize(item) }
+      : item.user_id
+        ? { verified: true }
+        : {}),
   }));
 
 /** How many played a group game: rooms keep the count, BABEL the names

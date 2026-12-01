@@ -6,6 +6,7 @@ import Tooltip from "./Tooltip";
 import useGameStore from "../store/useGameStore";
 
 import GroupSizeChip from "./GroupSizeChip";
+import VerifiedBadge from "./VerifiedBadge";
 import TopScore from "../types/TopScore";
 import Difficulty from "../types/Difficulty";
 import { DailyChallengeRankingEntry } from "../types/DailyChallenge";
@@ -472,10 +473,14 @@ export default function TopScores({
                     {String(index + 1).padStart(2, "0")}
                   </span>
                 </span>
-                {entry.name && entry.players !== undefined ? (
+                {entry.name && (entry.players !== undefined || entry.verified) ? (
                   <span className="ranking__cell ranking__cell--name ranking__cell--group">
                     <span className="ranking__name-text">{entry.name}</span>
-                    <GroupSizeChip count={entry.players} />
+                    {entry.players !== undefined ? (
+                      <GroupSizeChip count={entry.players} />
+                    ) : (
+                      <VerifiedBadge className="ranking__verified" />
+                    )}
                   </span>
                 ) : (
                   <span className="ranking__cell ranking__cell--name">

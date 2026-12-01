@@ -15,6 +15,7 @@ import {
   kickClanMember,
   leaveClan,
   regenClanCode,
+  updateClan,
   type Clan,
   type ClanColor,
   type ClanErrorKey,
@@ -250,6 +251,33 @@ function CreateView() {
           tone={status === "mine" ? "bad" : nameMsg.tone}
           autoFocus
         />
+        <EmblemPicker emblem={emblem} color={color} onEmblem={setEmblem} onColor={setColor} />
+        <ClanError_ error={error} />
+        <button type="submit" className="btn w100" disabled={!usable || busy}>
+          {t("clans.create")}
+        </button>
+      </form>
+      <BackLink onClick={() => setView("list")} />
+    </>
+  );
+}
+
+
+/** Emblem and colour of a clan (create / edit) */
+function EmblemPicker({
+  emblem,
+  color,
+  onEmblem,
+  onColor,
+}: {
+  emblem: string;
+  color: ClanColor;
+  onEmblem: (id: string) => void;
+  onColor: (c: ClanColor) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <>
         <div className="access-field">
           <span className="access-field__label">
             {t("clans.emblem")} · {CLAN_EMBLEMS.length}
@@ -260,7 +288,7 @@ function CreateView() {
                 key={id}
                 type="button"
                 className={`clan-picker__item ${id === emblem ? "is-active" : ""}`}
-                onClick={() => setEmblem(id)}
+                onClick={() => onEmblem(id)}
                 aria-pressed={id === emblem}
                 aria-label={id}
               >
@@ -277,19 +305,13 @@ function CreateView() {
                 key={c}
                 type="button"
                 className={`clan-swatch clan-swatch--${c} ${c === color ? "is-active" : ""}`}
-                onClick={() => setColor(c)}
+                onClick={() => onColor(c)}
                 aria-pressed={c === color}
                 aria-label={t(`clans.colors.${c}`)}
               />
             ))}
           </div>
         </div>
-        <ClanError_ error={error} />
-        <button type="submit" className="btn w100" disabled={!usable || busy}>
-          {t("clans.create")}
-        </button>
-      </form>
-      <BackLink onClick={() => setView("list")} />
     </>
   );
 }
@@ -403,6 +425,10 @@ function DetailView() {
   const [error, setError] = useState<ClanErrorKey | null>(null);
   const [kicking, setKicking] = useState<string | null>(null);
   const [leaving, setLeaving] = useState(false);
+  // Owner: changing the emblem / colour (draft shown in the header)
+  const [editing, setEditing] = useState(false);
+  const [draftEmblem, setDraftEmblem] = useState("");
+  const [draftColor, setDraftColor] = useState<ClanColor>("yellow");
 
   if (!clan) {
     return <BackLink onClick={() => setView("list")} />;
@@ -441,15 +467,91 @@ function DetailView() {
     }
   };
 
+  const startEdit = () => {
+    setDraftEmblem(clan.emblem);
+    setDraftColor(clan.color);
+    setError(null);
+    setEditing(true);
+  };
+
+  if (editing) {
+    return (
+      <>
+        <ClanEmblem emblem={draftEmblem} color={draftColor} size="lg" />
+        <div className="access-modal__header">
+          <h2>{clan.name}</h2>
+          <p className="access-modal__subtitle">{t("clans.editLook")}</p>
+        </div>
+        <EmblemPicker
+          emblem={draftEmblem}
+          color={draftColor}
+          onEmblem={setDraftEmblem}
+          onColor={setDraftColor}
+        />
+        <ClanError_ error={error} />
+        <div className="access-modal__row">
+          <button
+            type="button"
+            className="btn btn--ghost btn--sm access-modal__grow"
+            onClick={() => setEditing(false)}
+          >
+            {t("common.cancel")}
+          </button>
+          <button
+            type="button"
+            className="btn btn--sm access-modal__grow"
+            disabled={busy || (draftEmblem === clan.emblem && draftColor === clan.color)}
+            onClick={() =>
+              run(async () => {
+                upsert(await updateClan(clan.id, draftEmblem, draftColor));
+                setEditing(false);
+              })
+            }
+          >
+            {t("common.save")}
+          </button>
+        </div>
+      </>
+    );
+  }
+
   return (
     <>
-      <ClanEmblem emblem={clan.emblem} color={clan.color} size="lg" />
+      {clan.is_owner ? (
+        <button
+          type="button"
+          className="clan-emblem-edit"
+          onClick={startEdit}
+          aria-label={t("clans.editLook")}
+          title={t("clans.editLook")}
+        >
+          <ClanEmblem emblem={clan.emblem} color={clan.color} size="lg" />
+          <span className="clan-emblem-edit__pen" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M4 20h4L19 9l-4-4L4 16z" />
+            </svg>
+          </span>
+        </button>
+      ) : (
+        <ClanEmblem emblem={clan.emblem} color={clan.color} size="lg" />
+      )}
       <div className="access-modal__header">
         <h2>{clan.name}</h2>
         <p className="access-modal__subtitle">
           {t("clans.members", { count: clan.members.length })}
         </p>
       </div>
+
+      {/* A room for the clan: everyone on their device, the clan as the
+          group (anyone can join it, from the clan or not) */}
+      <button
+        type="button"
+        className="btn w100 clan-play-btn"
+        onClick={() => useClanStore.getState().requestPlay(clan.name)}
+      >
+        {t("clans.play")}
+      </button>
+      <p className="access-modal__subtitle clan-play-hint">{t("clans.playHint")}</p>
 
       {clan.code && (
         <BabelPanel label={t("clans.invite")} tone="cyan" className="access-modal__panel">

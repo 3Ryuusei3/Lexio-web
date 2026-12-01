@@ -8,7 +8,11 @@ import {
   useRoomRealtimeStore,
   RtCorrectWord,
 } from "../realtime/roomRealtime";
-import { clearRoomSession } from "../realtime/roomSession";
+import {
+  clearLateJoin,
+  clearRoomSession,
+  loadRoomSession,
+} from "../realtime/roomSession";
 import { countLetters, canFormWord } from "../utils";
 import { showToast } from "../atoms/Toast";
 import { getMode, isGameModeId } from "../modes";
@@ -212,11 +216,21 @@ export default function useRoomSync() {
     if (appliedKeyRef.current === key) return;
     appliedKeyRef.current = key;
 
+    // Joined mid-round: waits in the room until that round ends (then the
+    // summary between rounds, and the next round like everyone)
+    const lateWaiting =
+      store.role === "player" && !!loadRoomSession(room.code)?.lateJoin;
+    if (lateWaiting && (room.state === "lobby" || room.state === "lost")) {
+      clearLateJoin(room.code);
+    }
+
     switch (room.state) {
       case "loading":
+        if (lateWaiting) break;
         if (store.mode !== "loading") store.setMode("loading");
         break;
       case "game":
+        if (lateWaiting) break;
         if (store.mode !== "game") store.setMode("game");
         break;
       case "lobby":

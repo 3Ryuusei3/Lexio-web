@@ -9,6 +9,8 @@ interface TopScore {
   /** Group game (room): how many played; 0 = group game saved before the
    *  count existed (only the icon). Absent: one player. */
   players?: number;
+  /** Played with an account (✓) */
+  verified?: boolean;
 }
 
 export default TopScore;

@@ -3400,7 +3400,9 @@ main {
   border-radius: 0.75rem;
   box-shadow: none;
 
-  button#{&} {
+  // (@at-root: without it this was ".clan-row button.clan-row" and the
+  // buttons' yellow hover won)
+  @at-root button#{&} {
     cursor: pointer;
 
     &:hover {
@@ -3631,6 +3633,9 @@ main {
     border-radius: 2rem;
     box-shadow: none;
 
+    &:hover {
+      background-color: var(--clr-bg-primary-dim);
+    }
     &.is-active {
       border-color: var(--clr-accent-primary);
       background-color: var(--clr-bg-primary-dim);
@@ -3750,14 +3755,25 @@ main {
   vertical-align: -0.12em;
   color: var(--clr-ink);
   background-color: var(--clr-win);
-  border: 0.1em solid var(--clr-ink);
+  border: 0.15em solid var(--clr-ink);
   border-radius: 50%;
   text-shadow: none;
 
   svg {
-    width: 80%;
-    height: 80%;
+    width: 78%;
+    height: 78%;
   }
+}
+// User button: the check where the person icon goes
+.user-control__check.verified-badge {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  border-width: 0.1875rem;
+}
+.mobile .user-control__check.verified-badge {
+  width: 1.125rem;
+  height: 1.125rem;
 }
 
 // On/off switch with a title and a hint (e.g. room with/without main screen)
@@ -5285,6 +5301,7 @@ html:not(.mobile) .game__container:has(> .screen-ribbon) {
 
   svg {
     display: block;
+    flex: 0 0 auto;
     width: 1.125rem;
     height: 1.125rem;
   }
@@ -7025,17 +7042,43 @@ html:not(.mobile) main:has(.game__container--home) {
   translate: 0 -0.0625rem;
 }
 
-// Player button: icon and name a bit closer, a little more room on the right
+// Player button: icon (or ✓) and name close, the same room on both sides
 .user-control {
-  gap: 0.25rem;
+  gap: 0.375rem;
 }
 .mobile .user-control {
-  padding-left: 0.5rem;
-  padding-right: 0.75rem;
+  padding-inline: 0.5rem;
 }
-html:not(.mobile) .game__container--home .user-control {
-  padding-left: 0.875rem;
-  padding-right: 1.25rem;
+html:not(.mobile) .game__container--home .user-control,
+html:not(.mobile) .user-control {
+  padding-inline: 0.75rem;
+}
+
+// Header buttons with just an icon (back, "?", fullscreen, sound): square,
+// as wide as they are tall
+html:not(.mobile) .panel-actions .fullscreen-control,
+html:not(.mobile) .panel-actions .volume-control,
+html:not(.mobile) .back-control--corner,
+html:not(.mobile) .back-control--panel {
+  width: var(--hb, 2.75rem);
+  min-width: 0;
+  padding-inline: 0;
+}
+html:not(.mobile) .panel-actions,
+html:not(.mobile) .back-control--corner,
+html:not(.mobile) .back-control--panel {
+  --hb: 1.875rem;
+}
+html:not(.mobile) .game__container--home .panel-actions {
+  --hb: 2.75rem;
+}
+.mobile .back-control,
+.mobile .panel-actions .back-control,
+.mobile .panel-actions .volume-control,
+.mobile .panel-actions .help-button {
+  width: 2rem;
+  min-width: 0;
+  padding-inline: 0;
 }
 
 // Scrambled letters: the glyph a little bigger in its tile (desktop; phones
@@ -8016,4 +8059,148 @@ html:not(.mobile) .game__container .wordlist:not(.wordlist--names) .letter {
       box-shadow: 0 0.1875rem 0 var(--clr-ink);
     }
   }
+}
+
+// Clan page, owner: the emblem is a button (a pen on it) to change its look
+.clan-emblem-edit {
+  position: relative;
+  width: auto;
+  padding: 0;
+  background: none !important;
+  border: 0;
+  box-shadow: none;
+
+  &:active:not(:disabled) {
+    transform: translateY(0.125rem);
+    box-shadow: none;
+  }
+
+  &__pen {
+    position: absolute;
+    right: -0.375rem;
+    bottom: -0.25rem;
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    color: var(--clr-ink);
+    background: var(--clr-cream);
+    border: var(--ink-w) solid var(--clr-ink);
+    border-radius: 50%;
+
+    svg {
+      width: 0.8125rem;
+      height: 0.8125rem;
+    }
+  }
+}
+
+// Rankings: games played with an account
+.ranking__verified.verified-badge {
+  flex: 0 0 auto;
+  margin-left: 0;
+  font-size: 0.8em;
+}
+
+// Last 10 seconds: the screen's edges glow red with every second (the key
+// restarts the beat); the last 3, wider and stronger
+.time-alarm {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+  box-shadow: inset 0 0 2.5rem 0.5rem rgba(248, 80, 145, 0.55);
+  animation: time-alarm-beat 1s ease-out both;
+
+  &--last {
+    box-shadow:
+      inset 0 0 0 0.375rem var(--clr-lose),
+      inset 0 0 4rem 1.25rem rgba(248, 80, 145, 0.75);
+  }
+}
+@keyframes time-alarm-beat {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.15;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .time-alarm {
+    animation: none;
+    opacity: 0.6;
+  }
+}
+
+// "¡Objetivo!", "¡Se acabó!"…: hanging from the clock, never over the
+// middle of the board (it hid the letters)
+html:not(.mobile) .round-burst {
+  top: calc(100% - 0.75rem);
+}
+html:not(.mobile) .round-burst__ribbon {
+  padding: 0.25rem 1.125rem;
+  font-size: 1.25rem;
+  border-width: var(--ink-w);
+  border-radius: 0.75rem;
+  box-shadow: 0 0.25rem 0 var(--clr-ink);
+}
+html:not(.mobile) .round-burst__spark {
+  width: 0.625rem;
+  height: 0.625rem;
+  margin: -0.3125rem;
+}
+
+// Clan page: play a room with the clan
+.clan-play-hint {
+  margin-top: -0.5rem;
+}
+
+// Start screen, preparing a clan's room: which clan, over the modes
+.clan-room-hint {
+  margin: 0 0 0.75rem;
+  padding: 0.25rem 0.875rem;
+  align-self: center;
+  font-size: 0.8125rem;
+  color: var(--clr-ink);
+  text-align: center;
+  background: var(--clr-win);
+  border: var(--ink-w) solid var(--clr-ink);
+  border-radius: 999px;
+}
+
+// Room players: name and ✓ centred on one line, small badges, the online
+// dot visible on your own (green) row, the captain tag without shadow and
+// the size of "hacer capitán"
+.player-row {
+  min-height: 2.5rem;
+
+  h3 {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+  }
+  .verified-badge {
+    width: 0.8em;
+    height: 0.8em;
+    margin-left: 0;
+    vertical-align: middle;
+  }
+}
+.player-row--me .presence-dot--online {
+  background-color: var(--clr-cream);
+}
+.captain-badge {
+  padding: 0.125rem 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  text-shadow: none;
+  box-shadow: none;
+}
+.mobile .player-row {
+  min-height: 2.25rem;
+}
+.mobile .captain-badge,
+.mobile .captain-make {
+  font-size: 0.625rem;
 }

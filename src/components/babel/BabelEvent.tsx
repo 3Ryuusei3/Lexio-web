@@ -9,6 +9,7 @@ import BabelPanelActions from "./BabelPanelActions";
 import BabelUpgradePick from "./BabelUpgradePick";
 import BabelUpgradeModal from "./BabelUpgradeModal";
 import useBabelStore from "../../store/useBabelStore";
+import useGameStore from "../../store/useGameStore";
 import useMobileLayout from "../../hooks/useMobileLayout";
 import useCaptainName from "../../modes/babel/useCaptainName";
 import {
@@ -39,6 +40,11 @@ export default function BabelEvent() {
   const multi = useBabelStore((s) => s.multi);
   const captainName = useCaptainName();
   const mine = !multi || canSteer();
+  // Room: what each one would take (the captain sees it on the rewards)
+  const eventVotes = useBabelStore((s) => s.eventVotes);
+  const myId = useGameStore((s) => s.playerId);
+  const myEventVote = myId !== null ? eventVotes[String(myId)] : undefined;
+  const wantsFor = (o: string) => Object.values(eventVotes).filter((v) => v === o).length;
   const [selected, setSelected] = useState<EventOption | null>(null);
   const [toUpgrade, setToUpgrade] = useState<string | null>(null);
   // Solo: the hammer's window first, then the next floor
@@ -157,15 +163,30 @@ export default function BabelEvent() {
                     kindLabel={t("babel.event.kind")}
                     name={t(`babel.event.${o}.name`, params)}
                     desc={t(`babel.event.${o}.desc`, params)}
-                    selected={selected === o}
-                    onClick={mine ? () => setSelected(o) : undefined}
+                    selected={mine ? selected === o : myEventVote === o}
+                    onClick={
+                      mine
+                        ? () => setSelected(o)
+                        : () =>
+                            sendBabelAction({
+                              type: "eventVote",
+                              option: myEventVote === o ? null : o,
+                            })
+                    }
+                    extra={
+                      multi && wantsFor(o) > 0 ? (
+                        <span className="babel-card__votes">
+                          {t("babel.room.wants", { count: wantsFor(o) })}
+                        </span>
+                      ) : undefined
+                    }
                   />
                 ))}
               </div>
             )}
             <small className="babel-screen__hint">
               {!mine && captainName
-                ? t("babel.room.waitingFor", { name: captainName })
+                ? t("babel.room.eventVoteHint", { name: captainName })
                 : picking
                   ? t("babel.event.upgradeHint")
                   : t("babel.event.hint", params)}

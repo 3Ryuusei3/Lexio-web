@@ -349,7 +349,11 @@ export default function GameRoom() {
         ) : (
           <div className="room-lobby">
             <div className="score__container--box dark room-lobby__status">
-              <p className="txt-center">{t("game.waitingForHost")}</p>
+              <p className="txt-center">
+                {rtRoomState && rtRoomState !== "room"
+                  ? t("room.lateWaiting")
+                  : t("game.waitingForHost")}
+              </p>
             </div>
             {roomTabs}
           </div>

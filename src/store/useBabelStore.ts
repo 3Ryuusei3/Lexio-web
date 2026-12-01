@@ -85,6 +85,10 @@ export interface BabelRunState {
   seenShop: string[];
   /** Room shop: what each player would buy (offer key), for the captain */
   shopVotes: Record<string, string>;
+  /** Room event: the reward each player would take, for the captain */
+  eventVotes: Record<string, string>;
+  /** Room, before the boss: who said they're ready (player id → true) */
+  ready: Record<string, boolean>;
   /** Comodín: the next choice gives two cards */
   wildcardPending: boolean;
   /** Paraguas: the next floor comes without challenges */
@@ -160,6 +164,8 @@ export const INITIAL_RUN: BabelRunState = {
   visitedStops: [],
   seenShop: [],
   shopVotes: {},
+  eventVotes: {},
+  ready: {},
   wildcardPending: false,
   umbrellaPending: false,
   notice: null,

@@ -101,7 +101,7 @@ describe("BABEL rooms", () => {
     }
   });
 
-  it("in the shop anyone votes what they would buy (again takes it back)", () => {
+  it("in the shop anyone votes what they would buy (null takes it back)", () => {
     useBabelStore.setState({
       phase: "shop",
       shop: [{ key: "freeze", item: "freeze", price: 4 }],
@@ -113,7 +113,10 @@ describe("BABEL rooms", () => {
       "3": "freeze",
       "1": "freeze",
     });
+    // The same vote again (a message that arrives twice) changes nothing
     sendBabelAction({ type: "shopVote", key: "freeze" });
+    expect(useBabelStore.getState().shopVotes).toEqual({ "3": "freeze", "1": "freeze" });
+    sendBabelAction({ type: "shopVote", key: null });
     expect(useBabelStore.getState().shopVotes).toEqual({ "3": "freeze" });
   });
 

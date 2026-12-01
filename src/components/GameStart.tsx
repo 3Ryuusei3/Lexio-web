@@ -39,6 +39,7 @@ import { startBabelRun } from "../modes/babel/controller";
 import { isValidPlayerName } from "../utils";
 import ModePicker, { ModeHeader } from "../atoms/ModePicker";
 import GroupNameModal from "../atoms/GroupNameModal";
+import useClanStore from "../store/useClanStore";
 
 /** Modes that can be played in a room */
 const ROOM_MODES: GameModeId[] = ["infinite", "babel"];
@@ -240,6 +241,23 @@ export default function GameStart() {
     }
   };
 
+  // A clan's page asked for a room with the clan: everyone on their device,
+  // the clan as the group name; first the mode and the difficulty (the mode
+  // picker), then "crear sala" asks the group with the clan already picked
+  const clanPlay = useClanStore((s) => s.playRequest);
+  // The clan whose room is being prepared (until a mode without rooms is
+  // picked or the room is made)
+  const [clanRoom, setClanRoom] = useState<string | null>(null);
+  useEffect(() => {
+    if (!clanPlay) return;
+    useClanStore.getState().requestPlay(null);
+    setClanRoom(clanPlay);
+    setJoinMode(false);
+    setGroupName(clanPlay);
+    setHomeStep("modes");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [clanPlay]);
+
   const handleModeChange = (mode: StartMode) => {
     // Rooms: only the modes that have them
     if (mode === "multi" && !ROOM_MODES.includes(gameMode)) setGameMode("infinite");
@@ -335,6 +353,16 @@ export default function GameStart() {
       setNameModalOpen(true);
       return;
     }
+    // Preparing a clan's room: the mode picked, as a room where everyone
+    // plays on their device (the clan is the group)
+    if (clanRoom && ROOM_MODES.includes(next)) {
+      handleGameModeChange(next);
+      handleModeChange("multi");
+      setHostPlays(true);
+      openMenu();
+      return;
+    }
+    setClanRoom(null);
     handleModeChange("single");
     handleGameModeChange(next);
     openMenu();
@@ -460,10 +488,17 @@ export default function GameStart() {
               className={`home__container ${onModes ? "home__container--modes" : ""}`}
             >
               {onModes ? (
+                <>
+                {clanRoom && (
+                  <p className="clan-room-hint">
+                    {t("clans.pickModeFor", { name: clanRoom })}
+                  </p>
+                )}
                 <ModePicker
                   onPick={pickMode}
                   dailyPlayed={dailyChallenge ? alreadyPlayed : undefined}
                 />
+                </>
               ) : (
               <>
               <ModeHeader

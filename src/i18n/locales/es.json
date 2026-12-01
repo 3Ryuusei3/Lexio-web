@@ -455,7 +455,8 @@
     "group": "GRUPO",
     "created": "¡SALA CREADA!",
     "youAreIn": "¡ESTÁS DENTRO!",
-    "roomTitle": "SALA {{code}}"
+    "roomTitle": "SALA {{code}}",
+    "lateWaiting": "LA PARTIDA YA HA EMPEZADO: ENTRARÁS EN CUANTO ACABE ESTE NIVEL"
   },
   "install": {
     "button": "DESCARGAR",
@@ -898,7 +899,8 @@
       "nextShop": "PRÓXIMO: TIENDA",
       "nextEvent": "PRÓXIMO: EVENTO",
       "thenFloor": "LUEGO, EL PISO {{floor}}",
-      "thenBoss": "LUEGO, EL JEFE"
+      "thenBoss": "LUEGO, EL JEFE",
+      "thisRound": "ESTA RONDA"
     },
     "new": "NUEVA",
     "effects": {
@@ -920,7 +922,7 @@
       "vote": "VOTAD UNA CARTA · {{s}} S",
       "votes_one": "{{count}} VOTO",
       "votes_other": "{{count}} VOTOS",
-      "voteHint": "TOCA UNA CARTA PARA VOTARLA (PUEDES CAMBIAR). SE ELIGE CUANDO HAYÁIS VOTADO TODOS; SI HAY EMPATE, DECIDE EL ANFITRIÓN.",
+      "voteHint": "TOCA UNA CARTA PARA VOTARLA (PUEDES CAMBIAR). CUANDO HAYÁIS VOTADO TODOS, O PASADOS 20 S, EL CAPITÁN CONFIRMA LA MÁS VOTADA; SI HAY EMPATE, DECIDE EL ANFITRIÓN.",
       "waitingFor": "ESPERANDO A {{name}}",
       "captainBuys": "COMPRA {{name}}, EL CAPITÁN, PARA TODOS",
       "rematchError": "NO SE HA PODIDO CREAR LA SALA NUEVA",
@@ -951,7 +953,10 @@
       "wants_other": "{{count}} LO QUIEREN",
       "voteFor": "VOTAR {{card}}",
       "votedFor": "HAS VOTADO {{card}}",
-      "players": "JUGADORES ({{n}})"
+      "players": "JUGADORES ({{n}})",
+      "confirmCard": "CONFIRMAR {{card}}",
+      "votesOf": "{{count}} DE {{total}} VOTOS",
+      "eventVoteHint": "TOCA LA QUE ELEGIRÍAS: {{name}} VE VUESTROS VOTOS Y DECIDE"
     },
     "owned": {
       "advantages": "VENTAJAS",
@@ -1096,6 +1101,29 @@
       "return": "VOLVER",
       "picked": "ELEGIDA",
       "choiceTitle": "LAS CARTAS DEL PISO {{floor}}"
+    },
+    "bossInfo": {
+      "what": "¿QUÉ HACE?",
+      "how": "BÁJALE LA VIDA A CERO ANTES DE QUE ACABE EL TIEMPO: CADA PALABRA QUE ENCUENTRES LE QUITA SUS PUNTOS. SU VIDA ES EL {{life}} % DE LOS PUNTOS DEL TABLERO. CUANDO LE QUEDA EL 66 % Y EL 33 % SE ENFADA Y CAMBIA DE FASE.",
+      "life": "VIDA",
+      "now": "AHORA",
+      "ok": "ENTENDIDO",
+      "rules": {
+        "cooldown": "SOLO PUEDES ENVIAR UNA PALABRA CADA {{s}} S",
+        "blackout": "CADA {{s}} S SE APAGAN TODAS LAS LETRAS DURANTE {{d}} S",
+        "shuffle": "LAS LETRAS SE BARAJAN CADA {{s}} S",
+        "thief": "CADA {{s}} S VUELVE A TAPAR UNA PALABRA QUE YA HABÍAS ACERTADO",
+        "fog": "NO VES CUÁNTAS LETRAS TIENE CADA PALABRA",
+        "heal": "CADA PALABRA QUE FALLES O REPITAS LE CURA UN {{p}} %"
+      }
+    },
+    "climbAgain": "¿SEGURO? OTRA VEZ",
+    "bossFinishShort": "CONQUISTAR",
+    "ready": {
+      "me": "ESTOY LISTO",
+      "done": "LISTO · {{count}}/{{total}}",
+      "waiting": "LISTOS {{count}}/{{total}} · EMPEZAR",
+      "forceAgain": "¿SIN TODOS? OTRA VEZ"
     }
   },
   "modes": {
@@ -1266,6 +1294,10 @@
       "noProfile": "NECESITAS UNA CUENTA CON NOMBRE",
       "generic": "ALGO HA FALLADO. INTÉNTALO DE NUEVO"
     },
-    "namePlaceholder": "P. EJ. LOS-PEPES"
+    "namePlaceholder": "P. EJ. LOS-PEPES",
+    "editLook": "CAMBIAR EMBLEMA Y COLOR",
+    "play": "JUGAR CON EL CLAN",
+    "playHint": "CREA UNA SALA A NOMBRE DEL CLAN: ELIGES EL MODO Y LA DIFICULTAD Y LA CREAS. PUEDE ENTRAR CUALQUIERA, SEA O NO DEL CLAN, TAMBIÉN CON LA PARTIDA EMPEZADA",
+    "pickModeFor": "SALA DEL CLAN {{name}}: ELIGE EL MODO"
   }
 }
