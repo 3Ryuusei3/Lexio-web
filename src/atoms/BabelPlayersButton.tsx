@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import RoomRankingPanel from "./RoomRankingPanel";
 import closeIcon from "../assets/close.svg";
 import { useRoomRealtimeStore } from "../realtime/roomRealtime";
+import useMobileLayout from "../hooks/useMobileLayout";
 
 /**
  * BABEL room, between floors: the players and their points (last round or
@@ -14,14 +15,41 @@ export default function BabelPlayersButton() {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const count = useRoomRealtimeStore((s) => s.players.length);
+  // Phones: the group icon with the count as a tag, so the row of buttons
+  // keeps one line of text
+  const compact = useMobileLayout();
+  const label = t("babel.room.players", { n: count });
   return (
     <>
       <button
         type="button"
-        className="btn btn--ghost babel-players-btn"
+        className={`btn btn--ghost babel-players-btn ${compact ? "babel-players-btn--icon" : ""}`}
         onClick={() => setOpen(true)}
+        aria-label={label}
+        title={label}
       >
-        {t("babel.room.players", { n: count })}
+        {compact ? (
+          <>
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <circle cx="9" cy="8" r="3.5" />
+              <path d="M2.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5" />
+              <path d="M16 4.8a3.5 3.5 0 0 1 0 6.4M18 13.8c2.1.8 3.5 2.9 3.5 5.2" />
+            </svg>
+            <span className="babel-count" aria-hidden="true">
+              {count}
+            </span>
+          </>
+        ) : (
+          label
+        )}
       </button>
       {open &&
         createPortal(

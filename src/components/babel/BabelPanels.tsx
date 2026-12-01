@@ -2,9 +2,10 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import BabelPanel from "../../atoms/BabelPanel";
+import { BossInfoButton } from "../../atoms/BabelBossInfo";
 import StatBox from "../../atoms/StatBox";
 import { formatMultiplier } from "../../atoms/BabelCard";
-import { PERFECT_BONUS, computeScore, floorTimeBonus } from "../../modes/babel/economy";
+import { PERFECT_BONUS, floorTimeBonus, runPoints } from "../../modes/babel/economy";
 import { BabelMini } from "../../atoms/BabelCard";
 import { BabelCardsModal, Coin, HeartIcon } from "../../atoms/BabelFloorBar";
 import useBabelStore from "../../store/useBabelStore";
@@ -179,35 +180,38 @@ export function BabelNextPanel({
         ]),
   ];
 
+  // The shop / event comes first: only that (the boss or floor after it is
+  // shown on its own screen, right before playing it)
+  if (stopFirst) {
+    return (
+      <div className={`babel-next-stop babel-next-stop--${stopFirst}`}>
+        {t(stopFirst === "shop" ? "babel.stats.nextShop" : "babel.stats.nextEvent")}
+      </div>
+    );
+  }
+
   return (
     <BabelPanel
       tone={isBoss ? "pink" : "orange"}
-      label={
-        stopFirst
-          ? t(
-              stopFirst === "shop"
-                ? "babel.stats.nextShop"
-                : "babel.stats.nextEvent",
-            )
-          : isBoss
-            ? t("babel.stats.nextBoss")
-            : t("babel.stats.next", { floor })
-      }
+      label={isBoss ? t("babel.stats.nextBoss") : t("babel.stats.next", { floor })}
       className="babel-next-panel"
     >
-      {stopFirst && (
-        <span className="babel-next-panel__then">
-          {isBoss
-            ? t("babel.stats.thenBoss")
-            : t("babel.stats.thenFloor", { floor })}
-        </span>
-      )}
       {isBoss && bossId && (
-        <strong className="babel-next-panel__boss">
-          {t(`babel.bosses.${bossId}.name`)}
-        </strong>
+        <div className="babel-next-panel__boss-row">
+          <strong className="babel-next-panel__boss">
+            {t(`babel.bosses.${bossId}.name`)}
+          </strong>
+          <span className="babel-next-panel__boss-desc">
+            {t(`babel.bosses.${bossId}.desc`)}
+          </span>
+          <BossInfoButton bossId={bossId} />
+        </div>
       )}
-      <dl className="babel-next-panel__grid">
+      <dl
+        className="babel-next-panel__grid"
+        data-cells={cells.length}
+        style={{ "--cells": cells.length } as React.CSSProperties}
+      >
         {cells.map((c) => (
           <div key={c.key} className={`babel-next-panel__cell is-${c.key}`}>
             <dt>{c.label}</dt>
@@ -228,24 +232,24 @@ export function BabelRunStats() {
   const coins = useBabelStore((s) => s.coins);
   const lives = useBabelStore((s) => s.lives);
   const results = useBabelStore((s) => s.results);
-  const errors = useBabelStore((s) => s.errors);
   const result = results[results.length - 1];
+  const isMobile = useMobileLayout();
   const effects = computeEffects(cards);
   const timeBonus = result ? floorTimeBonus(result) : 0;
   if (!result) return null;
   // The same numbers as the floor's score screen: the floor's points with the
-  // pacts (its yellow row) and the run's score if it ended now (coins and
-  // pacts in, «TU PUNTUACIÓN ACTUAL»)
+  // pacts (its yellow row) and the run's points so far (every floor × the
+  // pacts, «TU PUNTUACIÓN ACTUAL»; after the first floor, the same number)
   const mult = effects.scoreMultiplier;
   const floorPoints = Math.round(
     (result.points + timeBonus + (result.perfect ? PERFECT_BONUS : 0) + (result.bet ?? 0)) * mult,
   );
-  const runScore = computeScore(results, coins, effects, errors).total;
+  const runScore = runPoints(results, effects);
   return (
     <div className="stat-grid babel-v4-stats">
       <StatBox
         accent="yellow"
-        label={t("babel.stats.points")}
+        label={isMobile ? t("babel.stats.thisRound") : t("babel.stats.points")}
         value={floorPoints}
         note={
           timeBonus > 0 && mult === 1

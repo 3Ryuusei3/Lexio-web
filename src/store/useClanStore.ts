@@ -21,6 +21,9 @@ interface ClanState {
   openDetail: (id: string) => void;
   setView: (view: ClanView) => void;
   close: () => void;
+  /** A room for this clan was asked for (its page): the start screen makes it */
+  playRequest: string | null;
+  requestPlay: (clanName: string | null) => void;
   /** Reads the account's clans again */
   load: () => Promise<void>;
   /** A clan changed (joined, created, kicked…): replace it in the list */
@@ -47,6 +50,8 @@ const useClanStore = create<ClanState>()((set, get) => ({
   openDetail: (id) => set({ open: true, view: "detail", selectedId: id }),
   setView: (view) => set({ view }),
   close: () => set({ open: false }),
+  playRequest: null,
+  requestPlay: (playRequest) => set({ playRequest, ...(playRequest ? { open: false } : {}) }),
 
   load: async () => {
     try {

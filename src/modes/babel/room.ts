@@ -33,7 +33,9 @@ export type BabelAction =
   | { type: "climb" }
   | { type: "wrong" }
   | { type: "recover"; word: string }
-  | { type: "continue" }
+  | { type: "continue"; force?: boolean }
+  | { type: "eventVote"; option: string | null }
+  | { type: "ready"; value: boolean }
   | { type: "event"; option: "time" | "card" | "coins" | "upgrade" }
   | { type: "buy"; key: string }
   | { type: "reroll" }

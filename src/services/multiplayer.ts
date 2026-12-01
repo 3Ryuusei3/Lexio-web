@@ -118,10 +118,19 @@ export async function joinRoomAsPlayer(
   const base = { p_code: code, p_player_name: playerName };
   // Tells the server which modes this app knows (rooms of other modes answer
   // "update_required")
+  // Also into a room already playing (late_join migration): the app waits
+  // for the round in progress to end
   let { data, error } = await supabase.rpc("join_room_as_player", {
     ...base,
     p_supported_modes: SUPPORTED_MODES,
+    p_late: true,
   });
+  if (error && error.code === "PGRST202") {
+    ({ data, error } = await supabase.rpc("join_room_as_player", {
+      ...base,
+      p_supported_modes: SUPPORTED_MODES,
+    }));
+  }
 
   // Database without the game_modes migration yet: join the old way
   if (error && error.code === "PGRST202") {

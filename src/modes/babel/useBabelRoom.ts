@@ -8,7 +8,6 @@ import useGameStore from "../../store/useGameStore";
 import useBabelStore from "../../store/useBabelStore";
 import { useRoomRealtimeStore } from "../../realtime/roomRealtime";
 import { restoreHostRun, startHostSync, startPlayerSync } from "./room";
-import { closeVote, roomVoters } from "./controller";
 
 export default function useBabelRoom() {
   const players = useGameStore((s) => s.players);
@@ -28,20 +27,8 @@ export default function useBabelRoom() {
     return startHostSync(roomCode);
   }, [active, role, roomCode]);
 
-  // Host: the vote ends when everyone has voted (or the captain closes it)
-  const phase = useBabelStore((s) => s.phase);
-  useEffect(() => {
-    if (!isHost || phase !== "choice") return;
-    const id = setInterval(() => {
-      const run = useBabelStore.getState();
-      if (run.phase !== "choice") return;
-      const voters = roomVoters();
-      const allVoted =
-        voters.length > 0 && voters.every((p) => run.votes[String(p.id)]);
-      if (allVoted) closeVote();
-    }, 400);
-    return () => clearInterval(id);
-  }, [isHost, phase]);
+  // (The vote is closed by the captain or the host: once everyone voted, or
+  // when its time is up; see BabelChoice)
 
   // Host: there is always a captain who is in the room (the one picked, or
   // the next one if they leave: the host when it plays, else a player)

@@ -16,6 +16,8 @@ export interface RoomSession {
   name: string;
   /** Missing in sessions saved before hosts were remembered: a player */
   role?: "host" | "player";
+  /** Joined while a round was being played: waits for it to end */
+  lateJoin?: boolean;
   /** Host only: run progress, so a reload doesn't start over at level 1 */
   progress?: HostProgress;
   savedAt: number;
@@ -135,4 +137,14 @@ export function unmarkRoomLeft(code: string) {
 
 export function hasLeftRoom(code: string): boolean {
   return readLeft().includes(code);
+}
+
+/** The late joiner's round is over: from now on, like everyone */
+export function clearLateJoin(code: string) {
+  const s = loadRoomSession(code);
+  if (s?.lateJoin) {
+    const { savedAt: _savedAt, ...rest } = s;
+    void _savedAt;
+    saveRoomSession({ ...rest, lateJoin: false });
+  }
 }

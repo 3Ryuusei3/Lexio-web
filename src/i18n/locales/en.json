@@ -470,7 +470,8 @@
     "group": "GROUP",
     "created": "ROOM READY!",
     "youAreIn": "YOU'RE IN!",
-    "roomTitle": "ROOM {{code}}"
+    "roomTitle": "ROOM {{code}}",
+    "lateWaiting": "THE GAME HAS ALREADY STARTED: YOU'LL JOIN AS SOON AS THIS LEVEL ENDS"
   },
   "install": {
     "button": "DOWNLOAD",
@@ -913,7 +914,8 @@
       "nextShop": "NEXT: SHOP",
       "nextEvent": "NEXT: EVENT",
       "thenFloor": "THEN, FLOOR {{floor}}",
-      "thenBoss": "THEN, THE BOSS"
+      "thenBoss": "THEN, THE BOSS",
+      "thisRound": "THIS ROUND"
     },
     "new": "NEW",
     "effects": {
@@ -935,7 +937,7 @@
       "vote": "VOTE A CARD · {{s}} S",
       "votes_one": "{{count}} VOTE",
       "votes_other": "{{count}} VOTES",
-      "voteHint": "TAP A CARD TO VOTE (YOU CAN CHANGE IT). IT'S PICKED ONCE EVERYONE HAS VOTED; A TIE IS DECIDED BY THE HOST.",
+      "voteHint": "TAP A CARD TO VOTE FOR IT (YOU CAN CHANGE IT). ONCE EVERYONE HAS VOTED, OR AFTER 20 S, THE CAPTAIN CONFIRMS THE MOST VOTED; IN A TIE, THE HOST DECIDES.",
       "waitingFor": "WAITING FOR {{name}}",
       "captainBuys": "{{name}}, THE CAPTAIN, BUYS FOR EVERYONE",
       "rematchError": "COULDN'T CREATE THE NEW ROOM",
@@ -966,7 +968,10 @@
       "wants_other": "{{count}} WANT IT",
       "voteFor": "VOTE {{card}}",
       "votedFor": "YOU VOTED {{card}}",
-      "players": "PLAYERS ({{n}})"
+      "players": "PLAYERS ({{n}})",
+      "confirmCard": "CONFIRM {{card}}",
+      "votesOf": "{{count}} OF {{total}} VOTES",
+      "eventVoteHint": "TAP THE ONE YOU'D PICK: {{name}} SEES YOUR VOTES AND DECIDES"
     },
     "owned": {
       "advantages": "ADVANTAGES",
@@ -1111,6 +1116,29 @@
       "return": "BACK",
       "picked": "PICKED",
       "choiceTitle": "THE CARDS OF FLOOR {{floor}}"
+    },
+    "bossInfo": {
+      "what": "WHAT DOES IT DO?",
+      "how": "BRING ITS LIFE DOWN TO ZERO BEFORE TIME RUNS OUT: EVERY WORD YOU FIND TAKES AWAY ITS POINTS. ITS LIFE IS {{life}} % OF THE BOARD'S POINTS. AT 66 % AND 33 % IT GETS ANGRY AND CHANGES PHASE.",
+      "life": "LIFE",
+      "now": "NOW",
+      "ok": "GOT IT",
+      "rules": {
+        "cooldown": "YOU CAN ONLY SEND ONE WORD EVERY {{s}} S",
+        "blackout": "EVERY {{s}} S ALL LETTERS GO DARK FOR {{d}} S",
+        "shuffle": "THE LETTERS SHUFFLE EVERY {{s}} S",
+        "thief": "EVERY {{s}} S IT COVERS AGAIN A WORD YOU HAD FOUND",
+        "fog": "YOU DON'T SEE HOW MANY LETTERS EACH WORD HAS",
+        "heal": "EVERY WORD YOU MISS OR REPEAT HEALS IT {{p}} %"
+      }
+    },
+    "climbAgain": "SURE? AGAIN",
+    "bossFinishShort": "CONQUER",
+    "ready": {
+      "me": "I'M READY",
+      "done": "READY · {{count}}/{{total}}",
+      "waiting": "READY {{count}}/{{total}} · START",
+      "forceAgain": "WITHOUT EVERYONE? AGAIN"
     }
   },
   "modes": {
@@ -1281,6 +1309,9 @@
       "noProfile": "YOU NEED AN ACCOUNT WITH A NAME",
       "generic": "SOMETHING WENT WRONG. TRY AGAIN"
     },
-    "namePlaceholder": "E.G. THE-OWLS"
+    "namePlaceholder": "E.G. THE-OWLS",
+    "editLook": "CHANGE EMBLEM AND COLOUR",
+    "play": "PLAY WITH THE CLAN",
+    "playHint": "MAKES A ROOM IN THE CLAN'S NAME. ANYONE CAN JOIN, IN THE CLAN OR NOT, EVEN ONCE THE GAME HAS STARTED"
   }
 }

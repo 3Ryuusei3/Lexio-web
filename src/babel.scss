@@ -2193,9 +2193,17 @@ html:not(.mobile) .babel-screen--end > .babel-box-tower {
 .babel-panel--pink .babel-next-panel__tag {
   background: var(--clr-lose);
 }
+// As many columns as facts (the boss has 3: no empty column)
+.babel-next-panel__grid[data-cells="3"] > :last-child {
+  grid-column: span 2;
+}
 .mobile .babel-next-panel__grid {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--cells, 4), minmax(0, 1fr));
   gap: 0.375rem;
+
+  &[data-cells="3"] > :last-child {
+    grid-column: auto;
+  }
 }
 .mobile .babel-next-panel__cell {
   padding: 0.375rem 0.125rem;
@@ -3931,4 +3939,225 @@ html .babel-back-btn {
 // Cortitas / Larguísimas: the words worth more, their slots in gold
 .word.word--bonus:not(.active) .letter {
   border-color: var(--clr-accent-primary);
+}
+
+// Next stop is the shop / event: only that, as a tag (no box, no figures)
+.babel-next-stop {
+  align-self: center;
+  justify-self: center;
+  padding: 0.375rem 1.25rem;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  letter-spacing: 0.03em;
+  color: var(--clr-ink);
+  background: var(--clr-babel);
+  border: var(--ink-w) solid var(--clr-ink);
+  border-radius: 999px;
+  box-shadow: 0 0.25rem 0 var(--clr-ink);
+
+  &--event {
+    background: var(--clr-win);
+  }
+}
+
+// Next floor is the boss: its name, what it does in a line, "¿qué hace?"
+.babel-next-panel__boss-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+  text-align: center;
+}
+.babel-next-panel__boss-desc {
+  font-size: 0.75rem;
+  line-height: 1.3;
+  color: var(--clr-text-secondary);
+}
+
+// "¿QUÉ HACE?": small pill with an info icon
+.boss-info-btn {
+  gap: 0.375rem;
+  width: auto;
+  padding: 0.25rem 0.75rem 0.25rem 0.5rem;
+  font-size: 0.75rem;
+  color: var(--clr-lose) !important;
+  background: var(--clr-ink);
+  border: 0.125rem solid var(--clr-lose);
+  border-radius: 999px;
+  box-shadow: none;
+
+  &:hover {
+    background: #3a0060;
+  }
+  &:active:not(:disabled) {
+    transform: translateY(0.0625rem);
+    box-shadow: none;
+  }
+  svg {
+    width: 1rem;
+    height: 1rem;
+  }
+}
+.babel-shop__boss.boss-info-btn {
+  margin: 0.25rem auto 0;
+}
+
+// In the fight: the ribbon is a button (what it does, the phase now)
+button.babel-boss-ribbon {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  width: auto;
+  font-family: var(--font-display);
+  background: var(--clr-lose);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--clr-lose-dim);
+  }
+  &:active:not(:disabled) {
+    transform: none;
+    box-shadow: 0 0.25rem 0 var(--clr-ink);
+  }
+}
+.babel-boss-ribbon__i {
+  display: grid;
+  place-items: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  font-size: 0.75rem;
+  line-height: 1;
+  color: var(--clr-lose);
+  background: var(--clr-ink);
+  border-radius: 50%;
+}
+
+// What a boss does
+.boss-info {
+  max-width: 26rem;
+  gap: 0.75rem;
+  text-align: center;
+
+  &__kicker {
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    color: var(--clr-muted);
+  }
+  h2.boss-info__name {
+    margin-top: -0.5rem;
+    font-size: 2rem;
+    color: var(--clr-lose);
+  }
+  &__desc {
+    margin: 0;
+    font-size: 1rem;
+    color: var(--clr-cream);
+  }
+  &__how {
+    margin: 0;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    color: var(--clr-text-secondary);
+  }
+  &__phases {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  &__phase {
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+    background: var(--clr-dark);
+    border: var(--ink-w) solid var(--clr-ink);
+    border-radius: 0.875rem;
+
+    &.is-now {
+      border-color: var(--clr-lose);
+      box-shadow: 0 0 0 0.125rem var(--clr-lose);
+    }
+    ul {
+      margin: 0.25rem 0 0;
+      padding-left: 1rem;
+      list-style: disc;
+      font-size: 0.75rem;
+      line-height: 1.35;
+      color: var(--clr-text-secondary);
+    }
+  }
+  &__phase-head {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+
+    strong {
+      font-weight: 400;
+      font-size: 1rem;
+      color: var(--clr-cream);
+    }
+    small {
+      font-size: 0.6875rem;
+      color: var(--clr-muted);
+    }
+    em {
+      margin-left: auto;
+      padding: 0 0.5rem;
+      font-style: normal;
+      font-size: 0.6875rem;
+      color: var(--clr-ink);
+      background: var(--clr-lose);
+      border-radius: 999px;
+    }
+  }
+}
+
+// Phones, between floors: the players as an icon with the count, and every
+// button of the bottom row in one line
+.babel-players-btn--icon {
+  position: relative;
+  min-width: 3.25rem;
+  padding-inline: 0.75rem !important;
+
+  svg {
+    width: 1.375rem;
+    height: 1.375rem;
+  }
+}
+.mobile .screen-actions .btn {
+  white-space: nowrap;
+}
+.mobile .screen-actions .babel-climb-btn {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 1rem;
+}
+
+// Phones: the bar at the bottom fades what scrolls under it, so the end of
+// the box's content keeps that much room (the last row was left half under
+// the fade, looking like it couldn't be scrolled to)
+html.mobile main:has(.screen-actions) .babel-scroll {
+  padding-bottom: 2.25rem;
+}
+
+// SUBIR / CONQUISTAR next to the input: smaller (the input keeps its room);
+// armed after the first tap, it asks again
+.babel-climb-btn--input {
+  font-size: 0.9375rem;
+  padding-inline: 0.75rem !important;
+
+  &.is-armed {
+    animation: none;
+    background-color: var(--clr-lose);
+  }
+}
+.mobile .babel-climb-btn--input {
+  font-size: 0.8125rem;
+  padding-inline: 0.625rem !important;
+}
+.mobile .babel-v4-panels--floor > .babel-next-stop {
+  order: -1;
 }

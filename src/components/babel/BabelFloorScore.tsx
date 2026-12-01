@@ -17,7 +17,7 @@ import { continueAfterScore } from "../../modes/babel/controller";
 import { canSteer, sendBabelAction } from "../../modes/babel/room";
 import { CARD_BY_ID, cardMultiplier, computeEffects } from "../../modes/babel/cards";
 import {
-  computeScore,
+  runPoints,
   floorCoinsParts,
   floorTimeBonus,
   PERFECT_BONUS,
@@ -56,7 +56,6 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
   const cards = useBabelStore((s) => s.cards);
   const results = useBabelStore((s) => s.results);
   const coins = useBabelStore((s) => s.coins);
-  const errors = useBabelStore((s) => s.errors);
   const multi = useBabelStore((s) => s.multi);
   const captainName = useCaptainName();
   const mine = !multi || canSteer();
@@ -163,13 +162,11 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
       points: Math.round(subPoints * mult),
       coins: result.coins,
     });
-    // The run's score if it ended now (coins and pacts in), before and after
-    const coinsBefore = coins - result.coins;
-    const runBefore =
-      result.scoreBefore ?? computeScore(results.slice(0, -1), coinsBefore, effects, errors).total;
-    const runNow = result.scoreAfter ?? computeScore(results, coins, effects, errors).total;
+    // The run's points so far (every floor × the pacts), before and after
+    const runBefore = result.scoreBefore ?? runPoints(results.slice(0, -1), effects);
+    const runNow = result.scoreAfter ?? runPoints(results, effects);
     return { lines, coinsWon: result.coins, runBefore, runNow };
-  }, [result, results, effects, cards, coins, errors, t]);
+  }, [result, results, effects, cards, t]);
 
   // Lines appear one by one, then the run's score; a tap shows it all
   const steps = lines.length + 1;

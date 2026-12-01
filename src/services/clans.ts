@@ -88,6 +88,10 @@ export const kickClanMember = (clanId: string, userId: string) =>
 export const regenClanCode = (clanId: string) =>
   call<Clan>("regen_clan_code", { p_clan_id: clanId });
 
+/** Owner: the clan's emblem and colour */
+export const updateClan = (clanId: string, emblem: string, color: ClanColor) =>
+  call<Clan>("update_clan", { p_clan_id: clanId, p_emblem: emblem, p_color: color });
+
 /** Link that opens the game on the clan's join screen */
 export const clanInviteUrl = (code: string) =>
   `${window.location.origin}/?clan=${encodeURIComponent(code)}`;

@@ -42,6 +42,8 @@ export default function useJoinRoom() {
         playerId: data.player.id,
         name,
         role: "player",
+        // The room is in the middle of a round: wait for it to end
+        lateJoin: data.room.state === "loading" || data.room.state === "game",
       });
       unmarkRoomLeft(code);
       // The difficulty and the room state arrive with the snapshot

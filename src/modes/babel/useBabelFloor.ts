@@ -4,6 +4,7 @@
  * the floor ends. GameScreen uses it only in BABEL.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { tryClimb } from "./climbConfirm";
 import { useTranslation } from "react-i18next";
 
 import { LAST_WORD_MS, TIME_UP_MS, getLanguageConstants } from "../../constant";
@@ -397,9 +398,9 @@ export default function useBabelFloor({
         return;
       }
       const word = inputWord.trim();
-      // Empty Enter with the goal reached: climb
+      // Empty Enter with the goal reached: climb (twice, like the button)
       if (!word) {
-        climb();
+        if (goalReached) tryClimb(climb);
         return;
       }
       const now = Date.now();
@@ -432,6 +433,7 @@ export default function useBabelFloor({
     },
     [
       handleKeyDown,
+      goalReached,
       inputWord,
       climb,
       cooldownUntil,

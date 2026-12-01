@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import Word from "../types/Word";
@@ -94,16 +94,6 @@ export default function GameHud({
     return () => clearTimeout(id);
   }, [goalReached, allFound]);
 
-  // The banner sits in the middle of the board (wherever the board is)
-  const [burstAt, setBurstAt] = useState<{ x: number; y: number } | null>(null);
-  useLayoutEffect(() => {
-    if (!burst) return;
-    const board = document.querySelector(".game__container");
-    if (!board) return setBurstAt(null);
-    const r = board.getBoundingClientRect();
-    setBurstAt({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
-  }, [burst]);
-
   // Time's up without finishing the board: "¡se acabó!" until the next
   // screen comes
   const timeUp = timeLeft <= 0 && !allFound;
@@ -111,8 +101,27 @@ export default function GameHud({
     if (timeUp) setBurst("time");
   }, [timeUp]);
 
+  // Last seconds: the edges of the screen glow red and beat with the clock
+  // (harder in the last 3), so it can't be missed while looking at the
+  // letters
+  const secondsLeft = Math.max(0, Math.ceil(timeLeft / 1000));
+  const frozenNow = !!babel && Date.now() < frozenUntil;
+  const alarm =
+    !allFound && !frozenNow && secondsLeft > 0 && secondsLeft <= 10
+      ? secondsLeft <= 3
+        ? "last"
+        : "soon"
+      : null;
+
   return (
     <div className="game-hud">
+      {alarm && (
+        <div
+          className={`time-alarm time-alarm--${alarm}`}
+          key={secondsLeft}
+          aria-hidden="true"
+        />
+      )}
       <div className="game-hud__side game-hud__side--start">
         {!isMobile && <BackHomeButton className="back-control--hud" />}
         {babel ? (
@@ -150,10 +159,9 @@ export default function GameHud({
 
       {burst && (
         <div
-          className={`round-burst round-burst--${burst} ${burstAt ? "is-centered" : ""}`}
+          className={`round-burst round-burst--${burst}`}
           role="status"
           key={burst}
-          style={burstAt ? { left: burstAt.x, top: burstAt.y } : undefined}
         >
           <span className="round-burst__ribbon">
             {burst === "all"

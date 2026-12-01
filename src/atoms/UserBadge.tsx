@@ -25,11 +25,15 @@ export default function UserBadge() {
       aria-label={label}
       title={label}
     >
-      <img src={userIcon} alt="" />
+      {/* With an account the check takes the person icon's place */}
+      {isAccount ? (
+        <VerifiedBadge className="user-control__check" />
+      ) : (
+        <img src={userIcon} alt="" />
+      )}
       <span className="user-control__name">
         {playerName || t("gameStart.yourName")}
       </span>
-      {isAccount && <VerifiedBadge />}
     </button>
   );
 }

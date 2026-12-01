@@ -39,6 +39,7 @@ import { startBabelRun } from "../modes/babel/controller";
 import { isValidPlayerName } from "../utils";
 import ModePicker, { ModeHeader } from "../atoms/ModePicker";
 import GroupNameModal from "../atoms/GroupNameModal";
+import useClanStore from "../store/useClanStore";
 
 /** Modes that can be played in a room */
 const ROOM_MODES: GameModeId[] = ["infinite", "babel"];
@@ -239,6 +240,26 @@ export default function GameStart() {
       }
     }
   };
+
+  // A clan's page asked for a room with the clan: everyone on their device,
+  // the clan as the group name (first the settings, then, once they're in
+  // place, the room as with "crear sala")
+  const clanPlay = useClanStore((s) => s.playRequest);
+  useEffect(() => {
+    if (!clanPlay) return;
+    if (!ROOM_MODES.includes(gameMode)) setGameMode("infinite");
+    setJoinMode(false);
+    setPlayers("multi");
+    setHostPlays(true);
+    setGroupName(clanPlay);
+    modePickedThisSession = true;
+    setHomeStep("menu");
+    if (players === "multi" && hostPlays && ROOM_MODES.includes(gameMode)) {
+      useClanStore.getState().requestPlay(null);
+      void handleSubmit({ groupName: clanPlay });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [clanPlay, players, hostPlays, gameMode]);
 
   const handleModeChange = (mode: StartMode) => {
     // Rooms: only the modes that have them

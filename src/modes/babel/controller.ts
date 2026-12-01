@@ -37,6 +37,7 @@ import {
 } from "./floors";
 import {
   computeScore,
+  runPoints,
   floorBet,
   floorCoins,
   floorTimeBonus,
@@ -233,7 +234,6 @@ const recordFloor = (o: FloorOutcome, passed: boolean): FloorResult => {
   const e = effects();
   const isBoss = run.floor >= BOSS_FLOOR;
   const coins = passed ? floorCoins(o, e) : 0;
-  const errorsAfter = run.errors + o.errors;
   const result: FloorResult = {
     floor: run.floor,
     points: o.points,
@@ -251,13 +251,8 @@ const recordFloor = (o: FloorOutcome, passed: boolean): FloorResult => {
   };
   // The run's score before and after this floor (its score screen; kept,
   // so looking at it again later shows the same)
-  result.scoreBefore = computeScore(run.results, run.coins, e, run.errors).total;
-  result.scoreAfter = computeScore(
-    [...run.results, result],
-    run.coins + coins,
-    e,
-    errorsAfter,
-  ).total;
+  result.scoreBefore = runPoints(run.results, e);
+  result.scoreAfter = runPoints([...run.results, result], e);
   // The seconds left also count (shown on the floor's summary)
   const timeBonus = passed ? floorTimeBonus({ timeLeft: o.timeLeft, boss: isBoss }) : 0;
   game.setTotalPoints((p) => p + o.points + timeBonus);
@@ -322,7 +317,12 @@ const openChoice = () => {
 
 /** Before every floor: what it brings and your cards ("antesala") */
 const openNext = () => {
-  useBabelStore.getState().patch({ phase: "next", shop: null, pendingPick: null });
+  useBabelStore.getState().patch({
+    phase: "next",
+    shop: null,
+    pendingPick: null,
+    ready: {},
+  });
   if (!isRoomRun()) useGameStore.getState().setMode("next");
 };
 
@@ -353,6 +353,7 @@ const afterChoice = () => {
   if (EVENT_AFTER_FLOORS.includes(after.floor)) {
     after.patch({
       phase: "event",
+      eventVotes: {},
       visitedStops: [...after.visitedStops, after.floor],
     });
     if (!isRoomRun()) useGameStore.getState().setMode("event");
@@ -550,6 +551,19 @@ export const closeVote = () => {
   const winner =
     hostVote && tied.includes(hostVote) ? hostVote : tied[Math.floor(Math.random() * tied.length)];
   chooseCard(winner);
+};
+
+/** Room: every voter has voted a card */
+export const allVoted = () => {
+  const run = useBabelStore.getState();
+  const voters = roomVoters();
+  return voters.length > 0 && voters.every((p) => run.votes[String(p.id)]);
+};
+
+/** Room, before the boss: everyone ready (who starts it counts as ready) */
+export const allReady = (startedBy?: number | null) => {
+  const run = useBabelStore.getState();
+  return roomVoters().every((p) => p.id === startedBy || run.ready[String(p.id)]);
 };
 
 /** Room: who can vote (players online; the host too when it plays) */
@@ -822,15 +836,37 @@ const handleAction = (from: number, action: BabelAction) => {
       return;
     // After a while the captain (or the host) closes the vote as it is
     case "closeVote":
-      if (steer && run.phase === "choice" && Date.now() >= run.voteEndsAt) closeVote();
+      if (steer && run.phase === "choice" && (Date.now() >= run.voteEndsAt || allVoted())) {
+        closeVote();
+      }
       return;
     // Shop: anyone says what they would buy (again: takes it back)
+    // (set, not toggled: a message that arrives twice changes nothing; null
+    // takes the vote back)
     case "shopVote": {
       if (run.phase !== "shop") return;
       const votes = { ...run.shopVotes };
-      if (!action.key || votes[String(from)] === action.key) delete votes[String(from)];
+      if (!action.key) delete votes[String(from)];
       else votes[String(from)] = action.key;
       run.patch({ shopVotes: votes });
+      return;
+    }
+    // Event: anyone says which reward they'd take; the captain chooses
+    case "eventVote": {
+      if (run.phase !== "event") return;
+      const votes = { ...run.eventVotes };
+      if (!action.option) delete votes[String(from)];
+      else votes[String(from)] = action.option;
+      run.patch({ eventVotes: votes });
+      return;
+    }
+    // Before the boss: each player says they're ready
+    case "ready": {
+      if (run.phase !== "next") return;
+      const ready = { ...run.ready };
+      if (action.value) ready[String(from)] = true;
+      else delete ready[String(from)];
+      run.patch({ ready });
       return;
     }
     case "wrong":
@@ -857,7 +893,11 @@ const handleAction = (from: number, action: BabelAction) => {
     case "continue":
       if (!steer) return;
       if (run.phase === "life") retryFloor();
-      else if (run.phase === "next") startNextFloor();
+      else if (run.phase === "next") {
+        // The boss waits for everyone to be ready (or a forced start)
+        if (run.floor + 1 >= BOSS_FLOOR && !action.force && !allReady(from)) return;
+        startNextFloor();
+      }
       else if (run.phase === "score") continueAfterScore();
       else continueAfterSummary();
       return;

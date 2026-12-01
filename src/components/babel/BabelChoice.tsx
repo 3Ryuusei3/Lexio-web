@@ -10,12 +10,13 @@ import levelPassedSound from "../../assets/win.mp3";
 import useBabelStore from "../../store/useBabelStore";
 import useGameStore from "../../store/useGameStore";
 import useMobileLayout from "../../hooks/useMobileLayout";
-import { chooseCard, pendingPower } from "../../modes/babel/controller";
+import { chooseCard, pendingPower, roomVoters } from "../../modes/babel/controller";
 import { CARD_BY_ID, computeEffects } from "../../modes/babel/cards";
 import BabelScissorsModal, { asksScissors } from "./BabelScissorsModal";
 import { flyHeart } from "../../atoms/babelHeart";
 import { BabelBackButton, BabelReviewActions } from "../../atoms/BabelReview";
-import { canSteer, sendBabelAction } from "../../modes/babel/room";
+import { canSteer, isRoomHost, sendBabelAction } from "../../modes/babel/room";
+import { useRoomRealtimeStore } from "../../realtime/roomRealtime";
 import BabelScroll from "../../atoms/BabelScroll";
 import BabelTopPurse from "../../atoms/BabelTopPurse";
 
@@ -54,10 +55,24 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
   }, [multi]);
   // No countdown: it closes when everyone voted; after a while the captain
   // (or the host) can close it with the votes there are
-  const canClose = multi && now >= voteEndsAt && canSteer();
+  // (who's in the room: read here so the count follows it)
+  useRoomRealtimeStore((s) => s.players);
+  useRoomRealtimeStore((s) => s.online);
+  const voters = multi ? roomVoters() : [];
   const voteCount = Object.keys(votes).length;
+  const everyoneVoted =
+    voters.length > 0 && voters.every((p) => votes[String(p.id)]);
+  const canClose = multi && canSteer() && (everyoneVoted || now >= voteEndsAt);
   const countFor = (id: string) =>
     Object.values(votes).filter((v) => v === id).length;
+  // The card that wins now (most votes; the host's vote breaks a tie)
+  const leading = (() => {
+    const ids = choice ?? [];
+    const best = Math.max(0, ...ids.map((id) => countFor(id)));
+    if (best === 0) return null;
+    const tied = ids.filter((id) => countFor(id) === best);
+    return myVote && tied.includes(myVote) && isRoomHost() ? myVote : tied.length === 1 ? tied[0] : null;
+  })();
 
   // Alone: the card is taken. Room: the vote goes
   const [busy, setBusy] = useState(false);
@@ -98,22 +113,21 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
         ? t("babel.choice.pick", { card: name(selected) })
         : t("babel.choice.tapOne")}
     </button>
-  ) : selected && selected !== myVote ? (
+  ) : canClose ? (
+    // Captain / host: everyone voted (or time's up): confirms the choice
     <button
       type="button"
       className="btn babel-choice__confirm"
-      onClick={() => {
-        if (asksScissors(selected)) setScissorsFor(selected);
-        else take(selected);
-      }}
+      onClick={() => sendBabelAction({ type: "closeVote" })}
     >
-      {t("babel.room.voteFor", { card: name(selected) })}
+      {leading
+        ? t("babel.room.confirmCard", { card: name(leading) })
+        : t("babel.room.closeVote")}
     </button>
   ) : (
     <button type="button" className="btn babel-choice__confirm" disabled>
-      {myVote
-        ? t("babel.room.votedFor", { card: name(myVote) })
-        : t("babel.choice.tapOne")}
+      {t("babel.room.votesOf", { count: voteCount, total: voters.length })}
+      {myVote ? ` · ${t("babel.room.votedFor", { card: name(myVote) })}` : ""}
     </button>
   );
 
@@ -144,11 +158,17 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
             review
               ? lastPicked.includes(id)
               : multi
-                ? (selected ?? myVote) === id
+                ? myVote === id
                 : selected === id
           }
           className={review && !lastPicked.includes(id) ? "is-dim" : undefined}
-          onClick={review ? undefined : () => setSelected(id)}
+          onClick={
+            review
+              ? undefined
+              : multi
+                ? () => sendBabelAction({ type: "vote", cardId: id })
+                : () => setSelected(id)
+          }
           extra={
             !review && multi && countFor(id) > 0 ? (
               <span className="babel-card__votes">
@@ -215,23 +235,10 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
               </small>
             )}
           </BabelPanel>
-          {multi && !review && (
+          {multi && !review && !isMobile && (
             <div className="babel-v4-actions babel-vote-actions">
-              {!isMobile && <BabelBackButton />}
-              {!isMobile && confirm}
-              {canClose ? (
-                <button
-                  type="button"
-                  className="btn babel-choice__confirm"
-                  onClick={() => sendBabelAction({ type: "closeVote" })}
-                >
-                  {t("babel.room.closeVote")}
-                </button>
-              ) : (
-                <span className="babel-vote-status" role="status">
-                  {t("babel.room.votesSoFar", { count: voteCount })}
-                </span>
-              )}
+              <BabelBackButton />
+              {confirm}
             </div>
           )}
           {!isMobile && (review || !multi) && (

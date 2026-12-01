@@ -300,6 +300,14 @@ export interface ScoreBreakdown {
   total: number;
 }
 
+/**
+ * The run's points so far, as shown during the run: every floor's points ×
+ * the pacts. Coins (spendable until the end) and the no-errors bonus are
+ * added only in the final score (computeScore).
+ */
+export const runPoints = (floors: FloorResult[], e: BabelEffects): number =>
+  computeScore(floors, 0, e, 1).total;
+
 export const computeScore = (
   floors: FloorResult[],
   coinsLeft: number,

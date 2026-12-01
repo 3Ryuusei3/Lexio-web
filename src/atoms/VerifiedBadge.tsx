@@ -15,7 +15,7 @@ export default function VerifiedBadge({ className = "" }: { className?: string }
           d="M3.5 8.5l3 3 6-7"
           fill="none"
           stroke="currentColor"
-          strokeWidth="2.6"
+          strokeWidth="3"
           strokeLinecap="round"
           strokeLinejoin="round"
         />

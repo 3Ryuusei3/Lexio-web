@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from "react";
+import { tryClimb } from "../../modes/babel/climbConfirm";
 import { useTranslation } from "react-i18next";
 import reloadIcon from "../../assets/reload.svg";
 import { submitWord } from "../../services/multiplayer";
@@ -35,11 +36,11 @@ import { amCaptain, sendBabelAction } from "../../modes/babel/room";
 import {
   BabelBossRibbon,
   BabelCaptainStrip,
+  BabelClimbButton,
   BabelItemsButton,
   BabelWaitLock,
   useBabelNotice,
 } from "../../atoms/BabelFloorBar";
-import { FLOORS } from "../../modes/babel/floors";
 import useBabelStore from "../../store/useBabelStore";
 
 const SHOW_BOARD_KEY = "wos:player-show-board";
@@ -151,7 +152,7 @@ export default function PlayerGameView({
       const raw = (snapshot ?? inputWordRef.current).trim();
       if (raw === "") {
         // Captain, goal reached: Enter on an empty field climbs
-        if (canClimb && amCaptain()) sendBabelAction({ type: "climb" });
+        if (canClimb && amCaptain()) tryClimb(() => sendBabelAction({ type: "climb" }));
         return;
       }
       if (cooldownMs) {
@@ -404,16 +405,11 @@ export default function PlayerGameView({
             />
           )}
           {canClimb && (
-            <button
-              type="button"
-              className="btn btn--babel babel-climb-btn babel-climb-btn--input"
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => sendBabelAction({ type: "climb" })}
-            >
-              {babel?.isBoss
-                ? `★ ${t("babel.bossFinish")}`
-                : `▲ ${t("babel.climbShort", { floor: Math.min(FLOORS, floor + 1) })}`}
-            </button>
+            <BabelClimbButton
+              isBoss={!!babel?.isBoss}
+              floor={floor}
+              onClimb={() => sendBabelAction({ type: "climb" })}
+            />
           )}
         </div>
       </div>
