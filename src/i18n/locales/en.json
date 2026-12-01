@@ -93,7 +93,7 @@
   },
   "gameStart": {
     "nameAndDifficulty": "ENTER YOUR NAME AND CHOOSE DIFFICULTY",
-    "nameError": "NAME MUST BE BETWEEN 3 AND 10 CHARACTERS",
+    "nameError": "3 TO 10 LETTERS OR NUMBERS, NO ACCENTS OR SYMBOLS",
     "learnToPlay": "LEARN HOW TO PLAY HERE",
     "startDaily": "START DAILY CHALLENGE",
     "howToPlayButton": "HOW TO PLAY",
@@ -111,7 +111,7 @@
     "nameHint": "THIS IS HOW OTHER PLAYERS WILL SEE YOU",
     "groupName": "GROUP NAME",
     "groupNameHint": "YOUR NAME IN THE GLOBAL RANKING",
-    "groupNameError": "THE GROUP NAME MUST HAVE 3 TO 10 CHARACTERS",
+    "groupNameError": "GROUP NAME: 3 TO 10 LETTERS OR NUMBERS, NO ACCENTS OR SYMBOLS",
     "startBabel": "START BABEL ON {{difficulty}}"
   },
   "game": {

@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import closeIcon from "../assets/close.svg";
 import userIcon from "../assets/user.svg";
 import useGameStore from "../store/useGameStore";
-import { isValidPlayerName } from "../utils";
+import { isValidPlayerName, sanitizePlayerName } from "../utils";
 
 /**
  * Asks for / edits the player name (saved on the device). While there's no
@@ -21,7 +21,8 @@ export default function PlayerNameModal() {
 
   useEffect(() => {
     if (nameModalOpen) {
-      setDraft(playerName);
+      // Old saved names may carry accents: offered already cleaned
+      setDraft(sanitizePlayerName(playerName));
       setError(false);
     }
   }, [nameModalOpen, playerName]);
@@ -33,7 +34,7 @@ export default function PlayerNameModal() {
   };
 
   const save = () => {
-    const name = draft.trim().toUpperCase();
+    const name = sanitizePlayerName(draft.trim());
     if (!isValidPlayerName(name)) {
       setError(true);
       return;
@@ -81,7 +82,7 @@ export default function PlayerNameModal() {
             enterKeyHint="done"
             onChange={(e) => {
               setError(false);
-              setDraft(e.target.value.toUpperCase());
+              setDraft(sanitizePlayerName(e.target.value));
             }}
             onKeyDown={(e) => e.key === "Enter" && save()}
           />

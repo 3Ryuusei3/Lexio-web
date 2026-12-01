@@ -162,7 +162,7 @@ export default function GameStart() {
   useBackgroundAudio(volume);
 
   // The name is asked once (header user button to change it)
-  const hasValidName = roomManager.validatePlayerName(playerName).valid;
+  const hasValidName = isValidPlayerName(playerName);
   useEffect(() => {
     if (!hasValidName) setNameModalOpen(true);
   }, [hasValidName, setNameModalOpen]);

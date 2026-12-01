@@ -93,7 +93,7 @@
   },
   "gameStart": {
     "nameAndDifficulty": "¡DEMUESTRA TU VOCABULARIO!",
-    "nameError": "EL NOMBRE DEBE TENER ENTRE 3 Y 10 CARACTERES",
+    "nameError": "DE 3 A 10 LETRAS O NÚMEROS, SIN TILDES NI SÍMBOLOS",
     "learnToPlay": "APRENDE A JUGAR AQUÍ",
     "startDaily": "EMPEZAR RETO DIARIO",
     "howToPlayButton": "CÓMO JUGAR",
@@ -111,7 +111,7 @@
     "nameHint": "ASÍ TE VERÁN LOS DEMÁS JUGADORES",
     "groupName": "NOMBRE DEL GRUPO",
     "groupNameHint": "ASÍ SALDRÉIS EN EL RANKING GLOBAL",
-    "groupNameError": "EL NOMBRE DEL GRUPO DEBE TENER ENTRE 3 Y 10 CARACTERES",
+    "groupNameError": "EL GRUPO: DE 3 A 10 LETRAS O NÚMEROS, SIN TILDES NI SÍMBOLOS",
     "startBabel": "EMPEZAR BABEL EN {{difficulty}}"
   },
   "game": {

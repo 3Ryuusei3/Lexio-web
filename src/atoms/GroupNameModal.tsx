@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
-import { isValidPlayerName } from "../utils";
+import { isValidPlayerName, sanitizePlayerName } from "../utils";
 import closeIcon from "../assets/close.svg";
 import usersIcon from "../assets/users.svg";
 
@@ -22,14 +22,14 @@ export default function GroupNameModal({ open, initial, onClose, onConfirm }: Pr
   const [error, setError] = useState(false);
   useEffect(() => {
     if (open) {
-      setDraft(initial);
+      setDraft(sanitizePlayerName(initial));
       setError(false);
     }
   }, [open, initial]);
   if (!open) return null;
 
   const confirm = () => {
-    const name = draft.trim().toUpperCase();
+    const name = sanitizePlayerName(draft.trim());
     if (!isValidPlayerName(name)) {
       setError(true);
       return;
@@ -74,7 +74,7 @@ export default function GroupNameModal({ open, initial, onClose, onConfirm }: Pr
             enterKeyHint="go"
             onChange={(e) => {
               setError(false);
-              setDraft(e.target.value.toUpperCase());
+              setDraft(sanitizePlayerName(e.target.value));
             }}
             onKeyDown={(e) => e.key === "Enter" && confirm()}
           />

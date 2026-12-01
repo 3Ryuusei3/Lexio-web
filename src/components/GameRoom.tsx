@@ -8,7 +8,7 @@ import { startRound } from "../services/multiplayer";
 import useJoinRoom from "../hooks/useJoinRoom";
 import useHostPlays from "../hooks/useHostPlays";
 import { useRoomRealtimeStore } from "../realtime/roomRealtime";
-import { isValidPlayerName } from "../utils";
+import { isValidPlayerName, sanitizePlayerName } from "../utils";
 import { useTranslation } from "react-i18next";
 import { showToast } from "../atoms/Toast";
 import useMobileLayout from "../hooks/useMobileLayout";
@@ -309,7 +309,7 @@ export default function GameRoom() {
                   onChange={(e) => {
                     setNameError(false);
                     setJoinError(null);
-                    setPlayerName(e.target.value.toUpperCase());
+                    setPlayerName(sanitizePlayerName(e.target.value));
                   }}
                 />
                 <small className={`txt-center ${nameError ? "" : "op-0"}`}>

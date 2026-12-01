@@ -181,8 +181,8 @@ export class RoomManager {
     if (name.length > 10) {
       return { valid: false, error: 'El nombre no puede tener más de 10 caracteres' };
     }
-    if (!/^[a-zA-Z0-9_]+$/.test(name)) {
-      return { valid: false, error: 'El nombre solo puede contener letras, números y guiones bajos' };
+    if (!/^[A-Z0-9_]+$/.test(name)) {
+      return { valid: false, error: 'El nombre solo puede contener letras sin tilde, números y guiones bajos' };
     }
     return { valid: true };
   }

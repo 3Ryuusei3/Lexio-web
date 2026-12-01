@@ -12,9 +12,21 @@ const generateRandomRoomCode = () =>{
   return result.toUpperCase();
 }
 
-const isValidPlayerName = (name: string) => {
-  return name.length >= 3 && name.length <= 10;
-}
+/**
+ * Player / group names: uppercase A-Z, digits and "_" only (accents and Ñ
+ * lose their mark, spaces become "_", anything else is dropped), max 10.
+ * The server and the rooms only accept that set.
+ */
+const sanitizePlayerName = (raw: string) =>
+  raw
+    .toUpperCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\s+/g, "_")
+    .replace(/[^A-Z0-9_]/g, "")
+    .slice(0, 10);
+
+const isValidPlayerName = (name: string) => /^[A-Z0-9_]{3,10}$/.test(name);
 
 const calculateProbability = (
   level: number,
@@ -103,6 +115,7 @@ const canFormWord = (wordCount: any, lettersCount: any): boolean => {
 export {
   generateRandomRoomCode,
   isValidPlayerName,
+  sanitizePlayerName,
   calculateProbability,
   getMostCommonLetter,
   getThisWeekDateRange,
