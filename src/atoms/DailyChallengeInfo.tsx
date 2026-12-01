@@ -18,7 +18,6 @@ const MECHANICS = [
 
 interface Props {
   challenge: DailyChallenge | null;
-  alreadyPlayed: boolean;
 }
 
 /**
@@ -26,7 +25,7 @@ interface Props {
  * letters, words to find, time and challenges), like BABEL's next floor.
  * Still loading: the same box with dashes.
  */
-export default function DailyChallengeInfo({ challenge, alreadyPlayed }: Props) {
+export default function DailyChallengeInfo({ challenge }: Props) {
   const { t, i18n } = useTranslation();
   const { words } = useLanguageWords(challenge?.difficulty ?? "easy");
 
@@ -120,11 +119,6 @@ export default function DailyChallengeInfo({ challenge, alreadyPlayed }: Props) 
           )}
         </div>
       )}
-      <span className="babel-next-panel__tag daily-info-panel__tag">
-        {alreadyPlayed
-          ? t("dailyChallenge.info.played")
-          : t("dailyChallenge.info.oneRound")}
-      </span>
     </BabelPanel>
   );
 }

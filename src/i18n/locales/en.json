@@ -426,9 +426,7 @@
       "letters": "LETTERS",
       "words": "WORDS",
       "time": "TIME",
-      "noChallenges": "NO CHALLENGES",
-      "oneRound": "ONE ROUND · THE SAME FOR EVERYONE",
-      "played": "ALREADY PLAYED TODAY: YOU'LL SHOW WITH ↻ IN THE RANKING"
+      "noChallenges": "NO CHALLENGES"
     }
   },
   "wordFeedback": {

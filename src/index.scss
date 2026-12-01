@@ -4320,6 +4320,137 @@ html:not(.mobile) .lost-summary {
   gap: 0.5rem;
   margin-bottom: 1.5rem;
 }
+// Desktop home: the logo small, centred in the top bar (between the corner
+// buttons), no tagline; the boxes get the room
+html:not(.mobile) .logo-container--docked {
+  position: fixed;
+  top: 0.625rem;
+  left: 0;
+  right: 0;
+  z-index: 4;
+  margin: 0;
+  pointer-events: none;
+
+  .lexio-logo {
+    width: 9rem;
+  }
+  .logo-tagline {
+    display: none;
+  }
+}
+html:not(.mobile) main:has(> .logo-container--docked):has(.game__container--home) {
+  padding-block: 5.5rem 1.5rem;
+
+  .game__container--home > .h-section {
+    min-height: min(38rem, calc(100dvh - 9.5rem));
+  }
+}
+// The first time the home shows (each session): the big logo with its
+// tagline in the middle of the screen; the tagline goes, the logo rises to
+// the top bar and shrinks, then the boxes come in (a tap skips it)
+html:not(.mobile) .logo-container--docked.is-intro {
+  animation: logo-dock 0.7s cubic-bezier(0.5, 0, 0.2, 1) 1.15s both;
+
+  .lexio-logo {
+    animation: logo-dock-size 0.7s cubic-bezier(0.5, 0, 0.2, 1) 1.15s both;
+  }
+  .logo-tagline {
+    display: block;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    margin-top: 0.75rem;
+    text-align: center;
+    animation: logo-tagline-out 0.35s ease-in 0.8s both;
+  }
+}
+// …then the boxes rise into place with a little bounce, and what's inside
+// them pops in one after another (the corner buttons fade in)
+html:not(.mobile) main:has(> .logo-container--docked.is-intro) .game__container--home {
+  > .h-section > * {
+    animation: home-box-in 0.6s cubic-bezier(0.3, 1.35, 0.5, 1) 1.7s both;
+  }
+  > .h-section > :nth-child(2) {
+    animation-delay: 1.8s;
+  }
+  > .user-control,
+  > .panel-actions {
+    animation: home-fade-in 0.45s ease-out 1.75s both;
+  }
+  .mode-picker__title,
+  .mode-tile,
+  .home__container > :not(.mode-picker),
+  .top-scores__head,
+  .top-scores__list {
+    animation: home-item-in 0.42s cubic-bezier(0.3, 1.4, 0.5, 1) 2s both;
+  }
+  .mode-tile:nth-child(2),
+  .home__container > :nth-child(2) {
+    animation-delay: 2.08s;
+  }
+  .mode-tile:nth-child(3),
+  .home__container > :nth-child(3) {
+    animation-delay: 2.16s;
+  }
+  .home__container > :nth-child(4) {
+    animation-delay: 2.24s;
+  }
+  .home__container > :nth-child(n + 5),
+  .top-scores__list {
+    animation-delay: 2.32s;
+  }
+}
+@keyframes home-box-in {
+  from {
+    opacity: 0;
+    translate: 0 3rem;
+    scale: 0.92;
+  }
+}
+@keyframes home-item-in {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+    scale: 0.9;
+  }
+}
+@keyframes home-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes logo-dock {
+  from {
+    top: 50%;
+    translate: 0 -75%;
+  }
+  to {
+    top: 0.625rem;
+    translate: 0 0;
+  }
+}
+@keyframes logo-dock-size {
+  from {
+    width: 20rem;
+  }
+}
+@keyframes logo-tagline-out {
+  to {
+    opacity: 0;
+    translate: 0 -0.5rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not(.mobile) .logo-container--docked.is-intro,
+  html:not(.mobile) .logo-container--docked.is-intro *,
+  html:not(.mobile) main:has(> .logo-container--docked.is-intro) .game__container--home * {
+    animation: none !important;
+  }
+  html:not(.mobile) .logo-container--docked.is-intro .logo-tagline {
+    display: none;
+  }
+}
 .logo-tagline {
   font-size: 1.625rem;
   color: var(--clr-accent-primary);
@@ -5658,7 +5789,7 @@ html:not(.mobile) body::after {
 }
 body::before {
   background-image: radial-gradient(
-    var(--clr-border-primary) 0.125rem,
+    var(--bg-dots, var(--clr-border-primary)) 0.125rem,
     transparent 0.1625rem
   );
 }
@@ -7243,9 +7374,6 @@ html:not(.mobile) .selectedLetter {
     font-size: 0.875rem;
     color: var(--clr-muted);
   }
-  &__tag.babel-next-panel__tag {
-    background: var(--clr-still);
-  }
 }
 // Desktop: bigger, the panel has room
 html:not(.mobile) .daily-info-panel {
@@ -7295,18 +7423,11 @@ html:not(.mobile) .daily-info-panel {
   .mechanic-chip {
     font-size: 0.875rem;
   }
-  &__tag.babel-next-panel__tag {
-    font-size: 0.8125rem;
-  }
 }
 // Phones: smaller chips, the tag shown
 .mobile .daily-info-panel {
   .mechanic-chip {
     padding: 0.1875rem 0.5rem;
-    font-size: 0.6875rem;
-  }
-  &__tag.babel-next-panel__tag {
-    display: block;
     font-size: 0.6875rem;
   }
 }
@@ -7512,9 +7633,15 @@ html:not(.mobile) .game__container--home:has(.home__container--modes) > .h-secti
 .home__container--modes .secondary-actions {
   margin-top: 1.75rem;
 }
-// No tabs to switch (BABEL, daily): only the active panel takes room
-.mode-panels--single > .mode-panel:not(.is-active) {
+// No tabs to switch (daily): only the active panel takes room. Phones:
+// always (desktop keeps both stacked, so solo / sala don't change the box)
+.mode-panels--single > .mode-panel:not(.is-active),
+.mobile .mode-panels > .mode-panel:not(.is-active) {
   display: none;
+}
+// Desktop home ranking: roomier rows
+html:not(.mobile) .game__container--home .ranking .ranking__row:not(.ranking__row--head) {
+  padding-block: 0.375rem;
 }
 .mode-head__back {
   font-size: 0.875rem;
@@ -7730,28 +7857,95 @@ html:not(.mobile) .game__container--home:has(.home__container--modes) > .h-secti
   padding: 0.3125rem 0.75rem;
   font-size: 0.8125rem;
 }
+// Phones: less room above the box's first row
+.mobile .home__container {
+  padding-top: 0.25rem;
+}
+// Desktop, a mode's menu: its title on top of the box, centred (icon and
+// name in the mode's colour), with "back" as an arrow on the left
+html:not(.mobile) .home__container > .mode-head {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem;
+  align-items: center;
+  gap: 0.75rem;
+
+  .btn.mode-head__back {
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    font-size: 1.75rem;
+    line-height: 1;
+    color: var(--clr-accent-primary) !important;
+    background: var(--clr-dark);
+    border: var(--ink-w) solid var(--clr-accent-primary);
+    border-radius: 0.75rem;
+    box-shadow: 0 0.1875rem 0 var(--clr-ink);
+
+    > span:first-child {
+      translate: -0.0625rem -0.125rem;
+    }
+  }
+  .mode-head__back-label {
+    display: none;
+  }
+  .mode-head__badge {
+    justify-self: center;
+    gap: 0.625rem;
+    font-size: 1.875rem;
+    line-height: 1;
+    text-shadow: 0 0.1875rem 0 var(--clr-ink);
+  }
+  .mode-head__badge--join {
+    font-size: 1.5rem;
+  }
+  .mode-head__icon {
+    width: 2.375rem;
+    height: 2.375rem;
+    font-size: 1.25rem;
+    box-shadow: 0 0.1875rem 0 var(--clr-ink);
+  }
+}
+// A mode picked: the page's background and its dots take its colour
+// (Infinito, the classic game: the usual purple, golden dots)
+html {
+  transition: background-color 0.5s ease;
+}
+html:has(.mode-head__badge--infinite) {
+  --bg-dots: color-mix(in srgb, var(--clr-accent-primary) 42%, var(--clr-bg-primary));
+  background-color: color-mix(in srgb, var(--clr-accent-primary) 7%, var(--clr-bg-primary));
+}
+html:has(.mode-head__badge--babel) {
+  --bg-dots: color-mix(in srgb, var(--clr-babel) 60%, #3a1a2a);
+  background-color: color-mix(in srgb, var(--clr-babel) 34%, #2a1030);
+}
+html:has(.mode-head__badge--daily) {
+  --bg-dots: color-mix(in srgb, var(--clr-still) 45%, var(--clr-bg-primary));
+  background-color: color-mix(in srgb, var(--clr-still) 22%, #10224f);
+}
+html:has(.mode-head__badge--join) {
+  --bg-dots: color-mix(in srgb, var(--clr-win) 40%, var(--clr-bg-primary));
+  background-color: color-mix(in srgb, var(--clr-win) 18%, #1a1660);
+}
 // Desktop home: the same height for every step and mode, so switching never
 // moves the logo or the boxes (the tallest menu is the classic game's)
 html:not(.mobile) .game__container--home > .h-section {
-  min-height: 36.5rem;
+  min-height: 34rem;
 
   > .home__container {
     min-height: 100%;
   }
 }
 // A mode's menu: what it is, right above "empezar"
+// A mode's menu: what it is, as a line of text right over the buttons
+// ("BABEL: …", the name in the mode's colour)
 .mode-explain {
   --mode: var(--clr-accent-primary);
   margin: 0;
-  padding: 0.75rem 1rem;
-  font-size: 0.875rem;
+  padding: 0 0.5rem;
+  font-size: 0.9375rem;
   line-height: 1.35;
   color: var(--clr-text-secondary);
-  text-align: left;
-  background: var(--clr-dark);
-  border: 0.125rem solid var(--clr-ink);
-  border-left: 0.375rem solid var(--mode);
-  border-radius: 0.875rem;
+  text-align: center;
 
   &--babel {
     --mode: var(--clr-babel);
@@ -7759,12 +7953,19 @@ html:not(.mobile) .game__container--home > .h-section {
   &--daily {
     --mode: var(--clr-still);
   }
+  &__mode {
+    font-weight: 400;
+    color: var(--mode);
+  }
 }
 .mobile .mode-explain {
-  font-size: 0.75rem;
-  padding: 0.625rem 0.75rem;
+  font-size: 0.8125rem;
+  padding: 0 0.25rem;
 }
-.home-join {
+// "Unirse a una sala": cyan text and outline, also inside the row of yellow
+// secondary buttons (desktop)
+.home-join,
+.game__container--home .secondary-actions .btn--ghost.home-join {
   align-self: center;
   color: var(--clr-win) !important;
   border-color: var(--clr-win) !important;
@@ -7782,9 +7983,17 @@ html:not(.mobile) .game__container--home > .h-section:not(:has(.home__container-
   > .home__container {
     justify-content: flex-start;
 
+    // The mode's line goes down with the buttons
+    > .mode-explain {
+      order: 1;
+      margin-top: auto;
+    }
     > .secondary-actions {
       order: 1;
       margin-top: auto;
+    }
+    > .mode-explain + .secondary-actions {
+      margin-top: 0;
     }
     > .start-actions {
       order: 2;
@@ -8122,6 +8331,20 @@ html:not(.mobile) .game__container .wordlist:not(.wordlist--names) .letter {
   }
   .play-as__me.verified-badge {
     margin-left: 0.125rem;
+  }
+}
+
+// Desktop: "jugar como" and its chips in one row (less height: the menu
+// fits without scrolling)
+html:not(.mobile) .play-as {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.625rem;
+  margin-top: 0.5rem;
+
+  .group-clans {
+    width: auto;
   }
 }
 

@@ -127,12 +127,19 @@ export function ModeHeader({
   const { t } = useTranslation();
   return (
     <div className="mode-head">
+      {/* Desktop: just the arrow, on the box's corner (the label stays for
+          screen readers and as its tooltip) */}
       <button
         type="button"
         className="btn btn--xs btn--ghost mode-head__back"
         onClick={onBack}
+        aria-label={joining ? t("common.back") : t("home.changeMode")}
+        title={joining ? t("common.back") : t("home.changeMode")}
       >
-        ‹ {joining ? t("common.back") : t("home.changeMode")}
+        <span aria-hidden="true">‹</span>
+        <span className="mode-head__back-label" aria-hidden="true">
+          {joining ? t("common.back") : t("home.changeMode")}
+        </span>
       </button>
       {joining ? (
         <span className="mode-head__badge mode-head__badge--join">

@@ -6,6 +6,10 @@ interface GameLogoProps {
   large?: boolean;
   /** Line under the logo (start screen) */
   tagline?: string;
+  /** Desktop home: small, in the top bar (the tagline only in the intro) */
+  docked?: boolean;
+  /** The home's intro: big in the middle, then it moves to the top bar */
+  intro?: boolean;
 }
 
 /**
@@ -16,17 +20,24 @@ export default function GameLogo({
   width = 230,
   large = false,
   tagline,
+  docked = false,
+  intro = false,
 }: GameLogoProps) {
   // rem so the logo follows the fluid root font-size like everything else
   const widthRem = (large ? width : 110) / 16;
   return (
-    <div className={`logo-container ${tagline ? "logo-container--hero" : ""}`}>
+    <div
+      className={`logo-container ${tagline ? "logo-container--hero" : ""} ${
+        docked ? "logo-container--docked" : ""
+      } ${intro ? "is-intro" : ""}`}
+    >
       <h1 className="logo-heading">
         <img
           src={logo}
           alt="LEXIO"
           className="logo lexio-logo"
-          style={{ width: `${widthRem}rem` }}
+          // (docked: its size comes from the CSS, which animates it)
+          style={docked ? undefined : { width: `${widthRem}rem` }}
         />
       </h1>
       {tagline && <p className="logo-tagline">{tagline}</p>}

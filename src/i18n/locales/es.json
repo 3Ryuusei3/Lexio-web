@@ -411,9 +411,7 @@
       "letters": "LETRAS",
       "words": "PALABRAS",
       "time": "TIEMPO",
-      "noChallenges": "SIN RETOS",
-      "oneRound": "UNA SOLA RONDA · EL MISMO PARA TODOS",
-      "played": "YA LO JUGASTE HOY: SALDRÁS CON ↻ EN EL RANKING"
+      "noChallenges": "SIN RETOS"
     }
   },
   "wordFeedback": {

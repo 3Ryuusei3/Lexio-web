@@ -21,7 +21,7 @@ import ConnectionStatus from "../atoms/ConnectionStatus";
 import { ToastContainer } from "../atoms/Toast";
 
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import GameLogo from "../atoms/GameLogo";
@@ -44,6 +44,9 @@ import {
   saveHostProgress,
 } from "../realtime/roomSession";
 import { requestExit } from "../utils/leaveToHome";
+
+/** The home's logo intro already played (once per session) */
+let homeIntroShown = false;
 
 const GamePage = () => {
   const { t } = useTranslation();
@@ -200,6 +203,25 @@ const GamePage = () => {
 
   const isScaled = shouldUseFluidScale();
 
+  // Desktop home, the first time it shows this session: the logo's intro
+  // (it ends on its own; a click or a key skips it)
+  const [homeIntro, setHomeIntro] = useState(
+    () => !homeIntroShown && mode === "start" && !isMobileLayout,
+  );
+  useEffect(() => {
+    if (!homeIntro) return;
+    homeIntroShown = true;
+    const end = () => setHomeIntro(false);
+    const timer = window.setTimeout(end, 3000);
+    window.addEventListener("pointerdown", end, { once: true });
+    window.addEventListener("keydown", end, { once: true });
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("pointerdown", end);
+      window.removeEventListener("keydown", end);
+    };
+  }, [homeIntro]);
+
   return (
     <main>
       {players === "multi" && <ConnectionStatus />}
@@ -211,7 +233,13 @@ const GamePage = () => {
       {/* Start screen (desktop): big logo with the tagline under it. While
           playing, the game bar takes the logo's place. */}
       {mode === "game" ? null : !isMobileLayout && mode === "start" ? (
-        <GameLogo large width={320} tagline={t("gameStart.nameAndDifficulty")} />
+        <GameLogo
+          large
+          width={320}
+          tagline={t("gameStart.nameAndDifficulty")}
+          docked
+          intro={homeIntro}
+        />
       ) : (
         <GameLogo large={isScaled} />
       )}

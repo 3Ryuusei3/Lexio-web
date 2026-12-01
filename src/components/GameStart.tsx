@@ -445,7 +445,8 @@ export default function GameStart() {
         }
         loading={shownRankingDifficulty === "daily" && !dailyChallenge}
       />
-      {!isMobileUa && (
+      {/* (the daily challenge has a single ranking: nothing to follow) */}
+      {!isMobileUa && shownRankingDifficulty !== "daily" && (
         <small className="top-scores__note">{t("topScores.followsMode")}</small>
       )}
     </>
@@ -530,17 +531,16 @@ export default function GameStart() {
               {/* Each mode's options, stacked in the same space: the box keeps
                   the tallest one's height, so it doesn't jump when switching */}
               <div
-                className="mode-panels mode-panels--single"
+                className={`mode-panels ${
+                  ROOM_MODES.includes(gameMode) ? "" : "mode-panels--single"
+                }`}
               >
                 <div
                   className={`mode-panel ${startMode === "single" ? "is-active" : ""}`}
                   aria-hidden={startMode !== "single"}
                 >
                   {isDailyChallengeSelected ? (
-                    <DailyChallengeInfo
-                      challenge={dailyChallenge}
-                      alreadyPlayed={alreadyPlayed}
-                    />
+                    <DailyChallengeInfo challenge={dailyChallenge} />
                   ) : (
                     <DifficultySelector
                       gameDifficulty={gameDifficulty}
@@ -646,6 +646,8 @@ export default function GameStart() {
               {/* Alone or creating a room: the same text */}
               {!joinMode && (
                 <p className={`mode-explain mode-explain--${gameMode}`}>
+                  {/* The mode's name first, in its colour */}
+                  <b className="mode-explain__mode">{t(`modes.${gameMode}`)}:</b>{" "}
                   {t(`home.explain.${gameMode}`)}
                 </p>
               )}
