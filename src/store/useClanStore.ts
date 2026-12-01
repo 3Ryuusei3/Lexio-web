@@ -1,0 +1,73 @@
+import { create } from "zustand";
+
+import { getMyClans, type Clan } from "../services/clans";
+
+export type ClanView = "list" | "create" | "join" | "detail";
+
+interface ClanState {
+  open: boolean;
+  view: ClanView;
+  /** Code being joined (typed or from a ?clan= link) */
+  joinCode: string;
+  /** Clan shown in "detail" */
+  selectedId: string | null;
+  /** The account's clans (null: not loaded yet) */
+  clans: Clan[] | null;
+  /** A guest opened an invite: back to it once signed in */
+  resumeJoin: boolean;
+  setResumeJoin: (v: boolean) => void;
+  openList: () => void;
+  openJoin: (code?: string) => void;
+  openDetail: (id: string) => void;
+  setView: (view: ClanView) => void;
+  close: () => void;
+  /** Reads the account's clans again */
+  load: () => Promise<void>;
+  /** A clan changed (joined, created, kicked…): replace it in the list */
+  upsert: (clan: Clan) => void;
+  remove: (id: string) => void;
+  /** Signed out */
+  clear: () => void;
+}
+
+const useClanStore = create<ClanState>()((set, get) => ({
+  open: false,
+  view: "list",
+  joinCode: "",
+  selectedId: null,
+  clans: null,
+  resumeJoin: false,
+  setResumeJoin: (resumeJoin) => set({ resumeJoin }),
+
+  openList: () => {
+    set({ open: true, view: "list" });
+    void get().load();
+  },
+  openJoin: (code = "") => set({ open: true, view: "join", joinCode: code }),
+  openDetail: (id) => set({ open: true, view: "detail", selectedId: id }),
+  setView: (view) => set({ view }),
+  close: () => set({ open: false }),
+
+  load: async () => {
+    try {
+      set({ clans: await getMyClans() });
+    } catch {
+      /* offline / guest: keep what there was */
+    }
+  },
+  upsert: (clan) => {
+    const list = get().clans ?? [];
+    const exists = list.some((c) => c.id === clan.id);
+    set({
+      clans: clan.is_member
+        ? exists
+          ? list.map((c) => (c.id === clan.id ? clan : c))
+          : [...list, clan]
+        : list.filter((c) => c.id !== clan.id),
+    });
+  },
+  remove: (id) => set({ clans: (get().clans ?? []).filter((c) => c.id !== id) }),
+  clear: () => set({ clans: null, open: false }),
+}));
+
+export default useClanStore;

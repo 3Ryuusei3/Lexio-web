@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import BabelPanel from "../../atoms/BabelPanel";
 import StatBox from "../../atoms/StatBox";
 import { formatMultiplier } from "../../atoms/BabelCard";
-import { floorTimeBonus } from "../../modes/babel/economy";
+import { PERFECT_BONUS, computeScore, floorTimeBonus } from "../../modes/babel/economy";
 import { BabelMini } from "../../atoms/BabelCard";
 import { BabelCardsModal, Coin, HeartIcon } from "../../atoms/BabelFloorBar";
 import useBabelStore from "../../store/useBabelStore";
@@ -227,19 +227,28 @@ export function BabelRunStats() {
   const cards = useBabelStore((s) => s.cards);
   const coins = useBabelStore((s) => s.coins);
   const lives = useBabelStore((s) => s.lives);
-  const result = useBabelStore((s) => s.results[s.results.length - 1]);
-  const totalPoints = useBabelStore((s) => s.totalPoints);
+  const results = useBabelStore((s) => s.results);
+  const errors = useBabelStore((s) => s.errors);
+  const result = results[results.length - 1];
   const effects = computeEffects(cards);
   const timeBonus = result ? floorTimeBonus(result) : 0;
   if (!result) return null;
+  // The same numbers as the floor's score screen: the floor's points with the
+  // pacts (its yellow row) and the run's score if it ended now (coins and
+  // pacts in, «TU PUNTUACIÓN ACTUAL»)
+  const mult = effects.scoreMultiplier;
+  const floorPoints = Math.round(
+    (result.points + timeBonus + (result.perfect ? PERFECT_BONUS : 0) + (result.bet ?? 0)) * mult,
+  );
+  const runScore = computeScore(results, coins, effects, errors).total;
   return (
     <div className="stat-grid babel-v4-stats">
       <StatBox
         accent="yellow"
         label={t("babel.stats.points")}
-        value={result.points + timeBonus}
+        value={floorPoints}
         note={
-          timeBonus > 0
+          timeBonus > 0 && mult === 1
             ? t("babel.stats.pointsNote", {
                 letters: result.points,
                 time: timeBonus,
@@ -251,7 +260,7 @@ export function BabelRunStats() {
       <StatBox
         accent="cyan"
         label={t("babel.stats.total")}
-        value={totalPoints}
+        value={runScore}
         size="sm"
       />
       <StatBox

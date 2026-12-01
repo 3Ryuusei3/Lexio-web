@@ -505,6 +505,21 @@ export async function withRetry<T>(
   return last;
 }
 
+/**
+ * Host, right before ending a group game: how many played (the rankings show
+ * it). Without the 20261203120000_player_count migration it does nothing.
+ */
+export async function setRoomPlayerCount(code: string, count: number) {
+  if (count < 1) return;
+  const { error } = await supabase.rpc("set_room_player_count", {
+    p_code: code,
+    p_count: count,
+  });
+  if (error && error.code !== "PGRST202") {
+    console.error("Error saving the room's player count:", error);
+  }
+}
+
 /** A player leaves the room: removed from the players list for everyone */
 export async function leaveRoom(
   code: string,

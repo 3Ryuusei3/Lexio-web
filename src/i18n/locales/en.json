@@ -112,7 +112,8 @@
     "groupName": "GROUP NAME",
     "groupNameHint": "YOUR NAME IN THE GLOBAL RANKING",
     "groupNameError": "GROUP NAME: 3 TO 12 CHARACTERS, AT LEAST 3 LETTERS OR NUMBERS, NO ACCENTS",
-    "startBabel": "START BABEL ON {{difficulty}}"
+    "startBabel": "START BABEL ON {{difficulty}}",
+    "groupNameTaken": "THAT NAME BELONGS TO AN ACCOUNT OR A CLAN"
   },
   "game": {
     "lost": "YOU LOST...",
@@ -230,7 +231,9 @@
     "empty": "NOBODY IN THIS RANKING YET. BE THE FIRST!",
     "tabWeek": "WEEKLY",
     "tabTotal": "ALL TIME",
-    "followsMode": "THE RANKING FOLLOWS THE MODE AND DIFFICULTY YOU HAVE PICKED"
+    "followsMode": "THE RANKING FOLLOWS THE MODE AND DIFFICULTY YOU HAVE PICKED",
+    "groupOf": "{{count}} PLAYERS",
+    "groupGame": "GROUP GAME"
   },
   "mechanics": {
     "title": "GAME MECHANICS",
@@ -1219,5 +1222,65 @@
     "deleteTitle": "DELETE YOUR ACCOUNT?",
     "deleteBody": "IT WILL BE DELETED FOREVER. THIS CAN'T BE UNDONE.",
     "deleteYes": "YES, DELETE"
+  },
+  "clans": {
+    "title": "CLANS",
+    "subtitle": "PLAY TOGETHER UNDER A GROUP NAME THAT'S ONLY YOURS",
+    "yours": "YOUR CLANS",
+    "none": "YOU'RE NOT IN ANY CLAN YET. CREATE ONE OR JOIN WITH A CODE.",
+    "create": "CREATE CLAN",
+    "join": "JOIN",
+    "newClan": "NEW CLAN",
+    "nameLabel": "CLAN NAME",
+    "notYourName": "THAT'S YOUR PLAYER NAME: PICK ANOTHER ONE FOR THE CLAN",
+    "emblem": "EMBLEM",
+    "color": "COLOUR",
+    "colors": {
+      "yellow": "YELLOW",
+      "cyan": "CYAN",
+      "pink": "PINK",
+      "green": "GREEN",
+      "orange": "ORANGE",
+      "lilac": "LILAC"
+    },
+    "joinTitle": "JOIN A CLAN",
+    "joinHint": "TYPE THE 6-CHARACTER CODE OR OPEN THE LINK YOU WERE SENT",
+    "code": "CODE",
+    "alreadyMember": "YOU'RE A MEMBER: SEE CLAN",
+    "joined": "YOU'RE IN {{name}}!",
+    "members_one": "{{count}} MEMBER",
+    "members_other": "{{count}} MEMBERS",
+    "membersTitle": "MEMBERS ({{count}})",
+    "owner": "LEADER",
+    "invite": "INVITE YOUR PEOPLE",
+    "share": "SHARE",
+    "newCode": "CHANGE CODE",
+    "shareText": "JOIN MY CLAN {{name}} ON LEXIO (CODE {{code}})",
+    "linkCopied": "LINK COPIED",
+    "kick": "KICK",
+    "kickConfirm": "SURE? TAP AGAIN",
+    "leave": "LEAVE CLAN",
+    "leaveYes": "LEAVE",
+    "leaveNote": "YOU'LL STOP BEING A MEMBER. YOU CAN COME BACK WITH THE CODE.",
+    "leaveOwnerNote": "YOU'RE THE LEADER: THE OLDEST MEMBER WILL TAKE OVER. IF NOBODY'S LEFT, THE CLAN IS DELETED AND ITS NAME IS FREED.",
+    "back": "BACK",
+    "myClans": "MY CLANS",
+    "needAccount": "YOU NEED AN ACCOUNT TO CREATE OR JOIN A CLAN. AS A GUEST YOU CAN PLAY IN THEIR ROOMS.",
+    "createAccount": "CREATE ACCOUNT OR SIGN IN",
+    "groupPick": "OR PLAY AS ONE OF YOUR CLANS",
+    "joinPrompt": "JOIN {{name}}?",
+    "joinPromptGuest": "CREATE AN ACCOUNT TO JOIN {{name}}",
+    "joinButton": "JOIN",
+    "errors": {
+      "nameInvalid": "3 TO 12 CHARACTERS, AT LEAST 3 LETTERS OR NUMBERS, NO ACCENTS",
+      "nameReserved": "THAT NAME CAN'T BE USED",
+      "nameTaken": "THAT NAME IS ALREADY TAKEN",
+      "clanLimit": "YOU'VE ALREADY CREATED 10 CLANS, THE MAXIMUM",
+      "clanFull": "THIS CLAN ALREADY HAS 50 MEMBERS",
+      "notFound": "THERE'S NO CLAN WITH THAT CODE",
+      "noProfile": "YOU NEED AN ACCOUNT WITH A NAME",
+      "generic": "SOMETHING WENT WRONG. TRY AGAIN"
+    },
+    "namePlaceholder": "E.G. THE-OWLS"
   }
 }

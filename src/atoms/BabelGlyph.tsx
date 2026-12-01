@@ -247,6 +247,19 @@ const SHAPES: Record<string, Shape> = {
   ),
 };
 
+/**
+ * Card drawings that can also be a clan's emblem: every shape (not the text
+ * signs), each drawing once (the heart is used by several cards).
+ */
+export const BABEL_EMBLEM_IDS: string[] = (() => {
+  const seen = new Set<Shape>();
+  return Object.keys(SHAPES).filter((id) => {
+    if (TEXT[id] || seen.has(SHAPES[id])) return false;
+    seen.add(SHAPES[id]);
+    return true;
+  });
+})();
+
 export default function BabelGlyph({ id, className = "" }: { id: string; className?: string }) {
   const text = TEXT[id];
   const shape = SHAPES[id];

@@ -7,6 +7,7 @@ import closeIcon from "../assets/close.svg";
 import userIcon from "../assets/user.svg";
 import usePlayerReady from "../hooks/usePlayerReady";
 import useNameStatus from "../hooks/useNameStatus";
+import useNameMessage from "../hooks/useNameMessage";
 import {
   AuthError,
   claimDeviceScores,
@@ -20,9 +21,9 @@ import {
   signOut,
   signUpWithUsername,
   type AuthErrorKey,
-  type NameStatus,
 } from "../services/auth";
 import useAuthStore from "../store/useAuthStore";
+import useClanStore from "../store/useClanStore";
 import useGameStore from "../store/useGameStore";
 import { isValidPlayerName, sanitizePlayerName } from "../utils";
 import BabelPanel from "./BabelPanel";
@@ -93,10 +94,11 @@ export default function AccessModal() {
 // Pieces
 // ----------------------------------------------------------------------------
 
-type Tone = "ok" | "bad" | "muted";
+import type { Tone } from "../hooks/useNameMessage";
+export type { Tone };
 
 /** Stroke icons, same weight as the rest of the LEXIO design */
-function Icon({ name }: { name: "check" | "cross" | "info" | "lock" | "arrow" | "eye" | "eyeOff" | "key" }) {
+export function Icon({ name }: { name: "check" | "cross" | "info" | "lock" | "arrow" | "eye" | "eyeOff" | "key" | "users" }) {
   const paths: Record<typeof name, ReactNode> = {
     check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
     cross: <path d="M6 6l12 12M18 6 6 18" />,
@@ -123,6 +125,13 @@ function Icon({ name }: { name: "check" | "cross" | "info" | "lock" | "arrow" | 
       <>
         <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
         <path d="M4 4l16 16" />
+      </>
+    ),
+    users: (
+      <>
+        <circle cx="9" cy="8" r="3.5" />
+        <path d="M2.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5" />
+        <path d="M16 4.8a3.5 3.5 0 0 1 0 6.4M18 13.8c2.1.8 3.5 2.9 3.5 5.2" />
       </>
     ),
     key: (
@@ -167,7 +176,7 @@ function Header({ title, hint }: { title: ReactNode; hint?: ReactNode }) {
 }
 
 /** Small line under a field: icon + text, colour by tone. Keeps its height */
-function StatusLine({ message, tone }: { message: string; tone: Tone }) {
+export function StatusLine({ message, tone }: { message: string; tone: Tone }) {
   return (
     <small
       className={`access-modal__status access-modal__status--${tone} ${message ? "" : "is-empty"}`}
@@ -180,7 +189,7 @@ function StatusLine({ message, tone }: { message: string; tone: Tone }) {
 }
 
 /** Label above a control, status line under it */
-function Field({
+export function Field({
   id,
   label,
   status,
@@ -203,7 +212,7 @@ function Field({
 }
 
 /** Name input with its live state under it (free / taken / …) */
-function NameField({
+export function NameField({
   id,
   label,
   value,
@@ -211,6 +220,7 @@ function NameField({
   message,
   tone,
   autoFocus,
+  placeholder,
 }: {
   id: string;
   label: string;
@@ -219,6 +229,7 @@ function NameField({
   message: string;
   tone: Tone;
   autoFocus?: boolean;
+  placeholder?: string;
 }) {
   const { t } = useTranslation();
   return (
@@ -227,7 +238,7 @@ function NameField({
         id={id}
         type="text"
         className={`access-field__input access-field__input--${value ? tone : "muted"}`}
-        placeholder={t("common.enterName")}
+        placeholder={placeholder ?? t("common.enterName")}
         value={value}
         maxLength={12}
         autoFocus={autoFocus}
@@ -293,47 +304,6 @@ function PasswordField({
   );
 }
 
-/** Text and color of a name's state, for a guest or a new account */
-function useNameMessage(
-  name: string,
-  status: NameStatus | null,
-  checking: boolean,
-  forAccount: boolean,
-): { message: string; tone: Tone; usable: boolean } {
-  const { t } = useTranslation();
-  if (!name) return { message: "", tone: "muted", usable: false };
-  if (!isValidPlayerName(name))
-    return { message: t("gameStart.nameError"), tone: "bad", usable: false };
-  if (checking || status === null)
-    // Offline / not checked: let it through, the server checks again
-    return {
-      message: checking ? t("auth.status.checking") : "",
-      tone: "muted",
-      usable: !checking,
-    };
-  switch (status) {
-    case "free":
-      return { message: t("auth.status.free"), tone: "ok", usable: true };
-    case "mine":
-      return { message: t("auth.status.mine"), tone: "ok", usable: true };
-    case "taken":
-      return {
-        message: forAccount ? t("auth.status.takenAccount") : t("auth.status.taken"),
-        tone: "bad",
-        usable: false,
-      };
-    case "reserved":
-      return {
-        message: t("auth.status.reserved"),
-        tone: "bad",
-        // Old guests may keep it; new accounts can't take it
-        usable: !forAccount,
-      };
-    default:
-      return { message: t("gameStart.nameError"), tone: "bad", usable: false };
-  }
-}
-
 /** Server error: a pink sticker, only when there is one */
 function ErrorLine({ error }: { error: AuthErrorKey | null }) {
   const { t } = useTranslation();
@@ -347,7 +317,7 @@ function ErrorLine({ error }: { error: AuthErrorKey | null }) {
 }
 
 /** Calm note with an info icon (the "tooltip" piece of the design) */
-function Note({ children }: { children: ReactNode }) {
+export function Note({ children }: { children: ReactNode }) {
   return (
     <div className="access-modal__note">
       <span className="access-modal__note-icon">
@@ -848,6 +818,17 @@ function ProfileView({ onDone }: { onDone: () => void }) {
               />
             </BabelPanel>
           )}
+          <button
+            type="button"
+            className="btn w100 access-modal__clans"
+            onClick={() => {
+              onDone();
+              useClanStore.getState().openList();
+            }}
+          >
+            <Icon name="users" />
+            {t("clans.myClans")}
+          </button>
           <ErrorLine error={error} />
           <div className="access-modal__row">
             <button

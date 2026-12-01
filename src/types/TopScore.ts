@@ -6,6 +6,9 @@ interface TopScore {
   score: number;
   level: number;
   created_at: string | null;
+  /** Group game (room): how many played; 0 = group game saved before the
+   *  count existed (only the icon). Absent: one player. */
+  players?: number;
 }
 
 export default TopScore;

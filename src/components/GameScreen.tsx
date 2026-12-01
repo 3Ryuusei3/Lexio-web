@@ -36,6 +36,7 @@ import endSound from "../assets/end.mp3";
 import {
   finishRoundToLobby,
   finishRoundToLost,
+  setRoomPlayerCount,
   withRetry,
 } from "../services/multiplayer";
 import {
@@ -511,6 +512,13 @@ export default function GameScreen() {
     } else {
       endGameAndSaveScore(finalPoints);
       if (players === "multi" && role === "host" && roomCode) {
+        // How many played (the ranking shows it): before the game is "lost"
+        await setRoomPlayerCount(
+          roomCode,
+          useRoomRealtimeStore
+            .getState()
+            .players.filter((p) => p.role === "player" || hostPlays).length,
+        );
         const { error } = await withRetry(() =>
           finishRoundToLost(
             roomCode,
@@ -531,6 +539,7 @@ export default function GameScreen() {
   }, [
     totalPoints,
     currentPoints,
+    hostPlays,
     hasCompletedLevel,
     levelStats.completionPercentage,
     level,

@@ -112,7 +112,8 @@
     "groupName": "NOMBRE DEL GRUPO",
     "groupNameHint": "ASÍ SALDRÉIS EN EL RANKING GLOBAL",
     "groupNameError": "EL GRUPO: DE 3 A 12 CARACTERES, CON AL MENOS 3 LETRAS O NÚMEROS Y SIN TILDES",
-    "startBabel": "EMPEZAR BABEL EN {{difficulty}}"
+    "startBabel": "EMPEZAR BABEL EN {{difficulty}}",
+    "groupNameTaken": "ESE NOMBRE ES DE UNA CUENTA O DE UN CLAN"
   },
   "game": {
     "lost": "HAS PERDIDO...",
@@ -230,7 +231,9 @@
     "empty": "TODAVÍA NO HAY NADIE EN ESTE RANKING. ¡SÉ EL PRIMERO!",
     "tabWeek": "SEMANAL",
     "tabTotal": "TOTAL",
-    "followsMode": "EL RANKING SIGUE AL MODO Y A LA DIFICULTAD QUE TENGAS ELEGIDOS"
+    "followsMode": "EL RANKING SIGUE AL MODO Y A LA DIFICULTAD QUE TENGAS ELEGIDOS",
+    "groupOf": "{{count}} JUGADORES",
+    "groupGame": "PARTIDA EN GRUPO"
   },
   "mechanics": {
     "title": "MECÁNICAS DEL JUEGO",
@@ -1204,5 +1207,65 @@
     "deleteTitle": "¿BORRAR TU CUENTA?",
     "deleteBody": "SE BORRARÁ PARA SIEMPRE. NO SE PUEDE DESHACER.",
     "deleteYes": "SÍ, BORRAR"
+  },
+  "clans": {
+    "title": "CLANES",
+    "subtitle": "JUGAD JUNTOS CON UN NOMBRE DE GRUPO QUE SOLO ES VUESTRO",
+    "yours": "TUS CLANES",
+    "none": "AÚN NO ESTÁS EN NINGÚN CLAN. CREA UNO O ÚNETE CON UN CÓDIGO.",
+    "create": "CREAR CLAN",
+    "join": "UNIRSE",
+    "newClan": "NUEVO CLAN",
+    "nameLabel": "NOMBRE DEL CLAN",
+    "notYourName": "ESE ES TU NOMBRE DE JUGADOR: ELIGE OTRO PARA EL CLAN",
+    "emblem": "EMBLEMA",
+    "color": "COLOR",
+    "colors": {
+      "yellow": "AMARILLO",
+      "cyan": "CIAN",
+      "pink": "ROSA",
+      "green": "VERDE",
+      "orange": "NARANJA",
+      "lilac": "LILA"
+    },
+    "joinTitle": "UNIRSE A UN CLAN",
+    "joinHint": "ESCRIBE EL CÓDIGO DE 6 CARACTERES O ABRE EL ENLACE QUE TE HAYAN PASADO",
+    "code": "CÓDIGO",
+    "alreadyMember": "YA ERES MIEMBRO: VER CLAN",
+    "joined": "¡YA ERES DE {{name}}!",
+    "members_one": "{{count}} MIEMBRO",
+    "members_other": "{{count}} MIEMBROS",
+    "membersTitle": "MIEMBROS ({{count}})",
+    "owner": "JEFE",
+    "invite": "INVITA A TU GENTE",
+    "share": "COMPARTIR",
+    "newCode": "CAMBIAR CÓDIGO",
+    "shareText": "ÚNETE A MI CLAN {{name}} EN LEXIO (CÓDIGO {{code}})",
+    "linkCopied": "ENLACE COPIADO",
+    "kick": "ECHAR",
+    "kickConfirm": "¿SEGURO? PULSA OTRA VEZ",
+    "leave": "SALIR DEL CLAN",
+    "leaveYes": "SALIR",
+    "leaveNote": "DEJARÁS DE SER MIEMBRO. PODRÁS VOLVER CON EL CÓDIGO.",
+    "leaveOwnerNote": "ERES EL JEFE: EL MIEMBRO MÁS ANTIGUO PASARÁ A SERLO. SI NO QUEDA NADIE, EL CLAN SE BORRA Y SU NOMBRE QUEDA LIBRE.",
+    "back": "VOLVER",
+    "myClans": "MIS CLANES",
+    "needAccount": "PARA CREAR UN CLAN O UNIRTE NECESITAS UNA CUENTA. COMO INVITADO PUEDES JUGAR EN SUS SALAS.",
+    "createAccount": "CREAR CUENTA O ENTRAR",
+    "groupPick": "O JUGAD COMO UNO DE TUS CLANES",
+    "joinPrompt": "¿TE UNES A {{name}}?",
+    "joinPromptGuest": "CREA UNA CUENTA PARA UNIRTE A {{name}}",
+    "joinButton": "UNIRME",
+    "errors": {
+      "nameInvalid": "DE 3 A 12 CARACTERES, CON AL MENOS 3 LETRAS O NÚMEROS Y SIN TILDES",
+      "nameReserved": "ESE NOMBRE NO SE PUEDE USAR",
+      "nameTaken": "ESE NOMBRE YA ESTÁ COGIDO",
+      "clanLimit": "YA HAS CREADO 10 CLANES, EL MÁXIMO",
+      "clanFull": "ESTE CLAN YA TIENE 50 MIEMBROS",
+      "notFound": "NO HAY NINGÚN CLAN CON ESE CÓDIGO",
+      "noProfile": "NECESITAS UNA CUENTA CON NOMBRE",
+      "generic": "ALGO HA FALLADO. INTÉNTALO DE NUEVO"
+    },
+    "namePlaceholder": "P. EJ. LOS-PEPES"
   }
 }

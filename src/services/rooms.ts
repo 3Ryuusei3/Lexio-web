@@ -15,6 +15,10 @@ interface ScoreRecord {
   updated_at?: string;
   rounds?: number;
   perfects?: number;
+  /** "multi": group game (room) */
+  players?: string | null;
+  /** How many played a group game (20261203120000_player_count) */
+  player_count?: number | null;
 }
 
 type DbResponse<T> = {
@@ -23,8 +27,12 @@ type DbResponse<T> = {
 };
 
 // Only what the rankings show (smaller, faster answers than "*")
-const RANKING_COLUMNS =
-  "id, code, name, score, level, difficulty, language, created_at, rounds, perfects";
+const BASE_COLUMNS =
+  "id, code, name, score, level, difficulty, language, created_at, rounds, perfects, players";
+const RANKING_COLUMNS = `${BASE_COLUMNS}, player_count`;
+
+/** Undefined column: database without the player_count migration yet */
+const missingColumn = (error: PostgrestError | null) => error?.code === "42703";
 
 // Get all-time top scores for a specific difficulty and language
 export async function getAllTimeTopScores(
@@ -50,7 +58,16 @@ export async function getAllTimeTopScores(
       .order("perfects", { ascending: false })
       .limit(limit)
       .returns<ScoreRecord[]>();
-  return await query(RANKING_COLUMNS);
+  const res = await query(RANKING_COLUMNS);
+  return missingColumn(res.error) ? await query(BASE_COLUMNS) : res;
+}
+
+interface RoomRankRow {
+  name: string;
+  score: number;
+  level: number;
+  rounds: number | null;
+  player_count?: number | null;
 }
 
 export interface RoomRank {
@@ -59,6 +76,8 @@ export interface RoomRank {
   name: string;
   score: number;
   level: number;
+  /** How many played (null: not saved) */
+  players: number | null;
 }
 
 /**
@@ -71,14 +90,18 @@ export async function getRoomRank(
   difficulty: string,
   language: string,
 ): Promise<DbResponse<RoomRank>> {
-  const { data: room, error } = await supabase
-    .from("rooms")
-    .select("name, score, level, rounds")
-    .eq("code", code)
-    .eq("state", "lost")
-    .not("level", "is", null)
-    .not("score", "is", null)
-    .maybeSingle();
+  const roomQuery = (columns: string) =>
+    supabase
+      .from("rooms")
+      .select(columns)
+      .eq("code", code)
+      .eq("state", "lost")
+      .not("level", "is", null)
+      .not("score", "is", null)
+      .returns<RoomRankRow>()
+      .maybeSingle();
+  let { data: room, error } = await roomQuery("name, score, level, rounds, player_count");
+  if (missingColumn(error)) ({ data: room, error } = await roomQuery("name, score, level, rounds"));
   if (error || !room) return { data: null, error };
 
   const { level, score } = room as { level: number; score: number };
@@ -105,6 +128,7 @@ export async function getRoomRank(
       name: (room as { name: string }).name,
       score,
       level,
+      players: (room as { player_count?: number | null }).player_count ?? null,
     },
     error: null,
   };
@@ -138,7 +162,8 @@ export async function getWeeklyTopScores(
       .order("perfects", { ascending: false })
       .limit(limit)
       .returns<ScoreRecord[]>();
-  return await query(RANKING_COLUMNS);
+  const res = await query(RANKING_COLUMNS);
+  return missingColumn(res.error) ? await query(BASE_COLUMNS) : res;
 }
 
 // Insert a new score

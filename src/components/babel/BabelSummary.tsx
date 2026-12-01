@@ -1,4 +1,5 @@
 import { useState } from "react";
+import ClanJoinPrompt from "../../atoms/ClanJoinPrompt";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
@@ -383,6 +384,7 @@ export default function BabelSummary() {
               </div>
             </>
           )}
+          {multi && <ClanJoinPrompt />}
           {!isMobile && <div className="babel-v4-actions">{actions}</div>}
         </BabelScroll>
       </div>

@@ -12,6 +12,7 @@ import {
   takeOAuthReturnError,
   type Profile,
 } from "../services/auth";
+import useClanStore from "./useClanStore";
 import useGameStore from "./useGameStore";
 
 /**
@@ -42,6 +43,7 @@ const useAuthStore = create<AuthState>()((set, get) => {
     if (!user) {
       const wasAccount = get().status === "account";
       cacheProfile(null);
+      useClanStore.getState().clear();
       set({ status: "guest", user: null, profile: null });
       // Signed out: the account's name isn't usable as a guest
       if (wasAccount) useGameStore.getState().setPlayerName("");

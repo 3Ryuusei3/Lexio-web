@@ -616,7 +616,8 @@ export default function GameStart() {
                 >
                   {t("gameStart.howToPlayButton")}
                 </button>
-                {isMobileUa && (
+                {/* Inside a mode only: the mode picker has no ranking of its own */}
+                {isMobileUa && !onModes && (
                   <button
                     type="button"
                     className="btn btn--sm btn--ghost"

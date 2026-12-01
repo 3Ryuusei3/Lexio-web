@@ -1,0 +1,566 @@
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { useTranslation } from "react-i18next";
+import { QRCodeSVG } from "qrcode.react";
+
+import closeIcon from "../assets/close.svg";
+import useNameStatus from "../hooks/useNameStatus";
+import {
+  CLAN_COLORS,
+  ClanError,
+  clanInviteUrl,
+  createClan,
+  getClanByCode,
+  joinClan,
+  kickClanMember,
+  leaveClan,
+  regenClanCode,
+  type Clan,
+  type ClanColor,
+  type ClanErrorKey,
+} from "../services/clans";
+import useAuthStore from "../store/useAuthStore";
+import useClanStore from "../store/useClanStore";
+import useGameStore from "../store/useGameStore";
+import useNameMessage from "../hooks/useNameMessage";
+import { NameField, Note, Icon } from "./AccessModal";
+import BabelPanel from "./BabelPanel";
+import ClanEmblem, { ClanGlyph } from "./ClanEmblem";
+import { CLAN_EMBLEMS } from "./clanGlyphs";
+import { showToast } from "./Toast";
+
+const errorKey = (e: unknown): ClanErrorKey =>
+  e instanceof ClanError ? e.key : "generic";
+
+/**
+ * Clans: the account's list, create one, join with a code (or a ?clan= link)
+ * and each clan's page (invite code / QR / share, members).
+ */
+export default function ClansModal() {
+  const { t } = useTranslation();
+  const { open, view, close } = useClanStore();
+  const authStatus = useAuthStore((s) => s.status);
+
+  if (!open) return null;
+
+  return createPortal(
+    <div className="modal open" onClick={close} role="presentation">
+      <div
+        className="modal__content player-name-modal access-modal clans-modal"
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-label={t("clans.title")}
+      >
+        <button
+          type="button"
+          className="modal__close btn btn--lost btn--xs"
+          onClick={close}
+          aria-label={t("common.close")}
+        >
+          <img src={closeIcon} alt="close" width={16} height={16} />
+        </button>
+        {authStatus !== "account" ? (
+          <NeedAccount />
+        ) : view === "create" ? (
+          <CreateView />
+        ) : view === "join" ? (
+          <JoinView />
+        ) : view === "detail" ? (
+          <DetailView />
+        ) : (
+          <ListView />
+        )}
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+// ----------------------------------------------------------------------------
+
+function ClanError_({ error }: { error: ClanErrorKey | null }) {
+  const { t } = useTranslation();
+  if (!error) return null;
+  return (
+    <div className="access-modal__error" role="alert">
+      <Icon name="cross" />
+      <span>{t(`clans.errors.${error}`)}</span>
+    </div>
+  );
+}
+
+function BackLink({ onClick }: { onClick: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <button type="button" className="access-modal__link" onClick={onClick}>
+      {t("clans.back")}
+    </button>
+  );
+}
+
+/** Clan as a row: emblem, name, members */
+function ClanRow({ clan, onClick }: { clan: Clan; onClick?: () => void }) {
+  const { t } = useTranslation();
+  const body = (
+    <>
+      <ClanEmblem emblem={clan.emblem} color={clan.color} size="sm" />
+      <span className="clan-row__name">{clan.name}</span>
+      <span className="clan-row__meta">
+        {clan.is_owner && <span className="clan-row__tag">{t("clans.owner")}</span>}
+        {t("clans.members", { count: clan.members.length })}
+      </span>
+    </>
+  );
+  return onClick ? (
+    <button type="button" className="clan-row" onClick={onClick}>
+      {body}
+    </button>
+  ) : (
+    <div className="clan-row">{body}</div>
+  );
+}
+
+function NeedAccount() {
+  const { t } = useTranslation();
+  const { close, view, setResumeJoin } = useClanStore();
+  const setNameModalOpen = useGameStore((s) => s.setNameModalOpen);
+  return (
+    <>
+      <ClanEmblem emblem="shield" color="yellow" size="lg" />
+      <div className="access-modal__header">
+        <h2>{t("clans.title")}</h2>
+        <p className="access-modal__subtitle">{t("clans.needAccount")}</p>
+      </div>
+      <button
+        type="button"
+        className="btn w100"
+        onClick={() => {
+          // An invite (link): back to it after signing in
+          setResumeJoin(view === "join");
+          close();
+          setNameModalOpen(true);
+        }}
+      >
+        {t("clans.createAccount")}
+      </button>
+    </>
+  );
+}
+
+// ----------------------------------------------------------------------------
+
+function ListView() {
+  const { t } = useTranslation();
+  const { clans, setView, openDetail } = useClanStore();
+
+  return (
+    <>
+      <ClanEmblem emblem="shield" color="yellow" size="lg" />
+      <div className="access-modal__header">
+        <h2>{t("clans.title")}</h2>
+        <p className="access-modal__subtitle">{t("clans.subtitle")}</p>
+      </div>
+      <BabelPanel label={t("clans.yours")} className="access-modal__panel">
+        {clans === null ? (
+          <p className="access-modal__panel-text">{t("common.loading")}</p>
+        ) : clans.length === 0 ? (
+          <p className="access-modal__panel-text">{t("clans.none")}</p>
+        ) : (
+          <div className="clan-list">
+            {clans.map((c) => (
+              <ClanRow key={c.id} clan={c} onClick={() => openDetail(c.id)} />
+            ))}
+          </div>
+        )}
+      </BabelPanel>
+      <div className="access-modal__row">
+        <button
+          type="button"
+          className="btn btn--sm access-modal__grow"
+          onClick={() => setView("create")}
+        >
+          {t("clans.create")}
+        </button>
+        <button
+          type="button"
+          className="btn btn--cream btn--sm access-modal__grow"
+          onClick={() => setView("join")}
+        >
+          {t("clans.join")}
+        </button>
+      </div>
+    </>
+  );
+}
+
+// ----------------------------------------------------------------------------
+
+function CreateView() {
+  const { t } = useTranslation();
+  const { setView, upsert, openDetail } = useClanStore();
+  const [name, setName] = useState("");
+  const [emblem, setEmblem] = useState<string>(CLAN_EMBLEMS[0]);
+  const [color, setColor] = useState<ClanColor>("yellow");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<ClanErrorKey | null>(null);
+  const { status, checking } = useNameStatus(name);
+  const nameMsg = useNameMessage(name, status, checking, true);
+  // "mine" is the player's own name: a clan needs a different one
+  const usable = nameMsg.usable && status !== "mine";
+
+  const submit = async () => {
+    if (!usable || busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const clan = await createClan(name, emblem, color);
+      upsert(clan);
+      openDetail(clan.id);
+    } catch (e) {
+      setError(errorKey(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <>
+      <ClanEmblem emblem={emblem} color={color} size="lg" />
+      <div className="access-modal__header">
+        <h2>{name || t("clans.newClan")}</h2>
+      </div>
+      <form
+        className="access-modal__form"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void submit();
+        }}
+      >
+        <NameField
+          id="clan-name"
+          label={t("clans.nameLabel")}
+          placeholder={t("clans.namePlaceholder")}
+          value={name}
+          onChange={(v) => {
+            setName(v);
+            setError(null);
+          }}
+          message={status === "mine" ? t("clans.notYourName") : nameMsg.message}
+          tone={status === "mine" ? "bad" : nameMsg.tone}
+          autoFocus
+        />
+        <div className="access-field">
+          <span className="access-field__label">
+            {t("clans.emblem")} · {CLAN_EMBLEMS.length}
+          </span>
+          <div className={`clan-picker clan-picker--emblems clan-tone--${color}`}>
+            {CLAN_EMBLEMS.map((id) => (
+              <button
+                key={id}
+                type="button"
+                className={`clan-picker__item ${id === emblem ? "is-active" : ""}`}
+                onClick={() => setEmblem(id)}
+                aria-pressed={id === emblem}
+                aria-label={id}
+              >
+                <ClanGlyph emblem={id} />
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="access-field">
+          <span className="access-field__label">{t("clans.color")}</span>
+          <div className="clan-picker clan-picker--colors">
+            {CLAN_COLORS.map((c) => (
+              <button
+                key={c}
+                type="button"
+                className={`clan-swatch clan-swatch--${c} ${c === color ? "is-active" : ""}`}
+                onClick={() => setColor(c)}
+                aria-pressed={c === color}
+                aria-label={t(`clans.colors.${c}`)}
+              />
+            ))}
+          </div>
+        </div>
+        <ClanError_ error={error} />
+        <button type="submit" className="btn w100" disabled={!usable || busy}>
+          {t("clans.create")}
+        </button>
+      </form>
+      <BackLink onClick={() => setView("list")} />
+    </>
+  );
+}
+
+// ----------------------------------------------------------------------------
+
+function JoinView() {
+  const { t } = useTranslation();
+  const { joinCode, setView, upsert, openDetail } = useClanStore();
+  const [code, setCode] = useState(joinCode);
+  const [preview, setPreview] = useState<Clan | null | undefined>(undefined);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<ClanErrorKey | null>(null);
+  const complete = /^[A-Z0-9]{6}$/.test(code);
+
+  // Clan of the code, once it has its 6 characters
+  useEffect(() => {
+    setPreview(undefined);
+    if (!complete) return;
+    let cancelled = false;
+    getClanByCode(code)
+      .then((c) => !cancelled && setPreview(c))
+      .catch(() => !cancelled && setPreview(null));
+    return () => {
+      cancelled = true;
+    };
+  }, [code, complete]);
+
+  const join = async () => {
+    if (!preview || busy) return;
+    if (preview.is_member) {
+      openDetail(preview.id);
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      const clan = await joinClan(code);
+      upsert(clan);
+      showToast(t("clans.joined", { name: clan.name }), "success", 3000);
+      openDetail(clan.id);
+    } catch (e) {
+      setError(errorKey(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <>
+      {preview ? (
+        <ClanEmblem emblem={preview.emblem} color={preview.color} size="lg" />
+      ) : (
+        <ClanEmblem emblem="shield" color="lilac" size="lg" />
+      )}
+      <div className="access-modal__header">
+        <h2>{preview ? preview.name : t("clans.joinTitle")}</h2>
+        <p className="access-modal__subtitle">
+          {preview
+            ? t("clans.members", { count: preview.members.length })
+            : t("clans.joinHint")}
+        </p>
+      </div>
+      <form
+        className="access-modal__form"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void join();
+        }}
+      >
+        <div className="access-field">
+          <label className="access-field__label" htmlFor="clan-code">
+            {t("clans.code")}
+          </label>
+          <input
+            id="clan-code"
+            className="access-field__input clan-code-input"
+            value={code}
+            maxLength={6}
+            autoFocus={!code}
+            autoCapitalize="characters"
+            autoCorrect="off"
+            autoComplete="off"
+            spellCheck={false}
+            placeholder="ABC123"
+            onChange={(e) => {
+              setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6));
+              setError(null);
+            }}
+          />
+        </div>
+        {complete && preview === null && <ClanError_ error="notFound" />}
+        <ClanError_ error={error} />
+        <button type="submit" className="btn w100" disabled={!preview || busy}>
+          {preview?.is_member ? t("clans.alreadyMember") : t("clans.join")}
+        </button>
+      </form>
+      <BackLink onClick={() => setView("list")} />
+    </>
+  );
+}
+
+// ----------------------------------------------------------------------------
+
+function DetailView() {
+  const { t } = useTranslation();
+  const { clans, selectedId, setView, upsert, remove } = useClanStore();
+  const myId = useAuthStore((s) => s.user?.id);
+  const clan = clans?.find((c) => c.id === selectedId) ?? null;
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<ClanErrorKey | null>(null);
+  const [kicking, setKicking] = useState<string | null>(null);
+  const [leaving, setLeaving] = useState(false);
+
+  if (!clan) {
+    return <BackLink onClick={() => setView("list")} />;
+  }
+
+  const url = clan.code ? clanInviteUrl(clan.code) : "";
+
+  const run = async (fn: () => Promise<void>) => {
+    setBusy(true);
+    setError(null);
+    try {
+      await fn();
+    } catch (e) {
+      setError(errorKey(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const share = async () => {
+    if (!url) return;
+    const text = t("clans.shareText", { name: clan.name, code: clan.code });
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: clan.name, text, url });
+        return;
+      }
+    } catch {
+      return; // cancelled
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast(t("clans.linkCopied"), "info", 2000);
+    } catch {
+      /* the code is on screen */
+    }
+  };
+
+  return (
+    <>
+      <ClanEmblem emblem={clan.emblem} color={clan.color} size="lg" />
+      <div className="access-modal__header">
+        <h2>{clan.name}</h2>
+        <p className="access-modal__subtitle">
+          {t("clans.members", { count: clan.members.length })}
+        </p>
+      </div>
+
+      {clan.code && (
+        <BabelPanel label={t("clans.invite")} tone="cyan" className="access-modal__panel">
+          <div className="clan-invite">
+            <div className="clan-invite__qr">
+              <QRCodeSVG value={url} size={112} bgColor="#fff6dc" fgColor="#24004a" />
+            </div>
+            <div className="clan-invite__side">
+              <span className="clan-invite__code">{clan.code}</span>
+              <button type="button" className="btn btn--sm w100" onClick={share}>
+                {t("clans.share")}
+              </button>
+              {clan.is_owner && (
+                <button
+                  type="button"
+                  className="access-modal__link"
+                  disabled={busy}
+                  onClick={() => run(async () => upsert(await regenClanCode(clan.id)))}
+                >
+                  {t("clans.newCode")}
+                </button>
+              )}
+            </div>
+          </div>
+        </BabelPanel>
+      )}
+
+      <BabelPanel
+        label={t("clans.membersTitle", { count: clan.members.length })}
+        className="access-modal__panel"
+      >
+        <ul className="clan-members">
+          {clan.members.map((m) => (
+            <li key={m.user_id} className="clan-members__item">
+              <span className="clan-members__name">
+                {m.name}
+                {m.role === "owner" && (
+                  <span className="clan-row__tag">{t("clans.owner")}</span>
+                )}
+              </span>
+              {clan.is_owner && m.user_id !== myId && (
+                <button
+                  type="button"
+                  className={`access-modal__link ${kicking === m.user_id ? "access-modal__link--danger" : ""}`}
+                  disabled={busy}
+                  onClick={() => {
+                    if (kicking !== m.user_id) {
+                      setKicking(m.user_id);
+                      return;
+                    }
+                    void run(async () => {
+                      upsert(await kickClanMember(clan.id, m.user_id));
+                      setKicking(null);
+                    });
+                  }}
+                >
+                  {kicking === m.user_id ? t("clans.kickConfirm") : t("clans.kick")}
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      </BabelPanel>
+
+      <ClanError_ error={error} />
+
+      {leaving ? (
+        <>
+          <Note>{clan.is_owner ? t("clans.leaveOwnerNote") : t("clans.leaveNote")}</Note>
+          <div className="access-modal__row">
+            <button
+              type="button"
+              className="btn btn--ghost btn--sm access-modal__grow"
+              onClick={() => setLeaving(false)}
+            >
+              {t("common.cancel")}
+            </button>
+            <button
+              type="button"
+              className="btn btn--lost btn--sm access-modal__grow"
+              disabled={busy}
+              onClick={() =>
+                run(async () => {
+                  await leaveClan(clan.id);
+                  remove(clan.id);
+                  setView("list");
+                })
+              }
+            >
+              {t("clans.leaveYes")}
+            </button>
+          </div>
+        </>
+      ) : (
+        <div className="access-modal__row">
+          <button
+            type="button"
+            className="btn btn--ghost btn--sm access-modal__grow"
+            onClick={() => setView("list")}
+          >
+            {t("clans.back")}
+          </button>
+          <button
+            type="button"
+            className="access-modal__link access-modal__link--danger"
+            onClick={() => setLeaving(true)}
+          >
+            {t("clans.leave")}
+          </button>
+        </div>
+      )}
+    </>
+  );
+}

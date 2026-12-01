@@ -5,6 +5,7 @@ import Tooltip from "./Tooltip";
 
 import useGameStore from "../store/useGameStore";
 
+import GroupSizeChip from "./GroupSizeChip";
 import TopScore from "../types/TopScore";
 import Difficulty from "../types/Difficulty";
 import { DailyChallengeRankingEntry } from "../types/DailyChallenge";
@@ -471,9 +472,16 @@ export default function TopScores({
                     {String(index + 1).padStart(2, "0")}
                   </span>
                 </span>
-                <span className="ranking__cell ranking__cell--name">
-                  {entry.name ? entry.name : dots(columnFormat.nameDotsLen)}
-                </span>
+                {entry.name && entry.players !== undefined ? (
+                  <span className="ranking__cell ranking__cell--name ranking__cell--group">
+                    <span className="ranking__name-text">{entry.name}</span>
+                    <GroupSizeChip count={entry.players} />
+                  </span>
+                ) : (
+                  <span className="ranking__cell ranking__cell--name">
+                    {entry.name ? entry.name : dots(columnFormat.nameDotsLen)}
+                  </span>
+                )}
                 <span className="ranking__cell ranking__cell--num ranking__cell--score">
                   {entry.name
                     ? periodTabs
@@ -502,8 +510,11 @@ export default function TopScores({
                 <span className="ranking__cell ranking__cell--rank">
                   {String(roomRank.rank).padStart(2, "0")}
                 </span>
-                <span className="ranking__cell ranking__cell--name">
-                  {roomRank.name || t("topScores.yourGame")}
+                <span className="ranking__cell ranking__cell--name ranking__cell--group">
+                  <span className="ranking__name-text">
+                    {roomRank.name || t("topScores.yourGame")}
+                  </span>
+                  <GroupSizeChip count={roomRank.players ?? 0} />
                 </span>
                 <span className="ranking__cell ranking__cell--num">
                   {String(roomRank.score).padStart(columnFormat.scoreLen, "0")}

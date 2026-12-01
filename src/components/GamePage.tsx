@@ -26,6 +26,9 @@ import { useTranslation } from "react-i18next";
 
 import GameLogo from "../atoms/GameLogo";
 import AccessModal from "../atoms/AccessModal";
+import ClansModal from "../atoms/ClansModal";
+import useClanStore from "../store/useClanStore";
+import { clanCodeFrom } from "../services/clans";
 import useAuthStore from "../store/useAuthStore";
 import ExitConfirmModal from "../atoms/ExitConfirmModal";
 
@@ -51,6 +54,28 @@ const GamePage = () => {
   // Session (account or guest), read once at startup
   const initAuth = useAuthStore((s) => s.init);
   useEffect(() => initAuth(), [initAuth]);
+
+  // Signed in after opening a clan invite as a guest: back to the invite
+  const authStatus = useAuthStore((s) => s.status);
+  useEffect(() => {
+    const clans = useClanStore.getState();
+    if (authStatus === "account" && clans.resumeJoin) {
+      clans.setResumeJoin(false);
+      clans.openJoin(clans.joinCode);
+    }
+  }, [authStatus]);
+
+  // Clan invite link (/?clan=ABC123): opens its join screen, address cleaned
+  const clanParam = searchParams.get("clan");
+  useEffect(() => {
+    if (!clanParam) return;
+    const code = clanCodeFrom(clanParam);
+    if (code) useClanStore.getState().openJoin(code);
+    const rest = new URLSearchParams(window.location.search);
+    rest.delete("clan");
+    const query = rest.toString();
+    navigate(`${window.location.pathname}${query ? `?${query}` : ""}`, { replace: true });
+  }, [clanParam, navigate]);
   const { pathname, search } = useLocation();
   // Única suscripción en tiempo real de la sala (multijugador)
   useRoomSync();
@@ -180,6 +205,7 @@ const GamePage = () => {
       {players === "multi" && <ConnectionStatus />}
       <ToastContainer />
       <AccessModal />
+      <ClansModal />
       <ExitConfirmModal />
       {/* Start screen (desktop): big logo with the tagline under it */}
       {/* Start screen (desktop): big logo with the tagline under it. While

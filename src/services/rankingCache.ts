@@ -60,6 +60,9 @@ const mapScores = (
     score: number;
     level: number;
     created_at: string;
+    players?: string | null;
+    player_count?: number | null;
+    details?: Record<string, unknown> | null;
   }[],
 ): TopScore[] =>
   data.map((item) => ({
@@ -69,7 +72,19 @@ const mapScores = (
     score: item.score,
     level: item.level,
     created_at: item.created_at,
+    ...(item.players === "multi" ? { players: groupSize(item) } : {}),
   }));
+
+/** How many played a group game: rooms keep the count, BABEL the names
+ *  (0: saved before the count existed) */
+function groupSize(item: {
+  player_count?: number | null;
+  details?: Record<string, unknown> | null;
+}): number {
+  if (item.player_count) return item.player_count;
+  const names = item.details?.players;
+  return Array.isArray(names) ? names.length : 0;
+}
 
 // The weekly list belongs to its week: a new week starts empty. Infinite
 // keeps its old key (what's stored keeps working); other modes add theirs.

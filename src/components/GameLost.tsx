@@ -9,6 +9,7 @@ import useBroadcastSummary from "../hooks/useBroadcastSummary";
 import useLastWordsWithNames from "../hooks/useLastWordsWithNames";
 import useRequestSummary from "../hooks/useRequestSummary";
 import useGroupName from "../hooks/useGroupName";
+import ClanJoinPrompt from "../atoms/ClanJoinPrompt";
 import { useRoomRealtimeStore } from "../realtime/roomRealtime";
 import GameSound from "../atoms/GameSound";
 import FullscreenButton from "../atoms/FullscreenButton";
@@ -520,6 +521,7 @@ export default function GameLost() {
             />
           </div>
         )}
+        {isMulti && <ClanJoinPrompt />}
         {!isMobileUa && actions}
         {/* Top-right corner: "¿Falta algo?" next to the sound button */}
         {/* Mobile: top-left of the logo row, facing "¿Falta algo?" */}
