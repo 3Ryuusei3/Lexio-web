@@ -3,6 +3,8 @@ import BackHomeButton from "../atoms/BackHomeButton";
 import FullscreenButton from "../atoms/FullscreenButton";
 import { QRCodeSVG } from "qrcode.react";
 import useGameStore from "../store/useGameStore";
+import useAuthStore from "../store/useAuthStore";
+import VerifiedBadge from "../atoms/VerifiedBadge";
 import useRandomWords from "../hooks/useRandomWords";
 import { startRound } from "../services/multiplayer";
 import useJoinRoom from "../hooks/useJoinRoom";
@@ -31,7 +33,9 @@ export default function GameRoom() {
     randomWord,
     gameDifficulty,
     gameMode,
+    setNameModalOpen,
   } = useGameStore();
+  const isAccount = useAuthStore((s) => s.status === "account");
   const isBabel = gameMode === "babel";
   const captainId = useBabelStore((s) => s.captainId);
 
@@ -166,6 +170,7 @@ export default function GameRoom() {
               <h3 className="won">{String(index + 1).padStart(2, "0")}</h3>
               <h3 className={player.id === playerId ? "won" : "highlight"}>
                 {player.name}
+                {player.verified && <VerifiedBadge />}
               </h3>
               {presenceReady && (
                 <span
@@ -301,17 +306,35 @@ export default function GameRoom() {
                 PARA UNIRTE A LA SALA
               </h4>
               <div className="v-section gap-md">
-                <input
-                  className="mx-auto"
-                  type="text"
-                  placeholder={t("common.typePlayerName")}
-                  value={playerName}
-                  onChange={(e) => {
-                    setNameError(false);
-                    setJoinError(null);
-                    setPlayerName(sanitizePlayerName(e.target.value));
-                  }}
-                />
+                {isAccount ? (
+                  // Account: joins with its own name (change it in the profile)
+                  <p className="room-join__name">
+                    {playerName}
+                    <VerifiedBadge />
+                  </p>
+                ) : (
+                  <input
+                    className="mx-auto"
+                    type="text"
+                    placeholder={t("common.typePlayerName")}
+                    value={playerName}
+                    maxLength={12}
+                    onChange={(e) => {
+                      setNameError(false);
+                      setJoinError(null);
+                      setPlayerName(sanitizePlayerName(e.target.value));
+                    }}
+                  />
+                )}
+                {!isAccount && (
+                  <button
+                    type="button"
+                    className="access-modal__link mx-auto"
+                    onClick={() => setNameModalOpen(true)}
+                  >
+                    {t("auth.haveAccount")}
+                  </button>
+                )}
                 <small className={`txt-center ${nameError ? "" : "op-0"}`}>
                   {t("gameStart.nameError")}
                 </small>

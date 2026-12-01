@@ -4,6 +4,7 @@
  * Needs the 20261130120000_game_modes migration.
  */
 import { supabase } from "../lib/supabase";
+import { getDeviceId } from "../utils/deviceId";
 import type { GameModeId } from "../modes/types";
 
 export interface RunScoreRow {
@@ -20,6 +21,8 @@ export interface RunScoreRow {
   details: Record<string, unknown> | null;
   players: "single" | "multi";
   created_at: string;
+  /** Set when the game belongs to an account */
+  user_id?: string | null;
 }
 
 export interface NewRunScore {
@@ -36,7 +39,7 @@ export interface NewRunScore {
 }
 
 export async function insertRunScore(s: NewRunScore) {
-  return supabase.rpc("insert_run_score", {
+  const base = {
     p_mode: s.mode,
     p_difficulty: s.difficulty,
     p_language: s.language,
@@ -47,7 +50,16 @@ export async function insertRunScore(s: NewRunScore) {
     p_duration_ms: s.durationMs ?? null,
     p_details: s.details ?? null,
     p_players: s.players ?? "single",
+  };
+  const res = await supabase.rpc("insert_run_score", {
+    ...base,
+    p_device_id: getDeviceId(),
   });
+  // Database without the accounts migration yet
+  if (res.error?.code === "PGRST202") {
+    return supabase.rpc("insert_run_score", base);
+  }
+  return res;
 }
 
 /** Top of a mode: by floor reached, then points. With from/to, that week. */

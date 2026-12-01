@@ -1,4 +1,5 @@
 import { supabase } from "../lib/supabase";
+import { getDeviceId } from "../utils/deviceId";
 import {
   DailyChallenge,
   DailyChallengeRankingEntry,
@@ -25,7 +26,7 @@ export const saveDailyChallengeScore = async (params: {
   language: string;
   perfects: number;
 }) => {
-  const { data, error } = await supabase.rpc("insert_daily_challenge_score", {
+  const base = {
     p_name: params.name,
     p_score: params.score,
     p_challenge_number: params.challenge_number,
@@ -33,7 +34,15 @@ export const saveDailyChallengeScore = async (params: {
     p_language: params.language,
     p_created_at: new Date().toISOString(),
     p_perfects: params.perfects,
+  };
+  let { data, error } = await supabase.rpc("insert_daily_challenge_score", {
+    ...base,
+    p_device_id: getDeviceId(),
   });
+  // Database without the accounts migration yet
+  if (error?.code === "PGRST202") {
+    ({ data, error } = await supabase.rpc("insert_daily_challenge_score", base));
+  }
 
   return { data, error };
 };

@@ -61,7 +61,7 @@ React 18 + TypeScript + Vite, zustand (estado), react-router (una sola ruta), i1
 
 ## Multijugador
 - Estados de sala: `room → loading → game → lobby → … → lost`. El anfitrión genera tablero y decide fin de ronda; los jugadores reciben las letras por broadcast (`sendBoard`, reenvío cada 4 s) y envían palabras con `submit_word` (el servidor guarda las acertadas).
-- Dos formas: con pantalla principal (el anfitrión no juega, muestra el tablero) o `hostPlays` ("todos en su dispositivo", requiere nombre de grupo de 3–10 caracteres, que es el nombre en el ranking).
+- Dos formas: con pantalla principal (el anfitrión no juega, muestra el tablero) o `hostPlays` ("todos en su dispositivo", requiere nombre de grupo con las mismas reglas que el del jugador, que es el nombre en el ranking).
 - Jugadores siempre en silencio; el sonido está en la pantalla del anfitrión.
 - Al unirse, la app manda `p_supported_modes`; si la sala es de un modo que no conoce, el servidor responde `update_required`.
 
@@ -95,5 +95,16 @@ Hecho: **Fase 1** (BABEL en solitario, diario como modo, selector de modo; rama 
 - Puntuación: (letras + bonus de tiempo + perfectos + jefe + monedas × 5) × multiplicador de pactos; +10 % sin errores. Ranking por piso y después puntos, en `run_scores`.
 - Fase 1 empieza por: el diario pasa a ser `gameMode = "daily"` en la app (con `gameDifficulty` = dificultad real del reto; en BD sigue `difficulty = 'daily'`, traducido en un único sitio), selector de modo en el inicio (Infinito / Reto diario / BABEL), y en el reto diario la etiqueta de arriba a la izquierda muestra las dos cosas: RETO DIARIO y la dificultad.
 - Fases: 1 = BABEL en solitario; 2 = BABEL en salas (hecho sin migración: estado por broadcast del anfitrión, votación y capitán); 3 = modo RELÁMPAGO (rondas que acaban al llegar al objetivo, reloj global con segundos por palabra).
+
+**CUENTAS Y CLANES** (rama `auth-cuentas`), decisiones tomadas:
+- Nombres: 3–12 caracteres de `A-Z 0-9` y símbolos comunes `_-.,!?*#@&+$%~()` (sin tildes; `sanitizePlayerName` limpia al escribir), con al menos 3 letras o números. La unicidad compara `playerNameKey` (solo letras y números: PEPE = PE-PE = PEPE!). Jugadores y clanes comparten un único espacio de nombres (tabla `names`) porque el ranking mezcla jugadores y grupos.
+- Invitado = como hasta ahora (nombre en el dispositivo, sin Supabase Auth). Puede jugar a todo, también en salas de clan, pero NO puede usar un nombre de cuenta ni de clan (el modal lo avisa y las RPC lo rechazan). Dos invitados pueden llamarse igual. Los rankings no distinguen cuentas e invitados.
+- Cuenta (Supabase Auth): usuario + contraseña (correo interno inventado `u_<aleatorio>@usuarios.lexio.invalid`, nunca se envía nada; *Confirm email* y *Secure email change* desactivados, contraseña mín. 8) o Google. **Sin correo** (no hay dominio ni SMTP; el SMTP de Supabase solo envía al equipo): nada de OTP ni de vincular correo. Con Google se elige usuario la primera vez. Desde el perfil se vincula Google (*Manual linking* activado), que es la única forma de recuperar una cuenta; aviso: «SI OLVIDAS LA CONTRASEÑA NO PODRÁS RECUPERAR LA CUENTA. VINCULA GOOGLE DESDE TU PERFIL». Nombre único y reservado; ✓ en el botón de usuario, el perfil y la lista de jugadores de las salas, **no en los rankings** (decisión del usuario).
+- Entrar: usuario + contraseña; una RPC da el correo interno del usuario (no es secreto) para `signInWithPassword`.
+- Al crear cuenta en un dispositivo, ofrecer adjuntar las partidas de invitado de ese dispositivo (id local de dispositivo guardado con cada partida).
+- Clanes: crear exige cuenta; pertenencia sin límite (tope solo a crear, ~10); invitación con código, enlace `?clan=` y QR; salas de clan abiertas a cualquiera; al acabar, «UNIRSE A <CLAN>» para los no miembros. Con `hostPlays`, el nombre del grupo pasa a ser un clan (o un nombre libre que no sea de cuenta ni de clan).
+- Columnas nuevas opcionales `user_id` / `clan_id` en `rooms`, `run_scores`, `room_players`; RPC nuevas con `auth.uid()` y las viejas se mantienen (las viejas rechazan nombres de cuenta).
+- Fases: 1 = cuentas y nombres únicos; 2 = clanes; 3 = ranking de clanes y estadísticas del perfil.
+- Código (fase 1): migración `20261201120000_accounts.sql` (tablas `names` / `reserved_names` / `profiles`; `player_identity` y `assert_name_usable` dentro de las RPC de siempre, con las mismas firmas; variantes con `p_device_id`), `services/auth.ts`, `store/useAuthStore.ts` (estado `loading | guest | needsName | account`; el perfil se cachea en localStorage `lexio-profile` para abrir sin red), `atoms/AccessModal.tsx` (sustituye a `PlayerNameModal`), `hooks/usePlayerReady.ts`, `hooks/useNameStatus.ts`, `atoms/VerifiedBadge.tsx`, `utils/deviceId.ts`. La sesión se guarda en localStorage (`lexio-auth`) y se renueva sola: en la PWA no hay que volver a entrar.
 
 Ideas aparcadas para el infinito: rampa más suave al principio (objetivo 35 → 45 %, sin retos antes del nivel 8, máximo +2 niveles por ronda hasta el 10) y presión sin techo a partir del 30 (objetivo hasta 70 %, más tiempo quitado, retos dobles).

@@ -1,5 +1,6 @@
 import { supabase } from "../lib/supabase";
 import { PostgrestError } from "@supabase/supabase-js";
+import { getDeviceId } from "../utils/deviceId";
 
 interface ScoreRecord {
   id: number;
@@ -31,22 +32,25 @@ export async function getAllTimeTopScores(
   language: string,
   limit = 10,
 ): Promise<DbResponse<ScoreRecord[]>> {
-  return await supabase
-    .from("rooms")
-    .select(RANKING_COLUMNS)
-    .eq("difficulty", difficulty)
-    .eq("language", language)
-    .eq("state", "lost")
-    .neq("difficulty", "daily")
-    // Only the classic game (BABEL rooms have their own ranking)
-    .eq("game_mode", "infinite")
-    .not("level", "is", null)
-    .not("score", "is", null)
-    .order("level", { ascending: false })
-    .order("score", { ascending: true })
-    .order("rounds", { ascending: true })
-    .order("perfects", { ascending: false })
-    .limit(limit);
+  const query = (columns: string) =>
+    supabase
+      .from("rooms")
+      .select(columns)
+      .eq("difficulty", difficulty)
+      .eq("language", language)
+      .eq("state", "lost")
+      .neq("difficulty", "daily")
+      // Only the classic game (BABEL rooms have their own ranking)
+      .eq("game_mode", "infinite")
+      .not("level", "is", null)
+      .not("score", "is", null)
+      .order("level", { ascending: false })
+      .order("score", { ascending: true })
+      .order("rounds", { ascending: true })
+      .order("perfects", { ascending: false })
+      .limit(limit)
+      .returns<ScoreRecord[]>();
+  return await query(RANKING_COLUMNS);
 }
 
 export interface RoomRank {
@@ -114,24 +118,27 @@ export async function getWeeklyTopScores(
   endDate: string,
   limit = 10,
 ): Promise<DbResponse<ScoreRecord[]>> {
-  return await supabase
-    .from("rooms")
-    .select(RANKING_COLUMNS)
-    .eq("difficulty", difficulty)
-    .eq("language", language)
-    .eq("state", "lost")
-    .neq("difficulty", "daily")
-    // Only the classic game (BABEL rooms have their own ranking)
-    .eq("game_mode", "infinite")
-    .gte("created_at", startDate)
-    .lte("created_at", endDate)
-    .not("level", "is", null)
-    .not("score", "is", null)
-    .order("level", { ascending: false })
-    .order("score", { ascending: true })
-    .order("rounds", { ascending: true })
-    .order("perfects", { ascending: false })
-    .limit(limit);
+  const query = (columns: string) =>
+    supabase
+      .from("rooms")
+      .select(columns)
+      .eq("difficulty", difficulty)
+      .eq("language", language)
+      .eq("state", "lost")
+      .neq("difficulty", "daily")
+      // Only the classic game (BABEL rooms have their own ranking)
+      .eq("game_mode", "infinite")
+      .gte("created_at", startDate)
+      .lte("created_at", endDate)
+      .not("level", "is", null)
+      .not("score", "is", null)
+      .order("level", { ascending: false })
+      .order("score", { ascending: true })
+      .order("rounds", { ascending: true })
+      .order("perfects", { ascending: false })
+      .limit(limit)
+      .returns<ScoreRecord[]>();
+  return await query(RANKING_COLUMNS);
 }
 
 // Insert a new score
@@ -179,8 +186,7 @@ export async function insertScoreWithNextId(
   perfects: number,
 ): Promise<DbResponse<ScoreRecord[]>> {
   try {
-    // Call the Supabase function that handles getting the next ID and inserting the record
-    return await supabase.rpc("insert_score_with_next_id", {
+    const base = {
       p_name: name,
       p_score: score,
       p_level: level,
@@ -189,7 +195,17 @@ export async function insertScoreWithNextId(
       p_created_at: createdAt,
       p_rounds: rounds,
       p_perfects: perfects,
+    };
+    // With the device id (guest games join the account created here later)
+    const res = await supabase.rpc("insert_score_with_next_id", {
+      ...base,
+      p_device_id: getDeviceId(),
     });
+    // Database without the accounts migration yet
+    if (res.error?.code === "PGRST202") {
+      return await supabase.rpc("insert_score_with_next_id", base);
+    }
+    return res;
   } catch (error) {
     console.error("Error in insertScoreWithNextId:", error);
     return { data: null, error: error as PostgrestError };

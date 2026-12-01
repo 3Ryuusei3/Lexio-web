@@ -13,20 +13,29 @@ const generateRandomRoomCode = () =>{
 }
 
 /**
- * Player / group names: uppercase A-Z, digits and "_" only (accents and Ñ
- * lose their mark, spaces become "_", anything else is dropped), max 10.
- * The server and the rooms only accept that set.
+ * Player / group names: uppercase A-Z, digits and common symbols that the
+ * display font draws (accents and Ñ lose their mark, spaces become "_",
+ * anything else is dropped), 3-12 characters with at least 3 letters/digits.
  */
+const NAME_SYMBOLS = "_-.,!?*#@&+$%~()";
+const NAME_DROP = /[^A-Z0-9_\-.,!?*#@&+$%~()]/g;
+const NAME_VALID = /^[A-Z0-9_\-.,!?*#@&+$%~()]{3,12}$/;
+
 const sanitizePlayerName = (raw: string) =>
   raw
     .toUpperCase()
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/\s+/g, "_")
-    .replace(/[^A-Z0-9_]/g, "")
-    .slice(0, 10);
+    .replace(NAME_DROP, "")
+    .slice(0, 12);
 
-const isValidPlayerName = (name: string) => /^[A-Z0-9_]{3,10}$/.test(name);
+/** Letters and digits only: names that differ just in symbols ("PEPE",
+ *  "PE-PE", "PEPE!") share it, so they count as the same name */
+const playerNameKey = (name: string) => name.replace(/[^A-Z0-9]/g, "");
+
+const isValidPlayerName = (name: string) =>
+  NAME_VALID.test(name) && playerNameKey(name).length >= 3;
 
 const calculateProbability = (
   level: number,
@@ -116,6 +125,8 @@ export {
   generateRandomRoomCode,
   isValidPlayerName,
   sanitizePlayerName,
+  playerNameKey,
+  NAME_SYMBOLS,
   calculateProbability,
   getMostCommonLetter,
   getThisWeekDateRange,

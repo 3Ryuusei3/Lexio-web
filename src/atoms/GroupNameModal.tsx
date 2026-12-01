@@ -66,7 +66,7 @@ export default function GroupNameModal({ open, initial, onClose, onConfirm }: Pr
             type="text"
             placeholder={t("gameStart.groupName")}
             value={draft}
-            maxLength={10}
+            maxLength={12}
             autoFocus
             autoComplete="off"
             autoCorrect="off"

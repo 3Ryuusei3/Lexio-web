@@ -8,6 +8,14 @@ if (!supabaseUrl || !supabaseAnonKey) {
 }
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+  // Accounts: the session stays on the device (localStorage) and renews
+  // itself, so the installed app (PWA) doesn't ask to sign in again
+  auth: {
+    persistSession: true,
+    autoRefreshToken: true,
+    detectSessionInUrl: true,
+    storageKey: "lexio-auth",
+  },
   realtime: {
     params: {
       eventsPerSecond: 20,

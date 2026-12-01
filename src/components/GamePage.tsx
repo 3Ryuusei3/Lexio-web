@@ -25,7 +25,8 @@ import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
 import GameLogo from "../atoms/GameLogo";
-import PlayerNameModal from "../atoms/PlayerNameModal";
+import AccessModal from "../atoms/AccessModal";
+import useAuthStore from "../store/useAuthStore";
 import ExitConfirmModal from "../atoms/ExitConfirmModal";
 
 import { shouldUseFluidScale } from "../hooks/fluidScale";
@@ -47,6 +48,9 @@ const GamePage = () => {
   const { mode, setRoomCode, setMode, players, gameMode } = useGameStore();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  // Session (account or guest), read once at startup
+  const initAuth = useAuthStore((s) => s.init);
+  useEffect(() => initAuth(), [initAuth]);
   const { pathname, search } = useLocation();
   // Única suscripción en tiempo real de la sala (multijugador)
   useRoomSync();
@@ -175,7 +179,7 @@ const GamePage = () => {
     <main>
       {players === "multi" && <ConnectionStatus />}
       <ToastContainer />
-      <PlayerNameModal />
+      <AccessModal />
       <ExitConfirmModal />
       {/* Start screen (desktop): big logo with the tagline under it */}
       {/* Start screen (desktop): big logo with the tagline under it. While

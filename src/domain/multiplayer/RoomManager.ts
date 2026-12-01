@@ -11,6 +11,7 @@ import {
   RoomRow,
   RoomPlayerRow,
 } from '../../services/multiplayer';
+import { isValidPlayerName } from '../../utils';
 import Difficulty from '../../types/Difficulty';
 
 export interface RoomInfo {
@@ -178,11 +179,11 @@ export class RoomManager {
     if (name.length < 3) {
       return { valid: false, error: 'El nombre debe tener al menos 3 caracteres' };
     }
-    if (name.length > 10) {
-      return { valid: false, error: 'El nombre no puede tener más de 10 caracteres' };
+    if (name.length > 12) {
+      return { valid: false, error: 'El nombre no puede tener más de 12 caracteres' };
     }
-    if (!/^[A-Z0-9_]+$/.test(name)) {
-      return { valid: false, error: 'El nombre solo puede contener letras sin tilde, números y guiones bajos' };
+    if (!isValidPlayerName(name)) {
+      return { valid: false, error: 'Al menos 3 letras o números, sin tildes' };
     }
     return { valid: true };
   }

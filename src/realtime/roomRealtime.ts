@@ -46,6 +46,8 @@ export interface RtPlayer {
   score: number;
   last_round_score: number;
   role: "host" | "player";
+  /** Has an account (check mark); missing before the accounts migration */
+  verified?: boolean;
 }
 
 /**

@@ -1,0 +1,80 @@
+/* Lilita One (SIL Open Font License), served by the app: no request to Google */
+@font-face {
+  font-family: "Lilita One";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/lilita-one.woff2") format("woff2");
+}
+:root {
+  --bg: #420072;
+  --bg-2: #7534c4;
+  --ink: #24004a;
+  --cream: #fff6dc;
+  --accent: #ffcc1f;
+  --muted: #5b3a86;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(circle at 50% 0%, var(--bg-2), var(--bg) 60%) fixed;
+  background-color: var(--bg);
+  color: var(--ink);
+  font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  padding: 24px 16px 48px;
+}
+.wrap { max-width: 760px; margin: 0 auto; }
+header { text-align: center; margin-bottom: 20px; }
+.logo {
+  display: inline-block;
+  font-family: "Lilita One", system-ui, sans-serif;
+  font-size: 44px;
+  letter-spacing: 2px;
+  color: var(--accent);
+  text-decoration: none;
+  text-shadow: 3px 3px 0 var(--ink);
+  -webkit-text-stroke: 1.5px var(--ink);
+}
+nav { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+nav a {
+  font-family: "Lilita One", system-ui, sans-serif;
+  font-size: 15px;
+  letter-spacing: .5px;
+  text-decoration: none;
+  color: var(--ink);
+  background: var(--cream);
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  padding: 6px 14px;
+  box-shadow: 0 5px 0 var(--ink);
+}
+nav a[aria-current="page"] { background: var(--accent); }
+main {
+  background: var(--cream);
+  border: 4px solid var(--ink);
+  border-radius: 20px;
+  box-shadow: 0 6px 0 var(--ink);
+  padding: 24px 20px;
+}
+h1, h2 {
+  font-family: "Lilita One", system-ui, sans-serif;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  line-height: 1.2;
+}
+h1 { font-size: 28px; margin: 0 0 4px; }
+h2 { font-size: 19px; margin: 28px 0 8px; }
+.date { color: var(--muted); font-size: 14px; margin: 0 0 16px; }
+p, li { margin: 0 0 10px; }
+ul { padding-left: 20px; }
+a { color: #6a1fb8; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 12px; }
+th, td { text-align: left; vertical-align: top; padding: 8px; border: 2px solid var(--ink); }
+th { background: var(--accent); }
+.table-scroll { overflow-x: auto; }
+footer { text-align: center; color: var(--cream); font-size: 13px; margin-top: 20px; opacity: .85; }
+footer a { color: var(--cream); }
+@media (min-width: 600px) { main { padding: 32px 36px; } h1 { font-size: 34px; } }

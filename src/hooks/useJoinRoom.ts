@@ -24,7 +24,9 @@ export default function useJoinRoom() {
         setJoinError(
           error?.message?.includes(UPDATE_REQUIRED)
             ? i18n.t("room.updateRequired")
-            : error?.message || "No se puede acceder a la sala",
+            : error?.message?.includes("name_taken")
+              ? i18n.t("auth.status.taken")
+              : error?.message || "No se puede acceder a la sala",
         );
         return false;
       }

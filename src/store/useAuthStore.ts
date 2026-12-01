@@ -1,0 +1,101 @@
+import { create } from "zustand";
+import type { User } from "@supabase/supabase-js";
+
+import i18n from "i18next";
+
+import { showToast } from "../atoms/Toast";
+import { supabase } from "../lib/supabase";
+import {
+  cacheProfile,
+  fetchProfile,
+  readCachedProfile,
+  takeOAuthReturnError,
+  type Profile,
+} from "../services/auth";
+import useGameStore from "./useGameStore";
+
+/**
+ * Session state (not persisted: Supabase keeps the session itself).
+ * - loading: still reading the session
+ * - guest: no account (name saved on the device, like before)
+ * - needsName: signed in (e.g. first time with Google) without a username yet
+ * - account: signed in with a username (check mark)
+ */
+export type AuthStatus = "loading" | "guest" | "needsName" | "account";
+
+interface AuthState {
+  status: AuthStatus;
+  user: User | null;
+  profile: Profile | null;
+  /** Reads the session and follows its changes (once, at startup) */
+  init: () => void;
+  /** After picking / changing the name */
+  setProfile: (profile: Profile) => void;
+  /** Reads the profile again (e.g. after linking Google) */
+  refresh: () => Promise<void>;
+}
+
+let started = false;
+
+const useAuthStore = create<AuthState>()((set, get) => {
+  const apply = async (user: User | null) => {
+    if (!user) {
+      const wasAccount = get().status === "account";
+      cacheProfile(null);
+      set({ status: "guest", user: null, profile: null });
+      // Signed out: the account's name isn't usable as a guest
+      if (wasAccount) useGameStore.getState().setPlayerName("");
+      return;
+    }
+    // Saved profile first: no waiting (nor asking for the name) offline
+    const cached = readCachedProfile(user.id);
+    if (cached && get().status !== "account") {
+      set({ user, profile: cached, status: "account" });
+      useGameStore.getState().setPlayerName(cached.name);
+    }
+    const { profile, failed } = await fetchProfile(user.id);
+    if (failed) {
+      // Offline: keep the saved profile (or wait for the next refresh)
+      if (!cached) set({ user });
+      return;
+    }
+    cacheProfile(profile);
+    set({ user, profile, status: profile ? "account" : "needsName" });
+    if (profile) useGameStore.getState().setPlayerName(profile.name);
+  };
+
+  return {
+    status: "loading",
+    user: null,
+    profile: null,
+
+    init: () => {
+      if (started) return;
+      started = true;
+      const returnError = takeOAuthReturnError();
+      if (returnError)
+        setTimeout(() => showToast(i18n.t(`auth.errors.${returnError}`), "error", 6000), 500);
+      void supabase.auth.getSession().then(({ data }) =>
+        apply(data.session?.user ?? null),
+      );
+      supabase.auth.onAuthStateChange((event, session) => {
+        if (event === "INITIAL_SESSION") return;
+        // Outside the auth callback (Supabase recommends not awaiting there)
+        setTimeout(() => void apply(session?.user ?? null), 0);
+      });
+    },
+
+    setProfile: (profile) => {
+      cacheProfile(profile);
+      set({ profile, status: "account" });
+      useGameStore.getState().setPlayerName(profile.name);
+    },
+
+    refresh: async () => {
+      const { data } = await supabase.auth.getUser();
+      await apply(data.user ?? null);
+    },
+  };
+});
+
+export default useAuthStore;

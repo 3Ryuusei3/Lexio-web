@@ -2925,6 +2925,535 @@ main {
   }
 }
 
+// Light button with the ink outline (Google, secondary actions)
+.btn--cream {
+  background-color: var(--clr-cream);
+
+  &:hover,
+  &.selected {
+    background-color: #fff;
+  }
+
+  &:disabled {
+    background-color: var(--clr-cream);
+  }
+}
+
+// «¿QUIÉN JUEGA?»: guest / account / Google, choose a name, profile.
+// Same pieces as the rest of LEXIO: ink outline, solid drop, dark panels
+// with a pill label, muted labels, cyan = fine, pink = problem.
+.access-modal {
+  gap: 1rem;
+  padding: 1.75rem 1.25rem 1.25rem;
+
+  form {
+    margin: 0;
+  }
+
+  // Buttons waiting for input: dark and flat instead of a faded yellow
+  .btn:disabled:not(.btn--ghost) {
+    opacity: 1;
+    color: var(--clr-text-terciary) !important;
+    background-color: var(--clr-bg-primary-dim);
+    box-shadow: 0 calc(var(--ink-drop) * 0.5) 0 0 var(--clr-ink);
+  }
+
+  &__tabs .segmented-tabs__tab {
+    font-size: 0.9375rem;
+    padding-block: 0.625rem;
+  }
+
+  &__avatar {
+    position: relative;
+    width: 4rem;
+    height: 4rem;
+    flex: 0 0 auto;
+
+    img {
+      width: 1.875rem;
+      height: 1.875rem;
+    }
+  }
+
+  &__avatar-badge.verified-badge {
+    position: absolute;
+    right: -0.25rem;
+    bottom: -0.125rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin: 0;
+    border-width: var(--ink-w);
+  }
+
+  &__header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.375rem;
+    margin-top: -0.25rem;
+
+    h2 {
+      margin: 0;
+      font-size: 1.625rem;
+      text-shadow: 0 0.125rem 0 var(--clr-ink);
+    }
+  }
+
+  &__subtitle {
+    margin: 0;
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    color: var(--clr-muted);
+  }
+
+  &__name {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 2rem !important;
+    color: var(--clr-cream) !important;
+  }
+
+  // Kind of account: cyan pill under the name
+  &__kind {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.6875rem;
+    letter-spacing: 0.03em;
+    color: var(--clr-ink);
+    background: var(--clr-win);
+    border: var(--ink-w) solid var(--clr-ink);
+    border-radius: 999px;
+
+    svg {
+      width: 0.9375rem;
+      height: 0.9375rem;
+    }
+  }
+
+  &__form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    width: 100%;
+  }
+
+  &__primary {
+    margin-top: 0.25rem;
+    font-size: 1.25rem;
+    padding-block: 0.8125rem;
+  }
+
+  &__status {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    min-height: 0.875rem;
+    font-size: 0.6875rem;
+    line-height: 1.25;
+    letter-spacing: 0.03em;
+    text-align: center;
+
+    .access-icon {
+      width: 0.8125rem;
+      height: 0.8125rem;
+    }
+
+    &--ok {
+      color: var(--clr-win);
+    }
+    &--bad {
+      color: #ff8ab6;
+    }
+    &--muted {
+      color: var(--clr-muted);
+    }
+    &.is-empty {
+      visibility: hidden;
+    }
+  }
+
+  // Server error: pink sticker
+  &__error {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.75rem;
+    line-height: 1.3;
+    color: var(--clr-ink);
+    background: var(--clr-lose);
+    border: var(--ink-w) solid var(--clr-ink);
+    border-radius: 0.75rem;
+    box-shadow: 0 0.25rem 0 var(--clr-ink);
+    animation: shake 0.4s;
+
+    .access-icon {
+      flex: 0 0 auto;
+      width: 1rem;
+      height: 1rem;
+    }
+  }
+
+  // Calm note: yellow info dot + muted text on dark (the design's tooltip)
+  &__note {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    width: 100%;
+    padding: 0.625rem 0.75rem;
+    text-align: left;
+    background: var(--clr-dark);
+    border: var(--ink-w) solid var(--clr-ink);
+    border-radius: 0.875rem;
+
+    p {
+      margin: 0;
+      font-size: 0.6875rem;
+      line-height: 1.4;
+      letter-spacing: 0.02em;
+      color: var(--clr-text-secondary);
+    }
+  }
+
+  &__note-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 1.5rem;
+    height: 1.5rem;
+    color: var(--clr-accent-primary);
+    background: var(--clr-ink);
+    border: 0.125rem solid var(--clr-accent-primary);
+    border-radius: 50%;
+
+    .access-icon {
+      width: 0.875rem;
+      height: 0.875rem;
+    }
+  }
+
+  // Guest → account: a dark card you can tap
+  &__promo {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.75rem;
+    width: 100%;
+    margin-top: 0.25rem;
+    padding: 0.625rem 0.875rem;
+    text-align: left;
+    text-transform: none;
+    color: var(--clr-text-secondary) !important;
+    background: var(--clr-dark);
+    border: var(--ink-w) solid var(--clr-ink);
+    border-radius: 1rem;
+    box-shadow: 0 0.25rem 0 var(--clr-ink);
+
+    &:hover {
+      background: var(--clr-bg-primary-dim);
+    }
+
+    > .access-icon {
+      flex: 0 0 auto;
+      width: 1.125rem;
+      height: 1.125rem;
+      color: var(--clr-accent-primary);
+    }
+  }
+
+  &__promo-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 2.25rem;
+    height: 2.25rem;
+    color: var(--clr-ink);
+    background: var(--clr-win);
+    border: var(--ink-w) solid var(--clr-ink);
+    border-radius: 0.625rem;
+
+    .access-icon {
+      width: 1.125rem;
+      height: 1.125rem;
+    }
+  }
+
+  &__promo-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    flex: 1 1 auto;
+    min-width: 0;
+
+    strong {
+      font-weight: 400;
+      font-size: 0.9375rem;
+      color: var(--clr-cream);
+    }
+    small {
+      font-size: 0.6875rem;
+      line-height: 1.25;
+      color: var(--clr-muted);
+    }
+  }
+
+  &__or {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    color: var(--clr-muted);
+
+    &::before,
+    &::after {
+      content: "";
+      flex: 1;
+      height: 0.1875rem;
+      background-color: var(--clr-border-primary);
+      border-radius: 1rem;
+    }
+  }
+
+  &__google {
+    gap: 0.625rem;
+    font-size: 1rem;
+
+    svg {
+      flex: 0 0 auto;
+    }
+  }
+
+  &__switch {
+    margin: -0.25rem 0 0;
+
+    .access-modal__link {
+      display: inline;
+    }
+
+    font-size: 0.75rem;
+    color: var(--clr-muted);
+    text-align: center;
+  }
+
+  &__legal {
+    margin: -0.25rem 0 0;
+    font-size: 0.625rem;
+    line-height: 1.5;
+    color: var(--clr-muted);
+
+    a {
+      color: var(--clr-accent-primary) !important; // global `a` unsets it
+      text-decoration: underline;
+      text-decoration-thickness: 0.125rem;
+      text-underline-offset: 0.15em;
+    }
+  }
+
+  &__row {
+    display: flex;
+    gap: 0.625rem;
+    width: 100%;
+
+    .btn {
+      padding-inline: 0.5rem;
+      font-size: 0.9375rem;
+      white-space: nowrap;
+    }
+  }
+
+  &__grow {
+    flex: 1 1 0;
+  }
+
+  &__panel {
+    width: 100%;
+    margin-top: 0.75rem;
+
+    // (beats ".mobile .modal .modal__content h2")
+    .modal .modal__content & > h2.babel-panel__label {
+      font-size: 0.8125rem;
+      text-shadow: none;
+    }
+  }
+
+  &__panel-text {
+    margin: 0;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    color: var(--clr-text-secondary);
+  }
+}
+
+// Text button (also used by the room join form: «¿TIENES CUENTA?…»)
+.access-modal__link {
+  display: block;
+  width: fit-content;
+  padding: 0.25rem;
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  line-height: 1.3;
+  color: var(--clr-accent-primary) !important;
+  text-decoration: underline;
+  text-decoration-thickness: 0.125rem;
+  text-underline-offset: 0.2em;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  cursor: pointer;
+
+  &:hover {
+    background: none;
+    color: var(--clr-accent-primary-highlight) !important;
+  }
+  &:active:not(:disabled) {
+    transform: none;
+    box-shadow: none;
+  }
+
+  &--muted {
+    color: var(--clr-muted) !important;
+  }
+  &--danger {
+    color: #ff8ab6 !important;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    background: none;
+    cursor: not-allowed;
+  }
+}
+
+// Field: muted label on top, input, status line under it
+.access-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  width: 100%;
+  text-align: left;
+
+  &__label {
+    padding-left: 0.25rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    color: var(--clr-muted);
+  }
+
+  // (.player-name-modal centres its inputs: these line up with their label)
+  .access-modal &__input {
+    max-width: none;
+    text-align: left;
+    font-size: 1.25rem;
+    padding: 0.75rem 1rem;
+    transition: border-color 0.2s ease;
+
+    &--ok {
+      border-color: var(--clr-ink);
+      box-shadow:
+        inset 0 0.25rem 0 #e9dcff,
+        0 0 0 0.1875rem var(--clr-win);
+    }
+    &--bad {
+      box-shadow:
+        inset 0 0.25rem 0 #e9dcff,
+        0 0 0 0.1875rem var(--clr-lose);
+    }
+  }
+
+  // Password: dots don't need the wide letter spacing
+  input[type="password"] {
+    letter-spacing: 0.15em;
+  }
+
+  .access-modal__status {
+    justify-content: flex-start;
+    padding-left: 0.25rem;
+    text-align: left;
+  }
+
+  &__password {
+    position: relative;
+
+    input {
+      padding-right: 3.25rem;
+    }
+  }
+
+  &__eye {
+    position: absolute;
+    top: 50%;
+    right: 0.5rem;
+    translate: 0 -50%;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    color: var(--clr-ink) !important;
+    background: transparent;
+    border: 0;
+    border-radius: 0.625rem;
+    box-shadow: none;
+
+    &:hover {
+      background: #ece0ff;
+    }
+    &:active:not(:disabled) {
+      transform: none;
+      box-shadow: none;
+    }
+    &[aria-pressed="true"] {
+      background: var(--clr-accent-primary);
+    }
+
+    .access-icon {
+      width: 1.25rem;
+      height: 1.25rem;
+    }
+  }
+}
+
+// Room join form of an account: its name, not editable
+.room-join__name {
+  margin: 0 auto;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  color: var(--clr-win);
+  text-shadow: 0 var(--text-shadow-position) 0 var(--clr-ink);
+}
+
+// Check mark of the players with an account
+.verified-badge {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 1.05em;
+  height: 1.05em;
+  margin-left: 0.25em;
+  vertical-align: -0.12em;
+  color: var(--clr-ink);
+  background-color: var(--clr-win);
+  border: 0.1em solid var(--clr-ink);
+  border-radius: 50%;
+  text-shadow: none;
+
+  svg {
+    width: 80%;
+    height: 80%;
+  }
+}
+
 // On/off switch with a title and a hint (e.g. room with/without main screen)
 .switch-row {
   position: relative;

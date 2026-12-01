@@ -23,6 +23,7 @@ import FullscreenButton from "../atoms/FullscreenButton";
 import PlayersSelector, { type StartMode } from "../atoms/PlayersSelector";
 import QrScannerModal from "../atoms/QrScannerModal";
 import UserBadge from "../atoms/UserBadge";
+import usePlayerReady from "../hooks/usePlayerReady";
 import HelpButton from "../atoms/HelpButton";
 import InstallModal from "../atoms/InstallModal";
 import { prefetchRankings } from "../services/rankingCache";
@@ -163,7 +164,8 @@ export default function GameStart() {
   useBackgroundAudio(volume);
 
   // The name is asked once (header user button to change it)
-  const hasValidName = isValidPlayerName(playerName);
+  // Account, or guest with a valid name that isn't an account's
+  const { ready: hasValidName } = usePlayerReady();
   useEffect(() => {
     if (!hasValidName) setNameModalOpen(true);
   }, [hasValidName, setNameModalOpen]);
