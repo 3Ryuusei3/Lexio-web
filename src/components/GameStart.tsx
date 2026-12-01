@@ -148,6 +148,7 @@ export default function GameStart() {
     dailyChallenge,
     loading: loadingChallenge,
     alreadyPlayed,
+    playedCheck,
     loadDailyChallenge,
     startDailyChallenge,
   } = useDailyChallenge();
@@ -496,7 +497,7 @@ export default function GameStart() {
                 )}
                 <ModePicker
                   onPick={pickMode}
-                  dailyPlayed={dailyChallenge ? alreadyPlayed : undefined}
+                  dailyPlayed={playedCheck ?? undefined}
                 />
                 </>
               ) : (

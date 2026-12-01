@@ -50,9 +50,15 @@ export const saveDailyChallengeScore = async (params: {
 export const getDailyChallengeRanking = async (
   challengeNumber: number
 ): Promise<{ data: DailyChallengeRankingEntry[] | null; error: any }> => {
-  const { data, error } = await supabase.rpc("get_daily_challenge_ranking", {
-    p_challenge_number: challengeNumber,
-  });
+  const args = { p_challenge_number: challengeNumber };
+  // v2 also returns user_id (the check mark); older database: the old one
+  let { data, error } = await supabase.rpc(
+    "get_daily_challenge_ranking_v2",
+    args,
+  );
+  if (error?.code === "PGRST202") {
+    ({ data, error } = await supabase.rpc("get_daily_challenge_ranking", args));
+  }
 
   return { data, error };
 };

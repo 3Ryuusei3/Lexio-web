@@ -7,6 +7,7 @@ import useGameStore from "../store/useGameStore";
 
 import GroupSizeChip from "./GroupSizeChip";
 import VerifiedBadge from "./VerifiedBadge";
+import ClanEmblem from "./ClanEmblem";
 import TopScore from "../types/TopScore";
 import Difficulty from "../types/Difficulty";
 import { DailyChallengeRankingEntry } from "../types/DailyChallenge";
@@ -431,12 +432,22 @@ export default function TopScores({
                       {String(index + 1).padStart(2, "0")}
                     </span>
                   </span>
-                  <span className="ranking__cell ranking__cell--name">
-                    {entry?.name ? entry.name : dots(columnFormat.nameDotsLen)}
-                    {entry && !entry.is_first_attempt && (
-                      <span className="daily-retry-badge"> ↻</span>
-                    )}
-                  </span>
+                  {entry?.name && entry.user_id ? (
+                    <span className="ranking__cell ranking__cell--name ranking__cell--group">
+                      <span className="ranking__name-text">{entry.name}</span>
+                      <VerifiedBadge className="ranking__verified" />
+                      {!entry.is_first_attempt && (
+                        <span className="daily-retry-badge"> ↻</span>
+                      )}
+                    </span>
+                  ) : (
+                    <span className="ranking__cell ranking__cell--name">
+                      {entry?.name ? entry.name : dots(columnFormat.nameDotsLen)}
+                      {entry && !entry.is_first_attempt && (
+                        <span className="daily-retry-badge"> ↻</span>
+                      )}
+                    </span>
+                  )}
                   <span className="ranking__cell ranking__cell--num">
                     {entry
                       ? String(entry.score).padStart(columnFormat.scoreLen, "0")
@@ -476,6 +487,14 @@ export default function TopScores({
                 {entry.name && (entry.players !== undefined || entry.verified) ? (
                   <span className="ranking__cell ranking__cell--name ranking__cell--group">
                     <span className="ranking__name-text">{entry.name}</span>
+                    {entry.clan && (
+                      <ClanEmblem
+                        emblem={entry.clan.emblem}
+                        color={entry.clan.color}
+                        size="sm"
+                        className="ranking__clan"
+                      />
+                    )}
                     {entry.players !== undefined ? (
                       <GroupSizeChip count={entry.players} />
                     ) : (

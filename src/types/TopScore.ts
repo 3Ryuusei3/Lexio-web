@@ -11,6 +11,8 @@ interface TopScore {
   players?: number;
   /** Played with an account (✓) */
   verified?: boolean;
+  /** Group game of a clan: its emblem next to the name */
+  clan?: { emblem: string; color: string };
 }
 
 export default TopScore;

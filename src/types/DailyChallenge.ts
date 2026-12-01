@@ -17,6 +17,8 @@ export interface DailyChallengeRankingEntry {
   time_elapsed: number; // Tiempo transcurrido en completar el reto
   created_at: string;
   is_first_attempt: boolean;
+  /** Played with an account (check mark); absent from the old RPC */
+  user_id?: string | null;
 }
 
 export default DailyChallenge;

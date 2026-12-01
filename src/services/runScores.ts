@@ -23,6 +23,8 @@ export interface RunScoreRow {
   created_at: string;
   /** Set when the game belongs to an account */
   user_id?: string | null;
+  /** Group game of a clan */
+  clan_id?: string | null;
 }
 
 export interface NewRunScore {

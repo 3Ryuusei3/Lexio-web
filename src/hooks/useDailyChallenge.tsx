@@ -12,7 +12,9 @@ export default function useDailyChallenge() {
   );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [alreadyPlayed, setAlreadyPlayed] = useState(false);
+  // null = not checked yet (the "not played" tag waits for the answer, so it
+  // never flashes for someone who already played)
+  const [playedCheck, setPlayedCheck] = useState<boolean | null>(null);
 
   const {
     playerName,
@@ -46,13 +48,11 @@ export default function useDailyChallenge() {
 
       setDailyChallenge(data);
 
-      if (playerName) {
-        const played = await checkIfAlreadyPlayed(
-          playerName,
-          data.challenge_number,
-        );
-        setAlreadyPlayed(played);
-      }
+      setPlayedCheck(
+        playerName
+          ? await checkIfAlreadyPlayed(playerName, data.challenge_number)
+          : false,
+      );
     } catch (err) {
       setError("Error cargando reto diario");
     } finally {
@@ -95,7 +95,8 @@ export default function useDailyChallenge() {
     dailyChallenge,
     loading,
     error,
-    alreadyPlayed,
+    alreadyPlayed: playedCheck === true,
+    playedCheck,
     loadDailyChallenge,
     startDailyChallenge,
   };

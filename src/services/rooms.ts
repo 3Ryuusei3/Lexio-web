@@ -21,6 +21,8 @@ interface ScoreRecord {
   player_count?: number | null;
   /** Account that played it (solo games: the ✓ in the rankings) */
   user_id?: string | null;
+  /** Clan of a group game (20261202120000_clans) */
+  clan_id?: string | null;
 }
 
 type DbResponse<T> = {
@@ -34,6 +36,7 @@ const BASE_COLUMNS =
 // Newest first; each step back drops what a database without that
 // migration doesn't have (accounts: user_id, player_count)
 const RANKING_COLUMN_SETS = [
+  `${BASE_COLUMNS}, user_id, player_count, clan_id`,
   `${BASE_COLUMNS}, user_id, player_count`,
   `${BASE_COLUMNS}, user_id`,
   BASE_COLUMNS,

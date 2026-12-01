@@ -8095,6 +8095,14 @@ html:not(.mobile) .game__container .wordlist:not(.wordlist--names) .letter {
   }
 }
 
+// Rankings: a clan's group game, its emblem (small) between name and chip
+.ranking__clan.clan-emblem {
+  width: 1.15em;
+  height: 1.15em;
+  border-width: 0.1rem;
+  box-shadow: none;
+}
+
 // Rankings: games played with an account
 .ranking__verified.verified-badge {
   flex: 0 0 auto;

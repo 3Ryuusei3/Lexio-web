@@ -10,6 +10,7 @@ import { getAllTimeTopScores, getWeeklyTopScores } from "./rooms";
 import { getDailyChallengeRanking } from "./dailyChallenge";
 import { getRunTopScores } from "./runScores";
 import { getThisWeekDateRange } from "../utils";
+import { supabase } from "../lib/supabase";
 import { getMode } from "../modes";
 import type { GameModeId } from "../modes/types";
 
@@ -64,7 +65,9 @@ const mapScores = (
     player_count?: number | null;
     details?: Record<string, unknown> | null;
     user_id?: string | null;
+    clan_id?: string | null;
   }[],
+  clans: Map<string, ClanBadge>,
 ): TopScore[] =>
   data.map((item) => ({
     id: String(item.id),
@@ -74,11 +77,39 @@ const mapScores = (
     level: item.level,
     created_at: item.created_at,
     ...(item.players === "multi"
-      ? { players: groupSize(item) }
+      ? {
+          players: groupSize(item),
+          ...(item.clan_id && clans.has(item.clan_id)
+            ? { clan: clans.get(item.clan_id) }
+            : {}),
+        }
       : item.user_id
         ? { verified: true }
         : {}),
   }));
+
+type ClanBadge = { emblem: string; color: string };
+const clanBadges = new Map<string, ClanBadge>();
+
+/** Emblem and colour of the clans in a ranking (one request for the ones not
+ *  seen yet; a clan that changes its emblem shows it after a reload) */
+async function loadClanBadges(
+  ids: (string | null | undefined)[],
+): Promise<Map<string, ClanBadge>> {
+  const missing = [...new Set(ids.filter((id): id is string => !!id))].filter(
+    (id) => !clanBadges.has(id),
+  );
+  if (missing.length > 0) {
+    const { data } = await supabase
+      .from("clans")
+      .select("id, emblem, color")
+      .in("id", missing);
+    for (const c of (data ?? []) as ({ id: string } & ClanBadge)[]) {
+      clanBadges.set(c.id, { emblem: c.emblem, color: c.color });
+    }
+  }
+  return clanBadges;
+}
 
 /** How many played a group game: rooms keep the count, BABEL the names
  *  (0: saved before the count existed) */
@@ -132,9 +163,11 @@ export function fetchDifficultyRanking(
     );
     if (allTime.error) throw allTime.error;
     if (weekly.error) throw weekly.error;
+    const rows = [...(allTime.data ?? []), ...(weekly.data ?? [])];
+    const clans = await loadClanBadges(rows.map((r) => r.clan_id));
     const value: DifficultyRanking = {
-      allTime: mapScores(allTime.data ?? []),
-      weekly: mapScores(weekly.data ?? []),
+      allTime: mapScores(allTime.data ?? [], clans),
+      weekly: mapScores(weekly.data ?? [], clans),
     };
     write(key, value);
     return value;
