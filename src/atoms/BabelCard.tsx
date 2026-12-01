@@ -28,7 +28,7 @@ export type BabelCardVariant = "tall" | "wide" | "row";
 
 interface BabelTileCardProps {
   symbol: React.ReactNode;
-  name: string;
+  name: React.ReactNode;
   desc: string;
   /** Face colour: advantage teal, pact wine; items and bosses dark */
   tone: BabelCardTone;
@@ -49,6 +49,8 @@ interface BabelTileCardProps {
   /** Something next to the card's top row (e.g. votes in a room) */
   extra?: React.ReactNode;
   className?: string;
+  /** Over the tile's corner (one-use cards: "×2") */
+  tileBadge?: React.ReactNode;
 }
 
 /**
@@ -73,6 +75,7 @@ export function BabelTileCard({
   disabled = false,
   extra,
   className = "",
+  tileBadge,
 }: BabelTileCardProps) {
   const Tag = onClick ? "button" : "div";
   const tags = (multiplier || upgradedLabel || powerLabel) && (
@@ -100,8 +103,9 @@ export function BabelTileCard({
           <i />
         </span>
       )}
-      <span className="babel-card__tile" aria-hidden="true">
-        <span>{symbol}</span>
+      <span className="babel-card__tile">
+        <span aria-hidden="true">{symbol}</span>
+        {tileBadge}
       </span>
       <span className="babel-card__body">
         {variant !== "row" && (kindLabel || rarity || extra) && (
@@ -138,6 +142,9 @@ interface BabelCardProps {
   disabled?: boolean;
   extra?: React.ReactNode;
   className?: string;
+  /** One-use cards in your hand: how many and how many are used */
+  count?: number;
+  spent?: number;
 }
 
 /** A BABEL card: kind (advantage / pact), rarity, symbol, name, effect */
@@ -153,19 +160,33 @@ export default function BabelCard({
   disabled = false,
   extra,
   className,
+  count,
+  spent = 0,
 }: BabelCardProps) {
   const { t } = useTranslation();
   const card = CARD_BY_ID[cardId];
   if (!card) return null;
-  const desc =
-    upgraded && card.upgradable
+  // Tijeras: the pact as it comes (its punishment halved)
+  const halved = power < 1 && i18n.exists(`babel.cards.${cardId}.descHalf`);
+  const desc = halved
+    ? t(`babel.cards.${cardId}.descHalf`)
+    : upgraded && card.upgradable
       ? t(`babel.cards.${cardId}.descUp`)
       : t(`babel.cards.${cardId}.desc`);
+  // One-use cards: all used → crossed out; several left → "×2"
+  const left = count === undefined ? null : count - spent;
+  const used = left !== null && left <= 0;
 
   return (
     <BabelTileCard
       symbol={<BabelGlyph id={cardId} />}
-      name={t(`babel.cards.${cardId}.name`)}
+      name={
+        used ? (
+          <s className="babel-card__struck">{t(`babel.cards.${cardId}.name`)}</s>
+        ) : (
+          t(`babel.cards.${cardId}.name`)
+        )
+      }
       desc={desc}
       tone={card.kind}
       rarity={card.rarity}
@@ -182,25 +203,22 @@ export default function BabelCard({
         power > 1 ? t("babel.power.double") : power < 1 ? t("babel.power.half") : undefined
       }
       upgradedLabel={upgraded ? t("babel.upgraded") : undefined}
-      badge={badge}
+      badge={used ? t("babel.used") : badge}
       selected={selected}
       onClick={onClick}
       footer={footer}
+      tileBadge={
+        left !== null && left > 1 ? <span className="babel-card__count">×{left}</span> : undefined
+      }
       disabled={disabled}
       extra={extra}
-      className={className}
+      className={`${className ?? ""} ${used ? "is-spent" : ""}`}
     />
   );
 }
 
 /** Only the card's tile, border in its rarity (lists of owned cards) */
-export function BabelMini({
-  cardId,
-  title,
-}: {
-  cardId: string;
-  title?: string;
-}) {
+export function BabelMini({ cardId, title }: { cardId: string; title?: string }) {
   const card = CARD_BY_ID[cardId];
   if (!card) return null;
   return (

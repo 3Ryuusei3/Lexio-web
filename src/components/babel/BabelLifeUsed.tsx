@@ -15,6 +15,7 @@ import { canSteer, sendBabelAction } from "../../modes/babel/room";
 import { computeEffects } from "../../modes/babel/cards";
 import endSound from "../../assets/end.mp3";
 import BabelScroll from "../../atoms/BabelScroll";
+import BabelTopPurse from "../../atoms/BabelTopPurse";
 
 /**
  * A floor failed with an extra life: how far it was (points, goal, what was
@@ -56,6 +57,7 @@ export default function BabelLifeUsed() {
     <>
       <div className="game__container babel-screen babel-screen--v4 babel-screen--life">
         <BabelPanelActions />
+        <BabelTopPurse />
         <h1 className="screen-ribbon screen-ribbon--pink">
           {t("babel.life.title")}
         </h1>

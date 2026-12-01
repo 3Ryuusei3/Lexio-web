@@ -18,10 +18,14 @@ import {
   failFloor,
   FREEZE_SECONDS,
   pauseClock,
+  pushFx,
+  recoverStolenWord,
   setBabelFloorApi,
   setBabelWrongWordHandler,
   type FloorOutcome,
 } from "./controller";
+import { wordCoins, type FloorPointsFrom } from "./economy";
+import type { OwnedCard } from "./cards";
 
 const STREAK_WORDS = 3;
 const STREAK_WINDOW_MS = 10000;
@@ -45,7 +49,6 @@ interface Params {
   inputWord: string;
   handleKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => void;
   clearInput: () => void;
-  unguessWord: (word: string) => void;
 }
 
 /** Seconds won or lost during the floor (in the run: rooms share them) */
@@ -98,7 +101,6 @@ export default function useBabelFloor({
   inputWord,
   handleKeyDown,
   clearInput,
-  unguessWord,
 }: Params): BabelFloorState {
   const { i18n } = useTranslation();
   const { POINTS_PER_LETTER } = getLanguageConstants(i18n.language);
@@ -132,18 +134,33 @@ export default function useBabelFloor({
   // Cortitas…): half of it on a normal floor, all of it against the boss.
   // Otherwise a few words would do (cards that take points away don't
   // lower it)
-  const cardBoost = useMemo(() => {
+  // Words that can't score (Lengua larga: under 5 letters) leave the goal:
+  // it is the same share of what can still be scored
+  const { cardBoost, scoringShare } = useMemo(() => {
     const raw = possibleWords.reduce(
       (s, w) => s + babelWordPoints(w, POINTS_PER_LETTER, BASE_EFFECTS),
+      0,
+    );
+    const scoringRaw = possibleWords.reduce(
+      (s, w) =>
+        s +
+        (w.length >= effects.minWordLength
+          ? babelWordPoints(w, POINTS_PER_LETTER, BASE_EFFECTS)
+          : 0),
       0,
     );
     const withCards = possibleWords.reduce(
       (s, w) => s + babelWordPoints(w, POINTS_PER_LETTER, effects),
       0,
     );
-    return raw > 0 ? Math.max(1, withCards / raw) : 1;
+    return {
+      cardBoost: scoringRaw > 0 ? Math.max(1, withCards / scoringRaw) : 1,
+      scoringShare: raw > 0 ? scoringRaw / raw : 1,
+    };
   }, [possibleWords, POINTS_PER_LETTER, effects]);
-  const scaledGoal = Math.ceil(goalPoints * (1 + (cardBoost - 1) * (isBoss ? 1 : 0.5)));
+  const scaledGoal = Math.ceil(
+    goalPoints * scoringShare * (1 + (cardBoost - 1) * (isBoss ? 1 : 0.5)),
+  );
   const goal = isBoss ? scaledGoal + heal : scaledGoal;
   const goalReached = active && goal > 0 && points >= goal;
   const bossLifePct = isBoss
@@ -170,8 +187,14 @@ export default function useBabelFloor({
       perfect: allFound,
       errors,
       goal,
+      pointsFrom: pointsFrom(
+        words.filter((w) => w.guessed).map((w) => w.word),
+        cards,
+        POINTS_PER_LETTER,
+        useBabelStore.getState().floorPointsBy,
+      ),
     }),
-    [words, points, timeLeftMs, found.length, allFound, errors, goal],
+    [words, points, timeLeftMs, found.length, allFound, errors, goal, cards, POINTS_PER_LETTER],
   );
 
   const end = useCallback(
@@ -219,15 +242,19 @@ export default function useBabelFloor({
   foundRef.current = found;
   // (the Ladrón pact does the same on every floor, slower)
   const thiefMs = bossRules?.thiefEveryMs ?? (active ? effects.thiefEveryMs : 0);
+  // The covered words are in the run, so every screen of a room covers them
+  // and anyone who writes one again gets it back
   useEffect(() => {
     if (!thiefMs || observer) return;
     const id = setInterval(() => {
       const list = foundRef.current;
       if (list.length === 0) return;
-      unguessWord(list[Math.floor(Math.random() * list.length)].word);
+      const run = useBabelStore.getState();
+      const word = list[Math.floor(Math.random() * list.length)].word;
+      if (run.stolenWords.includes(word)) return;
+      run.patch({ stolenWords: [...run.stolenWords, word] });
     }, thiefMs);
     return () => clearInterval(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [thiefMs, observer]);
 
   /**
@@ -247,39 +274,67 @@ export default function useBabelFloor({
       return;
     }
     if (observer) return;
+    const run = useBabelStore.getState();
+    // Bolsillo / Cosecha: the purse grows as words come (a coin flies from
+    // the word that gave it)
+    const live = wordCoins(
+      found.length,
+      found.filter((w) => w.word.length >= 6).length,
+      effects,
+    );
+    if (live !== run.liveCoins) {
+      if (live > run.liveCoins) {
+        pushFx([{ kind: "coins", amount: live - run.liveCoins, word: found[found.length - 1]?.word }]);
+      }
+      run.patch({ liveCoins: live });
+    }
     const fresh = found.filter((w) => !seenWordsRef.current.has(w.word));
     if (fresh.length === 0) return;
     let seconds = 0;
-    let extra = 0;
+    const extraBy: Record<string, number> = {};
+    const fx: Parameters<typeof pushFx>[0] = [];
     const now = Date.now();
     for (const w of fresh) {
       const nth = seenWordsRef.current.size;
       seenWordsRef.current.add(w.word);
-      seconds += effects.secondsPerWord;
-      if (w.word.length >= 7) seconds += effects.secondsLongWord;
-      if (nth < KICKOFF_WORDS) seconds += effects.kickoffSeconds;
+      // Seconds this word gives (Imán, Larguísimas, Arranque, Racha)
+      let s = effects.secondsPerWord;
+      if (w.word.length >= 7) s += effects.secondsLongWord;
+      if (nth < KICKOFF_WORDS) s += effects.kickoffSeconds;
       if (effects.streakSeconds) {
         const recent = [...recentRef.current, now].filter((t) => now - t <= STREAK_WINDOW_MS);
         if (recent.length >= STREAK_WORDS) {
-          seconds += effects.streakSeconds;
+          s += effects.streakSeconds;
           recentRef.current = [];
         } else {
           recentRef.current = recent;
         }
       }
+      if (s) fx.push({ kind: "seconds", amount: s, word: w.word });
+      seconds += s;
+      // Points on top (Combo, Remate)
+      let p = 0;
       if (effects.comboCap) {
-        extra += Math.min(comboRef.current, effects.comboCap);
+        const combo = Math.min(comboRef.current, effects.comboCap);
         comboRef.current += 1;
+        if (combo) extraBy.combo = (extraBy.combo ?? 0) + combo;
+        p += combo;
       }
       if (effects.finale && timeLeftNowRef.current <= FINALE_MS) {
-        extra += babelWordPoints(w.word, POINTS_PER_LETTER, effects);
+        const finale = babelWordPoints(w.word, POINTS_PER_LETTER, effects);
+        if (finale) extraBy.finale = (extraBy.finale ?? 0) + finale;
+        p += finale;
       }
+      if (p) fx.push({ kind: "points", amount: p, word: w.word });
     }
     if (seconds) addSeconds(seconds);
+    const extra = Object.values(extraBy).reduce((a, b) => a + b, 0);
     if (extra) {
-      const run = useBabelStore.getState();
-      run.patch({ floorPoints: run.floorPoints + extra });
+      const by = { ...run.floorPointsBy };
+      for (const [id, n] of Object.entries(extraBy)) by[id] = (by[id] ?? 0) + n;
+      useBabelStore.getState().patch({ floorPoints: run.floorPoints + extra, floorPointsBy: by });
     }
+    pushFx(fx);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active, observer, found.length]);
 
@@ -295,7 +350,10 @@ export default function useBabelFloor({
           }
         : {}),
     });
-    if (effects.wrongWordPenalty) addSeconds(-effects.wrongWordPenalty);
+    if (effects.wrongWordPenalty) {
+      addSeconds(-effects.wrongWordPenalty);
+      pushFx([{ kind: "seconds", amount: -effects.wrongWordPenalty }]);
+    }
   }, [bossRules, goalPoints, effects.wrongWordPenalty]);
 
   const wrapKeyDown = useCallback(
@@ -315,6 +373,12 @@ export default function useBabelFloor({
       if (bossRules?.cooldownMs) setCooldownUntil(now + bossRules.cooldownMs);
 
       const valid = possibleWords.includes(word);
+      // Ladrón: a covered word written again comes back
+      if (valid && useBabelStore.getState().stolenWords.includes(word)) {
+        recoverStolenWord(word);
+        clearInput();
+        return;
+      }
       const already = words.some((w) => w.word === word && w.guessed);
       if (!valid || already) {
         if (!valid) wrongWord();
@@ -432,3 +496,27 @@ export default function useBabelFloor({
     outcomeNow,
   };
 }
+
+/**
+ * Where a floor's points came from: the letters alone, then each card in
+ * the order they were taken (what it changed in the words: Vocales de oro,
+ * Cortitas, Lengua larga…), then what cards add on top (Combo, Remate).
+ */
+export const pointsFrom = (
+  words: string[],
+  cards: OwnedCard[],
+  pointsPerLetter: Record<string, number>,
+  extra: Record<string, number>,
+): FloorPointsFrom => {
+  const sum = (e: ReturnType<typeof computeEffects>) =>
+    words.reduce((s, w) => s + babelWordPoints(w, pointsPerLetter, e), 0);
+  const base = sum(BASE_EFFECTS);
+  const byCard: Record<string, number> = {};
+  let before = base;
+  for (let i = 0; i < cards.length; i++) {
+    const now = sum(computeEffects(cards.slice(0, i + 1)));
+    if (now !== before) byCard[cards[i].id] = (byCard[cards[i].id] ?? 0) + now - before;
+    before = now;
+  }
+  return { base, cards: byCard, extra: { ...extra } };
+};

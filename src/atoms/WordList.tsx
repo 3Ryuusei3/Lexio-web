@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import Word from "../types/Word";
 import hitSound from "../assets/hit.mp3";
@@ -59,6 +59,23 @@ export default function WordList({
     prevGuessedCountRef.current = guessedCount;
   }, [words, players, role, volume]);
   const wordRefs = useRef<(HTMLLIElement | null)[]>([]);
+  // BABEL, Ladrón: a word written again lights up for a moment
+  const [back, setBack] = useState<string[]>([]);
+  const stolenRef = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    const now = new Set(words.filter((w) => w.stolen).map((w) => w.word));
+    const recovered = [...stolenRef.current].filter(
+      (w) => !now.has(w) && words.some((x) => x.word === w && x.guessed),
+    );
+    stolenRef.current = now;
+    if (recovered.length === 0) return;
+    setBack((b) => [...b, ...recovered]);
+    const id = setTimeout(
+      () => setBack((b) => b.filter((w) => !recovered.includes(w))),
+      1200,
+    );
+    return () => clearTimeout(id);
+  }, [words]);
   // Layout (phones and narrow windows): no names on the rows
   const isMobile = useMobileLayout();
   // Always 3 equal columns (phone and desktop): the board never reflows
@@ -95,7 +112,10 @@ export default function WordList({
             wordObj.guessedByName !== playerName
               ? "word--other"
               : ""
+          } ${wordObj.stolen ? "word--stolen" : ""} ${
+            back.includes(wordObj.word) ? "word--back" : ""
           }`}
+          data-word={wordObj.word}
           ref={(el) => (wordRefs.current[index] = el)}
         >
           {/* Who guessed it: rooms on desktop (the host's screen). The slot

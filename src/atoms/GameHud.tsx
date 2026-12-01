@@ -152,6 +152,7 @@ export default function GameHud({
         ) : (
           <div
             className={`game-hud__card game-hud__card--score ${goalReached ? "is-goal" : ""} ${allFound ? "is-perfect" : ""} ${burst ? "is-popping" : ""}`}
+            data-fx-target={babel ? "points" : undefined}
           >
             <div className="game-hud__stat">
               <span className="game-hud__label">
@@ -250,9 +251,10 @@ const useBabelDifficulty = () => useGameStore((s) => s.gameDifficulty);
 /** BABEL: coins on a badge over the score card */
 function BabelCoinsBadge() {
   const { t } = useTranslation();
-  const coins = useBabelStore((s) => s.coins);
+  // With what the words have given on this floor (Bolsillo, Cosecha)
+  const coins = useBabelStore((s) => s.coins + s.liveCoins);
   return (
-    <span className="babel-badge babel-badge--end" title={t("babel.coins")}>
+    <span className="babel-badge babel-badge--end" title={t("babel.coins")} data-fx-target="coins">
       <Coin />
       {coins}
     </span>
@@ -270,7 +272,7 @@ function BabelBossLife({ babel }: { babel: BabelFloorState }) {
     [0, 33],
   ];
   return (
-    <div className="game-hud__card game-hud__card--score babel-boss-life">
+    <div className="game-hud__card game-hud__card--score babel-boss-life" data-fx-target="points">
       <BabelCoinsBadge />
       <span className="babel-boss-life__head">
         <span className="game-hud__label babel-boss-life__label">

@@ -69,6 +69,7 @@ const WordInput = forwardRef<WordInputHandle, WordInputProps>(
     return (
       <input
         type="text"
+        data-fx-source
         className={`mx-auto mt-auto ${animateError ? "animate-error" : ""} ${animateSuccess ? "animate-success" : ""} ${animateRepeated ? "animate-repeated" : ""}`}
         placeholder={placeholder ?? t("game.inputWord")}
         value={inputWord}

@@ -184,18 +184,20 @@ describe("economy", () => {
       wordsBeyondGoal: 2,
       perfect: false,
     };
-    // 1 for 2 words past the goal + 1 per 20 s left
-    expect(floorCoins(r, BASE_EFFECTS)).toBe(2);
+    // 1 for climbing + 1 for 2 words past the goal + 1 per 20 s left
+    expect(floorCoins(r, BASE_EFFECTS)).toBe(3);
     const greedPocket = computeEffects([
       { id: "greed", upgraded: false },
       { id: "pocket", upgraded: false },
     ]);
-    // (1 + 1 + 2 perfect + 8 words / 3) × 1.5
+    // (1 climbing + 1 + 1 + 2 perfect + 8 words / 3) × 1.5
     expect(floorCoins({ ...r, perfect: true }, greedPocket)).toBe(
-      Math.round((1 + 1 + 2 + 2) * 1.5),
+      Math.round((1 + 1 + 1 + 2 + 2) * 1.5),
     );
-    // Words past the goal: 3 coins at most
-    expect(floorCoins({ ...r, wordsBeyondGoal: 12, timeLeft: 0 }, BASE_EFFECTS)).toBe(3);
+    // Words past the goal: 3 coins at most (and the one for climbing)
+    expect(floorCoins({ ...r, wordsBeyondGoal: 12, timeLeft: 0 }, BASE_EFFECTS)).toBe(4);
+    // Always one at least
+    expect(floorCoins({ ...r, wordsBeyondGoal: 0, timeLeft: 0 }, BASE_EFFECTS)).toBe(1);
   });
 
   it("prices: the second shop dearer, Tienda cara double", () => {
@@ -362,5 +364,47 @@ describe("new cards", () => {
     const e = computeEffects([{ id: "fatigue", upgraded: false, since: 4 }]);
     expect(floorTime(5, "easy", e, 0)).toBe(floorTime(5, "easy", BASE_EFFECTS, 0) - 3);
     expect(floorTime(7, "easy", e, 0)).toBe(floorTime(7, "easy", BASE_EFFECTS, 0) - 9);
+  });
+});
+
+describe("BABEL floor score", () => {
+  const { POINTS_PER_LETTER } = getLanguageConstants("es");
+
+  it("the points split (letters, each card, on top) add up to the floor's", async () => {
+    const { pointsFrom } = await import("./useBabelFloor");
+    const cards = [
+      { id: "goldenVowels", upgraded: false },
+      { id: "longTongue", upgraded: false },
+    ];
+    const words = ["casa", "cosas", "acosas"];
+    const from = pointsFrom(words, cards, POINTS_PER_LETTER, { combo: 3 });
+    const e = computeEffects(cards);
+    const total = words.reduce((s, w) => s + babelWordPoints(w, POINTS_PER_LETTER, e), 0);
+    const sum =
+      from.base +
+      Object.values(from.cards).reduce((a, b) => a + b, 0) +
+      Object.values(from.extra).reduce((a, b) => a + b, 0);
+    expect(sum).toBeCloseTo(total + 3);
+    // Lengua larga takes "casa" away
+    expect(from.cards.longTongue).toBeLessThan(0);
+  });
+
+  it("the coins, piece by piece, give the floor's coins", async () => {
+    const { floorCoinsParts, floorCoins } = await import("./economy");
+    const e = computeEffects([
+      { id: "pocket", upgraded: true },
+      { id: "harvest", upgraded: false },
+    ]);
+    const r = { timeLeft: 45, wordsFound: 9, wordsBeyondGoal: 3, perfect: true, longWordsFound: 2 };
+    const parts = floorCoinsParts(r, e);
+    expect(parts).toMatchObject({
+      climb: 1,
+      beyond: 1,
+      time: 2,
+      perfect: 2,
+      words: 4,
+      longWords: 2,
+    });
+    expect(parts.total).toBe(floorCoins(r, e));
   });
 });

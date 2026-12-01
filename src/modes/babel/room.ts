@@ -32,6 +32,7 @@ export type BabelAction =
   | { type: "cancelPick" }
   | { type: "climb" }
   | { type: "wrong" }
+  | { type: "recover"; word: string }
   | { type: "continue" }
   | { type: "event"; option: "time" | "card" | "coins" | "upgrade" }
   | { type: "buy"; key: string }

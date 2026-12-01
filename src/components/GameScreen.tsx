@@ -12,6 +12,7 @@ import useGameEngine from "../hooks/useGameEngine";
 
 import useGameStore from "../store/useGameStore";
 import useBabelStore from "../store/useBabelStore";
+import BabelFxLayer from "../atoms/BabelFxLayer";
 import { dbDifficulty, useActiveMode, useLevelConfig } from "../modes";
 import useBabelFloor from "../modes/babel/useBabelFloor";
 import { babelWordPoints, computeEffects } from "../modes/babel/cards";
@@ -138,14 +139,34 @@ export default function GameScreen() {
     : rawPercentage;
   const {
     inputWord,
-    words,
-    correctWords,
+    words: typedWords,
+    correctWords: typedCorrectWords,
     handleChange,
     handleKeyDown,
     markWordGuessed,
     clearInput,
-    unguessWord,
   } = useInputWords(possibleWords);
+  // BABEL, Ladrón: the words it covered (in the run, so every screen of a
+  // room covers the same ones) count as not found until written again
+  const stolenWords = useBabelStore((st) => st.stolenWords);
+  const words = useMemo(
+    () =>
+      isBabel && stolenWords.length > 0
+        ? typedWords.map((w) =>
+            stolenWords.includes(w.word)
+              ? { ...w, guessed: false, guessedByName: undefined, stolen: true }
+              : w,
+          )
+        : typedWords,
+    [isBabel, stolenWords, typedWords],
+  );
+  const correctWords = useMemo(
+    () =>
+      isBabel && stolenWords.length > 0
+        ? typedCorrectWords.filter((w) => !stolenWords.includes(w))
+        : typedCorrectWords,
+    [isBabel, stolenWords, typedCorrectWords],
+  );
   const gameEngine = useGameEngine();
 
   // Calcular estadísticas del nivel usando GameEngine
@@ -170,7 +191,6 @@ export default function GameScreen() {
     inputWord,
     handleKeyDown,
     clearInput,
-    unguessWord,
   });
 
   const shuffledWordObject = useShuffledWord(
@@ -650,6 +670,8 @@ export default function GameScreen() {
 
   return (
     <>
+      {/* BABEL: what the cards give flies to the purse, clock, score */}
+      {isBabel && <BabelFxLayer />}
       {(players === "multi" && role === "player") || hostPlays ? (
         // Players, and the host when it plays too (no main screen): it
         // sees its own letters (it doesn't receive its own broadcast)

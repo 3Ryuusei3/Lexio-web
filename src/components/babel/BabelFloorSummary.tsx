@@ -3,12 +3,10 @@ import { useTranslation } from "react-i18next";
 
 import SegmentedTabs from "../../atoms/SegmentedTabs";
 import WordListDisplay from "../../atoms/WordListDisplay";
-import DifficultyTag from "../../atoms/DifficultyTag";
 import BabelTower from "../../atoms/BabelTower";
 import BabelOwnedCards from "./BabelOwnedCards";
 import BabelPanelActions from "./BabelPanelActions";
 import { BabelCardsPanel, BabelNextPanel, BabelRunStats } from "./BabelPanels";
-import LevelJump from "../../atoms/LevelJump";
 import useBabelStore from "../../store/useBabelStore";
 import useGameStore from "../../store/useGameStore";
 import useMobileLayout from "../../hooks/useMobileLayout";
@@ -17,14 +15,25 @@ import { continueAfterSummary } from "../../modes/babel/controller";
 import { canSteer, sendBabelAction } from "../../modes/babel/room";
 import useCaptainName from "../../modes/babel/useCaptainName";
 import { computeEffects } from "../../modes/babel/cards";
+import {
+  EVENT_AFTER_FLOORS,
+  SHOP_AFTER_FLOORS,
+} from "../../modes/babel/floors";
 import BabelScroll from "../../atoms/BabelScroll";
+import BabelTopPurse from "../../atoms/BabelTopPurse";
+import BabelPlayersButton from "../../atoms/BabelPlayersButton";
+import { BabelBackButton, BabelReviewActions } from "../../atoms/BabelReview";
 
 /**
  * Right after a floor (the card comes next): like the infinite's lobby. The
  * floor jump, the tower, the floor's numbers in a row, then panels (last
  * words · next floor · your cards) and the button at the bottom.
  */
-export default function BabelFloorSummary() {
+export default function BabelFloorSummary({
+  review = false,
+}: {
+  review?: boolean;
+}) {
   const { t } = useTranslation();
   const settled = useSettled();
   const isMobile = useMobileLayout();
@@ -32,7 +41,7 @@ export default function BabelFloorSummary() {
   const cards = useBabelStore((s) => s.cards);
   const result = useBabelStore((s) => s.results[s.results.length - 1]);
   const multi = useBabelStore((s) => s.multi);
-  const { lastLevelWords, gameDifficulty } = useGameStore();
+  const { lastLevelWords } = useGameStore();
   const captainName = useCaptainName();
   // Room: the captain (or the host) moves everyone on
   const mine = !multi || canSteer();
@@ -40,7 +49,9 @@ export default function BabelFloorSummary() {
   const [tab, setTab] = useState<"summary" | "owned">("summary");
   const effects = computeEffects(cards);
 
-  const action = mine ? (
+  const action = review ? (
+    <BabelReviewActions view="summary" />
+  ) : mine ? (
     <button
       type="button"
       className="btn btn--babel babel-climb-btn"
@@ -62,26 +73,13 @@ export default function BabelFloorSummary() {
     <>
       <div className="game__container babel-screen babel-screen--v4 babel-screen--floor">
         <BabelPanelActions />
-        {!isMobile && (
-          <div className="difficulty-tag">
-            <DifficultyTag gameDifficulty={gameDifficulty} />
-          </div>
-        )}
+        <BabelTopPurse />
         <h1 className="screen-ribbon screen-ribbon--green">
           {result?.perfect
             ? t("babel.choice.perfect", { floor })
             : t("babel.choice.title", { floor })}
         </h1>
         <BabelScroll>
-          {/* The jump first, over everything */}
-          <div className="babel-choice__head babel-summary__jump">
-            <LevelJump
-              from={floor}
-              to={floor + 1}
-              label={t("babel.floor")}
-              hidePlus
-            />
-          </div>
           <BabelTower
             floor={floor}
             passed
@@ -114,16 +112,37 @@ export default function BabelFloorSummary() {
                     columns={3}
                   />
                 </div>
-                <BabelNextPanel floor={floor + 1} />
+                <BabelNextPanel
+                  floor={floor + 1}
+                  stopFirst={
+                    SHOP_AFTER_FLOORS.includes(floor) && !effects.noShop
+                      ? "shop"
+                      : EVENT_AFTER_FLOORS.includes(floor)
+                        ? "event"
+                        : null
+                  }
+                />
                 {!isMobile && <BabelCardsPanel />}
               </div>
             </>
           )}
-          {!isMobile && <div className="babel-v4-actions">{action}</div>}
+          {!isMobile && (
+            <div className="babel-v4-actions">
+              {!review && <BabelBackButton />}
+              {multi && <BabelPlayersButton />}
+              {action}
+            </div>
+          )}
         </BabelScroll>
       </div>
       {/* Phones: stuck to the bottom of the screen, like the lobby */}
-      {isMobile && <div className="screen-actions">{action}</div>}
+      {isMobile && (
+        <div className="screen-actions">
+          {!review && <BabelBackButton />}
+          {multi && <BabelPlayersButton />}
+          {action}
+        </div>
+      )}
     </>
   );
 }

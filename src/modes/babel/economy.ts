@@ -31,28 +31,90 @@ export interface FloorResult {
   goal?: number;
   /** Words of 6+ letters found (Cosecha) */
   longWordsFound?: number;
+  /** Apuesta on this floor: + its points if perfect, −10 % if not */
+  bet?: number;
+  /** Where the words' points came from (the floor's score screen) */
+  pointsFrom?: FloorPointsFrom;
+  /** The run's score (coins and pacts in) before and after this floor */
+  scoreBefore?: number;
+  scoreAfter?: number;
+}
+
+/** A floor's word points, split: the letters alone, what each card adds
+ *  to the words (Vocales de oro, Lengua larga…) and what cards add on top
+ *  (Combo, Remate). base + Σ cards + Σ extra = the floor's points */
+export interface FloorPointsFrom {
+  base: number;
+  cards: Record<string, number>;
+  extra: Record<string, number>;
 }
 
 /** Coins for words found past the goal (one per two), at most this many */
 export const MAX_COINS_BEYOND_GOAL = 3;
 
+/** Coins of a floor passed, piece by piece (the score screen shows them) */
+/** Coins for every floor climbed, whatever happened in it */
+export const CLIMB_COINS = 1;
+
+export interface FloorCoinsParts {
+  /** For climbing (always) */
+  climb: number;
+  /** One per two words past the goal (up to 3) */
+  beyond: number;
+  /** One per 20 s left */
+  time: number;
+  /** Two for a perfect floor */
+  perfect: number;
+  /** Bolsillo: a share of the words found */
+  words: number;
+  /** Cosecha: per word of 6+ letters */
+  longWords: number;
+  /** Codicia (and the like) multiply it all */
+  multiplier: number;
+  total: number;
+}
+
 /**
- * Coins for a floor passed: one per two words past the goal (up to 3), 1
- * per 20 s left, 2 for a perfect floor, and Bolsillo's share of the words
- * found. Codicia multiplies it. A normal floor gives some 2–4.
+ * Coins for a floor passed: one for climbing, one per two words past the
+ * goal (up to 3), 1 per 20 s left, 2 for a perfect floor, and Bolsillo's
+ * share of the words found. Codicia multiplies it. A normal floor gives
+ * some 3–5.
  */
+export const floorCoinsParts = (
+  r: Omit<FloorResult, "coins" | "points" | "floor" | "boss">,
+  e: BabelEffects,
+): FloorCoinsParts => {
+  const parts = {
+    climb: CLIMB_COINS,
+    beyond: Math.min(MAX_COINS_BEYOND_GOAL, Math.floor(r.wordsBeyondGoal / 2)),
+    time: Math.floor(r.timeLeft / 20),
+    perfect: r.perfect ? 2 : 0,
+    words: Math.floor(e.coinsPerWord * r.wordsFound),
+    longWords: e.coinsPerLongWord * (r.longWordsFound ?? 0),
+  };
+  const sum =
+    parts.climb + parts.beyond + parts.time + parts.perfect + parts.words + parts.longWords;
+  return { ...parts, multiplier: e.coinMultiplier, total: Math.round(sum * e.coinMultiplier) };
+};
+
 export const floorCoins = (
   r: Omit<FloorResult, "coins" | "points" | "floor" | "boss">,
   e: BabelEffects,
-): number => {
-  const base =
-    Math.min(MAX_COINS_BEYOND_GOAL, Math.floor(r.wordsBeyondGoal / 2)) +
-    Math.floor(r.timeLeft / 20) +
-    (r.perfect ? 2 : 0) +
-    Math.floor(e.coinsPerWord * r.wordsFound) +
-    e.coinsPerLongWord * (r.longWordsFound ?? 0);
-  return Math.round(base * e.coinMultiplier);
-};
+): number => floorCoinsParts(r, e).total;
+
+/** Coins the words give while a floor is played (Bolsillo, Cosecha), as
+ *  the purse shows them live; the rest comes when the floor ends */
+export const wordCoins = (wordsFound: number, longWordsFound: number, e: BabelEffects) =>
+  Math.round(
+    (Math.floor(e.coinsPerWord * wordsFound) + e.coinsPerLongWord * longWordsFound) *
+      e.coinMultiplier,
+  );
+
+/** Apuesta: a perfect floor doubles its word points, any other loses 10 % */
+export const BET_WIN = 1;
+export const BET_LOSS = 0.1;
+export const floorBet = (points: number, perfect: boolean) =>
+  Math.round(points * (perfect ? BET_WIN : -BET_LOSS));
 
 /** Interés: coins at the start of a floor (at most 3) */
 export const MAX_INTEREST = 3;
@@ -158,7 +220,7 @@ export const generateShop = (
   if (floor < 9) optional.push(offer("wildcard"));
   if (ownedPacts(owned).length > 0) optional.push(offer("exorcist"));
   if (upgradableCards(owned).length > 0) optional.push(offer("blacksmith"));
-  if (owned.length > 0) optional.push(offer("swap"));
+  if (owned.some((o) => !CARD_BY_ID[o.id]?.instant)) optional.push(offer("swap"));
   // Skipping a floor: never right before the boss
   if (floor < 9) optional.push(offer("ladder"));
   if (floor === 9) optional.push(offer("sage"));
@@ -257,7 +319,8 @@ export const computeScore = (
       time += f.timeLeft * TIME_BONUS_PER_SECOND;
     }
     if (f.perfect) perfects += PERFECT_BONUS;
-    if (e.perfectBet) bet += Math.round(f.points * (f.perfect ? 0.5 : -0.1));
+    // Apuesta: counted floor by floor, from when the card was taken
+    bet += f.bet ?? 0;
   }
   const coins = coinsLeft * COIN_VALUE;
   const subtotal = Math.max(0, letters + time + perfects + bet + boss + coins);

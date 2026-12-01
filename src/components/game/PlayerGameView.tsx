@@ -167,6 +167,20 @@ export default function PlayerGameView({
       const isValid = possibleWords.includes(attempt);
       const localWord = attempt;
       clearInput();
+      // BABEL, Ladrón: a covered word written again comes back (the host
+      // uncovers it for everyone; it is already found in the database)
+      if (
+        babel &&
+        isValid &&
+        useBabelStore.getState().stolenWords.includes(localWord)
+      ) {
+        sendBabelAction({ type: "recover", word: localWord });
+        setPlayerAttempts((prev) => [
+          { word: localWord, status: "correct" },
+          ...prev,
+        ]);
+        return;
+      }
       const alreadySolvedGlobally = words.some(
         (w) => w.word === localWord && w.guessed,
       );
@@ -355,6 +369,7 @@ export default function PlayerGameView({
         {/* Right above the device keyboard */}
         <div className={babel ? "babel-input-row" : "babel-input-plain"}>
           <input
+            data-fx-source
             ref={inputRef}
             type="text"
             className="mx-auto"

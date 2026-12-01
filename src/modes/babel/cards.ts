@@ -448,7 +448,8 @@ export const CARDS: CardDefinition[] = [
     id: "longTongue",
     kind: "pact",
     rarity: "epic",
-    multiplier: 1.5,
+    // (the goal only counts the words that score, see useBabelFloor)
+    multiplier: 1.6,
     apply: (e) => ({ ...e, minWordLength: 5 }),
   },
   {
@@ -562,7 +563,17 @@ export interface OwnedCard {
   power?: number;
   /** Floor it was picked after (Cansancio counts from there) */
   since?: number;
+  /** One-use cards (Segunda vida, Eco, Tijeras): how many you got… */
+  count?: number;
+  /** …and how many are used up (all used: shown crossed out) */
+  spent?: number;
 }
+
+/** Cards that act once and stay in your hand as a reminder */
+export const isInstant = (id: string) => !!CARD_BY_ID[id]?.instant;
+
+/** One-use cards still to use (Segunda vida: lives left from it) */
+export const unspent = (o: OwnedCard) => (o.count ?? 1) - (o.spent ?? 0);
 
 /** The pact's multiplier, with its improvement */
 export const cardMultiplier = (o: OwnedCard): number => {
@@ -619,7 +630,8 @@ export const drawCard = (
   /** Eco / Tijeras only where another card comes after */
   opts: { allowInstantNext?: boolean } = {},
 ): CardDefinition | null => {
-  const ownedIds = new Set(owned.map((o) => o.id));
+  // (one-use cards can come again; what they did is done)
+  const ownedIds = new Set(owned.filter((o) => !isInstant(o.id)).map((o) => o.id));
   // Nothing that would cancel a card you have (or one already offered)
   const clash = conflictsWith([...ownedIds, ...exclude]);
   const pool = CARDS.filter(
@@ -674,7 +686,7 @@ export const drawChoice = (
   }
   // Amuleto: if none is rare or better, the last one becomes a rare one
   if (opts.amulet && !picks.some((c) => c.rarity !== "common")) {
-    const ownedIds = new Set(owned.map((o) => o.id));
+    const ownedIds = new Set(owned.filter((o) => !isInstant(o.id)).map((o) => o.id));
     const clash = conflictsWith([...ownedIds, ...ids()]);
     const rares = CARDS.filter(
       (c) =>

@@ -57,18 +57,19 @@ export default function BabelTower({
           .filter(Boolean)
           .join(" ");
         // A small stop after some floors: shop or event
-        const stop =
-          SHOP_AFTER_FLOORS.includes(f) && (!noShop || visitedStops.includes(f))
-            ? "shop"
-            : EVENT_AFTER_FLOORS.includes(f)
-              ? "event"
-              : null;
+        const stop = SHOP_AFTER_FLOORS.includes(f)
+          ? "shop"
+          : EVENT_AFTER_FLOORS.includes(f)
+            ? "event"
+            : null;
         const here = atStop === f;
         const visited = !here && (visitedStops.includes(f) || (floor > f && !visitedStops.length));
+        // Purista: the shops still to come stay, crossed out (closed)
+        const closed = stop === "shop" && noShop && !visited && !here;
         const stopCls = stop && [
           "babel-tower__stop",
           `is-${stop}`,
-          here ? "is-here" : visited ? "is-done" : "",
+          here ? "is-here" : visited ? "is-done" : closed ? "is-closed" : "",
         ]
           .filter(Boolean)
           .join(" ");
@@ -81,7 +82,13 @@ export default function BabelTower({
             {stop && (
               <span
                 className={stopCls!}
-                title={`${t(`babel.stops.${stop}`)}${visited ? ` · ${t("babel.stops.visited")}` : ""}`}
+                title={`${t(`babel.stops.${stop}`)}${
+                  visited
+                    ? ` · ${t("babel.stops.visited")}`
+                    : closed
+                      ? ` · ${t("babel.stops.closed")}`
+                      : ""
+                }`}
               >
                 {visited ? (
                   // Visited: a thick tick, upright inside the turned square

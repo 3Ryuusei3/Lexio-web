@@ -5,7 +5,6 @@ import BabelTower from "../../atoms/BabelTower";
 import BabelPanel from "../../atoms/BabelPanel";
 import BabelGlyph from "../../atoms/BabelGlyph";
 import { BabelTileCard } from "../../atoms/BabelCard";
-import BabelPurse from "../../atoms/BabelPurse";
 import BabelPanelActions from "./BabelPanelActions";
 import BabelUpgradePick from "./BabelUpgradePick";
 import BabelUpgradeModal from "./BabelUpgradeModal";
@@ -23,6 +22,8 @@ import {
 import { canSteer, sendBabelAction } from "../../modes/babel/room";
 import { canUpgrade, computeEffects } from "../../modes/babel/cards";
 import BabelScroll from "../../atoms/BabelScroll";
+import BabelTopPurse from "../../atoms/BabelTopPurse";
+import { BabelBackButton } from "../../atoms/BabelReview";
 
 /**
  * Between floors 6 and 7: one reward (alone; in a room, the captain). "Mejora
@@ -34,8 +35,6 @@ export default function BabelEvent() {
   const isMobile = useMobileLayout();
   const floor = useBabelStore((s) => s.floor);
   const cards = useBabelStore((s) => s.cards);
-  const coins = useBabelStore((s) => s.coins);
-  const lives = useBabelStore((s) => s.lives);
   const pendingPick = useBabelStore((s) => s.pendingPick);
   const multi = useBabelStore((s) => s.multi);
   const captainName = useCaptainName();
@@ -91,6 +90,7 @@ export default function BabelEvent() {
     </div>
   ) : (
     <div className="babel-v4-actions">
+      <BabelBackButton />
       <button
         type="button"
         className="btn babel-choice__confirm"
@@ -113,14 +113,7 @@ export default function BabelEvent() {
         <h1 className="screen-ribbon screen-ribbon--event">
           {t("babel.event.title")}
         </h1>
-        {/* Phones: lives and coins on the box's top-right corner */}
-        {isMobile && (
-          <BabelPurse
-            className="babel-purse--corner"
-            lives={lives}
-            coins={coins}
-          />
-        )}
+        <BabelTopPurse />
         <BabelScroll>
           <BabelTower
             floor={floor}
@@ -136,7 +129,6 @@ export default function BabelEvent() {
                   ? t("babel.event.upgradeNote")
                   : t("babel.event.stop", params)}
               </span>
-              <BabelPurse lives={lives} coins={coins} />
             </div>
           )}
           <BabelPanel className="babel-choice-panel">

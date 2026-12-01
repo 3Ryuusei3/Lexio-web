@@ -10,7 +10,7 @@ import { BabelCardsModal, Coin, HeartIcon } from "../../atoms/BabelFloorBar";
 import useBabelStore from "../../store/useBabelStore";
 import useGameStore from "../../store/useGameStore";
 import useMobileLayout from "../../hooks/useMobileLayout";
-import { CARD_BY_ID, computeEffects } from "../../modes/babel/cards";
+import { CARD_BY_ID, computeEffects, unspent } from "../../modes/babel/cards";
 import {
   BOSS_FLOOR,
   EVENT_AFTER_FLOORS,
@@ -48,15 +48,29 @@ export function BabelCardsPanel({
           <ul className="babel-cards-panel__list">
             {cards.map((c) => {
               const kind = CARD_BY_ID[c.id]?.kind ?? "advantage";
+              // One-use cards: crossed out when used, "×2" with several
+              const left = c.count === undefined ? null : unspent(c);
               return (
                 <li
                   key={c.id}
-                  className={`babel-cards-panel__item is-${kind} ${isNew(c.id) ? "is-new" : ""}`}
+                  className={`babel-cards-panel__item is-${kind} ${isNew(c.id) ? "is-new" : ""} ${left !== null && left <= 0 ? "is-spent" : ""}`}
                 >
                   <BabelMini cardId={c.id} />
                   <span className="babel-cards-panel__text">
                     <strong>
-                      {t(`babel.cards.${c.id}.name`)}
+                      {left !== null && left <= 0 ? (
+                        <s>{t(`babel.cards.${c.id}.name`)}</s>
+                      ) : (
+                        t(`babel.cards.${c.id}.name`)
+                      )}
+                      {left !== null && left > 1 && (
+                        <span className="babel-card__count">×{left}</span>
+                      )}
+                      {left !== null && left <= 0 && (
+                        <span className="babel-card__badge">
+                          {t("babel.used")}
+                        </span>
+                      )}
                       {isNew(c.id) && (
                         <span className="babel-card__badge">
                           {t("babel.new")}
@@ -65,9 +79,12 @@ export function BabelCardsPanel({
                     </strong>
                     <small>
                       {t(
-                        c.upgraded && CARD_BY_ID[c.id]?.upgradable
-                          ? `babel.cards.${c.id}.descUp`
-                          : `babel.cards.${c.id}.desc`,
+                        (c.power ?? 1) < 1
+                          ? `babel.cards.${c.id}.descHalf`
+                          : c.upgraded && CARD_BY_ID[c.id]?.upgradable
+                            ? `babel.cards.${c.id}.descUp`
+                            : `babel.cards.${c.id}.desc`,
+                        { defaultValue: t(`babel.cards.${c.id}.desc`) },
                       )}
                     </small>
                   </span>
@@ -94,7 +111,14 @@ export function BabelCardsPanel({
 }
 
 /** What comes next: letters, goal, time and challenges of the next floor */
-export function BabelNextPanel({ floor }: { floor: number }) {
+export function BabelNextPanel({
+  floor,
+  stopFirst = null,
+}: {
+  floor: number;
+  /** The shop or event comes before that floor (floor's summary) */
+  stopFirst?: "shop" | "event" | null;
+}) {
   const { t } = useTranslation();
   const cards = useBabelStore((s) => s.cards);
   const extraTime = useBabelStore((s) => s.extraTime);
@@ -159,10 +183,25 @@ export function BabelNextPanel({ floor }: { floor: number }) {
     <BabelPanel
       tone={isBoss ? "pink" : "orange"}
       label={
-        isBoss ? t("babel.stats.nextBoss") : t("babel.stats.next", { floor })
+        stopFirst
+          ? t(
+              stopFirst === "shop"
+                ? "babel.stats.nextShop"
+                : "babel.stats.nextEvent",
+            )
+          : isBoss
+            ? t("babel.stats.nextBoss")
+            : t("babel.stats.next", { floor })
       }
       className="babel-next-panel"
     >
+      {stopFirst && (
+        <span className="babel-next-panel__then">
+          {isBoss
+            ? t("babel.stats.thenBoss")
+            : t("babel.stats.thenFloor", { floor })}
+        </span>
+      )}
       {isBoss && bossId && (
         <strong className="babel-next-panel__boss">
           {t(`babel.bosses.${bossId}.name`)}

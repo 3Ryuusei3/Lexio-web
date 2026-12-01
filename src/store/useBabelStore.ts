@@ -5,9 +5,24 @@ import type { BossId } from "../modes/babel/bosses";
 import type { FloorResult, ScoreBreakdown, ShopOffer } from "../modes/babel/economy";
 
 /** Where a run is between floors (rooms show the screen from it) */
+/** Something to show flying during a floor (all screens of a room see it):
+ *  coins to the purse, seconds to the clock, points to the score, the
+ *  thief's word… The host adds them; each screen plays the new ones. */
+export interface BabelFx {
+  id: number;
+  kind: "coins" | "seconds" | "points";
+  amount: number;
+  /** The word that caused it (it flies from there) */
+  word?: string;
+  /** The card behind it (shown on the chip) */
+  card?: string;
+}
+
 export type BabelPhase =
   | "floor"
   | "choice"
+  /** After a floor: where its points and coins come from (animated) */
+  | "score"
   | "summary"
   | "next"
   | "shop"
@@ -41,6 +56,10 @@ export interface BabelRunState {
   choice: string[] | null;
   /** Card picked after the floor just passed (shown in its summary) */
   picked: string | null;
+  /** The cards offered after the last floor and the ones taken (to look at
+   *  them again from later screens) */
+  lastChoice: string[] | null;
+  lastPicked: string[];
   shop: ShopOffer[] | null;
   /** Waiting for the player to pick one of their cards: drop a pact
    *  (Exorcista), improve one (Herrero, evento), swap one (Trueque) */
@@ -90,6 +109,15 @@ export interface BabelRunState {
   floorBonus: number;
   /** Points the cards add on this floor beyond the words (Combo, Remate) */
   floorPoints: number;
+  /** The same, card by card (the floor's score screen shows it) */
+  floorPointsBy: Record<string, number>;
+  /** Ladrón: found words covered again (until someone writes them again) */
+  stolenWords: string[];
+  /** What to show flying on this floor (last few) */
+  fx: BabelFx[];
+  /** Coins the words have given on this floor so far (Bolsillo, Cosecha):
+   *  the purse shows them live, they join `coins` when the floor ends */
+  liveCoins: number;
   /** Boss (El Eco): life healed by wrong words */
   bossHeal: number;
   /** Wrong words in the floor being played (every player) */
@@ -118,6 +146,8 @@ export const INITIAL_RUN: BabelRunState = {
   carriedSeconds: 0,
   choice: null,
   picked: null,
+  lastChoice: null,
+  lastPicked: [],
   shop: null,
   pendingPick: null,
   rerolls: 0,
@@ -145,6 +175,10 @@ export const INITIAL_RUN: BabelRunState = {
   voteEndsAt: 0,
   floorBonus: 0,
   floorPoints: 0,
+  floorPointsBy: {},
+  stolenWords: [],
+  fx: [],
+  liveCoins: 0,
   bossHeal: 0,
   floorErrors: 0,
   totalPoints: 0,

@@ -702,6 +702,7 @@ export default function GameStart() {
       <HowToPlayModal
         isOpen={howToPlayModal}
         setHowToPlayModal={setHowToPlayModal}
+        mode={gameMode}
       />
     </>
   );

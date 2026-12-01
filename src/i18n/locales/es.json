@@ -182,7 +182,29 @@
   "howToPlay": {
     "title": "¿CÓMO JUGAR?",
     "ready": "¡A JUGAR!",
-    "startNow": "¡EMPIEZA YA!"
+    "startNow": "¡EMPIEZA YA!",
+    "babel": {
+      "title": "¿CÓMO SE JUEGA A BABEL?",
+      "tower": "SUBE LOS 10 PISOS DE LA TORRE. CADA PISO ES UN NIVEL CON SU OBJETIVO DE PUNTOS Y SU TIEMPO, Y CADA UNO ES MÁS DIFÍCIL",
+      "goal": "LLEGA AL OBJETIVO PARA SUBIR. PUEDES SUBIR NADA MÁS LLEGAR O SEGUIR BUSCANDO: EL TIEMPO QUE SOBRA Y LAS PALABRAS DE MÁS TAMBIÉN DAN PUNTOS Y MONEDAS",
+      "points": "PUNTOS",
+      "climb": "SUBIR",
+      "cards": "AL SUPERAR UN PISO ELIGES UNA CARTA. LAS VENTAJAS TE AYUDAN EL RESTO DE LA SUBIDA; LOS PACTOS LO PONEN MÁS DIFÍCIL, PERO MULTIPLICAN TUS PUNTOS",
+      "cardsRoom": "EN SALA, LAS CARTAS SE VOTAN Y EL CAPITÁN USA LOS PODERES",
+      "coins": "GANA MONEDAS Y GÁSTALAS EN LA TIENDA, TRAS LOS PISOS 3 Y 9. TRAS EL 6 HAY UN EVENTO CON UNA RECOMPENSA A ELEGIR",
+      "shop": "TIENDA",
+      "event": "EVENTO",
+      "lives": "SI NO LLEGAS AL OBJETIVO, SE ACABA LA SUBIDA… SALVO QUE TENGAS UNA VIDA EXTRA: ENTONCES REPITES EL PISO",
+      "boss": "EN EL PISO 10 TE ESPERA EL JEFE, CON SUS PROPIAS REGLAS: BÁJALE LA VIDA A CERO",
+      "score": "TU PUNTUACIÓN: PALABRAS + TIEMPO + MONEDAS, × TUS PACTOS"
+    },
+    "daily": {
+      "title": "¿CÓMO FUNCIONA EL RETO DIARIO?",
+      "word": "CADA DÍA HAY UN RETO NUEVO: UNA PALABRA, LA MISMA PARA TODO EL MUNDO",
+      "round": "UNA SOLA RONDA: ENCUENTRA TODAS LAS PALABRAS QUE PUEDAS ANTES DE QUE SE ACABE EL TIEMPO. CADA UNA SUMA PUNTOS",
+      "challenges": "EL RETO TRAE SU PROPIA DIFICULTAD Y SUS RETOS DEL DÍA",
+      "ranking": "ENCUÉNTRALAS TODAS PARA COMPLETARLO Y COMPARA TU PUNTUACIÓN EN EL RANKING DEL DÍA. MAÑANA, OTRO RETO"
+    }
   },
   "topScores": {
     "title": "TOP PUNTUACIONES",
@@ -546,7 +568,17 @@
       "paid": "YA ESTÁ PAGADO: AHORA ELIGE LA CARTA",
       "jackpotWon": "¡TRAGAPERRAS: +{{n}} MONEDAS!",
       "jackpotNone": "TRAGAPERRAS: NADA ESTA VEZ…",
-      "pickTitle": "ELIGE QUÉ COMPRAR"
+      "pickTitle": "ELIGE QUÉ COMPRAR",
+      "buyIt": "COMPRAR {{item}}",
+      "cancel": "CANCELAR",
+      "voteIt": "VOTAR {{item}}",
+      "unvote": "QUITAR MI VOTO",
+      "tapToVote": "TOCA LO QUE COMPRARÍAS",
+      "removeIt": "QUITAR {{card}}",
+      "swapIt": "CAMBIAR {{card}}",
+      "bossIt": "ELEGIR A {{boss}}",
+      "tapOne": "TOCA UNA OPCIÓN",
+      "vote": "VOTAR"
     },
     "bosses": {
       "title": "JEFE FINAL",
@@ -675,11 +707,13 @@
       },
       "againstClock": {
         "name": "CONTRARRELOJ",
-        "desc": "−15 S EN CADA PISO"
+        "desc": "−15 S EN CADA PISO",
+        "descHalf": "−8 S EN CADA PISO"
       },
       "greed": {
         "name": "CODICIA",
-        "desc": "OBJETIVO +10 %, PERO MONEDAS ×1,5"
+        "desc": "OBJETIVO +10 %, PERO MONEDAS ×1,5",
+        "descHalf": "OBJETIVO +5 %, PERO MONEDAS ×1,5"
       },
       "blind": {
         "name": "A CIEGAS",
@@ -699,7 +733,8 @@
       },
       "glass": {
         "name": "CRISTAL",
-        "desc": "CADA PALABRA ERRÓNEA QUITA 2 S"
+        "desc": "CADA PALABRA ERRÓNEA QUITA 2 S",
+        "descHalf": "CADA PALABRA ERRÓNEA QUITA 1 S"
       },
       "longTongue": {
         "name": "LENGUA LARGA",
@@ -707,7 +742,7 @@
       },
       "bet": {
         "name": "APUESTA",
-        "desc": "PISO PERFECTO: +50 % DE SUS PUNTOS. SI NO, −10 %"
+        "desc": "PISO PERFECTO: SUS PUNTOS SE DOBLAN. SI NO, −10 %"
       },
       "forger": {
         "name": "FALSARIO",
@@ -715,7 +750,8 @@
       },
       "hurry": {
         "name": "PRISA",
-        "desc": "LOS PISOS DURAN UN 20 % MENOS"
+        "desc": "LOS PISOS DURAN UN 20 % MENOS",
+        "descHalf": "LOS PISOS DURAN UN 10 % MENOS"
       },
       "purist": {
         "name": "PURISTA",
@@ -750,11 +786,13 @@
       },
       "pricey": {
         "name": "TIENDA CARA",
-        "desc": "TODO EN LA TIENDA CUESTA EL DOBLE"
+        "desc": "TODO EN LA TIENDA CUESTA EL DOBLE",
+        "descHalf": "TODO EN LA TIENDA CUESTA UN 50 % MÁS"
       },
       "fatigue": {
         "name": "CANSANCIO",
-        "desc": "CADA PISO DURA 3 S MENOS QUE EL ANTERIOR"
+        "desc": "CADA PISO DURA 3 S MENOS QUE EL ANTERIOR",
+        "descHalf": "CADA PISO DURA 1,5 S MENOS QUE EL ANTERIOR"
       },
       "combo": {
         "name": "COMBO",
@@ -785,15 +823,18 @@
       },
       "thiefPact": {
         "name": "LADRÓN",
-        "desc": "CADA 20 S SE TAPA UNA PALABRA ENCONTRADA (HAY QUE VOLVER A ESCRIBIRLA)"
+        "desc": "CADA 20 S SE TAPA UNA PALABRA ENCONTRADA (HAY QUE VOLVER A ESCRIBIRLA)",
+        "descHalf": "CADA 40 S SE TAPA UNA PALABRA ENCONTRADA (HAY QUE VOLVER A ESCRIBIRLA)"
       },
       "whirlPact": {
         "name": "REMOLINO",
-        "desc": "LAS LETRAS SE BARAJAN SOLAS CADA 6 S"
+        "desc": "LAS LETRAS SE BARAJAN SOLAS CADA 6 S",
+        "descHalf": "LAS LETRAS SE BARAJAN SOLAS CADA 12 S"
       },
       "mortgage": {
         "name": "HIPOTECA",
-        "desc": "+15 MONEDAS AHORA, PERO −3 AL EMPEZAR CADA PISO"
+        "desc": "+15 MONEDAS AHORA, PERO −3 AL EMPEZAR CADA PISO",
+        "descHalf": "+15 MONEDAS AHORA, PERO −2 AL EMPEZAR CADA PISO"
       },
       "noLives": {
         "name": "CORAZÓN ROTO",
@@ -831,7 +872,11 @@
       "points": "PUNTOS",
       "time_short": "TIEMPO",
       "thenEvent": "DESPUÉS, EVENTO",
-      "pointsNote": "{{letters}} + {{time}} POR TIEMPO"
+      "pointsNote": "{{letters}} + {{time}} POR TIEMPO",
+      "nextShop": "PRÓXIMO: TIENDA",
+      "nextEvent": "PRÓXIMO: EVENTO",
+      "thenFloor": "LUEGO, EL PISO {{floor}}",
+      "thenBoss": "LUEGO, EL JEFE"
     },
     "new": "NUEVA",
     "effects": {
@@ -881,7 +926,10 @@
       "votesSoFar_other": "{{count}} VOTOS · ESPERANDO AL RESTO…",
       "shopVoteHint": "TOCA LO QUE COMPRARÍAS: EL CAPITÁN VE VUESTROS VOTOS",
       "wants_one": "{{count}} LO QUIERE",
-      "wants_other": "{{count}} LO QUIEREN"
+      "wants_other": "{{count}} LO QUIEREN",
+      "voteFor": "VOTAR {{card}}",
+      "votedFor": "HAS VOTADO {{card}}",
+      "players": "JUGADORES ({{n}})"
     },
     "owned": {
       "advantages": "VENTAJAS",
@@ -892,7 +940,8 @@
     "stops": {
       "shop": "TIENDA",
       "event": "EVENTO",
-      "visited": "VISITADA"
+      "visited": "VISITADA",
+      "closed": "CERRADA (PURISTA)"
     },
     "life": {
       "title": "¡VIDA EXTRA!",
@@ -970,7 +1019,14 @@
       "echoPending": "ECO: LA VENTAJA QUE ELIJAS CUENTA DOBLE",
       "scissorsPending": "TIJERAS: EL PACTO QUE ELIJAS CASTIGA LA MITAD",
       "wildcardPending": "COMODÍN: TE QUEDAS DOS CARTAS",
-      "wildcardSecond": "COMODÍN: ELIGE LA SEGUNDA"
+      "wildcardSecond": "COMODÍN: ELIGE LA SEGUNDA",
+      "noCut": "SIN TIJERAS",
+      "noDouble": "SIN ECO",
+      "scissorsTitle": "TIJERAS",
+      "scissorsCut": "ASÍ QUEDARÍA: CASTIGA LA MITAD Y MULTIPLICA LO MISMO. LAS TIJERAS SE GASTAN.",
+      "scissorsNoCut": "LAS TIJERAS NO PUEDEN CORTAR ESTE PACTO: LO COGERÍAS ENTERO Y LAS TIJERAS SE GUARDAN PARA OTRO.",
+      "accept": "ACEPTAR",
+      "change": "CAMBIAR"
     },
     "bossFinish": "CONQUISTAR BABEL",
     "bossBeatenHint": "¡JEFE DERROTADO! SIGUE ESCRIBIENDO PARA SUMAR PUNTOS · INTRO CON EL CAMPO VACÍO PARA TERMINAR",
@@ -986,6 +1042,38 @@
       "startBoss": "ENFRENTARSE AL JEFE",
       "toChoice": "ELEGIR CARTA",
       "umbrella": "PARAGUAS: SIN RETOS"
+    },
+    "score": {
+      "title": "PUNTOS Y MONEDAS DEL PISO",
+      "words": "PALABRAS",
+      "wordsDetail": "{{n}} ENCONTRADAS",
+      "time": "TIEMPO QUE SOBRA",
+      "perfect": "PISO PERFECTO",
+      "betWon": "¡GANADA! ×2",
+      "betLost": "PERDIDA · −10 %",
+      "subtotal": "SUBTOTAL",
+      "floorTotal": "PISO {{floor}}",
+      "coinsTitle": "MONEDAS",
+      "coinsBeyond": "PALABRAS DE MÁS",
+      "coinsBeyondDetail": "1 POR CADA 2",
+      "coinsWon": "MONEDAS GANADAS",
+      "noCoins": "ESTA VEZ, NINGUNA",
+      "run": "TU PUNTUACIÓN ACTUAL",
+      "skip": "SALTAR",
+      "next": "VER RESUMEN",
+      "tabPoints": "PUNTOS",
+      "tabCoins": "MONEDAS",
+      "multipliers": "MULTIPLICADORES",
+      "coinsMult": "MONEDAS ×{{x}}",
+      "totalTitle": "TOTAL DEL PISO",
+      "climb": "SUBIR DE PISO"
+    },
+    "used": "USADA",
+    "review": {
+      "back": "VER LA PANTALLA ANTERIOR",
+      "return": "VOLVER",
+      "picked": "ELEGIDA",
+      "choiceTitle": "LAS CARTAS DEL PISO {{floor}}"
     }
   },
   "modes": {
@@ -1017,7 +1105,7 @@
     "changeMode": "CAMBIAR MODO",
     "explain": {
       "infinite": "CADA NIVEL TIENE UN OBJETIVO DE PUNTOS: SI LLEGAS, SUBES; SI NO, SE ACABA. CUANTO MÁS ALTO, MÁS RETOS Y MENOS TIEMPO.",
-      "babel": "10 PISOS CADA VEZ MÁS DIFÍCILES. AL SUPERAR UNO ELIGES UNA CARTA, TRAS EL 5 Y EL 9 HAY TIENDA Y EN EL 10 TE ESPERA EL JEFE.",
+      "babel": "10 PISOS CADA VEZ MÁS DIFÍCILES. AL SUPERAR UNO ELIGES UNA CARTA; TRAS EL 3 Y EL 9 HAY TIENDA, TRAS EL 6 UN EVENTO, Y EN EL 10 TE ESPERA EL JEFE.",
       "daily": "UNA SOLA RONDA CON LA PALABRA DEL DÍA, LA MISMA PARA TODO EL MUNDO. ENCUENTRA TODAS LAS QUE PUEDAS Y COMPARA TU PUNTUACIÓN."
     },
     "explainRoom": {

@@ -1,11 +1,9 @@
 import { useTranslation } from "react-i18next";
 
-import DifficultyTag from "../../atoms/DifficultyTag";
 import BabelTower from "../../atoms/BabelTower";
 import BabelPanelActions from "./BabelPanelActions";
 import { BabelCardsPanel, BabelNextPanel, BabelRunStats } from "./BabelPanels";
 import useBabelStore from "../../store/useBabelStore";
-import useGameStore from "../../store/useGameStore";
 import useMobileLayout from "../../hooks/useMobileLayout";
 import useSettled from "../../modes/babel/useSettled";
 import { startNextFloor } from "../../modes/babel/controller";
@@ -14,6 +12,9 @@ import useCaptainName from "../../modes/babel/useCaptainName";
 import { computeEffects } from "../../modes/babel/cards";
 import { BOSS_FLOOR } from "../../modes/babel/floors";
 import BabelScroll from "../../atoms/BabelScroll";
+import BabelTopPurse from "../../atoms/BabelTopPurse";
+import BabelPlayersButton from "../../atoms/BabelPlayersButton";
+import { BabelBackButton } from "../../atoms/BabelReview";
 
 /**
  * The antesala: right before a floor (after the card, the shop or the
@@ -27,7 +28,6 @@ export default function BabelNextFloor() {
   const floor = useBabelStore((s) => s.floor);
   const cards = useBabelStore((s) => s.cards);
   const multi = useBabelStore((s) => s.multi);
-  const gameDifficulty = useGameStore((s) => s.gameDifficulty);
   const captainName = useCaptainName();
   const mine = !multi || canSteer();
   const effects = computeEffects(cards);
@@ -60,11 +60,7 @@ export default function BabelNextFloor() {
     <>
       <div className="game__container babel-screen babel-screen--v4 babel-screen--next">
         <BabelPanelActions />
-        {!isMobile && (
-          <div className="difficulty-tag">
-            <DifficultyTag gameDifficulty={gameDifficulty} />
-          </div>
-        )}
+        <BabelTopPurse />
         <h1
           className={`screen-ribbon ${isBoss ? "screen-ribbon--boss" : "screen-ribbon--babel"}`}
         >
@@ -84,10 +80,22 @@ export default function BabelNextFloor() {
             <BabelNextPanel floor={next} />
             <BabelCardsPanel newCardIds={newIds} />
           </div>
-          {!isMobile && <div className="babel-v4-actions">{action}</div>}
+          {!isMobile && (
+            <div className="babel-v4-actions">
+              <BabelBackButton />
+              {multi && <BabelPlayersButton />}
+              {action}
+            </div>
+          )}
         </BabelScroll>
       </div>
-      {isMobile && <div className="screen-actions">{action}</div>}
+      {isMobile && (
+        <div className="screen-actions">
+          <BabelBackButton />
+          {multi && <BabelPlayersButton />}
+          {action}
+        </div>
+      )}
     </>
   );
 }

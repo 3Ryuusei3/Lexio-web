@@ -1,0 +1,431 @@
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+
+import BabelPanel from "../../atoms/BabelPanel";
+import BabelGlyph from "../../atoms/BabelGlyph";
+import BabelScroll from "../../atoms/BabelScroll";
+import BabelTopPurse from "../../atoms/BabelTopPurse";
+import LevelJump from "../../atoms/LevelJump";
+import { Coin } from "../../atoms/BabelFloorBar";
+import { formatMultiplier } from "../../atoms/BabelCard";
+import BabelPanelActions from "./BabelPanelActions";
+import useBabelStore from "../../store/useBabelStore";
+import useMobileLayout from "../../hooks/useMobileLayout";
+import useSettled from "../../modes/babel/useSettled";
+import useCaptainName from "../../modes/babel/useCaptainName";
+import { continueAfterScore } from "../../modes/babel/controller";
+import { canSteer, sendBabelAction } from "../../modes/babel/room";
+import { CARD_BY_ID, cardMultiplier, computeEffects } from "../../modes/babel/cards";
+import {
+  computeScore,
+  floorCoinsParts,
+  floorTimeBonus,
+  PERFECT_BONUS,
+} from "../../modes/babel/economy";
+import { BabelReviewActions } from "../../atoms/BabelReview";
+
+/** Time between two lines appearing */
+const STEP_MS = 340;
+/** A number counting up to its value */
+const COUNT_MS = 520;
+
+/** One line: what it is, and what it gives in points and/or coins */
+interface Line {
+  key: string;
+  kind: "row" | "sub" | "mult" | "total";
+  label: ReactNode;
+  detail?: ReactNode;
+  /** The card behind it (its tile shows) */
+  card?: string;
+  points?: number;
+  coins?: number;
+}
+
+/**
+ * Right after a floor, before its summary: where the floor's points and
+ * coins come from, in one list with a column for each (the letters, each
+ * card, the time, perfect, Apuesta; the multipliers; the floor's total),
+ * line by line with the numbers counting up. The coins fly to the purse and
+ * the run's score ticks up. A tap shows it all at once.
+ */
+export default function BabelFloorScore({ review = false }: { review?: boolean }) {
+  const { t } = useTranslation();
+  const settled = useSettled();
+  const isMobile = useMobileLayout();
+  const floor = useBabelStore((s) => s.floor);
+  const cards = useBabelStore((s) => s.cards);
+  const results = useBabelStore((s) => s.results);
+  const coins = useBabelStore((s) => s.coins);
+  const errors = useBabelStore((s) => s.errors);
+  const multi = useBabelStore((s) => s.multi);
+  const captainName = useCaptainName();
+  const mine = !multi || canSteer();
+  const result = results[results.length - 1];
+  const effects = useMemo(() => computeEffects(cards), [cards]);
+
+  const { lines, coinsWon, runBefore, runNow } = useMemo(() => {
+    if (!result) return { lines: [] as Line[], coinsWon: 0, runBefore: 0, runNow: 0 };
+    const name = (id: string) => t(`babel.cards.${id}.name`);
+    const from = result.pointsFrom ?? { base: result.points, cards: {}, extra: {} };
+    const parts = floorCoinsParts(result, effects);
+    const lines: Line[] = [];
+    const add = (l: Line) => {
+      if (l.points || l.coins) lines.push(l);
+    };
+    add({
+      key: "words",
+      kind: "row",
+      label: t("babel.score.words"),
+      detail: t("babel.score.wordsDetail", { n: result.wordsFound }),
+      points: Math.round(from.base),
+    });
+    for (const [id, v] of Object.entries(from.cards)) {
+      add({ key: `c-${id}`, kind: "row", label: name(id), card: id, points: Math.round(v) });
+    }
+    for (const [id, v] of Object.entries(from.extra)) {
+      add({ key: `x-${id}`, kind: "row", label: name(id), card: id, points: Math.round(v) });
+    }
+    add({ key: "climb", kind: "row", label: t("babel.score.climb"), coins: parts.climb });
+    add({
+      key: "beyond",
+      kind: "row",
+      label: t("babel.score.coinsBeyond"),
+      detail: t("babel.score.coinsBeyondDetail"),
+      coins: parts.beyond,
+    });
+    add({
+      key: "time",
+      kind: "row",
+      label: t("babel.score.time"),
+      detail: `${result.timeLeft} ${t("common.seconds")}`,
+      points: floorTimeBonus(result),
+      coins: parts.time,
+    });
+    add({
+      key: "perfect",
+      kind: "row",
+      label: t("babel.score.perfect"),
+      points: result.perfect ? PERFECT_BONUS : 0,
+      coins: parts.perfect,
+    });
+    add({ key: "pocket", kind: "row", label: name("pocket"), card: "pocket", coins: parts.words });
+    add({
+      key: "harvest",
+      kind: "row",
+      label: name("harvest"),
+      card: "harvest",
+      coins: parts.longWords,
+    });
+    if (result.bet) {
+      add({
+        key: "bet",
+        kind: "row",
+        label: name("bet"),
+        card: "bet",
+        detail: result.bet > 0 ? t("babel.score.betWon") : t("babel.score.betLost"),
+        points: result.bet,
+      });
+    }
+    const subPoints = lines.reduce((s, l) => s + (l.points ?? 0), 0);
+    const subCoins = lines.reduce((s, l) => s + (l.coins ?? 0), 0);
+    lines.push({
+      key: "sub",
+      kind: "sub",
+      label: t("babel.score.subtotal"),
+      points: subPoints,
+      coins: subCoins,
+    });
+    // Multipliers: the pacts' for the points (they count at the end, on the
+    // whole run), Codicia's for the coins
+    const mult = effects.scoreMultiplier;
+    const coinMult = subCoins ? parts.multiplier : 1;
+    if (mult !== 1 || coinMult !== 1) {
+      const pacts = cards.filter(
+        (c) => CARD_BY_ID[c.id]?.kind === "pact" && cardMultiplier(c) !== 1,
+      );
+      const detail = [
+        ...pacts.map((p) => `${name(p.id)} ×${formatMultiplier(cardMultiplier(p))}`),
+        ...(coinMult !== 1 ? [t("babel.score.coinsMult", { x: formatMultiplier(coinMult) })] : []),
+      ].join(" · ");
+      lines.push({
+        key: "mult",
+        kind: "mult",
+        label: t("babel.score.multipliers"),
+        detail,
+        points: mult,
+        coins: coinMult,
+      });
+    }
+    lines.push({
+      key: "total",
+      kind: "total",
+      label: t("babel.score.floorTotal", { floor: result.floor }),
+      points: Math.round(subPoints * mult),
+      coins: result.coins,
+    });
+    // The run's score if it ended now (coins and pacts in), before and after
+    const coinsBefore = coins - result.coins;
+    const runBefore =
+      result.scoreBefore ?? computeScore(results.slice(0, -1), coinsBefore, effects, errors).total;
+    const runNow = result.scoreAfter ?? computeScore(results, coins, effects, errors).total;
+    return { lines, coinsWon: result.coins, runBefore, runNow };
+  }, [result, results, effects, cards, coins, errors, t]);
+
+  // Lines appear one by one, then the run's score; a tap shows it all
+  const steps = lines.length + 1;
+  // (looked at again: all at once)
+  const [shown, setShown] = useState(review ? steps : 0);
+  const [skipped, setSkipped] = useState(review);
+  const done = shown >= steps;
+  useEffect(() => {
+    if (done) return;
+    const id = setTimeout(() => setShown((n) => n + 1), shown === 0 ? 400 : STEP_MS);
+    return () => clearTimeout(id);
+  }, [shown, done]);
+  // The newest line stays in sight (phones scroll the box)
+  useEffect(() => {
+    if (shown === 0 || skipped) return;
+    const box = document.querySelector(".babel-screen--score .babel-scroll");
+    const all = box?.querySelectorAll(".babel-score__line, .babel-score__run");
+    all?.[all.length - 1]?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [shown, skipped]);
+  const skip = () => {
+    setSkipped(true);
+    setShown(steps);
+  };
+
+  // The coins fly to the purse when the floor's total shows
+  const totalAt = lines.findIndex((l) => l.kind === "total");
+  const coinsIn = totalAt >= 0 && shown > totalAt;
+  const totalRef = useRef<HTMLLIElement>(null);
+  const [purseCoins, setPurseCoins] = useState(coins - coinsWon);
+  useEffect(() => {
+    if (!coinsIn) return;
+    if (skipped || coinsWon <= 0) {
+      setPurseCoins(coins);
+      return;
+    }
+    const from = totalRef.current?.querySelector(".babel-score__coins") ?? totalRef.current;
+    const purse = document.querySelector(".babel-screen--score .babel-purse__coins");
+    flyCoins(from ?? null, purse, Math.min(coinsWon, 8), () => setPurseCoins(coins));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [coinsIn]);
+
+  const action = review ? (
+    <BabelReviewActions view="score" />
+  ) : !done ? (
+    <button type="button" className="btn btn--ghost babel-climb-btn" onClick={skip}>
+      {t("babel.score.skip")}
+    </button>
+  ) : mine ? (
+    <button
+      type="button"
+      className="btn btn--babel babel-climb-btn"
+      onClick={() =>
+        settled && (multi ? sendBabelAction({ type: "continue" }) : continueAfterScore())
+      }
+      autoFocus
+    >
+      {t("babel.score.next")} ›
+    </button>
+  ) : (
+    <button type="button" className="btn btn--babel" disabled>
+      {t("babel.room.waitingFor", { name: captainName ?? "" })}
+    </button>
+  );
+
+  const cell = (l: Line, which: "points" | "coins") => {
+    const v = l[which];
+    if (!v) return <b className={`babel-score__${which} is-empty`} />;
+    const content =
+      l.kind === "mult" ? (
+        v === 1 ? null : (
+          `×${formatMultiplier(v)}`
+        )
+      ) : (
+        <CountUp
+          to={v}
+          instant={skipped}
+          signed={l.kind === "row" && !(isMobile && which === "coins")}
+        />
+      );
+    return (
+      <b className={`babel-score__${which} ${v < 0 ? "is-minus" : ""}`}>
+        {which === "coins" && content !== null && <Coin />}
+        {content}
+      </b>
+    );
+  };
+
+  const runShown = shown >= steps;
+  const rows = lines.filter((l) => l.kind === "row");
+  const sums = lines.filter((l) => l.kind !== "row");
+  const head = (
+    <li className="babel-score__head" aria-hidden="true">
+      <span />
+      <span>{t("babel.score.tabPoints")}</span>
+      <span>{t("babel.score.tabCoins")}</span>
+    </li>
+  );
+  const renderLine = (l: Line) => {
+    const i = lines.indexOf(l);
+    if (i >= shown) return null;
+    return (
+      <li
+        key={l.key}
+        ref={l.kind === "total" ? totalRef : undefined}
+        className={`babel-row babel-score__line babel-row--${l.kind === "row" ? "line" : l.kind} ${
+          skipped ? "is-instant" : ""
+        }`}
+      >
+        <span className="babel-score__label">
+          {l.card && (
+            <span
+              className={`babel-score__tile babel-score__tile--${CARD_BY_ID[l.card]?.kind ?? "item"}`}
+              aria-hidden="true"
+            >
+              <BabelGlyph id={l.card} />
+            </span>
+          )}
+          <span>
+            {l.label} {l.detail && <small>{l.detail}</small>}
+          </span>
+        </span>
+        {cell(l, "points")}
+        {cell(l, "coins")}
+      </li>
+    );
+  };
+  const run = runShown ? (
+    <div className={`babel-score__run ${skipped ? "is-instant" : ""}`}>
+      <span>{t("babel.score.run")}</span>
+      <b>
+        <CountUp to={runNow} from={runBefore} instant={skipped} />
+      </b>
+    </div>
+  ) : null;
+
+  return (
+    <>
+      <div
+        className="game__container babel-screen babel-screen--v4 babel-screen--floor babel-screen--score"
+        onClick={done ? undefined : skip}
+      >
+        <BabelPanelActions />
+        <BabelTopPurse coins={review ? undefined : purseCoins} />
+        <h1 className="screen-ribbon screen-ribbon--green">
+          {result?.perfect
+            ? t("babel.choice.perfect", { floor })
+            : t("babel.choice.title", { floor })}
+        </h1>
+        <BabelScroll>
+          {/* The jump, over everything */}
+          <div className="babel-choice__head babel-summary__jump">
+            <LevelJump from={floor} to={floor + 1} label={t("babel.floor")} hidePlus />
+          </div>
+          {/* Desktop: what gives what (left) | the floor's total and the
+              run's score (right). Phones: all in one list */}
+          <div className={`babel-score ${isMobile ? "" : "babel-score--split"}`}>
+            <BabelPanel label={t("babel.score.title")} className="babel-score__box">
+              <ul className="babel-summary__rows">
+                {head}
+                {(isMobile ? lines : rows).map(renderLine)}
+              </ul>
+            </BabelPanel>
+            {!isMobile && (
+              <div className="babel-score__side">
+                <BabelPanel label={t("babel.score.totalTitle")} className="babel-score__box">
+                  <ul className="babel-summary__rows">
+                    {head}
+                    {sums.map(renderLine)}
+                  </ul>
+                </BabelPanel>
+                {run}
+              </div>
+            )}
+          </div>
+          {isMobile && run}
+          {!isMobile && <div className="babel-v4-actions">{action}</div>}
+        </BabelScroll>
+      </div>
+      {isMobile && <div className="screen-actions">{action}</div>}
+    </>
+  );
+}
+
+/** A number counting up from `from` to `to` (or straight to it) */
+function CountUp({
+  to,
+  from = 0,
+  instant = false,
+  signed = false,
+}: {
+  to: number;
+  from?: number;
+  instant?: boolean;
+  signed?: boolean;
+}) {
+  const [n, setN] = useState(instant ? to : from);
+  useEffect(() => {
+    if (instant) {
+      setN(to);
+      return;
+    }
+    const start = performance.now();
+    let raf = 0;
+    const tick = (now: number) => {
+      const k = Math.min(1, (now - start) / COUNT_MS);
+      const eased = 1 - Math.pow(1 - k, 3);
+      setN(Math.round(from + (to - from) * eased));
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [to, from, instant]);
+  const text = Math.abs(n).toLocaleString("es-ES");
+  if (n < 0) return <>−{text}</>;
+  return <>{signed ? `+${text}` : text}</>;
+}
+
+/** A few coins fly from one place to another; `done` when the last lands */
+function flyCoins(from: Element | null, to: Element | null, n: number, done: () => void) {
+  if (!from || !to || n <= 0) {
+    done();
+    return;
+  }
+  const a = from.getBoundingClientRect();
+  const b = to.getBoundingClientRect();
+  const x0 = a.left + a.width / 2;
+  const y0 = a.top + a.height / 2;
+  const x1 = b.left + b.width / 2;
+  const y1 = b.top + b.height / 2;
+  let left = n;
+  for (let i = 0; i < n; i++) {
+    const coin = document.createElement("span");
+    coin.className = "babel-fx__coin";
+    coin.style.left = `${x0}px`;
+    coin.style.top = `${y0}px`;
+    document.body.appendChild(coin);
+    const anim = coin.animate(
+      [
+        { transform: "translate(-50%, -50%) scale(0.6)", opacity: 0 },
+        {
+          transform: `translate(calc(-50% + ${(i % 3) * 10 - 10}px), calc(-50% - 1.5rem)) scale(1.1)`,
+          opacity: 1,
+          offset: 0.3,
+        },
+        {
+          transform: `translate(calc(-50% + ${x1 - x0}px), calc(-50% + ${y1 - y0}px)) scale(0.8)`,
+          opacity: 1,
+        },
+      ],
+      { duration: 900, delay: i * 100, easing: "cubic-bezier(0.45, 0, 0.7, 1)", fill: "both" },
+    );
+    anim.onfinish = () => {
+      coin.remove();
+      to.animate?.([{ scale: "1" }, { scale: "1.12" }, { scale: "1" }], { duration: 240 });
+      left -= 1;
+      if (left === 0) done();
+    };
+  }
+}

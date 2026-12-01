@@ -39,6 +39,7 @@ import {
   leaveShop,
   startNextFloor,
   completeFloor,
+  continueAfterScore,
   continueAfterSummary,
   failFloor,
   retryFloor,
@@ -77,6 +78,7 @@ describe("BABEL rooms", () => {
 
   it("the vote has no countdown: the captain closes it only after a while", () => {
     completeFloor({ ...outcome, goal: 40 });
+    continueAfterScore();
     continueAfterSummary();
     const choice = useBabelStore.getState().choice!;
     // A card that goes to the hand (not an instant one, e.g. an extra life)
@@ -126,10 +128,53 @@ describe("BABEL rooms", () => {
     expect(useBabelStore.getState().totalPoints).toBe(90);
   });
 
+  it("Ladrón: a covered word written again on a phone comes back for everyone", () => {
+    useBabelStore.setState({ phase: "floor", stolenWords: ["casa", "saco"] });
+    sendBabelAction({ type: "recover", word: "casa" });
+    expect(useBabelStore.getState().stolenWords).toEqual(["saco"]);
+    // Between floors nothing changes
+    useBabelStore.setState({ phase: "choice" });
+    sendBabelAction({ type: "recover", word: "saco" });
+    expect(useBabelStore.getState().stolenWords).toEqual(["saco"]);
+  });
+
+  it("one-use cards stay in the hand: ×2 lives, crossed out when used", async () => {
+    const { addCard } = await import("./controller");
+    useBabelStore.setState({ cards: [], lives: 0 });
+    addCard("secondLife");
+    addCard("secondLife");
+    let life = useBabelStore.getState().cards.find((c) => c.id === "secondLife");
+    expect(useBabelStore.getState().lives).toBe(2);
+    expect(life).toMatchObject({ count: 2, spent: 0 });
+    failFloor({ ...outcome, points: 10 });
+    life = useBabelStore.getState().cards.find((c) => c.id === "secondLife");
+    expect(life).toMatchObject({ count: 2, spent: 1 });
+    // Tijeras: kept, used with the next pact that can be cut
+    addCard("scissors");
+    addCard("thiefPact");
+    const cards = useBabelStore.getState().cards;
+    expect(cards.find((c) => c.id === "scissors")).toMatchObject({ count: 1, spent: 1 });
+    expect(cards.find((c) => c.id === "thiefPact")?.power).toBe(0.5);
+  });
+
+  it("Apuesta counts floor by floor, from when it was taken", () => {
+    completeFloor({ ...outcome, perfect: true });
+    expect(useBabelStore.getState().results[0].bet).toBe(0);
+    useBabelStore.setState({ cards: [{ id: "bet", upgraded: false }], floor: 2 });
+    completeFloor({ ...outcome, perfect: true });
+    completeFloor({ ...outcome, perfect: false });
+    const [, won, lost] = useBabelStore.getState().results;
+    expect(won.bet).toBe(50); // its 50 points, doubled
+    expect(lost.bet).toBe(-5); // −10 %
+  });
+
   it("a passed floor: its summary, then a vote for everyone", () => {
     completeFloor(outcome);
-    expect(useBabelStore.getState().phase).toBe("summary");
+    // First where the points come from, then the summary
+    expect(useBabelStore.getState().phase).toBe("score");
     sendBabelAction({ type: "continue" }); // the host
+    expect(useBabelStore.getState().phase).toBe("summary");
+    sendBabelAction({ type: "continue" });
     const run = useBabelStore.getState();
     expect(run.phase).toBe("choice");
     expect(run.choice).toHaveLength(3);
@@ -140,6 +185,7 @@ describe("BABEL rooms", () => {
   it("most voted wins; a tie goes to the host's vote", () => {
     useBabelStore.setState({ floor: 4 });
     completeFloor(outcome);
+    continueAfterScore();
     continueAfterSummary();
     const [a, b] = useBabelStore.getState().choice!;
     useBabelStore.getState().patch({ votes: { "2": a, "3": b, "1": b } });
@@ -154,6 +200,7 @@ describe("BABEL rooms", () => {
 
   it("votes arrive as actions; only the captain uses the powers", () => {
     completeFloor(outcome);
+    continueAfterScore();
     continueAfterSummary();
     const [a] = useBabelStore.getState().choice!;
     sendBabelAction({ type: "vote", cardId: a });

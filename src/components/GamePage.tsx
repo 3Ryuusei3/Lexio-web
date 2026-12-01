@@ -8,12 +8,15 @@ import BabelChoice from "./babel/BabelChoice";
 import BabelShop from "./babel/BabelShop";
 import BabelNextFloor from "./babel/BabelNextFloor";
 import BabelFloorSummary from "./babel/BabelFloorSummary";
+import BabelFloorScore from "./babel/BabelFloorScore";
 import BabelSummary from "./babel/BabelSummary";
 import BabelRoomStarting from "./babel/BabelRoomStarting";
 import BabelEvent from "./babel/BabelEvent";
 import BabelLifeUsed from "./babel/BabelLifeUsed";
 import useBabelRoom from "../modes/babel/useBabelRoom";
 import useBabelStore from "../store/useBabelStore";
+import useBabelReview from "../store/useBabelReview";
+import { useResetReview } from "../atoms/BabelReview";
 import ConnectionStatus from "../atoms/ConnectionStatus";
 import { ToastContainer } from "../atoms/Toast";
 
@@ -51,6 +54,21 @@ const GamePage = () => {
   useBabelRoom();
   const babelPhase = useBabelStore((s) => s.phase);
   const isBabelRoom = players === "multi" && gameMode === "babel";
+  // BABEL between floors: a screen already passed, looked at again (this
+  // device only); it closes when the run moves on
+  useResetReview();
+  const reviewView = useBabelReview((s) => s.view);
+  const betweenFloors =
+    gameMode === "babel" &&
+    ((isBabelRoom && mode === "lobby") ||
+      ["choice", "floor", "next", "shop", "event"].includes(mode));
+  const reviewScreen = !betweenFloors ? null : reviewView === "score" ? (
+    <BabelFloorScore review />
+  ) : reviewView === "summary" ? (
+    <BabelFloorSummary review />
+  ) : reviewView === "choice" ? (
+    <BabelChoice review />
+  ) : null;
   const rtRoundId = useRoomRealtimeStore((s) => s.round?.id ?? 0);
   // En multi, cada ronda monta un GameScreen nuevo aunque se salte el lobby
   const gameScreenKey = players === "multi" ? `round-${rtRoundId}` : "single";
@@ -168,7 +186,9 @@ const GamePage = () => {
         <GameLogo large={isScaled} />
       )}
       <div className="container pos-rel">
-        {mode === "start" ? (
+        {reviewScreen ? (
+          reviewScreen
+        ) : mode === "start" ? (
           <GameStart />
         ) : mode === "game" ? (
           <GameScreen key={gameScreenKey} />
@@ -178,6 +198,8 @@ const GamePage = () => {
           // Between floors in a room: the screen comes from the shared run
           babelPhase === "choice" ? (
             <BabelChoice />
+          ) : babelPhase === "score" ? (
+            <BabelFloorScore />
           ) : babelPhase === "summary" ? (
             <BabelFloorSummary />
           ) : babelPhase === "next" ? (
@@ -194,7 +216,7 @@ const GamePage = () => {
         ) : mode === "choice" ? (
           <BabelChoice />
         ) : mode === "floor" ? (
-          <BabelFloorSummary />
+          babelPhase === "score" ? <BabelFloorScore /> : <BabelFloorSummary />
         ) : mode === "next" ? (
           <BabelNextFloor />
         ) : mode === "shop" ? (

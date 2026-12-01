@@ -8,6 +8,8 @@ interface Props {
   /** Pick mode (exorcist / blacksmith): only these cards, clickable */
   selectable?: string[];
   onSelect?: (cardId: string) => void;
+  /** The one chosen (it still needs confirming) */
+  selectedId?: string | null;
   /** Two columns: advantages | pacts */
   split?: boolean;
   /** Card just picked: tagged NUEVA */
@@ -18,6 +20,7 @@ interface Props {
 export default function BabelOwnedCards({
   selectable,
   onSelect,
+  selectedId = null,
   split = false,
   newCardId,
 }: Props) {
@@ -37,8 +40,11 @@ export default function BabelOwnedCards({
           cardId={c.id}
           upgraded={c.upgraded}
           power={c.power}
+          count={c.count}
+          spent={c.spent}
           variant="row"
           badge={c.id === newCardId ? t("babel.new") : undefined}
+          selected={selectedId === c.id}
           onClick={onSelect ? () => onSelect(c.id) : undefined}
         />
       ))}

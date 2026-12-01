@@ -6,7 +6,7 @@
 import i18n from "i18next";
 
 import useGameStore from "../../store/useGameStore";
-import useBabelStore, { INITIAL_RUN } from "../../store/useBabelStore";
+import useBabelStore, { INITIAL_RUN, type BabelFx } from "../../store/useBabelStore";
 import { insertRunScore } from "../../services/runScores";
 import { finishRoundToLobby, finishRoundToLost, withRetry } from "../../services/multiplayer";
 import { roomRealtime, useRoomRealtimeStore } from "../../realtime/roomRealtime";
@@ -19,6 +19,7 @@ import {
   conflictsWith,
   drawCard,
   drawChoice,
+  isInstant,
   type OwnedCard,
 } from "./cards";
 import { randomBossId, type BossId } from "./bosses";
@@ -36,6 +37,7 @@ import {
 } from "./floors";
 import {
   computeScore,
+  floorBet,
   floorCoins,
   floorTimeBonus,
   generateShop,
@@ -43,6 +45,7 @@ import {
   interestCoins,
   openChest,
   rerollPrice,
+  type FloorPointsFrom,
   type FloorResult,
 } from "./economy";
 
@@ -99,6 +102,10 @@ const prepareFloor = (floor: number, fresh = true) => {
     carriedSeconds: 0,
     floorBonus: 0,
     floorPoints: 0,
+    floorPointsBy: {},
+    stolenWords: [],
+    fx: [],
+    liveCoins: 0,
     bossHeal: 0,
     floorErrors: 0,
     freezeShiftMs: 0,
@@ -186,6 +193,23 @@ export const prepareBabelRoomRun = () => {
   prepareFloor(1);
 };
 
+/** Ladrón: a covered word written again (host / solo; phones ask) */
+export const recoverStolenWord = (word: string) => {
+  const run = useBabelStore.getState();
+  if (!run.stolenWords.includes(word)) return;
+  run.patch({ stolenWords: run.stolenWords.filter((w) => w !== word) });
+};
+
+/** Something to show flying on every screen (host / solo) */
+const FX_KEPT = 8;
+let fxSeq = 0;
+export const pushFx = (items: Omit<BabelFx, "id">[]) => {
+  if (items.length === 0) return;
+  const run = useBabelStore.getState();
+  const fresh = items.map((it) => ({ ...it, id: Date.now() * 100 + (fxSeq++ % 100) }));
+  run.patch({ fx: [...run.fx, ...fresh].slice(-FX_KEPT) });
+};
+
 export interface FloorOutcome {
   /** The floor's words (found or not), for the summary */
   words: Word[];
@@ -199,6 +223,8 @@ export interface FloorOutcome {
   goal?: number;
   /** Words of 6+ letters found (Cosecha) */
   longWordsFound?: number;
+  /** Where the points came from (letters, each card) */
+  pointsFrom?: FloorPointsFrom;
 }
 
 const recordFloor = (o: FloorOutcome, passed: boolean): FloorResult => {
@@ -207,6 +233,7 @@ const recordFloor = (o: FloorOutcome, passed: boolean): FloorResult => {
   const e = effects();
   const isBoss = run.floor >= BOSS_FLOOR;
   const coins = passed ? floorCoins(o, e) : 0;
+  const errorsAfter = run.errors + o.errors;
   const result: FloorResult = {
     floor: run.floor,
     points: o.points,
@@ -217,7 +244,20 @@ const recordFloor = (o: FloorOutcome, passed: boolean): FloorResult => {
     boss: isBoss && passed,
     coins,
     goal: o.goal,
+    longWordsFound: o.longWordsFound ?? 0,
+    pointsFrom: o.pointsFrom,
+    // Apuesta: from the floor it was taken on (passed floors only)
+    bet: passed && e.perfectBet ? floorBet(o.points, o.perfect) : 0,
   };
+  // The run's score before and after this floor (its score screen; kept,
+  // so looking at it again later shows the same)
+  result.scoreBefore = computeScore(run.results, run.coins, e, run.errors).total;
+  result.scoreAfter = computeScore(
+    [...run.results, result],
+    run.coins + coins,
+    e,
+    errorsAfter,
+  ).total;
   // The seconds left also count (shown on the floor's summary)
   const timeBonus = passed ? floorTimeBonus({ timeLeft: o.timeLeft, boss: isBoss }) : 0;
   game.setTotalPoints((p) => p + o.points + timeBonus);
@@ -231,6 +271,9 @@ const recordFloor = (o: FloorOutcome, passed: boolean): FloorResult => {
     errors: run.errors + o.errors,
     carriedSeconds: passed ? Math.floor(o.timeLeft * e.carryOverShare) : 0,
     totalPoints: run.totalPoints + o.points + timeBonus,
+    stolenWords: [],
+    fx: [],
+    liveCoins: 0,
   });
   return result;
 };
@@ -244,8 +287,9 @@ export const completeFloor = (o: FloorOutcome) => {
     finishRun(true);
     return;
   }
-  // First what the floor was (summary), then the card, then what comes
-  run.patch({ notice: null, phase: "summary" });
+  // First where the points came from (score), what the floor was
+  // (summary), then the card, then what comes
+  run.patch({ notice: null, phase: "score" });
   if (isRoomRun()) {
     useGameStore.getState().setMode("lobby");
     endRoomRound();
@@ -257,12 +301,15 @@ export const completeFloor = (o: FloorOutcome) => {
 /** Summary → the card choice (rooms: everyone votes, see closeVote) */
 const openChoice = () => {
   const run = useBabelStore.getState();
+  const choice = drawChoice(run.cards, Math.random, {
+    amulet: run.amuletPending,
+    // Eco / Tijeras need a card after them: not in the last choice
+    allowInstantNext: run.floor < BOSS_FLOOR - 1,
+  });
   run.patch({
-    choice: drawChoice(run.cards, Math.random, {
-      amulet: run.amuletPending,
-      // Eco / Tijeras need a card after them: not in the last choice
-      allowInstantNext: run.floor < BOSS_FLOOR - 1,
-    }),
+    choice,
+    lastChoice: choice,
+    lastPicked: [],
     amuletPending: false,
     phase: "choice",
   });
@@ -321,7 +368,13 @@ export const failFloor = (o: FloorOutcome) => {
   // Sin red: the extra lives don't work
   if (run.lives > 0 && !effects().noLives) {
     // A screen first ("¡vida extra!"), then the same floor again
-    run.patch({ lives: run.lives - 1, phase: "life", notice: null });
+    run.patch({
+      lives: run.lives - 1,
+      // The lives of Segunda vida go first (the card shows them used)
+      cards: spendInstant(run.cards, "secondLife"),
+      phase: "life",
+      notice: null,
+    });
     if (isRoomRun()) {
       useGameStore.getState().setMode("lobby");
       endRoomRound();
@@ -350,18 +403,23 @@ export const addCard = (cardId: string) => {
   const card = CARD_BY_ID[cardId];
   if (!card) return;
   if (card.instant === "echo") {
-    run.patch({ echoPending: true });
+    run.patch({ echoPending: true, cards: keepInstant(run.cards, cardId, 1, run.floor) });
     return;
   }
   if (card.instant === "scissors") {
-    run.patch({ scissorsPending: true });
+    run.patch({ scissorsPending: true, cards: keepInstant(run.cards, cardId, 1, run.floor) });
     return;
   }
   const echo = run.echoPending && card.kind === "advantage" && !!card.scalable;
   const scissors = run.scissorsPending && card.kind === "pact" && !!card.scalable;
+  // Eco / Tijeras used: they stay in the hand, crossed out
+  const used = (cards: OwnedCard[]) =>
+    spendInstant(spendInstant(cards, echo ? "echo" : ""), scissors ? "scissors" : "");
   if (card.instant === "extraLife") {
+    const n = echo ? 2 : 1;
     run.patch({
-      lives: run.lives + (echo ? 2 : 1),
+      lives: run.lives + n,
+      cards: used(keepInstant(run.cards, cardId, n, run.floor)),
       ...(echo ? { echoPending: false } : {}),
     });
     return;
@@ -375,11 +433,23 @@ export const addCard = (cardId: string) => {
     ...(echo ? { power: 2 } : scissors ? { power: 0.5 } : {}),
   };
   run.patch({
-    cards: [...run.cards, owned],
+    cards: [...used(useBabelStore.getState().cards), owned],
     ...(echo ? { echoPending: false } : {}),
     ...(scissors ? { scissorsPending: false } : {}),
   });
 };
+
+/** A one-use card in the hand: one more of it (Segunda vida ×2…) */
+const keepInstant = (cards: OwnedCard[], id: string, n: number, floor: number): OwnedCard[] =>
+  cards.some((c) => c.id === id)
+    ? cards.map((c) => (c.id === id ? { ...c, count: (c.count ?? 1) + n } : c))
+    : [...cards, { id, upgraded: false, since: floor, count: n, spent: 0 }];
+
+/** A one-use card used once (it stays, crossed out when all are used) */
+const spendInstant = (cards: OwnedCard[], id: string): OwnedCard[] =>
+  cards.map((c) =>
+    c.id === id && (c.spent ?? 0) < (c.count ?? 1) ? { ...c, spent: (c.spent ?? 0) + 1 } : c,
+  );
 
 /** How a card would come if picked now: ×2 (Eco), ½ (Tijeras) or as is */
 export const pendingPower = (cardId: string): number => {
@@ -439,6 +509,7 @@ export const chooseCard = (cardId: string) => {
   const card = CARD_BY_ID[cardId];
   if (!card || !run.choice?.includes(cardId)) return;
   addCard(cardId);
+  useBabelStore.getState().patch({ lastPicked: [...run.lastPicked, cardId] });
   const after = useBabelStore.getState();
   // Comodín: a second card from the same choice
   if (after.wildcardPending && (after.choice?.length ?? 0) > 1) {
@@ -491,6 +562,13 @@ export const roomVoters = () => {
 };
 
 /** From the floor summary: the card choice */
+/** Score screen → the floor's summary */
+export const continueAfterScore = () => {
+  const run = useBabelStore.getState();
+  if (run.phase !== "score") return;
+  run.patch({ phase: "summary" });
+};
+
 export const continueAfterSummary = () => {
   const after = useBabelStore.getState();
   if (after.phase !== "summary") return;
@@ -630,6 +708,7 @@ export const resolvePick = (cardId: string): string | null => {
       openNext();
     }
   } else if (run.pendingPick === "swap") {
+    if (isInstant(cardId)) return null;
     const kind = CARD_BY_ID[cardId]?.kind ?? "advantage";
     const rest = run.cards.filter((c) => c.id !== cardId);
     // Something new, of the same kind, that clashes with nothing you keep
@@ -757,6 +836,10 @@ const handleAction = (from: number, action: BabelAction) => {
     case "wrong":
       if (run.phase === "floor") wrongWordHandler?.();
       return;
+    // Ladrón: anyone who writes a covered word gets it back
+    case "recover":
+      if (run.phase === "floor") recoverStolenWord(action.word);
+      return;
     // The cards' powers: only the captain
     case "freeze":
       if (isCaptain && run.phase === "floor") floorApi?.freeze();
@@ -775,6 +858,7 @@ const handleAction = (from: number, action: BabelAction) => {
       if (!steer) return;
       if (run.phase === "life") retryFloor();
       else if (run.phase === "next") startNextFloor();
+      else if (run.phase === "score") continueAfterScore();
       else continueAfterSummary();
       return;
     case "event":

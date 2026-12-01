@@ -182,7 +182,29 @@
   "howToPlay": {
     "title": "HOW TO PLAY?",
     "ready": "LET'S PLAY!",
-    "startNow": "START NOW!"
+    "startNow": "START NOW!",
+    "babel": {
+      "title": "HOW DO YOU PLAY BABEL?",
+      "tower": "CLIMB THE 10 FLOORS OF THE TOWER. EACH FLOOR IS A LEVEL WITH ITS POINTS GOAL AND ITS TIME, AND EACH ONE IS HARDER",
+      "goal": "REACH THE GOAL TO CLIMB. YOU CAN CLIMB AS SOON AS YOU GET THERE OR KEEP LOOKING: TIME LEFT AND EXTRA WORDS ALSO GIVE POINTS AND COINS",
+      "points": "POINTS",
+      "climb": "CLIMB",
+      "cards": "PASS A FLOOR AND PICK A CARD. ADVANTAGES HELP YOU FOR THE REST OF THE CLIMB; PACTS MAKE IT HARDER, BUT MULTIPLY YOUR POINTS",
+      "cardsRoom": "IN A ROOM, CARDS ARE VOTED AND THE CAPTAIN USES THE POWERS",
+      "coins": "EARN COINS AND SPEND THEM AT THE SHOP, AFTER FLOORS 3 AND 9. AFTER 6 THERE'S AN EVENT WITH A REWARD TO CHOOSE",
+      "shop": "SHOP",
+      "event": "EVENT",
+      "lives": "MISS THE GOAL AND THE CLIMB IS OVER… UNLESS YOU HAVE AN EXTRA LIFE: THEN YOU PLAY THE FLOOR AGAIN",
+      "boss": "ON FLOOR 10 THE BOSS AWAITS, WITH ITS OWN RULES: TAKE ITS LIFE DOWN TO ZERO",
+      "score": "YOUR SCORE: WORDS + TIME + COINS, × YOUR PACTS"
+    },
+    "daily": {
+      "title": "HOW DOES THE DAILY CHALLENGE WORK?",
+      "word": "EVERY DAY THERE'S A NEW CHALLENGE: ONE WORD, THE SAME FOR EVERYONE",
+      "round": "ONE ROUND ONLY: FIND ALL THE WORDS YOU CAN BEFORE TIME RUNS OUT. EACH ONE ADDS POINTS",
+      "challenges": "THE CHALLENGE COMES WITH ITS OWN DIFFICULTY AND ITS CHALLENGES OF THE DAY",
+      "ranking": "FIND THEM ALL TO COMPLETE IT AND COMPARE YOUR SCORE IN THE DAY'S RANKING. TOMORROW, ANOTHER ONE"
+    }
   },
   "topScores": {
     "title": "TOP SCORES",
@@ -561,7 +583,17 @@
       "paid": "PAID: NOW PICK THE CARD",
       "jackpotWon": "SLOT MACHINE: +{{n}} COINS!",
       "jackpotNone": "SLOT MACHINE: NOTHING THIS TIME…",
-      "pickTitle": "PICK WHAT TO BUY"
+      "pickTitle": "PICK WHAT TO BUY",
+      "buyIt": "BUY {{item}}",
+      "cancel": "CANCEL",
+      "voteIt": "VOTE {{item}}",
+      "unvote": "TAKE MY VOTE BACK",
+      "tapToVote": "TAP WHAT YOU WOULD BUY",
+      "removeIt": "REMOVE {{card}}",
+      "swapIt": "SWAP {{card}}",
+      "bossIt": "PICK {{boss}}",
+      "tapOne": "TAP AN OPTION",
+      "vote": "VOTE"
     },
     "bosses": {
       "title": "FINAL BOSS",
@@ -690,11 +722,13 @@
       },
       "againstClock": {
         "name": "AGAINST THE CLOCK",
-        "desc": "−15 S ON EVERY FLOOR"
+        "desc": "−15 S ON EVERY FLOOR",
+        "descHalf": "−8 S ON EVERY FLOOR"
       },
       "greed": {
         "name": "GREED",
-        "desc": "GOAL +10 %, BUT COINS ×1.5"
+        "desc": "GOAL +10 %, BUT COINS ×1.5",
+        "descHalf": "GOAL +5 %, BUT COINS ×1.5"
       },
       "blind": {
         "name": "BLIND",
@@ -714,7 +748,8 @@
       },
       "glass": {
         "name": "GLASS",
-        "desc": "EVERY WRONG WORD TAKES 2 S"
+        "desc": "EVERY WRONG WORD TAKES 2 S",
+        "descHalf": "EVERY WRONG WORD TAKES 1 S"
       },
       "longTongue": {
         "name": "LONG TONGUE",
@@ -722,7 +757,7 @@
       },
       "bet": {
         "name": "BET",
-        "desc": "PERFECT FLOOR: +50 % OF ITS POINTS. OTHERWISE −10 %"
+        "desc": "PERFECT FLOOR: ITS POINTS DOUBLE. OTHERWISE −10 %"
       },
       "forger": {
         "name": "FORGER",
@@ -730,7 +765,8 @@
       },
       "hurry": {
         "name": "HURRY",
-        "desc": "FLOORS LAST 20 % LESS"
+        "desc": "FLOORS LAST 20 % LESS",
+        "descHalf": "FLOORS LAST 10 % LESS"
       },
       "purist": {
         "name": "PURIST",
@@ -765,11 +801,13 @@
       },
       "pricey": {
         "name": "PRICEY SHOP",
-        "desc": "EVERYTHING IN THE SHOP COSTS DOUBLE"
+        "desc": "EVERYTHING IN THE SHOP COSTS DOUBLE",
+        "descHalf": "EVERYTHING IN THE SHOP COSTS 50 % MORE"
       },
       "fatigue": {
         "name": "FATIGUE",
-        "desc": "EACH FLOOR LASTS 3 S LESS THAN THE ONE BEFORE"
+        "desc": "EACH FLOOR LASTS 3 S LESS THAN THE ONE BEFORE",
+        "descHalf": "EACH FLOOR LASTS 1.5 S LESS THAN THE ONE BEFORE"
       },
       "combo": {
         "name": "COMBO",
@@ -800,15 +838,18 @@
       },
       "thiefPact": {
         "name": "THIEF",
-        "desc": "EVERY 20 S A FOUND WORD IS COVERED AGAIN (TYPE IT AGAIN)"
+        "desc": "EVERY 20 S A FOUND WORD IS COVERED AGAIN (TYPE IT AGAIN)",
+        "descHalf": "EVERY 40 S A FOUND WORD IS COVERED AGAIN (TYPE IT AGAIN)"
       },
       "whirlPact": {
         "name": "WHIRL",
-        "desc": "THE LETTERS SHUFFLE BY THEMSELVES EVERY 6 S"
+        "desc": "THE LETTERS SHUFFLE BY THEMSELVES EVERY 6 S",
+        "descHalf": "THE LETTERS SHUFFLE BY THEMSELVES EVERY 12 S"
       },
       "mortgage": {
         "name": "MORTGAGE",
-        "desc": "+15 COINS NOW, BUT −3 WHEN EACH FLOOR STARTS"
+        "desc": "+15 COINS NOW, BUT −3 WHEN EACH FLOOR STARTS",
+        "descHalf": "+15 COINS NOW, BUT −2 WHEN EACH FLOOR STARTS"
       },
       "noLives": {
         "name": "BROKEN HEART",
@@ -846,7 +887,11 @@
       "points": "POINTS",
       "time_short": "TIME",
       "thenEvent": "THEN, EVENT",
-      "pointsNote": "{{letters}} + {{time}} FOR TIME"
+      "pointsNote": "{{letters}} + {{time}} FOR TIME",
+      "nextShop": "NEXT: SHOP",
+      "nextEvent": "NEXT: EVENT",
+      "thenFloor": "THEN, FLOOR {{floor}}",
+      "thenBoss": "THEN, THE BOSS"
     },
     "new": "NEW",
     "effects": {
@@ -896,7 +941,10 @@
       "votesSoFar_other": "{{count}} VOTES · WAITING FOR THE REST…",
       "shopVoteHint": "TAP WHAT YOU WOULD BUY: THE CAPTAIN SEES YOUR VOTES",
       "wants_one": "{{count}} WANTS IT",
-      "wants_other": "{{count}} WANT IT"
+      "wants_other": "{{count}} WANT IT",
+      "voteFor": "VOTE {{card}}",
+      "votedFor": "YOU VOTED {{card}}",
+      "players": "PLAYERS ({{n}})"
     },
     "owned": {
       "advantages": "ADVANTAGES",
@@ -907,7 +955,8 @@
     "stops": {
       "shop": "SHOP",
       "event": "EVENT",
-      "visited": "VISITED"
+      "visited": "VISITED",
+      "closed": "CLOSED (PURIST)"
     },
     "life": {
       "title": "EXTRA LIFE!",
@@ -985,7 +1034,14 @@
       "echoPending": "ECHO: THE ADVANTAGE YOU PICK COUNTS DOUBLE",
       "scissorsPending": "SCISSORS: THE PACT YOU PICK PUNISHES HALF",
       "wildcardPending": "WILDCARD: YOU KEEP TWO CARDS",
-      "wildcardSecond": "WILDCARD: PICK THE SECOND ONE"
+      "wildcardSecond": "WILDCARD: PICK THE SECOND ONE",
+      "noCut": "NO SCISSORS",
+      "noDouble": "NO ECHO",
+      "scissorsTitle": "SCISSORS",
+      "scissorsCut": "THIS IS HOW IT WOULD BE: HALF THE PUNISHMENT, THE SAME MULTIPLIER. THE SCISSORS ARE USED UP.",
+      "scissorsNoCut": "THE SCISSORS CAN'T CUT THIS PACT: YOU WOULD TAKE IT WHOLE AND KEEP THE SCISSORS FOR ANOTHER ONE.",
+      "accept": "ACCEPT",
+      "change": "CHANGE"
     },
     "bossFinish": "CONQUER BABEL",
     "bossBeatenHint": "BOSS BEATEN! KEEP WRITING FOR MORE POINTS · EMPTY ENTER TO FINISH",
@@ -1001,6 +1057,38 @@
       "startBoss": "FACE THE BOSS",
       "toChoice": "PICK A CARD",
       "umbrella": "UMBRELLA: NO CHALLENGES"
+    },
+    "score": {
+      "title": "FLOOR POINTS AND COINS",
+      "words": "WORDS",
+      "wordsDetail": "{{n}} FOUND",
+      "time": "TIME LEFT",
+      "perfect": "PERFECT FLOOR",
+      "betWon": "WON! ×2",
+      "betLost": "LOST · −10 %",
+      "subtotal": "SUBTOTAL",
+      "floorTotal": "FLOOR {{floor}}",
+      "coinsTitle": "COINS",
+      "coinsBeyond": "EXTRA WORDS",
+      "coinsBeyondDetail": "1 PER 2",
+      "coinsWon": "COINS EARNED",
+      "noCoins": "NONE THIS TIME",
+      "run": "YOUR SCORE SO FAR",
+      "skip": "SKIP",
+      "next": "SEE SUMMARY",
+      "tabPoints": "POINTS",
+      "tabCoins": "COINS",
+      "multipliers": "MULTIPLIERS",
+      "coinsMult": "COINS ×{{x}}",
+      "totalTitle": "FLOOR TOTAL",
+      "climb": "CLIMBING"
+    },
+    "used": "USED",
+    "review": {
+      "back": "SEE THE PREVIOUS SCREEN",
+      "return": "BACK",
+      "picked": "PICKED",
+      "choiceTitle": "THE CARDS OF FLOOR {{floor}}"
     }
   },
   "modes": {
@@ -1032,7 +1120,7 @@
     "changeMode": "CHANGE MODE",
     "explain": {
       "infinite": "EVERY LEVEL HAS A POINTS GOAL: REACH IT AND YOU CLIMB; MISS IT AND IT'S OVER. THE HIGHER, THE MORE CHALLENGES AND THE LESS TIME.",
-      "babel": "10 FLOORS, EACH HARDER. PASS ONE AND PICK A CARD; AFTER 5 AND 9 THERE'S A SHOP, AND THE BOSS WAITS ON 10.",
+      "babel": "10 FLOORS, EACH HARDER. PASS ONE AND PICK A CARD; AFTER 3 AND 9 THERE'S A SHOP, AFTER 6 AN EVENT, AND THE BOSS WAITS ON 10.",
       "daily": "ONE ROUND WITH THE WORD OF THE DAY, THE SAME FOR EVERYONE. FIND ALL YOU CAN AND COMPARE YOUR SCORE."
     },
     "explainRoom": {

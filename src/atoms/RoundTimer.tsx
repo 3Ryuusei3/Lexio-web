@@ -54,6 +54,7 @@ export default function RoundTimer({
 
   return (
     <div
+      data-fx-target="clock"
       className={`round-timer round-timer--${tone} ${urgent ? "round-timer--urgent" : ""} ${frozen ? "round-timer--frozen" : ""} ${onClick ? "round-timer--button" : ""}`}
       role={onClick ? "button" : "timer"}
       aria-label={
