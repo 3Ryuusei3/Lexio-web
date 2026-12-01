@@ -35,8 +35,10 @@ import { resetProgress } from "../../hooks/useRoomSync";
 import { showToast } from "../../atoms/Toast";
 import {
   BOSS_BONUS,
+  CLIMB_MULTIPLIER,
   COIN_VALUE,
   PERFECT_BONUS,
+  floorsPassed,
 } from "../../modes/babel/economy";
 import BabelScroll from "../../atoms/BabelScroll";
 import { primeMobileKeyboard } from "../../utils/mobileKeyboard";
@@ -76,6 +78,7 @@ export default function BabelSummary() {
   const reached = won ? BOSS_FLOOR : floor;
   useBabelSound(won ? winSound : gameOverSound);
   const pacts = cards.filter((c) => CARD_BY_ID[c.id]?.kind === "pact");
+  const climbed = floorsPassed(results);
 
   const perfectCount = results.filter((r) => r.perfect).length;
   const timeLeft = results
@@ -186,11 +189,17 @@ export default function BabelSummary() {
         {score.multiplier !== 1 && (
           <li className="babel-row babel-row--mult">
             <span>
-              {pacts.length > 0
-                ? t("babel.stats.pacts")
-                : t("babel.summary.multiplier")}{" "}
+              {t("babel.summary.multiplier")}{" "}
               <small>
                 {[
+                  ...(climbed
+                    ? [
+                        t("babel.score.climbMult", {
+                          n: climbed,
+                          x: formatMultiplier(climbed * CLIMB_MULTIPLIER),
+                        }),
+                      ]
+                    : []),
                   ...pacts.map(
                     (p) =>
                       `${t(`babel.cards.${p.id}.name`)} ×${formatMultiplier(cardMultiplier(p))}`,

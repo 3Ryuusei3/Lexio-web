@@ -104,31 +104,22 @@ export default function DailyChallengeInfo({ challenge, alreadyPlayed }: Props) 
           </div>
         ))}
       </dl>
-      <div className="daily-info-panel__challenges">
-        <span className="daily-info-panel__subtitle">
-          {t("dailyChallenge.info.challenges")}
-        </span>
-        {challenge && mechanics.length === 0 && (
-          <span className="daily-info-panel__none">
-            {t("dailyChallenge.info.noChallenges")}
-          </span>
-        )}
-        {mechanics.length > 0 && (
-          <ul className="daily-info-panel__list">
-            {mechanics.map((key) => (
-              <li key={key}>
-                <span className={`mechanic-chip mechanic-chip--${key}`}>
-                  {t(`mechanicChips.${key}.long`)}
-                </span>
-                <span className="daily-info-panel__desc">
-                  {t(`dailyChallenge.info.desc.${key}`)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-        {!challenge && <span className="daily-info-panel__none">{dash}</span>}
-      </div>
+      {/* Today's challenges: just their chips, in a row */}
+      {challenge && (
+        <div className="daily-info-panel__chips">
+          {mechanics.length === 0 ? (
+            <span className="daily-info-panel__none">
+              {t("dailyChallenge.info.noChallenges")}
+            </span>
+          ) : (
+            mechanics.map((key) => (
+              <span key={key} className={`mechanic-chip mechanic-chip--${key}`}>
+                {t(`mechanicChips.${key}.long`)}
+              </span>
+            ))
+          )}
+        </div>
+      )}
       <span className="babel-next-panel__tag daily-info-panel__tag">
         {alreadyPlayed
           ? t("dailyChallenge.info.played")

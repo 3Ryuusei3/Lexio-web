@@ -989,6 +989,7 @@ main {
 }
 
 .selectedWord {
+  position: relative;
   display: flex;
   justify-content: center;
   gap: 0.5rem;
@@ -996,6 +997,53 @@ main {
   -webkit-user-select: none;
   -moz-user-select: none;
   -ms-user-select: none;
+}
+
+// Shuffle: a gust of wind over the tiles (streaks that draw themselves
+// left to right and fade, see SelectedWord)
+.wind-gust {
+  position: absolute;
+  top: -14%;
+  bottom: -14%;
+  z-index: 3;
+  pointer-events: none;
+
+  svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  path {
+    fill: none;
+    stroke: var(--clr-cream);
+    stroke-width: 4;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 42 200;
+    stroke-dashoffset: 42;
+    opacity: 0;
+    animation: wind-streak 0.7s cubic-bezier(0.3, 0, 0.4, 1) forwards;
+  }
+  .wind-gust__ink {
+    stroke: var(--clr-ink);
+    stroke-width: 8;
+  }
+}
+@keyframes wind-streak {
+  0% {
+    stroke-dashoffset: 42;
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.95;
+  }
+  75% {
+    opacity: 0.85;
+  }
+  100% {
+    stroke-dashoffset: -100;
+    opacity: 0;
+  }
 }
 
 .selectedLetter {
@@ -7003,10 +7051,15 @@ html:not(.mobile) main:has(.game__container--home) {
 .mobile .install-modal .install-modal__intro {
   font-size: 0.8125rem;
 }
-// Phones: "Cómo jugar · Ranking · Descargar" in one row
+// Phones: "Cómo jugar a…" in its own row, then "Ranking · Descargar"
 .mobile .game__container--home .secondary-actions {
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   gap: 0.375rem;
+
+  .secondary-actions__break {
+    flex: 0 0 100%;
+    height: 0;
+  }
 
   .btn {
     padding-inline: 0.625rem;
@@ -7137,7 +7190,7 @@ html:not(.mobile) .selectedLetter {
   color: var(--clr-muted);
 }
 // Daily challenge menu: today's challenge like BABEL's next floor (pill on
-// top, the numbers in cells, then its challenges explained)
+// top, the numbers in cells, then its challenges' chips)
 .babel-panel.daily-info-panel {
   width: 100%;
   margin-top: 0.75rem;
@@ -7180,51 +7233,15 @@ html:not(.mobile) .selectedLetter {
   .babel-next-panel__cell.is-words dd {
     color: var(--clr-still);
   }
-  &__challenges {
+  &__chips {
     display: flex;
-    flex-direction: column;
-    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
     gap: 0.375rem;
-    width: 100%;
-  }
-  &__subtitle {
-    font-size: 0.6875rem;
-    letter-spacing: 0.04em;
-    color: var(--clr-muted);
   }
   &__none {
     font-size: 0.875rem;
-    color: var(--clr-cream);
-  }
-  &__list {
-    display: flex;
-    flex-direction: column;
-    gap: 0.375rem;
-    width: 100%;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-
-    li {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      min-width: 0;
-      padding: 0.3125rem 0.5rem;
-      text-align: left;
-      background: var(--clr-bg-primary-dim);
-      border: 0.125rem solid var(--clr-ink);
-      border-radius: 0.75rem;
-    }
-    .mechanic-chip {
-      flex: 0 0 auto;
-    }
-  }
-  &__desc {
-    min-width: 0;
-    font-size: 0.75rem;
-    line-height: 1.2;
-    color: var(--clr-cream);
+    color: var(--clr-muted);
   }
   &__tag.babel-next-panel__tag {
     background: var(--clr-still);
@@ -7272,26 +7289,17 @@ html:not(.mobile) .daily-info-panel {
       }
     }
   }
-  &__subtitle {
-    font-size: 0.8125rem;
-  }
   &__none {
-    font-size: 1.0625rem;
-  }
-  &__list li {
-    padding: 0.4375rem 0.625rem;
+    font-size: 1rem;
   }
   .mechanic-chip {
-    font-size: 0.875rem;
-  }
-  &__desc {
     font-size: 0.875rem;
   }
   &__tag.babel-next-panel__tag {
     font-size: 0.8125rem;
   }
 }
-// Phones: the long chip names too (one challenge per row), the tag shown
+// Phones: smaller chips, the tag shown
 .mobile .daily-info-panel {
   .mechanic-chip {
     padding: 0.1875rem 0.5rem;

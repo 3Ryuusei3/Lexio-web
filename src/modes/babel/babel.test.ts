@@ -20,6 +20,7 @@ import {
 import { bossPhase, BOSSES } from "./bosses";
 import {
   computeScore,
+  runMultiplier,
   floorCoins,
   generateShop,
   openChest,
@@ -273,9 +274,13 @@ describe("economy", () => {
     expect(s.boss).toBe(200 + 30 * 2);
     expect(s.coins).toBe(20);
     expect(s.subtotal).toBe(510);
-    expect(s.total).toBe(Math.round(510 * 1.1));
+    // Two floors passed: ×1,1 (+0,05 each)
+    expect(s.total).toBe(Math.round(510 * 1.1 * 1.1));
     const withErrors = computeScore(floors, 4, BASE_EFFECTS, 2);
-    expect(withErrors.total).toBe(510);
+    expect(withErrors.total).toBe(561);
+    // A failed floor (repeated with a life) doesn't add to it
+    const failed = { ...floors[0], passed: false, timeLeft: 0 };
+    expect(runMultiplier([failed, ...floors], BASE_EFFECTS)).toBe(1.1);
   });
 });
 

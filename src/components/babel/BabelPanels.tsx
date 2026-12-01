@@ -5,7 +5,12 @@ import BabelPanel from "../../atoms/BabelPanel";
 import { BossInfoButton } from "../../atoms/BabelBossInfo";
 import StatBox from "../../atoms/StatBox";
 import { formatMultiplier } from "../../atoms/BabelCard";
-import { PERFECT_BONUS, floorTimeBonus, runPoints } from "../../modes/babel/economy";
+import {
+  PERFECT_BONUS,
+  floorTimeBonus,
+  runMultiplier,
+  runPoints,
+} from "../../modes/babel/economy";
 import { BabelMini } from "../../atoms/BabelCard";
 import { BabelCardsModal, Coin, HeartIcon } from "../../atoms/BabelFloorBar";
 import useBabelStore from "../../store/useBabelStore";
@@ -238,9 +243,9 @@ export function BabelRunStats() {
   const timeBonus = result ? floorTimeBonus(result) : 0;
   if (!result) return null;
   // The same numbers as the floor's score screen: the floor's points with the
-  // pacts (its yellow row) and the run's points so far (every floor × the
+  // multiplier (its yellow row) and the run's points so far (every floor × the
   // pacts, «TU PUNTUACIÓN ACTUAL»; after the first floor, the same number)
-  const mult = effects.scoreMultiplier;
+  const mult = runMultiplier(results, effects);
   const floorPoints = Math.round(
     (result.points + timeBonus + (result.perfect ? PERFECT_BONUS : 0) + (result.bet ?? 0)) * mult,
   );

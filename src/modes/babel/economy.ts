@@ -38,6 +38,8 @@ export interface FloorResult {
   /** The run's score (coins and pacts in) before and after this floor */
   scoreBefore?: number;
   scoreAfter?: number;
+  /** Floor passed (a failed one that a life repeats is also recorded) */
+  passed?: boolean;
 }
 
 /** A floor's word points, split: the letters alone, what each card adds
@@ -282,6 +284,16 @@ export const BOSS_BONUS = 200;
 export const BOSS_TIME_BONUS_PER_SECOND = 2;
 export const COIN_VALUE = 5;
 export const NO_ERRORS_BONUS = 1.1;
+/** Every floor passed adds this much to the run's multiplier */
+export const CLIMB_MULTIPLIER = 0.05;
+
+/** Floors passed (older results without the flag: those with time left) */
+export const floorsPassed = (floors: FloorResult[]) =>
+  floors.filter((f) => f.passed ?? f.timeLeft > 0).length;
+
+/** The run's points multiplier: the pacts' plus ×0,05 per floor passed */
+export const runMultiplier = (floors: FloorResult[], e: BabelEffects) =>
+  Math.round((e.scoreMultiplier + CLIMB_MULTIPLIER * floorsPassed(floors)) * 100) / 100;
 
 /** Points for the seconds left on a floor passed (the boss's count apart) */
 export const floorTimeBonus = (r: Pick<FloorResult, "timeLeft" | "boss">) =>
@@ -302,7 +314,7 @@ export interface ScoreBreakdown {
 
 /**
  * The run's points so far, as shown during the run: every floor's points ×
- * the pacts. Coins (spendable until the end) and the no-errors bonus are
+ * the multiplier (pacts and floors passed). Coins (spendable until the end) and the no-errors bonus are
  * added only in the final score (computeScore).
  */
 export const runPoints = (floors: FloorResult[], e: BabelEffects): number =>
@@ -333,7 +345,8 @@ export const computeScore = (
   const coins = coinsLeft * COIN_VALUE;
   const subtotal = Math.max(0, letters + time + perfects + bet + boss + coins);
   const noErrors = errors === 0 && floors.length > 0;
-  const multiplier = Math.round(e.scoreMultiplier * (noErrors ? NO_ERRORS_BONUS : 1) * 100) / 100;
+  const runMult = runMultiplier(floors, e);
+  const multiplier = Math.round(runMult * (noErrors ? NO_ERRORS_BONUS : 1) * 100) / 100;
   return {
     letters,
     time,
@@ -344,6 +357,6 @@ export const computeScore = (
     subtotal,
     multiplier,
     noErrors,
-    total: Math.round(subtotal * e.scoreMultiplier * (noErrors ? NO_ERRORS_BONUS : 1)),
+    total: Math.round(subtotal * runMult * (noErrors ? NO_ERRORS_BONUS : 1)),
   };
 };

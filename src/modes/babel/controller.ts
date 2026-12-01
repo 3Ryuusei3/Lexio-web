@@ -249,6 +249,7 @@ const recordFloor = (o: FloorOutcome, passed: boolean): FloorResult => {
     pointsFrom: o.pointsFrom,
     // Apuesta: from the floor it was taken on (passed floors only)
     bet: passed && e.perfectBet ? floorBet(o.points, o.perfect) : 0,
+    passed,
   };
   // The run's score before and after this floor (its score screen; kept,
   // so looking at it again later shows the same)

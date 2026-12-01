@@ -644,8 +644,7 @@ export default function GameStart() {
               </div>
               {/* What the selected mode is, right above "empezar" */}
               {/* Alone or creating a room: the same text */}
-              {/* Desktop daily challenge: its panel already says it all */}
-              {!joinMode && !(isDailyChallengeSelected && !isMobileUa) && (
+              {!joinMode && (
                 <p className={`mode-explain mode-explain--${gameMode}`}>
                   {t(`home.explain.${gameMode}`)}
                 </p>
@@ -662,8 +661,11 @@ export default function GameStart() {
                   className="btn btn--sm btn--ghost"
                   onClick={() => setHowToPlayModal(true)}
                 >
-                  {t("gameStart.howToPlayButton")}
+                  {/* The mode picker: the game; a mode's menu: that mode */}
+                  {t(`gameStart.howToPlayIn.${onModes ? "lexio" : gameMode}`)}
                 </button>
+                {/* Phones: the (long) "cómo jugar a…" alone in its row */}
+                {isMobileUa && <span className="secondary-actions__break" />}
                 {/* Inside a mode only: the mode picker has no ranking of its own */}
                 {isMobileUa && !onModes && (
                   <button
@@ -751,7 +753,7 @@ export default function GameStart() {
       <HowToPlayModal
         isOpen={howToPlayModal}
         setHowToPlayModal={setHowToPlayModal}
-        mode={gameMode}
+        mode={homeStep === "modes" ? "lexio" : gameMode}
       />
     </>
   );

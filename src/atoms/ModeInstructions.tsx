@@ -4,6 +4,10 @@ import { getLanguageConstants } from "../constant";
 import BabelTower, { CrownIcon } from "./BabelTower";
 import BabelCard from "./BabelCard";
 import { Coin, HeartIcon } from "./BabelFloorBar";
+import HiddenLetterIcon from "./HiddenLetterIcon";
+import { MODE_SYMBOL } from "./ModePicker";
+import userIcon from "../assets/user.svg";
+import usersIcon from "../assets/users.svg";
 
 interface Slide {
   content: React.ReactNode;
@@ -108,6 +112,9 @@ export function BabelInstructions(): Slide[] {
 }
 
 /** Daily challenge: one word a day for everyone, one round, its ranking */
+/** The challenges a daily challenge can bring (game colours) */
+const DAILY_MECHANICS = ["fake", "hidden", "dark", "still", "first"] as const;
+
 export function DailyInstructions(): Slide[] {
   const { t, i18n } = useTranslation();
   const word = i18n.language === "es" ? "diario" : "daily";
@@ -152,15 +159,11 @@ export function DailyInstructions(): Slide[] {
         <>
           <h4 className="highlight">{t("howToPlay.daily.challenges")}</h4>
           <div className="howto-row">
-            <span className="howto-chip howto-chip--fake">
-              {t("mechanics.fakeLetter").toUpperCase()}
-            </span>
-            <span className="howto-chip howto-chip--hidden">
-              {t("mechanics.hiddenLetter").toUpperCase()}
-            </span>
-            <span className="howto-chip howto-chip--dark">
-              {t("mechanics.darkLetter").toUpperCase()}
-            </span>
+            {DAILY_MECHANICS.map((key) => (
+              <span key={key} className={`howto-chip howto-chip--${key}`}>
+                {t(`mechanicChips.${key}.long`)}
+              </span>
+            ))}
           </div>
         </>
       ),
@@ -180,6 +183,170 @@ export function DailyInstructions(): Slide[] {
               <span>3</span> LUIS <b>301</b>
             </li>
           </ol>
+        </>
+      ),
+    },
+  ];
+}
+
+/** A word list with some words found (the rest still hidden) */
+function MiniWordList({ words, found }: { words: string[]; found: number }) {
+  return (
+    <ul
+      className="wordlist"
+      style={
+        {
+          "--wordlist-rows": Math.ceil(words.length / 3),
+          "--wordlist-columns": 3,
+        } as React.CSSProperties
+      }
+    >
+      {words.map((w, i) => (
+        <li key={w} className={`word ${i < found ? "active" : ""}`}>
+          <span className="wordLetters">
+            {w.split("").map((l, j) => (
+              <span key={j} className="letter">
+                {l.toUpperCase()}
+              </span>
+            ))}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * The home's "cómo jugar a LEXIO": the game in general (the board, the
+ * words, the points, the challenges), then its three modes and rooms
+ */
+export function LexioInstructions(): Slide[] {
+  const { t, i18n } = useTranslation();
+  const es = i18n.language === "es";
+  const { POINTS_PER_LETTER } = getLanguageConstants(i18n.language);
+  const pts = (l: string) =>
+    (POINTS_PER_LETTER as Record<string, number>)[l] ?? 1;
+  const tagIcon = (src: string) => (
+    <span
+      className="mode-tile__tag-icon"
+      style={{ "--icon": `url("${src}")` } as React.CSSProperties}
+      aria-hidden="true"
+    />
+  );
+  return [
+    {
+      content: (
+        <>
+          <h4 className="highlight">{t("howToPlay.lexio.board")}</h4>
+          <Tiles word="bilzaas" />
+          <MiniWordList
+            words={
+              es
+                ? ["bala", "lias", "aisla", "baila", "abisal", "silaba"]
+                : ["alas", "bail", "labs", "basal", "basil", "bails"]
+            }
+            found={3}
+          />
+        </>
+      ),
+    },
+    {
+      content: (
+        <>
+          <h4 className="highlight">{t("instructions.pointsSystem")}</h4>
+          <div className="instruction-points">
+            {(es
+              ? [
+                  ["lost", "lowPoints", "BAILA"],
+                  ["highlight", "mediumPoints", "ALZAS"],
+                  ["won", "highPoints", "BALIZA"],
+                ]
+              : [
+                  ["lost", "lowPoints", "BAIL"],
+                  ["highlight", "mediumPoints", "BAZAS"],
+                  ["won", "highPoints", "BLAZES"],
+                ]
+            ).map(([color, labelKey, word]) => (
+              <div key={word} className="v-section gap-xs f-ai-c">
+                <h4 className={color}>{t(`instructions.${labelKey}`)}</h4>
+                <div className="word active">
+                  <span className="wordLetters">
+                    {word.split("").map((letter, i) => (
+                      <span key={i} className="letter">
+                        {letter}
+                      </span>
+                    ))}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </>
+      ),
+    },
+    {
+      content: (
+        <>
+          <h4 className="highlight">{t("howToPlay.lexio.challenges")}</h4>
+          <div className="selectedWord">
+            <span className="selectedLetter fake">
+              S<span className="letterPoints">{pts("s")}</span>
+            </span>
+            <span className="selectedLetter hidden">
+              <HiddenLetterIcon />
+              <span className="letterPoints">1</span>
+            </span>
+            <span className="selectedLetter still">
+              I<span className="letterPoints">{pts("i")}</span>
+            </span>
+            <span className="selectedLetter dark">
+              L<span className="letterPoints">{pts("l")}</span>
+            </span>
+          </div>
+          <div className="howto-row">
+            {(["fake", "hidden", "still", "dark"] as const).map((key) => (
+              <span key={key} className={`howto-chip howto-chip--${key}`}>
+                {t(`mechanicChips.${key}.long`)}
+              </span>
+            ))}
+          </div>
+        </>
+      ),
+    },
+    {
+      content: (
+        <>
+          <h4 className="highlight">{t("howToPlay.lexio.modes")}</h4>
+          <ul className="howto-modes">
+            {(["infinite", "babel", "daily"] as const).map((m) => (
+              <li key={m} className={`howto-mode howto-mode--${m}`}>
+                <span className="howto-mode__icon" aria-hidden="true">
+                  {MODE_SYMBOL[m]}
+                </span>
+                <span className="howto-mode__body">
+                  <b>{t(`modes.${m}`)}</b>
+                  <small>{t(`home.modeDesc.${m}`)}</small>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </>
+      ),
+    },
+    {
+      content: (
+        <>
+          <h4 className="highlight">{t("howToPlay.lexio.rooms")}</h4>
+          <div className="howto-row howto-players">
+            <span className="mode-tile__tag mode-tile__tag--solo">
+              {tagIcon(userIcon)}
+              {t("home.tags.solo")}
+            </span>
+            <span className="mode-tile__tag mode-tile__tag--room">
+              {tagIcon(usersIcon)}
+              {t("home.tags.room")}
+            </span>
+          </div>
         </>
       ),
     },

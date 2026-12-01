@@ -97,6 +97,12 @@
     "learnToPlay": "APRENDE A JUGAR AQUÍ",
     "startDaily": "EMPEZAR RETO DIARIO",
     "howToPlayButton": "CÓMO JUGAR",
+    "howToPlayIn": {
+      "lexio": "CÓMO JUGAR A LEXIO",
+      "infinite": "CÓMO JUGAR A INFINITO",
+      "babel": "CÓMO JUGAR A BABEL",
+      "daily": "CÓMO JUGAR AL RETO DIARIO"
+    },
     "roomCode": "CÓDIGO DE SALA",
     "invalidCode": "EL CÓDIGO SON 6 LETRAS O NÚMEROS",
     "scanQr": "ESCANEAR QR",
@@ -182,9 +188,16 @@
     "timeUp": "¡SE ACABÓ!"
   },
   "howToPlay": {
-    "title": "¿CÓMO JUGAR?",
+    "title": "¿CÓMO SE JUEGA A INFINITO?",
     "ready": "¡A JUGAR!",
     "startNow": "¡EMPIEZA YA!",
+    "lexio": {
+      "title": "¿CÓMO SE JUEGA A LEXIO?",
+      "board": "FORMA PALABRAS CON LAS LETRAS DEL TABLERO ANTES DE QUE SE ACABE EL TIEMPO. CADA UNA QUE ACIERTES SE DESTAPA EN LA LISTA",
+      "challenges": "Y NO TE LO PONDRÁ FÁCIL: HAY LETRAS FALSAS, OCULTAS, ENREDADAS U OSCURAS",
+      "modes": "ELIGE A QUÉ JUGAR",
+      "rooms": "JUEGA SOLO O CREA UNA SALA: COMPARTE EL CÓDIGO Y JUGAD JUNTOS DESDE VUESTROS MÓVILES"
+    },
     "babel": {
       "title": "¿CÓMO SE JUEGA A BABEL?",
       "tower": "SUBE LOS 10 PISOS DE LA TORRE. CADA PISO ES UN NIVEL CON SU OBJETIVO DE PUNTOS Y SU TIEMPO, Y CADA UNO ES MÁS DIFÍCIL",
@@ -198,7 +211,7 @@
       "event": "EVENTO",
       "lives": "SI NO LLEGAS AL OBJETIVO, SE ACABA LA SUBIDA… SALVO QUE TENGAS UNA VIDA EXTRA: ENTONCES REPITES EL PISO",
       "boss": "EN EL PISO 10 TE ESPERA EL JEFE, CON SUS PROPIAS REGLAS: BÁJALE LA VIDA A CERO",
-      "score": "TU PUNTUACIÓN: PALABRAS + TIEMPO + MONEDAS, × TUS PACTOS"
+      "score": "TU PUNTUACIÓN: PALABRAS + TIEMPO + MONEDAS, × TU MULTIPLICADOR (×0,05 POR PISO SUPERADO, MÁS TUS PACTOS)"
     },
     "daily": {
       "title": "¿CÓMO FUNCIONA EL RETO DIARIO?",
@@ -398,17 +411,9 @@
       "letters": "LETRAS",
       "words": "PALABRAS",
       "time": "TIEMPO",
-      "challenges": "RETOS DE HOY",
-      "noChallenges": "NINGUNO: SOLO TÚ Y LAS LETRAS",
+      "noChallenges": "SIN RETOS",
       "oneRound": "UNA SOLA RONDA · EL MISMO PARA TODOS",
-      "played": "YA LO JUGASTE HOY: SALDRÁS CON ↻ EN EL RANKING",
-      "desc": {
-        "fake": "UNA LETRA SOBRA: NO SIRVE PARA NINGUNA PALABRA",
-        "hidden": "UNA LETRA NO SE VE, PERO SE PUEDE USAR",
-        "dark": "UNA LETRA SE TAPA Y CAMBIA AL MEZCLAR",
-        "still": "UNA LETRA SE QUEDA FIJA AL MEZCLAR",
-        "first": "AL ACERTAR, SOLO VES LA PRIMERA LETRA"
-      }
+      "played": "YA LO JUGASTE HOY: SALDRÁS CON ↻ EN EL RANKING"
     }
   },
   "wordFeedback": {
@@ -963,8 +968,8 @@
     "owned": {
       "advantages": "VENTAJAS",
       "pacts": "PACTOS",
-      "noAdvantages": "NINGUNA TODAVÍA",
-      "noPacts": "NINGUNO TODAVÍA"
+      "noAdvantages": "TODAVÍA NINGUNA",
+      "noPacts": "TODAVÍA NINGUNO"
     },
     "stops": {
       "shop": "TIENDA",
@@ -1093,6 +1098,7 @@
       "tabPoints": "PUNTOS",
       "tabCoins": "MONEDAS",
       "multipliers": "MULTIPLICADORES",
+      "climbMult": "PISOS SUPERADOS ({{n}}) +{{x}}",
       "coinsMult": "MONEDAS ×{{x}}",
       "totalTitle": "TOTAL DEL PISO",
       "climb": "SUBIR DE PISO"

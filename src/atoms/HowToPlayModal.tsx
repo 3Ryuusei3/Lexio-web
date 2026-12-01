@@ -3,7 +3,11 @@ import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
 import Instructions from "./Instructions";
-import { BabelInstructions, DailyInstructions } from "./ModeInstructions";
+import {
+  BabelInstructions,
+  DailyInstructions,
+  LexioInstructions,
+} from "./ModeInstructions";
 import type { GameModeId } from "../modes/types";
 import arrowLeft from "../assets/arrow-left.svg";
 import arrowRight from "../assets/arrow-right.svg";
@@ -14,8 +18,9 @@ import useWindowSize from "../hooks/useWindowSize";
 interface HowToPlayModalProps {
   isOpen: boolean;
   setHowToPlayModal: Dispatch<SetStateAction<boolean>>;
-  /** Each mode explains itself (infinite: the original slides) */
-  mode?: GameModeId;
+  /** Each mode explains itself (infinite: the original slides); "lexio":
+   *  the game in general, from the mode picker */
+  mode?: GameModeId | "lexio";
 }
 
 /**
@@ -30,18 +35,17 @@ export default function HowToPlayModal({
 }: HowToPlayModalProps) {
   const { t } = useTranslation();
   const [currentStep, setCurrentStep] = useState(0);
-  // (all three are built: hooks run the same way whatever the mode)
-  const infinite = Instructions();
-  const babel = BabelInstructions();
-  const daily = DailyInstructions();
-  const instructions =
-    mode === "babel" ? babel : mode === "daily" ? daily : infinite;
+  // (all of them are built: hooks run the same way whatever the mode)
+  const slides = {
+    lexio: LexioInstructions(),
+    infinite: Instructions(),
+    babel: BabelInstructions(),
+    daily: DailyInstructions(),
+  };
+  const key = mode in slides ? (mode as keyof typeof slides) : "infinite";
+  const instructions = slides[key];
   const title =
-    mode === "babel"
-      ? t("howToPlay.babel.title")
-      : mode === "daily"
-        ? t("howToPlay.daily.title")
-        : t("howToPlay.title");
+    key === "infinite" ? t("howToPlay.title") : t(`howToPlay.${key}.title`);
   const { columns } = useWindowSize();
 
   const isFirst = currentStep === 0;

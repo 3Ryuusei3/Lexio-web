@@ -97,6 +97,12 @@
     "learnToPlay": "LEARN HOW TO PLAY HERE",
     "startDaily": "START DAILY CHALLENGE",
     "howToPlayButton": "HOW TO PLAY",
+    "howToPlayIn": {
+      "lexio": "HOW TO PLAY LEXIO",
+      "infinite": "HOW TO PLAY ENDLESS",
+      "babel": "HOW TO PLAY BABEL",
+      "daily": "HOW TO PLAY THE DAILY CHALLENGE"
+    },
     "roomCode": "ROOM CODE",
     "invalidCode": "THE CODE IS 6 LETTERS OR NUMBERS",
     "scanQr": "SCAN QR",
@@ -182,9 +188,16 @@
     "timeUp": "TIME'S UP!"
   },
   "howToPlay": {
-    "title": "HOW TO PLAY?",
+    "title": "HOW DOES ENDLESS WORK?",
     "ready": "LET'S PLAY!",
     "startNow": "START NOW!",
+    "lexio": {
+      "title": "HOW DO YOU PLAY LEXIO?",
+      "board": "MAKE WORDS WITH THE BOARD'S LETTERS BEFORE TIME RUNS OUT. EACH ONE YOU FIND IS REVEALED IN THE LIST",
+      "challenges": "AND IT WON'T BE EASY: THERE ARE FAKE, HIDDEN, TANGLED OR DARK LETTERS",
+      "modes": "CHOOSE WHAT TO PLAY",
+      "rooms": "PLAY ALONE OR CREATE A ROOM: SHARE THE CODE AND PLAY TOGETHER FROM YOUR PHONES"
+    },
     "babel": {
       "title": "HOW DO YOU PLAY BABEL?",
       "tower": "CLIMB THE 10 FLOORS OF THE TOWER. EACH FLOOR IS A LEVEL WITH ITS POINTS GOAL AND ITS TIME, AND EACH ONE IS HARDER",
@@ -198,7 +211,7 @@
       "event": "EVENT",
       "lives": "MISS THE GOAL AND THE CLIMB IS OVER… UNLESS YOU HAVE AN EXTRA LIFE: THEN YOU PLAY THE FLOOR AGAIN",
       "boss": "ON FLOOR 10 THE BOSS AWAITS, WITH ITS OWN RULES: TAKE ITS LIFE DOWN TO ZERO",
-      "score": "YOUR SCORE: WORDS + TIME + COINS, × YOUR PACTS"
+      "score": "YOUR SCORE: WORDS + TIME + COINS, × YOUR MULTIPLIER (×0.05 PER FLOOR PASSED, PLUS YOUR PACTS)"
     },
     "daily": {
       "title": "HOW DOES THE DAILY CHALLENGE WORK?",
@@ -413,17 +426,9 @@
       "letters": "LETTERS",
       "words": "WORDS",
       "time": "TIME",
-      "challenges": "TODAY'S CHALLENGES",
-      "noChallenges": "NONE: JUST YOU AND THE LETTERS",
+      "noChallenges": "NO CHALLENGES",
       "oneRound": "ONE ROUND · THE SAME FOR EVERYONE",
-      "played": "ALREADY PLAYED TODAY: YOU'LL SHOW WITH ↻ IN THE RANKING",
-      "desc": {
-        "fake": "ONE LETTER IS EXTRA: IT FITS NO WORD",
-        "hidden": "ONE LETTER IS HIDDEN, BUT YOU CAN USE IT",
-        "dark": "ONE LETTER IS COVERED AND MOVES ON EACH SHUFFLE",
-        "still": "ONE LETTER STAYS PUT WHEN SHUFFLING",
-        "first": "FOUND WORDS ONLY SHOW THEIR FIRST LETTER"
-      }
+      "played": "ALREADY PLAYED TODAY: YOU'LL SHOW WITH ↻ IN THE RANKING"
     }
   },
   "wordFeedback": {
@@ -1108,6 +1113,7 @@
       "tabPoints": "POINTS",
       "tabCoins": "COINS",
       "multipliers": "MULTIPLIERS",
+      "climbMult": "FLOORS PASSED ({{n}}) +{{x}}",
       "coinsMult": "COINS ×{{x}}",
       "totalTitle": "FLOOR TOTAL",
       "climb": "CLIMBING"

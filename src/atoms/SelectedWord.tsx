@@ -17,6 +17,51 @@ interface SelectedWordProps {
   tangled?: boolean;
 }
 
+/** Wind streaks (each one curls at its end), in a 200×60 box */
+const GUST_PATHS = [
+  "M4 8 C50 3 100 14 150 8 S186 2 188 9 S180 16 176 12",
+  "M24 22 C72 17 122 28 170 21 S197 15 197 22 S189 29 185 25",
+  "M0 36 C46 31 96 42 140 35 S174 29 176 36 S170 43 166 39",
+  "M30 50 C76 45 124 56 164 49 S192 43 193 50 S186 57 182 53",
+];
+
+/**
+ * A gust of wind across the letters: three streaks blowing left to right,
+ * drawn on top of the board for a moment, then removed (not with reduced
+ * motion)
+ */
+function windGust(host: HTMLElement | null) {
+  if (!host || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+  host.querySelector(":scope > .wind-gust")?.remove();
+  // Over the tiles only (the board row can be much wider)
+  const tiles = host.querySelectorAll<HTMLElement>(":scope > .selectedLetter");
+  if (!tiles.length) return;
+  const first = tiles[0];
+  const last = tiles[tiles.length - 1];
+  const left = Math.min(first.offsetLeft, last.offsetLeft);
+  const right = Math.max(first.offsetLeft, last.offsetLeft) + last.offsetWidth;
+  const gust = document.createElement("span");
+  gust.className = "wind-gust";
+  // (a little past both ends)
+  const pad = first.offsetWidth * 0.4;
+  gust.style.left = `${left - pad}px`;
+  gust.style.width = `${right - left + 2 * pad}px`;
+  gust.setAttribute("aria-hidden", "true");
+  // Each streak twice: an ink outline under the cream line (cartoon style,
+  // readable over the cream tiles and the purple board)
+  gust.innerHTML = `<svg viewBox="0 0 200 60" preserveAspectRatio="none">${GUST_PATHS.map(
+    (d, i) =>
+      ["ink", "line"]
+        .map(
+          (c) =>
+            `<path class="wind-gust__${c}" d="${d}" pathLength="100" style="animation-delay:${i * 70}ms" />`,
+        )
+        .join(""),
+  ).join("")}</svg>`;
+  host.appendChild(gust);
+  window.setTimeout(() => gust.remove(), 1000);
+}
+
 export default function SelectedWord({
   shuffledWordObject,
   percentage,
@@ -110,6 +155,12 @@ export default function SelectedWord({
   // `transform`, which the flip animations use).
   const tileRefs = useRef(new Map<string, HTMLSpanElement>());
   const lastLeft = useRef(new Map<string, number>());
+  const boardRef = useRef<HTMLDivElement>(null);
+  // When the tiles first showed (the intro drop-in comes first)
+  const shownAt = useRef(Infinity);
+  if (shownAt.current === Infinity && shuffledWordObject.length > 0) {
+    shownAt.current = performance.now();
+  }
   useLayoutEffect(() => {
     const now = new Map<string, number>();
     tileRefs.current.forEach((el, key) => now.set(key, el.offsetLeft));
@@ -144,6 +195,12 @@ export default function SelectedWord({
       order += 1;
     });
     lastLeft.current = now;
+    // Tiles moved: a gust of wind blows across the board (every shuffle:
+    // the level's, Remolino's, the whirl boss's). Not while the tiles are
+    // still dropping in
+    if (order > 0 && performance.now() - shownAt.current > 1600) {
+      windGust(boardRef.current);
+    }
   }, [tiles]);
 
   // The round's intro (before the clock runs): the tiles drop into place
@@ -174,6 +231,7 @@ export default function SelectedWord({
 
   return (
     <div
+      ref={boardRef}
       className="selectedWord"
       style={{ "--count": shuffledWordObject.length } as React.CSSProperties}
     >
