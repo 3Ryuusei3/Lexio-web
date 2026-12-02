@@ -1207,6 +1207,7 @@
     }
   },
   "friends": {
+    "joinTitle": "JOIN {{name}}'S ROOM",
     "tabs": {
       "friends": "FRIENDS",
       "incoming": "REQUESTS",
@@ -1273,6 +1274,7 @@
     }
   },
   "invite": {
+    "clanSent": "INVITE SENT TO {{count}} IN {{name}}",
     "button": "INVITE FRIENDS",
     "title": "INVITE",
     "subtitle": "THEY'LL GET A NOTICE TO JOIN ROOM {{code}}",

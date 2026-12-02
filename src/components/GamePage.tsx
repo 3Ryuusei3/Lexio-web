@@ -46,6 +46,7 @@ import {
   saveHostProgress,
 } from "../realtime/roomSession";
 import { requestExit } from "../utils/leaveToHome";
+import { fontsReady } from "../utils/fontsReady";
 
 /** The home's logo intro already played (once per session) */
 let homeIntroShown = false;
@@ -227,14 +228,39 @@ const GamePage = () => {
   const [homeIntro, setHomeIntro] = useState(
     () => !homeIntroShown && mode === "start",
   );
+  // It waits (paused on its first frame: the big logo alone) until the page
+  // is really on screen: fonts and the rest loaded, and painted. On phones,
+  // and above all in the installed app behind its launch screen, the intro
+  // used to be over before the first frame was seen.
+  const [introRunning, setIntroRunning] = useState(false);
   useEffect(() => {
     if (!homeIntro) return;
     homeIntroShown = true;
+    let cancelled = false;
+    let timer = 0;
     const end = () => setHomeIntro(false);
-    const timer = window.setTimeout(end, 3000);
+    const run = () => {
+      if (cancelled) return;
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          if (cancelled) return;
+          setIntroRunning(true);
+          timer = window.setTimeout(end, 3000);
+        }),
+      );
+    };
+    const loaded =
+      document.readyState === "complete"
+        ? Promise.resolve()
+        : new Promise<void>((resolve) =>
+            window.addEventListener("load", () => resolve(), { once: true }),
+          );
+    const cap = new Promise<void>((resolve) => window.setTimeout(resolve, 2500));
+    void Promise.race([Promise.all([loaded, fontsReady]), cap]).then(run);
     window.addEventListener("pointerdown", end, { once: true });
     window.addEventListener("keydown", end, { once: true });
     return () => {
+      cancelled = true;
       window.clearTimeout(timer);
       window.removeEventListener("pointerdown", end);
       window.removeEventListener("keydown", end);
@@ -242,7 +268,7 @@ const GamePage = () => {
   }, [homeIntro]);
 
   return (
-    <main>
+    <main className={homeIntro && !introRunning ? "intro-waiting" : undefined}>
       {players === "multi" && <ConnectionStatus />}
       <ToastContainer />
       <AccessModal />

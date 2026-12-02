@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useLayoutEffect } from "react";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 
 import GamePage from "./components/GamePage";
@@ -10,7 +10,8 @@ function BodyLayoutClassSync() {
   // Phones and narrow windows; updates when the window is resized
   const isMobile = useMobileLayout();
 
-  useEffect(() => {
+  // (before paint; main.tsx already set them for the first one)
+  useLayoutEffect(() => {
     // On <html> so the classes can set the root font-size (rem scaling).
     const html = document.documentElement;
 

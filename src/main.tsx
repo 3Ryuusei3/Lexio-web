@@ -7,6 +7,21 @@ import './babel.scss'
 import './i18n/config'
 import './utils/installPrompt'
 import App from './App.tsx'
+import { isMobileLayout } from './hooks/useMobileLayout'
+import { shouldUseFluidScale } from './hooks/fluidScale'
+import { fontsReady } from './utils/fontsReady'
+
+// The layout's class before the first paint (App keeps it in sync after):
+// otherwise phones got one frame of the desktop layout
+const html = document.documentElement
+if (isMobileLayout()) html.classList.add('mobile')
+else if (shouldUseFluidScale()) html.classList.add('fluid-scale')
+
+// Nothing shown until the fonts are in (at most 1.5 s): the first frames
+// used the system font, everything out of place
+html.classList.add('booting')
+const booted = () => html.classList.remove('booting')
+void fontsReady.then(booted)
 
 createRoot(document.getElementById('root')!).render(
     <App />

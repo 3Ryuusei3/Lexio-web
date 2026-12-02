@@ -43,6 +43,7 @@ import { isValidPlayerName } from "../utils";
 import ModePicker, { ModeHeader } from "../atoms/ModePicker";
 import GroupNameModal from "../atoms/GroupNameModal";
 import PlayAsPicker from "../atoms/PlayAsPicker";
+import { inviteToRoom } from "../services/notifications";
 import useClanStore from "../store/useClanStore";
 
 /** Modes that can be played in a room */
@@ -254,6 +255,14 @@ export default function GameStart() {
         });
         unmarkRoomLeft(roomCode);
         navigate(`/game?id=${roomCode}`);
+        // From the clan's page ("JUGAR CON EL CLAN"): the whole clan is
+        // invited straight away (those not playing get a notice)
+        if (clanRoom && hostPlays && group.toUpperCase() === clanRoom.toUpperCase()) {
+          const clan = useClanStore
+            .getState()
+            .clans?.find((c) => c.name.toUpperCase() === clanRoom.toUpperCase());
+          if (clan) void inviteClan(roomCode, clan.id, clan.name);
+        }
       } else {
         showToast(t("gameStart.createError"), "error");
       }
@@ -278,6 +287,16 @@ export default function GameStart() {
     useGameStore.getState().setUserOpen(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clanPlay]);
+
+  const inviteClan = async (code: string, clanId: string, name: string) => {
+    try {
+      const res = await inviteToRoom(code, [], [clanId]);
+      if (res.sent > 0)
+        showToast(t("invite.clanSent", { count: res.sent, name }), "success", 3000);
+    } catch {
+      /* the room's INVITAR AMIGOS is still there */
+    }
+  };
 
   const handleModeChange = (mode: StartMode) => {
     // Rooms: only the modes that have them

@@ -14,6 +14,7 @@ import useMobileLayout from "../hooks/useMobileLayout";
 import useAuthStore from "../store/useAuthStore";
 import useFriendsStore, { useIncomingCount } from "../store/useFriendsStore";
 import useGameStore from "../store/useGameStore";
+import useNoticesStore from "../store/useNoticesStore";
 import { Icon } from "./AccessModal";
 import BabelPanel from "./BabelPanel";
 import SegmentedTabs from "./SegmentedTabs";
@@ -133,7 +134,8 @@ export default function FriendsView() {
     .filter((f) => f.status === "friend")
     // Those around first, then by name
     .sort((a, b) => {
-      const away = (f: Friend) => (f.presence?.state ?? "offline") === "offline" ? 1 : 0;
+      const away = (f: Friend) =>
+        (f.presence?.state ?? "offline") === "offline" ? 1 : 0;
       return away(a) - away(b) || a.name.localeCompare(b.name);
     });
   const outgoing = list.filter((f) => f.status === "outgoing");
@@ -155,7 +157,9 @@ export default function FriendsView() {
         <VerifiedBadge />
       </span>
       {state && (
-        <span className={`friend-row__state presence-text--${f.presence?.state ?? "none"}`}>
+        <span
+          className={`friend-row__state presence-text--${f.presence?.state ?? "none"}`}
+        >
           {state}
         </span>
       )}
@@ -218,28 +222,42 @@ export default function FriendsView() {
             const label = isArmed
               ? t("friends.removeSure", { name: f.name })
               : t("friends.remove");
+            const room = f.presence?.room;
             return row(
               f,
-              <button
-                type="button"
-                className={`clan-act clan-act--kick ${isArmed ? "is-armed" : ""}`}
-                disabled={!!busy}
-                aria-label={`${label}: ${f.name}`}
-                title={label}
-                onClick={() => {
-                  if (!isArmed) {
-                    setArmed(f.user_id);
-                    return;
-                  }
-                  void run(f.user_id, async () => {
-                    await removeFriend(f.user_id);
-                    remove(f.user_id);
-                    setArmed(null);
-                  });
-                }}
-              >
-                <UnfriendIcon />
-              </button>,
+              <>
+                {/* In a room that can be joined: straight in */}
+                {room && !isArmed && (
+                  <button
+                    type="button"
+                    className="btn btn--xs friend-row__join"
+                    title={t("friends.joinTitle", { name: f.name })}
+                    onClick={() => useNoticesStore.getState().requestJoin(room)}
+                  >
+                    {t("notices.join")}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className={`clan-act clan-act--kick ${isArmed ? "is-armed" : ""}`}
+                  disabled={!!busy}
+                  aria-label={`${label}: ${f.name}`}
+                  title={label}
+                  onClick={() => {
+                    if (!isArmed) {
+                      setArmed(f.user_id);
+                      return;
+                    }
+                    void run(f.user_id, async () => {
+                      await removeFriend(f.user_id);
+                      remove(f.user_id);
+                      setArmed(null);
+                    });
+                  }}
+                >
+                  <UnfriendIcon />
+                </button>
+              </>,
               presenceText(f.presence),
             );
           })}

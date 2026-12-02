@@ -98,8 +98,11 @@ html.fluid-scale {
   font-size: clamp(10px, min(1.1852vw, 1.7778vh), 40px);
 }
 
+// (--app-height: the screen with the keyboard closed, while playing in a
+// browser tab, see KeyboardReserve. Safari shrinks vh / dvh while the
+// keyboard is open, and everything sized with them shrank with it)
 html.mobile {
-  font-size: clamp(13px, min(4.1026vw, 2.4vh), 20px);
+  font-size: clamp(13px, min(4.1026vw, calc(var(--app-height, 100vh) * 0.024)), 20px);
 }
 
 * {
@@ -1940,7 +1943,7 @@ main {
     // (--count, set in SelectedWord). Font follows the box size.
     --box: min(
       3.5rem,
-      6.5dvh,
+      calc(var(--app-height, 100dvh) * 0.065),
       (100cqw - (var(--count, 7) - 1) * 0.3125rem - 0.5rem) / var(--count, 7)
     );
     width: var(--box);
@@ -5037,14 +5040,19 @@ main:has(> .logo-container.is-intro) .home-welcome__option + .home-welcome__opti
     scale: 2.4;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .mobile main:has(> .logo-container.is-intro) *,
-  .mobile main:has(> .logo-container.is-intro) > .logo-container {
-    animation: none !important;
-  }
-  .mobile main:has(> .logo-container.is-intro) .logo-tagline {
-    display: none;
-  }
+// (the intro plays even with 'reduce motion' on: short, and wanted)
+// Until the page is on screen the intro waits on its first frame
+main.intro-waiting,
+main.intro-waiting * {
+  animation-play-state: paused !important;
+}
+// (and not seen: the page shows when it starts)
+main.intro-waiting {
+  visibility: hidden;
+}
+// Starting up: nothing until the fonts are in (see main.tsx)
+html.booting #root {
+  visibility: hidden;
 }
 @keyframes logo-dock {
   from {
@@ -5065,16 +5073,6 @@ main:has(> .logo-container.is-intro) .home-welcome__option + .home-welcome__opti
   to {
     opacity: 0;
     translate: 0 -0.5rem;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  html:not(.mobile) .logo-container--docked.is-intro,
-  html:not(.mobile) .logo-container--docked.is-intro *,
-  html:not(.mobile) main:has(> .logo-container--docked.is-intro) .game__container--home * {
-    animation: none !important;
-  }
-  html:not(.mobile) .logo-container--docked.is-intro .logo-tagline {
-    display: none;
   }
 }
 .logo-tagline {
@@ -9859,4 +9857,11 @@ html:not(.mobile) .friend-list--grid {
     font-size: 0.625rem;
     border-width: 0.09375rem;
   }
+}
+
+// A friend in a room that can be joined: "UNIRSE" on their row
+.btn.friend-row__join {
+  min-height: 1.5rem;
+  padding: 0.0625rem 0.5rem;
+  font-size: 0.6875rem;
 }

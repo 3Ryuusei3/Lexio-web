@@ -1192,6 +1192,7 @@
     }
   },
   "friends": {
+    "joinTitle": "ENTRAR EN LA SALA DE {{name}}",
     "tabs": {
       "friends": "AMIGOS",
       "incoming": "SOLICITUDES",
@@ -1258,6 +1259,7 @@
     }
   },
   "invite": {
+    "clanSent": "INVITACIÓN ENVIADA A {{count}} DE {{name}}",
     "button": "INVITAR AMIGOS",
     "title": "INVITAR",
     "subtitle": "LES LLEGARÁ UN AVISO PARA UNIRSE A LA SALA {{code}}",

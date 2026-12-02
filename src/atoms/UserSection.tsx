@@ -165,7 +165,7 @@ export default function UserSection() {
               <ProfileView onDone={close} inSection />
             </>
           ) : (
-            <EntryView onDone={close} />
+            <EntryView onDone={close} inSection />
           )}
         </div>
       </div>

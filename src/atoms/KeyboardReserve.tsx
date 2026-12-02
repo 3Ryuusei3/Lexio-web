@@ -7,6 +7,31 @@ const STORAGE_KEY = "wos:keyboard-height";
 /** Smaller than this is not a keyboard (e.g. the browser toolbar changing) */
 const MIN_KEYBOARD_PX = 150;
 
+/**
+ * The screen's height with the keyboard closed, followed from the moment the
+ * app loads (module scope). A game can start with the keyboard already
+ * opening (the start tap focuses the input), so measuring only when the game
+ * screen mounts could take the short height (keyboard open) as the full one:
+ * the board then got squeezed between the input and the keyboard's space
+ * until the keyboard was closed once.
+ */
+const full = { width: window.innerWidth, height: window.innerHeight };
+function trackFullHeight() {
+  if (Math.abs(window.innerWidth - full.width) > 40) {
+    // Rotated (or a new window size): start again
+    full.width = window.innerWidth;
+    full.height = window.innerHeight;
+  } else if (!isTyping()) {
+    // Only with no field focused (a keyboard can't be open): its height
+    full.height = Math.max(full.height, window.innerHeight);
+  }
+}
+function isTyping() {
+  const el = document.activeElement;
+  return !!el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA");
+}
+window.addEventListener("resize", trackFullHeight);
+
 function applyHeight(px: number) {
   document.documentElement.style.setProperty("--kb-height", `${px}px`);
 }
@@ -30,19 +55,20 @@ function useKeyboardHeight() {
     const root = document.documentElement;
     const inBrowser = !isInstalledPwa();
     root.classList.toggle("in-browser", inBrowser);
-    let appWidth = window.innerWidth;
-    let appHeight = window.innerHeight;
+    let appWidth = full.width;
+    let appHeight = full.height;
     const applyAppHeight = () => {
       if (inBrowser) root.style.setProperty("--app-height", `${appHeight}px`);
     };
     applyAppHeight();
     const onWindowResize = () => {
+      trackFullHeight();
       // Rotated (or a new window size): start again; otherwise only grow
       if (Math.abs(window.innerWidth - appWidth) > 40) {
         appWidth = window.innerWidth;
-        appHeight = window.innerHeight;
+        appHeight = full.height;
       } else {
-        appHeight = Math.max(appHeight, window.innerHeight);
+        appHeight = Math.max(appHeight, full.height);
       }
       applyAppHeight();
     };

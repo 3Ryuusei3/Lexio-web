@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import useInputResponse from "../hooks/useInputResponse";
 import useMobileUserAgent from "../hooks/useMobileUserAgent";
-import { focusInputWithoutScroll } from "../utils/mobileKeyboard";
+import { autoKeyboard, focusInputWithoutScroll } from "../utils/mobileKeyboard";
 
 export type WordInputHandle = {
   /** Focus the input (on mobile this opens the device keyboard) */
@@ -39,13 +39,12 @@ const WordInput = forwardRef<WordInputHandle, WordInputProps>(
     const { t } = useTranslation();
     const inputRef = useRef<HTMLInputElement>(null);
     const isMobile = useMobileUserAgent();
-    const { animateError, animateSuccess, animateRepeated, handleKeyDownWithShake } =
-      useInputResponse(
-        possibleWords,
-        inputWord,
-        correctWords,
-        handleKeyDown,
-      );
+    const {
+      animateError,
+      animateSuccess,
+      animateRepeated,
+      handleKeyDownWithShake,
+    } = useInputResponse(possibleWords, inputWord, correctWords, handleKeyDown);
 
     useImperativeHandle(
       ref,
@@ -62,8 +61,10 @@ const WordInput = forwardRef<WordInputHandle, WordInputProps>(
 
     // Mobile: take the focus at the start. The keyboard is already open if
     // the round was started with a tap (see primeMobileKeyboard).
+    // Only in the installed app (see autoKeyboard)
     useEffect(() => {
-      if (isMobile) inputRef.current?.focus({ preventScroll: true });
+      if (isMobile && autoKeyboard())
+        inputRef.current?.focus({ preventScroll: true });
     }, [isMobile]);
 
     return (

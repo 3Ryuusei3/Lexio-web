@@ -24,7 +24,10 @@ import FullscreenButton from "../../atoms/FullscreenButton";
 import useMobileLayout from "../../hooks/useMobileLayout";
 import WordList from "../../atoms/WordList";
 import useMobileUserAgent from "../../hooks/useMobileUserAgent";
-import { focusInputWithoutScroll } from "../../utils/mobileKeyboard";
+import {
+  autoKeyboard,
+  focusInputWithoutScroll,
+} from "../../utils/mobileKeyboard";
 import useGameStore from "../../store/useGameStore";
 import {
   useRoomRealtimeStore,
@@ -137,10 +140,12 @@ export default function PlayerGameView({
   const inputWordRef = useRef(inputWord);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // Mobile: take the focus at the start (Android opens the keyboard; on iOS
-  // the round isn't started by this player's tap, so they tap the input)
+  // Mobile app: take the focus at the start (Android opens the keyboard; on
+  // iOS the round isn't started by this player's tap, so they tap the
+  // input). In a browser tab never (see autoKeyboard)
   useEffect(() => {
-    if (isMobile) inputRef.current?.focus({ preventScroll: true });
+    if (isMobile && autoKeyboard())
+      inputRef.current?.focus({ preventScroll: true });
   }, [isMobile]);
 
   useEffect(() => {
@@ -152,7 +157,8 @@ export default function PlayerGameView({
       const raw = (snapshot ?? inputWordRef.current).trim();
       if (raw === "") {
         // Captain, goal reached: Enter on an empty field climbs
-        if (canClimb && amCaptain()) tryClimb(() => sendBabelAction({ type: "climb" }));
+        if (canClimb && amCaptain())
+          tryClimb(() => sendBabelAction({ type: "climb" }));
         return;
       }
       if (cooldownMs) {
@@ -296,8 +302,8 @@ export default function PlayerGameView({
                   percentage={percentage}
                   gameMechanics={board.mechanics}
                   SHOW_LETTERS_PERCENTAGE={board.show_letters_percentage}
-              goldVowels={babel?.look.goldVowels}
-              tangled={babel?.look.tangled}
+                  goldVowels={babel?.look.goldVowels}
+                  tangled={babel?.look.tangled}
                 />
               </>
             ) : (

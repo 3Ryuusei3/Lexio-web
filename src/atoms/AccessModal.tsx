@@ -420,7 +420,9 @@ async function adoptDeviceGames() {
 // Guest / account entry
 // ----------------------------------------------------------------------------
 
-export function EntryView({ onDone }: { onDone: () => void }) {
+/** inSection: inside "Mi usuario" (not the window): nothing takes the focus
+ *  on its own (the phone's keyboard would pop up) */
+export function EntryView({ onDone, inSection = false }: { onDone: () => void; inSection?: boolean }) {
   const { t } = useTranslation();
   // (the home's welcome may open it on the account part)
   const accessView = useGameStore((s) => s.accessView);
@@ -440,7 +442,11 @@ export function EntryView({ onDone }: { onDone: () => void }) {
         onChange={setTab}
       />
       {tab === "guest" ? (
-        <GuestForm onDone={onDone} onWantAccount={() => setTab("account")} />
+        <GuestForm
+          onDone={onDone}
+          onWantAccount={() => setTab("account")}
+          autoFocus={!inSection}
+        />
       ) : (
         <AccountForm onDone={onDone} />
       )}
@@ -451,9 +457,11 @@ export function EntryView({ onDone }: { onDone: () => void }) {
 function GuestForm({
   onDone,
   onWantAccount,
+  autoFocus = true,
 }: {
   onDone: () => void;
   onWantAccount: () => void;
+  autoFocus?: boolean;
 }) {
   const { t } = useTranslation();
   const { playerName, setPlayerName } = useGameStore();
@@ -484,7 +492,7 @@ function GuestForm({
         onChange={setDraft}
         message={savedTaken ? t("auth.guestTaken", { name: draft }) : message}
         tone={tone}
-        autoFocus
+        autoFocus={autoFocus}
       />
       <button type="submit" className="btn w100 access-modal__primary" disabled={!usable}>
         {t("common.play")}

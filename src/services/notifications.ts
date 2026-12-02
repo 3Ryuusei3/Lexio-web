@@ -13,6 +13,8 @@ export interface Presence {
   /** Mode being played (state "playing") */
   mode: string | null;
   seen_at: string | null;
+  /** Friends: the room they're in, if it can be joined */
+  room?: string | null;
 }
 
 export type NoticeKind = "friend_request" | "friend_accepted" | "room_invite";
