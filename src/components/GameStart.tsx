@@ -41,6 +41,7 @@ import type { GameModeId } from "../modes/types";
 import { startBabelRun } from "../modes/babel/controller";
 import { isValidPlayerName } from "../utils";
 import ModePicker, { ModeHeader } from "../atoms/ModePicker";
+import useSlideIn from "../hooks/useSlideIn";
 import GroupNameModal from "../atoms/GroupNameModal";
 import PlayAsPicker from "../atoms/PlayAsPicker";
 import { inviteToRoom } from "../services/notifications";
@@ -557,6 +558,24 @@ export default function GameStart() {
   // The mode picker with a player: "Mi usuario" and, beside it, the other
   // actions (join, how to play, download) in their own box
   const userRow = homeStep === "modes" && !userOpen && !welcome;
+  // Each view of the home comes in like the BABEL screens: from the right
+  // going in (a mode, joining, "Mi usuario", the ranking), from the left
+  // coming back; the mode's badge pops
+  const homeView = !showForm
+    ? "ranking"
+    : userOpen
+      ? "user"
+      : homeStep === "modes"
+        ? "modes"
+        : joinMode
+          ? "join"
+          : `menu-${gameMode}`;
+  const homeDepth = { modes: 0, user: 1, join: 2, ranking: 2 }[homeView] ?? 1;
+  const homeRef = useSlideIn<HTMLDivElement>(homeView, homeDepth, {
+    items:
+      ".home__container > :not(.mode-picker, .home-welcome), .mode-picker__title, .mode-picker .mode-tile, .home-welcome > *, .ranking--lg, .mobile-ranking-view > *",
+    pop: ".mode-head__badge",
+  });
   const howToButton = (
     <button
       type="button"
@@ -580,7 +599,7 @@ export default function GameStart() {
   return (
     <>
       <div className="game__container game__container--home f-jc-c pos-rel">
-        <div className="h-section gap-lg">
+        <div className="h-section gap-lg" ref={homeRef}>
           {showForm && (
             <div
               className={`home__container ${onModes && !userSplit ? "home__container--modes" : ""} ${
@@ -807,7 +826,7 @@ export default function GameStart() {
           )}
           {isMobileUa
             ? mobileView === "ranking" && (
-                <div className="v-section gap-md w100">
+                <div className="v-section gap-md w100 mobile-ranking-view">
                   <div className="score__container--box dark w100 mobile-ranking">
                     {rankingPanel}
                   </div>

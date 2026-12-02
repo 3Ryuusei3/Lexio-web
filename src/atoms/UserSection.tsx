@@ -7,6 +7,7 @@ import useFriendsStore, { useIncomingCount } from "../store/useFriendsStore";
 import useNoticesStore, { useUnreadCount } from "../store/useNoticesStore";
 import useGameStore from "../store/useGameStore";
 import useUserSubview from "../store/useUserSubview";
+import useSlideIn from "../hooks/useSlideIn";
 import { EntryView, ProfileView } from "./AccessModal";
 import FriendsView from "./FriendsView";
 import NoticesView from "./NoticesView";
@@ -89,6 +90,13 @@ export default function UserSection({ split = false }: { split?: boolean }) {
     { key: "account", label: t("user.tabs.account") },
   ];
 
+  // Switching tabs: the section slides in from the side of its tab; a view
+  // inside a section comes from the right, and back from the left
+  const bodyRef = useSlideIn<HTMLDivElement>(
+    `${section}-${inClanView ? clanView : ""}-${subBack ? "sub" : ""}`,
+    sub ? 100 : sections.findIndex((s) => s.key === section),
+  );
+
   const pick = (key: Section) => {
     setSection(key);
     if (key === "clans") useClanStore.getState().setView("list");
@@ -124,7 +132,7 @@ export default function UserSection({ split = false }: { split?: boolean }) {
       )}
       <div className="user-section">
         {/* The same pieces as the windows (forms, panels, rows) */}
-        <div className="user-section__body access-modal">
+        <div className="user-section__body access-modal" ref={bodyRef}>
           {section === "notices" && isAccount && withNotices ? (
             <NoticesView />
           ) : section === "friends" ? (
