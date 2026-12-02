@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import useCountdown from "../hooks/useCountdown";
@@ -15,39 +15,28 @@ import { playSound } from "../utils/sound";
 export default function GameLoading() {
   const { t } = useTranslation();
   const { volume, role, players, roomCode, gameDifficulty } = useGameStore();
-  const countdown = useCountdown();
   const isMobile = useMobileUserAgent();
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   // En multiplayer, la palabra ya está establecida por GameRoom o GameLobby
   // Solo generar palabra en singleplayer
   useRandomWords(gameDifficulty, players === "multi");
 
+  // The countdown's sound starts with the 3 (its beeps follow the numbers)
   useEffect(() => {
-    if (!audioRef.current) {
-      audioRef.current = new Audio(countdownMusic);
-      const effectiveVolume =
-        players === "multi" && role === "player" ? 0 : volume;
-      audioRef.current.volume = effectiveVolume;
-
-      timeoutRef.current = setTimeout(() => {
-        playSound(audioRef.current);
-      }, 100);
-    }
-
+    audioRef.current = new Audio(countdownMusic);
+    audioRef.current.volume =
+      players === "multi" && role === "player" ? 0 : volume;
+    audioRef.current.preload = "auto";
     return () => {
-      if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current);
-      }
-      if (audioRef.current) {
-        audioRef.current.pause();
-        audioRef.current.currentTime = 0;
-      }
+      audioRef.current?.pause();
+      if (audioRef.current) audioRef.current.currentTime = 0;
     };
-  }, [volume]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const step = useCountdown(() => playSound(audioRef.current));
 
   // Fin de la cuenta atrás en multijugador
-  const countdownDone = countdown <= 0;
+  const countdownDone = step === 0;
   useEffect(() => {
     if (!countdownDone || players !== "multi" || !roomCode) return;
 
@@ -81,8 +70,17 @@ export default function GameLoading() {
     }
   }, [volume, players, role]);
 
-  const go = countdown <= 0;
-  const label = go ? t("game.start") : String(Math.ceil(countdown));
+  const go = step === 0;
+  const label = step === null ? null : go ? t("game.start") : String(step);
+  // The number going away while the next one comes in
+  const [leaving, setLeaving] = useState<string | null>(null);
+  const shownRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (shownRef.current) setLeaving(shownRef.current);
+    shownRef.current = label;
+    const id = setTimeout(() => setLeaving(null), 350);
+    return () => clearTimeout(id);
+  }, [label]);
 
   return (
     <>
@@ -96,14 +94,30 @@ export default function GameLoading() {
             <span />
             <span />
           </div>
-          <span
-            key={`ring-${label}`}
-            className={`countdown__ring ${go ? "is-go" : ""}`}
-            aria-hidden="true"
-          />
-          <div key={label} className={`countdown__tile ${go ? "is-go" : ""}`}>
-            <span>{label}</span>
-          </div>
+          {leaving && (
+            <div
+              key={`out-${leaving}`}
+              className="countdown__tile is-out"
+              aria-hidden="true"
+            >
+              <span>{leaving}</span>
+            </div>
+          )}
+          {label && (
+            <>
+              <span
+                key={`ring-${label}`}
+                className={`countdown__ring ${go ? "is-go" : ""}`}
+                aria-hidden="true"
+              />
+              <div
+                key={label}
+                className={`countdown__tile ${go ? "is-go" : ""}`}
+              >
+                <span>{label}</span>
+              </div>
+            </>
+          )}
           {go &&
             Array.from({ length: 12 }, (_, i) => (
               <span

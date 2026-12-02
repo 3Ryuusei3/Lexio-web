@@ -1,18 +1,23 @@
 import GameScreen from "./GameScreen";
 import GameStart from "./GameStart";
-import GameLost from "./GameLost";
-import GameLobby from "./GameLobby";
 import GameLoading from "./GameLoading";
-import GameRoom from "./GameRoom";
-import BabelChoice from "./babel/BabelChoice";
-import BabelShop from "./babel/BabelShop";
-import BabelNextFloor from "./babel/BabelNextFloor";
-import BabelFloorSummary from "./babel/BabelFloorSummary";
-import BabelFloorScore from "./babel/BabelFloorScore";
-import BabelSummary from "./babel/BabelSummary";
-import BabelRoomStarting from "./babel/BabelRoomStarting";
-import BabelEvent from "./babel/BabelEvent";
-import BabelLifeUsed from "./babel/BabelLifeUsed";
+// Loaded on demand (and prefetched once the start screen is up)
+import {
+  BabelChoice,
+  BabelEvent,
+  BabelFloorScore,
+  BabelFloorSummary,
+  BabelLifeUsed,
+  BabelNextFloor,
+  BabelRoomStarting,
+  BabelShop,
+  BabelSummary,
+  ClansModal,
+  GameLobby,
+  GameLost,
+  GameRoom,
+  prefetchScreens,
+} from "../lazyScreens";
 import useBabelRoom from "../modes/babel/useBabelRoom";
 import useBabelStore from "../store/useBabelStore";
 import useBabelReview from "../store/useBabelReview";
@@ -21,12 +26,11 @@ import ConnectionStatus from "../atoms/ConnectionStatus";
 import { ToastContainer } from "../atoms/Toast";
 
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import GameLogo from "../atoms/GameLogo";
 import AccessModal from "../atoms/AccessModal";
-import ClansModal from "../atoms/ClansModal";
 import useClanStore from "../store/useClanStore";
 import useFriendsStore from "../store/useFriendsStore";
 import useSocial from "../hooks/useSocial";
@@ -80,7 +84,9 @@ const GamePage = () => {
     const rest = new URLSearchParams(window.location.search);
     rest.delete("clan");
     const query = rest.toString();
-    navigate(`${window.location.pathname}${query ? `?${query}` : ""}`, { replace: true });
+    navigate(`${window.location.pathname}${query ? `?${query}` : ""}`, {
+      replace: true,
+    });
   }, [clanParam, navigate]);
   // Friend link (/?friend=NAME): "Mi usuario" asks to add them
   const friendParam = searchParams.get("friend");
@@ -94,7 +100,9 @@ const GamePage = () => {
     const rest = new URLSearchParams(window.location.search);
     rest.delete("friend");
     const query = rest.toString();
-    navigate(`${window.location.pathname}${query ? `?${query}` : ""}`, { replace: true });
+    navigate(`${window.location.pathname}${query ? `?${query}` : ""}`, {
+      replace: true,
+    });
   }, [friendParam, navigate]);
 
   // Accounts: notices, friends, presence, joining from an invite
@@ -255,7 +263,9 @@ const GamePage = () => {
         : new Promise<void>((resolve) =>
             window.addEventListener("load", () => resolve(), { once: true }),
           );
-    const cap = new Promise<void>((resolve) => window.setTimeout(resolve, 2500));
+    const cap = new Promise<void>((resolve) =>
+      window.setTimeout(resolve, 2500),
+    );
     void Promise.race([Promise.all([loaded, fontsReady]), cap]).then(run);
     window.addEventListener("pointerdown", end, { once: true });
     window.addEventListener("keydown", end, { once: true });
@@ -267,12 +277,29 @@ const GamePage = () => {
     };
   }, [homeIntro]);
 
+  // The clans' window: loaded the first time it opens
+  const clansOpen = useClanStore((s) => s.open);
+  const [clansEverOpen, setClansEverOpen] = useState(false);
+  useEffect(() => {
+    if (clansOpen) setClansEverOpen(true);
+  }, [clansOpen]);
+
+  // The rest of the screens, in the background once the start screen (and
+  // its intro) is up
+  useEffect(() => {
+    if (!homeIntro) prefetchScreens();
+  }, [homeIntro]);
+
   return (
     <main className={homeIntro && !introRunning ? "intro-waiting" : undefined}>
       {players === "multi" && <ConnectionStatus />}
       <ToastContainer />
       <AccessModal />
-      <ClansModal />
+      {clansEverOpen && (
+        <Suspense fallback={null}>
+          <ClansModal />
+        </Suspense>
+      )}
       <ExitConfirmModal />
       {/* Start screen (desktop): big logo with the tagline under it */}
       {/* Start screen (desktop): big logo with the tagline under it. While
@@ -290,58 +317,70 @@ const GamePage = () => {
         <GameLogo
           large={isScaled}
           tagline={
-            homeIntro && mode === "start" ? t("gameStart.nameAndDifficulty") : undefined
+            homeIntro && mode === "start"
+              ? t("gameStart.nameAndDifficulty")
+              : undefined
           }
           intro={homeIntro && mode === "start"}
         />
       )}
       <div className="container pos-rel">
-        {reviewScreen ? (
-          reviewScreen
-        ) : mode === "start" ? (
-          <GameStart />
-        ) : mode === "game" ? (
-          <GameScreen key={gameScreenKey} />
-        ) : mode === "lost" ? (
-          gameMode === "babel" ? <BabelSummary /> : <GameLost />
-        ) : isBabelRoom && mode === "lobby" ? (
-          // Between floors in a room: the screen comes from the shared run
-          babelPhase === "choice" ? (
+        <Suspense fallback={null}>
+          {reviewScreen ? (
+            reviewScreen
+          ) : mode === "start" ? (
+            <GameStart />
+          ) : mode === "game" ? (
+            <GameScreen key={gameScreenKey} />
+          ) : mode === "lost" ? (
+            gameMode === "babel" ? (
+              <BabelSummary />
+            ) : (
+              <GameLost />
+            )
+          ) : isBabelRoom && mode === "lobby" ? (
+            // Between floors in a room: the screen comes from the shared run
+            babelPhase === "choice" ? (
+              <BabelChoice />
+            ) : babelPhase === "score" ? (
+              <BabelFloorScore />
+            ) : babelPhase === "summary" ? (
+              <BabelFloorSummary />
+            ) : babelPhase === "next" ? (
+              <BabelNextFloor />
+            ) : babelPhase === "shop" ? (
+              <BabelShop />
+            ) : babelPhase === "event" ? (
+              <BabelEvent />
+            ) : babelPhase === "life" ? (
+              <BabelLifeUsed />
+            ) : (
+              <BabelRoomStarting />
+            )
+          ) : mode === "choice" ? (
             <BabelChoice />
-          ) : babelPhase === "score" ? (
-            <BabelFloorScore />
-          ) : babelPhase === "summary" ? (
-            <BabelFloorSummary />
-          ) : babelPhase === "next" ? (
+          ) : mode === "floor" ? (
+            babelPhase === "score" ? (
+              <BabelFloorScore />
+            ) : (
+              <BabelFloorSummary />
+            )
+          ) : mode === "next" ? (
             <BabelNextFloor />
-          ) : babelPhase === "shop" ? (
+          ) : mode === "shop" ? (
             <BabelShop />
-          ) : babelPhase === "event" ? (
+          ) : mode === "event" ? (
             <BabelEvent />
-          ) : babelPhase === "life" ? (
+          ) : mode === "life" ? (
             <BabelLifeUsed />
+          ) : mode === "loading" ? (
+            <GameLoading />
+          ) : mode === "room" ? (
+            <GameRoom />
           ) : (
-            <BabelRoomStarting />
-          )
-        ) : mode === "choice" ? (
-          <BabelChoice />
-        ) : mode === "floor" ? (
-          babelPhase === "score" ? <BabelFloorScore /> : <BabelFloorSummary />
-        ) : mode === "next" ? (
-          <BabelNextFloor />
-        ) : mode === "shop" ? (
-          <BabelShop />
-        ) : mode === "event" ? (
-          <BabelEvent />
-        ) : mode === "life" ? (
-          <BabelLifeUsed />
-        ) : mode === "loading" ? (
-          <GameLoading />
-        ) : mode === "room" ? (
-          <GameRoom />
-        ) : (
-          <GameLobby />
-        )}
+            <GameLobby />
+          )}
+        </Suspense>
       </div>
     </main>
   );

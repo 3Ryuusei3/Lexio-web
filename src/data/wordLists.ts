@@ -1,0 +1,42 @@
+import { create } from "zustand";
+
+/**
+ * The dictionaries (≈1.2 MB together) load on demand, each in its own file:
+ * the app starts without them and only fetches the one being played (the
+ * start screen asks for it already, so it's in by the time a game starts).
+ */
+export type WordListKey = "es-easy" | "es-medium" | "es-hard" | "en";
+
+const LOADERS: Record<WordListKey, () => Promise<{ default: { words: string[] } }>> = {
+  "es-easy": () => import("./easy.json"),
+  "es-medium": () => import("./medium.json"),
+  "es-hard": () => import("./hard.json"),
+  en: () => import("./en.json"),
+};
+
+export const useWordLists = create<{ lists: Partial<Record<WordListKey, string[]>> }>()(
+  () => ({ lists: {} }),
+);
+
+const pending = new Map<WordListKey, Promise<string[]>>();
+
+/** Loads one (once); resolves with its words */
+export function loadWordList(key: WordListKey): Promise<string[]> {
+  const ready = useWordLists.getState().lists[key];
+  if (ready) return Promise.resolve(ready);
+  let p = pending.get(key);
+  if (!p) {
+    p = LOADERS[key]()
+      .then((m) => {
+        const words = m.default.words;
+        useWordLists.setState((s) => ({ lists: { ...s.lists, [key]: words } }));
+        return words;
+      })
+      .catch((e) => {
+        pending.delete(key); // try again next time
+        throw e;
+      });
+    pending.set(key, p);
+  }
+  return p;
+}

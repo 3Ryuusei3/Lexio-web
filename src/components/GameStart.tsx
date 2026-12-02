@@ -1,13 +1,13 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { Suspense, useState, useEffect, useCallback, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 import TopScores from "../atoms/TopScores";
-import HowToPlayModal from "../atoms/HowToPlayModal";
+import { HowToPlayModal, UserSection } from "../lazyScreens";
 import DifficultySelector from "../atoms/DifficultySelector";
 import DailyChallengeInfo from "../atoms/DailyChallengeInfo";
 import HomeWelcome from "../atoms/HomeWelcome";
-import UserSection, { UserTile } from "../atoms/UserSection";
+import UserTile from "../atoms/UserTile";
 
 import useRandomWords from "../hooks/useRandomWords";
 import useBackgroundAudio from "../hooks/useBackgroundAudio";
@@ -84,6 +84,10 @@ export default function GameStart() {
     setGameMode,
   } = useGameStore();
   const [howToPlayModal, setHowToPlayModal] = useState(false);
+  const [howToEverOpen, setHowToEverOpen] = useState(false);
+  useEffect(() => {
+    if (howToPlayModal) setHowToEverOpen(true);
+  }, [howToPlayModal]);
   // Mobile: ranking is a tab of the screen instead of a modal
   // "Unirse": join an existing room with its code (or its QR, in the app)
   const [joinMode, setJoinMode] = useState(false);
@@ -162,7 +166,12 @@ export default function GameStart() {
     if (isDailyChallengeSelected && !dailyChallenge && !loadingChallenge) {
       loadDailyChallenge();
     }
-  }, [isDailyChallengeSelected, dailyChallenge, loadingChallenge, loadDailyChallenge]);
+  }, [
+    isDailyChallengeSelected,
+    dailyChallenge,
+    loadingChallenge,
+    loadDailyChallenge,
+  ]);
 
   // Playing as a clan (or back as oneself): has that name played today?
   const soloClan = useGameStore((s) => s.soloClan);
@@ -257,10 +266,16 @@ export default function GameStart() {
         navigate(`/game?id=${roomCode}`);
         // From the clan's page ("JUGAR CON EL CLAN"): the whole clan is
         // invited straight away (those not playing get a notice)
-        if (clanRoom && hostPlays && group.toUpperCase() === clanRoom.toUpperCase()) {
+        if (
+          clanRoom &&
+          hostPlays &&
+          group.toUpperCase() === clanRoom.toUpperCase()
+        ) {
           const clan = useClanStore
             .getState()
-            .clans?.find((c) => c.name.toUpperCase() === clanRoom.toUpperCase());
+            .clans?.find(
+              (c) => c.name.toUpperCase() === clanRoom.toUpperCase(),
+            );
           if (clan) void inviteClan(roomCode, clan.id, clan.name);
         }
       } else {
@@ -292,7 +307,11 @@ export default function GameStart() {
     try {
       const res = await inviteToRoom(code, [], [clanId]);
       if (res.sent > 0)
-        showToast(t("invite.clanSent", { count: res.sent, name }), "success", 3000);
+        showToast(
+          t("invite.clanSent", { count: res.sent, name }),
+          "success",
+          3000,
+        );
     } catch {
       /* the room's INVITAR AMIGOS is still there */
     }
@@ -300,7 +319,8 @@ export default function GameStart() {
 
   const handleModeChange = (mode: StartMode) => {
     // Rooms: only the modes that have them
-    if (mode === "multi" && !ROOM_MODES.includes(gameMode)) setGameMode("infinite");
+    if (mode === "multi" && !ROOM_MODES.includes(gameMode))
+      setGameMode("infinite");
     setJoinMode(mode === "join");
     setPlayers(mode === "multi" ? "multi" : "single");
     setCodeError(false);
@@ -377,7 +397,12 @@ export default function GameStart() {
 
   // First step: today's challenge loaded, to tag it when not played yet
   useEffect(() => {
-    if (homeStep === "modes" && hasValidName && !dailyChallenge && !loadingChallenge) {
+    if (
+      homeStep === "modes" &&
+      hasValidName &&
+      !dailyChallenge &&
+      !loadingChallenge
+    ) {
       void loadDailyChallenge();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -445,14 +470,12 @@ export default function GameStart() {
           tabs={(gameMode === "babel"
             ? (["easy", "medium", "hard"] as Difficulty[])
             : (["easy", "medium", "hard", "daily"] as Difficulty[])
-          ).map(
-            (d) => ({
-              key: d,
-              label: t(`difficulties.${d}`),
-              // Same colors as the difficulty buttons
-              className: `segmented-tabs__tab--${d}`,
-            }),
-          )}
+          ).map((d) => ({
+            key: d,
+            label: t(`difficulties.${d}`),
+            // Same colors as the difficulty buttons
+            className: `segmented-tabs__tab--${d}`,
+          }))}
           active={shownRankingDifficulty}
           onChange={handleRankingDifficulty}
           size="sm"
@@ -496,10 +519,10 @@ export default function GameStart() {
           : gameMode === "babel"
             ? "btn--babel"
             : gameDifficulty === "easy"
-            ? "btn--win"
-            : gameDifficulty === "hard"
-              ? "btn--lose"
-              : ""
+              ? "btn--win"
+              : gameDifficulty === "hard"
+                ? "btn--lose"
+                : ""
       }`}
       onClick={() => void handleSubmit()}
     >
@@ -509,15 +532,19 @@ export default function GameStart() {
 
   const showForm = !isMobileUa || mobileView === "play";
   // Joining a room: in the modes step and in the menus of modes with rooms
-  const joinButton = !joinMode && !(welcome && homeStep === "modes") && (homeStep === "modes" || gameMode !== "daily") && (
-    <button
-      type="button"
-      className="btn btn--sm btn--ghost home-join"
-      onClick={() => (homeStep === "modes" ? pickJoin() : handleModeChange("join"))}
-    >
-      {t("home.joinRoom")}
-    </button>
-  );
+  const joinButton = !joinMode &&
+    !(welcome && homeStep === "modes") &&
+    (homeStep === "modes" || gameMode !== "daily") && (
+      <button
+        type="button"
+        className="btn btn--sm btn--ghost home-join"
+        onClick={() =>
+          homeStep === "modes" ? pickJoin() : handleModeChange("join")
+        }
+      >
+        {t("home.joinRoom")}
+      </button>
+    );
   // "Mi usuario" (the header button or its tile): in the box, like the
   // mode picker (wide, no ranking)
   const userOpen = useGameStore((s) => s.userOpen) && hasValidName;
@@ -558,173 +585,182 @@ export default function GameStart() {
               }`}
             >
               {userOpen ? (
-                <UserSection />
+                <Suspense fallback={null}>
+                  <UserSection />
+                </Suspense>
               ) : homeStep === "modes" ? (
                 <>
-                {clanRoom && (
-                  <p className="clan-room-hint">
-                    {t("clans.pickModeFor", { name: clanRoom })}
-                  </p>
-                )}
-                {welcome ? (
-                  <HomeWelcome />
-                ) : (
-                  <ModePicker
-                    onPick={pickMode}
-                    dailyPlayed={playedCheck ?? undefined}
-                  />
-                )}
-                {userRow && (
-                  <div className="home-user-row">
-                    <UserTile />
-                    <div className="home-side">
-                      {joinButton}
-                      {howToButton}
-                      {installButton}
-                    </div>
-                  </div>
-                )}
-                </>
-              ) : (
-              <>
-              <ModeHeader
-                mode={gameMode}
-                onBack={joinMode ? () => handleModeChange("single") : backToModes}
-                joining={joinMode}
-              />
-              {/* Alone or a room (modes with rooms); joining has its button */}
-              {ROOM_MODES.includes(gameMode) && !joinMode && (
-                <PlayersSelector
-                  mode={startMode}
-                  onModeChange={handleModeChange}
-                  onDifficultyChange={handleDifficultyChange}
-                  enableJoin={false}
-                />
-              )}
-              {/* Each mode's options, stacked in the same space: the box keeps
-                  the tallest one's height, so it doesn't jump when switching */}
-              <div
-                className={`mode-panels ${
-                  ROOM_MODES.includes(gameMode) ? "" : "mode-panels--single"
-                }`}
-              >
-                <div
-                  className={`mode-panel ${startMode === "single" ? "is-active" : ""}`}
-                  aria-hidden={startMode !== "single"}
-                >
-                  {isDailyChallengeSelected ? (
-                    <DailyChallengeInfo challenge={dailyChallenge} />
+                  {clanRoom && (
+                    <p className="clan-room-hint">
+                      {t("clans.pickModeFor", { name: clanRoom })}
+                    </p>
+                  )}
+                  {welcome ? (
+                    <HomeWelcome />
                   ) : (
-                    <DifficultySelector
-                      gameDifficulty={gameDifficulty}
-                      onDifficultyChange={handleDifficultyChange}
+                    <ModePicker
+                      onPick={pickMode}
+                      dailyPlayed={playedCheck ?? undefined}
                     />
                   )}
-                  <PlayAsPicker />
-                </div>
-                <div
-                  className={`mode-panel ${startMode === "multi" ? "is-active" : ""}`}
-                  aria-hidden={startMode !== "multi"}
-                >
-                  <DifficultySelector
-                    gameDifficulty={gameDifficulty}
-                    onDifficultyChange={handleDifficultyChange}
-                  />
-                  {/* Shared main screen, or everyone (host included) plays
-                      on their own phone */}
-                  <label className="switch-row">
-                    <input
-                      type="checkbox"
-                      checked={hostPlays}
-                      onChange={(e) => setHostPlays(e.target.checked)}
-                    />
-                    <span className="switch-row__switch" aria-hidden="true" />
-                    <span className="switch-row__text">
-                      {/* Both texts stacked (only one visible): the row keeps
-                          the same height when toggling */}
-                      <span
-                        className={`switch-row__variant ${hostPlays ? "" : "is-active"}`}
-                        aria-hidden={hostPlays}
-                      >
-                        <span>{t("gameStart.mainScreen")}</span>
-                        <small>{t("gameStart.mainScreenHint")}</small>
-                      </span>
-                      <span
-                        className={`switch-row__variant ${hostPlays ? "is-active" : ""}`}
-                        aria-hidden={!hostPlays}
-                      >
-                        <span>{t("gameStart.noMainScreen")}</span>
-                        <small>{t("gameStart.noMainScreenHint")}</small>
-                      </span>
-                    </span>
-                  </label>
-                </div>
-                {/* Joining: the room already has its difficulty */}
-                <div
-                  className={`mode-panel ${startMode === "join" ? "is-active" : ""}`}
-                  aria-hidden={startMode !== "join"}
-                >
-                  <div className="v-section gap-xs">
-                    <div className="room-code-field">
-                      <input
-                        type="text"
-                        placeholder={t("gameStart.roomCode")}
-                        value={joinCode}
-                        maxLength={6}
-                        autoCapitalize="characters"
-                        autoComplete="off"
-                        autoCorrect="off"
-                        spellCheck={false}
-                        enterKeyHint="go"
-                        onChange={(e) => {
-                          setCodeError(false);
-                          setJoinError(null);
-                          setJoinCode(
-                            e.target.value
-                              .toUpperCase()
-                              .replace(/[^A-Z0-9]/g, ""),
-                          );
-                        }}
-                        onKeyDown={handleKeyDown}
-                      />
-                      {canScanQr && (
-                        <button
-                          type="button"
-                          className="btn btn--sm room-code-field__scan"
-                          onClick={() => setScannerOpen(true)}
-                          aria-label={t("gameStart.scanQr")}
-                          title={t("gameStart.scanQr")}
-                        >
-                          {/* camera icon */}
-                          <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <path
-                              fill="currentColor"
-                              d="M9 3 7.2 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9zm3 5a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"
-                            />
-                          </svg>
-                        </button>
-                      )}
+                  {userRow && (
+                    <div className="home-user-row">
+                      <UserTile />
+                      <div className="home-side">
+                        {joinButton}
+                        {howToButton}
+                        {installButton}
+                      </div>
                     </div>
-                    <small
-                      className={`txt-center lost ${codeError || joinError ? "" : "op-0"}`}
+                  )}
+                </>
+              ) : (
+                <>
+                  <ModeHeader
+                    mode={gameMode}
+                    onBack={
+                      joinMode ? () => handleModeChange("single") : backToModes
+                    }
+                    joining={joinMode}
+                  />
+                  {/* Alone or a room (modes with rooms); joining has its button */}
+                  {ROOM_MODES.includes(gameMode) && !joinMode && (
+                    <PlayersSelector
+                      mode={startMode}
+                      onModeChange={handleModeChange}
+                      onDifficultyChange={handleDifficultyChange}
+                      enableJoin={false}
+                    />
+                  )}
+                  {/* Each mode's options, stacked in the same space: the box keeps
+                  the tallest one's height, so it doesn't jump when switching */}
+                  <div
+                    className={`mode-panels ${
+                      ROOM_MODES.includes(gameMode) ? "" : "mode-panels--single"
+                    }`}
+                  >
+                    <div
+                      className={`mode-panel ${startMode === "single" ? "is-active" : ""}`}
+                      aria-hidden={startMode !== "single"}
                     >
-                      {codeError
-                        ? t("gameStart.invalidCode")
-                        : joinError || "\u00a0"}
-                    </small>
+                      {isDailyChallengeSelected ? (
+                        <DailyChallengeInfo challenge={dailyChallenge} />
+                      ) : (
+                        <DifficultySelector
+                          gameDifficulty={gameDifficulty}
+                          onDifficultyChange={handleDifficultyChange}
+                        />
+                      )}
+                      <PlayAsPicker />
+                    </div>
+                    <div
+                      className={`mode-panel ${startMode === "multi" ? "is-active" : ""}`}
+                      aria-hidden={startMode !== "multi"}
+                    >
+                      <DifficultySelector
+                        gameDifficulty={gameDifficulty}
+                        onDifficultyChange={handleDifficultyChange}
+                      />
+                      {/* Shared main screen, or everyone (host included) plays
+                      on their own phone */}
+                      <label className="switch-row">
+                        <input
+                          type="checkbox"
+                          checked={hostPlays}
+                          onChange={(e) => setHostPlays(e.target.checked)}
+                        />
+                        <span
+                          className="switch-row__switch"
+                          aria-hidden="true"
+                        />
+                        <span className="switch-row__text">
+                          {/* Both texts stacked (only one visible): the row keeps
+                          the same height when toggling */}
+                          <span
+                            className={`switch-row__variant ${hostPlays ? "" : "is-active"}`}
+                            aria-hidden={hostPlays}
+                          >
+                            <span>{t("gameStart.mainScreen")}</span>
+                            <small>{t("gameStart.mainScreenHint")}</small>
+                          </span>
+                          <span
+                            className={`switch-row__variant ${hostPlays ? "is-active" : ""}`}
+                            aria-hidden={!hostPlays}
+                          >
+                            <span>{t("gameStart.noMainScreen")}</span>
+                            <small>{t("gameStart.noMainScreenHint")}</small>
+                          </span>
+                        </span>
+                      </label>
+                    </div>
+                    {/* Joining: the room already has its difficulty */}
+                    <div
+                      className={`mode-panel ${startMode === "join" ? "is-active" : ""}`}
+                      aria-hidden={startMode !== "join"}
+                    >
+                      <div className="v-section gap-xs">
+                        <div className="room-code-field">
+                          <input
+                            type="text"
+                            placeholder={t("gameStart.roomCode")}
+                            value={joinCode}
+                            maxLength={6}
+                            autoCapitalize="characters"
+                            autoComplete="off"
+                            autoCorrect="off"
+                            spellCheck={false}
+                            enterKeyHint="go"
+                            onChange={(e) => {
+                              setCodeError(false);
+                              setJoinError(null);
+                              setJoinCode(
+                                e.target.value
+                                  .toUpperCase()
+                                  .replace(/[^A-Z0-9]/g, ""),
+                              );
+                            }}
+                            onKeyDown={handleKeyDown}
+                          />
+                          {canScanQr && (
+                            <button
+                              type="button"
+                              className="btn btn--sm room-code-field__scan"
+                              onClick={() => setScannerOpen(true)}
+                              aria-label={t("gameStart.scanQr")}
+                              title={t("gameStart.scanQr")}
+                            >
+                              {/* camera icon */}
+                              <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path
+                                  fill="currentColor"
+                                  d="M9 3 7.2 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9zm3 5a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"
+                                />
+                              </svg>
+                            </button>
+                          )}
+                        </div>
+                        <small
+                          className={`txt-center lost ${codeError || joinError ? "" : "op-0"}`}
+                        >
+                          {codeError
+                            ? t("gameStart.invalidCode")
+                            : joinError || "\u00a0"}
+                        </small>
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </div>
-              {/* What the selected mode is, right above "empezar" */}
-              {/* Alone or creating a room: the same text */}
-              {!joinMode && (
-                <p className={`mode-explain mode-explain--${gameMode}`}>
-                  {/* The mode's name first, in its colour */}
-                  <b className="mode-explain__mode">{t(`modes.${gameMode}`)}:</b>{" "}
-                  {t(`home.explain.${gameMode}`)}
-                </p>
-              )}
-              </>
+                  {/* What the selected mode is, right above "empezar" */}
+                  {/* Alone or creating a room: the same text */}
+                  {!joinMode && (
+                    <p className={`mode-explain mode-explain--${gameMode}`}>
+                      {/* The mode's name first, in its colour */}
+                      <b className="mode-explain__mode">
+                        {t(`modes.${gameMode}`)}:
+                      </b>{" "}
+                      {t(`home.explain.${gameMode}`)}
+                    </p>
+                  )}
+                </>
               )}
               {/* Modes with rooms: joining one is always at hand (phones:
                   its own row; desktop: next to "cómo jugar", under "empezar") */}
@@ -732,24 +768,26 @@ export default function GameStart() {
                   in their own places) */}
               {!userRow && !userOpen && (
                 <>
-              {isMobileUa && joinButton}
-              <div className="h-section gap-xs f-jc-c secondary-actions">
-                {!isMobileUa && joinButton}
-                {howToButton}
-                {/* Phones: the (long) "cómo jugar a…" alone in its row */}
-                {isMobileUa && <span className="secondary-actions__break" />}
-                {/* Inside a mode only: the mode picker has no ranking of its own */}
-                {isMobileUa && !onModes && (
-                  <button
-                    type="button"
-                    className="btn btn--sm btn--ghost"
-                    onClick={() => setMobileView("ranking")}
-                  >
-                    {t("common.ranking")}
-                  </button>
-                )}
-                {installButton}
-              </div>
+                  {isMobileUa && joinButton}
+                  <div className="h-section gap-xs f-jc-c secondary-actions">
+                    {!isMobileUa && joinButton}
+                    {howToButton}
+                    {/* Phones: the (long) "cómo jugar a…" alone in its row */}
+                    {isMobileUa && (
+                      <span className="secondary-actions__break" />
+                    )}
+                    {/* Inside a mode only: the mode picker has no ranking of its own */}
+                    {isMobileUa && !onModes && (
+                      <button
+                        type="button"
+                        className="btn btn--sm btn--ghost"
+                        onClick={() => setMobileView("ranking")}
+                      >
+                        {t("common.ranking")}
+                      </button>
+                    )}
+                    {installButton}
+                  </div>
                 </>
               )}
               {!isMobileUa && !onModes && (
@@ -757,29 +795,29 @@ export default function GameStart() {
               )}
             </div>
           )}
-          {isMobileUa ? (
-            mobileView === "ranking" && (
-              <div className="v-section gap-md w100">
-                <div className="score__container--box dark w100 mobile-ranking">
-                  {rankingPanel}
+          {isMobileUa
+            ? mobileView === "ranking" && (
+                <div className="v-section gap-md w100">
+                  <div className="score__container--box dark w100 mobile-ranking">
+                    {rankingPanel}
+                  </div>
+                  {retryNote}
+                  <button
+                    type="button"
+                    className="btn btn--sm btn--ghost mx-auto"
+                    onClick={() => setMobileView("play")}
+                  >
+                    {t("common.back")}
+                  </button>
                 </div>
-                {retryNote}
-                <button
-                  type="button"
-                  className="btn btn--sm btn--ghost mx-auto"
-                  onClick={() => setMobileView("play")}
-                >
-                  {t("common.back")}
-                </button>
-              </div>
-            )
-          ) : (
-            !onModes && (
-              <div className="ranking ranking--lg v-section gap-md top-scores">
-                <div className="score__container--box dark">{rankingPanel}</div>
-              </div>
-            )
-          )}
+              )
+            : !onModes && (
+                <div className="ranking ranking--lg v-section gap-md top-scores">
+                  <div className="score__container--box dark">
+                    {rankingPanel}
+                  </div>
+                </div>
+              )}
         </div>
         <UserBadge />
         {/* Top-right corner: "¿Falta algo?" next to the sound button */}
@@ -816,11 +854,16 @@ export default function GameStart() {
         onClose={() => setScannerOpen(false)}
         onCode={handleScannedCode}
       />
-      <HowToPlayModal
-        isOpen={howToPlayModal}
-        setHowToPlayModal={setHowToPlayModal}
-        mode={homeStep === "modes" ? "lexio" : gameMode}
-      />
+      {/* Loaded the first time it opens */}
+      {howToEverOpen && (
+        <Suspense fallback={null}>
+          <HowToPlayModal
+            isOpen={howToPlayModal}
+            setHowToPlayModal={setHowToPlayModal}
+            mode={homeStep === "modes" ? "lexio" : gameMode}
+          />
+        </Suspense>
+      )}
     </>
   );
 }

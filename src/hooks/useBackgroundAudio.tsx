@@ -15,7 +15,11 @@ const useBackgroundAudio = (volume: number = 0.5) => {
   const unlockedRef = useRef(false);
 
   useEffect(() => {
-    const audio = new Audio(backgroundMusic);
+    const audio = new Audio();
+    // Not downloaded until it can play (the first tap): it's the app's
+    // biggest file and many never hear it (sound off)
+    audio.preload = 'none';
+    audio.src = backgroundMusic;
     audio.loop = true;
     audioRef.current = audio;
 

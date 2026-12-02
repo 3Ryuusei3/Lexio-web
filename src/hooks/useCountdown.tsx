@@ -1,53 +1,62 @@
-import { useEffect, useRef, useState } from 'react';
-import useGameStore from '../store/useGameStore';
-import { COUNTDOWN } from '../constant';
+import { useEffect, useState } from "react";
 
-const useCountdown = (durationSec: number = COUNTDOWN, startedAtMs?: number) => {
+import useGameStore from "../store/useGameStore";
+
+/** Before the 3: the screen comes in and settles (no number yet) */
+export const COUNTDOWN_LEAD_MS = 700;
+/** Each number */
+const STEP_MS = 1000;
+/** "¡YA!" stays this long before the game (single player) */
+const GO_MS = 900;
+
+/**
+ * The countdown before a round: a short lead (the screen comes in), then
+ * 3, 2, 1 one second each and "¡YA!".
+ * - step: 3, 2, 1; null during the lead; 0 = "¡YA!"
+ * - Steps follow each other (none is skipped if the phone stalls a moment),
+ *   timed from when the screen is first painted, not from when it mounted.
+ * - onCount: called when the 3 shows (the countdown sound starts there).
+ * Single player: the game starts after "¡YA!". Rooms: the screen moves on
+ * when the room does (see GameLoading).
+ */
+const useCountdown = (onCount?: () => void) => {
   const { setMode, roomCode } = useGameStore();
-  const startedAtRef = useRef<number>(startedAtMs ?? Date.now());
-  const durationMsRef = useRef<number>(durationSec * 1000);
-  const [now, setNow] = useState<number>(Date.now());
-  const finishedRef = useRef<boolean>(false);
-  const finishTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [step, setStep] = useState<number | null>(null);
 
   useEffect(() => {
-    durationMsRef.current = durationSec * 1000;
-  }, [durationSec]);
-
-  useEffect(() => {
-    if (startedAtMs) startedAtRef.current = startedAtMs;
-    else startedAtRef.current = Date.now();
-  }, [startedAtMs, durationSec]);
-
-  // The screen only shows whole seconds (the ring animates in CSS), so a
-  // light tick is enough: no 60 fps re-render loop (battery on phones)
-  useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 100);
-    return () => clearInterval(id);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let cancelled = false;
+    let start = 0;
+    // Each step at its time from the start (no drift); a late one still
+    // shows, the next one keeps its time
+    const schedule = (next: number) => {
+      const at = start + COUNTDOWN_LEAD_MS + (3 - next) * STEP_MS;
+      timer = setTimeout(
+        () => {
+          if (cancelled) return;
+          setStep(next);
+          if (next === 3) onCount?.();
+          if (next > 0) schedule(next - 1);
+          else if (!roomCode) timer = setTimeout(() => setMode("game"), GO_MS);
+        },
+        Math.max(0, at - performance.now()),
+      );
+    };
+    // From the first frame on screen
+    const raf = requestAnimationFrame(() => {
+      start = performance.now();
+      schedule(3);
+    });
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(raf);
+      if (timer) clearTimeout(timer);
+    };
+    // Once per screen
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const endAt = startedAtRef.current + durationMsRef.current;
-  const msLeft = Math.max(0, endAt - now);
-  const secondsLeft = msLeft / 1000;
-
-  useEffect(() => {
-    if (secondsLeft <= 0 && !roomCode && !finishedRef.current) {
-      finishedRef.current = true;
-      if (finishTimeoutRef.current) clearTimeout(finishTimeoutRef.current);
-      // "¡YA!" stays a moment (then the letters drop in, see SelectedWord)
-      finishTimeoutRef.current = setTimeout(() => {
-        setMode('game');
-      }, 900);
-    }
-    return () => {
-      if (finishTimeoutRef.current) {
-        clearTimeout(finishTimeoutRef.current);
-        finishTimeoutRef.current = null;
-      }
-    };
-  }, [secondsLeft, roomCode, setMode]);
-
-  return secondsLeft;
+  return step;
 };
 
 export default useCountdown;

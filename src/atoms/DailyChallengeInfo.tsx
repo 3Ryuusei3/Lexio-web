@@ -31,7 +31,8 @@ export default function DailyChallengeInfo({ challenge }: Props) {
 
   // Words to find: the ones the game will ask for (same rule as the round)
   const wordCount = useMemo(() => {
-    if (!challenge) return null;
+    // (the dictionary may still be loading: dashes until then)
+    if (!challenge || words.length === 0) return null;
     const [minLen, maxLen] = boardSpecAt(1, i18n.language).wordLength;
     const letters = countLetters(challenge.word);
     return words.filter(
