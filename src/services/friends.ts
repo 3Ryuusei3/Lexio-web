@@ -3,6 +3,7 @@
  * request by name (or a ?friend=NAME link); accepted, the two are friends.
  */
 import { supabase } from "../lib/supabase";
+import type { Presence } from "./notifications";
 
 export type FriendStatus = "friend" | "incoming" | "outgoing";
 
@@ -12,6 +13,8 @@ export interface Friend {
   status: FriendStatus;
   /** Request sent / friends since */
   since: string;
+  /** Friends only */
+  presence?: Presence;
 }
 
 /** Translated under friends.errors.* */

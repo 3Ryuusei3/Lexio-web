@@ -5,6 +5,8 @@ export interface ToastMessage {
   message: string;
   type: 'error' | 'success' | 'warning' | 'info';
   duration?: number;
+  /** A button on the toast (e.g. "UNIRSE" on an invite) */
+  action?: { label: string; onClick: () => void };
 }
 
 interface ToastProps {
@@ -24,6 +26,18 @@ function Toast({ toast, onRemove }: ToastProps) {
   return (
     <div className={`toast toast--${toast.type}`}>
       <p className="toast__message">{toast.message}</p>
+      {toast.action && (
+        <button
+          type="button"
+          className="btn btn--xs toast__action"
+          onClick={() => {
+            toast.action?.onClick();
+            onRemove(toast.id);
+          }}
+        >
+          {toast.action.label}
+        </button>
+      )}
       <button className="toast__close" onClick={() => onRemove(toast.id)}>
         ×
       </button>
@@ -60,9 +74,14 @@ export function ToastContainer() {
 }
 
 // Helper function to show toasts
-export function showToast(message: string, type: 'error' | 'success' | 'warning' | 'info' = 'info', duration?: number) {
+export function showToast(
+  message: string,
+  type: 'error' | 'success' | 'warning' | 'info' = 'info',
+  duration?: number,
+  action?: ToastMessage['action'],
+) {
   const event = new CustomEvent('showToast', {
-    detail: { message, type, duration }
+    detail: { message, type, duration, action }
   });
   window.dispatchEvent(event);
 }

@@ -16,6 +16,7 @@ import { showToast } from "../atoms/Toast";
 import useMobileLayout from "../hooks/useMobileLayout";
 import { primeMobileKeyboard } from "../utils/mobileKeyboard";
 import SegmentedTabs from "../atoms/SegmentedTabs";
+import InviteModal from "../atoms/InviteModal";
 import useGroupName from "../hooks/useGroupName";
 import useBabelStore from "../store/useBabelStore";
 import { prepareBabelRoomRun, resetBabelRun } from "../modes/babel/controller";
@@ -136,6 +137,9 @@ export default function GameRoom() {
     isHost ? "invite" : "players",
   );
 
+  const [inviting, setInviting] = useState(false);
+  const canInvite = isAccount && !!roomId && !!roomCode && (isHost || role === "player");
+
   // QR + room code (anyone in the room can show it to invite others)
   const invitePanel = (
     <div className="score__container--box dark room-invite">
@@ -153,6 +157,16 @@ export default function GameRoom() {
         {roomCode}
       </button>
       <small className="txt-center unguessed">{t("room.scanToJoin")}</small>
+      {/* Accounts in the room: invite friends / clans (a notice each) */}
+      {canInvite && (
+        <button
+          type="button"
+          className="btn btn--sm btn--cream mx-auto room-invite__friends"
+          onClick={() => setInviting(true)}
+        >
+          {t("invite.button")}
+        </button>
+      )}
     </div>
   );
 
@@ -362,6 +376,9 @@ export default function GameRoom() {
       </div>
       {/* Mobile: outside the panel, stuck to the bottom of the screen */}
       {showJoinForm && isMobile && joinAction}
+      {inviting && roomCode && (
+        <InviteModal code={roomCode} onClose={() => setInviting(false)} />
+      )}
     </>
   );
 }

@@ -1188,16 +1188,19 @@
     "title": "YOUR STATS",
     "clanTitle": "CLAN STATS",
     "games": "GAMES",
-    "wins": "WINS",
+    "days": "DAYS PLAYED",
     "bestRank": "BEST PLACE",
     "bestLevel": "TOP LEVEL",
-    "babelFloor": "BABEL: FLOOR {{floor}}"
+    "bestFloor": "TOP FLOOR",
+    "prevMode": "PREVIOUS MODE",
+    "nextMode": "NEXT MODE"
   },
   "user": {
     "title": "MY PROFILE",
     "heading": "MY ACCOUNT",
-    "desc": "FRIENDS, CLANS AND YOUR ACCOUNT",
+    "desc": "NOTICES, FRIENDS, CLANS AND YOUR ACCOUNT",
     "tabs": {
+      "notices": "NOTICES",
       "friends": "FRIENDS",
       "clans": "CLANS",
       "account": "ACCOUNT"
@@ -1238,6 +1241,70 @@
       "noProfile": "YOU NEED AN ACCOUNT WITH A NAME",
       "generic": "SOMETHING WENT WRONG. TRY AGAIN"
     }
+  },
+  "notices": {
+    "current": "CURRENT · {{count}}",
+    "past": "PAST · {{count}}",
+    "noCurrent": "NOTHING PENDING",
+    "noPast": "NO PAST NOTICES YET",
+    "tabs": {
+      "current": "CURRENT",
+      "past": "PAST"
+    },
+    "none": "NO NOTICES. GAME INVITES AND FRIEND REQUESTS WILL SHOW UP HERE.",
+    "invite": "<b>{{name}}</b> INVITES YOU TO PLAY <m>{{mode}}</m>",
+    "clanInvite": "<b>{{name}}</b> INVITES <b>{{clan}}</b> TO PLAY <m>{{mode}}</m>",
+    "friendRequest": "<b>{{name}}</b> WANTS TO BE YOUR FRIEND",
+    "friendAccepted": "<b>{{name}}</b> ACCEPTED YOUR REQUEST",
+    "room": "ROOM {{code}}",
+    "players_one": "{{count}} IN THE ROOM",
+    "players_other": "{{count}} IN THE ROOM",
+    "expired": "EXPIRED",
+    "join": "JOIN",
+    "see": "SEE",
+    "dismiss": "DELETE NOTICE",
+    "finishFirst": "FINISH YOUR GAME AND GO BACK HOME TO JOIN",
+    "closed": "THAT ROOM IS NO LONGER OPEN",
+    "toast": {
+      "invite": "{{name}} INVITES YOU TO PLAY {{mode}}",
+      "clanInvite": "{{name}} INVITES {{clan}} TO PLAY {{mode}}",
+      "friendRequest": "{{name}} WANTS TO BE YOUR FRIEND",
+      "friendAccepted": "{{name}} ACCEPTED YOUR REQUEST"
+    }
+  },
+  "invite": {
+    "button": "INVITE FRIENDS",
+    "title": "INVITE",
+    "subtitle": "THEY'LL GET A NOTICE TO JOIN ROOM {{code}}",
+    "clans": "YOUR CLANS",
+    "friends": "YOUR FRIENDS",
+    "members_one": "{{count}} MORE",
+    "members_other": "{{count}} MORE",
+    "noOne": "ALL PLAYING",
+    "unavailable": "UNAVAILABLE",
+    "playing": "IN A GAME",
+    "inRoom": "ALREADY HERE",
+    "pick": "PICK WHO TO INVITE",
+    "send_one": "SEND 1 INVITE",
+    "send_other": "SEND {{count}} INVITES",
+    "sent_one": "INVITE SENT",
+    "sent_other": "{{count}} INVITES SENT",
+    "busy": "COULDN'T INVITE (PLAYING): {{names}}",
+    "nobody": "THERE WAS NOBODY TO INVITE",
+    "empty": "NO FRIENDS OR CLANS YET. ADD THEM IN MY PROFILE.",
+    "error": "COULDN'T INVITE. TRY AGAIN"
+  },
+  "presence": {
+    "online": "ONLINE",
+    "playing": "PLAYING",
+    "playingMode": "PLAYING {{mode}}"
+  },
+  "time": {
+    "now": "NOW",
+    "minutes": "{{count}} MIN AGO",
+    "hours": "{{count}} H AGO",
+    "yesterday": "YESTERDAY",
+    "days": "{{count}} DAYS AGO"
   },
   "welcome": {
     "title": "WELCOME TO LEXIO!",

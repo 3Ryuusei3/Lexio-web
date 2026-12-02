@@ -41,8 +41,11 @@ export default function SegmentedTabs<K extends string>({
           className={`segmented-tabs__tab ${tab.className ?? ""} ${tab.key === active ? "is-active" : ""}`}
           onClick={() => onChange(tab.key)}
         >
-          {tab.label}
-          {!!tab.badge && <span className="count-bubble">{tab.badge}</span>}
+          {/* The word and its count (some bars show it as a superscript) */}
+          <span className="segmented-tabs__label">
+            {tab.label}
+            {!!tab.badge && <span className="count-bubble">{tab.badge}</span>}
+          </span>
         </button>
       ))}
     </div>

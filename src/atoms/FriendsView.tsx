@@ -18,6 +18,7 @@ import { Icon } from "./AccessModal";
 import BabelPanel from "./BabelPanel";
 import SegmentedTabs from "./SegmentedTabs";
 import { showToast } from "./Toast";
+import PresenceDot, { usePresenceText } from "./PresenceDot";
 import VerifiedBadge from "./VerifiedBadge";
 
 const ShareIcon = () => (
@@ -50,6 +51,7 @@ export default function FriendsView() {
   // A friend waiting for the second tap to be removed
   const [armed, setArmed] = useState<string | null>(null);
   const isMobile = useMobileLayout();
+  const presenceText = usePresenceText();
   // Desktop: the list shown (the requests, while there are some new)
   const [tab, setTab] = useState<"friends" | "incoming" | "outgoing">(
     "friends",
@@ -129,7 +131,11 @@ export default function FriendsView() {
   const incoming = list.filter((f) => f.status === "incoming");
   const mine = list
     .filter((f) => f.status === "friend")
-    .sort((a, b) => a.name.localeCompare(b.name));
+    // Those around first, then by name
+    .sort((a, b) => {
+      const away = (f: Friend) => (f.presence?.state ?? "offline") === "offline" ? 1 : 0;
+      return away(a) - away(b) || a.name.localeCompare(b.name);
+    });
   const outgoing = list.filter((f) => f.status === "outgoing");
   // From a link: someone not yet your friend (nor yourself)
   const inviteKnown = invite
@@ -143,11 +149,16 @@ export default function FriendsView() {
 
   const row = (f: Friend, actions: React.ReactNode, state?: string) => (
     <li key={f.user_id} className="friend-row">
+      {f.presence && <PresenceDot presence={f.presence} />}
       <span className="friend-row__name">
         {f.name}
         <VerifiedBadge />
       </span>
-      {state && <span className="friend-row__state">{state}</span>}
+      {state && (
+        <span className={`friend-row__state presence-text--${f.presence?.state ?? "none"}`}>
+          {state}
+        </span>
+      )}
       <span className="friend-row__actions">{actions}</span>
     </li>
   );
@@ -229,6 +240,7 @@ export default function FriendsView() {
               >
                 <UnfriendIcon />
               </button>,
+              presenceText(f.presence),
             );
           })}
         </ul>

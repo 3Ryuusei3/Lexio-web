@@ -1173,16 +1173,19 @@
     "title": "TUS ESTADÍSTICAS",
     "clanTitle": "ESTADÍSTICAS DEL CLAN",
     "games": "PARTIDAS",
-    "wins": "GANADAS",
+    "days": "DÍAS JUGADOS",
+    "bestFloor": "PISO MÁX.",
+    "prevMode": "MODO ANTERIOR",
+    "nextMode": "MODO SIGUIENTE",
     "bestRank": "MEJOR PUESTO",
-    "bestLevel": "NIVEL MÁX.",
-    "babelFloor": "BABEL: PISO {{floor}}"
+    "bestLevel": "NIVEL MÁX."
   },
   "user": {
     "title": "MI USUARIO",
     "heading": "MI CUENTA",
-    "desc": "AMIGOS, CLANES Y TU CUENTA",
+    "desc": "AVISOS, AMIGOS, CLANES Y TU CUENTA",
     "tabs": {
+      "notices": "AVISOS",
       "friends": "AMIGOS",
       "clans": "CLANES",
       "account": "CUENTA"
@@ -1223,6 +1226,70 @@
       "noProfile": "NECESITAS UNA CUENTA CON NOMBRE",
       "generic": "ALGO HA FALLADO. INTÉNTALO DE NUEVO"
     }
+  },
+  "notices": {
+    "current": "ACTUALES · {{count}}",
+    "past": "PASADAS · {{count}}",
+    "noCurrent": "NO TIENES NADA PENDIENTE",
+    "noPast": "AÚN NO HAY AVISOS PASADOS",
+    "tabs": {
+      "current": "ACTUALES",
+      "past": "PASADAS"
+    },
+    "none": "NO TIENES AVISOS. AQUÍ TE LLEGARÁN LAS INVITACIONES A PARTIDAS Y LAS SOLICITUDES DE AMISTAD.",
+    "invite": "<b>{{name}}</b> TE INVITA A JUGAR <m>{{mode}}</m>",
+    "clanInvite": "<b>{{name}}</b> INVITA A <b>{{clan}}</b> A JUGAR <m>{{mode}}</m>",
+    "friendRequest": "<b>{{name}}</b> QUIERE SER TU AMIGO",
+    "friendAccepted": "<b>{{name}}</b> HA ACEPTADO TU SOLICITUD",
+    "room": "SALA {{code}}",
+    "players_one": "{{count}} EN LA SALA",
+    "players_other": "{{count}} EN LA SALA",
+    "expired": "CADUCADA",
+    "join": "UNIRSE",
+    "see": "VER",
+    "dismiss": "BORRAR AVISO",
+    "finishFirst": "ACABA TU PARTIDA Y VUELVE AL INICIO PARA UNIRTE",
+    "closed": "ESA SALA YA NO ESTÁ ABIERTA",
+    "toast": {
+      "invite": "{{name}} TE INVITA A JUGAR {{mode}}",
+      "clanInvite": "{{name}} INVITA A {{clan}} A JUGAR {{mode}}",
+      "friendRequest": "{{name}} QUIERE SER TU AMIGO",
+      "friendAccepted": "{{name}} HA ACEPTADO TU SOLICITUD"
+    }
+  },
+  "invite": {
+    "button": "INVITAR AMIGOS",
+    "title": "INVITAR",
+    "subtitle": "LES LLEGARÁ UN AVISO PARA UNIRSE A LA SALA {{code}}",
+    "clans": "TUS CLANES",
+    "friends": "TUS AMIGOS",
+    "members_one": "{{count}} MÁS",
+    "members_other": "{{count}} MÁS",
+    "noOne": "TODOS JUGANDO",
+    "unavailable": "NO DISPONIBLE",
+    "playing": "EN PARTIDA",
+    "inRoom": "YA ESTÁ AQUÍ",
+    "pick": "ELIGE A QUIÉN INVITAR",
+    "send_one": "ENVIAR 1 INVITACIÓN",
+    "send_other": "ENVIAR {{count}} INVITACIONES",
+    "sent_one": "INVITACIÓN ENVIADA",
+    "sent_other": "{{count}} INVITACIONES ENVIADAS",
+    "busy": "NO SE PUDO INVITAR (ESTÁN JUGANDO): {{names}}",
+    "nobody": "NO HABÍA NADIE A QUIEN INVITAR",
+    "empty": "AÚN NO TIENES AMIGOS NI CLANES. AÑÁDELOS DESDE MI USUARIO.",
+    "error": "NO SE PUDO INVITAR. INTÉNTALO DE NUEVO"
+  },
+  "presence": {
+    "online": "EN LÍNEA",
+    "playing": "JUGANDO",
+    "playingMode": "JUGANDO {{mode}}"
+  },
+  "time": {
+    "now": "AHORA",
+    "minutes": "HACE {{count}} MIN",
+    "hours": "HACE {{count}} H",
+    "yesterday": "AYER",
+    "days": "HACE {{count}} DÍAS"
   },
   "welcome": {
     "title": "¡BIENVENIDO A LEXIO!",

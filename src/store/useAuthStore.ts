@@ -14,6 +14,7 @@ import {
 } from "../services/auth";
 import useClanStore from "./useClanStore";
 import useFriendsStore from "./useFriendsStore";
+import useNoticesStore from "./useNoticesStore";
 import useGameStore from "./useGameStore";
 
 /**
@@ -46,6 +47,7 @@ const useAuthStore = create<AuthState>()((set, get) => {
       cacheProfile(null);
       useClanStore.getState().clear();
       useFriendsStore.getState().clear();
+      useNoticesStore.getState().clear();
       set({ status: "guest", user: null, profile: null });
       // Signed out: the account's name isn't usable as a guest
       if (wasAccount) {

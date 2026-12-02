@@ -5,22 +5,30 @@ import useMobileLayout from "../hooks/useMobileLayout";
 import useAuthStore from "../store/useAuthStore";
 import useClanStore from "../store/useClanStore";
 import useFriendsStore, { useIncomingCount } from "../store/useFriendsStore";
+import useNoticesStore, { useUnreadCount } from "../store/useNoticesStore";
 import useGameStore from "../store/useGameStore";
 import { EntryView, Icon, ProfileView } from "./AccessModal";
 import ClanEmblem from "./ClanEmblem";
 import FriendsView from "./FriendsView";
+import NoticesView from "./NoticesView";
 import { ClansContent } from "./ClansModal";
 import PlayerTile from "./PlayerTile";
 import SegmentedTabs from "./SegmentedTabs";
 import StatsPanel from "./StatsPanel";
 
-type Section = "friends" | "clans" | "account";
+type Section = "notices" | "friends" | "clans" | "account";
+
+const BellIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 21h4" />
+  </svg>
+);
 
 /** Home: the player's tile, "Mi usuario" (opens the section) */
 export function UserTile() {
   const { t } = useTranslation();
   const setUserOpen = useGameStore((s) => s.setUserOpen);
-  const incoming = useIncomingCount();
+  const incoming = useUnreadCount();
   return (
     <button type="button" className="mode-tile user-tile" onClick={() => setUserOpen(true)}>
       <PlayerTile />
@@ -51,11 +59,21 @@ export default function UserSection() {
   const setUserOpen = useGameStore((s) => s.setUserOpen);
   const isAccount = useAuthStore((s) => s.status === "account");
   const incoming = useIncomingCount();
-  // A friend link opens the friends; otherwise the first section (guests:
-  // the account, to make one)
-  const [section, setSection] = useState<Section>(() =>
-    isAccount || useFriendsStore.getState().invite ? "friends" : "account",
-  );
+  const unread = useUnreadCount();
+  // Asked for (a toast, a friend link) or the first one (guests: the
+  // account, to make one)
+  const [section, setSection] = useState<Section>(() => {
+    const asked = useNoticesStore.getState().openSection;
+    if (asked) return asked;
+    if (useFriendsStore.getState().invite) return "friends";
+    return isAccount ? "notices" : "account";
+  });
+  const openSection = useNoticesStore((s) => s.openSection);
+  useEffect(() => {
+    if (!openSection) return;
+    setSection(openSection);
+    useNoticesStore.getState().setOpenSection(null);
+  }, [openSection]);
   const close = () => setUserOpen(false);
 
   // The clans inside the page (their views don't open the window)
@@ -68,6 +86,9 @@ export default function UserSection() {
   }, []);
 
   const sections: { key: Section; label: string; icon: ReactNode; badge?: number }[] = [
+    ...(isAccount
+      ? [{ key: "notices" as const, label: t("user.tabs.notices"), icon: <BellIcon />, badge: unread }]
+      : []),
     { key: "friends", label: t("user.tabs.friends"), icon: <Icon name="users" />, badge: incoming },
     {
       key: "clans",
@@ -132,7 +153,9 @@ export default function UserSection() {
         )}
         {/* The same pieces as the windows (forms, panels, rows) */}
         <div className="user-section__body access-modal">
-          {section === "friends" ? (
+          {section === "notices" && isAccount ? (
+            <NoticesView />
+          ) : section === "friends" ? (
             <FriendsView />
           ) : section === "clans" ? (
             <ClansContent />

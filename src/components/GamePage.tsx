@@ -29,6 +29,7 @@ import AccessModal from "../atoms/AccessModal";
 import ClansModal from "../atoms/ClansModal";
 import useClanStore from "../store/useClanStore";
 import useFriendsStore from "../store/useFriendsStore";
+import useSocial from "../hooks/useSocial";
 import { clanCodeFrom } from "../services/clans";
 import useAuthStore from "../store/useAuthStore";
 import ExitConfirmModal from "../atoms/ExitConfirmModal";
@@ -95,16 +96,8 @@ const GamePage = () => {
     navigate(`${window.location.pathname}${query ? `?${query}` : ""}`, { replace: true });
   }, [friendParam, navigate]);
 
-  // The account's friends and requests (badge on "Mi usuario"): at sign-in
-  // and whenever the game comes back to the front
-  useEffect(() => {
-    if (authStatus !== "account") return;
-    const load = () => void useFriendsStore.getState().load();
-    load();
-    const onVisible = () => document.visibilityState === "visible" && load();
-    document.addEventListener("visibilitychange", onVisible);
-    return () => document.removeEventListener("visibilitychange", onVisible);
-  }, [authStatus]);
+  // Accounts: notices, friends, presence, joining from an invite
+  useSocial();
   const { pathname, search } = useLocation();
   // Única suscripción en tiempo real de la sala (multijugador)
   useRoomSync();
