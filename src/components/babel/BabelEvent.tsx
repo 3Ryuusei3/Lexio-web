@@ -13,18 +13,34 @@ import useGameStore from "../../store/useGameStore";
 import useMobileLayout from "../../hooks/useMobileLayout";
 import useCaptainName from "../../modes/babel/useCaptainName";
 import {
-  EVENT_COINS,
-  EVENT_SECONDS,
+  EVENT_ALCHEMY_POINTS,
+  EVENT_GOLDEN_COINS,
+  EVENT_GOLDEN_POINTS,
+  EVENT_POOL,
   cancelPick,
   chooseEvent,
   resolvePick,
   type EventOption,
 } from "../../modes/babel/controller";
 import { canSteer, sendBabelAction } from "../../modes/babel/room";
-import { canUpgrade, computeEffects } from "../../modes/babel/cards";
+import { computeEffects } from "../../modes/babel/cards";
 import BabelScroll from "../../atoms/BabelScroll";
 import BabelTopPurse from "../../atoms/BabelTopPurse";
 import { BabelBackButton } from "../../atoms/BabelReview";
+
+/** The sign of each reward */
+const EVENT_GLYPH: Record<EventOption, string> = {
+  bonus: "bonus",
+  grace: "evGrace",
+  bossWeak: "evBossWeak",
+  alchemy: "evAlchemy",
+  sacrifice: "evSacrifice",
+  golden: "evGolden",
+  hotFloor: "evHotFloor",
+  discount: "evDiscount",
+  tailwind: "tailwind",
+  devilDeal: "evDeal",
+};
 
 /**
  * Between floors 6 and 7: one reward (alone; in a room, the captain). "Mejora
@@ -50,14 +66,21 @@ export default function BabelEvent() {
   // Solo: the hammer's window first, then the next floor
   const [upgrading, setUpgrading] = useState<string | null>(null);
   const picking = pendingPick === "upgrade";
-  const canImprove = cards.some(canUpgrade);
-  const options: EventOption[] = [
-    "time",
-    "card",
-    "coins",
-    ...(canImprove ? ["upgrade" as const] : []),
-  ];
-  const params = { s: EVENT_SECONDS, n: EVENT_COINS, floor: floor + 1 };
+  // Three rewards drawn when the event opened
+  const drawn = useBabelStore((s) => s.eventOptions);
+  const options: EventOption[] = drawn ?? EVENT_POOL.slice(0, 3);
+  const coins = useBabelStore((s) => s.coins);
+  const lives = useBabelStore((s) => s.lives);
+  const params = {
+    floor: floor + 1,
+    per: EVENT_ALCHEMY_POINTS,
+    coins,
+    points: coins * EVENT_ALCHEMY_POINTS,
+    lives,
+    mult: String(Math.round(lives * 0.3 * 10) / 10).replace(".", ","),
+    gc: EVENT_GOLDEN_COINS,
+    gp: EVENT_GOLDEN_POINTS,
+  };
 
   const pick = (o: EventOption) =>
     multi ? sendBabelAction({ type: "event", option: o }) : chooseEvent(o);
@@ -159,7 +182,7 @@ export default function BabelEvent() {
                     key={o}
                     tone="event"
                     variant={isMobile ? "wide" : "tall"}
-                    symbol={<BabelGlyph id={o} />}
+                    symbol={<BabelGlyph id={EVENT_GLYPH[o] ?? o} />}
                     kindLabel={t("babel.event.kind")}
                     name={t(`babel.event.${o}.name`, params)}
                     desc={t(`babel.event.${o}.desc`, params)}

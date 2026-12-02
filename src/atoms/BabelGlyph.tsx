@@ -38,9 +38,37 @@ const TEXT: Record<string, string> = {
   combo: "+1",
   harvest: "+$",
   jackpot: "7",
+  climber: "+10",
+  piggyBank: "$P",
+  evGrace: "75%",
+  evBossWeak: "−20",
+  evAlchemy: "×8",
+
+  evHotFloor: "×1,5",
+  evDiscount: "½",
+  tailwind: "×0,1",
+  evDeal: "+−",
+  noTip: "0S",
+  vertigo: "+!",
+  gamble: "50",
 };
 
+const STAR = (
+  <path
+    {...fill}
+    d="m12 2 2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2l-6.1 3.4 1.4-6.8L2.2 9.1l6.9-.8z"
+  />
+);
+
 const SHAPES: Record<string, Shape> = {
+  perfectionist: STAR,
+  evGolden: STAR,
+  evSacrifice: HEART,
+  sacrifice: HEART,
+  golden: STAR,
+  // the event's extra floor: a step up
+  bonus: <path {...st(3.4)} d="M3 20.5h5v-5h5v-5h5v-5h3" />,
+  bonusFloor: <path {...st(3.4)} d="M3 20.5h5v-5h5v-5h5v-5h3" />,
   // advantages
   hourglass: <path {...fill} d="M6 3h12l-6 9 6 9H6l6-9z" />,
   lowAim: (

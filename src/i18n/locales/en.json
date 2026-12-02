@@ -211,7 +211,7 @@
       "event": "EVENT",
       "lives": "MISS THE GOAL AND THE CLIMB IS OVER… UNLESS YOU HAVE AN EXTRA LIFE: THEN YOU PLAY THE FLOOR AGAIN",
       "boss": "ON FLOOR 10 THE BOSS AWAITS, WITH ITS OWN RULES: TAKE ITS LIFE DOWN TO ZERO",
-      "score": "YOUR SCORE: WORDS + TIME + COINS, × YOUR MULTIPLIER (×0.05 PER FLOOR PASSED, PLUS YOUR PACTS)"
+      "score": "YOUR SCORE: WORDS + TIME + FLOORS CLIMBED (10, 20, 30…) + COINS EARNED (3 POINTS EACH, 3 MORE IF LEFT OVER), × YOUR MULTIPLIER (×0.05 PER FLOOR PASSED, PLUS YOUR PACTS)"
     },
     "daily": {
       "title": "HOW DOES THE DAILY CHALLENGE WORK?",
@@ -237,7 +237,6 @@
     "columnScore": "Pts",
     "columnLevel": "Lvl",
     "columnTime": "Time",
-    "you": "YOU",
     "yourGame": "YOUR GAME",
     "inAllTime": "YOU MADE THE ALL-TIME TOP! PLACE {{rank}}",
     "inWeekly": "YOU MADE THIS WEEK'S TOP! PLACE {{rank}}",
@@ -659,7 +658,7 @@
       "perfects": "PERFECT FLOORS",
       "bet": "BET",
       "boss": "BOSS",
-      "coins": "COINS (×5)",
+      "coins": "COINS LEFT (×3)",
       "subtotal": "SUBTOTAL",
       "multiplier": "MULTIPLIER",
       "noErrors": "NO MISTAKES: ×1.1",
@@ -672,7 +671,11 @@
       "cards": "CARDS",
       "exit": "EXIT",
       "scoreTitle": "BREAKDOWN",
-      "reachedShort": "FLOOR"
+      "reachedShort": "FLOOR",
+      "climb": "FLOORS CLIMBED",
+      "climbDetail": "{{n}} FLOORS · 10, 20, 30…",
+      "coinsEarned": "COINS EARNED",
+      "coinsEarnedDetail": "{{n}} COINS"
     },
     "cards": {
       "hourglass": {
@@ -736,7 +739,7 @@
       },
       "extraLetter": {
         "name": "EXTRA LETTER",
-        "desc": "ONE MORE LETTER ON THE BOARD (MORE WORDS)"
+        "desc": "THE BOARD HAS ONE MORE LETTER (MORE WORDS) AND EVERY FLOOR LASTS 8 S MORE"
       },
       "magnet": {
         "name": "MAGNET",
@@ -839,12 +842,12 @@
       },
       "combo": {
         "name": "COMBO",
-        "desc": "EACH WORD IN A ROW WITHOUT A MISTAKE IS WORTH +1 POINT MORE (UP TO +5; RESETS ON A MISTAKE)",
-        "descUp": "EACH WORD IN A ROW WITHOUT A MISTAKE IS WORTH +1 POINT MORE (UP TO +8; RESETS ON A MISTAKE)"
+        "desc": "EACH WORD IN A ROW WITHOUT A MISTAKE IS WORTH +1 MORE (UP TO +8; RESETS ON A MISTAKE)",
+        "descUp": "EACH WORD IN A ROW WITHOUT A MISTAKE IS WORTH +1 MORE (UP TO +12; RESETS ON A MISTAKE)"
       },
       "finale": {
-        "name": "FINISHER",
-        "desc": "WORDS IN THE LAST 10 S ARE WORTH DOUBLE"
+        "name": "FINALE",
+        "desc": "WORDS IN THE LAST 15 S COUNT DOUBLE"
       },
       "harvest": {
         "name": "HARVEST",
@@ -853,8 +856,8 @@
       },
       "kickoff": {
         "name": "KICKOFF",
-        "desc": "THE FIRST 3 WORDS OF EACH FLOOR GIVE +3 S",
-        "descUp": "THE FIRST 3 WORDS OF EACH FLOOR GIVE +5 S"
+        "desc": "THE FIRST 3 WORDS OF EACH FLOOR GIVE +5 S",
+        "descUp": "THE FIRST 3 WORDS OF EACH FLOOR GIVE +8 S"
       },
       "scholar": {
         "name": "SCHOLAR",
@@ -866,8 +869,8 @@
       },
       "thiefPact": {
         "name": "THIEF",
-        "desc": "EVERY 20 S A FOUND WORD IS COVERED AGAIN (TYPE IT AGAIN)",
-        "descHalf": "EVERY 40 S A FOUND WORD IS COVERED AGAIN (TYPE IT AGAIN)"
+        "desc": "EVERY 20 S A FOUND WORD GOES DARK: ITS LETTERS VANISH AND YOU MUST FIND IT AGAIN",
+        "descHalf": "EVERY 40 S A FOUND WORD GOES DARK: ITS LETTERS VANISH AND YOU MUST FIND IT AGAIN"
       },
       "whirlPact": {
         "name": "WHIRL",
@@ -882,6 +885,53 @@
       "noLives": {
         "name": "BROKEN HEART",
         "desc": "EXTRA LIVES DON'T WORK (NOT EVEN THE ONES YOU HAVE)"
+      },
+      "climber": {
+        "name": "CLIMBER",
+        "desc": "POINTS FOR CLIMBING EACH FLOOR ×2",
+        "descUp": "POINTS FOR CLIMBING EACH FLOOR ×3"
+      },
+      "piggyBank": {
+        "name": "PIGGY BANK",
+        "desc": "EVERY COIN YOU EARN GIVES +5 MORE POINTS",
+        "descUp": "EVERY COIN YOU EARN GIVES +8 MORE POINTS"
+      },
+      "perfectionist": {
+        "name": "PERFECTIONIST",
+        "desc": "A PERFECT FLOOR'S BONUS ×2",
+        "descUp": "A PERFECT FLOOR'S BONUS ×3"
+      },
+      "vertigo": {
+        "name": "VERTIGO",
+        "desc": "ONE MORE CHALLENGE ON EVERY FLOOR (NOT THE BOSS'S)"
+      },
+      "noTip": {
+        "name": "NO TIP",
+        "desc": "THE SECONDS YOU HAVE LEFT GIVE NO POINTS NOR COINS"
+      },
+      "bonusFloor": {
+        "name": "GOLDEN FLOOR ×2",
+        "desc": "THE EXTRA FLOOR'S WORDS COUNT DOUBLE"
+      },
+      "tailwind": {
+        "name": "TAILWIND",
+        "desc": "EVERY FLOOR PASSED ADDS ×0.1 TO THE MULTIPLIER INSTEAD OF ×0.05 (EVENT ONLY)"
+      },
+      "sacrifice": {
+        "name": "SACRIFICE",
+        "desc": "+0.3 TO THE MULTIPLIER FOR EACH EXTRA LIFE GIVEN (EVENT ONLY)"
+      },
+      "hotFloor": {
+        "name": "FLOOR ON FIRE ×1.5",
+        "desc": "THIS FLOOR'S WORDS WERE WORTH ×1.5"
+      },
+      "golden": {
+        "name": "GOLDEN WORD",
+        "desc": "+30 POINTS AND +3 COINS WHEN FOUND"
+      },
+      "alchemy": {
+        "name": "ALCHEMY",
+        "desc": "YOUR COINS TURNED INTO POINTS"
       }
     },
     "tabs": {
@@ -1004,7 +1054,7 @@
     },
     "event": {
       "title": "EVENT!",
-      "subtitle": "PICK A REWARD",
+      "subtitle": "PICK ONE OF THREE REWARDS",
       "kind": "EVENT",
       "gotCard": "THE EVENT GAVE YOU {{card}}!",
       "time": {
@@ -1013,7 +1063,7 @@
       },
       "card": {
         "name": "SURPRISE CARD",
-        "desc": "A RANDOM ADVANTAGE (SOMETIMES RARE OR EPIC)"
+        "desc": "A RANDOM RARE OR EPIC ADVANTAGE"
       },
       "coins": {
         "name": "+{{n}} COINS",
@@ -1032,7 +1082,48 @@
       "upgradeTitle": "PICK WHAT TO IMPROVE",
       "upgradeHint": "AN ADVANTAGE DOES MORE · A PACT MULTIPLIES MORE WITH THE SAME PUNISHMENT",
       "hint": "ONLY ONE · THEN YOU CLIMB TO FLOOR {{floor}}",
-      "improved": "CARD UPGRADED: {{card}}!"
+      "improved": "CARD UPGRADED: {{card}}!",
+      "bonus": {
+        "name": "GOLDEN FLOOR",
+        "desc": "A SHORT (45 S), EASY EXTRA FLOOR WITH NO CHALLENGES WHERE YOUR WORDS COUNT DOUBLE. IT ISN'T A FLOOR CLIMBED; FAIL IT AND NOTHING HAPPENS"
+      },
+      "grace": {
+        "name": "SECOND WIND",
+        "desc": "ONCE: IF TIME RUNS OUT WITH 75 % OF THE GOAL, THE FLOOR COUNTS AS PASSED"
+      },
+      "bossWeak": {
+        "name": "ACHILLES HEEL",
+        "desc": "THE FLOOR 10 BOSS WILL HAVE 20 % LESS LIFE"
+      },
+      "alchemy": {
+        "name": "ALCHEMY",
+        "desc": "YOUR {{coins}} COINS TURN INTO {{points}} POINTS NOW ({{per}} EACH)"
+      },
+      "sacrifice": {
+        "name": "SACRIFICE",
+        "desc": "GIVE UP YOUR {{lives}} EXTRA LIVES: +0.3 TO THE MULTIPLIER FOR EACH (+{{mult}})"
+      },
+      "golden": {
+        "name": "GOLDEN WORD",
+        "desc": "ON EVERY FLOOR LEFT ONE WORD SHINES: FINDING IT GIVES +{{gp}} POINTS AND +{{gc}} COINS"
+      },
+      "hotFloor": {
+        "name": "FLOOR ON FIRE",
+        "desc": "ON FLOOR {{floor}} YOUR WORDS COUNT ×1.5"
+      },
+      "discount": {
+        "name": "SALE",
+        "desc": "THE FLOOR 9 SHOP IS HALF PRICE"
+      },
+      "tailwind": {
+        "name": "TAILWIND",
+        "desc": "A CARD: EVERY FLOOR PASSED ADDS ×0.1 TO THE MULTIPLIER INSTEAD OF ×0.05 (THE ONES CLIMBED TOO)"
+      },
+      "devilDeal": {
+        "name": "DEVIL'S DEAL",
+        "desc": "A RANDOM EPIC ADVANTAGE… AND A RANDOM PACT WITH IT (ITS PUNISHMENT AND ITS MULTIPLIER)"
+      },
+      "gotDeal": "DEAL DONE: {{card}} AND THE PACT {{pact}}"
     },
     "chest": {
       "opening": "OPENING THE CHEST…"
@@ -1114,7 +1205,11 @@
       "climbMult": "FLOORS PASSED ({{n}}) +{{x}}",
       "coinsMult": "COINS ×{{x}}",
       "totalTitle": "FLOOR TOTAL",
-      "climb": "CLIMBING"
+      "climb": "CLIMBING",
+      "climbDetail": "FLOOR {{floor}} × 10",
+      "coinPoints": "COINS EARNED",
+      "coinPointsDetail": "{{n}} × {{p}} POINTS",
+      "nextFloor": "NEXT FLOOR"
     },
     "used": "USED",
     "review": {
@@ -1145,7 +1240,18 @@
       "done": "READY · {{count}}/{{total}}",
       "waiting": "READY {{count}}/{{total}} · START",
       "forceAgain": "WITHOUT EVERYONE? AGAIN"
-    }
+    },
+    "bonusFloorShort": "GOLD",
+    "bonusFloorDone": "GOLDEN FLOOR DONE!",
+    "eventBonusFailed": "THE GOLDEN FLOOR DIDN'T WORK OUT, NO HARM DONE: ON WE GO",
+    "eventGrace": "SECOND WIND: ONE FLOOR WILL FORGIVE YOU AT 75 %",
+    "eventGraceUsed": "SECOND WIND! THE FLOOR COUNTS AS PASSED",
+    "eventBossWeak": "THE BOSS WILL HAVE 20 % LESS LIFE",
+    "eventAlchemy": "YOUR COINS ARE POINTS NOW!",
+    "eventSacrifice": "SACRIFICE MADE: YOUR MULTIPLIER GOES UP!",
+    "eventGolden": "LOOK FOR THE SHINING WORD ON EVERY FLOOR",
+    "eventHotFloor": "THIS FLOOR IS ON FIRE: YOUR WORDS COUNT ×1.5!",
+    "eventDiscount": "THE FLOOR 9 SHOP WILL BE HALF PRICE"
   },
   "modes": {
     "infinite": "ENDLESS",

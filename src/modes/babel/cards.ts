@@ -81,6 +81,16 @@ export interface BabelEffects {
   noLives: boolean;
   /** No boss blackouts (Linterna mejorada) */
   noBlackout: boolean;
+  /** Points for each floor climbed (10, 20, 30…) × this (Escalador) */
+  climbPointsFactor: number;
+  /** Points more per coin earned (Hucha) */
+  coinPointsBonus: number;
+  /** Perfect floor bonus × this (Perfeccionista) */
+  perfectBonusFactor: number;
+  /** The seconds left give no points nor coins (Sin propina) */
+  noTimeReward: boolean;
+  /** More multiplier per floor passed (Viento a favor) */
+  climbMultiplierBonus: number;
 }
 
 export const BASE_EFFECTS: BabelEffects = {
@@ -124,6 +134,11 @@ export const BASE_EFFECTS: BabelEffects = {
   coinsPerFloor: 0,
   noLives: false,
   noBlackout: false,
+  climbPointsFactor: 1,
+  coinPointsBonus: 0,
+  perfectBonusFactor: 1,
+  noTimeReward: false,
+  climbMultiplierBonus: 0,
 };
 
 export interface CardDefinition {
@@ -141,9 +156,14 @@ export interface CardDefinition {
   coinsOnPick?: number;
   /** Has a number Eco can double (advantages) or Tijeras can halve (pacts) */
   scalable?: boolean;
+  /** Only an event gives it (never offered nor sold) */
+  eventOnly?: boolean;
   /** `k`: ×2 with Eco, ×0.5 with Tijeras (a pact's punishment only) */
   apply(e: BabelEffects, upgraded: boolean, k: number): BabelEffects;
 }
+
+/** Sacrificio (event): each extra life given adds this to the multiplier */
+export const EVENT_SACRIFICE = 0.3;
 
 /** A pact improved: its multiplier goes up this much (same punishment) */
 export const PACT_UPGRADE = 0.15;
@@ -156,6 +176,7 @@ export const CONFLICTS: [string, string][] = [
   ["purist", "pricey"],
   ["whirlPact", "static"],
   ["noLives", "secondLife"],
+  ["shield", "vertigo"],
 ];
 
 const add = <K extends MechanicKey>(list: K[], key: K) =>
@@ -243,7 +264,7 @@ export const CARDS: CardDefinition[] = [
     scalable: true,
     apply: (e, up, k) => ({
       ...e,
-      revealBonusPct: Math.min(60, (up ? 30 : 20) * k),
+      revealBonusPct: Math.min(60, (up ? 45 : 30) * k),
     }),
   },
   {
@@ -286,7 +307,12 @@ export const CARDS: CardDefinition[] = [
     kind: "advantage",
     rarity: "epic",
     scalable: true,
-    apply: (e, _up, k) => ({ ...e, extraLetters: e.extraLetters + k }),
+    // (more letters, more words: the floor also gets a few more seconds)
+    apply: (e, _up, k) => ({
+      ...e,
+      extraLetters: e.extraLetters + k,
+      timeBonus: e.timeBonus + 8 * k,
+    }),
   },
   {
     id: "magnet",
@@ -331,7 +357,7 @@ export const CARDS: CardDefinition[] = [
     kind: "advantage",
     rarity: "rare",
     upgradable: true,
-    apply: (e, up) => ({ ...e, comboCap: Math.max(e.comboCap, up ? 8 : 5) }),
+    apply: (e, up) => ({ ...e, comboCap: Math.max(e.comboCap, up ? 12 : 8) }),
   },
   {
     id: "finale",
@@ -358,7 +384,7 @@ export const CARDS: CardDefinition[] = [
     scalable: true,
     apply: (e, up, k) => ({
       ...e,
-      kickoffSeconds: e.kickoffSeconds + (up ? 5 : 3) * k,
+      kickoffSeconds: e.kickoffSeconds + (up ? 8 : 5) * k,
     }),
   },
   {
@@ -380,6 +406,62 @@ export const CARDS: CardDefinition[] = [
     rarity: "epic",
     instant: "scissors",
     apply: (e) => e,
+  },
+  {
+    id: "climber",
+    kind: "advantage",
+    rarity: "rare",
+    upgradable: true,
+    scalable: true,
+    // The points for climbing each floor (10, 20, 30…) ×2 (mejorada ×3)
+    apply: (e, up, k) => ({
+      ...e,
+      climbPointsFactor: e.climbPointsFactor + (up ? 2 : 1) * k,
+    }),
+  },
+  {
+    id: "piggyBank",
+    kind: "advantage",
+    rarity: "common",
+    upgradable: true,
+    scalable: true,
+    // Every coin earned gives 5 points more (mejorada 8)
+    apply: (e, up, k) => ({
+      ...e,
+      coinPointsBonus: e.coinPointsBonus + (up ? 8 : 5) * k,
+    }),
+  },
+  {
+    id: "perfectionist",
+    kind: "advantage",
+    rarity: "rare",
+    upgradable: true,
+    scalable: true,
+    // A perfect floor's bonus ×2 (mejorada ×3)
+    apply: (e, up, k) => ({
+      ...e,
+      perfectBonusFactor: e.perfectBonusFactor + (up ? 2 : 1) * k,
+    }),
+  },
+  // Only from the event
+  {
+    // Viento a favor: every floor passed adds ×0,1 instead of ×0,05
+    id: "tailwind",
+    kind: "advantage",
+    rarity: "rare",
+    eventOnly: true,
+    apply: (e) => ({ ...e, climbMultiplierBonus: e.climbMultiplierBonus + 0.05 }),
+  },
+  {
+    // Sacrificio: the extra lives given, +0,3 to the multiplier each (k)
+    id: "sacrifice",
+    kind: "advantage",
+    rarity: "epic",
+    eventOnly: true,
+    apply: (e, _up, k) => ({
+      ...e,
+      scoreMultiplier: Math.round((e.scoreMultiplier + EVENT_SACRIFICE * k) * 100) / 100,
+    }),
   },
   // ── Pacts (their multiplier is never halved) ────────────────
   {
@@ -492,7 +574,8 @@ export const CARDS: CardDefinition[] = [
     id: "thiefPact",
     kind: "pact",
     rarity: "rare",
-    multiplier: 1.5,
+    // (the covered word goes dark, letters and all: you must find it again)
+    multiplier: 1.75,
     scalable: true,
     // Tijeras: half the punishment, a word every 40 s
     apply: (e, _up, k) => ({ ...e, thiefEveryMs: Math.round(20000 / k) }),
@@ -549,6 +632,22 @@ export const CARDS: CardDefinition[] = [
     multiplier: 1.3,
     scalable: true,
     apply: (e, _up, k) => ({ ...e, fatigueSeconds: e.fatigueSeconds + 3 * k }),
+  },
+  {
+    id: "noTip",
+    kind: "pact",
+    rarity: "common",
+    multiplier: 1.2,
+    // The seconds left give no points nor coins (the boss's still do)
+    apply: (e) => ({ ...e, noTimeReward: true }),
+  },
+  {
+    id: "vertigo",
+    kind: "pact",
+    rarity: "rare",
+    multiplier: 1.35,
+    // One challenge more on every floor but the boss's
+    apply: (e) => ({ ...e, shield: e.shield - 1 }),
   },
 ];
 
@@ -627,8 +726,9 @@ export const drawCard = (
   owned: OwnedCard[],
   exclude: string[] = [],
   rand: () => number = Math.random,
-  /** Eco / Tijeras only where another card comes after */
-  opts: { allowInstantNext?: boolean } = {},
+  /** Eco / Tijeras only where another card comes after · rareOnly: no
+   *  commons (the event's card) */
+  opts: { allowInstantNext?: boolean; rareOnly?: boolean } = {},
 ): CardDefinition | null => {
   // (one-use cards can come again; what they did is done)
   const ownedIds = new Set(owned.filter((o) => !isInstant(o.id)).map((o) => o.id));
@@ -637,6 +737,8 @@ export const drawCard = (
   const pool = CARDS.filter(
     (c) =>
       c.kind === kind &&
+      !c.eventOnly &&
+      (!opts.rareOnly || c.rarity !== "common") &&
       !ownedIds.has(c.id) &&
       !exclude.includes(c.id) &&
       !clash.has(c.id) &&
@@ -691,6 +793,7 @@ export const drawChoice = (
     const rares = CARDS.filter(
       (c) =>
         c.rarity !== "common" &&
+        !c.eventOnly &&
         !ownedIds.has(c.id) &&
         !ids().includes(c.id) &&
         !clash.has(c.id) &&

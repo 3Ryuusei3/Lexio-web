@@ -233,6 +233,7 @@ function BabelLevelCard({
   const { t } = useTranslation();
   const isMobile = useMobileLayout();
   const floor = useBabelStore((s) => s.floor);
+  const bonusFloor = useBabelStore((s) => s.bonusFloor);
   const lives = useBabelStore((s) => s.lives);
   const gameDifficulty = useBabelDifficulty();
   const [open, setOpen] = useState(false);
@@ -266,8 +267,14 @@ function BabelLevelCard({
             <span className="babel-level__floor">
               <span className="game-hud__label">{t("babel.floor")}</span>
               <span className="game-hud__value">
-                {floor}
-                <small>/10</small>
+                {bonusFloor ? (
+                  t("babel.bonusFloorShort")
+                ) : (
+                  <>
+                    {floor}
+                    <small>/10</small>
+                  </>
+                )}
               </span>
             </span>
           )}

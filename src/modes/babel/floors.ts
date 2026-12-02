@@ -15,6 +15,12 @@ export const BOSS_FLOOR = 10;
 export const SHOP_AFTER_FLOORS = [3, 9];
 /** An event after these floors: +5 s per floor, a random card or coins */
 export const EVENT_AFTER_FLOORS = [6];
+/** The event's extra floor ("piso dorado"): short and easy, no challenges,
+ *  its word points ×2 and its coins count; but it isn't a floor climbed (no
+ *  climb points nor ×0,05, no card after it). Failing it costs nothing */
+export const BONUS_FLOOR_TIME = 45;
+export const BONUS_FLOOR_OBJECTIVE = 30;
+export const BONUS_FLOOR_POINTS = 2;
 
 export interface FloorSpec {
   /** Board word length */
@@ -28,17 +34,19 @@ export interface FloorSpec {
 }
 
 // The goal climbs ~2,5 points a floor (40 % → 60 %), the clock loses 2 s a
-// floor (80 s → 64 s) and the challenges come sooner (2 from floor 6)
+// floor and the challenges come sooner (2 from floor 7). Floors 6–9 have
+// 2–3 s more (5–9) and floor 6 one challenge less than before: the played runs
+// (Dec 2026) went from ~90 % passed on floors 1–4 to ~65 % on 6–9
 const TABLE: FloorSpec[] = [
   { letters: [5, 6], objective: 40, time: 80, challenges: [0, 0], showLettersPct: 60 },
   { letters: [6, 6], objective: 43, time: 78, challenges: [0, 1], showLettersPct: 60 },
   { letters: [6, 6], objective: 46, time: 76, challenges: [1, 1], showLettersPct: 55 },
   { letters: [6, 7], objective: 49, time: 74, challenges: [1, 1], showLettersPct: 55 },
-  { letters: [7, 7], objective: 52, time: 72, challenges: [1, 2], showLettersPct: 50 },
-  { letters: [7, 7], objective: 54, time: 70, challenges: [2, 2], showLettersPct: 50 },
-  { letters: [7, 8], objective: 56, time: 68, challenges: [2, 2], showLettersPct: 45 },
-  { letters: [8, 8], objective: 58, time: 66, challenges: [2, 2], showLettersPct: 45 },
-  { letters: [8, 8], objective: 60, time: 64, challenges: [2, 3], showLettersPct: 40 },
+  { letters: [7, 7], objective: 52, time: 74, challenges: [1, 2], showLettersPct: 50 },
+  { letters: [7, 7], objective: 54, time: 73, challenges: [1, 2], showLettersPct: 50 },
+  { letters: [7, 8], objective: 56, time: 71, challenges: [2, 2], showLettersPct: 45 },
+  { letters: [8, 8], objective: 58, time: 69, challenges: [2, 2], showLettersPct: 45 },
+  { letters: [8, 8], objective: 60, time: 67, challenges: [2, 3], showLettersPct: 40 },
   { letters: [8, 8], objective: BOSS_LIFE_SHARE, time: 90, challenges: [0, 0], showLettersPct: 40 },
 ];
 
@@ -73,16 +81,36 @@ export const floorSpec = (floor: number, difficulty: Difficulty): FloorSpec => {
   };
 };
 
+/** Alone the goal is this much lower (a room finds words with several
+ *  people: alone, 0 of 22 runs were won; in rooms, 3 of 7) */
+export const SOLO_OBJECTIVE_HELP = 3;
+
 /** Goal % with the cards (never below 25 % nor above 85 %) */
 export const floorObjective = (
   floor: number,
   difficulty: Difficulty,
   e: BabelEffects,
+  solo = false,
 ): number => {
   const spec = floorSpec(floor, difficulty);
   // The boss's life isn't moved by the goal cards
   if (floor >= BOSS_FLOOR) return spec.objective;
-  return Math.min(85, Math.max(25, spec.objective + e.objectiveDelta));
+  return Math.min(
+    85,
+    Math.max(25, spec.objective + e.objectiveDelta - (solo ? SOLO_OBJECTIVE_HELP : 0)),
+  );
+};
+
+/** Most points a floor's goal asks for (before the cards' boost): the goal
+ *  is a share of the board, and a very rich board asked 1,5–2× the usual.
+ *  About the usual goals' upper quarter (played runs, Dec 2026), a bit
+ *  more on harder difficulties */
+const GOAL_CAP = [45, 55, 62, 72, 90, 105, 115, 130, 145];
+export const floorGoalCap = (floor: number, difficulty: Difficulty): number => {
+  if (floor >= BOSS_FLOOR) return Infinity;
+  const base = GOAL_CAP[Math.min(Math.max(floor, 1), GOAL_CAP.length) - 1];
+  const d = difficulty === "hard" ? 1.1 : difficulty === "easy" ? 1 : 1.05;
+  return Math.round(base * d);
 };
 
 /** Floor time with the cards and what was carried over (min 20 s) */
@@ -149,8 +177,10 @@ export const drawFloorMechanics = (
   const [min, max] = spec.challenges;
   let count = min + Math.floor(rand() * (max - min + 1));
   const pool = poolFor(floor).filter((m) => !e.removeMechanics.includes(m));
-  // Shield: one challenge less
-  if (e.shield) count = Math.max(0, count - e.shield);
+  // Shield: one challenge less · Vértigo (negative): one more, never on the
+  // boss's floor
+  if (e.shield > 0) count = Math.max(0, count - e.shield);
+  else if (e.shield < 0 && floor < BOSS_FLOOR) count = Math.min(3, count - e.shield);
   const picked: MechanicKey[] = [];
   const left = [...pool];
   while (picked.length < count && left.length > 0) {

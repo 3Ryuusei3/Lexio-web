@@ -164,16 +164,20 @@ export default function GameScreen() {
   // BABEL, Ladrón: the words it covered (in the run, so every screen of a
   // room covers the same ones) count as not found until written again
   const stolenWords = useBabelStore((st) => st.stolenWords);
+  // Palabra de oro (event): its slot shines (which one, not what it says)
+  const goldenWord = useBabelStore((st) => st.goldenWord);
   const words = useMemo(
     () =>
-      isBabel && stolenWords.length > 0
+      isBabel && (stolenWords.length > 0 || goldenWord)
         ? typedWords.map((w) =>
             stolenWords.includes(w.word)
               ? { ...w, guessed: false, guessedByName: undefined, stolen: true }
-              : w,
+              : w.word === goldenWord
+                ? { ...w, golden: true }
+                : w,
           )
         : typedWords,
-    [isBabel, stolenWords, typedWords],
+    [isBabel, stolenWords, goldenWord, typedWords],
   );
   const correctWords = useMemo(
     () =>

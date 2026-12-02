@@ -67,7 +67,7 @@ describe("floors", () => {
       { id: "hurry", upgraded: false },
       { id: "againstClock", upgraded: false },
     ]);
-    expect(floorTime(9, "hard", hurry)).toBe(34);
+    expect(floorTime(9, "hard", hurry)).toBe(37);
     // Never below 20 s nor a goal under 25 %
     expect(floorTime(9, "hard", { ...hurry, timeBonus: -100 })).toBe(20);
     expect(floorObjective(1, "easy", { ...BASE_EFFECTS, objectiveDelta: -50 })).toBe(25);
@@ -272,12 +272,15 @@ describe("economy", () => {
     expect(s.time).toBe(40);
     expect(s.perfects).toBe(50);
     expect(s.boss).toBe(200 + 30 * 2);
-    expect(s.coins).toBe(20);
-    expect(s.subtotal).toBe(510);
+    expect(s.coins).toBe(12);
+    // Floors climbed: 10 × floor (1 and 10); coins earned: 3 points each
+    expect(s.climb).toBe(10 + 100);
+    expect(s.coinsEarned).toBe(5 * 3);
+    expect(s.subtotal).toBe(627);
     // Two floors passed: ×1,1 (+0,05 each)
-    expect(s.total).toBe(Math.round(510 * 1.1 * 1.1));
+    expect(s.total).toBe(Math.round(627 * 1.1 * 1.1));
     const withErrors = computeScore(floors, 4, BASE_EFFECTS, 2);
-    expect(withErrors.total).toBe(561);
+    expect(withErrors.total).toBe(Math.round(627 * 1.1));
     // A failed floor (repeated with a life) doesn't add to it
     const failed = { ...floors[0], passed: false, timeLeft: 0 };
     expect(runMultiplier([failed, ...floors], BASE_EFFECTS)).toBe(1.1);
@@ -309,7 +312,7 @@ describe("cards of the second batch", () => {
     ]);
     expect(p.coinsPerFloor).toBe(3);
     expect(p.thiefEveryMs).toBe(20000);
-    expect(p.scoreMultiplier).toBeCloseTo(1.7);
+    expect(p.scoreMultiplier).toBeCloseTo(1.95);
   });
 
   it("Remolino and Estático, Sin red and Segunda vida never together", () => {

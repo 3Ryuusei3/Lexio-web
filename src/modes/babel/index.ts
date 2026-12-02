@@ -6,9 +6,22 @@
 import { SHOW_LETTERS_RANGE } from "../../constant";
 import type { GameModeDefinition, LevelConfig, LevelContext } from "../types";
 import { BASE_EFFECTS } from "./cards";
-import { floorBoard, floorObjective, floorSpec } from "./floors";
+import {
+  BONUS_FLOOR_OBJECTIVE,
+  BOSS_FLOOR,
+  floorBoard,
+  floorObjective,
+  floorSpec,
+} from "./floors";
+import useBabelStore from "../../store/useBabelStore";
 
 const SHUFFLE_MS = 10000;
+
+/** Talón de Aquiles (event): the boss's life −20 % */
+const bossObjective = (level: number, objective: number) =>
+  level >= BOSS_FLOOR && useBabelStore.getState().bossWeak
+    ? Math.round(objective * 0.8)
+    : objective;
 
 const babelMode: GameModeDefinition = {
   id: "babel",
@@ -20,7 +33,10 @@ const babelMode: GameModeDefinition = {
     const e = ctx.effects ?? BASE_EFFECTS;
     const spec = floorSpec(level, ctx.difficulty);
     return {
-      objectivePct: floorObjective(level, ctx.difficulty, e),
+      // The event's extra floor: an easy goal
+      objectivePct: useBabelStore.getState().bonusFloor
+        ? BONUS_FLOOR_OBJECTIVE
+        : bossObjective(level, floorObjective(level, ctx.difficulty, e, !useBabelStore.getState().multi)),
       showLettersPct: Math.min(
         SHOW_LETTERS_RANGE.START.PERCENTAGE + 30,
         spec.showLettersPct + e.revealBonusPct,

@@ -2692,6 +2692,9 @@ html:not(.mobile) .babel-life__stats {
   &[data-len="3"] {
     font-size: 0.7em;
   }
+  &[data-len="4"] {
+    font-size: 0.56em;
+  }
 }
 .babel-card__power {
   padding: 0.0625rem 0.5rem;
@@ -3310,8 +3313,9 @@ html.mobile .babel-purse--corner {
   }
 }
 
-// Ladrón: the covered word shows its letters in pink (so you know which
-// one to write again) and shakes when it's taken; written again, it flashes
+// Ladrón: the covered word goes dark, letters and all (only its place and
+// length show: it has to be found again) and shakes when it's taken;
+// written again, it flashes
 @keyframes babel-stolen {
   0%,
   100% {
@@ -3347,14 +3351,14 @@ html.mobile .babel-purse--corner {
   animation: babel-stolen 0.5s ease 2;
 
   .letter {
-    color: var(--clr-ink);
-    background-color: #ffc4dc;
-    border-color: var(--clr-lose);
+    color: transparent;
+    background-color: #12002a;
+    border-color: color-mix(in srgb, var(--clr-lose) 70%, #12002a);
     transform: rotateX(0);
-    opacity: 0.75;
+    opacity: 1;
 
     span {
-      opacity: 1;
+      opacity: 0;
     }
   }
 }
@@ -4324,4 +4328,14 @@ html.mobile main:has(.screen-actions) .babel-scroll {
 }
 .mobile .babel-v4-panels--floor > .babel-next-stop {
   order: -1;
+}
+
+// Palabra de oro (event): the golden word's slot shines (not its letters)
+.word.word--golden:not(.word--stolen) {
+  border-color: var(--clr-accent-primary);
+  box-shadow: 0 0 0 0.125rem color-mix(in srgb, var(--clr-accent-primary) 55%, transparent);
+
+  .letter {
+    border-color: var(--clr-accent-primary);
+  }
 }

@@ -13,6 +13,7 @@
 import useBabelStore, {
   INITIAL_RUN,
   type BabelRunState,
+  type EventOption,
 } from "../../store/useBabelStore";
 import useGameStore from "../../store/useGameStore";
 import { roomRealtime, useRoomRealtimeStore } from "../../realtime/roomRealtime";
@@ -36,7 +37,7 @@ export type BabelAction =
   | { type: "continue"; force?: boolean }
   | { type: "eventVote"; option: string | null }
   | { type: "ready"; value: boolean }
-  | { type: "event"; option: "time" | "card" | "coins" | "upgrade" }
+  | { type: "event"; option: EventOption }
   | { type: "buy"; key: string }
   | { type: "reroll" }
   | { type: "leaveShop" }

@@ -40,6 +40,8 @@ export interface FloorResult {
   scoreAfter?: number;
   /** Floor passed (a failed one that a life repeats is also recorded) */
   passed?: boolean;
+  /** The event's extra floor (it doesn't count as climbing) */
+  bonus?: boolean;
 }
 
 /** A floor's word points, split: the letters alone, what each card adds
@@ -89,7 +91,7 @@ export const floorCoinsParts = (
   const parts = {
     climb: CLIMB_COINS,
     beyond: Math.min(MAX_COINS_BEYOND_GOAL, Math.floor(r.wordsBeyondGoal / 2)),
-    time: Math.floor(r.timeLeft / 20),
+    time: e.noTimeReward ? 0 : Math.floor(r.timeLeft / 20),
     perfect: r.perfect ? 2 : 0,
     words: Math.floor(e.coinsPerWord * r.wordsFound),
     longWords: e.coinsPerLongWord * (r.longWordsFound ?? 0),
@@ -265,6 +267,7 @@ export const openChest = (owned: OwnedCard[], rand: () => number = Math.random):
   const epics = CARDS.filter(
     (c) =>
       c.kind === "advantage" &&
+      !c.eventOnly &&
       c.rarity === "epic" &&
       !c.instant &&
       !ownedIds.has(c.id) &&
@@ -282,25 +285,53 @@ export const BOSS_BONUS = 200;
 /** Beating the boss: its seconds left count like any floor's, so going on
  *  for more words can pay off */
 export const BOSS_TIME_BONUS_PER_SECOND = 2;
-export const COIN_VALUE = 5;
+/** Each coin left at the end (players kept 12–40 unspent: saving paid
+ *  too well; coins earned give points already) */
+export const COIN_VALUE = 3;
+/** Every coin earned on a floor gives points too (spending it later
+ *  doesn't take them away): saving and spending are both a strategy */
+export const COIN_EARN_POINTS = 3;
+/** Climbing a floor: 10 points × the floor (10, 20, 30… 100 the boss) */
+export const CLIMB_POINTS = 10;
+
+/** Points for having climbed this floor (passed floors only) */
+export const floorClimbPoints = (
+  r: Pick<FloorResult, "floor" | "passed" | "timeLeft" | "bonus">,
+  e: BabelEffects,
+) => (!r.bonus && (r.passed ?? r.timeLeft > 0) ? CLIMB_POINTS * r.floor * e.climbPointsFactor : 0);
+
+/** Points for the coins earned on a floor */
+export const floorCoinPoints = (r: Pick<FloorResult, "coins">, e: BabelEffects) =>
+  r.coins * (COIN_EARN_POINTS + e.coinPointsBonus);
+
+/** A perfect floor's bonus (Perfeccionista multiplies it) */
+export const perfectBonus = (e: BabelEffects) => PERFECT_BONUS * e.perfectBonusFactor;
 export const NO_ERRORS_BONUS = 1.1;
 /** Every floor passed adds this much to the run's multiplier */
 export const CLIMB_MULTIPLIER = 0.05;
 
 /** Floors passed (older results without the flag: those with time left) */
 export const floorsPassed = (floors: FloorResult[]) =>
-  floors.filter((f) => f.passed ?? f.timeLeft > 0).length;
+  floors.filter((f) => !f.bonus && (f.passed ?? f.timeLeft > 0)).length;
 
 /** The run's points multiplier: the pacts' plus ×0,05 per floor passed */
 export const runMultiplier = (floors: FloorResult[], e: BabelEffects) =>
-  Math.round((e.scoreMultiplier + CLIMB_MULTIPLIER * floorsPassed(floors)) * 100) / 100;
+  Math.round(
+    (e.scoreMultiplier + (CLIMB_MULTIPLIER + e.climbMultiplierBonus) * floorsPassed(floors)) * 100,
+  ) / 100;
 
 /** Points for the seconds left on a floor passed (the boss's count apart) */
-export const floorTimeBonus = (r: Pick<FloorResult, "timeLeft" | "boss">) =>
-  r.boss ? 0 : r.timeLeft * TIME_BONUS_PER_SECOND;
+export const floorTimeBonus = (
+  r: Pick<FloorResult, "timeLeft" | "boss">,
+  e?: Pick<BabelEffects, "noTimeReward">,
+) => (r.boss || e?.noTimeReward ? 0 : r.timeLeft * TIME_BONUS_PER_SECOND);
 
 export interface ScoreBreakdown {
   letters: number;
+  /** Floors climbed (10, 20, 30…) */
+  climb: number;
+  /** Coins earned on the floors (3 points each) */
+  coinsEarned: number;
   time: number;
   perfects: number;
   bet: number;
@@ -327,6 +358,8 @@ export const computeScore = (
   errors: number,
 ): ScoreBreakdown => {
   let letters = 0;
+  let climb = 0;
+  let coinsEarned = 0;
   let time = 0;
   let perfects = 0;
   let bet = 0;
@@ -336,19 +369,23 @@ export const computeScore = (
     if (f.boss) {
       boss += BOSS_BONUS + f.timeLeft * BOSS_TIME_BONUS_PER_SECOND;
     } else {
-      time += f.timeLeft * TIME_BONUS_PER_SECOND;
+      time += floorTimeBonus(f, e);
     }
-    if (f.perfect) perfects += PERFECT_BONUS;
+    if (f.perfect) perfects += perfectBonus(e);
+    climb += floorClimbPoints(f, e);
+    coinsEarned += floorCoinPoints(f, e);
     // Apuesta: counted floor by floor, from when the card was taken
     bet += f.bet ?? 0;
   }
   const coins = coinsLeft * COIN_VALUE;
-  const subtotal = Math.max(0, letters + time + perfects + bet + boss + coins);
+  const subtotal = Math.max(0, letters + climb + coinsEarned + time + perfects + bet + boss + coins);
   const noErrors = errors === 0 && floors.length > 0;
   const runMult = runMultiplier(floors, e);
   const multiplier = Math.round(runMult * (noErrors ? NO_ERRORS_BONUS : 1) * 100) / 100;
   return {
     letters,
+    climb,
+    coinsEarned,
     time,
     perfects,
     bet,

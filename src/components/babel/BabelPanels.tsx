@@ -6,7 +6,9 @@ import { BossInfoButton } from "../../atoms/BabelBossInfo";
 import StatBox from "../../atoms/StatBox";
 import { formatMultiplier } from "../../atoms/BabelCard";
 import {
-  PERFECT_BONUS,
+  floorClimbPoints,
+  floorCoinPoints,
+  perfectBonus,
   floorTimeBonus,
   runMultiplier,
   runPoints,
@@ -158,11 +160,16 @@ export function BabelNextPanel({
       value: minLen === maxLen ? `${minLen}` : `${minLen}–${maxLen}`,
     },
     isBoss
-      ? { key: "life", label: label("bossLife"), value: `${spec.objective} %` }
+      ? {
+          key: "life",
+          label: label("bossLife"),
+          // Talón de Aquiles (event): −20 %
+          value: `${useBabelStore.getState().bossWeak ? Math.round(spec.objective * 0.8) : spec.objective} %`,
+        }
       : {
           key: "goal",
           label: label("goal"),
-          value: `${floorObjective(floor, gameDifficulty, e)} %`,
+          value: `${floorObjective(floor, gameDifficulty, e, !useBabelStore.getState().multi)} %`,
         },
     {
       key: "time",
@@ -240,14 +247,20 @@ export function BabelRunStats() {
   const result = results[results.length - 1];
   const isMobile = useMobileLayout();
   const effects = computeEffects(cards);
-  const timeBonus = result ? floorTimeBonus(result) : 0;
+  const timeBonus = result ? floorTimeBonus(result, effects) : 0;
   if (!result) return null;
   // The same numbers as the floor's score screen: the floor's points with the
   // multiplier (its yellow row) and the run's points so far (every floor × the
   // pacts, «TU PUNTUACIÓN ACTUAL»; after the first floor, the same number)
   const mult = runMultiplier(results, effects);
   const floorPoints = Math.round(
-    (result.points + timeBonus + (result.perfect ? PERFECT_BONUS : 0) + (result.bet ?? 0)) * mult,
+    (result.points +
+      timeBonus +
+      (result.perfect ? perfectBonus(effects) : 0) +
+      (result.bet ?? 0) +
+      floorClimbPoints(result, effects) +
+      floorCoinPoints(result, effects)) *
+      mult,
   );
   const runScore = runPoints(results, effects);
   return (

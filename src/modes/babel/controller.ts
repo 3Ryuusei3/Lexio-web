@@ -7,7 +7,12 @@ import { soloPlayName } from "../../utils/soloName";
 import i18n from "i18next";
 
 import useGameStore from "../../store/useGameStore";
-import useBabelStore, { INITIAL_RUN, type BabelFx } from "../../store/useBabelStore";
+import useBabelStore, {
+  INITIAL_RUN,
+  type BabelFx,
+  type BabelLogEntry,
+  type EventOption,
+} from "../../store/useBabelStore";
 import { insertRunScore } from "../../services/runScores";
 import { finishRoundToLobby, finishRoundToLost, withRetry } from "../../services/multiplayer";
 import { roomRealtime, useRoomRealtimeStore } from "../../realtime/roomRealtime";
@@ -16,6 +21,7 @@ import { VOTE_MS, isRoomRun, setBabelActionHandler, type BabelAction } from "./r
 
 import {
   CARD_BY_ID,
+  CARDS,
   computeEffects,
   conflictsWith,
   drawCard,
@@ -29,6 +35,8 @@ import { randomBossId, type BossId } from "./bosses";
 const bossFor = (exclude: BossId[] = []) =>
   randomBossId(isRoomRun() ? [...exclude, "thief"] : exclude);
 import {
+  BONUS_FLOOR_POINTS,
+  BONUS_FLOOR_TIME,
   BOSS_FLOOR,
   EVENT_AFTER_FLOORS,
   SHOP_AFTER_FLOORS,
@@ -68,6 +76,13 @@ export const pauseClock = (seconds: number, timeLeftMs: number) => {
 };
 
 const effects = () => computeEffects(useBabelStore.getState().cards);
+/** The shop's effects: Rebajas (event) halves its prices */
+const shopEffects = () => {
+  const e = effects();
+  return useBabelStore.getState().shopDiscount
+    ? { ...e, shopPriceFactor: e.shopPriceFactor * EVENT_DISCOUNT }
+    : e;
+};
 
 /** Sets the floor up (time, challenges, level) without changing screen */
 const prepareFloor = (floor: number, fresh = true) => {
@@ -76,10 +91,11 @@ const prepareFloor = (floor: number, fresh = true) => {
   const e = effects();
   // Interés: a share of your coins when a new floor starts
   if (fresh && floor > 1) {
-    const gain = interestCoins(run.coins, e);
+    const have = useBabelStore.getState().coins;
+    const gain = interestCoins(have, e);
     // Hipoteca: some coins go every floor
-    const coins = Math.max(0, run.coins + gain - e.coinsPerFloor);
-    if (coins !== run.coins) run.patch({ coins });
+    const coins = Math.max(0, have + gain - e.coinsPerFloor);
+    if (coins !== have) run.patch({ coins });
   }
   // Paraguas: this floor without challenges (the pacts' ones stay)
   const umbrella = fresh && useBabelStore.getState().umbrellaPending;
@@ -88,9 +104,14 @@ const prepareFloor = (floor: number, fresh = true) => {
   game.setLevel(floor);
   game.setLevelsToAdvance(0);
   game.setLastLevelWords([]);
-  game.setGameTime(floorTime(floor, game.gameDifficulty, e, run.carriedSeconds + run.extraTime));
+  const bonus = run.bonusFloor;
+  game.setGameTime(
+    bonus
+      ? BONUS_FLOOR_TIME
+      : floorTime(floor, game.gameDifficulty, e, run.carriedSeconds + run.extraTime),
+  );
   game.setGameMechanics(
-    isBoss || umbrella
+    isBoss || umbrella || bonus
       ? {
           ...NO_MECHANICS,
           ...Object.fromEntries(e.forceMechanics.map((m) => [m, true])),
@@ -114,6 +135,7 @@ const prepareFloor = (floor: number, fresh = true) => {
     frozenUntil: 0,
     frozenLeftMs: 0,
     revealedWords: [],
+    goldenWord: null,
   });
 };
 
@@ -235,9 +257,26 @@ const recordFloor = (o: FloorOutcome, passed: boolean): FloorResult => {
   const e = effects();
   const isBoss = run.floor >= BOSS_FLOOR;
   const coins = passed ? floorCoins(o, e) : 0;
+  // The event's extra floor: its word points count double · Piso en
+  // llamas: the next floor's ×1,5
+  const hot = run.hotFloor && !run.bonusFloor;
+  const bonusKey = run.bonusFloor ? "bonusFloor" : hot ? "hotFloor" : null;
+  const bonusPoints = run.bonusFloor
+    ? o.points * (BONUS_FLOOR_POINTS - 1)
+    : hot
+      ? Math.round(o.points * (EVENT_HOT_FLOOR - 1))
+      : 0;
+  if (hot) run.patch({ hotFloor: false });
+  const pointsFrom =
+    bonusPoints && bonusKey
+      ? {
+          ...(o.pointsFrom ?? { base: o.points, cards: {}, extra: {} }),
+          extra: { ...(o.pointsFrom?.extra ?? {}), [bonusKey]: bonusPoints },
+        }
+      : o.pointsFrom;
   const result: FloorResult = {
     floor: run.floor,
-    points: o.points,
+    points: o.points + bonusPoints,
     timeLeft: passed ? o.timeLeft : 0,
     wordsFound: o.wordsFound,
     wordsBeyondGoal: o.wordsBeyondGoal,
@@ -246,17 +285,18 @@ const recordFloor = (o: FloorOutcome, passed: boolean): FloorResult => {
     coins,
     goal: o.goal,
     longWordsFound: o.longWordsFound ?? 0,
-    pointsFrom: o.pointsFrom,
+    pointsFrom,
     // Apuesta: from the floor it was taken on (passed floors only)
     bet: passed && e.perfectBet ? floorBet(o.points, o.perfect) : 0,
     passed,
+    ...(run.bonusFloor ? { bonus: true } : {}),
   };
   // The run's score before and after this floor (its score screen; kept,
   // so looking at it again later shows the same)
   result.scoreBefore = runPoints(run.results, e);
   result.scoreAfter = runPoints([...run.results, result], e);
   // The seconds left also count (shown on the floor's summary)
-  const timeBonus = passed ? floorTimeBonus({ timeLeft: o.timeLeft, boss: isBoss }) : 0;
+  const timeBonus = passed ? floorTimeBonus({ timeLeft: o.timeLeft, boss: isBoss }, e) : 0;
   game.setTotalPoints((p) => p + o.points + timeBonus);
   game.setLastLevelWords(o.words);
   game.setNumberOfRounds((n) => n + 1);
@@ -266,7 +306,11 @@ const recordFloor = (o: FloorOutcome, passed: boolean): FloorResult => {
     results: [...run.results, result],
     coins: run.coins + coins,
     errors: run.errors + o.errors,
-    carriedSeconds: passed ? Math.floor(o.timeLeft * e.carryOverShare) : 0,
+    carriedSeconds: run.bonusFloor
+      ? run.carriedSeconds
+      : passed
+        ? Math.floor(o.timeLeft * e.carryOverShare)
+        : 0,
     totalPoints: run.totalPoints + o.points + timeBonus,
     stolenWords: [],
     fx: [],
@@ -339,7 +383,7 @@ export const startNextFloor = () => {
 const afterChoice = () => {
   const after = useBabelStore.getState();
   if (SHOP_AFTER_FLOORS.includes(after.floor) && !effects().noShop) {
-    const shop = generateShop(after.floor, after.cards, effects(), Math.random, after.seenShop);
+    const shop = generateShop(after.floor, after.cards, shopEffects(), Math.random, after.seenShop);
     after.patch({
       shop,
       seenShop: [...after.seenShop, ...shop.map(offerSeenKey)],
@@ -356,6 +400,7 @@ const afterChoice = () => {
     after.patch({
       phase: "event",
       eventVotes: {},
+      eventOptions: drawEventOptions(),
       visitedStops: [...after.visitedStops, after.floor],
     });
     if (!isRoomRun()) useGameStore.getState().setMode("event");
@@ -368,6 +413,16 @@ const afterChoice = () => {
 export const failFloor = (o: FloorOutcome) => {
   recordFloor(o, false);
   const run = useBabelStore.getState();
+  // The event's extra floor: failing it costs nothing, on to the next one
+  if (run.bonusFloor) {
+    run.patch({ bonusFloor: false, notice: "eventBonusFailed" });
+    if (isRoomRun()) {
+      useGameStore.getState().setMode("lobby");
+      endRoomRound();
+    }
+    openNext();
+    return;
+  }
   // Sin red: the extra lives don't work
   if (run.lives > 0 && !effects().noLives) {
     // A screen first ("¡vida extra!"), then the same floor again
@@ -464,39 +519,169 @@ export const pendingPower = (cardId: string): number => {
   return 1;
 };
 
-/** Event coins */
-export const EVENT_COINS = 12;
-/** Event seconds (on every floor from then on) */
-export const EVENT_SECONDS = 5;
-export type EventOption = "time" | "card" | "coins" | "upgrade";
+// ── Event (after floor 6): three of ten rewards, none of them a card,
+// item or shop thing the game already has ─────────────────────────────
 
-/** Event after floor 6: one reward, then the next floor. "upgrade" asks
- *  which card first (resolvePick goes on) */
+/** Alquimia: each coin you have becomes these points */
+export const EVENT_ALCHEMY_POINTS = 8;
+/** Segundo aire: a floor whose time runs out with this share of the goal
+ *  counts as passed (once) */
+export const EVENT_GRACE_SHARE = 0.75;
+/** Talón de Aquiles: the boss's life × this */
+export const EVENT_BOSS_LIFE = 0.8;
+/** Piso en llamas: the next floor's word points × this */
+export const EVENT_HOT_FLOOR = 1.5;
+/** Palabra de oro: what the golden word gives */
+export const EVENT_GOLDEN_COINS = 3;
+export const EVENT_GOLDEN_POINTS = 30;
+/** Rebajas: the shop after floor 9 costs this much */
+export const EVENT_DISCOUNT = 0.5;
+export type { EventOption };
+
+/** Every reward the event can bring (ten, three each time) */
+export const EVENT_POOL: EventOption[] = [
+  "bonus",
+  "grace",
+  "bossWeak",
+  "alchemy",
+  "sacrifice",
+  "golden",
+  "hotFloor",
+  "discount",
+  "tailwind",
+  "devilDeal",
+];
+/** Rewards offered each time */
+export const EVENT_CHOICES = 3;
+
+/** Three rewards that make sense now: Alquimia with coins to change,
+ *  Sacrificio with lives to give, Trato del diablo with cards left to give,
+ *  Rebajas with a shop ahead */
+export const drawEventOptions = (rand: () => number = Math.random): EventOption[] => {
+  const run = useBabelStore.getState();
+  const e = effects();
+  const fits = (o: EventOption) =>
+    o === "alchemy"
+      ? run.coins >= 5
+      : o === "sacrifice"
+        ? run.lives > 0 && !e.noLives
+        : o === "devilDeal"
+          ? !!dealCards(run.cards)
+          : o === "discount"
+            ? !e.noShop
+            : o === "tailwind"
+              ? !run.cards.some((c) => c.id === "tailwind")
+              : true;
+  return EVENT_POOL.filter(fits)
+    .map((o) => ({ o, k: rand() }))
+    .sort((a, b) => a.k - b.k)
+    .slice(0, EVENT_CHOICES)
+    .map(({ o }) => o);
+};
+
+/** Adds to the run's log (saved with the score, to balance the game) */
+const log = (entry: Omit<BabelLogEntry, "floor">) => {
+  const run = useBabelStore.getState();
+  run.patch({ log: [...run.log, { ...entry, floor: run.floor }] });
+};
+
+/** Trato del diablo: an epic advantage that acts now and a pact, none
+ *  you have nor clashing with yours (null: nothing left to give) */
+const dealCards = (owned: OwnedCard[]) => {
+  const ids = owned.map((c) => c.id);
+  const clash = conflictsWith(ids);
+  const epics = CARDS.filter(
+    (c) =>
+      c.kind === "advantage" &&
+      c.rarity === "epic" &&
+      !c.instant &&
+      !c.eventOnly &&
+      !ids.includes(c.id) &&
+      !clash.has(c.id),
+  );
+  if (epics.length === 0) return null;
+  const advantage = epics[Math.floor(Math.random() * epics.length)].id;
+  const pact = drawCard("pact", owned, [advantage]);
+  return pact ? { advantage, pact: pact.id } : null;
+};
+
+/** Points added to the last floor's result (Alquimia), shown with it */
+const addPointsToLastFloor = (key: string, extra: number) => {
+  const run = useBabelStore.getState();
+  const last = run.results[run.results.length - 1];
+  if (!last || !extra) return;
+  const from = last.pointsFrom ?? { base: last.points, cards: {}, extra: {} };
+  const updated: FloorResult = {
+    ...last,
+    points: last.points + extra,
+    pointsFrom: { ...from, extra: { ...from.extra, [key]: (from.extra[key] ?? 0) + extra } },
+  };
+  run.patch({ results: [...run.results.slice(0, -1), updated] });
+};
+
+/** Event: one of its three rewards, then the next floor */
 export const chooseEvent = (option: EventOption) => {
   const run = useBabelStore.getState();
   if (run.phase !== "event" || run.pendingPick) return;
-  if (option === "upgrade") {
-    if (!run.cards.some((c) => canUpgradeCard(c))) return;
-    run.patch({ pendingPick: "upgrade" });
-    return;
-  }
-  if (option === "time") {
-    run.patch({ extraTime: run.extraTime + EVENT_SECONDS });
-  } else if (option === "coins") {
-    run.patch({ coins: run.coins + EVENT_COINS });
-  } else {
-    const card =
-      drawCard("advantage", run.cards, [], Math.random, {
-        allowInstantNext: true,
-      }) ?? drawCard("pact", run.cards);
-    if (card) {
-      addCard(card.id);
-      // Said on the next floor (everyone in a room sees it)
-      useBabelStore.getState().patch({ notice: `eventCard:${card.id}` });
+  if (run.eventOptions && !run.eventOptions.includes(option)) return;
+  log({ type: "event", item: option, offered: run.eventOptions ?? undefined });
+  switch (option) {
+    case "bonus":
+      // An extra floor now (same number), then the antesala of the next
+      run.patch({ bonusFloor: true, eventOptions: null });
+      goToFloor(run.floor, false);
+      return;
+    case "grace":
+      run.patch({ grace: run.grace + 1, notice: "eventGrace" });
+      break;
+    case "bossWeak":
+      run.patch({ bossWeak: true, notice: "eventBossWeak" });
+      break;
+    case "alchemy":
+      addPointsToLastFloor("alchemy", run.coins * EVENT_ALCHEMY_POINTS);
+      useBabelStore.getState().patch({ coins: 0, notice: "eventAlchemy" });
+      break;
+    case "sacrifice":
+      // Every extra life becomes +0,3 to the multiplier (the card says how many)
+      run.patch({
+        lives: 0,
+        cards: [
+          ...spendAllInstant(run.cards, "secondLife"),
+          { id: "sacrifice", upgraded: false, since: run.floor, power: run.lives },
+        ],
+        notice: "eventSacrifice",
+      });
+      break;
+    case "golden":
+      run.patch({ goldenWords: true, notice: "eventGolden" });
+      break;
+    case "hotFloor":
+      run.patch({ hotFloor: true, notice: "eventHotFloor" });
+      break;
+    case "discount":
+      run.patch({ shopDiscount: true, notice: "eventDiscount" });
+      break;
+    case "tailwind":
+      addCard("tailwind");
+      useBabelStore.getState().patch({ notice: "eventCard:tailwind" });
+      break;
+    case "devilDeal": {
+      // An epic advantage, and a pact with it (its punishment and its
+      // multiplier)
+      const deal = dealCards(run.cards);
+      if (!deal) return;
+      addCard(deal.advantage);
+      addCard(deal.pact);
+      useBabelStore.getState().patch({ notice: `eventDeal:${deal.advantage}:${deal.pact}` });
+      break;
     }
   }
   openNext();
 };
+
+/** Segunda vida's lives, all spent (Sacrificio takes them) */
+const spendAllInstant = (cards: OwnedCard[], id: string): OwnedCard[] =>
+  cards.map((c) => (c.id === id ? { ...c, spent: c.count ?? 1 } : c));
 
 /** Event, "mejora gratis": back to the rewards without improving */
 export const cancelPick = () => {
@@ -511,6 +696,7 @@ export const chooseCard = (cardId: string) => {
   const run = useBabelStore.getState();
   const card = CARD_BY_ID[cardId];
   if (!card || !run.choice?.includes(cardId)) return;
+  log({ type: "pick", id: cardId, offered: run.choice });
   addCard(cardId);
   useBabelStore.getState().patch({ lastPicked: [...run.lastPicked, cardId] });
   const after = useBabelStore.getState();
@@ -582,6 +768,12 @@ export const roomVoters = () => {
 export const continueAfterScore = () => {
   const run = useBabelStore.getState();
   if (run.phase !== "score") return;
+  // After the event's extra floor: no summary nor card, the next floor
+  if (run.bonusFloor) {
+    run.patch({ bonusFloor: false });
+    openNext();
+    return;
+  }
   run.patch({ phase: "summary" });
 };
 
@@ -604,7 +796,8 @@ export const rerollShop = () => {
   const price = rerollPrice(run.rerolls);
   // Not while a bought item waits for its card or the boss is being picked
   if (run.coins < price || run.pendingPick || run.bossOptions) return;
-  const shop = generateShop(run.floor, run.cards, effects(), Math.random, run.seenShop);
+  log({ type: "reroll", price });
+  const shop = generateShop(run.floor, run.cards, shopEffects(), Math.random, run.seenShop);
   run.patch({
     coins: run.coins - price,
     rerolls: run.rerolls + 1,
@@ -633,6 +826,7 @@ export const buy = (offerKey: string): BuyResult => {
   if (!offer || run.coins < offer.price || run.pendingPick || run.bossOptions) {
     return { ok: false };
   }
+  log({ type: "buy", item: offer.item, id: offer.cardId, price: offer.price });
   const remaining = run.shop!.filter((o) => o.key !== offerKey);
   // Bought: the votes for it are done
   const shopVotes = Object.fromEntries(
@@ -720,6 +914,7 @@ export const resolvePick = (cardId: string): string | null => {
       pendingPick: null,
     });
     if (fromEvent) {
+      log({ type: "event", item: "upgrade", id: cardId, offered: run.eventOptions ?? undefined });
       run.patch({ notice: `eventUpgrade:${cardId}` });
       openNext();
     }
@@ -787,6 +982,7 @@ export const finishRun = (won: boolean) => {
       boss: run.bossId,
       errors: run.errors,
       breakdown: score,
+      log: run.log,
       ...(room
         ? {
             room: game.roomCode,

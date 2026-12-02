@@ -36,6 +36,32 @@ export type BabelPhase =
  * host's store is the real one; it is sent to everyone (see modes/babel/room)
  * and the players' stores are copies.
  */
+/** The event's possible rewards (three of them each time) */
+export type EventOption =
+  | "bonus"
+  | "grace"
+  | "bossWeak"
+  | "alchemy"
+  | "sacrifice"
+  | "golden"
+  | "hotFloor"
+  | "discount"
+  | "tailwind"
+  | "devilDeal";
+
+/** One thing in the run's log */
+export interface BabelLogEntry {
+  type: "pick" | "buy" | "reroll" | "event";
+  floor: number;
+  /** Card picked / card bought */
+  id?: string;
+  /** Shop item / event reward */
+  item?: string;
+  /** Cards or rewards offered */
+  offered?: string[];
+  price?: number;
+}
+
 export interface BabelRunState {
   floor: number;
   coins: number;
@@ -87,6 +113,23 @@ export interface BabelRunState {
   shopVotes: Record<string, string>;
   /** Room event: the reward each player would take, for the captain */
   eventVotes: Record<string, string>;
+  /** Playing the event's extra floor (short, easy; no card after it) */
+  bonusFloor: boolean;
+  /** Event rewards in play: Segundo aire (floors saved at 75 %), Talón de
+   *  Aquiles (boss −20 %), Palabra de oro (a golden word each floor and
+   *  this floor's), Piso en llamas (next floor ×1,5), Rebajas (shop at
+   *  half price) */
+  grace: number;
+  bossWeak: boolean;
+  goldenWords: boolean;
+  goldenWord: string | null;
+  hotFloor: boolean;
+  shopDiscount: boolean;
+  /** The event's three rewards (drawn from ten when it opens) */
+  eventOptions: EventOption[] | null;
+  /** What was offered, picked and bought in the run (saved with the score,
+   *  to balance the cards) */
+  log: BabelLogEntry[];
   /** Room, before the boss: who said they're ready (player id → true) */
   ready: Record<string, boolean>;
   /** Comodín: the next choice gives two cards */
@@ -165,6 +208,15 @@ export const INITIAL_RUN: BabelRunState = {
   seenShop: [],
   shopVotes: {},
   eventVotes: {},
+  eventOptions: null,
+  bonusFloor: false,
+  grace: 0,
+  bossWeak: false,
+  goldenWords: false,
+  goldenWord: null,
+  hotFloor: false,
+  shopDiscount: false,
+  log: [],
   ready: {},
   wildcardPending: false,
   umbrellaPending: false,

@@ -32,7 +32,6 @@ vi.mock("i18next", () => ({ default: { language: "es" } }));
 import useGameStore from "../../store/useGameStore";
 import useBabelStore, { INITIAL_RUN } from "../../store/useBabelStore";
 import {
-  EVENT_COINS,
   chooseCard,
   chooseEvent,
   closeVote,
@@ -46,7 +45,9 @@ import {
   roomVoters,
 } from "./controller";
 import { sendBabelAction } from "./room";
-import { CARD_BY_ID } from "./cards";
+import { CARD_BY_ID, computeEffects } from "./cards";
+import { BONUS_FLOOR_TIME } from "./floors";
+import { floorsPassed } from "./economy";
 
 const outcome = {
   words: [],
@@ -240,12 +241,64 @@ describe("BABEL alone: extra life and the event", () => {
     expect(useBabelStore.getState().phase).toBe("choice");
     chooseCard(useBabelStore.getState().choice![0]);
     expect(useBabelStore.getState().phase).toBe("event");
-    chooseEvent("coins");
-    expect(useBabelStore.getState().coins).toBe(3 + EVENT_COINS);
+    // Three of the ten rewards, all different
+    const offered = useBabelStore.getState().eventOptions!;
+    expect(offered).toHaveLength(3);
+    expect(new Set(offered).size).toBe(3);
+    useBabelStore.setState({ eventOptions: ["devilDeal", "grace", "bonus"], coins: 12 });
+    // Not one it didn't offer
+    chooseEvent("discount");
+    expect(useBabelStore.getState().phase).toBe("event");
+    const before = useBabelStore.getState().cards.length;
+    chooseEvent("devilDeal");
+    // Trato del diablo: an epic advantage and a pact
+    const got = useBabelStore.getState().cards.slice(before).map((c) => CARD_BY_ID[c.id]);
+    expect(got.map((c) => c.kind)).toEqual(["advantage", "pact"]);
+    expect(got[0].rarity).toBe("epic");
+    expect(useBabelStore.getState().coins).toBe(12);
     expect(useBabelStore.getState().phase).toBe("next");
     expect(useGameStore.getState().mode).toBe("next");
     startNextFloor();
     expect(useBabelStore.getState().floor).toBe(7);
+  });
+
+  it("the event's extra floor: same floor number, short, no card after it", () => {
+    useBabelStore.setState({ phase: "event", floor: 6, eventOptions: ["bonus", "grace", "golden"] });
+    chooseEvent("bonus");
+    const run = useBabelStore.getState();
+    expect(run.bonusFloor).toBe(true);
+    expect(run.floor).toBe(6);
+    expect(run.phase).toBe("floor");
+    expect(useGameStore.getState().gameTime).toBe(BONUS_FLOOR_TIME);
+    // Failing it costs nothing: no life used, on to the antesala
+    failFloor(outcome);
+    expect(useBabelStore.getState().lives).toBe(1);
+    expect(useBabelStore.getState().phase).toBe("next");
+    expect(useBabelStore.getState().bonusFloor).toBe(false);
+    // It doesn't count as a floor climbed
+    expect(floorsPassed(useBabelStore.getState().results)).toBe(0);
+    startNextFloor();
+    expect(useBabelStore.getState().floor).toBe(7);
+  });
+
+  it("event trades: Alquimia (coins → points), Sacrificio (lives → multiplier)", () => {
+    const last = { floor: 6, points: 100, timeLeft: 10, wordsFound: 8, wordsBeyondGoal: 0, perfect: false, boss: false, coins: 3, passed: true };
+    useBabelStore.setState({
+      phase: "event",
+      floor: 6,
+      coins: 10,
+      lives: 2,
+      results: [last],
+      eventOptions: ["alchemy", "sacrifice", "golden"],
+    });
+    chooseEvent("alchemy");
+    expect(useBabelStore.getState().coins).toBe(0);
+    expect(useBabelStore.getState().results[0].points).toBe(100 + 10 * 8);
+    useBabelStore.setState({ phase: "event", eventOptions: ["alchemy", "sacrifice", "golden"] });
+    chooseEvent("sacrifice");
+    const run = useBabelStore.getState();
+    expect(run.lives).toBe(0);
+    expect(computeEffects(run.cards).scoreMultiplier).toBeCloseTo(1.6);
   });
 
   it("the shop opens after floor 3's card, then the antesala", () => {

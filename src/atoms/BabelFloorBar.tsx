@@ -58,6 +58,11 @@ export const noticeText = (
       ? t("babel.event.improved", {
           card: t(`babel.cards.${notice.slice("eventUpgrade:".length)}.name`),
         })
+      : notice.startsWith("eventDeal:")
+        ? t("babel.event.gotDeal", {
+            card: t(`babel.cards.${notice.split(":")[1]}.name`),
+            pact: t(`babel.cards.${notice.split(":")[2]}.name`),
+          })
       : notice.startsWith("skipped:")
         ? t("babel.skipped", { floor: notice.slice("skipped:".length) })
         : t(`babel.${notice}`);

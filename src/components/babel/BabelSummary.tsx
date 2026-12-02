@@ -37,7 +37,7 @@ import {
   BOSS_BONUS,
   CLIMB_MULTIPLIER,
   COIN_VALUE,
-  PERFECT_BONUS,
+  perfectBonus,
   floorsPassed,
 } from "../../modes/babel/economy";
 import BabelScroll from "../../atoms/BabelScroll";
@@ -81,6 +81,7 @@ export default function BabelSummary() {
   const climbed = floorsPassed(results);
 
   const perfectCount = results.filter((r) => r.perfect).length;
+  const coinsEarned = results.reduce((s, r) => s + r.coins, 0);
   const timeLeft = results
     .filter((r) => !r.boss)
     .reduce((s, r) => s + r.timeLeft, 0);
@@ -90,13 +91,23 @@ export default function BabelSummary() {
     ? [
         { label: t("babel.summary.letters"), value: score.letters },
         {
+          label: t("babel.summary.climb"),
+          detail: t("babel.summary.climbDetail", { n: climbed }),
+          value: score.climb ?? 0,
+        },
+        {
+          label: t("babel.summary.coinsEarned"),
+          detail: t("babel.summary.coinsEarnedDetail", { n: coinsEarned }),
+          value: score.coinsEarned ?? 0,
+        },
+        {
           label: t("babel.summary.time"),
           detail: t("babel.summary.timeDetail", { s: timeLeft }),
           value: score.time,
         },
         {
           label: t("babel.summary.perfects"),
-          detail: `${perfectCount} × ${PERFECT_BONUS}`,
+          detail: `${perfectCount} × ${perfectBonus(computeEffects(cards))}`,
           value: score.perfects,
         },
         { label: t("babel.summary.bet"), value: score.bet },

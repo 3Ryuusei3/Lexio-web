@@ -125,7 +125,7 @@ export default function WordList({
             (bonusLong && wordObj.word.length >= 6)
               ? "word--bonus"
               : ""
-          } ${wordObj.stolen ? "word--stolen" : ""} ${
+          } ${wordObj.stolen ? "word--stolen" : ""} ${wordObj.golden ? "word--golden" : ""} ${
             back.includes(wordObj.word) ? "word--back" : ""
           }`}
           data-word={wordObj.word}

@@ -8,12 +8,13 @@ import { tryClimb } from "./climbConfirm";
 import { useTranslation } from "react-i18next";
 
 import { LAST_WORD_MS, TIME_UP_MS, getLanguageConstants } from "../../constant";
+import useGameStore from "../../store/useGameStore";
 import useBabelStore from "../../store/useBabelStore";
 import Word from "../../types/Word";
 
 import { BASE_EFFECTS, babelWordPoints, computeEffects } from "./cards";
 import { BOSS_BY_ID, bossPhase, type BossRules } from "./bosses";
-import { BOSS_FLOOR } from "./floors";
+import { BOSS_FLOOR, floorGoalCap } from "./floors";
 import {
   completeFloor,
   failFloor,
@@ -21,6 +22,9 @@ import {
   pauseClock,
   pushFx,
   recoverStolenWord,
+  EVENT_GOLDEN_COINS,
+  EVENT_GOLDEN_POINTS,
+  EVENT_GRACE_SHARE,
   setBabelFloorApi,
   setBabelWrongWordHandler,
   type FloorOutcome,
@@ -33,7 +37,7 @@ const STREAK_WINDOW_MS = 10000;
 /** Arranque: the first words of each floor */
 const KICKOFF_WORDS = 3;
 /** Remate: the last seconds */
-const FINALE_MS = 10000;
+const FINALE_MS = 15000;
 
 interface Params {
   active: boolean;
@@ -173,8 +177,14 @@ export default function useBabelFloor({
       scoringShare: raw > 0 ? scoringRaw / raw : 1,
     };
   }, [possibleWords, POINTS_PER_LETTER, effects]);
+  // A very rich board doesn't ask for much more than usual (floorGoalCap);
+  // the boss and the event's extra floor keep theirs
+  const gameDifficulty = useGameStore((s) => s.gameDifficulty);
+  const bonusFloor = useBabelStore((s) => s.bonusFloor);
+  const baseGoal =
+    isBoss || bonusFloor ? goalPoints : Math.min(goalPoints, floorGoalCap(floor, gameDifficulty));
   const scaledGoal = Math.ceil(
-    goalPoints * scoringShare * (1 + (cardBoost - 1) * (isBoss ? 1 : 0.5)),
+    baseGoal * scoringShare * (1 + (cardBoost - 1) * (isBoss ? 1 : 0.5)),
   );
   const goal = isBoss ? scaledGoal + heal : scaledGoal;
   const goalReached = active && goal > 0 && points >= goal;
@@ -225,6 +235,15 @@ export default function useBabelFloor({
     [outcomeNow],
   );
 
+  // Palabra de oro (event): one word of this floor is golden (the host
+  // picks it; every screen of a room sees the same)
+  useEffect(() => {
+    if (!active || observer || words.length === 0) return;
+    const run = useBabelStore.getState();
+    if (!run.goldenWords || run.goldenWord || run.bonusFloor) return;
+    run.patch({ goldenWord: words[Math.floor(Math.random() * words.length)].word });
+  }, [active, observer, words]);
+
   // When the floor ends by itself. Every word found: the last one's
   // animation first (the clock is stopped meanwhile, see GameScreen)
   const endRef = useRef(end);
@@ -238,10 +257,17 @@ export default function useBabelFloor({
         allFoundTimer.current = setTimeout(() => endRef.current(true), LAST_WORD_MS);
       }
     } else if (timeUp && !allFoundTimer.current) {
-      // Time's up: "¡se acabó!" for a moment, then the floor ends
-      const passed = goalReached;
+      // Time's up: "¡se acabó!" for a moment, then the floor ends.
+      // Segundo aire (event): short of the goal but past 75 % of it, it
+      // counts as passed (once)
+      const run = useBabelStore.getState();
+      const saved =
+        !goalReached && !isBoss && run.grace > 0 && points >= goal * EVENT_GRACE_SHARE;
+      if (saved) run.patch({ grace: run.grace - 1, notice: "eventGraceUsed" });
+      const passed = goalReached || saved;
       allFoundTimer.current = setTimeout(() => endRef.current(passed), TIME_UP_MS);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active, observer, goalReached, allFound, timeUp, end]);
   useEffect(
     () => () => {
@@ -326,6 +352,7 @@ export default function useBabelFloor({
     const fresh = found.filter((w) => !seenWordsRef.current.has(w.word));
     if (fresh.length === 0) return;
     let seconds = 0;
+    let goldenCoins = 0;
     const extraBy: Record<string, number> = {};
     const fx: Parameters<typeof pushFx>[0] = [];
     const now = Date.now();
@@ -355,6 +382,13 @@ export default function useBabelFloor({
         if (combo) extraBy.combo = (extraBy.combo ?? 0) + combo;
         p += combo;
       }
+      // Palabra de oro (event): coins and points
+      if (w.word === run.goldenWord) {
+        extraBy.golden = (extraBy.golden ?? 0) + EVENT_GOLDEN_POINTS;
+        p += EVENT_GOLDEN_POINTS;
+        goldenCoins += EVENT_GOLDEN_COINS;
+        fx.push({ kind: "coins", amount: EVENT_GOLDEN_COINS, word: w.word });
+      }
       if (effects.finale && timeLeftNowRef.current <= FINALE_MS) {
         const finale = babelWordPoints(w.word, POINTS_PER_LETTER, effects);
         if (finale) extraBy.finale = (extraBy.finale ?? 0) + finale;
@@ -363,6 +397,10 @@ export default function useBabelFloor({
       if (p) fx.push({ kind: "points", amount: p, word: w.word });
     }
     if (seconds) addSeconds(seconds);
+    if (goldenCoins) {
+      const r = useBabelStore.getState();
+      r.patch({ coins: r.coins + goldenCoins });
+    }
     const extra = Object.values(extraBy).reduce((a, b) => a + b, 0);
     if (extra) {
       const by = { ...run.floorPointsBy };

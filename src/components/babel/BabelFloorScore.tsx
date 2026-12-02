@@ -23,7 +23,10 @@ import {
   runPoints,
   floorCoinsParts,
   floorTimeBonus,
-  PERFECT_BONUS,
+  COIN_EARN_POINTS,
+  floorClimbPoints,
+  floorCoinPoints,
+  perfectBonus,
 } from "../../modes/babel/economy";
 import { BabelReviewActions } from "../../atoms/BabelReview";
 
@@ -87,7 +90,16 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
     for (const [id, v] of Object.entries(from.extra)) {
       add({ key: `x-${id}`, kind: "row", label: name(id), card: id, points: Math.round(v) });
     }
-    add({ key: "climb", kind: "row", label: t("babel.score.climb"), coins: parts.climb });
+    add({
+      key: "climb",
+      kind: "row",
+      label: t("babel.score.climb"),
+      detail:
+        t("babel.score.climbDetail", { floor: result.floor }) +
+        (effects.climbPointsFactor !== 1 ? ` × ${effects.climbPointsFactor}` : ""),
+      points: floorClimbPoints(result, effects),
+      coins: parts.climb,
+    });
     add({
       key: "beyond",
       kind: "row",
@@ -100,14 +112,14 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
       kind: "row",
       label: t("babel.score.time"),
       detail: `${result.timeLeft} ${t("common.seconds")}`,
-      points: floorTimeBonus(result),
+      points: floorTimeBonus(result, effects),
       coins: parts.time,
     });
     add({
       key: "perfect",
       kind: "row",
       label: t("babel.score.perfect"),
-      points: result.perfect ? PERFECT_BONUS : 0,
+      points: result.perfect ? perfectBonus(effects) : 0,
       coins: parts.perfect,
     });
     add({ key: "pocket", kind: "row", label: name("pocket"), card: "pocket", coins: parts.words });
@@ -128,6 +140,17 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
         points: result.bet,
       });
     }
+    // The coins earned also give points (spending them doesn't take them away)
+    add({
+      key: "coinPoints",
+      kind: "row",
+      label: t("babel.score.coinPoints"),
+      detail: t("babel.score.coinPointsDetail", {
+        n: result.coins,
+        p: COIN_EARN_POINTS + effects.coinPointsBonus,
+      }),
+      points: floorCoinPoints(result, effects),
+    });
     const subPoints = lines.reduce((s, l) => s + (l.points ?? 0), 0);
     const subCoins = lines.reduce((s, l) => s + (l.coins ?? 0), 0);
     lines.push({
@@ -235,7 +258,7 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
       }
       autoFocus
     >
-      {t("babel.score.next")} ›
+      {result?.bonus ? t("babel.score.nextFloor") : t("babel.score.next")} ›
     </button>
   ) : (
     <button type="button" className="btn btn--babel" disabled>
@@ -323,15 +346,19 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
         <BabelPanelActions />
         <BabelTopPurse coins={review ? undefined : purseCoins} />
         <h1 className="screen-ribbon screen-ribbon--green">
-          {result?.perfect
-            ? t("babel.choice.perfect", { floor })
-            : t("babel.choice.title", { floor })}
+          {result?.bonus
+            ? t("babel.bonusFloorDone")
+            : result?.perfect
+              ? t("babel.choice.perfect", { floor })
+              : t("babel.choice.title", { floor })}
         </h1>
         <BabelScroll>
           {/* The jump, over everything */}
-          <div className="babel-choice__head babel-summary__jump">
-            <LevelJump from={floor} to={floor + 1} label={t("babel.floor")} hidePlus />
-          </div>
+          {!result?.bonus && (
+            <div className="babel-choice__head babel-summary__jump">
+              <LevelJump from={floor} to={floor + 1} label={t("babel.floor")} hidePlus />
+            </div>
+          )}
           {/* Desktop: what gives what (left) | the floor's total and the
               run's score (right). Phones: all in one list */}
           <div className={`babel-score ${isMobile ? "" : "babel-score--split"}`}>

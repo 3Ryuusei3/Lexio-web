@@ -211,7 +211,7 @@
       "event": "EVENTO",
       "lives": "SI NO LLEGAS AL OBJETIVO, SE ACABA LA SUBIDA… SALVO QUE TENGAS UNA VIDA EXTRA: ENTONCES REPITES EL PISO",
       "boss": "EN EL PISO 10 TE ESPERA EL JEFE, CON SUS PROPIAS REGLAS: BÁJALE LA VIDA A CERO",
-      "score": "TU PUNTUACIÓN: PALABRAS + TIEMPO + MONEDAS, × TU MULTIPLICADOR (×0,05 POR PISO SUPERADO, MÁS TUS PACTOS)"
+      "score": "TU PUNTUACIÓN: PALABRAS + TIEMPO + PISOS SUBIDOS (10, 20, 30…) + MONEDAS GANADAS (3 PUNTOS CADA UNA, Y 3 MÁS SI TE SOBRAN), × TU MULTIPLICADOR (×0,05 POR PISO SUPERADO, MÁS TUS PACTOS)"
     },
     "daily": {
       "title": "¿CÓMO FUNCIONA EL RETO DIARIO?",
@@ -237,7 +237,6 @@
     "columnScore": "Pts",
     "columnLevel": "Nv.",
     "columnTime": "Tpo",
-    "you": "TÚ",
     "yourGame": "TU PARTIDA",
     "inAllTime": "¡HAS ENTRADO EN EL TOP TOTAL! PUESTO {{rank}}",
     "inWeekly": "¡HAS ENTRADO EN EL TOP SEMANAL! PUESTO {{rank}}",
@@ -644,7 +643,7 @@
       "perfects": "PISOS PERFECTOS",
       "bet": "APUESTA",
       "boss": "JEFE",
-      "coins": "MONEDAS (×5)",
+      "coins": "MONEDAS QUE SOBRAN (×3)",
       "subtotal": "SUBTOTAL",
       "multiplier": "MULTIPLICADOR",
       "noErrors": "SIN ERRORES: ×1,1",
@@ -657,7 +656,11 @@
       "cards": "CARTAS",
       "exit": "SALIR",
       "scoreTitle": "DESGLOSE",
-      "reachedShort": "PISO"
+      "reachedShort": "PISO",
+      "climb": "PISOS SUBIDOS",
+      "climbDetail": "{{n}} PISOS · 10, 20, 30…",
+      "coinsEarned": "MONEDAS GANADAS",
+      "coinsEarnedDetail": "{{n}} MONEDAS"
     },
     "cards": {
       "hourglass": {
@@ -721,7 +724,7 @@
       },
       "extraLetter": {
         "name": "LETRA EXTRA",
-        "desc": "EL TABLERO TIENE UNA LETRA MÁS (MÁS PALABRAS)"
+        "desc": "EL TABLERO TIENE UNA LETRA MÁS (MÁS PALABRAS) Y CADA PISO DURA 8 S MÁS"
       },
       "magnet": {
         "name": "IMÁN",
@@ -824,12 +827,12 @@
       },
       "combo": {
         "name": "COMBO",
-        "desc": "CADA PALABRA SEGUIDA SIN FALLAR VALE +1 PUNTO MÁS (HASTA +5; SE REINICIA AL FALLAR)",
-        "descUp": "CADA PALABRA SEGUIDA SIN FALLAR VALE +1 PUNTO MÁS (HASTA +8; SE REINICIA AL FALLAR)"
+        "desc": "CADA PALABRA SEGUIDA SIN FALLAR VALE +1 PUNTO MÁS (HASTA +8; SE REINICIA AL FALLAR)",
+        "descUp": "CADA PALABRA SEGUIDA SIN FALLAR VALE +1 PUNTO MÁS (HASTA +12; SE REINICIA AL FALLAR)"
       },
       "finale": {
         "name": "REMATE",
-        "desc": "LAS PALABRAS DE LOS ÚLTIMOS 10 S VALEN EL DOBLE"
+        "desc": "LAS PALABRAS DE LOS ÚLTIMOS 15 S VALEN EL DOBLE"
       },
       "harvest": {
         "name": "COSECHA",
@@ -838,8 +841,8 @@
       },
       "kickoff": {
         "name": "ARRANQUE",
-        "desc": "LAS 3 PRIMERAS PALABRAS DE CADA PISO DAN +3 S",
-        "descUp": "LAS 3 PRIMERAS PALABRAS DE CADA PISO DAN +5 S"
+        "desc": "LAS 3 PRIMERAS PALABRAS DE CADA PISO DAN +5 S",
+        "descUp": "LAS 3 PRIMERAS PALABRAS DE CADA PISO DAN +8 S"
       },
       "scholar": {
         "name": "ERUDITO",
@@ -851,8 +854,8 @@
       },
       "thiefPact": {
         "name": "LADRÓN",
-        "desc": "CADA 20 S SE TAPA UNA PALABRA ENCONTRADA (HAY QUE VOLVER A ESCRIBIRLA)",
-        "descHalf": "CADA 40 S SE TAPA UNA PALABRA ENCONTRADA (HAY QUE VOLVER A ESCRIBIRLA)"
+        "desc": "CADA 20 S UNA PALABRA ENCONTRADA SE QUEDA A OSCURAS: SUS LETRAS DESAPARECEN Y HAY QUE VOLVER A ENCONTRARLA",
+        "descHalf": "CADA 40 S UNA PALABRA ENCONTRADA SE QUEDA A OSCURAS: SUS LETRAS DESAPARECEN Y HAY QUE VOLVER A ENCONTRARLA"
       },
       "whirlPact": {
         "name": "REMOLINO",
@@ -867,6 +870,53 @@
       "noLives": {
         "name": "CORAZÓN ROTO",
         "desc": "LAS VIDAS EXTRA NO SIRVEN (NI LAS QUE TENGAS)"
+      },
+      "climber": {
+        "name": "ESCALADOR",
+        "desc": "LOS PUNTOS POR SUBIR CADA PISO ×2",
+        "descUp": "LOS PUNTOS POR SUBIR CADA PISO ×3"
+      },
+      "piggyBank": {
+        "name": "HUCHA",
+        "desc": "CADA MONEDA QUE GANAS DA +5 PUNTOS MÁS",
+        "descUp": "CADA MONEDA QUE GANAS DA +8 PUNTOS MÁS"
+      },
+      "perfectionist": {
+        "name": "PERFECCIONISTA",
+        "desc": "EL PREMIO DE UN PISO PERFECTO ×2",
+        "descUp": "EL PREMIO DE UN PISO PERFECTO ×3"
+      },
+      "vertigo": {
+        "name": "VÉRTIGO",
+        "desc": "UN RETO MÁS EN CADA PISO (MENOS EN EL DEL JEFE)"
+      },
+      "noTip": {
+        "name": "SIN PROPINA",
+        "desc": "EL TIEMPO QUE TE SOBRA NO DA PUNTOS NI MONEDAS"
+      },
+      "bonusFloor": {
+        "name": "PISO DORADO ×2",
+        "desc": "LAS PALABRAS DEL PISO EXTRA VALEN DOBLE"
+      },
+      "tailwind": {
+        "name": "VIENTO A FAVOR",
+        "desc": "CADA PISO SUPERADO SUMA ×0,1 AL MULTIPLICADOR EN VEZ DE ×0,05 (SOLO DEL EVENTO)"
+      },
+      "sacrifice": {
+        "name": "SACRIFICIO",
+        "desc": "+0,3 AL MULTIPLICADOR POR CADA VIDA EXTRA ENTREGADA (SOLO DEL EVENTO)"
+      },
+      "hotFloor": {
+        "name": "PISO EN LLAMAS ×1,5",
+        "desc": "LAS PALABRAS DE ESTE PISO VALÍAN ×1,5"
+      },
+      "golden": {
+        "name": "PALABRA DE ORO",
+        "desc": "+30 PUNTOS Y +3 MONEDAS AL ENCONTRARLA"
+      },
+      "alchemy": {
+        "name": "ALQUIMIA",
+        "desc": "TUS MONEDAS CONVERTIDAS EN PUNTOS"
       }
     },
     "tabs": {
@@ -989,7 +1039,7 @@
     },
     "event": {
       "title": "¡EVENTO!",
-      "subtitle": "ELIGE UNA RECOMPENSA",
+      "subtitle": "ELIGE UNA DE TRES RECOMPENSAS",
       "kind": "EVENTO",
       "gotCard": "¡EL EVENTO TE HA DADO {{card}}!",
       "time": {
@@ -998,7 +1048,7 @@
       },
       "card": {
         "name": "CARTA SORPRESA",
-        "desc": "UNA VENTAJA AL AZAR (A VECES RARA O ÉPICA)"
+        "desc": "UNA VENTAJA RARA O ÉPICA AL AZAR"
       },
       "coins": {
         "name": "+{{n}} MONEDAS",
@@ -1017,7 +1067,48 @@
       "upgradeTitle": "ELIGE QUÉ MEJORAR",
       "upgradeHint": "UNA VENTAJA HACE MÁS · UN PACTO MULTIPLICA MÁS CON EL MISMO CASTIGO",
       "hint": "SOLO UNA · LUEGO SUBES AL PISO {{floor}}",
-      "improved": "¡CARTA MEJORADA: {{card}}!"
+      "improved": "¡CARTA MEJORADA: {{card}}!",
+      "bonus": {
+        "name": "PISO DORADO",
+        "desc": "UN PISO EXTRA CORTO (45 S) Y FÁCIL, SIN RETOS, DONDE TUS PALABRAS VALEN DOBLE. NO CUENTA COMO PISO SUBIDO; SI LO FALLAS, NO PASA NADA"
+      },
+      "grace": {
+        "name": "SEGUNDO AIRE",
+        "desc": "UNA VEZ: SI SE TE ACABA EL TIEMPO CON EL 75 % DEL OBJETIVO, EL PISO CUENTA COMO SUPERADO"
+      },
+      "bossWeak": {
+        "name": "TALÓN DE AQUILES",
+        "desc": "EL JEFE DEL PISO 10 TENDRÁ UN 20 % MENOS DE VIDA"
+      },
+      "alchemy": {
+        "name": "ALQUIMIA",
+        "desc": "TUS {{coins}} MONEDAS SE CONVIERTEN AHORA EN {{points}} PUNTOS ({{per}} CADA UNA)"
+      },
+      "sacrifice": {
+        "name": "SACRIFICIO",
+        "desc": "ENTREGAS TUS {{lives}} VIDAS EXTRA: +0,3 AL MULTIPLICADOR POR CADA UNA (+{{mult}})"
+      },
+      "golden": {
+        "name": "PALABRA DE ORO",
+        "desc": "EN CADA PISO QUE QUEDA, UNA PALABRA BRILLA: ENCONTRARLA DA +{{gp}} PUNTOS Y +{{gc}} MONEDAS"
+      },
+      "hotFloor": {
+        "name": "PISO EN LLAMAS",
+        "desc": "EN EL PISO {{floor}} TUS PALABRAS VALEN ×1,5"
+      },
+      "discount": {
+        "name": "REBAJAS",
+        "desc": "LA TIENDA DEL PISO 9 SALE A MITAD DE PRECIO"
+      },
+      "tailwind": {
+        "name": "VIENTO A FAVOR",
+        "desc": "UNA CARTA: CADA PISO SUPERADO SUMA ×0,1 AL MULTIPLICADOR EN VEZ DE ×0,05 (TAMBIÉN LOS QUE YA SUBISTE)"
+      },
+      "devilDeal": {
+        "name": "TRATO DEL DIABLO",
+        "desc": "UNA VENTAJA ÉPICA AL AZAR… Y UN PACTO AL AZAR CON ELLA (SU CASTIGO Y SU MULTIPLICADOR)"
+      },
+      "gotDeal": "TRATO HECHO: {{card}} Y EL PACTO {{pact}}"
     },
     "chest": {
       "opening": "ABRIENDO EL COFRE…"
@@ -1099,7 +1190,11 @@
       "climbMult": "PISOS SUPERADOS ({{n}}) +{{x}}",
       "coinsMult": "MONEDAS ×{{x}}",
       "totalTitle": "TOTAL DEL PISO",
-      "climb": "SUBIR DE PISO"
+      "climb": "SUBIR DE PISO",
+      "climbDetail": "PISO {{floor}} × 10",
+      "coinPoints": "MONEDAS GANADAS",
+      "coinPointsDetail": "{{n}} × {{p}} PUNTOS",
+      "nextFloor": "SIGUIENTE PISO"
     },
     "used": "USADA",
     "review": {
@@ -1130,7 +1225,18 @@
       "done": "LISTO · {{count}}/{{total}}",
       "waiting": "LISTOS {{count}}/{{total}} · EMPEZAR",
       "forceAgain": "¿SIN TODOS? OTRA VEZ"
-    }
+    },
+    "bonusFloorShort": "ORO",
+    "bonusFloorDone": "¡PISO DORADO SUPERADO!",
+    "eventBonusFailed": "EL PISO DORADO NO SALIÓ, PERO NO PASA NADA: SEGUIMOS",
+    "eventGrace": "SEGUNDO AIRE: UN PISO TE PERDONARÁ SI LLEGAS AL 75 %",
+    "eventGraceUsed": "¡SEGUNDO AIRE! EL PISO CUENTA COMO SUPERADO",
+    "eventBossWeak": "EL JEFE TENDRÁ UN 20 % MENOS DE VIDA",
+    "eventAlchemy": "¡TUS MONEDAS SON AHORA PUNTOS!",
+    "eventSacrifice": "¡SACRIFICIO HECHO: TU MULTIPLICADOR SUBE!",
+    "eventGolden": "BUSCA LA PALABRA QUE BRILLA EN CADA PISO",
+    "eventHotFloor": "¡ESTE PISO ARDE: TUS PALABRAS VALEN ×1,5!",
+    "eventDiscount": "LA TIENDA DEL PISO 9 SALDRÁ A MITAD DE PRECIO"
   },
   "modes": {
     "infinite": "INFINITO",
