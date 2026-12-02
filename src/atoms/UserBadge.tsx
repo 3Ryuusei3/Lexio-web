@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import userIcon from "../assets/user.svg";
 import useAuthStore from "../store/useAuthStore";
 import useGameStore from "../store/useGameStore";
+import { useIncomingCount } from "../store/useFriendsStore";
 import usePlayerReady from "../hooks/usePlayerReady";
 import VerifiedBadge from "./VerifiedBadge";
 
@@ -17,6 +18,8 @@ export default function UserBadge() {
   // With a player: "Mi usuario"; still none: «¿QUIÉN JUEGA?»
   const { ready } = usePlayerReady();
   const isAccount = useAuthStore((s) => s.status === "account");
+  // Friend requests waiting: a bubble on the button
+  const incoming = useIncomingCount();
   const label = playerName
     ? `${t("gameStart.editName")}: ${playerName}`
     : t("gameStart.editName");
@@ -38,6 +41,7 @@ export default function UserBadge() {
       <span className="user-control__name">
         {playerName || t("gameStart.yourName")}
       </span>
+      {incoming > 0 && <span className="count-bubble user-control__bubble">{incoming}</span>}
     </button>
   );
 }

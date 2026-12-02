@@ -1181,10 +1181,47 @@
   "user": {
     "title": "MI USUARIO",
     "heading": "MI CUENTA",
-    "desc": "TUS CLANES Y TU CUENTA",
+    "desc": "AMIGOS, CLANES Y TU CUENTA",
     "tabs": {
+      "friends": "AMIGOS",
       "clans": "CLANES",
       "account": "CUENTA"
+    }
+  },
+  "friends": {
+    "tabs": {
+      "friends": "AMIGOS",
+      "incoming": "SOLICITUDES",
+      "outgoing": "ENVIADAS"
+    },
+    "noIncoming": "NO TIENES SOLICITUDES NUEVAS",
+    "noOutgoing": "NO TIENES SOLICITUDES PENDIENTES",
+    "title": "AMIGOS · {{count}}",
+    "incoming": "SOLICITUDES · {{count}}",
+    "outgoing": "ENVIADAS · {{count}}",
+    "placeholder": "NOMBRE DE TU AMIGO…",
+    "add": "AÑADIR",
+    "accept": "ACEPTAR",
+    "reject": "RECHAZAR",
+    "cancel": "CANCELAR",
+    "pending": "PENDIENTE",
+    "remove": "QUITAR DE AMIGOS",
+    "removeSure": "¿QUITAR A {{name}}?",
+    "removeHint": "TOCA OTRA VEZ PARA QUITAR A {{name}} DE TUS AMIGOS",
+    "none": "TODAVÍA NO TIENES AMIGOS. AÑADE A ALGUIEN POR SU NOMBRE O COMPÁRTELE TU ENLACE.",
+    "shareHint": "O PÁSALE TU ENLACE:",
+    "shareLink": "MI ENLACE",
+    "shareText": "AÑÁDEME COMO AMIGO EN LEXIO: SOY {{name}}",
+    "inviteAsk": "¿AÑADIR A {{name}} COMO AMIGO?",
+    "sent": "SOLICITUD ENVIADA A {{name}}",
+    "nowFriends": "¡{{name}} Y TÚ YA SOIS AMIGOS!",
+    "needAccount": "LOS AMIGOS SON PARA JUGADORES CON CUENTA: CREA UNA PARA AÑADIR AMIGOS E INVITARLES A TUS PARTIDAS.",
+    "errors": {
+      "notFound": "NO HAY NINGÚN JUGADOR CON CUENTA CON ESE NOMBRE",
+      "self": "ESE ERES TÚ",
+      "limit": "HAS LLEGADO AL LÍMITE DE AMIGOS O SOLICITUDES",
+      "noProfile": "NECESITAS UNA CUENTA CON NOMBRE",
+      "generic": "ALGO HA FALLADO. INTÉNTALO DE NUEVO"
     }
   },
   "welcome": {

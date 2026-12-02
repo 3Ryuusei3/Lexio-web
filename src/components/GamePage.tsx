@@ -28,6 +28,7 @@ import GameLogo from "../atoms/GameLogo";
 import AccessModal from "../atoms/AccessModal";
 import ClansModal from "../atoms/ClansModal";
 import useClanStore from "../store/useClanStore";
+import useFriendsStore from "../store/useFriendsStore";
 import { clanCodeFrom } from "../services/clans";
 import useAuthStore from "../store/useAuthStore";
 import ExitConfirmModal from "../atoms/ExitConfirmModal";
@@ -79,6 +80,31 @@ const GamePage = () => {
     const query = rest.toString();
     navigate(`${window.location.pathname}${query ? `?${query}` : ""}`, { replace: true });
   }, [clanParam, navigate]);
+  // Friend link (/?friend=NAME): "Mi usuario" asks to add them
+  const friendParam = searchParams.get("friend");
+  useEffect(() => {
+    if (!friendParam) return;
+    const name = friendParam.trim().toUpperCase().slice(0, 40);
+    if (name) {
+      useFriendsStore.getState().setInvite(name);
+      useGameStore.getState().setUserOpen(true);
+    }
+    const rest = new URLSearchParams(window.location.search);
+    rest.delete("friend");
+    const query = rest.toString();
+    navigate(`${window.location.pathname}${query ? `?${query}` : ""}`, { replace: true });
+  }, [friendParam, navigate]);
+
+  // The account's friends and requests (badge on "Mi usuario"): at sign-in
+  // and whenever the game comes back to the front
+  useEffect(() => {
+    if (authStatus !== "account") return;
+    const load = () => void useFriendsStore.getState().load();
+    load();
+    const onVisible = () => document.visibilityState === "visible" && load();
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, [authStatus]);
   const { pathname, search } = useLocation();
   // Única suscripción en tiempo real de la sala (multijugador)
   useRoomSync();

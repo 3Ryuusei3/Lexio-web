@@ -3,6 +3,8 @@ interface SegmentedTab<K extends string> {
   label: string;
   /** Extra class for this tab (e.g. its difficulty color) */
   className?: string;
+  /** Count shown as a bubble (e.g. requests waiting); hidden at 0 */
+  badge?: number;
 }
 
 interface SegmentedTabsProps<K extends string> {
@@ -40,6 +42,7 @@ export default function SegmentedTabs<K extends string>({
           onClick={() => onChange(tab.key)}
         >
           {tab.label}
+          {!!tab.badge && <span className="count-bubble">{tab.badge}</span>}
         </button>
       ))}
     </div>

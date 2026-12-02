@@ -1196,10 +1196,47 @@
   "user": {
     "title": "MY PROFILE",
     "heading": "MY ACCOUNT",
-    "desc": "YOUR CLANS AND YOUR ACCOUNT",
+    "desc": "FRIENDS, CLANS AND YOUR ACCOUNT",
     "tabs": {
+      "friends": "FRIENDS",
       "clans": "CLANS",
       "account": "ACCOUNT"
+    }
+  },
+  "friends": {
+    "tabs": {
+      "friends": "FRIENDS",
+      "incoming": "REQUESTS",
+      "outgoing": "SENT"
+    },
+    "noIncoming": "NO NEW REQUESTS",
+    "noOutgoing": "NO PENDING REQUESTS",
+    "title": "FRIENDS · {{count}}",
+    "incoming": "REQUESTS · {{count}}",
+    "outgoing": "SENT · {{count}}",
+    "placeholder": "YOUR FRIEND'S NAME…",
+    "add": "ADD",
+    "accept": "ACCEPT",
+    "reject": "REJECT",
+    "cancel": "CANCEL",
+    "pending": "PENDING",
+    "remove": "REMOVE FRIEND",
+    "removeSure": "REMOVE {{name}}?",
+    "removeHint": "TAP AGAIN TO REMOVE {{name}} FROM YOUR FRIENDS",
+    "none": "NO FRIENDS YET. ADD SOMEONE BY THEIR NAME OR SHARE YOUR LINK.",
+    "shareHint": "OR SEND THEM YOUR LINK:",
+    "shareLink": "MY LINK",
+    "shareText": "ADD ME AS A FRIEND ON LEXIO: I'M {{name}}",
+    "inviteAsk": "ADD {{name}} AS A FRIEND?",
+    "sent": "REQUEST SENT TO {{name}}",
+    "nowFriends": "YOU AND {{name}} ARE NOW FRIENDS!",
+    "needAccount": "FRIENDS ARE FOR PLAYERS WITH AN ACCOUNT: CREATE ONE TO ADD FRIENDS AND INVITE THEM TO YOUR GAMES.",
+    "errors": {
+      "notFound": "NO PLAYER WITH AN ACCOUNT HAS THAT NAME",
+      "self": "THAT'S YOU",
+      "limit": "YOU'VE REACHED THE LIMIT OF FRIENDS OR REQUESTS",
+      "noProfile": "YOU NEED AN ACCOUNT WITH A NAME",
+      "generic": "SOMETHING WENT WRONG. TRY AGAIN"
     }
   },
   "welcome": {
