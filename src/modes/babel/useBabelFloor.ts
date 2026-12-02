@@ -14,7 +14,7 @@ import Word from "../../types/Word";
 
 import { BASE_EFFECTS, babelWordPoints, computeEffects } from "./cards";
 import { BOSS_BY_ID, bossPhase, type BossRules } from "./bosses";
-import { BOSS_FLOOR, floorGoalCap } from "./floors";
+import { BOSS_FLOOR, ELITE_GOAL, floorGoalCap } from "./floors";
 import {
   completeFloor,
   failFloor,
@@ -31,6 +31,13 @@ import {
 } from "./controller";
 import { wordCoins, type FloorPointsFrom } from "./economy";
 import type { OwnedCard } from "./cards";
+import {
+  drawSpecialTiles,
+  tileRewards,
+  tilesForFloor,
+  TILE_X2_ID,
+} from "./tiles";
+import { showToast } from "../../atoms/Toast";
 
 const STREAK_WORDS = 3;
 const STREAK_WINDOW_MS = 10000;
@@ -38,6 +45,9 @@ const STREAK_WINDOW_MS = 10000;
 const KICKOFF_WORDS = 3;
 /** Remate: the last seconds */
 const FINALE_MS = 15000;
+/** The special tiles are explained the first times they show (device) */
+const TILES_SEEN_KEY = "lexio-babel-tiles-seen";
+const TILES_EXPLAINED = 2;
 
 interface Params {
   active: boolean;
@@ -126,6 +136,8 @@ export default function useBabelFloor({
   const floor = useBabelStore((s) => s.floor);
   const cards = useBabelStore((s) => s.cards);
   const bossId = useBabelStore((s) => s.bossId);
+  const specialTiles = useBabelStore((s) => s.specialTiles);
+  const elite = useBabelStore((s) => s.elite);
   const freezes = useBabelStore((s) => s.freezes);
   const effects = useMemo(() => computeEffects(cards), [cards]);
   const isBoss = active && floor >= BOSS_FLOOR;
@@ -168,15 +180,16 @@ export default function useBabelFloor({
           : 0),
       0,
     );
-    const withCards = possibleWords.reduce(
-      (s, w) => s + babelWordPoints(w, POINTS_PER_LETTER, effects),
-      0,
-    );
+    // (a ×2 special tile counts like a card: what it adds to the words)
+    const withCards = possibleWords.reduce((s, w) => {
+      const p = babelWordPoints(w, POINTS_PER_LETTER, effects);
+      return s + (tileRewards(w, specialTiles).double ? 2 * p : p);
+    }, 0);
     return {
       cardBoost: scoringRaw > 0 ? Math.max(1, withCards / scoringRaw) : 1,
       scoringShare: raw > 0 ? scoringRaw / raw : 1,
     };
-  }, [possibleWords, POINTS_PER_LETTER, effects]);
+  }, [possibleWords, POINTS_PER_LETTER, effects, specialTiles]);
   // A very rich board doesn't ask for much more than usual (floorGoalCap);
   // the boss and the event's extra floor keep theirs
   const gameDifficulty = useGameStore((s) => s.gameDifficulty);
@@ -186,7 +199,8 @@ export default function useBabelFloor({
   const scaledGoal = Math.ceil(
     baseGoal * scoringShare * (1 + (cardBoost - 1) * (isBoss ? 1 : 0.5)),
   );
-  const goal = isBoss ? scaledGoal + heal : scaledGoal;
+  // Elite floor (crossroads): a higher goal
+  const goal = isBoss ? scaledGoal + heal : elite && !bonusFloor ? Math.ceil(scaledGoal * ELITE_GOAL) : scaledGoal;
   const goalReached = active && goal > 0 && points >= goal;
   const bossLifePct = isBoss
     ? Math.max(0, Math.round(((goal - points) / Math.max(1, goal)) * 100))
@@ -243,6 +257,38 @@ export default function useBabelFloor({
     if (!run.goldenWords || run.goldenWord || run.bonusFloor) return;
     run.patch({ goldenWord: words[Math.floor(Math.random() * words.length)].word });
   }, [active, observer, words]);
+
+  // Special tiles: the host draws this floor's (a room's screens see the
+  // same); none on the first floor nor against the boss
+  useEffect(() => {
+    if (!active || observer || words.length === 0) return;
+    const run = useBabelStore.getState();
+    if (run.specialTiles !== null) return;
+    const { randomWord, hiddenLetterIndex } = useGameStore.getState();
+    run.patch({
+      specialTiles: drawSpecialTiles(
+        randomWord,
+        hiddenLetterIndex,
+        possibleWords,
+        tilesForFloor(run.floor, run.bonusFloor, computeEffects(run.cards).extraTiles),
+        run.bonusFloor,
+      ),
+    });
+  }, [active, observer, words, possibleWords]);
+
+  // The first times special tiles show on this device: what they give
+  useEffect(() => {
+    if (!active || !specialTiles?.length) return;
+    let seen = 0;
+    try {
+      seen = Number(localStorage.getItem(TILES_SEEN_KEY) ?? 0);
+      if (seen >= TILES_EXPLAINED) return;
+      localStorage.setItem(TILES_SEEN_KEY, String(seen + 1));
+    } catch {
+      /* no storage: explain every time */
+    }
+    showToast(i18n.t("babel.tilesIntro"), "info", 5000);
+  }, [active, specialTiles, i18n]);
 
   // When the floor ends by itself. Every word found: the last one's
   // animation first (the clock is stopped meanwhile, see GameScreen)
@@ -372,6 +418,13 @@ export default function useBabelFloor({
           recentRef.current = recent;
         }
       }
+      // Special tiles: +2 s, a coin, its points again
+      const tile = tileRewards(w.word, run.specialTiles);
+      s += tile.seconds;
+      if (tile.coins) {
+        goldenCoins += tile.coins;
+        fx.push({ kind: "coins", amount: tile.coins, word: w.word });
+      }
       if (s) fx.push({ kind: "seconds", amount: s, word: w.word });
       seconds += s;
       // Points on top (Combo, Remate)
@@ -388,6 +441,11 @@ export default function useBabelFloor({
         p += EVENT_GOLDEN_POINTS;
         goldenCoins += EVENT_GOLDEN_COINS;
         fx.push({ kind: "coins", amount: EVENT_GOLDEN_COINS, word: w.word });
+      }
+      if (tile.double) {
+        const twice = babelWordPoints(w.word, POINTS_PER_LETTER, effects);
+        if (twice) extraBy[TILE_X2_ID] = (extraBy[TILE_X2_ID] ?? 0) + twice;
+        p += twice;
       }
       if (effects.finale && timeLeftNowRef.current <= FINALE_MS) {
         const finale = babelWordPoints(w.word, POINTS_PER_LETTER, effects);

@@ -22,7 +22,7 @@ import {
 import BabelScroll from "../../atoms/BabelScroll";
 import BabelTopPurse from "../../atoms/BabelTopPurse";
 import BabelPlayersButton from "../../atoms/BabelPlayersButton";
-import { BabelBackButton, BabelReviewActions } from "../../atoms/BabelReview";
+import { BabelReviewActions, BabelNavArrows } from "../../atoms/BabelReview";
 
 /**
  * Right after a floor (the card comes next): like the infinite's lobby. The
@@ -38,7 +38,7 @@ export default function BabelFloorSummary({
   const settled = useSettled();
   const isMobile = useMobileLayout();
   const floor = useBabelStore((s) => s.floor);
-  const cards = useBabelStore((s) => s.cards);
+  const allCards = useBabelStore((s) => s.cards);
   const result = useBabelStore((s) => s.results[s.results.length - 1]);
   const multi = useBabelStore((s) => s.multi);
   const { lastLevelWords } = useGameStore();
@@ -47,7 +47,7 @@ export default function BabelFloorSummary({
   const mine = !multi || canSteer();
   // Phones: summary / your cards (desktop shows the cards in a panel)
   const [tab, setTab] = useState<"summary" | "owned">("summary");
-  const effects = computeEffects(cards);
+  const effects = computeEffects(allCards);
 
   const action = review ? (
     <BabelReviewActions view="summary" />
@@ -92,7 +92,7 @@ export default function BabelFloorSummary({
                 { key: "summary", label: t("babel.tabs.summary") },
                 {
                   key: "owned",
-                  label: t("babel.tabs.owned", { n: cards.length }),
+                  label: t("babel.tabs.owned", { n: allCards.length }),
                 },
               ]}
               active={tab}
@@ -128,9 +128,14 @@ export default function BabelFloorSummary({
           )}
           {!isMobile && (
             <div className="babel-v4-actions">
-              {!review && <BabelBackButton />}
-              {multi && <BabelPlayersButton />}
-              {action}
+              {review ? (
+                action
+              ) : (
+                <BabelNavArrows>
+                  {multi && <BabelPlayersButton />}
+                  {action}
+                </BabelNavArrows>
+              )}
             </div>
           )}
         </BabelScroll>
@@ -138,9 +143,14 @@ export default function BabelFloorSummary({
       {/* Phones: stuck to the bottom of the screen, like the lobby */}
       {isMobile && (
         <div className="screen-actions">
-          {!review && <BabelBackButton />}
-          {multi && <BabelPlayersButton />}
-          {action}
+          {review ? (
+            action
+          ) : (
+            <BabelNavArrows>
+              {multi && <BabelPlayersButton />}
+              {action}
+            </BabelNavArrows>
+          )}
         </div>
       )}
     </>

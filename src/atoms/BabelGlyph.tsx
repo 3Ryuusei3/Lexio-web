@@ -21,36 +21,13 @@ const HEART = (
 /** Bold text signs (font of the game) */
 const TEXT: Record<string, string> = {
   goldenVowels: "A",
-  shorties: "4",
-  longWords: "7+",
-  extraLetter: "+A",
-  againstClock: "−15",
   greed: "$",
   mirror: "Я",
-  longTongue: "5+",
   bet: "?",
   chest: "?",
-  echo: "×2",
   interest: "%",
-  stolen: "−A",
   boss: "!",
   coins: "$",
-  combo: "+1",
-  harvest: "+$",
-  jackpot: "7",
-  climber: "+10",
-  piggyBank: "$P",
-  evGrace: "75%",
-  evBossWeak: "−20",
-  evAlchemy: "×8",
-
-  evHotFloor: "×1,5",
-  evDiscount: "½",
-  tailwind: "×0,1",
-  evDeal: "+−",
-  noTip: "0S",
-  vertigo: "+!",
-  gamble: "50",
 };
 
 // Each card its own drawing (none repeats another card's or a clan's)
@@ -90,6 +67,180 @@ const SHAPES: Record<string, Shape> = {
   golden: INGOT,
   bonus: STAIRS,
   bonusFloor: STAIRS,
+  // Drawings for what were text signs
+  // Cortitas: four little tiles
+  shorties: (
+    <>
+      <rect {...fill} x="3.5" y="3.5" width="7.5" height="7.5" rx="1.8" />
+      <rect {...fill} x="13" y="3.5" width="7.5" height="7.5" rx="1.8" />
+      <rect {...fill} x="3.5" y="13" width="7.5" height="7.5" rx="1.8" />
+      <rect {...fill} x="13" y="13" width="7.5" height="7.5" rx="1.8" />
+    </>
+  ),
+  // Larguísimas: a long row of tiles
+  longWords: (
+    <>
+      <rect {...st(2.6)} x="1.5" y="7.5" width="21" height="9" rx="2.2" />
+      <path {...st(2.4)} d="M6.75 8v8M12 8v8M17.25 8v8" />
+    </>
+  ),
+  // Letra extra: a tile and a plus
+  extraLetter: (
+    <>
+      <rect {...fill} x="2.5" y="7" width="13" height="13" rx="3" />
+      <path {...st(3)} d="M18.5 2.5v7M15 6h7" />
+    </>
+  ),
+  // Contrarreloj: a stopwatch losing time
+  againstClock: (
+    <>
+      <circle {...st(2.8)} cx="10.5" cy="13.5" r="7.5" />
+      <path {...st(2.8)} d="M10.5 13.5V9.5M8.5 3h4M17 4.5h5" />
+    </>
+  ),
+  // Lengua larga: a tongue out
+  longTongue: (
+    <>
+      <path {...st(2.8)} d="M2.5 8.5c4.5 2.7 14.5 2.7 19 0" />
+      <path {...fill} d="M7.5 11h9v5.5a4.5 4.5 0 0 1-9 0z" />
+    </>
+  ),
+  // Eco: a sound and its echoes
+  echo: (
+    <>
+      <circle {...fill} cx="5.5" cy="12" r="2.8" />
+      <path {...st(2.8)} d="M10.5 7.5a6.4 6.4 0 0 1 0 9M15 4a11 11 0 0 1 0 16" />
+    </>
+  ),
+  // Robada: the gap a taken letter leaves (an empty, dashed tile)
+  stolen: (
+    <rect {...st(2.8)} x="3.5" y="3.5" width="17" height="17" rx="3.5" strokeDasharray="4.2 3.4" />
+  ),
+  // Combo: chain links
+  combo: (
+    <path
+      {...st(2.8)}
+      d="M10 14.5 8 16.5a3.5 3.5 0 0 1-5-5l3-3a3.5 3.5 0 0 1 5 0M14 9.5l2-2a3.5 3.5 0 0 1 5 5l-3 3a3.5 3.5 0 0 1-5 0M9.5 14.5l5-5"
+    />
+  ),
+  // Cosecha: an ear of wheat
+  harvest: (
+    <>
+      <path {...st(2.4)} d="M12 22V9" />
+      <ellipse {...fill} cx="12" cy="5" rx="2" ry="3.2" />
+      <ellipse {...fill} cx="9" cy="10.5" rx="1.9" ry="3.1" transform="rotate(-38 9 10.5)" />
+      <ellipse {...fill} cx="15" cy="10.5" rx="1.9" ry="3.1" transform="rotate(38 15 10.5)" />
+      <ellipse {...fill} cx="9" cy="15.5" rx="1.9" ry="3.1" transform="rotate(-38 9 15.5)" />
+      <ellipse {...fill} cx="15" cy="15.5" rx="1.9" ry="3.1" transform="rotate(38 15 15.5)" />
+    </>
+  ),
+  // Premio gordo: a slot machine
+  jackpot: (
+    <>
+      <rect {...st(2.6)} x="2" y="5.5" width="16" height="14" rx="2.6" />
+      <rect {...fill} x="5" y="9.5" width="2.6" height="6" rx="0.8" />
+      <rect {...fill} x="8.7" y="9.5" width="2.6" height="6" rx="0.8" />
+      <rect {...fill} x="12.4" y="9.5" width="2.6" height="6" rx="0.8" />
+      <path {...st(2.4)} d="M21.5 8v7.5" />
+      <circle {...fill} cx="21.5" cy="5.5" r="1.9" />
+    </>
+  ),
+  // Escalador: up and up
+  climber: <path {...st(3.2)} d="M5 12.5 12 5.5l7 7M5 19.5l7-7 7 7" />,
+  // Ficha ×2: two tiles
+  tileX2: (
+    <>
+      <rect {...st(2.6)} x="8" y="2.5" width="13.5" height="13.5" rx="3" />
+      <rect {...fill} x="2.5" y="8" width="13.5" height="13.5" rx="3" />
+    </>
+  ),
+  // Hucha: a piggy bank
+  piggyBank: (
+    <>
+      <ellipse {...fill} cx="11" cy="13" rx="8.2" ry="6.4" />
+      <rect {...fill} x="17.5" y="10.6" width="4.5" height="4.6" rx="1.4" />
+      <rect {...fill} x="5.5" y="17" width="3" height="4.5" rx="1" />
+      <rect {...fill} x="12.5" y="17" width="3" height="4.5" rx="1" />
+      <path {...fill} d="M7.5 8.2 9.6 3.6l2.8 4.4z" />
+      <circle {...fill} cx="14.5" cy="4" r="1.8" />
+    </>
+  ),
+  // Segundo aire: gusts of wind
+  evGrace: (
+    <path
+      {...st(2.6)}
+      d="M2.5 8.5h11a3 3 0 1 0-3-3M2.5 13h15.5a3 3 0 1 1-3 3M2.5 17.5h6"
+    />
+  ),
+  // Talón de Aquiles: a boot
+  evBossWeak: (
+    <path
+      {...fill}
+      d="M6.5 2.5h7v10.2l6.2 3c1.4.7 2.3 2 2.3 3.6V21H4.8c-1.2 0-1.8-.7-1.8-1.7V15l3.5-2.3z"
+    />
+  ),
+  // Alquimia: a flask
+  evAlchemy: (
+    <path
+      {...fill}
+      d="M8.5 2.5h7v2.2h-1.3v4.8l5.7 9.3c1 1.6-.2 3.7-2.1 3.7H6.2c-1.9 0-3.1-2.1-2.1-3.7l5.7-9.3V4.7H8.5z"
+    />
+  ),
+  // Piso en llamas: a thermometer up high
+  evHotFloor: (
+    <>
+      <rect {...st(2.6)} x="9.5" y="2" width="5" height="13" rx="2.5" />
+      <circle {...fill} cx="12" cy="17.5" r="4.6" />
+      <path {...st(2.6)} d="M12 7v9" />
+    </>
+  ),
+  // Rebajas: a percent sign
+  evDiscount: (
+    <>
+      <path {...st(3)} d="M5 19 19 5" />
+      <circle {...fill} cx="7" cy="7" r="2.7" />
+      <circle {...fill} cx="17" cy="17" r="2.7" />
+    </>
+  ),
+  // Viento a favor: a feather
+  tailwind: (
+    <>
+      <path {...fill} d="M20.5 3C12.5 3 6.5 8.5 6.5 15.5v2h2c7 0 12-6 12-14.5z" />
+      <path {...st(2.4)} d="M3 21l7.5-7.5" />
+    </>
+  ),
+  // Trato del diablo: horns
+  evDeal: (
+    <>
+      <circle {...fill} cx="12" cy="14" r="7.5" />
+      <path {...fill} d="M5.5 10.5 3.5 2.5 9.5 7zM18.5 10.5l2-8L14.5 7z" />
+    </>
+  ),
+  // Sin propina: no time reward (a crossed clock)
+  noTip: (
+    <>
+      <circle {...st(2.8)} cx="12" cy="12" r="8.5" />
+      <path {...st(2.6)} d="M12 7.5V12l2.5 1.8" />
+      <path {...st(3)} d="M3.5 3.5l17 17" />
+    </>
+  ),
+  // Vértigo: falling
+  // Vértigo: a dizzy face (crossed eyes, wavy mouth)
+  vertigo: (
+    <>
+      <circle {...st(2.8)} cx="12" cy="12" r="8.5" />
+      <path {...st(2.4)} d="M8 9.5l2 2m0-2-2 2M14 9.5l2 2m0-2-2 2" />
+      <path {...st(2.4)} d="M8.5 16c1.2-1 2.3-1 3.5 0s2.3 1 3.5 0" />
+    </>
+  ),
+  // Apuesta: a die
+  gamble: (
+    <path
+      {...fill}
+      fillRule="evenodd"
+      d="M7.5 3.5h9a4 4 0 0 1 4 4v9a4 4 0 0 1-4 4h-9a4 4 0 0 1-4-4v-9a4 4 0 0 1 4-4zm1 3.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6zm3.5 3.5a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6zm3.5 3.5a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6z"
+    />
+  ),
   // advantages
   hourglass: <path {...fill} d="M6 3h12l-6 9 6 9H6l6-9z" />,
   lowAim: (
@@ -311,6 +462,15 @@ const SHAPES: Record<string, Shape> = {
     </>
   ),
 };
+
+// Elite floors' bonuses: the drawing of what they add to (the same shape,
+// so they aren't extra emblems)
+SHAPES.bonusTime = SHAPES.time;
+SHAPES.bonusGoal = SHAPES.lowAim;
+SHAPES.bonusCoins = SHAPES.piggyBank;
+SHAPES.bonusTiles = SHAPES.tileX2;
+SHAPES.bonusCarry = SHAPES.inheritance;
+SHAPES.bonusClimb = SHAPES.climber;
 
 /**
  * Card drawings that can also be a clan's emblem: every shape (not the text

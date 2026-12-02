@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 
 import BabelCard from "../../atoms/BabelCard";
 import useBabelStore from "../../store/useBabelStore";
-import { CARD_BY_ID, type OwnedCard } from "../../modes/babel/cards";
+import { CARD_BY_ID, type OwnedCard, isBonusCard, listedCards } from "../../modes/babel/cards";
 
 interface Props {
   /** Pick mode (exorcist / blacksmith): only these cards, clickable */
@@ -10,13 +10,14 @@ interface Props {
   onSelect?: (cardId: string) => void;
   /** The one chosen (it still needs confirming) */
   selectedId?: string | null;
-  /** Two columns: advantages | pacts */
+  /** Columns: advantages | pacts (| bonuses, when there are some) */
   split?: boolean;
   /** Card just picked: tagged NUEVA */
   newCardId?: string | null;
 }
 
-/** The cards the player has (advantages and pacts) */
+/** The cards the player has (advantages, pacts and the elite floors'
+ *  bonuses); to pick from (selectable): never a bonus */
 export default function BabelOwnedCards({
   selectable,
   onSelect,
@@ -25,10 +26,12 @@ export default function BabelOwnedCards({
   newCardId,
 }: Props) {
   const { t } = useTranslation();
-  const cards = useBabelStore((s) => s.cards);
+  const all = useBabelStore((s) => s.cards);
+  const bonuses = selectable ? [] : all.filter((c) => isBonusCard(c.id));
+  const cards = listedCards(all);
   const shown = selectable ? cards.filter((c) => selectable.includes(c.id)) : cards;
 
-  if (shown.length === 0) {
+  if (shown.length + bonuses.length === 0) {
     return <p className="babel-owned__empty">{t("babel.effects.none")}</p>;
   }
 
@@ -51,12 +54,12 @@ export default function BabelOwnedCards({
     </div>
   );
 
-  if (!split) return <div className="babel-owned">{list(shown)}</div>;
+  if (!split) return <div className="babel-owned">{list([...shown, ...bonuses])}</div>;
 
   const advantages = shown.filter((c) => CARD_BY_ID[c.id]?.kind === "advantage");
   const pacts = shown.filter((c) => CARD_BY_ID[c.id]?.kind === "pact");
   return (
-    <div className="babel-owned babel-owned--split">
+    <div className={`babel-owned babel-owned--split ${bonuses.length ? "has-bonus" : ""}`}>
       <section className="babel-owned__column">
         <p className="babel-owned__title babel-owned__title--advantage">
           {t("babel.owned.advantages")} ({advantages.length})
@@ -77,6 +80,14 @@ export default function BabelOwnedCards({
           <p className="babel-owned__none">{t("babel.owned.noPacts")}</p>
         )}
       </section>
+      {bonuses.length > 0 && (
+        <section className="babel-owned__column">
+          <p className="babel-owned__title babel-owned__title--bonus">
+            {t("babel.owned.bonuses")} ({bonuses.length})
+          </p>
+          {list(bonuses)}
+        </section>
+      )}
     </div>
   );
 }

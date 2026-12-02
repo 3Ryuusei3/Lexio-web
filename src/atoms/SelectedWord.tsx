@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { getLanguageConstants } from "../constant";
 import HiddenLetterIcon from "./HiddenLetterIcon";
 
-import ShuffledWordObjectType from "../types/ShuffledWordObject";
+import ShuffledWordObjectType, { type TileSpecial } from "../types/ShuffledWordObject";
 import Mechanics from "../types/Mechanics";
 
 interface SelectedWordProps {
@@ -16,6 +16,9 @@ interface SelectedWordProps {
   /** BABEL Estático: the letters never move, every tile tangled */
   tangled?: boolean;
 }
+
+/** BABEL special tiles: the mark on the tile's corner */
+const TILE_MARK: Record<TileSpecial, string> = { x2: "×2", coin: "$", time: "+2s" };
 
 /** Wind streaks (each one curls at its end), in a 200×60 box */
 const GUST_PATHS = [
@@ -105,6 +108,11 @@ export default function SelectedWord({
 
     if (goldVowels && "aeiouáéíóú".includes(letter.letter) && !letter.isFake) {
       classes.push("gold-vowel");
+    }
+
+    // BABEL special tile (×2, $, +2 s)
+    if (letter.special) {
+      classes.push("special", `special--${letter.special}`);
     }
 
     // Dark and hidden letters are never mirrored (they already hide the
@@ -245,6 +253,11 @@ export default function SelectedWord({
           className={getLetterClasses(letter)}
         >
           {getDisplayLetter(letter)}
+          {letter.special && (
+            <span className="tileSpecial" aria-hidden="true">
+              {TILE_MARK[letter.special]}
+            </span>
+          )}
           <span className="letterPoints">
             {POINTS_PER_LETTER[
               letter.letter as keyof typeof POINTS_PER_LETTER

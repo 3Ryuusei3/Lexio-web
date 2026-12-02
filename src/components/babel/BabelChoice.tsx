@@ -14,7 +14,7 @@ import { chooseCard, pendingPower, roomVoters } from "../../modes/babel/controll
 import { CARD_BY_ID, computeEffects } from "../../modes/babel/cards";
 import BabelScissorsModal, { asksScissors } from "./BabelScissorsModal";
 import { flyHeart } from "../../atoms/babelHeart";
-import { BabelBackButton, BabelReviewActions } from "../../atoms/BabelReview";
+import { BabelReviewActions, BabelNavArrows } from "../../atoms/BabelReview";
 import { canSteer, isRoomHost, sendBabelAction } from "../../modes/babel/room";
 import { useRoomRealtimeStore } from "../../realtime/roomRealtime";
 import BabelScroll from "../../atoms/BabelScroll";
@@ -241,8 +241,7 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
           </BabelPanel>
           {multi && !review && !isMobile && (
             <div className="babel-v4-actions babel-vote-actions">
-              <BabelBackButton />
-              {confirm}
+              <BabelNavArrows>{confirm}</BabelNavArrows>
             </div>
           )}
           {!isMobile && (review || !multi) && (
@@ -250,10 +249,7 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
               {review ? (
                 <BabelReviewActions view="choice" />
               ) : (
-                <>
-                  <BabelBackButton />
-                  {confirm}
-                </>
+                <BabelNavArrows>{confirm}</BabelNavArrows>
               )}
             </div>
           )}
@@ -264,10 +260,7 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
           {review ? (
             <BabelReviewActions view="choice" />
           ) : (
-            <>
-              <BabelBackButton />
-              {confirm}
-            </>
+            <BabelNavArrows>{confirm}</BabelNavArrows>
           )}
         </div>
       )}

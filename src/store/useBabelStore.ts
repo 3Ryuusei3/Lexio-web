@@ -1,5 +1,7 @@
 import { create } from "zustand";
 
+import type { TileSpecial } from "../types/ShuffledWordObject";
+
 import type { OwnedCard } from "../modes/babel/cards";
 import type { BossId } from "../modes/babel/bosses";
 import type { FloorResult, ScoreBreakdown, ShopOffer } from "../modes/babel/economy";
@@ -123,6 +125,18 @@ export interface BabelRunState {
   bossWeak: boolean;
   goldenWords: boolean;
   goldenWord: string | null;
+  /** Crossroads (ELITE_FLOORS): the path chosen in the antesala (null: not
+   *  chosen yet, the floor doesn't start until it is)… */
+  eliteNext: boolean | null;
+  /** …and this floor is the elite one */
+  elite: boolean;
+  /** The elite floor was passed: the next card choice is rare / epic only */
+  eliteReward: boolean;
+  /** This floor's special tiles (a letter each: every word with it gives
+   *  double points, a coin or seconds); null: not drawn yet */
+  specialTiles: { letter: string; kind: TileSpecial }[] | null;
+  /** The special tiles were explained (first time in the run) */
+  tilesSeen: boolean;
   hotFloor: boolean;
   shopDiscount: boolean;
   /** The event's three rewards (drawn from ten when it opens) */
@@ -214,6 +228,11 @@ export const INITIAL_RUN: BabelRunState = {
   bossWeak: false,
   goldenWords: false,
   goldenWord: null,
+  specialTiles: null,
+  tilesSeen: false,
+  eliteNext: null,
+  elite: false,
+  eliteReward: false,
   hotFloor: false,
   shopDiscount: false,
   log: [],

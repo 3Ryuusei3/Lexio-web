@@ -42,7 +42,8 @@ export type BabelAction =
   | { type: "reroll" }
   | { type: "leaveShop" }
   | { type: "pick"; cardId: string }
-  | { type: "chooseBoss"; bossId: string };
+  | { type: "chooseBoss"; bossId: string }
+  | { type: "path"; elite: boolean };
 
 interface ActionMessage {
   from: number;

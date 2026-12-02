@@ -185,7 +185,15 @@
     "goalReached": "¡OBJETIVO CONSEGUIDO!",
     "wordMeaningHint": "TOCA UNA PALABRA PARA VER SU SIGNIFICADO EN LA RAE. SI NO APARECE, PRUEBA A BUSCARLA CON TILDE",
     "lastSecondsWarning": "¡ÚLTIMOS SEGUNDOS!",
-    "timeUp": "¡SE ACABÓ!"
+    "timeUp": "¡SE ACABÓ!",
+    "startsIn": {
+      "infinite": "EL NIVEL {{level}} DE INFINITO EMPIEZA EN...",
+      "daily": "EL RETO DIARIO EMPIEZA EN...",
+      "babel": "EL PISO {{floor}} DE BABEL EMPIEZA EN...",
+      "babelElite": "EL PISO {{floor}} ÉLITE DE BABEL EMPIEZA EN...",
+      "babelBoss": "EL JEFE DE BABEL EMPIEZA EN...",
+      "babelGolden": "EL PISO DORADO DE BABEL EMPIEZA EN..."
+    }
   },
   "howToPlay": {
     "title": "¿CÓMO SE JUEGA A INFINITO?",
@@ -512,7 +520,8 @@
     "kind": {
       "advantage": "VENTAJA",
       "pact": "PACTO",
-      "item": "OBJETO"
+      "item": "OBJETO",
+      "bonus": "BONUS"
     },
     "rarity": {
       "common": "COMÚN",
@@ -917,6 +926,34 @@
       "alchemy": {
         "name": "ALQUIMIA",
         "desc": "TUS MONEDAS CONVERTIDAS EN PUNTOS"
+      },
+      "tileX2": {
+        "name": "FICHA ×2",
+        "desc": "CADA PALABRA CON LA LETRA MARCADA SUMA SUS PUNTOS OTRA VEZ"
+      },
+      "bonusTime": {
+        "name": "BONUS DE TIEMPO",
+        "desc": "+{{n}} S EN CADA PISO"
+      },
+      "bonusGoal": {
+        "name": "BONUS DE OBJETIVO",
+        "desc": "−{{n}} % DE OBJETIVO EN CADA PISO"
+      },
+      "bonusCoins": {
+        "name": "BONUS DE MONEDAS",
+        "desc": "MONEDAS: +{{n}} AL EMPEZAR CADA PISO"
+      },
+      "bonusTiles": {
+        "name": "BONUS DE FICHAS",
+        "desc": "FICHAS ESPECIALES: +{{n}} EN CADA PISO"
+      },
+      "bonusCarry": {
+        "name": "BONUS DE RESERVA",
+        "desc": "EL {{n}} % DEL TIEMPO QUE SOBRA PASA AL SIGUIENTE PISO"
+      },
+      "bonusClimb": {
+        "name": "BONUS DE ALTURA",
+        "desc": "+{{n}} % DE PUNTOS POR SUBIR DE PISO"
       }
     },
     "tabs": {
@@ -955,7 +992,10 @@
       "nextEvent": "PRÓXIMO: EVENTO",
       "thenFloor": "LUEGO, EL PISO {{floor}}",
       "thenBoss": "LUEGO, EL JEFE",
-      "thisRound": "ESTA RONDA"
+      "thisRound": "ESTA RONDA",
+      "stopShopHint": "CARTAS, VIDAS Y OBJETOS A CAMBIO DE TUS MONEDAS",
+      "stopEventHint": "UNA PARADA: ELIGES UNA DE TRES RECOMPENSAS",
+      "nextElite": "PRÓXIMO: PISO {{floor}} ÉLITE"
     },
     "new": "NUEVA",
     "effects": {
@@ -1017,7 +1057,8 @@
       "advantages": "VENTAJAS",
       "pacts": "PACTOS",
       "noAdvantages": "TODAVÍA NINGUNA",
-      "noPacts": "TODAVÍA NINGUNO"
+      "noPacts": "TODAVÍA NINGUNO",
+      "bonuses": "BONUS"
     },
     "stops": {
       "shop": "TIENDA",
@@ -1070,7 +1111,7 @@
       "improved": "¡CARTA MEJORADA: {{card}}!",
       "bonus": {
         "name": "PISO DORADO",
-        "desc": "UN PISO EXTRA CORTO (45 S) Y FÁCIL, SIN RETOS, DONDE TUS PALABRAS VALEN DOBLE. NO CUENTA COMO PISO SUBIDO; SI LO FALLAS, NO PASA NADA"
+        "desc": "UN PISO EXTRA DE 45 S SIN RETOS: TUS PALABRAS VALEN DOBLE Y FALLAR NO CUESTA NADA"
       },
       "grace": {
         "name": "SEGUNDO AIRE",
@@ -1164,7 +1205,8 @@
       "start": "EMPEZAR PISO {{floor}}",
       "startBoss": "ENFRENTARSE AL JEFE",
       "toChoice": "ELEGIR CARTA",
-      "umbrella": "PARAGUAS: SIN RETOS"
+      "umbrella": "PARAGUAS: SIN RETOS",
+      "startElite": "EMPEZAR PISO {{floor}} ÉLITE"
     },
     "score": {
       "title": "PUNTOS Y MONEDAS DEL PISO",
@@ -1201,7 +1243,20 @@
       "back": "VER LA PANTALLA ANTERIOR",
       "return": "VOLVER",
       "picked": "ELEGIDA",
-      "choiceTitle": "LAS CARTAS DEL PISO {{floor}}"
+      "choiceTitle": "LAS CARTAS DEL PISO {{floor}}",
+      "views": {
+        "score": "PUNTOS DEL PISO",
+        "summary": "RESUMEN",
+        "choice": "CARTAS"
+      },
+      "forward": "VER LA PANTALLA SIGUIENTE",
+      "to": {
+        "summary": "RESUMEN",
+        "choice": "ELEGIR CARTA",
+        "next": "PRESALA",
+        "shop": "TIENDA",
+        "event": "EVENTO"
+      }
     },
     "bossInfo": {
       "what": "¿QUÉ HACE?",
@@ -1236,7 +1291,25 @@
     "eventSacrifice": "¡SACRIFICIO HECHO: TU MULTIPLICADOR SUBE!",
     "eventGolden": "BUSCA LA PALABRA QUE BRILLA EN CADA PISO",
     "eventHotFloor": "¡ESTE PISO ARDE: TUS PALABRAS VALEN ×1,5!",
-    "eventDiscount": "LA TIENDA DEL PISO 9 SALDRÁ A MITAD DE PRECIO"
+    "eventDiscount": "LA TIENDA DEL PISO 9 SALDRÁ A MITAD DE PRECIO",
+    "tilesIntro": "FICHAS ESPECIALES: CADA PALABRA CON ESA LETRA DA ×2 PUNTOS, $ UNA MONEDA O +2 SEGUNDOS",
+    "path": {
+      "title": "CRUCE · PISO {{floor}}: ELIGE CAMINO",
+      "normal": "NORMAL",
+      "normalDesc": "EL PISO DE SIEMPRE",
+      "normalReward": "PREMIO: UNA CARTA",
+      "elite": "ÉLITE",
+      "eliteDesc": "+20 % OBJETIVO · −15 % TIEMPO · +1 RETO",
+      "eliteReward": "PREMIO: CARTA RARA O ÉPICA + UN BONUS",
+      "pickFirst": "ELIGE UN CAMINO",
+      "eliteTag": "PISO ÉLITE",
+      "hint": "TOCA UN CAMINO PARA SUBIR POR ÉL"
+    },
+    "bonus": {
+      "title": "BONUS",
+      "got": "¡BONUS DEL PISO ÉLITE!",
+      "stack": "YA TIENES {{n}}"
+    }
   },
   "modes": {
     "infinite": "INFINITO",

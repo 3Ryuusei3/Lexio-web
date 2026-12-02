@@ -10,8 +10,8 @@ import { getAllTimeTopScores, getWeeklyTopScores } from "./rooms";
 import { getDailyChallengeRanking } from "./dailyChallenge";
 import { getRunTopScores } from "./runScores";
 import { getThisWeekDateRange } from "../utils";
-import { supabase } from "../lib/supabase";
 import { getMode } from "../modes";
+import { loadClanBadges, type ClanBadge } from "../store/useClanBadges";
 import type { GameModeId } from "../modes/types";
 
 export interface DifficultyRanking {
@@ -78,7 +78,7 @@ const mapScores = (
     created_at: item.created_at,
     // A clan's game (room or one screen): its emblem
     ...(item.clan_id && clans.has(item.clan_id)
-      ? { clan: clans.get(item.clan_id) }
+      ? { clan: clans.get(item.clan_id), clan_id: item.clan_id }
       : {}),
     ...(item.players === "multi"
       ? { players: groupSize(item) }
@@ -87,28 +87,7 @@ const mapScores = (
         : {}),
   }));
 
-export type ClanBadge = { emblem: string; color: string; ink?: string };
-const clanBadges = new Map<string, ClanBadge>();
-
-/** Emblem and colour of the clans in a ranking (one request for the ones not
- *  seen yet; a clan that changes its emblem shows it after a reload) */
-export async function loadClanBadges(
-  ids: (string | null | undefined)[],
-): Promise<Map<string, ClanBadge>> {
-  const missing = [...new Set(ids.filter((id): id is string => !!id))].filter(
-    (id) => !clanBadges.has(id),
-  );
-  if (missing.length > 0) {
-    const { data } = await supabase
-      .from("clans")
-      .select("*")
-      .in("id", missing);
-    for (const c of (data ?? []) as ({ id: string } & ClanBadge)[]) {
-      clanBadges.set(c.id, { emblem: c.emblem, color: c.color, ink: c.ink });
-    }
-  }
-  return clanBadges;
-}
+export { loadClanBadges, type ClanBadge } from "../store/useClanBadges";
 
 /** How many played a group game: rooms keep the count, BABEL the names
  *  (0: saved before the count existed) */

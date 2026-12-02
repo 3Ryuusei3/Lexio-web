@@ -43,10 +43,11 @@ import {
   failFloor,
   retryFloor,
   roomVoters,
+  setElitePath,
 } from "./controller";
 import { sendBabelAction } from "./room";
-import { CARD_BY_ID, computeEffects } from "./cards";
-import { BONUS_FLOOR_TIME } from "./floors";
+import { CARD_BY_ID, computeEffects, isBonusCard } from "./cards";
+import { BONUS_FLOOR_TIME, ELITE_TIME } from "./floors";
 import { floorsPassed } from "./economy";
 
 const outcome = {
@@ -330,5 +331,71 @@ describe("BABEL alone: extra life and the event", () => {
     useBabelStore.setState({ cards: [{ id: "noLives", upgraded: false }] });
     failFloor(outcome);
     expect(useBabelStore.getState().phase).toBe("finished");
+  });
+});
+
+describe("BABEL crossroads: elite floors", () => {
+  beforeEach(() => {
+    useGameStore.setState({
+      players: "single",
+      role: null,
+      gameMode: "babel",
+      playerId: null,
+      gameDifficulty: "medium",
+    });
+    useBabelStore.setState({ ...INITIAL_RUN, floor: 3, phase: "next", lives: 0, coins: 0 });
+  });
+
+  it("the elite path: less time; passed, a bonus (it stacks) and rare cards", () => {
+    // A crossroads doesn't start until a path is chosen
+    startNextFloor();
+    expect(useBabelStore.getState().phase).toBe("next");
+    setElitePath(false);
+    startNextFloor();
+    const normalTime = useGameStore.getState().gameTime;
+    useBabelStore.setState({ floor: 3, phase: "next" });
+    // Only on a crossroads floor
+    setElitePath(true);
+    expect(useBabelStore.getState().eliteNext).toBe(true);
+    startNextFloor();
+    expect(useBabelStore.getState().elite).toBe(true);
+    expect(useGameStore.getState().gameTime).toBe(Math.round(normalTime * ELITE_TIME));
+    completeFloor(outcome);
+    const run = useBabelStore.getState();
+    expect(run.elite).toBe(false);
+    const bonus = run.cards.filter((c) => isBonusCard(c.id));
+    expect(bonus).toHaveLength(1);
+    expect(run.results[run.results.length - 1].eliteBonus).toBe(bonus[0].id);
+    continueAfterScore();
+    continueAfterSummary();
+    const choice = useBabelStore.getState().choice!;
+    expect(choice.every((id) => CARD_BY_ID[id].rarity !== "common")).toBe(true);
+    // A normal floor after it: no elite, a normal choice again possible
+    expect(useBabelStore.getState().eliteReward).toBe(false);
+  });
+
+  it("no crossroads on other floors; the bonuses stack", () => {
+    useBabelStore.setState({ floor: 4 });
+    setElitePath(true);
+    expect(useBabelStore.getState().eliteNext).toBe(null);
+    useBabelStore.setState({
+      floor: 7,
+      phase: "next",
+      eliteNext: true,
+      cards: [{ id: "bonusTime", upgraded: false, power: 1 }],
+    });
+    startNextFloor();
+    useBabelStore.getState().patch({ elite: true });
+    for (let i = 0; i < 30 && !useBabelStore.getState().cards.some((c) => c.power === 2); i++) {
+      useBabelStore.setState({
+        elite: true,
+        cards: [{ id: "bonusTime", upgraded: false, power: 1 }],
+        results: [],
+      });
+      completeFloor(outcome);
+    }
+    const time = useBabelStore.getState().cards.find((c) => c.id === "bonusTime")!;
+    expect(time.power).toBe(2);
+    expect(computeEffects(useBabelStore.getState().cards).timeBonus).toBe(6);
   });
 });

@@ -14,6 +14,8 @@ interface TopScore {
   user_id?: string;
   /** Group game of a clan: its emblem next to the name */
   clan?: { emblem: string; color: string; ink?: string };
+  /** …and its id (its current emblem) */
+  clan_id?: string;
 }
 
 export default TopScore;

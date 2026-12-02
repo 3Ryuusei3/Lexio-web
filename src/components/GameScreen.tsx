@@ -5,6 +5,7 @@ import PlayerGameView from "./game/PlayerGameView";
 import HostGameView from "./game/HostGameView";
 
 import useShuffledWord from "./../hooks/useShuffledWord";
+import { markSpecialTiles } from "../modes/babel/tiles";
 import useInputWords from "./../hooks/useInputWords";
 import useProgressBar from "./../hooks/useProgressBar";
 import useRealtimeConnection from "../hooks/useRealtimeConnection";
@@ -217,7 +218,7 @@ export default function GameScreen() {
     clearInput,
   });
 
-  const shuffledWordObject = useShuffledWord(
+  const rawShuffledWordObject = useShuffledWord(
     randomWord,
     gameMechanics,
     (isBabel && babel.shuffleMs) || levelConfig.shuffleIntervalMs,
@@ -226,6 +227,12 @@ export default function GameScreen() {
     lastLevelWords,
     levelsToAdvance,
     effectiveVolume,
+  );
+  // BABEL: the floor's special tiles marked on the board (×2, $, +2 s)
+  const specialTiles = useBabelStore((st) => st.specialTiles);
+  const shuffledWordObject = useMemo(
+    () => (isBabel ? markSpecialTiles(rawShuffledWordObject, specialTiles) : rawShuffledWordObject),
+    [isBabel, rawShuffledWordObject, specialTiles],
   );
 
   // Host multijugador: los móviles muestran exactamente sus letras

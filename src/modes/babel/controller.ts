@@ -27,6 +27,7 @@ import {
   drawCard,
   drawChoice,
   isInstant,
+  BONUS_IDS,
   type OwnedCard,
 } from "./cards";
 import { randomBossId, type BossId } from "./bosses";
@@ -38,6 +39,8 @@ import {
   BONUS_FLOOR_POINTS,
   BONUS_FLOOR_TIME,
   BOSS_FLOOR,
+  ELITE_FLOORS,
+  ELITE_TIME,
   EVENT_AFTER_FLOORS,
   SHOP_AFTER_FLOORS,
   drawFloorMechanics,
@@ -105,18 +108,17 @@ const prepareFloor = (floor: number, fresh = true) => {
   game.setLevelsToAdvance(0);
   game.setLastLevelWords([]);
   const bonus = run.bonusFloor;
-  game.setGameTime(
-    bonus
-      ? BONUS_FLOOR_TIME
-      : floorTime(floor, game.gameDifficulty, e, run.carriedSeconds + run.extraTime),
-  );
+  // Elite floor (crossroads): less time and one challenge more
+  const elite = run.elite && !bonus && !isBoss;
+  const time = floorTime(floor, game.gameDifficulty, e, run.carriedSeconds + run.extraTime);
+  game.setGameTime(bonus ? BONUS_FLOOR_TIME : elite ? Math.round(time * ELITE_TIME) : time);
   game.setGameMechanics(
     isBoss || umbrella || bonus
       ? {
           ...NO_MECHANICS,
           ...Object.fromEntries(e.forceMechanics.map((m) => [m, true])),
         }
-      : drawFloorMechanics(floor, game.gameDifficulty, e),
+      : drawFloorMechanics(floor, game.gameDifficulty, elite ? { ...e, shield: e.shield - 1 } : e),
   );
   if (umbrella) useBabelStore.getState().patch({ umbrellaPending: false });
   useBabelStore.getState().patch({
@@ -136,6 +138,7 @@ const prepareFloor = (floor: number, fresh = true) => {
     frozenLeftMs: 0,
     revealedWords: [],
     goldenWord: null,
+    specialTiles: null,
   });
 };
 
@@ -322,7 +325,21 @@ const recordFloor = (o: FloorOutcome, passed: boolean): FloorResult => {
 /** Floor passed (goal reached and climbed, every word found, or the time
  *  ran out with the goal reached) */
 export const completeFloor = (o: FloorOutcome) => {
-  recordFloor(o, true);
+  const result = recordFloor(o, true);
+  // Elite floor passed: a bonus at random (it stacks) and a rare card next
+  if (useBabelStore.getState().elite) {
+    const bonusId = BONUS_IDS[Math.floor(Math.random() * BONUS_IDS.length)];
+    const now = useBabelStore.getState();
+    const results = now.results.map((r) =>
+      r === result ? { ...r, elite: true, eliteBonus: bonusId } : r,
+    );
+    now.patch({
+      cards: addBonus(now.cards, bonusId, now.floor),
+      results,
+      elite: false,
+      eliteReward: true,
+    });
+  }
   const run = useBabelStore.getState();
   if (run.floor >= BOSS_FLOOR) {
     finishRun(true);
@@ -344,6 +361,8 @@ const openChoice = () => {
   const run = useBabelStore.getState();
   const choice = drawChoice(run.cards, Math.random, {
     amulet: run.amuletPending,
+    // After an elite floor: only rare and epic cards
+    rareOnly: run.eliteReward,
     // Eco / Tijeras need a card after them: not in the last choice
     allowInstantNext: run.floor < BOSS_FLOOR - 1,
   });
@@ -352,6 +371,7 @@ const openChoice = () => {
     lastChoice: choice,
     lastPicked: [],
     amuletPending: false,
+    eliteReward: false,
     phase: "choice",
   });
   if (isRoomRun()) {
@@ -372,12 +392,32 @@ const openNext = () => {
   if (!isRoomRun()) useGameStore.getState().setMode("next");
 };
 
-/** From the antesala: the floor starts */
+/** From the antesala: the floor starts (a crossroads: the path chosen) */
 export const startNextFloor = () => {
   const run = useBabelStore.getState();
   if (run.phase !== "next") return;
-  goToFloor(run.floor + 1);
+  const next = run.floor + 1;
+  const fork = ELITE_FLOORS.includes(next) && !run.skipNext;
+  // A crossroads: a path has to be chosen first
+  if (fork && run.eliteNext === null) return;
+  // (the path taken, in the run's log: to balance the elite floors)
+  if (fork) log({ type: "event", item: run.eliteNext ? "elite" : "normal" });
+  run.patch({ elite: fork && run.eliteNext === true, eliteNext: null });
+  goToFloor(next);
 };
+
+/** Crossroads (antesala): the normal floor or its elite version */
+export const setElitePath = (elite: boolean) => {
+  const run = useBabelStore.getState();
+  if (run.phase !== "next" || !ELITE_FLOORS.includes(run.floor + 1)) return;
+  run.patch({ eliteNext: elite });
+};
+
+/** A bonus joins the run: a new one, or one more of it (they stack) */
+const addBonus = (cards: OwnedCard[], id: string, floor: number): OwnedCard[] =>
+  cards.some((c) => c.id === id)
+    ? cards.map((c) => (c.id === id ? { ...c, power: (c.power ?? 1) + 1, since: floor } : c))
+    : [...cards, { id, upgraded: false, power: 1, since: floor }];
 
 /** After the card: the shop or the event of this stop, or the antesala */
 const afterChoice = () => {
@@ -1101,6 +1141,9 @@ const handleAction = (from: number, action: BabelAction) => {
       return;
     case "event":
       if (steer) chooseEvent(action.option);
+      return;
+    case "path":
+      if (steer) setElitePath(action.elite);
       return;
     case "leaveShop":
       if (steer) leaveShop();

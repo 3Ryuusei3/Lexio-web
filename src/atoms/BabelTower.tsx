@@ -5,6 +5,7 @@ import useBabelStore from "../store/useBabelStore";
 
 import {
   BOSS_FLOOR,
+  ELITE_FLOORS,
   EVENT_AFTER_FLOORS,
   FLOORS,
   SHOP_AFTER_FLOORS,
@@ -36,6 +37,10 @@ export default function BabelTower({
   const { t } = useTranslation();
   // Stops you went through stay on the tower (even with Purista later)
   const visitedStops = useBabelStore((s) => s.visitedStops);
+  // Crossroads: the floors played elite, and the path chosen for the next
+  const results = useBabelStore((s) => s.results);
+  const eliteNow = useBabelStore((s) => s.elite);
+  const eliteNext = useBabelStore((s) => s.eliteNext);
   return (
     <div
       className={`babel-tower ${className}`}
@@ -47,15 +52,43 @@ export default function BabelTower({
         const now = f === floor && !passed;
         // Between floors: the one you go up to next
         const next = passed && !lost && f === floor + 1;
-        const cls = [
-          "babel-tower__floor",
+        const fork = ELITE_FLOORS.includes(f);
+        const state = [
           done && "is-done",
           now && (lost ? "is-lost" : "is-now"),
           next && "is-next",
           f === BOSS_FLOOR && !done && !now && "is-boss",
-        ]
-          .filter(Boolean)
-          .join(" ");
+        ];
+        const cls = ["babel-tower__floor", ...state].filter(Boolean).join(" ");
+        // Crossroads: two thin lanes, the elite one over the normal one. Played:
+        // the lane taken lit, the other off; next: the one chosen (both
+        // while none is)
+        const elitePath = !fork
+          ? null
+          : done
+            ? results.some((r) => r.floor === f && r.elite)
+            : now
+              ? eliteNow
+              : next
+                ? eliteNext
+                : null;
+        const lane = (isElite: boolean) => {
+          const off = elitePath !== null && elitePath !== isElite;
+          return (
+            <span
+              className={[
+                "babel-tower__floor",
+                "babel-tower__lane",
+                isElite && "babel-tower__lane--elite",
+                ...(off ? ["is-off"] : state),
+              ]
+                .filter(Boolean)
+                .join(" ")}
+            >
+              {isElite ? <EliteIcon /> : f}
+            </span>
+          );
+        };
         // A small stop after some floors: shop or event
         const stop = SHOP_AFTER_FLOORS.includes(f)
           ? "shop"
@@ -75,10 +108,23 @@ export default function BabelTower({
           .join(" ");
         return (
           <Fragment key={f}>
-            <span className={cls}>
-              {f === BOSS_FLOOR ? <CrownIcon /> : f}
-              {next && <span className="babel-tower__next" aria-hidden="true">▲</span>}
-            </span>
+            {fork ? (
+              <span
+                className={`babel-tower__fork ${next ? "is-next" : ""} ${
+                  next && elitePath === null ? "is-open" : ""
+                }`}
+                title={t("babel.path.title", { floor: f })}
+              >
+                {lane(true)}
+                {lane(false)}
+                {next && <span className="babel-tower__next" aria-hidden="true">▲</span>}
+              </span>
+            ) : (
+              <span className={cls}>
+                {f === BOSS_FLOOR ? <CrownIcon /> : f}
+                {next && <span className="babel-tower__next" aria-hidden="true">▲</span>}
+              </span>
+            )}
             {stop && (
               <span
                 className={stopCls!}
@@ -107,6 +153,15 @@ export default function BabelTower({
   );
 }
 
+/** The elite lane's mark: a small spiked star */
+function EliteIcon() {
+  return (
+    <svg className="babel-tower__elite" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 2.5l2.6 6.2 6.7.6-5.1 4.4 1.6 6.6L12 16.8l-5.8 3.5 1.6-6.6-5.1-4.4 6.7-.6z" />
+    </svg>
+  );
+}
+
 export function CrownIcon({ className = "" }: { className?: string }) {
   return (
     <svg
@@ -120,7 +175,7 @@ export function CrownIcon({ className = "" }: { className?: string }) {
 }
 
 /** Ten small squares: the floors in the game's bar */
-export function BabelDots({ floor }: { floor: number }) {
+export function BabelDots({ floor, elite = false }: { floor: number; elite?: boolean }) {
   return (
     <span className="babel-dots" aria-hidden="true">
       {Array.from({ length: FLOORS }, (_, i) => i + 1).map((f) => (
@@ -130,7 +185,7 @@ export function BabelDots({ floor }: { floor: number }) {
             f < floor
               ? "is-done"
               : f === floor
-                ? "is-now"
+                ? `is-now ${elite ? "is-elite" : ""}`
                 : f === BOSS_FLOOR
                   ? "is-boss"
                   : ""

@@ -157,6 +157,13 @@ const poolFor = (floor: number): MechanicKey[] => {
   return pool;
 };
 
+/** Floors with a crossroads: in the antesala you choose the normal floor or
+ *  its elite version (harder; a rare card and a bonus if you pass it) */
+export const ELITE_FLOORS = [4, 8];
+/** Elite floor: goal × this, time × this, one challenge more */
+export const ELITE_GOAL = 1.2;
+export const ELITE_TIME = 0.85;
+
 export const NO_MECHANICS: Mechanics = {
   dark: false,
   fake: false,

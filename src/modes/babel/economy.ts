@@ -42,6 +42,9 @@ export interface FloorResult {
   passed?: boolean;
   /** The event's extra floor (it doesn't count as climbing) */
   bonus?: boolean;
+  /** Played as the elite floor of a crossroads, and the bonus it gave */
+  elite?: boolean;
+  eliteBonus?: string;
 }
 
 /** A floor's word points, split: the letters alone, what each card adds

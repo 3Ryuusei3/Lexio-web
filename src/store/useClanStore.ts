@@ -1,5 +1,7 @@
 import { create } from "zustand";
 
+import { setClanBadge } from "./useClanBadges";
+
 import { getMyClans, type Clan } from "../services/clans";
 
 export type ClanView = "list" | "create" | "join" | "detail";
@@ -67,6 +69,8 @@ const useClanStore = create<ClanState>()((set, get) => ({
     }
   },
   upsert: (clan) => {
+    // Its emblem as it is now, also in the rankings
+    setClanBadge(clan.id, { emblem: clan.emblem, color: clan.color, ink: clan.ink });
     const list = get().clans ?? [];
     const exists = list.some((c) => c.id === clan.id);
     set({

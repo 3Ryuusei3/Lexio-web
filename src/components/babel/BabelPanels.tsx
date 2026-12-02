@@ -18,7 +18,15 @@ import { BabelCardsModal, Coin, HeartIcon } from "../../atoms/BabelFloorBar";
 import useBabelStore from "../../store/useBabelStore";
 import useGameStore from "../../store/useGameStore";
 import useMobileLayout from "../../hooks/useMobileLayout";
-import { CARD_BY_ID, computeEffects, unspent } from "../../modes/babel/cards";
+import {
+  bonusAmount,
+  CARD_BY_ID,
+  computeEffects,
+  isBonusCard,
+  listedCards,
+  unspent,
+} from "../../modes/babel/cards";
+import BabelGlyph from "../../atoms/BabelGlyph";
 import {
   BOSS_FLOOR,
   EVENT_AFTER_FLOORS,
@@ -27,6 +35,8 @@ import {
   floorObjective,
   floorSpec,
   floorTime,
+  ELITE_GOAL,
+  ELITE_TIME,
 } from "../../modes/babel/floors";
 
 /** "Tus cartas": each card as a short line (tile, name, effect); the
@@ -40,7 +50,9 @@ export function BabelCardsPanel({
   newCardIds?: string[];
 }) {
   const { t } = useTranslation();
-  const cards = useBabelStore((s) => s.cards);
+  // The bonuses (elite floors) last, in their own colour
+  const all = useBabelStore((s) => s.cards);
+  const cards = [...listedCards(all), ...all.filter((c) => isBonusCard(c.id))];
   const isNew = (id: string) => id === newCardId || newCardIds.includes(id);
   const [open, setOpen] = useState(false);
   return (
@@ -55,9 +67,15 @@ export function BabelCardsPanel({
         <>
           <ul className="babel-cards-panel__list">
             {cards.map((c) => {
-              const kind = CARD_BY_ID[c.id]?.kind ?? "advantage";
-              // One-use cards: crossed out when used, "×2" with several
-              const left = c.count === undefined ? null : unspent(c);
+              const bonus = isBonusCard(c.id);
+              const kind = bonus ? "bonus" : (CARD_BY_ID[c.id]?.kind ?? "advantage");
+              // One-use cards: crossed out when used, "×2" with several (a
+              // bonus: how many times it stacks)
+              const left = bonus
+                ? (c.power ?? 1)
+                : c.count === undefined
+                  ? null
+                  : unspent(c);
               return (
                 <li
                   key={c.id}
@@ -86,7 +104,9 @@ export function BabelCardsPanel({
                       )}
                     </strong>
                     <small>
-                      {t(
+                      {bonus
+                        ? t(`babel.cards.${c.id}.desc`, { n: bonusAmount(c.id, c.power ?? 1) })
+                        : t(
                         (c.power ?? 1) < 1
                           ? `babel.cards.${c.id}.descHalf`
                           : c.upgraded && CARD_BY_ID[c.id]?.upgradable
@@ -118,23 +138,16 @@ export function BabelCardsPanel({
   );
 }
 
-/** What comes next: letters, goal, time and challenges of the next floor */
-export function BabelNextPanel({
-  floor,
-  stopFirst = null,
-}: {
-  floor: number;
-  /** The shop or event comes before that floor (floor's summary) */
-  stopFirst?: "shop" | "event" | null;
-}) {
+/** The next floor's numbers (letters, goal or the boss's life, time,
+ *  challenges), normal or elite */
+function useNextCells(floor: number, elite: boolean, short = false) {
   const { t } = useTranslation();
   const cards = useBabelStore((s) => s.cards);
   const extraTime = useBabelStore((s) => s.extraTime);
   const carriedSeconds = useBabelStore((s) => s.carriedSeconds);
-  const bossId = useBabelStore((s) => s.bossId);
   const gameDifficulty = useGameStore((s) => s.gameDifficulty);
   // Desktop has room for "PRÓXIMO OBJETIVO"; phones keep "OBJETIVO"
-  const long = !useMobileLayout();
+  const long = !useMobileLayout() && !short;
   const label = (key: string) => t(`babel.next.${key}${long ? "Long" : ""}`);
   const e = computeEffects(cards);
   const isBoss = floor >= BOSS_FLOOR;
@@ -143,7 +156,7 @@ export function BabelNextPanel({
   // Paraguas: the next floor without challenges (the pacts' stay)
   const umbrella = useBabelStore((s) => s.umbrellaPending);
   const [cMin, cMax] = spec.challenges.map((n) =>
-    umbrella ? 0 : Math.max(0, n - e.shield),
+    umbrella ? 0 : Math.min(3, Math.max(0, n - e.shield) + (elite ? 1 : 0)),
   );
   const forced = e.forceMechanics.length;
   const after =
@@ -169,12 +182,17 @@ export function BabelNextPanel({
       : {
           key: "goal",
           label: label("goal"),
-          value: `${floorObjective(floor, gameDifficulty, e, !useBabelStore.getState().multi)} %`,
+          value: `${Math.round(
+            floorObjective(floor, gameDifficulty, e, !useBabelStore.getState().multi) *
+              (elite ? ELITE_GOAL : 1),
+          )} %`,
         },
     {
       key: "time",
       label: label("time"),
-      value: `${floorTime(floor, gameDifficulty, e, carriedSeconds + extraTime)} ${t("common.seconds")}`,
+      value: `${Math.round(
+        floorTime(floor, gameDifficulty, e, carriedSeconds + extraTime) * (elite ? ELITE_TIME : 1),
+      )} ${t("common.seconds")}`,
     },
     ...(isBoss
       ? []
@@ -192,21 +210,59 @@ export function BabelNextPanel({
         ]),
   ];
 
+  return { cells, after, isBoss };
+}
+
+/** What comes next: letters, goal, time and challenges of the next floor */
+export function BabelNextPanel({
+  floor,
+  stopFirst = null,
+  elite = false,
+}: {
+  floor: number;
+  /** The shop or event comes before that floor (floor's summary) */
+  stopFirst?: "shop" | "event" | null;
+  /** Its elite version (crossroads): higher goal, less time, a challenge more */
+  elite?: boolean;
+}) {
+  const { t } = useTranslation();
+  const bossId = useBabelStore((s) => s.bossId);
+  const { cells, after, isBoss } = useNextCells(floor, elite);
+
   // The shop / event comes first: only that (the boss or floor after it is
   // shown on its own screen, right before playing it)
   if (stopFirst) {
+    const shop = stopFirst === "shop";
     return (
-      <div className={`babel-next-stop babel-next-stop--${stopFirst}`}>
-        {t(stopFirst === "shop" ? "babel.stats.nextShop" : "babel.stats.nextEvent")}
-      </div>
+      <BabelPanel
+        tone={shop ? "orange" : "cyan"}
+        label={t(shop ? "babel.stats.nextShop" : "babel.stats.nextEvent")}
+        className={`babel-next-stop babel-next-stop--${stopFirst}`}
+      >
+        <span className="babel-next-stop__mark" aria-hidden="true">
+          <span>{shop ? "$" : "?"}</span>
+        </span>
+        <p className="babel-next-stop__hint">
+          {t(shop ? "babel.stats.stopShopHint" : "babel.stats.stopEventHint")}
+        </p>
+        <span className="babel-next-panel__tag">
+          {t("babel.stats.thenFloor", { floor })}
+        </span>
+      </BabelPanel>
     );
   }
 
   return (
     <BabelPanel
-      tone={isBoss ? "pink" : "orange"}
-      label={isBoss ? t("babel.stats.nextBoss") : t("babel.stats.next", { floor })}
-      className="babel-next-panel"
+      tone={isBoss || elite ? "pink" : "orange"}
+      label={
+        isBoss
+          ? t("babel.stats.nextBoss")
+          : elite
+            ? t("babel.stats.nextElite", { floor })
+            : t("babel.stats.next", { floor })
+      }
+      className={`babel-next-panel ${elite ? "is-elite" : ""}`}
     >
       {isBoss && bossId && (
         <div className="babel-next-panel__boss-row">
@@ -311,6 +367,102 @@ export function BabelRunStats() {
         value={`×${formatMultiplier(effects.scoreMultiplier)}`}
         size="sm"
       />
+    </div>
+  );
+}
+
+/**
+ * Crossroads (antesala): the two ways up side by side, each with its floor's
+ * numbers and its reward. Nothing chosen at first: the floor doesn't start
+ * until one is (room: the captain chooses).
+ */
+export function BabelForkPanel({
+  floor,
+  elite,
+  onPick,
+  disabled = false,
+}: {
+  floor: number;
+  /** The path chosen (null: none yet) */
+  elite: boolean | null;
+  onPick: (elite: boolean) => void;
+  disabled?: boolean;
+}) {
+  const { t } = useTranslation();
+  const normal = useNextCells(floor, false, true);
+  const hard = useNextCells(floor, true, true);
+  const path = (isElite: boolean) => {
+    const { cells } = isElite ? hard : normal;
+    const on = elite === isElite;
+    return (
+      <button
+        type="button"
+        className={`babel-path ${isElite ? "babel-path--elite" : ""} ${on ? "is-on" : ""}`}
+        aria-pressed={on}
+        disabled={disabled}
+        onClick={() => onPick(isElite)}
+      >
+        <span className="babel-path__head">
+          <span className="babel-path__name">
+            {isElite && (
+              <svg className="babel-path__star" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 2.5l2.6 6.2 6.7.6-5.1 4.4 1.6 6.6L12 16.8l-5.8 3.5 1.6-6.6-5.1-4.4 6.7-.6z" />
+              </svg>
+            )}
+            {t(isElite ? "babel.path.elite" : "babel.path.normal")}
+          </span>
+          <span className="babel-path__desc">
+            {t(isElite ? "babel.path.eliteDesc" : "babel.path.normalDesc")}
+          </span>
+        </span>
+        <dl className="babel-path__grid">
+          {cells.map((c) => (
+            <div key={c.key} className="babel-path__cell">
+              <dt>{c.label}</dt>
+              <dd>{c.value}</dd>
+            </div>
+          ))}
+        </dl>
+        <span className="babel-path__reward">
+          {t(isElite ? "babel.path.eliteReward" : "babel.path.normalReward")}
+        </span>
+        {on && (
+          <span className="babel-path__check" aria-hidden="true">
+            ✓
+          </span>
+        )}
+      </button>
+    );
+  };
+  return (
+    <BabelPanel
+      tone={elite ? "pink" : "orange"}
+      label={t("babel.path.title", { floor })}
+      className={`babel-fork-panel ${elite === null ? "is-open" : ""}`}
+    >
+      <div className="babel-paths" role="group" aria-label={t("babel.path.title", { floor })}>
+        {path(false)}
+        {path(true)}
+      </div>
+      {elite === null && !disabled && (
+        <p className="babel-fork-panel__hint">{t("babel.path.hint")}</p>
+      )}
+    </BabelPanel>
+  );
+}
+
+/** The bonus an elite floor just gave (its score screen) */
+export function BabelBonusGot({ id, power }: { id: string; power: number }) {
+  const { t } = useTranslation();
+  return (
+    <div className="babel-bonus-got">
+      <span className="babel-bonus__tile" aria-hidden="true">
+        <BabelGlyph id={id} />
+      </span>
+      <span>
+        <b>{t("babel.bonus.got")}</b> {t(`babel.cards.${id}.desc`, { n: bonusAmount(id, 1) })}
+        {power > 1 && ` · ${t("babel.bonus.stack", { n: power })}`}
+      </span>
     </div>
   );
 }

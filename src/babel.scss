@@ -17,6 +17,9 @@
   --babel-pact-label: var(--clr-lose);
   --babel-pact-tint: #fc9dc2;
   --babel-item-tint: #ffc58a;
+  // The elite floors' bonuses: lilac
+  --babel-bonus: #c88efe;
+  --babel-bonus-tint: #e3c8ff;
   --babel-item-tile: #ffd2a3;
   --babel-boss-bg: #6e0a3c;
 }
@@ -3173,7 +3176,7 @@ html.mobile:has(.babel-scroll) {
 
 // Phones, shop and event: lives and coins on the box's top-right corner,
 // level with the ribbon
-.mobile .babel-purse--corner {
+.babel-purse--corner {
   position: absolute;
   top: -0.75rem;
   right: 0.625rem;
@@ -3247,7 +3250,7 @@ html.mobile .babel-card--wide {
 }
 // Shop and event: the lives on the box's top-left corner, the coins on the
 // top-right one, either side of the ribbon
-html.mobile .babel-purse--corner {
+html .babel-purse--corner {
   left: 0.625rem;
   right: 0.625rem;
   justify-content: space-between;
@@ -3916,12 +3919,12 @@ html.mobile .babel-screen--event > .babel-scroll > .babel-box-tower {
 }
 
 // (the corner pills on phones keep their drop shadow too)
-html.mobile .babel-purse--corner > .babel-purse__lives {
+html .babel-purse--corner > .babel-purse__lives {
   box-shadow:
     inset 0 0 0 0.125rem var(--clr-lose),
     0 0.1875rem 0 var(--clr-ink);
 }
-html.mobile .babel-purse--corner > .babel-purse__coins {
+html .babel-purse--corner > .babel-purse__coins {
   box-shadow:
     inset 0 0 0 0.125rem var(--clr-accent-primary),
     0 0.1875rem 0 var(--clr-ink);
@@ -4110,21 +4113,42 @@ html .babel-back-btn {
 }
 
 // Next stop is the shop / event: only that, as a tag (no box, no figures)
+// The shop / event comes before the next floor: a panel with its mark
 .babel-next-stop {
-  align-self: center;
-  justify-self: center;
-  padding: 0.375rem 1.25rem;
-  font-family: var(--font-display);
-  font-size: 1.125rem;
-  letter-spacing: 0.03em;
-  color: var(--clr-ink);
-  background: var(--clr-babel);
-  border: var(--ink-w) solid var(--clr-ink);
-  border-radius: 999px;
-  box-shadow: 0 0.25rem 0 var(--clr-ink);
+  align-items: center;
+  justify-content: center;
+  gap: 0.875rem;
+  text-align: center;
 
-  &--event {
+  &__mark {
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    margin: 0.5rem 0 0.25rem;
+    background: var(--clr-babel);
+    border: var(--ink-w) solid var(--clr-ink);
+    border-radius: 0.75rem;
+    box-shadow: 0 0.25rem 0 var(--clr-ink);
+    rotate: 45deg;
+
+    > span {
+      rotate: -45deg;
+      font-family: var(--font-display);
+      font-size: 1.75rem;
+      line-height: 1;
+      color: var(--clr-ink);
+    }
+  }
+  &--event &__mark {
     background: var(--clr-win);
+  }
+  &__hint {
+    max-width: 16rem;
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.3;
+    color: var(--clr-text-secondary);
   }
 }
 
@@ -4337,5 +4361,883 @@ html.mobile main:has(.screen-actions) .babel-scroll {
 
   .letter {
     border-color: var(--clr-accent-primary);
+  }
+}
+
+// Special tiles: the tile's border in its colour and its mark inside the
+// top corner (×2 points, $ a coin, +2s seconds) for every word with that
+// letter
+.selectedLetter.special {
+  --special: var(--clr-win);
+  border-color: var(--special);
+
+  &--coin {
+    --special: var(--clr-accent-primary);
+  }
+  &--time {
+    --special: var(--clr-still);
+  }
+}
+.tileSpecial {
+  position: absolute;
+  top: 0.14em;
+  left: 0.16em;
+  padding: 0.06em 0.16em 0.02em;
+  font-family: var(--font-display);
+  font-size: 0.26em;
+  line-height: 1;
+  color: var(--clr-ink);
+  white-space: nowrap;
+  text-transform: none;
+  background: var(--special);
+  border-radius: 0.3em;
+}
+// Mirrored board: the mark stays readable (and in its corner)
+.selectedLetter.mirrored .tileSpecial {
+  left: auto;
+  right: 0.16em;
+  transform: scaleX(-1);
+}
+// A tangled tile that is special: its vine takes the special's colour
+// (cyan ×2, gold $; +2s is green already)
+.selectedLetter.still.special--x2::before {
+  filter: hue-rotate(45deg) saturate(1.2);
+}
+.selectedLetter.still.special--coin::before {
+  filter: hue-rotate(-84deg) saturate(1.3) brightness(1.1);
+}
+
+// Desktop: lives and coins right of the difficulty, two pills like the
+// phones' (pink heart, golden coins)
+.babel-purse.babel-purse--pills {
+  gap: 0.4375rem;
+  overflow: visible;
+  font-size: 0.9375rem;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+
+  > span {
+    padding: 0.25rem 0.625rem;
+    gap: 0.3125rem;
+    border: var(--ink-w) solid var(--clr-ink);
+    border-radius: 999px;
+  }
+  > .babel-purse__lives {
+    box-shadow:
+      inset 0 0 0 0.125rem var(--clr-lose),
+      0 0.1875rem 0 var(--clr-ink);
+  }
+  > .babel-purse__coins {
+    box-shadow:
+      inset 0 0 0 0.125rem var(--clr-accent-primary),
+      0 0.1875rem 0 var(--clr-ink);
+  }
+  .babel-coin {
+    width: 0.9375rem;
+    height: 0.9375rem;
+    font-size: 0.5rem;
+  }
+}
+
+// ── Desktop, between floors: the content as big as the box, centred in it
+// (no empty band under it) ───────────────────────────────────────────────
+html:not(.mobile) .babel-screen--v4 {
+  // The panels sit in the middle of the space between the tower and the
+  // button
+  > .babel-score,
+  > .babel-ante-panels,
+  > .babel-v4-panels--floor {
+    margin-block: auto;
+  }
+}
+// Floor score: everything bigger (it was lost in the box)
+html:not(.mobile) .babel-screen--score {
+  > .babel-score--split {
+    width: min(100%, 60rem);
+    zoom: 1.2;
+  }
+  > .babel-summary__jump {
+    zoom: 1.25;
+  }
+}
+// Antesala: the panels as tall as what they hold (not stretched)
+html:not(.mobile) .babel-screen--next .babel-ante-panels {
+  flex: 0 0 auto;
+  max-height: none;
+  align-items: start;
+
+  .babel-next-panel__grid {
+    flex: 0 0 auto;
+    grid-auto-rows: auto;
+  }
+  .babel-next-panel__cell {
+    padding-block: 1rem;
+
+    dd {
+      font-size: 2rem;
+    }
+  }
+  .babel-cards-panel__list {
+    flex: 0 1 auto;
+    max-height: 16rem;
+  }
+}
+
+// ── Shop and event: their own atmosphere ──────────────────────────────────
+// Shop: warm gold (gold dots, a golden glow from above and below)
+html:has(.babel-screen--shop) {
+  --bg-dots: color-mix(in srgb, var(--clr-accent-primary) 60%, #3a0a52);
+  background-color: color-mix(in srgb, var(--clr-accent-primary) 14%, #2c0752);
+
+  body::after {
+    opacity: 0.85;
+  }
+}
+// Event: cool cyan, with its own glow
+html:has(.babel-screen--event) {
+  --bg-dots: color-mix(in srgb, var(--clr-win) 55%, #1d0a5a);
+  background-color: color-mix(in srgb, var(--clr-win) 12%, #210a5e);
+
+  body::after {
+    opacity: 0.85;
+    background-image:
+      radial-gradient(rgba(29, 255, 238, 0.5) 0.125rem, transparent 0.1625rem),
+      radial-gradient(ellipse 80% 55% at 50% 0%, rgba(29, 255, 238, 0.22), transparent 70%),
+      radial-gradient(ellipse 70% 50% at 50% 100%, rgba(200, 142, 254, 0.24), transparent 70%);
+  }
+}
+// Their ribbons sway a little and a shine sweeps across them
+.babel-screen--shop > .screen-ribbon,
+.babel-screen--event > .screen-ribbon {
+  overflow: hidden;
+  animation: ribbon-sway 3.2s ease-in-out infinite;
+  // (absolute on the box's edge already; otherwise its own place)
+  &:not([style*="position"]) {
+    isolation: isolate;
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      105deg,
+      transparent 30%,
+      rgba(255, 255, 255, 0.55) 45%,
+      transparent 60%
+    );
+    background-size: 250% 100%;
+    animation: ribbon-shine 2.6s ease-in-out infinite;
+  }
+}
+@keyframes ribbon-sway {
+  0%,
+  100% {
+    rotate: -2deg;
+  }
+  50% {
+    rotate: 1.5deg;
+  }
+}
+@keyframes ribbon-shine {
+  0% {
+    background-position: 130% 0;
+  }
+  60%,
+  100% {
+    background-position: -30% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .babel-screen--shop > .screen-ribbon,
+  .babel-screen--event > .screen-ribbon {
+    animation: none;
+
+    &::after {
+      animation: none;
+    }
+  }
+}
+// …and the box takes a hint of it
+.game__container.babel-screen--shop {
+  background-color: color-mix(in srgb, var(--clr-babel) 16%, var(--clr-bg-secondary));
+}
+.game__container.babel-screen--event {
+  background-color: color-mix(in srgb, var(--clr-win) 12%, var(--clr-bg-secondary));
+}
+
+// ── Crossroads (elite floors) ──────────────────────────────────────────────
+// Tower: a crossroads is one floor in two thin lanes, the elite one (pink,
+// a star) over the normal one; a bit taller than a floor. Passed: the lane
+// taken lit, the other off. Next: the one chosen (both, pulsing, until one is)
+.babel-tower__fork {
+  position: relative;
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+  height: 1.5rem;
+
+  &.is-next {
+    height: 1.625rem;
+  }
+  &:has(.is-now, .is-lost) {
+    height: 1.75rem;
+  }
+  > .babel-tower__floor {
+    flex: 1 1 0;
+    height: auto;
+    min-height: 0;
+    font-size: 0.5625rem;
+    line-height: 1;
+    border-width: 0.125rem;
+    border-radius: 0.25rem;
+  }
+  > .is-next,
+  > .is-now,
+  > .is-lost {
+    box-shadow: 0 0 0 0.125rem color-mix(in srgb, var(--clr-babel) 35%, transparent);
+  }
+}
+.babel-tower__lane--elite {
+  color: var(--clr-lose);
+  border-color: color-mix(in srgb, var(--clr-lose) 55%, var(--clr-ink));
+
+  &.is-done,
+  &.is-now {
+    color: var(--clr-ink);
+    background: var(--clr-lose);
+    border-color: var(--clr-ink);
+  }
+  .babel-tower__fork > &.is-now {
+    box-shadow: 0 0 0 0.125rem rgb(248 80 145 / 0.35);
+  }
+  &.is-next {
+    color: var(--clr-lose);
+    background: color-mix(in srgb, var(--clr-lose) 22%, #2c0060);
+    border-color: var(--clr-lose);
+    animation-name: babel-next-glow-pink;
+  }
+}
+.babel-tower__lane.is-off {
+  opacity: 0.35;
+  color: #8f7ab8;
+  background: transparent;
+  border-style: dashed;
+  border-color: #8f7ab8;
+  box-shadow: none;
+  animation: none;
+}
+.babel-tower__elite {
+  width: 0.625rem;
+  height: 0.625rem;
+  fill: currentColor;
+}
+html:not(.mobile) .babel-tower__elite {
+  width: 0.5rem;
+  height: 0.5rem;
+}
+@keyframes babel-next-glow-pink {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(248 80 145 / 0);
+  }
+  50% {
+    box-shadow: 0 0 0 0.1875rem rgb(248 80 145 / 0.35);
+  }
+}
+
+// Antesala: the path toggle over the next floor; the cards with the bonuses
+// under them
+.babel-ante-next,
+.babel-ante-side {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-width: 0;
+}
+.babel-paths {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  // (each path: its head, numbers and reward lined up with the other's)
+  grid-template-rows: auto auto auto;
+  column-gap: 1rem;
+  row-gap: 0.75rem;
+  width: 100%;
+}
+.babel-path {
+  --path: var(--clr-babel);
+  position: relative;
+  width: 100%;
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  padding: 1rem 0.875rem 0.875rem;
+  font-family: var(--font-display);
+  color: var(--clr-cream) !important;
+  text-align: center;
+  background: var(--clr-dark);
+  border: var(--ink-w) solid var(--clr-border-primary);
+  border-radius: 1rem;
+  box-shadow: none;
+  cursor: pointer;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+
+  &--elite {
+    --path: var(--clr-lose);
+  }
+  &:hover:not(:disabled) {
+    background: var(--clr-bg-primary-dim);
+    transform: translateY(-0.125rem);
+  }
+  &.is-on {
+    background: color-mix(in srgb, var(--path) 20%, var(--clr-dark));
+    border-color: var(--path);
+    box-shadow: 0 0.3125rem 0 var(--clr-ink);
+  }
+  &:disabled {
+    cursor: default;
+    opacity: 1;
+  }
+  &__head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  &__name {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 1.75rem;
+    line-height: 1;
+    color: var(--path);
+  }
+  &__star {
+    width: 1.375rem;
+    height: 1.375rem;
+    fill: currentColor;
+    stroke: var(--clr-ink);
+    stroke-width: 1.5;
+  }
+  &__desc {
+    font-size: 0.75rem;
+    line-height: 1.25;
+    color: var(--clr-text-secondary);
+  }
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin: 0;
+  }
+  &__cell {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.625rem 0.25rem;
+    background: var(--clr-bg-primary-dim);
+    border: 0.125rem solid var(--clr-ink);
+    border-radius: 0.75rem;
+
+    dt {
+      font-size: 0.6875rem;
+      color: var(--clr-muted);
+    }
+    dd {
+      margin: 0;
+      font-size: 1.75rem;
+      line-height: 1;
+      color: var(--clr-cream);
+    }
+  }
+  &--elite &__cell dd {
+    color: var(--clr-lose);
+  }
+  &__reward {
+    align-self: end;
+    justify-self: center;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.8125rem;
+    line-height: 1.2;
+    color: var(--clr-ink);
+    background: var(--path);
+    border: 0.125rem solid var(--clr-ink);
+    border-radius: 0.5rem;
+  }
+  // Chosen: a tick on its corner
+  &__check {
+    position: absolute;
+    top: -0.75rem;
+    right: -0.75rem;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    font-size: 1.125rem;
+    color: var(--clr-ink);
+    background: var(--path);
+    border: var(--ink-w) solid var(--clr-ink);
+    border-radius: 50%;
+    animation: tile-special-pop 0.35s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+  }
+}
+.babel-fork-panel__hint {
+  margin: 0.75rem 0 0;
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  text-align: center;
+  color: var(--clr-cream);
+}
+// Desktop: the crossroads is the screen (your cards beside it, narrower)
+html:not(.mobile) .babel-ante-panels.is-fork {
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+}
+.babel-next-panel.is-elite .babel-next-panel__cell dd {
+  color: var(--clr-lose);
+}
+
+.babel-bonus-got {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3125rem 0.75rem 0.3125rem 0.375rem;
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  line-height: 1.2;
+  color: var(--clr-cream);
+  background: var(--clr-bg-primary-dim);
+  border: 0.125rem solid var(--clr-ink);
+  border-radius: 0.75rem;
+}
+.babel-bonus__tile {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  color: var(--clr-ink);
+  background: var(--babel-bonus-tint);
+  border: 0.125rem solid var(--clr-ink);
+  border-radius: 0.5rem;
+
+  .babel-glyph {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+}
+// Score screen of an elite floor: the bonus it gave, over the rows
+.babel-bonus-got {
+  align-self: center;
+  margin-top: 0.75rem;
+  padding: 0.5rem 1rem 0.5rem 0.5rem;
+  font-size: 0.9375rem;
+  background: color-mix(in srgb, var(--babel-bonus) 20%, var(--clr-dark));
+  border-color: var(--babel-bonus);
+  box-shadow: 0 0.25rem 0 var(--clr-ink);
+  animation: tile-special-pop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+
+  b {
+    color: var(--babel-bonus);
+  }
+  .babel-bonus__tile {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+}
+@keyframes tile-special-pop {
+  from {
+    scale: 0.6;
+    opacity: 0;
+  }
+}
+
+// Phones: the two paths a bit tighter
+.mobile .babel-paths {
+  column-gap: 0.625rem;
+  row-gap: 0.5rem;
+}
+.mobile .babel-path {
+  padding: 0.75rem 0.5rem 0.625rem;
+
+  &__name {
+    font-size: 1.25rem;
+  }
+  &__star {
+    width: 1rem;
+    height: 1rem;
+  }
+  &__desc,
+  &__reward {
+    font-size: 0.625rem;
+  }
+  &__grid {
+    gap: 0.375rem;
+  }
+  &__cell {
+    padding: 0.375rem 0.125rem;
+
+    dt {
+      font-size: 0.5625rem;
+    }
+    dd {
+      font-size: 1.125rem;
+    }
+  }
+  &__check {
+    top: -0.625rem;
+    right: -0.5rem;
+    width: 1.625rem;
+    height: 1.625rem;
+    font-size: 0.875rem;
+  }
+}
+
+// Crossroads not chosen yet: both paths call (dashed, pulsing); chosen: the
+// other one fades
+.babel-fork-panel.is-open .babel-path {
+  border-style: dashed;
+  border-color: var(--path);
+  animation: babel-path-call 1.6s ease-in-out infinite;
+
+  &--elite {
+    animation-delay: 0.8s;
+  }
+}
+.babel-fork-panel:not(.is-open) .babel-path:not(.is-on) {
+  opacity: 0.55;
+}
+@keyframes babel-path-call {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--path) 0%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 0.3125rem color-mix(in srgb, var(--path) 35%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .babel-fork-panel.is-open .babel-path {
+    animation: none;
+  }
+}
+
+// Playing an elite floor: its name and number in pink in the game's bar
+.babel-level__floor.is-elite {
+  .game-hud__label,
+  .game-hud__value {
+    color: var(--clr-lose);
+  }
+}
+.babel-dots > span.is-now.is-elite {
+  background: var(--clr-lose);
+}
+
+// ── Between floors: arrows to the screens already passed ──────────────────
+// Square yellow arrows on each side of the screen's buttons (an empty slot
+// keeps the main button centred on desktop)
+.babel-nav-arrow {
+  flex: 0 0 auto !important;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 3.25rem;
+  height: 3.25rem;
+  padding: 0;
+  background: var(--clr-accent-primary);
+  border: var(--ink-w) solid var(--clr-ink);
+  border-radius: 0.875rem;
+  box-shadow: 0 var(--ink-drop) 0 var(--clr-ink);
+  cursor: pointer;
+  transition:
+    translate 0.12s ease,
+    box-shadow 0.12s ease;
+
+  svg {
+    width: 1.5rem;
+    height: 1.5rem;
+    fill: none;
+    stroke: var(--clr-ink);
+    stroke-width: 3.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  &:hover {
+    translate: 0 -0.125rem;
+  }
+  &:active {
+    translate: 0 var(--ink-drop);
+    box-shadow: 0 0 0 var(--clr-ink);
+  }
+  &:focus-visible {
+    outline: 0.1875rem solid var(--clr-cream);
+    outline-offset: 0.125rem;
+  }
+  &.is-empty {
+    visibility: hidden;
+  }
+}
+// Phones: as tall as the bar's buttons
+.mobile .screen-actions .babel-nav-arrow {
+  width: 3rem;
+  height: auto;
+  min-height: 3rem;
+  align-self: stretch;
+}
+
+// ── Between floors: each screen comes in ──────────────────────────────────
+// The tower stays (it's on every screen); the ribbon pops, the rest slides in
+// from the side the screen is on (forward: from the right; back: the left),
+// one block after another
+@keyframes babel-in-fwd {
+  from {
+    opacity: 0;
+    translate: 2.5rem 0;
+  }
+}
+@keyframes babel-in-back {
+  from {
+    opacity: 0;
+    translate: -2.5rem 0;
+  }
+}
+@keyframes babel-ribbon-pop {
+  from {
+    opacity: 0;
+    scale: 0.5;
+  }
+  60% {
+    opacity: 1;
+    scale: 1.08;
+  }
+}
+.babel-screen--v4 > .screen-ribbon {
+  animation: babel-ribbon-pop 0.42s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+.babel-screen--shop > .screen-ribbon,
+.babel-screen--event > .screen-ribbon {
+  // (over the awning / the curtains, like a sign)
+  z-index: 9;
+  animation:
+    babel-ribbon-pop 0.42s cubic-bezier(0.3, 1.4, 0.5, 1) both,
+    ribbon-sway 3.2s ease-in-out 0.42s infinite;
+}
+$babel-in: ":not(.screen-ribbon, .babel-box-tower, .panel-actions, .babel-top-purse, .babel-purse, .back-control, .babel-scroll, .babel-shop-cover, .babel-event-cover)";
+.babel-screen--v4 > #{$babel-in},
+.babel-screen--v4 > .babel-scroll > #{$babel-in} {
+  animation: babel-in-fwd 0.38s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+html[data-babel-dir="back"] {
+  .babel-screen--v4 > #{$babel-in},
+  .babel-screen--v4 > .babel-scroll > #{$babel-in} {
+    animation-name: babel-in-back;
+  }
+}
+@for $i from 2 through 7 {
+  .babel-screen--v4 > #{$babel-in}:nth-child(#{$i}),
+  .babel-screen--v4 > .babel-scroll > #{$babel-in}:nth-child(#{$i}) {
+    animation-delay: #{($i - 1) * 0.05s};
+  }
+}
+// Phones: the bottom bar rises in
+.babel-screen--v4 ~ .screen-actions {
+  animation: babel-rise 0.3s ease 0.15s both;
+}
+@keyframes babel-rise {
+  from {
+    opacity: 0;
+    translate: 0 1rem;
+  }
+}
+
+// The shop opens: a striped awning rolls up off the box, then the goods drop
+// onto the shelf one by one
+.babel-screen--shop {
+  position: relative;
+}
+.babel-shop-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  border-radius: inherit;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--clr-babel) 0 2.25rem,
+    var(--clr-cream) 2.25rem 4.5rem
+  );
+  box-shadow: inset 0 -0.5rem 0 var(--clr-ink);
+  transform-origin: 50% 0;
+  animation: babel-shop-cover 0.7s cubic-bezier(0.6, 0, 0.3, 1) 0.1s both;
+
+  &::after {
+    // its scalloped edge
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: -1rem;
+    left: 0;
+    height: 1rem;
+    background: radial-gradient(circle at 50% 0, var(--clr-babel) 0.875rem, transparent 0.9375rem) 0 0 / 2.25rem 1rem repeat-x;
+  }
+}
+@keyframes babel-shop-cover {
+  0% {
+    scale: 1 1;
+  }
+  100% {
+    scale: 1 0;
+    visibility: hidden;
+  }
+}
+.babel-shop .babel-card {
+  animation: babel-shop-drop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+
+  @for $i from 1 through 6 {
+    &:nth-child(#{$i}) {
+      animation-delay: #{0.45s + ($i - 1) * 0.08s};
+    }
+  }
+}
+@keyframes babel-shop-drop {
+  from {
+    opacity: 0;
+    translate: 0 -2rem;
+    rotate: -6deg;
+  }
+}
+
+// The event: two cyan curtains open from the middle, then its choices flip in
+.babel-screen--event {
+  position: relative;
+}
+.babel-event-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: flex;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  animation: babel-cover-off 0s linear 0.9s both;
+
+  > span {
+    flex: 1 1 0;
+    background:
+      radial-gradient(rgba(36, 0, 74, 0.35) 0.125rem, transparent 0.1625rem) 0 0 / 1.25rem 1.25rem,
+      linear-gradient(var(--clr-win), color-mix(in srgb, var(--clr-win) 70%, #2a0a7a));
+    animation: babel-curtain-left 0.75s cubic-bezier(0.6, 0, 0.3, 1) 0.15s both;
+  }
+  > span + span {
+    animation-name: babel-curtain-right;
+  }
+}
+@keyframes babel-curtain-left {
+  to {
+    translate: -100% 0;
+  }
+}
+@keyframes babel-curtain-right {
+  to {
+    translate: 100% 0;
+  }
+}
+@keyframes babel-cover-off {
+  to {
+    visibility: hidden;
+  }
+}
+.babel-screen--event .babel-choice > * {
+  animation: babel-event-flip 0.5s cubic-bezier(0.3, 1.3, 0.5, 1) both;
+
+  @for $i from 1 through 4 {
+    &:nth-child(#{$i}) {
+      animation-delay: #{0.6s + ($i - 1) * 0.1s};
+    }
+  }
+}
+@keyframes babel-event-flip {
+  from {
+    opacity: 0;
+    transform: perspective(40rem) rotateY(80deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .babel-screen--v4 *,
+  .babel-screen--v4 ~ .screen-actions,
+  .babel-shop-cover,
+  .babel-event-cover,
+  .babel-event-cover > span {
+    animation-duration: 0.01s !important;
+    animation-delay: 0s !important;
+  }
+}
+
+// The tower's stops: in line with the floors' middle (a crossroads makes the
+// row a bit taller)
+.babel-tower__stop {
+  align-self: flex-end;
+  margin-bottom: 0.125rem;
+
+  &.is-here {
+    margin-bottom: -0.0625rem;
+  }
+}
+html:not(.mobile) .babel-tower__stop {
+  margin-bottom: 0;
+
+  &.is-here {
+    margin-bottom: -0.1875rem;
+  }
+}
+
+// Bonuses (elite floors) among your cards: lilac, their own section
+.babel-card--bonus {
+  --card-band: var(--babel-bonus);
+  --card-label: var(--babel-bonus);
+  --card-tile: var(--babel-bonus-tint);
+}
+.babel-mini--bonus {
+  background: var(--babel-bonus-tint) !important;
+}
+.babel-cards-panel__item.is-bonus {
+  border-left-color: var(--babel-bonus);
+}
+.babel-owned__title--bonus {
+  color: var(--babel-bonus);
+}
+.babel-owned--split.has-bonus {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: min(100%, 72rem);
+}
+.mobile .babel-owned--split.has-bonus {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.babel-cards-panel__item.is-bonus .babel-card__count {
+  background: var(--babel-bonus);
+}
+.babel-card--bonus .babel-card__count {
+  background: var(--babel-bonus);
+}
+
+// Desktop score of an elite floor: its bonus to the right of the jump
+.babel-summary__jump.has-bonus {
+  gap: 1.5rem;
+
+  > .babel-bonus-got {
+    align-self: center;
+    max-width: 22rem;
+    margin-top: 0;
+    font-size: 0.75rem;
+    text-align: left;
   }
 }

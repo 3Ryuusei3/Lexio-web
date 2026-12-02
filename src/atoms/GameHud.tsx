@@ -234,6 +234,8 @@ function BabelLevelCard({
   const isMobile = useMobileLayout();
   const floor = useBabelStore((s) => s.floor);
   const bonusFloor = useBabelStore((s) => s.bonusFloor);
+  // An elite floor (crossroads): pink, its name on the label
+  const elite = useBabelStore((s) => s.elite);
   const lives = useBabelStore((s) => s.lives);
   const gameDifficulty = useBabelDifficulty();
   const [open, setOpen] = useState(false);
@@ -264,8 +266,13 @@ function BabelLevelCard({
               <CrownIcon /> {t("babel.boss")}
             </span>
           ) : (
-            <span className="babel-level__floor">
-              <span className="game-hud__label">{t("babel.floor")}</span>
+            <span
+              className={`babel-level__floor ${elite ? "is-elite" : ""}`}
+              title={elite ? t("babel.path.eliteTag") : undefined}
+            >
+              <span className="game-hud__label">
+                {elite ? t("babel.path.eliteTag") : t("babel.floor")}
+              </span>
               <span className="game-hud__value">
                 {bonusFloor ? (
                   t("babel.bonusFloorShort")
@@ -278,7 +285,7 @@ function BabelLevelCard({
               </span>
             </span>
           )}
-          <BabelDots floor={floor} />
+          <BabelDots floor={floor} elite={elite} />
         </div>
         {!isMobile && <DifficultyTag gameDifficulty={gameDifficulty} />}
       </Tag>

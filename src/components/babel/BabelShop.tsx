@@ -22,7 +22,7 @@ import {
   rerollShop,
   resolvePick,
 } from "../../modes/babel/controller";
-import { CARD_BY_ID, isInstant } from "../../modes/babel/cards";
+import { CARD_BY_ID, isInstant, listedCards } from "../../modes/babel/cards";
 import BabelScissorsModal, { asksScissors } from "./BabelScissorsModal";
 import {
   ownedPacts,
@@ -36,7 +36,8 @@ import type { BossId } from "../../modes/babel/bosses";
 import { BossInfoButton } from "../../atoms/BabelBossInfo";
 import BabelScroll from "../../atoms/BabelScroll";
 import BabelTopPurse from "../../atoms/BabelTopPurse";
-import { BabelBackButton } from "../../atoms/BabelReview";
+import { BabelNavArrows } from "../../atoms/BabelReview";
+
 
 /** Shop after floors 5 and 9: spend coins, then go on */
 export default function BabelShop() {
@@ -45,7 +46,8 @@ export default function BabelShop() {
   const floor = useBabelStore((s) => s.floor);
   const coins = useBabelStore((s) => s.coins);
   const shop = useBabelStore((s) => s.shop) ?? [];
-  const cards = useBabelStore((s) => s.cards);
+  // (the bonuses have their own list)
+  const cards = listedCards(useBabelStore((s) => s.cards));
   const pendingPick = useBabelStore((s) => s.pendingPick);
   const bossOptions = useBabelStore((s) => s.bossOptions);
   const bossId = useBabelStore((s) => s.bossId);
@@ -233,14 +235,12 @@ export default function BabelShop() {
   } else {
     buttons = mine ? (
       <>
-        <BabelBackButton />
         <button type="button" className="btn babel-shop__leave" onClick={act.leave}>
           {t("babel.shop.leave", { floor: floor + 1 })}
         </button>
       </>
     ) : (
       <>
-        <BabelBackButton />
         <button type="button" className="btn babel-shop__leave" disabled>
           {t("babel.shop.tapToVote")}
         </button>
@@ -248,12 +248,16 @@ export default function BabelShop() {
     );
   }
   const leave = buttons ? (
-    <div className="babel-v4-actions babel-shop__actions">{buttons}</div>
+    <div className="babel-v4-actions babel-shop__actions">
+      <BabelNavArrows>{buttons}</BabelNavArrows>
+    </div>
   ) : null;
 
   return (
     <>
       <div className="game__container babel-screen babel-screen--v4 babel-screen--shop">
+        {/* The shop opens: its awning rolls up */}
+        <span className="babel-shop-cover" aria-hidden="true" />
         <BabelPanelActions />
         <h1 className="screen-ribbon screen-ribbon--babel">{t("babel.shop.title")}</h1>
         <BabelTopPurse />

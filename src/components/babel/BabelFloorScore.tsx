@@ -5,6 +5,7 @@ import BabelPanel from "../../atoms/BabelPanel";
 import BabelGlyph from "../../atoms/BabelGlyph";
 import BabelScroll from "../../atoms/BabelScroll";
 import BabelTopPurse from "../../atoms/BabelTopPurse";
+import { BabelBonusGot } from "./BabelPanels";
 import LevelJump from "../../atoms/LevelJump";
 import { Coin } from "../../atoms/BabelFloorBar";
 import { formatMultiplier } from "../../atoms/BabelCard";
@@ -355,9 +356,28 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
         <BabelScroll>
           {/* The jump, over everything */}
           {!result?.bonus && (
-            <div className="babel-choice__head babel-summary__jump">
+            <div
+              className={`babel-choice__head babel-summary__jump ${
+                result?.eliteBonus && !isMobile ? "has-bonus" : ""
+              }`}
+            >
               <LevelJump from={floor} to={floor + 1} label={t("babel.floor")} hidePlus />
+              {/* Desktop: an elite floor's bonus beside the jump */}
+              {result?.eliteBonus && !isMobile && (
+                <BabelBonusGot
+                  id={result.eliteBonus}
+                  power={cards.find((c) => c.id === result.eliteBonus)?.power ?? 1}
+                />
+              )}
             </div>
+          )}
+          {/* Phones: an elite floor's bonus under it (the rare card comes
+              next) */}
+          {result?.eliteBonus && isMobile && (
+            <BabelBonusGot
+              id={result.eliteBonus}
+              power={cards.find((c) => c.id === result.eliteBonus)?.power ?? 1}
+            />
           )}
           {/* Desktop: what gives what (left) | the floor's total and the
               run's score (right). Phones: all in one list */}

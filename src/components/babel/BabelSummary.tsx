@@ -25,6 +25,7 @@ import {
   CARD_BY_ID,
   cardMultiplier,
   computeEffects,
+  listedCards,
 } from "../../modes/babel/cards";
 import { BOSS_FLOOR } from "../../modes/babel/floors";
 import { requestExit } from "../../utils/leaveToHome";
@@ -61,7 +62,9 @@ export default function BabelSummary() {
   const floor = useBabelStore((s) => s.floor);
   const score = useBabelStore((s) => s.score);
   const durationMs = useBabelStore((s) => s.durationMs);
-  const cards = useBabelStore((s) => s.cards);
+  const allCards = useBabelStore((s) => s.cards);
+  // (the bonuses have their own list)
+  const cards = listedCards(allCards);
   const coins = useBabelStore((s) => s.coins);
   const bossId = useBabelStore((s) => s.bossId);
   const results = useBabelStore((s) => s.results);
@@ -107,7 +110,7 @@ export default function BabelSummary() {
         },
         {
           label: t("babel.summary.perfects"),
-          detail: `${perfectCount} × ${perfectBonus(computeEffects(cards))}`,
+          detail: `${perfectCount} × ${perfectBonus(computeEffects(allCards))}`,
           value: score.perfects,
         },
         { label: t("babel.summary.bet"), value: score.bet },
@@ -355,7 +358,7 @@ export default function BabelSummary() {
             floor={reached}
             passed={won}
             lost={!won}
-            noShop={computeEffects(cards).noShop}
+            noShop={computeEffects(allCards).noShop}
             className="babel-box-tower"
           />
           {won && bossId && (
@@ -372,7 +375,7 @@ export default function BabelSummary() {
                   { key: "ranking", label: t("babel.tabs.ranking") },
                   {
                     key: "cards",
-                    label: t("babel.tabs.cards", { n: cards.length }),
+                    label: t("babel.tabs.cards", { n: allCards.length }),
                   },
                 ]}
                 active={tab}

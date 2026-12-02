@@ -9,6 +9,7 @@ import GroupSizeChip from "./GroupSizeChip";
 import { UserMark } from "./UserIcon";
 import useAuthStore from "../store/useAuthStore";
 import useClanStore from "../store/useClanStore";
+import { useClanBadge } from "../store/useClanBadges";
 import ClanEmblem from "./ClanEmblem";
 import TopScore from "../types/TopScore";
 import Difficulty from "../types/Difficulty";
@@ -475,13 +476,7 @@ export default function TopScores({
                     <span className="ranking__cell ranking__cell--name ranking__cell--group">
                       <span className="ranking__name-text">{entry.name}</span>
                       {entry.clan ? (
-                        <ClanEmblem
-                          emblem={entry.clan.emblem}
-                          color={entry.clan.color}
-                          ink={entry.clan.ink}
-                          size="sm"
-                          className="ranking__clan"
-                        />
+                        <RankingClan clanId={entry.clan_id} saved={entry.clan} />
                       ) : (
                         entry.user_id && (
                           <UserMark userId={entry.user_id} name={entry.name} className="ranking__verified" />
@@ -542,13 +537,7 @@ export default function TopScores({
                   <span className="ranking__cell ranking__cell--name ranking__cell--group">
                     <span className="ranking__name-text">{entry.name}</span>
                     {entry.clan && (
-                      <ClanEmblem
-                        emblem={entry.clan.emblem}
-                        color={entry.clan.color}
-                        ink={entry.clan.ink}
-                        size="sm"
-                        className="ranking__clan"
-                      />
+                      <RankingClan clanId={entry.clan_id} saved={entry.clan} />
                     )}
                     {entry.players !== undefined ? (
                       <GroupSizeChip count={entry.players} />
@@ -598,13 +587,7 @@ export default function TopScores({
                     {roomRank.name || t("topScores.yourGame")}
                   </span>
                   {roomRank.clan && (
-                    <ClanEmblem
-                      emblem={roomRank.clan.emblem}
-                      color={roomRank.clan.color}
-                      ink={roomRank.clan.ink}
-                      size="sm"
-                      className="ranking__clan"
-                    />
+                    <RankingClan clanId={roomRank.clanId} saved={roomRank.clan} />
                   )}
                   <GroupSizeChip count={roomRank.players ?? 0} />
                   <YouTag tone={youTone} kind={roomRank.clan ? "clan" : "you"} />
@@ -632,5 +615,19 @@ function YouTag({ tone, kind }: { tone: string; kind: "you" | "clan" }) {
     <span className={`ranking__you ranking__you--${tone}`}>
       {t(kind === "clan" ? "topScores.yourClan" : "topScores.you")}
     </span>
+  );
+}
+
+/** A clan's emblem in a ranking: the current one (the saved one meanwhile) */
+function RankingClan({ clanId, saved }: { clanId?: string | null; saved: ClanBadge }) {
+  const badge = useClanBadge(clanId, saved) ?? saved;
+  return (
+    <ClanEmblem
+      emblem={badge.emblem}
+      color={badge.color}
+      ink={badge.ink}
+      size="sm"
+      className="ranking__clan"
+    />
   );
 }

@@ -91,6 +91,8 @@ export interface BabelEffects {
   noTimeReward: boolean;
   /** More multiplier per floor passed (Viento a favor) */
   climbMultiplierBonus: number;
+  /** More special tiles on each floor that has them (bonus) */
+  extraTiles: number;
 }
 
 export const BASE_EFFECTS: BabelEffects = {
@@ -138,6 +140,7 @@ export const BASE_EFFECTS: BabelEffects = {
   coinPointsBonus: 0,
   perfectBonusFactor: 1,
   noTimeReward: false,
+  extraTiles: 0,
   climbMultiplierBonus: 0,
 };
 
@@ -158,12 +161,46 @@ export interface CardDefinition {
   scalable?: boolean;
   /** Only an event gives it (never offered nor sold) */
   eventOnly?: boolean;
+  /** An elite floor's bonus: given at random, stacks (k = how many), shown
+   *  in its own BONUS list, never upgraded, swapped or cut */
+  bonus?: boolean;
   /** `k`: ×2 with Eco, ×0.5 with Tijeras (a pact's punishment only) */
   apply(e: BabelEffects, upgraded: boolean, k: number): BabelEffects;
 }
 
 /** Sacrificio (event): each extra life given adds this to the multiplier */
 export const EVENT_SACRIFICE = 0.3;
+
+/** Elite floors' bonuses, each time you get one: +3 s a floor, −3 % goal,
+ *  +1 coin a floor, +1 special tile, +10 % of the time left carried,
+ *  +25 % points for climbing */
+export const BONUS_SECONDS = 3;
+export const BONUS_GOAL = 3;
+export const BONUS_CARRY = 0.1;
+export const BONUS_CLIMB = 0.25;
+export const BONUS_IDS = [
+  "bonusTime",
+  "bonusGoal",
+  "bonusCoins",
+  "bonusTiles",
+  "bonusCarry",
+  "bonusClimb",
+] as const;
+export const isBonusCard = (id: string) => (BONUS_IDS as readonly string[]).includes(id);
+/** What a bonus gives now (they stack: k times); its text's {{n}} */
+export const bonusAmount = (id: string, k: number) =>
+  id === "bonusTime"
+    ? BONUS_SECONDS * k
+    : id === "bonusGoal"
+      ? BONUS_GOAL * k
+      : id === "bonusCarry"
+        ? Math.round(BONUS_CARRY * k * 100)
+        : id === "bonusClimb"
+          ? Math.round(BONUS_CLIMB * k * 100)
+          : k;
+/** The cards that can be picked to remove / improve / sell (no bonuses) */
+export const listedCards = <T extends { id: string }>(cards: T[]): T[] =>
+  cards.filter((c) => !isBonusCard(c.id));
 
 /** A pact improved: its multiplier goes up this much (same punishment) */
 export const PACT_UPGRADE = 0.15;
@@ -463,6 +500,61 @@ export const CARDS: CardDefinition[] = [
       scoreMultiplier: Math.round((e.scoreMultiplier + EVENT_SACRIFICE * k) * 100) / 100,
     }),
   },
+  // ── Bonuses (elite floors): small, they stack ─────────────────
+  {
+    id: "bonusTime",
+    kind: "advantage",
+    rarity: "common",
+    eventOnly: true,
+    bonus: true,
+    apply: (e, _up, k) => ({ ...e, timeBonus: e.timeBonus + BONUS_SECONDS * k }),
+  },
+  {
+    id: "bonusGoal",
+    kind: "advantage",
+    rarity: "common",
+    eventOnly: true,
+    bonus: true,
+    apply: (e, _up, k) => ({ ...e, objectiveDelta: e.objectiveDelta - BONUS_GOAL * k }),
+  },
+  {
+    id: "bonusCoins",
+    kind: "advantage",
+    rarity: "common",
+    eventOnly: true,
+    bonus: true,
+    apply: (e, _up, k) => ({ ...e, coinsPerFloor: e.coinsPerFloor - k }),
+  },
+  {
+    id: "bonusTiles",
+    kind: "advantage",
+    rarity: "common",
+    eventOnly: true,
+    bonus: true,
+    apply: (e, _up, k) => ({ ...e, extraTiles: e.extraTiles + k }),
+  },
+  {
+    id: "bonusCarry",
+    kind: "advantage",
+    rarity: "common",
+    eventOnly: true,
+    bonus: true,
+    apply: (e, _up, k) => ({
+      ...e,
+      carryOverShare: Math.min(1, Math.round((e.carryOverShare + BONUS_CARRY * k) * 100) / 100),
+    }),
+  },
+  {
+    id: "bonusClimb",
+    kind: "advantage",
+    rarity: "common",
+    eventOnly: true,
+    bonus: true,
+    apply: (e, _up, k) => ({
+      ...e,
+      climbPointsFactor: Math.round((e.climbPointsFactor + BONUS_CLIMB * k) * 100) / 100,
+    }),
+  },
   // ── Pacts (their multiplier is never halved) ────────────────
   {
     id: "againstClock",
@@ -519,7 +611,8 @@ export const CARDS: CardDefinition[] = [
     id: "glass",
     kind: "pact",
     rarity: "common",
-    multiplier: 1.2,
+    // (each mistake costs seconds: typing fast hurts, so it pays a lot)
+    multiplier: 1.75,
     scalable: true,
     apply: (e, _up, k) => ({
       ...e,
@@ -767,10 +860,12 @@ export const drawChoice = (
     amulet?: boolean;
     /** Eco / Tijeras can come (another choice comes after this one) */
     allowInstantNext?: boolean;
+    /** An elite floor's card: only rare and epic ones */
+    rareOnly?: boolean;
   } = {},
 ): string[] => {
   const size = opts.amulet ? CHOICE_SIZE + 1 : CHOICE_SIZE;
-  const draw = { allowInstantNext: opts.allowInstantNext };
+  const draw = { allowInstantNext: opts.allowInstantNext, rareOnly: opts.rareOnly };
   const picks: CardDefinition[] = [];
   const ids = () => picks.map((c) => c.id);
   const add = (kind: CardKind) => {

@@ -6,6 +6,9 @@ import useRandomWords from "../hooks/useRandomWords";
 import { advanceRoomToGame, withRetry } from "../services/multiplayer";
 import { roomRealtime } from "../realtime/roomRealtime";
 import useGameStore from "../store/useGameStore";
+import useBabelStore from "../store/useBabelStore";
+import { MODE_SYMBOL } from "../atoms/ModePicker";
+import { BOSS_FLOOR } from "../modes/babel/floors";
 import KeyboardReserve from "../atoms/KeyboardReserve";
 import useMobileUserAgent from "../hooks/useMobileUserAgent";
 
@@ -14,7 +17,28 @@ import { playSound } from "../utils/sound";
 
 export default function GameLoading() {
   const { t } = useTranslation();
-  const { volume, role, players, roomCode, gameDifficulty } = useGameStore();
+  const { volume, role, players, roomCode, gameDifficulty, gameMode, level } =
+    useGameStore();
+  const floor = useBabelStore((s) => s.floor);
+  const elite = useBabelStore((s) => s.elite);
+  const bonusFloor = useBabelStore((s) => s.bonusFloor);
+  // What starts: the mode and its level / floor
+  const title =
+    gameMode === "daily"
+      ? t("game.startsIn.daily")
+      : gameMode === "babel"
+        ? bonusFloor
+          ? t("game.startsIn.babelGolden")
+          : floor >= BOSS_FLOOR
+            ? t("game.startsIn.babelBoss")
+            : elite
+              ? t("game.startsIn.babelElite", { floor })
+              : t("game.startsIn.babel", { floor })
+        : gameMode === "infinite"
+          ? t("game.startsIn.infinite", { level })
+          : t("game.gameStartsIn");
+  // Before the 3: the mode's tile (its symbol, in its colour)
+  const modeSymbol = MODE_SYMBOL[gameMode];
   const isMobile = useMobileUserAgent();
   const audioRef = useRef<HTMLAudioElement | null>(null);
   // En multiplayer, la palabra ya está establecida por GameRoom o GameLobby
@@ -71,7 +95,9 @@ export default function GameLoading() {
   }, [volume, players, role]);
 
   const go = step === 0;
-  const label = step === null ? null : go ? t("game.start") : String(step);
+  const label =
+    step === null ? (modeSymbol ? "mode" : null) : go ? t("game.start") : String(step);
+  const face = (l: string) => (l === "mode" ? modeSymbol : l);
   // The number going away while the next one comes in
   const [leaving, setLeaving] = useState<string | null>(null);
   const shownRef = useRef<string | null>(null);
@@ -84,8 +110,8 @@ export default function GameLoading() {
 
   return (
     <>
-      <div className="game__container game__container--loading">
-        <h2 className="highlight">{t("game.gameStartsIn")}</h2>
+      <div className={`game__container game__container--loading countdown--${gameMode}`}>
+        <h2 className="highlight">{title}</h2>
         {/* Each number pops in on a fresh tile (the key restarts the
             animation) with a ring that spreads out; "¡YA!" in green with
             sparks */}
@@ -97,24 +123,27 @@ export default function GameLoading() {
           {leaving && (
             <div
               key={`out-${leaving}`}
-              className="countdown__tile is-out"
+              className={`countdown__tile is-out ${leaving === "mode" ? "is-mode" : ""}`}
               aria-hidden="true"
             >
-              <span>{leaving}</span>
+              <span>{face(leaving)}</span>
             </div>
           )}
           {label && (
             <>
-              <span
-                key={`ring-${label}`}
-                className={`countdown__ring ${go ? "is-go" : ""}`}
-                aria-hidden="true"
-              />
+              {label !== "mode" && (
+                <span
+                  key={`ring-${label}`}
+                  className={`countdown__ring ${go ? "is-go" : ""}`}
+                  aria-hidden="true"
+                />
+              )}
               <div
                 key={label}
-                className={`countdown__tile ${go ? "is-go" : ""}`}
+                className={`countdown__tile ${go ? "is-go" : ""} ${label === "mode" ? "is-mode" : ""}`}
+                aria-hidden={label === "mode" ? true : undefined}
               >
-                <span>{label}</span>
+                <span>{face(label)}</span>
               </div>
             </>
           )}

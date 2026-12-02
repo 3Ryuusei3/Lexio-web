@@ -185,7 +185,15 @@
     "goalReached": "GOAL REACHED!",
     "wordMeaningHint": "TAP A WORD TO SEE ITS MEANING. IF IT DOESN'T SHOW UP, TRY IT WITH ACCENTS",
     "lastSecondsWarning": "LAST SECONDS!",
-    "timeUp": "TIME'S UP!"
+    "timeUp": "TIME'S UP!",
+    "startsIn": {
+      "infinite": "INFINITE LEVEL {{level}} STARTS IN...",
+      "daily": "THE DAILY CHALLENGE STARTS IN...",
+      "babel": "BABEL FLOOR {{floor}} STARTS IN...",
+      "babelElite": "BABEL ELITE FLOOR {{floor}} STARTS IN...",
+      "babelBoss": "THE BABEL BOSS STARTS IN...",
+      "babelGolden": "BABEL'S GOLDEN FLOOR STARTS IN..."
+    }
   },
   "howToPlay": {
     "title": "HOW DOES ENDLESS WORK?",
@@ -527,7 +535,8 @@
     "kind": {
       "advantage": "ADVANTAGE",
       "pact": "PACT",
-      "item": "ITEM"
+      "item": "ITEM",
+      "bonus": "BONUS"
     },
     "rarity": {
       "common": "COMMON",
@@ -932,6 +941,34 @@
       "alchemy": {
         "name": "ALCHEMY",
         "desc": "YOUR COINS TURNED INTO POINTS"
+      },
+      "tileX2": {
+        "name": "×2 TILE",
+        "desc": "EVERY WORD WITH THE MARKED LETTER SCORES ITS POINTS AGAIN"
+      },
+      "bonusTime": {
+        "name": "TIME BONUS",
+        "desc": "+{{n}} S ON EVERY FLOOR"
+      },
+      "bonusGoal": {
+        "name": "GOAL BONUS",
+        "desc": "−{{n}} % GOAL ON EVERY FLOOR"
+      },
+      "bonusCoins": {
+        "name": "COIN BONUS",
+        "desc": "COINS: +{{n}} AS EVERY FLOOR STARTS"
+      },
+      "bonusTiles": {
+        "name": "TILE BONUS",
+        "desc": "SPECIAL TILES: +{{n}} ON EVERY FLOOR"
+      },
+      "bonusCarry": {
+        "name": "RESERVE BONUS",
+        "desc": "{{n}} % OF THE TIME LEFT GOES TO THE NEXT FLOOR"
+      },
+      "bonusClimb": {
+        "name": "HEIGHT BONUS",
+        "desc": "+{{n}} % POINTS FOR CLIMBING"
       }
     },
     "tabs": {
@@ -970,7 +1007,10 @@
       "nextEvent": "NEXT: EVENT",
       "thenFloor": "THEN, FLOOR {{floor}}",
       "thenBoss": "THEN, THE BOSS",
-      "thisRound": "THIS ROUND"
+      "thisRound": "THIS ROUND",
+      "stopShopHint": "CARDS, LIVES AND ITEMS FOR YOUR COINS",
+      "stopEventHint": "A STOP: PICK ONE OF THREE REWARDS",
+      "nextElite": "NEXT: FLOOR {{floor}} ELITE"
     },
     "new": "NEW",
     "effects": {
@@ -1032,7 +1072,8 @@
       "advantages": "ADVANTAGES",
       "pacts": "PACTS",
       "noAdvantages": "NONE YET",
-      "noPacts": "NONE YET"
+      "noPacts": "NONE YET",
+      "bonuses": "BONUSES"
     },
     "stops": {
       "shop": "SHOP",
@@ -1085,7 +1126,7 @@
       "improved": "CARD UPGRADED: {{card}}!",
       "bonus": {
         "name": "GOLDEN FLOOR",
-        "desc": "A SHORT (45 S), EASY EXTRA FLOOR WITH NO CHALLENGES WHERE YOUR WORDS COUNT DOUBLE. IT ISN'T A FLOOR CLIMBED; FAIL IT AND NOTHING HAPPENS"
+        "desc": "AN EXTRA 45 S FLOOR WITH NO CHALLENGES: YOUR WORDS COUNT DOUBLE AND FAILING COSTS NOTHING"
       },
       "grace": {
         "name": "SECOND WIND",
@@ -1179,7 +1220,8 @@
       "start": "START FLOOR {{floor}}",
       "startBoss": "FACE THE BOSS",
       "toChoice": "PICK A CARD",
-      "umbrella": "UMBRELLA: NO CHALLENGES"
+      "umbrella": "UMBRELLA: NO CHALLENGES",
+      "startElite": "START FLOOR {{floor}} ELITE"
     },
     "score": {
       "title": "FLOOR POINTS AND COINS",
@@ -1216,7 +1258,20 @@
       "back": "SEE THE PREVIOUS SCREEN",
       "return": "BACK",
       "picked": "PICKED",
-      "choiceTitle": "THE CARDS OF FLOOR {{floor}}"
+      "choiceTitle": "THE CARDS OF FLOOR {{floor}}",
+      "views": {
+        "score": "FLOOR POINTS",
+        "summary": "SUMMARY",
+        "choice": "CARDS"
+      },
+      "forward": "SEE THE NEXT SCREEN",
+      "to": {
+        "summary": "SUMMARY",
+        "choice": "PICK A CARD",
+        "next": "PRE-FLOOR",
+        "shop": "SHOP",
+        "event": "EVENT"
+      }
     },
     "bossInfo": {
       "what": "WHAT DOES IT DO?",
@@ -1251,7 +1306,25 @@
     "eventSacrifice": "SACRIFICE MADE: YOUR MULTIPLIER GOES UP!",
     "eventGolden": "LOOK FOR THE SHINING WORD ON EVERY FLOOR",
     "eventHotFloor": "THIS FLOOR IS ON FIRE: YOUR WORDS COUNT ×1.5!",
-    "eventDiscount": "THE FLOOR 9 SHOP WILL BE HALF PRICE"
+    "eventDiscount": "THE FLOOR 9 SHOP WILL BE HALF PRICE",
+    "tilesIntro": "SPECIAL TILES: EVERY WORD WITH THAT LETTER GIVES ×2 POINTS, $ A COIN OR +2 SECONDS",
+    "path": {
+      "title": "CROSSROADS · FLOOR {{floor}}: CHOOSE A PATH",
+      "normal": "NORMAL",
+      "normalDesc": "THE USUAL FLOOR",
+      "normalReward": "REWARD: A CARD",
+      "elite": "ELITE",
+      "eliteDesc": "+20 % GOAL · −15 % TIME · +1 CHALLENGE",
+      "eliteReward": "REWARD: A RARE OR EPIC CARD + A BONUS",
+      "pickFirst": "CHOOSE A PATH",
+      "eliteTag": "ELITE FLOOR",
+      "hint": "TAP A PATH TO GO UP THAT WAY"
+    },
+    "bonus": {
+      "title": "BONUS",
+      "got": "ELITE FLOOR BONUS!",
+      "stack": "YOU HAVE {{n}}"
+    }
   },
   "modes": {
     "infinite": "ENDLESS",

@@ -9,7 +9,8 @@ import useMobileLayout from "../hooks/useMobileLayout";
 /**
  * BABEL between floors: lives and coins always at the top of the box.
  * Phones: the lives on the top-left corner and the coins on the top-right,
- * either side of the ribbon. Desktop: next to the difficulty, top-left.
+ * on the box's edge either side of the ribbon. Desktop: right of the
+ * difficulty, as two pills like the phones'.
  * `coins` overrides the run's (the score screen counts them up).
  */
 export default function BabelTopPurse({ coins }: { coins?: number }) {
@@ -36,7 +37,7 @@ export default function BabelTopPurse({ coins }: { coins?: number }) {
   ) : (
     <div className="difficulty-tag babel-top-purse">
       <DifficultyTag gameDifficulty={gameDifficulty} />
-      <BabelPurse className="babel-purse--top" lives={lives} coins={shown} />
+      <BabelPurse className="babel-purse--pills" lives={lives} coins={shown} />
     </div>
   );
 }

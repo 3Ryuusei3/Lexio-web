@@ -2,6 +2,7 @@ import i18n from "i18next";
 import { useTranslation } from "react-i18next";
 
 import {
+  bonusAmount,
   CARD_BY_ID,
   cardMultiplier,
   type CardKind,
@@ -21,7 +22,7 @@ export function BabelGems({ rarity }: { rarity: Rarity }) {
   );
 }
 
-export type BabelCardTone = CardKind | "item" | "boss" | "event";
+export type BabelCardTone = CardKind | "item" | "boss" | "event" | "bonus";
 /** tall: big card (shop, desktop choice) · wide: one row (phone choice) ·
  *  row: a line of a list (owned cards) */
 export type BabelCardVariant = "tall" | "wide" | "row";
@@ -168,7 +169,12 @@ export default function BabelCard({
   if (!card) return null;
   // Tijeras: the pact as it comes (its punishment halved)
   const halved = power < 1 && i18n.exists(`babel.cards.${cardId}.descHalf`);
-  const desc = halved
+  // A bonus (elite floors): its own colour; how much it gives now, and ×k
+  // when it has stacked
+  const bonus = !!card.bonus;
+  const desc = bonus
+    ? t(`babel.cards.${cardId}.desc`, { n: bonusAmount(cardId, power) })
+    : halved
     ? t(`babel.cards.${cardId}.descHalf`)
     : upgraded && card.upgradable
       ? t(`babel.cards.${cardId}.descUp`)
@@ -188,10 +194,10 @@ export default function BabelCard({
         )
       }
       desc={desc}
-      tone={card.kind}
-      rarity={card.rarity}
+      tone={bonus ? "bonus" : card.kind}
+      rarity={bonus ? undefined : card.rarity}
       variant={variant}
-      kindLabel={t(`babel.kind.${card.kind}`)}
+      kindLabel={t(`babel.kind.${bonus ? "bonus" : card.kind}`)}
       multiplier={
         card.kind === "pact" && cardMultiplier({ id: cardId, upgraded }) !== 1
           ? t("babel.multiplier", {
@@ -200,7 +206,9 @@ export default function BabelCard({
           : undefined
       }
       powerLabel={
-        power > 1 ? t("babel.power.double") : power < 1 ? t("babel.power.half") : undefined
+        bonus
+          ? undefined
+          : power > 1 ? t("babel.power.double") : power < 1 ? t("babel.power.half") : undefined
       }
       upgradedLabel={upgraded ? t("babel.upgraded") : undefined}
       badge={used ? t("babel.used") : badge}
@@ -208,7 +216,11 @@ export default function BabelCard({
       onClick={onClick}
       footer={footer}
       tileBadge={
-        left !== null && left > 1 ? <span className="babel-card__count">×{left}</span> : undefined
+        bonus && power > 1 ? (
+          <span className="babel-card__count">×{power}</span>
+        ) : left !== null && left > 1 ? (
+          <span className="babel-card__count">×{left}</span>
+        ) : undefined
       }
       disabled={disabled}
       extra={extra}
@@ -223,7 +235,7 @@ export function BabelMini({ cardId, title }: { cardId: string; title?: string })
   if (!card) return null;
   return (
     <span
-      className={`babel-mini babel-mini--${card.kind} babel-mini--${card.rarity}`}
+      className={`babel-mini babel-mini--${card.bonus ? "bonus" : card.kind} babel-mini--${card.rarity}`}
       title={title}
       aria-hidden={title ? undefined : true}
       role={title ? "img" : undefined}

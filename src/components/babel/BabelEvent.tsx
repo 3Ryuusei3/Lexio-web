@@ -26,7 +26,8 @@ import { canSteer, sendBabelAction } from "../../modes/babel/room";
 import { computeEffects } from "../../modes/babel/cards";
 import BabelScroll from "../../atoms/BabelScroll";
 import BabelTopPurse from "../../atoms/BabelTopPurse";
-import { BabelBackButton } from "../../atoms/BabelReview";
+import { BabelNavArrows } from "../../atoms/BabelReview";
+
 
 /** The sign of each reward */
 const EVENT_GLYPH: Record<EventOption, string> = {
@@ -96,48 +97,56 @@ export default function BabelEvent() {
 
   const confirm = picking ? (
     <div className="babel-v4-actions babel-event__actions">
-      <button
-        type="button"
-        className="btn btn--ghost"
-        disabled={!mine}
-        onClick={back}
-      >
-        ‹ {t("babel.event.back")}
-      </button>
-      <button
-        type="button"
-        className="btn btn--babel"
-        disabled={!mine || !toUpgrade}
-        onClick={() => toUpgrade && improve(toUpgrade)}
-      >
-        {toUpgrade
-          ? t("babel.event.improve", {
-              card: t(`babel.cards.${toUpgrade}.name`),
-            })
-          : t("babel.choice.tapOne")}
-      </button>
+      <BabelNavArrows>
+        <button
+          type="button"
+          className="btn btn--ghost"
+          disabled={!mine}
+          onClick={back}
+        >
+          ‹ {t("babel.event.back")}
+        </button>
+        <button
+          type="button"
+          className="btn btn--babel"
+          disabled={!mine || !toUpgrade}
+          onClick={() => toUpgrade && improve(toUpgrade)}
+        >
+          {toUpgrade
+            ? t("babel.event.improve", {
+                card: t(`babel.cards.${toUpgrade}.name`),
+              })
+            : t("babel.choice.tapOne")}
+        </button>
+      </BabelNavArrows>
     </div>
   ) : (
     <div className="babel-v4-actions">
-      <BabelBackButton />
-      <button
-        type="button"
-        className="btn babel-choice__confirm"
-        disabled={!mine || !selected}
-        onClick={() => selected && pick(selected)}
-      >
-        {selected
-          ? t("babel.event.pick", {
-              reward: t(`babel.event.${selected}.name`, params),
-            })
-          : t("babel.event.tapOne")}
-      </button>
+      <BabelNavArrows>
+        <button
+          type="button"
+          className="btn babel-choice__confirm"
+          disabled={!mine || !selected}
+          onClick={() => selected && pick(selected)}
+        >
+          {selected
+            ? t("babel.event.pick", {
+                reward: t(`babel.event.${selected}.name`, params),
+              })
+            : t("babel.event.tapOne")}
+        </button>
+      </BabelNavArrows>
     </div>
   );
 
   return (
     <>
       <div className="game__container babel-screen babel-screen--v4 babel-screen--event">
+        {/* Two curtains open on the event */}
+        <span className="babel-event-cover" aria-hidden="true">
+          <span />
+          <span />
+        </span>
         <BabelPanelActions />
         <h1 className="screen-ribbon screen-ribbon--event">
           {t("babel.event.title")}

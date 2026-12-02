@@ -122,12 +122,13 @@ const GamePage = () => {
     gameMode === "babel" &&
     ((isBabelRoom && mode === "lobby") ||
       ["choice", "floor", "next", "shop", "event"].includes(mode));
+  // (each its own key: a screen looked at again comes in as a new one)
   const reviewScreen = !betweenFloors ? null : reviewView === "score" ? (
-    <BabelFloorScore review />
+    <BabelFloorScore key="review-score" review />
   ) : reviewView === "summary" ? (
-    <BabelFloorSummary review />
+    <BabelFloorSummary key="review-summary" review />
   ) : reviewView === "choice" ? (
-    <BabelChoice review />
+    <BabelChoice key="review-choice" review />
   ) : null;
   const rtRoundId = useRoomRealtimeStore((s) => s.round?.id ?? 0);
   // En multi, cada ronda monta un GameScreen nuevo aunque se salte el lobby

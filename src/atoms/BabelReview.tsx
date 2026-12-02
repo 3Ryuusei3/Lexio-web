@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import useBabelStore from "../store/useBabelStore";
 import useBabelReview, { type BabelReviewView } from "../store/useBabelReview";
+import useMobileLayout from "../hooks/useMobileLayout";
 
 /** The screens already passed at this point, in order */
 export const passedViews = (): BabelReviewView[] => {
@@ -24,43 +25,98 @@ const backFrom = (from: BabelReviewView | null): BabelReviewView | null => {
   return i > 0 ? passed[i - 1] : null;
 };
 
-/** "‹": to the screen before this one (only screens already passed) */
-export function BabelBackButton({ from = null }: { from?: BabelReviewView | null }) {
+/** Where "›" goes from a screen being looked at: the next one passed, or
+ *  back to where the run is (null) */
+const forwardFrom = (from: BabelReviewView): BabelReviewView | null => {
+  const passed = passedViews();
+  const i = passed.indexOf(from);
+  return i >= 0 && i < passed.length - 1 ? passed[i + 1] : null;
+};
+
+/** The order of the screens between floors (the live one last) */
+const rank = (view: BabelReviewView | null) =>
+  view === null ? 3 : view === "score" ? 0 : view === "summary" ? 1 : 2;
+
+/** Goes to a screen; the next one comes in from the side it's on */
+const go = (from: BabelReviewView | null, to: BabelReviewView | null) => {
+  document.documentElement.dataset.babelDir = rank(to) < rank(from) ? "back" : "fwd";
+  useBabelReview.getState().setView(to);
+};
+
+const Arrow = ({ back }: { back: boolean }) => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d={back ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7"} />
+  </svg>
+);
+
+/**
+ * Between floors: the screen's buttons with an arrow on each side, to look
+ * again at the screens already passed (the floor's points, its summary, the
+ * cards offered) and come back. Desktop: an empty slot keeps the main button
+ * centred when only one arrow goes.
+ */
+export function BabelNavArrows({ children }: { children: React.ReactNode }) {
   const { t } = useTranslation();
-  const setView = useBabelReview((s) => s.setView);
+  const view = useBabelReview((s) => s.view);
+  const isMobile = useMobileLayout();
   // (re-render when the run moves on)
   useBabelStore((s) => s.phase);
-  const target = backFrom(from);
-  if (!target) return null;
+  useBabelStore((s) => s.results.length);
+  const back = backFrom(view);
+  const fwd = view !== null;
+  const any = !!back || fwd;
+  const slot = (side: "back" | "fwd") =>
+    any && !isMobile ? (
+      <span className={`babel-nav-arrow babel-nav-arrow--${side} is-empty`} aria-hidden="true" />
+    ) : null;
   return (
-    <button
-      type="button"
-      className="btn btn--ghost babel-back-btn"
-      onClick={() => setView(target)}
-      aria-label={t("babel.review.back")}
-      title={t("babel.review.back")}
-    >
-      ‹
-    </button>
+    <>
+      {back ? (
+        <button
+          type="button"
+          className="babel-nav-arrow babel-nav-arrow--back"
+          onClick={() => go(view, back)}
+          aria-label={t("babel.review.back")}
+        >
+          <Arrow back />
+        </button>
+      ) : (
+        slot("back")
+      )}
+      {children}
+      {fwd ? (
+        <button
+          type="button"
+          className="babel-nav-arrow babel-nav-arrow--fwd"
+          onClick={() => go(view, forwardFrom(view))}
+          aria-label={t("babel.review.forward")}
+        >
+          <Arrow back={false} />
+        </button>
+      ) : (
+        slot("fwd")
+      )}
+    </>
   );
 }
 
-/** Looking at a past screen: "‹" further back, "volver" to where the run is */
+/** Looking at a past screen: back to where the run is (its name), the arrows
+ *  beside it */
 export function BabelReviewActions({ view }: { view: BabelReviewView }) {
   const { t } = useTranslation();
-  const setView = useBabelReview((s) => s.setView);
+  // Named by where the run is now (presala, tienda, evento…)
+  const phase = useBabelStore((s) => s.phase);
   return (
-    <>
-      <BabelBackButton from={view} />
+    <BabelNavArrows>
       <button
         type="button"
         className="btn btn--babel babel-climb-btn"
-        onClick={() => setView(null)}
+        onClick={() => go(view, null)}
         autoFocus
       >
-        {t("babel.review.return")} ›
+        {t(`babel.review.to.${phase}`, { defaultValue: t("babel.review.return") })} ›
       </button>
-    </>
+    </BabelNavArrows>
   );
 }
 
