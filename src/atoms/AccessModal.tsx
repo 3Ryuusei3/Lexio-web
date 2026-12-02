@@ -98,8 +98,14 @@ import type { Tone } from "../hooks/useNameMessage";
 export type { Tone };
 
 /** Stroke icons, same weight as the rest of the LEXIO design */
-export function Icon({ name }: { name: "check" | "cross" | "info" | "lock" | "arrow" | "eye" | "eyeOff" | "key" | "users" }) {
+export function Icon({ name }: { name: "check" | "cross" | "info" | "lock" | "arrow" | "eye" | "eyeOff" | "key" | "users" | "user" }) {
   const paths: Record<typeof name, ReactNode> = {
+    user: (
+      <>
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4.5 20.5c0-4.1 3.4-7.5 7.5-7.5s7.5 3.4 7.5 7.5" />
+      </>
+    ),
     check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
     cross: <path d="M6 6l12 12M18 6 6 18" />,
     info: (
@@ -348,7 +354,7 @@ function LegalLine() {
   );
 }
 
-function GoogleLogo() {
+export function GoogleLogo() {
   return (
     <svg viewBox="0 0 48 48" aria-hidden="true" width="20" height="20">
       <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z" />
@@ -416,7 +422,9 @@ async function adoptDeviceGames() {
 
 function EntryView({ onDone }: { onDone: () => void }) {
   const { t } = useTranslation();
-  const [tab, setTab] = useState<Tab>("guest");
+  // (the home's welcome may open it on the account part)
+  const accessView = useGameStore((s) => s.accessView);
+  const [tab, setTab] = useState<Tab>(accessView === "guest" ? "guest" : "account");
 
   return (
     <>
@@ -499,7 +507,10 @@ function AccountForm({ onDone }: { onDone: () => void }) {
   const { t } = useTranslation();
   const setProfile = useAuthStore((s) => s.setProfile);
   const playerName = useGameStore((s) => s.playerName);
-  const [mode, setMode] = useState<AccountTab>("create");
+  const accessView = useGameStore((s) => s.accessView);
+  const [mode, setMode] = useState<AccountTab>(
+    accessView === "signin" ? "signin" : "create",
+  );
   const [name, setName] = useState(() => sanitizePlayerName(playerName));
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);

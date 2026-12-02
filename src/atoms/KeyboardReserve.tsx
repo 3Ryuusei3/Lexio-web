@@ -1,6 +1,8 @@
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
+import { isInstalledPwa } from "../utils/pwa";
+
 const STORAGE_KEY = "wos:keyboard-height";
 /** Smaller than this is not a keyboard (e.g. the browser toolbar changing) */
 const MIN_KEYBOARD_PX = 150;
@@ -19,6 +21,32 @@ function useKeyboardHeight() {
   useEffect(() => {
     const saved = Number(localStorage.getItem(STORAGE_KEY));
     if (saved > 0) applyHeight(saved);
+
+    // The screen's full height, with the keyboard closed. In a browser tab
+    // (not the installed app) the viewport itself can shrink while the
+    // keyboard is open, and 100dvh with it: the screen then keeps this
+    // height (--app-height) and the keyboard is measured against it, so the
+    // board fills exactly what's left above the keyboard
+    const root = document.documentElement;
+    const inBrowser = !isInstalledPwa();
+    root.classList.toggle("in-browser", inBrowser);
+    let appWidth = window.innerWidth;
+    let appHeight = window.innerHeight;
+    const applyAppHeight = () => {
+      if (inBrowser) root.style.setProperty("--app-height", `${appHeight}px`);
+    };
+    applyAppHeight();
+    const onWindowResize = () => {
+      // Rotated (or a new window size): start again; otherwise only grow
+      if (Math.abs(window.innerWidth - appWidth) > 40) {
+        appWidth = window.innerWidth;
+        appHeight = window.innerHeight;
+      } else {
+        appHeight = Math.max(appHeight, window.innerHeight);
+      }
+      applyAppHeight();
+    };
+    window.addEventListener("resize", onWindowResize);
 
     // iOS shifts the page while the keyboard animates in/out, so one reset
     // isn't enough: repeat it until the animation is over
@@ -45,8 +73,9 @@ function useKeyboardHeight() {
     const vv = window.visualViewport;
     const measure = () => {
       if (!vv) return;
-      // The keyboard covers the layout viewport from the bottom
-      const height = Math.round(window.innerHeight - vv.height);
+      // The keyboard covers the screen from the bottom
+      onWindowResize();
+      const height = Math.round(appHeight - vv.height);
       if (height < MIN_KEYBOARD_PX) return;
       const current = Number(localStorage.getItem(STORAGE_KEY));
       if (Math.abs(height - current) < 8) return;
@@ -67,6 +96,9 @@ function useKeyboardHeight() {
     vv?.addEventListener("scroll", keepInPlace);
 
     return () => {
+      window.removeEventListener("resize", onWindowResize);
+      root.classList.remove("in-browser");
+      root.style.removeProperty("--app-height");
       document.removeEventListener("focusin", onFocusIn);
       document.removeEventListener("focusout", keepInPlace);
       window.removeEventListener("scroll", resetScroll);

@@ -1169,6 +1169,20 @@
       "babel": "SUBÍS LA TORRE JUNTOS: LAS CARTAS SE VOTAN, LAS MONEDAS SON DE TODOS Y EL CAPITÁN USA LOS PODERES."
     }
   },
+  "welcome": {
+    "title": "¡BIENVENIDO A LEXIO!",
+    "lead": "FORMA PALABRAS CON LAS LETRAS ANTES DE QUE SE ACABE EL TIEMPO. ¿CÓMO QUIERES ENTRAR?",
+    "recommended": "RECOMENDADO",
+    "account": "CON CUENTA",
+    "perkName": "TU NOMBRE, SOLO PARA TI",
+    "perkVerified": "VERIFICADO EN LOS RANKINGS",
+    "perkClans": "CLANES CON TUS AMIGOS",
+    "perkDevices": "EN CUALQUIER DISPOSITIVO",
+    "google": "ENTRAR CON GOOGLE",
+    "guest": "COMO INVITADO",
+    "guestText": "ELIGE UN NOMBRE Y A JUGAR. SI LUEGO CREAS UNA CUENTA, TUS PARTIDAS SE VIENEN CONTIGO",
+    "guestPlay": "JUGAR COMO INVITADO"
+  },
   "auth": {
     "title": "¿QUIÉN JUEGA?",
     "tabGuest": "INVITADO",

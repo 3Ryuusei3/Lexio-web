@@ -6,6 +6,7 @@ import TopScores from "../atoms/TopScores";
 import HowToPlayModal from "../atoms/HowToPlayModal";
 import DifficultySelector from "../atoms/DifficultySelector";
 import DailyChallengeInfo from "../atoms/DailyChallengeInfo";
+import HomeWelcome from "../atoms/HomeWelcome";
 
 import useRandomWords from "../hooks/useRandomWords";
 import useBackgroundAudio from "../hooks/useBackgroundAudio";
@@ -15,6 +16,7 @@ import useRoomManager from "../hooks/useRoomManager";
 import useMobileLayout from "../hooks/useMobileLayout";
 
 import useGameStore from "../store/useGameStore";
+import useAuthStore from "../store/useAuthStore";
 import SegmentedTabs from "../atoms/SegmentedTabs";
 import { showToast } from "../atoms/Toast";
 import { primeMobileKeyboard } from "../utils/mobileKeyboard";
@@ -179,9 +181,13 @@ export default function GameStart() {
   // The name is asked once (header user button to change it)
   // Account, or guest with a valid name that isn't an account's
   const { ready: hasValidName } = usePlayerReady();
+  // No player yet: the modes step shows the welcome (how to come in) instead
+  // of opening the window over the intro; in a mode's menu, the window
+  const authStatus = useAuthStore((s) => s.status);
+  const welcome = !hasValidName && authStatus !== "needsName";
   useEffect(() => {
-    if (!hasValidName) setNameModalOpen(true);
-  }, [hasValidName, setNameModalOpen]);
+    if (!hasValidName && homeStep !== "modes") setNameModalOpen(true);
+  }, [hasValidName, homeStep, setNameModalOpen]);
 
   const [groupModalOpen, setGroupModalOpen] = useState(false);
 
@@ -481,7 +487,7 @@ export default function GameStart() {
 
   const showForm = !isMobileUa || mobileView === "play";
   // Joining a room: in the modes step and in the menus of modes with rooms
-  const joinButton = !joinMode && (homeStep === "modes" || gameMode !== "daily") && (
+  const joinButton = !joinMode && !(welcome && homeStep === "modes") && (homeStep === "modes" || gameMode !== "daily") && (
     <button
       type="button"
       className="btn btn--sm btn--ghost home-join"
@@ -507,10 +513,14 @@ export default function GameStart() {
                     {t("clans.pickModeFor", { name: clanRoom })}
                   </p>
                 )}
-                <ModePicker
-                  onPick={pickMode}
-                  dailyPlayed={playedCheck ?? undefined}
-                />
+                {welcome ? (
+                  <HomeWelcome />
+                ) : (
+                  <ModePicker
+                    onPick={pickMode}
+                    dailyPlayed={playedCheck ?? undefined}
+                  />
+                )}
                 </>
               ) : (
               <>

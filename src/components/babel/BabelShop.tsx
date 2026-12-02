@@ -362,12 +362,6 @@ export default function BabelShop() {
                       // Watching: anything can be voted, even what can't be paid
                       disabled: mine ? !affordable : false,
                       selected: sel ? sel === offer.key : !mine && myShopVote === offer.key,
-                      extra:
-                        wants > 0 ? (
-                          <span className="babel-card__votes">
-                            {t("babel.room.wants", { count: wants })}
-                          </span>
-                        ) : undefined,
                       className: sold ? "is-sold" : "",
                     };
                     return (
@@ -396,6 +390,13 @@ export default function BabelShop() {
                           />
                         )}
                         {tag}
+                        {/* Rooms: who wants it, as a tag on the bottom-left
+                            corner (the price is on the right) */}
+                        {wants > 0 && !sold && (
+                          <span className="babel-shop__tag babel-shop__tag--votes">
+                            {t("babel.room.wants", { count: wants })}
+                          </span>
+                        )}
                       </div>
                     );
                   })}

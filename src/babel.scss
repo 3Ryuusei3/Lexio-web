@@ -3104,6 +3104,17 @@ html .babel-shop .babel-card {
   right: -0.5rem;
   font-size: 0.875rem;
 }
+// Votes (rooms): bottom-left corner, in cyan (the price is the yellow one)
+.babel-shop__tag.babel-shop__tag--votes {
+  right: auto;
+  left: -0.75rem;
+  padding: 0.125rem 0.625rem;
+  background: var(--clr-win);
+}
+.mobile .babel-shop__tag.babel-shop__tag--votes {
+  left: -0.5rem;
+  font-size: 0.75rem;
+}
 // Room under each row for the tags that stick out
 .babel-shop {
   row-gap: 1.75rem !important;

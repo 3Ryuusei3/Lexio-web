@@ -203,10 +203,10 @@ const GamePage = () => {
 
   const isScaled = shouldUseFluidScale();
 
-  // Desktop home, the first time it shows this session: the logo's intro
-  // (it ends on its own; a click or a key skips it)
+  // Home, the first time it shows this session (desktop and phones): the
+  // logo's intro (it ends on its own; a tap or a key skips it)
   const [homeIntro, setHomeIntro] = useState(
-    () => !homeIntroShown && mode === "start" && !isMobileLayout,
+    () => !homeIntroShown && mode === "start",
   );
   useEffect(() => {
     if (!homeIntro) return;
@@ -241,7 +241,14 @@ const GamePage = () => {
           intro={homeIntro}
         />
       ) : (
-        <GameLogo large={isScaled} />
+        // Phones: the home's intro too (the tagline only while it plays)
+        <GameLogo
+          large={isScaled}
+          tagline={
+            homeIntro && mode === "start" ? t("gameStart.nameAndDifficulty") : undefined
+          }
+          intro={homeIntro && mode === "start"}
+        />
       )}
       <div className="container pos-rel">
         {reviewScreen ? (

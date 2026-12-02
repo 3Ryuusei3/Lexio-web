@@ -1184,6 +1184,20 @@
       "babel": "YOU CLIMB THE TOWER TOGETHER: CARDS ARE VOTED, COINS ARE SHARED AND THE CAPTAIN USES THE POWERS."
     }
   },
+  "welcome": {
+    "title": "WELCOME TO LEXIO!",
+    "lead": "MAKE WORDS WITH THE LETTERS BEFORE TIME RUNS OUT. HOW DO YOU WANT TO COME IN?",
+    "recommended": "RECOMMENDED",
+    "account": "WITH AN ACCOUNT",
+    "perkName": "YOUR NAME, ONLY YOURS",
+    "perkVerified": "VERIFIED IN THE RANKINGS",
+    "perkClans": "CLANS WITH YOUR FRIENDS",
+    "perkDevices": "ON ANY DEVICE",
+    "google": "SIGN IN WITH GOOGLE",
+    "guest": "AS A GUEST",
+    "guestText": "PICK A NAME AND PLAY. IF YOU CREATE AN ACCOUNT LATER, YOUR GAMES COME WITH YOU",
+    "guestPlay": "PLAY AS A GUEST"
+  },
   "auth": {
     "title": "WHO'S PLAYING?",
     "tabGuest": "GUEST",

@@ -2966,6 +2966,219 @@ main {
   }
 }
 
+// Home, first time (no player yet): how to come in, before the modes. Two
+// cards like the mode tiles: with an account (recommended: what it gives,
+// create / Google / sign in) and as a guest
+.home-welcome {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+
+  &__title {
+    margin-bottom: 0;
+  }
+  &__lead {
+    margin: 0 auto 0.5rem;
+    max-width: 34rem;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+    text-align: center;
+    color: var(--clr-text-secondary);
+  }
+  &__options {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    align-items: stretch;
+    gap: 1.5rem;
+  }
+  &__option {
+    --tone: var(--clr-win);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    padding: 1.375rem 1.25rem 1.25rem;
+    font-family: var(--font-display);
+    color: var(--clr-cream);
+    background: var(--clr-dark);
+    border: var(--ink-w-lg) solid var(--clr-ink);
+    border-radius: 1.25rem;
+    box-shadow: 0 var(--ink-drop) 0 var(--clr-ink);
+
+    &--account {
+      border-color: var(--tone);
+    }
+    &--guest {
+      --tone: var(--clr-accent-primary);
+    }
+  }
+  // "Recomendado": a sticker on the corner, like the modes' "beta"
+  &__badge {
+    position: absolute;
+    top: -0.875rem;
+    right: 1rem;
+    padding: 0.125rem 0.625rem;
+    font-size: 0.8125rem;
+    color: var(--clr-ink);
+    background: var(--tone);
+    border: 0.15625rem solid var(--clr-ink);
+    border-radius: 0.5rem;
+    box-shadow: 0 0.1875rem 0 var(--clr-ink);
+    rotate: 3deg;
+  }
+  &__head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  &__icon {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    color: var(--clr-ink);
+    background: var(--tone);
+    border: var(--ink-w) solid var(--clr-ink);
+    border-radius: 0.75rem;
+    rotate: -4deg;
+
+    svg {
+      width: 1.5rem;
+      height: 1.5rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  }
+  &__name {
+    font-size: 1.5rem;
+    line-height: 1;
+    color: var(--tone);
+  }
+  &__perks {
+    display: grid;
+    gap: 0.375rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.875rem;
+      line-height: 1.2;
+    }
+    svg {
+      flex: 0 0 auto;
+      width: 1rem;
+      height: 1rem;
+      fill: none;
+      stroke: var(--clr-win);
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  }
+  &__text {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.35;
+    color: var(--clr-text-secondary);
+  }
+  &__actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: auto;
+  }
+  &__google {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+  &__switch {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.125rem;
+    margin: 0;
+    font-size: 0.75rem;
+    color: var(--clr-text-secondary);
+
+    .access-modal__link {
+      display: inline;
+    }
+  }
+}
+// Desktop: roomier text
+html:not(.mobile) .home-welcome {
+  &__lead {
+    font-size: 1.0625rem;
+  }
+  &__perks li,
+  &__text {
+    font-size: 1rem;
+  }
+  &__perks {
+    gap: 0.5rem;
+  }
+}
+// The guest's button: yellow outline, like the home's secondary ones
+.home-welcome .btn--ghost.home-welcome__guest-btn {
+  color: var(--clr-accent-primary) !important;
+  background: var(--clr-dark);
+  border-color: var(--clr-accent-primary);
+}
+// Phones: one card under the other
+.mobile .home-welcome {
+  gap: 0.5rem;
+
+  &__lead {
+    font-size: 0.8125rem;
+  }
+  &__options {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+  &__option {
+    gap: 0.625rem;
+    padding: 1.125rem 1rem 1rem;
+  }
+  &__name {
+    font-size: 1.25rem;
+  }
+  &__icon {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+  &__perks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.375rem 0.5rem;
+
+    li {
+      font-size: 0.75rem;
+    }
+  }
+  &__text {
+    font-size: 0.75rem;
+  }
+}
+// (phones' small paragraphs, .mobile p, don't apply here)
+.mobile .home-welcome .home-welcome__lead,
+.mobile .home-welcome .home-welcome__text {
+  font-size: 0.8125rem;
+}
+.mobile .home-welcome .home-welcome__switch {
+  font-size: 0.75rem;
+}
+
 // Light button with the ink outline (Google, secondary actions)
 .btn--cream {
   background-color: var(--clr-cream);
@@ -4062,6 +4275,14 @@ main {
   }
 }
 
+// In a browser tab (not the installed app): the screen keeps its height
+// with the keyboard closed (measured, see KeyboardReserve), even if the
+// browser shrinks the viewport while the keyboard is open
+.mobile.in-browser body:has(.keyboard-reserve),
+.mobile.in-browser body:has(.keyboard-reserve) main {
+  height: var(--app-height, 100dvh);
+}
+
 // Mobile game screen: the document itself never scrolls (iOS likes to shift
 // it when the input gets focus again after the keyboard was closed)
 html:has(.keyboard-reserve) {
@@ -4380,7 +4601,10 @@ html:not(.mobile) main:has(> .logo-container--docked.is-intro) .game__container-
   }
   .mode-picker__title,
   .mode-tile,
-  .home__container > :not(.mode-picker),
+  .home__container > :not(.mode-picker):not(.home-welcome),
+  .home-welcome__title,
+  .home-welcome__lead,
+  .home-welcome__option,
   .top-scores__head,
   .top-scores__list {
     animation: home-item-in 0.42s cubic-bezier(0.3, 1.4, 0.5, 1) 2s both;
@@ -4418,6 +4642,78 @@ html:not(.mobile) main:has(> .logo-container--docked.is-intro) .game__container-
 @keyframes home-fade-in {
   from {
     opacity: 0;
+  }
+}
+// Phones: the same intro. The logo starts big in the middle of the screen
+// with the tagline under it, then shrinks back into its place on top; the
+// box rises in and its content pops in
+.mobile main:has(> .logo-container.is-intro) {
+  > .logo-container {
+    position: relative;
+    z-index: 5;
+    // (as without the intro: the tagline doesn't take room)
+    margin-bottom: 1rem;
+    transform-origin: 50% 0;
+    animation: logo-mobile-dock 0.7s cubic-bezier(0.5, 0, 0.2, 1) 1.15s both;
+
+    .logo-tagline {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      margin-top: 0.25rem;
+      font-size: 0.5rem;
+      white-space: nowrap;
+      text-align: center;
+      animation: logo-tagline-out 0.35s ease-in 0.8s both;
+    }
+  }
+  .game__container--home {
+    animation: home-box-in 0.6s cubic-bezier(0.3, 1.35, 0.5, 1) 1.7s both;
+  }
+  .mode-picker__title,
+  .mode-tile,
+  .home__container > :not(.mode-picker):not(.home-welcome),
+  .home-welcome__title,
+  .home-welcome__lead,
+  .home-welcome__option {
+    animation: home-item-in 0.42s cubic-bezier(0.3, 1.4, 0.5, 1) 2s both;
+  }
+  .mode-tile:nth-child(2),
+  .home__container > :nth-child(2) {
+    animation-delay: 2.08s;
+  }
+  .mode-tile:nth-child(3),
+  .home__container > :nth-child(3) {
+    animation-delay: 2.16s;
+  }
+  .home__container > :nth-child(n + 4) {
+    animation-delay: 2.24s;
+  }
+}
+// (the welcome's parts one after another)
+main:has(> .logo-container.is-intro) .home-welcome__lead {
+  animation-delay: 2.08s !important;
+}
+main:has(> .logo-container.is-intro) .home-welcome__option {
+  animation-delay: 2.16s !important;
+}
+main:has(> .logo-container.is-intro) .home-welcome__option + .home-welcome__option {
+  animation-delay: 2.26s !important;
+}
+@keyframes logo-mobile-dock {
+  from {
+    translate: 0 calc(50dvh - 5rem);
+    scale: 2.4;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mobile main:has(> .logo-container.is-intro) *,
+  .mobile main:has(> .logo-container.is-intro) > .logo-container {
+    animation: none !important;
+  }
+  .mobile main:has(> .logo-container.is-intro) .logo-tagline {
+    display: none;
   }
 }
 @keyframes logo-dock {
@@ -7915,16 +8211,16 @@ html:has(.mode-head__badge--infinite) {
   background-color: color-mix(in srgb, var(--clr-accent-primary) 7%, var(--clr-bg-primary));
 }
 html:has(.mode-head__badge--babel) {
-  --bg-dots: color-mix(in srgb, var(--clr-babel) 60%, #3a1a2a);
-  background-color: color-mix(in srgb, var(--clr-babel) 34%, #2a1030);
+  --bg-dots: color-mix(in srgb, var(--clr-babel) 55%, var(--clr-bg-primary));
+  background-color: color-mix(in srgb, var(--clr-babel) 20%, #3a0560);
 }
 html:has(.mode-head__badge--daily) {
   --bg-dots: color-mix(in srgb, var(--clr-still) 45%, var(--clr-bg-primary));
-  background-color: color-mix(in srgb, var(--clr-still) 22%, #10224f);
+  background-color: color-mix(in srgb, var(--clr-still) 13%, #34066e);
 }
 html:has(.mode-head__badge--join) {
   --bg-dots: color-mix(in srgb, var(--clr-win) 40%, var(--clr-bg-primary));
-  background-color: color-mix(in srgb, var(--clr-win) 18%, #1a1660);
+  background-color: color-mix(in srgb, var(--clr-win) 11%, #34066e);
 }
 // Desktop home: the same height for every step and mode, so switching never
 // moves the logo or the boxes (the tallest menu is the classic game's)

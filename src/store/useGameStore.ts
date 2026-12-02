@@ -78,6 +78,10 @@ interface GameState {
   surrenderRequest: number;
   requestSurrender: () => void;
   setNameModalOpen: (open: boolean) => void;
+  /** Which part of the access modal opens first (the home's welcome picks
+   *  it); not persisted */
+  accessView: "guest" | "create" | "signin";
+  openAccess: (view: "guest" | "create" | "signin") => void;
   /** Creating a room: the host also plays (no main/shared screen) */
   hostPlays: boolean;
   setHostPlays: (hostPlays: boolean) => void;
@@ -189,7 +193,10 @@ const useGameStore = create<GameState>()(
       requestSurrender: () =>
         set((state) => ({ surrenderRequest: state.surrenderRequest + 1 })),
       nameModalOpen: false,
-      setNameModalOpen: (nameModalOpen) => set({ nameModalOpen }),
+      setNameModalOpen: (nameModalOpen) =>
+        set(nameModalOpen ? { nameModalOpen } : { nameModalOpen, accessView: "guest" }),
+      accessView: "guest",
+      openAccess: (accessView) => set({ accessView, nameModalOpen: true }),
       hostPlays: false,
       setHostPlays: (hostPlays) => set({ hostPlays }),
       groupName: "",
