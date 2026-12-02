@@ -28,6 +28,7 @@ import {
   drawChoice,
   isInstant,
   BONUS_IDS,
+  unspent,
   type OwnedCard,
 } from "./cards";
 import { randomBossId, type BossId } from "./bosses";
@@ -333,11 +334,16 @@ export const completeFloor = (o: FloorOutcome) => {
     const results = now.results.map((r) =>
       r === result ? { ...r, elite: true, eliteBonus: bonusId } : r,
     );
+    // Eco waiting: the bonus comes twice (it stacks), and an Eco is used
+    const echo = now.echoPending;
+    let cards = addBonus(now.cards, bonusId, now.floor);
+    if (echo) cards = spendInstant(addBonus(cards, bonusId, now.floor), "echo");
     now.patch({
-      cards: addBonus(now.cards, bonusId, now.floor),
+      cards,
       results,
       elite: false,
       eliteReward: true,
+      ...(echo ? { echoPending: hasUnspent(cards, "echo") } : {}),
     });
   }
   const run = useBabelStore.getState();
@@ -510,16 +516,18 @@ export const addCard = (cardId: string) => {
   }
   const echo = run.echoPending && card.kind === "advantage" && !!card.scalable;
   const scissors = run.scissorsPending && card.kind === "pact" && !!card.scalable;
-  // Eco / Tijeras used: they stay in the hand, crossed out
+  // Eco / Tijeras used: they stay in the hand, crossed out once all of
+  // them are used (with two, the second one still waits)
   const used = (cards: OwnedCard[]) =>
     spendInstant(spendInstant(cards, echo ? "echo" : ""), scissors ? "scissors" : "");
+  const stillPending = (cards: OwnedCard[]) => ({
+    ...(echo ? { echoPending: hasUnspent(cards, "echo") } : {}),
+    ...(scissors ? { scissorsPending: hasUnspent(cards, "scissors") } : {}),
+  });
   if (card.instant === "extraLife") {
     const n = echo ? 2 : 1;
-    run.patch({
-      lives: run.lives + n,
-      cards: used(keepInstant(run.cards, cardId, n, run.floor)),
-      ...(echo ? { echoPending: false } : {}),
-    });
+    const cards = used(keepInstant(run.cards, cardId, n, run.floor));
+    run.patch({ lives: run.lives + n, cards, ...stillPending(cards) });
     return;
   }
   // Hipoteca: its coins come now
@@ -530,12 +538,13 @@ export const addCard = (cardId: string) => {
     since: run.floor,
     ...(echo ? { power: 2 } : scissors ? { power: 0.5 } : {}),
   };
-  run.patch({
-    cards: [...used(useBabelStore.getState().cards), owned],
-    ...(echo ? { echoPending: false } : {}),
-    ...(scissors ? { scissorsPending: false } : {}),
-  });
+  const cards = [...used(useBabelStore.getState().cards), owned];
+  run.patch({ cards, ...stillPending(cards) });
 };
+
+/** A one-use card with some still to use (a second Eco…) */
+const hasUnspent = (cards: OwnedCard[], id: string) =>
+  cards.some((c) => c.id === id && unspent(c) > 0);
 
 /** A one-use card in the hand: one more of it (Segunda vida ×2…) */
 const keepInstant = (cards: OwnedCard[], id: string, n: number, floor: number): OwnedCard[] =>

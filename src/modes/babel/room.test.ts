@@ -162,6 +162,34 @@ describe("BABEL rooms", () => {
     expect(cards.find((c) => c.id === "thiefPact")?.power).toBe(0.5);
   });
 
+  it("two Ecos: each doubles one advantage, the second still waits", async () => {
+    const { addCard } = await import("./controller");
+    useBabelStore.setState({ cards: [], echoPending: false });
+    addCard("echo");
+    addCard("echo");
+    addCard("hourglass");
+    let echo = useBabelStore.getState().cards.find((c) => c.id === "echo");
+    expect(echo).toMatchObject({ count: 2, spent: 1 });
+    expect(useBabelStore.getState().echoPending).toBe(true);
+    addCard("hourglass");
+    echo = useBabelStore.getState().cards.find((c) => c.id === "echo");
+    expect(echo).toMatchObject({ count: 2, spent: 2 });
+    expect(useBabelStore.getState().echoPending).toBe(false);
+  });
+
+  it("Eco doubles an elite floor's bonus", async () => {
+    const { addCard } = await import("./controller");
+    useBabelStore.setState({ cards: [], echoPending: false });
+    addCard("echo");
+    useBabelStore.setState({ elite: true });
+    completeFloor({ ...outcome, perfect: true });
+    const { cards, echoPending } = useBabelStore.getState();
+    const bonus = cards.find((c) => c.id.startsWith("bonus"));
+    expect(bonus?.power).toBe(2);
+    expect(cards.find((c) => c.id === "echo")).toMatchObject({ count: 1, spent: 1 });
+    expect(echoPending).toBe(false);
+  });
+
   it("Apuesta counts floor by floor, from when it was taken", () => {
     completeFloor({ ...outcome, perfect: true });
     expect(useBabelStore.getState().results[0].bet).toBe(0);

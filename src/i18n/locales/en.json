@@ -1254,6 +1254,7 @@
       "nextFloor": "NEXT FLOOR"
     },
     "used": "USED",
+    "usedOf": "{{n}}/{{total}} USED",
     "review": {
       "back": "SEE THE PREVIOUS SCREEN",
       "return": "BACK",

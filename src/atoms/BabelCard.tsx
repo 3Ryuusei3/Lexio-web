@@ -182,6 +182,8 @@ export default function BabelCard({
   // One-use cards: all used → crossed out; several left → "×2"
   const left = count === undefined ? null : count - spent;
   const used = left !== null && left <= 0;
+  // Several, some used: "1/2 USADAS"
+  const partly = count !== undefined && count > 1 && spent > 0 && !used;
 
   return (
     <BabelTileCard
@@ -211,7 +213,9 @@ export default function BabelCard({
           : power > 1 ? t("babel.power.double") : power < 1 ? t("babel.power.half") : undefined
       }
       upgradedLabel={upgraded ? t("babel.upgraded") : undefined}
-      badge={used ? t("babel.used") : badge}
+      badge={
+        used ? t("babel.used") : partly ? t("babel.usedOf", { n: spent, total: count }) : badge
+      }
       selected={selected}
       onClick={onClick}
       footer={footer}

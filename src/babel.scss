@@ -51,21 +51,21 @@
     box-shadow: 0 0 0.5rem rgb(255 204 31 / 0.6);
   }
 }
+// The star grows out of its centre and shrinks back. Only clip-path moves
+// (painted with the card): opacity / transform animations get their own
+// layer, and iOS didn't draw those inside a rounded, clipped card in a
+// scrolling box
 @keyframes babel-sparkle {
   0%,
+  36%,
   100% {
-    opacity: 0;
-    transform: scale(0.3) rotate(0deg);
+    clip-path: polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%);
   }
   18% {
-    opacity: 1;
-    transform: scale(1) rotate(25deg);
-  }
-  36% {
-    opacity: 0;
-    transform: scale(0.4) rotate(45deg);
+    clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
   }
 }
+// (background-position, not transform: same reason as the sparkles)
 @keyframes babel-shine {
   0%,
   55% {
@@ -73,16 +73,6 @@
   }
   100% {
     background-position: -30% 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .babel-card--rare,
-  .babel-card--epic {
-    animation: none;
-  }
-  .babel-card__sparkles > i {
-    animation: none;
-    opacity: 0.8;
   }
 }
 
@@ -174,8 +164,15 @@
   }
   // Rarity: a light sweeping over the face (rare now and then, epic more
   // often and brighter)
-  &--rare,
-  &--epic {
+  // (a band over the face; its background slides, nothing is transformed)
+  &--rare::after,
+  &--epic::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    border-radius: inherit;
     background-image: linear-gradient(
       115deg,
       transparent 38%,
@@ -185,6 +182,7 @@
     );
     background-size: 260% 100%;
     background-repeat: no-repeat;
+    background-position: 130% 0;
     animation: babel-shine var(--shine-every, 4.5s) ease-in-out infinite;
   }
   &--epic {
@@ -293,8 +291,7 @@
       height: 0.75rem;
       background: var(--clr-accent-primary);
       clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
-      opacity: 0;
-      animation: babel-sparkle 2.4s ease-in-out infinite;
+      animation: babel-sparkle 2.4s ease-in-out infinite backwards;
 
       &:nth-child(1) {
         top: 14%;
@@ -559,12 +556,6 @@
   }
   50% {
     translate: -50% -0.1875rem;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .babel-tower__floor.is-next,
-  .babel-tower__next {
-    animation: none;
   }
 }
 .babel-crown {
@@ -1309,14 +1300,14 @@ button.game-hud__card.babel-level {
   gap: 0.875rem;
 
   .babel-card--tall {
-    min-height: 13.5rem;
+    min-height: 11.5rem;
     padding: 0.625rem 0.5rem;
     gap: 0.25rem;
 
     .babel-card__tile {
-      width: 3.25rem;
-      height: 3.25rem;
-      font-size: 1.625rem;
+      width: 2.875rem;
+      height: 2.875rem;
+      font-size: 1.4375rem;
     }
     .babel-card__name {
       font-size: 1.0625rem;
@@ -1874,6 +1865,8 @@ html:not(.mobile) .babel-floor-summary__stats > .stat-box {
   }
   &__text {
     margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
     color: var(--clr-muted);
   }
   &__title {
@@ -2610,12 +2603,6 @@ html:not(.mobile) .babel-life__stats {
     transform: translateY(-1px) rotate(1deg);
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .babel-upgrade__card,
-  .babel-upgrade__hammer {
-    animation: none;
-  }
-}
 .mobile .stat-grid.babel-life__stats {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
@@ -3204,9 +3191,10 @@ html .babel-shop-panel {
 }
 
 // ── Phones: everything a bit tighter, so the screens fit without scrolling ─
-// The box reaches down to the button bar
+// The box reaches down to the button bar, not under it (the bar is 5.5rem
+// tall: 4rem button + its padding; less left the box's end hidden)
 html.mobile body:has(.babel-scroll) main:has(.screen-actions) {
-  padding-bottom: calc(4.25rem + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
 }
 .mobile .babel-scroll {
   padding-top: 0;
@@ -4328,11 +4316,10 @@ button.babel-boss-ribbon {
   font-size: 1rem;
 }
 
-// Phones: the bar at the bottom fades what scrolls under it, so the end of
-// the box's content keeps that much room (the last row was left half under
-// the fade, looking like it couldn't be scrolled to)
+// Phones: the box ends where the bar starts, so its content only needs a
+// little room at the end
 html.mobile main:has(.screen-actions) .babel-scroll {
-  padding-bottom: 2.25rem;
+  padding-bottom: 0.875rem;
 }
 
 // SUBIR / CONQUISTAR next to the input: smaller (the input keeps its room);
@@ -4512,6 +4499,9 @@ html:has(.babel-screen--event) {
 .babel-screen--shop > .screen-ribbon,
 .babel-screen--event > .screen-ribbon {
   overflow: hidden;
+  // (its own layer, turned whole: a "rotate" on a half-pixel position shook
+  // on iOS, redrawn and snapped to pixels every frame)
+  will-change: transform;
   animation: ribbon-sway 3.2s ease-in-out infinite;
   // (absolute on the box's edge already; otherwise its own place)
   &:not([style*="position"]) {
@@ -4523,23 +4513,26 @@ html:has(.babel-screen--event) {
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background: linear-gradient(
+    background-image: linear-gradient(
       105deg,
       transparent 30%,
       rgba(255, 255, 255, 0.55) 45%,
       transparent 60%
     );
     background-size: 250% 100%;
+    background-repeat: no-repeat;
+    background-position: 130% 0;
     animation: ribbon-shine 2.6s ease-in-out infinite;
   }
 }
+// (on top of the ribbon's own -2deg)
 @keyframes ribbon-sway {
   0%,
   100% {
-    rotate: -2deg;
+    transform: rotate(0deg);
   }
   50% {
-    rotate: 1.5deg;
+    transform: rotate(3.5deg);
   }
 }
 @keyframes ribbon-shine {
@@ -4549,16 +4542,6 @@ html:has(.babel-screen--event) {
   60%,
   100% {
     background-position: -30% 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .babel-screen--shop > .screen-ribbon,
-  .babel-screen--event > .screen-ribbon {
-    animation: none;
-
-    &::after {
-      animation: none;
-    }
   }
 }
 // …and the box takes a hint of it
@@ -4787,7 +4770,7 @@ html:not(.mobile) .babel-tower__elite {
     background: var(--path);
     border: var(--ink-w) solid var(--clr-ink);
     border-radius: 50%;
-    animation: tile-special-pop 0.35s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+    animation: tile-special-pop 0.35s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
   }
 }
 .babel-fork-panel__hint {
@@ -4843,7 +4826,7 @@ html:not(.mobile) .babel-ante-panels.is-fork {
   background: color-mix(in srgb, var(--babel-bonus) 20%, var(--clr-dark));
   border-color: var(--babel-bonus);
   box-shadow: 0 0.25rem 0 var(--clr-ink);
-  animation: tile-special-pop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+  animation: tile-special-pop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
 
   b {
     color: var(--babel-bonus);
@@ -4922,11 +4905,6 @@ html:not(.mobile) .babel-ante-panels.is-fork {
   }
   50% {
     box-shadow: 0 0 0 0.3125rem color-mix(in srgb, var(--path) 35%, transparent);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .babel-fork-panel.is-open .babel-path {
-    animation: none;
   }
 }
 
@@ -5020,20 +4998,20 @@ html:not(.mobile) .babel-ante-panels.is-fork {
   }
 }
 .babel-screen--v4 > .screen-ribbon {
-  animation: babel-ribbon-pop 0.42s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  animation: babel-ribbon-pop 0.42s cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
 }
 .babel-screen--shop > .screen-ribbon,
 .babel-screen--event > .screen-ribbon {
   // (over the awning / the curtains, like a sign)
   z-index: 9;
   animation:
-    babel-ribbon-pop 0.42s cubic-bezier(0.3, 1.4, 0.5, 1) both,
+    babel-ribbon-pop 0.42s cubic-bezier(0.3, 1.4, 0.5, 1) backwards,
     ribbon-sway 3.2s ease-in-out 0.42s infinite;
 }
 $babel-in: ":not(.screen-ribbon, .babel-box-tower, .panel-actions, .babel-top-purse, .babel-purse, .back-control, .babel-scroll, .babel-shop-cover, .babel-event-cover)";
 .babel-screen--v4 > #{$babel-in},
 .babel-screen--v4 > .babel-scroll > #{$babel-in} {
-  animation: babel-in-fwd 0.38s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  animation: babel-in-fwd 0.38s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
 }
 html[data-babel-dir="back"] {
   .babel-screen--v4 > #{$babel-in},
@@ -5049,7 +5027,7 @@ html[data-babel-dir="back"] {
 }
 // Phones: the bottom bar rises in
 .babel-screen--v4 ~ .screen-actions {
-  animation: babel-rise 0.3s ease 0.15s both;
+  animation: babel-rise 0.3s ease 0.15s backwards;
 }
 @keyframes babel-rise {
   from {
@@ -5076,7 +5054,11 @@ html[data-babel-dir="back"] {
   );
   box-shadow: inset 0 -0.5rem 0 var(--clr-ink);
   transform-origin: 50% 0;
-  animation: babel-shop-cover 0.7s cubic-bezier(0.6, 0, 0.3, 1) 0.1s both;
+  // At rest: rolled up and hidden; the animation only plays the roll (no
+  // fill left behind: a finished "both" froze other animations on iOS)
+  scale: 1 0;
+  visibility: hidden;
+  animation: babel-shop-cover 0.8s cubic-bezier(0.6, 0, 0.3, 1);
 
   &::after {
     // its scalloped edge
@@ -5090,8 +5072,13 @@ html[data-babel-dir="back"] {
   }
 }
 @keyframes babel-shop-cover {
-  0% {
+  0%,
+  12% {
     scale: 1 1;
+    visibility: visible;
+  }
+  99% {
+    visibility: visible;
   }
   100% {
     scale: 1 0;
@@ -5099,7 +5086,7 @@ html[data-babel-dir="back"] {
   }
 }
 .babel-shop .babel-card {
-  animation: babel-shop-drop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+  animation: babel-shop-drop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
 
   @for $i from 1 through 6 {
     &:nth-child(#{$i}) {
@@ -5127,36 +5114,42 @@ html[data-babel-dir="back"] {
   border-radius: inherit;
   overflow: hidden;
   pointer-events: none;
-  animation: babel-cover-off 0s linear 0.9s both;
+  visibility: hidden;
+  animation: babel-cover-on 0.9s linear;
 
   > span {
     flex: 1 1 0;
     background:
       radial-gradient(rgba(36, 0, 74, 0.35) 0.125rem, transparent 0.1625rem) 0 0 / 1.25rem 1.25rem,
       linear-gradient(var(--clr-win), color-mix(in srgb, var(--clr-win) 70%, #2a0a7a));
-    animation: babel-curtain-left 0.75s cubic-bezier(0.6, 0, 0.3, 1) 0.15s both;
+    translate: -100% 0;
+    animation: babel-curtain-left 0.9s cubic-bezier(0.6, 0, 0.3, 1);
   }
   > span + span {
+    translate: 100% 0;
     animation-name: babel-curtain-right;
   }
 }
 @keyframes babel-curtain-left {
-  to {
-    translate: -100% 0;
+  0%,
+  17% {
+    translate: 0 0;
   }
 }
 @keyframes babel-curtain-right {
-  to {
-    translate: 100% 0;
+  0%,
+  17% {
+    translate: 0 0;
   }
 }
-@keyframes babel-cover-off {
-  to {
-    visibility: hidden;
+@keyframes babel-cover-on {
+  0%,
+  99% {
+    visibility: visible;
   }
 }
 .babel-screen--event .babel-choice > * {
-  animation: babel-event-flip 0.5s cubic-bezier(0.3, 1.3, 0.5, 1) both;
+  animation: babel-event-flip 0.5s cubic-bezier(0.3, 1.3, 0.5, 1) backwards;
 
   @for $i from 1 through 4 {
     &:nth-child(#{$i}) {
@@ -5168,16 +5161,6 @@ html[data-babel-dir="back"] {
   from {
     opacity: 0;
     transform: perspective(40rem) rotateY(80deg);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .babel-screen--v4 *,
-  .babel-screen--v4 ~ .screen-actions,
-  .babel-shop-cover,
-  .babel-event-cover,
-  .babel-event-cover > span {
-    animation-duration: 0.01s !important;
-    animation-delay: 0s !important;
   }
 }
 
@@ -5239,5 +5222,54 @@ html:not(.mobile) .babel-tower__stop {
     margin-top: 0;
     font-size: 0.75rem;
     text-align: left;
+  }
+}
+
+// Phones: the tower's row centred; a crossroads a bit wider and its lanes
+// taller (they grow up and down from the row's middle); less room above
+html.mobile {
+  .babel-tower {
+    align-items: center;
+  }
+  .babel-tower__stop,
+  .babel-tower__stop.is-here {
+    align-self: center;
+    margin-bottom: 0;
+  }
+  .babel-tower__fork {
+    flex-grow: 1.2;
+    height: 2.375rem;
+
+    &.is-next {
+      height: 2.5rem;
+    }
+    &:has(.is-now, .is-lost) {
+      height: 2.625rem;
+    }
+    > .babel-tower__floor {
+      font-size: 0.6875rem;
+    }
+  }
+  .babel-tower__elite {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+  .babel-screen--v4 > .babel-scroll > .babel-box-tower {
+    margin-block: 0.375rem 0;
+  }
+}
+// (the "next" arrow over a crossroads needs the room)
+html.mobile .babel-screen--v4 > .babel-scroll > .babel-box-tower:has(.babel-tower__fork.is-next) {
+  margin-top: 0.875rem;
+}
+
+// Phones, shop: two rows of offers and the tools fit over the bar without
+// scrolling (a little less between the rows and over the tower)
+html.mobile .babel-screen--shop {
+  .babel-shop {
+    row-gap: 1.5rem !important;
+  }
+  > .babel-scroll > .babel-box-tower {
+    margin-top: 0.25rem;
   }
 }

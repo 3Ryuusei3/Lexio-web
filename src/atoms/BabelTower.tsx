@@ -117,12 +117,12 @@ export default function BabelTower({
               >
                 {lane(true)}
                 {lane(false)}
-                {next && <span className="babel-tower__next" aria-hidden="true">▲</span>}
+                {next && <span className="babel-tower__next" aria-hidden="true">▼</span>}
               </span>
             ) : (
               <span className={cls}>
                 {f === BOSS_FLOOR ? <CrownIcon /> : f}
-                {next && <span className="babel-tower__next" aria-hidden="true">▲</span>}
+                {next && <span className="babel-tower__next" aria-hidden="true">▼</span>}
               </span>
             )}
             {stop && (

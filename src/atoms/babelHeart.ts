@@ -5,8 +5,7 @@
  */
 export function flyHeart(done: () => void) {
   const to = document.querySelector(".babel-purse__lives");
-  const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  if (!to || reduced) {
+  if (!to) {
     done();
     return;
   }

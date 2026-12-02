@@ -28,13 +28,19 @@ const GUST_PATHS = [
   "M30 50 C76 45 124 56 164 49 S192 43 193 50 S186 57 182 53",
 ];
 
+// The round's intro: each tile drops in, one after another
+const INTRO_DROP_MS = 520;
+const INTRO_DELAY_MS = 120;
+const INTRO_STAGGER_MS = 85;
+const introMs = (tiles: number) =>
+  INTRO_DELAY_MS + Math.max(0, tiles - 1) * INTRO_STAGGER_MS + INTRO_DROP_MS;
+
 /**
  * A gust of wind across the letters: three streaks blowing left to right,
- * drawn on top of the board for a moment, then removed (not with reduced
- * motion)
+ * drawn on top of the board for a moment, then removed
  */
 function windGust(host: HTMLElement | null) {
-  if (!host || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+  if (!host) return;
   host.querySelector(":scope > .wind-gust")?.remove();
   // Over the tiles only (the board row can be much wider)
   const tiles = host.querySelectorAll<HTMLElement>(":scope > .selectedLetter");
@@ -172,6 +178,13 @@ export default function SelectedWord({
   useLayoutEffect(() => {
     const now = new Map<string, number>();
     tileRefs.current.forEach((el, key) => now.set(key, el.offsetLeft));
+    // While the tiles are still dropping in (the round's first shuffle comes
+    // a moment after they show), no hop: it replaced the drop and tiles
+    // jumped about after landing. They just take their new places
+    if (performance.now() - shownAt.current < introMs(now.size)) {
+      lastLeft.current = now;
+      return;
+    }
     let order = 0;
     now.forEach((left, key) => {
       const before = lastLeft.current.get(key);
@@ -217,7 +230,6 @@ export default function SelectedWord({
   useLayoutEffect(() => {
     if (introDone.current || tiles.length === 0) return;
     introDone.current = true;
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     let i = 0;
     tileRefs.current.forEach((el) => {
       el.animate?.(
@@ -227,8 +239,8 @@ export default function SelectedWord({
           { translate: "0 0", scale: "1", opacity: 1 },
         ],
         {
-          duration: 520,
-          delay: 120 + i * 85,
+          duration: INTRO_DROP_MS,
+          delay: INTRO_DELAY_MS + i * INTRO_STAGGER_MS,
           easing: "cubic-bezier(0.3, 0, 0.3, 1)",
           fill: "backwards",
         },

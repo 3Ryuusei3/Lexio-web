@@ -97,6 +97,11 @@ export function BabelCardsPanel({
                           {t("babel.used")}
                         </span>
                       )}
+                      {!bonus && (c.count ?? 1) > 1 && (c.spent ?? 0) > 0 && unspent(c) > 0 && (
+                        <span className="babel-card__badge">
+                          {t("babel.usedOf", { n: c.spent, total: c.count })}
+                        </span>
+                      )}
                       {isNew(c.id) && (
                         <span className="babel-card__badge">
                           {t("babel.new")}

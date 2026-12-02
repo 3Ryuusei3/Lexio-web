@@ -9065,15 +9065,6 @@ html:not(.mobile) .game__container .wordlist:not(.wordlist--names) .letter {
     opacity: 0;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .ranking .ranking__row.ranking__row--p1::before {
-    animation: none;
-  }
-  .ranking .ranking__row.ranking__row--p1::after,
-  .ranking .ranking__row.ranking__row--p2::after {
-    animation: none;
-  }
-}
 
 // Mode icons (home tiles and the mode's badge): SVG at the icon's text size
 .mode-icon {
@@ -9344,12 +9335,6 @@ html:not(.mobile) .play-as {
   }
   100% {
     opacity: 0.15;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .time-alarm {
-    animation: none;
-    opacity: 0.6;
   }
 }
 

@@ -61,16 +61,11 @@ export default function BabelFxLayer() {
     const seen = seenRef.current;
     const fresh = fx.filter((f) => !seen.has(f.id));
     if (fresh.length === 0) return;
-    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     const next: Flight[] = [];
     for (const f of fresh) {
       seen.add(f.id);
       const target = document.querySelector(`[data-fx-target="${TARGET[f.kind]}"]`);
       if (!target) continue;
-      if (reduced) {
-        bump(target);
-        continue;
-      }
       const from = sourceOf(f, target);
       const to = center(target);
       next.push({

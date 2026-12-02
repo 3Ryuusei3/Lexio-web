@@ -1239,6 +1239,7 @@
       "nextFloor": "SIGUIENTE PISO"
     },
     "used": "USADA",
+    "usedOf": "{{n}}/{{total}} USADAS",
     "review": {
       "back": "VER LA PANTALLA ANTERIOR",
       "return": "VOLVER",
