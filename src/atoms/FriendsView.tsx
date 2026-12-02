@@ -20,7 +20,7 @@ import BabelPanel from "./BabelPanel";
 import SegmentedTabs from "./SegmentedTabs";
 import { showToast } from "./Toast";
 import PresenceDot, { usePresenceText } from "./PresenceDot";
-import VerifiedBadge from "./VerifiedBadge";
+import { UserMark } from "./UserIcon";
 
 const ShareIcon = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -154,7 +154,7 @@ export default function FriendsView() {
       {f.presence && <PresenceDot presence={f.presence} />}
       <span className="friend-row__name">
         {f.name}
-        <VerifiedBadge />
+        <UserMark userId={f.user_id} name={f.name} />
       </span>
       {state && (
         <span

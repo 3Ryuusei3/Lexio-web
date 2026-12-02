@@ -50,6 +50,8 @@ export interface RtPlayer {
   role: "host" | "player";
   /** Has an account (check mark); missing before the accounts migration */
   verified?: boolean;
+  /** Its account (its icon); missing before the icons migration */
+  user_id?: string | null;
 }
 
 /**

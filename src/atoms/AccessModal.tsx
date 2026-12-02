@@ -16,17 +16,22 @@ import {
   hasGoogle,
   hasPassword,
   linkGoogle,
+  setProfileIcon,
   signInWithGoogle,
   signInWithUsername,
   signOut,
   signUpWithUsername,
   type AuthErrorKey,
+  type Profile,
 } from "../services/auth";
+import type { ClanColor } from "../services/clans";
 import useAuthStore from "../store/useAuthStore";
 import useClanStore from "../store/useClanStore";
 import useGameStore from "../store/useGameStore";
 import { isValidPlayerName, sanitizePlayerName } from "../utils";
 import BabelPanel from "./BabelPanel";
+import EmblemPicker from "./EmblemPicker";
+import PlayerTile from "./PlayerTile";
 import SegmentedTabs from "./SegmentedTabs";
 import { showToast } from "./Toast";
 import VerifiedBadge from "./VerifiedBadge";
@@ -699,12 +704,71 @@ function ChooseNameView({ onDone }: { onDone: () => void }) {
 // Profile
 // ----------------------------------------------------------------------------
 
+/** The account's icon: a clan drawing and colour on its square tile, or the
+ *  name's initial (the cream tile) */
+function IconEditor({ profile, onClose }: { profile: Profile; onClose: () => void }) {
+  const { t } = useTranslation();
+  const setProfile = useAuthStore((s) => s.setProfile);
+  const [emblem, setEmblem] = useState(profile.icon ?? "");
+  const [color, setColor] = useState<ClanColor>(profile.icon_color ?? "yellow");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<AuthErrorKey | null>(null);
+  const letter = (profile.name.trim()[0] ?? "?").toUpperCase();
+  const unchanged =
+    emblem === (profile.icon ?? "") && (emblem === "" || color === (profile.icon_color ?? "yellow"));
+
+  const save = async () => {
+    if (busy || unchanged) return;
+    setBusy(true);
+    setError(null);
+    try {
+      setProfile(await setProfileIcon(emblem || null, color));
+      onClose();
+    } catch (e) {
+      setError(e instanceof AuthError ? e.key : "generic");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="access-modal__form icon-editor">
+      <div className="icon-editor__preview">
+        <PlayerTile size="lg" preview={{ icon: emblem || null, color }} />
+      </div>
+      <EmblemPicker
+        emblem={emblem}
+        color={color}
+        onEmblem={setEmblem}
+        onColor={setColor}
+        letter={letter}
+        label={t("user.icon.label")}
+      />
+      <ErrorLine error={error} />
+      <div className="access-modal__row">
+        <button type="button" className="btn btn--ghost btn--sm" onClick={onClose}>
+          {t("common.cancel")}
+        </button>
+        <button
+          type="button"
+          className="btn btn--sm access-modal__grow"
+          disabled={busy || unchanged}
+          onClick={() => void save()}
+        >
+          {t("common.save")}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 /** inSection: inside "Mi usuario" (its title is there; clans have their own
  *  section) */
 export function ProfileView({ onDone, inSection = false }: { onDone: () => void; inSection?: boolean }) {
   const { t } = useTranslation();
   const { user, profile, setProfile } = useAuthStore();
   const [renaming, setRenaming] = useState(false);
+  const [editingIcon, setEditingIcon] = useState(false);
   const [draft, setDraft] = useState(profile?.name ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<AuthErrorKey | null>(null);
@@ -754,7 +818,9 @@ export function ProfileView({ onDone, inSection = false }: { onDone: () => void;
         </span>
       </div>
 
-      {renaming ? (
+      {editingIcon ? (
+        <IconEditor profile={profile} onClose={() => setEditingIcon(false)} />
+      ) : renaming ? (
         <form
           className="access-modal__form"
           onSubmit={(e) => {
@@ -851,6 +917,17 @@ export function ProfileView({ onDone, inSection = false }: { onDone: () => void;
             {t("clans.myClans")}
           </button>}
           <ErrorLine error={error} />
+          <button
+            type="button"
+            className="btn btn--cream btn--sm w100 access-modal__icon-btn"
+            onClick={() => {
+              setError(null);
+              setEditingIcon(true);
+            }}
+          >
+            <PlayerTile size="sm" />
+            {t("user.icon.change")}
+          </button>
           <div className="access-modal__row">
             <button
               type="button"

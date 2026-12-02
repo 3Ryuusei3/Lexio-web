@@ -1310,6 +1310,11 @@
       "friends": "FRIENDS",
       "clans": "CLANS",
       "account": "ACCOUNT"
+    },
+    "icon": {
+      "change": "CHANGE ICON",
+      "label": "YOUR ICON",
+      "initial": "YOUR INITIAL"
     }
   },
   "friends": {
@@ -1520,7 +1525,13 @@
       "pink": "PINK",
       "green": "GREEN",
       "orange": "ORANGE",
-      "lilac": "LILAC"
+      "lilac": "LILAC",
+      "vanilla": "VANILLA",
+      "mint": "MINT",
+      "sky": "SKY",
+      "strawberry": "STRAWBERRY",
+      "peach": "PEACH",
+      "lavender": "LAVENDER"
     },
     "joinTitle": "JOIN A CLAN",
     "joinHint": "TYPE THE 6-CHARACTER CODE OR OPEN THE LINK YOU WERE SENT",

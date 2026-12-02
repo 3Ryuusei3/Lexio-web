@@ -6,7 +6,7 @@ import Tooltip from "./Tooltip";
 import useGameStore from "../store/useGameStore";
 
 import GroupSizeChip from "./GroupSizeChip";
-import VerifiedBadge from "./VerifiedBadge";
+import { UserMark } from "./UserIcon";
 import useAuthStore from "../store/useAuthStore";
 import useClanStore from "../store/useClanStore";
 import ClanEmblem from "./ClanEmblem";
@@ -482,7 +482,9 @@ export default function TopScores({
                           className="ranking__clan"
                         />
                       ) : (
-                        entry.user_id && <VerifiedBadge className="ranking__verified" />
+                        entry.user_id && (
+                          <UserMark userId={entry.user_id} name={entry.name} className="ranking__verified" />
+                        )
                       )}
                       {!entry.is_first_attempt && (
                         <span className="daily-retry-badge"> ↻</span>
@@ -550,7 +552,9 @@ export default function TopScores({
                       <GroupSizeChip count={entry.players} />
                     ) : (
                       !entry.clan &&
-                      entry.verified && <VerifiedBadge className="ranking__verified" />
+                      entry.verified && (
+                        <UserMark userId={entry.user_id} name={entry.name} className="ranking__verified" />
+                      )
                     )}
                     {mine && <YouTag tone={youTone} kind={mine} />}
                   </span>

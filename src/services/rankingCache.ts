@@ -83,7 +83,7 @@ const mapScores = (
     ...(item.players === "multi"
       ? { players: groupSize(item) }
       : item.user_id
-        ? { verified: true }
+        ? { verified: true, user_id: item.user_id }
         : {}),
   }));
 

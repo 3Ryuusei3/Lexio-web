@@ -5,7 +5,7 @@ import useAuthStore from "../store/useAuthStore";
 import useGameStore from "../store/useGameStore";
 import { useUnreadCount } from "../store/useNoticesStore";
 import usePlayerReady from "../hooks/usePlayerReady";
-import VerifiedBadge from "./VerifiedBadge";
+import UserIcon, { UserLetter } from "./UserIcon";
 
 /**
  * Player button (icon + name, check mark with an account), in the corner
@@ -18,6 +18,7 @@ export default function UserBadge() {
   // With a player: "Mi usuario"; still none: «¿QUIÉN JUEGA?»
   const { ready } = usePlayerReady();
   const isAccount = useAuthStore((s) => s.status === "account");
+  const profile = useAuthStore((s) => s.profile);
   // Notices not seen yet: a bubble on the button
   const incoming = useUnreadCount();
   const label = playerName
@@ -32,9 +33,16 @@ export default function UserBadge() {
       aria-label={label}
       title={label}
     >
-      {/* With an account the check takes the person icon's place */}
-      {isAccount ? (
-        <VerifiedBadge className="user-control__check" />
+      {/* With an account its tile (icon or initial) takes the person icon's place */}
+      {isAccount && profile?.icon ? (
+        <UserIcon
+          icon={profile.icon}
+          color={profile.icon_color ?? "yellow"}
+          size="xs"
+          className="user-control__icon"
+        />
+      ) : isAccount ? (
+        <UserLetter name={playerName} className="user-control__icon" />
       ) : (
         <img src={userIcon} alt="" />
       )}

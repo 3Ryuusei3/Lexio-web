@@ -7,7 +7,22 @@ import { supabase } from "../lib/supabase";
 
 // Emblems: atoms/clanGlyphs (CLAN_EMBLEMS)
 
-export const CLAN_COLORS = ["yellow", "cyan", "pink", "green", "orange", "lilac"] as const;
+/** Colours of clans and of players' icons: the six strong ones, then the
+ *  pastels (migration 20261214120000_user_icons) */
+export const CLAN_COLORS = [
+  "yellow",
+  "cyan",
+  "pink",
+  "green",
+  "orange",
+  "lilac",
+  "vanilla",
+  "mint",
+  "sky",
+  "strawberry",
+  "peach",
+  "lavender",
+] as const;
 export type ClanColor = (typeof CLAN_COLORS)[number];
 
 export interface ClanMember {

@@ -6,7 +6,6 @@ import { QRCodeSVG } from "qrcode.react";
 import closeIcon from "../assets/close.svg";
 import useNameStatus from "../hooks/useNameStatus";
 import {
-  CLAN_COLORS,
   ClanError,
   clanInviteUrl,
   createClan,
@@ -27,7 +26,8 @@ import useNameMessage from "../hooks/useNameMessage";
 import { NameField, Note, Icon } from "./AccessModal";
 import BabelPanel from "./BabelPanel";
 import StatsPanel from "./StatsPanel";
-import ClanEmblem, { ClanGlyph } from "./ClanEmblem";
+import ClanEmblem from "./ClanEmblem";
+import EmblemPicker from "./EmblemPicker";
 import { CLAN_EMBLEMS } from "./clanGlyphs";
 import { showToast } from "./Toast";
 
@@ -271,59 +271,6 @@ function CreateView() {
   );
 }
 
-
-/** Emblem and colour of a clan (create / edit) */
-function EmblemPicker({
-  emblem,
-  color,
-  onEmblem,
-  onColor,
-}: {
-  emblem: string;
-  color: ClanColor;
-  onEmblem: (id: string) => void;
-  onColor: (c: ClanColor) => void;
-}) {
-  const { t } = useTranslation();
-  return (
-    <>
-        <div className="access-field">
-          <span className="access-field__label">
-            {t("clans.emblem")} · {CLAN_EMBLEMS.length}
-          </span>
-          <div className={`clan-picker clan-picker--emblems clan-tone--${color}`}>
-            {CLAN_EMBLEMS.map((id) => (
-              <button
-                key={id}
-                type="button"
-                className={`clan-picker__item ${id === emblem ? "is-active" : ""}`}
-                onClick={() => onEmblem(id)}
-                aria-pressed={id === emblem}
-                aria-label={id}
-              >
-                <ClanGlyph emblem={id} />
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className="access-field">
-          <span className="access-field__label">{t("clans.color")}</span>
-          <div className="clan-picker clan-picker--colors">
-            {CLAN_COLORS.map((c) => (
-              <button
-                key={c}
-                type="button"
-                className={`clan-swatch clan-swatch--${c} ${c === color ? "is-active" : ""}`}
-                onClick={() => onColor(c)}
-                aria-pressed={c === color}
-                aria-label={t(`clans.colors.${c}`)}
-              />
-            ))}
-          </div>
-        </div>
-    </>
-  );
-}
 
 // ----------------------------------------------------------------------------
 

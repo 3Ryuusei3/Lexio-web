@@ -3019,7 +3019,26 @@ main {
     }
   }
 }
-.mobile .player-tile:not(.player-tile--sm) {
+// With the account's icon: its drawing on its colour
+.player-tile--icon {
+  background-color: var(--clan);
+
+  .babel-glyph {
+    width: 62%;
+    height: 62%;
+  }
+}
+.player-tile--lg {
+  width: 4.75rem;
+  height: 4.75rem;
+  font-size: 2.875rem;
+  border-radius: 1.125rem;
+
+  .player-tile__points {
+    font-size: 0.9375rem;
+  }
+}
+.mobile .player-tile:not(.player-tile--sm):not(.player-tile--lg) {
   width: 2.75rem;
   height: 2.75rem;
   font-size: 1.625rem;
@@ -3832,6 +3851,30 @@ html:not(.mobile) .home-welcome {
 // ---------------------------------------------------------------------------
 // Clans: emblem, rows, pickers, invite, members
 // ---------------------------------------------------------------------------
+// Colours of clans and of players' icons (services/clans CLAN_COLORS): the
+// six strong ones, then the pastels. `&--name` sets --clan.
+$clan-colors: (
+  "yellow": var(--clr-accent-primary),
+  "cyan": var(--clr-win),
+  "pink": var(--clr-lose),
+  "green": var(--clr-still),
+  "orange": var(--clr-babel),
+  "lilac": var(--clr-mirrored),
+  "vanilla": #fff0a6,
+  "mint": #b6f5d2,
+  "sky": #b3dcff,
+  "strawberry": #ffc2da,
+  "peach": #ffd4ad,
+  "lavender": #e4d2ff,
+);
+@mixin clan-tones {
+  @each $name, $value in $clan-colors {
+    &--#{$name} {
+      --clan: #{$value};
+    }
+  }
+}
+
 .clan-emblem {
   --clan: var(--clr-accent-primary);
   display: inline-flex;
@@ -3864,12 +3907,7 @@ html:not(.mobile) .home-welcome {
     height: 3.75rem;
   }
 
-  &--yellow { --clan: var(--clr-accent-primary); }
-  &--cyan { --clan: var(--clr-win); }
-  &--pink { --clan: var(--clr-lose); }
-  &--green { --clan: var(--clr-still); }
-  &--orange { --clan: var(--clr-babel); }
-  &--lilac { --clan: var(--clr-mirrored); }
+  @include clan-tones;
 }
 
 .clan-list {
@@ -3992,12 +4030,7 @@ html:not(.mobile) .home-welcome {
     outline-offset: 0.125rem;
   }
 
-  &--yellow { --clan: var(--clr-accent-primary); }
-  &--cyan { --clan: var(--clr-win); }
-  &--pink { --clan: var(--clr-lose); }
-  &--green { --clan: var(--clr-still); }
-  &--orange { --clan: var(--clr-babel); }
-  &--lilac { --clan: var(--clr-mirrored); }
+  @include clan-tones;
 }
 
 .clan-code-input {
@@ -4175,6 +4208,53 @@ html:not(.mobile) .user-section__body .clan-members {
   .access-icon {
     width: 1.25rem;
     height: 1.25rem;
+  }
+}
+
+// Profile: «CAMBIAR ICONO», with the tile as it is now
+.access-modal__icon-btn {
+  gap: 0.625rem;
+
+  .player-tile {
+    width: 1.75rem;
+    height: 1.75rem;
+    font-size: 1.0625rem;
+    border-width: 0.125rem;
+    border-radius: 0.5rem;
+    box-shadow: 0 0.125rem 0 var(--clr-ink);
+  }
+  .player-tile__points,
+  .player-tile__check {
+    display: none;
+  }
+}
+
+// Profile, changing the icon: the tile as it'll look, then the drawings
+.icon-editor {
+  gap: 0.75rem;
+
+  &__preview {
+    display: flex;
+    justify-content: center;
+    padding: 0.5rem 0 0.25rem;
+  }
+}
+// A player's drawings: square tiles (a clan's picker is the same, but the
+// clan shows a circle); the first one, the name's initial
+.clan-picker--tiles .clan-picker__item {
+  border-radius: 0.5rem;
+
+  &.clan-picker__letter {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    line-height: 1;
+    color: var(--clr-cream) !important;
+
+    // Chosen: the cream tile it'll be
+    &.is-active {
+      color: var(--clr-ink) !important;
+      background-color: var(--clr-cream);
+    }
   }
 }
 
@@ -8901,12 +8981,9 @@ html:not(.mobile) .game__container .wordlist:not(.wordlist--names) .letter {
 
 // Clan emblem picker: every emblem as a dark tile with the drawing in the
 // clan's colour; the chosen one is a sticker of that colour. Scrolls.
-.clan-tone--yellow { --clan: var(--clr-accent-primary); }
-.clan-tone--cyan { --clan: var(--clr-win); }
-.clan-tone--pink { --clan: var(--clr-lose); }
-.clan-tone--green { --clan: var(--clr-still); }
-.clan-tone--orange { --clan: var(--clr-babel); }
-.clan-tone--lilac { --clan: var(--clr-mirrored); }
+.clan-tone {
+  @include clan-tones;
+}
 
 .clan-picker--emblems {
   grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -8984,6 +9061,79 @@ html:not(.mobile) .game__container .wordlist:not(.wordlist--names) .letter {
   box-shadow: none;
 }
 
+// A player's icon: the clan drawings on a square, tilted tile (a clan's is a
+// circle) of its colour
+.user-icon {
+  // (its colour comes with a .clan-tone--* class)
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  color: var(--clr-ink);
+  background-color: var(--clan);
+  border: var(--ink-w) solid var(--clr-ink);
+  border-radius: 28%;
+  box-shadow: 0 0.1875rem 0 var(--clr-ink);
+  rotate: -4deg;
+  text-shadow: none;
+
+  .babel-glyph {
+    width: 62%;
+    height: 62%;
+  }
+
+  // Next to a name, as big as its text (where the check goes)
+  &--xs {
+    width: 1.2em;
+    height: 1.2em;
+    border-width: 0.12em;
+    box-shadow: none;
+    vertical-align: -0.18em;
+  }
+  &--sm {
+    width: 2rem;
+    height: 2rem;
+    border-width: 0.125rem;
+    box-shadow: 0 0.125rem 0 var(--clr-ink);
+  }
+  &--md {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  &--lg {
+    width: 3.75rem;
+    height: 3.75rem;
+  }
+}
+// No icon: the initial on a cream tile
+.user-icon--letter {
+  font-family: var(--font-display);
+  line-height: 1;
+  background-color: var(--clr-cream);
+
+  .user-icon__letter {
+    font-size: 0.72em;
+    translate: 0 0.04em;
+  }
+}
+.user-mark {
+  margin-left: 0.25em;
+}
+.ranking__verified.user-icon {
+  margin-left: 0;
+  font-size: 0.85em;
+}
+.user-control__icon.user-icon {
+  width: 1.375rem;
+  height: 1.375rem;
+  border-width: 0.1875rem;
+  font-size: 1rem;
+}
+.mobile .user-control__icon.user-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
 // Start screen, solo: play as oneself or as one of the account's clans
 .play-as {
   display: flex;
@@ -8999,8 +9149,18 @@ html:not(.mobile) .game__container .wordlist:not(.wordlist--names) .letter {
     letter-spacing: 0.04em;
     color: var(--clr-muted);
   }
-  .play-as__me.verified-badge {
-    margin-left: 0.125rem;
+  // You: your tile as big as the clans' emblems, on a squarer chip (the
+  // clans' are round, like their emblems)
+  .group-clans__chip--me {
+    border-radius: 0.625rem;
+  }
+  .play-as__me.user-icon {
+    width: 1.75rem;
+    height: 1.75rem;
+    margin: 0 0.125rem 0 0;
+    font-size: 1.25rem;
+    border-width: 0.125rem;
+    box-shadow: 0 0.125rem 0 var(--clr-ink);
   }
 }
 
@@ -9471,6 +9631,14 @@ html:not(.mobile) .user-section__body {
   overflow-y: auto;
   list-style: none;
 }
+// In rows whose name already has a gap: the tile right next to the name
+.friend-row__name,
+.pick__name {
+  .user-mark {
+    margin-left: 0;
+  }
+}
+
 .friend-row {
   display: flex;
   align-items: center;
@@ -9486,7 +9654,7 @@ html:not(.mobile) .user-section__body {
     display: inline-flex;
     flex: 1;
     align-items: center;
-    gap: 0.3125rem;
+    gap: 0.25rem;
     min-width: 0;
     overflow: hidden;
     font-family: var(--font-display);
@@ -9660,6 +9828,23 @@ html:not(.mobile) .friend-list--grid {
     .clan-emblem {
       width: 1.375rem;
       height: 1.375rem;
+    }
+    // A player's icon is the tile itself (its colour)
+    &:has(> .user-icon) {
+      background: none;
+      border: 0;
+      rotate: none;
+    }
+    > .user-icon {
+      width: 100%;
+      height: 100%;
+      box-shadow: none;
+
+      svg {
+        width: 62%;
+        height: 62%;
+        stroke: none;
+      }
     }
   }
   &__body {

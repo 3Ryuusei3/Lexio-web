@@ -5,7 +5,7 @@ import useAuthStore from "../store/useAuthStore";
 import useClanStore from "../store/useClanStore";
 import useGameStore from "../store/useGameStore";
 import ClanEmblem from "./ClanEmblem";
-import VerifiedBadge from "./VerifiedBadge";
+import { UserMark } from "./UserIcon";
 
 /**
  * Solo game: who it's saved as. An account with clans can play as one of
@@ -15,6 +15,7 @@ import VerifiedBadge from "./VerifiedBadge";
 export default function PlayAsPicker() {
   const { t } = useTranslation();
   const isAccount = useAuthStore((s) => s.status === "account");
+  const myUserId = useAuthStore((s) => s.profile?.id);
   const playerName = useGameStore((s) => s.playerName);
   const soloClan = useGameStore((s) => s.soloClan);
   const setSoloClan = useGameStore((s) => s.setSoloClan);
@@ -36,11 +37,11 @@ export default function PlayAsPicker() {
       <div className="group-clans">
         <button
           type="button"
-          className={`group-clans__chip ${!soloClan ? "is-active" : ""}`}
+          className={`group-clans__chip group-clans__chip--me ${!soloClan ? "is-active" : ""}`}
           aria-pressed={!soloClan}
           onClick={() => setSoloClan("")}
         >
-          <VerifiedBadge className="play-as__me" />
+          <UserMark userId={myUserId} name={playerName} className="play-as__me" />
           {playerName}
         </button>
         {clans.map((c) => (

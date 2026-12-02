@@ -4,7 +4,7 @@ import FullscreenButton from "../atoms/FullscreenButton";
 import { QRCodeSVG } from "qrcode.react";
 import useGameStore from "../store/useGameStore";
 import useAuthStore from "../store/useAuthStore";
-import VerifiedBadge from "../atoms/VerifiedBadge";
+import { UserMark } from "../atoms/UserIcon";
 import useRandomWords from "../hooks/useRandomWords";
 import { startRound } from "../services/multiplayer";
 import useJoinRoom from "../hooks/useJoinRoom";
@@ -37,6 +37,7 @@ export default function GameRoom() {
     setNameModalOpen,
   } = useGameStore();
   const isAccount = useAuthStore((s) => s.status === "account");
+  const myUserId = useAuthStore((s) => s.profile?.id);
   const isBabel = gameMode === "babel";
   const captainId = useBabelStore((s) => s.captainId);
 
@@ -184,7 +185,7 @@ export default function GameRoom() {
               <h3 className="won">{String(index + 1).padStart(2, "0")}</h3>
               <h3 className={player.id === playerId ? "won" : "highlight"}>
                 {player.name}
-                {player.verified && <VerifiedBadge />}
+                {player.verified && <UserMark userId={player.user_id} name={player.name} />}
               </h3>
               {presenceReady && (
                 <span
@@ -324,7 +325,7 @@ export default function GameRoom() {
                   // Account: joins with its own name (change it in the profile)
                   <p className="room-join__name">
                     {playerName}
-                    <VerifiedBadge />
+                    <UserMark userId={myUserId} name={playerName} />
                   </p>
                 ) : (
                   <input

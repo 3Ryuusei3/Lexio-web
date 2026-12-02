@@ -8,6 +8,7 @@
 import type { User } from "@supabase/supabase-js";
 
 import { supabase } from "../lib/supabase";
+import type { ClanColor } from "./clans";
 import { getDeviceId } from "../utils/deviceId";
 
 /** Also in the SQL function login_email_for */
@@ -20,6 +21,9 @@ export interface Profile {
   name: string;
   created_at: string;
   name_changed_at: string | null;
+  /** Its icon (a clan emblem's drawing, on a square tile); null: the initial */
+  icon?: string | null;
+  icon_color?: ClanColor;
 }
 
 /** Error keys, translated under auth.errors.* */
@@ -109,11 +113,19 @@ export function cacheProfile(profile: Profile | null) {
 export async function fetchProfile(
   userId: string,
 ): Promise<{ profile: Profile | null; failed: boolean }> {
-  const { data, error } = await supabase
+  let { data, error } = await supabase
     .from("profiles")
-    .select("id, name, created_at, name_changed_at")
+    .select("id, name, created_at, name_changed_at, icon, icon_color")
     .eq("id", userId)
     .maybeSingle();
+  // Server without the icons yet (migration not applied): the rest
+  if (error?.code === "42703") {
+    ({ data, error } = await supabase
+      .from("profiles")
+      .select("id, name, created_at, name_changed_at")
+      .eq("id", userId)
+      .maybeSingle());
+  }
   if (error) return { profile: null, failed: true };
   return { profile: (data as Profile | null) ?? null, failed: false };
 }
@@ -122,6 +134,16 @@ export async function fetchProfile(
 export async function claimName(name: string): Promise<Profile> {
   const { data, error } = await supabase.rpc("claim_profile_name", {
     p_name: name,
+  });
+  if (error) throw new AuthError(toKey(error.message, error.code));
+  return data as Profile;
+}
+
+/** Changes the account's icon (null: back to the initial) */
+export async function setProfileIcon(icon: string | null, color: ClanColor): Promise<Profile> {
+  const { data, error } = await supabase.rpc("set_profile_icon", {
+    p_icon: icon,
+    p_color: color,
   });
   if (error) throw new AuthError(toKey(error.message, error.code));
   return data as Profile;

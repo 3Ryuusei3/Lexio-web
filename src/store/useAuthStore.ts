@@ -16,6 +16,11 @@ import useClanStore from "./useClanStore";
 import useFriendsStore from "./useFriendsStore";
 import useNoticesStore from "./useNoticesStore";
 import useGameStore from "./useGameStore";
+import { setUserIcon } from "./useUserIcons";
+
+/** Your own icon also where others' are shown (rankings, friends) */
+const shareIcon = (p: Profile) =>
+  setUserIcon(p.id, p.icon ? { icon: p.icon, color: p.icon_color ?? "yellow" } : null);
 
 /**
  * Session state (not persisted: Supabase keeps the session itself).
@@ -32,7 +37,7 @@ interface AuthState {
   profile: Profile | null;
   /** Reads the session and follows its changes (once, at startup) */
   init: () => void;
-  /** After picking / changing the name */
+  /** After picking / changing the name or the icon */
   setProfile: (profile: Profile) => void;
   /** Reads the profile again (e.g. after linking Google) */
   refresh: () => Promise<void>;
@@ -70,7 +75,10 @@ const useAuthStore = create<AuthState>()((set, get) => {
     }
     cacheProfile(profile);
     set({ user, profile, status: profile ? "account" : "needsName" });
-    if (profile) useGameStore.getState().setPlayerName(profile.name);
+    if (profile) {
+      useGameStore.getState().setPlayerName(profile.name);
+      shareIcon(profile);
+    }
   };
 
   return {
@@ -94,8 +102,19 @@ const useAuthStore = create<AuthState>()((set, get) => {
       });
     },
 
-    setProfile: (profile) => {
+    setProfile: (next) => {
+      // A name change doesn't send the icon back: keep the one we have
+      const prev = get().profile;
+      const profile: Profile =
+        prev && prev.id === next.id
+          ? {
+              ...next,
+              icon: next.icon !== undefined ? next.icon : prev.icon,
+              icon_color: next.icon_color ?? prev.icon_color,
+            }
+          : next;
       cacheProfile(profile);
+      shareIcon(profile);
       set({ profile, status: "account" });
       useGameStore.getState().setPlayerName(profile.name);
     },

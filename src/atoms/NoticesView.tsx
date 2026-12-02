@@ -8,6 +8,7 @@ import useFriendsStore from "../store/useFriendsStore";
 import useNoticesStore from "../store/useNoticesStore";
 import useMobileLayout from "../hooks/useMobileLayout";
 import { Icon } from "./AccessModal";
+import { UserIconOr } from "./UserIcon";
 import BabelPanel from "./BabelPanel";
 import ClanEmblem from "./ClanEmblem";
 import { MODE_SYMBOL } from "./ModePicker";
@@ -126,9 +127,9 @@ export default function NoticesView() {
                 MODE_SYMBOL[mode]
               )
             ) : n.kind === "friend_request" ? (
-              <Icon name="user" />
+              <UserIconOr userId={n.actor_id} fallback={<Icon name="user" />} />
             ) : (
-              <Icon name="check" />
+              <UserIconOr userId={n.actor_id} fallback={<Icon name="check" />} />
             );
 
           const title =

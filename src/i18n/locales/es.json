@@ -1295,6 +1295,11 @@
       "friends": "AMIGOS",
       "clans": "CLANES",
       "account": "CUENTA"
+    },
+    "icon": {
+      "change": "CAMBIAR ICONO",
+      "label": "TU ICONO",
+      "initial": "TU INICIAL"
     }
   },
   "friends": {
@@ -1505,7 +1510,13 @@
       "pink": "ROSA",
       "green": "VERDE",
       "orange": "NARANJA",
-      "lilac": "LILA"
+      "lilac": "LILA",
+      "vanilla": "VAINILLA",
+      "mint": "MENTA",
+      "sky": "CELESTE",
+      "strawberry": "FRESA",
+      "peach": "MELOCOTÓN",
+      "lavender": "LAVANDA"
     },
     "joinTitle": "UNIRSE A UN CLAN",
     "joinHint": "ESCRIBE EL CÓDIGO DE 6 CARACTERES O ABRE EL ENLACE QUE TE HAYAN PASADO",

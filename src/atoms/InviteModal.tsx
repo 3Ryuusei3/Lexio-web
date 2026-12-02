@@ -12,7 +12,7 @@ import BabelPanel from "./BabelPanel";
 import ClanEmblem from "./ClanEmblem";
 import PresenceDot, { usePresenceText } from "./PresenceDot";
 import { showToast } from "./Toast";
-import VerifiedBadge from "./VerifiedBadge";
+import { UserMark } from "./UserIcon";
 
 /**
  * A room's "INVITAR AMIGOS": pick friends and clans; they get a notice (and
@@ -149,7 +149,7 @@ export default function InviteModal({
                           <PresenceDot presence={f.presence} />
                           <span className="pick__name">
                             {f.name}
-                            <VerifiedBadge />
+                            <UserMark userId={f.user_id} name={f.name} />
                           </span>
                           <span className={`pick__state presence-text--${f.presence.state}`}>
                             {f.in_room ? "" : presenceText(f.presence)}
