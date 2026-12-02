@@ -8,9 +8,9 @@ import { useEffect } from "react";
 import { create } from "zustand";
 
 import { supabase } from "../lib/supabase";
-import type { ClanColor } from "../services/clans";
+import type { InkColor, UserColor } from "../services/clans";
 
-export type UserIcon = { icon: string; color: ClanColor };
+export type UserIcon = { icon: string; color: UserColor; ink?: InkColor };
 
 const STORAGE_KEY = "lexio-user-icons";
 /** At most this many remembered (the most recent) */
@@ -59,7 +59,7 @@ async function flush() {
     const chunk = ids.slice(i, i + 100);
     const { data, error } = await supabase
       .from("profiles")
-      .select("id, icon, icon_color")
+      .select("*")
       .in("id", chunk);
     if (error) {
       // Try again another time (offline, or the server without icons yet)
@@ -68,8 +68,15 @@ async function flush() {
     }
     const icons = { ...useUserIconsStore.getState().icons };
     for (const id of chunk) icons[id] = null;
-    for (const row of (data ?? []) as { id: string; icon: string | null; icon_color: ClanColor }[]) {
-      icons[row.id] = row.icon ? { icon: row.icon, color: row.icon_color } : null;
+    for (const row of (data ?? []) as {
+      id: string;
+      icon?: string | null;
+      icon_color?: UserColor;
+      icon_ink?: InkColor;
+    }[]) {
+      icons[row.id] = row.icon
+        ? { icon: row.icon, color: row.icon_color ?? "yellow", ink: row.icon_ink ?? "ink" }
+        : null;
     }
     useUserIconsStore.setState({ icons });
     store(icons);

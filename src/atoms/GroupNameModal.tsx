@@ -72,7 +72,7 @@ export default function GroupNameModal({ open, initial, onClose, onConfirm }: Pr
           <img src={closeIcon} alt="close" width={16} height={16} />
         </button>
         {pickedClan ? (
-          <ClanEmblem emblem={pickedClan.emblem} color={pickedClan.color} size="lg" />
+          <ClanEmblem emblem={pickedClan.emblem} color={pickedClan.color} ink={pickedClan.ink} size="lg" />
         ) : (
           <span className="player-name-modal__avatar" aria-hidden="true">
             <img src={usersIcon} alt="" />
@@ -117,7 +117,7 @@ export default function GroupNameModal({ open, initial, onClose, onConfirm }: Pr
                     setDraft(c.name);
                   }}
                 >
-                  <ClanEmblem emblem={c.emblem} color={c.color} size="sm" />
+                  <ClanEmblem emblem={c.emblem} color={c.color} ink={c.ink} size="sm" />
                   {c.name}
                 </button>
               ))}

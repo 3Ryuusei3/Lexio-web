@@ -27,7 +27,7 @@ export interface RtRoom {
    *  screen). Missing until the room_group_name migration is applied. */
   name?: string | null;
   /** The room's clan (its group name is a clan's); needs the clans migration */
-  clan?: { id: string; name: string; emblem: string; color: string } | null;
+  clan?: { id: string; name: string; emblem: string; color: string; ink?: string } | null;
   state: string; // room | loading | game | lobby | lost
   current_word: string | null;
   difficulty: string | null;

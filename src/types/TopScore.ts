@@ -13,7 +13,7 @@ interface TopScore {
   verified?: boolean;
   user_id?: string;
   /** Group game of a clan: its emblem next to the name */
-  clan?: { emblem: string; color: string };
+  clan?: { emblem: string; color: string; ink?: string };
 }
 
 export default TopScore;

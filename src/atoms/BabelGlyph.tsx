@@ -53,22 +53,43 @@ const TEXT: Record<string, string> = {
   gamble: "50",
 };
 
-const STAR = (
-  <path
-    {...fill}
-    d="m12 2 2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2l-6.1 3.4 1.4-6.8L2.2 9.1l6.9-.8z"
-  />
+// Each card its own drawing (none repeats another card's or a clan's)
+// Perfeccionista: a medal on its ribbon
+const MEDAL = (
+  <>
+    <path {...fill} d="M8.2 13.2 6 22l3.2-1.8 2.3 1.8.6-6.8zM15.8 13.2 18 22l-3.2-1.8-2.3 1.8-.6-6.8z" />
+    <path
+      {...fill}
+      fillRule="evenodd"
+      d="M12 2a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13zm0 3.4a3.1 3.1 0 1 0 0 6.2 3.1 3.1 0 0 0 0-6.2z"
+    />
+  </>
 );
+// Palabra de oro: a gold bar, shining
+const INGOT = (
+  <>
+    <path {...fill} d="M2.5 20.5 6.2 10h11.6l3.7 10.5z" />
+    <path {...st(2.4)} d="M16.5 2.5v4.5M14.25 4.75h4.5" />
+  </>
+);
+// Sacrificio: a candle
+const CANDLE = (
+  <>
+    <rect {...fill} x="8.5" y="11" width="7" height="11" rx="1.4" />
+    <path {...fill} d="M12 1.8c2.6 3 3.2 4.7 3.2 5.9a3.2 3.2 0 0 1-6.4 0c0-1.2.6-2.9 3.2-5.9z" />
+  </>
+);
+// The event's extra floor: a step up
+const STAIRS = <path {...st(3.4)} d="M3 20.5h5v-5h5v-5h5v-5h3" />;
 
 const SHAPES: Record<string, Shape> = {
-  perfectionist: STAR,
-  evGolden: STAR,
-  evSacrifice: HEART,
-  sacrifice: HEART,
-  golden: STAR,
-  // the event's extra floor: a step up
-  bonus: <path {...st(3.4)} d="M3 20.5h5v-5h5v-5h5v-5h3" />,
-  bonusFloor: <path {...st(3.4)} d="M3 20.5h5v-5h5v-5h5v-5h3" />,
+  perfectionist: MEDAL,
+  evGolden: INGOT,
+  evSacrifice: CANDLE,
+  sacrifice: CANDLE,
+  golden: INGOT,
+  bonus: STAIRS,
+  bonusFloor: STAIRS,
   // advantages
   hourglass: <path {...fill} d="M6 3h12l-6 9 6 9H6l6-9z" />,
   lowAim: (
@@ -164,12 +185,16 @@ const SHAPES: Record<string, Shape> = {
   // shop items
   extraLife: HEART,
   freeze: <path {...st(3.2)} d="M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6" />,
+  // Exorcista (takes a pact away): an eraser
   exorcist: (
-    <path
-      {...fill}
-      fillRule="evenodd"
-      d="M5 21V10.5a7 7 0 0 1 14 0V21l-2.3-2-2.3 2-2.4-2-2.3 2-2.4-2zM9.8 9.2a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zm4.4 0a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2z"
-    />
+    <>
+      <path
+        {...fill}
+        fillRule="evenodd"
+        d="M2.9 13.6 12.4 4.1a2.2 2.2 0 0 1 3.1 0l4.4 4.4a2.2 2.2 0 0 1 0 3.1l-8.4 8.4H7.2zm4.6-.6 5 5 2.1-2.1-5-5z"
+      />
+      <path {...st(2.6)} d="M14 20h7" />
+    </>
   ),
   blacksmith: (
     <>
@@ -177,7 +202,19 @@ const SHAPES: Record<string, Shape> = {
       <path {...st(3.6)} d="M12.5 11.5 4 20" />
     </>
   ),
-  sage: <path {...fill} d="M3 7.5l4.8 4.2L12 4.5l4.2 7.2L21 7.5 19 19.5H5z" />,
+  // Sabio (picks the boss): an owl
+  sage: (
+    <>
+      <path
+        {...fill}
+        fillRule="evenodd"
+        d="M4.5 3 8.6 6.4h6.8L19.5 3v10.5a7.5 7.5 0 0 1-15 0zM9 8.6a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0-5.2zm6 0a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0-5.2z"
+      />
+      <circle {...fill} cx="9" cy="11.2" r="1.1" />
+      <circle {...fill} cx="15" cy="11.2" r="1.1" />
+      <path {...fill} d="M10.8 15.2h2.4L12 17.3z" />
+    </>
+  ),
   magnifier: (
     <>
       <circle {...st(3.4)} cx="10" cy="10" r="6" />

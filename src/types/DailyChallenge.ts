@@ -21,7 +21,7 @@ export interface DailyChallengeRankingEntry {
   user_id?: string | null;
   /** Played as a clan (one screen): its emblem */
   clan_id?: string | null;
-  clan?: { emblem: string; color: string };
+  clan?: { emblem: string; color: string; ink?: string };
 }
 
 export default DailyChallenge;

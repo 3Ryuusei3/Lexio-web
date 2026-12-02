@@ -5,17 +5,20 @@ import { CLAN_SHAPES } from "./clanGlyphs";
 export default function ClanEmblem({
   emblem,
   color,
+  ink = "ink",
   size = "md",
   className = "",
 }: {
   emblem: string;
   color: string;
+  /** The drawing's colour ("ink": the usual dark) */
+  ink?: string;
   size?: "sm" | "md" | "lg";
   className?: string;
 }) {
   return (
     <span
-      className={`clan-emblem clan-emblem--${color} clan-emblem--${size} ${className}`}
+      className={`clan-emblem clan-emblem--${color} clan-emblem--${size} icon-ink--${ink} ${className}`}
       aria-hidden="true"
     >
       <ClanGlyph emblem={emblem} />

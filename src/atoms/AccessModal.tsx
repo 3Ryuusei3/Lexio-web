@@ -24,13 +24,15 @@ import {
   type AuthErrorKey,
   type Profile,
 } from "../services/auth";
-import type { ClanColor } from "../services/clans";
+import type { InkColor, UserColor } from "../services/clans";
+import { ICON_LETTERS, iconLetter, letterIcon } from "./userIconLetter";
 import useAuthStore from "../store/useAuthStore";
 import useClanStore from "../store/useClanStore";
 import useGameStore from "../store/useGameStore";
+import useUserSubview from "../store/useUserSubview";
 import { isValidPlayerName, sanitizePlayerName } from "../utils";
 import BabelPanel from "./BabelPanel";
-import EmblemPicker from "./EmblemPicker";
+import { IconCustomizer } from "./EmblemPicker";
 import PlayerTile from "./PlayerTile";
 import SegmentedTabs from "./SegmentedTabs";
 import { showToast } from "./Toast";
@@ -704,25 +706,87 @@ function ChooseNameView({ onDone }: { onDone: () => void }) {
 // Profile
 // ----------------------------------------------------------------------------
 
-/** The account's icon: a clan drawing and colour on its square tile, or the
- *  name's initial (the cream tile) */
+/** The letters to pick for a letter icon (a window: the picker stays short) */
+function LetterModal({
+  letter,
+  color,
+  ink,
+  onPick,
+  onClose,
+}: {
+  letter: string;
+  color: UserColor;
+  ink: InkColor;
+  onPick: (l: string) => void;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  return createPortal(
+    <div className="modal open" onClick={onClose} role="presentation">
+      <div
+        className="modal__content letter-modal"
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-label={t("user.icon.pickLetter")}
+      >
+        <h2 className="won">{t("user.icon.pickLetter")}</h2>
+        <div className="letter-modal__grid">
+          {ICON_LETTERS.map((l) => (
+            <button
+              key={l}
+              type="button"
+              className={`user-icon user-icon--letter clan-tone--${color} icon-ink--${ink} letter-modal__item ${l === letter ? "is-active" : ""}`}
+              onClick={() => {
+                onPick(l);
+                onClose();
+              }}
+              aria-pressed={l === letter}
+            >
+              <span className="user-icon__letter">{l}</span>
+            </button>
+          ))}
+        </div>
+        <button type="button" className="btn btn--ghost btn--sm" onClick={onClose}>
+          {t("common.cancel")}
+        </button>
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+/** The account's icon: a drawing (the clans') or a letter, on a square tile
+ *  of any colour, the drawing itself in any colour too. The name's initial
+ *  on cream (dark ink) is everyone's tile: saved as no icon. */
 function IconEditor({ profile, onClose }: { profile: Profile; onClose: () => void }) {
   const { t } = useTranslation();
   const setProfile = useAuthStore((s) => s.setProfile);
-  const [emblem, setEmblem] = useState(profile.icon ?? "");
-  const [color, setColor] = useState<ClanColor>(profile.icon_color ?? "yellow");
+  const initial = (profile.name.trim()[0] ?? "?").toUpperCase();
+  const savedLetter = iconLetter(profile.icon);
+  // "" = a letter tile (the saved one, or the initial)
+  const [emblem, setEmblem] = useState(profile.icon && !savedLetter ? profile.icon : "");
+  const [letter, setLetter] = useState(savedLetter ?? initial);
+  const [color, setColor] = useState<UserColor>(
+    profile.icon ? (profile.icon_color ?? "yellow") : "cream",
+  );
+  const [ink, setInk] = useState<InkColor>(profile.icon ? (profile.icon_ink ?? "ink") : "ink");
+  const [letters, setLetters] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<AuthErrorKey | null>(null);
-  const letter = (profile.name.trim()[0] ?? "?").toUpperCase();
+  const isDefault = !emblem && letter === initial && color === "cream" && ink === "ink";
+  const icon = emblem || (isDefault ? null : letterIcon(letter));
   const unchanged =
-    emblem === (profile.icon ?? "") && (emblem === "" || color === (profile.icon_color ?? "yellow"));
+    icon === (profile.icon ?? null) &&
+    (icon === null ||
+      (color === (profile.icon_color ?? "yellow") && ink === (profile.icon_ink ?? "ink")));
 
   const save = async () => {
     if (busy || unchanged) return;
     setBusy(true);
     setError(null);
     try {
-      setProfile(await setProfileIcon(emblem || null, color));
+      setProfile(await setProfileIcon(icon, icon ? color : "cream", icon ? ink : "ink"));
       onClose();
     } catch (e) {
       setError(e instanceof AuthError ? e.key : "generic");
@@ -733,17 +797,27 @@ function IconEditor({ profile, onClose }: { profile: Profile; onClose: () => voi
 
   return (
     <div className="access-modal__form icon-editor">
-      <div className="icon-editor__preview">
-        <PlayerTile size="lg" preview={{ icon: emblem || null, color }} />
-      </div>
-      <EmblemPicker
+      <IconCustomizer
+        preview={<PlayerTile size="lg" preview={{ icon: emblem || letterIcon(letter), color, ink }} />}
         emblem={emblem}
         color={color}
+        ink={ink}
         onEmblem={setEmblem}
         onColor={setColor}
+        onInk={setInk}
         letter={letter}
+        onLetter={() => setLetters(true)}
         label={t("user.icon.label")}
       />
+      {letters && (
+        <LetterModal
+          letter={letter}
+          color={color}
+          ink={ink}
+          onPick={setLetter}
+          onClose={() => setLetters(false)}
+        />
+      )}
       <ErrorLine error={error} />
       <div className="access-modal__row">
         <button type="button" className="btn btn--ghost btn--sm" onClick={onClose}>
@@ -774,6 +848,18 @@ export function ProfileView({ onDone, inSection = false }: { onDone: () => void;
   const [error, setError] = useState<AuthErrorKey | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const { status, checking } = useNameStatus(draft, renaming);
+  // Inside one of its views (icon, name, deleting): "Mi usuario" hides its
+  // tabs and its "back" comes back here
+  const inSubview = editingIcon || renaming || confirmDelete;
+  useEffect(() => {
+    if (!inSection || !inSubview) return;
+    useUserSubview.getState().setBack(() => {
+      setEditingIcon(false);
+      setRenaming(false);
+      setConfirmDelete(false);
+    });
+    return () => useUserSubview.getState().setBack(null);
+  }, [inSection, inSubview]);
   const nameMsg = useNameMessage(draft, status, checking, true);
 
   const google = hasGoogle(user);
@@ -810,13 +896,15 @@ export function ProfileView({ onDone, inSection = false }: { onDone: () => void;
   return (
     <>
       {!inSection && <Avatar verified />}
-      <div className="access-modal__header">
-        {!inSection && <h2 className="access-modal__name">{profile.name}</h2>}
-        <span className="access-modal__kind">
-          {google ? <GoogleLogo /> : <Icon name="key" />}
-          {kind}
-        </span>
-      </div>
+      {!inSubview && (
+        <div className="access-modal__header">
+          {!inSection && <h2 className="access-modal__name">{profile.name}</h2>}
+          <span className="access-modal__kind">
+            {google ? <GoogleLogo /> : <Icon name="key" />}
+            {kind}
+          </span>
+        </div>
+      )}
 
       {editingIcon ? (
         <IconEditor profile={profile} onClose={() => setEditingIcon(false)} />

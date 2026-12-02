@@ -38,6 +38,7 @@ export default function UserBadge() {
         <UserIcon
           icon={profile.icon}
           color={profile.icon_color ?? "yellow"}
+          ink={profile.icon_ink}
           size="xs"
           className="user-control__icon"
         />

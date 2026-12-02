@@ -89,6 +89,23 @@ export const CLAN_SHAPES: Record<string, React.ReactNode> = {
       {...fill}
       d="M9.5 17.6a3.3 3.3 0 1 1-2.2-3.1V4.2l13-2.5v13.8a3.3 3.3 0 1 1-2.2-3.1V6.7l-8.6 1.7z"
     />
+  ),  // Girasol: its head of petals on a stem with a leaf
+  sunflower: (
+    <>
+    <ellipse {...fill} cx="12.00" cy="3.60" rx="1.55" ry="2.5" transform="rotate(0 12.00 3.60)" />
+    <ellipse {...fill} cx="14.94" cy="4.55" rx="1.55" ry="2.5" transform="rotate(36 14.94 4.55)" />
+    <ellipse {...fill} cx="16.76" cy="7.05" rx="1.55" ry="2.5" transform="rotate(72 16.76 7.05)" />
+    <ellipse {...fill} cx="16.76" cy="10.15" rx="1.55" ry="2.5" transform="rotate(108 16.76 10.15)" />
+    <ellipse {...fill} cx="14.94" cy="12.65" rx="1.55" ry="2.5" transform="rotate(144 14.94 12.65)" />
+    <ellipse {...fill} cx="12.00" cy="13.60" rx="1.55" ry="2.5" transform="rotate(180 12.00 13.60)" />
+    <ellipse {...fill} cx="9.06" cy="12.65" rx="1.55" ry="2.5" transform="rotate(216 9.06 12.65)" />
+    <ellipse {...fill} cx="7.24" cy="10.15" rx="1.55" ry="2.5" transform="rotate(252 7.24 10.15)" />
+    <ellipse {...fill} cx="7.24" cy="7.05" rx="1.55" ry="2.5" transform="rotate(288 7.24 7.05)" />
+    <ellipse {...fill} cx="9.06" cy="4.55" rx="1.55" ry="2.5" transform="rotate(324 9.06 4.55)" />
+    <circle {...fill} cx="12" cy="8.6" r="2.1" />
+    <path {...st(2.4)} d="M12 15.6v6.9" />
+    <path {...fill} d="M12.6 20.4c.3-2.4 2.3-3.9 5.4-3.6-.4 2.6-2.5 3.9-5.4 3.6z" />
+  </>
   ),
 };
 

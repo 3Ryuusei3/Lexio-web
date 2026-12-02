@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 import TopScores from "../atoms/TopScores";
-import { HowToPlayModal, UserSection } from "../lazyScreens";
+import { HowToPlayModal, UserNoticesBox, UserSection } from "../lazyScreens";
 import DifficultySelector from "../atoms/DifficultySelector";
 import DailyChallengeInfo from "../atoms/DailyChallengeInfo";
 import HomeWelcome from "../atoms/HomeWelcome";
@@ -551,6 +551,9 @@ export default function GameStart() {
   // Leaving the home (a game, a room): back to the modes next time
   useEffect(() => () => useGameStore.getState().setUserOpen(false), []);
   const onModes = homeStep === "modes" || userOpen;
+  // Desktop "Mi usuario": two boxes like a mode's menu and its ranking (the
+  // notices on the right)
+  const userSplit = userOpen && !isMobileUa;
   // The mode picker with a player: "Mi usuario" and, beside it, the other
   // actions (join, how to play, download) in their own box
   const userRow = homeStep === "modes" && !userOpen && !welcome;
@@ -580,13 +583,13 @@ export default function GameStart() {
         <div className="h-section gap-lg">
           {showForm && (
             <div
-              className={`home__container ${onModes ? "home__container--modes" : ""} ${
+              className={`home__container ${onModes && !userSplit ? "home__container--modes" : ""} ${
                 userOpen ? "home__container--user" : ""
               }`}
             >
               {userOpen ? (
                 <Suspense fallback={null}>
-                  <UserSection />
+                  <UserSection split={userSplit} />
                 </Suspense>
               ) : homeStep === "modes" ? (
                 <>
@@ -793,6 +796,13 @@ export default function GameStart() {
               {!isMobileUa && !onModes && (
                 <div className="start-actions">{startButton}</div>
               )}
+            </div>
+          )}
+          {userSplit && showForm && (
+            <div className="home__container home__container--notices">
+              <Suspense fallback={null}>
+                <UserNoticesBox />
+              </Suspense>
             </div>
           )}
           {isMobileUa

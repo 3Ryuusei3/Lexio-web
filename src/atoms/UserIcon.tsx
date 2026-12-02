@@ -1,34 +1,38 @@
 import { useTranslation } from "react-i18next";
 
 import { useUserIcon } from "../store/useUserIcons";
-import type { ClanColor } from "../services/clans";
+import type { InkColor, UserColor } from "../services/clans";
 import { ClanGlyph } from "./ClanEmblem";
+import { iconLetter } from "./userIconLetter";
 
 /**
- * A player's icon: the same drawings and colours as the clans, but on a
- * square, tilted tile (like the board's letters); a clan's is a circle.
- * xs: inline, next to a name (as big as the text).
+ * A player's icon: the same drawings and colours as the clans (or a letter),
+ * but on a square, tilted tile (like the board's letters); a clan's is a
+ * circle. xs: inline, next to a name (as big as the text).
  */
 export default function UserIcon({
   icon,
   color,
+  ink = "ink",
   size = "sm",
   className = "",
   label,
 }: {
   icon: string;
-  color: ClanColor;
+  color: UserColor;
+  ink?: InkColor;
   size?: "xs" | "sm" | "md" | "lg";
   className?: string;
   /** Read out (otherwise hidden: the name next to it says who) */
   label?: string;
 }) {
+  const letter = iconLetter(icon);
   return (
     <span
-      className={`user-icon user-icon--${size} clan-tone--${color} ${className}`}
+      className={`user-icon user-icon--${size} clan-tone--${color} icon-ink--${ink} ${letter ? "user-icon--letter" : ""} ${className}`}
       {...(label ? { role: "img", "aria-label": label, title: label } : { "aria-hidden": true })}
     >
-      <ClanGlyph emblem={icon} />
+      {letter ? <span className="user-icon__letter">{letter}</span> : <ClanGlyph emblem={icon} />}
     </span>
   );
 }
@@ -48,7 +52,7 @@ export function UserLetter({
 }) {
   return (
     <span
-      className={`user-icon user-icon--${size} user-icon--letter ${className}`}
+      className={`user-icon user-icon--${size} user-icon--letter clan-tone--cream ${className}`}
       {...(label ? { role: "img", "aria-label": label, title: label } : { "aria-hidden": true })}
     >
       <span className="user-icon__letter">{(name.trim()[0] ?? "?").toUpperCase()}</span>
@@ -76,6 +80,7 @@ export function UserMark({
     <UserIcon
       icon={icon.icon}
       color={icon.color}
+      ink={icon.ink}
       size="xs"
       className={`user-mark ${className}`}
       label={t("auth.verified")}
@@ -96,5 +101,9 @@ export function UserIconOr({
   fallback: React.ReactNode;
 }) {
   const icon = useUserIcon(userId);
-  return icon ? <UserIcon icon={icon.icon} color={icon.color} size={size} /> : <>{fallback}</>;
+  return icon ? (
+    <UserIcon icon={icon.icon} color={icon.color} ink={icon.ink} size={size} />
+  ) : (
+    <>{fallback}</>
+  );
 }

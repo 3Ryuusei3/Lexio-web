@@ -8,7 +8,7 @@
 import type { User } from "@supabase/supabase-js";
 
 import { supabase } from "../lib/supabase";
-import type { ClanColor } from "./clans";
+import type { InkColor, UserColor } from "./clans";
 import { getDeviceId } from "../utils/deviceId";
 
 /** Also in the SQL function login_email_for */
@@ -23,7 +23,9 @@ export interface Profile {
   name_changed_at: string | null;
   /** Its icon (a clan emblem's drawing, on a square tile); null: the initial */
   icon?: string | null;
-  icon_color?: ClanColor;
+  icon_color?: UserColor;
+  /** The drawing's colour ("ink": the usual dark) */
+  icon_ink?: InkColor;
 }
 
 /** Error keys, translated under auth.errors.* */
@@ -113,19 +115,12 @@ export function cacheProfile(profile: Profile | null) {
 export async function fetchProfile(
   userId: string,
 ): Promise<{ profile: Profile | null; failed: boolean }> {
-  let { data, error } = await supabase
+  // Every column (the icon's come with its migrations; without them, the rest)
+  const { data, error } = await supabase
     .from("profiles")
-    .select("id, name, created_at, name_changed_at, icon, icon_color")
+    .select("*")
     .eq("id", userId)
     .maybeSingle();
-  // Server without the icons yet (migration not applied): the rest
-  if (error?.code === "42703") {
-    ({ data, error } = await supabase
-      .from("profiles")
-      .select("id, name, created_at, name_changed_at")
-      .eq("id", userId)
-      .maybeSingle());
-  }
   if (error) return { profile: null, failed: true };
   return { profile: (data as Profile | null) ?? null, failed: false };
 }
@@ -140,10 +135,17 @@ export async function claimName(name: string): Promise<Profile> {
 }
 
 /** Changes the account's icon (null: back to the initial) */
-export async function setProfileIcon(icon: string | null, color: ClanColor): Promise<Profile> {
+export async function setProfileIcon(
+  icon: string | null,
+  color: UserColor,
+  ink: InkColor = "ink",
+): Promise<Profile> {
+  // (the drawing's colour only when it isn't the usual one: works the same
+  // on a server without its migration)
   const { data, error } = await supabase.rpc("set_profile_icon", {
     p_icon: icon,
     p_color: color,
+    ...(ink === "ink" ? {} : { p_ink: ink }),
   });
   if (error) throw new AuthError(toKey(error.message, error.code));
   return data as Profile;

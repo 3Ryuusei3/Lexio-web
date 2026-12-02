@@ -1,10 +1,11 @@
 import { useTranslation } from "react-i18next";
 
 import { getLanguageConstants } from "../constant";
-import type { ClanColor } from "../services/clans";
+import type { InkColor, UserColor } from "../services/clans";
 import useAuthStore from "../store/useAuthStore";
 import useGameStore from "../store/useGameStore";
 import { ClanGlyph } from "./ClanEmblem";
+import { iconLetter } from "./userIconLetter";
 import VerifiedBadge from "./VerifiedBadge";
 
 /**
@@ -17,7 +18,7 @@ export default function PlayerTile({
   preview,
 }: {
   size?: "sm" | "md" | "lg";
-  preview?: { icon: string | null; color: ClanColor };
+  preview?: { icon: string | null; color: UserColor; ink: InkColor };
 }) {
   const { i18n } = useTranslation();
   const playerName = useGameStore((s) => s.playerName);
@@ -25,13 +26,16 @@ export default function PlayerTile({
   const profile = useAuthStore((s) => s.profile);
   const icon = preview ? preview.icon : isAccount ? (profile?.icon ?? null) : null;
   const color = preview ? preview.color : (profile?.icon_color ?? "yellow");
-  const letter = (playerName.trim()[0] ?? "?").toUpperCase();
+  const ink = preview ? preview.ink : (profile?.icon_ink ?? "ink");
+  // A letter icon is a board tile of its colour (letter and points)
+  const chosenLetter = iconLetter(icon);
+  const letter = chosenLetter ?? (playerName.trim()[0] ?? "?").toUpperCase();
   const { POINTS_PER_LETTER } = getLanguageConstants(i18n.language);
   const points = (POINTS_PER_LETTER as Record<string, number>)[letter.toLowerCase()];
-  if (icon) {
+  if (icon && !chosenLetter) {
     return (
       <span
-        className={`player-tile player-tile--${size} player-tile--icon clan-tone--${color}`}
+        className={`player-tile player-tile--${size} player-tile--icon clan-tone--${color} icon-ink--${ink}`}
         aria-hidden="true"
       >
         <ClanGlyph emblem={icon} />
@@ -40,7 +44,10 @@ export default function PlayerTile({
     );
   }
   return (
-    <span className={`player-tile player-tile--${size}`} aria-hidden="true">
+    <span
+      className={`player-tile player-tile--${size} ${chosenLetter ? `player-tile--icon clan-tone--${color} icon-ink--${ink}` : ""}`}
+      aria-hidden="true"
+    >
       {letter}
       {points ? <span className="player-tile__points">{points}</span> : null}
       {isAccount && <VerifiedBadge className="player-tile__check" />}

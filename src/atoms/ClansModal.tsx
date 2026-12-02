@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { QRCodeSVG } from "qrcode.react";
 
 import closeIcon from "../assets/close.svg";
+import useMobileLayout from "../hooks/useMobileLayout";
 import useNameStatus from "../hooks/useNameStatus";
 import {
   ClanError,
@@ -17,6 +18,7 @@ import {
   updateClan,
   type Clan,
   type ClanColor,
+  type InkColor,
   type ClanErrorKey,
 } from "../services/clans";
 import useAuthStore from "../store/useAuthStore";
@@ -27,7 +29,7 @@ import { NameField, Note, Icon } from "./AccessModal";
 import BabelPanel from "./BabelPanel";
 import StatsPanel from "./StatsPanel";
 import ClanEmblem from "./ClanEmblem";
-import EmblemPicker from "./EmblemPicker";
+import { IconCustomizer } from "./EmblemPicker";
 import { CLAN_EMBLEMS } from "./clanGlyphs";
 import { showToast } from "./Toast";
 
@@ -113,7 +115,7 @@ function ClanRow({ clan, onClick }: { clan: Clan; onClick?: () => void }) {
   const { t } = useTranslation();
   const body = (
     <>
-      <ClanEmblem emblem={clan.emblem} color={clan.color} size="sm" />
+      <ClanEmblem emblem={clan.emblem} color={clan.color} ink={clan.ink} size="sm" />
       <span className="clan-row__name">{clan.name}</span>
       <span className="clan-row__meta">
         {clan.is_owner && <span className="clan-row__tag">{t("clans.owner")}</span>}
@@ -212,6 +214,7 @@ function CreateView() {
   const [name, setName] = useState("");
   const [emblem, setEmblem] = useState<string>(CLAN_EMBLEMS[0]);
   const [color, setColor] = useState<ClanColor>("yellow");
+  const [ink, setInk] = useState<InkColor>("ink");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ClanErrorKey | null>(null);
   const { status, checking } = useNameStatus(name);
@@ -224,7 +227,7 @@ function CreateView() {
     setBusy(true);
     setError(null);
     try {
-      const clan = await createClan(name, emblem, color);
+      const clan = await createClan(name, emblem, color, ink);
       upsert(clan);
       openDetail(clan.id);
     } catch (e) {
@@ -236,7 +239,6 @@ function CreateView() {
 
   return (
     <>
-      <ClanEmblem emblem={emblem} color={color} size="lg" />
       <div className="access-modal__header">
         <h2>{name || t("clans.newClan")}</h2>
       </div>
@@ -260,7 +262,17 @@ function CreateView() {
           tone={status === "mine" ? "bad" : nameMsg.tone}
           autoFocus
         />
-        <EmblemPicker emblem={emblem} color={color} onEmblem={setEmblem} onColor={setColor} />
+        <div className="icon-editor">
+          <IconCustomizer
+            preview={<ClanEmblem emblem={emblem} color={color} ink={ink} size="lg" />}
+            emblem={emblem}
+            color={color}
+            ink={ink}
+            onEmblem={setEmblem}
+            onColor={setColor}
+            onInk={setInk}
+          />
+        </div>
         <ClanError_ error={error} />
         <button type="submit" className="btn w100" disabled={!usable || busy}>
           {t("clans.create")}
@@ -319,7 +331,7 @@ function JoinView() {
   return (
     <>
       {preview ? (
-        <ClanEmblem emblem={preview.emblem} color={preview.color} size="lg" />
+        <ClanEmblem emblem={preview.emblem} color={preview.color} ink={preview.ink} size="lg" />
       ) : (
         <ClanEmblem emblem="shield" color="lilac" size="lg" />
       )}
@@ -386,6 +398,9 @@ function DetailView() {
   const [editing, setEditing] = useState(false);
   const [draftEmblem, setDraftEmblem] = useState("");
   const [draftColor, setDraftColor] = useState<ClanColor>("yellow");
+  const [draftInk, setDraftInk] = useState<InkColor>("ink");
+  const isMobile = useMobileLayout();
+  const [inviteOpen, setInviteOpen] = useState(false);
 
   if (!clan) {
     return <BackLink onClick={() => setView("list")} />;
@@ -427,6 +442,7 @@ function DetailView() {
   const startEdit = () => {
     setDraftEmblem(clan.emblem);
     setDraftColor(clan.color);
+    setDraftInk((clan.ink ?? "ink") as InkColor);
     setError(null);
     setEditing(true);
   };
@@ -434,17 +450,23 @@ function DetailView() {
   if (editing) {
     return (
       <>
-        <ClanEmblem emblem={draftEmblem} color={draftColor} size="lg" />
         <div className="access-modal__header">
           <h2>{clan.name}</h2>
           <p className="access-modal__subtitle">{t("clans.editLook")}</p>
         </div>
-        <EmblemPicker
-          emblem={draftEmblem}
-          color={draftColor}
-          onEmblem={setDraftEmblem}
-          onColor={setDraftColor}
-        />
+        <div className="icon-editor">
+          <IconCustomizer
+            preview={
+              <ClanEmblem emblem={draftEmblem} color={draftColor} ink={draftInk} size="lg" />
+            }
+            emblem={draftEmblem}
+            color={draftColor}
+            ink={draftInk}
+            onEmblem={setDraftEmblem}
+            onColor={setDraftColor}
+            onInk={setDraftInk}
+          />
+        </div>
         <ClanError_ error={error} />
         <div className="access-modal__row">
           <button
@@ -457,10 +479,15 @@ function DetailView() {
           <button
             type="button"
             className="btn btn--sm access-modal__grow"
-            disabled={busy || (draftEmblem === clan.emblem && draftColor === clan.color)}
+            disabled={
+              busy ||
+              (draftEmblem === clan.emblem &&
+                draftColor === clan.color &&
+                draftInk === (clan.ink ?? "ink"))
+            }
             onClick={() =>
               run(async () => {
-                upsert(await updateClan(clan.id, draftEmblem, draftColor));
+                upsert(await updateClan(clan.id, draftEmblem, draftColor, draftInk));
                 setEditing(false);
               })
             }
@@ -488,7 +515,7 @@ function DetailView() {
           aria-label={t("clans.editLook")}
           title={t("clans.editLook")}
         >
-          <ClanEmblem emblem={clan.emblem} color={clan.color} size="lg" />
+          <ClanEmblem emblem={clan.emblem} color={clan.color} ink={clan.ink} size="lg" />
           <span className="clan-emblem-edit__pen" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
               <path d="M4 20h4L19 9l-4-4L4 16z" />
@@ -496,7 +523,7 @@ function DetailView() {
           </span>
         </button>
       ) : (
-        <ClanEmblem emblem={clan.emblem} color={clan.color} size="lg" />
+        <ClanEmblem emblem={clan.emblem} color={clan.color} ink={clan.ink} size="lg" />
       )}
       <div className="access-modal__header clan-head__text">
         <h2>{clan.name}</h2>
@@ -516,8 +543,19 @@ function DetailView() {
             >
               {t("clans.play")}
             </button>
-            {/* The code itself is the invite: tapping it shares the link */}
-            {clan.code && (
+            {/* Phones: "invite" opens a window with the QR, the code and
+                the link to copy. Desktop: the code itself is the invite
+                (tapping it shares the link), the QR beside */}
+            {clan.code && isMobile && (
+              <button
+                type="button"
+                className="btn btn--sm btn--cream"
+                onClick={() => setInviteOpen(true)}
+              >
+                {t("clans.inviteButton")}
+              </button>
+            )}
+            {clan.code && !isMobile && (
               <button
                 type="button"
                 className="btn btn--sm btn--cream clan-code-btn"
@@ -533,7 +571,7 @@ function DetailView() {
             )}
           </div>
         </div>
-        {clan.code && (
+        {clan.code && !isMobile && (
           <div className="clan-qr">
             <div className="clan-invite__qr">
               <QRCodeSVG value={url} size={112} bgColor="#fff6dc" fgColor="#24004a" />
@@ -541,6 +579,15 @@ function DetailView() {
           </div>
         )}
       </div>
+      {inviteOpen && clan.code && (
+        <ClanInviteModal
+          name={clan.name}
+          code={clan.code}
+          url={url}
+          onShare={share}
+          onClose={() => setInviteOpen(false)}
+        />
+      )}
 
       <StatsPanel clanId={clan.id} />
 
@@ -663,5 +710,61 @@ function DetailView() {
         </div>
       )}
     </>
+  );
+}
+
+/** Phones: a clan's invite in a window (its QR, its code, the link) */
+function ClanInviteModal({
+  name,
+  code,
+  url,
+  onShare,
+  onClose,
+}: {
+  name: string;
+  code: string;
+  url: string;
+  onShare: () => void;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast(t("clans.linkCopied"), "info", 2000);
+    } catch {
+      /* the code is on screen */
+    }
+  };
+  return createPortal(
+    <div className="modal open" onClick={onClose} role="presentation">
+      <div
+        className="modal__content clan-invite-modal"
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-label={t("clans.inviteTitle", { name })}
+      >
+        <h2 className="won">{t("clans.inviteTitle", { name })}</h2>
+        <div className="clan-invite__qr">
+          <QRCodeSVG value={url} size={180} bgColor="#fff6dc" fgColor="#24004a" />
+        </div>
+        <span className="clan-invite-modal__code">{code}</span>
+        <div className="clan-invite-modal__actions">
+          <button type="button" className="btn btn--sm" onClick={() => void copy()}>
+            {t("clans.copyLink")}
+          </button>
+          {typeof navigator !== "undefined" && "share" in navigator && (
+            <button type="button" className="btn btn--sm btn--cream" onClick={onShare}>
+              {t("clans.share")}
+            </button>
+          )}
+        </div>
+        <button type="button" className="btn btn--ghost btn--sm" onClick={onClose}>
+          {t("common.close")}
+        </button>
+      </div>
+    </div>,
+    document.body,
   );
 }

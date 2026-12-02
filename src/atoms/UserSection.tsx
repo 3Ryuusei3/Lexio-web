@@ -1,14 +1,13 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import useMobileLayout from "../hooks/useMobileLayout";
 import useAuthStore from "../store/useAuthStore";
 import useClanStore from "../store/useClanStore";
 import useFriendsStore, { useIncomingCount } from "../store/useFriendsStore";
 import useNoticesStore, { useUnreadCount } from "../store/useNoticesStore";
 import useGameStore from "../store/useGameStore";
-import { EntryView, Icon, ProfileView } from "./AccessModal";
-import ClanEmblem from "./ClanEmblem";
+import useUserSubview from "../store/useUserSubview";
+import { EntryView, ProfileView } from "./AccessModal";
 import FriendsView from "./FriendsView";
 import NoticesView from "./NoticesView";
 import { ClansContent } from "./ClansModal";
@@ -26,12 +25,14 @@ const BellIcon = () => (
 
 /**
  * "Mi usuario": the player's own page, in the home's box (like a mode's
- * menu). Its sections: the clans and the account. Desktop: a column of
- * sections on the left; phones: tabs on top.
+ * menu). Its sections: notices, friends, clans and the account, as tabs on
+ * top. split (desktop): two boxes like a mode's menu and its ranking; the
+ * notices go in the one on the right (UserNoticesBox).
  */
-export default function UserSection() {
+export default function UserSection({ split = false }: { split?: boolean }) {
   const { t } = useTranslation();
-  const isMobile = useMobileLayout();
+  // (no notices tab when they have their own box)
+  const withNotices = !split;
   const setUserOpen = useGameStore((s) => s.setUserOpen);
   const isAccount = useAuthStore((s) => s.status === "account");
   const incoming = useIncomingCount();
@@ -40,17 +41,35 @@ export default function UserSection() {
   // account, to make one)
   const [section, setSection] = useState<Section>(() => {
     const asked = useNoticesStore.getState().openSection;
-    if (asked) return asked;
+    if (asked && (asked !== "notices" || withNotices)) return asked;
     if (useFriendsStore.getState().invite) return "friends";
-    return isAccount ? "notices" : "account";
+    return isAccount ? (withNotices ? "notices" : "friends") : "account";
   });
   const openSection = useNoticesStore((s) => s.openSection);
   useEffect(() => {
     if (!openSection) return;
-    setSection(openSection);
+    if (openSection !== "notices" || withNotices) setSection(openSection);
     useNoticesStore.getState().setOpenSection(null);
-  }, [openSection]);
+  }, [openSection, withNotices]);
+  // Guests asked to make an account (from the notices box)
+  const askAccount = useNoticesStore((s) => s.askAccount);
+  useEffect(() => {
+    if (!askAccount) return;
+    setSection("account");
+    useNoticesStore.getState().setAskAccount(false);
+  }, [askAccount]);
   const close = () => setUserOpen(false);
+  // Inside a view of a section (a clan, a new clan, the icon…): no tabs, and
+  // "back" goes back to the section
+  const clanView = useClanStore((s) => s.view);
+  const subBack = useUserSubview((s) => s.back);
+  const inClanView = section === "clans" && clanView !== "list";
+  const sub = inClanView || !!subBack;
+  const back = () => {
+    if (inClanView) useClanStore.getState().setView("list");
+    else if (subBack) subBack();
+    else close();
+  };
 
   // The clans inside the page (their views don't open the window)
   useEffect(() => {
@@ -61,17 +80,13 @@ export default function UserSection() {
     return () => useClanStore.getState().setEmbedded(false);
   }, []);
 
-  const sections: { key: Section; label: string; icon: ReactNode; badge?: number }[] = [
-    ...(isAccount
-      ? [{ key: "notices" as const, label: t("user.tabs.notices"), icon: <BellIcon />, badge: unread }]
+  const sections: { key: Section; label: string; badge?: number }[] = [
+    ...(isAccount && withNotices
+      ? [{ key: "notices" as const, label: t("user.tabs.notices"), badge: unread }]
       : []),
-    { key: "friends", label: t("user.tabs.friends"), icon: <Icon name="users" />, badge: incoming },
-    {
-      key: "clans",
-      label: t("user.tabs.clans"),
-      icon: <ClanEmblem emblem="shield" color="yellow" size="sm" />,
-    },
-    { key: "account", label: t("user.tabs.account"), icon: <Icon name="key" /> },
+    { key: "friends", label: t("user.tabs.friends"), badge: incoming },
+    { key: "clans", label: t("user.tabs.clans") },
+    { key: "account", label: t("user.tabs.account") },
   ];
 
   const pick = (key: Section) => {
@@ -85,7 +100,7 @@ export default function UserSection() {
         <button
           type="button"
           className="btn btn--xs btn--ghost mode-head__back"
-          onClick={close}
+          onClick={back}
           aria-label={t("common.back")}
           title={t("common.back")}
         >
@@ -99,37 +114,18 @@ export default function UserSection() {
           {t("user.heading")}
         </span>
       </div>
-      {isMobile && (
+      {!sub && (
         <SegmentedTabs
           className="w100 user-section__tabs"
-          tabs={sections.map(({ key, label, badge }) => ({ key, label, badge }))}
+          tabs={sections}
           active={section}
           onChange={pick}
         />
       )}
       <div className="user-section">
-        {!isMobile && (
-          <nav className="user-section__nav" aria-label={t("user.title")}>
-            {sections.map(({ key, label, icon, badge }) => (
-              <button
-                key={key}
-                type="button"
-                className={`user-section__nav-item ${key === section ? "is-active" : ""}`}
-                aria-current={key === section ? "page" : undefined}
-                onClick={() => pick(key)}
-              >
-                <span className="user-section__nav-icon" aria-hidden="true">
-                  {icon}
-                </span>
-                {label}
-                {!!badge && <span className="count-bubble">{badge}</span>}
-              </button>
-            ))}
-          </nav>
-        )}
         {/* The same pieces as the windows (forms, panels, rows) */}
         <div className="user-section__body access-modal">
-          {section === "notices" && isAccount ? (
+          {section === "notices" && isAccount && withNotices ? (
             <NoticesView />
           ) : section === "friends" ? (
             <FriendsView />
@@ -144,6 +140,39 @@ export default function UserSection() {
             <EntryView onDone={close} inSection />
           )}
         </div>
+      </div>
+    </>
+  );
+}
+
+/**
+ * Desktop "Mi usuario": the notices in their own box, on the right (where a
+ * mode's ranking goes). Guests: what they'd get with an account.
+ */
+export function UserNoticesBox() {
+  const { t } = useTranslation();
+  const isAccount = useAuthStore((s) => s.status === "account");
+  return (
+    <>
+      <div className="user-notices__head">
+        <h2 className="top-scores__title">{t("user.tabs.notices")}</h2>
+      </div>
+      <div className="user-section__body access-modal user-notices__body">
+        {isAccount ? (
+          <NoticesView />
+        ) : (
+          <div className="user-notices__guest">
+            <BellIcon />
+            <p>{t("user.noticesGuest")}</p>
+            <button
+              type="button"
+              className="btn btn--sm"
+              onClick={() => useNoticesStore.getState().setAskAccount(true)}
+            >
+              {t("user.noticesGuestCta")}
+            </button>
+          </div>
+        )}
       </div>
     </>
   );

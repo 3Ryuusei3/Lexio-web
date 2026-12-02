@@ -478,6 +478,7 @@ export default function TopScores({
                         <ClanEmblem
                           emblem={entry.clan.emblem}
                           color={entry.clan.color}
+                          ink={entry.clan.ink}
                           size="sm"
                           className="ranking__clan"
                         />
@@ -544,6 +545,7 @@ export default function TopScores({
                       <ClanEmblem
                         emblem={entry.clan.emblem}
                         color={entry.clan.color}
+                        ink={entry.clan.ink}
                         size="sm"
                         className="ranking__clan"
                       />
@@ -599,6 +601,7 @@ export default function TopScores({
                     <ClanEmblem
                       emblem={roomRank.clan.emblem}
                       color={roomRank.clan.color}
+                      ink={roomRank.clan.ink}
                       size="sm"
                       className="ranking__clan"
                     />

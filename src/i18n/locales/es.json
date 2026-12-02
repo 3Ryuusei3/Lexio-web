@@ -1299,8 +1299,13 @@
     "icon": {
       "change": "CAMBIAR ICONO",
       "label": "TU ICONO",
-      "initial": "TU INICIAL"
-    }
+      "letter": "LETRA",
+      "pickLetter": "ELIGE TU LETRA",
+      "background": "FONDO",
+      "ink": "DIBUJO"
+    },
+    "noticesGuest": "CON UNA CUENTA TE LLEGAN AQUÍ LAS INVITACIONES A SALAS Y LAS SOLICITUDES DE AMISTAD",
+    "noticesGuestCta": "CREAR CUENTA"
   },
   "friends": {
     "joinTitle": "ENTRAR EN LA SALA DE {{name}}",
@@ -1516,7 +1521,9 @@
       "sky": "CELESTE",
       "strawberry": "FRESA",
       "peach": "MELOCOTÓN",
-      "lavender": "LAVANDA"
+      "lavender": "LAVANDA",
+      "cream": "CREMA",
+      "ink": "NEGRO"
     },
     "joinTitle": "UNIRSE A UN CLAN",
     "joinHint": "ESCRIBE EL CÓDIGO DE 6 CARACTERES O ABRE EL ENLACE QUE TE HAYAN PASADO",
@@ -1566,6 +1573,8 @@
     "editLook": "CAMBIAR EMBLEMA Y COLOR",
     "play": "JUGAR CON EL CLAN",
     "playHint": "CREA UNA SALA A NOMBRE DEL CLAN: ELIGES EL MODO Y LA DIFICULTAD Y LA CREAS. PUEDE ENTRAR CUALQUIERA, SEA O NO DEL CLAN, TAMBIÉN CON LA PARTIDA EMPEZADA",
-    "pickModeFor": "SALA DEL CLAN {{name}}: ELIGE EL MODO"
+    "pickModeFor": "SALA DEL CLAN {{name}}: ELIGE EL MODO",
+    "copyLink": "COPIAR ENLACE",
+    "inviteTitle": "INVITA A {{name}}"
   }
 }

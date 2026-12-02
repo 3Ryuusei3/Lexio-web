@@ -52,7 +52,7 @@ export default function PlayAsPicker() {
             aria-pressed={soloClan === c.name}
             onClick={() => setSoloClan(c.name)}
           >
-            <ClanEmblem emblem={c.emblem} color={c.color} size="sm" />
+            <ClanEmblem emblem={c.emblem} color={c.color} ink={c.ink} size="sm" />
             {c.name}
           </button>
         ))}

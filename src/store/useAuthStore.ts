@@ -20,7 +20,10 @@ import { setUserIcon } from "./useUserIcons";
 
 /** Your own icon also where others' are shown (rankings, friends) */
 const shareIcon = (p: Profile) =>
-  setUserIcon(p.id, p.icon ? { icon: p.icon, color: p.icon_color ?? "yellow" } : null);
+  setUserIcon(
+    p.id,
+    p.icon ? { icon: p.icon, color: p.icon_color ?? "yellow", ink: p.icon_ink ?? "ink" } : null,
+  );
 
 /**
  * Session state (not persisted: Supabase keeps the session itself).
@@ -111,6 +114,7 @@ const useAuthStore = create<AuthState>()((set, get) => {
               ...next,
               icon: next.icon !== undefined ? next.icon : prev.icon,
               icon_color: next.icon_color ?? prev.icon_color,
+              icon_ink: next.icon_ink ?? prev.icon_ink,
             }
           : next;
       cacheProfile(profile);

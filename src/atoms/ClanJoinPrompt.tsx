@@ -52,7 +52,7 @@ export default function ClanJoinPrompt() {
 
   return (
     <div className="clan-join-prompt">
-      <ClanEmblem emblem={clan.emblem} color={clan.color} size="sm" />
+      <ClanEmblem emblem={clan.emblem} color={clan.color} ink={clan.ink} size="sm" />
       <p className="clan-join-prompt__text">
         {isAccount
           ? t("clans.joinPrompt", { name: clan.name })

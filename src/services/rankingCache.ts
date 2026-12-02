@@ -87,7 +87,7 @@ const mapScores = (
         : {}),
   }));
 
-export type ClanBadge = { emblem: string; color: string };
+export type ClanBadge = { emblem: string; color: string; ink?: string };
 const clanBadges = new Map<string, ClanBadge>();
 
 /** Emblem and colour of the clans in a ranking (one request for the ones not
@@ -101,10 +101,10 @@ export async function loadClanBadges(
   if (missing.length > 0) {
     const { data } = await supabase
       .from("clans")
-      .select("id, emblem, color")
+      .select("*")
       .in("id", missing);
     for (const c of (data ?? []) as ({ id: string } & ClanBadge)[]) {
-      clanBadges.set(c.id, { emblem: c.emblem, color: c.color });
+      clanBadges.set(c.id, { emblem: c.emblem, color: c.color, ink: c.ink });
     }
   }
   return clanBadges;

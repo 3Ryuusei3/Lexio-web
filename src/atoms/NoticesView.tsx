@@ -121,6 +121,7 @@ export default function NoticesView() {
                 <ClanEmblem
                   emblem={n.clan.emblem}
                   color={n.clan.color}
+                  ink={n.clan.ink}
                   size="sm"
                 />
               ) : (

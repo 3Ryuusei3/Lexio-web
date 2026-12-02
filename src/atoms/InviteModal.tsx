@@ -109,7 +109,7 @@ export default function InviteModal({
                           aria-pressed={on}
                           onClick={() => toggle(clans, c.id, setClans)}
                         >
-                          <ClanEmblem emblem={c.emblem} color={c.color} size="sm" />
+                          <ClanEmblem emblem={c.emblem} color={c.color} ink={c.ink} size="sm" />
                           <span className="pick__name">{c.name}</span>
                           {!busy && (
                             <span className="pick__state">

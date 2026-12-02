@@ -38,6 +38,9 @@ export const BabelEvent = lazy(loaders.BabelEvent);
 export const BabelLifeUsed = lazy(loaders.BabelLifeUsed);
 export const ClansModal = lazy(loaders.ClansModal);
 export const UserSection = lazy(loaders.UserSection);
+export const UserNoticesBox = lazy(() =>
+  loaders.UserSection().then((m) => ({ default: m.UserNoticesBox })),
+);
 export const HowToPlayModal = lazy(loaders.HowToPlayModal);
 
 let prefetched = false;

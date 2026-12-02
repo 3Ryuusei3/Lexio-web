@@ -3021,6 +3021,7 @@ main {
 }
 // With the account's icon: its drawing on its colour
 .player-tile--icon {
+  color: var(--icon-ink, var(--clr-ink));
   background-color: var(--clan);
 
   .babel-glyph {
@@ -3217,10 +3218,50 @@ main {
 html:not(.mobile) .home__container--user {
   justify-content: flex-start !important;
   gap: 1.25rem;
+}
+// Desktop "Mi usuario": the notices in their own box on the right (where a
+// mode's ranking goes)
+.home__container--notices {
+  justify-content: flex-start !important;
+}
+.user-notices {
+  &__head {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 2.75rem;
 
-  .user-section {
-    grid-template-columns: 13rem minmax(0, 1fr);
-    align-items: start;
+    .top-scores__title {
+      margin: 0;
+    }
+  }
+  &__guest {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.875rem;
+    padding: 2rem 1rem;
+    text-align: center;
+    background: var(--clr-dark);
+    border: var(--ink-w) solid var(--clr-ink);
+    border-radius: 1rem;
+
+    > svg {
+      width: 2.5rem;
+      height: 2.5rem;
+      fill: none;
+      stroke: var(--clr-accent-primary);
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    p {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 0.875rem;
+      line-height: 1.35;
+      color: var(--clr-text-secondary);
+    }
   }
 }
 
@@ -3851,9 +3892,13 @@ html:not(.mobile) .home-welcome {
 // ---------------------------------------------------------------------------
 // Clans: emblem, rows, pickers, invite, members
 // ---------------------------------------------------------------------------
-// Colours of clans and of players' icons (services/clans CLAN_COLORS): the
-// six strong ones, then the pastels. `&--name` sets --clan.
+// Colours of clans and of players' icons (services/clans CLAN_COLORS), for
+// the background and the drawing: the dark ink, cream, the six strong ones,
+// then the pastels.
+// `&--name` sets --clan.
 $clan-colors: (
+  "ink": var(--clr-ink),
+  "cream": var(--clr-cream),
   "yellow": var(--clr-accent-primary),
   "cyan": var(--clr-win),
   "pink": var(--clr-lose),
@@ -3874,6 +3919,12 @@ $clan-colors: (
     }
   }
 }
+// The drawing's colour on a player's tile (services/clans INK_COLORS)
+@each $name, $value in $clan-colors {
+  .icon-ink--#{$name} {
+    --icon-ink: #{$value};
+  }
+}
 
 .clan-emblem {
   --clan: var(--clr-accent-primary);
@@ -3881,7 +3932,8 @@ $clan-colors: (
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  color: var(--clr-ink);
+  // (the drawing's colour: an .icon-ink--* class)
+  color: var(--icon-ink, var(--clr-ink));
   background-color: var(--clan);
   border: var(--ink-w) solid var(--clr-ink);
   border-radius: 50%;
@@ -4231,16 +4283,53 @@ html:not(.mobile) .user-section__body .clan-members {
 
 // Profile, changing the icon: the tile as it'll look, then the drawings
 .icon-editor {
+  display: flex;
+  flex-direction: column;
   gap: 0.75rem;
+  width: 100%;
 
+  // The tile as it'll look; its two colours (background, drawing) beside it
+  // on desktop, under it on phones
+  &__top {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+  }
   &__preview {
     display: flex;
+    flex: 0 0 auto;
     justify-content: center;
     padding: 0.5rem 0 0.25rem;
   }
+  &__colors {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: 100%;
+    min-width: 0;
+  }
+}
+html:not(.mobile) .icon-editor {
+  &__top {
+    flex-direction: row;
+    gap: 1.25rem;
+  }
+  &__preview {
+    padding: 0 0.5rem;
+  }
+  // One row each
+  .clan-picker--colors {
+    grid-template-columns: repeat(14, minmax(0, 1fr));
+    gap: 0.3125rem;
+  }
+  .clan-swatch {
+    max-width: none;
+    width: 100%;
+  }
 }
 // A player's drawings: square tiles (a clan's picker is the same, but the
-// clan shows a circle); the first one, the name's initial
+// clan shows a circle); the first one, a letter
 .clan-picker--tiles .clan-picker__item {
   border-radius: 0.5rem;
 
@@ -4248,12 +4337,61 @@ html:not(.mobile) .user-section__body .clan-members {
     font-family: var(--font-display);
     font-size: 1.5rem;
     line-height: 1;
-    color: var(--clr-cream) !important;
+  }
+}
+// The colours with cream (and the drawing's, with the dark ink too): rows
+// of seven
+.clan-picker--colors-wide {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+// The drawing's dark ink, outlined so it shows on the dark box
+.clan-swatch--ink {
+  --clan: var(--clr-ink);
+  box-shadow: 0 0 0 0.125rem var(--clr-muted);
+}
+// Desktop "Mi usuario": every drawing at once (no scroll), small
+html:not(.mobile) .home__container--user .clan-picker--emblems {
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  gap: 0.25rem;
+  max-height: none;
+  padding: 0.375rem;
+  overflow: visible;
 
-    // Chosen: the cream tile it'll be
+  .clan-picker__item {
+    border-radius: 0.4375rem;
+  }
+  .clan-picker__letter {
+    font-size: 1rem;
+  }
+}
+// The letters, in a window: tiles of the chosen colours
+.letter-modal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  max-width: 26rem;
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.5rem;
+    width: 100%;
+  }
+  &__item.user-icon {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    padding: 0;
+    font-size: 2rem;
+    cursor: pointer;
+
+    &:nth-child(even) {
+      rotate: 3deg;
+    }
     &.is-active {
-      color: var(--clr-ink) !important;
-      background-color: var(--clr-cream);
+      outline: 0.1875rem solid var(--clr-cream);
+      outline-offset: 0.125rem;
     }
   }
 }
@@ -8364,16 +8502,15 @@ html:not(.mobile) .daily-info-panel {
     display: none;
   }
 }
-// Desktop: the picker alone, in the middle, with room on both sides
+// Desktop: the picker alone, as wide as a mode's two boxes (menu + ranking)
 .home__container--modes {
-  width: min(100%, 62rem);
+  width: 100%;
 }
 html:not(.mobile) .game__container--home .home__container--modes {
   padding-inline: 4rem;
 }
 html:not(.mobile) .game__container--home:has(.home__container--modes) > .h-section {
-  grid-template-columns: minmax(0, 62rem);
-  justify-content: center;
+  grid-template-columns: minmax(0, 1fr);
 }
 .home__container--modes .secondary-actions {
   margin-top: 1.75rem;
@@ -9011,7 +9148,7 @@ html:not(.mobile) .game__container .wordlist:not(.wordlist--names) .letter {
     }
 
     &.is-active {
-      color: var(--clr-ink) !important;
+      color: var(--icon-ink, var(--clr-ink)) !important;
       background-color: var(--clan);
       border: var(--ink-w) solid var(--clr-ink);
       box-shadow: 0 0.1875rem 0 var(--clr-ink);
@@ -9064,12 +9201,13 @@ html:not(.mobile) .game__container .wordlist:not(.wordlist--names) .letter {
 // A player's icon: the clan drawings on a square, tilted tile (a clan's is a
 // circle) of its colour
 .user-icon {
-  // (its colour comes with a .clan-tone--* class)
+  // (its colour comes with a .clan-tone--* class, the drawing's with an
+  // .icon-ink--* one)
   display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  color: var(--clr-ink);
+  color: var(--icon-ink, var(--clr-ink));
   background-color: var(--clan);
   border: var(--ink-w) solid var(--clr-ink);
   border-radius: 28%;
@@ -9105,11 +9243,10 @@ html:not(.mobile) .game__container .wordlist:not(.wordlist--names) .letter {
     height: 3.75rem;
   }
 }
-// No icon: the initial on a cream tile
+// A letter tile (no icon: the initial, on cream)
 .user-icon--letter {
   font-family: var(--font-display);
   line-height: 1;
-  background-color: var(--clr-cream);
 
   .user-icon__letter {
     font-size: 0.72em;
@@ -9360,6 +9497,14 @@ html:not(.mobile) .user-section__body {
   }
   .babel-next-panel__cell {
     justify-content: flex-start;
+  }
+  // Mode, then difficulty: one line each, room for both always
+  .stats-panel__sub {
+    display: flex;
+    flex-direction: column;
+    min-height: 2.5em;
+    line-height: 1.25;
+    white-space: nowrap;
   }
   .is-days dd {
     color: var(--clr-win);
@@ -10090,4 +10235,95 @@ html:not(.mobile) .friend-list--grid {
   min-height: 1.5rem;
   padding: 0.0625rem 0.5rem;
   font-size: 0.6875rem;
+}
+
+// Changing the icon: the picker takes the stats' place (no scrolling)
+.user-section__body:has(.icon-editor) .stats-panel {
+  display: none;
+}
+
+// Emblems and players' icons: the drawing takes the tile's ink colour
+.clan-emblem,
+.user-icon,
+.player-tile--icon {
+  .babel-glyph {
+    color: inherit;
+  }
+}
+
+// Phones: a clan's invite window (QR, code, copy / share the link)
+.clan-invite-modal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.875rem;
+  max-width: 22rem;
+  text-align: center;
+
+  .clan-invite__qr svg {
+    display: block;
+  }
+  &__code {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    letter-spacing: 0.3em;
+    color: var(--clr-win);
+    text-shadow: 0 0.125rem 0 var(--clr-ink);
+  }
+  &__actions {
+    display: flex;
+    gap: 0.625rem;
+    width: 100%;
+
+    .btn {
+      flex: 1 1 0;
+    }
+  }
+}
+
+// A drawing (or letter) in a colour other than the dark ink: a dark outline
+// and a little shadow, so it shows on any background (even its own colour)
+@mixin ink-outline-svg($w) {
+  filter: drop-shadow($w 0 0 var(--clr-ink)) drop-shadow(-$w 0 0 var(--clr-ink))
+    drop-shadow(0 $w 0 var(--clr-ink)) drop-shadow(0 (-$w) 0 var(--clr-ink))
+    drop-shadow(0 ($w * 1.5) 0 var(--clr-ink));
+}
+@mixin ink-outline-text($w) {
+  text-shadow:
+    $w 0 0 var(--clr-ink),
+    (-$w) 0 0 var(--clr-ink),
+    0 $w 0 var(--clr-ink),
+    0 (-$w) 0 var(--clr-ink),
+    $w $w 0 var(--clr-ink),
+    (-$w) $w 0 var(--clr-ink),
+    $w (-$w) 0 var(--clr-ink),
+    (-$w) (-$w) 0 var(--clr-ink),
+    0 ($w * 2) 0 var(--clr-ink);
+}
+.clan-emblem:not(.icon-ink--ink),
+.user-icon:not(.icon-ink--ink),
+.player-tile--icon:not(.icon-ink--ink),
+.clan-picker--emblems:not(.icon-ink--ink) .clan-picker__item.is-active {
+  .babel-glyph {
+    @include ink-outline-svg(1px);
+  }
+}
+.player-tile--icon:not(.icon-ink--ink),
+.user-icon--letter[class*="icon-ink--"]:not(.icon-ink--ink),
+.letter-modal__item:not(.icon-ink--ink),
+.clan-picker--emblems:not(.icon-ink--ink) .clan-picker__letter.is-active {
+  @include ink-outline-text(1px);
+}
+// Big tiles: a thicker outline
+.clan-emblem--lg:not(.icon-ink--ink) .babel-glyph,
+.player-tile--lg.player-tile--icon:not(.icon-ink--ink) .babel-glyph {
+  @include ink-outline-svg(1.5px);
+}
+.player-tile--lg.player-tile--icon:not(.icon-ink--ink) {
+  @include ink-outline-text(1.5px);
+}
+
+// A black background: the drawings to pick stay light on the dark picker
+.clan-picker--emblems.clan-tone--ink .clan-picker__item:not(.is-active) {
+  color: var(--clr-muted) !important;
 }

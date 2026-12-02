@@ -27,7 +27,7 @@ export interface Notice {
   room_code: string | null;
   game_mode: string | null;
   /** Invited through this clan */
-  clan: { id: string; name: string; emblem: string; color: ClanColor } | null;
+  clan: { id: string; name: string; emblem: string; color: ClanColor; ink?: string } | null;
   created_at: string;
   read: boolean;
   /** Invites: the room can still be joined */
@@ -42,6 +42,7 @@ export interface InviteTargets {
     name: string;
     emblem: string;
     color: ClanColor;
+    ink?: string;
     /** Members who'd get it (not you, not in the room, not playing) */
     available: number;
     members: number;

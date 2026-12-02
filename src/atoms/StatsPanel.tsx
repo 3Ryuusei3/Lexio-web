@@ -50,11 +50,12 @@ export default function StatsPanel({ clanId }: { clanId?: string }) {
   const dash = "–";
 
   const rank = stats?.modes[rankMode];
-  const rankSub = !rank?.rank
-    ? t(`modes.${rankMode}`)
-    : rankMode === "daily" || !rank.difficulty
-      ? t(`modes.${rankMode}`)
-      : `${t(`modes.${rankMode}`)} · ${t(`difficulties.${rank.difficulty}`)}`;
+  // The mode, and under it the difficulty (always two lines' room: switching
+  // never changes the box's height)
+  const rankDifficulty =
+    rank?.rank && rankMode !== "daily" && rank.difficulty
+      ? t(`difficulties.${rank.difficulty}`)
+      : null;
   const level = stats?.modes[levelMode]?.level;
 
   const cycle = (list: StatsMode[], current: StatsMode, step: number) =>
@@ -104,7 +105,10 @@ export default function StatsPanel({ clanId }: { clanId?: string }) {
         >
           <dt>{t("stats.bestRank")}</dt>
           <dd>{rank?.rank ? `#${rank.rank}` : dash}</dd>
-          <small className="stats-panel__sub">{rankSub}</small>
+          <small className="stats-panel__sub">
+            <span>{t(`modes.${rankMode}`)}</span>
+            {rankDifficulty && <span>{rankDifficulty}</span>}
+          </small>
           {arrows(RANK_MODES, rankMode, setRankMode)}
         </div>
         <div
@@ -116,7 +120,9 @@ export default function StatsPanel({ clanId }: { clanId?: string }) {
               : t("stats.bestLevel")}
           </dt>
           <dd>{level ?? dash}</dd>
-          <small className="stats-panel__sub">{t(`modes.${levelMode}`)}</small>
+          <small className="stats-panel__sub">
+            <span>{t(`modes.${levelMode}`)}</span>
+          </small>
           {arrows(LEVEL_MODES, levelMode, setLevelMode)}
         </div>
       </dl>

@@ -19,6 +19,9 @@ interface NoticesState {
   /** "Mi usuario" opened on this section (e.g. from a toast) */
   openSection: "notices" | "friends" | null;
   setOpenSection: (s: "notices" | "friends" | null) => void;
+  /** Desktop "Mi usuario", guest: the notices box asks for the account tab */
+  askAccount: boolean;
+  setAskAccount: (v: boolean) => void;
   /** Reads them again; new ones (after the first read) show a toast */
   load: () => Promise<void>;
   markAllRead: () => Promise<void>;
@@ -58,6 +61,8 @@ const useNoticesStore = create<NoticesState>()((set, get) => ({
   requestJoin: (joinRequest) => set({ joinRequest }),
   openSection: null,
   setOpenSection: (openSection) => set({ openSection }),
+  askAccount: false,
+  setAskAccount: (askAccount) => set({ askAccount }),
 
   load: async () => {
     let list: Notice[];

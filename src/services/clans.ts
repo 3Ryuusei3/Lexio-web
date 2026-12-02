@@ -7,9 +7,13 @@ import { supabase } from "../lib/supabase";
 
 // Emblems: atoms/clanGlyphs (CLAN_EMBLEMS)
 
-/** Colours of clans and of players' icons: the six strong ones, then the
- *  pastels (migration 20261214120000_user_icons) */
+/** Colours of clans and of players' icons, for the background and for the
+ *  drawing: the dark ink ("negro"), cream (the board's letters), the six
+ *  strong ones, then the pastels (migrations 20261214120000_user_icons …
+ *  20261218120000_dark_background) */
 export const CLAN_COLORS = [
+  "ink",
+  "cream",
   "yellow",
   "cyan",
   "pink",
@@ -24,6 +28,12 @@ export const CLAN_COLORS = [
   "lavender",
 ] as const;
 export type ClanColor = (typeof CLAN_COLORS)[number];
+/** Players' icons: the same colours */
+export const USER_COLORS = CLAN_COLORS;
+export type UserColor = ClanColor;
+/** The drawing's (or letter's) colour: the same ones ("ink": the usual) */
+export const INK_COLORS = CLAN_COLORS;
+export type InkColor = ClanColor;
 
 export interface ClanMember {
   user_id: string;
@@ -37,6 +47,8 @@ export interface Clan {
   name: string;
   emblem: string;
   color: ClanColor;
+  /** The drawing's colour (missing before its migration: the dark one) */
+  ink?: InkColor;
   owner_id: string | null;
   is_member: boolean;
   is_owner: boolean;
@@ -82,8 +94,12 @@ async function call<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
 
 export const getMyClans = () => call<Clan[]>("get_my_clans");
 
-export const createClan = (name: string, emblem: string, color: ClanColor) =>
-  call<Clan>("create_clan", { p_name: name, p_emblem: emblem, p_color: color });
+// (the drawing's colour only when it isn't the usual one: works the same on a
+// server without its migration)
+const withInk = (ink: InkColor) => (ink === "ink" ? {} : { p_ink: ink });
+
+export const createClan = (name: string, emblem: string, color: ClanColor, ink: InkColor = "ink") =>
+  call<Clan>("create_clan", { p_name: name, p_emblem: emblem, p_color: color, ...withInk(ink) });
 
 /** Preview before joining; null when the code doesn't exist */
 export const getClanByCode = (code: string) =>
@@ -107,9 +123,19 @@ export const transferClan = (clanId: string, userId: string) =>
 export const regenClanCode = (clanId: string) =>
   call<Clan>("regen_clan_code", { p_clan_id: clanId });
 
-/** Owner: the clan's emblem and colour */
-export const updateClan = (clanId: string, emblem: string, color: ClanColor) =>
-  call<Clan>("update_clan", { p_clan_id: clanId, p_emblem: emblem, p_color: color });
+/** Owner: the clan's emblem and colours */
+export const updateClan = (
+  clanId: string,
+  emblem: string,
+  color: ClanColor,
+  ink: InkColor = "ink",
+) =>
+  call<Clan>("update_clan", {
+    p_clan_id: clanId,
+    p_emblem: emblem,
+    p_color: color,
+    ...withInk(ink),
+  });
 
 /** Link that opens the game on the clan's join screen */
 export const clanInviteUrl = (code: string) =>

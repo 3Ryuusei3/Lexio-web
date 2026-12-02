@@ -1314,8 +1314,13 @@
     "icon": {
       "change": "CHANGE ICON",
       "label": "YOUR ICON",
-      "initial": "YOUR INITIAL"
-    }
+      "letter": "LETTER",
+      "pickLetter": "PICK YOUR LETTER",
+      "background": "BACKGROUND",
+      "ink": "DRAWING"
+    },
+    "noticesGuest": "WITH AN ACCOUNT, ROOM INVITES AND FRIEND REQUESTS COME HERE",
+    "noticesGuestCta": "CREATE ACCOUNT"
   },
   "friends": {
     "joinTitle": "JOIN {{name}}'S ROOM",
@@ -1531,7 +1536,9 @@
       "sky": "SKY",
       "strawberry": "STRAWBERRY",
       "peach": "PEACH",
-      "lavender": "LAVENDER"
+      "lavender": "LAVENDER",
+      "cream": "CREAM",
+      "ink": "BLACK"
     },
     "joinTitle": "JOIN A CLAN",
     "joinHint": "TYPE THE 6-CHARACTER CODE OR OPEN THE LINK YOU WERE SENT",
@@ -1581,6 +1588,8 @@
     "editLook": "CHANGE EMBLEM AND COLOUR",
     "play": "PLAY WITH THE CLAN",
     "playHint": "MAKES A ROOM IN THE CLAN'S NAME: PICK THE MODE AND DIFFICULTY AND CREATE IT. ANYONE CAN JOIN, IN THE CLAN OR NOT, EVEN ONCE THE GAME HAS STARTED",
-    "pickModeFor": "{{name}} CLAN ROOM: PICK THE MODE"
+    "pickModeFor": "{{name}} CLAN ROOM: PICK THE MODE",
+    "copyLink": "COPY LINK",
+    "inviteTitle": "INVITE TO {{name}}"
   }
 }
