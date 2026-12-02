@@ -85,6 +85,10 @@ export const leaveClan = (clanId: string) => call<void>("leave_clan", { p_clan_i
 export const kickClanMember = (clanId: string, userId: string) =>
   call<Clan>("kick_clan_member", { p_clan_id: clanId, p_user_id: userId });
 
+/** Owner: the clan passes to another member (the owner stays as a member) */
+export const transferClan = (clanId: string, userId: string) =>
+  call<Clan>("transfer_clan", { p_clan_id: clanId, p_user_id: userId });
+
 export const regenClanCode = (clanId: string) =>
   call<Clan>("regen_clan_code", { p_clan_id: clanId });
 

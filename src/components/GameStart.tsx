@@ -7,6 +7,7 @@ import HowToPlayModal from "../atoms/HowToPlayModal";
 import DifficultySelector from "../atoms/DifficultySelector";
 import DailyChallengeInfo from "../atoms/DailyChallengeInfo";
 import HomeWelcome from "../atoms/HomeWelcome";
+import UserSection, { UserTile } from "../atoms/UserSection";
 
 import useRandomWords from "../hooks/useRandomWords";
 import useBackgroundAudio from "../hooks/useBackgroundAudio";
@@ -273,6 +274,8 @@ export default function GameStart() {
     setJoinMode(false);
     setGroupName(clanPlay);
     setHomeStep("modes");
+    // (asked from the clan's page in "Mi usuario")
+    useGameStore.getState().setUserOpen(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clanPlay]);
 
@@ -496,7 +499,34 @@ export default function GameStart() {
       {t("home.joinRoom")}
     </button>
   );
-  const onModes = homeStep === "modes";
+  // "Mi usuario" (the header button or its tile): in the box, like the
+  // mode picker (wide, no ranking)
+  const userOpen = useGameStore((s) => s.userOpen) && hasValidName;
+  // Leaving the home (a game, a room): back to the modes next time
+  useEffect(() => () => useGameStore.getState().setUserOpen(false), []);
+  const onModes = homeStep === "modes" || userOpen;
+  // The mode picker with a player: "Mi usuario" and, beside it, the other
+  // actions (join, how to play, download) in their own box
+  const userRow = homeStep === "modes" && !userOpen && !welcome;
+  const howToButton = (
+    <button
+      type="button"
+      className="btn btn--sm btn--ghost"
+      onClick={() => setHowToPlayModal(true)}
+    >
+      {/* The mode picker: the game; a mode's menu: that mode */}
+      {t(`gameStart.howToPlayIn.${homeStep === "modes" ? "lexio" : gameMode}`)}
+    </button>
+  );
+  const installButton = showInstall && (
+    <button
+      type="button"
+      className="btn btn--sm btn--ghost"
+      onClick={() => setInstallOpen(true)}
+    >
+      {t("install.button")}
+    </button>
+  );
 
   return (
     <>
@@ -504,9 +534,13 @@ export default function GameStart() {
         <div className="h-section gap-lg">
           {showForm && (
             <div
-              className={`home__container ${onModes ? "home__container--modes" : ""}`}
+              className={`home__container ${onModes ? "home__container--modes" : ""} ${
+                userOpen ? "home__container--user" : ""
+              }`}
             >
-              {onModes ? (
+              {userOpen ? (
+                <UserSection />
+              ) : homeStep === "modes" ? (
                 <>
                 {clanRoom && (
                   <p className="clan-room-hint">
@@ -520,6 +554,16 @@ export default function GameStart() {
                     onPick={pickMode}
                     dailyPlayed={playedCheck ?? undefined}
                   />
+                )}
+                {userRow && (
+                  <div className="home-user-row">
+                    <UserTile />
+                    <div className="home-side">
+                      {joinButton}
+                      {howToButton}
+                      {installButton}
+                    </div>
+                  </div>
                 )}
                 </>
               ) : (
@@ -665,17 +709,14 @@ export default function GameStart() {
               )}
               {/* Modes with rooms: joining one is always at hand (phones:
                   its own row; desktop: next to "cómo jugar", under "empezar") */}
+              {/* (the mode picker with a player and "Mi usuario" have them
+                  in their own places) */}
+              {!userRow && !userOpen && (
+                <>
               {isMobileUa && joinButton}
               <div className="h-section gap-xs f-jc-c secondary-actions">
                 {!isMobileUa && joinButton}
-                <button
-                  type="button"
-                  className="btn btn--sm btn--ghost"
-                  onClick={() => setHowToPlayModal(true)}
-                >
-                  {/* The mode picker: the game; a mode's menu: that mode */}
-                  {t(`gameStart.howToPlayIn.${onModes ? "lexio" : gameMode}`)}
-                </button>
+                {howToButton}
                 {/* Phones: the (long) "cómo jugar a…" alone in its row */}
                 {isMobileUa && <span className="secondary-actions__break" />}
                 {/* Inside a mode only: the mode picker has no ranking of its own */}
@@ -688,16 +729,10 @@ export default function GameStart() {
                     {t("common.ranking")}
                   </button>
                 )}
-                {showInstall && (
-                  <button
-                    type="button"
-                    className="btn btn--sm btn--ghost"
-                    onClick={() => setInstallOpen(true)}
-                  >
-                    {t("install.button")}
-                  </button>
-                )}
+                {installButton}
               </div>
+                </>
+              )}
               {!isMobileUa && !onModes && (
                 <div className="start-actions">{startButton}</div>
               )}

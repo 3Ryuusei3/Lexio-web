@@ -1169,6 +1169,24 @@
       "babel": "SUBÍS LA TORRE JUNTOS: LAS CARTAS SE VOTAN, LAS MONEDAS SON DE TODOS Y EL CAPITÁN USA LOS PODERES."
     }
   },
+  "stats": {
+    "title": "TUS ESTADÍSTICAS",
+    "clanTitle": "ESTADÍSTICAS DEL CLAN",
+    "games": "PARTIDAS",
+    "wins": "GANADAS",
+    "bestRank": "MEJOR PUESTO",
+    "bestLevel": "NIVEL MÁX.",
+    "babelFloor": "BABEL: PISO {{floor}}"
+  },
+  "user": {
+    "title": "MI USUARIO",
+    "heading": "MI CUENTA",
+    "desc": "TUS CLANES Y TU CUENTA",
+    "tabs": {
+      "clans": "CLANES",
+      "account": "CUENTA"
+    }
+  },
   "welcome": {
     "title": "¡BIENVENIDO A LEXIO!",
     "lead": "FORMA PALABRAS CON LAS LETRAS ANTES DE QUE SE ACABE EL TIEMPO. ¿CÓMO QUIERES ENTRAR?",
@@ -1288,11 +1306,17 @@
     "owner": "JEFE",
     "invite": "INVITA A TU GENTE",
     "share": "COMPARTIR",
+    "inviteButton": "INVITAR",
     "newCode": "CAMBIAR CÓDIGO",
     "shareText": "ÚNETE A MI CLAN {{name}} EN LEXIO (CÓDIGO {{code}})",
     "linkCopied": "ENLACE COPIADO",
     "kick": "ECHAR",
     "kickConfirm": "¿SEGURO? PULSA OTRA VEZ",
+    "makeBoss": "HACER JEFE",
+    "bossSure": "¿PASAR EL CLAN A {{name}}?",
+    "kickSure": "¿ECHAR A {{name}}?",
+    "kickHint": "PULSA OTRA VEZ LA PUERTA PARA ECHAR A {{name}}",
+    "bossHint": "PULSA OTRA VEZ LA CORONA PARA QUE {{name}} SEA EL JEFE (TÚ SEGUIRÁS EN EL CLAN)",
     "leave": "SALIR DEL CLAN",
     "leaveYes": "SALIR",
     "leaveNote": "DEJARÁS DE SER MIEMBRO. PODRÁS VOLVER CON EL CÓDIGO.",

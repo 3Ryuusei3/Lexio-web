@@ -2966,6 +2966,242 @@ main {
   }
 }
 
+// The player as a board tile (its first letter and points), with the
+// account's check on the corner
+.player-tile {
+  position: relative;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  font-family: var(--font-display);
+  font-size: 2.125rem;
+  line-height: 1;
+  color: var(--clr-ink);
+  text-shadow: none;
+  background: var(--clr-cream);
+  border: var(--ink-w) solid var(--clr-ink);
+  border-radius: 0.875rem;
+  box-shadow: 0 0.25rem 0 var(--clr-ink);
+  rotate: -4deg;
+
+  &__points {
+    position: absolute;
+    right: 0.25rem;
+    bottom: 0.125rem;
+    font-size: 0.75rem;
+  }
+  &__check {
+    position: absolute;
+    top: -0.5rem;
+    right: -0.5rem;
+    width: 1.375rem !important;
+    height: 1.375rem !important;
+  }
+  &--sm {
+    width: 2.5rem;
+    height: 2.5rem;
+    font-size: 1.5rem;
+    border-radius: 0.625rem;
+
+    .player-tile__points {
+      font-size: 0.5625rem;
+    }
+    .player-tile__check {
+      top: -0.4rem;
+      right: -0.4rem;
+      width: 1.125rem !important;
+      height: 1.125rem !important;
+    }
+  }
+}
+.mobile .player-tile:not(.player-tile--sm) {
+  width: 2.75rem;
+  height: 2.75rem;
+  font-size: 1.625rem;
+}
+
+// Mode picker: "Mi usuario" (two modes wide) and a box with the other
+// actions (join, how to play, download)
+.home-user-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+  margin-top: 0.75rem;
+
+  > .user-tile {
+    grid-column: span 2;
+  }
+}
+.mode-tile.user-tile {
+  --mode: var(--clr-win);
+  flex-direction: row;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  text-align: left;
+
+  .mode-tile__body {
+    flex: 1;
+    align-items: flex-start;
+  }
+  .mode-tile__name {
+    color: var(--clr-win);
+  }
+}
+.home-side {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.875rem;
+  background: var(--clr-dark);
+  border: var(--ink-w-lg) solid var(--clr-ink);
+  border-radius: 1.25rem;
+  box-shadow: 0 var(--ink-drop) 0 var(--clr-ink);
+
+  .btn {
+    width: 100%;
+    align-self: stretch;
+  }
+  .btn--ghost:not(.home-join) {
+    color: var(--clr-accent-primary) !important;
+    background: var(--clr-dark);
+    border-color: var(--clr-accent-primary);
+  }
+}
+.mobile .home-user-row {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+
+  > .user-tile {
+    grid-column: auto;
+  }
+}
+.mobile .mode-tile.user-tile {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.75rem 0.875rem;
+}
+.mobile .home-side {
+  flex-direction: row;
+  flex-wrap: wrap;
+  padding: 0.625rem;
+
+  .btn {
+    flex: 1 1 40%;
+    width: auto;
+  }
+  .home-join {
+    flex-basis: 100%;
+  }
+}
+
+// "Mi usuario": in the home's box, like a mode's menu. Desktop: sections
+// in a column on the left, the section on the right; phones: tabs on top
+.mode-head__badge--user {
+  --mode: var(--clr-win);
+  justify-self: center;
+}
+.user-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  width: 100%;
+
+  &__body.access-modal {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-width: 0;
+    padding: 0;
+  }
+  &__nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+  }
+  &__nav-item {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    width: 100%;
+    padding: 0.625rem 0.75rem;
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    color: var(--clr-cream) !important;
+    text-align: left;
+    background: var(--clr-dark);
+    border: var(--ink-w) solid var(--clr-ink);
+    border-radius: 0.875rem;
+    box-shadow: 0 0.25rem 0 var(--clr-ink);
+    cursor: pointer;
+
+    &:hover {
+      background: var(--clr-bg-primary-dim);
+    }
+    &.is-active {
+      color: var(--clr-ink) !important;
+      background: var(--clr-accent-primary);
+
+      .user-section__nav-icon {
+        color: var(--clr-accent-primary);
+        background: var(--clr-dark);
+      }
+    }
+  }
+  &__nav-icon {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    color: var(--clr-ink);
+    background: var(--clr-accent-primary);
+    border: 0.15625rem solid var(--clr-ink);
+    border-radius: 0.5rem;
+
+    svg {
+      width: 1.125rem;
+      height: 1.125rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .clan-emblem {
+      width: 1.375rem;
+      height: 1.375rem;
+    }
+  }
+}
+.mode-head__badge.mode-head__badge--user {
+  color: var(--clr-win);
+}
+.user-section__nav-item {
+  justify-content: flex-start;
+}
+.user-section__body {
+  .clans-list__emblem,
+  .clans-list__header h2,
+  > .access-modal__avatar {
+    display: none;
+  }
+  > .clan-emblem {
+    align-self: center;
+  }
+}
+html:not(.mobile) .home__container--user {
+  justify-content: flex-start !important;
+  gap: 1.25rem;
+
+  .user-section {
+    grid-template-columns: 13rem minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
 // Home, first time (no player yet): how to come in, before the modes. Two
 // cards like the mode tiles: with an account (recommended: what it gives,
 // create / Google / sign in) and as a guest
@@ -3832,6 +4068,100 @@ html:not(.mobile) .home-welcome {
     font-family: var(--font-display);
     font-size: 0.9375rem;
     color: var(--clr-cream);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+// "Mi usuario", desktop: members as chips in columns (many fit; the list
+// scrolls past a few rows)
+html:not(.mobile) .user-section__body .clan-members {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: 0.375rem;
+  max-height: 9rem;
+  padding: 0.125rem 0.25rem 0.125rem 0;
+
+  .clan-members__item {
+    min-width: 0;
+    min-height: 2rem;
+    padding: 0.125rem 0.25rem 0.125rem 0.625rem;
+    background: var(--clr-bg-primary-dim);
+    border: 0.125rem solid var(--clr-ink);
+    border-radius: 0.5rem;
+  }
+  .clan-members__name {
+    font-size: 0.875rem;
+  }
+  .clan-act {
+    width: 1.5rem;
+    height: 1.5rem;
+
+    svg {
+      width: 0.8125rem;
+      height: 0.8125rem;
+    }
+  }
+}
+// Phones: tighter rows too
+.mobile .clan-members__item {
+  padding-block: 0.1875rem;
+}
+.mobile .clan-act {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+// Owner, on a member: make boss (crown, yellow) / kick out (door, pink) as
+// two round icons; tapped once they fill in, nudge and wait for a second tap
+.clan-member-actions {
+  display: inline-flex;
+  flex: 0 0 auto;
+  gap: 0.375rem;
+}
+.clan-act {
+  --tone: var(--clr-lose);
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  color: var(--tone) !important;
+  background: var(--clr-dark);
+  border: 0.125rem solid var(--tone);
+  border-radius: 50%;
+  box-shadow: 0 0.125rem 0 var(--clr-ink);
+  cursor: pointer;
+
+  &--boss {
+    --tone: var(--clr-accent-primary);
+  }
+  svg {
+    width: 0.9375rem;
+    height: 0.9375rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  &:hover {
+    background: color-mix(in srgb, var(--tone) 20%, var(--clr-dark));
+  }
+  &.is-armed {
+    color: var(--clr-ink) !important;
+    background: var(--tone);
+    animation: kick-nudge 0.3s ease;
+  }
+}
+.clan-armed-hint {
+  margin: 0.5rem 0 0;
+}
+@keyframes kick-nudge {
+  30% {
+    translate: -0.125rem 0;
+  }
+  60% {
+    translate: 0.125rem 0;
   }
 }
 
@@ -8702,7 +9032,151 @@ html:not(.mobile) .round-burst__spark {
 
 // Clan page: play a room with the clan
 .clan-play-hint {
-  margin-top: -0.5rem;
+  margin-top: -0.25rem;
+}
+// The clan's page, top: the clan (emblem over its name) with its buttons
+// (play, invite) and its QR with the code. The pen sits on the emblem's
+// corner. The code is fixed (no "change")
+.clan-top,
+.clan-top__main,
+.clan-head,
+.clan-qr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+}
+.clan-top {
+  gap: 1rem;
+}
+.clan-head {
+  .clan-emblem-edit {
+    align-self: center;
+    flex: 0 0 auto;
+  }
+  .clan-head__text h2 {
+    color: var(--clr-cream);
+  }
+}
+.clan-play {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  width: 100%;
+
+  .btn {
+    flex: 1 1 0;
+    white-space: nowrap;
+  }
+}
+.clan-qr {
+  width: auto;
+  gap: 0.5rem;
+}
+// The code as the invite button (share icon + code, spaced like a code)
+.btn.clan-code-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  letter-spacing: 0.15em;
+
+  svg {
+    flex: 0 0 auto;
+    width: 1rem;
+    height: 1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+// "Mi usuario", desktop: emblem + name on one row, the buttons under them
+// on the left; the QR and its code on the right
+html:not(.mobile) .user-section__body {
+  .clan-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 2rem;
+  }
+  .clan-top__main {
+    align-items: flex-start;
+  }
+  .clan-head {
+    flex-direction: row;
+    gap: 1rem;
+
+    .clan-head__text {
+      flex: 1;
+      align-items: flex-start;
+      text-align: left;
+    }
+    .clan-head__text h2 {
+      margin: 0;
+      font-size: 1.75rem;
+    }
+  }
+  .clan-head > .clan-emblem,
+  .clan-head .clan-emblem-edit > .clan-emblem {
+    width: 3.75rem;
+    height: 3.75rem;
+  }
+  .clan-play {
+    flex-wrap: nowrap;
+
+    .btn {
+      flex: 0 0 auto;
+      width: auto;
+      padding-inline: 1.5rem;
+    }
+  }
+  .clan-play-hint {
+    margin: 0;
+    text-align: left;
+  }
+  .clan-invite__qr svg {
+    width: 7rem;
+    height: 7rem;
+  }
+  .clan-invite__code {
+    font-size: 1.5rem;
+  }
+}
+// Stats (account / clan): four cells like the next floor's; the best
+// place says which ranking under it
+.stats-panel {
+  width: 100%;
+
+  .stats-panel__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: 100%;
+  }
+  .babel-next-panel__cell {
+    justify-content: flex-start;
+  }
+  .is-rank dd {
+    color: var(--clr-accent-primary);
+  }
+  .is-wins dd {
+    color: var(--clr-still);
+  }
+  &__sub {
+    font-family: var(--font-display);
+    font-size: 0.625rem;
+    line-height: 1.2;
+    text-align: center;
+    color: var(--clr-text-secondary);
+  }
+}
+.mobile .stats-panel .stats-panel__grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+// Deleting the account: always a red button
+.access-modal .btn.access-modal__delete {
+  margin-top: 0.25rem;
 }
 
 // Start screen, preparing a clan's room: which clan, over the modes

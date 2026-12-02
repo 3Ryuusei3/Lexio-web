@@ -81,6 +81,10 @@ interface GameState {
   /** Which part of the access modal opens first (the home's welcome picks
    *  it); not persisted */
   accessView: "guest" | "create" | "signin";
+  /** Home: "Mi usuario" shown (the header button or its tile); not
+   *  persisted */
+  userOpen: boolean;
+  setUserOpen: (open: boolean) => void;
   openAccess: (view: "guest" | "create" | "signin") => void;
   /** Creating a room: the host also plays (no main/shared screen) */
   hostPlays: boolean;
@@ -196,6 +200,8 @@ const useGameStore = create<GameState>()(
       setNameModalOpen: (nameModalOpen) =>
         set(nameModalOpen ? { nameModalOpen } : { nameModalOpen, accessView: "guest" }),
       accessView: "guest",
+      userOpen: false,
+      setUserOpen: (userOpen) => set({ userOpen }),
       openAccess: (accessView) => set({ accessView, nameModalOpen: true }),
       hostPlays: false,
       setHostPlays: (hostPlays) => set({ hostPlays }),

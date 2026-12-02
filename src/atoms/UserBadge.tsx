@@ -3,15 +3,19 @@ import { useTranslation } from "react-i18next";
 import userIcon from "../assets/user.svg";
 import useAuthStore from "../store/useAuthStore";
 import useGameStore from "../store/useGameStore";
+import usePlayerReady from "../hooks/usePlayerReady";
 import VerifiedBadge from "./VerifiedBadge";
 
 /**
  * Player button (icon + name, check mark with an account), in the corner
- * opposite the sound one: opens «¿QUIÉN JUEGA?» / the profile.
+ * opposite the sound one: opens "Mi usuario" (or «¿QUIÉN JUEGA?» while
+ * there's no player yet).
  */
 export default function UserBadge() {
   const { t } = useTranslation();
-  const { playerName, setNameModalOpen } = useGameStore();
+  const { playerName, setNameModalOpen, setUserOpen } = useGameStore();
+  // With a player: "Mi usuario"; still none: «¿QUIÉN JUEGA?»
+  const { ready } = usePlayerReady();
   const isAccount = useAuthStore((s) => s.status === "account");
   const label = playerName
     ? `${t("gameStart.editName")}: ${playerName}`
@@ -21,7 +25,7 @@ export default function UserBadge() {
     <button
       type="button"
       className="user-control btn btn--sta btn--xs"
-      onClick={() => setNameModalOpen(true)}
+      onClick={() => (ready ? setUserOpen(true) : setNameModalOpen(true))}
       aria-label={label}
       title={label}
     >

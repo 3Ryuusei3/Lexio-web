@@ -1184,6 +1184,24 @@
       "babel": "YOU CLIMB THE TOWER TOGETHER: CARDS ARE VOTED, COINS ARE SHARED AND THE CAPTAIN USES THE POWERS."
     }
   },
+  "stats": {
+    "title": "YOUR STATS",
+    "clanTitle": "CLAN STATS",
+    "games": "GAMES",
+    "wins": "WINS",
+    "bestRank": "BEST PLACE",
+    "bestLevel": "TOP LEVEL",
+    "babelFloor": "BABEL: FLOOR {{floor}}"
+  },
+  "user": {
+    "title": "MY PROFILE",
+    "heading": "MY ACCOUNT",
+    "desc": "YOUR CLANS AND YOUR ACCOUNT",
+    "tabs": {
+      "clans": "CLANS",
+      "account": "ACCOUNT"
+    }
+  },
   "welcome": {
     "title": "WELCOME TO LEXIO!",
     "lead": "MAKE WORDS WITH THE LETTERS BEFORE TIME RUNS OUT. HOW DO YOU WANT TO COME IN?",
@@ -1303,11 +1321,17 @@
     "owner": "LEADER",
     "invite": "INVITE YOUR PEOPLE",
     "share": "SHARE",
+    "inviteButton": "INVITE",
     "newCode": "CHANGE CODE",
     "shareText": "JOIN MY CLAN {{name}} ON LEXIO (CODE {{code}})",
     "linkCopied": "LINK COPIED",
     "kick": "KICK",
     "kickConfirm": "SURE? TAP AGAIN",
+    "makeBoss": "MAKE BOSS",
+    "bossSure": "GIVE THE CLAN TO {{name}}?",
+    "kickSure": "KICK {{name}} OUT?",
+    "kickHint": "TAP THE DOOR AGAIN TO KICK {{name}} OUT",
+    "bossHint": "TAP THE CROWN AGAIN TO MAKE {{name}} THE BOSS (YOU STAY IN THE CLAN)",
     "leave": "LEAVE CLAN",
     "leaveYes": "LEAVE",
     "leaveNote": "YOU'LL STOP BEING A MEMBER. YOU CAN COME BACK WITH THE CODE.",

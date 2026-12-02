@@ -420,7 +420,7 @@ async function adoptDeviceGames() {
 // Guest / account entry
 // ----------------------------------------------------------------------------
 
-function EntryView({ onDone }: { onDone: () => void }) {
+export function EntryView({ onDone }: { onDone: () => void }) {
   const { t } = useTranslation();
   // (the home's welcome may open it on the account part)
   const accessView = useGameStore((s) => s.accessView);
@@ -691,7 +691,9 @@ function ChooseNameView({ onDone }: { onDone: () => void }) {
 // Profile
 // ----------------------------------------------------------------------------
 
-function ProfileView({ onDone }: { onDone: () => void }) {
+/** inSection: inside "Mi usuario" (its title is there; clans have their own
+ *  section) */
+export function ProfileView({ onDone, inSection = false }: { onDone: () => void; inSection?: boolean }) {
   const { t } = useTranslation();
   const { user, profile, setProfile } = useAuthStore();
   const [renaming, setRenaming] = useState(false);
@@ -735,9 +737,9 @@ function ProfileView({ onDone }: { onDone: () => void }) {
 
   return (
     <>
-      <Avatar verified />
+      {!inSection && <Avatar verified />}
       <div className="access-modal__header">
-        <h2 className="access-modal__name">{profile.name}</h2>
+        {!inSection && <h2 className="access-modal__name">{profile.name}</h2>}
         <span className="access-modal__kind">
           {google ? <GoogleLogo /> : <Icon name="key" />}
           {kind}
@@ -829,7 +831,7 @@ function ProfileView({ onDone }: { onDone: () => void }) {
               />
             </BabelPanel>
           )}
-          <button
+          {!inSection && <button
             type="button"
             className="btn w100 access-modal__clans"
             onClick={() => {
@@ -839,7 +841,7 @@ function ProfileView({ onDone }: { onDone: () => void }) {
           >
             <Icon name="users" />
             {t("clans.myClans")}
-          </button>
+          </button>}
           <ErrorLine error={error} />
           <div className="access-modal__row">
             <button
@@ -868,7 +870,7 @@ function ProfileView({ onDone }: { onDone: () => void }) {
           </div>
           <button
             type="button"
-            className="access-modal__link access-modal__link--danger"
+            className="btn btn--sm btn--lost w100 access-modal__delete"
             disabled={busy}
             onClick={() => {
               setError(null);

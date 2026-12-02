@@ -14,7 +14,7 @@ import {
   joinClan,
   kickClanMember,
   leaveClan,
-  regenClanCode,
+  transferClan,
   updateClan,
   type Clan,
   type ClanColor,
@@ -26,6 +26,7 @@ import useGameStore from "../store/useGameStore";
 import useNameMessage from "../hooks/useNameMessage";
 import { NameField, Note, Icon } from "./AccessModal";
 import BabelPanel from "./BabelPanel";
+import StatsPanel from "./StatsPanel";
 import ClanEmblem, { ClanGlyph } from "./ClanEmblem";
 import { CLAN_EMBLEMS } from "./clanGlyphs";
 import { showToast } from "./Toast";
@@ -39,8 +40,7 @@ const errorKey = (e: unknown): ClanErrorKey =>
  */
 export default function ClansModal() {
   const { t } = useTranslation();
-  const { open, view, close } = useClanStore();
-  const authStatus = useAuthStore((s) => s.status);
+  const { open, close } = useClanStore();
 
   if (!open) return null;
 
@@ -61,20 +61,28 @@ export default function ClansModal() {
         >
           <img src={closeIcon} alt="close" width={16} height={16} />
         </button>
-        {authStatus !== "account" ? (
-          <NeedAccount />
-        ) : view === "create" ? (
-          <CreateView />
-        ) : view === "join" ? (
-          <JoinView />
-        ) : view === "detail" ? (
-          <DetailView />
-        ) : (
-          <ListView />
-        )}
+        <ClansContent />
       </div>
     </div>,
     document.body,
+  );
+}
+
+/** The clans' views (list, create, join, a clan): in the window or inside
+ *  "Mi usuario" */
+export function ClansContent() {
+  const view = useClanStore((s) => s.view);
+  const authStatus = useAuthStore((s) => s.status);
+  return authStatus !== "account" ? (
+    <NeedAccount />
+  ) : view === "create" ? (
+    <CreateView />
+  ) : view === "join" ? (
+    <JoinView />
+  ) : view === "detail" ? (
+    <DetailView />
+  ) : (
+    <ListView />
   );
 }
 
@@ -157,8 +165,9 @@ function ListView() {
 
   return (
     <>
-      <ClanEmblem emblem="shield" color="yellow" size="lg" />
-      <div className="access-modal__header">
+      {/* (inside "Mi usuario" the emblem and the title are left out) */}
+      <ClanEmblem emblem="shield" color="yellow" size="lg" className="clans-list__emblem" />
+      <div className="access-modal__header clans-list__header">
         <h2>{t("clans.title")}</h2>
         <p className="access-modal__subtitle">{t("clans.subtitle")}</p>
       </div>
@@ -423,7 +432,8 @@ function DetailView() {
   const clan = clans?.find((c) => c.id === selectedId) ?? null;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ClanErrorKey | null>(null);
-  const [kicking, setKicking] = useState<string | null>(null);
+  // Owner, a member's action waiting for its second tap (kick / make boss)
+  const [armed, setArmed] = useState<{ id: string; action: "kick" | "boss" } | null>(null);
   const [leaving, setLeaving] = useState(false);
   // Owner: changing the emblem / colour (draft shown in the header)
   const [editing, setEditing] = useState(false);
@@ -517,6 +527,12 @@ function DetailView() {
 
   return (
     <>
+      {/* Top: the clan (emblem with the pen for its owner, name, members)
+          and its buttons (play with it, invite); beside it, its QR with the
+          code */}
+      <div className="clan-top">
+        <div className="clan-top__main">
+      <div className="clan-head">
       {clan.is_owner ? (
         <button
           type="button"
@@ -535,49 +551,51 @@ function DetailView() {
       ) : (
         <ClanEmblem emblem={clan.emblem} color={clan.color} size="lg" />
       )}
-      <div className="access-modal__header">
+      <div className="access-modal__header clan-head__text">
         <h2>{clan.name}</h2>
         <p className="access-modal__subtitle">
           {t("clans.members", { count: clan.members.length })}
         </p>
       </div>
+      </div>
 
-      {/* A room for the clan: everyone on their device, the clan as the
-          group (anyone can join it, from the clan or not) */}
-      <button
-        type="button"
-        className="btn w100 clan-play-btn"
-        onClick={() => useClanStore.getState().requestPlay(clan.name)}
-      >
-        {t("clans.play")}
-      </button>
-      <p className="access-modal__subtitle clan-play-hint">{t("clans.playHint")}</p>
-
-      {clan.code && (
-        <BabelPanel label={t("clans.invite")} tone="cyan" className="access-modal__panel">
-          <div className="clan-invite">
+          {/* A room for the clan: everyone on their device, the clan as the
+              group (anyone can join it, from the clan or not) */}
+          <div className="clan-play">
+            <button
+              type="button"
+              className="btn btn--sm clan-play-btn"
+              onClick={() => useClanStore.getState().requestPlay(clan.name)}
+            >
+              {t("clans.play")}
+            </button>
+            {/* The code itself is the invite: tapping it shares the link */}
+            {clan.code && (
+              <button
+                type="button"
+                className="btn btn--sm btn--cream clan-code-btn"
+                onClick={share}
+                aria-label={`${t("clans.inviteButton")}: ${clan.code}`}
+                title={t("clans.inviteButton")}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7" />
+                </svg>
+                {clan.code}
+              </button>
+            )}
+          </div>
+        </div>
+        {clan.code && (
+          <div className="clan-qr">
             <div className="clan-invite__qr">
               <QRCodeSVG value={url} size={112} bgColor="#fff6dc" fgColor="#24004a" />
             </div>
-            <div className="clan-invite__side">
-              <span className="clan-invite__code">{clan.code}</span>
-              <button type="button" className="btn btn--sm w100" onClick={share}>
-                {t("clans.share")}
-              </button>
-              {clan.is_owner && (
-                <button
-                  type="button"
-                  className="access-modal__link"
-                  disabled={busy}
-                  onClick={() => run(async () => upsert(await regenClanCode(clan.id)))}
-                >
-                  {t("clans.newCode")}
-                </button>
-              )}
-            </div>
           </div>
-        </BabelPanel>
-      )}
+        )}
+      </div>
+
+      <StatsPanel clanId={clan.id} />
 
       <BabelPanel
         label={t("clans.membersTitle", { count: clan.members.length })}
@@ -592,28 +610,62 @@ function DetailView() {
                   <span className="clan-row__tag">{t("clans.owner")}</span>
                 )}
               </span>
+              {/* Owner, on the others: make them the boss / kick them out,
+                  two icons; each asks for a second tap */}
               {clan.is_owner && m.user_id !== myId && (
-                <button
-                  type="button"
-                  className={`access-modal__link ${kicking === m.user_id ? "access-modal__link--danger" : ""}`}
-                  disabled={busy}
-                  onClick={() => {
-                    if (kicking !== m.user_id) {
-                      setKicking(m.user_id);
-                      return;
-                    }
-                    void run(async () => {
-                      upsert(await kickClanMember(clan.id, m.user_id));
-                      setKicking(null);
-                    });
-                  }}
-                >
-                  {kicking === m.user_id ? t("clans.kickConfirm") : t("clans.kick")}
-                </button>
+                <span className="clan-member-actions">
+                  {(["boss", "kick"] as const).map((action) => {
+                    const isArmed = armed?.id === m.user_id && armed.action === action;
+                    const label = isArmed
+                      ? t(action === "kick" ? "clans.kickSure" : "clans.bossSure", { name: m.name })
+                      : t(action === "kick" ? "clans.kick" : "clans.makeBoss");
+                    return (
+                      <button
+                        key={action}
+                        type="button"
+                        className={`clan-act clan-act--${action} ${isArmed ? "is-armed" : ""}`}
+                        disabled={busy}
+                        aria-label={`${label}: ${m.name}`}
+                        title={label}
+                        onClick={() => {
+                          if (!isArmed) {
+                            setArmed({ id: m.user_id, action });
+                            return;
+                          }
+                          void run(async () => {
+                            upsert(
+                              await (action === "kick"
+                                ? kickClanMember(clan.id, m.user_id)
+                                : transferClan(clan.id, m.user_id)),
+                            );
+                            setArmed(null);
+                          });
+                        }}
+                      >
+                        {action === "kick" ? (
+                          <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M14 4H6v16h8M10 12h10M17 9l3 3-3 3" />
+                          </svg>
+                        ) : (
+                          <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M3.5 18.5h17l1-11-5.5 4.5L12 5l-4 7-5.5-4.5z" />
+                          </svg>
+                        )}
+                      </button>
+                    );
+                  })}
+                </span>
               )}
             </li>
           ))}
         </ul>
+        {armed && (
+          <p className="access-modal__subtitle clan-armed-hint">
+            {t(armed.action === "kick" ? "clans.kickHint" : "clans.bossHint", {
+              name: clan.members.find((x) => x.user_id === armed.id)?.name ?? "",
+            })}
+          </p>
+        )}
       </BabelPanel>
 
       <ClanError_ error={error} />
@@ -656,7 +708,7 @@ function DetailView() {
           </button>
           <button
             type="button"
-            className="access-modal__link access-modal__link--danger"
+            className="btn btn--sm btn--lost access-modal__grow"
             onClick={() => setLeaving(true)}
           >
             {t("clans.leave")}

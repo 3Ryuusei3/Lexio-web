@@ -13,6 +13,10 @@ interface ClanState {
   selectedId: string | null;
   /** The account's clans (null: not loaded yet) */
   clans: Clan[] | null;
+  /** Shown inside "Mi usuario" (not as a window): opening a view doesn't
+   *  open the window */
+  embedded: boolean;
+  setEmbedded: (v: boolean) => void;
   /** A guest opened an invite: back to it once signed in */
   resumeJoin: boolean;
   setResumeJoin: (v: boolean) => void;
@@ -40,14 +44,16 @@ const useClanStore = create<ClanState>()((set, get) => ({
   selectedId: null,
   clans: null,
   resumeJoin: false,
+  embedded: false,
+  setEmbedded: (embedded) => set({ embedded }),
   setResumeJoin: (resumeJoin) => set({ resumeJoin }),
 
   openList: () => {
-    set({ open: true, view: "list" });
+    set({ open: !get().embedded, view: "list" });
     void get().load();
   },
-  openJoin: (code = "") => set({ open: true, view: "join", joinCode: code }),
-  openDetail: (id) => set({ open: true, view: "detail", selectedId: id }),
+  openJoin: (code = "") => set({ open: !get().embedded, view: "join", joinCode: code }),
+  openDetail: (id) => set({ open: !get().embedded, view: "detail", selectedId: id }),
   setView: (view) => set({ view }),
   close: () => set({ open: false }),
   playRequest: null,
