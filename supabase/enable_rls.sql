@@ -1,4 +1,4 @@
--- Habilita RLS en las tablas públicas sin protección de WOSES.
+-- Habilita RLS en las tablas públicas sin protección de LEXIO.
 -- Estado previo comprobado: requests ya tenía RLS; el resto no.
 -- Todas las escrituras van por RPC SECURITY DEFINER, así que no se crean
 -- policies de insert/update/delete: desde la API anon no se puede escribir.

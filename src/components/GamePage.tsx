@@ -209,7 +209,7 @@ const GamePage = () => {
   const awayFromStart = mode !== "start";
   useEffect(() => {
     if (!awayFromStart) return;
-    const guard = () => window.history.pushState({ wosesGuard: true }, "");
+    const guard = () => window.history.pushState({ lexioGuard: true }, "");
     guard();
     const onPop = () => {
       guard();

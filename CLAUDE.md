@@ -1,4 +1,6 @@
-# LEXIO (repo WOSes)
+# LEXIO (repo lexio-web, antes WOSes)
+
+Web: https://lexio-game.vercel.app (la antigua wo-ses.vercel.app redirige). Las claves de localStorage `woses-*` se mantienen a propósito (cambiarlas borraría los datos guardados de los jugadores).
 
 Juego web de anagramas en español (también en inglés): con las letras de una palabra desordenada hay que encontrar palabras de 4–9 letras antes de que acabe el tiempo. Solo o en salas multijugador. PWA instalable. Publicado en Vercel desde `main` (rewrite de todas las rutas a `/`).
 
@@ -84,7 +86,6 @@ React 18 + TypeScript + Vite, zustand (estado), react-router (una sola ruta), i1
 
 ## Problemas conocidos
 - Al terminar el reto diario sale en consola "Maximum update depth exceeded" (ya existía antes del registro de modos; sin efecto visible). Pendiente de investigar.
-- `README.md` está desactualizado (habla de WOSES y de un multijugador "próximamente").
 
 ## Hoja de ruta
 Hecho: **Fase 1** (BABEL en solitario, diario como modo, selector de modo; rama `fase-1-babel`). **Fase 0** (registro de modos, `run_scores`, `rooms.game_mode`, control de versión al unirse; commit `c2397f8`, migración `20261130120000_game_modes` aplicada).
