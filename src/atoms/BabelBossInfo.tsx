@@ -72,19 +72,34 @@ export function BossInfoModal({
         <p className="boss-info__how">{t("babel.bossInfo.how", { life: BOSS_LIFE_SHARE })}</p>
         <ol className="boss-info__phases">
           {boss.phases.map((rules, i) => (
-            <li key={i} className={`boss-info__phase ${phase === i ? "is-now" : ""}`}>
-              <span className="boss-info__phase-head">
-                <strong>{t("babel.phase", { n: i + 1 })}</strong>
-                <small>
-                  {t("babel.bossInfo.life")} {ranges[i]}
-                </small>
-                {phase === i && <em>{t("babel.bossInfo.now")}</em>}
+            <li
+              key={i}
+              className={`boss-info__phase boss-info__phase--${i + 1} ${phase === i ? "is-now" : ""}`}
+            >
+              {/* Its number, big, in the phase's colour */}
+              <span className="boss-info__num" aria-hidden="true">
+                {i + 1}
               </span>
-              <ul>
-                {ruleLines(rules).map((l) => (
-                  <li key={l}>{l}</li>
-                ))}
-              </ul>
+              <div className="boss-info__phase-body">
+                <span className="boss-info__phase-head">
+                  <strong>{t("babel.phase", { n: i + 1 })}</strong>
+                  {phase === i && <em>{t("babel.bossInfo.now")}</em>}
+                </span>
+                {/* When: the part of its life bar it covers */}
+                <span className="boss-info__life">
+                  <span className="boss-info__bar" aria-hidden="true">
+                    <i style={{ left: `${[66, 33, 0][i]}%`, width: `${i === 0 ? 34 : 33}%` }} />
+                  </span>
+                  <small>
+                    {t("babel.bossInfo.life")} {ranges[i]}
+                  </small>
+                </span>
+                <ul>
+                  {ruleLines(rules).map((l) => (
+                    <li key={l}>{l}</li>
+                  ))}
+                </ul>
+              </div>
             </li>
           ))}
         </ol>

@@ -34,7 +34,8 @@ export default function StatBox({
       className={`score__container--box ${sizeClass} stat-box ${tone ? `stat-box--${tone}` : ""} ${accent ? `stat-box--${accent}` : ""}`}
     >
       <p>{label}</p>
-      <h3 className={valueClassName}>
+      {/* (its length: long numbers shrink to fit the tile on phones) */}
+      <h3 className={valueClassName} data-len={Math.min(String(value).length, 8)}>
         {value}
         {icon && (
           <span className="stat-box__icon" aria-hidden="true">

@@ -314,7 +314,10 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
         <span className="babel-score__label">
           {l.card && (
             <span
-              className={`babel-score__tile babel-score__tile--${CARD_BY_ID[l.card]?.kind ?? "item"}`}
+              className={`babel-score__tile babel-score__tile--${
+                CARD_BY_ID[l.card]?.kind ??
+                (l.card === "hotFloor" || l.card === "bonusFloor" ? "event" : "item")
+              }`}
               aria-hidden="true"
             >
               <BabelGlyph id={l.card} />

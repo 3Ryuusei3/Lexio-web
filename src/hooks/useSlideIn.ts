@@ -30,12 +30,11 @@ export default function useSlideIn<T extends HTMLElement>(
     const el = ref.current;
     if (!el || typeof el.animate !== "function") return;
     const from = depth >= before.depth ? "2.5rem" : "-2.5rem";
-    const nodes = Array.from(
-      items ? el.querySelectorAll<HTMLElement>(items) : el.children,
-    );
+    const done = new WeakSet<Element>();
     let i = 0;
-    for (const node of nodes) {
-      if (!(node instanceof HTMLElement) || !node.offsetParent) continue;
+    const slide = (node: HTMLElement) => {
+      if (done.has(node) || !node.offsetParent) return;
+      done.add(node);
       node.animate(
         [
           { opacity: 0, translate: `${from} 0` },
@@ -48,24 +47,43 @@ export default function useSlideIn<T extends HTMLElement>(
           fill: "backwards",
         },
       );
-    }
-    if (pop) {
-      el.querySelectorAll<HTMLElement>(pop).forEach((node) =>
-        node.animate(
-          [
-            { opacity: 0, scale: 0.5 },
-            { opacity: 1, scale: 1.08, offset: 0.6 },
-            { opacity: 1, scale: 1 },
-          ],
-          {
-            duration: 420,
-            delay: 60,
-            easing: "cubic-bezier(0.3, 1.4, 0.5, 1)",
-            fill: "backwards",
-          },
-        ),
+    };
+    const popIn = (node: HTMLElement) => {
+      if (done.has(node)) return;
+      done.add(node);
+      node.animate(
+        [
+          { opacity: 0, scale: 0.5 },
+          { opacity: 1, scale: 1.08, offset: 0.6 },
+          { opacity: 1, scale: 1 },
+        ],
+        {
+          duration: 420,
+          delay: 60,
+          easing: "cubic-bezier(0.3, 1.4, 0.5, 1)",
+          fill: "backwards",
+        },
       );
-    }
+    };
+    const run = () => {
+      const nodes = items
+        ? el.querySelectorAll<HTMLElement>(items)
+        : (el.children as HTMLCollectionOf<HTMLElement>);
+      for (const node of Array.from(nodes)) {
+        if (node instanceof HTMLElement) slide(node);
+      }
+      if (pop) el.querySelectorAll<HTMLElement>(pop).forEach(popIn);
+    };
+    run();
+    // What arrives a moment later (a screen loaded the first time it's
+    // shown, data that comes in) comes in too, instead of just appearing
+    const watch = new MutationObserver(run);
+    watch.observe(el, { childList: true, subtree: true });
+    const stop = window.setTimeout(() => watch.disconnect(), 700);
+    return () => {
+      window.clearTimeout(stop);
+      watch.disconnect();
+    };
   }, [view, depth, items, pop]);
   return ref;
 }

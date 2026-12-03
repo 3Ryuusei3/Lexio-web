@@ -98,9 +98,11 @@ export default function BabelNextFloor() {
           : t("babel.ready.waiting", { count: readyCount, total: voters.length })
         : isBoss
           ? `★ ${t("babel.ante.startBoss")}`
-          : fork && eliteNext === true
-            ? `▲ ${t("babel.ante.startElite", { floor: next })}`
-            : `▲ ${t("babel.ante.start", { floor: next })}`}
+          : // (phones: short, it has to fit beside the arrow and the
+            // players)
+            fork && eliteNext === true
+            ? `▲ ${t(isMobile ? "babel.ante.startEliteShort" : "babel.ante.startElite", { floor: next })}`
+            : `▲ ${t(isMobile ? "babel.ante.startShort" : "babel.ante.start", { floor: next })}`}
     </button>
   ) : readyCheck ? (
     <button

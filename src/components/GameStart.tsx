@@ -108,9 +108,8 @@ export default function GameStart() {
       ? "multi"
       : "single";
 
-  // Mobile: the ranking is its own view (opened with a button, "Volver" to
-  // come back) instead of a modal
-  const [mobileView, setMobileView] = useState<"play" | "ranking">("play");
+  // Phones, in a mode's menu: "jugar" and its ranking as two tabs
+  const [menuTab, setMenuTab] = useState<"play" | "ranking">("play");
   // Home in two steps: first the mode, then its menu
   const [homeStep, setHomeStep] = useState<"modes" | "menu">(() =>
     modePickedThisSession || players === "multi" ? "menu" : "modes",
@@ -412,6 +411,7 @@ export default function GameStart() {
   const openMenu = () => {
     modePickedThisSession = true;
     setHomeStep("menu");
+    setMenuTab("play");
     setRankingTabDifficulty(null);
   };
   const pickMode = (next: GameModeId) => {
@@ -433,7 +433,11 @@ export default function GameStart() {
     handleGameModeChange(next);
     openMenu();
   };
+  // Joining from the mode picker: "atrás" goes back there (from a mode's
+  // menu: back to that menu)
+  const [joinFromModes, setJoinFromModes] = useState(false);
   const pickJoin = () => {
+    setJoinFromModes(true);
     handleModeChange("join");
     openMenu();
   };
@@ -465,13 +469,11 @@ export default function GameStart() {
 
   const rankingPanel = (
     <>
-      {/* Mobile only: on desktop the ranking follows the selected difficulty */}
-      {isMobileUa && (
+      {/* Mobile only: on desktop the ranking follows the selected difficulty
+          (the daily challenge is a mode of its own, with a single ranking) */}
+      {isMobileUa && !isDailyChallengeSelected && (
         <SegmentedTabs
-          tabs={(gameMode === "babel"
-            ? (["easy", "medium", "hard"] as Difficulty[])
-            : (["easy", "medium", "hard", "daily"] as Difficulty[])
-          ).map((d) => ({
+          tabs={(["easy", "medium", "hard"] as Difficulty[]).map((d) => ({
             key: d,
             label: t(`difficulties.${d}`),
             // Same colors as the difficulty buttons
@@ -531,7 +533,9 @@ export default function GameStart() {
     </button>
   );
 
-  const showForm = !isMobileUa || mobileView === "play";
+  // Phones: a mode's ranking tab (joining has no ranking)
+  const rankingTab =
+    isMobileUa && homeStep === "menu" && !joinMode && menuTab === "ranking";
   // Joining a room: in the modes step and in the menus of modes with rooms
   const joinButton = !joinMode &&
     !(welcome && homeStep === "modes") &&
@@ -539,9 +543,13 @@ export default function GameStart() {
       <button
         type="button"
         className="btn btn--sm btn--ghost home-join"
-        onClick={() =>
-          homeStep === "modes" ? pickJoin() : handleModeChange("join")
-        }
+        onClick={() => {
+          if (homeStep === "modes") pickJoin();
+          else {
+            setJoinFromModes(false);
+            handleModeChange("join");
+          }
+        }}
       >
         {t("home.joinRoom")}
       </button>
@@ -561,21 +569,24 @@ export default function GameStart() {
   // Each view of the home comes in like the BABEL screens: from the right
   // going in (a mode, joining, "Mi usuario", the ranking), from the left
   // coming back; the mode's badge pops
-  const homeView = !showForm
-    ? "ranking"
-    : userOpen
+  // (a mode's ranking tab is one more option of its menu, like solo / sala:
+  // only what's under the options changes, the screen doesn't come in again)
+  const homeView = userOpen
       ? "user"
       : homeStep === "modes"
         ? "modes"
         : joinMode
           ? "join"
           : `menu-${gameMode}`;
-  const homeDepth = { modes: 0, user: 1, join: 2, ranking: 2 }[homeView] ?? 1;
+  const homeDepth = { modes: 0, user: 1, join: 2 }[homeView] ?? 1;
   const homeRef = useSlideIn<HTMLDivElement>(homeView, homeDepth, {
     items:
       ".home__container > :not(.mode-picker, .home-welcome), .mode-picker__title, .mode-picker .mode-tile, .home-welcome > *, .ranking--lg, .mobile-ranking-view > *",
     pop: ".mode-head__badge",
   });
+  // (joining from the mode picker: the game, not the last mode)
+  const howToMode =
+    homeStep === "modes" || (joinMode && joinFromModes) ? "lexio" : gameMode;
   const howToButton = (
     <button
       type="button"
@@ -583,7 +594,7 @@ export default function GameStart() {
       onClick={() => setHowToPlayModal(true)}
     >
       {/* The mode picker: the game; a mode's menu: that mode */}
-      {t(`gameStart.howToPlayIn.${homeStep === "modes" ? "lexio" : gameMode}`)}
+      {t(`gameStart.howToPlayIn.${howToMode}`)}
     </button>
   );
   const installButton = showInstall && (
@@ -600,7 +611,6 @@ export default function GameStart() {
     <>
       <div className="game__container game__container--home f-jc-c pos-rel">
         <div className="h-section gap-lg" ref={homeRef}>
-          {showForm && (
             <div
               className={`home__container ${onModes && !userSplit ? "home__container--modes" : ""} ${
                 userOpen ? "home__container--user" : ""
@@ -641,19 +651,45 @@ export default function GameStart() {
                   <ModeHeader
                     mode={gameMode}
                     onBack={
-                      joinMode ? () => handleModeChange("single") : backToModes
+                      joinMode && !joinFromModes
+                        ? () => handleModeChange("single")
+                        : () => {
+                            setJoinFromModes(false);
+                            backToModes();
+                          }
                     }
                     joining={joinMode}
                   />
-                  {/* Alone or a room (modes with rooms); joining has its button */}
-                  {ROOM_MODES.includes(gameMode) && !joinMode && (
-                    <PlayersSelector
-                      mode={startMode}
-                      onModeChange={handleModeChange}
-                      onDifficultyChange={handleDifficultyChange}
-                      enableJoin={false}
-                    />
-                  )}
+                  {/* Alone or a room (modes with rooms; joining has its button);
+                      phones: the mode's ranking as one more option */}
+                  {!joinMode &&
+                    (ROOM_MODES.includes(gameMode) || isMobileUa) && (
+                      <PlayersSelector
+                        mode={startMode}
+                        onModeChange={(m) => {
+                          setMenuTab("play");
+                          handleModeChange(m);
+                        }}
+                        onDifficultyChange={handleDifficultyChange}
+                        enableMulti={ROOM_MODES.includes(gameMode)}
+                        enableJoin={false}
+                        ranking={
+                          isMobileUa
+                            ? {
+                                active: menuTab === "ranking",
+                                onSelect: () => setMenuTab("ranking"),
+                              }
+                            : undefined
+                        }
+                      />
+                    )}
+                  {rankingTab ? (
+                    <div className="score__container--box dark w100 mobile-ranking">
+                      {rankingPanel}
+                      {retryNote}
+                    </div>
+                  ) : (
+                  <>
                   {/* Each mode's options, stacked in the same space: the box keeps
                   the tallest one's height, so it doesn't jump when switching */}
                   <div
@@ -782,13 +818,16 @@ export default function GameStart() {
                       {t(`home.explain.${gameMode}`)}
                     </p>
                   )}
+                  </>
+                  )}
                 </>
               )}
               {/* Modes with rooms: joining one is always at hand (phones:
                   its own row; desktop: next to "cómo jugar", under "empezar") */}
               {/* (the mode picker with a player and "Mi usuario" have them
                   in their own places) */}
-              {!userRow && !userOpen && (
+              {/* (not over a mode's ranking tab) */}
+              {!userRow && !userOpen && !rankingTab && (
                 <>
                   {isMobileUa && joinButton}
                   <div className="h-section gap-xs f-jc-c secondary-actions">
@@ -798,17 +837,8 @@ export default function GameStart() {
                     {isMobileUa && (
                       <span className="secondary-actions__break" />
                     )}
-                    {/* Inside a mode only: the mode picker has no ranking of its own */}
-                    {isMobileUa && !onModes && (
-                      <button
-                        type="button"
-                        className="btn btn--sm btn--ghost"
-                        onClick={() => setMobileView("ranking")}
-                      >
-                        {t("common.ranking")}
-                      </button>
-                    )}
-                    {installButton}
+                    {/* "Descargar": only on the home (the mode picker) */}
+                    {homeStep === "modes" && installButton}
                   </div>
                 </>
               )}
@@ -816,31 +846,14 @@ export default function GameStart() {
                 <div className="start-actions">{startButton}</div>
               )}
             </div>
-          )}
-          {userSplit && showForm && (
+          {userSplit && (
             <div className="home__container home__container--notices">
               <Suspense fallback={null}>
                 <UserNoticesBox />
               </Suspense>
             </div>
           )}
-          {isMobileUa
-            ? mobileView === "ranking" && (
-                <div className="v-section gap-md w100 mobile-ranking-view">
-                  <div className="score__container--box dark w100 mobile-ranking">
-                    {rankingPanel}
-                  </div>
-                  {retryNote}
-                  <button
-                    type="button"
-                    className="btn btn--sm btn--ghost mx-auto"
-                    onClick={() => setMobileView("play")}
-                  >
-                    {t("common.back")}
-                  </button>
-                </div>
-              )
-            : !onModes && (
+          {!isMobileUa && !onModes && (
                 <div className="ranking ranking--lg v-section gap-md top-scores">
                   <div className="score__container--box dark">
                     {rankingPanel}
@@ -857,7 +870,7 @@ export default function GameStart() {
         </div>
       </div>
       {/* Mobile: outside the panel, stuck to the bottom of the screen */}
-      {isMobileUa && !onModes && mobileView === "play" && (
+      {isMobileUa && !onModes && (
         <div className="screen-actions">{startButton}</div>
       )}
       <InstallModal isOpen={installOpen} setOpen={setInstallOpen} />
@@ -889,7 +902,7 @@ export default function GameStart() {
           <HowToPlayModal
             isOpen={howToPlayModal}
             setHowToPlayModal={setHowToPlayModal}
-            mode={homeStep === "modes" ? "lexio" : gameMode}
+            mode={howToMode}
           />
         </Suspense>
       )}

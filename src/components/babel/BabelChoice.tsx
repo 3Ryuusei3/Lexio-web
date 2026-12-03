@@ -63,7 +63,6 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
   useRoomRealtimeStore((s) => s.players);
   useRoomRealtimeStore((s) => s.online);
   const voters = multi ? roomVoters() : [];
-  const voteCount = Object.keys(votes).length;
   const everyoneVoted =
     voters.length > 0 && voters.every((p) => votes[String(p.id)]);
   const canClose = multi && canSteer() && (everyoneVoted || now >= voteEndsAt);
@@ -124,14 +123,13 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
       className="btn babel-choice__confirm"
       onClick={() => sendBabelAction({ type: "closeVote" })}
     >
-      {leading
-        ? t("babel.room.confirmCard", { card: name(leading) })
-        : t("babel.room.closeVote")}
+      {/* (short: the most voted card is marked on the table) */}
+      {leading ? t("babel.room.confirmShort") : t("babel.room.closeVote")}
     </button>
   ) : (
+    // (short: the votes are on the cards)
     <button type="button" className="btn babel-choice__confirm" disabled>
-      {t("babel.room.votesOf", { count: voteCount, total: voters.length })}
-      {myVote ? ` · ${t("babel.room.votedFor", { card: name(myVote) })}` : ""}
+      {myVote ? t("babel.room.votedShort") : t("babel.room.voteShort")}
     </button>
   );
 

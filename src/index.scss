@@ -10340,3 +10340,139 @@ html:not(.mobile) .friend-list--grid {
     height: 100%;
   }
 }
+
+// Phones: long numbers in a tile shrink so they keep inside it
+// ("11.264", "25:28", "10/10")
+html.mobile .stat-box h3 {
+  &[data-len="5"] {
+    zoom: 0.86;
+  }
+  &[data-len="6"] {
+    zoom: 0.76;
+  }
+  &[data-len="7"],
+  &[data-len="8"] {
+    zoom: 0.66;
+  }
+}
+
+// Desktop: the round's burst takes the place of the ribbon / the
+// challenges' chips on the box's edge (they hide while it shows), so it
+// covers nothing else
+html:not(.mobile) {
+  .round-burst {
+    top: calc(100% + 0.875rem);
+  }
+  body:has(.round-burst) {
+    .warning-message--default,
+    .mechanic-chips {
+      visibility: hidden;
+    }
+  }
+}
+
+// Phones held sideways: a notice over everything until the phone turns
+// (the game is played upright; tablets are taller and keep playing)
+.rotate-notice {
+  display: none;
+}
+@media (orientation: landscape) and (max-height: 520px) and (pointer: coarse) {
+  .rotate-notice {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 1.5rem;
+    text-align: center;
+    background: var(--clr-bg-primary);
+  }
+  html .rotate-notice .rotate-notice__phone {
+    // (px: the root size is scaled for an upright phone)
+    width: 72px;
+    height: 72px;
+    fill: var(--clr-accent-primary);
+    stroke: var(--clr-ink);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    animation: rotate-notice-turn 2.4s ease-in-out infinite;
+  }
+  html .rotate-notice .rotate-notice__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 30px;
+    color: var(--clr-cream);
+    text-shadow: 0 2px 0 var(--clr-ink);
+  }
+  html .rotate-notice .rotate-notice__desc {
+    max-width: 440px;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 17px;
+    color: var(--clr-text-secondary);
+  }
+  // (nothing behind it scrolls)
+  html:has(.rotate-notice) body {
+    overflow: hidden;
+  }
+}
+@keyframes rotate-notice-turn {
+  0%,
+  20% {
+    rotate: -90deg;
+  }
+  55%,
+  100% {
+    rotate: 0deg;
+  }
+}
+
+// Daily challenge: its difficulty as a pill in that difficulty's colour
+// (like the difficulty buttons); loading: a plain dashed pill
+.daily-info-panel__level {
+  display: inline-block;
+  margin-top: 0.25rem;
+  padding: 0.25rem 1rem 0.3125rem;
+  font-weight: 400;
+  color: var(--clr-muted);
+  text-shadow: none;
+  border: var(--ink-w) dashed var(--clr-border-primary);
+  border-radius: 999px;
+
+  .is-easy > &,
+  .is-medium > &,
+  .is-hard > & {
+    color: var(--clr-ink);
+    border-style: solid;
+    border-color: var(--clr-ink);
+    box-shadow: 0 0.1875rem 0 var(--clr-ink);
+  }
+  .is-easy > & {
+    background: var(--clr-win);
+  }
+  .is-medium > & {
+    background: var(--clr-accent-primary);
+  }
+  .is-hard > & {
+    background: var(--clr-lose);
+  }
+}
+// Desktop: the difficulty's cell takes its colour too
+html:not(.mobile) .daily-info-panel .babel-next-panel__cell.is-difficulty {
+  &.is-easy {
+    border-color: var(--clr-win);
+    background: color-mix(in srgb, var(--clr-win) 14%, var(--clr-dark));
+  }
+  &.is-medium {
+    border-color: var(--clr-accent-primary);
+    background: color-mix(in srgb, var(--clr-accent-primary) 14%, var(--clr-dark));
+  }
+  &.is-hard {
+    border-color: var(--clr-lose);
+    background: color-mix(in srgb, var(--clr-lose) 14%, var(--clr-dark));
+  }
+}

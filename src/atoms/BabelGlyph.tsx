@@ -471,6 +471,9 @@ SHAPES.bonusCoins = SHAPES.piggyBank;
 SHAPES.bonusTiles = SHAPES.tileX2;
 SHAPES.bonusCarry = SHAPES.inheritance;
 SHAPES.bonusClimb = SHAPES.climber;
+// The event's floors, in a floor's points
+SHAPES.hotFloor = SHAPES.evHotFloor;
+SHAPES.bonusFloor = SHAPES.evGolden;
 
 /**
  * Card drawings that can also be a clan's emblem: every shape (not the text

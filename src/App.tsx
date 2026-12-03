@@ -2,6 +2,7 @@ import { useLayoutEffect } from "react";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 
 import GamePage from "./components/GamePage";
+import RotateNotice from "./atoms/RotateNotice";
 import { shouldUseFluidScale } from "./hooks/fluidScale";
 import useMobileLayout from "./hooks/useMobileLayout";
 
@@ -33,6 +34,7 @@ function App() {
   return (
     <Router>
       <BodyLayoutClassSync />
+      <RotateNotice />
       <Routes>
         {/* One route for the whole game ("/" = start screen, "/game" while
             playing): changing the address doesn't remount the game */}

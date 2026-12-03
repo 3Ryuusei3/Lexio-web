@@ -92,9 +92,12 @@ export default function DailyChallengeInfo({ challenge }: Props) {
         }`}
       >
         <small>{t("dailyChallenge.info.difficulty")}</small>
-        {challenge
-          ? t(`difficulties.${challenge.difficulty}`)
-          : t("dailyChallenge.info.loading")}
+        {/* In its colour, like its button (estándar, difícil, experto) */}
+        <b className="daily-info-panel__level">
+          {challenge
+            ? t(`difficulties.${challenge.difficulty}`)
+            : t("dailyChallenge.info.loading")}
+        </b>
       </span>
       <dl className="babel-next-panel__grid daily-info-panel__grid">
         {cells.map((c) => (

@@ -16,7 +16,14 @@ interface PlayersSelectorProps {
   /** "Unirse" as a tab (the home has its own button for it) */
   enableJoin?: boolean;
   onDifficultyChange: (difficulty: Difficulty) => void;
+  /** Phones: the mode's ranking as one more option (on the right) */
+  ranking?: { active: boolean; onSelect: () => void };
 }
+
+// A podium, drawn like the other icons (a mask in the text colour)
+const PODIUM_ICON = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9 6h6v15H9zM2 11h6v10H2zM16 14h6v7h-6z"/></svg>',
+)}`;
 
 export default function PlayersSelector({
   mode,
@@ -24,9 +31,12 @@ export default function PlayersSelector({
   enableMulti = true,
   enableJoin = true,
   onDifficultyChange,
+  ranking,
 }: PlayersSelectorProps) {
   const { t } = useTranslation();
 
+  // (the ranking shown: none of the ways to play is selected)
+  const on = (m: StartMode) => mode === m && !ranking?.active;
   const select = (next: StartMode) => {
     onModeChange(next);
     // Rooms can't use the daily challenge
@@ -49,7 +59,7 @@ export default function PlayersSelector({
     <div className="h-section gap-xs f-jc-c pos-rel w-fit mx-auto players-selector">
       <button
         type="button"
-        className={`btn ${mode === "single" ? "selected" : ""} btn--xs`}
+        className={`btn ${on("single") ? "selected" : ""} btn--xs`}
         onClick={() => select("single")}
       >
         {icon(userIcon)}
@@ -59,7 +69,7 @@ export default function PlayersSelector({
         <>
           <button
             type="button"
-            className={`btn ${mode === "multi" ? "selected" : ""} btn--xs`}
+            className={`btn ${on("multi") ? "selected" : ""} btn--xs`}
             onClick={() => select("multi")}
           >
             {icon(usersIcon)}
@@ -70,7 +80,7 @@ export default function PlayersSelector({
           {enableJoin && (
             <button
               type="button"
-              className={`btn ${mode === "join" ? "selected" : ""} btn--xs`}
+              className={`btn ${on("join") ? "selected" : ""} btn--xs`}
               onClick={() => select("join")}
             >
               {icon(userPlusIcon)}
@@ -78,6 +88,16 @@ export default function PlayersSelector({
             </button>
           )}
         </>
+      )}
+      {ranking && (
+        <button
+          type="button"
+          className={`btn ${ranking.active ? "selected" : ""} btn--xs`}
+          onClick={ranking.onSelect}
+        >
+          {icon(PODIUM_ICON)}
+          <span className="players-selector__label">{t("common.ranking")}</span>
+        </button>
       )}
     </div>
   );

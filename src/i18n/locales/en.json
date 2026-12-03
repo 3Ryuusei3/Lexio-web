@@ -1054,7 +1054,7 @@
       "auto": "AUTOMATIC",
       "passiveNote": "ADVANTAGES AND PACTS WORK BY THEMSELVES",
       "voteTitle": "VOTE FOR A CARD",
-      "closeVote": "PICK THE MOST VOTED NOW",
+      "closeVote": "PICK THE MOST VOTED",
       "votesSoFar_zero": "WAITING FOR VOTES…",
       "votesSoFar_one": "{{count}} VOTE · WAITING FOR THE REST…",
       "votesSoFar_other": "{{count}} VOTES · WAITING FOR THE REST…",
@@ -1066,7 +1066,10 @@
       "players": "PLAYERS ({{n}})",
       "confirmCard": "CONFIRM {{card}}",
       "votesOf": "{{count}} OF {{total}} VOTES",
-      "eventVoteHint": "TAP THE ONE YOU'D PICK: {{name}} SEES YOUR VOTES AND DECIDES"
+      "eventVoteHint": "TAP THE ONE YOU'D PICK: {{name}} SEES YOUR VOTES AND DECIDES",
+      "votedShort": "✓ VOTED",
+      "voteShort": "TAP A CARD",
+      "confirmShort": "CONFIRM"
     },
     "owned": {
       "advantages": "ADVANTAGES",
@@ -1221,7 +1224,9 @@
       "startBoss": "FACE THE BOSS",
       "toChoice": "PICK A CARD",
       "umbrella": "UMBRELLA: NO CHALLENGES",
-      "startElite": "START FLOOR {{floor}} ELITE"
+      "startElite": "START FLOOR {{floor}} ELITE",
+      "startShort": "FLOOR {{floor}}",
+      "startEliteShort": "ELITE FLOOR {{floor}}"
     },
     "score": {
       "title": "FLOOR POINTS AND COINS",
@@ -1281,12 +1286,12 @@
       "now": "NOW",
       "ok": "GOT IT",
       "rules": {
-        "cooldown": "YOU CAN ONLY SEND ONE WORD EVERY {{s}} S",
-        "blackout": "EVERY {{s}} S ALL LETTERS GO DARK FOR {{d}} S",
-        "shuffle": "THE LETTERS SHUFFLE EVERY {{s}} S",
-        "thief": "EVERY {{s}} S IT COVERS AGAIN A WORD YOU HAD FOUND",
+        "cooldown": "YOU CAN ONLY SEND ONE WORD EVERY {{s}} S",
+        "blackout": "EVERY {{s}} S ALL LETTERS GO DARK FOR {{d}} S",
+        "shuffle": "THE LETTERS SHUFFLE EVERY {{s}} S",
+        "thief": "EVERY {{s}} S IT COVERS AGAIN A WORD YOU HAD FOUND",
         "fog": "YOU DON'T SEE HOW MANY LETTERS EACH WORD HAS",
-        "heal": "EVERY WORD YOU MISS OR REPEAT HEALS IT {{p}} %"
+        "heal": "EVERY WORD YOU MISS OR REPEAT HEALS IT {{p}} %"
       }
     },
     "climbAgain": "SURE? AGAIN",
@@ -1362,7 +1367,8 @@
     "explainRoom": {
       "infinite": "YOU ALL SEARCH THE SAME BOARD AND SCORE FOR THE GROUP. MISS THE GOAL AND THE GAME IS OVER.",
       "babel": "YOU CLIMB THE TOWER TOGETHER: CARDS ARE VOTED, COINS ARE SHARED AND THE CAPTAIN USES THE POWERS."
-    }
+    },
+    "tabPlay": "PLAY"
   },
   "stats": {
     "title": "YOUR STATS",
@@ -1665,5 +1671,9 @@
     "pickModeFor": "{{name}} CLAN ROOM: PICK THE MODE",
     "copyLink": "COPY LINK",
     "inviteTitle": "INVITE TO {{name}}"
+  },
+  "rotate": {
+    "title": "TURN YOUR PHONE",
+    "desc": "LEXIO IS PLAYED UPRIGHT: THAT WAY THE LETTERS AND THE KEYBOARD FIT"
   }
 }
