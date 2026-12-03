@@ -4110,3 +4110,15 @@ html .fiesta-turn-notice .fiesta-turn-notice__desc {
     rotate: 90deg;
   }
 }
+
+// FIESTA's settings: the title as a red ribbon with ink letters (like the
+// room's settings window); phones: the sections' tabs smaller
+.screen-ribbon.fiesta-home-options__title {
+  margin: 0 auto;
+  color: var(--clr-ink);
+  font-size: 1.25rem;
+}
+.mobile .fiesta-settings .babel-panel > h2.babel-panel__label {
+  padding: 0 0.5rem;
+  font-size: 0.6875rem;
+}

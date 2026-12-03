@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { isMobileUserAgent } from "../utils/mobileUserAgent";
+import { useIsStage } from "../store/useStageStore";
 
 /** Narrow windows (e.g. a resized desktop browser) also get the mobile layout */
 const NARROW_QUERY = "(max-width: 767px)";
@@ -28,5 +29,7 @@ export default function useMobileLayout(): boolean {
     return () => query.removeEventListener("change", update);
   }, []);
 
-  return mobile;
+  // FIESTA's main screen: the TV's layout on any screen (see useStageStore)
+  const stage = useIsStage();
+  return mobile && !stage;
 }

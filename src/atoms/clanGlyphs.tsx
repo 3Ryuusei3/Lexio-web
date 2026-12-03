@@ -107,6 +107,13 @@ export const CLAN_SHAPES: Record<string, React.ReactNode> = {
     <path {...fill} d="M12.6 20.4c.3-2.4 2.3-3.9 5.4-3.6-.4 2.6-2.5 3.9-5.4 3.6z" />
   </>
   ),
+  // FIESTA's party popper (the mode's icon): four rays out of its mouth
+  popper: (
+    <>
+      <path {...st(2.4)} fill="currentColor" d="M2.6 21.4 6.4 11.4l6.2 6.2z" />
+      <path {...st(3)} d="M16.4 14.8l4 .3M15.5 10.9l3.5-2M12.6 8.2l1.7-3.6M8.7 7.7l-.7-3.9" />
+    </>
+  ),
 };
 
 /** The first eight (clans made before keep theirs; "shield" is the default) */

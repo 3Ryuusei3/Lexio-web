@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 
 import GamePage from "./components/GamePage";
 import RotateNotice from "./atoms/RotateNotice";
+import StageTurnNotice from "./components/fiesta/StageTurnNotice";
 import { shouldUseFluidScale } from "./hooks/fluidScale";
 import useMobileLayout from "./hooks/useMobileLayout";
 import { useIsStage } from "./store/useStageStore";
@@ -42,6 +43,7 @@ function App() {
     <Router>
       <BodyLayoutClassSync />
       <RotateNotice />
+      <StageTurnNotice />
       <Routes>
         {FiestaLab && (
           <Route

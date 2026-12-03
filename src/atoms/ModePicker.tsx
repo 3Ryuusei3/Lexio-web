@@ -29,17 +29,15 @@ export const MODE_SYMBOL: Partial<Record<GameModeId, React.ReactNode>> = {
       <path {...stroke} fill="currentColor" d="M12 4 21 19.5H3z" />
     </svg>
   ),
+  // A party popper: four rays fanning out of its mouth (like the daily
+  // sun's)
   fiesta: (
     <svg viewBox="0 0 24 24" className="mode-icon">
+      <path {...stroke} strokeWidth={2.4} fill="currentColor" d="M2.6 21.4 6.4 11.4l6.2 6.2z" />
       <path
         {...stroke}
-        strokeWidth={2.6}
-        fill="currentColor"
-        d="M3.6 20.4 8.4 9l6.6 6.6z"
-      />
-      <path
-        {...stroke}
-        d="M14.2 3.4v2.6M18.4 9.6h2.4M16.8 6.6l1.8-1.8M11.6 7.4l.9-.9M17.2 13.8l.9.9"
+        strokeWidth={3}
+        d="M16.4 14.8l4 .3M15.5 10.9l3.5-2M12.6 8.2l1.7-3.6M8.7 7.7l-.7-3.9"
       />
     </svg>
   ),

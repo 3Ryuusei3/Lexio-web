@@ -623,11 +623,15 @@ export default function GameStart() {
         ? "modes"
         : joinMode && !(ROOM_ONLY.includes(gameMode) && !joinFromModes)
           ? "join"
-          : `menu-${gameMode}`;
-  const homeDepth = { modes: 0, user: 1, join: 2 }[homeView] ?? 1;
+          : // (FIESTA on phones, second step: one more screen, its boxes
+            // slide in like a mode's menu)
+            fiestaStep === 2 && isMobileUa && ROOM_ONLY.includes(gameMode) && !joinMode
+            ? "fiesta-step2"
+            : `menu-${gameMode}`;
+  const homeDepth = { modes: 0, user: 1, "fiesta-step2": 1.5, join: 2 }[homeView] ?? 1;
   const homeRef = useSlideIn<HTMLDivElement>(homeView, homeDepth, {
     items:
-      ".home__container > :not(.mode-picker, .home-welcome), .mode-picker__title, .mode-picker .mode-tile, .home-welcome > *, .ranking--lg, .mobile-ranking-view > *",
+      ".home__container > :not(.mode-picker, .home-welcome), .mode-picker__title, .mode-picker .mode-tile, .home-welcome > *, .ranking--lg, .mobile-ranking-view > *, .fiesta-settings > *",
     pop: ".mode-head__badge",
   });
   // (joining from the mode picker: the game, not the last mode)
@@ -940,7 +944,7 @@ export default function GameStart() {
           {!isMobileUa && !onModes && ROOM_ONLY.includes(gameMode) && !joinMode && (
             <div className="ranking ranking--lg v-section gap-md top-scores fiesta-home-options">
               <div className="score__container--box dark">
-                <h3 className="fiesta-home-options__title">{t("fiesta.room.settingsTitle")}</h3>
+                <h3 className="screen-ribbon screen-ribbon--pink fiesta-home-options__title">{t("fiesta.room.settingsTitle")}</h3>
                 <FiestaOptions className="fiesta-settings--stack" />
               </div>
             </div>

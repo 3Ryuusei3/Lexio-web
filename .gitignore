@@ -23,3 +23,17 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local word/level generation scripts (not part of the app)
+src/scripts/findCandidateWords.cjs
+src/scripts/generateDailyChallengesLexio.cjs
+src/scripts/generateEasyCombinationsEs.cjs
+src/scripts/generateLevels.cjs
+src/scripts/generated-candidate-words.json
+src/scripts/generated-daily-challenges-lexio.json
+src/scripts/generated-daily-challenges-lexio.sql
+src/scripts/generated-easy-combinations-es.json
+src/scripts/generated-levels.json
+src/scripts/generated-levels_1.json
+src/scripts/levels.json
+src/scripts/woting-poll3.json

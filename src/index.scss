@@ -102,7 +102,11 @@ html.fluid-scale {
 // browser tab, see KeyboardReserve. Safari shrinks vh / dvh while the
 // keyboard is open, and everything sized with them shrank with it)
 html.mobile {
-  font-size: clamp(13px, min(4.1026vw, calc(var(--app-height, 100vh) * 0.024)), 20px);
+  font-size: clamp(
+    13px,
+    min(4.1026vw, calc(var(--app-height, 100vh) * 0.024)),
+    20px
+  );
 }
 
 * {
@@ -618,7 +622,6 @@ main {
 .pos-rel {
   position: relative;
 }
-
 
 .logo-container {
   display: flex;
@@ -1541,7 +1544,6 @@ main {
     }
   }
 
-
   // "···" between the top 10 and this game's own position
   .ranking__row--gap > .ranking__cell {
     grid-column: 1 / -1;
@@ -2414,7 +2416,6 @@ main {
   }
 }
 
-
 // Mobile: segmented control that replaces modals (e.g. play / ranking)
 .segmented-tabs {
   display: flex;
@@ -2548,7 +2549,6 @@ main {
       font-size: 0.9375rem;
     }
   }
-
 }
 
 // Mobile game screen: space where the device keyboard appears. Height is the
@@ -2592,12 +2592,15 @@ main {
 
 // Ranking difficulty tabs: each one in its difficulty's color (same as the
 // difficulty buttons: easy = win, medium = accent, hard = lose, daily = still)
-@each $difficulty, $color in (
-  easy: var(--clr-win),
-  medium: var(--clr-accent-primary),
-  hard: var(--clr-lose),
-  daily: var(--clr-still)
-) {
+@each $difficulty,
+  $color
+    in (
+      easy: var(--clr-win),
+      medium: var(--clr-accent-primary),
+      hard: var(--clr-lose),
+      daily: var(--clr-still)
+    )
+{
   .segmented-tabs__tab--#{$difficulty} {
     color: $color !important;
 
@@ -2995,12 +2998,21 @@ main {
     bottom: 0.125rem;
     font-size: 0.75rem;
   }
+  // (its border in rem: in em it took the tile's big letter size and ate the
+  // circle)
   &__check {
     position: absolute;
     top: -0.5rem;
     right: -0.5rem;
-    width: 1.375rem !important;
-    height: 1.375rem !important;
+    width: 1.25rem !important;
+    height: 1.25rem !important;
+    margin: 0;
+    border-width: 0.1875rem;
+
+    svg {
+      width: 72%;
+      height: 72%;
+    }
   }
   &--sm {
     width: 2.5rem;
@@ -3014,8 +3026,9 @@ main {
     .player-tile__check {
       top: -0.4rem;
       right: -0.4rem;
-      width: 1.125rem !important;
-      height: 1.125rem !important;
+      width: 1.0625rem !important;
+      height: 1.0625rem !important;
+      border-width: 0.15625rem;
     }
   }
 }
@@ -4560,7 +4573,7 @@ html:not(.mobile) .home__container--user .clan-picker--emblems {
   vertical-align: -0.12em;
   color: var(--clr-ink);
   background-color: var(--clr-win);
-  border: 0.15em solid var(--clr-ink);
+  border: 0.065em solid var(--clr-ink);
   border-radius: 50%;
   text-shadow: none;
 
@@ -5110,7 +5123,8 @@ html:not(.mobile) .logo-container--docked {
     display: none;
   }
 }
-html:not(.mobile) main:has(> .logo-container--docked):has(.game__container--home) {
+html:not(.mobile)
+  main:has(> .logo-container--docked):has(.game__container--home) {
   padding-block: 5.5rem 1.5rem;
 
   .game__container--home > .h-section {
@@ -5139,7 +5153,9 @@ html:not(.mobile) .logo-container--docked.is-intro {
 }
 // …then the boxes rise into place with a little bounce, and what's inside
 // them pops in one after another (the corner buttons fade in)
-html:not(.mobile) main:has(> .logo-container--docked.is-intro) .game__container--home {
+html:not(.mobile)
+  main:has(> .logo-container--docked.is-intro)
+  .game__container--home {
   > .h-section > * {
     animation: home-box-in 0.6s cubic-bezier(0.3, 1.35, 0.5, 1) 1.7s both;
   }
@@ -5249,7 +5265,9 @@ main:has(> .logo-container.is-intro) .home-welcome__lead {
 main:has(> .logo-container.is-intro) .home-welcome__option {
   animation-delay: 2.16s !important;
 }
-main:has(> .logo-container.is-intro) .home-welcome__option + .home-welcome__option {
+main:has(> .logo-container.is-intro)
+  .home-welcome__option
+  + .home-welcome__option {
   animation-delay: 2.26s !important;
 }
 @keyframes logo-mobile-dock {
@@ -5505,8 +5523,12 @@ html.booting #root {
   background: var(--clr-accent-primary);
   border-radius: 999px;
 
-  &--babel { background: var(--clr-babel); }
-  &--daily { background: var(--clr-still); }
+  &--babel {
+    background: var(--clr-babel);
+  }
+  &--daily {
+    background: var(--clr-still);
+  }
 }
 .ranking .ranking__row.ranking__row--empty {
   background: transparent;
@@ -6328,7 +6350,11 @@ html:not(.mobile) .game__container:has(> .screen-ribbon) {
     height: 1.125rem;
   }
 }
-html:not(.mobile) .game__container--home .panel-actions .fullscreen-control svg {
+html:not(.mobile)
+  .game__container--home
+  .panel-actions
+  .fullscreen-control
+  svg {
   width: 1.25rem;
   height: 1.25rem;
 }
@@ -6727,7 +6753,9 @@ html.is-round-won body::after {
     background: var(--clr-lose);
   }
 }
-.game-hud:has(.round-timer--urgent) + .game__container .warning-message--default {
+.game-hud:has(.round-timer--urgent)
+  + .game__container
+  .warning-message--default {
   visibility: hidden;
 }
 html:not(.mobile) .round-timer__warning {
@@ -7092,14 +7120,12 @@ html:not(.mobile) .round-timer__warning {
     --tile: min(
       1.875rem,
       (
-          100cqw - (var(--wordlist-columns, 3) - 1) * 0.5rem -
-            var(--wordlist-columns, 3) * 6px -
+          100cqw - (var(--wordlist-columns, 3) - 1) *
+            0.5rem - var(--wordlist-columns, 3) * 6px -
             (var(--sum-letters, 18) - var(--wordlist-columns, 3)) * 1px
-        ) / var(--sum-letters, 18),
-      max(
-        0.6875rem,
-        100cqh / var(--wordlist-rows, 8) - 4px
-      )
+        ) /
+        var(--sum-letters, 18),
+      max(0.6875rem, 100cqh / var(--wordlist-rows, 8) - 4px)
     );
   }
 }
@@ -7558,10 +7584,11 @@ html:not(.mobile) .game__container--home {
     --tile: min(
       1.875rem,
       (
-          100cqw - (var(--wordlist-columns, 3) - 1) * 0.5rem -
-            var(--wordlist-columns, 3) * 6px -
+          100cqw - (var(--wordlist-columns, 3) - 1) *
+            0.5rem - var(--wordlist-columns, 3) * 6px -
             (var(--sum-letters, 18) - var(--wordlist-columns, 3)) * 1px
-        ) / var(--sum-letters, 18),
+        ) /
+        var(--sum-letters, 18),
       100cqh / var(--wordlist-rows, 8) - 4px
     );
   }
@@ -8173,11 +8200,14 @@ html:not(.mobile) .selectedLetter {
 // ===========================================================================
 // Game modes (start screen) and BABEL
 // ===========================================================================
-@each $mode, $color in (
-  infinite: var(--clr-accent-primary),
-  babel: var(--clr-babel),
-  daily: var(--clr-still)
-) {
+@each $mode,
+  $color
+    in (
+      infinite: var(--clr-accent-primary),
+      babel: var(--clr-babel),
+      daily: var(--clr-still)
+    )
+{
   .segmented-tabs__tab--mode-#{$mode} {
     color: $color !important;
 
@@ -8509,7 +8539,9 @@ html:not(.mobile) .daily-info-panel {
 html:not(.mobile) .game__container--home .home__container--modes {
   padding-inline: 4rem;
 }
-html:not(.mobile) .game__container--home:has(.home__container--modes) > .h-section {
+html:not(.mobile)
+  .game__container--home:has(.home__container--modes)
+  > .h-section {
   grid-template-columns: minmax(0, 1fr);
 }
 .home__container--modes .secondary-actions {
@@ -8522,7 +8554,10 @@ html:not(.mobile) .game__container--home:has(.home__container--modes) > .h-secti
   display: none;
 }
 // Desktop home ranking: roomier rows
-html:not(.mobile) .game__container--home .ranking .ranking__row:not(.ranking__row--head) {
+html:not(.mobile)
+  .game__container--home
+  .ranking
+  .ranking__row:not(.ranking__row--head) {
   padding-block: 0.375rem;
 }
 .mode-head__back {
@@ -8794,8 +8829,16 @@ html {
 }
 html:has(.mode-head__badge--infinite),
 html:has(.room-mode--infinite) {
-  --bg-dots: color-mix(in srgb, var(--clr-accent-primary) 42%, var(--clr-bg-primary));
-  background-color: color-mix(in srgb, var(--clr-accent-primary) 7%, var(--clr-bg-primary));
+  --bg-dots: color-mix(
+    in srgb,
+    var(--clr-accent-primary) 42%,
+    var(--clr-bg-primary)
+  );
+  background-color: color-mix(
+    in srgb,
+    var(--clr-accent-primary) 7%,
+    var(--clr-bg-primary)
+  );
 }
 html:has(.mode-head__badge--babel),
 html:has(.room-mode--babel) {
@@ -8867,7 +8910,9 @@ html:not(.mobile) .game__container--home > .h-section {
 }
 // Desktop, a mode's menu: header and options on top; "cómo jugar / unirse"
 // pushed down, right over "empezar", which closes the box at the bottom
-html:not(.mobile) .game__container--home > .h-section:not(:has(.home__container--modes)) {
+html:not(.mobile)
+  .game__container--home
+  > .h-section:not(:has(.home__container--modes)) {
   align-items: stretch;
 
   > .home__container {
@@ -8973,7 +9018,8 @@ html:not(.mobile) .game__container .wordlist:not(.wordlist--names) .letter {
   width: 0.4375rem;
   height: 0.4375rem;
   pointer-events: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff6dc' d='M12 0l2.2 9.8L24 12l-9.8 2.2L12 24l-2.2-9.8L0 12l9.8-2.2z'/%3E%3C/svg%3E") center / contain no-repeat;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff6dc' d='M12 0l2.2 9.8L24 12l-9.8 2.2L12 24l-2.2-9.8L0 12l9.8-2.2z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
   filter: drop-shadow(0 0 0.125rem rgba(255, 246, 220, 0.9));
   opacity: 0;
   animation: podium-glimmer 6.5s ease-in-out infinite;
@@ -9535,7 +9581,11 @@ html:not(.mobile) .user-section__body {
     cursor: pointer;
 
     &:hover {
-      background: color-mix(in srgb, var(--mode-tone) 18%, transparent) !important;
+      background: color-mix(
+        in srgb,
+        var(--mode-tone) 18%,
+        transparent
+      ) !important;
     }
     &--prev {
       left: 0.125rem;
@@ -9923,7 +9973,11 @@ html:not(.mobile) .friend-list--grid {
     --tone: var(--clr-still);
   }
   &.is-read {
-    background: color-mix(in srgb, var(--clr-dark) 70%, var(--clr-bg-secondary));
+    background: color-mix(
+      in srgb,
+      var(--clr-dark) 70%,
+      var(--clr-bg-secondary)
+    );
   }
   // Expired invite: grey (its edge too), still readable
   &.is-expired {
@@ -10057,7 +10111,8 @@ html:not(.mobile) .friend-list--grid {
 
   &--online {
     background: var(--clr-still);
-    box-shadow: 0 0 0.375rem color-mix(in srgb, var(--clr-still) 70%, transparent);
+    box-shadow: 0 0 0.375rem
+      color-mix(in srgb, var(--clr-still) 70%, transparent);
   }
   &--playing {
     background: var(--clr-babel);
@@ -10111,7 +10166,11 @@ html:not(.mobile) .friend-list--grid {
     border-color: var(--clr-accent-primary);
   }
   &.is-on {
-    background: color-mix(in srgb, var(--clr-accent-primary) 14%, var(--clr-dark));
+    background: color-mix(
+      in srgb,
+      var(--clr-accent-primary) 14%,
+      var(--clr-dark)
+    );
     border-color: var(--clr-accent-primary);
   }
   &.is-busy,
@@ -10298,11 +10357,19 @@ html:not(.mobile) .friend-list--grid {
     @include ink-outline-svg(1px);
   }
 }
-.player-tile--icon:not(.icon-ink--ink),
+.player-tile--icon:not(.icon-ink--ink) {
+  @include ink-outline-text(1px);
+}
+// Letter tiles: just the outline, no shadow under it (on a big letter it
+// read as a stray shadow)
 .user-icon--letter[class*="icon-ink--"]:not(.icon-ink--ink),
 .letter-modal__item:not(.icon-ink--ink),
 .clan-picker--emblems:not(.icon-ink--ink) .clan-picker__letter.is-active {
-  @include ink-outline-text(1px);
+  text-shadow:
+    1px 0 0 var(--clr-ink),
+    -1px 0 0 var(--clr-ink),
+    0 1px 0 var(--clr-ink),
+    0 -1px 0 var(--clr-ink);
 }
 // Big tiles: a thicker outline
 .clan-emblem--lg:not(.icon-ink--ink) .babel-glyph,
@@ -10472,7 +10539,11 @@ html:not(.mobile) .daily-info-panel .babel-next-panel__cell.is-difficulty {
   }
   &.is-medium {
     border-color: var(--clr-accent-primary);
-    background: color-mix(in srgb, var(--clr-accent-primary) 14%, var(--clr-dark));
+    background: color-mix(
+      in srgb,
+      var(--clr-accent-primary) 14%,
+      var(--clr-dark)
+    );
   }
   &.is-hard {
     border-color: var(--clr-lose);
@@ -10567,4 +10638,35 @@ html:not(.mobile) .mode-tile.user-tile > .player-tile {
   .player-tile__points {
     font-size: 0.875rem;
   }
+  .player-tile__check {
+    top: -0.5rem;
+    right: -0.5rem;
+    width: 1.5rem !important;
+    height: 1.5rem !important;
+  }
+}
+
+// The letter tile among the drawings: as big as a drawing (it was 1rem on
+// desktop, tiny in its cell), centred
+.clan-picker--tiles .clan-picker__item.clan-picker__letter {
+  display: grid;
+  place-items: center;
+  font-size: 1.5rem;
+}
+html:not(.mobile)
+  .home__container--user
+  .clan-picker--emblems
+  .clan-picker__letter {
+  font-size: 1.375rem;
+}
+// The letters to pick: in the drawing's colour, as on the tile (they are
+// buttons, and every button's ink colour won: dark letters with a dark
+// outline, a stray shadow)
+.letter-modal__item.user-icon {
+  color: var(--icon-ink, var(--clr-ink)) !important;
+}
+
+.clan-picker--emblems .clan-picker__item {
+  width: 100%;
+  min-width: 0;
 }

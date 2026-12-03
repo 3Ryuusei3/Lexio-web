@@ -28,7 +28,7 @@ import ConnectionStatus from "../atoms/ConnectionStatus";
 import { ToastContainer } from "../atoms/Toast";
 
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import GameLogo from "../atoms/GameLogo";
@@ -44,6 +44,7 @@ import { shouldUseFluidScale } from "../hooks/fluidScale";
 import useMobileLayout from "../hooks/useMobileLayout";
 
 import useGameStore from "../store/useGameStore";
+import { enterStage, leaveStage } from "../store/useStageStore";
 import useRoomSync from "../hooks/useRoomSync";
 import { useRoomRealtimeStore } from "../realtime/roomRealtime";
 import {
@@ -120,6 +121,18 @@ const GamePage = () => {
   const fiestaScreen =
     isFiestaRoom && (mode === "game" || mode === "lobby" || mode === "lost");
   const fiestaHost = useGameStore((s) => s.role) === "host";
+  // A room's main screen (FIESTA's host always; INFINITO's and BABEL's when
+  // the host doesn't play) from the moment it's created, the waiting room
+  // too: one stage, the same layout as on a TV, and on phones on its side
+  const roomCodeNow = useGameStore((s) => s.roomCode);
+  const hostPlaysChoice = useGameStore((s) => s.hostPlays);
+  const isMainScreen =
+    fiestaHost && players === "multi" && !!roomCodeNow && (isFiestaRoom || !hostPlaysChoice);
+  useLayoutEffect(() => {
+    if (!isMainScreen) return;
+    enterStage();
+    return leaveStage;
+  }, [isMainScreen]);
   const babelPhase = useBabelStore((s) => s.phase);
   const isBabelRoom = players === "multi" && gameMode === "babel";
   // BABEL between floors: a screen already passed, looked at again (this
