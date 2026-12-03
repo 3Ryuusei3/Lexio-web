@@ -20,6 +20,8 @@ import InviteModal from "../atoms/InviteModal";
 import useGroupName from "../hooks/useGroupName";
 import useBabelStore from "../store/useBabelStore";
 import { prepareBabelRoomRun, resetBabelRun } from "../modes/babel/controller";
+import { resetFiesta } from "../modes/fiesta/controller";
+import { FiestaRoomSettings } from "./fiesta/FiestaRoomOptions";
 
 export default function GameRoom() {
   const { t } = useTranslation();
@@ -39,6 +41,7 @@ export default function GameRoom() {
   const isAccount = useAuthStore((s) => s.status === "account");
   const myUserId = useAuthStore((s) => s.profile?.id);
   const isBabel = gameMode === "babel";
+  const isFiesta = gameMode === "fiesta";
   const captainId = useBabelStore((s) => s.captainId);
 
   // Genera la palabra de la primera ronda (solo host; respeta la dificultad)
@@ -87,6 +90,8 @@ export default function GameRoom() {
     try {
       // BABEL: the shared run starts on floor 1 (its time comes from it)
       if (isBabel) prepareBabelRoomRun();
+      // FIESTA: a fresh party (it starts after the countdown)
+      if (isFiesta) resetFiesta();
       const { gameTime } = useGameStore.getState();
       const { data, error } = await startRound(roomCode, randomWord, gameTime);
 
@@ -292,13 +297,11 @@ export default function GameRoom() {
         </div>
         {/* Ribbon on the panel's top edge: what this screen is */}
         <h1
-          className={`screen-ribbon ${showJoinForm && !isHost ? "" : "screen-ribbon--green"}`}
+          className={`screen-ribbon room-mode-ribbon room-mode--${gameMode}`}
         >
-          {isHost
-            ? t("room.created")
-            : showJoinForm
-              ? t("room.roomTitle", { code: roomCode })
-              : t("room.youAreIn")}
+          {showJoinForm && !isHost
+            ? t("room.roomTitle", { code: roomCode })
+            : t("room.modeTitle", { mode: t(`modes.${gameMode}`, { defaultValue: gameMode.toUpperCase() }) })}
         </h1>
         {isHost ? (
           <div className="room-lobby">
@@ -310,6 +313,7 @@ export default function GameRoom() {
                 {playersPanel}
               </div>
             )}
+            {isFiesta && <FiestaRoomSettings />}
             {startBlock}
           </div>
         ) : showJoinForm ? (

@@ -1,15 +1,21 @@
-import { useLayoutEffect } from "react";
+import { lazy, Suspense, useLayoutEffect } from "react";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 
 import GamePage from "./components/GamePage";
 import RotateNotice from "./atoms/RotateNotice";
 import { shouldUseFluidScale } from "./hooks/fluidScale";
 import useMobileLayout from "./hooks/useMobileLayout";
+import { useIsStage } from "./store/useStageStore";
+
+// Development only: FIESTA's screens without a room (left out of the build)
+const FiestaLab = import.meta.env.DEV ? lazy(() => import("./components/fiesta/lab/FiestaLab")) : null;
 
 function BodyLayoutClassSync() {
-  const isScaled = shouldUseFluidScale();
+  // FIESTA's main screen: one stage scaled to the screen, phones included
+  const isStage = useIsStage();
+  const isScaled = shouldUseFluidScale() || isStage;
   // Phones and narrow windows; updates when the window is resized
-  const isMobile = useMobileLayout();
+  const isMobile = useMobileLayout() && !isStage;
 
   // (before paint; main.tsx already set them for the first one)
   useLayoutEffect(() => {
@@ -21,11 +27,12 @@ function BodyLayoutClassSync() {
     } else if (isScaled) {
       html.classList.add("fluid-scale");
     }
+    if (isStage) html.classList.add("fiesta-stage");
 
     return () => {
-      html.classList.remove("mobile", "fluid-scale");
+      html.classList.remove("mobile", "fluid-scale", "fiesta-stage");
     };
-  }, [isScaled, isMobile]);
+  }, [isScaled, isMobile, isStage]);
 
   return null;
 }
@@ -36,6 +43,16 @@ function App() {
       <BodyLayoutClassSync />
       <RotateNotice />
       <Routes>
+        {FiestaLab && (
+          <Route
+            path="/fiesta-lab"
+            element={
+              <Suspense fallback={null}>
+                <FiestaLab />
+              </Suspense>
+            }
+          />
+        )}
         {/* One route for the whole game ("/" = start screen, "/game" while
             playing): changing the address doesn't remount the game */}
         <Route path="*" element={<GamePage />} />

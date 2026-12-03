@@ -46,7 +46,7 @@ import {
   setElitePath,
 } from "./controller";
 import { sendBabelAction } from "./room";
-import { CARD_BY_ID, computeEffects, isBonusCard } from "./cards";
+import { BONUS_IDS, CARD_BY_ID, computeEffects, isBonusCard } from "./cards";
 import { BONUS_FLOOR_TIME, ELITE_TIME } from "./floors";
 import { floorsPassed } from "./economy";
 
@@ -284,7 +284,9 @@ describe("BABEL alone: extra life and the event", () => {
     const got = useBabelStore.getState().cards.slice(before).map((c) => CARD_BY_ID[c.id]);
     expect(got.map((c) => c.kind)).toEqual(["advantage", "pact"]);
     expect(got[0].rarity).toBe("epic");
-    expect(useBabelStore.getState().coins).toBe(12);
+    // It costs nothing (a pact that gives coins when taken, Hipoteca, adds them)
+    const onPick = got.reduce((n, c) => n + (c.coinsOnPick ?? 0), 0);
+    expect(useBabelStore.getState().coins).toBe(12 + onPick);
     expect(useBabelStore.getState().phase).toBe("next");
     expect(useGameStore.getState().mode).toBe("next");
     startNextFloor();
@@ -413,15 +415,17 @@ describe("BABEL crossroads: elite floors", () => {
       cards: [{ id: "bonusTime", upgraded: false, power: 1 }],
     });
     startNextFloor();
-    useBabelStore.getState().patch({ elite: true });
-    for (let i = 0; i < 30 && !useBabelStore.getState().cards.some((c) => c.power === 2); i++) {
-      useBabelStore.setState({
-        elite: true,
-        cards: [{ id: "bonusTime", upgraded: false, power: 1 }],
-        results: [],
-      });
-      completeFloor(outcome);
-    }
+    // The elite bonus is drawn at random: this time, the one already held
+    // (it was a loop of tries, and once in a while none of them hit it)
+    const at = BONUS_IDS.indexOf("bonusTime");
+    const random = vi.spyOn(Math, "random").mockReturnValue((at + 0.5) / BONUS_IDS.length);
+    useBabelStore.setState({
+      elite: true,
+      cards: [{ id: "bonusTime", upgraded: false, power: 1 }],
+      results: [],
+    });
+    completeFloor(outcome);
+    random.mockRestore();
     const time = useBabelStore.getState().cards.find((c) => c.id === "bonusTime")!;
     expect(time.power).toBe(2);
     expect(computeEffects(useBabelStore.getState().cards).timeBonus).toBe(6);

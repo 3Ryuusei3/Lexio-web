@@ -1,0 +1,156 @@
+/**
+ * FIESTA: a party mode for rooms with a main screen (Jackbox style) made of
+ * short WarioWare-like games (several quick rounds) and longer ones (60–120 s).
+ *
+ * Everything here is plain data: the host's state is sent to every phone
+ * (see ./room), so it must stay serializable.
+ */
+
+/** Which games are played and how they score */
+export type FiestaList = "juntos" | "todos" | "mezcla";
+/** How many games the party has (short and long, mixed) */
+export type FiestaCount = 5 | 10 | 15 | 20;
+export const FIESTA_COUNTS: FiestaCount[] = [5, 10, 15, 20];
+/** How one game is played: as a team (everyone gets its bonus), or each for themselves */
+export type FiestaTeam = "juntos" | "todos";
+
+export type FiestaGameId =
+  // Short (several quick rounds)
+  | "existe"
+  | "intrusa"
+  | "desorden"
+  | "rellena"
+  | "sinLaE"
+  | "correcta"
+  // Long (60–120 s)
+  | "memoriza"
+  | "enOrden"
+  | "bailan"
+  | "patata"
+  | "masLarga"
+  | "tictac"
+  | "mentira"
+  | "compartir"
+  | "pesca";
+
+export type FiestaPhase =
+  | "idle"
+  /** Before every game: a slot machine picks it */
+  | "roulette"
+  /** First time a game shows up: its rules (until everyone is ready) */
+  | "explain"
+  /** The command, slammed on the screen before each game */
+  | "order"
+  | "play"
+  /** A few seconds of reactions after each game (or round) */
+  | "result"
+  /** After each game: its points, player by player (or the group's, BABEL style) */
+  | "score"
+  | "podium";
+
+export interface FiestaPlayer {
+  id: number;
+  name: string;
+  /** Their account, if any: its icon instead of the coloured initial */
+  userId?: string | null;
+}
+
+/** What one player did in a game, as the host judged it */
+export interface PlayerOutcome {
+  /** true: right, false: wrong, null: didn't answer */
+  ok: boolean | null;
+  /** Points the game gives (todos), before the bonuses (see ./scoring);
+   *  after scoring, the total won */
+  points: number;
+  /** 0–1: how early it was done (speed bonus). Left out: from the answer's
+   *  time, in games that reward speed */
+  speed?: number;
+  /** Shown under the player on the result screen ("CASA", "7"…) */
+  label?: string;
+  /** Filled by the host's scoring: where the points came from */
+  parts?: ScoreParts;
+  /** How much they got right (words, fish…); left out: 1 if right */
+  hits?: number;
+  /** How many times they got it wrong; left out: 1 if wrong */
+  misses?: number;
+  /** When they first got something right (ms in the round) */
+  ms?: number;
+}
+
+/** A player's points in a round, piece by piece (the result screen shows
+ *  the bonuses as chips, BABEL style) */
+export interface ScoreParts {
+  base: number;
+  /** For answering early */
+  speed: number;
+  /** Right answers in a row: ×1.1 … ×1.5 */
+  streak: number;
+  /** Final round ×1.5, last game ×2 */
+  round: number;
+  /** Far behind the leader: a little extra */
+  comeback: number;
+  total: number;
+}
+
+export interface GameResult {
+  team: FiestaTeam;
+  /** juntos: the team made it */
+  teamOk: boolean;
+  /** juntos, one-round games: how far the team got to its goal (0–1); half
+   *  way still gives half the team's bonus */
+  progress?: number;
+  players: Record<number, PlayerOutcome>;
+  /** What the TV reveals ("¡EXISTE!", the intruder…), already in i18n keys
+   *  or plain words from the board */
+  revealKey: string;
+  revealWord?: string;
+  /** How the reveal reads: good news (green) or bad (red) */
+  revealTone?: "good" | "bad";
+  /** A sign over the result ("¡SE ACABARON LAS LETRAS!"), an i18n key */
+  endKey?: string;
+}
+
+/** How a team game went: made it, half way, or not */
+export type TeamLevel = "full" | "half" | "none";
+
+/** One game's numbers per player */
+export type PerPlayer = Record<number, number>;
+
+/** A game already played, for the summary at the end */
+export interface PlayedGame {
+  game: FiestaGameId;
+  team: FiestaTeam;
+  rounds: number;
+  /** Rounds the team made it (juntos) / rounds with someone right (todos) */
+  roundsOk: number;
+  /** juntos: how it went, and the bonus each player got for it */
+  level?: TeamLevel;
+  bonus: number;
+  /** Points each one won in it (the team's bonus included) */
+  points: PerPlayer;
+  /** Who helped most, who was quickest, who missed most */
+  hits: PerPlayer;
+  misses: PerPlayer;
+  fastMs: PerPlayer;
+  /** The group's points piece by piece (everyone's, added up) */
+  parts: { base: number; speed: number; extra: number };
+  /** Who scored most in it */
+  best: { id: number; points: number } | null;
+}
+
+/** An answer as the host keeps it */
+export interface Answer {
+  value: unknown;
+  /** ms since the game started (the first right answer gets a bonus) */
+  ms: number;
+}
+
+/** Messages the phones send to the host */
+export type FiestaAction =
+  | { type: "answer"; value: unknown }
+  | { type: "ready" }
+  | { type: "stopRoulette" }
+  /** The player with the remote: «continue», like the main screen's button */
+  | { type: "advance" }
+  /** The player with the remote hands it to someone else */
+  | { type: "passCaptain"; to: number };

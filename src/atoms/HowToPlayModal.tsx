@@ -9,6 +9,7 @@ import {
   LexioInstructions,
 } from "./ModeInstructions";
 import type { GameModeId } from "../modes/types";
+import FiestaInstructions from "../components/fiesta/FiestaInstructions";
 import arrowLeft from "../assets/arrow-left.svg";
 import arrowRight from "../assets/arrow-right.svg";
 import closeIcon from "../assets/close.svg";
@@ -41,6 +42,7 @@ export default function HowToPlayModal({
     infinite: Instructions(),
     babel: BabelInstructions(),
     daily: DailyInstructions(),
+    fiesta: FiestaInstructions(),
   };
   const key = mode in slides ? (mode as keyof typeof slides) : "infinite";
   const instructions = slides[key];

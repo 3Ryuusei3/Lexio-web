@@ -1,0 +1,362 @@
+/**
+ * The party's flow, as pure functions over the shared state: what comes
+ * after each phase, and what each phone action does. The controller (host)
+ * calls them with the clock and the dictionaries; tests call them directly.
+ *
+ * Each game: roulette → rules (first time) → command → rounds (play →
+ * result) → its points (score) → the next game's roulette. The main screen
+ * says when to go on after the roulette, the rules, each round and the
+ * points (no countdowns there). A party can't be lost: it always ends on
+ * the podium.
+ */
+import type { FiestaRunState, FiestaStats, FiestaTally } from "../../store/useFiestaStore";
+import type { GameContext, PlayState } from "./games";
+import { GAMES } from "./registry";
+import { buildPlan, gamesFor, speedAt, startsFaster, teamFor } from "./plan";
+import { isComeback, roundMultiplier, scoreParts, teamBonus, teamLevel } from "./scoring";
+import type { FiestaAction, FiestaCount, FiestaGameId, FiestaList, FiestaPlayer, PlayedGame } from "./types";
+import { pick, type Rng } from "./words";
+
+export const ORDER_MS = 1800;
+/** A round after the first: its banner ("RONDA 2 DE 5") */
+export const ROUND_ORDER_MS = 1500;
+export const ROULETTE_MS = 4500;
+/** The last round's result, before the next game's roulette */
+export const RESULT_MS = 4000;
+/** A round's answers can end it a bit before its time */
+const EARLY_END_MS = 500;
+
+export interface EngineCtx {
+  now: number;
+  rng: Rng;
+  /** Dictionaries (players come from the state) */
+  words: Omit<GameContext, "players" | "rng">;
+}
+
+type S = FiestaRunState;
+
+const timed = (s: S, phase: S["phase"], ms: number, now: number, extra: Partial<S> = {}): S => ({
+  ...s,
+  ...extra,
+  phase,
+  phaseMs: ms,
+  deadline: now + ms,
+  hold: false,
+});
+
+/** A phase that waits for the main screen's «continue» (no countdown) */
+const held = (s: S, phase: S["phase"], now: number, extra: Partial<S> = {}): S => ({
+  ...s,
+  ...extra,
+  phase,
+  phaseMs: 0,
+  deadline: now,
+  hold: true,
+});
+
+const gameCtx = (s: S, ctx: EngineCtx): GameContext => ({
+  ...ctx.words,
+  players: s.players,
+  rng: ctx.rng,
+});
+
+const freshTally = (): FiestaTally => ({ roundsOk: 0, points: {}, hits: {}, misses: {}, fastMs: {}, base: 0, speed: 0 });
+
+/** A new round of the game; null when no round could be built */
+function withRound(s: S, game: FiestaGameId, ctx: EngineCtx): S | null {
+  const round = GAMES[game].create(gameCtx(s, ctx));
+  if (!round) return null;
+  return { ...s, game, round, play: { answers: {} }, result: null };
+}
+
+export function startParty(
+  s: S,
+  opts: { list: FiestaList; count: FiestaCount; players: FiestaPlayer[] },
+  ctx: EngineCtx,
+): S {
+  const plan = buildPlan(opts.count, opts.list, ctx.rng);
+  const scores: Record<number, number> = {};
+  const stats: Record<number, FiestaStats> = {};
+  const streaks: Record<number, number> = {};
+  for (const p of opts.players) {
+    scores[p.id] = 0;
+    stats[p.id] = { right: 0, answered: 0, fastMs: null };
+    streaks[p.id] = 0;
+  }
+  const base: S = {
+    ...s,
+    list: opts.list,
+    count: opts.count,
+    plan,
+    players: opts.players,
+    captain: opts.players[0]?.id ?? null,
+    scores,
+    stats,
+    streaks,
+    seen: [],
+    history: [],
+    tally: freshTally(),
+    gamesPlayed: 0,
+  };
+  return goToGame(base, 0, ctx);
+}
+
+/** Before each game: the roulette lands on it */
+export function goToGame(s: S, index: number, ctx: EngineCtx): S {
+  if (index >= s.plan.length) return timed(s, "podium", 0, ctx.now);
+  // Who stops it: the last one (points), or anyone (together)
+  const ranked = [...s.players].sort((a, b) => (s.scores[a.id] ?? 0) - (s.scores[b.id] ?? 0));
+  const picker =
+    s.list === "juntos" ? (s.players.length ? pick(s.players, ctx.rng).id : null) : (ranked[0]?.id ?? null);
+  return timed(s, "roulette", ROULETTE_MS, ctx.now, {
+    index,
+    game: null,
+    round: null,
+    result: null,
+    speed: speedAt(s.plan.length, index),
+    faster: startsFaster(s.plan.length, index),
+    roulette: { options: gamesFor(s.list), pick: s.plan[index], picker, stopped: false },
+  });
+}
+
+/** After the roulette: the game's rules (first time) or its command */
+function startGame(s: S, ctx: EngineCtx): S {
+  const game = s.roulette!.pick;
+  const next = withRound(s, game, ctx);
+  // No round for this game (tiny dictionary): the next one
+  if (!next) return goToGame(s, s.index + 1, ctx);
+  const base: Partial<S> = {
+    team: teamFor(game, s.list),
+    roundNo: 1,
+    rounds: GAMES[game].rounds,
+    ready: [],
+    tally: freshTally(),
+  };
+  if (!s.seen.includes(game)) {
+    return held(next, "explain", ctx.now, { ...base, seen: [...s.seen, game] });
+  }
+  return timed(next, "order", ORDER_MS, ctx.now, base);
+}
+
+function startPlay(s: S, ctx: EngineCtx): S {
+  const def = GAMES[s.game!];
+  const play = def.initState?.(s.round, s.players, ctx.rng) ?? { answers: {} };
+  return timed(s, "play", def.playMs(s.round, s.speed), ctx.now, { play });
+}
+
+/** A new play state: the clock loses what it cut, and everything in can end
+ *  the round early */
+function withPlay(s: S, play: PlayState, ctx: EngineCtx): S {
+  const def = GAMES[s.game!];
+  const cut = (play.cutMs ?? 0) - (s.play.cutMs ?? 0);
+  const next = { ...s, play, deadline: s.deadline - Math.max(0, cut) };
+  if (def.done(s.round, play, s.players)) next.deadline = Math.min(next.deadline, ctx.now + EARLY_END_MS);
+  return next;
+}
+
+/** Games with their own timers (the potato…): what changed this tick */
+function playTick(s: S, ctx: EngineCtx): S | null {
+  const def = GAMES[s.game!];
+  if (!def.onTick) return null;
+  const ms = ctx.now - (s.deadline - s.phaseMs);
+  const play = def.onTick(s.round, s.play, ms, s.players, ctx.rng);
+  return play ? withPlay(s, play, ctx) : null;
+}
+
+/** The round is over: what each one did, scored BABEL style */
+function endPlay(s: S, ctx: EngineCtx): S {
+  const def = GAMES[s.game!];
+  const result = def.resolve(s.round, s.play, s.players, s.team);
+  const scores = { ...s.scores };
+  const stats = { ...s.stats };
+  const streaks = { ...s.streaks };
+  const t = s.tally;
+  const tally: FiestaTally = {
+    ...t,
+    points: { ...t.points },
+    hits: { ...t.hits },
+    misses: { ...t.misses },
+    fastMs: { ...t.fastMs },
+  };
+  const lastGame = s.index >= s.plan.length - 1;
+  const finalRound = s.rounds > 1 && s.roundNo >= s.rounds;
+  const roundMult = roundMultiplier(finalRound, lastGame);
+  const leader = Math.max(0, ...s.players.map((p) => s.scores[p.id] ?? 0));
+  for (const p of s.players) {
+    const o = result.players[p.id];
+    if (!o) continue;
+    const ms = s.play.answers[p.id]?.ms;
+    streaks[p.id] = o.ok ? (streaks[p.id] ?? 0) + 1 : 0;
+    const speed = o.speed ?? (def.speedBonus && o.ok && ms !== undefined ? 1 - ms / s.phaseMs : 0);
+    const parts = scoreParts({
+      base: o.points,
+      speed,
+      streak: streaks[p.id],
+      round: roundMult,
+      comeback: isComeback(s.scores[p.id] ?? 0, leader),
+    });
+    result.players[p.id] = { ...o, points: parts.total, parts };
+    scores[p.id] = (scores[p.id] ?? 0) + parts.total;
+    tally.points[p.id] = (tally.points[p.id] ?? 0) + parts.total;
+    tally.base += parts.base;
+    tally.speed += parts.speed;
+    // Who helped, who was quick, who missed (shown after the game)
+    tally.hits[p.id] = (tally.hits[p.id] ?? 0) + (o.hits ?? (o.ok ? 1 : 0));
+    tally.misses[p.id] = (tally.misses[p.id] ?? 0) + (o.misses ?? (o.ok === false ? 1 : 0));
+    const first = o.ms ?? (o.ok ? ms : undefined);
+    if (first !== undefined && (tally.fastMs[p.id] === undefined || first < tally.fastMs[p.id])) tally.fastMs[p.id] = first;
+    const st = stats[p.id] ?? { right: 0, answered: 0, fastMs: null };
+    stats[p.id] = {
+      answered: st.answered + (o.ok === null ? 0 : 1),
+      right: st.right + (o.ok ? 1 : 0),
+      fastMs: first !== undefined && (st.fastMs === null || first < st.fastMs) ? first : st.fastMs,
+    };
+  }
+  const someoneRight = Object.values(result.players).some((o) => o.ok);
+  tally.roundsOk += (result.team === "juntos" ? result.teamOk : someoneRight) ? 1 : 0;
+  const extra = { result, scores, stats, streaks, tally };
+  // More rounds: the main screen moves on when everyone has seen it
+  return s.roundNo < s.rounds ? held(s, "result", ctx.now, extra) : timed(s, "result", RESULT_MS, ctx.now, extra);
+}
+
+/** The game is over: its team bonus (together) and its entry for the
+ *  summary; then its points screen */
+function finishGame(s: S, ctx: EngineCtx): S {
+  const t = s.tally;
+  const lastGame = s.index >= s.plan.length - 1;
+  const juntos = s.team === "juntos";
+  const level = juntos ? teamLevel(s.rounds, t.roundsOk, !!s.result?.teamOk, s.result?.progress) : undefined;
+  const bonus = level ? teamBonus(level, lastGame) : 0;
+  const points = { ...t.points };
+  const scores = { ...s.scores };
+  for (const p of s.players) {
+    points[p.id] = (points[p.id] ?? 0) + bonus;
+    scores[p.id] = (scores[p.id] ?? 0) + bonus;
+  }
+  const best = Object.entries(points)
+    .map(([id, n]) => ({ id: Number(id), points: n }))
+    .sort((a, b) => b.points - a.points)[0];
+  const total = Object.values(t.points).reduce((a, b) => a + b, 0);
+  const played: PlayedGame = {
+    game: s.game!,
+    team: s.team,
+    rounds: s.roundNo,
+    roundsOk: t.roundsOk,
+    level,
+    bonus,
+    points,
+    hits: t.hits,
+    misses: t.misses,
+    fastMs: t.fastMs,
+    parts: { base: t.base, speed: t.speed, extra: Math.max(0, total - t.base - t.speed) },
+    best: best && best.points > 0 ? best : null,
+  };
+  return held(s, "score", ctx.now, {
+    scores,
+    history: [...s.history, played],
+    gamesPlayed: s.gamesPlayed + 1,
+  });
+}
+
+/** The next round of the game: its banner, then play */
+function nextRound(s: S, ctx: EngineCtx): S {
+  const next = withRound(s, s.game!, ctx);
+  if (!next) return finishGame(s, ctx);
+  return timed(next, "order", ROUND_ORDER_MS, ctx.now, { roundNo: s.roundNo + 1 });
+}
+
+/**
+ * The main screen's «continue»: after the roulette, after the rules and
+ * between rounds (null: nothing waits for it now)
+ */
+export function advance(s: S, ctx: EngineCtx): S | null {
+  if (!s.hold) return null;
+  switch (s.phase) {
+    case "roulette":
+      return startGame(s, ctx);
+    case "explain":
+      return timed(s, "order", ORDER_MS, ctx.now);
+    case "result":
+      return nextRound(s, ctx);
+    case "score":
+      return goToGame(s, s.index + 1, ctx);
+    default:
+      return null;
+  }
+}
+
+/** The clock: moves on when the current phase's time is up (null: nothing) */
+export function tick(s: S, ctx: EngineCtx): S | null {
+  if (s.phase === "idle" || s.phase === "podium" || s.hold) return null;
+  if (ctx.now < s.deadline) return s.phase === "play" ? playTick(s, ctx) : null;
+  switch (s.phase) {
+    case "roulette":
+      // It stops by itself; then the main screen says when to start
+      return held(s, "roulette", ctx.now, { roulette: { ...s.roulette!, stopped: true } });
+    case "order":
+      return startPlay(s, ctx);
+    case "play":
+      return endPlay(s, ctx);
+    case "result":
+      return finishGame(s, ctx);
+    default:
+      return null;
+  }
+}
+
+/** A phone's action (null: ignored) */
+export function act(s: S, from: number, action: FiestaAction, ctx: EngineCtx): S | null {
+  if (!s.players.some((p) => p.id === from)) return null;
+  switch (action.type) {
+    case "answer": {
+      if (s.phase !== "play" || ctx.now >= s.deadline) return null;
+      const def = GAMES[s.game!];
+      const ms = ctx.now - (s.deadline - s.phaseMs);
+      const play = def.act(s.round, s.play, from, action.value, ms);
+      return play ? withPlay(s, play, ctx) : null;
+    }
+    case "ready": {
+      // (shown on the main screen; the host starts the game)
+      if (s.phase !== "explain" || s.ready.includes(from)) return null;
+      return { ...s, ready: [...s.ready, from] };
+    }
+    case "stopRoulette": {
+      if (s.phase !== "roulette" || s.roulette?.stopped || s.roulette?.picker !== from) return null;
+      return held(s, "roulette", ctx.now, { roulette: { ...s.roulette, stopped: true } });
+    }
+    case "advance": {
+      // Only the player with the remote (the main screen has its own button)
+      if (from !== s.captain) return null;
+      return advance(s, ctx);
+    }
+    case "passCaptain": {
+      if (from !== s.captain || action.to === from || !s.players.some((p) => p.id === action.to)) return null;
+      return { ...s, captain: action.to };
+    }
+  }
+  return null;
+}
+
+/** Someone joined the room mid-party: they play from now on */
+export function addPlayers(s: S, players: FiestaPlayer[]): S | null {
+  const known = new Set(s.players.map((p) => p.id));
+  const fresh = players.filter((p) => !known.has(p.id));
+  if (!fresh.length) return null;
+  const scores = { ...s.scores };
+  const stats = { ...s.stats };
+  const streaks = { ...s.streaks };
+  for (const p of fresh) {
+    scores[p.id] ??= 0;
+    stats[p.id] ??= { right: 0, answered: 0, fastMs: null };
+    streaks[p.id] ??= 0;
+  }
+  return {
+    ...s,
+    players: [...s.players, ...fresh],
+    scores,
+    stats,
+    streaks,
+    // Nobody had the remote: the first newcomer gets it
+    captain: s.captain ?? fresh[0].id,
+  };
+}

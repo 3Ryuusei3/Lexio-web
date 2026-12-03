@@ -1,0 +1,339 @@
+{
+  "schemaVersion": 1,
+  "levels": [
+    {
+      "id": 1,
+      "letters": [
+        {
+          "char": "C"
+        },
+        {
+          "char": "A"
+        },
+        {
+          "char": "S"
+        },
+        {
+          "char": "A"
+        },
+        {
+          "char": "Ñ"
+        }
+      ],
+      "difficulty": "easy",
+      "language": "es",
+      "timeSeconds": 90,
+      "reveal": 70,
+      "mechanics": {
+        "stillMechanic": false,
+        "darkMechanic": false,
+        "fakeMechanic": false,
+        "hiddenMechanic": false,
+        "firstLetterMechanic": false,
+        "changingMechanic": false
+      },
+      "validWords": [
+        {
+          "word": "ASCA",
+          "definitions": ["Definición 1", "Definición 2"]
+        },
+        {
+          "word": "CAÑA",
+          "definitions": ["Definición 1", "Definición 2"]
+        },
+        {
+          "word": "CASA",
+          "definitions": ["Definición 1", "Definición 2"]
+        },
+        {
+          "word": "SACA",
+          "definitions": ["Definición 1", "Definición 2"]
+        },
+        {
+          "word": "SAÑA",
+          "definitions": ["Definición 1", "Definición 2"]
+        },
+        {
+          "word": "CAÑAS",
+          "definitions": ["Definición 1", "Definición 2"]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "letters": [
+        {
+          "char": "P"
+        },
+        {
+          "char": "A"
+        },
+        {
+          "char": "R",
+          "isHidden": true
+        },
+        {
+          "char": "A"
+        },
+        {
+          "char": "S"
+        },
+        {
+          "char": "W",
+          "isFake": true
+        }
+      ],
+      "difficulty": "easy",
+      "language": "es",
+      "timeSeconds": 90,
+      "reveal": 50,
+      "mechanics": {
+        "stillMechanic": false,
+        "darkMechanic": true,
+        "fakeMechanic": true,
+        "hiddenMechanic": true,
+        "firstLetterMechanic": false,
+        "changingMechanic": false
+      },
+      "validWords": [
+        {
+          "word": "ARAS",
+          "definitions": ["Definición 1", "Definición 2"]
+        },
+        {
+          "word": "ARPA",
+          "definitions": ["Definición 1", "Definición 2"]
+        },
+        {
+          "word": "ASAR",
+          "definitions": ["Definición 1", "Definición 2"]
+        },
+        {
+          "word": "ASPA",
+          "definitions": ["Definición 1", "Definición 2"]
+        },
+        {
+          "word": "PARA",
+          "definitions": ["Definición 1", "Definición 2"]
+        },
+        {
+          "word": "PASA",
+          "definitions": ["Definición 1", "Definición 2"]
+        },
+        {
+          "word": "RAPA",
+          "definitions": ["Definición 1", "Definición 2"]
+        },
+        {
+          "word": "RASA",
+          "definitions": ["Definición 1", "Definición 2"]
+        },
+        {
+          "word": "ARPAS",
+          "definitions": ["Definición 1", "Definición 2"]
+        },
+        {
+          "word": "ASPAR",
+          "definitions": ["Definición 1", "Definición 2"]
+        },
+        {
+          "word": "PASAR",
+          "definitions": ["Definición 1", "Definición 2"]
+        },
+        {
+          "word": "PARAS",
+          "definitions": ["Definición 1", "Definición 2"]
+        },
+        {
+          "word": "RAPAS",
+          "definitions": ["Definición 1", "Definición 2"]
+        },
+        {
+          "word": "RASPA",
+          "definitions": ["Definición 1", "Definición 2"]
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "letters": [
+        {
+          "char": "M"
+        },
+        {
+          "char": "A",
+          "isHidden": true
+        },
+        {
+          "char": "G",
+          "isStill": true
+        },
+        {
+          "char": "A"
+        },
+        {
+          "char": "S"
+        }
+      ],
+      "difficulty": "easy",
+      "language": "es",
+      "timeSeconds": 60,
+      "reveal": 40,
+      "minWordsToPass": null,
+      "mechanics": {
+        "stillMechanic": true,
+        "darkMechanic": false,
+        "fakeMechanic": false,
+        "hiddenMechanic": true,
+        "firstLetterMechanic": false,
+        "changingMechanic": false
+      },
+      "validWords": [
+        {
+          "word": "AMAS",
+          "definitions": ["Definición 1", "Definición 2"]
+        },
+        {
+          "word": "ASGA",
+          "definitions": ["Definición 1", "Definición 2"]
+        },
+        {
+          "word": "ASMA",
+          "definitions": ["Definición 1", "Definición 2"]
+        },
+        {
+          "word": "GAMA",
+          "definitions": ["Definición 1", "Definición 2"]
+        },
+        {
+          "word": "GASA",
+          "definitions": ["Definición 1", "Definición 2"]
+        },
+        {
+          "word": "MAGA",
+          "definitions": ["Definición 1", "Definición 2"]
+        },
+        {
+          "word": "MASA",
+          "definitions": ["Definición 1", "Definición 2"]
+        },
+        {
+          "word": "SAGA",
+          "definitions": ["Definición 1", "Definición 2"]
+        },
+        {
+          "word": "SAMA",
+          "definitions": ["Definición 1", "Definición 2"]
+        },
+        {
+          "word": "GAMAS",
+          "definitions": ["Definición 1", "Definición 2"]
+        },
+        {
+          "word": "MAGAS",
+          "definitions": ["Definición 1", "Definición 2"]
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "letters": [
+        {
+          "char": "A"
+        },
+        {
+          "char": "S",
+          "isHidden": true
+        },
+        {
+          "char": "E",
+          "isStill": true
+        },
+        {
+          "char": "E"
+        },
+        {
+          "char": "S"
+        },
+        {
+          "char": "A"
+        },
+        {
+          "char": "E",
+          "isFake": true
+        }
+      ],
+      "difficulty": "easy",
+      "language": "es",
+      "timeSeconds": 70,
+      "reveal": 40,
+      "minWordsToPass": null,
+      "mechanics": {
+        "stillMechanic": true,
+        "darkMechanic": false,
+        "fakeMechanic": true,
+        "hiddenMechanic": true,
+        "firstLetterMechanic": true,
+        "changingMechanic": false
+      },
+      "validWords": [
+        {
+          "word": "ASAS",
+          "definitions": ["Definición 1", "Definición 2"]
+        },
+        {
+          "word": "ASEA",
+          "definitions": ["Definición 1", "Definición 2"]
+        },
+        {
+          "word": "ASEE",
+          "definitions": ["Definición 1", "Definición 2"]
+        },
+        {
+          "word": "ASES",
+          "definitions": ["Definición 1", "Definición 2"]
+        },
+        {
+          "word": "ESAS",
+          "definitions": ["Definición 1", "Definición 2"]
+        },
+        {
+          "word": "ESES",
+          "definitions": ["Definición 1", "Definición 2"]
+        },
+        {
+          "word": "SEAS",
+          "definitions": ["Definición 1", "Definición 2"]
+        },
+        {
+          "word": "ASASE",
+          "definitions": ["Definición 1", "Definición 2"]
+        },
+        {
+          "word": "ASEAS",
+          "definitions": ["Definición 1", "Definición 2"]
+        },
+        {
+          "word": "ASEES",
+          "definitions": ["Definición 1", "Definición 2"]
+        },
+        {
+          "word": "ASESA",
+          "definitions": ["Definición 1", "Definición 2"]
+        },
+        {
+          "word": "ASESE",
+          "definitions": ["Definición 1", "Definición 2"]
+        },
+        {
+          "word": "SESEA",
+          "definitions": ["Definición 1", "Definición 2"]
+        },
+        {
+          "word": "ASEASE",
+          "definitions": ["Definición 1", "Definición 2"]
+        }
+      ]
+    }
+  ]
+}

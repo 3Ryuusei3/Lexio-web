@@ -1,9 +1,18 @@
+/// <reference types="vitest/config" />
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react-swc'
 
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
+  // Tests: the app's Supabase client needs its two variables to load, even
+  // though no test talks to it (some test files failed without a .env)
+  test: {
+    env: {
+      VITE_SUPABASE_URL: 'http://supabase.test',
+      VITE_SUPABASE_ANON_KEY: 'test',
+    },
+  },
   build: {
     rollupOptions: {
       output: {

@@ -46,9 +46,12 @@ import GroupNameModal from "../atoms/GroupNameModal";
 import PlayAsPicker from "../atoms/PlayAsPicker";
 import { inviteToRoom } from "../services/notifications";
 import useClanStore from "../store/useClanStore";
+import FiestaOptions, { FiestaGroupField, FiestaJoinHelp, FiestaPhoneHostModal } from "./fiesta/FiestaRoomOptions";
 
 /** Modes that can be played in a room */
-const ROOM_MODES: GameModeId[] = ["infinite", "babel"];
+const ROOM_MODES: GameModeId[] = ["infinite", "babel", "fiesta"];
+/** Only in a room, and always with a main screen (FIESTA) */
+const ROOM_ONLY: GameModeId[] = ["fiesta"];
 
 /** The mode was picked once this session: home opens on its menu */
 let modePickedThisSession = false;
@@ -110,6 +113,11 @@ export default function GameStart() {
 
   // Phones, in a mode's menu: "jugar" and its ranking as two tabs
   const [menuTab, setMenuTab] = useState<"play" | "ranking">("play");
+  // FIESTA on phones: two steps (difficulty and group, then the party's
+  // options and "crear sala")
+  const [fiestaStep, setFiestaStep] = useState<1 | 2>(1);
+  // FIESTA on phones: "this phone will be the main screen" before creating
+  const [phoneHostWarn, setPhoneHostWarn] = useState(false);
   // Home in two steps: first the mode, then its menu
   const [homeStep, setHomeStep] = useState<"modes" | "menu">(() =>
     modePickedThisSession || players === "multi" ? "menu" : "modes",
@@ -246,7 +254,12 @@ export default function GameStart() {
         roomCode,
         playerName,
         gameDifficulty,
-        hostPlays ? group : undefined,
+        // FIESTA: the group's name is optional (the TV shows it)
+        hostPlays
+          ? group
+          : ROOM_ONLY.includes(gameMode) && isValidPlayerName(groupName)
+            ? groupName
+            : undefined,
         ROOM_MODES.includes(gameMode) ? gameMode : "infinite",
       );
 
@@ -421,7 +434,7 @@ export default function GameStart() {
     }
     // Preparing a clan's room: the mode picked, as a room where everyone
     // plays on their device (the clan is the group)
-    if (clanRoom && ROOM_MODES.includes(next)) {
+    if (clanRoom && ROOM_MODES.includes(next) && !ROOM_ONLY.includes(next)) {
       handleGameModeChange(next);
       handleModeChange("multi");
       setHostPlays(true);
@@ -429,6 +442,17 @@ export default function GameStart() {
       return;
     }
     setClanRoom(null);
+    // Room-only modes (FIESTA): straight to the room's options, main screen
+    // (phones: usually to join one, so that tab first; the main screen is
+    // a computer or a TV)
+    if (ROOM_ONLY.includes(next)) {
+      setJoinFromModes(false);
+      handleModeChange(isMobileUa ? "join" : "multi");
+      handleGameModeChange(next);
+      setHostPlays(false);
+      openMenu();
+      return;
+    }
     handleModeChange("single");
     handleGameModeChange(next);
     openMenu();
@@ -506,9 +530,23 @@ export default function GameStart() {
     </>
   );
 
-  const startButton = joinMode ? (
+  const fiestaTwoSteps = isMobileUa && ROOM_ONLY.includes(gameMode) && !joinMode;
+  // FIESTA's menu (not the generic "unirse" of the mode picker)
+  const fiestaTabs = ROOM_ONLY.includes(gameMode) && !joinFromModes;
+  const fiestaFirst = fiestaTwoSteps && fiestaStep === 1;
+  // Back on the mode picker (or another mode): the first step again
+  useEffect(() => {
+    setFiestaStep(1);
+  }, [gameMode, homeStep]);
+
+  const startButton = fiestaFirst ? (
+    <button className="btn btn--lose" onClick={() => setFiestaStep(2)}>
+      {t("fiesta.home.next")}
+    </button>
+  ) : joinMode ? (
+    // (in FIESTA's menu: its colour, like "crear sala")
     <button
-      className="btn"
+      className={`btn ${fiestaTabs ? "btn--lose" : ""}`}
       onClick={() => void joinWithCode(joinCode)}
       disabled={joining}
     >
@@ -521,13 +559,18 @@ export default function GameStart() {
           ? "btn--daily"
           : gameMode === "babel"
             ? "btn--babel"
+            : gameMode === "fiesta"
+              ? "btn--lose"
             : gameDifficulty === "easy"
               ? "btn--win"
               : gameDifficulty === "hard"
                 ? "btn--lose"
                 : ""
       }`}
-      onClick={() => void handleSubmit()}
+      onClick={() =>
+        // (FIESTA from a phone: a word first, see FiestaPhoneHostModal)
+        isMobileUa && ROOM_ONLY.includes(gameMode) ? setPhoneHostWarn(true) : void handleSubmit()
+      }
     >
       {getButtonText()}
     </button>
@@ -539,6 +582,7 @@ export default function GameStart() {
   // Joining a room: in the modes step and in the menus of modes with rooms
   const joinButton = !joinMode &&
     !(welcome && homeStep === "modes") &&
+    !(homeStep !== "modes" && fiestaTabs) &&
     (homeStep === "modes" || gameMode !== "daily") && (
       <button
         type="button"
@@ -571,11 +615,13 @@ export default function GameStart() {
   // coming back; the mode's badge pops
   // (a mode's ranking tab is one more option of its menu, like solo / sala:
   // only what's under the options changes, the screen doesn't come in again)
+  // (FIESTA's crear / unirse are tabs of its menu: switching them is not
+  // a new screen, nothing slides in)
   const homeView = userOpen
       ? "user"
       : homeStep === "modes"
         ? "modes"
-        : joinMode
+        : joinMode && !(ROOM_ONLY.includes(gameMode) && !joinFromModes)
           ? "join"
           : `menu-${gameMode}`;
   const homeDepth = { modes: 0, user: 1, join: 2 }[homeView] ?? 1;
@@ -651,18 +697,31 @@ export default function GameStart() {
                   <ModeHeader
                     mode={gameMode}
                     onBack={
-                      joinMode && !joinFromModes
-                        ? () => handleModeChange("single")
-                        : () => {
-                            setJoinFromModes(false);
-                            backToModes();
-                          }
+                      fiestaTwoSteps && fiestaStep === 2
+                        ? () => setFiestaStep(1)
+                        : joinMode && !joinFromModes && !ROOM_ONLY.includes(gameMode)
+                          ? () => handleModeChange("single")
+                          : () => {
+                              setJoinFromModes(false);
+                              backToModes();
+                            }
                     }
-                    joining={joinMode}
+                    joining={joinMode && !fiestaTabs}
                   />
                   {/* Alone or a room (modes with rooms; joining has its button);
                       phones: the mode's ranking as one more option */}
+                  {/* FIESTA (rooms only): crear / unirse, like the other
+                      modes' tabs (first step only on phones) */}
+                  {fiestaTabs && !(fiestaTwoSteps && fiestaStep === 2) && (
+                    <PlayersSelector
+                      mode={startMode}
+                      onModeChange={handleModeChange}
+                      onDifficultyChange={handleDifficultyChange}
+                      enableSingle={false}
+                    />
+                  )}
                   {!joinMode &&
+                    !ROOM_ONLY.includes(gameMode) &&
                     (ROOM_MODES.includes(gameMode) || isMobileUa) && (
                       <PlayersSelector
                         mode={startMode}
@@ -715,12 +774,27 @@ export default function GameStart() {
                       className={`mode-panel ${startMode === "multi" ? "is-active" : ""}`}
                       aria-hidden={startMode !== "multi"}
                     >
-                      <DifficultySelector
-                        gameDifficulty={gameDifficulty}
-                        onDifficultyChange={handleDifficultyChange}
-                      />
+                      {/* (FIESTA on phones, second step: only its options) */}
+                      {!(fiestaTwoSteps && fiestaStep === 2) && (
+                        <DifficultySelector
+                          gameDifficulty={gameDifficulty}
+                          onDifficultyChange={handleDifficultyChange}
+                        />
+                      )}
                       {/* Shared main screen, or everyone (host included) plays
                       on their own phone */}
+                      {ROOM_ONLY.includes(gameMode) ? (
+                        fiestaTwoSteps && fiestaStep === 2 ? (
+                          // Phones: the party's options (desktop: in the
+                          // ranking's place)
+                          <FiestaOptions className="fiesta-settings--stack" />
+                        ) : (
+                          <>
+                            <FiestaGroupField />
+                            <p className="mode-room-note">{t("fiesta.home.mainScreenOnly")}</p>
+                          </>
+                        )
+                      ) : (
                       <label className="switch-row">
                         <input
                           type="checkbox"
@@ -750,6 +824,7 @@ export default function GameStart() {
                           </span>
                         </span>
                       </label>
+                      )}
                     </div>
                     {/* Joining: the room already has its difficulty */}
                     <div
@@ -809,7 +884,7 @@ export default function GameStart() {
                   </div>
                   {/* What the selected mode is, right above "empezar" */}
                   {/* Alone or creating a room: the same text */}
-                  {!joinMode && (
+                  {!joinMode && !(fiestaTwoSteps && fiestaStep === 2) && (
                     <p className={`mode-explain mode-explain--${gameMode}`}>
                       {/* The mode's name first, in its colour */}
                       <b className="mode-explain__mode">
@@ -853,7 +928,24 @@ export default function GameStart() {
               </Suspense>
             </div>
           )}
-          {!isMobileUa && !onModes && (
+          {/* FIESTA has no ranking: its options take that place */}
+          {/* (joining one: how it's played from your device) */}
+          {!isMobileUa && !onModes && fiestaTabs && joinMode && (
+            <div className="ranking ranking--lg v-section gap-md top-scores fiesta-home-options">
+              <div className="score__container--box dark">
+                <FiestaJoinHelp />
+              </div>
+            </div>
+          )}
+          {!isMobileUa && !onModes && ROOM_ONLY.includes(gameMode) && !joinMode && (
+            <div className="ranking ranking--lg v-section gap-md top-scores fiesta-home-options">
+              <div className="score__container--box dark">
+                <h3 className="fiesta-home-options__title">{t("fiesta.room.settingsTitle")}</h3>
+                <FiestaOptions className="fiesta-settings--stack" />
+              </div>
+            </div>
+          )}
+          {!isMobileUa && !onModes && !ROOM_ONLY.includes(gameMode) && (
                 <div className="ranking ranking--lg v-section gap-md top-scores">
                   <div className="score__container--box dark">
                     {rankingPanel}
@@ -874,6 +966,19 @@ export default function GameStart() {
         <div className="screen-actions">{startButton}</div>
       )}
       <InstallModal isOpen={installOpen} setOpen={setInstallOpen} />
+      <FiestaPhoneHostModal
+        open={phoneHostWarn}
+        onClose={() => setPhoneHostWarn(false)}
+        onCreate={() => {
+          setPhoneHostWarn(false);
+          void handleSubmit();
+        }}
+        onJoin={() => {
+          setPhoneHostWarn(false);
+          setFiestaStep(1);
+          handleModeChange("join");
+        }}
+      />
       <GroupNameModal
         open={groupModalOpen}
         initial={groupName}

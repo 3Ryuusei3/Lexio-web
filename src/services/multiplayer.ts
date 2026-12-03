@@ -15,6 +15,8 @@ export interface RoomRow {
   players: string; // 'single' | 'multi'
   current_word?: string | null;
   new_room_code?: string | null;
+  /** infinite / babel / fiesta… (missing before the game_modes migration) */
+  game_mode?: string | null;
 }
 
 export interface RoomPlayerRow {
@@ -146,6 +148,7 @@ export async function joinRoomAsPlayer(
     players: string;
     player_id: number;
     player_name: string;
+    game_mode?: string | null;
   };
 
   return {
@@ -155,6 +158,7 @@ export async function joinRoomAsPlayer(
         code: payload.code,
         state: payload.state,
         players: payload.players,
+        game_mode: payload.game_mode ?? null,
       },
       player: {
         id: payload.player_id,

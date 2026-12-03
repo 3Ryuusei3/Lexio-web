@@ -7,7 +7,7 @@ import Difficulty from "../types/Difficulty";
 import Mechanics from "../types/Mechanics";
 import type { BabelEffects } from "./babel/cards";
 
-export type GameModeId = "infinite" | "daily" | "babel" | "relampago";
+export type GameModeId = "infinite" | "daily" | "babel" | "relampago" | "fiesta";
 
 export type MechanicKey = keyof Mechanics;
 

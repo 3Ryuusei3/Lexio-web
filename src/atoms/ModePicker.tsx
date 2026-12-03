@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { GameModeId } from "../modes/types";
 import userIcon from "./../assets/user.svg";
 import usersIcon from "./../assets/users.svg";
+import useMobileLayout from "../hooks/useMobileLayout";
 
 const stroke = {
   fill: "none",
@@ -28,6 +29,20 @@ export const MODE_SYMBOL: Partial<Record<GameModeId, React.ReactNode>> = {
       <path {...stroke} fill="currentColor" d="M12 4 21 19.5H3z" />
     </svg>
   ),
+  fiesta: (
+    <svg viewBox="0 0 24 24" className="mode-icon">
+      <path
+        {...stroke}
+        strokeWidth={2.6}
+        fill="currentColor"
+        d="M3.6 20.4 8.4 9l6.6 6.6z"
+      />
+      <path
+        {...stroke}
+        d="M14.2 3.4v2.6M18.4 9.6h2.4M16.8 6.6l1.8-1.8M11.6 7.4l.9-.9M17.2 13.8l.9.9"
+      />
+    </svg>
+  ),
   daily: (
     <svg viewBox="0 0 24 24" className="mode-icon">
       <circle cx="12" cy="12" r="4.6" fill="currentColor" />
@@ -45,11 +60,12 @@ const MODE_TAGS: Partial<Record<GameModeId, ("solo" | "room")[]>> = {
   infinite: ["solo", "room"],
   babel: ["solo", "room"],
   daily: ["solo"],
+  fiesta: ["room"],
 };
 /** Each tag's icon (same as the solo / room selector) */
 const TAG_ICON = { solo: userIcon, room: usersIcon };
 /** New modes: a "¡nuevo!" sticker on the tile's corner */
-const NEW_MODES: GameModeId[] = ["babel"];
+const NEW_MODES: GameModeId[] = ["babel", "fiesta"];
 
 interface Props {
   onPick: (mode: GameModeId) => void;
@@ -60,11 +76,14 @@ interface Props {
 /** Home, first step: what to play (then that mode's menu) */
 export default function ModePicker({ onPick, dailyPlayed }: Props) {
   const { t } = useTranslation();
+  // Phones: the short line (everything fits on one screen, "Mi usuario"
+  // included)
+  const isMobile = useMobileLayout();
   return (
     <div className="mode-picker">
       <h2 className="mode-picker__title">{t("home.whatToPlay")}</h2>
       <div className="mode-picker__list">
-        {(["infinite", "babel", "daily"] as GameModeId[]).map((m) => (
+        {(["infinite", "babel", "daily", "fiesta"] as GameModeId[]).map((m) => (
           <button
             key={m}
             type="button"
@@ -84,7 +103,9 @@ export default function ModePicker({ onPick, dailyPlayed }: Props) {
             </span>
             <span className="mode-tile__body">
               <span className="mode-tile__name">{t(`modes.${m}`)}</span>
-              <span className="mode-tile__desc">{t(`home.modeDesc.${m}`)}</span>
+              <span className="mode-tile__desc">
+                {isMobile ? t(`modes.hints.${m}`) : t(`home.modeDesc.${m}`)}
+              </span>
               <span className="mode-tile__tags">
                 {(MODE_TAGS[m] ?? []).map((tag) => (
                   <span

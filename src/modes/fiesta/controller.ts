@@ -1,0 +1,146 @@
+/**
+ * FIESTA on the host (the main screen): starts the party, runs its clock and
+ * applies what the phones send. The rules are in ./engine (pure).
+ */
+import i18n from "../../i18n/config";
+import useFiestaStore, { type FiestaRunState } from "../../store/useFiestaStore";
+import useGameStore from "../../store/useGameStore";
+import { loadWordList, type WordListKey } from "../../data/wordLists";
+import { finishRoundToLost, withRetry } from "../../services/multiplayer";
+import { roomRealtime } from "../../realtime/roomRealtime";
+import { act, addPlayers, advance, startParty, tick, type EngineCtx } from "./engine";
+import { setFiestaActionHandler } from "./room";
+import type { FiestaAction, FiestaPlayer } from "./types";
+
+const TICK_MS = 120;
+
+let words: EngineCtx["words"] | null = null;
+let clock: ReturnType<typeof setInterval> | null = null;
+
+const ctx = (): EngineCtx => ({ now: Date.now(), rng: Math.random, words: words! });
+
+const listsFor = (language: string, difficulty: string): WordListKey[] => {
+  if (language === "en") return ["en"];
+  const d = difficulty === "easy" || difficulty === "hard" ? difficulty : "medium";
+  return ["es-easy", `es-${d}` as WordListKey, "es-hard"];
+};
+
+/** The dictionaries the games need (the room's difficulty and language) */
+async function loadWords(): Promise<EngineCtx["words"]> {
+  const language = i18n.language === "en" ? "en" : "es";
+  const keys = listsFor(language, useGameStore.getState().gameDifficulty);
+  const lists = await Promise.all(keys.map((k) => loadWordList(k)));
+  const easy = lists[0];
+  const main = lists[language === "en" ? 0 : 1];
+  const dict = new Set<string>();
+  for (const l of lists) for (const w of l) dict.add(w);
+  return { easy, words: main, dict };
+}
+
+function apply(next: FiestaRunState | null) {
+  if (!next) return;
+  const prev = useFiestaStore.getState().phase;
+  useFiestaStore.getState().patch(next);
+  if (next.phase === "podium" && prev !== "podium") onPartyEnd();
+}
+
+function onPartyEnd() {
+  stopClock();
+  const code = useGameStore.getState().roomCode;
+  if (code) void withRetry(() => finishRoundToLost(code)).then(() => roomRealtime.resync());
+}
+
+function stopClock() {
+  if (clock) clearInterval(clock);
+  clock = null;
+}
+
+function handleAction(from: number, action: FiestaAction) {
+  if (!words) return;
+  // The remote's «continue» goes through the same guard as the main
+  // screen's button (a double tap mustn't skip a screen)
+  if (action.type === "advance") {
+    if (from === useFiestaStore.getState().captain) advanceFiesta();
+    return;
+  }
+  apply(act(useFiestaStore.getState(), from, action, ctx()));
+}
+
+/** Host: starts the party with the players in the room */
+export async function startFiesta(players: FiestaPlayer[]) {
+  const s = useFiestaStore.getState();
+  if (s.phase !== "idle") return;
+  words ??= await loadWords();
+  if (useFiestaStore.getState().phase !== "idle") return;
+  setFiestaActionHandler(handleAction);
+  // The first ones in, up to the room's size (the rest only watch)
+  const inParty = players.slice(0, s.maxPlayers);
+  apply(startParty(useFiestaStore.getState(), { list: s.list, count: s.count, players: inParty }, ctx()));
+  stopClock();
+  clock = setInterval(() => apply(tick(useFiestaStore.getState(), ctx())), TICK_MS);
+}
+
+/** Host after a reload: the party restored from this tab goes on */
+export async function resumeFiesta() {
+  const s = useFiestaStore.getState();
+  if (s.phase === "idle" || s.phase === "podium" || clock) return;
+  words ??= await loadWords();
+  setFiestaActionHandler(handleAction);
+  stopClock();
+  clock = setInterval(() => apply(tick(useFiestaStore.getState(), ctx())), TICK_MS);
+}
+
+/** Host (the main screen): «continue» after the roulette, the rules and
+ *  each round */
+/** Dev lab: the TV's «continue» goes to the lab's host instead */
+let labAdvanceSink: (() => void) | null = null;
+export const setLabAdvanceSink = (sink: typeof labAdvanceSink) => {
+  labAdvanceSink = sink;
+};
+
+let lastAdvance = 0;
+export function advanceFiesta() {
+  if (labAdvanceSink) {
+    labAdvanceSink();
+    return;
+  }
+  if (!words) return;
+  // A double click (or a key held down) mustn't skip a screen
+  const now = Date.now();
+  if (now - lastAdvance < 700) return;
+  lastAdvance = now;
+  apply(advance(useFiestaStore.getState(), ctx()));
+}
+
+/** Host: people who joined mid-party */
+export function syncPlayers(players: FiestaPlayer[]) {
+  const s = useFiestaStore.getState();
+  if (s.phase === "idle" || s.phase === "podium") return;
+  const known = new Set(s.players.map((p) => p.id));
+  const room = Math.max(0, s.maxPlayers - s.players.length);
+  apply(addPlayers(s, players.filter((p) => !known.has(p.id)).slice(0, room)));
+}
+
+/** Leaving the room / a new party */
+export function resetFiesta() {
+  stopClock();
+  setFiestaActionHandler(null);
+  useFiestaStore.getState().reset();
+}
+
+/** Dev lab: run an engine step with the host's clock and dictionaries */
+export function labRun(step: (s: FiestaRunState, c: EngineCtx) => FiestaRunState | null) {
+  if (!words) return;
+  apply(step(useFiestaStore.getState(), ctx()));
+}
+
+/** Dev lab: stop / restart the party's clock (the lab keeps the time left) */
+export function setFiestaPaused(paused: boolean) {
+  if (paused) {
+    stopClock();
+    return;
+  }
+  const s = useFiestaStore.getState();
+  if (clock || s.phase === "idle" || s.phase === "podium") return;
+  clock = setInterval(() => apply(tick(useFiestaStore.getState(), ctx())), TICK_MS);
+}

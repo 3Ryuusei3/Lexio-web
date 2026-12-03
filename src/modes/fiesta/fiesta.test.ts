@@ -1,0 +1,583 @@
+import { describe, expect, it } from "vitest";
+
+import easyJson from "../../data/easy.json";
+import mediumJson from "../../data/medium.json";
+import { INITIAL_FIESTA, type FiestaRunState } from "../../store/useFiestaStore";
+import { GAMES } from "./registry";
+import {
+  SHORT_ROUNDS,
+  correcta,
+  desorden,
+  existe,
+  intrusa,
+  rellena,
+  type CorrectaRound,
+  type GameContext,
+  type PlayState,
+  type RellenaRound,
+} from "./games";
+import {
+  MENTIRA_MS,
+  PESCA_BLOCK_MS,
+  PESCA_MS,
+  POTATO_MISS_MS,
+  TICTAC_COOLDOWN_MS,
+  bailan,
+  cleanWord,
+  isSwimming,
+  compartir,
+  masLarga,
+  mentira,
+  nextInRing,
+  patata,
+  pesca,
+  sinLaE,
+  tictac,
+  type MasLargaX,
+  type MentiraX,
+  type PatataX,
+  type PescaX,
+  type TictacX,
+} from "./games2";
+import { enOrden, memoriza, memorizaShowing, ownersNow, type EnOrdenRound, type EnOrdenX } from "./games3";
+import { act, advance, startParty, tick, type EngineCtx } from "./engine";
+import { buildPlan, gamesFor, speedAt, teamFor } from "./plan";
+import { scoreParts, streakMultiplier } from "./scoring";
+import { canForm, letterCounts, missingLetters, seededRng } from "./words";
+import { shareUnchanged } from "./share";
+import type { FiestaCount, FiestaGameId, FiestaPlayer } from "./types";
+
+const easy = (easyJson as { words: string[] }).words;
+const medium = (mediumJson as { words: string[] }).words;
+const dict = new Set([...easy, ...medium]);
+const players: FiestaPlayer[] = [
+  { id: 1, name: "ANA" },
+  { id: 2, name: "LEO" },
+  { id: 3, name: "MAR" },
+  { id: 4, name: "RAÚL" },
+];
+const ctxFor = (seed: number, who = players): GameContext => ({
+  words: medium,
+  easy,
+  dict,
+  rng: seededRng(seed),
+  players: who,
+});
+
+describe("plan", () => {
+  it("has as many games as asked, short and long taking turns", () => {
+    for (const count of [5, 10, 15, 20]) {
+      const plan = buildPlan(count, "mezcla", seededRng(count));
+      expect(plan).toHaveLength(count);
+      plan.forEach((g, i) => expect(GAMES[g].kind).toBe(i % 2 === 0 ? "short" : "long"));
+    }
+  });
+
+  it("never repeats a game twice in a row, nor before the others came out", () => {
+    const plan = buildPlan(20, "mezcla", seededRng(3));
+    for (let i = 1; i < plan.length; i++) expect(plan[i]).not.toBe(plan[i - 1]);
+    const shorts = plan.filter((g) => GAMES[g].kind === "short");
+    const kinds = gamesFor("mezcla", "short").length;
+    expect(new Set(shorts.slice(0, kinds)).size).toBe(kinds);
+  });
+
+  it("speeds up by quarters", () => {
+    expect(speedAt(20, 0)).toBe(1);
+    expect(speedAt(20, 5)).toBe(2);
+    expect(speedAt(20, 19)).toBe(4);
+  });
+
+  it("lists only play games that fit them", () => {
+    expect(gamesFor("todos").every((g) => GAMES[g].teams.includes("todos"))).toBe(true);
+    expect(gamesFor("juntos")).toContain("patata");
+    expect(gamesFor("todos")).not.toContain("patata");
+    expect(teamFor("existe", "juntos")).toBe("juntos");
+  });
+});
+
+describe("scoring", () => {
+  it("streaks multiply up to ×1.5", () => {
+    expect(streakMultiplier(1)).toBe(1);
+    expect(streakMultiplier(3)).toBeCloseTo(1.2);
+    expect(streakMultiplier(12)).toBe(1.5);
+  });
+
+  it("adds speed, streak, round and comeback", () => {
+    const p = scoreParts({ base: 100, speed: 1, streak: 1, round: 1, comeback: false });
+    expect(p.total).toBe(150);
+    const q = scoreParts({ base: 100, speed: 0, streak: 3, round: 2, comeback: true });
+    expect(q.total).toBe(Math.round(240 * 1.25));
+    expect(scoreParts({ base: 0, speed: 1, streak: 5, round: 2, comeback: true }).total).toBe(0);
+  });
+});
+
+describe("games build valid rounds", () => {
+  it("every game builds rounds with the real dictionary", () => {
+    for (const id of Object.keys(GAMES) as FiestaGameId[]) {
+      for (let seed = 1; seed <= 6; seed++) {
+        expect(GAMES[id].create(ctxFor(seed)), `${id} #${seed}`).not.toBeNull();
+      }
+    }
+  });
+
+  it("short games play several rounds", () => {
+    for (const id of Object.keys(GAMES) as FiestaGameId[]) {
+      if (GAMES[id].kind === "short") expect(GAMES[id].rounds, id).toBe(SHORT_ROUNDS);
+    }
+  });
+
+  it("¿EXISTE?: made-up words are not in the dictionary", () => {
+    for (let seed = 1; seed <= 30; seed++) {
+      const r = existe.create(ctxFor(seed))!;
+      expect(dict.has(r.word.toLowerCase())).toBe(r.real);
+    }
+  });
+
+  it("INTRUSA: exactly one option can't be made with the letters", () => {
+    for (let seed = 1; seed <= 10; seed++) {
+      const r = intrusa.create(ctxFor(seed))!;
+      const pool = letterCounts(r.letters.join("").toLowerCase());
+      const bad = r.options.filter((w) => !canForm(w.toLowerCase(), pool));
+      expect(bad).toEqual([r.options[r.intruder]]);
+    }
+  });
+
+  it("DESORDEN: the letters are scrambled and make the word", () => {
+    for (let seed = 1; seed <= 10; seed++) {
+      const r = desorden.create(ctxFor(seed))!;
+      expect(r.letters.join("")).not.toBe(r.word);
+      expect([...r.letters].sort().join("")).toBe(r.word.split("").sort().join(""));
+      expect(r.valid).toContain(r.word);
+    }
+  });
+
+  it("LA PALABRA CORRECTA: one covered letter, a clue on the board, a decoy that can't fit", () => {
+    for (let seed = 1; seed <= 10; seed++) {
+      const r = correcta.create(ctxFor(seed)) as CorrectaRound;
+      expect(r.letters.filter((c) => c === "")).toHaveLength(1);
+      const target = r.board.find((b) => b.target)!;
+      expect(target.word).toBe(r.options[r.right]);
+      const visible = letterCounts(r.letters.join("").toLowerCase());
+      const missing = missingLetters(target.word.toLowerCase(), visible);
+      expect(missing).toHaveLength(1);
+      // The covered letter shows up in a word already on the board
+      expect(r.board.some((b) => b.shown && b.word.toLowerCase().includes(missing[0]))).toBe(true);
+      const decoy = r.options[1 - r.right].toLowerCase();
+      expect(missingLetters(decoy, visible)).toHaveLength(1);
+    }
+  });
+
+  it("SIN LA E: the banned letter is always the E", () => {
+    for (let seed = 1; seed <= 10; seed++) expect(sinLaE.create(ctxFor(seed))?.banned).toBe("E");
+  });
+
+  it("EN ORDEN: every letter has an owner, several each with few players", () => {
+    const two = players.slice(0, 2);
+    const r = enOrden.create(ctxFor(4, two))!;
+    expect(r.owners).toHaveLength(r.letters.length);
+    for (const p of two) expect(r.owners.filter((o) => o === p.id).length).toBeGreaterThanOrEqual(3);
+  });
+
+  it("PESCA: many fish, most of them bad look-alikes", () => {
+    const r = pesca.create(ctxFor(5))!;
+    expect(r.fish.length).toBeGreaterThanOrEqual(30);
+    expect(r.fish.filter((f) => !f.good).length).toBeGreaterThan(r.fish.filter((f) => f.good).length);
+  });
+});
+
+describe("answers", () => {
+  it("RELLENA: a letter is for whoever takes it first", () => {
+    const round: RellenaRound = { pattern: "CA_A", valid: ["S", "M"], options: ["S", "M", "X"] };
+    let s: PlayState = { answers: {} };
+    s = rellena.act(round, s, 1, "S", 100)!;
+    expect(rellena.act(round, s, 2, "S", 200)).toBeNull();
+    s = rellena.act(round, s, 2, "M", 300)!;
+    // No letters left that fit: the round ends, the rest weren't at fault
+    expect(rellena.done(round, s, players)).toBe(true);
+    const r = rellena.resolve(round, s, players, "juntos");
+    expect(r.teamOk).toBe(true);
+    expect(r.endKey).toBe("fiesta.result.outOfLetters");
+    expect(r.players[3].label).toBe("fiesta.label.noLetters");
+  });
+
+  it("RELLENA: a letter that doesn't fit fails the team", () => {
+    const round: RellenaRound = { pattern: "CA_A", valid: ["S", "M", "P"], options: ["S", "M", "P", "X"] };
+    const state = { answers: { 1: { value: "X", ms: 1 }, 2: { value: "S", ms: 2 } } };
+    expect(rellena.resolve(round, state, players.slice(0, 2), "juntos").teamOk).toBe(false);
+  });
+
+  it("DESORDEN: wrong words are refused, the right one counts", () => {
+    const round = { letters: ["S", "A", "C", "A"], valid: ["CASA"], word: "CASA" };
+    let s = desorden.initState!(round, players, seededRng(1));
+    s = desorden.act(round, s, 1, "saca", 100)!;
+    expect(s.answers[1]).toBeUndefined();
+    s = desorden.act(round, s, 1, "casa", 200)!;
+    expect(s.answers[1].value).toBe("CASA");
+  });
+
+  it("EN ORDEN: letters tapped in turn make a word; anyone can undo", () => {
+    const round: EnOrdenRound = {
+      letters: ["S", "A", "C", "A"],
+      owners: [1, 2, 1, 2],
+      order: [1, 2],
+      valid: ["CASA"],
+      board: ["CASA"],
+      goal: 1,
+    };
+    let s = enOrden.initState!(round, players, seededRng(1));
+    // Not your letter: ignored
+    expect(enOrden.act(round, s, 2, { k: "add", i: 0 }, 10)).toBeNull();
+    s = enOrden.act(round, s, 1, { k: "add", i: 2 }, 10)!; // C
+    s = enOrden.act(round, s, 2, { k: "add", i: 1 }, 20)!; // A
+    s = enOrden.act(round, s, 2, { k: "undo" }, 25)!;
+    expect((s.x as EnOrdenX).seq).toEqual([2]);
+    s = enOrden.act(round, s, 2, { k: "add", i: 1 }, 30)!; // A
+    s = enOrden.act(round, s, 1, { k: "add", i: 0 }, 40)!; // S
+    s = enOrden.act(round, s, 2, { k: "add", i: 3 }, 50)!; // A
+    s = enOrden.act(round, s, 1, { k: "send" }, 60)!;
+    expect((s.x as EnOrdenX).words).toEqual({ CASA: 1 });
+    expect(enOrden.done(round, s, players)).toBe(true);
+    expect(enOrden.resolve(round, s, players, "juntos").teamOk).toBe(true);
+  });
+});
+
+describe("a whole party", () => {
+  const engineCtx = (rng: () => number, now: number): EngineCtx => ({
+    now,
+    rng,
+    words: { words: medium, easy, dict },
+  });
+
+  /** Plays until the podium: every phone answers something at once */
+  function playParty(list: FiestaRunState["list"], answerRight: boolean, count: FiestaCount = 10) {
+    const rng = seededRng(42);
+    let now = 1_000_000;
+    let s = startParty(INITIAL_FIESTA, { list, count, players }, engineCtx(rng, now));
+    for (let guard = 0; guard < 5000 && s.phase !== "podium"; guard++) {
+      if (s.phase === "play") {
+        const round = s.round as Record<string, unknown>;
+        for (const p of players) {
+          const value =
+            s.game === "existe"
+              ? answerRight ? round.real : !round.real
+              : s.game === "intrusa"
+                ? answerRight ? round.intruder : ((round.intruder as number) + 1) % 4
+                : s.game === "desorden"
+                  ? answerRight ? (round.word as string) : "zzzz"
+                  : s.game === "rellena"
+                    ? (round.options as string[])[p.id % (round.options as string[]).length]
+                    : s.game === "correcta"
+                      ? answerRight ? round.right : 1 - (round.right as number)
+                      : "zzzz";
+          s = act(s, p.id, { type: "answer", value }, engineCtx(rng, now + 300)) ?? s;
+        }
+      }
+      if (s.phase === "explain") {
+        for (const p of players) s = act(s, p.id, { type: "ready" }, engineCtx(rng, now)) ?? s;
+      }
+      if (s.hold) {
+        s = advance(s, engineCtx(rng, now)) ?? s;
+        continue;
+      }
+      now = Math.max(now + 100, s.deadline);
+      s = tick(s, engineCtx(rng, now)) ?? s;
+    }
+    return s;
+  }
+
+  it("ends on the podium with points, BABEL style, and a summary", () => {
+    const s = playParty("todos", true);
+    expect(s.phase).toBe("podium");
+    expect(s.history).toHaveLength(10);
+    expect(Object.values(s.scores).some((v) => v > 0)).toBe(true);
+  });
+
+  it("a party can't be lost: all wrong together, it still plays every game", () => {
+    const s = playParty("juntos", false);
+    expect(s.phase).toBe("podium");
+    expect(s.history).toHaveLength(10);
+    expect(s.gamesPlayed).toBe(10);
+    expect(s.history.every((h) => h.team === "juntos" && h.level !== undefined)).toBe(true);
+  });
+
+  it("together, all right: every game made it and everyone got its bonus", () => {
+    const s = playParty("juntos", true, 20);
+    // (the games this test answers right)
+    const shorts = s.history.filter((h) => ["existe", "intrusa", "desorden", "correcta"].includes(h.game));
+    expect(shorts.length).toBeGreaterThan(0);
+    for (const h of shorts) {
+      expect(h.level).toBe("full");
+      expect(h.bonus).toBeGreaterThan(0);
+      for (const p of players) expect(h.points[p.id]).toBeGreaterThanOrEqual(h.bonus);
+    }
+  });
+
+  it("the first player has the remote: moves on from the phone and can pass it", () => {
+    const rng = seededRng(5);
+    const now = 1_000_000;
+    let s = startParty(INITIAL_FIESTA, { list: "todos", count: 5, players }, engineCtx(rng, now));
+    expect(s.captain).toBe(players[0].id);
+    s = { ...s, roulette: { ...s.roulette!, stopped: true }, hold: true };
+    // Someone else can't
+    expect(act(s, players[1].id, { type: "advance" }, engineCtx(rng, now))).toBeNull();
+    const next = act(s, players[0].id, { type: "advance" }, engineCtx(rng, now))!;
+    expect(next.phase === "explain" || next.phase === "order").toBe(true);
+    // Hand it over: now only the new one has it
+    const passed = act(s, players[0].id, { type: "passCaptain", to: players[2].id }, engineCtx(rng, now))!;
+    expect(passed.captain).toBe(players[2].id);
+    expect(act(passed, players[0].id, { type: "advance" }, engineCtx(rng, now))).toBeNull();
+  });
+
+  it("after each game, its points screen waits for the main screen", () => {
+    const rng = seededRng(3);
+    let now = 1_000_000;
+    let s = startParty(INITIAL_FIESTA, { list: "todos", count: 5, players }, engineCtx(rng, now));
+    let sawScore = false;
+    for (let guard = 0; guard < 3000 && s.history.length === 0; guard++) {
+      if (s.phase === "explain") for (const p of players) s = act(s, p.id, { type: "ready" }, engineCtx(rng, now)) ?? s;
+      if (s.hold) {
+        s = advance(s, engineCtx(rng, now)) ?? s;
+        continue;
+      }
+      now = Math.max(now + 100, s.deadline);
+      s = tick(s, engineCtx(rng, now)) ?? s;
+    }
+    sawScore = s.phase === "score" && s.hold;
+    expect(sawScore).toBe(true);
+    expect(tick(s, engineCtx(rng, now + 60_000))).toBeNull();
+    s = advance(s, engineCtx(rng, now))!;
+    expect(s.phase).toBe("roulette");
+    expect(s.index).toBe(1);
+  });
+
+  it("the roulette comes before every game; only its picker can stop it", () => {
+    const rng = seededRng(7);
+    const now = 1_000_000;
+    const s = startParty(INITIAL_FIESTA, { list: "todos", count: 5, players }, engineCtx(rng, now));
+    expect(s.phase).toBe("roulette");
+    expect(s.roulette!.pick).toBe(s.plan[0]);
+    const picker = s.roulette!.picker!;
+    const other = players.find((p) => p.id !== picker)!.id;
+    expect(act(s, other, { type: "stopRoulette" }, engineCtx(rng, now))).toBeNull();
+    const stopped = act(s, picker, { type: "stopRoulette" }, engineCtx(rng, now))!;
+    expect(stopped.roulette!.stopped).toBe(true);
+    // Then it waits for the main screen: no clock
+    expect(stopped.hold).toBe(true);
+    expect(tick(stopped, engineCtx(rng, now + 60000))).toBeNull();
+    const next = advance(stopped, engineCtx(rng, now))!;
+    expect(next.phase).toBe("explain");
+    expect(next.hold).toBe(true);
+  });
+
+  it("short games: the main screen moves on from round to round", () => {
+    const rng = seededRng(9);
+    let now = 1_000_000;
+    let s = startParty(INITIAL_FIESTA, { list: "todos", count: 5, players }, engineCtx(rng, now));
+    s = advance(tick(s, engineCtx(rng, now + 5000))!, engineCtx(rng, now))!; // roulette → rules
+    s = advance(s, engineCtx(rng, now))!; // rules → command
+    now = s.deadline;
+    s = tick(s, engineCtx(rng, now))!; // play
+    now = s.deadline;
+    s = tick(s, engineCtx(rng, now))!; // result of round 1
+    expect(s.phase).toBe("result");
+    expect(s.hold).toBe(true);
+    s = advance(s, engineCtx(rng, now))!;
+    expect(s.phase).toBe("order");
+    expect(s.roundNo).toBe(2);
+  });
+});
+
+describe("typing games", () => {
+  it("cleans typed words like the dictionaries (ñ stays)", () => {
+    expect(cleanWord("  Camión ")).toBe("camion");
+    expect(cleanWord("PIÑATA")).toBe("piñata");
+  });
+
+  it("MEMORIZA: the word flashes at the start and halfway", () => {
+    expect(memorizaShowing(500)).toBe(true);
+    expect(memorizaShowing(5000)).toBe(false);
+    expect(memorizaShowing(30500)).toBe(true);
+    const round = { letters: [], valid: ["CASA"], board: ["CASA"], goal: 1 };
+    let s = memoriza.initState!(round, players, seededRng(1));
+    s = memoriza.act(round, s, 1, "casa", 3000)!;
+    expect(memoriza.done(round, s, players)).toBe(true);
+  });
+
+  it("SIN LA E: a word with the banned letter is refused, a good one counts", () => {
+    const round = { letters: [], banned: "E", valid: ["PINTA", "TAPIR"] };
+    let s: PlayState = sinLaE.initState!(round, players, seededRng(1));
+    s = sinLaE.act(round, s, 1, "pinte", 100)!;
+    expect((s.x as { last: Record<number, { reason?: string }> }).last[1].reason).toBe("banned");
+    s = sinLaE.act(round, s, 1, "tapir", 200)!;
+    expect(s.answers[1].value).toBe("TAPIR");
+  });
+
+  it("PATATA: only the holder writes; a miss burns the clock", () => {
+    const round = { letters: [], valid: ["CASA"], board: ["CASA"], goal: 1 };
+    let s: PlayState = patata.initState!(round, players, seededRng(1));
+    const holder = (s.x as PatataX).holder!;
+    const other = players.find((p) => p.id !== holder)!.id;
+    expect((patata.act(round, s, other, "casa", 10)!.x as PatataX).last[other].reason).toBe("turn");
+    s = patata.act(round, s, holder, "zzzz", 100)!;
+    expect(s.cutMs).toBe(POTATO_MISS_MS);
+    // Time's up with it in hand: boom
+    const r = patata.resolve(round, s, players, "juntos");
+    expect(r.players[holder].label).toBe("fiesta.label.boom");
+    expect(r.teamOk).toBe(false);
+  });
+
+  it("PATATA: a right word passes it to someone else", () => {
+    const round = { letters: [], valid: ["CASA", "SACO"], board: ["CASA"], goal: 1 };
+    let s: PlayState = patata.initState!(round, players, seededRng(2));
+    const holder = (s.x as PatataX).holder!;
+    s = patata.act(round, s, holder, "casa", 100)!;
+    expect((s.x as PatataX).holder).toBeNull();
+    s = patata.onTick!(round, s, 200, players, seededRng(3))!;
+    expect((s.x as PatataX).holder).not.toBe(holder);
+    expect(patata.resolve(round, s, players, "juntos").teamOk).toBe(true);
+  });
+
+  it("TIC TAC: one word every few seconds per player", () => {
+    const round = { letters: [], valid: ["CASA", "SACO"], board: ["CASA", "SACO"] };
+    let s: PlayState = tictac.initState!(round, players, seededRng(1));
+    s = tictac.act(round, s, 1, "casa", 1000)!;
+    s = tictac.act(round, s, 1, "saco", 2000)!;
+    expect((s.x as TictacX).last[1].reason).toBe("wait");
+    s = tictac.act(round, s, 1, "saco", 1000 + TICTAC_COOLDOWN_MS)!;
+    expect(tictac.done(round, s, players)).toBe(true);
+    // A real word that isn't on the board says so
+    const r2 = { letters: [], valid: ["CASA", "SACO", "COSA"], board: ["CASA"] };
+    const s2 = tictac.act(r2, tictac.initState!(r2, players, seededRng(1)), 2, "cosa", 100)!;
+    expect((s2.x as TictacX).last[2].reason).toBe("notOnBoard");
+  });
+
+  it("TRIPLE MENTIRA: a fake letter used is uncovered; the clock uncovers the rest", () => {
+    const round = { letters: ["C", "A", "S", "A", "X", "W", "K"], fakes: [4, 5, 6], valid: ["CASA"], board: ["CASA"], goal: 1 };
+    let s: PlayState = mentira.initState!(round, players, seededRng(1));
+    s = mentira.act(round, s, 1, "casax", 100) ?? s;
+    expect((s.x as MentiraX).revealed).toEqual([4]);
+    expect((s.x as MentiraX).revealedBy).toEqual([1]);
+    // At 30 s left one is already out (the player's): the clock waits
+    expect(mentira.onTick!(round, s, MENTIRA_MS - 30000, players, seededRng(1))).toBeNull();
+    s = mentira.onTick!(round, s, MENTIRA_MS - 20000, players, seededRng(1))!;
+    s = mentira.onTick!(round, s, MENTIRA_MS - 10000, players, seededRng(1))!;
+    expect((s.x as MentiraX).revealed).toHaveLength(3);
+    expect((s.x as MentiraX).revealedBy).toEqual([1, null, null]);
+    // Any word with a fake letter uncovers it, even one the letters can't make
+    const s2 = mentira.act(round, mentira.initState!(round, players, seededRng(1)), 2, "kkkk", 100)!;
+    expect((s2.x as MentiraX).revealed).toEqual([6]);
+  });
+
+  it("PALABRA MÁS LARGA: finding the longest completes it; points for the time left", () => {
+    const round = { letters: [], valid: ["CASA", "CASAS", "COSAS"], longest: 5, longestWord: "CASAS" };
+    let s: PlayState = masLarga.initState!(round, players, seededRng(1));
+    s = masLarga.act(round, s, 1, "casas", 10000)!;
+    s = masLarga.act(round, s, 2, "cosas", 40000)!;
+    s = masLarga.act(round, s, 3, "casa", 100)!;
+    expect((masLarga.act(round, s, 1, "cosas", 41000)!.x as MasLargaX).last[1].reason).toBe("done");
+    const r = masLarga.resolve(round, s, players, "todos");
+    expect(r.players[1].speed!).toBeGreaterThan(r.players[2].speed!);
+    expect(r.players[3].ok).toBe(false);
+    expect(r.players[3].points).toBeGreaterThan(0);
+  });
+
+  it("PESCA: good fish add points; a bad one leaves you 2 s without fishing", () => {
+    const fish = [
+      { word: "CASA", good: true },
+      { word: "COSA", good: true },
+      { word: "CASX", good: false },
+      { word: "SACO", good: true },
+    ].map((f) => ({ ...f, at: 0, lane: 0, ltr: true }));
+    const round = { letters: [], fish, lifeMs: 5000, board: [] };
+    let s: PlayState = pesca.initState!(round, players, seededRng(1));
+    s = pesca.act(round, s, 1, 0, 1000)!;
+    s = pesca.act(round, s, 1, 1, 1100)!;
+    s = pesca.act(round, s, 2, 2, 1200)!;
+    // Player 2 caught a bad one: nothing for 2 s
+    expect(pesca.act(round, s, 2, 3, 1300)).toBeNull();
+    expect(pesca.done(round, s, players)).toBe(false);
+    s = pesca.act(round, s, 2, 3, 1200 + PESCA_BLOCK_MS)!;
+    expect(pesca.done(round, s, players)).toBe(true);
+    const r = pesca.resolve(round, s, players, "todos");
+    expect(r.players[1].points).toBe(80);
+    expect(r.players[2].points).toBe(40);
+    expect(r.players[2].misses).toBe(1);
+    expect(r.players[1].ok).toBe(true);
+  });
+
+  it("PESCA: a good fish that got away swims again while there is time", () => {
+    const fish = [
+      { word: "CASA", good: true, at: 0 },
+      { word: "CASX", good: false, at: 0 },
+    ].map((f) => ({ ...f, lane: 0, ltr: true }));
+    const round = { letters: [], fish, lifeMs: 5000, board: [] };
+    let s: PlayState = pesca.initState!(round, players, seededRng(1));
+    expect(pesca.onTick!(round, s, 4000, players, seededRng(1))).toBeNull();
+    s = pesca.onTick!(round, s, 5200, players, seededRng(1))!;
+    const x = s.x as PescaX;
+    // Only the good one comes back, a bit later
+    expect(Object.keys(x.again)).toEqual(["0"]);
+    expect(x.again[0].at).toBeGreaterThan(5200);
+    expect(isSwimming(round, x, 0, x.again[0].at + 10)).toBe(true);
+    // No time left for a whole swim: it doesn't come back
+    const late = pesca.initState!(round, players, seededRng(1));
+    expect(pesca.onTick!(round, late, PESCA_MS - 1000, players, seededRng(1))).toBeNull();
+  });
+
+  it("PATATA goes round the circle: everyone gets it in turn", () => {
+    const four = [1, 2, 3, 4].map((id) => ({ id, name: `P${id}` }));
+    expect(nextInRing([3, 1, 4, 2], four, 3)).toBe(1);
+    expect(nextInRing([3, 1, 4, 2], four, 2)).toBe(3);
+    // Someone left: skipped; someone new: at the end of the circle
+    const now = [...four.filter((p) => p.id !== 4), { id: 9, name: "N" }];
+    expect(nextInRing([3, 1, 4, 2], now, 1)).toBe(2);
+    expect(nextInRing([3, 1, 4, 2], now, 2)).toBe(9);
+    expect(nextInRing([3, 1, 4, 2], now, 4)).toBe(2);
+  });
+
+  it("EN ORDEN with more players than letters: the letters move on after each word", () => {
+    const many = Array.from({ length: 6 }, (_, i) => ({ id: i + 1, name: `P${i + 1}` }));
+    const round: EnOrdenRound = {
+      letters: ["S", "O", "L"],
+      owners: [1, 2, 3],
+      order: [1, 2, 3, 4, 5, 6],
+      valid: ["SOL"],
+      board: ["SOL"],
+      goal: 1,
+    };
+    let s = enOrden.initState!(round, many, seededRng(1));
+    expect(ownersNow(round, s.x as EnOrdenX)).toEqual([1, 2, 3]);
+    expect(enOrden.act(round, s, 4, { k: "add", i: 0 }, 10)).toBeNull();
+    s = enOrden.act(round, s, 1, { k: "add", i: 0 }, 10)!;
+    s = enOrden.act(round, s, 1, { k: "send" }, 20)!;
+    // The next three players hold them now
+    expect(ownersNow(round, s.x as EnOrdenX)).toEqual([4, 5, 6]);
+    expect(enOrden.act(round, s, 4, { k: "add", i: 0 }, 30)).not.toBeNull();
+  });
+
+  it("Boards hold every word their letters make", () => {
+    let made = 0;
+    for (const g of [bailan, patata, tictac, compartir, memoriza, enOrden]) {
+      for (let k = 0; k < 5; k++) {
+        const r = g.create(ctxFor(k + 20)) as { board: string[]; valid: string[] } | null;
+        if (!r) continue;
+        made++;
+        expect([...r.board].sort()).toEqual([...r.valid].sort());
+      }
+    }
+    expect(made).toBe(30);
+  });
+});
+
+describe("room sync", () => {
+  it("keeps the objects that didn't change (screens don't redraw them)", () => {
+    const prev = { a: { words: { CASA: 1 } }, b: [1, 2], c: { n: 1 } };
+    const next = JSON.parse(JSON.stringify({ ...prev, c: { n: 2 } }));
+    const out = shareUnchanged(prev, next);
+    expect(out.a).toBe(prev.a);
+    expect(out.b).toBe(prev.b);
+    expect(out.c).toEqual({ n: 2 });
+    expect(out).not.toBe(prev);
+    expect(shareUnchanged(prev, JSON.parse(JSON.stringify(prev)))).toBe(prev);
+  });
+});

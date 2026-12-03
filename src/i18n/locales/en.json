@@ -101,7 +101,8 @@
       "lexio": "HOW TO PLAY LEXIO",
       "infinite": "HOW TO PLAY ENDLESS",
       "babel": "HOW TO PLAY BABEL",
-      "daily": "HOW TO PLAY THE DAILY CHALLENGE"
+      "daily": "HOW TO PLAY THE DAILY CHALLENGE",
+      "fiesta": "HOW TO PLAY FIESTA"
     },
     "roomCode": "ROOM CODE",
     "invalidCode": "THE CODE IS 6 LETTERS OR NUMBERS",
@@ -227,6 +228,13 @@
       "round": "ONE ROUND ONLY: FIND ALL THE WORDS YOU CAN BEFORE TIME RUNS OUT. EACH ONE ADDS POINTS",
       "challenges": "THE CHALLENGE COMES WITH ITS OWN DIFFICULTY AND ITS CHALLENGES OF THE DAY",
       "ranking": "FIND THEM ALL TO COMPLETE IT AND COMPARE YOUR SCORE IN THE DAY'S RANKING. TOMORROW, ANOTHER ONE"
+    },
+    "fiesta": {
+      "title": "HOW DOES FIESTA WORK?",
+      "screens": "A MAIN SCREEN (A TV OR A COMPUTER) SHOWS THE GAME, AND EVERYONE PLAYS ON THEIR PHONE",
+      "shorts": "SHORT GAMES: 5 ROUNDS IN A ROW. THE SOONER YOU'RE RIGHT, THE MORE POINTS",
+      "longs": "LONG GAMES: 1 TO 2 MINUTES, WITH A BOARD ON THE TV. BEFORE EACH GAME, A ROULETTE",
+      "lists": "AS A TEAM, BEAT THE CHALLENGE AND EVERYONE SCORES (HALF WAY, HALF OF IT); EVERYONE FOR THEMSELVES, EACH ADDS UP THEIR OWN (WITH STREAKS AND MULTIPLIERS). A PARTY CAN'T BE LOST: YOU ALWAYS GET TO THE END"
     }
   },
   "topScores": {
@@ -483,7 +491,8 @@
     "created": "ROOM READY!",
     "youAreIn": "YOU'RE IN!",
     "roomTitle": "ROOM {{code}}",
-    "lateWaiting": "THE GAME HAS ALREADY STARTED: YOU'LL JOIN AS SOON AS THIS LEVEL ENDS"
+    "lateWaiting": "THE GAME HAS ALREADY STARTED: YOU'LL JOIN AS SOON AS THIS LEVEL ENDS",
+    "modeTitle": "{{mode}} ROOM"
   },
   "install": {
     "button": "DOWNLOAD",
@@ -1339,15 +1348,18 @@
     "hints": {
       "infinite": "AS FAR AS YOU GET",
       "daily": "A NEW ONE EVERY DAY",
-      "babel": "10 FLOORS AND A BOSS"
-    }
+      "babel": "10 FLOORS AND A BOSS",
+      "fiesta": "PARTY MINIGAMES"
+    },
+    "fiesta": "FIESTA"
   },
   "home": {
     "whatToPlay": "WHAT ARE WE PLAYING?",
     "modeDesc": {
       "infinite": "LEVEL AFTER LEVEL, UNTIL THE CLOCK BEATS YOU",
       "babel": "CLIMB 10 FLOORS WITH CARDS AND BEAT THE BOSS",
-      "daily": "ONE WORD A DAY, THE SAME FOR EVERYONE"
+      "daily": "ONE WORD A DAY, THE SAME FOR EVERYONE",
+      "fiesta": "CRAZY PARTY MINIGAMES WITH A TV"
     },
     "tags": {
       "solo": "SOLO",
@@ -1362,7 +1374,8 @@
     "explain": {
       "infinite": "EVERY LEVEL HAS A POINTS GOAL: REACH IT AND YOU CLIMB; MISS IT AND IT'S OVER. THE HIGHER, THE MORE CHALLENGES AND THE LESS TIME.",
       "babel": "10 FLOORS, EACH HARDER. PASS ONE AND PICK A CARD; AFTER 3 AND 9 THERE'S A SHOP, AFTER 6 AN EVENT, AND THE BOSS WAITS ON 10.",
-      "daily": "ONE ROUND WITH THE WORD OF THE DAY, THE SAME FOR EVERYONE. FIND ALL YOU CAN AND COMPARE YOUR SCORE."
+      "daily": "ONE ROUND WITH THE WORD OF THE DAY, THE SAME FOR EVERYONE. FIND ALL YOU CAN AND COMPARE YOUR SCORE.",
+      "fiesta": "SHORT, CRAZY GAMES BETWEEN LONGER ONES. THE TV SHOWS THE GAME AND EVERYONE ANSWERS ON THEIR PHONE. PLAY AS A TEAM, EACH ON YOUR OWN OR A MIX."
     },
     "explainRoom": {
       "infinite": "YOU ALL SEARCH THE SAME BOARD AND SCORE FOR THE GROUP. MISS THE GOAL AND THE GAME IS OVER.",
@@ -1385,6 +1398,7 @@
     "title": "MY PROFILE",
     "heading": "MY ACCOUNT",
     "desc": "NOTICES, FRIENDS, CLANS AND YOUR ACCOUNT",
+    "descShort": "FRIENDS, CLANS AND ACCOUNT",
     "tabs": {
       "notices": "NOTICES",
       "friends": "FRIENDS",
@@ -1675,5 +1689,505 @@
   "rotate": {
     "title": "TURN YOUR PHONE",
     "desc": "LEXIO IS PLAYED UPRIGHT: THAT WAY THE LETTERS AND THE KEYBOARD FIT"
+  },
+  "fiesta": {
+    "team": {
+      "juntos": "TOGETHER",
+      "todos": "EVERYONE FOR THEMSELVES"
+    },
+    "teamExplain": {
+      "juntos": "YOU PLAY AS A TEAM: MAKE IT AND EVERYONE SCORES",
+      "todos": "EACH ONE SCORES THEIR OWN POINTS"
+    },
+    "home": {
+      "mainScreenOnly": "FIESTA IS PLAYED WITH A MAIN SCREEN (A TV OR A COMPUTER) AND EACH PLAYER ON THEIR PHONE",
+      "next": "NEXT",
+      "joinTitle": "HOW YOU PLAY FROM HERE",
+      "joinSteps": "TO JOIN",
+      "joinStep": {
+        "1": "THE MAIN SCREEN (THE TV) SHOWS A QR AND THE ROOM CODE",
+        "2": "SCAN THE QR WITH YOUR PHONE OR TYPE THE CODE ON THE LEFT",
+        "3": "THIS DEVICE IS YOUR REMOTE: YOU ANSWER HERE AND THE GAMES SHOW ON THE TV"
+      },
+      "joinGames": "THE GAMES",
+      "phoneHost": {
+        "title": "IS THIS PHONE THE TV?",
+        "text": "WHOEVER CREATES THE ROOM IS THE MAIN SCREEN: IT SHOWS THE GAMES TO EVERYONE AND DOESN'T PLAY. THE OTHERS JOIN WITH THEIR PHONES.",
+        "tip": "CREATE IT HERE ONLY IF YOU WILL MIRROR THE SCREEN TO A TV OR IT IS A TABLET. TO PLAY, JOIN THE TV'S ROOM.",
+        "join": "I'LL JOIN INSTEAD",
+        "create": "CREATE ANYWAY"
+      }
+    },
+    "room": {
+      "list": "GAME LIST",
+      "lists": {
+        "juntos": "TOGETHER",
+        "todos": "EVERYONE FOR THEMSELVES",
+        "mezcla": "MIX"
+      },
+      "listHint": {
+        "juntos": "ALL AS A TEAM, WITH ONE GROUP SCORE",
+        "todos": "EACH ONE SCORES THEIR OWN POINTS",
+        "mezcla": "TEAM GAMES AND EVERYONE FOR THEMSELVES"
+      },
+      "count": "NUMBER OF GAMES",
+      "countHint": "≈{{n}} MIN · SHORT AND LONG, MIXED",
+      "games": "{{n}} GAMES",
+      "settings": "SETTINGS",
+      "settingsTitle": "PARTY SETTINGS",
+      "done": "DONE",
+      "group": "GROUP NAME",
+      "groupPlaceholder": "OPTIONAL",
+      "size": "ROOM SIZE",
+      "sizeHint": "UP TO {{n}} PLAYERS",
+      "players": "{{n}} / {{total}} PLAYERS"
+    },
+    "tv": {
+      "gameOf": "GAME {{n}} / {{total}}",
+      "roundOf": "ROUND {{n}} / {{total}}",
+      "voted": "{{n}} / {{total}} HAVE VOTED",
+      "ready": "READY!",
+      "thinking": "THINKING…",
+      "reading": "READING…",
+      "roulette": "ROULETTE!",
+      "found": "{{n}} / {{total}} FOUND",
+      "double": "POINTS ×{{n}}!",
+      "finalRound": "FINAL ROUND ×{{n}}",
+      "rounds": "{{n}} ROUNDS",
+      "areReady": "READY?",
+      "play": "LET'S PLAY!",
+      "nextRound": "NEXT · ROUND {{n}} OF {{total}}",
+      "lastRoundGo": "TO THE LAST ROUND!",
+      "roundBig": "ROUND {{n}}!",
+      "lastRound": "IT'S THE LAST ONE!",
+      "roundsHint": "{{n}} ROUNDS IN A ROW",
+      "toPodium": "TO THE PODIUM!",
+      "nextGame": "NEXT GAME",
+      "playShort": "PLAY",
+      "captain": "OR FROM {{name}}'S PHONE",
+      "landscape": "THE MAIN SCREEN GOES SIDEWAYS: THAT WAY IT ALL FITS AND IT CAN BE MIRRORED TO THE TV"
+    },
+    "phone": {
+      "lookTv": "LOOK AT THE TV!",
+      "starting": "THE PARTY IS ABOUT TO START",
+      "answered": "DONE! WAIT FOR THE OTHERS",
+      "youPick": "YOU PICK THE NEXT GAME",
+      "stop": "STOP!",
+      "yourRole": "YOUR PART",
+      "readyCount": "{{n}} OF {{total}} READY",
+      "understood": "GOT IT!",
+      "waitingOthers": "WAITING FOR THE OTHERS…",
+      "total": "YOU HAVE {{n}} POINTS",
+      "full": "THE PARTY IS FULL: THIS TIME YOU WATCH",
+      "howItGoes": "HOW IT GOES",
+      "seeRules": "SEE THE RULES",
+      "pts": "PTS",
+      "captainHint": "YOU HAVE THE REMOTE: YOU SAY WHEN TO GO ON",
+      "passCaptain": "PASS THE REMOTE",
+      "passTitle": "WHO GETS THE REMOTE?",
+      "getReady": "GET READY!",
+      "nextIn": "NEXT IN"
+    },
+    "result": {
+      "points": "POINTS!",
+      "right": "NICE!",
+      "wrong": "WRONG!",
+      "none": "NO ANSWER",
+      "outOfLetters": "OUT OF LETTERS!",
+      "nobody": "NOBODY GOT IT!",
+      "teamRight": "TEAM: {{n}} OF {{total}} RIGHT",
+      "teamWrong": "TEAM: ONLY {{n}} OF {{total}} RIGHT",
+      "youRight": "YOU GOT IT!",
+      "youWrong": "YOU MISSED!",
+      "youNone": "NO ANSWER",
+      "teamPassed": "THE TEAM PASSES THE ROUND",
+      "teamFailed": "THE TEAM DOESN'T PASS THE ROUND",
+      "teamDone": "THE TEAM DID IT!",
+      "teamNotDone": "THE TEAM DIDN'T MAKE IT"
+    },
+    "reveal": {
+      "exists": "{{word}} IS REAL",
+      "madeUp": "{{word}} IS MADE UP",
+      "intruder": "THE INTRUDER WAS {{word}}",
+      "word": "IT WAS {{word}}",
+      "fill": "{{word}}",
+      "noLetter": "WITHOUT {{word}}",
+      "found": "{{word}} WORDS",
+      "boom": "BOOM! {{word}} WORDS",
+      "longest": "THE LONGEST: {{word}}",
+      "board": "BOARD: {{word}}",
+      "fakes": "THE FAKES: {{word}}",
+      "fish": "{{word}} GOOD FISH"
+    },
+    "label": {
+      "boom": "BOOM!",
+      "noLetters": "NO LETTERS LEFT"
+    },
+    "podium": {
+      "title": "RESULTS!",
+      "youPlaced": "YOU CAME",
+      "points": "{{n}} POINTS",
+      "right": "RIGHT",
+      "fastest": "FASTEST",
+      "awardFastest": "QUICKEST",
+      "awardRight": "MOST RIGHT",
+      "awardSleepy": "SLEPT THE MOST",
+      "again": "NEW GAME",
+      "againError": "COULDN'T CREATE THE NEW ROOM",
+      "waitHost": "THE HOST CAN START A NEW GAME",
+      "summary": "WHAT WAS PLAYED",
+      "roundsOk": "{{n}} / {{total}} ROUNDS",
+      "groupTotal": "THE GROUP SCORED {{n}} POINTS",
+      "youWon": "YOU WON!",
+      "groupTitle": {
+        "top": "PARTY LEGENDS!",
+        "mid": "LIFE OF THE PARTY!",
+        "low": "PARTY DONE!"
+      },
+      "challenges": "{{full}} CHALLENGES BEATEN · {{half}} HALF WAY · OF {{total}}",
+      "tabRanking": "RANKING",
+      "tabStats": "STATS",
+      "tabPlayed": "WHAT WAS PLAYED"
+    },
+    "games": {
+      "existe": {
+        "name": "IS IT REAL?",
+        "command": "IS IT REAL?!",
+        "hint": "5 WORDS: REAL OR MADE UP?",
+        "question": "IS THIS A REAL WORD?",
+        "yes": "YES",
+        "no": "NO",
+        "explain": {
+          "1": "A WORD SHOWS UP: SOMETIMES IT'S REAL, SOMETIMES MADE UP",
+          "2": "TAP YES OR NO ON YOUR PHONE. 5 ROUNDS",
+          "3": "THE SOONER YOU'RE RIGHT, THE MORE POINTS. A STREAK MULTIPLIES THEM"
+        },
+        "role": {
+          "1": "LOOK AT THE WORD ON THE TV OR YOUR PHONE",
+          "2": "TAP YES OR NO",
+          "3": "QUICK, THE FUSE IS BURNING!"
+        }
+      },
+      "intrusa": {
+        "name": "INTRUDER",
+        "command": "THE INTRUDER!",
+        "hint": "ONE CAN'T BE MADE WITH THESE LETTERS",
+        "question": "ONE CAN'T BE MADE WITH THESE LETTERS",
+        "ask": "WHICH ONE IS THE INTRUDER?",
+        "explain": {
+          "1": "A BOARD'S LETTERS AND 4 WORDS SHOW UP",
+          "2": "THREE CAN BE MADE WITH THOSE LETTERS. ONE IS THE INTRUDER",
+          "3": "TAP THE INTRUDER ON YOUR PHONE. 5 ROUNDS"
+        },
+        "role": {
+          "1": "LOOK AT THE LETTERS",
+          "2": "FIND THE WORD THAT NEEDS A LETTER THAT ISN'T THERE",
+          "3": "TAP IT BEFORE ANYONE ELSE"
+        }
+      },
+      "desorden": {
+        "name": "SCRAMBLE",
+        "command": "SCRAMBLE!",
+        "hint": "UNSCRAMBLE THE LETTERS FIRST",
+        "question": "WHAT WORD IS IT?",
+        "ask": "TYPE THE {{n}}-LETTER WORD",
+        "explain": {
+          "1": "A WORD SHOWS UP WITH ITS LETTERS SCRAMBLED",
+          "2": "TYPE IT RIGHT ON YOUR PHONE",
+          "3": "THE FIRST ONE GETS MORE POINTS. 5 ROUNDS"
+        },
+        "role": {
+          "1": "LOOK AT THE SCRAMBLED LETTERS",
+          "2": "TYPE THE WORD IN ORDER",
+          "3": "WRONG? TRY AGAIN"
+        }
+      },
+      "rellena": {
+        "name": "FILL IT",
+        "command": "FILL IT!",
+        "hint": "ONE LETTER EACH, NO REPEATS",
+        "question": "ONE LETTER EACH… NO REPEATS!",
+        "ask": "PICK A LETTER THAT MAKES A WORD",
+        "firstTakes": "EACH LETTER IS FOR WHOEVER TAKES IT FIRST",
+        "explain": {
+          "1": "THE WORD IS MISSING A LETTER",
+          "2": "EACH ONE PICKS A LETTER THAT MAKES A WORD. ONCE TAKEN, NOBODY ELSE CAN USE IT",
+          "3": "IF THE GOOD LETTERS RUN OUT, THE ROUND ENDS THERE"
+        },
+        "role": {
+          "1": "LOOK AT THE GAP",
+          "2": "TAP A FREE LETTER THAT FITS",
+          "3": "HURRY BEFORE SOMEONE TAKES IT!"
+        }
+      },
+      "sinLaE": {
+        "name": "NO E",
+        "command": "NO E!",
+        "hint": "A WORD WITHOUT THE BANNED LETTER",
+        "question": "A WORD WITHOUT {{letter}}",
+        "banned": "BANNED LETTER: {{letter}}",
+        "explain": {
+          "1": "A BOARD WITH AN E SHOWS UP",
+          "2": "TYPE A WORD OF 4+ LETTERS WITHOUT THE E",
+          "3": "5 ROUNDS: THE SOONER, THE MORE POINTS"
+        },
+        "role": {
+          "1": "LOOK AT THE LETTERS",
+          "2": "TYPE A WORD WITHOUT E",
+          "3": "WITH AN E, IT DOESN'T COUNT"
+        }
+      },
+      "correcta": {
+        "name": "THE RIGHT WORD",
+        "command": "VOTE!",
+        "hint": "WHICH WORD GOES IN THE PINK SLOT?",
+        "question": "WHICH WORD GOES IN THE PINK SLOT?",
+        "ask": "WHICH ONE GOES IN THE SLOT?",
+        "change": "YOU CAN CHANGE YOUR VOTE UNTIL THE ROUND ENDS",
+        "explain": {
+          "1": "ONE OF THE BOARD'S LETTERS IS COVERED",
+          "2": "BOTH WORDS NEED A LETTER YOU CAN'T SEE: ONLY ONE IS THE COVERED ONE",
+          "3": "THE WORDS ON THE BOARD GIVE IT AWAY. 5 ROUNDS"
+        },
+        "role": {
+          "1": "LOOK AT THE BOARD AND THE LETTERS ON THE TV",
+          "2": "WORK OUT WHICH LETTER IS COVERED",
+          "3": "VOTE. YOU CAN CHANGE YOUR MIND!"
+        }
+      },
+      "memoriza": {
+        "name": "MEMORIZE",
+        "command": "MEMORIZE!",
+        "hint": "THE LETTERS SHOW FOR 1 SECOND",
+        "look": "LOOK CLOSELY!",
+        "again": "BACK IN {{n}} S",
+        "noMore": "IT WON'T SHOW AGAIN",
+        "lookNow": "LOOK AT THE TV NOW!",
+        "ask": "TYPE WORDS FROM THE {{n}} LETTERS YOU SAW",
+        "halfway": "HALFWAY THROUGH THEY SHOW AGAIN",
+        "explain": {
+          "1": "THE BOARD'S LETTERS SHOW FOR JUST 1 SECOND",
+          "2": "THEN THEY'RE COVERED: FILL THE BOARD FROM MEMORY",
+          "3": "HALFWAY THROUGH THEY SHOW FOR ANOTHER SECOND"
+        },
+        "role": {
+          "1": "LOOK AT THE TV AT THE START: JUST 1 SECOND!",
+          "2": "TYPE WORDS FROM THE BOARD",
+          "3": "WATCH OUT HALFWAY THROUGH"
+        }
+      },
+      "enOrden": {
+        "name": "IN ORDER",
+        "command": "IN ORDER!",
+        "hint": "EACH HAS SOME LETTERS: MAKE WORDS TOGETHER",
+        "goal": "TEAM: {{n}} / {{total}}",
+        "phoneHint": "TAP YOUR LETTERS WHEN THEIR TURN COMES",
+        "undo": "UNDO",
+        "send": "SEND!",
+        "explain": {
+          "1": "EACH PHONE HOLDS SOME OF THE BOARD'S LETTERS",
+          "2": "TO MAKE A WORD, EACH ONE TAPS THEIR LETTER IN THE RIGHT ORDER",
+          "3": "FILL HALF THE BOARD. ANYONE CAN UNDO OR SEND"
+        },
+        "role": {
+          "1": "YOUR LETTERS ARE ON YOUR PHONE",
+          "2": "TAP THEM WHEN THEIR TURN COMES IN THE WORD",
+          "3": "TALK TO AGREE ON THE WORD!"
+        },
+        "waitLetters": "NO LETTERS RIGHT NOW: THEY COME TO YOU AFTER THE NEXT WORD. HELP THINK OF IT!"
+      },
+      "bailan": {
+        "name": "DANCING LETTERS",
+        "command": "DANCE!",
+        "hint": "THE LETTERS MOVE EVERY 1.5 S",
+        "every": "SHUFFLED EVERY 1.5 S",
+        "goal": "TEAM: {{n}} / {{total}}",
+        "explain": {
+          "1": "THE BOARD'S LETTERS CHANGE PLACES EVERY 1.5 S",
+          "2": "TYPE ON YOUR PHONE ALL THE WORDS YOU SEE",
+          "3": "EVERY LETTER COUNTS: WHOEVER SCORES MOST WINS"
+        },
+        "role": {
+          "1": "LOOK AT THE TV: THE LETTERS AREN'T ON YOUR PHONE",
+          "2": "TYPE WORDS OF 3+ LETTERS",
+          "3": "THE LONGER, THE MORE POINTS"
+        }
+      },
+      "patata": {
+        "name": "HOT POTATO",
+        "command": "IT BURNS!",
+        "hint": "WHOEVER HOLDS THE POTATO TYPES",
+        "has": "{{name}} HAS IT",
+        "passing": "PASSING IT!",
+        "yours": "YOU HAVE THE POTATO!",
+        "off": "YOUR KEYBOARD IS OFF",
+        "goal": "WORDS: {{n}} / {{total}}",
+        "burnt": "MISSES: −{{n}} S",
+        "missCost": "EACH MISS BURNS {{n}} S OFF THE CLOCK",
+        "explain": {
+          "1": "THE CLOCK HAS 2 MINUTES. THE POTATO GOES ROUND THE CIRCLE: EVERYONE, IN TURN",
+          "2": "WHOEVER HOLDS IT TYPES A WORD AND PASSES IT. EACH MISS BURNS 3 S",
+          "3": "WHEN THE CLOCK HITS 0, BOOM! REACH THE WORD GOAL FIRST"
+        },
+        "role": {
+          "1": "WHEN YOU GET THE POTATO, TYPE A WORD",
+          "2": "WITHOUT IT, YOUR KEYBOARD IS OFF: HELP OUT LOUD!",
+          "3": "DON'T MISS: EACH MISS BURNS TIME"
+        },
+        "youNext": "YOU'RE NEXT!",
+        "missed": "{{name}} MISSED! −{{n}} S",
+        "missedYou": "YOU MISSED! −{{n}} S"
+      },
+      "masLarga": {
+        "name": "LONGEST WORD",
+        "command": "THE LONGEST!",
+        "hint": "FIND THE LONGEST WORD",
+        "best": "YOUR BEST WORD",
+        "target": "THE LONGEST HAS {{n}} LETTERS",
+        "done": "GOT IT!",
+        "doneYou": "YOU GOT IT! WAIT FOR THE OTHERS",
+        "explain": {
+          "1": "YOU HAVE 60 S TO FIND THE LONGEST WORD",
+          "2": "THE TV ONLY SHOWS THE TILES OF EACH ONE'S BEST, NOT THE LETTERS",
+          "3": "WHOEVER FINDS IT IS DONE: THE SOONER, THE MORE POINTS"
+        },
+        "role": {
+          "1": "FIND THE LONGEST WORD YOU CAN",
+          "2": "A LONGER ONE REPLACES THE LAST ONE",
+          "3": "THE TV TELLS YOU HOW MANY LETTERS IT HAS"
+        }
+      },
+      "tictac": {
+        "name": "TICK TOCK",
+        "command": "TICK TOCK!",
+        "hint": "ONE WORD EVERY 6 S",
+        "every": "1 WORD EVERY {{n}} S",
+        "recharging": "RECHARGING… THINK OF THE NEXT ONE",
+        "explain": {
+          "1": "EVERYONE TYPES ON THE SAME BOARD",
+          "2": "EACH ONE CAN ONLY SEND ONE WORD EVERY 6 S, RIGHT OR WRONG",
+          "3": "FILL THE BOARD BEFORE TIME RUNS OUT"
+        },
+        "role": {
+          "1": "TYPE A WORD FROM THE BOARD",
+          "2": "THEN WAIT 6 S TO RECHARGE",
+          "3": "SPLIT THE WORDS OUT LOUD!"
+        }
+      },
+      "mentira": {
+        "name": "TRIPLE LIE",
+        "command": "WATCH THE FAKES!",
+        "hint": "3 LETTERS DON'T BELONG TO THE WORD",
+        "left": "{{n}} FAKE LETTERS LEFT",
+        "careful": "USE A FAKE LETTER AND YOU UNCOVER IT FOR EVERYONE",
+        "uncoveredBy": "{{name}} UNCOVERED A FAKE!",
+        "uncoveredClock": "A FAKE IS UNCOVERED!",
+        "nextReveal": "ANOTHER AT {{n}} S",
+        "explain": {
+          "1": "A NORMAL BOARD, BUT WITH 3 LETTERS THAT DON'T BELONG",
+          "2": "WHOEVER USES A FAKE LETTER FAILS AND UNCOVERS IT FOR EVERYONE",
+          "3": "AT 30, 20 AND 10 S LEFT, ONE UNCOVERS ITSELF"
+        },
+        "role": {
+          "1": "TYPE WORDS WITH THE BOARD'S LETTERS",
+          "2": "DON'T TRUST ODD LETTERS",
+          "3": "UNCOVERED FAKES TURN PINK"
+        }
+      },
+      "compartir": {
+        "name": "SHARING IS CARING",
+        "command": "TALK!",
+        "hint": "NOBODY HAS IT ALL",
+        "talk": "TALK!",
+        "nothing": "NOTHING TO SEE HERE. EACH PHONE HAS A PIECE",
+        "typistHint": "ONLY YOU CAN TYPE. LISTEN TO YOUR TEAM",
+        "shuffle": "THEY SHUFFLE BY THEMSELVES",
+        "role": {
+          "1": "SOME SEE THE BOARD, OTHERS THE LETTERS, AND ONE TYPES",
+          "2": "SAY OUT LOUD WHAT YOU SEE ON YOUR PHONE",
+          "3": "FILL HALF THE BOARD",
+          "board": "SEE THE BOARD",
+          "letters": "SEE THE LETTERS",
+          "typist": "TYPES"
+        },
+        "explain": {
+          "1": "NOBODY HAS IT ALL: EACH PHONE SHOWS A PIECE",
+          "2": "SOME SEE THE BOARD, OTHERS THE LETTERS, AND ONLY ONE CAN TYPE",
+          "3": "TALK TO FILL AT LEAST HALF THE BOARD"
+        }
+      },
+      "pesca": {
+        "name": "FISHING",
+        "command": "GO FISH!",
+        "hint": "ONLY THE WORDS THE LETTERS MAKE",
+        "ask": "CATCH THE GOOD ONES!",
+        "explain": {
+          "1": "LOTS OF WORDS SWIM ACROSS YOUR PHONE: MOST ARE TRAPS",
+          "2": "CATCH ONLY THE ONES THE BOARD'S LETTERS MAKE",
+          "3": "EACH OF YOU ADDS UP YOUR FISH. CATCH A BAD ONE AND YOU GO 2 S WITHOUT A ROD. MOST POINTS WINS"
+        },
+        "role": {
+          "1": "TAP A FISH TO CATCH IT",
+          "2": "CAREFUL: SOME WORDS ARE MADE UP OR LOOK-ALIKES",
+          "3": "THE FIRST TO TAP IT GETS IT"
+        },
+        "badCost": "A BAD FISH: {{n}} S WITHOUT FISHING",
+        "mine": "YOURS: {{good}} GOOD · {{bad}} BAD",
+        "blocked": "NO ROD",
+        "gotGood": "GOOD ONE!",
+        "gotBad": "BAD FISH!"
+      }
+    },
+    "refuse": {
+      "ok": "{{word}}!",
+      "notWord": "{{word}} DOESN'T COUNT",
+      "repeat": "{{word}} IS ALREADY IN",
+      "banned": "NO {{letter}}!",
+      "fake": "{{word}} HAS A FAKE LETTER",
+      "turn": "YOU DON'T HAVE THE POTATO",
+      "wait": "WAIT TO RECHARGE",
+      "short": "TOO SHORT",
+      "done": "YOU ALREADY HAVE THE LONGEST!",
+      "notOnBoard": "{{word}} ISN'T ON THE BOARD"
+    },
+    "score": {
+      "speed": "SPEED +{{n}}",
+      "streak": "RIGHT IN A ROW",
+      "streakX": "STREAK ×{{n}}",
+      "comeback": "COMEBACK +{{n}}",
+      "level": {
+        "full": "CHALLENGE BEATEN!",
+        "half": "HALF WAY!",
+        "none": "NOT THIS TIME"
+      },
+      "bonusEach": "+{{n}} FOR EACH OF YOU",
+      "bonusGroup": "+{{n}} FOR THE GROUP",
+      "noBonus": "NO BONUS THIS TIME",
+      "thisGame": "THIS GAME",
+      "total": "TOTAL",
+      "groupGame": "THIS GAME'S POINTS",
+      "groupRun": "GROUP POINTS",
+      "groupChip": "GROUP · {{n}}",
+      "line": {
+        "base": "RIGHT ANSWERS",
+        "speed": "SPEED",
+        "extra": "STREAKS AND MULTIPLIERS",
+        "bonus": "CHALLENGE BONUS",
+        "total": "GAME TOTAL"
+      },
+      "helped": "HELPED MOST",
+      "quickest": "QUICKEST",
+      "missed": "MISSED MOST",
+      "hits_one": "{{count}} RIGHT",
+      "hits_other": "{{count}} RIGHT",
+      "misses_one": "{{count}} MISS",
+      "misses_other": "{{count}} MISSES",
+      "you": {
+        "helped": "YOU HELPED MOST!",
+        "quickest": "YOU WERE THE QUICKEST!",
+        "missed": "YOU MISSED MOST"
+      },
+      "youAre": "YOU'RE {{place}}. · {{n}} POINTS"
+    }
   }
 }

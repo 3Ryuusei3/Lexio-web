@@ -1,0 +1,238 @@
+/**
+ * FIESTA's options: which games (together, everyone against everyone, or a
+ * mix) and how many. Picked on the mode screen; the room can change them
+ * from its settings button (a modal).
+ */
+import { useState } from "react";
+import { createPortal } from "react-dom";
+import { useTranslation } from "react-i18next";
+
+import closeIcon from "../../assets/close.svg";
+import SegmentedTabs from "../../atoms/SegmentedTabs";
+import useFiestaStore, { FIESTA_MAX_PLAYERS } from "../../store/useFiestaStore";
+import useGameStore from "../../store/useGameStore";
+import { useRoomRealtimeStore } from "../../realtime/roomRealtime";
+import { sanitizePlayerName } from "../../utils";
+import { FIESTA_COUNTS, type FiestaCount, type FiestaList } from "../../modes/fiesta/types";
+import { LONG_GAMES, SHORT_GAMES } from "../../modes/fiesta/registry";
+
+const LISTS: FiestaList[] = ["juntos", "todos", "mezcla"];
+/** About how long a game takes, roulette and rules included (minutes) */
+const MIN_PER_GAME = 1.4;
+
+export default function FiestaOptions({ className = "" }: { className?: string }) {
+  const { t } = useTranslation();
+  const list = useFiestaStore((s) => s.list);
+  const count = useFiestaStore((s) => s.count);
+  const maxPlayers = useFiestaStore((s) => s.maxPlayers);
+  const setOptions = useFiestaStore((s) => s.setOptions);
+  return (
+    <div className={`fiesta-settings ${className}`}>
+      <section className="babel-panel babel-panel--pink">
+        <h2 className="babel-panel__label">{t("fiesta.room.list")}</h2>
+        <SegmentedTabs
+          tabs={LISTS.map((key) => ({ key, label: t(`fiesta.room.lists.${key}`) }))}
+          active={list}
+          onChange={(key) => setOptions({ list: key })}
+        />
+        <small>{t(`fiesta.room.listHint.${list}`)}</small>
+      </section>
+      <section className="babel-panel babel-panel--pink">
+        <h2 className="babel-panel__label">{t("fiesta.room.count")}</h2>
+        <SegmentedTabs
+          tabs={FIESTA_COUNTS.map((n) => ({ key: String(n), label: String(n) }))}
+          active={String(count)}
+          onChange={(key) => setOptions({ count: Number(key) as FiestaCount })}
+        />
+        <small>{t("fiesta.room.countHint", { n: Math.round(count * MIN_PER_GAME) })}</small>
+      </section>
+      <section className="babel-panel babel-panel--pink">
+        <h2 className="babel-panel__label">{t("fiesta.room.size")}</h2>
+        <SegmentedTabs
+          tabs={FIESTA_MAX_PLAYERS.map((n) => ({ key: String(n), label: String(n) }))}
+          active={String(maxPlayers)}
+          onChange={(key) => setOptions({ maxPlayers: Number(key) })}
+        />
+        <small>{t("fiesta.room.sizeHint", { n: maxPlayers })}</small>
+      </section>
+    </div>
+  );
+}
+
+/** The group's name (optional): the TV and the room show it */
+export function FiestaGroupField() {
+  const { t } = useTranslation();
+  const groupName = useGameStore((s) => s.groupName);
+  const setGroupName = useGameStore((s) => s.setGroupName);
+  return (
+    <label className="fiesta-group-field">
+      <span className="fiesta-group-field__label">{t("fiesta.room.group")}</span>
+      <input
+        type="text"
+        className="fiesta-settings__input"
+        placeholder={t("fiesta.room.groupPlaceholder")}
+        value={groupName}
+        maxLength={12}
+        autoComplete="off"
+        autoCorrect="off"
+        spellCheck={false}
+        onChange={(e) => setGroupName(sanitizePlayerName(e.target.value))}
+      />
+    </label>
+  );
+}
+
+function GearIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="3.2" />
+      <path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7" />
+    </svg>
+  );
+}
+
+/** The room (host): what was picked, and a button to change it */
+export function FiestaRoomSettings() {
+  const { t } = useTranslation();
+  const list = useFiestaStore((s) => s.list);
+  const count = useFiestaStore((s) => s.count);
+  const maxPlayers = useFiestaStore((s) => s.maxPlayers);
+  const joined = useRoomRealtimeStore((s) => s.players.filter((p) => p.role !== "host").length);
+  const roomName = useRoomRealtimeStore((s) => s.room?.name || "");
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <div className="fiesta-room-summary">
+        {roomName && <span className="fiesta-tag fiesta-tag--hot">{roomName}</span>}
+        <span className="fiesta-tag fiesta-tag--pink">{t(`fiesta.room.lists.${list}`)}</span>
+        <span className="fiesta-tag">{t("fiesta.room.games", { n: count })}</span>
+        <span className={`fiesta-tag ${joined > maxPlayers ? "fiesta-tag--pink" : ""}`}>
+          {t("fiesta.room.players", { n: joined, total: maxPlayers })}
+        </span>
+        <button type="button" className="btn btn--sm btn--ghost fiesta-settings-btn" onClick={() => setOpen(true)}>
+          <GearIcon />
+          {t("fiesta.room.settings")}
+        </button>
+      </div>
+      {open &&
+        createPortal(
+          <div className="modal open" onClick={() => setOpen(false)} role="presentation">
+            <div
+              className="modal__content fiesta-settings-modal"
+              onClick={(e) => e.stopPropagation()}
+              role="dialog"
+              aria-modal="true"
+              aria-label={t("fiesta.room.settingsTitle")}
+            >
+              <button
+                type="button"
+                className="modal__close btn btn--lost btn--xs"
+                onClick={() => setOpen(false)}
+                aria-label={t("common.close")}
+              >
+                <img src={closeIcon} alt="close" width={16} height={16} />
+              </button>
+              <h2 className="screen-ribbon screen-ribbon--pink">{t("fiesta.room.settingsTitle")}</h2>
+              <FiestaOptions className="fiesta-settings--stack" />
+              <button type="button" className="btn btn--lose" onClick={() => setOpen(false)}>
+                {t("fiesta.room.done")}
+              </button>
+            </div>
+          </div>,
+          document.body,
+        )}
+    </>
+  );
+}
+
+/**
+ * Joining a party from a computer: the right side of the mode screen (where
+ * creating one shows its options) tells how it's played from this device
+ */
+export function FiestaJoinHelp() {
+  const { t } = useTranslation();
+  const chips = (ids: readonly string[]) => (
+    <div className="fiesta-join-help__games">
+      {ids.map((id) => (
+        <span key={id} className="btn btn--deco btn--xs btn--lose">
+          {t(`fiesta.games.${id}.name`)}
+        </span>
+      ))}
+    </div>
+  );
+  return (
+    <div className="fiesta-join-help">
+      <h3 className="fiesta-home-options__title">{t("fiesta.home.joinTitle")}</h3>
+      <section className="babel-panel babel-panel--pink fiesta-join-help__steps">
+        <h2 className="babel-panel__label">{t("fiesta.home.joinSteps")}</h2>
+        {[1, 2, 3].map((n) => (
+          <p key={n}>
+            <span className="btn btn--deco btn--xs btn--lose">{n}</span>
+            {t(`fiesta.home.joinStep.${n}`)}
+          </p>
+        ))}
+      </section>
+      <section className="babel-panel babel-panel--pink">
+        <h2 className="babel-panel__label">{t("fiesta.home.joinGames")}</h2>
+        {chips(SHORT_GAMES)}
+        {chips(LONG_GAMES)}
+      </section>
+    </div>
+  );
+}
+
+/**
+ * Phones, before creating a party: this phone would be the screen everyone
+ * watches (and its owner doesn't play). Fine on a TV (screen mirroring) or a
+ * tablet; most of the time, though, the player meant to join one.
+ */
+export function FiestaPhoneHostModal({
+  open,
+  onCreate,
+  onJoin,
+  onClose,
+}: {
+  open: boolean;
+  onCreate: () => void;
+  onJoin: () => void;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  if (!open) return null;
+  return createPortal(
+    <div className="modal open" onClick={onClose} role="presentation">
+      <div
+        className="modal__content fiesta-host-warn"
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-label={t("fiesta.home.phoneHost.title")}
+      >
+        <button
+          type="button"
+          className="modal__close btn btn--lost btn--xs"
+          onClick={onClose}
+          aria-label={t("common.close")}
+        >
+          <img src={closeIcon} alt="" width={16} height={16} />
+        </button>
+        <svg viewBox="0 0 24 24" aria-hidden="true" className="fiesta-tv-icon fiesta-host-warn__icon">
+          <rect x="2.5" y="4" width="19" height="13" rx="2.5" />
+          <path d="M8 21h8M12 17v4" />
+        </svg>
+        <h2 className="fiesta-host-warn__title">{t("fiesta.home.phoneHost.title")}</h2>
+        <p>{t("fiesta.home.phoneHost.text")}</p>
+        <p className="fiesta-host-warn__tip">{t("fiesta.home.phoneHost.tip")}</p>
+        <div className="fiesta-host-warn__actions">
+          <button type="button" className="btn w100" onClick={onJoin}>
+            {t("fiesta.home.phoneHost.join")}
+          </button>
+          <button type="button" className="btn btn--lose w100" onClick={onCreate}>
+            {t("fiesta.home.phoneHost.create")}
+          </button>
+        </div>
+      </div>
+    </div>,
+    document.body,
+  );
+}

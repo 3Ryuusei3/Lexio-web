@@ -19,6 +19,7 @@ const loaders = {
   BabelRoomStarting: () => import("./components/babel/BabelRoomStarting"),
   BabelEvent: () => import("./components/babel/BabelEvent"),
   BabelLifeUsed: () => import("./components/babel/BabelLifeUsed"),
+  FiestaScreen: () => import("./components/fiesta/FiestaScreen"),
   ClansModal: () => import("./atoms/ClansModal"),
   UserSection: () => import("./atoms/UserSection"),
   HowToPlayModal: () => import("./atoms/HowToPlayModal"),
@@ -36,6 +37,7 @@ export const BabelSummary = lazy(loaders.BabelSummary);
 export const BabelRoomStarting = lazy(loaders.BabelRoomStarting);
 export const BabelEvent = lazy(loaders.BabelEvent);
 export const BabelLifeUsed = lazy(loaders.BabelLifeUsed);
+export const FiestaScreen = lazy(loaders.FiestaScreen);
 export const ClansModal = lazy(loaders.ClansModal);
 export const UserSection = lazy(loaders.UserSection);
 export const UserNoticesBox = lazy(() =>

@@ -13,6 +13,8 @@ interface PlayersSelectorProps {
   mode: StartMode;
   onModeChange: (mode: StartMode) => void;
   enableMulti?: boolean;
+  /** "Solo" as a tab (FIESTA has rooms only: crear / unirse) */
+  enableSingle?: boolean;
   /** "Unirse" as a tab (the home has its own button for it) */
   enableJoin?: boolean;
   onDifficultyChange: (difficulty: Difficulty) => void;
@@ -29,6 +31,7 @@ export default function PlayersSelector({
   mode,
   onModeChange,
   enableMulti = true,
+  enableSingle = true,
   enableJoin = true,
   onDifficultyChange,
   ranking,
@@ -57,14 +60,16 @@ export default function PlayersSelector({
 
   return (
     <div className="h-section gap-xs f-jc-c pos-rel w-fit mx-auto players-selector">
-      <button
-        type="button"
-        className={`btn ${on("single") ? "selected" : ""} btn--xs`}
-        onClick={() => select("single")}
-      >
-        {icon(userIcon)}
-        <span className="players-selector__label">{t("players.single")}</span>
-      </button>
+      {enableSingle && (
+        <button
+          type="button"
+          className={`btn ${on("single") ? "selected" : ""} btn--xs`}
+          onClick={() => select("single")}
+        >
+          {icon(userIcon)}
+          <span className="players-selector__label">{t("players.single")}</span>
+        </button>
+      )}
       {enableMulti && (
         <>
           <button

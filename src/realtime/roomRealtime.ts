@@ -193,9 +193,22 @@ export const serverIsoToLocalMs = (iso: string, offsetMs: number) =>
 // ---------------------------------------------------------------------------
 // Manager
 // ---------------------------------------------------------------------------
-/** Broadcast events other parts of the app listen to (BABEL rooms) */
-export type RoomEvent = "babel" | "babel_request" | "babel_action";
-const ROOM_EVENTS: RoomEvent[] = ["babel", "babel_request", "babel_action"];
+/** Broadcast events other parts of the app listen to (BABEL and FIESTA rooms) */
+export type RoomEvent =
+  | "babel"
+  | "babel_request"
+  | "babel_action"
+  | "fiesta"
+  | "fiesta_request"
+  | "fiesta_action";
+const ROOM_EVENTS: RoomEvent[] = [
+  "babel",
+  "babel_request",
+  "babel_action",
+  "fiesta",
+  "fiesta_request",
+  "fiesta_action",
+];
 type RoomEventHandler = (payload: unknown) => void;
 
 const WATCHDOG_MS = 4000;

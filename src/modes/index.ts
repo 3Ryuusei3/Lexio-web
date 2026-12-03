@@ -7,6 +7,7 @@ import Difficulty from "../types/Difficulty";
 import infiniteMode from "./infinite";
 import dailyMode from "./daily";
 import babelMode from "./babel";
+import fiestaMode from "./fiesta";
 import { computeEffects } from "./babel/cards";
 import useBabelStore from "../store/useBabelStore";
 import type { GameModeDefinition, GameModeId, LevelConfig } from "./types";
@@ -17,6 +18,7 @@ const MODES: Partial<Record<GameModeId, GameModeDefinition>> = {
   infinite: infiniteMode,
   daily: dailyMode,
   babel: babelMode,
+  fiesta: fiestaMode,
 };
 
 /** Modes this version of the app can play (sent when joining a room) */

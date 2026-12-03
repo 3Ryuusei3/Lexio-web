@@ -1,0 +1,169 @@
+import { create } from "zustand";
+
+import type { PlayState } from "../modes/fiesta/games";
+import type {
+  FiestaCount,
+  FiestaGameId,
+  FiestaList,
+  FiestaPhase,
+  FiestaPlayer,
+  FiestaTeam,
+  GameResult,
+  PlayedGame,
+} from "../modes/fiesta/types";
+
+/** The game being played, as it goes (becomes a history entry) */
+export interface FiestaTally {
+  roundsOk: number;
+  points: Record<number, number>;
+  hits: Record<number, number>;
+  misses: Record<number, number>;
+  /** Quickest right answer of each one */
+  fastMs: Record<number, number>;
+  /** Everyone's base and speed points added up (the group's breakdown) */
+  base: number;
+  speed: number;
+}
+
+export interface FiestaStats {
+  right: number;
+  answered: number;
+  /** Fastest right answer (ms) */
+  fastMs: number | null;
+}
+
+export interface FiestaRoulette {
+  options: FiestaGameId[];
+  pick: FiestaGameId;
+  /** Who stops it (null: it stops by itself) */
+  picker: number | null;
+  stopped: boolean;
+}
+
+/**
+ * A FIESTA party. Only lives in memory. The host's store is the real one;
+ * it is sent to everyone (see modes/fiesta/room) and the phones keep a copy.
+ */
+export interface FiestaRunState {
+  phase: FiestaPhase;
+  list: FiestaList;
+  /** Games in the party */
+  count: FiestaCount;
+  /** Most players the party takes (later ones only watch) */
+  maxPlayers: number;
+  plan: FiestaGameId[];
+  /** Game of the plan being played */
+  index: number;
+  game: FiestaGameId | null;
+  team: FiestaTeam;
+  speed: number;
+  /** The game's round (each game's own shape, see modes/fiesta/games) */
+  round: unknown;
+  roundNo: number;
+  rounds: number;
+  play: PlayState;
+  result: GameResult | null;
+  /** Who plays (the host is the main screen) */
+  players: FiestaPlayer[];
+  scores: Record<number, number>;
+  /** Games already explained */
+  seen: FiestaGameId[];
+  /** Explanation: players that pressed «¡ENTENDIDO!» */
+  ready: number[];
+  roulette: FiestaRoulette | null;
+  /** The player with the remote (the first one in): moves the party on from
+   *  their phone, so the main screen needs no keyboard or mouse */
+  captain: number | null;
+  /** The next command says «¡MÁS RÁPIDO!» */
+  faster: boolean;
+  stats: Record<number, FiestaStats>;
+  gamesPlayed: number;
+  /** Right answers in a row, per player (the streak multiplier) */
+  streaks: Record<number, number>;
+  /** Games played, for the summary at the end */
+  history: PlayedGame[];
+  tally: FiestaTally;
+  /** Waiting for the main screen's «continue» (no clock) */
+  hold: boolean;
+  /** When the current phase ends (local clock) */
+  deadline: number;
+  /** How long the current phase lasts (bars and countdowns) */
+  phaseMs: number;
+}
+
+export const INITIAL_FIESTA: FiestaRunState = {
+  phase: "idle",
+  list: "mezcla",
+  count: 10,
+  maxPlayers: 8,
+  plan: [],
+  index: 0,
+  game: null,
+  team: "todos",
+  speed: 1,
+  round: null,
+  roundNo: 0,
+  rounds: 1,
+  play: { answers: {} },
+  result: null,
+  players: [],
+  scores: {},
+  seen: [],
+  ready: [],
+  roulette: null,
+  captain: null,
+  faster: false,
+  stats: {},
+  gamesPlayed: 0,
+  streaks: {},
+  history: [],
+  tally: { roundsOk: 0, points: {}, hits: {}, misses: {}, fastMs: {}, base: 0, speed: 0 },
+  hold: false,
+  deadline: 0,
+  phaseMs: 0,
+};
+
+interface FiestaStore extends FiestaRunState {
+  patch: (p: Partial<FiestaRunState>) => void;
+  /** Back to the start, keeping the options picked in the room */
+  reset: () => void;
+}
+
+/** The options picked on the mode screen, remembered on this device */
+const OPTIONS_KEY = "lexio-fiesta-options";
+
+export const FIESTA_MAX_PLAYERS = [4, 6, 8, 12];
+
+function savedOptions(): Pick<FiestaRunState, "list" | "count" | "maxPlayers"> {
+  try {
+    const raw = JSON.parse(localStorage.getItem(OPTIONS_KEY) ?? "{}") as Partial<FiestaRunState>;
+    const list = raw.list === "juntos" || raw.list === "todos" || raw.list === "mezcla" ? raw.list : INITIAL_FIESTA.list;
+    const count = [5, 10, 15, 20].includes(raw.count as number) ? (raw.count as FiestaCount) : INITIAL_FIESTA.count;
+    const maxPlayers = FIESTA_MAX_PLAYERS.includes(raw.maxPlayers as number) ? (raw.maxPlayers as number) : INITIAL_FIESTA.maxPlayers;
+    return { list, count, maxPlayers };
+  } catch {
+    return { list: INITIAL_FIESTA.list, count: INITIAL_FIESTA.count, maxPlayers: INITIAL_FIESTA.maxPlayers };
+  }
+}
+
+interface FiestaStoreWithOptions extends FiestaStore {
+  /** Mode screen / room settings: which games and how many */
+  setOptions: (p: Partial<Pick<FiestaRunState, "list" | "count" | "maxPlayers">>) => void;
+}
+
+const useFiestaStore = create<FiestaStoreWithOptions>((set, get) => ({
+  ...INITIAL_FIESTA,
+  ...savedOptions(),
+  patch: (p) => set(p),
+  reset: () => set((s) => ({ ...INITIAL_FIESTA, list: s.list, count: s.count, maxPlayers: s.maxPlayers })),
+  setOptions: (p) => {
+    set(p);
+    try {
+      localStorage.setItem(OPTIONS_KEY, JSON.stringify({ list: get().list, count: get().count, maxPlayers: get().maxPlayers }));
+    } catch {
+      /* private mode */
+    }
+  },
+}));
+
+export default useFiestaStore;

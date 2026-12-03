@@ -12,6 +12,7 @@ import {
   BabelRoomStarting,
   BabelShop,
   BabelSummary,
+  FiestaScreen,
   ClansModal,
   GameLobby,
   GameLost,
@@ -19,6 +20,7 @@ import {
   prefetchScreens,
 } from "../lazyScreens";
 import useBabelRoom from "../modes/babel/useBabelRoom";
+import useFiestaRoom, { useIsFiestaRoom } from "../modes/fiesta/useFiestaRoom";
 import useBabelStore from "../store/useBabelStore";
 import useBabelReview from "../store/useBabelReview";
 import { useResetReview } from "../atoms/BabelReview";
@@ -112,6 +114,12 @@ const GamePage = () => {
   useRoomSync();
   // BABEL in a room: the shared run
   useBabelRoom();
+  // FIESTA rooms: the party replaces the game, the lobby and the end screens
+  useFiestaRoom();
+  const isFiestaRoom = useIsFiestaRoom();
+  const fiestaScreen =
+    isFiestaRoom && (mode === "game" || mode === "lobby" || mode === "lost");
+  const fiestaHost = useGameStore((s) => s.role) === "host";
   const babelPhase = useBabelStore((s) => s.phase);
   const isBabelRoom = players === "multi" && gameMode === "babel";
   // BABEL between floors: a screen already passed, looked at again (this
@@ -305,7 +313,8 @@ const GamePage = () => {
       {/* Start screen (desktop): big logo with the tagline under it */}
       {/* Start screen (desktop): big logo with the tagline under it. While
           playing, the game bar takes the logo's place. */}
-      {mode === "game" ? null : !isMobileLayout && mode === "start" ? (
+      {/* (FIESTA: the main screen has the whole TV; phones keep the logo) */}
+      {mode === "game" || (fiestaScreen && fiestaHost) ? null : !isMobileLayout && mode === "start" ? (
         <GameLogo
           large
           width={320}
@@ -329,6 +338,8 @@ const GamePage = () => {
         <Suspense fallback={null}>
           {reviewScreen ? (
             reviewScreen
+          ) : fiestaScreen ? (
+            <FiestaScreen />
           ) : mode === "start" ? (
             <GameStart />
           ) : mode === "game" ? (

@@ -101,7 +101,8 @@
       "lexio": "CÓMO JUGAR A LEXIO",
       "infinite": "CÓMO JUGAR A INFINITO",
       "babel": "CÓMO JUGAR A BABEL",
-      "daily": "CÓMO JUGAR AL RETO DIARIO"
+      "daily": "CÓMO JUGAR AL RETO DIARIO",
+      "fiesta": "CÓMO JUGAR A FIESTA"
     },
     "roomCode": "CÓDIGO DE SALA",
     "invalidCode": "EL CÓDIGO SON 6 LETRAS O NÚMEROS",
@@ -223,10 +224,17 @@
     },
     "daily": {
       "title": "¿CÓMO FUNCIONA EL RETO DIARIO?",
-      "word": "CADA DÍA HAY UN RETO NUEVO: UNA PALABRA, LA MISMA PARA TODO EL MUNDO",
+      "word": "CADA DÍA HAY UN RETO NUEVO: UNA PALABRA, LA MISMA PARA TODOS",
       "round": "UNA SOLA RONDA: ENCUENTRA TODAS LAS PALABRAS QUE PUEDAS ANTES DE QUE SE ACABE EL TIEMPO. CADA UNA SUMA PUNTOS",
       "challenges": "EL RETO TRAE SU PROPIA DIFICULTAD Y SUS RETOS DEL DÍA",
       "ranking": "ENCUÉNTRALAS TODAS PARA COMPLETARLO Y COMPARA TU PUNTUACIÓN EN EL RANKING DEL DÍA. MAÑANA, OTRO RETO"
+    },
+    "fiesta": {
+      "title": "¿CÓMO FUNCIONA FIESTA?",
+      "screens": "UNA PANTALLA PRINCIPAL (UNA TELE O UN ORDENADOR) ENSEÑA EL JUEGO, Y CADA UNO JUEGA DESDE SU MÓVIL",
+      "shorts": "JUEGOS CORTOS: 5 RONDAS SEGUIDAS. CUANTO ANTES ACIERTES, MÁS PUNTOS",
+      "longs": "JUEGOS LARGOS: DE 1 A 2 MINUTOS, CON TABLERO EN LA TELE. ANTES DE CADA JUEGO, UNA RULETA",
+      "lists": "EN EQUIPO, SI SUPERÁIS EL RETO TODOS GANÁIS PUNTOS (Y SI LLEGÁIS A LA MITAD, LA MITAD); TODOS CONTRA TODOS, CADA UNO SUMA LOS SUYOS (CON RACHAS Y MULTIPLICADORES). UNA FIESTA NO SE PIERDE: SIEMPRE SE LLEGA AL FINAL"
     }
   },
   "topScores": {
@@ -468,7 +476,8 @@
     "created": "¡SALA CREADA!",
     "youAreIn": "¡ESTÁS DENTRO!",
     "roomTitle": "SALA {{code}}",
-    "lateWaiting": "LA PARTIDA YA HA EMPEZADO: ENTRARÁS EN CUANTO ACABE ESTE NIVEL"
+    "lateWaiting": "LA PARTIDA YA HA EMPEZADO: ENTRARÁS EN CUANTO ACABE ESTE NIVEL",
+    "modeTitle": "SALA {{mode}}"
   },
   "install": {
     "button": "DESCARGAR",
@@ -1324,15 +1333,18 @@
     "hints": {
       "infinite": "HASTA DONDE LLEGUES",
       "daily": "UNO NUEVO CADA DÍA",
-      "babel": "10 PISOS Y UN JEFE"
-    }
+      "babel": "10 PISOS Y UN JEFE",
+      "fiesta": "MINIJUEGOS EN GRUPO"
+    },
+    "fiesta": "FIESTA"
   },
   "home": {
     "whatToPlay": "¿A QUÉ JUGAMOS?",
     "modeDesc": {
       "infinite": "NIVEL TRAS NIVEL, HASTA QUE EL RELOJ TE GANE",
       "babel": "SUBE 10 PISOS A GOLPE DE CARTAS Y VENCE AL JEFE",
-      "daily": "UNA PALABRA AL DÍA, LA MISMA PARA TODO EL MUNDO"
+      "daily": "UNA PALABRA AL DÍA, LA MISMA PARA TODOS",
+      "fiesta": "MINIJUEGOS LOCOS EN GRUPO, CON UNA TELE"
     },
     "tags": {
       "solo": "SOLO",
@@ -1347,7 +1359,8 @@
     "explain": {
       "infinite": "CADA NIVEL TIENE UN OBJETIVO DE PUNTOS: SI LLEGAS, SUBES; SI NO, SE ACABA. CUANTO MÁS ALTO, MÁS RETOS Y MENOS TIEMPO.",
       "babel": "10 PISOS CADA VEZ MÁS DIFÍCILES. AL SUPERAR UNO ELIGES UNA CARTA; TRAS EL 3 Y EL 9 HAY TIENDA, TRAS EL 6 UN EVENTO, Y EN EL 10 TE ESPERA EL JEFE.",
-      "daily": "UNA SOLA RONDA CON LA PALABRA DEL DÍA, LA MISMA PARA TODO EL MUNDO. ENCUENTRA TODAS LAS QUE PUEDAS Y COMPARA TU PUNTUACIÓN."
+      "daily": "UNA SOLA RONDA CON LA PALABRA DEL DÍA, LA MISMA PARA TODOS. ENCUENTRA TODAS LAS QUE PUEDAS Y COMPARA TU PUNTUACIÓN.",
+      "fiesta": "JUEGOS CORTOS Y LOCOS ENTRE JUEGOS MÁS LARGOS. LA TELE ENSEÑA EL JUEGO Y CADA UNO RESPONDE DESDE SU MÓVIL. ELIGE SI JUGÁIS EN EQUIPO, CADA UNO A LO SUYO O UNA MEZCLA."
     },
     "explainRoom": {
       "infinite": "TODOS BUSCÁIS EN EL MISMO TABLERO Y SUMÁIS PARA EL GRUPO. SI NO LLEGÁIS AL OBJETIVO, SE ACABA LA PARTIDA.",
@@ -1370,6 +1383,7 @@
     "title": "MI USUARIO",
     "heading": "MI CUENTA",
     "desc": "AVISOS, AMIGOS, CLANES Y TU CUENTA",
+    "descShort": "AMIGOS, CLANES Y TU CUENTA",
     "tabs": {
       "notices": "AVISOS",
       "friends": "AMIGOS",
@@ -1660,5 +1674,505 @@
   "rotate": {
     "title": "GIRA EL MÓVIL",
     "desc": "LEXIO SE JUEGA EN VERTICAL: ASÍ CABEN LAS LETRAS Y EL TECLADO"
+  },
+  "fiesta": {
+    "team": {
+      "juntos": "JUNTOS",
+      "todos": "TODOS CONTRA TODOS"
+    },
+    "teamExplain": {
+      "juntos": "JUGÁIS EN EQUIPO: SI LO CONSEGUÍS, PUNTOS PARA TODOS",
+      "todos": "CADA UNO SUMA SUS PUNTOS"
+    },
+    "home": {
+      "mainScreenOnly": "FIESTA SE JUEGA CON UNA PANTALLA PRINCIPAL (UNA TELE O UN ORDENADOR) Y CADA JUGADOR EN SU MÓVIL",
+      "next": "SIGUIENTE",
+      "joinTitle": "ASÍ SE JUEGA DESDE AQUÍ",
+      "joinSteps": "PARA UNIRTE",
+      "joinStep": {
+        "1": "LA PANTALLA PRINCIPAL (LA TELE) ENSEÑA UN QR Y EL CÓDIGO DE LA SALA",
+        "2": "ESCANEA EL QR CON EL MÓVIL O ESCRIBE EL CÓDIGO A LA IZQUIERDA",
+        "3": "ESTE DISPOSITIVO SERÁ TU MANDO: CONTESTAS AQUÍ Y LOS JUEGOS SALEN EN LA TELE"
+      },
+      "joinGames": "LOS JUEGOS",
+      "phoneHost": {
+        "title": "¿ESTE MÓVIL SERÁ LA TELE?",
+        "text": "QUIEN CREA LA SALA ES LA PANTALLA PRINCIPAL: ENSEÑA LOS JUEGOS A TODOS Y NO JUEGA. LOS DEMÁS SE UNEN CON SU MÓVIL.",
+        "tip": "CRÉALA AQUÍ SOLO SI VAS A DUPLICAR LA PANTALLA EN UNA TELE O ES UNA TABLET. SI QUIERES JUGAR, ÚNETE A LA SALA DE LA TELE.",
+        "join": "MEJOR ME UNO",
+        "create": "CREAR IGUALMENTE"
+      }
+    },
+    "room": {
+      "list": "LISTA DE JUEGOS",
+      "lists": {
+        "juntos": "JUNTOS",
+        "todos": "TODOS CONTRA TODOS",
+        "mezcla": "MEZCLA"
+      },
+      "listHint": {
+        "juntos": "TODOS EN EQUIPO, CON UNA PUNTUACIÓN DE GRUPO",
+        "todos": "CADA UNO SUMA SUS PUNTOS",
+        "mezcla": "JUEGOS EN EQUIPO Y CADA UNO A LO SUYO"
+      },
+      "count": "NÚMERO DE JUEGOS",
+      "countHint": "≈{{n}} MIN · CORTOS Y LARGOS MEZCLADOS",
+      "games": "{{n}} JUEGOS",
+      "settings": "AJUSTES",
+      "settingsTitle": "AJUSTES DE LA FIESTA",
+      "done": "LISTO",
+      "group": "NOMBRE DEL GRUPO",
+      "groupPlaceholder": "OPCIONAL",
+      "size": "TAMAÑO DE LA SALA",
+      "sizeHint": "HASTA {{n}} JUGADORES",
+      "players": "{{n}} / {{total}} JUGADORES"
+    },
+    "tv": {
+      "gameOf": "JUEGO {{n}} / {{total}}",
+      "roundOf": "RONDA {{n}} / {{total}}",
+      "voted": "{{n}} / {{total}} YA HAN VOTADO",
+      "ready": "¡LISTO!",
+      "thinking": "PENSANDO…",
+      "reading": "LEYENDO…",
+      "roulette": "¡RULETA!",
+      "found": "{{n}} / {{total}} ENCONTRADAS",
+      "double": "¡PUNTOS ×{{n}}!",
+      "finalRound": "RONDA FINAL ×{{n}}",
+      "rounds": "{{n}} RONDAS",
+      "areReady": "¿LISTOS?",
+      "play": "¡A JUGAR!",
+      "nextRound": "SIGUIENTE · RONDA {{n}} DE {{total}}",
+      "lastRoundGo": "¡A LA ÚLTIMA RONDA!",
+      "roundBig": "¡RONDA {{n}}!",
+      "lastRound": "¡ES LA ÚLTIMA!",
+      "roundsHint": "{{n}} RONDAS SEGUIDAS",
+      "toPodium": "¡AL PODIO!",
+      "nextGame": "SIGUIENTE JUEGO",
+      "playShort": "JUGAR",
+      "captain": "O DESDE EL MÓVIL DE {{name}}",
+      "landscape": "LA PANTALLA PRINCIPAL SE VE EN HORIZONTAL: ASÍ ENTRA TODO Y SE PUEDE DUPLICAR EN LA TELE"
+    },
+    "phone": {
+      "lookTv": "¡MIRA LA TELE!",
+      "starting": "LA FIESTA ESTÁ A PUNTO DE EMPEZAR",
+      "answered": "¡HECHO! ESPERA A LOS DEMÁS",
+      "youPick": "TE TOCA ELEGIR EL SIGUIENTE JUEGO",
+      "stop": "¡PARA!",
+      "yourRole": "TU PAPEL",
+      "readyCount": "{{n}} DE {{total}} LISTOS",
+      "understood": "¡ENTENDIDO!",
+      "waitingOthers": "ESPERANDO A LOS DEMÁS…",
+      "total": "LLEVAS {{n}} PUNTOS",
+      "full": "LA FIESTA ESTÁ LLENA: ESTA VEZ TE TOCA MIRAR",
+      "howItGoes": "CÓMO VA",
+      "seeRules": "VER LAS REGLAS",
+      "pts": "PTS",
+      "captainHint": "TIENES EL MANDO: TÚ DICES CUÁNDO SE SIGUE",
+      "passCaptain": "PASAR EL MANDO",
+      "passTitle": "¿A QUIÉN LE PASAS EL MANDO?",
+      "getReady": "¡PREPÁRATE!",
+      "nextIn": "SIGUE EN"
+    },
+    "result": {
+      "points": "¡PUNTOS!",
+      "right": "¡BIEN!",
+      "wrong": "¡FALLO!",
+      "none": "NS/NC",
+      "outOfLetters": "¡SE ACABARON LAS LETRAS!",
+      "nobody": "¡NADIE ACERTÓ!",
+      "teamRight": "EQUIPO: {{n}} DE {{total}} BIEN",
+      "teamWrong": "EQUIPO: SOLO {{n}} DE {{total}} BIEN",
+      "youRight": "¡ACERTASTE!",
+      "youWrong": "¡FALLASTE!",
+      "youNone": "NS/NC",
+      "teamPassed": "EL EQUIPO SUPERA LA RONDA",
+      "teamFailed": "EL EQUIPO NO SUPERA LA RONDA",
+      "teamDone": "¡EL EQUIPO LO CONSIGUE!",
+      "teamNotDone": "EL EQUIPO NO LO CONSIGUE"
+    },
+    "reveal": {
+      "exists": "{{word}} EXISTE",
+      "madeUp": "{{word}} NO EXISTE",
+      "intruder": "LA INTRUSA ERA {{word}}",
+      "word": "ERA {{word}}",
+      "fill": "{{word}}",
+      "noLetter": "SIN LA {{word}}",
+      "found": "{{word}} PALABRAS",
+      "boom": "¡BOOM! {{word}} PALABRAS",
+      "longest": "LA MÁS LARGA: {{word}}",
+      "board": "TABLERO: {{word}}",
+      "fakes": "LAS FALSAS: {{word}}",
+      "fish": "{{word}} PECES BUENOS"
+    },
+    "label": {
+      "boom": "¡BOOM!",
+      "noLetters": "SIN LETRAS"
+    },
+    "podium": {
+      "title": "¡RESULTADOS!",
+      "youPlaced": "QUEDASTE",
+      "points": "{{n}} PUNTOS",
+      "right": "ACIERTOS",
+      "fastest": "MÁS RÁPIDO",
+      "awardFastest": "EL MÁS RÁPIDO",
+      "awardRight": "MÁS ACIERTOS",
+      "awardSleepy": "SE DURMIÓ MÁS",
+      "again": "NUEVA PARTIDA",
+      "againError": "NO SE HA PODIDO CREAR LA SALA NUEVA",
+      "waitHost": "EL ANFITRIÓN PUEDE EMPEZAR UNA NUEVA PARTIDA",
+      "summary": "LO QUE SE JUGÓ",
+      "roundsOk": "{{n}} / {{total}} RONDAS",
+      "groupTotal": "EL GRUPO HIZO {{n}} PUNTOS",
+      "youWon": "¡HABÉIS GANADO!",
+      "groupTitle": {
+        "top": "¡LEYENDAS DE LA FIESTA!",
+        "mid": "¡EL ALMA DE LA FIESTA!",
+        "low": "¡FIESTA CONSEGUIDA!"
+      },
+      "challenges": "{{full}} RETOS SUPERADOS · {{half}} A MEDIAS · DE {{total}}",
+      "tabRanking": "RANKING",
+      "tabStats": "ESTADÍSTICAS",
+      "tabPlayed": "LO QUE SE JUGÓ"
+    },
+    "games": {
+      "existe": {
+        "name": "¿EXISTE?",
+        "command": "¡¿EXISTE?!",
+        "hint": "5 PALABRAS: ¿SON DE VERDAD O INVENTADAS?",
+        "question": "¿ESTA PALABRA EXISTE?",
+        "yes": "SÍ",
+        "no": "NO",
+        "explain": {
+          "1": "SALE UNA PALABRA: A VECES EXISTE Y A VECES ES INVENTADA",
+          "2": "TOCA SÍ O NO EN TU MÓVIL. SON 5 RONDAS",
+          "3": "CUANTO ANTES ACIERTES, MÁS PUNTOS. ACERTAR SEGUIDO MULTIPLICA"
+        },
+        "role": {
+          "1": "MIRA LA PALABRA EN LA TELE O EN TU MÓVIL",
+          "2": "TOCA SÍ O NO",
+          "3": "¡RÁPIDO, QUE LA MECHA SE QUEMA!"
+        }
+      },
+      "intrusa": {
+        "name": "INTRUSA",
+        "command": "¡LA INTRUSA!",
+        "hint": "UNA NO SALE CON ESTAS LETRAS",
+        "question": "UNA NO SALE CON ESTAS LETRAS",
+        "ask": "¿CUÁL ES LA INTRUSA?",
+        "explain": {
+          "1": "SALEN LAS LETRAS DE UN TABLERO Y 4 PALABRAS",
+          "2": "TRES SALEN CON ESAS LETRAS. UNA ES LA INTRUSA",
+          "3": "TOCA LA INTRUSA EN TU MÓVIL. SON 5 RONDAS"
+        },
+        "role": {
+          "1": "MIRA LAS LETRAS",
+          "2": "BUSCA LA PALABRA QUE NECESITA UNA LETRA QUE NO ESTÁ",
+          "3": "TÓCALA ANTES QUE NADIE"
+        }
+      },
+      "desorden": {
+        "name": "DESORDEN",
+        "command": "¡DESORDEN!",
+        "hint": "ORDENA LAS LETRAS ANTES QUE NADIE",
+        "question": "¿QUÉ PALABRA ES?",
+        "ask": "ESCRIBE LA PALABRA DE {{n}} LETRAS",
+        "explain": {
+          "1": "SALE UNA PALABRA CON LAS LETRAS REVUELTAS",
+          "2": "ESCRÍBELA BIEN EN TU MÓVIL",
+          "3": "EL PRIMERO SE LLEVA MÁS PUNTOS. SON 5 RONDAS"
+        },
+        "role": {
+          "1": "MIRA LAS LETRAS REVUELTAS",
+          "2": "ESCRIBE LA PALABRA ORDENADA",
+          "3": "SI TE EQUIVOCAS, PUEDES VOLVER A PROBAR"
+        }
+      },
+      "rellena": {
+        "name": "RELLENA",
+        "command": "¡RELLENA!",
+        "hint": "UNA LETRA CADA UNO, SIN REPETIR",
+        "question": "UNA LETRA CADA UNO… ¡SIN REPETIR!",
+        "ask": "ELIGE UNA LETRA QUE FORME UNA PALABRA",
+        "firstTakes": "CADA LETRA ES PARA QUIEN LA COGE PRIMERO",
+        "explain": {
+          "1": "A LA PALABRA LE FALTA UNA LETRA",
+          "2": "CADA UNO ELIGE UNA LETRA QUE FORME UNA PALABRA. LA QUE COGES, YA NO LA PUEDE COGER NADIE",
+          "3": "SI SE ACABAN LAS LETRAS BUENAS, LA RONDA TERMINA AHÍ"
+        },
+        "role": {
+          "1": "MIRA EL HUECO",
+          "2": "TOCA UNA LETRA LIBRE QUE ENCAJE",
+          "3": "¡CORRE ANTES DE QUE TE LA QUITEN!"
+        }
+      },
+      "sinLaE": {
+        "name": "SIN LA E",
+        "command": "¡SIN LA E!",
+        "hint": "UNA PALABRA SIN LA LETRA PROHIBIDA",
+        "question": "UNA PALABRA SIN LA {{letter}}",
+        "banned": "LETRA PROHIBIDA: {{letter}}",
+        "explain": {
+          "1": "SALE UN TABLERO CON LA E",
+          "2": "ESCRIBE UNA PALABRA DE 4 LETRAS O MÁS QUE NO LLEVE LA E",
+          "3": "SON 5 RONDAS: CUANTO ANTES, MÁS PUNTOS"
+        },
+        "role": {
+          "1": "MIRA LAS LETRAS",
+          "2": "ESCRIBE UNA PALABRA SIN E",
+          "3": "SI LLEVA E, NO VALE"
+        }
+      },
+      "correcta": {
+        "name": "LA PALABRA CORRECTA",
+        "command": "¡VOTAD!",
+        "hint": "¿QUÉ PALABRA VA EN EL HUECO ROSA?",
+        "question": "¿QUÉ PALABRA VA EN EL HUECO ROSA?",
+        "ask": "¿CUÁL VA EN EL HUECO?",
+        "change": "PUEDES CAMBIAR TU VOTO HASTA QUE ACABE LA RONDA",
+        "explain": {
+          "1": "UNA LETRA DEL TABLERO ESTÁ TAPADA",
+          "2": "LAS DOS PALABRAS NECESITAN UNA LETRA QUE NO SE VE: SOLO UNA ES LA TAPADA",
+          "3": "LAS PALABRAS DEL TABLERO DAN LA PISTA. SON 5 RONDAS"
+        },
+        "role": {
+          "1": "MIRA EL TABLERO Y LAS LETRAS EN LA TELE",
+          "2": "BUSCA QUÉ LETRA PUEDE ESTAR TAPADA",
+          "3": "VOTA. ¡PUEDES CAMBIAR DE IDEA!"
+        }
+      },
+      "memoriza": {
+        "name": "MEMORIZA",
+        "command": "¡MEMORIZA!",
+        "hint": "LAS LETRAS SALEN 1 SEGUNDO",
+        "look": "¡MÍRALA BIEN!",
+        "again": "VUELVE A SALIR EN {{n}} S",
+        "noMore": "YA NO VUELVE A SALIR",
+        "lookNow": "¡MIRA LA TELE AHORA!",
+        "ask": "ESCRIBE PALABRAS DE LAS {{n}} LETRAS QUE VISTE",
+        "halfway": "A MITAD DE TIEMPO SALEN OTRA VEZ",
+        "explain": {
+          "1": "LAS LETRAS DEL TABLERO SE VEN SOLO 1 SEGUNDO",
+          "2": "LUEGO SE TAPAN: RELLENA EL TABLERO DE MEMORIA",
+          "3": "A MITAD DE TIEMPO SE VEN OTRO SEGUNDO"
+        },
+        "role": {
+          "1": "MIRA LA TELE AL EMPEZAR: ¡SOLO 1 SEGUNDO!",
+          "2": "ESCRIBE PALABRAS DEL TABLERO",
+          "3": "ESTATE ATENTO A MITAD DE TIEMPO"
+        }
+      },
+      "enOrden": {
+        "name": "EN ORDEN",
+        "command": "¡EN ORDEN!",
+        "hint": "CADA UNO TIENE LETRAS: FORMAD PALABRAS JUNTOS",
+        "goal": "EQUIPO: {{n}} / {{total}}",
+        "phoneHint": "TOCA TUS LETRAS CUANDO TOQUE",
+        "undo": "DESHACER",
+        "send": "¡ENVIAR!",
+        "explain": {
+          "1": "CADA MÓVIL TIENE UNAS LETRAS DEL TABLERO",
+          "2": "PARA FORMAR UNA PALABRA, CADA UNO TOCA SU LETRA EN EL ORDEN BUENO",
+          "3": "LLENAD LA MITAD DEL TABLERO. CUALQUIERA PUEDE DESHACER O ENVIAR"
+        },
+        "role": {
+          "1": "TUS LETRAS ESTÁN EN TU MÓVIL",
+          "2": "TÓCALAS CUANDO TE TOQUE EN LA PALABRA",
+          "3": "¡HABLAD PARA PONEROS DE ACUERDO!"
+        },
+        "waitLetters": "AHORA NO TIENES LETRAS: TE LLEGAN TRAS LA SIGUIENTE PALABRA. ¡AYUDA A PENSARLA!"
+      },
+      "bailan": {
+        "name": "LETRAS QUE BAILAN",
+        "command": "¡A BAILAR!",
+        "hint": "LAS LETRAS SE MUEVEN CADA 1,5 S",
+        "every": "SE BARAJAN CADA 1,5 S",
+        "goal": "EQUIPO: {{n}} / {{total}}",
+        "explain": {
+          "1": "LAS LETRAS DEL TABLERO CAMBIAN DE SITIO CADA 1,5 S",
+          "2": "ESCRIBE EN TU MÓVIL TODAS LAS PALABRAS QUE VEAS",
+          "3": "CADA LETRA CUENTA: GANA QUIEN MÁS SUME"
+        },
+        "role": {
+          "1": "MIRA LA TELE: LAS LETRAS NO ESTÁN EN TU MÓVIL",
+          "2": "ESCRIBE PALABRAS DE 3 LETRAS O MÁS",
+          "3": "CUANTO MÁS LARGAS, MÁS PUNTOS"
+        }
+      },
+      "patata": {
+        "name": "PATATA CALIENTE",
+        "command": "¡QUE QUEMA!",
+        "hint": "QUIEN TIENE LA PATATA ESCRIBE",
+        "has": "LA TIENE {{name}}",
+        "passing": "¡VA PASANDO!",
+        "yours": "¡TIENES LA PATATA!",
+        "off": "TU TECLADO ESTÁ APAGADO",
+        "goal": "PALABRAS: {{n}} / {{total}}",
+        "burnt": "FALLOS: −{{n}} S",
+        "missCost": "CADA FALLO QUEMA {{n}} S DEL RELOJ",
+        "explain": {
+          "1": "HAY 2 MINUTOS EN EL RELOJ. LA PATATA PASA EN CORRO: A TODOS, POR TURNOS",
+          "2": "QUIEN LA TIENE ESCRIBE UNA PALABRA Y LA PASA. CADA FALLO QUEMA 3 S",
+          "3": "CUANDO EL RELOJ LLEGA A 0, ¡BOOM! LLEGAD AL OBJETIVO DE PALABRAS ANTES"
+        },
+        "role": {
+          "1": "CUANDO TENGAS LA PATATA, ESCRIBE UNA PALABRA",
+          "2": "SI NO LA TIENES, TU TECLADO SE APAGA: ¡AYUDA EN VOZ ALTA!",
+          "3": "NO FALLES: CADA FALLO QUEMA TIEMPO"
+        },
+        "youNext": "¡DESPUÉS TE TOCA A TI!",
+        "missed": "¡{{name}} FALLÓ! −{{n}} S",
+        "missedYou": "¡FALLASTE! −{{n}} S"
+      },
+      "masLarga": {
+        "name": "PALABRA MÁS LARGA",
+        "command": "¡LA MÁS LARGA!",
+        "hint": "ENCUENTRA LA PALABRA MÁS LARGA",
+        "best": "TU MEJOR PALABRA",
+        "target": "LA MÁS LARGA TIENE {{n}} LETRAS",
+        "done": "¡LA TIENE!",
+        "doneYou": "¡LA TIENES! ESPERA A LOS DEMÁS",
+        "explain": {
+          "1": "TENÉIS 60 S PARA ENCONTRAR LA PALABRA MÁS LARGA",
+          "2": "LA TELE SOLO ENSEÑA LAS FICHAS DE LA MEJOR DE CADA UNO, SIN LAS LETRAS",
+          "3": "QUIEN LA ENCUENTRA, TERMINA: CUANTO ANTES, MÁS PUNTOS"
+        },
+        "role": {
+          "1": "BUSCA LA PALABRA MÁS LARGA QUE PUEDAS",
+          "2": "SI ENCUENTRAS UNA MÁS LARGA, SUSTITUYE A LA ANTERIOR",
+          "3": "LA TELE TE DICE CUÁNTAS LETRAS TIENE"
+        }
+      },
+      "tictac": {
+        "name": "TIC TAC",
+        "command": "¡TIC TAC!",
+        "hint": "UNA PALABRA CADA 6 S",
+        "every": "1 PALABRA CADA {{n}} S",
+        "recharging": "RECARGANDO… PIENSA LA SIGUIENTE",
+        "explain": {
+          "1": "TODOS ESCRIBEN EN EL MISMO TABLERO",
+          "2": "CADA UNO SOLO PUEDE PONER UNA PALABRA CADA 6 S, ACIERTE O NO",
+          "3": "LLENAD EL TABLERO ANTES DE QUE SE ACABE EL TIEMPO"
+        },
+        "role": {
+          "1": "ESCRIBE UNA PALABRA DEL TABLERO",
+          "2": "LUEGO ESPERA 6 S A QUE SE RECARGUE",
+          "3": "¡REPARTIOS LAS PALABRAS EN VOZ ALTA!"
+        }
+      },
+      "mentira": {
+        "name": "TRIPLE MENTIRA",
+        "command": "¡OJO CON LAS FALSAS!",
+        "hint": "HAY 3 LETRAS QUE NO SON DE LA PALABRA",
+        "left": "QUEDAN {{n}} LETRAS FALSAS",
+        "careful": "SI USAS UNA LETRA FALSA, LA DESTAPAS PARA TODOS",
+        "uncoveredBy": "¡{{name}} DESTAPÓ UNA FALSA!",
+        "uncoveredClock": "¡SE DESTAPA UNA FALSA!",
+        "nextReveal": "OTRA A LOS {{n}} S",
+        "explain": {
+          "1": "UN TABLERO NORMAL, PERO CON 3 LETRAS QUE NO PERTENECEN A LA PALABRA",
+          "2": "QUIEN USA UNA LETRA FALSA FALLA Y LA DESTAPA PARA TODOS",
+          "3": "CON 30, 20 Y 10 S, SE DESTAPA UNA SOLA"
+        },
+        "role": {
+          "1": "ESCRIBE PALABRAS CON LAS LETRAS DEL TABLERO",
+          "2": "DESCONFÍA DE LAS LETRAS RARAS",
+          "3": "LAS FALSAS DESTAPADAS SALEN EN ROSA"
+        }
+      },
+      "compartir": {
+        "name": "COMPARTIR ES VIVIR",
+        "command": "¡HABLAD!",
+        "hint": "NADIE LO TIENE TODO",
+        "talk": "¡HABLAD!",
+        "nothing": "AQUÍ NO HAY NADA QUE VER. CADA MÓVIL TIENE UN TROZO",
+        "typistHint": "SOLO TÚ PUEDES ESCRIBIR. ESCUCHA A TU EQUIPO",
+        "shuffle": "SE BARAJAN SOLAS",
+        "role": {
+          "1": "UNOS VEN EL TABLERO, OTROS VEN LAS LETRAS Y UNO ESCRIBE",
+          "2": "CUENTA EN VOZ ALTA LO QUE VES EN TU MÓVIL",
+          "3": "HAY QUE LLENAR LA MITAD DEL TABLERO",
+          "board": "VEN EL TABLERO",
+          "letters": "VEN LAS LETRAS",
+          "typist": "ESCRIBE"
+        },
+        "explain": {
+          "1": "NADIE LO TIENE TODO: CADA MÓVIL ENSEÑA UN TROZO",
+          "2": "UNOS VEN EL TABLERO, OTROS LAS LETRAS, Y SOLO UNO PUEDE ESCRIBIR",
+          "3": "HABLAD PARA LLENAR AL MENOS LA MITAD DEL TABLERO"
+        }
+      },
+      "pesca": {
+        "name": "PESCA",
+        "command": "¡A PESCAR!",
+        "hint": "SOLO LAS PALABRAS QUE SALEN CON LAS LETRAS",
+        "ask": "¡PESCA LAS BUENAS!",
+        "explain": {
+          "1": "POR TU MÓVIL NADAN MUCHAS PALABRAS: CASI TODAS SON TRAMPA",
+          "2": "PESCA SOLO LAS QUE SALEN CON LAS LETRAS DEL TABLERO",
+          "3": "CADA UNO SUMA SUS PECES. SI PESCAS UNO MALO, TE QUEDAS 2 S SIN CAÑA. GANA QUIEN MÁS PUNTOS TENGA"
+        },
+        "role": {
+          "1": "TOCA UN PEZ PARA PESCARLO",
+          "2": "OJO: HAY PALABRAS INVENTADAS Y PARECIDAS",
+          "3": "EL PRIMERO QUE LO TOCA SE LO LLEVA"
+        },
+        "badCost": "UN PEZ MALO: {{n}} S SIN PESCAR",
+        "mine": "TUYOS: {{good}} BUENOS · {{bad}} MALOS",
+        "blocked": "SIN CAÑA",
+        "gotGood": "¡BUENO!",
+        "gotBad": "¡PEZ MALO!"
+      }
+    },
+    "refuse": {
+      "ok": "¡{{word}}!",
+      "notWord": "{{word}} NO VALE",
+      "repeat": "{{word}} YA ESTÁ",
+      "banned": "¡SIN LA {{letter}}!",
+      "fake": "{{word}} LLEVA UNA LETRA FALSA",
+      "turn": "NO TIENES LA PATATA",
+      "wait": "ESPERA A RECARGAR",
+      "short": "MUY CORTA",
+      "done": "¡YA TIENES LA MÁS LARGA!",
+      "notOnBoard": "{{word}} NO ESTÁ EN EL TABLERO"
+    },
+    "score": {
+      "speed": "RAPIDEZ +{{n}}",
+      "streak": "ACIERTOS SEGUIDOS",
+      "streakX": "RACHA ×{{n}}",
+      "comeback": "REMONTADA +{{n}}",
+      "level": {
+        "full": "¡RETO SUPERADO!",
+        "half": "¡A MEDIAS!",
+        "none": "NO LLEGASTEIS"
+      },
+      "bonusEach": "+{{n}} PARA CADA UNO",
+      "bonusGroup": "+{{n}} PARA EL GRUPO",
+      "noBonus": "SIN BONUS ESTA VEZ",
+      "thisGame": "ESTE JUEGO",
+      "total": "TOTAL",
+      "groupGame": "PUNTOS DEL JUEGO",
+      "groupRun": "PUNTOS DEL GRUPO",
+      "groupChip": "GRUPO · {{n}}",
+      "line": {
+        "base": "ACIERTOS",
+        "speed": "RAPIDEZ",
+        "extra": "RACHAS Y MULTIPLICADORES",
+        "bonus": "BONUS DEL RETO",
+        "total": "TOTAL DEL JUEGO"
+      },
+      "helped": "EL QUE MÁS AYUDÓ",
+      "quickest": "EL MÁS RÁPIDO",
+      "missed": "EL QUE MÁS FALLÓ",
+      "hits_one": "{{count}} ACIERTO",
+      "hits_other": "{{count}} ACIERTOS",
+      "misses_one": "{{count}} FALLO",
+      "misses_other": "{{count}} FALLOS",
+      "you": {
+        "helped": "¡ERES EL QUE MÁS AYUDÓ!",
+        "quickest": "¡ERES EL MÁS RÁPIDO!",
+        "missed": "ERES EL QUE MÁS FALLÓ"
+      },
+      "youAre": "VAS {{place}}.º · {{n}} PUNTOS"
+    }
   }
 }

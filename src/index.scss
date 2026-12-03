@@ -8792,15 +8792,18 @@ html:not(.mobile) .home__container > .mode-head {
 html {
   transition: background-color 0.5s ease;
 }
-html:has(.mode-head__badge--infinite) {
+html:has(.mode-head__badge--infinite),
+html:has(.room-mode--infinite) {
   --bg-dots: color-mix(in srgb, var(--clr-accent-primary) 42%, var(--clr-bg-primary));
   background-color: color-mix(in srgb, var(--clr-accent-primary) 7%, var(--clr-bg-primary));
 }
-html:has(.mode-head__badge--babel) {
+html:has(.mode-head__badge--babel),
+html:has(.room-mode--babel) {
   --bg-dots: color-mix(in srgb, var(--clr-babel) 55%, var(--clr-bg-primary));
   background-color: color-mix(in srgb, var(--clr-babel) 20%, #3a0560);
 }
-html:has(.mode-head__badge--daily) {
+html:has(.mode-head__badge--daily),
+html:has(.room-mode--daily) {
   --bg-dots: color-mix(in srgb, var(--clr-still) 45%, var(--clr-bg-primary));
   background-color: color-mix(in srgb, var(--clr-still) 13%, #34066e);
 }
@@ -10474,5 +10477,94 @@ html:not(.mobile) .daily-info-panel .babel-next-panel__cell.is-difficulty {
   &.is-hard {
     border-color: var(--clr-lose);
     background: color-mix(in srgb, var(--clr-lose) 14%, var(--clr-dark));
+  }
+}
+
+// The room keeps its mode's colour (the page's tint, and its ribbon says
+// which mode: "SALA BABEL"…)
+.room-mode--infinite {
+  --mode: var(--clr-accent-primary);
+}
+.room-mode--babel {
+  --mode: var(--clr-babel);
+}
+.room-mode--daily {
+  --mode: var(--clr-still);
+}
+.screen-ribbon.room-mode-ribbon {
+  color: var(--clr-ink);
+  background: var(--mode, var(--clr-accent-primary));
+}
+
+// A computer in a narrow window: its keyboard is its own, nothing to keep
+// room for (the element is there for the layout, see KeyboardReserve)
+.keyboard-reserve.keyboard-reserve--none {
+  flex: 0 0 0;
+  height: 0;
+  min-height: 0;
+  border: 0;
+  overflow: hidden;
+}
+
+// Phones, the home: compact tiles (a one-line description, the tags on
+// their own row) with room between them, so everything fits on one screen,
+// "Mi usuario" included
+.mobile .mode-picker {
+  gap: 0.75rem;
+
+  &__title {
+    margin-bottom: 0;
+  }
+  &__list {
+    gap: 0.625rem;
+  }
+}
+.mobile .mode-tile,
+.mobile .mode-tile.user-tile {
+  gap: 0.75rem;
+  padding: 0.625rem 0.75rem;
+
+  // (as big as "Mi usuario"'s tile)
+  .mode-tile__icon {
+    width: 2.75rem;
+    height: 2.75rem;
+    font-size: 1.375rem;
+  }
+  .mode-tile__body {
+    gap: 0.1875rem;
+    min-width: 0;
+  }
+  .mode-tile__name {
+    font-size: 1.25rem;
+    line-height: 1.1;
+  }
+  .mode-tile__desc {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .mode-tile__tags {
+    flex-wrap: nowrap;
+    margin-top: 0.25rem;
+  }
+  .mode-tile__chevron {
+    font-size: 1.5rem;
+  }
+}
+.mobile .home-user-row {
+  margin-top: 0.625rem;
+  gap: 0.625rem;
+}
+
+// Desktop, the home: "Mi usuario"'s tile as big as the modes' icons
+html:not(.mobile) .mode-tile.user-tile > .player-tile {
+  width: 4.5rem;
+  height: 4.5rem;
+  font-size: 2.75rem;
+  border-radius: 1rem;
+
+  .player-tile__points {
+    font-size: 0.875rem;
   }
 }

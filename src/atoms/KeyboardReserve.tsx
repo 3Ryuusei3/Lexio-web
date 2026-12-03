@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
 import { isInstalledPwa } from "../utils/pwa";
+import { isMobileUserAgent } from "../utils/mobileUserAgent";
 
 const STORAGE_KEY = "wos:keyboard-height";
 /** Smaller than this is not a keyboard (e.g. the browser toolbar changing) */
@@ -145,9 +146,20 @@ interface KeyboardReserveProps {
  * so opening/closing it doesn't move anything on screen. If the keyboard
  * gets closed, tapping this space opens it again.
  */
+/** A keyboard that comes up on the screen: phones and tablets (iPads say
+ *  they are a Mac, but have a touch screen) */
+const touchKeyboard =
+  isMobileUserAgent() ||
+  (typeof navigator !== "undefined" && navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+
 export default function KeyboardReserve({ onActivate }: KeyboardReserveProps) {
   const { t } = useTranslation();
   useKeyboardHeight();
+
+  // A computer in a narrow window (it gets the phone layout) has its own
+  // keyboard: no space to keep and no "tap here to type". The element stays
+  // (empty) so the screen keeps the phone game layout that fits one screen
+  if (!touchKeyboard) return <div className="keyboard-reserve keyboard-reserve--none" aria-hidden="true" />;
 
   return (
     <button
