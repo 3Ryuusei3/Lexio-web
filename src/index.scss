@@ -8872,8 +8872,13 @@ html:not(.mobile) .home__container > .mode-head {
 }
 // A mode picked: the page's background and its dots take its colour
 // (Infinito, the classic game: the usual purple, golden dots)
-html {
-  transition: background-color 0.5s ease;
+// (Safari 17 / iOS 17 hangs for good when the root's background-color
+// transitions to or from a color-mix(): the fade only where that's fixed.
+// content-visibility arrived with Safari 18, so it leaves 17 out)
+@supports (content-visibility: auto) {
+  html {
+    transition: background-color 0.5s ease;
+  }
 }
 html:has(.mode-head__badge--arcade),
 html:has(.room-mode--arcade) {
