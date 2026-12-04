@@ -175,19 +175,19 @@ describe("points", () => {
 });
 
 describe("LEXIO bar", () => {
-  const word = (at: number, length = 5, usesX = false) => ({ at, length, usesX, boardWords: 16 });
+  const word = (at: number, length = 5, usesX = false) => ({ at, length, usesX, boardWords: 20 });
 
-  it("charges only with combos and the X tile", () => {
+  it("charges with every word, more in combo and with the X tile", () => {
     let s = emptyLexio();
     ({ state: s } = lexioOnWord(s, word(0)));
-    expect(s.charge).toBe(0);
+    expect(s.charge).toBe(10);
     ({ state: s } = lexioOnWord(s, word(3000)));
-    expect(s.charge).toBe(15);
+    expect(s.charge).toBe(35);
     ({ state: s } = lexioOnWord(s, word(6000, 4)));
-    expect(s.charge).toBe(25);
+    expect(s.charge).toBe(53);
     ({ state: s } = lexioOnWord(s, word(20000, 6, true)));
     expect(s.combo).toBe(1);
-    expect(s.charge).toBe(45);
+    expect(s.charge).toBe(77);
   });
 
   it("fills at most twice, the second time costing more", () => {
@@ -202,7 +202,9 @@ describe("LEXIO bar", () => {
     }
     expect(fills).toBe(MAX_FILLS);
     expect(barSize(16, 1)).toBeGreaterThan(barSize(16, 0));
-    expect(barSize(16, 0, 3)).toBe(Math.round(7 * 16 * 1.5));
+    expect(barSize(16, 0, 3)).toBe(Math.round(96 * 1.5));
+    expect(barSize(4, 0)).toBe(45);
+    expect(barSize(40, 0)).toBe(100);
   });
 
   it("doesn't charge during MODO LEXIO", () => {

@@ -389,7 +389,7 @@ export function ArcadeInstructions(): Slide[] {
               {t("howToPlay.babel.points")} <b>48</b>
               <small>/45</small>
             </span>
-            <span className="howto-chip howto-chip--climb">■ {t("arcade.finish")}</span>
+            <span className="howto-chip howto-chip--finish">{t("arcade.finish")}</span>
           </div>
         </>
       ),

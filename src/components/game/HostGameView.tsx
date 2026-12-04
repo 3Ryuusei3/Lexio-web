@@ -106,11 +106,11 @@ export function ArcadeFinishButton({ onFinish }: { onFinish: () => void }) {
   return (
     <button
       type="button"
-      className={`btn btn--babel babel-climb-btn babel-climb-btn--input arcade-finish-btn ${armed ? "is-armed" : ""}`}
+      className={`btn babel-climb-btn babel-climb-btn--input arcade-finish-btn ${armed ? "is-armed" : ""}`}
       onMouseDown={(e) => e.preventDefault()}
       onClick={onFinish}
     >
-      {armed ? t("arcade.finishAgain") : `■ ${t("arcade.finish")}`}
+      {armed ? t("arcade.finishAgain") : t("arcade.finish")}
     </button>
   );
 }
@@ -162,9 +162,7 @@ export default function HostGameView({
       percentage={percentage}
       volume={volume}
       placeholder={
-        onFinish
-          ? t(isMobileLayout ? "arcade.keepGoingShort" : "arcade.keepGoing")
-          : babel?.canClimb
+        babel?.canClimb
           ? babel.isBoss
             ? t("babel.bossKeepGoing")
             : t(isMobileLayout ? "babel.keepGoingShort" : "babel.keepGoing")

@@ -1,19 +1,24 @@
 /**
- * INFINITO arcade: the LEXIO bar. Words found less than 5 s apart (COMBO)
- * and words with the X tile charge it; full, it starts MODO LEXIO (bonus
+ * INFINITO arcade: the LEXIO bar. Every word charges it, more if it comes
+ * less than 5 s after the last one (COMBO) or uses the X tile; full, it starts MODO LEXIO (bonus
  * multiplier and hint letters). It empties every round and fills at most
  * twice, the second time costing more.
  */
 export const COMBO_WINDOW_MS = 5000;
 /** Charge by position in the combo: 2nd word +15, 3rd +20, 4th on +25 */
 export const COMBO_GAINS = [0, 0, 15, 20, 25];
+/** Every word: this much per letter */
+export const WORD_GAIN_PER_LETTER = 2;
 /** Words of 4 letters charge half */
 export const SHORT_WORD_FACTOR = 0.5;
-export const X_TILE_GAIN = 20;
+export const X_TILE_GAIN = 12;
 /** Only the first words with the X tile count */
-export const X_TILE_MAX_WORDS = 3;
-/** Bar size: this much per word on the board (~35 % of the board in combo) */
-export const BAR_PER_BOARD_WORD = 7;
+export const X_TILE_MAX_WORDS = 5;
+/** Bar size: this much per word on the board, between the two limits
+ *  (some 6 words with the X tile fill it, 3 or 4 in combo) */
+export const BAR_PER_BOARD_WORD = 6;
+export const BAR_MIN = 45;
+export const BAR_MAX = 100;
 export const SECOND_FILL_FACTOR = 1.6;
 export const MAX_FILLS = 2;
 /** Rooms: every extra player makes the bar this much bigger */
@@ -40,8 +45,7 @@ export const emptyLexio = (): LexioState => ({
 
 export const barSize = (boardWords: number, fills: number, players = 1) =>
   Math.round(
-    BAR_PER_BOARD_WORD *
-      Math.max(1, boardWords) *
+    Math.min(BAR_MAX, Math.max(BAR_MIN, BAR_PER_BOARD_WORD * boardWords)) *
       (fills >= 1 ? SECOND_FILL_FACTOR : 1) *
       (1 + ROOM_EXTRA_PER_PLAYER * Math.max(0, players - 1)),
   );
@@ -71,7 +75,11 @@ export function lexioOnWord(s: LexioState, w: LexioWord): { state: LexioState; f
   };
   // Nothing charges while MODO LEXIO runs or once it has filled twice
   if (w.at < s.activeUntil || s.fills >= MAX_FILLS) return { state: next, filled: false };
-  const charge = s.charge + comboGain(combo, w.length) + (xCounts ? X_TILE_GAIN : 0);
+  const charge =
+    s.charge +
+    WORD_GAIN_PER_LETTER * w.length +
+    comboGain(combo, w.length) +
+    (xCounts ? X_TILE_GAIN : 0);
   const size = barSize(w.boardWords, s.fills, w.players);
   if (charge < size) return { state: { ...next, charge }, filled: false };
   return { state: { ...next, charge: 0, fills: s.fills + 1 }, filled: true };

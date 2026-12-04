@@ -11376,7 +11376,7 @@ html:not(.mobile) .arcade-lost__stats > .stat-box {
   }
 }
 .mobile .lexio-field > input {
-  padding-right: 5rem;
+  padding-right: 0.75rem;
 }
 @keyframes lexio-field-run {
   to {
@@ -11507,4 +11507,23 @@ html:has(.game__container.is-lexio-mode) {
     color: var(--clr-ink);
     outline: 0.1875rem solid #7534c4;
   }
+}
+
+// Cómo jugar a INFINITO: TERMINAR, as in the game
+.howto-chip--finish {
+  background: var(--clr-accent-primary);
+}
+// MODO LEXIO's ribbon takes the place of the board's banner
+.game__container.is-lexio-mode .warning-message {
+  visibility: hidden;
+}
+// Phones: the pill sits on the field's top edge, so the placeholder fits
+.mobile .lexio-field__pill {
+  top: 0;
+  right: 0.75rem;
+  translate: 0 -60%;
+  font-size: 0.6875rem;
+}
+.mobile .babel-input-row .arcade-finish-btn {
+  padding-inline: 0.5rem !important;
 }
