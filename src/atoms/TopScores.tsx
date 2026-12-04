@@ -28,6 +28,7 @@ import { onScoreAdded } from "../realtime/scoresRealtime";
 
 import type { GameModeId } from "../modes/types";
 import SegmentedTabs from "./SegmentedTabs";
+import useMobileLayout from "../hooks/useMobileLayout";
 import arrowLeft from "../assets/arrow-left.svg";
 import arrowRight from "../assets/arrow-right.svg";
 
@@ -611,6 +612,19 @@ export default function TopScores({
  *  its own look: podium, emblem, chips) */
 function YouTag({ tone, kind }: { tone: string; kind: "you" | "clan" }) {
   const { t } = useTranslation();
+  // Phones: no "CLAN" word (it pushed the name out of the row), only a dot
+  // in the mode's colour beside the clan's emblem
+  const isMobile = useMobileLayout();
+  if (kind === "clan" && isMobile) {
+    return (
+      <span
+        className={`ranking__you ranking__you--dot ranking__you--${tone}`}
+        role="img"
+        aria-label={t("topScores.yourClan")}
+        title={t("topScores.yourClan")}
+      />
+    );
+  }
   return (
     <span className={`ranking__you ranking__you--${tone}`}>
       {t(kind === "clan" ? "topScores.yourClan" : "topScores.you")}

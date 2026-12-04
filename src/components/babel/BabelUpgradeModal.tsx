@@ -8,11 +8,13 @@ import { useUpgradeText } from "./BabelUpgradePick";
 interface Props {
   /** Card being improved; null: closed */
   cardId: string | null;
+  /** Changes for every new opening (the same card twice still replays) */
+  resultKey?: number;
   onClose: () => void;
 }
 
 /** Blacksmith: the hammer hits the card, then the improved card and the change */
-export default function BabelUpgradeModal({ cardId, onClose }: Props) {
+export default function BabelUpgradeModal({ cardId, resultKey, onClose }: Props) {
   const { t } = useTranslation();
   const [done, setDone] = useState(false);
   const text = useUpgradeText();
@@ -21,7 +23,7 @@ export default function BabelUpgradeModal({ cardId, onClose }: Props) {
     setDone(false);
     const id = setTimeout(() => setDone(true), 1500);
     return () => clearTimeout(id);
-  }, [cardId]);
+  }, [cardId, resultKey]);
   if (!cardId) return null;
 
   return createPortal(

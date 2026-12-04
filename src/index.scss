@@ -5529,6 +5529,14 @@ html.booting #root {
   &--daily {
     background: var(--clr-still);
   }
+  // Phones, your clan's row: a dot instead of the word
+  &--dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    padding: 0;
+    border: 0.125rem solid var(--clr-ink);
+    box-sizing: content-box;
+  }
 }
 .ranking .ranking__row.ranking__row--empty {
   background: transparent;
@@ -8350,14 +8358,27 @@ html:not(.mobile) .daily-info-panel {
   filter: brightness(0.12);
   transition: filter 0.2s;
 }
-.game__container.is-fog .wordlist .word:not(.active) .wordLetters {
+// Fog (no lengths): every hidden word as three "?" tiles, so the rows keep
+// the tiles' height (as plain text some phones squeezed them out of sight);
+// the words the Lupa or the Pista show stay as they are
+.game__container.is-fog
+  .wordlist
+  .word:not(.active):not(.word--peek)
+  .wordLetters {
   .letter {
-    display: none;
-  }
-  &::after {
-    content: "? ? ?";
-    opacity: 0.6;
-    letter-spacing: 0.2em;
+    transform: none;
+
+    &:nth-child(n + 4) {
+      display: none;
+    }
+    span {
+      display: none;
+    }
+    &::before {
+      content: "?";
+      color: var(--clr-cream);
+      opacity: 0.6;
+    }
   }
 }
 

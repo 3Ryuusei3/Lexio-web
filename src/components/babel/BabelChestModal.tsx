@@ -7,11 +7,13 @@ import BabelCard from "../../atoms/BabelCard";
 interface Props {
   /** Card the chest had (null: empty); undefined: closed */
   result: string | null | undefined;
+  /** Changes for every new opening (the same card twice still replays) */
+  resultKey?: number;
   onClose: () => void;
 }
 
 /** Mysterious chest: it shakes, opens, and shows what it had */
-export default function BabelChestModal({ result, onClose }: Props) {
+export default function BabelChestModal({ result, resultKey, onClose }: Props) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   useEffect(() => {
@@ -19,7 +21,7 @@ export default function BabelChestModal({ result, onClose }: Props) {
     setOpen(false);
     const id = setTimeout(() => setOpen(true), 1400);
     return () => clearTimeout(id);
-  }, [result]);
+  }, [result, resultKey]);
   if (result === undefined) return null;
 
   return createPortal(

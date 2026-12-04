@@ -9,6 +9,7 @@ import {
   BabelFloorSummary,
   BabelLifeUsed,
   BabelNextFloor,
+  BabelRevealLayer,
   BabelRoomStarting,
   BabelShop,
   BabelSummary,
@@ -405,6 +406,8 @@ const GamePage = () => {
           ) : (
             <GameLobby />
           )}
+          {/* Rooms: the chest / the hammer on every screen */}
+          {isBabelRoom && <BabelRevealLayer />}
         </Suspense>
       </div>
     </main>

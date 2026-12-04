@@ -45,6 +45,8 @@ const STREAK_WINDOW_MS = 10000;
 const KICKOFF_WORDS = 3;
 /** Remate: the last seconds */
 const FINALE_MS = 15000;
+/** Ladrón (boss and pact): no words taken with less time than this left */
+const THIEF_QUIET_MS = 10000;
 /** The special tiles are explained the first times they show (device) */
 const TILES_SEEN_KEY = "lexio-babel-tiles-seen";
 const TILES_EXPLAINED = 2;
@@ -348,6 +350,9 @@ export default function useBabelFloor({
   foundRef.current = found;
   // (the Ladrón pact does the same on every floor, slower)
   const thiefMs = bossRules?.thiefEveryMs ?? (active ? effects.thiefEveryMs : 0);
+  // (nothing is taken in the last seconds: no time left to write it again)
+  const thiefTimeRef = useRef(timeLeftMs);
+  thiefTimeRef.current = timeLeftMs;
   // The covered words are in the run, so every screen of a room covers them
   // and anyone who writes one again gets it back
   useEffect(() => {
@@ -356,6 +361,7 @@ export default function useBabelFloor({
       const list = foundRef.current;
       // (nothing is taken once every word is found: the floor is ending)
       if (list.length === 0 || allFoundRef.current) return;
+      if (thiefTimeRef.current < THIEF_QUIET_MS) return;
       const run = useBabelStore.getState();
       const word = list[Math.floor(Math.random() * list.length)].word;
       if (run.stolenWords.includes(word)) return;

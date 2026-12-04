@@ -46,7 +46,7 @@ import {
   setElitePath,
 } from "./controller";
 import { sendBabelAction } from "./room";
-import { BONUS_IDS, CARD_BY_ID, computeEffects, isBonusCard } from "./cards";
+import { BONUS_IDS, CARD_BY_ID, canUpgrade, computeEffects, isBonusCard } from "./cards";
 import { BONUS_FLOOR_TIME, ELITE_TIME } from "./floors";
 import { floorsPassed } from "./economy";
 
@@ -101,6 +101,31 @@ describe("BABEL rooms", () => {
     } else {
       expect(useBabelStore.getState().cards.some((c) => c.id === voted)).toBe(true);
     }
+  });
+
+  it("the chest and the blacksmith leave a reveal everyone sees", () => {
+    const upgradable = Object.values(CARD_BY_ID).find(
+      (c) => c.kind === "advantage" && !c.instant && canUpgrade({ id: c.id, upgraded: false }),
+    )!;
+    useBabelStore.setState({
+      phase: "shop",
+      coins: 100,
+      cards: [{ id: upgradable.id, upgraded: false }],
+      shop: [
+        { key: "chest", item: "chest", price: 5 },
+        { key: "blacksmith", item: "blacksmith", price: 5 },
+      ],
+    });
+    sendBabelAction({ type: "buy", key: "chest" });
+    const chest = useBabelStore.getState().reveal;
+    expect(chest).toMatchObject({ n: 1, kind: "chest" });
+    sendBabelAction({ type: "buy", key: "blacksmith" });
+    sendBabelAction({ type: "pick", cardId: upgradable.id });
+    expect(useBabelStore.getState().reveal).toEqual({
+      n: 2,
+      kind: "upgrade",
+      card: upgradable.id,
+    });
   });
 
   it("in the shop anyone votes what they would buy (null takes it back)", () => {

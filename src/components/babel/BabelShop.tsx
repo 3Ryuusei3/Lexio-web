@@ -95,7 +95,8 @@ export default function BabelShop() {
   // Blacksmith: the card being improved (its window)
   const [upgrading, setUpgrading] = useState<string | null>(null);
   const onPick = (cardId: string) => {
-    if (pendingPick === "blacksmith") setUpgrading(cardId);
+    // (rooms: everyone sees the hammer, from the run; see BabelRevealLayer)
+    if (pendingPick === "blacksmith" && !multi) setUpgrading(cardId);
     if (pendingPick === "swap" && !multi) {
       // Trueque: say what came in its place
       const next = resolvePick(cardId);

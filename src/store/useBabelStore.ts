@@ -51,6 +51,12 @@ export type EventOption =
   | "tailwind"
   | "devilDeal";
 
+/** Room: a chest opened or a card improved in the shop or the event. Every
+ *  screen shows its window when `n` changes (the captain's too) */
+export type BabelReveal =
+  | { n: number; kind: "chest"; card: string | null }
+  | { n: number; kind: "upgrade"; card: string };
+
 /** One thing in the run's log */
 export interface BabelLogEntry {
   type: "pick" | "buy" | "reroll" | "event";
@@ -176,6 +182,8 @@ export interface BabelRunState {
   stolenWords: string[];
   /** What to show flying on this floor (last few) */
   fx: BabelFx[];
+  /** Last chest opened / card improved (rooms: everyone sees it) */
+  reveal: BabelReveal | null;
   /** Coins the words have given on this floor so far (Bolsillo, Cosecha):
    *  the purse shows them live, they join `coins` when the floor ends */
   liveCoins: number;
@@ -255,6 +263,7 @@ export const INITIAL_RUN: BabelRunState = {
   floorPointsBy: {},
   stolenWords: [],
   fx: [],
+  reveal: null,
   liveCoins: 0,
   bossHeal: 0,
   floorErrors: 0,

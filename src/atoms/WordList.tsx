@@ -126,6 +126,12 @@ export default function WordList({
               ? "word--bonus"
               : ""
           } ${wordObj.stolen ? "word--stolen" : ""} ${wordObj.golden ? "word--golden" : ""} ${
+            // Lupa / Pista: shown even in the fog (it hides the lengths)
+            !wordObj.guessed &&
+            (revealedWords?.includes(wordObj.word) || (hintLetters > 0 && hintWord === wordObj.word))
+              ? "word--peek"
+              : ""
+          } ${
             back.includes(wordObj.word) ? "word--back" : ""
           }`}
           data-word={wordObj.word}

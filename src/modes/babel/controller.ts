@@ -917,7 +917,10 @@ export const buy = (offerKey: string): BuyResult => {
       return { ok: true };
     case "chest": {
       const won = openChest(run.cards);
-      run.patch(pay);
+      run.patch({
+        ...pay,
+        reveal: { n: (run.reveal?.n ?? 0) + 1, kind: "chest", card: won },
+      });
       if (won) addCard(won);
       return { ok: true, chest: won };
     }
@@ -961,6 +964,7 @@ export const resolvePick = (cardId: string): string | null => {
     run.patch({
       cards: run.cards.map((c): OwnedCard => (c.id === cardId ? { ...c, upgraded: true } : c)),
       pendingPick: null,
+      reveal: { n: (run.reveal?.n ?? 0) + 1, kind: "upgrade", card: cardId },
     });
     if (fromEvent) {
       log({ type: "event", item: "upgrade", id: cardId, offered: run.eventOptions ?? undefined });
