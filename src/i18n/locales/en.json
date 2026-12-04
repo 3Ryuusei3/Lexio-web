@@ -100,7 +100,7 @@
     "howToPlayIn": {
       "lexio": "HOW TO PLAY LEXIO",
       "arcade": "HOW TO PLAY ENDLESS",
-      "infinite": "HOW TO PLAY ENDLESS",
+      "infinite": "HOW TO PLAY CLASSIC",
       "babel": "HOW TO PLAY BABEL",
       "daily": "HOW TO PLAY THE DAILY CHALLENGE",
       "fiesta": "HOW TO PLAY FIESTA"
@@ -190,7 +190,7 @@
     "timeUp": "TIME'S UP!",
     "startsIn": {
       "arcade": "ENDLESS LEVEL {{level}} STARTS IN...",
-      "infinite": "CLASSIC ENDLESS LEVEL {{level}} STARTS IN...",
+      "infinite": "CLASSIC LEVEL {{level}} STARTS IN...",
       "daily": "THE DAILY CHALLENGE STARTS IN...",
       "babel": "BABEL FLOOR {{floor}} STARTS IN...",
       "babelElite": "BABEL ELITE FLOOR {{floor}} STARTS IN...",
@@ -1374,7 +1374,7 @@
     "seconds": "{{s}} S FOR THE NEXT ONE",
     "nextEra": "NEXT: {{name}}",
     "classic": "CLASSIC",
-    "classicTitle": "CLASSIC ENDLESS",
+    "classicTitle": "CLASSIC",
     "classicText": "THE ENDLESS YOU KNOW, JUST AS IT WAS:",
     "classicPoints": {
       "levels": "CLIMB 1, 2, 3 OR 5 LEVELS FOR WHAT YOU FIND",
@@ -1390,7 +1390,7 @@
   },
   "modes": {
     "arcade": "ENDLESS",
-    "infinite": "CLASSIC ENDLESS",
+    "infinite": "CLASSIC",
     "daily": "DAILY CHALLENGE",
     "babel": "BABEL",
     "hints": {

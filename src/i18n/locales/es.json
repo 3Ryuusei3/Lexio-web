@@ -100,7 +100,7 @@
     "howToPlayIn": {
       "lexio": "CÓMO JUGAR A LEXIO",
       "arcade": "CÓMO JUGAR A INFINITO",
-      "infinite": "CÓMO JUGAR A INFINITO",
+      "infinite": "CÓMO JUGAR AL CLÁSICO",
       "babel": "CÓMO JUGAR A BABEL",
       "daily": "CÓMO JUGAR AL RETO DIARIO",
       "fiesta": "CÓMO JUGAR A FIESTA"
@@ -190,7 +190,7 @@
     "timeUp": "¡SE ACABÓ!",
     "startsIn": {
       "arcade": "EL NIVEL {{level}} DE INFINITO EMPIEZA EN...",
-      "infinite": "EL NIVEL {{level}} DE INFINITO CLÁSICO EMPIEZA EN...",
+      "infinite": "EL NIVEL {{level}} DEL CLÁSICO EMPIEZA EN...",
       "daily": "EL RETO DIARIO EMPIEZA EN...",
       "babel": "EL PISO {{floor}} DE BABEL EMPIEZA EN...",
       "babelElite": "EL PISO {{floor}} ÉLITE DE BABEL EMPIEZA EN...",
@@ -1359,7 +1359,7 @@
     "seconds": "{{s}} S PARA LA SIGUIENTE",
     "nextEra": "SIGUIENTE: {{name}}",
     "classic": "CLÁSICO",
-    "classicTitle": "INFINITO CLÁSICO",
+    "classicTitle": "CLÁSICO",
     "classicText": "EL INFINITO DE SIEMPRE, TAL CUAL ERA:",
     "classicPoints": {
       "levels": "SUBES 1, 2, 3 O 5 NIVELES SEGÚN LO QUE ENCUENTRES",
@@ -1375,7 +1375,7 @@
   },
   "modes": {
     "arcade": "INFINITO",
-    "infinite": "INFINITO CLÁSICO",
+    "infinite": "CLÁSICO",
     "daily": "RETO DIARIO",
     "babel": "BABEL",
     "hints": {
