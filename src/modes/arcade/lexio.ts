@@ -94,9 +94,9 @@ export interface LexioMode {
   ms: number;
   hints: number;
 }
-/** Before the goal: ×2 for 6 s and 2 hint letters; past it: ×3, 5 s, 1 */
+/** Before the goal: ×2 for 6 s; past it: ×3 for 5 s. Both show 4 hint letters */
 export const lexioMode = (goalReached: boolean): LexioMode =>
-  goalReached ? { multiplier: 3, ms: 5000, hints: 1 } : { multiplier: 2, ms: 6000, hints: 2 };
+  goalReached ? { multiplier: 3, ms: 5000, hints: 4 } : { multiplier: 2, ms: 6000, hints: 4 };
 
 // ── Hints ─────────────────────────────────────────────────────
 

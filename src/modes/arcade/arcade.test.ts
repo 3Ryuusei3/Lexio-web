@@ -33,37 +33,37 @@ const seeded = (seed: number) => () => {
 };
 
 describe("eras", () => {
-  it("groups levels by 5, the last one is the threshold", () => {
-    expect([1, 5, 6, 10, 11].map(eraOf)).toEqual([1, 1, 2, 2, 3]);
-    expect([1, 5, 6, 12].map(levelInEra)).toEqual([1, 5, 1, 2]);
-    expect([5, 10, 15].every(isThreshold)).toBe(true);
-    expect([4, 6, 11].some(isThreshold)).toBe(false);
+  it("groups levels by 3, the last one is the threshold", () => {
+    expect([1, 3, 4, 6, 7].map(eraOf)).toEqual([1, 1, 2, 2, 3]);
+    expect([1, 3, 4, 8].map(levelInEra)).toEqual([1, 3, 1, 2]);
+    expect([3, 6, 9].every(isThreshold)).toBe(true);
+    expect([2, 4, 7].some(isThreshold)).toBe(false);
   });
 
   it("unlocks one challenge per era, in order", () => {
     expect(unlockedMechanics(3)).toEqual([]);
-    expect(unlockedMechanics(6)).toEqual(["still"]);
-    expect(unlockedMechanics(16)).toEqual(["still", "dark", "lightning"]);
-    expect(unlockedMechanics(21)).toEqual(["still", "dark", "lightning", "fake", "hidden"]);
+    expect(unlockedMechanics(4)).toEqual(["still"]);
+    expect(unlockedMechanics(10)).toEqual(["still", "dark", "lightning"]);
+    expect(unlockedMechanics(13)).toEqual(["still", "dark", "lightning", "fake", "hidden"]);
     expect(unlockedMechanics(99)).toHaveLength(7);
   });
 
   it("raises the goal one point per level up to 75 %, more on thresholds", () => {
     expect(objectivePct(1)).toBe(35);
-    expect(objectivePct(12)).toBe(46);
+    expect(objectivePct(11)).toBe(45);
     expect(objectivePct(41)).toBe(75);
     expect(objectivePct(61)).toBe(75);
     expect(objectivePct(60)).toBe(85);
-    expect(objectivePct(5)).toBe(39 + 5);
-    expect(objectivePct(10)).toBe(44 + 10);
+    expect(objectivePct(3)).toBe(37 + 5);
+    expect(objectivePct(6)).toBe(40 + 10);
   });
 });
 
 describe("challenges per level", () => {
   it("draws none in the warm-up and up to 3 in the infinite era", () => {
     const r = seeded(7);
-    for (let l = 1; l <= 5; l++) expect(drawArcadeMechanics(l, [], r)).toEqual([]);
-    for (let l = 6; l <= 60; l++) {
+    for (let l = 1; l <= 3; l++) expect(drawArcadeMechanics(l, [], r)).toEqual([]);
+    for (let l = 4; l <= 60; l++) {
       const m = drawArcadeMechanics(l, [], r);
       expect(m.length).toBeLessThanOrEqual(3);
       expect(new Set(m).size).toBe(m.length);
@@ -74,15 +74,15 @@ describe("challenges per level", () => {
 
   it("always brings the era's new challenge on its first level", () => {
     for (let seed = 1; seed < 40; seed++) {
-      expect(drawArcadeMechanics(16, [], seeded(seed))).toContain("lightning");
-      expect(drawArcadeMechanics(11, [], seeded(seed))).toContain("dark");
+      expect(drawArcadeMechanics(10, [], seeded(seed))).toContain("lightning");
+      expect(drawArcadeMechanics(7, [], seeded(seed))).toContain("dark");
     }
   });
 
   it("brings the era's new challenge almost always in its era", () => {
     const r = seeded(3);
     let hits = 0;
-    for (let i = 0; i < 400; i++) if (drawArcadeMechanics(17, [], r).includes("lightning")) hits++;
+    for (let i = 0; i < 400; i++) if (drawArcadeMechanics(11, [], r).includes("lightning")) hits++;
     expect(hits / 400).toBeGreaterThan(0.75);
   });
 
@@ -97,15 +97,15 @@ describe("challenges per level", () => {
   });
 
   it("goes through the mode's drawMechanics", () => {
-    const m = arcadeMode.drawMechanics!(16, mechanicsFrom([]), seeded(5));
+    const m = arcadeMode.drawMechanics!(10, mechanicsFrom([]), seeded(5));
     expect(activeMechanics(m)).toContain("lightning");
   });
 });
 
 describe("board", () => {
   it("asks thresholds for a long word", () => {
-    expect(arcadeBoardSpec(10, "es").strict.minLen).toBe(9);
-    expect(arcadeBoardSpec(5, "es").strict.minLen).toBe(7);
+    expect(arcadeBoardSpec(6, "es").strict.minLen).toBe(9);
+    expect(arcadeBoardSpec(3, "es").strict.minLen).toBe(7);
     expect(arcadeBoardSpec(7, "es")).toEqual(arcadeBoardSpec(7, "es"));
   });
 });
@@ -119,8 +119,8 @@ describe("time and lives", () => {
   });
 
   it("ends an era with −2 s and a bonus, but the era always takes 1 s or more", () => {
-    // 4 rounds lost 4 s; 2 rounds at 90 % and no life used: +3
-    expect(eraEndSeconds({ roundsAt90: 2, lifeUsed: false, secondsLostInRounds: 4, gameTime: 80 })).toBe(1);
+    // 2 rounds at 90 % and no life used: +3, but +2 at most
+    expect(eraEndSeconds({ roundsAt90: 2, lifeUsed: false, secondsLostInRounds: 4, gameTime: 80 })).toBe(0);
     // All perfect (nothing lost): the bonus can't make the era give time
     expect(eraEndSeconds({ roundsAt90: 5, lifeUsed: false, secondsLostInRounds: 0, gameTime: 80 })).toBe(-1);
     expect(eraEndSeconds({ roundsAt90: 0, lifeUsed: true, secondsLostInRounds: 5, gameTime: 80 })).toBe(-2);
@@ -213,8 +213,8 @@ describe("LEXIO bar", () => {
   });
 
   it("MODO LEXIO gives more before the goal and multiplies more after it", () => {
-    expect(lexioMode(false)).toEqual({ multiplier: 2, ms: 6000, hints: 2 });
-    expect(lexioMode(true)).toEqual({ multiplier: 3, ms: 5000, hints: 1 });
+    expect(lexioMode(false)).toEqual({ multiplier: 2, ms: 6000, hints: 4 });
+    expect(lexioMode(true)).toEqual({ multiplier: 3, ms: 5000, hints: 4 });
   });
 });
 
@@ -271,23 +271,23 @@ describe("run (settleRound)", () => {
 
   it("ends the era at the threshold: era points, seconds, new era", () => {
     let run = newRun();
-    for (let level = 1; level <= 4; level++) {
+    for (let level = 1; level <= 2; level++) {
       run = settleRound(run, { ...base, level, completionPct: 95 }).run;
     }
-    expect(run.era.roundsAt90).toBe(4);
-    expect(run.era.secondsLost).toBe(4);
-    const { run: after, outcome } = settleRound(run, { ...base, level: 5, completionPct: 95 });
+    expect(run.era.roundsAt90).toBe(2);
+    expect(run.era.secondsLost).toBe(2);
+    const { run: after, outcome } = settleRound(run, { ...base, level: 3, completionPct: 95 });
     expect(outcome.eraEnd?.era).toBe(1);
     expect(outcome.eraEnd?.points).toBe(50);
-    // −2 + min(4, 5 + 2 − 1) = +2; the era: −5 + 2 = −3
-    expect(outcome.eraEnd?.seconds).toBe(2);
-    expect(outcome.seconds).toBe(1);
+    // −2 + min(2, 3 + 2 − 1) = 0; the era: −3 + 0 = −3
+    expect(outcome.eraEnd?.seconds).toBe(0);
+    expect(outcome.seconds).toBe(-1);
     expect(after.era).toEqual({ roundsAt90: 0, lifeUsed: false, secondsLost: 0 });
   });
 
   it("gives a life at the end of era 3", () => {
     const run = { ...newRun(), lives: 0 };
-    const { run: after, outcome } = settleRound(run, { ...base, level: 15 });
+    const { run: after, outcome } = settleRound(run, { ...base, level: 9 });
     expect(outcome.eraEnd?.lifeGained).toBe(true);
     expect(after.lives).toBe(1);
   });
@@ -306,14 +306,14 @@ describe("run (settleRound)", () => {
 
   it("keeps where the points came from", () => {
     let run = newRun();
-    for (let level = 1; level <= 5; level++) {
+    for (let level = 1; level <= 3; level++) {
       run = settleRound(run, { ...base, level, completionPct: 95, wordsFound: 6 }).run;
     }
     const tt = run.totals;
     const sum =
       tt.letters + tt.levels + tt.challenges + tt.speed + tt.quality + tt.thresholds + tt.eras + tt.racha;
     expect(sum).toBe(run.score);
-    expect(tt.words).toBe(30);
+    expect(tt.words).toBe(18);
     expect(tt.eras).toBe(50);
   });
 

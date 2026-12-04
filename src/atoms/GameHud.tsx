@@ -15,6 +15,7 @@ import type { BabelFloorState } from "../modes/babel/useBabelFloor";
 import useBabelStore from "../store/useBabelStore";
 import { BabelDots, CrownIcon } from "./BabelTower";
 import { BabelCardsModal, Coin, HeartIcon } from "./BabelFloorBar";
+import { ERA_SIZE } from "../modes/arcade/eras";
 
 interface GameHudProps {
   words: Word[];
@@ -166,7 +167,7 @@ export default function GameHud({
                   {arcade.infiniteEra ? "ERA ∞" : t("arcade.era", { era: arcade.era })}
                 </span>
                 <span className="babel-dots" aria-hidden="true">
-                  {[1, 2, 3, 4, 5].map((i) => (
+                  {Array.from({ length: ERA_SIZE }, (_, k) => k + 1).map((i) => (
                     <span
                       key={i}
                       className={
@@ -174,7 +175,7 @@ export default function GameHud({
                           ? "is-done"
                           : i === arcade.levelInEra
                             ? "is-now"
-                            : i === 5
+                            : i === ERA_SIZE
                               ? "is-boss"
                               : ""
                       }

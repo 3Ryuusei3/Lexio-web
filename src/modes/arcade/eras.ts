@@ -1,11 +1,11 @@
 /**
- * INFINITO arcade: eras of 5 levels. Each era brings a new challenge, its
+ * INFINITO arcade: eras of 3 levels. Each era brings a new challenge, its
  * last level is the threshold (harder board, bigger goal) and finishing it
  * gives seconds back and, every 3 eras, a life.
  */
 import type { MechanicKey } from "../types";
 
-export const ERA_SIZE = 5;
+export const ERA_SIZE = 3;
 
 /** What each era brings (era 1 is the warm-up, after era 7 the infinite era) */
 export const ERA_MECHANICS: MechanicKey[][] = [
@@ -20,7 +20,7 @@ export const ERA_MECHANICS: MechanicKey[][] = [
 export const LAST_NAMED_ERA = ERA_MECHANICS.length;
 
 export const eraOf = (level: number) => Math.ceil(Math.max(1, level) / ERA_SIZE);
-/** 1–5 inside its era */
+/** 1–3 inside its era */
 export const levelInEra = (level: number) => ((Math.max(1, level) - 1) % ERA_SIZE) + 1;
 export const isThreshold = (level: number) => levelInEra(level) === ERA_SIZE;
 export const isInfiniteEra = (era: number) => era > LAST_NAMED_ERA;
@@ -106,7 +106,7 @@ export const MIN_TIME = 40;
 /** A round that isn't perfect takes this away; a perfect one, nothing */
 export const SECONDS_PER_ROUND = 1;
 export const ERA_END_SECONDS = 2;
-export const MAX_ERA_BONUS_SECONDS = 4;
+export const MAX_ERA_BONUS_SECONDS = 2;
 
 /** Seconds for the next round (negative: taken away) */
 export const secondsAfterRound = (isPerfect: boolean, gameTime: number) =>
@@ -122,7 +122,7 @@ export interface EraTimeInput {
 }
 
 /**
- * Seconds when an era ends: −2 always, then up to +4 for how it was played
+ * Seconds when an era ends: −2 always, then up to +2 for how it was played
  * (+1 per round at 90 % or more, +1 without using a life). The whole era
  * (its rounds and this) always takes at least 1 s away.
  */

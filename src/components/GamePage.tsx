@@ -47,6 +47,7 @@ import useMobileLayout from "../hooks/useMobileLayout";
 import useGameStore from "../store/useGameStore";
 import { enterStage, leaveStage } from "../store/useStageStore";
 import useRoomSync from "../hooks/useRoomSync";
+import useArcadeEraTone from "../hooks/useArcadeEraTone";
 import { useRoomRealtimeStore } from "../realtime/roomRealtime";
 import {
   hasLeftRoom,
@@ -114,6 +115,8 @@ const GamePage = () => {
   const { pathname, search } = useLocation();
   // Única suscripción en tiempo real de la sala (multijugador)
   useRoomSync();
+  // INFINITO arcade: the era's tone behind everything
+  useArcadeEraTone();
   // BABEL in a room: the shared run
   useBabelRoom();
   // FIESTA rooms: the party replaces the game, the lobby and the end screens

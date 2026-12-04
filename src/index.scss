@@ -11419,8 +11419,14 @@ html:not(.mobile) .arcade-lost__stats > .stat-box {
   }
 }
 // MODO LEXIO: the page turns into the favicon's moving stripes
+// (on the fixed dots layer, moved one stripe period sideways: no tile
+// edges, so the stripes never jump)
 html:has(.game__container.is-lexio-mode) {
   background-color: #7534c4;
+}
+html:has(.game__container.is-lexio-mode) body::before {
+  left: calc(-1.375rem - 3.5rem * 1.41421356);
+  background-size: auto;
   background-image: repeating-linear-gradient(
     -45deg,
     #7534c4 0 1.375rem,
@@ -11431,8 +11437,11 @@ html:has(.game__container.is-lexio-mode) {
   animation: lexio-stripes 1.6s linear infinite;
 }
 @keyframes lexio-stripes {
+  from {
+    transform: translateX(0);
+  }
   to {
-    background-position: 4.95rem 0;
+    transform: translateX(calc(3.5rem * 1.41421356));
   }
 }
 .game__container.is-lexio-mode {
@@ -11526,4 +11535,90 @@ html:has(.game__container.is-lexio-mode) {
 }
 .mobile .babel-input-row .arcade-finish-btn {
   padding-inline: 0.5rem !important;
+}
+
+// ── INFINITO arcade: every era its tone (its new challenge's colour) ──────
+html[data-arcade-era] {
+  --era-tint: var(--clr-accent-primary);
+  --era-base: var(--clr-bg-primary);
+  --era-tint-bg: 7%;
+  --era-tint-dots: 42%;
+  --bg-dots: color-mix(in srgb, var(--era-tint) var(--era-tint-dots), var(--era-base));
+  background-color: color-mix(in srgb, var(--era-tint) var(--era-tint-bg), var(--era-base));
+}
+// The tint glows from above and below (the round-won glow takes over)
+html[data-arcade-era]:not(.is-round-won) body::after {
+  opacity: 0.9;
+  background-image:
+    radial-gradient(
+      ellipse 85% 60% at 50% 0%,
+      color-mix(in srgb, var(--era-tint) var(--era-glow, 30%), transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 75% 55% at 50% 100%,
+      color-mix(in srgb, var(--era-tint) var(--era-glow, 30%), transparent),
+      transparent 70%
+    );
+  background-size: 100% 100%;
+}
+// 2 · ENREDADA: green
+html[data-arcade-era="2"] {
+  --era-tint: var(--clr-still);
+  --era-base: #2a0660;
+  --era-tint-bg: 7%;
+  --era-tint-dots: 55%;
+  --era-glow: 24%;
+}
+// 3 · OSCURA: almost black, dim dots
+html[data-arcade-era="3"] {
+  --era-tint: #8a6bb5;
+  --era-base: #170430;
+  --era-tint-bg: 6%;
+  --era-tint-dots: 38%;
+  --era-glow: 0%;
+}
+// 4 · RELÁMPAGO: electric gold
+html[data-arcade-era="4"] {
+  --era-tint: var(--clr-accent-primary);
+  --era-base: #2c0752;
+  --era-tint-bg: 8%;
+  --era-tint-dots: 65%;
+  --era-glow: 34%;
+}
+// 5 · FALSA and OCULTA: blue
+html[data-arcade-era="5"] {
+  --era-tint: #4d7cff;
+  --era-base: #1d0a5a;
+  --era-tint-bg: 20%;
+  --era-tint-dots: 55%;
+}
+// 6 · ESPEJO: lilac
+html[data-arcade-era="6"] {
+  --era-tint: var(--clr-mirrored);
+  --era-base: #4a0a6e;
+  --era-tint-bg: 22%;
+  --era-tint-dots: 60%;
+}
+// 7 · PRIMERA LETRA: ember orange
+html[data-arcade-era="7"] {
+  --era-tint: var(--clr-babel);
+  --era-base: #3a0a4a;
+  --era-tint-bg: 8%;
+  --era-tint-dots: 60%;
+  --era-glow: 30%;
+}
+// ∞: deep night, pink dots and a cyan glow
+html[data-arcade-era="inf"] {
+  --era-tint: var(--clr-lose);
+  --era-base: #12002a;
+  --era-tint-bg: 6%;
+  --era-tint-dots: 60%;
+
+  &:not(.is-round-won) body::after {
+    opacity: 0.6;
+    background-image:
+      radial-gradient(ellipse 80% 55% at 50% 0%, rgba(29, 255, 238, 0.16), transparent 70%),
+      radial-gradient(ellipse 70% 50% at 50% 100%, rgba(248, 80, 145, 0.2), transparent 70%);
+  }
 }

@@ -8,6 +8,7 @@ import HiddenLetterIcon from "./HiddenLetterIcon";
 import { MODE_SYMBOL } from "./ModePicker";
 import userIcon from "../assets/user.svg";
 import usersIcon from "../assets/users.svg";
+import { ERA_SIZE } from "../modes/arcade/eras";
 
 interface Slide {
   content: React.ReactNode;
@@ -359,9 +360,9 @@ export function ArcadeInstructions(): Slide[] {
   const { t } = useTranslation();
   const strip = (
     <div className="babel-tower howto-tower howto-era">
-      {[1, 2, 3, 4, 5].map((l) => (
+      {Array.from({ length: ERA_SIZE }, (_, k) => k + 1).map((l) => (
         <span key={l} className={`babel-tower__floor ${l === 1 ? "is-next" : l === 5 ? "is-boss" : ""}`}>
-          {l === 5 ? "★" : l}
+          {l === ERA_SIZE ? "★" : l}
         </span>
       ))}
     </div>
