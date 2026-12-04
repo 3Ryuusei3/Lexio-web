@@ -101,8 +101,17 @@ export default function SelectedWord({
       classes.push("hidden");
     }
 
+    // RELÁMPAGO's tile (until the letters show), unless the dark letter
+    // covers it right now: then it is just the dark one
+    const isLightning =
+      !!letter.isLightning &&
+      !!gameMechanics.lightning &&
+      percentage > SHOW_LETTERS_PERCENTAGE &&
+      !(letter.isDark && gameMechanics.dark);
+
     if (
       letter.isCommon &&
+      !isLightning &&
       (!letter.isDark || percentage < SHOW_LETTERS_PERCENTAGE)
     ) {
       classes.push("common");
@@ -117,12 +126,8 @@ export default function SelectedWord({
     }
 
     // RELÁMPAGO: yellow, a bolt behind the letter and sparks around it
-    // (until the letters show; then the strikes stop)
-    if (
-      letter.isLightning &&
-      gameMechanics.lightning &&
-      percentage > SHOW_LETTERS_PERCENTAGE
-    ) {
+    // (over the other colours; mirrored, it still turns round)
+    if (isLightning) {
       classes.push("lightning");
     }
 

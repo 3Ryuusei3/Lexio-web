@@ -1120,8 +1120,9 @@ main {
     animation: fakeSelectedLetter 0.5s linear forwards;
   }
 
+  // Hidden letter: cyan (yellow is RELÁMPAGO's)
   &.hidden {
-    background-color: var(--clr-accent-primary);
+    background-color: var(--clr-win);
     text-shadow: none;
     animation: hiddenSelectedLetter 0.5s linear forwards;
   }
@@ -1213,7 +1214,7 @@ main {
   100% {
     color: var(--clr-ink);
     text-shadow: none;
-    background-color: var(--clr-accent-primary);
+    background-color: var(--clr-win);
     transform: rotateX(0deg);
   }
 }
@@ -5387,13 +5388,13 @@ html.booting #root {
     background: var(--clr-lose);
   }
   &--hidden {
-    background: var(--clr-accent-primary);
+    background: var(--clr-win);
   }
   &--mirrored {
     background: var(--clr-mirrored);
   }
   &--first {
-    background: var(--clr-win);
+    background: var(--clr-babel);
   }
 }
 .mechanic-chip__short {
@@ -7893,7 +7894,7 @@ html:not(.mobile) .game__container--home {
   }
 }
 // ...and a faint cool tint, only on plain tiles (the others keep their colour)
-.selectedLetter.mirrored:not(.dark, .still, .common, .hidden, .fake) {
+.selectedLetter.mirrored:not(.dark, .still, .common, .hidden, .fake, .lightning) {
   background-color: #f3eefb;
 }
 

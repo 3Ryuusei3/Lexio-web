@@ -3582,10 +3582,10 @@ html .babel-score__box {
     background: var(--clr-lose);
   }
   &--hidden {
-    background: var(--clr-accent-primary);
+    background: var(--clr-win);
   }
   &--first {
-    background: var(--clr-win);
+    background: var(--clr-babel);
   }
   &--dark {
     color: var(--clr-cream);
