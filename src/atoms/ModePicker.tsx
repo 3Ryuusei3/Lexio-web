@@ -26,17 +26,15 @@ const INFINITY_SYMBOL = (
 
 export const MODE_SYMBOL: Partial<Record<GameModeId, React.ReactNode>> = {
   arcade: INFINITY_SYMBOL,
-  // INFINITO CLÁSICO: an hourglass (level after level, until the clock
-  // beats you)
+  // INFINITO CLÁSICO: an empty hourglass (level after level, until the
+  // clock beats you)
   infinite: (
     <svg viewBox="0 0 24 24" className="mode-icon">
-      <path {...stroke} d="M6 3h12M6 21h12" />
       <path
         {...stroke}
-        strokeWidth={2.6}
-        d="M7.5 3.5c0 4.5 4.5 5.6 4.5 8.5s-4.5 4-4.5 8.5M16.5 3.5c0 4.5-4.5 5.6-4.5 8.5s4.5 4 4.5 8.5"
+        strokeWidth={3}
+        d="M5 2.8h14M5 21.2h14M7 3v2.2C7 9 12 9.6 12 12s-5 3-5 6.8V21M17 3v2.2C17 9 12 9.6 12 12s5 3 5 6.8V21"
       />
-      <path fill="currentColor" d="M9 20h6l-3-3.4z" />
     </svg>
   ),
   babel: (

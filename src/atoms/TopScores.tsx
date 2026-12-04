@@ -260,6 +260,13 @@ export default function TopScores({
     !!highlightCode &&
     !currentScores.some((e) => e.code === highlightCode);
   const isEmpty = shownCount === 0 && !(showOwnRank && roomRank);
+  // Ranking of BABEL / the classic infinite: its name before the difficulty
+  const modePrefix =
+    mode === "babel"
+      ? `${t("babel.name")} · `
+      : mode === "infinite"
+        ? `${t("arcade.classic")} · `
+        : "";
   // "YOU" in the mode's colour: infinite yellow, BABEL orange, daily green
   const youTone = isDaily ? "daily" : mode;
 
@@ -318,12 +325,14 @@ export default function TopScores({
         <div className="top-scores__head">
           <div className="top-scores__heading">
             <h2 className="top-scores__title">{t("common.ranking")}</h2>
-            <p className={`top-scores__sub ${mode === "babel" ? "is-babel" : ""}`}>
+            <p
+              className={`top-scores__sub ${mode === "babel" ? "is-babel" : mode === "infinite" ? "is-classic" : ""}`}
+            >
               {isDaily
                 ? challengeNumber
                   ? t("dailyChallenge.challengeNumber", { number: challengeNumber })
                   : t("dailyChallenge.ranking")
-                : `${mode === "babel" ? `${t("babel.name")} · ` : ""}${t(`difficulties.${difficulty}`)}`}
+                : `${modePrefix}${t(`difficulties.${difficulty}`)}`}
             </p>
           </div>
           {!isDaily && (
@@ -371,7 +380,7 @@ export default function TopScores({
               </h4>
               {!isDaily && (
                 <p className="top-scores__sub">
-                  {mode === "babel" ? `${t("babel.name")} · ` : ""}
+                  {modePrefix}
                   {t(`difficulties.${difficulty}`)}
                 </p>
               )}
@@ -394,7 +403,7 @@ export default function TopScores({
                 </p>
               ) : (
                 <p className="txt-center top-scores__sub">
-                  {mode === "babel" ? `${t("babel.name")} · ` : ""}
+                  {modePrefix}
                   {t(`difficulties.${difficulty}`)}
                 </p>
               )}

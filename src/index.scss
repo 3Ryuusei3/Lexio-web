@@ -5549,6 +5549,9 @@ html.booting #root {
   &--daily {
     background: var(--clr-still);
   }
+  &--infinite {
+    background: var(--clr-classic);
+  }
   // Phones, your clan's row: a dot instead of the word
   &--dot {
     width: 0.5rem;
@@ -8755,6 +8758,9 @@ html:not(.mobile)
     &.is-babel {
       color: var(--clr-babel);
     }
+    &.is-classic {
+      color: var(--clr-classic);
+    }
   }
   // Column names once on top (player, floor / level, points)
   .ranking .ranking__row--head {
@@ -10899,6 +10905,11 @@ html:has(.room-mode--infinite) {
 .btn.btn--classic {
   color: var(--clr-ink);
   background-color: var(--clr-classic);
+
+  &:hover,
+  &.selected {
+    background-color: color-mix(in srgb, var(--clr-classic) 85%, var(--clr-ink));
+  }
 }
 // The notice before switching to it: what it is, as a list
 .classic-modal {

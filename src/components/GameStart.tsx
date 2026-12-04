@@ -564,6 +564,8 @@ export default function GameStart() {
           ? "btn--daily"
           : gameMode === "babel"
             ? "btn--babel"
+            : gameMode === "infinite"
+              ? "btn--classic"
             : gameMode === "fiesta"
               ? "btn--lose"
             : gameDifficulty === "easy"

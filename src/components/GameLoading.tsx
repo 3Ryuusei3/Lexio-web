@@ -34,8 +34,8 @@ export default function GameLoading() {
             : elite
               ? t("game.startsIn.babelElite", { floor })
               : t("game.startsIn.babel", { floor })
-        : gameMode === "infinite"
-          ? t("game.startsIn.infinite", { level })
+        : gameMode === "infinite" || gameMode === "arcade"
+          ? t(`game.startsIn.${gameMode}`, { level })
           : t("game.gameStartsIn");
   // Before the 3: the mode's tile (its symbol, in its colour)
   const modeSymbol = MODE_SYMBOL[gameMode];

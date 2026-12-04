@@ -190,7 +190,7 @@
     "timeUp": "TIME'S UP!",
     "startsIn": {
       "arcade": "ENDLESS LEVEL {{level}} STARTS IN...",
-      "infinite": "INFINITE LEVEL {{level}} STARTS IN...",
+      "infinite": "CLASSIC ENDLESS LEVEL {{level}} STARTS IN...",
       "daily": "THE DAILY CHALLENGE STARTS IN...",
       "babel": "BABEL FLOOR {{floor}} STARTS IN...",
       "babelElite": "BABEL ELITE FLOOR {{floor}} STARTS IN...",

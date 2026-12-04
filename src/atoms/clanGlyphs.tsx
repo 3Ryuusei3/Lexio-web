@@ -16,6 +16,13 @@ const fill = { fill: "currentColor" };
 
 /** Drawings only for clans (the heart, sun, eye… come from the cards) */
 export const CLAN_SHAPES: Record<string, React.ReactNode> = {
+  // INFINITO CLÁSICO's empty hourglass (BABEL's "hourglass" is the filled one)
+  sandglass: (
+    <path
+      {...st()}
+      d="M5 2.8h14M5 21.2h14M7 3v2.2C7 9 12 9.6 12 12s-5 3-5 6.8V21M17 3v2.2C17 9 12 9.6 12 12s5 3 5 6.8V21"
+    />
+  ),
   crown: <path {...fill} d="M2.5 7.5 7.5 11.5 12 4l4.5 7.5 5-4-1.9 12.5H4.4z" />,
   star: (
     <path

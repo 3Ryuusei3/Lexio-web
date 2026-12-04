@@ -190,7 +190,7 @@
     "timeUp": "¡SE ACABÓ!",
     "startsIn": {
       "arcade": "EL NIVEL {{level}} DE INFINITO EMPIEZA EN...",
-      "infinite": "EL NIVEL {{level}} DE INFINITO EMPIEZA EN...",
+      "infinite": "EL NIVEL {{level}} DE INFINITO CLÁSICO EMPIEZA EN...",
       "daily": "EL RETO DIARIO EMPIEZA EN...",
       "babel": "EL PISO {{floor}} DE BABEL EMPIEZA EN...",
       "babelElite": "EL PISO {{floor}} ÉLITE DE BABEL EMPIEZA EN...",
