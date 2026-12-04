@@ -21,6 +21,7 @@ import { finishRun } from "../modes/babel/controller";
 import { resetClimbConfirm, tryClimb } from "../modes/babel/climbConfirm";
 import { activeMechanics } from "../modes/arcade";
 import useArcadeStore from "../store/useArcadeStore";
+import useLightning from "../hooks/useLightning";
 import { saveArcadeScore } from "../modes/arcade/save";
 
 import { insertScoreWithNextId } from "../services/rooms";
@@ -644,6 +645,27 @@ export default function GameScreen() {
   useEffect(() => {
     if (isArcade) resetClimbConfirm();
   }, [isArcade]);
+
+  // RELÁMPAGO: strikes the word list every 15 s until the letters show
+  const lightningLetter = useMemo(
+    () => shuffledWordObject.find((l) => l.isLightning)?.letter ?? null,
+    [shuffledWordObject],
+  );
+  const lightningPhase = useLightning(
+    !!gameMechanics.lightning &&
+      !!lightningLetter &&
+      doneAt === null &&
+      percentage > showLettersPercentage &&
+      percentage > 0,
+    startedAt,
+  );
+  const lightning = useMemo(
+    () =>
+      gameMechanics.lightning && lightningLetter
+        ? { phase: lightningPhase, letter: lightningLetter }
+        : undefined,
+    [gameMechanics.lightning, lightningLetter, lightningPhase],
+  );
   const arcadeKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLInputElement>) => {
       if (e.key === "Enter" && !inputWord.trim()) {
@@ -858,6 +880,7 @@ export default function GameScreen() {
           babel={isBabel ? babel : undefined}
           wordPoints={wordPoints}
           onFinish={canFinish ? () => tryClimb(finishRound) : undefined}
+          lightning={lightning}
         />
       )}
     </>

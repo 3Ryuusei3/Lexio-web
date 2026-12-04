@@ -138,3 +138,18 @@ export function lightningPhase(elapsedMs: number): LightningPhase {
   if (t < LIGHTNING_WARN_MS + LIGHTNING_BLACKOUT_MS + LIGHTNING_LETTER_MS) return "letter";
   return "none";
 }
+
+/** When (ms into the round) the lightning's phase changes next */
+export function nextLightningChange(elapsedMs: number): number {
+  const first = LIGHTNING_EVERY_MS - LIGHTNING_WARN_MS;
+  if (elapsedMs < first) return first;
+  const t = (elapsedMs + LIGHTNING_WARN_MS) % LIGHTNING_EVERY_MS;
+  const bounds = [
+    LIGHTNING_WARN_MS,
+    LIGHTNING_WARN_MS + LIGHTNING_BLACKOUT_MS,
+    LIGHTNING_WARN_MS + LIGHTNING_BLACKOUT_MS + LIGHTNING_LETTER_MS,
+    LIGHTNING_EVERY_MS,
+  ];
+  const next = bounds.find((b) => b > t) ?? LIGHTNING_EVERY_MS;
+  return elapsedMs + (next - t);
+}

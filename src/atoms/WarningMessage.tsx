@@ -8,6 +8,7 @@ interface WarningMessageProps {
 // Same order on every screen, so the chips don't jump between rounds
 const CHIP_ORDER: (keyof Mechanics)[] = [
   "still",
+  "lightning",
   "dark",
   "fake",
   "hidden",

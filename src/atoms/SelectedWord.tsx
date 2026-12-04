@@ -116,6 +116,16 @@ export default function SelectedWord({
       classes.push("gold-vowel");
     }
 
+    // RELÁMPAGO: yellow, a bolt behind the letter and sparks around it
+    // (until the letters show; then the strikes stop)
+    if (
+      letter.isLightning &&
+      gameMechanics.lightning &&
+      percentage > SHOW_LETTERS_PERCENTAGE
+    ) {
+      classes.push("lightning");
+    }
+
     // BABEL special tile (×2, $, +2 s)
     if (letter.special) {
       classes.push("special", `special--${letter.special}`);

@@ -26,6 +26,8 @@ interface WordListProps {
   minScoringLength?: number;
   bonusShort?: boolean;
   bonusLong?: boolean;
+  /** RELÁMPAGO, after the blackout: this letter's cells stay dark */
+  struckLetter?: string | null;
 }
 
 export default function WordList({
@@ -41,6 +43,7 @@ export default function WordList({
   minScoringLength = 0,
   bonusShort = false,
   bonusLong = false,
+  struckLetter = null,
 }: WordListProps) {
   const { players, role, volume, hostPlays } = useGameStore();
   const prevGuessedCountRef = useRef<number>(0);
@@ -161,7 +164,7 @@ export default function WordList({
                     (letterIndex < hintLetters && hintWord === wordObj.word))
                     ? "letter--peek"
                     : ""
-                }`}
+                } ${struckLetter === letter ? "letter--struck" : ""}`}
               >
                 <span>
                   {gameMechanics.first &&

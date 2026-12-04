@@ -26,6 +26,7 @@ const createLetterObject = (
   fakeLetterIndex: number,
   finalStillPosition: number,
   initialDarkIndex: number,
+  lightningIndex: number,
 ) => {
   const mostCommonLetter = getMostCommonLetter(
     possibleWords,
@@ -58,6 +59,7 @@ const createLetterObject = (
       isCommon: shouldBeCommon,
       isStill: gameMechanics.still && index === stillLetterIndex,
       isMirrored: gameMechanics.mirrored,
+      isLightning: !!gameMechanics.lightning && index === lightningIndex,
     };
   });
 
@@ -72,6 +74,7 @@ const createLetterObject = (
       isCommon: false,
       isStill: gameMechanics.still && insertIndex === stillLetterIndex,
       isMirrored: gameMechanics.mirrored,
+      isLightning: false,
     });
   }
 
@@ -171,6 +174,7 @@ const useShuffledWord = (
   const [stillLetterIndex, setStillLetterIndex] = useState<number>(-1);
   const [fakeLetterIndex, setFakeLetterIndex] = useState<number>(-1);
   const [finalStillPosition, setFinalStillPosition] = useState<number>(-1);
+  const [lightningIndex, setLightningIndex] = useState<number>(-1);
   const volumeRef = useRef(volume);
 
   useEffect(() => {
@@ -191,8 +195,26 @@ const useShuffledWord = (
       setFakeLetter(newFakeLetter);
     }
 
+    let stillIndex = stillLetterIndex;
     if (gameMechanics.still && stillLetterIndex === -1) {
-      setStillLetterIndex(Math.floor(Math.random() * word.length));
+      stillIndex = Math.floor(Math.random() * word.length);
+      setStillLetterIndex(stillIndex);
+    }
+
+    // RELÁMPAGO: one of the word's letters, never the hidden one nor the
+    // stuck one (each tile keeps a single look)
+    if (gameMechanics.lightning && lightningIndex === -1 && word.length > 0) {
+      const free = word
+        .split("")
+        .map((_, i) => i)
+        .filter(
+          (i) =>
+            !(gameMechanics.hidden && i === hiddenLetterIndex) &&
+            !(gameMechanics.still && i === stillIndex),
+        );
+      if (free.length > 0) {
+        setLightningIndex(free[Math.floor(Math.random() * free.length)]);
+      }
     }
 
     if (gameMechanics.fake && fakeLetterIndex === -1) {
@@ -227,6 +249,7 @@ const useShuffledWord = (
       fakeLetterIndex,
       finalStillPosition,
       initialDarkIndex,
+      lightningIndex,
     );
     setShuffledWordObject(initialLetterObject);
 
@@ -245,6 +268,7 @@ const useShuffledWord = (
         fakeLetterIndex,
         finalStillPosition,
         initialDarkIndex,
+        lightningIndex,
       );
       setShuffledWordObject(letterObject);
 
@@ -280,6 +304,7 @@ const useShuffledWord = (
     stillLetterIndex,
     fakeLetterIndex,
     finalStillPosition,
+    lightningIndex,
     LETTERS,
   ]);
 

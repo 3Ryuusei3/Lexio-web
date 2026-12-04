@@ -22,6 +22,7 @@ import {
   lexioMode,
   lexioOnWord,
   lightningPhase,
+  nextLightningChange,
   pickHint,
 } from "./lexio";
 
@@ -226,6 +227,14 @@ describe("hints and lightning", () => {
     expect(lightningPhase(17000)).toBe("letter");
     expect(lightningPhase(19000)).toBe("none");
     expect(lightningPhase(29500)).toBe("warn");
+  });
+
+  it("knows when the lightning's phase changes next", () => {
+    expect(nextLightningChange(0)).toBe(14000);
+    expect(nextLightningChange(14200)).toBe(15000);
+    expect(nextLightningChange(15000)).toBe(16500);
+    expect(nextLightningChange(16500)).toBe(18500);
+    expect(nextLightningChange(18500)).toBe(29000);
   });
 });
 

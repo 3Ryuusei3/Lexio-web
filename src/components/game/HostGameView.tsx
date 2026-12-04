@@ -23,6 +23,7 @@ import {
 } from "../../atoms/BabelFloorBar";
 import type { BabelFloorState } from "../../modes/babel/useBabelFloor";
 import { useClimbArmed } from "../../modes/babel/climbConfirm";
+import type { LightningPhase } from "../../modes/arcade/lexio";
 
 interface HostGameViewProps {
   words: Word[];
@@ -58,6 +59,8 @@ interface HostGameViewProps {
   wordPoints?: (word: string) => number;
   /** INFINITO arcade, goal reached: ends the round (TERMINAR) */
   onFinish?: () => void;
+  /** RELÁMPAGO: its letter and where the strike is */
+  lightning?: { phase: LightningPhase; letter: string };
 }
 
 /** INFINITO arcade: ends the round once the goal is reached (two taps) */
@@ -100,6 +103,7 @@ export default function HostGameView({
   babel,
   wordPoints,
   onFinish,
+  lightning,
 }: HostGameViewProps) {
   const { t } = useTranslation();
   const wordInputRef = useRef<WordInputHandle>(null);
@@ -157,7 +161,7 @@ export default function HostGameView({
       />
       {babel && players === "multi" && <BabelCaptainStrip />}
       <div
-        className={`game__container ${babel?.isBoss ? "is-boss" : ""} ${babel?.blackout ? "is-blackout" : ""} ${babel?.hideWordLengths ? "is-fog" : ""}`}
+        className={`game__container ${babel?.isBoss ? "is-boss" : ""} ${babel?.blackout ? "is-blackout" : ""} ${babel?.hideWordLengths ? "is-fog" : ""} ${lightning && lightning.phase !== "none" ? `is-lightning-${lightning.phase}` : ""}`}
         // Mobile: tapping the board must not close the device keyboard
         onMouseDown={
           isMobile
@@ -194,6 +198,7 @@ export default function HostGameView({
             minScoringLength={babel?.look.minScoringLength}
             bonusShort={babel?.look.bonusShort}
             bonusLong={babel?.look.bonusLong}
+            struckLetter={lightning?.phase === "letter" ? lightning.letter : null}
         />
         {babel && input ? (
           <>

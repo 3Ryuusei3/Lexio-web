@@ -5363,6 +5363,20 @@ html.booting #root {
   &--still {
     background: var(--clr-still);
   }
+  // A small bolt before the name
+  &--lightning {
+    gap: 0.25rem;
+    background: var(--clr-accent-primary);
+
+    &::before {
+      content: "";
+      flex: none;
+      width: 0.85em;
+      height: 0.85em;
+      background: var(--clr-ink);
+      clip-path: polygon(54% 0, 17% 58%, 46% 58%, 42% 100%, 79% 42%, 50% 42%);
+    }
+  }
   &--dark {
     color: var(--clr-cream);
     background: var(--clr-dark);
@@ -10787,4 +10801,73 @@ html:not(.mobile)
     color: var(--clr-cream);
     background: var(--clr-lose);
   }
+}
+
+// ===========================================================================
+// RELÁMPAGO: the yellow tile (a bolt behind the letter, sparks around it
+// that leave the points corner free). Every 15 s the sparks flicker, the
+// word list goes dark for a moment, then its letter's cells a bit longer.
+// The tiles on top are never touched.
+// ===========================================================================
+.selectedLetter.lightning {
+  background:
+    url("./assets/lightning-bolt.svg") no-repeat center / 100% 100%,
+    var(--clr-accent-primary);
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -22% -23%;
+    background: url("./assets/lightning-sparks.svg") no-repeat center / 100% 100%;
+    pointer-events: none;
+  }
+}
+// (the tile itself keeps its animations: a glow, and the sparks flicker)
+.game__container.is-lightning-warn .selectedLetter.lightning {
+  box-shadow:
+    0 0 0 0.375rem color-mix(in srgb, var(--clr-accent-primary) 55%, transparent),
+    0 0.375rem 0 var(--clr-ink);
+
+  &::before {
+    animation: lightning-flicker 0.1s steps(2) infinite;
+  }
+}
+@keyframes lightning-flicker {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.15;
+  }
+}
+// The strike: a flash, then the whole list in the dark
+.game__container.is-lightning-blackout .wordlist {
+  filter: brightness(0.08);
+  animation: lightning-strike 0.35s ease-out;
+}
+@keyframes lightning-strike {
+  0% {
+    filter: brightness(2.2);
+  }
+  30% {
+    filter: brightness(1.6);
+  }
+  100% {
+    filter: brightness(0.08);
+  }
+}
+// ...and the cells of its letter a bit longer
+// (as dark as the blackout, at once: no fade nor letter-by-letter delay)
+.game__container.is-lightning-letter .wordlist .letter--struck {
+  background: #0b0016 !important;
+  border-color: #0b0016 !important;
+  box-shadow: none !important;
+  transition: none !important;
+
+  > span {
+    visibility: hidden;
+  }
+}
+.game__container .wordlist {
+  transition: filter 0.25s ease;
 }
