@@ -7,7 +7,13 @@ import Difficulty from "../types/Difficulty";
 import Mechanics from "../types/Mechanics";
 import type { BabelEffects } from "./babel/cards";
 
-export type GameModeId = "infinite" | "daily" | "babel" | "relampago" | "fiesta";
+export type GameModeId =
+  | "infinite"
+  | "arcade"
+  | "daily"
+  | "babel"
+  | "relampago"
+  | "fiesta";
 
 export type MechanicKey = keyof Mechanics;
 
@@ -36,8 +42,8 @@ export interface LevelConfig {
   objectivePct: number;
   /** % of time left when the challenge letters show as they are */
   showLettersPct: number;
-  /** Chance (0–100) of each challenge in this level */
-  mechanicChances: Record<MechanicKey, number>;
+  /** Chance (0–100) of each challenge in this level (missing: never) */
+  mechanicChances: Partial<Record<MechanicKey, number>>;
   board: BoardSpec;
   shuffleIntervalMs: number;
 }
@@ -72,6 +78,9 @@ export interface GameModeDefinition {
   secondsAfterRound?(input: RoundTimeInput, rand?: number): number;
   /** Challenges are drawn by level (the daily challenge brings its own) */
   generatesMechanics: boolean;
+  /** Draws the level's challenges itself (exact counts) instead of using
+   *  the chances; gets the previous level's */
+  drawMechanics?(level: number, previous: Mechanics, rand?: () => number): Mechanics;
   /** The game is one round only */
   singleRound: boolean;
   /** A round ends as soon as the goal is reached */

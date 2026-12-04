@@ -23,7 +23,10 @@ import type {
   RoundTimeInput,
 } from "./types";
 
-const MECHANIC_RANGES: Record<MechanicKey, keyof typeof LEVEL_RANGES> = {
+const MECHANIC_RANGES: Record<
+  Exclude<MechanicKey, "lightning">,
+  keyof typeof LEVEL_RANGES
+> = {
   dark: "DARK_LETTER",
   fake: "FAKE_LETTER",
   hidden: "HIDDEN_LETTER",
@@ -44,7 +47,7 @@ export const mechanicChancesAt = (level: number) =>
         }),
       ];
     }),
-  ) as Record<MechanicKey, number>;
+  ) as Record<Exclude<MechanicKey, "lightning">, number>;
 
 export const boardSpecAt = (level: number, language: string): BoardSpec => {
   const { WORD_LEVEL_RANGES } = getLanguageConstants(language);

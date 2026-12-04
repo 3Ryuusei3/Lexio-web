@@ -1,0 +1,229 @@
+import { describe, expect, it } from "vitest";
+
+import arcadeMode, { activeMechanics, arcadeBoardSpec, mechanicsFrom } from ".";
+import {
+  drawArcadeMechanics,
+  eraEndSeconds,
+  eraOf,
+  isThreshold,
+  levelInEra,
+  livesAfterEra,
+  mechanicsCount,
+  objectivePct,
+  secondsAfterRound,
+  unlockedMechanics,
+} from "./eras";
+import { nextRacha, qualityBonus, roundScore } from "./scoring";
+import {
+  MAX_FILLS,
+  barSize,
+  emptyLexio,
+  lexioMode,
+  lexioOnWord,
+  lightningPhase,
+  pickHint,
+} from "./lexio";
+
+/** Deterministic random numbers */
+const seeded = (seed: number) => () => {
+  seed = (seed * 16807) % 2147483647;
+  return (seed - 1) / 2147483646;
+};
+
+describe("eras", () => {
+  it("groups levels by 5, the last one is the threshold", () => {
+    expect([1, 5, 6, 10, 11].map(eraOf)).toEqual([1, 1, 2, 2, 3]);
+    expect([1, 5, 6, 12].map(levelInEra)).toEqual([1, 5, 1, 2]);
+    expect([5, 10, 15].every(isThreshold)).toBe(true);
+    expect([4, 6, 11].some(isThreshold)).toBe(false);
+  });
+
+  it("unlocks one challenge per era, in order", () => {
+    expect(unlockedMechanics(3)).toEqual([]);
+    expect(unlockedMechanics(6)).toEqual(["still"]);
+    expect(unlockedMechanics(16)).toEqual(["still", "dark", "lightning"]);
+    expect(unlockedMechanics(21)).toEqual(["still", "dark", "lightning", "fake", "hidden"]);
+    expect(unlockedMechanics(99)).toHaveLength(7);
+  });
+
+  it("raises the goal one point per level up to 75 %, more on thresholds", () => {
+    expect(objectivePct(1)).toBe(35);
+    expect(objectivePct(12)).toBe(46);
+    expect(objectivePct(41)).toBe(75);
+    expect(objectivePct(61)).toBe(75);
+    expect(objectivePct(60)).toBe(85);
+    expect(objectivePct(5)).toBe(39 + 5);
+    expect(objectivePct(10)).toBe(44 + 10);
+  });
+});
+
+describe("challenges per level", () => {
+  it("draws none in the warm-up and up to 3 in the infinite era", () => {
+    const r = seeded(7);
+    for (let l = 1; l <= 5; l++) expect(drawArcadeMechanics(l, [], r)).toEqual([]);
+    for (let l = 6; l <= 60; l++) {
+      const m = drawArcadeMechanics(l, [], r);
+      expect(m.length).toBeLessThanOrEqual(3);
+      expect(new Set(m).size).toBe(m.length);
+      expect(m.every((k) => unlockedMechanics(l).includes(k))).toBe(true);
+    }
+    expect(mechanicsCount(45)).toBe(3);
+  });
+
+  it("always brings the era's new challenge on its first level", () => {
+    for (let seed = 1; seed < 40; seed++) {
+      expect(drawArcadeMechanics(16, [], seeded(seed))).toContain("lightning");
+      expect(drawArcadeMechanics(11, [], seeded(seed))).toContain("dark");
+    }
+  });
+
+  it("brings the era's new challenge almost always in its era", () => {
+    const r = seeded(3);
+    let hits = 0;
+    for (let i = 0; i < 400; i++) if (drawArcadeMechanics(17, [], r).includes("lightning")) hits++;
+    expect(hits / 400).toBeGreaterThan(0.75);
+  });
+
+  it("rotates: prefers what the previous level didn't have", () => {
+    const r = seeded(11);
+    let repeated = 0;
+    for (let i = 0; i < 200; i++) {
+      const m = drawArcadeMechanics(32, ["first", "still"], r).filter((k) => k !== "first");
+      if (m.includes("still")) repeated++;
+    }
+    expect(repeated).toBe(0);
+  });
+
+  it("goes through the mode's drawMechanics", () => {
+    const m = arcadeMode.drawMechanics!(16, mechanicsFrom([]), seeded(5));
+    expect(activeMechanics(m)).toContain("lightning");
+  });
+});
+
+describe("board", () => {
+  it("asks thresholds for a long word", () => {
+    expect(arcadeBoardSpec(10, "es").strict.minLen).toBe(9);
+    expect(arcadeBoardSpec(5, "es").strict.minLen).toBe(7);
+    expect(arcadeBoardSpec(7, "es")).toEqual(arcadeBoardSpec(7, "es"));
+  });
+});
+
+describe("time and lives", () => {
+  it("takes 1 s after a round that isn't perfect, never below 40 s", () => {
+    expect(secondsAfterRound(false, 70)).toBe(-1);
+    expect(secondsAfterRound(true, 70)).toBe(0);
+    expect(secondsAfterRound(false, 40)).toBe(0);
+    expect(arcadeMode.levelsToAdvance(100)).toBe(1);
+  });
+
+  it("ends an era with −2 s and a bonus, but the era always takes 1 s or more", () => {
+    // 4 rounds lost 4 s; 2 rounds at 90 % and no life used: +3
+    expect(eraEndSeconds({ roundsAt90: 2, lifeUsed: false, secondsLostInRounds: 4, gameTime: 80 })).toBe(1);
+    // All perfect (nothing lost): the bonus can't make the era give time
+    expect(eraEndSeconds({ roundsAt90: 5, lifeUsed: false, secondsLostInRounds: 0, gameTime: 80 })).toBe(-1);
+    expect(eraEndSeconds({ roundsAt90: 0, lifeUsed: true, secondsLostInRounds: 5, gameTime: 80 })).toBe(-2);
+    // Never below the minimum
+    expect(eraEndSeconds({ roundsAt90: 0, lifeUsed: true, secondsLostInRounds: 5, gameTime: 41 })).toBe(-1);
+  });
+
+  it("gives a life every 3 eras, one at most", () => {
+    expect(livesAfterEra(2, 0)).toBe(0);
+    expect(livesAfterEra(3, 0)).toBe(1);
+    expect(livesAfterEra(6, 1)).toBe(1);
+  });
+});
+
+describe("points", () => {
+  it("adds up a round like the designs (level 12, ×1,3 → 455)", () => {
+    const s = roundScore(
+      {
+        level: 12,
+        letterPoints: 84,
+        lexioExtra: 0,
+        mechanics: 2,
+        secondsLeft: 18,
+        completionPct: 78,
+        challengePoints: 60,
+        threshold: false,
+        passed: true,
+      },
+      1.3,
+    );
+    expect(s).toMatchObject({ letters: 84, level: 120, challenges: 25, speed: 36, quality: 25, challenge: 60, subtotal: 350, total: 455 });
+  });
+
+  it("gives the quality bonus by %", () => {
+    expect([69, 70, 90, 100].map(qualityBonus)).toEqual([0, 25, 60, 150]);
+  });
+
+  it("grows the streak at 70 % or more, up to ×2, and resets it", () => {
+    expect(nextRacha(1, 78)).toBe(1.1);
+    expect(nextRacha(1.3, 70)).toBe(1.4);
+    expect(nextRacha(2, 95)).toBe(2);
+    expect(nextRacha(1.5, 60)).toBe(1);
+    expect(nextRacha(1.5, 95, true)).toBe(1);
+  });
+});
+
+describe("LEXIO bar", () => {
+  const word = (at: number, length = 5, usesX = false) => ({ at, length, usesX, boardWords: 16 });
+
+  it("charges only with combos and the X tile", () => {
+    let s = emptyLexio();
+    ({ state: s } = lexioOnWord(s, word(0)));
+    expect(s.charge).toBe(0);
+    ({ state: s } = lexioOnWord(s, word(3000)));
+    expect(s.charge).toBe(15);
+    ({ state: s } = lexioOnWord(s, word(6000, 4)));
+    expect(s.charge).toBe(25);
+    ({ state: s } = lexioOnWord(s, word(20000, 6, true)));
+    expect(s.combo).toBe(1);
+    expect(s.charge).toBe(45);
+  });
+
+  it("fills at most twice, the second time costing more", () => {
+    let s = emptyLexio();
+    let fills = 0;
+    let t = 0;
+    for (let i = 0; i < 200; i++) {
+      t += 2000;
+      const r = lexioOnWord(s, word(t, 7));
+      s = r.state;
+      if (r.filled) fills++;
+    }
+    expect(fills).toBe(MAX_FILLS);
+    expect(barSize(16, 1)).toBeGreaterThan(barSize(16, 0));
+    expect(barSize(16, 0, 3)).toBe(Math.round(7 * 16 * 1.5));
+  });
+
+  it("doesn't charge during MODO LEXIO", () => {
+    const s = { ...emptyLexio(), activeUntil: 10000, lastWordAt: 1000, combo: 3 };
+    expect(lexioOnWord(s, word(2000)).state.charge).toBe(0);
+  });
+
+  it("MODO LEXIO gives more before the goal and multiplies more after it", () => {
+    expect(lexioMode(false)).toEqual({ multiplier: 2, ms: 6000, hints: 2 });
+    expect(lexioMode(true)).toEqual({ multiplier: 3, ms: 5000, hints: 1 });
+  });
+});
+
+describe("hints and lightning", () => {
+  it("shows a letter of a missing word that isn't shown yet", () => {
+    const r = seeded(2);
+    const shown = [{ word: "TACON", index: 0 }];
+    for (let i = 0; i < 20; i++) {
+      const h = pickHint(["TACON", "NORIA"], shown, r)!;
+      expect(h.word).toBe("NORIA");
+    }
+    expect(pickHint([], [], r)).toBeNull();
+  });
+
+  it("strikes every 15 s: warning, blackout, the letter", () => {
+    expect(lightningPhase(5000)).toBe("none");
+    expect(lightningPhase(14500)).toBe("warn");
+    expect(lightningPhase(15500)).toBe("blackout");
+    expect(lightningPhase(17000)).toBe("letter");
+    expect(lightningPhase(19000)).toBe("none");
+    expect(lightningPhase(29500)).toBe("warn");
+  });
+});

@@ -108,7 +108,13 @@ interface GameState {
 
 const VALID_DIFFICULTIES: Difficulty[] = ["easy", "medium", "hard"];
 // Modes that can be chosen and remembered (kept in step with src/modes)
-const VALID_GAME_MODES: GameModeId[] = ["infinite", "daily", "babel", "fiesta"];
+const VALID_GAME_MODES: GameModeId[] = [
+  "infinite",
+  "arcade",
+  "daily",
+  "babel",
+  "fiesta",
+];
 
 const useGameStore = create<GameState>()(
   persist(

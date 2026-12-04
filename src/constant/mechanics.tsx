@@ -142,6 +142,29 @@ const MECHANICS_INFO: Record<MechanicKey, Omit<MechanicInfo, "key">> = {
       </div>
     ),
   },
+  lightning: {
+    label: "LETRA RELÁMPAGO",
+    cssClass: "lightning",
+    description:
+      "CADA 15 S LA LISTA DE PALABRAS SE FUNDE 1,5 S Y LAS CASILLAS DE ESA LETRA SIGUEN APAGADAS 2 S MÁS",
+    show: "LA FICHA ES AMARILLA, CON UN RAYO; CHISPEA ANTES DE CAER Y DEJA DE CAER AL MOSTRARSE LAS LETRAS",
+    example: (
+      <div className="selectedWord">
+        <span className="selectedLetter">
+          A<span className="letterPoints">1</span>
+        </span>
+        <span className="selectedLetter lightning">
+          B<span className="letterPoints">3</span>
+        </span>
+        <span className="selectedLetter">
+          L<span className="letterPoints">1</span>
+        </span>
+        <span className="selectedLetter">
+          A<span className="letterPoints">1</span>
+        </span>
+      </div>
+    ),
+  },
   mirrored: {
     label: "LETRAS ESPEJADAS",
     cssClass: "mirrored",

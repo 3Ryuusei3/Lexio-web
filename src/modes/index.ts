@@ -5,6 +5,7 @@ import useGameStore from "../store/useGameStore";
 import Difficulty from "../types/Difficulty";
 
 import infiniteMode from "./infinite";
+import arcadeMode from "./arcade";
 import dailyMode from "./daily";
 import babelMode from "./babel";
 import fiestaMode from "./fiesta";
@@ -16,6 +17,7 @@ export type * from "./types";
 
 const MODES: Partial<Record<GameModeId, GameModeDefinition>> = {
   infinite: infiniteMode,
+  arcade: arcadeMode,
   daily: dailyMode,
   babel: babelMode,
   fiesta: fiestaMode,
