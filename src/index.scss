@@ -59,8 +59,8 @@
 
   // LEXIO "sticker" look: thick dark outline + solid drop shadow
   --clr-ink: #24004a;
-  // INFINITO CLÁSICO's colour, hazel gold (the old infinite, apart from the new one)
-  --clr-classic: #dba45a;
+  // INFINITO CLÁSICO's colour, cinnamon (the old infinite, apart from the new one)
+  --clr-classic: #d97a45;
   --clr-cream: #fff6dc;
   --clr-muted: #c9b8ea;
   // One typeface for the whole game. Its digits all have the same width
@@ -10882,7 +10882,7 @@ html:not(.mobile)
 }
 
 // ===========================================================================
-// INFINITO CLÁSICO: its own colour (hazel gold) and symbol (hourglass),
+// INFINITO CLÁSICO: its own colour (cinnamon) and symbol (hourglass),
 // so it never looks like the new INFINITO
 // ===========================================================================
 .mode-tile--infinite,
