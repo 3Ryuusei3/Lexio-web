@@ -2,6 +2,7 @@ import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
 import { MODE_SYMBOL } from "./ModePicker";
+import closeIcon from "../assets/close.svg";
 
 /** What the classic game is (and isn't), one line each */
 const CLASSIC_POINTS = ["levels", "goal", "time", "noEras", "ranking", "rooms"];
@@ -30,30 +31,29 @@ export default function ClassicModeModal({
         aria-modal="true"
         aria-label={t("arcade.classicTitle")}
       >
+        <button
+          type="button"
+          className="modal__close btn btn--lost btn--xs"
+          onClick={onClose}
+          aria-label={t("common.close")}
+        >
+          <img src={closeIcon} alt="" width={16} height={16} />
+        </button>
         <div className="v-section gap-2xs">
           <span className="classic-modal__icon" aria-hidden="true">
             {MODE_SYMBOL.infinite}
           </span>
           <h2 className="classic-modal__title">{t("arcade.classicTitle")}</h2>
-          <p className="back-home-modal__hint">{t("arcade.classicText")}</p>
+          <p className="modal__text">{t("arcade.classicText")}</p>
         </div>
         <ul className="classic-modal__list">
           {CLASSIC_POINTS.map((k) => (
             <li key={k}>{t(`arcade.classicPoints.${k}`)}</li>
           ))}
         </ul>
-        <div className="v-section gap-sm w100">
-          <button type="button" className="btn btn--classic" onClick={onPlay}>
-            {t("arcade.classicPlay")}
-          </button>
-          <button
-            type="button"
-            className="btn btn--sm btn--ghost mx-auto back-home-modal__cancel"
-            onClick={onClose}
-          >
-            {t("common.cancel")}
-          </button>
-        </div>
+        <button type="button" className="btn btn--classic" onClick={onPlay}>
+          {t("arcade.classicPlay")}
+        </button>
       </div>
     </div>,
     document.body,

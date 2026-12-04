@@ -10980,3 +10980,70 @@ html:has(.room-mode--infinite) {
   color: var(--clr-classic);
   border-color: var(--clr-classic);
 }
+
+// ===========================================================================
+// Modals: one size and one type scale for all of them (title, text, notes),
+// on computers and on phones. Bigger panels (account, clans) keep their
+// width but share the title and the text.
+// ===========================================================================
+.modal {
+  --modal-width: 38rem;
+  --modal-title: 2rem;
+  --modal-text: 1.25rem;
+  --modal-note: 0.875rem;
+}
+.mobile .modal {
+  --modal-title: 1.5rem;
+  --modal-text: 1rem;
+  --modal-note: 0.8125rem;
+}
+.modal .modal__content:not(.access-modal, .clans-modal, .letter-modal) {
+  max-width: var(--modal-width);
+  gap: 1.25rem;
+  padding: 1.75rem 1.5rem 1.5rem;
+}
+.mobile .modal .modal__content:not(.access-modal, .clans-modal, .letter-modal) {
+  padding: 1.5rem 1rem 1.25rem;
+}
+// Title: yellow, the same size everywhere
+.modal .modal__content > h2.won,
+.modal .modal__content > .v-section > h2,
+.modal .modal__content > h2.highlight,
+.mobile .modal .modal__content > h2.won,
+.mobile .modal .modal__content > .v-section > h2 {
+  margin: 0;
+  font-size: var(--modal-title);
+  line-height: 1.1;
+  color: var(--clr-accent-primary);
+  text-align: center;
+}
+// Text: what the modal says (yellow, like "Cómo jugar")
+.modal .modal__content .modal__text,
+.modal .modal__content .player-name-modal__hint,
+.modal .modal__content .install-modal__intro,
+.modal .modal__content .access-modal__subtitle,
+.modal .modal__content--steps .instruction-slide > h4,
+.modal .feedback-modal h4.highlight {
+  margin: 0;
+  font-size: var(--modal-text);
+  line-height: 1.25;
+  color: var(--clr-accent-primary);
+  text-shadow: 0 var(--text-shadow-position) 0 var(--clr-ink);
+  text-align: center;
+}
+// Notes: smaller, lighter
+.modal .modal__content--steps .instruction-slide > h6,
+.modal .feedback-modal h6 {
+  font-size: var(--modal-note);
+  line-height: 1.3;
+  color: var(--clr-text-secondary);
+  text-shadow: none;
+}
+// CLÁSICO's notice: its list a step under the text, in cream
+.modal .classic-modal .classic-modal__list {
+  margin: 0;
+  font-size: calc(var(--modal-text) * 0.85);
+}
+.classic-modal .btn--classic {
+  width: 100%;
+}

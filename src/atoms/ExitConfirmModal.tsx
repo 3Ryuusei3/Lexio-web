@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import useGameStore from "../store/useGameStore";
 import { isInRoom, leaveToHome } from "../utils/leaveToHome";
 import { canSurrender, surrender } from "../utils/surrender";
+import closeIcon from "../assets/close.svg";
 
 /**
  * Confirmation before going back to the start screen (back button or the
@@ -47,9 +48,17 @@ export default function ExitConfirmModal() {
         aria-modal="true"
         aria-label={title}
       >
+        <button
+          type="button"
+          className="modal__close btn btn--lost btn--xs"
+          onClick={close}
+          aria-label={t("common.close")}
+        >
+          <img src={closeIcon} alt="" width={16} height={16} />
+        </button>
         <div className="v-section gap-2xs">
           <h2 className="won">{title}</h2>
-          <p className="back-home-modal__hint">{text}</p>
+          <p className="modal__text">{text}</p>
         </div>
         {withSave ? (
           <div className="v-section gap-sm w100">

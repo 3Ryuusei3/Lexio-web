@@ -230,13 +230,13 @@ export default function WordFeedbackModal({
         </div>
 
         <div className="modal__footer">
-          <button onClick={handleClose} className="btn btn--sm btn--ghost">
+          <button onClick={handleClose} className="btn btn--ghost">
             {t("wordFeedback.cancel")}
           </button>
           <button
             onClick={handleSubmit}
             disabled={isSubmitting}
-            className="btn btn--sm modal__primary"
+            className="btn modal__primary"
           >
             {isSubmitting
               ? t("wordFeedback.submitting")
