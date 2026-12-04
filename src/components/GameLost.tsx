@@ -21,6 +21,7 @@ import HelpButton from "../atoms/HelpButton";
 import BackHomeButton from "../atoms/BackHomeButton";
 
 import useGameStore from "../store/useGameStore";
+import { resetArcadeRun } from "../store/useArcadeStore";
 import useMobileLayout from "../hooks/useMobileLayout";
 import useLanguageWords from "../hooks/useLanguageWords";
 import useRealtimeConnection from "../hooks/useRealtimeConnection";
@@ -70,7 +71,10 @@ export default function GameLost() {
     gameTime,
   } = useGameStore();
 
-  const isDailyChallenge = useActiveMode().id === "daily";
+  const activeModeId = useActiveMode().id;
+  const isDailyChallenge = activeModeId === "daily";
+  // INFINITO arcade: its own ranking (by points)
+  const rankingMode = activeModeId === "arcade" ? "arcade" : "infinite";
   const isDailyChallengeCompleted =
     isDailyChallenge &&
     lastLevelWords.length > 0 &&
@@ -153,6 +157,7 @@ export default function GameLost() {
     setNumberOfRounds(0);
     setLevelsToAdvance(0);
     setPreviousRoundsWords([]);
+    resetArcadeRun();
   };
 
   const handleExit = () => {
@@ -296,6 +301,7 @@ export default function GameLost() {
   ) : (
     <TopScores
       hasTooltip
+      mode={rankingMode}
       difficulty={gameDifficulty}
       ownGame={
         isMulti ? undefined : { name: soloPlayName(), score: totalPoints, level }

@@ -10,6 +10,7 @@ import Mechanics from "../../types/Mechanics";
 import { calculateProbability } from "../../utils";
 import { boardSpecAt } from "../infinite";
 import type { BoardSpec, GameModeDefinition, LevelConfig, LevelContext, MechanicKey } from "../types";
+import useArcadeStore from "../../store/useArcadeStore";
 import {
   START_TIME,
   drawArcadeMechanics,
@@ -63,7 +64,10 @@ const arcadeMode: GameModeDefinition = {
   },
   // One level per round, never more
   levelsToAdvance: (pct) => (pct > 0 ? 1 : 0),
-  secondsAfterRound: ({ isPerfect, gameTime }) => secondsAfterRound(isPerfect, gameTime),
+  // Settled at the end of the round (round + era end, see ./run); without
+  // it (rooms' players), the round alone
+  secondsAfterRound: ({ isPerfect, gameTime }) =>
+    useArcadeStore.getState().last?.seconds ?? secondsAfterRound(isPerfect, gameTime),
   generatesMechanics: true,
   drawMechanics: (level, previous, rand) =>
     mechanicsFrom(drawArcadeMechanics(level, activeMechanics(previous), rand)),

@@ -18,6 +18,10 @@ import { dbDifficulty, useActiveMode, useLevelConfig } from "../modes";
 import useBabelFloor from "../modes/babel/useBabelFloor";
 import { babelWordPoints, computeEffects } from "../modes/babel/cards";
 import { finishRun } from "../modes/babel/controller";
+import { resetClimbConfirm, tryClimb } from "../modes/babel/climbConfirm";
+import { activeMechanics } from "../modes/arcade";
+import useArcadeStore from "../store/useArcadeStore";
+import { saveArcadeScore } from "../modes/arcade/save";
 
 import { insertScoreWithNextId } from "../services/rooms";
 import { soloPlayName } from "../utils/soloName";
@@ -103,6 +107,8 @@ export default function GameScreen() {
   // clock keeps a fixed start and the duration grows or shrinks
   // (rooms too: the host's run is shared; its seconds come with it)
   const isBabel = gameMode.id === "babel";
+  // INFINITO arcade: points per round, streak and lives (useArcadeStore)
+  const isArcade = gameMode.id === "arcade";
   const babelBonus = useBabelStore((st) => st.floorBonus);
   // Congelar / Calma: the clock's start moves on; meanwhile it shows the
   // time it had when it stopped
@@ -447,8 +453,12 @@ export default function GameScreen() {
           });
         } else if (gameMode.ranking === "rooms") {
           updateHighscoreDB(finalPoints);
+        } else if (gameMode.id === "arcade") {
+          saveArcadeScore(finalPoints);
         }
       }
+      // Arcade: the run's points, not the letters'
+      if (gameMode.id === "arcade") setTotalPoints(finalPoints);
       setMode("lost");
       setPreviousRoundsWords([]);
     },
@@ -463,6 +473,7 @@ export default function GameScreen() {
       i18n.language,
       numberOfPerfectRounds,
       setPreviousRoundsWords,
+      setTotalPoints,
     ],
   );
 
@@ -482,7 +493,10 @@ export default function GameScreen() {
     if (gameMode.singleRound) {
       useGameStore.setState({ gameTime: Math.floor(timeLeft / 1000) });
     }
-    endGameAndSaveScore(totalPoints + currentPoints);
+    // Arcade: the round being played gives nothing
+    endGameAndSaveScore(
+      isArcade ? useArcadeStore.getState().run.score : totalPoints + currentPoints,
+    );
   }, [
     surrenderRequest,
     players,
@@ -492,6 +506,48 @@ export default function GameScreen() {
     endGameAndSaveScore,
     totalPoints,
     currentPoints,
+    isArcade,
+  ]);
+
+  // Arcade: seconds left when the player ended the round (TERMINAR)
+  const finishLeftMsRef = useRef<number | null>(null);
+
+  /** Arcade: settles the round (points, streak, lives, era) and goes on */
+  const endArcadeRound = useCallback(async () => {
+    const passed = await hasCompletedLevel();
+    const leftMs = finishLeftMsRef.current ?? timeLeft;
+    const outcome = useArcadeStore.getState().settle({
+      level,
+      letterPoints: currentPoints,
+      lexioExtra: 0,
+      mechanics: activeMechanics(gameMechanics).length,
+      secondsLeft: Math.floor(leftMs / 1000),
+      completionPct: levelStats.completionPercentage,
+      passed,
+      isPerfect: levelStats.isPerfect,
+      gameTime: useGameStore.getState().gameTime,
+    });
+    const { run } = useArcadeStore.getState();
+    if (outcome.gameOver) {
+      endGameAndSaveScore(run.score);
+      return;
+    }
+    // A life spent: the same level again (new board)
+    advanceToNextLevel(outcome.repeat ? 0 : 1);
+    useGameStore.setState({
+      totalPoints: run.score,
+      lastRoundPoints: outcome.gained,
+    });
+  }, [
+    hasCompletedLevel,
+    timeLeft,
+    level,
+    currentPoints,
+    gameMechanics,
+    levelStats.completionPercentage,
+    levelStats.isPerfect,
+    endGameAndSaveScore,
+    advanceToNextLevel,
   ]);
 
   const handleEndOfLevel = useCallback(async () => {
@@ -499,6 +555,11 @@ export default function GameScreen() {
     isEndingLevelRef.current = true;
 
     const finalPoints = totalPoints + currentPoints;
+
+    if (isArcade) {
+      await endArcadeRound();
+      return;
+    }
 
     if (gameMode.singleRound) {
       endGameAndSaveScore(finalPoints);
@@ -563,9 +624,36 @@ export default function GameScreen() {
     gameMode,
     numberOfRounds,
     numberOfPerfectRounds,
+    isArcade,
+    endArcadeRound,
   ]);
   const endOfLevelRef = useRef(handleEndOfLevel);
   endOfLevelRef.current = handleEndOfLevel;
+
+  // Arcade: with the goal reached the player may end the round (TERMINAR,
+  // or Enter on the empty field; twice, like BABEL's climb)
+  const canFinish = isArcade && players === "single" && hasReachedGoal;
+  const finishRound = useCallback(() => {
+    if (hasCalledEndOfLevelRef.current) return;
+    hasCalledEndOfLevelRef.current = true;
+    const now = Date.now();
+    finishLeftMsRef.current = Math.max(0, startedAt + durationMs - now);
+    setDoneAt(now);
+    endOfLevelRef.current();
+  }, [startedAt, durationMs]);
+  useEffect(() => {
+    if (isArcade) resetClimbConfirm();
+  }, [isArcade]);
+  const arcadeKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLInputElement>) => {
+      if (e.key === "Enter" && !inputWord.trim()) {
+        if (canFinish) tryClimb(finishRound);
+        return;
+      }
+      handleKeyDown(e);
+    },
+    [canFinish, finishRound, handleKeyDown, inputWord],
+  );
 
   useEffect(() => {
     if (!hitAudioRef.current) {
@@ -761,12 +849,15 @@ export default function GameScreen() {
           players={players as "single" | "multi"}
           inputWord={inputWord}
           handleChange={handleChange}
-          handleKeyDown={isBabel ? babel.handleKeyDown : handleKeyDown}
+          handleKeyDown={
+            isBabel ? babel.handleKeyDown : isArcade ? arcadeKeyDown : handleKeyDown
+          }
           possibleWords={possibleWords}
           correctWords={correctWords}
           volume={volume}
           babel={isBabel ? babel : undefined}
           wordPoints={wordPoints}
+          onFinish={canFinish ? () => tryClimb(finishRound) : undefined}
         />
       )}
     </>

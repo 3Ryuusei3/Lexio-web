@@ -3,6 +3,7 @@ import i18n from "i18next";
 import useGameStore from "../store/useGameStore";
 import { insertScoreWithNextId } from "../services/rooms";
 import { soloPlayName } from "./soloName";
+import { saveArcadeScore } from "../modes/arcade/save";
 
 /** Solo game in progress (playing, lobby or countdown): it can be given up
  *  and saved to the ranking instead of just abandoned */
@@ -24,6 +25,12 @@ export function surrender() {
   s.setExitConfirmOpen(false);
   if (s.mode === "game") {
     s.requestSurrender();
+    return;
+  }
+  if (s.gameMode === "arcade") {
+    saveArcadeScore(s.totalPoints);
+    s.setPreviousRoundsWords([]);
+    s.setMode("lost");
     return;
   }
   void insertScoreWithNextId(

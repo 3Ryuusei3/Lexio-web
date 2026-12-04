@@ -17,6 +17,7 @@ import useRoomManager from "../hooks/useRoomManager";
 import useMobileLayout from "../hooks/useMobileLayout";
 
 import useGameStore from "../store/useGameStore";
+import { resetArcadeRun } from "../store/useArcadeStore";
 import useAuthStore from "../store/useAuthStore";
 import SegmentedTabs from "../atoms/SegmentedTabs";
 import { showToast } from "../atoms/Toast";
@@ -41,6 +42,7 @@ import type { GameModeId } from "../modes/types";
 import { startBabelRun } from "../modes/babel/controller";
 import { isValidPlayerName } from "../utils";
 import ModePicker, { ModeHeader } from "../atoms/ModePicker";
+import ClassicModeModal from "../atoms/ClassicModeModal";
 import useSlideIn from "../hooks/useSlideIn";
 import GroupNameModal from "../atoms/GroupNameModal";
 import PlayAsPicker from "../atoms/PlayAsPicker";
@@ -159,6 +161,7 @@ export default function GameStart() {
     setNumberOfRounds(0);
     setLevelsToAdvance(0);
     setPreviousRoundsWords([]);
+    resetArcadeRun();
   };
 
   const {
@@ -235,6 +238,8 @@ export default function GameStart() {
     if (players === "single") {
       // Same tap opens the keyboard on iOS (see primeMobileKeyboard)
       primeMobileKeyboard();
+      // A new game from level 1 (also after leaving one halfway)
+      resetGameState();
       setMode("loading");
     } else {
       resetGameState();
@@ -399,8 +404,8 @@ export default function GameStart() {
 
   const handleDifficultyChange = (difficulty: Difficulty) => {
     setGameDifficulty(difficulty);
-    // BABEL keeps its mode; from the daily challenge back to the classic game
-    if (gameMode === "daily") setGameMode("infinite");
+    // BABEL keeps its mode; from the daily challenge back to INFINITO
+    if (gameMode === "daily") setGameMode("arcade");
   };
 
   const handleGameModeChange = (next: GameModeId) => {
@@ -514,7 +519,7 @@ export default function GameStart() {
       {/* Daily challenge still loading: same box (title, empty rows) */}
       <TopScores
         periodTabs
-        mode={gameMode === "babel" ? "babel" : "infinite"}
+        mode={gameMode === "babel" || gameMode === "arcade" ? gameMode : "infinite"}
         difficulty={shownRankingDifficulty}
         challengeNumber={
           shownRankingDifficulty === "daily"
@@ -647,6 +652,21 @@ export default function GameStart() {
       {t(`gameStart.howToPlayIn.${howToMode}`)}
     </button>
   );
+  // INFINITO's menu: CLÁSICO (the old infinite, after a notice) and back
+  const [classicOpen, setClassicOpen] = useState(false);
+  const classicButton = homeStep === "menu" &&
+    !joinMode &&
+    (gameMode === "arcade" || gameMode === "infinite") && (
+      <button
+        type="button"
+        className="btn btn--sm btn--ghost classic-btn"
+        onClick={() =>
+          gameMode === "arcade" ? setClassicOpen(true) : setGameMode("arcade")
+        }
+      >
+        {gameMode === "arcade" ? t("arcade.classic") : t("arcade.backToArcade")}
+      </button>
+    );
   const installButton = showInstall && (
     <button
       type="button"
@@ -912,6 +932,7 @@ export default function GameStart() {
                   <div className="h-section gap-xs f-jc-c secondary-actions">
                     {!isMobileUa && joinButton}
                     {howToButton}
+                    {classicButton}
                     {/* Phones: the (long) "cómo jugar a…" alone in its row */}
                     {isMobileUa && (
                       <span className="secondary-actions__break" />
@@ -999,6 +1020,20 @@ export default function GameStart() {
         lastLevelWords={[]}
         difficulty={gameDifficulty}
         roomName={playerName}
+      />
+      <ClassicModeModal
+        isOpen={classicOpen}
+        onClose={() => setClassicOpen(false)}
+        onPlay={() => {
+          setClassicOpen(false);
+          setGameMode("infinite");
+          setMenuTab("play");
+        }}
+        onRanking={() => {
+          setClassicOpen(false);
+          setGameMode("infinite");
+          setMenuTab("ranking");
+        }}
       />
       <QrScannerModal
         isOpen={scannerOpen}

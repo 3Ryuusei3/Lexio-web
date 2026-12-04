@@ -1,3 +1,4 @@
+import { newRun, settleRound } from "./run";
 import { describe, expect, it } from "vitest";
 
 import arcadeMode, { activeMechanics, arcadeBoardSpec, mechanicsFrom } from ".";
@@ -225,5 +226,69 @@ describe("hints and lightning", () => {
     expect(lightningPhase(17000)).toBe("letter");
     expect(lightningPhase(19000)).toBe("none");
     expect(lightningPhase(29500)).toBe("warn");
+  });
+});
+
+describe("run (settleRound)", () => {
+  const base = {
+    letterPoints: 100,
+    lexioExtra: 0,
+    mechanics: 0,
+    secondsLeft: 10,
+    completionPct: 75,
+    passed: true,
+    isPerfect: false,
+    gameTime: 90,
+  };
+
+  it("adds the round, grows the streak and takes 1 s", () => {
+    const { run, outcome } = settleRound(newRun(), { ...base, level: 2 });
+    // 100 letters + 20 level + 20 speed + 25 quality
+    expect(outcome.points.total).toBe(165);
+    expect(run.score).toBe(165);
+    expect(run.racha).toBe(1.1);
+    expect(outcome.seconds).toBe(-1);
+    expect(outcome.eraEnd).toBeNull();
+  });
+
+  it("ends the era at the threshold: era points, seconds, new era", () => {
+    let run = newRun();
+    for (let level = 1; level <= 4; level++) {
+      run = settleRound(run, { ...base, level, completionPct: 95 }).run;
+    }
+    expect(run.era.roundsAt90).toBe(4);
+    expect(run.era.secondsLost).toBe(4);
+    const { run: after, outcome } = settleRound(run, { ...base, level: 5, completionPct: 95 });
+    expect(outcome.eraEnd?.era).toBe(1);
+    expect(outcome.eraEnd?.points).toBe(50);
+    // −2 + min(4, 5 + 2 − 1) = +2; the era: −5 + 2 = −3
+    expect(outcome.eraEnd?.seconds).toBe(2);
+    expect(outcome.seconds).toBe(1);
+    expect(after.era).toEqual({ roundsAt90: 0, lifeUsed: false, secondsLost: 0 });
+  });
+
+  it("gives a life at the end of era 3", () => {
+    const run = { ...newRun(), lives: 0 };
+    const { run: after, outcome } = settleRound(run, { ...base, level: 15 });
+    expect(outcome.eraEnd?.lifeGained).toBe(true);
+    expect(after.lives).toBe(1);
+  });
+
+  it("fails with a life: repeats, streak back to ×1", () => {
+    const run = { ...newRun(), lives: 1, racha: 1.5 };
+    const { run: after, outcome } = settleRound(run, { ...base, level: 17, passed: false, completionPct: 20 });
+    expect(outcome.repeat).toBe(true);
+    expect(outcome.gameOver).toBe(false);
+    expect(after.lives).toBe(0);
+    expect(after.racha).toBe(1);
+    expect(after.era.lifeUsed).toBe(true);
+    // Letters still count (×1,5), nothing for passing
+    expect(outcome.points.total).toBe(150);
+  });
+
+  it("fails without lives: game over, no seconds", () => {
+    const { outcome } = settleRound(newRun(), { ...base, level: 3, passed: false });
+    expect(outcome.gameOver).toBe(true);
+    expect(outcome.seconds).toBe(0);
   });
 });

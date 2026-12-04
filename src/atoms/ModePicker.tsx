@@ -15,15 +15,19 @@ const stroke = {
 
 /** Each mode's symbol on its tile: thick, simple shapes like the cards'
  *  icons (24×24, in currentColor) */
+const INFINITY_SYMBOL = (
+  <svg viewBox="0 0 24 24" className="mode-icon">
+    <path
+      {...stroke}
+      d="M12 12c-2.2-3.1-3.9-4.6-6-4.6a4.6 4.6 0 0 0 0 9.2c2.1 0 3.8-1.5 6-4.6s3.9-4.6 6-4.6a4.6 4.6 0 0 1 0 9.2c-2.1 0-3.8-1.5-6-4.6z"
+    />
+  </svg>
+);
+
 export const MODE_SYMBOL: Partial<Record<GameModeId, React.ReactNode>> = {
-  infinite: (
-    <svg viewBox="0 0 24 24" className="mode-icon">
-      <path
-        {...stroke}
-        d="M12 12c-2.2-3.1-3.9-4.6-6-4.6a4.6 4.6 0 0 0 0 9.2c2.1 0 3.8-1.5 6-4.6s3.9-4.6 6-4.6a4.6 4.6 0 0 1 0 9.2c-2.1 0-3.8-1.5-6-4.6z"
-      />
-    </svg>
-  ),
+  // INFINITO (arcade) and its CLÁSICO share the symbol
+  arcade: INFINITY_SYMBOL,
+  infinite: INFINITY_SYMBOL,
   babel: (
     <svg viewBox="0 0 24 24" className="mode-icon">
       <path {...stroke} fill="currentColor" d="M12 4 21 19.5H3z" />
@@ -55,6 +59,8 @@ export const MODE_SYMBOL: Partial<Record<GameModeId, React.ReactNode>> = {
 
 /** Where each mode can be played */
 const MODE_TAGS: Partial<Record<GameModeId, ("solo" | "room")[]>> = {
+  // Rooms of the arcade: not yet (CLÁSICO has them)
+  arcade: ["solo"],
   infinite: ["solo", "room"],
   babel: ["solo", "room"],
   daily: ["solo"],
@@ -63,7 +69,7 @@ const MODE_TAGS: Partial<Record<GameModeId, ("solo" | "room")[]>> = {
 /** Each tag's icon (same as the solo / room selector) */
 const TAG_ICON = { solo: userIcon, room: usersIcon };
 /** New modes: a "¡nuevo!" sticker on the tile's corner */
-const NEW_MODES: GameModeId[] = ["babel", "fiesta"];
+const NEW_MODES: GameModeId[] = ["arcade", "babel", "fiesta"];
 
 interface Props {
   onPick: (mode: GameModeId) => void;
@@ -81,7 +87,8 @@ export default function ModePicker({ onPick, dailyPlayed }: Props) {
     <div className="mode-picker">
       <h2 className="mode-picker__title">{t("home.whatToPlay")}</h2>
       <div className="mode-picker__list">
-        {(["infinite", "babel", "daily", "fiesta"] as GameModeId[]).map((m) => (
+        {/* INFINITO is the arcade; the old one is in its menu (CLÁSICO) */}
+        {(["arcade", "babel", "daily", "fiesta"] as GameModeId[]).map((m) => (
           <button
             key={m}
             type="button"

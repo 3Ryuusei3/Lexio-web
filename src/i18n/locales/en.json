@@ -99,6 +99,7 @@
     "howToPlayButton": "HOW TO PLAY",
     "howToPlayIn": {
       "lexio": "HOW TO PLAY LEXIO",
+      "arcade": "HOW TO PLAY ENDLESS",
       "infinite": "HOW TO PLAY ENDLESS",
       "babel": "HOW TO PLAY BABEL",
       "daily": "HOW TO PLAY THE DAILY CHALLENGE",
@@ -188,6 +189,7 @@
     "lastSecondsWarning": "LAST SECONDS!",
     "timeUp": "TIME'S UP!",
     "startsIn": {
+      "arcade": "ENDLESS LEVEL {{level}} STARTS IN...",
       "infinite": "INFINITE LEVEL {{level}} STARTS IN...",
       "daily": "THE DAILY CHALLENGE STARTS IN...",
       "babel": "BABEL FLOOR {{floor}} STARTS IN...",
@@ -315,6 +317,10 @@
     "hide": "HIDE"
   },
   "mechanicChips": {
+    "lightning": {
+      "long": "LIGHTNING LETTER",
+      "short": "LIGHTNING"
+    },
     "still": {
       "long": "STUCK LETTER",
       "short": "STUCK"
@@ -1341,11 +1347,47 @@
       "stack": "YOU HAVE {{n}}"
     }
   },
+  "arcade": {
+    "finish": "FINISH",
+    "finishAgain": "SURE?",
+    "keepGoing": "KEEP SCORING OR PRESS FINISH",
+    "keepGoingShort": "KEEP GOING!",
+    "era": "ERA {{era}}",
+    "eraInfinite": "ENDLESS ERA",
+    "level": "LEVEL {{n}}/5",
+    "racha": "STREAK ×{{x}}",
+    "lives_one": "{{count}} LIFE",
+    "lives_other": "{{count}} LIVES",
+    "roundPoints": "ROUND POINTS",
+    "rowLetters": "LETTERS",
+    "rowLevel": "LEVEL",
+    "rowChallenges": "CHALLENGES",
+    "rowSpeed": "SPEED",
+    "rowQuality": "QUALITY",
+    "rowThreshold": "THRESHOLD",
+    "rowRacha": "STREAK",
+    "rowEra": "END OF ERA {{era}}",
+    "total": "TOTAL",
+    "eraDone": "ERA {{era}} CLEARED!",
+    "repeat": "LIFE SPENT! SAME LEVEL AGAIN",
+    "lifeGained": "+1 LIFE",
+    "seconds": "{{s}} S FOR THE NEXT ONE",
+    "nextEra": "NEXT: {{name}}",
+    "classic": "CLASSIC",
+    "classicTitle": "CLASSIC ENDLESS",
+    "classicText": "THE ENDLESS YOU KNOW: CLIMB LEVELS FOR WHAT YOU FIND, SAVED IN ITS OWN RANKING.",
+    "classicPlay": "PLAY CLASSIC",
+    "classicRanking": "SEE CLASSIC RANKING",
+    "backToArcade": "BACK TO THE NEW ONE",
+    "score": "POINTS"
+  },
   "modes": {
-    "infinite": "ENDLESS",
+    "arcade": "ENDLESS",
+    "infinite": "CLASSIC ENDLESS",
     "daily": "DAILY CHALLENGE",
     "babel": "BABEL",
     "hints": {
+      "arcade": "ERA AFTER ERA, FOR POINTS",
       "infinite": "AS FAR AS YOU GET",
       "daily": "A NEW ONE EVERY DAY",
       "babel": "10 FLOORS AND A BOSS",
@@ -1356,6 +1398,7 @@
   "home": {
     "whatToPlay": "WHAT ARE WE PLAYING?",
     "modeDesc": {
+      "arcade": "ERAS OF 5 LEVELS, STREAKS AND THE LEXIO BAR",
       "infinite": "LEVEL AFTER LEVEL, UNTIL THE CLOCK BEATS YOU",
       "babel": "CLIMB 10 FLOORS WITH CARDS AND BEAT THE BOSS",
       "daily": "ONE WORD A DAY, THE SAME FOR EVERYONE",
@@ -1372,12 +1415,14 @@
     "joinRoom": "JOIN A ROOM",
     "changeMode": "CHANGE MODE",
     "explain": {
+      "arcade": "REACH THE GOAL AND PRESS FINISH: YOU SCORE FOR LETTERS, LEVEL, SPEED AND QUALITY, TIMES YOUR STREAK. EVERY 5 LEVELS, AN ERA WITH A NEW CHALLENGE.",
       "infinite": "EVERY LEVEL HAS A POINTS GOAL: REACH IT AND YOU CLIMB; MISS IT AND IT'S OVER. THE HIGHER, THE MORE CHALLENGES AND THE LESS TIME.",
       "babel": "10 FLOORS, EACH HARDER. PASS ONE AND PICK A CARD; AFTER 3 AND 9 THERE'S A SHOP, AFTER 6 AN EVENT, AND THE BOSS WAITS ON 10.",
       "daily": "ONE ROUND WITH THE WORD OF THE DAY, THE SAME FOR EVERYONE. FIND ALL YOU CAN AND COMPARE YOUR SCORE.",
       "fiesta": "SHORT, CRAZY GAMES BETWEEN LONGER ONES. THE TV SHOWS THE GAME AND EVERYONE ANSWERS ON THEIR PHONE. PLAY AS A TEAM, EACH ON YOUR OWN OR A MIX."
     },
     "explainRoom": {
+      "arcade": "YOU ALL SEARCH THE SAME BOARD AND SCORE FOR THE GROUP. MISS THE GOAL AND THE GAME IS OVER.",
       "infinite": "YOU ALL SEARCH THE SAME BOARD AND SCORE FOR THE GROUP. MISS THE GOAL AND THE GAME IS OVER.",
       "babel": "YOU CLIMB THE TOWER TOGETHER: CARDS ARE VOTED, COINS ARE SHARED AND THE CAPTAIN USES THE POWERS."
     },

@@ -99,6 +99,7 @@
     "howToPlayButton": "CÓMO JUGAR",
     "howToPlayIn": {
       "lexio": "CÓMO JUGAR A LEXIO",
+      "arcade": "CÓMO JUGAR A INFINITO",
       "infinite": "CÓMO JUGAR A INFINITO",
       "babel": "CÓMO JUGAR A BABEL",
       "daily": "CÓMO JUGAR AL RETO DIARIO",
@@ -188,6 +189,7 @@
     "lastSecondsWarning": "¡ÚLTIMOS SEGUNDOS!",
     "timeUp": "¡SE ACABÓ!",
     "startsIn": {
+      "arcade": "EL NIVEL {{level}} DE INFINITO EMPIEZA EN...",
       "infinite": "EL NIVEL {{level}} DE INFINITO EMPIEZA EN...",
       "daily": "EL RETO DIARIO EMPIEZA EN...",
       "babel": "EL PISO {{floor}} DE BABEL EMPIEZA EN...",
@@ -315,6 +317,10 @@
     "hide": "OCULTAN"
   },
   "mechanicChips": {
+    "lightning": {
+      "long": "LETRA RELÁMPAGO",
+      "short": "RELÁMPAGO"
+    },
     "still": {
       "long": "LETRA ENREDADA",
       "short": "ENREDADA"
@@ -1326,11 +1332,47 @@
       "stack": "YA TIENES {{n}}"
     }
   },
+  "arcade": {
+    "finish": "TERMINAR",
+    "finishAgain": "¿SEGURO?",
+    "keepGoing": "SIGUE SUMANDO O PULSA TERMINAR",
+    "keepGoingShort": "¡SIGUE!",
+    "era": "ERA {{era}}",
+    "eraInfinite": "ERA INFINITA",
+    "level": "NIVEL {{n}}/5",
+    "racha": "RACHA ×{{x}}",
+    "lives_one": "{{count}} VIDA",
+    "lives_other": "{{count}} VIDAS",
+    "roundPoints": "PUNTOS DE LA RONDA",
+    "rowLetters": "LETRAS",
+    "rowLevel": "NIVEL",
+    "rowChallenges": "RETOS",
+    "rowSpeed": "RAPIDEZ",
+    "rowQuality": "CALIDAD",
+    "rowThreshold": "UMBRAL",
+    "rowRacha": "RACHA",
+    "rowEra": "FIN DE ERA {{era}}",
+    "total": "TOTAL",
+    "eraDone": "¡ERA {{era}} SUPERADA!",
+    "repeat": "¡VIDA GASTADA! REPITES EL NIVEL",
+    "lifeGained": "+1 VIDA",
+    "seconds": "{{s}} S PARA LA SIGUIENTE",
+    "nextEra": "SIGUIENTE: {{name}}",
+    "classic": "CLÁSICO",
+    "classicTitle": "INFINITO CLÁSICO",
+    "classicText": "EL INFINITO DE SIEMPRE: SUBES NIVELES SEGÚN LO QUE ENCUENTRES Y GUARDA EN SU PROPIO RANKING.",
+    "classicPlay": "JUGAR CLÁSICO",
+    "classicRanking": "VER RANKING CLÁSICO",
+    "backToArcade": "VOLVER AL NUEVO",
+    "score": "PUNTOS"
+  },
   "modes": {
-    "infinite": "INFINITO",
+    "arcade": "INFINITO",
+    "infinite": "INFINITO CLÁSICO",
     "daily": "RETO DIARIO",
     "babel": "BABEL",
     "hints": {
+      "arcade": "ERA TRAS ERA, A POR PUNTOS",
       "infinite": "HASTA DONDE LLEGUES",
       "daily": "UNO NUEVO CADA DÍA",
       "babel": "10 PISOS Y UN JEFE",
@@ -1341,6 +1383,7 @@
   "home": {
     "whatToPlay": "¿A QUÉ JUGAMOS?",
     "modeDesc": {
+      "arcade": "ERAS DE 5 NIVELES, RACHAS Y LA BARRA LEXIO",
       "infinite": "NIVEL TRAS NIVEL, HASTA QUE EL RELOJ TE GANE",
       "babel": "SUBE 10 PISOS A GOLPE DE CARTAS Y VENCE AL JEFE",
       "daily": "UNA PALABRA AL DÍA, LA MISMA PARA TODOS",
@@ -1357,12 +1400,14 @@
     "joinRoom": "UNIRSE A UNA SALA",
     "changeMode": "CAMBIAR MODO",
     "explain": {
+      "arcade": "LLEGA AL OBJETIVO Y PULSA TERMINAR: SUMAS PUNTOS POR LETRAS, NIVEL, RAPIDEZ Y CALIDAD, MULTIPLICADOS POR TU RACHA. CADA 5 NIVELES, UNA ERA CON UN RETO NUEVO.",
       "infinite": "CADA NIVEL TIENE UN OBJETIVO DE PUNTOS: SI LLEGAS, SUBES; SI NO, SE ACABA. CUANTO MÁS ALTO, MÁS RETOS Y MENOS TIEMPO.",
       "babel": "10 PISOS CADA VEZ MÁS DIFÍCILES. AL SUPERAR UNO ELIGES UNA CARTA; TRAS EL 3 Y EL 9 HAY TIENDA, TRAS EL 6 UN EVENTO, Y EN EL 10 TE ESPERA EL JEFE.",
       "daily": "UNA SOLA RONDA CON LA PALABRA DEL DÍA, LA MISMA PARA TODOS. ENCUENTRA TODAS LAS QUE PUEDAS Y COMPARA TU PUNTUACIÓN.",
       "fiesta": "JUEGOS CORTOS Y LOCOS ENTRE JUEGOS MÁS LARGOS. LA TELE ENSEÑA EL JUEGO Y CADA UNO RESPONDE DESDE SU MÓVIL. ELIGE SI JUGÁIS EN EQUIPO, CADA UNO A LO SUYO O UNA MEZCLA."
     },
     "explainRoom": {
+      "arcade": "TODOS BUSCÁIS EN EL MISMO TABLERO Y SUMÁIS PARA EL GRUPO. SI NO LLEGÁIS AL OBJETIVO, SE ACABA LA PARTIDA.",
       "infinite": "TODOS BUSCÁIS EN EL MISMO TABLERO Y SUMÁIS PARA EL GRUPO. SI NO LLEGÁIS AL OBJETIVO, SE ACABA LA PARTIDA.",
       "babel": "SUBÍS LA TORRE JUNTOS: LAS CARTAS SE VOTAN, LAS MONEDAS SON DE TODOS Y EL CAPITÁN USA LOS PODERES."
     },

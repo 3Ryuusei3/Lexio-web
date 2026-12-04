@@ -64,7 +64,8 @@ export async function insertRunScore(s: NewRunScore) {
   return res;
 }
 
-/** Top of a mode: by floor reached, then points. With from/to, that week. */
+/** Top of a mode: by floor reached, then points (arcade: by points). With
+ *  from/to, that week. */
 export async function getRunTopScores(
   mode: GameModeId,
   difficulty: string,
@@ -73,7 +74,9 @@ export async function getRunTopScores(
   to?: string,
   limit = 10,
 ) {
-  const { data, error } = await supabase.rpc("get_run_top_scores", {
+  // INFINITO arcade ranks by points (its levels are close to everyone's)
+  const rpc = mode === "arcade" ? "get_run_top_scores_by_score" : "get_run_top_scores";
+  const { data, error } = await supabase.rpc(rpc, {
     p_mode: mode,
     p_difficulty: difficulty,
     p_language: language,

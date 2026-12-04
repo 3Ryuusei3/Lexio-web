@@ -22,6 +22,7 @@ import {
   useBabelNotice,
 } from "../../atoms/BabelFloorBar";
 import type { BabelFloorState } from "../../modes/babel/useBabelFloor";
+import { useClimbArmed } from "../../modes/babel/climbConfirm";
 
 interface HostGameViewProps {
   words: Word[];
@@ -55,6 +56,24 @@ interface HostGameViewProps {
   babel?: BabelFloorState;
   /** Points of a found word (shown on its row) */
   wordPoints?: (word: string) => number;
+  /** INFINITO arcade, goal reached: ends the round (TERMINAR) */
+  onFinish?: () => void;
+}
+
+/** INFINITO arcade: ends the round once the goal is reached (two taps) */
+function ArcadeFinishButton({ onFinish }: { onFinish: () => void }) {
+  const { t } = useTranslation();
+  const armed = useClimbArmed();
+  return (
+    <button
+      type="button"
+      className={`btn btn--babel babel-climb-btn babel-climb-btn--input arcade-finish-btn ${armed ? "is-armed" : ""}`}
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={onFinish}
+    >
+      {armed ? t("arcade.finishAgain") : `■ ${t("arcade.finish")}`}
+    </button>
+  );
 }
 
 export default function HostGameView({
@@ -80,6 +99,7 @@ export default function HostGameView({
   volume,
   babel,
   wordPoints,
+  onFinish,
 }: HostGameViewProps) {
   const { t } = useTranslation();
   const wordInputRef = useRef<WordInputHandle>(null);
@@ -100,7 +120,9 @@ export default function HostGameView({
       percentage={percentage}
       volume={volume}
       placeholder={
-        babel?.canClimb
+        onFinish
+          ? t(isMobileLayout ? "arcade.keepGoingShort" : "arcade.keepGoing")
+          : babel?.canClimb
           ? babel.isBoss
             ? t("babel.bossKeepGoing")
             : t(isMobileLayout ? "babel.keepGoingShort" : "babel.keepGoing")
@@ -181,6 +203,11 @@ export default function HostGameView({
             </div>
             {!isMobileLayout && <BabelInputHint babel={babel} />}
           </>
+        ) : onFinish && input ? (
+          <div className="babel-input-row">
+            {input}
+            <ArcadeFinishButton onFinish={onFinish} />
+          </div>
         ) : (
           input
         )}

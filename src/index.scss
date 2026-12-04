@@ -5478,6 +5478,9 @@ html.booting #root {
   &--pink {
     background: var(--clr-lose);
   }
+  &--orange {
+    background: var(--clr-babel);
+  }
 }
 .mobile .screen-ribbon {
   padding: 0.25rem 1rem;
@@ -8212,6 +8215,7 @@ html:not(.mobile) .selectedLetter {
   $color
     in (
       infinite: var(--clr-accent-primary),
+      arcade: var(--clr-accent-primary),
       babel: var(--clr-babel),
       daily: var(--clr-still)
     )
@@ -8849,7 +8853,9 @@ html {
   transition: background-color 0.5s ease;
 }
 html:has(.mode-head__badge--infinite),
-html:has(.room-mode--infinite) {
+html:has(.room-mode--infinite),
+html:has(.mode-head__badge--arcade),
+html:has(.room-mode--arcade) {
   --bg-dots: color-mix(
     in srgb,
     var(--clr-accent-primary) 42%,
@@ -9978,7 +9984,8 @@ html:not(.mobile) .friend-list--grid {
   border-left: 0.375rem solid var(--tone);
   border-radius: 0.875rem;
 
-  &--mode-infinite {
+  &--mode-infinite,
+  &--mode-arcade {
     --tone: var(--clr-accent-primary);
   }
   &--mode-babel {
@@ -10690,4 +10697,94 @@ html:not(.mobile)
 .clan-picker--emblems .clan-picker__item {
   width: 100%;
   min-width: 0;
+}
+
+// ===========================================================================
+// INFINITO arcade: between rounds (where the run is, the round's points)
+// ===========================================================================
+.game__summary > .arcade-summary {
+  grid-column: 1 / -1;
+}
+.arcade-summary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.375rem;
+  }
+  &__notice {
+    margin: 0;
+    font-size: 0.875rem;
+    text-align: center;
+    color: var(--clr-accent-primary);
+
+    &--repeat {
+      color: var(--clr-babel);
+    }
+  }
+  &__table {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    width: min(100%, 22rem);
+    padding: 0.5rem 0.75rem;
+    background: var(--clr-dark);
+    border: 0.125rem solid var(--clr-ink);
+    border-radius: 0.875rem;
+  }
+  &__head {
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+    color: var(--clr-muted);
+    text-align: center;
+  }
+  &__row {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.875rem;
+    color: var(--clr-cream);
+
+    b {
+      font-variant-numeric: tabular-nums;
+    }
+    &--racha b {
+      color: var(--clr-accent-primary);
+    }
+    &--era b {
+      color: var(--clr-win);
+    }
+    &--total {
+      margin-top: 0.25rem;
+      padding-top: 0.25rem;
+      border-top: 0.125rem dashed color-mix(in srgb, var(--clr-cream) 25%, transparent);
+      font-size: 1rem;
+
+      b {
+        color: var(--clr-accent-primary);
+      }
+    }
+  }
+}
+.arcade-chip {
+  padding: 0.125rem 0.625rem;
+  font-size: 0.75rem;
+  color: var(--clr-ink);
+  background: var(--clr-accent-primary);
+  border: 0.125rem solid var(--clr-ink);
+  border-radius: 999px;
+
+  &--racha {
+    background: var(--clr-cream);
+  }
+  &--life {
+    color: var(--clr-cream);
+    background: var(--clr-lose);
+  }
 }
