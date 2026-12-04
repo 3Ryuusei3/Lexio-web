@@ -245,7 +245,8 @@ export default function GameLobby() {
   );
 
   // INFINITO arcade (alone): its own screens between rounds, like BABEL's
-  if (isArcade && !isMulti) {
+  // (rooms: the host; the players see the round's summary it sends)
+  if (isArcade && (!isMulti || role === "host")) {
     return <ArcadeBetween onAdvance={handleAdvance} canAdvance={canAdvance && !isAdvancing} />;
   }
 

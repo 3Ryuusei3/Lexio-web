@@ -9,15 +9,22 @@ import useArcadeStore from "../../store/useArcadeStore";
 import useGameStore from "../../store/useGameStore";
 import { soloPlayName } from "../../utils/soloName";
 
-export function saveArcadeScore(score: number) {
+/** A room's game: the group's name, the room and who played */
+export interface ArcadeRoomSave {
+  name: string;
+  code: string;
+  players: string[];
+}
+
+export function saveArcadeScore(score: number, room?: ArcadeRoomSave) {
   const game = useGameStore.getState();
   const { run, startedAt } = useArcadeStore.getState();
   insertRunScore({
     mode: "arcade",
     difficulty: game.gameDifficulty,
     language: i18n.language,
-    name: soloPlayName(),
-    players: "single",
+    name: room ? room.name : soloPlayName(),
+    players: room ? "multi" : "single",
     score,
     level: game.level,
     won: false,
@@ -28,6 +35,7 @@ export function saveArcadeScore(score: number) {
       livesUsed: run.livesUsed,
       rounds: game.numberOfRounds,
       perfects: game.numberOfPerfectRounds,
+      ...(room ? { room: room.code, players: room.players } : {}),
     },
   })
     .then(({ error }) => {

@@ -51,7 +51,7 @@ import useClanStore from "../store/useClanStore";
 import FiestaOptions, { FiestaGroupField, FiestaJoinHelp, FiestaPhoneHostModal } from "./fiesta/FiestaRoomOptions";
 
 /** Modes that can be played in a room */
-const ROOM_MODES: GameModeId[] = ["infinite", "babel", "fiesta"];
+const ROOM_MODES: GameModeId[] = ["arcade", "infinite", "babel", "fiesta"];
 /** Only in a room, and always with a main screen (FIESTA) */
 const ROOM_ONLY: GameModeId[] = ["fiesta"];
 

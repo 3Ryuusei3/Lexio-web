@@ -24,6 +24,7 @@ import FullscreenButton from "../../atoms/FullscreenButton";
 import useMobileLayout from "../../hooks/useMobileLayout";
 import WordList from "../../atoms/WordList";
 import useLightning from "../../hooks/useLightning";
+import { ArcadeFinishButton } from "./HostGameView";
 import useMobileUserAgent from "../../hooks/useMobileUserAgent";
 import {
   autoKeyboard,
@@ -77,6 +78,8 @@ interface PlayerGameViewProps {
   localBoard?: RtBoard | null;
   /** BABEL room: the shared floor (HUD, boss, captain's powers) */
   babel?: BabelFloorState;
+  /** INFINITO arcade, the host that plays: ends the round (TERMINAR) */
+  onFinish?: () => void;
 }
 
 export default function PlayerGameView({
@@ -100,6 +103,7 @@ export default function PlayerGameView({
   goalPoints,
   localBoard,
   babel,
+  onFinish,
 }: PlayerGameViewProps) {
   const { t } = useTranslation();
   const isMobile = useMobileUserAgent();
@@ -391,7 +395,7 @@ export default function PlayerGameView({
           )}
         </div>
         {/* Right above the device keyboard */}
-        <div className={babel ? "babel-input-row" : "babel-input-plain"}>
+        <div className={babel || onFinish ? "babel-input-row" : "babel-input-plain"}>
           <input
             data-fx-source
             ref={inputRef}
@@ -415,6 +419,7 @@ export default function PlayerGameView({
             spellCheck={false}
           />
           {babel && <BabelWaitLock until={lockedUntil} />}
+          {onFinish && <ArcadeFinishButton onFinish={onFinish} />}
           {/* Phones, the captain: the items next to the input */}
           {babel && isMobileLayout && isCaptain && (
             <BabelItemsButton

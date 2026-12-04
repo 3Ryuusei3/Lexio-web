@@ -100,7 +100,7 @@ function LexioField({ round, children }: { round: ArcadeRoundState; children: Re
 }
 
 /** INFINITO arcade: ends the round once the goal is reached (two taps) */
-function ArcadeFinishButton({ onFinish }: { onFinish: () => void }) {
+export function ArcadeFinishButton({ onFinish }: { onFinish: () => void }) {
   const { t } = useTranslation();
   const armed = useClimbArmed();
   return (
@@ -262,6 +262,11 @@ export default function HostGameView({
         ) : onFinish && input ? (
           <div className="babel-input-row">
             {input}
+            <ArcadeFinishButton onFinish={onFinish} />
+          </div>
+        ) : onFinish ? (
+          // Room's main screen (the host doesn't play): just TERMINAR
+          <div className="babel-input-row">
             <ArcadeFinishButton onFinish={onFinish} />
           </div>
         ) : (

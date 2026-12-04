@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { resetArcadeRun } from "../store/useArcadeStore";
 import { useNavigate } from "react-router-dom";
 
 import useGameStore from "../store/useGameStore";
@@ -56,6 +57,7 @@ export function resetProgress() {
   s.setNumberOfRounds(0);
   s.setLevelsToAdvance(0);
   s.setPreviousRoundsWords([]);
+  resetArcadeRun();
   s.setRandomWord("");
   s.setPossibleWords([]);
   s.setHiddenLetterIndex(0);

@@ -552,8 +552,22 @@ export default function GameScreen() {
       wordsFound: correctWords.length,
     });
     const { run } = useArcadeStore.getState();
+    // Rooms: the host moves everyone on (its run is the group's)
+    const roomHost = players === "multi" && role === "host" && roomCode;
     if (outcome.gameOver) {
       endGameAndSaveScore(run.score);
+      if (roomHost) {
+        const rt = useRoomRealtimeStore.getState();
+        const playing = rt.players.filter((p) => p.role === "player" || hostPlays);
+        await setRoomPlayerCount(roomCode, playing.length);
+        saveArcadeScore(run.score, {
+          name: rt.room?.name || playerName,
+          code: roomCode,
+          players: playing.map((p) => p.name),
+        });
+        const { error } = await withRetry(() => finishRoundToLost(roomCode));
+        if (error) showToast("No se pudo avisar a los jugadores del fin de partida", "error");
+      }
       return;
     }
     // A life spent: the same level again (new board)
@@ -562,7 +576,16 @@ export default function GameScreen() {
       totalPoints: run.score,
       lastRoundPoints: outcome.gained,
     });
+    if (roomHost) {
+      const { error } = await withRetry(() => finishRoundToLobby(roomCode));
+      if (error) showToast("No se pudo avisar a los jugadores del fin de ronda", "error");
+    }
   }, [
+    players,
+    role,
+    roomCode,
+    hostPlays,
+    playerName,
     hasCompletedLevel,
     timeLeft,
     level,
@@ -658,7 +681,9 @@ export default function GameScreen() {
 
   // Arcade: with the goal reached the player may end the round (TERMINAR,
   // or Enter on the empty field; twice, like BABEL's climb)
-  const canFinish = isArcade && players === "single" && hasReachedGoal;
+  // (rooms: only the host)
+  const canFinish =
+    isArcade && (players === "single" || role === "host") && hasReachedGoal;
   const finishRound = useCallback(() => {
     if (hasCalledEndOfLevelRef.current) return;
     hasCalledEndOfLevelRef.current = true;
@@ -893,6 +918,7 @@ export default function GameScreen() {
           correctWordsPoints={correctWordsPoints}
           goalPoints={goalPoints}
           babel={isBabel ? babel : undefined}
+          onFinish={hostPlays && canFinish ? () => tryClimb(finishRound) : undefined}
         />
       ) : (
         <HostGameView

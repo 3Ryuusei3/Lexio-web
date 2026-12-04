@@ -68,8 +68,7 @@ export const MODE_SYMBOL: Partial<Record<GameModeId, React.ReactNode>> = {
 
 /** Where each mode can be played */
 const MODE_TAGS: Partial<Record<GameModeId, ("solo" | "room")[]>> = {
-  // Rooms of the arcade: not yet (CLÁSICO has them)
-  arcade: ["solo"],
+  arcade: ["solo", "room"],
   infinite: ["solo", "room"],
   babel: ["solo", "room"],
   daily: ["solo"],
