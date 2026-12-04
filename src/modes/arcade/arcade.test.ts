@@ -295,6 +295,19 @@ describe("run (settleRound)", () => {
     expect(outcome.points.total).toBe(150);
   });
 
+  it("keeps where the points came from", () => {
+    let run = newRun();
+    for (let level = 1; level <= 5; level++) {
+      run = settleRound(run, { ...base, level, completionPct: 95, wordsFound: 6 }).run;
+    }
+    const tt = run.totals;
+    const sum =
+      tt.letters + tt.levels + tt.challenges + tt.speed + tt.quality + tt.thresholds + tt.eras + tt.racha;
+    expect(sum).toBe(run.score);
+    expect(tt.words).toBe(30);
+    expect(tt.eras).toBe(50);
+  });
+
   it("fails without lives: game over, no seconds", () => {
     const { outcome } = settleRound(newRun(), { ...base, level: 3, passed: false });
     expect(outcome.gameOver).toBe(true);

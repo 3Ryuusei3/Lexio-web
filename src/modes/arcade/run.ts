@@ -20,8 +20,35 @@ export interface EraStats {
   secondsLost: number;
 }
 
+/** Where the game's points came from (the end screen's breakdown) */
+export interface RunTotals {
+  letters: number;
+  levels: number;
+  challenges: number;
+  speed: number;
+  quality: number;
+  thresholds: number;
+  eras: number;
+  /** What the streak added on top */
+  racha: number;
+  words: number;
+}
+
+const NO_TOTALS: RunTotals = {
+  letters: 0,
+  levels: 0,
+  challenges: 0,
+  speed: 0,
+  quality: 0,
+  thresholds: 0,
+  eras: 0,
+  racha: 0,
+  words: 0,
+};
+
 export interface ArcadeRun {
   score: number;
+  totals: RunTotals;
   racha: number;
   lives: number;
   era: EraStats;
@@ -41,6 +68,10 @@ export interface RoundResultInput {
   isPerfect: boolean;
   /** Seconds the round started with */
   gameTime: number;
+  /** The round's goal in points (the screens show what was missing) */
+  goalPoints?: number;
+  /** Words found (the screens show it) */
+  wordsFound?: number;
 }
 
 export interface EraEnd {
@@ -48,6 +79,9 @@ export interface EraEnd {
   points: number;
   seconds: number;
   lifeGained: boolean;
+  /** How the era went (its prize's lines) */
+  roundsAt90: number;
+  lifeUsed: boolean;
 }
 
 export interface RoundOutcome {
@@ -68,12 +102,22 @@ export interface RoundOutcome {
   seconds: number;
   /** Points this round added to the score (round + era) */
   gained: number;
+  /** What the round was (the screens between rounds show it) */
+  letterPoints: number;
+  mechanics: number;
+  secondsLeft: number;
+  goalPoints: number;
+  wordsFound: number;
+  /** The score before and after this round */
+  scoreBefore: number;
+  scoreAfter: number;
 }
 
 const NEW_ERA: EraStats = { roundsAt90: 0, lifeUsed: false, secondsLost: 0 };
 
 export const newRun = (): ArcadeRun => ({
   score: 0,
+  totals: { ...NO_TOTALS },
   racha: 1,
   lives: 0,
   era: { ...NEW_ERA },
@@ -125,15 +169,35 @@ export function settleRound(
       gameTime: r.gameTime + roundSeconds,
     });
     const after = livesAfterEra(n, lives);
-    eraEnd = { era: n, points: eraPoints(n), seconds, lifeGained: after > lives };
+    eraEnd = {
+      era: n,
+      points: eraPoints(n),
+      seconds,
+      lifeGained: after > lives,
+      roundsAt90: era.roundsAt90,
+      lifeUsed: era.lifeUsed,
+    };
     lives = after;
     nextEra = { ...NEW_ERA };
   }
 
   const gained = points.total + (eraEnd?.points ?? 0);
+  const tt = run.totals;
+  const totals: RunTotals = {
+    letters: tt.letters + points.letters,
+    levels: tt.levels + points.level,
+    challenges: tt.challenges + points.challenges,
+    speed: tt.speed + points.speed,
+    quality: tt.quality + points.quality,
+    thresholds: tt.thresholds + points.threshold,
+    eras: tt.eras + (eraEnd?.points ?? 0),
+    racha: tt.racha + points.total - points.subtotal,
+    words: tt.words + (r.wordsFound ?? 0),
+  };
   return {
     run: {
       score: run.score + gained,
+      totals,
       racha,
       lives,
       era: nextEra,
@@ -153,6 +217,13 @@ export function settleRound(
       roundSeconds,
       seconds: roundSeconds + (eraEnd?.seconds ?? 0),
       gained,
+      letterPoints: r.letterPoints,
+      mechanics: r.mechanics,
+      secondsLeft: r.secondsLeft,
+      goalPoints: r.goalPoints ?? 0,
+      wordsFound: r.wordsFound ?? 0,
+      scoreBefore: run.score,
+      scoreAfter: run.score + gained,
     },
   };
 }

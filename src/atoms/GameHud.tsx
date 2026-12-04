@@ -32,6 +32,17 @@ interface GameHudProps {
   trailing?: ReactNode;
   /** BABEL floor: floor of 10, lives and coins, the boss's life */
   babel?: BabelFloorState;
+  /** INFINITO arcade: lives, streak and where in the era the level is */
+  arcade?: ArcadeHudInfo;
+}
+
+export interface ArcadeHudInfo {
+  lives: number;
+  racha: number;
+  era: number;
+  /** 1–5 (5: the era's threshold) */
+  levelInEra: number;
+  infiniteEra: boolean;
 }
 
 /**
@@ -52,6 +63,7 @@ export default function GameHud({
   SHOW_LETTERS_PERCENTAGE,
   trailing,
   babel,
+  arcade,
 }: GameHudProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -128,8 +140,14 @@ export default function GameHud({
           <BabelLevelCard babel={babel} goal={goalReached || allFound} />
         ) : (
           <div
-            className={`game-hud__card game-hud__card--level ${goalReached || allFound ? "is-goal" : ""} ${level >= 100 ? "is-wide-level" : ""}`}
+            className={`game-hud__card game-hud__card--level ${goalReached || allFound ? "is-goal" : ""} ${level >= 100 ? "is-wide-level" : ""} ${arcade ? "arcade-level" : ""}`}
           >
+            {arcade && (
+              <span className="babel-badge babel-badge--start" title={t("arcade.statLives")}>
+                <HeartIcon />
+                {arcade.lives}
+              </span>
+            )}
             {!isDaily && (
               <div className="game-hud__stat">
                 <span className="game-hud__label">
@@ -139,6 +157,32 @@ export default function GameHud({
               </div>
             )}
             <DifficultyTag gameDifficulty={gameDifficulty} />
+            {arcade && (
+              <span
+                className="arcade-level__era"
+                aria-label={`${arcade.infiniteEra ? t("arcade.eraInfinite") : t("arcade.era", { era: arcade.era })} · ${t("arcade.level", { n: arcade.levelInEra })}`}
+              >
+                <span className="arcade-level__era-name">
+                  {arcade.infiniteEra ? "ERA ∞" : t("arcade.era", { era: arcade.era })}
+                </span>
+                <span className="babel-dots" aria-hidden="true">
+                  {[1, 2, 3, 4, 5].map((i) => (
+                    <span
+                      key={i}
+                      className={
+                        i < arcade.levelInEra
+                          ? "is-done"
+                          : i === arcade.levelInEra
+                            ? "is-now"
+                            : i === 5
+                              ? "is-boss"
+                              : ""
+                      }
+                    />
+                  ))}
+                </span>
+              </span>
+            )}
           </div>
         )}
       </div>
@@ -202,6 +246,11 @@ export default function GameHud({
               </span>
             </div>
             {babel && <BabelCoinsBadge />}
+            {arcade && arcade.racha > 1 && (
+              <span className="babel-badge babel-badge--end arcade-racha-badge" title={t("arcade.statRacha")}>
+                ×{arcade.racha.toFixed(1).replace(".", ",")}
+              </span>
+            )}
             {!isDaily && (
               <div className="game-hud__stat">
                 <span className="game-hud__label">

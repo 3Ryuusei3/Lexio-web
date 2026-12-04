@@ -13,8 +13,7 @@ import LevelJump from "../atoms/LevelJump";
 import LobbyStatsContainer from "../atoms/LobbyStatsContainer";
 import NextChallengesSection from "../atoms/NextChallengesSection";
 import ReconnectButton from "../atoms/ReconnectButton";
-import ArcadeRoundSummary from "../atoms/ArcadeRoundSummary";
-import useArcadeStore from "../store/useArcadeStore";
+import ArcadeBetween from "./arcade/ArcadeBetween";
 
 import useRemoveSeconds from "../hooks/useRemoveSeconds";
 import useRandomWords from "../hooks/useRandomWords";
@@ -113,7 +112,6 @@ export default function GameLobby() {
   // Para daily challenge, estos valores ya están establecidos
   const activeMode = useActiveMode();
   const isArcade = activeMode.id === "arcade";
-  const arcadeRepeat = useArcadeStore((s) => isArcade && !!s.last?.repeat);
   useSetMechanics(gameMechanics, level, activeMode.generatesMechanics);
   useRandomWords(gameDifficulty);
   const secondsToRemove = useRemoveSeconds();
@@ -246,6 +244,11 @@ export default function GameLobby() {
     </div>
   );
 
+  // INFINITO arcade (alone): its own screens between rounds, like BABEL's
+  if (isArcade && !isMulti) {
+    return <ArcadeBetween onAdvance={handleAdvance} canAdvance={canAdvance && !isAdvancing} />;
+  }
+
   return (
     <>
       <div
@@ -261,9 +264,7 @@ export default function GameLobby() {
             gameDifficulty={gameDifficulty}
           />
         </div>
-        {arcadeRepeat ? (
-          <h1 className="screen-ribbon screen-ribbon--orange">{t("arcade.repeat")}</h1>
-        ) : view?.levelsToAdvance === LEVELS_TO_ADVANCE.FIVE_STAR ? (
+        {view?.levelsToAdvance === LEVELS_TO_ADVANCE.FIVE_STAR ? (
           <h1 className="screen-ribbon screen-ribbon--green">{t("lobby.perfect")}</h1>
         ) : (
           <h1 className="screen-ribbon screen-ribbon--green">{t("lobby.congratulations")}</h1>
@@ -294,7 +295,6 @@ export default function GameLobby() {
         )}
         {showSummary && (
           <div className="game__summary">
-            {isArcade && !isMulti && <ArcadeRoundSummary />}
             {view && (
               <LobbyStatsContainer
                 level={view.level}

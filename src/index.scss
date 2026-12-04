@@ -11049,3 +11049,296 @@ html:has(.room-mode--infinite) {
 .classic-modal .btn--classic {
   width: 100%;
 }
+
+// ===========================================================================
+// INFINITO arcade between rounds (BABEL's screens: babel-screen, panels,
+// score lines) and its pieces on the HUD
+// ===========================================================================
+// One column of numbers (no coins)
+.arcade-score .babel-score__head,
+.arcade-score .babel-score__line,
+.arcade-panels--era .babel-score__line,
+.arcade-breakdown .babel-score__line {
+  grid-template-columns: minmax(0, 1fr) 6rem;
+}
+.mobile .arcade-score .babel-score__head,
+.mobile .arcade-score .babel-score__line,
+.mobile .arcade-panels--era .babel-score__line,
+.mobile .arcade-breakdown .babel-score__line {
+  grid-template-columns: minmax(0, 1fr) 4.5rem;
+}
+.arcade-score__line .babel-heart {
+  width: 1rem;
+  height: 1rem;
+}
+// Lives and streak pills: the streak in pink
+.arcade-purse .arcade-purse__racha {
+  color: var(--clr-cream);
+  background: var(--clr-lose-highlight);
+  box-shadow:
+    inset 0 0 0 0.125rem var(--clr-lose),
+    0 0.1875rem 0 var(--clr-ink);
+}
+// The era's strip: its name, its five levels, what its end gives
+.arcade-era-strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  width: 100%;
+
+  &__name {
+    flex: none;
+    font-size: 0.8125rem;
+    letter-spacing: 0.06em;
+    color: var(--clr-muted);
+  }
+  &__tower {
+    flex: 0 1 34rem;
+  }
+}
+.mobile .arcade-era-strip {
+  gap: 0.5rem;
+
+  &__name {
+    font-size: 0.6875rem;
+  }
+}
+// Buttons at the bottom: back to the points, then the main one
+.arcade-actions {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  gap: 0.75rem;
+  width: 100%;
+
+  > .babel-climb-btn {
+    flex: 0 1 18rem;
+  }
+  &__back {
+    flex: none;
+    width: 3.25rem;
+    padding-inline: 0;
+    font-size: 1.5rem;
+  }
+}
+.mobile .arcade-actions > .babel-climb-btn {
+  flex: 1 1 auto;
+}
+.arcade-repeat-btn {
+  outline: 0.25rem solid var(--clr-accent-primary);
+  outline-offset: 0.1875rem;
+}
+// Panels of the antesala: last words | next level | its challenges
+.arcade-panels--next {
+  grid-template-columns: minmax(0, 1fr);
+}
+.arcade-panels--era {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+}
+.mobile .arcade-panels--era {
+  grid-template-columns: minmax(0, 1fr);
+}
+.arcade-next-panel .babel-next-panel__cell.is-goal dd {
+  color: var(--clr-accent-primary);
+}
+.arcade-next-era {
+  gap: 0.875rem;
+}
+// The challenges, one line each with their colour on the left
+.arcade-retos {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+.arcade-reto {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.4375rem 0.625rem;
+  background: var(--clr-bg-primary-dim);
+  border: 0.125rem solid var(--clr-ink);
+  border-radius: 0.75rem;
+
+  &__tile {
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0;
+    border: 0.15625rem solid var(--clr-ink);
+    border-radius: 0.4375rem;
+  }
+  &__text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    min-width: 0;
+
+    strong {
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+      font-weight: 400;
+      font-size: 0.9375rem;
+      color: var(--clr-cream);
+    }
+    small {
+      font-size: 0.6875rem;
+      line-height: 1.2;
+      color: var(--clr-muted);
+    }
+  }
+}
+// A life spent: the heart tile and what happens
+.arcade-life {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  max-width: 40rem;
+  text-align: left;
+
+  &__tile {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 4.5rem;
+    height: 4.5rem;
+    background: var(--clr-cream);
+    border: var(--ink-w-lg) solid var(--clr-ink);
+    border-radius: 1rem;
+    box-shadow: 0 0.375rem 0 var(--clr-ink);
+    rotate: -4deg;
+
+    .babel-heart {
+      width: 2.25rem;
+      height: 2.25rem;
+    }
+  }
+  &__text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+
+    p {
+      margin: 0;
+      font-size: 1.0625rem;
+      line-height: 1.3;
+      color: var(--clr-cream);
+    }
+    small {
+      font-size: 0.8125rem;
+      color: var(--clr-lose);
+    }
+  }
+}
+.mobile .arcade-life {
+  gap: 0.75rem;
+
+  &__tile {
+    width: 3.25rem;
+    height: 3.25rem;
+
+    .babel-heart {
+      width: 1.625rem;
+      height: 1.625rem;
+    }
+  }
+  &__text p {
+    font-size: 0.875rem;
+  }
+}
+.arcade-life__stats {
+  max-width: 46rem;
+}
+.mobile .stat-grid.babel-v4-stats.arcade-life__stats {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.arcade-life__words {
+  width: min(100%, 46rem);
+}
+// The HUD: lives on the level card, the era under the level, the streak
+// on the points card
+.game-hud__card.arcade-level {
+  position: relative;
+}
+// (its own line under the level and the difficulty)
+.game-hud__card.arcade-level {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: center;
+  align-items: center;
+  column-gap: 0.75rem;
+  row-gap: 0.25rem;
+}
+.arcade-level__era {
+  grid-column: 1 / -1;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.3125rem;
+}
+.mobile .game-hud__card.arcade-level {
+  column-gap: 0.25rem;
+  row-gap: 0.125rem;
+  padding-block: 0.3125rem;
+}
+.arcade-level__era-name {
+  font-size: 0.625rem;
+  letter-spacing: 0.04em;
+  color: var(--clr-muted);
+  text-shadow: none;
+}
+.arcade-level.is-goal .arcade-level__era-name {
+  color: var(--clr-ink);
+}
+.arcade-racha-badge {
+  color: var(--clr-cream);
+  background: var(--clr-lose);
+}
+// (done in yellow; in ink once the card turns yellow with the goal)
+.arcade-level .babel-dots > span {
+  width: 0.5625rem;
+  height: 0.5625rem;
+  background: transparent;
+  border-color: var(--clr-ink);
+
+  &.is-done {
+    background: var(--clr-accent-primary);
+  }
+  &.is-now {
+    width: 0.6875rem;
+    height: 0.6875rem;
+    background: var(--clr-babel);
+  }
+  &.is-boss {
+    background: var(--clr-lose);
+  }
+}
+.babel-screen .arcade-era-strip {
+  margin-bottom: 0.25rem;
+}
+.arcade-level.is-goal .babel-dots > span.is-done {
+  background: var(--clr-ink);
+}
+// The end screen: exit (ghost) beside "jugar de nuevo"; the ranking's box
+.arcade-actions__exit {
+  flex: 0 1 10rem;
+  color: var(--clr-accent-primary);
+  border-color: var(--clr-accent-primary);
+}
+.arcade-lost__ranking {
+  min-width: 0;
+  margin: 0;
+}
+.arcade-lost__words {
+  gap: 0.75rem;
+}
+html:not(.mobile) .arcade-lost__stats > .stat-box {
+  min-height: 4.5rem;
+}

@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import TopScores from "../atoms/TopScores";
+import ArcadeLost from "./arcade/ArcadeLost";
 import SegmentedTabs from "../atoms/SegmentedTabs";
 import RoomRankingPanel from "../atoms/RoomRankingPanel";
 import useBroadcastSummary from "../hooks/useBroadcastSummary";
@@ -430,6 +431,19 @@ export default function GameLost() {
       {placementNote}
     </div>
   );
+
+  // INFINITO arcade (alone): its own end screen, like BABEL's
+  if (rankingMode === "arcade" && !isMulti) {
+    return (
+      <ArcadeLost
+        ranking={ranking}
+        placementNote={placementNote}
+        words={namedLastWords}
+        onPlayAgain={handlePlayAgain}
+        onExit={handleExit}
+      />
+    );
+  }
 
   return (
     <>

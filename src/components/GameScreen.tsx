@@ -20,6 +20,7 @@ import { babelWordPoints, computeEffects } from "../modes/babel/cards";
 import { finishRun } from "../modes/babel/controller";
 import { resetClimbConfirm, tryClimb } from "../modes/babel/climbConfirm";
 import { activeMechanics } from "../modes/arcade";
+import { eraOf, isInfiniteEra, levelInEra } from "../modes/arcade/eras";
 import useArcadeStore from "../store/useArcadeStore";
 import useLightning from "../hooks/useLightning";
 import { saveArcadeScore } from "../modes/arcade/save";
@@ -527,6 +528,8 @@ export default function GameScreen() {
       passed,
       isPerfect: levelStats.isPerfect,
       gameTime: useGameStore.getState().gameTime,
+      goalPoints: levelStats.goalPoints,
+      wordsFound: correctWords.length,
     });
     const { run } = useArcadeStore.getState();
     if (outcome.gameOver) {
@@ -547,6 +550,8 @@ export default function GameScreen() {
     gameMechanics,
     levelStats.completionPercentage,
     levelStats.isPerfect,
+    levelStats.goalPoints,
+    correctWords.length,
     endGameAndSaveScore,
     advanceToNextLevel,
   ]);
@@ -645,6 +650,22 @@ export default function GameScreen() {
   useEffect(() => {
     if (isArcade) resetClimbConfirm();
   }, [isArcade]);
+
+  // INFINITO arcade: lives, streak and the era on the HUD
+  const arcadeRun = useArcadeStore((s) => s.run);
+  const arcadeHud = useMemo(
+    () =>
+      isArcade
+        ? {
+            lives: arcadeRun.lives,
+            racha: arcadeRun.racha,
+            era: eraOf(level),
+            levelInEra: levelInEra(level),
+            infiniteEra: isInfiniteEra(eraOf(level)),
+          }
+        : undefined,
+    [isArcade, arcadeRun.lives, arcadeRun.racha, level],
+  );
 
   // RELÁMPAGO: strikes the word list every 15 s until the letters show
   const lightningLetter = useMemo(
@@ -881,6 +902,7 @@ export default function GameScreen() {
           wordPoints={wordPoints}
           onFinish={canFinish ? () => tryClimb(finishRound) : undefined}
           lightning={lightning}
+          arcade={arcadeHud}
         />
       )}
     </>

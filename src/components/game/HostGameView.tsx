@@ -24,6 +24,7 @@ import {
 import type { BabelFloorState } from "../../modes/babel/useBabelFloor";
 import { useClimbArmed } from "../../modes/babel/climbConfirm";
 import type { LightningPhase } from "../../modes/arcade/lexio";
+import type { ArcadeHudInfo } from "../../atoms/GameHud";
 
 interface HostGameViewProps {
   words: Word[];
@@ -59,6 +60,8 @@ interface HostGameViewProps {
   wordPoints?: (word: string) => number;
   /** INFINITO arcade, goal reached: ends the round (TERMINAR) */
   onFinish?: () => void;
+  /** INFINITO arcade: lives, streak, era (the HUD) */
+  arcade?: ArcadeHudInfo;
   /** RELÁMPAGO: its letter and where the strike is */
   lightning?: { phase: LightningPhase; letter: string };
 }
@@ -104,6 +107,7 @@ export default function HostGameView({
   wordPoints,
   onFinish,
   lightning,
+  arcade,
 }: HostGameViewProps) {
   const { t } = useTranslation();
   const wordInputRef = useRef<WordInputHandle>(null);
@@ -150,6 +154,7 @@ export default function HostGameView({
         RUNNING_OUT_OF_TIME_PERCENTAGE={RUNNING_OUT_OF_TIME_PERCENTAGE}
         SHOW_LETTERS_PERCENTAGE={showLettersPercentage}
         babel={babel}
+        arcade={arcade}
         trailing={
           !isMobileLayout ? (
             <>
