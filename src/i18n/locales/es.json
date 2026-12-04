@@ -1371,7 +1371,7 @@
     "rowLettersDetail": "{{n}} ENCONTRADAS",
     "rowLevelDetail": "NIVEL {{level}} × {{x}}",
     "rowChallengesDetail": "{{n}} · +{{pct}} % DE LAS LETRAS CADA UNO",
-    "rowSpeedDetail": "{{s}} S QUE SOBRABAN × {{x}}",
+    "rowSpeedDetail": "{{s}} DE {{total}} S · {{pct}} % DE LAS LETRAS",
     "rowQualityDetail": "{{pct}} % DEL TABLERO",
     "rowThresholdDetail": "ÚLTIMO NIVEL DE LA ERA",
     "subtotal": "SUBTOTAL",

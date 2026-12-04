@@ -21,7 +21,7 @@ import useArcadeStore from "../../store/useArcadeStore";
 import useGameStore from "../../store/useGameStore";
 import useMobileLayout from "../../hooks/useMobileLayout";
 import { eraLevels, isInfiniteEra, newMechanicsOf, objectivePct } from "../../modes/arcade/eras";
-import { CHALLENGE_SHARE, POINTS_PER_LEVEL, SPEED_POINTS_PER_SECOND } from "../../modes/arcade/scoring";
+import { CHALLENGE_SHARE, POINTS_PER_LEVEL } from "../../modes/arcade/scoring";
 import type { RoundOutcome } from "../../modes/arcade/run";
 import {
   ArcadeEraStrip,
@@ -153,7 +153,7 @@ function ArcadeRoundScore({ last, onNext }: { last: RoundOutcome; onNext: () => 
     add({ key: "letters", kind: "line", label: t("arcade.rowLetters"), detail: t("arcade.rowLettersDetail", { n: last.wordsFound }), value: p.letters });
     add({ key: "level", kind: "line", label: t("arcade.rowLevel"), detail: t("arcade.rowLevelDetail", { level, x: POINTS_PER_LEVEL }), value: p.level });
     add({ key: "challenges", kind: "line", label: t("arcade.rowChallenges"), detail: t("arcade.rowChallengesDetail", { n: last.mechanics, pct: Math.round(CHALLENGE_SHARE * 100) }), value: p.challenges });
-    add({ key: "speed", kind: "line", label: t("arcade.rowSpeed"), detail: t("arcade.rowSpeedDetail", { s: last.secondsLeft, x: SPEED_POINTS_PER_SECOND }), value: p.speed });
+    add({ key: "speed", kind: "line", label: t("arcade.rowSpeed"), detail: t("arcade.rowSpeedDetail", { s: last.secondsLeft, total: last.roundTime, pct: last.roundTime ? Math.round((100 * last.secondsLeft) / last.roundTime) : 0 }), value: p.speed });
     add({ key: "quality", kind: "line", label: t("arcade.rowQuality"), detail: t("arcade.rowQualityDetail", { pct: last.completionPct }), value: p.quality });
     add({ key: "threshold", kind: "line", label: t("arcade.rowThreshold"), detail: t("arcade.rowThresholdDetail"), value: p.threshold });
     ls.push({ key: "sub", kind: "sub", label: t("arcade.subtotal"), value: p.subtotal });

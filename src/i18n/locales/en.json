@@ -1386,7 +1386,7 @@
     "rowLettersDetail": "{{n}} FOUND",
     "rowLevelDetail": "LEVEL {{level}} × {{x}}",
     "rowChallengesDetail": "{{n}} · +{{pct}} % OF THE LETTERS EACH",
-    "rowSpeedDetail": "{{s}} S LEFT × {{x}}",
+    "rowSpeedDetail": "{{s}} OF {{total}} S · {{pct}} % OF THE LETTERS",
     "rowQualityDetail": "{{pct}} % OF THE BOARD",
     "rowThresholdDetail": "THE ERA'S LAST LEVEL",
     "subtotal": "SUBTOTAL",

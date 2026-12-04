@@ -14,7 +14,7 @@ import {
   secondsAfterRound,
   unlockedMechanics,
 } from "./eras";
-import { nextRacha, qualityBonus, roundScore } from "./scoring";
+import { nextRacha, qualityBonus, roundScore, speedPoints } from "./scoring";
 import {
   MAX_FILLS,
   barSize,
@@ -144,6 +144,7 @@ describe("points", () => {
         lexioExtra: 0,
         mechanics: 2,
         secondsLeft: 18,
+        roundSeconds: 42,
         completionPct: 78,
         challengePoints: 60,
         threshold: false,
@@ -152,6 +153,12 @@ describe("points", () => {
       1.3,
     );
     expect(s).toMatchObject({ letters: 84, level: 120, challenges: 25, speed: 36, quality: 25, challenge: 60, subtotal: 350, total: 455 });
+  });
+
+  it("weighs speed like the letters", () => {
+    expect(speedPoints(80, 45, 90)).toBe(40);
+    expect(speedPoints(80, 90, 90)).toBe(80);
+    expect(speedPoints(80, 0, 90)).toBe(0);
   });
 
   it("gives the quality bonus by %", () => {
@@ -252,9 +259,9 @@ describe("run (settleRound)", () => {
 
   it("adds the round, grows the streak and takes 1 s", () => {
     const { run, outcome } = settleRound(newRun(), { ...base, level: 2 });
-    // 100 letters + 20 level + 20 speed + 25 quality
-    expect(outcome.points.total).toBe(165);
-    expect(run.score).toBe(165);
+    // 100 letters + 20 level + 11 speed (10 of 90 s) + 25 quality
+    expect(outcome.points.total).toBe(156);
+    expect(run.score).toBe(156);
     expect(run.racha).toBe(1.1);
     expect(outcome.seconds).toBe(-1);
     expect(outcome.eraEnd).toBeNull();

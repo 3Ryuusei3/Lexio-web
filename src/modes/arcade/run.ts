@@ -106,6 +106,8 @@ export interface RoundOutcome {
   letterPoints: number;
   mechanics: number;
   secondsLeft: number;
+  /** Seconds the round had */
+  roundTime: number;
   goalPoints: number;
   wordsFound: number;
   /** The score before and after this round */
@@ -137,6 +139,7 @@ export function settleRound(
       lexioExtra: r.lexioExtra,
       mechanics: r.mechanics,
       secondsLeft: r.secondsLeft,
+      roundSeconds: r.gameTime,
       completionPct: r.completionPct,
       challengePoints: 0,
       threshold,
@@ -220,6 +223,7 @@ export function settleRound(
       letterPoints: r.letterPoints,
       mechanics: r.mechanics,
       secondsLeft: r.secondsLeft,
+      roundTime: r.gameTime,
       goalPoints: r.goalPoints ?? 0,
       wordsFound: r.wordsFound ?? 0,
       scoreBefore: run.score,

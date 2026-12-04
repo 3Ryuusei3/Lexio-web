@@ -5,8 +5,15 @@
 export const POINTS_PER_LEVEL = 10;
 /** Each active challenge adds this share of the letters' points */
 export const CHALLENGE_SHARE = 0.15;
-/** Seconds left when the round ended (only if it was passed) */
-export const SPEED_POINTS_PER_SECOND = 2;
+/**
+ * Speed weighs like the letters: the letters' points times the share of the
+ * round's time left (ending at once would double them; at the bell, 0).
+ * Only if the round was passed.
+ */
+export const speedPoints = (letterPoints: number, secondsLeft: number, roundSeconds: number) =>
+  roundSeconds > 0
+    ? Math.round(letterPoints * Math.min(1, Math.max(0, secondsLeft) / roundSeconds))
+    : 0;
 /** Quality: % of the board found → bonus (highest first) */
 export const QUALITY_BONUS: [number, number][] = [
   [100, 150],
@@ -34,6 +41,8 @@ export interface RoundInput {
   mechanics: number;
   /** Seconds left when the round ended */
   secondsLeft: number;
+  /** Seconds the round had */
+  roundSeconds: number;
   /** % of the board's points found */
   completionPct: number;
   /** Round challenge completed: its points (0 if not) */
@@ -59,7 +68,7 @@ export function roundScore(r: RoundInput, racha: number): RoundScore {
   const letters = r.letterPoints + r.lexioExtra;
   const level = r.passed ? POINTS_PER_LEVEL * r.level : 0;
   const challenges = Math.round(r.letterPoints * CHALLENGE_SHARE * r.mechanics);
-  const speed = r.passed ? SPEED_POINTS_PER_SECOND * Math.max(0, Math.round(r.secondsLeft)) : 0;
+  const speed = r.passed ? speedPoints(r.letterPoints, r.secondsLeft, r.roundSeconds) : 0;
   const quality = r.passed ? qualityBonus(r.completionPct) : 0;
   const challenge = r.passed ? r.challengePoints : 0;
   const threshold = r.passed && r.threshold ? THRESHOLD_POINTS : 0;

@@ -14,7 +14,6 @@ import useGameStore from "../../store/useGameStore";
 import useMobileLayout from "../../hooks/useMobileLayout";
 import {
   ERA_SIZE,
-  eraGivesLife,
   eraLevels,
   eraOf,
   isInfiniteEra,
@@ -75,8 +74,7 @@ export function ArcadeDifficultyOnly() {
 
 /**
  * The era as a strip of its five levels (the last one, the threshold, with
- * a star), the one played or next marked, and what the era's end gives
- * (a life every 3 eras, seconds back).
+ * a star) and the one played or next marked.
  */
 export function ArcadeEraStrip({
   level,
@@ -118,14 +116,6 @@ export function ArcadeEraStrip({
             </span>
           );
         })}
-        {eraGivesLife(era) && (
-          <span className="babel-tower__stop is-shop arcade-era-strip__life" title={t("arcade.lifeGained")}>
-            <span>♥</span>
-          </span>
-        )}
-        <span className="babel-tower__stop is-event" title={t("arcade.eraBonus")}>
-          <span>+S</span>
-        </span>
       </div>
     </div>
   );
