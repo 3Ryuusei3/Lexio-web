@@ -28,6 +28,10 @@ interface WordListProps {
   bonusLong?: boolean;
   /** RELÁMPAGO, after the blackout: this letter's cells stay dark */
   struckLetter?: string | null;
+  /** INFINITO arcade: letters shown in words not found yet */
+  hints?: { word: string; index: number }[];
+  /** INFINITO arcade: words found in MODO LEXIO, with their multiplier */
+  lexioWords?: Record<string, number>;
 }
 
 export default function WordList({
@@ -44,6 +48,8 @@ export default function WordList({
   bonusShort = false,
   bonusLong = false,
   struckLetter = null,
+  hints,
+  lexioWords,
 }: WordListProps) {
   const { players, role, volume, hostPlays } = useGameStore();
   const prevGuessedCountRef = useRef<number>(0);
@@ -136,7 +142,7 @@ export default function WordList({
               : ""
           } ${
             back.includes(wordObj.word) ? "word--back" : ""
-          }`}
+          } ${wordObj.guessed && lexioWords?.[wordObj.word] ? "word--lexio" : ""}`}
           data-word={wordObj.word}
           ref={(el) => (wordRefs.current[index] = el)}
         >
@@ -152,6 +158,9 @@ export default function WordList({
               +{wordPoints(wordObj.word)} <small>PTS</small>
             </span>
           )}
+          {wordObj.guessed && lexioWords?.[wordObj.word] && (
+            <span className="word__lexio-tag">×{lexioWords[wordObj.word]}</span>
+          )}
           <span className="wordLetters">
             {wordObj.word.split("").map((letter, letterIndex) => (
               <span
@@ -164,12 +173,18 @@ export default function WordList({
                     (letterIndex < hintLetters && hintWord === wordObj.word))
                     ? "letter--peek"
                     : ""
-                } ${struckLetter === letter ? "letter--struck" : ""}`}
+                } ${struckLetter === letter ? "letter--struck" : ""} ${
+                  !wordObj.guessed &&
+                  hints?.some((h) => h.word === wordObj.word && h.index === letterIndex)
+                    ? "letter--hint"
+                    : ""
+                }`}
               >
                 <span>
                   {gameMechanics.first &&
                   percentage > SHOW_LETTERS_PERCENTAGE &&
-                  letterIndex >= 1
+                  letterIndex >= 1 &&
+                  !hints?.some((h) => h.word === wordObj.word && h.index === letterIndex)
                     ? "?"
                     : letter}
                 </span>

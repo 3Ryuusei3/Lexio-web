@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import GameHud from "../../atoms/GameHud";
@@ -25,6 +25,7 @@ import type { BabelFloorState } from "../../modes/babel/useBabelFloor";
 import { useClimbArmed } from "../../modes/babel/climbConfirm";
 import type { LightningPhase } from "../../modes/arcade/lexio";
 import type { ArcadeHudInfo } from "../../atoms/GameHud";
+import type { ArcadeRoundState } from "../../hooks/useArcadeRound";
 
 interface HostGameViewProps {
   words: Word[];
@@ -62,8 +63,40 @@ interface HostGameViewProps {
   onFinish?: () => void;
   /** INFINITO arcade: lives, streak, era (the HUD) */
   arcade?: ArcadeHudInfo;
+  /** INFINITO arcade, the round: LEXIO bar, MODO LEXIO, hint letters */
+  arcadeRound?: ArcadeRoundState;
   /** RELÁMPAGO: its letter and where the strike is */
   lightning?: { phase: LightningPhase; letter: string };
+}
+
+/**
+ * INFINITO arcade: the LEXIO bar inside the field (it fills from the left
+ * with the favicon's yellow stripes), the combo on its right; in MODO LEXIO
+ * the whole field, moving, with the multiplier and the seconds left.
+ */
+function LexioField({ round, children }: { round: ArcadeRoundState; children: React.ReactNode }) {
+  const { t } = useTranslation();
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    if (!round.mode) return;
+    const id = setInterval(() => setNow(Date.now()), 250);
+    return () => clearInterval(id);
+  }, [round.mode]);
+  const left = round.mode ? Math.max(0, Math.ceil((round.mode.until - now) / 1000)) : 0;
+  const pill = round.mode
+    ? `×${round.mode.multiplier} · ${left} S`
+    : round.combo >= 2
+      ? t("arcade.combo", { n: round.combo })
+      : null;
+  return (
+    <div
+      className={`lexio-field ${round.mode ? "is-on" : ""}`}
+      style={{ "--fill": `${Math.round(round.fill * 100)}%` } as React.CSSProperties}
+    >
+      {children}
+      {pill && <span className="lexio-field__pill">{pill}</span>}
+    </div>
+  );
 }
 
 /** INFINITO arcade: ends the round once the goal is reached (two taps) */
@@ -108,6 +141,7 @@ export default function HostGameView({
   onFinish,
   lightning,
   arcade,
+  arcadeRound,
 }: HostGameViewProps) {
   const { t } = useTranslation();
   const wordInputRef = useRef<WordInputHandle>(null);
@@ -166,7 +200,7 @@ export default function HostGameView({
       />
       {babel && players === "multi" && <BabelCaptainStrip />}
       <div
-        className={`game__container ${babel?.isBoss ? "is-boss" : ""} ${babel?.blackout ? "is-blackout" : ""} ${babel?.hideWordLengths ? "is-fog" : ""} ${lightning && lightning.phase !== "none" ? `is-lightning-${lightning.phase}` : ""}`}
+        className={`game__container ${babel?.isBoss ? "is-boss" : ""} ${babel?.blackout ? "is-blackout" : ""} ${babel?.hideWordLengths ? "is-fog" : ""} ${lightning && lightning.phase !== "none" ? `is-lightning-${lightning.phase}` : ""} ${arcadeRound?.mode ? "is-lexio-mode" : ""}`}
         // Mobile: tapping the board must not close the device keyboard
         onMouseDown={
           isMobile
@@ -177,6 +211,11 @@ export default function HostGameView({
         }
       >
         {babel && <BabelBossRibbon babel={babel} />}
+        {arcadeRound?.mode && (
+          <span className="lexio-ribbon" role="status">
+            {t("arcade.lexioMode", { x: arcadeRound.mode.multiplier })}
+          </span>
+        )}
         <div className="game__header">
           <div className="v-section">
             <WarningMessage gameMechanics={gameMechanics} />
@@ -204,6 +243,8 @@ export default function HostGameView({
             bonusShort={babel?.look.bonusShort}
             bonusLong={babel?.look.bonusLong}
             struckLetter={lightning?.phase === "letter" ? lightning.letter : null}
+            hints={arcadeRound?.hints}
+            lexioWords={arcadeRound?.lexioWords}
         />
         {babel && input ? (
           <>
@@ -213,6 +254,11 @@ export default function HostGameView({
             </div>
             {!isMobileLayout && <BabelInputHint babel={babel} />}
           </>
+        ) : arcadeRound && input ? (
+          <div className="babel-input-row">
+            <LexioField round={arcadeRound}>{input}</LexioField>
+            {onFinish && <ArcadeFinishButton onFinish={onFinish} />}
+          </div>
         ) : onFinish && input ? (
           <div className="babel-input-row">
             {input}

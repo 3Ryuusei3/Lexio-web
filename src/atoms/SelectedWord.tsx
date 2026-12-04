@@ -131,6 +131,11 @@ export default function SelectedWord({
       classes.push("lightning");
     }
 
+    // INFINITO arcade: the X tile (its words charge the LEXIO bar)
+    if (letter.isLexioX && !(letter.isDark && gameMechanics.dark)) {
+      classes.push("lexio-x");
+    }
+
     // BABEL special tile (×2, $, +2 s)
     if (letter.special) {
       classes.push("special", `special--${letter.special}`);

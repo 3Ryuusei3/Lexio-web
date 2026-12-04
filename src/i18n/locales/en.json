@@ -1348,6 +1348,8 @@
     }
   },
   "arcade": {
+    "lexioMode": "LEXIO MODE! ×{{x}}",
+    "combo": "COMBO ×{{n}}",
     "end": {
       "letters": "LETTERS",
       "lettersDetail": "{{n}} WORDS",

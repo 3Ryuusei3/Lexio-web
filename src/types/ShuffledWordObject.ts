@@ -8,6 +8,8 @@ interface ShuffledWordObjectType {
   isMirrored: boolean;
   /** RELÁMPAGO: the letter that strikes the word list */
   isLightning?: boolean;
+  /** INFINITO arcade: the X tile (its words charge the LEXIO bar) */
+  isLexioX?: boolean;
   /** BABEL special tile: words with this letter give double points, a coin
    *  or two seconds */
   special?: TileSpecial;

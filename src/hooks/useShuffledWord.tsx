@@ -27,6 +27,7 @@ const createLetterObject = (
   finalStillPosition: number,
   initialDarkIndex: number,
   lightningIndex: number,
+  xIndex: number,
 ) => {
   const mostCommonLetter = getMostCommonLetter(
     possibleWords,
@@ -60,6 +61,7 @@ const createLetterObject = (
       isStill: gameMechanics.still && index === stillLetterIndex,
       isMirrored: gameMechanics.mirrored,
       isLightning: !!gameMechanics.lightning && index === lightningIndex,
+      isLexioX: index === xIndex,
     };
   });
 
@@ -75,6 +77,7 @@ const createLetterObject = (
       isStill: gameMechanics.still && insertIndex === stillLetterIndex,
       isMirrored: gameMechanics.mirrored,
       isLightning: false,
+      isLexioX: false,
     });
   }
 
@@ -160,6 +163,8 @@ const useShuffledWord = (
   lastLevelWords: Word[],
   levelsToAdvance: number,
   volume: number,
+  /** INFINITO arcade: one tile is the X (LEXIO bar) */
+  withXTile = false,
 ) => {
   const { i18n } = useTranslation();
   const { LETTERS } = getLanguageConstants(i18n.language);
@@ -175,6 +180,7 @@ const useShuffledWord = (
   const [fakeLetterIndex, setFakeLetterIndex] = useState<number>(-1);
   const [finalStillPosition, setFinalStillPosition] = useState<number>(-1);
   const [lightningIndex, setLightningIndex] = useState<number>(-1);
+  const [xIndex, setXIndex] = useState<number>(-1);
   const volumeRef = useRef(volume);
 
   useEffect(() => {
@@ -203,6 +209,7 @@ const useShuffledWord = (
 
     // RELÁMPAGO: one of the word's letters, never the hidden one nor the
     // stuck one (each tile keeps a single look)
+    let lightIndex = lightningIndex;
     if (gameMechanics.lightning && lightningIndex === -1 && word.length > 0) {
       const free = word
         .split("")
@@ -213,8 +220,23 @@ const useShuffledWord = (
             !(gameMechanics.still && i === stillIndex),
         );
       if (free.length > 0) {
-        setLightningIndex(free[Math.floor(Math.random() * free.length)]);
+        lightIndex = free[Math.floor(Math.random() * free.length)];
+        setLightningIndex(lightIndex);
       }
+    }
+
+    // INFINITO arcade: the X tile, on a letter with no other look
+    if (withXTile && xIndex === -1 && word.length > 0) {
+      const free = word
+        .split("")
+        .map((_, i) => i)
+        .filter(
+          (i) =>
+            !(gameMechanics.hidden && i === hiddenLetterIndex) &&
+            !(gameMechanics.still && i === stillIndex) &&
+            i !== lightIndex,
+        );
+      if (free.length > 0) setXIndex(free[Math.floor(Math.random() * free.length)]);
     }
 
     if (gameMechanics.fake && fakeLetterIndex === -1) {
@@ -250,6 +272,7 @@ const useShuffledWord = (
       finalStillPosition,
       initialDarkIndex,
       lightningIndex,
+      xIndex,
     );
     setShuffledWordObject(initialLetterObject);
 
@@ -269,6 +292,7 @@ const useShuffledWord = (
         finalStillPosition,
         initialDarkIndex,
         lightningIndex,
+        xIndex,
       );
       setShuffledWordObject(letterObject);
 
@@ -305,6 +329,8 @@ const useShuffledWord = (
     fakeLetterIndex,
     finalStillPosition,
     lightningIndex,
+    xIndex,
+    withXTile,
     LETTERS,
   ]);
 

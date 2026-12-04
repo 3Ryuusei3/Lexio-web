@@ -23,6 +23,7 @@ import { activeMechanics } from "../modes/arcade";
 import { eraOf, isInfiniteEra, levelInEra } from "../modes/arcade/eras";
 import useArcadeStore from "../store/useArcadeStore";
 import useLightning from "../hooks/useLightning";
+import useArcadeRound from "../hooks/useArcadeRound";
 import { saveArcadeScore } from "../modes/arcade/save";
 
 import { insertScoreWithNextId } from "../services/rooms";
@@ -235,6 +236,7 @@ export default function GameScreen() {
     lastLevelWords,
     levelsToAdvance,
     effectiveVolume,
+    isArcade && !isMulti,
   );
   // BABEL: the floor's special tiles marked on the board (×2, $, +2 s)
   const specialTiles = useBabelStore((st) => st.specialTiles);
@@ -307,6 +309,24 @@ export default function GameScreen() {
         ? babelWordPoints(w, POINTS_PER_LETTER, effects)
         : w.split("").reduce((sum, l) => sum + (POINTS_PER_LETTER[l] ?? 0), 0);
   }, [isBabel, babelCards, i18n.language]);
+
+  // INFINITO arcade (alone): the LEXIO bar, MODO LEXIO and the hint letters
+  const xLetter = useMemo(
+    () => shuffledWordObject.find((l) => l.isLexioX)?.letter ?? null,
+    [shuffledWordObject],
+  );
+  const arcadeRound = useArcadeRound({
+    enabled: isArcade && !isMulti,
+    correctWords,
+    possibleWords,
+    xLetter,
+    goalReached: hasReachedGoal,
+    startedAt,
+    over: doneAt !== null || percentage === 0,
+    wordPoints,
+  });
+  const arcadeExtraRef = useRef(0);
+  arcadeExtraRef.current = arcadeRound.lexioExtra;
 
   const [hasPlayedGoalSound, setHasPlayedGoalSound] = useState(false);
   const [hasPlayedRevealSound, setHasPlayedRevealSound] = useState(false);
@@ -521,7 +541,7 @@ export default function GameScreen() {
     const outcome = useArcadeStore.getState().settle({
       level,
       letterPoints: currentPoints,
-      lexioExtra: 0,
+      lexioExtra: arcadeExtraRef.current,
       mechanics: activeMechanics(gameMechanics).length,
       secondsLeft: Math.floor(leftMs / 1000),
       completionPct: levelStats.completionPercentage,
@@ -903,6 +923,7 @@ export default function GameScreen() {
           onFinish={canFinish ? () => tryClimb(finishRound) : undefined}
           lightning={lightning}
           arcade={arcadeHud}
+          arcadeRound={isArcade && !isMulti ? arcadeRound : undefined}
         />
       )}
     </>

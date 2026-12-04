@@ -11342,3 +11342,156 @@ html:has(.room-mode--infinite) {
 html:not(.mobile) .arcade-lost__stats > .stat-box {
   min-height: 4.5rem;
 }
+
+// ===========================================================================
+// INFINITO arcade, the round: LEXIO bar (the favicon's colours), MODO LEXIO,
+// the X tile and the hint letters
+// ===========================================================================
+.lexio-field {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 28rem;
+
+  > input {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: none;
+    margin: 0 !important;
+    padding-right: 6.5rem;
+    background-image: repeating-linear-gradient(
+      -45deg,
+      #ffcc1f 0 0.5rem,
+      #ffdc5e 0.5rem 1rem
+    );
+    background-repeat: no-repeat;
+    background-size: var(--fill, 0%) 100%;
+    transition: background-size 0.35s ease;
+  }
+  &.is-on > input {
+    background-size: 1.414rem 1.414rem;
+    background-repeat: repeat;
+    animation: lexio-field-run 0.6s linear infinite;
+  }
+}
+.mobile .lexio-field > input {
+  padding-right: 5rem;
+}
+@keyframes lexio-field-run {
+  to {
+    background-position: 1.414rem 0;
+  }
+}
+.lexio-field__pill {
+  position: absolute;
+  top: 50%;
+  right: 0.5rem;
+  translate: 0 -50%;
+  padding: 0.125rem 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--clr-accent-primary);
+  background: var(--clr-ink);
+  border-radius: 999px;
+  pointer-events: none;
+}
+// The X tile: yellow border and an "X" sticker, like the favicon
+.selectedWord .selectedLetter.lexio-x {
+  border-color: var(--clr-accent-primary);
+  outline: 0.15rem solid var(--clr-ink);
+
+  &::after {
+    content: "X";
+    position: absolute;
+    inset: auto;
+    top: -0.55em;
+    left: -0.4em;
+    padding: 0 0.3em;
+    font-size: 0.3em;
+    line-height: 1.5;
+    color: var(--clr-ink);
+    background: var(--clr-accent-primary);
+    border: 0.125rem solid var(--clr-ink);
+    border-radius: 0.4em;
+    rotate: -6deg;
+  }
+}
+// MODO LEXIO: the page turns into the favicon's moving stripes
+html:has(.game__container.is-lexio-mode) {
+  background-color: #7534c4;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #7534c4 0 1.375rem,
+    #ffcc1f 1.375rem 1.75rem,
+    #5b22a8 1.75rem 3.125rem,
+    #ffcc1f 3.125rem 3.5rem
+  );
+  animation: lexio-stripes 1.6s linear infinite;
+}
+@keyframes lexio-stripes {
+  to {
+    background-position: 4.95rem 0;
+  }
+}
+.game__container.is-lexio-mode {
+  outline: 0.25rem solid var(--clr-accent-primary);
+  outline-offset: 0.1875rem;
+}
+.lexio-ribbon {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% -50%;
+  z-index: 3;
+  padding: 0.125rem 0.875rem;
+  font-size: 1.25rem;
+  white-space: nowrap;
+  color: var(--clr-ink);
+  background: var(--clr-accent-primary);
+  border: var(--ink-w-lg) solid var(--clr-ink);
+  border-radius: 0.75rem;
+  box-shadow: 0 0.25rem 0 var(--clr-ink);
+  rotate: -2deg;
+  animation: lexio-ribbon-in 0.35s ease-out;
+}
+@keyframes lexio-ribbon-in {
+  from {
+    scale: 0.4;
+    opacity: 0;
+  }
+}
+// Words found in MODO LEXIO: stripes and their multiplier
+.word.active.word--lexio {
+  position: relative;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #ffcc1f 0 0.3125rem,
+    #ffdc5e 0.3125rem 0.625rem
+  );
+}
+.word__lexio-tag {
+  position: absolute;
+  top: -0.5rem;
+  left: -0.5rem;
+  z-index: 1;
+  padding: 0 0.25rem;
+  font-size: 0.6875rem;
+  line-height: 1.3;
+  color: var(--clr-cream);
+  background: #7534c4;
+  border: 0.125rem solid var(--clr-ink);
+  border-radius: 0.3125rem;
+}
+// Hint letters: shown in the tip blue
+.word:not(.active) .letter.letter--hint {
+  color: var(--clr-ink);
+  background-color: var(--clr-tip);
+  border-color: var(--clr-ink);
+  transform: rotateX(0);
+
+  span {
+    opacity: 1;
+  }
+}
