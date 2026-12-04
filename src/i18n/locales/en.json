@@ -1375,9 +1375,16 @@
     "nextEra": "NEXT: {{name}}",
     "classic": "CLASSIC",
     "classicTitle": "CLASSIC ENDLESS",
-    "classicText": "THE ENDLESS YOU KNOW: CLIMB LEVELS FOR WHAT YOU FIND, SAVED IN ITS OWN RANKING.",
+    "classicText": "THE ENDLESS YOU KNOW, JUST AS IT WAS:",
+    "classicPoints": {
+      "levels": "CLIMB 1, 2, 3 OR 5 LEVELS FOR WHAT YOU FIND",
+      "goal": "EVERY LEVEL'S GOAL STAYS THE SAME",
+      "time": "YOU LOSE 0 TO 3 S PER ROUND; A PERFECT ONE ADDS 1 S",
+      "noEras": "NO ERAS, STREAKS, LIVES OR LEXIO BAR",
+      "ranking": "ITS OWN RANKING, BY LEVEL REACHED",
+      "rooms": "CAN BE PLAYED IN A ROOM WITH FRIENDS"
+    },
     "classicPlay": "PLAY CLASSIC",
-    "classicRanking": "SEE CLASSIC RANKING",
     "backToArcade": "BACK TO THE NEW ONE",
     "score": "POINTS"
   },

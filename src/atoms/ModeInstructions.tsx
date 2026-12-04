@@ -318,7 +318,7 @@ export function LexioInstructions(): Slide[] {
         <>
           <h4 className="highlight">{t("howToPlay.lexio.modes")}</h4>
           <ul className="howto-modes">
-            {(["infinite", "babel", "daily"] as const).map((m) => (
+            {(["arcade", "babel", "daily"] as const).map((m) => (
               <li key={m} className={`howto-mode howto-mode--${m}`}>
                 <span className="howto-mode__icon" aria-hidden="true">
                   {MODE_SYMBOL[m]}

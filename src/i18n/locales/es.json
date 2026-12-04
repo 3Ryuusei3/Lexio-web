@@ -1360,9 +1360,16 @@
     "nextEra": "SIGUIENTE: {{name}}",
     "classic": "CLÁSICO",
     "classicTitle": "INFINITO CLÁSICO",
-    "classicText": "EL INFINITO DE SIEMPRE: SUBES NIVELES SEGÚN LO QUE ENCUENTRES Y GUARDA EN SU PROPIO RANKING.",
+    "classicText": "EL INFINITO DE SIEMPRE, TAL CUAL ERA:",
+    "classicPoints": {
+      "levels": "SUBES 1, 2, 3 O 5 NIVELES SEGÚN LO QUE ENCUENTRES",
+      "goal": "EL OBJETIVO DE CADA NIVEL NO CAMBIA",
+      "time": "PIERDES DE 0 A 3 S POR RONDA; UNA PERFECTA SUMA 1 S",
+      "noEras": "SIN ERAS, RACHAS, VIDAS NI BARRA LEXIO",
+      "ranking": "SU PROPIO RANKING, POR NIVEL ALCANZADO",
+      "rooms": "SE PUEDE JUGAR EN SALA CON AMIGOS"
+    },
     "classicPlay": "JUGAR CLÁSICO",
-    "classicRanking": "VER RANKING CLÁSICO",
     "backToArcade": "VOLVER AL NUEVO",
     "score": "PUNTOS"
   },

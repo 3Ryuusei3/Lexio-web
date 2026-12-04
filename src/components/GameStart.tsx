@@ -659,7 +659,7 @@ export default function GameStart() {
     (gameMode === "arcade" || gameMode === "infinite") && (
       <button
         type="button"
-        className="btn btn--sm btn--ghost classic-btn"
+        className={`btn btn--sm btn--ghost ${gameMode === "arcade" ? "classic-btn" : ""}`}
         onClick={() =>
           gameMode === "arcade" ? setClassicOpen(true) : setGameMode("arcade")
         }
@@ -1028,11 +1028,6 @@ export default function GameStart() {
           setClassicOpen(false);
           setGameMode("infinite");
           setMenuTab("play");
-        }}
-        onRanking={() => {
-          setClassicOpen(false);
-          setGameMode("infinite");
-          setMenuTab("ranking");
         }}
       />
       <QrScannerModal
