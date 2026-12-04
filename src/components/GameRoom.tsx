@@ -21,6 +21,7 @@ import useGroupName from "../hooks/useGroupName";
 import useBabelStore from "../store/useBabelStore";
 import { prepareBabelRoomRun, resetBabelRun } from "../modes/babel/controller";
 import { resetFiesta } from "../modes/fiesta/controller";
+import { arcadeRoundTime } from "../modes/arcade";
 import { FiestaRoomSettings } from "./fiesta/FiestaRoomOptions";
 
 export default function GameRoom() {
@@ -92,8 +93,10 @@ export default function GameRoom() {
       if (isBabel) prepareBabelRoomRun();
       // FIESTA: a fresh party (it starts after the countdown)
       if (isFiesta) resetFiesta();
-      const { gameTime } = useGameStore.getState();
-      const { data, error } = await startRound(roomCode, randomWord, gameTime);
+      // INFINITO arcade: level 1's era can add seconds (RELOJ GENEROSO)
+      const { gameTime, level } = useGameStore.getState();
+      const duration = gameMode === "arcade" ? arcadeRoundTime(level, gameTime) : gameTime;
+      const { data, error } = await startRound(roomCode, randomWord, duration);
 
       if (error || !data) {
         showToast(

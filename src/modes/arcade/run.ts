@@ -8,25 +8,32 @@ import {
   eraOf,
   isThreshold,
   livesAfterEra,
+  newChallengeOrder,
   secondsAfterRound,
 } from "./eras";
+import type { MechanicKey } from "../types";
 import { eraPoints, nextRacha, roundScore, type RoundScore } from "./scoring";
+import { NO_ERA_EFFECTS, type EraEffects } from "./eraRules";
 
-/** One round of the era (the era's end shows them) */
+/** One round of the era (the era's end breaks them down) */
 export interface EraRound {
   level: number;
   passed: boolean;
   isPerfect: boolean;
   completionPct: number;
-  /** Points the round added (with the streak) */
-  points: number;
+  /** Where its points came from (with the streak applied) */
+  score: RoundScore;
   rachaAfter: number;
+  /** Failed, but the era's RED let it be played again */
+  net?: boolean;
 }
 
 export interface EraStats {
   /** Rounds of the era at 90 % or more */
   roundsAt90: number;
   lifeUsed: boolean;
+  /** The era's RED has saved a level already */
+  netUsed: boolean;
   /** Seconds the era's rounds took away (positive) */
   secondsLost: number;
   rounds: EraRound[];
@@ -67,6 +74,10 @@ export interface ArcadeRun {
   /** Best streak of the game (details of the saved score) */
   bestRacha: number;
   livesUsed: number;
+  /** The order this game meets the challenges in */
+  order: MechanicKey[];
+  /** The infinite era's rules are drawn from it (see ./eraRules) */
+  ruleSeed: number;
 }
 
 export interface RoundResultInput {
@@ -84,6 +95,8 @@ export interface RoundResultInput {
   goalPoints?: number;
   /** Words found (the screens show it) */
   wordsFound?: number;
+  /** What the level's era rules change (none: as always) */
+  effects?: EraEffects;
 }
 
 export interface EraEnd {
@@ -101,8 +114,10 @@ export interface EraEnd {
 export interface RoundOutcome {
   level: number;
   passed: boolean;
-  /** Failed with a life: the same level again */
+  /** Failed with a life (or the era's RED): the same level again */
   repeat: boolean;
+  /** The era's RED saved it (no life spent, the streak stays) */
+  netUsed: boolean;
   gameOver: boolean;
   completionPct: number;
   points: RoundScore;
@@ -129,9 +144,15 @@ export interface RoundOutcome {
   scoreAfter: number;
 }
 
-const NEW_ERA: EraStats = { roundsAt90: 0, lifeUsed: false, secondsLost: 0, rounds: [] };
+const NEW_ERA: EraStats = {
+  roundsAt90: 0,
+  lifeUsed: false,
+  netUsed: false,
+  secondsLost: 0,
+  rounds: [],
+};
 
-export const newRun = (): ArcadeRun => ({
+export const newRun = (rand: () => number = Math.random): ArcadeRun => ({
   score: 0,
   totals: { ...NO_TOTALS },
   racha: 1,
@@ -139,6 +160,8 @@ export const newRun = (): ArcadeRun => ({
   era: { ...NEW_ERA },
   bestRacha: 1,
   livesUsed: 0,
+  order: newChallengeOrder(rand),
+  ruleSeed: Math.floor(rand() * 2147483647),
 });
 
 export function settleRound(
@@ -146,14 +169,18 @@ export function settleRound(
   r: RoundResultInput,
 ): { run: ArcadeRun; outcome: RoundOutcome } {
   const threshold = isThreshold(r.level);
+  const fx = r.effects ?? NO_ERA_EFFECTS;
+  // The round's clock (RELOJ GENEROSO's seconds too)
+  const roundClock = r.gameTime + fx.extraSeconds;
   const points = roundScore(
     {
       level: r.level,
       letterPoints: r.letterPoints,
       lexioExtra: r.lexioExtra,
       mechanics: r.mechanics,
-      secondsLeft: r.secondsLeft,
-      roundSeconds: r.gameTime,
+      // SIN PROPINA: the time left gives nothing
+      secondsLeft: fx.noSpeed ? 0 : r.secondsLeft,
+      roundSeconds: roundClock,
       completionPct: r.completionPct,
       challengePoints: 0,
       threshold,
@@ -162,19 +189,26 @@ export function settleRound(
     run.racha,
   );
 
-  const failedWithLife = !r.passed && run.lives > 0;
-  const gameOver = !r.passed && !failedWithLife;
-  const roundSeconds = gameOver ? 0 : secondsAfterRound(r.isPerfect, r.gameTime);
+  // RED: the era's first failed level again, before spending a life
+  const netSaves = !r.passed && fx.safetyNet && !run.era.netUsed;
+  const failedWithLife = !r.passed && !netSaves && run.lives > 0;
+  const gameOver = !r.passed && !netSaves && !failedWithLife;
+  const roundSeconds = gameOver
+    ? 0
+    : secondsAfterRound(r.isPerfect, r.gameTime, fx.roundLoss, fx.perfectGain);
   const era: EraStats = {
     roundsAt90: run.era.roundsAt90 + (r.passed && r.completionPct >= 90 ? 1 : 0),
     lifeUsed: run.era.lifeUsed || failedWithLife,
+    netUsed: run.era.netUsed || netSaves,
     secondsLost: run.era.secondsLost - roundSeconds,
     rounds: run.era.rounds,
   };
   let lives = failedWithLife ? run.lives - 1 : run.lives;
-  const racha = gameOver
-    ? run.racha
-    : nextRacha(run.racha, r.completionPct, failedWithLife, r.isPerfect);
+  // RED and RACHA CONGELADA keep it as it was; a life spent, back to ×1
+  const racha =
+    gameOver || netSaves || (fx.rachaFrozen && !failedWithLife)
+      ? run.racha
+      : nextRacha(run.racha, r.completionPct, failedWithLife, r.isPerfect, fx.rachaStepFactor);
   era.rounds = [
     ...run.era.rounds,
     {
@@ -182,8 +216,9 @@ export function settleRound(
       passed: r.passed,
       isPerfect: r.isPerfect,
       completionPct: r.completionPct,
-      points: points.total,
+      score: points,
       rachaAfter: racha,
+      ...(netSaves ? { net: true } : {}),
     },
   ];
 
@@ -233,11 +268,14 @@ export function settleRound(
       era: nextEra,
       bestRacha: Math.max(run.bestRacha, racha),
       livesUsed: run.livesUsed + (failedWithLife ? 1 : 0),
+      order: run.order,
+      ruleSeed: run.ruleSeed,
     },
     outcome: {
       level: r.level,
       passed: r.passed,
-      repeat: failedWithLife,
+      repeat: failedWithLife || netSaves,
+      netUsed: netSaves,
       gameOver,
       completionPct: r.completionPct,
       points,
@@ -250,7 +288,7 @@ export function settleRound(
       letterPoints: r.letterPoints,
       mechanics: r.mechanics,
       secondsLeft: r.secondsLeft,
-      roundTime: r.gameTime,
+      roundTime: roundClock,
       goalPoints: r.goalPoints ?? 0,
       wordsFound: r.wordsFound ?? 0,
       scoreBefore: run.score,

@@ -43,11 +43,26 @@ export const emptyLexio = (): LexioState => ({
   activeUntil: 0,
 });
 
-export const barSize = (boardWords: number, fills: number, players = 1) =>
+/** What an era's rules change in the bar (see ./eraRules) */
+export interface LexioTuning {
+  comboWindowMs: number;
+  /** The bar's size × this */
+  barFactor: number;
+  maxFills: number;
+}
+
+export const DEFAULT_LEXIO: LexioTuning = {
+  comboWindowMs: COMBO_WINDOW_MS,
+  barFactor: 1,
+  maxFills: MAX_FILLS,
+};
+
+export const barSize = (boardWords: number, fills: number, players = 1, factor = 1) =>
   Math.round(
     Math.min(BAR_MAX, Math.max(BAR_MIN, BAR_PER_BOARD_WORD * boardWords)) *
       (fills >= 1 ? SECOND_FILL_FACTOR : 1) *
-      (1 + ROOM_EXTRA_PER_PLAYER * Math.max(0, players - 1)),
+      (1 + ROOM_EXTRA_PER_PLAYER * Math.max(0, players - 1)) *
+      factor,
   );
 
 export const comboGain = (combo: number, wordLength: number) => {
@@ -64,8 +79,13 @@ export interface LexioWord {
 }
 
 /** A word found: the new state and whether the bar just filled */
-export function lexioOnWord(s: LexioState, w: LexioWord): { state: LexioState; filled: boolean } {
-  const combo = s.lastWordAt !== null && w.at - s.lastWordAt <= COMBO_WINDOW_MS ? s.combo + 1 : 1;
+export function lexioOnWord(
+  s: LexioState,
+  w: LexioWord,
+  tuning: LexioTuning = DEFAULT_LEXIO,
+): { state: LexioState; filled: boolean } {
+  const combo =
+    s.lastWordAt !== null && w.at - s.lastWordAt <= tuning.comboWindowMs ? s.combo + 1 : 1;
   const xCounts = w.usesX && s.xWords < X_TILE_MAX_WORDS;
   const next: LexioState = {
     ...s,
@@ -74,29 +94,39 @@ export function lexioOnWord(s: LexioState, w: LexioWord): { state: LexioState; f
     xWords: s.xWords + (xCounts ? 1 : 0),
   };
   // Nothing charges while MODO LEXIO runs or once it has filled twice
-  if (w.at < s.activeUntil || s.fills >= MAX_FILLS) return { state: next, filled: false };
+  if (w.at < s.activeUntil || s.fills >= tuning.maxFills) return { state: next, filled: false };
   const charge =
     s.charge +
     WORD_GAIN_PER_LETTER * w.length +
     comboGain(combo, w.length) +
     (xCounts ? X_TILE_GAIN : 0);
-  const size = barSize(w.boardWords, s.fills, w.players);
+  const size = barSize(w.boardWords, s.fills, w.players, tuning.barFactor);
   if (charge < size) return { state: { ...next, charge }, filled: false };
   return { state: { ...next, charge: 0, fills: s.fills + 1 }, filled: true };
 }
 
 /** 0–1: how full the bar is */
-export const lexioFill = (s: LexioState, boardWords: number, players = 1) =>
-  s.fills >= MAX_FILLS ? 1 : Math.min(1, s.charge / barSize(boardWords, s.fills, players));
+export const lexioFill = (
+  s: LexioState,
+  boardWords: number,
+  players = 1,
+  tuning: LexioTuning = DEFAULT_LEXIO,
+) =>
+  s.fills >= tuning.maxFills
+    ? 1
+    : Math.min(1, s.charge / barSize(boardWords, s.fills, players, tuning.barFactor));
 
 export interface LexioMode {
   multiplier: number;
   ms: number;
   hints: number;
 }
-/** Before the goal: ×2 for 6 s; past it: ×3 for 5 s. Both show 4 hint letters */
-export const lexioMode = (goalReached: boolean): LexioMode =>
-  goalReached ? { multiplier: 3, ms: 5000, hints: 4 } : { multiplier: 2, ms: 6000, hints: 4 };
+/** Before the goal: ×2 for 6 s; past it: ×3 for 5 s. Both show 4 hint
+ *  letters (LEXIO LARGO: they last × msFactor) */
+export const lexioMode = (goalReached: boolean, msFactor = 1): LexioMode =>
+  goalReached
+    ? { multiplier: 3, ms: 5000 * msFactor, hints: 4 }
+    : { multiplier: 2, ms: 6000 * msFactor, hints: 4 };
 
 // ── Hints ─────────────────────────────────────────────────────
 

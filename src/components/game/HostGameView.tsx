@@ -25,6 +25,7 @@ import type { BabelFloorState } from "../../modes/babel/useBabelFloor";
 import { useClimbArmed } from "../../modes/babel/climbConfirm";
 import type { LightningPhase } from "../../modes/arcade/lexio";
 import type { ArcadeHudInfo } from "../../atoms/GameHud";
+import { EraIntro } from "../../atoms/EraRuleChips";
 import type { ArcadeRoundState } from "../../hooks/useArcadeRound";
 
 interface HostGameViewProps {
@@ -95,6 +96,17 @@ function LexioField({ round, children }: { round: ArcadeRoundState; children: Re
     >
       {children}
       {pill && <span className="lexio-field__pill">{pill}</span>}
+      {/* The era's rules win or lose seconds (LARGUITAS, CRISTAL) */}
+      {round.clockFx && (
+        <span
+          key={round.clockFx.id}
+          className={`lexio-field__clock ${round.clockFx.seconds > 0 ? "is-gain" : "is-loss"}`}
+          aria-hidden="true"
+        >
+          {round.clockFx.seconds > 0 ? "+" : "−"}
+          {Math.abs(round.clockFx.seconds)} S
+        </span>
+      )}
     </div>
   );
 }
@@ -209,6 +221,10 @@ export default function HostGameView({
         }
       >
         {babel && <BabelBossRibbon babel={babel} />}
+        {/* INFINITO arcade: an era's first level shows its rules a moment */}
+        {arcade?.rules && arcade.levelInEra === 1 && (
+          <EraIntro era={arcade.era} infinite={arcade.infiniteEra} rules={arcade.rules} />
+        )}
         {arcadeRound?.mode && (
           <span className="lexio-ribbon" role="status">
             {t("arcade.lexioMode", { x: arcadeRound.mode.multiplier })}

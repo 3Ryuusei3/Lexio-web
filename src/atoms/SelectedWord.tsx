@@ -15,8 +15,6 @@ interface SelectedWordProps {
   goldVowels?: boolean;
   /** BABEL Estático: the letters never move, every tile tangled */
   tangled?: boolean;
-  /** No gust of wind when the tiles shuffle (demos) */
-  calm?: boolean;
 }
 
 /** BABEL special tiles: the mark on the tile's corner */
@@ -80,7 +78,6 @@ export default function SelectedWord({
   SHOW_LETTERS_PERCENTAGE,
   goldVowels = false,
   tangled = false,
-  calm = false,
 }: SelectedWordProps) {
   const { i18n } = useTranslation();
   const { POINTS_PER_LETTER } = getLanguageConstants(i18n.language);
@@ -242,7 +239,7 @@ export default function SelectedWord({
     // Tiles moved: a gust of wind blows across the board (every shuffle:
     // the level's, Remolino's, the whirl boss's). Not while the tiles are
     // still dropping in
-    if (!calm && order > 0 && performance.now() - shownAt.current > 1600) {
+    if (order > 0 && performance.now() - shownAt.current > 1600) {
       windGust(boardRef.current);
     }
   }, [tiles]);

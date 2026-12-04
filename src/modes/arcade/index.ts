@@ -1,8 +1,9 @@
 /**
  * INFINITO arcade: the new infinite mode (the old one stays as CLÁSICO, id
  * "infinite"). One level per round, eras of 3 levels with new challenges, a goal that grows one point per level, points per round with a
- * streak multiplier, the LEXIO bar and lives. Rules: ./eras, ./scoring,
- * ./lexio. Saved in run_scores.
+ * streak multiplier, the LEXIO bar and lives; every era a rule for and one
+ * against. Rules: ./eras, ./scoring, ./lexio, ./eraRules. Saved in
+ * run_scores.
  */
 import { SHOW_LETTERS_RANGE, SHUFFLE_INTERVAL } from "../../constant";
 import Mechanics from "../../types/Mechanics";
@@ -10,14 +11,34 @@ import { calculateProbability } from "../../utils";
 import { boardSpecAt } from "../infinite";
 import type { BoardSpec, GameModeDefinition, LevelConfig, LevelContext, MechanicKey } from "../types";
 import useArcadeStore from "../../store/useArcadeStore";
+import useGameStore from "../../store/useGameStore";
 import {
   START_TIME,
   drawArcadeMechanics,
   eraOf,
+  goalPct,
   isThreshold,
-  objectivePct,
   secondsAfterRound,
 } from "./eras";
+import { eraEffectsFor, rulesKeyFor, type EraEffects, type RulesKey } from "./eraRules";
+
+/** Where this game's era rules come from (rooms: the room's code) */
+export const arcadeRulesKey = (): RulesKey => {
+  const { players, roomCode } = useGameStore.getState();
+  return rulesKeyFor(players === "multi", roomCode, useArcadeStore.getState().run.ruleSeed);
+};
+
+/** What the era of this level changes */
+export const arcadeEraEffects = (level: number): EraEffects =>
+  eraEffectsFor(eraOf(level), arcadeRulesKey());
+
+/** A level's clock: the game's time and what its era adds (RELOJ GENEROSO) */
+export const arcadeRoundTime = (level: number, gameTime: number) =>
+  gameTime + arcadeEraEffects(level).extraSeconds;
+
+/** The goal with the era's rules (MIRA BAJA, UMBRAL ALTO) */
+export const arcadeObjectivePct = (level: number, fx: EraEffects = arcadeEraEffects(level)) =>
+  goalPct(level, fx.goalDelta, fx.thresholdExtra);
 
 export const NO_MECHANICS: Mechanics = {
   dark: false,
@@ -57,13 +78,16 @@ const arcadeMode: GameModeDefinition = {
   multiplayer: true,
   startTime: START_TIME,
   levelConfig(level: number, ctx: LevelContext): LevelConfig {
+    const fx = arcadeEraEffects(level);
     return {
-      objectivePct: objectivePct(level),
-      showLettersPct: calculateProbability(level, SHOW_LETTERS_RANGE),
+      objectivePct: arcadeObjectivePct(level, fx),
+      // RETOS TERCOS: the letters never show as they are
+      showLettersPct: fx.noReveal ? 0 : calculateProbability(level, SHOW_LETTERS_RANGE),
       // Drawn by drawMechanics (exact counts)
       mechanicChances: {},
       board: arcadeBoardSpec(level, ctx.language),
-      shuffleIntervalMs: SHUFFLE_INTERVAL,
+      // BARAJADO NERVIOSO
+      shuffleIntervalMs: fx.shuffleMs ?? SHUFFLE_INTERVAL,
     };
   },
   // One level per round, never more
@@ -73,8 +97,11 @@ const arcadeMode: GameModeDefinition = {
   secondsAfterRound: ({ isPerfect, gameTime }) =>
     useArcadeStore.getState().last?.seconds ?? secondsAfterRound(isPerfect, gameTime),
   generatesMechanics: true,
+  // (in the order this game meets them)
   drawMechanics: (level, previous, rand) =>
-    mechanicsFrom(drawArcadeMechanics(level, activeMechanics(previous), rand)),
+    mechanicsFrom(
+      drawArcadeMechanics(level, activeMechanics(previous), rand, useArcadeStore.getState().run.order),
+    ),
   singleRound: false,
   // The player ends the round (TERMINAR) once the goal is reached
   endsOnGoal: false,

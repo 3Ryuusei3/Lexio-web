@@ -1,43 +1,60 @@
 /**
- * INFINITO arcade: eras of 3 levels. Era 1 is the warm-up; each of the next
- * four brings new challenges (two at a time, so they've all shown by level
- * 13), then the infinite era mixes them. An era's last level is the
- * threshold (longer board word, bigger goal); finishing it gives seconds
- * back and, every 3 eras, a life.
+ * INFINITO arcade: eras of 3 levels. New challenges come one at a time, in a
+ * different order every game: on the last level of each of the first three
+ * eras (the threshold), then on the first and the last of eras 4 and 5, so
+ * all of them have shown by level 15; then the infinite era mixes them. An
+ * era's last level is the threshold (longer board word, bigger goal);
+ * finishing it gives seconds back and, every 3 eras, a life.
  */
 import type { MechanicKey } from "../types";
 
 export const ERA_SIZE = 3;
 
-/** What each era brings (era 1 is the warm-up, after era 5 the infinite
- *  era): the gentle ones first, in pairs that go together */
-export const ERA_MECHANICS: MechanicKey[][] = [
-  [],
-  ["still", "mirrored"],
-  ["dark", "lightning"],
-  ["fake", "hidden"],
-  ["first"],
+/** Every challenge (the order a game meets them is drawn: newChallengeOrder) */
+export const ALL_MECHANICS: MechanicKey[] = [
+  "still",
+  "mirrored",
+  "dark",
+  "lightning",
+  "fake",
+  "hidden",
+  "first",
 ];
-export const LAST_NAMED_ERA = ERA_MECHANICS.length;
-/** From this level on, every level draws 3 challenges (the infinite era's
- *  first one draws 2 or 3) */
-export const ALL_THREE_FROM = (LAST_NAMED_ERA + 1) * ERA_SIZE + 1;
+/** Where each new challenge comes: every era's end at first, then each
+ *  era's start and end (never two on the same level) */
+export const UNLOCK_LEVELS = [3, 6, 9, 10, 12, 13, 15];
 
 export const eraOf = (level: number) => Math.ceil(Math.max(1, level) / ERA_SIZE);
 /** 1–3 inside its era */
 export const levelInEra = (level: number) => ((Math.max(1, level) - 1) % ERA_SIZE) + 1;
 export const isThreshold = (level: number) => levelInEra(level) === ERA_SIZE;
+/** The last era with a new challenge; after it, the infinite era */
+export const LAST_NAMED_ERA = eraOf(UNLOCK_LEVELS[UNLOCK_LEVELS.length - 1]);
 export const isInfiniteEra = (era: number) => era > LAST_NAMED_ERA;
 export const eraLevels = (era: number) =>
   Array.from({ length: ERA_SIZE }, (_, i) => (era - 1) * ERA_SIZE + i + 1);
 
-/** The challenges an era brings with it (none in the infinite era) */
-export const newMechanicsOf = (era: number): MechanicKey[] =>
-  era >= 1 && era <= LAST_NAMED_ERA ? ERA_MECHANICS[era - 1] : [];
+const shuffle = <T,>(xs: T[], rand: () => number) =>
+  xs
+    .map((x) => ({ x, k: rand() }))
+    .sort((a, b) => a.k - b.k)
+    .map(({ x }) => x);
 
-/** Every challenge unlocked by this level */
-export const unlockedMechanics = (level: number): MechanicKey[] =>
-  ERA_MECHANICS.slice(0, Math.min(eraOf(level), LAST_NAMED_ERA)).flat();
+/** The order a game meets the challenges (drawn when it starts) */
+export const newChallengeOrder = (rand: () => number = Math.random) => shuffle(ALL_MECHANICS, rand);
+
+/** How many challenges have come by this level */
+const unlockedCount = (level: number) => UNLOCK_LEVELS.filter((l) => l <= level).length;
+
+/** Every challenge that has come by this level */
+export const unlockedMechanics = (level: number, order: MechanicKey[] = ALL_MECHANICS): MechanicKey[] =>
+  order.slice(0, unlockedCount(level));
+
+/** The challenge this level brings for the first time (null: none) */
+export const newMechanicAt = (level: number, order: MechanicKey[] = ALL_MECHANICS): MechanicKey | null => {
+  const i = UNLOCK_LEVELS.indexOf(level);
+  return i >= 0 ? (order[i] ?? null) : null;
+};
 
 // ── Goal ──────────────────────────────────────────────────────
 
@@ -49,70 +66,56 @@ export const OBJECTIVE_MAX = 75;
 /** The threshold level asks for more (not in the warm-up) */
 export const THRESHOLD_EXTRA = 6;
 
-/** % of the board's points needed to pass */
-export const objectivePct = (level: number) => {
+/** % of the board's points needed to pass, with what the era's rules add
+ *  (goalDelta) and what the threshold asks on top */
+export const goalPct = (level: number, goalDelta = 0, thresholdExtra = THRESHOLD_EXTRA) => {
   const l = Math.max(1, level);
-  if (eraOf(l) === 1) return OBJECTIVE_WARMUP[l - 1];
-  const base = Math.min(OBJECTIVE_MAX, OBJECTIVE_START + l - (ERA_SIZE + 1));
-  return isThreshold(l) ? base + THRESHOLD_EXTRA : base;
+  if (eraOf(l) === 1) return OBJECTIVE_WARMUP[l - 1] + goalDelta;
+  const base = Math.min(OBJECTIVE_MAX, OBJECTIVE_START + l - (ERA_SIZE + 1)) + goalDelta;
+  return isThreshold(l) ? base + thresholdExtra : base;
 };
+
+/** % of the board's points needed to pass (without the era's rules) */
+export const objectivePct = (level: number) => goalPct(level);
 
 // ── Challenges per level ──────────────────────────────────────
 
-/** An era's new challenge shows up this often (on its first level, one of
- *  them always) */
-export const NEW_MECHANIC_CHANCE = 0.85;
+/** From this level on, every level draws 3 challenges */
+export const ALL_THREE_FROM = (LAST_NAMED_ERA + 1) * ERA_SIZE + 1;
 
-/** How many challenges a level draws */
+/** How many challenges a level draws: 1 until level 9, 2 until 15, then
+ *  2 or 3 in the infinite era's first one, and 3 (never more than have
+ *  come) */
 export const mechanicsCount = (level: number, rand: () => number = Math.random) => {
-  const era = eraOf(level);
-  if (era <= 1) return 0;
-  if (era <= 3) return 1;
-  if (era === 4) return rand() < 0.5 ? 1 : 2;
-  if (era <= LAST_NAMED_ERA) return 2;
-  if (level < ALL_THREE_FROM) return rand() < 0.5 ? 2 : 3;
-  return 3;
+  const cap =
+    level < UNLOCK_LEVELS[3]
+      ? 1
+      : level <= UNLOCK_LEVELS[UNLOCK_LEVELS.length - 1]
+        ? 2
+        : level < ALL_THREE_FROM
+          ? rand() < 0.5
+            ? 2
+            : 3
+          : 3;
+  return Math.min(cap, unlockedCount(level));
 };
-
-/** How many challenges the levels of an era draw: [fewest, most] */
-export const mechanicsRange = (era: number): [number, number] => {
-  if (era <= 1) return [0, 0];
-  if (era <= 3) return [1, 1];
-  if (era === 4) return [1, 2];
-  if (era <= LAST_NAMED_ERA) return [2, 2];
-  return era * ERA_SIZE < ALL_THREE_FROM ? [2, 3] : [3, 3];
-};
-
-const shuffle = <T,>(xs: T[], rand: () => number) =>
-  xs
-    .map((x) => ({ x, k: rand() }))
-    .sort((a, b) => a.k - b.k)
-    .map(({ x }) => x);
 
 /**
- * The challenges of a level: the era's new ones almost always (always on its
- * first level), the rest drawn among the unlocked ones, preferring those the
+ * The challenges of a level: the one it brings for the first time, always;
+ * the rest drawn among those that have come, preferring the ones the
  * previous level didn't have so they rotate.
  */
 export function drawArcadeMechanics(
   level: number,
   previous: MechanicKey[] = [],
   rand: () => number = Math.random,
+  order: MechanicKey[] = ALL_MECHANICS,
 ): MechanicKey[] {
   const n = mechanicsCount(level, rand);
   if (n === 0) return [];
-  const era = eraOf(level);
-  // (one the previous level didn't have is always in the running)
-  const fresh = newMechanicsOf(era).filter(
-    (m) => levelInEra(level) === 1 || !previous.includes(m) || rand() < NEW_MECHANIC_CHANCE,
-  );
-  // (the new one the previous level didn't have first, so an era's pair
-  // both show by its second level)
-  const picked = [
-    ...shuffle(fresh.filter((m) => !previous.includes(m)), rand),
-    ...shuffle(fresh.filter((m) => previous.includes(m)), rand),
-  ].slice(0, n);
-  const rest = unlockedMechanics(level).filter((m) => !picked.includes(m));
+  const fresh = newMechanicAt(level, order);
+  const picked: MechanicKey[] = fresh ? [fresh] : [];
+  const rest = unlockedMechanics(level, order).filter((m) => !picked.includes(m));
   const notBefore = shuffle(rest.filter((m) => !previous.includes(m)), rand);
   const before = shuffle(rest.filter((m) => previous.includes(m)), rand);
   for (const m of [...notBefore, ...before]) {
@@ -131,9 +134,14 @@ export const SECONDS_PER_ROUND = 1;
 export const ERA_END_SECONDS = 2;
 export const MAX_ERA_BONUS_SECONDS = 2;
 
-/** Seconds for the next round (negative: taken away) */
-export const secondsAfterRound = (isPerfect: boolean, gameTime: number) =>
-  isPerfect || gameTime - SECONDS_PER_ROUND < MIN_TIME ? 0 : -SECONDS_PER_ROUND;
+/** Seconds for the next round (negative: taken away); the era's rules can
+ *  take more (loss) or give some for a perfect one (gain) */
+export const secondsAfterRound = (
+  isPerfect: boolean,
+  gameTime: number,
+  loss = SECONDS_PER_ROUND,
+  gain = 0,
+) => (isPerfect ? gain : Math.max(-loss, Math.min(0, MIN_TIME - gameTime)));
 
 export interface EraTimeInput {
   /** Rounds of the era at 90 % or more */

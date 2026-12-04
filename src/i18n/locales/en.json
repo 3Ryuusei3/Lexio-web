@@ -201,7 +201,7 @@
   "howToPlay": {
     "arcade": {
       "title": "HOW TO PLAY ENDLESS?",
-      "eras": "EVERY 3 LEVELS ARE AN ERA. ERA 1 IS THE WARM-UP AND THE NEXT 4 BRING NEW CHALLENGES; THEN COMES THE INFINITE ERA. EACH ERA'S LAST LEVEL, THE THRESHOLD, HIDES A LONG WORD",
+      "eras": "EVERY 3 LEVELS ARE AN ERA. EACH ERA'S LAST LEVEL, THE THRESHOLD, HIDES A LONG WORD AND BRINGS A NEW CHALLENGE (IN A DIFFERENT ORDER EVERY GAME); FROM ERA 4, ITS FIRST LEVEL TOO. THEN COMES THE INFINITE ERA",
       "goal": "REACH THE GOAL AND PRESS FINISH WHENEVER YOU WANT (OR ENTER TWICE ON THE EMPTY FIELD). IF TIME RUNS OUT BEFORE THE GOAL, THE GAME IS OVER",
       "points": "EVERY ROUND SCORES, AND NOT JUST FOR THE WORDS",
       "formula": "LETTERS + LEVEL (10 × LEVEL) + CHALLENGES (+15 % OF THE LETTERS EACH) + SPEED (THE LETTERS × THE TIME LEFT) + QUALITY (70, 90 AND 100 % OF THE BOARD) + THRESHOLD, × YOUR STREAK",
@@ -212,7 +212,8 @@
       "classic": "THE ENDLESS YOU KNOW IS STILL THERE, IN CLASSIC",
       "rachaGoal": "GOAL +0.05",
       "rachaPerfect": "PERFECT +0.25",
-      "rachaGood": "80 % +0.1"
+      "rachaGood": "80 % +0.1",
+      "rules": "EVERY ERA BRINGS A RULE FOR YOU AND ONE AGAINST YOU (THE FIRST, ONLY ONE FOR). THEY LAST THE WHOLE ERA; IN THE INFINITE ERA THEY'RE DRAWN"
     },
     "title": "HOW DOES ENDLESS WORK?",
     "ready": "LET'S PLAY!",
@@ -1423,19 +1424,11 @@
     "retosTitle": "LEVEL {{level}} CHALLENGES",
     "retosNone": "NO CHALLENGES: JUST THE LETTERS",
     "new": "NEW",
-    "eraPrize": "THE ERA'S PRIZE",
-    "eraEndRow": "END OF ERA",
-    "eraEndRowDetail": "ALWAYS",
-    "eraBonusRow": "SECONDS BACK",
-    "eraBonusDetail": "{{n}} ROUNDS AT 90 %",
     "noLife": "NO LIFE SPENT",
     "lifeRow": "LIFE",
     "lifeRowDetail": "ONE EVERY 3 ERAS",
     "eraPointsRow": "ERA POINTS",
     "eraPointsDetail": "50 × ERA {{era}}",
-    "eraLevels": "LEVELS",
-    "eraGoal": "GOAL",
-    "infiniteEraDesc": "FROM HERE ON, 2 OR 3 CHALLENGES PER LEVEL, 3 FROM {{level}}",
     "lifeText": "LEVEL {{level}} WASN'T CLEARED, BUT YOU HAD A LIFE: THE LEVEL IS PLAYED AGAIN WITH ANOTHER BOARD.",
     "lifeNoneLeft": "NO LIVES LEFT · THE STREAK GOES BACK TO ×1",
     "lifeRachaReset": "THE STREAK GOES BACK TO ×1",
@@ -1485,9 +1478,7 @@
     "total": "TOTAL",
     "eraDone": "ERA {{era}} CLEARED!",
     "repeat": "LIFE SPENT! SAME LEVEL AGAIN",
-    "lifeGained": "+1 LIFE",
     "seconds": "{{s}} S FOR THE NEXT ONE",
-    "nextEra": "NEXT: {{name}}",
     "classic": "CLASSIC",
     "classicTitle": "CLASSIC",
     "classicText": "THE ENDLESS YOU KNOW, JUST AS IT WAS:",
@@ -1502,44 +1493,117 @@
     "classicPlay": "PLAY CLASSIC",
     "backToArcade": "BACK TO THE NEW ONE",
     "score": "POINTS",
-    "retoIntro": {
-      "still": {
-        "what": "ONE LETTER GETS STUCK IN ITS PLACE: WHEN THE OTHERS SHUFFLE, IT DOESN'T MOVE.",
-        "tip": "IT'S THE GREEN TILE WITH THE VINE. IT WORKS IN WORDS LIKE ANY OTHER."
-      },
-      "dark": {
-        "what": "EVERY SHUFFLE, A DIFFERENT LETTER GOES BLACK AND CAN'T BE SEEN.",
-        "tip": "REMEMBER THE ONES YOU'VE SEEN. AROUND HALFWAY THROUGH THE ROUND IT SHOWS AGAIN."
-      },
-      "lightning": {
-        "what": "EVERY 15 S LIGHTNING STRIKES: THE WORD LIST GOES DARK FOR 1.5 S, AND THE YELLOW LETTER'S CELLS FOR 2 S MORE.",
-        "tip": "THE TILE SPARKS RIGHT BEFORE THE STRIKE: LOOK AT THE LIST WHILE YOU CAN."
-      },
-      "fake": {
-        "what": "A LETTER THAT ISN'T PART OF THE BOARD SNEAKS IN: NO WORD USES IT.",
-        "tip": "AROUND HALFWAY THROUGH THE ROUND IT TURNS RED. UNTIL THEN, DON'T TRUST THE ONE THAT DOESN'T FIT."
-      },
-      "hidden": {
-        "what": "ONE LETTER IS COVERED BY AN EYE: IT'S IN THE WORDS, BUT YOU DON'T KNOW WHICH IT IS.",
-        "tip": "GUESS IT FROM THE WORDS YOU ALREADY HAVE. AROUND HALFWAY THROUGH THE ROUND IT SHOWS."
-      },
-      "mirrored": {
-        "what": "EVERY LETTER COMES OUT BACKWARDS, AS IN A MIRROR.",
-        "tip": "READ THEM CALMLY: AROUND HALFWAY THROUGH THE ROUND THEY TURN BACK."
-      },
-      "first": {
-        "what": "WHEN YOU GET A WORD, YOU ONLY SEE ITS FIRST LETTER.",
-        "tip": "REMEMBER WHAT YOU'VE ALREADY SAID: AROUND HALFWAY THROUGH THE ROUND THE WORDS SHOW IN FULL."
-      }
-    },
-    "eraRoundsPanel": "THE ERA'S LEVELS",
-    "eraRoundLevel": "LEVEL {{level}}",
     "eraRoundPerfect": "PERFECT",
     "eraRoundLife": "LIFE SPENT",
     "eraTotal": "ERA {{era}} TOTAL",
-    "eraChallengesPerLevel": "CHALLENGES PER LEVEL",
-    "eraThreshold": "THRESHOLD",
-    "eraThresholdLetters": "{{n}}-LETTER WORD"
+    "eraBreakdown": "WHAT YOU GOT IN ERA {{era}}",
+    "colLevel": "LEVEL {{level}}",
+    "colEra": "ERA",
+    "colTotal": "TOTAL",
+    "eraTimeRow": "TIME",
+    "eraEndRowShort": "−{{s}} S AT THE ERA'S END",
+    "eraBonusShort": "+{{s}} S BACK ({{n}} AT 90 %)",
+    "tabEra": "ERA {{era}}",
+    "rulesTitle": "{{name}} BRINGS",
+    "rulesLevels": "LEVELS {{from}}–{{to}}",
+    "rulesInfinite": "NEW ONES EVERY ERA",
+    "ruleGood": "FOR YOU",
+    "ruleBad": "AGAINST YOU",
+    "rulesNoBad": "THE WARM-UP BRINGS NOTHING AGAINST YOU",
+    "netTitle": "THE NET CATCHES YOU!",
+    "netText": "LEVEL {{level}} WASN'T CLEARED, BUT THIS ERA'S NET GIVES YOU ANOTHER GO: THE LEVEL IS PLAYED AGAIN WITH ANOTHER BOARD.",
+    "netKeep": "NO LIFE SPENT, AND THE STREAK STAYS AS IT WAS",
+    "eraRoundNet": "NET",
+    "rules": {
+      "quickHints": {
+        "name": "QUICK HINTS",
+        "desc": "10 S WITHOUT A WORD: A HINT LETTER (UP TO 5)"
+      },
+      "longCombo": {
+        "name": "LONG COMBO",
+        "desc": "8 S TO CHAIN WORDS, INSTEAD OF 5"
+      },
+      "goldTile": {
+        "name": "GOLD TILE",
+        "desc": "WORDS WITH THE X TILE ARE WORTH DOUBLE"
+      },
+      "lowAim": {
+        "name": "LOW AIM",
+        "desc": "THE GOAL DROPS 5 %"
+      },
+      "safetyNet": {
+        "name": "SAFETY NET",
+        "desc": "FAIL A LEVEL AND PLAY IT AGAIN, NO LIFE OR STREAK LOST (ONCE)"
+      },
+      "thirdFill": {
+        "name": "THIRD CHARGE",
+        "desc": "THE LEXIO BAR FILLS UP TO 3 TIMES PER LEVEL"
+      },
+      "longLexio": {
+        "name": "LONG LEXIO",
+        "desc": "LEXIO MODE LASTS TWICE AS LONG"
+      },
+      "perfectBonus": {
+        "name": "PERFECT PRIZE",
+        "desc": "EVERY PERFECT ROUND GIVES 3 S"
+      },
+      "spyglass": {
+        "name": "SPYGLASS",
+        "desc": "YOU SEE THE FIRST AND LAST LETTERS OF THE LONGEST WORD"
+      },
+      "longWords": {
+        "name": "LONG ONES",
+        "desc": "EVERY WORD OF 7 LETTERS OR MORE GIVES 2 S"
+      },
+      "spareTime": {
+        "name": "GENEROUS CLOCK",
+        "desc": "8 S MORE IN EVERY LEVEL OF THE ERA"
+      },
+      "tailwind": {
+        "name": "TAILWIND",
+        "desc": "THE STREAK GROWS TWICE AS FAST"
+      },
+      "noHints": {
+        "name": "NO HINTS",
+        "desc": "NO HINT LETTERS BY THEMSELVES: ONLY LEXIO MODE'S"
+      },
+      "heavyBar": {
+        "name": "HEAVY BAR",
+        "desc": "THE LEXIO BAR IS 50 % BIGGER"
+      },
+      "frozenRacha": {
+        "name": "FROZEN STREAK",
+        "desc": "THE STREAK DOESN'T GROW THIS ERA"
+      },
+      "greedyClock": {
+        "name": "GREEDY CLOCK",
+        "desc": "EVERY ROUND THAT ISN'T PERFECT TAKES 3 S, INSTEAD OF 1"
+      },
+      "glass": {
+        "name": "GLASS",
+        "desc": "EVERY WRONG WORD TAKES 1 S"
+      },
+      "shortCombo": {
+        "name": "SHORT COMBO",
+        "desc": "ONLY 3 S TO CHAIN WORDS"
+      },
+      "nervousShuffle": {
+        "name": "JITTERY SHUFFLE",
+        "desc": "THE LETTERS SHUFFLE EVERY 5 S"
+      },
+      "stubborn": {
+        "name": "STUBBORN CHALLENGES",
+        "desc": "THE CHALLENGES' LETTERS NEVER SHOW AS THEY ARE"
+      },
+      "highThreshold": {
+        "name": "HIGH THRESHOLD",
+        "desc": "THE THRESHOLD ASKS 12 % MORE, INSTEAD OF 6"
+      },
+      "noTip": {
+        "name": "NO TIP",
+        "desc": "TIME LEFT GIVES NO POINTS"
+      }
+    }
   },
   "modes": {
     "arcade": "ENDLESS",
@@ -1575,7 +1639,7 @@
     "joinRoom": "JOIN A ROOM",
     "changeMode": "CHANGE MODE",
     "explain": {
-      "arcade": "REACH THE GOAL AND PRESS FINISH: YOU SCORE FOR LETTERS, LEVEL, SPEED AND QUALITY, TIMES YOUR STREAK. EVERY 3 LEVELS, AN ERA WITH NEW CHALLENGES.",
+      "arcade": "REACH THE GOAL AND PRESS FINISH: YOU SCORE FOR LETTERS, LEVEL, SPEED AND QUALITY, TIMES YOUR STREAK. EVERY 3 LEVELS, AN ERA: ITS LAST LEVEL BRINGS A NEW CHALLENGE.",
       "infinite": "EVERY LEVEL HAS A POINTS GOAL: REACH IT AND YOU CLIMB; MISS IT AND IT'S OVER. THE HIGHER, THE MORE CHALLENGES AND THE LESS TIME.",
       "babel": "10 FLOORS, EACH HARDER. PASS ONE AND PICK A CARD; AFTER 3 AND 9 THERE'S A SHOP, AFTER 6 AN EVENT, AND THE BOSS WAITS ON 10.",
       "daily": "ONE ROUND WITH THE WORD OF THE DAY, THE SAME FOR EVERYONE. FIND ALL YOU CAN AND COMPARE YOUR SCORE.",

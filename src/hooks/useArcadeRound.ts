@@ -1,9 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
-  AUTO_HINT_MS,
-  COMBO_WINDOW_MS,
-  MAX_AUTO_HINTS,
   emptyLexio,
   lexioFill,
   lexioMode,
@@ -11,7 +8,10 @@ import {
   pickHint,
   type Hint,
   type LexioState,
+  type LexioTuning,
 } from "../modes/arcade/lexio";
+import { LONG_WORD_LEN, type EraEffects } from "../modes/arcade/eraRules";
+import useArcadeStore from "../store/useArcadeStore";
 
 export interface ArcadeRoundState {
   /** 0–1: how full the LEXIO bar is */
@@ -22,10 +22,15 @@ export interface ArcadeRoundState {
   mode: { multiplier: number; until: number } | null;
   /** Letters shown in the word list (auto hints and MODO LEXIO's) */
   hints: Hint[];
-  /** Words found during MODO LEXIO, with their multiplier */
+  /** Words worth more, with their multiplier (MODO LEXIO, FICHA DE ORO) */
   lexioWords: Record<string, number>;
-  /** What MODO LEXIO added to the letters' points */
+  /** What those multipliers added to the letters' points */
   lexioExtra: number;
+  /** The last seconds the round won or lost (LARGUITAS, CRISTAL): a key
+   *  for its animation */
+  clockFx: { id: number; seconds: number } | null;
+  /** A word that isn't on the board (CRISTAL takes seconds) */
+  wrongWord: () => void;
 }
 
 interface Input {
@@ -41,12 +46,15 @@ interface Input {
   /** The round is over (no more hints) */
   over: boolean;
   wordPoints: (word: string) => number;
+  /** What the era's rules change (hints, combo, bar, X tile, seconds) */
+  effects: EraEffects;
 }
 
 /**
  * INFINITO arcade, one round: the LEXIO bar (combos and the X tile charge
  * it; full, MODO LEXIO multiplies the points and shows letters), and a
- * hint letter after 15 s without a word (3 at most).
+ * hint letter after 15 s without a word (3 at most). The era's rules tune
+ * all of it, and some win or lose seconds (useArcadeStore.roundBonus).
  */
 export default function useArcadeRound({
   enabled,
@@ -57,10 +65,20 @@ export default function useArcadeRound({
   startedAt,
   over,
   wordPoints,
+  effects,
 }: Input): ArcadeRoundState {
+  const tuning = useMemo<LexioTuning>(
+    () => ({
+      comboWindowMs: effects.comboWindowMs,
+      barFactor: effects.barFactor,
+      maxFills: effects.maxFills,
+    }),
+    [effects.comboWindowMs, effects.barFactor, effects.maxFills],
+  );
   const [lexio, setLexio] = useState<LexioState>(emptyLexio);
   const [mode, setMode] = useState<{ multiplier: number; until: number } | null>(null);
-  const [hints, setHints] = useState<Hint[]>([]);
+  // CATALEJO: the longest word's first and last letters from the start
+  const [hints, setHints] = useState<Hint[]>(() => spyglassHints(effects.spyglass, possibleWords));
   const [autoHints, setAutoHints] = useState(0);
   const [lexioWords, setLexioWords] = useState<Record<string, number>>({});
   const seen = useRef(0);
@@ -75,6 +93,26 @@ export default function useArcadeRound({
   );
   const missingRef = useRef(missing);
   missingRef.current = missing;
+  // The board arrives after the first render: CATALEJO waits for it
+  useEffect(() => {
+    if (!enabled || !effects.spyglass || hintsRef.current.length > 0) return;
+    const peek = spyglassHints(true, possibleWords);
+    if (peek.length > 0) setHints(peek);
+  }, [enabled, effects.spyglass, possibleWords]);
+
+  // Seconds won or lost in the round: the clock (store) and its animation
+  const [clockFx, setClockFx] = useState<{ id: number; seconds: number } | null>(null);
+  const addSeconds = useCallback((seconds: number) => {
+    if (seconds === 0) return;
+    useArcadeStore.getState().addRoundSeconds(seconds);
+    setClockFx((prev) => ({ id: (prev?.id ?? 0) + 1, seconds }));
+  }, []);
+  const overRef = useRef(over);
+  overRef.current = over;
+  const wrongWord = useCallback(() => {
+    if (!enabled || overRef.current || effects.wrongWordSeconds <= 0) return;
+    addSeconds(-effects.wrongWordSeconds);
+  }, [enabled, effects.wrongWordSeconds, addSeconds]);
 
   // Each word found: the bar, and MODO LEXIO's points
   useEffect(() => {
@@ -87,6 +125,9 @@ export default function useArcadeRound({
     let state = lexioRef.current;
     let started: { multiplier: number; until: number; hints: number } | null = null;
     const inMode: Record<string, number> = {};
+    // LARGUITAS: long words give seconds
+    const longOnes = fresh.filter((w) => w.length >= LONG_WORD_LEN).length;
+    if (effects.longWordSeconds > 0 && longOnes > 0) addSeconds(longOnes * effects.longWordSeconds);
     for (const w of fresh) {
       if (now < state.activeUntil && mode) inMode[w] = mode.multiplier;
       const { state: next, filled } = lexioOnWord(state, {
@@ -94,10 +135,10 @@ export default function useArcadeRound({
         length: w.length,
         usesX: !!xLetter && w.includes(xLetter),
         boardWords: possibleWords.length,
-      });
+      }, tuning);
       state = next;
       if (filled) {
-        const m = lexioMode(goalReached);
+        const m = lexioMode(goalReached, effects.lexioMsFactor);
         state = { ...state, activeUntil: now + m.ms };
         started = { multiplier: m.multiplier, until: now + m.ms, hints: m.hints };
       }
@@ -126,13 +167,15 @@ export default function useArcadeRound({
   const [, setTick] = useState(0);
   useEffect(() => {
     if (lexio.lastWordAt === null) return;
-    const left = lexio.lastWordAt + COMBO_WINDOW_MS - Date.now();
+    const left = lexio.lastWordAt + effects.comboWindowMs - Date.now();
     if (left <= 0) return;
     const id = setTimeout(() => setTick((n) => n + 1), left + 20);
     return () => clearTimeout(id);
-  }, [lexio.lastWordAt]);
+  }, [lexio.lastWordAt, effects.comboWindowMs]);
   const comboLive =
-    lexio.lastWordAt !== null && Date.now() - lexio.lastWordAt <= COMBO_WINDOW_MS ? lexio.combo : 0;
+    lexio.lastWordAt !== null && Date.now() - lexio.lastWordAt <= effects.comboWindowMs
+      ? lexio.combo
+      : 0;
 
   // MODO LEXIO ends
   useEffect(() => {
@@ -141,12 +184,13 @@ export default function useArcadeRound({
     return () => clearTimeout(id);
   }, [mode]);
 
-  // 15 s without a word: a hint letter (3 at most in the round)
+  // 15 s without a word: a hint letter (3 at most in the round; the era's
+  // rules change both)
   useEffect(() => {
-    if (!enabled || over || autoHints >= MAX_AUTO_HINTS) return;
+    if (!enabled || over || autoHints >= effects.maxAutoHints) return;
     const id = setInterval(() => {
       const since = Date.now() - Math.max(lastActivity.current, startedAt);
-      if (since < AUTO_HINT_MS) return;
+      if (since < effects.autoHintMs) return;
       const h = pickHint(missingRef.current, hintsRef.current);
       lastActivity.current = Date.now();
       if (!h) return;
@@ -154,23 +198,45 @@ export default function useArcadeRound({
       setAutoHints((n) => n + 1);
     }, 500);
     return () => clearInterval(id);
-  }, [enabled, over, autoHints, startedAt]);
+  }, [enabled, over, autoHints, startedAt, effects.maxAutoHints, effects.autoHintMs]);
+
+  // Every word worth more: MODO LEXIO's ×2 / ×3, and FICHA DE ORO's ×2 on
+  // the words with the X tile (both: they multiply)
+  const multipliers = useMemo(() => {
+    if (!effects.xDouble || !xLetter) return lexioWords;
+    const out: Record<string, number> = { ...lexioWords };
+    for (const w of correctWords) if (w.includes(xLetter)) out[w] = (out[w] ?? 1) * 2;
+    return out;
+  }, [lexioWords, effects.xDouble, xLetter, correctWords]);
 
   const lexioExtra = useMemo(
     () =>
-      Object.entries(lexioWords).reduce(
+      Object.entries(multipliers).reduce(
         (sum, [w, m]) => sum + Math.round(wordPoints(w) * (m - 1)),
         0,
       ),
-    [lexioWords, wordPoints],
+    [multipliers, wordPoints],
   );
 
   return {
-    fill: lexioFill(lexio, possibleWords.length),
+    fill: lexioFill(lexio, possibleWords.length, 1, tuning),
     combo: comboLive,
     mode,
     hints,
-    lexioWords,
+    lexioWords: multipliers,
     lexioExtra,
+    clockFx,
+    wrongWord,
   };
+}
+
+/** CATALEJO: the first and last letters of one of the longest words */
+function spyglassHints(on: boolean, words: string[]): Hint[] {
+  if (!on || words.length === 0) return [];
+  const longest = Math.max(...words.map((w) => w.length));
+  const word = [...words].filter((w) => w.length === longest).sort()[0];
+  return [
+    { word, index: 0 },
+    { word, index: word.length - 1 },
+  ];
 }

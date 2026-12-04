@@ -201,7 +201,7 @@
   "howToPlay": {
     "arcade": {
       "title": "¿CÓMO SE JUEGA A INFINITO?",
-      "eras": "CADA 3 NIVELES SON UNA ERA. LA 1 ES DE CALENTAMIENTO Y LAS 4 SIGUIENTES TRAEN RETOS NUEVOS; LUEGO LLEGA LA ERA INFINITA. EL ÚLTIMO NIVEL DE CADA ERA, EL UMBRAL, ESCONDE UNA PALABRA LARGA",
+      "eras": "CADA 3 NIVELES SON UNA ERA. EL ÚLTIMO NIVEL DE CADA ERA, EL UMBRAL, ESCONDE UNA PALABRA LARGA Y TRAE UN RETO NUEVO (EN CADA PARTIDA, EN OTRO ORDEN); DESDE LA ERA 4, TAMBIÉN SU PRIMER NIVEL. LUEGO LLEGA LA ERA INFINITA",
       "goal": "LLEGA AL OBJETIVO Y PULSA TERMINAR CUANDO QUIERAS (O INTRO DOS VECES CON EL CAMPO VACÍO). SI SE ACABA EL TIEMPO SIN LLEGAR, SE ACABA LA PARTIDA",
       "points": "CADA RONDA SUMA PUNTOS, Y NO SOLO POR LAS PALABRAS",
       "formula": "LETRAS + NIVEL (10 × NIVEL) + RETOS (+15 % DE LAS LETRAS CADA UNO) + RAPIDEZ (LAS LETRAS × EL TIEMPO QUE SOBRA) + CALIDAD (70, 90 Y 100 % DEL TABLERO) + UMBRAL, × TU RACHA",
@@ -212,7 +212,8 @@
       "classic": "EL INFINITO DE SIEMPRE SIGUE EN CLÁSICO",
       "rachaGoal": "OBJETIVO +0,05",
       "rachaPerfect": "PERFECTO +0,25",
-      "rachaGood": "80 % +0,1"
+      "rachaGood": "80 % +0,1",
+      "rules": "CADA ERA TRAE UNA REGLA A FAVOR Y OTRA EN CONTRA (LA PRIMERA, SOLO A FAVOR). DURAN TODA LA ERA; EN LA ERA INFINITA SE SORTEAN"
     },
     "title": "¿CÓMO SE JUEGA A INFINITO?",
     "ready": "¡A JUGAR!",
@@ -1408,19 +1409,11 @@
     "retosTitle": "RETOS DEL NIVEL {{level}}",
     "retosNone": "SIN RETOS: SOLO LAS LETRAS",
     "new": "NUEVO",
-    "eraPrize": "PREMIO DE LA ERA",
-    "eraEndRow": "FIN DE ERA",
-    "eraEndRowDetail": "SIEMPRE",
-    "eraBonusRow": "SEGUNDOS DE VUELTA",
-    "eraBonusDetail": "{{n}} RONDAS AL 90 %",
     "noLife": "SIN GASTAR VIDA",
     "lifeRow": "VIDA",
     "lifeRowDetail": "UNA CADA 3 ERAS",
     "eraPointsRow": "PUNTOS DE ERA",
     "eraPointsDetail": "50 × ERA {{era}}",
-    "eraLevels": "NIVELES",
-    "eraGoal": "OBJETIVO",
-    "infiniteEraDesc": "A PARTIR DE AQUÍ, 2 O 3 RETOS POR NIVEL Y 3 DESDE EL {{level}}",
     "lifeText": "EL NIVEL {{level}} NO SE HA SUPERADO, PERO TENÍAS UNA VIDA: SE REPITE EL NIVEL CON OTRO TABLERO.",
     "lifeNoneLeft": "YA NO TE QUEDAN VIDAS · LA RACHA VUELVE A ×1",
     "lifeRachaReset": "LA RACHA VUELVE A ×1",
@@ -1470,9 +1463,7 @@
     "total": "TOTAL",
     "eraDone": "¡ERA {{era}} SUPERADA!",
     "repeat": "¡VIDA GASTADA! REPITES EL NIVEL",
-    "lifeGained": "+1 VIDA",
     "seconds": "{{s}} S PARA LA SIGUIENTE",
-    "nextEra": "SIGUIENTE: {{name}}",
     "classic": "CLÁSICO",
     "classicTitle": "CLÁSICO",
     "classicText": "EL INFINITO DE SIEMPRE, TAL CUAL ERA:",
@@ -1487,44 +1478,117 @@
     "classicPlay": "JUGAR CLÁSICO",
     "backToArcade": "VOLVER AL NUEVO",
     "score": "PUNTOS",
-    "retoIntro": {
-      "still": {
-        "what": "UNA LETRA SE ENREDA EN SU SITIO: CUANDO LAS DEMÁS SE MEZCLAN, ELLA NO SE MUEVE.",
-        "tip": "ES LA FICHA VERDE CON LA ENREDADERA. SIRVE PARA LAS PALABRAS COMO CUALQUIER OTRA."
-      },
-      "dark": {
-        "what": "EN CADA MEZCLA, UNA LETRA DISTINTA SE QUEDA EN NEGRO Y NO SE VE.",
-        "tip": "RECUERDA LAS QUE YA HAS VISTO. HACIA LA MITAD DE LA RONDA SE VE OTRA VEZ."
-      },
-      "lightning": {
-        "what": "CADA 15 S CAE UN RAYO: LA LISTA DE PALABRAS SE APAGA 1,5 S, Y LAS CASILLAS DE LA LETRA AMARILLA, 2 S MÁS.",
-        "tip": "LA FICHA CHISPEA JUSTO ANTES DEL RAYO: MIRA LA LISTA MIENTRAS PUEDAS."
-      },
-      "fake": {
-        "what": "SE CUELA UNA LETRA QUE NO ES DEL TABLERO: NINGUNA PALABRA LA USA.",
-        "tip": "HACIA LA MITAD DE LA RONDA SE MARCA EN ROJO. HASTA ENTONCES, DESCONFÍA DE LA QUE NO ENCAJA."
-      },
-      "hidden": {
-        "what": "UNA LETRA SALE TAPADA CON UN OJO: ESTÁ EN LAS PALABRAS, PERO NO SABES CUÁL ES.",
-        "tip": "ADIVÍNALA CON LAS PALABRAS QUE YA TIENES. HACIA LA MITAD DE LA RONDA SE DESCUBRE."
-      },
-      "mirrored": {
-        "what": "TODAS LAS LETRAS SALEN DEL REVÉS, COMO EN UN ESPEJO.",
-        "tip": "LÉELAS CON CALMA: HACIA LA MITAD DE LA RONDA SE ENDEREZAN."
-      },
-      "first": {
-        "what": "AL ACERTAR, DE CADA PALABRA SOLO VES LA PRIMERA LETRA.",
-        "tip": "ACUÉRDATE DE LO QUE YA HAS DICHO: HACIA LA MITAD DE LA RONDA SE VEN ENTERAS."
-      }
-    },
-    "eraRoundsPanel": "LOS NIVELES DE LA ERA",
-    "eraRoundLevel": "NIVEL {{level}}",
     "eraRoundPerfect": "PERFECTO",
     "eraRoundLife": "VIDA GASTADA",
     "eraTotal": "TOTAL DE LA ERA {{era}}",
-    "eraChallengesPerLevel": "RETOS POR NIVEL",
-    "eraThreshold": "UMBRAL",
-    "eraThresholdLetters": "PALABRA DE {{n}}"
+    "eraBreakdown": "LO QUE GANASTE EN LA ERA {{era}}",
+    "colLevel": "NIVEL {{level}}",
+    "colEra": "ERA",
+    "colTotal": "TOTAL",
+    "eraTimeRow": "TIEMPO",
+    "eraEndRowShort": "−{{s}} S AL ACABAR LA ERA",
+    "eraBonusShort": "+{{s}} S DE VUELTA ({{n}} AL 90 %)",
+    "tabEra": "ERA {{era}}",
+    "rulesTitle": "LA {{name}} TRAE",
+    "rulesLevels": "NIVELES {{from}}–{{to}}",
+    "rulesInfinite": "CADA ERA, OTRAS",
+    "ruleGood": "A FAVOR",
+    "ruleBad": "EN CONTRA",
+    "rulesNoBad": "EL CALENTAMIENTO NO TRAE NADA EN CONTRA",
+    "netTitle": "¡LA RED TE SALVA!",
+    "netText": "EL NIVEL {{level}} NO SE HA SUPERADO, PERO LA RED DE ESTA ERA TE DA OTRA OPORTUNIDAD: SE REPITE EL NIVEL CON OTRO TABLERO.",
+    "netKeep": "NO GASTAS VIDA Y LA RACHA SE QUEDA COMO ESTABA",
+    "eraRoundNet": "RED",
+    "rules": {
+      "quickHints": {
+        "name": "PISTAS RÁPIDAS",
+        "desc": "10 S SIN ACERTAR: UNA LETRA DE PISTA (HASTA 5)"
+      },
+      "longCombo": {
+        "name": "COMBO LARGO",
+        "desc": "8 S PARA ENCADENAR PALABRAS, EN VEZ DE 5"
+      },
+      "goldTile": {
+        "name": "FICHA DE ORO",
+        "desc": "LAS PALABRAS CON LA FICHA X VALEN EL DOBLE"
+      },
+      "lowAim": {
+        "name": "MIRA BAJA",
+        "desc": "EL OBJETIVO BAJA UN 5 %"
+      },
+      "safetyNet": {
+        "name": "RED",
+        "desc": "SI FALLAS UN NIVEL, LO REPITES SIN GASTAR VIDA NI RACHA (UNA VEZ)"
+      },
+      "thirdFill": {
+        "name": "TERCERA CARGA",
+        "desc": "LA BARRA LEXIO SE LLENA HASTA 3 VECES POR NIVEL"
+      },
+      "longLexio": {
+        "name": "LEXIO LARGO",
+        "desc": "EL MODO LEXIO DURA EL DOBLE"
+      },
+      "perfectBonus": {
+        "name": "PERFECTO PREMIADO",
+        "desc": "CADA RONDA PERFECTA SUMA 3 S"
+      },
+      "spyglass": {
+        "name": "CATALEJO",
+        "desc": "VES LA PRIMERA Y LA ÚLTIMA LETRA DE LA PALABRA MÁS LARGA"
+      },
+      "longWords": {
+        "name": "LARGUITAS",
+        "desc": "CADA PALABRA DE 7 LETRAS O MÁS DA 2 S"
+      },
+      "spareTime": {
+        "name": "RELOJ GENEROSO",
+        "desc": "8 S MÁS EN CADA NIVEL DE LA ERA"
+      },
+      "tailwind": {
+        "name": "VIENTO A FAVOR",
+        "desc": "LA RACHA SUBE EL DOBLE"
+      },
+      "noHints": {
+        "name": "SIN PISTAS",
+        "desc": "NO SALEN LETRAS DE PISTA SOLAS: SOLO LAS DEL MODO LEXIO"
+      },
+      "heavyBar": {
+        "name": "BARRA PESADA",
+        "desc": "LA BARRA LEXIO ES UN 50 % MÁS GRANDE"
+      },
+      "frozenRacha": {
+        "name": "RACHA CONGELADA",
+        "desc": "LA RACHA NO SUBE EN TODA LA ERA"
+      },
+      "greedyClock": {
+        "name": "RELOJ VORAZ",
+        "desc": "CADA RONDA NO PERFECTA QUITA 3 S, EN VEZ DE 1"
+      },
+      "glass": {
+        "name": "CRISTAL",
+        "desc": "CADA PALABRA QUE NO VALE QUITA 1 S"
+      },
+      "shortCombo": {
+        "name": "COMBO CORTO",
+        "desc": "SOLO 3 S PARA ENCADENAR PALABRAS"
+      },
+      "nervousShuffle": {
+        "name": "BARAJADO NERVIOSO",
+        "desc": "LAS LETRAS SE BARAJAN CADA 5 S"
+      },
+      "stubborn": {
+        "name": "RETOS TERCOS",
+        "desc": "LAS LETRAS DE LOS RETOS NO SE DESCUBREN NUNCA"
+      },
+      "highThreshold": {
+        "name": "UMBRAL ALTO",
+        "desc": "EL UMBRAL PIDE UN 12 % MÁS, EN VEZ DE 6"
+      },
+      "noTip": {
+        "name": "SIN PROPINA",
+        "desc": "EL TIEMPO QUE SOBRA NO DA PUNTOS"
+      }
+    }
   },
   "modes": {
     "arcade": "INFINITO",
@@ -1560,7 +1624,7 @@
     "joinRoom": "UNIRSE A UNA SALA",
     "changeMode": "CAMBIAR MODO",
     "explain": {
-      "arcade": "LLEGA AL OBJETIVO Y PULSA TERMINAR: SUMAS PUNTOS POR LETRAS, NIVEL, RAPIDEZ Y CALIDAD, MULTIPLICADOS POR TU RACHA. CADA 3 NIVELES, UNA ERA CON RETOS NUEVOS.",
+      "arcade": "LLEGA AL OBJETIVO Y PULSA TERMINAR: SUMAS PUNTOS POR LETRAS, NIVEL, RAPIDEZ Y CALIDAD, MULTIPLICADOS POR TU RACHA. CADA 3 NIVELES, UNA ERA: SU ÚLTIMO NIVEL TRAE UN RETO NUEVO.",
       "infinite": "CADA NIVEL TIENE UN OBJETIVO DE PUNTOS: SI LLEGAS, SUBES; SI NO, SE ACABA. CUANTO MÁS ALTO, MÁS RETOS Y MENOS TIEMPO.",
       "babel": "10 PISOS CADA VEZ MÁS DIFÍCILES. AL SUPERAR UNO ELIGES UNA CARTA; TRAS EL 3 Y EL 9 HAY TIENDA, TRAS EL 6 UN EVENTO, Y EN EL 10 TE ESPERA EL JEFE.",
       "daily": "UNA SOLA RONDA CON LA PALABRA DEL DÍA, LA MISMA PARA TODOS. ENCUENTRA TODAS LAS QUE PUEDAS Y COMPARA TU PUNTUACIÓN.",

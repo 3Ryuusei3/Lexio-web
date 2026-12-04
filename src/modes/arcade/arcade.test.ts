@@ -3,20 +3,47 @@ import { describe, expect, it } from "vitest";
 
 import arcadeMode, { activeMechanics, arcadeBoardSpec, mechanicsFrom } from ".";
 import {
+  ALL_MECHANICS,
+  UNLOCK_LEVELS,
   drawArcadeMechanics,
   eraEndSeconds,
   eraOf,
+  goalPct,
   isThreshold,
+  LAST_NAMED_ERA,
   levelInEra,
   livesAfterEra,
   mechanicsCount,
-  mechanicsRange,
+  newChallengeOrder,
+  newMechanicAt,
   objectivePct,
   secondsAfterRound,
   unlockedMechanics,
 } from "./eras";
+import useArcadeStore from "../../store/useArcadeStore";
 import { fmtRacha, nextRacha, qualityBonus, roundScore, speedPoints } from "./scoring";
 import {
+  ALL_ERA_RULES,
+  CONFLICTS,
+  ERA_RULES,
+  NAMED_ERA_RULES,
+  NAMED_ERA_RULES_ROOM,
+  NO_ERA_EFFECTS,
+  TWO_AGAINST_FROM,
+  eraEffects,
+  eraEffectsFor,
+  eraRulesFor,
+  hashSeed,
+  rulesKeyFor,
+  type EraEffects,
+} from "./eraRules";
+import { SHUFFLE_INTERVAL } from "../../constant";
+import es from "../../i18n/locales/es.json";
+import en from "../../i18n/locales/en.json";
+import {
+  AUTO_HINT_MS,
+  COMBO_WINDOW_MS,
+  MAX_AUTO_HINTS,
   MAX_FILLS,
   barSize,
   emptyLexio,
@@ -41,13 +68,28 @@ describe("eras", () => {
     expect([2, 4, 7].some(isThreshold)).toBe(false);
   });
 
-  it("unlocks the challenges in pairs, all of them by level 13", () => {
-    expect(unlockedMechanics(3)).toEqual([]);
-    expect(unlockedMechanics(4)).toEqual(["still", "mirrored"]);
-    expect(unlockedMechanics(7)).toEqual(["still", "mirrored", "dark", "lightning"]);
-    expect(unlockedMechanics(10)).toHaveLength(6);
-    expect(unlockedMechanics(13)).toHaveLength(7);
+  it("brings new challenges one at a time: every era's end, then its start and end", () => {
+    // Eras 1–3: their threshold; eras 4–5: their first and last level
+    expect(UNLOCK_LEVELS).toEqual([3, 6, 9, 10, 12, 13, 15]);
+    expect(new Set(UNLOCK_LEVELS).size).toBe(UNLOCK_LEVELS.length);
+    expect(UNLOCK_LEVELS).toHaveLength(ALL_MECHANICS.length);
+    expect(unlockedMechanics(2)).toEqual([]);
+    expect(unlockedMechanics(3)).toEqual(["still"]);
+    expect(unlockedMechanics(9)).toHaveLength(3);
+    expect(unlockedMechanics(15)).toHaveLength(7);
     expect(unlockedMechanics(99)).toHaveLength(7);
+    expect(newMechanicAt(10, ["first", "dark", "still", "hidden", "fake", "lightning", "mirrored"])).toBe("hidden");
+    expect(newMechanicAt(11)).toBeNull();
+  });
+
+  it("meets the challenges in a different order every game", () => {
+    const firsts = new Set<string>();
+    for (let seed = 1; seed < 60; seed++) {
+      const order = newChallengeOrder(seeded(seed * 104729));
+      expect([...order].sort()).toEqual([...ALL_MECHANICS].sort());
+      firsts.add(order[0]);
+    }
+    expect(firsts.size).toBeGreaterThan(3);
   });
 
   it("keeps the warm-up easy, then one point per level up to 75 %, more on thresholds", () => {
@@ -62,49 +104,34 @@ describe("eras", () => {
 });
 
 describe("challenges per level", () => {
-  it("draws none in the warm-up and up to 3 in the infinite era", () => {
+  const ORDER = ["first", "dark", "still", "hidden", "fake", "lightning", "mirrored"] as const;
+  const order = [...ORDER];
+
+  it("draws none before the first one comes, up to 3 in the infinite era", () => {
     const r = seeded(7);
-    for (let l = 1; l <= 3; l++) expect(drawArcadeMechanics(l, [], r)).toEqual([]);
-    for (let l = 4; l <= 60; l++) {
-      const m = drawArcadeMechanics(l, [], r);
-      expect(m.length).toBeLessThanOrEqual(3);
+    for (let l = 1; l <= 2; l++) expect(drawArcadeMechanics(l, [], r, order)).toEqual([]);
+    for (let l = 3; l <= 60; l++) {
+      const m = drawArcadeMechanics(l, [], r, order);
+      expect(m.length).toBeGreaterThanOrEqual(1);
+      expect(m.length).toBeLessThanOrEqual(l < 10 ? 1 : l <= 15 ? 2 : 3);
       expect(new Set(m).size).toBe(m.length);
-      expect(m.every((k) => unlockedMechanics(l).includes(k))).toBe(true);
+      expect(m.every((k) => unlockedMechanics(l, order).includes(k))).toBe(true);
     }
     expect(mechanicsCount(45)).toBe(3);
-    // The era end tells how many: it agrees with the draw
-    for (let l = 1; l <= 40; l++) {
-      const [lo, hi] = mechanicsRange(eraOf(l));
-      for (const x of [0.1, 0.9]) {
-        const n = mechanicsCount(l, () => x);
-        expect(n).toBeGreaterThanOrEqual(lo);
-        expect(n).toBeLessThanOrEqual(hi);
-      }
-    }
   });
 
-  it("always brings the era's new challenge on its first level", () => {
+  it("always brings a level's new challenge, and only one new per level", () => {
     for (let seed = 1; seed < 40; seed++) {
-      const era3 = drawArcadeMechanics(7, [], seeded(seed));
-      expect(era3.some((k) => k === "dark" || k === "lightning")).toBe(true);
-      expect(drawArcadeMechanics(13, [], seeded(seed))).toContain("first");
+      UNLOCK_LEVELS.forEach((l, i) => {
+        const m = drawArcadeMechanics(l, [], seeded(seed), order);
+        expect(m).toContain(order[i]);
+        // The others have all come before
+        expect(m.filter((k) => !unlockedMechanics(l - 1, order).includes(k))).toEqual([order[i]]);
+      });
     }
-  });
-
-  it("shows both of an era's new challenges by its second level", () => {
-    for (let seed = 1; seed < 40; seed++) {
-      const r = seeded(seed);
-      const first = drawArcadeMechanics(4, [], r);
-      const second = drawArcadeMechanics(5, first, r);
-      expect(new Set([...first, ...second])).toEqual(new Set(["still", "mirrored"]));
-    }
-  });
-
-  it("brings the era's new challenge almost always in its era", () => {
-    const r = seeded(3);
-    let hits = 0;
-    for (let i = 0; i < 400; i++) if (drawArcadeMechanics(14, [], r).includes("first")) hits++;
-    expect(hits / 400).toBeGreaterThan(0.75);
+    // Level 3 and 6: the new one alone
+    expect(drawArcadeMechanics(3, [], seeded(1), order)).toEqual(["first"]);
+    expect(drawArcadeMechanics(6, ["first"], seeded(1), order)).toEqual(["dark"]);
   });
 
   it("rotates: prefers what the previous level didn't have", () => {
@@ -115,11 +142,15 @@ describe("challenges per level", () => {
       if (m.includes("still")) repeated++;
     }
     expect(repeated).toBe(0);
+    // Two have come, one a level: they take turns
+    expect(drawArcadeMechanics(7, ["dark"], seeded(2), order)).toEqual(["first"]);
+    expect(drawArcadeMechanics(8, ["first"], seeded(2), order)).toEqual(["dark"]);
   });
 
-  it("goes through the mode's drawMechanics", () => {
-    const m = arcadeMode.drawMechanics!(13, mechanicsFrom([]), seeded(5));
-    expect(activeMechanics(m)).toContain("first");
+  it("goes through the mode's drawMechanics, in this game's order", () => {
+    const { order: gameOrder } = useArcadeStore.getState().run;
+    const m = arcadeMode.drawMechanics!(3, mechanicsFrom([]), seeded(5));
+    expect(activeMechanics(m)).toEqual([gameOrder[0]]);
   });
 });
 
@@ -307,10 +338,11 @@ describe("run (settleRound)", () => {
     // −2 + min(2, 3 + 2 − 1) = 0; the era: −3 + 0 = −3
     expect(outcome.eraEnd?.seconds).toBe(0);
     expect(outcome.seconds).toBe(-1);
-    expect(after.era).toEqual({ roundsAt90: 0, lifeUsed: false, secondsLost: 0, rounds: [] });
+    expect(after.era).toEqual({ roundsAt90: 0, lifeUsed: false, netUsed: false, secondsLost: 0, rounds: [] });
+    expect(after.order).toEqual(run.order);
     // The era's end keeps its rounds
     expect(outcome.eraEnd?.rounds.map((x) => x.level)).toEqual([1, 2, 3]);
-    expect(outcome.eraEnd?.rounds.every((x) => x.points > 0)).toBe(true);
+    expect(outcome.eraEnd?.rounds.every((x) => x.score.total > 0)).toBe(true);
   });
 
   it("gives a life at the end of era 3", () => {
@@ -349,5 +381,198 @@ describe("run (settleRound)", () => {
     const { outcome } = settleRound(newRun(), { ...base, level: 3, passed: false });
     expect(outcome.gameOver).toBe(true);
     expect(outcome.seconds).toBe(0);
+  });
+});
+
+describe("era rules", () => {
+  const solo = (seed: number) => ({ seed, room: false });
+  const room = (seed: number) => ({ seed, room: true });
+
+  it("brings the same pair to eras 1–5: the warm-up only one for", () => {
+    expect(NAMED_ERA_RULES).toHaveLength(LAST_NAMED_ERA);
+    expect(NAMED_ERA_RULES_ROOM).toHaveLength(LAST_NAMED_ERA);
+    expect(eraRulesFor(1, solo(1))).toEqual({ good: ["quickHints"], bad: [] });
+    expect(eraRulesFor(2, solo(1))).toEqual({ good: ["longCombo"], bad: ["noHints"] });
+    expect(eraRulesFor(5, solo(9))).toEqual({ good: ["safetyNet"], bad: ["greedyClock"] });
+    for (let era = 2; era <= LAST_NAMED_ERA; era++) {
+      for (const r of [NAMED_ERA_RULES[era - 1], NAMED_ERA_RULES_ROOM[era - 1]]) {
+        expect(r.good.map((id) => ERA_RULES[id].kind)).toEqual(["good"]);
+        expect(r.bad.map((id) => ERA_RULES[id].kind)).toEqual(["bad"]);
+      }
+    }
+    expect(eraRulesFor(1, room(1)).bad).toEqual([]);
+  });
+
+  it("never brings to rooms what only works alone", () => {
+    for (let seed = 1; seed < 30; seed++) {
+      for (let era = 1; era <= 40; era++) {
+        const r = eraRulesFor(era, room(seed * 7919));
+        expect([...r.good, ...r.bad].some((id) => ERA_RULES[id].soloOnly)).toBe(false);
+      }
+    }
+  });
+
+  it("draws the infinite era's: one for, one against (two from era 9), nothing from the era before, nothing that clashes", () => {
+    for (const key of [solo(3), solo(77), room(5), room(1234)]) {
+      for (let era = LAST_NAMED_ERA + 1; era <= 60; era++) {
+        const r = eraRulesFor(era, key);
+        const before = eraRulesFor(era - 1, key);
+        const all = [...r.good, ...r.bad];
+        expect(r.good).toHaveLength(1);
+        expect(r.bad).toHaveLength(era >= TWO_AGAINST_FROM ? 2 : 1);
+        expect(r.good.every((id) => ERA_RULES[id].kind === "good")).toBe(true);
+        expect(r.bad.every((id) => ERA_RULES[id].kind === "bad")).toBe(true);
+        expect(new Set(all).size).toBe(all.length);
+        expect(all.some((id) => [...before.good, ...before.bad].includes(id))).toBe(false);
+        for (const [a, b] of CONFLICTS) expect(all.includes(a) && all.includes(b)).toBe(false);
+      }
+    }
+  });
+
+  it("draws the same for the same seed (every screen of a room), others for others", () => {
+    expect(eraRulesFor(12, solo(42))).toEqual(eraRulesFor(12, solo(42)));
+    const key = rulesKeyFor(true, "ABCD", 1);
+    expect(key).toEqual(rulesKeyFor(true, "ABCD", 999));
+    expect(key.seed).toBe(hashSeed("ABCD"));
+    expect(rulesKeyFor(false, "ABCD", 7)).toEqual({ seed: 7, room: false });
+    const draws = new Set<string>();
+    for (let seed = 1; seed < 40; seed++) draws.add(JSON.stringify(eraRulesFor(6, solo(seed))));
+    expect(draws.size).toBeGreaterThan(8);
+    // Every rule comes sometime
+    const seen = new Set<string>();
+    for (let seed = 1; seed < 60; seed++)
+      for (let era = 1; era <= 20; era++) {
+        const r = eraRulesFor(era, solo(seed));
+        [...r.good, ...r.bad].forEach((id) => seen.add(id));
+      }
+    expect(seen.size).toBe(ALL_ERA_RULES.length);
+  });
+
+  it("folds into what they change", () => {
+    expect(NO_ERA_EFFECTS).toMatchObject({
+      autoHintMs: AUTO_HINT_MS,
+      maxAutoHints: MAX_AUTO_HINTS,
+      comboWindowMs: COMBO_WINDOW_MS,
+      maxFills: MAX_FILLS,
+      roundLoss: 1,
+      thresholdExtra: 6,
+    });
+    expect(eraEffectsFor(1, solo(1))).toMatchObject({ autoHintMs: 10000, maxAutoHints: 5 });
+    expect(eraEffectsFor(2, solo(1))).toMatchObject({ comboWindowMs: 8000, maxAutoHints: 0 });
+    expect(eraEffectsFor(3, solo(1))).toMatchObject({ xDouble: true, barFactor: 1.5 });
+    expect(eraEffectsFor(4, solo(1))).toMatchObject({ goalDelta: -5, rachaFrozen: true });
+    expect(eraEffectsFor(5, solo(1))).toMatchObject({ safetyNet: true, roundLoss: 3 });
+    expect(eraEffectsFor(1, room(1))).toMatchObject({ extraSeconds: 8, maxAutoHints: MAX_AUTO_HINTS });
+    expect(eraEffects({ good: ["thirdFill"], bad: ["highThreshold", "stubborn"] })).toMatchObject({
+      maxFills: 3,
+      thresholdExtra: 12,
+      noReveal: true,
+    });
+  });
+
+  it("has a name and what it does in both languages", () => {
+    for (const lang of [es, en]) {
+      const rules = (lang as { arcade: { rules: Record<string, { name: string; desc: string }> } }).arcade.rules;
+      for (const id of ALL_ERA_RULES) {
+        expect(rules[id]?.name).toBeTruthy();
+        expect(rules[id]?.desc).toBeTruthy();
+      }
+    }
+  });
+
+  it("moves the goal (MIRA BAJA, UMBRAL ALTO)", () => {
+    expect(goalPct(10, -5)).toBe(objectivePct(10) - 5);
+    expect(goalPct(12, -5)).toBe(objectivePct(12) - 5);
+    expect(goalPct(21, 0, 12)).toBe(objectivePct(21) + 6);
+    expect(goalPct(2)).toBe(objectivePct(2));
+    // Through the mode (alone: era 4 is MIRA BAJA's)
+    const ctx = { language: "es", difficulty: "medium" as const };
+    expect(arcadeMode.levelConfig(10, ctx).objectivePct).toBe(objectivePct(10) - 5);
+    expect(arcadeMode.levelConfig(4, ctx).shuffleIntervalMs).toBe(SHUFFLE_INTERVAL);
+  });
+
+  it("takes or gives seconds after a round (RELOJ VORAZ, PERFECTO PREMIADO)", () => {
+    expect(secondsAfterRound(false, 70, 3)).toBe(-3);
+    expect(secondsAfterRound(false, 41, 3)).toBe(-1);
+    expect(secondsAfterRound(true, 70, 3, 3)).toBe(3);
+  });
+
+  it("tunes the LEXIO bar (BARRA PESADA, TERCERA CARGA, COMBO LARGO, LEXIO LARGO)", () => {
+    expect(barSize(16, 0, 1, 1.5)).toBe(Math.round(barSize(16, 0) * 1.5));
+    const word = (at: number) => ({ at, length: 7, usesX: false, boardWords: 20 });
+    const tuning = { comboWindowMs: 8000, barFactor: 1, maxFills: 3 };
+    let s = emptyLexio();
+    let fills = 0;
+    for (let i = 1; i <= 200; i++) {
+      const r = lexioOnWord(s, word(i * 7000), tuning);
+      s = r.state;
+      if (r.filled) fills++;
+    }
+    expect(fills).toBe(3);
+    // 7 s apart: a combo with 8 s, not with 5
+    expect(s.combo).toBeGreaterThan(1);
+    expect(lexioOnWord({ ...emptyLexio(), lastWordAt: 0, combo: 1 }, word(7000)).state.combo).toBe(1);
+    expect(lexioMode(false, 2).ms).toBe(12000);
+  });
+});
+
+describe("run with the era's rules", () => {
+  const base = {
+    letterPoints: 100,
+    lexioExtra: 0,
+    mechanics: 0,
+    secondsLeft: 10,
+    completionPct: 75,
+    passed: true,
+    isPerfect: false,
+    gameTime: 90,
+  };
+  const fx = (over: Partial<EraEffects>): EraEffects => ({ ...NO_ERA_EFFECTS, ...over });
+
+  it("RED: the era's first failed level again, no life spent, the streak stays; the second, as always", () => {
+    const run = { ...newRun(), lives: 1, racha: 1.4 };
+    const effects = fx({ safetyNet: true });
+    const first = settleRound(run, { ...base, level: 13, passed: false, completionPct: 20, effects });
+    expect(first.outcome).toMatchObject({ repeat: true, netUsed: true, gameOver: false });
+    expect(first.run).toMatchObject({ lives: 1, racha: 1.4, livesUsed: 0 });
+    expect(first.run.era.netUsed).toBe(true);
+    expect(first.run.era.lifeUsed).toBe(false);
+    expect(first.outcome.eraEnd).toBeNull();
+    // Again in the same era: the life now
+    const second = settleRound(first.run, { ...base, level: 13, passed: false, completionPct: 20, effects });
+    expect(second.outcome).toMatchObject({ repeat: true, netUsed: false });
+    expect(second.run).toMatchObject({ lives: 0, racha: 1 });
+    // And without lives, the end
+    const third = settleRound(second.run, { ...base, level: 13, passed: false, effects });
+    expect(third.outcome.gameOver).toBe(true);
+  });
+
+  it("RACHA CONGELADA keeps the streak; a life spent still takes it to ×1", () => {
+    const effects = fx({ rachaFrozen: true });
+    const run = { ...newRun(), racha: 1.3, lives: 1 };
+    expect(settleRound(run, { ...base, level: 10, completionPct: 95, effects }).run.racha).toBe(1.3);
+    expect(settleRound(run, { ...base, level: 10, passed: false, effects }).run.racha).toBe(1);
+  });
+
+  it("VIENTO A FAVOR doubles the streak's step", () => {
+    const run = { ...newRun(), racha: 1 };
+    expect(settleRound(run, { ...base, level: 7, completionPct: 85, effects: fx({ rachaStepFactor: 2 }) }).run.racha).toBe(1.2);
+  });
+
+  it("RELOJ VORAZ takes 3 s, PERFECTO PREMIADO gives 3", () => {
+    expect(settleRound(newRun(), { ...base, level: 13, effects: fx({ roundLoss: 3 }) }).outcome.seconds).toBe(-3);
+    expect(
+      settleRound(newRun(), { ...base, level: 7, isPerfect: true, effects: fx({ perfectGain: 3 }) }).outcome.seconds,
+    ).toBe(3);
+  });
+
+  it("SIN PROPINA: no speed points; RELOJ GENEROSO: the round's clock is longer", () => {
+    const tip = settleRound(newRun(), { ...base, level: 7, secondsLeft: 45, effects: fx({ noSpeed: true }) });
+    expect(tip.outcome.points.speed).toBe(0);
+    const spare = settleRound(newRun(), { ...base, level: 4, gameTime: 72, secondsLeft: 40, effects: fx({ extraSeconds: 8 }) });
+    expect(spare.outcome.roundTime).toBe(80);
+    expect(spare.outcome.points.speed).toBe(50);
+    // The clock it carries on doesn't keep them
+    expect(spare.outcome.seconds).toBe(-1);
   });
 });

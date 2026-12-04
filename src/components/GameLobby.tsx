@@ -37,6 +37,7 @@ import { primeMobileKeyboard } from "../utils/mobileKeyboard";
 import useMobileLayout from "../hooks/useMobileLayout";
 import { playSound } from "../utils/sound";
 import { useActiveMode } from "../modes";
+import { arcadeRoundTime } from "../modes/arcade";
 
 export default function GameLobby() {
   const {
@@ -186,7 +187,9 @@ export default function GameLobby() {
       setIsAdvancing(true);
       try {
         // gameTime ya incluye los segundos ganados/perdidos de esta ronda
-        const { gameTime: duration } = useGameStore.getState();
+        // (arcade: plus what the next level's era adds, RELOJ GENEROSO)
+        const { gameTime, level: nextLevel } = useGameStore.getState();
+        const duration = isArcade ? arcadeRoundTime(nextLevel, gameTime) : gameTime;
         const { error } = await startRound(roomCode, randomWord, duration);
 
         if (error) {
@@ -212,6 +215,7 @@ export default function GameLobby() {
     canAdvance,
     isAdvancing,
     isPlayer,
+    isArcade,
     players,
     role,
     roomCode,

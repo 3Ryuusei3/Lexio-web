@@ -8,6 +8,7 @@ import HiddenLetterIcon from "./HiddenLetterIcon";
 import { MODE_SYMBOL } from "./ModePicker";
 import userIcon from "../assets/user.svg";
 import usersIcon from "../assets/users.svg";
+import EraRuleChips from "./EraRuleChips";
 import { ERA_SIZE } from "../modes/arcade/eras";
 
 interface Slide {
@@ -378,6 +379,16 @@ export function ArcadeInstructions(): Slide[] {
             <span className="howto-chip howto-chip--mirrored">{t("mechanicChips.mirrored.short")}</span>
             <span className="howto-chip howto-chip--dark">{t("mechanicChips.dark.short")}</span>
             <span className="howto-chip howto-chip--score">{t("mechanicChips.lightning.short")}</span>
+          </div>
+        </>
+      ),
+    },
+    {
+      content: (
+        <>
+          <h4 className="highlight">{t("howToPlay.arcade.rules")}</h4>
+          <div className="howto-row">
+            <EraRuleChips rules={{ good: ["longCombo"], bad: ["noHints"] }} />
           </div>
         </>
       ),

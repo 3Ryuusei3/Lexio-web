@@ -17,6 +17,8 @@ import { BabelDots, CrownIcon } from "./BabelTower";
 import { BabelCardsModal, Coin, HeartIcon } from "./BabelFloorBar";
 import { ERA_SIZE } from "../modes/arcade/eras";
 import { fmtRacha } from "../modes/arcade/scoring";
+import type { EraRules } from "../modes/arcade/eraRules";
+import EraRuleChips from "./EraRuleChips";
 
 interface GameHudProps {
   words: Word[];
@@ -45,6 +47,8 @@ export interface ArcadeHudInfo {
   /** 1–3 (3: the era's threshold) */
   levelInEra: number;
   infiniteEra: boolean;
+  /** The era's rules (▲ for, ▼ against; the name on hover) */
+  rules?: EraRules;
 }
 
 /**
@@ -166,6 +170,7 @@ export default function GameHud({
               >
                 <span className="arcade-level__era-name">
                   {arcade.infiniteEra ? "ERA ∞" : t("arcade.era", { era: arcade.era })}
+                  {arcade.rules && <EraRuleChips rules={arcade.rules} icons />}
                 </span>
                 <span className="babel-dots" aria-hidden="true">
                   {Array.from({ length: ERA_SIZE }, (_, k) => k + 1).map((i) => (

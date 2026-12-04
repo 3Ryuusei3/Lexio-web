@@ -1,27 +1,32 @@
 /**
  * INFINITO arcade between rounds: the pieces its screens share (lives and
  * streak on top, the era's strip, the round's numbers, what comes next and
- * its challenges). They use BABEL's classes: the same look.
+ * its challenges, the era's rules). They use BABEL's classes: the same look.
  */
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import BabelPanel from "../../atoms/BabelPanel";
 import DifficultyTag from "../../atoms/DifficultyTag";
 import StatBox from "../../atoms/StatBox";
 import { HeartIcon } from "../../atoms/BabelFloorBar";
+import MechanicsModal from "../../atoms/MechanicsModal";
 import useArcadeStore from "../../store/useArcadeStore";
 import useGameStore from "../../store/useGameStore";
 import useMobileLayout from "../../hooks/useMobileLayout";
+import useArcadeEraRules from "../../hooks/useArcadeEraRules";
 import {
   ERA_SIZE,
   eraLevels,
   eraOf,
+  goalPct,
   isInfiniteEra,
   isThreshold,
   levelInEra,
-  newMechanicsOf,
-  objectivePct,
+  newMechanicAt,
 } from "../../modes/arcade/eras";
+import type { EraRuleId, EraRuleKind } from "../../modes/arcade/eraRules";
+import EraRuleChips from "../../atoms/EraRuleChips";
 import { activeMechanics } from "../../modes/arcade";
 import type { MechanicKey } from "../../modes/types";
 
@@ -88,12 +93,16 @@ export function ArcadeEraStrip({
   const { t } = useTranslation();
   const eraName = useEraName();
   const era = eraOf(level);
+  const { rules } = useArcadeEraRules(era, true);
   const [first] = eraLevels(era);
   const levels = Array.from({ length: ERA_SIZE }, (_, i) => first + i);
   return (
-    <div className="arcade-era-strip" role="img" aria-label={eraName(era)}>
-      <span className="arcade-era-strip__name">{eraName(era)}</span>
-      <div className="babel-tower arcade-era-strip__tower">
+    <div className="arcade-era-strip">
+      <span className="arcade-era-strip__head">
+        <span className="arcade-era-strip__name">{eraName(era)}</span>
+        <EraRuleChips rules={rules} />
+      </span>
+      <div className="babel-tower arcade-era-strip__tower" aria-hidden="true">
         {levels.map((l) => {
           const done = mark === "done" ? l <= level : l < level;
           const here = l === level && mark !== "done";
@@ -153,14 +162,18 @@ export function ArcadeNextPanel() {
   const gameTime = useGameStore((s) => s.gameTime);
   const randomWord = useGameStore((s) => s.randomWord);
   const mechanics = useGameStore((s) => s.gameMechanics);
+  // (with what its era's rules change: the goal, RELOJ GENEROSO's seconds)
+  const { effects } = useArcadeEraRules(level);
   const active = activeMechanics(mechanics);
   const long = !isMobile;
   const label = (k: string) => t(`arcade.next.${k}${long ? "Long" : ""}`);
   const letters = randomWord ? randomWord.length + (mechanics.fake ? 1 : 0) : null;
+  const goal = goalPct(level, effects.goalDelta, effects.thresholdExtra);
+  const time = gameTime + effects.extraSeconds;
   const cells = [
     { key: "letters", label: label("letters"), value: letters ?? "…" },
-    { key: "goal", label: label("goal"), value: `${objectivePct(level)} %` },
-    { key: "time", label: label("time"), value: `${gameTime} ${t("common.seconds")}` },
+    { key: "goal", label: label("goal"), value: `${goal} %` },
+    { key: "time", label: label("time"), value: `${time} ${t("common.seconds")}` },
     { key: "challenges", label: label("challenges"), value: active.length },
   ];
   return (
@@ -188,13 +201,15 @@ export function ArcadeNextPanel() {
   );
 }
 
-/** The next level's challenges, one line each (the era's new one marked) */
+/** The next level's challenges, one line each (the one it brings for the
+ *  first time marked); each opens its explanation */
 export function ArcadeRetosPanel() {
   const { t } = useTranslation();
   const level = useGameStore((s) => s.level);
   const mechanics = useGameStore((s) => s.gameMechanics);
+  const order = useArcadeStore((s) => s.run.order);
   const active = activeMechanics(mechanics);
-  const fresh = newMechanicsOf(eraOf(level));
+  const fresh = newMechanicAt(level, order);
   return (
     <BabelPanel tone="cyan" label={t("arcade.retosTitle", { level })} className="arcade-retos-panel">
       {active.length === 0 ? (
@@ -202,7 +217,7 @@ export function ArcadeRetosPanel() {
       ) : (
         <ul className="arcade-retos">
           {active.map((k) => (
-            <RetoRow key={k} id={k} isNew={fresh.includes(k)} />
+            <RetoRow key={k} id={k} isNew={k === fresh} />
           ))}
         </ul>
       )}
@@ -210,18 +225,76 @@ export function ArcadeRetosPanel() {
   );
 }
 
+/** A challenge: its colour, name and what it does; a tap explains it (the
+ *  same window as everywhere) */
 export function RetoRow({ id, isNew = false }: { id: MechanicKey; isNew?: boolean }) {
   const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
   return (
-    <li className={`arcade-reto arcade-reto--${id}`}>
-      <span className={`arcade-reto__tile mechanic-chip--${id}`} aria-hidden="true" />
+    <li className={`arcade-reto arcade-reto--${id} ${isNew ? "is-new" : ""}`}>
+      <button type="button" className="arcade-reto__button" onClick={() => setOpen(true)}>
+        <span className={`arcade-reto__tile mechanic-chip--${id}`} aria-hidden="true" />
+        <span className="arcade-reto__text">
+          <strong>
+            {t(`mechanicChips.${id}.short`)}
+            {isNew && <span className="babel-card__badge">{t("arcade.new")}</span>}
+          </strong>
+          <small>{t(`arcade.retoDesc.${id}`)}</small>
+        </span>
+        <span className="arcade-reto__more" aria-hidden="true">
+          ?
+        </span>
+      </button>
+      <MechanicsModal isOpen={open} setModalOpen={setOpen} mechanicType={id} />
+    </li>
+  );
+}
+
+// ── The era's rules: one for, one against ────────────────────────────────
+
+/** A rule of the era: gold ▲ for, pink ▼ against; its name and what it does */
+export function EraRuleRow({ id, kind }: { id: EraRuleId; kind: EraRuleKind }) {
+  const { t } = useTranslation();
+  return (
+    <li className={`arcade-reto arcade-rule arcade-rule--${kind}`}>
+      <span className="arcade-reto__tile arcade-rule__tile" aria-hidden="true">
+        {kind === "good" ? "▲" : "▼"}
+      </span>
       <span className="arcade-reto__text">
         <strong>
-          {t(`mechanicChips.${id}.short`)}
-          {isNew && <span className="babel-card__badge">{t("arcade.new")}</span>}
+          {t(`arcade.rules.${id}.name`)}
+          <span className="arcade-rule__kind">{t(kind === "good" ? "arcade.ruleGood" : "arcade.ruleBad")}</span>
         </strong>
-        <small>{t(`arcade.retoDesc.${id}`)}</small>
+        <small>{t(`arcade.rules.${id}.desc`)}</small>
       </span>
     </li>
+  );
+}
+
+/** What an era brings: its rules, for and against (the era's end shows the
+ *  next one's) */
+export function ArcadeEraRulesPanel({ era }: { era: number }) {
+  const { t } = useTranslation();
+  const eraName = useEraName();
+  const { rules } = useArcadeEraRules(era, true);
+  const levels = eraLevels(era);
+  return (
+    <BabelPanel tone="orange" label={t("arcade.rulesTitle", { name: eraName(era) })} className="arcade-rules-panel">
+      <ul className="arcade-retos arcade-rules">
+        {rules.good.map((id) => (
+          <EraRuleRow key={id} id={id} kind="good" />
+        ))}
+        {rules.bad.map((id) => (
+          <EraRuleRow key={id} id={id} kind="bad" />
+        ))}
+      </ul>
+      {rules.bad.length === 0 && <p className="babel-panel__empty">{t("arcade.rulesNoBad")}</p>}
+      {isInfiniteEra(era) && (
+        <span className="babel-next-panel__tag">
+          {t("arcade.rulesLevels", { from: levels[0], to: levels[levels.length - 1] })} ·{" "}
+          {t("arcade.rulesInfinite")}
+        </span>
+      )}
+    </BabelPanel>
   );
 }

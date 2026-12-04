@@ -24,6 +24,7 @@ import { eraOf, isInfiniteEra, levelInEra } from "../modes/arcade/eras";
 import useArcadeStore from "../store/useArcadeStore";
 import useLightning from "../hooks/useLightning";
 import useArcadeRound from "../hooks/useArcadeRound";
+import useArcadeEraRules from "../hooks/useArcadeEraRules";
 import { saveArcadeScore } from "../modes/arcade/save";
 
 import { insertScoreWithNextId } from "../services/rooms";
@@ -110,8 +111,13 @@ export default function GameScreen() {
   // clock keeps a fixed start and the duration grows or shrinks
   // (rooms too: the host's run is shared; its seconds come with it)
   const isBabel = gameMode.id === "babel";
-  // INFINITO arcade: points per round, streak and lives (useArcadeStore)
+  // INFINITO arcade: points per round, streak and lives (useArcadeStore);
+  // the era's rules (one for, one against) and the seconds the round has
+  // won or lost with them (alone)
   const isArcade = gameMode.id === "arcade";
+  const arcadeEra = useArcadeEraRules(level);
+  const arcadeFx = arcadeEra.effects;
+  const arcadeRoundBonus = useArcadeStore((s) => (isArcade && !isMulti ? s.roundBonus : 0));
   const babelBonus = useBabelStore((st) => st.floorBonus);
   // Congelar / Calma: the clock's start moves on; meanwhile it shows the
   // time it had when it stopped
@@ -121,11 +127,16 @@ export default function GameScreen() {
   // The clock starts after the round's intro (the letters dropping in);
   // rooms: everyone from the server's start, plus the same intro
   const [mountedAt] = useState(() => Date.now());
+  // (arcade: rooms get the era's extra seconds from the host's duration)
   const baseDuration =
-    isMulti && rtRound?.duration_seconds ? rtRound.duration_seconds : gameTime;
+    isMulti && rtRound?.duration_seconds
+      ? rtRound.duration_seconds
+      : gameTime + (isArcade ? arcadeFx.extraSeconds : 0);
   const roundDuration = isBabel
     ? Math.max(1, baseDuration + babelBonus)
-    : baseDuration;
+    : isArcade
+      ? Math.max(1, baseDuration + arcadeRoundBonus)
+      : baseDuration;
   const roundStartedAtMs =
     (isMulti && rtRound?.started_at
       ? serverIsoToLocalMs(rtRound.started_at, clockOffsetMs) + freezeShiftMs
@@ -324,9 +335,11 @@ export default function GameScreen() {
     startedAt,
     over: doneAt !== null || percentage === 0,
     wordPoints,
+    effects: arcadeFx,
   });
   const arcadeExtraRef = useRef(0);
   arcadeExtraRef.current = arcadeRound.lexioExtra;
+  const arcadeWrongWord = arcadeRound.wrongWord;
 
   const [hasPlayedGoalSound, setHasPlayedGoalSound] = useState(false);
   const [hasPlayedRevealSound, setHasPlayedRevealSound] = useState(false);
@@ -550,6 +563,7 @@ export default function GameScreen() {
       gameTime: useGameStore.getState().gameTime,
       goalPoints: levelStats.goalPoints,
       wordsFound: correctWords.length,
+      effects: arcadeFx,
     });
     const { run } = useArcadeStore.getState();
     // Rooms: the host moves everyone on (its run is the group's)
@@ -595,6 +609,7 @@ export default function GameScreen() {
     levelStats.isPerfect,
     levelStats.goalPoints,
     correctWords.length,
+    arcadeFx,
     endGameAndSaveScore,
     advanceToNextLevel,
   ]);
@@ -707,9 +722,10 @@ export default function GameScreen() {
             era: eraOf(level),
             levelInEra: levelInEra(level),
             infiniteEra: isInfiniteEra(eraOf(level)),
+            rules: arcadeEra.rules,
           }
         : undefined,
-    [isArcade, arcadeRun.lives, arcadeRun.racha, level],
+    [isArcade, arcadeRun.lives, arcadeRun.racha, level, arcadeEra.rules],
   );
 
   // RELÁMPAGO: strikes the word list every 15 s until the letters show
@@ -738,9 +754,11 @@ export default function GameScreen() {
         if (canFinish) tryClimb(finishRound);
         return;
       }
+      // CRISTAL: a word that isn't on the board takes seconds
+      if (e.key === "Enter" && !possibleWords.includes(inputWord.trim())) arcadeWrongWord();
       handleKeyDown(e);
     },
-    [canFinish, finishRound, handleKeyDown, inputWord],
+    [canFinish, finishRound, handleKeyDown, inputWord, possibleWords, arcadeWrongWord],
   );
 
   useEffect(() => {

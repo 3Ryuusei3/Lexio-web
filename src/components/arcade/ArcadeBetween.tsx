@@ -2,9 +2,9 @@
  * INFINITO arcade between rounds, like BABEL between floors: first where
  * the round's points come from (line by line), then the antesala (the
  * era, the numbers, the last words, the next level and its challenges).
- * An era's last level shows the era's prize instead of the antesala; a
- * life spent shows its own screen. The lobby (GameLobby) keeps preparing
- * the next round meanwhile.
+ * An era's last level shows the era's prize (and what the next era brings)
+ * instead of the antesala; a life spent, or the era's RED, shows its own
+ * screen. The lobby (GameLobby) keeps preparing the next round meanwhile.
  */
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -20,20 +20,11 @@ import BabelPanelActions from "../babel/BabelPanelActions";
 import useArcadeStore from "../../store/useArcadeStore";
 import useGameStore from "../../store/useGameStore";
 import useMobileLayout from "../../hooks/useMobileLayout";
+import { ERA_END_SECONDS, isInfiniteEra, isThreshold } from "../../modes/arcade/eras";
+import { CHALLENGE_SHARE, POINTS_PER_LEVEL, type RoundScore } from "../../modes/arcade/scoring";
+import type { EraEnd, RoundOutcome } from "../../modes/arcade/run";
 import {
-  ALL_THREE_FROM,
-  ERA_END_SECONDS,
-  eraLevels,
-  mechanicsRange,
-  isInfiniteEra,
-  newMechanicsOf,
-  objectivePct,
-} from "../../modes/arcade/eras";
-import ArcadeNewChallenge from "./ArcadeChallengeDemo";
-import { THRESHOLD_LEN } from "../../modes/arcade";
-import { CHALLENGE_SHARE, POINTS_PER_LEVEL } from "../../modes/arcade/scoring";
-import type { RoundOutcome } from "../../modes/arcade/run";
-import {
+  ArcadeEraRulesPanel,
   ArcadeEraStrip,
   ArcadeNextPanel,
   ArcadeRetosPanel,
@@ -42,7 +33,6 @@ import {
   ArcadeDifficultyOnly,
   fmtNum,
   fmtRacha,
-  useEraName,
 } from "./ArcadeParts";
 
 const STEP_MS = 300;
@@ -320,41 +310,48 @@ function ArcadeSummary({
   );
 }
 
-// ── An era's end: its prize, and the next era ────────────────────────────
+// ── An era's end: what each of its levels gave, and the next level ───────
 
-function ArcadeEraEnd({
-  last,
-  onAdvance,
-  canAdvance,
-  onBack,
-}: {
-  last: RoundOutcome;
-  onAdvance: () => void;
-  canAdvance: boolean;
-  onBack: () => void;
-}) {
+/** The lines of the era's breakdown: where each level's points came from */
+const ERA_ROWS: { key: string; label: string; of: (s: RoundScore) => number }[] = [
+  { key: "letters", label: "arcade.rowLetters", of: (s) => s.letters },
+  { key: "level", label: "arcade.rowLevel", of: (s) => s.level },
+  { key: "challenges", label: "arcade.rowChallenges", of: (s) => s.challenges },
+  { key: "speed", label: "arcade.rowSpeed", of: (s) => s.speed },
+  { key: "quality", label: "arcade.rowQuality", of: (s) => s.quality },
+  { key: "threshold", label: "arcade.rowThreshold", of: (s) => s.threshold },
+  { key: "racha", label: "arcade.rowRacha", of: (s) => s.total - s.subtotal },
+];
+
+/** A table: a column per level of the era (a repeated one too) and the
+ *  era's sum; then the era's prize and its total */
+function ArcadeEraBreakdown({ end }: { end: EraEnd }) {
   const { t } = useTranslation();
-  const eraName = useEraName();
-  const end = last.eraEnd!;
-  const next = end.era + 1;
-  const nextLevels = eraLevels(next);
-  const from = nextLevels[0];
-  const to = nextLevels[nextLevels.length - 1];
-  const fresh = newMechanicsOf(next);
-  // What it gave back on top of the −2 s (shown apart)
+  const rounds = end.rounds;
+  const rows = ERA_ROWS.filter((r) => rounds.some((x) => r.of(x.score) !== 0));
+  const sum = (of: (s: RoundScore) => number) => rounds.reduce((n, x) => n + of(x.score), 0);
+  const roundsTotal = sum((s) => s.total);
+  const eraTotal = roundsTotal + end.points;
+  const signed = (n: number) => (n === 0 ? "–" : `${n > 0 ? "+" : ""}${fmtNum(n)}`);
+  // What it gave back on top of the −2 s
   const back = end.seconds + ERA_END_SECONDS;
-  const rows: { key: string; label: string; detail?: string; value: ReactNode }[] = [
-    { key: "end", label: t("arcade.eraEndRow"), detail: t("arcade.eraEndRowDetail"), value: `−${ERA_END_SECONDS} ${t("common.seconds")}` },
-    ...(back > 0
-      ? [
-          {
-            key: "bonus",
-            label: t("arcade.eraBonusRow"),
-            detail: t("arcade.eraBonusDetail", { n: end.roundsAt90 }) + (end.lifeUsed ? "" : ` · ${t("arcade.noLife")}`),
-            value: `+${back} ${t("common.seconds")}`,
-          },
-        ]
-      : []),
+  const prize: { key: string; label: string; detail?: string; value: ReactNode }[] = [
+    {
+      key: "points",
+      label: t("arcade.eraPointsRow"),
+      detail: t("arcade.eraPointsDetail", { era: end.era }),
+      value: `+${fmtNum(end.points)}`,
+    },
+    {
+      key: "time",
+      label: t("arcade.eraTimeRow"),
+      detail:
+        `${t("arcade.eraEndRowShort", { s: ERA_END_SECONDS })}` +
+        (back > 0
+          ? ` · ${t("arcade.eraBonusShort", { s: back, n: end.roundsAt90 })}${end.lifeUsed ? "" : ` · ${t("arcade.noLife")}`}`
+          : ""),
+      value: `${end.seconds > 0 ? "+" : end.seconds < 0 ? "−" : ""}${Math.abs(end.seconds)} ${t("common.seconds")}`,
+    },
     ...(end.lifeGained
       ? [
           {
@@ -369,8 +366,108 @@ function ArcadeEraEnd({
           },
         ]
       : []),
-    { key: "points", label: t("arcade.eraPointsRow"), detail: t("arcade.eraPointsDetail", { era: end.era }), value: `+${fmtNum(end.points)}` },
   ];
+  return (
+    <BabelPanel tone="yellow" label={t("arcade.eraBreakdown", { era: end.era })} className="arcade-era-breakdown">
+      <table className="arcade-era-table" style={{ "--cols": rounds.length } as React.CSSProperties}>
+        <thead>
+          <tr>
+            <th scope="col" />
+            {rounds.map((x, i) => (
+              <th
+                key={`${x.level}-${i}`}
+                scope="col"
+                className={`${x.passed ? "" : "is-failed"} ${isThreshold(x.level) ? "is-threshold" : ""}`}
+              >
+                <span>
+                  {t("arcade.colLevel", { level: x.level })}
+                  {isThreshold(x.level) && " ★"}
+                </span>
+                <small>
+                  {x.passed
+                    ? x.isPerfect
+                      ? t("arcade.eraRoundPerfect")
+                      : `${x.completionPct} %`
+                    : x.net
+                      ? t("arcade.eraRoundNet")
+                      : t("arcade.eraRoundLife")}
+                </small>
+              </th>
+            ))}
+            <th scope="col" className="is-era">
+              <span>{t("arcade.colEra")}</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.key}>
+              <th scope="row">{t(r.label)}</th>
+              {rounds.map((x, i) => (
+                <td key={i} className={x.passed ? "" : "is-failed"}>
+                  {r.key === "racha" && r.of(x.score) !== 0 ? (
+                    <>
+                      <small>{fmtRacha(x.score.racha)}</small> {signed(r.of(x.score))}
+                    </>
+                  ) : (
+                    signed(r.of(x.score))
+                  )}
+                </td>
+              ))}
+              <td className="is-era">{signed(sum(r.of))}</td>
+            </tr>
+          ))}
+          <tr className="is-total">
+            <th scope="row">{t("arcade.colTotal")}</th>
+            {rounds.map((x, i) => (
+              <td key={i} className={x.passed ? "" : "is-failed"}>
+                {fmtNum(x.score.total)}
+              </td>
+            ))}
+            <td className="is-era">{fmtNum(roundsTotal)}</td>
+          </tr>
+        </tbody>
+      </table>
+      <ul className="babel-summary__rows arcade-era-prize">
+        {prize.map((r) => (
+          <li key={r.key} className="babel-row babel-score__line babel-row--line arcade-score__line">
+            <span className="babel-score__label">
+              <span>
+                {r.label} {r.detail && <small>{r.detail}</small>}
+              </span>
+            </span>
+            <b className="babel-score__points">{r.value}</b>
+          </li>
+        ))}
+        <li className="babel-row babel-score__line babel-row--total arcade-score__line">
+          <span className="babel-score__label">
+            <span>{t("arcade.eraTotal", { era: end.era })}</span>
+          </span>
+          <b className="babel-score__points">{fmtNum(eraTotal)}</b>
+        </li>
+      </ul>
+    </BabelPanel>
+  );
+}
+
+function ArcadeEraEnd({
+  last,
+  onAdvance,
+  canAdvance,
+  onBack,
+}: {
+  last: RoundOutcome;
+  onAdvance: () => void;
+  canAdvance: boolean;
+  onBack: () => void;
+}) {
+  const { t } = useTranslation();
+  const isMobile = useMobileLayout();
+  const level = useGameStore((s) => s.level);
+  const [tab, setTab] = useState<"era" | "next">("era");
+  const end = last.eraEnd!;
+  const next = end.era + 1;
+  const eraTotal = end.rounds.reduce((n, x) => n + x.score.total, 0) + end.points;
   const action = (
     <StartButton
       label={isInfiniteEra(next) ? t("arcade.startInfinite") : t("arcade.startEra", { era: next })}
@@ -379,95 +476,42 @@ function ArcadeEraEnd({
       onBack={onBack}
     />
   );
-  // The era's points: its rounds and its prize
-  const eraTotal = end.rounds.reduce((sum, r) => sum + r.points, 0) + end.points;
-  const goals = nextLevels.map(objectivePct);
-  const [fewest, most] = mechanicsRange(next);
-  const cells: { key: string; label: string; value: ReactNode; goal?: boolean }[] = [
-    { key: "levels", label: t("arcade.eraLevels"), value: `${from}–${to}` },
-    { key: "goal", label: t("arcade.eraGoal"), value: `${goals[0]}–${goals[goals.length - 1]} %`, goal: true },
-    { key: "retos", label: t("arcade.eraChallengesPerLevel"), value: fewest === most ? fewest : `${fewest}–${most}` },
-    { key: "threshold", label: t("arcade.eraThreshold"), value: t("arcade.eraThresholdLetters", { n: THRESHOLD_LEN(next) }) },
-  ];
+  const nextLevel = (
+    <div className="arcade-era-next">
+      <ArcadeEraRulesPanel era={next} />
+      <ArcadeNextPanel />
+      <ArcadeRetosPanel />
+    </div>
+  );
   return (
     <Shell ribbon={t("arcade.eraDone", { era: end.era })} action={action}>
       <ArcadeEraStrip level={last.level} mark="done" />
-      <ArcadeStats points={eraTotal} pointsLabel={t("arcade.statEraPoints")} />
-      <div className="babel-v4-panels arcade-panels arcade-panels--era">
-        <div className="arcade-era-col">
-          <BabelPanel tone="yellow" label={t("arcade.eraRoundsPanel")} className="babel-score__box">
-            <ul className="babel-summary__rows arcade-era-rounds">
-              {end.rounds.map((r, i) => (
-                <li
-                  key={`${r.level}-${i}`}
-                  className={`babel-row babel-score__line babel-row--line arcade-score__line ${r.passed ? "" : "is-failed"}`}
-                >
-                  <span className="babel-score__label">
-                    <span>
-                      {t("arcade.eraRoundLevel", { level: r.level })}{" "}
-                      <small>
-                        {r.completionPct} %
-                        {r.isPerfect ? ` · ${t("arcade.eraRoundPerfect")}` : ""}
-                        {r.passed ? ` · ${t("arcade.racha", { x: fmtRacha(r.rachaAfter).slice(1) })}` : ` · ${t("arcade.eraRoundLife")}`}
-                      </small>
-                    </span>
-                  </span>
-                  <b className="babel-score__points">+{fmtNum(r.points)}</b>
-                </li>
-              ))}
-            </ul>
-          </BabelPanel>
-          <BabelPanel tone="green" label={t("arcade.eraPrize")} className="babel-score__box">
-            <ul className="babel-summary__rows">
-              {rows.map((r) => (
-                <li key={r.key} className="babel-row babel-score__line babel-row--line arcade-score__line">
-                  <span className="babel-score__label">
-                    <span>
-                      {r.label} {r.detail && <small>{r.detail}</small>}
-                    </span>
-                  </span>
-                  <b className="babel-score__points">{r.value}</b>
-                </li>
-              ))}
-              <li className="babel-row babel-score__line babel-row--total arcade-score__line">
-                <span className="babel-score__label">
-                  <span>{t("arcade.eraTotal", { era: end.era })}</span>
-                </span>
-                <b className="babel-score__points">{fmtNum(eraTotal)}</b>
-              </li>
-            </ul>
-          </BabelPanel>
-        </div>
-        <BabelPanel
-          label={`${eraName(next)}${fresh.length ? ` · ${fresh.map((k) => t(`mechanicChips.${k}.short`)).join(" + ")}` : ""}`}
-          className="arcade-next-era"
-        >
-          {fresh.length > 0 ? (
-            <div className="arcade-newretos">
-              {fresh.map((k) => (
-                <ArcadeNewChallenge key={k} id={k} />
-              ))}
-            </div>
-          ) : (
-            <p className="babel-panel__empty">
-              {t("arcade.infiniteEraDesc", { level: ALL_THREE_FROM })}
-            </p>
-          )}
-          <dl className="babel-next-panel__grid" data-cells={cells.length} style={{ "--cells": 2 } as React.CSSProperties}>
-            {cells.map((c) => (
-              <div key={c.key} className={`babel-next-panel__cell ${c.goal ? "is-goal" : ""}`}>
-                <dt>{c.label}</dt>
-                <dd>{c.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </BabelPanel>
-      </div>
+      {isMobile && (
+        <SegmentedTabs
+          tabs={[
+            { key: "era", label: t("arcade.tabEra", { era: end.era }) },
+            { key: "next", label: t("arcade.tabNext", { level }) },
+          ]}
+          active={tab}
+          onChange={setTab}
+        />
+      )}
+      {isMobile && tab === "next" ? (
+        <div className="babel-v4-panels arcade-panels arcade-panels--next">{nextLevel}</div>
+      ) : (
+        <>
+          <ArcadeStats points={eraTotal} pointsLabel={t("arcade.statEraPoints")} />
+          <div className="babel-v4-panels arcade-panels arcade-panels--era">
+            <ArcadeEraBreakdown end={end} />
+            {!isMobile && nextLevel}
+          </div>
+        </>
+      )}
     </Shell>
   );
 }
 
-// ── A life spent: the same level again ───────────────────────────────────
+// ── A life spent (or the era's RED): the same level again ───────────────
 
 function ArcadeLifeUsed({
   last,
@@ -482,6 +526,8 @@ function ArcadeLifeUsed({
   const lastLevelWords = useGameStore((s) => s.lastLevelWords);
   const lives = useArcadeStore((s) => s.run.lives);
   const missed = lastLevelWords.filter((w) => !w.guessed);
+  // RED: no life spent, the streak stays
+  const net = last.netUsed;
   const action = (
     <div className="arcade-actions">
       <button
@@ -496,15 +542,22 @@ function ArcadeLifeUsed({
     </div>
   );
   return (
-    <Shell ribbon={t("arcade.lifeTitle")} tone="pink" action={action} className="arcade-screen--life">
+    <Shell
+      ribbon={net ? t("arcade.netTitle") : t("arcade.lifeTitle")}
+      tone={net ? "green" : "pink"}
+      action={action}
+      className={`arcade-screen--life ${net ? "arcade-screen--net" : ""}`}
+    >
       <ArcadeEraStrip level={last.level} mark="repeat" />
       <div className="arcade-life">
-        <span className="arcade-life__tile" aria-hidden="true">
-          <HeartIcon />
+        <span className={`arcade-life__tile ${net ? "arcade-life__tile--net" : ""}`} aria-hidden="true">
+          {net ? <NetIcon /> : <HeartIcon />}
         </span>
         <div className="arcade-life__text">
-          <p>{t("arcade.lifeText", { level: last.level })}</p>
-          <small>{lives === 0 ? t("arcade.lifeNoneLeft") : t("arcade.lifeRachaReset")}</small>
+          <p>{net ? t("arcade.netText", { level: last.level }) : t("arcade.lifeText", { level: last.level })}</p>
+          <small>
+            {net ? t("arcade.netKeep") : lives === 0 ? t("arcade.lifeNoneLeft") : t("arcade.lifeRachaReset")}
+          </small>
         </div>
       </div>
       <div className="stat-grid babel-v4-stats arcade-life__stats">
@@ -521,6 +574,26 @@ function ArcadeLifeUsed({
         />
       </div>
     </Shell>
+  );
+}
+
+/** The era's RED: a net hanging from its rope, thick strokes like the
+ *  game's icons */
+function NetIcon() {
+  return (
+    <svg className="arcade-net-icon" viewBox="0 3 32 22" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
+      <defs>
+        <clipPath id="arcade-net-clip">
+          <path d="M3 9Q16 33 29 9Z" />
+        </clipPath>
+      </defs>
+      <g clipPath="url(#arcade-net-clip)" strokeWidth="2">
+        <path d="M-6 6l20 26M1 6l20 26M8 6l20 26M15 6l20 26" />
+        <path d="M38 6L18 32M31 6L11 32M24 6L4 32M17 6L-3 32" />
+      </g>
+      <path d="M3 9Q16 33 29 9" strokeWidth="3" />
+      <path d="M1.5 9h29" strokeWidth="3" />
+    </svg>
   );
 }
 

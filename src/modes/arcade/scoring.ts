@@ -96,12 +96,21 @@ export function roundScore(r: RoundInput, racha: number): RoundScore {
 export const rachaStep = (completionPct: number, isPerfect: boolean) =>
   isPerfect ? RACHA_STEP_PERFECT : completionPct >= RACHA_GOOD_PCT ? RACHA_STEP_GOOD : RACHA_STEP_GOAL;
 
-/** After a round: a level passed adds its step (up to ×2); a life spent
- *  takes it back to ×1 */
-export const nextRacha = (racha: number, completionPct: number, lifeUsed = false, isPerfect = false) =>
+/** After a round: a level passed adds its step (up to ×2; × stepFactor
+ *  with VIENTO A FAVOR); a life spent takes it back to ×1 */
+export const nextRacha = (
+  racha: number,
+  completionPct: number,
+  lifeUsed = false,
+  isPerfect = false,
+  stepFactor = 1,
+) =>
   lifeUsed
     ? 1
-    : Math.min(RACHA_MAX, Math.round((racha + rachaStep(completionPct, isPerfect)) * 100) / 100);
+    : Math.min(
+        RACHA_MAX,
+        Math.round((racha + rachaStep(completionPct, isPerfect) * stepFactor) * 100) / 100,
+      );
 
 export const eraPoints = (era: number) => ERA_POINTS * era;
 

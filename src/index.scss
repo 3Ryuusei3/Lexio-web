@@ -9988,6 +9988,7 @@ html:not(.mobile) .friend-list--grid {
   width: 100%;
   margin: 0;
   padding: 0;
+  text-align: left;
   list-style: none;
 }
 .notice {
@@ -11134,7 +11135,7 @@ html:has(.room-mode--infinite) {
   grid-template-columns: minmax(0, 1fr);
 }
 .arcade-panels--era {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
   align-items: start;
 }
 .mobile .arcade-panels--era {
@@ -11537,7 +11538,7 @@ html:has(.game__container.is-lexio-mode) body::before {
   padding-inline: 0.5rem !important;
 }
 
-// ── INFINITO arcade: every era its tone (its new challenge's colour) ──────
+// ── INFINITO arcade: every era its tone (a colour each, deeper as it goes) ─
 html[data-arcade-era] {
   --era-tint: var(--clr-accent-primary);
   --era-base: var(--clr-bg-primary);
@@ -11562,7 +11563,7 @@ html[data-arcade-era]:not(.is-round-won) body::after {
     );
   background-size: 100% 100%;
 }
-// 2 · ENREDADA and ESPEJO: green above, lilac below
+// 2: green above, lilac below
 html[data-arcade-era="2"] {
   --era-tint: var(--clr-still);
   --era-tint-2: var(--clr-mirrored);
@@ -11571,7 +11572,7 @@ html[data-arcade-era="2"] {
   --era-tint-dots: 55%;
   --era-glow: 24%;
 }
-// 3 · OSCURA and RELÁMPAGO: almost black, with a gold glimmer
+// 3: almost black, with a gold glimmer
 html[data-arcade-era="3"] {
   --era-tint: var(--clr-accent-primary);
   --era-base: #170430;
@@ -11579,7 +11580,7 @@ html[data-arcade-era="3"] {
   --era-tint-dots: 40%;
   --era-glow: 16%;
 }
-// 4 · FALSA and OCULTA: blue, a pink glow below
+// 4: blue, a pink glow below
 html[data-arcade-era="4"] {
   --era-tint: #4d7cff;
   --era-tint-2: var(--clr-lose);
@@ -11588,7 +11589,7 @@ html[data-arcade-era="4"] {
   --era-tint-dots: 55%;
   --era-glow: 26%;
 }
-// 5 · PRIMERA LETRA: ember orange
+// 5: ember orange
 html[data-arcade-era="5"] {
   --era-tint: var(--clr-babel);
   --era-base: #3a0a4a;
@@ -11611,121 +11612,181 @@ html[data-arcade-era="inf"] {
   }
 }
 
-// ── INFINITO arcade: an era's new challenge, shown as it looks ────────────
-.arcade-newretos {
-  display: flex;
-  flex-direction: column;
-  gap: 0.625rem;
-  width: 100%;
-}
-.arcade-newreto {
-  display: grid;
-  justify-items: center;
-  gap: 0.75rem;
-  padding: 1rem 0.875rem 0.875rem;
-  text-align: center;
-  background: var(--clr-bg-primary-dim);
-  border: 0.125rem solid var(--clr-ink);
-  border-radius: 0.875rem;
-
-  &__demo {
-    display: grid;
-    place-items: center;
-    width: 100%;
-    min-height: 4rem;
-  }
-  &__text {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.375rem;
-
-    strong {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      font-weight: 400;
-      font-size: 1.25rem;
-      color: var(--clr-cream);
-    }
-    p {
-      margin: 0;
-      font-size: 0.9375rem;
-      line-height: 1.3;
-      color: var(--clr-text-secondary);
-    }
-    small {
-      font-size: 0.8125rem;
-      line-height: 1.3;
-      color: var(--clr-accent-primary);
-    }
-  }
-}
-// The demo's tiles: smaller than a round's
-.arcade-demo .selectedWord {
-  gap: 0.375rem;
-}
-.arcade-demo .selectedLetter {
-  width: 3.25rem;
-  height: 3.25rem;
-  font-size: 2.125rem;
-  border-radius: 0.8125rem;
-
-  .letterPoints {
-    right: 0.25rem;
-    bottom: 0.125rem;
-    font-size: 0.625rem;
-  }
-}
-.arcade-demo__list.wordlist {
-  --wordlist-columns: 1;
-  width: max-content;
-  // (a round's list is small; the demo shows it closer)
-  zoom: 1.7;
-  margin: 0;
-  > .word {
-    justify-self: center;
-  }
-}
-.mobile .arcade-newreto {
-  padding: 0.75rem 0.625rem 0.625rem;
-  gap: 0.5rem;
-
-  &__text {
-    strong {
-      font-size: 1.0625rem;
-    }
-    p {
-      font-size: 0.8125rem;
-    }
-    small {
-      font-size: 0.75rem;
-    }
-  }
-}
-.mobile .arcade-demo .selectedWord {
-  container-type: normal;
-  width: auto;
-}
-.mobile .arcade-demo .selectedLetter {
-  --box: 2.625rem;
-  width: var(--box);
-  height: var(--box);
-  font-size: 1.75rem;
-}
-
-// INFINITO arcade, an era's end: its levels and its prize, one above the other
-.arcade-era-col {
+// INFINITO arcade, an era's end: a table with what each of its levels gave
+// (a column each, then the era's sum), its prize below; the next level on
+// the right
+.arcade-era-next {
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
   min-width: 0;
 }
-.arcade-era-rounds .is-failed {
-  opacity: 0.7;
+.arcade-era-breakdown {
+  gap: 0.625rem;
+}
+// (the prize's lines as wide as the table)
+.arcade-era-prize.babel-summary__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.arcade-era-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 0.25rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  table-layout: fixed;
 
-  .babel-score__points {
-    color: var(--clr-lose);
+  th,
+  td {
+    padding: 0.25rem 0.5rem;
+    font-weight: 400;
+    text-align: right;
+    white-space: nowrap;
+  }
+  // The first column: the line's name
+  th[scope="row"],
+  thead th:first-child {
+    width: 28%;
+    text-align: left;
+  }
+  thead th {
+    padding-block: 0 0.125rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.03em;
+    color: var(--clr-text-secondary);
+    vertical-align: bottom;
+
+    span,
+    small {
+      display: block;
+    }
+    small {
+      font-size: 0.625rem;
+      color: var(--clr-text-terciary);
+    }
+    &.is-threshold span {
+      color: var(--clr-lose-dim);
+    }
+    &.is-failed small {
+      color: var(--clr-lose);
+    }
+    &.is-era span {
+      color: var(--clr-win);
+    }
+  }
+  // Each line a strip, like the round's score
+  tbody th,
+  tbody td {
+    font-size: 0.875rem;
+    color: var(--clr-cream);
+    background: var(--clr-dark);
+    border-block: 0.125rem solid var(--clr-ink);
+  }
+  tbody th {
+    color: var(--clr-text-secondary);
+    border-left: 0.125rem solid var(--clr-ink);
+    border-radius: 0.625rem 0 0 0.625rem;
+  }
+  tbody td:last-child {
+    border-right: 0.125rem solid var(--clr-ink);
+    border-radius: 0 0.625rem 0.625rem 0;
+  }
+  td small {
+    font-size: 0.625rem;
+    color: #ffb3d1;
+  }
+  td.is-failed {
+    color: var(--clr-text-terciary);
+  }
+  // The era's column stands out
+  td.is-era {
+    color: var(--clr-win);
+    background: color-mix(in srgb, var(--clr-win) 10%, var(--clr-dark));
+  }
+  // Each level's total
+  .is-total th,
+  .is-total td {
+    font-size: 1rem;
+    color: var(--clr-ink);
+    background: var(--clr-accent-primary);
+  }
+  .is-total td.is-era {
+    background: var(--clr-win);
+  }
+}
+.mobile .arcade-era-table {
+  th,
+  td {
+    padding-inline: 0.3125rem;
+  }
+  th[scope="row"],
+  thead th:first-child {
+    width: 26%;
+  }
+  tbody th,
+  tbody td {
+    font-size: 0.75rem;
+  }
+  .is-total th,
+  .is-total td {
+    font-size: 0.875rem;
+  }
+  thead th {
+    font-size: 0.625rem;
+  }
+  td small {
+    display: none;
+  }
+}
+
+// A challenge in the list: a button that explains it (the usual window)
+.arcade-reto {
+  padding: 0;
+
+  &__button {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    width: 100%;
+    padding: 0.4375rem 0.625rem;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    background: none;
+    border: 0;
+    border-radius: inherit;
+    cursor: pointer;
+
+    &:hover {
+      background: color-mix(in srgb, var(--clr-cream) 8%, transparent);
+    }
+  }
+  &__more {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 1.375rem;
+    height: 1.375rem;
+    margin-left: auto;
+    font-family: var(--font-display);
+    font-size: 0.8125rem;
+    color: var(--clr-ink);
+    background: var(--clr-accent-primary);
+    border: 0.125rem solid var(--clr-ink);
+    border-radius: 50%;
+    box-shadow: 0 0.125rem 0 var(--clr-ink);
+  }
+  // The one it brings for the first time
+  &.is-new {
+    border-color: var(--clr-accent-primary);
+    box-shadow: 0 0 0 0.125rem var(--clr-ink);
   }
 }
 
@@ -11744,4 +11805,229 @@ html[data-arcade-era="inf"] {
     border-width: 0.125rem;
     box-shadow: 0 0.0625rem 0 var(--clr-ink);
   }
+}
+
+// ── INFINITO arcade: the era's rules, ▲ for (gold) and ▼ against (pink) ──
+.arcade-rule-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.3125rem;
+}
+.arcade-rule-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.125rem 0.4375rem;
+  font-size: 0.6875rem;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: var(--clr-ink);
+  background: var(--clr-accent-primary);
+  border: 0.125rem solid var(--clr-ink);
+  border-radius: 999px;
+  box-shadow: 0 0.125rem 0 var(--clr-ink);
+  cursor: default;
+
+  > span {
+    font-size: 0.75em;
+  }
+  &--bad {
+    color: var(--clr-cream);
+    background: var(--clr-lose);
+  }
+}
+// The HUD: only ▲ / ▼, small, next to the era's name
+.arcade-rule-chips--icons {
+  gap: 0.1875rem;
+  margin-left: 0.25rem;
+  vertical-align: middle;
+
+  .arcade-rule-chip {
+    padding: 0 0.25rem;
+    font-size: 0.5rem;
+    border-width: 0.09375rem;
+    box-shadow: none;
+
+    > span {
+      font-size: 1em;
+    }
+  }
+}
+.arcade-level__era-name {
+  display: inline-flex;
+  align-items: center;
+}
+// The era's strip: its name with its rules under it
+.arcade-era-strip__head {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3125rem;
+}
+.mobile .arcade-era-strip {
+  flex-wrap: wrap;
+
+  .arcade-era-strip__head {
+    flex-direction: row;
+    flex-basis: 100%;
+    justify-content: center;
+  }
+  .arcade-rule-chip {
+    font-size: 0.625rem;
+  }
+}
+// A rule in its panel: like a challenge, the tile in its colour
+.arcade-rule {
+  .arcade-rule__tile {
+    display: grid;
+    place-items: center;
+    font-size: 0.75rem;
+    line-height: 1;
+    color: var(--clr-ink);
+    background: var(--clr-accent-primary);
+  }
+  &--bad .arcade-rule__tile {
+    color: var(--clr-cream);
+    background: var(--clr-lose);
+  }
+  &__kind {
+    padding: 0.0625rem 0.375rem;
+    font-size: 0.5625rem;
+    letter-spacing: 0.04em;
+    color: var(--clr-accent-primary);
+    border: 0.09375rem solid currentColor;
+    border-radius: 999px;
+  }
+  &--bad .arcade-rule__kind {
+    color: var(--clr-lose-dim);
+  }
+}
+.arcade-rules-panel .babel-panel__empty {
+  margin: 0.5rem 0 0;
+  font-size: 0.6875rem;
+}
+.arcade-rules-panel .babel-next-panel__tag {
+  margin-top: 0.5rem;
+}
+// Seconds won or lost in the field (LARGUITAS, CRISTAL): they jump up and go
+.lexio-field__clock {
+  position: absolute;
+  top: -0.25rem;
+  right: 1rem;
+  padding: 0.0625rem 0.4375rem;
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--clr-ink);
+  background: var(--clr-still);
+  border: 0.125rem solid var(--clr-ink);
+  border-radius: 999px;
+  pointer-events: none;
+  animation: lexio-clock-fx 1.1s ease-out forwards;
+
+  &.is-loss {
+    color: var(--clr-cream);
+    background: var(--clr-lose);
+  }
+}
+@keyframes lexio-clock-fx {
+  0% {
+    opacity: 0;
+    translate: 0 0.5rem;
+    scale: 0.6;
+  }
+  20% {
+    opacity: 1;
+    translate: 0 -0.75rem;
+    scale: 1.1;
+  }
+  70% {
+    opacity: 1;
+    translate: 0 -1rem;
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 -1.5rem;
+  }
+}
+// The era's RED saves a level: the net on the tile, in green
+.arcade-life__tile--net {
+  color: var(--clr-ink);
+  background: var(--clr-still);
+
+  .arcade-net-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+}
+// An era's first level: its name and rules over the board, then they go
+.arcade-era-intro {
+  position: absolute;
+  z-index: 5;
+  top: 42%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: calc(100% - 2rem);
+  padding: 0.75rem 1.25rem 0.875rem;
+  background: var(--clr-ink);
+  border: var(--ink-w-lg, 0.1875rem) solid var(--clr-accent-primary);
+  border-radius: 1rem;
+  box-shadow: 0 0.375rem 0 color-mix(in srgb, var(--clr-ink) 70%, black);
+  pointer-events: none;
+  translate: -50% -50%;
+  animation: arcade-era-intro 4.2s ease-in-out forwards;
+
+  &__name {
+    font-size: 1.125rem;
+    letter-spacing: 0.04em;
+    color: var(--clr-accent-primary);
+  }
+  .arcade-rule-chip {
+    font-size: 0.875rem;
+  }
+}
+.mobile .arcade-era-intro {
+  top: 45%;
+  padding: 0.5rem 0.875rem 0.625rem;
+
+  &__name {
+    font-size: 0.9375rem;
+  }
+  .arcade-rule-chip {
+    font-size: 0.6875rem;
+  }
+}
+@keyframes arcade-era-intro {
+  0% {
+    opacity: 0;
+    scale: 0.7;
+  }
+  8% {
+    opacity: 1;
+    scale: 1.06;
+  }
+  14%,
+  80% {
+    opacity: 1;
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 0.92;
+    visibility: hidden;
+  }
+}
+.arcade-screen--net .arcade-life__text small {
+  color: var(--clr-still);
+}
+// How to play: the example chips at a readable size
+.howto-row .arcade-rule-chip {
+  font-size: 0.875rem;
 }

@@ -4,15 +4,18 @@
  * the player is a model: each word on the board gets found after a random
  * time that grows with its length, with how rare it is and with the
  * level's challenges. Profiles are calibrated on level 1 boards (share of
- * the words they find in 90 s).
+ * the words they find in 90 s). The era's rules count where they touch
+ * the goal, the clock, the streak or the RED; those of the LEXIO bar, the
+ * combo, the X tile and the hints don't (the model doesn't play them).
  *
  *   node node_modules/vite-node/vite-node.mjs scripts/sim-arcade.ts [runs] [dict]
  */
 import { readFileSync } from "node:fs";
 
 import { getLanguageConstants } from "../src/constant";
-import arcadeMode, { activeMechanics, arcadeBoardSpec } from "../src/modes/arcade";
-import { START_TIME, eraOf } from "../src/modes/arcade/eras";
+import arcadeMode, { arcadeBoardSpec } from "../src/modes/arcade";
+import { START_TIME, drawArcadeMechanics, eraOf, goalPct } from "../src/modes/arcade/eras";
+import { eraEffectsFor } from "../src/modes/arcade/eraRules";
 import { newRun, settleRound } from "../src/modes/arcade/run";
 import type { MechanicKey } from "../src/modes/types";
 import { pickBoard } from "../src/utils/pickBoard";
@@ -121,23 +124,26 @@ interface RunResult {
   livesUsed: number;
 }
 function simulateRun(tau: number, failsAt: number[], passPct: number[][]) {
-  let run = newRun();
+  let run = newRun(rand);
   let level = 1;
   let gameTime = START_TIME;
-  let previous = activeMechanics(arcadeMode.drawMechanics!(1, {} as never, rand));
+  let previous: MechanicKey[] = [];
   while (level <= MAX_LEVEL) {
-    const mechObj = arcadeMode.drawMechanics!(level, Object.fromEntries(previous.map((k) => [k, true])) as never, rand);
-    const mech = activeMechanics(mechObj);
+    // (in this game's order of challenges)
+    const mech = drawArcadeMechanics(level, previous, rand, run.order);
     previous = mech;
     const board = boardFor(level);
     const total = board.possibleWords.reduce((s, w) => s + points(w), 0);
-    const goal = Math.ceil((total * arcadeMode.levelConfig(level, { language: "es", difficulty: "medium" }).objectivePct) / 100);
-    const found = playRound(board.possibleWords, gameTime, tau, mech);
+    // This game's era rules (alone)
+    const fx = eraEffectsFor(eraOf(level), { seed: run.ruleSeed, room: false });
+    const goal = Math.ceil((total * goalPct(level, fx.goalDelta, fx.thresholdExtra)) / 100);
+    const clock = gameTime + fx.extraSeconds;
+    const found = playRound(board.possibleWords, clock, tau, mech);
     // The player presses TERMINAR once there's nothing quick left: at the
     // goal plus what comes within the next 6 s
     let got = 0;
     let reachedAt: number | null = null;
-    let end = gameTime;
+    let end = clock;
     let used = 0;
     for (const f of found) {
       if (reachedAt !== null && f.at > reachedAt + 6) {
@@ -148,7 +154,7 @@ function simulateRun(tau: number, failsAt: number[], passPct: number[][]) {
       used++;
       if (reachedAt === null && got >= goal) reachedAt = f.at;
     }
-    if (reachedAt !== null && used === found.length) end = Math.min(gameTime, (found[used - 1]?.at ?? 0) + 2);
+    if (reachedAt !== null && used === found.length) end = Math.min(clock, (found[used - 1]?.at ?? 0) + 2);
     const passed = got >= goal;
     const pct = Math.round((got / total) * 100);
     (passPct[level] ??= []).push(pct);
@@ -157,11 +163,12 @@ function simulateRun(tau: number, failsAt: number[], passPct: number[][]) {
       letterPoints: got,
       lexioExtra: 0,
       mechanics: mech.length,
-      secondsLeft: passed ? Math.max(0, Math.round(gameTime - end)) : 0,
+      secondsLeft: passed ? Math.max(0, Math.round(clock - end)) : 0,
       completionPct: pct,
       passed,
       isPerfect: used === board.possibleWords.length,
       gameTime,
+      effects: fx,
     });
     run = r.run;
     if (!passed) failsAt.push(level);
