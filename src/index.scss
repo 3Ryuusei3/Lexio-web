@@ -10897,10 +10897,12 @@ html:not(.mobile)
 .game__container--loading.countdown--infinite {
   --mode: var(--clr-classic);
 }
+// (a coffee brown behind, cinnamon dots: the cinnamon over the purple
+// turned red)
 html:has(.mode-head__badge--infinite),
 html:has(.room-mode--infinite) {
-  --bg-dots: color-mix(in srgb, var(--clr-classic) 45%, var(--clr-bg-primary));
-  background-color: color-mix(in srgb, var(--clr-classic) 26%, #34066e);
+  --bg-dots: color-mix(in srgb, var(--clr-classic) 38%, #3a1a40);
+  background-color: color-mix(in srgb, #6b4a35 45%, #2a0b4a);
 }
 .btn.btn--classic {
   color: var(--clr-ink);
