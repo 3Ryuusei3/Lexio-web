@@ -151,7 +151,7 @@ export const floorBoard = (
 /** Challenges that can show up on each floor (more as the tower grows) */
 const poolFor = (floor: number): MechanicKey[] => {
   const pool: MechanicKey[] = ["still", "dark"];
-  if (floor >= 5) pool.push("fake");
+  if (floor >= 5) pool.push("fake", "lightning");
   if (floor >= 7) pool.push("hidden", "mirrored");
   if (floor >= 9) pool.push("first");
   return pool;

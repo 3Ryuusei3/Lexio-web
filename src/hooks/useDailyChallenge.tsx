@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { dailyHasLightning } from "../utils/dailyLightning";
 import {
   getDailyChallenge,
   checkIfAlreadyPlayed,
@@ -78,6 +79,7 @@ export default function useDailyChallenge() {
       still: dailyChallenge.has_still_mode,
       first: dailyChallenge.has_first_letter,
       mirrored: false,
+      lightning: dailyHasLightning(dailyChallenge),
     });
 
     setGameTime(dailyChallenge.time_seconds);

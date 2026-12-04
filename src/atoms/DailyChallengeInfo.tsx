@@ -6,6 +6,7 @@ import useLanguageWords from "../hooks/useLanguageWords";
 import { boardSpecAt } from "../modes/infinite";
 import { canFormWord, countLetters } from "../utils";
 import type DailyChallenge from "../types/DailyChallenge";
+import { dailyHasLightning } from "../utils/dailyLightning";
 
 /** Today's challenges, in the order they are listed */
 const MECHANICS = [
@@ -44,7 +45,10 @@ export default function DailyChallengeInfo({ challenge }: Props) {
   }, [challenge, words, i18n.language]);
 
   const mechanics = challenge
-    ? MECHANICS.filter(([, field]) => challenge[field]).map(([key]) => key)
+    ? [
+        ...MECHANICS.filter(([, field]) => challenge[field]).map(([key]) => key as string),
+        ...(dailyHasLightning(challenge) ? ["lightning"] : []),
+      ]
     : [];
   const dash = "–";
 

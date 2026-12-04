@@ -352,3 +352,94 @@ export function LexioInstructions(): Slide[] {
     },
   ];
 }
+
+/** INFINITO arcade: eras, the goal and TERMINAR, the round's points, the
+ *  streak, the LEXIO bar, time, lives and hints */
+export function ArcadeInstructions(): Slide[] {
+  const { t } = useTranslation();
+  const strip = (
+    <div className="babel-tower howto-tower howto-era">
+      {[1, 2, 3, 4, 5].map((l) => (
+        <span key={l} className={`babel-tower__floor ${l === 1 ? "is-next" : l === 5 ? "is-boss" : ""}`}>
+          {l === 5 ? "★" : l}
+        </span>
+      ))}
+    </div>
+  );
+  return [
+    {
+      content: (
+        <>
+          <h4 className="highlight">{t("howToPlay.arcade.eras")}</h4>
+          {strip}
+          <div className="howto-row">
+            <span className="howto-chip howto-chip--still">{t("mechanicChips.still.short")}</span>
+            <span className="howto-chip howto-chip--dark">{t("mechanicChips.dark.short")}</span>
+            <span className="howto-chip howto-chip--score">{t("mechanicChips.lightning.short")}</span>
+          </div>
+        </>
+      ),
+    },
+    {
+      content: (
+        <>
+          <h4 className="highlight">{t("howToPlay.arcade.goal")}</h4>
+          <div className="howto-row">
+            <span className="howto-chip howto-chip--score">
+              {t("howToPlay.babel.points")} <b>48</b>
+              <small>/45</small>
+            </span>
+            <span className="howto-chip howto-chip--climb">■ {t("arcade.finish")}</span>
+          </div>
+        </>
+      ),
+    },
+    {
+      content: (
+        <>
+          <h4 className="highlight">{t("howToPlay.arcade.points")}</h4>
+          <p className="howto-formula">{t("howToPlay.arcade.formula")}</p>
+        </>
+      ),
+    },
+    {
+      content: (
+        <>
+          <h4 className="highlight">{t("howToPlay.arcade.racha")}</h4>
+          <div className="howto-row">
+            <span className="howto-chip howto-chip--boss">×1,0</span>
+            <span className="howto-chip howto-chip--boss">×1,1</span>
+            <span className="howto-chip howto-chip--boss">×1,2</span>
+            <span className="howto-chip howto-chip--boss">… ×2</span>
+          </div>
+        </>
+      ),
+    },
+    {
+      content: (
+        <>
+          <h4 className="highlight">{t("howToPlay.arcade.lexio")}</h4>
+          <div className="howto-row">
+            <span className="howto-chip howto-chip--lexio">COMBO ×3</span>
+            <span className="howto-chip howto-chip--score">X</span>
+            <span className="howto-chip howto-chip--lexio is-on">{t("arcade.lexioMode", { x: 2 })}</span>
+          </div>
+        </>
+      ),
+    },
+    {
+      content: (
+        <>
+          <h4 className="highlight">{t("howToPlay.arcade.time")}</h4>
+          <div className="howto-row">
+            <span className="howto-chip howto-chip--life">
+              <HeartIcon /> +1
+            </span>
+            <span className="howto-chip howto-chip--event">{t("howToPlay.arcade.hintChip")}</span>
+          </div>
+          <p className="howto-note">{t("howToPlay.arcade.classic")}</p>
+        </>
+      ),
+    },
+  ];
+}

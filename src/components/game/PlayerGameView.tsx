@@ -23,6 +23,7 @@ import GameSound from "../../atoms/GameSound";
 import FullscreenButton from "../../atoms/FullscreenButton";
 import useMobileLayout from "../../hooks/useMobileLayout";
 import WordList from "../../atoms/WordList";
+import useLightning from "../../hooks/useLightning";
 import useMobileUserAgent from "../../hooks/useMobileUserAgent";
 import {
   autoKeyboard,
@@ -246,6 +247,16 @@ export default function PlayerGameView({
     ],
   );
 
+  // RELÁMPAGO (the host's board says which letter): the same strikes here
+  const lightningLetter = board?.letters.find((l) => l.isLightning)?.letter ?? null;
+  const lightningPhase = useLightning(
+    !!board?.mechanics.lightning &&
+      !!lightningLetter &&
+      percentage > (board?.show_letters_percentage ?? 0) &&
+      percentage > 0,
+    startedAt,
+  );
+
   const handleKeyDown = async (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter") {
       const snap = (e.currentTarget as HTMLInputElement).value;
@@ -279,7 +290,7 @@ export default function PlayerGameView({
       />
       {babel && <BabelCaptainStrip />}
       <div
-        className={`game__container game__container--player ${babel?.isBoss ? "is-boss" : ""} ${babel?.blackout ? "is-blackout" : ""} ${babel?.hideWordLengths ? "is-fog" : ""}`}
+        className={`game__container game__container--player ${babel?.isBoss ? "is-boss" : ""} ${babel?.blackout ? "is-blackout" : ""} ${babel?.hideWordLengths ? "is-fog" : ""} ${lightningPhase !== "none" ? `is-lightning-${lightningPhase}` : ""}`}
         // Mobile: tapping the board must not close the device keyboard
         onMouseDown={
           isMobile
@@ -324,6 +335,7 @@ export default function PlayerGameView({
             minScoringLength={babel?.look.minScoringLength}
             bonusShort={babel?.look.bonusShort}
             bonusLong={babel?.look.bonusLong}
+            struckLetter={lightningPhase === "letter" ? lightningLetter : null}
           />
         )}
         <div className="h-section gap-xs player-actions">

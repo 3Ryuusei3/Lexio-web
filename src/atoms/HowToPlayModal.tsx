@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import Instructions from "./Instructions";
 import {
+  ArcadeInstructions,
   BabelInstructions,
   DailyInstructions,
   LexioInstructions,
@@ -41,6 +42,7 @@ export default function HowToPlayModal({
     lexio: LexioInstructions(),
     infinite: Instructions(),
     babel: BabelInstructions(),
+    arcade: ArcadeInstructions(),
     daily: DailyInstructions(),
     fiesta: FiestaInstructions(),
   };

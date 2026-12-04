@@ -11495,3 +11495,16 @@ html:has(.game__container.is-lexio-mode) {
     opacity: 1;
   }
 }
+
+// How to play INFINITO: the era's strip, the LEXIO bar's chips
+.howto-era {
+  max-width: 22rem;
+}
+.howto-chip--lexio {
+  background-image: repeating-linear-gradient(-45deg, #ffcc1f 0 0.5rem, #ffdc5e 0.5rem 1rem);
+
+  &.is-on {
+    color: var(--clr-ink);
+    outline: 0.1875rem solid #7534c4;
+  }
+}
