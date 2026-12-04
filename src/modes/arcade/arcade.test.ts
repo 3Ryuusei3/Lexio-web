@@ -40,22 +40,23 @@ describe("eras", () => {
     expect([2, 4, 7].some(isThreshold)).toBe(false);
   });
 
-  it("unlocks one challenge per era, in order", () => {
+  it("unlocks the challenges in pairs, all of them by level 13", () => {
     expect(unlockedMechanics(3)).toEqual([]);
-    expect(unlockedMechanics(4)).toEqual(["still"]);
-    expect(unlockedMechanics(10)).toEqual(["still", "dark", "lightning"]);
-    expect(unlockedMechanics(13)).toEqual(["still", "dark", "lightning", "fake", "hidden"]);
+    expect(unlockedMechanics(4)).toEqual(["still", "mirrored"]);
+    expect(unlockedMechanics(7)).toEqual(["still", "mirrored", "dark", "lightning"]);
+    expect(unlockedMechanics(10)).toHaveLength(6);
+    expect(unlockedMechanics(13)).toHaveLength(7);
     expect(unlockedMechanics(99)).toHaveLength(7);
   });
 
-  it("raises the goal one point per level up to 75 %, more on thresholds", () => {
-    expect(objectivePct(1)).toBe(35);
-    expect(objectivePct(11)).toBe(45);
-    expect(objectivePct(41)).toBe(75);
+  it("keeps the warm-up easy, then one point per level up to 75 %, more on thresholds", () => {
+    expect([1, 2, 3].map(objectivePct)).toEqual([20, 24, 28]);
+    expect(objectivePct(4)).toBe(33);
+    expect(objectivePct(11)).toBe(40);
+    expect(objectivePct(6)).toBe(35 + 6);
+    expect(objectivePct(46)).toBe(75);
     expect(objectivePct(61)).toBe(75);
-    expect(objectivePct(60)).toBe(85);
-    expect(objectivePct(3)).toBe(37 + 5);
-    expect(objectivePct(6)).toBe(40 + 10);
+    expect(objectivePct(60)).toBe(81);
   });
 });
 
@@ -74,15 +75,25 @@ describe("challenges per level", () => {
 
   it("always brings the era's new challenge on its first level", () => {
     for (let seed = 1; seed < 40; seed++) {
-      expect(drawArcadeMechanics(10, [], seeded(seed))).toContain("lightning");
-      expect(drawArcadeMechanics(7, [], seeded(seed))).toContain("dark");
+      const era3 = drawArcadeMechanics(7, [], seeded(seed));
+      expect(era3.some((k) => k === "dark" || k === "lightning")).toBe(true);
+      expect(drawArcadeMechanics(13, [], seeded(seed))).toContain("first");
+    }
+  });
+
+  it("shows both of an era's new challenges by its second level", () => {
+    for (let seed = 1; seed < 40; seed++) {
+      const r = seeded(seed);
+      const first = drawArcadeMechanics(4, [], r);
+      const second = drawArcadeMechanics(5, first, r);
+      expect(new Set([...first, ...second])).toEqual(new Set(["still", "mirrored"]));
     }
   });
 
   it("brings the era's new challenge almost always in its era", () => {
     const r = seeded(3);
     let hits = 0;
-    for (let i = 0; i < 400; i++) if (drawArcadeMechanics(11, [], r).includes("lightning")) hits++;
+    for (let i = 0; i < 400; i++) if (drawArcadeMechanics(14, [], r).includes("first")) hits++;
     expect(hits / 400).toBeGreaterThan(0.75);
   });
 
@@ -97,15 +108,17 @@ describe("challenges per level", () => {
   });
 
   it("goes through the mode's drawMechanics", () => {
-    const m = arcadeMode.drawMechanics!(10, mechanicsFrom([]), seeded(5));
-    expect(activeMechanics(m)).toContain("lightning");
+    const m = arcadeMode.drawMechanics!(13, mechanicsFrom([]), seeded(5));
+    expect(activeMechanics(m)).toContain("first");
   });
 });
 
 describe("board", () => {
-  it("asks thresholds for a long word", () => {
-    expect(arcadeBoardSpec(6, "es").strict.minLen).toBe(9);
-    expect(arcadeBoardSpec(3, "es").strict.minLen).toBe(7);
+  it("asks thresholds for a long word (not in the warm-up)", () => {
+    expect(arcadeBoardSpec(6, "es").strict.minLen).toBe(8);
+    expect(arcadeBoardSpec(12, "es").strict.minLen).toBe(9);
+    // The warm-up's threshold is a warm-up board too
+    expect(arcadeBoardSpec(3, "es").strict.maxLen).toBe(6);
     expect(arcadeBoardSpec(7, "es")).toEqual(arcadeBoardSpec(7, "es"));
   });
 });

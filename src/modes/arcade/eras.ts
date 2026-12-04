@@ -1,23 +1,27 @@
 /**
- * INFINITO arcade: eras of 3 levels. Each era brings a new challenge, its
- * last level is the threshold (harder board, bigger goal) and finishing it
- * gives seconds back and, every 3 eras, a life.
+ * INFINITO arcade: eras of 3 levels. Era 1 is the warm-up; each of the next
+ * four brings new challenges (two at a time, so they've all shown by level
+ * 13), then the infinite era mixes them. An era's last level is the
+ * threshold (longer board word, bigger goal); finishing it gives seconds
+ * back and, every 3 eras, a life.
  */
 import type { MechanicKey } from "../types";
 
 export const ERA_SIZE = 3;
 
-/** What each era brings (era 1 is the warm-up, after era 7 the infinite era) */
+/** What each era brings (era 1 is the warm-up, after era 5 the infinite
+ *  era): the gentle ones first, in pairs that go together */
 export const ERA_MECHANICS: MechanicKey[][] = [
   [],
-  ["still"],
-  ["dark"],
-  ["lightning"],
+  ["still", "mirrored"],
+  ["dark", "lightning"],
   ["fake", "hidden"],
-  ["mirrored"],
   ["first"],
 ];
 export const LAST_NAMED_ERA = ERA_MECHANICS.length;
+/** From this level on, every level draws 3 challenges (the infinite era's
+ *  first one draws 2 or 3) */
+export const ALL_THREE_FROM = (LAST_NAMED_ERA + 1) * ERA_SIZE + 1;
 
 export const eraOf = (level: number) => Math.ceil(Math.max(1, level) / ERA_SIZE);
 /** 1–3 inside its era */
@@ -37,22 +41,26 @@ export const unlockedMechanics = (level: number): MechanicKey[] =>
 
 // ── Goal ──────────────────────────────────────────────────────
 
-export const OBJECTIVE_START = 35;
+/** Era 1, the warm-up: an easy goal that grows 3 points per level */
+export const OBJECTIVE_WARMUP = [20, 24, 28];
+/** From era 2: one point more per level, up to 75 % */
+export const OBJECTIVE_START = 33;
 export const OBJECTIVE_MAX = 75;
-/** The threshold level asks for more (less in the warm-up era) */
-export const THRESHOLD_EXTRA = 10;
-export const THRESHOLD_EXTRA_FIRST_ERA = 5;
+/** The threshold level asks for more (not in the warm-up) */
+export const THRESHOLD_EXTRA = 6;
 
-/** % of the board's points needed: one point more per level, up to 75 % */
+/** % of the board's points needed to pass */
 export const objectivePct = (level: number) => {
-  const base = Math.min(OBJECTIVE_MAX, OBJECTIVE_START + Math.max(1, level) - 1);
-  if (!isThreshold(level)) return base;
-  return base + (eraOf(level) === 1 ? THRESHOLD_EXTRA_FIRST_ERA : THRESHOLD_EXTRA);
+  const l = Math.max(1, level);
+  if (eraOf(l) === 1) return OBJECTIVE_WARMUP[l - 1];
+  const base = Math.min(OBJECTIVE_MAX, OBJECTIVE_START + l - (ERA_SIZE + 1));
+  return isThreshold(l) ? base + THRESHOLD_EXTRA : base;
 };
 
 // ── Challenges per level ──────────────────────────────────────
 
-/** The era's new challenge shows up this often (its first level: always) */
+/** An era's new challenge shows up this often (on its first level, one of
+ *  them always) */
 export const NEW_MECHANIC_CHANCE = 0.85;
 
 /** How many challenges a level draws */
@@ -62,7 +70,7 @@ export const mechanicsCount = (level: number, rand: () => number = Math.random) 
   if (era <= 3) return 1;
   if (era === 4) return rand() < 0.5 ? 1 : 2;
   if (era <= LAST_NAMED_ERA) return 2;
-  if (level <= LAST_NAMED_ERA * ERA_SIZE + ERA_SIZE) return rand() < 0.5 ? 2 : 3;
+  if (level < ALL_THREE_FROM) return rand() < 0.5 ? 2 : 3;
   return 3;
 };
 
@@ -85,10 +93,16 @@ export function drawArcadeMechanics(
   const n = mechanicsCount(level, rand);
   if (n === 0) return [];
   const era = eraOf(level);
+  // (one the previous level didn't have is always in the running)
   const fresh = newMechanicsOf(era).filter(
-    () => levelInEra(level) === 1 || rand() < NEW_MECHANIC_CHANCE,
+    (m) => levelInEra(level) === 1 || !previous.includes(m) || rand() < NEW_MECHANIC_CHANCE,
   );
-  const picked = shuffle(fresh, rand).slice(0, n);
+  // (the new one the previous level didn't have first, so an era's pair
+  // both show by its second level)
+  const picked = [
+    ...shuffle(fresh.filter((m) => !previous.includes(m)), rand),
+    ...shuffle(fresh.filter((m) => previous.includes(m)), rand),
+  ].slice(0, n);
   const rest = unlockedMechanics(level).filter((m) => !picked.includes(m));
   const notBefore = shuffle(rest.filter((m) => !previous.includes(m)), rand);
   const before = shuffle(rest.filter((m) => previous.includes(m)), rand);

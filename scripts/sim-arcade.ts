@@ -1,0 +1,227 @@
+/**
+ * INFINITO arcade: how far runs go. Real boards (the game's pickBoard and
+ * level rules) and the real run rules (settleRound: time, lives, eras);
+ * the player is a model: each word on the board gets found after a random
+ * time that grows with its length, with how rare it is and with the
+ * level's challenges. Profiles are calibrated on level 1 boards (share of
+ * the words they find in 90 s).
+ *
+ *   node node_modules/vite-node/vite-node.mjs scripts/sim-arcade.ts [runs] [dict]
+ */
+import { readFileSync } from "node:fs";
+
+import { getLanguageConstants } from "../src/constant";
+import arcadeMode, { activeMechanics, arcadeBoardSpec } from "../src/modes/arcade";
+import { START_TIME, eraOf } from "../src/modes/arcade/eras";
+import { newRun, settleRound } from "../src/modes/arcade/run";
+import type { MechanicKey } from "../src/modes/types";
+import { pickBoard } from "../src/utils/pickBoard";
+
+const RUNS = Number(process.argv[2] ?? 300);
+const DICT = (process.argv[3] ?? "medium") as "easy" | "medium" | "hard";
+const MAX_LEVEL = 90;
+
+const load = (f: string): string[] =>
+  JSON.parse(readFileSync(new URL(`../src/data/${f}.json`, import.meta.url), "utf8")).words;
+const words = load(DICT);
+const easyWords = load("easy");
+const easySet = new Set(easyWords);
+const { POINTS_PER_LETTER, RARE_LETTERS } = getLanguageConstants("es");
+const points = (w: string) =>
+  w.split("").reduce((s, l) => s + ((POINTS_PER_LETTER as Record<string, number>)[l] ?? 0), 0);
+
+// Seeded random numbers (the same runs every time)
+let seed = 12345;
+const rand = () => {
+  seed = (seed * 16807) % 2147483647;
+  return (seed - 1) / 2147483646;
+};
+const expo = (mean: number) => -Math.log(1 - rand()) * mean;
+
+/** How much harder each challenge makes finding words (model) */
+const PENALTY: Record<MechanicKey, number> = {
+  still: 1.03,
+  dark: 1.1,
+  lightning: 1.08,
+  fake: 1.1,
+  hidden: 1.15,
+  mirrored: 1.15,
+  first: 1.06,
+};
+/** Seconds to type a word and press Enter */
+const TYPE_S = 1.6;
+
+const wordMean = (w: string, tau: number, mech: MechanicKey[]) =>
+  tau *
+  (1 + 0.4 * (w.length - 4)) *
+  (easySet.has(w) ? 1 : 2) *
+  mech.reduce((m, k) => m * PENALTY[k], 1);
+
+/** One round: the words found in `seconds`, in the order they came */
+function playRound(list: string[], seconds: number, tau: number, mech: MechanicKey[]) {
+  const times = list
+    .map((w) => ({ w, t: expo(wordMean(w, tau, mech)) }))
+    .sort((a, b) => a.t - b.t);
+  const found: { w: string; at: number }[] = [];
+  let typing = 0;
+  for (const { w, t } of times) {
+    const at = t + typing + TYPE_S;
+    if (at > seconds) break;
+    found.push({ w, at });
+    typing += TYPE_S;
+  }
+  return found;
+}
+
+const boardCache = new Map<number, { word: string; possibleWords: string[] }[]>();
+function boardFor(level: number) {
+  let pool = boardCache.get(level);
+  if (!pool) {
+    pool = [];
+    boardCache.set(level, pool);
+  }
+  if (pool.length < 40) {
+    const b = pickBoard({
+      words,
+      easyWords,
+      board: arcadeBoardSpec(level, "es"),
+      rareLetters: RARE_LETTERS,
+      rand,
+    });
+    pool.push(b);
+    return b;
+  }
+  return pool[Math.floor(rand() * pool.length)];
+}
+
+/** The profile's base seconds per word, so it finds `share` of a level 1
+ *  board's words in 90 s */
+function calibrate(share: number) {
+  let lo = 0.5;
+  let hi = 200;
+  for (let i = 0; i < 30; i++) {
+    const tau = (lo + hi) / 2;
+    let got = 0;
+    let all = 0;
+    for (let k = 0; k < 150; k++) {
+      const b = boardFor(1);
+      got += playRound(b.possibleWords, 90, tau, []).length;
+      all += b.possibleWords.length;
+    }
+    if (got / all > share) lo = tau;
+    else hi = tau;
+  }
+  return (lo + hi) / 2;
+}
+
+interface RunResult {
+  level: number;
+  score: number;
+  time: number;
+  livesUsed: number;
+}
+function simulateRun(tau: number, failsAt: number[], passPct: number[][]) {
+  let run = newRun();
+  let level = 1;
+  let gameTime = START_TIME;
+  let previous = activeMechanics(arcadeMode.drawMechanics!(1, {} as never, rand));
+  while (level <= MAX_LEVEL) {
+    const mechObj = arcadeMode.drawMechanics!(level, Object.fromEntries(previous.map((k) => [k, true])) as never, rand);
+    const mech = activeMechanics(mechObj);
+    previous = mech;
+    const board = boardFor(level);
+    const total = board.possibleWords.reduce((s, w) => s + points(w), 0);
+    const goal = Math.ceil((total * arcadeMode.levelConfig(level, { language: "es", difficulty: "medium" }).objectivePct) / 100);
+    const found = playRound(board.possibleWords, gameTime, tau, mech);
+    // The player presses TERMINAR once there's nothing quick left: at the
+    // goal plus what comes within the next 6 s
+    let got = 0;
+    let reachedAt: number | null = null;
+    let end = gameTime;
+    let used = 0;
+    for (const f of found) {
+      if (reachedAt !== null && f.at > reachedAt + 6) {
+        end = reachedAt + 6;
+        break;
+      }
+      got += points(f.w);
+      used++;
+      if (reachedAt === null && got >= goal) reachedAt = f.at;
+    }
+    if (reachedAt !== null && used === found.length) end = Math.min(gameTime, (found[used - 1]?.at ?? 0) + 2);
+    const passed = got >= goal;
+    const pct = Math.round((got / total) * 100);
+    (passPct[level] ??= []).push(pct);
+    const r = settleRound(run, {
+      level,
+      letterPoints: got,
+      lexioExtra: 0,
+      mechanics: mech.length,
+      secondsLeft: passed ? Math.max(0, Math.round(gameTime - end)) : 0,
+      completionPct: pct,
+      passed,
+      isPerfect: used === board.possibleWords.length,
+      gameTime,
+    });
+    run = r.run;
+    if (!passed) failsAt.push(level);
+    if (r.outcome.gameOver) return { level, score: run.score, time: gameTime, livesUsed: run.livesUsed };
+    gameTime += r.outcome.seconds;
+    if (!r.outcome.repeat) level++;
+  }
+  return { level, score: run.score, time: gameTime, livesUsed: run.livesUsed };
+}
+
+const PROFILES: [string, number][] = [
+  ["casual (45 %)", 0.45],
+  ["normal (60 %)", 0.6],
+  ["good (75 %)", 0.75],
+  ["expert (88 %)", 0.88],
+];
+
+const q = (xs: number[], p: number) => {
+  const s = [...xs].sort((a, b) => a - b);
+  return s[Math.min(s.length - 1, Math.floor(p * s.length))];
+};
+
+console.log(`dictionary: ${DICT}, ${RUNS} runs per profile\n`);
+// Boards by level
+const boardRows: string[] = [];
+for (const lv of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 17, 18, 20, 21, 25, 30, 40]) {
+  const bs = Array.from({ length: 25 }, () => boardFor(lv));
+  const avg = (f: (b: (typeof bs)[0]) => number) => (bs.reduce((s, b) => s + f(b), 0) / bs.length).toFixed(1);
+  boardRows.push(
+    `L${lv}\twords ${avg((b) => b.possibleWords.length)}\tbase ${avg((b) => b.word.length)} letters\tcommon ${avg(
+      (b) => (100 * b.possibleWords.filter((w) => easySet.has(w)).length) / b.possibleWords.length,
+    )} %\tgoal ${arcadeMode.levelConfig(lv, { language: "es", difficulty: "medium" }).objectivePct} %`,
+  );
+}
+console.log(boardRows.join("\n"), "\n");
+
+for (const [name, share] of PROFILES) {
+  const tau = calibrate(share);
+  const fails: number[] = [];
+  const pcts: number[][] = [];
+  const results: RunResult[] = Array.from({ length: RUNS }, () => simulateRun(tau, fails, pcts));
+  const lv = results.map((r) => r.level);
+  const reach = (l: number) => ((100 * lv.filter((x) => x >= l).length) / RUNS).toFixed(0);
+  const avgPct = (l: number) =>
+    pcts[l] ? (pcts[l].reduce((a, b) => a + b, 0) / pcts[l].length).toFixed(0) : "–";
+  console.log(
+    `${name}: ${tau.toFixed(1)} s/word · ends at level p10 ${q(lv, 0.1)} · median ${q(lv, 0.5)} · p90 ${q(lv, 0.9)}` +
+      ` · era ${eraOf(q(lv, 0.5))} · score median ${q(results.map((r) => r.score), 0.5)}` +
+      ` · time at the end ${q(results.map((r) => r.time), 0.5)} s`,
+  );
+  console.log(
+    `   reach L4 ${reach(4)} % · L7 ${reach(7)} % · L10 ${reach(10)} % · L13 ${reach(13)} % · L19 ${reach(19)} % · L22 ${reach(22)} % · L30 ${reach(30)} % · L45 ${reach(45)} %`,
+  );
+  console.log(
+    `   % of the board by level: L1 ${avgPct(1)} · L3 ${avgPct(3)} · L6 ${avgPct(6)} · L10 ${avgPct(10)} · L15 ${avgPct(15)} · L20 ${avgPct(20)} · L30 ${avgPct(30)}`,
+  );
+  const failHist: Record<string, number> = {};
+  for (const f of fails) {
+    const e = `E${eraOf(f)}${f % 3 === 0 ? "★" : ""}`;
+    failHist[e] = (failHist[e] ?? 0) + 1;
+  }
+  console.log(`   fails: ${Object.entries(failHist).slice(0, 14).map(([k, v]) => `${k}:${v}`).join(" ")}\n`);
+}

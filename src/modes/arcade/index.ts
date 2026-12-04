@@ -1,7 +1,6 @@
 /**
  * INFINITO arcade: the new infinite mode (the old one stays as CLÁSICO, id
- * "infinite"). One level per round, eras of 5 levels with a new challenge
- * each, a goal that grows one point per level, points per round with a
+ * "infinite"). One level per round, eras of 3 levels with new challenges, a goal that grows one point per level, points per round with a
  * streak multiplier, the LEXIO bar and lives. Rules: ./eras, ./scoring,
  * ./lexio. Saved in run_scores.
  */
@@ -36,14 +35,19 @@ export const mechanicsFrom = (keys: MechanicKey[]): Mechanics =>
 export const activeMechanics = (m: Mechanics): MechanicKey[] =>
   (Object.keys(m) as MechanicKey[]).filter((k) => m[k]);
 
+/** The board word's length at thresholds: 8 letters up to era 3, then 9
+ *  (the warm-up's threshold is like its other levels) */
+export const THRESHOLD_LEN = (era: number) => (era <= 3 ? 8 : 9);
+
 /** The threshold level asks for a long board word */
 export const arcadeBoardSpec = (level: number, language: string): BoardSpec => {
   const spec = boardSpecAt(level, language);
-  if (!isThreshold(level)) return spec;
-  const first = eraOf(level) === 1;
+  const era = eraOf(level);
+  if (!isThreshold(level) || era === 1) return spec;
+  const len = THRESHOLD_LEN(era);
   return {
     ...spec,
-    strict: { ...spec.strict, minLen: first ? 7 : 9, maxLen: 9 },
+    strict: { ...spec.strict, minLen: len, maxLen: len },
   };
 };
 

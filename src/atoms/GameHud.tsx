@@ -41,7 +41,7 @@ export interface ArcadeHudInfo {
   lives: number;
   racha: number;
   era: number;
-  /** 1–5 (5: the era's threshold) */
+  /** 1–3 (3: the era's threshold) */
   levelInEra: number;
   infiniteEra: boolean;
 }

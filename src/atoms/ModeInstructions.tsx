@@ -361,7 +361,7 @@ export function ArcadeInstructions(): Slide[] {
   const strip = (
     <div className="babel-tower howto-tower howto-era">
       {Array.from({ length: ERA_SIZE }, (_, k) => k + 1).map((l) => (
-        <span key={l} className={`babel-tower__floor ${l === 1 ? "is-next" : l === 5 ? "is-boss" : ""}`}>
+        <span key={l} className={`babel-tower__floor ${l === 1 ? "is-next" : l === ERA_SIZE ? "is-boss" : ""}`}>
           {l === ERA_SIZE ? "★" : l}
         </span>
       ))}
@@ -375,6 +375,7 @@ export function ArcadeInstructions(): Slide[] {
           {strip}
           <div className="howto-row">
             <span className="howto-chip howto-chip--still">{t("mechanicChips.still.short")}</span>
+            <span className="howto-chip howto-chip--mirrored">{t("mechanicChips.mirrored.short")}</span>
             <span className="howto-chip howto-chip--dark">{t("mechanicChips.dark.short")}</span>
             <span className="howto-chip howto-chip--score">{t("mechanicChips.lightning.short")}</span>
           </div>

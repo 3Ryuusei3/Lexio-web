@@ -11557,51 +11557,39 @@ html[data-arcade-era]:not(.is-round-won) body::after {
     ),
     radial-gradient(
       ellipse 75% 55% at 50% 100%,
-      color-mix(in srgb, var(--era-tint) var(--era-glow, 30%), transparent),
+      color-mix(in srgb, var(--era-tint-2, var(--era-tint)) var(--era-glow, 30%), transparent),
       transparent 70%
     );
   background-size: 100% 100%;
 }
-// 2 · ENREDADA: green
+// 2 · ENREDADA and ESPEJO: green above, lilac below
 html[data-arcade-era="2"] {
   --era-tint: var(--clr-still);
+  --era-tint-2: var(--clr-mirrored);
   --era-base: #2a0660;
   --era-tint-bg: 7%;
   --era-tint-dots: 55%;
   --era-glow: 24%;
 }
-// 3 · OSCURA: almost black, dim dots
+// 3 · OSCURA and RELÁMPAGO: almost black, with a gold glimmer
 html[data-arcade-era="3"] {
-  --era-tint: #8a6bb5;
-  --era-base: #170430;
-  --era-tint-bg: 6%;
-  --era-tint-dots: 38%;
-  --era-glow: 0%;
-}
-// 4 · RELÁMPAGO: electric gold
-html[data-arcade-era="4"] {
   --era-tint: var(--clr-accent-primary);
-  --era-base: #2c0752;
-  --era-tint-bg: 8%;
-  --era-tint-dots: 65%;
-  --era-glow: 34%;
+  --era-base: #170430;
+  --era-tint-bg: 4%;
+  --era-tint-dots: 40%;
+  --era-glow: 16%;
 }
-// 5 · FALSA and OCULTA: blue
-html[data-arcade-era="5"] {
+// 4 · FALSA and OCULTA: blue, a pink glow below
+html[data-arcade-era="4"] {
   --era-tint: #4d7cff;
+  --era-tint-2: var(--clr-lose);
   --era-base: #1d0a5a;
-  --era-tint-bg: 20%;
+  --era-tint-bg: 18%;
   --era-tint-dots: 55%;
+  --era-glow: 26%;
 }
-// 6 · ESPEJO: lilac
-html[data-arcade-era="6"] {
-  --era-tint: var(--clr-mirrored);
-  --era-base: #4a0a6e;
-  --era-tint-bg: 22%;
-  --era-tint-dots: 60%;
-}
-// 7 · PRIMERA LETRA: ember orange
-html[data-arcade-era="7"] {
+// 5 · PRIMERA LETRA: ember orange
+html[data-arcade-era="5"] {
   --era-tint: var(--clr-babel);
   --era-base: #3a0a4a;
   --era-tint-bg: 8%;
@@ -11621,4 +11609,107 @@ html[data-arcade-era="inf"] {
       radial-gradient(ellipse 80% 55% at 50% 0%, rgba(29, 255, 238, 0.16), transparent 70%),
       radial-gradient(ellipse 70% 50% at 50% 100%, rgba(248, 80, 145, 0.2), transparent 70%);
   }
+}
+
+// ── INFINITO arcade: an era's new challenge, shown as it looks ────────────
+.arcade-newretos {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  width: 100%;
+}
+.arcade-newreto {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  padding: 1rem 0.875rem 0.875rem;
+  text-align: center;
+  background: var(--clr-bg-primary-dim);
+  border: 0.125rem solid var(--clr-ink);
+  border-radius: 0.875rem;
+
+  &__demo {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    min-height: 4rem;
+  }
+  &__text {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.375rem;
+
+    strong {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 400;
+      font-size: 1.25rem;
+      color: var(--clr-cream);
+    }
+    p {
+      margin: 0;
+      font-size: 0.9375rem;
+      line-height: 1.3;
+      color: var(--clr-text-secondary);
+    }
+    small {
+      font-size: 0.8125rem;
+      line-height: 1.3;
+      color: var(--clr-accent-primary);
+    }
+  }
+}
+// The demo's tiles: smaller than a round's
+.arcade-demo .selectedWord {
+  gap: 0.375rem;
+}
+.arcade-demo .selectedLetter {
+  width: 3.25rem;
+  height: 3.25rem;
+  font-size: 2.125rem;
+  border-radius: 0.8125rem;
+
+  .letterPoints {
+    right: 0.25rem;
+    bottom: 0.125rem;
+    font-size: 0.625rem;
+  }
+}
+.arcade-demo__list.wordlist {
+  --wordlist-columns: 1;
+  width: max-content;
+  // (a round's list is small; the demo shows it closer)
+  zoom: 1.7;
+  margin: 0;
+  > .word {
+    justify-self: center;
+  }
+}
+.mobile .arcade-newreto {
+  padding: 0.75rem 0.625rem 0.625rem;
+  gap: 0.5rem;
+
+  &__text {
+    strong {
+      font-size: 1.0625rem;
+    }
+    p {
+      font-size: 0.8125rem;
+    }
+    small {
+      font-size: 0.75rem;
+    }
+  }
+}
+.mobile .arcade-demo .selectedWord {
+  container-type: normal;
+  width: auto;
+}
+.mobile .arcade-demo .selectedLetter {
+  --box: 2.625rem;
+  width: var(--box);
+  height: var(--box);
+  font-size: 1.75rem;
 }

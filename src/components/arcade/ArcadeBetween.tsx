@@ -20,7 +20,15 @@ import BabelPanelActions from "../babel/BabelPanelActions";
 import useArcadeStore from "../../store/useArcadeStore";
 import useGameStore from "../../store/useGameStore";
 import useMobileLayout from "../../hooks/useMobileLayout";
-import { eraLevels, isInfiniteEra, newMechanicsOf, objectivePct } from "../../modes/arcade/eras";
+import {
+  ALL_THREE_FROM,
+  ERA_END_SECONDS,
+  eraLevels,
+  isInfiniteEra,
+  newMechanicsOf,
+  objectivePct,
+} from "../../modes/arcade/eras";
+import ArcadeNewChallenge from "./ArcadeChallengeDemo";
 import { CHALLENGE_SHARE, POINTS_PER_LEVEL } from "../../modes/arcade/scoring";
 import type { RoundOutcome } from "../../modes/arcade/run";
 import {
@@ -30,7 +38,6 @@ import {
   ArcadeStats,
   ArcadeTopPills,
   ArcadeDifficultyOnly,
-  RetoRow,
   fmtNum,
   fmtRacha,
   useEraName,
@@ -333,9 +340,10 @@ function ArcadeEraEnd({
   const from = nextLevels[0];
   const to = nextLevels[nextLevels.length - 1];
   const fresh = newMechanicsOf(next);
-  const back = end.seconds + 2;
+  // What it gave back on top of the −2 s (shown apart)
+  const back = end.seconds + ERA_END_SECONDS;
   const rows: { key: string; label: string; detail?: string; value: ReactNode }[] = [
-    { key: "end", label: t("arcade.eraEndRow"), detail: t("arcade.eraEndRowDetail"), value: `−2 ${t("common.seconds")}` },
+    { key: "end", label: t("arcade.eraEndRow"), detail: t("arcade.eraEndRowDetail"), value: `−${ERA_END_SECONDS} ${t("common.seconds")}` },
     ...(back > 0
       ? [
           {
@@ -394,13 +402,15 @@ function ArcadeEraEnd({
           className="arcade-next-era"
         >
           {fresh.length > 0 ? (
-            <ul className="arcade-retos">
+            <div className="arcade-newretos">
               {fresh.map((k) => (
-                <RetoRow key={k} id={k} isNew />
+                <ArcadeNewChallenge key={k} id={k} />
               ))}
-            </ul>
+            </div>
           ) : (
-            <p className="babel-panel__empty">{t("arcade.infiniteEraDesc")}</p>
+            <p className="babel-panel__empty">
+              {t("arcade.infiniteEraDesc", { level: ALL_THREE_FROM })}
+            </p>
           )}
           <dl className="babel-next-panel__grid" data-cells={2} style={{ "--cells": 2 } as React.CSSProperties}>
             <div className="babel-next-panel__cell">

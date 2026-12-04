@@ -3587,6 +3587,9 @@ html .babel-score__box {
   &--first {
     background: var(--clr-babel);
   }
+  &--mirrored {
+    background: var(--clr-mirrored);
+  }
   &--dark {
     color: var(--clr-cream);
     background: var(--clr-dark);
