@@ -10,11 +10,12 @@ import {
   levelInEra,
   livesAfterEra,
   mechanicsCount,
+  mechanicsRange,
   objectivePct,
   secondsAfterRound,
   unlockedMechanics,
 } from "./eras";
-import { nextRacha, qualityBonus, roundScore, speedPoints } from "./scoring";
+import { fmtRacha, nextRacha, qualityBonus, roundScore, speedPoints } from "./scoring";
 import {
   MAX_FILLS,
   barSize,
@@ -71,6 +72,15 @@ describe("challenges per level", () => {
       expect(m.every((k) => unlockedMechanics(l).includes(k))).toBe(true);
     }
     expect(mechanicsCount(45)).toBe(3);
+    // The era end tells how many: it agrees with the draw
+    for (let l = 1; l <= 40; l++) {
+      const [lo, hi] = mechanicsRange(eraOf(l));
+      for (const x of [0.1, 0.9]) {
+        const n = mechanicsCount(l, () => x);
+        expect(n).toBeGreaterThanOrEqual(lo);
+        expect(n).toBeLessThanOrEqual(hi);
+      }
+    }
   });
 
   it("always brings the era's new challenge on its first level", () => {
@@ -178,12 +188,14 @@ describe("points", () => {
     expect([69, 70, 90, 100].map(qualityBonus)).toEqual([0, 25, 60, 150]);
   });
 
-  it("grows the streak at 70 % or more, up to ×2, and resets it", () => {
-    expect(nextRacha(1, 78)).toBe(1.1);
-    expect(nextRacha(1.3, 70)).toBe(1.4);
-    expect(nextRacha(2, 95)).toBe(2);
-    expect(nextRacha(1.5, 60)).toBe(1);
+  it("grows the streak with every level passed, up to ×2, and resets it on a life", () => {
+    // Passed: +0,05; 80 % or more: +0,1; perfect: +0,25
+    expect(nextRacha(1, 40)).toBe(1.05);
+    expect(nextRacha(1.3, 80)).toBe(1.4);
+    expect(nextRacha(1.1, 100, false, true)).toBe(1.35);
+    expect(nextRacha(1.95, 95)).toBe(2);
     expect(nextRacha(1.5, 95, true)).toBe(1);
+    expect([1, 1.05, 1.3, 2].map(fmtRacha)).toEqual(["×1,0", "×1,05", "×1,3", "×2,0"]);
   });
 });
 
@@ -277,7 +289,7 @@ describe("run (settleRound)", () => {
     // 100 letters + 20 level + 11 speed (10 of 90 s) + 25 quality
     expect(outcome.points.total).toBe(156);
     expect(run.score).toBe(156);
-    expect(run.racha).toBe(1.1);
+    expect(run.racha).toBe(1.05);
     expect(outcome.seconds).toBe(-1);
     expect(outcome.eraEnd).toBeNull();
   });
@@ -295,7 +307,10 @@ describe("run (settleRound)", () => {
     // −2 + min(2, 3 + 2 − 1) = 0; the era: −3 + 0 = −3
     expect(outcome.eraEnd?.seconds).toBe(0);
     expect(outcome.seconds).toBe(-1);
-    expect(after.era).toEqual({ roundsAt90: 0, lifeUsed: false, secondsLost: 0 });
+    expect(after.era).toEqual({ roundsAt90: 0, lifeUsed: false, secondsLost: 0, rounds: [] });
+    // The era's end keeps its rounds
+    expect(outcome.eraEnd?.rounds.map((x) => x.level)).toEqual([1, 2, 3]);
+    expect(outcome.eraEnd?.rounds.every((x) => x.points > 0)).toBe(true);
   });
 
   it("gives a life at the end of era 3", () => {

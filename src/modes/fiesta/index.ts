@@ -10,6 +10,9 @@ import type { GameModeDefinition } from "../types";
 const fiestaMode: GameModeDefinition = {
   ...infiniteMode,
   id: "fiesta",
+  // No difficulty to choose: boards from the common words, and any word of
+  // the full dictionary counts (see ./controller)
+  difficulties: ["easy"],
   multiplayer: true,
   levelConfig: (_level, ctx) => infiniteMode.levelConfig(1, ctx),
   secondsAfterRound: undefined,

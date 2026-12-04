@@ -258,7 +258,8 @@ export default function GameStart() {
       const result = await roomManager.createRoom(
         roomCode,
         playerName,
-        gameDifficulty,
+        // (FIESTA has no difficulty: its words are its own)
+        ROOM_ONLY.includes(gameMode) ? "easy" : gameDifficulty,
         // FIESTA: the group's name is optional (the TV shows it)
         hostPlays
           ? group
@@ -381,6 +382,8 @@ export default function GameStart() {
     if (isDailyChallengeSelected) {
       return t("gameStart.startDaily");
     }
+    // FIESTA: no difficulty to say
+    if (gameMode === "fiesta") return t("fiesta.home.create");
     const difficultyLabel = t(`difficulties.${gameDifficulty}`);
     if (gameMode === "babel" && players === "single") {
       return t("gameStart.startBabel", { difficulty: difficultyLabel });
@@ -800,8 +803,8 @@ export default function GameStart() {
                       className={`mode-panel ${startMode === "multi" ? "is-active" : ""}`}
                       aria-hidden={startMode !== "multi"}
                     >
-                      {/* (FIESTA on phones, second step: only its options) */}
-                      {!(fiestaTwoSteps && fiestaStep === 2) && (
+                      {/* (FIESTA has no difficulty to choose) */}
+                      {!ROOM_ONLY.includes(gameMode) && (
                         <DifficultySelector
                           gameDifficulty={gameDifficulty}
                           onDifficultyChange={handleDifficultyChange}

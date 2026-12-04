@@ -409,10 +409,9 @@ export function ArcadeInstructions(): Slide[] {
         <>
           <h4 className="highlight">{t("howToPlay.arcade.racha")}</h4>
           <div className="howto-row">
-            <span className="howto-chip howto-chip--boss">×1,0</span>
-            <span className="howto-chip howto-chip--boss">×1,1</span>
-            <span className="howto-chip howto-chip--boss">×1,2</span>
-            <span className="howto-chip howto-chip--boss">… ×2</span>
+            <span className="howto-chip howto-chip--boss">{t("howToPlay.arcade.rachaGoal")}</span>
+            <span className="howto-chip howto-chip--boss">{t("howToPlay.arcade.rachaGood")}</span>
+            <span className="howto-chip howto-chip--boss">{t("howToPlay.arcade.rachaPerfect")}</span>
           </div>
         </>
       ),

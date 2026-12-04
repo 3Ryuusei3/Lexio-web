@@ -19,16 +19,15 @@ let clock: ReturnType<typeof setInterval> | null = null;
 
 const ctx = (): EngineCtx => ({ now: Date.now(), rng: Math.random, words: words! });
 
-const listsFor = (language: string, difficulty: string): WordListKey[] => {
-  if (language === "en") return ["en"];
-  const d = difficulty === "easy" || difficulty === "hard" ? difficulty : "medium";
-  return ["es-easy", `es-${d}` as WordListKey, "es-hard"];
-};
+/** FIESTA has no difficulty: its boards come from the common words
+ *  (Estándar) and every word of the full dictionary (Difícil) counts */
+const listsFor = (language: string): WordListKey[] =>
+  language === "en" ? ["en"] : ["es-easy", "es-hard"];
 
-/** The dictionaries the games need (the room's difficulty and language) */
+/** The dictionaries the games need (the room's language) */
 async function loadWords(): Promise<EngineCtx["words"]> {
   const language = i18n.language === "en" ? "en" : "es";
-  const keys = listsFor(language, useGameStore.getState().gameDifficulty);
+  const keys = listsFor(language);
   const lists = await Promise.all(keys.map((k) => loadWordList(k)));
   const easy = lists[0];
   const main = lists[language === "en" ? 0 : 1];

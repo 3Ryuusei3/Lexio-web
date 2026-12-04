@@ -205,11 +205,14 @@
       "goal": "REACH THE GOAL AND PRESS FINISH WHENEVER YOU WANT (OR ENTER TWICE ON THE EMPTY FIELD). IF TIME RUNS OUT BEFORE THE GOAL, THE GAME IS OVER",
       "points": "EVERY ROUND SCORES, AND NOT JUST FOR THE WORDS",
       "formula": "LETTERS + LEVEL (10 × LEVEL) + CHALLENGES (+15 % OF THE LETTERS EACH) + SPEED (THE LETTERS × THE TIME LEFT) + QUALITY (70, 90 AND 100 % OF THE BOARD) + THRESHOLD, × YOUR STREAK",
-      "racha": "WITH 70 % OF THE BOARD OR MORE, YOUR STREAK GOES UP ×0.1, UP TO ×2. BELOW IT, BACK TO ×1",
+      "racha": "EVERY LEVEL PASSED RAISES YOUR STREAK, MORE THE BETTER YOU DO, UP TO ×2. SPEND A LIFE AND IT'S BACK TO ×1",
       "lexio": "EVERY WORD FILLS THE LEXIO BAR, MORE IF YOU CHAIN THEM (LESS THAN 5 S APART) OR USE THE X TILE. FULL, LEXIO MODE STARTS: ×2 TO YOUR POINTS AND HINT LETTERS, ×3 IF YOU ARE PAST THE GOAL",
       "time": "EVERY ROUND THAT ISN'T PERFECT TAKES 1 S, AND EVERY ERA 2 MORE (PLAY WELL AND YOU GET SOME BACK). EVERY 3 ERAS YOU WIN A LIFE. 15 S WITHOUT A WORD: A HINT LETTER",
       "hintChip": "HINT",
-      "classic": "THE ENDLESS YOU KNOW IS STILL THERE, IN CLASSIC"
+      "classic": "THE ENDLESS YOU KNOW IS STILL THERE, IN CLASSIC",
+      "rachaGoal": "GOAL +0.05",
+      "rachaPerfect": "PERFECT +0.25",
+      "rachaGood": "80 % +0.1"
     },
     "title": "HOW DOES ENDLESS WORK?",
     "ready": "LET'S PLAY!",
@@ -1528,7 +1531,15 @@
         "what": "WHEN YOU GET A WORD, YOU ONLY SEE ITS FIRST LETTER.",
         "tip": "REMEMBER WHAT YOU'VE ALREADY SAID: AROUND HALFWAY THROUGH THE ROUND THE WORDS SHOW IN FULL."
       }
-    }
+    },
+    "eraRoundsPanel": "THE ERA'S LEVELS",
+    "eraRoundLevel": "LEVEL {{level}}",
+    "eraRoundPerfect": "PERFECT",
+    "eraRoundLife": "LIFE SPENT",
+    "eraTotal": "ERA {{era}} TOTAL",
+    "eraChallengesPerLevel": "CHALLENGES PER LEVEL",
+    "eraThreshold": "THRESHOLD",
+    "eraThresholdLetters": "{{n}}-LETTER WORD"
   },
   "modes": {
     "arcade": "ENDLESS",
@@ -1910,7 +1921,8 @@
         "tip": "CREATE IT HERE ONLY IF YOU WILL MIRROR THE SCREEN TO A TV OR IT IS A TABLET. TO PLAY, JOIN THE TV'S ROOM.",
         "join": "I'LL JOIN INSTEAD",
         "create": "CREATE ANYWAY"
-      }
+      },
+      "create": "CREATE THE PARTY ROOM"
     },
     "room": {
       "list": "GAME LIST",

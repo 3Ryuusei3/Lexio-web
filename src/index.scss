@@ -11713,3 +11713,35 @@ html[data-arcade-era="inf"] {
   height: var(--box);
   font-size: 1.75rem;
 }
+
+// INFINITO arcade, an era's end: its levels and its prize, one above the other
+.arcade-era-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-width: 0;
+}
+.arcade-era-rounds .is-failed {
+  opacity: 0.7;
+
+  .babel-score__points {
+    color: var(--clr-lose);
+  }
+}
+
+// Rankings: the player's icon, the clan's emblem and the TÚ / CLAN tag are
+// stickers too (ink border and a small drop, like the rest of the game)
+.ranking__row {
+  .ranking__verified.user-icon,
+  .ranking__clan.clan-emblem {
+    box-shadow: 0 0.12em 0 var(--clr-ink);
+  }
+  .ranking__you {
+    border: 0.1em solid var(--clr-ink);
+    box-shadow: 0 0.14em 0 var(--clr-ink);
+  }
+  .ranking__you--dot {
+    border-width: 0.125rem;
+    box-shadow: 0 0.0625rem 0 var(--clr-ink);
+  }
+}

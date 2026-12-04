@@ -74,6 +74,15 @@ export const mechanicsCount = (level: number, rand: () => number = Math.random) 
   return 3;
 };
 
+/** How many challenges the levels of an era draw: [fewest, most] */
+export const mechanicsRange = (era: number): [number, number] => {
+  if (era <= 1) return [0, 0];
+  if (era <= 3) return [1, 1];
+  if (era === 4) return [1, 2];
+  if (era <= LAST_NAMED_ERA) return [2, 2];
+  return era * ERA_SIZE < ALL_THREE_FROM ? [2, 3] : [3, 3];
+};
+
 const shuffle = <T,>(xs: T[], rand: () => number) =>
   xs
     .map((x) => ({ x, k: rand() }))

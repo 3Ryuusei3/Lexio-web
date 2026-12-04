@@ -33,7 +33,8 @@ function useAnotherParty() {
       g.roomCode,
       newCode,
       g.playerName,
-      g.gameDifficulty,
+      // (FIESTA has no difficulty)
+      "easy",
       undefined,
       "fiesta",
     );

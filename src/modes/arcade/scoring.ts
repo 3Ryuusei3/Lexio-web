@@ -23,10 +23,13 @@ export const QUALITY_BONUS: [number, number][] = [
 export const THRESHOLD_POINTS = 100;
 export const ERA_POINTS = 50;
 
-export const RACHA_STEP = 0.1;
+/** The streak grows with every level passed: more the better it went */
+export const RACHA_STEP_GOAL = 0.05;
+export const RACHA_STEP_GOOD = 0.1;
+export const RACHA_STEP_PERFECT = 0.25;
+/** A round at this % of the board or more is a good one */
+export const RACHA_GOOD_PCT = 80;
 export const RACHA_MAX = 2;
-/** A round at this % or more keeps the streak growing */
-export const RACHA_KEEP_PCT = 70;
 
 export const qualityBonus = (pct: number) =>
   QUALITY_BONUS.find(([min]) => pct >= min)?.[1] ?? 0;
@@ -89,9 +92,22 @@ export function roundScore(r: RoundInput, racha: number): RoundScore {
 
 /** The streak after a passed round: +0,1 at 70 % or more, back to ×1 below
  *  it or when a life is spent */
-export const nextRacha = (racha: number, completionPct: number, lifeUsed = false) =>
-  lifeUsed || completionPct < RACHA_KEEP_PCT
+/** The step a passed round adds to the streak */
+export const rachaStep = (completionPct: number, isPerfect: boolean) =>
+  isPerfect ? RACHA_STEP_PERFECT : completionPct >= RACHA_GOOD_PCT ? RACHA_STEP_GOOD : RACHA_STEP_GOAL;
+
+/** After a round: a level passed adds its step (up to ×2); a life spent
+ *  takes it back to ×1 */
+export const nextRacha = (racha: number, completionPct: number, lifeUsed = false, isPerfect = false) =>
+  lifeUsed
     ? 1
-    : Math.min(RACHA_MAX, Math.round((racha + RACHA_STEP) * 100) / 100);
+    : Math.min(RACHA_MAX, Math.round((racha + rachaStep(completionPct, isPerfect)) * 100) / 100);
 
 export const eraPoints = (era: number) => ERA_POINTS * era;
+
+/** ×1,0 · ×1,05 · ×1,3 (two decimals only when needed) */
+export const fmtRacha = (x: number) => {
+  const hundredths = Math.round(x * 100);
+  const text = hundredths % 10 === 0 ? (hundredths / 100).toFixed(1) : (hundredths / 100).toFixed(2);
+  return `×${text.replace(".", ",")}`;
+};

@@ -31,7 +31,7 @@ import {
 } from "./words";
 
 export interface GameContext {
-  /** Dictionary of the room's difficulty */
+  /** Every word that counts (the full dictionary, Difícil) */
   words: string[];
   /** Estándar list (common words) */
   easy: string[];

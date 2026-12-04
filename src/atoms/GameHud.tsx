@@ -16,6 +16,7 @@ import useBabelStore from "../store/useBabelStore";
 import { BabelDots, CrownIcon } from "./BabelTower";
 import { BabelCardsModal, Coin, HeartIcon } from "./BabelFloorBar";
 import { ERA_SIZE } from "../modes/arcade/eras";
+import { fmtRacha } from "../modes/arcade/scoring";
 
 interface GameHudProps {
   words: Word[];
@@ -249,7 +250,7 @@ export default function GameHud({
             {babel && <BabelCoinsBadge />}
             {arcade && arcade.racha > 1 && (
               <span className="babel-badge babel-badge--end arcade-racha-badge" title={t("arcade.statRacha")}>
-                ×{arcade.racha.toFixed(1).replace(".", ",")}
+                {fmtRacha(arcade.racha)}
               </span>
             )}
             {!isDaily && (

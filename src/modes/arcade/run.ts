@@ -12,12 +12,24 @@ import {
 } from "./eras";
 import { eraPoints, nextRacha, roundScore, type RoundScore } from "./scoring";
 
+/** One round of the era (the era's end shows them) */
+export interface EraRound {
+  level: number;
+  passed: boolean;
+  isPerfect: boolean;
+  completionPct: number;
+  /** Points the round added (with the streak) */
+  points: number;
+  rachaAfter: number;
+}
+
 export interface EraStats {
   /** Rounds of the era at 90 % or more */
   roundsAt90: number;
   lifeUsed: boolean;
   /** Seconds the era's rounds took away (positive) */
   secondsLost: number;
+  rounds: EraRound[];
 }
 
 /** Where the game's points came from (the end screen's breakdown) */
@@ -82,6 +94,8 @@ export interface EraEnd {
   /** How the era went (its prize's lines) */
   roundsAt90: number;
   lifeUsed: boolean;
+  /** Its rounds, in order (a failed one with a life too) */
+  rounds: EraRound[];
 }
 
 export interface RoundOutcome {
@@ -115,7 +129,7 @@ export interface RoundOutcome {
   scoreAfter: number;
 }
 
-const NEW_ERA: EraStats = { roundsAt90: 0, lifeUsed: false, secondsLost: 0 };
+const NEW_ERA: EraStats = { roundsAt90: 0, lifeUsed: false, secondsLost: 0, rounds: [] };
 
 export const newRun = (): ArcadeRun => ({
   score: 0,
@@ -155,11 +169,23 @@ export function settleRound(
     roundsAt90: run.era.roundsAt90 + (r.passed && r.completionPct >= 90 ? 1 : 0),
     lifeUsed: run.era.lifeUsed || failedWithLife,
     secondsLost: run.era.secondsLost - roundSeconds,
+    rounds: run.era.rounds,
   };
   let lives = failedWithLife ? run.lives - 1 : run.lives;
   const racha = gameOver
     ? run.racha
-    : nextRacha(run.racha, r.completionPct, failedWithLife);
+    : nextRacha(run.racha, r.completionPct, failedWithLife, r.isPerfect);
+  era.rounds = [
+    ...run.era.rounds,
+    {
+      level: r.level,
+      passed: r.passed,
+      isPerfect: r.isPerfect,
+      completionPct: r.completionPct,
+      points: points.total,
+      rachaAfter: racha,
+    },
+  ];
 
   let eraEnd: EraEnd | null = null;
   let nextEra = era;
@@ -179,6 +205,7 @@ export function settleRound(
       lifeGained: after > lives,
       roundsAt90: era.roundsAt90,
       lifeUsed: era.lifeUsed,
+      rounds: era.rounds,
     };
     lives = after;
     nextEra = { ...NEW_ERA };

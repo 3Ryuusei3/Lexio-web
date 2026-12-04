@@ -25,8 +25,9 @@ import {
 import { activeMechanics } from "../../modes/arcade";
 import type { MechanicKey } from "../../modes/types";
 
-/** "×1,3" */
-export const fmtRacha = (x: number) => `×${x.toFixed(1).replace(".", ",")}`;
+import { fmtRacha } from "../../modes/arcade/scoring";
+
+export { fmtRacha };
 export const fmtNum = (n: number) => n.toLocaleString("es-ES");
 
 /** The era's name: "ERA 3" or "ERA INFINITA" */

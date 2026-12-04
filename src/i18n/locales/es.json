@@ -205,11 +205,14 @@
       "goal": "LLEGA AL OBJETIVO Y PULSA TERMINAR CUANDO QUIERAS (O INTRO DOS VECES CON EL CAMPO VACÍO). SI SE ACABA EL TIEMPO SIN LLEGAR, SE ACABA LA PARTIDA",
       "points": "CADA RONDA SUMA PUNTOS, Y NO SOLO POR LAS PALABRAS",
       "formula": "LETRAS + NIVEL (10 × NIVEL) + RETOS (+15 % DE LAS LETRAS CADA UNO) + RAPIDEZ (LAS LETRAS × EL TIEMPO QUE SOBRA) + CALIDAD (70, 90 Y 100 % DEL TABLERO) + UMBRAL, × TU RACHA",
-      "racha": "CON EL 70 % DEL TABLERO O MÁS, TU RACHA SUBE ×0,1, HASTA ×2. POR DEBAJO, VUELVE A ×1",
+      "racha": "CADA NIVEL SUPERADO SUBE TU RACHA, Y MÁS CUANTO MEJOR LO HAGAS, HASTA ×2. SI GASTAS UNA VIDA, VUELVE A ×1",
       "lexio": "CADA PALABRA LLENA LA BARRA LEXIO, Y MÁS SI LAS ENCADENAS (MENOS DE 5 S ENTRE UNA Y OTRA) O USAS LA FICHA X. LLENA, EMPIEZA EL MODO LEXIO: ×2 A TUS PUNTOS Y LETRAS DE PISTA, ×3 SI YA PASASTE EL OBJETIVO",
       "time": "CADA RONDA NO PERFECTA QUITA 1 S, Y CADA ERA 2 MÁS (JUGANDO BIEN TE DEVUELVE ALGUNOS). CADA 3 ERAS GANAS UNA VIDA. 15 S SIN ACERTAR: UNA LETRA DE PISTA",
       "hintChip": "PISTA",
-      "classic": "EL INFINITO DE SIEMPRE SIGUE EN CLÁSICO"
+      "classic": "EL INFINITO DE SIEMPRE SIGUE EN CLÁSICO",
+      "rachaGoal": "OBJETIVO +0,05",
+      "rachaPerfect": "PERFECTO +0,25",
+      "rachaGood": "80 % +0,1"
     },
     "title": "¿CÓMO SE JUEGA A INFINITO?",
     "ready": "¡A JUGAR!",
@@ -1513,7 +1516,15 @@
         "what": "AL ACERTAR, DE CADA PALABRA SOLO VES LA PRIMERA LETRA.",
         "tip": "ACUÉRDATE DE LO QUE YA HAS DICHO: HACIA LA MITAD DE LA RONDA SE VEN ENTERAS."
       }
-    }
+    },
+    "eraRoundsPanel": "LOS NIVELES DE LA ERA",
+    "eraRoundLevel": "NIVEL {{level}}",
+    "eraRoundPerfect": "PERFECTO",
+    "eraRoundLife": "VIDA GASTADA",
+    "eraTotal": "TOTAL DE LA ERA {{era}}",
+    "eraChallengesPerLevel": "RETOS POR NIVEL",
+    "eraThreshold": "UMBRAL",
+    "eraThresholdLetters": "PALABRA DE {{n}}"
   },
   "modes": {
     "arcade": "INFINITO",
@@ -1895,7 +1906,8 @@
         "tip": "CRÉALA AQUÍ SOLO SI VAS A DUPLICAR LA PANTALLA EN UNA TELE O ES UNA TABLET. SI QUIERES JUGAR, ÚNETE A LA SALA DE LA TELE.",
         "join": "MEJOR ME UNO",
         "create": "CREAR IGUALMENTE"
-      }
+      },
+      "create": "CREAR LA SALA DE FIESTA"
     },
     "room": {
       "list": "LISTA DE JUEGOS",
