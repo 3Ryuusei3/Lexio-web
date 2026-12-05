@@ -461,7 +461,10 @@ describe("era rules", () => {
     expect(NAMED_ERA_RULES).toHaveLength(LAST_NAMED_ERA);
     expect(NAMED_ERA_RULES_ROOM).toHaveLength(LAST_NAMED_ERA);
     expect(eraRulesFor(1, solo(1))).toEqual({ good: ["quickHints"], bad: [] });
-    expect(eraRulesFor(2, solo(1))).toEqual({ good: ["longCombo"], bad: ["noHints"] });
+    expect(eraRulesFor(2, solo(1))).toEqual({ good: ["longCombo"], bad: ["nervousShuffle"] });
+    // Hints through era 3; era 4 the first without them
+    for (const era of [1, 2, 3]) expect(eraRulesFor(era, solo(1)).bad).not.toContain("noHints");
+    expect(eraRulesFor(4, solo(1)).bad).toEqual(["noHints"]);
     expect(eraRulesFor(5, solo(9))).toEqual({ good: ["safetyNet"], bad: ["greedyClock"] });
     for (let era = 2; era <= LAST_NAMED_ERA; era++) {
       for (const r of [NAMED_ERA_RULES[era - 1], NAMED_ERA_RULES_ROOM[era - 1]]) {
@@ -527,9 +530,9 @@ describe("era rules", () => {
       thresholdExtra: 6,
     });
     expect(eraEffectsFor(1, solo(1))).toMatchObject({ autoHintMs: 10000, maxAutoHints: 5 });
-    expect(eraEffectsFor(2, solo(1))).toMatchObject({ comboWindowMs: 8000, maxAutoHints: 0 });
+    expect(eraEffectsFor(2, solo(1))).toMatchObject({ comboWindowMs: 8000, shuffleMs: 5000, maxAutoHints: MAX_AUTO_HINTS });
     expect(eraEffectsFor(3, solo(1))).toMatchObject({ xDouble: true, barFactor: 1.5 });
-    expect(eraEffectsFor(4, solo(1))).toMatchObject({ goalDelta: -5, rachaFrozen: true });
+    expect(eraEffectsFor(4, solo(1))).toMatchObject({ goalDelta: -5, maxAutoHints: 0 });
     expect(eraEffectsFor(5, solo(1))).toMatchObject({ safetyNet: true, roundLoss: 2 });
     expect(eraEffectsFor(1, solo(1)).startHints).toBe(4);
     // The infinite era: rounds take 2 s (3 with RELOJ VORAZ)
@@ -564,7 +567,9 @@ describe("era rules", () => {
     // Through the mode (alone: era 4 is MIRA BAJA's)
     const ctx = { language: "es", difficulty: "medium" as const };
     expect(arcadeMode.levelConfig(10, ctx).objectivePct).toBe(objectivePct(10) - 5);
-    expect(arcadeMode.levelConfig(4, ctx).shuffleIntervalMs).toBe(SHUFFLE_INTERVAL);
+    expect(arcadeMode.levelConfig(7, ctx).shuffleIntervalMs).toBe(SHUFFLE_INTERVAL);
+    // (era 2, BARAJADO NERVIOSO: every 5 s)
+    expect(arcadeMode.levelConfig(4, ctx).shuffleIntervalMs).toBe(5000);
   });
 
   it("takes or gives seconds after a round (RELOJ VORAZ, PERFECTO PREMIADO)", () => {

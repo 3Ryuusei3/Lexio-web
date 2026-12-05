@@ -5442,3 +5442,12 @@ html.mobile .boss-info .modal__close {
   top: 0.625rem;
   right: 0.625rem;
 }
+
+// INFINITO arcade, desktop: the streak in the box's top right corner
+// (facing the difficulty and lives)
+.arcade-top-racha {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 3;
+}

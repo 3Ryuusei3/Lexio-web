@@ -48,24 +48,36 @@ export function ArcadeTopPills() {
   const isMobile = useMobileLayout();
   const run = useArcadeStore((s) => s.run);
   const gameDifficulty = useGameStore((s) => s.gameDifficulty);
-  const pills = (
-    <div className={`babel-purse arcade-purse ${isMobile ? "babel-purse--corner" : "babel-purse--pills"}`}>
-      <span className="babel-purse__lives" title={t("arcade.statLives")}>
-        <HeartIcon /> {run.lives}
-      </span>
-      <span className="babel-purse__coins arcade-purse__racha" title={t("arcade.statRacha")}>
-        {!isMobile && t("arcade.rachaShort")} {run.streak}
-        {run.racha > 1 && <small> {fmtRacha(run.racha)}</small>}
-      </span>
-    </div>
+  const lives = (
+    <span className="babel-purse__lives" title={t("arcade.statLives")}>
+      <HeartIcon /> {run.lives}
+    </span>
   );
-  return isMobile ? (
-    pills
-  ) : (
-    <div className="difficulty-tag babel-top-purse">
-      <DifficultyTag gameDifficulty={gameDifficulty} />
-      {pills}
-    </div>
+  const racha = (
+    <span className="babel-purse__coins arcade-purse__racha" title={t("arcade.statRacha")}>
+      {!isMobile && t("arcade.rachaShort")} {run.streak}
+      {run.racha > 1 && <small> {fmtRacha(run.racha)}</small>}
+    </span>
+  );
+  if (isMobile) {
+    return (
+      <div className="babel-purse arcade-purse babel-purse--corner">
+        {lives}
+        {racha}
+      </div>
+    );
+  }
+  // Desktop: difficulty and lives on the left, the streak on the right
+  return (
+    <>
+      <div className="difficulty-tag babel-top-purse">
+        <DifficultyTag gameDifficulty={gameDifficulty} />
+        <div className="babel-purse arcade-purse babel-purse--pills">{lives}</div>
+      </div>
+      <div className="babel-top-purse arcade-top-racha">
+        <div className="babel-purse arcade-purse babel-purse--pills">{racha}</div>
+      </div>
+    </>
   );
 }
 
@@ -86,10 +98,16 @@ export function ArcadeDifficultyOnly() {
 export function ArcadeEraStrip({
   level,
   mark = "next",
+  head = true,
+  rules: showRules = true,
 }: {
   /** The level played (mark "lost" / "repeat") or the next one ("next") */
   level: number;
   mark?: "next" | "lost" | "repeat" | "done";
+  /** Its name (and rules, `rules`) beside it */
+  head?: boolean;
+  /** The rules' chips by the name (off: the RETOS panel lists them) */
+  rules?: boolean;
 }) {
   const { t } = useTranslation();
   const eraName = useEraName();
@@ -99,10 +117,12 @@ export function ArcadeEraStrip({
   const levels = Array.from({ length: ERA_SIZE }, (_, i) => first + i);
   return (
     <div className="arcade-era-strip">
-      <span className="arcade-era-strip__head">
-        <span className="arcade-era-strip__name">{eraName(era)}</span>
-        <EraRuleChips rules={rules} />
-      </span>
+      {head && (
+        <span className="arcade-era-strip__head">
+          <span className="arcade-era-strip__name">{eraName(era)}</span>
+          {showRules && <EraRuleChips rules={rules} />}
+        </span>
+      )}
       <div className="babel-tower arcade-era-strip__tower" aria-hidden="true">
         {levels.map((l) => {
           const done = mark === "done" ? l <= level : l < level;
@@ -132,14 +152,15 @@ export function ArcadeEraStrip({
   );
 }
 
-/** The run's numbers in a row: this round, total, time, era, lives, streak */
+/** The run's numbers in a row: this round, total, time, era (lives and the
+ *  streak are the pills on top) */
 export function ArcadeStats({ points, pointsLabel }: { points: number; pointsLabel?: string }) {
   const { t } = useTranslation();
   const run = useArcadeStore((s) => s.run);
   const level = useGameStore((s) => s.level);
   const gameTime = useGameStore((s) => s.gameTime);
   return (
-    <div className="stat-grid babel-v4-stats">
+    <div className="stat-grid babel-v4-stats arcade-stats">
       <StatBox accent="yellow" label={pointsLabel ?? t("arcade.statPoints")} value={fmtNum(points)} size="sm" />
       <StatBox accent="cyan" label={t("arcade.statTotal")} value={fmtNum(run.score)} size="sm" />
       <StatBox accent="white" label={t("arcade.statTime")} value={`${gameTime}${t("common.seconds")}`} size="sm" />
@@ -147,13 +168,6 @@ export function ArcadeStats({ points, pointsLabel }: { points: number; pointsLab
         accent="orange"
         label={t("arcade.statEra")}
         value={isInfiniteEra(eraOf(level)) ? "∞" : eraOf(level)}
-        size="sm"
-      />
-      <StatBox accent="green" label={t("arcade.statLives")} value={run.lives} size="sm" icon={<HeartIcon />} />
-      <StatBox
-        accent="pink"
-        label={run.racha > 1 ? `${t("arcade.statRacha")} ${fmtRacha(run.racha)}` : t("arcade.statRacha")}
-        value={run.streak}
         size="sm"
       />
     </div>

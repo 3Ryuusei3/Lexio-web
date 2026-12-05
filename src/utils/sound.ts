@@ -15,8 +15,9 @@ export function isSoundOn(): boolean {
  * Effects go through the Web Audio API: each sound is decoded once and then
  * played from memory. Playing (and rewinding) an <audio> element for every
  * word made phones stutter, iOS above all (typing and sending words got
- * slow with the sound on). The <audio> element is only the fallback while a
- * sound is still loading or where Web Audio isn't available.
+ * slow with the sound on). The <audio> element is only the fallback where
+ * Web Audio isn't available (on iOS it would also list the page in the Now
+ * Playing controls).
  */
 type AudioContextClass = typeof AudioContext;
 let context: AudioContext | null = null;
@@ -70,11 +71,14 @@ function resumeContext(ctx: AudioContext) {
 // silent switch only for the effects.
 if (typeof window !== "undefined") {
   const nav = navigator as Navigator & { audioSession?: { type: string } };
-  try {
-    if (nav.audioSession) nav.audioSession.type = "playback";
-  } catch {
-    /* not supported */
-  }
+  const setSession = (type: string) => {
+    try {
+      if (nav.audioSession && nav.audioSession.type !== type) nav.audioSession.type = type;
+    } catch {
+      /* not supported */
+    }
+  };
+  setSession("playback");
   const wake = () => {
     if (!isSoundOn()) return;
     const ctx = getContext();
@@ -83,9 +87,19 @@ if (typeof window !== "undefined") {
   for (const ev of ["pointerdown", "keydown", "touchend"]) {
     window.addEventListener(ev, wake, { capture: true, passive: true });
   }
+  // In the background: silence, and the page lets go of the "playback"
+  // session, so iOS doesn't list LEXIO in its Now Playing controls
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "hidden" && context?.state === "running") {
-      void context.suspend().catch(() => {});
+    if (document.visibilityState === "hidden") {
+      if (context?.state === "running") void context.suspend().catch(() => {});
+      setSession("auto");
+      try {
+        if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "none";
+      } catch {
+        /* not supported */
+      }
+    } else {
+      setSession("playback");
     }
   });
 }
@@ -102,7 +116,7 @@ const keyOf = (src: string) => {
 /** Decodes a sound in advance so its first play is already instant */
 export function preloadSound(url: string) {
   // Sound off: no AudioContext at all (the first play after turning it on
-  // uses the <audio> element and loads the sound then)
+  // decodes the sound then)
   if (!isSoundOn()) return;
   const src = keyOf(url);
   const ctx = getContext();
@@ -145,12 +159,33 @@ function playBuffer(src: string, gain: number, rate = 1): boolean {
   return true;
 }
 
+/** A sound not decoded yet still plays if it's ready this soon (later it
+ *  would come out of step with what it was for) */
+const LATE_MS = 700;
+
+/**
+ * Plays a sound through Web Audio, decoding it first if needed. Never
+ * through an <audio> element when Web Audio exists: on iOS a media element
+ * puts the page in the Now Playing controls (lock screen, Control Center),
+ * as if the game were a song. True if Web Audio handles it.
+ */
+function playDecoded(src: string, gain: () => number, rate?: number): boolean {
+  if (!getContext()) return false;
+  if (playBuffer(src, gain(), rate)) return true;
+  const asked = Date.now();
+  preloadSound(src);
+  void loading.get(src)?.then(() => {
+    if (Date.now() - asked <= LATE_MS && isSoundOn()) playBuffer(src, gain(), rate);
+  });
+  return true;
+}
+
 /** Plays a sound effect from the start, only when the sound is on */
 export function playSound(audio: HTMLAudioElement | null | undefined) {
   if (!audio || !isSoundOn()) return;
   const src = audio.src ? keyOf(audio.src) : "";
-  if (src && playBuffer(src, audio.volume)) return;
-  if (src) preloadSound(src);
+  if (src && playDecoded(src, () => audio.volume)) return;
+  // No Web Audio (very old browsers): the <audio> element itself
   try {
     audio.currentTime = 0;
   } catch {
@@ -166,23 +201,21 @@ export function playSound(audio: HTMLAudioElement | null | undefined) {
  */
 export function playUrl(url: string, opts: { volume?: number; rate?: number } = {}) {
   if (!isSoundOn()) return;
-  const gain = useGameStore.getState().volume * (opts.volume ?? 1);
-  const src = keyOf(url);
-  if (playBuffer(src, gain, opts.rate)) return;
-  preloadSound(src);
+  const gain = () => useGameStore.getState().volume * (opts.volume ?? 1);
+  if (playDecoded(keyOf(url), gain, opts.rate)) return;
+  // (no <audio> outside a browser: the game's logic runs in the tests too)
+  if (typeof Audio === "undefined") return;
   const audio = new Audio(url);
-  audio.volume = Math.max(0, Math.min(1, gain));
+  audio.volume = Math.max(0, Math.min(1, gain()));
   if (opts.rate) audio.playbackRate = opts.rate;
   audio.play().catch(() => {});
 }
 
 /**
  * A sound that loops with no gap (an <audio loop> leaves a short silence
- * between the end and the start of an mp3). Decodes on first play; until
- * then, and where there is no Web Audio, it is an <audio loop>.
+ * between the end and the start of an mp3). Decodes on first play and fades
+ * in once decoded; only where there is no Web Audio is it an <audio loop>.
  */
-const HANDOVER_S = 0.12;
-
 export function createLoop(url: string) {
   let source: AudioBufferSourceNode | null = null;
   let node: GainNode | null = null;
@@ -236,25 +269,22 @@ export function createLoop(url: string) {
         return;
       }
       if (startBuffer()) return;
-      // Not decoded yet: the <audio> plays meanwhile, then hands over
+      // Not decoded yet: it starts (fading in) once it is. Not through an
+      // <audio> meanwhile: on iOS that lists the page in Now Playing
+      if (getContext()) {
+        preloadSound(url);
+        void loading.get(keyOf(url))?.then(() => {
+          if (wanted && isSoundOn() && volume > 0) startBuffer(0, 0.6);
+        });
+        return;
+      }
+      // No Web Audio: an <audio loop>
       if (!fallback) {
         fallback = new Audio(url);
         fallback.loop = true;
       }
       fallback.volume = volume;
       fallback.play().catch(() => {});
-      preloadSound(url);
-      const job = loading.get(keyOf(url));
-      // Hand over where the <audio> is, with a short crossfade: restarting
-      // from 0 made the music jump back (it sounded stuck) once decoded
-      const audio = fallback;
-      job?.then(() => {
-        if (!wanted || fallback !== audio || audio.paused) return;
-        if (!startBuffer(audio.currentTime, HANDOVER_S)) return;
-        setTimeout(() => {
-          if (source) audio.pause();
-        }, HANDOVER_S * 1000);
-      });
     },
     pause() {
       wanted = false;

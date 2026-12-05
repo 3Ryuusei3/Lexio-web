@@ -546,9 +546,9 @@ export default function GameLost() {
         {!isMobileUa && actions}
         {/* Top-right corner: "¿Falta algo?" next to the sound button */}
         {/* Mobile: top-left of the logo row, facing "¿Falta algo?" */}
-        {isMobileUa && <BackHomeButton className="back-control--corner" />}
+        {/* Back, always on the left (as on the home screen) */}
+        <BackHomeButton className="back-control--corner" />
         <div className="panel-actions">
-          {!isMobileUa && <BackHomeButton />}
           <HelpButton onClick={() => setIsFeedbackModalOpen(true)} />
           <FullscreenButton />
           <GameSound />

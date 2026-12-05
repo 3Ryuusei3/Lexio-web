@@ -179,12 +179,14 @@ export interface EraRules {
 
 const pair = (good: EraRuleId, bad?: EraRuleId): EraRules => ({ good: [good], bad: bad ? [bad] : [] });
 
-/** Eras 1–5, every game */
+/** Eras 1–5, every game. The hints stay through era 3 (era 1 quicker);
+ *  era 4 is the first without them (losing them in era 2 was too big a
+ *  step after the warm-up) */
 export const NAMED_ERA_RULES: EraRules[] = [
   pair("quickHints"),
-  pair("longCombo", "noHints"),
+  pair("longCombo", "nervousShuffle"),
   pair("goldTile", "heavyBar"),
-  pair("lowAim", "frozenRacha"),
+  pair("lowAim", "noHints"),
   pair("safetyNet", "greedyClock"),
 ];
 
