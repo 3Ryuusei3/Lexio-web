@@ -20,6 +20,7 @@ import BabelPanelActions from "../babel/BabelPanelActions";
 import useArcadeStore from "../../store/useArcadeStore";
 import useGameStore from "../../store/useGameStore";
 import useMobileLayout from "../../hooks/useMobileLayout";
+import { sfx } from "../../utils/sfx";
 import { ERA_END_SECONDS, isInfiniteEra, isThreshold } from "../../modes/arcade/eras";
 import {
   CHALLENGE_SHARE,
@@ -487,6 +488,7 @@ function ArcadeEraEnd({
   const isMobile = useMobileLayout();
   const level = useGameStore((s) => s.level);
   const [tab, setTab] = useState<"era" | "next">("era");
+  useEffect(() => sfx("era"), []);
   const end = last.eraEnd!;
   const next = end.era + 1;
   const eraTotal = end.rounds.reduce((n, x) => n + x.score.total, 0) + end.points;

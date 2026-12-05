@@ -6,7 +6,7 @@ import BabelTower from "../../atoms/BabelTower";
 import BabelPanel from "../../atoms/BabelPanel";
 import BabelPanelActions from "./BabelPanelActions";
 import useBabelSound from "../../modes/babel/useBabelSound";
-import levelPassedSound from "../../assets/win.mp3";
+import levelPassedSound from "../../assets/sounds/win.mp3";
 import useBabelStore from "../../store/useBabelStore";
 import useGameStore from "../../store/useGameStore";
 import useMobileLayout from "../../hooks/useMobileLayout";

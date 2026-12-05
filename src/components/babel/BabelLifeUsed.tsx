@@ -13,7 +13,7 @@ import useBabelSound from "../../modes/babel/useBabelSound";
 import { retryFloor } from "../../modes/babel/controller";
 import { canSteer, sendBabelAction } from "../../modes/babel/room";
 import { computeEffects } from "../../modes/babel/cards";
-import endSound from "../../assets/end.mp3";
+import endSound from "../../assets/sounds/end.mp3";
 import BabelScroll from "../../atoms/BabelScroll";
 import BabelTopPurse from "../../atoms/BabelTopPurse";
 import { primeMobileKeyboard } from "../../utils/mobileKeyboard";

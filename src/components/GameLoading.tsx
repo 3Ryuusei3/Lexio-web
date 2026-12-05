@@ -22,7 +22,7 @@ import { EraIntro } from "../atoms/EraRuleChips";
 import useArcadeEraRules from "../hooks/useArcadeEraRules";
 import { eraOf, isInfiniteEra, levelInEra } from "../modes/arcade/eras";
 
-import countdownMusic from "../assets/countdown.mp3";
+import countdownMusic from "../assets/sounds/countdown.mp3";
 import { playSound } from "../utils/sound";
 
 export default function GameLoading() {

@@ -28,7 +28,7 @@ import useLanguageWords from "../hooks/useLanguageWords";
 import useRealtimeConnection from "../hooks/useRealtimeConnection";
 import useRoomManager from "../hooks/useRoomManager";
 
-import gameOverSound from "../assets/gameover.mp3";
+import gameOverSound from "../assets/sounds/gameover.mp3";
 import { getMode, useActiveMode } from "../modes";
 import { showToast } from "../atoms/Toast";
 import { saveRoomSession } from "../realtime/roomSession";

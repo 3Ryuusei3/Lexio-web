@@ -22,7 +22,7 @@ import useRealtimeConnection from "../hooks/useRealtimeConnection";
 
 import useGameStore from "../store/useGameStore";
 
-import levelPassedSound from "../assets/win.mp3";
+import levelPassedSound from "../assets/sounds/win.mp3";
 
 import { LEVELS_TO_ADVANCE } from "../constant";
 import SegmentedTabs from "../atoms/SegmentedTabs";
@@ -36,6 +36,7 @@ import { showToast } from "../atoms/Toast";
 import { primeMobileKeyboard } from "../utils/mobileKeyboard";
 import useMobileLayout from "../hooks/useMobileLayout";
 import { playSound } from "../utils/sound";
+import { perfectJustPlayed } from "../utils/sfx";
 import { useActiveMode } from "../modes";
 import { arcadeRoundTime } from "../modes/arcade";
 
@@ -81,7 +82,8 @@ export default function GameLobby() {
     if (!audioRef.current) {
       audioRef.current = new Audio(levelPassedSound);
       audioRef.current.volume = volume;
-      playSound(audioRef.current);
+      // A whole board already played it, with the last word
+      if (!perfectJustPlayed()) playSound(audioRef.current);
     }
 
     const timer = setTimeout(() => {

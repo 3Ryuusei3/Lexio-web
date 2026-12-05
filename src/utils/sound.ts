@@ -124,34 +124,245 @@ export function preloadSound(url: string) {
   loading.set(src, job);
 }
 
+/** Starts a decoded sound through Web Audio; false if it isn't decoded yet */
+function playBuffer(src: string, gain: number, rate = 1): boolean {
+  const ctx = getContext();
+  const buffer = buffers.get(src);
+  if (!ctx || !buffer) return false;
+  resumeContext(ctx);
+  const source = ctx.createBufferSource();
+  source.buffer = buffer;
+  source.playbackRate.value = rate;
+  playing++;
+  source.onended = () => {
+    playing = Math.max(0, playing - 1);
+    scheduleSuspend();
+  };
+  const node = ctx.createGain();
+  node.gain.value = Math.max(0, Math.min(1, gain));
+  source.connect(node).connect(ctx.destination);
+  source.start();
+  return true;
+}
+
 /** Plays a sound effect from the start, only when the sound is on */
 export function playSound(audio: HTMLAudioElement | null | undefined) {
   if (!audio || !isSoundOn()) return;
   const src = audio.src ? keyOf(audio.src) : "";
-  const ctx = getContext();
-  if (ctx && src) {
-    const buffer = buffers.get(src);
-    if (buffer) {
-      resumeContext(ctx);
-      const source = ctx.createBufferSource();
-      source.buffer = buffer;
-      playing++;
-      source.onended = () => {
-        playing = Math.max(0, playing - 1);
-        scheduleSuspend();
-      };
-      const gain = ctx.createGain();
-      gain.gain.value = Math.max(0, Math.min(1, audio.volume));
-      source.connect(gain).connect(ctx.destination);
-      source.start();
-      return;
-    }
-    preloadSound(src);
-  }
+  if (src && playBuffer(src, audio.volume)) return;
+  if (src) preloadSound(src);
   try {
     audio.currentTime = 0;
   } catch {
     /* not loaded yet */
   }
   audio.play().catch(() => {});
+}
+
+/**
+ * Plays a sound by its URL at the game's volume (times `volume`), and with
+ * `rate` above 1 higher and faster. Only when the sound is on. Until it is
+ * decoded it plays through a throwaway <audio> element.
+ */
+export function playUrl(url: string, opts: { volume?: number; rate?: number } = {}) {
+  if (!isSoundOn()) return;
+  const gain = useGameStore.getState().volume * (opts.volume ?? 1);
+  const src = keyOf(url);
+  if (playBuffer(src, gain, opts.rate)) return;
+  preloadSound(src);
+  const audio = new Audio(url);
+  audio.volume = Math.max(0, Math.min(1, gain));
+  if (opts.rate) audio.playbackRate = opts.rate;
+  audio.play().catch(() => {});
+}
+
+/**
+ * A sound that loops with no gap (an <audio loop> leaves a short silence
+ * between the end and the start of an mp3). Decodes on first play; until
+ * then, and where there is no Web Audio, it is an <audio loop>.
+ */
+const HANDOVER_S = 0.12;
+
+export function createLoop(url: string) {
+  let source: AudioBufferSourceNode | null = null;
+  let node: GainNode | null = null;
+  let fallback: HTMLAudioElement | null = null;
+  let volume = 0;
+  let wanted = false;
+
+  /** Starts the decoded loop at `offset` seconds, fading in over `fade` */
+  const startBuffer = (offset = 0, fade = 0) => {
+    const ctx = getContext();
+    const buffer = buffers.get(keyOf(url));
+    if (!ctx || !buffer || source) return false;
+    resumeContext(ctx);
+    node = ctx.createGain();
+    if (fade > 0) {
+      node.gain.setValueAtTime(0, ctx.currentTime);
+      node.gain.linearRampToValueAtTime(volume, ctx.currentTime + fade);
+    } else {
+      node.gain.value = volume;
+    }
+    source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.loop = true;
+    source.connect(node).connect(ctx.destination);
+    source.start(0, offset % buffer.duration);
+    // A loop keeps the context awake (it counts as playing)
+    playing++;
+    return true;
+  };
+  const stopBuffer = () => {
+    if (!source) return;
+    try {
+      source.stop();
+    } catch {
+      /* already stopped */
+    }
+    source.disconnect();
+    source = null;
+    node = null;
+    playing = Math.max(0, playing - 1);
+    scheduleSuspend();
+  };
+
+  return {
+    play() {
+      wanted = true;
+      if (!isSoundOn() || volume <= 0) return;
+      if (source) {
+        const ctx = getContext();
+        if (ctx) resumeContext(ctx);
+        return;
+      }
+      if (startBuffer()) return;
+      // Not decoded yet: the <audio> plays meanwhile, then hands over
+      if (!fallback) {
+        fallback = new Audio(url);
+        fallback.loop = true;
+      }
+      fallback.volume = volume;
+      fallback.play().catch(() => {});
+      preloadSound(url);
+      const job = loading.get(keyOf(url));
+      // Hand over where the <audio> is, with a short crossfade: restarting
+      // from 0 made the music jump back (it sounded stuck) once decoded
+      const audio = fallback;
+      job?.then(() => {
+        if (!wanted || fallback !== audio || audio.paused) return;
+        if (!startBuffer(audio.currentTime, HANDOVER_S)) return;
+        setTimeout(() => {
+          if (source) audio.pause();
+        }, HANDOVER_S * 1000);
+      });
+    },
+    pause() {
+      wanted = false;
+      fallback?.pause();
+      stopBuffer();
+    },
+    setVolume(v: number) {
+      volume = Math.max(0, Math.min(1, v));
+      if (node) {
+        const ctx = getContext();
+        if (ctx) node.gain.setTargetAtTime(volume, ctx.currentTime, 0.02);
+        else node.gain.value = volume;
+      }
+      if (fallback) fallback.volume = volume;
+    },
+    get playing() {
+      return !!source || (!!fallback && !fallback.paused);
+    },
+  };
+}
+
+/**
+ * Several loops of the same length played in step (layers of one piece of
+ * music), each with its own level that can fade. Only through Web Audio:
+ * silent until every layer is decoded (then it fades in), and silent where
+ * there is no Web Audio.
+ */
+export function createLayeredLoop(urls: string[]) {
+  let sources: AudioBufferSourceNode[] = [];
+  let gains: GainNode[] = [];
+  const levels = urls.map(() => 0);
+  let wanted = false;
+  let loadTried = false;
+
+  const start = () => {
+    const ctx = getContext();
+    if (!ctx || sources.length || !wanted || !isSoundOn()) return;
+    const decoded = urls.map((u) => buffers.get(keyOf(u)));
+    if (decoded.some((b) => !b)) {
+      // Decode them, then try again (once: a failed download stays silent)
+      if (loadTried) return;
+      loadTried = true;
+      urls.forEach(preloadSound);
+      void Promise.all(urls.map((u) => loading.get(keyOf(u)))).then(start);
+      return;
+    }
+    resumeContext(ctx);
+    const at = ctx.currentTime + 0.05;
+    decoded.forEach((buffer, i) => {
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0, ctx.currentTime);
+      gain.gain.linearRampToValueAtTime(levels[i], at + 1.5);
+      const source = ctx.createBufferSource();
+      source.buffer = buffer!;
+      source.loop = true;
+      source.connect(gain).connect(ctx.destination);
+      source.start(at);
+      sources.push(source);
+      gains.push(gain);
+    });
+    playing++;
+  };
+
+  const stop = () => {
+    if (!sources.length) return;
+    const ctx = getContext();
+    const now = ctx?.currentTime ?? 0;
+    sources.forEach((source, i) => {
+      // A short fade, not a click
+      gains[i].gain.cancelScheduledValues(now);
+      gains[i].gain.setTargetAtTime(0, now, 0.08);
+      try {
+        source.stop(now + 0.4);
+      } catch {
+        /* already stopped */
+      }
+    });
+    sources = [];
+    gains = [];
+    playing = Math.max(0, playing - 1);
+    scheduleSuspend();
+  };
+
+  return {
+    play() {
+      wanted = true;
+      if (sources.length) {
+        const ctx = getContext();
+        if (ctx) resumeContext(ctx);
+        return;
+      }
+      start();
+    },
+    pause() {
+      wanted = false;
+      stop();
+    },
+    /** Layer `i` to level `v` (0–1), fading over about `fade` seconds */
+    setLevel(i: number, v: number, fade = 0.3) {
+      levels[i] = Math.max(0, Math.min(1, v));
+      const ctx = getContext();
+      const gain = gains[i];
+      if (!ctx || !gain) return;
+      gain.gain.cancelScheduledValues(ctx.currentTime);
+      gain.gain.setTargetAtTime(levels[i], ctx.currentTime, Math.max(0.01, fade / 3));
+    },
+    get playing() {
+      return sources.length > 0;
+    },
+  };
 }

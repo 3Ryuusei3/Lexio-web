@@ -11,7 +11,7 @@ import ShuffledWordObjectType from "../types/ShuffledWordObject";
 import Mechanics from "../types/Mechanics";
 import Word from "../types/Word";
 
-import shuffleSound from "../assets/shuffle.mp3";
+import shuffleSound from "../assets/sounds/shuffle.mp3";
 import { playSound, preloadSound } from "../utils/sound";
 
 const createLetterObject = (

@@ -31,6 +31,7 @@ import {
 } from "../../modes/babel/economy";
 import { BabelReviewActions } from "../../atoms/BabelReview";
 import FitText from "../../atoms/FitText";
+import { sfx } from "../../utils/sfx";
 
 /** Time between two lines appearing */
 const STEP_MS = 340;
@@ -241,7 +242,10 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
     }
     const from = totalRef.current?.querySelector(".babel-score__coins") ?? totalRef.current;
     const purse = document.querySelector(".babel-screen--score .babel-purse__coins");
-    flyCoins(from ?? null, purse, Math.min(coinsWon, 8), () => setPurseCoins(coins));
+    flyCoins(from ?? null, purse, Math.min(coinsWon, 8), () => {
+      setPurseCoins(coins);
+      if (!review) sfx("coin");
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [coinsIn]);
 

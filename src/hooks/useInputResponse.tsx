@@ -1,5 +1,7 @@
 import { useState } from 'react';
 
+import { sfx } from '../utils/sfx';
+
 export default function useInputResponse(possibleWords: string[], inputWord: string, correctWords: string[], handleKeyDown: (event: React.KeyboardEvent<HTMLInputElement>) => void) {
   const [animateError, setAnimateError] = useState(false);
   const [animateSuccess, setAnimateSuccess] = useState(false);
@@ -26,10 +28,14 @@ export default function useInputResponse(possibleWords: string[], inputWord: str
   const handleKeyDownWithShake = (event: React.KeyboardEvent<HTMLInputElement>) => {
     handleKeyDown(event);
     if (event.key === 'Enter') {
+      // Enter on an empty field is a command (climb, finish), not a word
+      const typed = inputWord.trim() !== '';
       if (!possibleWords.includes(inputWord)) {
         triggerAnimateErrpr();
+        if (typed) sfx('wrong');
       } else if (correctWords.includes(inputWord)) {
         triggerAnimateRepeated();
+        sfx('repeat');
       } else {
         triggerAnimateSuccess();
       }

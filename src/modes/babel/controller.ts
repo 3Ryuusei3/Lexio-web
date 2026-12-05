@@ -33,6 +33,7 @@ import {
 } from "./cards";
 import { randomBossId, type BossId } from "./bosses";
 import { hostPlaysNow } from "../../hooks/useHostPlays";
+import { sfx } from "../../utils/sfx";
 
 /** Rooms: El Ladrón would have to take words back from the database */
 const bossFor = (exclude: BossId[] = []) =>
@@ -330,6 +331,7 @@ export const completeFloor = (o: FloorOutcome) => {
   const result = recordFloor(o, true);
   // Elite floor passed: a bonus at random (it stacks) and a rare card next
   if (useBabelStore.getState().elite) {
+    sfx("eliteWin");
     const bonusId = BONUS_IDS[Math.floor(Math.random() * BONUS_IDS.length)];
     const now = useBabelStore.getState();
     const results = now.results.map((r) =>
@@ -747,6 +749,7 @@ export const chooseCard = (cardId: string) => {
   const card = CARD_BY_ID[cardId];
   if (!card || !run.choice?.includes(cardId)) return;
   log({ type: "pick", id: cardId, offered: run.choice });
+  sfx("card");
   addCard(cardId);
   useBabelStore.getState().patch({ lastPicked: [...run.lastPicked, cardId] });
   const after = useBabelStore.getState();
@@ -883,6 +886,7 @@ export const buy = (offerKey: string): BuyResult => {
     Object.entries(run.shopVotes).filter(([, k]) => k !== offerKey),
   );
   const pay = { coins: run.coins - offer.price, shop: remaining, shopVotes };
+  sfx("buy");
 
   switch (offer.item) {
     case "extraLife":

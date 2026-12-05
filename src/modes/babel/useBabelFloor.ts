@@ -15,6 +15,7 @@ import Word from "../../types/Word";
 import { BASE_EFFECTS, babelWordPoints, computeEffects } from "./cards";
 import { BOSS_BY_ID, bossPhase, type BossRules } from "./bosses";
 import { BOSS_FLOOR, ELITE_GOAL, floorGoalCap } from "./floors";
+import { playPerfect, preloadSfx, sfx } from "../../utils/sfx";
 import {
   completeFloor,
   failFloor,
@@ -302,6 +303,8 @@ export default function useBabelFloor({
     // The boss too: beaten, you can keep writing until you finish it
     if (allFound) {
       if (!allFoundTimer.current) {
+        // The whole floor: the fanfare now (the boss has its own sound)
+        if (!isBoss) playPerfect();
         allFoundTimer.current = setTimeout(() => endRef.current(true), LAST_WORD_MS);
       }
     } else if (timeUp && !allFoundTimer.current) {
@@ -325,8 +328,41 @@ export default function useBabelFloor({
   );
 
   const climb = useCallback(() => {
-    if (!observer && goalReached) end(true);
-  }, [observer, goalReached, end]);
+    if (!observer && goalReached) {
+      // (the boss beaten has its own sound)
+      if (!isBoss) sfx("climb");
+      end(true);
+    }
+  }, [observer, goalReached, end, isBoss]);
+
+  // Sounds of the floor (the host's screen; the phones are silent):
+  // the boss shows up, each word hurts it, it changes phase, it falls;
+  // an elite floor starts
+  useEffect(() => {
+    if (!active || observer) return;
+    preloadSfx("climb", "coin", "card", "buy", "eliteWin", ...(isBoss ? (["bossHit", "bossPhase", "bossDown"] as const) : []));
+    if (isBoss) sfx("bossIntro");
+    else if (elite) sfx("elite");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active, observer]);
+  const foundCountRef = useRef(found.length);
+  useEffect(() => {
+    const before = foundCountRef.current;
+    foundCountRef.current = found.length;
+    if (active && !observer && isBoss && found.length > before && !goalReached) sfx("bossHit");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [found.length]);
+  const phaseRef = useRef(phase);
+  useEffect(() => {
+    const before = phaseRef.current;
+    phaseRef.current = phase;
+    if (active && !observer && isBoss && phase > before && !goalReached) sfx("bossPhase");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase]);
+  useEffect(() => {
+    if (active && !observer && isBoss && goalReached) sfx("bossDown");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [goalReached]);
 
   // Boss: letters go dark every few seconds
   useEffect(() => {

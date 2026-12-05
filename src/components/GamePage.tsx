@@ -49,6 +49,7 @@ import useGameStore from "../store/useGameStore";
 import { enterStage, leaveStage } from "../store/useStageStore";
 import useRoomSync from "../hooks/useRoomSync";
 import useArcadeEraTone from "../hooks/useArcadeEraTone";
+import useGameMusic from "../hooks/useGameMusic";
 import { useRoomRealtimeStore } from "../realtime/roomRealtime";
 import {
   hasLeftRoom,
@@ -128,6 +129,8 @@ const GamePage = () => {
   const fiestaScreen =
     isFiestaRoom && (mode === "game" || mode === "lobby" || mode === "lost");
   const fiestaHost = useGameStore((s) => s.role) === "host";
+  // Quiet music during the rounds and between them (FIESTA has its own sounds)
+  useGameMusic(!isFiestaRoom && mode !== "start" && mode !== "lost" && mode !== "room");
   // A room's main screen (FIESTA's host always; INFINITO's and BABEL's when
   // the host doesn't play) from the moment it's created, the waiting room
   // too: one stage, the same layout as on a TV, and on phones on its side

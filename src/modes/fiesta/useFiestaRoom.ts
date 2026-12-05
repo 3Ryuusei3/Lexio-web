@@ -11,6 +11,7 @@ import { useRoomRealtimeStore } from "../../realtime/roomRealtime";
 import { restoreHostParty, startHostSync, startPlayerSync } from "./room";
 import { resetFiesta, resumeFiesta, startFiesta, syncPlayers } from "./controller";
 import type { FiestaPlayer } from "./types";
+import useFiestaSounds from "./useFiestaSounds";
 
 export const useIsFiestaRoom = () =>
   useGameStore((s) => s.players === "multi" && s.gameMode === "fiesta" && !!s.roomCode);
@@ -23,6 +24,7 @@ export default function useFiestaRoom() {
   const screen = useGameStore((s) => s.mode);
   const active = isFiesta && !!playerId;
   const isHost = active && role === "host";
+  useFiestaSounds();
 
   // The party goes from the host to everyone
   useEffect(() => {

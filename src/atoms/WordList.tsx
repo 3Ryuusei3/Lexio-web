@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import Word from "../types/Word";
-import hitSound from "../assets/hit.mp3";
+import hitSound from "../assets/sounds/hit.mp3";
 import useGameStore from "../store/useGameStore";
 import Mechanics from "../types/Mechanics";
 import useMobileLayout from "../hooks/useMobileLayout";

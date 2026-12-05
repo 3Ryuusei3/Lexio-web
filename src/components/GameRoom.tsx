@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import BackHomeButton from "../atoms/BackHomeButton";
 import FullscreenButton from "../atoms/FullscreenButton";
 import { QRCodeSVG } from "qrcode.react";
@@ -10,6 +10,7 @@ import { startRound } from "../services/multiplayer";
 import useJoinRoom from "../hooks/useJoinRoom";
 import useHostPlays from "../hooks/useHostPlays";
 import { useRoomRealtimeStore } from "../realtime/roomRealtime";
+import { sfx } from "../utils/sfx";
 import { isValidPlayerName, sanitizePlayerName } from "../utils";
 import { useTranslation } from "react-i18next";
 import { showToast } from "../atoms/Toast";
@@ -83,6 +84,14 @@ export default function GameRoom() {
   );
 
   const canStart = nonHostPlayers.length >= 1;
+
+  // Somebody joins: a pop on the host's screen (the phones are silent)
+  const joinedRef = useRef<number | null>(null);
+  useEffect(() => {
+    const n = nonHostPlayers.length;
+    if (joinedRef.current !== null && n > joinedRef.current) sfx("join");
+    joinedRef.current = n;
+  }, [nonHostPlayers.length]);
 
   const handleStart = async () => {
     if (!roomCode || !canStart || isStarting || !randomWord) return;

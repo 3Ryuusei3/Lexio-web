@@ -32,6 +32,7 @@ import FitText from "../../atoms/FitText";
 import KickButton from "../../atoms/KickButton";
 import WordListDisplay from "../../atoms/WordListDisplay";
 import type Word from "../../types/Word";
+import { sfx } from "../../utils/sfx";
 
 /** The party so far: one dot per game, and the rounds of this one */
 /** «JUEGO 3 / 10» and a dot per game of the party */
@@ -238,6 +239,18 @@ function Reel({
     return () => cancelAnimationFrame(raf);
   }, [stopped, pickAt, key, n]);
   const center = Math.round(pos);
+  // A click each time a name passes the middle (at most one every 90 ms
+  // while it spins fast), and a chime when it lands
+  const lastClickRef = useRef(0);
+  useEffect(() => {
+    const now = Date.now();
+    if (settled || now - lastClickRef.current < 90) return;
+    lastClickRef.current = now;
+    sfx("roulette", { volume: 0.5 });
+  }, [center, settled]);
+  useEffect(() => {
+    if (settled) sfx("rouletteStop");
+  }, [settled]);
   return (
     <div className={`fiesta-slot__panel ${settled ? "is-stopped" : ""}`}>
       <div className="fiesta-slot__track" style={{ transform: `translateY(${(2 - pos) * REEL_ITEM}rem)` }}>

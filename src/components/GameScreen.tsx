@@ -18,6 +18,7 @@ import { dbDifficulty, useActiveMode, useLevelConfig } from "../modes";
 import useBabelFloor from "../modes/babel/useBabelFloor";
 import { babelWordPoints, computeEffects } from "../modes/babel/cards";
 import { finishRun } from "../modes/babel/controller";
+import { BOSS_FLOOR } from "../modes/babel/floors";
 import { resetClimbConfirm, tryClimb } from "../modes/babel/climbConfirm";
 import { THRESHOLD_LEN, activeMechanics } from "../modes/arcade";
 import { eraOf, isInfiniteEra, isThreshold, levelInEra } from "../modes/arcade/eras";
@@ -40,10 +41,10 @@ import {
   getLanguageConstants,
 } from "../constant";
 
-import hitSound from "../assets/hit.mp3";
-import goalSound from "../assets/goal.mp3";
-import revealSound from "../assets/reveal.mp3";
-import endSound from "../assets/end.mp3";
+import hitSound from "../assets/sounds/hit.mp3";
+import goalSound from "../assets/sounds/goal.mp3";
+import revealSound from "../assets/sounds/reveal.mp3";
+import endSound from "../assets/sounds/end.mp3";
 import {
   finishRoundToLobby,
   finishRoundToLost,
@@ -59,6 +60,8 @@ import {
 } from "../realtime/roomRealtime";
 import { showToast } from "../atoms/Toast";
 import { playSound, preloadSound } from "../utils/sound";
+import { playPerfect, preloadSfx, sfx } from "../utils/sfx";
+import { setMusicBoost } from "../hooks/useGameMusic";
 
 /** Host: cada cuánto reenvía sus letras (cubre móviles que (re)conectan) */
 const BOARD_RESEND_MS = 4000;
@@ -340,6 +343,12 @@ export default function GameScreen() {
     wordPoints,
     effects: arcadeFx,
   });
+  // MODO LEXIO: the music gets stronger while it lasts
+  const lexioOn = !!arcadeRound.mode;
+  useEffect(() => {
+    setMusicBoost(lexioOn);
+    return () => setMusicBoost(false);
+  }, [lexioOn]);
   const arcadeExtraRef = useRef(0);
   arcadeExtraRef.current = arcadeRound.lexioExtra;
   const arcadeWrongWord = arcadeRound.wrongWord;
@@ -362,6 +371,20 @@ export default function GameScreen() {
     if (arcadeLongWord && !arcadeFx.rachaFrozen) setStreakFx((p) => ({ id: (p?.id ?? 0) + 1, kind: "longWord" }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [arcadeLongWord]);
+
+  // The streak's sound: higher the longer the streak (one semitone a step).
+  // On time comes with the goal's sound, so a moment after it
+  const streakNow = useArcadeStore((s) => (isArcade ? s.run.streak : 0));
+  useEffect(() => {
+    if (!arcadeOnTime || arcadeFx.rachaFrozen) return;
+    const id = setTimeout(() => sfx("streak", { rate: Math.pow(2, Math.min(streakNow, 8) / 12) }), 350);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [arcadeOnTime]);
+  useEffect(() => {
+    if (streakFx?.kind === "longWord") sfx("streak", { rate: Math.pow(2, Math.min(streakNow + 1, 8) / 12) });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [streakFx?.id]);
 
   const [hasPlayedGoalSound, setHasPlayedGoalSound] = useState(false);
   const [hasPlayedRevealSound, setHasPlayedRevealSound] = useState(false);
@@ -816,6 +839,7 @@ export default function GameScreen() {
       hitAudioRef.current = new Audio(hitSound);
     }
     [hitSound, goalSound, revealSound, endSound].forEach(preloadSound);
+    preloadSfx("tickSoft", "wrong", "repeat");
     if (!goalAudioRef.current) {
       goalAudioRef.current = new Audio(goalSound);
     }
@@ -857,6 +881,24 @@ export default function GameScreen() {
     }
   }, [effectiveVolume]);
 
+  // From 10 s to 4 s: a soft tick each second that grows and rises a little;
+  // at 3 s the usual end sound takes over. One per second (not one long
+  // file), so it keeps in step when the clock stops or gains seconds
+  const lastTickRef = useRef<number | null>(null);
+  useEffect(() => {
+    if (players === "multi" && role !== "host") return;
+    if (percentage === 0 || hasCalledEndOfLevelRef.current) return;
+    const second = Math.ceil(timeLeft / 1000);
+    if (second > 10 || second < 4) {
+      if (second > 10) lastTickRef.current = null;
+      return;
+    }
+    if (lastTickRef.current === second) return;
+    lastTickRef.current = second;
+    const step = 10 - second; // 0 at 10 s … 6 at 4 s
+    sfx("tickSoft", { volume: 0.3 + step * 0.1, rate: 0.85 + step * 0.035 });
+  }, [timeLeft, percentage, players, role]);
+
   // Palabras acertadas de la ronda (vienen del servidor vía roomRealtime)
   const roundCorrectWords = useRoomRealtimeStore(selectCurrentRoundWords);
   useEffect(() => {
@@ -887,6 +929,13 @@ export default function GameScreen() {
       if ((timeEnded || allWordsGuessed) && !hasCalledEndOfLevelRef.current) {
         hasCalledEndOfLevelRef.current = true;
 
+        // The whole board: the fanfare now, with the last word (not when the
+        // lobby opens); it covers the goal's sound too
+        if (allWordsGuessed && !timeEnded) {
+          playPerfect();
+          setHasPlayedGoalSound(true);
+        }
+
         if (gameMode.singleRound) {
           const timeRemainingSeconds = Math.floor(timeLeft / 1000);
           useGameStore.setState({ gameTime: timeRemainingSeconds });
@@ -908,7 +957,9 @@ export default function GameScreen() {
         correctWordsPoints() >= goalPoints &&
         !hasPlayedGoalSound
       ) {
-        if (goalAudioRef.current) {
+        // BABEL's boss beaten has its own sound (useBabelFloor)
+        const bossFloor = isBabel && useBabelStore.getState().floor >= BOSS_FLOOR;
+        if (goalAudioRef.current && !bossFloor) {
           goalAudioRef.current.currentTime = 0;
           playSound(goalAudioRef.current);
         }
@@ -930,7 +981,7 @@ export default function GameScreen() {
         setHasPlayedRevealSound(true);
       }
 
-      if (timeLeft <= 3000 && !hasPlayedEndSound) {
+      if (timeLeft <= 3000 && !hasPlayedEndSound && !hasCalledEndOfLevelRef.current) {
         if (endAudioRef.current) {
           endAudioRef.current.currentTime = 0;
           playSound(endAudioRef.current);

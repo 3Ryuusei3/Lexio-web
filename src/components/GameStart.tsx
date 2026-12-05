@@ -49,6 +49,16 @@ import PlayAsPicker from "../atoms/PlayAsPicker";
 import { inviteToRoom } from "../services/notifications";
 import useClanStore from "../store/useClanStore";
 import FiestaOptions, { FiestaGroupField, FiestaJoinHelp, FiestaPhoneHostModal } from "./fiesta/FiestaRoomOptions";
+import { preloadSfx, sfx, type SfxName } from "../utils/sfx";
+
+/** The sound of each mode when it is picked on the start screen */
+const MODE_SOUND: Partial<Record<GameModeId, SfxName>> = {
+  arcade: "modeArcade",
+  infinite: "modeClassic",
+  daily: "modeDaily",
+  babel: "modeBabel",
+  fiesta: "modeFiesta",
+};
 
 /** Modes that can be played in a room */
 const ROOM_MODES: GameModeId[] = ["arcade", "infinite", "babel", "fiesta"];
@@ -201,6 +211,10 @@ export default function GameStart() {
   useRandomWords(gameDifficulty, players === "multi");
 
   useBackgroundAudio(volume);
+  // The modes' sounds, ready for the first tap
+  useEffect(() => {
+    if (volume > 0) preloadSfx(...(Object.values(MODE_SOUND) as SfxName[]));
+  }, [volume]);
 
   // The name is asked once (header user button to change it)
   // Account, or guest with a valid name that isn't an account's
@@ -443,6 +457,9 @@ export default function GameStart() {
       setNameModalOpen(true);
       return;
     }
+    // Each mode has its sound when picked here (not when options change)
+    const modeSound = MODE_SOUND[next];
+    if (modeSound) sfx(modeSound);
     // Preparing a clan's room: the mode picked, as a room where everyone
     // plays on their device (the clan is the group)
     if (clanRoom && ROOM_MODES.includes(next) && !ROOM_ONLY.includes(next)) {
@@ -1034,6 +1051,7 @@ export default function GameStart() {
         onClose={() => setClassicOpen(false)}
         onPlay={() => {
           setClassicOpen(false);
+          sfx("modeClassic");
           setGameMode("infinite");
           setMenuTab("play");
         }}
