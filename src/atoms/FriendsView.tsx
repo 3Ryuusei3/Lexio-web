@@ -13,7 +13,6 @@ import {
 import useMobileLayout from "../hooks/useMobileLayout";
 import useAuthStore from "../store/useAuthStore";
 import useFriendsStore, { useIncomingCount } from "../store/useFriendsStore";
-import useGameStore from "../store/useGameStore";
 import useNoticesStore from "../store/useNoticesStore";
 import { Icon } from "./AccessModal";
 import BabelPanel from "./BabelPanel";
@@ -44,7 +43,6 @@ export default function FriendsView() {
   const { t } = useTranslation();
   const isAccount = useAuthStore((s) => s.status === "account");
   const myName = useAuthStore((s) => s.profile?.name ?? "");
-  const openAccess = useGameStore((s) => s.openAccess);
   const { friends, invite, setInvite, upsert, remove } = useFriendsStore();
   const [name, setName] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
@@ -73,7 +71,8 @@ export default function FriendsView() {
         <button
           type="button"
           className="btn w100"
-          onClick={() => openAccess("create")}
+          // (in "Mi cuenta": its CUENTA tab, with the form)
+          onClick={() => useNoticesStore.getState().setAskAccount(true)}
         >
           {t("clans.createAccount")}
         </button>

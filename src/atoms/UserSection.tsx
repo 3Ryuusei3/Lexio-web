@@ -8,7 +8,7 @@ import useNoticesStore, { useUnreadCount } from "../store/useNoticesStore";
 import useGameStore from "../store/useGameStore";
 import useUserSubview from "../store/useUserSubview";
 import useSlideIn from "../hooks/useSlideIn";
-import { AccountForm, EntryView, ProfileView } from "./AccessModal";
+import { AccountForm, EntryView, ProfileView, focusAccountBox } from "./AccessModal";
 import FriendsView from "./FriendsView";
 import NoticesView from "./NoticesView";
 import { ClansContent } from "./ClansModal";
@@ -46,13 +46,18 @@ export default function UserSection({ split = false }: { split?: boolean }) {
     if (openSection !== "notices" || withNotices) setSection(openSection);
     useNoticesStore.getState().setOpenSection(null);
   }, [openSection, withNotices]);
-  // Guests asked to make an account (from the notices box)
+  // Guests asked to make an account (CREAR CUENTA in friends or clans): the
+  // CUENTA tab, on its form (phones) or pointing at the form on the right
+  // (desktop)
   const askAccount = useNoticesStore((s) => s.askAccount);
+  const [entryTab, setEntryTab] = useState<"guest" | "account" | undefined>(undefined);
   useEffect(() => {
     if (!askAccount) return;
     setSection("account");
+    setEntryTab("account");
     useNoticesStore.getState().setAskAccount(false);
-  }, [askAccount]);
+    if (split) window.setTimeout(focusAccountBox, 350);
+  }, [askAccount, split]);
   const close = () => setUserOpen(false);
   // Inside a view of a section (a clan, a new clan, the icon…): no tabs, and
   // "back" goes back to the section
@@ -139,7 +144,7 @@ export default function UserSection({ split = false }: { split?: boolean }) {
               <ProfileView onDone={close} inSection />
             </>
           ) : (
-            <EntryView onDone={close} inSection guestOnly={split} />
+            <EntryView onDone={close} inSection guestOnly={split} initialTab={entryTab} />
           )}
         </div>
       </div>

@@ -435,15 +435,21 @@ export function EntryView({
   onDone,
   inSection = false,
   guestOnly = false,
+  initialTab,
 }: {
   onDone: () => void;
   inSection?: boolean;
   guestOnly?: boolean;
+  /** Which part to open on (CREAR CUENTA elsewhere in "Mi cuenta": account) */
+  initialTab?: Tab;
 }) {
   const { t } = useTranslation();
   // (the home's welcome may open it on the account part)
   const accessView = useGameStore((s) => s.accessView);
-  const [tab, setTab] = useState<Tab>(accessView === "guest" ? "guest" : "account");
+  const [tab, setTab] = useState<Tab>(initialTab ?? (accessView === "guest" ? "guest" : "account"));
+  useEffect(() => {
+    if (initialTab) setTab(initialTab);
+  }, [initialTab]);
 
   if (guestOnly)
     return (
@@ -482,7 +488,7 @@ export function EntryView({
 
 /** Desktop "Mi cuenta": "reserva tu nombre" points at the account box on
  *  the right (its username field, and a little shake so it's seen) */
-function focusAccountBox() {
+export function focusAccountBox() {
   const box = document.querySelector<HTMLElement>(".user-account-box");
   const field = document.getElementById("access-username") as HTMLInputElement | null;
   field?.focus();

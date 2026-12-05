@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
+import useNoticesStore from "../store/useNoticesStore";
 import { QRCodeSVG } from "qrcode.react";
 
 import closeIcon from "../assets/close.svg";
@@ -134,7 +135,7 @@ function ClanRow({ clan, onClick }: { clan: Clan; onClick?: () => void }) {
 
 function NeedAccount() {
   const { t } = useTranslation();
-  const { close, view, setResumeJoin } = useClanStore();
+  const { close, view, setResumeJoin, embedded } = useClanStore();
   const setNameModalOpen = useGameStore((s) => s.setNameModalOpen);
   return (
     <>
@@ -149,6 +150,11 @@ function NeedAccount() {
         onClick={() => {
           // An invite (link): back to it after signing in
           setResumeJoin(view === "join");
+          // In "Mi cuenta": straight to its CUENTA tab, with the form
+          if (embedded) {
+            useNoticesStore.getState().setAskAccount(true);
+            return;
+          }
           close();
           setNameModalOpen(true);
         }}
