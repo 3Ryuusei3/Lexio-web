@@ -5476,3 +5476,15 @@ html.mobile .boss-info .modal__close {
   right: 1rem;
   z-index: 3;
 }
+
+// An elite floor's ribbon: the boss's minion (its colour, a star before);
+// it takes the place of "¡encuentra anagramas!", as the boss's
+.babel-boss-ribbon--elite::before {
+  content: "★ ";
+}
+.game__container.is-elite .warning-message--default {
+  visibility: hidden;
+}
+.mobile .babel-boss-ribbon--elite .babel-boss-ribbon__name {
+  display: none;
+}

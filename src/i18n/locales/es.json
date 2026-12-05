@@ -991,6 +991,10 @@
       "bonusClimb": {
         "name": "BONUS DE ALTURA",
         "desc": "+{{n}} % DE PUNTOS POR SUBIR DE PISO"
+      },
+      "eliteFloor": {
+        "name": "PISO ÉLITE ×1,5",
+        "desc": "LAS PALABRAS DEL PISO ÉLITE VALÍAN ×1,5"
       }
     },
     "tabs": {
@@ -1342,8 +1346,8 @@
       "normalDesc": "EL PISO DE SIEMPRE",
       "normalReward": "PREMIO: UNA CARTA",
       "elite": "ÉLITE",
-      "eliteDesc": "+20 % OBJETIVO · −15 % TIEMPO · +1 RETO",
-      "eliteReward": "PREMIO: CARTA RARA O ÉPICA + UN BONUS",
+      "eliteDesc": "+20 % OBJETIVO · −15 % TIEMPO · {{power}}",
+      "eliteReward": "PREMIO: PUNTOS ×1,5, BONUS DOBLE Y CARTA RARA O ÉPICA",
       "pickFirst": "ELIGE UN CAMINO",
       "eliteTag": "PISO ÉLITE",
       "hint": "TOCA UN CAMINO PARA SUBIR POR ÉL",
@@ -1353,6 +1357,70 @@
       "title": "BONUS",
       "got": "¡BONUS DEL PISO ÉLITE!",
       "stack": "YA TIENES {{n}}"
+    },
+    "elite": {
+      "kicker": "PISO ÉLITE",
+      "how": "ES UN ADELANTO DE TU JEFE FINAL, {{boss}} ({{desc}}): EN EL PISO 10 LO HARÁ ENTERO.",
+      "names": {
+        "silencer": "ESBIRRO DEL SILENCIADOR",
+        "blackout": "ESBIRRO DEL APAGÓN",
+        "whirl": "ESBIRRO DEL REMOLINO",
+        "thief": "ESBIRRO DEL LADRÓN",
+        "fog": "ESBIRRO DE LA NIEBLA",
+        "echo": "ESBIRRO DEL ECO"
+      },
+      "powers": {
+        "silencer": {
+          "p1": "TRAS CADA PALABRA, 1 S SIN PODER ENVIAR OTRA",
+          "p2": "TRAS CADA PALABRA, 2 S SIN PODER ENVIAR OTRA"
+        },
+        "blackout": {
+          "p1": "CADA 10 S SE APAGAN 2 FICHAS DURANTE 2 S",
+          "p2": "CADA 9 S SE APAGA LA MITAD DE LAS FICHAS DURANTE 2 S"
+        },
+        "whirl": {
+          "p1": "LAS LETRAS SE BARAJAN CADA 6 S",
+          "p2": "LAS LETRAS SE BARAJAN CADA 4 S"
+        },
+        "thief": {
+          "p1": "CADA 20 S VUELVE A TAPAR UNA PALABRA ACERTADA, PERO SOLO DE LA PRIMERA COLUMNA",
+          "p2": "CADA 15 S VUELVE A TAPAR UNA PALABRA ACERTADA DE LAS DOS PRIMERAS COLUMNAS"
+        },
+        "fog": {
+          "p1": "LA COLUMNA DE LAS PALABRAS MÁS LARGAS NO ENSEÑA CUÁNTAS LETRAS TIENEN",
+          "p2": "LAS DOS ÚLTIMAS COLUMNAS NO ENSEÑAN CUÁNTAS LETRAS TIENEN SUS PALABRAS"
+        },
+        "echo": {
+          "p1": "CADA PALABRA QUE FALLES O REPITAS SUBE EL OBJETIVO UN 0,5 %",
+          "p2": "CADA PALABRA QUE FALLES O REPITAS SUBE EL OBJETIVO UN 1 %"
+        }
+      },
+      "short": {
+        "silencer": {
+          "p1": "1 S ENTRE PALABRAS",
+          "p2": "2 S ENTRE PALABRAS"
+        },
+        "blackout": {
+          "p1": "APAGA 2 FICHAS",
+          "p2": "APAGA MEDIO TABLERO"
+        },
+        "whirl": {
+          "p1": "BARAJA CADA 6 S",
+          "p2": "BARAJA CADA 4 S"
+        },
+        "thief": {
+          "p1": "ROBA DE 1 COLUMNA",
+          "p2": "ROBA DE 2 COLUMNAS"
+        },
+        "fog": {
+          "p1": "NIEBLA EN 1 COLUMNA",
+          "p2": "NIEBLA EN 2 COLUMNAS"
+        },
+        "echo": {
+          "p1": "FALLAR: OBJETIVO +0,5 %",
+          "p2": "FALLAR: OBJETIVO +1 %"
+        }
+      }
     }
   },
   "arcade": {

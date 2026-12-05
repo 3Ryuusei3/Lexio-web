@@ -17,6 +17,7 @@ import Difficulty from "../../types/Difficulty";
 import { RUNNING_OUT_OF_TIME_PERCENTAGE } from "../../constant";
 import {
   BabelBossRibbon,
+  BabelEliteRibbon,
   BabelCaptainStrip,
   BabelInputActions,
   BabelInputHint,
@@ -214,7 +215,7 @@ export default function HostGameView({
       />
       {babel && players === "multi" && <BabelCaptainStrip />}
       <div
-        className={`game__container ${babel?.isBoss ? "is-boss" : ""} ${babel?.blackout ? "is-blackout" : ""} ${babel?.hideWordLengths ? "is-fog" : ""} ${lightning && lightning.phase !== "none" ? `is-lightning-${lightning.phase}` : ""} ${arcadeRound?.mode ? "is-lexio-mode" : ""}`}
+        className={`game__container ${babel?.isBoss ? "is-boss" : ""} ${babel?.eliteRules ? "is-elite" : ""} ${babel?.blackout && !babel.blackoutTiles ? "is-blackout" : ""} ${babel?.hideWordLengths ? "is-fog" : ""} ${lightning && lightning.phase !== "none" ? `is-lightning-${lightning.phase}` : ""} ${arcadeRound?.mode ? "is-lexio-mode" : ""}`}
         // Mobile: tapping the board must not close the device keyboard
         onMouseDown={
           isMobile
@@ -225,6 +226,7 @@ export default function HostGameView({
         }
       >
         {babel && <BabelBossRibbon babel={babel} />}
+        {babel && <BabelEliteRibbon babel={babel} />}
         {arcadeRound?.mode && (
           <span className="lexio-ribbon" role="status">
             {t("arcade.lexioMode", { x: arcadeRound.mode.multiplier })}
@@ -240,6 +242,7 @@ export default function HostGameView({
               SHOW_LETTERS_PERCENTAGE={showLettersPercentage}
               goldVowels={babel?.look.goldVowels}
               tangled={babel?.look.tangled}
+              darkTiles={babel?.blackoutTiles}
             />
           </div>
         </div>
@@ -256,6 +259,7 @@ export default function HostGameView({
             minScoringLength={babel?.look.minScoringLength}
             bonusShort={babel?.look.bonusShort}
             bonusLong={babel?.look.bonusLong}
+            fogColumns={babel?.fogColumns}
             struckLetter={lightning?.phase === "letter" ? lightning.letter : null}
             hints={arcadeRound?.hints}
             lexioWords={arcadeRound?.lexioWords}

@@ -202,7 +202,7 @@ describe("BABEL rooms", () => {
     expect(useBabelStore.getState().echoPending).toBe(false);
   });
 
-  it("Eco doubles an elite floor's bonus", async () => {
+  it("Eco doubles an elite floor's bonus (it comes twice, so four)", async () => {
     const { addCard } = await import("./controller");
     useBabelStore.setState({ cards: [], echoPending: false });
     addCard("echo");
@@ -210,7 +210,7 @@ describe("BABEL rooms", () => {
     completeFloor({ ...outcome, perfect: true });
     const { cards, echoPending } = useBabelStore.getState();
     const bonus = cards.find((c) => c.id.startsWith("bonus"));
-    expect(bonus?.power).toBe(2);
+    expect(bonus?.power).toBe(4);
     expect(cards.find((c) => c.id === "echo")).toMatchObject({ count: 1, spent: 1 });
     expect(echoPending).toBe(false);
   });
@@ -451,8 +451,13 @@ describe("BABEL crossroads: elite floors", () => {
     });
     completeFloor(outcome);
     random.mockRestore();
+    // A passed elite floor: its points ×1,5, on their own line
+    const last = useBabelStore.getState().results.at(-1)!;
+    expect(last.points).toBe(75);
+    expect(last.pointsFrom?.extra.eliteFloor).toBe(25);
+    // (an elite's bonus comes twice)
     const time = useBabelStore.getState().cards.find((c) => c.id === "bonusTime")!;
-    expect(time.power).toBe(2);
-    expect(computeEffects(useBabelStore.getState().cards).timeBonus).toBe(6);
+    expect(time.power).toBe(3);
+    expect(computeEffects(useBabelStore.getState().cards).timeBonus).toBe(9);
   });
 });

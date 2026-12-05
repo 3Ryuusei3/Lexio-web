@@ -560,7 +560,8 @@ export const CARDS: CardDefinition[] = [
     id: "againstClock",
     kind: "pact",
     rarity: "common",
-    multiplier: 1.3,
+    // (−15 s is about −20 % of a floor, like Prisa)
+    multiplier: 1.35,
     scalable: true,
     apply: (e, _up, k) => ({
       ...e,
@@ -571,7 +572,8 @@ export const CARDS: CardDefinition[] = [
     id: "greed",
     kind: "pact",
     rarity: "common",
-    multiplier: 1.1,
+    // (goal +10 % is a lot: the coins alone didn't pay for it)
+    multiplier: 1.25,
     scalable: true,
     apply: (e, _up, k) => ({
       ...e,
@@ -612,7 +614,7 @@ export const CARDS: CardDefinition[] = [
     kind: "pact",
     rarity: "common",
     // (each mistake costs seconds: typing fast hurts, so it pays a lot)
-    multiplier: 1.75,
+    multiplier: 2,
     scalable: true,
     apply: (e, _up, k) => ({
       ...e,
@@ -624,7 +626,8 @@ export const CARDS: CardDefinition[] = [
     kind: "pact",
     rarity: "epic",
     // (the goal only counts the words that score, see useBabelFloor)
-    multiplier: 1.6,
+    // (early floors are mostly 4-letter words)
+    multiplier: 1.75,
     apply: (e) => ({ ...e, minWordLength: 5 }),
   },
   {
@@ -722,7 +725,8 @@ export const CARDS: CardDefinition[] = [
     id: "fatigue",
     kind: "pact",
     rarity: "common",
-    multiplier: 1.3,
+    // (it adds up: from floor 2, the 9th has 21 s less)
+    multiplier: 1.45,
     scalable: true,
     apply: (e, _up, k) => ({ ...e, fatigueSeconds: e.fatigueSeconds + 3 * k }),
   },

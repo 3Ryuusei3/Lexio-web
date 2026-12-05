@@ -43,6 +43,8 @@ import {
   BONUS_FLOOR_TIME,
   BOSS_FLOOR,
   ELITE_FLOORS,
+  ELITE_BONUS_TIMES,
+  ELITE_POINTS,
   ELITE_TIME,
   EVENT_AFTER_FLOORS,
   SHOP_AFTER_FLOORS,
@@ -111,7 +113,8 @@ const prepareFloor = (floor: number, fresh = true) => {
   game.setLevelsToAdvance(0);
   game.setLastLevelWords([]);
   const bonus = run.bonusFloor;
-  // Elite floor (crossroads): less time and one challenge more
+  // Elite floor (crossroads): less time (and its boss's power, see
+  // useBabelFloor; it used to be one challenge more)
   const elite = run.elite && !bonus && !isBoss;
   const time = floorTime(floor, game.gameDifficulty, e, run.carriedSeconds + run.extraTime);
   game.setGameTime(bonus ? BONUS_FLOOR_TIME : elite ? Math.round(time * ELITE_TIME) : time);
@@ -121,7 +124,7 @@ const prepareFloor = (floor: number, fresh = true) => {
           ...NO_MECHANICS,
           ...Object.fromEntries(e.forceMechanics.map((m) => [m, true])),
         }
-      : drawFloorMechanics(floor, game.gameDifficulty, elite ? { ...e, shield: e.shield - 1 } : e),
+      : drawFloorMechanics(floor, game.gameDifficulty, e),
   );
   if (umbrella) useBabelStore.getState().patch({ umbrellaPending: false });
   useBabelStore.getState().patch({
@@ -264,22 +267,21 @@ const recordFloor = (o: FloorOutcome, passed: boolean): FloorResult => {
   const isBoss = run.floor >= BOSS_FLOOR;
   const coins = passed ? floorCoins(o, e) : 0;
   // The event's extra floor: its word points count double · Piso en
-  // llamas: the next floor's ×1,5
+  // llamas: the next floor's ×1,5 · a passed elite floor: ×1,5 too
   const hot = run.hotFloor && !run.bonusFloor;
-  const bonusKey = run.bonusFloor ? "bonusFloor" : hot ? "hotFloor" : null;
-  const bonusPoints = run.bonusFloor
-    ? o.points * (BONUS_FLOOR_POINTS - 1)
-    : hot
-      ? Math.round(o.points * (EVENT_HOT_FLOOR - 1))
-      : 0;
+  const eliteWin = passed && run.elite && !run.bonusFloor && !isBoss;
+  const extras: Record<string, number> = {};
+  if (run.bonusFloor) extras.bonusFloor = o.points * (BONUS_FLOOR_POINTS - 1);
+  else if (hot) extras.hotFloor = Math.round(o.points * (EVENT_HOT_FLOOR - 1));
+  if (eliteWin) extras.eliteFloor = Math.round(o.points * (ELITE_POINTS - 1));
+  const bonusPoints = Object.values(extras).reduce((a, b) => a + b, 0);
   if (hot) run.patch({ hotFloor: false });
-  const pointsFrom =
-    bonusPoints && bonusKey
-      ? {
-          ...(o.pointsFrom ?? { base: o.points, cards: {}, extra: {} }),
-          extra: { ...(o.pointsFrom?.extra ?? {}), [bonusKey]: bonusPoints },
-        }
-      : o.pointsFrom;
+  const pointsFrom = bonusPoints
+    ? {
+        ...(o.pointsFrom ?? { base: o.points, cards: {}, extra: {} }),
+        extra: { ...(o.pointsFrom?.extra ?? {}), ...extras },
+      }
+    : o.pointsFrom;
   const result: FloorResult = {
     floor: run.floor,
     points: o.points + bonusPoints,
@@ -329,7 +331,8 @@ const recordFloor = (o: FloorOutcome, passed: boolean): FloorResult => {
  *  ran out with the goal reached) */
 export const completeFloor = (o: FloorOutcome) => {
   const result = recordFloor(o, true);
-  // Elite floor passed: a bonus at random (it stacks) and a rare card next
+  // Elite floor passed: its points ×1,5 (see recordFloor), a bonus at
+  // random that comes twice (it stacks) and a rare card next
   if (useBabelStore.getState().elite) {
     sfx("eliteWin");
     const bonusId = BONUS_IDS[Math.floor(Math.random() * BONUS_IDS.length)];
@@ -337,10 +340,13 @@ export const completeFloor = (o: FloorOutcome) => {
     const results = now.results.map((r) =>
       r === result ? { ...r, elite: true, eliteBonus: bonusId } : r,
     );
-    // Eco waiting: the bonus comes twice (it stacks), and an Eco is used
+    // Eco waiting: twice as many (it stacks), and an Eco is used
     const echo = now.echoPending;
-    let cards = addBonus(now.cards, bonusId, now.floor);
-    if (echo) cards = spendInstant(addBonus(cards, bonusId, now.floor), "echo");
+    let cards = now.cards;
+    for (let i = 0; i < ELITE_BONUS_TIMES * (echo ? 2 : 1); i++) {
+      cards = addBonus(cards, bonusId, now.floor);
+    }
+    if (echo) cards = spendInstant(cards, "echo");
     now.patch({
       cards,
       results,

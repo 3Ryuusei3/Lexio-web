@@ -8410,17 +8410,17 @@ html:not(.mobile) .daily-info-panel {
 }
 
 // BABEL: board extras (boss effects)
-.game__container.is-blackout .selectedWord > * {
+.game__container.is-blackout .selectedWord > *,
+.selectedWord > .is-blacked {
   filter: brightness(0.12);
   transition: filter 0.2s;
 }
 // Fog (no lengths): every hidden word as three "?" tiles, so the rows keep
 // the tiles' height (as plain text some phones squeezed them out of sight);
 // the words the Lupa or the Pista show stay as they are
-.game__container.is-fog
-  .wordlist
-  .word:not(.active):not(.word--peek)
-  .wordLetters {
+// (an elite's fog: only its columns, `.word--fog`)
+.game__container.is-fog .wordlist .word:not(.active):not(.word--peek) .wordLetters,
+.wordlist .word.word--fog:not(.active):not(.word--peek) .wordLetters {
   .letter {
     transform: none;
 

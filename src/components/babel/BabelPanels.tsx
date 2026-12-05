@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import BabelPanel from "../../atoms/BabelPanel";
-import { BossInfoButton } from "../../atoms/BabelBossInfo";
+import { BossInfoButton, EliteInfoButton } from "../../atoms/BabelBossInfo";
 import StatBox from "../../atoms/StatBox";
 import { formatMultiplier } from "../../atoms/BabelCard";
 import {
@@ -37,6 +37,8 @@ import {
   floorTime,
   ELITE_GOAL,
   ELITE_TIME,
+  eliteTier,
+  ELITE_BONUS_TIMES,
 } from "../../modes/babel/floors";
 
 /** "Tus cartas": each card as a short line (tile, name, effect); the
@@ -161,7 +163,8 @@ function useNextCells(floor: number, elite: boolean, short = false) {
   // Paraguas: the next floor without challenges (the pacts' stay)
   const umbrella = useBabelStore((s) => s.umbrellaPending);
   const [cMin, cMax] = spec.challenges.map((n) =>
-    umbrella ? 0 : Math.min(3, Math.max(0, n - e.shield) + (elite ? 1 : 0)),
+    // (an elite has its boss's power instead of one challenge more)
+    umbrella ? 0 : Math.min(3, Math.max(0, n - e.shield)),
   );
   const forced = e.forceMechanics.length;
   const after =
@@ -227,7 +230,8 @@ export function BabelNextPanel({
   floor: number;
   /** The shop or event comes before that floor (floor's summary) */
   stopFirst?: "shop" | "event" | null;
-  /** Its elite version (crossroads): higher goal, less time, a challenge more */
+  /** Its elite version (crossroads): higher goal, less time, its boss's
+   *  power */
   elite?: boolean;
 }) {
   const { t } = useTranslation();
@@ -278,6 +282,16 @@ export function BabelNextPanel({
             {t(`babel.bosses.${bossId}.desc`)}
           </span>
           <BossInfoButton bossId={bossId} />
+        </div>
+      )}
+      {/* An elite: the boss's minion and its power */}
+      {elite && !isBoss && bossId && eliteTier(floor) >= 0 && (
+        <div className="babel-next-panel__boss-row">
+          <strong className="babel-next-panel__boss">{t(`babel.elite.names.${bossId}`)}</strong>
+          <span className="babel-next-panel__boss-desc">
+            {t(`babel.elite.powers.${bossId}.p${eliteTier(floor) + 1}`)}
+          </span>
+          <EliteInfoButton bossId={bossId} tier={eliteTier(floor)} />
         </div>
       )}
       <dl
@@ -402,6 +416,7 @@ export function BabelForkPanel({
   onVote?: (elite: boolean | null) => void;
 }) {
   const { t } = useTranslation();
+  const bossId = useBabelStore((s) => s.bossId);
   const normal = useNextCells(floor, false, true);
   const hard = useNextCells(floor, true, true);
   const path = (isElite: boolean) => {
@@ -427,7 +442,14 @@ export function BabelForkPanel({
             {t(isElite ? "babel.path.elite" : "babel.path.normal")}
           </span>
           <span className="babel-path__desc">
-            {t(isElite ? "babel.path.eliteDesc" : "babel.path.normalDesc")}
+            {isElite
+              ? t("babel.path.eliteDesc", {
+                  power:
+                    bossId && eliteTier(floor) >= 0
+                      ? t(`babel.elite.short.${bossId}.p${eliteTier(floor) + 1}`)
+                      : "",
+                })
+              : t("babel.path.normalDesc")}
           </span>
         </span>
         <dl className="babel-path__grid">
@@ -482,8 +504,10 @@ export function BabelBonusGot({ id, power }: { id: string; power: number }) {
         <BabelGlyph id={id} />
       </span>
       <span>
-        <b>{t("babel.bonus.got")}</b> {t(`babel.cards.${id}.desc`, { n: bonusAmount(id, 1) })}
-        {power > 1 && ` · ${t("babel.bonus.stack", { n: power })}`}
+        {/* (an elite's bonus comes twice: what it gave, then the total) */}
+        <b>{t("babel.bonus.got")}</b>{" "}
+        {t(`babel.cards.${id}.desc`, { n: bonusAmount(id, ELITE_BONUS_TIMES) })}
+        {power > ELITE_BONUS_TIMES && ` · ${t("babel.bonus.stack", { n: power })}`}
       </span>
     </div>
   );

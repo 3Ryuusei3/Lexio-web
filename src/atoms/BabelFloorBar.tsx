@@ -12,11 +12,11 @@ import useGameStore from "../store/useGameStore";
 import useCaptainName from "../modes/babel/useCaptainName";
 import { sendBabelAction } from "../modes/babel/room";
 import type { BabelFloorState } from "../modes/babel/useBabelFloor";
-import { FLOORS } from "../modes/babel/floors";
+import { FLOORS, eliteTier } from "../modes/babel/floors";
 import { FREEZE_SECONDS } from "../modes/babel/controller";
 import useMobileLayout from "../hooks/useMobileLayout";
 import BabelGlyph from "./BabelGlyph";
-import { BossInfoModal } from "./BabelBossInfo";
+import { BossInfoModal, EliteInfoModal } from "./BabelBossInfo";
 import { tryClimb, useClimbArmed } from "../modes/babel/climbConfirm";
 import BabelOwnedCards from "../components/babel/BabelOwnedCards";
 import { showToast } from "./Toast";
@@ -104,6 +104,39 @@ export function BabelBossRibbon({ babel }: { babel: BabelFloorState }) {
         onClose={() => setInfo(false)}
         phase={babel.bossPhase}
       />
+      {babel.blackout && (
+        <span className="babel-blackout" aria-hidden="true">
+          {t("babel.blackoutNow")}
+        </span>
+      )}
+    </>
+  );
+}
+
+/** An elite floor: the boss's minion and what it does over the board (a tap
+ *  explains it); "¡APAGÓN!" while its blackout lasts */
+export function BabelEliteRibbon({ babel }: { babel: BabelFloorState }) {
+  const { t } = useTranslation();
+  const bossId = useBabelStore((s) => s.bossId);
+  const floor = useBabelStore((s) => s.floor);
+  const [info, setInfo] = useState(false);
+  if (!babel.eliteRules || !bossId) return null;
+  const tier = eliteTier(floor);
+  return (
+    <>
+      <button
+        type="button"
+        className="babel-boss-ribbon babel-boss-ribbon--elite"
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={() => setInfo(true)}
+        aria-label={t("babel.bossInfo.what")}
+      >
+        {/* (phones: only what it does; the name is in its window) */}
+        <span className="babel-boss-ribbon__name">{t(`babel.elite.names.${bossId}`)} · </span>
+        {t(`babel.elite.short.${bossId}.p${tier + 1}`)}
+        <span className="babel-boss-ribbon__i" aria-hidden="true">i</span>
+      </button>
+      <EliteInfoModal bossId={bossId} tier={tier} open={info} onClose={() => setInfo(false)} />
       {babel.blackout && (
         <span className="babel-blackout" aria-hidden="true">
           {t("babel.blackoutNow")}

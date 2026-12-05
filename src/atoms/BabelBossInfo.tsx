@@ -142,3 +142,80 @@ export function BossInfoButton({
     </>
   );
 }
+
+/**
+ * An elite floor's power: a part of the run's boss (its "esbirro"), what it
+ * does here and that the boss does all of it on floor 10
+ */
+export function EliteInfoModal({
+  bossId,
+  tier,
+  open,
+  onClose,
+}: {
+  bossId: BossId | string;
+  /** 0: the first elite (floor 4), 1: the second (floor 8) */
+  tier: number;
+  open: boolean;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  const boss = BOSS_BY_ID[bossId as BossId];
+  if (!open || !boss) return null;
+  return createPortal(
+    <div className="modal open" onClick={onClose} role="presentation">
+      <div
+        className="modal__content boss-info boss-info--elite"
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-label={t(`babel.elite.names.${boss.id}`)}
+      >
+        <button
+          type="button"
+          className="modal__close btn btn--lost btn--xs"
+          onClick={onClose}
+          aria-label={t("common.close")}
+        >
+          <img src={closeIcon} alt="" width={16} height={16} />
+        </button>
+        <span className="boss-info__kicker">{t("babel.elite.kicker")}</span>
+        <h2 className="boss-info__name">{t(`babel.elite.names.${boss.id}`)}</h2>
+        <p className="boss-info__desc">{t(`babel.elite.powers.${boss.id}.p${tier + 1}`)}</p>
+        <p className="boss-info__how">
+          {t("babel.elite.how", {
+            boss: t(`babel.bosses.${boss.id}.name`),
+            desc: t(`babel.bosses.${boss.id}.desc`),
+          })}
+        </p>
+        <button type="button" className="btn w100" onClick={onClose}>
+          {t("babel.bossInfo.ok")}
+        </button>
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+/** "¿QUÉ HACE?" for an elite floor */
+export function EliteInfoButton({ bossId, tier }: { bossId: BossId | string; tier: number }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button
+        type="button"
+        className="boss-info-btn"
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={() => setOpen(true)}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 11v5M12 8h.01" />
+        </svg>
+        {t("babel.bossInfo.what")}
+      </button>
+      <EliteInfoModal bossId={bossId} tier={tier} open={open} onClose={() => setOpen(false)} />
+    </>
+  );
+}

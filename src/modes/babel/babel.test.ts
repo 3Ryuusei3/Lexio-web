@@ -17,7 +17,9 @@ import {
   floorSpec,
   floorTime,
 } from "./floors";
-import { bossPhase, BOSSES } from "./bosses";
+import { blackoutCount, bossPhase, BOSSES, ELITE_RULES, eliteRules } from "./bosses";
+import { eliteTier } from "./floors";
+import { wordColumn } from "../../utils/wordColumns";
 import {
   computeScore,
   runMultiplier,
@@ -125,7 +127,7 @@ describe("cards", () => {
       { id: "againstClock", upgraded: false },
       { id: "silence", upgraded: false },
     ]);
-    expect(e.scoreMultiplier).toBeCloseTo(1 + 0.3 + 0.5);
+    expect(e.scoreMultiplier).toBeCloseTo(1 + 0.35 + 0.5);
   });
 
   it("offers an advantage and a pact, never one already owned", () => {
@@ -335,13 +337,13 @@ describe("new cards", () => {
     expect(echoed.timeBonus).toBe(20);
     const cut = computeEffects([{ id: "againstClock", upgraded: false, power: 0.5 }]);
     expect(cut.timeBonus).toBe(-8);
-    expect(cut.scoreMultiplier).toBeCloseTo(1.3);
+    expect(cut.scoreMultiplier).toBeCloseTo(1.35);
   });
 
   it("an improved pact multiplies more, same punishment", () => {
     const up = computeEffects([{ id: "againstClock", upgraded: true }]);
     expect(up.timeBonus).toBe(-15);
-    expect(up.scoreMultiplier).toBeCloseTo(1.45);
+    expect(up.scoreMultiplier).toBeCloseTo(1.5);
   });
 
   it("cards that clash are never offered together", () => {
@@ -414,5 +416,58 @@ describe("BABEL floor score", () => {
       longWords: 2,
     });
     expect(parts.total).toBe(floorCoins(r, e));
+  });
+});
+
+describe("elite floors: a part of the boss's power", () => {
+  it("every boss has two elites, the second one harder, both softer than its first phase", () => {
+    for (const boss of BOSSES) {
+      const [a, b] = ELITE_RULES[boss.id];
+      const first = boss.phases[0];
+      if (first.cooldownMs) {
+        expect(a.cooldownMs!).toBeLessThan(b.cooldownMs!);
+        expect(b.cooldownMs!).toBeLessThan(first.cooldownMs);
+      }
+      if (first.shuffleEveryMs) {
+        expect(a.shuffleEveryMs!).toBeGreaterThan(b.shuffleEveryMs!);
+        expect(b.shuffleEveryMs!).toBeGreaterThan(first.shuffleEveryMs);
+      }
+      if (first.thiefEveryMs) {
+        expect(a.thiefEveryMs!).toBeGreaterThan(b.thiefEveryMs!);
+        expect(a.thiefColumns!).toBeLessThan(b.thiefColumns!);
+        expect(b.thiefColumns!).toBeLessThan(3);
+      }
+      if (first.hideWordLengths) {
+        expect(a.fogColumns!).toBeLessThan(b.fogColumns!);
+        expect(b.fogColumns!).toBeLessThan(3);
+      }
+      if (first.blackoutEveryMs) {
+        expect(a.blackoutShare!).toBeLessThan(b.blackoutShare!);
+        expect(b.blackoutShare!).toBeLessThan(1);
+        expect(a.blackoutEveryMs!).toBeGreaterThan(first.blackoutEveryMs);
+      }
+      if (first.healOnWrongPct) {
+        expect(a.goalUpOnWrongPct).toBe(0.5);
+        expect(b.goalUpOnWrongPct).toBe(1);
+      }
+    }
+  });
+
+  it("floors 4 and 8 are the first and the second elite", () => {
+    expect([4, 8, 5].map(eliteTier)).toEqual([0, 1, -1]);
+    expect(eliteRules("fog", eliteTier(8)).fogColumns).toBe(2);
+  });
+
+  it("a partial blackout darkens at least 2 letters", () => {
+    expect(blackoutCount(6, 0.25)).toBe(2);
+    expect(blackoutCount(6, 0.5)).toBe(3);
+    expect(blackoutCount(8, 0.5)).toBe(4);
+    expect(blackoutCount(8)).toBe(8);
+  });
+
+  it("knows each word's column in the list (3, top to bottom)", () => {
+    const col = (i: number) => wordColumn(i, 13);
+    expect([0, 4, 5, 9, 10, 12].map(col)).toEqual([0, 0, 1, 1, 2, 2]);
+    expect(wordColumn(-1, 13)).toBe(-1);
   });
 });

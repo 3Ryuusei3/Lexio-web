@@ -488,6 +488,12 @@ export const BABEL_EMBLEM_IDS: string[] = (() => {
   });
 })();
 
+// A passed elite floor's points (×1,5): its star (not a clan emblem: added
+// after that list)
+SHAPES.eliteFloor = (
+  <path {...fill} d="M12 2.5l2.6 6.2 6.7.6-5.1 4.4 1.6 6.6L12 16.8l-5.8 3.5 1.6-6.6-5.1-4.4 6.7-.6z" />
+);
+
 export default function BabelGlyph({ id, className = "" }: { id: string; className?: string }) {
   const text = TEXT[id];
   const shape = SHAPES[id];

@@ -321,7 +321,9 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
             <span
               className={`babel-score__tile babel-score__tile--${
                 CARD_BY_ID[l.card]?.kind ??
-                (l.card === "hotFloor" || l.card === "bonusFloor" ? "event" : "item")
+                (l.card === "hotFloor" || l.card === "bonusFloor" || l.card === "eliteFloor"
+                  ? "event"
+                  : "item")
               }`}
               aria-hidden="true"
             >

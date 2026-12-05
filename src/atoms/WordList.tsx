@@ -6,6 +6,7 @@ import useGameStore from "../store/useGameStore";
 import Mechanics from "../types/Mechanics";
 import useMobileLayout from "../hooks/useMobileLayout";
 import { playSound, preloadSound } from "../utils/sound";
+import { WORDLIST_COLUMNS, wordColumn } from "../utils/wordColumns";
 
 interface WordListProps {
   words: Word[];
@@ -32,6 +33,8 @@ interface WordListProps {
   hints?: { word: string; index: number }[];
   /** INFINITO arcade: words found in MODO LEXIO, with their multiplier */
   lexioWords?: Record<string, number>;
+  /** BABEL, an elite's fog: the last N columns hide their words' lengths */
+  fogColumns?: number;
 }
 
 export default function WordList({
@@ -50,6 +53,7 @@ export default function WordList({
   struckLetter = null,
   hints,
   lexioWords,
+  fogColumns = 0,
 }: WordListProps) {
   const { players, role, volume, hostPlays } = useGameStore();
   const prevGuessedCountRef = useRef<number>(0);
@@ -97,7 +101,7 @@ export default function WordList({
   const isMobile = useMobileLayout();
   // Always 3 equal columns (phone and desktop): the board never reflows
   // while words are found
-  const columns = 3;
+  const columns = WORDLIST_COLUMNS;
   const showNames = players === "multi" && !isMobile;
 
   return (
@@ -142,7 +146,11 @@ export default function WordList({
               : ""
           } ${
             back.includes(wordObj.word) ? "word--back" : ""
-          } ${wordObj.guessed && lexioWords?.[wordObj.word] ? "word--lexio" : ""}`}
+          } ${wordObj.guessed && lexioWords?.[wordObj.word] ? "word--lexio" : ""} ${
+            fogColumns > 0 && wordColumn(index, words.length, columns) >= columns - fogColumns
+              ? "word--fog"
+              : ""
+          }`}
           data-word={wordObj.word}
           ref={(el) => (wordRefs.current[index] = el)}
         >

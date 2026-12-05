@@ -40,6 +40,7 @@ import type { BabelFloorState } from "../../modes/babel/useBabelFloor";
 import { amCaptain, sendBabelAction } from "../../modes/babel/room";
 import {
   BabelBossRibbon,
+  BabelEliteRibbon,
   BabelCaptainStrip,
   BabelClimbButton,
   BabelItemsButton,
@@ -138,7 +139,7 @@ export default function PlayerGameView({
   const floor = useBabelStore((s) => s.floor);
   const isCaptain = !!babel && captainId !== null && captainId === playerId;
   const canClimb = isCaptain && !!babel?.canClimb;
-  const cooldownMs = babel?.bossRules?.cooldownMs ?? 0;
+  const cooldownMs = babel?.rules?.cooldownMs ?? 0;
   const nextWordAtRef = useRef(0);
   // El Silenciador: until when sending is locked (shown over the input)
   const [lockedUntil, setLockedUntil] = useState(0);
@@ -295,7 +296,7 @@ export default function PlayerGameView({
       />
       {babel && <BabelCaptainStrip />}
       <div
-        className={`game__container game__container--player ${babel?.isBoss ? "is-boss" : ""} ${babel?.blackout ? "is-blackout" : ""} ${babel?.hideWordLengths ? "is-fog" : ""} ${lightningPhase !== "none" ? `is-lightning-${lightningPhase}` : ""}`}
+        className={`game__container game__container--player ${babel?.isBoss ? "is-boss" : ""} ${babel?.eliteRules ? "is-elite" : ""} ${babel?.blackout && !babel.blackoutTiles ? "is-blackout" : ""} ${babel?.hideWordLengths ? "is-fog" : ""} ${lightningPhase !== "none" ? `is-lightning-${lightningPhase}` : ""}`}
         // Mobile: tapping the board must not close the device keyboard
         onMouseDown={
           isMobile
@@ -308,6 +309,7 @@ export default function PlayerGameView({
         {/* Host that plays, on a phone: sound in the board's corner */}
         {isMobileLayout && <GameSound className="volume-control--panel" />}
         {babel && <BabelBossRibbon babel={babel} />}
+        {babel && <BabelEliteRibbon babel={babel} />}
         <div className="game__header">
           <div className="v-section">
             {board ? (
@@ -320,6 +322,7 @@ export default function PlayerGameView({
                   SHOW_LETTERS_PERCENTAGE={board.show_letters_percentage}
                   goldVowels={babel?.look.goldVowels}
                   tangled={babel?.look.tangled}
+                  darkTiles={babel?.blackoutTiles}
                 />
               </>
             ) : (
@@ -340,6 +343,7 @@ export default function PlayerGameView({
             minScoringLength={babel?.look.minScoringLength}
             bonusShort={babel?.look.bonusShort}
             bonusLong={babel?.look.bonusLong}
+            fogColumns={babel?.fogColumns}
             struckLetter={lightningPhase === "letter" ? lightningLetter : null}
           />
         )}

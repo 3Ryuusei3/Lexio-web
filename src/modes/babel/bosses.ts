@@ -25,6 +25,15 @@ export interface BossRules {
   hideWordLengths?: boolean;
   /** Wrong or repeated words heal it this % of its life */
   healOnWrongPct?: number;
+  // ── Only its elites use these (a taste of the boss on floors 4 and 8) ──
+  /** The fog covers only the list's last N columns (the longest words) */
+  fogColumns?: number;
+  /** The thief only takes words from the list's first N columns */
+  thiefColumns?: number;
+  /** Only this share of the letters goes dark (at least 2) */
+  blackoutShare?: number;
+  /** Each wrong or repeated word raises the floor's goal this % */
+  goalUpOnWrongPct?: number;
 }
 
 export interface BossDefinition {
@@ -83,6 +92,37 @@ export const BOSSES: BossDefinition[] = [
     ],
   },
 ];
+
+/**
+ * The elite floors (crossroads, floors 4 and 8) take the run's boss power,
+ * a part of it: the first one less, the second one more (the boss is known
+ * from the start). It replaces the elite's extra challenge.
+ */
+export const ELITE_RULES: Record<BossId, [BossRules, BossRules]> = {
+  silencer: [{ cooldownMs: 1000 }, { cooldownMs: 2000 }],
+  blackout: [
+    { blackoutEveryMs: 10000, blackoutForMs: 2000, blackoutShare: 0.25 },
+    { blackoutEveryMs: 9000, blackoutForMs: 2000, blackoutShare: 0.5 },
+  ],
+  whirl: [{ shuffleEveryMs: 6000 }, { shuffleEveryMs: 4000 }],
+  thief: [
+    { thiefEveryMs: 20000, thiefColumns: 1 },
+    { thiefEveryMs: 15000, thiefColumns: 2 },
+  ],
+  fog: [
+    { hideWordLengths: true, fogColumns: 1 },
+    { hideWordLengths: true, fogColumns: 2 },
+  ],
+  echo: [{ goalUpOnWrongPct: 0.5 }, { goalUpOnWrongPct: 1 }],
+};
+
+/** An elite floor's rules: its boss's, part of them (tier 0: the first) */
+export const eliteRules = (bossId: BossId, tier: number): BossRules =>
+  ELITE_RULES[bossId][Math.min(1, Math.max(0, tier))];
+
+/** How many letters a partial blackout darkens (at least 2) */
+export const blackoutCount = (letters: number, share = 1) =>
+  share >= 1 ? letters : Math.min(letters, Math.max(2, Math.round(letters * share)));
 
 export const BOSS_BY_ID = Object.fromEntries(
   BOSSES.map((b) => [b.id, b]),

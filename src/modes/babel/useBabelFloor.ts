@@ -13,8 +13,9 @@ import useBabelStore from "../../store/useBabelStore";
 import Word from "../../types/Word";
 
 import { BASE_EFFECTS, babelWordPoints, computeEffects } from "./cards";
-import { BOSS_BY_ID, bossPhase, type BossRules } from "./bosses";
-import { BOSS_FLOOR, ELITE_GOAL, floorGoalCap } from "./floors";
+import { BOSS_BY_ID, blackoutCount, bossPhase, eliteRules, type BossRules } from "./bosses";
+import { BOSS_FLOOR, ELITE_GOAL, eliteTier, floorGoalCap } from "./floors";
+import { wordColumn } from "../../utils/wordColumns";
 import { playPerfect, preloadSfx, sfx } from "../../utils/sfx";
 import {
   completeFloor,
@@ -94,13 +95,22 @@ export interface BabelFloorState {
   bossLifePct: number;
   bossPhase: 0 | 1 | 2;
   bossRules: BossRules | null;
+  /** An elite floor: the part of the boss's power it has (all the floor) */
+  eliteRules: BossRules | null;
+  /** The rules in play now: the boss's phase or the elite's (they stop
+   *  once the goal is reached) */
+  rules: BossRules | null;
   shuffleMs: number | null;
   /** Reloj roto: the clock without its seconds */
   hideClock: boolean;
   /** Pista: how many first letters of the longest word show */
   hintLetters: number;
   blackout: boolean;
+  /** A partial blackout (an elite's): the tiles that go dark (null: all) */
+  blackoutTiles: number[] | null;
   hideWordLengths: boolean;
+  /** An elite's fog: only the list's last N columns (0: none) */
+  fogColumns: number;
   /** Boss silencer: ms until the next word can be sent */
   cooldownUntil: number;
   canClimb: boolean;
@@ -149,6 +159,7 @@ export default function useBabelFloor({
   const errors = useBabelStore((s) => s.floorErrors);
   const heal = useBabelStore((s) => s.bossHeal);
   const [blackout, setBlackout] = useState(false);
+  const [blackoutTiles, setBlackoutTiles] = useState<number[] | null>(null);
   const [cooldownUntil, setCooldownUntil] = useState(0);
   const recentRef = useRef<number[]>([]);
   const endedRef = useRef(false);
@@ -197,13 +208,24 @@ export default function useBabelFloor({
   // the boss and the event's extra floor keep theirs
   const gameDifficulty = useGameStore((s) => s.gameDifficulty);
   const bonusFloor = useBabelStore((s) => s.bonusFloor);
+  // Elite floor: a part of the run's boss power (bosses.ELITE_RULES)
+  const eliteBase =
+    active && elite && !bonusFloor && !isBoss && bossId
+      ? eliteRules(bossId, eliteTier(floor))
+      : null;
   const baseGoal =
     isBoss || bonusFloor ? goalPoints : Math.min(goalPoints, floorGoalCap(floor, gameDifficulty));
   const scaledGoal = Math.ceil(
     baseGoal * scoringShare * (1 + (cardBoost - 1) * (isBoss ? 1 : 0.5)),
   );
-  // Elite floor (crossroads): a higher goal
-  const goal = isBoss ? scaledGoal + heal : elite && !bonusFloor ? Math.ceil(scaledGoal * ELITE_GOAL) : scaledGoal;
+  // Elite floor (crossroads): a higher goal (its Eco raises it with each
+  // wrong or repeated word: `heal`, a part of a point at a time)
+  const eliteGoal = scaledGoal * ELITE_GOAL;
+  const goal = isBoss
+    ? scaledGoal + heal
+    : elite && !bonusFloor
+      ? Math.ceil(eliteGoal + heal - 1e-9)
+      : scaledGoal;
   const goalReached = active && goal > 0 && points >= goal;
   const bossLifePct = isBoss
     ? Math.max(0, Math.round(((goal - points) / Math.max(1, goal)) * 100))
@@ -211,6 +233,8 @@ export default function useBabelFloor({
   const phase = bossPhase(bossLifePct);
   // Beaten: its tricks stop (you may keep finding words for points)
   const bossRules = boss && !goalReached ? boss.phases[phase] : null;
+  // (an elite's too)
+  const rules = bossRules ?? (eliteBase && !goalReached ? eliteBase : null);
   const allFound = words.length > 0 && found.length === words.length;
   const allFoundRef = useRef(allFound);
   allFoundRef.current = allFound;
@@ -364,13 +388,21 @@ export default function useBabelFloor({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [goalReached]);
 
-  // Boss: letters go dark every few seconds
+  // Boss: letters go dark every few seconds (an elite's: only some)
+  const blackoutShare = rules?.blackoutShare ?? 1;
   useEffect(() => {
-    if (!bossRules?.blackoutEveryMs || effects.noBlackout) return;
-    const every = bossRules.blackoutEveryMs;
-    const lasts = bossRules.blackoutForMs ?? 2000;
+    if (!rules?.blackoutEveryMs || effects.noBlackout) return;
+    const every = rules.blackoutEveryMs;
+    const lasts = rules.blackoutForMs ?? 2000;
     let off: ReturnType<typeof setTimeout> | null = null;
     const id = setInterval(() => {
+      if (blackoutShare < 1) {
+        const n = useGameStore.getState().randomWord.length;
+        const all = Array.from({ length: n }, (_, i) => i).sort(() => Math.random() - 0.5);
+        setBlackoutTiles(all.slice(0, blackoutCount(n, blackoutShare)));
+      } else {
+        setBlackoutTiles(null);
+      }
       setBlackout(true);
       off = setTimeout(() => setBlackout(false), lasts);
     }, every);
@@ -379,13 +411,18 @@ export default function useBabelFloor({
       if (off) clearTimeout(off);
       setBlackout(false);
     };
-  }, [bossRules?.blackoutEveryMs, bossRules?.blackoutForMs, effects.noBlackout]);
+  }, [rules?.blackoutEveryMs, rules?.blackoutForMs, blackoutShare, effects.noBlackout]);
 
   // Boss thief: covers a found word again every few seconds
   const foundRef = useRef(found);
   foundRef.current = found;
-  // (the Ladrón pact does the same on every floor, slower)
-  const thiefMs = bossRules?.thiefEveryMs ?? (active ? effects.thiefEveryMs : 0);
+  // (the Ladrón pact does the same on every floor, slower; an elite's
+  // only takes words from the list's first columns)
+  const thiefMs = rules?.thiefEveryMs ?? (active ? effects.thiefEveryMs : 0);
+  const thiefColumnsRef = useRef(0);
+  thiefColumnsRef.current = rules?.thiefEveryMs ? (rules.thiefColumns ?? 0) : 0;
+  const listRef = useRef(words);
+  listRef.current = words;
   // (nothing is taken in the last seconds: no time left to write it again)
   const thiefTimeRef = useRef(timeLeftMs);
   thiefTimeRef.current = timeLeftMs;
@@ -394,13 +431,23 @@ export default function useBabelFloor({
   useEffect(() => {
     if (!thiefMs || observer) return;
     const id = setInterval(() => {
-      const list = foundRef.current;
       // (nothing is taken once every word is found: the floor is ending)
-      if (list.length === 0 || allFoundRef.current) return;
+      if (foundRef.current.length === 0 || allFoundRef.current) return;
       if (thiefTimeRef.current < THIEF_QUIET_MS) return;
       const run = useBabelStore.getState();
+      const all = listRef.current;
+      const columns = thiefColumnsRef.current;
+      const list = foundRef.current.filter(
+        (w) =>
+          !run.stolenWords.includes(w.word) &&
+          (!columns ||
+            wordColumn(
+              all.findIndex((x) => x.word === w.word),
+              all.length,
+            ) < columns),
+      );
+      if (list.length === 0) return;
       const word = list[Math.floor(Math.random() * list.length)].word;
-      if (run.stolenWords.includes(word)) return;
       run.patch({ stolenWords: [...run.stolenWords, word] });
     }, thiefMs);
     return () => clearInterval(id);
@@ -511,23 +558,33 @@ export default function useBabelFloor({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active, observer, found.length]);
 
+  /** El Eco: what a wrong or repeated word adds to the goal (the boss: a
+   *  share of its life, whole points; its elites: a share of the floor's
+   *  goal, it adds up) */
+  const echoHeal = useCallback(
+    () =>
+      rules?.healOnWrongPct
+        ? Math.round((goalPoints * rules.healOnWrongPct) / 100)
+        : rules?.goalUpOnWrongPct
+          ? (eliteGoal * rules.goalUpOnWrongPct) / 100
+          : 0,
+    [rules, goalPoints, eliteGoal],
+  );
+
   /** A wrong word (anyone's): penalties of the cards, the boss's heal */
   const wrongWord = useCallback(() => {
     comboRef.current = 0;
     const run = useBabelStore.getState();
+    const healBy = echoHeal();
     run.patch({
       floorErrors: run.floorErrors + 1,
-      ...(bossRules?.healOnWrongPct
-        ? {
-            bossHeal: run.bossHeal + Math.round((goalPoints * bossRules.healOnWrongPct) / 100),
-          }
-        : {}),
+      ...(healBy ? { bossHeal: run.bossHeal + healBy } : {}),
     });
     if (effects.wrongWordPenalty) {
       addSeconds(-effects.wrongWordPenalty);
       pushFx([{ kind: "seconds", amount: -effects.wrongWordPenalty }]);
     }
-  }, [bossRules, goalPoints, effects.wrongWordPenalty]);
+  }, [echoHeal, effects.wrongWordPenalty]);
 
   const wrapKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -543,7 +600,7 @@ export default function useBabelFloor({
       }
       const now = Date.now();
       if (now < cooldownUntil) return; // silencer: wait
-      if (bossRules?.cooldownMs) setCooldownUntil(now + bossRules.cooldownMs);
+      if (rules?.cooldownMs) setCooldownUntil(now + rules.cooldownMs);
 
       const valid = possibleWords.includes(word);
       // Ladrón: a covered word written again comes back
@@ -555,12 +612,11 @@ export default function useBabelFloor({
       const already = words.some((w) => w.word === word && w.guessed);
       if (!valid || already) {
         if (!valid) wrongWord();
-        else if (bossRules?.healOnWrongPct) {
+        else {
           // El Eco also heals with repeated words
+          const healBy = echoHeal();
           const run = useBabelStore.getState();
-          run.patch({
-            bossHeal: run.bossHeal + Math.round((goalPoints * bossRules.healOnWrongPct) / 100),
-          });
+          if (healBy) run.patch({ bossHeal: run.bossHeal + healBy });
         }
         clearInput();
         return;
@@ -575,13 +631,12 @@ export default function useBabelFloor({
       inputWord,
       climb,
       cooldownUntil,
-      bossRules,
+      rules,
       possibleWords,
       words,
-      effects,
-      goalPoints,
       clearInput,
       wrongWord,
+      echoHeal,
     ],
   );
 
@@ -651,12 +706,18 @@ export default function useBabelFloor({
     bossLifePct,
     bossPhase: phase,
     bossRules,
-    // The boss's whirl, or the Remolino pact's
-    shuffleMs: bossRules?.shuffleEveryMs ?? (effects.shuffleEveryMs || null),
+    eliteRules: eliteBase,
+    rules,
+    // The boss's whirl (an elite's), or the Remolino pact's
+    shuffleMs: rules?.shuffleEveryMs ?? (effects.shuffleEveryMs || null),
     hideClock: effects.hideClock,
     hintLetters: effects.hint,
     blackout,
-    hideWordLengths: effects.hideWordLengths || !!bossRules?.hideWordLengths,
+    blackoutTiles: blackout ? blackoutTiles : null,
+    // The whole list (Silencio, the boss) or an elite's columns
+    hideWordLengths: effects.hideWordLengths || (!!rules?.hideWordLengths && !rules.fogColumns),
+    fogColumns:
+      !effects.hideWordLengths && rules?.hideWordLengths && rules.fogColumns ? rules.fogColumns : 0,
     cooldownUntil,
     canClimb: goalReached,
     climb,

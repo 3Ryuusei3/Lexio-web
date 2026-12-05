@@ -15,6 +15,9 @@ interface SelectedWordProps {
   goldVowels?: boolean;
   /** BABEL Estático: the letters never move, every tile tangled */
   tangled?: boolean;
+  /** BABEL, an elite's blackout: the places (0, 1…) of the tiles that are
+   *  dark now (the boss's darkens them all: the board's class) */
+  darkTiles?: number[] | null;
 }
 
 /** BABEL special tiles: the mark on the tile's corner */
@@ -78,6 +81,7 @@ export default function SelectedWord({
   SHOW_LETTERS_PERCENTAGE,
   goldVowels = false,
   tangled = false,
+  darkTiles = null,
 }: SelectedWordProps) {
   const { i18n } = useTranslation();
   const { POINTS_PER_LETTER } = getLanguageConstants(i18n.language);
@@ -289,14 +293,14 @@ export default function SelectedWord({
       className="selectedWord"
       style={{ "--count": shuffledWordObject.length } as React.CSSProperties}
     >
-      {tiles.map(({ letter, key }) => (
+      {tiles.map(({ letter, key }, place) => (
         <span
           key={key}
           ref={(el) => {
             if (el) tileRefs.current.set(key, el);
             else tileRefs.current.delete(key);
           }}
-          className={getLetterClasses(letter)}
+          className={`${getLetterClasses(letter)}${darkTiles?.includes(place) ? " is-blacked" : ""}`}
         >
           {getDisplayLetter(letter)}
           {letter.special && (

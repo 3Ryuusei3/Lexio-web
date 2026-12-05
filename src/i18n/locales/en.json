@@ -1006,6 +1006,10 @@
       "bonusClimb": {
         "name": "HEIGHT BONUS",
         "desc": "+{{n}} % POINTS FOR CLIMBING"
+      },
+      "eliteFloor": {
+        "name": "ELITE FLOOR ×1.5",
+        "desc": "THE ELITE FLOOR'S WORDS WERE WORTH ×1.5"
       }
     },
     "tabs": {
@@ -1357,8 +1361,8 @@
       "normalDesc": "THE USUAL FLOOR",
       "normalReward": "REWARD: A CARD",
       "elite": "ELITE",
-      "eliteDesc": "+20 % GOAL · −15 % TIME · +1 CHALLENGE",
-      "eliteReward": "REWARD: A RARE OR EPIC CARD + A BONUS",
+      "eliteDesc": "+20 % GOAL · −15 % TIME · {{power}}",
+      "eliteReward": "REWARD: POINTS ×1.5, A DOUBLE BONUS AND A RARE OR EPIC CARD",
       "pickFirst": "CHOOSE A PATH",
       "eliteTag": "ELITE FLOOR",
       "hint": "TAP A PATH TO GO UP THAT WAY",
@@ -1368,6 +1372,70 @@
       "title": "BONUS",
       "got": "ELITE FLOOR BONUS!",
       "stack": "YOU HAVE {{n}}"
+    },
+    "elite": {
+      "kicker": "ELITE FLOOR",
+      "how": "A FORETASTE OF YOUR FINAL BOSS, {{boss}} ({{desc}}): ON FLOOR 10 IT DOES ALL OF IT.",
+      "names": {
+        "silencer": "THE SILENCER'S MINION",
+        "blackout": "THE BLACKOUT'S MINION",
+        "whirl": "THE WHIRL'S MINION",
+        "thief": "THE THIEF'S MINION",
+        "fog": "THE FOG'S MINION",
+        "echo": "THE ECHO'S MINION"
+      },
+      "powers": {
+        "silencer": {
+          "p1": "AFTER EACH WORD, 1 S WITHOUT SENDING ANOTHER",
+          "p2": "AFTER EACH WORD, 2 S WITHOUT SENDING ANOTHER"
+        },
+        "blackout": {
+          "p1": "EVERY 10 S, 2 TILES GO DARK FOR 2 S",
+          "p2": "EVERY 9 S, HALF THE TILES GO DARK FOR 2 S"
+        },
+        "whirl": {
+          "p1": "THE LETTERS SHUFFLE EVERY 6 S",
+          "p2": "THE LETTERS SHUFFLE EVERY 4 S"
+        },
+        "thief": {
+          "p1": "EVERY 20 S IT COVERS A FOUND WORD AGAIN, ONLY FROM THE FIRST COLUMN",
+          "p2": "EVERY 15 S IT COVERS A FOUND WORD AGAIN, FROM THE FIRST TWO COLUMNS"
+        },
+        "fog": {
+          "p1": "THE COLUMN OF THE LONGEST WORDS DOESN'T SHOW HOW MANY LETTERS THEY HAVE",
+          "p2": "THE LAST TWO COLUMNS DON'T SHOW HOW MANY LETTERS THEIR WORDS HAVE"
+        },
+        "echo": {
+          "p1": "EACH WORD YOU GET WRONG OR REPEAT RAISES THE GOAL 0.5 %",
+          "p2": "EACH WORD YOU GET WRONG OR REPEAT RAISES THE GOAL 1 %"
+        }
+      },
+      "short": {
+        "silencer": {
+          "p1": "1 S BETWEEN WORDS",
+          "p2": "2 S BETWEEN WORDS"
+        },
+        "blackout": {
+          "p1": "DARKENS 2 TILES",
+          "p2": "DARKENS HALF THE TILES"
+        },
+        "whirl": {
+          "p1": "SHUFFLES EVERY 6 S",
+          "p2": "SHUFFLES EVERY 4 S"
+        },
+        "thief": {
+          "p1": "STEALS FROM 1 COLUMN",
+          "p2": "STEALS FROM 2 COLUMNS"
+        },
+        "fog": {
+          "p1": "FOG ON 1 COLUMN",
+          "p2": "FOG ON 2 COLUMNS"
+        },
+        "echo": {
+          "p1": "MISSING: GOAL +0.5 %",
+          "p2": "MISSING: GOAL +1 %"
+        }
+      }
     }
   },
   "arcade": {
