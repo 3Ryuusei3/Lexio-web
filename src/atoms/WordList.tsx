@@ -173,7 +173,11 @@ export default function WordList({
                     (letterIndex < hintLetters && hintWord === wordObj.word))
                     ? "letter--peek"
                     : ""
-                } ${struckLetter === letter ? "letter--struck" : ""} ${
+                } ${
+                  // (only on words already found: on a hidden one it would
+                  // tell where that letter goes)
+                  struckLetter === letter && wordObj.guessed ? "letter--struck" : ""
+                } ${
                   !wordObj.guessed &&
                   hints?.some((h) => h.word === wordObj.word && h.index === letterIndex)
                     ? "letter--hint"

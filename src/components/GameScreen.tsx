@@ -19,8 +19,9 @@ import useBabelFloor from "../modes/babel/useBabelFloor";
 import { babelWordPoints, computeEffects } from "../modes/babel/cards";
 import { finishRun } from "../modes/babel/controller";
 import { resetClimbConfirm, tryClimb } from "../modes/babel/climbConfirm";
-import { activeMechanics } from "../modes/arcade";
-import { eraOf, isInfiniteEra, levelInEra } from "../modes/arcade/eras";
+import { THRESHOLD_LEN, activeMechanics } from "../modes/arcade";
+import { eraOf, isInfiniteEra, isThreshold, levelInEra } from "../modes/arcade/eras";
+import { ON_TIME_PCT } from "../modes/arcade/scoring";
 import useArcadeStore from "../store/useArcadeStore";
 import useLightning from "../hooks/useLightning";
 import useArcadeRound from "../hooks/useArcadeRound";
@@ -159,6 +160,8 @@ export default function GameScreen() {
       RUNNING_OUT_OF_TIME_PERCENTAGE,
       showLettersPercentage,
       ...(rtBoardRevealPct != null ? [rtBoardRevealPct] : []),
+      // Arcade: the streak's mark on the clock
+      ...(isArcade ? [ON_TIME_PCT] : []),
     ],
   );
   const clockFrozen = isBabel && Date.now() < frozenUntil;
@@ -340,6 +343,25 @@ export default function GameScreen() {
   const arcadeExtraRef = useRef(0);
   arcadeExtraRef.current = arcadeRound.lexioExtra;
   const arcadeWrongWord = arcadeRound.wrongWord;
+
+  // INFINITO arcade, the streak: the goal reached on time (half the clock
+  // still left: the mark on the ring) and the threshold's long word found
+  const [goalLeftPct, setGoalLeftPct] = useState<number | null>(null);
+  useEffect(() => {
+    if (!isArcade || !hasReachedGoal || goalLeftPct !== null || durationMs <= 0) return;
+    setGoalLeftPct(Math.max(0, (100 * (startedAt + durationMs - Date.now())) / durationMs));
+  }, [isArcade, hasReachedGoal, goalLeftPct, startedAt, durationMs]);
+  const arcadeOnTime = goalLeftPct !== null && goalLeftPct >= ON_TIME_PCT;
+  const longWordLen =
+    isArcade && isThreshold(level) && eraOf(level) > 1 ? THRESHOLD_LEN(eraOf(level)) : null;
+  const arcadeLongWord = longWordLen !== null && correctWords.some((w) => w.length >= longWordLen);
+  // On time shows with the goal's ribbon; the long word, a moment by the
+  // clock (neither when RACHA CONGELADA holds the streak)
+  const [streakFx, setStreakFx] = useState<{ id: number; kind: "onTime" | "longWord" } | null>(null);
+  useEffect(() => {
+    if (arcadeLongWord && !arcadeFx.rachaFrozen) setStreakFx((p) => ({ id: (p?.id ?? 0) + 1, kind: "longWord" }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [arcadeLongWord]);
 
   const [hasPlayedGoalSound, setHasPlayedGoalSound] = useState(false);
   const [hasPlayedRevealSound, setHasPlayedRevealSound] = useState(false);
@@ -564,6 +586,8 @@ export default function GameScreen() {
       goalPoints: levelStats.goalPoints,
       wordsFound: correctWords.length,
       effects: arcadeFx,
+      onTime: arcadeOnTime,
+      longWord: arcadeLongWord,
     });
     const { run } = useArcadeStore.getState();
     // Rooms: the host moves everyone on (its run is the group's)
@@ -610,6 +634,8 @@ export default function GameScreen() {
     levelStats.goalPoints,
     correctWords.length,
     arcadeFx,
+    arcadeOnTime,
+    arcadeLongWord,
     endGameAndSaveScore,
     advanceToNextLevel,
   ]);
@@ -719,16 +745,39 @@ export default function GameScreen() {
         ? {
             lives: arcadeRun.lives,
             racha: arcadeRun.racha,
+            streak: arcadeRun.streak,
             era: eraOf(level),
             levelInEra: levelInEra(level),
             infiniteEra: isInfiniteEra(eraOf(level)),
             rules: arcadeEra.rules,
+            // The mark on the clock: still to reach, reached on time, gone
+            // (none while RACHA CONGELADA holds the streak)
+            streakMark: arcadeFx.rachaFrozen
+              ? undefined
+              : arcadeOnTime
+                ? ("hit" as const)
+                : !hasReachedGoal && percentage > ON_TIME_PCT
+                  ? ("pending" as const)
+                  : ("missed" as const),
+            streakFx,
           }
         : undefined,
-    [isArcade, arcadeRun.lives, arcadeRun.racha, level, arcadeEra.rules],
+    [
+      isArcade,
+      arcadeRun.lives,
+      arcadeRun.racha,
+      arcadeRun.streak,
+      level,
+      arcadeEra.rules,
+      arcadeOnTime,
+      arcadeFx.rachaFrozen,
+      hasReachedGoal,
+      percentage,
+      streakFx,
+    ],
   );
 
-  // RELÁMPAGO: strikes the word list every 15 s until the letters show
+  // RELÁMPAGO: strikes the word list three times before the letters show
   const lightningLetter = useMemo(
     () => shuffledWordObject.find((l) => l.isLightning)?.letter ?? null,
     [shuffledWordObject],
@@ -740,6 +789,7 @@ export default function GameScreen() {
       percentage > showLettersPercentage &&
       percentage > 0,
     startedAt,
+    durationMs * (1 - showLettersPercentage / 100),
   );
   const lightning = useMemo(
     () =>

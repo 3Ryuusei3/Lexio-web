@@ -1,26 +1,27 @@
 /**
- * INFINITO arcade: the LEXIO bar. Every word charges it, more if it comes
- * less than 5 s after the last one (COMBO) or uses the X tile; full, it starts MODO LEXIO (bonus
- * multiplier and hint letters). It empties every round and fills at most
- * twice, the second time costing more.
+ * INFINITO arcade: the LEXIO bar. Every word charges it a little, much more
+ * if it comes less than 5 s after the last one (COMBO) or uses the X tile;
+ * full, it starts MODO LEXIO (10 s of bonus multiplier and how two missing
+ * words start). It empties every round and fills once (SEGUNDA CARGA: twice,
+ * the second costing more). Sizes calibrated with the simulator: a normal
+ * player fills it about one level in two, an expert nearly every level.
  */
 export const COMBO_WINDOW_MS = 5000;
 /** Charge by position in the combo: 2nd word +15, 3rd +20, 4th on +25 */
 export const COMBO_GAINS = [0, 0, 15, 20, 25];
 /** Every word: this much per letter */
-export const WORD_GAIN_PER_LETTER = 2;
+export const WORD_GAIN_PER_LETTER = 1;
 /** Words of 4 letters charge half */
 export const SHORT_WORD_FACTOR = 0.5;
 export const X_TILE_GAIN = 12;
 /** Only the first words with the X tile count */
 export const X_TILE_MAX_WORDS = 5;
-/** Bar size: this much per word on the board, between the two limits
- *  (some 6 words with the X tile fill it, 3 or 4 in combo) */
-export const BAR_PER_BOARD_WORD = 6;
-export const BAR_MIN = 45;
-export const BAR_MAX = 100;
+/** Bar size: this much per word on the board, between the two limits */
+export const BAR_PER_BOARD_WORD = 7;
+export const BAR_MIN = 60;
+export const BAR_MAX = 120;
 export const SECOND_FILL_FACTOR = 1.6;
-export const MAX_FILLS = 2;
+export const MAX_FILLS = 1;
 /** Rooms: every extra player makes the bar this much bigger */
 export const ROOM_EXTRA_PER_PLAYER = 0.25;
 
@@ -119,16 +120,44 @@ export const lexioFill = (
 export interface LexioMode {
   multiplier: number;
   ms: number;
-  hints: number;
+  /** Missing words it shows the start of (WORD_START_LETTERS each) */
+  starts: number;
 }
-/** Before the goal: ×2 for 6 s; past it: ×3 for 5 s. Both show 4 hint
- *  letters (LEXIO LARGO: they last × msFactor) */
-export const lexioMode = (goalReached: boolean, msFactor = 1): LexioMode =>
-  goalReached
-    ? { multiplier: 3, ms: 5000 * msFactor, hints: 4 }
-    : { multiplier: 2, ms: 6000 * msFactor, hints: 4 };
+export const LEXIO_MODE_MS = 10000;
+/** 10 s: ×2 before the goal, ×3 past it; it shows how 2 missing words
+ *  start (LEXIO LARGO: it lasts × msFactor) */
+export const lexioMode = (goalReached: boolean, msFactor = 1): LexioMode => ({
+  multiplier: goalReached ? 3 : 2,
+  ms: LEXIO_MODE_MS * msFactor,
+  starts: 2,
+});
 
 // ── Hints ─────────────────────────────────────────────────────
+
+/** MODO LEXIO's help: the first letters of a word (not scattered ones) */
+export const WORD_START_LETTERS = 2;
+
+/**
+ * How `n` missing words start: their first WORD_START_LETTERS letters, the
+ * shortest words first (the easiest to finish), and those that show the
+ * least already. Letters already shown aren't repeated.
+ */
+export function pickWordStarts(missing: string[], shown: Hint[], n: number): Hint[] {
+  const shownIn = (w: string) => shown.filter((h) => h.word === w).length;
+  const startShown = (w: string) =>
+    Array.from({ length: Math.min(WORD_START_LETTERS, w.length) }, (_, i) => i).every((i) =>
+      shown.some((h) => h.word === w && h.index === i),
+    );
+  const words = missing
+    .filter((w) => !startShown(w))
+    .sort((a, b) => a.length - b.length || shownIn(a) - shownIn(b) || a.localeCompare(b))
+    .slice(0, n);
+  const out: Hint[] = [];
+  for (const word of words)
+    for (let index = 0; index < Math.min(WORD_START_LETTERS, word.length); index++)
+      if (!shown.some((h) => h.word === word && h.index === index)) out.push({ word, index });
+  return out;
+}
 
 /** 15 s without a word: a letter of a missing word shows */
 export const AUTO_HINT_MS = 15000;
@@ -159,35 +188,58 @@ export function pickHint(
 
 // ── RELÁMPAGO ─────────────────────────────────────────────────
 
-export const LIGHTNING_EVERY_MS = 15000;
 export const LIGHTNING_WARN_MS = 1000;
-export const LIGHTNING_BLACKOUT_MS = 1500;
-export const LIGHTNING_LETTER_MS = 2000;
+export const LIGHTNING_BLACKOUT_MS = 2000;
+export const LIGHTNING_LETTER_MS = 1000;
+const LIGHTNING_CYCLE_MS = LIGHTNING_WARN_MS + LIGHTNING_BLACKOUT_MS + LIGHTNING_LETTER_MS;
+/** None in the round's first seconds (the board is being read)… */
+const LIGHTNING_FIRST_MS = 4000;
+/** …nor right before the letters show */
+const LIGHTNING_MARGIN_MS = 3000;
+/** Less than this until the letters show: two strikes, not three */
+export const LIGHTNING_THREE_FROM_MS = 22000;
 
 export type LightningPhase = "none" | "warn" | "blackout" | "letter";
 
-/** Where in its cycle the lightning is, ms into the round: it warns 1 s, the
- *  word list goes dark 1,5 s, then that letter's cells 2 s more */
-export function lightningPhase(elapsedMs: number): LightningPhase {
-  if (elapsedMs < LIGHTNING_EVERY_MS - LIGHTNING_WARN_MS) return "none";
-  const t = (elapsedMs + LIGHTNING_WARN_MS) % LIGHTNING_EVERY_MS;
-  if (t < LIGHTNING_WARN_MS) return "warn";
-  if (t < LIGHTNING_WARN_MS + LIGHTNING_BLACKOUT_MS) return "blackout";
-  if (t < LIGHTNING_WARN_MS + LIGHTNING_BLACKOUT_MS + LIGHTNING_LETTER_MS) return "letter";
+/**
+ * When each strike starts (ms into the round): three before the letters
+ * show (two if they show in under 22 s, fewer if even those don't fit),
+ * spread evenly between the round's first seconds and a margin before the
+ * reveal. Each one: its tiles flicker 1 s (a failing light), the word list
+ * goes dark 2 s, then only that letter's cells 1 s more.
+ */
+export function lightningSchedule(revealMs: number): number[] {
+  const from = LIGHTNING_FIRST_MS;
+  const to = revealMs - LIGHTNING_MARGIN_MS;
+  let n = revealMs >= LIGHTNING_THREE_FROM_MS ? 3 : 2;
+  while (n > 0 && (to - from) / n < LIGHTNING_CYCLE_MS) n--;
+  if (n === 0) return [];
+  const slot = (to - from) / n;
+  return Array.from({ length: n }, (_, i) =>
+    Math.round(from + i * slot + (slot - LIGHTNING_CYCLE_MS) / 2),
+  );
+}
+
+/** Where the lightning is, ms into the round, with its strikes' starts */
+export function lightningPhase(elapsedMs: number, starts: number[]): LightningPhase {
+  for (const s of starts) {
+    const t = elapsedMs - s;
+    if (t < 0 || t >= LIGHTNING_CYCLE_MS) continue;
+    if (t < LIGHTNING_WARN_MS) return "warn";
+    if (t < LIGHTNING_WARN_MS + LIGHTNING_BLACKOUT_MS) return "blackout";
+    return "letter";
+  }
   return "none";
 }
 
-/** When (ms into the round) the lightning's phase changes next */
-export function nextLightningChange(elapsedMs: number): number {
-  const first = LIGHTNING_EVERY_MS - LIGHTNING_WARN_MS;
-  if (elapsedMs < first) return first;
-  const t = (elapsedMs + LIGHTNING_WARN_MS) % LIGHTNING_EVERY_MS;
-  const bounds = [
-    LIGHTNING_WARN_MS,
-    LIGHTNING_WARN_MS + LIGHTNING_BLACKOUT_MS,
-    LIGHTNING_WARN_MS + LIGHTNING_BLACKOUT_MS + LIGHTNING_LETTER_MS,
-    LIGHTNING_EVERY_MS,
-  ];
-  const next = bounds.find((b) => b > t) ?? LIGHTNING_EVERY_MS;
-  return elapsedMs + (next - t);
+/** When (ms into the round) the lightning's phase changes next (Infinity:
+ *  no more strikes) */
+export function nextLightningChange(elapsedMs: number, starts: number[]): number {
+  const bounds = starts.flatMap((s) => [
+    s,
+    s + LIGHTNING_WARN_MS,
+    s + LIGHTNING_WARN_MS + LIGHTNING_BLACKOUT_MS,
+    s + LIGHTNING_CYCLE_MS,
+  ]);
+  return bounds.find((b) => b > elapsedMs) ?? Infinity;
 }

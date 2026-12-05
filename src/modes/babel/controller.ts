@@ -32,6 +32,7 @@ import {
   type OwnedCard,
 } from "./cards";
 import { randomBossId, type BossId } from "./bosses";
+import { hostPlaysNow } from "../../hooks/useHostPlays";
 
 /** Rooms: El Ladrón would have to take words back from the database */
 const bossFor = (exclude: BossId[] = []) =>
@@ -408,7 +409,7 @@ export const startNextFloor = () => {
   if (fork && run.eliteNext === null) return;
   // (the path taken, in the run's log: to balance the elite floors)
   if (fork) log({ type: "event", item: run.eliteNext ? "elite" : "normal" });
-  run.patch({ elite: fork && run.eliteNext === true, eliteNext: null });
+  run.patch({ elite: fork && run.eliteNext === true, eliteNext: null, pathVotes: {} });
   goToFloor(next);
 };
 
@@ -806,7 +807,7 @@ export const allReady = (startedBy?: number | null) => {
 /** Room: who can vote (players online; the host too when it plays) */
 export const roomVoters = () => {
   const rt = useRoomRealtimeStore.getState();
-  const hostPlays = useGameStore.getState().hostPlays;
+  const hostPlays = hostPlaysNow();
   return rt.players.filter(
     (p) => (p.role === "player" || hostPlays) && !!rt.online[`${p.role}:${p.id}`],
   );
@@ -1109,6 +1110,15 @@ const handleAction = (from: number, action: BabelAction) => {
       if (!action.option) delete votes[String(from)];
       else votes[String(from)] = action.option;
       run.patch({ eventVotes: votes });
+      return;
+    }
+    // Crossroads: anyone says which path they'd take; the captain decides
+    case "pathVote": {
+      if (run.phase !== "next") return;
+      const votes = { ...run.pathVotes };
+      if (action.elite === null) delete votes[String(from)];
+      else votes[String(from)] = action.elite;
+      run.patch({ pathVotes: votes });
       return;
     }
     // Before the boss: each player says they're ready

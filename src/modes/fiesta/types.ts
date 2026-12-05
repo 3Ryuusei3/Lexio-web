@@ -31,7 +31,8 @@ export type FiestaGameId =
   | "tictac"
   | "mentira"
   | "compartir"
-  | "pesca";
+  | "pesca"
+  | "ahorcado";
 
 export type FiestaPhase =
   | "idle"

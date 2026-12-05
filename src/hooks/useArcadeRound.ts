@@ -6,6 +6,7 @@ import {
   lexioMode,
   lexioOnWord,
   pickHint,
+  pickWordStarts,
   type Hint,
   type LexioState,
   type LexioTuning,
@@ -77,8 +78,8 @@ export default function useArcadeRound({
   );
   const [lexio, setLexio] = useState<LexioState>(emptyLexio);
   const [mode, setMode] = useState<{ multiplier: number; until: number } | null>(null);
-  // CATALEJO: the longest word's first and last letters from the start
-  const [hints, setHints] = useState<Hint[]>(() => spyglassHints(effects.spyglass, possibleWords));
+  // From the start: CATALEJO's letters, PISTAS RÁPIDAS's two
+  const [hints, setHints] = useState<Hint[]>(() => openingHints(effects, possibleWords));
   const [autoHints, setAutoHints] = useState(0);
   const [lexioWords, setLexioWords] = useState<Record<string, number>>({});
   const seen = useRef(0);
@@ -93,12 +94,14 @@ export default function useArcadeRound({
   );
   const missingRef = useRef(missing);
   missingRef.current = missing;
-  // The board arrives after the first render: CATALEJO waits for it
+  // The board can arrive after the first render: they wait for it
   useEffect(() => {
-    if (!enabled || !effects.spyglass || hintsRef.current.length > 0) return;
-    const peek = spyglassHints(true, possibleWords);
-    if (peek.length > 0) setHints(peek);
-  }, [enabled, effects.spyglass, possibleWords]);
+    if (!enabled || hintsRef.current.length > 0) return;
+    const opening = openingHints(effects, possibleWords);
+    if (opening.length > 0) setHints(opening);
+    // (only once the board is there)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [enabled, possibleWords]);
 
   // Seconds won or lost in the round: the clock (store) and its animation
   const [clockFx, setClockFx] = useState<{ id: number; seconds: number } | null>(null);
@@ -123,7 +126,7 @@ export default function useArcadeRound({
     const now = Date.now();
     lastActivity.current = now;
     let state = lexioRef.current;
-    let started: { multiplier: number; until: number; hints: number } | null = null;
+    let started: { multiplier: number; until: number; starts: number } | null = null;
     const inMode: Record<string, number> = {};
     // LARGUITAS: long words give seconds
     const longOnes = fresh.filter((w) => w.length >= LONG_WORD_LEN).length;
@@ -140,24 +143,22 @@ export default function useArcadeRound({
       if (filled) {
         const m = lexioMode(goalReached, effects.lexioMsFactor);
         state = { ...state, activeUntil: now + m.ms };
-        started = { multiplier: m.multiplier, until: now + m.ms, hints: m.hints };
+        started = { multiplier: m.multiplier, until: now + m.ms, starts: m.starts };
       }
     }
     setLexio(state);
     if (Object.keys(inMode).length) setLexioWords((prev) => ({ ...prev, ...inMode }));
     if (started) {
-      const s = started as { multiplier: number; until: number; hints: number };
+      const s = started as { multiplier: number; until: number; starts: number };
       setMode({ multiplier: s.multiplier, until: s.until });
-      // MODO LEXIO shows letters of missing words
-      let shown = hintsRef.current;
-      for (let i = 0; i < s.hints; i++) {
-        const h = pickHint(
-          missingRef.current.filter((w) => !fresh.includes(w)),
-          shown,
-        );
-        if (h) shown = [...shown, h];
-      }
-      setHints(shown);
+      // MODO LEXIO shows how two missing words start
+      const shown = hintsRef.current;
+      const starts = pickWordStarts(
+        missingRef.current.filter((w) => !fresh.includes(w)),
+        shown,
+        s.starts,
+      );
+      setHints([...shown, ...starts]);
     }
     // (the words list is all that matters here)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -230,13 +231,23 @@ export default function useArcadeRound({
   };
 }
 
-/** CATALEJO: the first and last letters of one of the longest words */
-function spyglassHints(on: boolean, words: string[]): Hint[] {
-  if (!on || words.length === 0) return [];
-  const longest = Math.max(...words.map((w) => w.length));
-  const word = [...words].filter((w) => w.length === longest).sort()[0];
-  return [
-    { word, index: 0 },
-    { word, index: word.length - 1 },
-  ];
+/** The hint letters a level starts with: CATALEJO's (the first and last
+ *  letters of one of the longest words) and PISTAS RÁPIDAS's (startHints,
+ *  spread over the words) */
+function openingHints(effects: EraEffects, words: string[]): Hint[] {
+  if (words.length === 0) return [];
+  let shown: Hint[] = [];
+  if (effects.spyglass) {
+    const longest = Math.max(...words.map((w) => w.length));
+    const word = [...words].filter((w) => w.length === longest).sort()[0];
+    shown = [
+      { word, index: 0 },
+      { word, index: word.length - 1 },
+    ];
+  }
+  for (let i = 0; i < effects.startHints; i++) {
+    const h = pickHint(words, shown);
+    if (h) shown = [...shown, h];
+  }
+  return shown;
 }

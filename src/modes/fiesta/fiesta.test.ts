@@ -5,6 +5,14 @@ import mediumJson from "../../data/medium.json";
 import { INITIAL_FIESTA, type FiestaRunState } from "../../store/useFiestaStore";
 import { GAMES } from "./registry";
 import {
+  AHORCADO_HIDDEN_POINTS,
+  AHORCADO_LETTER_POINTS,
+  AHORCADO_SOLVE_POINTS,
+  ahorcado,
+  type AhorcadoRound,
+  type AhorcadoX,
+} from "./games4";
+import {
   SHORT_ROUNDS,
   correcta,
   desorden,
@@ -38,6 +46,7 @@ import {
   type PatataX,
   type PescaX,
   type TictacX,
+  wordPoints,
 } from "./games2";
 import { enOrden, memoriza, memorizaShowing, ownersNow, type EnOrdenRound, type EnOrdenX } from "./games3";
 import { act, advance, startParty, tick, type EngineCtx } from "./engine";
@@ -499,8 +508,8 @@ describe("typing games", () => {
     s = pesca.act(round, s, 2, 3, 1200 + PESCA_BLOCK_MS)!;
     expect(pesca.done(round, s, players)).toBe(true);
     const r = pesca.resolve(round, s, players, "todos");
-    expect(r.players[1].points).toBe(80);
-    expect(r.players[2].points).toBe(40);
+    expect(r.players[1].points).toBe(wordPoints("CASA") + wordPoints("COSA"));
+    expect(r.players[2].points).toBe(wordPoints("SACO"));
     expect(r.players[2].misses).toBe(1);
     expect(r.players[1].ok).toBe(true);
   });
@@ -579,5 +588,51 @@ describe("room sync", () => {
     expect(out.c).toEqual({ n: 2 });
     expect(out).not.toBe(prev);
     expect(shareUnchanged(prev, JSON.parse(JSON.stringify(prev)))).toBe(prev);
+  });
+});
+
+describe("AHORCADO", () => {
+  const two: FiestaPlayer[] = [
+    { id: 1, name: "ANA" },
+    { id: 2, name: "LEO" },
+  ];
+  const round: AhorcadoRound = { word: "MARIPOSA" };
+  const start = (): PlayState => {
+    const s = ahorcado.initState!(round, two, seededRng(3));
+    return { ...s, x: { ...(s.x as AhorcadoX), order: [1, 2], turn: 1 } };
+  };
+
+  it("letters in turns: points for each time it's there, misses hang", () => {
+    let s = start();
+    // Not your turn
+    expect((ahorcado.act(round, s, 2, "a", 100)!.x as AhorcadoX).last[2].reason).toBe("turn");
+    s = ahorcado.act(round, s, 1, "a", 100)!;
+    let x = s.x as AhorcadoX;
+    expect(x.letterPts[1]).toBe(2 * AHORCADO_LETTER_POINTS);
+    expect(x.turn).toBeNull();
+    s = ahorcado.onTick!(round, s, 200, two, seededRng(1))!;
+    expect((s.x as AhorcadoX).turn).toBe(2);
+    s = ahorcado.act(round, s, 2, "z", 300)!;
+    x = s.x as AhorcadoX;
+    expect(x.misses).toBe(1);
+    expect(ahorcado.done(round, s, two)).toBe(false);
+  });
+
+  it("anyone solves any time; a wrong guess loses the next turn", () => {
+    let s = start();
+    s = ahorcado.act(round, s, 2, "mariposas", 100)!;
+    expect((s.x as AhorcadoX).skip).toEqual([2]);
+    // Blocked for a while
+    expect((ahorcado.act(round, s, 2, "mariposa", 200)!.x as AhorcadoX).last[2].reason).toBe("wait");
+    s = ahorcado.act(round, s, 1, "mariposa", 300)!;
+    expect(ahorcado.done(round, s, two)).toBe(true);
+    const r = ahorcado.resolve(round, s, two, "todos");
+    expect(r.players[1].points).toBe(AHORCADO_SOLVE_POINTS + 8 * AHORCADO_HIDDEN_POINTS);
+    expect(r.players[2].ok).toBe(false);
+  });
+
+  it("its rounds come from long common words", () => {
+    const r = ahorcado.create(ctxFor(9));
+    expect(r && r.word.length >= 8 && r.word.length <= 11).toBe(true);
   });
 });

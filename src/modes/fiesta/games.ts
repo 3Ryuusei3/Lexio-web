@@ -81,7 +81,9 @@ export const RIGHT = 100;
 /** Short games: rounds each time one comes out */
 export const SHORT_ROUNDS = 5;
 /** Faster as the party goes on, but never a blink (speed 4: ×0.74) */
-export const speedMs = (ms: number, speed: number) => Math.round(ms / (1 + 0.12 * (speed - 1)));
+/** A short game's time to answer: a third more than its base (it felt
+ *  rushed), and the party's speed takes less of it away */
+export const speedMs = (ms: number, speed: number) => Math.round((ms * 1.35) / (1 + 0.08 * (speed - 1)));
 
 /** One answer per player; later ones are ignored */
 export function firstAnswer(state: PlayState, from: number, value: unknown, ms: number): PlayState | null {
@@ -253,7 +255,7 @@ export const desorden: GameDef<DesordenRound> = {
   speedBonus: true,
   create({ easy, words, rng }) {
     const all = Array.from(new Set([...easy, ...words]));
-    for (const word of shuffle(byLength(easy, 5, 7), rng).slice(0, 40)) {
+    for (const word of shuffle(byLength(easy, 4, 6), rng).slice(0, 40)) {
       let letters = shuffle(word.split(""), rng);
       for (let i = 0; i < 5 && letters.join("") === word; i++) letters = shuffle(word.split(""), rng);
       if (letters.join("") === word) continue;

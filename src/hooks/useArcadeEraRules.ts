@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 
 import { eraOf } from "../modes/arcade/eras";
-import { eraEffects, eraRulesFor, rulesKeyFor } from "../modes/arcade/eraRules";
+import { baseEraEffects, eraEffects, eraRulesFor, rulesKeyFor } from "../modes/arcade/eraRules";
 import useArcadeStore from "../store/useArcadeStore";
 import useGameStore from "../store/useGameStore";
 
@@ -17,6 +17,6 @@ export default function useArcadeEraRules(level: number, byEra = false) {
   return useMemo(() => {
     const key = rulesKeyFor(players === "multi", roomCode, seed);
     const rules = eraRulesFor(era, key);
-    return { era, rules, effects: eraEffects(rules) };
+    return { era, rules, effects: eraEffects(rules, baseEraEffects(era)) };
   }, [era, players, roomCode, seed]);
 }

@@ -180,6 +180,7 @@
     "leaveRoomPlayer": "SALDRÁS DE LA SALA {{code}} Y DESAPARECERÁS DE LA LISTA DE JUGADORES.",
     "leaveRoomHost": "SALDRÁS DE LA SALA {{code}} Y LOS JUGADORES SE QUEDARÁN SIN ANFITRIÓN.",
     "leaveRoomButton": "SALIR",
+    "readyKeyboard": "¡LISTO! (TOCA PARA SACAR EL TECLADO)",
     "tapToType": "TOCA AQUÍ PARA ESCRIBIR",
     "secondsShort": "SEG",
     "secondsLeft_one": "Queda {{count}} segundo",
@@ -205,15 +206,16 @@
       "goal": "LLEGA AL OBJETIVO Y PULSA TERMINAR CUANDO QUIERAS (O INTRO DOS VECES CON EL CAMPO VACÍO). SI SE ACABA EL TIEMPO SIN LLEGAR, SE ACABA LA PARTIDA",
       "points": "CADA RONDA SUMA PUNTOS, Y NO SOLO POR LAS PALABRAS",
       "formula": "LETRAS + NIVEL (10 × NIVEL) + RETOS (+15 % DE LAS LETRAS CADA UNO) + RAPIDEZ (LAS LETRAS × EL TIEMPO QUE SOBRA) + CALIDAD (70, 90 Y 100 % DEL TABLERO) + UMBRAL, × TU RACHA",
-      "racha": "CADA NIVEL SUPERADO SUBE TU RACHA, Y MÁS CUANTO MEJOR LO HAGAS, HASTA ×2. SI GASTAS UNA VIDA, VUELVE A ×1",
-      "lexio": "CADA PALABRA LLENA LA BARRA LEXIO, Y MÁS SI LAS ENCADENAS (MENOS DE 5 S ENTRE UNA Y OTRA) O USAS LA FICHA X. LLENA, EMPIEZA EL MODO LEXIO: ×2 A TUS PUNTOS Y LETRAS DE PISTA, ×3 SI YA PASASTE EL OBJETIVO",
-      "time": "CADA RONDA NO PERFECTA QUITA 1 S, Y CADA ERA 2 MÁS (JUGANDO BIEN TE DEVUELVE ALGUNOS). CADA 3 ERAS GANAS UNA VIDA. 15 S SIN ACERTAR: UNA LETRA DE PISTA",
+      "racha": "TU RACHA CUENTA LOS NIVELES SEGUIDOS EN LOS QUE LLEGAS AL OBJETIVO ANTES DE LA MARCA DEL RELOJ (QUEDANDO AL MENOS EL 40 % DEL TIEMPO). CON 3 TUS PUNTOS VALEN ×1,25, CON 6 ×1,5 Y CON 9 ×2. SI GASTAS UNA VIDA, VUELVE A 0",
+      "lexio": "CADA PALABRA LLENA UN POCO LA BARRA LEXIO; LAS QUE ENCADENAS (MENOS DE 5 S ENTRE UNA Y OTRA) Y LAS DE LA FICHA X, MUCHO MÁS. LLENA, EMPIEZA EL MODO LEXIO: 10 S CON ×2 A TUS PUNTOS (×3 SI YA PASASTE EL OBJETIVO) Y EL PRINCIPIO DE DOS PALABRAS QUE TE FALTAN. UNA VEZ POR NIVEL",
+      "time": "CADA RONDA NO PERFECTA QUITA 1 S (2 EN LA ERA INFINITA), Y CADA ERA 2 MÁS (JUGANDO BIEN TE DEVUELVE ALGUNOS). CADA 3 ERAS GANAS UNA VIDA. 15 S SIN ACERTAR: UNA LETRA DE PISTA",
       "hintChip": "PISTA",
       "classic": "EL INFINITO DE SIEMPRE SIGUE EN CLÁSICO",
-      "rachaGoal": "OBJETIVO +0,05",
-      "rachaPerfect": "PERFECTO +0,25",
-      "rachaGood": "80 % +0,1",
-      "rules": "CADA ERA TRAE UNA REGLA A FAVOR Y OTRA EN CONTRA (LA PRIMERA, SOLO A FAVOR). DURAN TODA LA ERA; EN LA ERA INFINITA SE SORTEAN"
+      "rachaPerfect": "PERFECTO +2",
+      "rules": "CADA ERA TRAE UNA REGLA A FAVOR Y OTRA EN CONTRA (LA PRIMERA, SOLO A FAVOR). DURAN TODA LA ERA; EN LA ERA INFINITA SE SORTEAN",
+      "rachaOnTime": "A TIEMPO +1",
+      "rachaLate": "TARDE −1",
+      "rachaLongWord": "PALABRA LARGA DEL UMBRAL +1"
     },
     "title": "¿CÓMO SE JUEGA A INFINITO?",
     "ready": "¡A JUGAR!",
@@ -221,7 +223,7 @@
     "lexio": {
       "title": "¿CÓMO SE JUEGA A LEXIO?",
       "board": "FORMA PALABRAS CON LAS LETRAS DEL TABLERO ANTES DE QUE SE ACABE EL TIEMPO. CADA UNA QUE ACIERTES SE DESTAPA EN LA LISTA",
-      "challenges": "Y NO TE LO PONDRÁ FÁCIL: HAY LETRAS FALSAS, OCULTAS, ENREDADAS U OSCURAS",
+      "challenges": "Y NO TE LO PONDRÁ FÁCIL: HAY LETRAS FALSAS, OCULTAS, ENREDADAS, OSCURAS Y RELÁMPAGO (FUNDE LA LISTA 3 VECES, Y LUEGO SUS CASILLAS)",
       "modes": "ELIGE A QUÉ JUGAR",
       "rooms": "JUEGA SOLO O CREA UNA SALA: COMPARTE EL CÓDIGO Y JUGAD JUNTOS DESDE VUESTROS MÓVILES"
     },
@@ -493,6 +495,10 @@
     "noPlayers": "TODAVÍA NO HAY JUGADORES EN LA SALA",
     "needPlayer": "SE NECESITA AL MENOS 1 JUGADOR PARA EMPEZAR",
     "playersList": "LISTADO DE JUGADORES",
+    "kick": "SACAR A {{name}} DE LA SALA",
+    "kickSure": "¿SACAR?",
+    "kickError": "NO SE HA PODIDO SACAR AL JUGADOR",
+    "kicked": "EL ANFITRIÓN TE HA SACADO DE LA SALA",
     "startGame": "EMPEZAR PARTIDA",
     "group": "GRUPO",
     "created": "¡SALA CREADA!",
@@ -1340,7 +1346,8 @@
       "eliteReward": "PREMIO: CARTA RARA O ÉPICA + UN BONUS",
       "pickFirst": "ELIGE UN CAMINO",
       "eliteTag": "PISO ÉLITE",
-      "hint": "TOCA UN CAMINO PARA SUBIR POR ÉL"
+      "hint": "TOCA UN CAMINO PARA SUBIR POR ÉL",
+      "voteHint": "VOTA EL CAMINO QUE ELEGIRÍAS: EL CAPITÁN VE VUESTROS VOTOS Y DECIDE"
     },
     "bonus": {
       "title": "BONUS",
@@ -1359,7 +1366,7 @@
       "qualityThresholds": "CALIDAD Y UMBRALES",
       "eras": "ERAS",
       "rachas": "RACHAS",
-      "rachasDetail": "MEJOR {{x}}",
+      "rachasDetail": "MEJOR {{n}} ({{x}})",
       "score": "PUNTUACIÓN",
       "breakdown": "DESGLOSE",
       "lastWords": "ÚLTIMAS PALABRAS · NIVEL {{level}}",
@@ -1415,8 +1422,8 @@
     "eraPointsRow": "PUNTOS DE ERA",
     "eraPointsDetail": "50 × ERA {{era}}",
     "lifeText": "EL NIVEL {{level}} NO SE HA SUPERADO, PERO TENÍAS UNA VIDA: SE REPITE EL NIVEL CON OTRO TABLERO.",
-    "lifeNoneLeft": "YA NO TE QUEDAN VIDAS · LA RACHA VUELVE A ×1",
-    "lifeRachaReset": "LA RACHA VUELVE A ×1",
+    "lifeNoneLeft": "YA NO TE QUEDAN VIDAS · LA RACHA VUELVE A 0",
+    "lifeRachaReset": "LA RACHA VUELVE A 0",
     "missed": "SE TE ESCAPARON ({{n}})",
     "repeatLevel": "REPETIR EL NIVEL {{level}}",
     "next": {
@@ -1437,7 +1444,7 @@
     "retoDesc": {
       "still": "UNA LETRA SE QUEDA QUIETA",
       "dark": "EN CADA MEZCLA, UNA LETRA SE QUEDA EN NEGRO",
-      "lightning": "CADA 15 S FUNDE LA LISTA 1,5 S",
+      "lightning": "FUNDE LA LISTA 3 VECES ANTES DE QUE SE VEAN LAS LETRAS",
       "fake": "UNA LETRA NO SIRVE",
       "hidden": "UNA LETRA NO SE VE",
       "mirrored": "LAS LETRAS SALEN DEL REVÉS",
@@ -1502,7 +1509,7 @@
     "rules": {
       "quickHints": {
         "name": "PISTAS RÁPIDAS",
-        "desc": "10 S SIN ACERTAR: UNA LETRA DE PISTA (HASTA 5)"
+        "desc": "EMPIEZAS CON 4 LETRAS DE PISTA; LUEGO, 10 S SIN ACERTAR DAN OTRA (HASTA 5)"
       },
       "longCombo": {
         "name": "COMBO LARGO",
@@ -1520,13 +1527,13 @@
         "name": "RED",
         "desc": "SI FALLAS UN NIVEL, LO REPITES SIN GASTAR VIDA NI RACHA (UNA VEZ)"
       },
-      "thirdFill": {
-        "name": "TERCERA CARGA",
-        "desc": "LA BARRA LEXIO SE LLENA HASTA 3 VECES POR NIVEL"
+      "secondFill": {
+        "name": "SEGUNDA CARGA",
+        "desc": "LA BARRA LEXIO SE PUEDE LLENAR 2 VECES POR NIVEL"
       },
       "longLexio": {
         "name": "LEXIO LARGO",
-        "desc": "EL MODO LEXIO DURA EL DOBLE"
+        "desc": "EL MODO LEXIO DURA EL DOBLE: 20 S"
       },
       "perfectBonus": {
         "name": "PERFECTO PREMIADO",
@@ -1546,7 +1553,7 @@
       },
       "tailwind": {
         "name": "VIENTO A FAVOR",
-        "desc": "LA RACHA SUBE EL DOBLE"
+        "desc": "CADA NIVEL A TIEMPO SUMA 2 A LA RACHA"
       },
       "noHints": {
         "name": "SIN PISTAS",
@@ -1562,7 +1569,7 @@
       },
       "greedyClock": {
         "name": "RELOJ VORAZ",
-        "desc": "CADA RONDA NO PERFECTA QUITA 3 S, EN VEZ DE 1"
+        "desc": "CADA RONDA NO PERFECTA QUITA 1 S MÁS"
       },
       "glass": {
         "name": "CRISTAL",
@@ -1588,6 +1595,18 @@
         "name": "SIN PROPINA",
         "desc": "EL TIEMPO QUE SOBRA NO DA PUNTOS"
       }
+    },
+    "onTime": "¡A TIEMPO! RACHA +1",
+    "longWord": "¡PALABRA LARGA! RACHA +1",
+    "streakNext": "{{n}} MÁS PARA {{x}}",
+    "streakWhy": {
+      "perfect": "PERFECTO +2",
+      "onTime": "A TIEMPO +1",
+      "late": "TARDE −1",
+      "life": "VIDA GASTADA: A 0",
+      "kept": "SE QUEDA IGUAL",
+      "frozen": "CONGELADA",
+      "longWord": "PALABRA LARGA +1"
     }
   },
   "modes": {
@@ -2049,6 +2068,8 @@
       "wrong": "¡FALLO!",
       "none": "NS/NC",
       "outOfLetters": "¡SE ACABARON LAS LETRAS!",
+      "couldHave": "PALABRAS QUE VALÍAN",
+      "board": "EL TABLERO",
       "nobody": "¡NADIE ACERTÓ!",
       "teamRight": "EQUIPO: {{n}} DE {{total}} BIEN",
       "teamWrong": "EQUIPO: SOLO {{n}} DE {{total}} BIEN",
@@ -2075,6 +2096,7 @@
       "fish": "{{word}} PECES BUENOS"
     },
     "label": {
+      "solved": "¡RESUELTO!",
       "boom": "¡BOOM!",
       "noLetters": "SIN LETRAS"
     },
@@ -2089,6 +2111,7 @@
       "awardSleepy": "SE DURMIÓ MÁS",
       "again": "NUEVA PARTIDA",
       "againError": "NO SE HA PODIDO CREAR LA SALA NUEVA",
+      "leave": "SALIR DE LA SALA",
       "waitHost": "EL ANFITRIÓN PUEDE EMPEZAR UNA NUEVA PARTIDA",
       "summary": "LO QUE SE JUGÓ",
       "roundsOk": "{{n}} / {{total}} RONDAS",
@@ -2371,6 +2394,47 @@
           "3": "HABLAD PARA LLENAR AL MENOS LA MITAD DEL TABLERO"
         }
       },
+      "ahorcado": {
+        "name": "EL AHORCADO",
+        "command": "¡ADIVINA LA PALABRA!",
+        "hint": "PIDE LETRAS POR TURNOS O RESUÉLVELA",
+        "misses": "FALLOS: {{n}} / {{total}}",
+        "turn": "LE TOCA A {{name}}",
+        "secs": "{{n}} S",
+        "passing": "¡SIGUIENTE!",
+        "solveHint": "CUALQUIERA PUEDE RESOLVER DESDE SU MÓVIL, EN CUALQUIER MOMENTO",
+        "yours": "¡TE TOCA! PIDE UNA LETRA",
+        "lostTurn": "FALLASTE AL RESOLVER: PIERDES TU PRÓXIMO TURNO",
+        "solve": "¡RESOLVER!",
+        "solveAsk": "ESCRIBE LA PALABRA ENTERA",
+        "backToLetters": "‹ VOLVER A LAS LETRAS",
+        "solvePlaceholder": "LA PALABRA ES…",
+        "hanged": "¡AHORCADO!",
+        "ev": {
+          "hit": "¡{{letter}}! ×{{n}} · {{name}}",
+          "miss": "{{letter}} NO ESTÁ · {{name}}",
+          "solved": "¡{{name}} LA HA RESUELTO!",
+          "wrongSolve": "¡{{name}} FALLÓ AL RESOLVER!",
+          "timeout": "¡{{name}} SE QUEDÓ SIN TIEMPO!"
+        },
+        "explain": {
+          "1": "HAY UNA PALABRA LARGA ESCONDIDA. CADA FALLO DIBUJA UN TROZO DEL AHORCADO: 7 FALLOS Y SE ACABA",
+          "2": "POR TURNOS, CADA UNO PIDE UNA LETRA DESDE SU MÓVIL: PUNTOS POR CADA VEZ QUE SALE",
+          "3": "CUALQUIERA PUEDE RESOLVER EN CUALQUIER MOMENTO: MUCHOS PUNTOS, PERO SI FALLAS PIERDES TU TURNO"
+        },
+        "role": {
+          "1": "CUANDO TE TOQUE, TOCA UNA LETRA (TIENES 12 S)",
+          "2": "SI SALE, +30 POR CADA VEZ QUE ESTÁ EN LA PALABRA",
+          "3": "¿LA SABES? PULSA RESOLVER Y ESCRÍBELA: +150 Y MÁS SI QUEDAN LETRAS OCULTAS"
+        },
+        "refuse": {
+          "turn": "NO ES TU TURNO",
+          "repeat": "LA {{word}} YA SE PIDIÓ",
+          "wait": "ESPERA UN POCO PARA VOLVER A RESOLVER",
+          "wrongSolve": "{{word}} NO ES: PIERDES TU TURNO",
+          "ok": "¡{{word}}!"
+        }
+      },
       "pesca": {
         "name": "PESCA",
         "command": "¡A PESCAR!",
@@ -2394,6 +2458,7 @@
       }
     },
     "refuse": {
+      "wrongSolve": "NO ES ESA PALABRA",
       "ok": "¡{{word}}!",
       "notWord": "{{word}} NO VALE",
       "repeat": "{{word}} YA ESTÁ",

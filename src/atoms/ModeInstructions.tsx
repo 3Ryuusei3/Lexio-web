@@ -115,7 +115,7 @@ export function BabelInstructions(): Slide[] {
 
 /** Daily challenge: one word a day for everyone, one round, its ranking */
 /** The challenges a daily challenge can bring (game colours) */
-const DAILY_MECHANICS = ["fake", "hidden", "dark", "still", "first"] as const;
+const DAILY_MECHANICS = ["fake", "hidden", "dark", "still", "first", "lightning"] as const;
 
 export function DailyInstructions(): Slide[] {
   const { t, i18n } = useTranslation();
@@ -304,9 +304,12 @@ export function LexioInstructions(): Slide[] {
             <span className="selectedLetter dark">
               L<span className="letterPoints">{pts("l")}</span>
             </span>
+            <span className="selectedLetter lightning">
+              E<span className="letterPoints">{pts("e")}</span>
+            </span>
           </div>
           <div className="howto-row">
-            {(["fake", "hidden", "still", "dark"] as const).map((key) => (
+            {(["fake", "hidden", "still", "dark", "lightning"] as const).map((key) => (
               <span key={key} className={`howto-chip howto-chip--${key}`}>
                 {t(`mechanicChips.${key}.long`)}
               </span>
@@ -378,7 +381,7 @@ export function ArcadeInstructions(): Slide[] {
             <span className="howto-chip howto-chip--still">{t("mechanicChips.still.short")}</span>
             <span className="howto-chip howto-chip--mirrored">{t("mechanicChips.mirrored.short")}</span>
             <span className="howto-chip howto-chip--dark">{t("mechanicChips.dark.short")}</span>
-            <span className="howto-chip howto-chip--score">{t("mechanicChips.lightning.short")}</span>
+            <span className="howto-chip howto-chip--lightning">{t("mechanicChips.lightning.short")}</span>
           </div>
         </>
       ),
@@ -420,9 +423,10 @@ export function ArcadeInstructions(): Slide[] {
         <>
           <h4 className="highlight">{t("howToPlay.arcade.racha")}</h4>
           <div className="howto-row">
-            <span className="howto-chip howto-chip--boss">{t("howToPlay.arcade.rachaGoal")}</span>
-            <span className="howto-chip howto-chip--boss">{t("howToPlay.arcade.rachaGood")}</span>
+            <span className="howto-chip howto-chip--boss">{t("howToPlay.arcade.rachaOnTime")}</span>
             <span className="howto-chip howto-chip--boss">{t("howToPlay.arcade.rachaPerfect")}</span>
+            <span className="howto-chip howto-chip--boss">{t("howToPlay.arcade.rachaLongWord")}</span>
+            <span className="howto-chip howto-chip--life">{t("howToPlay.arcade.rachaLate")}</span>
           </div>
         </>
       ),

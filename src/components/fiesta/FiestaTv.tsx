@@ -18,6 +18,7 @@ import {
   PlayerTile,
   RoundClock,
   ScoreChips,
+  TimeAlarm,
   gameColor,
   playerColor,
   useContinueLabel,
@@ -25,6 +26,10 @@ import {
 import { ScoreTv } from "./FiestaScore";
 import TvFrame from "./TvFrame";
 import FiestaPodium from "./FiestaPodium";
+import FitText from "../../atoms/FitText";
+import KickButton from "../../atoms/KickButton";
+import WordListDisplay from "../../atoms/WordListDisplay";
+import type Word from "../../types/Word";
 
 /** The party so far: one dot per game, and the rounds of this one */
 /** «JUEGO 3 / 10» and a dot per game of the party */
@@ -145,12 +150,18 @@ function PlayersStrip({ label, column = false }: { label?: string; column?: bool
               {p.id === captain && <Crown />}
             </span>
             <div className="fiesta-strip__text">
-              <h5>{p.name}</h5>
+              <h5><FitText>{p.name}</FitText></h5>
               {status && <small>{status}</small>}
             </div>
             {streak >= 2 && list !== "juntos" && (
               <span className="fiesta-streak" title={t("fiesta.score.streak")}>
                 ×{streak}
+              </span>
+            )}
+            {/* The main screen takes someone out (on hover; not mid-game) */}
+            {phase !== "play" && (
+              <span className="fiesta-strip__kick">
+                <KickButton playerId={p.id} name={p.name} />
               </span>
             )}
           </div>
@@ -360,7 +371,31 @@ function Result() {
   const scores = useFiestaStore((s) => s.scores);
   const list = useFiestaStore((s) => s.list);
   const rounds = useFiestaStore((s) => s.rounds);
+  const game = useFiestaStore((s) => s.game);
+  const round = useFiestaStore((s) => s.round) as { board?: unknown[]; valid?: unknown[] } | null;
+  const foundBy = useFiestaStore((s) => (s.play.x as { words?: Record<string, number> } | undefined)?.words);
   if (!result) return null;
+  // What could have been found, like a room's lobby: a board game's whole
+  // board (found ones with who), or the words that would have done
+  const board =
+    Array.isArray(round?.board) && typeof round.board[0] === "string" ? (round.board as string[]) : null;
+  const answered = new Set(
+    Object.values(result.players)
+      .map((o) => o.label)
+      .filter((l): l is string => !!l && !l.startsWith("fiesta.")),
+  );
+  const nameOf = (id?: number) => players.find((p) => p.id === id)?.name;
+  const review: Word[] | null = board
+    ? board.map((w) => ({ word: w, guessed: foundBy?.[w] !== undefined, guessedByName: nameOf(foundBy?.[w]) }))
+    : game && COULD_HAVE.has(game) && Array.isArray(round?.valid)
+      ? [...(round.valid as string[])]
+          .sort((a, b) => a.length - b.length || a.localeCompare(b, "es"))
+          // (MÁS LARGA: its longest ones, the dictionary has many)
+          .slice(-24)
+          .map((w) => ({ word: w, guessed: answered.has(w) }))
+      : null;
+  // Many players: smaller cards, so they all fit beside the words
+  const cardsZoom = review ? (players.length > 8 ? 0.6 : players.length > 4 ? 0.66 : 0.8) : 1;
   const juntos = result.team === "juntos";
   const showPoints = list !== "juntos";
   const right = players.filter((p) => result.players[p.id]?.ok).length;
@@ -390,7 +425,8 @@ function Result() {
           {verdict}
         </span>
       )}
-      <div className="fiesta-result__cards">
+      <div className={review ? "fiesta-result__split" : "fiesta-result__whole"}>
+      <div className="fiesta-result__cards" style={{ zoom: cardsZoom }}>
         {players.map((p) => {
           const o = result.players[p.id];
           const label = o?.label ? (o.label.startsWith("fiesta.") ? t(o.label) : o.label) : null;
@@ -429,9 +465,20 @@ function Result() {
           );
         })}
       </div>
+      {review && (
+        <WordListDisplay
+          lastLevelWords={review}
+          columns={review.length > 12 ? 3 : 2}
+          title={t(board ? "fiesta.result.board" : "fiesta.result.couldHave")}
+        />
+      )}
+      </div>
     </div>
   );
 }
+
+/** Games whose result lists other words that would have done */
+const COULD_HAVE = new Set<FiestaGameId>(["sinLaE", "desorden", "masLarga"]);
 
 function Play() {
   const game = useFiestaStore((s) => s.game);
@@ -515,6 +562,7 @@ export default function FiestaTv() {
       </main>
       <footer className="fiesta-tv__foot">
         {phase === "play" && (long ? <RoundClock /> : <Fuse />)}
+        <TimeAlarm />
         <div className="fiesta-tv__foot-row">
           {phase === "roulette" && <GameProgress className="fiesta-progress--foot" />}
           {/* (the points screen lists everyone already: with many players

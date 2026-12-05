@@ -90,7 +90,7 @@ export default function ArcadeLost({
           <li className="babel-row babel-score__line babel-row--mult arcade-score__line">
             <span className="babel-score__label">
               <span>
-                {t("arcade.end.rachas")} <small>{t("arcade.end.rachasDetail", { x: fmtRacha(run.bestRacha) })}</small>
+                {t("arcade.end.rachas")} <small>{t("arcade.end.rachasDetail", { n: run.bestStreak, x: fmtRacha(run.bestRacha) })}</small>
               </span>
             </span>
             <b className="babel-score__points">+{fmtNum(tt.racha)}</b>

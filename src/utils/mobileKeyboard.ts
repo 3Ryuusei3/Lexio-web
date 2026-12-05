@@ -21,8 +21,12 @@ export const autoKeyboard = () => isInstalledPwa();
  * Android doesn't need it but it's harmless there.
  */
 let proxy: HTMLInputElement | null = null;
+/** The hidden input was focused inside a tap (iOS: the keyboard is up) */
+let byTap = false;
 
-export function primeMobileKeyboard() {
+/** Called inside a tap (a click handler): the keyboard comes up. `tap`
+ *  false: no tap behind it (Android may open it; iOS won't) */
+export function primeMobileKeyboard(tap: unknown = true) {
   if (
     typeof document === "undefined" ||
     !isMobileUserAgent() ||
@@ -49,8 +53,31 @@ export function primeMobileKeyboard() {
       pointerEvents: "none",
     });
     document.body.appendChild(proxy);
+    proxy.addEventListener("blur", () => {
+      byTap = false;
+    });
   }
+  // (focused already without a tap, the keyboard didn't come up: a focus
+  // on what has it does nothing, so it's taken again)
+  if (document.activeElement === proxy) proxy.blur();
   proxy.focus({ preventScroll: true });
+  byTap = tap !== false;
+}
+
+/** The keyboard is ready for the round: this phone's own tap opened it */
+export const keyboardPrimedByTap = () => byTap && !!proxy && document.activeElement === proxy;
+
+/** The keyboard kept up by the hidden input goes down (nothing to type) */
+export function releaseMobileKeyboard() {
+  if (proxy && document.activeElement === proxy) proxy.blur();
+}
+
+/** No tap to start from (a room's round started by someone else): Android
+ *  may open the keyboard anyway; iOS waits for a tap on the countdown */
+export function primeKeyboardWithoutTap() {
+  const el = document.activeElement;
+  if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA")) return;
+  primeMobileKeyboard(false);
 }
 
 /**

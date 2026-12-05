@@ -21,7 +21,15 @@ import {
   unlockedMechanics,
 } from "./eras";
 import useArcadeStore from "../../store/useArcadeStore";
-import { fmtRacha, nextRacha, qualityBonus, roundScore, speedPoints } from "./scoring";
+import {
+  fmtRacha,
+  nextRachaTier,
+  nextStreak,
+  qualityBonus,
+  rachaMultiplier,
+  roundScore,
+  speedPoints,
+} from "./scoring";
 import {
   ALL_ERA_RULES,
   CONFLICTS,
@@ -51,7 +59,9 @@ import {
   lexioOnWord,
   lightningPhase,
   nextLightningChange,
+  lightningSchedule,
   pickHint,
+  pickWordStarts,
 } from "./lexio";
 
 /** Deterministic random numbers */
@@ -219,14 +229,30 @@ describe("points", () => {
     expect([69, 70, 90, 100].map(qualityBonus)).toEqual([0, 25, 60, 150]);
   });
 
-  it("grows the streak with every level passed, up to ×2, and resets it on a life", () => {
-    // Passed: +0,05; 80 % or more: +0,1; perfect: +0,25
-    expect(nextRacha(1, 40)).toBe(1.05);
-    expect(nextRacha(1.3, 80)).toBe(1.4);
-    expect(nextRacha(1.1, 100, false, true)).toBe(1.35);
-    expect(nextRacha(1.95, 95)).toBe(2);
-    expect(nextRacha(1.5, 95, true)).toBe(1);
-    expect([1, 1.05, 1.3, 2].map(fmtRacha)).toEqual(["×1,0", "×1,05", "×1,3", "×2,0"]);
+  it("counts the levels in a row on time: +1, perfect +2, long word +1, late −1, a life to 0", () => {
+    const r = { passed: true, onTime: true, isPerfect: false, lifeUsed: false, longWord: false };
+    expect(nextStreak(4, r)).toEqual({ streak: 5, why: "onTime" });
+    expect(nextStreak(4, { ...r, isPerfect: true })).toEqual({ streak: 6, why: "perfect" });
+    expect(nextStreak(4, { ...r, longWord: true }).streak).toBe(6);
+    expect(nextStreak(4, { ...r, onTime: false })).toEqual({ streak: 3, why: "late" });
+    expect(nextStreak(0, { ...r, onTime: false }).streak).toBe(0);
+    // Late, but the long word: +1 all the same
+    expect(nextStreak(4, { ...r, onTime: false, longWord: true }).streak).toBe(5);
+    expect(nextStreak(7, { ...r, passed: false, lifeUsed: true })).toEqual({ streak: 0, why: "life" });
+    // Not passed, no life spent (the RED): as it was
+    expect(nextStreak(7, { ...r, passed: false })).toEqual({ streak: 7, why: "kept" });
+    // The era's rules
+    expect(nextStreak(4, r, { rachaFrozen: true })).toEqual({ streak: 4, why: "frozen" });
+    expect(nextStreak(4, { ...r, onTime: false }, { rachaFrozen: true }).streak).toBe(4);
+    expect(nextStreak(4, r, { rachaStepFactor: 2 }).streak).toBe(6);
+  });
+
+  it("multiplies by steps: 3 ×1,25, 6 ×1,5, 9 ×2", () => {
+    expect([0, 2, 3, 5, 6, 8, 9, 25].map(rachaMultiplier)).toEqual([1, 1, 1.25, 1.25, 1.5, 1.5, 2, 2]);
+    expect(nextRachaTier(0)).toEqual([3, 1.25]);
+    expect(nextRachaTier(7)).toEqual([9, 2]);
+    expect(nextRachaTier(9)).toBeNull();
+    expect([1, 1.25, 1.5, 2].map(fmtRacha)).toEqual(["×1,0", "×1,25", "×1,5", "×2,0"]);
   });
 });
 
@@ -235,18 +261,20 @@ describe("LEXIO bar", () => {
 
   it("charges with every word, more in combo and with the X tile", () => {
     let s = emptyLexio();
+    // A word: 1 per letter; in combo +15, +20, +25 (half for 4 letters);
+    // the X tile +12
     ({ state: s } = lexioOnWord(s, word(0)));
-    expect(s.charge).toBe(10);
+    expect(s.charge).toBe(5);
     ({ state: s } = lexioOnWord(s, word(3000)));
-    expect(s.charge).toBe(35);
+    expect(s.charge).toBe(25);
     ({ state: s } = lexioOnWord(s, word(6000, 4)));
-    expect(s.charge).toBe(53);
+    expect(s.charge).toBe(39);
     ({ state: s } = lexioOnWord(s, word(20000, 6, true)));
     expect(s.combo).toBe(1);
-    expect(s.charge).toBe(77);
+    expect(s.charge).toBe(57);
   });
 
-  it("fills at most twice, the second time costing more", () => {
+  it("fills once a level (SEGUNDA CARGA: twice, the second costing more)", () => {
     let s = emptyLexio();
     let fills = 0;
     let t = 0;
@@ -256,11 +284,12 @@ describe("LEXIO bar", () => {
       s = r.state;
       if (r.filled) fills++;
     }
+    expect(MAX_FILLS).toBe(1);
     expect(fills).toBe(MAX_FILLS);
     expect(barSize(16, 1)).toBeGreaterThan(barSize(16, 0));
-    expect(barSize(16, 0, 3)).toBe(Math.round(96 * 1.5));
-    expect(barSize(4, 0)).toBe(45);
-    expect(barSize(40, 0)).toBe(100);
+    expect(barSize(16, 0, 3)).toBe(Math.round(112 * 1.5));
+    expect(barSize(4, 0)).toBe(60);
+    expect(barSize(40, 0)).toBe(120);
   });
 
   it("doesn't charge during MODO LEXIO", () => {
@@ -268,9 +297,30 @@ describe("LEXIO bar", () => {
     expect(lexioOnWord(s, word(2000)).state.charge).toBe(0);
   });
 
-  it("MODO LEXIO gives more before the goal and multiplies more after it", () => {
-    expect(lexioMode(false)).toEqual({ multiplier: 2, ms: 6000, hints: 4 });
-    expect(lexioMode(true)).toEqual({ multiplier: 3, ms: 5000, hints: 4 });
+  it("MODO LEXIO: 10 s, ×2 before the goal and ×3 past it, two words' starts", () => {
+    expect(lexioMode(false)).toEqual({ multiplier: 2, ms: 10000, starts: 2 });
+    expect(lexioMode(true)).toEqual({ multiplier: 3, ms: 10000, starts: 2 });
+  });
+
+  it("shows how the shortest missing words start, without repeating letters", () => {
+    const missing = ["CANTARES", "ROSA", "TACO", "CARTONES"];
+    expect(pickWordStarts(missing, [], 2)).toEqual([
+      { word: "ROSA", index: 0 },
+      { word: "ROSA", index: 1 },
+      { word: "TACO", index: 0 },
+      { word: "TACO", index: 1 },
+    ]);
+    // ROSA's start already shown: the next ones; TACO's first letter is kept
+    const shown = [
+      { word: "ROSA", index: 0 },
+      { word: "ROSA", index: 1 },
+      { word: "TACO", index: 0 },
+    ];
+    expect(pickWordStarts(missing, shown, 2)).toEqual([
+      { word: "TACO", index: 1 },
+      { word: "CANTARES", index: 0 },
+      { word: "CANTARES", index: 1 },
+    ]);
   });
 });
 
@@ -285,21 +335,31 @@ describe("hints and lightning", () => {
     expect(pickHint([], [], r)).toBeNull();
   });
 
-  it("strikes every 15 s: warning, blackout, the letter", () => {
-    expect(lightningPhase(5000)).toBe("none");
-    expect(lightningPhase(14500)).toBe("warn");
-    expect(lightningPhase(15500)).toBe("blackout");
-    expect(lightningPhase(17000)).toBe("letter");
-    expect(lightningPhase(19000)).toBe("none");
-    expect(lightningPhase(29500)).toBe("warn");
+  it("strikes three times before the letters show (two if they show soon)", () => {
+    // 34 s until the reveal: three slots of 9 s from 4 s to 31 s
+    expect(lightningSchedule(34000)).toEqual([6500, 15500, 24500]);
+    expect(lightningSchedule(21000)).toHaveLength(2);
+    expect(lightningSchedule(9000)).toHaveLength(0);
+    // never close to the reveal: the last one is over 3 s before it
+    for (const reveal of [12000, 22000, 40000, 90000]) {
+      const last = lightningSchedule(reveal).at(-1)!;
+      expect(last + 4000).toBeLessThanOrEqual(reveal - 3000);
+    }
   });
 
-  it("knows when the lightning's phase changes next", () => {
-    expect(nextLightningChange(0)).toBe(14000);
-    expect(nextLightningChange(14200)).toBe(15000);
-    expect(nextLightningChange(15000)).toBe(16500);
-    expect(nextLightningChange(16500)).toBe(18500);
-    expect(nextLightningChange(18500)).toBe(29000);
+  it("warning, blackout, the letter; and when that changes", () => {
+    const s = [6500, 15500, 24500];
+    expect(lightningPhase(5000, s)).toBe("none");
+    expect(lightningPhase(7000, s)).toBe("warn");
+    expect(lightningPhase(8000, s)).toBe("blackout");
+    expect(lightningPhase(10000, s)).toBe("letter");
+    expect(lightningPhase(11000, s)).toBe("none");
+    expect(lightningPhase(30000, s)).toBe("none");
+    expect(nextLightningChange(0, s)).toBe(6500);
+    expect(nextLightningChange(7000, s)).toBe(7500);
+    expect(nextLightningChange(10000, s)).toBe(10500);
+    expect(nextLightningChange(10500, s)).toBe(15500);
+    expect(nextLightningChange(29000, s)).toBe(Infinity);
   });
 });
 
@@ -316,11 +376,19 @@ describe("run (settleRound)", () => {
   };
 
   it("adds the round, grows the streak and takes 1 s", () => {
-    const { run, outcome } = settleRound(newRun(), { ...base, level: 2 });
+    const { run, outcome } = settleRound(newRun(), { ...base, level: 2, onTime: true });
     // 100 letters + 20 level + 11 speed (10 of 90 s) + 25 quality
     expect(outcome.points.total).toBe(156);
     expect(run.score).toBe(156);
-    expect(run.racha).toBe(1.05);
+    expect(run.streak).toBe(1);
+    expect(outcome).toMatchObject({ streakBefore: 0, streakAfter: 1, streakWhy: "onTime" });
+    // The multiplier comes at 3 in a row, and counts from the next level
+    let r3 = { ...run, streak: 2 };
+    const third = settleRound(r3, { ...base, level: 3, onTime: true });
+    r3 = third.run;
+    expect(r3).toMatchObject({ streak: 3, racha: 1.25, bestStreak: 3 });
+    expect(third.outcome.points.racha).toBe(1);
+    expect(settleRound(r3, { ...base, level: 4, onTime: true }).outcome.points.racha).toBe(1.25);
     expect(outcome.seconds).toBe(-1);
     expect(outcome.eraEnd).toBeNull();
   });
@@ -353,12 +421,13 @@ describe("run (settleRound)", () => {
   });
 
   it("fails with a life: repeats, streak back to ×1", () => {
-    const run = { ...newRun(), lives: 1, racha: 1.5 };
+    const run = { ...newRun(), lives: 1, streak: 7, racha: 1.5 };
     const { run: after, outcome } = settleRound(run, { ...base, level: 17, passed: false, completionPct: 20 });
     expect(outcome.repeat).toBe(true);
     expect(outcome.gameOver).toBe(false);
     expect(after.lives).toBe(0);
     expect(after.racha).toBe(1);
+    expect(after.streak).toBe(0);
     expect(after.era.lifeUsed).toBe(true);
     // Letters still count (×1,5), nothing for passing
     expect(outcome.points.total).toBe(150);
@@ -461,10 +530,17 @@ describe("era rules", () => {
     expect(eraEffectsFor(2, solo(1))).toMatchObject({ comboWindowMs: 8000, maxAutoHints: 0 });
     expect(eraEffectsFor(3, solo(1))).toMatchObject({ xDouble: true, barFactor: 1.5 });
     expect(eraEffectsFor(4, solo(1))).toMatchObject({ goalDelta: -5, rachaFrozen: true });
-    expect(eraEffectsFor(5, solo(1))).toMatchObject({ safetyNet: true, roundLoss: 3 });
+    expect(eraEffectsFor(5, solo(1))).toMatchObject({ safetyNet: true, roundLoss: 2 });
+    expect(eraEffectsFor(1, solo(1)).startHints).toBe(4);
+    // The infinite era: rounds take 2 s (3 with RELOJ VORAZ)
+    for (let era = 6; era < 30; era++) {
+      const e = eraEffectsFor(era, solo(5));
+      const greedy = eraRulesFor(era, solo(5)).bad.includes("greedyClock");
+      expect(e.roundLoss).toBe(greedy ? 3 : 2);
+    }
     expect(eraEffectsFor(1, room(1))).toMatchObject({ extraSeconds: 8, maxAutoHints: MAX_AUTO_HINTS });
-    expect(eraEffects({ good: ["thirdFill"], bad: ["highThreshold", "stubborn"] })).toMatchObject({
-      maxFills: 3,
+    expect(eraEffects({ good: ["secondFill"], bad: ["highThreshold", "stubborn"] })).toMatchObject({
+      maxFills: 2,
       thresholdExtra: 12,
       noReveal: true,
     });
@@ -512,7 +588,7 @@ describe("era rules", () => {
     // 7 s apart: a combo with 8 s, not with 5
     expect(s.combo).toBeGreaterThan(1);
     expect(lexioOnWord({ ...emptyLexio(), lastWordAt: 0, combo: 1 }, word(7000)).state.combo).toBe(1);
-    expect(lexioMode(false, 2).ms).toBe(12000);
+    expect(lexioMode(false, 2).ms).toBe(20000);
   });
 });
 
@@ -530,33 +606,41 @@ describe("run with the era's rules", () => {
   const fx = (over: Partial<EraEffects>): EraEffects => ({ ...NO_ERA_EFFECTS, ...over });
 
   it("RED: the era's first failed level again, no life spent, the streak stays; the second, as always", () => {
-    const run = { ...newRun(), lives: 1, racha: 1.4 };
+    const run = { ...newRun(), lives: 1, streak: 6, racha: 1.5 };
     const effects = fx({ safetyNet: true });
     const first = settleRound(run, { ...base, level: 13, passed: false, completionPct: 20, effects });
     expect(first.outcome).toMatchObject({ repeat: true, netUsed: true, gameOver: false });
-    expect(first.run).toMatchObject({ lives: 1, racha: 1.4, livesUsed: 0 });
+    expect(first.run).toMatchObject({ lives: 1, streak: 6, racha: 1.5, livesUsed: 0 });
     expect(first.run.era.netUsed).toBe(true);
     expect(first.run.era.lifeUsed).toBe(false);
     expect(first.outcome.eraEnd).toBeNull();
     // Again in the same era: the life now
     const second = settleRound(first.run, { ...base, level: 13, passed: false, completionPct: 20, effects });
     expect(second.outcome).toMatchObject({ repeat: true, netUsed: false });
-    expect(second.run).toMatchObject({ lives: 0, racha: 1 });
+    expect(second.run).toMatchObject({ lives: 0, streak: 0, racha: 1 });
     // And without lives, the end
     const third = settleRound(second.run, { ...base, level: 13, passed: false, effects });
     expect(third.outcome.gameOver).toBe(true);
   });
 
-  it("RACHA CONGELADA keeps the streak; a life spent still takes it to ×1", () => {
+  it("the long word counts on thresholds only", () => {
+    const run = { ...newRun(), streak: 2 };
+    expect(settleRound(run, { ...base, level: 6, onTime: true, longWord: true }).run.streak).toBe(4);
+    expect(settleRound(run, { ...base, level: 5, onTime: true, longWord: true }).run.streak).toBe(3);
+    expect(settleRound(run, { ...base, level: 6, onTime: true, longWord: true }).outcome.longWord).toBe(true);
+  });
+
+  it("RACHA CONGELADA keeps the streak; a life spent still takes it to 0", () => {
     const effects = fx({ rachaFrozen: true });
-    const run = { ...newRun(), racha: 1.3, lives: 1 };
-    expect(settleRound(run, { ...base, level: 10, completionPct: 95, effects }).run.racha).toBe(1.3);
-    expect(settleRound(run, { ...base, level: 10, passed: false, effects }).run.racha).toBe(1);
+    const run = { ...newRun(), streak: 4, racha: 1.25, lives: 1 };
+    expect(settleRound(run, { ...base, level: 10, onTime: true, effects }).run.streak).toBe(4);
+    expect(settleRound(run, { ...base, level: 10, onTime: false, effects }).run.streak).toBe(4);
+    expect(settleRound(run, { ...base, level: 10, passed: false, effects }).run.streak).toBe(0);
   });
 
   it("VIENTO A FAVOR doubles the streak's step", () => {
-    const run = { ...newRun(), racha: 1 };
-    expect(settleRound(run, { ...base, level: 7, completionPct: 85, effects: fx({ rachaStepFactor: 2 }) }).run.racha).toBe(1.2);
+    const run = newRun();
+    expect(settleRound(run, { ...base, level: 7, onTime: true, effects: fx({ rachaStepFactor: 2 }) }).run.streak).toBe(2);
   });
 
   it("RELOJ VORAZ takes 3 s, PERFECTO PREMIADO gives 3", () => {

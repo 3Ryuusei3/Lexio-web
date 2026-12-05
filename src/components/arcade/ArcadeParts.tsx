@@ -54,7 +54,8 @@ export function ArcadeTopPills() {
         <HeartIcon /> {run.lives}
       </span>
       <span className="babel-purse__coins arcade-purse__racha" title={t("arcade.statRacha")}>
-        {!isMobile && t("arcade.rachaShort")} {fmtRacha(run.racha)}
+        {!isMobile && t("arcade.rachaShort")} {run.streak}
+        {run.racha > 1 && <small> {fmtRacha(run.racha)}</small>}
       </span>
     </div>
   );
@@ -149,7 +150,12 @@ export function ArcadeStats({ points, pointsLabel }: { points: number; pointsLab
         size="sm"
       />
       <StatBox accent="green" label={t("arcade.statLives")} value={run.lives} size="sm" icon={<HeartIcon />} />
-      <StatBox accent="pink" label={t("arcade.statRacha")} value={fmtRacha(run.racha)} size="sm" />
+      <StatBox
+        accent="pink"
+        label={run.racha > 1 ? `${t("arcade.statRacha")} ${fmtRacha(run.racha)}` : t("arcade.statRacha")}
+        value={run.streak}
+        size="sm"
+      />
     </div>
   );
 }

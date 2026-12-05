@@ -107,9 +107,11 @@ export default function GameStart() {
   // Installed app: the phone's camera app would open the QR link in the
   // browser, outside the app, so we offer an in-app scanner instead
   const [canScanQr] = useState(isInstalledPwa);
+  // (FIESTA is only played in a room: coming back from one with "solo"
+  // remembered showed solo's difficulties, which it doesn't have)
   const startMode: StartMode = joinMode
     ? "join"
-    : players === "multi"
+    : players === "multi" || ROOM_ONLY.includes(gameMode)
       ? "multi"
       : "single";
 
@@ -235,7 +237,7 @@ export default function GameStart() {
       return;
     }
 
-    if (players === "single") {
+    if (players === "single" && !ROOM_ONLY.includes(gameMode)) {
       // Same tap opens the keyboard on iOS (see primeMobileKeyboard)
       primeMobileKeyboard();
       // A new game from level 1 (also after leaving one halfway)
@@ -270,6 +272,7 @@ export default function GameStart() {
       );
 
       if (!result.error && result.data) {
+        if (players !== "multi") setPlayers("multi");
         setRole("host");
         setRoomId(result.data.roomId);
         setPlayerId(result.data.playerId);

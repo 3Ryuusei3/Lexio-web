@@ -16,6 +16,8 @@ import { resetFiesta } from "../../modes/fiesta/controller";
 import { Burst, PlayerTile, PodiumBlocks, placeOf, useMe } from "./parts";
 import { CountUp } from "./FiestaScore";
 import TvFrame from "./TvFrame";
+import FitText from "../../atoms/FitText";
+import { leaveToHome } from "../../utils/leaveToHome";
 
 /** Host: a new FIESTA room for the same group (the phones follow it, as in
  *  the other modes' rematch) */
@@ -156,7 +158,7 @@ function PodiumTabs({ awards }: { awards: React.ReactNode }) {
                 <div key={p.id} className={`player-row ${place <= 3 ? `player-row--p${place}` : ""}`}>
                   <h5>{place}.º</h5>
                   <PlayerTile player={p} />
-                  <h5 className="fiesta-podium__name">{p.name}</h5>
+                  <h5 className="fiesta-podium__name"><FitText>{p.name}</FitText></h5>
                   <h5>{scores[p.id] ?? 0}</h5>
                 </div>
               );
@@ -178,7 +180,7 @@ function PodiumTabs({ awards }: { awards: React.ReactNode }) {
                   <div key={p.id} className="fiesta-stats__row">
                     <span className="fiesta-stats__who">
                       <PlayerTile player={p} />
-                      <span className="fiesta-name">{p.name}</span>
+                      <FitText className="fiesta-name">{p.name}</FitText>
                     </span>
                     <span>{st ? `${st.right} / ${st.answered}` : "–"}</span>
                     <span>{st?.fastMs != null ? `${(st.fastMs / 1000).toFixed(1).replace(".", ",")} S` : "–"}</span>
@@ -204,6 +206,7 @@ export default function FiestaPodium({ tv = false }: { tv?: boolean }) {
   const me = useMe();
   const team = list === "juntos";
   const again = useAnotherParty();
+  const navigate = useNavigate();
 
   // Together: one score, the group's (everyone's added up)
   const group = Object.values(scores).reduce((a, b) => a + b, 0);
@@ -243,6 +246,12 @@ export default function FiestaPodium({ tv = false }: { tv?: boolean }) {
           <Summary compact />
           <p className="fiesta-phone__hint">{t("fiesta.podium.waitHost")}</p>
         </main>
+        {/* The party is over: out of the room (no need to ask) */}
+        <div className="fiesta-phone__bottom fiesta-phone__exit">
+          <button type="button" className="btn btn--ghost" onClick={() => leaveToHome(navigate)}>
+            {t("fiesta.podium.leave")}
+          </button>
+        </div>
       </div>
     );
   }
@@ -268,7 +277,7 @@ export default function FiestaPodium({ tv = false }: { tv?: boolean }) {
           <h2 className="babel-panel__label">{label}</h2>
           <span className="fiesta-award__who">
             <PlayerTile player={who} />
-            <span className="fiesta-name">{who.name}</span>
+            <FitText className="fiesta-name">{who.name}</FitText>
           </span>
           {value && <small>{value}</small>}
         </section>

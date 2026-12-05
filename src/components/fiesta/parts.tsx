@@ -10,6 +10,7 @@ import type Mechanics from "../../types/Mechanics";
 import type Word from "../../types/Word";
 import useGameStore from "../../store/useGameStore";
 import type { FiestaPlayer, PlayerOutcome } from "../../modes/fiesta/types";
+import FitText from "../../atoms/FitText";
 
 /** Player colours: the app's accents, in order of arrival */
 const PLAYER_COLORS = [
@@ -211,7 +212,7 @@ export function PodiumBlocks({
         p ? (
           <div key={p.id} className={`fiesta-podium__col fiesta-podium__col--${Math.min(3, placeOf(ranking, scores, p.id))}`}>
             <PlayerTile player={p} />
-            <h5>{p.name}</h5>
+            <h5><FitText>{p.name}</FitText></h5>
             <span className="btn btn--deco btn--xs">{(scores[p.id] ?? 0).toLocaleString("es-ES")}</span>
             <div className="fiesta-podium__block">{placeOf(ranking, scores, p.id)}</div>
           </div>
@@ -240,6 +241,25 @@ export function PhaseCountdown({ label }: { label?: string }) {
         <small>S</small>
       </strong>
     </div>
+  );
+}
+
+/** While playing, the last seconds: the screen's edges glow red with each
+ *  one (harder in the last 3), like the normal board. Short games: only
+ *  their last third or so */
+export function TimeAlarm() {
+  const { left } = usePhaseClock(200);
+  const phase = useFiestaStore((s) => s.phase);
+  const phaseMs = useFiestaStore((s) => s.phaseMs);
+  const secs = Math.ceil(left / 1000);
+  const from = Math.min(10, Math.ceil((phaseMs / 1000) * 0.35));
+  if (phase !== "play" || secs <= 0 || secs > from) return null;
+  return (
+    <div
+      className={`time-alarm time-alarm--${secs <= 3 ? "last" : "soon"}`}
+      key={secs}
+      aria-hidden="true"
+    />
   );
 }
 
@@ -359,9 +379,12 @@ function FiestaBoardView({
   letters,
   tiles,
   size,
+  reveal = false,
   className = "",
 }: {
   board: string[];
+  /** After the game: the words nobody found show too (in another look) */
+  reveal?: boolean;
   found: Record<string, number> | string[];
   letters?: string[];
   /** Instead of `letters` (tiles with their own looks) */
@@ -388,7 +411,14 @@ function FiestaBoardView({
   return (
     <div className={`fiesta-lexio ${size ? `fiesta-lexio--${size}` : ""} ${className}`}>
       {(tiles || letters) && <div className="fiesta-lexio__letters">{tiles ?? <Tiles letters={letters!} />}</div>}
-      <WordList words={words} playerName="" percentage={0} gameMechanics={NO_MECHANICS} SHOW_LETTERS_PERCENTAGE={100} />
+      <WordList
+        words={words}
+        playerName=""
+        percentage={0}
+        gameMechanics={NO_MECHANICS}
+        SHOW_LETTERS_PERCENTAGE={100}
+        revealedWords={reveal ? board : undefined}
+      />
     </div>
   );
 }
@@ -485,6 +515,7 @@ const GAME_COLORS: Record<string, string> = {
   mentira: "var(--clr-lose-dim)",
   compartir: "var(--clr-accent-terciary)",
   pesca: "var(--clr-win)",
+  ahorcado: "var(--clr-lose)",
 };
 export const gameColor = (game: string) => GAME_COLORS[game] ?? "var(--clr-accent-primary)";
 

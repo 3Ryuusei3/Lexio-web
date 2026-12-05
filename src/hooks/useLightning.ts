@@ -1,35 +1,39 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import {
   lightningPhase,
+  lightningSchedule,
   nextLightningChange,
   type LightningPhase,
 } from "../modes/arcade/lexio";
 
 /**
- * RELÁMPAGO: where the lightning is in its cycle (every 15 s it warns, the
- * word list goes dark, then the cells of its letter). Counted from the
- * round's start; re-renders only when the phase changes.
+ * RELÁMPAGO: where the lightning is (three strikes before the letters show,
+ * see lightningSchedule). Counted from the round's start; re-renders only
+ * when the phase changes.
  */
 export default function useLightning(
   enabled: boolean,
   startedAt: number,
+  /** ms from the round's start until the letters show */
+  revealMs: number,
 ): LightningPhase {
   const [phase, setPhase] = useState<LightningPhase>("none");
+  const starts = useMemo(() => lightningSchedule(revealMs), [revealMs]);
   useEffect(() => {
-    if (!enabled) {
+    if (!enabled || starts.length === 0) {
       setPhase("none");
       return;
     }
-    let id: ReturnType<typeof setTimeout>;
+    let id: ReturnType<typeof setTimeout> | undefined;
     const tick = () => {
       const elapsed = Date.now() - startedAt;
-      setPhase(elapsed < 0 ? "none" : lightningPhase(elapsed));
-      const next = elapsed < 0 ? 0 : nextLightningChange(elapsed);
-      id = setTimeout(tick, Math.max(16, next - elapsed));
+      setPhase(elapsed < 0 ? "none" : lightningPhase(elapsed, starts));
+      const next = nextLightningChange(Math.max(0, elapsed), starts);
+      if (next !== Infinity) id = setTimeout(tick, Math.max(16, next - elapsed));
     };
     tick();
     return () => clearTimeout(id);
-  }, [enabled, startedAt]);
+  }, [enabled, startedAt, starts]);
   return phase;
 }

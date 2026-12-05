@@ -12,7 +12,7 @@
 import type { FiestaRunState, FiestaStats, FiestaTally } from "../../store/useFiestaStore";
 import type { GameContext, PlayState } from "./games";
 import { GAMES } from "./registry";
-import { buildPlan, gamesFor, speedAt, startsFaster, teamFor } from "./plan";
+import { buildPlan, gamesFor, speedAt, startsFaster, teamFor, type PlayedCounts } from "./plan";
 import { isComeback, roundMultiplier, scoreParts, teamBonus, teamLevel } from "./scoring";
 import type { FiestaAction, FiestaCount, FiestaGameId, FiestaList, FiestaPlayer, PlayedGame } from "./types";
 import { pick, type Rng } from "./words";
@@ -71,10 +71,10 @@ function withRound(s: S, game: FiestaGameId, ctx: EngineCtx): S | null {
 
 export function startParty(
   s: S,
-  opts: { list: FiestaList; count: FiestaCount; players: FiestaPlayer[] },
+  opts: { list: FiestaList; count: FiestaCount; players: FiestaPlayer[]; played?: PlayedCounts },
   ctx: EngineCtx,
 ): S {
-  const plan = buildPlan(opts.count, opts.list, ctx.rng);
+  const plan = buildPlan(opts.count, opts.list, ctx.rng, opts.played);
   const scores: Record<number, number> = {};
   const stats: Record<number, FiestaStats> = {};
   const streaks: Record<number, number> = {};
@@ -119,7 +119,8 @@ export function goToGame(s: S, index: number, ctx: EngineCtx): S {
   });
 }
 
-/** After the roulette: the game's rules (first time) or its command */
+/** After the roulette: the game's rules (every time: a reminder never
+ *  hurts, and whoever joined later sees them too), then its command */
 function startGame(s: S, ctx: EngineCtx): S {
   const game = s.roulette!.pick;
   const next = withRound(s, game, ctx);
@@ -132,10 +133,10 @@ function startGame(s: S, ctx: EngineCtx): S {
     ready: [],
     tally: freshTally(),
   };
-  if (!s.seen.includes(game)) {
-    return held(next, "explain", ctx.now, { ...base, seen: [...s.seen, game] });
-  }
-  return timed(next, "order", ORDER_MS, ctx.now, base);
+  return held(next, "explain", ctx.now, {
+    ...base,
+    seen: s.seen.includes(game) ? s.seen : [...s.seen, game],
+  });
 }
 
 function startPlay(s: S, ctx: EngineCtx): S {

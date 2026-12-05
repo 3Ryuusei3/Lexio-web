@@ -43,7 +43,8 @@ export type BabelAction =
   | { type: "leaveShop" }
   | { type: "pick"; cardId: string }
   | { type: "chooseBoss"; bossId: string }
-  | { type: "path"; elite: boolean };
+  | { type: "path"; elite: boolean }
+  | { type: "pathVote"; elite: boolean | null };
 
 interface ActionMessage {
   from: number;

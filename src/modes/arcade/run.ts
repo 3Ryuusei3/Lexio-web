@@ -12,7 +12,14 @@ import {
   secondsAfterRound,
 } from "./eras";
 import type { MechanicKey } from "../types";
-import { eraPoints, nextRacha, roundScore, type RoundScore } from "./scoring";
+import {
+  eraPoints,
+  nextStreak,
+  rachaMultiplier,
+  roundScore,
+  type RoundScore,
+  type StreakWhy,
+} from "./scoring";
 import { NO_ERA_EFFECTS, type EraEffects } from "./eraRules";
 
 /** One round of the era (the era's end breaks them down) */
@@ -24,6 +31,8 @@ export interface EraRound {
   /** Where its points came from (with the streak applied) */
   score: RoundScore;
   rachaAfter: number;
+  /** Levels in a row on time, after it */
+  streakAfter: number;
   /** Failed, but the era's RED let it be played again */
   net?: boolean;
 }
@@ -68,11 +77,15 @@ const NO_TOTALS: RunTotals = {
 export interface ArcadeRun {
   score: number;
   totals: RunTotals;
+  /** Levels in a row on time (see ./scoring) */
+  streak: number;
+  /** Its multiplier (rachaMultiplier(streak)) */
   racha: number;
   lives: number;
   era: EraStats;
   /** Best streak of the game (details of the saved score) */
   bestRacha: number;
+  bestStreak: number;
   livesUsed: number;
   /** The order this game meets the challenges in */
   order: MechanicKey[];
@@ -91,6 +104,10 @@ export interface RoundResultInput {
   isPerfect: boolean;
   /** Seconds the round started with */
   gameTime: number;
+  /** The goal was reached with half the time left or more (the streak) */
+  onTime?: boolean;
+  /** The threshold's long word was found (the streak +1) */
+  longWord?: boolean;
   /** The round's goal in points (the screens show what was missing) */
   goalPoints?: number;
   /** Words found (the screens show it) */
@@ -124,6 +141,11 @@ export interface RoundOutcome {
   /** Racha before (applied to this round) and after */
   rachaBefore: number;
   rachaAfter: number;
+  /** Levels in a row on time, before and after, and why it moved */
+  streakBefore: number;
+  streakAfter: number;
+  streakWhy: StreakWhy;
+  longWord: boolean;
   eraEnd: EraEnd | null;
   /** Seconds of the round itself (negative: taken away) */
   roundSeconds: number;
@@ -155,10 +177,12 @@ const NEW_ERA: EraStats = {
 export const newRun = (rand: () => number = Math.random): ArcadeRun => ({
   score: 0,
   totals: { ...NO_TOTALS },
+  streak: 0,
   racha: 1,
   lives: 0,
   era: { ...NEW_ERA },
   bestRacha: 1,
+  bestStreak: 0,
   livesUsed: 0,
   order: newChallengeOrder(rand),
   ruleSeed: Math.floor(rand() * 2147483647),
@@ -204,11 +228,22 @@ export function settleRound(
     rounds: run.era.rounds,
   };
   let lives = failedWithLife ? run.lives - 1 : run.lives;
-  // RED and RACHA CONGELADA keep it as it was; a life spent, back to ×1
-  const racha =
-    gameOver || netSaves || (fx.rachaFrozen && !failedWithLife)
-      ? run.racha
-      : nextRacha(run.racha, r.completionPct, failedWithLife, r.isPerfect, fx.rachaStepFactor);
+  // The streak: on time +1, perfect +2, the long word +1, late −1; a life
+  // spent back to 0; the RED and RACHA CONGELADA keep it
+  const longWord = r.passed && threshold && !!r.longWord;
+  const next = nextStreak(
+    run.streak,
+    {
+      passed: r.passed,
+      onTime: !!r.onTime,
+      isPerfect: r.isPerfect,
+      lifeUsed: failedWithLife,
+      longWord,
+    },
+    fx,
+  );
+  const streak = next.streak;
+  const racha = rachaMultiplier(streak);
   era.rounds = [
     ...run.era.rounds,
     {
@@ -218,6 +253,7 @@ export function settleRound(
       completionPct: r.completionPct,
       score: points,
       rachaAfter: racha,
+      streakAfter: streak,
       ...(netSaves ? { net: true } : {}),
     },
   ];
@@ -263,10 +299,12 @@ export function settleRound(
     run: {
       score: run.score + gained,
       totals,
+      streak,
       racha,
       lives,
       era: nextEra,
       bestRacha: Math.max(run.bestRacha, racha),
+      bestStreak: Math.max(run.bestStreak, streak),
       livesUsed: run.livesUsed + (failedWithLife ? 1 : 0),
       order: run.order,
       ruleSeed: run.ruleSeed,
@@ -281,6 +319,10 @@ export function settleRound(
       points,
       rachaBefore: run.racha,
       rachaAfter: racha,
+      streakBefore: run.streak,
+      streakAfter: streak,
+      streakWhy: next.why,
+      longWord,
       eraEnd,
       roundSeconds,
       seconds: roundSeconds + (eraEnd?.seconds ?? 0),

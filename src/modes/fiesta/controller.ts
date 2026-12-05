@@ -10,7 +10,10 @@ import { finishRoundToLost, withRetry } from "../../services/multiplayer";
 import { roomRealtime } from "../../realtime/roomRealtime";
 import { act, addPlayers, advance, startParty, tick, type EngineCtx } from "./engine";
 import { setFiestaActionHandler } from "./room";
-import type { FiestaAction, FiestaPlayer } from "./types";
+import type { PlayedCounts } from "./plan";
+import { GAMES } from "./registry";
+import { setScoringLanguage } from "./games2";
+import type { FiestaAction, FiestaGameId, FiestaPlayer } from "./types";
 
 const TICK_MS = 120;
 
@@ -27,6 +30,7 @@ const listsFor = (language: string): WordListKey[] =>
 /** The dictionaries the games need (the room's language) */
 async function loadWords(): Promise<EngineCtx["words"]> {
   const language = i18n.language === "en" ? "en" : "es";
+  setScoringLanguage(language);
   const keys = listsFor(language);
   const lists = await Promise.all(keys.map((k) => loadWordList(k)));
   const easy = lists[0];
@@ -65,6 +69,30 @@ function handleAction(from: number, action: FiestaAction) {
   apply(act(useFiestaStore.getState(), from, action, ctx()));
 }
 
+/** Games this main screen has played in earlier parties (the next party
+ *  starts with the ones played least) */
+const PLAYED_KEY = "lexio-fiesta-played";
+function readPlayed(): PlayedCounts {
+  try {
+    return JSON.parse(localStorage.getItem(PLAYED_KEY) ?? "{}") as PlayedCounts;
+  } catch {
+    return {};
+  }
+}
+function savePlayed(plan: FiestaGameId[]) {
+  const played = readPlayed();
+  for (const g of plan) played[g] = (played[g] ?? 0) + 1;
+  // Only how they compare matters: keep the numbers small
+  const all = Object.keys(GAMES) as FiestaGameId[];
+  const least = Math.min(...all.map((g) => played[g] ?? 0));
+  if (least > 0) for (const g of all) played[g] = (played[g] ?? 0) - least;
+  try {
+    localStorage.setItem(PLAYED_KEY, JSON.stringify(played));
+  } catch {
+    /* private mode */
+  }
+}
+
 /** Host: starts the party with the players in the room */
 export async function startFiesta(players: FiestaPlayer[]) {
   const s = useFiestaStore.getState();
@@ -74,7 +102,14 @@ export async function startFiesta(players: FiestaPlayer[]) {
   setFiestaActionHandler(handleAction);
   // The first ones in, up to the room's size (the rest only watch)
   const inParty = players.slice(0, s.maxPlayers);
-  apply(startParty(useFiestaStore.getState(), { list: s.list, count: s.count, players: inParty }, ctx()));
+  apply(
+    startParty(
+      useFiestaStore.getState(),
+      { list: s.list, count: s.count, players: inParty, played: readPlayed() },
+      ctx(),
+    ),
+  );
+  savePlayed(useFiestaStore.getState().plan);
   stopClock();
   clock = setInterval(() => apply(tick(useFiestaStore.getState(), ctx())), TICK_MS);
 }
@@ -111,10 +146,20 @@ export function advanceFiesta() {
   apply(advance(useFiestaStore.getState(), ctx()));
 }
 
-/** Host: people who joined mid-party */
+/** Host: people who joined mid-party, and those taken out of the room (or
+ *  who left it): out of the party too (their points stay in the summary) */
 export function syncPlayers(players: FiestaPlayer[]) {
-  const s = useFiestaStore.getState();
+  let s = useFiestaStore.getState();
   if (s.phase === "idle" || s.phase === "podium") return;
+  const inRoom = new Set(players.map((p) => p.id));
+  if (players.length > 0 && s.players.some((p) => !inRoom.has(p.id))) {
+    const left = s.players.filter((p) => inRoom.has(p.id));
+    useFiestaStore.getState().patch({
+      players: left,
+      captain: s.captain !== null && inRoom.has(s.captain) ? s.captain : (left[0]?.id ?? null),
+    });
+    s = useFiestaStore.getState();
+  }
   const known = new Set(s.players.map((p) => p.id));
   const room = Math.max(0, s.maxPlayers - s.players.length);
   apply(addPlayers(s, players.filter((p) => !known.has(p.id)).slice(0, room)));

@@ -3,12 +3,12 @@
  * keeps for the device keyboard (same pieces as the game screen). Enter
  * sends; the host's verdict on the last word shows under it.
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import KeyboardReserve from "../../atoms/KeyboardReserve";
 import useMobileLayout from "../../hooks/useMobileLayout";
-import { focusInputWithoutScroll } from "../../utils/mobileKeyboard";
+import { focusInputWithoutScroll, primeMobileKeyboard } from "../../utils/mobileKeyboard";
 import { cleanWord, type Attempt } from "../../modes/fiesta/games2";
 import useFiestaStore from "../../store/useFiestaStore";
 
@@ -27,6 +27,7 @@ export default function WordEntry({ send, meId, disabled = false, banned, placeh
   const inputRef = useRef<HTMLInputElement>(null);
   const [value, setValue] = useState("");
   const [local, setLocal] = useState<string | null>(null);
+  const game = useFiestaStore((s) => s.game);
   const last = useFiestaStore(
     (s) => ((s.play.x as { last?: Record<number, Attempt> } | undefined)?.last ?? {})[meId],
   );
@@ -35,6 +36,17 @@ export default function WordEntry({ send, meId, disabled = false, banned, placeh
   useEffect(() => {
     if (!disabled) inputRef.current?.focus({ preventScroll: true });
   }, [disabled]);
+  // …and between rounds of the same game: the hidden input holds it (the
+  // focus moves while the input is still there, so iOS keeps it up) until
+  // the next round's input takes it again
+  useLayoutEffect(() => {
+    const input = inputRef.current;
+    return () => {
+      const s = useFiestaStore.getState();
+      const another = s.roundNo < s.rounds && (s.phase === "result" || s.phase === "play");
+      if (input && document.activeElement === input && another) primeMobileKeyboard();
+    };
+  }, []);
 
   const submit = () => {
     const word = cleanWord(value);
@@ -56,7 +68,11 @@ export default function WordEntry({ send, meId, disabled = false, banned, placeh
           ok: last.ok,
           text: last.ok
             ? t("fiesta.refuse.ok", { word: last.word })
-            : t(`fiesta.refuse.${last.reason ?? "notWord"}`, { word: last.word, letter: banned ?? "" }),
+            : // (a game may say it its own way: AHORCADO's turn isn't a potato)
+              t([`fiesta.games.${game}.refuse.${last.reason ?? "notWord"}`, `fiesta.refuse.${last.reason ?? "notWord"}`], {
+                word: last.word,
+                letter: banned ?? "",
+              }),
         }
       : null;
 

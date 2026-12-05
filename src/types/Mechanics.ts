@@ -5,7 +5,7 @@ interface Mechanics {
   first: boolean;
   still: boolean;
   mirrored: boolean;
-  /** INFINITO arcade: every 15 s the word list goes dark */
+  /** RELÁMPAGO: three times before the letters show, the word list goes dark */
   lightning?: boolean;
 }
 

@@ -32,6 +32,8 @@ import { seededRng, shuffle } from "../../modes/fiesta/words";
 import type { PhoneProps } from "./games";
 import { FiestaBoard, Flash, PlayerTile, Tiles, useNow, usePhaseClock } from "./parts";
 import WordEntry from "./WordEntry";
+import FitText from "../../atoms/FitText";
+import { SHUFFLE_INTERVAL } from "../../constant";
 
 /** ms since the game (or round) started */
 export function useElapsed(ms = 200) {
@@ -281,7 +283,7 @@ function MasLargaTv({ round }: { round: MasLargaRound }) {
         {ranked.map((p, i) => (
           <div key={p.id} className={`player-row ${["player-row--p1", "player-row--p2", "player-row--p3"][i] ?? ""}`}>
             <PlayerTile player={p} />
-            <h5 className="fiesta-longest__name">{p.name}</h5>
+            <h5 className="fiesta-longest__name"><FitText>{p.name}</FitText></h5>
             {/* Only its tiles: the word is a secret until the end */}
             <div className="fiesta-longest__word">{best[p.id] ? <BlankTiles n={best[p.id].word.length} /> : null}</div>
             {done[p.id] !== undefined ? (
@@ -474,7 +476,8 @@ function CompartirPhone({ round, meId, send }: PhoneProps<CompartirRound>) {
   const myBoard = round.boardBy[meId];
   const myLetters = round.lettersBy[meId];
   const found = new Set(x?.words ?? []);
-  const now = useNow(1500);
+  // Shuffled like a normal board (every 10 s), not every moment
+  const now = useNow(SHUFFLE_INTERVAL);
   return (
     <>
       {/* Who types sees nothing but what they type (and how the last one went) */}
@@ -494,7 +497,7 @@ function CompartirPhone({ round, meId, send }: PhoneProps<CompartirRound>) {
       {myLetters && (
         <section className="babel-panel babel-panel--pink fiesta-phone__card">
           <h2 className="babel-panel__label">{t("fiesta.games.compartir.role.letters")}</h2>
-          <Tiles letters={shuffle(myLetters.map((i) => round.letters[i]), seededRng(Math.floor(now / 1500)))} />
+          <Tiles letters={shuffle(myLetters.map((i) => round.letters[i]), seededRng(Math.floor(now / SHUFFLE_INTERVAL)))} />
           <small>{t("fiesta.games.compartir.shuffle")}</small>
         </section>
       )}

@@ -2212,10 +2212,7 @@ html:not(.mobile) .fiesta-tv .fiesta-correcta__board {
   .fiesta-phone__name {
     flex: 1;
     min-width: 0;
-    overflow: hidden;
     font-size: 0.875rem;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 }
 .fiesta-phone__title {
@@ -3596,16 +3593,15 @@ html:not(.mobile) .fiesta-phone .fiesta-phone__body {
   min-height: 0;
 }
 
-// Phones and narrow windows: the box fills the screen to the bottom (it
-// stopped 9rem short, room for a logo that isn't there while playing), and
-// grows past it only when its content needs it
+// Phones and narrow windows: the box is the screen, to the bottom (it
+// stopped 9rem short, room for a logo that isn't there while playing); its
+// body scrolls inside when its content needs it (see the end of the file)
 .mobile main:has(> .container > .game__container.fiesta-phone) > .container {
-  flex: 1 0 auto;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 .mobile .game__container.fiesta-phone {
-  flex: 1 0 auto;
   width: 100%;
-  min-height: 0;
 }
 
 // ── Points after each game: the podium on the left, the table on the right ─
@@ -3908,9 +3904,6 @@ html:not(.mobile) .fiesta-phone .fiesta-phone__body {
 }
 .fiesta-name {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 // A player's tile next to a name sat low (tilted, with its shadow under
 // it): a little higher, centred on the text
@@ -4121,4 +4114,205 @@ html .fiesta-turn-notice .fiesta-turn-notice__desc {
 .mobile .fiesta-settings .babel-panel > h2.babel-panel__label {
   padding: 0 0.5rem;
   font-size: 0.6875rem;
+}
+
+// After a board game (or one where other words would have done): the
+// players' cards on one side, the words on the other, like a room's lobby
+.fiesta-result__whole {
+  display: contents;
+}
+.fiesta-result__split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
+  align-items: center;
+  gap: 2rem;
+  width: min(100%, 90rem);
+
+  .fiesta-result__cards {
+    margin-top: 0;
+  }
+  .word-review {
+    max-height: calc(100dvh - 22rem);
+    overflow-y: auto;
+  }
+}
+
+// Phones: the player's screen is exactly the screen (no page scroll): the
+// body scrolls inside if it must, and leaving is in the header
+.mobile .game__container.fiesta-phone {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden;
+
+  > .back-control--corner {
+    display: none;
+  }
+  > .fiesta-phone__body {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    // (the boxes' shadows and borders aren't cut at the edges)
+    margin-inline: -0.5rem;
+    padding-inline: 0.5rem;
+    // (a box's label sits on its top edge)
+    padding-top: 0.875rem;
+    margin-top: -0.375rem;
+  }
+}
+.fiesta-phone__back {
+  flex: none;
+  width: 1.875rem;
+  padding-inline: 0;
+}
+html:not(.mobile) .fiesta-phone__back {
+  display: none;
+}
+// The party's end on a phone: out of the room, at the bottom
+.fiesta-phone__exit {
+  margin-top: 0.75rem;
+}
+
+// The main screen's strip: taking someone out shows on hover only
+.fiesta-strip__p {
+  position: relative;
+}
+.fiesta-strip__kick {
+  position: absolute;
+  top: -0.625rem;
+  right: -0.5rem;
+  z-index: 2;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+
+  .kick-btn {
+    margin: 0;
+  }
+}
+.fiesta-strip__p:hover .fiesta-strip__kick,
+.fiesta-strip__kick:has(.is-armed) {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+// ── AHORCADO ──────────────────────────────────────────────────────────────
+.fiesta-ahorcado__stage {
+  display: grid;
+  grid-template-columns: minmax(12rem, 22rem) minmax(0, 1fr);
+  align-items: center;
+  gap: 3rem;
+  width: min(100%, 80rem);
+}
+.fiesta-gallows {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  stroke-linecap: round;
+  fill: none;
+
+  .fiesta-gallows__wood line {
+    stroke: var(--clr-babel);
+    stroke-width: 5;
+    filter: drop-shadow(0 2px 0 var(--clr-ink));
+  }
+  .fiesta-gallows__man > * {
+    stroke: var(--clr-cream);
+    stroke-width: 4.5;
+    filter: drop-shadow(0 2px 0 var(--clr-ink));
+    animation: fiesta-gallows-in 0.35s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+    transform-box: fill-box;
+    transform-origin: 50% 0;
+  }
+  &.is-hanged .fiesta-gallows__man > * {
+    stroke: var(--clr-lose);
+  }
+}
+@keyframes fiesta-gallows-in {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+.fiesta-ahorcado__side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+}
+.fiesta-ahorcado__word {
+  flex-wrap: nowrap;
+  justify-content: center;
+}
+.fiesta-ahorcado__wrong {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+}
+.fiesta-ahorcado__miss {
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--clr-lose);
+  text-decoration-thickness: 0.2rem;
+}
+.fiesta-ahorcado__turn {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  color: var(--clr-cream);
+
+  small {
+    font-size: 1.125rem;
+    color: var(--clr-accent-primary);
+  }
+}
+// Phones: the letters to ask for, in a grid
+.fiesta-ahorcado__keys {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.375rem;
+}
+.fiesta-ahorcado__key {
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  font-size: 1.25rem;
+  border-radius: 0.625rem;
+  box-shadow: 0 0.1875rem 0 var(--clr-ink);
+
+  &:disabled {
+    opacity: 0.35;
+  }
+  &.is-hit:disabled {
+    opacity: 0.6;
+    background-color: var(--clr-still);
+  }
+  &.is-miss:disabled {
+    background-color: var(--clr-lose);
+    text-decoration: line-through;
+  }
+}
+.fiesta-ahorcado__solve {
+  width: 100%;
+  margin-top: 0.5rem;
+}
+// (up to 11 letters in one line)
+.fiesta-ahorcado .fiesta-tiles.fiesta-tiles--lg .selectedLetter {
+  width: min(5rem, calc((80rem - 25rem) / 11 - 0.5rem));
+  height: min(5rem, calc((80rem - 25rem) / 11 - 0.5rem));
+  font-size: 3rem;
+  border-radius: 1rem;
+}
+.fiesta-phone .fiesta-ahorcado__word.fiesta-tiles--sm .selectedLetter {
+  width: min(2.25rem, calc((100vw - 3rem) / 11 - 0.1875rem));
+  height: min(2.25rem, calc((100vw - 3rem) / 11 - 0.1875rem));
+  font-size: 1.25rem;
+}
+.fiesta-art__gallows {
+  width: 5rem;
 }

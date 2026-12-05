@@ -386,12 +386,20 @@ export function BabelForkPanel({
   elite,
   onPick,
   disabled = false,
+  votes,
+  myVote,
+  onVote,
 }: {
   floor: number;
   /** The path chosen (null: none yet) */
   elite: boolean | null;
   onPick: (elite: boolean) => void;
   disabled?: boolean;
+  /** Room: how many would take each path… */
+  votes?: { normal: number; elite: number };
+  /** …this player's (not the captain) vote, and how it votes */
+  myVote?: boolean | null;
+  onVote?: (elite: boolean | null) => void;
 }) {
   const { t } = useTranslation();
   const normal = useNextCells(floor, false, true);
@@ -399,13 +407,15 @@ export function BabelForkPanel({
   const path = (isElite: boolean) => {
     const { cells } = isElite ? hard : normal;
     const on = elite === isElite;
+    const voted = !!onVote && myVote === isElite;
+    const wants = votes ? (isElite ? votes.elite : votes.normal) : 0;
     return (
       <button
         type="button"
-        className={`babel-path ${isElite ? "babel-path--elite" : ""} ${on ? "is-on" : ""}`}
-        aria-pressed={on}
-        disabled={disabled}
-        onClick={() => onPick(isElite)}
+        className={`babel-path ${isElite ? "babel-path--elite" : ""} ${on ? "is-on" : ""} ${voted ? "is-voted" : ""}`}
+        aria-pressed={onVote ? voted : on}
+        disabled={disabled && !onVote}
+        onClick={() => (onVote ? onVote(voted ? null : isElite) : onPick(isElite))}
       >
         <span className="babel-path__head">
           <span className="babel-path__name">
@@ -431,6 +441,11 @@ export function BabelForkPanel({
         <span className="babel-path__reward">
           {t(isElite ? "babel.path.eliteReward" : "babel.path.normalReward")}
         </span>
+        {wants > 0 && (
+          <span className="babel-card__votes babel-path__votes">
+            {t("babel.room.wants", { count: wants })}
+          </span>
+        )}
         {on && (
           <span className="babel-path__check" aria-hidden="true">
             ✓
@@ -449,8 +464,10 @@ export function BabelForkPanel({
         {path(false)}
         {path(true)}
       </div>
-      {elite === null && !disabled && (
-        <p className="babel-fork-panel__hint">{t("babel.path.hint")}</p>
+      {elite === null && (!disabled || onVote) && (
+        <p className="babel-fork-panel__hint">
+          {onVote ? t("babel.path.voteHint") : t("babel.path.hint")}
+        </p>
       )}
     </BabelPanel>
   );

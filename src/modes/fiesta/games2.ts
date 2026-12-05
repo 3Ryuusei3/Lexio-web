@@ -16,6 +16,7 @@ import {
   type PlayState,
 } from "./games";
 import type { FiestaPlayer, GameResult, PlayerOutcome } from "./types";
+import { getLanguageConstants } from "../../constant";
 import {
   ALPHABET,
   byLength,
@@ -152,7 +153,11 @@ export const sinLaE: GameDef<SinLaERound> = {
     const judged = judgeEach(state, players, () => true);
     for (const p of players) {
       const a = state.answers[p.id];
-      if (a) judged.players[p.id].label = String(a.value);
+      if (!a) continue;
+      // Its letters and its length: a long word with rare letters is worth
+      // more than any quick one (half of it, at least the right answer's)
+      judged.players[p.id].label = String(a.value);
+      judged.players[p.id].points = Math.max(RIGHT, wordPoints(String(a.value)) * 2);
     }
     return { team, ...judged, revealKey: "fiesta.reveal.noLetter", revealWord: round.banned };
   },
@@ -188,9 +193,26 @@ export const fullBoard = (valid: readonly string[]): string[] =>
 export const boardMiss = (round: { valid: string[] }, w: string): "notOnBoard" | "notWord" =>
   round.valid.includes(w) ? "notOnBoard" : "notWord";
 
-/** Base points of a word list: 10 per letter */
+/** The language the words are scored in (the host's, set with its
+ *  dictionaries): each letter is worth what it is on the normal board */
+let scoringLanguage = "es";
+export const setScoringLanguage = (language: string) => {
+  scoringLanguage = language === "en" ? "en" : "es";
+};
+
+/** A word's base points: its letters' values (rare ones more), ×10. Longer
+ *  words have more letters, so they're worth more too */
+export function wordPoints(w: string): number {
+  const values = getLanguageConstants(scoringLanguage).POINTS_PER_LETTER as Record<string, number>;
+  return w
+    .toLowerCase()
+    .split("")
+    .reduce((n, c) => n + (values[c] ?? 1) * POINTS_PER_LETTER, 0);
+}
+
+/** Base points of a word list */
 export const lettersPoints = (list: readonly string[]) =>
-  list.reduce((n, w) => n + w.length * POINTS_PER_LETTER, 0);
+  list.reduce((n, w) => n + wordPoints(w), 0);
 
 export function wordsOutcomes(x: WordsX, players: FiestaPlayer[]): Record<number, PlayerOutcome> {
   const out: Record<number, PlayerOutcome> = {};
