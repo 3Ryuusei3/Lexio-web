@@ -11253,15 +11253,21 @@ html:has(.room-mode--infinite) {
     flex: none;
     width: 3.25rem;
     padding-inline: 0;
-    // (the chevron as big as the button asks)
-    font-size: 2.5rem;
-    line-height: 0.8;
-    padding-bottom: 0.25rem;
+    display: grid;
+    place-items: center;
+  }
+  // The chevron itself big (the text one stayed tiny on phones)
+  &__chevron {
+    width: 1.75rem;
+    height: 1.75rem;
   }
 }
-.mobile .arcade-actions__back {
-  width: 4rem;
-  font-size: 2.75rem;
+.mobile .screen-actions .btn.arcade-actions__back {
+  flex: 0 0 4.25rem;
+}
+.mobile .arcade-actions__chevron {
+  width: 2rem;
+  height: 2rem;
 }
 .mobile .arcade-actions > .babel-climb-btn {
   flex: 1 1 auto;
@@ -11673,6 +11679,11 @@ html.lexio-mode.lexio-mode body::before {
 .game__container.is-lexio-mode {
   outline: 0.25rem solid var(--clr-accent-primary);
   outline-offset: 0.1875rem;
+}
+// Phones: right against the box's edge (a gap read as a second frame)
+.mobile .game__container.is-lexio-mode {
+  outline-width: 0.1875rem;
+  outline-offset: -0.0625rem;
 }
 .lexio-ribbon {
   position: absolute;

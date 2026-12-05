@@ -69,7 +69,9 @@ export default function ArcadeLost({
   const action = (
     <div className="arcade-actions">
       <button type="button" className="btn arcade-actions__back" onClick={() => setStep("points")} aria-label={t("arcade.end.seePoints")}>
-        ‹
+        <svg className="arcade-actions__chevron" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
       </button>
       <button type="button" className="btn btn--ghost arcade-actions__exit" onClick={onExit}>
         {t("arcade.end.exit")}

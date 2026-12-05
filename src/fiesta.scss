@@ -4981,6 +4981,10 @@ button.fiesta-fish.is-gold {
   max-height: calc(100dvh - 2rem);
   padding-top: 3rem;
 }
+.modal .fiesta-picker .screen-ribbon {
+  color: var(--clr-ink);
+  text-shadow: none;
+}
 .fiesta-picker .screen-ribbon {
   position: absolute;
   top: -1.5rem;
@@ -5106,9 +5110,10 @@ button.fiesta-fish.is-gold {
 // the count with LISTO stay at the bottom
 .mobile .modal .modal__content.fiesta-picker {
   width: calc(100vw - 1.25rem);
-  height: calc(100dvh - 3rem);
+  // (the ribbon above, the phone's bars and the overlay's own padding)
+  height: calc(100dvh - 5.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   max-height: none;
-  margin-top: 1.25rem;
+  margin-block: auto;
   padding: 2.5rem 0.75rem 0.75rem;
   gap: 0.625rem;
   overflow: visible;

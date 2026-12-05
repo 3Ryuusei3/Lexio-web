@@ -123,8 +123,10 @@ function StartButton({
     <div className="arcade-actions">
       {onBack && (
         <button type="button" className="btn arcade-actions__back" onClick={onBack} aria-label={t("arcade.seeScore")}>
-          ‹
-        </button>
+        <svg className="arcade-actions__chevron" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
       )}
       <button
         type="button"
@@ -145,7 +147,9 @@ function ForwardButton({ label, onNext, onBack }: { label: string; onNext: () =>
   return (
     <div className="arcade-actions">
       <button type="button" className="btn arcade-actions__back" onClick={onBack} aria-label={t("arcade.seeScore")}>
-        ‹
+        <svg className="arcade-actions__chevron" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
       </button>
       <button type="button" className="btn babel-climb-btn" onClick={onNext} autoFocus data-key-next>
         {label} ›
@@ -616,7 +620,9 @@ function ArcadeEraScore({ last, onNext, onBack }: { last: RoundOutcome; onNext: 
   const action = (
     <div className="arcade-actions">
       <button type="button" className="btn arcade-actions__back" onClick={onBack} aria-label={t("arcade.seeScore")}>
-        ‹
+        <svg className="arcade-actions__chevron" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
       </button>
       <button type="button" className="btn babel-climb-btn" onClick={onNext} autoFocus>
         {t("arcade.seeSummary")} ›
