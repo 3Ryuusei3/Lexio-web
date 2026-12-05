@@ -60,10 +60,11 @@ export default function useFitScreen() {
     const content = () =>
       document.querySelector<HTMLElement>("main > .container") ?? document.querySelector<HTMLElement>("main");
 
-    const measure = () => {
-      raf = 0;
+    // One pass; true when it changed something that needs measuring again
+    let flipped = false;
+    const step = (): boolean => {
       const box = content();
-      if (!box) return;
+      if (!box) return false;
       if (box !== watched) watch(box);
       const main = box.closest("main");
       const pad = main ? parseFloat(getComputedStyle(main).paddingBottom) || 0 : 0;
@@ -77,8 +78,7 @@ export default function useFitScreen() {
         if (fit !== 1) {
           fit = 1;
           root.style.setProperty("--screen-fit", "1");
-          schedule();
-          return;
+          return true;
         }
       }
       // Boxes that fill the screen: what's around them (logo, HUD, margins)
@@ -87,8 +87,7 @@ export default function useFitScreen() {
         const prevChrome = parseFloat(root.style.getPropertyValue("--page-chrome")) || 0;
         if (Math.abs(prevChrome - chrome) > 2) {
           root.style.setProperty("--page-chrome", `${chrome}px`);
-          schedule();
-          return;
+          return true;
         }
       }
 
@@ -102,8 +101,7 @@ export default function useFitScreen() {
         if (Math.abs(prev - reserve) > 2) {
           root.style.setProperty("--board-reserve", `${reserve}px`);
           // (the tiles change: measure again once they have)
-          schedule();
-          return;
+          return true;
         }
       } else root.style.removeProperty("--board-reserve");
 
@@ -111,12 +109,24 @@ export default function useFitScreen() {
       let next = fit;
       if (total > avail + 1) next = Math.max(MIN_FIT, (fit * avail) / total);
       else if (!growLocked && fit < 1 && total < avail * 0.9) next = Math.min(1, (fit * avail * 0.97) / total);
-      if (Math.abs(next - fit) < 0.005) return;
-      const now = Date.now();
-      flips = [...flips.filter((t) => now - t < 3000), now];
-      if (flips.length > 6) growLocked = true;
+      if (Math.abs(next - fit) < 0.005) return false;
+      if (!flipped) {
+        flipped = true;
+        const now = Date.now();
+        flips = [...flips.filter((t) => now - t < 3000), now];
+        if (flips.length > 6) growLocked = true;
+      }
       fit = next;
       root.style.setProperty("--screen-fit", fit.toFixed(3));
+      return true;
+    };
+    // Every pass in the same frame (reading the layout makes the browser lay
+    // the page out again at once): a new screen is painted at its final size
+    // the first time, not at full size first and shrunk a frame later
+    const measure = () => {
+      raf = 0;
+      flipped = false;
+      for (let i = 0; i < 6 && step(); i++);
     };
     function schedule() {
       if (!raf) raf = requestAnimationFrame(measure);

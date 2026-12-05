@@ -11809,6 +11809,60 @@ html[data-arcade-era="inf"] {
   margin: 0;
   padding: 0;
   list-style: none;
+  margin-top: 0.5rem;
+
+  // Its number at the far right, under the era's column
+  .babel-score__line {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 0.4375rem 0.4375rem 0.4375rem 0.875rem;
+    color: var(--clr-cream);
+    background: color-mix(in srgb, var(--clr-win) 10%, var(--clr-dark));
+    border-width: var(--ink-w);
+    box-shadow: 0 0.1875rem 0 var(--clr-ink);
+  }
+  .babel-score__label {
+    text-align: left;
+  }
+  .babel-score__label > span {
+    font-size: 1.0625rem;
+  }
+  .babel-score__label small {
+    color: var(--clr-text-secondary);
+  }
+  .babel-score__points {
+    font-size: 1.375rem;
+    color: var(--clr-win);
+  }
+  .babel-row--total {
+    margin-top: 0.25rem;
+    padding-block: 0.625rem;
+    background: var(--clr-accent-primary);
+    box-shadow: 0 0.25rem 0 var(--clr-ink);
+
+    .babel-score__label > span {
+      font-size: 1.375rem;
+    }
+    .babel-score__points {
+      font-size: 2rem;
+      color: var(--clr-ink);
+    }
+  }
+}
+.mobile .arcade-era-prize.babel-summary__rows {
+  .babel-score__label > span {
+    font-size: 0.9375rem;
+  }
+  .babel-score__points {
+    font-size: 1.125rem;
+  }
+  .babel-row--total {
+    .babel-score__label > span {
+      font-size: 1.125rem;
+    }
+    .babel-score__points {
+      font-size: 1.625rem;
+    }
+  }
 }
 .arcade-era-table {
   width: 100%;
