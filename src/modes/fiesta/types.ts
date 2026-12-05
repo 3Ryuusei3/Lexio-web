@@ -32,7 +32,12 @@ export type FiestaGameId =
   | "mentira"
   | "compartir"
   | "pesca"
-  | "ahorcado";
+  | "ahorcado"
+  | "escalera"
+  | "lexidle"
+  | "parejas"
+  // Short (added later)
+  | "destapa";
 
 export type FiestaPhase =
   | "idle"

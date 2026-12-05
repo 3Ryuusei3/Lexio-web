@@ -62,6 +62,8 @@ export interface GameDef<R> {
   speedBonus?: boolean;
   /** About how long it lasts (shown by the roulette) */
   nominalMs?: number;
+  /** No clock for the whole game on the screens (AHORCADO: only its turns) */
+  noClock?: boolean;
   /** State when the round starts (default: no answers) */
   initState?(round: R, players: FiestaPlayer[], rng: Rng): PlayState;
   /** Called by the host's clock while it is played (timers inside a game) */

@@ -2148,7 +2148,8 @@
       "getReady": "GET READY!",
       "nextIn": "NEXT IN",
       "youChoose": "YOU'RE LAST: YOU PICK THE NEXT GAME!",
-      "react": "REACT ON THE TV"
+      "react": "REACT ON THE TV",
+      "menu": "YOUR MENU"
     },
     "result": {
       "points": "POINTS!",
@@ -2181,7 +2182,9 @@
       "longest": "THE LONGEST: {{word}}",
       "board": "BOARD: {{word}}",
       "fakes": "THE FAKES: {{word}}",
-      "fish": "{{word}} GOOD FISH"
+      "fish": "{{word}} GOOD FISH",
+      "ladder": "A {{word}}-STEP LADDER",
+      "pairs": "{{word}} FINISHED"
     },
     "label": {
       "solved": "SOLVED!",
@@ -2518,7 +2521,7 @@
           "timeout": "{{name}} RAN OUT OF TIME!"
         },
         "explain": {
-          "1": "A LONG WORD IS HIDDEN. EVERY MISS DRAWS A PIECE OF THE HANGMAN: 7 MISSES AND IT'S OVER",
+          "1": "A LONG WORD IS HIDDEN. EVERY MISS DRAWS A PIECE OF THE HANGMAN, FROM THE GROUND UP: 10 MISSES AND IT'S OVER",
           "2": "IN TURNS, EACH ONE PICKS A LETTER FROM THEIR PHONE: POINTS FOR EVERY TIME IT'S THERE",
           "3": "ANYONE CAN SOLVE IT ANY TIME: LOTS OF POINTS, BUT A WRONG GUESS LOSES YOUR TURN"
         },
@@ -2558,6 +2561,112 @@
         "gotGold": "GOLDEN FISH! ×{{n}}",
         "streak": "STREAK ×{{n}}",
         "gold": "GOLDEN FISH ×{{n}}"
+      },
+      "destapa": {
+        "name": "UNCOVERED",
+        "command": "UNCOVERED!",
+        "hint": "TYPE THE WORD BEFORE ANYONE",
+        "explain": {
+          "1": "A WORD'S TILES TURN OVER ONE BY ONE",
+          "2": "AS SOON AS YOU KNOW IT, TYPE IT ON YOUR PHONE",
+          "3": "THE MORE TILES STILL HIDDEN, THE MORE POINTS. MISS AND YOU WAIT A MOMENT"
+        },
+        "role": {
+          "1": "WATCH THE TILES TURN OVER",
+          "2": "TYPE THE WORD AS SOON AS YOU SEE IT",
+          "3": "CAREFUL! EACH MISS BLOCKS YOU FOR A MOMENT"
+        },
+        "hidden": "{{n}} STILL HIDDEN · +{{points}} EACH",
+        "refuse": {
+          "wait": "MISSED! WAIT A MOMENT",
+          "wrongSolve": "IT'S NOT {{word}}"
+        }
+      },
+      "escalera": {
+        "name": "LADDER",
+        "command": "CLIMB!",
+        "hint": "FROM ONE WORD TO ANOTHER, ONE LETTER AT A TIME",
+        "explain": {
+          "1": "GET FROM THE TOP WORD TO THE BOTTOM ONE",
+          "2": "TAKING TURNS, EACH ONE CHANGES ONE LETTER AND IT MUST STILL BE A WORD",
+          "3": "THE TV SAYS HOW MANY STEPS ARE LEFT AT LEAST: GET THERE BEFORE TIME RUNS OUT!"
+        },
+        "role": {
+          "1": "ON YOUR TURN, CHANGE ONE LETTER OF THE LAST WORD",
+          "2": "YOU HAVE 15 S A TURN",
+          "3": "GETTING CLOSER SCORES MORE, AND GETTING THERE, MUCH MORE"
+        },
+        "left": "AT LEAST {{n}} STEPS LEFT",
+        "leftOne": "1 STEP LEFT!",
+        "min": "{{steps}} STEPS · FEWEST {{n}}",
+        "turn": "{{name}}'S TURN",
+        "yours": "YOUR TURN! CHANGE ONE LETTER",
+        "passing": "NEXT!",
+        "secs": "{{n}} S",
+        "perfect": "PERFECT LADDER!",
+        "notReached": "YOU DIDN'T MAKE IT",
+        "ev": {
+          "closer": "{{name}} GETS CLOSER WITH {{word}}!",
+          "same": "{{name}}: {{word}}",
+          "farther": "{{name}} DRIFTS AWAY WITH {{word}}…",
+          "done": "{{name}} GETS THERE WITH {{word}}!",
+          "timeout": "{{name}} RAN OUT OF TIME"
+        },
+        "refuse": {
+          "oneLetter": "{{word}}: CHANGE ONLY ONE LETTER",
+          "noPath": "THERE'S NO WAY FROM {{word}}",
+          "turn": "IT'S NOT YOUR TURN"
+        }
+      },
+      "lexidle": {
+        "name": "LEXIDLE",
+        "command": "GUESS THE WORD!",
+        "hint": "ONE 5-LETTER WORD FOR EVERYONE",
+        "explain": {
+          "1": "THERE'S A SECRET 5-LETTER WORD AND 6 TRIES",
+          "2": "YOU ALL SEND A WORD AT ONCE: GREEN, RIGHT PLACE; YELLOW, ANOTHER PLACE",
+          "3": "THE TV SHOWS WHAT THE GROUP KNOWS AND THE 3 CLOSEST. WHOEVER GETS IT, WINS!"
+        },
+        "role": {
+          "1": "SEND A 5-LETTER WORD EACH TRY",
+          "2": "ONLY YOU SEE YOUR COLOURS",
+          "3": "USE WHAT THE GROUP KNOWS TO GET CLOSER"
+        },
+        "try": "TRY {{n}} / {{total}}",
+        "sent": "{{n}} / {{total}} SENT",
+        "secs": "{{n}} S",
+        "reveal": "LET'S SEE!",
+        "group": "WHAT THE GROUP KNOWS",
+        "closest": "THE CLOSEST ONES",
+        "firstTry": "THE CLOSEST ONES WILL SHOW HERE",
+        "sentYou": "SENT: {{word}}",
+        "waiting": "WAITING FOR THE OTHERS · {{n}} S",
+        "placeholder": "5-LETTER WORD",
+        "refuse": {
+          "size": "IT MUST HAVE 5 LETTERS",
+          "wait": "WAIT FOR THE NEXT TRY"
+        }
+      },
+      "parejas": {
+        "name": "PAIRS",
+        "command": "MATCH THEM!",
+        "hint": "PAIR THE WORDS WITH THE SAME LETTERS",
+        "explain": {
+          "1": "FIRST, THE TV SHOWS ALL THE WORDS FOR A MOMENT",
+          "2": "EACH ONE HAS THEIR CARDS ON THE PHONE: TURN TWO AND MATCH THOSE WITH THE SAME LETTERS",
+          "3": "FIRST TO FINISH WINS! THERE IS A TIME LIMIT"
+        },
+        "role": {
+          "1": "MEMORISE THE WORDS ON THE TV",
+          "2": "TURN THE CARDS TWO AT A TIME",
+          "3": "STOP AND POTS, FOR EXAMPLE, ARE A PAIR"
+        },
+        "memorize": "MEMORISE THE WORDS!",
+        "startsIn": "STARTS IN {{n}} S",
+        "lookTv": "LOOK AT THE TV! THESE ARE YOUR CARDS",
+        "pairs": "{{n}} / {{total}} PAIRS",
+        "place": "#{{n}}!",
+        "doneYou": "DONE! YOU CAME #{{n}}"
       }
     },
     "refuse": {

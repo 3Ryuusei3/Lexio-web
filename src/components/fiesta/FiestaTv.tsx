@@ -598,7 +598,8 @@ export default function FiestaTv() {
         )}
       </main>
       <footer className="fiesta-tv__foot">
-        {phase === "play" && (long ? <RoundClock /> : <Fuse />)}
+        {/* (AHORCADO: no clock for the game, only its turns) */}
+        {phase === "play" && !(game && GAMES[game].noClock) && (long ? <RoundClock /> : <Fuse />)}
         <TimeAlarm />
         <div className="fiesta-tv__foot-row">
           {phase === "roulette" && <GameProgress className="fiesta-progress--foot" />}

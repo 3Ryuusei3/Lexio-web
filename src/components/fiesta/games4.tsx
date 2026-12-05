@@ -16,11 +16,14 @@ import { useElapsed, useX } from "./games2";
 import { Flash, PlayerTile, Tiles } from "./parts";
 import WordEntry from "./WordEntry";
 
-/** The gallows, and one more piece of the man for each wrong letter */
+/** The hangman, drawn from the ground up: one more piece for each wrong
+ *  letter (ground, post, beam, rope, head, body, arms, legs: 10) */
 export function Gallows({ misses, className = "" }: { misses: number; className?: string }) {
-  // rope, head, body, arms, legs (7)
-  const parts = [
-    <line key="rope" x1="70" y1="12" x2="70" y2="26" />,
+  const pieces = [
+    <line key="ground" className="fiesta-gallows__wood" x1="8" y1="104" x2="62" y2="104" />,
+    <line key="post" className="fiesta-gallows__wood" x1="25" y1="104" x2="25" y2="8" />,
+    <path key="beam" className="fiesta-gallows__wood" d="M25 8H70M25 26 42 8" />,
+    <line key="rope" x1="70" y1="8" x2="70" y2="26" />,
     <circle key="head" cx="70" cy="36" r="10" />,
     <line key="body" x1="70" y1="46" x2="70" y2="74" />,
     <line key="armL" x1="70" y1="54" x2="57" y2="66" />,
@@ -34,13 +37,7 @@ export function Gallows({ misses, className = "" }: { misses: number; className?
       viewBox="0 0 100 110"
       aria-hidden="true"
     >
-      <g className="fiesta-gallows__wood">
-        <line x1="10" y1="104" x2="60" y2="104" />
-        <line x1="25" y1="104" x2="25" y2="8" />
-        <line x1="25" y1="8" x2="70" y2="8" />
-        <line x1="25" y1="26" x2="42" y2="8" />
-      </g>
-      <g className="fiesta-gallows__man">{parts.slice(0, misses)}</g>
+      <g className="fiesta-gallows__man">{pieces.slice(0, misses)}</g>
     </svg>
   );
 }

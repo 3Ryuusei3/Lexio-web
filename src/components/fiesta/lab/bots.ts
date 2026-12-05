@@ -7,6 +7,13 @@ import type { FiestaRunState } from "../../../store/useFiestaStore";
 import type { FiestaAction } from "../../../modes/fiesta/types";
 import { ownersNow } from "../../../modes/fiesta/games3";
 import { isSwimming } from "../../../modes/fiesta/games2";
+import {
+  PAREJAS_PREVIEW_MS,
+  destapaShown,
+  ladderDistance,
+  ladderNeighbours,
+  someWord,
+} from "../../../modes/fiesta/games5";
 
 type Move = [number, FiestaAction];
 
@@ -93,6 +100,46 @@ export function botAction(s: FiestaRunState, id: number, accuracy: number): Move
       const want = swimming.filter(({ f }) => f.good === right);
       const fish = pickOne(want);
       return fish && Math.random() < 0.5 ? [[id, answer(fish.i)]] : [];
+    }
+    case "ahorcado": {
+      if (x.turn !== id) return [];
+      const asked: string[] = x.asked ?? [];
+      const word: string = r.word;
+      const abc = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ".split("").filter((c) => !asked.includes(c));
+      const c = pickOne(abc.filter((l) => word.includes(l) === right)) ?? pickOne(abc);
+      return c ? [[id, answer(c)]] : [];
+    }
+    case "destapa": {
+      // Once a few tiles are showing
+      if (mine || destapaShown(r, elapsed) < Math.max(2, r.word.length - 3)) return [];
+      return [[id, answer(right ? r.word : "zzzzz")]];
+    }
+    case "escalera": {
+      if (x.turn !== id || Math.random() > 0.4) return [];
+      const cur = (x.chain[x.chain.length - 1] as string).toLowerCase();
+      const options = ladderNeighbours(cur).filter((n) => !x.chain.includes(n.toUpperCase()));
+      const sorted = options.sort((a, b) => ladderDistance(a, r.target) - ladderDistance(b, r.target));
+      const w = right ? sorted[0] : pickOne(options);
+      return w ? [[id, answer(w)]] : [];
+    }
+    case "lexidle": {
+      if (x.pending?.[id] || elapsed < (x.at ?? 0) || Math.random() > 0.3) return [];
+      // Right: a word that fits what the group knows (now and then, the word)
+      if (right && (x.r ?? 0) >= 2 && Math.random() < 0.25) return [[id, answer(r.word)]];
+      for (let k = 0; k < 40; k++) {
+        const w = someWord(5);
+        if (!w) break;
+        const fits = (x.greens as string[]).every((g, i) => !g || w[i] === g);
+        if (!right || fits || k === 39) return [[id, answer(w)]];
+      }
+      return [];
+    }
+    case "parejas": {
+      if (elapsed < PAREJAS_PREVIEW_MS || x.finish?.[id] !== undefined || Math.random() > 0.3) return [];
+      if (!right) return [[id, answer({ miss: true })]];
+      const done: number[] = x.matched?.[id] ?? [];
+      const next = (r.pairs as unknown[]).findIndex((_, k) => !done.includes(k));
+      return next >= 0 ? [[id, answer({ pair: next })]] : [];
     }
     case "enOrden": {
       // Only when nobody is building a word: the owners tap a board word

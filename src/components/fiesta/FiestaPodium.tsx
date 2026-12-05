@@ -7,7 +7,6 @@ import { useNavigate } from "react-router-dom";
 
 import useFiestaStore from "../../store/useFiestaStore";
 import useGameStore from "../../store/useGameStore";
-import BackHomeButton from "../../atoms/BackHomeButton";
 import { showToast } from "../../atoms/Toast";
 import useRoomManager from "../../hooks/useRoomManager";
 import { resetProgress } from "../../hooks/useRoomSync";
@@ -294,7 +293,6 @@ export default function FiestaPodium({ tv = false }: { tv?: boolean }) {
     const st = me ? stats[me.id] : undefined;
     return (
       <div className="game__container game__container--player fiesta-phone fiesta-phone--podium">
-        <BackHomeButton className="back-control--corner" />
         <h1 className="screen-ribbon screen-ribbon--pink">{t("fiesta.podium.title")}</h1>
         <main className="fiesta-phone__body">
           {team && <h2 className="screen-ribbon screen-ribbon--green fiesta-phone__won">{t("fiesta.podium.youWon")}</h2>}

@@ -17,6 +17,7 @@ import { BoardWord, PlayerTile, Tiles } from "./parts";
 import { GAME_VIEWS_2 } from "./games2";
 import { GAME_VIEWS_3 } from "./games3";
 import { GAME_VIEWS_4 } from "./games4";
+import { GAME_VIEWS_5 } from "./games5";
 import WordEntry from "./WordEntry";
 
 export interface PhoneProps<R> {
@@ -290,6 +291,7 @@ export const GAME_VIEWS: Record<
   ...GAME_VIEWS_2,
   ...GAME_VIEWS_3,
   ...GAME_VIEWS_4,
+  ...GAME_VIEWS_5,
 };
 /* eslint-enable @typescript-eslint/no-explicit-any */
 

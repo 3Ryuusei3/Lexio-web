@@ -13,6 +13,7 @@ import { setFiestaActionHandler } from "./room";
 import type { PlayedCounts } from "./plan";
 import { GAMES } from "./registry";
 import { setScoringLanguage } from "./games2";
+import { setGamesDictionary } from "./games5";
 import type { FiestaAction, FiestaGameId, FiestaPlayer } from "./types";
 
 const TICK_MS = 120;
@@ -37,6 +38,8 @@ async function loadWords(): Promise<EngineCtx["words"]> {
   const main = lists[language === "en" ? 0 : 1];
   const dict = new Set<string>();
   for (const l of lists) for (const w of l) dict.add(w);
+  // (ESCALERA and LEXIDLE check words as they come)
+  setGamesDictionary(dict);
   return { easy, words: main, dict };
 }
 

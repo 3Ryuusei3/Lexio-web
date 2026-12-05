@@ -6,7 +6,8 @@ import { useTranslation } from "react-i18next";
 import closeIcon from "../../assets/close.svg";
 
 import useFiestaStore from "../../store/useFiestaStore";
-import BackHomeButton from "../../atoms/BackHomeButton";
+import { useNavigate } from "react-router-dom";
+import { requestExit } from "../../utils/leaveToHome";
 import { sendFiestaAction } from "../../modes/fiesta/room";
 import { GAME_VIEWS, explainSteps } from "./games";
 import type { FiestaGameId } from "../../modes/fiesta/types";
@@ -41,6 +42,9 @@ const TYPING_GAMES = new Set<FiestaGameId>([
   "mentira",
   "compartir",
   "memoriza",
+  "destapa",
+  "escalera",
+  "lexidle",
 ]);
 
 function LookAtTv({ sub }: { sub?: string }) {
@@ -262,34 +266,22 @@ function PhoneHead() {
   const captain = useFiestaStore((s) => s.captain);
   const [rules, setRules] = useState(false);
   const [passing, setPassing] = useState(false);
+  const [menu, setMenu] = useState(false);
   const inGame = !!game && phase !== "idle" && phase !== "roulette";
   const title = inGame ? t(`fiesta.games.${game}.name`) : phase === "roulette" ? t("fiesta.tv.roulette") : t("modes.fiesta");
   return (
     <header className="fiesta-phone__head">
-      <span className="fiesta-phone__me">
-        {/* Phones: leaving is in the header, always on screen (the corner
-            one sat above the screen's top) */}
-        <BackHomeButton className="fiesta-phone__back" />
-        {me &&
-          (captain === me.id ? (
-            // The remote: tap your tile to hand it to someone else
-            <button
-              type="button"
-              className="fiesta-phone__avatar is-captain"
-              onClick={() => setPassing(true)}
-              title={t("fiesta.phone.passCaptain")}
-              aria-label={t("fiesta.phone.passCaptain")}
-            >
-              <PlayerTile player={me} />
-              <Crown />
-            </button>
-          ) : (
-            <span className="fiesta-phone__avatar">
-              <PlayerTile player={me} />
-            </span>
-          ))}
+      {/* You: tap for your menu (leave the room, hand the remote over); no
+          back button on the remote, it was too easy to hit */}
+      <button type="button" className="fiesta-phone__me" onClick={() => setMenu(true)} title={t("fiesta.phone.menu")}>
+        {me && (
+          <span className={`fiesta-phone__avatar ${captain === me.id ? "is-captain" : ""}`}>
+            <PlayerTile player={me} />
+            {captain === me.id && <Crown />}
+          </span>
+        )}
         <FitText className="fiesta-phone__name">{me?.name}</FitText>
-      </span>
+      </button>
       {inGame ? (
         <button type="button" className="fiesta-phone__title" onClick={() => setRules(true)} title={t("fiesta.phone.seeRules")}>
           <span className="fiesta-phone__title-text">{title}</span>
@@ -316,7 +308,61 @@ function PhoneHead() {
       </span>
       {rules && game && <RulesModal game={game} onClose={() => setRules(false)} />}
       {passing && <PassModal onClose={() => setPassing(false)} />}
+      {menu && (
+        <MeModal
+          onClose={() => setMenu(false)}
+          onPass={() => {
+            setMenu(false);
+            setPassing(true);
+          }}
+        />
+      )}
     </header>
+  );
+}
+
+/** Your menu (tap your name): hand the remote over, or leave the room */
+function MeModal({ onClose, onPass }: { onClose: () => void; onPass: () => void }) {
+  const { t } = useTranslation();
+  const me = useMe();
+  const captain = useFiestaStore((s) => s.captain);
+  const navigate = useNavigate();
+  if (!me) return null;
+  return createPortal(
+    <div className="modal open" onClick={onClose} role="presentation">
+      <div
+        className="modal__content fiesta-settings-modal fiesta-me-modal"
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-label={me.name}
+      >
+        <button type="button" className="modal__close btn btn--lost btn--xs" onClick={onClose} aria-label={t("common.close")}>
+          <img src={closeIcon} alt="close" width={16} height={16} />
+        </button>
+        <span className="fiesta-me-modal__who">
+          <PlayerTile player={me} size="lg" />
+          {captain === me.id && <Crown />}
+        </span>
+        <h2 className="screen-ribbon screen-ribbon--pink">{me.name}</h2>
+        {captain === me.id && (
+          <button type="button" className="btn btn--sta" onClick={onPass}>
+            {t("fiesta.phone.passCaptain")}
+          </button>
+        )}
+        <button
+          type="button"
+          className="btn btn--lose"
+          onClick={() => {
+            onClose();
+            requestExit(navigate);
+          }}
+        >
+          {t("fiesta.podium.leave")}
+        </button>
+      </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -391,6 +437,7 @@ export default function FiestaPhone() {
   const me = useMe();
   const phase = useFiestaStore((s) => s.phase);
   const players = useFiestaStore((s) => s.players);
+  const noClock = useFiestaStore((s) => !!s.game && !!GAMES[s.game].noClock);
   // Between games: emojis for the TV (not while picking the game)
   const picking = useFiestaStore((s) => s.phase === "roulette" && !s.roulette?.stopped && s.roulette?.picker === me?.id);
   // Nothing to type outside a game: the kept keyboard goes down
@@ -402,10 +449,9 @@ export default function FiestaPhone() {
   const watching = phase !== "idle" && !!me && !players.some((p) => p.id === me.id);
   return (
     <div className={`game__container game__container--player fiesta-phone fiesta-phone--${phase}`}>
-      <BackHomeButton className="back-control--corner" />
       <PhoneHead />
       {/* The time left (the TV shows it too, but not everyone looks up) */}
-      {!watching && phase === "play" && <PhoneClock />}
+      {!watching && phase === "play" && !noClock && <PhoneClock />}
       {!watching && <TimeAlarm />}
       <main className="fiesta-phone__body">
         {watching ? (

@@ -12426,3 +12426,12 @@ html:not(.mobile) .round-timer__toast {
 html:not(.mobile) .arcade-era-score {
   zoom: 1.15;
 }
+
+// Three-figure seconds (100 s and more) fit in the clock's face
+.round-timer__secs.round-timer__secs--long {
+  font-size: calc(var(--timer) * 0.24);
+  letter-spacing: -0.02em;
+}
+.mobile .round-timer__secs.round-timer__secs--long {
+  font-size: 0.9375rem;
+}

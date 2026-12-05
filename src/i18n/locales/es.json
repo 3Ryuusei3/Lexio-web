@@ -2133,7 +2133,8 @@
       "getReady": "¡PREPÁRATE!",
       "nextIn": "SIGUE EN",
       "youChoose": "VAS ÚLTIMO: ¡TÚ ELIGES EL SIGUIENTE JUEGO!",
-      "react": "REACCIONA EN LA TELE"
+      "react": "REACCIONA EN LA TELE",
+      "menu": "TU MENÚ"
     },
     "result": {
       "points": "¡PUNTOS!",
@@ -2166,7 +2167,9 @@
       "longest": "LA MÁS LARGA: {{word}}",
       "board": "TABLERO: {{word}}",
       "fakes": "LAS FALSAS: {{word}}",
-      "fish": "{{word}} PECES BUENOS"
+      "fish": "{{word}} PECES BUENOS",
+      "ladder": "ESCALERA DE {{word}} PASOS",
+      "pairs": "{{word}} TERMINARON"
     },
     "label": {
       "solved": "¡RESUELTO!",
@@ -2503,7 +2506,7 @@
           "timeout": "¡{{name}} SE QUEDÓ SIN TIEMPO!"
         },
         "explain": {
-          "1": "HAY UNA PALABRA LARGA ESCONDIDA. CADA FALLO DIBUJA UN TROZO DEL AHORCADO: 7 FALLOS Y SE ACABA",
+          "1": "HAY UNA PALABRA LARGA ESCONDIDA. CADA FALLO DIBUJA UN TROZO DEL AHORCADO, DESDE EL SUELO: 10 FALLOS Y SE ACABA",
           "2": "POR TURNOS, CADA UNO PIDE UNA LETRA DESDE SU MÓVIL: PUNTOS POR CADA VEZ QUE SALE",
           "3": "CUALQUIERA PUEDE RESOLVER EN CUALQUIER MOMENTO: MUCHOS PUNTOS, PERO SI FALLAS PIERDES TU TURNO"
         },
@@ -2543,6 +2546,112 @@
         "gotGold": "¡PEZ DORADO! ×{{n}}",
         "streak": "RACHA ×{{n}}",
         "gold": "PECES DORADOS ×{{n}}"
+      },
+      "destapa": {
+        "name": "SE DESTAPA",
+        "command": "¡SE DESTAPA!",
+        "hint": "ESCRIBE LA PALABRA ANTES QUE NADIE",
+        "explain": {
+          "1": "LAS FICHAS DE UNA PALABRA SE VAN DESTAPANDO UNA A UNA",
+          "2": "EN CUANTO LA SEPAS, ESCRÍBELA EN TU MÓVIL",
+          "3": "CUANTAS MÁS FICHAS QUEDEN TAPADAS, MÁS PUNTOS. SI FALLAS, ESPERAS UN MOMENTO"
+        },
+        "role": {
+          "1": "MIRA CÓMO SE DESTAPAN LAS FICHAS",
+          "2": "ESCRIBE LA PALABRA EN CUANTO LA VEAS",
+          "3": "¡OJO! CADA FALLO TE BLOQUEA UN MOMENTO"
+        },
+        "hidden": "QUEDAN {{n}} TAPADAS · +{{points}} CADA UNA",
+        "refuse": {
+          "wait": "¡FALLASTE! ESPERA UN MOMENTO",
+          "wrongSolve": "{{word}} NO ES"
+        }
+      },
+      "escalera": {
+        "name": "ESCALERA",
+        "command": "¡A SUBIR!",
+        "hint": "DE UNA PALABRA A OTRA, CAMBIANDO UNA LETRA",
+        "explain": {
+          "1": "HAY QUE IR DE LA PALABRA DE ARRIBA A LA DE ABAJO",
+          "2": "POR TURNOS, CADA UNO CAMBIA UNA SOLA LETRA Y TIENE QUE SALIR OTRA PALABRA",
+          "3": "LA TELE DICE CUÁNTOS PASOS FALTAN COMO MÍNIMO: ¡LLEGAD ANTES DE QUE ACABE EL TIEMPO!"
+        },
+        "role": {
+          "1": "CUANDO TE TOQUE, CAMBIA UNA LETRA DE LA ÚLTIMA PALABRA",
+          "2": "TIENES 15 S POR TURNO",
+          "3": "ACERCARSE DA MÁS PUNTOS, Y LLEGAR, MUCHOS MÁS"
+        },
+        "left": "FALTAN AL MENOS {{n}} PASOS",
+        "leftOne": "¡FALTA 1 PASO!",
+        "min": "{{steps}} PASOS · MÍNIMO {{n}}",
+        "turn": "LE TOCA A {{name}}",
+        "yours": "¡TE TOCA! CAMBIA UNA LETRA",
+        "passing": "¡SIGUIENTE!",
+        "secs": "{{n}} S",
+        "perfect": "¡ESCALERA PERFECTA!",
+        "notReached": "NO LLEGASTEIS",
+        "ev": {
+          "closer": "¡{{name}} SE ACERCA CON {{word}}!",
+          "same": "{{name}}: {{word}}",
+          "farther": "{{name}} SE ALEJA CON {{word}}…",
+          "done": "¡{{name}} LLEGA CON {{word}}!",
+          "timeout": "{{name}} SE QUEDÓ SIN TIEMPO"
+        },
+        "refuse": {
+          "oneLetter": "{{word}}: CAMBIA SOLO UNA LETRA",
+          "noPath": "DESDE {{word}} NO SE LLEGA",
+          "turn": "AHORA NO ES TU TURNO"
+        }
+      },
+      "lexidle": {
+        "name": "LEXIDLE",
+        "command": "¡ADIVINA LA PALABRA!",
+        "hint": "UNA PALABRA DE 5 LETRAS PARA TODOS",
+        "explain": {
+          "1": "HAY UNA PALABRA SECRETA DE 5 LETRAS Y 6 INTENTOS",
+          "2": "TODOS ENVIÁIS UNA PALABRA A LA VEZ: VERDE, EN SU SITIO; AMARILLA, EN OTRO SITIO",
+          "3": "LA TELE ENSEÑA LO QUE SABE EL GRUPO Y LAS 3 QUE MÁS SE ACERCAN. QUIEN LA ACIERTA, ¡GANA!"
+        },
+        "role": {
+          "1": "ENVÍA UNA PALABRA DE 5 LETRAS EN CADA INTENTO",
+          "2": "TUS COLORES SOLO LOS VES TÚ",
+          "3": "USA LO QUE SABE EL GRUPO PARA ACERCARTE"
+        },
+        "try": "INTENTO {{n}} / {{total}}",
+        "sent": "ENVIADAS {{n}} / {{total}}",
+        "secs": "{{n}} S",
+        "reveal": "¡A VER!",
+        "group": "LO QUE SABE EL GRUPO",
+        "closest": "LAS QUE MÁS SE ACERCAN",
+        "firstTry": "AQUÍ SALDRÁN LAS QUE MÁS SE ACERQUEN",
+        "sentYou": "ENVIADA: {{word}}",
+        "waiting": "ESPERANDO A LOS DEMÁS · {{n}} S",
+        "placeholder": "PALABRA DE 5 LETRAS",
+        "refuse": {
+          "size": "TIENE QUE TENER 5 LETRAS",
+          "wait": "ESPERA AL SIGUIENTE INTENTO"
+        }
+      },
+      "parejas": {
+        "name": "PAREJAS",
+        "command": "¡A EMPAREJAR!",
+        "hint": "JUNTA LAS PALABRAS QUE TIENEN LAS MISMAS LETRAS",
+        "explain": {
+          "1": "PRIMERO, LA TELE ENSEÑA UN MOMENTO TODAS LAS PALABRAS",
+          "2": "CADA UNO TIENE SUS CARTAS EN EL MÓVIL: LEVANTA DOS Y JUNTA LAS QUE TIENEN LAS MISMAS LETRAS",
+          "3": "¡GANA QUIEN TERMINE ANTES! HAY UN TIEMPO MÁXIMO"
+        },
+        "role": {
+          "1": "MEMORIZA LAS PALABRAS DE LA TELE",
+          "2": "LEVANTA LAS CARTAS DE DOS EN DOS",
+          "3": "AMOR Y ROMA, POR EJEMPLO, SON PAREJA"
+        },
+        "memorize": "¡MEMORIZA LAS PALABRAS!",
+        "startsIn": "EMPIEZA EN {{n}} S",
+        "lookTv": "¡MIRA LA TELE! SON LAS PALABRAS DE TUS CARTAS",
+        "pairs": "{{n}} / {{total}} PAREJAS",
+        "place": "¡{{n}}.º!",
+        "doneYou": "¡TERMINASTE! QUEDASTE {{n}}.º"
       }
     },
     "refuse": {

@@ -110,7 +110,9 @@ export default function RoundTimer({
         {mark && <RingMark pct={mark.pct} state={mark.state} />}
       </svg>
       <span className="round-timer__face">
-        <span className="round-timer__secs">{hideSeconds ? "?" : seconds}</span>
+        <span className={`round-timer__secs ${!hideSeconds && Number(seconds) >= 100 ? "round-timer__secs--long" : ""}`}>
+          {hideSeconds ? "?" : seconds}
+        </span>
         {frozen && (
           <span className="round-timer__frost" aria-hidden="true">
             ❄︎

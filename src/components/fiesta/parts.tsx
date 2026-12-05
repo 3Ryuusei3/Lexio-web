@@ -151,7 +151,7 @@ export function RoundClock() {
         />
       </svg>
       <div className="round-timer__face">
-        <span className="round-timer__secs">{secs}</span>
+        <span className={`round-timer__secs ${secs >= 100 ? "round-timer__secs--long" : ""}`}>{secs}</span>
         <span className="round-timer__unit">S</span>
       </div>
     </div>
@@ -517,6 +517,10 @@ const GAME_COLORS: Record<string, string> = {
   compartir: "var(--clr-accent-terciary)",
   pesca: "var(--clr-win)",
   ahorcado: "var(--clr-lose)",
+  destapa: "var(--clr-tip)",
+  escalera: "var(--clr-still)",
+  lexidle: "var(--clr-win)",
+  parejas: "var(--clr-mirrored)",
 };
 export const gameColor = (game: string) => GAME_COLORS[game] ?? "var(--clr-accent-primary)";
 

@@ -33,6 +33,15 @@ const EX: Record<Lang, Record<string, string>> = {
     fakes: "LXOSAW",
     good: "LOSA",
     bad: "LOSO",
+    lad1: "CASA",
+    lad2: "COSA",
+    lad3: "COPA",
+    lex: "PERRO",
+    lexTry: "PARED",
+    pairA: "AMOR",
+    pairB: "ROMA",
+    pairC: "SACO",
+    pairD: "COSA",
   },
   en: {
     real: "CASTLE",
@@ -55,6 +64,15 @@ const EX: Record<Lang, Record<string, string>> = {
     fakes: "STXONW",
     good: "NOTE",
     bad: "NOTS",
+    lad1: "COLD",
+    lad2: "CORD",
+    lad3: "CARD",
+    lex: "HOUSE",
+    lexTry: "HORSE",
+    pairA: "STOP",
+    pairB: "POTS",
+    pairC: "LIST",
+    pairD: "SILT",
   },
 };
 
@@ -318,6 +336,65 @@ export function explainArt(game: FiestaGameId): React.ReactNode[] {
           <Crossed>{x.bad}</Crossed>
           <Big>2 S</Big>
         </Row>,
+      ];
+    case "destapa":
+      return [
+        <Col key={1}>
+          <Tiles v={x.solved} hidden={[0, 2, 3, 4]} />
+          <Tiles v={x.solved} hidden={[0, 3]} />
+        </Col>,
+        <Row key={2}>
+          <Player c="A" color={YELLOW} />
+          <Tiles v={x.solved} />
+        </Row>,
+        <Col key={3}>
+          <Big>+150</Big>
+          <Chip>{tf("fiesta.games.destapa.hidden", { n: 2, points: 25 })}</Chip>
+        </Col>,
+      ];
+    case "escalera":
+      return [
+        <Col key={1}>
+          <Tiles v={x.lad1} />
+          <Tiles v={x.lad2} marked={[1]} mark="is-changed" />
+        </Col>,
+        <Row key={2}>
+          <Player c="A" color={YELLOW} />
+          <Arrow />
+          <Player c="B" color={ORANGE} />
+        </Row>,
+        <Col key={3}>
+          <Tiles v={x.lad3} />
+          <Chip>{tf("fiesta.games.escalera.leftOne")}</Chip>
+        </Col>,
+      ];
+    case "lexidle":
+      return [
+        <Col key={1}>
+          <Tiles v={x.lexTry} marked={[0]} mark="is-g" />
+          <Tiles v={x.lex} hidden={[0, 1, 2, 3, 4]} />
+        </Col>,
+        <Row key={2}>
+          <Player c="A" color={YELLOW} />
+          <Player c="B" color={ORANGE} />
+          <Player c="C" color={GREEN} />
+        </Row>,
+        <Col key={3}>
+          <Tiles v={x.lex} marked={[0, 1, 2, 3, 4]} mark="is-g" />
+          <Big>+300</Big>
+        </Col>,
+      ];
+    case "parejas":
+      return [
+        <Words key={1} list={[[x.pairA, true], [x.pairC, true], [x.pairB, true], [x.pairD, true]]} />,
+        <Row key={2}>
+          <span className="fiesta-card is-open fiesta-art__card">{x.pairA}</span>
+          <span className="fiesta-card is-open fiesta-art__card">{x.pairB}</span>
+        </Row>,
+        <Col key={3}>
+          <Big>1.º</Big>
+          <Chip>+150</Chip>
+        </Col>,
       ];
   }
 }

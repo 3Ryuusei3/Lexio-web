@@ -9,9 +9,13 @@ import { emptyWords, nextInRing, typed, withLast, type WordsX } from "./games2";
 import type { PlayerOutcome } from "./types";
 import { ALPHABET, byLength, pick, shuffle } from "./words";
 
-export const AHORCADO_MS = 120000;
-/** Wrong letters until the man is hanged */
-export const AHORCADO_LIVES = 7;
+/** No clock for the whole game (only each turn's): it ends when the word
+ *  is found, every letter is out or the man is hanged. This is only a
+ *  safety net */
+export const AHORCADO_MS = 15 * 60000;
+/** Wrong letters until the drawing is done: each one adds a piece, from the
+ *  ground up (ground, post, beam, rope, head, body, arms, legs) */
+export const AHORCADO_LIVES = 10;
 /** A turn not used in this long passes to the next one */
 export const AHORCADO_TURN_MS = 12000;
 /** After a wrong guess at the word: no other guess for this long (and the
@@ -88,7 +92,7 @@ export const ahorcado: GameDef<AhorcadoRound> = {
   teams: ["todos", "juntos"],
   defaultTeam: "todos",
   rounds: 1,
-  nominalMs: AHORCADO_MS,
+  noClock: true,
   create({ easy, rng }) {
     // A common long word, with enough different letters to ask for
     const pool = byLength(easy, 8, 11).filter(

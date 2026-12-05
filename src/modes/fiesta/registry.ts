@@ -3,6 +3,7 @@ import { correcta, desorden, existe, intrusa, rellena, type GameDef } from "./ga
 import { bailan, compartir, masLarga, mentira, patata, pesca, sinLaE, tictac } from "./games2";
 import { enOrden, memoriza } from "./games3";
 import { ahorcado } from "./games4";
+import { destapa, escalera, lexidle, parejas } from "./games5";
 import type { FiestaGameId } from "./types";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -23,6 +24,10 @@ export const GAMES: Record<FiestaGameId, GameDef<any>> = {
   compartir,
   pesca,
   ahorcado,
+  destapa,
+  escalera,
+  lexidle,
+  parejas,
 };
 
 export const SHORT_GAMES = (Object.keys(GAMES) as FiestaGameId[]).filter(

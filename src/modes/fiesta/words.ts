@@ -90,7 +90,13 @@ export type Refusal =
   | "wait"
   | "short"
   | "done"
-  | "wrongSolve";
+  | "wrongSolve"
+  /** ESCALERA: more than one letter changed */
+  | "oneLetter"
+  /** ESCALERA: no way to the last word from there */
+  | "noPath"
+  /** LEXIDLE: not as long as the word */
+  | "size";
 
 export interface Attempt {
   word: string;
