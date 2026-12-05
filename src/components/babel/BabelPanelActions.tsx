@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import BackHomeButton from "../../atoms/BackHomeButton";
+import ModeHowtoButton from "../../atoms/ModeHowtoButton";
 import FullscreenButton from "../../atoms/FullscreenButton";
 import GameSound from "../../atoms/GameSound";
 import HelpButton from "../../atoms/HelpButton";
@@ -16,6 +17,8 @@ export default function BabelPanelActions() {
     <>
       {/* Back, always on the left (as on the home screen) */}
       <BackHomeButton className="back-control--corner" />
+        {/* Next to it, the mode: how it is played */}
+        <ModeHowtoButton />
       <div className="panel-actions">
         <HelpButton onClick={() => setFeedbackOpen(true)} />
         <FullscreenButton />

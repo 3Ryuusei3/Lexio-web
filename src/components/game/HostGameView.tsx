@@ -290,8 +290,6 @@ export default function HostGameView({
         ) : (
           input
         )}
-        {/* Phones: sound in the board's top-right corner */}
-        {isMobileLayout && <GameSound className="volume-control--panel" />}
       </div>
       {isMobile && players === "single" && (
         <KeyboardReserve onActivate={() => wordInputRef.current?.focus()} />

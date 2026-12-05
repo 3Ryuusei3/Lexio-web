@@ -4838,6 +4838,37 @@ html:not(.mobile) .home__container--user .clan-picker--emblems {
   top: -2.75rem;
   left: 0;
 }
+// The mode's symbol, right of back (opens how it is played), in its colour
+.back-control--corner.mode-howto-btn {
+  // (shifted from wherever back sits: each screen puts back in its own place)
+  margin-left: calc(var(--hb, 1.875rem) + 0.5rem);
+  color: var(--clr-ink);
+  background: var(--m, var(--clr-accent-primary));
+
+  .mode-icon {
+    display: block;
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+  &--arcade {
+    --m: #ffcc1f;
+  }
+  &--infinite {
+    --m: #d97a45;
+  }
+  &--babel {
+    --m: #ff9d3d;
+  }
+  &--daily {
+    --m: #1ae940;
+  }
+  &--fiesta {
+    --m: #f85091;
+  }
+}
+.mobile .back-control--corner.mode-howto-btn {
+  margin-left: 2.5rem;
+}
 .mobile .back-control,
 .mobile .panel-actions .back-control {
   height: 2rem;
@@ -6378,17 +6409,6 @@ html:not(.mobile) .game__container--home .difficulty-hint {
   rotate: none;
 }
 
-// Phones, board: sound at the bottom right, next to the word input
-.mobile .game__container:has(> .volume-control--panel) {
-  > .volume-control--panel {
-    top: auto;
-    bottom: 0.5rem;
-  }
-  > input {
-    width: calc(100% - 2.75rem);
-    margin-inline: 0 auto;
-  }
-}
 
 // Desktop: the ribbon title a bit smaller than a page title, so the end
 // screens still fit one screen
@@ -11615,6 +11635,8 @@ html:not(.mobile) .arcade-lost__stats > .stat-box {
 }
 .lexio-field__pill {
   position: absolute;
+  // (above the field, which MODO LEXIO lifts over its stripes, and its ring)
+  z-index: 6;
   top: 50%;
   right: 0.5rem;
   translate: 0 -50%;
@@ -11767,7 +11789,9 @@ html.lexio-mode.lexio-mode body::before {
 .mobile .lexio-field__pill {
   top: 0;
   right: 0.75rem;
-  translate: 0 -60%;
+  // (sits on the field's edge, clear of its yellow ring)
+  translate: 0 -85%;
+  border: 0.125rem solid var(--clr-accent-primary);
   font-size: 0.6875rem;
 }
 .mobile .babel-input-row .arcade-finish-btn {
@@ -12648,4 +12672,16 @@ html:not(.mobile) .arcade-era-score {
 }
 .mobile .round-timer__secs.round-timer__secs--long {
   font-size: 0.9375rem;
+}
+
+// Phones in a game: the sound button in the exit window (the clock opens it)
+.modal .back-home-modal__sound {
+  position: absolute;
+  top: -0.75rem;
+  left: -0.75rem;
+  z-index: 2;
+  width: 2.5rem;
+  height: 2.5rem;
+  min-width: 0;
+  padding: 0;
 }

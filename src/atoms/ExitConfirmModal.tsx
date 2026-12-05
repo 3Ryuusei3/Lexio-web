@@ -6,6 +6,8 @@ import useGameStore from "../store/useGameStore";
 import { isInRoom, leaveToHome } from "../utils/leaveToHome";
 import { canSurrender, surrender } from "../utils/surrender";
 import closeIcon from "../assets/close.svg";
+import GameSound from "./GameSound";
+import useMobileLayout from "../hooks/useMobileLayout";
 
 /**
  * Confirmation before going back to the start screen (back button or the
@@ -14,8 +16,9 @@ import closeIcon from "../assets/close.svg";
 export default function ExitConfirmModal() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { exitConfirmOpen, setExitConfirmOpen, role, roomCode } =
+  const { exitConfirmOpen, setExitConfirmOpen, role, roomCode, mode } =
     useGameStore();
+  const isMobile = useMobileLayout();
 
   if (!exitConfirmOpen) return null;
 
@@ -56,6 +59,9 @@ export default function ExitConfirmModal() {
         >
           <img src={closeIcon} alt="" width={16} height={16} />
         </button>
+        {/* Phones in a game: the sound lives here (the clock opens this),
+            not by the field */}
+        {isMobile && mode === "game" && <GameSound className="back-home-modal__sound" />}
         <div className="v-section gap-2xs">
           <h2 className="won">{title}</h2>
           <p className="modal__text">{text}</p>

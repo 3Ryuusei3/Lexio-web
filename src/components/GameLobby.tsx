@@ -9,6 +9,7 @@ import WordListDisplay from "../atoms/WordListDisplay";
 import WordFeedbackModal from "../atoms/WordFeedbackModal";
 import HelpButton from "../atoms/HelpButton";
 import BackHomeButton from "../atoms/BackHomeButton";
+import ModeHowtoButton from "../atoms/ModeHowtoButton";
 import LevelJump from "../atoms/LevelJump";
 import LobbyStatsContainer from "../atoms/LobbyStatsContainer";
 import NextChallengesSection from "../atoms/NextChallengesSection";
@@ -364,6 +365,8 @@ export default function GameLobby() {
         {/* Mobile: top-left of the logo row, facing "¿Falta algo?" */}
         {/* Back, always on the left (as on the home screen) */}
         <BackHomeButton className="back-control--corner" />
+        {/* Next to it, the mode: how it is played */}
+        <ModeHowtoButton />
         <div className="panel-actions">
           <HelpButton onClick={() => setIsFeedbackModalOpen(true)} />
           <FullscreenButton />

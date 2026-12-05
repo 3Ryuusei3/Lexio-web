@@ -1184,11 +1184,6 @@ button.game-hud__card.babel-level {
     font-size: 1.125rem;
   }
 }
-// Phones: the sound button keeps its corner next to the row
-.mobile .game__container:has(> .volume-control--panel) > .babel-input-row {
-  width: calc(100% - 2.75rem);
-  margin-inline: 0 auto;
-}
 
 // ── Shop ───────────────────────────────────────────────────────────────────
 .babel-screen-tower--with-chip {

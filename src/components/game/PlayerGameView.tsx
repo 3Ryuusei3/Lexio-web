@@ -307,7 +307,6 @@ export default function PlayerGameView({
         }
       >
         {/* Host that plays, on a phone: sound in the board's corner */}
-        {isMobileLayout && <GameSound className="volume-control--panel" />}
         {babel && <BabelBossRibbon babel={babel} />}
         {babel && <BabelEliteRibbon babel={babel} />}
         <div className="game__header">
