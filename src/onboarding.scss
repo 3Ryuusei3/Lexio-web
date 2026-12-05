@@ -309,3 +309,36 @@
 .mechanic-card__row span{font-size:.9375rem;line-height:1.22;color:var(--clr-cream)}
 .mechanic-card .modal__footer{width:100%}
 .mechanic-card .modal__primary{width:100%}
+
+/* "CÓMO JUGAR A LEXIO" on the mode picker, until it has been seen: yellow,
+   breathing, with a little star (it never opens by itself) */
+.game__container--home .btn.howto-btn--new,
+.btn.howto-btn--new {
+  position: relative;
+  color: var(--clr-ink) !important;
+  background: var(--clr-accent-primary);
+  border-color: var(--clr-ink);
+  box-shadow: 0 0.25rem 0 var(--clr-ink);
+  animation: howto-breathe 1.6s ease-in-out infinite;
+}
+.btn.howto-btn--new::after {
+  content: "★";
+  position: absolute;
+  top: -0.75rem;
+  right: -0.5rem;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  font-size: 0.875rem;
+  line-height: 1;
+  color: var(--clr-ink);
+  background: var(--clr-lose);
+  border: var(--ink-w) solid var(--clr-ink);
+  border-radius: 50%;
+  rotate: 12deg;
+}
+@keyframes howto-breathe {
+  0%, 100% { scale: 1; }
+  50% { scale: 1.06; }
+}

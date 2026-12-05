@@ -671,19 +671,23 @@ export default function GameStart() {
   // (joining from the mode picker: the game, not the last mode)
   const howToMode =
     homeStep === "modes" || (joinMode && joinFromModes) ? "lexio" : gameMode;
-  // "Cómo se juega" opens on its own the first time: LEXIO on the mode
-  // picker (once there's a player), each mode on its menu
+  // "Cómo se juega" opens on its own the first time each mode's menu is
+  // entered. LEXIO's (the game in general) never opens by itself: its button
+  // on the mode picker stands out until it has been seen
+  const [lexioHowtoSeen, setLexioHowtoSeen] = useState(() => hasSeenHowto("lexio"));
   useEffect(() => {
     if (!hasValidName || welcome || userOpen) return;
-    if (homeStep === "menu" && joinMode) return;
-    if (!isHowtoMode(howToMode) || hasSeenHowto(howToMode) || howtoAutoShown.has(howToMode)) return;
+    if (homeStep !== "menu" || joinMode) return;
+    if (!isHowtoMode(howToMode) || howToMode === "lexio") return;
+    if (hasSeenHowto(howToMode) || howtoAutoShown.has(howToMode)) return;
     howtoAutoShown.add(howToMode);
     setHowToPlayModal(true);
   }, [howToMode, homeStep, hasValidName, welcome, userOpen, joinMode]);
+  const howToHighlight = howToMode === "lexio" && !lexioHowtoSeen;
   const howToButton = (
     <button
       type="button"
-      className="btn btn--sm btn--ghost"
+      className={`btn btn--sm btn--ghost ${howToHighlight ? "howto-btn--new" : ""}`}
       onClick={() => setHowToPlayModal(true)}
     >
       {/* The mode picker: the game; a mode's menu: that mode */}
@@ -1079,7 +1083,10 @@ export default function GameStart() {
         <Suspense fallback={null}>
           <ModeOnboarding
             isOpen={howToPlayModal}
-            onClose={() => setHowToPlayModal(false)}
+            onClose={() => {
+              setHowToPlayModal(false);
+              setLexioHowtoSeen(hasSeenHowto("lexio"));
+            }}
             mode={howToMode as HowtoMode}
           />
         </Suspense>
