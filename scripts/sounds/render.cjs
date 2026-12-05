@@ -58,6 +58,11 @@ const FILES = {
   boom: "boom",
   points: "points",
   podium: "podium",
+  // small UI sounds
+  pick: "pick",
+  howto: "howto",
+  step: "step",
+  "howto-done": "howtoDone",
 };
 // Loops: no encoder gap matters less (they loop through Web Audio), but keep
 // them a bit smaller

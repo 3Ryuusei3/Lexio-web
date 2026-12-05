@@ -23,6 +23,7 @@ import { useTranslation } from "react-i18next";
 
 import useMobileLayout from "../hooks/useMobileLayout";
 import { markHowtoLater, markHowtoSeen, type HowtoMode } from "../utils/howtoSeen";
+import { preloadSfx, sfx } from "../utils/sfx";
 import { MODE_SYMBOL } from "./ModePicker";
 import { useSlides } from "./onboarding/slides";
 import logo from "../assets/lexio-logo.svg";
@@ -67,6 +68,9 @@ export default function ModeOnboarding({ mode, isOpen, onClose, intro = false }:
 
   useEffect(() => {
     if (!isOpen) return;
+    preloadSfx("step", "howtoDone");
+    // Opened by the player (the cover that offers it by itself stays quiet)
+    if (!intro) sfx("howto", { volume: 0.4 });
     setStep(0);
     setPhase(intro ? "cover" : "steps");
     setLeaving(false);
@@ -84,6 +88,7 @@ export default function ModeOnboarding({ mode, isOpen, onClose, intro = false }:
   const close = () => leave(() => markHowtoSeen(mode));
   const later = () => leave(() => markHowtoLater(mode));
   const see = () => {
+    sfx("step", { volume: 0.35 });
     setFromCover(true);
     setPhase("steps");
   };
@@ -91,9 +96,16 @@ export default function ModeOnboarding({ mode, isOpen, onClose, intro = false }:
     const to = Math.max(0, Math.min(n - 1, i));
     if (to === step) return;
     setDir(to > step ? "fwd" : "back");
+    // A tiny pluck that climbs a little with each step (lower going back)
+    sfx("step", { volume: 0.35, rate: to > step ? 1 + to * 0.04 : 0.9 });
     setStep(to);
   };
-  const next = () => (step === n - 1 ? close() : go(step + 1));
+  const next = () => {
+    if (step < n - 1) return go(step + 1);
+    // The last step's ¡A JUGAR! (skipping stays quiet)
+    if (!leaving) sfx("howtoDone", { volume: 0.4 });
+    close();
+  };
   const prev = () => go(step - 1);
 
   // Keyboard (desktop): arrows to move, Esc to skip

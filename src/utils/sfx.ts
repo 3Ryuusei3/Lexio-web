@@ -40,6 +40,10 @@ import tick from "../assets/sounds/tick.mp3";
 import boom from "../assets/sounds/boom.mp3";
 import points from "../assets/sounds/points.mp3";
 import podium from "../assets/sounds/podium.mp3";
+import pick from "../assets/sounds/pick.mp3";
+import howto from "../assets/sounds/howto.mp3";
+import step from "../assets/sounds/step.mp3";
+import howtoDone from "../assets/sounds/howto-done.mp3";
 
 /**
  * Every sound of the game (made with scripts/sounds: synth.cjs makes them,
@@ -51,6 +55,7 @@ export const SFX = {
   modeArcade, modeClassic, modeDaily, modeBabel, modeFiesta,
   climb, card, coin, buy, elite, eliteWin, bossIntro, bossHit, bossPhase, bossDown,
   join, roulette, rouletteStop, go, right, miss, lifeLost, speedUp, tick, boom, points, podium,
+  pick, howto, step, howtoDone,
 } as const;
 
 export type SfxName = keyof typeof SFX;

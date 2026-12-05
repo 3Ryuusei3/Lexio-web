@@ -1683,6 +1683,35 @@
     },
   });
 
+  // ---------- SMALL UI SOUNDS: difficulty, how to play ----------
+  Object.assign(caramelo, {
+    pick() { // a difficulty picked: a short wooden double tap (pitched per difficulty when played)
+      const m = mix(0.45);
+      put(m, marimba("E5", 0.25, 0.45), 0);
+      put(m, marimba("B5", 0.3, 0.4), 0.045);
+      return finish(verb(m, { wet: 0.1, tail: 0.25 }), 0.8);
+    },
+    howto() { // how to play opens: a quick glockenspiel run up
+      const m = mix(1);
+      ["C6", "E6", "G6", "C7"].forEach((n, i) => put(m, glock(n, 0.5, 0.25 + i * 0.03), i * 0.05));
+      put(m, marimba("C5", 0.5, 0.25), 0);
+      return finish(verb(m, { wet: 0.2, tail: 0.5 }), 0.8);
+    },
+    step() { // next / previous step: a tiny kalimba pluck
+      const m = mix(0.35);
+      put(m, kalimba("A5", 0.25, 0.5), 0);
+      put(m, glock("A6", 0.15, 0.06), 0);
+      return finish(verb(m, { wet: 0.1, tail: 0.2 }), 0.8);
+    },
+    howtoDone() { // the last step (¡A JUGAR!): a small bright chord
+      const m = mix(1);
+      ["C5", "E5", "G5"].forEach((n) => put(m, marimba(n, 0.6, 0.35), 0));
+      put(m, glock("E7", 0.6, 0.18), 0.06);
+      put(m, glock("C7", 0.7, 0.2), 0.12);
+      return finish(verb(m, { wet: 0.18, tail: 0.5 }), 0.8);
+    },
+  });
+
   const PACKS = { arcade, caramelo, neon };
   const SOUNDS = ["hit", "shuffle", "goal", "reveal", "end", "countdown", "win", "gameover", "music"];
   const cache = new Map();

@@ -61,6 +61,13 @@ const MODE_SOUND: Partial<Record<GameModeId, SfxName>> = {
   fiesta: "modeFiesta",
 };
 
+/** The difficulty's tap: higher the harder */
+const DIFFICULTY_RATE: Partial<Record<Difficulty, number>> = {
+  easy: 1,
+  medium: 1.12,
+  hard: 1.26,
+};
+
 /** Modes that can be played in a room */
 const ROOM_MODES: GameModeId[] = ["arcade", "infinite", "babel", "fiesta"];
 /** Only in a room, and always with a main screen (FIESTA) */
@@ -217,7 +224,7 @@ export default function GameStart() {
   useBackgroundAudio(volume);
   // The modes' sounds, ready for the first tap
   useEffect(() => {
-    if (volume > 0) preloadSfx(...(Object.values(MODE_SOUND) as SfxName[]));
+    if (volume > 0) preloadSfx(...(Object.values(MODE_SOUND) as SfxName[]), "pick", "howto");
   }, [volume]);
 
   // The name is asked once (header user button to change it)
@@ -427,6 +434,10 @@ export default function GameStart() {
   };
 
   const handleDifficultyChange = (difficulty: Difficulty) => {
+    // A small wooden tap, higher the harder
+    if (difficulty !== gameDifficulty || gameMode === "daily") {
+      sfx("pick", { volume: 0.45, rate: DIFFICULTY_RATE[difficulty] ?? 1 });
+    }
     setGameDifficulty(difficulty);
     // BABEL keeps its mode; from the daily challenge back to INFINITO
     if (gameMode === "daily") setGameMode("arcade");
