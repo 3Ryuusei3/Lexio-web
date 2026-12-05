@@ -10,31 +10,32 @@ interface MechanicsModalProps {
   mechanicType: string;
 }
 
-/** Explains one letter type (fake, hidden, dark...) with an example. */
+/**
+ * A challenge's card (fake, hidden, dark…): its chip, an example with the
+ * game's tiles, and three short rows: what it does, how to spot it and when
+ * it is revealed. Same name as the chip that opened it.
+ */
 export default function MechanicsModal({
   isOpen,
   setModalOpen,
   mechanicType,
 }: MechanicsModalProps) {
   const { t } = useTranslation();
-  const handleClose = () => {
-    setModalOpen(false);
-  };
+  const handleClose = () => setModalOpen(false);
 
-  if (!isOpen) {
-    return null;
-  }
-
-  const mechanicInfo = getMechanicInfo(mechanicType);
+  if (!isOpen) return null;
+  const info = getMechanicInfo(mechanicType);
+  if (!info) return null;
+  const k = info.key;
 
   return createPortal(
     <div className="modal open" onClick={handleClose} role="presentation">
       <div
-        className="modal__content modal__content--steps"
+        className="modal__content mechanic-card"
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
-        aria-label={mechanicInfo?.label}
+        aria-label={t(`mechanicInfo.${k}.name`)}
       >
         <button
           type="button"
@@ -44,31 +45,17 @@ export default function MechanicsModal({
         >
           <img src={closeIcon} alt="close" width={16} height={16} />
         </button>
-        {mechanicInfo ? (
-          <>
-            <h2 className="won">{mechanicInfo.label}</h2>
-            <div className="instruction-slide is-active">
-              <h4 className="highlight">{mechanicInfo.description}</h4>
-              {mechanicInfo.example}
-              <h6 className="highlight">{mechanicInfo.show}</h6>
-            </div>
-          </>
-        ) : (
-          <>
-            <h2>MECÁNICA DESCONOCIDA</h2>
-            <div className="instruction-slide is-active">
-              <h4 className="highlight">
-                No hay información disponible para esta mecánica
-              </h4>
-            </div>
-          </>
-        )}
+        <span className={`howto-chip howto-chip--${k}`}>{t(`mechanicChips.${k}.short`)}</span>
+        <h2 className="won">{t(`mechanicInfo.${k}.name`)}</h2>
+        <div className="mechanic-card__example">{info.example}</div>
+        {(["what", "look", "when"] as const).map((row) => (
+          <div key={row} className="mechanic-card__row">
+            <small>{t(`mechanicInfo.${row}`)}</small>
+            <span>{t(`mechanicInfo.${k}.${row}`)}</span>
+          </div>
+        ))}
         <div className="modal__footer">
-          <button
-            type="button"
-            onClick={handleClose}
-            className="btn modal__primary"
-          >
+          <button type="button" onClick={handleClose} className="btn modal__primary">
             {t("common.understood")}
           </button>
         </div>

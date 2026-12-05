@@ -199,64 +199,6 @@
       "babelGolden": "EL PISO DORADO DE BABEL EMPIEZA EN..."
     }
   },
-  "howToPlay": {
-    "arcade": {
-      "title": "¿CÓMO SE JUEGA A INFINITO?",
-      "eras": "CADA 3 NIVELES SON UNA ERA. EL ÚLTIMO NIVEL DE CADA ERA, EL UMBRAL, ESCONDE UNA PALABRA LARGA Y TRAE UN RETO NUEVO (EN CADA PARTIDA, EN OTRO ORDEN); DESDE LA ERA 4, TAMBIÉN SU PRIMER NIVEL. LUEGO LLEGA LA ERA INFINITA",
-      "goal": "LLEGA AL OBJETIVO Y PULSA TERMINAR CUANDO QUIERAS (O INTRO DOS VECES CON EL CAMPO VACÍO). SI SE ACABA EL TIEMPO SIN LLEGAR, SE ACABA LA PARTIDA",
-      "points": "CADA RONDA SUMA PUNTOS, Y NO SOLO POR LAS PALABRAS",
-      "formula": "LETRAS + NIVEL (10 × NIVEL) + RETOS (+15 % DE LAS LETRAS CADA UNO) + RAPIDEZ (LAS LETRAS × EL TIEMPO QUE SOBRA) + CALIDAD (70, 90 Y 100 % DEL TABLERO) + UMBRAL, × TU RACHA",
-      "racha": "TU RACHA CUENTA LOS NIVELES SEGUIDOS EN LOS QUE LLEGAS AL OBJETIVO ANTES DE LA MARCA DEL RELOJ (QUEDANDO AL MENOS EL 40 % DEL TIEMPO). CON 3 TUS PUNTOS VALEN ×1,25, CON 6 ×1,5 Y CON 9 ×2. SI GASTAS UNA VIDA, VUELVE A 0",
-      "lexio": "CADA PALABRA LLENA UN POCO LA BARRA LEXIO; LAS QUE ENCADENAS (MENOS DE 5 S ENTRE UNA Y OTRA) Y LAS DE LA FICHA X, MUCHO MÁS. LLENA, EMPIEZA EL MODO LEXIO: 10 S CON ×2 A TUS PUNTOS (×3 SI YA PASASTE EL OBJETIVO) Y EL PRINCIPIO DE DOS PALABRAS QUE TE FALTAN. UNA VEZ POR NIVEL",
-      "time": "CADA RONDA NO PERFECTA QUITA 1 S (2 EN LA ERA INFINITA), Y CADA ERA 2 MÁS (JUGANDO BIEN TE DEVUELVE ALGUNOS). CADA 3 ERAS GANAS UNA VIDA. 15 S SIN ACERTAR: UNA LETRA DE PISTA",
-      "hintChip": "PISTA",
-      "classic": "EL INFINITO DE SIEMPRE SIGUE EN CLÁSICO",
-      "rachaPerfect": "PERFECTO +2",
-      "rules": "CADA ERA TRAE UNA REGLA A FAVOR Y OTRA EN CONTRA (LA PRIMERA, SOLO A FAVOR). DURAN TODA LA ERA; EN LA ERA INFINITA SE SORTEAN",
-      "rachaOnTime": "A TIEMPO +1",
-      "rachaLate": "TARDE −1",
-      "rachaLongWord": "PALABRA LARGA DEL UMBRAL +1"
-    },
-    "title": "¿CÓMO SE JUEGA A INFINITO?",
-    "ready": "¡A JUGAR!",
-    "startNow": "¡EMPIEZA YA!",
-    "lexio": {
-      "title": "¿CÓMO SE JUEGA A LEXIO?",
-      "board": "FORMA PALABRAS CON LAS LETRAS DEL TABLERO ANTES DE QUE SE ACABE EL TIEMPO. CADA UNA QUE ACIERTES SE DESTAPA EN LA LISTA",
-      "challenges": "Y NO TE LO PONDRÁ FÁCIL: HAY LETRAS FALSAS, OCULTAS, ENREDADAS, OSCURAS Y RELÁMPAGO (FUNDE LA LISTA 3 VECES, Y LUEGO SUS CASILLAS)",
-      "modes": "ELIGE A QUÉ JUGAR",
-      "rooms": "JUEGA SOLO O CREA UNA SALA: COMPARTE EL CÓDIGO Y JUGAD JUNTOS DESDE VUESTROS MÓVILES"
-    },
-    "babel": {
-      "title": "¿CÓMO SE JUEGA A BABEL?",
-      "tower": "SUBE LOS 10 PISOS DE LA TORRE. CADA PISO ES UN NIVEL CON SU OBJETIVO DE PUNTOS Y SU TIEMPO, Y CADA UNO ES MÁS DIFÍCIL",
-      "goal": "LLEGA AL OBJETIVO PARA SUBIR. PUEDES SUBIR NADA MÁS LLEGAR O SEGUIR BUSCANDO: EL TIEMPO QUE SOBRA Y LAS PALABRAS DE MÁS TAMBIÉN DAN PUNTOS Y MONEDAS",
-      "points": "PUNTOS",
-      "climb": "SUBIR",
-      "cards": "AL SUPERAR UN PISO ELIGES UNA CARTA. LAS VENTAJAS TE AYUDAN EL RESTO DE LA SUBIDA; LOS PACTOS LO PONEN MÁS DIFÍCIL, PERO MULTIPLICAN TUS PUNTOS",
-      "cardsRoom": "EN SALA, LAS CARTAS SE VOTAN Y EL CAPITÁN USA LOS PODERES",
-      "coins": "GANA MONEDAS Y GÁSTALAS EN LA TIENDA, TRAS LOS PISOS 3 Y 9. TRAS EL 6 HAY UN EVENTO CON UNA RECOMPENSA A ELEGIR",
-      "shop": "TIENDA",
-      "event": "EVENTO",
-      "lives": "SI NO LLEGAS AL OBJETIVO, SE ACABA LA SUBIDA… SALVO QUE TENGAS UNA VIDA EXTRA: ENTONCES REPITES EL PISO",
-      "boss": "EN EL PISO 10 TE ESPERA EL JEFE, CON SUS PROPIAS REGLAS: BÁJALE LA VIDA A CERO",
-      "score": "TU PUNTUACIÓN: PALABRAS + TIEMPO + PISOS SUBIDOS (10, 20, 30…) + MONEDAS GANADAS (3 PUNTOS CADA UNA, Y 3 MÁS SI TE SOBRAN), × TU MULTIPLICADOR (×0,05 POR PISO SUPERADO, MÁS TUS PACTOS)"
-    },
-    "daily": {
-      "title": "¿CÓMO FUNCIONA EL RETO DIARIO?",
-      "word": "CADA DÍA HAY UN RETO NUEVO: UNA PALABRA, LA MISMA PARA TODOS",
-      "round": "UNA SOLA RONDA: ENCUENTRA TODAS LAS PALABRAS QUE PUEDAS ANTES DE QUE SE ACABE EL TIEMPO. CADA UNA SUMA PUNTOS",
-      "challenges": "EL RETO TRAE SU PROPIA DIFICULTAD Y SUS RETOS DEL DÍA",
-      "ranking": "ENCUÉNTRALAS TODAS PARA COMPLETARLO Y COMPARA TU PUNTUACIÓN EN EL RANKING DEL DÍA. MAÑANA, OTRO RETO"
-    },
-    "fiesta": {
-      "title": "¿CÓMO FUNCIONA FIESTA?",
-      "screens": "UNA PANTALLA PRINCIPAL (UNA TELE O UN ORDENADOR) ENSEÑA EL JUEGO, Y CADA UNO JUEGA DESDE SU MÓVIL",
-      "shorts": "JUEGOS CORTOS: 5 RONDAS SEGUIDAS. CUANTO ANTES ACIERTES, MÁS PUNTOS",
-      "longs": "JUEGOS LARGOS: DE 1 A 2 MINUTOS, CON TABLERO EN LA TELE. ANTES DE CADA JUEGO, UNA RULETA",
-      "lists": "EN EQUIPO, SI SUPERÁIS EL RETO TODOS GANÁIS PUNTOS (Y SI LLEGÁIS A LA MITAD, LA MITAD); TODOS CONTRA TODOS, CADA UNO SUMA LOS SUYOS (CON RACHAS Y MULTIPLICADORES). UNA FIESTA NO SE PIERDE: SIEMPRE SE LLEGA AL FINAL"
-    }
-  },
   "topScores": {
     "title": "TOP PUNTUACIONES",
     "thisWeek": "TOP SEMANAL",
@@ -284,31 +226,6 @@
     "followsMode": "EL RANKING SIGUE AL MODO Y A LA DIFICULTAD QUE TENGAS ELEGIDOS",
     "groupOf": "{{count}} JUGADORES",
     "groupGame": "PARTIDA EN GRUPO"
-  },
-  "mechanics": {
-    "title": "MECÁNICAS DEL JUEGO",
-    "fake": "Letra Falsa",
-    "fakeDesc": "Una letra que no pertenece a ninguna palabra.",
-    "hidden": "Letra Oculta",
-    "hiddenDesc": "Una letra está oculta, debes adivinar cuál es.",
-    "first": "Primera Letra",
-    "firstDesc": "Solo la primera letra de cada palabra es visible.",
-    "dark": "Letra Oscura",
-    "darkDesc": "Una letra se oscurece periódicamente.",
-    "still": "Letra Enredada",
-    "stillDesc": "Una letra no se mueve cuando las otras se reorganizan.",
-    "commonLetter": "Letra común",
-    "commonLetterDesc": "Las 2 letras más comunes se marcan en verde",
-    "stillLetter": "Letra fija",
-    "stillLetterDesc": "Esta letra no se mezcla con las demás",
-    "darkLetter": "Letra oscura",
-    "darkLetterDesc": "Esta letra se muestra en negro, más difícil de ver",
-    "fakeLetter": "Letra falsa",
-    "fakeLetterDesc": "Esta letra no se puede usar para formar palabras",
-    "hiddenLetter": "Letra oculta",
-    "hiddenLetterDesc": "Esta letra está oculta pero se puede usar",
-    "firstLetterRequired": "Primera letra obligatoria",
-    "firstLetterRequiredDesc": "Todas las palabras deben empezar con esta letra"
   },
   "voting": {
     "title": "¿Te gusta este proyecto?",
@@ -411,20 +328,6 @@
     "starting": "Iniciando...",
     "level": "Nivel {{level}}",
     "getReady": "Prepárate"
-  },
-  "instructions": {
-    "findAllWords": "EN CADA NIVEL, DEBES ADIVINAR TODAS LAS PALABRAS QUE PUEDAN FORMARSE ANTES DE QUE ACABE EL TIEMPO",
-    "wordsOrganized": "LAS PALABRAS SE ORGANIZAN POR DIFICULTADES SEGÚN LA FRECUENCIA DE USO PERCIBIDA POR LOS USUARIOS",
-    "example": "VEAMOS UN EJEMPLO",
-    "pointsSystem": "CADA PALABRA DA PUNTOS EN BASE A SU LONGITUD Y A LA FRECUENCIA DE USO DE SUS LETRAS",
-    "lowPoints": "7 PUNTOS",
-    "mediumPoints": "14 PUNTOS",
-    "highPoints": "17 PUNTOS",
-    "passLevel": "SUPERA EL MÍNIMO DE PUNTOS PARA PASAR DE NIVEL. SI ADIVINAS TODAS LAS PALABRAS, ¡OBTENDRÁS UNA AYUDA!",
-    "extraTime": "+1s EXTRA",
-    "commonLetters": "2 LETRAS MÁS USADAS",
-    "newChallenges": "A MEDIDA QUE SUBAS DE NIVEL, ENCONTRARÁS NUEVOS RETOS...",
-    "startPlaying": "COMIENZA A JUGAR AHORA Y DESCÚBRELOS TODOS. ¿LISTO PARA DOMINAR EL VOCABULARIO?"
   },
   "connection": {
     "disconnected": "Conexión perdida",
@@ -1307,7 +1210,7 @@
     },
     "bossInfo": {
       "what": "¿QUÉ HACE?",
-      "how": "BÁJALE LA VIDA A CERO ANTES DE QUE ACABE EL TIEMPO: CADA PALABRA QUE ENCUENTRES LE QUITA SUS PUNTOS. SU VIDA ES EL {{life}} % DE LOS PUNTOS DEL TABLERO. CUANDO LE QUEDA EL 66 % Y EL 33 % SE ENFADA Y CAMBIA DE FASE.",
+      "how": "BÁJALE LA VIDA A CERO ANTES DE QUE ACABE EL TIEMPO: CADA PALABRA LE QUITA SUS PUNTOS. TIENE TANTA VIDA COMO EL {{life}} % DE LOS PUNTOS DEL TABLERO. AL 66 % Y AL 33 % SE ENFADA Y CAMBIA DE FASE.",
       "life": "VIDA",
       "now": "AHORA",
       "ok": "ENTENDIDO",
@@ -1522,7 +1425,7 @@
     "finishAgain": "¿SEGURO?",
     "era": "ERA {{era}}",
     "eraInfinite": "ERA INFINITA",
-    "level": "NIVEL {{n}}/5",
+    "level": "NIVEL {{n}}/3",
     "racha": "RACHA ×{{x}}",
     "lives_one": "{{count}} VIDA",
     "lives_other": "{{count}} VIDAS",
@@ -1577,7 +1480,7 @@
     "rules": {
       "quickHints": {
         "name": "PISTAS RÁPIDAS",
-        "desc": "EMPIEZAS CON 4 LETRAS DE PISTA; LUEGO, 10 S SIN ACERTAR DAN OTRA (HASTA 5)"
+        "desc": "EMPIEZAS CON 4 LETRAS DE PISTA Y LUEGO SALE OTRA CADA 10 S SIN ACERTAR (HASTA 5)"
       },
       "longCombo": {
         "name": "COMBO LARGO",
@@ -1589,11 +1492,11 @@
       },
       "lowAim": {
         "name": "MIRA BAJA",
-        "desc": "EL OBJETIVO BAJA UN 5 %"
+        "desc": "EL OBJETIVO PIDE 5 PUNTOS MENOS (DEL 40 % AL 35 %, POR EJEMPLO)"
       },
       "safetyNet": {
         "name": "RED",
-        "desc": "SI FALLAS UN NIVEL, LO REPITES SIN GASTAR VIDA NI RACHA (UNA VEZ)"
+        "desc": "SI FALLAS UN NIVEL, LO REPITES SIN GASTAR VIDA NI RACHA (UNA VEZ POR ERA)"
       },
       "secondFill": {
         "name": "SEGUNDA CARGA",
@@ -1605,7 +1508,7 @@
       },
       "perfectBonus": {
         "name": "PERFECTO PREMIADO",
-        "desc": "CADA RONDA PERFECTA SUMA 3 S"
+        "desc": "CADA RONDA PERFECTA SUMA 3 S AL RELOJ"
       },
       "spyglass": {
         "name": "CATALEJO",
@@ -1621,7 +1524,7 @@
       },
       "tailwind": {
         "name": "VIENTO A FAVOR",
-        "desc": "CADA NIVEL A TIEMPO SUMA 2 A LA RACHA"
+        "desc": "CADA NIVEL A TIEMPO SUMA 2 A LA RACHA, EN VEZ DE 1"
       },
       "noHints": {
         "name": "SIN PISTAS",
@@ -1645,7 +1548,7 @@
       },
       "shortCombo": {
         "name": "COMBO CORTO",
-        "desc": "SOLO 3 S PARA ENCADENAR PALABRAS"
+        "desc": "SOLO 3 S PARA ENCADENAR PALABRAS, EN VEZ DE 5"
       },
       "nervousShuffle": {
         "name": "BARAJADO NERVIOSO",
@@ -1653,15 +1556,15 @@
       },
       "stubborn": {
         "name": "RETOS TERCOS",
-        "desc": "LAS LETRAS DE LOS RETOS NO SE DESCUBREN NUNCA"
+        "desc": "LAS LETRAS DE LOS RETOS NO SE DESTAPAN NUNCA: NO HAY AVISO"
       },
       "highThreshold": {
         "name": "UMBRAL ALTO",
-        "desc": "EL UMBRAL PIDE UN 12 % MÁS, EN VEZ DE 6"
+        "desc": "EL UMBRAL PIDE 12 PUNTOS MÁS DE OBJETIVO, EN VEZ DE 6"
       },
       "noTip": {
         "name": "SIN PROPINA",
-        "desc": "EL TIEMPO QUE SOBRA NO DA PUNTOS"
+        "desc": "EL TIEMPO QUE SOBRA NO DA PUNTOS DE RAPIDEZ"
       }
     },
     "onTime": "¡A TIEMPO! RACHA +1",
@@ -2220,9 +2123,9 @@
         "yes": "SÍ",
         "no": "NO",
         "explain": {
-          "1": "SALE UNA PALABRA: A VECES EXISTE Y A VECES ES INVENTADA",
-          "2": "TOCA SÍ O NO EN TU MÓVIL. SON 5 RONDAS",
-          "3": "CUANTO ANTES ACIERTES, MÁS PUNTOS. ACERTAR SEGUIDO MULTIPLICA"
+          "1": "SALE UNA PALABRA: UNAS EXISTEN Y OTRAS SON INVENTADAS",
+          "2": "TOCA SÍ O NO EN TU MÓVIL ANTES DE QUE SE QUEME LA MECHA",
+          "3": "5 RONDAS. CUANTO ANTES ACIERTES, MÁS PUNTOS; ACERTAR SEGUIDO MULTIPLICA"
         },
         "role": {
           "1": "MIRA LA PALABRA EN LA TELE O EN TU MÓVIL",
@@ -2238,8 +2141,8 @@
         "ask": "¿CUÁL ES LA INTRUSA?",
         "explain": {
           "1": "SALEN LAS LETRAS DE UN TABLERO Y 4 PALABRAS",
-          "2": "TRES SALEN CON ESAS LETRAS. UNA ES LA INTRUSA",
-          "3": "TOCA LA INTRUSA EN TU MÓVIL. SON 5 RONDAS"
+          "2": "TRES SE FORMAN CON ESAS LETRAS; LA INTRUSA NECESITA UNA QUE NO ESTÁ",
+          "3": "TÓCALA EN TU MÓVIL ANTES QUE NADIE. 5 RONDAS"
         },
         "role": {
           "1": "MIRA LAS LETRAS",
@@ -2255,8 +2158,8 @@
         "ask": "ESCRIBE LA PALABRA DE {{n}} LETRAS",
         "explain": {
           "1": "SALE UNA PALABRA CON LAS LETRAS REVUELTAS",
-          "2": "ESCRÍBELA BIEN EN TU MÓVIL",
-          "3": "EL PRIMERO SE LLEVA MÁS PUNTOS. SON 5 RONDAS"
+          "2": "ESCRÍBELA BIEN EN TU MÓVIL; SI FALLAS, PRUEBA OTRA VEZ",
+          "3": "5 RONDAS. EL PRIMERO EN ACERTAR SE LLEVA MÁS PUNTOS"
         },
         "role": {
           "1": "MIRA LAS LETRAS REVUELTAS",
@@ -2273,8 +2176,8 @@
         "firstTakes": "CADA LETRA ES PARA QUIEN LA COGE PRIMERO",
         "explain": {
           "1": "A LA PALABRA LE FALTA UNA LETRA",
-          "2": "CADA UNO ELIGE UNA LETRA QUE FORME UNA PALABRA. LA QUE COGES, YA NO LA PUEDE COGER NADIE",
-          "3": "SI SE ACABAN LAS LETRAS BUENAS, LA RONDA TERMINA AHÍ"
+          "2": "TOCA UNA LETRA QUE FORME UNA PALABRA. CADA LETRA ES DE QUIEN LA COGE PRIMERO",
+          "3": "CUANDO NO QUEDAN LETRAS QUE VALGAN, LA RONDA TERMINA. 5 RONDAS"
         },
         "role": {
           "1": "MIRA EL HUECO",
@@ -2289,14 +2192,14 @@
         "question": "UNA PALABRA SIN LA {{letter}}",
         "banned": "LETRA PROHIBIDA: {{letter}}",
         "explain": {
-          "1": "SALE UN TABLERO CON LA E",
-          "2": "ESCRIBE UNA PALABRA DE 4 LETRAS O MÁS QUE NO LLEVE LA E",
+          "1": "SALE UN TABLERO… PERO LA E ESTÁ PROHIBIDA",
+          "2": "ESCRIBE UNA PALABRA DE 4 LETRAS O MÁS SIN E: EL MÓVIL NO TE DEJA PONERLA",
           "3": "SON 5 RONDAS: CUANTO ANTES, MÁS PUNTOS"
         },
         "role": {
           "1": "MIRA LAS LETRAS",
           "2": "ESCRIBE UNA PALABRA SIN E",
-          "3": "SI LLEVA E, NO VALE"
+          "3": "LA E NO SE PUEDE ESCRIBIR"
         }
       },
       "correcta": {
@@ -2307,9 +2210,9 @@
         "ask": "¿CUÁL VA EN EL HUECO?",
         "change": "PUEDES CAMBIAR TU VOTO HASTA QUE ACABE LA RONDA",
         "explain": {
-          "1": "UNA LETRA DEL TABLERO ESTÁ TAPADA",
-          "2": "LAS DOS PALABRAS NECESITAN UNA LETRA QUE NO SE VE: SOLO UNA ES LA TAPADA",
-          "3": "LAS PALABRAS DEL TABLERO DAN LA PISTA. SON 5 RONDAS"
+          "1": "EN EL TABLERO HAY UN HUECO ROSA Y UNA LETRA TAPADA",
+          "2": "SALEN DOS PALABRAS. LAS DOS NECESITAN UNA LETRA QUE NO SE VE, PERO SOLO UNA USA LA TAPADA",
+          "3": "VOTA EN TU MÓVIL; PUEDES CAMBIAR HASTA QUE ACABE LA RONDA. 5 RONDAS"
         },
         "role": {
           "1": "MIRA EL TABLERO Y LAS LETRAS EN LA TELE",
@@ -2329,8 +2232,8 @@
         "halfway": "A MITAD DE TIEMPO SALEN OTRA VEZ",
         "explain": {
           "1": "LAS LETRAS DEL TABLERO SE VEN SOLO 1 SEGUNDO",
-          "2": "LUEGO SE TAPAN: RELLENA EL TABLERO DE MEMORIA",
-          "3": "A MITAD DE TIEMPO SE VEN OTRO SEGUNDO"
+          "2": "LUEGO SE TAPAN: ESCRIBE PALABRAS DE MEMORIA",
+          "3": "A MITAD DE TIEMPO SE VEN OTRO SEGUNDO. ¡ATENTOS A LA TELE!"
         },
         "role": {
           "1": "MIRA LA TELE AL EMPEZAR: ¡SOLO 1 SEGUNDO!",
@@ -2347,8 +2250,8 @@
         "undo": "DESHACER",
         "send": "¡ENVIAR!",
         "explain": {
-          "1": "CADA MÓVIL TIENE UNAS LETRAS DEL TABLERO",
-          "2": "PARA FORMAR UNA PALABRA, CADA UNO TOCA SU LETRA EN EL ORDEN BUENO",
+          "1": "CADA MÓVIL TIENE ALGUNAS LETRAS DEL TABLERO",
+          "2": "PARA FORMAR UNA PALABRA, CADA UNO TOCA SU LETRA CUANDO LE TOCA, EN ORDEN",
           "3": "LLENAD LA MITAD DEL TABLERO. CUALQUIERA PUEDE DESHACER O ENVIAR"
         },
         "role": {
@@ -2366,8 +2269,8 @@
         "goal": "EQUIPO: {{n}} / {{total}}",
         "explain": {
           "1": "LAS LETRAS DEL TABLERO CAMBIAN DE SITIO CADA 1,5 S",
-          "2": "ESCRIBE EN TU MÓVIL TODAS LAS PALABRAS QUE VEAS",
-          "3": "CADA LETRA CUENTA: GANA QUIEN MÁS SUME"
+          "2": "MÍRALAS EN LA TELE Y ESCRIBE EN TU MÓVIL TODAS LAS PALABRAS QUE VEAS",
+          "3": "PALABRAS DE 3 LETRAS O MÁS; CADA LETRA PUNTÚA"
         },
         "role": {
           "1": "MIRA LA TELE: LAS LETRAS NO ESTÁN EN TU MÓVIL",
@@ -2387,14 +2290,14 @@
         "burnt": "FALLOS: −{{n}} S",
         "missCost": "CADA FALLO QUEMA {{n}} S DEL RELOJ",
         "explain": {
-          "1": "HAY 2 MINUTOS EN EL RELOJ. LA PATATA PASA EN CORRO: A TODOS, POR TURNOS",
-          "2": "QUIEN LA TIENE ESCRIBE UNA PALABRA Y LA PASA. CADA FALLO QUEMA 3 S",
-          "3": "CUANDO EL RELOJ LLEGA A 0, ¡BOOM! LLEGAD AL OBJETIVO DE PALABRAS ANTES"
+          "1": "HAY 2 MINUTOS EN EL RELOJ Y UNA PATATA QUE VA PASANDO EN CORRO",
+          "2": "QUIEN LA TIENE ESCRIBE UNA PALABRA Y LA PASA. LOS DEMÁS NO PUEDEN ESCRIBIR: ¡AYUDAD EN VOZ ALTA!",
+          "3": "CADA FALLO QUEMA 3 S. LLEGAD AL OBJETIVO DE PALABRAS ANTES DEL ¡BOOM!"
         },
         "role": {
           "1": "CUANDO TENGAS LA PATATA, ESCRIBE UNA PALABRA",
           "2": "SI NO LA TIENES, TU TECLADO SE APAGA: ¡AYUDA EN VOZ ALTA!",
-          "3": "NO FALLES: CADA FALLO QUEMA TIEMPO"
+          "3": "NO FALLES: CADA FALLO QUEMA 3 S"
         },
         "youNext": "¡DESPUÉS TE TOCA A TI!",
         "missed": "¡{{name}} FALLÓ! −{{n}} S",
@@ -2409,9 +2312,9 @@
         "done": "¡LA TIENE!",
         "doneYou": "¡LA TIENES! BUSCA OTRAS DE {{n}} LETRAS: +{{points}} CADA UNA",
         "explain": {
-          "1": "TENÉIS 60 S PARA ENCONTRAR LA PALABRA MÁS LARGA",
-          "2": "LA TELE SOLO ENSEÑA LAS FICHAS DE LA MEJOR DE CADA UNO, SIN LAS LETRAS",
-          "3": "QUIEN LA ENCUENTRA PUEDE SEGUIR BUSCANDO OTRAS IGUAL DE LARGAS. LOS DEMÁS PUNTÚAN POR EL TAMAÑO DE LA SUYA"
+          "1": "TENÉIS 60 S PARA ENCONTRAR LA PALABRA MÁS LARGA DEL TABLERO",
+          "2": "LA TELE ENSEÑA CUÁNTAS LETRAS TIENE LA MEJOR DE CADA UNO, PERO NO CUÁL ES",
+          "3": "QUIEN DA CON LA MÁS LARGA BUSCA OTRAS IGUAL DE LARGAS; LOS DEMÁS PUNTÚAN POR EL TAMAÑO DE LA SUYA"
         },
         "role": {
           "1": "BUSCA LA PALABRA MÁS LARGA QUE PUEDAS",
@@ -2431,13 +2334,13 @@
         "recharging": "RECARGANDO… PIENSA LA SIGUIENTE",
         "explain": {
           "1": "TODOS ESCRIBEN EN EL MISMO TABLERO",
-          "2": "CADA UNO SOLO PUEDE PONER UNA PALABRA CADA 6 S, ACIERTE O NO",
+          "2": "CADA UNO PUEDE ENVIAR UNA PALABRA CADA 6 S, ACIERTE O NO",
           "3": "LLENAD EL TABLERO ANTES DE QUE SE ACABE EL TIEMPO"
         },
         "role": {
           "1": "ESCRIBE UNA PALABRA DEL TABLERO",
           "2": "LUEGO ESPERA 6 S A QUE SE RECARGUE",
-          "3": "¡REPARTIOS LAS PALABRAS EN VOZ ALTA!"
+          "3": "¡REPARTÍOS LAS PALABRAS EN VOZ ALTA!"
         }
       },
       "mentira": {
@@ -2450,9 +2353,9 @@
         "uncoveredClock": "¡SE DESTAPA UNA FALSA!",
         "nextReveal": "OTRA A LOS {{n}} S",
         "explain": {
-          "1": "UN TABLERO NORMAL, PERO CON 3 LETRAS QUE NO PERTENECEN A LA PALABRA",
-          "2": "QUIEN USA UNA LETRA FALSA FALLA Y LA DESTAPA PARA TODOS",
-          "3": "CON 30, 20 Y 10 S, SE DESTAPA UNA SOLA"
+          "1": "UN TABLERO NORMAL… CON 3 LETRAS QUE NO SON DE LA PALABRA",
+          "2": "SI ESCRIBES UNA PALABRA CON UNA FALSA, FALLAS Y LA DESTAPAS PARA TODOS",
+          "3": "CUANDO QUEDAN 30, 20 Y 10 S, SE DESTAPA UNA SOLA"
         },
         "role": {
           "1": "ESCRIBE PALABRAS CON LAS LETRAS DEL TABLERO",
@@ -2506,9 +2409,9 @@
           "timeout": "¡{{name}} SE QUEDÓ SIN TIEMPO!"
         },
         "explain": {
-          "1": "HAY UNA PALABRA LARGA ESCONDIDA. CADA FALLO DIBUJA UN TROZO DEL AHORCADO, DESDE EL SUELO: 10 FALLOS Y SE ACABA",
-          "2": "POR TURNOS, CADA UNO PIDE UNA LETRA DESDE SU MÓVIL: PUNTOS POR CADA VEZ QUE SALE",
-          "3": "CUALQUIERA PUEDE RESOLVER EN CUALQUIER MOMENTO: MUCHOS PUNTOS, PERO SI FALLAS PIERDES TU TURNO"
+          "1": "HAY UNA PALABRA LARGA ESCONDIDA. CADA FALLO DIBUJA UN TROZO DEL AHORCADO, DESDE EL SUELO: A LOS 10, SE ACABA",
+          "2": "POR TURNOS, CADA UNO PIDE UNA LETRA DESDE SU MÓVIL: PUNTOS CADA VEZ QUE SALE",
+          "3": "CUALQUIERA PUEDE RESOLVER CUANDO QUIERA: MUCHOS PUNTOS, PERO SI FALLA PIERDE SU TURNO"
         },
         "role": {
           "1": "CUANDO TE TOQUE, TOCA UNA LETRA (TIENES 12 S)",
@@ -2529,9 +2432,9 @@
         "hint": "SOLO LAS PALABRAS QUE SALEN CON LAS LETRAS",
         "ask": "¡PESCA LAS BUENAS!",
         "explain": {
-          "1": "POR TU MÓVIL NADAN MUCHAS PALABRAS: CASI TODAS SON TRAMPA",
-          "2": "PESCA SOLO LAS QUE SALEN CON LAS LETRAS DEL TABLERO",
-          "3": "PECES SEGUIDOS SUMAN MÁS (HASTA ×2) Y LOS DORADOS VALEN ×3. SI PESCAS UNO MALO, PIERDES LA RACHA Y TE QUEDAS 2 S SIN CAÑA"
+          "1": "POR TU MÓVIL NADAN PALABRAS: CASI TODAS SON TRAMPA",
+          "2": "PESCA SOLO LAS QUE SE FORMAN CON LAS LETRAS DEL TABLERO DE LA TELE",
+          "3": "SEGUIDOS SUMAN MÁS (HASTA ×2) Y LOS DORADOS VALEN ×3. UNO MALO: PIERDES LA RACHA Y 2 S SIN CAÑA"
         },
         "role": {
           "1": "TOCA UN PEZ PARA PESCARLO",
@@ -2728,6 +2631,286 @@
         "name": "REMONTADA",
         "desc": "QUIEN VA DETRÁS GANA UN 50 % EXTRA"
       }
+    }
+  },
+  "onboarding": {
+    "common": {
+      "howto": "CÓMO SE JUEGA",
+      "skip": "SALTAR",
+      "next": "SIGUIENTE",
+      "play": "¡A JUGAR!",
+      "back": "ANTERIOR",
+      "again": "SIEMPRE PUEDES VOLVER A VERLO EN «{{button}}»",
+      "keysMove": "PARA MOVERTE",
+      "keysSkip": "PARA SALTAR",
+      "title": "CÓMO SE JUEGA A {{mode}}",
+      "first": "FORMA ANAGRAMAS",
+      "podium": "SUBE AL PODIO",
+      "you": "TÚ"
+    },
+    "lexio": {
+      "s1": {
+        "h": "FORMA ANAGRAMAS",
+        "p": "CON LAS LETRAS DEL TABLERO, ESCRIBE TODAS LAS PALABRAS QUE PUEDAS ANTES DE QUE SE ACABE EL TIEMPO. CADA ACIERTO SE DESTAPA EN LA LISTA."
+      },
+      "s2": {
+        "h": "CADA LETRA PUNTÚA",
+        "p": "EL NÚMERO DE CADA FICHA ES LO QUE VALE. LAS PALABRAS LARGAS Y CON LETRAS RARAS DAN MÁS PUNTOS."
+      },
+      "s3": {
+        "h": "LETRAS CON TRAMPA",
+        "p": "ALGUNAS FICHAS TE LO PONEN DIFÍCIL: NO SE VEN, SOBRAN, NO SE MUEVEN… TE LAS EXPLICAMOS CUANDO APARECEN."
+      },
+      "s4": {
+        "h": "ELIGE A QUÉ JUGAR",
+        "p": "CADA MODO TIENE SUS REGLAS. LA PRIMERA VEZ QUE ENTRES EN UNO, TE LO CONTAMOS PASO A PASO."
+      },
+      "s5": {
+        "h": "SOLO O CON AMIGOS",
+        "p": "JUEGA SOLO O CREA UNA SALA Y COMPARTE EL CÓDIGO: CADA UNO JUEGA DESDE SU MÓVIL."
+      },
+      "ill": {
+        "room": "SALA",
+        "pts": "{{n}} PTS"
+      }
+    },
+    "arcade": {
+      "s1": {
+        "h": "FORMA ANAGRAMAS",
+        "p": "ESCRIBE PALABRAS CON LAS LETRAS PARA LLEGAR AL OBJETIVO DE PUNTOS ANTES DE QUE SE ACABE EL RELOJ. ¡Y A POR EL SIGUIENTE NIVEL!",
+        "note": "AL LLEGAR AL OBJETIVO, PULSA TERMINAR CUANDO QUIERAS"
+      },
+      "s2": {
+        "h": "ERAS DE 3 NIVELES",
+        "p": "EL ÚLTIMO NIVEL DE CADA ERA, EL UMBRAL, ES MÁS DIFÍCIL Y DA MÁS PUNTOS. SUPERA ERAS PARA LLEGAR A LA ERA INFINITA."
+      },
+      "s3": {
+        "h": "UN RETO NUEVO",
+        "p": "CADA POCO LLEGA UNA LETRA CON TRAMPA NUEVA. LA PRIMERA VEZ QUE SALE, TE EXPLICAMOS CÓMO FUNCIONA."
+      },
+      "s4": {
+        "h": "REGLAS DE ERA",
+        "p": "CADA ERA TRAE UNA REGLA QUE TE AYUDA Y OTRA QUE TE LO COMPLICA. LAS VES AL EMPEZAR LA ERA."
+      },
+      "s5": {
+        "h": "HAZ RACHA",
+        "p": "LLEGA AL OBJETIVO RÁPIDO, NIVEL TRAS NIVEL, Y TU RACHA MULTIPLICARÁ TUS PUNTOS. SI TARDAS, BAJA."
+      },
+      "s6": {
+        "h": "LA BARRA LEXIO",
+        "p": "CADA PALABRA LA LLENA, Y MÁS SI LAS ENCADENAS RÁPIDO. LLENA, ACTIVA EL MODO LEXIO: PUNTOS DOBLES Y PISTAS DURANTE UNOS SEGUNDOS."
+      },
+      "s7": {
+        "h": "TIEMPO Y VIDAS",
+        "p": "EL RELOJ SE ACORTA POCO A POCO. DE VEZ EN CUANDO GANAS UNA VIDA EXTRA, Y SI TE ATASCAS APARECE UNA LETRA DE PISTA.",
+        "note": "EL INFINITO DE SIEMPRE SIGUE EN «CLÁSICO»"
+      },
+      "s8": {
+        "h": "SUBE AL PODIO",
+        "p": "TU MEJOR PARTIDA ENTRA EN EL RANKING: TOP SEMANAL Y TOP TOTAL. ¿HASTA DÓNDE LLEGARÁS?"
+      },
+      "ill": {
+        "goodDesc": "MÁS TIEMPO PARA ENCADENAR PALABRAS",
+        "badDesc": "NO SALEN LETRAS DE PISTA",
+        "fast": "RÁPIDO ▲",
+        "late": "TARDE ▼",
+        "life": "VIDA EXTRA",
+        "hint": "LETRA DE PISTA"
+      }
+    },
+    "infinite": {
+      "s1": {
+        "h": "FORMA ANAGRAMAS",
+        "p": "ESCRIBE PALABRAS CON LAS LETRAS PARA SUPERAR NIVEL TRAS NIVEL, HASTA QUE EL RELOJ TE GANE."
+      },
+      "s2": {
+        "h": "LLEGA AL OBJETIVO",
+        "p": "CONSIGUE LOS PUNTOS QUE PIDE EL NIVEL ANTES DE QUE SE ACABE EL TIEMPO. SI NO LLEGAS, SE ACABA LA PARTIDA."
+      },
+      "s3": {
+        "h": "SALTA NIVELES",
+        "p": "CUANTAS MÁS PALABRAS ENCUENTRES, MÁS NIVELES SUBES DE GOLPE. SI LAS ENCUENTRAS TODAS, ¡EL SALTO MÁS GRANDE!"
+      },
+      "s4": {
+        "h": "UNA AYUDITA",
+        "p": "SI LO HACES MUY BIEN, EN EL NIVEL SIGUIENTE TE MARCAMOS EN AZUL LAS LETRAS MÁS ÚTILES."
+      },
+      "s5": {
+        "h": "EL RELOJ APRIETA",
+        "p": "CADA NIVEL TIENES UN POCO MENOS DE TIEMPO. SI ENCUENTRAS TODAS LAS PALABRAS, GANAS UN SEGUNDO."
+      },
+      "s6": {
+        "h": "LLEGAN LOS RETOS",
+        "p": "CON LOS NIVELES APARECEN LETRAS CON TRAMPA. A MITAD DE RONDA SUENA UN AVISO Y SE DESTAPAN."
+      },
+      "s7": {
+        "h": "SUBE AL PODIO",
+        "p": "EL CLÁSICO TIENE SU PROPIO RANKING: GANA QUIEN LLEGA MÁS LEJOS. TAMBIÉN SE PUEDE JUGAR EN SALA."
+      },
+      "ill": {
+        "plus": "+{{n}} NIVEL",
+        "all": "¡TODAS! +5",
+        "useful": "LETRAS MÁS ÚTILES",
+        "lv": "NV. {{n}}"
+      }
+    },
+    "babel": {
+      "s1": {
+        "h": "FORMA ANAGRAMAS",
+        "p": "ESCRIBE PALABRAS CON LAS LETRAS PARA SUBIR LOS 10 PISOS DE LA TORRE Y VENCER AL JEFE."
+      },
+      "s2": {
+        "h": "SUBE LA TORRE",
+        "p": "CADA PISO ES MÁS DIFÍCIL. POR EL CAMINO HAY TIENDAS Y UN EVENTO, Y A VECES ELIGES CAMINO: EL ÉLITE ES MÁS DURO, PERO DA MEJOR PREMIO."
+      },
+      "s3": {
+        "h": "TÚ DECIDES",
+        "p": "AL LLEGAR AL OBJETIVO, SUBE YA AL SIGUIENTE PISO O SIGUE BUSCANDO PALABRAS PARA GANAR MÁS."
+      },
+      "s4": {
+        "h": "ELIGE UNA CARTA",
+        "p": "TRAS CADA PISO ELIGES UNA. LAS VENTAJAS TE AYUDAN; LOS PACTOS LO PONEN MÁS DIFÍCIL, PERO MULTIPLICAN TUS PUNTOS.",
+        "note": "EN SALA, LAS CARTAS SE VOTAN"
+      },
+      "s5": {
+        "h": "MONEDAS Y TIENDA",
+        "p": "GANAS MONEDAS AL SUBIR. GÁSTALAS EN LA TIENDA: CARTAS, OBJETOS O UNA VIDA EXTRA POR SI FALLAS UN PISO."
+      },
+      "s6": {
+        "h": "EL JEFE FINAL",
+        "p": "EN EL PISO 10, CADA PALABRA LE QUITA VIDA. SEGÚN SE ENFADA, CAMBIA SUS REGLAS: TOCA «¿QUÉ HACE?» PARA VERLAS."
+      },
+      "s7": {
+        "h": "TU PUNTUACIÓN",
+        "p": "TODO SUMA: PALABRAS, TIEMPO, PISOS Y MONEDAS. Y TUS PACTOS LO MULTIPLICAN."
+      },
+      "s8": {
+        "h": "SUBE AL PODIO",
+        "p": "COMPARA TU SUBIDA CON LA DE TODOS: PRIMERO CUENTA HASTA QUÉ PISO LLEGASTE, Y LUEGO LOS PUNTOS."
+      },
+      "ill": {
+        "floor": "PISO {{n}}",
+        "shop": "TIENDA",
+        "event": "EVENTO",
+        "elite": "ÉLITE",
+        "fork": "ELIGE CAMINO",
+        "boss": "JEFE",
+        "climb": "SUBIR",
+        "keep": "SEGUIR BUSCANDO",
+        "adv": "VENTAJA",
+        "pact": "PACTO",
+        "advDesc": "SI FALLAS UN PISO, LO REPITES",
+        "pactDesc": "CADA PALABRA ERRÓNEA QUITA TIEMPO",
+        "words": "PALABRAS",
+        "time": "TIEMPO",
+        "floors": "PISOS",
+        "coins": "MONEDAS",
+        "pacts": "PACTOS",
+        "score": "PUNTUACIÓN",
+        "breakdown": "DESGLOSE"
+      }
+    },
+    "daily": {
+      "s1": {
+        "h": "FORMA ANAGRAMAS",
+        "p": "CADA DÍA, UNA PALABRA NUEVA, LA MISMA PARA TODOS. ESCRIBE TODAS LAS PALABRAS QUE PUEDAS CON SUS LETRAS."
+      },
+      "s2": {
+        "h": "UNA SOLA RONDA",
+        "p": "TIENES UNA RONDA CONTRA EL RELOJ. ENCUÉNTRALAS TODAS PARA COMPLETAR EL RETO."
+      },
+      "s3": {
+        "h": "LOS RETOS DEL DÍA",
+        "p": "EL RETO TRAE SU DIFICULTAD Y SUS LETRAS CON TRAMPA, IGUALES PARA TODOS. LAS VES ANTES DE EMPEZAR."
+      },
+      "s4": {
+        "h": "RANKING DEL DÍA",
+        "p": "COMPARA TU PUNTUACIÓN CON LA DE TODOS LOS QUE HAN JUGADO HOY Y SUBE AL PODIO. MAÑANA, OTRO RETO."
+      },
+      "ill": {
+        "letters": "{{n}} LETRAS",
+        "words": "{{n}} PALABRAS",
+        "challenge": "RETO"
+      }
+    },
+    "fiesta": {
+      "s1": {
+        "h": "FORMA ANAGRAMAS",
+        "p": "Y MUCHO MÁS: MINIJUEGOS RÁPIDOS DE PALABRAS PARA JUGAR EN GRUPO, CON UNA TELE Y VUESTROS MÓVILES."
+      },
+      "s2": {
+        "h": "UNA TELE Y MÓVILES",
+        "p": "QUIEN CREA LA SALA PONE LA PANTALLA PRINCIPAL (TELE U ORDENADOR) Y NO JUEGA. LOS DEMÁS SE UNEN CON EL QR Y JUEGAN DESDE SU MÓVIL."
+      },
+      "s3": {
+        "h": "GIRA LA RULETA",
+        "p": "LA RULETA ELIGE CADA JUEGO. HAY CORTOS, DE RESPONDER RAPIDÍSIMO, Y LARGOS, CON UN TABLERO EN LA TELE."
+      },
+      "s4": {
+        "h": "EQUIPO O CADA UNO",
+        "p": "SEGÚN EL JUEGO, OS AYUDÁIS PARA SUMAR TODOS O COMPETÍS CADA UNO POR SU CUENTA. ACERTAR ANTES DA MÁS PUNTOS."
+      },
+      "s5": {
+        "h": "GIROS Y VELOCIDAD",
+        "p": "ALGUNOS JUEGOS TRAEN UN ¡GIRO! QUE CAMBIA LAS REGLAS. Y LA FIESTA VA CADA VEZ MÁS RÁPIDO."
+      },
+      "s6": {
+        "h": "TODOS AL PODIO",
+        "p": "ANTES DE CADA JUEGO, LA TELE EXPLICA CÓMO SE JUEGA. AL FINAL, PODIO. ¡UNA FIESTA NUNCA SE PIERDE!"
+      },
+      "ill": {
+        "everyone": "¡PUNTOS PARA TODOS!",
+        "first": "¡EL PRIMERO!",
+        "faster": "¡MÁS RÁPIDO!"
+      }
+    }
+  },
+  "mechanicInfo": {
+    "title": "RETOS",
+    "what": "QUÉ HACE",
+    "look": "CÓMO LA RECONOCES",
+    "when": "CUÁNDO SE DESTAPA",
+    "still": {
+      "name": "LETRA ENREDADA",
+      "what": "UNA LETRA SE QUEDA QUIETA: NO SE MUEVE CUANDO LAS DEMÁS SE BARAJAN.",
+      "look": "FICHA VERDE CON UNA ENREDADERA. SI ADEMÁS TIENE OTRO RETO, SOLO LA ENREDADERA.",
+      "when": "NO HACE FALTA: SIEMPRE ESTÁ A LA VISTA."
+    },
+    "dark": {
+      "name": "LETRA OSCURA",
+      "what": "EN CADA MEZCLA, UNA LETRA SE QUEDA EN NEGRO Y NO SE VE. CADA VEZ ES OTRA.",
+      "look": "FICHA NEGRA CON EL BORDE LILA DISCONTINUO.",
+      "when": "CON EL AVISO A MITAD DE RONDA: LA LETRA SE VE, SOLO QUEDA EL BORDE."
+    },
+    "fake": {
+      "name": "LETRA FALSA",
+      "what": "UNA LETRA SOBRA: NO ESTÁ EN NINGUNA PALABRA. SI LA USAS, LA PALABRA NO VALE.",
+      "look": "AL PRINCIPIO PARECE UNA MÁS. NADA LA DELATA.",
+      "when": "CON EL AVISO A MITAD DE RONDA SE PONE ROSA Y SE TACHA."
+    },
+    "hidden": {
+      "name": "LETRA OCULTA",
+      "what": "UNA LETRA NO SE VE, PERO SÍ CUENTA: TIENES QUE ADIVINAR CUÁL ES PARA USARLA.",
+      "look": "FICHA CIAN CON UN OJO TACHADO.",
+      "when": "CON EL AVISO A MITAD DE RONDA APARECE SU LETRA."
+    },
+    "mirrored": {
+      "name": "ESPEJO",
+      "what": "TODAS LAS LETRAS SALEN DEL REVÉS, COMO EN UN ESPEJO.",
+      "look": "FICHAS BLANQUECINAS CON UN BRILLO DE CRISTAL.",
+      "when": "CON EL AVISO A MITAD DE RONDA SE DAN LA VUELTA."
+    },
+    "first": {
+      "name": "PRIMERA LETRA",
+      "what": "CUANDO ACIERTAS UNA PALABRA, EN LA LISTA SOLO VES SU PRIMERA LETRA.",
+      "look": "LAS PALABRAS ACERTADAS SALEN CON «?» DESPUÉS DE LA PRIMERA LETRA.",
+      "when": "CON EL AVISO A MITAD DE RONDA SE VEN ENTERAS."
+    },
+    "lightning": {
+      "name": "LETRA RELÁMPAGO",
+      "what": "HASTA EL AVISO, LA LISTA DE PALABRAS SE APAGA 3 VECES DURANTE 2 S (2 SI EL AVISO LLEGA PRONTO). LAS CASILLAS DE ESA LETRA TARDAN 1 S MÁS EN VOLVER.",
+      "look": "FICHA AMARILLA CON UN RAYO. PARPADEA COMO UNA LUZ QUE FALLA JUSTO ANTES DE CADA APAGÓN.",
+      "when": "CON EL AVISO A MITAD DE RONDA DEJA DE APAGAR LA LISTA."
     }
   }
 }

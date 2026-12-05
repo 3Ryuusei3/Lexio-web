@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import BackHomeButton from "../atoms/BackHomeButton";
 import FullscreenButton from "../atoms/FullscreenButton";
 import { QRCodeSVG } from "qrcode.react";
@@ -25,6 +25,8 @@ import { resetFiesta } from "../modes/fiesta/controller";
 import { arcadeRoundTime } from "../modes/arcade";
 import { FiestaRoomSettings } from "./fiesta/FiestaRoomOptions";
 import KickButton from "../atoms/KickButton";
+import { ModeOnboarding } from "../lazyScreens";
+import { hasSeenHowto, isHowtoMode } from "../utils/howtoSeen";
 
 export default function GameRoom() {
   const { t } = useTranslation();
@@ -157,6 +159,12 @@ export default function GameRoom() {
   );
 
   const [inviting, setInviting] = useState(false);
+  // Joined a room of a mode never played: its "cómo se juega" while waiting
+  const [howto, setHowto] = useState(false);
+  useEffect(() => {
+    if (!isHost && role === "player" && roomId && isHowtoMode(gameMode) && !hasSeenHowto(gameMode))
+      setHowto(true);
+  }, [isHost, role, roomId, gameMode]);
   const canInvite = isAccount && !!roomId && !!roomCode && (isHost || role === "player");
 
   // QR + room code (anyone in the room can show it to invite others)
@@ -399,6 +407,11 @@ export default function GameRoom() {
       {showJoinForm && isMobile && joinAction}
       {inviting && roomCode && (
         <InviteModal code={roomCode} onClose={() => setInviting(false)} />
+      )}
+      {howto && isHowtoMode(gameMode) && (
+        <Suspense fallback={null}>
+          <ModeOnboarding mode={gameMode} isOpen onClose={() => setHowto(false)} />
+        </Suspense>
       )}
     </>
   );

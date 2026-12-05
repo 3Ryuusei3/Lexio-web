@@ -23,7 +23,7 @@ const loaders = {
   FiestaScreen: () => import("./components/fiesta/FiestaScreen"),
   ClansModal: () => import("./atoms/ClansModal"),
   UserSection: () => import("./atoms/UserSection"),
-  HowToPlayModal: () => import("./atoms/HowToPlayModal"),
+  ModeOnboarding: () => import("./atoms/ModeOnboarding"),
 };
 
 export const GameLost = lazy(loaders.GameLost);
@@ -45,7 +45,7 @@ export const UserSection = lazy(loaders.UserSection);
 export const UserNoticesBox = lazy(() =>
   loaders.UserSection().then((m) => ({ default: m.UserNoticesBox })),
 );
-export const HowToPlayModal = lazy(loaders.HowToPlayModal);
+export const ModeOnboarding = lazy(loaders.ModeOnboarding);
 
 let prefetched = false;
 /** All of them, in the background (once) */

@@ -1061,12 +1061,19 @@ html:not(.mobile) .game__container.fiesta-phone .back-control--corner {
   gap: 0.875rem;
   text-align: left;
 
+  // Each step: its number, then the text, both against the left edge
   p {
     display: flex;
+    justify-content: flex-start;
     gap: 0.625rem;
     align-items: flex-start;
+    width: 100%;
     font-size: 1.0625rem;
     line-height: 1.2;
+    text-align: left;
+  }
+  p > .btn {
+    flex: none;
   }
 }
 .fiesta-phone__bottom {

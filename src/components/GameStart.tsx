@@ -3,7 +3,8 @@ import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 import TopScores from "../atoms/TopScores";
-import { HowToPlayModal, UserNoticesBox, UserSection } from "../lazyScreens";
+import { ModeOnboarding, UserNoticesBox, UserSection } from "../lazyScreens";
+import { hasSeenHowto, isHowtoMode, type HowtoMode } from "../utils/howtoSeen";
 import DifficultySelector from "../atoms/DifficultySelector";
 import DailyChallengeInfo from "../atoms/DailyChallengeInfo";
 import HomeWelcome from "../atoms/HomeWelcome";
@@ -67,6 +68,9 @@ const ROOM_ONLY: GameModeId[] = ["fiesta"];
 
 /** The mode was picked once this session: home opens on its menu */
 let modePickedThisSession = false;
+
+/** Modes whose "cómo se juega" already opened on its own this session */
+const howtoAutoShown = new Set<string>();
 
 export default function GameStart() {
   const {
@@ -667,6 +671,15 @@ export default function GameStart() {
   // (joining from the mode picker: the game, not the last mode)
   const howToMode =
     homeStep === "modes" || (joinMode && joinFromModes) ? "lexio" : gameMode;
+  // "Cómo se juega" opens on its own the first time: LEXIO on the mode
+  // picker (once there's a player), each mode on its menu
+  useEffect(() => {
+    if (!hasValidName || welcome || userOpen) return;
+    if (homeStep === "menu" && joinMode) return;
+    if (!isHowtoMode(howToMode) || hasSeenHowto(howToMode) || howtoAutoShown.has(howToMode)) return;
+    howtoAutoShown.add(howToMode);
+    setHowToPlayModal(true);
+  }, [howToMode, homeStep, hasValidName, welcome, userOpen, joinMode]);
   const howToButton = (
     <button
       type="button"
@@ -1062,12 +1075,12 @@ export default function GameStart() {
         onCode={handleScannedCode}
       />
       {/* Loaded the first time it opens */}
-      {howToEverOpen && (
+      {howToEverOpen && isHowtoMode(howToMode) && (
         <Suspense fallback={null}>
-          <HowToPlayModal
+          <ModeOnboarding
             isOpen={howToPlayModal}
-            setHowToPlayModal={setHowToPlayModal}
-            mode={howToMode}
+            onClose={() => setHowToPlayModal(false)}
+            mode={howToMode as HowtoMode}
           />
         </Suspense>
       )}

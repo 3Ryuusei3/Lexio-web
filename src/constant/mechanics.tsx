@@ -4,22 +4,16 @@ import Mechanics from "../types/Mechanics";
 
 export type MechanicKey = keyof Mechanics;
 
+/** A challenge's example (its texts: mechanicInfo.<key> in the i18n files) */
 export interface MechanicInfo {
   key: MechanicKey;
-  label: string;
   cssClass: string;
-  description: string;
-  show: string;
   example: JSX.Element;
 }
 
 const MECHANICS_INFO: Record<MechanicKey, Omit<MechanicInfo, "key">> = {
   dark: {
-    label: "LETRA OSCURA",
     cssClass: "dark",
-    description:
-      "UNA DE LAS LETRAS ESTARÁ TAPADA SIN PODER VERSE. CAMBIARÁ DE LETRA CADA VEZ QUE SE REORGANICEN",
-    show: "DESAPARECE TRAS UN TIEMPO",
     example: (
       <div className="selectedWord">
         <span className="selectedLetter">
@@ -38,11 +32,7 @@ const MECHANICS_INFO: Record<MechanicKey, Omit<MechanicInfo, "key">> = {
     ),
   },
   fake: {
-    label: "LETRA FALSA",
     cssClass: "lost",
-    description:
-      "UNA DE LAS LETRAS NO PERTENECE AL CONJUNTO ORIGINAL. NO PUEDE USARSE PARA FORMAR PALABRAS VÁLIDAS.",
-    show: "SE MARCA EN ROJO TRAS UN TIEMPO",
     example: (
       <div className="selectedWord">
         <span className="selectedLetter">
@@ -61,10 +51,7 @@ const MECHANICS_INFO: Record<MechanicKey, Omit<MechanicInfo, "key">> = {
     ),
   },
   hidden: {
-    label: "LETRA OCULTA",
     cssClass: "highlight",
-    description: "UNA DE LAS LETRAS ESTARÁ OCULTA Y DEBERÁS ADIVINARLA",
-    show: "SE MUESTRA TRAS UN TIEMPO",
     example: (
       <div className="selectedWord">
         <span className="selectedLetter hidden">
@@ -84,10 +71,7 @@ const MECHANICS_INFO: Record<MechanicKey, Omit<MechanicInfo, "key">> = {
     ),
   },
   still: {
-    label: "LETRA ENREDADA",
     cssClass: "still",
-    description: "LA LETRA PERMANECERÁ FIJA Y NO SE REORDENARÁ",
-    show: "LA LETRA ENREDADA SE MARCA DE COLOR VERDE O SOLO CON UNA ENREDADERA SI FORMA PARTE DE OTRO RETO",
     example: (
       <div className="selectedWord">
         <span className="selectedLetter">
@@ -106,10 +90,7 @@ const MECHANICS_INFO: Record<MechanicKey, Omit<MechanicInfo, "key">> = {
     ),
   },
   first: {
-    label: "SOLO PRIMERA LETRA",
     cssClass: "won",
-    description: "AL ACERTAR, SOLO VERÁS LA PRIMERA LETRA DE CADA PALABRA",
-    show: "SE MUESTRAN TODAS LAS LETRAS TRAS UN TIEMPO",
     example: (
       <div
         className="wordlist"
@@ -143,11 +124,7 @@ const MECHANICS_INFO: Record<MechanicKey, Omit<MechanicInfo, "key">> = {
     ),
   },
   lightning: {
-    label: "LETRA RELÁMPAGO",
     cssClass: "lightning",
-    description:
-      "3 VECES ANTES DE QUE SE VEAN LAS LETRAS (2 SI SE VEN PRONTO), LA LISTA DE PALABRAS SE FUNDE 2 S Y LAS CASILLAS DE ESA LETRA, YA ACERTADAS, SIGUEN APAGADAS 1 S MÁS",
-    show: "LA FICHA ES AMARILLA, CON UN RAYO; PARPADEA COMO UNA LUZ QUE FALLA ANTES DE CAER",
     example: (
       <div className="selectedWord">
         <span className="selectedLetter">
@@ -166,10 +143,7 @@ const MECHANICS_INFO: Record<MechanicKey, Omit<MechanicInfo, "key">> = {
     ),
   },
   mirrored: {
-    label: "LETRAS ESPEJADAS",
     cssClass: "mirrored",
-    description: "LAS LETRAS APARECERÁN ESPEJADAS",
-    show: "LAS LETRAS ESPEJADAS NO SE MARCAN DE NINGÚN COLOR",
     example: (
       <div className="selectedWord">
         <span className="selectedLetter mirrored">

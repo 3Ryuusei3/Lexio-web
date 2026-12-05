@@ -28,10 +28,10 @@ export default function MechanicItem({ mechanicKey, onClick }: MechanicItemProps
           onClick(mechanicKey);
         }
       }}
-      aria-label={`Ver información sobre ${mechanicInfo.label}`}
+      aria-label={t(`mechanicInfo.${mechanicInfo.key}.name`)}
     >
       {/* Phones: without "LETRA" (same short labels as in the game) */}
-      <span className="mechanic-chip__long">{mechanicInfo.label}</span>
+      <span className="mechanic-chip__long">{t(`mechanicInfo.${mechanicInfo.key}.name`)}</span>
       <span className="mechanic-chip__short" aria-hidden="true">
         {t(`mechanicChips.${mechanicKey}.short`)}
       </span>

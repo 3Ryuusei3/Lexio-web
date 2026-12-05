@@ -17,6 +17,7 @@ import useFriendsStore from "./useFriendsStore";
 import useNoticesStore from "./useNoticesStore";
 import useGameStore from "./useGameStore";
 import { setUserIcon } from "./useUserIcons";
+import { mergeRemoteHowto } from "../utils/howtoSeen";
 
 /** Your own icon also where others' are shown (rankings, friends) */
 const shareIcon = (p: Profile) =>
@@ -64,6 +65,8 @@ const useAuthStore = create<AuthState>()((set, get) => {
       }
       return;
     }
+    // "Cómo se juega" already seen on another device
+    mergeRemoteHowto(user.user_metadata?.howto_seen);
     // Saved profile first: no waiting (nor asking for the name) offline
     const cached = readCachedProfile(user.id);
     if (cached && get().status !== "account") {

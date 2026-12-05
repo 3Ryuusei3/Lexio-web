@@ -199,64 +199,6 @@
       "babelGolden": "BABEL'S GOLDEN FLOOR STARTS IN..."
     }
   },
-  "howToPlay": {
-    "arcade": {
-      "title": "HOW TO PLAY ENDLESS?",
-      "eras": "EVERY 3 LEVELS ARE AN ERA. EACH ERA'S LAST LEVEL, THE THRESHOLD, HIDES A LONG WORD AND BRINGS A NEW CHALLENGE (IN A DIFFERENT ORDER EVERY GAME); FROM ERA 4, ITS FIRST LEVEL TOO. THEN COMES THE INFINITE ERA",
-      "goal": "REACH THE GOAL AND PRESS FINISH WHENEVER YOU WANT (OR ENTER TWICE ON THE EMPTY FIELD). IF TIME RUNS OUT BEFORE THE GOAL, THE GAME IS OVER",
-      "points": "EVERY ROUND SCORES, AND NOT JUST FOR THE WORDS",
-      "formula": "LETTERS + LEVEL (10 × LEVEL) + CHALLENGES (+15 % OF THE LETTERS EACH) + SPEED (THE LETTERS × THE TIME LEFT) + QUALITY (70, 90 AND 100 % OF THE BOARD) + THRESHOLD, × YOUR STREAK",
-      "racha": "YOUR STREAK COUNTS THE LEVELS IN A ROW WHERE YOU REACH THE GOAL BEFORE THE MARK ON THE CLOCK (WITH AT LEAST 40 % OF THE TIME LEFT). AT 3 YOUR POINTS ARE WORTH ×1.25, AT 6 ×1.5 AND AT 9 ×2. SPEND A LIFE AND IT'S BACK TO 0",
-      "lexio": "EVERY WORD FILLS THE LEXIO BAR A LITTLE; CHAINED ONES (LESS THAN 5 S APART) AND THOSE WITH THE X TILE, MUCH MORE. FULL, LEXIO MODE STARTS: 10 S OF ×2 TO YOUR POINTS (×3 IF YOU ARE PAST THE GOAL) AND THE START OF TWO WORDS YOU'RE MISSING. ONCE PER LEVEL",
-      "time": "EVERY ROUND THAT ISN'T PERFECT TAKES 1 S (2 IN THE INFINITE ERA), AND EVERY ERA 2 MORE (PLAY WELL AND YOU GET SOME BACK). EVERY 3 ERAS YOU WIN A LIFE. 15 S WITHOUT A WORD: A HINT LETTER",
-      "hintChip": "HINT",
-      "classic": "THE ENDLESS YOU KNOW IS STILL THERE, IN CLASSIC",
-      "rachaPerfect": "PERFECT +2",
-      "rules": "EVERY ERA BRINGS A RULE FOR YOU AND ONE AGAINST YOU (THE FIRST, ONLY ONE FOR). THEY LAST THE WHOLE ERA; IN THE INFINITE ERA THEY'RE DRAWN",
-      "rachaOnTime": "ON TIME +1",
-      "rachaLate": "LATE −1",
-      "rachaLongWord": "THE THRESHOLD'S LONG WORD +1"
-    },
-    "title": "HOW DOES ENDLESS WORK?",
-    "ready": "LET'S PLAY!",
-    "startNow": "START NOW!",
-    "lexio": {
-      "title": "HOW DO YOU PLAY LEXIO?",
-      "board": "MAKE WORDS WITH THE BOARD'S LETTERS BEFORE TIME RUNS OUT. EACH ONE YOU FIND IS REVEALED IN THE LIST",
-      "challenges": "AND IT WON'T BE EASY: THERE ARE FAKE, HIDDEN, TANGLED, DARK AND LIGHTNING LETTERS (THEY BLACK OUT THE LIST 3 TIMES, THEN THEIR CELLS)",
-      "modes": "CHOOSE WHAT TO PLAY",
-      "rooms": "PLAY ALONE OR CREATE A ROOM: SHARE THE CODE AND PLAY TOGETHER FROM YOUR PHONES"
-    },
-    "babel": {
-      "title": "HOW DO YOU PLAY BABEL?",
-      "tower": "CLIMB THE 10 FLOORS OF THE TOWER. EACH FLOOR IS A LEVEL WITH ITS POINTS GOAL AND ITS TIME, AND EACH ONE IS HARDER",
-      "goal": "REACH THE GOAL TO CLIMB. YOU CAN CLIMB AS SOON AS YOU GET THERE OR KEEP LOOKING: TIME LEFT AND EXTRA WORDS ALSO GIVE POINTS AND COINS",
-      "points": "POINTS",
-      "climb": "CLIMB",
-      "cards": "PASS A FLOOR AND PICK A CARD. ADVANTAGES HELP YOU FOR THE REST OF THE CLIMB; PACTS MAKE IT HARDER, BUT MULTIPLY YOUR POINTS",
-      "cardsRoom": "IN A ROOM, CARDS ARE VOTED AND THE CAPTAIN USES THE POWERS",
-      "coins": "EARN COINS AND SPEND THEM AT THE SHOP, AFTER FLOORS 3 AND 9. AFTER 6 THERE'S AN EVENT WITH A REWARD TO CHOOSE",
-      "shop": "SHOP",
-      "event": "EVENT",
-      "lives": "MISS THE GOAL AND THE CLIMB IS OVER… UNLESS YOU HAVE AN EXTRA LIFE: THEN YOU PLAY THE FLOOR AGAIN",
-      "boss": "ON FLOOR 10 THE BOSS AWAITS, WITH ITS OWN RULES: TAKE ITS LIFE DOWN TO ZERO",
-      "score": "YOUR SCORE: WORDS + TIME + FLOORS CLIMBED (10, 20, 30…) + COINS EARNED (3 POINTS EACH, 3 MORE IF LEFT OVER), × YOUR MULTIPLIER (×0.05 PER FLOOR PASSED, PLUS YOUR PACTS)"
-    },
-    "daily": {
-      "title": "HOW DOES THE DAILY CHALLENGE WORK?",
-      "word": "EVERY DAY THERE'S A NEW CHALLENGE: ONE WORD, THE SAME FOR EVERYONE",
-      "round": "ONE ROUND ONLY: FIND ALL THE WORDS YOU CAN BEFORE TIME RUNS OUT. EACH ONE ADDS POINTS",
-      "challenges": "THE CHALLENGE COMES WITH ITS OWN DIFFICULTY AND ITS CHALLENGES OF THE DAY",
-      "ranking": "FIND THEM ALL TO COMPLETE IT AND COMPARE YOUR SCORE IN THE DAY'S RANKING. TOMORROW, ANOTHER ONE"
-    },
-    "fiesta": {
-      "title": "HOW DOES FIESTA WORK?",
-      "screens": "A MAIN SCREEN (A TV OR A COMPUTER) SHOWS THE GAME, AND EVERYONE PLAYS ON THEIR PHONE",
-      "shorts": "SHORT GAMES: 5 ROUNDS IN A ROW. THE SOONER YOU'RE RIGHT, THE MORE POINTS",
-      "longs": "LONG GAMES: 1 TO 2 MINUTES, WITH A BOARD ON THE TV. BEFORE EACH GAME, A ROULETTE",
-      "lists": "AS A TEAM, BEAT THE CHALLENGE AND EVERYONE SCORES (HALF WAY, HALF OF IT); EVERYONE FOR THEMSELVES, EACH ADDS UP THEIR OWN (WITH STREAKS AND MULTIPLIERS). A PARTY CAN'T BE LOST: YOU ALWAYS GET TO THE END"
-    }
-  },
   "topScores": {
     "title": "TOP SCORES",
     "thisWeek": "WEEKLY TOP",
@@ -284,31 +226,6 @@
     "followsMode": "THE RANKING FOLLOWS THE MODE AND DIFFICULTY YOU HAVE PICKED",
     "groupOf": "{{count}} PLAYERS",
     "groupGame": "GROUP GAME"
-  },
-  "mechanics": {
-    "title": "GAME MECHANICS",
-    "fake": "Fake Letter",
-    "fakeDesc": "A letter that doesn't belong to any word.",
-    "hidden": "Hidden Letter",
-    "hiddenDesc": "A letter is hidden, you must guess which one it is.",
-    "first": "First Letter",
-    "firstDesc": "Only the first letter of each word is visible.",
-    "dark": "Dark Letter",
-    "darkDesc": "A letter darkens periodically.",
-    "still": "Stuck Letter",
-    "stillDesc": "A letter doesn't move when others are shuffled.",
-    "commonLetter": "Common letter",
-    "commonLetterDesc": "The 2 most common letters are marked in green",
-    "stillLetter": "Stuck letter",
-    "stillLetterDesc": "This letter doesn't shuffle with the others",
-    "darkLetter": "Dark letter",
-    "darkLetterDesc": "This letter is shown in black, harder to see",
-    "fakeLetter": "Fake letter",
-    "fakeLetterDesc": "This letter cannot be used to form words",
-    "hiddenLetter": "Hidden letter",
-    "hiddenLetterDesc": "This letter is hidden but can be used",
-    "firstLetterRequired": "First letter required",
-    "firstLetterRequiredDesc": "All words must start with this letter"
   },
   "voting": {
     "title": "Do you like this project?",
@@ -426,20 +343,6 @@
     "starting": "Starting...",
     "level": "Level {{level}}",
     "getReady": "Get ready"
-  },
-  "instructions": {
-    "findAllWords": "IN EACH LEVEL, YOU MUST GUESS ALL THE WORDS THAT CAN BE FORMED BEFORE TIME RUNS OUT",
-    "wordsOrganized": "WORDS ARE ORGANIZED BY DIFFICULTY ACCORDING TO FREQUENCY OF USE AS PERCEIVED BY USERS",
-    "example": "LET'S SEE AN EXAMPLE",
-    "pointsSystem": "EACH WORD GIVES POINTS BASED ON ITS LENGTH AND THE FREQUENCY OF USE OF ITS LETTERS",
-    "lowPoints": "4 POINTS",
-    "mediumPoints": "8 POINTS",
-    "highPoints": "12 POINTS",
-    "passLevel": "BEAT THE MINIMUM SCORE TO PASS THE LEVEL. IF YOU GUESS ALL WORDS, YOU'LL GET HELP!",
-    "extraTime": "+1s EXTRA",
-    "commonLetters": "2 MOST COMMON LETTERS",
-    "newChallenges": "AS YOU LEVEL UP, YOU'LL FIND NEW CHALLENGES...",
-    "startPlaying": "START PLAYING NOW AND DISCOVER THEM ALL. READY TO MASTER THE VOCABULARY?"
   },
   "connection": {
     "disconnected": "Connection lost",
@@ -1322,7 +1225,7 @@
     },
     "bossInfo": {
       "what": "WHAT DOES IT DO?",
-      "how": "BRING ITS LIFE DOWN TO ZERO BEFORE TIME RUNS OUT: EVERY WORD YOU FIND TAKES AWAY ITS POINTS. ITS LIFE IS {{life}} % OF THE BOARD'S POINTS. AT 66 % AND 33 % IT GETS ANGRY AND CHANGES PHASE.",
+      "how": "BRING ITS LIFE DOWN TO ZERO BEFORE TIME RUNS OUT: EVERY WORD TAKES AWAY ITS POINTS. IT HAS AS MUCH LIFE AS {{life}} % OF THE BOARD'S POINTS. AT 66 % AND 33 % IT GETS ANGRY AND CHANGES PHASE.",
       "life": "LIFE",
       "now": "NOW",
       "ok": "GOT IT",
@@ -1537,7 +1440,7 @@
     "finishAgain": "SURE?",
     "era": "ERA {{era}}",
     "eraInfinite": "ENDLESS ERA",
-    "level": "LEVEL {{n}}/5",
+    "level": "LEVEL {{n}}/3",
     "racha": "STREAK ×{{x}}",
     "lives_one": "{{count}} LIFE",
     "lives_other": "{{count}} LIVES",
@@ -1592,7 +1495,7 @@
     "rules": {
       "quickHints": {
         "name": "QUICK HINTS",
-        "desc": "YOU START WITH 4 HINT LETTERS; THEN 10 S WITHOUT A WORD GIVE ANOTHER (UP TO 5)"
+        "desc": "YOU START WITH 4 HINT LETTERS, THEN ONE MORE EVERY 10 S WITHOUT A WORD (UP TO 5)"
       },
       "longCombo": {
         "name": "LONG COMBO",
@@ -1604,11 +1507,11 @@
       },
       "lowAim": {
         "name": "LOW AIM",
-        "desc": "THE GOAL DROPS 5 %"
+        "desc": "THE GOAL ASKS FOR 5 POINTS LESS (FROM 40 % TO 35 %, FOR EXAMPLE)"
       },
       "safetyNet": {
         "name": "SAFETY NET",
-        "desc": "FAIL A LEVEL AND PLAY IT AGAIN, NO LIFE OR STREAK LOST (ONCE)"
+        "desc": "FAIL A LEVEL AND YOU REPEAT IT WITHOUT SPENDING A LIFE OR YOUR STREAK (ONCE PER ERA)"
       },
       "secondFill": {
         "name": "SECOND CHARGE",
@@ -1620,7 +1523,7 @@
       },
       "perfectBonus": {
         "name": "PERFECT PRIZE",
-        "desc": "EVERY PERFECT ROUND GIVES 3 S"
+        "desc": "EVERY PERFECT ROUND ADDS 3 S TO THE CLOCK"
       },
       "spyglass": {
         "name": "SPYGLASS",
@@ -1636,7 +1539,7 @@
       },
       "tailwind": {
         "name": "TAILWIND",
-        "desc": "EVERY LEVEL ON TIME ADDS 2 TO THE STREAK"
+        "desc": "EVERY LEVEL ON TIME ADDS 2 TO THE STREAK, INSTEAD OF 1"
       },
       "noHints": {
         "name": "NO HINTS",
@@ -1660,7 +1563,7 @@
       },
       "shortCombo": {
         "name": "SHORT COMBO",
-        "desc": "ONLY 3 S TO CHAIN WORDS"
+        "desc": "ONLY 3 S TO CHAIN WORDS, INSTEAD OF 5"
       },
       "nervousShuffle": {
         "name": "JITTERY SHUFFLE",
@@ -1668,15 +1571,15 @@
       },
       "stubborn": {
         "name": "STUBBORN CHALLENGES",
-        "desc": "THE CHALLENGES' LETTERS NEVER SHOW AS THEY ARE"
+        "desc": "CHALLENGE LETTERS ARE NEVER REVEALED: NO HALFWAY SOUND"
       },
       "highThreshold": {
         "name": "HIGH THRESHOLD",
-        "desc": "THE THRESHOLD ASKS 12 % MORE, INSTEAD OF 6"
+        "desc": "THE THRESHOLD ASKS FOR 12 MORE GOAL POINTS, INSTEAD OF 6"
       },
       "noTip": {
         "name": "NO TIP",
-        "desc": "TIME LEFT GIVES NO POINTS"
+        "desc": "TIME LEFT DOESN'T GIVE SPEED POINTS"
       }
     },
     "onTime": "ON TIME! STREAK +1",
@@ -2235,9 +2138,9 @@
         "yes": "YES",
         "no": "NO",
         "explain": {
-          "1": "A WORD SHOWS UP: SOMETIMES IT'S REAL, SOMETIMES MADE UP",
-          "2": "TAP YES OR NO ON YOUR PHONE. 5 ROUNDS",
-          "3": "THE SOONER YOU'RE RIGHT, THE MORE POINTS. A STREAK MULTIPLIES THEM"
+          "1": "A WORD SHOWS UP: SOME ARE REAL AND SOME ARE MADE UP",
+          "2": "TAP YES OR NO ON YOUR PHONE BEFORE THE FUSE BURNS OUT",
+          "3": "5 ROUNDS. THE SOONER YOU GET IT, THE MORE POINTS; RIGHT ANSWERS IN A ROW MULTIPLY"
         },
         "role": {
           "1": "LOOK AT THE WORD ON THE TV OR YOUR PHONE",
@@ -2253,8 +2156,8 @@
         "ask": "WHICH ONE IS THE INTRUDER?",
         "explain": {
           "1": "A BOARD'S LETTERS AND 4 WORDS SHOW UP",
-          "2": "THREE CAN BE MADE WITH THOSE LETTERS. ONE IS THE INTRUDER",
-          "3": "TAP THE INTRUDER ON YOUR PHONE. 5 ROUNDS"
+          "2": "THREE CAN BE MADE WITH THOSE LETTERS; THE ODD ONE NEEDS ONE THAT ISN'T THERE",
+          "3": "TAP IT ON YOUR PHONE BEFORE ANYONE ELSE. 5 ROUNDS"
         },
         "role": {
           "1": "LOOK AT THE LETTERS",
@@ -2270,8 +2173,8 @@
         "ask": "TYPE THE {{n}}-LETTER WORD",
         "explain": {
           "1": "A WORD SHOWS UP WITH ITS LETTERS SCRAMBLED",
-          "2": "TYPE IT RIGHT ON YOUR PHONE",
-          "3": "THE FIRST ONE GETS MORE POINTS. 5 ROUNDS"
+          "2": "TYPE IT RIGHT ON YOUR PHONE; IF YOU MISS, TRY AGAIN",
+          "3": "5 ROUNDS. THE FIRST TO GET IT TAKES MORE POINTS"
         },
         "role": {
           "1": "LOOK AT THE SCRAMBLED LETTERS",
@@ -2288,8 +2191,8 @@
         "firstTakes": "EACH LETTER IS FOR WHOEVER TAKES IT FIRST",
         "explain": {
           "1": "THE WORD IS MISSING A LETTER",
-          "2": "EACH ONE PICKS A LETTER THAT MAKES A WORD. ONCE TAKEN, NOBODY ELSE CAN USE IT",
-          "3": "IF THE GOOD LETTERS RUN OUT, THE ROUND ENDS THERE"
+          "2": "TAP A LETTER THAT MAKES A WORD. EACH LETTER BELONGS TO WHOEVER TAKES IT FIRST",
+          "3": "WHEN NO GOOD LETTERS ARE LEFT, THE ROUND ENDS. 5 ROUNDS"
         },
         "role": {
           "1": "LOOK AT THE GAP",
@@ -2304,14 +2207,14 @@
         "question": "A WORD WITHOUT {{letter}}",
         "banned": "BANNED LETTER: {{letter}}",
         "explain": {
-          "1": "A BOARD WITH AN E SHOWS UP",
-          "2": "TYPE A WORD OF 4+ LETTERS WITHOUT THE E",
+          "1": "A BOARD SHOWS UP… BUT THE E IS BANNED",
+          "2": "TYPE A WORD OF 4 LETTERS OR MORE WITHOUT AN E: YOUR PHONE WON'T LET YOU TYPE IT",
           "3": "5 ROUNDS: THE SOONER, THE MORE POINTS"
         },
         "role": {
           "1": "LOOK AT THE LETTERS",
           "2": "TYPE A WORD WITHOUT E",
-          "3": "WITH AN E, IT DOESN'T COUNT"
+          "3": "THE E CAN'T BE TYPED"
         }
       },
       "correcta": {
@@ -2322,9 +2225,9 @@
         "ask": "WHICH ONE GOES IN THE SLOT?",
         "change": "YOU CAN CHANGE YOUR VOTE UNTIL THE ROUND ENDS",
         "explain": {
-          "1": "ONE OF THE BOARD'S LETTERS IS COVERED",
-          "2": "BOTH WORDS NEED A LETTER YOU CAN'T SEE: ONLY ONE IS THE COVERED ONE",
-          "3": "THE WORDS ON THE BOARD GIVE IT AWAY. 5 ROUNDS"
+          "1": "THE BOARD HAS A PINK GAP AND A COVERED LETTER",
+          "2": "TWO WORDS SHOW UP. BOTH NEED A LETTER YOU CAN'T SEE, BUT ONLY ONE USES THE COVERED ONE",
+          "3": "VOTE ON YOUR PHONE; YOU CAN CHANGE IT UNTIL THE ROUND ENDS. 5 ROUNDS"
         },
         "role": {
           "1": "LOOK AT THE BOARD AND THE LETTERS ON THE TV",
@@ -2344,8 +2247,8 @@
         "halfway": "HALFWAY THROUGH THEY SHOW AGAIN",
         "explain": {
           "1": "THE BOARD'S LETTERS SHOW FOR JUST 1 SECOND",
-          "2": "THEN THEY'RE COVERED: FILL THE BOARD FROM MEMORY",
-          "3": "HALFWAY THROUGH THEY SHOW FOR ANOTHER SECOND"
+          "2": "THEN THEY ARE COVERED: TYPE WORDS FROM MEMORY",
+          "3": "HALFWAY THROUGH THEY SHOW FOR ANOTHER SECOND. WATCH THE TV!"
         },
         "role": {
           "1": "LOOK AT THE TV AT THE START: JUST 1 SECOND!",
@@ -2362,8 +2265,8 @@
         "undo": "UNDO",
         "send": "SEND!",
         "explain": {
-          "1": "EACH PHONE HOLDS SOME OF THE BOARD'S LETTERS",
-          "2": "TO MAKE A WORD, EACH ONE TAPS THEIR LETTER IN THE RIGHT ORDER",
+          "1": "EACH PHONE HAS SOME OF THE BOARD'S LETTERS",
+          "2": "TO MAKE A WORD, EACH PLAYER TAPS THEIR LETTER WHEN IT'S THEIR TURN, IN ORDER",
           "3": "FILL HALF THE BOARD. ANYONE CAN UNDO OR SEND"
         },
         "role": {
@@ -2381,8 +2284,8 @@
         "goal": "TEAM: {{n}} / {{total}}",
         "explain": {
           "1": "THE BOARD'S LETTERS CHANGE PLACES EVERY 1.5 S",
-          "2": "TYPE ON YOUR PHONE ALL THE WORDS YOU SEE",
-          "3": "EVERY LETTER COUNTS: WHOEVER SCORES MOST WINS"
+          "2": "WATCH THEM ON THE TV AND TYPE EVERY WORD YOU SEE ON YOUR PHONE",
+          "3": "WORDS OF 3 LETTERS OR MORE; EVERY LETTER SCORES"
         },
         "role": {
           "1": "LOOK AT THE TV: THE LETTERS AREN'T ON YOUR PHONE",
@@ -2402,14 +2305,14 @@
         "burnt": "MISSES: −{{n}} S",
         "missCost": "EACH MISS BURNS {{n}} S OFF THE CLOCK",
         "explain": {
-          "1": "THE CLOCK HAS 2 MINUTES. THE POTATO GOES ROUND THE CIRCLE: EVERYONE, IN TURN",
-          "2": "WHOEVER HOLDS IT TYPES A WORD AND PASSES IT. EACH MISS BURNS 3 S",
-          "3": "WHEN THE CLOCK HITS 0, BOOM! REACH THE WORD GOAL FIRST"
+          "1": "THERE ARE 2 MINUTES ON THE CLOCK AND A POTATO PASSED AROUND THE CIRCLE",
+          "2": "WHOEVER HOLDS IT TYPES A WORD AND PASSES IT. THE OTHERS CAN'T TYPE: HELP OUT LOUD!",
+          "3": "EVERY MISS BURNS 3 S. REACH THE WORDS GOAL BEFORE THE BOOM!"
         },
         "role": {
           "1": "WHEN YOU GET THE POTATO, TYPE A WORD",
           "2": "WITHOUT IT, YOUR KEYBOARD IS OFF: HELP OUT LOUD!",
-          "3": "DON'T MISS: EACH MISS BURNS TIME"
+          "3": "DON'T MISS: EVERY MISS BURNS 3 S"
         },
         "youNext": "YOU'RE NEXT!",
         "missed": "{{name}} MISSED! −{{n}} S",
@@ -2424,9 +2327,9 @@
         "done": "GOT IT!",
         "doneYou": "GOT IT! FIND MORE WITH {{n}} LETTERS: +{{points}} EACH",
         "explain": {
-          "1": "YOU HAVE 60 S TO FIND THE LONGEST WORD",
-          "2": "THE TV ONLY SHOWS THE TILES OF EACH ONE'S BEST, NOT THE LETTERS",
-          "3": "WHOEVER FINDS IT CAN KEEP HUNTING OTHERS JUST AS LONG. THE REST SCORE BY THE SIZE OF THEIRS"
+          "1": "YOU HAVE 60 S TO FIND THE LONGEST WORD ON THE BOARD",
+          "2": "THE TV SHOWS HOW MANY LETTERS EACH PLAYER'S BEST WORD HAS, BUT NOT WHICH ONE",
+          "3": "WHOEVER FINDS THE LONGEST LOOKS FOR OTHERS JUST AS LONG; THE REST SCORE BY THE SIZE OF THEIRS"
         },
         "role": {
           "1": "FIND THE LONGEST WORD YOU CAN",
@@ -2446,7 +2349,7 @@
         "recharging": "RECHARGING… THINK OF THE NEXT ONE",
         "explain": {
           "1": "EVERYONE TYPES ON THE SAME BOARD",
-          "2": "EACH ONE CAN ONLY SEND ONE WORD EVERY 6 S, RIGHT OR WRONG",
+          "2": "EACH PLAYER CAN SEND ONE WORD EVERY 6 S, RIGHT OR WRONG",
           "3": "FILL THE BOARD BEFORE TIME RUNS OUT"
         },
         "role": {
@@ -2465,9 +2368,9 @@
         "uncoveredClock": "A FAKE IS UNCOVERED!",
         "nextReveal": "ANOTHER AT {{n}} S",
         "explain": {
-          "1": "A NORMAL BOARD, BUT WITH 3 LETTERS THAT DON'T BELONG",
-          "2": "WHOEVER USES A FAKE LETTER FAILS AND UNCOVERS IT FOR EVERYONE",
-          "3": "AT 30, 20 AND 10 S LEFT, ONE UNCOVERS ITSELF"
+          "1": "A NORMAL BOARD… WITH 3 LETTERS THAT AREN'T PART OF THE WORD",
+          "2": "TYPE A WORD WITH A FAKE ONE AND YOU MISS AND REVEAL IT FOR EVERYONE",
+          "3": "WHEN 30, 20 AND 10 S ARE LEFT, ONE IS REVEALED BY ITSELF"
         },
         "role": {
           "1": "TYPE WORDS WITH THE BOARD'S LETTERS",
@@ -2521,9 +2424,9 @@
           "timeout": "{{name}} RAN OUT OF TIME!"
         },
         "explain": {
-          "1": "A LONG WORD IS HIDDEN. EVERY MISS DRAWS A PIECE OF THE HANGMAN, FROM THE GROUND UP: 10 MISSES AND IT'S OVER",
-          "2": "IN TURNS, EACH ONE PICKS A LETTER FROM THEIR PHONE: POINTS FOR EVERY TIME IT'S THERE",
-          "3": "ANYONE CAN SOLVE IT ANY TIME: LOTS OF POINTS, BUT A WRONG GUESS LOSES YOUR TURN"
+          "1": "A LONG WORD IS HIDDEN. EVERY MISS DRAWS A PIECE OF THE HANGMAN, FROM THE GROUND UP: AT 10, IT'S OVER",
+          "2": "TAKING TURNS, EACH PLAYER ASKS FOR A LETTER FROM THEIR PHONE: POINTS EVERY TIME IT APPEARS",
+          "3": "ANYONE CAN SOLVE IT ANY TIME: LOTS OF POINTS, BUT A WRONG GUESS LOSES THEIR TURN"
         },
         "role": {
           "1": "ON YOUR TURN, TAP A LETTER (YOU HAVE 12 S)",
@@ -2544,9 +2447,9 @@
         "hint": "ONLY THE WORDS THE LETTERS MAKE",
         "ask": "CATCH THE GOOD ONES!",
         "explain": {
-          "1": "LOTS OF WORDS SWIM ACROSS YOUR PHONE: MOST ARE TRAPS",
-          "2": "CATCH ONLY THE ONES THE BOARD'S LETTERS MAKE",
-          "3": "FISH IN A ROW SCORE MORE (UP TO ×2) AND GOLDEN ONES ARE WORTH ×3. CATCH A BAD ONE AND YOU LOSE THE STREAK AND GO 2 S WITHOUT A ROD"
+          "1": "WORDS SWIM ACROSS YOUR PHONE: ALMOST ALL ARE TRAPS",
+          "2": "CATCH ONLY THE ONES MADE WITH THE LETTERS ON THE TV'S BOARD",
+          "3": "IN A ROW THEY ADD UP MORE (UP TO ×2) AND GOLDEN ONES ARE WORTH ×3. A BAD ONE: YOU LOSE THE STREAK AND YOUR ROD FOR 2 S"
         },
         "role": {
           "1": "TAP A FISH TO CATCH IT",
@@ -2743,6 +2646,286 @@
         "name": "COMEBACK",
         "desc": "WHOEVER IS BEHIND GETS 50 % EXTRA"
       }
+    }
+  },
+  "onboarding": {
+    "common": {
+      "howto": "HOW TO PLAY",
+      "skip": "SKIP",
+      "next": "NEXT",
+      "play": "LET'S PLAY!",
+      "back": "BACK",
+      "again": "YOU CAN SEE THIS AGAIN FROM «{{button}}»",
+      "keysMove": "TO MOVE",
+      "keysSkip": "TO SKIP",
+      "title": "HOW TO PLAY {{mode}}",
+      "first": "MAKE ANAGRAMS",
+      "podium": "GET ON THE PODIUM",
+      "you": "YOU"
+    },
+    "lexio": {
+      "s1": {
+        "h": "MAKE ANAGRAMS",
+        "p": "WITH THE LETTERS ON THE BOARD, TYPE ALL THE WORDS YOU CAN BEFORE TIME RUNS OUT. EVERY HIT IS REVEALED ON THE LIST."
+      },
+      "s2": {
+        "h": "EVERY LETTER SCORES",
+        "p": "EACH TILE'S NUMBER IS WHAT IT'S WORTH. LONG WORDS WITH RARE LETTERS GIVE MORE POINTS."
+      },
+      "s3": {
+        "h": "TRICKY LETTERS",
+        "p": "SOME TILES MAKE IT HARD: YOU CAN'T SEE THEM, THEY DON'T BELONG, THEY WON'T MOVE… WE EXPLAIN THEM WHEN THEY SHOW UP."
+      },
+      "s4": {
+        "h": "PICK WHAT TO PLAY",
+        "p": "EVERY MODE HAS ITS OWN RULES. THE FIRST TIME YOU ENTER ONE, WE WALK YOU THROUGH IT."
+      },
+      "s5": {
+        "h": "ALONE OR TOGETHER",
+        "p": "PLAY ALONE OR CREATE A ROOM AND SHARE THE CODE: EVERYONE PLAYS FROM THEIR PHONE."
+      },
+      "ill": {
+        "room": "ROOM",
+        "pts": "{{n}} PTS"
+      }
+    },
+    "arcade": {
+      "s1": {
+        "h": "MAKE ANAGRAMS",
+        "p": "TYPE WORDS WITH THE LETTERS TO REACH THE POINTS GOAL BEFORE THE CLOCK RUNS OUT. THEN ON TO THE NEXT LEVEL!",
+        "note": "ONCE YOU REACH THE GOAL, TAP FINISH WHENEVER YOU WANT"
+      },
+      "s2": {
+        "h": "ERAS OF 3 LEVELS",
+        "p": "THE LAST LEVEL OF EACH ERA, THE THRESHOLD, IS HARDER AND GIVES MORE POINTS. CLEAR ERAS TO REACH THE INFINITE ERA."
+      },
+      "s3": {
+        "h": "A NEW CHALLENGE",
+        "p": "EVERY SO OFTEN A NEW TRICKY LETTER ARRIVES. THE FIRST TIME IT SHOWS UP, WE EXPLAIN HOW IT WORKS."
+      },
+      "s4": {
+        "h": "ERA RULES",
+        "p": "EACH ERA BRINGS ONE RULE THAT HELPS YOU AND ONE THAT MAKES IT HARDER. YOU SEE THEM WHEN THE ERA STARTS."
+      },
+      "s5": {
+        "h": "BUILD A STREAK",
+        "p": "REACH THE GOAL FAST, LEVEL AFTER LEVEL, AND YOUR STREAK WILL MULTIPLY YOUR POINTS. IF YOU TAKE TOO LONG, IT DROPS."
+      },
+      "s6": {
+        "h": "THE LEXIO BAR",
+        "p": "EVERY WORD FILLS IT, MORE IF YOU CHAIN THEM FAST. WHEN IT'S FULL, LEXIO MODE STARTS: DOUBLE POINTS AND HINTS FOR A FEW SECONDS."
+      },
+      "s7": {
+        "h": "TIME AND LIVES",
+        "p": "THE CLOCK GETS SHORTER LITTLE BY LITTLE. NOW AND THEN YOU EARN AN EXTRA LIFE, AND IF YOU GET STUCK A HINT LETTER APPEARS.",
+        "note": "THE GOOD OLD INFINITE IS STILL IN «CLASSIC»"
+      },
+      "s8": {
+        "h": "GET ON THE PODIUM",
+        "p": "YOUR BEST GAME GOES ON THE RANKING: WEEKLY TOP AND ALL-TIME TOP. HOW FAR CAN YOU GO?"
+      },
+      "ill": {
+        "goodDesc": "MORE TIME TO CHAIN WORDS",
+        "badDesc": "NO HINT LETTERS",
+        "fast": "FAST ▲",
+        "late": "LATE ▼",
+        "life": "EXTRA LIFE",
+        "hint": "HINT LETTER"
+      }
+    },
+    "infinite": {
+      "s1": {
+        "h": "MAKE ANAGRAMS",
+        "p": "TYPE WORDS WITH THE LETTERS TO BEAT LEVEL AFTER LEVEL, UNTIL THE CLOCK BEATS YOU."
+      },
+      "s2": {
+        "h": "REACH THE GOAL",
+        "p": "GET THE POINTS THE LEVEL ASKS FOR BEFORE TIME RUNS OUT. IF YOU DON'T, THE GAME IS OVER."
+      },
+      "s3": {
+        "h": "SKIP LEVELS",
+        "p": "THE MORE WORDS YOU FIND, THE MORE LEVELS YOU JUMP AT ONCE. FIND THEM ALL FOR THE BIGGEST JUMP!"
+      },
+      "s4": {
+        "h": "A LITTLE HELP",
+        "p": "IF YOU DO REALLY WELL, THE NEXT LEVEL MARKS THE MOST USEFUL LETTERS IN BLUE."
+      },
+      "s5": {
+        "h": "THE CLOCK TIGHTENS",
+        "p": "EVERY LEVEL YOU HAVE A LITTLE LESS TIME. FIND EVERY WORD AND YOU WIN A SECOND BACK."
+      },
+      "s6": {
+        "h": "HERE COME TRICKS",
+        "p": "AS YOU LEVEL UP, TRICKY LETTERS APPEAR. HALFWAY THROUGH THE ROUND A SOUND PLAYS AND THEY ARE REVEALED."
+      },
+      "s7": {
+        "h": "GET ON THE PODIUM",
+        "p": "CLASSIC HAS ITS OWN RANKING: WHOEVER GOES FURTHEST WINS. YOU CAN ALSO PLAY IT IN A ROOM."
+      },
+      "ill": {
+        "plus": "+{{n}} LEVEL",
+        "all": "ALL! +5",
+        "useful": "MOST USEFUL LETTERS",
+        "lv": "LV. {{n}}"
+      }
+    },
+    "babel": {
+      "s1": {
+        "h": "MAKE ANAGRAMS",
+        "p": "TYPE WORDS WITH THE LETTERS TO CLIMB THE 10 FLOORS OF THE TOWER AND BEAT THE BOSS."
+      },
+      "s2": {
+        "h": "CLIMB THE TOWER",
+        "p": "EVERY FLOOR IS HARDER. ON THE WAY THERE ARE SHOPS AND AN EVENT, AND SOMETIMES YOU PICK A PATH: ELITE IS TOUGHER, BUT PAYS BETTER."
+      },
+      "s3": {
+        "h": "YOU DECIDE",
+        "p": "ONCE YOU REACH THE GOAL, CLIMB TO THE NEXT FLOOR RIGHT AWAY OR KEEP LOOKING FOR WORDS TO EARN MORE."
+      },
+      "s4": {
+        "h": "PICK A CARD",
+        "p": "AFTER EVERY FLOOR YOU PICK ONE. ADVANTAGES HELP YOU; PACTS MAKE IT HARDER, BUT MULTIPLY YOUR POINTS.",
+        "note": "IN A ROOM, CARDS ARE VOTED"
+      },
+      "s5": {
+        "h": "COINS AND SHOP",
+        "p": "YOU EARN COINS AS YOU CLIMB. SPEND THEM AT THE SHOP: CARDS, ITEMS OR AN EXTRA LIFE IN CASE YOU FAIL A FLOOR."
+      },
+      "s6": {
+        "h": "THE FINAL BOSS",
+        "p": "ON FLOOR 10, EVERY WORD TAKES AWAY ITS LIFE. AS IT GETS ANGRY IT CHANGES ITS RULES: TAP «WHAT DOES IT DO?» TO SEE THEM."
+      },
+      "s7": {
+        "h": "YOUR SCORE",
+        "p": "IT ALL ADDS UP: WORDS, TIME, FLOORS AND COINS. AND YOUR PACTS MULTIPLY IT."
+      },
+      "s8": {
+        "h": "GET ON THE PODIUM",
+        "p": "COMPARE YOUR CLIMB WITH EVERYONE ELSE: THE FLOOR YOU REACHED COUNTS FIRST, THEN THE POINTS."
+      },
+      "ill": {
+        "floor": "FLOOR {{n}}",
+        "shop": "SHOP",
+        "event": "EVENT",
+        "elite": "ELITE",
+        "fork": "PICK A PATH",
+        "boss": "BOSS",
+        "climb": "CLIMB",
+        "keep": "KEEP LOOKING",
+        "adv": "ADVANTAGE",
+        "pact": "PACT",
+        "advDesc": "FAIL A FLOOR AND YOU REPEAT IT",
+        "pactDesc": "EVERY WRONG WORD COSTS TIME",
+        "words": "WORDS",
+        "time": "TIME",
+        "floors": "FLOORS",
+        "coins": "COINS",
+        "pacts": "PACTS",
+        "score": "SCORE",
+        "breakdown": "BREAKDOWN"
+      }
+    },
+    "daily": {
+      "s1": {
+        "h": "MAKE ANAGRAMS",
+        "p": "EVERY DAY, A NEW WORD, THE SAME FOR EVERYONE. TYPE ALL THE WORDS YOU CAN WITH ITS LETTERS."
+      },
+      "s2": {
+        "h": "A SINGLE ROUND",
+        "p": "YOU HAVE ONE ROUND AGAINST THE CLOCK. FIND THEM ALL TO COMPLETE THE CHALLENGE."
+      },
+      "s3": {
+        "h": "TODAY'S TRICKS",
+        "p": "THE CHALLENGE BRINGS ITS DIFFICULTY AND ITS TRICKY LETTERS, THE SAME FOR EVERYONE. YOU SEE THEM BEFORE STARTING."
+      },
+      "s4": {
+        "h": "TODAY'S RANKING",
+        "p": "COMPARE YOUR SCORE WITH EVERYONE WHO PLAYED TODAY AND GET ON THE PODIUM. TOMORROW, A NEW ONE."
+      },
+      "ill": {
+        "letters": "{{n}} LETTERS",
+        "words": "{{n}} WORDS",
+        "challenge": "CHALLENGE"
+      }
+    },
+    "fiesta": {
+      "s1": {
+        "h": "MAKE ANAGRAMS",
+        "p": "AND MUCH MORE: QUICK WORD MINIGAMES TO PLAY IN A GROUP, WITH A TV AND YOUR PHONES."
+      },
+      "s2": {
+        "h": "A TV AND PHONES",
+        "p": "WHOEVER CREATES THE ROOM PUTS UP THE MAIN SCREEN (TV OR COMPUTER) AND DOESN'T PLAY. THE REST JOIN WITH THE QR AND PLAY ON THEIR PHONES."
+      },
+      "s3": {
+        "h": "SPIN THE WHEEL",
+        "p": "THE WHEEL PICKS EACH GAME. THERE ARE SHORT ONES, TO ANSWER SUPER FAST, AND LONG ONES, WITH A BOARD ON THE TV."
+      },
+      "s4": {
+        "h": "TEAM OR SOLO",
+        "p": "DEPENDING ON THE GAME, YOU HELP EACH OTHER SO EVERYONE SCORES OR COMPETE ON YOUR OWN. ANSWERING FIRST GIVES MORE POINTS."
+      },
+      "s5": {
+        "h": "TWISTS AND SPEED",
+        "p": "SOME GAMES BRING A TWIST THAT CHANGES THE RULES. AND THE PARTY GETS FASTER AND FASTER."
+      },
+      "s6": {
+        "h": "PODIUM FOR ALL",
+        "p": "BEFORE EVERY GAME, THE TV EXPLAINS HOW TO PLAY. AT THE END, THE PODIUM. YOU NEVER LOSE A PARTY!"
+      },
+      "ill": {
+        "everyone": "POINTS FOR ALL!",
+        "first": "FIRST ONE!",
+        "faster": "FASTER!"
+      }
+    }
+  },
+  "mechanicInfo": {
+    "title": "CHALLENGES",
+    "what": "WHAT IT DOES",
+    "look": "HOW TO SPOT IT",
+    "when": "WHEN IT IS REVEALED",
+    "still": {
+      "name": "STUCK LETTER",
+      "what": "ONE LETTER STAYS PUT: IT DOESN'T MOVE WHEN THE OTHERS SHUFFLE.",
+      "look": "GREEN TILE WITH A VINE. IF IT ALSO HAS ANOTHER CHALLENGE, JUST THE VINE.",
+      "when": "NO NEED: IT'S ALWAYS IN SIGHT."
+    },
+    "dark": {
+      "name": "DARK LETTER",
+      "what": "ON EVERY SHUFFLE, ONE LETTER GOES BLACK AND YOU CAN'T SEE IT. IT'S A DIFFERENT ONE EACH TIME.",
+      "look": "BLACK TILE WITH A DASHED LILAC BORDER.",
+      "when": "WITH THE HALFWAY SOUND: THE LETTER SHOWS, ONLY THE BORDER STAYS."
+    },
+    "fake": {
+      "name": "FAKE LETTER",
+      "what": "ONE LETTER DOESN'T BELONG: IT'S IN NO WORD. USE IT AND THE WORD DOESN'T COUNT.",
+      "look": "AT FIRST IT LOOKS LIKE ANY OTHER. NOTHING GIVES IT AWAY.",
+      "when": "WITH THE HALFWAY SOUND IT TURNS PINK AND IS CROSSED OUT."
+    },
+    "hidden": {
+      "name": "HIDDEN LETTER",
+      "what": "ONE LETTER CAN'T BE SEEN, BUT IT COUNTS: GUESS WHICH IT IS TO USE IT.",
+      "look": "CYAN TILE WITH A CROSSED-OUT EYE.",
+      "when": "WITH THE HALFWAY SOUND ITS LETTER APPEARS."
+    },
+    "mirrored": {
+      "name": "MIRROR",
+      "what": "ALL THE LETTERS ARE BACK TO FRONT, LIKE IN A MIRROR.",
+      "look": "WHITISH TILES WITH A GLASSY SHINE.",
+      "when": "WITH THE HALFWAY SOUND THEY TURN AROUND."
+    },
+    "first": {
+      "name": "FIRST LETTER",
+      "what": "WHEN YOU GET A WORD, THE LIST ONLY SHOWS ITS FIRST LETTER.",
+      "look": "FOUND WORDS SHOW «?» AFTER THE FIRST LETTER.",
+      "when": "WITH THE HALFWAY SOUND THEY SHOW IN FULL."
+    },
+    "lightning": {
+      "name": "LIGHTNING LETTER",
+      "what": "UNTIL THE HALFWAY SOUND, THE WORD LIST GOES DARK 3 TIMES FOR 2 S (2 IF THE SOUND COMES EARLY). THAT LETTER'S SQUARES TAKE 1 S MORE TO COME BACK.",
+      "look": "YELLOW TILE WITH A BOLT. IT FLICKERS LIKE A FAILING LIGHT JUST BEFORE EACH BLACKOUT.",
+      "when": "WITH THE HALFWAY SOUND IT STOPS DARKENING THE LIST."
     }
   }
 }
