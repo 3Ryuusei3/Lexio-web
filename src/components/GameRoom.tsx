@@ -26,7 +26,8 @@ import { arcadeRoundTime } from "../modes/arcade";
 import { FiestaRoomSettings } from "./fiesta/FiestaRoomOptions";
 import KickButton from "../atoms/KickButton";
 import { ModeOnboarding } from "../lazyScreens";
-import { isHowtoMode, shouldOfferHowto } from "../utils/howtoSeen";
+import { highlightHowto, isHowtoMode, type HowtoMode } from "../utils/howtoSeen";
+import HowtoPicker from "../atoms/HowtoPicker";
 
 export default function GameRoom() {
   const { t } = useTranslation();
@@ -159,14 +160,21 @@ export default function GameRoom() {
   );
 
   const [inviting, setInviting] = useState(false);
-  // Joined a room of a mode never played: its "cómo se juega" offers itself
-  // while waiting (its cover first, a beat after the room shows)
-  const [howto, setHowto] = useState(false);
-  useEffect(() => {
-    if (isHost || role !== "player" || !roomId || !isHowtoMode(gameMode) || !shouldOfferHowto(gameMode)) return;
-    const id = window.setTimeout(() => setHowto(true), 600);
-    return () => window.clearTimeout(id);
-  }, [isHost, role, roomId, gameMode]);
+  // "CÓMO JUGAR": pick the game in general (LEXIO) or the room's mode.
+  // Nothing opens by itself here; the button stands out until both are seen
+  const [howtoPicker, setHowtoPicker] = useState(false);
+  const [howto, setHowto] = useState<HowtoMode | null>(null);
+  const roomHowto = isHowtoMode(gameMode) ? gameMode : null;
+  const howtoNew = !!roomHowto && (highlightHowto("lexio") || highlightHowto(roomHowto));
+  const howtoButton = roomHowto && (
+    <button
+      type="button"
+      className={`btn btn--sm btn--ghost room-howto-btn ${howtoNew ? "howto-btn--new" : ""}`}
+      onClick={() => setHowtoPicker(true)}
+    >
+      {t("onboarding.common.room.button")}
+    </button>
+  );
   const canInvite = isAccount && !!roomId && !!roomCode && (isHost || role === "player");
 
   // QR + room code (anyone in the room can show it to invite others)
@@ -400,6 +408,7 @@ export default function GameRoom() {
                   : t("game.waitingForHost")}
               </p>
             </div>
+            {howtoButton}
             {roomTabs}
           </div>
         )}
@@ -410,9 +419,19 @@ export default function GameRoom() {
       {inviting && roomCode && (
         <InviteModal code={roomCode} onClose={() => setInviting(false)} />
       )}
-      {howto && isHowtoMode(gameMode) && (
+      {howtoPicker && roomHowto && (
+        <HowtoPicker
+          mode={roomHowto}
+          onClose={() => setHowtoPicker(false)}
+          onPick={(m) => {
+            setHowtoPicker(false);
+            setHowto(m);
+          }}
+        />
+      )}
+      {howto && (
         <Suspense fallback={null}>
-          <ModeOnboarding mode={gameMode} isOpen intro onClose={() => setHowto(false)} />
+          <ModeOnboarding mode={howto} isOpen onClose={() => setHowto(null)} />
         </Suspense>
       )}
     </>

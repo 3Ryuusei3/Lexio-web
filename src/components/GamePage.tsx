@@ -58,6 +58,7 @@ import {
 } from "../realtime/roomSession";
 import { requestExit } from "../utils/leaveToHome";
 import { fontsReady } from "../utils/fontsReady";
+import { markArrivedByLink } from "../utils/howtoSeen";
 
 /** The home's logo intro already played (once per session) */
 let homeIntroShown = false;
@@ -177,6 +178,8 @@ const GamePage = () => {
     }
     if (handledRoomRef.current === roomId || mode !== "start") return;
     handledRoomRef.current = roomId;
+    // (no LEXIO cover for whoever comes in through a room's link or QR)
+    markArrivedByLink();
 
     // ¿Ya estaba en esta sala (recarga / reabrir enlace)? Recuperamos su
     // identidad; useRoomSync lo lleva a la pantalla que toque.

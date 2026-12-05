@@ -2650,7 +2650,15 @@
       "firstTime": "¡PRIMERA VEZ EN {{mode}}!",
       "intro": "TE LO CONTAMOS EN {{n}} PASOS, EN MENOS DE UN MINUTO",
       "see": "VER CÓMO SE JUEGA",
-      "later": "AHORA NO"
+      "later": "AHORA NO",
+      "firstTimeLexio": "¡ES TU PRIMERA VEZ!",
+      "introLexio": "¿QUIERES APRENDER A JUGAR? TE LO CONTAMOS EN {{n}} PASOS, EN MENOS DE UN MINUTO",
+      "room": {
+        "button": "CÓMO JUGAR",
+        "title": "CÓMO JUGAR",
+        "lexio": "EL JUEGO EN GENERAL",
+        "mode": "LAS REGLAS DE ESTE MODO"
+      }
     },
     "lexio": {
       "s1": {

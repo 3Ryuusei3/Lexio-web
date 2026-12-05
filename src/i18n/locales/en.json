@@ -2665,7 +2665,15 @@
       "firstTime": "FIRST TIME IN {{mode}}!",
       "intro": "WE'LL EXPLAIN IT IN {{n}} STEPS, IN LESS THAN A MINUTE",
       "see": "SEE HOW TO PLAY",
-      "later": "NOT NOW"
+      "later": "NOT NOW",
+      "firstTimeLexio": "YOUR FIRST TIME!",
+      "introLexio": "WANT TO LEARN HOW TO PLAY? WE'LL EXPLAIN IT IN {{n}} STEPS, IN LESS THAN A MINUTE",
+      "room": {
+        "button": "HOW TO PLAY",
+        "title": "HOW TO PLAY",
+        "lexio": "THE GAME IN GENERAL",
+        "mode": "THIS MODE'S RULES"
+      }
     },
     "lexio": {
       "s1": {

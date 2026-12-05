@@ -184,8 +184,12 @@ export default function ModeOnboarding({ mode, isOpen, onClose, intro = false }:
       >
         <div className="ob-cover__card" onClick={(e) => e.stopPropagation()}>
           <span className="ob-badge ob-cover__badge">{icon}</span>
-          <h2 className="screen-ribbon ob-cover__ribbon">{t("onboarding.common.firstTime", { mode: name })}</h2>
-          <p className="ob-cover__text">{t("onboarding.common.intro", { n })}</p>
+          <h2 className="screen-ribbon ob-cover__ribbon">
+            {mode === "lexio" ? t("onboarding.common.firstTimeLexio") : t("onboarding.common.firstTime", { mode: name })}
+          </h2>
+          <p className="ob-cover__text">
+            {t(mode === "lexio" ? "onboarding.common.introLexio" : "onboarding.common.intro", { n })}
+          </p>
           <div className="ob-cover__actions">
             <button type="button" className="btn ob-next" onClick={see}>
               {t("onboarding.common.see")}

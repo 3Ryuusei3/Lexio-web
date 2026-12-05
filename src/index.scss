@@ -9380,10 +9380,13 @@ html:not(.mobile) .game__container .wordlist:not(.wordlist--names) .letter {
   margin-left: 0;
   font-size: 0.85em;
 }
+// Small, inside the header's pill: a thinner outline and a short drop, so
+// the tile doesn't look heavier than the button around it
 .user-control__icon.user-icon {
   width: 1.375rem;
   height: 1.375rem;
-  border-width: 0.1875rem;
+  border-width: 0.125rem;
+  box-shadow: 0 0.125rem 0 var(--clr-ink);
   font-size: 1rem;
 }
 .mobile .user-control__icon.user-icon {

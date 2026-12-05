@@ -85,6 +85,17 @@ export function isHowtoLater(mode: HowtoMode): boolean {
 /** It should open by itself: never seen nor put off */
 export const shouldOfferHowto = (mode: HowtoMode) => !hasSeenHowto(mode) && !isHowtoLater(mode);
 
+/** Its button stands out: never seen nor put off ("AHORA NO") */
+export const highlightHowto = (mode: HowtoMode) => shouldOfferHowto(mode);
+
+/** Came in through a room's link or QR: LEXIO's cover isn't offered this
+ *  session (the room has its own "CÓMO JUGAR") */
+let arrivedByLink = false;
+export const markArrivedByLink = () => {
+  arrivedByLink = true;
+};
+export const cameByLink = () => arrivedByLink;
+
 /** Signed in: what another device already saw counts here too */
 export function mergeRemoteHowto(remote: unknown) {
   if (!remote || typeof remote !== "object") return;

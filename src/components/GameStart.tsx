@@ -4,7 +4,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 
 import TopScores from "../atoms/TopScores";
 import { ModeOnboarding, UserNoticesBox, UserSection } from "../lazyScreens";
-import { hasSeenHowto, isHowtoMode, shouldOfferHowto, type HowtoMode } from "../utils/howtoSeen";
+import { cameByLink, highlightHowto, isHowtoMode, shouldOfferHowto, type HowtoMode } from "../utils/howtoSeen";
 import DifficultySelector from "../atoms/DifficultySelector";
 import DailyChallengeInfo from "../atoms/DailyChallengeInfo";
 import HomeWelcome from "../atoms/HomeWelcome";
@@ -671,16 +671,18 @@ export default function GameStart() {
   // (joining from the mode picker: the game, not the last mode)
   const howToMode =
     homeStep === "modes" || (joinMode && joinFromModes) ? "lexio" : gameMode;
-  // "Cómo se juega" offers itself the first time each mode's menu is
-  // entered: the menu first, then (a beat later) its cover asks. LEXIO's
-  // (the game in general) never opens by itself. Until a mode's has been
-  // seen, its button stands out
+  // "Cómo se juega" offers itself (its cover asks first, a beat after the
+  // screen shows): each mode the first time its menu is entered; LEXIO (the
+  // game in general) the first time on the mode picker, once there's a
+  // player and no window open, never to whoever came in through a room's
+  // link or QR. Until it's seen or put off, its button stands out
   const [howtoTick, setHowtoTick] = useState(0);
   const [howtoIntro, setHowtoIntro] = useState(false);
+  const nameModalOpen = useGameStore((s) => s.nameModalOpen);
   useEffect(() => {
-    if (!hasValidName || welcome || userOpen) return;
-    if (homeStep !== "menu" || joinMode) return;
-    if (!isHowtoMode(howToMode) || howToMode === "lexio") return;
+    if (!hasValidName || welcome || userOpen || nameModalOpen || joinMode) return;
+    if (!isHowtoMode(howToMode)) return;
+    if (howToMode === "lexio" ? homeStep !== "modes" || cameByLink() : homeStep !== "menu") return;
     if (!shouldOfferHowto(howToMode) || howtoAutoShown.has(howToMode)) return;
     const id = window.setTimeout(() => {
       howtoAutoShown.add(howToMode);
@@ -688,9 +690,9 @@ export default function GameStart() {
       setHowToPlayModal(true);
     }, 600);
     return () => window.clearTimeout(id);
-  }, [howToMode, homeStep, hasValidName, welcome, userOpen, joinMode]);
+  }, [howToMode, homeStep, hasValidName, welcome, userOpen, nameModalOpen, joinMode]);
   void howtoTick;
-  const howToHighlight = isHowtoMode(howToMode) && !hasSeenHowto(howToMode);
+  const howToHighlight = isHowtoMode(howToMode) && highlightHowto(howToMode);
   const howToButton = (
     <button
       type="button"
