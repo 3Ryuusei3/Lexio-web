@@ -87,7 +87,9 @@ export default function RoundTimer({
       // Don't close the device keyboard just by touching it
       onMouseDown={onClick ? (e) => e.preventDefault() : undefined}
     >
-      <div className="round-timer__beat" key={urgent ? seconds : "calm"}>
+      {/* (two names for the same beat, one per second: the animation starts
+          again without remounting the ring, which flashed its seams) */}
+      <div className={`round-timer__beat ${urgent ? `is-beat-${seconds % 2}` : ""}`}>
       <svg className="round-timer__ring" viewBox="0 0 100 100" aria-hidden="true">
         <circle className="round-timer__track" cx="50" cy="50" r={R} />
         {frozen || stopped ? (

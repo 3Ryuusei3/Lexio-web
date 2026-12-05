@@ -515,7 +515,7 @@ function ArcadeEraEnd({
   const eraTotal = end.rounds.reduce((n, x) => n + x.score.total, 0) + end.points;
   const action = (
     <StartButton
-      label={isInfiniteEra(next) ? t("arcade.startInfinite") : t("arcade.startEra", { era: next })}
+      label={isInfiniteEra(next) && !isInfiniteEra(end.era) ? t("arcade.startInfinite") : t("arcade.startEra", { era: next })}
       onAdvance={onAdvance}
       canAdvance={canAdvance}
       onBack={onBack}
@@ -627,7 +627,10 @@ function ArcadeLifeUsed({
         onClick={onAdvance}
         autoFocus
       >
-        ⟳ {t("arcade.repeatLevel", { level: last.level })}
+        <span className="arcade-repeat-btn__icon" aria-hidden="true">
+          ⟳
+        </span>
+        {t("arcade.repeatLevel", { level: last.level })}
       </button>
     </div>
   );

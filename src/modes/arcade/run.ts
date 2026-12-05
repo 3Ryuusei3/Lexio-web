@@ -74,8 +74,21 @@ const NO_TOTALS: RunTotals = {
   words: 0,
 };
 
+/** A finished era, for the game's end: its levels' points and its prize */
+export interface EraSum {
+  era: number;
+  /** Levels played (a repeated one counts twice) */
+  levels: number;
+  /** What its levels gave (the streak in) */
+  rounds: number;
+  /** Its prize (PUNTOS DE ERA) */
+  points: number;
+}
+
 export interface ArcadeRun {
   score: number;
+  /** The eras finished so far, in order */
+  eras: EraSum[];
   totals: RunTotals;
   /** Levels in a row on time (see ./scoring) */
   streak: number;
@@ -176,6 +189,7 @@ const NEW_ERA: EraStats = {
 
 export const newRun = (rand: () => number = Math.random): ArcadeRun => ({
   score: 0,
+  eras: [],
   totals: { ...NO_TOTALS },
   streak: 0,
   racha: 1,
@@ -298,6 +312,17 @@ export function settleRound(
   return {
     run: {
       score: run.score + gained,
+      eras: eraEnd
+        ? [
+            ...run.eras,
+            {
+              era: eraEnd.era,
+              levels: eraEnd.rounds.length,
+              rounds: eraEnd.rounds.reduce((n, x) => n + x.score.total, 0),
+              points: eraEnd.points,
+            },
+          ]
+        : run.eras,
       totals,
       streak,
       racha,

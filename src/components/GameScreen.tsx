@@ -59,7 +59,7 @@ import {
   type RtBoard,
 } from "../realtime/roomRealtime";
 import { showToast } from "../atoms/Toast";
-import { playSound, preloadSound } from "../utils/sound";
+import { playSound, preloadSound, stopSound } from "../utils/sound";
 import { playPerfect, preloadSfx, sfx } from "../utils/sfx";
 import { setMusicBoost } from "../hooks/useGameMusic";
 
@@ -566,6 +566,7 @@ export default function GameScreen() {
     if (players !== "single" || isEndingLevelRef.current) return;
     isEndingLevelRef.current = true;
     hasCalledEndOfLevelRef.current = true;
+    stopSound(endAudioRef.current);
     if (isBabel) {
       finishRun(false);
       return;
@@ -751,6 +752,8 @@ export default function GameScreen() {
   const finishRound = useCallback(() => {
     if (hasCalledEndOfLevelRef.current) return;
     hasCalledEndOfLevelRef.current = true;
+    // (the last seconds' countdown, if it had started, stops with the level)
+    stopSound(endAudioRef.current);
     const now = Date.now();
     finishLeftMsRef.current = Math.max(0, startedAt + durationMs - now);
     setDoneAt(now);
@@ -859,10 +862,7 @@ export default function GameScreen() {
         revealAudioRef.current.pause();
         revealAudioRef.current.currentTime = 0;
       }
-      if (endAudioRef.current) {
-        endAudioRef.current.pause();
-        endAudioRef.current.currentTime = 0;
-      }
+      stopSound(endAudioRef.current);
     };
   }, []);
 
@@ -928,6 +928,7 @@ export default function GameScreen() {
 
       if ((timeEnded || allWordsGuessed) && !hasCalledEndOfLevelRef.current) {
         hasCalledEndOfLevelRef.current = true;
+        if (!timeEnded) stopSound(endAudioRef.current);
 
         // The whole board: the fanfare now, with the last word (not when the
         // lobby opens); it covers the goal's sound too

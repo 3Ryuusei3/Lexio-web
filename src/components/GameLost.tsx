@@ -171,6 +171,9 @@ export default function GameLost() {
         navigate(`/game?id=${roomCode}`);
       }
     } else {
+      // (already on /game: navigating alone changed nothing)
+      resetGameState();
+      setMode("start");
       navigate("/game");
     }
   };

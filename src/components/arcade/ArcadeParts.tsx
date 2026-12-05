@@ -39,7 +39,7 @@ export const fmtNum = (n: number) => n.toLocaleString("es-ES");
 export function useEraName() {
   const { t } = useTranslation();
   return (era: number) =>
-    isInfiniteEra(era) ? t("arcade.eraInfinite") : t("arcade.era", { era });
+    isInfiniteEra(era) ? t("arcade.eraInfinite", { era }) : t("arcade.era", { era });
 }
 
 /** Lives and streak at the top of the box (like BABEL's lives and coins) */
@@ -158,16 +158,16 @@ export function ArcadeStats({ points, pointsLabel }: { points: number; pointsLab
   const { t } = useTranslation();
   const run = useArcadeStore((s) => s.run);
   const level = useGameStore((s) => s.level);
-  const gameTime = useGameStore((s) => s.gameTime);
+  const last = useArcadeStore((s) => s.last);
   return (
     <div className="stat-grid babel-v4-stats arcade-stats">
       <StatBox accent="yellow" label={pointsLabel ?? t("arcade.statPoints")} value={fmtNum(points)} size="sm" />
       <StatBox accent="cyan" label={t("arcade.statTotal")} value={fmtNum(run.score)} size="sm" />
-      <StatBox accent="white" label={t("arcade.statTime")} value={`${gameTime}${t("common.seconds")}`} size="sm" />
+      <StatBox accent="white" label={t("arcade.statLevel")} value={last?.level ?? level} size="sm" />
       <StatBox
         accent="orange"
         label={t("arcade.statEra")}
-        value={isInfiniteEra(eraOf(level)) ? "∞" : eraOf(level)}
+        value={isInfiniteEra(eraOf(level)) ? `${eraOf(level)} ∞` : eraOf(level)}
         size="sm"
       />
     </div>

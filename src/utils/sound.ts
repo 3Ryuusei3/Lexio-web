@@ -139,6 +139,9 @@ export function preloadSound(url: string) {
 }
 
 /** Starts a decoded sound through Web Audio; false if it isn't decoded yet */
+/** What each sound has playing right now (stopSound cuts it) */
+const live = new Map<string, Set<AudioBufferSourceNode>>();
+
 function playBuffer(src: string, gain: number, rate = 1): boolean {
   const ctx = getContext();
   const buffer = buffers.get(src);
@@ -148,7 +151,11 @@ function playBuffer(src: string, gain: number, rate = 1): boolean {
   source.buffer = buffer;
   source.playbackRate.value = rate;
   playing++;
+  let set = live.get(src);
+  if (!set) live.set(src, (set = new Set()));
+  set.add(source);
   source.onended = () => {
+    set.delete(source);
     playing = Math.max(0, playing - 1);
     scheduleSuspend();
   };
@@ -175,10 +182,32 @@ function playDecoded(src: string, gain: () => number, rate?: number): boolean {
   const asked = Date.now();
   preloadSound(src);
   void loading.get(src)?.then(() => {
-    if (Date.now() - asked <= LATE_MS && isSoundOn()) playBuffer(src, gain(), rate);
+    if (Date.now() - asked <= LATE_MS && isSoundOn() && (stoppedAt.get(src) ?? 0) < asked) playBuffer(src, gain(), rate);
   });
   return true;
 }
+
+/** Cuts a sound that is playing (Web Audio and its <audio> element): a
+ *  countdown when the level ends before it does */
+export function stopSound(audio: HTMLAudioElement | null | undefined) {
+  if (!audio) return;
+  const src = audio.src ? keyOf(audio.src) : "";
+  stoppedAt.set(src, Date.now());
+  for (const source of live.get(src) ?? []) {
+    try {
+      source.stop();
+    } catch {
+      /* already over */
+    }
+  }
+  try {
+    audio.pause();
+    audio.currentTime = 0;
+  } catch {
+    /* not loaded yet */
+  }
+}
+const stoppedAt = new Map<string, number>();
 
 /** Plays a sound effect from the start, only when the sound is on */
 export function playSound(audio: HTMLAudioElement | null | undefined) {

@@ -6,8 +6,8 @@
  *
  * Eras 1–5 bring the same pair every game; rooms have their own, because
  * the LEXIO bar, the combo, the X tile and the hint letters only exist
- * alone. The infinite era draws a pair every era (from era 9, one for and
- * two against): never what the era before had, never two that cancel each
+ * alone. The infinite era draws its rules every era (one for and two
+ * against; from era 9, two for and three against): never what the era before had, never two that cancel each
  * other out. The draw comes from a seed (the game's, or the room's code),
  * so every screen of a room gets the same rules without sending them.
  */
@@ -199,8 +199,11 @@ export const NAMED_ERA_RULES_ROOM: EraRules[] = [
   pair("safetyNet", "greedyClock"),
 ];
 
-/** From this era on the infinite era brings two against */
+/** The infinite era: one for and two against; from this era on, two for
+ *  and three against */
 export const TWO_AGAINST_FROM = 9;
+export const rulesCount = (era: number) =>
+  era >= TWO_AGAINST_FROM ? { good: 2, bad: 3 } : { good: 1, bad: 2 };
 
 /** Where the infinite era's draws come from */
 export interface RulesKey {
@@ -259,8 +262,9 @@ function drawEra(era: number, key: RulesKey, before: EraRules): EraRules {
     }
     return out;
   };
-  const good = take("good", 1);
-  const bad = take("bad", era >= TWO_AGAINST_FROM ? 2 : 1);
+  const n = rulesCount(era);
+  const good = take("good", n.good);
+  const bad = take("bad", n.bad);
   return { good, bad };
 }
 

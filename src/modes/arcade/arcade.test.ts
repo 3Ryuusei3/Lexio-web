@@ -375,6 +375,18 @@ describe("run (settleRound)", () => {
     gameTime: 90,
   };
 
+  it("keeps every finished era: its levels and prize add up to the score with the open era", () => {
+    let run = newRun();
+    for (let level = 1; level <= 7; level++) run = settleRound(run, { ...base, level, onTime: true }).run;
+    run = settleRound(run, { ...base, level: 8, passed: false }).run;
+    expect(run.eras.map((e) => [e.era, e.levels])).toEqual([
+      [1, 3],
+      [2, 3],
+    ]);
+    const open = run.era.rounds.reduce((n, x) => n + x.score.total, 0);
+    expect(run.eras.reduce((n, e) => n + e.rounds + e.points, 0) + open).toBe(run.score);
+  });
+
   it("adds the round, grows the streak and takes 1 s", () => {
     const { run, outcome } = settleRound(newRun(), { ...base, level: 2, onTime: true });
     // 100 letters + 20 level + 11 speed (10 of 90 s) + 25 quality
@@ -484,18 +496,19 @@ describe("era rules", () => {
     }
   });
 
-  it("draws the infinite era's: one for, one against (two from era 9), nothing from the era before, nothing that clashes", () => {
+  it("draws the infinite era's: one for and two against (two and three from era 9), nothing from the era before (alone), nothing that clashes", () => {
     for (const key of [solo(3), solo(77), room(5), room(1234)]) {
       for (let era = LAST_NAMED_ERA + 1; era <= 60; era++) {
         const r = eraRulesFor(era, key);
         const before = eraRulesFor(era - 1, key);
         const all = [...r.good, ...r.bad];
-        expect(r.good).toHaveLength(1);
-        expect(r.bad).toHaveLength(era >= TWO_AGAINST_FROM ? 2 : 1);
+        expect(r.good).toHaveLength(era >= TWO_AGAINST_FROM ? 2 : 1);
+        expect(r.bad).toHaveLength(era >= TWO_AGAINST_FROM ? 3 : 2);
         expect(r.good.every((id) => ERA_RULES[id].kind === "good")).toBe(true);
         expect(r.bad.every((id) => ERA_RULES[id].kind === "bad")).toBe(true);
         expect(new Set(all).size).toBe(all.length);
-        expect(all.some((id) => [...before.good, ...before.bad].includes(id))).toBe(false);
+        // (rooms have fewer rules: some can come back)
+        if (!key.room) expect(all.some((id) => [...before.good, ...before.bad].includes(id))).toBe(false);
         for (const [a, b] of CONFLICTS) expect(all.includes(a) && all.includes(b)).toBe(false);
       }
     }

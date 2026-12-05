@@ -37,7 +37,7 @@ export function EraIntro({ era, infinite, rules }: { era: number; infinite: bool
   );
   return (
     <div className="arcade-era-intro" role="status">
-      <span className="arcade-era-intro__name">{infinite ? t("arcade.eraInfinite") : t("arcade.era", { era })}</span>
+      <span className="arcade-era-intro__name">{infinite ? t("arcade.eraInfinite", { era }) : t("arcade.era", { era })}</span>
       <ul className="arcade-era-intro__rules">
         {rules.good.map((id) => row(id, "good"))}
         {rules.bad.map((id) => row(id, "bad"))}
