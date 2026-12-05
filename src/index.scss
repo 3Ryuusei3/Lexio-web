@@ -11253,8 +11253,15 @@ html:has(.room-mode--infinite) {
     flex: none;
     width: 3.25rem;
     padding-inline: 0;
-    font-size: 1.5rem;
+    // (the chevron as big as the button asks)
+    font-size: 2.5rem;
+    line-height: 0.8;
+    padding-bottom: 0.25rem;
   }
+}
+.mobile .arcade-actions__back {
+  width: 4rem;
+  font-size: 2.75rem;
 }
 .mobile .arcade-actions > .babel-climb-btn {
   flex: 1 1 auto;
@@ -12169,6 +12176,16 @@ html[data-arcade-era="inf"] {
   }
 }
 // A rule in its panel: like a challenge, the tile in its colour
+// The same sticker as a challenge (the challenge's padding is on its button;
+// a rule has none, so it goes here), its edge in its colour
+.arcade-reto.arcade-rule {
+  padding: 0.4375rem 0.625rem;
+  min-height: 3rem;
+
+  &.arcade-rule--bad {
+    border-color: var(--clr-lose);
+  }
+}
 .arcade-rule {
   .arcade-rule__tile {
     display: grid;

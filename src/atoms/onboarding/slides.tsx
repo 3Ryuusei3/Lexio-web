@@ -87,10 +87,10 @@ export function useSlides(mode: HowtoMode): ReactNode[] {
   const ranking = useRanking();
   const weekTabs = [t("topScores.thisWeek"), t("topScores.allTime")];
 
-  const board = "bilzaas";
+  const board = es ? "camino" : "planet";
   const words = es
-    ? ["bala", "lias", "aisla", "baila", "abisal", "silaba"]
-    : ["alas", "bail", "labs", "basal", "basil", "bails"];
+    ? ["mano", "cima", "mona", "mico", "manco", "camino"]
+    : ["plan", "late", "tape", "pant", "plate", "planet"];
   const first = (found = 3, small = false) => (
     <Col gap={16}>
       <Tiles word={board} size={small ? "sm" : ""} />

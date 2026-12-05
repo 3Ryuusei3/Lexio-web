@@ -2,12 +2,17 @@
  * FIESTA's main screen on a phone: always on its side. Held upright, this
  * covers everything until it turns (CSS: portrait, touch, on a stage); the
  * app's own "play upright" notice is hidden on a stage. Locking the
- * orientation works in full screen or the installed app on some phones.
+ * orientation works in full screen or the installed app on some phones. It
+ * has a way out (SALIR: closes the room, asking first) for whoever doesn't
+ * want to turn it.
  */
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
+import { useNavigate } from "react-router-dom";
+
 import { useIsStage } from "../../store/useStageStore";
+import { requestExit } from "../../utils/leaveToHome";
 import { isMobileUserAgent } from "../../utils/mobileUserAgent";
 
 function lockLandscape() {
@@ -21,6 +26,7 @@ function lockLandscape() {
 export default function StageTurnNotice() {
   const { t } = useTranslation();
   const stage = useIsStage();
+  const navigate = useNavigate();
   useEffect(() => {
     if (!stage) return;
     lockLandscape();
@@ -36,6 +42,10 @@ export default function StageTurnNotice() {
       </svg>
       <p className="fiesta-turn-notice__title">{t("rotate.title")}</p>
       <p className="fiesta-turn-notice__desc">{t("fiesta.tv.landscape")}</p>
+      {/* A way out without turning the phone: closes the room (asks first) */}
+      <button type="button" className="btn btn--ghost fiesta-turn-notice__exit" onClick={() => requestExit(navigate)}>
+        ‹ {t("fiesta.tv.leave")}
+      </button>
     </div>
   );
 }

@@ -14,7 +14,6 @@ import BabelScroll from "../../atoms/BabelScroll";
 import LevelJump from "../../atoms/LevelJump";
 import StatBox from "../../atoms/StatBox";
 import WordListDisplay from "../../atoms/WordListDisplay";
-import SegmentedTabs from "../../atoms/SegmentedTabs";
 import { HeartIcon } from "../../atoms/BabelFloorBar";
 import BabelPanelActions from "../babel/BabelPanelActions";
 import useArcadeStore from "../../store/useArcadeStore";
@@ -80,7 +79,7 @@ export function Shell({
   children,
 }: {
   ribbon: ReactNode;
-  tone?: "green" | "pink";
+  tone?: "green" | "pink" | "yellow";
   className?: string;
   action: ReactNode;
   onClick?: () => void;
@@ -140,6 +139,21 @@ function StartButton({
   );
 }
 
+/** Phones: on to the next antesala (back: the screen before) */
+function ForwardButton({ label, onNext, onBack }: { label: string; onNext: () => void; onBack: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <div className="arcade-actions">
+      <button type="button" className="btn arcade-actions__back" onClick={onBack} aria-label={t("arcade.seeScore")}>
+        ‹
+      </button>
+      <button type="button" className="btn babel-climb-btn" onClick={onNext} autoFocus data-key-next>
+        {label} ›
+      </button>
+    </div>
+  );
+}
+
 // ── Step 1: the round's points ───────────────────────────────────────────
 
 interface Line {
@@ -151,6 +165,9 @@ interface Line {
   /** Shown instead of the number (the streak: "3 → 4") */
   text?: string;
 }
+
+/** The rounds whose points were already counted (on screen once) */
+const countedScores = new WeakSet<RoundOutcome>();
 
 function ArcadeRoundScore({ last, onNext }: { last: RoundOutcome; onNext: () => void }) {
   const { t } = useTranslation();
@@ -190,8 +207,14 @@ function ArcadeRoundScore({ last, onNext }: { last: RoundOutcome; onNext: () => 
   }, [last, p, level, t]);
 
   const steps = lines.length + 1;
-  const [shown, setShown] = useState(0);
-  const [skipped, setSkipped] = useState(false);
+  // Back from a later screen: the lines all there at once, no counting again
+  const [again] = useState(() => {
+    const seen = countedScores.has(last);
+    countedScores.add(last);
+    return seen;
+  });
+  const [shown, setShown] = useState(again ? steps : 0);
+  const [skipped, setSkipped] = useState(again);
   const done = shown >= steps;
   useEffect(() => {
     if (done) return;
@@ -300,27 +323,33 @@ function ArcadeSummary({
   const isMobile = useMobileLayout();
   const level = useGameStore((s) => s.level);
   const lastLevelWords = useGameStore((s) => s.lastLevelWords);
+  // Phones: two antesalas, what was played and then the next level
   const [tab, setTab] = useState<"summary" | "next">("summary");
-  const action = (
-    <StartButton label={t("arcade.startLevel", { level })} onAdvance={onAdvance} canAdvance={canAdvance} onBack={onBack} />
-  );
+  const action =
+    isMobile && tab === "summary" ? (
+      <ForwardButton label={t("arcade.tabNext", { level })} onNext={() => setTab("next")} onBack={onBack} />
+    ) : (
+      <StartButton
+        label={t("arcade.startLevel", { level })}
+        onAdvance={onAdvance}
+        canAdvance={canAdvance}
+        onBack={isMobile ? () => setTab("summary") : onBack}
+      />
+    );
   return (
     <Shell
-      ribbon={last.points.quality >= 150 ? t("arcade.levelPerfect", { level: last.level }) : t("arcade.levelDone", { level: last.level })}
+      ribbon={
+        isMobile && tab === "next"
+          ? t("arcade.tabNext", { level })
+          : last.points.quality >= 150
+            ? t("arcade.levelPerfect", { level: last.level })
+            : t("arcade.levelDone", { level: last.level })
+      }
+      tone={isMobile && tab === "next" ? "yellow" : "green"}
       action={action}
     >
       {/* (the era: its number in the ERA tile, its rules in their panel) */}
       <ArcadeEraStrip level={level} head={false} />
-      {isMobile && (
-        <SegmentedTabs
-          tabs={[
-            { key: "summary", label: t("arcade.tabSummary") },
-            { key: "next", label: t("arcade.tabNext", { level }) },
-          ]}
-          active={tab}
-          onChange={setTab}
-        />
-      )}
       {isMobile && tab === "next" ? (
         <div className="babel-v4-panels arcade-panels arcade-panels--next">
           <ArcadeNextPanel />
@@ -514,18 +543,22 @@ function ArcadeEraEnd({
   const { t } = useTranslation();
   const isMobile = useMobileLayout();
   const level = useGameStore((s) => s.level);
+  // Phones: two antesalas, the era that ended and then the next level
   const [tab, setTab] = useState<"era" | "next">("era");
   const end = last.eraEnd!;
   const next = end.era + 1;
   const eraTotal = end.rounds.reduce((n, x) => n + x.score.total, 0) + end.points;
-  const action = (
-    <StartButton
-      label={isInfiniteEra(next) && !isInfiniteEra(end.era) ? t("arcade.startInfinite") : t("arcade.startEra", { era: next })}
-      onAdvance={onAdvance}
-      canAdvance={canAdvance}
-      onBack={onBack}
-    />
-  );
+  const action =
+    isMobile && tab === "era" ? (
+      <ForwardButton label={t("arcade.tabNext", { level })} onNext={() => setTab("next")} onBack={onBack} />
+    ) : (
+      <StartButton
+        label={isInfiniteEra(next) && !isInfiniteEra(end.era) ? t("arcade.startInfinite") : t("arcade.startEra", { era: next })}
+        onAdvance={onAdvance}
+        canAdvance={canAdvance}
+        onBack={isMobile ? () => setTab("era") : onBack}
+      />
+    );
   const lastLevelWords = useGameStore((s) => s.lastLevelWords);
   const sideNext = (
     <>
@@ -534,18 +567,12 @@ function ArcadeEraEnd({
     </>
   );
   return (
-    <Shell ribbon={t("arcade.eraDone", { era: end.era })} action={action}>
+    <Shell
+      ribbon={isMobile && tab === "next" ? t("arcade.tabNext", { level }) : t("arcade.eraDone", { era: end.era })}
+      tone={isMobile && tab === "next" ? "yellow" : "green"}
+      action={action}
+    >
       <ArcadeEraStrip level={last.level} mark="done" head={false} />
-      {isMobile && (
-        <SegmentedTabs
-          tabs={[
-            { key: "era", label: t("arcade.tabSummary") },
-            { key: "next", label: t("arcade.tabNext", { level }) },
-          ]}
-          active={tab}
-          onChange={setTab}
-        />
-      )}
       {isMobile && tab === "next" ? (
         <div className="babel-v4-panels arcade-panels arcade-panels--next">
           <ArcadeNextPanel />

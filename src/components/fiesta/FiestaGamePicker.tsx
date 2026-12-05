@@ -85,7 +85,7 @@ export default function FiestaGamePicker({
         </div>
         <div className="fiesta-picker__foot">
           <span className={`fiesta-picker__count ${enough ? "" : "is-short"}`}>
-            {t("fiesta.room.picker.count", { n: picked.length })}
+            {t("fiesta.room.picker.count", { n: picked.length, count: picked.length })}
           </span>
           <button type="button" className="btn btn--lose" disabled={!enough} onClick={() => onDone(picked)}>
             {enough ? t("fiesta.room.done") : t("fiesta.room.picker.min", { n: MIN_CUSTOM_GAMES })}

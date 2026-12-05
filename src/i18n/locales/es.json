@@ -2013,6 +2013,7 @@
         "shorts": "CORTOS · 5 RONDAS RÁPIDAS",
         "longs": "LARGOS · UN TABLERO EN LA TELE",
         "count": "{{n}} JUEGOS ELEGIDOS",
+        "count_one": "{{n}} JUEGO ELEGIDO",
         "min": "ELIGE AL MENOS {{n}}",
         "change": "CAMBIAR",
         "team": {
@@ -2046,6 +2047,7 @@
       "playShort": "JUGAR",
       "captain": "O DESDE EL MÓVIL DE {{name}}",
       "landscape": "LA PANTALLA PRINCIPAL SE VE EN HORIZONTAL: ASÍ ENTRA TODO Y SE PUEDE DUPLICAR EN LA TELE",
+      "leave": "SALIR DE LA SALA",
       "chooses": "{{name}} VA ÚLTIMO Y ELIGE",
       "or": "O"
     },
@@ -2954,7 +2956,7 @@
     },
     "lightning": {
       "name": "LETRA RELÁMPAGO",
-      "what": "HASTA EL AVISO, LA LISTA DE PALABRAS SE APAGA 3 VECES DURANTE 2 S (2 SI EL AVISO LLEGA PRONTO). LAS CASILLAS DE ESA LETRA TARDAN 1 S MÁS EN VOLVER.",
+      "what": "HASTA EL AVISO, LAS LETRAS DE LA LISTA SE APAGAN 3 VECES DURANTE 2 S (2 SI EL AVISO LLEGA PRONTO). LAS CASILLAS DE ESA LETRA TARDAN 1 S MÁS EN VOLVER.",
       "look": "FICHA AMARILLA CON UN RAYO. PARPADEA COMO UNA LUZ QUE FALLA JUSTO ANTES DE CADA APAGÓN.",
       "when": "CON EL AVISO A MITAD DE RONDA DEJA DE APAGAR LA LISTA."
     }

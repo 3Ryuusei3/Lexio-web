@@ -2028,6 +2028,7 @@
         "shorts": "SHORT · 5 QUICK ROUNDS",
         "longs": "LONG · A BOARD ON THE TV",
         "count": "{{n}} GAMES PICKED",
+        "count_one": "{{n}} GAME PICKED",
         "min": "PICK AT LEAST {{n}}",
         "change": "CHANGE",
         "team": {
@@ -2061,6 +2062,7 @@
       "playShort": "PLAY",
       "captain": "OR FROM {{name}}'S PHONE",
       "landscape": "THE MAIN SCREEN GOES SIDEWAYS: THAT WAY IT ALL FITS AND IT CAN BE MIRRORED TO THE TV",
+      "leave": "LEAVE THE ROOM",
       "chooses": "{{name}} IS LAST AND PICKS",
       "or": "OR"
     },
@@ -2969,7 +2971,7 @@
     },
     "lightning": {
       "name": "LIGHTNING LETTER",
-      "what": "UNTIL THE HALFWAY SOUND, THE WORD LIST GOES DARK 3 TIMES FOR 2 S (2 IF THE SOUND COMES EARLY). THAT LETTER'S SQUARES TAKE 1 S MORE TO COME BACK.",
+      "what": "UNTIL THE HALFWAY SOUND, THE LIST'S LETTERS GO DARK 3 TIMES FOR 2 S (2 IF THE SOUND COMES EARLY). THAT LETTER'S SQUARES TAKE 1 S MORE TO COME BACK.",
       "look": "YELLOW TILE WITH A BOLT. IT FLICKERS LIKE A FAILING LIGHT JUST BEFORE EACH BLACKOUT.",
       "when": "WITH THE HALFWAY SOUND IT STOPS DARKENING THE LIST."
     }

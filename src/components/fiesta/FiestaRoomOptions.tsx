@@ -46,7 +46,7 @@ export default function FiestaOptions({ className = "" }: { className?: string }
         />
         {list === "custom" ? (
           <div className="fiesta-custom-row">
-            <small>{t("fiesta.room.picker.count", { n: picked.length })}</small>
+            <small>{t("fiesta.room.picker.count", { n: picked.length, count: picked.length })}</small>
             <button type="button" className="btn btn--xs btn--ghost" onClick={() => setPicking(true)}>
               {t("fiesta.room.picker.change")}
             </button>

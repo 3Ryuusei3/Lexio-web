@@ -1,4 +1,3 @@
-import React from "react";
 import HiddenLetterIcon from "../atoms/HiddenLetterIcon";
 import Mechanics from "../types/Mechanics";
 
@@ -92,35 +91,15 @@ const MECHANICS_INFO: Record<MechanicKey, Omit<MechanicInfo, "key">> = {
   first: {
     cssClass: "won",
     example: (
-      <div
-        className="wordlist"
-        style={{ "--wordlist-rows": 2, "--wordlist-columns": 2 } as React.CSSProperties}
-      >
-        <li className="word active">
-          <span className="wordLetters">
-            <span className="letter">B</span>
-            <span className="letter">?</span>
-            <span className="letter">?</span>
-            <span className="letter">?</span>
-          </span>
-        </li>
-        <li className="word active">
-          <span className="wordLetters">
-            <span className="letter">A</span>
-            <span className="letter">?</span>
-            <span className="letter">?</span>
-            <span className="letter">?</span>
-          </span>
-        </li>
-        <li className="word active">
-          <span className="wordLetters">
-            <span className="letter">L</span>
-            <span className="letter">?</span>
-            <span className="letter">?</span>
-            <span className="letter">?</span>
-          </span>
-        </li>
-      </div>
+      // The list as it looks: each word found, its first letter and «?»
+      <ul className="mechanic-first-ex">
+        {["B???", "A????", "L??"].map((w) => (
+          <li key={w}>
+            <b>{w[0]}</b>
+            {w.slice(1)}
+          </li>
+        ))}
+      </ul>
     ),
   },
   lightning: {
