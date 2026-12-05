@@ -2661,7 +2661,11 @@
       "title": "HOW TO PLAY {{mode}}",
       "first": "MAKE ANAGRAMS",
       "podium": "GET ON THE PODIUM",
-      "you": "YOU"
+      "you": "YOU",
+      "firstTime": "FIRST TIME IN {{mode}}!",
+      "intro": "WE'LL EXPLAIN IT IN {{n}} STEPS, IN LESS THAN A MINUTE",
+      "see": "SEE HOW TO PLAY",
+      "later": "NOT NOW"
     },
     "lexio": {
       "s1": {

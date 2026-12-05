@@ -4,7 +4,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 
 import TopScores from "../atoms/TopScores";
 import { ModeOnboarding, UserNoticesBox, UserSection } from "../lazyScreens";
-import { hasSeenHowto, isHowtoMode, type HowtoMode } from "../utils/howtoSeen";
+import { hasSeenHowto, isHowtoMode, shouldOfferHowto, type HowtoMode } from "../utils/howtoSeen";
 import DifficultySelector from "../atoms/DifficultySelector";
 import DailyChallengeInfo from "../atoms/DailyChallengeInfo";
 import HomeWelcome from "../atoms/HomeWelcome";
@@ -671,24 +671,34 @@ export default function GameStart() {
   // (joining from the mode picker: the game, not the last mode)
   const howToMode =
     homeStep === "modes" || (joinMode && joinFromModes) ? "lexio" : gameMode;
-  // "Cómo se juega" opens on its own the first time each mode's menu is
-  // entered. LEXIO's (the game in general) never opens by itself: its button
-  // on the mode picker stands out until it has been seen
-  const [lexioHowtoSeen, setLexioHowtoSeen] = useState(() => hasSeenHowto("lexio"));
+  // "Cómo se juega" offers itself the first time each mode's menu is
+  // entered: the menu first, then (a beat later) its cover asks. LEXIO's
+  // (the game in general) never opens by itself. Until a mode's has been
+  // seen, its button stands out
+  const [howtoTick, setHowtoTick] = useState(0);
+  const [howtoIntro, setHowtoIntro] = useState(false);
   useEffect(() => {
     if (!hasValidName || welcome || userOpen) return;
     if (homeStep !== "menu" || joinMode) return;
     if (!isHowtoMode(howToMode) || howToMode === "lexio") return;
-    if (hasSeenHowto(howToMode) || howtoAutoShown.has(howToMode)) return;
-    howtoAutoShown.add(howToMode);
-    setHowToPlayModal(true);
+    if (!shouldOfferHowto(howToMode) || howtoAutoShown.has(howToMode)) return;
+    const id = window.setTimeout(() => {
+      howtoAutoShown.add(howToMode);
+      setHowtoIntro(true);
+      setHowToPlayModal(true);
+    }, 600);
+    return () => window.clearTimeout(id);
   }, [howToMode, homeStep, hasValidName, welcome, userOpen, joinMode]);
-  const howToHighlight = howToMode === "lexio" && !lexioHowtoSeen;
+  void howtoTick;
+  const howToHighlight = isHowtoMode(howToMode) && !hasSeenHowto(howToMode);
   const howToButton = (
     <button
       type="button"
       className={`btn btn--sm btn--ghost ${howToHighlight ? "howto-btn--new" : ""}`}
-      onClick={() => setHowToPlayModal(true)}
+      onClick={() => {
+        setHowtoIntro(false);
+        setHowToPlayModal(true);
+      }}
     >
       {/* The mode picker: the game; a mode's menu: that mode */}
       {t(`gameStart.howToPlayIn.${howToMode}`)}
@@ -1085,8 +1095,9 @@ export default function GameStart() {
             isOpen={howToPlayModal}
             onClose={() => {
               setHowToPlayModal(false);
-              setLexioHowtoSeen(hasSeenHowto("lexio"));
+              setHowtoTick((n) => n + 1);
             }}
+            intro={howtoIntro}
             mode={howToMode as HowtoMode}
           />
         </Suspense>

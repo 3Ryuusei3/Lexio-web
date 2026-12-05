@@ -342,3 +342,51 @@
   0%, 100% { scale: 1; }
   50% { scale: 1.06; }
 }
+
+/* ── Motion: coming in, between steps, going out ── */
+.ob-slide{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:inherit;width:100%}
+.ob-slide--fwd{animation:ob-slide-fwd .32s cubic-bezier(.2,.8,.3,1) both}
+.ob-slide--back{animation:ob-slide-back .32s cubic-bezier(.2,.8,.3,1) both}
+.ob-copy.ob-slide{align-items:stretch;justify-content:flex-start;animation-delay:.05s}
+.ob .ob-step{animation:ob-pop .34s cubic-bezier(.3,1.6,.5,1) both}
+.ob .ob-seg{transition:background-color .3s ease}
+.ob.is-entering{animation:ob-fade .3s ease both}
+.ob.is-entering .ob-stage{animation:ob-rise .45s .05s cubic-bezier(.3,1.4,.5,1) both}
+.ob.is-entering .ob-badge{animation:ob-pop .45s .12s cubic-bezier(.3,1.6,.5,1) both}
+.ob--m.is-grown{animation:ob-grow-m .42s cubic-bezier(.2,.85,.3,1) both}
+.ob--d.is-grown{animation:ob-grow-d .38s cubic-bezier(.2,.85,.3,1) both}
+.ob.is-grown .ob-stage{animation:ob-rise .45s .1s cubic-bezier(.3,1.4,.5,1) both}
+.ob.is-leaving{animation:ob-out .26s ease-in both;pointer-events:none}
+
+/* ── The cover ("¡PRIMERA VEZ EN …!"), when it opens by itself ── */
+.ob-cover{position:fixed;inset:0;z-index:10050;display:flex;font-family:var(--font-display);text-transform:uppercase;background:rgba(28,12,47,.72);animation:ob-fade .25s ease both}
+.ob-cover--m{align-items:flex-end}
+.ob-cover--d{align-items:center;justify-content:center}
+.ob-cover__card{position:relative;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;background:var(--clr-bg-secondary);border:4px solid var(--clr-ink);box-shadow:0 7px 0 var(--clr-ink)}
+.ob-cover--m .ob-cover__card{width:100%;padding:44px 18px max(24px,env(safe-area-inset-bottom));border-bottom:0;border-radius:26px 26px 0 0;box-shadow:none;animation:ob-sheet-up .42s cubic-bezier(.2,.9,.3,1.12) both}
+.ob-cover--d .ob-cover__card{width:min(540px,calc(100vw - 48px));padding:56px 36px 32px;border-radius:26px;animation:ob-card-in .4s cubic-bezier(.3,1.4,.5,1) both}
+.ob-cover__badge{position:absolute;top:-36px;left:50%;translate:-50% 0;width:72px;height:72px;border-radius:20px;animation:ob-pop .5s .15s cubic-bezier(.3,1.6,.5,1) both}
+.ob-cover__badge svg{width:42px;height:42px}
+.ob-cover .ob-cover__ribbon{position:static;translate:none;margin:6px 0 0;max-width:100%;white-space:normal;font-size:26px;line-height:1.05;color:var(--clr-ink);background:var(--m)}
+.ob-cover__text{margin:0;font-size:18px;line-height:1.25;color:var(--clr-cream)}
+.ob-cover__actions{display:flex;flex-direction:column;gap:10px;width:100%;margin-top:4px}
+.ob-cover .ob-next{width:100%;min-height:58px;font-size:22px;background:var(--m)}
+.ob-cover .ob-later{width:100%;min-height:50px;font-size:17px;color:var(--clr-text-secondary)!important;background:var(--clr-dark)}
+.ob-cover--d .ob-cover__actions{flex-direction:row-reverse}
+.ob-cover--d .ob-next,.ob-cover--d .ob-later{flex:1;min-height:56px}
+.ob-cover.is-leaving{animation:ob-out .26s ease-in both;pointer-events:none}
+.ob-cover--m.is-leaving .ob-cover__card{animation:ob-sheet-down .26s ease-in both}
+
+@keyframes ob-fade{from{opacity:0}to{opacity:1}}
+@keyframes ob-out{to{opacity:0;transform:translateY(18px)}}
+@keyframes ob-pop{0%{scale:.4;opacity:0}100%{scale:1;opacity:1}}
+@keyframes ob-rise{from{opacity:0;transform:translateY(22px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes ob-slide-fwd{from{opacity:0;transform:translateX(44px)}to{opacity:1;transform:none}}
+@keyframes ob-slide-back{from{opacity:0;transform:translateX(-44px)}to{opacity:1;transform:none}}
+@keyframes ob-sheet-up{from{transform:translateY(100%)}to{transform:none}}
+@keyframes ob-sheet-down{to{transform:translateY(100%)}}
+@keyframes ob-card-in{from{opacity:0;transform:scale(.88) translateY(16px)}to{opacity:1;transform:none}}
+@keyframes ob-grow-m{from{clip-path:inset(52% 0 0 0 round 26px 26px 0 0)}to{clip-path:inset(0 0 0 0 round 0)}}
+@keyframes ob-grow-d{from{opacity:.4;transform:scale(.6)}to{opacity:1;transform:none}}
+.ob-cover .ob-cover__card .ob-cover__text{font-size:18px;line-height:1.25;color:var(--clr-cream)}
+.ob-cover--d .ob-cover__card .ob-next{font-size:19px}

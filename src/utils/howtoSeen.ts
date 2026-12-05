@@ -59,6 +59,32 @@ export function markHowtoSeen(mode: HowtoMode) {
   }
 }
 
+const LATER_KEY = "woses-howto-later";
+
+/** "AHORA NO" on the cover: it won't open by itself again (its button stays
+ *  highlighted until it is seen) */
+export function markHowtoLater(mode: HowtoMode) {
+  try {
+    const raw = localStorage.getItem(LATER_KEY);
+    const list: string[] = raw ? JSON.parse(raw) : [];
+    if (!list.includes(mode)) localStorage.setItem(LATER_KEY, JSON.stringify([...list, mode]));
+  } catch {
+    // (nothing breaks: it may offer itself again)
+  }
+}
+
+export function isHowtoLater(mode: HowtoMode): boolean {
+  try {
+    const raw = localStorage.getItem(LATER_KEY);
+    return raw ? (JSON.parse(raw) as string[]).includes(mode) : false;
+  } catch {
+    return false;
+  }
+}
+
+/** It should open by itself: never seen nor put off */
+export const shouldOfferHowto = (mode: HowtoMode) => !hasSeenHowto(mode) && !isHowtoLater(mode);
+
 /** Signed in: what another device already saw counts here too */
 export function mergeRemoteHowto(remote: unknown) {
   if (!remote || typeof remote !== "object") return;

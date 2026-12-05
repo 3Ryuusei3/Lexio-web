@@ -26,7 +26,7 @@ import { arcadeRoundTime } from "../modes/arcade";
 import { FiestaRoomSettings } from "./fiesta/FiestaRoomOptions";
 import KickButton from "../atoms/KickButton";
 import { ModeOnboarding } from "../lazyScreens";
-import { hasSeenHowto, isHowtoMode } from "../utils/howtoSeen";
+import { isHowtoMode, shouldOfferHowto } from "../utils/howtoSeen";
 
 export default function GameRoom() {
   const { t } = useTranslation();
@@ -159,11 +159,13 @@ export default function GameRoom() {
   );
 
   const [inviting, setInviting] = useState(false);
-  // Joined a room of a mode never played: its "cómo se juega" while waiting
+  // Joined a room of a mode never played: its "cómo se juega" offers itself
+  // while waiting (its cover first, a beat after the room shows)
   const [howto, setHowto] = useState(false);
   useEffect(() => {
-    if (!isHost && role === "player" && roomId && isHowtoMode(gameMode) && !hasSeenHowto(gameMode))
-      setHowto(true);
+    if (isHost || role !== "player" || !roomId || !isHowtoMode(gameMode) || !shouldOfferHowto(gameMode)) return;
+    const id = window.setTimeout(() => setHowto(true), 600);
+    return () => window.clearTimeout(id);
   }, [isHost, role, roomId, gameMode]);
   const canInvite = isAccount && !!roomId && !!roomCode && (isHost || role === "player");
 
@@ -410,7 +412,7 @@ export default function GameRoom() {
       )}
       {howto && isHowtoMode(gameMode) && (
         <Suspense fallback={null}>
-          <ModeOnboarding mode={gameMode} isOpen onClose={() => setHowto(false)} />
+          <ModeOnboarding mode={gameMode} isOpen intro onClose={() => setHowto(false)} />
         </Suspense>
       )}
     </>

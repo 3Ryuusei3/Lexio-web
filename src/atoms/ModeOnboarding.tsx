@@ -5,6 +5,13 @@
  * and from each mode's "CÓMO JUGAR A …" button. Finishing it or skipping
  * it saves it as seen.
  *
+ * Opened by itself (intro), it starts with a cover that asks first
+ * ("¡PRIMERA VEZ EN BABEL!", VER CÓMO SE JUEGA / AHORA NO): a sheet from
+ * the bottom on phones, a card in the middle on desktop, over the menu.
+ * VER grows it into the walkthrough; AHORA NO closes it and it won't open
+ * by itself again (the mode's button stays highlighted until it is seen).
+ * Everything comes in and goes out animated; steps slide to the side.
+ *
  * Phones: progress on top, SALTAR, the picture, the text and the buttons at
  * the bottom (they never move: the last step's note has its room reserved
  * above them); swipe to move. Desktop: the picture on the left, the steps'
@@ -15,7 +22,7 @@ import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
 import useMobileLayout from "../hooks/useMobileLayout";
-import { markHowtoSeen, type HowtoMode } from "../utils/howtoSeen";
+import { markHowtoLater, markHowtoSeen, type HowtoMode } from "../utils/howtoSeen";
 import { MODE_SYMBOL } from "./ModePicker";
 import { useSlides } from "./onboarding/slides";
 
@@ -35,25 +42,56 @@ interface Props {
   mode: HowtoMode;
   isOpen: boolean;
   onClose: () => void;
+  /** Opened by itself: starts with the cover that asks first */
+  intro?: boolean;
 }
 
-export default function ModeOnboarding({ mode, isOpen, onClose }: Props) {
+/** How long the way out takes (the CSS animations last this) */
+const OUT_MS = 260;
+
+export default function ModeOnboarding({ mode, isOpen, onClose, intro = false }: Props) {
   const { t } = useTranslation();
   const mobile = useMobileLayout();
   const slides = useSlides(mode);
   const n = slides.length;
   const [step, setStep] = useState(0);
+  // The cover (opened by itself) or the steps; leaving: animating out
+  const [phase, setPhase] = useState<"cover" | "steps">(intro ? "cover" : "steps");
+  const [leaving, setLeaving] = useState(false);
+  // Which way the last move went (the new step slides in from that side)
+  const [dir, setDir] = useState<"fwd" | "back">("fwd");
+  // Grown from the cover (VER): the walkthrough comes in from it
+  const [fromCover, setFromCover] = useState(false);
   const touchX = useRef<number | null>(null);
 
   useEffect(() => {
-    if (isOpen) setStep(0);
-  }, [isOpen, mode]);
+    if (!isOpen) return;
+    setStep(0);
+    setPhase(intro ? "cover" : "steps");
+    setLeaving(false);
+    setFromCover(false);
+  }, [isOpen, mode, intro]);
 
-  const close = () => {
-    markHowtoSeen(mode);
-    onClose();
+  const leave = (then: () => void) => {
+    if (leaving) return;
+    setLeaving(true);
+    window.setTimeout(() => {
+      then();
+      onClose();
+    }, OUT_MS);
   };
-  const go = (i: number) => setStep(Math.max(0, Math.min(n - 1, i)));
+  const close = () => leave(() => markHowtoSeen(mode));
+  const later = () => leave(() => markHowtoLater(mode));
+  const see = () => {
+    setFromCover(true);
+    setPhase("steps");
+  };
+  const go = (i: number) => {
+    const to = Math.max(0, Math.min(n - 1, i));
+    if (to === step) return;
+    setDir(to > step ? "fwd" : "back");
+    setStep(to);
+  };
   const next = () => (step === n - 1 ? close() : go(step + 1));
   const prev = () => go(step - 1);
 
@@ -61,6 +99,10 @@ export default function ModeOnboarding({ mode, isOpen, onClose }: Props) {
   useEffect(() => {
     if (!isOpen) return;
     const onKey = (e: KeyboardEvent) => {
+      if (phase === "cover") {
+        if (e.key === "Escape") later();
+        return;
+      }
       if (e.key === "ArrowRight") next();
       else if (e.key === "ArrowLeft") prev();
       else if (e.key === "Escape") close();
@@ -68,7 +110,7 @@ export default function ModeOnboarding({ mode, isOpen, onClose }: Props) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen, step, n]);
+  }, [isOpen, step, n, phase, leaving]);
 
   if (!isOpen) return null;
 
@@ -88,14 +130,16 @@ export default function ModeOnboarding({ mode, isOpen, onClose }: Props) {
   );
   const stage = (
     <div className="ob-stage">
-      <span className="ob-step">
+      <span key={`n${step}`} className="ob-step">
         {step + 1} / {n}
       </span>
-      {slides[step]}
+      <div key={step} className={`ob-slide ob-slide--${dir}`}>
+        {slides[step]}
+      </div>
     </div>
   );
   const copy = (
-    <div className="ob-copy" aria-live="polite">
+    <div key={step} className={`ob-copy ob-slide ob-slide--${dir}`} aria-live="polite">
       <h2>{t(key("h"))}</h2>
       <p>{t(key("p"))}</p>
       {note && <div className="ob-note">{note}</div>}
@@ -126,9 +170,35 @@ export default function ModeOnboarding({ mode, isOpen, onClose }: Props) {
     </div>
   );
 
+  if (phase === "cover")
+    return createPortal(
+      <div
+        className={`ob-cover ob-cover--${mobile ? "m" : "d"} ob--${mode} ${leaving ? "is-leaving" : ""}`}
+        role="dialog"
+        aria-modal="true"
+        aria-label={t("onboarding.common.firstTime", { mode: name })}
+        onClick={later}
+      >
+        <div className="ob-cover__card" onClick={(e) => e.stopPropagation()}>
+          <span className="ob-badge ob-cover__badge">{icon}</span>
+          <h2 className="screen-ribbon ob-cover__ribbon">{t("onboarding.common.firstTime", { mode: name })}</h2>
+          <p className="ob-cover__text">{t("onboarding.common.intro", { n })}</p>
+          <div className="ob-cover__actions">
+            <button type="button" className="btn ob-next" onClick={see}>
+              {t("onboarding.common.see")}
+            </button>
+            <button type="button" className="btn ob-later" onClick={later}>
+              {t("onboarding.common.later")}
+            </button>
+          </div>
+        </div>
+      </div>,
+      document.body,
+    );
+
   return createPortal(
     <div
-      className={`ob ob--${mobile ? "m" : "d"} ob--${mode}`}
+      className={`ob ob--${mobile ? "m" : "d"} ob--${mode} ${fromCover ? "is-grown" : "is-entering"} ${leaving ? "is-leaving" : ""}`}
       role="dialog"
       aria-modal="true"
       aria-label={t("onboarding.common.title", { mode: name })}

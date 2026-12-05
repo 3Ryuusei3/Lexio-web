@@ -2646,7 +2646,11 @@
       "title": "CÓMO SE JUEGA A {{mode}}",
       "first": "FORMA ANAGRAMAS",
       "podium": "SUBE AL PODIO",
-      "you": "TÚ"
+      "you": "TÚ",
+      "firstTime": "¡PRIMERA VEZ EN {{mode}}!",
+      "intro": "TE LO CONTAMOS EN {{n}} PASOS, EN MENOS DE UN MINUTO",
+      "see": "VER CÓMO SE JUEGA",
+      "later": "AHORA NO"
     },
     "lexio": {
       "s1": {
