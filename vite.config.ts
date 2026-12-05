@@ -8,6 +8,8 @@ export default defineConfig({
   // Tests: the app's Supabase client needs its two variables to load, even
   // though no test talks to it (some test files failed without a .env)
   test: {
+    // (a WebSocket stand-in for Node 20, see the file)
+    setupFiles: ['src/test/setup.ts'],
     env: {
       VITE_SUPABASE_URL: 'http://supabase.test',
       VITE_SUPABASE_ANON_KEY: 'test',

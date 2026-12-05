@@ -1813,9 +1813,11 @@ main {
   // App-like shell: every screen fills the viewport, content at the top and
   // the main actions in a bar at the bottom (.screen-actions)
   body {
+    min-height: 100vh;
     min-height: 100dvh;
   }
   main {
+    min-height: 100vh;
     min-height: 100dvh;
     padding: 0.125rem 0.75rem 0.375rem;
   }
@@ -2067,7 +2069,8 @@ main {
   // Game screen: fit exactly one screen, with a fixed space at the bottom
   // for the device keyboard (.keyboard-reserve) so nothing moves when it
   // opens. The word list takes the leftover height and sizes its tiles.
-  body:has(.keyboard-reserve) {
+  body.kb-reserve {
+    height: 100vh;
     height: 100dvh;
     min-height: 0;
     // The page never scrolls while playing (iOS must not shift it when the
@@ -2076,6 +2079,7 @@ main {
 
     main {
       min-height: 0;
+      height: 100vh;
       height: 100dvh;
       padding-bottom: 0;
     }
@@ -4850,14 +4854,14 @@ html:not(.mobile) .home__container--user .clan-picker--emblems {
 // In a browser tab (not the installed app): the screen keeps its height
 // with the keyboard closed (measured, see KeyboardReserve), even if the
 // browser shrinks the viewport while the keyboard is open
-.mobile.in-browser body:has(.keyboard-reserve),
-.mobile.in-browser body:has(.keyboard-reserve) main {
+.mobile.in-browser body.kb-reserve,
+.mobile.in-browser body.kb-reserve main {
   height: var(--app-height, 100dvh);
 }
 
 // Mobile game screen: the document itself never scrolls (iOS likes to shift
 // it when the input gets focus again after the keyboard was closed)
-html:has(.keyboard-reserve) {
+html.kb-reserve {
   overflow: hidden;
   overscroll-behavior: none;
 }
@@ -5136,6 +5140,7 @@ html:not(.mobile)
   padding-block: 5.5rem 1.5rem;
 
   .game__container--home > .h-section {
+    min-height: min(38rem, calc(100vh - 9.5rem));
     min-height: min(38rem, calc(100dvh - 9.5rem));
   }
 }
@@ -5280,6 +5285,7 @@ main:has(> .logo-container.is-intro)
 }
 @keyframes logo-mobile-dock {
   from {
+    translate: 0 calc(50vh - 5rem);
     translate: 0 calc(50dvh - 5rem);
     scale: 2.4;
   }
@@ -5844,7 +5850,7 @@ html:not(.mobile) .game__container--home .difficulty-hint {
 }
 
 // Phone game screens: smaller logo, it shares the row with the score boxes
-.mobile body:has(.keyboard-reserve) main .lexio-logo {
+.mobile body.kb-reserve main .lexio-logo {
   width: 4.25rem !important;
 }
 
@@ -6674,6 +6680,9 @@ html .round-burst.is-centered {
 // Background: dots drifting slowly forever (a fixed layer moved with a
 // transform, so it's cheap). Round won: a warm yellow glow and yellow dots
 // fade in over the purple and stay until the round ends.
+// (Both layers drift together so the yellow dots sit on the purple ones;
+// the top one is hidden while it isn't shown, so phones don't keep a second
+// screen-sized layer painted for nothing.)
 // ---------------------------------------------------------------------------
 body::before,
 body::after {
@@ -6684,7 +6693,6 @@ body::after {
   pointer-events: none;
   background-size: 1.375rem 1.375rem;
   animation: bg-drift 3.5s linear infinite;
-  will-change: transform;
 }
 // Big screens: the same drift reads slower, so a bit quicker there
 html:not(.mobile) body::before,
@@ -6715,10 +6723,24 @@ body::after {
     1.375rem 1.375rem,
     100% 100%,
     100% 100%;
-  transition: opacity 1.2s ease;
+  visibility: hidden;
+  transition:
+    opacity 1.2s ease,
+    visibility 0s linear 1.2s;
 }
 html.is-round-won body::after {
   opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 1.2s ease,
+    visibility 0s;
+}
+// Browsers without color-mix (Safari before 16.2): the modes' dot colours
+// are mixes, and an invalid one left the page without dots at all
+@supports not (color: color-mix(in srgb, red, blue)) {
+  html {
+    --bg-dots: var(--clr-border-primary) !important;
+  }
 }
 @keyframes bg-drift {
   from {
@@ -7131,7 +7153,7 @@ html:not(.mobile) .round-timer__warning {
 // Phone board: bigger letters for the words to find. Each column is as wide
 // as its longest word (fixed, so nothing moves while playing) and the tiles
 // share the list's whole width; rows tight.
-.mobile body:has(.keyboard-reserve) {
+.mobile body.kb-reserve {
   .game__container:has(.game__header) {
     padding-inline: 0.375rem;
   }
@@ -7462,7 +7484,7 @@ html:not(.mobile) .round-timer__warning {
 }
 
 // Phones: more air between the "find anagrams" ribbon and the tiles
-.mobile body:has(.keyboard-reserve) .game__container:has(.game__header) {
+.mobile body.kb-reserve .game__container:has(.game__header) {
   padding-top: 1.875rem;
 }
 
@@ -7589,7 +7611,7 @@ html:not(.mobile) .game__container--home {
 // ---------------------------------------------------------------------------
 // Phone game screen: everything fits, nothing scrolls
 // ---------------------------------------------------------------------------
-.mobile body:has(.keyboard-reserve) {
+.mobile body.kb-reserve {
   main {
     padding-top: 0.5rem;
   }
@@ -7794,10 +7816,15 @@ html:not(.mobile) .game__container--home {
     rgba(0, 0, 0, 0.1)
   );
 
+  // (a strip three rows wide slid with a transform: moving the gradient's
+  // background-position repainted the row every frame)
   &::after {
     content: "";
     position: absolute;
-    inset: 0;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 300%;
     z-index: -1;
     pointer-events: none;
     background: linear-gradient(
@@ -7807,8 +7834,7 @@ html:not(.mobile) .game__container--home {
       rgba(255, 255, 255, 0.08) 52%,
       transparent 60%
     );
-    background-size: 300% 100%;
-    background-position: 100% 0;
+    transform: translateX(-66.6667%);
     animation: podium-glint 6s ease-in-out infinite;
   }
 }
@@ -7821,10 +7847,10 @@ html:not(.mobile) .game__container--home {
 @keyframes podium-glint {
   0%,
   70% {
-    background-position: 100% 0;
+    transform: translateX(-66.6667%);
   }
   100% {
-    background-position: 0% 0;
+    transform: translateX(0);
   }
 }
 
@@ -8031,6 +8057,7 @@ html:not(.mobile) .back-home-modal {
 // corner buttons stay fixed in the top bar)
 html:not(.mobile) main:has(.game__container--home) {
   box-sizing: border-box;
+  min-height: 100vh;
   min-height: 100dvh;
   height: auto;
   justify-content: center;
@@ -8892,6 +8919,7 @@ html:has(.room-mode--arcade) {
     var(--clr-accent-primary) 42%,
     var(--clr-bg-primary)
   );
+  background-color: #4f0e6c;
   background-color: color-mix(
     in srgb,
     var(--clr-accent-primary) 7%,
@@ -8901,20 +8929,24 @@ html:has(.room-mode--arcade) {
 html:has(.mode-head__badge--babel),
 html:has(.room-mode--babel) {
   --bg-dots: color-mix(in srgb, var(--clr-babel) 55%, var(--clr-bg-primary));
+  background-color: #612359;
   background-color: color-mix(in srgb, var(--clr-babel) 20%, #3a0560);
 }
 html:has(.mode-head__badge--daily),
 html:has(.room-mode--daily) {
   --bg-dots: color-mix(in srgb, var(--clr-still) 45%, var(--clr-bg-primary));
+  background-color: #312468;
   background-color: color-mix(in srgb, var(--clr-still) 13%, #34066e);
 }
 // Mi cuenta: blue
 html:has(.mode-head__badge--user) {
   --bg-dots: color-mix(in srgb, #4d7cff 50%, var(--clr-bg-primary));
+  background-color: #2e1e89;
   background-color: color-mix(in srgb, #3d6bff 22%, #2a0868);
 }
 html:has(.mode-head__badge--join) {
   --bg-dots: color-mix(in srgb, var(--clr-win) 40%, var(--clr-bg-primary));
+  background-color: #31217c;
   background-color: color-mix(in srgb, var(--clr-win) 11%, #34066e);
 }
 // Desktop home: the same height for every step and mode, so switching never
@@ -9062,30 +9094,29 @@ html:not(.mobile) .game__container .wordlist:not(.wordlist--names) .letter {
     rgba(255, 246, 200, 0.12) 52%,
     transparent 60%
   );
-  background-size: 300% 100%;
   animation-duration: 3.6s;
 }
 // Gold only: one tiny glint of light that comes and goes, each time
 // somewhere else, from one end of the row to the other
+// (the layer is as big as the row with the star in its corner, and moves by
+// `translate` percentages of itself, i.e. of the row: animating top / left
+// ran the whole animation on the main thread)
 .ranking .ranking__row.ranking__row--p1::before {
   content: "";
   position: absolute;
-  top: 0;
-  left: 0;
+  inset: 0;
   z-index: 1;
-  width: 0.4375rem;
-  height: 0.4375rem;
   pointer-events: none;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff6dc' d='M12 0l2.2 9.8L24 12l-9.8 2.2L12 24l-2.2-9.8L0 12l9.8-2.2z'/%3E%3C/svg%3E")
-    center / contain no-repeat;
+    0 0 / 0.4375rem 0.4375rem no-repeat;
+  transform-origin: 0.21875rem 0.21875rem;
   filter: drop-shadow(0 0 0.125rem rgba(255, 246, 220, 0.9));
   opacity: 0;
   animation: podium-glimmer 6.5s ease-in-out infinite;
 }
 @keyframes podium-glimmer {
   0.00% {
-    top: 18%;
-    left: 4%;
+    translate: 4% 18%;
     opacity: 0;
     transform: scale(0.4);
   }
@@ -9095,14 +9126,12 @@ html:not(.mobile) .game__container .wordlist:not(.wordlist--names) .letter {
   }
   12.00%,
   19.99% {
-    top: 18%;
-    left: 4%;
+    translate: 4% 18%;
     opacity: 0;
     transform: scale(0.4) rotate(45deg);
   }
   20.00% {
-    top: 62%;
-    left: 26%;
+    translate: 26% 62%;
     opacity: 0;
     transform: scale(0.4);
   }
@@ -9112,14 +9141,12 @@ html:not(.mobile) .game__container .wordlist:not(.wordlist--names) .letter {
   }
   32.00%,
   39.99% {
-    top: 62%;
-    left: 26%;
+    translate: 26% 62%;
     opacity: 0;
     transform: scale(0.4) rotate(45deg);
   }
   40.00% {
-    top: 22%;
-    left: 48%;
+    translate: 48% 22%;
     opacity: 0;
     transform: scale(0.4);
   }
@@ -9129,14 +9156,12 @@ html:not(.mobile) .game__container .wordlist:not(.wordlist--names) .letter {
   }
   52.00%,
   59.99% {
-    top: 22%;
-    left: 48%;
+    translate: 48% 22%;
     opacity: 0;
     transform: scale(0.4) rotate(45deg);
   }
   60.00% {
-    top: 58%;
-    left: 70%;
+    translate: 70% 58%;
     opacity: 0;
     transform: scale(0.4);
   }
@@ -9146,14 +9171,12 @@ html:not(.mobile) .game__container .wordlist:not(.wordlist--names) .letter {
   }
   72.00%,
   79.99% {
-    top: 58%;
-    left: 70%;
+    translate: 70% 58%;
     opacity: 0;
     transform: scale(0.4) rotate(45deg);
   }
   80.00% {
-    top: 16%;
-    left: 93%;
+    translate: 93% 16%;
     opacity: 0;
     transform: scale(0.4);
   }
@@ -9163,8 +9186,7 @@ html:not(.mobile) .game__container .wordlist:not(.wordlist--names) .letter {
   }
   92.00%,
   99.99% {
-    top: 16%;
-    left: 93%;
+    translate: 93% 16%;
     opacity: 0;
     transform: scale(0.4) rotate(45deg);
   }
@@ -9832,6 +9854,7 @@ html:not(.mobile) .user-section__body {
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.625rem 0.75rem;
+  background: #362170;
   background: color-mix(in srgb, var(--clr-still) 14%, var(--clr-dark));
   border: var(--ink-w) solid var(--clr-still);
   border-radius: 0.75rem;
@@ -10035,6 +10058,7 @@ html:not(.mobile) .friend-list--grid {
     --tone: var(--clr-still);
   }
   &.is-read {
+    background: #4c108f;
     background: color-mix(
       in srgb,
       var(--clr-dark) 70%,
@@ -10174,6 +10198,8 @@ html:not(.mobile) .friend-list--grid {
   &--online {
     background: var(--clr-still);
     box-shadow: 0 0 0.375rem
+      rgba(26, 233, 64, 0.7);
+    box-shadow: 0 0 0.375rem
       color-mix(in srgb, var(--clr-still) 70%, transparent);
   }
   &--playing {
@@ -10228,6 +10254,7 @@ html:not(.mobile) .friend-list--grid {
     border-color: var(--clr-accent-primary);
   }
   &.is-on {
+    background: #561d6c;
     background: color-mix(
       in srgb,
       var(--clr-accent-primary) 14%,
@@ -10495,7 +10522,7 @@ html:not(.mobile) {
   .round-burst {
     top: calc(100% + 0.875rem);
   }
-  body:has(.round-burst) {
+  body.round-burst-on {
     .warning-message--default,
     .mechanic-chips {
       visibility: hidden;
@@ -10597,10 +10624,12 @@ html:not(.mobile) {
 html:not(.mobile) .daily-info-panel .babel-next-panel__cell.is-difficulty {
   &.is-easy {
     border-color: var(--clr-win);
+    background: #362489;
     background: color-mix(in srgb, var(--clr-win) 14%, var(--clr-dark));
   }
   &.is-medium {
     border-color: var(--clr-accent-primary);
+    background: #561d6c;
     background: color-mix(
       in srgb,
       var(--clr-accent-primary) 14%,
@@ -10609,6 +10638,7 @@ html:not(.mobile) .daily-info-panel .babel-next-panel__cell.is-difficulty {
   }
   &.is-hard {
     border-color: var(--clr-lose);
+    background: #550b7c;
     background: color-mix(in srgb, var(--clr-lose) 14%, var(--clr-dark));
   }
 }
@@ -10797,6 +10827,7 @@ html:not(.mobile)
     &--total {
       margin-top: 0.25rem;
       padding-top: 0.25rem;
+      border-top: 0.125rem dashed rgba(255, 246, 220, 0.25);
       border-top: 0.125rem dashed color-mix(in srgb, var(--clr-cream) 25%, transparent);
       font-size: 1rem;
 
@@ -10845,6 +10876,9 @@ html:not(.mobile)
 }
 // (the tile itself keeps its animations: a glow, and the sparks flicker)
 .game__container.is-lightning-warn .selectedLetter.lightning {
+  box-shadow:
+    0 0 0 0.375rem rgba(255, 204, 31, 0.55),
+    0 0.375rem 0 var(--clr-ink);
   box-shadow:
     0 0 0 0.375rem color-mix(in srgb, var(--clr-accent-primary) 55%, transparent),
     0 0.375rem 0 var(--clr-ink);
@@ -10944,6 +10978,7 @@ html:not(.mobile)
 html:has(.mode-head__badge--infinite),
 html:has(.room-mode--infinite) {
   --bg-dots: color-mix(in srgb, var(--clr-classic) 38%, #3a1a40);
+  background-color: #472741;
   background-color: color-mix(in srgb, #6b4a35 45%, #2a0b4a);
 }
 .btn.btn--classic {
@@ -10952,6 +10987,7 @@ html:has(.room-mode--infinite) {
 
   &:hover,
   &.selected {
+    background-color: #be6846;
     background-color: color-mix(in srgb, var(--clr-classic) 85%, var(--clr-ink));
   }
 }
@@ -11411,18 +11447,69 @@ html:not(.mobile) .arcade-lost__stats > .stat-box {
     background-size: var(--fill, 0%) 100%;
     transition: background-size 0.35s ease;
   }
+  // MODO LEXIO: the stripes run under a see-through field (a layer of
+  // their own slid with a transform; moving the field's background-position
+  // repainted the field, text and caret, every frame while typing)
   &.is-on > input {
+    position: relative;
+    z-index: 1;
+    background: transparent;
+  }
+}
+.lexio-field__run {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background-color: #ffcc1f;
+  border: var(--ink-w) solid transparent;
+  border-radius: 0.875rem;
+  pointer-events: none;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -1.414rem;
+    right: 0;
+    background-image: repeating-linear-gradient(
+      -45deg,
+      #ffcc1f 0 0.5rem,
+      #ffdc5e 0.5rem 1rem
+    );
     background-size: 1.414rem 1.414rem;
-    background-repeat: repeat;
     animation: lexio-field-run 0.6s linear infinite;
   }
+}
+// It follows the field when it bounces (right word) or shakes (wrong one)
+.lexio-field:has(> .animate-success) > .lexio-field__run {
+  animation: lexio-run-success 0.5s;
+}
+.lexio-field:has(> .animate-error) > .lexio-field__run,
+.lexio-field:has(> .animate-repeated) > .lexio-field__run {
+  animation: lexio-run-shake 0.5s;
 }
 .mobile .lexio-field > input {
   padding-right: 0.75rem;
 }
 @keyframes lexio-field-run {
   to {
-    background-position: 1.414rem 0;
+    transform: translateX(1.414rem);
+  }
+}
+@keyframes lexio-run-success {
+  50% {
+    transform: scale(1.05);
+  }
+}
+@keyframes lexio-run-shake {
+  25%,
+  75% {
+    transform: translateX(-0.3125rem);
+  }
+  50% {
+    transform: translateX(0.3125rem);
   }
 }
 .lexio-field__pill {
@@ -11461,12 +11548,14 @@ html:not(.mobile) .arcade-lost__stats > .stat-box {
   }
 }
 // MODO LEXIO: the page turns into the favicon's moving stripes
+// (html.lexio-mode from HostGameView; the class twice keeps the weight the
+// old html:has(.game__container.is-lexio-mode) had over the eras' colours)
 // (on the fixed dots layer, moved one stripe period sideways: no tile
 // edges, so the stripes never jump)
-html:has(.game__container.is-lexio-mode) {
+html.lexio-mode.lexio-mode {
   background-color: #7534c4;
 }
-html:has(.game__container.is-lexio-mode) body::before {
+html.lexio-mode.lexio-mode body::before {
   left: calc(-1.375rem - 3.5rem * 1.41421356);
   background-size: auto;
   background-image: repeating-linear-gradient(
@@ -11591,6 +11680,7 @@ html[data-arcade-era] {
 // The tint glows from above and below (the round-won glow takes over)
 html[data-arcade-era]:not(.is-round-won) body::after {
   opacity: 0.9;
+  visibility: visible;
   background-image:
     radial-gradient(
       ellipse 85% 60% at 50% 0%,
@@ -11749,6 +11839,7 @@ html[data-arcade-era="inf"] {
   // The era's column stands out
   td.is-era {
     color: var(--clr-win);
+    background: #371a84;
     background: color-mix(in srgb, var(--clr-win) 10%, var(--clr-dark));
   }
   // Each level's total
@@ -11806,6 +11897,7 @@ html[data-arcade-era="inf"] {
     cursor: pointer;
 
     &:hover {
+      background: rgba(255, 246, 220, 0.08);
       background: color-mix(in srgb, var(--clr-cream) 8%, transparent);
     }
   }
@@ -12026,6 +12118,7 @@ html[data-arcade-era="inf"] {
   background: var(--clr-ink);
   border: var(--ink-w-lg) solid var(--clr-accent-primary);
   border-radius: 1rem;
+  box-shadow: 0 0.375rem 0 #190034;
   box-shadow: 0 0.375rem 0 color-mix(in srgb, var(--clr-ink) 70%, black);
   animation: arcade-era-intro 0.45s cubic-bezier(0.34, 1.5, 0.64, 1) both;
 

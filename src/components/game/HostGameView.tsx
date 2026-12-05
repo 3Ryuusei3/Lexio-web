@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import GameHud from "../../atoms/GameHud";
 import WordInput, { type WordInputHandle } from "../../atoms/WordInput";
 import KeyboardReserve from "../../atoms/KeyboardReserve";
+import useRootClass from "../../hooks/useRootClass";
 import useMobileUserAgent from "../../hooks/useMobileUserAgent";
 import WarningMessage from "../../atoms/WarningMessage";
 import WordList from "../../atoms/WordList";
@@ -93,6 +94,8 @@ function LexioField({ round, children }: { round: ArcadeRoundState; children: Re
       className={`lexio-field ${round.mode ? "is-on" : ""}`}
       style={{ "--fill": `${Math.round(round.fill * 100)}%` } as React.CSSProperties}
     >
+      {/* MODO LEXIO: the running stripes, under the see-through field */}
+      {round.mode && <span className="lexio-field__run" aria-hidden="true" />}
       {children}
       {pill && <span className="lexio-field__pill">{pill}</span>}
       {/* The era's rules win or lose seconds (LARGUITAS, CRISTAL) */}
@@ -161,6 +164,8 @@ export default function HostGameView({
   // the panel's top-left corner
   const isMobileLayout = useMobileLayout();
   useBabelNotice();
+  // MODO LEXIO: the page turns into moving stripes (html.lexio-mode)
+  useRootClass("lexio-mode", !!arcadeRound?.mode);
 
   const input = players === "single" && (
     <WordInput

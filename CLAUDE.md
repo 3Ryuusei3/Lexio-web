@@ -6,7 +6,7 @@ Juego web de anagramas en español (también en inglés): con las letras de una 
 
 ## Comandos
 - `npm run dev`: Vite (usa la **Supabase de producción** de `.env`: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`).
-- `npm test`: Vitest (`src/modes/infinite.test.ts`, que comprueba que las reglas del infinito no cambian).
+- `npm test`: Vitest (`src/modes/infinite.test.ts`, que comprueba que las reglas del infinito no cambian). `src/test/setup.ts` pone un WebSocket de mentira y `localStorage` en memoria si faltan (Node 20): algunos tests importan de rebote el cliente de Supabase.
 - `npm run lint`: hay errores antiguos (`any`, `ts-ignore` en `services/`); no añadir nuevos.
 - `npm run build`: `tsc -b` + Vite.
 - Supabase CLI ya enlazada (proyecto `siwwouwbxbgawocekujt`): `supabase migration list`, `supabase db push --dry-run`, `supabase db push`.

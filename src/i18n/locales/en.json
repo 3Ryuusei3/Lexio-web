@@ -1651,6 +1651,7 @@
       "solo": "SOLO",
       "room": "GROUP",
       "new": "BETA",
+      "updated": "UPDATED",
       "pending": "WAITING!"
     },
     "dailyPlayed": "ALREADY PLAYED TODAY",

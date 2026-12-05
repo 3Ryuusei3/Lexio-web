@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
 import { isInstalledPwa } from "../utils/pwa";
+import useRootClass from "../hooks/useRootClass";
 import { isMobileUserAgent } from "../utils/mobileUserAgent";
 
 const STORAGE_KEY = "wos:keyboard-height";
@@ -155,6 +156,8 @@ const touchKeyboard =
 export default function KeyboardReserve({ onActivate }: KeyboardReserveProps) {
   const { t } = useTranslation();
   useKeyboardHeight();
+  // The game's phone layout hangs on it (html / body.kb-reserve)
+  useRootClass("kb-reserve");
 
   // A computer in a narrow window (it gets the phone layout) has its own
   // keyboard: no space to keep and no "tap here to type". The element stays

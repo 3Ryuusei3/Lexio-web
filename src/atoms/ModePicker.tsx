@@ -104,7 +104,10 @@ export default function ModePicker({ onPick, dailyPlayed }: Props) {
             onClick={() => onPick(m)}
           >
             {NEW_MODES.includes(m) && (
-              <span className="mode-tile__new">{t("home.tags.new")}</span>
+              <span className="mode-tile__new">
+                {/* INFINITO isn't new: it was remade */}
+                {t(m === "arcade" ? "home.tags.updated" : "home.tags.new")}
+              </span>
             )}
             {m === "daily" && dailyPlayed === false && (
               <span className="mode-tile__new mode-tile__new--daily">

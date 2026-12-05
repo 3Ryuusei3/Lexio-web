@@ -7,6 +7,7 @@ import DifficultyTag from "./DifficultyTag";
 import BackHomeButton from "./BackHomeButton";
 import RoundTimer from "./RoundTimer";
 import useMobileLayout from "../hooks/useMobileLayout";
+import useRootClass from "../hooks/useRootClass";
 import { useNavigate } from "react-router-dom";
 import { requestExit } from "../utils/leaveToHome";
 import { useActiveMode } from "../modes";
@@ -102,6 +103,8 @@ export default function GameHud({
   // The moment the round is won (goal reached / every word found): a short
   // celebration over the board
   const [burst, setBurst] = useState<"goal" | "all" | "time" | null>(null);
+  // (desktop: the challenges' chips hide while it shows, body.round-burst-on)
+  useRootClass("round-burst-on", !!burst);
   const prev = useRef({ goalReached, allFound });
   useEffect(() => {
     const was = prev.current;
