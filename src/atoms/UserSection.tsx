@@ -8,7 +8,7 @@ import useNoticesStore, { useUnreadCount } from "../store/useNoticesStore";
 import useGameStore from "../store/useGameStore";
 import useUserSubview from "../store/useUserSubview";
 import useSlideIn from "../hooks/useSlideIn";
-import { EntryView, ProfileView } from "./AccessModal";
+import { AccountForm, EntryView, ProfileView } from "./AccessModal";
 import FriendsView from "./FriendsView";
 import NoticesView from "./NoticesView";
 import { ClansContent } from "./ClansModal";
@@ -17,12 +17,6 @@ import SegmentedTabs from "./SegmentedTabs";
 import StatsPanel from "./StatsPanel";
 
 type Section = "notices" | "friends" | "clans" | "account";
-
-const BellIcon = () => (
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 21h4" />
-  </svg>
-);
 
 /**
  * "Mi usuario": the player's own page, in the home's box (like a mode's
@@ -145,7 +139,7 @@ export default function UserSection({ split = false }: { split?: boolean }) {
               <ProfileView onDone={close} inSection />
             </>
           ) : (
-            <EntryView onDone={close} inSection />
+            <EntryView onDone={close} inSection guestOnly={split} />
           )}
         </div>
       </div>
@@ -155,31 +149,26 @@ export default function UserSection({ split = false }: { split?: boolean }) {
 
 /**
  * Desktop "Mi usuario": the notices in their own box, on the right (where a
- * mode's ranking goes). Guests: what they'd get with an account.
+ * mode's ranking goes). Guests: the account form itself (create one or sign
+ * in), next to the guest part on the left, so switching nothing jumps.
  */
 export function UserNoticesBox() {
   const { t } = useTranslation();
   const isAccount = useAuthStore((s) => s.status === "account");
+  const setUserOpen = useGameStore((s) => s.setUserOpen);
   return (
     <>
       <div className="user-notices__head">
-        <h2 className="top-scores__title">{t("user.tabs.notices")}</h2>
+        <h2 className="top-scores__title">{isAccount ? t("user.tabs.notices") : t("user.accountBox.title")}</h2>
       </div>
-      <div className="user-section__body access-modal user-notices__body">
+      <div className={`user-section__body access-modal user-notices__body ${isAccount ? "" : "user-account-box"}`}>
         {isAccount ? (
           <NoticesView />
         ) : (
-          <div className="user-notices__guest">
-            <BellIcon />
-            <p>{t("user.noticesGuest")}</p>
-            <button
-              type="button"
-              className="btn btn--sm"
-              onClick={() => useNoticesStore.getState().setAskAccount(true)}
-            >
-              {t("user.noticesGuestCta")}
-            </button>
-          </div>
+          <>
+            <p className="user-account-box__hint">{t("user.accountBox.hint")}</p>
+            <AccountForm onDone={() => setUserOpen(false)} />
+          </>
         )}
       </div>
     </>

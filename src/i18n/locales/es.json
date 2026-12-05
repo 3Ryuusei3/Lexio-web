@@ -1659,7 +1659,11 @@
       "ink": "DIBUJO"
     },
     "noticesGuest": "CON UNA CUENTA TE LLEGAN AQUÍ LAS INVITACIONES A SALAS Y LAS SOLICITUDES DE AMISTAD",
-    "noticesGuestCta": "CREAR CUENTA"
+    "noticesGuestCta": "CREAR CUENTA",
+    "accountBox": {
+      "title": "TU CUENTA",
+      "hint": "RESERVA TU NOMBRE Y JUEGA DONDE QUIERAS. ADEMÁS, TE LLEGAN LAS INVITACIONES A SALAS Y LAS SOLICITUDES DE AMISTAD"
+    }
   },
   "friends": {
     "joinTitle": "ENTRAR EN LA SALA DE {{name}}",

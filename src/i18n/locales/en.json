@@ -1674,7 +1674,11 @@
       "ink": "DRAWING"
     },
     "noticesGuest": "WITH AN ACCOUNT, ROOM INVITES AND FRIEND REQUESTS COME HERE",
-    "noticesGuestCta": "CREATE ACCOUNT"
+    "noticesGuestCta": "CREATE ACCOUNT",
+    "accountBox": {
+      "title": "YOUR ACCOUNT",
+      "hint": "KEEP YOUR NAME AND PLAY ANYWHERE. YOU ALSO GET ROOM INVITES AND FRIEND REQUESTS"
+    }
   },
   "friends": {
     "joinTitle": "JOIN {{name}}'S ROOM",

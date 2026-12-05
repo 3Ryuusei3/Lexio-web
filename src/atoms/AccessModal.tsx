@@ -429,11 +429,30 @@ async function adoptDeviceGames() {
 
 /** inSection: inside "Mi usuario" (not the window): nothing takes the focus
  *  on its own (the phone's keyboard would pop up) */
-export function EntryView({ onDone, inSection = false }: { onDone: () => void; inSection?: boolean }) {
+/** guestOnly (desktop "Mi cuenta"): just the guest part; the account form
+ *  sits in the box on the right (UserNoticesBox), so nothing jumps */
+export function EntryView({
+  onDone,
+  inSection = false,
+  guestOnly = false,
+}: {
+  onDone: () => void;
+  inSection?: boolean;
+  guestOnly?: boolean;
+}) {
   const { t } = useTranslation();
   // (the home's welcome may open it on the account part)
   const accessView = useGameStore((s) => s.accessView);
   const [tab, setTab] = useState<Tab>(accessView === "guest" ? "guest" : "account");
+
+  if (guestOnly)
+    return (
+      <>
+        <Avatar />
+        <Header title={t("auth.title")} hint={t("auth.subtitle")} />
+        <GuestForm onDone={onDone} onWantAccount={focusAccountBox} autoFocus={false} />
+      </>
+    );
 
   return (
     <>
@@ -459,6 +478,19 @@ export function EntryView({ onDone, inSection = false }: { onDone: () => void; i
       )}
     </>
   );
+}
+
+/** Desktop "Mi cuenta": "reserva tu nombre" points at the account box on
+ *  the right (its username field, and a little shake so it's seen) */
+function focusAccountBox() {
+  const box = document.querySelector<HTMLElement>(".user-account-box");
+  const field = document.getElementById("access-username") as HTMLInputElement | null;
+  field?.focus();
+  if (box) {
+    box.classList.remove("is-called");
+    void box.offsetWidth;
+    box.classList.add("is-called");
+  }
 }
 
 function GuestForm({
@@ -518,7 +550,7 @@ function GuestForm({
   );
 }
 
-function AccountForm({ onDone }: { onDone: () => void }) {
+export function AccountForm({ onDone }: { onDone: () => void }) {
   const { t } = useTranslation();
   const setProfile = useAuthStore((s) => s.setProfile);
   const playerName = useGameStore((s) => s.playerName);

@@ -3290,6 +3290,42 @@ html:not(.mobile) .home__container--user {
   }
 }
 
+// Desktop "Mi cuenta", guests: the account form in the right box (the guest
+// part stays on the left), so nothing jumps when choosing
+.user-account-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+
+  &__hint {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 0.875rem;
+    line-height: 1.35;
+    color: var(--clr-text-secondary);
+    text-align: center;
+  }
+  // "Reserva tu nombre" on the left points here
+  &.is-called {
+    animation: account-box-call 0.5s ease;
+  }
+}
+@keyframes account-box-call {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  25% {
+    translate: -0.375rem 0;
+  }
+  50% {
+    translate: 0.375rem 0;
+  }
+  75% {
+    translate: -0.1875rem 0;
+  }
+}
+
 // Home, first time (no player yet): how to come in, before the modes. Two
 // cards like the mode tiles: with an account (recommended: what it gives,
 // create / Google / sign in) and as a guest
