@@ -36,7 +36,7 @@ import { showToast } from "../atoms/Toast";
 import { primeMobileKeyboard } from "../utils/mobileKeyboard";
 import useMobileLayout from "../hooks/useMobileLayout";
 import { playSound } from "../utils/sound";
-import { perfectJustPlayed } from "../utils/sfx";
+import { noteWin, perfectJustPlayed } from "../utils/sfx";
 import { useActiveMode } from "../modes";
 import { arcadeRoundTime } from "../modes/arcade";
 
@@ -83,7 +83,10 @@ export default function GameLobby() {
       audioRef.current = new Audio(levelPassedSound);
       audioRef.current.volume = volume;
       // A whole board already played it, with the last word
-      if (!perfectJustPlayed()) playSound(audioRef.current);
+      if (!perfectJustPlayed()) {
+        playSound(audioRef.current);
+        noteWin();
+      }
     }
 
     const timer = setTimeout(() => {

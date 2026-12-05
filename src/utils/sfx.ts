@@ -1,4 +1,4 @@
-import { playUrl, preloadSound } from "./sound";
+import { isSoundOn, playUrl, preloadSound } from "./sound";
 
 import hit from "../assets/sounds/hit.mp3";
 import shuffle from "../assets/sounds/shuffle.mp3";
@@ -44,6 +44,8 @@ import pick from "../assets/sounds/pick.mp3";
 import howto from "../assets/sounds/howto.mp3";
 import step from "../assets/sounds/step.mp3";
 import howtoDone from "../assets/sounds/howto-done.mp3";
+import tally from "../assets/sounds/tally.mp3";
+import tallyTotal from "../assets/sounds/tally-total.mp3";
 
 /**
  * Every sound of the game (made with scripts/sounds: synth.cjs makes them,
@@ -55,7 +57,7 @@ export const SFX = {
   modeArcade, modeClassic, modeDaily, modeBabel, modeFiesta,
   climb, card, coin, buy, elite, eliteWin, bossIntro, bossHit, bossPhase, bossDown,
   join, roulette, rouletteStop, go, right, miss, lifeLost, speedUp, tick, boom, points, podium,
-  pick, howto, step, howtoDone,
+  pick, howto, step, howtoDone, tally, tallyTotal,
 } as const;
 
 export type SfxName = keyof typeof SFX;
@@ -80,8 +82,25 @@ let perfectAt = 0;
 /** Plays the fanfare for a board found whole */
 export function playPerfect() {
   perfectAt = Date.now();
+  noteWin();
   sfx("win");
 }
+
+/*
+ * The fanfare's loud part lasts about 1.5 s: what counts the round's points
+ * waits for it to pass instead of sounding on top of it.
+ */
+const WIN_LOUD_MS = 1500;
+let winAt = 0;
+
+/** The fanfare (win) has just started (played elsewhere than playPerfect) */
+export function noteWin() {
+  // Sound off: nothing to wait for
+  if (isSoundOn()) winAt = Date.now();
+}
+
+/** Milliseconds until the fanfare's loud part is over (0: quiet now) */
+export const msUntilQuiet = () => Math.max(0, winAt + WIN_LOUD_MS - Date.now());
 
 /** The fanfare has just played (the screen that follows stays quiet) */
 export const perfectJustPlayed = () => Date.now() - perfectAt < 5000;

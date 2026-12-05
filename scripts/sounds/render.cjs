@@ -63,6 +63,9 @@ const FILES = {
   howto: "howto",
   step: "step",
   "howto-done": "howtoDone",
+  // round points
+  tally: "tally",
+  "tally-total": "tallyTotal",
 };
 // Loops: no encoder gap matters less (they loop through Web Audio), but keep
 // them a bit smaller

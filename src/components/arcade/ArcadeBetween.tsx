@@ -21,6 +21,7 @@ import useArcadeStore from "../../store/useArcadeStore";
 import useGameStore from "../../store/useGameStore";
 import useMobileLayout from "../../hooks/useMobileLayout";
 import { sfx } from "../../utils/sfx";
+import useTallySound, { afterFanfare } from "../../hooks/useTallySound";
 import { ERA_END_SECONDS, eraOf, isInfiniteEra, isThreshold } from "../../modes/arcade/eras";
 import {
   CHALLENGE_SHARE,
@@ -194,9 +195,13 @@ function ArcadeRoundScore({ last, onNext }: { last: RoundOutcome; onNext: () => 
   const done = shown >= steps;
   useEffect(() => {
     if (done) return;
-    const id = setTimeout(() => setShown((n) => n + 1), shown === 0 ? 400 : STEP_MS);
+    // The first line waits for the round's fanfare to pass
+    if (shown === 0) return afterFanfare(400, () => setShown(1));
+    const id = setTimeout(() => setShown((n) => n + 1), STEP_MS);
     return () => clearTimeout(id);
   }, [shown, done]);
+  // A tick per line, higher each time, and the total (once per round)
+  useTallySound(last, shown, steps, skipped);
   const skip = () => {
     setSkipped(true);
     setShown(steps);

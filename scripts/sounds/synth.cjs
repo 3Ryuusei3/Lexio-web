@@ -1712,6 +1712,24 @@
     },
   });
 
+  // ---------- ROUND POINTS: a tick per line (played higher each time) and the total ----------
+  Object.assign(caramelo, {
+    tally() { // one line of points: a short marimba + glock blip on C5 (the game raises it line by line)
+      const m = mix(0.4);
+      put(m, marimba("C5", 0.22, 0.5), 0);
+      put(m, glock("C7", 0.18, 0.08), 0.005);
+      return finish(verb(m, { wet: 0.08, tail: 0.2 }), 0.8);
+    },
+    tallyTotal() { // the total: a quick roll up and a bright chord
+      const m = mix(1.3);
+      ["C5", "E5", "G5", "C6"].forEach((n, i) => put(m, marimba(n, 0.5, 0.35), i * 0.035));
+      ["C6", "E6", "G6"].forEach((n) => put(m, marimba(n, 0.8, 0.22), 0.16));
+      put(m, glock("G7", 0.7, 0.15), 0.16);
+      put(m, glock("C8", 0.9, 0.12), 0.22);
+      return finish(verb(m, { wet: 0.2, tail: 0.6 }), 0.85);
+    },
+  });
+
   const PACKS = { arcade, caramelo, neon };
   const SOUNDS = ["hit", "shuffle", "goal", "reveal", "end", "countdown", "win", "gameover", "music"];
   const cache = new Map();

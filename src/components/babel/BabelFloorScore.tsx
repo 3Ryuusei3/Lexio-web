@@ -32,6 +32,7 @@ import {
 import { BabelReviewActions } from "../../atoms/BabelReview";
 import FitText from "../../atoms/FitText";
 import { sfx } from "../../utils/sfx";
+import useTallySound, { afterFanfare } from "../../hooks/useTallySound";
 
 /** Time between two lines appearing */
 const STEP_MS = 340;
@@ -214,9 +215,14 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
   const done = shown >= steps;
   useEffect(() => {
     if (done) return;
-    const id = setTimeout(() => setShown((n) => n + 1), shown === 0 ? 400 : STEP_MS);
+    // The first line waits for the round's fanfare to pass
+    if (shown === 0) return afterFanfare(400, () => setShown(1));
+    const id = setTimeout(() => setShown((n) => n + 1), STEP_MS);
     return () => clearTimeout(id);
   }, [shown, done]);
+  // A tick per line, higher each time, and the total (once per floor;
+  // looked at again, quiet)
+  useTallySound(review || !result ? null : result, shown, steps, skipped);
   // The newest line stays in sight (phones scroll the box)
   useEffect(() => {
     if (shown === 0 || skipped) return;
