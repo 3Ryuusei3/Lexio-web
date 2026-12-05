@@ -187,7 +187,8 @@ export function Podium({
   rest: [number, string, string][];
   you: string;
 }) {
-  const heights = [74, 54, 40];
+  // (px on phones; desktop scales them with --pod-u)
+  const heights = [92, 72, 58];
   return (
     <div className="ob-pod">
       <div className="ob-pod__top">
@@ -198,7 +199,7 @@ export function Podium({
               <PlayerTile letter={l} color={c} rot={i === 1 ? 3 : -4} />
               <b>{n}</b>
               <small>{v}</small>
-              <span className="ob-pod__b" style={{ "--md": MEDAL[i], height: heights[i] } as CSSProperties}>
+              <span className="ob-pod__b" style={{ "--md": MEDAL[i], height: `calc(var(--pod-u, 1px) * ${heights[i]})` } as CSSProperties}>
                 {i + 1}
               </span>
             </div>

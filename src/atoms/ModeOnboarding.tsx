@@ -15,7 +15,8 @@
  * Phones: progress on top, SALTAR, the picture, the text and the buttons at
  * the bottom (they never move: the last step's note has its room reserved
  * above them); swipe to move. Desktop: the picture on the left, the steps'
- * index (clickable) and the text on the right; ← → and Esc.
+ * index (clickable) on the right, the text under the picture; ↑ ↓ (the
+ * index is a column; ← → also work) and Esc.
  */
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -116,8 +117,14 @@ export default function ModeOnboarding({ mode, isOpen, onClose, intro = false }:
         if (e.key === "Escape") later();
         return;
       }
-      if (e.key === "ArrowRight") next();
-      else if (e.key === "ArrowLeft") prev();
+      // (desktop: the steps are a column, so ↑ ↓; ← → work too)
+      if (e.key === "ArrowDown" || e.key === "ArrowRight") {
+        e.preventDefault();
+        next();
+      } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
+        e.preventDefault();
+        prev();
+      }
       else if (e.key === "Escape") close();
     };
     window.addEventListener("keydown", onKey);
@@ -275,8 +282,8 @@ export default function ModeOnboarding({ mode, isOpen, onClose, intro = false }:
           </div>
           <div className="ob-keys">
             <span>
-              <kbd>←</kbd>
-              <kbd>→</kbd>
+              <kbd>↑</kbd>
+              <kbd>↓</kbd>
               {t("onboarding.common.keysMove")}
             </span>
             <span>

@@ -425,3 +425,19 @@
 .howto-picker__item small{font-size:.8125rem;line-height:1.15;color:var(--clr-muted)}
 .howto-picker__item em{font-style:normal;font-size:1.5rem;color:var(--clr-muted)}
 .howto-picker__item.is-new::after{content:"★";position:absolute;top:-.625rem;right:-.375rem;display:grid;place-items:center;width:1.375rem;height:1.375rem;font-size:.8125rem;color:var(--clr-ink);background:var(--clr-lose);border:var(--ink-w) solid var(--clr-ink);border-radius:50%;rotate:12deg}
+
+/* Podiums a size up: every step, the 3 included, shows its number whole */
+.ob-pod{max-width:330px;gap:14px}
+.ob-pod__top{gap:10px}
+.ob-pod__c{width:98px}
+.ob .ob-pod__b{display:flex;align-items:flex-start;justify-content:center;padding-top:6px;font-size:32px;line-height:1}
+.ob-podium{gap:10px}
+.ob .ob-podium>div>span:last-child{display:flex;align-items:flex-start;justify-content:center;padding-top:6px;width:72px;font-size:32px;line-height:1}
+.ob--d{--pod-u:1.35px}
+.ob--d .ob-pod{max-width:520px}.ob--d .ob-pod__c{width:150px}.ob--d .ob .ob-pod__b,.ob--d .ob-pod__b{font-size:44px;padding-top:8px}
+.ob--d .ob-podium>div>span:last-child{width:110px;font-size:44px;padding-top:8px}
+/* Desktop: the steps are a column, so a step comes in from below (or above) */
+.ob--d .ob-slide--fwd{animation-name:ob-slide-down-in}
+.ob--d .ob-slide--back{animation-name:ob-slide-up-in}
+@keyframes ob-slide-down-in{from{opacity:0;transform:translateY(36px)}to{opacity:1;transform:none}}
+@keyframes ob-slide-up-in{from{opacity:0;transform:translateY(-36px)}to{opacity:1;transform:none}}

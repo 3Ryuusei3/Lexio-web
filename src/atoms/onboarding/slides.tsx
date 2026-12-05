@@ -494,14 +494,14 @@ export function useSlides(mode: HowtoMode): ReactNode[] {
         <div className="ob-podium">
           {(
             [
-              ["M", G, 3, 56, 2],
-              ["A", Y, -4, 80, 1],
-              ["L", O, 4, 40, 3],
+              ["M", G, 3, 72, 2],
+              ["A", Y, -4, 92, 1],
+              ["L", O, 4, 58, 3],
             ] as const
           ).map(([l, c, r, h, n]) => (
             <div key={n}>
               <PlayerTile letter={l} color={c} rot={r} />
-              <span className={`ob-podium__b ob-podium__b--${n}`} style={{ height: h }}>
+              <span className={`ob-podium__b ob-podium__b--${n}`} style={{ height: `calc(var(--pod-u, 1px) * ${h})` }}>
                 {n}
               </span>
             </div>
