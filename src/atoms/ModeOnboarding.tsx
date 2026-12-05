@@ -17,7 +17,7 @@
  * above them); swipe to move. Desktop: the picture on the left, the steps'
  * index (clickable) and the text on the right; ← → and Esc.
  */
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
@@ -25,6 +25,7 @@ import useMobileLayout from "../hooks/useMobileLayout";
 import { markHowtoLater, markHowtoSeen, type HowtoMode } from "../utils/howtoSeen";
 import { MODE_SYMBOL } from "./ModePicker";
 import { useSlides } from "./onboarding/slides";
+import logo from "../assets/lexio-logo.svg";
 
 const LEXIO_ICON = (
   <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -128,18 +129,20 @@ export default function ModeOnboarding({ mode, isOpen, onClose, intro = false }:
       ))}
     </div>
   );
-  const stage = (
+  // (desktop: the text goes in the stage, centred under the picture)
+  const stage = (inner?: ReactNode) => (
     <div className="ob-stage">
       <span key={`n${step}`} className="ob-step">
         {step + 1} / {n}
       </span>
-      <div key={step} className={`ob-slide ob-slide--${dir}`}>
+      <div key={`s${step}`} className={`ob-slide ob-slide--${dir}`}>
         {slides[step]}
       </div>
+      {inner}
     </div>
   );
   const copy = (
-    <div key={step} className={`ob-copy ob-slide ob-slide--${dir}`} aria-live="polite">
+    <div key={`c${step}`} className={`ob-copy ob-slide ob-slide--${dir}`} aria-live="polite">
       <h2>{t(key("h"))}</h2>
       <p>{t(key("p"))}</p>
       {note && <div className="ob-note">{note}</div>}
@@ -219,7 +222,7 @@ export default function ModeOnboarding({ mode, isOpen, onClose, intro = false }:
         <>
           {badge}
           {segs}
-          {stage}
+          {stage()}
           {copy}
           <p className="ob-again">{isLast ? t("onboarding.common.again", { button }) : ""}</p>
           {nav}
@@ -227,16 +230,14 @@ export default function ModeOnboarding({ mode, isOpen, onClose, intro = false }:
       ) : (
         <>
           <div className="ob-dtop">
-            <span className="ob-logo">
-              LE<i>X</i>IO
-            </span>
+            <img src={logo} alt="LEXIO" className="ob-logo-img" />
             {segs}
             <button type="button" className="btn ob-skip" onClick={close}>
               ✕ {t("onboarding.common.skip")}
             </button>
           </div>
           <div className="ob-dmain">
-            <div className="ob-dstage">{stage}</div>
+            <div className="ob-dstage">{stage(copy)}</div>
             <div className="ob-side">
               {badge}
               <ul className="ob-index">
@@ -253,7 +254,6 @@ export default function ModeOnboarding({ mode, isOpen, onClose, intro = false }:
                   </li>
                 ))}
               </ul>
-              <div className="ob-dcopy">{copy}</div>
               {nav}
             </div>
           </div>

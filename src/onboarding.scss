@@ -390,3 +390,15 @@
 @keyframes ob-grow-d{from{opacity:.4;transform:scale(.6)}to{opacity:1;transform:none}}
 .ob-cover .ob-cover__card .ob-cover__text{font-size:18px;line-height:1.25;color:var(--clr-cream)}
 .ob-cover--d .ob-cover__card .ob-next{font-size:19px}
+
+/* Desktop: the app's logo; the text centred in the stage, under the picture */
+.ob-logo-img{display:block;width:150px;height:auto;filter:drop-shadow(0 3px 0 var(--clr-ink))}
+.ob--d .ob-stage{justify-content:center;gap:36px}
+.ob--d .ob-stage>.ob-slide{flex:none}
+.ob--d .ob-stage>.ob-copy{flex:none;align-items:center;text-align:center;max-width:640px;gap:12px}
+.ob--d .ob-stage>.ob-copy h2{font-size:40px}
+.ob--d .ob-stage>.ob-copy p{font-size:21px;line-height:1.25}
+.ob--d .ob-stage>.ob-copy .ob-note{justify-content:center;font-size:15px}
+.ob--d .ob-side{justify-content:flex-start}
+.ob--d .ob-index{margin-top:6px}
+.ob--d .ob-tw{gap:4px}.ob--d .ob-tw>span,.ob--d .ob-tw>div>span{height:24px;font-size:14px}.ob--d .ob-tw .is-boss{height:30px;font-size:16px}.ob--d .ob-tw .ob-fork{height:12px;font-size:12px}
