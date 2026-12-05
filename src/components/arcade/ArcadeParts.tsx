@@ -25,7 +25,7 @@ import {
   levelInEra,
   newMechanicAt,
 } from "../../modes/arcade/eras";
-import type { EraRuleId, EraRuleKind } from "../../modes/arcade/eraRules";
+import { NO_GAIN_FROM, type EraRuleId, type EraRuleKind } from "../../modes/arcade/eraRules";
 import EraRuleChips from "../../atoms/EraRuleChips";
 import { activeMechanics } from "../../modes/arcade";
 import type { MechanicKey } from "../../modes/types";
@@ -317,6 +317,7 @@ export function ArcadeEraRulesPanel({ era }: { era: number }) {
         <span className="babel-next-panel__tag">
           {t("arcade.rulesLevels", { from: levels[0], to: levels[levels.length - 1] })} ·{" "}
           {t("arcade.rulesInfinite")}
+          {era >= NO_GAIN_FROM && ` · ${t("arcade.rulesNoGain")}`}
         </span>
       )}
     </BabelPanel>

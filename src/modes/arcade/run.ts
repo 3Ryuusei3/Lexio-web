@@ -276,9 +276,10 @@ export function settleRound(
   let nextEra = era;
   if (r.passed && threshold) {
     const n = eraOf(r.level);
+    // (from era 10 nothing back: just the −2 s)
     const seconds = eraEndSeconds({
-      roundsAt90: era.roundsAt90,
-      lifeUsed: era.lifeUsed,
+      roundsAt90: fx.noGain ? 0 : era.roundsAt90,
+      lifeUsed: fx.noGain || era.lifeUsed,
       secondsLostInRounds: era.secondsLost,
       gameTime: r.gameTime + roundSeconds,
     });

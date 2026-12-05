@@ -86,9 +86,14 @@ export const ALL_THREE_FROM = (LAST_NAMED_ERA + 1) * ERA_SIZE + 1;
 /** How many challenges a level draws: 1 until level 9, 2 until 15, then
  *  2 or 3 in the infinite era's first one, and 3 (never more than have
  *  come) */
+/** From this level (era 9) on, every level draws 4 */
+export const ALL_FOUR_FROM = 8 * ERA_SIZE + 1;
+
 export const mechanicsCount = (level: number, rand: () => number = Math.random) => {
   const cap =
-    level < UNLOCK_LEVELS[3]
+    level >= ALL_FOUR_FROM
+      ? 4
+      : level < UNLOCK_LEVELS[3]
       ? 1
       : level <= UNLOCK_LEVELS[UNLOCK_LEVELS.length - 1]
         ? 2

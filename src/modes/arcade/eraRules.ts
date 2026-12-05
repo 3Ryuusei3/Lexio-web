@@ -7,7 +7,8 @@
  * Eras 1–5 bring the same pair every game; rooms have their own, because
  * the LEXIO bar, the combo, the X tile and the hint letters only exist
  * alone. The infinite era draws its rules every era (one for and two
- * against; from era 9, two for and three against): never what the era before had, never two that cancel each
+ * against, era 5 too; then two for and two against, three from era 8,
+ * four from era 12; from era 10 no seconds are won): never what the era before had, never two that cancel each
  * other out. The draw comes from a seed (the game's, or the room's code),
  * so every screen of a room gets the same rules without sending them.
  */
@@ -86,6 +87,8 @@ export interface EraEffects {
   noReveal: boolean;
   /** The time left gives no points */
   noSpeed: boolean;
+  /** From era 10: no seconds won in any way (perfect, era end, LARGUITAS) */
+  noGain: boolean;
 }
 
 export const NO_ERA_EFFECTS: EraEffects = {
@@ -111,6 +114,7 @@ export const NO_ERA_EFFECTS: EraEffects = {
   shuffleMs: null,
   noReveal: false,
   noSpeed: false,
+  noGain: false,
 };
 
 /** The infinite era: a round that isn't perfect takes this (games don't
@@ -187,7 +191,7 @@ export const NAMED_ERA_RULES: EraRules[] = [
   pair("longCombo", "nervousShuffle"),
   pair("goldTile", "heavyBar"),
   pair("lowAim", "noHints"),
-  pair("safetyNet", "greedyClock"),
+  { good: ["safetyNet"], bad: ["greedyClock", "stubborn"] },
 ];
 
 /** Eras 1–5 in rooms (nothing that only works alone) */
@@ -196,14 +200,17 @@ export const NAMED_ERA_RULES_ROOM: EraRules[] = [
   pair("perfectBonus", "noTip"),
   pair("tailwind", "nervousShuffle"),
   pair("lowAim", "frozenRacha"),
-  pair("safetyNet", "greedyClock"),
+  { good: ["safetyNet"], bad: ["greedyClock", "stubborn"] },
 ];
 
 /** The infinite era: one for and two against; from this era on, two for
  *  and three against */
 export const TWO_AGAINST_FROM = 9;
 export const rulesCount = (era: number) =>
-  era >= TWO_AGAINST_FROM ? { good: 2, bad: 3 } : { good: 1, bad: 2 };
+  era >= 12 ? { good: 2, bad: 4 } : era >= 8 ? { good: 2, bad: 3 } : { good: 2, bad: 2 };
+/** From this era on no seconds are won (and the rules that give them don't come) */
+export const NO_GAIN_FROM = 10;
+const GAIN_RULES: EraRuleId[] = ["perfectBonus", "longWords"];
 
 /** Where the infinite era's draws come from */
 export interface RulesKey {
@@ -251,7 +258,10 @@ function drawEra(era: number, key: RulesKey, before: EraRules): EraRules {
     const out: EraRuleId[] = [];
     for (let i = 0; i < n; i++) {
       const fit = ruleOptions(kind, key.room).filter(
-        (id) => !picked.includes(id) && !picked.some((p) => clash(p, id)),
+        (id) =>
+          !picked.includes(id) &&
+          !picked.some((p) => clash(p, id)) &&
+          !(era >= NO_GAIN_FROM && GAIN_RULES.includes(id)),
       );
       const fresh = fit.filter((id) => !last.includes(id));
       const from = fresh.length > 0 ? fresh : fit;
@@ -292,5 +302,10 @@ export function eraRulesFor(era: number, key: RulesKey): EraRules {
 export const eraEffects = (rules: EraRules, base: EraEffects = NO_ERA_EFFECTS): EraEffects =>
   [...rules.good, ...rules.bad].reduce((e, id) => ERA_RULES[id].apply(e), base);
 
-export const eraEffectsFor = (era: number, key: RulesKey) =>
-  eraEffects(eraRulesFor(era, key), baseEraEffects(era));
+/** An era's rules folded with its base (from era 10, nothing gives seconds) */
+export const eraEffectsOf = (era: number, rules: EraRules): EraEffects => {
+  const e = eraEffects(rules, baseEraEffects(era));
+  return era >= NO_GAIN_FROM ? { ...e, noGain: true, perfectGain: 0, longWordSeconds: 0 } : e;
+};
+
+export const eraEffectsFor = (era: number, key: RulesKey) => eraEffectsOf(era, eraRulesFor(era, key));

@@ -1482,6 +1482,7 @@
     "rulesTitle": "LA {{name}} TRAE",
     "rulesLevels": "NIVELES {{from}}–{{to}}",
     "rulesInfinite": "CADA ERA, OTRAS",
+    "rulesNoGain": "YA NO SE GANAN SEGUNDOS",
     "ruleGood": "A FAVOR",
     "ruleBad": "EN CONTRA",
     "netTitle": "¡LA RED TE SALVA!",

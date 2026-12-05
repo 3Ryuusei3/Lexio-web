@@ -37,7 +37,8 @@ import {
   NAMED_ERA_RULES,
   NAMED_ERA_RULES_ROOM,
   NO_ERA_EFFECTS,
-  TWO_AGAINST_FROM,
+  rulesCount,
+  NO_GAIN_FROM,
   eraEffects,
   eraEffectsFor,
   eraRulesFor,
@@ -117,17 +118,18 @@ describe("challenges per level", () => {
   const ORDER = ["first", "dark", "still", "hidden", "fake", "lightning", "mirrored"] as const;
   const order = [...ORDER];
 
-  it("draws none before the first one comes, up to 3 in the infinite era", () => {
+  it("draws none before the first one comes, up to 3 in the infinite era, 4 from era 9", () => {
     const r = seeded(7);
     for (let l = 1; l <= 2; l++) expect(drawArcadeMechanics(l, [], r, order)).toEqual([]);
     for (let l = 3; l <= 60; l++) {
       const m = drawArcadeMechanics(l, [], r, order);
       expect(m.length).toBeGreaterThanOrEqual(1);
-      expect(m.length).toBeLessThanOrEqual(l < 10 ? 1 : l <= 15 ? 2 : 3);
+      expect(m.length).toBeLessThanOrEqual(l < 10 ? 1 : l <= 15 ? 2 : l < 25 ? 3 : 4);
       expect(new Set(m).size).toBe(m.length);
       expect(m.every((k) => unlockedMechanics(l, order).includes(k))).toBe(true);
     }
-    expect(mechanicsCount(45)).toBe(3);
+    expect(mechanicsCount(24)).toBe(3);
+    expect(mechanicsCount(45)).toBe(4);
   });
 
   it("always brings a level's new challenge, and only one new per level", () => {
@@ -477,11 +479,11 @@ describe("era rules", () => {
     // Hints through era 3; era 4 the first without them
     for (const era of [1, 2, 3]) expect(eraRulesFor(era, solo(1)).bad).not.toContain("noHints");
     expect(eraRulesFor(4, solo(1)).bad).toEqual(["noHints"]);
-    expect(eraRulesFor(5, solo(9))).toEqual({ good: ["safetyNet"], bad: ["greedyClock"] });
+    expect(eraRulesFor(5, solo(9))).toEqual({ good: ["safetyNet"], bad: ["greedyClock", "stubborn"] });
     for (let era = 2; era <= LAST_NAMED_ERA; era++) {
       for (const r of [NAMED_ERA_RULES[era - 1], NAMED_ERA_RULES_ROOM[era - 1]]) {
         expect(r.good.map((id) => ERA_RULES[id].kind)).toEqual(["good"]);
-        expect(r.bad.map((id) => ERA_RULES[id].kind)).toEqual(["bad"]);
+        expect(r.bad.map((id) => ERA_RULES[id].kind)).toEqual(era === 5 ? ["bad", "bad"] : ["bad"]);
       }
     }
     expect(eraRulesFor(1, room(1)).bad).toEqual([]);
@@ -496,14 +498,15 @@ describe("era rules", () => {
     }
   });
 
-  it("draws the infinite era's: one for and two against (two and three from era 9), nothing from the era before (alone), nothing that clashes", () => {
+  it("draws the infinite era's: two for and two to four against, nothing from the era before (alone), nothing that clashes", () => {
     for (const key of [solo(3), solo(77), room(5), room(1234)]) {
       for (let era = LAST_NAMED_ERA + 1; era <= 60; era++) {
         const r = eraRulesFor(era, key);
         const before = eraRulesFor(era - 1, key);
         const all = [...r.good, ...r.bad];
-        expect(r.good).toHaveLength(era >= TWO_AGAINST_FROM ? 2 : 1);
-        expect(r.bad).toHaveLength(era >= TWO_AGAINST_FROM ? 3 : 2);
+        expect(r.good).toHaveLength(rulesCount(era).good);
+        expect(r.bad).toHaveLength(rulesCount(era).bad);
+        if (era >= NO_GAIN_FROM) expect(all.some((id) => id === "perfectBonus" || id === "longWords")).toBe(false);
         expect(r.good.every((id) => ERA_RULES[id].kind === "good")).toBe(true);
         expect(r.bad.every((id) => ERA_RULES[id].kind === "bad")).toBe(true);
         expect(new Set(all).size).toBe(all.length);
@@ -546,7 +549,9 @@ describe("era rules", () => {
     expect(eraEffectsFor(2, solo(1))).toMatchObject({ comboWindowMs: 8000, shuffleMs: 5000, maxAutoHints: MAX_AUTO_HINTS });
     expect(eraEffectsFor(3, solo(1))).toMatchObject({ xDouble: true, barFactor: 1.5 });
     expect(eraEffectsFor(4, solo(1))).toMatchObject({ goalDelta: -5, maxAutoHints: 0 });
-    expect(eraEffectsFor(5, solo(1))).toMatchObject({ safetyNet: true, roundLoss: 2 });
+    expect(eraEffectsFor(5, solo(1))).toMatchObject({ safetyNet: true, roundLoss: 2, noReveal: true });
+    expect(eraEffectsFor(9, solo(1)).noGain).toBe(false);
+    expect(eraEffectsFor(10, solo(1))).toMatchObject({ noGain: true, perfectGain: 0, longWordSeconds: 0 });
     expect(eraEffectsFor(1, solo(1)).startHints).toBe(4);
     // The infinite era: rounds take 2 s (3 with RELOJ VORAZ)
     for (let era = 6; era < 30; era++) {
