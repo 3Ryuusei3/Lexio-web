@@ -16,6 +16,7 @@ import {
   type PlayState,
 } from "./games";
 import type { FiestaPlayer, GameResult, PlayerOutcome } from "./types";
+import { getLanguageConstants } from "../../constant";
 import {
   ALPHABET,
   byLength,
@@ -152,7 +153,11 @@ export const sinLaE: GameDef<SinLaERound> = {
     const judged = judgeEach(state, players, () => true);
     for (const p of players) {
       const a = state.answers[p.id];
-      if (a) judged.players[p.id].label = String(a.value);
+      if (!a) continue;
+      // Its letters and its length: a long word with rare letters is worth
+      // more than any quick one (half of it, at least the right answer's)
+      judged.players[p.id].label = String(a.value);
+      judged.players[p.id].points = Math.max(RIGHT, wordPoints(String(a.value)) * 2);
     }
     return { team, ...judged, revealKey: "fiesta.reveal.noLetter", revealWord: round.banned };
   },
@@ -188,9 +193,26 @@ export const fullBoard = (valid: readonly string[]): string[] =>
 export const boardMiss = (round: { valid: string[] }, w: string): "notOnBoard" | "notWord" =>
   round.valid.includes(w) ? "notOnBoard" : "notWord";
 
-/** Base points of a word list: 10 per letter */
+/** The language the words are scored in (the host's, set with its
+ *  dictionaries): each letter is worth what it is on the normal board */
+let scoringLanguage = "es";
+export const setScoringLanguage = (language: string) => {
+  scoringLanguage = language === "en" ? "en" : "es";
+};
+
+/** A word's base points: its letters' values (rare ones more), ×10. Longer
+ *  words have more letters, so they're worth more too */
+export function wordPoints(w: string): number {
+  const values = getLanguageConstants(scoringLanguage).POINTS_PER_LETTER as Record<string, number>;
+  return w
+    .toLowerCase()
+    .split("")
+    .reduce((n, c) => n + (values[c] ?? 1) * POINTS_PER_LETTER, 0);
+}
+
+/** Base points of a word list */
 export const lettersPoints = (list: readonly string[]) =>
-  list.reduce((n, w) => n + w.length * POINTS_PER_LETTER, 0);
+  list.reduce((n, w) => n + wordPoints(w), 0);
 
 export function wordsOutcomes(x: WordsX, players: FiestaPlayer[]): Record<number, PlayerOutcome> {
   const out: Record<number, PlayerOutcome> = {};
@@ -403,6 +425,10 @@ export const patata: GameDef<PatataRound> = {
 // ── PALABRA MÁS LARGA ─────────────────────────────────────────────────────
 
 export const MAS_LARGA_MS = 60000;
+/** Each other word as long as the longest, once you have one */
+export const MAS_LARGA_EXTRA = 60;
+/** Your best is one letter short of the longest */
+export const MAS_LARGA_CLOSE = 50;
 
 export interface MasLargaRound {
   letters: string[];
@@ -415,8 +441,10 @@ export interface MasLargaRound {
 export interface MasLargaX extends WordsX {
   /** Each player's best word and when (ms) */
   best: Record<number, { word: string; ms: number }>;
-  /** Found one of the longest (ms): they're done */
+  /** Found one of the longest (ms): they're done… */
   done: Record<number, number>;
+  /** …and hunt more words that long, for a bonus each */
+  extra?: Record<number, string[]>;
 }
 
 export const masLarga: GameDef<MasLargaRound> = {
@@ -447,7 +475,17 @@ export const masLarga: GameDef<MasLargaRound> = {
     const w = typed(value);
     if (!w) return null;
     const x = state.x as MasLargaX;
-    if (x.done[from] !== undefined) return withLast(state, x, from, { word: w, ok: false, reason: "done" });
+    if (x.done[from] !== undefined) {
+      // Done: only other words just as long count (each one a bonus)
+      const mine = x.extra?.[from] ?? [];
+      if (w.length < round.longest) return withLast(state, x, from, { word: w, ok: false, reason: "done" });
+      if (w === x.best[from]?.word || mine.includes(w)) return withLast(state, x, from, { word: w, ok: false, reason: "repeat" });
+      if (!round.valid.includes(w)) return withLast(state, x, from, { word: w, ok: false, reason: "notWord" });
+      return {
+        ...state,
+        x: { ...x, extra: { ...x.extra, [from]: [...mine, w] }, last: { ...x.last, [from]: { word: w, ok: true } } },
+      };
+    }
     if (!round.valid.includes(w)) return withLast(state, x, from, { word: w, ok: false, reason: "notWord" });
     const prev = x.best[from];
     const best = !prev || w.length > prev.word.length ? { ...x.best, [from]: { word: w, ms } } : x.best;
@@ -458,7 +496,16 @@ export const masLarga: GameDef<MasLargaRound> = {
       x: { ...x, best, done, last: { ...x.last, [from]: { word: w, ok: true } } },
     };
   },
-  done: (_r, state, players) => players.length > 0 && players.every((p) => (state.x as MasLargaX).done[p.id] !== undefined),
+  // (finding the longest doesn't end it: the others keep looking and you
+  // hunt more of that length; it ends early only when nobody can add more)
+  done: (round, state, players) => {
+    const x = state.x as MasLargaX;
+    const all = round.valid.filter((w) => w.length >= round.longest).length;
+    return (
+      players.length > 0 &&
+      players.every((p) => x.done[p.id] !== undefined && 1 + (x.extra?.[p.id]?.length ?? 0) >= all)
+    );
+  },
   resolve(round, state, players, team) {
     const x = state.x as MasLargaX;
     const out: Record<number, PlayerOutcome> = {};
@@ -468,21 +515,25 @@ export const masLarga: GameDef<MasLargaRound> = {
       const doneAt = x.done[p.id];
       if (b && b.word.length > top.length) top = b.word;
       if (doneAt !== undefined) {
-        // The longest: points for the time it had left
+        // The longest: points for the time it had left, and a bonus for
+        // each other word just as long
+        const extra = x.extra?.[p.id]?.length ?? 0;
         out[p.id] = {
           ok: true,
-          points: RIGHT * 3,
+          points: RIGHT * 3 + extra * MAS_LARGA_EXTRA,
           speed: 1 - doneAt / MAS_LARGA_MS,
           label: b?.word,
           ms: doneAt,
+          hits: 1 + extra,
           misses: x.wrong?.[p.id] ?? 0,
         };
       } else if (b) {
-        // Not the longest: points for its letters
+        // Not the longest: points by its size (one letter short: a bonus)
         out[p.id] = {
-          ok: false,
-          points: b.word.length * POINTS_PER_LETTER * 2,
+          ok: true,
+          points: b.word.length * POINTS_PER_LETTER * 2 + (b.word.length >= round.longest - 1 ? MAS_LARGA_CLOSE : 0),
           label: b.word,
+          ms: b.ms,
           hits: 1,
           misses: x.wrong?.[p.id] ?? 0,
         };
@@ -791,6 +842,15 @@ export const compartir: GameDef<CompartirRound> = {
 export const PESCA_BLOCK_MS = 2000;
 export const PESCA_MS = 60000;
 const FISH_LIFE_MS = 6500;
+/** A golden fish (one of the longest words, rare) is worth this many times */
+export const GOLD_TIMES = 3;
+/** Golden fish in a pond */
+const GOLD_FISH = 2;
+/** Good fish in a row: each one ×0.25 more (from the second), up to ×2 */
+export const pescaStreak = (n: number) => (n < 2 ? 1 : Math.min(2, 1 + 0.25 * (n - 1)));
+/** A good fish's points: its letters' value, golden ×3, by the streak it makes */
+export const fishPoints = (f: Fish, streak: number) =>
+  Math.round(wordPoints(f.word) * (f.gold ? GOLD_TIMES : 1) * pescaStreak(streak));
 
 export interface Fish {
   word: string;
@@ -800,6 +860,8 @@ export interface Fish {
   /** Lane (0–6) and direction it swims */
   lane: number;
   ltr: boolean;
+  /** A golden one: worth GOLD_TIMES */
+  gold?: boolean;
 }
 
 export interface PescaRound {
@@ -824,6 +886,12 @@ export interface PescaX {
   again: Record<number, Swim>;
   /** Who caught a bad one: can't fish until then (ms in the game) */
   blocked: Record<number, number>;
+  /** Good fish in a row of each one (a bad one: back to 0) */
+  streak?: Record<number, number>;
+  /** Best streak of each one */
+  bestStreak?: Record<number, number>;
+  /** Points each one has fished (streak and golden ones counted) */
+  pts?: Record<number, number>;
 }
 
 /** The swim a fish is on now (its first one, or again if it got away) */
@@ -877,6 +945,10 @@ export const pesca: GameDef<PescaRound> = {
     if (good.length < 8 || bad.length < 12) return null;
     const words = shuffle([...good.map((w) => ({ w, good: true })), ...bad.map((w) => ({ w, good: false }))], rng);
     const span = PESCA_MS - FISH_LIFE_MS;
+    // The golden ones: among the longest good words everybody knows
+    const known = new Set(easy);
+    const longest = [...good].sort((a, b) => Number(known.has(b)) - Number(known.has(a)) || b.length - a.length);
+    const gold = new Set(shuffle(longest.slice(0, GOLD_FISH + 2), rng).slice(0, GOLD_FISH));
     return {
       letters: shuffle(up(board.base).split(""), rng),
       fish: words.map(({ w, good: g }, i) => ({
@@ -885,13 +957,17 @@ export const pesca: GameDef<PescaRound> = {
         at: Math.round((i / words.length) * span + rng() * 900),
         lane: i % 7,
         ltr: rng() < 0.5,
+        ...(g && gold.has(w) ? { gold: true } : {}),
       })),
       lifeMs: FISH_LIFE_MS,
       board: fullBoard(good).map(up),
     };
   },
   playMs: () => PESCA_MS,
-  initState: (): PlayState => ({ answers: {}, x: { caught: {}, again: {}, blocked: {} } satisfies PescaX }),
+  initState: (): PlayState => ({
+    answers: {},
+    x: { caught: {}, again: {}, blocked: {}, streak: {}, bestStreak: {}, pts: {} } satisfies PescaX,
+  }),
   act(round, state, from, value, ms) {
     const x = state.x as PescaX;
     const i = typeof value === "number" ? value : -1;
@@ -902,6 +978,10 @@ export const pesca: GameDef<PescaRound> = {
     // Only while it is swimming (a little slack for the network)
     const at = swimOf(round, x, i).at;
     if (ms < at - 300 || ms > at + round.lifeMs + 600) return null;
+    // A good one adds to the streak (and is worth more for it); a bad one
+    // breaks it
+    const streak = fish.good ? (x.streak?.[from] ?? 0) + 1 : 0;
+    const pts = (x.pts?.[from] ?? 0) + (fish.good ? fishPoints(fish, streak) : 0);
     return {
       ...state,
       answers: { ...state.answers, [from]: { value: i, ms } },
@@ -909,6 +989,9 @@ export const pesca: GameDef<PescaRound> = {
         ...x,
         caught: { ...x.caught, [i]: from },
         blocked: fish.good ? x.blocked : { ...x.blocked, [from]: ms + PESCA_BLOCK_MS },
+        streak: { ...x.streak, [from]: streak },
+        bestStreak: { ...x.bestStreak, [from]: Math.max(x.bestStreak?.[from] ?? 0, streak) },
+        pts: { ...x.pts, [from]: pts },
       },
     };
   },
@@ -939,7 +1022,7 @@ export const pesca: GameDef<PescaRound> = {
       const bad = mine.length - good.length;
       out[p.id] = {
         ok: mine.length ? good.length > bad : null,
-        points: lettersPoints(good.map((f) => f.word)),
+        points: x.pts?.[p.id] ?? lettersPoints(good.map((f) => f.word)),
         label: mine.length ? `${good.length}${bad ? ` (-${bad})` : ""}` : undefined,
         hits: good.length,
         misses: bad,

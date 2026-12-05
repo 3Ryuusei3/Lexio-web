@@ -180,6 +180,7 @@
     "leaveRoomPlayer": "YOU'LL LEAVE ROOM {{code}} AND BE REMOVED FROM THE PLAYERS LIST.",
     "leaveRoomHost": "YOU'LL LEAVE ROOM {{code}} AND THE PLAYERS WILL BE LEFT WITHOUT A HOST.",
     "leaveRoomButton": "EXIT",
+    "readyKeyboard": "READY! (TAP FOR THE KEYBOARD)",
     "tapToType": "TAP HERE TO TYPE",
     "secondsShort": "SEC",
     "secondsLeft_one": "{{count}} second left",
@@ -205,15 +206,16 @@
       "goal": "REACH THE GOAL AND PRESS FINISH WHENEVER YOU WANT (OR ENTER TWICE ON THE EMPTY FIELD). IF TIME RUNS OUT BEFORE THE GOAL, THE GAME IS OVER",
       "points": "EVERY ROUND SCORES, AND NOT JUST FOR THE WORDS",
       "formula": "LETTERS + LEVEL (10 × LEVEL) + CHALLENGES (+15 % OF THE LETTERS EACH) + SPEED (THE LETTERS × THE TIME LEFT) + QUALITY (70, 90 AND 100 % OF THE BOARD) + THRESHOLD, × YOUR STREAK",
-      "racha": "EVERY LEVEL PASSED RAISES YOUR STREAK, MORE THE BETTER YOU DO, UP TO ×2. SPEND A LIFE AND IT'S BACK TO ×1",
-      "lexio": "EVERY WORD FILLS THE LEXIO BAR, MORE IF YOU CHAIN THEM (LESS THAN 5 S APART) OR USE THE X TILE. FULL, LEXIO MODE STARTS: ×2 TO YOUR POINTS AND HINT LETTERS, ×3 IF YOU ARE PAST THE GOAL",
-      "time": "EVERY ROUND THAT ISN'T PERFECT TAKES 1 S, AND EVERY ERA 2 MORE (PLAY WELL AND YOU GET SOME BACK). EVERY 3 ERAS YOU WIN A LIFE. 15 S WITHOUT A WORD: A HINT LETTER",
+      "racha": "YOUR STREAK COUNTS THE LEVELS IN A ROW WHERE YOU REACH THE GOAL BEFORE THE MARK ON THE CLOCK (WITH AT LEAST 40 % OF THE TIME LEFT). AT 3 YOUR POINTS ARE WORTH ×1.25, AT 6 ×1.5 AND AT 9 ×2. SPEND A LIFE AND IT'S BACK TO 0",
+      "lexio": "EVERY WORD FILLS THE LEXIO BAR A LITTLE; CHAINED ONES (LESS THAN 5 S APART) AND THOSE WITH THE X TILE, MUCH MORE. FULL, LEXIO MODE STARTS: 10 S OF ×2 TO YOUR POINTS (×3 IF YOU ARE PAST THE GOAL) AND THE START OF TWO WORDS YOU'RE MISSING. ONCE PER LEVEL",
+      "time": "EVERY ROUND THAT ISN'T PERFECT TAKES 1 S (2 IN THE INFINITE ERA), AND EVERY ERA 2 MORE (PLAY WELL AND YOU GET SOME BACK). EVERY 3 ERAS YOU WIN A LIFE. 15 S WITHOUT A WORD: A HINT LETTER",
       "hintChip": "HINT",
       "classic": "THE ENDLESS YOU KNOW IS STILL THERE, IN CLASSIC",
-      "rachaGoal": "GOAL +0.05",
-      "rachaPerfect": "PERFECT +0.25",
-      "rachaGood": "80 % +0.1",
-      "rules": "EVERY ERA BRINGS A RULE FOR YOU AND ONE AGAINST YOU (THE FIRST, ONLY ONE FOR). THEY LAST THE WHOLE ERA; IN THE INFINITE ERA THEY'RE DRAWN"
+      "rachaPerfect": "PERFECT +2",
+      "rules": "EVERY ERA BRINGS A RULE FOR YOU AND ONE AGAINST YOU (THE FIRST, ONLY ONE FOR). THEY LAST THE WHOLE ERA; IN THE INFINITE ERA THEY'RE DRAWN",
+      "rachaOnTime": "ON TIME +1",
+      "rachaLate": "LATE −1",
+      "rachaLongWord": "THE THRESHOLD'S LONG WORD +1"
     },
     "title": "HOW DOES ENDLESS WORK?",
     "ready": "LET'S PLAY!",
@@ -221,7 +223,7 @@
     "lexio": {
       "title": "HOW DO YOU PLAY LEXIO?",
       "board": "MAKE WORDS WITH THE BOARD'S LETTERS BEFORE TIME RUNS OUT. EACH ONE YOU FIND IS REVEALED IN THE LIST",
-      "challenges": "AND IT WON'T BE EASY: THERE ARE FAKE, HIDDEN, TANGLED OR DARK LETTERS",
+      "challenges": "AND IT WON'T BE EASY: THERE ARE FAKE, HIDDEN, TANGLED, DARK AND LIGHTNING LETTERS (THEY BLACK OUT THE LIST 3 TIMES, THEN THEIR CELLS)",
       "modes": "CHOOSE WHAT TO PLAY",
       "rooms": "PLAY ALONE OR CREATE A ROOM: SHARE THE CODE AND PLAY TOGETHER FROM YOUR PHONES"
     },
@@ -508,6 +510,10 @@
     "noPlayers": "NO PLAYERS IN THE ROOM YET",
     "needPlayer": "AT LEAST 1 PLAYER IS NEEDED TO START",
     "playersList": "PLAYERS",
+    "kick": "REMOVE {{name}} FROM THE ROOM",
+    "kickSure": "REMOVE?",
+    "kickError": "THE PLAYER COULDN'T BE REMOVED",
+    "kicked": "THE HOST REMOVED YOU FROM THE ROOM",
     "startGame": "START GAME",
     "group": "GROUP",
     "created": "ROOM READY!",
@@ -1355,7 +1361,8 @@
       "eliteReward": "REWARD: A RARE OR EPIC CARD + A BONUS",
       "pickFirst": "CHOOSE A PATH",
       "eliteTag": "ELITE FLOOR",
-      "hint": "TAP A PATH TO GO UP THAT WAY"
+      "hint": "TAP A PATH TO GO UP THAT WAY",
+      "voteHint": "VOTE FOR THE PATH YOU'D TAKE: THE CAPTAIN SEES YOUR VOTES AND DECIDES"
     },
     "bonus": {
       "title": "BONUS",
@@ -1374,7 +1381,7 @@
       "qualityThresholds": "QUALITY AND THRESHOLDS",
       "eras": "ERAS",
       "rachas": "STREAKS",
-      "rachasDetail": "BEST {{x}}",
+      "rachasDetail": "BEST {{n}} ({{x}})",
       "score": "SCORE",
       "breakdown": "BREAKDOWN",
       "lastWords": "LAST WORDS · LEVEL {{level}}",
@@ -1430,8 +1437,8 @@
     "eraPointsRow": "ERA POINTS",
     "eraPointsDetail": "50 × ERA {{era}}",
     "lifeText": "LEVEL {{level}} WASN'T CLEARED, BUT YOU HAD A LIFE: THE LEVEL IS PLAYED AGAIN WITH ANOTHER BOARD.",
-    "lifeNoneLeft": "NO LIVES LEFT · THE STREAK GOES BACK TO ×1",
-    "lifeRachaReset": "THE STREAK GOES BACK TO ×1",
+    "lifeNoneLeft": "NO LIVES LEFT · THE STREAK GOES BACK TO 0",
+    "lifeRachaReset": "THE STREAK GOES BACK TO 0",
     "missed": "YOU MISSED ({{n}})",
     "repeatLevel": "PLAY LEVEL {{level}} AGAIN",
     "next": {
@@ -1452,7 +1459,7 @@
     "retoDesc": {
       "still": "ONE LETTER STAYS PUT",
       "dark": "EVERY SHUFFLE, ONE LETTER GOES BLACK",
-      "lightning": "EVERY 15 S IT BLACKS OUT THE LIST 1.5 S",
+      "lightning": "BLACKS OUT THE LIST 3 TIMES BEFORE THE LETTERS SHOW",
       "fake": "ONE LETTER IS USELESS",
       "hidden": "ONE LETTER CAN'T BE SEEN",
       "mirrored": "THE LETTERS COME OUT BACKWARDS",
@@ -1517,7 +1524,7 @@
     "rules": {
       "quickHints": {
         "name": "QUICK HINTS",
-        "desc": "10 S WITHOUT A WORD: A HINT LETTER (UP TO 5)"
+        "desc": "YOU START WITH 4 HINT LETTERS; THEN 10 S WITHOUT A WORD GIVE ANOTHER (UP TO 5)"
       },
       "longCombo": {
         "name": "LONG COMBO",
@@ -1535,13 +1542,13 @@
         "name": "SAFETY NET",
         "desc": "FAIL A LEVEL AND PLAY IT AGAIN, NO LIFE OR STREAK LOST (ONCE)"
       },
-      "thirdFill": {
-        "name": "THIRD CHARGE",
-        "desc": "THE LEXIO BAR FILLS UP TO 3 TIMES PER LEVEL"
+      "secondFill": {
+        "name": "SECOND CHARGE",
+        "desc": "THE LEXIO BAR CAN FILL TWICE PER LEVEL"
       },
       "longLexio": {
         "name": "LONG LEXIO",
-        "desc": "LEXIO MODE LASTS TWICE AS LONG"
+        "desc": "LEXIO MODE LASTS TWICE AS LONG: 20 S"
       },
       "perfectBonus": {
         "name": "PERFECT PRIZE",
@@ -1561,7 +1568,7 @@
       },
       "tailwind": {
         "name": "TAILWIND",
-        "desc": "THE STREAK GROWS TWICE AS FAST"
+        "desc": "EVERY LEVEL ON TIME ADDS 2 TO THE STREAK"
       },
       "noHints": {
         "name": "NO HINTS",
@@ -1577,7 +1584,7 @@
       },
       "greedyClock": {
         "name": "GREEDY CLOCK",
-        "desc": "EVERY ROUND THAT ISN'T PERFECT TAKES 3 S, INSTEAD OF 1"
+        "desc": "EVERY ROUND THAT ISN'T PERFECT TAKES 1 S MORE"
       },
       "glass": {
         "name": "GLASS",
@@ -1603,6 +1610,18 @@
         "name": "NO TIP",
         "desc": "TIME LEFT GIVES NO POINTS"
       }
+    },
+    "onTime": "ON TIME! STREAK +1",
+    "longWord": "LONG WORD! STREAK +1",
+    "streakNext": "{{n}} MORE FOR {{x}}",
+    "streakWhy": {
+      "perfect": "PERFECT +2",
+      "onTime": "ON TIME +1",
+      "late": "LATE −1",
+      "life": "LIFE SPENT: BACK TO 0",
+      "kept": "STAYS THE SAME",
+      "frozen": "FROZEN",
+      "longWord": "LONG WORD +1"
     }
   },
   "modes": {
@@ -2035,7 +2054,9 @@
       "nextGame": "NEXT GAME",
       "playShort": "PLAY",
       "captain": "OR FROM {{name}}'S PHONE",
-      "landscape": "THE MAIN SCREEN GOES SIDEWAYS: THAT WAY IT ALL FITS AND IT CAN BE MIRRORED TO THE TV"
+      "landscape": "THE MAIN SCREEN GOES SIDEWAYS: THAT WAY IT ALL FITS AND IT CAN BE MIRRORED TO THE TV",
+      "chooses": "{{name}} IS LAST AND PICKS",
+      "or": "OR"
     },
     "phone": {
       "lookTv": "LOOK AT THE TV!",
@@ -2056,7 +2077,9 @@
       "passCaptain": "PASS THE REMOTE",
       "passTitle": "WHO GETS THE REMOTE?",
       "getReady": "GET READY!",
-      "nextIn": "NEXT IN"
+      "nextIn": "NEXT IN",
+      "youChoose": "YOU'RE LAST: YOU PICK THE NEXT GAME!",
+      "react": "REACT ON THE TV"
     },
     "result": {
       "points": "POINTS!",
@@ -2064,6 +2087,8 @@
       "wrong": "WRONG!",
       "none": "NO ANSWER",
       "outOfLetters": "OUT OF LETTERS!",
+      "couldHave": "WORDS THAT WOULD DO",
+      "board": "THE BOARD",
       "nobody": "NOBODY GOT IT!",
       "teamRight": "TEAM: {{n}} OF {{total}} RIGHT",
       "teamWrong": "TEAM: ONLY {{n}} OF {{total}} RIGHT",
@@ -2090,6 +2115,7 @@
       "fish": "{{word}} GOOD FISH"
     },
     "label": {
+      "solved": "SOLVED!",
       "boom": "BOOM!",
       "noLetters": "NO LETTERS LEFT"
     },
@@ -2104,6 +2130,7 @@
       "awardSleepy": "SLEPT THE MOST",
       "again": "NEW GAME",
       "againError": "COULDN'T CREATE THE NEW ROOM",
+      "leave": "LEAVE THE ROOM",
       "waitHost": "THE HOST CAN START A NEW GAME",
       "summary": "WHAT WAS PLAYED",
       "roundsOk": "{{n}} / {{total}} ROUNDS",
@@ -2117,7 +2144,15 @@
       "challenges": "{{full}} CHALLENGES BEATEN · {{half}} HALF WAY · OF {{total}}",
       "tabRanking": "RANKING",
       "tabStats": "STATS",
-      "tabPlayed": "WHAT WAS PLAYED"
+      "tabPlayed": "WHAT WAS PLAYED",
+      "awardStreak": "BEST STREAK",
+      "awardLongest": "LONGEST",
+      "awardMisses": "BOLDEST",
+      "awardClimb": "COMEBACK KING",
+      "streakValue": "{{n}} IN A ROW",
+      "missesValue": "{{n}} MISSES",
+      "climbValue": "FROM {{from}} TO {{to}}",
+      "yourAwards": "YOUR AWARDS"
     },
     "games": {
       "existe": {
@@ -2315,16 +2350,20 @@
         "best": "YOUR BEST WORD",
         "target": "THE LONGEST HAS {{n}} LETTERS",
         "done": "GOT IT!",
-        "doneYou": "YOU GOT IT! WAIT FOR THE OTHERS",
+        "doneYou": "GOT IT! FIND MORE WITH {{n}} LETTERS: +{{points}} EACH",
         "explain": {
           "1": "YOU HAVE 60 S TO FIND THE LONGEST WORD",
           "2": "THE TV ONLY SHOWS THE TILES OF EACH ONE'S BEST, NOT THE LETTERS",
-          "3": "WHOEVER FINDS IT IS DONE: THE SOONER, THE MORE POINTS"
+          "3": "WHOEVER FINDS IT CAN KEEP HUNTING OTHERS JUST AS LONG. THE REST SCORE BY THE SIZE OF THEIRS"
         },
         "role": {
           "1": "FIND THE LONGEST WORD YOU CAN",
           "2": "A LONGER ONE REPLACES THE LAST ONE",
           "3": "THE TV TELLS YOU HOW MANY LETTERS IT HAS"
+        },
+        "extra": "+{{n}} MORE",
+        "refuse": {
+          "done": "YOU HAVE IT! NOW ONLY ONES JUST AS LONG COUNT"
         }
       },
       "tictac": {
@@ -2386,6 +2425,47 @@
           "3": "TALK TO FILL AT LEAST HALF THE BOARD"
         }
       },
+      "ahorcado": {
+        "name": "HANGMAN",
+        "command": "GUESS THE WORD!",
+        "hint": "ASK FOR LETTERS IN TURNS, OR SOLVE IT",
+        "misses": "MISSES: {{n}} / {{total}}",
+        "turn": "{{name}}'S TURN",
+        "secs": "{{n}} S",
+        "passing": "NEXT!",
+        "solveHint": "ANYONE CAN SOLVE IT FROM THEIR PHONE, ANY TIME",
+        "yours": "YOUR TURN! PICK A LETTER",
+        "lostTurn": "WRONG GUESS: YOU LOSE YOUR NEXT TURN",
+        "solve": "SOLVE!",
+        "solveAsk": "TYPE THE WHOLE WORD",
+        "backToLetters": "‹ BACK TO THE LETTERS",
+        "solvePlaceholder": "THE WORD IS…",
+        "hanged": "HANGED!",
+        "ev": {
+          "hit": "{{letter}}! ×{{n}} · {{name}}",
+          "miss": "NO {{letter}} · {{name}}",
+          "solved": "{{name}} SOLVED IT!",
+          "wrongSolve": "{{name}} GUESSED WRONG!",
+          "timeout": "{{name}} RAN OUT OF TIME!"
+        },
+        "explain": {
+          "1": "A LONG WORD IS HIDDEN. EVERY MISS DRAWS A PIECE OF THE HANGMAN: 7 MISSES AND IT'S OVER",
+          "2": "IN TURNS, EACH ONE PICKS A LETTER FROM THEIR PHONE: POINTS FOR EVERY TIME IT'S THERE",
+          "3": "ANYONE CAN SOLVE IT ANY TIME: LOTS OF POINTS, BUT A WRONG GUESS LOSES YOUR TURN"
+        },
+        "role": {
+          "1": "ON YOUR TURN, TAP A LETTER (YOU HAVE 12 S)",
+          "2": "IF IT'S THERE, +30 FOR EVERY TIME IT IS IN THE WORD",
+          "3": "KNOW IT? TAP SOLVE AND TYPE IT: +150, MORE IF LETTERS ARE STILL HIDDEN"
+        },
+        "refuse": {
+          "turn": "IT'S NOT YOUR TURN",
+          "repeat": "{{word}} WAS ALREADY ASKED",
+          "wait": "WAIT A LITTLE BEFORE GUESSING AGAIN",
+          "wrongSolve": "IT'S NOT {{word}}: YOU LOSE YOUR TURN",
+          "ok": "{{word}}!"
+        }
+      },
       "pesca": {
         "name": "FISHING",
         "command": "GO FISH!",
@@ -2394,7 +2474,7 @@
         "explain": {
           "1": "LOTS OF WORDS SWIM ACROSS YOUR PHONE: MOST ARE TRAPS",
           "2": "CATCH ONLY THE ONES THE BOARD'S LETTERS MAKE",
-          "3": "EACH OF YOU ADDS UP YOUR FISH. CATCH A BAD ONE AND YOU GO 2 S WITHOUT A ROD. MOST POINTS WINS"
+          "3": "FISH IN A ROW SCORE MORE (UP TO ×2) AND GOLDEN ONES ARE WORTH ×3. CATCH A BAD ONE AND YOU LOSE THE STREAK AND GO 2 S WITHOUT A ROD"
         },
         "role": {
           "1": "TAP A FISH TO CATCH IT",
@@ -2402,13 +2482,17 @@
           "3": "THE FIRST TO TAP IT GETS IT"
         },
         "badCost": "A BAD FISH: {{n}} S WITHOUT FISHING",
-        "mine": "YOURS: {{good}} GOOD · {{bad}} BAD",
+        "mine": "YOURS: {{good}} GOOD · {{bad}} BAD · {{points}} PTS",
         "blocked": "NO ROD",
         "gotGood": "GOOD ONE!",
-        "gotBad": "BAD FISH!"
+        "gotBad": "BAD FISH!",
+        "gotGold": "GOLDEN FISH! ×{{n}}",
+        "streak": "STREAK ×{{n}}",
+        "gold": "GOLDEN FISH ×{{n}}"
       }
     },
     "refuse": {
+      "wrongSolve": "THAT'S NOT THE WORD",
       "ok": "{{word}}!",
       "notWord": "{{word}} DOESN'T COUNT",
       "repeat": "{{word}} IS ALREADY IN",
@@ -2458,6 +2542,29 @@
         "missed": "YOU MISSED MOST"
       },
       "youAre": "YOU'RE {{place}}. · {{n}} POINTS"
+    },
+    "mod": {
+      "label": "TWIST!",
+      "doble": {
+        "name": "POINTS ×2",
+        "desc": "THIS GAME IS WORTH DOUBLE"
+      },
+      "expres": {
+        "name": "EXPRESS",
+        "desc": "LESS TIME TO ANSWER"
+      },
+      "rayo": {
+        "name": "LIGHTNING",
+        "desc": "ANSWERING FAST COUNTS DOUBLE"
+      },
+      "fuego": {
+        "name": "ON FIRE",
+        "desc": "STREAKS GROW FASTER, UP TO ×2"
+      },
+      "remontada": {
+        "name": "COMEBACK",
+        "desc": "WHOEVER IS BEHIND GETS 50 % EXTRA"
+      }
     }
   }
 }

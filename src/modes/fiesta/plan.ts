@@ -22,15 +22,23 @@ export function teamFor(game: FiestaGameId, list: FiestaList): FiestaTeam {
   return GAMES[game].teams.includes(list) ? list : GAMES[game].defaultTeam;
 }
 
+/** Games played before (earlier parties): how many times each */
+export type PlayedCounts = Partial<Record<FiestaGameId, number>>;
+
 /** Draws games from a bag: every game before any repeats, never the same
- *  twice in a row */
-function bag(ids: FiestaGameId[], rng: Rng) {
+ *  twice in a row. The first bag starts with the games played least in
+ *  earlier parties (in random order among equals); each lap after it is a
+ *  new shuffle, so every game comes up as often as the rest */
+function bag(ids: FiestaGameId[], rng: Rng, played: PlayedCounts = {}) {
   let pool: FiestaGameId[] = [];
   let last: FiestaGameId | null = null;
+  let first = true;
   return (): FiestaGameId | null => {
     if (!ids.length) return null;
     if (!pool.length) {
       pool = shuffle(ids, rng);
+      if (first) pool.sort((a, b) => (played[a] ?? 0) - (played[b] ?? 0));
+      first = false;
       if (pool.length > 1 && pool[0] === last) pool.push(pool.shift()!);
     }
     last = pool.shift()!;
@@ -39,9 +47,14 @@ function bag(ids: FiestaGameId[], rng: Rng) {
 }
 
 /** The whole party: `count` games, short and long taking turns */
-export function buildPlan(count: number, list: FiestaList, rng: Rng): FiestaGameId[] {
-  const shorts = bag(gamesFor(list, "short"), rng);
-  const longs = bag(gamesFor(list, "long"), rng);
+export function buildPlan(
+  count: number,
+  list: FiestaList,
+  rng: Rng,
+  played: PlayedCounts = {},
+): FiestaGameId[] {
+  const shorts = bag(gamesFor(list, "short"), rng, played);
+  const longs = bag(gamesFor(list, "long"), rng, played);
   const plan: FiestaGameId[] = [];
   for (let i = 0; i < count; i++) {
     const game = (i % 2 === 0 ? shorts() : longs()) ?? shorts() ?? longs();

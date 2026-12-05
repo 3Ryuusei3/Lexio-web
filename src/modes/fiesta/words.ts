@@ -80,7 +80,17 @@ export function cleanWord(raw: string): string {
 }
 
 /** Why a typed word was refused (shown on the phone) */
-export type Refusal = "notWord" | "notOnBoard" | "repeat" | "banned" | "fake" | "turn" | "wait" | "short" | "done";
+export type Refusal =
+  | "notWord"
+  | "notOnBoard"
+  | "repeat"
+  | "banned"
+  | "fake"
+  | "turn"
+  | "wait"
+  | "short"
+  | "done"
+  | "wrongSolve";
 
 export interface Attempt {
   word: string;

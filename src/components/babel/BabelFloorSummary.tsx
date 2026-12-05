@@ -23,6 +23,7 @@ import BabelScroll from "../../atoms/BabelScroll";
 import BabelTopPurse from "../../atoms/BabelTopPurse";
 import BabelPlayersButton from "../../atoms/BabelPlayersButton";
 import { BabelReviewActions, BabelNavArrows } from "../../atoms/BabelReview";
+import FitText from "../../atoms/FitText";
 
 /**
  * Right after a floor (the card comes next): like the infinite's lobby. The
@@ -65,7 +66,7 @@ export default function BabelFloorSummary({
     </button>
   ) : (
     <button type="button" className="btn btn--babel" disabled>
-      {t("babel.room.waitingFor", { name: captainName ?? "" })}
+      <FitText>{t("babel.room.waitingFor", { name: captainName ?? "" })}</FitText>
     </button>
   );
 

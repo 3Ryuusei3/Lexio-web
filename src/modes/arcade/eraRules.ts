@@ -11,7 +11,7 @@
  * other out. The draw comes from a seed (the game's, or the room's code),
  * so every screen of a room gets the same rules without sending them.
  */
-import { LAST_NAMED_ERA, SECONDS_PER_ROUND, THRESHOLD_EXTRA } from "./eras";
+import { LAST_NAMED_ERA, SECONDS_PER_ROUND, THRESHOLD_EXTRA, isInfiniteEra } from "./eras";
 import { AUTO_HINT_MS, COMBO_WINDOW_MS, MAX_AUTO_HINTS, MAX_FILLS } from "./lexio";
 
 export type EraRuleKind = "good" | "bad";
@@ -23,7 +23,7 @@ export type EraRuleId =
   | "goldTile"
   | "lowAim"
   | "safetyNet"
-  | "thirdFill"
+  | "secondFill"
   | "longLexio"
   | "perfectBonus"
   | "spyglass"
@@ -44,6 +44,8 @@ export type EraRuleId =
 
 /** What an era's rules change, folded together */
 export interface EraEffects {
+  /** Hint letters on the board from the start */
+  startHints: number;
   /** A hint letter after this long without a word; how many at most */
   autoHintMs: number;
   maxAutoHints: number;
@@ -87,6 +89,7 @@ export interface EraEffects {
 }
 
 export const NO_ERA_EFFECTS: EraEffects = {
+  startHints: 0,
   autoHintMs: AUTO_HINT_MS,
   maxAutoHints: MAX_AUTO_HINTS,
   comboWindowMs: COMBO_WINDOW_MS,
@@ -110,6 +113,14 @@ export const NO_ERA_EFFECTS: EraEffects = {
   noSpeed: false,
 };
 
+/** The infinite era: a round that isn't perfect takes this (games don't
+ *  drag on) */
+export const INFINITE_ROUND_LOSS = 2;
+
+/** What every level of an era has before its rules */
+export const baseEraEffects = (era: number): EraEffects =>
+  isInfiniteEra(era) ? { ...NO_ERA_EFFECTS, roundLoss: INFINITE_ROUND_LOSS } : NO_ERA_EFFECTS;
+
 /** Words this long or more give seconds with LARGUITAS */
 export const LONG_WORD_LEN = 7;
 
@@ -125,13 +136,13 @@ export const ERA_RULES: Record<EraRuleId, EraRuleDef> = {
   quickHints: {
     kind: "good",
     soloOnly: true,
-    apply: (e) => ({ ...e, autoHintMs: 10000, maxAutoHints: 5 }),
+    apply: (e) => ({ ...e, startHints: 4, autoHintMs: 10000, maxAutoHints: 5 }),
   },
   longCombo: { kind: "good", soloOnly: true, apply: (e) => ({ ...e, comboWindowMs: 8000 }) },
   goldTile: { kind: "good", soloOnly: true, apply: (e) => ({ ...e, xDouble: true }) },
   lowAim: { kind: "good", apply: (e) => ({ ...e, goalDelta: e.goalDelta - 5 }) },
   safetyNet: { kind: "good", apply: (e) => ({ ...e, safetyNet: true }) },
-  thirdFill: { kind: "good", soloOnly: true, apply: (e) => ({ ...e, maxFills: 3 }) },
+  secondFill: { kind: "good", soloOnly: true, apply: (e) => ({ ...e, maxFills: e.maxFills + 1 }) },
   longLexio: { kind: "good", soloOnly: true, apply: (e) => ({ ...e, lexioMsFactor: 2 }) },
   perfectBonus: { kind: "good", apply: (e) => ({ ...e, perfectGain: 3 }) },
   spyglass: { kind: "good", soloOnly: true, apply: (e) => ({ ...e, spyglass: true }) },
@@ -142,7 +153,7 @@ export const ERA_RULES: Record<EraRuleId, EraRuleDef> = {
   noHints: { kind: "bad", soloOnly: true, apply: (e) => ({ ...e, maxAutoHints: 0 }) },
   heavyBar: { kind: "bad", soloOnly: true, apply: (e) => ({ ...e, barFactor: 1.5 }) },
   frozenRacha: { kind: "bad", apply: (e) => ({ ...e, rachaFrozen: true }) },
-  greedyClock: { kind: "bad", apply: (e) => ({ ...e, roundLoss: 3 }) },
+  greedyClock: { kind: "bad", apply: (e) => ({ ...e, roundLoss: e.roundLoss + 1 }) },
   glass: { kind: "bad", soloOnly: true, apply: (e) => ({ ...e, wrongWordSeconds: 1 }) },
   shortCombo: { kind: "bad", soloOnly: true, apply: (e) => ({ ...e, comboWindowMs: 3000 }) },
   nervousShuffle: { kind: "bad", apply: (e) => ({ ...e, shuffleMs: 5000 }) },
@@ -271,8 +282,9 @@ export function eraRulesFor(era: number, key: RulesKey): EraRules {
   return before;
 }
 
-/** The rules folded into what they change */
-export const eraEffects = (rules: EraRules): EraEffects =>
-  [...rules.good, ...rules.bad].reduce((e, id) => ERA_RULES[id].apply(e), NO_ERA_EFFECTS);
+/** The rules folded into what they change (on top of the era's base) */
+export const eraEffects = (rules: EraRules, base: EraEffects = NO_ERA_EFFECTS): EraEffects =>
+  [...rules.good, ...rules.bad].reduce((e, id) => ERA_RULES[id].apply(e), base);
 
-export const eraEffectsFor = (era: number, key: RulesKey) => eraEffects(eraRulesFor(era, key));
+export const eraEffectsFor = (era: number, key: RulesKey) =>
+  eraEffects(eraRulesFor(era, key), baseEraEffects(era));

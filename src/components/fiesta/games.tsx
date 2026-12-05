@@ -16,6 +16,7 @@ import type { FiestaGameId } from "../../modes/fiesta/types";
 import { BoardWord, PlayerTile, Tiles } from "./parts";
 import { GAME_VIEWS_2 } from "./games2";
 import { GAME_VIEWS_3 } from "./games3";
+import { GAME_VIEWS_4 } from "./games4";
 import WordEntry from "./WordEntry";
 
 export interface PhoneProps<R> {
@@ -288,6 +289,7 @@ export const GAME_VIEWS: Record<
   correcta: { Tv: CorrectaTv, Phone: CorrectaPhone },
   ...GAME_VIEWS_2,
   ...GAME_VIEWS_3,
+  ...GAME_VIEWS_4,
 };
 /* eslint-enable @typescript-eslint/no-explicit-any */
 

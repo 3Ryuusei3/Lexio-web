@@ -23,6 +23,7 @@ import { prepareBabelRoomRun, resetBabelRun } from "../modes/babel/controller";
 import { resetFiesta } from "../modes/fiesta/controller";
 import { arcadeRoundTime } from "../modes/arcade";
 import { FiestaRoomSettings } from "./fiesta/FiestaRoomOptions";
+import KickButton from "../atoms/KickButton";
 
 export default function GameRoom() {
   const { t } = useTranslation();
@@ -219,6 +220,9 @@ export default function GameRoom() {
                 </button>
               ) : (
                 <h3 className="unguessed ml-auto">{player.score}</h3>
+              )}
+              {isHost && player.role === "player" && (
+                <KickButton playerId={player.id} name={player.name} />
               )}
             </div>
           ))

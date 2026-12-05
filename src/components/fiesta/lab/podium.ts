@@ -51,7 +51,13 @@ export function fakePodium(s: FiestaRunState, list: FiestaList): Partial<FiestaR
   const stats: Record<number, FiestaStats> = {};
   for (const id of ids) {
     const answered = 8 + rand(20);
-    stats[id] = { answered, right: rand(answered + 1), fastMs: Math.random() < 0.85 ? 600 + rand(5000) : null };
+    stats[id] = {
+      answered,
+      right: rand(answered + 1),
+      fastMs: Math.random() < 0.85 ? 600 + rand(5000) : null,
+      bestStreak: rand(7),
+      longest: Math.random() < 0.7 ? ["MARIPOSA", "CANTERA", "PALOMITAS", "ESTRELLA", "CORAZÓN"][rand(5)] : null,
+    };
   }
   // A tie for second now and then (the podium shares the place)
   if (ids.length > 2 && Math.random() < 0.3) scores[ids[2]] = scores[ids[1]];

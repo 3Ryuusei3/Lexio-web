@@ -25,14 +25,23 @@ export default function EraRuleChips({ rules, icons = false }: { rules: EraRules
   );
 }
 
-/** The first level of an era: its name and rules over the board for a few
- *  seconds (they go by themselves) */
+/** An era's first level: its name and rules, with what each one does, on
+ *  the countdown before the board (nothing covers the board or its time) */
 export function EraIntro({ era, infinite, rules }: { era: number; infinite: boolean; rules: EraRules }) {
   const { t } = useTranslation();
+  const row = (id: EraRuleId, kind: EraRuleKind) => (
+    <li key={id} className="arcade-era-intro__rule">
+      <EraRuleChips rules={kind === "good" ? { good: [id], bad: [] } : { good: [], bad: [id] }} />
+      <small>{t(`arcade.rules.${id}.desc`)}</small>
+    </li>
+  );
   return (
     <div className="arcade-era-intro" role="status">
       <span className="arcade-era-intro__name">{infinite ? t("arcade.eraInfinite") : t("arcade.era", { era })}</span>
-      <EraRuleChips rules={rules} />
+      <ul className="arcade-era-intro__rules">
+        {rules.good.map((id) => row(id, "good"))}
+        {rules.bad.map((id) => row(id, "bad"))}
+      </ul>
     </div>
   );
 }

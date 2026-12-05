@@ -134,6 +134,8 @@ export interface BabelRunState {
   /** Crossroads (ELITE_FLOORS): the path chosen in the antesala (null: not
    *  chosen yet, the floor doesn't start until it is)… */
   eliteNext: boolean | null;
+  /** Room crossroads: the path each player would take (the captain decides) */
+  pathVotes: Record<string, boolean>;
   /** …and this floor is the elite one */
   elite: boolean;
   /** The elite floor was passed: the next card choice is rare / epic only */
@@ -239,6 +241,7 @@ export const INITIAL_RUN: BabelRunState = {
   specialTiles: null,
   tilesSeen: false,
   eliteNext: null,
+  pathVotes: {},
   elite: false,
   eliteReward: false,
   hotFloor: false,

@@ -81,6 +81,10 @@ export default function SelectedWord({
 }: SelectedWordProps) {
   const { i18n } = useTranslation();
   const { POINTS_PER_LETTER } = getLanguageConstants(i18n.language);
+  // RELÁMPAGO's letter: every tile with it flickers before a strike
+  const lightningLetter = gameMechanics.lightning
+    ? (shuffledWordObject.find((l) => l.isLightning)?.letter ?? null)
+    : null;
 
   const getLetterClasses = (letter: ShuffledWordObjectType) => {
     const classes = ["selectedLetter"];
@@ -129,6 +133,16 @@ export default function SelectedWord({
     // (over the other colours; mirrored, it still turns round)
     if (isLightning) {
       classes.push("lightning");
+    }
+    // (its twins on the board: they flicker with it, nothing else)
+    if (
+      lightningLetter &&
+      !letter.isLightning &&
+      !letter.isFake &&
+      letter.letter === lightningLetter &&
+      percentage > SHOW_LETTERS_PERCENTAGE
+    ) {
+      classes.push("lightning-twin");
     }
 
     // INFINITO arcade: the X tile (its words charge the LEXIO bar)

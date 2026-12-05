@@ -12,15 +12,32 @@
 import type { FiestaRunState, FiestaStats, FiestaTally } from "../../store/useFiestaStore";
 import type { GameContext, PlayState } from "./games";
 import { GAMES } from "./registry";
-import { buildPlan, gamesFor, speedAt, startsFaster, teamFor } from "./plan";
-import { isComeback, roundMultiplier, scoreParts, teamBonus, teamLevel } from "./scoring";
-import type { FiestaAction, FiestaCount, FiestaGameId, FiestaList, FiestaPlayer, PlayedGame } from "./types";
+import { buildPlan, gamesFor, speedAt, startsFaster, teamFor, type PlayedCounts } from "./plan";
+import { isComeback, modRules, roundMultiplier, scoreParts, teamBonus, teamLevel } from "./scoring";
+import {
+  REACTIONS,
+  type FiestaAction,
+  type FiestaCount,
+  type FiestaGameId,
+  type FiestaList,
+  type FiestaMod,
+  type FiestaPlayer,
+  type PlayedGame,
+} from "./types";
 import { pick, type Rng } from "./words";
 
 export const ORDER_MS = 1800;
 /** A round after the first: its banner ("RONDA 2 DE 5") */
 export const ROUND_ORDER_MS = 1500;
 export const ROULETTE_MS = 4500;
+/** Remontada: the last one picks between two games (more time to choose) */
+export const CHOOSE_MS = 10000;
+/** Share of games (not the first nor the last) that get a twist */
+export const MOD_CHANCE = 0.35;
+/** Shortest wait between two reactions of the same player */
+export const REACT_GAP_MS = 600;
+/** Reactions kept (the TV only floats the new ones) */
+const REACTIONS_KEPT = 8;
 /** The last round's result, before the next game's roulette */
 export const RESULT_MS = 4000;
 /** A round's answers can end it a bit before its time */
@@ -71,16 +88,16 @@ function withRound(s: S, game: FiestaGameId, ctx: EngineCtx): S | null {
 
 export function startParty(
   s: S,
-  opts: { list: FiestaList; count: FiestaCount; players: FiestaPlayer[] },
+  opts: { list: FiestaList; count: FiestaCount; players: FiestaPlayer[]; played?: PlayedCounts },
   ctx: EngineCtx,
 ): S {
-  const plan = buildPlan(opts.count, opts.list, ctx.rng);
+  const plan = buildPlan(opts.count, opts.list, ctx.rng, opts.played);
   const scores: Record<number, number> = {};
   const stats: Record<number, FiestaStats> = {};
   const streaks: Record<number, number> = {};
   for (const p of opts.players) {
     scores[p.id] = 0;
-    stats[p.id] = { right: 0, answered: 0, fastMs: null };
+    stats[p.id] = { right: 0, answered: 0, fastMs: null, bestStreak: 0, longest: null };
     streaks[p.id] = 0;
   }
   const base: S = {
@@ -97,6 +114,9 @@ export function startParty(
     history: [],
     tally: freshTally(),
     gamesPlayed: 0,
+    mod: null,
+    reactions: [],
+    reactAt: {},
   };
   return goToGame(base, 0, ctx);
 }
@@ -108,18 +128,58 @@ export function goToGame(s: S, index: number, ctx: EngineCtx): S {
   const ranked = [...s.players].sort((a, b) => (s.scores[a.id] ?? 0) - (s.scores[b.id] ?? 0));
   const picker =
     s.list === "juntos" ? (s.players.length ? pick(s.players, ctx.rng).id : null) : (ranked[0]?.id ?? null);
-  return timed(s, "roulette", ROULETTE_MS, ctx.now, {
+  const choices = choicesFor(s, index, picker, ctx.rng);
+  return timed(s, "roulette", choices ? CHOOSE_MS : ROULETTE_MS, ctx.now, {
     index,
     game: null,
     round: null,
     result: null,
+    mod: null,
     speed: speedAt(s.plan.length, index),
     faster: startsFaster(s.plan.length, index),
-    roulette: { options: gamesFor(s.list), pick: s.plan[index], picker, stopped: false },
+    roulette: { options: gamesFor(s.list), pick: s.plan[index], picker, stopped: false, ...(choices ? { choices } : {}) },
   });
 }
 
-/** After the roulette: the game's rules (first time) or its command */
+/**
+ * Remontada: from the second game on, whoever is last (each for themselves
+ * or mixed, with points on the board) picks between the planned game and
+ * another of its kind. Undefined: the reel decides as usual.
+ */
+function choicesFor(s: S, index: number, picker: number | null, rng: Rng): FiestaGameId[] | undefined {
+  if (s.list === "juntos" || index === 0 || picker === null) return undefined;
+  const scores = s.players.map((p) => s.scores[p.id] ?? 0);
+  const top = Math.max(0, ...scores);
+  // Nobody ahead of them: nothing to make up
+  if (top <= 0 || (s.scores[picker] ?? 0) >= top) return undefined;
+  const planned = s.plan[index];
+  const others = gamesFor(s.list, GAMES[planned].kind).filter((g) => g !== planned && g !== s.plan[index - 1]);
+  if (!others.length) return undefined;
+  return [planned, pick(others, rng)];
+}
+
+/** The game's twist, now and then (not on the first game nor the last,
+ *  which already counts double; never the same one twice in a row) */
+export function pickMod(s: S, game: FiestaGameId, rng: Rng): FiestaMod | null {
+  if (s.index === 0 || s.index >= s.plan.length - 1) return null;
+  if (rng() >= MOD_CHANCE) return null;
+  const def = GAMES[game];
+  const opts: FiestaMod[] = ["doble"];
+  // Less time: only the short ones (the long ones have their own timeline)
+  if (def.kind === "short") opts.push("expres");
+  // Per player: only where each one scores for themselves
+  if (teamFor(game, s.list) === "todos") {
+    opts.push("fuego");
+    if (def.speedBonus) opts.push("rayo");
+    if (s.list !== "juntos" && s.players.length > 1) opts.push("remontada");
+  }
+  const prev = s.history[s.history.length - 1]?.mod;
+  const fresh = opts.filter((m) => m !== prev);
+  return pick(fresh.length ? fresh : opts, rng);
+}
+
+/** After the roulette: the game's rules (every time: a reminder never
+ *  hurts, and whoever joined later sees them too), then its command */
 function startGame(s: S, ctx: EngineCtx): S {
   const game = s.roulette!.pick;
   const next = withRound(s, game, ctx);
@@ -131,17 +191,19 @@ function startGame(s: S, ctx: EngineCtx): S {
     rounds: GAMES[game].rounds,
     ready: [],
     tally: freshTally(),
+    mod: pickMod(s, game, ctx.rng),
   };
-  if (!s.seen.includes(game)) {
-    return held(next, "explain", ctx.now, { ...base, seen: [...s.seen, game] });
-  }
-  return timed(next, "order", ORDER_MS, ctx.now, base);
+  return held(next, "explain", ctx.now, {
+    ...base,
+    seen: s.seen.includes(game) ? s.seen : [...s.seen, game],
+  });
 }
 
 function startPlay(s: S, ctx: EngineCtx): S {
   const def = GAMES[s.game!];
   const play = def.initState?.(s.round, s.players, ctx.rng) ?? { answers: {} };
-  return timed(s, "play", def.playMs(s.round, s.speed), ctx.now, { play });
+  const ms = Math.round(def.playMs(s.round, s.speed) * modRules(s.mod).time);
+  return timed(s, "play", ms, ctx.now, { play });
 }
 
 /** A new play state: the clock loses what it cut, and everything in can end
@@ -163,6 +225,9 @@ function playTick(s: S, ctx: EngineCtx): S | null {
   return play ? withPlay(s, play, ctx) : null;
 }
 
+/** A result label that is a word (not a number nor an i18n key) */
+const WORD_LABEL = /^[A-ZÁÉÍÓÚÜÑ]{3,}$/;
+
 /** The round is over: what each one did, scored BABEL style */
 function endPlay(s: S, ctx: EngineCtx): S {
   const def = GAMES[s.game!];
@@ -180,7 +245,8 @@ function endPlay(s: S, ctx: EngineCtx): S {
   };
   const lastGame = s.index >= s.plan.length - 1;
   const finalRound = s.rounds > 1 && s.roundNo >= s.rounds;
-  const roundMult = roundMultiplier(finalRound, lastGame);
+  const rules = modRules(s.mod);
+  const roundMult = roundMultiplier(finalRound, lastGame) * rules.points;
   const leader = Math.max(0, ...s.players.map((p) => s.scores[p.id] ?? 0));
   for (const p of s.players) {
     const o = result.players[p.id];
@@ -193,7 +259,8 @@ function endPlay(s: S, ctx: EngineCtx): S {
       speed,
       streak: streaks[p.id],
       round: roundMult,
-      comeback: isComeback(s.scores[p.id] ?? 0, leader),
+      comeback: isComeback(s.scores[p.id] ?? 0, leader, rules),
+      rules,
     });
     result.players[p.id] = { ...o, points: parts.total, parts };
     scores[p.id] = (scores[p.id] ?? 0) + parts.total;
@@ -206,10 +273,14 @@ function endPlay(s: S, ctx: EngineCtx): S {
     const first = o.ms ?? (o.ok ? ms : undefined);
     if (first !== undefined && (tally.fastMs[p.id] === undefined || first < tally.fastMs[p.id])) tally.fastMs[p.id] = first;
     const st = stats[p.id] ?? { right: 0, answered: 0, fastMs: null };
+    // The night's awards: best streak, longest word right
+    const word = o.ok && o.label && WORD_LABEL.test(o.label) ? o.label : null;
     stats[p.id] = {
       answered: st.answered + (o.ok === null ? 0 : 1),
       right: st.right + (o.ok ? 1 : 0),
       fastMs: first !== undefined && (st.fastMs === null || first < st.fastMs) ? first : st.fastMs,
+      bestStreak: Math.max(st.bestStreak ?? 0, streaks[p.id]),
+      longest: word && word.length > (st.longest?.length ?? 0) ? word : (st.longest ?? null),
     };
   }
   const someoneRight = Object.values(result.players).some((o) => o.ok);
@@ -226,7 +297,7 @@ function finishGame(s: S, ctx: EngineCtx): S {
   const lastGame = s.index >= s.plan.length - 1;
   const juntos = s.team === "juntos";
   const level = juntos ? teamLevel(s.rounds, t.roundsOk, !!s.result?.teamOk, s.result?.progress) : undefined;
-  const bonus = level ? teamBonus(level, lastGame) : 0;
+  const bonus = level ? teamBonus(level, lastGame) * modRules(s.mod).points : 0;
   const points = { ...t.points };
   const scores = { ...s.scores };
   for (const p of s.players) {
@@ -250,6 +321,7 @@ function finishGame(s: S, ctx: EngineCtx): S {
     fastMs: t.fastMs,
     parts: { base: t.base, speed: t.speed, extra: Math.max(0, total - t.base - t.speed) },
     best: best && best.points > 0 ? best : null,
+    mod: s.mod,
   };
   return held(s, "score", ctx.now, {
     scores,
@@ -322,7 +394,30 @@ export function act(s: S, from: number, action: FiestaAction, ctx: EngineCtx): S
     }
     case "stopRoulette": {
       if (s.phase !== "roulette" || s.roulette?.stopped || s.roulette?.picker !== from) return null;
-      return held(s, "roulette", ctx.now, { roulette: { ...s.roulette, stopped: true } });
+      const chosen = action.game;
+      if (!chosen || !s.roulette.choices?.includes(chosen)) {
+        return held(s, "roulette", ctx.now, { roulette: { ...s.roulette, stopped: true } });
+      }
+      // Remontada: their game takes this place (if it was coming later, the
+      // planned one goes there instead, so nothing is played twice)
+      const plan = [...s.plan];
+      const planned = plan[s.index];
+      const later = plan.indexOf(chosen, s.index + 1);
+      if (later >= 0) plan[later] = planned;
+      plan[s.index] = chosen;
+      return held(s, "roulette", ctx.now, { plan, roulette: { ...s.roulette, pick: chosen, stopped: true } });
+    }
+    case "react": {
+      const e = action.emoji;
+      if (!Number.isInteger(e) || e < 0 || e >= REACTIONS.length) return null;
+      if (ctx.now - (s.reactAt?.[from] ?? 0) < REACT_GAP_MS) return null;
+      const reactions = s.reactions ?? [];
+      const n = (reactions[reactions.length - 1]?.n ?? 0) + 1;
+      return {
+        ...s,
+        reactions: [...reactions.slice(-(REACTIONS_KEPT - 1)), { n, from, e }],
+        reactAt: { ...s.reactAt, [from]: ctx.now },
+      };
     }
     case "advance": {
       // Only the player with the remote (the main screen has its own button)
@@ -347,7 +442,7 @@ export function addPlayers(s: S, players: FiestaPlayer[]): S | null {
   const streaks = { ...s.streaks };
   for (const p of fresh) {
     scores[p.id] ??= 0;
-    stats[p.id] ??= { right: 0, answered: 0, fastMs: null };
+    stats[p.id] ??= { right: 0, answered: 0, fastMs: null, bestStreak: 0, longest: null };
     streaks[p.id] ??= 0;
   }
   return {

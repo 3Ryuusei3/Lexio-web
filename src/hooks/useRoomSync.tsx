@@ -13,7 +13,9 @@ import {
   clearLateJoin,
   clearRoomSession,
   loadRoomSession,
+  markRoomLeft,
 } from "../realtime/roomSession";
+import i18n from "../i18n/config";
 import { countLetters, canFormWord } from "../utils";
 import { showToast } from "../atoms/Toast";
 import { getMode, isGameModeId } from "../modes";
@@ -128,9 +130,35 @@ export default function useRoomSync() {
     showToast("La sala ya no existe", "warning", 4000);
   }, [notFound, players, role, roomCode, navigate]);
 
+  // Seen in the room's list: if it then disappears, the host took this
+  // player out (leaving is this player's own doing: it's gone by then)
+  const wasInRoomRef = useRef<number | null>(null);
+  useEffect(() => {
+    if (playerId && rtPlayers.some((p) => p.id === playerId)) wasInRoomRef.current = playerId;
+  }, [rtPlayers, playerId]);
+  useEffect(() => {
+    if (players !== "multi" || role !== "player" || !playerId || !roomCode) return;
+    if (wasInRoomRef.current !== playerId || notFound) return;
+    if (lastSyncAt === 0 || rtPlayers.some((p) => p.id === playerId)) return;
+    clearRoomSession(roomCode);
+    markRoomLeft(roomCode);
+    resetProgress();
+    const s = useGameStore.getState();
+    s.setRole(null);
+    s.setRoomId(null);
+    s.setPlayerId(null);
+    s.setRoomCode("");
+    s.setPlayers("single");
+    s.setMode("start");
+    navigate("/", { replace: true });
+    showToast(i18n.t("room.kicked"), "warning", 5000);
+  }, [notFound, lastSyncAt, rtPlayers, players, role, playerId, roomCode, navigate]);
+
   // Sesión restaurada que el servidor ya no reconoce -> volver a unirse
   useEffect(() => {
     if (players !== "multi" || role !== "player" || !playerId || !roomCode) return;
+    // (taken out by the host: the effect above)
+    if (wasInRoomRef.current === playerId) return;
     const unknownPlayer =
       lastSyncAt > 0 && !rtPlayers.some((p) => p.id === playerId);
     if (!notFound && !unknownPlayer) return;

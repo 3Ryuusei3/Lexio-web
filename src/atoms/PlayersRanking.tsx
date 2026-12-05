@@ -5,6 +5,7 @@ import { useRoomRealtimeStore } from "../realtime/roomRealtime";
 import useHostPlays from "../hooks/useHostPlays";
 import arrowLeft from "../assets/arrow-left.svg";
 import arrowRight from "../assets/arrow-right.svg";
+import FitText from "./FitText";
 
 type Player = {
   id: number;
@@ -111,7 +112,9 @@ export default function PlayersRanking({
                 <h5 className={placeClass}>
                   {String(index + 1).padStart(2, "0")}
                 </h5>
-                <h5 className={isMe ? "tip" : "highlight"}>{player.name}</h5>
+                <h5 className={isMe ? "tip" : "highlight"}>
+                  <FitText>{player.name}</FitText>
+                </h5>
                 {presenceReady && (
                   <span
                     className={`presence-dot ${online[`${player.role}:${player.id}`] ? "presence-dot--online" : ""}`}

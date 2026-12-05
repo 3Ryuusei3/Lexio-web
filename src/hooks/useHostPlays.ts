@@ -15,3 +15,11 @@ export default function useHostPlays(): boolean {
   );
   return role === "host" ? ownChoice : fromHost;
 }
+
+/** The same, read once (outside React) */
+export const hostPlaysNow = (): boolean => {
+  const g = useGameStore.getState();
+  if (g.role === "host") return g.hostPlays;
+  const rt = useRoomRealtimeStore.getState();
+  return rt.board?.host_plays === true || rt.hostPlaysPresence;
+};

@@ -43,6 +43,7 @@ import ExitConfirmModal from "../atoms/ExitConfirmModal";
 
 import { shouldUseFluidScale } from "../hooks/fluidScale";
 import useMobileLayout from "../hooks/useMobileLayout";
+import useFitScreen from "../hooks/useFitScreen";
 
 import useGameStore from "../store/useGameStore";
 import { enterStage, leaveStage } from "../store/useStageStore";
@@ -63,6 +64,8 @@ let homeIntroShown = false;
 const GamePage = () => {
   const { t } = useTranslation();
   const isMobileLayout = useMobileLayout();
+  // Desktop: the board and the lobby always fit the window (no scroll)
+  useFitScreen();
   const { mode, setRoomCode, setMode, players, gameMode } = useGameStore();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();

@@ -10,7 +10,17 @@ import useBabelStore from "../store/useBabelStore";
 import { MODE_SYMBOL } from "../atoms/ModePicker";
 import { BOSS_FLOOR } from "../modes/babel/floors";
 import KeyboardReserve from "../atoms/KeyboardReserve";
+import {
+  autoKeyboard,
+  keyboardPrimedByTap,
+  primeKeyboardWithoutTap,
+  primeMobileKeyboard,
+} from "../utils/mobileKeyboard";
 import useMobileUserAgent from "../hooks/useMobileUserAgent";
+
+import { EraIntro } from "../atoms/EraRuleChips";
+import useArcadeEraRules from "../hooks/useArcadeEraRules";
+import { eraOf, isInfiniteEra, levelInEra } from "../modes/arcade/eras";
 
 import countdownMusic from "../assets/countdown.mp3";
 import { playSound } from "../utils/sound";
@@ -37,6 +47,9 @@ export default function GameLoading() {
         : gameMode === "infinite" || gameMode === "arcade"
           ? t(`game.startsIn.${gameMode}`, { level })
           : t("game.gameStartsIn");
+  // INFINITO arcade, an era's first level: its rules under the countdown
+  const arcadeEra = useArcadeEraRules(level);
+  const eraStart = gameMode === "arcade" && levelInEra(level) === 1;
   // Before the 3: the mode's tile (its symbol, in its colour)
   const modeSymbol = MODE_SYMBOL[gameMode];
   const isMobile = useMobileUserAgent();
@@ -58,6 +71,23 @@ export default function GameLoading() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const step = useCountdown(() => playSound(audioRef.current));
+
+  // Phones whose tap didn't start the round (room players): the keyboard
+  // too, ready for the board (Android opens it now; iOS on any tap here)
+  // iOS only opens it inside a tap of this person (a click made by code
+  // doesn't count): whoever didn't tap to start gets a «¡LISTO!» to tap
+  // during the countdown, and the keyboard is up when the board comes
+  const [needsTap, setNeedsTap] = useState(
+    () => isMobile && autoKeyboard() && !keyboardPrimedByTap(),
+  );
+  useEffect(() => {
+    if (isMobile) primeKeyboardWithoutTap();
+  }, [isMobile]);
+  const readyTap = () => {
+    primeMobileKeyboard();
+    setNeedsTap(false);
+  };
+
 
   // Fin de la cuenta atrás en multijugador
   const countdownDone = step === 0;
@@ -110,7 +140,10 @@ export default function GameLoading() {
 
   return (
     <>
-      <div className={`game__container game__container--loading countdown--${gameMode}`}>
+      <div
+        className={`game__container game__container--loading countdown--${gameMode}`}
+        onClick={isMobile ? () => primeMobileKeyboard() : undefined}
+      >
         <h2 className="highlight">{title}</h2>
         {/* Each number pops in on a fresh tile (the key restarts the
             animation) with a ring that spreads out; "¡YA!" in green with
@@ -157,9 +190,17 @@ export default function GameLoading() {
               />
             ))}
         </div>
+        {eraStart && (
+          <EraIntro era={eraOf(level)} infinite={isInfiniteEra(eraOf(level))} rules={arcadeEra.rules} />
+        )}
       </div>
       {/* Mobile: the keyboard may already be open (started with a tap) */}
-      {isMobile && <KeyboardReserve />}
+      {needsTap && (
+        <button type="button" className="btn btn--win countdown-ready" onClick={readyTap}>
+          {t("game.readyKeyboard")}
+        </button>
+      )}
+      {isMobile && <KeyboardReserve onActivate={() => primeMobileKeyboard()} />}
     </>
   );
 }

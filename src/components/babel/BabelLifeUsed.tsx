@@ -17,6 +17,7 @@ import endSound from "../../assets/end.mp3";
 import BabelScroll from "../../atoms/BabelScroll";
 import BabelTopPurse from "../../atoms/BabelTopPurse";
 import { primeMobileKeyboard } from "../../utils/mobileKeyboard";
+import FitText from "../../atoms/FitText";
 
 /**
  * A floor failed with an extra life: how far it was (points, goal, what was
@@ -53,7 +54,7 @@ export default function BabelLifeUsed() {
     </button>
   ) : (
     <button type="button" className="btn btn--babel" disabled>
-      {t("babel.room.waitingFor", { name: captainName ?? "" })}
+      <FitText>{t("babel.room.waitingFor", { name: captainName ?? "" })}</FitText>
     </button>
   );
 

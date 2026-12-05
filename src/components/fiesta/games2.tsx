@@ -7,7 +7,10 @@ import {
   MENTIRA_MS,
   MENTIRA_REVEALS_LEFT,
   POTATO_MISS_MS,
+  GOLD_TIMES,
+  MAS_LARGA_EXTRA,
   PESCA_BLOCK_MS,
+  pescaStreak,
   isSwimming,
   nextInRing,
   swimOf,
@@ -32,6 +35,8 @@ import { seededRng, shuffle } from "../../modes/fiesta/words";
 import type { PhoneProps } from "./games";
 import { FiestaBoard, Flash, PlayerTile, Tiles, useNow, usePhaseClock } from "./parts";
 import WordEntry from "./WordEntry";
+import FitText from "../../atoms/FitText";
+import { SHUFFLE_INTERVAL } from "../../constant";
 
 /** ms since the game (or round) started */
 export function useElapsed(ms = 200) {
@@ -281,11 +286,14 @@ function MasLargaTv({ round }: { round: MasLargaRound }) {
         {ranked.map((p, i) => (
           <div key={p.id} className={`player-row ${["player-row--p1", "player-row--p2", "player-row--p3"][i] ?? ""}`}>
             <PlayerTile player={p} />
-            <h5 className="fiesta-longest__name">{p.name}</h5>
+            <h5 className="fiesta-longest__name"><FitText>{p.name}</FitText></h5>
             {/* Only its tiles: the word is a secret until the end */}
             <div className="fiesta-longest__word">{best[p.id] ? <BlankTiles n={best[p.id].word.length} /> : null}</div>
             {done[p.id] !== undefined ? (
-              <span className="btn btn--deco btn--xs btn--daily">{t("fiesta.games.masLarga.done")}</span>
+              <span className="btn btn--deco btn--xs btn--daily">
+                {t("fiesta.games.masLarga.done")}
+                {(x?.extra?.[p.id]?.length ?? 0) > 0 && ` ${t("fiesta.games.masLarga.extra", { n: x!.extra![p.id].length })}`}
+              </span>
             ) : (
               <h5 className="fiesta-longest__n">{best[p.id]?.word.length ?? "–"}</h5>
             )}
@@ -309,11 +317,14 @@ function MasLargaPhone({ round, meId, send }: PhoneProps<MasLargaRound>) {
         <p className="fiesta-phone__word">{best ? `${best.word} · ${best.word.length}` : "–"}</p>
         <small>{t("fiesta.games.masLarga.target", { n: round.longest })}</small>
       </section>
-      {done ? (
-        <p className="fiesta-phone__done">{t("fiesta.games.masLarga.doneYou")}</p>
-      ) : (
-        <WordEntry meId={meId} send={send} />
+      {/* Found it: keep going, other words just as long add a bonus */}
+      {done && (
+        <p className="fiesta-phone__done">
+          {t("fiesta.games.masLarga.doneYou", { n: round.longest, points: MAS_LARGA_EXTRA })}
+          {(x?.extra?.[meId]?.length ?? 0) > 0 && ` · ${t("fiesta.games.masLarga.extra", { n: x!.extra![meId].length })}`}
+        </p>
       )}
+      <WordEntry meId={meId} send={send} />
     </>
   );
 }
@@ -474,7 +485,8 @@ function CompartirPhone({ round, meId, send }: PhoneProps<CompartirRound>) {
   const myBoard = round.boardBy[meId];
   const myLetters = round.lettersBy[meId];
   const found = new Set(x?.words ?? []);
-  const now = useNow(1500);
+  // Shuffled like a normal board (every 10 s), not every moment
+  const now = useNow(SHUFFLE_INTERVAL);
   return (
     <>
       {/* Who types sees nothing but what they type (and how the last one went) */}
@@ -494,7 +506,7 @@ function CompartirPhone({ round, meId, send }: PhoneProps<CompartirRound>) {
       {myLetters && (
         <section className="babel-panel babel-panel--pink fiesta-phone__card">
           <h2 className="babel-panel__label">{t("fiesta.games.compartir.role.letters")}</h2>
-          <Tiles letters={shuffle(myLetters.map((i) => round.letters[i]), seededRng(Math.floor(now / 1500)))} />
+          <Tiles letters={shuffle(myLetters.map((i) => round.letters[i]), seededRng(Math.floor(now / SHUFFLE_INTERVAL)))} />
           <small>{t("fiesta.games.compartir.shuffle")}</small>
         </section>
       )}
@@ -515,7 +527,10 @@ function PescaTv({ round }: { round: PescaRound }) {
   }
   return (
     <div className="fiesta-play fiesta-play--board">
-      <span className="btn btn--deco btn--xs fiesta-count">{t("fiesta.games.pesca.badCost", { n: PESCA_BLOCK_MS / 1000 })}</span>
+      <div className="fiesta-counts">
+        <span className="btn btn--deco btn--xs fiesta-count">{t("fiesta.games.pesca.badCost", { n: PESCA_BLOCK_MS / 1000 })}</span>
+        <span className="btn btn--deco btn--xs btn--daily fiesta-count">{t("fiesta.games.pesca.gold", { n: GOLD_TIMES })}</span>
+      </div>
       <FiestaBoard board={round.board} found={words} letters={round.letters} size="lg" />
     </div>
   );
@@ -527,7 +542,13 @@ function mineOf(round: PescaRound, x: PescaX | undefined, meId: number) {
     .filter(([, who]) => who === meId)
     .map(([i]) => round.fish[Number(i)]);
   const good = mine.filter((f) => f.good);
-  return { good: good.length, bad: mine.length - good.length, points: good.reduce((n, f) => n + f.word.length * 10, 0) };
+  return {
+    good: good.length,
+    bad: mine.length - good.length,
+    gold: good.filter((f) => f.gold).length,
+    points: x?.pts?.[meId] ?? 0,
+    streak: x?.streak?.[meId] ?? 0,
+  };
 }
 
 function PescaPhone({ round, meId, send }: PhoneProps<PescaRound>) {
@@ -552,7 +573,7 @@ function PescaPhone({ round, meId, send }: PhoneProps<PescaRound>) {
           <button
             key={`${i}-${swim.at}`}
             type="button"
-            className={`fiesta-fish ${swim.ltr ? "is-ltr" : "is-rtl"}`}
+            className={`fiesta-fish ${swim.ltr ? "is-ltr" : "is-rtl"} ${f.gold ? "is-gold" : ""}`}
             style={
               {
                 top: `${3 + swim.lane * 13}%`,
@@ -573,14 +594,24 @@ function PescaPhone({ round, meId, send }: PhoneProps<PescaRound>) {
           </div>
         )}
         {/* What you just caught: good (its points) or bad */}
-        <Flash trigger={mine.good} tone="good">
-          {t("fiesta.games.pesca.gotGood")}
+        <Flash trigger={mine.good - mine.gold} tone="good">
+          {mine.streak >= 2 ? t("fiesta.games.pesca.streak", { n: String(pescaStreak(mine.streak)).replace(".", ",") }) : t("fiesta.games.pesca.gotGood")}
+        </Flash>
+        <Flash trigger={mine.gold} tone="good">
+          {t("fiesta.games.pesca.gotGold", { n: GOLD_TIMES })}
         </Flash>
         <Flash trigger={mine.bad} tone="bad">
           {t("fiesta.games.pesca.gotBad")}
         </Flash>
       </div>
-      <p className="fiesta-phone__hint">{t("fiesta.games.pesca.mine", mine)}</p>
+      <p className="fiesta-phone__hint">
+        {t("fiesta.games.pesca.mine", mine)}
+        {mine.streak >= 2 && (
+          <span className="fiesta-streak fiesta-pesca-streak">
+            {t("fiesta.games.pesca.streak", { n: String(pescaStreak(mine.streak)).replace(".", ",") })}
+          </span>
+        )}
+      </p>
     </>
   );
 }

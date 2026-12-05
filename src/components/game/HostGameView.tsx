@@ -25,7 +25,6 @@ import type { BabelFloorState } from "../../modes/babel/useBabelFloor";
 import { useClimbArmed } from "../../modes/babel/climbConfirm";
 import type { LightningPhase } from "../../modes/arcade/lexio";
 import type { ArcadeHudInfo } from "../../atoms/GameHud";
-import { EraIntro } from "../../atoms/EraRuleChips";
 import type { ArcadeRoundState } from "../../hooks/useArcadeRound";
 
 interface HostGameViewProps {
@@ -221,10 +220,6 @@ export default function HostGameView({
         }
       >
         {babel && <BabelBossRibbon babel={babel} />}
-        {/* INFINITO arcade: an era's first level shows its rules a moment */}
-        {arcade?.rules && arcade.levelInEra === 1 && (
-          <EraIntro era={arcade.era} infinite={arcade.infiniteEra} rules={arcade.rules} />
-        )}
         {arcadeRound?.mode && (
           <span className="lexio-ribbon" role="status">
             {t("arcade.lexioMode", { x: arcadeRound.mode.multiplier })}

@@ -21,7 +21,12 @@ import useArcadeStore from "../../store/useArcadeStore";
 import useGameStore from "../../store/useGameStore";
 import useMobileLayout from "../../hooks/useMobileLayout";
 import { ERA_END_SECONDS, isInfiniteEra, isThreshold } from "../../modes/arcade/eras";
-import { CHALLENGE_SHARE, POINTS_PER_LEVEL, type RoundScore } from "../../modes/arcade/scoring";
+import {
+  CHALLENGE_SHARE,
+  POINTS_PER_LEVEL,
+  nextRachaTier,
+  type RoundScore,
+} from "../../modes/arcade/scoring";
 import type { EraEnd, RoundOutcome } from "../../modes/arcade/run";
 import {
   ArcadeEraRulesPanel,
@@ -138,6 +143,8 @@ interface Line {
   label: string;
   detail?: string;
   value: number;
+  /** Shown instead of the number (the streak: "3 → 4") */
+  text?: string;
 }
 
 function ArcadeRoundScore({ last, onNext }: { last: RoundOutcome; onNext: () => void }) {
@@ -159,6 +166,21 @@ function ArcadeRoundScore({ last, onNext }: { last: RoundOutcome; onNext: () => 
     if (p.racha !== 1) ls.push({ key: "mult", kind: "mult", label: t("arcade.multipliers"), detail: t("arcade.rachaDetail"), value: p.racha });
     ls.push({ key: "total", kind: "total", label: t("arcade.levelTotal", { level }), value: p.total });
     if (last.eraEnd) ls.push({ key: "era", kind: "line", label: t("arcade.rowEra", { era: last.eraEnd.era }), value: last.eraEnd.points });
+    // The streak: how it moved and why, and how far the next step is
+    const tier = nextRachaTier(last.streakAfter);
+    const why = [
+      t(`arcade.streakWhy.${last.streakWhy}`),
+      ...(last.longWord ? [t("arcade.streakWhy.longWord")] : []),
+      ...(tier ? [t("arcade.streakNext", { n: tier[0] - last.streakAfter, x: fmtRacha(tier[1]) })] : []),
+    ].join(" · ");
+    ls.push({
+      key: "streak",
+      kind: "mult",
+      label: t("arcade.rowRacha"),
+      detail: why,
+      value: last.rachaAfter,
+      text: `${last.streakBefore} → ${last.streakAfter}`,
+    });
     return ls;
   }, [last, p, level, t]);
 
@@ -194,7 +216,7 @@ function ArcadeRoundScore({ last, onNext }: { last: RoundOutcome; onNext: () => 
           </span>
         </span>
         <b className="babel-score__points">
-          {l.kind === "mult" ? fmtRacha(l.value) : <CountUp to={l.value} instant={skipped} signed={l.kind === "line"} />}
+          {l.text ?? (l.kind === "mult" ? fmtRacha(l.value) : <CountUp to={l.value} instant={skipped} signed={l.kind === "line"} />)}
         </b>
       </li>
     );

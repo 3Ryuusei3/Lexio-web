@@ -5,6 +5,14 @@ import mediumJson from "../../data/medium.json";
 import { INITIAL_FIESTA, type FiestaRunState } from "../../store/useFiestaStore";
 import { GAMES } from "./registry";
 import {
+  AHORCADO_HIDDEN_POINTS,
+  AHORCADO_LETTER_POINTS,
+  AHORCADO_SOLVE_POINTS,
+  ahorcado,
+  type AhorcadoRound,
+  type AhorcadoX,
+} from "./games4";
+import {
   SHORT_ROUNDS,
   correcta,
   desorden,
@@ -17,8 +25,12 @@ import {
   type RellenaRound,
 } from "./games";
 import {
+  GOLD_TIMES,
+  MAS_LARGA_CLOSE,
+  MAS_LARGA_EXTRA,
   MENTIRA_MS,
   PESCA_BLOCK_MS,
+  POINTS_PER_LETTER,
   PESCA_MS,
   POTATO_MISS_MS,
   TICTAC_COOLDOWN_MS,
@@ -31,6 +43,7 @@ import {
   nextInRing,
   patata,
   pesca,
+  pescaStreak,
   sinLaE,
   tictac,
   type MasLargaX,
@@ -38,11 +51,12 @@ import {
   type PatataX,
   type PescaX,
   type TictacX,
+  wordPoints,
 } from "./games2";
 import { enOrden, memoriza, memorizaShowing, ownersNow, type EnOrdenRound, type EnOrdenX } from "./games3";
-import { act, advance, startParty, tick, type EngineCtx } from "./engine";
+import { act, advance, goToGame, startParty, tick, type EngineCtx } from "./engine";
 import { buildPlan, gamesFor, speedAt, teamFor } from "./plan";
-import { scoreParts, streakMultiplier } from "./scoring";
+import { modRules, scoreParts, streakMultiplier } from "./scoring";
 import { canForm, letterCounts, missingLetters, seededRng } from "./words";
 import { shareUnchanged } from "./share";
 import type { FiestaCount, FiestaGameId, FiestaPlayer } from "./types";
@@ -312,6 +326,63 @@ describe("a whole party", () => {
     }
   });
 
+  it("twists: some games get one (never the first nor the last) and it changes the points", () => {
+    const s = playParty("todos", true, 20);
+    const mods = s.history.map((h) => h.mod ?? null);
+    expect(mods[0]).toBeNull();
+    expect(mods[mods.length - 1]).toBeNull();
+    expect(mods.some((m) => m !== null)).toBe(true);
+    // Never the same twist twice in a row
+    for (let i = 1; i < mods.length; i++) if (mods[i]) expect(mods[i]).not.toBe(mods[i - 1]);
+    // ×2: the same answer, twice the points
+    const base = scoreParts({ base: 100, speed: 0.5, streak: 1, round: 1, comeback: false });
+    const doble = modRules("doble");
+    expect(scoreParts({ base: 100, speed: 0.5, streak: 1, round: doble.points, comeback: false, rules: doble }).total).toBe(base.total * 2);
+    // Fire: the streak grows faster; lightning: speed counts double
+    expect(streakMultiplier(3, modRules("fuego"))).toBe(1.5);
+    expect(scoreParts({ base: 100, speed: 1, streak: 1, round: 1, comeback: false, rules: modRules("rayo") }).speed).toBe(100);
+    expect(modRules("expres").time).toBeLessThan(1);
+  });
+
+  it("remontada: whoever is last picks between two games, and nothing is played twice", () => {
+    const rng = seededRng(7);
+    const now = 1_000_000;
+    let s = startParty(INITIAL_FIESTA, { list: "todos", count: 10, players }, engineCtx(rng, now));
+    // The first game has no choice (nobody has points yet)
+    expect(s.roulette?.choices).toBeUndefined();
+    const last = players[players.length - 1];
+    const scores = Object.fromEntries(players.map((p, i) => [p.id, 500 - i * 100]));
+    s = goToGame({ ...s, scores }, 2, engineCtx(rng, now));
+    const { picker, choices } = s.roulette!;
+    expect(picker).toBe(last.id);
+    expect(choices).toHaveLength(2);
+    expect(choices![0]).toBe(s.plan[2]);
+    expect(GAMES[choices![1]].kind).toBe(GAMES[choices![0]].kind);
+    // Only the picker, and only one of the two
+    expect(act(s, players[0].id, { type: "stopRoulette", game: choices![1] }, engineCtx(rng, now))).toBeNull();
+    const before = s.plan.filter((g) => g === choices![1]).length;
+    const picked = act(s, picker!, { type: "stopRoulette", game: choices![1] }, engineCtx(rng, now))!;
+    expect(picked.roulette?.pick).toBe(choices![1]);
+    expect(picked.roulette?.stopped).toBe(true);
+    expect(picked.plan[2]).toBe(choices![1]);
+    expect(picked.plan.filter((g) => g === choices![1]).length).toBe(Math.max(1, before));
+    expect(picked.plan).toHaveLength(s.plan.length);
+  });
+
+  it("reactions: an emoji from a phone, with a short wait between two", () => {
+    const rng = seededRng(9);
+    const now = 1_000_000;
+    let s = startParty(INITIAL_FIESTA, { list: "todos", count: 5, players }, engineCtx(rng, now));
+    s = act(s, players[0].id, { type: "react", emoji: 1 }, engineCtx(rng, now))!;
+    expect(s.reactions).toEqual([{ n: 1, from: players[0].id, e: 1 }]);
+    // Too soon, or an emoji that doesn't exist: ignored
+    expect(act(s, players[0].id, { type: "react", emoji: 2 }, engineCtx(rng, now + 100))).toBeNull();
+    expect(act(s, players[1].id, { type: "react", emoji: 99 }, engineCtx(rng, now))).toBeNull();
+    for (let i = 0; i < 12; i++) s = act(s, players[1].id, { type: "react", emoji: 0 }, engineCtx(rng, now + 1000 * (i + 1)))!;
+    expect(s.reactions).toHaveLength(8);
+    expect(s.reactions[s.reactions.length - 1].n).toBe(13);
+  });
+
   it("the first player has the remote: moves on from the phone and can pass it", () => {
     const rng = seededRng(5);
     const now = 1_000_000;
@@ -468,17 +539,26 @@ describe("typing games", () => {
     expect((s2.x as MentiraX).revealed).toEqual([6]);
   });
 
-  it("PALABRA MÁS LARGA: finding the longest completes it; points for the time left", () => {
+  it("PALABRA MÁS LARGA: the longest gives points for the time left; then more that long, a bonus each", () => {
     const round = { letters: [], valid: ["CASA", "CASAS", "COSAS"], longest: 5, longestWord: "CASAS" };
     let s: PlayState = masLarga.initState!(round, players, seededRng(1));
     s = masLarga.act(round, s, 1, "casas", 10000)!;
     s = masLarga.act(round, s, 2, "cosas", 40000)!;
     s = masLarga.act(round, s, 3, "casa", 100)!;
-    expect((masLarga.act(round, s, 1, "cosas", 41000)!.x as MasLargaX).last[1].reason).toBe("done");
+    // Done: shorter words don't count any more…
+    expect((masLarga.act(round, s, 1, "casa", 41000)!.x as MasLargaX).last[1].reason).toBe("done");
+    expect((masLarga.act(round, s, 1, "casas", 41000)!.x as MasLargaX).last[1].reason).toBe("repeat");
+    expect(masLarga.done(round, s, players)).toBe(false);
+    // …but another one just as long does (a bonus)
+    s = masLarga.act(round, s, 1, "cosas", 42000)!;
+    expect((s.x as MasLargaX).extra?.[1]).toEqual(["COSAS"]);
     const r = masLarga.resolve(round, s, players, "todos");
     expect(r.players[1].speed!).toBeGreaterThan(r.players[2].speed!);
-    expect(r.players[3].ok).toBe(false);
-    expect(r.players[3].points).toBeGreaterThan(0);
+    expect(r.players[1].points).toBe(r.players[2].points + MAS_LARGA_EXTRA);
+    expect(r.players[1].hits).toBe(2);
+    // Not the longest: still right, points by its size
+    expect(r.players[3].ok).toBe(true);
+    expect(r.players[3].points).toBe(4 * POINTS_PER_LETTER * 2 + MAS_LARGA_CLOSE);
   });
 
   it("PESCA: good fish add points; a bad one leaves you 2 s without fishing", () => {
@@ -499,10 +579,34 @@ describe("typing games", () => {
     s = pesca.act(round, s, 2, 3, 1200 + PESCA_BLOCK_MS)!;
     expect(pesca.done(round, s, players)).toBe(true);
     const r = pesca.resolve(round, s, players, "todos");
-    expect(r.players[1].points).toBe(80);
-    expect(r.players[2].points).toBe(40);
+    // Two good ones in a row: the second ×1.25
+    expect(r.players[1].points).toBe(wordPoints("CASA") + Math.round(wordPoints("COSA") * 1.25));
+    // The bad one broke the streak
+    expect(r.players[2].points).toBe(wordPoints("SACO"));
     expect(r.players[2].misses).toBe(1);
     expect(r.players[1].ok).toBe(true);
+  });
+
+  it("PESCA: a golden fish is worth ×3, and the streak grows up to ×2", () => {
+    const fish = ["CASA", "COSA", "SACO", "ASCO", "CASO", "OCAS"].map((word, i) => ({
+      word,
+      good: true,
+      at: 0,
+      lane: 0,
+      ltr: true,
+      ...(i === 0 ? { gold: true } : {}),
+    }));
+    const round = { letters: [], fish, lifeMs: 5000, board: [] };
+    let s: PlayState = pesca.initState!(round, players, seededRng(1));
+    fish.forEach((_, i) => {
+      s = pesca.act(round, s, 1, i, 100 + i)!;
+    });
+    const x = s.x as PescaX;
+    expect(x.bestStreak?.[1]).toBe(6);
+    // ×3 (golden), then ×1.25, ×1.5, ×1.75, ×2, ×2
+    const times = [GOLD_TIMES, 1.25, 1.5, 1.75, 2, 2];
+    expect(x.pts?.[1]).toBe(fish.reduce((n, f, i) => n + Math.round(wordPoints(f.word) * times[i]), 0));
+    expect(pescaStreak(10)).toBe(2);
   });
 
   it("PESCA: a good fish that got away swims again while there is time", () => {
@@ -579,5 +683,51 @@ describe("room sync", () => {
     expect(out.c).toEqual({ n: 2 });
     expect(out).not.toBe(prev);
     expect(shareUnchanged(prev, JSON.parse(JSON.stringify(prev)))).toBe(prev);
+  });
+});
+
+describe("AHORCADO", () => {
+  const two: FiestaPlayer[] = [
+    { id: 1, name: "ANA" },
+    { id: 2, name: "LEO" },
+  ];
+  const round: AhorcadoRound = { word: "MARIPOSA" };
+  const start = (): PlayState => {
+    const s = ahorcado.initState!(round, two, seededRng(3));
+    return { ...s, x: { ...(s.x as AhorcadoX), order: [1, 2], turn: 1 } };
+  };
+
+  it("letters in turns: points for each time it's there, misses hang", () => {
+    let s = start();
+    // Not your turn
+    expect((ahorcado.act(round, s, 2, "a", 100)!.x as AhorcadoX).last[2].reason).toBe("turn");
+    s = ahorcado.act(round, s, 1, "a", 100)!;
+    let x = s.x as AhorcadoX;
+    expect(x.letterPts[1]).toBe(2 * AHORCADO_LETTER_POINTS);
+    expect(x.turn).toBeNull();
+    s = ahorcado.onTick!(round, s, 200, two, seededRng(1))!;
+    expect((s.x as AhorcadoX).turn).toBe(2);
+    s = ahorcado.act(round, s, 2, "z", 300)!;
+    x = s.x as AhorcadoX;
+    expect(x.misses).toBe(1);
+    expect(ahorcado.done(round, s, two)).toBe(false);
+  });
+
+  it("anyone solves any time; a wrong guess loses the next turn", () => {
+    let s = start();
+    s = ahorcado.act(round, s, 2, "mariposas", 100)!;
+    expect((s.x as AhorcadoX).skip).toEqual([2]);
+    // Blocked for a while
+    expect((ahorcado.act(round, s, 2, "mariposa", 200)!.x as AhorcadoX).last[2].reason).toBe("wait");
+    s = ahorcado.act(round, s, 1, "mariposa", 300)!;
+    expect(ahorcado.done(round, s, two)).toBe(true);
+    const r = ahorcado.resolve(round, s, two, "todos");
+    expect(r.players[1].points).toBe(AHORCADO_SOLVE_POINTS + 8 * AHORCADO_HIDDEN_POINTS);
+    expect(r.players[2].ok).toBe(false);
+  });
+
+  it("its rounds come from long common words", () => {
+    const r = ahorcado.create(ctxFor(9));
+    expect(r && r.word.length >= 8 && r.word.length <= 11).toBe(true);
   });
 });

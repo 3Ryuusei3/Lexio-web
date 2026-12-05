@@ -6,6 +6,7 @@ import RoomRankingPanel from "./RoomRankingPanel";
 import closeIcon from "../assets/close.svg";
 import { useRoomRealtimeStore } from "../realtime/roomRealtime";
 import useMobileLayout from "../hooks/useMobileLayout";
+import useHostPlays from "../hooks/useHostPlays";
 
 /**
  * BABEL room, between floors: the players and their points (last round or
@@ -14,7 +15,11 @@ import useMobileLayout from "../hooks/useMobileLayout";
 export default function BabelPlayersButton() {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  const count = useRoomRealtimeStore((s) => s.players.length);
+  // The main screen (a host that doesn't play) isn't a player
+  const hostPlays = useHostPlays();
+  const count = useRoomRealtimeStore(
+    (s) => s.players.filter((p) => hostPlays || p.role !== "host").length,
+  );
   // Phones: the group icon with the count as a tag, so the row of buttons
   // keeps one line of text
   const compact = useMobileLayout();

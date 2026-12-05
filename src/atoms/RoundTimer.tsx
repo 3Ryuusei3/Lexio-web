@@ -20,6 +20,11 @@ interface RoundTimerProps {
   hideSeconds?: boolean;
   /** Every word found: the clock stops where it was */
   stopped?: boolean;
+  /** INFINITO arcade: a mark on the ring (the streak's half): still to
+   *  reach, reached in time, or gone */
+  mark?: { pct: number; state: "pending" | "hit" | "missed" };
+  /** A moment's label under the clock (the key restarts it) */
+  toast?: { id: number; text: string };
 }
 
 const R = 44;
@@ -40,6 +45,8 @@ export default function RoundTimer({
   frozen = false,
   hideSeconds = false,
   stopped = false,
+  mark,
+  toast,
 }: RoundTimerProps) {
   const { t } = useTranslation();
   const seconds = Math.max(0, Math.ceil(timeLeft / 1000));
@@ -100,6 +107,7 @@ export default function RoundTimer({
             durationMs={durationMs}
           />
         )}
+        {mark && <RingMark pct={mark.pct} state={mark.state} />}
       </svg>
       <span className="round-timer__face">
         <span className="round-timer__secs">{hideSeconds ? "?" : seconds}</span>
@@ -116,7 +124,30 @@ export default function RoundTimer({
           {t("game.lastSecondsWarning")}
         </span>
       )}
+      {toast && (
+        <span key={toast.id} className="round-timer__toast" role="status">
+          {toast.text}
+        </span>
+      )}
     </div>
+  );
+}
+
+/** A notch across the ring where `pct` of the time is left (the ring is
+ *  turned −90°: it starts on top and empties clockwise) */
+function RingMark({ pct, state }: { pct: number; state: "pending" | "hit" | "missed" }) {
+  const a = 2 * Math.PI * (1 - pct / 100);
+  const at = (r: number) => ({ x: 50 + r * Math.cos(a), y: 50 + r * Math.sin(a) });
+  const from = at(R - 9);
+  const to = at(R + 9);
+  return (
+    <line
+      className={`round-timer__mark is-${state}`}
+      x1={from.x}
+      y1={from.y}
+      x2={to.x}
+      y2={to.y}
+    />
   );
 }
 

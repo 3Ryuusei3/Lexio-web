@@ -22,7 +22,7 @@ import { goToGame } from "../../../modes/fiesta/engine";
 import { GAMES } from "../../../modes/fiesta/registry";
 import { labDispatch, setLabActionSink, type ActionMessage } from "../../../modes/fiesta/room";
 import { shareUnchanged } from "../../../modes/fiesta/share";
-import type { FiestaAction, FiestaCount, FiestaGameId, FiestaList, FiestaPlayer } from "../../../modes/fiesta/types";
+import type { FiestaAction, FiestaCount, FiestaGameId, FiestaList, FiestaMod, FiestaPlayer } from "../../../modes/fiesta/types";
 import FiestaTv from "../FiestaTv";
 import FiestaPhone from "../FiestaPhone";
 import { botAction } from "./bots";
@@ -129,6 +129,7 @@ function Frame({ src, w, h, maxW, title }: { src: string; w: number; h: number; 
 
 function LabControl() {
   const phase = useFiestaStore((s) => s.phase);
+  const mod = useFiestaStore((s) => s.mod);
   const game = useFiestaStore((s) => s.game);
   const index = useFiestaStore((s) => s.index);
   const plan = useFiestaStore((s) => s.plan);
@@ -228,6 +229,15 @@ function LabControl() {
     useFiestaStore.getState().patch(fakePodium(s, podiumOf));
   };
 
+  /** This game's twist, by hand (none: takes it off) */
+  const setMod = (mod: FiestaMod | null) => labRun((s) => ({ ...s, mod }));
+  /** Remontada: you last (the bots ahead) and the roulette again: you pick */
+  const comeback = () =>
+    labRun((s, c) => {
+      const scores = Object.fromEntries(s.players.map((p, i) => [p.id, p.id === ME.id ? 0 : 300 + i * 100]));
+      return goToGame({ ...s, scores, index: Math.max(1, s.index) }, Math.max(1, s.index), c);
+    });
+
   const jump = (id: FiestaGameId) => {
     labRun((s, c) => {
       const plan = [...s.plan];
@@ -305,6 +315,23 @@ function LabControl() {
         </button>
         <button type="button" onClick={() => advanceFiesta()} disabled={!hold}>
           Continuar
+        </button>
+        <label>
+          Giro
+          <select
+            value={mod ?? ""}
+            onChange={(e) => setMod((e.target.value || null) as FiestaMod | null)}
+          >
+            <option value="">ninguno</option>
+            {(["doble", "expres", "rayo", "fuego", "remontada"] as FiestaMod[]).map((m) => (
+              <option key={m} value={m}>
+                {m}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button type="button" onClick={comeback}>
+          Remontada (eliges tú)
         </button>
         <button type="button" onClick={() => labRun((s, c) => ({ ...s, deadline: c.now }))} disabled={hold}>
           Acabar fase ya

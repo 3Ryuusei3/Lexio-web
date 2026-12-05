@@ -2212,10 +2212,7 @@ html:not(.mobile) .fiesta-tv .fiesta-correcta__board {
   .fiesta-phone__name {
     flex: 1;
     min-width: 0;
-    overflow: hidden;
     font-size: 0.875rem;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 }
 .fiesta-phone__title {
@@ -2292,21 +2289,14 @@ button.fiesta-phone__title {
     color: var(--clr-cream);
   }
 }
-// TV podium: the whole summary in sight (nobody scrolls a TV); two columns
-// for long parties
+// TV podium: one column, game after game (the panel around it scrolls when
+// the party was long; two columns squeezed every name into three lines)
 .fiesta-tv .fiesta-summary__list {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  column-gap: 1.25rem;
+  display: flex;
+  flex-direction: column;
   row-gap: 0.125rem;
   max-height: none;
   overflow: visible;
-
-  &:has(> :nth-child(11)) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-flow: column;
-    grid-template-rows: repeat(10, auto);
-  }
 }
 .fiesta-tv .fiesta-summary__row {
   padding-block: 0.1875rem;
@@ -3596,16 +3586,15 @@ html:not(.mobile) .fiesta-phone .fiesta-phone__body {
   min-height: 0;
 }
 
-// Phones and narrow windows: the box fills the screen to the bottom (it
-// stopped 9rem short, room for a logo that isn't there while playing), and
-// grows past it only when its content needs it
+// Phones and narrow windows: the box is the screen, to the bottom (it
+// stopped 9rem short, room for a logo that isn't there while playing); its
+// body scrolls inside when its content needs it (see the end of the file)
 .mobile main:has(> .container > .game__container.fiesta-phone) > .container {
-  flex: 1 0 auto;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 .mobile .game__container.fiesta-phone {
-  flex: 1 0 auto;
   width: 100%;
-  min-height: 0;
 }
 
 // ── Points after each game: the podium on the left, the table on the right ─
@@ -3908,9 +3897,6 @@ html:not(.mobile) .fiesta-phone .fiesta-phone__body {
 }
 .fiesta-name {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 // A player's tile next to a name sat low (tilted, with its shadow under
 // it): a little higher, centred on the text
@@ -4121,4 +4107,456 @@ html .fiesta-turn-notice .fiesta-turn-notice__desc {
 .mobile .fiesta-settings .babel-panel > h2.babel-panel__label {
   padding: 0 0.5rem;
   font-size: 0.6875rem;
+}
+
+// After a board game (or one where other words would have done): the
+// players' cards on one side, the words on the other, like a room's lobby
+.fiesta-result__whole {
+  display: contents;
+}
+.fiesta-result__split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
+  align-items: center;
+  gap: 2rem;
+  width: min(100%, 90rem);
+
+  .fiesta-result__cards {
+    margin-top: 0;
+  }
+  .word-review {
+    max-height: calc(100dvh - 22rem);
+    overflow-y: auto;
+  }
+}
+
+// Phones: the player's screen is exactly the screen (no page scroll): the
+// body scrolls inside if it must, and leaving is in the header
+.mobile .game__container.fiesta-phone {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden;
+
+  > .back-control--corner {
+    display: none;
+  }
+  > .fiesta-phone__body {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    // (the boxes' shadows and borders aren't cut at the edges)
+    margin-inline: -0.5rem;
+    padding-inline: 0.5rem;
+    // (a box's label sits on its top edge)
+    padding-top: 0.875rem;
+    margin-top: -0.375rem;
+  }
+}
+.fiesta-phone__back {
+  flex: none;
+  width: 1.875rem;
+  padding-inline: 0;
+}
+html:not(.mobile) .fiesta-phone__back {
+  display: none;
+}
+// The party's end on a phone: out of the room, at the bottom
+.fiesta-phone__exit {
+  margin-top: 0.75rem;
+}
+
+// The main screen's strip: taking someone out shows on hover only
+.fiesta-strip__p {
+  position: relative;
+}
+.fiesta-strip__kick {
+  position: absolute;
+  top: -0.625rem;
+  right: -0.5rem;
+  z-index: 2;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+
+  .kick-btn {
+    margin: 0;
+  }
+}
+.fiesta-strip__p:hover .fiesta-strip__kick,
+.fiesta-strip__kick:has(.is-armed) {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+// ── AHORCADO ──────────────────────────────────────────────────────────────
+.fiesta-ahorcado__stage {
+  display: grid;
+  grid-template-columns: minmax(12rem, 22rem) minmax(0, 1fr);
+  align-items: center;
+  gap: 3rem;
+  width: min(100%, 80rem);
+}
+.fiesta-gallows {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  stroke-linecap: round;
+  fill: none;
+
+  .fiesta-gallows__wood line {
+    stroke: var(--clr-babel);
+    stroke-width: 5;
+    filter: drop-shadow(0 2px 0 var(--clr-ink));
+  }
+  .fiesta-gallows__man > * {
+    stroke: var(--clr-cream);
+    stroke-width: 4.5;
+    filter: drop-shadow(0 2px 0 var(--clr-ink));
+    animation: fiesta-gallows-in 0.35s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+    transform-box: fill-box;
+    transform-origin: 50% 0;
+  }
+  &.is-hanged .fiesta-gallows__man > * {
+    stroke: var(--clr-lose);
+  }
+}
+@keyframes fiesta-gallows-in {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+.fiesta-ahorcado__side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+}
+.fiesta-ahorcado__word {
+  flex-wrap: nowrap;
+  justify-content: center;
+}
+.fiesta-ahorcado__wrong {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+}
+.fiesta-ahorcado__miss {
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--clr-lose);
+  text-decoration-thickness: 0.2rem;
+}
+.fiesta-ahorcado__turn {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  color: var(--clr-cream);
+
+  small {
+    font-size: 1.125rem;
+    color: var(--clr-accent-primary);
+  }
+}
+// Phones: the letters to ask for, in a grid
+.fiesta-ahorcado__keys {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.375rem;
+}
+.fiesta-ahorcado__key {
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  font-size: 1.25rem;
+  border-radius: 0.625rem;
+  box-shadow: 0 0.1875rem 0 var(--clr-ink);
+
+  &:disabled {
+    opacity: 0.35;
+  }
+  &.is-hit:disabled {
+    opacity: 0.6;
+    background-color: var(--clr-still);
+  }
+  &.is-miss:disabled {
+    background-color: var(--clr-lose);
+    text-decoration: line-through;
+  }
+}
+.fiesta-ahorcado__solve {
+  width: 100%;
+  margin-top: 0.5rem;
+}
+// (up to 11 letters in one line)
+.fiesta-ahorcado .fiesta-tiles.fiesta-tiles--lg .selectedLetter {
+  width: min(5rem, calc((80rem - 25rem) / 11 - 0.5rem));
+  height: min(5rem, calc((80rem - 25rem) / 11 - 0.5rem));
+  font-size: 3rem;
+  border-radius: 1rem;
+}
+.fiesta-phone .fiesta-ahorcado__word.fiesta-tiles--sm .selectedLetter {
+  width: min(2.25rem, calc((100vw - 3rem) / 11 - 0.1875rem));
+  height: min(2.25rem, calc((100vw - 3rem) / 11 - 0.1875rem));
+  font-size: 1.25rem;
+}
+.fiesta-art__gallows {
+  width: 5rem;
+}
+
+// ── Twists, the last one's pick, reactions, awards ────────────────────────
+// A game's twist: «¡GIRO!» and its name (with what it does, under it)
+.fiesta-mod {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3125rem 0.875rem 0.3125rem 0.3125rem;
+  font-size: 1.0625rem;
+  line-height: 1;
+  color: var(--clr-ink);
+  background: var(--clr-accent-primary);
+  border: var(--ink-w) solid var(--clr-ink);
+  border-radius: 999px;
+  box-shadow: 0 0.1875rem 0 var(--clr-ink);
+  white-space: nowrap;
+}
+.fiesta-mod__label {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.8em;
+  color: var(--clr-cream);
+  background: var(--clr-ink);
+  border-radius: 999px;
+}
+.fiesta-mod__name {
+  font-family: var(--font-display);
+  font-weight: normal;
+}
+.fiesta-mod--desc {
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 0.5rem 1rem 0.625rem;
+  white-space: normal;
+  border-radius: 1rem;
+  rotate: -2deg;
+  animation: fiesta-mod-pop 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.fiesta-mod__desc {
+  flex-basis: 100%;
+  text-align: center;
+  font-size: 0.8em;
+}
+@keyframes fiesta-mod-pop {
+  from {
+    scale: 0.4;
+    opacity: 0;
+  }
+}
+.fiesta-explain__mod {
+  font-size: 1.375rem;
+}
+.fiesta-order-mod {
+  position: relative;
+  z-index: 2;
+  margin-top: 1.75rem;
+  font-size: 1.5rem;
+}
+.fiesta-phone .fiesta-mod {
+  align-self: center;
+  font-size: 0.9375rem;
+}
+
+// The last one picks: the two games on the TV, big buttons on their phone
+.fiesta-chooser {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+
+  > .fiesta-tag {
+    font-size: 1.375rem;
+  }
+}
+.fiesta-chooser__games {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.fiesta-chooser__item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+
+  small {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    color: var(--clr-cream);
+  }
+}
+.fiesta-chooser__game {
+  margin: 0;
+  font-size: 1.625rem;
+  animation: fiesta-chooser-bob 1.4s ease-in-out infinite;
+}
+.fiesta-chooser__item:nth-child(2) .fiesta-chooser__game {
+  rotate: 2deg;
+  animation-delay: -0.7s;
+}
+@keyframes fiesta-chooser-bob {
+  50% {
+    translate: 0 -0.375rem;
+  }
+}
+.fiesta-choose {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  width: min(100%, 20rem);
+}
+.fiesta-choose__btn {
+  width: 100%;
+  margin: 0;
+  padding: 1rem;
+  font-size: 1.5rem;
+  cursor: pointer;
+
+  &:nth-child(2) {
+    rotate: 2deg;
+  }
+  &:active {
+    translate: 0 0.25rem;
+    box-shadow: 0 0.125rem 0 var(--clr-ink);
+  }
+}
+
+// Reactions: emojis float up the TV, each with its sender's name
+.fiesta-reactions {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  overflow: hidden;
+  pointer-events: none;
+}
+.fiesta-reaction {
+  position: absolute;
+  bottom: 3%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  translate: -50% 0;
+  animation: fiesta-float 2.6s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+.fiesta-reaction__emoji {
+  font-size: 4rem;
+  line-height: 1;
+  filter: drop-shadow(0 0.25rem 0 var(--clr-ink));
+}
+.fiesta-reaction__name {
+  margin-top: 0.25rem;
+  padding: 0.125rem 0.5rem;
+  font-size: 1rem;
+  color: var(--clr-ink);
+  background: var(--pc, var(--clr-cream));
+  border: var(--ink-w) solid var(--clr-ink);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+@keyframes fiesta-float {
+  0% {
+    transform: translateY(2rem) scale(0.4);
+    opacity: 0;
+  }
+  14% {
+    transform: translateY(0) scale(1.15);
+    opacity: 1;
+  }
+  28% {
+    transform: translateY(-3rem) scale(1);
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-24rem) rotate(8deg);
+    opacity: 0;
+  }
+}
+.fiesta-react {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0 0.25rem;
+}
+.fiesta-react__btn {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  font-size: 1.5rem;
+  line-height: 1;
+  background: var(--clr-cream);
+  border: var(--ink-w) solid var(--clr-ink);
+  border-radius: 50%;
+  box-shadow: 0 0.1875rem 0 var(--clr-ink);
+  cursor: pointer;
+
+  &:active {
+    translate: 0 0.1875rem;
+    box-shadow: none;
+  }
+}
+
+// PESCA: golden fish, streaks
+.fiesta-counts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+button.fiesta-fish.is-gold {
+  background: #ffd23f;
+  font-size: 1.375rem;
+  box-shadow:
+    0 0.3125rem 0 var(--clr-ink),
+    0 0 1.25rem 0.25rem rgb(255 210 63 / 0.65);
+}
+.fiesta-pesca-streak {
+  display: inline-block;
+  margin-left: 0.5rem;
+}
+
+// Awards: yours on the phone; many on the TV, a bit smaller
+.fiesta-phone__award-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+
+  .fiesta-tag {
+    font-size: 0.875rem;
+    white-space: normal;
+  }
+}
+.fiesta-podium__awards.is-many {
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 1.25rem 0.75rem;
+}
+
+// Summary rows: the result and the best player stay on one line (they
+// wrapped over the game's name); the name gives way first
+.fiesta-summary__res,
+.fiesta-summary__best {
+  white-space: nowrap;
+}
+.fiesta-summary__game {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

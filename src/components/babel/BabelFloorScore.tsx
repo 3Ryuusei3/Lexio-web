@@ -30,6 +30,7 @@ import {
   perfectBonus,
 } from "../../modes/babel/economy";
 import { BabelReviewActions } from "../../atoms/BabelReview";
+import FitText from "../../atoms/FitText";
 
 /** Time between two lines appearing */
 const STEP_MS = 340;
@@ -263,7 +264,7 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
     </button>
   ) : (
     <button type="button" className="btn btn--babel" disabled>
-      {t("babel.room.waitingFor", { name: captainName ?? "" })}
+      <FitText>{t("babel.room.waitingFor", { name: captainName ?? "" })}</FitText>
     </button>
   );
 

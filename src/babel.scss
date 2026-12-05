@@ -1938,8 +1938,9 @@ html:not(.mobile) .babel-floor-summary__stats > .stat-box {
 // ===========================================================================
 html:not(.mobile) .babel-screen--v4 {
   max-height: none;
-  // The page above the box (logo, margins) is about 11.5rem
-  min-height: calc(100dvh - 11.5rem);
+  // The page around the box (logo, margins): measured (useFitScreen), about
+  // 11.5rem otherwise
+  min-height: calc(100dvh - var(--page-chrome, 11.5rem));
   padding-bottom: 1.5rem;
 
   // More air between the ribbon and the tower
@@ -3596,6 +3597,19 @@ html .babel-score__box {
     border-style: dashed;
     border-color: var(--clr-mirrored);
   }
+  // Relámpago: yellow, a small bolt before the name
+  &--lightning {
+    background: var(--clr-accent-primary);
+
+    &::before {
+      content: "";
+      flex: none;
+      width: 0.85em;
+      height: 0.85em;
+      background: var(--clr-ink);
+      clip-path: polygon(54% 0, 17% 58%, 46% 58%, 42% 100%, 79% 42%, 50% 42%);
+    }
+  }
 }
 // How to play LEXIO: its three modes (like the home's tiles) and rooms
 .howto-modes {
@@ -4762,9 +4776,26 @@ html:not(.mobile) .babel-tower__elite {
     border-color: var(--path);
     box-shadow: 0 0.3125rem 0 var(--clr-ink);
   }
+  // (the global button:disabled is yellow: the card keeps its face)
   &:disabled {
     cursor: default;
     opacity: 1;
+    background-color: var(--clr-dark);
+  }
+  &.is-on:disabled {
+    background-color: color-mix(in srgb, var(--path) 20%, var(--clr-dark));
+  }
+  // Room: the path this player voted for (the captain decides)
+  &.is-voted {
+    outline: 0.1875rem solid var(--clr-accent-primary);
+    outline-offset: 0.1875rem;
+  }
+  &__votes {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    translate: -50% -55%;
+    font-size: 0.75rem;
   }
   &__head {
     display: flex;
@@ -5134,7 +5165,7 @@ html[data-babel-dir="back"] {
   // fill left behind: a finished "both" froze other animations on iOS)
   scale: 1 0;
   visibility: hidden;
-  animation: babel-shop-cover 0.8s cubic-bezier(0.6, 0, 0.3, 1);
+  animation: babel-shop-cover 1.8s cubic-bezier(0.55, 0, 0.35, 1);
 
   &::after {
     // its scalloped edge
@@ -5149,7 +5180,7 @@ html[data-babel-dir="back"] {
 }
 @keyframes babel-shop-cover {
   0%,
-  12% {
+  30% {
     scale: 1 1;
     visibility: visible;
   }
@@ -5162,11 +5193,11 @@ html[data-babel-dir="back"] {
   }
 }
 .babel-shop .babel-card {
-  animation: babel-shop-drop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+  animation: babel-shop-drop 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
 
   @for $i from 1 through 6 {
     &:nth-child(#{$i}) {
-      animation-delay: #{0.45s + ($i - 1) * 0.08s};
+      animation-delay: #{1.4s + ($i - 1) * 0.12s};
     }
   }
 }
@@ -5191,7 +5222,7 @@ html[data-babel-dir="back"] {
   overflow: hidden;
   pointer-events: none;
   visibility: hidden;
-  animation: babel-cover-on 0.9s linear;
+  animation: babel-cover-on 1.8s linear;
 
   > span {
     flex: 1 1 0;
@@ -5199,7 +5230,7 @@ html[data-babel-dir="back"] {
       radial-gradient(rgba(36, 0, 74, 0.35) 0.125rem, transparent 0.1625rem) 0 0 / 1.25rem 1.25rem,
       linear-gradient(var(--clr-win), color-mix(in srgb, var(--clr-win) 70%, #2a0a7a));
     translate: -100% 0;
-    animation: babel-curtain-left 0.9s cubic-bezier(0.6, 0, 0.3, 1);
+    animation: babel-curtain-left 1.8s cubic-bezier(0.55, 0, 0.35, 1);
   }
   > span + span {
     translate: 100% 0;
@@ -5208,13 +5239,13 @@ html[data-babel-dir="back"] {
 }
 @keyframes babel-curtain-left {
   0%,
-  17% {
+  30% {
     translate: 0 0;
   }
 }
 @keyframes babel-curtain-right {
   0%,
-  17% {
+  30% {
     translate: 0 0;
   }
 }
@@ -5225,11 +5256,11 @@ html[data-babel-dir="back"] {
   }
 }
 .babel-screen--event .babel-choice > * {
-  animation: babel-event-flip 0.5s cubic-bezier(0.3, 1.3, 0.5, 1) backwards;
+  animation: babel-event-flip 0.6s cubic-bezier(0.3, 1.3, 0.5, 1) backwards;
 
   @for $i from 1 through 4 {
     &:nth-child(#{$i}) {
-      animation-delay: #{0.6s + ($i - 1) * 0.1s};
+      animation-delay: #{1.4s + ($i - 1) * 0.14s};
     }
   }
 }

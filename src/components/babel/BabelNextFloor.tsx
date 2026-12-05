@@ -25,6 +25,7 @@ import { BabelNavArrows } from "../../atoms/BabelReview";
 import BabelPlayersButton from "../../atoms/BabelPlayersButton";
 
 import { primeMobileKeyboard } from "../../utils/mobileKeyboard";
+import FitText from "../../atoms/FitText";
 
 /**
  * The antesala: right before a floor (after the card, the shop or the
@@ -54,6 +55,15 @@ export default function BabelNextFloor() {
     if (multi) sendBabelAction({ type: "path", elite });
     else setElitePath(elite);
   };
+  // Room: everyone else votes a path; the captain sees the votes and picks
+  const pathVotes = useBabelStore((s) => s.pathVotes);
+  const votedPaths = Object.values(pathVotes);
+  const forkVotes = multi
+    ? {
+        normal: votedPaths.filter((v) => !v).length,
+        elite: votedPaths.filter((v) => v).length,
+      }
+    : undefined;
   // New since the last floor: picked after it, or bought / won at this stop
   const newIds = cards.filter((c) => (c.since ?? -1) >= floor).map((c) => c.id);
 
@@ -116,7 +126,7 @@ export default function BabelNextFloor() {
     </button>
   ) : (
     <button type="button" className="btn btn--babel" disabled>
-      {t("babel.room.waitingFor", { name: captainName ?? "" })}
+      <FitText>{t("babel.room.waitingFor", { name: captainName ?? "" })}</FitText>
     </button>
   );
 
@@ -149,6 +159,13 @@ export default function BabelNextFloor() {
                   elite={eliteNext}
                   onPick={pickPath}
                   disabled={!mine}
+                  votes={forkVotes}
+                  myVote={myId !== null ? (pathVotes[String(myId)] ?? null) : null}
+                  onVote={
+                    multi && !mine
+                      ? (elite) => sendBabelAction({ type: "pathVote", elite })
+                      : undefined
+                  }
                 />
               ) : (
                 <BabelNextPanel floor={next} />

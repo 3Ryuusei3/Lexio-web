@@ -5,7 +5,9 @@ import type {
   FiestaCount,
   FiestaGameId,
   FiestaList,
+  FiestaMod,
   FiestaPhase,
+  FiestaReaction,
   FiestaPlayer,
   FiestaTeam,
   GameResult,
@@ -30,6 +32,10 @@ export interface FiestaStats {
   answered: number;
   /** Fastest right answer (ms) */
   fastMs: number | null;
+  /** Most right answers in a row */
+  bestStreak?: number;
+  /** Longest right word they wrote */
+  longest?: string | null;
 }
 
 export interface FiestaRoulette {
@@ -38,6 +44,8 @@ export interface FiestaRoulette {
   /** Who stops it (null: it stops by itself) */
   picker: number | null;
   stopped: boolean;
+  /** Remontada: the picker, last in points, picks one of these two games */
+  choices?: FiestaGameId[];
 }
 
 /**
@@ -83,6 +91,12 @@ export interface FiestaRunState {
   /** Games played, for the summary at the end */
   history: PlayedGame[];
   tally: FiestaTally;
+  /** This game's twist (see FiestaMod), if it got one */
+  mod: FiestaMod | null;
+  /** Last reactions sent from the phones (the TV floats the new ones) */
+  reactions: FiestaReaction[];
+  /** When each player last reacted (a little wait between two) */
+  reactAt: Record<number, number>;
   /** Waiting for the main screen's «continue» (no clock) */
   hold: boolean;
   /** When the current phase ends (local clock) */
@@ -118,6 +132,9 @@ export const INITIAL_FIESTA: FiestaRunState = {
   streaks: {},
   history: [],
   tally: { roundsOk: 0, points: {}, hits: {}, misses: {}, fastMs: {}, base: 0, speed: 0 },
+  mod: null,
+  reactions: [],
+  reactAt: {},
   hold: false,
   deadline: 0,
   phaseMs: 0,

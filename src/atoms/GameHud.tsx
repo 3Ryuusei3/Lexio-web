@@ -16,7 +16,7 @@ import useBabelStore from "../store/useBabelStore";
 import { BabelDots, CrownIcon } from "./BabelTower";
 import { BabelCardsModal, Coin, HeartIcon } from "./BabelFloorBar";
 import { ERA_SIZE } from "../modes/arcade/eras";
-import { fmtRacha } from "../modes/arcade/scoring";
+import { ON_TIME_PCT, fmtRacha } from "../modes/arcade/scoring";
 import type { EraRules } from "../modes/arcade/eraRules";
 import EraRuleChips from "./EraRuleChips";
 
@@ -49,6 +49,12 @@ export interface ArcadeHudInfo {
   infiniteEra: boolean;
   /** The era's rules (▲ for, ▼ against; the name on hover) */
   rules?: EraRules;
+  /** Levels in a row on time (the streak) */
+  streak?: number;
+  /** The streak's mark on the clock: still to reach, reached on time, gone */
+  streakMark?: "pending" | "hit" | "missed";
+  /** The streak just went up in the round (a moment on the clock) */
+  streakFx?: { id: number; kind: "onTime" | "longWord" } | null;
 }
 
 /**
@@ -111,6 +117,15 @@ export default function GameHud({
     const id = setTimeout(() => setBurst(null), 2400);
     return () => clearTimeout(id);
   }, [goalReached, allFound]);
+
+  // INFINITO arcade: the long word found while the goal's ribbon is up goes
+  // in the ribbon (the clock's moment would be under it)
+  const longWordAt = useRef(0);
+  useEffect(() => {
+    if (arcade?.streakFx?.kind === "longWord") longWordAt.current = Date.now();
+  }, [arcade?.streakFx]);
+  const longWordInBurst =
+    burst !== null && burst !== "time" && Date.now() - longWordAt.current < 2400;
 
   // Time's up without finishing the board: "¡se acabó!" until the next
   // screen comes
@@ -204,6 +219,15 @@ export default function GameHud({
         durationMs={durationMs}
         RUNNING_OUT_OF_TIME_PERCENTAGE={RUNNING_OUT_OF_TIME_PERCENTAGE}
         SHOW_LETTERS_PERCENTAGE={SHOW_LETTERS_PERCENTAGE}
+        mark={arcade?.streakMark ? { pct: ON_TIME_PCT, state: arcade.streakMark } : undefined}
+        toast={
+          arcade?.streakFx && !longWordInBurst
+            ? {
+                id: arcade.streakFx.id,
+                text: t(arcade.streakFx.kind === "onTime" ? "arcade.onTime" : "arcade.longWord"),
+              }
+            : undefined
+        }
         onClick={isMobile ? () => requestExit(navigate) : undefined}
         clickLabel={t("game.backHome")}
       />
@@ -221,6 +245,11 @@ export default function GameHud({
                 ? t("game.timeUp")
                 : t("game.goalReached")}
           </span>
+          {/* INFINITO arcade: the goal on time, the streak goes up */}
+          {burst !== "time" && arcade?.streakMark === "hit" && (
+            <span className="round-burst__sub">{t("arcade.onTime")}</span>
+          )}
+          {longWordInBurst && <span className="round-burst__sub">{t("arcade.longWord")}</span>}
           {/* (sparks only for the good news) */}
           {(burst === "time" ? [] : Array.from({ length: 10 })).map((_, i) => (
             <span
@@ -253,9 +282,10 @@ export default function GameHud({
               </span>
             </div>
             {babel && <BabelCoinsBadge />}
-            {arcade && arcade.racha > 1 && (
+            {arcade && !!arcade.streak && (
               <span className="babel-badge babel-badge--end arcade-racha-badge" title={t("arcade.statRacha")}>
-                {fmtRacha(arcade.racha)}
+                <b>{arcade.streak}</b>
+                {arcade.racha > 1 && <small>{fmtRacha(arcade.racha)}</small>}
               </span>
             )}
             {!isDaily && (

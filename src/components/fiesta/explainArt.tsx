@@ -6,6 +6,7 @@
 import i18n from "../../i18n/config";
 import type { FiestaGameId } from "../../modes/fiesta/types";
 import { BoardWord } from "./parts";
+import { Gallows } from "./games4";
 
 type Lang = "es" | "en";
 
@@ -285,6 +286,22 @@ export function explainArt(game: FiestaGameId): React.ReactNode[] {
         <Col key={3}>
           <Words list={[[x.board1, true], [x.board2, true], [x.board3, false]]} />
           <Chip>50 %</Chip>
+        </Col>,
+      ];
+    case "ahorcado":
+      return [
+        <Row key={1}>
+          <Gallows misses={3} className="fiesta-art__gallows" />
+          <Tiles v={x.solved} hidden={[0, 2, 4]} />
+        </Row>,
+        <Row key={2}>
+          <Player c="A" color={YELLOW} />
+          <Tiles v={x.solved[1]} />
+          <Big>+30</Big>
+        </Row>,
+        <Col key={3}>
+          <Big>{x.solved}</Big>
+          <Chip>+150</Chip>
         </Col>,
       ];
     case "pesca":

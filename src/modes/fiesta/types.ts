@@ -31,7 +31,8 @@ export type FiestaGameId =
   | "tictac"
   | "mentira"
   | "compartir"
-  | "pesca";
+  | "pesca"
+  | "ahorcado";
 
 export type FiestaPhase =
   | "idle"
@@ -116,6 +117,23 @@ export type TeamLevel = "full" | "half" | "none";
 /** One game's numbers per player */
 export type PerPlayer = Record<number, number>;
 
+/** A twist some games get at random (never the first nor the last game):
+ *  doble ×2 points, expres less time, rayo double speed bonus, fuego a
+ *  streak that grows faster, remontada a bigger push for whoever is behind */
+export type FiestaMod = "doble" | "expres" | "rayo" | "fuego" | "remontada";
+
+/** Reactions a phone can send to the TV (by index) */
+export const REACTIONS = ["😂", "🔥", "😱", "👏", "😭"] as const;
+
+/** A reaction floating on the TV */
+export interface FiestaReaction {
+  /** Grows with each one (the TV shows the new ones) */
+  n: number;
+  from: number;
+  /** Index in REACTIONS */
+  e: number;
+}
+
 /** A game already played, for the summary at the end */
 export interface PlayedGame {
   game: FiestaGameId;
@@ -136,6 +154,8 @@ export interface PlayedGame {
   parts: { base: number; speed: number; extra: number };
   /** Who scored most in it */
   best: { id: number; points: number } | null;
+  /** Its twist, if it had one */
+  mod?: FiestaMod | null;
 }
 
 /** An answer as the host keeps it */
@@ -149,7 +169,11 @@ export interface Answer {
 export type FiestaAction =
   | { type: "answer"; value: unknown }
   | { type: "ready" }
-  | { type: "stopRoulette" }
+  /** The picker stops the reel (or, last in points, picks one of its two
+   *  games) */
+  | { type: "stopRoulette"; game?: FiestaGameId }
+  /** An emoji for the TV (index in REACTIONS) */
+  | { type: "react"; emoji: number }
   /** The player with the remote: «continue», like the main screen's button */
   | { type: "advance" }
   /** The player with the remote hands it to someone else */

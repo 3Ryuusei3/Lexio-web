@@ -96,8 +96,13 @@
  * - .mobile: 390x667 phone = 16px, grows on big phones / tablets and
  *   shrinks on short screens (landscape) so content still fits.
  */
+// (--screen-fit: below 1 when a game screen wouldn't fit, see useFitScreen)
 html.fluid-scale {
-  font-size: clamp(10px, min(1.1852vw, 1.7778vh), 40px);
+  font-size: clamp(
+    calc(10px * var(--screen-fit, 1)),
+    calc(min(1.1852vw, 1.7778vh) * var(--screen-fit, 1)),
+    40px
+  );
 }
 
 // (--app-height: the screen with the keyboard closed, while playing in a
@@ -10820,8 +10825,9 @@ html:not(.mobile)
 
 // ===========================================================================
 // RELÁMPAGO: the yellow tile (a bolt behind the letter, sparks around it
-// that leave the points corner free). Every 15 s the sparks flicker, the
-// word list goes dark for a moment, then its letter's cells a bit longer.
+// that leave the points corner free). Three times before the letters show
+// the tile flickers 1 s (a failing light), the word list goes dark 2 s, then
+// its letter's cells 1 s.
 // The tiles on top are never touched.
 // ===========================================================================
 .selectedLetter.lightning {
@@ -10843,8 +10849,38 @@ html:not(.mobile)
     0 0 0 0.375rem color-mix(in srgb, var(--clr-accent-primary) 55%, transparent),
     0 0.375rem 0 var(--clr-ink);
 
+  // A failing light: the tile stutters on and off, unevenly, for its 1 s
+  // (and every other tile with its letter, see below)
+  animation: lightning-failing 1s linear;
+
   &::before {
     animation: lightning-flicker 0.1s steps(2) infinite;
+  }
+}
+.game__container.is-lightning-warn .selectedLetter.lightning-twin {
+  animation: lightning-failing 1s linear;
+}
+@keyframes lightning-failing {
+  0%,
+  8%,
+  14%,
+  30%,
+  36%,
+  58%,
+  62%,
+  80%,
+  100% {
+    filter: brightness(1);
+  }
+  4%,
+  11%,
+  33%,
+  45%,
+  60%,
+  70%,
+  86%,
+  92% {
+    filter: brightness(0.25);
   }
 }
 @keyframes lightning-flicker {
@@ -10857,7 +10893,7 @@ html:not(.mobile)
 }
 // The strike: a flash, then the whole list in the dark
 .game__container.is-lightning-blackout .wordlist {
-  filter: brightness(0.08);
+  filter: brightness(0.03);
   animation: lightning-strike 0.35s ease-out;
 }
 @keyframes lightning-strike {
@@ -10868,7 +10904,7 @@ html:not(.mobile)
     filter: brightness(1.6);
   }
   100% {
-    filter: brightness(0.08);
+    filter: brightness(0.03);
   }
 }
 // ...and the cells of its letter a bit longer
@@ -11969,64 +12005,74 @@ html[data-arcade-era="inf"] {
     height: 2.5rem;
   }
 }
-// An era's first level: its name and rules over the board, then they go
+// An era's first level: its name and rules under the countdown (before
+// the board, so they cover nothing and cost no time)
 .arcade-era-intro {
-  position: absolute;
-  z-index: 5;
-  top: 42%;
-  left: 50%;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 0.5rem;
-  max-width: calc(100% - 2rem);
+  max-width: min(30rem, calc(100% - 2rem));
+  margin: 1.25rem auto 0;
   padding: 0.75rem 1.25rem 0.875rem;
   background: var(--clr-ink);
-  border: var(--ink-w-lg, 0.1875rem) solid var(--clr-accent-primary);
+  border: var(--ink-w-lg) solid var(--clr-accent-primary);
   border-radius: 1rem;
   box-shadow: 0 0.375rem 0 color-mix(in srgb, var(--clr-ink) 70%, black);
-  pointer-events: none;
-  translate: -50% -50%;
-  animation: arcade-era-intro 4.2s ease-in-out forwards;
+  animation: arcade-era-intro 0.45s cubic-bezier(0.34, 1.5, 0.64, 1) both;
 
   &__name {
-    font-size: 1.125rem;
+    font-size: 1.25rem;
     letter-spacing: 0.04em;
     color: var(--clr-accent-primary);
+  }
+  &__rules {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  &__rule {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    text-align: center;
+
+    small {
+      font-size: 0.75rem;
+      line-height: 1.25;
+      color: var(--clr-muted);
+    }
   }
   .arcade-rule-chip {
     font-size: 0.875rem;
   }
 }
 .mobile .arcade-era-intro {
-  top: 45%;
+  margin-top: 0.75rem;
   padding: 0.5rem 0.875rem 0.625rem;
 
   &__name {
-    font-size: 0.9375rem;
+    font-size: 1rem;
   }
   .arcade-rule-chip {
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
+  }
+  &__rule small {
+    font-size: 0.625rem;
   }
 }
 @keyframes arcade-era-intro {
-  0% {
+  from {
     opacity: 0;
     scale: 0.7;
   }
-  8% {
-    opacity: 1;
-    scale: 1.06;
-  }
-  14%,
-  80% {
+  to {
     opacity: 1;
     scale: 1;
-  }
-  100% {
-    opacity: 0;
-    scale: 0.92;
-    visibility: hidden;
   }
 }
 .arcade-screen--net .arcade-life__text small {
@@ -12035,4 +12081,159 @@ html[data-arcade-era="inf"] {
 // How to play: the example chips at a readable size
 .howto-row .arcade-rule-chip {
   font-size: 0.875rem;
+}
+
+// ===========================================================================
+// FitText: a line (a long name) that shrinks its letters to fit, never "…"
+// ===========================================================================
+.fit-text {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  white-space: nowrap;
+}
+.fit-text__inner {
+  font-size: calc(100% * var(--fit, 1));
+}
+// (what holds it may shrink too, down to its box; only the tags it goes
+// in: a :has() on every element costs Safari on each change)
+h3:has(> .fit-text),
+h5:has(> .fit-text),
+.btn:has(> .fit-text) {
+  min-width: 0;
+  max-width: 100%;
+}
+
+// ── INFINITO arcade: the streak (levels in a row on time) ────────────────
+// Its mark on the clock: half the time. Yellow while the goal can still
+// reach it on time, green once it did, faded once it's gone
+.round-timer__mark {
+  stroke: var(--clr-cream);
+  stroke-width: 5;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 0.0625rem var(--clr-ink));
+  transition:
+    stroke 0.3s ease,
+    opacity 0.3s ease;
+
+  &.is-pending {
+    stroke: var(--clr-accent-primary);
+  }
+  &.is-hit {
+    stroke: var(--clr-still);
+  }
+  &.is-missed {
+    opacity: 0.25;
+  }
+}
+// The streak going up: a moment under the clock
+.round-timer__toast {
+  position: absolute;
+  top: calc(100% + 0.625rem);
+  left: 50%;
+  translate: -50% 0;
+  z-index: 6;
+  padding: 0.25rem 0.875rem;
+  white-space: nowrap;
+  font-size: 0.9375rem;
+  color: var(--clr-ink);
+  background: var(--clr-still);
+  border: var(--ink-w) solid var(--clr-ink);
+  border-radius: 999px;
+  box-shadow: 0 0.25rem 0 var(--clr-ink);
+  pointer-events: none;
+  animation: round-timer-toast 2.2s cubic-bezier(0.34, 1.6, 0.64, 1) both;
+}
+.mobile .round-timer__toast {
+  top: calc(100% + 0.25rem);
+  padding: 0.0625rem 0.5rem;
+  font-size: 0.625rem;
+}
+@keyframes round-timer-toast {
+  0% {
+    opacity: 0;
+    scale: 0.6;
+  }
+  15%,
+  80% {
+    opacity: 1;
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 0.95;
+    visibility: hidden;
+  }
+}
+// The HUD's streak: the levels in a row, its multiplier small
+.arcade-racha-badge {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.25rem;
+
+  small {
+    font-size: 0.75em;
+    opacity: 0.85;
+  }
+}
+// The goal reached on time: a line under the goal's ribbon
+.round-burst__sub {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: max-content;
+  margin: 0.5rem auto 0;
+  padding: 0.25rem 1rem;
+  white-space: nowrap;
+  font-size: 1.125rem;
+  color: var(--clr-ink);
+  background: var(--clr-still);
+  border: var(--ink-w) solid var(--clr-ink);
+  border-radius: 999px;
+  box-shadow: 0 0.25rem 0 var(--clr-ink);
+  animation: burst-ribbon 2.4s cubic-bezier(0.34, 1.5, 0.64, 1) 0.15s both;
+}
+.mobile .round-burst__sub {
+  margin-top: 0.25rem;
+  padding: 0.125rem 0.625rem;
+  font-size: 0.75rem;
+}
+// Desktop: the long word's moment goes beside the clock (the board's
+// ribbon is under it)
+html:not(.mobile) .round-timer__toast {
+  top: 50%;
+  left: calc(100% + 0.75rem);
+  translate: 0 -50%;
+}
+// Host: take a player out of the room (a second tap confirms)
+.kick-btn {
+  flex: none;
+  margin-left: 0.375rem;
+  min-width: 1.75rem;
+  padding: 0.125rem 0.5rem;
+  font-size: 0.75rem;
+
+  &.is-armed {
+    color: var(--clr-cream) !important;
+  }
+}
+
+// Countdown, on a phone that didn't tap to start: «¡LISTO!» opens its
+// keyboard (iOS only opens it inside the person's own tap)
+.countdown-ready {
+  display: block;
+  margin: 0.75rem auto 0;
+  padding: 0.75rem 1.5rem;
+  font-size: 1.25rem;
+  animation: countdown-ready-pulse 1s ease-in-out infinite;
+}
+@keyframes countdown-ready-pulse {
+  50% {
+    scale: 1.05;
+  }
+}
+// Phones: no MODO LEXIO ribbon (it covered the one on top and there's no
+// room); the field (striped, moving) and its pill (×2 · 7 S) carry it
+.mobile .lexio-ribbon {
+  display: none;
 }

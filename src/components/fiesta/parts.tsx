@@ -9,7 +9,9 @@ import useFiestaStore from "../../store/useFiestaStore";
 import type Mechanics from "../../types/Mechanics";
 import type Word from "../../types/Word";
 import useGameStore from "../../store/useGameStore";
-import type { FiestaPlayer, PlayerOutcome } from "../../modes/fiesta/types";
+import { REACTIONS, type FiestaPlayer, type PlayerOutcome } from "../../modes/fiesta/types";
+import { sendFiestaAction } from "../../modes/fiesta/room";
+import FitText from "../../atoms/FitText";
 
 /** Player colours: the app's accents, in order of arrival */
 const PLAYER_COLORS = [
@@ -211,7 +213,7 @@ export function PodiumBlocks({
         p ? (
           <div key={p.id} className={`fiesta-podium__col fiesta-podium__col--${Math.min(3, placeOf(ranking, scores, p.id))}`}>
             <PlayerTile player={p} />
-            <h5>{p.name}</h5>
+            <h5><FitText>{p.name}</FitText></h5>
             <span className="btn btn--deco btn--xs">{(scores[p.id] ?? 0).toLocaleString("es-ES")}</span>
             <div className="fiesta-podium__block">{placeOf(ranking, scores, p.id)}</div>
           </div>
@@ -240,6 +242,25 @@ export function PhaseCountdown({ label }: { label?: string }) {
         <small>S</small>
       </strong>
     </div>
+  );
+}
+
+/** While playing, the last seconds: the screen's edges glow red with each
+ *  one (harder in the last 3), like the normal board. Short games: only
+ *  their last third or so */
+export function TimeAlarm() {
+  const { left } = usePhaseClock(200);
+  const phase = useFiestaStore((s) => s.phase);
+  const phaseMs = useFiestaStore((s) => s.phaseMs);
+  const secs = Math.ceil(left / 1000);
+  const from = Math.min(10, Math.ceil((phaseMs / 1000) * 0.35));
+  if (phase !== "play" || secs <= 0 || secs > from) return null;
+  return (
+    <div
+      className={`time-alarm time-alarm--${secs <= 3 ? "last" : "soon"}`}
+      key={secs}
+      aria-hidden="true"
+    />
   );
 }
 
@@ -359,9 +380,12 @@ function FiestaBoardView({
   letters,
   tiles,
   size,
+  reveal = false,
   className = "",
 }: {
   board: string[];
+  /** After the game: the words nobody found show too (in another look) */
+  reveal?: boolean;
   found: Record<string, number> | string[];
   letters?: string[];
   /** Instead of `letters` (tiles with their own looks) */
@@ -388,7 +412,14 @@ function FiestaBoardView({
   return (
     <div className={`fiesta-lexio ${size ? `fiesta-lexio--${size}` : ""} ${className}`}>
       {(tiles || letters) && <div className="fiesta-lexio__letters">{tiles ?? <Tiles letters={letters!} />}</div>}
-      <WordList words={words} playerName="" percentage={0} gameMechanics={NO_MECHANICS} SHOW_LETTERS_PERCENTAGE={100} />
+      <WordList
+        words={words}
+        playerName=""
+        percentage={0}
+        gameMechanics={NO_MECHANICS}
+        SHOW_LETTERS_PERCENTAGE={100}
+        revealedWords={reveal ? board : undefined}
+      />
     </div>
   );
 }
@@ -485,6 +516,7 @@ const GAME_COLORS: Record<string, string> = {
   mentira: "var(--clr-lose-dim)",
   compartir: "var(--clr-accent-terciary)",
   pesca: "var(--clr-win)",
+  ahorcado: "var(--clr-lose)",
 };
 export const gameColor = (game: string) => GAME_COLORS[game] ?? "var(--clr-accent-primary)";
 
@@ -496,5 +528,86 @@ export function Crown({ className = "" }: { className?: string }) {
         <path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" />
       </svg>
     </span>
+  );
+}
+
+/** This game's twist (see FiestaMod): a hot tag with its name, and what it
+ *  does under it when `desc` */
+export function ModTag({ desc = false, className = "" }: { desc?: boolean; className?: string }) {
+  const { t } = useTranslation();
+  const mod = useFiestaStore((s) => s.mod);
+  if (!mod) return null;
+  return (
+    <span className={`fiesta-mod ${desc ? "fiesta-mod--desc" : ""} ${className}`}>
+      <span className="fiesta-mod__label">{t("fiesta.mod.label")}</span>
+      <b className="fiesta-mod__name">{t(`fiesta.mod.${mod}.name`)}</b>
+      {desc && <small className="fiesta-mod__desc">{t(`fiesta.mod.${mod}.desc`)}</small>}
+    </span>
+  );
+}
+
+/** How long a reaction floats on the TV */
+const REACTION_MS = 2600;
+
+/**
+ * The TV: the phones' reactions float up from the bottom, each with its
+ * sender's name in their colour. Only the ones sent after it showed up.
+ */
+export function ReactionsLayer() {
+  const reactions = useFiestaStore((s) => s.reactions);
+  const players = useFiestaStore((s) => s.players);
+  const seenRef = useRef<number | null>(null);
+  // (each batch leaves on its own timer: a new reaction mustn't keep the
+  // earlier ones on screen)
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  const [floating, setFloating] = useState<{ n: number; e: number; name: string; color: string; x: number }[]>([]);
+  useEffect(() => {
+    const list = reactions ?? [];
+    const lastN = list[list.length - 1]?.n ?? 0;
+    // (the first time: what was already there doesn't float)
+    if (seenRef.current === null || lastN < seenRef.current) {
+      seenRef.current = lastN;
+      return;
+    }
+    const fresh = list.filter((r) => r.n > seenRef.current!);
+    if (!fresh.length) return;
+    seenRef.current = lastN;
+    const added = fresh.map((r) => ({
+      n: r.n,
+      e: r.e,
+      name: players.find((p) => p.id === r.from)?.name ?? "",
+      color: playerColor(players, r.from),
+      x: 8 + Math.random() * 84,
+    }));
+    setFloating((cur) => [...cur, ...added].slice(-16));
+    timers.current.push(
+      setTimeout(() => setFloating((cur) => cur.filter((f) => !added.some((a) => a.n === f.n))), REACTION_MS),
+    );
+  }, [reactions, players]);
+  if (!floating.length) return null;
+  return (
+    <div className="fiesta-reactions" aria-hidden="true">
+      {floating.map((f) => (
+        <span key={f.n} className="fiesta-reaction" style={{ left: `${f.x}%`, "--pc": f.color } as React.CSSProperties}>
+          <span className="fiesta-reaction__emoji">{REACTIONS[f.e]}</span>
+          <small className="fiesta-reaction__name">{f.name}</small>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/** A phone: emojis for the TV (between games) */
+export function ReactBar() {
+  const { t } = useTranslation();
+  return (
+    <div className="fiesta-react" role="group" aria-label={t("fiesta.phone.react")}>
+      {REACTIONS.map((emoji, i) => (
+        <button key={i} type="button" className="fiesta-react__btn" onClick={() => sendFiestaAction({ type: "react", emoji: i })}>
+          {emoji}
+        </button>
+      ))}
+    </div>
   );
 }

@@ -259,6 +259,7 @@ export default function PlayerGameView({
       percentage > (board?.show_letters_percentage ?? 0) &&
       percentage > 0,
     startedAt,
+    durationMs * (1 - (board?.show_letters_percentage ?? 0) / 100),
   );
 
   const handleKeyDown = async (e: React.KeyboardEvent<HTMLInputElement>) => {

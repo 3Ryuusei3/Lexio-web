@@ -23,13 +23,69 @@ export const QUALITY_BONUS: [number, number][] = [
 export const THRESHOLD_POINTS = 100;
 export const ERA_POINTS = 50;
 
-/** The streak grows with every level passed: more the better it went */
-export const RACHA_STEP_GOAL = 0.05;
-export const RACHA_STEP_GOOD = 0.1;
-export const RACHA_STEP_PERFECT = 0.25;
-/** A round at this % of the board or more is a good one */
-export const RACHA_GOOD_PCT = 80;
-export const RACHA_MAX = 2;
+/**
+ * RACHA: levels in a row reaching the goal on time, with 40 % of the round's
+ * clock still left (the mark on the clock). On time +1, perfect +2, the long
+ * word of a threshold +1 more; late −1; a life spent, back to 0. The
+ * multiplier goes by steps (RACHA_TIERS).
+ */
+/** % of the round's time still left when the goal is reached: on time
+ *  (calibrated with scripts/sim-arcade.ts: an expert ends at ×2, a good
+ *  player gets there one game in ten) */
+export const ON_TIME_PCT = 40;
+export const STREAK_ON_TIME = 1;
+export const STREAK_PERFECT = 2;
+export const STREAK_LONG_WORD = 1;
+export const STREAK_LATE = -1;
+/** [levels in a row, multiplier], highest first */
+export const RACHA_TIERS: [number, number][] = [
+  [9, 2],
+  [6, 1.5],
+  [3, 1.25],
+];
+export const RACHA_MAX = RACHA_TIERS[0][1];
+
+/** The streak's multiplier */
+export const rachaMultiplier = (streak: number) =>
+  RACHA_TIERS.find(([n]) => streak >= n)?.[1] ?? 1;
+
+/** The next step up (null: at the top) */
+export const nextRachaTier = (streak: number): [number, number] | null =>
+  [...RACHA_TIERS].reverse().find(([n]) => n > streak) ?? null;
+
+export interface StreakRound {
+  passed: boolean;
+  /** Goal reached with ON_TIME_PCT of the time left or more */
+  onTime: boolean;
+  isPerfect: boolean;
+  /** A life was spent (back to 0) */
+  lifeUsed: boolean;
+  /** The threshold's long word was found */
+  longWord: boolean;
+}
+
+/** Why the streak moved (the screens say it) */
+export type StreakWhy = "perfect" | "onTime" | "late" | "life" | "kept" | "frozen";
+
+/**
+ * The streak after a round. Not passed without a life spent (the RED, the
+ * game's end): as it was. The era's rules: RACHA CONGELADA keeps it (only a
+ * life still takes it to 0), VIENTO A FAVOR doubles what it gains.
+ */
+export function nextStreak(
+  streak: number,
+  r: StreakRound,
+  fx: { rachaFrozen?: boolean; rachaStepFactor?: number } = {},
+): { streak: number; why: StreakWhy } {
+  if (r.lifeUsed) return { streak: 0, why: "life" };
+  if (!r.passed) return { streak, why: "kept" };
+  if (fx.rachaFrozen) return { streak, why: "frozen" };
+  const step = r.isPerfect ? STREAK_PERFECT : r.onTime ? STREAK_ON_TIME : 0;
+  const up = step * (fx.rachaStepFactor ?? 1) + (r.longWord ? STREAK_LONG_WORD : 0);
+  const why: StreakWhy = r.isPerfect ? "perfect" : r.onTime ? "onTime" : "late";
+  if (up > 0) return { streak: streak + up, why };
+  return { streak: Math.max(0, streak + STREAK_LATE), why };
+}
 
 export const qualityBonus = (pct: number) =>
   QUALITY_BONUS.find(([min]) => pct >= min)?.[1] ?? 0;
@@ -92,26 +148,6 @@ export function roundScore(r: RoundInput, racha: number): RoundScore {
 
 /** The streak after a passed round: +0,1 at 70 % or more, back to ×1 below
  *  it or when a life is spent */
-/** The step a passed round adds to the streak */
-export const rachaStep = (completionPct: number, isPerfect: boolean) =>
-  isPerfect ? RACHA_STEP_PERFECT : completionPct >= RACHA_GOOD_PCT ? RACHA_STEP_GOOD : RACHA_STEP_GOAL;
-
-/** After a round: a level passed adds its step (up to ×2; × stepFactor
- *  with VIENTO A FAVOR); a life spent takes it back to ×1 */
-export const nextRacha = (
-  racha: number,
-  completionPct: number,
-  lifeUsed = false,
-  isPerfect = false,
-  stepFactor = 1,
-) =>
-  lifeUsed
-    ? 1
-    : Math.min(
-        RACHA_MAX,
-        Math.round((racha + rachaStep(completionPct, isPerfect) * stepFactor) * 100) / 100,
-      );
-
 export const eraPoints = (era: number) => ERA_POINTS * era;
 
 /** ×1,0 · ×1,05 · ×1,3 (two decimals only when needed) */

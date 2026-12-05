@@ -11,6 +11,7 @@ import { useTranslation } from "react-i18next";
 import useFiestaStore from "../../store/useFiestaStore";
 import type { FiestaPlayer, PlayedGame } from "../../modes/fiesta/types";
 import { PlayerTile, PodiumBlocks, placeOf, playerColor, useMe } from "./parts";
+import FitText from "../../atoms/FitText";
 
 /** A number counting up to its value */
 export function CountUp({ to, from = 0, ms = 900 }: { to: number; from?: number; ms?: number }) {
@@ -60,7 +61,7 @@ function Highlights({ h }: { h: PlayedGame }) {
         <h3 className="babel-panel__label">{t(`fiesta.score.${key}`)}</h3>
         <span className="fiesta-score__hl-who">
           <PlayerTile player={x.p} />
-          <span className="fiesta-name">{x.p.name}</span>
+          <FitText className="fiesta-name">{x.p.name}</FitText>
         </span>
         <small>{value}</small>
       </section>
@@ -122,7 +123,7 @@ function Table({ h }: { h: PlayedGame }) {
             <span className="fiesta-score__place">{place}.º</span>
             <span className="fiesta-score__who">
               <PlayerTile player={p} />
-              <span className="fiesta-name">{p.name}</span>
+              <FitText className="fiesta-name">{p.name}</FitText>
             </span>
             <span className={`fiesta-score__won ${won ? "" : "is-zero"}`}>{won ? `+${won}` : "0"}</span>
             <b className="fiesta-score__total">
