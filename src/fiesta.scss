@@ -4933,3 +4933,142 @@ button.fiesta-fish.is-gold {
     font-size: 2rem;
   }
 }
+
+// ── Custom list: its four options and the games picker ─────────────────────
+// (four options: two rows of two when they don't fit in one)
+.segmented-tabs.fiesta-lists {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.fiesta-custom-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+}
+.modal .modal__content.fiesta-picker {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.75rem;
+  width: min(56rem, calc(100vw - 2rem));
+  max-width: none;
+  max-height: calc(100dvh - 2rem);
+  padding-top: 3rem;
+}
+.fiesta-picker .screen-ribbon {
+  position: absolute;
+  top: -1.5rem;
+  left: 50%;
+  translate: -50% 0;
+  margin: 0;
+  white-space: nowrap;
+}
+.fiesta-picker__lead {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.3;
+  text-align: center;
+  color: var(--clr-text-secondary);
+}
+.fiesta-picker__quick {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.fiesta-picker__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 0.25rem 0.25rem 0.5rem;
+}
+.fiesta-picker__kind {
+  margin: 0 0 0.5rem;
+  font-size: 0.875rem;
+  letter-spacing: 0.04em;
+  color: var(--clr-lose);
+}
+.fiesta-picker__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 0.625rem;
+}
+.modal .fiesta-picker__game {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 0.625rem;
+  padding: 0.625rem 0.75rem 0.625rem 0.625rem;
+  text-align: left;
+  color: var(--clr-cream) !important;
+  background: var(--clr-dark);
+  border: var(--ink-w) solid var(--clr-ink);
+  border-radius: 0.875rem;
+  box-shadow: 0 0.25rem 0 var(--clr-ink);
+  &:hover {
+    background: var(--clr-bg-primary-dim);
+  }
+  &.is-on {
+    background: #6e0a3c;
+    border-color: var(--clr-lose);
+  }
+}
+.fiesta-picker__check {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.625rem;
+  height: 1.625rem;
+  font-size: 1rem;
+  color: var(--clr-ink);
+  background: var(--clr-dark);
+  border: var(--ink-w) solid var(--clr-muted);
+  border-radius: 0.5rem;
+  .is-on > & {
+    background: var(--clr-lose);
+    border-color: var(--clr-ink);
+  }
+}
+.fiesta-picker__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1875rem;
+  min-width: 0;
+  b {
+    font-weight: 400;
+    font-size: 1.0625rem;
+    line-height: 1.05;
+  }
+  small {
+    font-size: 0.75rem;
+    line-height: 1.2;
+    color: var(--clr-text-secondary);
+  }
+  i {
+    font-style: normal;
+    font-size: 0.6875rem;
+    color: var(--clr-muted);
+  }
+}
+.fiesta-picker__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 0.25rem;
+}
+.fiesta-picker__count {
+  font-size: 1rem;
+  color: var(--clr-cream);
+  &.is-short {
+    color: var(--clr-lose);
+  }
+}
+.mobile .fiesta-picker__grid {
+  grid-template-columns: 1fr;
+}

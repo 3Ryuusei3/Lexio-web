@@ -234,6 +234,7 @@ export default function GameLobby() {
       ) : (
         <button
           onClick={handleAdvance}
+          data-key-next
           disabled={!canAdvance || isAdvancing}
           className={!canAdvance || isAdvancing ? "btn button-disabled" : "btn"}
         >
@@ -261,7 +262,6 @@ export default function GameLobby() {
       <div
         ref={containerRef}
         className="game__container game__container--lobby f-jc-c"
-        onKeyDown={(e) => e.key === "Enter" && handleAdvance()}
         tabIndex={0}
         role="button"
         aria-label="Avanzar al siguiente nivel"

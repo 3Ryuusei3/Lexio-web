@@ -231,7 +231,12 @@ export function ArcadeRetosPanel() {
   const active = activeMechanics(mechanics);
   const fresh = newMechanicAt(level, order);
   return (
-    <BabelPanel tone="cyan" label={t("arcade.retosTitle", { level })} className="arcade-retos-panel">
+    <BabelPanel
+      tone="cyan"
+      label={t("arcade.retosTitle", { level })}
+      // (none: the panel shrinks to its line and the era's rules get the room)
+      className={`arcade-retos-panel ${active.length === 0 ? "is-empty" : ""}`}
+    >
       {active.length === 0 ? (
         <p className="babel-panel__empty">{t("arcade.retosNone")}</p>
       ) : (
@@ -308,7 +313,6 @@ export function ArcadeEraRulesPanel({ era }: { era: number }) {
           <EraRuleRow key={id} id={id} kind="bad" />
         ))}
       </ul>
-      {rules.bad.length === 0 && <p className="babel-panel__empty">{t("arcade.rulesNoBad")}</p>}
       {isInfiniteEra(era) && (
         <span className="babel-next-panel__tag">
           {t("arcade.rulesLevels", { from: levels[0], to: levels[levels.length - 1] })} ·{" "}

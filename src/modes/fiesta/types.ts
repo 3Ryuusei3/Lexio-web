@@ -6,8 +6,11 @@
  * (see ./room), so it must stay serializable.
  */
 
-/** Which games are played and how they score */
-export type FiestaList = "juntos" | "todos" | "mezcla";
+/** Which games are played and how they score (custom: the games the host
+ *  picked, each scoring its own way, like mezcla) */
+export type FiestaList = "juntos" | "todos" | "mezcla" | "custom";
+/** A custom list needs at least this many games */
+export const MIN_CUSTOM_GAMES = 3;
 /** How many games the party has (short and long, mixed) */
 export type FiestaCount = 5 | 10 | 15 | 20;
 export const FIESTA_COUNTS: FiestaCount[] = [5, 10, 15, 20];

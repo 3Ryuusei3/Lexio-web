@@ -108,7 +108,7 @@ export async function startFiesta(players: FiestaPlayer[]) {
   apply(
     startParty(
       useFiestaStore.getState(),
-      { list: s.list, count: s.count, players: inParty, played: readPlayed() },
+      { list: s.list, count: s.count, players: inParty, played: readPlayed(), picked: s.picked },
       ctx(),
     ),
   );

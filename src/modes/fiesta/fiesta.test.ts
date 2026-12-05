@@ -101,6 +101,14 @@ describe("plan", () => {
     expect(speedAt(20, 19)).toBe(4);
   });
 
+  it("a custom list only plays the games picked (and a short one plays as a mix)", () => {
+    const picked: FiestaGameId[] = ["existe", "patata", "pesca"];
+    const plan = buildPlan(10, "custom", seededRng(7), {}, picked);
+    expect(plan).toHaveLength(10);
+    expect(plan.every((g) => picked.includes(g))).toBe(true);
+    expect(gamesFor("custom", undefined, ["existe", "patata"])).toEqual(gamesFor("mezcla"));
+  });
+
   it("lists only play games that fit them", () => {
     expect(gamesFor("todos").every((g) => GAMES[g].teams.includes("todos"))).toBe(true);
     expect(gamesFor("juntos")).toContain("patata");

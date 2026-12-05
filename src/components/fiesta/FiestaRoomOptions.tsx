@@ -13,30 +13,58 @@ import useFiestaStore, { FIESTA_MAX_PLAYERS } from "../../store/useFiestaStore";
 import useGameStore from "../../store/useGameStore";
 import { useRoomRealtimeStore } from "../../realtime/roomRealtime";
 import { sanitizePlayerName } from "../../utils";
-import { FIESTA_COUNTS, type FiestaCount, type FiestaList } from "../../modes/fiesta/types";
+import { FIESTA_COUNTS, MIN_CUSTOM_GAMES, type FiestaCount, type FiestaList } from "../../modes/fiesta/types";
 import { LONG_GAMES, SHORT_GAMES } from "../../modes/fiesta/registry";
+import FiestaGamePicker from "./FiestaGamePicker";
 
-const LISTS: FiestaList[] = ["juntos", "todos", "mezcla"];
+const LISTS: FiestaList[] = ["juntos", "todos", "mezcla", "custom"];
 /** About how long a game takes, roulette and rules included (minutes) */
 const MIN_PER_GAME = 1.4;
 
 export default function FiestaOptions({ className = "" }: { className?: string }) {
   const { t } = useTranslation();
   const list = useFiestaStore((s) => s.list);
+  const picked = useFiestaStore((s) => s.picked);
   const count = useFiestaStore((s) => s.count);
   const maxPlayers = useFiestaStore((s) => s.maxPlayers);
   const setOptions = useFiestaStore((s) => s.setOptions);
+  // Custom: its picker (opens by itself when there aren't enough games yet)
+  const [picking, setPicking] = useState(false);
+  const pickList = (key: FiestaList) => {
+    if (key === "custom" && picked.length < MIN_CUSTOM_GAMES) setPicking(true);
+    else setOptions({ list: key });
+  };
   return (
     <div className={`fiesta-settings ${className}`}>
       <section className="babel-panel babel-panel--pink">
         <h2 className="babel-panel__label">{t("fiesta.room.list")}</h2>
         <SegmentedTabs
+          className="fiesta-lists"
           tabs={LISTS.map((key) => ({ key, label: t(`fiesta.room.lists.${key}`) }))}
           active={list}
-          onChange={(key) => setOptions({ list: key })}
+          onChange={pickList}
         />
-        <small>{t(`fiesta.room.listHint.${list}`)}</small>
+        {list === "custom" ? (
+          <div className="fiesta-custom-row">
+            <small>{t("fiesta.room.picker.count", { n: picked.length })}</small>
+            <button type="button" className="btn btn--xs btn--ghost" onClick={() => setPicking(true)}>
+              {t("fiesta.room.picker.change")}
+            </button>
+          </div>
+        ) : (
+          <small>{t(`fiesta.room.listHint.${list}`)}</small>
+        )}
       </section>
+      {picking && (
+        <FiestaGamePicker
+          initial={picked}
+          onCancel={() => setPicking(false)}
+          onDone={(games) => {
+            setOptions({ list: "custom", picked: games });
+            setPicking(false);
+          }}
+        />
+      )}
       <section className="babel-panel babel-panel--pink">
         <h2 className="babel-panel__label">{t("fiesta.room.count")}</h2>
         <SegmentedTabs
@@ -95,6 +123,7 @@ function GearIcon() {
 export function FiestaRoomSettings() {
   const { t } = useTranslation();
   const list = useFiestaStore((s) => s.list);
+  const picked = useFiestaStore((s) => s.picked);
   const count = useFiestaStore((s) => s.count);
   const maxPlayers = useFiestaStore((s) => s.maxPlayers);
   const joined = useRoomRealtimeStore((s) => s.players.filter((p) => p.role !== "host").length);
@@ -104,7 +133,10 @@ export function FiestaRoomSettings() {
     <>
       <div className="fiesta-room-summary">
         {roomName && <span className="fiesta-tag fiesta-tag--hot">{roomName}</span>}
-        <span className="fiesta-tag fiesta-tag--pink">{t(`fiesta.room.lists.${list}`)}</span>
+        <span className="fiesta-tag fiesta-tag--pink">
+          {t(`fiesta.room.lists.${list}`)}
+          {list === "custom" && ` · ${picked.length}`}
+        </span>
         <span className="fiesta-tag">{t("fiesta.room.games", { n: count })}</span>
         <span className={`fiesta-tag ${joined > maxPlayers ? "fiesta-tag--pink" : ""}`}>
           {t("fiesta.room.players", { n: joined, total: maxPlayers })}

@@ -1487,7 +1487,6 @@
     "rulesInfinite": "NEW ONES EVERY ERA",
     "ruleGood": "FOR YOU",
     "ruleBad": "AGAINST YOU",
-    "rulesNoBad": "THE WARM-UP BRINGS NOTHING AGAINST YOU",
     "netTitle": "THE NET CATCHES YOU!",
     "netText": "LEVEL {{level}} WASN'T CLEARED, BUT THIS ERA'S NET GIVES YOU ANOTHER GO: THE LEVEL IS PLAYED AGAIN WITH ANOTHER BOARD.",
     "netKeep": "NO LIFE SPENT, AND THE STREAK STAYS AS IT WAS",
@@ -1495,7 +1494,7 @@
     "rules": {
       "quickHints": {
         "name": "QUICK HINTS",
-        "desc": "YOU START WITH 4 HINT LETTERS, THEN ONE MORE EVERY 10 S WITHOUT A WORD (UP TO 5)"
+        "desc": "4 HINT LETTERS, ONE MORE EVERY 10 S"
       },
       "longCombo": {
         "name": "LONG COMBO",
@@ -1503,47 +1502,47 @@
       },
       "goldTile": {
         "name": "GOLD TILE",
-        "desc": "WORDS WITH THE X TILE ARE WORTH DOUBLE"
+        "desc": "WORDS WITH THE X ARE WORTH DOUBLE"
       },
       "lowAim": {
         "name": "LOW AIM",
-        "desc": "THE GOAL ASKS FOR 5 POINTS LESS (FROM 40 % TO 35 %, FOR EXAMPLE)"
+        "desc": "THE GOAL DROPS 5 POINTS"
       },
       "safetyNet": {
         "name": "SAFETY NET",
-        "desc": "FAIL A LEVEL AND YOU REPEAT IT WITHOUT SPENDING A LIFE OR YOUR STREAK (ONCE PER ERA)"
+        "desc": "FAIL A LEVEL, REPEAT IT FREE (ONCE)"
       },
       "secondFill": {
         "name": "SECOND CHARGE",
-        "desc": "THE LEXIO BAR CAN FILL TWICE PER LEVEL"
+        "desc": "THE LEXIO BAR FILLS TWICE"
       },
       "longLexio": {
         "name": "LONG LEXIO",
-        "desc": "LEXIO MODE LASTS TWICE AS LONG: 20 S"
+        "desc": "LEXIO MODE LASTS 20 S"
       },
       "perfectBonus": {
         "name": "PERFECT PRIZE",
-        "desc": "EVERY PERFECT ROUND ADDS 3 S TO THE CLOCK"
+        "desc": "EVERY PERFECT ROUND ADDS 3 S"
       },
       "spyglass": {
         "name": "SPYGLASS",
-        "desc": "YOU SEE THE FIRST AND LAST LETTERS OF THE LONGEST WORD"
+        "desc": "SEE THE LONGEST WORD'S 1ST AND LAST"
       },
       "longWords": {
         "name": "LONG ONES",
-        "desc": "EVERY WORD OF 7 LETTERS OR MORE GIVES 2 S"
+        "desc": "WORDS OF 7+ LETTERS: +2 S"
       },
       "spareTime": {
         "name": "GENEROUS CLOCK",
-        "desc": "8 S MORE IN EVERY LEVEL OF THE ERA"
+        "desc": "8 S MORE ON EVERY LEVEL"
       },
       "tailwind": {
         "name": "TAILWIND",
-        "desc": "EVERY LEVEL ON TIME ADDS 2 TO THE STREAK, INSTEAD OF 1"
+        "desc": "ON TIME ADDS 2 TO THE STREAK"
       },
       "noHints": {
         "name": "NO HINTS",
-        "desc": "NO HINT LETTERS BY THEMSELVES: ONLY LEXIO MODE'S"
+        "desc": "HINTS ONLY IN LEXIO MODE"
       },
       "heavyBar": {
         "name": "HEAVY BAR",
@@ -1551,35 +1550,35 @@
       },
       "frozenRacha": {
         "name": "FROZEN STREAK",
-        "desc": "THE STREAK DOESN'T GROW THIS ERA"
+        "desc": "THE STREAK WON'T GROW THIS ERA"
       },
       "greedyClock": {
         "name": "GREEDY CLOCK",
-        "desc": "EVERY ROUND THAT ISN'T PERFECT TAKES 1 S MORE"
+        "desc": "EACH NON-PERFECT ROUND: −1 S MORE"
       },
       "glass": {
         "name": "GLASS",
-        "desc": "EVERY WRONG WORD TAKES 1 S"
+        "desc": "EVERY WRONG WORD: −1 S"
       },
       "shortCombo": {
         "name": "SHORT COMBO",
-        "desc": "ONLY 3 S TO CHAIN WORDS, INSTEAD OF 5"
+        "desc": "ONLY 3 S TO CHAIN WORDS"
       },
       "nervousShuffle": {
         "name": "JITTERY SHUFFLE",
-        "desc": "THE LETTERS SHUFFLE EVERY 5 S"
+        "desc": "LETTERS SHUFFLE EVERY 5 S"
       },
       "stubborn": {
         "name": "STUBBORN CHALLENGES",
-        "desc": "CHALLENGE LETTERS ARE NEVER REVEALED: NO HALFWAY SOUND"
+        "desc": "CHALLENGES ARE NEVER REVEALED"
       },
       "highThreshold": {
         "name": "HIGH THRESHOLD",
-        "desc": "THE THRESHOLD ASKS FOR 12 MORE GOAL POINTS, INSTEAD OF 6"
+        "desc": "THE THRESHOLD ASKS 12 MORE, NOT 6"
       },
       "noTip": {
         "name": "NO TIP",
-        "desc": "TIME LEFT DOESN'T GIVE SPEED POINTS"
+        "desc": "TIME LEFT DOESN'T SCORE"
       }
     },
     "onTime": "ON TIME! STREAK +1",
@@ -1988,12 +1987,14 @@
       "lists": {
         "juntos": "TOGETHER",
         "todos": "EVERYONE FOR THEMSELVES",
-        "mezcla": "MIX"
+        "mezcla": "MIX",
+        "custom": "CUSTOM"
       },
       "listHint": {
         "juntos": "ALL AS A TEAM, WITH ONE GROUP SCORE",
         "todos": "EACH ONE SCORES THEIR OWN POINTS",
-        "mezcla": "TEAM GAMES AND EVERYONE FOR THEMSELVES"
+        "mezcla": "TEAM GAMES AND EVERYONE FOR THEMSELVES",
+        "custom": "YOU PICK THE GAMES"
       },
       "count": "NUMBER OF GAMES",
       "countHint": "≈{{n}} MIN · SHORT AND LONG, MIXED",
@@ -2005,7 +2006,23 @@
       "groupPlaceholder": "OPTIONAL",
       "size": "ROOM SIZE",
       "sizeHint": "UP TO {{n}} PLAYERS",
-      "players": "{{n}} / {{total}} PLAYERS"
+      "players": "{{n}} / {{total}} PLAYERS",
+      "picker": {
+        "title": "PICK THE GAMES",
+        "lead": "TICK THE ONES YOU WANT TO PLAY, AT LEAST {{n}}. SHORT AND LONG ONES TAKE TURNS; PICK FEW AND THEY REPEAT.",
+        "all": "ALL",
+        "none": "NONE",
+        "shorts": "SHORT · 5 QUICK ROUNDS",
+        "longs": "LONG · A BOARD ON THE TV",
+        "count": "{{n}} GAMES PICKED",
+        "min": "PICK AT LEAST {{n}}",
+        "change": "CHANGE",
+        "team": {
+          "juntos": "AS A TEAM",
+          "todos": "EACH ON THEIR OWN",
+          "both": "TEAM OR EACH ON THEIR OWN"
+        }
+      }
     },
     "tv": {
       "gameOf": "GAME {{n}} / {{total}}",

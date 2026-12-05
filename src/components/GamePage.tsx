@@ -59,6 +59,7 @@ import {
 import { requestExit } from "../utils/leaveToHome";
 import { fontsReady } from "../utils/fontsReady";
 import { markArrivedByLink } from "../utils/howtoSeen";
+import useLobbyKeys from "../hooks/useLobbyKeys";
 
 /** The home's logo intro already played (once per session) */
 let homeIntroShown = false;
@@ -165,6 +166,9 @@ const GamePage = () => {
   const rtRoundId = useRoomRealtimeStore((s) => s.round?.id ?? 0);
   // En multi, cada ronda monta un GameScreen nuevo aunque se salte el lobby
   const gameScreenKey = players === "multi" ? `round-${rtRoundId}` : "single";
+
+  // Desktop, between rounds: Enter / ← → move through the screens
+  useLobbyKeys(["lobby", "choice", "floor", "next", "shop", "event", "life"].includes(mode) && !fiestaScreen);
 
   const roomId = searchParams.get("id");
   // Opens the room of the address only when the address changes to it (a

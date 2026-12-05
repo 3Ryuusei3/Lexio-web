@@ -88,10 +88,18 @@ function withRound(s: S, game: FiestaGameId, ctx: EngineCtx): S | null {
 
 export function startParty(
   s: S,
-  opts: { list: FiestaList; count: FiestaCount; players: FiestaPlayer[]; played?: PlayedCounts },
+  opts: {
+    list: FiestaList;
+    count: FiestaCount;
+    players: FiestaPlayer[];
+    played?: PlayedCounts;
+    /** custom: the games picked */
+    picked?: FiestaGameId[];
+  },
   ctx: EngineCtx,
 ): S {
-  const plan = buildPlan(opts.count, opts.list, ctx.rng, opts.played);
+  const picked = opts.picked ?? [];
+  const plan = buildPlan(opts.count, opts.list, ctx.rng, opts.played, picked);
   const scores: Record<number, number> = {};
   const stats: Record<number, FiestaStats> = {};
   const streaks: Record<number, number> = {};
@@ -104,6 +112,7 @@ export function startParty(
     ...s,
     list: opts.list,
     count: opts.count,
+    picked,
     plan,
     players: opts.players,
     captain: opts.players[0]?.id ?? null,
@@ -137,7 +146,7 @@ export function goToGame(s: S, index: number, ctx: EngineCtx): S {
     mod: null,
     speed: speedAt(s.plan.length, index),
     faster: startsFaster(s.plan.length, index),
-    roulette: { options: gamesFor(s.list), pick: s.plan[index], picker, stopped: false, ...(choices ? { choices } : {}) },
+    roulette: { options: gamesFor(s.list, undefined, s.picked), pick: s.plan[index], picker, stopped: false, ...(choices ? { choices } : {}) },
   });
 }
 
@@ -153,7 +162,7 @@ function choicesFor(s: S, index: number, picker: number | null, rng: Rng): Fiest
   // Nobody ahead of them: nothing to make up
   if (top <= 0 || (s.scores[picker] ?? 0) >= top) return undefined;
   const planned = s.plan[index];
-  const others = gamesFor(s.list, GAMES[planned].kind).filter((g) => g !== planned && g !== s.plan[index - 1]);
+  const others = gamesFor(s.list, GAMES[planned].kind, s.picked).filter((g) => g !== planned && g !== s.plan[index - 1]);
   if (!others.length) return undefined;
   return [planned, pick(others, rng)];
 }

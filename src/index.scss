@@ -11441,6 +11441,11 @@ html:has(.room-mode--infinite) {
 .babel-screen .arcade-era-strip {
   margin-bottom: 0.25rem;
 }
+// Desktop: some air above and below the era's levels (it sat tight between
+// the ribbon and the panels)
+html:not(.mobile) .babel-screen .arcade-era-strip {
+  margin-block: 0.875rem 1.125rem;
+}
 .arcade-level.is-goal .babel-dots > span.is-done {
   background: var(--clr-ink);
 }
@@ -12437,6 +12442,28 @@ html:not(.mobile) .round-timer__toast {
   > .arcade-rules-panel {
     flex: 0 1 auto;
     max-height: 55%;
+  }
+  // No challenges this level: that panel is just its line, and the era's
+  // rules take the room, a size bigger
+  > .arcade-retos-panel.is-empty {
+    flex: 0 0 auto;
+    min-height: 0;
+  }
+  > .arcade-retos-panel.is-empty ~ .arcade-rules-panel {
+    flex: 1 1 auto;
+    max-height: none;
+    justify-content: center;
+
+    .arcade-reto__text strong {
+      font-size: 1.125rem;
+    }
+    .arcade-reto__text small {
+      font-size: 0.875rem;
+    }
+    .arcade-rule__tile {
+      width: 1.875rem;
+      height: 1.875rem;
+    }
   }
   .arcade-retos {
     min-height: 0;

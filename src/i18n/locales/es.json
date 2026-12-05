@@ -1472,7 +1472,6 @@
     "rulesInfinite": "CADA ERA, OTRAS",
     "ruleGood": "A FAVOR",
     "ruleBad": "EN CONTRA",
-    "rulesNoBad": "EL CALENTAMIENTO NO TRAE NADA EN CONTRA",
     "netTitle": "¡LA RED TE SALVA!",
     "netText": "EL NIVEL {{level}} NO SE HA SUPERADO, PERO LA RED DE ESTA ERA TE DA OTRA OPORTUNIDAD: SE REPITE EL NIVEL CON OTRO TABLERO.",
     "netKeep": "NO GASTAS VIDA Y LA RACHA SE QUEDA COMO ESTABA",
@@ -1480,59 +1479,59 @@
     "rules": {
       "quickHints": {
         "name": "PISTAS RÁPIDAS",
-        "desc": "EMPIEZAS CON 4 LETRAS DE PISTA Y LUEGO SALE OTRA CADA 10 S SIN ACERTAR (HASTA 5)"
+        "desc": "4 LETRAS DE PISTA Y OTRA CADA 10 S"
       },
       "longCombo": {
         "name": "COMBO LARGO",
-        "desc": "8 S PARA ENCADENAR PALABRAS, EN VEZ DE 5"
+        "desc": "8 S PARA ENCADENAR, EN VEZ DE 5"
       },
       "goldTile": {
         "name": "FICHA DE ORO",
-        "desc": "LAS PALABRAS CON LA FICHA X VALEN EL DOBLE"
+        "desc": "LAS PALABRAS CON LA X VALEN EL DOBLE"
       },
       "lowAim": {
         "name": "MIRA BAJA",
-        "desc": "EL OBJETIVO PIDE 5 PUNTOS MENOS (DEL 40 % AL 35 %, POR EJEMPLO)"
+        "desc": "EL OBJETIVO BAJA 5 PUNTOS"
       },
       "safetyNet": {
         "name": "RED",
-        "desc": "SI FALLAS UN NIVEL, LO REPITES SIN GASTAR VIDA NI RACHA (UNA VEZ POR ERA)"
+        "desc": "SI FALLAS, REPITES GRATIS (UNA VEZ)"
       },
       "secondFill": {
         "name": "SEGUNDA CARGA",
-        "desc": "LA BARRA LEXIO SE PUEDE LLENAR 2 VECES POR NIVEL"
+        "desc": "LA BARRA LEXIO SE LLENA 2 VECES"
       },
       "longLexio": {
         "name": "LEXIO LARGO",
-        "desc": "EL MODO LEXIO DURA EL DOBLE: 20 S"
+        "desc": "EL MODO LEXIO DURA 20 S"
       },
       "perfectBonus": {
         "name": "PERFECTO PREMIADO",
-        "desc": "CADA RONDA PERFECTA SUMA 3 S AL RELOJ"
+        "desc": "CADA RONDA PERFECTA SUMA 3 S"
       },
       "spyglass": {
         "name": "CATALEJO",
-        "desc": "VES LA PRIMERA Y LA ÚLTIMA LETRA DE LA PALABRA MÁS LARGA"
+        "desc": "VES LA 1ª Y LA ÚLTIMA DE LA MÁS LARGA"
       },
       "longWords": {
         "name": "LARGUITAS",
-        "desc": "CADA PALABRA DE 7 LETRAS O MÁS DA 2 S"
+        "desc": "PALABRAS DE 7 O MÁS: +2 S"
       },
       "spareTime": {
         "name": "RELOJ GENEROSO",
-        "desc": "8 S MÁS EN CADA NIVEL DE LA ERA"
+        "desc": "8 S MÁS EN CADA NIVEL"
       },
       "tailwind": {
         "name": "VIENTO A FAVOR",
-        "desc": "CADA NIVEL A TIEMPO SUMA 2 A LA RACHA, EN VEZ DE 1"
+        "desc": "LLEGAR A TIEMPO SUMA 2 A LA RACHA"
       },
       "noHints": {
         "name": "SIN PISTAS",
-        "desc": "NO SALEN LETRAS DE PISTA SOLAS: SOLO LAS DEL MODO LEXIO"
+        "desc": "SOLO HAY PISTAS EN EL MODO LEXIO"
       },
       "heavyBar": {
         "name": "BARRA PESADA",
-        "desc": "LA BARRA LEXIO ES UN 50 % MÁS GRANDE"
+        "desc": "LA BARRA LEXIO ES UN 50 % MAYOR"
       },
       "frozenRacha": {
         "name": "RACHA CONGELADA",
@@ -1540,15 +1539,15 @@
       },
       "greedyClock": {
         "name": "RELOJ VORAZ",
-        "desc": "CADA RONDA NO PERFECTA QUITA 1 S MÁS"
+        "desc": "CADA RONDA NO PERFECTA: −1 S MÁS"
       },
       "glass": {
         "name": "CRISTAL",
-        "desc": "CADA PALABRA QUE NO VALE QUITA 1 S"
+        "desc": "CADA PALABRA QUE NO VALE: −1 S"
       },
       "shortCombo": {
         "name": "COMBO CORTO",
-        "desc": "SOLO 3 S PARA ENCADENAR PALABRAS, EN VEZ DE 5"
+        "desc": "SOLO 3 S PARA ENCADENAR"
       },
       "nervousShuffle": {
         "name": "BARAJADO NERVIOSO",
@@ -1556,15 +1555,15 @@
       },
       "stubborn": {
         "name": "RETOS TERCOS",
-        "desc": "LAS LETRAS DE LOS RETOS NO SE DESTAPAN NUNCA: NO HAY AVISO"
+        "desc": "LOS RETOS NO SE DESTAPAN NUNCA"
       },
       "highThreshold": {
         "name": "UMBRAL ALTO",
-        "desc": "EL UMBRAL PIDE 12 PUNTOS MÁS DE OBJETIVO, EN VEZ DE 6"
+        "desc": "EL UMBRAL PIDE 12 PUNTOS MÁS, NO 6"
       },
       "noTip": {
         "name": "SIN PROPINA",
-        "desc": "EL TIEMPO QUE SOBRA NO DA PUNTOS DE RAPIDEZ"
+        "desc": "EL TIEMPO QUE SOBRA NO PUNTÚA"
       }
     },
     "onTime": "¡A TIEMPO! RACHA +1",
@@ -1973,12 +1972,14 @@
       "lists": {
         "juntos": "JUNTOS",
         "todos": "TODOS CONTRA TODOS",
-        "mezcla": "MEZCLA"
+        "mezcla": "MEZCLA",
+        "custom": "PERSONALIZADA"
       },
       "listHint": {
         "juntos": "TODOS EN EQUIPO, CON UNA PUNTUACIÓN DE GRUPO",
         "todos": "CADA UNO SUMA SUS PUNTOS",
-        "mezcla": "JUEGOS EN EQUIPO Y CADA UNO A LO SUYO"
+        "mezcla": "JUEGOS EN EQUIPO Y CADA UNO A LO SUYO",
+        "custom": "TÚ ELIGES LOS JUEGOS"
       },
       "count": "NÚMERO DE JUEGOS",
       "countHint": "≈{{n}} MIN · CORTOS Y LARGOS MEZCLADOS",
@@ -1990,7 +1991,23 @@
       "groupPlaceholder": "OPCIONAL",
       "size": "TAMAÑO DE LA SALA",
       "sizeHint": "HASTA {{n}} JUGADORES",
-      "players": "{{n}} / {{total}} JUGADORES"
+      "players": "{{n}} / {{total}} JUGADORES",
+      "picker": {
+        "title": "ELIGE LOS JUEGOS",
+        "lead": "MARCA LOS QUE QUIERAS JUGAR, AL MENOS {{n}}. CORTOS Y LARGOS SE VAN TURNANDO; SI ELIGES POCOS, SE REPITEN.",
+        "all": "TODOS",
+        "none": "NINGUNO",
+        "shorts": "CORTOS · 5 RONDAS RÁPIDAS",
+        "longs": "LARGOS · UN TABLERO EN LA TELE",
+        "count": "{{n}} JUEGOS ELEGIDOS",
+        "min": "ELIGE AL MENOS {{n}}",
+        "change": "CAMBIAR",
+        "team": {
+          "juntos": "EN EQUIPO",
+          "todos": "CADA UNO A LO SUYO",
+          "both": "EN EQUIPO O CADA UNO"
+        }
+      }
     },
     "tv": {
       "gameOf": "JUEGO {{n}} / {{total}}",

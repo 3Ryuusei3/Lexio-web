@@ -1,0 +1,98 @@
+/**
+ * FIESTA, custom list: pick the games to play (at least MIN_CUSTOM_GAMES).
+ * Every game with a line of what it is, whether it's short or long and how
+ * it scores. Short and long ones still take turns in the party.
+ */
+import { useState } from "react";
+import { createPortal } from "react-dom";
+import { useTranslation } from "react-i18next";
+
+import closeIcon from "../../assets/close.svg";
+import { GAMES, LONG_GAMES, SHORT_GAMES } from "../../modes/fiesta/registry";
+import { MIN_CUSTOM_GAMES, type FiestaGameId } from "../../modes/fiesta/types";
+
+export default function FiestaGamePicker({
+  initial,
+  onDone,
+  onCancel,
+}: {
+  initial: FiestaGameId[];
+  onDone: (picked: FiestaGameId[]) => void;
+  onCancel: () => void;
+}) {
+  const { t } = useTranslation();
+  const [picked, setPicked] = useState<FiestaGameId[]>(initial);
+  const enough = picked.length >= MIN_CUSTOM_GAMES;
+  const toggle = (id: FiestaGameId) =>
+    setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
+  const all = [...SHORT_GAMES, ...LONG_GAMES];
+
+  const group = (label: string, ids: FiestaGameId[]) => (
+    <section className="fiesta-picker__group">
+      <h3 className="fiesta-picker__kind">{label}</h3>
+      <div className="fiesta-picker__grid">
+        {ids.map((id) => {
+          const on = picked.includes(id);
+          const team = GAMES[id].teams.length > 1 ? "both" : GAMES[id].teams[0];
+          return (
+            <button
+              key={id}
+              type="button"
+              className={`fiesta-picker__game ${on ? "is-on" : ""}`}
+              aria-pressed={on}
+              onClick={() => toggle(id)}
+            >
+              <span className="fiesta-picker__check" aria-hidden="true">
+                {on ? "✓" : ""}
+              </span>
+              <span className="fiesta-picker__body">
+                <b>{t(`fiesta.games.${id}.name`)}</b>
+                <small>{t(`fiesta.games.${id}.hint`)}</small>
+                <i>{t(`fiesta.room.picker.team.${team}`)}</i>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+
+  return createPortal(
+    <div className="modal open" onClick={onCancel} role="presentation">
+      <div
+        className="modal__content fiesta-picker"
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-label={t("fiesta.room.picker.title")}
+      >
+        <button type="button" className="modal__close btn btn--lost btn--xs" onClick={onCancel} aria-label={t("common.close")}>
+          <img src={closeIcon} alt="" width={16} height={16} />
+        </button>
+        <h2 className="screen-ribbon screen-ribbon--pink">{t("fiesta.room.picker.title")}</h2>
+        <p className="fiesta-picker__lead">{t("fiesta.room.picker.lead", { n: MIN_CUSTOM_GAMES })}</p>
+        <div className="fiesta-picker__quick">
+          <button type="button" className="btn btn--xs btn--ghost" onClick={() => setPicked(all)}>
+            {t("fiesta.room.picker.all")}
+          </button>
+          <button type="button" className="btn btn--xs btn--ghost" onClick={() => setPicked([])}>
+            {t("fiesta.room.picker.none")}
+          </button>
+        </div>
+        <div className="fiesta-picker__scroll">
+          {group(t("fiesta.room.picker.shorts"), SHORT_GAMES)}
+          {group(t("fiesta.room.picker.longs"), LONG_GAMES)}
+        </div>
+        <div className="fiesta-picker__foot">
+          <span className={`fiesta-picker__count ${enough ? "" : "is-short"}`}>
+            {t("fiesta.room.picker.count", { n: picked.length })}
+          </span>
+          <button type="button" className="btn btn--lose" disabled={!enough} onClick={() => onDone(picked)}>
+            {enough ? t("fiesta.room.done") : t("fiesta.room.picker.min", { n: MIN_CUSTOM_GAMES })}
+          </button>
+        </div>
+      </div>
+    </div>,
+    document.body,
+  );
+}

@@ -3,22 +3,28 @@
  * first, to warm up). The roulette shows each one before it starts.
  */
 import { GAMES, LONG_GAMES, SHORT_GAMES } from "./registry";
-import type { FiestaGameId, FiestaList, FiestaTeam } from "./types";
+import { MIN_CUSTOM_GAMES, type FiestaGameId, type FiestaList, type FiestaTeam } from "./types";
 import { shuffle, type Rng } from "./words";
 
 /** Quickest speed (the games get faster as the party goes on) */
 export const MAX_SPEED = 4;
 
-/** Games a list can play */
-export function gamesFor(list: FiestaList, kind?: "short" | "long"): FiestaGameId[] {
+/** A custom list with too few games plays as a mix (it shouldn't happen:
+ *  the picker asks for at least MIN_CUSTOM_GAMES) */
+export const usableCustom = (list: FiestaList, picked: FiestaGameId[] = []) =>
+  list === "custom" && picked.filter((id) => id in GAMES).length >= MIN_CUSTOM_GAMES;
+
+/** Games a list can play (custom: the ones picked) */
+export function gamesFor(list: FiestaList, kind?: "short" | "long", picked: FiestaGameId[] = []): FiestaGameId[] {
   const ids = kind === "short" ? SHORT_GAMES : kind === "long" ? LONG_GAMES : [...SHORT_GAMES, ...LONG_GAMES];
+  if (list === "custom") return usableCustom(list, picked) ? ids.filter((id) => picked.includes(id)) : ids;
   if (list === "mezcla") return ids;
   return ids.filter((id) => GAMES[id].teams.includes(list));
 }
 
 /** How a game scores in this party */
 export function teamFor(game: FiestaGameId, list: FiestaList): FiestaTeam {
-  if (list === "mezcla") return GAMES[game].defaultTeam;
+  if (list === "mezcla" || list === "custom") return GAMES[game].defaultTeam;
   return GAMES[game].teams.includes(list) ? list : GAMES[game].defaultTeam;
 }
 
@@ -52,9 +58,10 @@ export function buildPlan(
   list: FiestaList,
   rng: Rng,
   played: PlayedCounts = {},
+  picked: FiestaGameId[] = [],
 ): FiestaGameId[] {
-  const shorts = bag(gamesFor(list, "short"), rng, played);
-  const longs = bag(gamesFor(list, "long"), rng, played);
+  const shorts = bag(gamesFor(list, "short", picked), rng, played);
+  const longs = bag(gamesFor(list, "long", picked), rng, played);
   const plan: FiestaGameId[] = [];
   for (let i = 0; i < count; i++) {
     const game = (i % 2 === 0 ? shorts() : longs()) ?? shorts() ?? longs();

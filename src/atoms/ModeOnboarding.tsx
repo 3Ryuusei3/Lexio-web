@@ -118,7 +118,10 @@ export default function ModeOnboarding({ mode, isOpen, onClose, intro = false }:
         return;
       }
       // (desktop: the steps are a column, so ↑ ↓; ← → work too)
-      if (e.key === "ArrowDown" || e.key === "ArrowRight") {
+      if (e.key === "Enter" && (e.target as HTMLElement | null)?.tagName !== "BUTTON") {
+        e.preventDefault();
+        next();
+      } else if (e.key === "ArrowDown" || e.key === "ArrowRight") {
         e.preventDefault();
         next();
       } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
