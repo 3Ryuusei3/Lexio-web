@@ -1683,6 +1683,37 @@
     },
   });
 
+  // ---------- SÚPER LEXIO: a third layer and its stinger ----------
+  Object.assign(caramelo, {
+    playSuper() { // SÚPER LEXIO on top of MODO LEXIO: a supersaw lead riding the chords, snare 16ths, a sub, crash every 2 bars
+      return songOf({
+        bpm: PLAY_BPM, chords: PLAY_CHORDS, wet: 0.14,
+        bar(m, c, b0, beat, bar) {
+          const t = voice(CH[c], 5);
+          // the lead: a bright hook, up and down the chord, a step higher every other bar
+          const up = bar % 2 ? 12 : 0;
+          const hook = [t[0] + 12, t[2], t[1] + 12, t[3] || t[2], t[2] + up, t[1], t[0] + 12, t[2]];
+          hook.forEach((n, i) => put(m, supersaw(mtof(n), beat * 0.45, { vol: 0.09, cut: 3800, a: 0.004, r: 0.05 }), (b0 + i * 0.5) * beat));
+          // snare 16ths building through the bar
+          for (let s16 = 0; s16 < 16; s16++) put(m, filt(snare(0.04 + s16 * 0.006, 3600 + bar * 16 + s16), "highpass", 900), (b0 + s16 * 0.25) * beat);
+          // a deep sub on every beat
+          const [r] = voice(CH[c], 1);
+          for (let k = 0; k < 4; k++) put(m, osc({ f: mtof(r), dur: beat * 0.9, a: 0.005, d: 0.4, s: 0.4, vol: 0.32 }), (b0 + k) * beat);
+          // a crash-like open hat at the head of every other bar
+          if (bar % 2 === 0) put(m, hat(0.16, true, 3700 + bar), b0 * beat);
+        },
+      });
+    },
+    superLexio() { // SÚPER LEXIO starts: a riser, an impact, a supersaw chord stab and a glock run up
+      const m = mix(2.2);
+      put(m, riser(0.45, 0.35), 0);
+      put(m, impact(0.8), 0.45);
+      ["D5", "F5", "A5", "C6", "E6"].forEach((n) => put(m, supersaw(hz(n), 0.9, { vol: 0.12, cut: 4200, d: 0.5, s: 0.3 }), 0.45));
+      ["D6", "F6", "A6", "C7", "E7", "A7"].forEach((n, i) => put(m, glock(n, 0.6, 0.22), 0.5 + i * 0.05));
+      return finish(verb(m, { wet: 0.25, tail: 0.8 }), 0.9);
+    },
+  });
+
   // ---------- SMALL UI SOUNDS: difficulty, how to play ----------
   Object.assign(caramelo, {
     pick() { // a difficulty picked: a short wooden double tap (pitched per difficulty when played)

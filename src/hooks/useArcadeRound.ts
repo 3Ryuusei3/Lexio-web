@@ -5,6 +5,8 @@ import {
   lexioFill,
   lexioMode,
   lexioOnWord,
+  lexioSuper,
+  superFill,
   pickHint,
   pickWordStarts,
   type Hint,
@@ -19,8 +21,11 @@ export interface ArcadeRoundState {
   fill: number;
   /** Words in a row (less than 5 s apart; 0 once the 5 s pass) */
   combo: number;
-  /** MODO LEXIO running: its multiplier and when it ends */
-  mode: { multiplier: number; until: number } | null;
+  /** MODO LEXIO running: its multiplier and when it ends (super: SÚPER
+   *  LEXIO, its bar filled again during it) */
+  mode: LexioRun | null;
+  /** 0–1, during MODO LEXIO: how near SÚPER LEXIO is */
+  superFill: number;
   /** Letters shown in the word list (auto hints and MODO LEXIO's) */
   hints: Hint[];
   /** Words worth more, with their multiplier (MODO LEXIO, FICHA DE ORO) */
@@ -32,6 +37,12 @@ export interface ArcadeRoundState {
   clockFx: { id: number; seconds: number } | null;
   /** A word that isn't on the board (CRISTAL takes seconds) */
   wrongWord: () => void;
+}
+
+export interface LexioRun {
+  multiplier: number;
+  until: number;
+  super?: boolean;
 }
 
 interface Input {
@@ -54,7 +65,8 @@ interface Input {
 /**
  * INFINITO arcade, one round: the LEXIO bar (combos and the X tile charge
  * it; full, MODO LEXIO multiplies the points and shows letters), and a
- * hint letter after 15 s without a word (3 at most). The era's rules tune
+ * hint letter after 15 s without a word (3 at most); filled again during
+ * MODO LEXIO, SÚPER LEXIO (stronger, 3 more starts). The era's rules tune
  * all of it, and some win or lose seconds (useArcadeStore.roundBonus).
  */
 export default function useArcadeRound({
@@ -77,7 +89,7 @@ export default function useArcadeRound({
     [effects.comboWindowMs, effects.barFactor, effects.maxFills],
   );
   const [lexio, setLexio] = useState<LexioState>(emptyLexio);
-  const [mode, setMode] = useState<{ multiplier: number; until: number } | null>(null);
+  const [mode, setMode] = useState<LexioRun | null>(null);
   // From the start: CATALEJO's letters, PISTAS RÁPIDAS's two
   const [hints, setHints] = useState<Hint[]>(() => openingHints(effects, possibleWords));
   const [autoHints, setAutoHints] = useState(0);
@@ -126,32 +138,37 @@ export default function useArcadeRound({
     const now = Date.now();
     lastActivity.current = now;
     let state = lexioRef.current;
-    let started: { multiplier: number; until: number; starts: number } | null = null;
+    let started: { multiplier: number; until: number; starts: number; super?: boolean } | null = null;
+    let multiplier = mode && now < lexioRef.current.activeUntil ? mode.multiplier : 0;
     const inMode: Record<string, number> = {};
     // LARGUITAS: long words give seconds
     const longOnes = fresh.filter((w) => w.length >= LONG_WORD_LEN).length;
     if (effects.longWordSeconds > 0 && longOnes > 0) addSeconds(longOnes * effects.longWordSeconds);
     for (const w of fresh) {
-      if (now < state.activeUntil && mode) inMode[w] = mode.multiplier;
-      const { state: next, filled } = lexioOnWord(state, {
+      if (now < state.activeUntil && multiplier) inMode[w] = multiplier;
+      const { state: next, filled, superFilled } = lexioOnWord(state, {
         at: now,
         length: w.length,
         usesX: !!xLetter && w.includes(xLetter),
         boardWords: possibleWords.length,
       }, tuning);
       state = next;
-      if (filled) {
-        const m = lexioMode(goalReached, effects.lexioMsFactor);
+      if (filled || superFilled) {
+        // SÚPER LEXIO: stronger, the clock again from the start, 3 starts
+        const m = superFilled
+          ? lexioSuper(goalReached, effects.lexioMsFactor)
+          : lexioMode(goalReached, effects.lexioMsFactor);
         state = { ...state, activeUntil: now + m.ms };
-        started = { multiplier: m.multiplier, until: now + m.ms, starts: m.starts };
+        started = { multiplier: m.multiplier, until: now + m.ms, starts: m.starts, super: !!superFilled };
+        multiplier = m.multiplier;
       }
     }
     setLexio(state);
     if (Object.keys(inMode).length) setLexioWords((prev) => ({ ...prev, ...inMode }));
     if (started) {
-      const s = started as { multiplier: number; until: number; starts: number };
-      setMode({ multiplier: s.multiplier, until: s.until });
-      // MODO LEXIO shows how two missing words start
+      const s = started as { multiplier: number; until: number; starts: number; super?: boolean };
+      setMode({ multiplier: s.multiplier, until: s.until, super: s.super });
+      // MODO LEXIO shows how two missing words start (SÚPER, three more)
       const shown = hintsRef.current;
       const starts = pickWordStarts(
         missingRef.current.filter((w) => !fresh.includes(w)),
@@ -223,6 +240,7 @@ export default function useArcadeRound({
     fill: lexioFill(lexio, possibleWords.length, 1, tuning),
     combo: comboLive,
     mode,
+    superFill: mode ? superFill(lexio, possibleWords.length, 1, tuning) : 0,
     hints,
     lexioWords: multipliers,
     lexioExtra,

@@ -343,12 +343,14 @@ export default function GameScreen() {
     wordPoints,
     effects: arcadeFx,
   });
-  // MODO LEXIO: the music gets stronger while it lasts
-  const lexioOn = !!arcadeRound.mode;
+  // MODO LEXIO: the music gets stronger while it lasts (SÚPER LEXIO, more;
+  // it comes in with its stinger)
+  const lexioLevel = !arcadeRound.mode ? 0 : arcadeRound.mode.super ? 2 : 1;
   useEffect(() => {
-    setMusicBoost(lexioOn);
-    return () => setMusicBoost(false);
-  }, [lexioOn]);
+    setMusicBoost(lexioLevel as 0 | 1 | 2);
+    if (lexioLevel === 2) sfx("superLexio");
+  }, [lexioLevel]);
+  useEffect(() => () => setMusicBoost(false), []);
   const arcadeExtraRef = useRef(0);
   arcadeExtraRef.current = arcadeRound.lexioExtra;
   const arcadeWrongWord = arcadeRound.wrongWord;

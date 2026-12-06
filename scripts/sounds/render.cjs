@@ -25,6 +25,7 @@ const FILES = {
   // music of the rounds and the lobby, and the layer MODO LEXIO adds (in step)
   "music-play": "play",
   "music-lexio": "playLexio",
+  "music-super": "playSuper",
   // new
   "tick-soft": "tickSoft",
   wrong: "wrong",
@@ -66,10 +67,12 @@ const FILES = {
   // round points
   tally: "tally",
   "tally-total": "tallyTotal",
+  // SÚPER LEXIO
+  "super-lexio": "superLexio",
 };
 // Loops: no encoder gap matters less (they loop through Web Audio), but keep
 // them a bit smaller
-const LOOPS = new Set(["background", "music-play", "music-lexio", "tick"]);
+const LOOPS = new Set(["background", "music-play", "music-lexio", "music-super", "tick"]);
 
 function wav(x) {
   const n = x.length;

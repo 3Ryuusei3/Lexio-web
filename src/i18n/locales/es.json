@@ -1328,6 +1328,8 @@
   },
   "arcade": {
     "lexioMode": "¡MODO LEXIO! ×{{x}}",
+    "superMode": "¡SÚPER LEXIO! ×{{x}}",
+    "superPill": "SÚPER ×{{x}} · {{s}} S",
     "combo": "COMBO ×{{n}}",
     "end": {
       "letters": "LETRAS",
@@ -2738,7 +2740,7 @@
       },
       "s4": {
         "h": "REGLAS DE ERA",
-        "p": "CADA ERA TRAE UNA REGLA QUE TE AYUDA Y OTRA QUE TE LO COMPLICA. LAS VES AL EMPEZAR LA ERA."
+        "p": "CADA ERA TRAE REGLAS QUE TE AYUDAN Y OTRAS QUE TE LO COMPLICAN, CADA VEZ MÁS. LAS VES AL EMPEZAR LA ERA."
       },
       "s5": {
         "h": "HAZ RACHA",
@@ -2746,14 +2748,18 @@
       },
       "s6": {
         "h": "LA BARRA LEXIO",
-        "p": "CADA PALABRA LA LLENA, Y MÁS SI LAS ENCADENAS RÁPIDO. LLENA, ACTIVA EL MODO LEXIO: PUNTOS DOBLES Y PISTAS DURANTE UNOS SEGUNDOS."
+        "p": "CADA PALABRA LLENA EL CAMPO, Y MÁS SI LAS ENCADENAS RÁPIDO. LLENO, EMPIEZA EL MODO LEXIO: PUNTOS ×2 (×3 PASADO EL OBJETIVO) Y DOS PALABRAS EMPEZADAS."
       },
       "s7": {
+        "h": "¡SÚPER LEXIO!",
+        "p": "EN EL MODO LEXIO LA BARRA SE CARGA OTRA VEZ, ABAJO EN ROSA. SI LA LLENAS ANTES DE QUE ACABE: ×4 (×5 PASADO EL OBJETIVO), 10 S MÁS Y 6 LETRAS DE PISTA."
+      },
+      "s8": {
         "h": "TIEMPO Y VIDAS",
         "p": "EL RELOJ SE ACORTA POCO A POCO. DE VEZ EN CUANDO GANAS UNA VIDA EXTRA, Y SI TE ATASCAS APARECE UNA LETRA DE PISTA.",
         "note": "EL INFINITO DE SIEMPRE SIGUE EN «CLÁSICO»"
       },
-      "s8": {
+      "s9": {
         "h": "SUBE AL PODIO",
         "p": "TU MEJOR PARTIDA ENTRA EN EL RANKING: TOP SEMANAL Y TOP TOTAL. ¿HASTA DÓNDE LLEGARÁS?"
       },
@@ -2763,7 +2769,8 @@
         "fast": "RÁPIDO ▲",
         "late": "TARDE ▼",
         "life": "VIDA EXTRA",
-        "hint": "LETRA DE PISTA"
+        "hint": "LETRA DE PISTA",
+        "typeHere": "INTRODUCE LA PALABRA"
       }
     },
     "infinite": {

@@ -216,12 +216,22 @@ export function useSlides(mode: HowtoMode): ReactNode[] {
             <Pill>{ill("late")}</Pill>
           </Row>
         </Col>,
-        <Col gap={16}>
-          <Chip kind="lexio">{t("arcade.combo", { n: 3 })}</Chip>
-          <div className="ob-bar ob-bar--lexio">
-            <i />
+        // The bar as it is: the field filling with yellow stripes, then the
+        // page itself turning into MODO LEXIO
+        <Col gap={12}>
+          <div className="ob-lexfield" style={{ "--p": 72 } as React.CSSProperties}>
+            <span>{ill("typeHere")}</span>
+            <em>{t("arcade.combo", { n: 3 })}</em>
           </div>
-          <Chip kind="lexio">{t("arcade.lexioMode", { x: 2 })}</Chip>
+          <Arrow />
+          <LexioScene ribbon={t("arcade.lexioMode", { x: 2 })} pill="×2 · 8 S" />
+        </Col>,
+        // SÚPER LEXIO: in MODO LEXIO the bar charges again (pink, at the
+        // bottom); full in time, everything goes pink and faster
+        <Col gap={12}>
+          <LexioScene ribbon={t("arcade.lexioMode", { x: 2 })} pill="×2 · 4 S" charge={85} small />
+          <Arrow />
+          <LexioScene ribbon={t("arcade.superMode", { x: 4 })} pill={t("arcade.superPill", { x: 4, s: 10 })} super />
         </Col>,
         <Col gap={18}>
           <Row gap={10}>
@@ -510,4 +520,34 @@ export function useSlides(mode: HowtoMode): ReactNode[] {
       ];
     }
   }
+}
+
+/** A piece of the game in MODO LEXIO (SÚPER: pink), its colours: the
+ *  page's moving stripes, the box, the ribbon and the striped field */
+function LexioScene({
+  ribbon,
+  pill,
+  charge,
+  small,
+  super: isSuper,
+}: {
+  ribbon: string;
+  pill: string;
+  /** The charge towards SÚPER LEXIO (0–100) */
+  charge?: number;
+  small?: boolean;
+  super?: boolean;
+}) {
+  return (
+    <div className={`ob-lexscene ${isSuper ? "is-super" : ""} ${small ? "is-small" : ""}`}>
+      <div className="ob-lexscene__box">
+        <b className="ob-lexscene__ribbon">{ribbon}</b>
+        <div className="ob-lexscene__field">
+          <i aria-hidden="true" />
+          <em>{pill}</em>
+          {charge != null && <u style={{ "--c": charge } as React.CSSProperties} />}
+        </div>
+      </div>
+    </div>
+  );
 }

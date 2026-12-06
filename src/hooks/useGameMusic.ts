@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 
 import playMusic from "../assets/sounds/music-play.mp3";
 import lexioLayer from "../assets/sounds/music-lexio.mp3";
+import superLayer from "../assets/sounds/music-super.mp3";
 import useGameStore from "../store/useGameStore";
 import { createLayeredLoop, isSoundOn } from "../utils/sound";
 
@@ -10,28 +11,35 @@ import { createLayeredLoop, isSoundOn } from "../utils/sound";
 const BASE = 0.2;
 const BASE_BOOST = 0.28;
 const LAYER_BOOST = 0.42;
+/** SÚPER LEXIO: a third layer on top (lead, snare rolls), all a bit louder */
+const SUPER_BASE = 0.32;
+const SUPER_LAYER = 0.46;
 
 let loop: ReturnType<typeof createLayeredLoop> | null = null;
-let boost = false;
+/** 0 nothing, 1 MODO LEXIO, 2 SÚPER LEXIO */
+let boost = 0;
 
 function applyLevels(fade: number) {
   if (!loop) return;
   const volume = useGameStore.getState().volume;
-  loop.setLevel(0, volume * (boost ? BASE_BOOST : BASE), fade);
+  loop.setLevel(0, volume * (boost === 2 ? SUPER_BASE : boost ? BASE_BOOST : BASE), fade);
   loop.setLevel(1, boost ? volume * LAYER_BOOST : 0, fade);
+  loop.setLevel(2, boost === 2 ? volume * SUPER_LAYER : 0, fade);
 }
 
-/** MODO LEXIO on / off: the music gets stronger while it lasts */
-export function setMusicBoost(on: boolean) {
-  if (boost === on) return;
-  boost = on;
+/** MODO LEXIO on / off (2: SÚPER LEXIO): the music gets stronger while it lasts */
+export function setMusicBoost(on: boolean | 0 | 1 | 2) {
+  const level = on === true ? 1 : on === false ? 0 : on;
+  if (boost === level) return;
+  const up = level > boost;
+  boost = level;
   // Comes in fast, leaves slowly
-  applyLevels(on ? 0.25 : 1.2);
+  applyLevels(up ? 0.2 : 1.2);
 }
 
 /**
  * Quiet music during the rounds and between them (lobby, BABEL's screens):
- * a lo-fi base and, in step with it, the layer MODO LEXIO adds. Only with
+ * a lo-fi base and, in step with it, the layers MODO LEXIO and SÚPER LEXIO add. Only with
  * the sound on (never on the phones of a room).
  */
 export default function useGameMusic(active: boolean) {
@@ -41,7 +49,7 @@ export default function useGameMusic(active: boolean) {
 
   useEffect(() => {
     if (!active) return;
-    if (!loop) loop = createLayeredLoop([playMusic, lexioLayer]);
+    if (!loop) loop = createLayeredLoop([playMusic, lexioLayer, superLayer]);
     const music = loop;
     applyLevels(0);
     if (isSoundOn()) music.play();

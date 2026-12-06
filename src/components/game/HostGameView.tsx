@@ -86,17 +86,26 @@ function LexioField({ round, children }: { round: ArcadeRoundState; children: Re
   }, [round.mode]);
   const left = round.mode ? Math.max(0, Math.ceil((round.mode.until - now) / 1000)) : 0;
   const pill = round.mode
-    ? `×${round.mode.multiplier} · ${left} S`
+    ? round.mode.super
+      ? t("arcade.superPill", { x: round.mode.multiplier, s: left })
+      : `×${round.mode.multiplier} · ${left} S`
     : round.combo >= 2
       ? t("arcade.combo", { n: round.combo })
       : null;
   return (
     <div
-      className={`lexio-field ${round.mode ? "is-on" : ""}`}
-      style={{ "--fill": `${Math.round(round.fill * 100)}%` } as React.CSSProperties}
+      className={`lexio-field ${round.mode ? "is-on" : ""} ${round.mode?.super ? "is-super" : ""}`}
+      style={
+        {
+          "--fill": `${Math.round(round.fill * 100)}%`,
+          "--super": `${Math.round(round.superFill * 100)}%`,
+        } as React.CSSProperties
+      }
     >
       {/* MODO LEXIO: the running stripes, under the see-through field */}
       {round.mode && <span className="lexio-field__run" aria-hidden="true" />}
+      {/* …and along its bottom, the charge towards SÚPER LEXIO */}
+      {round.mode && !round.mode.super && <span className="lexio-field__super" aria-hidden="true" />}
       {children}
       {pill && <span className="lexio-field__pill">{pill}</span>}
       {/* The era's rules win or lose seconds (LARGUITAS, CRISTAL) */}
@@ -167,6 +176,7 @@ export default function HostGameView({
   useBabelNotice();
   // MODO LEXIO: the page turns into moving stripes (html.lexio-mode)
   useRootClass("lexio-mode", !!arcadeRound?.mode);
+  useRootClass("lexio-super", !!arcadeRound?.mode?.super);
 
   const input = players === "single" && (
     <WordInput
@@ -215,7 +225,7 @@ export default function HostGameView({
       />
       {babel && players === "multi" && <BabelCaptainStrip />}
       <div
-        className={`game__container ${babel?.isBoss ? "is-boss" : ""} ${babel?.eliteRules ? "is-elite" : ""} ${babel?.blackout && !babel.blackoutTiles ? "is-blackout" : ""} ${babel?.hideWordLengths ? "is-fog" : ""} ${lightning && lightning.phase !== "none" ? `is-lightning-${lightning.phase}` : ""} ${arcadeRound?.mode ? "is-lexio-mode" : ""}`}
+        className={`game__container ${babel?.isBoss ? "is-boss" : ""} ${babel?.eliteRules ? "is-elite" : ""} ${babel?.blackout && !babel.blackoutTiles ? "is-blackout" : ""} ${babel?.hideWordLengths ? "is-fog" : ""} ${lightning && lightning.phase !== "none" ? `is-lightning-${lightning.phase}` : ""} ${arcadeRound?.mode ? "is-lexio-mode" : ""} ${arcadeRound?.mode?.super ? "is-lexio-super" : ""}`}
         // Mobile: tapping the board must not close the device keyboard
         onMouseDown={
           isMobile
@@ -228,10 +238,18 @@ export default function HostGameView({
         {babel && <BabelBossRibbon babel={babel} />}
         {babel && <BabelEliteRibbon babel={babel} />}
         {arcadeRound?.mode && (
-          <span className="lexio-ribbon" role="status">
-            {t("arcade.lexioMode", { x: arcadeRound.mode.multiplier })}
+          <span
+            key={arcadeRound.mode.super ? "super" : "lexio"}
+            className={`lexio-ribbon ${arcadeRound.mode.super ? "lexio-ribbon--super" : ""}`}
+            role="status"
+          >
+            {arcadeRound.mode.super
+              ? t("arcade.superMode", { x: arcadeRound.mode.multiplier })
+              : t("arcade.lexioMode", { x: arcadeRound.mode.multiplier })}
           </span>
         )}
+        {/* SÚPER LEXIO comes in: a flash over the whole screen */}
+        {arcadeRound?.mode?.super && <span key={arcadeRound.mode.until} className="lexio-flash" aria-hidden="true" />}
         <div className="game__header">
           <div className="v-section">
             <WarningMessage gameMechanics={gameMechanics} />

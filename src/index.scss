@@ -11730,6 +11730,129 @@ html.lexio-mode.lexio-mode body::before {
     opacity: 0;
   }
 }
+// ── SÚPER LEXIO: the bar filled again during MODO LEXIO ──────────────────
+// The charge towards it, along the bottom of the moving field
+.lexio-field__super {
+  position: absolute;
+  left: 0.5rem;
+  right: 0.5rem;
+  bottom: 0.25rem;
+  z-index: 2;
+  height: 0.3125rem;
+  background: rgba(17, 6, 34, 0.35);
+  border-radius: 999px;
+  pointer-events: none;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--super, 0%);
+    background: var(--clr-lose);
+    border-radius: inherit;
+    box-shadow: 0 0 0.375rem var(--clr-lose);
+    transition: width 0.3s ease;
+  }
+}
+// The field: pink and gold stripes, twice as fast, glowing
+.lexio-field.is-super .lexio-field__run {
+  background-color: #f85091;
+  box-shadow: 0 0 1rem rgba(248, 80, 145, 0.8);
+  animation: lexio-super-glow 0.5s ease-in-out infinite alternate;
+
+  &::before {
+    background-image: repeating-linear-gradient(-45deg, #f85091 0 0.5rem, #ffcc1f 0.5rem 1rem);
+    animation-duration: 0.3s;
+  }
+}
+.lexio-field.is-super > input {
+  color: var(--clr-ink);
+}
+.lexio-field.is-super .lexio-field__pill {
+  color: var(--clr-ink);
+  background: var(--clr-cream);
+  border-color: var(--clr-lose);
+}
+@keyframes lexio-super-glow {
+  to {
+    box-shadow: 0 0 1.75rem rgba(255, 204, 31, 0.9);
+  }
+}
+// The page: pink, gold and violet stripes, racing
+html.lexio-mode.lexio-mode.lexio-super body::before {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #c02a73 0 1.375rem,
+    #ffcc1f 1.375rem 1.75rem,
+    #7534c4 1.75rem 3.125rem,
+    #f85091 3.125rem 3.5rem
+  );
+  animation-duration: 0.7s;
+}
+html.lexio-mode.lexio-mode.lexio-super {
+  background-color: #c02a73;
+}
+// The box: a pink frame that beats
+.game__container.is-lexio-mode.is-lexio-super {
+  outline-color: var(--clr-lose);
+  animation: lexio-super-frame 0.6s ease-in-out infinite alternate;
+}
+@keyframes lexio-super-frame {
+  to {
+    outline-color: var(--clr-accent-primary);
+    box-shadow: 0 0 2rem rgba(248, 80, 145, 0.6);
+  }
+}
+// Its ribbon: pink, bigger, it lands with a bounce and shines
+.lexio-ribbon.lexio-ribbon--super {
+  font-size: 1.5rem;
+  color: var(--clr-cream);
+  text-shadow: 0 0.125rem 0 var(--clr-ink);
+  background: linear-gradient(90deg, #f85091, #ff7ab0 50%, #f85091);
+  background-size: 200% 100%;
+  rotate: 2deg;
+  animation:
+    lexio-super-in 0.6s cubic-bezier(0.34, 1.8, 0.64, 1),
+    lexio-super-shine 1s linear infinite;
+}
+@keyframes lexio-super-in {
+  0% {
+    scale: 3;
+    opacity: 0;
+  }
+  60% {
+    scale: 0.9;
+    opacity: 1;
+  }
+}
+@keyframes lexio-super-shine {
+  to {
+    background-position: -200% 0;
+  }
+}
+// The flash as it comes in (once)
+.lexio-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: radial-gradient(circle, rgba(255, 246, 214, 0.95), rgba(248, 80, 145, 0.6) 60%, transparent);
+  pointer-events: none;
+  animation: lexio-flash 0.7s ease-out forwards;
+}
+@keyframes lexio-flash {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+// Words found in SÚPER LEXIO (×4 / ×5): pink and gold stripes
+.word.active.word--lexio.word--super {
+  background-image: repeating-linear-gradient(-45deg, #f85091 0 0.3125rem, #ffcc1f 0.3125rem 0.625rem);
+}
+
 // Words found in MODO LEXIO: stripes and their multiplier
 .word.active.word--lexio {
   position: relative;
@@ -12246,6 +12369,15 @@ html[data-arcade-era="inf"] {
     color: var(--clr-lose-dim);
   }
 }
+// Desktop: the era's rules from the top of their panel (not centred in it)
+html:not(.mobile) .arcade-rules-panel {
+  justify-content: flex-start;
+
+  > .arcade-rules {
+    margin-top: 0;
+    margin-bottom: auto;
+  }
+}
 .arcade-rules-panel .babel-panel__empty {
   margin: 0.5rem 0 0;
   font-size: 0.6875rem;
@@ -12613,7 +12745,6 @@ html:not(.mobile) .round-timer__toast {
   > .arcade-retos-panel.is-empty ~ .arcade-rules-panel {
     flex: 1 1 auto;
     max-height: none;
-    justify-content: center;
 
     .arcade-reto__text strong {
       font-size: 1.125rem;

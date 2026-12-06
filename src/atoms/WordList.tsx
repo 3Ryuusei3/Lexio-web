@@ -147,6 +147,8 @@ export default function WordList({
           } ${
             back.includes(wordObj.word) ? "word--back" : ""
           } ${wordObj.guessed && lexioWords?.[wordObj.word] ? "word--lexio" : ""} ${
+            wordObj.guessed && (lexioWords?.[wordObj.word] ?? 0) >= 4 ? "word--super" : ""
+          } ${
             fogColumns > 0 && wordColumn(index, words.length, columns) >= columns - fogColumns
               ? "word--fog"
               : ""

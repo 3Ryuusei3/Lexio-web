@@ -57,6 +57,9 @@ import {
   barSize,
   emptyLexio,
   lexioMode,
+  lexioSuper,
+  superFill,
+  superSize,
   lexioOnWord,
   lightningPhase,
   nextLightningChange,
@@ -294,9 +297,28 @@ describe("LEXIO bar", () => {
     expect(barSize(40, 0)).toBe(120);
   });
 
-  it("doesn't charge during MODO LEXIO", () => {
-    const s = { ...emptyLexio(), activeUntil: 10000, lastWordAt: 1000, combo: 3 };
-    expect(lexioOnWord(s, word(2000)).state.charge).toBe(0);
+  it("during MODO LEXIO charges towards SÚPER LEXIO only (once)", () => {
+    let s: ReturnType<typeof emptyLexio> = { ...emptyLexio(), activeUntil: 10000, lastWordAt: 1000, combo: 3 };
+    const r = lexioOnWord(s, word(2000));
+    expect(r.state.charge).toBe(0);
+    expect(r.state.superCharge).toBeGreaterThan(0);
+    let superAt = -1;
+    for (let t = 2000; t < 10000; t += 500) {
+      const x = lexioOnWord(s, word(t, 7));
+      s = x.state;
+      if (x.superFilled) {
+        superAt = t;
+        break;
+      }
+    }
+    expect(superAt).toBeGreaterThan(0);
+    expect(s.superOn).toBe(true);
+    expect(superFill(s, 16)).toBe(1);
+    // (no second one in the same MODO LEXIO)
+    expect(lexioOnWord(s, word(superAt + 300, 7)).superFilled).toBeFalsy();
+    expect(lexioSuper(false)).toEqual({ multiplier: 4, ms: 10000, starts: 3 });
+    expect(lexioSuper(true).multiplier).toBe(5);
+    expect(superSize(16)).toBe(Math.round(barSize(16, 0) / 2));
   });
 
   it("MODO LEXIO: 10 s, ×2 before the goal and ×3 past it, two words' starts", () => {

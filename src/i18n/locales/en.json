@@ -1343,6 +1343,8 @@
   },
   "arcade": {
     "lexioMode": "LEXIO MODE! ×{{x}}",
+    "superMode": "SUPER LEXIO! ×{{x}}",
+    "superPill": "SUPER ×{{x}} · {{s}} S",
     "combo": "COMBO ×{{n}}",
     "end": {
       "letters": "LETTERS",
@@ -2753,7 +2755,7 @@
       },
       "s4": {
         "h": "ERA RULES",
-        "p": "EACH ERA BRINGS ONE RULE THAT HELPS YOU AND ONE THAT MAKES IT HARDER. YOU SEE THEM WHEN THE ERA STARTS."
+        "p": "EVERY ERA BRINGS RULES THAT HELP YOU AND OTHERS THAT MAKE IT HARDER, MORE AND MORE. YOU SEE THEM AS THE ERA STARTS."
       },
       "s5": {
         "h": "BUILD A STREAK",
@@ -2761,14 +2763,18 @@
       },
       "s6": {
         "h": "THE LEXIO BAR",
-        "p": "EVERY WORD FILLS IT, MORE IF YOU CHAIN THEM FAST. WHEN IT'S FULL, LEXIO MODE STARTS: DOUBLE POINTS AND HINTS FOR A FEW SECONDS."
+        "p": "EVERY WORD FILLS THE FIELD, MORE IF YOU CHAIN THEM FAST. FULL, LEXIO MODE STARTS: ×2 POINTS (×3 PAST THE GOAL) AND TWO WORDS STARTED FOR YOU."
       },
       "s7": {
+        "h": "SUPER LEXIO!",
+        "p": "IN LEXIO MODE THE BAR CHARGES AGAIN, PINK AT THE BOTTOM. FILL IT BEFORE IT ENDS: ×4 (×5 PAST THE GOAL), 10 MORE SECONDS AND 6 HINT LETTERS."
+      },
+      "s8": {
         "h": "TIME AND LIVES",
         "p": "THE CLOCK GETS SHORTER LITTLE BY LITTLE. NOW AND THEN YOU EARN AN EXTRA LIFE, AND IF YOU GET STUCK A HINT LETTER APPEARS.",
         "note": "THE GOOD OLD INFINITE IS STILL IN «CLASSIC»"
       },
-      "s8": {
+      "s9": {
         "h": "GET ON THE PODIUM",
         "p": "YOUR BEST GAME GOES ON THE RANKING: WEEKLY TOP AND ALL-TIME TOP. HOW FAR CAN YOU GO?"
       },
@@ -2778,7 +2784,8 @@
         "fast": "FAST ▲",
         "late": "LATE ▼",
         "life": "EXTRA LIFE",
-        "hint": "HINT LETTER"
+        "hint": "HINT LETTER",
+        "typeHere": "TYPE THE WORD"
       }
     },
     "infinite": {

@@ -5,6 +5,9 @@
  * words start). It empties every round and fills once (SEGUNDA CARGA: twice,
  * the second costing more). Sizes calibrated with the simulator: a normal
  * player fills it about one level in two, an expert nearly every level.
+ * During MODO LEXIO the bar charges again, towards SÚPER LEXIO (half the
+ * bar): full before the mode ends, it starts over as SÚPER LEXIO, stronger
+ * and with three more words' starts (6 letters). Once per MODO LEXIO.
  */
 export const COMBO_WINDOW_MS = 5000;
 /** Charge by position in the combo: 2nd word +15, 3rd +20, 4th on +25 */
@@ -33,7 +36,14 @@ export interface LexioState {
   xWords: number;
   /** MODO LEXIO running until (ms), 0 if not */
   activeUntil: number;
+  /** During MODO LEXIO: the charge towards SÚPER LEXIO */
+  superCharge: number;
+  /** This MODO LEXIO already went SÚPER (once each) */
+  superOn: boolean;
 }
+
+/** SÚPER LEXIO's bar: this part of the MODO LEXIO bar it comes from */
+export const SUPER_BAR_FACTOR = 0.5;
 
 export const emptyLexio = (): LexioState => ({
   charge: 0,
@@ -42,6 +52,8 @@ export const emptyLexio = (): LexioState => ({
   lastWordAt: null,
   xWords: 0,
   activeUntil: 0,
+  superCharge: 0,
+  superOn: false,
 });
 
 /** What an era's rules change in the bar (see ./eraRules) */
@@ -79,12 +91,13 @@ export interface LexioWord {
   players?: number;
 }
 
-/** A word found: the new state and whether the bar just filled */
+/** A word found: the new state, whether the bar just filled (MODO LEXIO)
+ *  or filled again in it (SÚPER LEXIO) */
 export function lexioOnWord(
   s: LexioState,
   w: LexioWord,
   tuning: LexioTuning = DEFAULT_LEXIO,
-): { state: LexioState; filled: boolean } {
+): { state: LexioState; filled: boolean; superFilled?: boolean } {
   const combo =
     s.lastWordAt !== null && w.at - s.lastWordAt <= tuning.comboWindowMs ? s.combo + 1 : 1;
   const xCounts = w.usesX && s.xWords < X_TILE_MAX_WORDS;
@@ -94,17 +107,29 @@ export function lexioOnWord(
     lastWordAt: w.at,
     xWords: s.xWords + (xCounts ? 1 : 0),
   };
-  // Nothing charges while MODO LEXIO runs or once it has filled twice
-  if (w.at < s.activeUntil || s.fills >= tuning.maxFills) return { state: next, filled: false };
-  const charge =
-    s.charge +
-    WORD_GAIN_PER_LETTER * w.length +
-    comboGain(combo, w.length) +
-    (xCounts ? X_TILE_GAIN : 0);
+  const gain = WORD_GAIN_PER_LETTER * w.length + comboGain(combo, w.length) + (xCounts ? X_TILE_GAIN : 0);
+  // MODO LEXIO running: towards SÚPER LEXIO (once; nothing once it is on)
+  if (w.at < s.activeUntil) {
+    if (s.superOn) return { state: next, filled: false };
+    const superCharge = s.superCharge + gain;
+    if (superCharge < superSize(w.boardWords, w.players, tuning)) return { state: { ...next, superCharge }, filled: false };
+    return { state: { ...next, superCharge: 0, superOn: true }, filled: false, superFilled: true };
+  }
+  // Nothing charges once it has filled (twice with SEGUNDA CARGA)
+  if (s.fills >= tuning.maxFills) return { state: next, filled: false };
+  const charge = s.charge + gain;
   const size = barSize(w.boardWords, s.fills, w.players, tuning.barFactor);
   if (charge < size) return { state: { ...next, charge }, filled: false };
-  return { state: { ...next, charge: 0, fills: s.fills + 1 }, filled: true };
+  return { state: { ...next, charge: 0, fills: s.fills + 1, superCharge: 0, superOn: false }, filled: true };
 }
+
+/** SÚPER LEXIO's bar (half the first MODO LEXIO bar) */
+export const superSize = (boardWords: number, players = 1, tuning: LexioTuning = DEFAULT_LEXIO) =>
+  Math.round(barSize(boardWords, 0, players, tuning.barFactor) * SUPER_BAR_FACTOR);
+
+/** 0–1: during MODO LEXIO, how near SÚPER LEXIO is */
+export const superFill = (s: LexioState, boardWords: number, players = 1, tuning: LexioTuning = DEFAULT_LEXIO) =>
+  s.superOn ? 1 : Math.min(1, s.superCharge / superSize(boardWords, players, tuning));
 
 /** 0–1: how full the bar is */
 export const lexioFill = (
@@ -130,6 +155,14 @@ export const lexioMode = (goalReached: boolean, msFactor = 1): LexioMode => ({
   multiplier: goalReached ? 3 : 2,
   ms: LEXIO_MODE_MS * msFactor,
   starts: 2,
+});
+
+/** SÚPER LEXIO: it starts the clock over (LEXIO LARGO too), ×4 before the
+ *  goal and ×5 past it, and shows how 3 more missing words start (6 letters) */
+export const lexioSuper = (goalReached: boolean, msFactor = 1): LexioMode => ({
+  multiplier: goalReached ? 5 : 4,
+  ms: LEXIO_MODE_MS * msFactor,
+  starts: 3,
 });
 
 // ── Hints ─────────────────────────────────────────────────────
