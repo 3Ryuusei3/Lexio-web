@@ -212,6 +212,26 @@ a {
   }
 }
 
+// Safari: a box with a rounded ink border that scales or pulses (a beating
+// button, the clock, a ribbon) paints its background under the border, and
+// at the corners it shows through as thin crosses. The background stops
+// inside the border; the border is solid ink anyway. New animated boxes
+// with a border: add them here (or set background-clip: padding-box).
+.btn,
+.screen-ribbon,
+.lexio-ribbon,
+.round-timer,
+.round-timer__face,
+.countdown-ready,
+.babel-chip,
+.arcade-reto,
+.selectedLetter,
+.ob-chip,
+.ob-pill {
+  // (important: a later `background:` shorthand would put it back)
+  background-clip: padding-box !important;
+}
+
 button,
 .btn {
   display: flex;
@@ -12368,6 +12388,11 @@ html[data-arcade-era="inf"] {
   &--bad .arcade-rule__kind {
     color: var(--clr-lose-dim);
   }
+}
+// The round's points: the lines still to come keep their room, unseen
+.babel-screen--score .is-pending {
+  visibility: hidden;
+  animation: none !important;
 }
 // Desktop: the era's rules from the top of their panel (not centred in it)
 html:not(.mobile) .arcade-rules-panel {

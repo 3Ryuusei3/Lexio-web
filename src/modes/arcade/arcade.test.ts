@@ -111,9 +111,18 @@ describe("eras", () => {
     expect(objectivePct(4)).toBe(33);
     expect(objectivePct(11)).toBe(40);
     expect(objectivePct(6)).toBe(35 + 6);
-    expect(objectivePct(46)).toBe(75);
-    expect(objectivePct(61)).toBe(75);
-    expect(objectivePct(60)).toBe(81);
+    // From era 5 it climbs faster: 75 % by era 10's first level, then the
+    // ceiling (80 %, thresholds included) by era 12's
+    expect(objectivePct(12)).toBe(41 + 6);
+    expect(objectivePct(13)).toBe(42);
+    expect(objectivePct(27)).toBe(73 + 6);
+    expect(objectivePct(28)).toBe(75);
+    expect(objectivePct(30)).toBe(80);
+    expect(objectivePct(34)).toBe(80);
+    expect(objectivePct(61)).toBe(80);
+    for (let l = 1; l < 80; l++) expect(objectivePct(l)).toBeLessThanOrEqual(80);
+    // never down from one level to the next (thresholds aside)
+    for (let l = 4; l < 40; l++) expect(goalPct(l + 1, 0, 0)).toBeGreaterThanOrEqual(goalPct(l, 0, 0));
   });
 });
 
@@ -603,6 +612,8 @@ describe("era rules", () => {
     expect(goalPct(10, -5)).toBe(objectivePct(10) - 5);
     expect(goalPct(12, -5)).toBe(objectivePct(12) - 5);
     expect(goalPct(21, 0, 12)).toBe(objectivePct(21) + 6);
+    // (UMBRAL ALTO never past the ceiling)
+    expect(goalPct(33, 0, 12)).toBe(80);
     expect(goalPct(2)).toBe(objectivePct(2));
     // Through the mode (alone: era 4 is MIRA BAJA's)
     const ctx = { language: "es", difficulty: "medium" as const };

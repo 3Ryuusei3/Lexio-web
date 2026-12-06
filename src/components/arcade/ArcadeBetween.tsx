@@ -242,29 +242,41 @@ function ArcadeRoundScore({ last, onNext }: { last: RoundOutcome; onNext: () => 
       <span>{t("arcade.colPoints")}</span>
     </li>
   );
+  // Every line is there from the start (the ones still to come, hidden): the
+  // box has its final size at once and the page doesn't grow line by line
+  // (it overflowed until the scale caught up)
   const renderLine = (l: Line) => {
-    if (lines.indexOf(l) >= shown) return null;
+    const pending = lines.indexOf(l) >= shown;
     return (
-      <li key={l.key} className={`babel-row babel-score__line babel-row--${l.kind} arcade-score__line ${skipped ? "is-instant" : ""}`}>
+      <li
+        key={l.key}
+        className={`babel-row babel-score__line babel-row--${l.kind} arcade-score__line ${skipped ? "is-instant" : ""} ${pending ? "is-pending" : ""}`}
+        aria-hidden={pending || undefined}
+      >
         <span className="babel-score__label">
           <span>
             {l.label} {l.detail && <small>{l.detail}</small>}
           </span>
         </span>
         <b className="babel-score__points">
-          {l.text ?? (l.kind === "mult" ? fmtRacha(l.value) : <CountUp to={l.value} instant={skipped} signed={l.kind === "line"} />)}
+          {l.text ??
+            (l.kind === "mult" ? (
+              fmtRacha(l.value)
+            ) : pending ? (
+              fmtNum(l.value)
+            ) : (
+              <CountUp to={l.value} instant={skipped} signed={l.kind === "line"} />
+            ))}
         </b>
       </li>
     );
   };
-  const run = done ? (
-    <div className={`babel-score__run ${skipped ? "is-instant" : ""}`}>
+  const run = (
+    <div className={`babel-score__run ${skipped ? "is-instant" : ""} ${done ? "" : "is-pending"}`} aria-hidden={!done || undefined}>
       <span>{t("arcade.run")}</span>
-      <b>
-        <CountUp to={last.scoreAfter} from={last.scoreBefore} instant={skipped} />
-      </b>
+      <b>{done ? <CountUp to={last.scoreAfter} from={last.scoreBefore} instant={skipped} /> : fmtNum(last.scoreAfter)}</b>
     </div>
-  ) : null;
+  );
 
   const action = !done ? (
     <button type="button" className="btn btn--ghost babel-climb-btn" onClick={skip}>
