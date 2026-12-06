@@ -1041,17 +1041,13 @@ button.game-hud__card.babel-level {
   max-width: 28rem;
 }
 .babel-climb-btn {
-  animation: babel-pulse 1.2s ease-in-out infinite;
+  // (no beating: scaling a rounded ink-bordered box leaves crosses at its
+  // corners in Safari, whatever the background clip)
 
   &--input {
     flex: 0 0 auto;
     padding-inline: 1rem;
     white-space: nowrap;
-  }
-}
-@keyframes babel-pulse {
-  50% {
-    transform: translateY(-2px) scale(1.03);
   }
 }
 .babel-freeze-btn {

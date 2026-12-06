@@ -109,7 +109,7 @@ React 18 + TypeScript + Vite, zustand (estado), react-router (una sola ruta), i1
 - Textos de la UI en español y en MAYÚSCULAS, siempre en los dos JSON de i18n. Comentarios del código en inglés (hay comentarios antiguos en español).
 - Commits: una línea en inglés, descriptiva (p. ej. "Rankings cache: instant from memory / localStorage, refreshed behind").
 - Animaciones: la app NO hace caso a «Reducir movimiento» (`prefers-reduced-motion`), a propósito: los efectos se ven siempre. No añadir reglas ni comprobaciones con esa media query.
-- Cajas con borde de tinta redondeado que se animan (escalan, laten, parpadean): `background-clip: padding-box`. Si no, Safari pinta el fondo por debajo del borde y en las esquinas salen «cruces» finas (pasó en el reloj y en los botones que laten). La lista está al principio de `index.scss`; añadir ahí los nuevos.
+- Cajas con borde de tinta redondeado que se animan (escalan, laten, parpadean): `background-clip: padding-box`. Si no, Safari pinta el fondo por debajo del borde y en las esquinas salen «cruces» finas (pasó en el reloj y en los botones que laten). La lista está al principio de `index.scss`; añadir ahí los nuevos. Aun así, en botones con borde no usar animaciones infinitas que escalen (`scale`): en Safari siguen saliendo; por eso los botones principales ya no laten.
 - Trabajar en rama y fusionar a `main` solo cuando el usuario lo pida (push a `main` = despliegue).
 - Probar en local guarda en la BD de producción: al probar finales de partida, interceptar las RPC de guardado (`insert_score_with_next_id`, `insert_daily_challenge_score`, `insert_run_score`) desde la consola. En dev se puede acceder al store con `await import('/src/store/useGameStore.ts')`.
 
