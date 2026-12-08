@@ -1,0 +1,30 @@
+---
+paths:
+  - "src/services/auth.ts"
+  - "src/services/clans.ts"
+  - "src/services/friends.ts"
+  - "src/store/useAuthStore.ts"
+  - "src/store/useClan*.ts"
+  - "src/store/useFriendsStore.ts"
+  - "src/atoms/AccessModal.tsx"
+  - "src/atoms/Clan*.tsx"
+  - "src/atoms/clanGlyphs.tsx"
+  - "src/atoms/EmblemPicker.tsx"
+  - "src/atoms/GroupNameModal.tsx"
+  - "src/atoms/User*.tsx"
+  - "src/atoms/VerifiedBadge.tsx"
+  - "src/hooks/usePlayerReady.ts"
+  - "src/hooks/useNameStatus.ts"
+  - "src/hooks/useGroupName.ts"
+  - "src/utils/deviceId.ts"
+  - "src/utils/soloName.ts"
+  - "supabase/**"
+---
+# CUENTAS Y CLANES
+- Nombres: 3–12 caracteres de `A-Z 0-9` y símbolos comunes `_-.,!?*#@&+$%~()` (sin tildes; `sanitizePlayerName` limpia al escribir), con al menos 3 letras o números. La unicidad compara `playerNameKey` (solo letras y números: PEPE = PE-PE = PEPE!). Jugadores y clanes comparten un único espacio de nombres (tabla `names`) porque el ranking mezcla jugadores y grupos.
+- Invitado = nombre en el dispositivo, sin Supabase Auth. Puede jugar a todo, también en salas de clan, pero NO puede usar un nombre de cuenta ni de clan (el modal lo avisa y las RPC lo rechazan). Dos invitados pueden llamarse igual.
+- Cuenta (Supabase Auth): usuario + contraseña (correo interno inventado `u_<aleatorio>@usuarios.lexio.invalid`, nunca se envía nada; *Confirm email* y *Secure email change* desactivados, contraseña mín. 8) o Google. **Sin correo** (no hay dominio ni SMTP): nada de OTP ni de vincular correo. Con Google se elige usuario la primera vez. Desde el perfil se vincula Google (*Manual linking* activado), la única forma de recuperar una cuenta; aviso: «SI OLVIDAS LA CONTRASEÑA NO PODRÁS RECUPERAR LA CUENTA. VINCULA GOOGLE DESDE TU PERFIL». ✓ en el botón de usuario, el perfil, la lista de jugadores de las salas y en los rankings en las partidas en solitario con cuenta (`user_id`; las de grupo llevan el chip de jugadores, `rooms.player_count` / BABEL `details.players`).
+- Entrar: usuario + contraseña; una RPC da el correo interno del usuario (no es secreto) para `signInWithPassword`. Al crear cuenta se ofrece adjuntar las partidas de invitado del dispositivo (id local guardado con cada partida).
+- Código fase 1: migración `20261201120000_accounts.sql` (`names` / `reserved_names` / `profiles`; `player_identity` y `assert_name_usable` dentro de las RPC de siempre, mismas firmas; variantes con `p_device_id`), `services/auth.ts`, `store/useAuthStore.ts` (estado `loading | guest | needsName | account`; perfil cacheado en localStorage `lexio-profile`), `atoms/AccessModal.tsx`, `hooks/usePlayerReady.ts`, `hooks/useNameStatus.ts`, `atoms/VerifiedBadge.tsx`, `utils/deviceId.ts`. Sesión en localStorage (`lexio-auth`), se renueva sola.
+- Clanes: migración `20261202120000_clans.sql` (`clans`, `clan_members`, `clan_invites` con el código secreto sin lectura pública; `clan_id` en `rooms` / `run_scores`). Crear y ser miembro exige cuenta; los invitados juegan en salas de clan. La sala es del clan cuando el nombre de grupo es el de un clan del anfitrión: `create_room_with_host` / `insert_run_score` ponen `clan_id` solos. Jefe = `owner`; si se va, pasa al miembro más antiguo; sin miembros el clan se borra y su nombre queda libre. Límites: 10 clanes creados por cuenta, 50 miembros. Invitación con código, enlace `/?clan=CODIGO` y QR. Cliente: `services/clans.ts`, `store/useClanStore.ts`, `atoms/ClansModal.tsx`, `atoms/ClanEmblem.tsx` (glifos de `BabelGlyph` + color; el jefe los cambia con `update_clan`), `atoms/ClanJoinPrompt.tsx` (final de sala: «UNIRSE A <CLAN>», `join_clan_from_room`), «MIS CLANES» en el perfil, clanes en `GroupNameModal`. «JUGAR CON EL CLAN» (`useClanStore.requestPlay` → `GameStart`). Con `hostPlays`, el nombre del grupo es un clan o un nombre libre que no sea de cuenta ni de clan.
+- Pendiente (fase 3): ranking de clanes y estadísticas del perfil.

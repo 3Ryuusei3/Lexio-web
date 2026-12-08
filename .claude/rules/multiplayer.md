@@ -1,0 +1,27 @@
+---
+paths:
+  - "src/realtime/**"
+  - "src/services/multiplayer.ts"
+  - "src/hooks/useRoom*"
+  - "src/hooks/useJoinRoom.ts"
+  - "src/hooks/useHostPlays.ts"
+  - "src/hooks/useRealtimeConnection.tsx"
+  - "src/components/GameRoom.tsx"
+  - "src/components/game/**"
+  - "src/domain/multiplayer/**"
+  - "supabase/**"
+---
+# Multijugador
+- Estados de sala: `room → loading → game → lobby → … → lost`. El anfitrión genera tablero y decide fin de ronda; los jugadores reciben las letras por broadcast (`sendBoard`, reenvío cada 4 s) y envían palabras con `submit_word` (el servidor guarda las acertadas).
+- `realtime/roomRealtime.ts`: un canal por sala `room:<CODE>`; la BD es la fuente de verdad vía `get_room_snapshot`; los componentes leen `useRoomRealtimeStore`. `roomSession.ts`: identidad en la sala para recargas. `scoresRealtime.ts`: canal `scores` (`score_added`, `run_score_added`).
+- Dos formas: con pantalla principal (el anfitrión no juega, muestra el tablero) o `hostPlays` ("todos en su dispositivo", requiere nombre de grupo con las mismas reglas que el del jugador, que es el nombre en el ranking).
+- Jugadores siempre en silencio; el sonido está en la pantalla del anfitrión.
+- Al unirse, la app manda `p_supported_modes`; si la sala es de un modo que no conoce, el servidor responde `update_required`.
+- Entrar a mitad (migración `20261204120000_late_join`, variante de `join_room_as_player` con `p_late`): con la sala jugando o entre rondas (no en `lost`); quien entra a mitad de ronda espera (`lateJoin` en la sesión) y entra al acabar (salvo FIESTA).
+
+# Base de datos (Supabase)
+- `rooms`: puntuaciones del infinito y del diario (`state = 'lost'`, `difficulty`, `language`, `level`, `score`, `rounds`, `perfects`) **y** las salas multijugador (`code`, `state`, `current_word`, `game_mode`). Rankings: `state = 'lost'`, por dificultad e idioma, ordenados por `level desc, score asc`.
+- `room_players`, `room_words`, `rounds`, `daily_challenges`, `requests`.
+- `run_scores` (modos nuevos: `mode`, `difficulty`, `level`, `score`, `won`, `duration_ms`, `details jsonb`, `players`): solo escritura por RPC `insert_run_score`; lectura con `get_run_top_scores` (piso desc, puntos desc).
+- RLS: lectura pública; escritura solo con RPC `security definer` (`set search_path = ''`).
+- `supabase/schema.sql` es un volcado antiguo (no editar).

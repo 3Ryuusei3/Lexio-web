@@ -1,0 +1,36 @@
+---
+paths:
+  - "src/modes/*.ts"
+  - "src/modes/arcade/**"
+  - "src/hooks/**"
+  - "src/domain/**"
+  - "src/constant/**"
+  - "src/components/Game*.tsx"
+  - "src/components/game/**"
+  - "src/components/arcade/**"
+  - "src/scripts/**"
+---
+# Reglas del juego (modo infinito) y registro de modos
+
+## Infinito
+- Dificultades: `easy` = Estándar, `medium` = Difícil, `hard` = Experto (cambian el diccionario). `daily` = reto diario.
+- Puntos por letra (`POINTS_PER_LETTER`); objetivo de la ronda = 45 % de los puntos del nivel. No llegar = fin de la partida.
+- Estrellas por % conseguido: 45 → +1 nivel, 70 → +2, 90 → +3, 100 (perfecta) → +5 y la ronda acaba al instante.
+- Tiempo: empieza en 90 s; tras ronda no perfecta se quitan 0–3 s al azar según estrellas (nunca por debajo de 5 s); perfecta +1 s.
+- Retos (letras): enredada `still` (niv. 6–22 de 0 a 100 %), oscura `dark` (10–26), falsa `fake` (14–30), oculta `hidden` (18–34), espejo `mirrored` (30–62), primera letra `first` (42–70). Las letras se muestran tal cual al quedar un % de tiempo (60 % en niv. 6 → 40 % en niv. 60). Barajado cada 10 s.
+- Tablero: 12–22 palabras. Niveles 1–5: base de 5–6 letras sin letras raras y ≥70 % de palabras de Estándar; hasta el 15: ≤7 letras y ≤1 rara; niveles 1–10 y 11–30 exigen ciertas combinaciones de letras.
+- Tras 3+ estrellas se resaltan las letras más usadas en el nivel siguiente.
+- Reto diario: una sola ronda, palabra y retos fijados por el reto, ranking propio por número de reto.
+- Ideas aparcadas: rampa más suave al principio (objetivo 35 → 45 %, sin retos antes del nivel 8, máximo +2 niveles por ronda hasta el 10) y presión sin techo a partir del 30 (objetivo hasta 70 %, más tiempo quitado, retos dobles).
+
+## Registro de modos (`src/modes/`)
+- `types.ts`: `GameModeDefinition` (startTime, `levelConfig(level, ctx)` → objetivo, revelado, probabilidad de cada reto, `BoardSpec`, barajado; `levelsToAdvance`, `secondsAfterRound`, `generatesMechanics`, `singleRound`, `endsOnGoal`, `ranking: rooms | daily | run_scores`, `modifiers`).
+- `infinite.ts`, `daily.ts`, `babel/`, `fiesta/`, `arcade/`; `index.ts`: `getMode`, `resolveMode`, `dbDifficulty`, `useActiveMode`, `useLevelConfig`, `SUPPORTED_MODES`.
+- El diario es `gameMode = "daily"` con `gameDifficulty` = dificultad del reto. En BD se guarda como `difficulty = 'daily'`: la traducción está solo en `dbDifficulty`. Arriba a la izquierda muestra RETO DIARIO y la dificultad.
+- Para añadir un modo: archivo en `modes/`, registrarlo en `MODES`, añadirlo a `VALID_GAME_MODES` del store y al `check` de `run_scores.mode` / `create_room_with_host` en una migración nueva.
+
+## Teclado entre rondas (escritorio)
+- `hooks/useLobbyKeys` (montado en `GamePage`, solo escritorio y entre rondas: INFINITO, CLÁSICO, BABEL): Intro pulsa el botón principal de la pantalla y ← → van atrás y adelante. Pulsa los botones que hay en pantalla: el principal es un `.babel-climb-btn` (o la confirmación de carta / tienda, o un `[data-key-next]`), las flechas `.babel-nav-arrow--back/--fwd` y `.arcade-actions__back`. Nada si se escribe, hay una ventana abierta o es móvil. En «cómo se juega», Intro también avanza.
+
+## Pendiente
+- Modo RELÁMPAGO (rondas que acaban al llegar al objetivo, reloj global con segundos por palabra).
