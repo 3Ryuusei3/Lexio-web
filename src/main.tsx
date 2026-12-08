@@ -6,7 +6,7 @@ import './index.scss'
 import './babel.scss'
 import './fiesta.scss'
 import './onboarding.scss'
-import './i18n/config'
+import { languageReady } from './i18n/config'
 import './utils/installPrompt'
 import App from './App.tsx'
 import { isMobileLayout } from './hooks/useMobileLayout'
@@ -20,10 +20,11 @@ if (isMobileLayout()) html.classList.add('mobile')
 else if (shouldUseFluidScale()) html.classList.add('fluid-scale')
 
 // Nothing shown until the fonts are in (at most 1.5 s): the first frames
-// used the system font, everything out of place
+// used the system font, everything out of place. Nor before the saved
+// language's texts (English loads on demand)
 html.classList.add('booting')
 const booted = () => html.classList.remove('booting')
-void fontsReady.then(booted)
+void Promise.all([fontsReady, languageReady]).then(booted)
 
 createRoot(document.getElementById('root')!).render(
     <App />

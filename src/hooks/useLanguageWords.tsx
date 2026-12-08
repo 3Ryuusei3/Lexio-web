@@ -1,8 +1,8 @@
 import { useEffect } from "react";
-import { useTranslation } from "react-i18next";
 
 import { loadWordList, useWordLists, type WordListKey } from "../data/wordLists";
 import Difficulty from "../types/Difficulty";
+import { usePlayLanguage } from "../i18n/playLanguage";
 
 type WordsDifficulty = "easy" | "medium" | "hard";
 
@@ -13,7 +13,7 @@ const isWordsDifficulty = (value: unknown): value is WordsDifficulty =>
 const NONE: string[] = [];
 
 const keyFor = (language: string, difficulty: WordsDifficulty): WordListKey =>
-  language === "en" ? "en" : `es-${difficulty}`;
+  `${language === "en" ? "en" : "es"}-${difficulty}`;
 
 /**
  * The dictionary for this difficulty and language (and the Estándar one,
@@ -21,12 +21,12 @@ const keyFor = (language: string, difficulty: WordsDifficulty): WordListKey =>
  * until it arrives, then the component updates.
  */
 const useLanguageWords = (difficulty: Difficulty) => {
-  const { i18n } = useTranslation();
+  const playLanguage = usePlayLanguage();
   // Unknown values (old saved state, a room or daily challenge with another
   // name) fall back to medium instead of crashing the whole page
   const effective: WordsDifficulty = isWordsDifficulty(difficulty) ? difficulty : "medium";
-  const key = keyFor(i18n.language, effective);
-  const easyKey = keyFor(i18n.language, "easy");
+  const key = keyFor(playLanguage, effective);
+  const easyKey = keyFor(playLanguage, "easy");
   const words = useWordLists((s) => s.lists[key]);
   const easyWords = useWordLists((s) => s.lists[easyKey]);
 
@@ -39,7 +39,7 @@ const useLanguageWords = (difficulty: Difficulty) => {
     words: words ?? NONE,
     // Estándar list (most common words): the first levels lean on it
     easyWords: easyWords ?? NONE,
-    language: i18n.language,
+    language: playLanguage,
   };
 };
 

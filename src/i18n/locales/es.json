@@ -308,7 +308,9 @@
     "checkDefinition": "Ver definición",
     "rankingTotal": "RANKING TOTAL",
     "rankingLastRound": "ÚLTIMA RONDA",
-    "loadingSummary": "CARGANDO RESUMEN..."
+    "loadingSummary": "CARGANDO RESUMEN...",
+    "noScoresYet": "TODAVÍA NO HAY PUNTUACIONES",
+    "advanceAria": "AVANZAR AL SIGUIENTE NIVEL"
   },
   "gameOver": {
     "title": "¡Juego terminado!",
@@ -408,7 +410,22 @@
     "youAreIn": "¡ESTÁS DENTRO!",
     "roomTitle": "SALA {{code}}",
     "lateWaiting": "LA PARTIDA YA HA EMPEZADO: ENTRARÁS EN CUANTO ACABE ESTE NIVEL",
-    "modeTitle": "SALA {{mode}}"
+    "modeTitle": "SALA {{mode}}",
+    "errors": {
+      "gone": "LA SALA YA NO EXISTE",
+      "sessionLost": "NO SE HA PODIDO RECUPERAR TU SESIÓN, VUELVE A UNIRTE",
+      "hostNewRoom": "EL ANFITRIÓN HA CREADO UNA NUEVA SALA",
+      "advance": "ERROR INESPERADO AL AVANZAR DE NIVEL",
+      "start": "ERROR INESPERADO AL INICIAR LA PARTIDA",
+      "notifyEnd": "NO SE PUDO AVISAR A LOS JUGADORES DEL FIN DE PARTIDA",
+      "notifyRound": "NO SE PUDO AVISAR A LOS JUGADORES DEL FIN DE RONDA",
+      "word": "ERROR AL GENERAR LA PALABRA",
+      "newRoom": "ERROR AL CREAR LA NUEVA SALA"
+    },
+    "languageNotice": {
+      "en": "ESTA SALA JUEGA EN INGLÉS: LAS PALABRAS SON EN INGLÉS",
+      "es": "ESTA SALA JUEGA EN ESPAÑOL: LAS PALABRAS SON EN ESPAÑOL"
+    }
   },
   "install": {
     "button": "DESCARGAR",
@@ -1880,7 +1897,8 @@
       "notices": "AVISOS",
       "friends": "AMIGOS",
       "clans": "CLANES",
-      "account": "CUENTA"
+      "account": "CUENTA",
+      "language": "IDIOMA"
     },
     "icon": {
       "change": "CAMBIAR ICONO",
@@ -1895,7 +1913,22 @@
     "accountBox": {
       "title": "TU CUENTA",
       "hint": "RESERVA TU NOMBRE Y JUEGA DONDE QUIERAS. ADEMÁS, TE LLEGAN LAS INVITACIONES A SALAS Y LAS SOLICITUDES DE AMISTAD"
-    }
+    },
+    "language": "IDIOMA",
+    "lang": {
+      "uiTitle": "IDIOMA DEL JUEGO",
+      "uiHint": "TEXTOS, BOTONES Y EXPLICACIONES",
+      "wordsTitle": "IDIOMA DE LAS PALABRAS",
+      "wordsHint": "EL DICCIONARIO CON EL QUE JUEGAS, SUS PUNTOS Y SUS RANKINGS. SI NO ELIGES OTRO, EL MISMO QUE EL DEL JUEGO",
+      "mixed": "LEES EL JUEGO EN {{ui}} Y JUEGAS CON PALABRAS EN {{words}}",
+      "rooms": "EN LA SALA DE OTRA PERSONA SE JUEGA CON LAS PALABRAS DE LA SALA; LOS TEXTOS SIGUEN EN TU IDIOMA",
+      "noDaily": "EL RETO DIARIO SOLO ESTÁ EN ESPAÑOL",
+      "names": {
+        "es": "ESPAÑOL",
+        "en": "INGLÉS"
+      }
+    },
+    "customize": "PERSONALIZAR"
   },
   "friends": {
     "joinTitle": "ENTRAR EN LA SALA DE {{name}}",
@@ -1962,6 +1995,10 @@
       "clanInvite": "{{name}} INVITA A {{clan}} A JUGAR {{mode}}",
       "friendRequest": "{{name}} QUIERE SER TU AMIGO",
       "friendAccepted": "{{name}} HA ACEPTADO TU SOLICITUD"
+    },
+    "roomLanguage": {
+      "es": "PALABRAS EN ESPAÑOL",
+      "en": "PALABRAS EN INGLÉS"
     }
   },
   "invite": {
@@ -2000,18 +2037,18 @@
     "days": "HACE {{count}} DÍAS"
   },
   "welcome": {
-    "title": "¡BIENVENIDO A LEXIO!",
-    "lead": "FORMA PALABRAS CON LAS LETRAS ANTES DE QUE SE ACABE EL TIEMPO. ¿CÓMO QUIERES ENTRAR?",
-    "recommended": "RECOMENDADO",
-    "account": "CON CUENTA",
-    "perkName": "TU NOMBRE, SOLO PARA TI",
-    "perkVerified": "VERIFICADO EN LOS RANKINGS",
-    "perkClans": "CLANES CON TUS AMIGOS",
-    "perkDevices": "EN CUALQUIER DISPOSITIVO",
+    "lead": "FORMA PALABRAS CON LAS LETRAS ANTES DE QUE SE ACABE EL TIEMPO",
+    "askName": "¿CÓMO TE LLAMAS?",
+    "keepName": "CON UNA CUENTA NADIE MÁS PODRÁ USARLO",
     "google": "ENTRAR CON GOOGLE",
-    "guest": "COMO INVITADO",
-    "guestText": "ELIGE UN NOMBRE Y A JUGAR. SI LUEGO CREAS UNA CUENTA, TUS PARTIDAS SE VIENEN CONTIGO",
-    "guestPlay": "JUGAR COMO INVITADO"
+    "keepTitle": "GUARDA TU NOMBRE",
+    "signIn": "ENTRAR",
+    "langTitle": "¿EN QUÉ IDIOMA JUEGAS?",
+    "langOther": "WHICH LANGUAGE DO YOU PLAY IN?",
+    "langHint": "SE PUEDE CAMBIAR CUANDO QUIERAS",
+    "modesTitle": "¿QUÉ PUEDES HACER EN LEXIO?",
+    "modesPrev": "MODO ANTERIOR",
+    "modesNext": "MODO SIGUIENTE"
   },
   "auth": {
     "title": "¿QUIÉN JUEGA?",
@@ -2887,6 +2924,10 @@
         "name": "REMONTADA",
         "desc": "QUIEN VA DETRÁS GANA UN 50 % EXTRA"
       }
+    },
+    "art": {
+      "boom": "¡BOOM!",
+      "caught": "¡{{word}}!"
     }
   },
   "onboarding": {

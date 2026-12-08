@@ -9,6 +9,7 @@ import {
   cacheProfile,
   fetchProfile,
   readCachedProfile,
+  setProfileLanguage,
   takeOAuthReturnError,
   type Profile,
 } from "../services/auth";
@@ -18,6 +19,37 @@ import useNoticesStore from "./useNoticesStore";
 import useGameStore from "./useGameStore";
 import { setUserIcon } from "./useUserIcons";
 import { mergeRemoteHowto } from "../utils/howtoSeen";
+import { loadLanguage, savedLanguage, type Language } from "../i18n/config";
+import { getWordLanguage, setWordLanguage } from "../i18n/playLanguage";
+
+/** The account's languages: the saved ones are applied; none yet (new
+ *  account, or one from before) -> the device's are saved to it */
+const syncLanguage = (p: Profile): Profile => {
+  if (p.language === "es" || p.language === "en") {
+    if (p.language !== savedLanguage()) void loadLanguage(p.language);
+    const words = p.word_language === "es" || p.word_language === "en" ? p.word_language : null;
+    if (words !== getWordLanguage()) setWordLanguage(words);
+    return p;
+  }
+  const own = savedLanguage();
+  const words = getWordLanguage();
+  // (a server without the migration: they stay unsaved, nothing else)
+  void setProfileLanguage(own, words).catch(() => {});
+  return { ...p, language: own, word_language: words };
+};
+
+/** The account's copy of both languages (the device's are already set) */
+const saveLanguages = (get: () => AuthState, set: (s: Partial<AuthState>) => void) => {
+  const profile = get().profile;
+  if (get().status !== "account" || !profile) return;
+  const language = savedLanguage();
+  const words = getWordLanguage();
+  if (profile.language === language && (profile.word_language ?? null) === words) return;
+  const next = { ...profile, language, word_language: words };
+  cacheProfile(next);
+  set({ profile: next });
+  void setProfileLanguage(language, words).catch(() => {});
+};
 
 /** Your own icon also where others' are shown (rankings, friends) */
 const shareIcon = (p: Profile) =>
@@ -45,6 +77,10 @@ interface AuthState {
   setProfile: (profile: Profile) => void;
   /** Reads the profile again (e.g. after linking Google) */
   refresh: () => Promise<void>;
+  /** The player's interface language (the device's, and the account's) */
+  setLanguage: (language: Language) => Promise<void>;
+  /** The words' language (null: the interface's), device and account */
+  setWordLanguage: (words: Language | null) => void;
 }
 
 let started = false;
@@ -73,12 +109,13 @@ const useAuthStore = create<AuthState>()((set, get) => {
       set({ user, profile: cached, status: "account" });
       useGameStore.getState().setPlayerName(cached.name);
     }
-    const { profile, failed } = await fetchProfile(user.id);
+    const { profile: fetched, failed } = await fetchProfile(user.id);
     if (failed) {
       // Offline: keep the saved profile (or wait for the next refresh)
       if (!cached) set({ user });
       return;
     }
+    const profile = fetched && syncLanguage(fetched);
     cacheProfile(profile);
     set({ user, profile, status: profile ? "account" : "needsName" });
     if (profile) {
@@ -118,12 +155,26 @@ const useAuthStore = create<AuthState>()((set, get) => {
               icon: next.icon !== undefined ? next.icon : prev.icon,
               icon_color: next.icon_color ?? prev.icon_color,
               icon_ink: next.icon_ink ?? prev.icon_ink,
+              // (the RPCs don't send it back either)
+              language: next.language ?? prev.language,
+              word_language:
+                next.word_language !== undefined ? next.word_language : prev.word_language,
             }
-          : next;
+          : syncLanguage(next);
       cacheProfile(profile);
       shareIcon(profile);
       set({ profile, status: "account" });
       useGameStore.getState().setPlayerName(profile.name);
+    },
+
+    setLanguage: async (language) => {
+      await loadLanguage(language);
+      saveLanguages(get, set);
+    },
+
+    setWordLanguage: (words) => {
+      setWordLanguage(words);
+      saveLanguages(get, set);
     },
 
     refresh: async () => {

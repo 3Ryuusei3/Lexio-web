@@ -35,6 +35,7 @@ import BabelPanel from "./BabelPanel";
 import { IconCustomizer } from "./EmblemPicker";
 import PlayerTile from "./PlayerTile";
 import SegmentedTabs from "./SegmentedTabs";
+import LanguageSelector from "./LanguageSelector";
 import { showToast } from "./Toast";
 import VerifiedBadge from "./VerifiedBadge";
 
@@ -649,6 +650,7 @@ export function AccountForm({ onDone }: { onDone: () => void }) {
             setError(null);
           }}
         />
+        {creating && <LanguageSelector />}
         {creating && <Note>{t("auth.passwordWarning")}</Note>}
         <ErrorLine error={error} />
         <button
@@ -723,6 +725,7 @@ function ChooseNameView({ onDone }: { onDone: () => void }) {
           tone={tone}
           autoFocus
         />
+        <LanguageSelector />
         <ErrorLine error={error} />
         <button
           type="submit"
@@ -899,6 +902,16 @@ export function ProfileView({ onDone, inSection = false }: { onDone: () => void;
     return () => useUserSubview.getState().setBack(null);
   }, [inSection, inSubview]);
   const nameMsg = useNameMessage(draft, status, checking, true);
+  // "Mi cuenta" (the section's heading) asks for the icon editor
+  const wantEdit = useUserSubview((s) => s.wantEdit);
+  useEffect(() => {
+    if (!wantEdit) return;
+    useUserSubview.getState().setWantEdit(false);
+    setRenaming(false);
+    setConfirmDelete(false);
+    setError(null);
+    setEditingIcon(true);
+  }, [wantEdit]);
 
   const google = hasGoogle(user);
   const password = hasPassword(user);

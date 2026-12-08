@@ -1,5 +1,4 @@
 import { useEffect } from "react";
-import { useTranslation } from "react-i18next";
 
 import useGameStore from "../store/useGameStore";
 import useLanguageWords from "./useLanguageWords";
@@ -10,12 +9,13 @@ import { getLanguageConstants } from "../constant";
 import { useActiveMode, useLevelConfig } from "../modes";
 
 import { canFormWord, countLetters, pickBoard } from "../utils/pickBoard";
+import { usePlayLanguage } from "../i18n/playLanguage";
 
 const useRandomWords = (
   difficulty: Difficulty = "hard",
   skipGeneration: boolean = false,
 ) => {
-  const { i18n } = useTranslation();
+  const playLanguage = usePlayLanguage();
   const {
     setRandomWord,
     setPossibleWords,
@@ -67,7 +67,7 @@ const useRandomWords = (
       }
 
       // Board of this level, as the mode's BoardSpec says
-      const { RARE_LETTERS } = getLanguageConstants(i18n.language);
+      const { RARE_LETTERS } = getLanguageConstants(playLanguage);
       const { word, possibleWords: possibleWordsList } = pickBoard({
         words,
         easyWords,
@@ -89,7 +89,7 @@ const useRandomWords = (
     setPossibleWords,
     setHiddenLetterIndex,
     difficulty,
-    i18n.language,
+    playLanguage,
     previousRoundsWords,
     dailyChallengeWord,
     mode,

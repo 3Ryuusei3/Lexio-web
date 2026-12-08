@@ -50,23 +50,37 @@ export async function createRoomWithHost(
   difficulty: string,
   roomName?: string,
   gameMode: GameModeId = "infinite",
+  language = "es",
 ): Promise<DbResponse<{ room: RoomRow; host: RoomPlayerRow }>> {
   const base = { p_code: code, p_host_name: hostName, p_difficulty: difficulty };
-  // Other modes need the 20261130120000_game_modes migration (5 arguments);
-  // infinite rooms are created exactly as before
-  let { data, error } =
-    gameMode !== "infinite"
+  // Rooms in English: the 6-argument variant (20261222120000_english).
+  // Without it yet (PGRST202) they're created the usual way, as Spanish ones
+  const english =
+    language !== "es"
       ? await supabase.rpc("create_room_with_host", {
           ...base,
           p_room_name: roomName ?? "",
           p_game_mode: gameMode,
+          p_language: language,
         })
-      : roomName
+      : null;
+  // Other modes need the 20261130120000_game_modes migration (5 arguments);
+  // infinite rooms are created exactly as before
+  let { data, error } =
+    english && english.error?.code !== "PGRST202"
+      ? english
+      : gameMode !== "infinite"
         ? await supabase.rpc("create_room_with_host", {
             ...base,
-            p_room_name: roomName,
+            p_room_name: roomName ?? "",
+            p_game_mode: gameMode,
           })
-        : await supabase.rpc("create_room_with_host", base);
+        : roomName
+          ? await supabase.rpc("create_room_with_host", {
+              ...base,
+              p_room_name: roomName,
+            })
+          : await supabase.rpc("create_room_with_host", base);
 
   // Database without the 20261125120000_room_group_name migration yet: the
   // 4-argument function doesn't exist -> create it the old way (host name)

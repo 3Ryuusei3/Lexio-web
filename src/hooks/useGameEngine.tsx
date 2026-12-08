@@ -1,16 +1,16 @@
 import { useMemo } from 'react';
-import { useTranslation } from 'react-i18next';
 import GameEngine from '../domain/game/GameEngine';
+import { usePlayLanguage } from "../i18n/playLanguage";
 
 /**
  * Hook para usar el GameEngine con el idioma actual
  */
 export const useGameEngine = () => {
-  const { i18n } = useTranslation();
+  const playLanguage = usePlayLanguage();
   
   const gameEngine = useMemo(() => {
-    return new GameEngine(i18n.language);
-  }, [i18n.language]);
+    return new GameEngine(playLanguage);
+  }, [playLanguage]);
   
   return gameEngine;
 };

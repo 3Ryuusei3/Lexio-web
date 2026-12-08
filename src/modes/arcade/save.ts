@@ -2,12 +2,12 @@
  * INFINITO arcade: its score goes to run_scores (mode "arcade"), ranked by
  * points. Used when the game is lost and when the player gives up.
  */
-import i18n from "i18next";
 
 import { insertRunScore } from "../../services/runScores";
 import useArcadeStore from "../../store/useArcadeStore";
 import useGameStore from "../../store/useGameStore";
 import { soloPlayName } from "../../utils/soloName";
+import { getPlayLanguage } from "../../i18n/playLanguage";
 
 /** A room's game: the group's name, the room and who played */
 export interface ArcadeRoomSave {
@@ -22,7 +22,7 @@ export function saveArcadeScore(score: number, room?: ArcadeRoomSave) {
   insertRunScore({
     mode: "arcade",
     difficulty: game.gameDifficulty,
-    language: i18n.language,
+    language: getPlayLanguage(),
     name: room ? room.name : soloPlayName(),
     players: room ? "multi" : "single",
     score,

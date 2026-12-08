@@ -46,6 +46,7 @@ import {
 } from "./tiles";
 import { showToast } from "../../atoms/Toast";
 import { WORDLIST_COLUMNS } from "../../utils/wordColumns";
+import { usePlayLanguage } from "../../i18n/playLanguage";
 
 const STREAK_WORDS = 3;
 const STREAK_WINDOW_MS = 10000;
@@ -152,7 +153,8 @@ export default function useBabelFloor({
   clearInput,
 }: Params): BabelFloorState {
   const { i18n } = useTranslation();
-  const { POINTS_PER_LETTER } = getLanguageConstants(i18n.language);
+  const playLanguage = usePlayLanguage();
+  const { POINTS_PER_LETTER } = getLanguageConstants(playLanguage);
   const floor = useBabelStore((s) => s.floor);
   const cards = useBabelStore((s) => s.cards);
   const bossId = useBabelStore((s) => s.bossId);

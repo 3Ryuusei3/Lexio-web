@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef } from "react";
-import { useTranslation } from "react-i18next";
 
 import useGameStore from "../store/useGameStore";
 
@@ -13,6 +12,7 @@ import Word from "../types/Word";
 
 import shuffleSound from "../assets/sounds/shuffle.mp3";
 import { playSound, preloadSound } from "../utils/sound";
+import { usePlayLanguage } from "../i18n/playLanguage";
 
 const createLetterObject = (
   word: string,
@@ -166,8 +166,8 @@ const useShuffledWord = (
   /** INFINITO arcade: one tile is the X (LEXIO bar) */
   withXTile = false,
 ) => {
-  const { i18n } = useTranslation();
-  const { LETTERS } = getLanguageConstants(i18n.language);
+  const playLanguage = usePlayLanguage();
+  const { LETTERS } = getLanguageConstants(playLanguage);
   const { level, hiddenLetterIndex } = useGameStore();
 
   const [shuffledWordObject, setShuffledWordObject] = useState<

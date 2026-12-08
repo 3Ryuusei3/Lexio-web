@@ -1,9 +1,25 @@
 import { supabase } from "../lib/supabase";
+import { getPlayLanguage } from "../i18n/playLanguage";
 
 export type DbResponse<T> = {
   data: T | null;
   error: any;
 };
+
+/**
+ * One row of `requests`. In English it says so (`language`, migration
+ * 20261222120000_english); a database without that column yet (PGRST204)
+ * gets the row without it. Spanish rows are sent exactly as before.
+ */
+async function insertRequest(row: Record<string, unknown>) {
+  if (getPlayLanguage() === "en") {
+    const res = await supabase
+      .from("requests")
+      .insert([{ ...row, language: "en" }]);
+    if (res.error?.code !== "PGRST204") return res;
+  }
+  return supabase.from("requests").insert([row]);
+}
 
 interface WordRequestParams {
   word: string;
@@ -16,16 +32,14 @@ interface WordRequestParams {
 export async function submitWordRequest(
   params: WordRequestParams,
 ): Promise<DbResponse<any>> {
-  const { data, error } = await supabase.from("requests").insert([
-    {
-      word: params.word,
-      difficulty: params.difficulty,
-      original_word: params.originalWord,
-      action: params.action,
-      state: "to_do",
-      room_name: params.roomName || null,
-    },
-  ]);
+  const { data, error } = await insertRequest({
+    word: params.word,
+    difficulty: params.difficulty,
+    original_word: params.originalWord,
+    action: params.action,
+    state: "to_do",
+    room_name: params.roomName || null,
+  });
 
   return { data, error };
 }
@@ -44,15 +58,13 @@ interface FeedbackParams {
 export async function submitFeedback(
   params: FeedbackParams,
 ): Promise<DbResponse<any>> {
-  const { data, error } = await supabase.from("requests").insert([
-    {
-      type: "feedback",
-      message: params.message,
-      difficulty: params.difficulty || null,
-      state: "to_do",
-      room_name: params.roomName || null,
-    },
-  ]);
+  const { data, error } = await insertRequest({
+    type: "feedback",
+    message: params.message,
+    difficulty: params.difficulty || null,
+    state: "to_do",
+    room_name: params.roomName || null,
+  });
 
   return { data, error };
 }

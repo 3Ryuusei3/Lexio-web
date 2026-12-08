@@ -4,7 +4,6 @@
  * screen. Screens call these functions; they hold no rules themselves.
  */
 import { soloPlayName } from "../../utils/soloName";
-import i18n from "i18next";
 
 import useGameStore from "../../store/useGameStore";
 import useBabelStore, {
@@ -74,6 +73,7 @@ import {
   type FloorPointsFrom,
   type FloorResult,
 } from "./economy";
+import { getPlayLanguage } from "../../i18n/playLanguage";
 
 export const FREEZE_SECONDS = 10;
 /** Tragaperras: between 0 and this many coins */
@@ -554,7 +554,7 @@ const drawPlan = (): BabelRunState["plan"] => {
   if (!has("fate") && !has("wordForge") && !has("mapMaker")) return null;
   const e = floorEffects(effects(), next);
   const fate = has("fate") && next < BOSS_FLOOR ? fateOptions(next, e) : [];
-  const pool = (FORGE_LETTERS[i18n.language?.slice(0, 2)] ?? FORGE_LETTERS.es).split("");
+  const pool = (FORGE_LETTERS[getPlayLanguage()] ?? FORGE_LETTERS.es).split("");
   const letters = has("wordForge")
     ? pool
         .map((l) => ({ l, k: Math.random() }))
@@ -1346,7 +1346,7 @@ export const finishRun = (won: boolean) => {
   insertRunScore({
     mode: "babel",
     difficulty: game.gameDifficulty,
-    language: i18n.language,
+    language: getPlayLanguage(),
     // Rooms: the group's name (or the host's, with a main screen)
     name: room ? rt.room?.name || game.playerName : soloPlayName(),
     players: room ? "multi" : "single",

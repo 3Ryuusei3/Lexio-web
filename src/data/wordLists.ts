@@ -5,13 +5,16 @@ import { create } from "zustand";
  * the app starts without them and only fetches the one being played (the
  * start screen asks for it already, so it's in by the time a game starts).
  */
-export type WordListKey = "es-easy" | "es-medium" | "es-hard" | "en";
+export type WordListKey = "es-easy" | "es-medium" | "es-hard" | "en-easy" | "en-medium" | "en-hard";
 
 const LOADERS: Record<WordListKey, () => Promise<{ default: { words: string[] } }>> = {
   "es-easy": () => import("./easy.json"),
   "es-medium": () => import("./medium.json"),
   "es-hard": () => import("./hard.json"),
-  en: () => import("./en.json"),
+  // English: SCOWL + word frequencies (src/scripts/generateEnglishWords.cjs)
+  "en-easy": () => import("./en-easy.json"),
+  "en-medium": () => import("./en-medium.json"),
+  "en-hard": () => import("./en-hard.json"),
 };
 
 export const useWordLists = create<{ lists: Partial<Record<WordListKey, string[]>> }>()(

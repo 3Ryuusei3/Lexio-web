@@ -210,7 +210,7 @@ export default function GameLost() {
       try {
         const newWordData = generateNewWord();
         if (!newWordData) {
-          showToast("Error al generar la palabra", "error");
+          showToast(t("room.errors.word"), "error");
           setIsCreatingRoom(false);
           return;
         }
@@ -231,7 +231,7 @@ export default function GameLost() {
         );
 
         if (result.error || !result.data) {
-          showToast("Error al crear la nueva sala", "error");
+          showToast(t("room.errors.newRoom"), "error");
           setIsCreatingRoom(false);
           return;
         }
@@ -252,7 +252,7 @@ export default function GameLost() {
         navigate(`/game?id=${newRoomCode}`);
         setMode("room");
       } catch (err) {
-        showToast("Error al crear la nueva sala", "error");
+        showToast(t("room.errors.newRoom"), "error");
         setIsCreatingRoom(false);
       }
     } else if (players === "multi" && role === "player") {

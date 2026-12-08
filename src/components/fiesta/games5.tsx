@@ -24,12 +24,13 @@ import {
   type ParejasRound,
   type ParejasX,
 } from "../../modes/fiesta/games5";
-import { ALPHABET } from "../../modes/fiesta/words";
+import { alphabetFor } from "../../modes/fiesta/words";
 import type { PhoneProps } from "./games";
 import { useElapsed, useX } from "./games2";
 import { Flash, PlayerTile, Tiles, playerColor } from "./parts";
 import WordEntry from "./WordEntry";
 import FitText from "../../atoms/FitText";
+import { usePlayLanguage } from "../../i18n/playLanguage";
 
 const secsLeft = (ms: number) => Math.max(0, Math.ceil(ms / 1000));
 
@@ -213,12 +214,13 @@ const groupRow = (x: LexidleX | undefined) => ({
 
 /** The letters as a keyboard: green, yellow, out, or not tried */
 function LexKeys({ x }: { x: LexidleX | undefined }) {
+  const playLanguage = usePlayLanguage();
   const greens = new Set(x?.greens.filter(Boolean));
   const yellows = new Set(x?.yellows);
   const greys = new Set(x?.greys);
   return (
     <div className="fiesta-lex__keys">
-      {ALPHABET.toUpperCase()
+      {alphabetFor(playLanguage).toUpperCase()
         .split("")
         .map((c) => (
           <span

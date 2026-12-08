@@ -28,6 +28,11 @@ vi.mock("../../realtime/roomRealtime", async () => {
   };
 });
 vi.mock("i18next", () => ({ default: { language: "es" } }));
+vi.mock("../../i18n/config", () => ({
+  default: { language: "es", t: (k: string) => k },
+  loadLanguage: async () => {},
+  savedLanguage: () => "es",
+}));
 
 import useGameStore from "../../store/useGameStore";
 import useBabelStore, { INITIAL_RUN } from "../../store/useBabelStore";

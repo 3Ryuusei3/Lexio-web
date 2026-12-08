@@ -214,7 +214,7 @@ export default function GameLobby() {
         setMode("loading");
       } catch (err) {
         console.error("Unexpected error advancing round:", err);
-        showToast("Error inesperado al avanzar de nivel", "error");
+        showToast(t("room.errors.advance"), "error");
       } finally {
         setIsAdvancing(false);
       }
@@ -222,6 +222,7 @@ export default function GameLobby() {
       setMode("loading");
     }
   }, [
+    t,
     canAdvance,
     isAdvancing,
     isPlayer,
@@ -279,7 +280,7 @@ export default function GameLobby() {
         className="game__container game__container--lobby f-jc-c"
         tabIndex={0}
         role="button"
-        aria-label="Avanzar al siguiente nivel"
+        aria-label={t("lobby.advanceAria")}
       >
         <div className="difficulty-tag">
           <DifficultyTag

@@ -28,6 +28,15 @@ export function shuffle<T>(list: readonly T[], rng: Rng): T[] {
 
 export const VOWELS = "aeiou";
 export const ALPHABET = "abcdefghijklmnñopqrstuvwxyz";
+/** The party's alphabet (keyboards, filler letters): English has no ñ */
+export const alphabetFor = (language: string) =>
+  language === "en" ? ALPHABET.replace("ñ", "") : ALPHABET;
+let partyLanguage = "es";
+/** The host sets the room's language when the party's dictionaries load */
+export function setPartyLanguage(language: string) {
+  partyLanguage = language;
+}
+export const partyAlphabet = () => alphabetFor(partyLanguage);
 /** Common consonants (fake words should look Spanish) */
 export const CONSONANTS = "bcdfglmnprstv";
 

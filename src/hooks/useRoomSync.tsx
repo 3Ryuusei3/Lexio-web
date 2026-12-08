@@ -15,6 +15,7 @@ import {
   markRoomLeft,
 } from "../realtime/roomSession";
 import i18n from "../i18n/config";
+import { getPlayLanguage, getRoomLanguage, setRoomLanguage } from "../i18n/playLanguage";
 import { countLetters, canFormWord } from "../utils";
 import { showToast } from "../atoms/Toast";
 import { getMode, isGameModeId } from "../modes";
@@ -84,6 +85,12 @@ export default function useRoomSync() {
   const appliedKeyRef = useRef("");
   const preparedRoundRef = useRef<number | null>(null);
   const redirectedRef = useRef<string | null>(null);
+  // Room whose language notice was already shown (once per room)
+  const noticedLanguageRef = useRef<string | null>(null);
+  // Out of a room: the game's language is the player's own again
+  useEffect(() => {
+    if (players !== "multi" || !roomCode) setRoomLanguage(null);
+  }, [players, roomCode]);
 
   // 1. Conexión a la sala
   useEffect(() => {
@@ -117,7 +124,7 @@ export default function useRoomSync() {
     s.setPlayers("single");
     s.setMode("start");
     navigate("/", { replace: true });
-    showToast("La sala ya no existe", "warning", 4000);
+    showToast(i18n.t("room.errors.gone"), "warning", 4000);
   }, [notFound, players, role, roomCode, navigate]);
 
   // Seen in the room's list: if it then disappears, the host took this
@@ -160,8 +167,8 @@ export default function useRoomSync() {
     s.setMode("room");
     showToast(
       notFound
-        ? "La sala ya no existe"
-        : "No se ha podido recuperar tu sesión, vuelve a unirte",
+        ? i18n.t("room.errors.gone")
+        : i18n.t("room.errors.sessionLost"),
       "warning",
       4000,
     );
@@ -177,7 +184,7 @@ export default function useRoomSync() {
       if (redirectedRef.current === room.new_room_code) return;
       redirectedRef.current = room.new_room_code;
       const newCode = room.new_room_code;
-      showToast("El anfitrión ha creado una nueva sala", "info", 3000);
+      showToast(i18n.t("room.errors.hostNewRoom"), "info", 3000);
       resetProgress();
       store.setMode("room");
       store.setRoomCode(newCode);
@@ -194,6 +201,21 @@ export default function useRoomSync() {
       room.game_mode !== store.gameMode
     ) {
       store.setGameMode(room.game_mode);
+    }
+
+    // The room's language: players play with its words (dictionary, letters,
+    // points) and keep reading everything in their own; told once if it isn't
+    // theirs. The words change with it, so this runs again. (The host plays
+    // in its own: the room was created in it.)
+    const roomLanguage = room.language === "en" ? "en" : "es";
+    if (store.role === "player" && roomLanguage !== getRoomLanguage()) {
+      const before = getPlayLanguage();
+      if (roomLanguage !== i18n.language && noticedLanguageRef.current !== room.code) {
+        noticedLanguageRef.current = room.code;
+        showToast(i18n.t(`room.languageNotice.${roomLanguage}`), "info", 7000);
+      }
+      setRoomLanguage(roomLanguage);
+      if (before !== roomLanguage) return;
     }
 
     // Dificultad de la sala (el diccionario depende de ella)

@@ -7,6 +7,7 @@ import { boardSpecAt } from "../modes/infinite";
 import { canFormWord, countLetters } from "../utils";
 import type DailyChallenge from "../types/DailyChallenge";
 import { dailyHasLightning } from "../utils/dailyLightning";
+import { usePlayLanguage } from "../i18n/playLanguage";
 
 /** Today's challenges, in the order they are listed */
 const MECHANICS = [
@@ -27,14 +28,15 @@ interface Props {
  * Still loading: the same box with dashes.
  */
 export default function DailyChallengeInfo({ challenge }: Props) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
+  const playLanguage = usePlayLanguage();
   const { words } = useLanguageWords(challenge?.difficulty ?? "easy");
 
   // Words to find: the ones the game will ask for (same rule as the round)
   const wordCount = useMemo(() => {
     // (the dictionary may still be loading: dashes until then)
     if (!challenge || words.length === 0) return null;
-    const [minLen, maxLen] = boardSpecAt(1, i18n.language).wordLength;
+    const [minLen, maxLen] = boardSpecAt(1, playLanguage).wordLength;
     const letters = countLetters(challenge.word);
     return words.filter(
       (w) =>
@@ -42,7 +44,7 @@ export default function DailyChallengeInfo({ challenge }: Props) {
         w.length <= maxLen &&
         canFormWord(countLetters(w), letters),
     ).length;
-  }, [challenge, words, i18n.language]);
+  }, [challenge, words, playLanguage]);
 
   const mechanics = challenge
     ? [

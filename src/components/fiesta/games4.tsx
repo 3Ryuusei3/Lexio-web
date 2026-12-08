@@ -10,11 +10,12 @@ import {
   type AhorcadoRound,
   type AhorcadoX,
 } from "../../modes/fiesta/games4";
-import { ALPHABET } from "../../modes/fiesta/words";
+import { alphabetFor } from "../../modes/fiesta/words";
 import type { PhoneProps } from "./games";
 import { useElapsed, useX } from "./games2";
 import { Flash, PlayerTile, Tiles } from "./parts";
 import WordEntry from "./WordEntry";
+import { usePlayLanguage } from "../../i18n/playLanguage";
 
 /** The hangman, drawn from the ground up: one more piece for each wrong
  *  letter (ground, post, beam, rope, head, body, arms, legs: 10) */
@@ -99,6 +100,7 @@ function AhorcadoTv({ round }: { round: AhorcadoRound }) {
 
 function AhorcadoPhone({ round, meId, send }: PhoneProps<AhorcadoRound>) {
   const { t } = useTranslation();
+  const playLanguage = usePlayLanguage();
   const { x, asked, turn, misses } = useAhorcado(round);
   const mine = x?.turn === meId;
   const lostTurn = !!x?.skip.includes(meId);
@@ -132,7 +134,7 @@ function AhorcadoPhone({ round, meId, send }: PhoneProps<AhorcadoRound>) {
       </div>
       {/* The letters: only on your turn (the ones asked, crossed out) */}
       <div className="fiesta-ahorcado__keys">
-        {ALPHABET.toUpperCase()
+        {alphabetFor(playLanguage).toUpperCase()
           .split("")
           .map((c) => (
             <button

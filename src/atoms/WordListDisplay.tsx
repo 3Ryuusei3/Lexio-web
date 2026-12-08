@@ -5,6 +5,7 @@ import Word from "../types/Word";
 import useGameStore from "../store/useGameStore";
 import { getDictionaryUrl } from "../utils";
 import Tooltip from "./Tooltip";
+import { usePlayLanguage } from "../i18n/playLanguage";
 
 interface WordListDisplayProps {
   lastLevelWords: Word[];
@@ -25,7 +26,8 @@ export default function WordListDisplay({
   playerName,
   title,
 }: WordListDisplayProps) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
+  const playLanguage = usePlayLanguage();
   const { role, hostPlays } = useGameStore();
   // Someone else's words in white only for those who play (a host's main
   // screen shows every found word the same)
@@ -57,7 +59,7 @@ export default function WordListDisplay({
             <li key={`${index}-${word.word}`}>
               <Link
                 className={`word-review__word ${word.guessed ? (isOther ? "is-other" : "is-found") : "is-missed"}`}
-                to={getDictionaryUrl(word.word, i18n.language)}
+                to={getDictionaryUrl(word.word, playLanguage)}
                 target="_blank"
                 rel="noreferrer"
                 title={t("game.wordMeaning")}

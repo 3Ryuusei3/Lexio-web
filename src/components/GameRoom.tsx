@@ -13,6 +13,7 @@ import { useRoomRealtimeStore } from "../realtime/roomRealtime";
 import { sfx } from "../utils/sfx";
 import { isValidPlayerName, sanitizePlayerName } from "../utils";
 import { useTranslation } from "react-i18next";
+import RoomLanguageBar from "../atoms/RoomLanguageBar";
 import { showToast } from "../atoms/Toast";
 import useMobileLayout from "../hooks/useMobileLayout";
 import { primeMobileKeyboard } from "../utils/mobileKeyboard";
@@ -124,7 +125,7 @@ export default function GameRoom() {
 
       setMode("loading");
     } catch {
-      showToast("Error inesperado al iniciar la partida", "error");
+      showToast(t("room.errors.start"), "error");
     } finally {
       setIsStarting(false);
     }
@@ -411,6 +412,7 @@ export default function GameRoom() {
                   : t("game.waitingForHost")}
               </p>
             </div>
+            <RoomLanguageBar />
             {howtoButton}
             {roomTabs}
           </div>

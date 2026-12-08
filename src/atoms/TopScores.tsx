@@ -31,6 +31,7 @@ import SegmentedTabs from "./SegmentedTabs";
 import useMobileLayout from "../hooks/useMobileLayout";
 import arrowLeft from "../assets/arrow-left.svg";
 import arrowRight from "../assets/arrow-right.svg";
+import { usePlayLanguage } from "../i18n/playLanguage";
 
 const dots = (n: number) => ".".repeat(Math.max(0, n));
 const isDailyDifficulty = (d: Difficulty) => d === "daily";
@@ -70,6 +71,7 @@ export default function TopScores({
   periodTabs = false,
 }: TopScoresProps) {
   const { t, i18n } = useTranslation();
+  const playLanguage = usePlayLanguage();
   const { highestScore } = useGameStore();
   // What's already known for this ranking shows at once (cache), then the
   // fresh copy replaces it
@@ -77,7 +79,7 @@ export default function TopScores({
   const useCache = !ownGame && !highlightCode;
   const cached =
     useCache && !isDailyDifficulty(difficulty)
-      ? cachedDifficultyRanking(difficulty, i18n.language, mode)
+      ? cachedDifficultyRanking(difficulty, playLanguage, mode)
       : undefined;
   const [allTimeScores, setAllTimeScores] = useState<TopScore[]>(
     cached?.allTime ?? [],
@@ -106,7 +108,7 @@ export default function TopScores({
         if (!challengeNumber) return;
         setDailyScores(await fetchDailyRanking(challengeNumber));
       } else {
-        const currentLanguage = i18n.language;
+        const currentLanguage = playLanguage;
         const ranking = await fetchDifficultyRanking(
           difficulty,
           currentLanguage,
@@ -145,12 +147,12 @@ export default function TopScores({
         challengeNumber ? (cachedDailyRanking(challengeNumber) ?? []) : [],
       );
     } else {
-      const known = cachedDifficultyRanking(difficulty, i18n.language, mode);
+      const known = cachedDifficultyRanking(difficulty, playLanguage, mode);
       setAllTimeScores(known?.allTime ?? []);
       setWeeklyScores(known?.weekly ?? []);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [difficulty, i18n.language, isDaily, challengeNumber, mode]);
+  }, [difficulty, playLanguage, isDaily, challengeNumber, mode]);
 
   useEffect(() => {
     fetchScores();
@@ -163,7 +165,7 @@ export default function TopScores({
           ? p.challenge_number === challengeNumber
           : (p.mode ?? "infinite") === mode &&
             p.difficulty === difficulty &&
-            p.language === i18n.language;
+            p.language === playLanguage;
       if (!relevant) return;
       if (debounce) clearTimeout(debounce);
       debounce = setTimeout(fetchScores, 500);
@@ -177,7 +179,7 @@ export default function TopScores({
   }, [
     highestScore,
     difficulty,
-    i18n.language,
+    playLanguage,
     isDaily,
     challengeNumber,
     highlightCode,

@@ -10,13 +10,14 @@ import useUserSubview from "../store/useUserSubview";
 import useSlideIn from "../hooks/useSlideIn";
 import { AccountForm, EntryView, ProfileView, focusAccountBox } from "./AccessModal";
 import FriendsView from "./FriendsView";
+import LanguageSection from "./LanguageSection";
 import NoticesView from "./NoticesView";
 import { ClansContent } from "./ClansModal";
 import PlayerTile from "./PlayerTile";
 import SegmentedTabs from "./SegmentedTabs";
 import StatsPanel from "./StatsPanel";
 
-type Section = "notices" | "friends" | "clans" | "account";
+type Section = "notices" | "friends" | "clans" | "account" | "language";
 
 /**
  * "Mi usuario": the player's own page, in the home's box (like a mode's
@@ -29,16 +30,16 @@ export default function UserSection({ split = false }: { split?: boolean }) {
   // (no notices tab when they have their own box)
   const withNotices = !split;
   const setUserOpen = useGameStore((s) => s.setUserOpen);
+  const playerName = useGameStore((s) => s.playerName);
   const isAccount = useAuthStore((s) => s.status === "account");
   const incoming = useIncomingCount();
   const unread = useUnreadCount();
-  // Asked for (a toast, a friend link) or the first one (guests: the
-  // account, to make one)
+  // Asked for (a toast, a friend link) or the first one: the account
   const [section, setSection] = useState<Section>(() => {
     const asked = useNoticesStore.getState().openSection;
     if (asked && (asked !== "notices" || withNotices)) return asked;
     if (useFriendsStore.getState().invite) return "friends";
-    return isAccount ? (withNotices ? "notices" : "friends") : "account";
+    return "account";
   });
   const openSection = useNoticesStore((s) => s.openSection);
   useEffect(() => {
@@ -59,6 +60,19 @@ export default function UserSection({ split = false }: { split?: boolean }) {
     if (split) window.setTimeout(focusAccountBox, 350);
   }, [askAccount, split]);
   const close = () => setUserOpen(false);
+  const customize = () => {
+    useClanStore.getState().setView("list");
+    setSection("account");
+    if (isAccount) useUserSubview.getState().setWantEdit(true);
+    else {
+      setEntryTab("guest");
+      window.setTimeout(() => {
+        const field = document.getElementById("access-guest-name") as HTMLInputElement | null;
+        field?.focus();
+        field?.select();
+      }, 50);
+    }
+  };
   // Inside a view of a section (a clan, a new clan, the icon…): no tabs, and
   // "back" goes back to the section
   const clanView = useClanStore((s) => s.view);
@@ -81,12 +95,13 @@ export default function UserSection({ split = false }: { split?: boolean }) {
   }, []);
 
   const sections: { key: Section; label: string; badge?: number }[] = [
+    { key: "account", label: t("user.tabs.account") },
     ...(isAccount && withNotices
       ? [{ key: "notices" as const, label: t("user.tabs.notices"), badge: unread }]
       : []),
     { key: "friends", label: t("user.tabs.friends"), badge: incoming },
     { key: "clans", label: t("user.tabs.clans") },
-    { key: "account", label: t("user.tabs.account") },
+    { key: "language", label: t("user.tabs.language") },
   ];
 
   // Switching tabs: the section slides in from the side of its tab; a view
@@ -116,10 +131,17 @@ export default function UserSection({ split = false }: { split?: boolean }) {
             {t("common.back")}
           </span>
         </button>
-        <span className="mode-head__badge mode-head__badge--user">
+        {/* The player's icon and name, like a mode's heading: tapped,
+            straight to customizing them (guests: their name) */}
+        <button
+          type="button"
+          className="mode-head__badge mode-head__badge--user mode-head__badge--button"
+          onClick={customize}
+          title={t("user.customize")}
+        >
           <PlayerTile size="sm" />
-          {t("user.heading")}
-        </span>
+          {playerName || t("user.heading")}
+        </button>
       </div>
       {!sub && (
         <SegmentedTabs
@@ -138,6 +160,8 @@ export default function UserSection({ split = false }: { split?: boolean }) {
             <FriendsView />
           ) : section === "clans" ? (
             <ClansContent />
+          ) : section === "language" ? (
+            <LanguageSection />
           ) : isAccount ? (
             <>
               <StatsPanel />

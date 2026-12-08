@@ -15,6 +15,7 @@ import { chooseBoss, setPlan, setPlanDone, setPlanMaps } from "../../modes/babel
 import { sendBabelAction } from "../../modes/babel/room";
 import useMobileLayout from "../../hooks/useMobileLayout";
 import type { BossId } from "../../modes/babel/bosses";
+import { usePlayLanguage } from "../../i18n/playLanguage";
 
 /** Medida justa / Jugada maestra: their fixed options */
 const FIXED: Record<string, string[]> = {
@@ -208,7 +209,7 @@ function MapOption({ word, count }: { word: string; count: number }) {
 /** Cartógrafo: the host (or the solo player) makes the next floor's two
  *  boards; everyone sees them through the run */
 function useMapBoards(floor: number) {
-  const { i18n } = useTranslation();
+  const playLanguage = usePlayLanguage();
   const cards = useBabelStore((s) => s.cards);
   const plan = useBabelStore((s) => s.plan);
   const multi = useBabelStore((s) => s.multi);
@@ -226,7 +227,7 @@ function useMapBoards(floor: number) {
     if (!wants || !words?.length) return;
     const own = cards.map((c) => (c.id === "mapMaker" ? { ...c, pick: undefined } : c));
     const board = floorBoard(floor, floorEffects(computeEffects(own), floor));
-    const { RARE_LETTERS } = getLanguageConstants(i18n.language);
+    const { RARE_LETTERS } = getLanguageConstants(playLanguage);
     const first = pickBoard({ words, easyWords, board, rareLetters: RARE_LETTERS, previousRoundsWords: previous });
     const second = pickBoard({
       words,

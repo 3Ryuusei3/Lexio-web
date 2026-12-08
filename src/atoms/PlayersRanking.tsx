@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import useGameStore from "../store/useGameStore";
 import { useRoomRealtimeStore } from "../realtime/roomRealtime";
@@ -29,6 +30,7 @@ export default function PlayersRanking({
   toggleable = false,
   showTitle = true,
 }: PlayersRankingProps) {
+  const { t } = useTranslation();
   const { playerName } = useGameStore();
   // Lista de jugadores y presencia mantenidas por roomRealtime
   const players = useRoomRealtimeStore((s) => s.players) as Player[];
@@ -51,8 +53,8 @@ export default function PlayersRanking({
     : sortBy;
   const effectiveTitle = toggleable
     ? showLastRound
-      ? "ÚLTIMA RONDA"
-      : "RANKING TOTAL"
+      ? t("lobby.rankingLastRound")
+      : t("lobby.rankingTotal")
     : title;
   const sorted = useMemo(() => {
     const key = effectiveKey as "score" | "last_round_score";
@@ -128,7 +130,7 @@ export default function PlayersRanking({
             );
           })
         ) : (
-          <h4 className="lost">TODAVÍA NO HAY PUNTUACIONES</h4>
+          <h4 className="lost">{t("lobby.noScoresYet")}</h4>
         )}
       </div>
     </div>

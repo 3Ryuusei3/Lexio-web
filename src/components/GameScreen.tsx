@@ -63,12 +63,14 @@ import { showToast } from "../atoms/Toast";
 import { playSound, preloadSound, stopSound } from "../utils/sound";
 import { playPerfect, preloadSfx, sfx } from "../utils/sfx";
 import { setMusicBoost } from "../hooks/useGameMusic";
+import { usePlayLanguage } from "../i18n/playLanguage";
 
 /** Host: cada cuánto reenvía sus letras (cubre móviles que (re)conectan) */
 const BOARD_RESEND_MS = 4000;
 
 export default function GameScreen() {
   const { i18n } = useTranslation();
+  const playLanguage = usePlayLanguage();
   const {
     mode,
     playerName,
@@ -332,14 +334,14 @@ export default function GameScreen() {
   // Points of each word (its row shows them): BABEL with the cards
   const babelCards = useBabelStore((st) => st.cards);
   const wordPoints = useMemo(() => {
-    const POINTS_PER_LETTER = getLanguageConstants(i18n.language)
+    const POINTS_PER_LETTER = getLanguageConstants(playLanguage)
       .POINTS_PER_LETTER as Record<string, number>;
     const effects = computeEffects(babelCards);
     return (w: string) =>
       isBabel
         ? babelWordPoints(w, POINTS_PER_LETTER, effects)
         : w.split("").reduce((sum, l) => sum + (POINTS_PER_LETTER[l] ?? 0), 0);
-  }, [isBabel, babelCards, i18n.language]);
+  }, [isBabel, babelCards, playLanguage]);
   const babelStormSeconds = useMemo(
     () => (isBabel ? computeEffects(babelCards).lightningSeconds : 0),
     [isBabel, babelCards],
@@ -516,7 +518,7 @@ export default function GameScreen() {
     async (finalPoints: number) => {
       try {
         const createdAt = new Date().toISOString();
-        const language = i18n.language;
+        const language = playLanguage;
         const { error } = await insertScoreWithNextId(
           soloPlayName(),
           finalPoints,
@@ -536,7 +538,7 @@ export default function GameScreen() {
       playerName,
       level,
       gameDifficulty,
-      i18n.language,
+      playLanguage,
       numberOfRounds,
       numberOfPerfectRounds,
     ],
@@ -615,7 +617,7 @@ export default function GameScreen() {
             score: finalPoints,
             challenge_number: currentChallengeNumber!,
             time_elapsed: timeElapsed,
-            language: i18n.language,
+            language: playLanguage,
             perfects: numberOfPerfectRounds,
           }).catch((error) => {
             console.error("Error saving daily challenge score:", error);
@@ -639,7 +641,7 @@ export default function GameScreen() {
       gameMode,
       playerName,
       currentChallengeNumber,
-      i18n.language,
+      playLanguage,
       numberOfPerfectRounds,
       setPreviousRoundsWords,
       setTotalPoints,
@@ -717,7 +719,7 @@ export default function GameScreen() {
           players: playing.map((p) => p.name),
         });
         const { error } = await withRetry(() => finishRoundToLost(roomCode));
-        if (error) showToast("No se pudo avisar a los jugadores del fin de partida", "error");
+        if (error) showToast(i18n.t("room.errors.notifyEnd"), "error");
       }
       return;
     }
@@ -729,9 +731,10 @@ export default function GameScreen() {
     });
     if (roomHost) {
       const { error } = await withRetry(() => finishRoundToLobby(roomCode));
-      if (error) showToast("No se pudo avisar a los jugadores del fin de ronda", "error");
+      if (error) showToast(i18n.t("room.errors.notifyRound"), "error");
     }
   }, [
+    i18n,
     players,
     role,
     roomCode,

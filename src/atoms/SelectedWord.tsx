@@ -1,10 +1,10 @@
 import { useLayoutEffect, useMemo, useRef } from "react";
-import { useTranslation } from "react-i18next";
 import { getLanguageConstants } from "../constant";
 import HiddenLetterIcon from "./HiddenLetterIcon";
 
 import ShuffledWordObjectType, { type TileSpecial } from "../types/ShuffledWordObject";
 import Mechanics from "../types/Mechanics";
+import { usePlayLanguage } from "../i18n/playLanguage";
 
 interface SelectedWordProps {
   shuffledWordObject: ShuffledWordObjectType[];
@@ -87,8 +87,8 @@ export default function SelectedWord({
   darkTiles = null,
   stolenTiles = null,
 }: SelectedWordProps) {
-  const { i18n } = useTranslation();
-  const { POINTS_PER_LETTER } = getLanguageConstants(i18n.language);
+  const playLanguage = usePlayLanguage();
+  const { POINTS_PER_LETTER } = getLanguageConstants(playLanguage);
   // RELÁMPAGO's letter: every tile with it flickers before a strike
   const lightningLetter = gameMechanics.lightning
     ? (shuffledWordObject.find((l) => l.isLightning)?.letter ?? null)

@@ -2,7 +2,6 @@
  * FIESTA on the host (the main screen): starts the party, runs its clock and
  * applies what the phones send. The rules are in ./engine (pure).
  */
-import i18n from "../../i18n/config";
 import useFiestaStore, { type FiestaRunState } from "../../store/useFiestaStore";
 import useGameStore from "../../store/useGameStore";
 import { loadWordList, type WordListKey } from "../../data/wordLists";
@@ -14,7 +13,9 @@ import type { PlayedCounts } from "./plan";
 import { GAMES } from "./registry";
 import { setScoringLanguage } from "./games2";
 import { setGamesDictionary } from "./games5";
+import { setPartyLanguage } from "./words";
 import type { FiestaAction, FiestaGameId, FiestaPlayer } from "./types";
+import { getPlayLanguage } from "../../i18n/playLanguage";
 
 const TICK_MS = 120;
 
@@ -26,16 +27,17 @@ const ctx = (): EngineCtx => ({ now: Date.now(), rng: Math.random, words: words!
 /** FIESTA has no difficulty: its boards come from the common words
  *  (Estándar) and every word of the full dictionary (Difícil) counts */
 const listsFor = (language: string): WordListKey[] =>
-  language === "en" ? ["en"] : ["es-easy", "es-hard"];
+  language === "en" ? ["en-easy", "en-hard"] : ["es-easy", "es-hard"];
 
 /** The dictionaries the games need (the room's language) */
 async function loadWords(): Promise<EngineCtx["words"]> {
-  const language = i18n.language === "en" ? "en" : "es";
+  const language = getPlayLanguage() === "en" ? "en" : "es";
   setScoringLanguage(language);
+  setPartyLanguage(language);
   const keys = listsFor(language);
   const lists = await Promise.all(keys.map((k) => loadWordList(k)));
   const easy = lists[0];
-  const main = lists[language === "en" ? 0 : 1];
+  const main = lists[1];
   const dict = new Set<string>();
   for (const l of lists) for (const w of l) dict.add(w);
   // (ESCALERA and LEXIDLE check words as they come)

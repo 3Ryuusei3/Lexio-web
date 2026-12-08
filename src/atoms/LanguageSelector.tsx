@@ -1,25 +1,33 @@
 import { useTranslation } from "react-i18next";
 
-import { loadLanguage } from "../i18n/config";
+import SegmentedTabs from "./SegmentedTabs";
+import useAuthStore from "../store/useAuthStore";
+import type { Language } from "../i18n/config";
 
+/** Each language by its own name (someone who can't read the current one
+ *  still finds theirs) */
+const TABS: { key: Language; label: string }[] = [
+  { key: "es", label: "ESPAÑOL" },
+  { key: "en", label: "ENGLISH" },
+];
+
+/** "Mi usuario" (and creating an account): the player's language. Saved on
+ *  the device and, with an account, in its profile */
 export default function LanguageSelector() {
-  const { i18n } = useTranslation();
-
-  const toggleLanguage = () => {
-    const newLanguage = i18n.language === "es" ? "en" : "es";
-    void loadLanguage(newLanguage);
-  };
-
-  const currentLanguage = i18n.language || "es";
+  const { t, i18n } = useTranslation();
+  const setLanguage = useAuthStore((s) => s.setLanguage);
+  const active: Language = i18n.language === "en" ? "en" : "es";
 
   return (
-    <div className="language-selector">
-      <button
-        onClick={toggleLanguage}
-        className="btn btn--sta btn--xs language-toggle"
-      >
-        {currentLanguage === "es" ? "ES" : "EN"}
-      </button>
+    // (laid out like the account form's fields)
+    <div className="access-field language-picker">
+      <span className="access-field__label">{t("user.language")}</span>
+      <SegmentedTabs
+        className="w100"
+        tabs={TABS}
+        active={active}
+        onChange={(lang) => void setLanguage(lang)}
+      />
     </div>
   );
 }

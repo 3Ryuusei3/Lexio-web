@@ -323,7 +323,9 @@
     "checkDefinition": "Check definition",
     "rankingTotal": "TOTAL RANKING",
     "rankingLastRound": "LAST ROUND",
-    "loadingSummary": "LOADING SUMMARY..."
+    "loadingSummary": "LOADING SUMMARY...",
+    "noScoresYet": "NO SCORES YET",
+    "advanceAria": "GO TO THE NEXT LEVEL"
   },
   "gameOver": {
     "title": "Game Over!",
@@ -423,7 +425,22 @@
     "youAreIn": "YOU'RE IN!",
     "roomTitle": "ROOM {{code}}",
     "lateWaiting": "THE GAME HAS ALREADY STARTED: YOU'LL JOIN AS SOON AS THIS LEVEL ENDS",
-    "modeTitle": "{{mode}} ROOM"
+    "modeTitle": "{{mode}} ROOM",
+    "errors": {
+      "gone": "THIS ROOM NO LONGER EXISTS",
+      "sessionLost": "YOUR SESSION COULDN'T BE RECOVERED, PLEASE JOIN AGAIN",
+      "hostNewRoom": "THE HOST HAS CREATED A NEW ROOM",
+      "advance": "UNEXPECTED ERROR MOVING TO THE NEXT LEVEL",
+      "start": "UNEXPECTED ERROR STARTING THE GAME",
+      "notifyEnd": "COULDN'T TELL THE PLAYERS THE GAME IS OVER",
+      "notifyRound": "COULDN'T TELL THE PLAYERS THE ROUND IS OVER",
+      "word": "ERROR GENERATING THE WORD",
+      "newRoom": "ERROR CREATING THE NEW ROOM"
+    },
+    "languageNotice": {
+      "en": "THIS ROOM PLAYS IN ENGLISH: THE WORDS ARE IN ENGLISH",
+      "es": "THIS ROOM PLAYS IN SPANISH: THE WORDS ARE IN SPANISH"
+    }
   },
   "install": {
     "button": "DOWNLOAD",
@@ -839,8 +856,8 @@
       },
       "scholar": {
         "name": "SCHOLAR",
-        "desc": "THE HARD LETTERS (J, Ñ, Q, X, Z, K, W, Y, V) ARE WORTH TRIPLE",
-        "descUp": "THE HARD LETTERS (J, Ñ, Q, X, Z, K, W, Y, V) ARE WORTH ×5"
+        "desc": "THE HARD LETTERS (J, Q, X, Z, K, W, Y, V) ARE WORTH TRIPLE",
+        "descUp": "THE HARD LETTERS (J, Q, X, Z, K, W, Y, V) ARE WORTH ×5"
       },
       "brokenClock": {
         "name": "BROKEN CLOCK",
@@ -1895,7 +1912,8 @@
       "notices": "NOTICES",
       "friends": "FRIENDS",
       "clans": "CLANS",
-      "account": "ACCOUNT"
+      "account": "ACCOUNT",
+      "language": "LANGUAGE"
     },
     "icon": {
       "change": "CHANGE ICON",
@@ -1910,7 +1928,22 @@
     "accountBox": {
       "title": "YOUR ACCOUNT",
       "hint": "KEEP YOUR NAME AND PLAY ANYWHERE. YOU ALSO GET ROOM INVITES AND FRIEND REQUESTS"
-    }
+    },
+    "language": "LANGUAGE",
+    "lang": {
+      "uiTitle": "GAME LANGUAGE",
+      "uiHint": "TEXTS, BUTTONS AND EXPLANATIONS",
+      "wordsTitle": "WORDS LANGUAGE",
+      "wordsHint": "THE DICTIONARY YOU PLAY WITH, ITS POINTS AND ITS RANKINGS. UNLESS YOU PICK ANOTHER, THE SAME AS THE GAME'S",
+      "mixed": "YOU READ THE GAME IN {{ui}} AND PLAY WITH {{words}} WORDS",
+      "rooms": "IN SOMEONE ELSE'S ROOM YOU PLAY WITH THE ROOM'S WORDS; THE TEXTS STAY IN YOUR LANGUAGE",
+      "noDaily": "THE DAILY CHALLENGE IS ONLY IN SPANISH",
+      "names": {
+        "es": "SPANISH",
+        "en": "ENGLISH"
+      }
+    },
+    "customize": "CUSTOMIZE"
   },
   "friends": {
     "joinTitle": "JOIN {{name}}'S ROOM",
@@ -1977,6 +2010,10 @@
       "clanInvite": "{{name}} INVITES {{clan}} TO PLAY {{mode}}",
       "friendRequest": "{{name}} WANTS TO BE YOUR FRIEND",
       "friendAccepted": "{{name}} ACCEPTED YOUR REQUEST"
+    },
+    "roomLanguage": {
+      "es": "SPANISH WORDS",
+      "en": "ENGLISH WORDS"
     }
   },
   "invite": {
@@ -2015,18 +2052,18 @@
     "days": "{{count}} DAYS AGO"
   },
   "welcome": {
-    "title": "WELCOME TO LEXIO!",
-    "lead": "MAKE WORDS WITH THE LETTERS BEFORE TIME RUNS OUT. HOW DO YOU WANT TO COME IN?",
-    "recommended": "RECOMMENDED",
-    "account": "WITH AN ACCOUNT",
-    "perkName": "YOUR NAME, ONLY YOURS",
-    "perkVerified": "VERIFIED IN THE RANKINGS",
-    "perkClans": "CLANS WITH YOUR FRIENDS",
-    "perkDevices": "ON ANY DEVICE",
+    "lead": "MAKE WORDS FROM THE LETTERS BEFORE TIME RUNS OUT",
+    "askName": "WHAT'S YOUR NAME?",
+    "keepName": "WITH AN ACCOUNT NOBODY ELSE CAN USE IT",
     "google": "SIGN IN WITH GOOGLE",
-    "guest": "AS A GUEST",
-    "guestText": "PICK A NAME AND PLAY. IF YOU CREATE AN ACCOUNT LATER, YOUR GAMES COME WITH YOU",
-    "guestPlay": "PLAY AS A GUEST"
+    "keepTitle": "KEEP YOUR NAME",
+    "signIn": "SIGN IN",
+    "langTitle": "WHICH LANGUAGE DO YOU PLAY IN?",
+    "langOther": "¿EN QUÉ IDIOMA JUEGAS?",
+    "langHint": "YOU CAN CHANGE IT ANY TIME",
+    "modesTitle": "WHAT CAN YOU DO IN LEXIO?",
+    "modesPrev": "PREVIOUS MODE",
+    "modesNext": "NEXT MODE"
   },
   "auth": {
     "title": "WHO'S PLAYING?",
@@ -2902,6 +2939,10 @@
         "name": "COMEBACK",
         "desc": "WHOEVER IS BEHIND GETS 50 % EXTRA"
       }
+    },
+    "art": {
+      "boom": "BOOM!",
+      "caught": "{{word}}!"
     }
   },
   "onboarding": {

@@ -7,6 +7,7 @@ import i18n from "../../i18n/config";
 import type { FiestaGameId } from "../../modes/fiesta/types";
 import { BoardWord } from "./parts";
 import { Gallows } from "./games4";
+import { getPlayLanguage } from "../../i18n/playLanguage";
 
 type Lang = "es" | "en";
 
@@ -76,7 +77,7 @@ const EX: Record<Lang, Record<string, string>> = {
   },
 };
 
-const lang = (): Lang => (i18n.language === "en" ? "en" : "es");
+const lang = (): Lang => (getPlayLanguage() === "en" ? "en" : "es");
 
 function Tiles({ v, hidden = [], marked = [], mark = "" }: { v: string; hidden?: number[]; marked?: number[]; mark?: string }) {
   return (
@@ -162,7 +163,7 @@ export function explainArt(game: FiestaGameId): React.ReactNode[] {
         <Words key={2} list={[[x.w1, true], [x.w2, true], [x.intruder, false], [x.w3, true]]} />,
         <Row key={3}>
           <Player c="A" color={YELLOW} />
-          <Big>¡{x.intruder}!</Big>
+          <Big>{i18n.t("fiesta.art.caught", { word: x.intruder })}</Big>
         </Row>,
       ];
     case "desorden":
@@ -257,7 +258,7 @@ export function explainArt(game: FiestaGameId): React.ReactNode[] {
         <Words key={2} list={[[x.board1, true], [x.board2, true], [x.board3, false]]} />,
         <Col key={3}>
           <Chip>120 S</Chip>
-          <Big>¡BOOM!</Big>
+          <Big>{i18n.t("fiesta.art.boom")}</Big>
         </Col>,
       ];
     case "masLarga":

@@ -16,6 +16,7 @@ import type {
 } from "./types";
 import {
   ALPHABET,
+  partyAlphabet,
   CONSONANTS,
   VOWELS,
   byLength,
@@ -329,7 +330,7 @@ export const rellena: GameDef<RellenaRound> = {
       if (valid.length < need) continue;
       const shown = shuffle(valid, rng).slice(0, 9);
       const fillers = shuffle(
-        ALPHABET.split("").filter((c) => !valid.includes(c)),
+        partyAlphabet().split("").filter((c) => !valid.includes(c)),
         rng,
       ).slice(0, Math.max(0, 12 - shown.length));
       return {

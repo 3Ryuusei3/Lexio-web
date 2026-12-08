@@ -8,6 +8,7 @@ import { cameByLink, highlightHowto, isHowtoMode, shouldOfferHowto, type HowtoMo
 import DifficultySelector from "../atoms/DifficultySelector";
 import DailyChallengeInfo from "../atoms/DailyChallengeInfo";
 import HomeWelcome from "../atoms/HomeWelcome";
+import WelcomeModes from "../atoms/WelcomeModes";
 import UserTile from "../atoms/UserTile";
 
 import useRandomWords from "../hooks/useRandomWords";
@@ -51,6 +52,7 @@ import { inviteToRoom } from "../services/notifications";
 import useClanStore from "../store/useClanStore";
 import FiestaOptions, { FiestaGroupField, FiestaJoinHelp, FiestaPhoneHostModal } from "./fiesta/FiestaRoomOptions";
 import { preloadSfx, sfx, type SfxName } from "../utils/sfx";
+import { setRoomLanguage, usePlayLanguage } from "../i18n/playLanguage";
 
 /** The sound of each mode when it is picked on the start screen */
 const MODE_SOUND: Partial<Record<GameModeId, SfxName>> = {
@@ -155,13 +157,18 @@ export default function GameStart() {
   const isDailyChallengeSelected = gameMode === "daily";
   const isMobileUa = useMobileLayout();
   const showInstall = isMobileUa && !isInstalledPwa();
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   // Rankings of every difficulty loaded in the background: switching between
   // them (or opening the ranking) shows them at once
+  const playLanguage = usePlayLanguage();
   useEffect(() => {
-    prefetchRankings(i18n.language);
-  }, [i18n.language]);
+    prefetchRankings(playLanguage);
+  }, [playLanguage]);
+  // Back home after a room in another language: the player's own again
+  useEffect(() => {
+    setRoomLanguage(null);
+  }, []);
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   void searchParams;
@@ -581,6 +588,11 @@ export default function GameStart() {
   useEffect(() => {
     setFiestaStep(1);
   }, [gameMode, homeStep]);
+  // No daily challenge in English (its word is Spanish): back to the modes
+  useEffect(() => {
+    if (playLanguage === "en" && gameMode === "daily" && homeStep === "menu")
+      setHomeStep("modes");
+  }, [playLanguage, gameMode, homeStep]);
 
   const startButton = fiestaFirst ? (
     <button className="btn btn--lose" onClick={() => setFiestaStep(2)}>
@@ -652,6 +664,9 @@ export default function GameStart() {
   // Desktop "Mi usuario": two boxes like a mode's menu and its ranking (the
   // notices on the right)
   const userSplit = userOpen && !isMobileUa;
+  // Desktop, the first visit: two boxes too, the name on the left and,
+  // on the right, what can be played (the modes, one after another)
+  const welcomeSplit = welcome && !userOpen && homeStep === "modes" && !isMobileUa;
   // The mode picker with a player: "Mi usuario" and, beside it, the other
   // actions (join, how to play, download) in their own box
   const userRow = homeStep === "modes" && !userOpen && !welcome;
@@ -747,7 +762,7 @@ export default function GameStart() {
       <div className="game__container game__container--home f-jc-c pos-rel">
         <div className="h-section gap-lg" ref={homeRef}>
             <div
-              className={`home__container ${onModes && !userSplit ? "home__container--modes" : ""} ${
+              className={`home__container ${onModes && !userSplit && !welcomeSplit ? "home__container--modes" : ""} ${welcomeSplit ? "home__container--welcome" : ""} ${
                 userOpen ? "home__container--user" : ""
               }`}
             >
@@ -999,7 +1014,8 @@ export default function GameStart() {
                     {howToButton}
                     {classicButton}
                     {/* Phones: the (long) "cómo jugar a…" alone in its row */}
-                    {isMobileUa && (
+                    {/* (the welcome: both in one line) */}
+                    {isMobileUa && !welcome && (
                       <span className="secondary-actions__break" />
                     )}
                     {/* "Descargar": only on the home (the mode picker) */}
@@ -1011,6 +1027,13 @@ export default function GameStart() {
                 <div className="start-actions">{startButton}</div>
               )}
             </div>
+          {welcomeSplit && (
+            <div className="ranking ranking--lg v-section gap-md top-scores">
+              <div className="score__container--box dark">
+                <WelcomeModes />
+              </div>
+            </div>
+          )}
           {userSplit && (
             <div className="home__container home__container--notices">
               <Suspense fallback={null}>

@@ -42,7 +42,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
  * as tabs, phones one panel under the other.
  */
 export default function NoticesView() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const ago = useTimeAgo();
   const { notices, dismiss, requestJoin, markAllRead } = useNoticesStore();
   const friends = useFriendsStore((s) => s.friends);
@@ -158,6 +158,10 @@ export default function NoticesView() {
               : null,
             n.kind === "room_invite" && !expired && n.players
               ? t("notices.players", { count: n.players })
+              : null,
+            // A room in another language: say so before joining
+            n.kind === "room_invite" && n.language && n.language !== i18n.language
+              ? t(`notices.roomLanguage.${n.language}`)
               : null,
             ago(n.created_at),
             expired ? t("notices.expired") : null,

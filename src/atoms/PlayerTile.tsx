@@ -1,4 +1,3 @@
-import { useTranslation } from "react-i18next";
 
 import { getLanguageConstants } from "../constant";
 import type { InkColor, UserColor } from "../services/clans";
@@ -7,6 +6,7 @@ import useGameStore from "../store/useGameStore";
 import { ClanGlyph } from "./ClanEmblem";
 import { iconLetter } from "./userIconLetter";
 import VerifiedBadge from "./VerifiedBadge";
+import { usePlayLanguage } from "../i18n/playLanguage";
 
 /**
  * The player as a board tile: the name's first letter with its points (or the
@@ -20,7 +20,7 @@ export default function PlayerTile({
   size?: "sm" | "md" | "lg";
   preview?: { icon: string | null; color: UserColor; ink: InkColor };
 }) {
-  const { i18n } = useTranslation();
+  const playLanguage = usePlayLanguage();
   const playerName = useGameStore((s) => s.playerName);
   const isAccount = useAuthStore((s) => s.status === "account");
   const profile = useAuthStore((s) => s.profile);
@@ -30,7 +30,7 @@ export default function PlayerTile({
   // A letter icon is a board tile of its colour (letter and points)
   const chosenLetter = iconLetter(icon);
   const letter = chosenLetter ?? (playerName.trim()[0] ?? "?").toUpperCase();
-  const { POINTS_PER_LETTER } = getLanguageConstants(i18n.language);
+  const { POINTS_PER_LETTER } = getLanguageConstants(playLanguage);
   const points = (POINTS_PER_LETTER as Record<string, number>)[letter.toLowerCase()];
   if (icon && !chosenLetter) {
     return (

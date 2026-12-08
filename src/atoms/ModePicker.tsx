@@ -1,9 +1,9 @@
 import { useTranslation } from "react-i18next";
 
 import type { GameModeId } from "../modes/types";
-import userIcon from "./../assets/user.svg";
-import usersIcon from "./../assets/users.svg";
 import useMobileLayout from "../hooks/useMobileLayout";
+import { usePlayLanguage } from "../i18n/playLanguage";
+import { MODE_TAGS, TAG_ICON } from "./modeTags";
 
 const stroke = {
   fill: "none",
@@ -66,16 +66,6 @@ export const MODE_SYMBOL: Partial<Record<GameModeId, React.ReactNode>> = {
   ),
 };
 
-/** Where each mode can be played */
-const MODE_TAGS: Partial<Record<GameModeId, ("solo" | "room")[]>> = {
-  arcade: ["solo", "room"],
-  infinite: ["solo", "room"],
-  babel: ["solo", "room"],
-  daily: ["solo"],
-  fiesta: ["room"],
-};
-/** Each tag's icon (same as the solo / room selector) */
-const TAG_ICON = { solo: userIcon, room: usersIcon };
 /** New modes: a "¡nuevo!" sticker on the tile's corner */
 const NEW_MODES: GameModeId[] = ["arcade", "babel", "fiesta"];
 
@@ -88,6 +78,11 @@ interface Props {
 /** Home, first step: what to play (then that mode's menu) */
 export default function ModePicker({ onPick, dailyPlayed }: Props) {
   const { t } = useTranslation();
+  // The daily challenge's word is Spanish: not offered in English (yet)
+  const playLanguage = usePlayLanguage();
+  const modes = (["arcade", "babel", "daily", "fiesta"] as GameModeId[]).filter(
+    (m) => m !== "daily" || playLanguage !== "en",
+  );
   // Phones: the short line (everything fits on one screen, "Mi usuario"
   // included)
   const isMobile = useMobileLayout();
@@ -96,7 +91,7 @@ export default function ModePicker({ onPick, dailyPlayed }: Props) {
       <h2 className="mode-picker__title">{t("home.whatToPlay")}</h2>
       <div className="mode-picker__list">
         {/* INFINITO is the arcade; the old one is in its menu (CLÁSICO) */}
-        {(["arcade", "babel", "daily", "fiesta"] as GameModeId[]).map((m) => (
+        {modes.map((m) => (
           <button
             key={m}
             type="button"

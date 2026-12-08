@@ -13,6 +13,7 @@ import {
 } from '../../services/multiplayer';
 import { isValidPlayerName } from '../../utils';
 import Difficulty from '../../types/Difficulty';
+import { getPlayLanguage } from '../../i18n/playLanguage';
 
 export interface RoomInfo {
   roomId: number;
@@ -40,7 +41,9 @@ export class RoomManager {
       hostName,
       difficulty,
       roomName,
-      gameMode
+      gameMode,
+      // The room plays in the host's language (who joins plays with its words)
+      getPlayLanguage()
     );
 
     if (result.error || !result.data) {

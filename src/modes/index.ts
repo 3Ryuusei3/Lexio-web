@@ -1,5 +1,4 @@
 import { useMemo } from "react";
-import { useTranslation } from "react-i18next";
 
 import useGameStore from "../store/useGameStore";
 import Difficulty from "../types/Difficulty";
@@ -14,6 +13,7 @@ import useBabelStore from "../store/useBabelStore";
 import useArcadeStore from "../store/useArcadeStore";
 import type { GameModeDefinition, GameModeId, LevelConfig } from "./types";
 import { useGroupSize } from "./groupGoal";
+import { usePlayLanguage } from "../i18n/playLanguage";
 
 export type * from "./types";
 
@@ -59,7 +59,7 @@ export const useLevelConfig = (levelOverride?: number): LevelConfig => {
   const mode = useActiveMode();
   const storeLevel = useGameStore((s) => s.level);
   const difficulty = useGameStore((s) => s.gameDifficulty);
-  const { i18n } = useTranslation();
+  const playLanguage = usePlayLanguage();
   const level = levelOverride ?? storeLevel;
   // BABEL: the cards change the rules
   const cards = useBabelStore((s) => s.cards);
@@ -76,9 +76,9 @@ export const useLevelConfig = (levelOverride?: number): LevelConfig => {
   const groupSize = useGroupSize();
   return useMemo(
     () =>
-      mode.levelConfig(level, { language: i18n.language, difficulty, effects }),
+      mode.levelConfig(level, { language: playLanguage, difficulty, effects }),
     // (the arcade's rules read the stores: they change with these)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [mode, level, i18n.language, difficulty, effects, arcadeSeed, players, roomCode, groupSize],
+    [mode, level, playLanguage, difficulty, effects, arcadeSeed, players, roomCode, groupSize],
   );
 };

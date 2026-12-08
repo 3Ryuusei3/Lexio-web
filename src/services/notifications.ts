@@ -26,6 +26,8 @@ export interface Notice {
   actor_name: string | null;
   room_code: string | null;
   game_mode: string | null;
+  /** Invites: the room's language (missing before 20261222120000_english) */
+  language?: "es" | "en" | null;
   /** Invited through this clan */
   clan: { id: string; name: string; emblem: string; color: ClanColor; ink?: string } | null;
   created_at: string;

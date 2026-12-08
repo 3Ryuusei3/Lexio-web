@@ -26,6 +26,11 @@ export interface Profile {
   icon_color?: UserColor;
   /** The drawing's colour ("ink": the usual dark) */
   icon_ink?: InkColor;
+  /** Its interface's language (null: not saved yet; missing before its
+   *  migration) */
+  language?: "es" | "en" | null;
+  /** Its words' language (null: the interface's) */
+  word_language?: "es" | "en" | null;
 }
 
 /** Error keys, translated under auth.errors.* */
@@ -149,6 +154,19 @@ export async function setProfileIcon(
   });
   if (error) throw new AuthError(toKey(error.message, error.code));
   return data as Profile;
+}
+
+/** Saves the account's languages: the interface's and the words' (null: the
+ *  interface's). 20261222120000_english; without it, nothing */
+export async function setProfileLanguage(
+  language: "es" | "en",
+  wordLanguage: "es" | "en" | null,
+): Promise<void> {
+  const { error } = await supabase.rpc("set_profile_language", {
+    p_language: language,
+    p_word_language: wordLanguage,
+  });
+  if (error) throw new AuthError(toKey(error.message, error.code));
 }
 
 /** Guest games of this device with the account's name become its own */
