@@ -62,6 +62,8 @@ export const MAX_COINS_BEYOND_GOAL = 3;
 /** Coins of a floor passed, piece by piece (the score screen shows them) */
 /** Coins for every floor climbed, whatever happened in it */
 export const CLIMB_COINS = 1;
+/** Prisa mejorada: seconds left for its coins */
+export const FAST_FINISH_S = 10;
 
 export interface FloorCoinsParts {
   /** For climbing (always) */
@@ -76,6 +78,10 @@ export interface FloorCoinsParts {
   words: number;
   /** Cosecha: per word of 6+ letters */
   longWords: number;
+  /** Prisa mejorada: passed with 10 s or more left */
+  fast: number;
+  /** Reloj roto mejorado: every floor passed */
+  steady: number;
   /** Codicia (and the like) multiply it all */
   multiplier: number;
   total: number;
@@ -94,13 +100,22 @@ export const floorCoinsParts = (
   const parts = {
     climb: CLIMB_COINS,
     beyond: Math.min(MAX_COINS_BEYOND_GOAL, Math.floor(r.wordsBeyondGoal / 2)),
-    time: e.noTimeReward ? 0 : Math.floor(r.timeLeft / 20),
+    time: e.noTimeReward ? 0 : Math.floor((r.timeLeft * (e.timeRewardShare ?? 1)) / 20),
     perfect: r.perfect ? 2 : 0,
     words: Math.floor(e.coinsPerWord * r.wordsFound),
     longWords: e.coinsPerLongWord * (r.longWordsFound ?? 0),
+    fast: r.timeLeft >= FAST_FINISH_S ? e.fastFinishCoins : 0,
+    steady: e.floorPassCoins,
   };
   const sum =
-    parts.climb + parts.beyond + parts.time + parts.perfect + parts.words + parts.longWords;
+    parts.climb +
+    parts.beyond +
+    parts.time +
+    parts.perfect +
+    parts.words +
+    parts.longWords +
+    parts.fast +
+    parts.steady;
   return { ...parts, multiplier: e.coinMultiplier, total: Math.round(sum * e.coinMultiplier) };
 };
 
@@ -120,11 +135,11 @@ export const wordCoins = (wordsFound: number, longWordsFound: number, e: BabelEf
 /** Apuesta: a perfect floor doubles its word points, any other loses 10 % */
 export const BET_WIN = 1;
 export const BET_LOSS = 0.1;
-export const floorBet = (points: number, perfect: boolean) =>
-  Math.round(points * (perfect ? BET_WIN : -BET_LOSS));
+export const floorBet = (points: number, perfect: boolean, win = BET_WIN, loss = BET_LOSS) =>
+  Math.round(points * (perfect ? win : -loss));
 
-/** Interés: coins at the start of a floor (at most 3) */
-export const MAX_INTEREST = 3;
+/** Interés: coins at the start of a floor (at most 10) */
+export const MAX_INTEREST = 10;
 export const interestCoins = (coins: number, e: BabelEffects) =>
   e.interestPct > 0 ? Math.min(MAX_INTEREST, Math.floor((coins * e.interestPct) / 100)) : 0;
 
@@ -155,7 +170,9 @@ export interface ShopOffer {
 }
 
 /** "Cambiar objetos": 2 the first time, then one more each time */
-export const rerollPrice = (rerolls: number) => 3 + rerolls;
+export const rerollPrice = (rerolls: number, e?: BabelEffects) =>
+  // Tienda cara mejorada: the first one of each shop is free
+  rerolls === 0 && e?.freeReroll ? 0 : 3 + rerolls;
 const CARD_PRICE: Record<Rarity, number> = { common: 7, rare: 10, epic: 15 };
 export const ITEM_PRICE: Record<Exclude<ShopItem, "card">, number> = {
   extraLife: 16,
@@ -214,7 +231,9 @@ export const generateShop = (
     price: price(item),
   });
   // Sin red: lives are no use, one more item instead
-  const offers: ShopOffer[] = e.noLives ? [] : [offer("extraLife")];
+  // (Corazón roto: no lives, unless improved: then they become points)
+  const lives = !e.noLives || e.livesToPoints > 0;
+  const offers: ShopOffer[] = lives ? [offer("extraLife")] : [];
   const optional: ShopOffer[] = [
     offer("freeze"),
     offer("chest"),
@@ -238,14 +257,14 @@ export const generateShop = (
     .map((o) => ({ o, k: (seenSet.has(o.key) ? 1 : 0) + rand() * 0.99 }))
     .sort((a, b) => a.k - b.k)
     .map(({ o }) => o)
-    .slice(0, SHOP_ITEMS + (e.noLives ? 1 : 0));
+    .slice(0, SHOP_ITEMS + (lives ? 0 : 1));
   offers.push(...shuffled);
 
   // And a card to buy straight away (one not seen yet if there is any)
   const kind = rand() < SHOP_PACT_CHANCE ? "pact" : "advantage";
   const seenCards = seen.filter((k) => k.startsWith("card:")).map((k) => k.slice(5));
   const draw = (k: "pact" | "advantage", exclude: string[]) =>
-    drawCard(k, owned, exclude, rand, { allowInstantNext: floor < 9 });
+    drawCard(k, owned, exclude, rand, { allowInstantNext: floor < 9, floor });
   const card =
     draw(kind, seenCards) ??
     draw(kind === "pact" ? "advantage" : "pact", seenCards) ??
@@ -326,8 +345,11 @@ export const runMultiplier = (floors: FloorResult[], e: BabelEffects) =>
 /** Points for the seconds left on a floor passed (the boss's count apart) */
 export const floorTimeBonus = (
   r: Pick<FloorResult, "timeLeft" | "boss">,
-  e?: Pick<BabelEffects, "noTimeReward">,
-) => (r.boss || e?.noTimeReward ? 0 : r.timeLeft * TIME_BONUS_PER_SECOND);
+  e?: Pick<BabelEffects, "noTimeReward"> & Partial<Pick<BabelEffects, "timeRewardShare">>,
+) =>
+  r.boss || e?.noTimeReward
+    ? 0
+    : Math.round(r.timeLeft * TIME_BONUS_PER_SECOND * (e?.timeRewardShare ?? 1));
 
 export interface ScoreBreakdown {
   letters: number;

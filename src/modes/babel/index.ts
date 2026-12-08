@@ -5,15 +5,17 @@
  */
 import { SHOW_LETTERS_RANGE } from "../../constant";
 import type { GameModeDefinition, LevelConfig, LevelContext } from "../types";
-import { BASE_EFFECTS } from "./cards";
+import { BASE_EFFECTS, floorEffects } from "./cards";
 import {
   BONUS_FLOOR_OBJECTIVE,
   BOSS_FLOOR,
   floorBoard,
   floorObjective,
   floorSpec,
+  tideDelta,
 } from "./floors";
 import useBabelStore from "../../store/useBabelStore";
+import { currentGroupGoalDelta } from "../groupGoal";
 
 const SHUFFLE_MS = 10000;
 
@@ -30,13 +32,19 @@ const babelMode: GameModeDefinition = {
   // Each floor sets its own time (see controller.prepareFloor)
   startTime: floorSpec(1, "easy").time,
   levelConfig(level: number, ctx: LevelContext): LevelConfig {
-    const e = ctx.effects ?? BASE_EFFECTS;
+    // (Tijeras: some pacts only on odd floors)
+    const e = floorEffects(ctx.effects ?? BASE_EFFECTS, level);
     const spec = floorSpec(level, ctx.difficulty);
     return {
       // The event's extra floor: an easy goal
       objectivePct: useBabelStore.getState().bonusFloor
         ? BONUS_FLOOR_OBJECTIVE
-        : bossObjective(level, floorObjective(level, ctx.difficulty, e, !useBabelStore.getState().multi)),
+        : bossObjective(level, floorObjective(
+              level,
+              ctx.difficulty,
+              e,
+              currentGroupGoalDelta() + tideDelta(e, useBabelStore.getState().tide),
+            )),
       showLettersPct: Math.min(
         SHOW_LETTERS_RANGE.START.PERCENTAGE + 30,
         spec.showLettersPct + e.revealBonusPct,

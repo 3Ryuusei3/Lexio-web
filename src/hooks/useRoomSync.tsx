@@ -7,7 +7,6 @@ import useLanguageWords from "./useLanguageWords";
 import {
   roomRealtime,
   useRoomRealtimeStore,
-  RtCorrectWord,
 } from "../realtime/roomRealtime";
 import {
   clearLateJoin,
@@ -20,7 +19,7 @@ import { countLetters, canFormWord } from "../utils";
 import { showToast } from "../atoms/Toast";
 import { getMode, isGameModeId } from "../modes";
 import Difficulty from "../types/Difficulty";
-import Word from "../types/Word";
+import { buildLastLevelWords } from "../realtime/roundEnd";
 
 const FINALIZE_SYNC_TIMEOUT_MS = 2500;
 
@@ -32,15 +31,6 @@ export function computePossibleWords(word: string, dictionary: string[]) {
     .sort((a, b) => a.length - b.length || a.localeCompare(b));
 }
 
-function buildLastLevelWords(possible: string[], correct: RtCorrectWord[]): Word[] {
-  const byWord = new Map(correct.map((c) => [c.word, c]));
-  return possible.map((word) => {
-    const c = byWord.get(word);
-    return c
-      ? ({ word, guessed: true, guessedByName: c.player_name } as Word)
-      : { word, guessed: false };
-  });
-}
 
 export function resetProgress() {
   const s = useGameStore.getState();
@@ -269,8 +259,14 @@ export default function useRoomSync() {
         // al volver tras recargar (está en "room"): entonces se le lleva al
         // resumen como a los jugadores (su progreso viene de la sesión).
         if (store.role !== "player" && store.mode !== "room") break;
-        if (!["game", "loading", "room"].includes(store.mode)) break;
         const target = room.state;
+        // A phone the host's run already took there (see realtime/roundEnd):
+        // only the words, complete now
+        const early = store.role === "player" && store.mode === target;
+        const fromRound =
+          ["game", "loading", "room"].includes(store.mode) ||
+          (store.mode === "lobby" && target === "lost");
+        if (!early && !fromRound) break;
         const roundId = round?.id ?? null;
         const roundWord = round?.current_word ?? null;
         void (async () => {
@@ -291,6 +287,7 @@ export default function useRoomSync() {
               ? computePossibleWords(roundWord, words ?? [])
               : s.possibleWords;
           s.setLastLevelWords(buildLastLevelWords(possible, correct));
+          if (early) return;
           s.setLastRoundPoints(0);
           s.setMode(target);
         })();

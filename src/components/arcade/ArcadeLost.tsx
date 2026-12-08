@@ -13,7 +13,7 @@ import SegmentedTabs from "../../atoms/SegmentedTabs";
 import useArcadeStore from "../../store/useArcadeStore";
 import useGameStore from "../../store/useGameStore";
 import useMobileLayout from "../../hooks/useMobileLayout";
-import { Shell } from "./ArcadeBetween";
+import { Shell, WaitingForHost } from "./ArcadeBetween";
 import { ArcadeEraStrip, fmtNum, fmtRacha } from "./ArcadeParts";
 import { eraOf, isInfiniteEra } from "../../modes/arcade/eras";
 import type { ArcadeRun } from "../../modes/arcade/run";
@@ -31,12 +31,21 @@ export default function ArcadeLost({
   words,
   onPlayAgain,
   onExit,
+  waiting = false,
+  playAgainBusy = false,
+  myName,
 }: {
   ranking: ReactNode;
   placementNote: ReactNode;
   words: Word[];
   onPlayAgain: () => void;
   onExit: () => void;
+  /** A room's phone: the host decides whether to play again */
+  waiting?: boolean;
+  /** Rooms, host: the new room is being made */
+  playAgainBusy?: boolean;
+  /** Rooms: my words marked in the list */
+  myName?: string;
 }) {
   const { t } = useTranslation();
   const isMobile = useMobileLayout();
@@ -76,9 +85,13 @@ export default function ArcadeLost({
       <button type="button" className="btn btn--ghost arcade-actions__exit" onClick={onExit}>
         {t("arcade.end.exit")}
       </button>
-      <button type="button" className="btn babel-climb-btn" onClick={onPlayAgain} autoFocus>
-        {t("common.playAgain")}
-      </button>
+      {waiting ? (
+        <WaitingForHost />
+      ) : (
+        <button type="button" className="btn babel-climb-btn" onClick={onPlayAgain} disabled={playAgainBusy} autoFocus>
+          {playAgainBusy ? t("game.creatingNewRoom") : t("common.playAgain")}
+        </button>
+      )}
     </div>
   );
 
@@ -119,7 +132,7 @@ export default function ArcadeLost({
 
   const wordsPanel = (
     <div className="babel-v4-words arcade-lost__words">
-      <WordListDisplay lastLevelWords={words} columns={3} title={t("arcade.end.lastWords", { level })} />
+      <WordListDisplay lastLevelWords={words} columns={3} title={t("arcade.end.lastWords", { level })} playerName={myName} />
       {placementNote}
     </div>
   );

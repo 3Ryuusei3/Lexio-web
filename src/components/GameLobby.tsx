@@ -15,6 +15,7 @@ import LobbyStatsContainer from "../atoms/LobbyStatsContainer";
 import NextChallengesSection from "../atoms/NextChallengesSection";
 import ReconnectButton from "../atoms/ReconnectButton";
 import ArcadeBetween from "./arcade/ArcadeBetween";
+import useArcadeStore from "../store/useArcadeStore";
 
 import useRemoveSeconds from "../hooks/useRemoveSeconds";
 import useRandomWords from "../hooks/useRandomWords";
@@ -119,7 +120,8 @@ export default function GameLobby() {
   // Para daily challenge, estos valores ya están establecidos
   const activeMode = useActiveMode();
   const isArcade = activeMode.id === "arcade";
-  useSetMechanics(gameMechanics, level, activeMode.generatesMechanics);
+  // (INFINITO's room players: the host's challenges come with its run)
+  useSetMechanics(gameMechanics, level, activeMode.generatesMechanics && !(isArcade && isPlayer));
   useRandomWords(gameDifficulty);
   const secondsToRemove = useRemoveSeconds();
 
@@ -172,7 +174,9 @@ export default function GameLobby() {
         mechanics: gameMechanics,
       };
   const words = useLastWordsWithNames(lastLevelWords, isMulti);
-  useRequestSummary(isPlayer && !playerSummary);
+  useRequestSummary(isPlayer && !playerSummary && !isArcade);
+  // INFINITO: a new round settled, its screens from the start
+  const arcadeLastId = useArcadeStore((s) => s.lastId);
 
   const {
     status: connectionStatus,
@@ -255,10 +259,17 @@ export default function GameLobby() {
     </div>
   );
 
-  // INFINITO arcade (alone): its own screens between rounds, like BABEL's
-  // (rooms: the host; the players see the round's summary it sends)
-  if (isArcade && (!isMulti || role === "host")) {
-    return <ArcadeBetween onAdvance={handleAdvance} canAdvance={canAdvance && !isAdvancing} />;
+  // INFINITO arcade: its own screens between rounds, like BABEL's (rooms:
+  // the host's run on every device; the phones wait for the host to go on)
+  if (isArcade) {
+    return (
+      <ArcadeBetween
+        key={arcadeLastId}
+        onAdvance={handleAdvance}
+        canAdvance={canAdvance && !isAdvancing}
+        waiting={isPlayer}
+      />
+    );
   }
 
   return (

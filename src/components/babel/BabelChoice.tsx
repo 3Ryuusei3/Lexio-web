@@ -30,6 +30,8 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
   const lastChoice = useBabelStore((s) => s.lastChoice);
   const lastPicked = useBabelStore((s) => s.lastPicked);
   const choice = review ? lastChoice : liveChoice;
+  // After an elite floor: relics first
+  const relics = !review && !!choice?.length && CARD_BY_ID[choice[0]]?.kind === "relic";
   const cards = useBabelStore((s) => s.cards);
   const result = useBabelStore((s) => s.results[s.results.length - 1]);
   const echoPending = useBabelStore((s) => s.echoPending);
@@ -210,9 +212,11 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
             <h2 className="babel-screen__title babel-choice__title">
               {review
                 ? t("babel.review.choiceTitle", { floor })
-                : multi
-                  ? t("babel.room.voteTitle")
-                  : t("babel.choice.subtitle")}
+                : relics
+                  ? t("babel.relics.title")
+                  : multi
+                    ? t("babel.room.voteTitle")
+                    : t("babel.choice.subtitle")}
             </h2>
             {!review &&
               (echoPending ||
@@ -233,7 +237,11 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
             {cardsRow}
             {!review && (
               <small className="babel-screen__hint">
-                {multi ? t("babel.room.voteHint") : t("babel.choice.hint")}
+                {relics
+                  ? t("babel.relics.hint")
+                  : multi
+                    ? t("babel.room.voteHint")
+                    : t("babel.choice.hint")}
               </small>
             )}
           </BabelPanel>

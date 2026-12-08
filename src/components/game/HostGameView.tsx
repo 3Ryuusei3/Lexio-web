@@ -76,7 +76,7 @@ interface HostGameViewProps {
  * with the favicon's yellow stripes), the combo on its right; in MODO LEXIO
  * the whole field, moving, with the multiplier and the seconds left.
  */
-function LexioField({ round, children }: { round: ArcadeRoundState; children: React.ReactNode }) {
+export function LexioField({ round, children }: { round: ArcadeRoundState; children: React.ReactNode }) {
   const { t } = useTranslation();
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
@@ -120,6 +120,27 @@ function LexioField({ round, children }: { round: ArcadeRoundState; children: Re
         </span>
       )}
     </div>
+  );
+}
+
+/** MODO LEXIO / SÚPER LEXIO: the ribbon over the board, and SÚPER's flash */
+export function LexioRibbon({ round }: { round: ArcadeRoundState }) {
+  const { t } = useTranslation();
+  if (!round.mode) return null;
+  return (
+    <>
+      <span
+        key={round.mode.super ? "super" : "lexio"}
+        className={`lexio-ribbon ${round.mode.super ? "lexio-ribbon--super" : ""}`}
+        role="status"
+      >
+        {round.mode.super
+          ? t("arcade.superMode", { x: round.mode.multiplier })
+          : t("arcade.lexioMode", { x: round.mode.multiplier })}
+      </span>
+      {/* SÚPER LEXIO comes in: a flash over the whole screen */}
+      {round.mode.super && <span key={round.mode.until} className="lexio-flash" aria-hidden="true" />}
+    </>
   );
 }
 
@@ -237,19 +258,7 @@ export default function HostGameView({
       >
         {babel && <BabelBossRibbon babel={babel} />}
         {babel && <BabelEliteRibbon babel={babel} />}
-        {arcadeRound?.mode && (
-          <span
-            key={arcadeRound.mode.super ? "super" : "lexio"}
-            className={`lexio-ribbon ${arcadeRound.mode.super ? "lexio-ribbon--super" : ""}`}
-            role="status"
-          >
-            {arcadeRound.mode.super
-              ? t("arcade.superMode", { x: arcadeRound.mode.multiplier })
-              : t("arcade.lexioMode", { x: arcadeRound.mode.multiplier })}
-          </span>
-        )}
-        {/* SÚPER LEXIO comes in: a flash over the whole screen */}
-        {arcadeRound?.mode?.super && <span key={arcadeRound.mode.until} className="lexio-flash" aria-hidden="true" />}
+        {arcadeRound && <LexioRibbon round={arcadeRound} />}
         <div className="game__header">
           <div className="v-section">
             <WarningMessage gameMechanics={gameMechanics} />
@@ -261,6 +270,7 @@ export default function HostGameView({
               goldVowels={babel?.look.goldVowels}
               tangled={babel?.look.tangled}
               darkTiles={babel?.blackoutTiles}
+              stolenTiles={babel?.stolenTiles}
             />
           </div>
         </div>
@@ -299,6 +309,23 @@ export default function HostGameView({
           <div className="babel-input-row">
             {input}
             <ArcadeFinishButton onFinish={onFinish} />
+          </div>
+        ) : arcadeRound ? (
+          // Room's main screen (the host doesn't play): the room's bar,
+          // and TERMINAR once the goal is reached
+          <div className="babel-input-row">
+            <LexioField round={arcadeRound}>
+              <input
+                type="text"
+                readOnly
+                tabIndex={-1}
+                aria-hidden="true"
+                className="lexio-field__display"
+                placeholder={t("arcade.lexioBar")}
+                value=""
+              />
+            </LexioField>
+            {onFinish && <ArcadeFinishButton onFinish={onFinish} />}
           </div>
         ) : onFinish ? (
           // Room's main screen (the host doesn't play): just TERMINAR

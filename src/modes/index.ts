@@ -13,6 +13,7 @@ import { computeEffects } from "./babel/cards";
 import useBabelStore from "../store/useBabelStore";
 import useArcadeStore from "../store/useArcadeStore";
 import type { GameModeDefinition, GameModeId, LevelConfig } from "./types";
+import { useGroupSize } from "./groupGoal";
 
 export type * from "./types";
 
@@ -71,11 +72,13 @@ export const useLevelConfig = (levelOverride?: number): LevelConfig => {
   const arcadeSeed = useArcadeStore((s) => (mode.id === "arcade" ? s.run.ruleSeed : 0));
   const players = useGameStore((s) => s.players);
   const roomCode = useGameStore((s) => s.roomCode);
+  // INFINITO and BABEL: the goal moves with how many play
+  const groupSize = useGroupSize();
   return useMemo(
     () =>
       mode.levelConfig(level, { language: i18n.language, difficulty, effects }),
     // (the arcade's rules read the stores: they change with these)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [mode, level, i18n.language, difficulty, effects, arcadeSeed, players, roomCode],
+    [mode, level, i18n.language, difficulty, effects, arcadeSeed, players, roomCode, groupSize],
   );
 };

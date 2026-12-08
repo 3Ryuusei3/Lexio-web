@@ -5,20 +5,30 @@ import BabelPanelActions from "./BabelPanelActions";
 import {
   BabelCardsPanel,
   BabelNextPanel,
+  BabelNextStrip,
   BabelForkPanel,
   BabelRunStats,
 } from "./BabelPanels";
 import useBabelStore from "../../store/useBabelStore";
 import useMobileLayout from "../../hooks/useMobileLayout";
 import useSettled from "../../modes/babel/useSettled";
-import { roomVoters, setElitePath, startNextFloor } from "../../modes/babel/controller";
+import {
+  hasPlanScreen,
+  missingPlans,
+  roomVoters,
+  setElitePath,
+  setPlanDone,
+  startNextFloor,
+} from "../../modes/babel/controller";
+import BabelPlanPanel, { BabelOraclePanel, BabelPlanSummary } from "./BabelPlanPanel";
 import { tryClimb, useClimbArmed } from "../../modes/babel/climbConfirm";
 import useGameStore from "../../store/useGameStore";
 import { useRoomRealtimeStore } from "../../realtime/roomRealtime";
 import { canSteer, sendBabelAction } from "../../modes/babel/room";
 import useCaptainName from "../../modes/babel/useCaptainName";
 import { computeEffects } from "../../modes/babel/cards";
-import { BOSS_FLOOR, ELITE_FLOORS } from "../../modes/babel/floors";
+import { BOSS_FLOOR, ELITE_FLOORS, eliteTier } from "../../modes/babel/floors";
+import { BossInfoContent, EliteInfoContent } from "../../atoms/BabelBossInfo";
 import BabelScroll from "../../atoms/BabelScroll";
 import BabelTopPurse from "../../atoms/BabelTopPurse";
 import { BabelNavArrows } from "../../atoms/BabelReview";
@@ -50,6 +60,11 @@ export default function BabelNextFloor() {
   const eliteNext = useBabelStore((s) => s.eliteNext);
   // (the floor doesn't start until a path is chosen)
   const mustPick = fork && eliteNext === null;
+  // …nor the strategy cards' choices (Destino, Forjador, Cartógrafo) and
+  // the Oráculo's boss
+  useBabelStore((s) => s.plan);
+  const bossOptions = useBabelStore((s) => s.bossOptions);
+  const mustPlan = missingPlans().length > 0 || !!bossOptions;
   const pickPath = (elite: boolean) => {
     if (!mine) return;
     if (multi) sendBabelAction({ type: "path", elite });
@@ -81,16 +96,131 @@ export default function BabelNextFloor() {
   const forceArmed = useClimbArmed();
 
   const start = (force = false) => {
-    if (!settled || mustPick) return;
+    if (!settled || mustPick || mustPlan) return;
     // This tap opens the keyboard for the floor (phones)
     primeMobileKeyboard();
     if (multi) sendBabelAction({ type: "continue", force });
     else startNextFloor();
   };
 
-  const action = mine && mustPick ? (
+  const floorIntro = useBabelStore((s) => s.floorIntro);
+  const bossId = useBabelStore((s) => s.bossId);
+  // Strategy cards (and the Oráculo): their own screen first, with the
+  // next floor's numbers beside them
+  const planDone = useBabelStore((s) => s.planDone);
+  if (!planDone && hasPlanScreen()) {
+    const ready = !mustPlan;
+    const planAction = mine ? (
+      <button
+        type="button"
+        className="btn btn--babel babel-climb-btn"
+        disabled={!ready}
+        onClick={() => {
+          if (multi) sendBabelAction({ type: "planDone", value: true });
+          else setPlanDone(true);
+        }}
+      >
+        {ready
+          ? `✓ ${t("babel.plan.done")}`
+          : bossOptions
+            ? t("babel.plan.pickBoss")
+            : t("babel.plan.pickFirst")}
+      </button>
+    ) : (
+      <button type="button" className="btn btn--babel" disabled>
+        <FitText>{t("babel.room.waitingFor", { name: captainName ?? "" })}</FitText>
+      </button>
+    );
+    return (
+      <>
+        <div className="game__container babel-screen babel-screen--v4 babel-screen--plan">
+          <BabelPanelActions />
+          <BabelTopPurse />
+          <h1
+            className={`screen-ribbon ${bossOptions ? "screen-ribbon--boss" : "screen-ribbon--babel"}`}
+          >
+            {bossOptions ? t("babel.plan.oracle") : t("babel.plan.screen", { floor: next })}
+          </h1>
+          <BabelScroll>
+            {/* Oráculo first, on its own; then the strategy cards */}
+            {bossOptions ? (
+              <BabelOraclePanel mine={mine} />
+            ) : (
+              <div className="babel-plan-screen">
+                <BabelNextStrip floor={next} />
+                <BabelPlanPanel floor={next} mine={mine} grid />
+              </div>
+            )}
+            {!isMobile && (
+              <div className="babel-v4-actions">
+                <BabelNavArrows>
+                  {multi && <BabelPlayersButton />}
+                  {planAction}
+                </BabelNavArrows>
+              </div>
+            )}
+          </BabelScroll>
+        </div>
+        {isMobile && (
+          <div className="screen-actions">
+            <BabelNavArrows>
+              {multi && <BabelPlayersButton />}
+              {planAction}
+            </BabelNavArrows>
+          </div>
+        )}
+      </>
+    );
+  }
+
+  // The boss and the elite floors: first a screen with what they do (the
+  // captain / host goes on from it; everyone sees it)
+  if (floorIntro && bossId) {
+    const introAction = mine ? (
+      <button
+        type="button"
+        className="btn btn--babel babel-climb-btn"
+        onClick={() => start(true)}
+        autoFocus
+      >
+        {isBoss
+          ? `★ ${t("babel.intro.fight")}`
+          : `▲ ${t(isMobile ? "babel.ante.startEliteShort" : "babel.ante.startElite", { floor: next })}`}
+      </button>
+    ) : (
+      <button type="button" className="btn btn--babel" disabled>
+        <FitText>{t("babel.room.waitingFor", { name: captainName ?? "" })}</FitText>
+      </button>
+    );
+    return (
+      <>
+        <div
+          className={`game__container babel-screen babel-screen--v4 babel-screen--intro ${isBoss ? "is-boss" : "is-elite"}`}
+        >
+          <BabelPanelActions />
+          <BabelTopPurse />
+          <h1 className={`screen-ribbon ${isBoss ? "screen-ribbon--boss" : "screen-ribbon--babel"}`}>
+            {isBoss ? t("babel.ante.boss") : t("babel.intro.elite", { floor: next })}
+          </h1>
+          <BabelScroll>
+            <div className="boss-info babel-floor-intro">
+              {isBoss ? (
+                <BossInfoContent bossId={bossId} />
+              ) : (
+                <EliteInfoContent bossId={bossId} tier={eliteTier(next)} />
+              )}
+            </div>
+            {!isMobile && <div className="babel-v4-actions">{introAction}</div>}
+          </BabelScroll>
+        </div>
+        {isMobile && <div className="screen-actions">{introAction}</div>}
+      </>
+    );
+  }
+
+  const action = mine && (mustPick || mustPlan) ? (
     <button type="button" className="btn btn--babel babel-climb-btn" disabled>
-      {t("babel.path.pickFirst")}
+      {mustPick ? t("babel.path.pickFirst") : t("babel.plan.pickFirst")}
     </button>
   ) : mine ? (
     <button
@@ -172,6 +302,7 @@ export default function BabelNextFloor() {
               )}
             </div>
             <div className="babel-ante-side">
+              <BabelPlanSummary mine={mine} />
               <BabelCardsPanel newCardIds={newIds} />
             </div>
           </div>

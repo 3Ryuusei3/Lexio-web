@@ -193,8 +193,13 @@ export const serverIsoToLocalMs = (iso: string, offsetMs: number) =>
 // ---------------------------------------------------------------------------
 // Manager
 // ---------------------------------------------------------------------------
-/** Broadcast events other parts of the app listen to (BABEL and FIESTA rooms) */
+/** Broadcast events other parts of the app listen to (BABEL, FIESTA and
+ *  INFINITO rooms) */
 export type RoomEvent =
+  | "arcade"
+  | "arcade_request"
+  | "arcade_round"
+  | "arcade_action"
   | "babel"
   | "babel_request"
   | "babel_action"
@@ -202,6 +207,10 @@ export type RoomEvent =
   | "fiesta_request"
   | "fiesta_action";
 const ROOM_EVENTS: RoomEvent[] = [
+  "arcade",
+  "arcade_request",
+  "arcade_round",
+  "arcade_action",
   "babel",
   "babel_request",
   "babel_action",

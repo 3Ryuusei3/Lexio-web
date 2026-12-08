@@ -12,10 +12,15 @@ import useGameStore from "../../store/useGameStore";
 import useBabelStore from "../../store/useBabelStore";
 import Word from "../../types/Word";
 
-import { BASE_EFFECTS, babelWordPoints, computeEffects } from "./cards";
+import {
+  BASE_EFFECTS,
+  RELIC_TOTEM_SHARE,
+  babelWordPoints,
+  computeEffects,
+  floorEffects,
+} from "./cards";
 import { BOSS_BY_ID, blackoutCount, bossPhase, eliteRules, type BossRules } from "./bosses";
 import { BOSS_FLOOR, ELITE_GOAL, eliteTier, floorGoalCap } from "./floors";
-import { wordColumn } from "../../utils/wordColumns";
 import { playPerfect, preloadSfx, sfx } from "../../utils/sfx";
 import {
   completeFloor,
@@ -40,13 +45,12 @@ import {
   TILE_X2_ID,
 } from "./tiles";
 import { showToast } from "../../atoms/Toast";
+import { WORDLIST_COLUMNS } from "../../utils/wordColumns";
 
 const STREAK_WORDS = 3;
 const STREAK_WINDOW_MS = 10000;
-/** Arranque: the first words of each floor */
-const KICKOFF_WORDS = 3;
-/** Remate: the last seconds */
-const FINALE_MS = 15000;
+/** Cristal mejorado: words in a row for its seconds */
+const CLEAN_STREAK = 5;
 /** Ladrón (boss and pact): no words taken with less time than this left */
 const THIEF_QUIET_MS = 10000;
 /** The special tiles are explained the first times they show (device) */
@@ -71,7 +75,7 @@ interface Params {
 }
 
 /** Seconds won or lost during the floor (in the run: rooms share them) */
-const addSeconds = (n: number) => {
+export const addSeconds = (n: number) => {
   const run = useBabelStore.getState();
   run.patch({ floorBonus: run.floorBonus + n });
 };
@@ -108,9 +112,12 @@ export interface BabelFloorState {
   blackout: boolean;
   /** A partial blackout (an elite's): the tiles that go dark (null: all) */
   blackoutTiles: number[] | null;
+  /** El Ladrón: the board's places it has taken for now */
+  stolenTiles: number[] | null;
   hideWordLengths: boolean;
-  /** An elite's fog: only the list's last N columns (0: none) */
-  fogColumns: number;
+  /** An elite's fog: only the list's last N columns (0: none); Silencio
+   *  mejorado / with Tijeras: exactly these columns */
+  fogColumns: number | number[];
   /** Boss silencer: ms until the next word can be sent */
   cooldownUntil: number;
   canClimb: boolean;
@@ -152,7 +159,8 @@ export default function useBabelFloor({
   const specialTiles = useBabelStore((s) => s.specialTiles);
   const elite = useBabelStore((s) => s.elite);
   const freezes = useBabelStore((s) => s.freezes);
-  const effects = useMemo(() => computeEffects(cards), [cards]);
+  // (Tijeras: some pacts only on odd floors)
+  const effects = useMemo(() => floorEffects(computeEffects(cards), floor), [cards, floor]);
   const isBoss = active && floor >= BOSS_FLOOR;
   const boss = isBoss && bossId ? BOSS_BY_ID[bossId] : null;
 
@@ -285,6 +293,18 @@ export default function useBabelFloor({
     run.patch({ goldenWord: words[Math.floor(Math.random() * words.length)].word });
   }, [active, observer, words]);
 
+  // Diana: this floor's shining words (the host draws them)
+  useEffect(() => {
+    if (!active || observer || words.length === 0 || !effects.targetWords) return;
+    const run = useBabelStore.getState();
+    if (run.targetWords !== null || run.bonusFloor) return;
+    const pool = words
+      .filter((w) => !w.guessed)
+      .map((w) => ({ w: w.word, k: Math.random() }))
+      .sort((a, b) => a.k - b.k);
+    run.patch({ targetWords: pool.slice(0, effects.targetWords).map(({ w }) => w) });
+  }, [active, observer, words, effects.targetWords]);
+
   // Special tiles: the host draws this floor's (a room's screens see the
   // same); none on the first floor nor against the boss
   useEffect(() => {
@@ -322,6 +342,8 @@ export default function useBabelFloor({
   const endRef = useRef(end);
   endRef.current = end;
   const allFoundTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** Prórroga: already used on this floor */
+  const secondWindRef = useRef(false);
   useEffect(() => {
     if (!active || observer || endedRef.current) return;
     // The boss too: beaten, you can keep writing until you finish it
@@ -331,6 +353,18 @@ export default function useBabelFloor({
         if (!isBoss) playPerfect();
         allFoundTimer.current = setTimeout(() => endRef.current(true), LAST_WORD_MS);
       }
+    } else if (
+      timeUp &&
+      !allFoundTimer.current &&
+      !goalReached &&
+      effects.secondWindSeconds > 0 &&
+      !secondWindRef.current
+    ) {
+      // Prórroga: short of the goal, a few seconds more (once a floor)
+      secondWindRef.current = true;
+      addSeconds(effects.secondWindSeconds);
+      pushFx([{ kind: "seconds", amount: effects.secondWindSeconds }]);
+      sfx("speedUp");
     } else if (timeUp && !allFoundTimer.current) {
       // Time's up: "¡se acabó!" for a moment, then the floor ends.
       // Segundo aire (event): short of the goal but past 75 % of it, it
@@ -339,7 +373,11 @@ export default function useBabelFloor({
       const saved =
         !goalReached && !isBoss && run.grace > 0 && points >= goal * EVENT_GRACE_SHARE;
       if (saved) run.patch({ grace: run.grace - 1, notice: "eventGraceUsed" });
-      const passed = goalReached || saved;
+      // Tótem (relic): the same at 50 % (once)
+      const totem =
+        !goalReached && !saved && !isBoss && run.totem && points >= goal * RELIC_TOTEM_SHARE;
+      if (totem) run.patch({ totem: false, notice: "relicTotemUsed" });
+      const passed = goalReached || saved || totem;
       allFoundTimer.current = setTimeout(() => endRef.current(passed), TIME_UP_MS);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -351,13 +389,18 @@ export default function useBabelFloor({
     [],
   );
 
+  // Orgullo: no SUBIR (with Tijeras: in the last 20 s)
+  const canClimbNow =
+    goalReached &&
+    (!effects.noEarlyClimb ||
+      (effects.climbUnderSeconds > 0 && timeLeftMs <= effects.climbUnderSeconds * 1000));
   const climb = useCallback(() => {
-    if (!observer && goalReached) {
+    if (!observer && canClimbNow) {
       // (the boss beaten has its own sound)
       if (!isBoss) sfx("climb");
       end(true);
     }
-  }, [observer, goalReached, end, isBoss]);
+  }, [observer, canClimbNow, end, isBoss]);
 
   // Sounds of the floor (the host's screen; the phones are silent):
   // the boss shows up, each word hurts it, it changes phase, it falls;
@@ -413,16 +456,31 @@ export default function useBabelFloor({
     };
   }, [rules?.blackoutEveryMs, rules?.blackoutForMs, blackoutShare, effects.noBlackout]);
 
-  // Boss thief: covers a found word again every few seconds
+  // El Ladrón (the boss, its elites): takes tiles off the board for a
+  // while; their letters still count, they just can't be seen
+  const [stolenTiles, setStolenTiles] = useState<number[] | null>(null);
+  useEffect(() => {
+    if (!rules?.stealEveryMs) return;
+    const lasts = rules.stealForMs ?? 3000;
+    const count = rules.stealCount ?? 1;
+    let back: ReturnType<typeof setTimeout> | null = null;
+    const id = setInterval(() => {
+      const n = useGameStore.getState().randomWord.length;
+      const all = Array.from({ length: n }, (_, i) => i).sort(() => Math.random() - 0.5);
+      setStolenTiles(all.slice(0, Math.min(count, Math.max(0, n - 2))));
+      back = setTimeout(() => setStolenTiles(null), lasts);
+    }, rules.stealEveryMs);
+    return () => {
+      clearInterval(id);
+      if (back) clearTimeout(back);
+      setStolenTiles(null);
+    };
+  }, [rules?.stealEveryMs, rules?.stealForMs, rules?.stealCount]);
+
+  // The Ladrón pact: covers a found word again every few seconds
   const foundRef = useRef(found);
   foundRef.current = found;
-  // (the Ladrón pact does the same on every floor, slower; an elite's
-  // only takes words from the list's first columns)
-  const thiefMs = rules?.thiefEveryMs ?? (active ? effects.thiefEveryMs : 0);
-  const thiefColumnsRef = useRef(0);
-  thiefColumnsRef.current = rules?.thiefEveryMs ? (rules.thiefColumns ?? 0) : 0;
-  const listRef = useRef(words);
-  listRef.current = words;
+  const thiefMs = active ? effects.thiefEveryMs : 0;
   // (nothing is taken in the last seconds: no time left to write it again)
   const thiefTimeRef = useRef(timeLeftMs);
   thiefTimeRef.current = timeLeftMs;
@@ -435,17 +493,7 @@ export default function useBabelFloor({
       if (foundRef.current.length === 0 || allFoundRef.current) return;
       if (thiefTimeRef.current < THIEF_QUIET_MS) return;
       const run = useBabelStore.getState();
-      const all = listRef.current;
-      const columns = thiefColumnsRef.current;
-      const list = foundRef.current.filter(
-        (w) =>
-          !run.stolenWords.includes(w.word) &&
-          (!columns ||
-            wordColumn(
-              all.findIndex((x) => x.word === w.word),
-              all.length,
-            ) < columns),
-      );
+      const list = foundRef.current.filter((w) => !run.stolenWords.includes(w.word));
       if (list.length === 0) return;
       const word = list[Math.floor(Math.random() * list.length)].word;
       run.patch({ stolenWords: [...run.stolenWords, word] });
@@ -460,12 +508,28 @@ export default function useBabelFloor({
    */
   const seenWordsRef = useRef<Set<string>>(new Set());
   const comboRef = useRef(0);
+  /** Cristal mejorado: words in a row without a mistake */
+  const cleanRef = useRef(0);
+  /** Falsario mejorado: wrong words forgiven on this floor */
+  const forgivenRef = useRef(0);
+  /** Rima / Anagramista: the word found just before */
+  const lastWordRef = useRef<string | null>(null);
+  /** Cazador: the longest word already paid on this floor */
+  const huntedRef = useRef(false);
+  const longestLen = useMemo(
+    () => possibleWords.reduce((m, w) => Math.max(m, w.length), 0),
+    [possibleWords],
+  );
   const timeLeftNowRef = useRef(timeLeftMs);
   timeLeftNowRef.current = timeLeftMs;
   useEffect(() => {
     if (!active) {
       seenWordsRef.current = new Set();
       comboRef.current = 0;
+      cleanRef.current = 0;
+      forgivenRef.current = 0;
+      lastWordRef.current = null;
+      huntedRef.current = false;
       recentRef.current = [];
       return;
     }
@@ -491,13 +555,73 @@ export default function useBabelFloor({
     const extraBy: Record<string, number> = {};
     const fx: Parameters<typeof pushFx>[0] = [];
     const now = Date.now();
+    // (Mano fría: how long the floor has been on)
+    const elapsedMs =
+      (useGameStore.getState().gameTime + run.floorBonus) * 1000 - timeLeftNowRef.current;
+    const cold = effects.coldMs > 0 && elapsedMs < effects.coldMs;
     for (const w of fresh) {
       const nth = seenWordsRef.current.size;
       seenWordsRef.current.add(w.word);
+      const before = lastWordRef.current;
+      lastWordRef.current = w.word;
+      const wordPts = babelWordPoints(w.word, POINTS_PER_LETTER, effects);
       // Seconds this word gives (Imán, Larguísimas, Arranque, Racha)
       let s = effects.secondsPerWord;
+      // Rima: it ends like the one before · Anagramista: the same letters
+      const rhymes =
+        effects.rhymeMultiplier > 1 &&
+        !!before &&
+        before.length >= 2 &&
+        before.slice(-2) === w.word.slice(-2);
+      const anagram =
+        effects.anagramMultiplier > 1 &&
+        !!before &&
+        before.length === w.word.length &&
+        [...before].sort().join("") === [...w.word].sort().join("");
+      if (rhymes) s += effects.rhymeSeconds;
+      if (anagram) s += effects.anagramSeconds;
+      // Cazador: the floor's longest word (once)
+      if (effects.hunterSeconds && w.word.length === longestLen && !huntedRef.current) {
+        huntedRef.current = true;
+        s += effects.hunterSeconds;
+        if (effects.hunterCoins) {
+          goldenCoins += effects.hunterCoins;
+          fx.push({ kind: "coins", amount: effects.hunterCoins, word: w.word });
+        }
+      }
+      // Diana: a shining word
+      if (run.targetWords?.includes(w.word)) {
+        s += effects.targetSeconds;
+        if (effects.targetCoins) {
+          goldenCoins += effects.targetCoins;
+          fx.push({ kind: "coins", amount: effects.targetCoins, word: w.word });
+        }
+      }
+      // Orgullo mejorado: a coin for each word after the goal
+      if (
+        effects.afterGoalCoins &&
+        wordsAtGoalRef.current !== null &&
+        nth >= wordsAtGoalRef.current
+      ) {
+        goldenCoins += effects.afterGoalCoins;
+        fx.push({ kind: "coins", amount: effects.afterGoalCoins, word: w.word });
+      }
+      // Tiempo prestado: every word takes a second (mejorado: not 6+)
+      if (
+        effects.loanPerWord &&
+        !(effects.loanSparesFrom && w.word.length >= effects.loanSparesFrom)
+      ) {
+        s -= effects.loanPerWord;
+      }
       if (w.word.length >= 7) s += effects.secondsLongWord;
-      if (nth < KICKOFF_WORDS) s += effects.kickoffSeconds;
+      // Contrarreloj mejorado
+      if (w.word.length >= 5) s += effects.secondsLen5;
+      // Cristal mejorado: every 5 words in a row without a mistake
+      cleanRef.current += 1;
+      if (effects.cleanStreakSeconds && cleanRef.current % CLEAN_STREAK === 0) {
+        s += effects.cleanStreakSeconds;
+      }
+      if (nth < effects.kickoffWords) s += w.word.length * effects.kickoffPerLetter;
       if (effects.streakSeconds) {
         const recent = [...recentRef.current, now].filter((t) => now - t <= STREAK_WINDOW_MS);
         if (recent.length >= STREAK_WORDS) {
@@ -514,10 +638,26 @@ export default function useBabelFloor({
         goldenCoins += tile.coins;
         fx.push({ kind: "coins", amount: tile.coins, word: w.word });
       }
+      // Mano fría: the first seconds' words give nothing (mejorada: their
+      // seconds stay)
+      if (cold && !effects.coldKeepsSeconds) s = Math.min(0, s);
       if (s) fx.push({ kind: "seconds", amount: s, word: w.word });
       seconds += s;
-      // Points on top (Combo, Remate)
+      // Points on top (Combo, Remate, Estreno, Rima, Anagramista)
       let p = 0;
+      if (cold) {
+        if (wordPts) extraBy.cold = (extraBy.cold ?? 0) - wordPts;
+        p -= wordPts;
+      }
+      const times = (id: string, m: number) => {
+        const more = Math.round((m - 1) * wordPts);
+        if (!more) return;
+        extraBy[id] = (extraBy[id] ?? 0) + more;
+        p += more;
+      };
+      if (!cold && nth < effects.openingWords) times("opening", effects.openingMultiplier);
+      if (!cold && rhymes) times("rhyme", effects.rhymeMultiplier);
+      if (!cold && anagram) times("anagram", effects.anagramMultiplier);
       if (effects.comboCap) {
         const combo = Math.min(comboRef.current, effects.comboCap);
         comboRef.current += 1;
@@ -536,8 +676,9 @@ export default function useBabelFloor({
         if (twice) extraBy[TILE_X2_ID] = (extraBy[TILE_X2_ID] ?? 0) + twice;
         p += twice;
       }
-      if (effects.finale && timeLeftNowRef.current <= FINALE_MS) {
-        const finale = babelWordPoints(w.word, POINTS_PER_LETTER, effects);
+      // Remate: ×3 (its points twice more)
+      if (effects.finaleMs && timeLeftNowRef.current <= effects.finaleMs) {
+        const finale = 2 * babelWordPoints(w.word, POINTS_PER_LETTER, effects);
         if (finale) extraBy.finale = (extraBy.finale ?? 0) + finale;
         p += finale;
       }
@@ -573,7 +714,13 @@ export default function useBabelFloor({
 
   /** A wrong word (anyone's): penalties of the cards, the boss's heal */
   const wrongWord = useCallback(() => {
+    // Falsario mejorado: the first ones of the floor don't count at all
+    if (forgivenRef.current < effects.forgiveErrors) {
+      forgivenRef.current += 1;
+      return;
+    }
     comboRef.current = 0;
+    cleanRef.current = 0;
     const run = useBabelStore.getState();
     const healBy = echoHeal();
     run.patch({
@@ -584,7 +731,7 @@ export default function useBabelFloor({
       addSeconds(-effects.wrongWordPenalty);
       pushFx([{ kind: "seconds", amount: -effects.wrongWordPenalty }]);
     }
-  }, [echoHeal, effects.wrongWordPenalty]);
+  }, [echoHeal, effects.wrongWordPenalty, effects.forgiveErrors]);
 
   const wrapKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -595,7 +742,7 @@ export default function useBabelFloor({
       const word = inputWord.trim();
       // Empty Enter with the goal reached: climb (twice, like the button)
       if (!word) {
-        if (goalReached) tryClimb(climb);
+        if (canClimbNow) tryClimb(climb);
         return;
       }
       const now = Date.now();
@@ -627,7 +774,7 @@ export default function useBabelFloor({
     },
     [
       handleKeyDown,
-      goalReached,
+      canClimbNow,
       inputWord,
       climb,
       cooldownUntil,
@@ -678,13 +825,46 @@ export default function useBabelFloor({
     return words.find((w) => w.word.length === longest)?.word ?? null;
   }, [effects.hint, words]);
 
-  // Calma: the first seconds of each floor the clock doesn't run
-  const calmDoneRef = useRef(false);
+  // Silencio mejorado: the longest words' column shows their lengths (not
+  // when a boss or an elite fogs the list)
+  // (with Tijeras: the first column, the shortest words)
+  const silenceClears =
+    effects.hideWordLengths &&
+    (effects.showLongestLength || effects.silenceFirstColumn) &&
+    !rules?.hideWordLengths;
+  const silenceFog = Array.from({ length: WORDLIST_COLUMNS }, (_, i) => i).filter(
+    (i) =>
+      !(effects.silenceFirstColumn && i === 0) &&
+      !(effects.showLongestLength && i === WORDLIST_COLUMNS - 1),
+  );
+
+  // Estático mejorado: a whole word at random shows when the floor starts
+  const revealDoneRef = useRef(false);
   useEffect(() => {
-    if (!active || observer || calmDoneRef.current || timeLeftMs <= 0) return;
-    calmDoneRef.current = true;
-    if (effects.calmSeconds > 0) pauseClock(effects.calmSeconds, timeLeftMs);
-  }, [active, observer, timeLeftMs, effects.calmSeconds]);
+    if (!active || observer || revealDoneRef.current || words.length === 0) return;
+    revealDoneRef.current = true;
+    if (!effects.revealRandomWord) return;
+    const run = useBabelStore.getState();
+    const hidden = words.filter((w) => !w.guessed && !run.revealedWords.includes(w.word));
+    if (hidden.length === 0) return;
+    const pick = hidden[Math.floor(Math.random() * hidden.length)].word;
+    run.patch({ revealedWords: [...run.revealedWords, pick] });
+  }, [active, observer, words, effects.revealRandomWord]);
+
+  // Remolino mejorado: +1 s each time the letters shuffle by themselves
+  // (the pact's shuffle: not with Estático nor when a boss shuffles)
+  const whirlMs =
+    active && !observer && !effects.noShuffle && !rules?.shuffleEveryMs && effects.shuffleSeconds
+      ? effects.shuffleEveryMs
+      : 0;
+  useEffect(() => {
+    if (!whirlMs) return;
+    const id = setInterval(() => {
+      addSeconds(effects.shuffleSeconds);
+      pushFx([{ kind: "seconds", amount: effects.shuffleSeconds }]);
+    }, whirlMs);
+    return () => clearInterval(id);
+  }, [whirlMs, effects.shuffleSeconds]);
 
   // Room host: the captain's powers and everyone's wrong words arrive as
   // actions (see controller.handleAction)
@@ -708,18 +888,29 @@ export default function useBabelFloor({
     bossRules,
     eliteRules: eliteBase,
     rules,
-    // The boss's whirl (an elite's), or the Remolino pact's
-    shuffleMs: rules?.shuffleEveryMs ?? (effects.shuffleEveryMs || null),
-    hideClock: effects.hideClock,
+    // The boss's whirl (an elite's), or the Remolino pact's; with Estático
+    // nothing shuffles, not even the boss
+    shuffleMs: effects.noShuffle ? null : rules?.shuffleEveryMs ?? (effects.shuffleEveryMs || null),
+    // Reloj roto (with Tijeras: its last 10 s show)
+    hideClock:
+      effects.hideClock &&
+      !(effects.clockShowLast > 0 && timeLeftMs <= effects.clockShowLast * 1000),
     hintLetters: effects.hint,
     blackout,
     blackoutTiles: blackout ? blackoutTiles : null,
-    // The whole list (Silencio, the boss) or an elite's columns
-    hideWordLengths: effects.hideWordLengths || (!!rules?.hideWordLengths && !rules.fogColumns),
-    fogColumns:
-      !effects.hideWordLengths && rules?.hideWordLengths && rules.fogColumns ? rules.fogColumns : 0,
+    stolenTiles,
+    // The whole list (Silencio, the boss) or an elite's columns. Silencio
+    // mejorado: all but the last column (the longest words show)
+    hideWordLengths:
+      (effects.hideWordLengths && !silenceClears) ||
+      (!!rules?.hideWordLengths && !rules.fogColumns),
+    fogColumns: silenceClears
+      ? silenceFog
+      : !effects.hideWordLengths && rules?.hideWordLengths && rules.fogColumns
+        ? rules.fogColumns
+        : 0,
     cooldownUntil,
-    canClimb: goalReached,
+    canClimb: canClimbNow,
     climb,
     freezes,
     freeze,
@@ -732,7 +923,7 @@ export default function useBabelFloor({
       tangled: effects.noShuffle,
       minScoringLength: effects.minWordLength,
       bonusShort: effects.shortWordMultiplier > 1,
-      bonusLong: effects.longWordMultiplier > 1,
+      bonusLong: effects.longerWordMultiplier > 1,
     },
     handleKeyDown: wrapKeyDown,
     outcomeNow,

@@ -3,26 +3,46 @@ import { useEffect, useRef, useState } from "react";
 import useBabelStore, { type BabelReveal } from "../../store/useBabelStore";
 import BabelChestModal from "./BabelChestModal";
 import BabelUpgradeModal from "./BabelUpgradeModal";
+import BabelPickedModal from "./BabelPickedModal";
+import BabelSlotsModal from "./BabelSlotsModal";
+import { canSteer, sendBabelAction } from "../../modes/babel/room";
 
 /**
- * Rooms: the chest opening and the card being improved, on every screen
- * (the captain buys, everyone watches). It follows the run's `reveal`: a
+ * Rooms: the chest opening, the card being improved, the card the vote
+ * chose and the slot machine's reels, on every screen (the captain buys, everyone watches). It follows the run's `reveal`: a
  * new one opens its window; the one there when the screen arrived doesn't.
+ * When the captain (or the host) closes it, it closes on every screen.
  * Solo runs show them from the shop / event themselves.
  */
-export default function BabelRevealLayer() {
-  const reveal = useBabelStore((s) => s.reveal);
+export default function BabelRevealLayer({ relicOnly = false }: { relicOnly?: boolean }) {
+  const store = useBabelStore((s) => s.reveal);
+  // Alone: only the relic's hammer and the card chosen (the shop and the
+  // event show their own)
+  const reveal =
+    relicOnly && !((store?.kind === "upgrade" && store.relic) || store?.kind === "pick")
+      ? null
+      : store;
   const seenRef = useRef(reveal?.n ?? 0);
   const [shown, setShown] = useState<BabelReveal | null>(null);
   useEffect(() => {
     // (a new run starts over from none)
-    if (!reveal) seenRef.current = 0;
-    if (!reveal || reveal.n === seenRef.current) return;
+    if (!reveal && !relicOnly) seenRef.current = 0;
+    if (!reveal) return;
+    // Closed by whoever steers: gone here too (and never opened late)
+    if (reveal.closed) {
+      seenRef.current = reveal.n;
+      setShown((s) => (s?.n === reveal.n ? null : s));
+      return;
+    }
+    if (reveal.n === seenRef.current) return;
     seenRef.current = reveal.n;
     setShown(reveal);
-  }, [reveal]);
+  }, [reveal, relicOnly]);
 
-  const close = () => setShown(null);
+  const close = () => {
+    if (shown && !relicOnly && canSteer()) sendBabelAction({ type: "closeReveal", n: shown.n });
+    setShown(null);
+  };
   return (
     <>
       <BabelChestModal
@@ -32,6 +52,19 @@ export default function BabelRevealLayer() {
       />
       <BabelUpgradeModal
         cardId={shown?.kind === "upgrade" ? shown.card : null}
+        resultKey={shown?.n}
+        onClose={close}
+      />
+      <BabelPickedModal
+        cardId={shown?.kind === "pick" ? shown.card : null}
+        votes={shown?.kind === "pick" ? shown.votes : 0}
+        voters={shown?.kind === "pick" ? shown.voters : 0}
+        resultKey={shown?.n}
+        onClose={close}
+      />
+      <BabelSlotsModal
+        won={shown?.kind === "slots" ? shown.won : null}
+        paid={shown?.kind === "slots" ? shown.paid : 0}
         resultKey={shown?.n}
         onClose={close}
       />

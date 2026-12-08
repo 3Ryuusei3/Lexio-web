@@ -19,15 +19,15 @@ import {
   ERA_SIZE,
   eraLevels,
   eraOf,
-  goalPct,
   isInfiniteEra,
   isThreshold,
   levelInEra,
   newMechanicAt,
 } from "../../modes/arcade/eras";
-import { NO_GAIN_FROM, type EraRuleId, type EraRuleKind } from "../../modes/arcade/eraRules";
+import { LAST_FIXED_ERA, NO_GAIN_FROM, type EraRuleId, type EraRuleKind } from "../../modes/arcade/eraRules";
 import EraRuleChips from "../../atoms/EraRuleChips";
-import { activeMechanics } from "../../modes/arcade";
+import { activeMechanics, arcadeObjectivePct } from "../../modes/arcade";
+import { groupGoalDelta, useGroupSize } from "../../modes/groupGoal";
 import type { MechanicKey } from "../../modes/types";
 
 import { fmtRacha } from "../../modes/arcade/scoring";
@@ -187,8 +187,13 @@ export function ArcadeNextPanel() {
   const active = activeMechanics(mechanics);
   const long = !isMobile;
   const label = (k: string) => t(`arcade.next.${k}${long ? "Long" : ""}`);
-  const letters = randomWord ? randomWord.length + (mechanics.fake ? 1 : 0) : null;
-  const goal = goalPct(level, effects.goalDelta, effects.thresholdExtra);
+  // (a room's phone: the host's word, how many letters it has)
+  const isRoomPlayer = useGameStore((s) => s.players === "multi" && s.role === "player");
+  const roomLetters = useArcadeStore((s) => s.roomLetters);
+  const wordLength = isRoomPlayer ? roomLetters : randomWord ? randomWord.length : null;
+  const letters = wordLength ? wordLength + (mechanics.fake ? 1 : 0) : null;
+  const groupSize = useGroupSize();
+  const goal = arcadeObjectivePct(level, effects, groupGoalDelta(groupSize));
   const time = gameTime + effects.extraSeconds;
   const cells = [
     { key: "letters", label: label("letters"), value: letters ?? "…" },
@@ -315,8 +320,9 @@ export function ArcadeEraRulesPanel({ era }: { era: number }) {
       </ul>
       {isInfiniteEra(era) && (
         <span className="babel-next-panel__tag">
-          {t("arcade.rulesLevels", { from: levels[0], to: levels[levels.length - 1] })} ·{" "}
-          {t("arcade.rulesInfinite")}
+          {t("arcade.rulesLevels", { from: levels[0], to: levels[levels.length - 1] })}
+          {/* (drawn every era from era 11; before, the same every game) */}
+          {era > LAST_FIXED_ERA && ` · ${t("arcade.rulesInfinite")}`}
           {era >= NO_GAIN_FROM && ` · ${t("arcade.rulesNoGain")}`}
         </span>
       )}

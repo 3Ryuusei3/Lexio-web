@@ -17,6 +17,7 @@ paths:
 - Dos formas: con pantalla principal (el anfitrión no juega, muestra el tablero) o `hostPlays` ("todos en su dispositivo", requiere nombre de grupo con las mismas reglas que el del jugador, que es el nombre en el ranking).
 - Jugadores siempre en silencio; el sonido está en la pantalla del anfitrión.
 - Al unirse, la app manda `p_supported_modes`; si la sala es de un modo que no conoce, el servidor responde `update_required`.
+- INFINITO (`arcade`) en sala, como BABEL: la partida del anfitrión (`useArcadeStore`) es la de todos. `modes/arcade/room.ts` (montado con `useArcadeRoom` en `GamePage`) la manda por broadcast (`arcade`: run, último resultado, nivel, tiempo, retos, nº de letras; `arcade_request` para pedirla) y durante la ronda la barra LEXIO (`arcade_round`: carga, combo, MODO/SÚPER LEXIO, pistas, segundos ganados o perdidos). La barra la carga el anfitrión con las palabras de todos (más grande con más jugadores, `ROOM_EXTRA_PER_PLAYER`); una palabra que no está de un móvil va al anfitrión (`arcade_action`, CRISTAL). Mismas reglas de era que en solitario. Los móviles ven las mismas pantallas entre rondas y final (`ArcadeBetween` / `ArcadeLost` con «esperando al anfitrión»). El anfitrión guarda la partida en `sessionStorage` (recargas).
 - Entrar a mitad (migración `20261204120000_late_join`, variante de `join_room_as_player` con `p_late`): con la sala jugando o entre rondas (no en `lost`); quien entra a mitad de ronda espera (`lateJoin` en la sesión) y entra al acabar (salvo FIESTA).
 
 # Base de datos (Supabase)

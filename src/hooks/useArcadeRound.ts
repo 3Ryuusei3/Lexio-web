@@ -60,6 +60,8 @@ interface Input {
   wordPoints: (word: string) => number;
   /** What the era's rules change (hints, combo, bar, X tile, seconds) */
   effects: EraEffects;
+  /** Rooms: how many play (the room charges one bigger bar) */
+  players?: number;
 }
 
 /**
@@ -79,6 +81,7 @@ export default function useArcadeRound({
   over,
   wordPoints,
   effects,
+  players = 1,
 }: Input): ArcadeRoundState {
   const tuning = useMemo<LexioTuning>(
     () => ({
@@ -151,6 +154,7 @@ export default function useArcadeRound({
         length: w.length,
         usesX: !!xLetter && w.includes(xLetter),
         boardWords: possibleWords.length,
+        players,
       }, tuning);
       state = next;
       if (filled || superFilled) {
@@ -237,10 +241,10 @@ export default function useArcadeRound({
   );
 
   return {
-    fill: lexioFill(lexio, possibleWords.length, 1, tuning),
+    fill: lexioFill(lexio, possibleWords.length, players, tuning),
     combo: comboLive,
     mode,
-    superFill: mode ? superFill(lexio, possibleWords.length, 1, tuning) : 0,
+    superFill: mode ? superFill(lexio, possibleWords.length, players, tuning) : 0,
     hints,
     lexioWords: multipliers,
     lexioExtra,

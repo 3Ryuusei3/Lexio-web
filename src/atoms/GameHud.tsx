@@ -83,7 +83,7 @@ export default function GameHud({
   // Phones: no back button in the bar (more room for the level card); the
   // clock does its job when tapped
   const isMobile = useMobileLayout();
-  // BABEL: Congelar / Calma stop the clock for a while
+  // BABEL: Congelar stops the clock for a while
   const frozenUntil = useBabelStore((s) => s.frozenUntil);
   const guessedCount = words.filter((w) => w.guessed).length;
   const points = correctWordsPoints();

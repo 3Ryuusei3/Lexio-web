@@ -11,6 +11,7 @@ import BabelOwnedCards from "./BabelOwnedCards";
 import BabelPanelActions from "./BabelPanelActions";
 import BabelChestModal from "./BabelChestModal";
 import BabelUpgradeModal from "./BabelUpgradeModal";
+import BabelSlotsModal from "./BabelSlotsModal";
 import useBabelStore from "../../store/useBabelStore";
 import useGameStore from "../../store/useGameStore";
 import useMobileLayout from "../../hooks/useMobileLayout";
@@ -22,7 +23,7 @@ import {
   rerollShop,
   resolvePick,
 } from "../../modes/babel/controller";
-import { CARD_BY_ID, isInstant, listedCards } from "../../modes/babel/cards";
+import { CARD_BY_ID, computeEffects, isInstant, listedCards } from "../../modes/babel/cards";
 import BabelScissorsModal, { asksScissors } from "./BabelScissorsModal";
 import {
   ownedPacts,
@@ -52,7 +53,11 @@ export default function BabelShop() {
   const bossOptions = useBabelStore((s) => s.bossOptions);
   const bossId = useBabelStore((s) => s.bossId);
   const rerolls = useBabelStore((s) => s.rerolls);
-  const reroll = rerollPrice(rerolls);
+  // Llave maestra: one thing free
+  const freeItem = useBabelStore((s) => s.freeItem);
+  const priceOf = (o: ShopOffer) => (freeItem ? 0 : o.price);
+  const ownedCards = useBabelStore((s) => s.cards);
+  const reroll = rerollPrice(rerolls, computeEffects(ownedCards));
   const [message, setMessage] = useState<string | null>(null);
   // A tap chooses; a button confirms (buy, vote, the card or the boss)
   const [sel, setSel] = useState<string | null>(null);
@@ -92,6 +97,8 @@ export default function BabelShop() {
 
   // Chest bought: its window (shakes, opens, shows the card)
   const [chest, setChest] = useState<string | null | undefined>(undefined);
+  // Tragaperras: the reels (what it gave, what it cost)
+  const [slots, setSlots] = useState<{ won: number; paid: number; n: number } | null>(null);
   // Blacksmith: the card being improved (its window)
   const [upgrading, setUpgrading] = useState<string | null>(null);
   const onPick = (cardId: string) => {
@@ -118,9 +125,7 @@ export default function BabelShop() {
     setMessage(null);
     if (r.chest !== undefined) setChest(r.chest);
     if (r.jackpot !== undefined) {
-      setMessage(
-        r.jackpot > 0 ? t("babel.shop.jackpotWon", { n: r.jackpot }) : t("babel.shop.jackpotNone"),
-      );
+      setSlots((s) => ({ won: r.jackpot!, paid: r.paid ?? 0, n: (s?.n ?? 0) + 1 }));
     }
   };
 
@@ -195,7 +200,7 @@ export default function BabelShop() {
         <button
           type="button"
           className="btn btn--babel"
-          disabled={coins < selOffer.price}
+          disabled={coins < priceOf(selOffer)}
           onClick={() => {
             if (selOffer.item === "card" && asksScissors(selOffer.cardId)) {
               setScissorsOffer(selOffer);
@@ -208,7 +213,8 @@ export default function BabelShop() {
           {/* Phones: just "comprar" (the card is the one lit up) */}
           {isMobile
             ? t("babel.shop.buy")
-            : t("babel.shop.buyIt", { item: offerName(selOffer) })} · <Coin /> {selOffer.price}
+            : t("babel.shop.buyIt", { item: offerName(selOffer) })} ·{" "}
+          {freeItem ? t("babel.shop.free") : <><Coin /> {selOffer.price}</>}
         </button>
       </>
     ) : (
@@ -346,7 +352,7 @@ export default function BabelShop() {
                 >
                   {shown.map((offer) => {
                     const sold = !onSale.has(offer.key);
-                    const affordable = coins >= offer.price;
+                    const affordable = coins >= priceOf(offer);
                     // The price (or "comprado") as a tag stuck on the offer's
                     // bottom-right corner, outside the card
                     const tag = sold ? (
@@ -354,9 +360,17 @@ export default function BabelShop() {
                     ) : (
                       <span
                         className={`babel-shop__tag ${affordable ? "" : "is-short"}`}
-                        aria-label={`${offer.price} ${t("babel.coins")}`}
+                        aria-label={`${priceOf(offer)} ${t("babel.coins")}`}
                       >
-                        <Coin /> {offer.price}
+                        {freeItem ? (
+                          <>
+                            <s>{offer.price}</s> {t("babel.shop.free")}
+                          </>
+                        ) : (
+                          <>
+                            <Coin /> {offer.price}
+                          </>
+                        )}
                       </span>
                     );
                     const wants = multi ? wantsFor(offer.key) : 0;
@@ -464,6 +478,12 @@ export default function BabelShop() {
       />
       <BabelChestModal result={chest} onClose={() => setChest(undefined)} />
       <BabelUpgradeModal cardId={upgrading} onClose={() => setUpgrading(null)} />
+      <BabelSlotsModal
+        won={slots?.won ?? null}
+        paid={slots?.paid ?? 0}
+        resultKey={slots?.n}
+        onClose={() => setSlots(null)}
+      />
     </>
   );
 }

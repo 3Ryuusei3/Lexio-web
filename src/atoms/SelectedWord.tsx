@@ -18,6 +18,9 @@ interface SelectedWordProps {
   /** BABEL, an elite's blackout: the places (0, 1…) of the tiles that are
    *  dark now (the boss's darkens them all: the board's class) */
   darkTiles?: number[] | null;
+  /** BABEL, El Ladrón: places taken off the board for now (their letters
+   *  still count) */
+  stolenTiles?: number[] | null;
 }
 
 /** BABEL special tiles: the mark on the tile's corner */
@@ -82,6 +85,7 @@ export default function SelectedWord({
   goldVowels = false,
   tangled = false,
   darkTiles = null,
+  stolenTiles = null,
 }: SelectedWordProps) {
   const { i18n } = useTranslation();
   const { POINTS_PER_LETTER } = getLanguageConstants(i18n.language);
@@ -300,7 +304,7 @@ export default function SelectedWord({
             if (el) tileRefs.current.set(key, el);
             else tileRefs.current.delete(key);
           }}
-          className={`${getLetterClasses(letter)}${darkTiles?.includes(place) ? " is-blacked" : ""}`}
+          className={`${getLetterClasses(letter)}${darkTiles?.includes(place) ? " is-blacked" : ""}${stolenTiles?.includes(place) ? " is-stolen" : ""}`}
         >
           {getDisplayLetter(letter)}
           {letter.special && (

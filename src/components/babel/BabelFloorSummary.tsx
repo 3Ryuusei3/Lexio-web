@@ -17,7 +17,7 @@ import useCaptainName from "../../modes/babel/useCaptainName";
 import { computeEffects } from "../../modes/babel/cards";
 import {
   EVENT_AFTER_FLOORS,
-  SHOP_AFTER_FLOORS,
+  shopAfter,
 } from "../../modes/babel/floors";
 import BabelScroll from "../../atoms/BabelScroll";
 import BabelTopPurse from "../../atoms/BabelTopPurse";
@@ -116,7 +116,7 @@ export default function BabelFloorSummary({
                 <BabelNextPanel
                   floor={floor + 1}
                   stopFirst={
-                    SHOP_AFTER_FLOORS.includes(floor) && !effects.noShop
+                    shopAfter(floor, effects)
                       ? "shop"
                       : EVENT_AFTER_FLOORS.includes(floor)
                         ? "event"

@@ -227,7 +227,8 @@ a {
 .arcade-reto,
 .selectedLetter,
 .ob-chip,
-.ob-pill {
+.ob-pill,
+.babel-plan__option {
   // (important: a later `background:` shorthand would put it back)
   background-clip: padding-box !important;
 }
@@ -8506,6 +8507,13 @@ html:not(.mobile) .daily-info-panel {
   filter: brightness(0.12);
   transition: filter 0.2s;
 }
+// BABEL, El Ladrón: the tile is taken off the board for a while (its
+// letter still counts); it fades out and comes back
+.selectedWord > .is-stolen {
+  // (over the tiles' own entrance animations)
+  opacity: 0 !important;
+  transition: opacity 0.25s;
+}
 // Fog (no lengths): every hidden word as three "?" tiles, so the rows keep
 // the tiles' height (as plain text some phones squeezed them out of sight);
 // the words the Lupa or the Pista show stay as they are
@@ -11555,6 +11563,14 @@ html:not(.mobile) .babel-screen .arcade-era-strip {
   min-width: 0;
   margin: 0;
 }
+// Rooms, the phones: the host starts the next level (in the action's place)
+.arcade-actions > .arcade-waiting {
+  flex: 0 1 18rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+}
 .arcade-lost__words {
   gap: 0.75rem;
 }
@@ -11596,6 +11612,12 @@ html:not(.mobile) .arcade-lost__stats > .stat-box {
     z-index: 1;
     background: transparent;
   }
+}
+// The room's main screen: just the bar (no one types there)
+.lexio-field > .lexio-field__display {
+  pointer-events: none;
+  text-align: center;
+  caret-color: transparent;
 }
 .lexio-field__run {
   position: absolute;

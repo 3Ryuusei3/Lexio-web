@@ -80,6 +80,10 @@ export function pickBoard({
     return true;
   };
 
+  // Forjador: a letter twice or more (relaxed with the rest)
+  const repeat = board.repeatLetter;
+  const repeats = (w: string) => !repeat || (countLetters(w)[repeat] ?? 0) >= 2;
+
   // Letter counts worked out once (each attempt checks the whole list)
   const wordCounts = wordsToUse.map(countLetters);
   const possibleFor = (base: string) => {
@@ -105,10 +109,21 @@ export function pickBoard({
     return null;
   };
 
+  // Cartógrafo: the board chosen in the antesala
+  if (board.forcedWord) {
+    const forced = board.forcedWord;
+    const list = possibleFor(forced);
+    list.sort((a, b) => a.length - b.length || a.localeCompare(b));
+    return { word: forced, possibleWords: list };
+  }
   const strict = wordsToUse.filter((w) => fitsLevel(w, true));
   const loose = wordsToUse.filter((w) => fitsLevel(w, false));
   const checksEasy = minEasyShare !== null;
+  const forged = repeat ? strict.filter(repeats) : [];
+  const forgedLoose = repeat ? loose.filter(repeats) : [];
   const chosen =
+    (forged.length ? pick(forged, false, 120) : null) ??
+    (forgedLoose.length ? pick(forgedLoose, false, 100) : null) ??
     pick(strict, checksEasy, 120) ??
     (checksEasy ? pick(strict, false, 60) : null) ??
     pick(loose.length ? loose : wordsToUse, false, 100);

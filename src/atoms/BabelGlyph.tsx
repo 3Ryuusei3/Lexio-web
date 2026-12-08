@@ -494,6 +494,137 @@ SHAPES.eliteFloor = (
   <path {...fill} d="M12 2.5l2.6 6.2 6.7.6-5.1 4.4 1.6 6.6L12 16.8l-5.8 3.5 1.6-6.6-5.1-4.4 6.7-.6z" />
 );
 
+// Relics (an elite floor won): a crown; the others borrow the item's sign
+SHAPES.relicCrown = (
+  <path {...fill} d="M3 8.5l4.6 3.6L12 4.5l4.4 7.6L21 8.5l-1.8 10H4.8zM5 20.2h14V22H5z" />
+);
+SHAPES.relicForge = SHAPES.blacksmith;
+SHAPES.relicHeart = HEART;
+SHAPES.relicAmulet = SHAPES.amulet;
+TEXT.relicGold = "$";
+
+// ── Fourth batch ──
+// Estreno: the first one
+TEXT.opening = "1";
+// Medida justa: one more or one less
+TEXT.rightSize = "±";
+// Rima: a note
+SHAPES.rhyme = (
+  <>
+    <path {...st(3)} d="M9 18V5l11-2.5V15" />
+    <circle {...fill} cx="6.5" cy="18" r="3.5" />
+    <circle {...fill} cx="17.5" cy="15.5" r="3.5" />
+  </>
+);
+// Cazador: an arrow
+SHAPES.hunter = (
+  <>
+    <path {...st(3)} d="M4 20 18 6" />
+    <path {...fill} d="M21.5 2.5 20 11l-2.8-4.2L13 4z" />
+    <path {...st(2.6)} d="M4 15v5h5" />
+  </>
+);
+// Anagramista: two arrows swapping
+SHAPES.anagram = <path {...st(3)} d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5" />;
+// Diana: rings
+SHAPES.target = (
+  <>
+    <circle {...st(2.6)} cx="12" cy="12" r="9" />
+    <circle {...st(2.6)} cx="12" cy="12" r="4.8" />
+    <circle {...fill} cx="12" cy="12" r="1.8" />
+  </>
+);
+// Marea: waves
+SHAPES.tide = <path {...st(3)} d="M2.5 9c2.4-2.4 4.8-2.4 7.2 0s4.8 2.4 7.2 0 3.6-1.6 4.6-.6M2.5 16c2.4-2.4 4.8-2.4 7.2 0s4.8 2.4 7.2 0 3.6-1.6 4.6-.6" />;
+// Máscara
+SHAPES.mask = (
+  <path
+    {...fill}
+    fillRule="evenodd"
+    d="M2 7c3-1.5 6.5-1.5 10 1 3.5-2.5 7-2.5 10-1 0 6-2.5 10-6 10-2 0-3-1.5-4-3-1 1.5-2 3-4 3-3.5 0-6-4-6-10zm4.5 3.2a2.2 1.6 0 1 0 4.4 0 2.2 1.6 0 0 0-4.4 0zm6.6 0a2.2 1.6 0 1 0 4.4 0 2.2 1.6 0 0 0-4.4 0z"
+  />
+);
+// Tormenta: a cloud and its bolt
+SHAPES.storm = (
+  <>
+    <path {...fill} d="M6.5 14a4.5 4.5 0 0 1 .6-9 5.5 5.5 0 0 1 10.4 1.6A3.7 3.7 0 0 1 18 14z" />
+    <path {...fill} d="M12.5 15 9 20h3l-1.5 3.5L15 18h-3l1.5-3z" />
+  </>
+);
+// Orgullo: a flag up high
+SHAPES.pride = (
+  <>
+    <path {...st(3)} d="M5 22V2.5" />
+    <path {...fill} d="M6.5 3h13l-3 4.5 3 4.5h-13z" />
+  </>
+);
+// Mano fría: a snowflake
+SHAPES.cold = <path {...st(2.8)} d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5" />;
+// Tiempo prestado: a clock going back
+SHAPES.loan = (
+  <>
+    <path {...st(3)} d="M4.5 9A8.5 8.5 0 1 1 3.5 13" />
+    <path {...fill} d="M2 4.5 7.5 9.5 1.5 11z" />
+    <path {...st(2.6)} d="M12 7.5V12l3 2" />
+  </>
+);
+// Destino: a fork in the path
+SHAPES.fate = <path {...st(3.2)} d="M12 22v-8M12 14 5 5M12 14l7-9M3 8V3.5h4.5M21 8V3.5h-4.5" />;
+// Jugada maestra: a star
+SHAPES.masterPlay = (
+  <path {...fill} d="M12 1.8 15 8.6l7.3.7-5.5 4.9 1.6 7.2L12 17.6l-6.4 3.8 1.6-7.2-5.5-4.9 7.3-.7z" />
+);
+// Forjador de palabras: a tile struck, sparks flying
+SHAPES.wordForge = (
+  <>
+    <rect {...fill} x="3" y="10" width="11" height="11" rx="2.4" />
+    <path {...st(2.6)} d="M17 3.5v3.5M20.5 7l-2.4 2.4M21 12.5h-3.4" />
+  </>
+);
+// Cartógrafo: a folded map
+SHAPES.mapMaker = <path {...st(2.8)} d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20zM9 4v13.5M15 6.5V20" />;
+// Cáliz: a cup
+SHAPES.relicChalice = (
+  <>
+    <path {...fill} d="M5 2.5h14c0 6-2.5 9.5-7 9.5S5 8.5 5 2.5z" />
+    <path {...st(3)} d="M12 12v6M7 21h10" />
+  </>
+);
+// Llave maestra
+SHAPES.relicKey = (
+  <>
+    <circle {...st(3)} cx="7.5" cy="12" r="4.5" />
+    <path {...st(3)} d="M12 12h9.5M18.5 12v4M15.5 12v3" />
+  </>
+);
+// Tótem: stacked faces
+SHAPES.relicTotem = (
+  <>
+    <rect {...fill} x="7" y="2" width="10" height="6" rx="1.5" />
+    <rect {...fill} x="7" y="9.5" width="10" height="6" rx="1.5" />
+    <rect {...fill} x="7" y="17" width="10" height="5" rx="1.5" />
+    <path {...st(2.6)} d="M3 11.5h3M18 11.5h3" />
+  </>
+);
+// Corona de espinas: a crown of spikes
+SHAPES.relicThorns = (
+  <path {...st(2.6)} d="M3 19h18M4 19 2.5 7l5 5L12 3.5l4.5 8.5 5-5L20 19" />
+);
+// Reloj de bronce
+SHAPES.relicClock = (
+  <>
+    <circle {...st(3)} cx="12" cy="13" r="8.5" />
+    <path {...st(2.8)} d="M12 8.5V13l3.5 2M9 2h6" />
+  </>
+);
+// Oráculo: an eye
+SHAPES.relicOracle = (
+  <>
+    <path {...st(2.8)} d="M1.8 12C4.5 7 8 4.8 12 4.8S19.5 7 22.2 12c-2.7 5-6.2 7.2-10.2 7.2S4.5 17 1.8 12z" />
+    <circle {...fill} cx="12" cy="12" r="3.6" />
+  </>
+);
+
 export default function BabelGlyph({ id, className = "" }: { id: string; className?: string }) {
   const text = TEXT[id];
   const shape = SHAPES[id];

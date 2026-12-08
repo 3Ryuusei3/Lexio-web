@@ -9,6 +9,7 @@ import i18n from "i18next";
 import useGameStore from "../../store/useGameStore";
 import useBabelStore, {
   INITIAL_RUN,
+  type BabelRunState,
   type BabelFx,
   type BabelLogEntry,
   type EventOption,
@@ -22,12 +23,19 @@ import { VOTE_MS, isRoomRun, setBabelActionHandler, type BabelAction } from "./r
 import {
   CARD_BY_ID,
   CARDS,
+  canUpgrade,
   computeEffects,
+  floorEffects,
+  PLAN_PER_FLOOR,
+  RELIC_CHALICE_MAX,
+  RELIC_CLOCK,
   conflictsWith,
   drawCard,
   drawChoice,
   isInstant,
-  BONUS_IDS,
+  RELIC_CHOICE,
+  RELIC_GOLD,
+  RELIC_IDS,
   unspent,
   type OwnedCard,
 } from "./cards";
@@ -35,20 +43,20 @@ import { randomBossId, type BossId } from "./bosses";
 import { hostPlaysNow } from "../../hooks/useHostPlays";
 import { sfx } from "../../utils/sfx";
 
-/** Rooms: El Ladrón would have to take words back from the database */
-const bossFor = (exclude: BossId[] = []) =>
-  randomBossId(isRoomRun() ? [...exclude, "thief"] : exclude);
+/** The run's boss (every one, alone and in rooms) */
+const bossFor = (exclude: BossId[] = []) => randomBossId(exclude);
 import {
   BONUS_FLOOR_POINTS,
   BONUS_FLOOR_TIME,
   BOSS_FLOOR,
   ELITE_FLOORS,
-  ELITE_BONUS_TIMES,
   ELITE_POINTS,
   ELITE_TIME,
   EVENT_AFTER_FLOORS,
+  shopAfter,
   SHOP_AFTER_FLOORS,
   drawFloorMechanics,
+  fateOptions,
   floorTime,
   NO_MECHANICS,
 } from "./floors";
@@ -71,7 +79,7 @@ export const FREEZE_SECONDS = 10;
 /** Tragaperras: between 0 and this many coins */
 export const JACKPOT_MAX = 15;
 
-/** Pauses the floor's clock for `seconds` (Congelar, Calma): its start moves
+/** Pauses the floor's clock for `seconds` (Congelar): its start moves
  *  on and, meanwhile, it shows the time it had */
 export const pauseClock = (seconds: number, timeLeftMs: number) => {
   const run = useBabelStore.getState();
@@ -96,14 +104,18 @@ const shopEffects = () => {
 const prepareFloor = (floor: number, fresh = true) => {
   const run = useBabelStore.getState();
   const game = useGameStore.getState();
-  const e = effects();
+  // (Tijeras: some pacts only on odd floors)
+  const e = floorEffects(effects(), floor);
   // Interés: a share of your coins when a new floor starts
+  // Hipoteca mejorada: each coin it takes gives points on this floor
+  let mortgagePoints = 0;
   if (fresh && floor > 1) {
     const have = useBabelStore.getState().coins;
     const gain = interestCoins(have, e);
     // Hipoteca: some coins go every floor
     const coins = Math.max(0, have + gain - e.coinsPerFloor);
     if (coins !== have) run.patch({ coins });
+    mortgagePoints = Math.min(e.coinsPerFloor, have + gain) * e.mortgagePoints;
   }
   // Paraguas: this floor without challenges (the pacts' ones stay)
   const umbrella = fresh && useBabelStore.getState().umbrellaPending;
@@ -116,24 +128,35 @@ const prepareFloor = (floor: number, fresh = true) => {
   // Elite floor (crossroads): less time (and its boss's power, see
   // useBabelFloor; it used to be one challenge more)
   const elite = run.elite && !bonus && !isBoss;
-  const time = floorTime(floor, game.gameDifficulty, e, run.carriedSeconds + run.extraTime);
-  game.setGameTime(bonus ? BONUS_FLOOR_TIME : elite ? Math.round(time * ELITE_TIME) : time);
-  game.setGameMechanics(
+  // Cansancio mejorado: not on an elite floor nor the boss
+  const time = floorTime(
+    floor,
+    game.gameDifficulty,
+    e.fatigueSparesBig && (elite || isBoss) ? { ...e, fatigueSeconds: 0 } : e,
+    run.carriedSeconds + run.extraTime,
+  );
+  const mechanics =
     isBoss || umbrella || bonus
       ? {
           ...NO_MECHANICS,
           ...Object.fromEntries(e.forceMechanics.map((m) => [m, true])),
         }
-      : drawFloorMechanics(floor, game.gameDifficulty, e),
+      : drawFloorMechanics(floor, game.gameDifficulty, e);
+  // Vértigo mejorado: seconds for each challenge of the floor
+  const challengeSeconds =
+    e.secondsPerChallenge * Object.values(mechanics).filter((on) => on === true).length;
+  game.setGameTime(
+    (bonus ? BONUS_FLOOR_TIME : elite ? Math.round(time * ELITE_TIME) : time) + challengeSeconds,
   );
+  game.setGameMechanics(mechanics);
   if (umbrella) useBabelStore.getState().patch({ umbrellaPending: false });
   useBabelStore.getState().patch({
     floor,
     bossId,
     carriedSeconds: 0,
     floorBonus: 0,
-    floorPoints: 0,
-    floorPointsBy: {},
+    floorPoints: mortgagePoints,
+    floorPointsBy: mortgagePoints ? { mortgage: mortgagePoints } : {},
     stolenWords: [],
     fx: [],
     liveCoins: 0,
@@ -144,6 +167,7 @@ const prepareFloor = (floor: number, fresh = true) => {
     frozenLeftMs: 0,
     revealedWords: [],
     goldenWord: null,
+    targetWords: null,
     specialTiles: null,
   });
 };
@@ -231,6 +255,19 @@ export const recoverStolenWord = (word: string) => {
   const run = useBabelStore.getState();
   if (!run.stolenWords.includes(word)) return;
   run.patch({ stolenWords: run.stolenWords.filter((w) => w !== word) });
+  // Ladrón mejorado: seconds and a coin for writing it again
+  const e = effects();
+  if (e.recoverSeconds || e.recoverCoins) {
+    const now = useBabelStore.getState();
+    now.patch({
+      floorBonus: now.floorBonus + e.recoverSeconds,
+      coins: now.coins + e.recoverCoins,
+    });
+    pushFx([
+      ...(e.recoverSeconds ? [{ kind: "seconds" as const, amount: e.recoverSeconds, word }] : []),
+      ...(e.recoverCoins ? [{ kind: "coins" as const, amount: e.recoverCoins, word }] : []),
+    ]);
+  }
 };
 
 /** Something to show flying on every screen (host / solo) */
@@ -239,7 +276,10 @@ let fxSeq = 0;
 export const pushFx = (items: Omit<BabelFx, "id">[]) => {
   if (items.length === 0) return;
   const run = useBabelStore.getState();
-  const fresh = items.map((it) => ({ ...it, id: Date.now() * 100 + (fxSeq++ % 100) }));
+  const fresh = items.map((it) => ({
+    ...it,
+    id: Date.now() * 100 + (fxSeq++ % 100),
+  }));
   run.patch({ fx: [...run.fx, ...fresh].slice(-FX_KEPT) });
 };
 
@@ -295,7 +335,7 @@ const recordFloor = (o: FloorOutcome, passed: boolean): FloorResult => {
     longWordsFound: o.longWordsFound ?? 0,
     pointsFrom,
     // Apuesta: from the floor it was taken on (passed floors only)
-    bet: passed && e.perfectBet ? floorBet(o.points, o.perfect) : 0,
+    bet: passed && e.perfectBet ? floorBet(o.points, o.perfect, e.betWin, e.betLoss) : 0,
     passed,
     ...(run.bonusFloor ? { bonus: true } : {}),
   };
@@ -323,37 +363,41 @@ const recordFloor = (o: FloorOutcome, passed: boolean): FloorResult => {
     stolenWords: [],
     fx: [],
     liveCoins: 0,
+    // Marea: floors passed with 20 s left (mejorada 15 s; not the
+    // event's); they add up, a floor without them doesn't reset it
+    tide:
+      !run.bonusFloor && e.tidePct && passed && o.timeLeft >= e.tideSeconds
+        ? run.tide + 1
+        : run.tide,
+    // Destino, Forjador, Cartógrafo: their choice was for this floor
+    cards: clearFloorPicks(run.cards),
+    plan: null,
   });
   return result;
 };
+
+/** The strategy choices made for one floor only, cleared */
+const clearFloorPicks = (cards: OwnedCard[]): OwnedCard[] =>
+  cards.some((c) => c.pick !== undefined && PLAN_PER_FLOOR.includes(c.id))
+    ? cards.map((c) => {
+        if (c.pick === undefined || !PLAN_PER_FLOOR.includes(c.id)) return c;
+        const rest = { ...c };
+        delete rest.pick;
+        return rest;
+      })
+    : cards;
 
 /** Floor passed (goal reached and climbed, every word found, or the time
  *  ran out with the goal reached) */
 export const completeFloor = (o: FloorOutcome) => {
   const result = recordFloor(o, true);
-  // Elite floor passed: its points ×1,5 (see recordFloor), a bonus at
-  // random that comes twice (it stacks) and a rare card next
+  // Elite floor passed: its points ×1,5 (see recordFloor), a relic (1 of
+  // 3) and then a rare card
   if (useBabelStore.getState().elite) {
     sfx("eliteWin");
-    const bonusId = BONUS_IDS[Math.floor(Math.random() * BONUS_IDS.length)];
     const now = useBabelStore.getState();
-    const results = now.results.map((r) =>
-      r === result ? { ...r, elite: true, eliteBonus: bonusId } : r,
-    );
-    // Eco waiting: twice as many (it stacks), and an Eco is used
-    const echo = now.echoPending;
-    let cards = now.cards;
-    for (let i = 0; i < ELITE_BONUS_TIMES * (echo ? 2 : 1); i++) {
-      cards = addBonus(cards, bonusId, now.floor);
-    }
-    if (echo) cards = spendInstant(cards, "echo");
-    now.patch({
-      cards,
-      results,
-      elite: false,
-      eliteReward: true,
-      ...(echo ? { echoPending: hasUnspent(cards, "echo") } : {}),
-    });
+    const results = now.results.map((r) => (r === result ? { ...r, elite: true } : r));
+    now.patch({ results, elite: false, eliteReward: true, relicPending: true });
   }
   const run = useBabelStore.getState();
   if (run.floor >= BOSS_FLOOR) {
@@ -371,15 +415,100 @@ export const completeFloor = (o: FloorOutcome) => {
   useGameStore.getState().setMode("floor");
 };
 
-/** Summary → the card choice (rooms: everyone votes, see closeVote) */
+/** The relics offered: 3 of them, none that would do nothing (the forge
+ *  with nothing to improve, a heart with Corazón roto) */
+export const drawRelics = (rand: () => number = Math.random): string[] => {
+  const run = useBabelStore.getState();
+  const e = effects();
+  // (Llave maestra: only with a shop ahead · Oráculo: not if the Sage
+  // was bought already)
+  const shopAhead = SHOP_AFTER_FLOORS.some((f) => f >= run.floor && shopAfter(f, e));
+  const sageBought = run.log.some((l) => l.type === "buy" && l.item === "sage");
+  const pool = RELIC_IDS.filter(
+    (id) =>
+      !(id === "relicForge" && !run.cards.some(canUpgradeCard)) &&
+      !(id === "relicHeart" && e.noLives && !e.livesToPoints) &&
+      !(id === "relicChalice" && run.coins <= 0) &&
+      !(id === "relicKey" && (!shopAhead || run.freeItem)) &&
+      !(id === "relicTotem" && run.totem) &&
+      !(id === "relicOracle" && (sageBought || !run.bossId)),
+  );
+  return pool
+    .map((id) => ({ id, k: rand() }))
+    .sort((a, b) => a.k - b.k)
+    .slice(0, RELIC_CHOICE)
+    .map(({ id }) => id);
+};
+
+/** A relic picked: it acts now (only the crown stays in the hand) */
+const applyRelic = (id: string) => {
+  const run = useBabelStore.getState();
+  switch (id) {
+    case "relicCrown":
+    case "relicThorns":
+      run.patch({ cards: keepInstant(run.cards, id, 1, run.floor) });
+      return;
+    case "relicChalice":
+      run.patch({ coins: run.coins + Math.min(run.coins, RELIC_CHALICE_MAX) });
+      return;
+    case "relicKey":
+      run.patch({ freeItem: true });
+      return;
+    case "relicTotem":
+      run.patch({ totem: true });
+      return;
+    case "relicClock":
+      run.patch({ freezes: run.freezes + RELIC_CLOCK });
+      return;
+    case "relicOracle":
+      // The boss and another one: chosen in the antesala
+      if (run.bossId) run.patch({ bossOptions: [run.bossId, bossFor([run.bossId])] });
+      return;
+    case "relicForge": {
+      // A card you have, improved at random (everyone sees the hammer)
+      const options = run.cards.filter(canUpgradeCard);
+      if (options.length === 0) return;
+      const cardId = options[Math.floor(Math.random() * options.length)].id;
+      run.patch({
+        cards: run.cards.map((c): OwnedCard => (c.id === cardId ? { ...c, upgraded: true } : c)),
+        reveal: { n: (run.reveal?.n ?? 0) + 1, kind: "upgrade", card: cardId, relic: true },
+      });
+      upgradedNow(cardId);
+      return;
+    }
+    case "relicHeart":
+      if (effects().livesToPoints) addPointsToLastFloor("noLives", effects().livesToPoints);
+      else run.patch({ lives: run.lives + 1 });
+      return;
+    case "relicGold":
+      run.patch({ coins: run.coins + RELIC_GOLD });
+      return;
+    case "relicAmulet":
+      run.patch({ amuletPending: true });
+      return;
+  }
+};
+
+/** Summary → the card choice (rooms: everyone votes, see closeVote).
+ *  After an elite floor, first the relics */
 const openChoice = () => {
   const run = useBabelStore.getState();
+  if (run.relicPending) {
+    run.patch({ choice: drawRelics(), relicPending: false, phase: "choice" });
+    if (isRoomRun()) {
+      run.patch({ votes: {}, voteEndsAt: Date.now() + VOTE_MS });
+      return;
+    }
+    useGameStore.getState().setMode("choice");
+    return;
+  }
   const choice = drawChoice(run.cards, Math.random, {
     amulet: run.amuletPending,
     // After an elite floor: only rare and epic cards
     rareOnly: run.eliteReward,
     // Eco / Tijeras need a card after them: not in the last choice
     allowInstantNext: run.floor < BOSS_FLOOR - 1,
+    floor: run.floor,
   });
   run.patch({
     choice,
@@ -400,24 +529,136 @@ const openChoice = () => {
 const openNext = () => {
   useBabelStore.getState().patch({
     phase: "next",
+    floorIntro: false,
     shop: null,
     pendingPick: null,
     ready: {},
+    plan: drawPlan(),
+    planDone: false,
   });
   if (!isRoomRun()) useGameStore.getState().setMode("next");
+};
+
+/** Forjador de palabras: letters it can offer (they repeat in many words) */
+const FORGE_LETTERS: Record<string, string> = {
+  es: "aeiorsnlct",
+  en: "aeiorsnlt",
+};
+
+/** The strategy cards' options for the next floor (Destino's challenges,
+ *  Forjador's letters; Cartógrafo's boards come from the antesala) */
+const drawPlan = (): BabelRunState["plan"] => {
+  const run = useBabelStore.getState();
+  const next = run.floor + 1;
+  const has = (id: string) => run.cards.some((c) => c.id === id);
+  if (!has("fate") && !has("wordForge") && !has("mapMaker")) return null;
+  const e = floorEffects(effects(), next);
+  const fate = has("fate") && next < BOSS_FLOOR ? fateOptions(next, e) : [];
+  const pool = (FORGE_LETTERS[i18n.language?.slice(0, 2)] ?? FORGE_LETTERS.es).split("");
+  const letters = has("wordForge")
+    ? pool
+        .map((l) => ({ l, k: Math.random() }))
+        .sort((a, b) => a.k - b.k)
+        .slice(0, 3)
+        .map(({ l }) => l.toUpperCase())
+    : [];
+  return {
+    floor: next,
+    ...(fate.length ? { fate } : {}),
+    ...(letters.length ? { letters } : {}),
+  };
+};
+
+/** The strategy cards that still need a choice before the next floor */
+export const missingPlans = (): string[] => {
+  const run = useBabelStore.getState();
+  const plan = run.plan;
+  return run.cards
+    .filter((c) => {
+      if (c.pick !== undefined) return false;
+      if (c.id === "fate") return !!plan?.fate;
+      if (c.id === "wordForge") return !!plan?.letters;
+      // (its boards are on the way: it waits for them)
+      if (c.id === "mapMaker") return !!plan;
+      return false;
+    })
+    .map((c) => c.id);
+};
+
+/** A strategy card's choice for the next floor (Medida justa: more / less
+ *  / none; Jugada maestra: short / mid / long; Destino: a challenge;
+ *  Forjador: a letter; Cartógrafo: a board) */
+export const setPlan = (cardId: string, pick: string | null) => {
+  const run = useBabelStore.getState();
+  if (run.phase !== "next") return;
+  const owned = run.cards.find((c) => c.id === cardId);
+  if (!owned || CARD_BY_ID[cardId]?.kind !== "strategy") return;
+  const plan = run.plan;
+  let value: string | undefined;
+  if (pick === null) value = undefined;
+  else if (cardId === "rightSize" && ["more", "less", "none"].includes(pick)) value = pick;
+  else if (cardId === "masterPlay" && ["short", "mid", "long"].includes(pick)) value = pick;
+  else if (cardId === "fate" && plan?.fate?.includes(pick)) {
+    value = `${pick}>${plan.fate.find((m) => m !== pick) ?? ""}`;
+  } else if (cardId === "wordForge" && plan?.letters?.includes(pick)) value = pick;
+  else if (cardId === "mapMaker" && plan?.maps?.some((m) => m.word === pick)) value = pick;
+  else return;
+  run.patch({
+    cards: run.cards.map((c): OwnedCard => {
+      if (c.id !== cardId) return c;
+      const rest = { ...c };
+      delete rest.pick;
+      return value === undefined ? rest : { ...rest, pick: value };
+    }),
+  });
+};
+
+/** Does the next floor have a strategy screen first (strategy cards to
+ *  choose with, or the Oráculo's boss)? */
+export const hasPlanScreen = (): boolean => {
+  const run = useBabelStore.getState();
+  return (
+    !!run.bossOptions ||
+    run.cards.some((c) => PLAN_CARDS.includes(c.id) && (!PLAN_PER_FLOOR.includes(c.id) || !!run.plan))
+  );
+};
+/** Strategy cards that choose something before a floor */
+const PLAN_CARDS = ["rightSize", "masterPlay", "fate", "wordForge", "mapMaker"];
+
+/** The strategy screen done (only once everything is chosen) or reopened */
+export const setPlanDone = (value: boolean) => {
+  const run = useBabelStore.getState();
+  if (run.phase !== "next") return;
+  if (value && (run.bossOptions || missingPlans().length > 0)) return;
+  run.patch({ planDone: value });
+};
+
+/** Cartógrafo: the two boards the antesala made (host / solo) */
+export const setPlanMaps = (floor: number, maps: { word: string; count: number }[]) => {
+  const run = useBabelStore.getState();
+  if (run.phase !== "next" || run.floor + 1 !== floor || run.plan?.maps) return;
+  run.patch({ plan: { ...(run.plan ?? { floor }), floor, maps } });
 };
 
 /** From the antesala: the floor starts (a crossroads: the path chosen) */
 export const startNextFloor = () => {
   const run = useBabelStore.getState();
   if (run.phase !== "next") return;
+  // Oráculo: the boss first · the strategy cards' choices
+  if (run.bossOptions || missingPlans().length > 0) return;
   const next = run.floor + 1;
   const fork = ELITE_FLOORS.includes(next) && !run.skipNext;
   // A crossroads: a path has to be chosen first
   if (fork && run.eliteNext === null) return;
+  // The boss and the elite floors: first a screen with what they do
+  const elite = fork && run.eliteNext === true;
+  if ((next >= BOSS_FLOOR || elite) && !run.floorIntro) {
+    run.patch({ floorIntro: true });
+    return;
+  }
   // (the path taken, in the run's log: to balance the elite floors)
   if (fork) log({ type: "event", item: run.eliteNext ? "elite" : "normal" });
-  run.patch({ elite: fork && run.eliteNext === true, eliteNext: null, pathVotes: {} });
+  run.patch({ elite, eliteNext: null, pathVotes: {}, floorIntro: false });
   goToFloor(next);
 };
 
@@ -428,16 +669,10 @@ export const setElitePath = (elite: boolean) => {
   run.patch({ eliteNext: elite });
 };
 
-/** A bonus joins the run: a new one, or one more of it (they stack) */
-const addBonus = (cards: OwnedCard[], id: string, floor: number): OwnedCard[] =>
-  cards.some((c) => c.id === id)
-    ? cards.map((c) => (c.id === id ? { ...c, power: (c.power ?? 1) + 1, since: floor } : c))
-    : [...cards, { id, upgraded: false, power: 1, since: floor }];
-
 /** After the card: the shop or the event of this stop, or the antesala */
 const afterChoice = () => {
   const after = useBabelStore.getState();
-  if (SHOP_AFTER_FLOORS.includes(after.floor) && !effects().noShop) {
+  if (shopAfter(after.floor, effects())) {
     const shop = generateShop(after.floor, after.cards, shopEffects(), Math.random, after.seenShop);
     after.patch({
       shop,
@@ -478,8 +713,10 @@ export const failFloor = (o: FloorOutcome) => {
     openNext();
     return;
   }
-  // Sin red: the extra lives don't work
-  if (run.lives > 0 && !effects().noLives) {
+  // Sin red: the extra lives don't work (with Tijeras, the first one does)
+  const e = effects();
+  const firstFail = run.results.filter((r) => r.passed === false && !r.bonus).length <= 1;
+  if (run.lives > 0 && (!e.noLives || (e.firstLifeWorks && firstFail))) {
     // A screen first ("¡vida extra!"), then the same floor again
     run.patch({
       lives: run.lives - 1,
@@ -516,11 +753,17 @@ export const addCard = (cardId: string) => {
   const card = CARD_BY_ID[cardId];
   if (!card) return;
   if (card.instant === "echo") {
-    run.patch({ echoPending: true, cards: keepInstant(run.cards, cardId, 1, run.floor) });
+    run.patch({
+      echoPending: true,
+      cards: keepInstant(run.cards, cardId, 1, run.floor),
+    });
     return;
   }
   if (card.instant === "scissors") {
-    run.patch({ scissorsPending: true, cards: keepInstant(run.cards, cardId, 1, run.floor) });
+    run.patch({
+      scissorsPending: true,
+      cards: keepInstant(run.cards, cardId, 1, run.floor),
+    });
     return;
   }
   const echo = run.echoPending && card.kind === "advantage" && !!card.scalable;
@@ -603,7 +846,7 @@ export const EVENT_POOL: EventOption[] = [
   "bossWeak",
   "alchemy",
   "sacrifice",
-  "golden",
+  // ("golden": Diana does it now; old runs may still have it)
   "hotFloor",
   "discount",
   "tailwind",
@@ -626,7 +869,7 @@ export const drawEventOptions = (rand: () => number = Math.random): EventOption[
         : o === "devilDeal"
           ? !!dealCards(run.cards)
           : o === "discount"
-            ? !e.noShop
+            ? shopAfter(SHOP_AFTER_FLOORS[SHOP_AFTER_FLOORS.length - 1], e)
             : o === "tailwind"
               ? !run.cards.some((c) => c.id === "tailwind")
               : true;
@@ -672,7 +915,10 @@ const addPointsToLastFloor = (key: string, extra: number) => {
   const updated: FloorResult = {
     ...last,
     points: last.points + extra,
-    pointsFrom: { ...from, extra: { ...from.extra, [key]: (from.extra[key] ?? 0) + extra } },
+    pointsFrom: {
+      ...from,
+      extra: { ...from.extra, [key]: (from.extra[key] ?? 0) + extra },
+    },
   };
   run.patch({ results: [...run.results.slice(0, -1), updated] });
 };
@@ -705,7 +951,12 @@ export const chooseEvent = (option: EventOption) => {
         lives: 0,
         cards: [
           ...spendAllInstant(run.cards, "secondLife"),
-          { id: "sacrifice", upgraded: false, since: run.floor, power: run.lives },
+          {
+            id: "sacrifice",
+            upgraded: false,
+            since: run.floor,
+            power: run.lives,
+          },
         ],
         notice: "eventSacrifice",
       });
@@ -754,8 +1005,25 @@ export const chooseCard = (cardId: string) => {
   const run = useBabelStore.getState();
   const card = CARD_BY_ID[cardId];
   if (!card || !run.choice?.includes(cardId)) return;
+  // Every screen shows the card chosen (rooms: with its votes)
+  run.patch({
+    reveal: {
+      n: (run.reveal?.n ?? 0) + 1,
+      kind: "pick",
+      card: cardId,
+      votes: isRoomRun() ? Object.values(run.votes).filter((id) => id === cardId).length : 0,
+      voters: isRoomRun() ? roomVoters().length : 0,
+    },
+  });
   log({ type: "pick", id: cardId, offered: run.choice });
   sfx("card");
+  // A relic: it acts, then the elite floor's rare card
+  if (card.kind === "relic") {
+    applyRelic(cardId);
+    useBabelStore.getState().patch({ choice: null, votes: {}, voteEndsAt: 0 });
+    openChoice();
+    return;
+  }
   addCard(cardId);
   useBabelStore.getState().patch({ lastPicked: [...run.lastPicked, cardId] });
   const after = useBabelStore.getState();
@@ -852,7 +1120,7 @@ export const leaveShop = () => {
 
 export const rerollShop = () => {
   const run = useBabelStore.getState();
-  const price = rerollPrice(run.rerolls);
+  const price = rerollPrice(run.rerolls, effects());
   // Not while a bought item waits for its card or the boss is being picked
   if (run.coins < price || run.pendingPick || run.bossOptions) return;
   log({ type: "reroll", price });
@@ -873,18 +1141,22 @@ export type BuyResult =
   | {
       ok: true;
       chest?: string | null;
-      /** Tragaperras: the coins it gave */
+      /** Tragaperras: the coins it gave, and what it cost */
       jackpot?: number;
+      paid?: number;
       needsPick?: "exorcist" | "blacksmith" | "swap";
       bossOptions?: BossId[];
     };
 
 export const buy = (offerKey: string): BuyResult => {
   const run = useBabelStore.getState();
-  const offer = run.shop?.find((o) => o.key === offerKey);
+  const found = run.shop?.find((o) => o.key === offerKey);
+  // Llave maestra: this one is free
+  const offer = found && run.freeItem ? { ...found, price: 0 } : found;
   if (!offer || run.coins < offer.price || run.pendingPick || run.bossOptions) {
     return { ok: false };
   }
+  if (run.freeItem) run.patch({ freeItem: false });
   log({ type: "buy", item: offer.item, id: offer.cardId, price: offer.price });
   const remaining = run.shop!.filter((o) => o.key !== offerKey);
   // Bought: the votes for it are done
@@ -896,6 +1168,12 @@ export const buy = (offerKey: string): BuyResult => {
 
   switch (offer.item) {
     case "extraLife":
+      // Corazón roto mejorado: the life becomes points
+      if (effects().livesToPoints) {
+        run.patch(pay);
+        addPointsToLastFloor("noLives", effects().livesToPoints);
+        return { ok: true };
+      }
       run.patch({ ...pay, lives: run.lives + 1 });
       return { ok: true };
     case "freeze":
@@ -918,8 +1196,13 @@ export const buy = (offerKey: string): BuyResult => {
       return { ok: true };
     case "jackpot": {
       const won = Math.floor(Math.random() * (JACKPOT_MAX + 1));
-      run.patch({ ...pay, coins: pay.coins + won });
-      return { ok: true, jackpot: won };
+      run.patch({
+        ...pay,
+        coins: pay.coins + won,
+        // (rooms: the reels on every screen, see BabelRevealLayer)
+        reveal: { n: (run.reveal?.n ?? 0) + 1, kind: "slots", won, paid: offer.price },
+      });
+      return { ok: true, jackpot: won, paid: offer.price };
     }
     case "card":
       if (!offer.cardId) return { ok: false };
@@ -950,10 +1233,31 @@ export const buy = (offerKey: string): BuyResult => {
   return { ok: false };
 };
 
-const canUpgradeCard = (o: OwnedCard) => {
-  const c = CARD_BY_ID[o.id];
-  return !!c && !o.upgraded && (c.kind === "pact" || !!c.upgradable);
+/** What some pacts do the moment they are improved: Purista +1 life;
+ *  Corazón roto turns the lives you have into points */
+const upgradedNow = (cardId: string) => {
+  const run = useBabelStore.getState();
+  // Segunda vida mejorada: +5 coins · Eco / Tijeras mejoradas: one more use
+  if (cardId === "secondLife") run.patch({ coins: run.coins + SECOND_LIFE_UP_COINS });
+  if (cardId === "echo" || cardId === "scissors") {
+    run.patch({
+      cards: keepInstant(run.cards, cardId, 1, run.floor),
+      ...(cardId === "echo" ? { echoPending: true } : { scissorsPending: true }),
+    });
+  }
+  if (cardId === "purist") {
+    if (effects().livesToPoints) addPointsToLastFloor("noLives", effects().livesToPoints);
+    else run.patch({ lives: run.lives + 1 });
+  }
+  if (cardId === "noLives" && run.lives > 0) {
+    addPointsToLastFloor("noLives", run.lives * effects().livesToPoints);
+    useBabelStore.getState().patch({ lives: 0 });
+  }
 };
+
+const canUpgradeCard = (o: OwnedCard) => canUpgrade(o);
+/** Segunda vida mejorada: coins */
+export const SECOND_LIFE_UP_COINS = 5;
 
 /**
  * Exorcista: drop a pact · Herrero / evento: improve a card (an advantage
@@ -977,8 +1281,14 @@ export const resolvePick = (cardId: string): string | null => {
       pendingPick: null,
       reveal: { n: (run.reveal?.n ?? 0) + 1, kind: "upgrade", card: cardId },
     });
+    upgradedNow(cardId);
     if (fromEvent) {
-      log({ type: "event", item: "upgrade", id: cardId, offered: run.eventOptions ?? undefined });
+      log({
+        type: "event",
+        item: "upgrade",
+        id: cardId,
+        offered: run.eventOptions ?? undefined,
+      });
       run.patch({ notice: `eventUpgrade:${cardId}` });
       openNext();
     }
@@ -987,7 +1297,9 @@ export const resolvePick = (cardId: string): string | null => {
     const kind = CARD_BY_ID[cardId]?.kind ?? "advantage";
     const rest = run.cards.filter((c) => c.id !== cardId);
     // Something new, of the same kind, that clashes with nothing you keep
-    const next = drawCard(kind, run.cards, [...conflictsWith(rest.map((c) => c.id))]);
+    const next = drawCard(kind, run.cards, [...conflictsWith(rest.map((c) => c.id))], Math.random, {
+      floor: run.floor,
+    });
     if (!next) {
       run.patch({ pendingPick: null });
       return null;
@@ -1000,7 +1312,9 @@ export const resolvePick = (cardId: string): string | null => {
 };
 
 export const chooseBoss = (bossId: BossId) => {
-  useBabelStore.getState().patch({ bossId, bossOptions: null });
+  const run = useBabelStore.getState();
+  if (run.bossOptions && !run.bossOptions.includes(bossId)) return;
+  run.patch({ bossId, bossOptions: null });
 };
 
 /** The run is over (won, lost, or given up): score, save, end screen */
@@ -1160,16 +1474,24 @@ const handleAction = (from: number, action: BabelAction) => {
     case "cancelPick":
       if (steer) cancelPick();
       return;
+    // The chest / improved card / chosen card window: the captain (or the
+    // host) closing it closes it on every screen
+    case "closeReveal":
+      if (steer && run.reveal?.n === action.n && !run.reveal.closed) {
+        run.patch({ reveal: { ...run.reveal, closed: true } });
+      }
+      return;
     // Moving on and the shop: the captain or the host
     case "continue":
       if (!steer) return;
       if (run.phase === "life") retryFloor();
       else if (run.phase === "next") {
         // The boss waits for everyone to be ready (or a forced start)
-        if (run.floor + 1 >= BOSS_FLOOR && !action.force && !allReady(from)) return;
+        // (its screen, after: already ready)
+        if (run.floor + 1 >= BOSS_FLOOR && !run.floorIntro && !action.force && !allReady(from))
+          return;
         startNextFloor();
-      }
-      else if (run.phase === "score") continueAfterScore();
+      } else if (run.phase === "score") continueAfterScore();
       else continueAfterSummary();
       return;
     case "event":
@@ -1191,7 +1513,16 @@ const handleAction = (from: number, action: BabelAction) => {
       if (steer && (run.phase === "shop" || run.phase === "event")) resolvePick(action.cardId);
       return;
     case "chooseBoss":
-      if (steer && run.phase === "shop") chooseBoss(action.bossId as BossId);
+      if (steer && (run.phase === "shop" || run.phase === "next")) {
+        chooseBoss(action.bossId as BossId);
+      }
+      return;
+    // Strategy cards: the captain (or the host) chooses
+    case "plan":
+      if (steer) setPlan(action.cardId, action.pick);
+      return;
+    case "planDone":
+      if (steer) setPlanDone(action.value);
       return;
   }
 };

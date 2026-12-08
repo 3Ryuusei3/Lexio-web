@@ -24,14 +24,71 @@ function useRuleLines() {
         }),
       );
     if (r.shuffleEveryMs) lines.push(t("babel.bossInfo.rules.shuffle", { s: s(r.shuffleEveryMs) }));
-    if (r.thiefEveryMs) lines.push(t("babel.bossInfo.rules.thief", { s: s(r.thiefEveryMs) }));
+    if (r.stealEveryMs)
+      lines.push(
+        t("babel.bossInfo.rules.thief", {
+          count: r.stealCount ?? 1,
+          s: s(r.stealEveryMs),
+          d: s(r.stealForMs),
+        }),
+      );
     if (r.hideWordLengths) lines.push(t("babel.bossInfo.rules.fog"));
     if (r.healOnWrongPct) lines.push(t("babel.bossInfo.rules.heal", { p: r.healOnWrongPct }));
     return lines;
   };
 }
 
-/** What a boss does: how to beat it and its three phases (now: highlighted) */
+/** What a boss does: how to beat it and its three phases (now:
+ *  highlighted). In its window, or as the screen before the fight */
+export function BossInfoContent({ bossId, phase }: { bossId: BossId | string; phase?: number }) {
+  const { t } = useTranslation();
+  const ruleLines = useRuleLines();
+  const boss = BOSS_BY_ID[bossId as BossId];
+  if (!boss) return null;
+  const ranges = ["100–66 %", "66–33 %", "33–0 %"];
+  return (
+    <>
+      <span className="boss-info__kicker">{t("babel.bosses.title")}</span>
+      <h2 className="boss-info__name">{t(`babel.bosses.${boss.id}.name`)}</h2>
+      <p className="boss-info__desc">{t(`babel.bosses.${boss.id}.desc`)}</p>
+      <p className="boss-info__how">{t("babel.bossInfo.how", { life: BOSS_LIFE_SHARE })}</p>
+      <ol className="boss-info__phases">
+        {boss.phases.map((rules, i) => (
+          <li
+            key={i}
+            className={`boss-info__phase boss-info__phase--${i + 1} ${phase === i ? "is-now" : ""}`}
+          >
+            {/* Its number, big, in the phase's colour */}
+            <span className="boss-info__num" aria-hidden="true">
+              {i + 1}
+            </span>
+            <div className="boss-info__phase-body">
+              <span className="boss-info__phase-head">
+                <strong>{t("babel.phase", { n: i + 1 })}</strong>
+                {phase === i && <em>{t("babel.bossInfo.now")}</em>}
+              </span>
+              {/* When: the part of its life bar it covers */}
+              <span className="boss-info__life">
+                <span className="boss-info__bar" aria-hidden="true">
+                  <i style={{ left: `${[66, 33, 0][i]}%`, width: `${i === 0 ? 34 : 33}%` }} />
+                </span>
+                <small>
+                  {t("babel.bossInfo.life")} {ranges[i]}
+                </small>
+              </span>
+              <ul>
+                {ruleLines(rules).map((l) => (
+                  <li key={l}>{l}</li>
+                ))}
+              </ul>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </>
+  );
+}
+
 export function BossInfoModal({
   bossId,
   open,
@@ -45,10 +102,8 @@ export function BossInfoModal({
   phase?: number;
 }) {
   const { t } = useTranslation();
-  const ruleLines = useRuleLines();
   const boss = BOSS_BY_ID[bossId as BossId];
   if (!open || !boss) return null;
-  const ranges = ["100–66 %", "66–33 %", "33–0 %"];
   return createPortal(
     <div className="modal open" onClick={onClose} role="presentation">
       <div
@@ -66,43 +121,7 @@ export function BossInfoModal({
         >
           <img src={closeIcon} alt="" width={16} height={16} />
         </button>
-        <span className="boss-info__kicker">{t("babel.bosses.title")}</span>
-        <h2 className="boss-info__name">{t(`babel.bosses.${boss.id}.name`)}</h2>
-        <p className="boss-info__desc">{t(`babel.bosses.${boss.id}.desc`)}</p>
-        <p className="boss-info__how">{t("babel.bossInfo.how", { life: BOSS_LIFE_SHARE })}</p>
-        <ol className="boss-info__phases">
-          {boss.phases.map((rules, i) => (
-            <li
-              key={i}
-              className={`boss-info__phase boss-info__phase--${i + 1} ${phase === i ? "is-now" : ""}`}
-            >
-              {/* Its number, big, in the phase's colour */}
-              <span className="boss-info__num" aria-hidden="true">
-                {i + 1}
-              </span>
-              <div className="boss-info__phase-body">
-                <span className="boss-info__phase-head">
-                  <strong>{t("babel.phase", { n: i + 1 })}</strong>
-                  {phase === i && <em>{t("babel.bossInfo.now")}</em>}
-                </span>
-                {/* When: the part of its life bar it covers */}
-                <span className="boss-info__life">
-                  <span className="boss-info__bar" aria-hidden="true">
-                    <i style={{ left: `${[66, 33, 0][i]}%`, width: `${i === 0 ? 34 : 33}%` }} />
-                  </span>
-                  <small>
-                    {t("babel.bossInfo.life")} {ranges[i]}
-                  </small>
-                </span>
-                <ul>
-                  {ruleLines(rules).map((l) => (
-                    <li key={l}>{l}</li>
-                  ))}
-                </ul>
-              </div>
-            </li>
-          ))}
-        </ol>
+        <BossInfoContent bossId={bossId} phase={phase} />
         <button type="button" className="btn w100" onClick={onClose}>
           {t("babel.bossInfo.ok")}
         </button>
@@ -143,6 +162,26 @@ export function BossInfoButton({
   );
 }
 
+/** An elite floor's power: its name, what it does and whose it is */
+export function EliteInfoContent({ bossId, tier }: { bossId: BossId | string; tier: number }) {
+  const { t } = useTranslation();
+  const boss = BOSS_BY_ID[bossId as BossId];
+  if (!boss) return null;
+  return (
+    <>
+      <span className="boss-info__kicker">{t("babel.elite.kicker")}</span>
+      <h2 className="boss-info__name">{t(`babel.elite.names.${boss.id}`)}</h2>
+      <p className="boss-info__desc">{t(`babel.elite.powers.${boss.id}.p${tier + 1}`)}</p>
+      <p className="boss-info__how">
+        {t("babel.elite.how", {
+          boss: t(`babel.bosses.${boss.id}.name`),
+          desc: t(`babel.bosses.${boss.id}.desc`),
+        })}
+      </p>
+    </>
+  );
+}
+
 /**
  * An elite floor's power: a part of the run's boss (its "esbirro"), what it
  * does here and that the boss does all of it on floor 10
@@ -179,15 +218,7 @@ export function EliteInfoModal({
         >
           <img src={closeIcon} alt="" width={16} height={16} />
         </button>
-        <span className="boss-info__kicker">{t("babel.elite.kicker")}</span>
-        <h2 className="boss-info__name">{t(`babel.elite.names.${boss.id}`)}</h2>
-        <p className="boss-info__desc">{t(`babel.elite.powers.${boss.id}.p${tier + 1}`)}</p>
-        <p className="boss-info__how">
-          {t("babel.elite.how", {
-            boss: t(`babel.bosses.${boss.id}.name`),
-            desc: t(`babel.bosses.${boss.id}.desc`),
-          })}
-        </p>
+        <EliteInfoContent bossId={bossId} tier={tier} />
         <button type="button" className="btn w100" onClick={onClose}>
           {t("babel.bossInfo.ok")}
         </button>

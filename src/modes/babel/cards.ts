@@ -6,7 +6,9 @@
  */
 import type { MechanicKey } from "../types";
 
-export type CardKind = "advantage" | "pact";
+/** strategy (ESTRATEGIA): neither help nor punishment, a different floor
+ *  (Letra extra, Letra robada); no multiplier, never improved */
+export type CardKind = "advantage" | "pact" | "strategy" | "relic";
 export type Rarity = "common" | "rare" | "epic";
 
 export interface BabelEffects {
@@ -47,8 +49,6 @@ export interface BabelEffects {
   noShop: boolean;
   /** The pacts' multipliers, added up (1 + each one's extra) */
   scoreMultiplier: number;
-  /** Seconds the clock doesn't run at the start of each floor (Calma) */
-  calmSeconds: number;
   /** First letters of the longest word that show (Pista: 1, mejorada 2) */
   hint: number;
   /** % of the coins you have, at the start of each floor (Interés) */
@@ -63,12 +63,15 @@ export interface BabelEffects {
   longWordMultiplier: number;
   /** Each word in a row without a mistake +1 point more, up to this (Combo) */
   comboCap: number;
-  /** Words in the last 10 s count double (Remate) */
-  finale: boolean;
+  /** Remate: words in the last this-many ms count triple (0 = none) */
+  finaleMs: number;
   /** Coins per word of 6+ letters (Cosecha) */
   coinsPerLongWord: number;
-  /** The first 3 words of each floor give these seconds (Arranque) */
-  kickoffSeconds: number;
+  /** Arranque: the first words of each floor give a second per letter
+   *  × this (0 = none)… */
+  kickoffPerLetter: number;
+  /** …for this many words */
+  kickoffWords: number;
   /** The clock shows no seconds (Reloj roto) */
   hideClock: boolean;
   /** Every N ms a found word is covered again (Ladrón) */
@@ -93,6 +96,117 @@ export interface BabelEffects {
   climbMultiplierBonus: number;
   /** More special tiles on each floor that has them (bonus) */
   extraTiles: number;
+  /** Words of 7+ letters × this (Larguísimas, Lengua larga mejorada) */
+  longerWordMultiplier: number;
+  /** The hard letters (J, Ñ, Q, X, Z, K, W, Y, V) × this (Erudito) */
+  hardLetterMultiplier: number;
+  /** Prórroga: seconds when the clock reaches 0 short of the goal (once a floor) */
+  secondWindSeconds: number;
+  /** Seconds per word of 5+ letters (Contrarreloj mejorado) */
+  secondsLen5: number;
+  /** A whole word shows when each floor starts (Estático mejorado) */
+  revealRandomWord: boolean;
+  /** The longest words show their length anyway (Silencio mejorado) */
+  showLongestLength: boolean;
+  /** Seconds for every 5 words in a row without a mistake (Cristal mejorado) */
+  cleanStreakSeconds: number;
+  /** Apuesta: a perfect floor's word points × (1 + this) */
+  betWin: number;
+  /** Wrong words of each floor that don't count (Falsario mejorado) */
+  forgiveErrors: number;
+  /** Coins for a floor passed with 10 s or more left (Prisa mejorada) */
+  fastFinishCoins: number;
+  /** Coins for every floor passed (Reloj roto mejorado) */
+  floorPassCoins: number;
+  /** Ladrón mejorado: a stolen word written again gives these seconds… */
+  recoverSeconds: number;
+  /** …and these coins */
+  recoverCoins: number;
+  /** Seconds each time the letters shuffle by themselves (Remolino mejorado) */
+  shuffleSeconds: number;
+  /** Points per coin paid when a floor starts (Hipoteca mejorada) */
+  mortgagePoints: number;
+  /** Points per extra life had or bought (Corazón roto mejorado) */
+  livesToPoints: number;
+  /** The first reroll of each shop is free (Tienda cara mejorada) */
+  freeReroll: boolean;
+  /** Cansancio doesn't count on elite floors nor the boss (mejorado) */
+  fatigueSparesBig: boolean;
+  /** Seconds per challenge of the floor, when it starts (Vértigo mejorado) */
+  secondsPerChallenge: number;
+  /** Estreno: the first this-many words of each floor… */
+  openingWords: number;
+  /** …score × this */
+  openingMultiplier: number;
+  /** Rima: a word ending like the one before (last 2 letters) × this */
+  rhymeMultiplier: number;
+  /** …and these seconds (mejorada) */
+  rhymeSeconds: number;
+  /** Cazador: the floor's longest word found gives these seconds… */
+  hunterSeconds: number;
+  /** …and these coins */
+  hunterCoins: number;
+  /** Anagramista: a word with the same letters as the one before × this */
+  anagramMultiplier: number;
+  /** …and these seconds (mejorada) */
+  anagramSeconds: number;
+  /** Diana: words that shine on each floor… */
+  targetWords: number;
+  /** …each one found gives these seconds… */
+  targetSeconds: number;
+  /** …and these coins */
+  targetCoins: number;
+  /** Marea: goal % less for each floor passed with this many seconds
+   *  left or more (not in a row: they add up for the whole run)… */
+  tideSeconds: number;
+  /** …this much each */
+  tidePct: number;
+  /** Pacts' challenges, only on odd floors (with Tijeras) */
+  forceMechanicsOdd: MechanicKey[];
+  /** One challenge more, only on odd floors (Vértigo with Tijeras) */
+  extraChallengeOdd: number;
+  /** Letters never shuffle, only on odd floors (Estático with Tijeras) */
+  noShuffleOdd: boolean;
+  /** Silencio with Tijeras: the first column shows its lengths */
+  silenceFirstColumn: boolean;
+  /** Apuesta: a floor not perfect loses this share of its points */
+  betLoss: number;
+  /** Purista with Tijeras: only the shop after floor 9 is gone */
+  noLateShop: boolean;
+  /** Reloj roto with Tijeras: the last this-many seconds do show */
+  clockShowLast: number;
+  /** Corazón roto with Tijeras: the first extra life still works */
+  firstLifeWorks: boolean;
+  /** Share of the points and coins the seconds left give (Sin propina
+   *  with Tijeras: half) */
+  timeRewardShare: number;
+  /** Tormenta mejorada: seconds for each lightning strike */
+  lightningSeconds: number;
+  /** Most lightning strikes a floor (Tormenta with Tijeras: 2) */
+  lightningStrikes: number;
+  /** Orgullo: no SUBIR, the floor ends with every word or the clock… */
+  noEarlyClimb: boolean;
+  /** …unless this many seconds are left, or fewer (Tijeras: 20) */
+  climbUnderSeconds: number;
+  /** Coins for each word found after the goal (Orgullo mejorado) */
+  afterGoalCoins: number;
+  /** Mano fría: the words of a floor's first this-many ms score nothing… */
+  coldMs: number;
+  /** …but give their seconds (mejorada) */
+  coldKeepsSeconds: boolean;
+  /** Tiempo prestado: seconds each word found takes… */
+  loanPerWord: number;
+  /** …but not the words of this many letters or more (mejorado: 6) */
+  loanSparesFrom: number;
+  /** Jugada maestra: the words of this length group × MASTER_PLAY */
+  lengthPick: "" | "short" | "mid" | "long";
+  /** Forjador de palabras: the next board has this letter twice or more */
+  boardLetter: string;
+  /** Cartógrafo: the next board's word */
+  boardWord: string;
+  /** Destino: the next floor's challenge (and the one turned down) */
+  fatePick: string;
+  fateReject: string;
 }
 
 export const BASE_EFFECTS: BabelEffects = {
@@ -119,7 +233,6 @@ export const BASE_EFFECTS: BabelEffects = {
   perfectBet: false,
   noShop: false,
   scoreMultiplier: 1,
-  calmSeconds: 0,
   hint: 0,
   interestPct: 0,
   shopPriceFactor: 1,
@@ -127,9 +240,10 @@ export const BASE_EFFECTS: BabelEffects = {
   fatigueSince: 0,
   longWordMultiplier: 1,
   comboCap: 0,
-  finale: false,
+  finaleMs: 0,
   coinsPerLongWord: 0,
-  kickoffSeconds: 0,
+  kickoffPerLetter: 0,
+  kickoffWords: 0,
   hideClock: false,
   thiefEveryMs: 0,
   shuffleEveryMs: 0,
@@ -142,6 +256,61 @@ export const BASE_EFFECTS: BabelEffects = {
   noTimeReward: false,
   extraTiles: 0,
   climbMultiplierBonus: 0,
+  longerWordMultiplier: 1,
+  hardLetterMultiplier: 1,
+  secondWindSeconds: 0,
+  secondsLen5: 0,
+  revealRandomWord: false,
+  showLongestLength: false,
+  cleanStreakSeconds: 0,
+  betWin: 1,
+  forgiveErrors: 0,
+  fastFinishCoins: 0,
+  floorPassCoins: 0,
+  recoverSeconds: 0,
+  recoverCoins: 0,
+  shuffleSeconds: 0,
+  mortgagePoints: 0,
+  livesToPoints: 0,
+  freeReroll: false,
+  fatigueSparesBig: false,
+  secondsPerChallenge: 0,
+  openingWords: 0,
+  openingMultiplier: 1,
+  rhymeMultiplier: 1,
+  rhymeSeconds: 0,
+  hunterSeconds: 0,
+  hunterCoins: 0,
+  anagramMultiplier: 1,
+  anagramSeconds: 0,
+  targetWords: 0,
+  targetSeconds: 0,
+  targetCoins: 0,
+  tideSeconds: 0,
+  tidePct: 0,
+  forceMechanicsOdd: [],
+  extraChallengeOdd: 0,
+  noShuffleOdd: false,
+  silenceFirstColumn: false,
+  betLoss: 0.1,
+  noLateShop: false,
+  clockShowLast: 0,
+  firstLifeWorks: false,
+  timeRewardShare: 1,
+  lightningSeconds: 0,
+  lightningStrikes: 3,
+  noEarlyClimb: false,
+  climbUnderSeconds: 0,
+  afterGoalCoins: 0,
+  coldMs: 0,
+  coldKeepsSeconds: false,
+  loanPerWord: 0,
+  loanSparesFrom: 0,
+  lengthPick: "",
+  boardLetter: "",
+  boardWord: "",
+  fatePick: "",
+  fateReject: "",
 };
 
 export interface CardDefinition {
@@ -154,22 +323,26 @@ export interface CardDefinition {
    *  can be: its multiplier goes up (PACT_UPGRADE) */
   upgradable?: boolean;
   /** Applied when picked (not an ongoing effect) */
-  instant?: "extraLife" | "echo" | "scissors";
+  instant?: "extraLife" | "echo" | "scissors" | "relic";
   /** Coins given when picked (Hipoteca) */
   coinsOnPick?: number;
   /** Has a number Eco can double (advantages) or Tijeras can halve (pacts) */
   scalable?: boolean;
+  /** Only offered / sold after floors up to this one (Cansancio: 3) */
+  untilFloor?: number;
   /** Only an event gives it (never offered nor sold) */
   eventOnly?: boolean;
   /** An elite floor's bonus: given at random, stacks (k = how many), shown
    *  in its own BONUS list, never upgraded, swapped or cut */
   bonus?: boolean;
-  /** `k`: ×2 with Eco, ×0.5 with Tijeras (a pact's punishment only) */
-  apply(e: BabelEffects, upgraded: boolean, k: number): BabelEffects;
+  /** `k`: ×2 with Eco, ×0.5 with Tijeras (a pact's punishment only) ·
+   *  `pick`: what a strategy card has chosen for the next floor */
+  apply(e: BabelEffects, upgraded: boolean, k: number, pick?: string): BabelEffects;
 }
 
 /** Sacrificio (event): each extra life given adds this to the multiplier */
-export const EVENT_SACRIFICE = 0.3;
+export const EVENT_SACRIFICE = 0.5;
+export const EVENT_SACRIFICE_UP = 0.75;
 
 /** Elite floors' bonuses, each time you get one: +3 s a floor, −3 % goal,
  *  +1 coin a floor, +1 special tile, +10 % of the time left carried,
@@ -200,16 +373,62 @@ export const bonusAmount = (id: string, k: number) =>
           : k;
 /** The cards that can be picked to remove / improve / sell (no bonuses) */
 export const listedCards = <T extends { id: string }>(cards: T[]): T[] =>
-  cards.filter((c) => !isBonusCard(c.id));
+  cards.filter((c) => !isBonusCard(c.id) && !isRelic(c.id));
 
-/** A pact improved: its multiplier goes up this much (same punishment) */
-export const PACT_UPGRADE = 0.15;
+/** Relics: after an elite floor won, 1 of 3 (instead of the old bonuses).
+ *  Each acts when picked; only the crown stays in the hand */
+export const RELIC_IDS = [
+  "relicCrown",
+  "relicForge",
+  "relicHeart",
+  "relicGold",
+  "relicAmulet",
+  "relicChalice",
+  "relicKey",
+  "relicTotem",
+  "relicThorns",
+  "relicClock",
+  "relicOracle",
+] as const;
+/** Relics that stay in the hand (they act every floor) */
+export const RELICS_KEPT = ["relicCrown", "relicThorns"];
+export const isRelic = (id: string) => CARD_BY_ID[id]?.kind === "relic";
+/** Corona: multiplier for the run, each one */
+export const RELIC_CROWN = 0.25;
+/** Cofre de oro: coins */
+export const RELIC_GOLD = 15;
+/** Relics offered after an elite floor */
+export const RELIC_CHOICE = 3;
+/** Cáliz: your coins ×2, up to this many more */
+export const RELIC_CHALICE_MAX = 30;
+/** Tótem: a floor failed with this share of its goal counts as passed */
+export const RELIC_TOTEM_SHARE = 0.5;
+/** Corona de espinas: multiplier, and the goal % it adds */
+export const RELIC_THORNS = 0.5;
+export const RELIC_THORNS_GOAL = 5;
+/** Reloj de bronce: freezes */
+export const RELIC_CLOCK = 2;
+
+/** Jugada maestra: the words of the length group chosen × this */
+export const MASTER_PLAY = 1.5;
+/** Strategy cards whose choice is made again before every floor (from
+ *  options drawn for it): Destino, Forjador, Cartógrafo */
+export const PLAN_PER_FLOOR = ["fate", "wordForge", "mapMaker"];
+
+
+/** A pact improved: its multiplier stays (it gets a perk instead: each
+ *  pact's `up`, text `perk`) */
+export const PACT_UPGRADE = 0;
 
 /** Cards that cancel each other: one is never offered if you have the other */
 export const CONFLICTS: [string, string][] = [
   ["lantern", "blind"],
   ["shorties", "longTongue"],
   ["extraLetter", "stolen"],
+  ["hawkEye", "mask"],
+  ["opening", "cold"],
+  ["mapMaker", "wordForge"],
+  ["mapMaker", "rightSize"],
   ["purist", "pricey"],
   ["whirlPact", "static"],
   ["noLives", "secondLife"],
@@ -218,6 +437,11 @@ export const CONFLICTS: [string, string][] = [
 
 const add = <K extends MechanicKey>(list: K[], key: K) =>
   list.includes(key) ? list : [...list, key];
+/** A pact's challenge on every floor, or (Tijeras) only on odd ones */
+const forced = (e: BabelEffects, key: MechanicKey, k: number): Partial<BabelEffects> =>
+  k < 1
+    ? { forceMechanicsOdd: add(e.forceMechanicsOdd, key) }
+    : { forceMechanics: add(e.forceMechanics, key) };
 
 export const CARDS: CardDefinition[] = [
   // ── Advantages ──────────────────────────────────────────────
@@ -301,7 +525,7 @@ export const CARDS: CardDefinition[] = [
     scalable: true,
     apply: (e, up, k) => ({
       ...e,
-      revealBonusPct: Math.min(60, (up ? 45 : 30) * k),
+      revealBonusPct: Math.min(60, e.revealBonusPct + (up ? 45 : 30) * k),
     }),
   },
   {
@@ -318,13 +542,20 @@ export const CARDS: CardDefinition[] = [
     rarity: "rare",
     upgradable: true,
     scalable: true,
-    apply: (e, up, k) => ({ ...e, secondsLongWord: (up ? 8 : 5) * k }),
+    // Words of 7+ letters: +5 s and ×2 (mejorada +8 s and ×3)
+    apply: (e, up, k) => ({
+      ...e,
+      secondsLongWord: e.secondsLongWord + (up ? 8 : 5) * k,
+      longerWordMultiplier: e.longerWordMultiplier * (1 + (up ? 2 : 1) * k),
+    }),
   },
   {
     id: "secondLife",
     kind: "advantage",
     rarity: "epic",
     instant: "extraLife",
+    // Mejorada: +5 coins (given when improved)
+    upgradable: true,
     scalable: true,
     apply: (e) => e,
   },
@@ -340,24 +571,12 @@ export const CARDS: CardDefinition[] = [
     }),
   },
   {
-    id: "extraLetter",
-    kind: "advantage",
-    rarity: "epic",
-    scalable: true,
-    // (more letters, more words: the floor also gets a few more seconds)
-    apply: (e, _up, k) => ({
-      ...e,
-      extraLetters: e.extraLetters + k,
-      timeBonus: e.timeBonus + 8 * k,
-    }),
-  },
-  {
     id: "magnet",
     kind: "advantage",
     rarity: "rare",
     upgradable: true,
     scalable: true,
-    apply: (e, up, k) => ({ ...e, secondsPerWord: (up ? 2 : 1) * k }),
+    apply: (e, up, k) => ({ ...e, secondsPerWord: e.secondsPerWord + (up ? 2 : 1) * k }),
   },
   {
     id: "shield",
@@ -379,7 +598,7 @@ export const CARDS: CardDefinition[] = [
     rarity: "rare",
     upgradable: true,
     scalable: true,
-    apply: (e, up, k) => ({ ...e, interestPct: (up ? 15 : 10) * k }),
+    apply: (e, up, k) => ({ ...e, interestPct: (up ? 25 : 15) * k }),
   },
   {
     id: "calm",
@@ -387,7 +606,9 @@ export const CARDS: CardDefinition[] = [
     rarity: "common",
     upgradable: true,
     scalable: true,
-    apply: (e, up, k) => ({ ...e, calmSeconds: (up ? 8 : 5) * k }),
+    // Prórroga: the clock reaches 0 short of the goal → +10 s, once a floor
+    // (mejorada +15 s)
+    apply: (e, up, k) => ({ ...e, secondWindSeconds: (up ? 15 : 10) * k }),
   },
   {
     id: "combo",
@@ -400,7 +621,12 @@ export const CARDS: CardDefinition[] = [
     id: "finale",
     kind: "advantage",
     rarity: "rare",
-    apply: (e) => ({ ...e, finale: true }),
+    upgradable: true,
+    // The words of the last 15 s count triple (mejorada: the last 25 s)
+    apply: (e, up) => ({
+      ...e,
+      finaleMs: Math.max(e.finaleMs, up ? 25000 : 15000),
+    }),
   },
   {
     id: "harvest",
@@ -419,22 +645,28 @@ export const CARDS: CardDefinition[] = [
     rarity: "common",
     upgradable: true,
     scalable: true,
+    // The first 3 words of each floor (mejorada 5): a second per letter
     apply: (e, up, k) => ({
       ...e,
-      kickoffSeconds: e.kickoffSeconds + (up ? 8 : 5) * k,
+      kickoffPerLetter: e.kickoffPerLetter + k,
+      kickoffWords: Math.max(e.kickoffWords, up ? 5 : 3),
     }),
   },
   {
     id: "scholar",
     kind: "advantage",
     rarity: "epic",
-    apply: (e) => ({ ...e, longWordMultiplier: 2 }),
+    upgradable: true,
+    // The hard letters (J, Ñ, Q, X, Z, K, W, Y, V) ×3 (mejorada ×5)
+    apply: (e, up) => ({ ...e, hardLetterMultiplier: up ? 5 : 3 }),
   },
   {
     id: "echo",
     kind: "advantage",
     rarity: "rare",
     instant: "echo",
+    // Mejorado: the next two advantages (one more use, given when improved)
+    upgradable: true,
     apply: (e) => e,
   },
   {
@@ -442,6 +674,8 @@ export const CARDS: CardDefinition[] = [
     kind: "advantage",
     rarity: "epic",
     instant: "scissors",
+    // Mejorado: the next two pacts (as Eco)
+    upgradable: true,
     apply: (e) => e,
   },
   {
@@ -462,10 +696,10 @@ export const CARDS: CardDefinition[] = [
     rarity: "common",
     upgradable: true,
     scalable: true,
-    // Every coin earned gives 5 points more (mejorada 8)
+    // Every coin earned gives 10 points more (mejorada 20)
     apply: (e, up, k) => ({
       ...e,
-      coinPointsBonus: e.coinPointsBonus + (up ? 8 : 5) * k,
+      coinPointsBonus: e.coinPointsBonus + (up ? 20 : 10) * k,
     }),
   },
   {
@@ -474,40 +708,229 @@ export const CARDS: CardDefinition[] = [
     rarity: "rare",
     upgradable: true,
     scalable: true,
-    // A perfect floor's bonus ×2 (mejorada ×3)
+    // A perfect floor's bonus ×3 (mejorada ×5)
     apply: (e, up, k) => ({
       ...e,
-      perfectBonusFactor: e.perfectBonusFactor + (up ? 2 : 1) * k,
+      perfectBonusFactor: e.perfectBonusFactor + (up ? 4 : 2) * k,
+    }),
+  },
+  {
+    id: "opening",
+    kind: "advantage",
+    rarity: "common",
+    upgradable: true,
+    scalable: true,
+    // Estreno: the first word of each floor ×3 (mejorada: the first two)
+    apply: (e, up, k) => ({
+      ...e,
+      openingWords: Math.max(e.openingWords, up ? 2 : 1),
+      openingMultiplier: Math.max(e.openingMultiplier, 1 + 2 * k),
+    }),
+  },
+  {
+    id: "rhyme",
+    kind: "advantage",
+    rarity: "rare",
+    upgradable: true,
+    scalable: true,
+    // Rima: a word ending like the one before (last 2 letters) ×2
+    // (mejorada: and +2 s)
+    apply: (e, up, k) => ({
+      ...e,
+      rhymeMultiplier: Math.max(e.rhymeMultiplier, 1 + k),
+      rhymeSeconds: e.rhymeSeconds + (up ? 2 : 0),
+    }),
+  },
+  {
+    id: "hunter",
+    kind: "advantage",
+    rarity: "rare",
+    upgradable: true,
+    scalable: true,
+    // Cazador: the floor's longest word, +10 s and 3 coins (mejorada 15/5)
+    apply: (e, up, k) => ({
+      ...e,
+      hunterSeconds: e.hunterSeconds + (up ? 15 : 10) * k,
+      hunterCoins: e.hunterCoins + (up ? 5 : 3) * k,
+    }),
+  },
+  {
+    id: "anagram",
+    kind: "advantage",
+    rarity: "rare",
+    upgradable: true,
+    scalable: true,
+    // Anagramista: a word with the same letters as the one just before ×3
+    // (mejorada: and +5 s)
+    apply: (e, up, k) => ({
+      ...e,
+      anagramMultiplier: Math.max(e.anagramMultiplier, 1 + 2 * k),
+      anagramSeconds: e.anagramSeconds + (up ? 5 : 0),
+    }),
+  },
+  {
+    id: "target",
+    kind: "advantage",
+    rarity: "common",
+    upgradable: true,
+    scalable: true,
+    // Diana: a word of each floor shines, +8 s and 2 coins (mejorada: two)
+    apply: (e, up, k) => ({
+      ...e,
+      targetWords: Math.max(e.targetWords, up ? 2 : 1),
+      targetSeconds: e.targetSeconds + 8 * k,
+      targetCoins: e.targetCoins + 2 * k,
+    }),
+  },
+  {
+    id: "tide",
+    kind: "advantage",
+    rarity: "rare",
+    upgradable: true,
+    scalable: true,
+    // Marea: each floor passed with 20 s left or more, the next floors'
+    // goal −2 % (mejorada: 15 s and −3 %; it adds up for the whole run)
+    apply: (e, up, k) => ({
+      ...e,
+      tideSeconds: e.tideSeconds ? Math.min(e.tideSeconds, up ? 15 : 20) : up ? 15 : 20,
+      tidePct: e.tidePct + (up ? 3 : 2) * k,
     }),
   },
   // Only from the event
   {
     // Viento a favor: every floor passed adds ×0,1 instead of ×0,05
+    // (mejorado ×0,15)
     id: "tailwind",
     kind: "advantage",
     rarity: "rare",
     eventOnly: true,
-    apply: (e) => ({ ...e, climbMultiplierBonus: e.climbMultiplierBonus + 0.05 }),
+    upgradable: true,
+    apply: (e, up) => ({
+      ...e,
+      climbMultiplierBonus: e.climbMultiplierBonus + (up ? 0.1 : 0.05),
+    }),
   },
   {
-    // Sacrificio: the extra lives given, +0,3 to the multiplier each (k)
+    // Sacrificio: the extra lives given, +0,5 to the multiplier each (k;
+    // mejorado +0,75)
     id: "sacrifice",
     kind: "advantage",
     rarity: "epic",
     eventOnly: true,
-    apply: (e, _up, k) => ({
+    upgradable: true,
+    apply: (e, up, k) => ({
       ...e,
-      scoreMultiplier: Math.round((e.scoreMultiplier + EVENT_SACRIFICE * k) * 100) / 100,
+      scoreMultiplier:
+        Math.round((e.scoreMultiplier + (up ? EVENT_SACRIFICE_UP : EVENT_SACRIFICE) * k) * 100) /
+        100,
     }),
   },
-  // ── Bonuses (elite floors): small, they stack ─────────────────
+  // ── Strategy: a different board, neither better nor worse ─────
+  {
+    // Medida justa: before each floor, a letter more, one less or none
+    id: "rightSize",
+    kind: "strategy",
+    rarity: "rare",
+    apply: (e, _up, _k, pick) => ({
+      ...e,
+      extraLetters: e.extraLetters + (pick === "more" ? 1 : pick === "less" ? -1 : 0),
+    }),
+  },
+  {
+    // Destino: the next floor's challenge, 1 of 2 (pick: "chosen>other")
+    id: "fate",
+    kind: "strategy",
+    rarity: "rare",
+    apply: (e, _up, _k, pick) => {
+      const [chosen, other] = (pick ?? "").split(">");
+      return chosen ? { ...e, fatePick: chosen, fateReject: other ?? "" } : e;
+    },
+  },
+  {
+    // Jugada maestra: before each floor, short / mid / long words ×1,5
+    id: "masterPlay",
+    kind: "strategy",
+    rarity: "rare",
+    apply: (e, _up, _k, pick) =>
+      pick === "short" || pick === "mid" || pick === "long" ? { ...e, lengthPick: pick } : e,
+  },
+  {
+    // Forjador de palabras: 1 of 3 letters, the next board has it twice
+    id: "wordForge",
+    kind: "strategy",
+    rarity: "epic",
+    apply: (e, _up, _k, pick) => (pick ? { ...e, boardLetter: pick } : e),
+  },
+  {
+    // Cartógrafo: the next board, 1 of 2 (their letters and words seen)
+    id: "mapMaker",
+    kind: "strategy",
+    rarity: "rare",
+    apply: (e, _up, _k, pick) => (pick ? { ...e, boardWord: pick } : e),
+  },
+  // (old runs: Medida justa does both now)
+  {
+    id: "extraLetter",
+    kind: "strategy",
+    rarity: "rare",
+    eventOnly: true,
+    // (more letters, more words to reach the goal)
+    apply: (e) => ({ ...e, extraLetters: e.extraLetters + 1 }),
+  },
+  {
+    id: "stolen",
+    kind: "strategy",
+    rarity: "rare",
+    eventOnly: true,
+    // (fewer letters, fewer words: each one weighs more on the goal)
+    apply: (e) => ({ ...e, extraLetters: e.extraLetters - 1 }),
+  },
+  // ── Relics (an elite floor won: 1 of 3) ─────────────────────
+  {
+    id: "relicCrown",
+    kind: "relic",
+    rarity: "epic",
+    eventOnly: true,
+    instant: "relic",
+    // (k: how many crowns)
+    apply: (e, _up, k) => ({
+      ...e,
+      scoreMultiplier: Math.round((e.scoreMultiplier + RELIC_CROWN * k) * 100) / 100,
+    }),
+  },
+  { id: "relicForge", kind: "relic", rarity: "epic", eventOnly: true, instant: "relic", apply: (e) => e },
+  { id: "relicHeart", kind: "relic", rarity: "epic", eventOnly: true, instant: "relic", apply: (e) => e },
+  { id: "relicGold", kind: "relic", rarity: "epic", eventOnly: true, instant: "relic", apply: (e) => e },
+  { id: "relicAmulet", kind: "relic", rarity: "epic", eventOnly: true, instant: "relic", apply: (e) => e },
+  { id: "relicChalice", kind: "relic", rarity: "epic", eventOnly: true, instant: "relic", apply: (e) => e },
+  { id: "relicKey", kind: "relic", rarity: "epic", eventOnly: true, instant: "relic", apply: (e) => e },
+  { id: "relicTotem", kind: "relic", rarity: "epic", eventOnly: true, instant: "relic", apply: (e) => e },
+  {
+    // Corona de espinas: stays in the hand (k: how many)
+    id: "relicThorns",
+    kind: "relic",
+    rarity: "epic",
+    eventOnly: true,
+    instant: "relic",
+    apply: (e, _up, k) => ({
+      ...e,
+      scoreMultiplier: Math.round((e.scoreMultiplier + RELIC_THORNS * k) * 100) / 100,
+      objectiveDelta: e.objectiveDelta + RELIC_THORNS_GOAL * k,
+    }),
+  },
+  { id: "relicClock", kind: "relic", rarity: "epic", eventOnly: true, instant: "relic", apply: (e) => e },
+  { id: "relicOracle", kind: "relic", rarity: "epic", eventOnly: true, instant: "relic", apply: (e) => e },
+  // ── Bonuses (old elite floors' rewards; runs saved with them) ──
   {
     id: "bonusTime",
     kind: "advantage",
     rarity: "common",
     eventOnly: true,
     bonus: true,
-    apply: (e, _up, k) => ({ ...e, timeBonus: e.timeBonus + BONUS_SECONDS * k }),
+    apply: (e, _up, k) => ({
+      ...e,
+      timeBonus: e.timeBonus + BONUS_SECONDS * k,
+    }),
   },
   {
     id: "bonusGoal",
@@ -515,7 +938,10 @@ export const CARDS: CardDefinition[] = [
     rarity: "common",
     eventOnly: true,
     bonus: true,
-    apply: (e, _up, k) => ({ ...e, objectiveDelta: e.objectiveDelta - BONUS_GOAL * k }),
+    apply: (e, _up, k) => ({
+      ...e,
+      objectiveDelta: e.objectiveDelta - BONUS_GOAL * k,
+    }),
   },
   {
     id: "bonusCoins",
@@ -561,11 +987,13 @@ export const CARDS: CardDefinition[] = [
     kind: "pact",
     rarity: "common",
     // (−15 s is about −20 % of a floor, like Prisa)
-    multiplier: 1.35,
+    multiplier: 1.5,
     scalable: true,
-    apply: (e, _up, k) => ({
+    // Mejorado: every word of 5+ letters gives 1 s back
+    apply: (e, up, k) => ({
       ...e,
       timeBonus: e.timeBonus - Math.round(15 * k),
+      secondsLen5: e.secondsLen5 + (up ? 1 : 0),
     }),
   },
   {
@@ -573,12 +1001,13 @@ export const CARDS: CardDefinition[] = [
     kind: "pact",
     rarity: "common",
     // (goal +10 % is a lot: the coins alone didn't pay for it)
-    multiplier: 1.25,
+    multiplier: 1.35,
     scalable: true,
-    apply: (e, _up, k) => ({
+    // Mejorado: coins ×2 instead of ×1,5
+    apply: (e, up, k) => ({
       ...e,
       objectiveDelta: e.objectiveDelta + Math.round(10 * k),
-      coinMultiplier: e.coinMultiplier * 1.5,
+      coinMultiplier: e.coinMultiplier * (up ? 2 : 1.5),
     }),
   },
   {
@@ -586,28 +1015,56 @@ export const CARDS: CardDefinition[] = [
     kind: "pact",
     rarity: "common",
     multiplier: 1.25,
-    apply: (e) => ({ ...e, forceMechanics: add(e.forceMechanics, "dark") }),
+    scalable: true,
+    // Mejorado: the dark letter (and the other challenges) show earlier ·
+    // Tijeras: only on odd floors
+    apply: (e, up, k) => ({
+      ...e,
+      ...forced(e, "dark", k),
+      revealBonusPct: up ? Math.min(60, e.revealBonusPct + 25) : e.revealBonusPct,
+    }),
   },
   {
     id: "mirror",
     kind: "pact",
     rarity: "rare",
-    multiplier: 1.4,
-    apply: (e) => ({ ...e, forceMechanics: add(e.forceMechanics, "mirrored") }),
+    multiplier: 1.25,
+    scalable: true,
+    // Mejorado: every word found +0,5 s · Tijeras: only on odd floors
+    apply: (e, up, k) => ({
+      ...e,
+      ...forced(e, "mirrored", k),
+      secondsPerWord: e.secondsPerWord + (up ? 0.5 : 0),
+    }),
   },
   {
     id: "static",
     kind: "pact",
     rarity: "common",
-    multiplier: 1.15,
-    apply: (e) => ({ ...e, noShuffle: true }),
+    multiplier: 1.25,
+    scalable: true,
+    // Mejorado: a whole word at random shows when each floor starts ·
+    // Tijeras: only on odd floors
+    apply: (e, up, k) => ({
+      ...e,
+      ...(k < 1 ? { noShuffleOdd: true } : { noShuffle: true }),
+      revealRandomWord: e.revealRandomWord || up,
+    }),
   },
   {
     id: "silence",
     kind: "pact",
     rarity: "epic",
-    multiplier: 1.5,
-    apply: (e) => ({ ...e, hideWordLengths: true }),
+    multiplier: 1.75,
+    scalable: true,
+    // Mejorado: the longest words do show their length · Tijeras: the
+    // first column does
+    apply: (e, up, k) => ({
+      ...e,
+      hideWordLengths: true,
+      showLongestLength: e.showLongestLength || up,
+      silenceFirstColumn: e.silenceFirstColumn || k < 1,
+    }),
   },
   {
     id: "glass",
@@ -616,9 +1073,12 @@ export const CARDS: CardDefinition[] = [
     // (each mistake costs seconds: typing fast hurts, so it pays a lot)
     multiplier: 2,
     scalable: true,
-    apply: (e, _up, k) => ({
+    // 1,5 s a mistake (Tijeras 0,75 s) · mejorado: 5 words in a row
+    // without a mistake give 3 s back
+    apply: (e, up, k) => ({
       ...e,
-      wrongWordPenalty: e.wrongWordPenalty + Math.max(1, Math.round(2 * k)),
+      wrongWordPenalty: e.wrongWordPenalty + Math.round(150 * k) / 100,
+      cleanStreakSeconds: e.cleanStreakSeconds + (up ? 3 : 0),
     }),
   },
   {
@@ -627,44 +1087,82 @@ export const CARDS: CardDefinition[] = [
     rarity: "epic",
     // (the goal only counts the words that score, see useBabelFloor)
     // (early floors are mostly 4-letter words)
-    multiplier: 1.75,
-    apply: (e) => ({ ...e, minWordLength: 5 }),
+    multiplier: 2,
+    scalable: true,
+    // Mejorado: words of 7+ letters ×2 · Tijeras: 4-letter words score half
+    apply: (e, up, k) => ({
+      ...e,
+      ...(k < 1
+        ? { shortWordMultiplier: e.shortWordMultiplier * 0.5 }
+        : { minWordLength: 5 }),
+      longerWordMultiplier: e.longerWordMultiplier * (up ? 2 : 1),
+    }),
   },
   {
     id: "bet",
     kind: "pact",
     rarity: "rare",
     multiplier: 1,
-    apply: (e) => ({ ...e, perfectBet: true }),
+    scalable: true,
+    // Mejorado: a perfect floor ×3 instead of ×2 · Tijeras: −5 % instead
+    // of −10 %
+    apply: (e, up, k) => ({
+      ...e,
+      perfectBet: true,
+      betWin: up ? 2 : e.betWin,
+      betLoss: k < 1 ? 0.05 : e.betLoss,
+    }),
   },
   {
     id: "forger",
     kind: "pact",
     rarity: "common",
-    multiplier: 1.3,
-    apply: (e) => ({ ...e, forceMechanics: add(e.forceMechanics, "fake") }),
+    multiplier: 1.25,
+    scalable: true,
+    // Mejorado: the first 2 wrong words of each floor don't count ·
+    // Tijeras: only on odd floors
+    apply: (e, up, k) => ({
+      ...e,
+      ...forced(e, "fake", k),
+      forgiveErrors: e.forgiveErrors + (up ? 2 : 0),
+    }),
   },
   {
     id: "hurry",
     kind: "pact",
     rarity: "rare",
-    multiplier: 1.35,
+    multiplier: 1.5,
     scalable: true,
-    apply: (e, _up, k) => ({ ...e, timeFactor: e.timeFactor * (1 - 0.2 * k) }),
+    // Mejorado: a floor passed with 10 s or more left gives +3 coins
+    apply: (e, up, k) => ({
+      ...e,
+      timeFactor: e.timeFactor * (1 - 0.2 * k),
+      fastFinishCoins: e.fastFinishCoins + (up ? 3 : 0),
+    }),
   },
   {
     id: "purist",
     kind: "pact",
     rarity: "epic",
-    multiplier: 1.6,
-    apply: (e) => ({ ...e, noShop: true }),
+    multiplier: 2.25,
+    scalable: true,
+    // Mejorado (only the event can): +1 extra life, given when improved ·
+    // Tijeras: only the second shop is gone
+    apply: (e, _up, k) => (k < 1 ? { ...e, noLateShop: true } : { ...e, noShop: true }),
   },
   {
     id: "brokenClock",
     kind: "pact",
     rarity: "common",
     multiplier: 1.15,
-    apply: (e) => ({ ...e, hideClock: true }),
+    scalable: true,
+    // Mejorado: every floor passed +2 coins · Tijeras: the last 10 s show
+    apply: (e, up, k) => ({
+      ...e,
+      hideClock: true,
+      clockShowLast: k < 1 ? 10 : e.clockShowLast,
+      floorPassCoins: e.floorPassCoins + (up ? 2 : 0),
+    }),
   },
   {
     id: "thiefPact",
@@ -673,52 +1171,68 @@ export const CARDS: CardDefinition[] = [
     // (the covered word goes dark, letters and all: you must find it again)
     multiplier: 1.75,
     scalable: true,
-    // Tijeras: half the punishment, a word every 40 s
-    apply: (e, _up, k) => ({ ...e, thiefEveryMs: Math.round(20000 / k) }),
+    // Tijeras: half the punishment, a word every 40 s · mejorado: a stolen
+    // word written again gives 3 s and a coin
+    apply: (e, up, k) => ({
+      ...e,
+      thiefEveryMs: Math.round(20000 / k),
+      recoverSeconds: e.recoverSeconds + (up ? 3 : 0),
+      recoverCoins: e.recoverCoins + (up ? 1 : 0),
+    }),
   },
   {
     id: "whirlPact",
     kind: "pact",
     rarity: "common",
-    multiplier: 1.2,
+    multiplier: 1.25,
     scalable: true,
-    apply: (e, _up, k) => ({ ...e, shuffleEveryMs: Math.round(6000 / k) }),
+    // Mejorado: every time the letters shuffle by themselves, +1 s
+    apply: (e, up, k) => ({
+      ...e,
+      shuffleEveryMs: Math.round(6000 / k),
+      shuffleSeconds: e.shuffleSeconds + (up ? 1 : 0),
+    }),
   },
   {
     id: "mortgage",
     kind: "pact",
     rarity: "rare",
-    multiplier: 1.2,
-    coinsOnPick: 15,
+    multiplier: 1.5,
+    coinsOnPick: 25,
     scalable: true,
-    apply: (e, _up, k) => ({
+    // Mejorado: each coin paid when a floor starts gives 5 points
+    apply: (e, up, k) => ({
       ...e,
-      coinsPerFloor: e.coinsPerFloor + Math.round(3 * k),
+      coinsPerFloor: e.coinsPerFloor + Math.round(10 * k),
+      mortgagePoints: e.mortgagePoints + (up ? 5 : 0),
     }),
   },
   {
     id: "noLives",
     kind: "pact",
     rarity: "epic",
-    multiplier: 1.5,
-    apply: (e) => ({ ...e, noLives: true }),
-  },
-  {
-    id: "stolen",
-    kind: "pact",
-    rarity: "rare",
-    multiplier: 1.4,
-    apply: (e) => ({ ...e, extraLetters: e.extraLetters - 1 }),
+    multiplier: 1.75,
+    scalable: true,
+    // Mejorado: every extra life you have or buy becomes 100 points (the
+    // shop sells them again) · Tijeras: the first extra life still works
+    apply: (e, up, k) => ({
+      ...e,
+      noLives: true,
+      livesToPoints: up ? 100 : e.livesToPoints,
+      firstLifeWorks: e.firstLifeWorks || k < 1,
+    }),
   },
   {
     id: "pricey",
     kind: "pact",
     rarity: "common",
-    multiplier: 1.2,
+    multiplier: 1.5,
     scalable: true,
-    apply: (e, _up, k) => ({
+    // Mejorado: the first reroll of each shop is free
+    apply: (e, up, k) => ({
       ...e,
       shopPriceFactor: e.shopPriceFactor * (1 + k),
+      freeReroll: e.freeReroll || up,
     }),
   },
   {
@@ -726,25 +1240,118 @@ export const CARDS: CardDefinition[] = [
     kind: "pact",
     rarity: "common",
     // (it adds up: from floor 2, the 9th has 21 s less)
-    multiplier: 1.45,
+    multiplier: 1.5,
+    // (it adds up: only offered up to the first shop, floor 3)
+    untilFloor: 3,
     scalable: true,
-    apply: (e, _up, k) => ({ ...e, fatigueSeconds: e.fatigueSeconds + 3 * k }),
+    // Mejorado: not on elite floors nor the boss
+    apply: (e, up, k) => ({
+      ...e,
+      fatigueSeconds: e.fatigueSeconds + 3 * k,
+      fatigueSparesBig: e.fatigueSparesBig || up,
+    }),
   },
   {
     id: "noTip",
     kind: "pact",
     rarity: "common",
-    multiplier: 1.2,
-    // The seconds left give no points nor coins (the boss's still do)
-    apply: (e) => ({ ...e, noTimeReward: true }),
+    multiplier: 1.25,
+    scalable: true,
+    // The seconds left give no points nor coins (the boss's still do) ·
+    // mejorado: a quarter of them go to the next floor · Tijeras: half
+    apply: (e, up, k) => ({
+      ...e,
+      ...(k < 1 ? { timeRewardShare: e.timeRewardShare * 0.5 } : { noTimeReward: true }),
+      carryOverShare: e.carryOverShare + (up ? 0.25 : 0),
+    }),
   },
   {
     id: "vertigo",
     kind: "pact",
     rarity: "rare",
     multiplier: 1.35,
-    // One challenge more on every floor but the boss's
-    apply: (e) => ({ ...e, shield: e.shield - 1 }),
+    scalable: true,
+    // One challenge more on every floor but the boss's · mejorado: +3 s
+    // for each challenge a floor has · Tijeras: only on odd floors
+    apply: (e, up, k) => ({
+      ...e,
+      ...(k < 1 ? { extraChallengeOdd: e.extraChallengeOdd + 1 } : { shield: e.shield - 1 }),
+      secondsPerChallenge: e.secondsPerChallenge + (up ? 3 : 0),
+    }),
+  },
+  {
+    id: "mask",
+    kind: "pact",
+    rarity: "common",
+    multiplier: 1.25,
+    scalable: true,
+    // Máscara: always a hidden letter · mejorado: it shows earlier ·
+    // Tijeras: only on odd floors
+    apply: (e, up, k) => ({
+      ...e,
+      ...forced(e, "hidden", k),
+      revealBonusPct: up ? Math.min(60, e.revealBonusPct + 25) : e.revealBonusPct,
+    }),
+  },
+  {
+    id: "storm",
+    kind: "pact",
+    rarity: "rare",
+    multiplier: 1.25,
+    scalable: true,
+    // Tormenta: always lightning · mejorado: each strike +2 s · Tijeras:
+    // only on odd floors, and it strikes twice
+    apply: (e, up, k) => ({
+      ...e,
+      ...forced(e, "lightning", k),
+      lightningStrikes: k < 1 ? Math.min(e.lightningStrikes, 2) : e.lightningStrikes,
+      lightningSeconds: e.lightningSeconds + (up ? 2 : 0),
+    }),
+  },
+  {
+    id: "pride",
+    kind: "pact",
+    rarity: "rare",
+    multiplier: 1.35,
+    scalable: true,
+    // Orgullo: no SUBIR (every word or the clock ends the floor) ·
+    // mejorado: each word after the goal +1 coin · Tijeras: SUBIR with
+    // 20 s left or fewer
+    apply: (e, up, k) => ({
+      ...e,
+      noEarlyClimb: true,
+      climbUnderSeconds: k < 1 ? Math.max(e.climbUnderSeconds, 20) : e.climbUnderSeconds,
+      afterGoalCoins: e.afterGoalCoins + (up ? 1 : 0),
+    }),
+  },
+  {
+    id: "cold",
+    kind: "pact",
+    rarity: "common",
+    multiplier: 1.5,
+    scalable: true,
+    // Mano fría: the words of a floor's first 10 s score nothing (Tijeras
+    // 5 s) · mejorada: they still give their seconds
+    apply: (e, up, k) => ({
+      ...e,
+      coldMs: Math.max(e.coldMs, Math.round(10000 * k)),
+      coldKeepsSeconds: e.coldKeepsSeconds || up,
+    }),
+  },
+  {
+    id: "loan",
+    kind: "pact",
+    rarity: "epic",
+    multiplier: 2,
+    scalable: true,
+    // Tiempo prestado: +20 s each floor, each word found −1 s (Tijeras
+    // −0,5 s) · mejorado: words of 6+ letters take nothing
+    apply: (e, up, k) => ({
+      ...e,
+      timeBonus: e.timeBonus + 20,
+      loanPerWord: e.loanPerWord + k,
+      loanSparesFrom: up ? 6 : e.loanSparesFrom,
+    }),
   },
 ];
 
@@ -763,6 +1370,8 @@ export interface OwnedCard {
   count?: number;
   /** …and how many are used up (all used: shown crossed out) */
   spent?: number;
+  /** A strategy card: what was chosen for the next floor */
+  pick?: string;
 }
 
 /** Cards that act once and stay in your hand as a reminder */
@@ -779,11 +1388,29 @@ export const cardMultiplier = (o: OwnedCard): number => {
     : m;
 };
 
-/** Can it be improved (Herrero, evento)? Every pact, some advantages */
+/** Can it be improved (Herrero, evento)? Every pact, some advantages
+ *  (never a strategy card nor a relic) */
 export const canUpgrade = (o: OwnedCard): boolean => {
   const c = CARD_BY_ID[o.id];
-  return !!c && !o.upgraded && (c.kind === "pact" || !!c.upgradable);
+  return !!c && !o.upgraded && (c.kind === "pact" || (c.kind === "advantage" && !!c.upgradable));
 };
+
+/** The effects on a given floor: the Tijeras' "odd floors only" ones
+ *  become whole on odd floors, vanish on even ones */
+export const floorEffects = (e: BabelEffects, floor: number): BabelEffects => {
+  if (floor % 2 === 0) return e;
+  if (!e.forceMechanicsOdd.length && !e.extraChallengeOdd && !e.noShuffleOdd) return e;
+  return {
+    ...e,
+    forceMechanics: e.forceMechanicsOdd.reduce(add, e.forceMechanics),
+    shield: e.shield - e.extraChallengeOdd,
+    noShuffle: e.noShuffle || e.noShuffleOdd,
+  };
+};
+
+/** Jugada maestra: the length group a word is in */
+export const lengthGroup = (n: number): BabelEffects["lengthPick"] =>
+  n <= 4 ? "short" : n <= 6 ? "mid" : "long";
 
 /** Ids that clash with these cards (never offered together) */
 export const conflictsWith = (ids: string[]): Set<string> => {
@@ -800,7 +1427,8 @@ export const computeEffects = (owned: OwnedCard[]): BabelEffects =>
   owned.reduce((e, o) => {
     const card = CARD_BY_ID[o.id];
     if (!card) return e;
-    const next = card.apply(e, o.upgraded, o.power ?? 1);
+    // (k: Eco / Tijeras' power, or how many of a relic)
+    const next = card.apply(e, o.upgraded, o.power ?? o.count ?? 1, o.pick);
     if (o.id === "fatigue" && !e.fatigueSince) next.fatigueSince = o.since ?? 0;
     // Pacts add up (×1,3 and ×1,4 → ×1,7), they don't multiply each other
     return card.kind === "pact"
@@ -825,7 +1453,7 @@ export const drawCard = (
   rand: () => number = Math.random,
   /** Eco / Tijeras only where another card comes after · rareOnly: no
    *  commons (the event's card) */
-  opts: { allowInstantNext?: boolean; rareOnly?: boolean } = {},
+  opts: { allowInstantNext?: boolean; rareOnly?: boolean; floor?: number } = {},
 ): CardDefinition | null => {
   // (one-use cards can come again; what they did is done)
   const ownedIds = new Set(owned.filter((o) => !isInstant(o.id)).map((o) => o.id));
@@ -836,6 +1464,7 @@ export const drawCard = (
       c.kind === kind &&
       !c.eventOnly &&
       (!opts.rareOnly || c.rarity !== "common") &&
+      (opts.floor === undefined || c.untilFloor === undefined || opts.floor <= c.untilFloor) &&
       !ownedIds.has(c.id) &&
       !exclude.includes(c.id) &&
       !clash.has(c.id) &&
@@ -853,6 +1482,8 @@ export const drawCard = (
 
 /** Cards offered after a floor */
 export const CHOICE_SIZE = 3;
+/** How often the extra card of a choice is a strategy one */
+export const STRATEGY_CHANCE = 0.2;
 
 /** The cards offered after a floor: an advantage, a pact and one more
  *  (usually an advantage). When one kind runs out, the other fills in. */
@@ -866,10 +1497,16 @@ export const drawChoice = (
     allowInstantNext?: boolean;
     /** An elite floor's card: only rare and epic ones */
     rareOnly?: boolean;
+    /** The floor just passed (some cards only come early) */
+    floor?: number;
   } = {},
 ): string[] => {
   const size = opts.amulet ? CHOICE_SIZE + 1 : CHOICE_SIZE;
-  const draw = { allowInstantNext: opts.allowInstantNext, rareOnly: opts.rareOnly };
+  const draw = {
+    allowInstantNext: opts.allowInstantNext,
+    rareOnly: opts.rareOnly,
+    floor: opts.floor,
+  };
   const picks: CardDefinition[] = [];
   const ids = () => picks.map((c) => c.id);
   const add = (kind: CardKind) => {
@@ -882,7 +1519,9 @@ export const drawChoice = (
   add("pact");
   while (picks.length < size) {
     const before = picks.length;
-    add(rand() < 0.6 ? "advantage" : "pact");
+    // (sometimes a strategy card: a different board)
+    const r = rand();
+    add(r < STRATEGY_CHANCE ? "strategy" : r < 0.65 ? "advantage" : "pact");
     if (picks.length === before) break;
   }
   // Amuleto: if none is rare or better, the last one becomes a rare one
@@ -903,6 +1542,9 @@ export const drawChoice = (
   return ids();
 };
 
+/** Erudito: the letters worth ×3 */
+export const HARD_LETTERS = "jñqxzkwyv";
+
 /** Points of a found word with the cards' multipliers */
 export const babelWordPoints = (
   word: string,
@@ -914,10 +1556,17 @@ export const babelWordPoints = (
   const letters = word
     .split("")
     .reduce(
-      (s, l) => s + (pointsPerLetter[l] ?? 0) * (VOWELS.includes(l) ? e.vowelMultiplier : 1),
+      (s, l) =>
+        s +
+        (pointsPerLetter[l] ?? 0) *
+          (VOWELS.includes(l) ? e.vowelMultiplier : 1) *
+          (HARD_LETTERS.includes(l) ? e.hardLetterMultiplier : 1),
       0,
     );
   const byLength =
-    word.length === 4 ? e.shortWordMultiplier : word.length >= 6 ? e.longWordMultiplier : 1;
-  return letters * byLength;
+    (word.length === 4 ? e.shortWordMultiplier : word.length >= 6 ? e.longWordMultiplier : 1) *
+    (word.length >= 7 ? e.longerWordMultiplier : 1) *
+    (e.lengthPick && lengthGroup(word.length) === e.lengthPick ? MASTER_PLAY : 1);
+  // (×1,5 and ½ can leave halves: whole points)
+  return Math.round(letters * byLength);
 };

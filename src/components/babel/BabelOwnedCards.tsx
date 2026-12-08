@@ -27,7 +27,10 @@ export default function BabelOwnedCards({
 }: Props) {
   const { t } = useTranslation();
   const all = useBabelStore((s) => s.cards);
-  const bonuses = selectable ? [] : all.filter((c) => isBonusCard(c.id));
+  // (relics and old bonuses: their own column)
+  const bonuses = selectable
+    ? []
+    : all.filter((c) => isBonusCard(c.id) || CARD_BY_ID[c.id]?.kind === "relic");
   const cards = listedCards(all);
   const shown = selectable ? cards.filter((c) => selectable.includes(c.id)) : cards;
 
@@ -58,8 +61,11 @@ export default function BabelOwnedCards({
 
   const advantages = shown.filter((c) => CARD_BY_ID[c.id]?.kind === "advantage");
   const pacts = shown.filter((c) => CARD_BY_ID[c.id]?.kind === "pact");
+  const strategies = shown.filter((c) => CARD_BY_ID[c.id]?.kind === "strategy");
   return (
-    <div className={`babel-owned babel-owned--split ${bonuses.length ? "has-bonus" : ""}`}>
+    <div
+      className={`babel-owned babel-owned--split ${bonuses.length || strategies.length ? "has-bonus" : ""} ${bonuses.length && strategies.length ? "has-strategy" : ""}`}
+    >
       <section className="babel-owned__column">
         <p className="babel-owned__title babel-owned__title--advantage">
           {t("babel.owned.advantages")} ({advantages.length})
@@ -80,10 +86,21 @@ export default function BabelOwnedCards({
           <p className="babel-owned__none">{t("babel.owned.noPacts")}</p>
         )}
       </section>
+      {strategies.length > 0 && (
+        <section className="babel-owned__column">
+          <p className="babel-owned__title babel-owned__title--strategy">
+            {t("babel.owned.strategies")} ({strategies.length})
+          </p>
+          {list(strategies)}
+        </section>
+      )}
       {bonuses.length > 0 && (
         <section className="babel-owned__column">
           <p className="babel-owned__title babel-owned__title--bonus">
-            {t("babel.owned.bonuses")} ({bonuses.length})
+            {t(
+              bonuses.some((c) => isBonusCard(c.id)) ? "babel.owned.bonuses" : "babel.owned.relics",
+            )}{" "}
+            ({bonuses.length})
           </p>
           {list(bonuses)}
         </section>

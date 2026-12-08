@@ -17,6 +17,7 @@ import useBabelStore, {
 } from "../../store/useBabelStore";
 import useGameStore from "../../store/useGameStore";
 import { roomRealtime, useRoomRealtimeStore } from "../../realtime/roomRealtime";
+import { endRoundOnPhone } from "../../realtime/roundEnd";
 
 /** Card vote: it closes when everyone voted; after this the captain (or
  *  the host) can close it with the votes there are (no countdown shown) */
@@ -30,6 +31,11 @@ export type BabelAction =
   | { type: "shopVote"; key: string | null }
   | { type: "freeze" }
   | { type: "reveal" }
+  | { type: "closeReveal"; n: number }
+  /** A strategy card's choice for the next floor (null: none) */
+  | { type: "plan"; cardId: string; pick: string | null }
+  /** The strategy screen: done (false: back to it, to change something) */
+  | { type: "planDone"; value: boolean }
   | { type: "cancelPick" }
   | { type: "climb" }
   | { type: "wrong" }
@@ -150,11 +156,19 @@ export function startHostSync(code: string): () => void {
 // ── Players ───────────────────────────────────────────────────────────────
 
 /** Player: keeps its copy of the run up to date */
+/** The floor is over: the run moves from "floor" to one of these */
+const AFTER_FLOOR = ["score", "summary", "choice", "life", "finished"];
+
 export function startPlayerSync(): () => void {
+  let lastPhase: string | null = null;
   const off = roomRealtime.onEvent("babel", (payload) => {
     const m = payload as RunMessage;
     if (!m || typeof m.floor !== "number") return;
     const { voteMsLeft, ...run } = m;
+    // The host ended the floor: off the board now (not when the room's
+    // state comes, seconds later sometimes)
+    const ended = lastPhase === "floor" && AFTER_FLOOR.includes(run.phase);
+    lastPhase = run.phase;
     useBabelStore.getState().patch({
       ...run,
       voteEndsAt: Date.now() + (voteMsLeft ?? 0),
@@ -162,6 +176,7 @@ export function startPlayerSync(): () => void {
     // The floor's rules (goal…) come from the level
     const game = useGameStore.getState();
     if (game.level !== run.floor) game.setLevel(run.floor);
+    if (ended) endRoundOnPhone(run.finished || run.phase === "finished" ? "lost" : "lobby");
   });
   const ask = () => roomRealtime.sendEvent("babel_request", {});
   // Ask as soon as connected (and again if nothing came)

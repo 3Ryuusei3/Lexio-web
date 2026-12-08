@@ -15,9 +15,9 @@ import useGameStore from "../store/useGameStore";
 import useBabelStore from "../store/useBabelStore";
 import BabelFxLayer from "../atoms/BabelFxLayer";
 import { dbDifficulty, useActiveMode, useLevelConfig } from "../modes";
-import useBabelFloor from "../modes/babel/useBabelFloor";
+import useBabelFloor, { addSeconds as addBabelSeconds } from "../modes/babel/useBabelFloor";
 import { babelWordPoints, computeEffects } from "../modes/babel/cards";
-import { finishRun } from "../modes/babel/controller";
+import { finishRun, pushFx } from "../modes/babel/controller";
 import { BOSS_FLOOR } from "../modes/babel/floors";
 import { resetClimbConfirm, tryClimb } from "../modes/babel/climbConfirm";
 import { THRESHOLD_LEN, activeMechanics } from "../modes/arcade";
@@ -25,7 +25,8 @@ import { eraOf, isInfiniteEra, isThreshold, levelInEra } from "../modes/arcade/e
 import { ON_TIME_PCT } from "../modes/arcade/scoring";
 import useArcadeStore from "../store/useArcadeStore";
 import useLightning from "../hooks/useLightning";
-import useArcadeRound from "../hooks/useArcadeRound";
+import useArcadeRound, { type ArcadeRoundState } from "../hooks/useArcadeRound";
+import { sendArcadeAction, setArcadeActionHandler } from "../modes/arcade/room";
 import useArcadeEraRules from "../hooks/useArcadeEraRules";
 import { saveArcadeScore } from "../modes/arcade/save";
 
@@ -100,9 +101,14 @@ export default function GameScreen() {
   const isPlayer = players === "multi" && role === "player";
   const effectiveVolume = isPlayer ? 0 : volume;
 
-  // Rules of this level come from the game mode
+  // Rules of this level come from the game mode (room players: the level
+  // the host's board says, theirs may still be the last one)
   const gameMode = useActiveMode();
-  const levelConfig = useLevelConfig(level);
+  const rtBoardLevel = useRoomRealtimeStore((s) =>
+    s.board && s.round && s.board.round_id === s.round.id ? s.board.level : null,
+  );
+  const playLevel = isPlayer && rtBoardLevel ? rtBoardLevel : level;
+  const levelConfig = useLevelConfig(playLevel);
   const showLettersPercentage = levelConfig.showLettersPct;
   const { objectivePct } = levelConfig;
 
@@ -119,11 +125,17 @@ export default function GameScreen() {
   // the era's rules (one for, one against) and the seconds the round has
   // won or lost with them (alone)
   const isArcade = gameMode.id === "arcade";
-  const arcadeEra = useArcadeEraRules(level);
+  const arcadeEra = useArcadeEraRules(playLevel);
   const arcadeFx = arcadeEra.effects;
-  const arcadeRoundBonus = useArcadeStore((s) => (isArcade && !isMulti ? s.roundBonus : 0));
+  // (rooms: the host's seconds, which come with its bar)
+  const arcadeLive = useArcadeStore((s) =>
+    isArcade && isPlayer && s.live && s.live.round_id === rtRound?.id ? s.live : null,
+  );
+  const arcadeRoundBonus = useArcadeStore((s) =>
+    !isArcade ? 0 : isPlayer ? (arcadeLive?.bonus ?? 0) : s.roundBonus,
+  );
   const babelBonus = useBabelStore((st) => st.floorBonus);
-  // Congelar / Calma: the clock's start moves on; meanwhile it shows the
+  // Congelar: the clock's start moves on; meanwhile it shows the
   // time it had when it stopped
   const freezeShiftMs = useBabelStore((st) => (isBabel ? st.freezeShiftMs : 0));
   const frozenUntil = useBabelStore((st) => st.frozenUntil);
@@ -193,18 +205,20 @@ export default function GameScreen() {
   const stolenWords = useBabelStore((st) => st.stolenWords);
   // Palabra de oro (event): its slot shines (which one, not what it says)
   const goldenWord = useBabelStore((st) => st.goldenWord);
+  // Diana: its words shine the same way
+  const targetWords = useBabelStore((st) => st.targetWords);
   const words = useMemo(
     () =>
-      isBabel && (stolenWords.length > 0 || goldenWord)
+      isBabel && (stolenWords.length > 0 || goldenWord || targetWords?.length)
         ? typedWords.map((w) =>
             stolenWords.includes(w.word)
               ? { ...w, guessed: false, guessedByName: undefined, stolen: true }
-              : w.word === goldenWord
+              : w.word === goldenWord || targetWords?.includes(w.word)
                 ? { ...w, golden: true }
                 : w,
           )
         : typedWords,
-    [isBabel, stolenWords, goldenWord, typedWords],
+    [isBabel, stolenWords, goldenWord, targetWords, typedWords],
   );
   const correctWords = useMemo(
     () =>
@@ -326,14 +340,30 @@ export default function GameScreen() {
         ? babelWordPoints(w, POINTS_PER_LETTER, effects)
         : w.split("").reduce((sum, l) => sum + (POINTS_PER_LETTER[l] ?? 0), 0);
   }, [isBabel, babelCards, i18n.language]);
+  const babelStormSeconds = useMemo(
+    () => (isBabel ? computeEffects(babelCards).lightningSeconds : 0),
+    [isBabel, babelCards],
+  );
+  // Tormenta with Tijeras: two strikes
+  const babelStrikes = useMemo(
+    () => (isBabel ? computeEffects(babelCards).lightningStrikes : 3),
+    [isBabel, babelCards],
+  );
 
-  // INFINITO arcade (alone): the LEXIO bar, MODO LEXIO and the hint letters
+  // INFINITO arcade: the LEXIO bar, MODO LEXIO and the hint letters (rooms:
+  // the host's, charged by everyone's words; the phones show what it sends)
   const xLetter = useMemo(
     () => shuffledWordObject.find((l) => l.isLexioX)?.letter ?? null,
     [shuffledWordObject],
   );
+  const roomPlayers = useRoomRealtimeStore((s) => s.players);
+  const hostPlaysChoice = useGameStore((s) => s.hostPlays);
+  const playingCount = isMulti
+    ? Math.max(1, roomPlayers.filter((p) => p.role === "player" || hostPlaysChoice).length)
+    : 1;
   const arcadeRound = useArcadeRound({
-    enabled: isArcade && !isMulti,
+    enabled: isArcade && !isPlayer,
+    players: playingCount,
     correctWords,
     possibleWords,
     xLetter,
@@ -343,9 +373,66 @@ export default function GameScreen() {
     wordPoints,
     effects: arcadeFx,
   });
+  // Rooms, host: the bar goes to the phones
+  const isRoomArcadeHost = isArcade && isMulti && role === "host";
+  useEffect(() => {
+    if (!isRoomArcadeHost || !rtRound?.id) return;
+    useArcadeStore.setState({
+      live: {
+        round_id: rtRound.id,
+        fill: arcadeRound.fill,
+        combo: arcadeRound.combo,
+        mode: arcadeRound.mode,
+        superFill: arcadeRound.superFill,
+        hints: arcadeRound.hints,
+        lexioWords: arcadeRound.lexioWords,
+        clockFx: arcadeRound.clockFx,
+        bonus: arcadeRoundBonus,
+      },
+    });
+  }, [
+    isRoomArcadeHost,
+    rtRound?.id,
+    arcadeRound.fill,
+    arcadeRound.combo,
+    arcadeRound.mode,
+    arcadeRound.superFill,
+    arcadeRound.hints,
+    arcadeRound.lexioWords,
+    arcadeRound.clockFx,
+    arcadeRoundBonus,
+  ]);
+  // …and a phone's word that isn't on the board takes the seconds (CRISTAL)
+  const wrongWordRef = useRef(arcadeRound.wrongWord);
+  wrongWordRef.current = arcadeRound.wrongWord;
+  useEffect(() => {
+    if (!isRoomArcadeHost) return;
+    setArcadeActionHandler((_from, action) => {
+      if (action.type === "wrong") wrongWordRef.current();
+    });
+    return () => setArcadeActionHandler(null);
+  }, [isRoomArcadeHost]);
+  // What the screen shows: phones, the host's bar
+  const shownArcadeRound = useMemo<ArcadeRoundState>(
+    () =>
+      !isPlayer
+        ? arcadeRound
+        : {
+            fill: arcadeLive?.fill ?? 0,
+            combo: arcadeLive?.combo ?? 0,
+            mode: arcadeLive?.mode && arcadeLive.mode.until > Date.now() ? arcadeLive.mode : null,
+            superFill: arcadeLive?.superFill ?? 0,
+            hints: arcadeLive?.hints ?? [],
+            lexioWords: arcadeLive?.lexioWords ?? {},
+            lexioExtra: 0,
+            clockFx: arcadeLive?.clockFx ?? null,
+            wrongWord: () => sendArcadeAction({ type: "wrong" }),
+          },
+    [isPlayer, arcadeRound, arcadeLive],
+  );
   // MODO LEXIO: the music gets stronger while it lasts (SÚPER LEXIO, more;
   // it comes in with its stinger)
-  const lexioLevel = !arcadeRound.mode ? 0 : arcadeRound.mode.super ? 2 : 1;
+  const lexioLevel = !shownArcadeRound.mode ? 0 : shownArcadeRound.mode.super ? 2 : 1;
   useEffect(() => {
     setMusicBoost(lexioLevel as 0 | 1 | 2);
     if (lexioLevel === 2) sfx("superLexio");
@@ -364,7 +451,7 @@ export default function GameScreen() {
   }, [isArcade, hasReachedGoal, goalLeftPct, startedAt, durationMs]);
   const arcadeOnTime = goalLeftPct !== null && goalLeftPct >= ON_TIME_PCT;
   const longWordLen =
-    isArcade && isThreshold(level) && eraOf(level) > 1 ? THRESHOLD_LEN(eraOf(level)) : null;
+    isArcade && isThreshold(playLevel) && eraOf(playLevel) > 1 ? THRESHOLD_LEN(eraOf(playLevel)) : null;
   const arcadeLongWord = longWordLen !== null && correctWords.some((w) => w.length >= longWordLen);
   // On time shows with the goal's ribbon; the long word, a moment by the
   // clock (neither when RACHA CONGELADA holds the streak)
@@ -774,9 +861,9 @@ export default function GameScreen() {
             lives: arcadeRun.lives,
             racha: arcadeRun.racha,
             streak: arcadeRun.streak,
-            era: eraOf(level),
-            levelInEra: levelInEra(level),
-            infiniteEra: isInfiniteEra(eraOf(level)),
+            era: eraOf(playLevel),
+            levelInEra: levelInEra(playLevel),
+            infiniteEra: isInfiniteEra(eraOf(playLevel)),
             rules: arcadeEra.rules,
             // The mark on the clock: still to reach, reached on time, gone
             // (none while RACHA CONGELADA holds the streak)
@@ -795,7 +882,7 @@ export default function GameScreen() {
       arcadeRun.lives,
       arcadeRun.racha,
       arcadeRun.streak,
-      level,
+      playLevel,
       arcadeEra.rules,
       arcadeOnTime,
       arcadeFx.rachaFrozen,
@@ -818,7 +905,18 @@ export default function GameScreen() {
       percentage > 0,
     startedAt,
     durationMs * (1 - showLettersPercentage / 100),
+    babelStrikes,
   );
+  // BABEL, Tormenta mejorada: each strike gives seconds (the host's screen)
+  const stormSeconds = isBabel && !isPlayer ? babelStormSeconds : 0;
+  const lastStrikeRef = useRef<string>("none");
+  useEffect(() => {
+    const before = lastStrikeRef.current;
+    lastStrikeRef.current = lightningPhase;
+    if (!stormSeconds || lightningPhase !== "warn" || before === "warn") return;
+    addBabelSeconds(stormSeconds);
+    pushFx([{ kind: "seconds", amount: stormSeconds }]);
+  }, [lightningPhase, stormSeconds]);
   const lightning = useMemo(
     () =>
       gameMechanics.lightning && lightningLetter
@@ -1041,6 +1139,8 @@ export default function GameScreen() {
           goalPoints={goalPoints}
           babel={isBabel ? babel : undefined}
           onFinish={hostPlays && canFinish ? () => tryClimb(finishRound) : undefined}
+          arcade={arcadeHud}
+          arcadeRound={isArcade ? shownArcadeRound : undefined}
         />
       ) : (
         <HostGameView
@@ -1071,7 +1171,7 @@ export default function GameScreen() {
           onFinish={canFinish ? () => tryClimb(finishRound) : undefined}
           lightning={lightning}
           arcade={arcadeHud}
-          arcadeRound={isArcade && !isMulti ? arcadeRound : undefined}
+          arcadeRound={isArcade ? shownArcadeRound : undefined}
         />
       )}
     </>

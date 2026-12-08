@@ -33,8 +33,9 @@ interface WordListProps {
   hints?: { word: string; index: number }[];
   /** INFINITO arcade: words found in MODO LEXIO, with their multiplier */
   lexioWords?: Record<string, number>;
-  /** BABEL, an elite's fog: the last N columns hide their words' lengths */
-  fogColumns?: number;
+  /** BABEL, an elite's fog: the last N columns hide their words' lengths
+   *  (a list: exactly those columns, Silencio) */
+  fogColumns?: number | number[];
 }
 
 export default function WordList({
@@ -67,8 +68,7 @@ export default function WordList({
   useEffect(() => {
     const guessedCount = words.filter((w) => w.guessed).length;
     if (guessedCount > prevGuessedCountRef.current) {
-      const effectiveVol =
-        players === "multi" && role === "player" ? 0 : volume;
+      const effectiveVol = players === "multi" && role === "player" ? 0 : volume;
       if (audioRef.current) {
         audioRef.current.volume = effectiveVol;
         if (effectiveVol > 0) {
@@ -80,6 +80,10 @@ export default function WordList({
     prevGuessedCountRef.current = guessedCount;
   }, [words, players, role, volume]);
   const wordRefs = useRef<(HTMLLIElement | null)[]>([]);
+  // Pista: the longest word's first letters, and the first letter of every
+  // other word that starts the same
+  const peekCount = (w: string) =>
+    hintLetters > 0 && hintWord ? (w === hintWord ? hintLetters : w[0] === hintWord[0] ? 1 : 0) : 0;
   // BABEL, Ladrón: a word written again lights up for a moment
   const [back, setBack] = useState<string[]>([]);
   const stolenRef = useRef<Set<string>>(new Set());
@@ -91,10 +95,7 @@ export default function WordList({
     stolenRef.current = now;
     if (recovered.length === 0) return;
     setBack((b) => [...b, ...recovered]);
-    const id = setTimeout(
-      () => setBack((b) => b.filter((w) => !recovered.includes(w))),
-      1200,
-    );
+    const id = setTimeout(() => setBack((b) => b.filter((w) => !recovered.includes(w))), 1200);
     return () => clearTimeout(id);
   }, [words]);
   // Layout (phones and narrow windows): no names on the rows
@@ -134,14 +135,13 @@ export default function WordList({
               ? "word--other"
               : ""
           } ${wordObj.word.length < minScoringLength ? "word--noscore" : ""} ${
-            (bonusShort && wordObj.word.length === 4) ||
-            (bonusLong && wordObj.word.length >= 6)
+            (bonusShort && wordObj.word.length === 4) || (bonusLong && wordObj.word.length >= 7)
               ? "word--bonus"
               : ""
           } ${wordObj.stolen ? "word--stolen" : ""} ${wordObj.golden ? "word--golden" : ""} ${
             // Lupa / Pista: shown even in the fog (it hides the lengths)
             !wordObj.guessed &&
-            (revealedWords?.includes(wordObj.word) || (hintLetters > 0 && hintWord === wordObj.word))
+            (revealedWords?.includes(wordObj.word) || peekCount(wordObj.word) > 0)
               ? "word--peek"
               : ""
           } ${
@@ -149,7 +149,9 @@ export default function WordList({
           } ${wordObj.guessed && lexioWords?.[wordObj.word] ? "word--lexio" : ""} ${
             wordObj.guessed && (lexioWords?.[wordObj.word] ?? 0) >= 4 ? "word--super" : ""
           } ${
-            fogColumns > 0 && wordColumn(index, words.length, columns) >= columns - fogColumns
+            (Array.isArray(fogColumns)
+              ? fogColumns.includes(wordColumn(index, words.length, columns))
+              : fogColumns > 0 && wordColumn(index, words.length, columns) >= columns - fogColumns)
               ? "word--fog"
               : ""
           }`}
@@ -179,8 +181,7 @@ export default function WordList({
                 style={{ "--li": letterIndex } as React.CSSProperties}
                 className={`letter ${
                   !wordObj.guessed &&
-                  (revealedWords?.includes(wordObj.word) ||
-                    (letterIndex < hintLetters && hintWord === wordObj.word))
+                  (revealedWords?.includes(wordObj.word) || letterIndex < peekCount(wordObj.word))
                     ? "letter--peek"
                     : ""
                 } ${

@@ -7,8 +7,13 @@ import {
   conflictsWith,
   babelWordPoints,
   computeEffects,
+  drawCard,
   drawChoice,
+  canUpgrade,
+  floorEffects,
+  MASTER_PLAY,
 } from "./cards";
+import { pickBoard } from "../../utils/pickBoard";
 import {
   FLOORS,
   drawFloorMechanics,
@@ -16,6 +21,9 @@ import {
   floorObjective,
   floorSpec,
   floorTime,
+  fateOptions,
+  shopAfter,
+  tideDelta,
 } from "./floors";
 import { blackoutCount, bossPhase, BOSSES, ELITE_RULES, eliteRules } from "./bosses";
 import { eliteTier } from "./floors";
@@ -27,6 +35,7 @@ import {
   generateShop,
   openChest,
   rerollPrice,
+  floorTimeBonus,
   type FloorResult,
 } from "./economy";
 import { getLanguageConstants } from "../../constant";
@@ -127,7 +136,7 @@ describe("cards", () => {
       { id: "againstClock", upgraded: false },
       { id: "silence", upgraded: false },
     ]);
-    expect(e.scoreMultiplier).toBeCloseTo(1 + 0.35 + 0.5);
+    expect(e.scoreMultiplier).toBeCloseTo(1 + 0.5 + 0.75);
   });
 
   it("offers an advantage and a pact, never one already owned", () => {
@@ -290,10 +299,17 @@ describe("economy", () => {
 });
 
 describe("cards of the second batch", () => {
-  it("Erudito doubles words of 6+ letters; Cortitas mejorada triples 4", () => {
+  it("Erudito triples the hard letters; Larguísimas doubles 7+; Cortitas mejorada triples 4", () => {
     const e = computeEffects([{ id: "scholar", upgraded: false }]);
-    expect(babelWordPoints("salero", P, e)).toBe(2 * babelWordPoints("salero", P, BASE_EFFECTS));
+    // (Z is hard: its points ×3, the rest as they were)
+    expect(babelWordPoints("zeta", P, e) - babelWordPoints("zeta", P, BASE_EFFECTS)).toBe(
+      2 * (P["z"] ?? 0),
+    );
     expect(babelWordPoints("sale", P, e)).toBe(babelWordPoints("sale", P, BASE_EFFECTS));
+    const l = computeEffects([{ id: "longWords", upgraded: false }]);
+    expect(babelWordPoints("saleros", P, l)).toBe(2 * babelWordPoints("saleros", P, BASE_EFFECTS));
+    expect(babelWordPoints("salero", P, l)).toBe(babelWordPoints("salero", P, BASE_EFFECTS));
+    expect(l.secondsLongWord).toBe(5);
     const s = computeEffects([{ id: "shorties", upgraded: true }]);
     expect(babelWordPoints("sale", P, s)).toBe(3 * babelWordPoints("sale", P, BASE_EFFECTS));
   });
@@ -312,9 +328,9 @@ describe("cards of the second batch", () => {
       { id: "mortgage", upgraded: false },
       { id: "thiefPact", upgraded: false },
     ]);
-    expect(p.coinsPerFloor).toBe(3);
+    expect(p.coinsPerFloor).toBe(10);
     expect(p.thiefEveryMs).toBe(20000);
-    expect(p.scoreMultiplier).toBeCloseTo(1.95);
+    expect(p.scoreMultiplier).toBeCloseTo(2.25);
   });
 
   it("Remolino and Estático, Sin red and Segunda vida never together", () => {
@@ -323,6 +339,104 @@ describe("cards of the second batch", () => {
     // With Sin red the shop sells no lives
     const e = computeEffects([{ id: "noLives", upgraded: false }]);
     expect(generateShop(5, [], e).some((o) => o.item === "extraLife")).toBe(false);
+  });
+
+  it("Cansancio only comes up to the first shop; strategy cards have no multiplier", () => {
+    const pool = (floor: number) =>
+      Array.from(
+        { length: 200 },
+        (_, i) => drawCard("pact", [], [], () => (i + 0.5) / 200, { floor })?.id,
+      );
+    expect(pool(3)).toContain("fatigue");
+    expect(pool(4)).not.toContain("fatigue");
+    const s = computeEffects([{ id: "stolen", upgraded: false }]);
+    expect(s.extraLetters).toBe(-1);
+    expect(s.scoreMultiplier).toBe(1);
+    // Letra extra / Letra robada: only old runs (Medida justa does both)
+    const strategies = Array.from(
+      { length: 100 },
+      (_, i) => drawCard("strategy", [], [], () => (i + 0.5) / 100)?.id,
+    );
+    expect(strategies).not.toContain("extraLetter");
+    expect(strategies).not.toContain("stolen");
+    expect(strategies).toContain("rightSize");
+  });
+
+  it("strategy cards: their choice changes the next floor", () => {
+    const size = (pick?: string) =>
+      computeEffects([{ id: "rightSize", upgraded: false, pick }]).extraLetters;
+    expect([size("more"), size("less"), size("none"), size()]).toEqual([1, -1, 0, 0]);
+    // Jugada maestra: the long words ×1,5
+    const long = computeEffects([{ id: "masterPlay", upgraded: false, pick: "long" }]);
+    expect(babelWordPoints("cocinar", P, long)).toBe(
+      Math.round(babelWordPoints("cocinar", P, BASE_EFFECTS) * MASTER_PLAY),
+    );
+    expect(babelWordPoints("cosa", P, long)).toBe(babelWordPoints("cosa", P, BASE_EFFECTS));
+    // Destino: the chosen challenge comes, the other one never
+    const fate = computeEffects([{ id: "fate", upgraded: false, pick: "dark>still" }]);
+    for (let i = 0; i < 20; i++) {
+      const m = drawFloorMechanics(5, "easy", fate, () => (i + 0.5) / 20);
+      expect(m.dark).toBe(true);
+      expect(m.still).toBe(false);
+    }
+    expect(fateOptions(5, BASE_EFFECTS)).toHaveLength(2);
+    // Forjador / Cartógrafo: the board
+    const forge = computeEffects([{ id: "wordForge", upgraded: false, pick: "E" }]);
+    expect(floorBoard(3, forge).repeatLetter).toBe("e");
+    const map = computeEffects([{ id: "mapMaker", upgraded: false, pick: "cantero" }]);
+    const words = ["cantero", "carta", "nota", "cerca", "tren", "cero", "trance"];
+    const board = pickBoard({ words, easyWords: words, board: floorBoard(3, map), rareLetters: [] });
+    expect(board.word).toBe("cantero");
+    expect(board.possibleWords).toContain("tren");
+    const rep = pickBoard({
+      words,
+      easyWords: words,
+      board: { ...floorBoard(3, BASE_EFFECTS), wordCount: [1, 30], repeatLetter: "c" },
+      rareLetters: [],
+    });
+    expect(rep.word).toBe("cerca");
+    // Never improved
+    expect(canUpgrade({ id: "rightSize", upgraded: false })).toBe(false);
+    expect(canUpgrade({ id: "relicThorns", upgraded: false })).toBe(false);
+  });
+
+  it("Tijeras on the pacts without a number: half of it", () => {
+    const blind = computeEffects([{ id: "blind", upgraded: false, power: 0.5 }]);
+    expect(floorEffects(blind, 5).forceMechanics).toContain("dark");
+    expect(floorEffects(blind, 4).forceMechanics).not.toContain("dark");
+    const vertigo = computeEffects([{ id: "vertigo", upgraded: false, power: 0.5 }]);
+    expect(floorEffects(vertigo, 3).shield).toBe(-1);
+    expect(floorEffects(vertigo, 2).shield).toBe(0);
+    const tongue = computeEffects([{ id: "longTongue", upgraded: false, power: 0.5 }]);
+    expect(tongue.minWordLength).toBe(4);
+    expect(babelWordPoints("cosa", P, tongue)).toBe(
+      Math.round(babelWordPoints("cosa", P, BASE_EFFECTS) / 2),
+    );
+    const purist = computeEffects([{ id: "purist", upgraded: false, power: 0.5 }]);
+    expect([shopAfter(3, purist), shopAfter(9, purist)]).toEqual([true, false]);
+    const tip = computeEffects([{ id: "noTip", upgraded: false, power: 0.5 }]);
+    expect(floorTimeBonus({ timeLeft: 10, boss: false }, tip)).toBe(10);
+    // (the multiplier stays whole)
+    expect(computeEffects([{ id: "storm", upgraded: false, power: 0.5 }]).scoreMultiplier).toBe(
+      1.25,
+    );
+  });
+
+  it("new advantages: Marea lowers the goal for each floor passed with time left", () => {
+    const tide = computeEffects([{ id: "tide", upgraded: false }]);
+    expect(tideDelta(tide, 2)).toBe(-4);
+    expect(tide.tideSeconds).toBe(20);
+    const tideUp = computeEffects([{ id: "tide", upgraded: true }]);
+    expect(tideUp.tideSeconds).toBe(15);
+    expect(tideDelta(tideUp, 2)).toBe(-6);
+    // (the goal never under 25 %)
+    expect(floorObjective(5, "easy", { ...tide, objectiveDelta: tideDelta(tide, 30) })).toBe(25);
+    // Tormenta with Tijeras: two strikes
+    expect(computeEffects([{ id: "storm", upgraded: false, power: 0.5 }]).lightningStrikes).toBe(2);
+    expect(computeEffects([{ id: "storm", upgraded: false }]).lightningStrikes).toBe(3);
+    expect(computeEffects([{ id: "opening", upgraded: false, power: 2 }]).openingMultiplier).toBe(5);
+    expect(computeEffects([{ id: "hunter", upgraded: false, power: 2 }]).hunterSeconds).toBe(20);
+    expect(computeEffects([{ id: "loan", upgraded: false }]).timeBonus).toBe(20);
   });
 
   it("Escudo and Pista improved", () => {
@@ -337,13 +451,17 @@ describe("new cards", () => {
     expect(echoed.timeBonus).toBe(20);
     const cut = computeEffects([{ id: "againstClock", upgraded: false, power: 0.5 }]);
     expect(cut.timeBonus).toBe(-8);
-    expect(cut.scoreMultiplier).toBeCloseTo(1.35);
+    expect(cut.scoreMultiplier).toBeCloseTo(1.5);
   });
 
-  it("an improved pact multiplies more, same punishment", () => {
+  it("an improved pact keeps its multiplier and punishment, and gains a perk", () => {
     const up = computeEffects([{ id: "againstClock", upgraded: true }]);
     expect(up.timeBonus).toBe(-15);
     expect(up.scoreMultiplier).toBeCloseTo(1.5);
+    expect(up.secondsLen5).toBe(1);
+    expect(computeEffects([{ id: "againstClock", upgraded: false }]).secondsLen5).toBe(0);
+    expect(computeEffects([{ id: "greed", upgraded: true }]).coinMultiplier).toBe(2);
+    expect(computeEffects([{ id: "noTip", upgraded: true }]).carryOverShare).toBe(0.25);
   });
 
   it("cards that clash are never offered together", () => {
@@ -405,7 +523,13 @@ describe("BABEL floor score", () => {
       { id: "pocket", upgraded: true },
       { id: "harvest", upgraded: false },
     ]);
-    const r = { timeLeft: 45, wordsFound: 9, wordsBeyondGoal: 3, perfect: true, longWordsFound: 2 };
+    const r = {
+      timeLeft: 45,
+      wordsFound: 9,
+      wordsBeyondGoal: 3,
+      perfect: true,
+      longWordsFound: 2,
+    };
     const parts = floorCoinsParts(r, e);
     expect(parts).toMatchObject({
       climb: 1,
@@ -432,10 +556,10 @@ describe("elite floors: a part of the boss's power", () => {
         expect(a.shuffleEveryMs!).toBeGreaterThan(b.shuffleEveryMs!);
         expect(b.shuffleEveryMs!).toBeGreaterThan(first.shuffleEveryMs);
       }
-      if (first.thiefEveryMs) {
-        expect(a.thiefEveryMs!).toBeGreaterThan(b.thiefEveryMs!);
-        expect(a.thiefColumns!).toBeLessThan(b.thiefColumns!);
-        expect(b.thiefColumns!).toBeLessThan(3);
+      if (first.stealEveryMs) {
+        expect(a.stealEveryMs!).toBeGreaterThan(b.stealEveryMs!);
+        expect(b.stealEveryMs!).toBeGreaterThan(first.stealEveryMs);
+        expect(b.stealCount!).toBeLessThanOrEqual(first.stealCount!);
       }
       if (first.hideWordLengths) {
         expect(a.fogColumns!).toBeLessThan(b.fogColumns!);

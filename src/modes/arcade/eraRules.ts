@@ -1,18 +1,17 @@
 /**
- * INFINITO arcade: every era brings a rule for the player and one against
- * (the warm-up, era 1, only one for). They last their era and touch what
- * the challenges don't: the clock, the LEXIO bar, the combo, the hint
- * letters, the streak and the goal.
+ * INFINITO arcade: every era brings rules for the player and against (the
+ * warm-up, era 1, only one for). They last their era and touch what the
+ * challenges don't: the clock, the LEXIO bar, the combo, the hint letters,
+ * the streak and the goal. Alone and in rooms, the same.
  *
- * Eras 1–5 bring the same pair every game; rooms have their own, because
- * the LEXIO bar, the combo, the X tile and the hint letters only exist
- * alone. The infinite era draws its rules every era (one for and two
- * against, era 5 too; then two for and two against, three from era 8,
- * four from era 12; from era 10 no seconds are won): never what the era before had, never two that cancel each
- * other out. The draw comes from a seed (the game's, or the room's code),
- * so every screen of a room gets the same rules without sending them.
+ * Eras 1–10 bring the same rules every game (FIXED_ERA_RULES), more of them
+ * as they go; CRISTAL first comes in era 10. From era 11 they are drawn
+ * every era (two for; three against, four from era 12; no seconds won from
+ * era 10): never what the era before had, never two that cancel each other
+ * out. The draw comes from a seed (the game's, or the room's code), so
+ * every screen of a room gets the same rules without sending them.
  */
-import { LAST_NAMED_ERA, SECONDS_PER_ROUND, THRESHOLD_EXTRA, isInfiniteEra } from "./eras";
+import { SECONDS_PER_ROUND, THRESHOLD_EXTRA, isInfiniteEra } from "./eras";
 import { AUTO_HINT_MS, COMBO_WINDOW_MS, MAX_AUTO_HINTS, MAX_FILLS } from "./lexio";
 
 export type EraRuleKind = "good" | "bad";
@@ -130,8 +129,6 @@ export const LONG_WORD_LEN = 7;
 
 interface EraRuleDef {
   kind: EraRuleKind;
-  /** Only alone (rooms have no LEXIO bar, combo, X tile nor hint letters) */
-  soloOnly?: boolean;
   apply: (e: EraEffects) => EraEffects;
 }
 
@@ -139,27 +136,27 @@ export const ERA_RULES: Record<EraRuleId, EraRuleDef> = {
   // ── For ──
   quickHints: {
     kind: "good",
-    soloOnly: true,
+   
     apply: (e) => ({ ...e, startHints: 4, autoHintMs: 10000, maxAutoHints: 5 }),
   },
-  longCombo: { kind: "good", soloOnly: true, apply: (e) => ({ ...e, comboWindowMs: 8000 }) },
-  goldTile: { kind: "good", soloOnly: true, apply: (e) => ({ ...e, xDouble: true }) },
+  longCombo: { kind: "good", apply: (e) => ({ ...e, comboWindowMs: 8000 }) },
+  goldTile: { kind: "good", apply: (e) => ({ ...e, xDouble: true }) },
   lowAim: { kind: "good", apply: (e) => ({ ...e, goalDelta: e.goalDelta - 5 }) },
   safetyNet: { kind: "good", apply: (e) => ({ ...e, safetyNet: true }) },
-  secondFill: { kind: "good", soloOnly: true, apply: (e) => ({ ...e, maxFills: e.maxFills + 1 }) },
-  longLexio: { kind: "good", soloOnly: true, apply: (e) => ({ ...e, lexioMsFactor: 2 }) },
+  secondFill: { kind: "good", apply: (e) => ({ ...e, maxFills: e.maxFills + 1 }) },
+  longLexio: { kind: "good", apply: (e) => ({ ...e, lexioMsFactor: 2 }) },
   perfectBonus: { kind: "good", apply: (e) => ({ ...e, perfectGain: 3 }) },
-  spyglass: { kind: "good", soloOnly: true, apply: (e) => ({ ...e, spyglass: true }) },
-  longWords: { kind: "good", soloOnly: true, apply: (e) => ({ ...e, longWordSeconds: 2 }) },
+  spyglass: { kind: "good", apply: (e) => ({ ...e, spyglass: true }) },
+  longWords: { kind: "good", apply: (e) => ({ ...e, longWordSeconds: 2 }) },
   spareTime: { kind: "good", apply: (e) => ({ ...e, extraSeconds: e.extraSeconds + 8 }) },
   tailwind: { kind: "good", apply: (e) => ({ ...e, rachaStepFactor: 2 }) },
   // ── Against ──
-  noHints: { kind: "bad", soloOnly: true, apply: (e) => ({ ...e, maxAutoHints: 0 }) },
-  heavyBar: { kind: "bad", soloOnly: true, apply: (e) => ({ ...e, barFactor: 1.5 }) },
+  noHints: { kind: "bad", apply: (e) => ({ ...e, maxAutoHints: 0 }) },
+  heavyBar: { kind: "bad", apply: (e) => ({ ...e, barFactor: 1.5 }) },
   frozenRacha: { kind: "bad", apply: (e) => ({ ...e, rachaFrozen: true }) },
   greedyClock: { kind: "bad", apply: (e) => ({ ...e, roundLoss: e.roundLoss + 1 }) },
-  glass: { kind: "bad", soloOnly: true, apply: (e) => ({ ...e, wrongWordSeconds: 1 }) },
-  shortCombo: { kind: "bad", soloOnly: true, apply: (e) => ({ ...e, comboWindowMs: 3000 }) },
+  glass: { kind: "bad", apply: (e) => ({ ...e, wrongWordSeconds: 1 }) },
+  shortCombo: { kind: "bad", apply: (e) => ({ ...e, comboWindowMs: 3000 }) },
   nervousShuffle: { kind: "bad", apply: (e) => ({ ...e, shuffleMs: 5000 }) },
   stubborn: { kind: "bad", apply: (e) => ({ ...e, noReveal: true }) },
   highThreshold: { kind: "bad", apply: (e) => ({ ...e, thresholdExtra: 12 }) },
@@ -183,29 +180,27 @@ export interface EraRules {
 
 const pair = (good: EraRuleId, bad?: EraRuleId): EraRules => ({ good: [good], bad: bad ? [bad] : [] });
 
-/** Eras 1–5, every game. The hints stay through era 3 (era 1 quicker);
- *  era 4 is the first without them (losing them in era 2 was too big a
- *  step after the warm-up) */
-export const NAMED_ERA_RULES: EraRules[] = [
+/** Eras 1–10, every game (alone and in rooms). The hints stay through era
+ *  3 (era 1 quicker); era 4 is the first without them. Every rule has come
+ *  once by era 10, which brings CRISTAL and no rule that gives seconds */
+export const FIXED_ERA_RULES: EraRules[] = [
   pair("quickHints"),
   pair("longCombo", "nervousShuffle"),
   pair("goldTile", "heavyBar"),
   pair("lowAim", "noHints"),
   { good: ["safetyNet"], bad: ["greedyClock", "stubborn"] },
+  { good: ["secondFill", "spyglass"], bad: ["highThreshold", "noTip"] },
+  { good: ["longLexio", "perfectBonus"], bad: ["shortCombo", "frozenRacha"] },
+  { good: ["tailwind", "longWords"], bad: ["nervousShuffle", "heavyBar", "greedyClock"] },
+  { good: ["spareTime", "goldTile"], bad: ["stubborn", "noHints", "highThreshold"] },
+  { good: ["lowAim", "safetyNet"], bad: ["glass", "greedyClock", "nervousShuffle"] },
 ];
+/** The last era with fixed rules; then they are drawn */
+export const LAST_FIXED_ERA = FIXED_ERA_RULES.length;
+/** CRISTAL never comes before this era */
+export const GLASS_FROM = 10;
 
-/** Eras 1–5 in rooms (nothing that only works alone) */
-export const NAMED_ERA_RULES_ROOM: EraRules[] = [
-  pair("spareTime"),
-  pair("perfectBonus", "noTip"),
-  pair("tailwind", "nervousShuffle"),
-  pair("lowAim", "frozenRacha"),
-  { good: ["safetyNet"], bad: ["greedyClock", "stubborn"] },
-];
-
-/** The infinite era: one for and two against; from this era on, two for
- *  and three against */
-export const TWO_AGAINST_FROM = 9;
+/** How many rules a drawn era brings */
 export const rulesCount = (era: number) =>
   era >= 12 ? { good: 2, bad: 4 } : era >= 8 ? { good: 2, bad: 3 } : { good: 2, bad: 2 };
 /** From this era on no seconds are won (and the rules that give them don't come) */
@@ -245,9 +240,14 @@ const mulberry32 = (seed: number) => {
 const clash = (a: EraRuleId, b: EraRuleId) =>
   CONFLICTS.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
 
-/** The rules that can come (rooms: not those that only work alone) */
-export const ruleOptions = (kind: EraRuleKind, room: boolean) =>
-  ALL_ERA_RULES.filter((id) => ERA_RULES[id].kind === kind && !(room && ERA_RULES[id].soloOnly));
+/** The rules of a kind that can come in an era */
+export const ruleOptions = (kind: EraRuleKind, era: number) =>
+  ALL_ERA_RULES.filter(
+    (id) =>
+      ERA_RULES[id].kind === kind &&
+      !(era < GLASS_FROM && id === "glass") &&
+      !(era >= NO_GAIN_FROM && GAIN_RULES.includes(id)),
+  );
 
 /** An infinite era's draw: not what the era before had, nothing that clashes */
 function drawEra(era: number, key: RulesKey, before: EraRules): EraRules {
@@ -257,11 +257,8 @@ function drawEra(era: number, key: RulesKey, before: EraRules): EraRules {
   const take = (kind: EraRuleKind, n: number) => {
     const out: EraRuleId[] = [];
     for (let i = 0; i < n; i++) {
-      const fit = ruleOptions(kind, key.room).filter(
-        (id) =>
-          !picked.includes(id) &&
-          !picked.some((p) => clash(p, id)) &&
-          !(era >= NO_GAIN_FROM && GAIN_RULES.includes(id)),
+      const fit = ruleOptions(kind, era).filter(
+        (id) => !picked.includes(id) && !picked.some((p) => clash(p, id)),
       );
       const fresh = fit.filter((id) => !last.includes(id));
       const from = fresh.length > 0 ? fresh : fit;
@@ -283,11 +280,11 @@ const drawn = new Map<string, EraRules>();
 /** The rules an era brings */
 export function eraRulesFor(era: number, key: RulesKey): EraRules {
   const e = Math.max(1, Math.floor(era));
-  if (e <= LAST_NAMED_ERA) return (key.room ? NAMED_ERA_RULES_ROOM : NAMED_ERA_RULES)[e - 1];
+  if (e <= LAST_FIXED_ERA) return FIXED_ERA_RULES[e - 1];
   const id = (n: number) => `${key.seed}|${key.room ? 1 : 0}|${n}`;
   // Each era looks at the one before: drawn in order (and kept)
-  let before = (key.room ? NAMED_ERA_RULES_ROOM : NAMED_ERA_RULES)[LAST_NAMED_ERA - 1];
-  for (let n = LAST_NAMED_ERA + 1; n <= e; n++) {
+  let before = FIXED_ERA_RULES[LAST_FIXED_ERA - 1];
+  for (let n = LAST_FIXED_ERA + 1; n <= e; n++) {
     let rules = drawn.get(id(n));
     if (!rules) {
       rules = drawEra(n, key, before);

@@ -2,6 +2,8 @@
  * INFINITO arcade: the run of the current game (points, streak, lives),
  * what the last round gave (the lobby shows it) and the seconds the round
  * being played has won or lost (LARGUITAS, CRISTAL). Not persisted.
+ * Rooms: the host's is the real one; the phones keep a copy (see
+ * modes/arcade/room), with the round's LEXIO bar as the host has it (live).
  */
 import { create } from "zustand";
 import {
@@ -11,14 +13,36 @@ import {
   type RoundOutcome,
   type RoundResultInput,
 } from "../modes/arcade/run";
+import type { Hint } from "../modes/arcade/lexio";
+
+/** Rooms: the round's LEXIO bar, MODO LEXIO and hints, as the host has them */
+export interface ArcadeLive {
+  round_id: number;
+  fill: number;
+  combo: number;
+  /** MODO LEXIO running (until: this device's clock) */
+  mode: { multiplier: number; until: number; super?: boolean } | null;
+  superFill: number;
+  hints: Hint[];
+  lexioWords: Record<string, number>;
+  clockFx: { id: number; seconds: number } | null;
+  /** Seconds the round has won or lost (LARGUITAS, CRISTAL) */
+  bonus: number;
+}
 
 interface ArcadeState {
   run: ArcadeRun;
   last: RoundOutcome | null;
+  /** Goes up with every round settled (a new `last`) */
+  lastId: number;
   /** When the game started (duration of the saved score) */
   startedAt: number;
   /** Seconds the round being played has won (or lost) on its clock */
   roundBonus: number;
+  /** Rooms: the round's bar as the host has it */
+  live: ArcadeLive | null;
+  /** Rooms, the phones: letters of the next board (the host's word) */
+  roomLetters: number | null;
   addRoundSeconds: (n: number) => void;
   reset: () => void;
   settle: (r: RoundResultInput) => RoundOutcome;
@@ -27,14 +51,18 @@ interface ArcadeState {
 const useArcadeStore = create<ArcadeState>((set, get) => ({
   run: newRun(),
   last: null,
+  lastId: 0,
   startedAt: Date.now(),
   roundBonus: 0,
+  live: null,
+  roomLetters: null,
   addRoundSeconds: (n) => set({ roundBonus: get().roundBonus + n }),
-  reset: () => set({ run: newRun(), last: null, startedAt: Date.now(), roundBonus: 0 }),
+  reset: () =>
+    set({ run: newRun(), last: null, lastId: 0, startedAt: Date.now(), roundBonus: 0, live: null, roomLetters: null }),
   settle: (r) => {
     const { run, outcome } = settleRound(get().run, r);
     // The next round's clock starts clean
-    set({ run, last: outcome, roundBonus: 0 });
+    set({ run, last: outcome, lastId: get().lastId + 1, roundBonus: 0 });
     return outcome;
   },
 }));

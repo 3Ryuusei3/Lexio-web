@@ -81,24 +81,18 @@ export const floorSpec = (floor: number, difficulty: Difficulty): FloorSpec => {
   };
 };
 
-/** Alone the goal is this much lower (a room finds words with several
- *  people: alone, 0 of 22 runs were won; in rooms, 3 of 7) */
-export const SOLO_OBJECTIVE_HELP = 3;
-
-/** Goal % with the cards (never below 25 % nor above 85 %) */
+/** Goal % with the cards and how many play (../groupGoal: alone 5 lower,
+ *  three or more higher); never below 25 % nor above 85 % */
 export const floorObjective = (
   floor: number,
   difficulty: Difficulty,
   e: BabelEffects,
-  solo = false,
+  groupDelta = 0,
 ): number => {
   const spec = floorSpec(floor, difficulty);
   // The boss's life isn't moved by the goal cards
   if (floor >= BOSS_FLOOR) return spec.objective;
-  return Math.min(
-    85,
-    Math.max(25, spec.objective + e.objectiveDelta - (solo ? SOLO_OBJECTIVE_HELP : 0)),
-  );
+  return Math.min(85, Math.max(25, spec.objective + e.objectiveDelta + groupDelta));
 };
 
 /** Most points a floor's goal asks for (before the cards' boost): the goal
@@ -145,7 +139,34 @@ export const floorBoard = (
       baseMustBeEasy: floor <= 2,
     },
     minEasyShare: floor <= 2 ? 0.7 : null,
+    ...(e.boardLetter ? { repeatLetter: e.boardLetter.toLowerCase() } : {}),
+    ...(e.boardWord ? { forcedWord: e.boardWord } : {}),
   };
+};
+
+/** Marea: what its floors take off the goal (%; negative; the goal never
+ *  goes under 25 %, see floorObjective) */
+export const tideDelta = (e: BabelEffects, floors: number) => -e.tidePct * floors;
+
+/** Is there a shop after this floor (Purista: none; with Tijeras only the
+ *  first one) */
+export const shopAfter = (floor: number, e: BabelEffects) =>
+  SHOP_AFTER_FLOORS.includes(floor) &&
+  !e.noShop &&
+  !(e.noLateShop && floor === SHOP_AFTER_FLOORS[SHOP_AFTER_FLOORS.length - 1]);
+
+/** Destino: the two challenges offered for this floor (none fit: []) */
+export const fateOptions = (
+  floor: number,
+  e: BabelEffects,
+  rand: () => number = Math.random,
+): MechanicKey[] => {
+  const pool = poolFor(floor).filter(
+    (m) => !e.removeMechanics.includes(m) && !e.forceMechanics.includes(m),
+  );
+  const out: MechanicKey[] = [];
+  while (out.length < 2 && pool.length) out.push(pool.splice(Math.floor(rand() * pool.length), 1)[0]);
+  return out.length === 2 ? out : [];
 };
 
 /** Challenges that can show up on each floor (more as the tower grows) */
@@ -190,12 +211,16 @@ export const drawFloorMechanics = (
   const spec = floorSpec(floor, difficulty);
   const [min, max] = spec.challenges;
   let count = min + Math.floor(rand() * (max - min + 1));
-  const pool = poolFor(floor).filter((m) => !e.removeMechanics.includes(m));
+  // Destino: the one turned down never comes; the chosen one always does
+  const fate = e.fatePick as MechanicKey;
+  const pool = poolFor(floor).filter(
+    (m) => !e.removeMechanics.includes(m) && m !== e.fateReject && m !== fate,
+  );
   // Shield: one challenge less · Vértigo (negative): one more, never on the
   // boss's floor
   if (e.shield > 0) count = Math.max(0, count - e.shield);
   else if (e.shield < 0 && floor < BOSS_FLOOR) count = Math.min(3, count - e.shield);
-  const picked: MechanicKey[] = [];
+  const picked: MechanicKey[] = fate ? [fate] : [];
   const left = [...pool];
   while (picked.length < count && left.length > 0) {
     const i = Math.floor(rand() * left.length);

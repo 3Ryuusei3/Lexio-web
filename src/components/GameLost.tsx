@@ -15,6 +15,7 @@ import { useRoomRealtimeStore } from "../realtime/roomRealtime";
 import GameSound from "../atoms/GameSound";
 import FullscreenButton from "../atoms/FullscreenButton";
 import DifficultyTag from "../atoms/DifficultyTag";
+import type Difficulty from "../types/Difficulty";
 import WordListDisplay from "../atoms/WordListDisplay";
 import StatBox from "../atoms/StatBox";
 import WordFeedbackModal from "../atoms/WordFeedbackModal";
@@ -140,6 +141,7 @@ export default function GameLost() {
   const namedLastWords = useLastWordsWithNames(lastLevelWords, isMulti);
   useRequestSummary(isPlayer && !playerSummary);
   const groupName = useGroupName();
+  const rtRoomName = useRoomRealtimeStore((s) => s.room?.name ?? null);
 
   // Hook para resetear el estado del juego
   const resetGameState = () => {
@@ -435,15 +437,28 @@ export default function GameLost() {
     </div>
   );
 
-  // INFINITO arcade (alone): its own end screen, like BABEL's
-  if (rankingMode === "arcade" && !isMulti) {
+  // INFINITO arcade: its own end screen, like BABEL's (rooms too: the
+  // host's run on every device)
+  if (rankingMode === "arcade") {
     return (
       <ArcadeLost
-        ranking={ranking}
-        placementNote={placementNote}
+        ranking={
+          isMulti ? (
+            <ArcadeRoomRanking
+              difficulty={gameDifficulty}
+              ownGame={{ name: rtRoomName || playerName, score: totalPoints, level }}
+            />
+          ) : (
+            ranking
+          )
+        }
+        placementNote={isMulti ? null : placementNote}
         words={namedLastWords}
         onPlayAgain={handlePlayAgain}
         onExit={handleExit}
+        waiting={isPlayer}
+        playAgainBusy={isMulti && isCreatingRoom}
+        myName={isMulti ? playerName : undefined}
       />
     );
   }
@@ -566,6 +581,36 @@ export default function GameLost() {
       </div>
       {/* Mobile: outside the panel, stuck to the bottom of the screen */}
       {isMobileUa && actions}
+    </>
+  );
+}
+
+/** INFINITO in a room, the end: the room's players and the global top
+ *  (where the group's game landed) */
+function ArcadeRoomRanking({
+  difficulty,
+  ownGame,
+}: {
+  difficulty: Difficulty;
+  ownGame: { name: string; score: number; level: number };
+}) {
+  const { t } = useTranslation();
+  const [tab, setTab] = useState<"room" | "top">("room");
+  return (
+    <>
+      <SegmentedTabs
+        tabs={[
+          { key: "room", label: t("common.ranking") },
+          { key: "top", label: t("common.globalTop") },
+        ]}
+        active={tab}
+        onChange={setTab}
+      />
+      {tab === "room" ? (
+        <RoomRankingPanel />
+      ) : (
+        <TopScores hasTooltip mode="arcade" difficulty={difficulty} ownGame={ownGame} />
+      )}
     </>
   );
 }

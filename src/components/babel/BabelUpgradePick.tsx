@@ -1,25 +1,22 @@
 import { useTranslation } from "react-i18next";
 
-import BabelCard, { formatMultiplier } from "../../atoms/BabelCard";
+import BabelCard from "../../atoms/BabelCard";
 import useMobileLayout from "../../hooks/useMobileLayout";
 import useBabelStore from "../../store/useBabelStore";
-import { CARD_BY_ID, cardMultiplier, canUpgrade } from "../../modes/babel/cards";
+import { CARD_BY_ID, canUpgrade } from "../../modes/babel/cards";
 
-/** What improving a card does, in words: an advantage's better effect, or a
- *  pact's bigger multiplier (same punishment) */
+/** What improving a card does, in words: an advantage's better effect, or
+ *  the perk a pact gains (same punishment and multiplier) */
 export function useUpgradeText() {
   const { t } = useTranslation();
   return (cardId: string) => {
     const card = CARD_BY_ID[cardId];
     if (!card) return { before: "", after: "" };
+    // A pact: same punishment and multiplier, and a perk
     if (card.kind === "pact") {
       return {
-        before: t("babel.multiplier", {
-          x: formatMultiplier(cardMultiplier({ id: cardId, upgraded: false })),
-        }),
-        after: t("babel.upgrade.pactAfter", {
-          x: formatMultiplier(cardMultiplier({ id: cardId, upgraded: true })),
-        }),
+        before: t(`babel.cards.${cardId}.desc`),
+        after: t(`babel.cards.${cardId}.perk`),
       };
     }
     return {

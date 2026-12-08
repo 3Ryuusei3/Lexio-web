@@ -6,7 +6,7 @@
  * instead of the antesala; a life spent, or the era's RED, shows its own
  * screen. The lobby (GameLobby) keeps preparing the next round meanwhile.
  */
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import BabelPanel from "../../atoms/BabelPanel";
@@ -19,6 +19,7 @@ import BabelPanelActions from "../babel/BabelPanelActions";
 import useArcadeStore from "../../store/useArcadeStore";
 import useGameStore from "../../store/useGameStore";
 import useMobileLayout from "../../hooks/useMobileLayout";
+import useLastWordsWithNames from "../../hooks/useLastWordsWithNames";
 import { sfx } from "../../utils/sfx";
 import useTallySound, { afterFanfare } from "../../hooks/useTallySound";
 import { ERA_END_SECONDS, eraOf, isInfiniteEra, isThreshold } from "../../modes/arcade/eras";
@@ -50,9 +51,45 @@ interface Props {
   /** Starts the next round (the lobby's button) */
   onAdvance: () => void;
   canAdvance: boolean;
+  /** A room's phone: the host starts the next round */
+  waiting?: boolean;
 }
 
-export default function ArcadeBetween({ onAdvance, canAdvance }: Props) {
+/** A room's phone: instead of starting the level, it waits for the host */
+const WaitingContext = createContext(false);
+
+export function WaitingForHost() {
+  const { t } = useTranslation();
+  return (
+    <div className="score__container--box dark arcade-waiting">
+      <p className="txt-center">{t("game.waitingForHost")}</p>
+    </div>
+  );
+}
+
+/** The last round's words (rooms: with who found each one) */
+function useLastWords() {
+  const lastLevelWords = useGameStore((s) => s.lastLevelWords);
+  const isMulti = useGameStore((s) => s.players) === "multi";
+  return useLastWordsWithNames(lastLevelWords, isMulti);
+}
+
+/** Rooms: my words marked in the list */
+function useMyName() {
+  const isMulti = useGameStore((s) => s.players) === "multi";
+  const name = useGameStore((s) => s.playerName);
+  return isMulti ? name : undefined;
+}
+
+export default function ArcadeBetween({ onAdvance, canAdvance, waiting = false }: Props) {
+  return (
+    <WaitingContext.Provider value={waiting}>
+      <ArcadeSteps onAdvance={onAdvance} canAdvance={canAdvance} />
+    </WaitingContext.Provider>
+  );
+}
+
+function ArcadeSteps({ onAdvance, canAdvance }: Props) {
   const last = useArcadeStore((s) => s.last);
   const [step, setStep] = useState<Step>(last?.repeat ? "life" : "score");
   if (!last) return null;
@@ -119,6 +156,7 @@ function StartButton({
   onBack?: () => void;
 }) {
   const { t } = useTranslation();
+  const waiting = useContext(WaitingContext);
   return (
     <div className="arcade-actions">
       {onBack && (
@@ -128,15 +166,19 @@ function StartButton({
         </svg>
       </button>
       )}
-      <button
-        type="button"
-        className={`btn babel-climb-btn ${canAdvance ? "" : "button-disabled"}`}
-        disabled={!canAdvance}
-        onClick={onAdvance}
-        autoFocus
-      >
-        ▲ {label}
-      </button>
+      {waiting ? (
+        <WaitingForHost />
+      ) : (
+        <button
+          type="button"
+          className={`btn babel-climb-btn ${canAdvance ? "" : "button-disabled"}`}
+          disabled={!canAdvance}
+          onClick={onAdvance}
+          autoFocus
+        >
+          ▲ {label}
+        </button>
+      )}
     </div>
   );
 }
@@ -338,7 +380,8 @@ function ArcadeSummary({
   const { t } = useTranslation();
   const isMobile = useMobileLayout();
   const level = useGameStore((s) => s.level);
-  const lastLevelWords = useGameStore((s) => s.lastLevelWords);
+  const lastLevelWords = useLastWords();
+  const myName = useMyName();
   // Phones: two antesalas, what was played and then the next level
   const [tab, setTab] = useState<"summary" | "next">("summary");
   const action =
@@ -377,7 +420,7 @@ function ArcadeSummary({
           <ArcadeStats points={last.gained} />
           <div className="babel-v4-panels babel-v4-panels--floor arcade-panels">
             <div className="babel-v4-words">
-              <WordListDisplay lastLevelWords={lastLevelWords} columns={3} />
+              <WordListDisplay lastLevelWords={lastLevelWords} columns={3} playerName={myName} />
             </div>
           </div>
         </>
@@ -390,7 +433,7 @@ function ArcadeSummary({
             <ArcadeStats points={last.gained} />
             <div className="babel-v4-panels babel-v4-panels--floor arcade-panels arcade-panels--two">
               <div className="babel-v4-words">
-                <WordListDisplay lastLevelWords={lastLevelWords} columns={3} />
+                <WordListDisplay lastLevelWords={lastLevelWords} columns={3} playerName={myName} />
               </div>
               <ArcadeNextPanel />
             </div>
@@ -575,7 +618,8 @@ function ArcadeEraEnd({
         onBack={isMobile ? () => setTab("era") : onBack}
       />
     );
-  const lastLevelWords = useGameStore((s) => s.lastLevelWords);
+  const lastLevelWords = useLastWords();
+  const myName = useMyName();
   const sideNext = (
     <>
       <ArcadeEraRulesPanel era={next} />
@@ -599,7 +643,7 @@ function ArcadeEraEnd({
           <ArcadeStats points={eraTotal} pointsLabel={t("arcade.statEraPoints")} />
           <div className="babel-v4-panels babel-v4-panels--floor arcade-panels">
             <div className="babel-v4-words">
-              <WordListDisplay lastLevelWords={lastLevelWords} columns={3} />
+              <WordListDisplay lastLevelWords={lastLevelWords} columns={3} playerName={myName} />
             </div>
           </div>
         </>
@@ -612,7 +656,7 @@ function ArcadeEraEnd({
             <ArcadeStats points={eraTotal} pointsLabel={t("arcade.statEraPoints")} />
             <div className="babel-v4-panels babel-v4-panels--floor arcade-panels arcade-panels--two">
               <div className="babel-v4-words">
-                <WordListDisplay lastLevelWords={lastLevelWords} columns={3} />
+                <WordListDisplay lastLevelWords={lastLevelWords} columns={3} playerName={myName} />
               </div>
               <ArcadeNextPanel />
             </div>
@@ -665,10 +709,15 @@ function ArcadeLifeUsed({
   const { t } = useTranslation();
   const lastLevelWords = useGameStore((s) => s.lastLevelWords);
   const lives = useArcadeStore((s) => s.run.lives);
+  const waiting = useContext(WaitingContext);
   const missed = lastLevelWords.filter((w) => !w.guessed);
   // RED: no life spent, the streak stays
   const net = last.netUsed;
-  const action = (
+  const action = waiting ? (
+    <div className="arcade-actions">
+      <WaitingForHost />
+    </div>
+  ) : (
     <div className="arcade-actions">
       <button
         type="button"

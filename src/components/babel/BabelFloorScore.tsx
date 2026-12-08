@@ -134,6 +134,14 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
       card: "harvest",
       coins: parts.longWords,
     });
+    add({ key: "hurry", kind: "row", label: name("hurry"), card: "hurry", coins: parts.fast });
+    add({
+      key: "brokenClock",
+      kind: "row",
+      label: name("brokenClock"),
+      card: "brokenClock",
+      coins: parts.steady,
+    });
     if (result.bet) {
       add({
         key: "bet",

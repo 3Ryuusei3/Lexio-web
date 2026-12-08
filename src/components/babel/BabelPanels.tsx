@@ -16,12 +16,14 @@ import {
 import { BabelMini } from "../../atoms/BabelCard";
 import { BabelCardsModal, Coin, HeartIcon } from "../../atoms/BabelFloorBar";
 import useBabelStore from "../../store/useBabelStore";
+import { groupGoalDelta, useGroupSize } from "../../modes/groupGoal";
 import useGameStore from "../../store/useGameStore";
 import useMobileLayout from "../../hooks/useMobileLayout";
 import {
   bonusAmount,
   CARD_BY_ID,
   computeEffects,
+  floorEffects,
   isBonusCard,
   listedCards,
   unspent,
@@ -30,7 +32,8 @@ import BabelGlyph from "../../atoms/BabelGlyph";
 import {
   BOSS_FLOOR,
   EVENT_AFTER_FLOORS,
-  SHOP_AFTER_FLOORS,
+  shopAfter,
+  tideDelta,
   floorBoard,
   floorObjective,
   floorSpec,
@@ -54,7 +57,10 @@ export function BabelCardsPanel({
   const { t } = useTranslation();
   // The bonuses (elite floors) last, in their own colour
   const all = useBabelStore((s) => s.cards);
-  const cards = [...listedCards(all), ...all.filter((c) => isBonusCard(c.id))];
+  const cards = [
+    ...listedCards(all),
+    ...all.filter((c) => isBonusCard(c.id) || CARD_BY_ID[c.id]?.kind === "relic"),
+  ];
   const isNew = (id: string) => id === newCardId || newCardIds.includes(id);
   const [open, setOpen] = useState(false);
   return (
@@ -121,6 +127,9 @@ export function BabelCardsPanel({
                             : `babel.cards.${c.id}.desc`,
                         { defaultValue: t(`babel.cards.${c.id}.desc`) },
                       )}
+                      {c.upgraded && CARD_BY_ID[c.id]?.kind === "pact" && (
+                        <> · {t("babel.upgrade.perk")}: {t(`babel.cards.${c.id}.perk`)}</>
+                      )}
                     </small>
                   </span>
                 </li>
@@ -150,25 +159,29 @@ export function BabelCardsPanel({
 function useNextCells(floor: number, elite: boolean, short = false) {
   const { t } = useTranslation();
   const cards = useBabelStore((s) => s.cards);
+  // (the goal: how many play)
+  const groupSize = useGroupSize();
   const extraTime = useBabelStore((s) => s.extraTime);
   const carriedSeconds = useBabelStore((s) => s.carriedSeconds);
   const gameDifficulty = useGameStore((s) => s.gameDifficulty);
   // Desktop has room for "PRÓXIMO OBJETIVO"; phones keep "OBJETIVO"
   const long = !useMobileLayout() && !short;
   const label = (key: string) => t(`babel.next.${key}${long ? "Long" : ""}`);
-  const e = computeEffects(cards);
+  // (Tijeras: some pacts only on odd floors)
+  const e = floorEffects(computeEffects(cards), floor);
   const isBoss = floor >= BOSS_FLOOR;
   const spec = floorSpec(floor, gameDifficulty);
   const { minLen = 0, maxLen = 0 } = floorBoard(floor, e).strict ?? {};
   // Paraguas: the next floor without challenges (the pacts' stay)
   const umbrella = useBabelStore((s) => s.umbrellaPending);
   const [cMin, cMax] = spec.challenges.map((n) =>
-    // (an elite has its boss's power instead of one challenge more)
-    umbrella ? 0 : Math.min(3, Math.max(0, n - e.shield)),
+    // (an elite has its boss's power instead of one challenge more ·
+    // Destino: the challenge chosen always comes)
+    umbrella ? 0 : Math.max(e.fatePick ? 1 : 0, Math.min(3, Math.max(0, n - e.shield))),
   );
   const forced = e.forceMechanics.length;
   const after =
-    SHOP_AFTER_FLOORS.includes(floor) && !e.noShop
+    shopAfter(floor, e)
       ? t("babel.stats.thenShop")
       : EVENT_AFTER_FLOORS.includes(floor)
         ? t("babel.stats.thenEvent")
@@ -191,7 +204,12 @@ function useNextCells(floor: number, elite: boolean, short = false) {
           key: "goal",
           label: label("goal"),
           value: `${Math.round(
-            floorObjective(floor, gameDifficulty, e, !useBabelStore.getState().multi) *
+            floorObjective(
+              floor,
+              gameDifficulty,
+              e,
+              groupGoalDelta(groupSize) + tideDelta(e, useBabelStore.getState().tide),
+            ) *
               (elite ? ELITE_GOAL : 1),
           )} %`,
         },
@@ -219,6 +237,26 @@ function useNextCells(floor: number, elite: boolean, short = false) {
   ];
 
   return { cells, after, isBoss };
+}
+
+/** The next floor's numbers in one slim row (the strategy screen: they
+ *  help to choose, they aren't the screen) */
+export function BabelNextStrip({ floor }: { floor: number }) {
+  const { t } = useTranslation();
+  const { cells, isBoss } = useNextCells(floor, false, true);
+  return (
+    <dl className={`babel-next-strip ${isBoss ? "is-boss" : ""}`}>
+      <dt className="babel-next-strip__title">
+        {isBoss ? t("babel.stats.nextBoss") : t("babel.stats.next", { floor })}
+      </dt>
+      {cells.map((c) => (
+        <div key={c.key} className="babel-next-strip__cell">
+          <dt>{c.label}</dt>
+          <dd>{c.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
 }
 
 /** What comes next: letters, goal, time and challenges of the next floor */

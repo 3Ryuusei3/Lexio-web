@@ -23,6 +23,7 @@ import useBabelStore from "../store/useBabelStore";
 import { prepareBabelRoomRun, resetBabelRun } from "../modes/babel/controller";
 import { resetFiesta } from "../modes/fiesta/controller";
 import { arcadeRoundTime } from "../modes/arcade";
+import { resetArcadeRun } from "../store/useArcadeStore";
 import { FiestaRoomSettings } from "./fiesta/FiestaRoomOptions";
 import KickButton from "../atoms/KickButton";
 import { ModeOnboarding } from "../lazyScreens";
@@ -106,6 +107,8 @@ export default function GameRoom() {
       if (isBabel) prepareBabelRoomRun();
       // FIESTA: a fresh party (it starts after the countdown)
       if (isFiesta) resetFiesta();
+      // INFINITO: a fresh run (shared with the phones from the host)
+      if (gameMode === "arcade") resetArcadeRun();
       // INFINITO arcade: level 1's era can add seconds (RELOJ GENEROSO)
       const { gameTime, level } = useGameStore.getState();
       const duration = gameMode === "arcade" ? arcadeRoundTime(level, gameTime) : gameTime;

@@ -241,10 +241,11 @@ export type LightningPhase = "none" | "warn" | "blackout" | "letter";
  * reveal. Each one: its tiles flicker 1 s (a failing light), the word list
  * goes dark 2 s, then only that letter's cells 1 s more.
  */
-export function lightningSchedule(revealMs: number): number[] {
+export function lightningSchedule(revealMs: number, maxStrikes = 3): number[] {
   const from = LIGHTNING_FIRST_MS;
   const to = revealMs - LIGHTNING_MARGIN_MS;
-  let n = revealMs >= LIGHTNING_THREE_FROM_MS ? 3 : 2;
+  // (BABEL, Tormenta with Tijeras: two at most)
+  let n = Math.min(maxStrikes, revealMs >= LIGHTNING_THREE_FROM_MS ? 3 : 2);
   while (n > 0 && (to - from) / n < LIGHTNING_CYCLE_MS) n--;
   if (n === 0) return [];
   const slot = (to - from) / n;

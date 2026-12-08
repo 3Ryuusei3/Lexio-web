@@ -23,6 +23,11 @@ paths:
 - Reto diario: una sola ronda, palabra y retos fijados por el reto, ranking propio por número de reto.
 - Ideas aparcadas: rampa más suave al principio (objetivo 35 → 45 %, sin retos antes del nivel 8, máximo +2 niveles por ronda hasta el 10) y presión sin techo a partir del 30 (objetivo hasta 70 %, más tiempo quitado, retos dobles).
 
+## INFINITO (`arcade`, `src/modes/arcade/`)
+- Eras de 3 niveles; el 3.º es el umbral. Retos nuevos hasta el nivel 15; desde la era 6, «era infinita» (mezcla los retos).
+- Reglas de era (`eraRules.ts`), iguales en solitario y en sala: eras 1–10 fijas (`FIXED_ERA_RULES`), CRISTAL solo desde la era 10; desde la 11 se sortean (semilla de la partida o código de la sala), sin repetir la era anterior ni reglas que se anulen; desde la 10 no se ganan segundos.
+- Objetivo según cuántos juegan (`modes/groupGoal.ts`, también BABEL): solo −5, dos igual, tres +2, cuatro o más +5 (puntos de %). En sala se cuenta la lista de jugadores (y el anfitrión si juega), fija durante la ronda.
+
 ## Registro de modos (`src/modes/`)
 - `types.ts`: `GameModeDefinition` (startTime, `levelConfig(level, ctx)` → objetivo, revelado, probabilidad de cada reto, `BoardSpec`, barajado; `levelsToAdvance`, `secondsAfterRound`, `generatesMechanics`, `singleRound`, `endsOnGoal`, `ranking: rooms | daily | run_scores`, `modifiers`).
 - `infinite.ts`, `daily.ts`, `babel/`, `fiesta/`, `arcade/`; `index.ts`: `getMode`, `resolveMode`, `dbDifficulty`, `useActiveMode`, `useLevelConfig`, `SUPPORTED_MODES`.

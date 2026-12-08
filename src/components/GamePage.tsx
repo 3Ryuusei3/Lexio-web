@@ -21,6 +21,8 @@ import {
   prefetchScreens,
 } from "../lazyScreens";
 import useBabelRoom from "../modes/babel/useBabelRoom";
+import useArcadeRoom from "../modes/arcade/useArcadeRoom";
+import { useTrackGroupSize } from "../modes/groupGoal";
 import useFiestaRoom, { useIsFiestaRoom } from "../modes/fiesta/useFiestaRoom";
 import useBabelStore from "../store/useBabelStore";
 import useBabelReview from "../store/useBabelReview";
@@ -125,6 +127,10 @@ const GamePage = () => {
   useArcadeEraTone();
   // BABEL in a room: the shared run
   useBabelRoom();
+  // INFINITO in a room: the host's run on every device
+  useArcadeRoom();
+  // INFINITO and BABEL: the goal moves with how many play
+  useTrackGroupSize();
   // FIESTA rooms: the party replaces the game, the lobby and the end screens
   useFiestaRoom();
   const isFiestaRoom = useIsFiestaRoom();
@@ -424,6 +430,8 @@ const GamePage = () => {
           )}
           {/* Rooms: the chest / the hammer on every screen */}
           {isBabelRoom && <BabelRevealLayer />}
+          {/* Alone: only what a relic does (the shop shows its own) */}
+          {gameMode === "babel" && !isBabelRoom && <BabelRevealLayer relicOnly />}
         </Suspense>
       </div>
     </main>

@@ -35,6 +35,11 @@ export interface BoardSpec {
   };
   /** Share of the words to find from the Estándar list (null: any) */
   minEasyShare: number | null;
+  /** The board word has this letter (lower case) twice or more, when one
+   *  fits (BABEL, Forjador de palabras) */
+  repeatLetter?: string;
+  /** This board word, as it is (BABEL, Cartógrafo) */
+  forcedWord?: string;
 }
 
 export interface LevelConfig {

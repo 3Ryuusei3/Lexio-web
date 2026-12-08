@@ -19,8 +19,12 @@ export interface BossRules {
   blackoutForMs?: number;
   /** Letters shuffle every N ms */
   shuffleEveryMs?: number;
-  /** Every N ms a found word is covered again (must be found again) */
-  thiefEveryMs?: number;
+  /** El Ladrón: every N ms it takes tiles off the board for a while (the
+   *  words can still be written: you just don't see those letters) */
+  stealEveryMs?: number;
+  stealForMs?: number;
+  /** How many tiles it takes each time */
+  stealCount?: number;
   /** The list doesn't show how many letters each word has */
   hideWordLengths?: boolean;
   /** Wrong or repeated words heal it this % of its life */
@@ -28,8 +32,6 @@ export interface BossRules {
   // ── Only its elites use these (a taste of the boss on floors 4 and 8) ──
   /** The fog covers only the list's last N columns (the longest words) */
   fogColumns?: number;
-  /** The thief only takes words from the list's first N columns */
-  thiefColumns?: number;
   /** Only this share of the letters goes dark (at least 2) */
   blackoutShare?: number;
   /** Each wrong or repeated word raises the floor's goal this % */
@@ -70,9 +72,9 @@ export const BOSSES: BossDefinition[] = [
   {
     id: "thief",
     phases: [
-      { thiefEveryMs: 15000 },
-      { thiefEveryMs: 12000 },
-      { thiefEveryMs: 9000, hideWordLengths: true },
+      { stealEveryMs: 9000, stealForMs: 4000, stealCount: 1 },
+      { stealEveryMs: 8000, stealForMs: 4000, stealCount: 2 },
+      { stealEveryMs: 7000, stealForMs: 5000, stealCount: 3 },
     ],
   },
   {
@@ -106,8 +108,8 @@ export const ELITE_RULES: Record<BossId, [BossRules, BossRules]> = {
   ],
   whirl: [{ shuffleEveryMs: 6000 }, { shuffleEveryMs: 4000 }],
   thief: [
-    { thiefEveryMs: 20000, thiefColumns: 1 },
-    { thiefEveryMs: 15000, thiefColumns: 2 },
+    { stealEveryMs: 12000, stealForMs: 3000, stealCount: 1 },
+    { stealEveryMs: 10000, stealForMs: 4000, stealCount: 1 },
   ],
   fog: [
     { hideWordLengths: true, fogColumns: 1 },

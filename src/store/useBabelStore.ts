@@ -51,11 +51,18 @@ export type EventOption =
   | "tailwind"
   | "devilDeal";
 
-/** Room: a chest opened or a card improved in the shop or the event. Every
- *  screen shows its window when `n` changes (the captain's too) */
-export type BabelReveal =
+/** Room: a chest opened, a card improved in the shop or the event, or the
+ *  card the vote chose. Every screen shows its window when `n` changes (the
+ *  captain's too) */
+export type BabelReveal = (
   | { n: number; kind: "chest"; card: string | null }
-  | { n: number; kind: "upgrade"; card: string };
+  | { n: number; kind: "upgrade"; card: string; relic?: boolean }
+  | { n: number; kind: "pick"; card: string; votes: number; voters: number }
+  | { n: number; kind: "slots"; won: number; paid: number }
+) & {
+  /** The captain (or the host) closed it: it closes on every screen */
+  closed?: boolean;
+};
 
 /** One thing in the run's log */
 export interface BabelLogEntry {
@@ -140,6 +147,27 @@ export interface BabelRunState {
   elite: boolean;
   /** The elite floor was passed: the next card choice is rare / epic only */
   eliteReward: boolean;
+  /** The elite floor was passed: a relic is chosen before that card */
+  relicPending: boolean;
+  /** The strategy screen before the antesala is done (its choices made) */
+  planDone: boolean;
+  /** Llave maestra: one thing of the next shop is free */
+  freeItem: boolean;
+  /** Tótem: the next floor failed at 50 % of its goal counts as passed */
+  totem: boolean;
+  /** Marea: floors passed with 20 s left (15 improved), the whole run */
+  tide: number;
+  /** Diana: this floor's shining words (the host draws them) */
+  targetWords: string[] | null;
+  /** Strategy cards, the options of the next floor (drawn in the antesala):
+   *  Destino's two challenges, Forjador's three letters, Cartógrafo's two
+   *  boards (the host makes them: they need the dictionary) */
+  plan: {
+    floor: number;
+    fate?: string[];
+    letters?: string[];
+    maps?: { word: string; count: number }[];
+  } | null;
   /** This floor's special tiles (a letter each: every word with it gives
    *  double points, a coin or seconds); null: not drawn yet */
   specialTiles: { letter: string; kind: TileSpecial }[] | null;
@@ -158,6 +186,8 @@ export interface BabelRunState {
   wildcardPending: boolean;
   /** Paraguas: the next floor comes without challenges */
   umbrellaPending: boolean;
+  /** Before the boss or an elite floor: its screen (what it does) is up */
+  floorIntro: boolean;
   /** Last thing that happened, shown once (e.g. "+1 vida usada") */
   notice: string | null;
   finished: boolean;
@@ -197,7 +227,7 @@ export interface BabelRunState {
   totalPoints: number;
   /** Seconds added to every floor (event after floor 6) */
   extraTime: number;
-  /** Clock paused this floor (Congelar, Calma): its start moves this much */
+  /** Clock paused this floor (Congelar): its start moves this much */
   freezeShiftMs: number;
   /** While paused (local ms) the clock shows `frozenLeftMs` */
   frozenUntil: number;
@@ -244,12 +274,20 @@ export const INITIAL_RUN: BabelRunState = {
   pathVotes: {},
   elite: false,
   eliteReward: false,
+  relicPending: false,
+  planDone: false,
+  freeItem: false,
+  totem: false,
+  tide: 0,
+  targetWords: null,
+  plan: null,
   hotFloor: false,
   shopDiscount: false,
   log: [],
   ready: {},
   wildcardPending: false,
   umbrellaPending: false,
+  floorIntro: false,
   notice: null,
   finished: false,
   won: false,

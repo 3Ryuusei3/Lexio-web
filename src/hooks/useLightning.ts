@@ -17,9 +17,11 @@ export default function useLightning(
   startedAt: number,
   /** ms from the round's start until the letters show */
   revealMs: number,
+  /** Most strikes (BABEL, Tormenta with Tijeras: 2) */
+  maxStrikes = 3,
 ): LightningPhase {
   const [phase, setPhase] = useState<LightningPhase>("none");
-  const starts = useMemo(() => lightningSchedule(revealMs), [revealMs]);
+  const starts = useMemo(() => lightningSchedule(revealMs, maxStrikes), [revealMs, maxStrikes]);
   useEffect(() => {
     if (!enabled || starts.length === 0) {
       setPhase("none");

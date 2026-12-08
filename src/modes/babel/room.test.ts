@@ -46,7 +46,7 @@ import {
   setElitePath,
 } from "./controller";
 import { sendBabelAction } from "./room";
-import { BONUS_IDS, CARD_BY_ID, canUpgrade, computeEffects, isBonusCard } from "./cards";
+import { CARD_BY_ID, canUpgrade, computeEffects } from "./cards";
 import { BONUS_FLOOR_TIME, ELITE_TIME } from "./floors";
 import { floorsPassed } from "./economy";
 
@@ -126,6 +126,12 @@ describe("BABEL rooms", () => {
       kind: "upgrade",
       card: upgradable.id,
     });
+    // The host (or the captain) closes it: closed for every screen; an old
+    // one (another n) changes nothing
+    sendBabelAction({ type: "closeReveal", n: 1 });
+    expect(useBabelStore.getState().reveal?.closed).toBeUndefined();
+    sendBabelAction({ type: "closeReveal", n: 2 });
+    expect(useBabelStore.getState().reveal).toMatchObject({ n: 2, closed: true });
   });
 
   it("in the shop anyone votes what they would buy (null takes it back)", () => {
@@ -202,17 +208,112 @@ describe("BABEL rooms", () => {
     expect(useBabelStore.getState().echoPending).toBe(false);
   });
 
-  it("Eco doubles an elite floor's bonus (it comes twice, so four)", async () => {
-    const { addCard } = await import("./controller");
-    useBabelStore.setState({ cards: [], echoPending: false });
-    addCard("echo");
-    useBabelStore.setState({ elite: true });
-    completeFloor({ ...outcome, perfect: true });
-    const { cards, echoPending } = useBabelStore.getState();
-    const bonus = cards.find((c) => c.id.startsWith("bonus"));
-    expect(bonus?.power).toBe(4);
-    expect(cards.find((c) => c.id === "echo")).toMatchObject({ count: 1, spent: 1 });
-    expect(echoPending).toBe(false);
+  it("an elite floor won: everyone votes a relic, then the rare card", () => {
+    useBabelStore.setState({ elite: true, cards: [], coins: 0 });
+    completeFloor(outcome);
+    sendBabelAction({ type: "continue" });
+    sendBabelAction({ type: "continue" });
+    const relics = useBabelStore.getState().choice!;
+    expect(relics).toHaveLength(3);
+    expect(relics.every((id) => CARD_BY_ID[id].kind === "relic")).toBe(true);
+    // (nothing to improve: no forge)
+    expect(relics).not.toContain("relicForge");
+    const pick = relics.includes("relicGold") ? "relicGold" : relics[0];
+    useBabelStore.setState({ votes: { "2": pick } });
+    const before = useBabelStore.getState().coins;
+    useBabelStore.setState({ voteEndsAt: Date.now() - 1 });
+    sendBabelAction({ type: "closeVote" });
+    const run = useBabelStore.getState();
+    if (pick === "relicGold") expect(run.coins).toBe(before + 15);
+    // Then the elite's card: rare or epic, a new vote
+    expect(run.phase).toBe("choice");
+    expect(run.choice!.every((id) => CARD_BY_ID[id].kind !== "relic")).toBe(true);
+    expect(run.choice!.every((id) => CARD_BY_ID[id].rarity !== "common")).toBe(true);
+    expect(run.voteEndsAt).toBeGreaterThan(Date.now());
+  });
+
+  it("the crown stays in the hand and adds to the multiplier", () => {
+    useBabelStore.setState({ cards: [], phase: "choice", choice: ["relicCrown"] });
+    useBabelStore.setState({ votes: { "2": "relicCrown" }, voteEndsAt: Date.now() - 1 });
+    sendBabelAction({ type: "closeVote" });
+    const cards = useBabelStore.getState().cards;
+    expect(computeEffects(cards).scoreMultiplier).toBeCloseTo(1.25);
+  });
+
+  it("new relics: Corona de espinas stays, Cáliz, Reloj de bronce, Tótem", () => {
+    useBabelStore.setState({ cards: [], phase: "choice", choice: ["relicThorns"] });
+    useBabelStore.setState({ votes: { "2": "relicThorns" }, voteEndsAt: Date.now() - 1 });
+    sendBabelAction({ type: "closeVote" });
+    const e = computeEffects(useBabelStore.getState().cards);
+    expect(e.scoreMultiplier).toBeCloseTo(1.5);
+    expect(e.objectiveDelta).toBe(5);
+    for (const [id, check] of [
+      ["relicChalice", () => expect(useBabelStore.getState().coins).toBe(40)],
+      ["relicClock", () => expect(useBabelStore.getState().freezes).toBe(2)],
+      ["relicTotem", () => expect(useBabelStore.getState().totem).toBe(true)],
+    ] as const) {
+      useBabelStore.setState({ coins: 20, freezes: 0, phase: "choice", choice: [id] });
+      useBabelStore.setState({ votes: { "2": id }, voteEndsAt: Date.now() - 1 });
+      sendBabelAction({ type: "closeVote" });
+      check();
+    }
+  });
+
+  it("Llave maestra: one thing of the next shop for free", () => {
+    useBabelStore.setState({
+      phase: "shop",
+      coins: 0,
+      freeItem: true,
+      shop: [{ key: "f", item: "freeze", price: 6 }],
+    });
+    sendBabelAction({ type: "buy", key: "f" });
+    const run = useBabelStore.getState();
+    expect(run.freezes).toBe(1);
+    expect(run.coins).toBe(0);
+    expect(run.freeItem).toBe(false);
+  });
+
+  it("strategy cards: the captain chooses before the floor, and it is cleared after", () => {
+    useBabelStore.setState({
+      cards: [
+        { id: "fate", upgraded: false },
+        { id: "rightSize", upgraded: false },
+      ],
+      floor: 4,
+    });
+    completeFloor(outcome);
+    useBabelStore.setState({ phase: "summary", choice: null });
+    // (straight to the antesala)
+    useBabelStore.getState().patch({ phase: "next", plan: { floor: 5, fate: ["dark", "fake"] } });
+    startNextFloor();
+    // Destino has to be chosen first
+    expect(useBabelStore.getState().phase).toBe("next");
+    sendBabelAction({ type: "plan", cardId: "fate", pick: "fake" });
+    sendBabelAction({ type: "plan", cardId: "rightSize", pick: "more" });
+    const cards = useBabelStore.getState().cards;
+    expect(cards.find((c) => c.id === "fate")?.pick).toBe("fake>dark");
+    expect(computeEffects(cards).extraLetters).toBe(1);
+    startNextFloor();
+    expect(useGameStore.getState().gameMechanics.fake).toBe(true);
+    expect(useGameStore.getState().gameMechanics.dark).toBe(false);
+    completeFloor(outcome);
+    const after = useBabelStore.getState().cards;
+    // Destino's was for that floor; Medida justa's stays
+    expect(after.find((c) => c.id === "fate")?.pick).toBeUndefined();
+    expect(after.find((c) => c.id === "rightSize")?.pick).toBe("more");
+  });
+
+  it("Eco improved: one more use", () => {
+    useBabelStore.setState({
+      cards: [{ id: "echo", upgraded: false, count: 1, spent: 1 }],
+      echoPending: false,
+      phase: "shop",
+      pendingPick: "blacksmith",
+    });
+    sendBabelAction({ type: "pick", cardId: "echo" });
+    const run = useBabelStore.getState();
+    expect(run.echoPending).toBe(true);
+    expect(run.cards[0]).toMatchObject({ upgraded: true, count: 2, spent: 1 });
   });
 
   it("Apuesta counts floor by floor, from when it was taken", () => {
@@ -354,7 +455,7 @@ describe("BABEL alone: extra life and the event", () => {
     chooseEvent("sacrifice");
     const run = useBabelStore.getState();
     expect(run.lives).toBe(0);
-    expect(computeEffects(run.cards).scoreMultiplier).toBeCloseTo(1.6);
+    expect(computeEffects(run.cards).scoreMultiplier).toBeCloseTo(2);
   });
 
   it("the shop opens after floor 3's card, then the antesala", () => {
@@ -412,24 +513,32 @@ describe("BABEL crossroads: elite floors", () => {
     // Only on a crossroads floor
     setElitePath(true);
     expect(useBabelStore.getState().eliteNext).toBe(true);
+    // First the elite's screen (what it does), then the floor
     startNextFloor();
+    expect(useBabelStore.getState().floorIntro).toBe(true);
+    expect(useBabelStore.getState().phase).toBe("next");
+    startNextFloor();
+    expect(useBabelStore.getState().floorIntro).toBe(false);
     expect(useBabelStore.getState().elite).toBe(true);
     expect(useGameStore.getState().gameTime).toBe(Math.round(normalTime * ELITE_TIME));
     completeFloor(outcome);
     const run = useBabelStore.getState();
     expect(run.elite).toBe(false);
-    const bonus = run.cards.filter((c) => isBonusCard(c.id));
-    expect(bonus).toHaveLength(1);
-    expect(run.results[run.results.length - 1].eliteBonus).toBe(bonus[0].id);
+    expect(run.relicPending).toBe(true);
     continueAfterScore();
     continueAfterSummary();
+    // First the relics (a solo run picks straight away)
+    expect(useBabelStore.getState().choice!.every((id) => CARD_BY_ID[id].kind === "relic")).toBe(
+      true,
+    );
+    chooseCard(useBabelStore.getState().choice![0]);
     const choice = useBabelStore.getState().choice!;
     expect(choice.every((id) => CARD_BY_ID[id].rarity !== "common")).toBe(true);
     // A normal floor after it: no elite, a normal choice again possible
     expect(useBabelStore.getState().eliteReward).toBe(false);
   });
 
-  it("no crossroads on other floors; the bonuses stack", () => {
+  it("no crossroads on other floors; an elite's points ×1,5", () => {
     useBabelStore.setState({ floor: 4 });
     setElitePath(true);
     expect(useBabelStore.getState().eliteNext).toBe(null);
@@ -440,24 +549,13 @@ describe("BABEL crossroads: elite floors", () => {
       cards: [{ id: "bonusTime", upgraded: false, power: 1 }],
     });
     startNextFloor();
-    // The elite bonus is drawn at random: this time, the one already held
-    // (it was a loop of tries, and once in a while none of them hit it)
-    const at = BONUS_IDS.indexOf("bonusTime");
-    const random = vi.spyOn(Math, "random").mockReturnValue((at + 0.5) / BONUS_IDS.length);
-    useBabelStore.setState({
-      elite: true,
-      cards: [{ id: "bonusTime", upgraded: false, power: 1 }],
-      results: [],
-    });
+    useBabelStore.setState({ elite: true, results: [] });
     completeFloor(outcome);
-    random.mockRestore();
     // A passed elite floor: its points ×1,5, on their own line
     const last = useBabelStore.getState().results.at(-1)!;
     expect(last.points).toBe(75);
     expect(last.pointsFrom?.extra.eliteFloor).toBe(25);
-    // (an elite's bonus comes twice)
-    const time = useBabelStore.getState().cards.find((c) => c.id === "bonusTime")!;
-    expect(time.power).toBe(3);
-    expect(computeEffects(useBabelStore.getState().cards).timeBonus).toBe(9);
+    // (a bonus from an older run still counts)
+    expect(computeEffects(useBabelStore.getState().cards).timeBonus).toBe(3);
   });
 });

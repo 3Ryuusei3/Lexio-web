@@ -9,6 +9,7 @@ import { SHOW_LETTERS_RANGE, SHUFFLE_INTERVAL } from "../../constant";
 import Mechanics from "../../types/Mechanics";
 import { calculateProbability } from "../../utils";
 import { boardSpecAt } from "../infinite";
+import { currentGroupGoalDelta } from "../groupGoal";
 import type { BoardSpec, GameModeDefinition, LevelConfig, LevelContext, MechanicKey } from "../types";
 import useArcadeStore from "../../store/useArcadeStore";
 import useGameStore from "../../store/useGameStore";
@@ -36,9 +37,13 @@ export const arcadeEraEffects = (level: number): EraEffects =>
 export const arcadeRoundTime = (level: number, gameTime: number) =>
   gameTime + arcadeEraEffects(level).extraSeconds;
 
-/** The goal with the era's rules (MIRA BAJA, UMBRAL ALTO) */
-export const arcadeObjectivePct = (level: number, fx: EraEffects = arcadeEraEffects(level)) =>
-  goalPct(level, fx.goalDelta, fx.thresholdExtra);
+/** The goal with the era's rules (MIRA BAJA, UMBRAL ALTO) and how many
+ *  play (alone a little lower, three or more higher: ../groupGoal) */
+export const arcadeObjectivePct = (
+  level: number,
+  fx: EraEffects = arcadeEraEffects(level),
+  groupDelta: number = currentGroupGoalDelta(),
+) => goalPct(level, fx.goalDelta, fx.thresholdExtra) + groupDelta;
 
 export const NO_MECHANICS: Mechanics = {
   dark: false,

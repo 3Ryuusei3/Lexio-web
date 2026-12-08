@@ -179,6 +179,11 @@ export default function BabelCard({
     : upgraded && card.upgradable
       ? t(`babel.cards.${cardId}.descUp`)
       : t(`babel.cards.${cardId}.desc`);
+  // An improved pact: its punishment and, after it, what it gives now
+  const fullDesc =
+    upgraded && card.kind === "pact" && i18n.exists(`babel.cards.${cardId}.perk`)
+      ? `${desc} · ${t("babel.upgrade.perk")}: ${t(`babel.cards.${cardId}.perk`)}`
+      : desc;
   // One-use cards: all used → crossed out; several left → "×2"
   const left = count === undefined ? null : count - spent;
   const used = left !== null && left <= 0;
@@ -195,7 +200,7 @@ export default function BabelCard({
           t(`babel.cards.${cardId}.name`)
         )
       }
-      desc={desc}
+      desc={fullDesc}
       tone={bonus ? "bonus" : card.kind}
       rarity={bonus ? undefined : card.rarity}
       variant={variant}
