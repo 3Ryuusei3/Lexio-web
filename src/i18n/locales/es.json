@@ -3217,6 +3217,8 @@
     }
   },
   "mechanicInfo": {
+    "reveal": "REVELAR",
+    "hide": "OCULTAR",
     "title": "RETOS",
     "what": "QUÉ HACE",
     "look": "CÓMO LA RECONOCES",

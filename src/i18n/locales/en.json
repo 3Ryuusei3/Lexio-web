@@ -3232,6 +3232,8 @@
     }
   },
   "mechanicInfo": {
+    "reveal": "REVEAL",
+    "hide": "HIDE",
     "title": "CHALLENGES",
     "what": "WHAT IT DOES",
     "look": "HOW TO SPOT IT",

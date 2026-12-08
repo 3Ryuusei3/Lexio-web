@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from "react";
 import { tryClimb } from "../../modes/babel/climbConfirm";
 import { useTranslation } from "react-i18next";
+import { useGiftHints } from "../../utils/giftHints";
 import reloadIcon from "../../assets/reload.svg";
 import { submitWord } from "../../services/multiplayer";
 import Word from "../../types/Word";
@@ -124,6 +125,8 @@ export default function PlayerGameView({
   // Letras exactamente como las ve el host (llegan por Realtime)
   const rtBoard = useRoomRealtimeStore((s) => s.board);
   const board = localBoard !== undefined ? localBoard : rtBoard;
+  // Every round: one board letter already placed in four words
+  const hints = useGiftHints(board?.letters, words, arcadeRound?.hints);
   const storeLevel = useGameStore((s) => s.level);
   const myName = useGameStore((s) => s.playerName);
   // Word list (with who guessed each word), can be hidden; the letters and
@@ -401,7 +404,7 @@ export default function PlayerGameView({
             bonusLong={babel?.look.bonusLong}
             fogColumns={babel?.fogColumns}
             struckLetter={lightningPhase === "letter" ? lightningLetter : null}
-            hints={arcadeRound?.hints}
+            hints={hints}
             lexioWords={arcadeRound?.lexioWords}
           />
         )}

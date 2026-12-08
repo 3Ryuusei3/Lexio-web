@@ -11,6 +11,8 @@ const st = (w = 3) => ({
   strokeWidth: w,
   strokeLinecap: "round" as const,
   strokeLinejoin: "round" as const,
+  // (the ink outline draws the same line this much thicker: index.scss)
+  style: { "--sw": `${w}px` } as React.CSSProperties,
 });
 const fill = { fill: "currentColor" };
 
@@ -86,7 +88,7 @@ export const CLAN_SHAPES: Record<string, React.ReactNode> = {
     <>
       <path {...fill} d="M6.5 2.5h11V8a5.5 5.5 0 0 1-11 0zM10.8 13.2h2.4v4.6h-2.4zM8 18.3h8v3.2H8z" />
       <path
-        {...st(2.6)}
+        {...st(2.8)}
         d="M6.8 4.8H3.8v1.5a3.8 3.8 0 0 0 3.8 3.8M17.2 4.8h3v1.5a3.8 3.8 0 0 1-3.8 3.8"
       />
     </>
@@ -110,14 +112,14 @@ export const CLAN_SHAPES: Record<string, React.ReactNode> = {
     <ellipse {...fill} cx="7.24" cy="7.05" rx="1.55" ry="2.5" transform="rotate(288 7.24 7.05)" />
     <ellipse {...fill} cx="9.06" cy="4.55" rx="1.55" ry="2.5" transform="rotate(324 9.06 4.55)" />
     <circle {...fill} cx="12" cy="8.6" r="2.1" />
-    <path {...st(2.4)} d="M12 15.6v6.9" />
+    <path {...st(2.8)} d="M12 15.6v6.9" />
     <path {...fill} d="M12.6 20.4c.3-2.4 2.3-3.9 5.4-3.6-.4 2.6-2.5 3.9-5.4 3.6z" />
   </>
   ),
   // FIESTA's party popper (the mode's icon): four rays out of its mouth
   popper: (
     <>
-      <path {...st(2.4)} fill="currentColor" d="M2.6 21.4 6.4 11.4l6.2 6.2z" />
+      <path {...st(2.8)} fill="currentColor" d="M2.6 21.4 6.4 11.4l6.2 6.2z" />
       <path {...st(3)} d="M16.4 14.8l4 .3M15.5 10.9l3.5-2M12.6 8.2l1.7-3.6M8.7 7.7l-.7-3.9" />
     </>
   ),

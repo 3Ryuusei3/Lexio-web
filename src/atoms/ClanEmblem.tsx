@@ -1,4 +1,4 @@
-import BabelGlyph from "./BabelGlyph";
+import BabelGlyph, { GlyphLayers } from "./BabelGlyph";
 import { CLAN_SHAPES } from "./clanGlyphs";
 
 /** Clan badge: its glyph on a circle of its colour (ink outline) */
@@ -30,7 +30,7 @@ export default function ClanEmblem({
 export function ClanGlyph({ emblem }: { emblem: string }) {
   return CLAN_SHAPES[emblem] ? (
     <svg className="babel-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      {CLAN_SHAPES[emblem]}
+      <GlyphLayers shape={CLAN_SHAPES[emblem]} />
     </svg>
   ) : (
     <BabelGlyph id={emblem} />

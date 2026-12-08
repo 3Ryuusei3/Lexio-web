@@ -5914,38 +5914,6 @@ html.booting #root {
 .ranking .ranking__row--gap {
   display: contents;
 }
-// The player's row keeps its look (podium, emblem, chips): only a "YOU" tag
-// in the mode's colour
-.ranking__you {
-  flex: 0 0 auto;
-  margin-left: auto;
-  padding: 0.2em 0.5em;
-  font-size: 0.72em;
-  line-height: 1;
-  letter-spacing: 0.04em;
-  color: var(--clr-ink) !important;
-  text-shadow: none !important;
-  background: var(--clr-accent-primary);
-  border-radius: 999px;
-
-  &--babel {
-    background: var(--clr-babel);
-  }
-  &--daily {
-    background: var(--clr-still);
-  }
-  &--infinite {
-    background: var(--clr-classic);
-  }
-  // Phones, your clan's row: a dot instead of the word
-  &--dot {
-    width: 0.5rem;
-    height: 0.5rem;
-    padding: 0;
-    border: 0.125rem solid var(--clr-ink);
-    box-sizing: content-box;
-  }
-}
 .ranking .ranking__row.ranking__row--empty {
   background: transparent;
   border-style: dashed;
@@ -7122,31 +7090,43 @@ html.is-round-won body::after {
     animation: clock-beat-b 0.45s cubic-bezier(0.34, 1.6, 0.64, 1);
   }
 }
+// The beat makes the clock really bigger (its box, its number), not a scale:
+// Safari drew a scaled clock with square seams and corner marks while it
+// beat. --beat is a registered number, so it animates.
+@property --beat {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
 .round-timer__beat {
   position: absolute;
-  inset: 0;
-  will-change: scale;
+  inset: calc(50% - 50% * var(--beat));
+
+  .round-timer__secs,
+  .round-timer__unit {
+    zoom: var(--beat);
+  }
 }
 @keyframes clock-beat-b {
   0% {
-    scale: 1;
+    --beat: 1;
   }
   35% {
-    scale: 1.14;
+    --beat: 1.14;
   }
   100% {
-    scale: 1;
+    --beat: 1;
   }
 }
 @keyframes clock-beat {
   0% {
-    scale: 1;
+    --beat: 1;
   }
   35% {
-    scale: 1.14;
+    --beat: 1.14;
   }
   100% {
-    scale: 1;
+    --beat: 1;
   }
 }
 .round-timer__warning {
@@ -8238,7 +8218,7 @@ html:not(.mobile) .game__container--home {
   -webkit-tap-highlight-color: transparent;
 
   &:active .round-timer__beat {
-    scale: 0.94;
+    --beat: 0.94;
   }
   &:focus-visible {
     outline: 0.1875rem solid var(--clr-accent-primary);
@@ -9593,6 +9573,11 @@ html:not(.mobile) .game__container .wordlist:not(.wordlist--names) .letter {
   display: flex;
   align-items: center;
   gap: 0.375em;
+  // (the cell cuts what goes out of it, for long names: room above and
+  // below so the emblem's drop and the drawing's outline aren't cut flat,
+  // without making the row taller)
+  padding-block: 0.25em;
+  margin-block: -0.25em;
 }
 .ranking__name-text {
   min-width: 0;
@@ -9696,12 +9681,19 @@ html:not(.mobile) .game__container .wordlist:not(.wordlist--names) .letter {
 }
 
 // Rankings: a clan's group game, its emblem (small) between name and chip
+// (the drawing a little smaller: in a circle this small it touched the edge)
 .ranking__clan.clan-emblem {
   width: 1.15em;
   height: 1.15em;
   border-width: 0.1rem;
   box-shadow: none;
+
+  .babel-glyph {
+    width: 50%;
+    height: 50%;
+  }
 }
+
 
 // A player's icon: the clan drawings on a square, tilted tile (a clan's is a
 // circle) of its colour
@@ -9778,6 +9770,14 @@ html:not(.mobile) .game__container .wordlist:not(.wordlist--names) .letter {
 .mobile .user-control__icon.user-icon {
   width: 1.25rem;
   height: 1.25rem;
+}
+// Hover on the user button: its icon tilts the other way, like a mode's
+// icon on the home screen
+.user-control__icon {
+  transition: rotate 0.15s;
+}
+.user-control:hover .user-control__icon {
+  rotate: 4deg;
 }
 
 // Start screen, solo: play as oneself or as one of the account's clans
@@ -10809,11 +10809,40 @@ html:not(.mobile) .friend-list--grid {
 }
 
 // A drawing (or letter) in a colour other than the dark ink: a dark outline
-// and a little shadow, so it shows on any background (even its own colour)
+// and a little drop, so it shows on any background (even its own colour).
+// Drawings: BabelGlyph's GlyphLayers, the same drawing again in ink under
+// it, every line thicker (--sw: the line's own width; filled shapes get a
+// line of the outline's width), and once more a little lower as the drop.
+// Plain geometry in the drawing's units: even, round and the same on every
+// size and browser. Text signs: offset shadows.
+$glyph-outline: 2.4px;
+$glyph-drop: 1.6px;
+.babel-glyph__drop,
+.babel-glyph__outline {
+  display: none;
+}
 @mixin ink-outline-svg($w) {
-  filter: drop-shadow($w 0 0 var(--clr-ink)) drop-shadow(-$w 0 0 var(--clr-ink))
-    drop-shadow(0 $w 0 var(--clr-ink)) drop-shadow(0 (-$w) 0 var(--clr-ink))
-    drop-shadow(0 ($w * 1.5) 0 var(--clr-ink));
+  > .babel-glyph__drop,
+  > .babel-glyph__outline {
+    display: inline;
+    color: var(--clr-ink);
+
+    * {
+      stroke: var(--clr-ink);
+      stroke-width: calc(var(--sw, 0px) + #{$glyph-outline});
+      stroke-linejoin: round;
+      stroke-linecap: round;
+    }
+  }
+  > .babel-glyph__drop {
+    transform: translateY($glyph-drop);
+  }
+  &.babel-glyph--text {
+    $o: unquote("max(1px, #{$w})");
+    filter: drop-shadow(#{$o} 0 0 var(--clr-ink)) drop-shadow(calc(-1 * #{$o}) 0 0 var(--clr-ink))
+      drop-shadow(0 #{$o} 0 var(--clr-ink)) drop-shadow(0 calc(-1 * #{$o}) 0 var(--clr-ink))
+      drop-shadow(0 calc(2 * #{$o}) 0 var(--clr-ink));
+  }
 }
 @mixin ink-outline-text($w) {
   text-shadow:
@@ -10832,7 +10861,7 @@ html:not(.mobile) .friend-list--grid {
 .player-tile--icon:not(.icon-ink--ink),
 .clan-picker--emblems:not(.icon-ink--ink) .clan-picker__item.is-active {
   .babel-glyph {
-    @include ink-outline-svg(1px);
+    @include ink-outline-svg(0.04em);
   }
 }
 .player-tile--icon:not(.icon-ink--ink) {
@@ -10852,7 +10881,7 @@ html:not(.mobile) .friend-list--grid {
 // Big tiles: a thicker outline
 .clan-emblem--lg:not(.icon-ink--ink) .babel-glyph,
 .player-tile--lg.player-tile--icon:not(.icon-ink--ink) .babel-glyph {
-  @include ink-outline-svg(1.5px);
+  @include ink-outline-svg(0.045em);
 }
 .player-tile--lg.player-tile--icon:not(.icon-ink--ink) {
   @include ink-outline-text(1.5px);
@@ -11109,6 +11138,13 @@ html:not(.mobile) .daily-info-panel .babel-next-panel__cell.is-difficulty {
   gap: 0.625rem;
 }
 
+// "Mi usuario": on hover its tile tilts the other way, like the modes' icons
+.mode-tile.user-tile > .player-tile {
+  transition: rotate 0.15s;
+}
+.mode-tile.user-tile:hover > .player-tile {
+  rotate: 4deg;
+}
 // Desktop, the home: "Mi usuario"'s tile as big as the modes' icons
 html:not(.mobile) .mode-tile.user-tile > .player-tile {
   width: 4.5rem;
@@ -12572,20 +12608,12 @@ html[data-arcade-era="inf"] {
   }
 }
 
-// Rankings: the player's icon, the clan's emblem and the TÚ / CLAN tag are
+// Rankings: the player's icon and the clan's emblem are
 // stickers too (ink border and a small drop, like the rest of the game)
 .ranking__row {
   .ranking__verified.user-icon,
   .ranking__clan.clan-emblem {
     box-shadow: 0 0.12em 0 var(--clr-ink);
-  }
-  .ranking__you {
-    border: 0.1em solid var(--clr-ink);
-    box-shadow: 0 0.14em 0 var(--clr-ink);
-  }
-  .ranking__you--dot {
-    border-width: 0.125rem;
-    box-shadow: 0 0.0625rem 0 var(--clr-ink);
   }
 }
 
@@ -13148,4 +13176,16 @@ html:not(.mobile) .arcade-era-score {
   height: 2.5rem;
   min-width: 0;
   padding: 0;
+}
+
+// The player's own rows (or their clan's): the row's border in green (no
+// "TÚ" / "CLAN" tag). The podium keeps its coloured left edge.
+.ranking .ranking__row.ranking__row.ranking__row--mine {
+  border-top-color: var(--clr-win);
+  border-right-color: var(--clr-win);
+  border-bottom-color: var(--clr-win);
+
+  &:not(.ranking__row--p1):not(.ranking__row--p2):not(.ranking__row--p3) {
+    border-left-color: var(--clr-win);
+  }
 }

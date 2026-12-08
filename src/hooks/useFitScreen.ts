@@ -137,6 +137,11 @@ export default function useFitScreen() {
       ro.disconnect();
       watched = box;
       ro.observe(box);
+      // …and what sits around it in the page (the logo comes in growing:
+      // the box's size doesn't change meanwhile, only where it starts, and
+      // its min-height was left measured without the logo for a second)
+      const main = box.closest("main");
+      if (main) for (const el of Array.from(main.children)) if (el !== box) ro.observe(el);
     }
     // Screens come and go inside the page (game, lobby…): measure again
     const mo = new MutationObserver(schedule);

@@ -6,7 +6,7 @@ import Tooltip from "./Tooltip";
 import useGameStore from "../store/useGameStore";
 
 import GroupSizeChip from "./GroupSizeChip";
-import { UserMark } from "./UserIcon";
+import { UserLetter, UserMark } from "./UserIcon";
 import useAuthStore from "../store/useAuthStore";
 import useClanStore from "../store/useClanStore";
 import { useClanBadge } from "../store/useClanBadges";
@@ -28,7 +28,6 @@ import { onScoreAdded } from "../realtime/scoresRealtime";
 
 import type { GameModeId } from "../modes/types";
 import SegmentedTabs from "./SegmentedTabs";
-import useMobileLayout from "../hooks/useMobileLayout";
 import arrowLeft from "../assets/arrow-left.svg";
 import arrowRight from "../assets/arrow-right.svg";
 import { usePlayLanguage } from "../i18n/playLanguage";
@@ -269,8 +268,6 @@ export default function TopScores({
       : mode === "infinite"
         ? `${t("arcade.classic")} · `
         : "";
-  // "YOU" in the mode's colour: infinite yellow, BABEL orange, daily green
-  const youTone = isDaily ? "daily" : mode;
 
   const columnFormat = useMemo(() => {
     if (isDaily) {
@@ -489,15 +486,18 @@ export default function TopScores({
                       <span className="ranking__name-text">{entry.name}</span>
                       {entry.clan ? (
                         <RankingClan clanId={entry.clan_id} saved={entry.clan} />
+                      ) : entry.user_id ? (
+                        <UserMark
+                          userId={entry.user_id}
+                          name={entry.name}
+                          className="ranking__verified"
+                        />
                       ) : (
-                        entry.user_id && (
-                          <UserMark userId={entry.user_id} name={entry.name} className="ranking__verified" />
-                        )
+                        isMine && <UserLetter name={entry.name} className="ranking__verified user-mark" />
                       )}
                       {!entry.is_first_attempt && (
                         <span className="daily-retry-badge"> ↻</span>
                       )}
-                      {mine && <YouTag tone={youTone} kind={mine} />}
                     </span>
                   ) : (
                     <span className="ranking__cell ranking__cell--name">
@@ -551,15 +551,17 @@ export default function TopScores({
                     {entry.clan && (
                       <RankingClan clanId={entry.clan_id} saved={entry.clan} />
                     )}
-                    {entry.players !== undefined ? (
-                      <GroupSizeChip count={entry.players} />
+                    {!entry.clan && entry.players === undefined && entry.verified ? (
+                      <UserMark
+                        userId={entry.user_id}
+                        name={entry.name}
+                        className="ranking__verified"
+                      />
                     ) : (
                       !entry.clan &&
-                      entry.verified && (
-                        <UserMark userId={entry.user_id} name={entry.name} className="ranking__verified" />
-                      )
+                      isMine && <UserLetter name={entry.name} className="ranking__verified user-mark" />
                     )}
-                    {mine && <YouTag tone={youTone} kind={mine} />}
+                    {entry.players !== undefined && <GroupSizeChip count={entry.players} />}
                   </span>
                 ) : (
                   <span className="ranking__cell ranking__cell--name">
@@ -598,11 +600,12 @@ export default function TopScores({
                   <span className="ranking__name-text">
                     {roomRank.name || t("topScores.yourGame")}
                   </span>
-                  {roomRank.clan && (
+                  {roomRank.clan ? (
                     <RankingClan clanId={roomRank.clanId} saved={roomRank.clan} />
+                  ) : (
+                    <UserLetter name={roomRank.name} className="ranking__verified user-mark" />
                   )}
                   <GroupSizeChip count={roomRank.players ?? 0} />
-                  <YouTag tone={youTone} kind={roomRank.clan ? "clan" : "you"} />
                 </span>
                 <span className="ranking__cell ranking__cell--num">
                   {String(roomRank.score).padStart(columnFormat.scoreLen, "0")}
@@ -619,32 +622,15 @@ export default function TopScores({
   );
 }
 
-/** "YOU" / "CLAN" on the player's rows, in the mode's colour (the row keeps
- *  its own look: podium, emblem, chips) */
-function YouTag({ tone, kind }: { tone: string; kind: "you" | "clan" }) {
-  const { t } = useTranslation();
-  // Phones: no "CLAN" word (it pushed the name out of the row), only a dot
-  // in the mode's colour beside the clan's emblem
-  const isMobile = useMobileLayout();
-  if (kind === "clan" && isMobile) {
-    return (
-      <span
-        className={`ranking__you ranking__you--dot ranking__you--${tone}`}
-        role="img"
-        aria-label={t("topScores.yourClan")}
-        title={t("topScores.yourClan")}
-      />
-    );
-  }
-  return (
-    <span className={`ranking__you ranking__you--${tone}`}>
-      {t(kind === "clan" ? "topScores.yourClan" : "topScores.you")}
-    </span>
-  );
-}
-
 /** A clan's emblem in a ranking: the current one (the saved one meanwhile) */
-function RankingClan({ clanId, saved }: { clanId?: string | null; saved: ClanBadge }) {
+function RankingClan({
+  clanId,
+  saved,
+}: {
+  clanId?: string | null;
+  saved: ClanBadge;
+
+}) {
   const badge = useClanBadge(clanId, saved) ?? saved;
   return (
     <ClanEmblem

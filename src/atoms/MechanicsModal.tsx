@@ -1,4 +1,4 @@
-import { Dispatch, SetStateAction } from "react";
+import { Dispatch, SetStateAction, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { getMechanicInfo } from "../constant/mechanics";
@@ -22,6 +22,11 @@ export default function MechanicsModal({
 }: MechanicsModalProps) {
   const { t } = useTranslation();
   const handleClose = () => setModalOpen(false);
+  // REVELAR: the example as it looks once the challenge is revealed
+  const [revealed, setRevealed] = useState(false);
+  useEffect(() => {
+    if (isOpen) setRevealed(false);
+  }, [isOpen, mechanicType]);
 
   if (!isOpen) return null;
   const info = getMechanicInfo(mechanicType);
@@ -47,7 +52,22 @@ export default function MechanicsModal({
         </button>
         <span className={`howto-chip howto-chip--${k}`}>{t(`mechanicChips.${k}.short`)}</span>
         <h2 className="won">{t(`mechanicInfo.${k}.name`)}</h2>
-        <div className="mechanic-card__example">{info.example}</div>
+        <div
+          key={revealed ? "revealed" : "hidden"}
+          className={`mechanic-card__example ${revealed ? "is-revealed" : ""}`}
+        >
+          {revealed && info.revealed ? info.revealed : info.example}
+        </div>
+        {info.revealed && (
+          <button
+            type="button"
+            className={`btn btn--xs mechanic-card__reveal ${revealed ? "is-on" : ""}`}
+            onClick={() => setRevealed((r) => !r)}
+            aria-pressed={revealed}
+          >
+            {revealed ? t("mechanicInfo.hide") : t("mechanicInfo.reveal")}
+          </button>
+        )}
         {(["what", "look", "when"] as const).map((row) => (
           <div key={row} className="mechanic-card__row">
             <small>{t(`mechanicInfo.${row}`)}</small>

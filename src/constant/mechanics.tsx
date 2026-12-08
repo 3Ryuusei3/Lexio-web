@@ -8,137 +8,72 @@ export interface MechanicInfo {
   key: MechanicKey;
   cssClass: string;
   example: JSX.Element;
+  /** The same example once the challenge is revealed (the tangled letter
+   *  never is) */
+  revealed?: JSX.Element;
 }
 
+// A row of tiles: [letter, extra class] (the hidden one: its icon)
+const tiles = (row: [string, string?][]) => (
+  <div className="selectedWord">
+    {row.map(([letter, cls], i) => (
+      <span key={i} className={`selectedLetter ${cls ?? ""}`}>
+        {cls === "hidden" && letter === "?" ? <HiddenLetterIcon /> : letter}
+        <span className="letterPoints">{letter === "B" ? 3 : 1}</span>
+      </span>
+    ))}
+  </div>
+);
+// The list as it looks: each word, its first letter and «?» (or all of it)
+const firstList = (words: string[], all: boolean) => (
+  <ul className="mechanic-first-ex">
+    {words.map((w) => (
+      <li key={w}>
+        <b>{w[0]}</b>
+        {all ? w.slice(1) : "?".repeat(w.length - 1)}
+      </li>
+    ))}
+  </ul>
+);
+const FIRST_WORDS = ["BALA", "ALBAS", "LAS"];
+
+/** Each challenge's example, and (the ones that are revealed mid-round) how
+ *  the same tiles look once it is */
 const MECHANICS_INFO: Record<MechanicKey, Omit<MechanicInfo, "key">> = {
   dark: {
     cssClass: "dark",
-    example: (
-      <div className="selectedWord">
-        <span className="selectedLetter">
-          A<span className="letterPoints">1</span>
-        </span>
-        <span className="selectedLetter">
-          B<span className="letterPoints">3</span>
-        </span>
-        <span className="selectedLetter dark">
-          L<span className="letterPoints">1</span>
-        </span>
-        <span className="selectedLetter">
-          A<span className="letterPoints">1</span>
-        </span>
-      </div>
-    ),
+    example: tiles([["A"], ["B"], ["L", "dark"], ["A"]]),
+    revealed: tiles([["A"], ["B"], ["L", "dark-outline"], ["A"]]),
   },
   fake: {
     cssClass: "lost",
-    example: (
-      <div className="selectedWord">
-        <span className="selectedLetter">
-          A<span className="letterPoints">1</span>
-        </span>
-        <span className="selectedLetter">
-          B<span className="letterPoints">3</span>
-        </span>
-        <span className="selectedLetter fake">
-          S<span className="letterPoints">1</span>
-        </span>
-        <span className="selectedLetter">
-          A<span className="letterPoints">1</span>
-        </span>
-      </div>
-    ),
+    // (it looks like any other letter until it is revealed)
+    example: tiles([["A"], ["B"], ["S"], ["A"]]),
+    revealed: tiles([["A"], ["B"], ["S", "fake"], ["A"]]),
   },
   hidden: {
     cssClass: "highlight",
-    example: (
-      <div className="selectedWord">
-        <span className="selectedLetter hidden">
-          <HiddenLetterIcon />
-            <span className="letterPoints">1</span>
-        </span>
-        <span className="selectedLetter">
-          B<span className="letterPoints">3</span>
-        </span>
-        <span className="selectedLetter">
-          L<span className="letterPoints">1</span>
-        </span>
-        <span className="selectedLetter">
-          A<span className="letterPoints">1</span>
-        </span>
-      </div>
-    ),
+    example: tiles([["?", "hidden"], ["B"], ["L"], ["A"]]),
+    revealed: tiles([["S", "hidden"], ["B"], ["L"], ["A"]]),
   },
   still: {
     cssClass: "still",
-    example: (
-      <div className="selectedWord">
-        <span className="selectedLetter">
-          A<span className="letterPoints">1</span>
-        </span>
-        <span className="selectedLetter">
-          B<span className="letterPoints">3</span>
-        </span>
-        <span className="selectedLetter still">
-          L<span className="letterPoints">1</span>
-        </span>
-        <span className="selectedLetter">
-          A<span className="letterPoints">1</span>
-        </span>
-      </div>
-    ),
+    example: tiles([["A"], ["B"], ["L", "still"], ["A"]]),
   },
   first: {
     cssClass: "won",
-    example: (
-      // The list as it looks: each word found, its first letter and «?»
-      <ul className="mechanic-first-ex">
-        {["B???", "A????", "L??"].map((w) => (
-          <li key={w}>
-            <b>{w[0]}</b>
-            {w.slice(1)}
-          </li>
-        ))}
-      </ul>
-    ),
+    example: firstList(FIRST_WORDS, false),
+    revealed: firstList(FIRST_WORDS, true),
   },
   lightning: {
     cssClass: "lightning",
-    example: (
-      <div className="selectedWord">
-        <span className="selectedLetter">
-          A<span className="letterPoints">1</span>
-        </span>
-        <span className="selectedLetter lightning">
-          B<span className="letterPoints">3</span>
-        </span>
-        <span className="selectedLetter">
-          L<span className="letterPoints">1</span>
-        </span>
-        <span className="selectedLetter">
-          A<span className="letterPoints">1</span>
-        </span>
-      </div>
-    ),
+    example: tiles([["A"], ["B", "lightning"], ["L"], ["A"]]),
+    revealed: tiles([["A"], ["B"], ["L"], ["A"]]),
   },
   mirrored: {
     cssClass: "mirrored",
-    example: (
-      <div className="selectedWord">
-        <span className="selectedLetter mirrored">
-          A<span className="letterPoints">1</span>
-        </span>
-        <span className="selectedLetter mirrored">
-          B<span className="letterPoints">3</span>
-        </span>
-        <span className="selectedLetter mirrored">
-          L<span className="letterPoints">1</span>
-        </span>
-        <span className="selectedLetter mirrored">
-          A<span className="letterPoints">1</span>
-        </span>
-      </div>
-    ),
+    example: tiles([["A", "mirrored"], ["B", "mirrored"], ["L", "mirrored"], ["A", "mirrored"]]),
+    revealed: tiles([["A"], ["B"], ["L"], ["A"]]),
   },
 };
 

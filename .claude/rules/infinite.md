@@ -39,3 +39,5 @@ paths:
 
 ## Pendiente
 - Modo RELÁMPAGO (rondas que acaban al llegar al objetivo, reloj global con segundos por palabra).
+- Letra de regalo (TODOS los modos, también salas y reto diario): cada ronda empieza con una letra del tablero ya puesta en 4 palabras (`utils/giftHints.ts`, `useGiftHints` en `HostGameView` / `PlayerGameView`, se suma a las pistas del INFINITO, p. ej. las de la era 1). Elegida con semilla de las palabras (igual en todos los dispositivos): la letra que está en más palabras, nunca la oculta, la oscura, la falsa ni la de RELÁMPAGO (ni otra igual a ellas).
+- `useFitScreen` vigila también lo que rodea la caja (el logo entra creciendo): si no, la caja de las pantallas entre niveles quedaba medida sin logo y se salía de la pantalla un segundo.

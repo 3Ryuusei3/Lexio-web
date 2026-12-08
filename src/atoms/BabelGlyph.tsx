@@ -11,6 +11,8 @@ const st = (w = 3.4) => ({
   strokeWidth: w,
   strokeLinecap: "round" as const,
   strokeLinejoin: "round" as const,
+  // (the ink outline draws the same line this much thicker: index.scss)
+  style: { "--sw": `${w}px` } as React.CSSProperties,
 });
 const fill = { fill: "currentColor" };
 
@@ -46,7 +48,7 @@ const MEDAL = (
 const INGOT = (
   <>
     <path {...fill} d="M2.5 20.5 6.2 10h11.6l3.7 10.5z" />
-    <path {...st(2.4)} d="M16.5 2.5v4.5M14.25 4.75h4.5" />
+    <path {...st(2.8)} d="M16.5 2.5v4.5M14.25 4.75h4.5" />
   </>
 );
 // Sacrificio: a candle
@@ -80,8 +82,8 @@ const SHAPES: Record<string, Shape> = {
   // Larguísimas: a long row of tiles
   longWords: (
     <>
-      <rect {...st(2.6)} x="1.5" y="7.5" width="21" height="9" rx="2.2" />
-      <path {...st(2.4)} d="M6.75 8v8M12 8v8M17.25 8v8" />
+      <rect {...st(2.8)} x="1.5" y="7.5" width="21" height="9" rx="2.2" />
+      <path {...st(2.8)} d="M6.75 8v8M12 8v8M17.25 8v8" />
     </>
   ),
   // Letra extra: a tile and a plus
@@ -126,7 +128,7 @@ const SHAPES: Record<string, Shape> = {
   // Cosecha: an ear of wheat
   harvest: (
     <>
-      <path {...st(2.4)} d="M12 22V9" />
+      <path {...st(2.8)} d="M12 22V9" />
       <ellipse {...fill} cx="12" cy="5" rx="2" ry="3.2" />
       <ellipse {...fill} cx="9" cy="10.5" rx="1.9" ry="3.1" transform="rotate(-38 9 10.5)" />
       <ellipse {...fill} cx="15" cy="10.5" rx="1.9" ry="3.1" transform="rotate(38 15 10.5)" />
@@ -137,11 +139,11 @@ const SHAPES: Record<string, Shape> = {
   // Premio gordo: a slot machine
   jackpot: (
     <>
-      <rect {...st(2.6)} x="2" y="5.5" width="16" height="14" rx="2.6" />
+      <rect {...st(2.8)} x="2" y="5.5" width="16" height="14" rx="2.6" />
       <rect {...fill} x="5" y="9.5" width="2.6" height="6" rx="0.8" />
       <rect {...fill} x="8.7" y="9.5" width="2.6" height="6" rx="0.8" />
       <rect {...fill} x="12.4" y="9.5" width="2.6" height="6" rx="0.8" />
-      <path {...st(2.4)} d="M21.5 8v7.5" />
+      <path {...st(2.8)} d="M21.5 8v7.5" />
       <circle {...fill} cx="21.5" cy="5.5" r="1.9" />
     </>
   ),
@@ -150,7 +152,7 @@ const SHAPES: Record<string, Shape> = {
   // Ficha ×2: two tiles
   tileX2: (
     <>
-      <rect {...st(2.6)} x="8" y="2.5" width="13.5" height="13.5" rx="3" />
+      <rect {...st(2.8)} x="8" y="2.5" width="13.5" height="13.5" rx="3" />
       <rect {...fill} x="2.5" y="8" width="13.5" height="13.5" rx="3" />
     </>
   ),
@@ -168,7 +170,7 @@ const SHAPES: Record<string, Shape> = {
   // Segundo aire: gusts of wind
   evGrace: (
     <path
-      {...st(2.6)}
+      {...st(2.8)}
       d="M2.5 8.5h11a3 3 0 1 0-3-3M2.5 13h15.5a3 3 0 1 1-3 3M2.5 17.5h6"
     />
   ),
@@ -189,9 +191,9 @@ const SHAPES: Record<string, Shape> = {
   // Piso en llamas: a thermometer up high
   evHotFloor: (
     <>
-      <rect {...st(2.6)} x="9.5" y="2" width="5" height="13" rx="2.5" />
+      <rect {...st(2.8)} x="9.5" y="2" width="5" height="13" rx="2.5" />
       <circle {...fill} cx="12" cy="17.5" r="4.6" />
-      <path {...st(2.6)} d="M12 7v9" />
+      <path {...st(2.8)} d="M12 7v9" />
     </>
   ),
   // Rebajas: a percent sign
@@ -206,7 +208,7 @@ const SHAPES: Record<string, Shape> = {
   tailwind: (
     <>
       <path {...fill} d="M20.5 3C12.5 3 6.5 8.5 6.5 15.5v2h2c7 0 12-6 12-14.5z" />
-      <path {...st(2.4)} d="M3 21l7.5-7.5" />
+      <path {...st(2.8)} d="M3 21l7.5-7.5" />
     </>
   ),
   // Trato del diablo: horns
@@ -220,7 +222,7 @@ const SHAPES: Record<string, Shape> = {
   noTip: (
     <>
       <circle {...st(2.8)} cx="12" cy="12" r="8.5" />
-      <path {...st(2.6)} d="M12 7.5V12l2.5 1.8" />
+      <path {...st(2.8)} d="M12 7.5V12l2.5 1.8" />
       <path {...st(3)} d="M3.5 3.5l17 17" />
     </>
   ),
@@ -229,8 +231,8 @@ const SHAPES: Record<string, Shape> = {
   vertigo: (
     <>
       <circle {...st(2.8)} cx="12" cy="12" r="8.5" />
-      <path {...st(2.4)} d="M8 9.5l2 2m0-2-2 2M14 9.5l2 2m0-2-2 2" />
-      <path {...st(2.4)} d="M8.5 16c1.2-1 2.3-1 3.5 0s2.3 1 3.5 0" />
+      <path {...st(2.8)} d="M8 9.5l2 2m0-2-2 2M14 9.5l2 2m0-2-2 2" />
+      <path {...st(2.8)} d="M8.5 16c1.2-1 2.3-1 3.5 0s2.3 1 3.5 0" />
     </>
   ),
   // Apuesta: a die
@@ -266,10 +268,10 @@ const SHAPES: Record<string, Shape> = {
       />
     </>
   ),
-  detector: <path {...st(3.8)} d="M4.5 12.5 9.5 17.5 19.5 6.5" />,
+  detector: <path {...st(3.4)} d="M4.5 12.5 9.5 17.5 19.5 6.5" />,
   secondLife: HEART,
   pocket: <circle {...fill} cx="12" cy="12" r="8" />,
-  magnet: <path {...st(3.8)} d="M6.5 3.5v8.5a5.5 5.5 0 0 0 11 0V3.5" />,
+  magnet: <path {...st(3.4)} d="M6.5 3.5v8.5a5.5 5.5 0 0 0 11 0V3.5" />,
   shield: <path {...fill} d="M12 2 4 5.2v6.3c0 5.2 3.4 8.6 8 10.5 4.6-1.9 8-5.3 8-10.5V5.2z" />,
   hint: (
     <>
@@ -311,8 +313,8 @@ const SHAPES: Record<string, Shape> = {
     </>
   ),
   glass: <path {...st(3.2)} d="M12 2.5 20.5 12 12 21.5 3.5 12z" />,
-  forger: <path {...st(4)} d="M6 6l12 12M18 6 6 18" />,
-  hurry: <path {...st(3.6)} d="M4 5.5 10.5 12 4 18.5M12.5 5.5 19 12l-6.5 6.5" />,
+  forger: <path {...st(3.4)} d="M6 6l12 12M18 6 6 18" />,
+  hurry: <path {...st(3.4)} d="M4 5.5 10.5 12 4 18.5M12.5 5.5 19 12l-6.5 6.5" />,
   purist: (
     <>
       <circle {...st(3.2)} cx="12" cy="12" r="8" />
@@ -337,20 +339,17 @@ const SHAPES: Record<string, Shape> = {
   extraLife: HEART,
   freeze: <path {...st(3.2)} d="M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6" />,
   // Exorcista (takes a pact away): an eraser
+  // Exorcista: the pact torn in two
   exorcist: (
     <>
-      <path
-        {...fill}
-        fillRule="evenodd"
-        d="M2.9 13.6 12.4 4.1a2.2 2.2 0 0 1 3.1 0l4.4 4.4a2.2 2.2 0 0 1 0 3.1l-8.4 8.4H7.2zm4.6-.6 5 5 2.1-2.1-5-5z"
-      />
-      <path {...st(2.6)} d="M14 20h7" />
+      <path {...fill} d="M3 4.5A2 2 0 0 1 5 2.5h5.5l-1.6 4 2.2 3-2.2 3.2 2.2 3.3-1.8 5.5H5a2 2 0 0 1-2-2z" />
+      <path {...fill} d="M13.6 3.3H19a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6.4l1.9-5.2-2.2-3.3 2.2-3.2-2.2-3z" />
     </>
   ),
   blacksmith: (
     <>
       <path {...fill} d="M9.5 3.5l6-1.5 5 5-1.5 6-3-.8.8-3-3.4-3.4-3 .8z" />
-      <path {...st(3.6)} d="M12.5 11.5 4 20" />
+      <path {...st(3.4)} d="M12.5 11.5 4 20" />
     </>
   ),
   // Sabio (picks the boss): an owl
@@ -369,7 +368,7 @@ const SHAPES: Record<string, Shape> = {
   magnifier: (
     <>
       <circle {...st(3.4)} cx="10" cy="10" r="6" />
-      <path {...st(4)} d="m14.8 14.8 5.7 5.7" />
+      <path {...st(3.4)} d="m14.8 14.8 5.7 5.7" />
     </>
   ),
   ladder: <path {...st(3.2)} d="M7 2.5v19M17 2.5v19M7 7h10M7 12h10M7 17h10" />,
@@ -404,16 +403,16 @@ const SHAPES: Record<string, Shape> = {
   ),
   scholar: (
     <>
-      <path {...fill} d="M12 6.5C9.5 4.6 6 4 2.5 4.5v14c3.5-.5 7 .1 9.5 2z" />
-      <path {...fill} d="M12 6.5c2.5-1.9 6-2.5 9.5-2v14c-3.5-.5-7 .1-9.5 2z" opacity={0.55} />
+      <path {...fill} d="M11 6.2C8.6 4.6 5.6 4 2.5 4.5v14c3.2-.4 6 .1 8.5 1.7z" />
+      <path {...fill} d="M13 6.2c2.4-1.6 5.4-2.2 8.5-1.7v14c-3.2-.4-6 .1-8.5 1.7z" />
     </>
   ),
   // A clock whose ring is broken at the top
+  // Reloj roto: the clock cracked across, no hands
   brokenClock: (
     <>
-      <path {...st(3)} d="M16.8 4.9A8.5 8.5 0 1 1 9.2 3.9" />
-      <path {...st(2.6)} d="M9.2 3.9 10.2 5.9 8.6 7" />
-      <path {...st(3)} d="M12.4 9v3.8l2.8 2" />
+      <circle {...st(3)} cx="12" cy="13" r="8.5" />
+      <path {...st(2.8)} d="M12.8 4.6 10.6 9l3.4 2.4-2.6 4.2 2 2.6M9 2h6" />
     </>
   ),
   thiefPact: (
@@ -426,18 +425,25 @@ const SHAPES: Record<string, Shape> = {
   // A spiral of half circles, wider each turn
   whirlPact: (
     <path
-      {...st(2.6)}
+      {...st(2.8)}
       d="M12 10.6A1.75 1.75 0 0 1 15.5 10.6A3.5 3.5 0 0 1 8.5 10.6A5.25 5.25 0 0 1 19 10.6A7 7 0 0 1 5 10.6"
     />
   ),
   mortgage: <path {...fill} d="M12 2.5 22 11h-3v10H5V11H2zM10 15v6h4v-6z" fillRule="evenodd" />,
   // A broken heart: two halves and the crack between them
+  // Corazón roto: a whole heart cracked down the middle (a zigzag of
+  // straight lines), its halves just apart
   noLives: (
     <>
-      <path {...fill} d="M11 20.3C6.6 17.3 2.5 13.6 2.5 9a4.6 4.6 0 0 1 8.6-2.3l-1.3 3.6 2.2 2.4-1.6 3.4z" />
       <path
         {...fill}
-        d="M13 20.3c4.4-3 8.5-6.7 8.5-11.3a4.6 4.6 0 0 0-8.6-2.3l-.3.8 1.4 3.4-2.2 2.6 1.6 3.4z"
+        transform="translate(-0.6 0) rotate(-5 12 21)"
+        d="M12 21C7.5 17.8 3 14.5 3 9a4.6 4.6 0 0 1 9-1.6l-1.8 3.4 2.8 2.8-2.4 3.2z"
+      />
+      <path
+        {...fill}
+        transform="translate(0.6 0) rotate(5 12 21)"
+        d="M12 21c4.5-3.2 9-6.5 9-12a4.6 4.6 0 0 0-9-1.6l-1.8 3.4 2.8 2.8-2.4 3.2z"
       />
     </>
   ),
@@ -475,21 +481,9 @@ SHAPES.bonusClimb = SHAPES.climber;
 SHAPES.hotFloor = SHAPES.evHotFloor;
 SHAPES.bonusFloor = SHAPES.evGolden;
 
-/**
- * Card drawings that can also be a clan's emblem: every shape (not the text
- * signs), each drawing once (the heart is used by several cards).
- */
-export const BABEL_EMBLEM_IDS: string[] = (() => {
-  const seen = new Set<Shape>();
-  return Object.keys(SHAPES).filter((id) => {
-    if (TEXT[id] || seen.has(SHAPES[id])) return false;
-    seen.add(SHAPES[id]);
-    return true;
-  });
-})();
 
-// A passed elite floor's points (×1,5): its star (not a clan emblem: added
-// after that list)
+// A passed elite floor's points (×1,5): its star (not a clan emblem: the
+// clans have their own star)
 SHAPES.eliteFloor = (
   <path {...fill} d="M12 2.5l2.6 6.2 6.7.6-5.1 4.4 1.6 6.6L12 16.8l-5.8 3.5 1.6-6.6-5.1-4.4 6.7-.6z" />
 );
@@ -508,29 +502,36 @@ TEXT.relicGold = "$";
 TEXT.opening = "1";
 // Medida justa: one more or one less
 TEXT.rightSize = "±";
-// Rima: a note
+// Rima: two lines that end the same (the same tile at their end)
 SHAPES.rhyme = (
   <>
-    <path {...st(3)} d="M9 18V5l11-2.5V15" />
-    <circle {...fill} cx="6.5" cy="18" r="3.5" />
-    <circle {...fill} cx="17.5" cy="15.5" r="3.5" />
+    <path {...st(3)} d="M2.5 7h9M6.5 17h5" />
+    <rect {...fill} x="14" y="3" width="7.5" height="8" rx="2" />
+    <rect {...fill} x="14" y="13" width="7.5" height="8" rx="2" />
   </>
 );
-// Cazador: an arrow
+// Cazador: a bow, the arrow ready
 SHAPES.hunter = (
   <>
-    <path {...st(3)} d="M4 20 18 6" />
-    <path {...fill} d="M21.5 2.5 20 11l-2.8-4.2L13 4z" />
-    <path {...st(2.6)} d="M4 15v5h5" />
+    <path {...st(3)} d="M6 2.5c6.5 2.6 6.5 16.4 0 19M6 2.5v19" />
+    <path {...st(2.8)} d="M3 12h14" />
+    <path {...fill} d="M22.5 12 16 7.8v8.4z" />
   </>
 );
-// Anagramista: two arrows swapping
-SHAPES.anagram = <path {...st(3)} d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5" />;
+// Anagramista: the same tiles, shuffled
+SHAPES.anagram = (
+  <>
+    <rect {...fill} x="1.5" y="9" width="6" height="6.5" rx="1.6" />
+    <rect {...fill} x="9" y="3.5" width="6" height="6.5" rx="1.6" />
+    <rect {...fill} x="16.5" y="12" width="6" height="6.5" rx="1.6" />
+    <path {...st(2.8)} d="M7 20.5c3 1.5 7 1.5 10-.5" />
+  </>
+);
 // Diana: rings
 SHAPES.target = (
   <>
-    <circle {...st(2.6)} cx="12" cy="12" r="9" />
-    <circle {...st(2.6)} cx="12" cy="12" r="4.8" />
+    <circle {...st(2.8)} cx="12" cy="12" r="9" />
+    <circle {...st(2.8)} cx="12" cy="12" r="4.8" />
     <circle {...fill} cx="12" cy="12" r="1.8" />
   </>
 );
@@ -551,34 +552,52 @@ SHAPES.storm = (
     <path {...fill} d="M12.5 15 9 20h3l-1.5 3.5L15 18h-3l1.5-3z" />
   </>
 );
-// Orgullo: a flag up high
+// Orgullo: no climbing (the way up, closed)
 SHAPES.pride = (
   <>
-    <path {...st(3)} d="M5 22V2.5" />
-    <path {...fill} d="M6.5 3h13l-3 4.5 3 4.5h-13z" />
+    <path {...st(3.4)} d="M4.5 3h15" />
+    <path {...st(3.4)} d="M5 14.5l7-7 7 7M12 8v13" />
   </>
 );
-// Mano fría: a snowflake
-SHAPES.cold = <path {...st(2.8)} d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5" />;
+// Mano fría: an open hand, a snowflake by it
+SHAPES.cold = (
+  <>
+    <rect {...fill} x="5.6" y="7.5" width="2.7" height="7" rx="1.35" />
+    <rect {...fill} x="9" y="5" width="2.7" height="8" rx="1.35" />
+    <rect {...fill} x="12.4" y="6" width="2.7" height="7" rx="1.35" />
+    <rect {...fill} x="15.8" y="9" width="2.7" height="5" rx="1.35" />
+    <path {...fill} d="M5.6 12.5h12.9v3.2c0 3.5-2.8 6.3-6.3 6.3h-.4c-3.4 0-6.2-2.8-6.2-6.2z" />
+    <path {...fill} d="M5.6 16.2 2.6 13a1.6 1.6 0 0 1 2.3-2.2l2.6 2.6z" />
+    <path {...st(2)} d="M20 .8v7M17 2.55l6 3.5M17 6.05l6-3.5" />
+  </>
+);
 // Tiempo prestado: a clock going back
 SHAPES.loan = (
   <>
     <path {...st(3)} d="M4.5 9A8.5 8.5 0 1 1 3.5 13" />
     <path {...fill} d="M2 4.5 7.5 9.5 1.5 11z" />
-    <path {...st(2.6)} d="M12 7.5V12l3 2" />
+    <path {...st(2.8)} d="M12 7.5V12l3 2" />
   </>
 );
 // Destino: a fork in the path
 SHAPES.fate = <path {...st(3.2)} d="M12 22v-8M12 14 5 5M12 14l7-9M3 8V3.5h4.5M21 8V3.5h-4.5" />;
-// Jugada maestra: a star
+// Jugada maestra: a magic wand, its star held on the stick, sparkles
+// well apart
 SHAPES.masterPlay = (
-  <path {...fill} d="M12 1.8 15 8.6l7.3.7-5.5 4.9 1.6 7.2L12 17.6l-6.4 3.8 1.6-7.2-5.5-4.9 7.3-.7z" />
+  <>
+    <path {...st(3.4)} d="M3.5 20.5 13 11" />
+    <path {...fill} d="M14.56 3.27 16.44 6.55 20.21 6.15 17.67 8.96 19.22 12.42 15.76 10.87 12.95 13.41 13.35 9.64 10.07 7.76 13.77 6.97z" />
+    <path {...fill} d="M4 1.46l0.68 1.36 1.36 0.68-1.36 0.68-0.68 1.36-0.68-1.36-1.36-0.68 1.36-0.68zM20.5 17.46l0.68 1.36 1.36 0.68-1.36 0.68-0.68 1.36-0.68-1.36-1.36-0.68 1.36-0.68z" />
+  </>
 );
-// Forjador de palabras: a tile struck, sparks flying
+// Forjador de palabras: an anvil, two sparks flying off it
 SHAPES.wordForge = (
   <>
-    <rect {...fill} x="3" y="10" width="11" height="11" rx="2.4" />
-    <path {...st(2.6)} d="M17 3.5v3.5M20.5 7l-2.4 2.4M21 12.5h-3.4" />
+    <path
+      {...fill}
+      d="M2 9.5h15.5l1-1.5H22v3.6c-2 .2-3.5 1.4-4 3.4h-2.5v2.5l2.5 1.2V22H6v-3.3l2.5-1.2V15H8C5 15 2.8 12.8 2 9.5z"
+    />
+    <path {...fill} d="M8 1.5l.8 1.9 1.9.8-1.9.8L8 6.9l-.8-1.9-1.9-.8 1.9-.8zM15.5 3l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" />
   </>
 );
 // Cartógrafo: a folded map
@@ -597,33 +616,62 @@ SHAPES.relicKey = (
     <path {...st(3)} d="M12 12h9.5M18.5 12v4M15.5 12v3" />
   </>
 );
-// Tótem: stacked faces
+// Tótem: stacked faces, wings on the middle one
 SHAPES.relicTotem = (
   <>
-    <rect {...fill} x="7" y="2" width="10" height="6" rx="1.5" />
-    <rect {...fill} x="7" y="9.5" width="10" height="6" rx="1.5" />
-    <rect {...fill} x="7" y="17" width="10" height="5" rx="1.5" />
-    <path {...st(2.6)} d="M3 11.5h3M18 11.5h3" />
+    <path
+      {...fill}
+      fillRule="evenodd"
+      d="M9.5 1.5h5a2 2 0 0 1 2 2v18.5h-9V3.5a2 2 0 0 1 2-2zM9.8 5v2.6h1.6V5zm2.8 0v2.6h1.6V5zM10 16.5v1.8h4v-1.8z"
+    />
+    <path {...fill} d="M7 9.5 1.5 8l1.8 5.5L7 14.5zM17 9.5 22.5 8l-1.8 5.5-3.7 1z" />
   </>
 );
-// Corona de espinas: a crown of spikes
+// Corona de espinas: a ring of thorns
 SHAPES.relicThorns = (
-  <path {...st(2.6)} d="M3 19h18M4 19 2.5 7l5 5L12 3.5l4.5 8.5 5-5L20 19" />
+  <path
+    {...st(2.8)}
+    d="M12 2.5l2 3.7 4-1.4-.4 4.2 3.9 1.6-3 3 1.9 3.7-4.2.3-1.2 4L12 19.2 9 21.6l-1.2-4-4.2-.3 1.9-3.7-3-3 3.9-1.6-.4-4.2 4 1.4z"
+  />
 );
-// Reloj de bronce
+// Reloj de bronce: a mantel clock (its dome, its feet)
 SHAPES.relicClock = (
   <>
-    <circle {...st(3)} cx="12" cy="13" r="8.5" />
-    <path {...st(2.8)} d="M12 8.5V13l3.5 2M9 2h6" />
+    <path
+      {...fill}
+      fillRule="evenodd"
+      d="M3.5 19.5V12a8.5 8.5 0 0 1 17 0v7.5zM12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"
+    />
+    <path {...st(2.8)} d="M12 9.5V12l1.8 1.4M2.5 22h19" />
   </>
 );
-// Oráculo: an eye
+// Oráculo: a crystal ball on its stand
 SHAPES.relicOracle = (
   <>
-    <path {...st(2.8)} d="M1.8 12C4.5 7 8 4.8 12 4.8S19.5 7 22.2 12c-2.7 5-6.2 7.2-10.2 7.2S4.5 17 1.8 12z" />
-    <circle {...fill} cx="12" cy="12" r="3.6" />
+    <path
+      {...fill}
+      fillRule="evenodd"
+      d="M12 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zM8.8 5.6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"
+    />
+    <path {...fill} d="M6 19.5h12l1.5 3h-15z" />
   </>
 );
+
+/**
+ * Card drawings that can also be a clan's emblem or a player's icon: every
+ * shape (not the text signs), each drawing once (the heart is used by several
+ * cards). Built after every drawing above, so new cards join the picker (at
+ * its end: the order of the older ones does not move).
+ */
+const NOT_EMBLEMS = new Set(["eliteFloor", "relicCrown"]);
+export const BABEL_EMBLEM_IDS: string[] = (() => {
+  const seen = new Set<Shape>();
+  return Object.keys(SHAPES).filter((id) => {
+    if (TEXT[id] || NOT_EMBLEMS.has(id) || seen.has(SHAPES[id])) return false;
+    seen.add(SHAPES[id]);
+    return true;
+  });
+})();
 
 export default function BabelGlyph({ id, className = "" }: { id: string; className?: string }) {
   const text = TEXT[id];
@@ -644,7 +692,28 @@ export default function BabelGlyph({ id, className = "" }: { id: string; classNa
       aria-hidden="true"
       focusable="false"
     >
-      {shape}
+      <GlyphLayers shape={shape} />
     </svg>
   );
 }
+
+/**
+ * A drawing in three layers: its drop and its outline (the same drawing in
+ * ink, thicker; shown only when the drawing is in a colour, index.scss
+ * ink-outline-svg) and the drawing itself on top. Plain geometry, no SVG
+ * filter: Safari drew the filter at the drawing's 24×24 size and blew it up.
+ */
+export function GlyphLayers({ shape }: { shape: React.ReactNode }) {
+  return (
+    <>
+      <g className="babel-glyph__drop" aria-hidden="true">
+        {shape}
+      </g>
+      <g className="babel-glyph__outline" aria-hidden="true">
+        {shape}
+      </g>
+      <g className="babel-glyph__ink">{shape}</g>
+    </>
+  );
+}
+
