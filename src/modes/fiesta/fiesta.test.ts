@@ -15,6 +15,7 @@ import {
 import {
   SHORT_ROUNDS,
   correcta,
+  CORRECTA_OPTIONS,
   desorden,
   existe,
   intrusa,
@@ -25,6 +26,7 @@ import {
   type RellenaRound,
 } from "./games";
 import {
+  BAILAN_MIN_LEN,
   GOLD_TIMES,
   MAS_LARGA_CLOSE,
   MAS_LARGA_EXTRA,
@@ -54,7 +56,7 @@ import {
   wordPoints,
 } from "./games2";
 import { enOrden, memoriza, memorizaShowing, ownersNow, type EnOrdenRound, type EnOrdenX } from "./games3";
-import { act, advance, goToGame, startParty, tick, type EngineCtx } from "./engine";
+import { PRACTICE_MS, TRIAL_PLAN, TRIAL_SEED, act, advance, giveCaptain, goToGame, startParty, tick, type EngineCtx } from "./engine";
 import { buildPlan, gamesFor, speedAt, teamFor } from "./plan";
 import { modRules, scoreParts, streakMultiplier } from "./scoring";
 import { canForm, letterCounts, missingLetters, seededRng } from "./words";
@@ -76,6 +78,28 @@ const ctxFor = (seed: number, who = players): GameContext => ({
   dict,
   rng: seededRng(seed),
   players: who,
+});
+
+describe("trial party", () => {
+  it("always the same games and the same boards, no twists", () => {
+    const run = () => {
+      const rng = seededRng(TRIAL_SEED);
+      let s = startParty(
+        { ...INITIAL_FIESTA, trial: true },
+        { list: "todos", count: 10, players, trial: true },
+        { now: 0, rng, words: { words: medium, easy, dict } },
+      );
+      expect(s.plan).toEqual(TRIAL_PLAN);
+      // The roulette stops by itself, then the main screen goes on
+      s = tick(s, { now: 99999, rng, words: { words: medium, easy, dict } })!;
+      s = advance(s, { now: 99999, rng, words: { words: medium, easy, dict } })!;
+      return { game: s.game, round: s.round, mod: s.mod, choices: s.roulette?.choices };
+    };
+    const a = run();
+    expect(a).toEqual(run());
+    expect(a.mod).toBeNull();
+    expect(a.choices).toBeUndefined();
+  });
 });
 
 describe("plan", () => {
@@ -142,6 +166,12 @@ describe("games build valid rounds", () => {
     }
   });
 
+  it("retired games stay out of every list", () => {
+    expect(GAMES.mentira.retired).toBe(true);
+    for (const list of ["juntos", "todos", "mezcla"] as const) expect(gamesFor(list)).not.toContain("mentira");
+    expect(buildPlan(20, "mezcla", seededRng(3))).not.toContain("mentira");
+  });
+
   it("short games play several rounds", () => {
     for (const id of Object.keys(GAMES) as FiestaGameId[]) {
       if (GAMES[id].kind === "short") expect(GAMES[id].rounds, id).toBe(SHORT_ROUNDS);
@@ -173,19 +203,18 @@ describe("games build valid rounds", () => {
     }
   });
 
-  it("LA PALABRA CORRECTA: one covered letter, a clue on the board, a decoy that can't fit", () => {
+  it("LA PALABRA CORRECTA: every letter in sight, only one option fits the slot", () => {
     for (let seed = 1; seed <= 10; seed++) {
       const r = correcta.create(ctxFor(seed)) as CorrectaRound;
-      expect(r.letters.filter((c) => c === "")).toHaveLength(1);
+      expect(r.letters.every((c) => c !== "")).toBe(true);
+      expect(r.options).toHaveLength(CORRECTA_OPTIONS);
       const target = r.board.find((b) => b.target)!;
       expect(target.word).toBe(r.options[r.right]);
-      const visible = letterCounts(r.letters.join("").toLowerCase());
-      const missing = missingLetters(target.word.toLowerCase(), visible);
-      expect(missing).toHaveLength(1);
-      // The covered letter shows up in a word already on the board
-      expect(r.board.some((b) => b.shown && b.word.toLowerCase().includes(missing[0]))).toBe(true);
-      const decoy = r.options[1 - r.right].toLowerCase();
-      expect(missingLetters(decoy, visible)).toHaveLength(1);
+      const pool = letterCounts(r.letters.join("").toLowerCase());
+      r.options.forEach((w, i) => {
+        expect(w.length).toBe(target.word.length);
+        expect(missingLetters(w.toLowerCase(), pool)).toHaveLength(i === r.right ? 0 : 1);
+      });
     }
   });
 
@@ -202,7 +231,7 @@ describe("games build valid rounds", () => {
 
   it("PESCA: many fish, most of them bad look-alikes", () => {
     const r = pesca.create(ctxFor(5))!;
-    expect(r.fish.length).toBeGreaterThanOrEqual(30);
+    expect(r.fish.length).toBeGreaterThanOrEqual(45);
     expect(r.fish.filter((f) => !f.good).length).toBeGreaterThan(r.fish.filter((f) => f.good).length);
   });
 });
@@ -289,7 +318,7 @@ describe("a whole party", () => {
                   : s.game === "rellena"
                     ? (round.options as string[])[p.id % (round.options as string[]).length]
                     : s.game === "correcta"
-                      ? answerRight ? round.right : 1 - (round.right as number)
+                      ? answerRight ? round.right : ((round.right as number) + 1) % 3
                       : "zzzz";
           s = act(s, p.id, { type: "answer", value }, engineCtx(rng, now + 300)) ?? s;
         }
@@ -617,7 +646,7 @@ describe("typing games", () => {
     expect(pescaStreak(10)).toBe(2);
   });
 
-  it("PESCA: a good fish that got away swims again while there is time", () => {
+  it("PESCA: a fish that got away swims again later, while there is time", () => {
     const fish = [
       { word: "CASA", good: true, at: 0 },
       { word: "CASX", good: false, at: 0 },
@@ -627,9 +656,9 @@ describe("typing games", () => {
     expect(pesca.onTick!(round, s, 4000, players, seededRng(1))).toBeNull();
     s = pesca.onTick!(round, s, 5200, players, seededRng(1))!;
     const x = s.x as PescaX;
-    // Only the good one comes back, a bit later
-    expect(Object.keys(x.again)).toEqual(["0"]);
-    expect(x.again[0].at).toBeGreaterThan(5200);
+    // Both come back (the good one can still be caught), a bit later
+    expect(Object.keys(x.again)).toEqual(["0", "1"]);
+    expect(x.again[0].at).toBeGreaterThanOrEqual(5200 + 1500);
     expect(isSwimming(round, x, 0, x.again[0].at + 10)).toBe(true);
     // No time left for a whole swim: it doesn't come back
     const late = pesca.initState!(round, players, seededRng(1));
@@ -678,6 +707,16 @@ describe("typing games", () => {
       }
     }
     expect(made).toBe(30);
+  });
+
+  it("LETRAS QUE BAILAN: only words of 4 letters or more", () => {
+    for (let k = 0; k < 5; k++) {
+      const r = bailan.create(ctxFor(k + 40))!;
+      expect(r.valid.every((w) => w.length >= BAILAN_MIN_LEN)).toBe(true);
+    }
+    const round = bailan.create(ctxFor(41))!;
+    const s = bailan.act(round, bailan.initState?.(round, players, seededRng(1)) ?? { answers: {} }, 1, "sol", 100);
+    expect((s?.x as { last: Record<number, { reason?: string }> }).last[1].reason).toBe("short");
   });
 });
 
@@ -737,5 +776,61 @@ describe("AHORCADO", () => {
   it("its rounds come from long common words", () => {
     const r = ahorcado.create(ctxFor(9));
     expect(r && r.word.length >= 8 && r.word.length <= 11).toBe(true);
+  });
+});
+
+describe("practice round", () => {
+  it("from the rules: a round that scores nothing, then back to the rules", () => {
+    const rng = seededRng(7);
+    const c = (now: number): EngineCtx => ({ now, rng, words: { words: medium, easy, dict } });
+    let s = startParty({ ...INITIAL_FIESTA }, { list: "todos", count: 5, players }, c(0));
+    s = tick(s, c(99999))!;
+    s = advance(s, c(99999))!;
+    expect(s.phase).toBe("explain");
+    const scores = { ...s.scores };
+    // Only the remote (or the main screen) starts it
+    expect(act(s, 2, { type: "practice" }, c(100000))).toBeNull();
+    s = act(s, s.captain!, { type: "practice" }, c(100000))!;
+    expect(s.phase).toBe("play");
+    expect(s.practice).toBe(true);
+    expect(s.phaseMs).toBeLessThanOrEqual(PRACTICE_MS);
+    s = tick(s, c(100000 + s.phaseMs + 1))!;
+    expect(s.phase).toBe("result");
+    expect(s.hold).toBe(true);
+    expect(s.scores).toEqual(scores);
+    s = advance(s, c(300000))!;
+    expect(s.phase).toBe("explain");
+    expect(s.practice).toBe(false);
+    expect(s.result).toBeNull();
+    expect(s.history).toHaveLength(0);
+  });
+});
+
+describe("the host (the remote)", () => {
+  const c = (now: number): EngineCtx => ({ now, rng: seededRng(3), words: { words: medium, easy, dict } });
+
+  it("the first one in, unless the room picked someone who plays", () => {
+    expect(startParty({ ...INITIAL_FIESTA }, { list: "todos", count: 5, players }, c(0)).captain).toBe(1);
+    expect(startParty({ ...INITIAL_FIESTA, captainPick: 3 }, { list: "todos", count: 5, players }, c(0)).captain).toBe(3);
+    expect(startParty({ ...INITIAL_FIESTA, captainPick: 99 }, { list: "todos", count: 5, players }, c(0)).captain).toBe(1);
+  });
+
+  it("the main screen can give the remote to another player", () => {
+    const s = startParty({ ...INITIAL_FIESTA }, { list: "todos", count: 5, players }, c(0));
+    expect(giveCaptain(s, 4)?.captain).toBe(4);
+    expect(giveCaptain(s, 99)).toBeNull();
+  });
+
+  it("a practice round can be cut: back to the rules, nothing counted", () => {
+    let s = startParty({ ...INITIAL_FIESTA }, { list: "todos", count: 5, players }, c(0));
+    s = tick(s, c(99999))!;
+    s = advance(s, c(99999))!;
+    expect(act(s, s.captain!, { type: "stopPractice" }, c(100000))).toBeNull();
+    s = act(s, s.captain!, { type: "practice" }, c(100000))!;
+    expect(act(s, 2, { type: "stopPractice" }, c(100500))).toBeNull();
+    s = act(s, s.captain!, { type: "stopPractice" }, c(100500))!;
+    expect(s.phase).toBe("explain");
+    expect(s.practice).toBe(false);
+    expect(s.hold).toBe(true);
   });
 });

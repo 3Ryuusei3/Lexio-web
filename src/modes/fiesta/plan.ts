@@ -12,7 +12,7 @@ export const MAX_SPEED = 4;
 /** A custom list with too few games plays as a mix (it shouldn't happen:
  *  the picker asks for at least MIN_CUSTOM_GAMES) */
 export const usableCustom = (list: FiestaList, picked: FiestaGameId[] = []) =>
-  list === "custom" && picked.filter((id) => id in GAMES).length >= MIN_CUSTOM_GAMES;
+  list === "custom" && picked.filter((id) => id in GAMES && !GAMES[id].retired).length >= MIN_CUSTOM_GAMES;
 
 /** Games a list can play (custom: the ones picked) */
 export function gamesFor(list: FiestaList, kind?: "short" | "long", picked: FiestaGameId[] = []): FiestaGameId[] {

@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import useFiestaStore from "../../store/useFiestaStore";
 import { BabelTileCard } from "../../atoms/BabelCard";
 import { useRoomRealtimeStore } from "../../realtime/roomRealtime";
-import { advanceFiesta } from "../../modes/fiesta/controller";
+import { advanceFiesta, giveCaptainFiesta, practiceFiesta, stopPracticeFiesta } from "../../modes/fiesta/controller";
 import { GAMES } from "../../modes/fiesta/registry";
 import { FINAL_ROUND, LAST_GAME } from "../../modes/fiesta/scoring";
 import type { FiestaGameId } from "../../modes/fiesta/types";
@@ -24,6 +24,8 @@ import {
   gameColor,
   playerColor,
   useContinueLabel,
+  PracticeTag,
+  useExplainParams,
 } from "./parts";
 import { ScoreTv } from "./FiestaScore";
 import TvFrame from "./TvFrame";
@@ -40,8 +42,10 @@ function GameProgress({ className = "" }: { className?: string }) {
   const { t } = useTranslation();
   const index = useFiestaStore((s) => s.index);
   const plan = useFiestaStore((s) => s.plan);
+  const trial = useFiestaStore((s) => s.trial);
   return (
     <div className={`fiesta-progress ${className}`}>
+      {trial && <span className="fiesta-tag fiesta-tag--hot">{t("fiesta.tv.trial")}</span>}
       <span className="fiesta-progress__label">
         {t("fiesta.tv.gameOf", {
           n: Math.min(index + 1, plan.length),
@@ -102,9 +106,23 @@ function TopBar() {
         <span className="fiesta-tag fiesta-tag--hot">{t("fiesta.tv.finalRound", { n: FINAL_ROUND })}</span>
       )}
       {inGame && <ModTag />}
+      <PracticeTag />
+      <StopPractice />
       {inGame && <span className="fiesta-tag">{t(`fiesta.team.${team}`)}</span>}
       {list === "juntos" && <GroupPoints />}
     </header>
+  );
+}
+
+/** During a practice round: cut it, back to the rules */
+function StopPractice() {
+  const { t } = useTranslation();
+  const on = useFiestaStore((s) => s.practice && s.phase === "play");
+  if (!on) return null;
+  return (
+    <button type="button" className="btn btn--xs btn--ghost fiesta-stop-practice" onClick={() => stopPracticeFiesta()}>
+      {t("fiesta.practice.stopPractice")}
+    </button>
   );
 }
 
@@ -149,10 +167,18 @@ function PlayersStrip({ label, column = false }: { label?: string; column?: bool
             }`}
           >
             {byRank && <span className="fiesta-strip__place">{placeOf(p.id)}.º</span>}
-            <span className="fiesta-strip__avatar">
+            {/* Tap someone else: they get the remote (the host left, or
+                isn't answering) */}
+            <button
+              type="button"
+              className="fiesta-strip__avatar"
+              disabled={p.id === captain}
+              title={p.id === captain ? undefined : t("fiesta.tv.giveCaptain", { name: p.name })}
+              onClick={() => giveCaptainFiesta(p.id)}
+            >
               <PlayerTile player={p} />
               {p.id === captain && <Crown />}
-            </span>
+            </button>
             <div className="fiesta-strip__text">
               <h5><FitText>{p.name}</FitText></h5>
               {status && <small>{status}</small>}
@@ -329,6 +355,7 @@ function Explain() {
   const game = useFiestaStore((s) => s.game)!;
   const team = useFiestaStore((s) => s.team);
   const rounds = useFiestaStore((s) => s.rounds);
+  const params = useExplainParams();
   const art = explainArt(game);
   return (
     <div className="fiesta-explain">
@@ -342,7 +369,7 @@ function Explain() {
           <section key={i} className="babel-panel babel-panel--pink fiesta-step">
             <h2 className="babel-panel__label">{i + 1}</h2>
             <div className="fiesta-step__art">{art[i]}</div>
-            <p>{t(`fiesta.games.${game}.explain.${i + 1}`)}</p>
+            <p>{t(`fiesta.games.${game}.explain.${i + 1}`, params)}</p>
           </section>
         ))}
       </div>
@@ -532,6 +559,7 @@ function HostContinue() {
   const hold = useFiestaStore((s) => s.hold);
   const label = useContinueLabel();
   const captain = useFiestaStore((s) => s.players.find((p) => p.id === s.captain));
+  const phase = useFiestaStore((s) => s.phase);
   useEffect(() => {
     if (!hold) return;
     const onKey = (e: KeyboardEvent) => {
@@ -546,12 +574,20 @@ function HostContinue() {
   if (!hold) return null;
   return (
     <div className="fiesta-continue-wrap">
-      <button type="button" className="btn btn--lose fiesta-continue" onClick={() => advanceFiesta()}>
-        {label}
-        <span className="fiesta-continue__key" aria-hidden="true">
-          ⏎
-        </span>
-      </button>
+      <div className="fiesta-continue-row">
+        {/* From the rules: try a round first (it scores nothing) */}
+        {phase === "explain" && (
+          <button type="button" className="btn fiesta-continue fiesta-continue--practice" onClick={() => practiceFiesta()}>
+            {t("fiesta.practice.try")}
+          </button>
+        )}
+        <button type="button" className="btn btn--lose fiesta-continue" onClick={() => advanceFiesta()}>
+          {label}
+          <span className="fiesta-continue__key" aria-hidden="true">
+            ⏎
+          </span>
+        </button>
+      </div>
       {/* Who moves it on from their phone */}
       {captain && <small className="fiesta-continue__captain">{t("fiesta.tv.captain", { name: captain.name })}</small>}
     </div>

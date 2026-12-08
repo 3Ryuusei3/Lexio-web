@@ -7,10 +7,22 @@ import useGameStore from "../../store/useGameStore";
 import { loadWordList, type WordListKey } from "../../data/wordLists";
 import { finishRoundToLost, withRetry } from "../../services/multiplayer";
 import { roomRealtime } from "../../realtime/roomRealtime";
-import { act, addPlayers, advance, startParty, tick, type EngineCtx } from "./engine";
+import {
+  TRIAL_SEED,
+  act,
+  addPlayers,
+  advance,
+  giveCaptain,
+  practice,
+  startParty,
+  stopPractice,
+  tick,
+  type EngineCtx,
+} from "./engine";
+import { seededRng, type Rng } from "./words";
 import { setFiestaActionHandler } from "./room";
 import type { PlayedCounts } from "./plan";
-import { GAMES } from "./registry";
+import { PLAYABLE_GAMES } from "./registry";
 import { setScoringLanguage } from "./games2";
 import { setGamesDictionary } from "./games5";
 import { setPartyLanguage } from "./words";
@@ -22,7 +34,9 @@ const TICK_MS = 120;
 let words: EngineCtx["words"] | null = null;
 let clock: ReturnType<typeof setInterval> | null = null;
 
-const ctx = (): EngineCtx => ({ now: Date.now(), rng: Math.random, words: words! });
+/** The host's dice: seeded in a trial party (the same boards every time) */
+let rng: Rng = Math.random;
+const ctx = (): EngineCtx => ({ now: Date.now(), rng, words: words! });
 
 /** FIESTA has no difficulty: its boards come from the common words
  *  (Estándar) and every word of the full dictionary (Difícil) counts */
@@ -88,7 +102,7 @@ function savePlayed(plan: FiestaGameId[]) {
   const played = readPlayed();
   for (const g of plan) played[g] = (played[g] ?? 0) + 1;
   // Only how they compare matters: keep the numbers small
-  const all = Object.keys(GAMES) as FiestaGameId[];
+  const all = PLAYABLE_GAMES;
   const least = Math.min(...all.map((g) => played[g] ?? 0));
   if (least > 0) for (const g of all) played[g] = (played[g] ?? 0) - least;
   try {
@@ -107,14 +121,16 @@ export async function startFiesta(players: FiestaPlayer[]) {
   setFiestaActionHandler(handleAction);
   // The first ones in, up to the room's size (the rest only watch)
   const inParty = players.slice(0, s.maxPlayers);
+  rng = s.trial ? seededRng(TRIAL_SEED) : Math.random;
   apply(
     startParty(
       useFiestaStore.getState(),
-      { list: s.list, count: s.count, players: inParty, played: readPlayed(), picked: s.picked },
+      { list: s.list, count: s.count, players: inParty, played: readPlayed(), picked: s.picked, trial: s.trial },
       ctx(),
     ),
   );
-  savePlayed(useFiestaStore.getState().plan);
+  // (a trial doesn't count as played)
+  if (!s.trial) savePlayed(useFiestaStore.getState().plan);
   stopClock();
   clock = setInterval(() => apply(tick(useFiestaStore.getState(), ctx())), TICK_MS);
 }
@@ -132,7 +148,8 @@ export async function resumeFiesta() {
 /** Host (the main screen): «continue» after the roulette, the rules and
  *  each round */
 /** Dev lab: the TV's «continue» goes to the lab's host instead */
-let labAdvanceSink: (() => void) | null = null;
+type LabStep = "practice" | "stopPractice" | { captain: number };
+let labAdvanceSink: ((what?: LabStep) => void) | null = null;
 export const setLabAdvanceSink = (sink: typeof labAdvanceSink) => {
   labAdvanceSink = sink;
 };
@@ -149,6 +166,35 @@ export function advanceFiesta() {
   if (now - lastAdvance < 700) return;
   lastAdvance = now;
   apply(advance(useFiestaStore.getState(), ctx()));
+}
+
+/** Host (the main screen): a practice round, from the rules */
+export function practiceFiesta() {
+  if (labAdvanceSink) {
+    labAdvanceSink("practice");
+    return;
+  }
+  if (!words) return;
+  apply(practice(useFiestaStore.getState(), ctx()));
+}
+
+/** Host (the main screen): cut the practice round, back to the rules */
+export function stopPracticeFiesta() {
+  if (labAdvanceSink) {
+    labAdvanceSink("stopPractice");
+    return;
+  }
+  if (!words) return;
+  apply(stopPractice(useFiestaStore.getState(), ctx()));
+}
+
+/** Host (the main screen): the remote goes to this player */
+export function giveCaptainFiesta(to: number) {
+  if (labAdvanceSink) {
+    labAdvanceSink({ captain: to });
+    return;
+  }
+  apply(giveCaptain(useFiestaStore.getState(), to));
 }
 
 /** Host: people who joined mid-party, and those taken out of the room (or
@@ -170,11 +216,12 @@ export function syncPlayers(players: FiestaPlayer[]) {
   apply(addPlayers(s, players.filter((p) => !known.has(p.id)).slice(0, room)));
 }
 
-/** Leaving the room / a new party */
-export function resetFiesta() {
+/** Leaving the room / a new party (trial: a trial party comes next) */
+export function resetFiesta(trial = false) {
   stopClock();
   setFiestaActionHandler(null);
   useFiestaStore.getState().reset();
+  if (trial) useFiestaStore.getState().patch({ trial: true });
 }
 
 /** Dev lab: run an engine step with the host's clock and dictionaries */

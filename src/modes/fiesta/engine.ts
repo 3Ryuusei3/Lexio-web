@@ -40,6 +40,13 @@ export const REACT_GAP_MS = 600;
 const REACTIONS_KEPT = 8;
 /** The last round's result, before the next game's roulette */
 export const RESULT_MS = 4000;
+/** The trial party: easy games, always these, always with the same boards
+ *  (the host's dice are seeded with TRIAL_SEED) */
+export const TRIAL_PLAN: FiestaGameId[] = ["existe", "tictac", "desorden"];
+export const TRIAL_SEED = 2026;
+/** A practice round of a long game lasts at most this (a short one, its
+ *  normal time) */
+export const PRACTICE_MS = 30000;
 /** A round's answers can end it a bit before its time */
 const EARLY_END_MS = 500;
 
@@ -95,11 +102,14 @@ export function startParty(
     played?: PlayedCounts;
     /** custom: the games picked */
     picked?: FiestaGameId[];
+    /** A trial party (TRIAL_PLAN, no twists) */
+    trial?: boolean;
   },
   ctx: EngineCtx,
 ): S {
-  const picked = opts.picked ?? [];
-  const plan = buildPlan(opts.count, opts.list, ctx.rng, opts.played, picked);
+  const trial = !!opts.trial;
+  const picked = trial ? [] : (opts.picked ?? []);
+  const plan = trial ? [...TRIAL_PLAN] : buildPlan(opts.count, opts.list, ctx.rng, opts.played, picked);
   const scores: Record<number, number> = {};
   const stats: Record<number, FiestaStats> = {};
   const streaks: Record<number, number> = {};
@@ -110,12 +120,14 @@ export function startParty(
   }
   const base: S = {
     ...s,
-    list: opts.list,
+    list: trial ? "mezcla" : opts.list,
     count: opts.count,
     picked,
+    trial,
     plan,
     players: opts.players,
-    captain: opts.players[0]?.id ?? null,
+    // The one picked in the room, if they play; otherwise the first one in
+    captain: opts.players.some((p) => p.id === s.captainPick) ? s.captainPick : (opts.players[0]?.id ?? null),
     scores,
     stats,
     streaks,
@@ -156,7 +168,7 @@ export function goToGame(s: S, index: number, ctx: EngineCtx): S {
  * another of its kind. Undefined: the reel decides as usual.
  */
 function choicesFor(s: S, index: number, picker: number | null, rng: Rng): FiestaGameId[] | undefined {
-  if (s.list === "juntos" || index === 0 || picker === null) return undefined;
+  if (s.trial || s.list === "juntos" || index === 0 || picker === null) return undefined;
   const scores = s.players.map((p) => s.scores[p.id] ?? 0);
   const top = Math.max(0, ...scores);
   // Nobody ahead of them: nothing to make up
@@ -170,7 +182,7 @@ function choicesFor(s: S, index: number, picker: number | null, rng: Rng): Fiest
 /** The game's twist, now and then (not on the first game nor the last,
  *  which already counts double; never the same one twice in a row) */
 export function pickMod(s: S, game: FiestaGameId, rng: Rng): FiestaMod | null {
-  if (s.index === 0 || s.index >= s.plan.length - 1) return null;
+  if (s.trial || s.index === 0 || s.index >= s.plan.length - 1) return null;
   if (rng() >= MOD_CHANCE) return null;
   const def = GAMES[game];
   const opts: FiestaMod[] = ["doble"];
@@ -212,7 +224,18 @@ function startPlay(s: S, ctx: EngineCtx): S {
   const def = GAMES[s.game!];
   const play = def.initState?.(s.round, s.players, ctx.rng) ?? { answers: {} };
   const ms = Math.round(def.playMs(s.round, s.speed) * modRules(s.mod).time);
-  return timed(s, "play", ms, ctx.now, { play });
+  return timed(s, "play", s.practice ? Math.min(ms, PRACTICE_MS) : ms, ctx.now, { play });
+}
+
+/**
+ * From the rules: a practice round of the game (a fresh board, scores
+ * nothing); its result goes back to the rules (null: not now)
+ */
+export function practice(s: S, ctx: EngineCtx): S | null {
+  if (s.phase !== "explain" || !s.hold || !s.game) return null;
+  const next = withRound(s, s.game, ctx);
+  if (!next) return null;
+  return startPlay({ ...next, practice: true }, ctx);
 }
 
 /** A new play state: the clock loses what it cut, and everything in can end
@@ -241,6 +264,9 @@ const WORD_LABEL = /^[A-ZÁÉÍÓÚÜÑ]{3,}$/;
 function endPlay(s: S, ctx: EngineCtx): S {
   const def = GAMES[s.game!];
   const result = def.resolve(s.round, s.play, s.players, s.team);
+  // Practice: what each one did, but nothing counts (and the main screen
+  // says when to go back to the rules)
+  if (s.practice) return held(s, "result", ctx.now, { result });
   const scores = { ...s.scores };
   const stats = { ...s.stats };
   const streaks = { ...s.streaks };
@@ -339,6 +365,26 @@ function finishGame(s: S, ctx: EngineCtx): S {
   });
 }
 
+/** Cut a practice round (while it is played): back to the rules (null:
+ *  no practice on) */
+export function stopPractice(s: S, ctx: EngineCtx): S | null {
+  if (!s.practice || (s.phase !== "play" && s.phase !== "result")) return null;
+  return backToRules(s, ctx);
+}
+
+/** The main screen gives the remote to someone else */
+export function giveCaptain(s: S, to: number): S | null {
+  if (to === s.captain || !s.players.some((p) => p.id === to)) return null;
+  return { ...s, captain: to };
+}
+
+/** After a practice round: the rules again, with a fresh board for the
+ *  real game */
+function backToRules(s: S, ctx: EngineCtx): S {
+  const next = withRound({ ...s, practice: false }, s.game!, ctx) ?? { ...s, practice: false, result: null, play: { answers: {} } };
+  return held(next, "explain", ctx.now);
+}
+
 /** The next round of the game: its banner, then play */
 function nextRound(s: S, ctx: EngineCtx): S {
   const next = withRound(s, s.game!, ctx);
@@ -358,7 +404,7 @@ export function advance(s: S, ctx: EngineCtx): S | null {
     case "explain":
       return timed(s, "order", ORDER_MS, ctx.now);
     case "result":
-      return nextRound(s, ctx);
+      return s.practice ? backToRules(s, ctx) : nextRound(s, ctx);
     case "score":
       return goToGame(s, s.index + 1, ctx);
     default:
@@ -432,6 +478,14 @@ export function act(s: S, from: number, action: FiestaAction, ctx: EngineCtx): S
       // Only the player with the remote (the main screen has its own button)
       if (from !== s.captain) return null;
       return advance(s, ctx);
+    }
+    case "practice": {
+      if (from !== s.captain) return null;
+      return practice(s, ctx);
+    }
+    case "stopPractice": {
+      if (from !== s.captain) return null;
+      return stopPractice(s, ctx);
     }
     case "passCaptain": {
       if (from !== s.captain || action.to === from || !s.players.some((p) => p.id === action.to)) return null;

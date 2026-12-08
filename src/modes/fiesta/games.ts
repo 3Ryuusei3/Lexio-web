@@ -63,6 +63,8 @@ export interface GameDef<R> {
   speedBonus?: boolean;
   /** About how long it lasts (shown by the roulette) */
   nominalMs?: number;
+  /** Out of the parties (kept so a party from an older app still draws) */
+  retired?: boolean;
   /** No clock for the whole game on the screens (AHORCADO: only its turns) */
   noClock?: boolean;
   /** State when the round starts (default: no answers) */
@@ -390,18 +392,21 @@ export interface BoardWord {
 }
 
 export interface CorrectaRound {
-  /** Board letters; "" = covered */
+  /** Board letters (all of them in sight) */
   letters: string[];
   board: BoardWord[];
-  options: [string, string];
-  right: 0 | 1;
+  /** Words for the pink slot: only one can be made with the letters */
+  options: string[];
+  right: number;
 }
 
+/** Words offered for CORRECTA's slot (the right one and two decoys) */
+export const CORRECTA_OPTIONS = 3;
+
 /**
- * A board with one covered letter and an empty slot: which of two words
- * goes in it? Both need a letter that can't be seen; only one of those
- * letters is really under the cover, and the words already on the board
- * give it away to whoever looks closely.
+ * INTRUSA the other way round: a board with an empty pink slot and three
+ * words of its size. Only one can be made with the letters; the others
+ * each need one letter that isn't there.
  */
 export const correcta: GameDef<CorrectaRound> = {
   id: "correcta",
@@ -415,61 +420,55 @@ export const correcta: GameDef<CorrectaRound> = {
     const all = Array.from(new Set([...easy, ...words]));
     for (const base of shuffle(byLength(easy, 7, 7), rng).slice(0, 120)) {
       const subs = subWords(base, easy, 4, 6);
-      if (subs.length < 6) continue;
-      const letters = shuffle(base.split(""), rng);
-      const hideAt = Math.floor(rng() * letters.length);
-      const hidden = letters[hideAt];
-      const visible = letterCounts(letters.filter((_, i) => i !== hideAt).join(""));
-      // The answer needs the covered letter
-      const targets = subs.filter((w) => w.length >= 5 && !canForm(w, visible));
-      if (!targets.length) continue;
-      const target = pick(targets, rng);
-      // Shown words: at least one uses the covered letter (the clue)
-      const others = shuffle(subs.filter((w) => w !== target), rng);
-      const clue = others.find((w) => w.includes(hidden) && !canForm(w, visible));
-      if (!clue) continue;
-      const shown = [clue, ...others.filter((w) => w !== clue).slice(0, 2)];
-      const empty = others.filter((w) => !shown.includes(w)).slice(0, 2);
-      // The decoy needs one letter that isn't on the board at all
+      if (subs.length < 5) continue;
       const pool = letterCounts(base);
-      const decoys = all.filter((w) => {
-        if (w.length !== target.length || !dict.has(w) || canForm(w, pool)) return false;
-        const miss = missingLetters(w, visible);
-        return miss.length === 1 && !base.includes(miss[0]);
-      });
-      if (!decoys.length) continue;
-      const decoy = pick(decoys, rng);
+      const target = pick(
+        subs.filter((w) => w.length >= 5),
+        rng,
+      );
+      if (!target) continue;
+      // Decoys: same size, one letter missing from the board
+      const decoys = shuffle(
+        all.filter((w) => {
+          if (w.length !== target.length || !dict.has(w) || canForm(w, pool)) return false;
+          return missingLetters(w, pool).length === 1;
+        }),
+        rng,
+      ).slice(0, CORRECTA_OPTIONS - 1);
+      if (decoys.length < CORRECTA_OPTIONS - 1) continue;
+      const others = shuffle(subs.filter((w) => w !== target), rng);
+      const shown = others.slice(0, 3);
+      const empty = others.slice(3, 5);
       const board: BoardWord[] = [
         ...shown.map((w) => ({ word: up(w), shown: true })),
         ...empty.map((w) => ({ word: up(w), shown: false })),
         { word: up(target), shown: false, target: true },
       ].sort((a, b) => a.word.length - b.word.length || a.word.localeCompare(b.word, "es"));
-      const right = rng() < 0.5 ? 0 : 1;
-      const options: [string, string] =
-        right === 0 ? [up(target), up(decoy)] : [up(decoy), up(target)];
+      const options = shuffle([target, ...decoys], rng);
       return {
-        letters: letters.map((c, i) => (i === hideAt ? "" : up(c))),
+        letters: shuffle(up(base).split(""), rng),
         board,
-        options,
-        right,
+        options: options.map(up),
+        right: options.indexOf(target),
       };
     }
     return null;
   },
   playMs: (_r, speed) => speedMs(15000, speed),
-  act: (_r, state, from, value, ms) =>
-    value === 0 || value === 1
+  act: (round, state, from, value, ms) =>
+    typeof value === "number" && Number.isInteger(value) && value >= 0 && value < round.options.length
       ? // A vote can be changed until the round ends
         { ...state, answers: { ...state.answers, [from]: { value, ms } } }
       : null,
   done: (_r, state, players) => everyoneAnswered(state, players),
   resolve(round, state, players, team) {
-    const votes = [0, 0];
-    const firstVote = Object.values(state.answers).sort((a, b) => a.ms - b.ms)[0];
-    for (const a of Object.values(state.answers)) votes[a.value as 0 | 1]++;
-    // The majority decides; a tie goes to whoever voted first
-    const chosen =
-      votes[0] === votes[1] ? (firstVote?.value as 0 | 1 | undefined) : votes[0] > votes[1] ? 0 : 1;
+    const votes = round.options.map(() => 0);
+    const byTime = Object.values(state.answers).sort((a, b) => a.ms - b.ms);
+    for (const a of byTime) votes[a.value as number]++;
+    // The majority decides; a tie goes to whoever voted first among the tied
+    const most = Math.max(...votes);
+    const tied = votes.flatMap((n, i) => (n === most && n > 0 ? [i] : []));
+    const chosen = tied.length === 1 ? tied[0] : byTime.find((a) => tied.includes(a.value as number))?.value;
     const judged = judgeEach(state, players, (v) => v === round.right);
     return {
       team,

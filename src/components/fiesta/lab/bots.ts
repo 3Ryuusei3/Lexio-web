@@ -60,7 +60,7 @@ export function botAction(s: FiestaRunState, id: number, accuracy: number): Move
       return c ? [[id, answer(c)]] : [];
     }
     case "correcta":
-      return mine ? [] : [[id, answer(right ? r.right : 1 - r.right)]];
+      return mine ? [] : [[id, answer(right ? r.right : (r.right + 1) % r.options.length)]];
     case "sinLaE":
       return mine ? [] : [[id, answer(right ? pickOne(r.valid) : "pepe")]];
     case "memoriza":

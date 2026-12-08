@@ -23,6 +23,7 @@ import useGroupName from "../hooks/useGroupName";
 import useBabelStore from "../store/useBabelStore";
 import { prepareBabelRoomRun, resetBabelRun } from "../modes/babel/controller";
 import { resetFiesta } from "../modes/fiesta/controller";
+import useFiestaStore from "../store/useFiestaStore";
 import { arcadeRoundTime } from "../modes/arcade";
 import { resetArcadeRun } from "../store/useArcadeStore";
 import { FiestaRoomSettings } from "./fiesta/FiestaRoomOptions";
@@ -98,7 +99,8 @@ export default function GameRoom() {
     joinedRef.current = n;
   }, [nonHostPlayers.length]);
 
-  const handleStart = async () => {
+  /** trial (FIESTA): a short practice party, always the same */
+  const handleStart = async (trial = false) => {
     if (!roomCode || !canStart || isStarting || !randomWord) return;
     // Host that plays: the same tap opens its keyboard (see primeMobileKeyboard)
     primeMobileKeyboard();
@@ -107,7 +109,7 @@ export default function GameRoom() {
       // BABEL: the shared run starts on floor 1 (its time comes from it)
       if (isBabel) prepareBabelRoomRun();
       // FIESTA: a fresh party (it starts after the countdown)
-      if (isFiesta) resetFiesta();
+      if (isFiesta) resetFiesta(trial);
       // INFINITO: a fresh run (shared with the phones from the host)
       if (gameMode === "arcade") resetArcadeRun();
       // INFINITO arcade: level 1's era can add seconds (RELOJ GENEROSO)
@@ -212,6 +214,11 @@ export default function GameRoom() {
   );
 
   // Players in the room (host and players see the same list)
+  // FIESTA: the player who will have the remote
+  const fiestaPick = useFiestaStore((s) => s.captainPick);
+  const fiestaPlayers = listedPlayers.filter((p) => p.role === "player");
+  const fiestaCaptain = fiestaPlayers.some((p) => p.id === fiestaPick) ? fiestaPick : fiestaPlayers[0]?.id;
+
   const playersPanel = (
     <div className="v-section score__container--box dark player-list room-players">
       {!useTabs && <h2 className="highlight">{t("room.playersList")}</h2>}
@@ -249,6 +256,18 @@ export default function GameRoom() {
                 >
                   {t("babel.room.makeCaptain")}
                 </button>
+              ) : isFiesta && player.role === "player" && player.id === fiestaCaptain ? (
+                // FIESTA: who gets the remote (the first one in, unless the
+                // main screen picks someone else)
+                <span className="captain-badge ml-auto">★ {t("fiesta.room.host")}</span>
+              ) : isFiesta && isHost && player.role === "player" ? (
+                <button
+                  type="button"
+                  className="btn btn--xs btn--ghost ml-auto captain-make"
+                  onClick={() => useFiestaStore.getState().patch({ captainPick: player.id })}
+                >
+                  {t("fiesta.room.makeHost")}
+                </button>
               ) : (
                 <h3 className="unguessed ml-auto">{player.score}</h3>
               )}
@@ -261,6 +280,7 @@ export default function GameRoom() {
           <h3 className="lost txt-center">{t("room.noPlayers")}</h3>
         )}
       </div>
+      {isFiesta && fiestaPlayers.length > 0 && <p className="captain-note">★ {t("fiesta.room.hostNote")}</p>}
       {isBabel && (
         <p className="captain-note">
           ★{" "}
@@ -303,10 +323,22 @@ export default function GameRoom() {
       <button
         className="btn btn--start"
         disabled={!canStart || isStarting}
-        onClick={handleStart}
+        onClick={() => void handleStart()}
       >
         {t("room.startGame")}
       </button>
+      {/* FIESTA: a practice party first (3 easy games, always the same) */}
+      {isFiesta && (
+        <button
+          type="button"
+          className="btn btn--sm btn--ghost"
+          disabled={!canStart || isStarting}
+          onClick={() => void handleStart(true)}
+        >
+          {t("fiesta.room.trial")}
+        </button>
+      )}
+      {isFiesta && <small className="txt-center">{t("fiesta.room.trialHint")}</small>}
       {!canStart && (
         <small className="txt-center">{t("room.needPlayer")}</small>
       )}

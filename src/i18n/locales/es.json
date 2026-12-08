@@ -2278,7 +2278,12 @@
           "todos": "CADA UNO A LO SUYO",
           "both": "EN EQUIPO O CADA UNO"
         }
-      }
+      },
+      "trial": "PARTIDA DE PRUEBA",
+      "trialHint": "3 JUEGOS FÁCILES, SIEMPRE LOS MISMOS, PARA APRENDER ANTES DE LA DE VERDAD",
+      "host": "ANFITRIÓN",
+      "makeHost": "HACER ANFITRIÓN",
+      "hostNote": "EL ANFITRIÓN LLEVA EL MANDO: DICE CUÁNDO SE SIGUE DESDE SU MÓVIL. POR DEFECTO, EL PRIMERO QUE ENTRA; LA TELE PUEDE CAMBIARLO AQUÍ O TOCANDO A OTRO JUGADOR DURANTE LA FIESTA."
     },
     "tv": {
       "gameOf": "JUEGO {{n}} / {{total}}",
@@ -2306,7 +2311,9 @@
       "landscape": "LA PANTALLA PRINCIPAL SE VE EN HORIZONTAL: ASÍ ENTRA TODO Y SE PUEDE DUPLICAR EN LA TELE",
       "leave": "SALIR DE LA SALA",
       "chooses": "{{name}} VA ÚLTIMO Y ELIGE",
-      "or": "O"
+      "or": "O",
+      "trial": "PARTIDA DE PRUEBA",
+      "giveCaptain": "DAR EL MANDO A {{name}}"
     },
     "phone": {
       "lookTv": "¡MIRA LA TELE!",
@@ -2330,7 +2337,8 @@
       "nextIn": "SIGUE EN",
       "youChoose": "VAS ÚLTIMO: ¡TÚ ELIGES EL SIGUIENTE JUEGO!",
       "react": "REACCIONA EN LA TELE",
-      "menu": "TU MENÚ"
+      "menu": "TU MENÚ",
+      "startAll": "EMPEZAR PARA TODOS"
     },
     "result": {
       "points": "¡PUNTOS!",
@@ -2416,7 +2424,7 @@
         "yes": "SÍ",
         "no": "NO",
         "explain": {
-          "1": "SALE UNA PALABRA: UNAS EXISTEN Y OTRAS SON INVENTADAS",
+          "1": "SALE UNA PALABRA: ¿EXISTE O ES INVENTADA?",
           "2": "TOCA SÍ O NO EN TU MÓVIL ANTES DE QUE SE QUEME LA MECHA",
           "3": "5 RONDAS. CUANTO ANTES ACIERTES, MÁS PUNTOS; ACERTAR SEGUIDO MULTIPLICA"
         },
@@ -2424,7 +2432,8 @@
           "1": "MIRA LA PALABRA EN LA TELE O EN TU MÓVIL",
           "2": "TOCA SÍ O NO",
           "3": "¡RÁPIDO, QUE LA MECHA SE QUEMA!"
-        }
+        },
+        "rule": "¿EXISTE O ES INVENTADA?"
       },
       "intrusa": {
         "name": "INTRUSA",
@@ -2433,15 +2442,16 @@
         "question": "UNA NO SALE CON ESTAS LETRAS",
         "ask": "¿CUÁL ES LA INTRUSA?",
         "explain": {
-          "1": "SALEN LAS LETRAS DE UN TABLERO Y 4 PALABRAS",
-          "2": "TRES SE FORMAN CON ESAS LETRAS; LA INTRUSA NECESITA UNA QUE NO ESTÁ",
+          "1": "FÍJATE BIEN EN LAS LETRAS PARA FORMAR PALABRAS",
+          "2": "VERÁS 4 PALABRAS: TRES SE FORMAN CON ESAS LETRAS, UNA NO",
           "3": "TÓCALA EN TU MÓVIL ANTES QUE NADIE. 5 RONDAS"
         },
         "role": {
           "1": "MIRA LAS LETRAS",
-          "2": "BUSCA LA PALABRA QUE NECESITA UNA LETRA QUE NO ESTÁ",
+          "2": "¿QUÉ PALABRA NO SE PUEDE FORMAR CON ELLAS?",
           "3": "TÓCALA ANTES QUE NADIE"
-        }
+        },
+        "rule": "TOCA LA QUE NO SE FORMA CON LAS LETRAS"
       },
       "desorden": {
         "name": "DESORDEN",
@@ -2451,21 +2461,22 @@
         "ask": "ESCRIBE LA PALABRA DE {{n}} LETRAS",
         "explain": {
           "1": "SALE UNA PALABRA CON LAS LETRAS REVUELTAS",
-          "2": "ESCRÍBELA BIEN EN TU MÓVIL; SI FALLAS, PRUEBA OTRA VEZ",
+          "2": "ESCRÍBELA BIEN EN TU MÓVIL. SI FALLAS, PRUEBA OTRA VEZ",
           "3": "5 RONDAS. EL PRIMERO EN ACERTAR SE LLEVA MÁS PUNTOS"
         },
         "role": {
           "1": "MIRA LAS LETRAS REVUELTAS",
           "2": "ESCRIBE LA PALABRA ORDENADA",
           "3": "SI TE EQUIVOCAS, PUEDES VOLVER A PROBAR"
-        }
+        },
+        "rule": "ORDENA LAS LETRAS Y ESCRIBE LA PALABRA"
       },
       "rellena": {
         "name": "RELLENA",
         "command": "¡RELLENA!",
         "hint": "UNA LETRA CADA UNO, SIN REPETIR",
-        "question": "UNA LETRA CADA UNO… ¡SIN REPETIR!",
-        "ask": "ELIGE UNA LETRA QUE FORME UNA PALABRA",
+        "question": "ELIGE UNA LETRA QUE COMPLETE LA PALABRA. ¡SIN REPETIR!",
+        "ask": "ELIGE UNA LETRA QUE COMPLETE LA PALABRA. ¡SIN REPETIR!",
         "firstTakes": "CADA LETRA ES PARA QUIEN LA COGE PRIMERO",
         "explain": {
           "1": "A LA PALABRA LE FALTA UNA LETRA",
@@ -2473,10 +2484,11 @@
           "3": "CUANDO NO QUEDAN LETRAS QUE VALGAN, LA RONDA TERMINA. 5 RONDAS"
         },
         "role": {
-          "1": "MIRA EL HUECO",
-          "2": "TOCA UNA LETRA LIBRE QUE ENCAJE",
+          "1": "MIRA EL HUECO DE LA PALABRA",
+          "2": "TOCA UNA LETRA QUE ENCAJE",
           "3": "¡CORRE ANTES DE QUE TE LA QUITEN!"
-        }
+        },
+        "rule": "UNA LETRA CADA UNO, SIN REPETIR"
       },
       "sinLaE": {
         "name": "SIN LA E",
@@ -2485,74 +2497,79 @@
         "question": "UNA PALABRA SIN LA {{letter}}",
         "banned": "LETRA PROHIBIDA: {{letter}}",
         "explain": {
-          "1": "SALE UN TABLERO… PERO LA E ESTÁ PROHIBIDA",
-          "2": "ESCRIBE UNA PALABRA DE 4 LETRAS O MÁS SIN E: EL MÓVIL NO TE DEJA PONERLA",
-          "3": "SON 5 RONDAS: CUANTO ANTES, MÁS PUNTOS"
+          "1": "SALEN UNAS LETRAS… PERO LA E ESTÁ PROHIBIDA",
+          "2": "ESCRIBE UNA PALABRA DE 4 LETRAS O MÁS CON ESAS LETRAS, PERO SIN LA E",
+          "3": "5 RONDAS: CUANTO ANTES, MÁS PUNTOS"
         },
         "role": {
           "1": "MIRA LAS LETRAS",
           "2": "ESCRIBE UNA PALABRA SIN E",
-          "3": "LA E NO SE PUEDE ESCRIBIR"
-        }
+          "3": "NO PUEDES USAR LA E PARA FORMAR PALABRAS"
+        },
+        "rule": "SIN LA E"
       },
       "correcta": {
         "name": "LA PALABRA CORRECTA",
         "command": "¡VOTAD!",
-        "hint": "¿QUÉ PALABRA VA EN EL HUECO ROSA?",
-        "question": "¿QUÉ PALABRA VA EN EL HUECO ROSA?",
-        "ask": "¿CUÁL VA EN EL HUECO?",
+        "hint": "SOLO UNA SE FORMA CON ESTAS LETRAS",
+        "question": "SOLO UNA SE FORMA CON ESTAS LETRAS: ¿CUÁL?",
+        "ask": "¿CUÁL SE FORMA CON ESTAS LETRAS?",
         "change": "PUEDES CAMBIAR TU VOTO HASTA QUE ACABE LA RONDA",
         "explain": {
-          "1": "EN EL TABLERO HAY UN HUECO ROSA Y UNA LETRA TAPADA",
-          "2": "SALEN DOS PALABRAS. LAS DOS NECESITAN UNA LETRA QUE NO SE VE, PERO SOLO UNA USA LA TAPADA",
-          "3": "VOTA EN TU MÓVIL; PUEDES CAMBIAR HASTA QUE ACABE LA RONDA. 5 RONDAS"
+          "1": "SALEN UNAS LETRAS Y UN TABLERO CON UN HUECO ROSA",
+          "2": "VERÁS 3 PALABRAS: SOLO UNA SE FORMA CON ESAS LETRAS; LAS OTRAS NECESITAN UNA QUE NO ESTÁ",
+          "3": "VÓTALA EN TU MÓVIL. PUEDES CAMBIAR HASTA QUE ACABE LA RONDA. 5 RONDAS"
         },
         "role": {
-          "1": "MIRA EL TABLERO Y LAS LETRAS EN LA TELE",
-          "2": "BUSCA QUÉ LETRA PUEDE ESTAR TAPADA",
+          "1": "MIRA LAS LETRAS",
+          "2": "BUSCA LA ÚNICA PALABRA QUE SE FORMA CON ELLAS",
           "3": "VOTA. ¡PUEDES CAMBIAR DE IDEA!"
-        }
+        },
+        "rule": "SOLO UNA SE FORMA CON LAS LETRAS"
       },
       "memoriza": {
         "name": "MEMORIZA",
         "command": "¡MEMORIZA!",
-        "hint": "LAS LETRAS SALEN 1 SEGUNDO",
+        "hint": "LAS LETRAS SALEN 3 SEGUNDOS",
         "look": "¡MÍRALA BIEN!",
         "again": "VUELVE A SALIR EN {{n}} S",
         "noMore": "YA NO VUELVE A SALIR",
         "lookNow": "¡MIRA LA TELE AHORA!",
         "ask": "ESCRIBE PALABRAS DE LAS {{n}} LETRAS QUE VISTE",
-        "halfway": "A MITAD DE TIEMPO SALEN OTRA VEZ",
+        "halfway": "A MITAD DEL TIEMPO SALEN OTRA VEZ",
         "explain": {
-          "1": "LAS LETRAS DEL TABLERO SE VEN SOLO 1 SEGUNDO",
-          "2": "LUEGO SE TAPAN: ESCRIBE PALABRAS DE MEMORIA",
-          "3": "A MITAD DE TIEMPO SE VEN OTRO SEGUNDO. ¡ATENTOS A LA TELE!"
+          "1": "AL EMPEZAR, LAS LETRAS SE VEN SOLO 3 SEGUNDOS EN LA TELE",
+          "2": "LUEGO SE TAPAN: ESCRIBE EN TU MÓVIL PALABRAS DE MEMORIA",
+          "3": "A LOS 30 S SE VEN OTROS 3 SEGUNDOS. ¡ATENTOS A LA TELE!"
         },
         "role": {
-          "1": "MIRA LA TELE AL EMPEZAR: ¡SOLO 1 SEGUNDO!",
-          "2": "ESCRIBE PALABRAS DEL TABLERO",
-          "3": "ESTATE ATENTO A MITAD DE TIEMPO"
-        }
+          "1": "AL EMPEZAR, MIRA LA TELE: ¡SOLO 3 SEGUNDOS!",
+          "2": "ESCRIBE PALABRAS CON ESAS LETRAS",
+          "3": "A MITAD DEL TIEMPO VUELVEN A SALIR"
+        },
+        "rule": "ESCRIBE DE MEMORIA"
       },
       "enOrden": {
         "name": "EN ORDEN",
         "command": "¡EN ORDEN!",
         "hint": "CADA UNO TIENE LETRAS: FORMAD PALABRAS JUNTOS",
         "goal": "EQUIPO: {{n}} / {{total}}",
-        "phoneHint": "TOCA TUS LETRAS CUANDO TOQUE",
+        "phoneHint": "PULSA UNA LETRA CUANDO SEA LA SIGUIENTE DE LA PALABRA",
         "undo": "DESHACER",
         "send": "¡ENVIAR!",
         "explain": {
-          "1": "CADA MÓVIL TIENE ALGUNAS LETRAS DEL TABLERO",
-          "2": "PARA FORMAR UNA PALABRA, CADA UNO TOCA SU LETRA CUANDO LE TOCA, EN ORDEN",
+          "1": "CADA MÓVIL TIENE ALGUNAS LETRAS",
+          "2": "PARA FORMAR UNA PALABRA, CADA UNO PULSA SU LETRA CUANDO ES LA SIGUIENTE",
           "3": "LLENAD LA MITAD DEL TABLERO. CUALQUIERA PUEDE DESHACER O ENVIAR"
         },
         "role": {
           "1": "TUS LETRAS ESTÁN EN TU MÓVIL",
-          "2": "TÓCALAS CUANDO TE TOQUE EN LA PALABRA",
+          "2": "PULSA UNA CUANDO SEA LA SIGUIENTE DE LA PALABRA",
           "3": "¡HABLAD PARA PONEROS DE ACUERDO!"
         },
-        "waitLetters": "AHORA NO TIENES LETRAS: TE LLEGAN TRAS LA SIGUIENTE PALABRA. ¡AYUDA A PENSARLA!"
+        "waitLetters": "AHORA NO TIENES LETRAS: TE LLEGAN TRAS LA SIGUIENTE PALABRA. ¡AYUDA A PENSARLA!",
+        "building": "LA PALABRA QUE ESTÁIS FORMANDO",
+        "rule": "PULSA TU LETRA CUANDO SEA LA SIGUIENTE"
       },
       "bailan": {
         "name": "LETRAS QUE BAILAN",
@@ -2561,15 +2578,16 @@
         "every": "SE BARAJAN CADA 1,5 S",
         "goal": "EQUIPO: {{n}} / {{total}}",
         "explain": {
-          "1": "LAS LETRAS DEL TABLERO CAMBIAN DE SITIO CADA 1,5 S",
-          "2": "MÍRALAS EN LA TELE Y ESCRIBE EN TU MÓVIL TODAS LAS PALABRAS QUE VEAS",
-          "3": "PALABRAS DE 3 LETRAS O MÁS; CADA LETRA PUNTÚA"
+          "1": "LAS LETRAS CAMBIAN DE SITIO CADA 1,5 S",
+          "2": "MÍRALAS Y ESCRIBE EN TU MÓVIL TODAS LAS PALABRAS QUE VEAS",
+          "3": "RELLENAD EL TABLERO ANTES DE QUE ACABE EL TIEMPO"
         },
         "role": {
-          "1": "MIRA LA TELE: LAS LETRAS NO ESTÁN EN TU MÓVIL",
-          "2": "ESCRIBE PALABRAS DE 3 LETRAS O MÁS",
-          "3": "CUANTO MÁS LARGAS, MÁS PUNTOS"
-        }
+          "1": "LAS LETRAS BAILAN EN LA TELE Y EN TU MÓVIL",
+          "2": "ESCRIBE EN TU MÓVIL TODAS LAS PALABRAS QUE VEAS",
+          "3": "RELLENAD EL TABLERO ANTES DE QUE ACABE EL TIEMPO"
+        },
+        "rule": "LAS LETRAS SE BARAJAN CADA 1,5 S"
       },
       "patata": {
         "name": "PATATA CALIENTE",
@@ -2583,9 +2601,9 @@
         "burnt": "FALLOS: −{{n}} S",
         "missCost": "CADA FALLO QUEMA {{n}} S DEL RELOJ",
         "explain": {
-          "1": "HAY 2 MINUTOS EN EL RELOJ Y UNA PATATA QUE VA PASANDO EN CORRO",
+          "1": "UNA PATATA VA PASANDO DE MÓVIL EN MÓVIL",
           "2": "QUIEN LA TIENE ESCRIBE UNA PALABRA Y LA PASA. LOS DEMÁS NO PUEDEN ESCRIBIR: ¡AYUDAD EN VOZ ALTA!",
-          "3": "CADA FALLO QUEMA 3 S. LLEGAD AL OBJETIVO DE PALABRAS ANTES DEL ¡BOOM!"
+          "3": "LLEGAD A {{goal}} PALABRAS ANTES DEL ¡BOOM! CADA FALLO QUEMA 3 S"
         },
         "role": {
           "1": "CUANDO TENGAS LA PATATA, ESCRIBE UNA PALABRA",
@@ -2594,7 +2612,8 @@
         },
         "youNext": "¡DESPUÉS TE TOCA A TI!",
         "missed": "¡{{name}} FALLÓ! −{{n}} S",
-        "missedYou": "¡FALLASTE! −{{n}} S"
+        "missedYou": "¡FALLASTE! −{{n}} S",
+        "rule": "QUIEN TIENE LA PATATA ESCRIBE"
       },
       "masLarga": {
         "name": "PALABRA MÁS LARGA",
@@ -2605,7 +2624,7 @@
         "done": "¡LA TIENE!",
         "doneYou": "¡LA TIENES! BUSCA OTRAS DE {{n}} LETRAS: +{{points}} CADA UNA",
         "explain": {
-          "1": "TENÉIS 60 S PARA ENCONTRAR LA PALABRA MÁS LARGA DEL TABLERO",
+          "1": "TENÉIS 60 S PARA FORMAR LA PALABRA MÁS LARGA CON LAS LETRAS",
           "2": "LA TELE ENSEÑA CUÁNTAS LETRAS TIENE LA MEJOR DE CADA UNO, PERO NO CUÁL ES",
           "3": "QUIEN DA CON LA MÁS LARGA BUSCA OTRAS IGUAL DE LARGAS; LOS DEMÁS PUNTÚAN POR EL TAMAÑO DE LA SUYA"
         },
@@ -2617,7 +2636,8 @@
         "extra": "+{{n}} MÁS",
         "refuse": {
           "done": "¡YA LA TIENES! AHORA SOLO VALEN LAS IGUAL DE LARGAS"
-        }
+        },
+        "rule": "BUSCA LA PALABRA MÁS LARGA"
       },
       "tictac": {
         "name": "TIC TAC",
@@ -2628,13 +2648,14 @@
         "explain": {
           "1": "TODOS ESCRIBEN EN EL MISMO TABLERO",
           "2": "CADA UNO PUEDE ENVIAR UNA PALABRA CADA 6 S, ACIERTE O NO",
-          "3": "LLENAD EL TABLERO ANTES DE QUE SE ACABE EL TIEMPO"
+          "3": "ENTRE TODOS, LLENAD EL TABLERO ANTES DE QUE SE ACABE EL TIEMPO"
         },
         "role": {
           "1": "ESCRIBE UNA PALABRA DEL TABLERO",
           "2": "LUEGO ESPERA 6 S A QUE SE RECARGUE",
           "3": "¡REPARTÍOS LAS PALABRAS EN VOZ ALTA!"
-        }
+        },
+        "rule": "1 PALABRA CADA 6 S"
       },
       "mentira": {
         "name": "TRIPLE MENTIRA",
@@ -2665,18 +2686,19 @@
         "typistHint": "SOLO TÚ PUEDES ESCRIBIR. ESCUCHA A TU EQUIPO",
         "shuffle": "SE BARAJAN SOLAS",
         "role": {
-          "1": "UNOS VEN EL TABLERO, OTROS VEN LAS LETRAS Y UNO ESCRIBE",
+          "1": "EN TU MÓVIL VERÁS UNA PARTE DEL JUEGO: EL TABLERO O LAS LETRAS",
           "2": "CUENTA EN VOZ ALTA LO QUE VES EN TU MÓVIL",
-          "3": "HAY QUE LLENAR LA MITAD DEL TABLERO",
+          "3": "HABLAD PARA LLENAR AL MENOS LA MITAD DEL TABLERO",
           "board": "VEN EL TABLERO",
           "letters": "VEN LAS LETRAS",
           "typist": "ESCRIBE"
         },
         "explain": {
-          "1": "NADIE LO TIENE TODO: CADA MÓVIL ENSEÑA UN TROZO",
-          "2": "UNOS VEN EL TABLERO, OTROS LAS LETRAS, Y SOLO UNO PUEDE ESCRIBIR",
+          "1": "NADIE LO TIENE TODO: UNOS VEN EL TABLERO, OTROS LAS LETRAS Y SOLO UNO ESCRIBE",
+          "2": "TRABAJAD JUNTOS PARA FORMAR EL TABLERO ENTRE LOS DISPOSITIVOS",
           "3": "HABLAD PARA LLENAR AL MENOS LA MITAD DEL TABLERO"
-        }
+        },
+        "rule": "¡HABLAD! NADIE LO TIENE TODO"
       },
       "ahorcado": {
         "name": "EL AHORCADO",
@@ -2702,14 +2724,14 @@
           "timeout": "¡{{name}} SE QUEDÓ SIN TIEMPO!"
         },
         "explain": {
-          "1": "HAY UNA PALABRA LARGA ESCONDIDA. CADA FALLO DIBUJA UN TROZO DEL AHORCADO, DESDE EL SUELO: A LOS 10, SE ACABA",
-          "2": "POR TURNOS, CADA UNO PIDE UNA LETRA DESDE SU MÓVIL: PUNTOS CADA VEZ QUE SALE",
-          "3": "CUALQUIERA PUEDE RESOLVER CUANDO QUIERA: MUCHOS PUNTOS, PERO SI FALLA PIERDE SU TURNO"
+          "1": "HAY QUE ADIVINAR UNA PALABRA LARGA. CON 10 FALLOS, ¡AHORCADO!",
+          "2": "POR TURNOS, CADA UNO PIDE UNA LETRA DESDE SU MÓVIL. SI ESTÁ, SUMA PUNTOS",
+          "3": "¿LA SABES? CUALQUIERA PUEDE RESOLVER CUANDO QUIERA. SI FALLA, PIERDE SU TURNO"
         },
         "role": {
           "1": "CUANDO TE TOQUE, TOCA UNA LETRA (TIENES 12 S)",
-          "2": "SI SALE, +30 POR CADA VEZ QUE ESTÁ EN LA PALABRA",
-          "3": "¿LA SABES? PULSA RESOLVER Y ESCRÍBELA: +150 Y MÁS SI QUEDAN LETRAS OCULTAS"
+          "2": "+30 POR CADA VEZ QUE SALE",
+          "3": "PULSA RESOLVER SI LA SABES: CUANTO ANTES, MÁS PUNTOS"
         },
         "refuse": {
           "turn": "NO ES TU TURNO",
@@ -2717,7 +2739,8 @@
           "wait": "ESPERA UN POCO PARA VOLVER A RESOLVER",
           "wrongSolve": "{{word}} NO ES: PIERDES TU TURNO",
           "ok": "¡{{word}}!"
-        }
+        },
+        "rule": "PIDE LETRAS POR TURNOS O RESUELVE"
       },
       "pesca": {
         "name": "PESCA",
@@ -2725,8 +2748,8 @@
         "hint": "SOLO LAS PALABRAS QUE SALEN CON LAS LETRAS",
         "ask": "¡PESCA LAS BUENAS!",
         "explain": {
-          "1": "POR TU MÓVIL NADAN PALABRAS: CASI TODAS SON TRAMPA",
-          "2": "PESCA SOLO LAS QUE SE FORMAN CON LAS LETRAS DEL TABLERO DE LA TELE",
+          "1": "POR TU MÓVIL NADAN PALABRAS. MUCHAS SON TRAMPA",
+          "2": "PESCA SOLO LAS QUE SE FORMAN CON LAS LETRAS",
           "3": "SEGUIDOS SUMAN MÁS (HASTA ×2) Y LOS DORADOS VALEN ×3. UNO MALO: PIERDES LA RACHA Y 2 S SIN CAÑA"
         },
         "role": {
@@ -2741,7 +2764,8 @@
         "gotBad": "¡PEZ MALO!",
         "gotGold": "¡PEZ DORADO! ×{{n}}",
         "streak": "RACHA ×{{n}}",
-        "gold": "PECES DORADOS ×{{n}}"
+        "gold": "PECES DORADOS ×{{n}}",
+        "rule": "PESCA SOLO LAS QUE SE FORMAN CON LAS LETRAS"
       },
       "destapa": {
         "name": "SE DESTAPA",
@@ -2750,7 +2774,7 @@
         "explain": {
           "1": "LAS FICHAS DE UNA PALABRA SE VAN DESTAPANDO UNA A UNA",
           "2": "EN CUANTO LA SEPAS, ESCRÍBELA EN TU MÓVIL",
-          "3": "CUANTAS MÁS FICHAS QUEDEN TAPADAS, MÁS PUNTOS. SI FALLAS, ESPERAS UN MOMENTO"
+          "3": "CUANTAS MÁS FICHAS QUEDEN TAPADAS, MÁS PUNTOS. CADA FALLO TE BLOQUEA UN MOMENTO"
         },
         "role": {
           "1": "MIRA CÓMO SE DESTAPAN LAS FICHAS",
@@ -2761,21 +2785,22 @@
         "refuse": {
           "wait": "¡FALLASTE! ESPERA UN MOMENTO",
           "wrongSolve": "{{word}} NO ES"
-        }
+        },
+        "rule": "ESCRÍBELA EN CUANTO LA SEPAS"
       },
       "escalera": {
         "name": "ESCALERA",
         "command": "¡A SUBIR!",
         "hint": "DE UNA PALABRA A OTRA, CAMBIANDO UNA LETRA",
         "explain": {
-          "1": "HAY QUE IR DE LA PALABRA DE ARRIBA A LA DE ABAJO",
-          "2": "POR TURNOS, CADA UNO CAMBIA UNA SOLA LETRA Y TIENE QUE SALIR OTRA PALABRA",
+          "1": "HAY QUE LLEGAR DE LA PALABRA DE ARRIBA A LA DE ABAJO",
+          "2": "POR TURNOS, CADA UNO CAMBIA UNA SOLA LETRA, SIN MOVER LAS DEMÁS: CASA → COSA",
           "3": "LA TELE DICE CUÁNTOS PASOS FALTAN COMO MÍNIMO: ¡LLEGAD ANTES DE QUE ACABE EL TIEMPO!"
         },
         "role": {
           "1": "CUANDO TE TOQUE, CAMBIA UNA LETRA DE LA ÚLTIMA PALABRA",
           "2": "TIENES 15 S POR TURNO",
-          "3": "ACERCARSE DA MÁS PUNTOS, Y LLEGAR, MUCHOS MÁS"
+          "3": "LLEGA A LA PALABRA FINAL ANTES DE QUE ACABE EL TIEMPO"
         },
         "left": "FALTAN AL MENOS {{n}} PASOS",
         "leftOne": "¡FALTA 1 PASO!",
@@ -2797,16 +2822,17 @@
           "oneLetter": "{{word}}: CAMBIA SOLO UNA LETRA",
           "noPath": "DESDE {{word}} NO SE LLEGA",
           "turn": "AHORA NO ES TU TURNO"
-        }
+        },
+        "rule": "CAMBIA UNA SOLA LETRA, SIN MOVER LAS DEMÁS"
       },
       "lexidle": {
         "name": "LEXIDLE",
         "command": "¡ADIVINA LA PALABRA!",
         "hint": "UNA PALABRA DE 5 LETRAS PARA TODOS",
         "explain": {
-          "1": "HAY UNA PALABRA SECRETA DE 5 LETRAS Y 6 INTENTOS",
-          "2": "TODOS ENVIÁIS UNA PALABRA A LA VEZ: VERDE, EN SU SITIO; AMARILLA, EN OTRO SITIO",
-          "3": "LA TELE ENSEÑA LO QUE SABE EL GRUPO Y LAS 3 QUE MÁS SE ACERCAN. QUIEN LA ACIERTA, ¡GANA!"
+          "1": "HAY UNA PALABRA SECRETA DE 5 LETRAS. TENÉIS 6 INTENTOS",
+          "2": "EN CADA INTENTO, TODOS ENVIÁIS UNA. VERDE: LETRA EN SU SITIO. AMARILLA: ESTÁ, PERO EN OTRO SITIO",
+          "3": "LA TELE JUNTA LO QUE SABE EL GRUPO. QUIEN LA ACIERTA, ¡GANA!"
         },
         "role": {
           "1": "ENVÍA UNA PALABRA DE 5 LETRAS EN CADA INTENTO",
@@ -2826,7 +2852,11 @@
         "refuse": {
           "size": "TIENE QUE TENER 5 LETRAS",
           "wait": "ESPERA AL SIGUIENTE INTENTO"
-        }
+        },
+        "rule": "VERDE: EN SU SITIO · AMARILLA: EN OTRO",
+        "artGreen": "EN SU SITIO",
+        "artYellow": "EN OTRO SITIO",
+        "artGrey": "NO ESTÁ"
       },
       "parejas": {
         "name": "PAREJAS",
@@ -2834,8 +2864,8 @@
         "hint": "JUNTA LAS PALABRAS QUE TIENEN LAS MISMAS LETRAS",
         "explain": {
           "1": "PRIMERO, LA TELE ENSEÑA UN MOMENTO TODAS LAS PALABRAS",
-          "2": "CADA UNO TIENE SUS CARTAS EN EL MÓVIL: LEVANTA DOS Y JUNTA LAS QUE TIENEN LAS MISMAS LETRAS",
-          "3": "¡GANA QUIEN TERMINE ANTES! HAY UN TIEMPO MÁXIMO"
+          "2": "LUEGO, EN TU MÓVIL, LEVANTA DOS CARTAS: SI TIENEN LAS MISMAS LETRAS (AMOR Y ROMA), ¡PAREJA!",
+          "3": "6 PAREJAS. ¡GANA QUIEN TERMINE ANTES! HAY UN TIEMPO MÁXIMO"
         },
         "role": {
           "1": "MEMORIZA LAS PALABRAS DE LA TELE",
@@ -2847,7 +2877,8 @@
         "lookTv": "¡MIRA LA TELE! SON LAS PALABRAS DE TUS CARTAS",
         "pairs": "{{n}} / {{total}} PAREJAS",
         "place": "¡{{n}}.º!",
-        "doneYou": "¡TERMINASTE! QUEDASTE {{n}}.º"
+        "doneYou": "¡TERMINASTE! QUEDASTE {{n}}.º",
+        "rule": "JUNTA LAS QUE TIENEN LAS MISMAS LETRAS"
       }
     },
     "refuse": {
@@ -2928,6 +2959,12 @@
     "art": {
       "boom": "¡BOOM!",
       "caught": "¡{{word}}!"
+    },
+    "practice": {
+      "try": "PROBAR UNA RONDA",
+      "tag": "PRÁCTICA · NO PUNTÚA",
+      "back": "VOLVER A LAS REGLAS",
+      "stopPractice": "PARAR LA PRÁCTICA"
     }
   },
   "onboarding": {

@@ -17,10 +17,13 @@ const EX: Record<Lang, Record<string, string>> = {
     real: "CASTOR",
     fake: "CASPOR",
     letters: "CAMINOS",
-    w1: "CAMA",
+    w1: "MANOS",
     w2: "MINA",
     w3: "COSA",
-    intruder: "CERO",
+    intruder: "PISO",
+    fit: "MANOS",
+    noFit1: "MANTO",
+    noFit2: "MARCO",
     scrambled: "RSCOA",
     solved: "ROSCA",
     pattern: "CA_A",
@@ -30,7 +33,7 @@ const EX: Record<Lang, Record<string, string>> = {
     board1: "SOL",
     board2: "LOSA",
     board3: "SALON",
-    big: "GUIRNALDA",
+    big: "CAMIONES",
     fakes: "LXOSAW",
     good: "LOSA",
     bad: "LOSO",
@@ -52,6 +55,9 @@ const EX: Record<Lang, Record<string, string>> = {
     w2: "STAR",
     w3: "SNIT",
     intruder: "TRAP",
+    fit: "RAIN",
+    noFit1: "RAID",
+    noFit2: "TRAP",
     scrambled: "OHSUE",
     solved: "HOUSE",
     pattern: "CA_E",
@@ -79,9 +85,22 @@ const EX: Record<Lang, Record<string, string>> = {
 
 const lang = (): Lang => (getPlayLanguage() === "en" ? "en" : "es");
 
-function Tiles({ v, hidden = [], marked = [], mark = "" }: { v: string; hidden?: number[]; marked?: number[]; mark?: string }) {
+function Tiles({
+  v,
+  hidden = [],
+  marked = [],
+  mark = "",
+  small = false,
+}: {
+  v: string;
+  hidden?: number[];
+  marked?: number[];
+  mark?: string;
+  /** Smaller tiles (long words, or several rows) */
+  small?: boolean;
+}) {
   return (
-    <div className="selectedWord fiesta-tiles fiesta-art__tiles">
+    <div className={`selectedWord fiesta-tiles fiesta-art__tiles ${small ? "fiesta-art__tiles--sm" : ""}`}>
       {v.split("").map((c, i) => (
         <span
           key={i}
@@ -128,7 +147,32 @@ const Pips = ({ n, on }: { n: number; on: number }) => (
 );
 const Row = ({ children }: { children: React.ReactNode }) => <div className="fiesta-art__row">{children}</div>;
 const Col = ({ children }: { children: React.ReactNode }) => <div className="fiesta-art__col">{children}</div>;
-const Crossed = ({ children }: { children: React.ReactNode }) => <span className="fiesta-art__crossed">{children}</span>;
+/** A wrong word: a cross before it (not struck through: easier to read) */
+const Crossed = ({ children }: { children: React.ReactNode }) => <span className="fiesta-art__crossed">✗ {children}</span>;
+/** A word to pick (INTRUSA, CORRECTA): good, bad or being tapped */
+const Opt = ({ children, tone = "" }: { children: React.ReactNode; tone?: "" | "bad" | "good" | "press" }) => (
+  <span className={`fiesta-art__opt ${tone ? `is-${tone}` : ""}`}>
+    {tone === "bad" ? "✗ " : tone === "good" ? "✓ " : ""}
+    {children}
+  </span>
+);
+/** A phone with what you see on it */
+const Phone = ({ children, who, color }: { children: React.ReactNode; who?: string; color?: string }) => (
+  <span className="fiesta-art__phone">
+    {who && color && <Player c={who} color={color} />}
+    {children}
+  </span>
+);
+/** Its children come in one after the other, in a loop */
+const Seq = ({ children, col = false }: { children: React.ReactNode; col?: boolean }) => (
+  <div className={`fiesta-art__${col ? "col" : "row"} fiesta-art__seq`}>
+    {(Array.isArray(children) ? children : [children]).map((c, i) => (
+      <span key={i} style={{ "--i": i } as React.CSSProperties}>
+        {c}
+      </span>
+    ))}
+  </div>
+);
 
 const YELLOW = "var(--clr-accent-primary)";
 const ORANGE = "var(--clr-babel)";
@@ -160,22 +204,39 @@ export function explainArt(game: FiestaGameId): React.ReactNode[] {
     case "intrusa":
       return [
         <Tiles key={1} v={x.letters} />,
-        <Words key={2} list={[[x.w1, true], [x.w2, true], [x.intruder, false], [x.w3, true]]} />,
-        <Row key={3}>
-          <Player c="A" color={YELLOW} />
-          <Big>{i18n.t("fiesta.art.caught", { word: x.intruder })}</Big>
-        </Row>,
+        <Col key={2}>
+          <Opt>{x.w1}</Opt>
+          <Opt>{x.w2}</Opt>
+          <Opt tone="bad">{x.intruder}</Opt>
+          <Opt>{x.w3}</Opt>
+        </Col>,
+        <Phone key={3} who="A" color={YELLOW}>
+          <Opt>{x.w1}</Opt>
+          <Opt tone="press">{x.intruder}</Opt>
+          <Opt>{x.w3}</Opt>
+        </Phone>,
       ];
     case "desorden":
       return [
         <Tiles key={1} v={x.scrambled} />,
-        <Row key={2}>
-          <Arrow />
+        <Seq key={2} col>
+          <Tiles v={x.scrambled} small />
+          <span className="fiesta-art__down">
+            <Arrow />
+          </span>
           <BoardWord word={x.solved} shown />
-        </Row>,
+        </Seq>,
         <Col key={3}>
-          <Big>1.º</Big>
-          <Pips n={5} on={1} />
+          <Row>
+            <Player c="A" color={YELLOW} />
+            <Big>1.º</Big>
+            <Chip>+150</Chip>
+          </Row>
+          <Row>
+            <Player c="M" color={GREEN} />
+            <Big>2.º</Big>
+            <Chip>+110</Chip>
+          </Row>
         </Col>,
       ];
     case "rellena":
@@ -201,37 +262,50 @@ export function explainArt(game: FiestaGameId): React.ReactNode[] {
       ];
     case "correcta":
       return [
-        <Tiles key={1} v={x.letters} hidden={[2]} />,
-        <Words key={2} list={[[x.w1, true], [x.w2, true], [x.w3, false]]} />,
-        <Row key={3}>
-          <Chip>A · {x.w3}</Chip>
-          <Chip tone="btn--lose">B · {x.intruder}</Chip>
-        </Row>,
+        <Col key={1}>
+          <Tiles v={x.letters} />
+          <div className="fiesta-art__words">
+            <BoardWord word={x.w2} shown />
+            <BoardWord word={x.fit} shown={false} className="fiesta-target" />
+          </div>
+        </Col>,
+        <Col key={2}>
+          <Opt tone="bad">{x.noFit1}</Opt>
+          <Opt tone="good">{x.fit}</Opt>
+          <Opt tone="bad">{x.noFit2}</Opt>
+        </Col>,
+        <Phone key={3} who="A" color={YELLOW}>
+          <Opt>{x.noFit1}</Opt>
+          <Opt tone="press">{x.fit}</Opt>
+          <Opt>{x.noFit2}</Opt>
+        </Phone>,
       ];
     case "memoriza":
       return [
         <Col key={1}>
           <Tiles v={x.letters} />
-          <Chip>1 S</Chip>
+          <Chip>3 S</Chip>
         </Col>,
         <Tiles key={2} v={x.letters} hidden={x.letters.split("").map((_, i) => i)} />,
         <Words key={3} list={[[x.w1, true], [x.w2, false], [x.w3, true]]} />,
       ];
     case "enOrden":
       return [
-        <Col key={1}>
-          <Row>
-            <Player c="A" color={YELLOW} />
+        <Row key={1}>
+          <Phone who="A" color={YELLOW}>
             <Tiles v={x.solved.slice(0, 2)} />
-          </Row>
-          <Row>
-            <Player c="M" color={GREEN} />
+          </Phone>
+          <Phone who="M" color={GREEN}>
             <Tiles v={x.solved.slice(2)} />
-          </Row>
-        </Col>,
-        <div key={2} className="selectedWord fiesta-tiles fiesta-art__tiles fiesta-building">
+          </Phone>
+        </Row>,
+        <div key={2} className="selectedWord fiesta-tiles fiesta-art__tiles fiesta-building fiesta-art__seq">
           {x.solved.split("").map((c, i) => (
-            <span key={i} className="selectedLetter" style={{ "--owner": i < 2 ? YELLOW : GREEN } as React.CSSProperties}>
+            <span
+              key={i}
+              className="selectedLetter"
+              style={{ "--owner": i < 2 ? YELLOW : GREEN, "--i": i } as React.CSSProperties}
+            >
               {c}
             </span>
           ))}
@@ -263,22 +337,35 @@ export function explainArt(game: FiestaGameId): React.ReactNode[] {
       ];
     case "masLarga":
       return [
-        <Tiles key={1} v={x.big} />,
-        <Tiles key={2} v={x.big.slice(0, 6)} hidden={[0, 1, 2, 3, 4, 5]} />,
+        <Tiles key={1} v={x.big} small />,
+        <Tiles key={2} v={x.big.slice(0, 6)} hidden={[0, 1, 2, 3, 4, 5]} small />,
         <Big key={3}>{tf("fiesta.games.masLarga.done")}</Big>,
       ];
     case "tictac":
       return [
         <Words key={1} list={[[x.board1, true], [x.board2, false], [x.board3, true]]} />,
-        <Row key={2}>
-          <Player c="A" color={YELLOW} />
-          <Chip>6 S</Chip>
-        </Row>,
-        <Row key={3}>
-          <Player c="A" color={YELLOW} />
-          <Player c="L" color={ORANGE} />
-          <Player c="M" color={GREEN} />
-        </Row>,
+        <Col key={2}>
+          <Row>
+            <Player c="A" color={YELLOW} />
+            <Arrow />
+            <BoardWord word={x.board2} shown />
+          </Row>
+          <Chip>{tf("fiesta.games.tictac.every", { n: 6 })}</Chip>
+        </Col>,
+        <Seq key={3} col>
+          <Row>
+            <Player c="A" color={YELLOW} />
+            <BoardWord word={x.board1} shown />
+          </Row>
+          <Row>
+            <Player c="L" color={ORANGE} />
+            <BoardWord word={x.board2} shown />
+          </Row>
+          <Row>
+            <Player c="M" color={GREEN} />
+            <BoardWord word={x.board3} shown />
+          </Row>
+        </Seq>,
       ];
     case "mentira":
       return [
@@ -293,12 +380,12 @@ export function explainArt(game: FiestaGameId): React.ReactNode[] {
     case "compartir":
       return [
         <Row key={1}>
-          <span className="fiesta-art__phone">
+          <Phone>
             <Words list={[[x.board2, false]]} />
-          </span>
-          <span className="fiesta-art__phone">
+          </Phone>
+          <Phone>
             <Tiles v={x.board2.slice(0, 2)} />
-          </span>
+          </Phone>
           <span className="fiesta-art__phone fiesta-art__phone--type">ABC</span>
         </Row>,
         <Big key={2}>{tf("fiesta.games.compartir.talk")}</Big>,
@@ -356,32 +443,35 @@ export function explainArt(game: FiestaGameId): React.ReactNode[] {
     case "escalera":
       return [
         <Col key={1}>
-          <Tiles v={x.lad1} />
-          <Tiles v={x.lad2} marked={[1]} mark="is-changed" />
+          <Tiles v={x.lad1} small />
+          <span className="fiesta-art__dots" aria-hidden="true">⋮</span>
+          <Tiles v={x.lad3} small />
         </Col>,
-        <Row key={2}>
-          <Player c="A" color={YELLOW} />
-          <Arrow />
-          <Player c="B" color={ORANGE} />
-        </Row>,
+        <Seq key={2} col>
+          <Tiles v={x.lad1} small />
+          <Tiles v={x.lad2} marked={[1]} mark="is-changed" small />
+        </Seq>,
         <Col key={3}>
-          <Tiles v={x.lad3} />
+          <Tiles v={x.lad2} small />
           <Chip>{tf("fiesta.games.escalera.leftOne")}</Chip>
         </Col>,
       ];
     case "lexidle":
       return [
         <Col key={1}>
-          <Tiles v={x.lexTry} marked={[0]} mark="is-g" />
-          <Tiles v={x.lex} hidden={[0, 1, 2, 3, 4]} />
+          <Tiles v={x.lexTry} marked={[0]} mark="is-g" small />
+          <Tiles v={x.lex} hidden={[0, 1, 2, 3, 4]} small />
         </Col>,
-        <Row key={2}>
-          <Player c="A" color={YELLOW} />
-          <Player c="B" color={ORANGE} />
-          <Player c="C" color={GREEN} />
-        </Row>,
+        <div key={2} className="fiesta-art__legend">
+          <Tiles v="P" marked={[0]} mark="is-g" small />
+          <span>{tf("fiesta.games.lexidle.artGreen")}</span>
+          <Tiles v="R" marked={[0]} mark="is-y" small />
+          <span>{tf("fiesta.games.lexidle.artYellow")}</span>
+          <Tiles v="D" marked={[0]} mark="is-x" small />
+          <span>{tf("fiesta.games.lexidle.artGrey")}</span>
+        </div>,
         <Col key={3}>
-          <Tiles v={x.lex} marked={[0, 1, 2, 3, 4]} mark="is-g" />
+          <Tiles v={x.lex} marked={[0, 1, 2, 3, 4]} mark="is-g" small />
           <Big>+300</Big>
         </Col>,
       ];

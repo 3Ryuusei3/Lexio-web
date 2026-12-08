@@ -184,5 +184,9 @@ export type FiestaAction =
   | { type: "react"; emoji: number }
   /** The player with the remote: «continue», like the main screen's button */
   | { type: "advance" }
+  /** The player with the remote: a practice round, from the rules */
+  | { type: "practice" }
+  /** The player with the remote: cut the practice round, back to the rules */
+  | { type: "stopPractice" }
   /** The player with the remote hands it to someone else */
   | { type: "passCaptain"; to: number };

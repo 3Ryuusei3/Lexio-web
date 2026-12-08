@@ -265,8 +265,11 @@ export function TimeAlarm() {
 }
 
 /** Phones: the time left while playing (a bar and the seconds) */
-export function PhoneClock() {
-  const { left, gone } = usePhaseClock(250);
+export function PhoneClock({ turn }: { turn?: { left: number; total: number } }) {
+  const phase = usePhaseClock(250);
+  // Games with turns show the turn's clock instead (one clock per screen)
+  const left = turn ? Math.max(0, Math.min(turn.total, turn.left)) : phase.left;
+  const gone = turn ? 1 - left / turn.total : phase.gone;
   const secs = Math.ceil(left / 1000);
   const state = gone > 0.75 ? "late" : gone > 0.4 ? "mid" : "";
   return (
@@ -487,12 +490,25 @@ function ConfettiView({ pieces = 90, party = false }: { pieces?: number; party?:
 export const Confetti = memo(ConfettiView);
 
 /** What «continue» says now (main screen and the phone with the remote) */
+/** Numbers some rules quote from this round (PATATA's goal) */
+export function useExplainParams(): Record<string, unknown> {
+  const goal = useFiestaStore((s) => (s.round as { goal?: number } | null)?.goal);
+  return { goal: goal ?? "" };
+}
+
+/** A rule's step number: a cream tile, big enough to read */
+export function StepNumber({ n }: { n: number }) {
+  return <span className="fiesta-stepnum">{n}</span>;
+}
+
 export function useContinueLabel(): string {
   const { t } = useTranslation();
   const phase = useFiestaStore((s) => s.phase);
   const roundNo = useFiestaStore((s) => s.roundNo);
   const rounds = useFiestaStore((s) => s.rounds);
   const isLast = useFiestaStore((s) => s.index >= s.plan.length - 1);
+  const practice = useFiestaStore((s) => s.practice);
+  if (phase === "result" && practice) return t("fiesta.practice.back");
   if (phase === "roulette") return t("fiesta.tv.playShort");
   if (phase === "explain") return t("fiesta.tv.play");
   if (phase === "score") return isLast ? t("fiesta.tv.toPodium") : t("fiesta.tv.nextGame");
@@ -537,6 +553,14 @@ export function Crown({ className = "" }: { className?: string }) {
 
 /** This game's twist (see FiestaMod): a hot tag with its name, and what it
  *  does under it when `desc` */
+/** A practice round is on: it scores nothing */
+export function PracticeTag({ className = "" }: { className?: string }) {
+  const { t } = useTranslation();
+  const on = useFiestaStore((s) => s.practice && (s.phase === "play" || s.phase === "result"));
+  if (!on) return null;
+  return <span className={`fiesta-tag fiesta-tag--pink fiesta-practice ${className}`}>{t("fiesta.practice.tag")}</span>;
+}
+
 export function ModTag({ desc = false, className = "" }: { desc?: boolean; className?: string }) {
   const { t } = useTranslation();
   const mod = useFiestaStore((s) => s.mod);

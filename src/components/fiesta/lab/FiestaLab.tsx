@@ -12,6 +12,9 @@ import useFiestaStore, { INITIAL_FIESTA, type FiestaRunState } from "../../../st
 import useGameStore from "../../../store/useGameStore";
 import {
   advanceFiesta,
+  practiceFiesta,
+  stopPracticeFiesta,
+  giveCaptainFiesta,
   labRun,
   resetFiesta,
   setFiestaPaused,
@@ -51,7 +54,7 @@ const BOTS: FiestaPlayer[] = [
 type Msg =
   | { t: "state"; run: Omit<FiestaRunState, "deadline">; msLeft: number }
   | { t: "action"; m: ActionMessage }
-  | { t: "advance" }
+  | { t: "advance"; what?: "practice" | "stopPractice" | { captain: number } }
   | { t: "hello" };
 
 const runKeys = (Object.keys(INITIAL_FIESTA) as (keyof FiestaRunState)[]).filter((k) => k !== "deadline");
@@ -82,7 +85,7 @@ function LabView({ view }: { view: "tv" | "phone" }) {
       setReady(true);
     };
     setLabActionSink((m) => ch.postMessage({ t: "action", m } satisfies Msg));
-    setLabAdvanceSink(() => ch.postMessage({ t: "advance" } satisfies Msg));
+    setLabAdvanceSink((what) => ch.postMessage({ t: "advance", what } satisfies Msg));
     ch.postMessage({ t: "hello" } satisfies Msg);
     return () => {
       setLabActionSink(null);
@@ -176,7 +179,12 @@ function LabControl() {
       const m = e.data;
       if (m.t === "hello") send();
       else if (m.t === "action") labDispatch(m.m.from, m.m.action);
-      else if (m.t === "advance") advanceFiesta();
+      else if (m.t === "advance") {
+        if (m.what === "practice") practiceFiesta();
+        else if (m.what === "stopPractice") stopPracticeFiesta();
+        else if (typeof m.what === "object") giveCaptainFiesta(m.what.captain);
+        else advanceFiesta();
+      }
     };
     const onResize = () => setWidth(window.innerWidth);
     window.addEventListener("resize", onResize);

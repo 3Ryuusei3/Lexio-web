@@ -71,10 +71,11 @@ function MemorizaPhone({ round, meId, send }: PhoneProps<MemorizaRound>) {
         {t("fiesta.games.memoriza.ask", { n: round.letters.length })}
       </p>
       <FiestaBoard board={round.board} found={x?.words ?? {}} className="fiesta-lexio--phone" />
-      <WordEntry meId={meId} send={send} />
+      {/* Above the input: under it, it was in the keyboard's space */}
       <small className="fiesta-phone__hint">
         {elapsed < MEMORIZA_MS / 2 + MEMORIZA_FLASH_MS ? t("fiesta.games.memoriza.halfway") : t("fiesta.games.memoriza.noMore")}
       </small>
+      <WordEntry meId={meId} send={send} />
     </>
   );
 }
@@ -134,6 +135,7 @@ function EnOrdenTv({ round }: { round: EnOrdenRound }) {
         <span className="btn btn--deco btn--xs fiesta-count">
           {t("fiesta.games.enOrden.goal", { n, total: round.goal })}
         </span>
+        <p className="fiesta-enorden__label">{t("fiesta.games.enOrden.building")}</p>
         <Building round={round} seq={x?.seq ?? []} />
         <SentLine />
         {/* Who holds which letters */}

@@ -86,6 +86,9 @@ export interface FiestaRunState {
   /** The player with the remote (the first one in): moves the party on from
    *  their phone, so the main screen needs no keyboard or mouse */
   captain: number | null;
+  /** Chosen in the room (by the main screen) before the party: who gets the
+   *  remote at the start (null, or gone: the first one in) */
+  captainPick: number | null;
   /** The next command says «¡MÁS RÁPIDO!» */
   faster: boolean;
   stats: Record<number, FiestaStats>;
@@ -103,6 +106,11 @@ export interface FiestaRunState {
   reactAt: Record<number, number>;
   /** Waiting for the main screen's «continue» (no clock) */
   hold: boolean;
+  /** A trial party: always the same few games and boards, to learn */
+  trial: boolean;
+  /** A practice round is on (from the rules, scores nothing; then back to
+   *  the rules) */
+  practice: boolean;
   /** When the current phase ends (local clock) */
   deadline: number;
   /** How long the current phase lasts (bars and countdowns) */
@@ -131,6 +139,7 @@ export const INITIAL_FIESTA: FiestaRunState = {
   ready: [],
   roulette: null,
   captain: null,
+  captainPick: null,
   faster: false,
   stats: {},
   gamesPlayed: 0,
@@ -141,6 +150,8 @@ export const INITIAL_FIESTA: FiestaRunState = {
   reactions: [],
   reactAt: {},
   hold: false,
+  trial: false,
+  practice: false,
   deadline: 0,
   phaseMs: 0,
 };
@@ -161,7 +172,7 @@ type FiestaOptions = Pick<FiestaRunState, "list" | "picked" | "count" | "maxPlay
 function savedOptions(): FiestaOptions {
   try {
     const raw = JSON.parse(localStorage.getItem(OPTIONS_KEY) ?? "{}") as Partial<FiestaRunState>;
-    const picked = Array.isArray(raw.picked) ? raw.picked.filter((id) => id in GAMES) : [];
+    const picked = Array.isArray(raw.picked) ? raw.picked.filter((id) => id in GAMES && !GAMES[id].retired) : [];
     const list =
       raw.list === "juntos" || raw.list === "todos" || raw.list === "mezcla" ? raw.list
       : raw.list === "custom" && picked.length >= MIN_CUSTOM_GAMES ? "custom"
@@ -183,7 +194,8 @@ const useFiestaStore = create<FiestaStoreWithOptions>((set, get) => ({
   ...INITIAL_FIESTA,
   ...savedOptions(),
   patch: (p) => set(p),
-  reset: () => set((s) => ({ ...INITIAL_FIESTA, list: s.list, picked: s.picked, count: s.count, maxPlayers: s.maxPlayers })),
+  reset: () =>
+    set((s) => ({ ...INITIAL_FIESTA, list: s.list, picked: s.picked, count: s.count, maxPlayers: s.maxPlayers, captainPick: s.captainPick })),
   setOptions: (p) => {
     set(p);
     try {

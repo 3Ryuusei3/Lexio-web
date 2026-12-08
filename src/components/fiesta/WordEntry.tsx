@@ -11,6 +11,28 @@ import useMobileLayout from "../../hooks/useMobileLayout";
 import { focusInputWithoutScroll, primeMobileKeyboard } from "../../utils/mobileKeyboard";
 import { cleanWord, type Attempt } from "../../modes/fiesta/games2";
 import useFiestaStore from "../../store/useFiestaStore";
+import type { FiestaGameId } from "../../modes/fiesta/types";
+
+/** Games typed on the phone: its keyboard comes up with «¡ENTENDIDO!» */
+export const TYPING_GAMES = new Set<FiestaGameId>([
+  "desorden",
+  "sinLaE",
+  "bailan",
+  "patata",
+  "masLarga",
+  "tictac",
+  "mentira",
+  "compartir",
+  "memoriza",
+  "destapa",
+  "escalera",
+  "lexidle",
+]);
+/** Typing games where everyone types all along: the phone keeps the
+ *  keyboard's space for the whole game (FiestaPhone), not only while the
+ *  input is there. The rest (COMPARTIR's typist, AHORCADO's «solve») keep
+ *  it with the input */
+export const KEEPS_KEYBOARD = new Set<FiestaGameId>([...TYPING_GAMES].filter((g) => g !== "compartir"));
 
 interface Props {
   send: (word: string) => void;
@@ -104,7 +126,7 @@ export default function WordEntry({ send, meId, disabled = false, banned, placeh
           spellCheck={false}
         />
       </div>
-      {isMobile && (
+      {isMobile && !(game && KEEPS_KEYBOARD.has(game)) && (
         <KeyboardReserve onActivate={() => inputRef.current?.focus({ preventScroll: true })} />
       )}
     </div>

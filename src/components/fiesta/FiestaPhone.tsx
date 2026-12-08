@@ -22,30 +22,44 @@ import {
   ScoreChips,
   TimeAlarm,
   gameColor,
+  PracticeTag,
+  StepNumber,
   useContinueLabel,
+  useExplainParams,
   useMe,
 } from "./parts";
 import { GAMES } from "../../modes/fiesta/registry";
+import { AHORCADO_TURN_MS } from "../../modes/fiesta/games4";
+import { ESCALERA_TURN_MS, LEXIDLE_GUESS_MS } from "../../modes/fiesta/games5";
+import { useElapsed } from "./games2";
+import { KEEPS_KEYBOARD, TYPING_GAMES } from "./WordEntry";
+import KeyboardReserve from "../../atoms/KeyboardReserve";
+import useMobileLayout from "../../hooks/useMobileLayout";
 import { ScorePhone } from "./FiestaScore";
 import FiestaPodium from "./FiestaPodium";
 import FitText from "../../atoms/FitText";
 import { primeMobileKeyboard, releaseMobileKeyboard } from "../../utils/mobileKeyboard";
 
-/** Games typed on the phone: its keyboard comes up with «¡ENTENDIDO!» */
-const TYPING_GAMES = new Set<FiestaGameId>([
-  "desorden",
-  "sinLaE",
-  "bailan",
-  "patata",
-  "masLarga",
-  "tictac",
-  "mentira",
-  "compartir",
-  "memoriza",
-  "destapa",
-  "escalera",
-  "lexidle",
-]);
+
+/** Games whose phone already asks it in so many words: no rule line */
+const RULE_IN_VIEW = new Set<FiestaGameId>(["enOrden", "correcta"]);
+
+/** Games with turns: the phone's top bar is the turn's clock, not the
+ *  game's (one clock per screen; the TV keeps the game's) */
+const TURN_CLOCK: Partial<Record<FiestaGameId, { ms: number; at: (x: { turnAt?: number; at?: number; turn?: number | null } | undefined) => number | null }>> = {
+  ahorcado: { ms: AHORCADO_TURN_MS, at: (x) => (x?.turn != null ? (x.turnAt ?? 0) : null) },
+  escalera: { ms: ESCALERA_TURN_MS, at: (x) => (x?.turn != null ? (x.turnAt ?? 0) : null) },
+  lexidle: { ms: LEXIDLE_GUESS_MS, at: (x) => x?.at ?? 0 },
+};
+
+function TurnClock({ game }: { game: FiestaGameId }) {
+  const elapsed = useElapsed(250);
+  const x = useFiestaStore((s) => s.play.x as Parameters<NonNullable<(typeof TURN_CLOCK)[FiestaGameId]>["at"]>[0]);
+  const def = TURN_CLOCK[game]!;
+  const at = def.at(x);
+  // Between turns (passing it on): a full bar
+  return <PhoneClock turn={{ left: at === null ? def.ms : at + def.ms - elapsed, total: def.ms }} />;
+}
 
 function LookAtTv({ sub }: { sub?: string }) {
   const { t } = useTranslation();
@@ -109,17 +123,23 @@ function Explain() {
   const game = useFiestaStore((s) => s.game)!;
   const ready = useFiestaStore((s) => s.ready);
   const players = useFiestaStore((s) => s.players.length);
+  const team = useFiestaStore((s) => s.team);
+  const params = useExplainParams();
   const imReady = !!me && ready.includes(me.id);
   const steps = explainSteps(game);
   return (
     <>
       <ModTag desc />
+      {/* Together or each for themselves (the TV says it too) */}
+      <p className="fiesta-phone__team">
+        <span className={`fiesta-tag ${team === "juntos" ? "fiesta-tag--team" : ""}`}>{t(`fiesta.team.${team}`)}</span>
+      </p>
       <section className="babel-panel babel-panel--pink fiesta-phone__role">
         <h2 className="babel-panel__label">{t("fiesta.phone.yourRole")}</h2>
         {Array.from({ length: steps }, (_, i) => (
           <p key={i}>
-            <span className="btn btn--deco btn--xs btn--lose">{i + 1}</span>
-            {t(`fiesta.games.${game}.role.${i + 1}`)}
+            <StepNumber n={i + 1} />
+            {t(`fiesta.games.${game}.role.${i + 1}`, params)}
           </p>
         ))}
       </section>
@@ -215,11 +235,12 @@ function Result() {
 function RulesModal({ game, onClose }: { game: FiestaGameId; onClose: () => void }) {
   const { t } = useTranslation();
   const steps = explainSteps(game);
+  const params = useExplainParams();
   const list = (key: "explain" | "role") =>
     Array.from({ length: steps }, (_, i) => (
       <p key={i}>
-        <span className="btn btn--deco btn--xs btn--lose">{i + 1}</span>
-        {t(`fiesta.games.${game}.${key}.${i + 1}`)}
+        <StepNumber n={i + 1} />
+        {t(`fiesta.games.${game}.${key}.${i + 1}`, params)}
       </p>
     ));
   return createPortal(
@@ -417,17 +438,44 @@ function CaptainBar() {
   const me = useMe();
   const captain = useFiestaStore((s) => s.captain);
   const hold = useFiestaStore((s) => s.hold);
+  const phase = useFiestaStore((s) => s.phase);
+  const practicing = useFiestaStore((s) => s.practice && s.phase === "play");
+  const others = useFiestaStore((s) => s.players.length > 1);
   const label = useContinueLabel();
+  const [passing, setPassing] = useState(false);
   if (!me || captain !== me.id) return null;
   return (
     <div className="fiesta-captain">
       {hold ? (
-        <button type="button" className="btn btn--lose fiesta-captain__go" onClick={() => sendFiestaAction({ type: "advance" })}>
-          {label}
+        <>
+          {/* From the rules: a practice round for everyone first */}
+          {phase === "explain" && (
+            <button type="button" className="btn btn--ghost btn--sm fiesta-captain__go" onClick={() => sendFiestaAction({ type: "practice" })}>
+              {t("fiesta.practice.try")}
+            </button>
+          )}
+          {/* Yellow: it moves everyone on (not the pink «¡ENTENDIDO!», only yours) */}
+          <button type="button" className="btn fiesta-captain__go" onClick={() => sendFiestaAction({ type: "advance" })}>
+            {phase === "explain" ? t("fiesta.phone.startAll") : label}
+          </button>
+        </>
+      ) : practicing ? (
+        // (a «go» button: it stays above the keyboard's space)
+        <button type="button" className="btn btn--ghost btn--sm fiesta-captain__go" onClick={() => sendFiestaAction({ type: "stopPractice" })}>
+          {t("fiesta.practice.stopPractice")}
         </button>
-      ) : (
+      ) : null}
+      {/* You have the remote, and you can hand it over (it was hidden in your
+          menu) */}
+      <div className="fiesta-captain__row">
         <small className="fiesta-captain__hint">{t("fiesta.phone.captainHint")}</small>
-      )}
+        {others && (
+          <button type="button" className="btn btn--xs btn--ghost fiesta-captain__pass" onClick={() => setPassing(true)}>
+            {t("fiesta.phone.passCaptain")}
+          </button>
+        )}
+      </div>
+      {passing && <PassModal onClose={() => setPassing(false)} />}
     </div>
   );
 }
@@ -437,21 +485,30 @@ export default function FiestaPhone() {
   const me = useMe();
   const phase = useFiestaStore((s) => s.phase);
   const players = useFiestaStore((s) => s.players);
-  const noClock = useFiestaStore((s) => !!s.game && !!GAMES[s.game].noClock);
+  const game = useFiestaStore((s) => s.game);
+  const noClock = !!game && !!GAMES[game].noClock;
   // Between games: emojis for the TV (not while picking the game)
   const picking = useFiestaStore((s) => s.phase === "roulette" && !s.roulette?.stopped && s.roulette?.picker === me?.id);
   // Nothing to type outside a game: the kept keyboard goes down
   useEffect(() => {
     if (phase !== "order" && phase !== "play" && phase !== "result") releaseMobileKeyboard();
   }, [phase]);
+  const isMobile = useMobileLayout();
   if (phase === "podium") return <FiestaPodium />;
   // The party is full: this phone only watches
   const watching = phase !== "idle" && !!me && !players.some((p) => p.id === me.id);
+  const keepKeyboard =
+    !watching && !!game && KEEPS_KEYBOARD.has(game) && (phase === "order" || phase === "play" || phase === "result");
   return (
     <div className={`game__container game__container--player fiesta-phone fiesta-phone--${phase}`}>
       <PhoneHead />
       {/* The time left (the TV shows it too, but not everyone looks up) */}
-      {!watching && phase === "play" && !noClock && <PhoneClock />}
+      {!watching && phase === "play" && (game && TURN_CLOCK[game] ? <TurnClock game={game} /> : !noClock && <PhoneClock />)}
+      {!watching && <PracticeTag className="fiesta-phone__practice" />}
+      {/* The game's key rule, always in sight while playing */}
+      {!watching && phase === "play" && game && !RULE_IN_VIEW.has(game) && (
+        <p className="fiesta-phone__rule">{t(`fiesta.games.${game}.rule`)}</p>
+      )}
       {!watching && <TimeAlarm />}
       <main className="fiesta-phone__body">
         {watching ? (
@@ -476,6 +533,16 @@ export default function FiestaPhone() {
       </main>
       {!watching && !picking && (phase === "roulette" || phase === "result" || phase === "score") && <ReactBar />}
       {!watching && phase !== "idle" && <CaptainBar />}
+      {/* Typing games: the keyboard's space stays for the whole game (also
+          once you got it, between rounds and on the round's banner), at
+          the bottom as in the other modes, so nothing jumps */}
+      {isMobile && keepKeyboard && (
+        <KeyboardReserve
+          onActivate={() =>
+            document.querySelector<HTMLInputElement>(".fiesta-entry input:not(:disabled)")?.focus({ preventScroll: true })
+          }
+        />
+      )}
     </div>
   );
 }

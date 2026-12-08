@@ -30,9 +30,7 @@ export const GAMES: Record<FiestaGameId, GameDef<any>> = {
   parejas,
 };
 
-export const SHORT_GAMES = (Object.keys(GAMES) as FiestaGameId[]).filter(
-  (id) => GAMES[id].kind === "short",
-);
-export const LONG_GAMES = (Object.keys(GAMES) as FiestaGameId[]).filter(
-  (id) => GAMES[id].kind === "long",
-);
+/** Games a party can play (not the retired ones) */
+export const PLAYABLE_GAMES = (Object.keys(GAMES) as FiestaGameId[]).filter((id) => !GAMES[id].retired);
+export const SHORT_GAMES = PLAYABLE_GAMES.filter((id) => GAMES[id].kind === "short");
+export const LONG_GAMES = PLAYABLE_GAMES.filter((id) => GAMES[id].kind === "long");

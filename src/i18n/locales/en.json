@@ -2293,7 +2293,12 @@
           "todos": "EACH ON THEIR OWN",
           "both": "TEAM OR EACH ON THEIR OWN"
         }
-      }
+      },
+      "trial": "PRACTICE PARTY",
+      "trialHint": "3 EASY GAMES, ALWAYS THE SAME, TO LEARN BEFORE THE REAL ONE",
+      "host": "HOST",
+      "makeHost": "MAKE HOST",
+      "hostNote": "THE HOST HAS THE REMOTE: THEY SAY WHEN TO GO ON FROM THEIR PHONE. BY DEFAULT, THE FIRST ONE IN; THE TV CAN CHANGE IT HERE OR BY TAPPING ANOTHER PLAYER DURING THE PARTY."
     },
     "tv": {
       "gameOf": "GAME {{n}} / {{total}}",
@@ -2321,7 +2326,9 @@
       "landscape": "THE MAIN SCREEN GOES SIDEWAYS: THAT WAY IT ALL FITS AND IT CAN BE MIRRORED TO THE TV",
       "leave": "LEAVE THE ROOM",
       "chooses": "{{name}} IS LAST AND PICKS",
-      "or": "OR"
+      "or": "OR",
+      "trial": "PRACTICE PARTY",
+      "giveCaptain": "GIVE THE REMOTE TO {{name}}"
     },
     "phone": {
       "lookTv": "LOOK AT THE TV!",
@@ -2345,7 +2352,8 @@
       "nextIn": "NEXT IN",
       "youChoose": "YOU'RE LAST: YOU PICK THE NEXT GAME!",
       "react": "REACT ON THE TV",
-      "menu": "YOUR MENU"
+      "menu": "YOUR MENU",
+      "startAll": "START FOR EVERYONE"
     },
     "result": {
       "points": "POINTS!",
@@ -2431,7 +2439,7 @@
         "yes": "YES",
         "no": "NO",
         "explain": {
-          "1": "A WORD SHOWS UP: SOME ARE REAL AND SOME ARE MADE UP",
+          "1": "A WORD SHOWS UP: IS IT REAL OR MADE UP?",
           "2": "TAP YES OR NO ON YOUR PHONE BEFORE THE FUSE BURNS OUT",
           "3": "5 ROUNDS. THE SOONER YOU GET IT, THE MORE POINTS; RIGHT ANSWERS IN A ROW MULTIPLY"
         },
@@ -2439,7 +2447,8 @@
           "1": "LOOK AT THE WORD ON THE TV OR YOUR PHONE",
           "2": "TAP YES OR NO",
           "3": "QUICK, THE FUSE IS BURNING!"
-        }
+        },
+        "rule": "REAL OR MADE UP?"
       },
       "intrusa": {
         "name": "INTRUDER",
@@ -2448,15 +2457,16 @@
         "question": "ONE CAN'T BE MADE WITH THESE LETTERS",
         "ask": "WHICH ONE IS THE INTRUDER?",
         "explain": {
-          "1": "A BOARD'S LETTERS AND 4 WORDS SHOW UP",
-          "2": "THREE CAN BE MADE WITH THOSE LETTERS; THE ODD ONE NEEDS ONE THAT ISN'T THERE",
+          "1": "LOOK CLOSELY AT THE LETTERS TO MAKE WORDS",
+          "2": "YOU WILL SEE 4 WORDS: THREE CAN BE MADE WITH THOSE LETTERS, ONE CAN'T",
           "3": "TAP IT ON YOUR PHONE BEFORE ANYONE ELSE. 5 ROUNDS"
         },
         "role": {
           "1": "LOOK AT THE LETTERS",
-          "2": "FIND THE WORD THAT NEEDS A LETTER THAT ISN'T THERE",
+          "2": "WHICH WORD CAN'T BE MADE WITH THEM?",
           "3": "TAP IT BEFORE ANYONE ELSE"
-        }
+        },
+        "rule": "TAP THE ONE THE LETTERS CAN'T MAKE"
       },
       "desorden": {
         "name": "SCRAMBLE",
@@ -2466,21 +2476,22 @@
         "ask": "TYPE THE {{n}}-LETTER WORD",
         "explain": {
           "1": "A WORD SHOWS UP WITH ITS LETTERS SCRAMBLED",
-          "2": "TYPE IT RIGHT ON YOUR PHONE; IF YOU MISS, TRY AGAIN",
+          "2": "TYPE IT RIGHT ON YOUR PHONE. IF YOU MISS, TRY AGAIN",
           "3": "5 ROUNDS. THE FIRST TO GET IT TAKES MORE POINTS"
         },
         "role": {
           "1": "LOOK AT THE SCRAMBLED LETTERS",
           "2": "TYPE THE WORD IN ORDER",
           "3": "WRONG? TRY AGAIN"
-        }
+        },
+        "rule": "UNSCRAMBLE THE LETTERS AND TYPE THE WORD"
       },
       "rellena": {
         "name": "FILL IT",
         "command": "FILL IT!",
         "hint": "ONE LETTER EACH, NO REPEATS",
-        "question": "ONE LETTER EACH… NO REPEATS!",
-        "ask": "PICK A LETTER THAT MAKES A WORD",
+        "question": "PICK A LETTER THAT COMPLETES THE WORD. NO REPEATS!",
+        "ask": "PICK A LETTER THAT COMPLETES THE WORD. NO REPEATS!",
         "firstTakes": "EACH LETTER IS FOR WHOEVER TAKES IT FIRST",
         "explain": {
           "1": "THE WORD IS MISSING A LETTER",
@@ -2488,10 +2499,11 @@
           "3": "WHEN NO GOOD LETTERS ARE LEFT, THE ROUND ENDS. 5 ROUNDS"
         },
         "role": {
-          "1": "LOOK AT THE GAP",
-          "2": "TAP A FREE LETTER THAT FITS",
+          "1": "LOOK AT THE WORD'S GAP",
+          "2": "TAP A LETTER THAT FITS",
           "3": "HURRY BEFORE SOMEONE TAKES IT!"
-        }
+        },
+        "rule": "ONE LETTER EACH, NO REPEATS"
       },
       "sinLaE": {
         "name": "NO E",
@@ -2500,38 +2512,40 @@
         "question": "A WORD WITHOUT {{letter}}",
         "banned": "BANNED LETTER: {{letter}}",
         "explain": {
-          "1": "A BOARD SHOWS UP… BUT THE E IS BANNED",
-          "2": "TYPE A WORD OF 4 LETTERS OR MORE WITHOUT AN E: YOUR PHONE WON'T LET YOU TYPE IT",
+          "1": "SOME LETTERS SHOW UP… BUT THE E IS BANNED",
+          "2": "TYPE A WORD OF 4 LETTERS OR MORE WITH THOSE LETTERS, BUT WITHOUT THE E",
           "3": "5 ROUNDS: THE SOONER, THE MORE POINTS"
         },
         "role": {
           "1": "LOOK AT THE LETTERS",
           "2": "TYPE A WORD WITHOUT E",
-          "3": "THE E CAN'T BE TYPED"
-        }
+          "3": "YOU CAN'T USE THE E TO MAKE WORDS"
+        },
+        "rule": "NO E"
       },
       "correcta": {
         "name": "THE RIGHT WORD",
         "command": "VOTE!",
-        "hint": "WHICH WORD GOES IN THE PINK SLOT?",
-        "question": "WHICH WORD GOES IN THE PINK SLOT?",
-        "ask": "WHICH ONE GOES IN THE SLOT?",
+        "hint": "ONLY ONE CAN BE MADE WITH THESE LETTERS",
+        "question": "ONLY ONE CAN BE MADE WITH THESE LETTERS: WHICH?",
+        "ask": "WHICH ONE DO THESE LETTERS MAKE?",
         "change": "YOU CAN CHANGE YOUR VOTE UNTIL THE ROUND ENDS",
         "explain": {
-          "1": "THE BOARD HAS A PINK GAP AND A COVERED LETTER",
-          "2": "TWO WORDS SHOW UP. BOTH NEED A LETTER YOU CAN'T SEE, BUT ONLY ONE USES THE COVERED ONE",
-          "3": "VOTE ON YOUR PHONE; YOU CAN CHANGE IT UNTIL THE ROUND ENDS. 5 ROUNDS"
+          "1": "SOME LETTERS AND A BOARD WITH A PINK SLOT SHOW UP",
+          "2": "YOU WILL SEE 3 WORDS: ONLY ONE CAN BE MADE WITH THOSE LETTERS; THE OTHERS NEED ONE THAT ISN'T THERE",
+          "3": "VOTE FOR IT ON YOUR PHONE. YOU CAN CHANGE IT UNTIL THE ROUND ENDS. 5 ROUNDS"
         },
         "role": {
-          "1": "LOOK AT THE BOARD AND THE LETTERS ON THE TV",
-          "2": "WORK OUT WHICH LETTER IS COVERED",
+          "1": "LOOK AT THE LETTERS",
+          "2": "FIND THE ONLY WORD THEY CAN MAKE",
           "3": "VOTE. YOU CAN CHANGE YOUR MIND!"
-        }
+        },
+        "rule": "ONLY ONE CAN BE MADE WITH THE LETTERS"
       },
       "memoriza": {
         "name": "MEMORIZE",
         "command": "MEMORIZE!",
-        "hint": "THE LETTERS SHOW FOR 1 SECOND",
+        "hint": "THE LETTERS SHOW FOR 3 SECONDS",
         "look": "LOOK CLOSELY!",
         "again": "BACK IN {{n}} S",
         "noMore": "IT WON'T SHOW AGAIN",
@@ -2539,35 +2553,38 @@
         "ask": "TYPE WORDS FROM THE {{n}} LETTERS YOU SAW",
         "halfway": "HALFWAY THROUGH THEY SHOW AGAIN",
         "explain": {
-          "1": "THE BOARD'S LETTERS SHOW FOR JUST 1 SECOND",
-          "2": "THEN THEY ARE COVERED: TYPE WORDS FROM MEMORY",
-          "3": "HALFWAY THROUGH THEY SHOW FOR ANOTHER SECOND. WATCH THE TV!"
+          "1": "AT THE START, THE LETTERS SHOW ON THE TV FOR JUST 3 SECONDS",
+          "2": "THEN THEY ARE COVERED: TYPE WORDS FROM MEMORY ON YOUR PHONE",
+          "3": "AT 30 S THEY SHOW FOR ANOTHER 3 SECONDS. WATCH THE TV!"
         },
         "role": {
-          "1": "LOOK AT THE TV AT THE START: JUST 1 SECOND!",
-          "2": "TYPE WORDS FROM THE BOARD",
-          "3": "WATCH OUT HALFWAY THROUGH"
-        }
+          "1": "AT THE START, LOOK AT THE TV: JUST 3 SECONDS!",
+          "2": "TYPE WORDS WITH THOSE LETTERS",
+          "3": "HALFWAY THROUGH THEY SHOW AGAIN"
+        },
+        "rule": "TYPE FROM MEMORY"
       },
       "enOrden": {
         "name": "IN ORDER",
         "command": "IN ORDER!",
         "hint": "EACH HAS SOME LETTERS: MAKE WORDS TOGETHER",
         "goal": "TEAM: {{n}} / {{total}}",
-        "phoneHint": "TAP YOUR LETTERS WHEN THEIR TURN COMES",
+        "phoneHint": "TAP A LETTER WHEN IT'S THE NEXT ONE IN THE WORD",
         "undo": "UNDO",
         "send": "SEND!",
         "explain": {
-          "1": "EACH PHONE HAS SOME OF THE BOARD'S LETTERS",
-          "2": "TO MAKE A WORD, EACH PLAYER TAPS THEIR LETTER WHEN IT'S THEIR TURN, IN ORDER",
+          "1": "EACH PHONE HAS SOME LETTERS",
+          "2": "TO MAKE A WORD, EACH PLAYER TAPS THEIR LETTER WHEN IT'S THE NEXT ONE",
           "3": "FILL HALF THE BOARD. ANYONE CAN UNDO OR SEND"
         },
         "role": {
           "1": "YOUR LETTERS ARE ON YOUR PHONE",
-          "2": "TAP THEM WHEN THEIR TURN COMES IN THE WORD",
+          "2": "TAP ONE WHEN IT'S THE NEXT IN THE WORD",
           "3": "TALK TO AGREE ON THE WORD!"
         },
-        "waitLetters": "NO LETTERS RIGHT NOW: THEY COME TO YOU AFTER THE NEXT WORD. HELP THINK OF IT!"
+        "waitLetters": "NO LETTERS RIGHT NOW: THEY COME TO YOU AFTER THE NEXT WORD. HELP THINK OF IT!",
+        "building": "THE WORD YOU ARE MAKING",
+        "rule": "TAP YOUR LETTER WHEN IT'S NEXT"
       },
       "bailan": {
         "name": "DANCING LETTERS",
@@ -2576,15 +2593,16 @@
         "every": "SHUFFLED EVERY 1.5 S",
         "goal": "TEAM: {{n}} / {{total}}",
         "explain": {
-          "1": "THE BOARD'S LETTERS CHANGE PLACES EVERY 1.5 S",
-          "2": "WATCH THEM ON THE TV AND TYPE EVERY WORD YOU SEE ON YOUR PHONE",
-          "3": "WORDS OF 3 LETTERS OR MORE; EVERY LETTER SCORES"
+          "1": "THE LETTERS CHANGE PLACES EVERY 1.5 S",
+          "2": "WATCH THEM AND TYPE EVERY WORD YOU SEE ON YOUR PHONE",
+          "3": "FILL THE BOARD BEFORE TIME RUNS OUT"
         },
         "role": {
-          "1": "LOOK AT THE TV: THE LETTERS AREN'T ON YOUR PHONE",
-          "2": "TYPE WORDS OF 3+ LETTERS",
-          "3": "THE LONGER, THE MORE POINTS"
-        }
+          "1": "THE LETTERS DANCE ON THE TV AND ON YOUR PHONE",
+          "2": "TYPE EVERY WORD YOU SEE ON YOUR PHONE",
+          "3": "FILL THE BOARD BEFORE TIME RUNS OUT"
+        },
+        "rule": "THE LETTERS SHUFFLE EVERY 1.5 S"
       },
       "patata": {
         "name": "HOT POTATO",
@@ -2598,9 +2616,9 @@
         "burnt": "MISSES: −{{n}} S",
         "missCost": "EACH MISS BURNS {{n}} S OFF THE CLOCK",
         "explain": {
-          "1": "THERE ARE 2 MINUTES ON THE CLOCK AND A POTATO PASSED AROUND THE CIRCLE",
+          "1": "A POTATO IS PASSED FROM PHONE TO PHONE",
           "2": "WHOEVER HOLDS IT TYPES A WORD AND PASSES IT. THE OTHERS CAN'T TYPE: HELP OUT LOUD!",
-          "3": "EVERY MISS BURNS 3 S. REACH THE WORDS GOAL BEFORE THE BOOM!"
+          "3": "REACH {{goal}} WORDS BEFORE THE BOOM! EVERY MISS BURNS 3 S"
         },
         "role": {
           "1": "WHEN YOU GET THE POTATO, TYPE A WORD",
@@ -2609,7 +2627,8 @@
         },
         "youNext": "YOU'RE NEXT!",
         "missed": "{{name}} MISSED! −{{n}} S",
-        "missedYou": "YOU MISSED! −{{n}} S"
+        "missedYou": "YOU MISSED! −{{n}} S",
+        "rule": "WHOEVER HOLDS THE POTATO TYPES"
       },
       "masLarga": {
         "name": "LONGEST WORD",
@@ -2620,7 +2639,7 @@
         "done": "GOT IT!",
         "doneYou": "GOT IT! FIND MORE WITH {{n}} LETTERS: +{{points}} EACH",
         "explain": {
-          "1": "YOU HAVE 60 S TO FIND THE LONGEST WORD ON THE BOARD",
+          "1": "YOU HAVE 60 S TO MAKE THE LONGEST WORD WITH THE LETTERS",
           "2": "THE TV SHOWS HOW MANY LETTERS EACH PLAYER'S BEST WORD HAS, BUT NOT WHICH ONE",
           "3": "WHOEVER FINDS THE LONGEST LOOKS FOR OTHERS JUST AS LONG; THE REST SCORE BY THE SIZE OF THEIRS"
         },
@@ -2632,7 +2651,8 @@
         "extra": "+{{n}} MORE",
         "refuse": {
           "done": "YOU HAVE IT! NOW ONLY ONES JUST AS LONG COUNT"
-        }
+        },
+        "rule": "FIND THE LONGEST WORD"
       },
       "tictac": {
         "name": "TICK TOCK",
@@ -2643,13 +2663,14 @@
         "explain": {
           "1": "EVERYONE TYPES ON THE SAME BOARD",
           "2": "EACH PLAYER CAN SEND ONE WORD EVERY 6 S, RIGHT OR WRONG",
-          "3": "FILL THE BOARD BEFORE TIME RUNS OUT"
+          "3": "TOGETHER, FILL THE BOARD BEFORE TIME RUNS OUT"
         },
         "role": {
           "1": "TYPE A WORD FROM THE BOARD",
           "2": "THEN WAIT 6 S TO RECHARGE",
           "3": "SPLIT THE WORDS OUT LOUD!"
-        }
+        },
+        "rule": "1 WORD EVERY 6 S"
       },
       "mentira": {
         "name": "TRIPLE LIE",
@@ -2680,18 +2701,19 @@
         "typistHint": "ONLY YOU CAN TYPE. LISTEN TO YOUR TEAM",
         "shuffle": "THEY SHUFFLE BY THEMSELVES",
         "role": {
-          "1": "SOME SEE THE BOARD, OTHERS THE LETTERS, AND ONE TYPES",
+          "1": "YOUR PHONE SHOWS A PART OF THE GAME: THE BOARD OR THE LETTERS",
           "2": "SAY OUT LOUD WHAT YOU SEE ON YOUR PHONE",
-          "3": "FILL HALF THE BOARD",
+          "3": "TALK TO FILL AT LEAST HALF THE BOARD",
           "board": "SEE THE BOARD",
           "letters": "SEE THE LETTERS",
           "typist": "TYPES"
         },
         "explain": {
-          "1": "NOBODY HAS IT ALL: EACH PHONE SHOWS A PIECE",
-          "2": "SOME SEE THE BOARD, OTHERS THE LETTERS, AND ONLY ONE CAN TYPE",
+          "1": "NOBODY HAS IT ALL: SOME SEE THE BOARD, OTHERS THE LETTERS AND ONLY ONE TYPES",
+          "2": "WORK TOGETHER TO FILL THE BOARD ACROSS YOUR PHONES",
           "3": "TALK TO FILL AT LEAST HALF THE BOARD"
-        }
+        },
+        "rule": "TALK! NOBODY HAS IT ALL"
       },
       "ahorcado": {
         "name": "HANGMAN",
@@ -2717,14 +2739,14 @@
           "timeout": "{{name}} RAN OUT OF TIME!"
         },
         "explain": {
-          "1": "A LONG WORD IS HIDDEN. EVERY MISS DRAWS A PIECE OF THE HANGMAN, FROM THE GROUND UP: AT 10, IT'S OVER",
-          "2": "TAKING TURNS, EACH PLAYER ASKS FOR A LETTER FROM THEIR PHONE: POINTS EVERY TIME IT APPEARS",
-          "3": "ANYONE CAN SOLVE IT ANY TIME: LOTS OF POINTS, BUT A WRONG GUESS LOSES THEIR TURN"
+          "1": "GUESS A LONG WORD. AT 10 MISSES, HANGED!",
+          "2": "TAKING TURNS, EACH PLAYER ASKS FOR A LETTER FROM THEIR PHONE. IF IT'S THERE, IT SCORES",
+          "3": "KNOW IT? ANYONE CAN SOLVE IT ANY TIME. A WRONG GUESS LOSES THEIR TURN"
         },
         "role": {
           "1": "ON YOUR TURN, TAP A LETTER (YOU HAVE 12 S)",
-          "2": "IF IT'S THERE, +30 FOR EVERY TIME IT IS IN THE WORD",
-          "3": "KNOW IT? TAP SOLVE AND TYPE IT: +150, MORE IF LETTERS ARE STILL HIDDEN"
+          "2": "+30 FOR EVERY TIME IT APPEARS",
+          "3": "TAP SOLVE IF YOU KNOW IT: THE SOONER, THE MORE POINTS"
         },
         "refuse": {
           "turn": "IT'S NOT YOUR TURN",
@@ -2732,7 +2754,8 @@
           "wait": "WAIT A LITTLE BEFORE GUESSING AGAIN",
           "wrongSolve": "IT'S NOT {{word}}: YOU LOSE YOUR TURN",
           "ok": "{{word}}!"
-        }
+        },
+        "rule": "ASK FOR LETTERS IN TURNS OR SOLVE IT"
       },
       "pesca": {
         "name": "FISHING",
@@ -2740,8 +2763,8 @@
         "hint": "ONLY THE WORDS THE LETTERS MAKE",
         "ask": "CATCH THE GOOD ONES!",
         "explain": {
-          "1": "WORDS SWIM ACROSS YOUR PHONE: ALMOST ALL ARE TRAPS",
-          "2": "CATCH ONLY THE ONES MADE WITH THE LETTERS ON THE TV'S BOARD",
+          "1": "WORDS SWIM ACROSS YOUR PHONE. MANY ARE TRAPS",
+          "2": "CATCH ONLY THE ONES THE LETTERS CAN MAKE",
           "3": "IN A ROW THEY ADD UP MORE (UP TO ×2) AND GOLDEN ONES ARE WORTH ×3. A BAD ONE: YOU LOSE THE STREAK AND YOUR ROD FOR 2 S"
         },
         "role": {
@@ -2756,7 +2779,8 @@
         "gotBad": "BAD FISH!",
         "gotGold": "GOLDEN FISH! ×{{n}}",
         "streak": "STREAK ×{{n}}",
-        "gold": "GOLDEN FISH ×{{n}}"
+        "gold": "GOLDEN FISH ×{{n}}",
+        "rule": "CATCH ONLY THE ONES THE LETTERS MAKE"
       },
       "destapa": {
         "name": "UNCOVERED",
@@ -2765,7 +2789,7 @@
         "explain": {
           "1": "A WORD'S TILES TURN OVER ONE BY ONE",
           "2": "AS SOON AS YOU KNOW IT, TYPE IT ON YOUR PHONE",
-          "3": "THE MORE TILES STILL HIDDEN, THE MORE POINTS. MISS AND YOU WAIT A MOMENT"
+          "3": "THE MORE TILES STILL HIDDEN, THE MORE POINTS. EACH MISS BLOCKS YOU FOR A MOMENT"
         },
         "role": {
           "1": "WATCH THE TILES TURN OVER",
@@ -2776,7 +2800,8 @@
         "refuse": {
           "wait": "MISSED! WAIT A MOMENT",
           "wrongSolve": "IT'S NOT {{word}}"
-        }
+        },
+        "rule": "TYPE IT AS SOON AS YOU KNOW IT"
       },
       "escalera": {
         "name": "LADDER",
@@ -2784,13 +2809,13 @@
         "hint": "FROM ONE WORD TO ANOTHER, ONE LETTER AT A TIME",
         "explain": {
           "1": "GET FROM THE TOP WORD TO THE BOTTOM ONE",
-          "2": "TAKING TURNS, EACH ONE CHANGES ONE LETTER AND IT MUST STILL BE A WORD",
+          "2": "TAKING TURNS, EACH ONE CHANGES ONE LETTER, WITHOUT MOVING THE OTHERS: COLD → CORD",
           "3": "THE TV SAYS HOW MANY STEPS ARE LEFT AT LEAST: GET THERE BEFORE TIME RUNS OUT!"
         },
         "role": {
           "1": "ON YOUR TURN, CHANGE ONE LETTER OF THE LAST WORD",
           "2": "YOU HAVE 15 S A TURN",
-          "3": "GETTING CLOSER SCORES MORE, AND GETTING THERE, MUCH MORE"
+          "3": "REACH THE LAST WORD BEFORE TIME RUNS OUT"
         },
         "left": "AT LEAST {{n}} STEPS LEFT",
         "leftOne": "1 STEP LEFT!",
@@ -2812,16 +2837,17 @@
           "oneLetter": "{{word}}: CHANGE ONLY ONE LETTER",
           "noPath": "THERE'S NO WAY FROM {{word}}",
           "turn": "IT'S NOT YOUR TURN"
-        }
+        },
+        "rule": "CHANGE ONE LETTER, DON'T MOVE THE OTHERS"
       },
       "lexidle": {
         "name": "LEXIDLE",
         "command": "GUESS THE WORD!",
         "hint": "ONE 5-LETTER WORD FOR EVERYONE",
         "explain": {
-          "1": "THERE'S A SECRET 5-LETTER WORD AND 6 TRIES",
-          "2": "YOU ALL SEND A WORD AT ONCE: GREEN, RIGHT PLACE; YELLOW, ANOTHER PLACE",
-          "3": "THE TV SHOWS WHAT THE GROUP KNOWS AND THE 3 CLOSEST. WHOEVER GETS IT, WINS!"
+          "1": "THERE'S A SECRET 5-LETTER WORD. YOU HAVE 6 TRIES",
+          "2": "EACH TRY, YOU ALL SEND ONE. GREEN: LETTER IN ITS PLACE. YELLOW: IT'S IN, BUT ELSEWHERE",
+          "3": "THE TV GATHERS WHAT THE GROUP KNOWS. WHOEVER GETS IT, WINS!"
         },
         "role": {
           "1": "SEND A 5-LETTER WORD EACH TRY",
@@ -2841,7 +2867,11 @@
         "refuse": {
           "size": "IT MUST HAVE 5 LETTERS",
           "wait": "WAIT FOR THE NEXT TRY"
-        }
+        },
+        "rule": "GREEN: RIGHT PLACE · YELLOW: ELSEWHERE",
+        "artGreen": "RIGHT PLACE",
+        "artYellow": "ELSEWHERE",
+        "artGrey": "NOT IN IT"
       },
       "parejas": {
         "name": "PAIRS",
@@ -2849,8 +2879,8 @@
         "hint": "PAIR THE WORDS WITH THE SAME LETTERS",
         "explain": {
           "1": "FIRST, THE TV SHOWS ALL THE WORDS FOR A MOMENT",
-          "2": "EACH ONE HAS THEIR CARDS ON THE PHONE: TURN TWO AND MATCH THOSE WITH THE SAME LETTERS",
-          "3": "FIRST TO FINISH WINS! THERE IS A TIME LIMIT"
+          "2": "THEN, ON YOUR PHONE, TURN TWO CARDS: SAME LETTERS (STOP AND POTS)? A PAIR!",
+          "3": "6 PAIRS. FIRST TO FINISH WINS! THERE IS A TIME LIMIT"
         },
         "role": {
           "1": "MEMORISE THE WORDS ON THE TV",
@@ -2862,7 +2892,8 @@
         "lookTv": "LOOK AT THE TV! THESE ARE YOUR CARDS",
         "pairs": "{{n}} / {{total}} PAIRS",
         "place": "#{{n}}!",
-        "doneYou": "DONE! YOU CAME #{{n}}"
+        "doneYou": "DONE! YOU CAME #{{n}}",
+        "rule": "MATCH THE WORDS WITH THE SAME LETTERS"
       }
     },
     "refuse": {
@@ -2943,6 +2974,12 @@
     "art": {
       "boom": "BOOM!",
       "caught": "{{word}}!"
+    },
+    "practice": {
+      "try": "TRY A ROUND",
+      "tag": "PRACTICE · NO POINTS",
+      "back": "BACK TO THE RULES",
+      "stopPractice": "STOP PRACTICE"
     }
   },
   "onboarding": {

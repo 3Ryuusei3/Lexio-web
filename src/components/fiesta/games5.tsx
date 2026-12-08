@@ -138,7 +138,6 @@ function EscaleraTv({ round }: { round: EscaleraRound }) {
         <span className="fiesta-tag fiesta-tag--hot fiesta-escalera__left">
           {dist === 1 ? t("fiesta.games.escalera.leftOne") : t("fiesta.games.escalera.left", { n: dist })}
         </span>
-        <span className="fiesta-tag">{t("fiesta.games.escalera.min", { n: round.min, steps: (x?.chain.length ?? 1) - 1 })}</span>
         <div className="fiesta-ahorcado__turn">
           {turn ? (
             <>
@@ -163,7 +162,7 @@ function EscaleraTv({ round }: { round: EscaleraRound }) {
 function EscaleraPhone({ round, meId, send }: PhoneProps<EscaleraRound>) {
   const { t } = useTranslation();
   const x = useX<EscaleraX>();
-  const { turn, left } = useTurn(x);
+  const { turn } = useTurn(x);
   const mine = x?.turn === meId;
   const current = x?.chain[x.chain.length - 1] ?? round.start;
   return (
@@ -181,7 +180,6 @@ function EscaleraPhone({ round, meId, send }: PhoneProps<EscaleraRound>) {
               ? t("fiesta.games.escalera.turn", { name: turn.name })
               : t("fiesta.games.escalera.passing")}
         </strong>
-        {turn && <small>{t("fiesta.games.escalera.secs", { n: left })}</small>}
       </div>
       <WordEntry meId={meId} send={send} />
     </>
@@ -312,7 +310,6 @@ function LexidlePhone({ meId, send }: PhoneProps<LexidleRound>) {
         </p>
       ) : (
         <>
-          <p className="fiesta-phone__hint">{t("fiesta.games.lexidle.secs", { n: left })}</p>
           <WordEntry meId={meId} send={send} placeholder={t("fiesta.games.lexidle.placeholder")} />
         </>
       )}

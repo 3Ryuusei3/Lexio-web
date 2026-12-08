@@ -238,7 +238,7 @@ function CorrectaTv({ round }: { round: CorrectaRound }) {
         <h2 className="fiesta-question">{t("fiesta.games.correcta.question")}</h2>
         {round.options.map((w, i) => (
           <div key={w} className="fiesta-option fiesta-option--vote">
-            <span className="btn btn--deco btn--xs">{"AB"[i]}</span>
+            <span className="btn btn--deco btn--xs">{"ABCD"[i]}</span>
             <span className="fiesta-option__word">{w}</span>
             <span className="fiesta-voters">
               {players
@@ -258,8 +258,9 @@ function CorrectaPhone({ round, mine, send }: PhoneProps<CorrectaRound>) {
   const { t } = useTranslation();
   return (
     <>
+      <Tiles letters={round.letters} size="sm" />
       <p className="fiesta-phone__ask">{t("fiesta.games.correcta.ask")}</p>
-      <div className="fiesta-phone__answers fiesta-phone__answers--big">
+      <div className="fiesta-phone__answers">
         {round.options.map((w, i) => (
           <button
             key={w}

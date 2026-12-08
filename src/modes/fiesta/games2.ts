@@ -230,6 +230,9 @@ export function wordsOutcomes(x: WordsX, players: FiestaPlayer[]): Record<number
 
 // ── LETRAS QUE BAILAN ─────────────────────────────────────────────────────
 
+/** Shortest word that counts (the board's: 3-letter words aren't on it) */
+export const BAILAN_MIN_LEN = 4;
+
 export interface BailanRound {
   letters: string[];
   valid: string[];
@@ -254,8 +257,8 @@ export const bailan: GameDef<BailanRound> = {
     if (!board) return null;
     return {
       letters: shuffle(up(board.base).split(""), rng),
-      valid: board.valid.map(up),
-      board: fullBoard(board.valid).map(up),
+      valid: board.valid.filter((w) => w.length >= BAILAN_MIN_LEN).map(up),
+      board: fullBoard(board.valid.filter((w) => w.length >= BAILAN_MIN_LEN)).map(up),
       shuffleMs: 1500,
       goal: Math.min(15, Math.ceil(board.valid.length * 0.35)),
     };
@@ -267,7 +270,7 @@ export const bailan: GameDef<BailanRound> = {
     if (!w) return null;
     const x = xOf(state, emptyBoard);
     const mine = x.found[from] ?? [];
-    if (w.length < MIN_LEN) return withLast(state, x, from, { word: w, ok: false, reason: "short" });
+    if (w.length < BAILAN_MIN_LEN) return withLast(state, x, from, { word: w, ok: false, reason: "short" });
     if (mine.includes(w)) return withLast(state, x, from, { word: w, ok: false, reason: "repeat" });
     if (!round.valid.includes(w)) return withLast(state, x, from, { word: w, ok: false, reason: "notWord" });
     // Its slot on the board goes to whoever found it first
@@ -649,6 +652,8 @@ export interface MentiraX extends BoardX {
 export const mentira: GameDef<MentiraRound> = {
   id: "mentira",
   kind: "long",
+  // Taken out of the parties (it wasn't fun enough)
+  retired: true,
   teams: ["todos", "juntos"],
   defaultTeam: "todos",
   rounds: 1,
@@ -844,6 +849,10 @@ export const PESCA_MS = 60000;
 const FISH_LIFE_MS = 6500;
 /** A golden fish (one of the longest words, rare) is worth this many times */
 export const GOLD_TIMES = 3;
+/** Bad fish in a pond (at most: the letters may give fewer) */
+export const PESCA_BAD_FISH = 50;
+/** A fish nobody caught swims again this much later (from, plus up to) */
+const AGAIN_MS = [1500, 3500] as const;
 /** Golden fish in a pond */
 const GOLD_FISH = 2;
 /** Good fish in a row: each one ×0.25 more (from the second), up to ×2 */
@@ -915,16 +924,16 @@ function badFish(base: string, good: string[], easy: string[], dict: Set<string>
   for (const g of shuffle(good, rng)) {
     const f = fakeWord(g, dict, rng);
     if (f && !fakes.includes(f)) fakes.push(f);
-    if (fakes.length >= 14) break;
+    if (fakes.length >= 22) break;
   }
   // Scrambled: the right letters in an order that isn't a word
   const scrambled: string[] = [];
   for (const g of shuffle(good, rng)) {
     const s = shuffle(g.split(""), rng).join("");
     if (s !== g && !dict.has(s) && !scrambled.includes(s)) scrambled.push(s);
-    if (scrambled.length >= 6) break;
+    if (scrambled.length >= 12) break;
   }
-  return [...shuffle(near, rng).slice(0, 14), ...fakes, ...scrambled];
+  return [...shuffle(near, rng).slice(0, 20), ...fakes, ...scrambled];
 }
 
 export const pesca: GameDef<PescaRound> = {
@@ -941,7 +950,7 @@ export const pesca: GameDef<PescaRound> = {
     if (!board) return null;
     // Every word of the letters swims (the board has them all)
     const good = shuffle(board.valid, rng);
-    const bad = shuffle(badFish(board.base, good, easy, dict, rng), rng).slice(0, 34);
+    const bad = shuffle(badFish(board.base, good, easy, dict, rng), rng).slice(0, PESCA_BAD_FISH);
     if (good.length < 8 || bad.length < 12) return null;
     const words = shuffle([...good.map((w) => ({ w, good: true })), ...bad.map((w) => ({ w, good: false }))], rng);
     const span = PESCA_MS - FISH_LIFE_MS;
@@ -995,18 +1004,27 @@ export const pesca: GameDef<PescaRound> = {
       },
     };
   },
-  // A good fish that got away swims again (while there is time for it)
+  // A fish that got away swims again a bit later (while there is time for
+  // it): the good ones can still be caught, and the pond never empties
   onTick(round, state, ms, _players, rng) {
     const x = state.x as PescaX;
     let again: Record<number, Swim> | null = null;
-    round.fish.forEach((f, i) => {
-      if (!f.good || x.caught[i] !== undefined) return;
+    round.fish.forEach((_f, i) => {
+      if (x.caught[i] !== undefined) return;
       const swim = swimOf(round, x, i);
       if (ms < swim.at + round.lifeMs) return;
-      const at = ms + 300 + Math.round(rng() * 2500);
+      const at = ms + AGAIN_MS[0] + Math.round(rng() * AGAIN_MS[1]);
       if (at + round.lifeMs > PESCA_MS) return;
       again ??= { ...x.again };
-      again[i] = { at, lane: Math.floor(rng() * 7), ltr: rng() < 0.5 };
+      // The lane with fewest fish in it then (so they don't swim over each other)
+      const busy = Array.from({ length: 7 }, () => 0);
+      round.fish.forEach((_g, j) => {
+        const other = again![j] ?? round.fish[j];
+        if (j !== i && x.caught[j] === undefined && other.at < at + round.lifeMs && other.at + round.lifeMs > at) busy[other.lane]++;
+      });
+      const fewest = Math.min(...busy);
+      const lanes = busy.flatMap((n, l) => (n === fewest ? [l] : []));
+      again[i] = { at, lane: lanes[Math.floor(rng() * lanes.length)], ltr: rng() < 0.5 };
     });
     return again ? { ...state, x: { ...x, again } } : null;
   },
