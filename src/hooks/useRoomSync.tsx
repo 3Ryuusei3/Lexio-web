@@ -205,12 +205,17 @@ export default function useRoomSync() {
 
     // The room's language: players play with its words (dictionary, letters,
     // points) and keep reading everything in their own; told once if it isn't
-    // theirs. The words change with it, so this runs again. (The host plays
-    // in its own: the room was created in it.)
+    // theirs. The words change with it, so this runs again. (The host too:
+    // it may have picked another language for the room, also after a reload;
+    // no notice, it chose it.)
     const roomLanguage = room.language === "en" ? "en" : "es";
-    if (store.role === "player" && roomLanguage !== getRoomLanguage()) {
+    if (roomLanguage !== getRoomLanguage()) {
       const before = getPlayLanguage();
-      if (roomLanguage !== i18n.language && noticedLanguageRef.current !== room.code) {
+      if (
+        store.role === "player" &&
+        roomLanguage !== i18n.language &&
+        noticedLanguageRef.current !== room.code
+      ) {
         noticedLanguageRef.current = room.code;
         showToast(i18n.t(`room.languageNotice.${roomLanguage}`), "info", 7000);
       }

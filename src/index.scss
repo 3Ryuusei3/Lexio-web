@@ -9123,6 +9123,14 @@ html:not(.mobile)
   width: 11rem;
   margin: 0;
 }
+// Three difficulties instead of two periods: as wide as they need
+.top-scores__period.top-scores__period--difficulty {
+  width: auto;
+
+  .segmented-tabs__tab {
+    padding-inline: 0.625rem;
+  }
+}
 // Home ranking: "RANKING" + mode · difficulty on the left, weekly / total
 // tabs on the right; rows: place, name, floor/level (small), points
 .top-scores--tabs {
@@ -13292,5 +13300,442 @@ html:not(.mobile) .arcade-era-score {
 
   &:not(.ranking__row--p1):not(.ranking__row--p2):not(.ranking__row--p3) {
     border-left-color: var(--clr-win);
+  }
+}
+
+// Creating a room: the main-screen switch (or FIESTA's note) and, on its
+// right, the language of the room's words (the box keeps its height)
+.room-create-line {
+  display: flex;
+  align-items: stretch;
+  gap: 0.5rem;
+  width: 100%;
+
+  > .switch-row,
+  > .mode-room-note {
+    flex: 1;
+    min-width: 0;
+  }
+  // A bit smaller beside the language: each mode's text in two lines
+  > .switch-row {
+    gap: 0.625rem;
+    padding: 0.5rem 0.625rem;
+
+    // (desktop: the title as big as IDIOMA, its line readable)
+    .switch-row__text {
+      font-size: 0.875rem;
+
+      small {
+        font-size: 0.75rem;
+      }
+    }
+  }
+  > .mode-room-note {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.8125rem;
+  }
+}
+.room-lang-picker {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.375rem;
+  padding: 0.5rem 0.75rem;
+  background-color: var(--clr-dark);
+  border: var(--ink-w) solid var(--clr-ink);
+  border-radius: 0.875rem;
+
+  &__label {
+    font-size: 0.875rem;
+    text-align: center;
+    color: var(--clr-cream);
+    white-space: nowrap;
+  }
+  &__options {
+    display: flex;
+    gap: 0.25rem;
+  }
+  &__option {
+    padding: 0.3125rem 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.1;
+    color: var(--clr-text-secondary) !important;
+    background: var(--clr-bg-primary-dim);
+    border-width: 0.125rem;
+    border-radius: 0.5rem;
+
+    &.is-active {
+      color: var(--clr-ink) !important;
+      background: var(--clr-accent-primary);
+    }
+  }
+}
+// Phones: label and both names in one column (a narrow box: the switch
+// keeps its room)
+.mobile .room-lang-picker {
+  gap: 0.25rem;
+  padding: 0.375rem 0.5rem;
+
+  .room-lang-picker__options {
+    flex-direction: column;
+  }
+
+  &__label {
+    font-size: 0.75rem;
+  }
+  &__option {
+    padding: 0.1875rem 0.375rem;
+    font-size: 0.6875rem;
+  }
+}
+
+// Desktop, INFINITO's menu: the CLÁSICO tab, in its colour, and what it is
+.players-selector .players-selector__classic {
+  color: var(--clr-classic);
+
+  &.selected {
+    color: var(--clr-ink);
+    background: var(--clr-classic);
+  }
+}
+.players-selector__symbol {
+  display: inline-grid;
+  place-items: center;
+  width: 1rem;
+  height: 1rem;
+
+  .mode-icon {
+    width: 1rem;
+    height: 1rem;
+  }
+}
+.classic-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+
+  &__head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  &__icon {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    color: var(--clr-ink);
+    background: var(--clr-classic);
+    border: var(--ink-w) solid var(--clr-ink);
+    border-radius: 0.75rem;
+    box-shadow: 0 0.1875rem 0 var(--clr-ink);
+    rotate: -4deg;
+
+    .mode-icon {
+      width: 1.625rem;
+      height: 1.625rem;
+    }
+  }
+  &__titles {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    text-align: left;
+  }
+  // (over the modals' yellow titles)
+  & &__title {
+    margin: 0;
+    font-size: var(--modal-title, 1.75rem);
+    line-height: 1;
+    color: var(--clr-classic);
+  }
+  // Cream on the dark box: readable (not the purple)
+  &__tagline {
+    margin: 0;
+    font-size: 1.125rem;
+    line-height: 1.15;
+    color: var(--clr-cream);
+  }
+  &__features {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  &__feature {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.625rem 0.375rem;
+    text-align: center;
+    background: var(--clr-dark);
+    border: 0.125rem solid var(--clr-ink);
+    border-top: 0.3125rem solid var(--clr-classic);
+    border-radius: 0.75rem;
+
+    svg {
+      width: 2rem;
+      height: 2rem;
+      fill: none;
+      stroke: var(--clr-classic);
+      stroke-width: 2.25;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    b {
+      font-size: 1.0625rem;
+      font-weight: 400;
+      line-height: 1.1;
+      color: var(--clr-cream);
+    }
+    span {
+      font-size: 0.875rem;
+      line-height: 1.2;
+      color: var(--clr-muted);
+    }
+  }
+}
+.classic-modal .classic-info {
+  margin-bottom: 1rem;
+}
+.mobile .classic-info__feature {
+  padding: 0.5rem 0.25rem;
+
+  svg {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  b {
+    font-size: 0.6875rem;
+  }
+  span {
+    font-size: 0.5625rem;
+  }
+}
+
+// Alone: the words' language as a whole row (label left, names right)
+.room-lang-picker.room-lang-picker--row {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+
+  .room-lang-picker__options {
+    flex-direction: row;
+  }
+}
+
+// Alone, accounts with clans: who it's saved as, a box like the language's
+// that opens the choices in a window
+.play-as-box {
+  flex: 1;
+  min-width: 0;
+  // The label on top (like IDIOMA's), who in the middle of the rest
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.5rem 0.75rem;
+  color: var(--clr-cream);
+  background-color: var(--clr-dark);
+  border: var(--ink-w) solid var(--clr-ink);
+  border-radius: 0.875rem;
+  cursor: pointer;
+  // Flat like the language's box and the main-screen switch (not a button's
+  // shadow nor its press)
+  box-shadow: none !important;
+  transform: none !important;
+  -webkit-tap-highlight-color: transparent;
+
+  &:hover {
+    background-color: var(--clr-dark);
+    border-color: var(--clr-accent-primary);
+  }
+  // Same as IDIOMA's
+  &__label {
+    font-size: 0.875rem;
+    color: var(--clr-cream) !important;
+  }
+  &__who {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    max-width: 100%;
+    min-width: 0;
+  }
+  // (the buttons' own colour would win: dark on dark)
+  &__name {
+    min-width: 0;
+    overflow: hidden;
+    font-size: 1.375rem;
+    color: var(--clr-cream) !important;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  &__caret {
+    font-size: 1.375rem;
+    line-height: 1;
+    color: var(--clr-accent-primary);
+  }
+  .play-as__me.user-icon {
+    width: 1.75rem;
+    height: 1.75rem;
+    margin: 0;
+    font-size: 1.25rem;
+    border-width: 0.125rem;
+  }
+}
+.play-as-modal .play-as {
+  margin-top: 0.5rem;
+}
+.mobile .play-as-box {
+  padding: 0.375rem 0.5rem;
+
+  &__label {
+    font-size: 0.75rem;
+  }
+  &__name {
+    font-size: 1.125rem;
+  }
+  &__caret {
+    font-size: 1.25rem;
+  }
+}
+
+// Phones: smaller, so each mode's text keeps to two lines
+.mobile .room-create-line > .switch-row .switch-row__text {
+  font-size: 0.8125rem;
+
+  small {
+    font-size: 0.5625rem;
+  }
+}
+
+// Creating a room: the screen, a box like the language's (title, two
+// options) with what the picked one means under them
+.room-create-line > .screen-picker {
+  flex: 1;
+  min-width: 0;
+}
+.screen-picker {
+  .room-lang-picker__options {
+    justify-content: center;
+  }
+  &__hints {
+    display: grid;
+    text-align: center;
+
+    small {
+      grid-area: 1 / 1;
+      font-size: 0.75rem;
+      line-height: 1.2;
+      color: var(--clr-muted);
+
+      &:not(.is-active) {
+        visibility: hidden;
+      }
+    }
+  }
+}
+// (phones: the two options still side by side; the language's stack)
+.mobile .screen-picker {
+  .room-lang-picker__options {
+    flex-direction: row;
+  }
+  &__hints small {
+    font-size: 0.625rem;
+  }
+}
+
+// Desktop: the two boxes of the line (screen or "jugar como", and the
+// language) as two equal columns
+html:not(.mobile) .room-create-line > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+// (wider boxes: the options in the middle, under their title)
+.room-lang-picker .room-lang-picker__options {
+  justify-content: center;
+}
+.room-lang-picker.room-lang-picker--row .room-lang-picker__options {
+  justify-content: flex-end;
+}
+
+// Hover on an option not picked: a lighter purple (the buttons' own hover
+// turned it yellow under light text)
+.room-lang-picker .room-lang-picker__option:not(.is-active):hover {
+  color: var(--clr-cream) !important;
+  background: var(--clr-border-primary) !important;
+}
+
+// Phones: the two boxes in two rows, full width, each with its options side
+// by side
+.mobile .room-create-line {
+  flex-direction: column;
+
+  > * {
+    width: 100%;
+  }
+  .room-lang-picker__options {
+    flex-direction: row;
+    justify-content: center;
+  }
+  .room-lang-picker__option {
+    white-space: nowrap;
+  }
+}
+// …and each box in one line: its title on the left, its options on the right
+.mobile .room-create-line {
+  > .room-lang-picker,
+  > .play-as-box {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.5rem 0.625rem;
+  }
+  .room-lang-picker__label,
+  .play-as-box__label {
+    flex-shrink: 1;
+    min-width: 0;
+    text-align: left;
+  }
+  .room-lang-picker__options {
+    flex-shrink: 0;
+    justify-content: flex-end;
+  }
+  .play-as-box__who {
+    flex: 0 1 auto;
+    justify-content: flex-end;
+  }
+}
+// (not enough room: the title on one line and the options under it, centred)
+.mobile .room-create-line {
+  > .room-lang-picker,
+  > .play-as-box {
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 0.375rem;
+  }
+  .room-lang-picker__label,
+  .play-as-box__label {
+    flex: 1 0 auto;
+    white-space: nowrap;
+  }
+  .room-lang-picker__options,
+  .play-as-box__who {
+    flex: 0 0 auto;
+    max-width: 100%;
   }
 }

@@ -31,6 +31,7 @@ import SegmentedTabs from "./SegmentedTabs";
 import arrowLeft from "../assets/arrow-left.svg";
 import arrowRight from "../assets/arrow-right.svg";
 import { usePlayLanguage } from "../i18n/playLanguage";
+import type { Language } from "../i18n/config";
 
 const dots = (n: number) => ".".repeat(Math.max(0, n));
 const isDailyDifficulty = (d: Difficulty) => d === "daily";
@@ -56,6 +57,12 @@ interface TopScoresProps {
   mode?: GameModeId;
   /** Weekly / all time as two tabs under the title (instead of arrows) */
   periodTabs?: boolean;
+  /** With periodTabs: the difficulties as the tabs instead, all time only
+   *  (desktop, INFINITO's CLÁSICO tab) */
+  difficultyTabs?: (d: Difficulty) => void;
+  /** The words' language of the ranking (default: the game's); the home's
+   *  "crear sala" shows the new room's */
+  language?: Language;
 }
 
 export default function TopScores({
@@ -68,9 +75,12 @@ export default function TopScores({
   loading = false,
   mode = "infinite",
   periodTabs = false,
+  difficultyTabs,
+  language,
 }: TopScoresProps) {
   const { t, i18n } = useTranslation();
-  const playLanguage = usePlayLanguage();
+  const ownLanguage = usePlayLanguage();
+  const playLanguage = language ?? ownLanguage;
   const { highestScore } = useGameStore();
   // What's already known for this ranking shows at once (cache), then the
   // fresh copy replaces it
@@ -92,7 +102,9 @@ export default function TopScores({
         ? (cachedDailyRanking(challengeNumber) ?? [])
         : [],
   );
-  const [showAllTime, setShowAllTime] = useState(true);
+  const [showAllTimeTab, setShowAllTime] = useState(true);
+  // (difficulty tabs: the totals only)
+  const showAllTime = showAllTimeTab || !!difficultyTabs;
   const [roomRank, setRoomRank] = useState<
     (RoomRank & { clan?: ClanBadge }) | null
   >(null);
@@ -261,6 +273,8 @@ export default function TopScores({
     !!highlightCode &&
     !currentScores.some((e) => e.code === highlightCode);
   const isEmpty = shownCount === 0 && !(showOwnRank && roomRank);
+  // Each language has its rankings: which one, after the difficulty
+  const langTag = ` · ${playLanguage.toUpperCase()}`;
   // Ranking of BABEL / the classic infinite: its name before the difficulty
   const modePrefix =
     mode === "babel"
@@ -331,10 +345,25 @@ export default function TopScores({
                 ? challengeNumber
                   ? t("dailyChallenge.challengeNumber", { number: challengeNumber })
                   : t("dailyChallenge.ranking")
-                : `${modePrefix}${t(`difficulties.${difficulty}`)}`}
+                : // (difficulty tabs: the difficulty is in them; totals only)
+                  difficultyTabs
+                  ? `${modePrefix}${t("topScores.tabTotal")}${langTag}`
+                  : `${modePrefix}${t(`difficulties.${difficulty}`)}${langTag}`}
             </p>
           </div>
-          {!isDaily && (
+          {!isDaily && difficultyTabs && (
+            <SegmentedTabs
+              tabs={(["easy", "medium", "hard"] as Difficulty[]).map((d) => ({
+                key: d,
+                label: t(`difficulties.${d}`),
+              }))}
+              active={difficulty}
+              onChange={difficultyTabs}
+              size="sm"
+              className="top-scores__period top-scores__period--difficulty"
+            />
+          )}
+          {!isDaily && !difficultyTabs && (
             <SegmentedTabs
               tabs={[
                 { key: "week", label: t("topScores.tabWeek") },
@@ -381,6 +410,7 @@ export default function TopScores({
                 <p className="top-scores__sub">
                   {modePrefix}
                   {t(`difficulties.${difficulty}`)}
+                  {langTag}
                 </p>
               )}
             </>
@@ -404,6 +434,7 @@ export default function TopScores({
                 <p className="txt-center top-scores__sub">
                   {modePrefix}
                   {t(`difficulties.${difficulty}`)}
+                  {langTag}
                 </p>
               )}
             </>

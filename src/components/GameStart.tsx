@@ -49,11 +49,13 @@ import { getMode, useActiveMode } from "../modes";
 import type { GameModeId } from "../modes/types";
 import { startBabelRun } from "../modes/babel/controller";
 import { isValidPlayerName } from "../utils";
-import ModePicker, { ModeHeader } from "../atoms/ModePicker";
-import ClassicModeModal from "../atoms/ClassicModeModal";
+import ModePicker, { MODE_SYMBOL, ModeHeader } from "../atoms/ModePicker";
+import ClassicModeModal, { ClassicModeInfo } from "../atoms/ClassicModeModal";
 import useSlideIn from "../hooks/useSlideIn";
 import GroupNameModal from "../atoms/GroupNameModal";
 import PlayAsPicker from "../atoms/PlayAsPicker";
+import RoomLanguagePicker from "../atoms/RoomLanguagePicker";
+import type { Language } from "../i18n/config";
 import { inviteToRoom } from "../services/notifications";
 import useClanStore from "../store/useClanStore";
 import FiestaOptions, {
@@ -62,7 +64,12 @@ import FiestaOptions, {
   FiestaPhoneHostModal,
 } from "./fiesta/FiestaRoomOptions";
 import { preloadSfx, sfx, type SfxName } from "../utils/sfx";
-import { setRoomLanguage, usePlayLanguage } from "../i18n/playLanguage";
+import {
+  setGameLanguage,
+  setRoomLanguage,
+  useOwnPlayLanguage,
+  usePlayLanguage,
+} from "../i18n/playLanguage";
 
 /** The sound of each mode when it is picked on the start screen */
 const MODE_SOUND: Partial<Record<GameModeId, SfxName>> = {
@@ -136,6 +143,7 @@ export default function GameStart() {
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   // Phones, in the browser: "Descargar" explains how to install the app
   const [installOpen, setInstallOpen] = useState(false);
+  const [classicOpen, setClassicOpen] = useState(false);
   const { join, joining, joinError, setJoinError } = useJoinRoom();
   // Installed app: the phone's camera app would open the QR link in the
   // browser, outside the app, so we offer an in-app scanner instead
@@ -168,6 +176,17 @@ export default function GameStart() {
   const isMobileUa = useMobileLayout();
   const showInstall = isMobileUa && !isInstalledPwa();
   const { t } = useTranslation();
+  const ownLanguage = useOwnPlayLanguage();
+  // Alone: the next game's words language, for that game only (the player's
+  // own stays: back on the home, it's that again); a whole row, or small
+  // beside "jugar como"
+  const soloLanguagePicker = (row: boolean) => (
+    <RoomLanguagePicker
+      row={row}
+      value={playLanguage === "en" ? "en" : "es"}
+      onChange={(lang) => setGameLanguage(lang === ownLanguage ? null : lang)}
+    />
+  );
 
   // Rankings of every difficulty loaded in the background: switching between
   // them (or opening the ranking) shows them at once
@@ -175,10 +194,22 @@ export default function GameStart() {
   useEffect(() => {
     prefetchRankings(playLanguage);
   }, [playLanguage]);
-  // Back home after a room in another language: the player's own again
+  // Back home after a room in another language, or a game in another one:
+  // the player's own again
   useEffect(() => {
     setRoomLanguage(null);
+    setGameLanguage(null);
   }, []);
+  // (and back on the mode picker: the pick was for that mode's game)
+  useEffect(() => {
+    if (homeStep === "modes") setGameLanguage(null);
+  }, [homeStep]);
+  // A new room's language (its words): the player's own unless changed
+  const [roomLang, setRoomLang] = useState<Language | null>(null);
+  const newRoomLanguage: Language = roomLang ?? (playLanguage === "en" ? "en" : "es");
+  const roomLanguagePicker = (
+    <RoomLanguagePicker value={newRoomLanguage} onChange={setRoomLang} />
+  );
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   void searchParams;
@@ -299,6 +330,9 @@ export default function GameStart() {
 
       const roomCode = roomManager.generateRoomCode();
       setRoomCode(roomCode);
+      // The room plays in the language picked: so does its host while in it
+      // (back to its own on leaving, see setRoomLanguage)
+      setRoomLanguage(newRoomLanguage !== playLanguage ? newRoomLanguage : null);
 
       const result = await roomManager.createRoom(
         roomCode,
@@ -314,6 +348,7 @@ export default function GameStart() {
         ROOM_MODES.includes(gameMode) ? gameMode : "infinite",
       );
 
+      if (result.error || !result.data) setRoomLanguage(null);
       if (!result.error && result.data) {
         if (players !== "multi") setPlayers("multi");
         setRole("host");
@@ -554,6 +589,16 @@ export default function GameStart() {
     <p className="daily-retry-note">{t("dailyChallenge.retryNote")}</p>
   );
 
+  // Desktop, INFINITO's menu: the CLÁSICO tab (what it is, and the way to it)
+  const [classicTabOn, setClassicTabOn] = useState(false);
+  const classicTab = classicTabOn && !isMobileUa && gameMode === "arcade" && !joinMode;
+  useEffect(() => {
+    setClassicTabOn(false);
+  }, [gameMode, homeStep]);
+  const panelMode: StartMode | "classic" = classicTab ? "classic" : startMode;
+  // Its ranking (CLÁSICO's totals), by the difficulty picked in its tabs
+  const [classicRankDifficulty, setClassicRankDifficulty] = useState<Difficulty | null>(null);
+
   const rankingPanel = (
     <>
       {/* Mobile only: on desktop the ranking follows the selected difficulty
@@ -576,11 +621,25 @@ export default function GameStart() {
       {!isMobileUa && retryNote}
       {/* Daily challenge still loading: same box (title, empty rows) */}
       <TopScores
+        // (a new one for CLÁSICO's tab: its own tabs and cache)
+        key={classicTab ? "classic-tab" : "mode"}
         periodTabs
         mode={
-          gameMode === "babel" || gameMode === "arcade" ? gameMode : "infinite"
+          classicTab
+            ? "infinite"
+            : gameMode === "babel" || gameMode === "arcade"
+              ? gameMode
+              : "infinite"
         }
-        difficulty={shownRankingDifficulty}
+        difficultyTabs={classicTab ? setClassicRankDifficulty : undefined}
+        // Creating a room: the ranking of the language picked for it
+        language={!classicTab && startMode === "multi" ? newRoomLanguage : undefined}
+        difficulty={
+          classicTab
+            ? (classicRankDifficulty ??
+              (gameDifficulty === "daily" ? "easy" : gameDifficulty))
+            : shownRankingDifficulty
+        }
         challengeNumber={
           shownRankingDifficulty === "daily"
             ? dailyChallenge?.challenge_number
@@ -589,11 +648,12 @@ export default function GameStart() {
         loading={shownRankingDifficulty === "daily" && !dailyChallenge}
       />
       {/* (the daily challenge has a single ranking: nothing to follow) */}
-      {!isMobileUa && shownRankingDifficulty !== "daily" && (
+      {!isMobileUa && !classicTab && shownRankingDifficulty !== "daily" && (
         <small className="top-scores__note">{t("topScores.followsMode")}</small>
       )}
     </>
   );
+
 
   const fiestaTwoSteps =
     isMobileUa && ROOM_ONLY.includes(gameMode) && !joinMode;
@@ -610,7 +670,17 @@ export default function GameStart() {
       setHomeStep("modes");
   }, [playLanguage, gameMode, homeStep]);
 
-  const startButton = fiestaFirst ? (
+  const playClassic = () => {
+    setClassicOpen(false);
+    sfx("modeClassic");
+    setGameMode("infinite");
+    setMenuTab("play");
+  };
+  const startButton = classicTab ? (
+    <button className="btn btn--classic" onClick={playClassic}>
+      {t("arcade.classicPlay")}
+    </button>
+  ) : fiestaFirst ? (
     <button className="btn btn--lose" onClick={() => setFiestaStep(2)}>
       {t("fiesta.home.next")}
     </button>
@@ -769,19 +839,18 @@ export default function GameStart() {
       {t(`gameStart.howToPlayIn.${howToMode}`)}
     </button>
   );
-  // INFINITO's menu: CLÁSICO (the old infinite, after a notice) and back
-  const [classicOpen, setClassicOpen] = useState(false);
+  // Phones, INFINITO's menu: CLÁSICO (the old infinite, after a notice);
+  // desktop: a tab of its own instead (see classicTab)
   const classicButton = homeStep === "menu" &&
     !joinMode &&
-    (gameMode === "arcade" || gameMode === "infinite") && (
+    gameMode === "arcade" &&
+    isMobileUa && (
       <button
         type="button"
-        className={`btn btn--sm btn--ghost ${gameMode === "arcade" ? "classic-btn" : ""}`}
-        onClick={() =>
-          gameMode === "arcade" ? setClassicOpen(true) : setGameMode("arcade")
-        }
+        className="btn btn--sm btn--ghost classic-btn"
+        onClick={() => setClassicOpen(true)}
       >
-        {gameMode === "arcade" ? t("arcade.classic") : t("arcade.backToArcade")}
+        {t("arcade.classic")}
       </button>
     );
   const installButton = showInstall && (
@@ -870,6 +939,7 @@ export default function GameStart() {
                       mode={startMode}
                       onModeChange={(m) => {
                         setMenuTab("play");
+                        setClassicTabOn(false);
                         handleModeChange(m);
                       }}
                       onDifficultyChange={handleDifficultyChange}
@@ -880,6 +950,18 @@ export default function GameStart() {
                           ? {
                               active: menuTab === "ranking",
                               onSelect: () => setMenuTab("ranking"),
+                            }
+                          : undefined
+                      }
+                      classic={
+                        !isMobileUa && gameMode === "arcade"
+                          ? {
+                              active: classicTab,
+                              onSelect: () => {
+                                sfx("modeClassic");
+                                setClassicTabOn(true);
+                              },
+                              symbol: MODE_SYMBOL.infinite,
                             }
                           : undefined
                       }
@@ -902,8 +984,8 @@ export default function GameStart() {
                       }`}
                     >
                       <div
-                        className={`mode-panel ${startMode === "single" ? "is-active" : ""}`}
-                        aria-hidden={startMode !== "single"}
+                        className={`mode-panel ${panelMode === "single" ? "is-active" : ""}`}
+                        aria-hidden={panelMode !== "single"}
                       >
                         {isDailyChallengeSelected ? (
                           <DailyChallengeInfo challenge={dailyChallenge} />
@@ -913,11 +995,17 @@ export default function GameStart() {
                             onDifficultyChange={handleDifficultyChange}
                           />
                         )}
-                        <PlayAsPicker />
+                        {/* The words' language (the same as in "MI USUARIO"; no
+                            daily challenge in English) */}
+                        {/* Who it's saved as (accounts with clans), beside it */}
+                        <PlayAsPicker
+                          aside={!isDailyChallengeSelected && soloLanguagePicker(false)}
+                          alone={!isDailyChallengeSelected && soloLanguagePicker(true)}
+                        />
                       </div>
                       <div
-                        className={`mode-panel ${startMode === "multi" ? "is-active" : ""}`}
-                        aria-hidden={startMode !== "multi"}
+                        className={`mode-panel ${panelMode === "multi" ? "is-active" : ""}`}
+                        aria-hidden={panelMode !== "multi"}
                       >
                         {/* (FIESTA has no difficulty to choose) */}
                         {!ROOM_ONLY.includes(gameMode) && (
@@ -936,47 +1024,58 @@ export default function GameStart() {
                           ) : (
                             <>
                               <FiestaGroupField />
-                              <p className="mode-room-note">
-                                {t("fiesta.home.mainScreenOnly")}
-                              </p>
+                              <div className="room-create-line">
+                                <p className="mode-room-note">
+                                  {t("fiesta.home.mainScreenOnly")}
+                                </p>
+                                {roomLanguagePicker}
+                              </div>
                             </>
                           )
                         ) : (
-                          <label className="switch-row">
-                            <input
-                              type="checkbox"
-                              checked={hostPlays}
-                              onChange={(e) => setHostPlays(e.target.checked)}
-                            />
-                            <span
-                              className="switch-row__switch"
-                              aria-hidden="true"
-                            />
-                            <span className="switch-row__text">
-                              {/* Both texts stacked (only one visible): the row keeps
-                          the same height when toggling */}
-                              <span
-                                className={`switch-row__variant ${hostPlays ? "" : "is-active"}`}
-                                aria-hidden={hostPlays}
-                              >
-                                <span>{t("gameStart.mainScreen")}</span>
-                                <small>{t("gameStart.mainScreenHint")}</small>
-                              </span>
-                              <span
-                                className={`switch-row__variant ${hostPlays ? "is-active" : ""}`}
-                                aria-hidden={!hostPlays}
-                              >
-                                <span>{t("gameStart.noMainScreen")}</span>
-                                <small>{t("gameStart.noMainScreenHint")}</small>
-                              </span>
+                          <div className="room-create-line">
+                          {/* The screen, picked like the language: the title
+                             on top, two options */}
+                          <div
+                            className="room-lang-picker screen-picker"
+                            role="radiogroup"
+                            aria-label={t("gameStart.screenLabel")}
+                          >
+                            <span className="room-lang-picker__label">
+                              {t("gameStart.screenLabel")}
                             </span>
-                          </label>
+                            <div className="room-lang-picker__options">
+                              {([false, true] as const).map((plays) => (
+                                <button
+                                  key={String(plays)}
+                                  type="button"
+                                  role="radio"
+                                  aria-checked={hostPlays === plays}
+                                  className={`room-lang-picker__option ${hostPlays === plays ? "is-active" : ""}`}
+                                  onClick={() => setHostPlays(plays)}
+                                >
+                                  {t(plays ? "gameStart.screenEach" : "gameStart.screenMain")}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                          {roomLanguagePicker}
+                          </div>
                         )}
                       </div>
+                      {/* Desktop, INFINITO: CLÁSICO's tab, what it is */}
+                      {gameMode === "arcade" && !isMobileUa && (
+                        <div
+                          className={`mode-panel ${panelMode === "classic" ? "is-active" : ""}`}
+                          aria-hidden={panelMode !== "classic"}
+                        >
+                          <ClassicModeInfo />
+                        </div>
+                      )}
                       {/* Joining: the room already has its difficulty */}
                       <div
-                        className={`mode-panel ${startMode === "join" ? "is-active" : ""}`}
-                        aria-hidden={startMode !== "join"}
+                        className={`mode-panel ${panelMode === "join" ? "is-active" : ""}`}
+                        aria-hidden={panelMode !== "join"}
                       >
                         <div className="v-section gap-xs">
                           <div className="room-code-field">
@@ -1031,7 +1130,7 @@ export default function GameStart() {
                     </div>
                     {/* What the selected mode is, right above "empezar" */}
                     {/* Alone or creating a room: the same text */}
-                    {!joinMode && !(fiestaTwoSteps && fiestaStep === 2) && (
+                    {!joinMode && !classicTab && !(fiestaTwoSteps && fiestaStep === 2) && (
                       <p className={`mode-explain mode-explain--${gameMode}`}>
                         {/* The mode's name first, in its colour */}
                         <b className="mode-explain__mode">
@@ -1053,8 +1152,9 @@ export default function GameStart() {
               <>
                 {isMobileUa && joinButton}
                 <div className="h-section gap-xs f-jc-c secondary-actions">
-                  {!isMobileUa && joinButton}
-                  {howToButton}
+                  {/* (not on CLÁSICO's tab: they are INFINITO's) */}
+                  {!isMobileUa && !classicTab && joinButton}
+                  {!classicTab && howToButton}
                   {classicButton}
                   {/* Phones: the (long) "cómo jugar a…" alone in its row */}
                   {/* (the welcome: both in one line) */}
@@ -1158,12 +1258,7 @@ export default function GameStart() {
       <ClassicModeModal
         isOpen={classicOpen}
         onClose={() => setClassicOpen(false)}
-        onPlay={() => {
-          setClassicOpen(false);
-          sfx("modeClassic");
-          setGameMode("infinite");
-          setMenuTab("play");
-        }}
+        onPlay={playClassic}
       />
       <QrScannerModal
         isOpen={scannerOpen}

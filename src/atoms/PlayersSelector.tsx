@@ -20,6 +20,9 @@ interface PlayersSelectorProps {
   onDifficultyChange: (difficulty: Difficulty) => void;
   /** Phones: the mode's ranking as one more option (on the right) */
   ranking?: { active: boolean; onSelect: () => void };
+  /** Desktop, INFINITO's menu: CLÁSICO as one more tab (what it is, and
+   *  the way to it) */
+  classic?: { active: boolean; onSelect: () => void; symbol: React.ReactNode };
 }
 
 // A podium, drawn like the other icons (a mask in the text colour)
@@ -35,11 +38,12 @@ export default function PlayersSelector({
   enableJoin = true,
   onDifficultyChange,
   ranking,
+  classic,
 }: PlayersSelectorProps) {
   const { t } = useTranslation();
 
   // (the ranking shown: none of the ways to play is selected)
-  const on = (m: StartMode) => mode === m && !ranking?.active;
+  const on = (m: StartMode) => mode === m && !ranking?.active && !classic?.active;
   const select = (next: StartMode) => {
     onModeChange(next);
     // Rooms can't use the daily challenge
@@ -93,6 +97,18 @@ export default function PlayersSelector({
             </button>
           )}
         </>
+      )}
+      {classic && (
+        <button
+          type="button"
+          className={`btn ${classic.active ? "selected" : ""} btn--xs players-selector__classic`}
+          onClick={classic.onSelect}
+        >
+          <span className="players-selector__symbol" aria-hidden="true">
+            {classic.symbol}
+          </span>
+          <span className="players-selector__label">{t("arcade.classic")}</span>
+        </button>
       )}
       {ranking && (
         <button

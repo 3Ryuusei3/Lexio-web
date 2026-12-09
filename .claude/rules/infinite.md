@@ -32,6 +32,7 @@ paths:
 - Un nivel que se repite (vida gastada o RED) no puntúa (`zeroScore` en `run.ts`); en la tabla de la era no es columna, sale como nota debajo.
 - Desglose de la ronda: LETRAS sin lo de MODO LEXIO / SÚPER LEXIO ni FICHA DE ORO, que van en filas propias (`RoundScore.lexio` / `gold`, partes de `letters`).
 - Reto nuevo (primera vez en la partida): EMPEZAR abre antes su ficha (obligatoria) y su botón empieza el nivel (`usePendingNewChallenge`, en memoria por semilla + nivel).
+- CLÁSICO desde el menú del INFINITO: en escritorio es una pestaña más (SOLO · CREAR SALA · CLÁSICO) con lo que es (`ClassicModeInfo`, tres fichas) y el botón JUGAR CLÁSICO; ahí no salen CÓMO JUGAR ni UNIRSE, y el ranking de la derecha es el del CLÁSICO, solo totales, con las dificultades como pestañas (`TopScores.difficultyTabs`); dentro del CLÁSICO no hay botón para volver al nuevo (flecha atrás); en móvil, el botón CLÁSICO abre `ClassicModeModal`.
 - HUD: la era como «ERA N» y dos chips con el número de reglas a favor / en contra (sin ∞). Pantallas de fin en móvil: modo · dificultad encima del diagrama (sin la etiqueta de la esquina).
 
 ## Registro de modos (`src/modes/`)

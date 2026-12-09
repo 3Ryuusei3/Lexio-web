@@ -17,6 +17,9 @@ interface PlayLanguageState {
   room: Language | null;
   /** The words' language the player picked (null: the interface's) */
   words: Language | null;
+  /** Picked in a mode's menu for the next game only (null: none); gone
+   *  back on the home */
+  game: Language | null;
 }
 
 /** Where the words' language is kept on the device */
@@ -34,6 +37,7 @@ function readWords(): Language | null {
 const usePlayLanguageStore = create<PlayLanguageState>(() => ({
   room: null,
   words: readWords(),
+  game: null,
 }));
 
 const asLanguage = (lang: string | undefined): Language => (lang === "en" ? "en" : "es");
@@ -45,6 +49,22 @@ export function setRoomLanguage(room: Language | null) {
   usePlayLanguageStore.setState({ room });
   if (!room && asLanguage(i18n.language) !== savedLanguage())
     void loadLanguage(savedLanguage(), { remember: false });
+}
+
+/** The next game's language, picked in a mode's menu (null: back to the
+ *  player's own). Not saved: only for that game */
+export function setGameLanguage(game: Language | null) {
+  if (usePlayLanguageStore.getState().game === game) return;
+  usePlayLanguageStore.setState({ game });
+}
+export const useGameLanguage = () => usePlayLanguageStore((s) => s.game);
+
+/** The player's own words language (the "IDIOMA" tab's, or the
+ *  interface's): what a game plays in unless picked otherwise */
+export function useOwnPlayLanguage(): Language {
+  const words = usePlayLanguageStore((s) => s.words);
+  const { i18n: inst } = useTranslation();
+  return words ?? asLanguage(inst.language);
 }
 
 /** The words' language (null: the interface's), on the device. The account's
@@ -75,14 +95,15 @@ export function setTemporaryInterface(lang: Language) {
 
 /** The game's language now (outside React) */
 export function getPlayLanguage(): Language {
-  const { room, words } = usePlayLanguageStore.getState();
-  return room ?? words ?? asLanguage(i18n.language);
+  const { room, game, words } = usePlayLanguageStore.getState();
+  return room ?? game ?? words ?? asLanguage(i18n.language);
 }
 
 /** The game's language (components re-render when it changes) */
 export function usePlayLanguage(): Language {
   const room = usePlayLanguageStore((s) => s.room);
+  const game = usePlayLanguageStore((s) => s.game);
   const words = usePlayLanguageStore((s) => s.words);
   const { i18n: inst } = useTranslation();
-  return room ?? words ?? asLanguage(inst.language);
+  return room ?? game ?? words ?? asLanguage(inst.language);
 }
