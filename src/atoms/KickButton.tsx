@@ -48,7 +48,13 @@ export default function KickButton({ playerId, name }: { playerId: number; name:
       aria-label={t("room.kick", { name })}
       title={t("room.kick", { name })}
     >
-      {armed ? t("room.kickSure") : "✕"}
+      {armed ? (
+        t("room.kickSure")
+      ) : (
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M4 4l8 8M12 4l-8 8" />
+        </svg>
+      )}
     </button>
   );
 }

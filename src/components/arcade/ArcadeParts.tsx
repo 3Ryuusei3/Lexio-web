@@ -91,6 +91,18 @@ export function ArcadeDifficultyOnly() {
   );
 }
 
+/** Phones, the end screens: the mode and difficulty as a line over the
+ *  era's strip (the corner tag didn't fit beside the header's buttons) */
+export function ArcadeModeLine() {
+  const { t } = useTranslation();
+  const gameDifficulty = useGameStore((s) => s.gameDifficulty);
+  return (
+    <p className={`arcade-mode-line arcade-mode-line--${gameDifficulty}`}>
+      {t("modes.arcade")} · <span>{t(`difficulties.${gameDifficulty}`)}</span>
+    </p>
+  );
+}
+
 /**
  * The era as a strip of its five levels (the last one, the threshold, with
  * a star) and the one played or next marked.
@@ -133,12 +145,14 @@ export function ArcadeEraStrip({
             here && mark === "next" && "is-next",
             here && (mark === "lost" || mark === "repeat") && "is-lost",
             isThreshold(l) && !done && !here && "is-boss",
+            // (the threshold keeps its colour and star once passed)
+            isThreshold(l) && done && "is-threshold-done",
           ]
             .filter(Boolean)
             .join(" ");
           return (
             <span key={l} className={cls} title={isThreshold(l) ? t("arcade.threshold") : undefined}>
-              {here && mark !== "next" ? "✕" : isThreshold(l) && !done ? "★" : l}
+              {here && mark !== "next" ? "✕" : isThreshold(l) && !done ? "★" : isThreshold(l) ? `★ ${l}` : l}
               {here && mark === "next" && (
                 <span className="babel-tower__next" aria-hidden="true">
                   ▼
@@ -255,11 +269,33 @@ export function ArcadeRetosPanel() {
   );
 }
 
+/** The new challenges whose card has been seen this game (game seed +
+ *  level): the level doesn't start before it (StartButton) */
+const seenNew = new Set<string>();
+export const newChallengeKey = (seed: number, level: number) => `${seed}:${level}`;
+export const markNewChallengeSeen = (key: string) => seenNew.add(key);
+export const newChallengeSeen = (key: string) => seenNew.has(key);
+
+/** The new challenge of the next level whose card hasn't been seen yet
+ *  (null: none, or seen) */
+export function usePendingNewChallenge(): { id: MechanicKey; key: string } | null {
+  const level = useGameStore((s) => s.level);
+  const mechanics = useGameStore((s) => s.gameMechanics);
+  const order = useArcadeStore((s) => s.run.order);
+  const seed = useArcadeStore((s) => s.run.ruleSeed);
+  const fresh = newMechanicAt(level, order);
+  if (!fresh || !activeMechanics(mechanics).includes(fresh)) return null;
+  const key = newChallengeKey(seed, level);
+  return newChallengeSeen(key) ? null : { id: fresh, key };
+}
+
 /** A challenge: its colour, name and what it does; a tap explains it (the
  *  same window as everywhere) */
 export function RetoRow({ id, isNew = false }: { id: MechanicKey; isNew?: boolean }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  const level = useGameStore((s) => s.level);
+  const seed = useArcadeStore((s) => s.run.ruleSeed);
   return (
     <li className={`arcade-reto arcade-reto--${id} ${isNew ? "is-new" : ""}`}>
       <button type="button" className="arcade-reto__button" onClick={() => setOpen(true)}>
@@ -275,7 +311,13 @@ export function RetoRow({ id, isNew = false }: { id: MechanicKey; isNew?: boolea
           ?
         </span>
       </button>
-      <MechanicsModal isOpen={open} setModalOpen={setOpen} mechanicType={id} />
+      <MechanicsModal
+        isOpen={open}
+        setModalOpen={setOpen}
+        mechanicType={id}
+        // (the new one, read here: the level can start straight away)
+        onUnderstood={isNew ? () => markNewChallengeSeen(newChallengeKey(seed, level)) : undefined}
+      />
     </li>
   );
 }

@@ -771,9 +771,9 @@
       },
       "bet": {
         "name": "BET",
-        "desc": "PERFECT FLOOR: ITS POINTS DOUBLE. OTHERWISE −10 %",
-        "perk": "A PERFECT FLOOR: ITS POINTS ×3",
-        "descHalf": "PERFECT FLOOR: ITS POINTS DOUBLE. OTHERWISE −5 %"
+        "desc": "PERFECT FLOOR: ALL ITS POINTS ×2. OTHERWISE ÷1.5",
+        "perk": "A PERFECT FLOOR: ALL ITS POINTS ×3",
+        "descHalf": "PERFECT FLOOR: ALL ITS POINTS ×2. OTHERWISE ÷1.25"
       },
       "forger": {
         "name": "FORGER",
@@ -901,8 +901,8 @@
       },
       "perfectionist": {
         "name": "PERFECTIONIST",
-        "desc": "A PERFECT FLOOR'S BONUS ×3",
-        "descUp": "A PERFECT FLOOR'S BONUS ×5"
+        "desc": "PERFECT FLOOR: ITS BONUS ×3 AND ALL ITS POINTS ×1.25",
+        "descUp": "PERFECT FLOOR: ITS BONUS ×5 AND ALL ITS POINTS ×1.5"
       },
       "vertigo": {
         "name": "VERTIGO",
@@ -1365,8 +1365,8 @@
       "wordsDetail": "{{n}} FOUND",
       "time": "TIME LEFT",
       "perfect": "PERFECT FLOOR",
-      "betWon": "WON! ×2",
-      "betLost": "LOST · −10 %",
+      "betWon": "WON! ×{{x}}",
+      "betLost": "LOST · ÷{{x}}",
       "subtotal": "SUBTOTAL",
       "floorTotal": "FLOOR {{floor}}",
       "coinsTitle": "COINS",
@@ -1466,6 +1466,11 @@
     },
     "elite": {
       "kicker": "ELITE FLOOR",
+      "power": "ITS POWER",
+      "rewardHead": "IF YOU BEAT IT",
+      "rewardPoints": "THE FLOOR'S WORDS SCORE ×1.5",
+      "rewardRelic": "PICK 1 OF 3 RELICS, THEN A RARE CARD",
+      "bossLater": "YOUR FINAL BOSS: ON FLOOR 10 IT DOES ALL OF IT",
       "how": "A FORETASTE OF YOUR FINAL BOSS, {{boss}} ({{desc}}): ON FLOOR 10 IT DOES ALL OF IT.",
       "names": {
         "silencer": "THE SILENCER'S MINION",
@@ -1653,12 +1658,20 @@
     "new": "NEW",
     "noLife": "NO LIFE SPENT",
     "lifeRow": "LIFE",
-    "lifeRowDetail": "ONE EVERY 3 ERAS",
+    "lifeRowDetail": "ON ERAS 5, 15, 25…",
     "eraPointsRow": "ERA POINTS",
     "eraPointsDetail": "50 × ERA {{era}}",
     "lifeText": "LEVEL {{level}} WASN'T CLEARED, BUT YOU HAD A LIFE: THE LEVEL IS PLAYED AGAIN WITH ANOTHER BOARD.",
     "lifeNoneLeft": "NO LIVES LEFT · THE STREAK GOES BACK TO 0",
     "lifeRachaReset": "THE STREAK GOES BACK TO 0",
+    "lifeCostNone": "NO LIVES LEFT",
+    "lifeCostSome_one": "{{count}} LIFE LEFT",
+    "lifeCostSome_other": "{{count}} LIVES LEFT",
+    "lifeCostRacha": "THE STREAK GOES BACK TO 0",
+    "lifeCostPoints": "THIS TRY SCORES NO POINTS",
+    "netCostLife": "NO LIFE SPENT",
+    "netCostRacha": "THE STREAK STAYS AS IT WAS",
+    "statMissingPts": "POINTS SHORT",
     "missed": "YOU MISSED ({{n}})",
     "repeatLevel": "PLAY LEVEL {{level}} AGAIN",
     "next": {
@@ -1695,6 +1708,11 @@
     "lives_other": "{{count}} LIVES",
     "roundPoints": "ROUND POINTS",
     "rowLetters": "LETTERS",
+    "newChallengeKicker": "NEW CHALLENGE!",
+    "newChallengeStart": "GOT IT, LET'S PLAY!",
+    "rowLexio": "LEXIO MODE",
+    "rowLexioDetail": "WORDS ×2 AND ×3 (SUPER LEXIO)",
+    "rowGoldDetail": "ERA RULE · WORDS WITH THE X ×2",
     "rowLevel": "LEVEL",
     "rowChallenges": "CHALLENGES",
     "rowSpeed": "SPEED",
@@ -1741,6 +1759,7 @@
     "netText": "LEVEL {{level}} WASN'T CLEARED, BUT THIS ERA'S NET GIVES YOU ANOTHER GO: THE LEVEL IS PLAYED AGAIN WITH ANOTHER BOARD.",
     "netKeep": "NO LIFE SPENT, AND THE STREAK STAYS AS IT WAS",
     "eraRoundNet": "NET",
+    "eraRepeatedNote": "LEVEL {{level}} · {{why}}: NO POINTS",
     "rules": {
       "quickHints": {
         "name": "QUICK HINTS",
@@ -1820,7 +1839,7 @@
       },
       "stubborn": {
         "name": "STUBBORN CHALLENGES",
-        "desc": "CHALLENGES ARE NEVER REVEALED"
+        "desc": "CHALLENGES SHOW THEMSELVES LATER"
       },
       "highThreshold": {
         "name": "HIGH THRESHOLD",

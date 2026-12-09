@@ -5,7 +5,6 @@ import BabelPanelActions from "./BabelPanelActions";
 import {
   BabelCardsPanel,
   BabelNextPanel,
-  BabelNextStrip,
   BabelForkPanel,
   BabelRunStats,
 } from "./BabelPanels";
@@ -147,7 +146,7 @@ export default function BabelNextFloor() {
               <BabelOraclePanel mine={mine} />
             ) : (
               <div className="babel-plan-screen">
-                <BabelNextStrip floor={next} />
+                <BabelNextPanel floor={next} />
                 <BabelPlanPanel floor={next} mine={mine} grid />
               </div>
             )}
@@ -210,10 +209,25 @@ export default function BabelNextFloor() {
                 <EliteInfoContent bossId={bossId} tier={eliteTier(next)} />
               )}
             </div>
-            {!isMobile && <div className="babel-v4-actions">{introAction}</div>}
+            {!isMobile && (
+              <div className="babel-v4-actions">
+                <BabelNavArrows>
+                  {multi && <BabelPlayersButton />}
+                  {introAction}
+                </BabelNavArrows>
+              </div>
+            )}
           </BabelScroll>
         </div>
-        {isMobile && <div className="screen-actions">{introAction}</div>}
+        {/* (the arrows: the screens already passed can still be looked at) */}
+        {isMobile && (
+          <div className="screen-actions">
+            <BabelNavArrows>
+              {multi && <BabelPlayersButton />}
+              {introAction}
+            </BabelNavArrows>
+          </div>
+        )}
       </>
     );
   }

@@ -40,11 +40,12 @@ export default function BabelPickedModal({ cardId, votes, voters, resultKey, onC
         aria-label={t("babel.picked.title")}
       >
         <div className="babel-chest__burst" aria-hidden="true" />
-        <span className="babel-picked__kicker">
+        {/* The heading in a ribbon of the card's colour (the card itself
+            carries its name) */}
+        <h2 className={`babel-picked__kicker babel-picked__kicker--${CARD_BY_ID[cardId]?.kind ?? "advantage"}`}>
           {t(CARD_BY_ID[cardId]?.kind === "relic" ? "babel.picked.relic" : "babel.picked.title")}
-        </span>
-        <h2 className="babel-chest__title">{t(`babel.cards.${cardId}.name`)}</h2>
-        <div className="babel-chest__card">
+        </h2>
+        <div className="babel-chest__card babel-picked__card">
           <BabelCard cardId={cardId} />
         </div>
         {/* (alone: no votes) */}

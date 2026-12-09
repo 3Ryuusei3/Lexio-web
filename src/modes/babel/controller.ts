@@ -62,8 +62,10 @@ import {
 import {
   computeScore,
   runPoints,
+  floorBasePoints,
   floorBet,
   floorCoins,
+  floorPerfection,
   floorTimeBonus,
   generateShop,
   offerSeenKey,
@@ -334,11 +336,17 @@ const recordFloor = (o: FloorOutcome, passed: boolean): FloorResult => {
     goal: o.goal,
     longWordsFound: o.longWordsFound ?? 0,
     pointsFrom,
-    // Apuesta: from the floor it was taken on (passed floors only)
-    bet: passed && e.perfectBet ? floorBet(o.points, o.perfect, e.betWin, e.betLoss) : 0,
     passed,
     ...(run.bonusFloor ? { bonus: true } : {}),
   };
+  // Perfeccionista (a perfect floor ×1,25) and Apuesta (the whole floor
+  // ×2 if perfect, ÷2 if not; from the floor it was taken on, passed
+  // floors only), on the floor's points
+  if (passed) {
+    result.perfection = floorPerfection(result, e);
+    const base = floorBasePoints(result, e) + result.perfection;
+    result.bet = e.perfectBet ? floorBet(base, o.perfect, e.betWin, e.betLoss) : 0;
+  }
   // The run's score before and after this floor (its score screen; kept,
   // so looking at it again later shows the same)
   result.scoreBefore = runPoints(run.results, e);

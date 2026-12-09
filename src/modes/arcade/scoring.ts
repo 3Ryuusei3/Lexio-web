@@ -94,8 +94,10 @@ export interface RoundInput {
   level: number;
   /** Points of the words found (letters) */
   letterPoints: number;
-  /** What MODO LEXIO added on top (×2 / ×3) */
+  /** What MODO LEXIO added on top (×2 / ×3), FICHA DE ORO's in */
   lexioExtra: number;
+  /** Of it, what FICHA DE ORO added */
+  goldExtra?: number;
   /** Challenges active in the round */
   mechanics: number;
   /** Seconds left when the round ended */
@@ -111,7 +113,11 @@ export interface RoundInput {
 }
 
 export interface RoundScore {
+  /** The words' points, MODO LEXIO's and FICHA DE ORO's in */
   letters: number;
+  /** Of them: what MODO LEXIO / SÚPER LEXIO added, and FICHA DE ORO */
+  lexio?: number;
+  gold?: number;
   level: number;
   challenges: number;
   speed: number;
@@ -132,8 +138,11 @@ export function roundScore(r: RoundInput, racha: number): RoundScore {
   const challenge = r.passed ? r.challengePoints : 0;
   const threshold = r.passed && r.threshold ? THRESHOLD_POINTS : 0;
   const subtotal = letters + level + challenges + speed + quality + challenge + threshold;
+  const gold = Math.min(r.goldExtra ?? 0, r.lexioExtra);
   return {
     letters,
+    lexio: r.lexioExtra - gold,
+    gold,
     level,
     challenges,
     speed,

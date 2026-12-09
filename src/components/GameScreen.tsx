@@ -427,6 +427,7 @@ export default function GameScreen() {
             hints: arcadeLive?.hints ?? [],
             lexioWords: arcadeLive?.lexioWords ?? {},
             lexioExtra: 0,
+            goldExtra: 0,
             clockFx: arcadeLive?.clockFx ?? null,
             wrongWord: () => sendArcadeAction({ type: "wrong" }),
           },
@@ -442,6 +443,8 @@ export default function GameScreen() {
   useEffect(() => () => setMusicBoost(false), []);
   const arcadeExtraRef = useRef(0);
   arcadeExtraRef.current = arcadeRound.lexioExtra;
+  const arcadeGoldRef = useRef(0);
+  arcadeGoldRef.current = arcadeRound.goldExtra;
   const arcadeWrongWord = arcadeRound.wrongWord;
 
   // INFINITO arcade, the streak: the goal reached on time (half the clock
@@ -692,6 +695,7 @@ export default function GameScreen() {
       level,
       letterPoints: currentPoints,
       lexioExtra: arcadeExtraRef.current,
+      goldExtra: arcadeGoldRef.current,
       mechanics: activeMechanics(gameMechanics).length,
       secondsLeft: Math.floor(leftMs / 1000),
       completionPct: levelStats.completionPercentage,

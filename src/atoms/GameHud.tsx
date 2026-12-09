@@ -187,7 +187,7 @@ export default function GameHud({
                 aria-label={`${arcade.infiniteEra ? t("arcade.eraInfinite", { era: arcade.era }) : t("arcade.era", { era: arcade.era })} · ${t("arcade.level", { n: arcade.levelInEra })}`}
               >
                 <span className="arcade-level__era-name">
-                  {arcade.infiniteEra ? `ERA ${arcade.era} ∞` : t("arcade.era", { era: arcade.era })}
+                  {t("arcade.era", { era: arcade.era })}
                   {arcade.rules && <EraRuleChips rules={arcade.rules} icons />}
                 </span>
                 <span className="babel-dots" aria-hidden="true">

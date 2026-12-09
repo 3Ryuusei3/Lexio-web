@@ -756,9 +756,9 @@
       },
       "bet": {
         "name": "APUESTA",
-        "desc": "PISO PERFECTO: SUS PUNTOS SE DOBLAN. SI NO, −10 %",
-        "perk": "PISO PERFECTO: SUS PUNTOS ×3",
-        "descHalf": "PISO PERFECTO: SUS PUNTOS SE DOBLAN. SI NO, −5 %"
+        "desc": "PISO PERFECTO: TODOS SUS PUNTOS ×2. SI NO, ÷1,5",
+        "perk": "PISO PERFECTO: TODOS SUS PUNTOS ×3",
+        "descHalf": "PISO PERFECTO: TODOS SUS PUNTOS ×2. SI NO, ÷1,25"
       },
       "forger": {
         "name": "FALSARIO",
@@ -886,8 +886,8 @@
       },
       "perfectionist": {
         "name": "PERFECCIONISTA",
-        "desc": "EL PREMIO DE UN PISO PERFECTO ×3",
-        "descUp": "EL PREMIO DE UN PISO PERFECTO ×5"
+        "desc": "PISO PERFECTO: SU PREMIO ×3 Y TODOS SUS PUNTOS ×1,25",
+        "descUp": "PISO PERFECTO: SU PREMIO ×5 Y TODOS SUS PUNTOS ×1,5"
       },
       "vertigo": {
         "name": "VÉRTIGO",
@@ -1350,8 +1350,8 @@
       "wordsDetail": "{{n}} ENCONTRADAS",
       "time": "TIEMPO QUE SOBRA",
       "perfect": "PISO PERFECTO",
-      "betWon": "¡GANADA! ×2",
-      "betLost": "PERDIDA · −10 %",
+      "betWon": "¡GANADA! ×{{x}}",
+      "betLost": "PERDIDA · ÷{{x}}",
       "subtotal": "SUBTOTAL",
       "floorTotal": "PISO {{floor}}",
       "coinsTitle": "MONEDAS",
@@ -1451,6 +1451,11 @@
     },
     "elite": {
       "kicker": "PISO ÉLITE",
+      "power": "SU PODER",
+      "rewardHead": "SI LO SUPERAS",
+      "rewardPoints": "LAS PALABRAS DEL PISO VALEN ×1,5",
+      "rewardRelic": "ELIGES 1 DE 3 RELIQUIAS Y DESPUÉS UNA CARTA RARA",
+      "bossLater": "ES TU JEFE FINAL: EN EL PISO 10 LO HARÁ ENTERO",
       "how": "ES UN ADELANTO DE TU JEFE FINAL, {{boss}} ({{desc}}): EN EL PISO 10 LO HARÁ ENTERO.",
       "names": {
         "silencer": "ESBIRRO DEL SILENCIADOR",
@@ -1638,12 +1643,20 @@
     "new": "NUEVO",
     "noLife": "SIN GASTAR VIDA",
     "lifeRow": "VIDA",
-    "lifeRowDetail": "UNA CADA 3 ERAS",
+    "lifeRowDetail": "EN LAS ERAS 5, 15, 25…",
     "eraPointsRow": "PUNTOS DE ERA",
     "eraPointsDetail": "50 × ERA {{era}}",
     "lifeText": "EL NIVEL {{level}} NO SE HA SUPERADO, PERO TENÍAS UNA VIDA: SE REPITE EL NIVEL CON OTRO TABLERO.",
     "lifeNoneLeft": "YA NO TE QUEDAN VIDAS · LA RACHA VUELVE A 0",
     "lifeRachaReset": "LA RACHA VUELVE A 0",
+    "lifeCostNone": "YA NO TE QUEDAN VIDAS",
+    "lifeCostSome_one": "TE QUEDA {{count}} VIDA",
+    "lifeCostSome_other": "TE QUEDAN {{count}} VIDAS",
+    "lifeCostRacha": "LA RACHA VUELVE A 0",
+    "lifeCostPoints": "ESTE INTENTO NO SUMA PUNTOS",
+    "netCostLife": "NO GASTAS VIDA",
+    "netCostRacha": "LA RACHA SE QUEDA COMO ESTABA",
+    "statMissingPts": "PUNTOS QUE FALTARON",
     "missed": "SE TE ESCAPARON ({{n}})",
     "repeatLevel": "REPETIR EL NIVEL {{level}}",
     "next": {
@@ -1680,6 +1693,11 @@
     "lives_other": "{{count}} VIDAS",
     "roundPoints": "PUNTOS DE LA RONDA",
     "rowLetters": "LETRAS",
+    "newChallengeKicker": "¡RETO NUEVO!",
+    "newChallengeStart": "ENTENDIDO, ¡A JUGAR!",
+    "rowLexio": "MODO LEXIO",
+    "rowLexioDetail": "PALABRAS ×2 Y ×3 (SÚPER LEXIO)",
+    "rowGoldDetail": "REGLA DE LA ERA · PALABRAS CON LA X ×2",
     "rowLevel": "NIVEL",
     "rowChallenges": "RETOS",
     "rowSpeed": "RAPIDEZ",
@@ -1726,6 +1744,7 @@
     "netText": "EL NIVEL {{level}} NO SE HA SUPERADO, PERO LA RED DE ESTA ERA TE DA OTRA OPORTUNIDAD: SE REPITE EL NIVEL CON OTRO TABLERO.",
     "netKeep": "NO GASTAS VIDA Y LA RACHA SE QUEDA COMO ESTABA",
     "eraRoundNet": "RED",
+    "eraRepeatedNote": "NIVEL {{level}} · {{why}}: NO PUNTÚA",
     "rules": {
       "quickHints": {
         "name": "PISTAS RÁPIDAS",
@@ -1805,7 +1824,7 @@
       },
       "stubborn": {
         "name": "RETOS TERCOS",
-        "desc": "LOS RETOS NO SE DESTAPAN NUNCA"
+        "desc": "LOS RETOS SE DESTAPAN MÁS TARDE"
       },
       "highThreshold": {
         "name": "UMBRAL ALTO",

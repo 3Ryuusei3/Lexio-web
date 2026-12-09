@@ -4,7 +4,13 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 
 import TopScores from "../atoms/TopScores";
 import { ModeOnboarding, UserNoticesBox, UserSection } from "../lazyScreens";
-import { cameByLink, highlightHowto, isHowtoMode, shouldOfferHowto, type HowtoMode } from "../utils/howtoSeen";
+import {
+  cameByLink,
+  highlightHowto,
+  isHowtoMode,
+  shouldOfferHowto,
+  type HowtoMode,
+} from "../utils/howtoSeen";
 import DifficultySelector from "../atoms/DifficultySelector";
 import DailyChallengeInfo from "../atoms/DailyChallengeInfo";
 import HomeWelcome from "../atoms/HomeWelcome";
@@ -50,7 +56,11 @@ import GroupNameModal from "../atoms/GroupNameModal";
 import PlayAsPicker from "../atoms/PlayAsPicker";
 import { inviteToRoom } from "../services/notifications";
 import useClanStore from "../store/useClanStore";
-import FiestaOptions, { FiestaGroupField, FiestaJoinHelp, FiestaPhoneHostModal } from "./fiesta/FiestaRoomOptions";
+import FiestaOptions, {
+  FiestaGroupField,
+  FiestaJoinHelp,
+  FiestaPhoneHostModal,
+} from "./fiesta/FiestaRoomOptions";
 import { preloadSfx, sfx, type SfxName } from "../utils/sfx";
 import { setRoomLanguage, usePlayLanguage } from "../i18n/playLanguage";
 
@@ -231,7 +241,8 @@ export default function GameStart() {
   useBackgroundAudio(volume);
   // The modes' sounds, ready for the first tap
   useEffect(() => {
-    if (volume > 0) preloadSfx(...(Object.values(MODE_SOUND) as SfxName[]), "pick", "howto");
+    if (volume > 0)
+      preloadSfx(...(Object.values(MODE_SOUND) as SfxName[]), "pick", "howto");
   }, [volume]);
 
   // The name is asked once (header user button to change it)
@@ -377,6 +388,8 @@ export default function GameStart() {
       setGameMode("infinite");
     setJoinMode(mode === "join");
     setPlayers(mode === "multi" ? "multi" : "single");
+    if (mode === "multi" && isMobileUa && !ROOM_ONLY.includes(gameMode))
+      setHostPlays(true);
     setCodeError(false);
     setJoinError(null);
   };
@@ -564,7 +577,9 @@ export default function GameStart() {
       {/* Daily challenge still loading: same box (title, empty rows) */}
       <TopScores
         periodTabs
-        mode={gameMode === "babel" || gameMode === "arcade" ? gameMode : "infinite"}
+        mode={
+          gameMode === "babel" || gameMode === "arcade" ? gameMode : "infinite"
+        }
         difficulty={shownRankingDifficulty}
         challengeNumber={
           shownRankingDifficulty === "daily"
@@ -580,7 +595,8 @@ export default function GameStart() {
     </>
   );
 
-  const fiestaTwoSteps = isMobileUa && ROOM_ONLY.includes(gameMode) && !joinMode;
+  const fiestaTwoSteps =
+    isMobileUa && ROOM_ONLY.includes(gameMode) && !joinMode;
   // FIESTA's menu (not the generic "unirse" of the mode picker)
   const fiestaTabs = ROOM_ONLY.includes(gameMode) && !joinFromModes;
   const fiestaFirst = fiestaTwoSteps && fiestaStep === 1;
@@ -616,17 +632,19 @@ export default function GameStart() {
             ? "btn--babel"
             : gameMode === "infinite"
               ? "btn--classic"
-            : gameMode === "fiesta"
-              ? "btn--lose"
-            : gameDifficulty === "easy"
-              ? "btn--win"
-              : gameDifficulty === "hard"
+              : gameMode === "fiesta"
                 ? "btn--lose"
-                : ""
+                : gameDifficulty === "easy"
+                  ? "btn--win"
+                  : gameDifficulty === "hard"
+                    ? "btn--lose"
+                    : ""
       }`}
       onClick={() =>
         // (FIESTA from a phone: a word first, see FiestaPhoneHostModal)
-        isMobileUa && ROOM_ONLY.includes(gameMode) ? setPhoneHostWarn(true) : void handleSubmit()
+        isMobileUa && ROOM_ONLY.includes(gameMode)
+          ? setPhoneHostWarn(true)
+          : void handleSubmit()
       }
     >
       {getButtonText()}
@@ -666,7 +684,8 @@ export default function GameStart() {
   const userSplit = userOpen && !isMobileUa;
   // Desktop, the first visit: two boxes too, the name on the left and,
   // on the right, what can be played (the modes, one after another)
-  const welcomeSplit = welcome && !userOpen && homeStep === "modes" && !isMobileUa;
+  const welcomeSplit =
+    welcome && !userOpen && homeStep === "modes" && !isMobileUa;
   // The mode picker with a player: "Mi usuario" and, beside it, the other
   // actions (join, how to play, download) in their own box
   const userRow = homeStep === "modes" && !userOpen && !welcome;
@@ -678,17 +697,21 @@ export default function GameStart() {
   // (FIESTA's crear / unirse are tabs of its menu: switching them is not
   // a new screen, nothing slides in)
   const homeView = userOpen
-      ? "user"
-      : homeStep === "modes"
-        ? "modes"
-        : joinMode && !(ROOM_ONLY.includes(gameMode) && !joinFromModes)
-          ? "join"
-          : // (FIESTA on phones, second step: one more screen, its boxes
-            // slide in like a mode's menu)
-            fiestaStep === 2 && isMobileUa && ROOM_ONLY.includes(gameMode) && !joinMode
-            ? "fiesta-step2"
-            : `menu-${gameMode}`;
-  const homeDepth = { modes: 0, user: 1, "fiesta-step2": 1.5, join: 2 }[homeView] ?? 1;
+    ? "user"
+    : homeStep === "modes"
+      ? "modes"
+      : joinMode && !(ROOM_ONLY.includes(gameMode) && !joinFromModes)
+        ? "join"
+        : // (FIESTA on phones, second step: one more screen, its boxes
+          // slide in like a mode's menu)
+          fiestaStep === 2 &&
+            isMobileUa &&
+            ROOM_ONLY.includes(gameMode) &&
+            !joinMode
+          ? "fiesta-step2"
+          : `menu-${gameMode}`;
+  const homeDepth =
+    { modes: 0, user: 1, "fiesta-step2": 1.5, join: 2 }[homeView] ?? 1;
   const homeRef = useSlideIn<HTMLDivElement>(homeView, homeDepth, {
     items:
       ".home__container > :not(.mode-picker, .home-welcome), .mode-picker__title, .mode-picker .mode-tile, .home-welcome > *, .ranking--lg, .mobile-ranking-view > *, .fiesta-settings > *",
@@ -706,9 +729,15 @@ export default function GameStart() {
   const [howtoIntro, setHowtoIntro] = useState(false);
   const nameModalOpen = useGameStore((s) => s.nameModalOpen);
   useEffect(() => {
-    if (!hasValidName || welcome || userOpen || nameModalOpen || joinMode) return;
+    if (!hasValidName || welcome || userOpen || nameModalOpen || joinMode)
+      return;
     if (!isHowtoMode(howToMode)) return;
-    if (howToMode === "lexio" ? homeStep !== "modes" || cameByLink() : homeStep !== "menu") return;
+    if (
+      howToMode === "lexio"
+        ? homeStep !== "modes" || cameByLink()
+        : homeStep !== "menu"
+    )
+      return;
     if (!shouldOfferHowto(howToMode) || howtoAutoShown.has(howToMode)) return;
     const id = window.setTimeout(() => {
       howtoAutoShown.add(howToMode);
@@ -716,7 +745,15 @@ export default function GameStart() {
       setHowToPlayModal(true);
     }, 600);
     return () => window.clearTimeout(id);
-  }, [howToMode, homeStep, hasValidName, welcome, userOpen, nameModalOpen, joinMode]);
+  }, [
+    howToMode,
+    homeStep,
+    hasValidName,
+    welcome,
+    userOpen,
+    nameModalOpen,
+    joinMode,
+  ]);
   void howtoTick;
   const howToHighlight = isHowtoMode(howToMode) && highlightHowto(howToMode);
   const howToButton = (
@@ -761,272 +798,278 @@ export default function GameStart() {
     <>
       <div className="game__container game__container--home f-jc-c pos-rel">
         <div className="h-section gap-lg" ref={homeRef}>
-            <div
-              className={`home__container ${onModes && !userSplit && !welcomeSplit ? "home__container--modes" : ""} ${welcomeSplit ? "home__container--welcome" : ""} ${
-                userOpen ? "home__container--user" : ""
-              }`}
-            >
-              {userOpen ? (
-                <Suspense fallback={null}>
-                  <UserSection split={userSplit} />
-                </Suspense>
-              ) : homeStep === "modes" ? (
-                <>
-                  {clanRoom && (
-                    <p className="clan-room-hint">
-                      {t("clans.pickModeFor", { name: clanRoom })}
-                    </p>
-                  )}
-                  {welcome ? (
-                    <HomeWelcome />
-                  ) : (
-                    <ModePicker
-                      onPick={pickMode}
-                      dailyPlayed={playedCheck ?? undefined}
-                    />
-                  )}
-                  {userRow && (
-                    <div className="home-user-row">
-                      <UserTile />
-                      <div className="home-side">
-                        {joinButton}
-                        {howToButton}
-                        {installButton}
-                      </div>
-                    </div>
-                  )}
-                </>
-              ) : (
-                <>
-                  <ModeHeader
-                    mode={gameMode}
-                    onBack={
-                      fiestaTwoSteps && fiestaStep === 2
-                        ? () => setFiestaStep(1)
-                        : joinMode && !joinFromModes && !ROOM_ONLY.includes(gameMode)
-                          ? () => handleModeChange("single")
-                          : () => {
-                              setJoinFromModes(false);
-                              backToModes();
-                            }
-                    }
-                    joining={joinMode && !fiestaTabs}
+          <div
+            className={`home__container ${onModes && !userSplit && !welcomeSplit ? "home__container--modes" : ""} ${welcomeSplit ? "home__container--welcome" : ""} ${
+              userOpen ? "home__container--user" : ""
+            }`}
+          >
+            {userOpen ? (
+              <Suspense fallback={null}>
+                <UserSection split={userSplit} />
+              </Suspense>
+            ) : homeStep === "modes" ? (
+              <>
+                {clanRoom && (
+                  <p className="clan-room-hint">
+                    {t("clans.pickModeFor", { name: clanRoom })}
+                  </p>
+                )}
+                {welcome ? (
+                  <HomeWelcome />
+                ) : (
+                  <ModePicker
+                    onPick={pickMode}
+                    dailyPlayed={playedCheck ?? undefined}
                   />
-                  {/* Alone or a room (modes with rooms; joining has its button);
+                )}
+                {userRow && (
+                  <div className="home-user-row">
+                    <UserTile />
+                    <div className="home-side">
+                      {joinButton}
+                      {howToButton}
+                      {installButton}
+                    </div>
+                  </div>
+                )}
+              </>
+            ) : (
+              <>
+                <ModeHeader
+                  mode={gameMode}
+                  onBack={
+                    fiestaTwoSteps && fiestaStep === 2
+                      ? () => setFiestaStep(1)
+                      : joinMode &&
+                          !joinFromModes &&
+                          !ROOM_ONLY.includes(gameMode)
+                        ? () => handleModeChange("single")
+                        : () => {
+                            setJoinFromModes(false);
+                            backToModes();
+                          }
+                  }
+                  joining={joinMode && !fiestaTabs}
+                />
+                {/* Alone or a room (modes with rooms; joining has its button);
                       phones: the mode's ranking as one more option */}
-                  {/* FIESTA (rooms only): crear / unirse, like the other
+                {/* FIESTA (rooms only): crear / unirse, like the other
                       modes' tabs (first step only on phones) */}
-                  {fiestaTabs && !(fiestaTwoSteps && fiestaStep === 2) && (
+                {fiestaTabs && !(fiestaTwoSteps && fiestaStep === 2) && (
+                  <PlayersSelector
+                    mode={startMode}
+                    onModeChange={handleModeChange}
+                    onDifficultyChange={handleDifficultyChange}
+                    enableSingle={false}
+                  />
+                )}
+                {!joinMode &&
+                  !ROOM_ONLY.includes(gameMode) &&
+                  (ROOM_MODES.includes(gameMode) || isMobileUa) && (
                     <PlayersSelector
                       mode={startMode}
-                      onModeChange={handleModeChange}
+                      onModeChange={(m) => {
+                        setMenuTab("play");
+                        handleModeChange(m);
+                      }}
                       onDifficultyChange={handleDifficultyChange}
-                      enableSingle={false}
+                      enableMulti={ROOM_MODES.includes(gameMode)}
+                      enableJoin={false}
+                      ranking={
+                        isMobileUa
+                          ? {
+                              active: menuTab === "ranking",
+                              onSelect: () => setMenuTab("ranking"),
+                            }
+                          : undefined
+                      }
                     />
                   )}
-                  {!joinMode &&
-                    !ROOM_ONLY.includes(gameMode) &&
-                    (ROOM_MODES.includes(gameMode) || isMobileUa) && (
-                      <PlayersSelector
-                        mode={startMode}
-                        onModeChange={(m) => {
-                          setMenuTab("play");
-                          handleModeChange(m);
-                        }}
-                        onDifficultyChange={handleDifficultyChange}
-                        enableMulti={ROOM_MODES.includes(gameMode)}
-                        enableJoin={false}
-                        ranking={
-                          isMobileUa
-                            ? {
-                                active: menuTab === "ranking",
-                                onSelect: () => setMenuTab("ranking"),
-                              }
-                            : undefined
-                        }
-                      />
-                    )}
-                  {rankingTab ? (
-                    <div className="score__container--box dark w100 mobile-ranking">
-                      {rankingPanel}
-                      {retryNote}
-                    </div>
-                  ) : (
+                {rankingTab ? (
+                  <div className="score__container--box dark w100 mobile-ranking">
+                    {rankingPanel}
+                    {retryNote}
+                  </div>
+                ) : (
                   <>
-                  {/* Each mode's options, stacked in the same space: the box keeps
+                    {/* Each mode's options, stacked in the same space: the box keeps
                   the tallest one's height, so it doesn't jump when switching */}
-                  <div
-                    className={`mode-panels ${
-                      ROOM_MODES.includes(gameMode) ? "" : "mode-panels--single"
-                    }`}
-                  >
                     <div
-                      className={`mode-panel ${startMode === "single" ? "is-active" : ""}`}
-                      aria-hidden={startMode !== "single"}
+                      className={`mode-panels ${
+                        ROOM_MODES.includes(gameMode)
+                          ? ""
+                          : "mode-panels--single"
+                      }`}
                     >
-                      {isDailyChallengeSelected ? (
-                        <DailyChallengeInfo challenge={dailyChallenge} />
-                      ) : (
-                        <DifficultySelector
-                          gameDifficulty={gameDifficulty}
-                          onDifficultyChange={handleDifficultyChange}
-                        />
-                      )}
-                      <PlayAsPicker />
-                    </div>
-                    <div
-                      className={`mode-panel ${startMode === "multi" ? "is-active" : ""}`}
-                      aria-hidden={startMode !== "multi"}
-                    >
-                      {/* (FIESTA has no difficulty to choose) */}
-                      {!ROOM_ONLY.includes(gameMode) && (
-                        <DifficultySelector
-                          gameDifficulty={gameDifficulty}
-                          onDifficultyChange={handleDifficultyChange}
-                        />
-                      )}
-                      {/* Shared main screen, or everyone (host included) plays
-                      on their own phone */}
-                      {ROOM_ONLY.includes(gameMode) ? (
-                        fiestaTwoSteps && fiestaStep === 2 ? (
-                          // Phones: the party's options (desktop: in the
-                          // ranking's place)
-                          <FiestaOptions className="fiesta-settings--stack" />
+                      <div
+                        className={`mode-panel ${startMode === "single" ? "is-active" : ""}`}
+                        aria-hidden={startMode !== "single"}
+                      >
+                        {isDailyChallengeSelected ? (
+                          <DailyChallengeInfo challenge={dailyChallenge} />
                         ) : (
-                          <>
-                            <FiestaGroupField />
-                            <p className="mode-room-note">{t("fiesta.home.mainScreenOnly")}</p>
-                          </>
-                        )
-                      ) : (
-                      <label className="switch-row">
-                        <input
-                          type="checkbox"
-                          checked={hostPlays}
-                          onChange={(e) => setHostPlays(e.target.checked)}
-                        />
-                        <span
-                          className="switch-row__switch"
-                          aria-hidden="true"
-                        />
-                        <span className="switch-row__text">
-                          {/* Both texts stacked (only one visible): the row keeps
-                          the same height when toggling */}
-                          <span
-                            className={`switch-row__variant ${hostPlays ? "" : "is-active"}`}
-                            aria-hidden={hostPlays}
-                          >
-                            <span>{t("gameStart.mainScreen")}</span>
-                            <small>{t("gameStart.mainScreenHint")}</small>
-                          </span>
-                          <span
-                            className={`switch-row__variant ${hostPlays ? "is-active" : ""}`}
-                            aria-hidden={!hostPlays}
-                          >
-                            <span>{t("gameStart.noMainScreen")}</span>
-                            <small>{t("gameStart.noMainScreenHint")}</small>
-                          </span>
-                        </span>
-                      </label>
-                      )}
-                    </div>
-                    {/* Joining: the room already has its difficulty */}
-                    <div
-                      className={`mode-panel ${startMode === "join" ? "is-active" : ""}`}
-                      aria-hidden={startMode !== "join"}
-                    >
-                      <div className="v-section gap-xs">
-                        <div className="room-code-field">
-                          <input
-                            type="text"
-                            placeholder={t("gameStart.roomCode")}
-                            value={joinCode}
-                            maxLength={6}
-                            autoCapitalize="characters"
-                            autoComplete="off"
-                            autoCorrect="off"
-                            spellCheck={false}
-                            enterKeyHint="go"
-                            onChange={(e) => {
-                              setCodeError(false);
-                              setJoinError(null);
-                              setJoinCode(
-                                e.target.value
-                                  .toUpperCase()
-                                  .replace(/[^A-Z0-9]/g, ""),
-                              );
-                            }}
-                            onKeyDown={handleKeyDown}
+                          <DifficultySelector
+                            gameDifficulty={gameDifficulty}
+                            onDifficultyChange={handleDifficultyChange}
                           />
-                          {canScanQr && (
-                            <button
-                              type="button"
-                              className="btn btn--sm room-code-field__scan"
-                              onClick={() => setScannerOpen(true)}
-                              aria-label={t("gameStart.scanQr")}
-                              title={t("gameStart.scanQr")}
-                            >
-                              {/* camera icon */}
-                              <svg viewBox="0 0 24 24" aria-hidden="true">
-                                <path
-                                  fill="currentColor"
-                                  d="M9 3 7.2 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9zm3 5a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"
-                                />
-                              </svg>
-                            </button>
-                          )}
+                        )}
+                        <PlayAsPicker />
+                      </div>
+                      <div
+                        className={`mode-panel ${startMode === "multi" ? "is-active" : ""}`}
+                        aria-hidden={startMode !== "multi"}
+                      >
+                        {/* (FIESTA has no difficulty to choose) */}
+                        {!ROOM_ONLY.includes(gameMode) && (
+                          <DifficultySelector
+                            gameDifficulty={gameDifficulty}
+                            onDifficultyChange={handleDifficultyChange}
+                          />
+                        )}
+                        {/* Shared main screen, or everyone (host included) plays
+                      on their own phone */}
+                        {ROOM_ONLY.includes(gameMode) ? (
+                          fiestaTwoSteps && fiestaStep === 2 ? (
+                            // Phones: the party's options (desktop: in the
+                            // ranking's place)
+                            <FiestaOptions className="fiesta-settings--stack" />
+                          ) : (
+                            <>
+                              <FiestaGroupField />
+                              <p className="mode-room-note">
+                                {t("fiesta.home.mainScreenOnly")}
+                              </p>
+                            </>
+                          )
+                        ) : (
+                          <label className="switch-row">
+                            <input
+                              type="checkbox"
+                              checked={hostPlays}
+                              onChange={(e) => setHostPlays(e.target.checked)}
+                            />
+                            <span
+                              className="switch-row__switch"
+                              aria-hidden="true"
+                            />
+                            <span className="switch-row__text">
+                              {/* Both texts stacked (only one visible): the row keeps
+                          the same height when toggling */}
+                              <span
+                                className={`switch-row__variant ${hostPlays ? "" : "is-active"}`}
+                                aria-hidden={hostPlays}
+                              >
+                                <span>{t("gameStart.mainScreen")}</span>
+                                <small>{t("gameStart.mainScreenHint")}</small>
+                              </span>
+                              <span
+                                className={`switch-row__variant ${hostPlays ? "is-active" : ""}`}
+                                aria-hidden={!hostPlays}
+                              >
+                                <span>{t("gameStart.noMainScreen")}</span>
+                                <small>{t("gameStart.noMainScreenHint")}</small>
+                              </span>
+                            </span>
+                          </label>
+                        )}
+                      </div>
+                      {/* Joining: the room already has its difficulty */}
+                      <div
+                        className={`mode-panel ${startMode === "join" ? "is-active" : ""}`}
+                        aria-hidden={startMode !== "join"}
+                      >
+                        <div className="v-section gap-xs">
+                          <div className="room-code-field">
+                            <input
+                              type="text"
+                              placeholder={t("gameStart.roomCode")}
+                              value={joinCode}
+                              maxLength={6}
+                              autoCapitalize="characters"
+                              autoComplete="off"
+                              autoCorrect="off"
+                              spellCheck={false}
+                              enterKeyHint="go"
+                              onChange={(e) => {
+                                setCodeError(false);
+                                setJoinError(null);
+                                setJoinCode(
+                                  e.target.value
+                                    .toUpperCase()
+                                    .replace(/[^A-Z0-9]/g, ""),
+                                );
+                              }}
+                              onKeyDown={handleKeyDown}
+                            />
+                            {canScanQr && (
+                              <button
+                                type="button"
+                                className="btn btn--sm room-code-field__scan"
+                                onClick={() => setScannerOpen(true)}
+                                aria-label={t("gameStart.scanQr")}
+                                title={t("gameStart.scanQr")}
+                              >
+                                {/* camera icon */}
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                  <path
+                                    fill="currentColor"
+                                    d="M9 3 7.2 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9zm3 5a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"
+                                  />
+                                </svg>
+                              </button>
+                            )}
+                          </div>
+                          <small
+                            className={`txt-center lost ${codeError || joinError ? "" : "op-0"}`}
+                          >
+                            {codeError
+                              ? t("gameStart.invalidCode")
+                              : joinError || "\u00a0"}
+                          </small>
                         </div>
-                        <small
-                          className={`txt-center lost ${codeError || joinError ? "" : "op-0"}`}
-                        >
-                          {codeError
-                            ? t("gameStart.invalidCode")
-                            : joinError || "\u00a0"}
-                        </small>
                       </div>
                     </div>
-                  </div>
-                  {/* What the selected mode is, right above "empezar" */}
-                  {/* Alone or creating a room: the same text */}
-                  {!joinMode && !(fiestaTwoSteps && fiestaStep === 2) && (
-                    <p className={`mode-explain mode-explain--${gameMode}`}>
-                      {/* The mode's name first, in its colour */}
-                      <b className="mode-explain__mode">
-                        {t(`modes.${gameMode}`)}:
-                      </b>{" "}
-                      {t(`home.explain.${gameMode}`)}
-                    </p>
-                  )}
-                  </>
-                  )}
-                </>
-              )}
-              {/* Modes with rooms: joining one is always at hand (phones:
-                  its own row; desktop: next to "cómo jugar", under "empezar") */}
-              {/* (the mode picker with a player and "Mi usuario" have them
-                  in their own places) */}
-              {/* (not over a mode's ranking tab) */}
-              {!userRow && !userOpen && !rankingTab && (
-                <>
-                  {isMobileUa && joinButton}
-                  <div className="h-section gap-xs f-jc-c secondary-actions">
-                    {!isMobileUa && joinButton}
-                    {howToButton}
-                    {classicButton}
-                    {/* Phones: the (long) "cómo jugar a…" alone in its row */}
-                    {/* (the welcome: both in one line) */}
-                    {isMobileUa && !welcome && (
-                      <span className="secondary-actions__break" />
+                    {/* What the selected mode is, right above "empezar" */}
+                    {/* Alone or creating a room: the same text */}
+                    {!joinMode && !(fiestaTwoSteps && fiestaStep === 2) && (
+                      <p className={`mode-explain mode-explain--${gameMode}`}>
+                        {/* The mode's name first, in its colour */}
+                        <b className="mode-explain__mode">
+                          {t(`modes.${gameMode}`)}:
+                        </b>{" "}
+                        {t(`home.explain.${gameMode}`)}
+                      </p>
                     )}
-                    {/* "Descargar": only on the home (the mode picker) */}
-                    {homeStep === "modes" && installButton}
-                  </div>
-                </>
-              )}
-              {!isMobileUa && !onModes && (
-                <div className="start-actions">{startButton}</div>
-              )}
-            </div>
+                  </>
+                )}
+              </>
+            )}
+            {/* Modes with rooms: joining one is always at hand (phones:
+                  its own row; desktop: next to "cómo jugar", under "empezar") */}
+            {/* (the mode picker with a player and "Mi usuario" have them
+                  in their own places) */}
+            {/* (not over a mode's ranking tab) */}
+            {!userRow && !userOpen && !rankingTab && (
+              <>
+                {isMobileUa && joinButton}
+                <div className="h-section gap-xs f-jc-c secondary-actions">
+                  {!isMobileUa && joinButton}
+                  {howToButton}
+                  {classicButton}
+                  {/* Phones: the (long) "cómo jugar a…" alone in its row */}
+                  {/* (the welcome: both in one line) */}
+                  {isMobileUa && !welcome && (
+                    <span className="secondary-actions__break" />
+                  )}
+                  {/* "Descargar": only on the home (the mode picker) */}
+                  {homeStep === "modes" && installButton}
+                </div>
+              </>
+            )}
+            {!isMobileUa && !onModes && (
+              <div className="start-actions">{startButton}</div>
+            )}
+          </div>
           {welcomeSplit && (
             <div className="ranking ranking--lg v-section gap-md top-scores">
               <div className="score__container--box dark">
@@ -1050,21 +1093,24 @@ export default function GameStart() {
               </div>
             </div>
           )}
-          {!isMobileUa && !onModes && ROOM_ONLY.includes(gameMode) && !joinMode && (
-            <div className="ranking ranking--lg v-section gap-md top-scores fiesta-home-options">
-              <div className="score__container--box dark">
-                <h3 className="screen-ribbon screen-ribbon--pink fiesta-home-options__title">{t("fiesta.room.settingsTitle")}</h3>
-                <FiestaOptions className="fiesta-settings--stack" />
+          {!isMobileUa &&
+            !onModes &&
+            ROOM_ONLY.includes(gameMode) &&
+            !joinMode && (
+              <div className="ranking ranking--lg v-section gap-md top-scores fiesta-home-options">
+                <div className="score__container--box dark">
+                  <h3 className="screen-ribbon screen-ribbon--pink fiesta-home-options__title">
+                    {t("fiesta.room.settingsTitle")}
+                  </h3>
+                  <FiestaOptions className="fiesta-settings--stack" />
+                </div>
               </div>
+            )}
+          {!isMobileUa && !onModes && !ROOM_ONLY.includes(gameMode) && (
+            <div className="ranking ranking--lg v-section gap-md top-scores">
+              <div className="score__container--box dark">{rankingPanel}</div>
             </div>
           )}
-          {!isMobileUa && !onModes && !ROOM_ONLY.includes(gameMode) && (
-                <div className="ranking ranking--lg v-section gap-md top-scores">
-                  <div className="score__container--box dark">
-                    {rankingPanel}
-                  </div>
-                </div>
-              )}
         </div>
         <UserBadge />
         {/* Top-right corner: "¿Falta algo?" next to the sound button */}

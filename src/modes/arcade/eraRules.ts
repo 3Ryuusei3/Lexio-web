@@ -22,7 +22,6 @@ export type EraRuleId =
   | "longCombo"
   | "goldTile"
   | "lowAim"
-  | "safetyNet"
   | "secondFill"
   | "longLexio"
   | "perfectBonus"
@@ -75,15 +74,18 @@ export interface EraEffects {
   rachaFrozen: boolean;
   /** The streak grows × this */
   rachaStepFactor: number;
-  /** The era's first failed level is played again, no life spent */
+  /** The era's first failed level is played again, no life spent (the
+   *  RED rule, gone: always false now) */
   safetyNet: boolean;
   /** Seconds a round that isn't perfect takes away; a perfect one gives */
   roundLoss: number;
   perfectGain: number;
   /** Letters shuffle this often (null: as always) */
   shuffleMs: number | null;
-  /** The challenges' letters never show as they are */
+  /** The challenges' letters never show as they are (old RETOS TERCOS) */
   noReveal: boolean;
+  /** RETOS TERCOS: the letters show later, with half the usual time left */
+  lateReveal: boolean;
   /** The time left gives no points */
   noSpeed: boolean;
   /** From era 10: no seconds won in any way (perfect, era end, LARGUITAS) */
@@ -112,6 +114,7 @@ export const NO_ERA_EFFECTS: EraEffects = {
   perfectGain: 0,
   shuffleMs: null,
   noReveal: false,
+  lateReveal: false,
   noSpeed: false,
   noGain: false,
 };
@@ -142,7 +145,6 @@ export const ERA_RULES: Record<EraRuleId, EraRuleDef> = {
   longCombo: { kind: "good", apply: (e) => ({ ...e, comboWindowMs: 8000 }) },
   goldTile: { kind: "good", apply: (e) => ({ ...e, xDouble: true }) },
   lowAim: { kind: "good", apply: (e) => ({ ...e, goalDelta: e.goalDelta - 5 }) },
-  safetyNet: { kind: "good", apply: (e) => ({ ...e, safetyNet: true }) },
   secondFill: { kind: "good", apply: (e) => ({ ...e, maxFills: e.maxFills + 1 }) },
   longLexio: { kind: "good", apply: (e) => ({ ...e, lexioMsFactor: 2 }) },
   perfectBonus: { kind: "good", apply: (e) => ({ ...e, perfectGain: 3 }) },
@@ -158,7 +160,7 @@ export const ERA_RULES: Record<EraRuleId, EraRuleDef> = {
   glass: { kind: "bad", apply: (e) => ({ ...e, wrongWordSeconds: 1 }) },
   shortCombo: { kind: "bad", apply: (e) => ({ ...e, comboWindowMs: 3000 }) },
   nervousShuffle: { kind: "bad", apply: (e) => ({ ...e, shuffleMs: 5000 }) },
-  stubborn: { kind: "bad", apply: (e) => ({ ...e, noReveal: true }) },
+  stubborn: { kind: "bad", apply: (e) => ({ ...e, lateReveal: true }) },
   highThreshold: { kind: "bad", apply: (e) => ({ ...e, thresholdExtra: 12 }) },
   noTip: { kind: "bad", apply: (e) => ({ ...e, noSpeed: true }) },
 };
@@ -180,20 +182,20 @@ export interface EraRules {
 
 const pair = (good: EraRuleId, bad?: EraRuleId): EraRules => ({ good: [good], bad: bad ? [bad] : [] });
 
-/** Eras 1–10, every game (alone and in rooms). The hints stay through era
- *  3 (era 1 quicker); era 4 is the first without them. Every rule has come
- *  once by era 10, which brings CRISTAL and no rule that gives seconds */
+/** Eras 1–10, every game (alone and in rooms), as tuned in the eras' editor
+ *  (December 2026). Era 10 keeps LARGUITAS's seconds though it gives no
+ *  others (see eraEffectsOf) */
 export const FIXED_ERA_RULES: EraRules[] = [
   pair("quickHints"),
-  pair("longCombo", "nervousShuffle"),
-  pair("goldTile", "heavyBar"),
-  pair("lowAim", "noHints"),
-  { good: ["safetyNet"], bad: ["greedyClock", "stubborn"] },
-  { good: ["secondFill", "spyglass"], bad: ["highThreshold", "noTip"] },
-  { good: ["longLexio", "perfectBonus"], bad: ["shortCombo", "frozenRacha"] },
+  pair("quickHints", "nervousShuffle"),
+  { good: ["goldTile", "quickHints"], bad: ["heavyBar", "shortCombo"] },
+  { good: ["spyglass", "longWords"], bad: ["greedyClock", "highThreshold"] },
+  { good: ["lowAim", "tailwind"], bad: ["greedyClock", "noHints"] },
+  { good: ["secondFill", "spyglass", "quickHints"], bad: ["highThreshold", "greedyClock"] },
+  { good: ["longLexio", "perfectBonus", "secondFill"], bad: ["glass", "noHints"] },
   { good: ["tailwind", "longWords"], bad: ["nervousShuffle", "heavyBar", "greedyClock"] },
-  { good: ["spareTime", "goldTile"], bad: ["stubborn", "noHints", "highThreshold"] },
-  { good: ["lowAim", "safetyNet"], bad: ["glass", "greedyClock", "nervousShuffle"] },
+  { good: ["spareTime", "goldTile"], bad: ["stubborn", "highThreshold", "glass"] },
+  { good: ["lowAim", "longWords"], bad: ["glass", "greedyClock", "nervousShuffle"] },
 ];
 /** The last era with fixed rules; then they are drawn */
 export const LAST_FIXED_ERA = FIXED_ERA_RULES.length;
@@ -245,7 +247,7 @@ export const ruleOptions = (kind: EraRuleKind, era: number) =>
   ALL_ERA_RULES.filter(
     (id) =>
       ERA_RULES[id].kind === kind &&
-      !(era < GLASS_FROM && id === "glass") &&
+      !((era < GLASS_FROM || noGlassEra(era)) && id === "glass") &&
       !(era >= NO_GAIN_FROM && GAIN_RULES.includes(id)),
   );
 
@@ -271,9 +273,18 @@ function drawEra(era: number, key: RulesKey, before: EraRules): EraRules {
   };
   const n = rulesCount(era);
   const good = take("good", n.good);
-  const bad = take("bad", n.bad);
+  // Every drawn era: RELOJ VORAZ, and CRISTAL except in eras ending in 3 or 7
+  const forced = forcedBad(era);
+  picked.push(...forced);
+  const bad = [...forced, ...take("bad", n.bad - forced.length)];
   return { good, bad };
 }
+
+/** The rules against every drawn era has (they count in its number) */
+export const forcedBad = (era: number): EraRuleId[] =>
+  noGlassEra(era) ? ["greedyClock"] : ["greedyClock", "glass"];
+/** Drawn eras ending in 3 or 7: no CRISTAL */
+const noGlassEra = (era: number) => era % 10 === 3 || era % 10 === 7;
 
 const drawn = new Map<string, EraRules>();
 
@@ -299,10 +310,12 @@ export function eraRulesFor(era: number, key: RulesKey): EraRules {
 export const eraEffects = (rules: EraRules, base: EraEffects = NO_ERA_EFFECTS): EraEffects =>
   [...rules.good, ...rules.bad].reduce((e, id) => ERA_RULES[id].apply(e), base);
 
-/** An era's rules folded with its base (from era 10, nothing gives seconds) */
+/** An era's rules folded with its base (from era 10, no seconds back at
+ *  the era's end nor from its rounds; a rule that gives them, chosen for a
+ *  fixed era, still does: era 10's LARGUITAS) */
 export const eraEffectsOf = (era: number, rules: EraRules): EraEffects => {
-  const e = eraEffects(rules, baseEraEffects(era));
-  return era >= NO_GAIN_FROM ? { ...e, noGain: true, perfectGain: 0, longWordSeconds: 0 } : e;
+  const base = baseEraEffects(era);
+  return eraEffects(rules, era >= NO_GAIN_FROM ? { ...base, noGain: true } : base);
 };
 
 export const eraEffectsFor = (era: number, key: RulesKey) => eraEffectsOf(era, eraRulesFor(era, key));

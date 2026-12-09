@@ -25,8 +25,14 @@ paths:
 
 ## INFINITO (`arcade`, `src/modes/arcade/`)
 - Eras de 3 niveles; el 3.º es el umbral. Retos nuevos hasta el nivel 15; desde la era 6, «era infinita» (mezcla los retos).
-- Reglas de era (`eraRules.ts`), iguales en solitario y en sala: eras 1–10 fijas (`FIXED_ERA_RULES`), CRISTAL solo desde la era 10; desde la 11 se sortean (semilla de la partida o código de la sala), sin repetir la era anterior ni reglas que se anulen; desde la 10 no se ganan segundos.
+- Reglas de era (`eraRules.ts`), iguales en solitario y en sala: eras 1–10 fijas (`FIXED_ERA_RULES`, ajustadas a mano con el editor de eras); desde la 11 se sortean (semilla de la partida o código de la sala), sin repetir la era anterior ni reglas que se anulen, y siempre con RELOJ VORAZ y CRISTAL (salvo en las eras acabadas en 3 o 7; `forcedBad`, cuentan en el número de reglas en contra). Desde la 10 no se ganan segundos, salvo los de una regla fija de la era (LARGUITAS en la 10). RED ya no existe (el efecto `safetyNet` queda siempre en falso). RETOS TERCOS: las letras se destapan con la mitad del tiempo habitual (`lateReveal`), no nunca.
+- Vidas al acabar las eras 5, 15, 25… (máx. 1). Retos por nivel: 1 hasta el 7, 2 desde el 8, 3 en los niveles 13 y 15 (traen reto nuevo), 3 en la era infinita y 4 desde la era 9.
 - Objetivo según cuántos juegan (`modes/groupGoal.ts`, también BABEL): solo −5, dos igual, tres +2, cuatro o más +5 (puntos de %). En sala se cuenta la lista de jugadores (y el anfitrión si juega), fija durante la ronda.
+
+- Un nivel que se repite (vida gastada o RED) no puntúa (`zeroScore` en `run.ts`); en la tabla de la era no es columna, sale como nota debajo.
+- Desglose de la ronda: LETRAS sin lo de MODO LEXIO / SÚPER LEXIO ni FICHA DE ORO, que van en filas propias (`RoundScore.lexio` / `gold`, partes de `letters`).
+- Reto nuevo (primera vez en la partida): EMPEZAR abre antes su ficha (obligatoria) y su botón empieza el nivel (`usePendingNewChallenge`, en memoria por semilla + nivel).
+- HUD: la era como «ERA N» y dos chips con el número de reglas a favor / en contra (sin ∞). Pantallas de fin en móvil: modo · dificultad encima del diagrama (sin la etiqueta de la esquina).
 
 ## Registro de modos (`src/modes/`)
 - `types.ts`: `GameModeDefinition` (startTime, `levelConfig(level, ctx)` → objetivo, revelado, probabilidad de cada reto, `BoardSpec`, barajado; `levelsToAdvance`, `secondsAfterRound`, `generatesMechanics`, `singleRound`, `endsOnGoal`, `ranking: rooms | daily | run_scores`, `modifiers`).

@@ -86,8 +86,10 @@ const arcadeMode: GameModeDefinition = {
     const fx = arcadeEraEffects(level);
     return {
       objectivePct: arcadeObjectivePct(level, fx),
-      // RETOS TERCOS: the letters never show as they are
-      showLettersPct: fx.noReveal ? 0 : calculateProbability(level, SHOW_LETTERS_RANGE),
+      // RETOS TERCOS: the letters show later (with half the usual time left)
+      showLettersPct: fx.noReveal
+        ? 0
+        : calculateProbability(level, SHOW_LETTERS_RANGE) * (fx.lateReveal ? 0.5 : 1),
       // Drawn by drawMechanics (exact counts)
       mechanicChances: {},
       board: arcadeBoardSpec(level, ctx.language),

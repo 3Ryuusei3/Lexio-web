@@ -110,6 +110,7 @@ export interface RoundResultInput {
   level: number;
   letterPoints: number;
   lexioExtra: number;
+  goldExtra?: number;
   mechanics: number;
   secondsLeft: number;
   completionPct: number;
@@ -202,6 +203,22 @@ export const newRun = (rand: () => number = Math.random): ArcadeRun => ({
   ruleSeed: Math.floor(rand() * 2147483647),
 });
 
+/** A round that gives nothing (a level that will be played again) */
+const zeroScore = (racha: number): RoundScore => ({
+  letters: 0,
+  lexio: 0,
+  gold: 0,
+  level: 0,
+  challenges: 0,
+  speed: 0,
+  quality: 0,
+  challenge: 0,
+  threshold: 0,
+  subtotal: 0,
+  racha,
+  total: 0,
+});
+
 export function settleRound(
   run: ArcadeRun,
   r: RoundResultInput,
@@ -210,11 +227,18 @@ export function settleRound(
   const fx = r.effects ?? NO_ERA_EFFECTS;
   // The round's clock (RELOJ GENEROSO's seconds too)
   const roundClock = r.gameTime + fx.extraSeconds;
-  const points = roundScore(
+  // RED: the era's first failed level again, before spending a life
+  const netSaves = !r.passed && fx.safetyNet && !run.era.netUsed;
+  const failedWithLife = !r.passed && !netSaves && run.lives > 0;
+  const gameOver = !r.passed && !netSaves && !failedWithLife;
+  // A level played again (a life spent or the RED) scores nothing: only
+  // the try that passes it counts
+  const scored = roundScore(
     {
       level: r.level,
       letterPoints: r.letterPoints,
       lexioExtra: r.lexioExtra,
+      goldExtra: r.goldExtra,
       mechanics: r.mechanics,
       // SIN PROPINA: the time left gives nothing
       secondsLeft: fx.noSpeed ? 0 : r.secondsLeft,
@@ -226,11 +250,8 @@ export function settleRound(
     },
     run.racha,
   );
-
-  // RED: the era's first failed level again, before spending a life
-  const netSaves = !r.passed && fx.safetyNet && !run.era.netUsed;
-  const failedWithLife = !r.passed && !netSaves && run.lives > 0;
-  const gameOver = !r.passed && !netSaves && !failedWithLife;
+  const points: RoundScore =
+    failedWithLife || netSaves ? zeroScore(run.racha) : scored;
   const roundSeconds = gameOver
     ? 0
     : secondsAfterRound(r.isPerfect, r.gameTime, fx.roundLoss, fx.perfectGain);

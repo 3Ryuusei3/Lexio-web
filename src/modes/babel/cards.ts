@@ -8,6 +8,10 @@ import type { MechanicKey } from "../types";
 
 /** strategy (ESTRATEGIA): neither help nor punishment, a different floor
  *  (Letra extra, Letra robada); no multiplier, never improved */
+/** Apuesta lost: the floor ÷1,5 (Tijeras: ÷1,25), as the share taken away */
+export const BET_LOSS = 1 - 1 / 1.5;
+export const BET_LOSS_HALF = 1 - 1 / 1.25;
+
 export type CardKind = "advantage" | "pact" | "strategy" | "relic";
 export type Rarity = "common" | "rare" | "epic";
 
@@ -90,6 +94,8 @@ export interface BabelEffects {
   coinPointsBonus: number;
   /** Perfect floor bonus × this (Perfeccionista) */
   perfectBonusFactor: number;
+  /** A perfect floor's points × this (Perfeccionista) */
+  perfectFloorMultiplier: number;
   /** The seconds left give no points nor coins (Sin propina) */
   noTimeReward: boolean;
   /** More multiplier per floor passed (Viento a favor) */
@@ -110,7 +116,7 @@ export interface BabelEffects {
   showLongestLength: boolean;
   /** Seconds for every 5 words in a row without a mistake (Cristal mejorado) */
   cleanStreakSeconds: number;
-  /** Apuesta: a perfect floor's word points × (1 + this) */
+  /** Apuesta: a perfect floor's points × (1 + this) */
   betWin: number;
   /** Wrong words of each floor that don't count (Falsario mejorado) */
   forgiveErrors: number;
@@ -253,6 +259,7 @@ export const BASE_EFFECTS: BabelEffects = {
   climbPointsFactor: 1,
   coinPointsBonus: 0,
   perfectBonusFactor: 1,
+  perfectFloorMultiplier: 1,
   noTimeReward: false,
   extraTiles: 0,
   climbMultiplierBonus: 0,
@@ -292,7 +299,7 @@ export const BASE_EFFECTS: BabelEffects = {
   extraChallengeOdd: 0,
   noShuffleOdd: false,
   silenceFirstColumn: false,
-  betLoss: 0.1,
+  betLoss: BET_LOSS,
   noLateShop: false,
   clockShowLast: 0,
   firstLifeWorks: false,
@@ -708,10 +715,12 @@ export const CARDS: CardDefinition[] = [
     rarity: "rare",
     upgradable: true,
     scalable: true,
-    // A perfect floor's bonus ×3 (mejorada ×5)
+    // A perfect floor's bonus ×3 and the whole floor ×1,25 (mejorada ×5
+    // and ×1,5)
     apply: (e, up, k) => ({
       ...e,
       perfectBonusFactor: e.perfectBonusFactor + (up ? 4 : 2) * k,
+      perfectFloorMultiplier: e.perfectFloorMultiplier + (up ? 0.5 : 0.25) * k,
     }),
   },
   {
@@ -1104,13 +1113,13 @@ export const CARDS: CardDefinition[] = [
     rarity: "rare",
     multiplier: 1,
     scalable: true,
-    // Mejorado: a perfect floor ×3 instead of ×2 · Tijeras: −5 % instead
-    // of −10 %
+    // The whole floor ×2 if perfect, ÷1,5 if not · Mejorado: a perfect
+    // floor ×3 · Tijeras: ÷1,25 instead of ÷1,5
     apply: (e, up, k) => ({
       ...e,
       perfectBet: true,
       betWin: up ? 2 : e.betWin,
-      betLoss: k < 1 ? 0.05 : e.betLoss,
+      betLoss: k < 1 ? BET_LOSS_HALF : e.betLoss,
     }),
   },
   {

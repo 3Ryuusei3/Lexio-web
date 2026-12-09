@@ -16,6 +16,7 @@ import StatBox from "../../atoms/StatBox";
 import WordListDisplay from "../../atoms/WordListDisplay";
 import { HeartIcon } from "../../atoms/BabelFloorBar";
 import BabelPanelActions from "../babel/BabelPanelActions";
+import MechanicsModal from "../../atoms/MechanicsModal";
 import useArcadeStore from "../../store/useArcadeStore";
 import useGameStore from "../../store/useGameStore";
 import useMobileLayout from "../../hooks/useMobileLayout";
@@ -37,7 +38,10 @@ import {
   ArcadeRetosPanel,
   ArcadeStats,
   ArcadeTopPills,
+  markNewChallengeSeen,
+  usePendingNewChallenge,
   ArcadeDifficultyOnly,
+  ArcadeModeLine,
   fmtNum,
   fmtRacha,
 } from "./ArcadeParts";
@@ -132,9 +136,10 @@ export function Shell({
         onClick={onClick}
       >
         <BabelPanelActions />
-        {pills ? <ArcadeTopPills /> : <ArcadeDifficultyOnly />}
+        {pills ? <ArcadeTopPills /> : !isMobile && <ArcadeDifficultyOnly />}
         <h1 className={`screen-ribbon screen-ribbon--${tone}`}>{ribbon}</h1>
         <BabelScroll>
+          {!pills && isMobile && <ArcadeModeLine />}
           {children}
           {!isMobile && <div className="babel-v4-actions">{action}</div>}
         </BabelScroll>
@@ -157,8 +162,31 @@ function StartButton({
 }) {
   const { t } = useTranslation();
   const waiting = useContext(WaitingContext);
+  // A challenge seen for the first time this game: its card first (once),
+  // and its ENTENDIDO starts the level
+  const pendingNew = usePendingNewChallenge();
+  const [cardOpen, setCardOpen] = useState(false);
+  const [, setSeenTick] = useState(0);
+  const start = () => {
+    if (pendingNew) setCardOpen(true);
+    else onAdvance();
+  };
   return (
     <div className="arcade-actions">
+      {pendingNew && (
+        <MechanicsModal
+          isOpen={cardOpen}
+          setModalOpen={setCardOpen}
+          mechanicType={pendingNew.id}
+          kicker={t("arcade.newChallengeKicker")}
+          primaryLabel={t("arcade.newChallengeStart")}
+          onUnderstood={() => {
+            markNewChallengeSeen(pendingNew.key);
+            setSeenTick((n) => n + 1);
+            if (canAdvance) onAdvance();
+          }}
+        />
+      )}
       {onBack && (
         <button type="button" className="btn arcade-actions__back" onClick={onBack} aria-label={t("arcade.seeScore")}>
         <svg className="arcade-actions__chevron" viewBox="0 0 24 24" aria-hidden="true">
@@ -173,7 +201,7 @@ function StartButton({
           type="button"
           className={`btn babel-climb-btn ${canAdvance ? "" : "button-disabled"}`}
           disabled={!canAdvance}
-          onClick={onAdvance}
+          onClick={start}
           autoFocus
         >
           ▲ {label}
@@ -224,7 +252,12 @@ function ArcadeRoundScore({ last, onNext }: { last: RoundOutcome; onNext: () => 
   const lines = useMemo(() => {
     const ls: Line[] = [];
     const add = (l: Line) => l.value > 0 && ls.push(l);
-    add({ key: "letters", kind: "line", label: t("arcade.rowLetters"), detail: t("arcade.rowLettersDetail", { n: last.wordsFound }), value: p.letters });
+    // (MODO LEXIO and the era's FICHA DE ORO on lines of their own)
+    const lexio = p.lexio ?? 0;
+    const gold = p.gold ?? 0;
+    add({ key: "letters", kind: "line", label: t("arcade.rowLetters"), detail: t("arcade.rowLettersDetail", { n: last.wordsFound }), value: p.letters - lexio - gold });
+    add({ key: "lexio", kind: "line", label: t("arcade.rowLexio"), detail: t("arcade.rowLexioDetail"), value: lexio });
+    add({ key: "gold", kind: "line", label: t("arcade.rules.goldTile.name"), detail: t("arcade.rowGoldDetail"), value: gold });
     add({ key: "level", kind: "line", label: t("arcade.rowLevel"), detail: t("arcade.rowLevelDetail", { level, x: POINTS_PER_LEVEL }), value: p.level });
     add({ key: "challenges", kind: "line", label: t("arcade.rowChallenges"), detail: t("arcade.rowChallengesDetail", { n: last.mechanics, pct: Math.round(CHALLENGE_SHARE * 100) }), value: p.challenges });
     add({ key: "speed", kind: "line", label: t("arcade.rowSpeed"), detail: t("arcade.rowSpeedDetail", { s: last.secondsLeft, total: last.roundTime, pct: last.roundTime ? Math.round((100 * last.secondsLeft) / last.roundTime) : 0 }), value: p.speed });
@@ -465,7 +498,10 @@ const ERA_ROWS: { key: string; label: string; of: (s: RoundScore) => number }[] 
  *  era's sum; then the era's prize and its total */
 function ArcadeEraBreakdown({ end }: { end: EraEnd }) {
   const { t } = useTranslation();
-  const rounds = end.rounds;
+  // A level played again (a life spent, the RED) scores nothing: not a
+  // column, a note under the table
+  const rounds = end.rounds.filter((x) => x.passed);
+  const repeated = end.rounds.filter((x) => !x.passed);
   const rows = ERA_ROWS.filter((r) => rounds.some((x) => r.of(x.score) !== 0));
   const sum = (of: (s: RoundScore) => number) => rounds.reduce((n, x) => n + of(x.score), 0);
   const roundsTotal = sum((s) => s.total);
@@ -566,6 +602,18 @@ function ArcadeEraBreakdown({ end }: { end: EraEnd }) {
           </tr>
         </tbody>
       </table>
+      {repeated.length > 0 && (
+        <p className="arcade-era-table__note">
+          {repeated
+            .map((x) =>
+              t("arcade.eraRepeatedNote", {
+                level: x.level,
+                why: x.net ? t("arcade.eraRoundNet") : t("arcade.eraRoundLife"),
+              }),
+            )
+            .join(" · ")}
+        </p>
+      )}
       <ul className="babel-summary__rows arcade-era-prize">
         {prize.map((r) => (
           <li key={r.key} className="babel-row babel-score__line babel-row--line arcade-score__line">
@@ -707,12 +755,28 @@ function ArcadeLifeUsed({
   canAdvance: boolean;
 }) {
   const { t } = useTranslation();
-  const lastLevelWords = useGameStore((s) => s.lastLevelWords);
+  const lastLevelWords = useLastWords();
+  const myName = useMyName();
   const lives = useArcadeStore((s) => s.run.lives);
   const waiting = useContext(WaitingContext);
   const missed = lastLevelWords.filter((w) => !w.guessed);
   // RED: no life spent, the streak stays
   const net = last.netUsed;
+  // What it costs (▼) or spares (▲), a line each
+  const costs: { good: boolean; text: string }[] = net
+    ? [
+        { good: true, text: t("arcade.netCostLife") },
+        { good: true, text: t("arcade.netCostRacha") },
+        { good: false, text: t("arcade.lifeCostPoints") },
+      ]
+    : [
+        {
+          good: false,
+          text: lives === 0 ? t("arcade.lifeCostNone") : t("arcade.lifeCostSome", { count: lives }),
+        },
+        { good: false, text: t("arcade.lifeCostRacha") },
+        { good: false, text: t("arcade.lifeCostPoints") },
+      ];
   const action = waiting ? (
     <div className="arcade-actions">
       <WaitingForHost />
@@ -726,9 +790,10 @@ function ArcadeLifeUsed({
         onClick={onAdvance}
         autoFocus
       >
-        <span className="arcade-repeat-btn__icon" aria-hidden="true">
-          ⟳
-        </span>
+        <svg className="arcade-repeat-btn__icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3" />
+          <path d="M18.5 3v4.5H14" />
+        </svg>
         {t("arcade.repeatLevel", { level: last.level })}
       </button>
     </div>
@@ -740,29 +805,37 @@ function ArcadeLifeUsed({
       action={action}
       className={`arcade-screen--life ${net ? "arcade-screen--net" : ""}`}
     >
-      <ArcadeEraStrip level={last.level} mark="repeat" />
+      {/* (the era's rules are on the level's own screens: only its levels) */}
+      <ArcadeEraStrip level={last.level} mark="repeat" head={false} />
       <div className="arcade-life">
         <span className={`arcade-life__tile ${net ? "arcade-life__tile--net" : ""}`} aria-hidden="true">
           {net ? <NetIcon /> : <HeartIcon />}
         </span>
         <div className="arcade-life__text">
           <p>{net ? t("arcade.netText", { level: last.level }) : t("arcade.lifeText", { level: last.level })}</p>
-          <small>
-            {net ? t("arcade.netKeep") : lives === 0 ? t("arcade.lifeNoneLeft") : t("arcade.lifeRachaReset")}
-          </small>
+          <ul className="arcade-life__costs">
+            {costs.map((c) => (
+              <li key={c.text} className={c.good ? "is-good" : "is-bad"}>
+                <span aria-hidden="true">{c.good ? "▲" : "▼"}</span>
+                {c.text}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
       <div className="stat-grid babel-v4-stats arcade-life__stats">
         <StatBox accent="yellow" label={t("arcade.statPoints")} value={last.letterPoints} size="sm" />
         <StatBox accent="cyan" label={t("arcade.statGoal")} value={last.goalPoints} size="sm" />
-        <StatBox accent="pink" label={t("arcade.statMissing")} value={`${Math.max(0, last.goalPoints - last.letterPoints)} ${t("arcade.pts")}`} size="sm" />
+        <StatBox accent="pink" label={t("arcade.statMissingPts")} value={Math.max(0, last.goalPoints - last.letterPoints)} size="sm" />
         <StatBox accent="green" label={t("arcade.statLives")} value={lives} size="sm" icon={<HeartIcon />} />
       </div>
+      {/* Every word of the board, the ones not found in grey (as always) */}
       <div className="babel-v4-words arcade-life__words">
         <WordListDisplay
-          lastLevelWords={missed}
-          columns={4}
+          lastLevelWords={lastLevelWords}
+          columns={3}
           title={t("arcade.missed", { n: missed.length })}
+          playerName={myName}
         />
       </div>
     </Shell>

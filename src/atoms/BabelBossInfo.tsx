@@ -171,13 +171,51 @@ export function EliteInfoContent({ bossId, tier }: { bossId: BossId | string; ti
     <>
       <span className="boss-info__kicker">{t("babel.elite.kicker")}</span>
       <h2 className="boss-info__name">{t(`babel.elite.names.${boss.id}`)}</h2>
-      <p className="boss-info__desc">{t(`babel.elite.powers.${boss.id}.p${tier + 1}`)}</p>
-      <p className="boss-info__how">
-        {t("babel.elite.how", {
-          boss: t(`babel.bosses.${boss.id}.name`),
-          desc: t(`babel.bosses.${boss.id}.desc`),
-        })}
-      </p>
+      {/* As the boss's phases: its power, what winning gives and the boss
+          it comes from */}
+      <ol className="boss-info__phases">
+        <li className="boss-info__phase boss-info__phase--1">
+          <span className="boss-info__num" aria-hidden="true">
+            ★
+          </span>
+          <div className="boss-info__phase-body">
+            <span className="boss-info__phase-head">
+              <strong>{t("babel.elite.power")}</strong>
+            </span>
+            <ul>
+              <li>{t(`babel.elite.powers.${boss.id}.p${tier + 1}`)}</li>
+            </ul>
+          </div>
+        </li>
+        <li className="boss-info__phase boss-info__phase--2">
+          <span className="boss-info__num" aria-hidden="true">
+            +
+          </span>
+          <div className="boss-info__phase-body">
+            <span className="boss-info__phase-head">
+              <strong>{t("babel.elite.rewardHead")}</strong>
+            </span>
+            <ul>
+              <li>{t("babel.elite.rewardPoints")}</li>
+              <li>{t("babel.elite.rewardRelic")}</li>
+            </ul>
+          </div>
+        </li>
+        <li className="boss-info__phase boss-info__phase--3">
+          <span className="boss-info__num" aria-hidden="true">
+            10
+          </span>
+          <div className="boss-info__phase-body">
+            <span className="boss-info__phase-head">
+              <strong>{t(`babel.bosses.${boss.id}.name`)}</strong>
+            </span>
+            <ul>
+              <li>{t(`babel.bosses.${boss.id}.desc`)}</li>
+              <li>{t("babel.elite.bossLater")}</li>
+            </ul>
+          </div>
+        </li>
+      </ol>
     </>
   );
 }

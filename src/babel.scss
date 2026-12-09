@@ -5472,8 +5472,9 @@ html.mobile .babel-players-modal {
 .babel-score__tile--event {
   background: #9ff7f1;
 }
-// (over the modals' own text sizes)
-.modal__content.boss-info {
+// (over the modals' and the screens' own text sizes)
+.modal__content.boss-info,
+.babel-floor-intro {
   .boss-info__desc {
     font-size: 1.375rem;
     line-height: 1.2;
@@ -5526,17 +5527,69 @@ html.mobile .babel-floor-intro {
   max-height: none;
   overflow: visible;
   padding: 0.5rem 0;
+
+  h2.boss-info__name {
+    font-size: 2.25rem;
+    line-height: 1;
+  }
+  .boss-info__desc {
+    font-size: 1.125rem;
+  }
+  .boss-info__how {
+    font-size: 0.9375rem;
+  }
+  .boss-info__phase {
+    gap: 0.625rem;
+    padding: 0.75rem;
+    ul {
+      font-size: 0.9375rem;
+    }
+  }
+  .boss-info__phase-head strong {
+    font-size: 1.125rem;
+  }
+  .boss-info__num {
+    width: 2.25rem;
+    height: 2.25rem;
+    font-size: 1.25rem;
+  }
 }
 // Rooms: the card the vote chose (everyone sees it)
 .babel-picked {
   &__kicker {
-    font-size: 0.9375rem;
-    letter-spacing: 0.08em;
-    color: var(--clr-muted);
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    padding: 0.375rem 1.25rem;
+    font-size: 1.75rem;
+    letter-spacing: 0.04em;
+    color: var(--clr-ink) !important;
+    text-shadow: none;
+    background: var(--clr-accent-primary);
+    border: var(--ink-w) solid var(--clr-ink);
+    border-radius: 0.875rem;
+    box-shadow: 0 var(--ink-drop) 0 var(--clr-ink);
+    rotate: -2deg;
+    animation: babel-chest-pop 0.4s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+
+    &--pact {
+      background: var(--babel-pact);
+    }
+    &--strategy {
+      background: var(--babel-strat);
+    }
+    &--advantage {
+      background: var(--babel-adv);
+    }
+  }
+  &__card {
+    zoom: 1.15;
   }
   &__votes {
+    position: relative;
     margin: 0;
-    font-size: 1.125rem;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
     color: var(--clr-cream);
   }
 }
@@ -5885,16 +5938,25 @@ html.mobile .babel-next-strip {
 }
 html.mobile .babel-plan__grid {
   grid-template-columns: minmax(0, 1fr);
-  gap: 0.625rem;
+  gap: 0.75rem;
   > .babel-plan__row {
     gap: 0.5rem;
-    padding: 0.625rem 0.5rem;
+    padding: 0.75rem 0.625rem 0.875rem;
     border-radius: 0.875rem;
   }
   .babel-plan__name {
-    font-size: 1rem;
+    font-size: 1.25rem;
+    .babel-glyph {
+      width: 1.5rem !important;
+      height: 1.5rem !important;
+      font-size: 1.375rem !important;
+    }
   }
-  .babel-plan__desc,
+  // (there is room: what the card does, in one or two short lines)
+  .babel-plan__desc {
+    font-size: 0.75rem;
+    color: var(--babel-strat-tint);
+  }
   .babel-plan__hint {
     display: none;
   }
@@ -5908,8 +5970,8 @@ html.mobile .babel-plan__grid {
     align-items: center;
   }
   .babel-plan__option:not(.babel-plan__forge) {
-    padding: 0.375rem 0.5rem;
-    font-size: 0.8125rem;
+    padding: 0.5rem 0.625rem;
+    font-size: 0.9375rem;
     white-space: nowrap;
   }
   .babel-plan__forge {

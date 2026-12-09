@@ -36,9 +36,9 @@ import {
   ERA_RULES,
   FIXED_ERA_RULES,
   LAST_FIXED_ERA,
-  GLASS_FROM,
   NO_ERA_EFFECTS,
   rulesCount,
+  forcedBad,
   NO_GAIN_FROM,
   eraEffects,
   eraEffectsFor,
@@ -137,10 +137,16 @@ describe("challenges per level", () => {
     for (let l = 3; l <= 60; l++) {
       const m = drawArcadeMechanics(l, [], r, order);
       expect(m.length).toBeGreaterThanOrEqual(1);
-      expect(m.length).toBeLessThanOrEqual(l < 10 ? 1 : l <= 15 ? 2 : l < 25 ? 3 : 4);
+      expect(m.length).toBeLessThanOrEqual(l < 8 ? 1 : l <= 15 ? (l === 13 || l === 15 ? 3 : 2) : l < 25 ? 3 : 4);
       expect(new Set(m).size).toBe(m.length);
       expect(m.every((k) => unlockedMechanics(l, order).includes(k))).toBe(true);
     }
+    expect(mechanicsCount(7)).toBe(1);
+    expect(mechanicsCount(8)).toBe(2);
+    expect(mechanicsCount(9)).toBe(2);
+    expect(mechanicsCount(13)).toBe(3);
+    expect(mechanicsCount(14)).toBe(2);
+    expect(mechanicsCount(15)).toBe(3);
     expect(mechanicsCount(24)).toBe(3);
     expect(mechanicsCount(45)).toBe(4);
   });
@@ -169,7 +175,8 @@ describe("challenges per level", () => {
     expect(repeated).toBe(0);
     // Two have come, one a level: they take turns
     expect(drawArcadeMechanics(7, ["dark"], seeded(2), order)).toEqual(["first"]);
-    expect(drawArcadeMechanics(8, ["first"], seeded(2), order)).toEqual(["dark"]);
+    // From level 8, both
+    expect(drawArcadeMechanics(8, ["first"], seeded(2), order).sort()).toEqual(["dark", "first"]);
   });
 
   it("goes through the mode's drawMechanics, in this game's order", () => {
@@ -207,10 +214,13 @@ describe("time and lives", () => {
     expect(eraEndSeconds({ roundsAt90: 0, lifeUsed: true, secondsLostInRounds: 5, gameTime: 41 })).toBe(-1);
   });
 
-  it("gives a life every 3 eras, one at most", () => {
-    expect(livesAfterEra(2, 0)).toBe(0);
-    expect(livesAfterEra(3, 0)).toBe(1);
-    expect(livesAfterEra(6, 1)).toBe(1);
+  it("gives a life at the end of eras 5, 15, 25…, one at most", () => {
+    expect(livesAfterEra(3, 0)).toBe(0);
+    expect(livesAfterEra(5, 0)).toBe(1);
+    expect(livesAfterEra(6, 0)).toBe(0);
+    expect(livesAfterEra(10, 0)).toBe(0);
+    expect(livesAfterEra(15, 0)).toBe(1);
+    expect(livesAfterEra(25, 1)).toBe(1);
   });
 });
 
@@ -459,9 +469,9 @@ describe("run (settleRound)", () => {
     expect(outcome.eraEnd?.rounds.every((x) => x.score.total > 0)).toBe(true);
   });
 
-  it("gives a life at the end of era 3", () => {
+  it("gives a life at the end of era 5", () => {
     const run = { ...newRun(), lives: 0 };
-    const { run: after, outcome } = settleRound(run, { ...base, level: 9 });
+    const { run: after, outcome } = settleRound(run, { ...base, level: 15 });
     expect(outcome.eraEnd?.lifeGained).toBe(true);
     expect(after.lives).toBe(1);
   });
@@ -475,8 +485,8 @@ describe("run (settleRound)", () => {
     expect(after.racha).toBe(1);
     expect(after.streak).toBe(0);
     expect(after.era.lifeUsed).toBe(true);
-    // Letters still count (×1,5), nothing for passing
-    expect(outcome.points.total).toBe(150);
+    // A level played again scores nothing (only the try that passes it)
+    expect(outcome.points.total).toBe(0);
   });
 
   it("keeps where the points came from", () => {
@@ -507,11 +517,10 @@ describe("era rules", () => {
     expect(FIXED_ERA_RULES).toHaveLength(10);
     expect(LAST_FIXED_ERA).toBe(10);
     expect(eraRulesFor(1, solo(1))).toEqual({ good: ["quickHints"], bad: [] });
-    expect(eraRulesFor(2, solo(1))).toEqual({ good: ["longCombo"], bad: ["nervousShuffle"] });
-    // Hints through era 3; era 4 the first without them
-    for (const era of [1, 2, 3]) expect(eraRulesFor(era, solo(1)).bad).not.toContain("noHints");
-    expect(eraRulesFor(4, solo(1)).bad).toEqual(["noHints"]);
-    expect(eraRulesFor(5, solo(9))).toEqual({ good: ["safetyNet"], bad: ["greedyClock", "stubborn"] });
+    expect(eraRulesFor(2, solo(1))).toEqual({ good: ["quickHints"], bad: ["nervousShuffle"] });
+    // Hints through era 3; era 5 the first without them
+    for (const era of [1, 2, 3, 4]) expect(eraRulesFor(era, solo(1)).bad).not.toContain("noHints");
+    expect(eraRulesFor(5, solo(9))).toEqual({ good: ["lowAim", "tailwind"], bad: ["greedyClock", "noHints"] });
     for (let era = 1; era <= LAST_FIXED_ERA; era++) {
       const r = FIXED_ERA_RULES[era - 1];
       expect(eraRulesFor(era, room(era * 31))).toEqual(r);
@@ -521,17 +530,10 @@ describe("era rules", () => {
       expect(r.bad.every((id) => ERA_RULES[id].kind === "bad")).toBe(true);
       expect(new Set(all).size).toBe(all.length);
       for (const [a, b] of CONFLICTS) expect(all.includes(a) && all.includes(b)).toBe(false);
-      if (era > 1) {
-        const before = FIXED_ERA_RULES[era - 2];
-        expect(all.some((id) => [...before.good, ...before.bad].includes(id))).toBe(false);
-      }
-      if (era >= NO_GAIN_FROM) expect(all.some((id) => id === "perfectBonus" || id === "longWords")).toBe(false);
-      // CRISTAL: from era 10
-      expect(all.includes("glass")).toBe(era >= GLASS_FROM);
+      if (era >= NO_GAIN_FROM) expect(all.includes("perfectBonus")).toBe(false);
     }
-    // Every rule has come by era 10
-    const seen = new Set(FIXED_ERA_RULES.flatMap((r) => [...r.good, ...r.bad]));
-    expect(seen.size).toBe(ALL_ERA_RULES.length);
+    // RED is gone
+    expect(ALL_ERA_RULES).not.toContain("safetyNet");
   });
 
   it("draws from era 11: two for and three or four against, nothing from the era before, nothing that clashes", () => {
@@ -546,7 +548,13 @@ describe("era rules", () => {
         expect(r.good.every((id) => ERA_RULES[id].kind === "good")).toBe(true);
         expect(r.bad.every((id) => ERA_RULES[id].kind === "bad")).toBe(true);
         expect(new Set(all).size).toBe(all.length);
-        expect(all.some((id) => [...before.good, ...before.bad].includes(id))).toBe(false);
+        // RELOJ VORAZ always; CRISTAL except in eras ending in 3 or 7
+        expect(r.bad).toContain("greedyClock");
+        expect(r.bad.includes("glass")).toBe(era % 10 !== 3 && era % 10 !== 7);
+        const fixed = forcedBad(era);
+        expect(
+          all.filter((id) => !fixed.includes(id)).some((id) => [...before.good, ...before.bad].includes(id)),
+        ).toBe(false);
         for (const [a, b] of CONFLICTS) expect(all.includes(a) && all.includes(b)).toBe(false);
       }
     }
@@ -581,12 +589,13 @@ describe("era rules", () => {
       thresholdExtra: 6,
     });
     expect(eraEffectsFor(1, solo(1))).toMatchObject({ autoHintMs: 10000, maxAutoHints: 5 });
-    expect(eraEffectsFor(2, solo(1))).toMatchObject({ comboWindowMs: 8000, shuffleMs: 5000, maxAutoHints: MAX_AUTO_HINTS });
-    expect(eraEffectsFor(3, solo(1))).toMatchObject({ xDouble: true, barFactor: 1.5 });
-    expect(eraEffectsFor(4, solo(1))).toMatchObject({ goalDelta: -5, maxAutoHints: 0 });
-    expect(eraEffectsFor(5, solo(1))).toMatchObject({ safetyNet: true, roundLoss: 2, noReveal: true });
-    expect(eraEffectsFor(9, solo(1)).noGain).toBe(false);
-    expect(eraEffectsFor(10, solo(1))).toMatchObject({ noGain: true, perfectGain: 0, longWordSeconds: 0 });
+    expect(eraEffectsFor(2, solo(1))).toMatchObject({ autoHintMs: 10000, shuffleMs: 5000 });
+    expect(eraEffectsFor(3, solo(1))).toMatchObject({ xDouble: true, barFactor: 1.5, comboWindowMs: 3000 });
+    expect(eraEffectsFor(4, solo(1))).toMatchObject({ spyglass: true, longWordSeconds: 2, thresholdExtra: 12, roundLoss: 2 });
+    expect(eraEffectsFor(5, solo(1))).toMatchObject({ goalDelta: -5, rachaStepFactor: 2, maxAutoHints: 0, safetyNet: false });
+    expect(eraEffectsFor(9, solo(1))).toMatchObject({ noGain: false, lateReveal: true });
+    // Era 10: no seconds back, but its LARGUITAS still gives them
+    expect(eraEffectsFor(10, solo(1))).toMatchObject({ noGain: true, perfectGain: 0, longWordSeconds: 2 });
     expect(eraEffectsFor(1, solo(1)).startHints).toBe(4);
     // The infinite era: rounds take 2 s (3 with RELOJ VORAZ)
     for (let era = 6; era < 30; era++) {
@@ -599,7 +608,7 @@ describe("era rules", () => {
     expect(eraEffects({ good: ["secondFill"], bad: ["highThreshold", "stubborn"] })).toMatchObject({
       maxFills: 2,
       thresholdExtra: 12,
-      noReveal: true,
+      lateReveal: true,
     });
   });
 
@@ -624,9 +633,9 @@ describe("era rules", () => {
     // (UMBRAL ALTO never past the ceiling)
     expect(goalPct(33, 0, 12)).toBe(80);
     expect(goalPct(2)).toBe(objectivePct(2));
-    // Through the mode (alone: era 4 is MIRA BAJA's, and alone 5 lower)
+    // Through the mode (alone: era 5 is MIRA BAJA's, and alone 5 lower)
     const ctx = { language: "es", difficulty: "medium" as const };
-    expect(arcadeMode.levelConfig(10, ctx).objectivePct).toBe(objectivePct(10) - 5 - 5);
+    expect(arcadeMode.levelConfig(13, ctx).objectivePct).toBe(objectivePct(13) - 5 - 5);
     expect(arcadeMode.levelConfig(7, ctx).shuffleIntervalMs).toBe(SHUFFLE_INTERVAL);
     // (era 2, BARAJADO NERVIOSO: every 5 s)
     expect(arcadeMode.levelConfig(4, ctx).shuffleIntervalMs).toBe(5000);

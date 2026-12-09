@@ -112,14 +112,21 @@ export const ALL_THREE_FROM = (LAST_NAMED_ERA + 1) * ERA_SIZE + 1;
 /** From this level (era 9) on, every level draws 4 */
 export const ALL_FOUR_FROM = 8 * ERA_SIZE + 1;
 
+/** Two challenges from level 8 (era 3's second level); levels 13 and 15
+ *  (era 5's, each with a new one) three */
+export const TWO_FROM = 8;
+export const THREE_AT = [13, 15];
+
 export const mechanicsCount = (level: number, rand: () => number = Math.random) => {
   const cap =
     level >= ALL_FOUR_FROM
       ? 4
-      : level < UNLOCK_LEVELS[3]
+      : level < TWO_FROM
       ? 1
       : level <= UNLOCK_LEVELS[UNLOCK_LEVELS.length - 1]
-        ? 2
+        ? THREE_AT.includes(level)
+          ? 3
+          : 2
         : level < ALL_THREE_FROM
           ? rand() < 0.5
             ? 2
@@ -196,7 +203,8 @@ export function eraEndSeconds(e: EraTimeInput) {
 // ── Lives ─────────────────────────────────────────────────────
 
 export const MAX_LIVES = 1;
-/** One life every 3 eras */
-export const eraGivesLife = (era: number) => era % 3 === 0;
+/** At most one life at a time */
+/** A life at the end of eras 5, 15, 25… */
+export const eraGivesLife = (era: number) => era % 10 === 5;
 export const livesAfterEra = (era: number, lives: number) =>
   eraGivesLife(era) ? Math.min(MAX_LIVES, lives + 1) : lives;

@@ -32,6 +32,8 @@ export interface ArcadeRoundState {
   lexioWords: Record<string, number>;
   /** What those multipliers added to the letters' points */
   lexioExtra: number;
+  /** Of it: what FICHA DE ORO added (the rest is MODO LEXIO's) */
+  goldExtra: number;
   /** The last seconds the round won or lost (LARGUITAS, CRISTAL): a key
    *  for its animation */
   clockFx: { id: number; seconds: number } | null;
@@ -239,6 +241,15 @@ export default function useArcadeRound({
       ),
     [multipliers, wordPoints],
   );
+  // FICHA DE ORO's part: everything over what MODO LEXIO alone gave
+  const goldExtra = useMemo(() => {
+    if (!effects.xDouble || !xLetter) return 0;
+    const lexioOnly = Object.entries(lexioWords).reduce(
+      (sum, [w, m]) => sum + Math.round(wordPoints(w) * (m - 1)),
+      0,
+    );
+    return Math.max(0, lexioExtra - lexioOnly);
+  }, [effects.xDouble, xLetter, lexioWords, lexioExtra, wordPoints]);
 
   return {
     fill: lexioFill(lexio, possibleWords.length, players, tuning),
@@ -248,6 +259,7 @@ export default function useArcadeRound({
     hints,
     lexioWords: multipliers,
     lexioExtra,
+    goldExtra,
     clockFx,
     wrongWord,
   };

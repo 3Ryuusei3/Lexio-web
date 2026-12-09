@@ -53,7 +53,7 @@ import {
 import { sendBabelAction } from "./room";
 import { CARD_BY_ID, canUpgrade, computeEffects } from "./cards";
 import { BONUS_FLOOR_TIME, ELITE_TIME } from "./floors";
-import { floorsPassed } from "./economy";
+import { floorBasePoints, floorsPassed } from "./economy";
 
 const outcome = {
   words: [],
@@ -328,8 +328,11 @@ describe("BABEL rooms", () => {
     completeFloor({ ...outcome, perfect: true });
     completeFloor({ ...outcome, perfect: false });
     const [, won, lost] = useBabelStore.getState().results;
-    expect(won.bet).toBe(50); // its 50 points, doubled
-    expect(lost.bet).toBe(-5); // −10 %
+    const e = computeEffects([{ id: "bet", upgraded: false }]);
+    // The whole floor (words, climbing, time, coins, perfect bonus) doubled…
+    expect(won.bet).toBe(floorBasePoints(won, e));
+    // …or ÷1,5
+    expect(lost.bet).toBe(Math.round(floorBasePoints(lost, e) * -(1 - 1 / 1.5)));
   });
 
   it("a passed floor: its summary, then a vote for everyone", () => {

@@ -8,6 +8,11 @@ interface MechanicsModalProps {
   isOpen: boolean;
   setModalOpen: Dispatch<SetStateAction<boolean>>;
   mechanicType: string;
+  /** Its main button does this (and closes it); the backdrop and ✕ only close */
+  onUnderstood?: () => void;
+  /** Over the chip (e.g. «¡RETO NUEVO!») and the main button's text */
+  kicker?: string;
+  primaryLabel?: string;
 }
 
 /**
@@ -19,6 +24,9 @@ export default function MechanicsModal({
   isOpen,
   setModalOpen,
   mechanicType,
+  onUnderstood,
+  kicker,
+  primaryLabel,
 }: MechanicsModalProps) {
   const { t } = useTranslation();
   const handleClose = () => setModalOpen(false);
@@ -50,6 +58,7 @@ export default function MechanicsModal({
         >
           <img src={closeIcon} alt="close" width={16} height={16} />
         </button>
+        {kicker && <span className="mechanic-card__kicker">{kicker}</span>}
         <span className={`howto-chip howto-chip--${k}`}>{t(`mechanicChips.${k}.short`)}</span>
         <h2 className="won">{t(`mechanicInfo.${k}.name`)}</h2>
         <div
@@ -75,8 +84,16 @@ export default function MechanicsModal({
           </div>
         ))}
         <div className="modal__footer">
-          <button type="button" onClick={handleClose} className="btn modal__primary">
-            {t("common.understood")}
+          <button
+            type="button"
+            onClick={() => {
+              handleClose();
+              onUnderstood?.();
+            }}
+            className="btn modal__primary"
+            autoFocus={!!onUnderstood}
+          >
+            {primaryLabel ?? t("common.understood")}
           </button>
         </div>
       </div>

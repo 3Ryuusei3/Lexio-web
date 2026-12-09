@@ -142,16 +142,6 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
       card: "brokenClock",
       coins: parts.steady,
     });
-    if (result.bet) {
-      add({
-        key: "bet",
-        kind: "row",
-        label: name("bet"),
-        card: "bet",
-        detail: result.bet > 0 ? t("babel.score.betWon") : t("babel.score.betLost"),
-        points: result.bet,
-      });
-    }
     // The coins earned also give points (spending them doesn't take them away)
     add({
       key: "coinPoints",
@@ -163,6 +153,28 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
       }),
       points: floorCoinPoints(result, effects),
     });
+    // Perfeccionista and Apuesta act on everything above
+    add({
+      key: "perfection",
+      kind: "row",
+      label: name("perfectionist"),
+      card: "perfectionist",
+      detail: `×${formatMultiplier(effects.perfectFloorMultiplier)}`,
+      points: result.perfection ?? 0,
+    });
+    if (result.bet) {
+      add({
+        key: "bet",
+        kind: "row",
+        label: name("bet"),
+        card: "bet",
+        detail:
+          result.bet > 0
+            ? t("babel.score.betWon", { x: formatMultiplier(1 + effects.betWin) })
+            : t("babel.score.betLost", { x: formatMultiplier(1 / (1 - effects.betLoss)) }),
+        points: result.bet,
+      });
+    }
     const subPoints = lines.reduce((s, l) => s + (l.points ?? 0), 0);
     const subCoins = lines.reduce((s, l) => s + (l.coins ?? 0), 0);
     lines.push({

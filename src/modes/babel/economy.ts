@@ -31,8 +31,10 @@ export interface FloorResult {
   goal?: number;
   /** Words of 6+ letters found (Cosecha) */
   longWordsFound?: number;
-  /** Apuesta on this floor: + its points if perfect, −10 % if not */
+  /** Apuesta on this floor: + its points if perfect, ÷1,5 if not */
   bet?: number;
+  /** Perfeccionista on this perfect floor: +25 % of its points */
+  perfection?: number;
   /** Where the words' points came from (the floor's score screen) */
   pointsFrom?: FloorPointsFrom;
   /** The run's score (coins and pacts in) before and after this floor */
@@ -134,7 +136,8 @@ export const wordCoins = (wordsFound: number, longWordsFound: number, e: BabelEf
 
 /** Apuesta: a perfect floor doubles its word points, any other loses 10 % */
 export const BET_WIN = 1;
-export const BET_LOSS = 0.1;
+import { BET_LOSS } from "./cards";
+export { BET_LOSS };
 export const floorBet = (points: number, perfect: boolean, win = BET_WIN, loss = BET_LOSS) =>
   Math.round(points * (perfect ? win : -loss));
 
@@ -328,6 +331,21 @@ export const floorCoinPoints = (r: Pick<FloorResult, "coins">, e: BabelEffects) 
 
 /** A perfect floor's bonus (Perfeccionista multiplies it) */
 export const perfectBonus = (e: BabelEffects) => PERFECT_BONUS * e.perfectBonusFactor;
+
+/** A passed floor's points before Perfeccionista's and Apuesta's share:
+ *  words, climbing, coins earned, seconds left and the perfect bonus */
+export const floorBasePoints = (r: FloorResult, e: BabelEffects) =>
+  r.points +
+  floorClimbPoints(r, e) +
+  floorCoinPoints(r, e) +
+  (r.boss ? 0 : floorTimeBonus(r, e)) +
+  (r.perfect ? perfectBonus(e) : 0);
+
+/** Perfeccionista: a perfect floor's points × its multiplier, as points */
+export const floorPerfection = (r: FloorResult, e: BabelEffects) =>
+  r.perfect && e.perfectFloorMultiplier !== 1
+    ? Math.round(floorBasePoints(r, e) * (e.perfectFloorMultiplier - 1))
+    : 0;
 export const NO_ERRORS_BONUS = 1.1;
 /** Every floor passed adds this much to the run's multiplier */
 export const CLIMB_MULTIPLIER = 0.05;
@@ -396,7 +414,7 @@ export const computeScore = (
     } else {
       time += floorTimeBonus(f, e);
     }
-    if (f.perfect) perfects += perfectBonus(e);
+    if (f.perfect) perfects += perfectBonus(e) + (f.perfection ?? 0);
     climb += floorClimbPoints(f, e);
     coinsEarned += floorCoinPoints(f, e);
     // Apuesta: counted floor by floor, from when the card was taken
