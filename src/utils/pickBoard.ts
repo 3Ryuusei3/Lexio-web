@@ -36,8 +36,14 @@ export interface PickBoardInput {
   rareLetters: string[];
   /** Words of the previous rounds (not repeated while there are others) */
   previousRoundsWords?: string[];
+  /** Words seen lately (this game, earlier games, other modes): boards with
+   *  few of them come first */
+  seenWords?: Set<string>;
   rand?: () => number;
 }
+
+/** A fresh board: at most this share of its words seen lately */
+const MAX_SEEN_SHARE = 0.35;
 
 /**
  * A level's board, as its BoardSpec says: the board word and the words to
@@ -51,6 +57,7 @@ export function pickBoard({
   board,
   rareLetters,
   previousRoundsWords = [],
+  seenWords,
   rand = Math.random,
 }: PickBoardInput): { word: string; possibleWords: string[] } {
   const randomOf = (list: string[]) => list[Math.floor(rand() * list.length)];
@@ -100,11 +107,20 @@ export function pickBoard({
     return easyShare >= minEasyShare;
   };
 
-  const pick = (candidates: string[], checkEasy: boolean, attempts: number) => {
+  const seenShare = (base: string, list: string[]) =>
+    !seenWords || seenWords.size === 0
+      ? 0
+      : seenWords.has(base)
+        ? 1
+        : list.filter((w) => seenWords.has(w)).length / Math.max(1, list.length);
+  // (fresh: only boards whose words were mostly not seen lately)
+  const pick = (candidates: string[], checkEasy: boolean, attempts: number, fresh = false) => {
+    if (fresh && (!seenWords || seenWords.size === 0)) return null;
     for (let i = 0; i < attempts && candidates.length > 0; i++) {
       const base = randomOf(candidates);
+      if (fresh && seenWords!.has(base)) continue;
       const list = possibleFor(base);
-      if (isGoodBoard(list, checkEasy)) return { base, list };
+      if (isGoodBoard(list, checkEasy) && (!fresh || seenShare(base, list) <= MAX_SEEN_SHARE)) return { base, list };
     }
     return null;
   };
@@ -122,7 +138,9 @@ export function pickBoard({
   const forged = repeat ? strict.filter(repeats) : [];
   const forgedLoose = repeat ? loose.filter(repeats) : [];
   const chosen =
+    (forged.length ? pick(forged, false, 120, true) : null) ??
     (forged.length ? pick(forged, false, 120) : null) ??
+    pick(strict, checksEasy, 160, true) ??
     (forgedLoose.length ? pick(forgedLoose, false, 100) : null) ??
     pick(strict, checksEasy, 120) ??
     (checksEasy ? pick(strict, false, 60) : null) ??

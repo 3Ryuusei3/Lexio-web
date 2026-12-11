@@ -77,12 +77,12 @@ export default function MechanicsModal({
             {revealed ? t("mechanicInfo.hide") : t("mechanicInfo.reveal")}
           </button>
         )}
-        {(["what", "look", "when"] as const).map((row) => (
-          <div key={row} className="mechanic-card__row">
-            <small>{t(`mechanicInfo.${row}`)}</small>
-            <span>{t(`mechanicInfo.${k}.${row}`)}</span>
-          </div>
-        ))}
+        {/* Short: what it does (big) and when it goes away (small); the
+            example above shows how it looks */}
+        <p className="mechanic-card__what">{t(`mechanicInfo.${k}.what`)}</p>
+        <p className="mechanic-card__when">
+          <small>{t("mechanicInfo.when")}</small> {t(`mechanicInfo.${k}.when`)}
+        </p>
         <div className="modal__footer">
           <button
             type="button"

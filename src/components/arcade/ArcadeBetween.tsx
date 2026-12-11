@@ -6,6 +6,7 @@
  * instead of the antesala; a life spent, or the era's RED, shows its own
  * screen. The lobby (GameLobby) keeps preparing the next round meanwhile.
  */
+import useFollowReveal from "../../hooks/useFollowReveal";
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -304,6 +305,8 @@ function ArcadeRoundScore({ last, onNext }: { last: RoundOutcome; onNext: () => 
   }, [shown, done]);
   // A tick per line, higher each time, and the total (once per round)
   useTallySound(last, shown, steps, skipped);
+  // (the screen follows the lines down as they come)
+  useFollowReveal(shown);
   const skip = () => {
     setSkipped(true);
     setShown(steps);

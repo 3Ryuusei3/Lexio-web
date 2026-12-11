@@ -57,7 +57,9 @@ export default function ArcadeLost({
   const level = useGameStore((s) => s.level);
   const totalPoints = useGameStore((s) => s.totalPoints);
   const perfects = useGameStore((s) => s.numberOfPerfectRounds);
-  const [tab, setTab] = useState<"summary" | "ranking">("summary");
+  // Phones: the points, the last game (its era and rules, its words) and
+  // the ranking
+  const [tab, setTab] = useState<"summary" | "last" | "ranking">("summary");
   // First the points era by era, then the stats
   const [step, setStep] = useState<"points" | "stats">("points");
   const tt = run.totals;
@@ -139,17 +141,18 @@ export default function ArcadeLost({
 
   return (
     <Shell ribbon={t("game.lost")} tone="pink" action={action} pills={false} className="arcade-screen--lost">
-      <ArcadeEraStrip level={level} mark="lost" />
       {isMobile && (
         <SegmentedTabs
           tabs={[
-            { key: "summary", label: t("common.summary") },
+            { key: "summary", label: t("arcade.end.tabPoints") },
+            { key: "last", label: t("arcade.end.tabLast") },
             { key: "ranking", label: t("common.ranking") },
           ]}
           active={tab}
           onChange={setTab}
         />
       )}
+      {(!isMobile || tab === "last") && <ArcadeEraStrip level={level} mark="lost" />}
       {(!isMobile || tab === "summary") && (
         <div className="stat-grid babel-v4-stats arcade-lost__stats">
           <StatBox accent="pink" label={t("arcade.end.level")} value={level} size="sm" />
@@ -157,16 +160,13 @@ export default function ArcadeLost({
           <StatBox accent="cyan" label={t("arcade.end.duration")} value={duration(endedAt - startedAt)} size="sm" />
           <StatBox accent="green" label={isMobile ? t("arcade.end.perfects") : t("common.perfectRounds")} value={perfects} size="sm" />
           <StatBox accent="orange" label={t("arcade.statMissing")} value={`${missing} ${t("arcade.pts")}`} size="sm" />
+          <StatBox accent="white" label={t("arcade.statEra")} value={isInfiniteEra(eraOf(level)) ? `${eraOf(level)} ∞` : eraOf(level)} size="sm" />
         </div>
       )}
       {isMobile ? (
         <>
-          {tab === "summary" && (
-            <div className="babel-v4-panels arcade-panels arcade-panels--next">
-              {breakdown}
-              {wordsPanel}
-            </div>
-          )}
+          {tab === "summary" && <div className="babel-v4-panels arcade-panels arcade-panels--next">{breakdown}</div>}
+          {tab === "last" && <div className="babel-v4-panels arcade-panels arcade-panels--next">{wordsPanel}</div>}
           <div className="score__container--box dark w100 mobile-ranking" hidden={tab !== "ranking"}>
             {ranking}
           </div>

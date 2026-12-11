@@ -97,9 +97,10 @@ export function ArcadeModeLine() {
   const { t } = useTranslation();
   const gameDifficulty = useGameStore((s) => s.gameDifficulty);
   return (
-    <p className={`arcade-mode-line arcade-mode-line--${gameDifficulty}`}>
-      {t("modes.arcade")} · <span>{t(`difficulties.${gameDifficulty}`)}</span>
-    </p>
+    // (the difficulty as the same tag as everywhere, centred)
+    <div className="arcade-mode-line" aria-label={t("modes.arcade")}>
+      <DifficultyTag gameDifficulty={gameDifficulty} />
+    </div>
   );
 }
 

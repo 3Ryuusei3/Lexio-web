@@ -36,6 +36,18 @@ const firstList = (words: string[], all: boolean) => (
   </ul>
 );
 const FIRST_WORDS = ["BALA", "ALBAS", "LAS"];
+// Relámpago: its tile, and the list's letters going dark (a flash, then
+// dark for a moment, over and over: what happens in the game)
+const lightningList = (on: boolean) => (
+  <div className="mechanic-lightning-ex">
+    {tiles([["A"], on ? ["B", "lightning"] : ["B"], ["L"], ["A"]])}
+    <ul className={`mechanic-first-ex ${on ? "is-striking" : ""}`}>
+      {FIRST_WORDS.map((w) => (
+        <li key={w}>{w}</li>
+      ))}
+    </ul>
+  </div>
+);
 
 /** Each challenge's example, and (the ones that are revealed mid-round) how
  *  the same tiles look once it is */
@@ -67,8 +79,8 @@ const MECHANICS_INFO: Record<MechanicKey, Omit<MechanicInfo, "key">> = {
   },
   lightning: {
     cssClass: "lightning",
-    example: tiles([["A"], ["B", "lightning"], ["L"], ["A"]]),
-    revealed: tiles([["A"], ["B"], ["L"], ["A"]]),
+    example: lightningList(true),
+    revealed: lightningList(false),
   },
   mirrored: {
     cssClass: "mirrored",

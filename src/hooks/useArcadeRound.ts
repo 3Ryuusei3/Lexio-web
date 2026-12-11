@@ -175,13 +175,10 @@ export default function useArcadeRound({
       const s = started as { multiplier: number; until: number; starts: number; super?: boolean };
       setMode({ multiplier: s.multiplier, until: s.until, super: s.super });
       // MODO LEXIO shows how two missing words start (SÚPER, three more)
-      const shown = hintsRef.current;
-      const starts = pickWordStarts(
-        missingRef.current.filter((w) => !fresh.includes(w)),
-        shown,
-        s.starts,
-      );
-      setHints([...shown, ...starts]);
+      // (added to what is there now: a hint given in the same moment, or
+      // any before, is never dropped)
+      const pool = missingRef.current.filter((w) => !fresh.includes(w));
+      setHints((prev) => [...prev, ...pickWordStarts(pool, prev, s.starts)]);
     }
     // (the words list is all that matters here)
     // eslint-disable-next-line react-hooks/exhaustive-deps

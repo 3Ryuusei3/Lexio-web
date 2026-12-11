@@ -1411,8 +1411,17 @@ button.game-hud__card.babel-level {
 .babel-screen--end > .babel-scroll > .babel-owned {
   width: min(100%, 40rem);
 }
+.mobile .babel-summary__actions {
+  display: flex;
+  gap: 0.5rem;
+  width: 100%;
+}
+// (the room's «esperando al anfitrión» wraps instead of running off screen)
 .mobile .babel-summary__actions .btn {
   flex: 1 1 0;
+  min-width: 0;
+  white-space: normal;
+  line-height: 1.1;
 }
 .mobile .babel-summary__actions .btn--babel {
   flex: 1.6 1 0;
@@ -3540,6 +3549,8 @@ html .babel-score__box {
 .mobile .babel-score__run {
   padding: 0.5rem 0.875rem;
   font-size: 0.9375rem;
+  // (air under it, inside the box: it was stuck to the box's bottom)
+  margin-bottom: 1rem;
 
   b {
     font-size: 1.625rem;

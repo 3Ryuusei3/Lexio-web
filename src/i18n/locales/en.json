@@ -1605,6 +1605,8 @@
       "level": "LEVEL",
       "duration": "DURATION",
       "perfects": "PERFECT",
+      "tabPoints": "POINTS",
+      "tabLast": "LAST GAME",
       "exit": "EXIT",
       "byEra": "YOUR POINTS, ERA BY ERA",
       "colLevels": "LEVELS",
@@ -1761,6 +1763,8 @@
     "rulesTitle": "{{name}} BRINGS",
     "rulesLevels": "LEVELS {{from}}–{{to}}",
     "rulesInfinite": "NEW ONES EVERY ERA",
+    "rulesFor": "FOR YOU",
+    "rulesAgainst": "AGAINST YOU",
     "rulesNoGain": "NO MORE SECONDS WON",
     "ruleGood": "FOR YOU",
     "ruleBad": "AGAINST YOU",
@@ -3265,48 +3269,48 @@
     "title": "CHALLENGES",
     "what": "WHAT IT DOES",
     "look": "HOW TO SPOT IT",
-    "when": "WHEN IT IS REVEALED",
+    "when": "GOES AWAY:",
     "still": {
       "name": "STUCK LETTER",
-      "what": "ONE LETTER STAYS PUT: IT DOESN'T MOVE WHEN THE OTHERS SHUFFLE.",
+      "what": "ONE LETTER STAYS PUT WHEN THE OTHERS SHUFFLE.",
       "look": "GREEN TILE WITH A VINE. IF IT ALSO HAS ANOTHER CHALLENGE, JUST THE VINE.",
-      "when": "NO NEED: IT'S ALWAYS IN SIGHT."
+      "when": "NEVER: IT'S ALWAYS IN SIGHT."
     },
     "dark": {
       "name": "DARK LETTER",
-      "what": "ON EVERY SHUFFLE, ONE LETTER GOES BLACK AND YOU CAN'T SEE IT. IT'S A DIFFERENT ONE EACH TIME.",
+      "what": "ONE LETTER GOES BLACK ON EVERY SHUFFLE.",
       "look": "BLACK TILE WITH A DASHED LILAC BORDER.",
-      "when": "WITH THE HALFWAY SOUND: THE LETTER SHOWS, ONLY THE BORDER STAYS."
+      "when": "AT THE MID-ROUND WARNING."
     },
     "fake": {
       "name": "FAKE LETTER",
-      "what": "ONE LETTER DOESN'T BELONG: IT'S IN NO WORD. USE IT AND THE WORD DOESN'T COUNT.",
+      "what": "ONE LETTER IS EXTRA: USE IT AND THE WORD DOESN'T COUNT.",
       "look": "AT FIRST IT LOOKS LIKE ANY OTHER. NOTHING GIVES IT AWAY.",
-      "when": "WITH THE HALFWAY SOUND IT TURNS PINK AND IS CROSSED OUT."
+      "when": "AT THE WARNING IT TURNS PINK, CROSSED OUT."
     },
     "hidden": {
       "name": "HIDDEN LETTER",
-      "what": "ONE LETTER CAN'T BE SEEN, BUT IT COUNTS: GUESS WHICH IT IS TO USE IT.",
+      "what": "ONE LETTER CAN'T BE SEEN BUT COUNTS: GUESS IT.",
       "look": "CYAN TILE WITH A CROSSED-OUT EYE.",
-      "when": "WITH THE HALFWAY SOUND ITS LETTER APPEARS."
+      "when": "AT THE MID-ROUND WARNING."
     },
     "mirrored": {
       "name": "MIRROR",
-      "what": "ALL THE LETTERS ARE BACK TO FRONT, LIKE IN A MIRROR.",
+      "what": "THE LETTERS COME OUT BACKWARDS, AS IN A MIRROR.",
       "look": "WHITISH TILES WITH A GLASSY SHINE.",
-      "when": "WITH THE HALFWAY SOUND THEY TURN AROUND."
+      "when": "AT THE WARNING THEY TURN AROUND."
     },
     "first": {
       "name": "FIRST LETTER",
-      "what": "WHEN YOU GET A WORD, THE LIST ONLY SHOWS ITS FIRST LETTER.",
+      "what": "THE LIST SHOWS ONLY EACH WORD'S FIRST LETTER.",
       "look": "FOUND WORDS SHOW «?» AFTER THE FIRST LETTER.",
-      "when": "WITH THE HALFWAY SOUND THEY SHOW IN FULL."
+      "when": "AT THE WARNING THEY SHOW WHOLE."
     },
     "lightning": {
       "name": "LIGHTNING LETTER",
-      "what": "UNTIL THE HALFWAY SOUND, THE LIST'S LETTERS GO DARK 3 TIMES FOR 2 S (2 IF THE SOUND COMES EARLY). THAT LETTER'S SQUARES TAKE 1 S MORE TO COME BACK.",
+      "what": "THE LIST'S LETTERS GO DARK FOR A FEW SECONDS, A FEW TIMES.",
       "look": "YELLOW TILE WITH A BOLT. IT FLICKERS LIKE A FAILING LIGHT JUST BEFORE EACH BLACKOUT.",
-      "when": "WITH THE HALFWAY SOUND IT STOPS DARKENING THE LIST."
+      "when": "AT THE WARNING IT STOPS."
     }
   }
 }

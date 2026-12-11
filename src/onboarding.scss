@@ -497,3 +497,14 @@
 html.mobile .modal__content.mechanic-card .btn.btn--xs.mechanic-card__reveal{margin-top:-.125rem;padding:.5rem 1.5rem;font-size:1rem;border-radius:.75rem}
 /* A challenge met for the first time in the game: its card before the level */
 .mechanic-card__kicker{font-family:var(--font-display);font-size:1rem;letter-spacing:.06em;color:var(--clr-accent-primary);animation:babel-chest-pop .4s cubic-bezier(.2,1.6,.4,1) both}
+
+// The challenge's window, short: what it does, and when it goes away
+.mechanic-card__what{margin:4px 0 0;font-size:20px;line-height:1.2;text-align:center;color:var(--clr-cream)}
+.mechanic-card__when{margin:0;font-size:14px;line-height:1.25;text-align:center;color:var(--clr-muted)}
+.mechanic-card__when small{color:var(--clr-accent-primary);font-size:14px}
+.mobile .mechanic-card__what{font-size:17px}
+// Relámpago: the tile over the list, whose letters go dark now and then
+.mechanic-lightning-ex{display:flex;flex-direction:column;align-items:center;gap:14px}
+.mechanic-first-ex.is-striking li{animation:mech-strike 2.4s steps(1) infinite}
+.mechanic-first-ex.is-striking li:nth-child(2){animation-delay:.1s}
+@keyframes mech-strike{0%{color:var(--clr-muted);background:var(--clr-dark)}40%{color:#fff;background:#ffcc1f}44%{color:transparent;background:#0b0016}80%{color:var(--clr-muted);background:var(--clr-dark)}}

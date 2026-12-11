@@ -1590,6 +1590,8 @@
       "level": "NIVEL",
       "duration": "DURACIÓN",
       "perfects": "PERFECTAS",
+      "tabPoints": "PUNTOS",
+      "tabLast": "ÚLTIMA PARTIDA",
       "exit": "SALIR",
       "byEra": "TUS PUNTOS, ERA A ERA",
       "colLevels": "NIVELES",
@@ -1746,6 +1748,8 @@
     "rulesTitle": "LA {{name}} TRAE",
     "rulesLevels": "NIVELES {{from}}–{{to}}",
     "rulesInfinite": "CADA ERA, OTRAS",
+    "rulesFor": "A FAVOR",
+    "rulesAgainst": "EN CONTRA",
     "rulesNoGain": "YA NO SE GANAN SEGUNDOS",
     "ruleGood": "A FAVOR",
     "ruleBad": "EN CONTRA",
@@ -3250,48 +3254,48 @@
     "title": "RETOS",
     "what": "QUÉ HACE",
     "look": "CÓMO LA RECONOCES",
-    "when": "CUÁNDO SE DESTAPA",
+    "when": "SE DESTAPA:",
     "still": {
       "name": "LETRA ENREDADA",
-      "what": "UNA LETRA SE QUEDA QUIETA: NO SE MUEVE CUANDO LAS DEMÁS SE BARAJAN.",
+      "what": "UNA LETRA NO SE MUEVE CUANDO LAS DEMÁS SE BARAJAN.",
       "look": "FICHA VERDE CON UNA ENREDADERA. SI ADEMÁS TIENE OTRO RETO, SOLO LA ENREDADERA.",
-      "when": "NO HACE FALTA: SIEMPRE ESTÁ A LA VISTA."
+      "when": "NUNCA: SIEMPRE ESTÁ A LA VISTA."
     },
     "dark": {
       "name": "LETRA OSCURA",
-      "what": "EN CADA MEZCLA, UNA LETRA SE QUEDA EN NEGRO Y NO SE VE. CADA VEZ ES OTRA.",
+      "what": "UNA LETRA SE VUELVE NEGRA EN CADA MEZCLA.",
       "look": "FICHA NEGRA CON EL BORDE LILA DISCONTINUO.",
-      "when": "CON EL AVISO A MITAD DE RONDA: LA LETRA SE VE, SOLO QUEDA EL BORDE."
+      "when": "CON EL AVISO A MITAD DE RONDA."
     },
     "fake": {
       "name": "LETRA FALSA",
-      "what": "UNA LETRA SOBRA: NO ESTÁ EN NINGUNA PALABRA. SI LA USAS, LA PALABRA NO VALE.",
+      "what": "UNA LETRA SOBRA: CON ELLA, LA PALABRA NO VALE.",
       "look": "AL PRINCIPIO PARECE UNA MÁS. NADA LA DELATA.",
-      "when": "CON EL AVISO A MITAD DE RONDA SE PONE ROSA Y SE TACHA."
+      "when": "CON EL AVISO SE PONE ROSA Y SE TACHA."
     },
     "hidden": {
       "name": "LETRA OCULTA",
-      "what": "UNA LETRA NO SE VE, PERO SÍ CUENTA: TIENES QUE ADIVINAR CUÁL ES PARA USARLA.",
+      "what": "UNA LETRA NO SE VE, PERO CUENTA: ADIVÍNALA.",
       "look": "FICHA CIAN CON UN OJO TACHADO.",
-      "when": "CON EL AVISO A MITAD DE RONDA APARECE SU LETRA."
+      "when": "CON EL AVISO A MITAD DE RONDA."
     },
     "mirrored": {
       "name": "ESPEJO",
-      "what": "TODAS LAS LETRAS SALEN DEL REVÉS, COMO EN UN ESPEJO.",
+      "what": "LAS LETRAS SALEN DEL REVÉS, COMO EN UN ESPEJO.",
       "look": "FICHAS BLANQUECINAS CON UN BRILLO DE CRISTAL.",
-      "when": "CON EL AVISO A MITAD DE RONDA SE DAN LA VUELTA."
+      "when": "CON EL AVISO SE DAN LA VUELTA."
     },
     "first": {
       "name": "PRIMERA LETRA",
-      "what": "CUANDO ACIERTAS UNA PALABRA, EN LA LISTA SOLO VES SU PRIMERA LETRA.",
+      "what": "EN LA LISTA SOLO VES LA PRIMERA LETRA DE CADA PALABRA.",
       "look": "LAS PALABRAS ACERTADAS SALEN CON «?» DESPUÉS DE LA PRIMERA LETRA.",
-      "when": "CON EL AVISO A MITAD DE RONDA SE VEN ENTERAS."
+      "when": "CON EL AVISO SE VEN ENTERAS."
     },
     "lightning": {
       "name": "LETRA RELÁMPAGO",
-      "what": "HASTA EL AVISO, LAS LETRAS DE LA LISTA SE APAGAN 3 VECES DURANTE 2 S (2 SI EL AVISO LLEGA PRONTO). LAS CASILLAS DE ESA LETRA TARDAN 1 S MÁS EN VOLVER.",
+      "what": "LAS LETRAS DE LA LISTA SE APAGAN UNOS SEGUNDOS, VARIAS VECES.",
       "look": "FICHA AMARILLA CON UN RAYO. PARPADEA COMO UNA LUZ QUE FALLA JUSTO ANTES DE CADA APAGÓN.",
-      "when": "CON EL AVISO A MITAD DE RONDA DEJA DE APAGAR LA LISTA."
+      "when": "CON EL AVISO DEJA DE APAGARLAS."
     }
   }
 }

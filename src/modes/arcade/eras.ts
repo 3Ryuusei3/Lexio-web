@@ -41,7 +41,14 @@ const shuffle = <T,>(xs: T[], rand: () => number) =>
     .map(({ x }) => x);
 
 /** The order a game meets the challenges (drawn when it starts) */
-export const newChallengeOrder = (rand: () => number = Math.random) => shuffle(ALL_MECHANICS, rand);
+/** The challenges that are hard to grasp at first (they act on the list,
+ *  not the tiles): never among the first two a game meets */
+const LATE_MECHANICS: MechanicKey[] = ["first", "lightning"];
+export const newChallengeOrder = (rand: () => number = Math.random) => {
+  const early = shuffle(ALL_MECHANICS.filter((m) => !LATE_MECHANICS.includes(m)), rand);
+  const rest = shuffle([...early.slice(2), ...LATE_MECHANICS], rand);
+  return [...early.slice(0, 2), ...rest];
+};
 
 /** How many challenges have come by this level */
 const unlockedCount = (level: number) => UNLOCK_LEVELS.filter((l) => l <= level).length;

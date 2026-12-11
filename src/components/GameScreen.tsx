@@ -1159,7 +1159,11 @@ export default function GameScreen() {
           gameMechanics={gameMechanics}
           shuffledWordObject={shuffledWordObject}
           percentage={percentage}
-          showLettersPercentage={showLettersPercentage}
+          // The whole board found: every challenge shows what it was hiding
+          // (hidden letter, dark tiles, the list's covered words…)
+          showLettersPercentage={
+            levelPoints > 0 && correctWords.length === possibleWords.length ? 101 : showLettersPercentage
+          }
           timeLeft={timeLeft}
           startedAt={startedAt}
           durationMs={durationMs}

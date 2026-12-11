@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import useFollowReveal from "../../hooks/useFollowReveal";
 import { useTranslation } from "react-i18next";
 
 import BabelPanel from "../../atoms/BabelPanel";
@@ -233,6 +234,8 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
   const [shown, setShown] = useState(review ? steps : 0);
   const [skipped, setSkipped] = useState(review);
   const done = shown >= steps;
+  // (the screen follows the lines down as they come)
+  useFollowReveal(shown);
   useEffect(() => {
     if (done) return;
     // The first line waits for the round's fanfare to pass

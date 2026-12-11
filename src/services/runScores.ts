@@ -1,3 +1,4 @@
+import { notifyOwnScore } from "../realtime/scoresRealtime";
 /**
  * Scores of the run modes (BABEL, RELÁMPAGO…), kept in their own table
  * `run_scores` so the infinite rankings (table `rooms`) never mix them in.
@@ -58,10 +59,10 @@ export async function insertRunScore(s: NewRunScore) {
     p_device_id: getDeviceId(),
   });
   // Database without the accounts migration yet
-  if (res.error?.code === "PGRST202") {
-    return supabase.rpc("insert_run_score", base);
-  }
-  return res;
+  const done = res.error?.code === "PGRST202" ? await supabase.rpc("insert_run_score", base) : res;
+  if (!done.error)
+    notifyOwnScore({ mode: s.mode, difficulty: s.difficulty, language: s.language, challenge_number: null });
+  return done;
 }
 
 /** Top of a mode: by floor reached, then points (arcade: by points). With

@@ -50,22 +50,30 @@ export default function EraRuleChips({ rules, icons = false }: { rules: EraRules
  *  the countdown before the board (nothing covers the board or its time) */
 export function EraIntro({ era, infinite, rules }: { era: number; infinite: boolean; rules: EraRules }) {
   const { t } = useTranslation();
-  const row = (id: EraRuleId, kind: EraRuleKind) => (
-    <li key={id} className="arcade-era-intro__rule">
-      <EraRuleChips rules={kind === "good" ? { good: [id], bad: [] } : { good: [], bad: [id] }} />
-      <small>{t(`arcade.rules.${id}.desc`)}</small>
-    </li>
-  );
-  return (
-    <div
-      className={`arcade-era-intro ${rules.good.length + rules.bad.length > 2 ? "is-many" : ""}`}
-      role="status"
-    >
-      <span className="arcade-era-intro__name">{infinite ? t("arcade.eraInfinite", { era }) : t("arcade.era", { era })}</span>
-      <ul className="arcade-era-intro__rules">
-        {rules.good.map((id) => row(id, "good"))}
-        {rules.bad.map((id) => row(id, "bad"))}
+  // Two columns, for and against: each rule a small card (its name, one
+  // line of what it does) that pops in after the one before
+  let n = 0;
+  const col = (kind: EraRuleKind, ids: EraRuleId[]) =>
+    ids.length > 0 && (
+      <ul className={`arcade-era-intro__col arcade-era-intro__col--${kind}`}>
+        <li className="arcade-era-intro__head" aria-hidden="true">
+          {kind === "good" ? "▲" : "▼"} {t(kind === "good" ? "arcade.rulesFor" : "arcade.rulesAgainst")}
+        </li>
+        {ids.map((id) => (
+          <li key={id} className="arcade-era-intro__card" style={{ "--i": n++ } as React.CSSProperties}>
+            <b>{t(`arcade.rules.${id}.name`)}</b>
+            <small>{t(`arcade.rules.${id}.desc`)}</small>
+          </li>
+        ))}
       </ul>
+    );
+  return (
+    <div className="arcade-era-intro" role="status">
+      <span className="arcade-era-intro__name">{infinite ? t("arcade.eraInfinite", { era }) : t("arcade.era", { era })}</span>
+      <div className={`arcade-era-intro__cols ${rules.bad.length && rules.good.length ? "is-two" : ""}`}>
+        {col("good", rules.good)}
+        {col("bad", rules.bad)}
+      </div>
     </div>
   );
 }

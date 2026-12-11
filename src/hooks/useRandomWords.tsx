@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 
+import { recentWords, rememberBoard } from "../utils/recentWords";
 import useGameStore from "../store/useGameStore";
 import useLanguageWords from "./useLanguageWords";
 
@@ -74,7 +75,10 @@ const useRandomWords = (
         board,
         rareLetters: RARE_LETTERS,
         previousRoundsWords,
+        // (words seen lately, any mode, any game: fresh boards first)
+        seenWords: recentWords(),
       });
+      rememberBoard(word, possibleWordsList);
 
       setRandomWord(word);
       setPossibleWords(possibleWordsList);

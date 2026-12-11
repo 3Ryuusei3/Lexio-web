@@ -57,3 +57,11 @@ export function onScoreAdded(listener: Listener): () => void {
     }
   };
 }
+
+/** A score this device just saved: the rankings open here reload (the
+ *  broadcast doesn't come back to whoever sent it, and the end screen asked
+ *  for its ranking before the save had finished: its own game was missing
+ *  until you left and came back) */
+export function notifyOwnScore(payload: ScoreAddedPayload) {
+  listeners.forEach((l) => l(payload));
+}
