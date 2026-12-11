@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import BabelCard, { BabelTileCard } from "../../atoms/BabelCard";
@@ -74,6 +74,23 @@ export default function BabelShop() {
   useEffect(() => {
     setSel((k) => (k && shop.some((o) => o.key === k) ? k : null));
     if (shop.some((o) => !shown.some((x) => x.key === o.key))) setShown(shop);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shop]);
+  // Just bought (anyone in the room too): the coins fly from the purse to
+  // the offer and it gets its «comprado» stamp (it stays on the shelf)
+  const [stamped, setStamped] = useState<string | null>(null);
+  const onSaleBefore = useRef(new Set(shop.map((o) => o.key)));
+  useEffect(() => {
+    const now = new Set(shop.map((o) => o.key));
+    const before = onSaleBefore.current;
+    onSaleBefore.current = now;
+    // (new offers: a reroll, nothing bought)
+    if (shop.some((o) => !before.has(o.key))) return;
+    const gone = [...before].find((k) => !now.has(k));
+    const offer = gone ? shown.find((o) => o.key === gone) : undefined;
+    if (!offer) return;
+    setStamped(offer.key);
+    flyCoins(offer.key, priceOf(offer));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shop]);
   // Room: the captain (or the host) buys for everyone
@@ -356,7 +373,9 @@ export default function BabelShop() {
                     // The price (or "comprado") as a tag stuck on the offer's
                     // bottom-right corner, outside the card
                     const tag = sold ? (
-                      <span className="babel-shop__tag is-sold">✓ {t("babel.shop.bought")}</span>
+                      <span className={`babel-shop__tag is-sold ${stamped === offer.key ? "is-stamped" : ""}`}>
+                        ✓ {t("babel.shop.bought")}
+                      </span>
                     ) : (
                       <span
                         className={`babel-shop__tag ${affordable ? "" : "is-short"}`}
@@ -381,10 +400,10 @@ export default function BabelShop() {
                       // Watching: anything can be voted, even what can't be paid
                       disabled: mine ? !affordable : false,
                       selected: sel ? sel === offer.key : !mine && myShopVote === offer.key,
-                      className: sold ? "is-sold" : "",
+                      className: sold ? `is-sold ${stamped === offer.key ? "is-stamped" : ""}` : "",
                     };
                     return (
-                      <div key={offer.key} className="babel-shop__offer">
+                      <div key={offer.key} className="babel-shop__offer" data-offer={offer.key}>
                         {offer.item === "card" && offer.cardId ? (
                           <BabelCard
                             cardId={offer.cardId}
@@ -486,4 +505,37 @@ export default function BabelShop() {
       />
     </>
   );
+}
+
+/** The coins paid fly from the purse (top corner) to what was bought, one
+ *  after another (at most 6; free: none) */
+function flyCoins(offerKey: string, paid: number) {
+  if (paid <= 0) return;
+  const target = document.querySelector<HTMLElement>(`[data-offer="${CSS.escape(offerKey)}"]`);
+  const from = document.querySelector<HTMLElement>(".babel-purse--corner, .babel-purse");
+  if (!target || !from || typeof document.body.animate !== "function") return;
+  const a = from.getBoundingClientRect();
+  const b = target.getBoundingClientRect();
+  const n = Math.min(6, Math.max(1, Math.round(paid / 2)));
+  for (let i = 0; i < n; i++) {
+    const coin = document.createElement("span");
+    coin.className = "babel-coin babel-flycoin";
+    coin.textContent = "$";
+    coin.setAttribute("aria-hidden", "true");
+    coin.style.left = `${a.left + a.width / 2}px`;
+    coin.style.top = `${a.top + a.height / 2}px`;
+    document.body.appendChild(coin);
+    const dx = b.left + b.width / 2 - (a.left + a.width / 2) + (i - n / 2) * 10;
+    const dy = b.top + b.height * 0.35 - (a.top + a.height / 2);
+    const anim = coin.animate(
+      [
+        { translate: "-50% -50%", scale: "0.6", opacity: 0 },
+        { translate: `calc(-50% + ${dx * 0.5}px) calc(-50% + ${dy * 0.5 - 60}px)`, scale: "1.2", opacity: 1, offset: 0.45 },
+        { translate: `calc(-50% + ${dx}px) calc(-50% + ${dy}px)`, scale: "0.7", opacity: 0.9 },
+      ],
+      { duration: 650, delay: i * 80, easing: "cubic-bezier(0.4, 0, 0.6, 1)", fill: "backwards" },
+    );
+    anim.onfinish = () => coin.remove();
+    anim.oncancel = () => coin.remove();
+  }
 }

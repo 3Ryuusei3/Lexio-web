@@ -18,6 +18,7 @@ import {
   setElitePath,
   setPlanDone,
   startNextFloor,
+  nextOpensIntro,
 } from "../../modes/babel/controller";
 import BabelPlanPanel, { BabelOraclePanel, BabelPlanSummary } from "./BabelPlanPanel";
 import { tryClimb, useClimbArmed } from "../../modes/babel/climbConfirm";
@@ -96,8 +97,9 @@ export default function BabelNextFloor() {
 
   const start = (force = false) => {
     if (!settled || mustPick || mustPlan) return;
-    // This tap opens the keyboard for the floor (phones)
-    primeMobileKeyboard();
+    // This tap opens the keyboard for the floor (phones); not when the
+    // boss's or the elite's explanation comes first (it popped up over it)
+    if (!nextOpensIntro()) primeMobileKeyboard();
     if (multi) sendBabelAction({ type: "continue", force });
     else startNextFloor();
   };
@@ -141,6 +143,8 @@ export default function BabelNextFloor() {
             {bossOptions ? t("babel.plan.oracle") : t("babel.plan.screen", { floor: next })}
           </h1>
           <BabelScroll>
+            {/* The tower, as on every antesala */}
+            <BabelTower floor={floor} passed noShop={effects.noShop} className="babel-box-tower" />
             {/* Oráculo first, on its own; then the strategy cards */}
             {bossOptions ? (
               <BabelOraclePanel mine={mine} />

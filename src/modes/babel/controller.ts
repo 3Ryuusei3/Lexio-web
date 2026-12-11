@@ -670,6 +670,15 @@ export const startNextFloor = () => {
   goToFloor(next);
 };
 
+/** The next tap on «empezar» opens the boss's / elite's screen first (not
+ *  the floor: no keyboard yet) */
+export const nextOpensIntro = () => {
+  const run = useBabelStore.getState();
+  const next = run.floor + 1;
+  const elite = ELITE_FLOORS.includes(next) && !run.skipNext && run.eliteNext === true;
+  return (next >= BOSS_FLOOR || elite) && !run.floorIntro;
+};
+
 /** Crossroads (antesala): the normal floor or its elite version */
 export const setElitePath = (elite: boolean) => {
   const run = useBabelStore.getState();
@@ -1103,18 +1112,20 @@ export const roomVoters = () => {
 export const continueAfterScore = () => {
   const run = useBabelStore.getState();
   if (run.phase !== "score") return;
-  // After the event's extra floor: no summary nor card, the next floor
-  if (run.bonusFloor) {
-    run.patch({ bonusFloor: false });
-    openNext();
-    return;
-  }
+  // (the event's extra floor too: its summary like any other floor)
   run.patch({ phase: "summary" });
 };
 
 export const continueAfterSummary = () => {
   const after = useBabelStore.getState();
   if (after.phase !== "summary") return;
+  // After the event's extra floor: no card, straight to the next floor's
+  // antesala
+  if (after.bonusFloor) {
+    after.patch({ bonusFloor: false, picked: null });
+    openNext();
+    return;
+  }
   after.patch({ picked: null });
   openChoice();
 };

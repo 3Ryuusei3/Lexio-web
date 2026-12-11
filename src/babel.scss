@@ -1152,6 +1152,11 @@ button.game-hud__card.babel-level {
   font-size: 0.875rem;
   top: -0.875rem;
 }
+// Phones: the boss's / elite's ribbon on the edge, the challenges' chips
+// below it (they were under it)
+.mobile .game__container:has(> .babel-boss-ribbon):has(.game__header) {
+  padding-top: 2.125rem;
+}
 
 // "Tus cartas" window during a floor
 .babel-cards-modal {
@@ -1205,8 +1210,15 @@ button.game-hud__card.babel-level {
     width: auto;
     min-height: 14rem;
   }
+  // Bought: it stays on the shelf, dimmed (no drop-in again: it remounts
+  // as a plain card and the delayed drop hid it for a second)
   .babel-card.is-sold {
     opacity: 0.6;
+    animation: none;
+  }
+  // …and the moment it is bought: a bounce as the coins land
+  .babel-card.is-sold.is-stamped {
+    animation: babel-bought 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) 0.5s backwards;
   }
   &__head {
     display: flex;
@@ -3094,6 +3106,39 @@ html .babel-shop .babel-card {
   &.is-sold {
     background: var(--clr-still);
   }
+  // «Comprado» lands like a stamp once the coins arrive
+  &.is-sold.is-stamped {
+    animation: babel-stamp 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) 0.6s backwards;
+  }
+}
+@keyframes babel-bought {
+  0% {
+    opacity: 1;
+    scale: 1;
+  }
+  40% {
+    opacity: 1;
+    scale: 1.07;
+    rotate: -2deg;
+  }
+}
+@keyframes babel-stamp {
+  from {
+    opacity: 0;
+    scale: 2.4;
+    rotate: -14deg;
+  }
+}
+// The coins on their way (fixed over everything, from the purse)
+.babel-coin.babel-flycoin {
+  position: fixed;
+  z-index: 60;
+  width: 1.75rem;
+  height: 1.75rem;
+  font-size: 0.9375rem;
+  border: var(--ink-w) solid var(--clr-ink);
+  border-radius: 50%;
+  pointer-events: none;
 }
 .mobile .babel-shop__tag {
   right: -0.5rem;
@@ -5217,6 +5262,12 @@ html[data-babel-dir="back"] {
     }
   }
 }
+// A window still open as the shop comes in (the card just picked, …): the
+// awning and the cards wait for it to close
+body:has(.modal.open) .babel-screen--shop :is(.babel-shop-cover, .babel-card),
+body:has(.modal.open) .babel-screen--event :is(.babel-event-cover, .babel-event-cover *, .babel-card) {
+  animation-play-state: paused;
+}
 @keyframes babel-shop-drop {
   from {
     opacity: 0;
@@ -5834,6 +5885,23 @@ html.mobile .babel-floor-intro {
 }
 html:not(.mobile) .babel-plan-screen {
   margin-block: auto;
+
+  // Two full-width rows: the next floor's numbers in one line of four, then
+  // the strategy cards
+  align-items: stretch;
+  > .babel-next-panel {
+    width: 100%;
+    max-width: none;
+  }
+  .babel-next-panel__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: 100%;
+  }
+  // (a whole row for the card: bigger options)
+  .babel-plan__option:not(.babel-plan__forge) {
+    padding: 0.625rem 1.5rem;
+    font-size: 1.125rem;
+  }
 }
 .babel-next-strip {
   display: flex;
@@ -5922,6 +5990,17 @@ html:not(.mobile) .babel-plan-screen {
 html.mobile .babel-plan-screen {
   gap: 0.75rem;
   margin-top: 0.5rem;
+
+  // The next floor's numbers: the whole width, in a 2×2
+  > .babel-next-panel {
+    align-self: stretch;
+    width: 100%;
+    max-width: none;
+  }
+  .babel-next-panel__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
 }
 html.mobile .babel-next-strip {
   gap: 0.25rem 0.875rem;
@@ -5960,9 +6039,14 @@ html.mobile .babel-plan__grid {
   .babel-plan__hint {
     display: none;
   }
+  // The options share the row in equal parts (their names wrap): they no
+  // longer run out of the panel
   .babel-plan__options {
-    flex-wrap: nowrap;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
     gap: 0.375rem;
+    width: 100%;
   }
   // (Cartógrafo's two boards do not fit side by side)
   .babel-plan__options:has(.babel-plan__map) {
@@ -5970,9 +6054,12 @@ html.mobile .babel-plan__grid {
     align-items: center;
   }
   .babel-plan__option:not(.babel-plan__forge) {
-    padding: 0.5rem 0.625rem;
-    font-size: 0.9375rem;
-    white-space: nowrap;
+    min-width: 0;
+    padding: 0.5rem 0.25rem;
+    font-size: 0.8125rem;
+    line-height: 1.15;
+    white-space: normal;
+    text-align: center;
   }
   .babel-plan__forge {
     width: 3.25rem;

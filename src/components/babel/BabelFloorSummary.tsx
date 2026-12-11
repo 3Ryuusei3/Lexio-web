@@ -42,6 +42,8 @@ export default function BabelFloorSummary({
   const allCards = useBabelStore((s) => s.cards);
   const result = useBabelStore((s) => s.results[s.results.length - 1]);
   const multi = useBabelStore((s) => s.multi);
+  // After the event's extra floor no card: on to the next floor
+  const bonus = useBabelStore((s) => s.bonusFloor);
   const { lastLevelWords } = useGameStore();
   const captainName = useCaptainName();
   // Room: the captain (or the host) moves everyone on
@@ -62,7 +64,7 @@ export default function BabelFloorSummary({
       }
       autoFocus
     >
-      {t("babel.ante.toChoice")} ›
+      {bonus ? t("babel.ante.startShort", { floor: floor + 1 }) : t("babel.ante.toChoice")} ›
     </button>
   ) : (
     <button type="button" className="btn btn--babel" disabled>

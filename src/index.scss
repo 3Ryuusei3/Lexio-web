@@ -10131,6 +10131,12 @@ html:not(.mobile) .user-section__body {
 .mobile .player-row {
   min-height: 2.25rem;
 }
+// The row's buttons (hacer capitán, ✕) and tags: flat, no shadow under
+.player-row .btn,
+.player-row .captain-badge,
+.player-row button {
+  box-shadow: none !important;
+}
 .mobile .captain-badge,
 .mobile .captain-make {
   font-size: 0.625rem;

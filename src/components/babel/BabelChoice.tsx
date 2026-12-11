@@ -39,7 +39,13 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
   // Comodín: two cards from this choice (the second one comes after)
   const wildcardPending = useBabelStore((s) => s.wildcardPending);
   const secondPick = useBabelStore((s) => s.picked !== null);
-  const [selected, setSelected] = useState<string | null>(null);
+  // The card tapped, for this very choice: a new choice (another floor, the
+  // second pick of Comodín, back from Forja) starts with none (the button
+  // said «ELEGIR FORJA» from the choice before)
+  const choiceKey = `${(choice ?? []).join()}|${secondPick}|${result?.floor ?? ""}`;
+  const [sel, setSel] = useState<{ key: string; id: string } | null>(null);
+  const selected = sel?.key === choiceKey ? sel.id : null;
+  const setSelected = (id: string | null) => setSel(id ? { key: choiceKey, id } : null);
   // Tijeras waiting and a pact chosen: its window asks first
   const [scissorsFor, setScissorsFor] = useState<string | null>(null);
   useBabelSound(levelPassedSound);
