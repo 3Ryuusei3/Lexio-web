@@ -5585,7 +5585,7 @@ html.mobile .boss-info .modal__close {
   margin: 0 auto;
 }
 html.mobile .babel-floor-intro {
-  width: auto;
+  width: 100%;
   max-height: none;
   overflow: visible;
   padding: 0.5rem 0;
@@ -5815,11 +5815,31 @@ html.mobile .babel-floor-intro {
     cursor: default;
     opacity: 0.75;
   }
+  // Chosen: its colour and a cream ring inside (same size as the others:
+  // the ring outside made it bigger and broke the row)
   &.is-chosen {
     background: var(--babel-strat);
-    translate: 0 0.1875rem;
-    box-shadow: 0 0 0 0.1875rem var(--clr-cream);
+    box-shadow:
+      inset 0 0 0 0.1875rem var(--clr-cream),
+      0 0.1875rem 0 var(--clr-ink);
     opacity: 1;
+  }
+}
+// Phones, wherever the card shows: the options in equal parts of the row
+.mobile .babel-plan__options:not(:has(.babel-plan__map)):not(:has(.babel-plan__forge)) {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0.375rem;
+  width: 100%;
+
+  .babel-plan__option {
+    min-width: 0;
+    padding: 0.5rem 0.25rem;
+    font-size: 0.8125rem;
+    line-height: 1.15;
+    white-space: normal;
+    text-align: center;
   }
 }
 .babel-plan__empty,
@@ -6145,4 +6165,249 @@ html.mobile .babel-plan__grid {
     font-size: 0.9rem !important;
     color: var(--babel-strat) !important;
   }
+}
+
+// An elite's name: smaller than a boss's (it is a lesser fight)
+html h2.boss-info__name.boss-info__name--elite {
+  font-size: 2rem;
+}
+html.mobile h2.boss-info__name.boss-info__name--elite {
+  font-size: 1.5rem;
+}
+
+// Boss faces (the run's boss; its elites wear it with smaller horns)
+.boss-icon {
+  display: block;
+  overflow: visible;
+  flex: 0 0 auto;
+}
+// Tower: the face on the elite lanes and on floor 10
+.babel-tower__face {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+.babel-tower__lane .babel-tower__face {
+  width: 0.9375rem;
+  height: 0.9375rem;
+  margin-block: -0.125rem;
+}
+html:not(.mobile) .babel-tower__lane .babel-tower__face {
+  width: 0.875rem;
+  height: 0.875rem;
+  margin-block: -0.25rem;
+}
+html:not(.mobile) .babel-tower__floor > .babel-tower__face {
+  width: 1.375rem;
+  height: 1.375rem;
+  margin-block: -0.25rem;
+}
+.babel-tower__lane.is-off .babel-tower__face {
+  opacity: 0.45;
+}
+// The face framed (intros and the crossroads): a rounded square, its
+// level under it; elites yellow, the boss pink
+.boss-tile {
+  --tile: 6rem;
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: var(--tile);
+  height: var(--tile);
+  margin-bottom: 0.625rem;
+  background: var(--clr-dark);
+  border: calc(var(--tile) * 0.045) solid var(--clr-accent-primary);
+  border-radius: calc(var(--tile) * 0.22);
+  box-shadow: 0 0.3125rem 0 var(--clr-ink);
+
+  .boss-icon {
+    width: 72%;
+    height: 72%;
+  }
+  &--2 {
+    border-color: var(--clr-lose);
+  }
+  &__tag {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    translate: -50% 55%;
+    padding: 0 0.625rem;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: max(0.8125rem, calc(var(--tile) * 0.15));
+    line-height: 1.35;
+    white-space: nowrap;
+    color: var(--clr-ink);
+    background: var(--clr-accent-primary);
+    border: 0.1875rem solid var(--clr-ink);
+    border-radius: 999px;
+  }
+  &--2 &__tag {
+    color: var(--clr-cream);
+    background: var(--clr-lose);
+  }
+}
+.boss-info__tile {
+  --tile: 7.5rem;
+}
+html.mobile .boss-info__tile {
+  --tile: 6rem;
+}
+
+// Crossroads cards: an emblem over each name (the floor's number, or the
+// elite's face with its I / II), both the same size so the cards match
+.babel-path__emblem {
+  display: grid;
+  place-items: center;
+  min-height: 4.25rem;
+  margin-bottom: 0.25rem;
+
+  .boss-tile {
+    --tile: 3.75rem;
+  }
+}
+.babel-path__emblem .babel-path__star {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+.babel-path__num {
+  display: grid;
+  place-items: center;
+  width: 3.75rem;
+  height: 3.75rem;
+  margin-bottom: 0.625rem;
+  font-size: 2rem;
+  color: var(--clr-ink);
+  background: var(--clr-babel);
+  border: var(--ink-w) solid var(--clr-ink);
+  border-radius: 0.875rem;
+  box-shadow: 0 0.3125rem 0 var(--clr-ink);
+}
+// (both rewards a full-width band: the normal one no longer a small pill
+// with a hole under it)
+.babel-path__reward {
+  justify-self: stretch;
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+}
+.mobile .babel-path__emblem {
+  min-height: 3.25rem;
+
+  .boss-tile {
+    --tile: 2.75rem;
+    margin-bottom: 0.5rem;
+  }
+}
+.mobile .babel-path__num {
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-bottom: 0.5rem;
+  font-size: 1.5rem;
+}
+html.mobile .babel-path-screen {
+  // Phones: the two paths one over the other, each a row (its emblem on
+  // the left; name, numbers and reward beside it)
+  .babel-paths {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    row-gap: 1rem;
+  }
+  .babel-path {
+    grid-row: auto;
+    grid-template-rows: none;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 0.75rem;
+    row-gap: 0.5rem;
+    align-items: center;
+    padding: 0.875rem 0.875rem 0.875rem 0.75rem;
+    text-align: left;
+  }
+  .babel-path__head {
+    display: contents;
+  }
+  .babel-path__emblem {
+    grid-row: 1 / span 2;
+    margin: 0;
+    .boss-tile {
+      --tile: 4rem;
+    }
+  }
+  .babel-path__num {
+    width: 4rem;
+    height: 4rem;
+    font-size: 2rem;
+  }
+  .babel-path__name {
+    grid-column: 2;
+    font-size: 1.5rem;
+  }
+  .babel-path__desc {
+    grid-column: 2;
+    margin-top: -0.375rem;
+    font-size: 0.6875rem;
+  }
+  .babel-path__grid {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .babel-path__cell dd {
+    font-size: 1.25rem;
+  }
+  .babel-path__reward {
+    grid-column: 1 / -1;
+    font-size: 0.75rem;
+  }
+}
+
+// The crossroads' own screen: the tower and the two paths, roomier
+.babel-path-screen {
+  width: 100%;
+  max-width: 56rem;
+  margin-inline: auto;
+}
+html:not(.mobile) .babel-path-screen {
+  .babel-path {
+    padding: 1.5rem 1.25rem 1.25rem;
+  }
+  .babel-path__emblem {
+    min-height: 6rem;
+    .boss-tile {
+      --tile: 5.25rem;
+    }
+  }
+  .babel-path__num {
+    width: 5.25rem;
+    height: 5.25rem;
+    font-size: 2.75rem;
+  }
+  .babel-path__name {
+    font-size: 2.25rem;
+  }
+  .babel-path__desc {
+    font-size: 0.9375rem;
+  }
+  .babel-path__reward {
+    padding: 0.5rem 0.75rem;
+    font-size: 1rem;
+  }
+}
+html.mobile .babel-path-screen {
+  margin-top: 0.75rem;
+}
+// (the power / phase boxes always take the whole width, however short
+// their text)
+.boss-info {
+  width: 100%;
+}
+.boss-info__phases {
+  align-self: stretch;
+}
+
+// Crossroads cells: label and number centred (phones read them as a row)
+.babel-path-screen .babel-path__cell {
+  text-align: center;
+  justify-items: center;
+  align-items: center;
 }

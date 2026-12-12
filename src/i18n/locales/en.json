@@ -599,27 +599,27 @@
       "title": "FINAL BOSS",
       "silencer": {
         "name": "THE SILENCER",
-        "desc": "ONLY ONE WORD EVERY FEW SECONDS"
+        "desc": "ONE WORD EVERY FEW SECONDS"
       },
       "blackout": {
         "name": "THE BLACKOUT",
-        "desc": "EVERY FEW SECONDS ALL LETTERS GO DARK"
+        "desc": "TURNS THE LETTERS OFF"
       },
       "whirl": {
         "name": "THE WHIRL",
-        "desc": "LETTERS NEVER STOP SHUFFLING"
+        "desc": "SHUFFLES THE LETTERS NONSTOP"
       },
       "thief": {
         "name": "THE THIEF",
-        "desc": "TAKES TILES OFF THE BOARD FOR A FEW SECONDS (THEIR LETTERS STILL COUNT)"
+        "desc": "STEALS TILES FOR A WHILE"
       },
       "fog": {
         "name": "THE FOG",
-        "desc": "YOU DON'T SEE HOW LONG EACH WORD IS"
+        "desc": "HIDES HOW LONG WORDS ARE"
       },
       "echo": {
         "name": "THE ECHO",
-        "desc": "WRONG OR REPEATED WORDS HEAL IT"
+        "desc": "MISSES HEAL IT"
       }
     },
     "summary": {
@@ -1416,18 +1416,18 @@
     },
     "bossInfo": {
       "what": "WHAT DOES IT DO?",
-      "how": "BRING ITS LIFE DOWN TO ZERO BEFORE TIME RUNS OUT: EVERY WORD TAKES AWAY ITS POINTS. IT HAS AS MUCH LIFE AS {{life}} % OF THE BOARD'S POINTS. AT 66 % AND 33 % IT GETS ANGRY AND CHANGES PHASE.",
+      "how": "BRING ITS LIFE TO ZERO WITH YOUR WORDS. AT 66 % AND 33 % IT GETS ANGRY",
       "life": "LIFE",
       "now": "NOW",
       "ok": "GOT IT",
       "rules": {
-        "cooldown": "YOU CAN ONLY SEND ONE WORD EVERY {{s}} S",
-        "blackout": "EVERY {{s}} S ALL LETTERS GO DARK FOR {{d}} S",
-        "shuffle": "THE LETTERS SHUFFLE EVERY {{s}} S",
-        "thief_one": "EVERY {{s}} S IT TAKES {{count}} TILE FOR {{d}} S",
-        "thief_other": "EVERY {{s}} S IT TAKES {{count}} TILES FOR {{d}} S",
-        "fog": "YOU DON'T SEE HOW MANY LETTERS EACH WORD HAS",
-        "heal": "EVERY WORD YOU MISS OR REPEAT HEALS IT {{p}} %"
+        "cooldown": "1 WORD EVERY {{s}} S",
+        "blackout": "LETTERS DARK {{d}} S EVERY {{s}} S",
+        "shuffle": "SHUFFLES EVERY {{s}} S",
+        "thief_one": "STEALS {{count}} TILE {{d}} S EVERY {{s}} S",
+        "thief_other": "STEALS {{count}} TILES {{d}} S EVERY {{s}} S",
+        "fog": "WORD LENGTHS HIDDEN",
+        "heal": "MISSES AND REPEATS HEAL IT {{p}} %"
       }
     },
     "climbAgain": "SURE? AGAIN",
@@ -1461,7 +1461,8 @@
       "pickFirst": "CHOOSE A PATH",
       "eliteTag": "ELITE FLOOR",
       "hint": "TAP A PATH TO GO UP THAT WAY",
-      "voteHint": "VOTE FOR THE PATH YOU'D TAKE: THE CAPTAIN SEES YOUR VOTES AND DECIDES"
+      "voteHint": "VOTE FOR THE PATH YOU'D TAKE: THE CAPTAIN SEES YOUR VOTES AND DECIDES",
+      "screen": "FLOOR {{floor}} · CHOOSE A PATH"
     },
     "bonus": {
       "title": "BONUS",
@@ -1486,28 +1487,28 @@
       },
       "powers": {
         "silencer": {
-          "p1": "AFTER EACH WORD, 1 S WITHOUT SENDING ANOTHER",
-          "p2": "AFTER EACH WORD, 2 S WITHOUT SENDING ANOTHER"
+          "p1": "1 S WAIT AFTER EACH WORD",
+          "p2": "2 S WAIT AFTER EACH WORD"
         },
         "blackout": {
-          "p1": "EVERY 10 S, 2 TILES GO DARK FOR 2 S",
-          "p2": "EVERY 9 S, HALF THE TILES GO DARK FOR 2 S"
+          "p1": "2 TILES GO DARK EVERY 10 S",
+          "p2": "HALF THE BOARD GOES DARK EVERY 9 S"
         },
         "whirl": {
-          "p1": "THE LETTERS SHUFFLE EVERY 6 S",
-          "p2": "THE LETTERS SHUFFLE EVERY 4 S"
+          "p1": "SHUFFLES EVERY 6 S",
+          "p2": "SHUFFLES EVERY 4 S"
         },
         "thief": {
-          "p1": "EVERY 12 S IT TAKES A TILE FOR 3 S (ITS LETTER STILL COUNTS)",
-          "p2": "EVERY 10 S IT TAKES A TILE FOR 4 S (ITS LETTER STILL COUNTS)"
+          "p1": "STEALS 1 TILE EVERY 12 S",
+          "p2": "STEALS 1 TILE EVERY 10 S"
         },
         "fog": {
-          "p1": "THE COLUMN OF THE LONGEST WORDS DOESN'T SHOW HOW MANY LETTERS THEY HAVE",
-          "p2": "THE LAST TWO COLUMNS DON'T SHOW HOW MANY LETTERS THEIR WORDS HAVE"
+          "p1": "HIDES THE LAST COLUMN'S LENGTHS",
+          "p2": "HIDES THE LAST 2 COLUMNS' LENGTHS"
         },
         "echo": {
-          "p1": "EACH WORD YOU GET WRONG OR REPEAT RAISES THE GOAL 0.5 %",
-          "p2": "EACH WORD YOU GET WRONG OR REPEAT RAISES THE GOAL 1 %"
+          "p1": "EACH MISS RAISES THE GOAL 0.5 %",
+          "p2": "EACH MISS RAISES THE GOAL 1 %"
         }
       },
       "short": {

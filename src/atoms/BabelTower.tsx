@@ -2,6 +2,7 @@ import { Fragment } from "react";
 import { useTranslation } from "react-i18next";
 
 import useBabelStore from "../store/useBabelStore";
+import BossIcon from "./BossIcon";
 
 import {
   BOSS_FLOOR,
@@ -9,6 +10,7 @@ import {
   EVENT_AFTER_FLOORS,
   FLOORS,
   SHOP_AFTER_FLOORS,
+  eliteTier,
 } from "../modes/babel/floors";
 
 interface Props {
@@ -41,6 +43,8 @@ export default function BabelTower({
   const results = useBabelStore((s) => s.results);
   const eliteNow = useBabelStore((s) => s.elite);
   const eliteNext = useBabelStore((s) => s.eliteNext);
+  // The run's boss: its face on floor 10 and, smaller, on its elites
+  const bossId = useBabelStore((s) => s.bossId);
   return (
     <div
       className={`babel-tower ${className}`}
@@ -85,7 +89,15 @@ export default function BabelTower({
                 .filter(Boolean)
                 .join(" ")}
             >
-              {isElite ? <EliteIcon /> : f}
+              {isElite ? (
+                bossId ? (
+                  <BossIcon bossId={bossId} level={eliteTier(f)} className="babel-tower__face" />
+                ) : (
+                  <EliteIcon />
+                )
+              ) : (
+                f
+              )}
             </span>
           );
         };
@@ -121,7 +133,15 @@ export default function BabelTower({
               </span>
             ) : (
               <span className={cls}>
-                {f === BOSS_FLOOR ? <CrownIcon /> : f}
+                {f === BOSS_FLOOR ? (
+                  bossId ? (
+                    <BossIcon bossId={bossId} level={2} className="babel-tower__face" />
+                  ) : (
+                    <CrownIcon />
+                  )
+                ) : (
+                  f
+                )}
                 {next && <span className="babel-tower__next" aria-hidden="true">▼</span>}
               </span>
             )}

@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
 import closeIcon from "../assets/close.svg";
+import { BossTile } from "./BossIcon";
 import { BOSS_BY_ID, BOSS_LIFE_SHARE, type BossId, type BossRules } from "../modes/babel/bosses";
 
 /** Seconds, with the language's decimal comma / point */
@@ -48,6 +49,7 @@ export function BossInfoContent({ bossId, phase }: { bossId: BossId | string; ph
   const ranges = ["100–66 %", "66–33 %", "33–0 %"];
   return (
     <>
+      <BossTile bossId={boss.id} level={2} className="boss-info__tile" />
       <span className="boss-info__kicker">{t("babel.bosses.title")}</span>
       <h2 className="boss-info__name">{t(`babel.bosses.${boss.id}.name`)}</h2>
       <p className="boss-info__desc">{t(`babel.bosses.${boss.id}.desc`)}</p>
@@ -169,10 +171,11 @@ export function EliteInfoContent({ bossId, tier }: { bossId: BossId | string; ti
   if (!boss) return null;
   return (
     <>
+      <BossTile bossId={boss.id} level={tier} className="boss-info__tile" />
       <span className="boss-info__kicker">{t("babel.elite.kicker")}</span>
-      <h2 className="boss-info__name">{t(`babel.elite.names.${boss.id}`)}</h2>
-      {/* As the boss's phases: its power, what winning gives and the boss
-          it comes from */}
+      <h2 className="boss-info__name boss-info__name--elite">{t(`babel.elite.names.${boss.id}`)}</h2>
+      {/* Only what it does on this floor (the reward and the boss it comes
+          from were too much to read before starting) */}
       <ol className="boss-info__phases">
         <li className="boss-info__phase boss-info__phase--1">
           <span className="boss-info__num" aria-hidden="true">
@@ -184,34 +187,6 @@ export function EliteInfoContent({ bossId, tier }: { bossId: BossId | string; ti
             </span>
             <ul>
               <li>{t(`babel.elite.powers.${boss.id}.p${tier + 1}`)}</li>
-            </ul>
-          </div>
-        </li>
-        <li className="boss-info__phase boss-info__phase--2">
-          <span className="boss-info__num" aria-hidden="true">
-            +
-          </span>
-          <div className="boss-info__phase-body">
-            <span className="boss-info__phase-head">
-              <strong>{t("babel.elite.rewardHead")}</strong>
-            </span>
-            <ul>
-              <li>{t("babel.elite.rewardPoints")}</li>
-              <li>{t("babel.elite.rewardRelic")}</li>
-            </ul>
-          </div>
-        </li>
-        <li className="boss-info__phase boss-info__phase--3">
-          <span className="boss-info__num" aria-hidden="true">
-            10
-          </span>
-          <div className="boss-info__phase-body">
-            <span className="boss-info__phase-head">
-              <strong>{t(`babel.bosses.${boss.id}.name`)}</strong>
-            </span>
-            <ul>
-              <li>{t(`babel.bosses.${boss.id}.desc`)}</li>
-              <li>{t("babel.elite.bossLater")}</li>
             </ul>
           </div>
         </li>

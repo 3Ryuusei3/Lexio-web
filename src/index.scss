@@ -1658,6 +1658,11 @@ main {
   padding: 3rem 0.75rem 1.5rem;
   background-color: rgba(28, 12, 47, 0.78);
   z-index: 10000;
+  // A window taller than the screen scrolls (it was cut off: phones with
+  // the opaque status bar have less room)
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 
   &.open {
     display: flex;
@@ -4870,6 +4875,12 @@ html:not(.mobile) .home__container--user .clan-picker--emblems {
   input[type="password"] {
     letter-spacing: 0.15em;
   }
+  // The password as typed: lower and upper case show (the rest of the
+  // game writes in capitals; here the case matters)
+  #access-password,
+  #access-password::placeholder {
+    text-transform: none;
+  }
 
   .access-modal__status {
     justify-content: flex-start;
@@ -5107,6 +5118,11 @@ html:not(.mobile) .home__container--user .clan-picker--emblems {
 .mobile .modal {
   align-items: flex-start;
   padding-top: calc(2.5rem + env(safe-area-inset-top, 0px));
+  padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+}
+// (desktop: centred while it fits, from the top once it doesn't)
+html:not(.mobile) .modal.open > .modal__content {
+  margin-block: auto;
 }
 
 // Mobile, "Cómo jugar" modal: the game's top-letter examples keep a fixed
@@ -13798,4 +13814,19 @@ html:not(.mobile) .room-create-line > * {
   to {
     translate: 120% 0;
   }
+}
+
+// iOS 26+ (installed app): no black-translucent status bar any more, so
+// the page starts below it and out of the system's blur (Apple's advice).
+// iOS paints that opaque bar from a real fixed element on the top edge
+// (not pseudo-elements): this 1px line, in the page's purple
+#status-bar-fill {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: max(env(safe-area-inset-top, 0px), 1px);
+  z-index: 10000;
+  pointer-events: none;
+  background-color: #420072;
 }

@@ -65,10 +65,16 @@ export default function BabelNextFloor() {
   useBabelStore((s) => s.plan);
   const bossOptions = useBabelStore((s) => s.bossOptions);
   const mustPlan = missingPlans().length > 0 || !!bossOptions;
+  // Taking a path climbs at once (no antesala in between: going back
+  // shows it, if needed)
   const pickPath = (elite: boolean) => {
     if (!mine) return;
     if (multi) sendBabelAction({ type: "path", elite });
     else setElitePath(elite);
+    if (!settled || mustPlan) return;
+    if (!nextOpensIntro()) primeMobileKeyboard();
+    if (multi) sendBabelAction({ type: "continue", force: false });
+    else startNextFloor();
   };
   // Room: everyone else votes a path; the captain sees the votes and picks
   const pathVotes = useBabelStore((s) => s.pathVotes);
@@ -278,6 +284,61 @@ export default function BabelNextFloor() {
     </button>
   );
 
+  const forkPanel = (
+    <BabelForkPanel
+      floor={next}
+      elite={eliteNext}
+      onPick={pickPath}
+      disabled={!mine}
+      votes={forkVotes}
+      myVote={myId !== null ? (pathVotes[String(myId)] ?? null) : null}
+      onVote={
+        multi && !mine ? (elite) => sendBabelAction({ type: "pathVote", elite }) : undefined
+      }
+    />
+  );
+
+  // Crossroads, no path yet: a screen of its own, the two ways up and the
+  // tower (the cards wait for the antesala, once a path is taken)
+  if (mustPick) {
+    return (
+      <>
+        <div className="game__container babel-screen babel-screen--v4 babel-screen--path">
+          <BabelPanelActions />
+          <BabelTopPurse />
+          <h1 className="screen-ribbon screen-ribbon--babel">
+            {t("babel.path.screen", { floor: next })}
+          </h1>
+          <BabelScroll>
+            <BabelTower
+              floor={floor}
+              passed
+              noShop={effects.noShop}
+              className="babel-box-tower"
+            />
+            <div className="babel-path-screen">{forkPanel}</div>
+            {!isMobile && (
+              <div className="babel-v4-actions">
+                <BabelNavArrows>
+                  {multi && <BabelPlayersButton />}
+                  {action}
+                </BabelNavArrows>
+              </div>
+            )}
+          </BabelScroll>
+        </div>
+        {isMobile && (
+          <div className="screen-actions">
+            <BabelNavArrows>
+              {multi && <BabelPlayersButton />}
+              {action}
+            </BabelNavArrows>
+          </div>
+        )}
+      </>
+    );
+  }
+
   return (
     <>
       <div className="game__container babel-screen babel-screen--v4 babel-screen--next">
@@ -301,20 +362,8 @@ export default function BabelNextFloor() {
           <div className={`babel-v4-panels babel-ante-panels ${fork ? "is-fork" : ""}`}>
             <div className="babel-ante-next">
               {fork ? (
-                // Crossroads: the two ways up are the screen
-                <BabelForkPanel
-                  floor={next}
-                  elite={eliteNext}
-                  onPick={pickPath}
-                  disabled={!mine}
-                  votes={forkVotes}
-                  myVote={myId !== null ? (pathVotes[String(myId)] ?? null) : null}
-                  onVote={
-                    multi && !mine
-                      ? (elite) => sendBabelAction({ type: "pathVote", elite })
-                      : undefined
-                  }
-                />
+                // Crossroads (path taken): still there, to change it
+                forkPanel
               ) : (
                 <BabelNextPanel floor={next} />
               )}

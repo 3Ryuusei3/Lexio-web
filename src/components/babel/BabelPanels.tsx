@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import BabelPanel from "../../atoms/BabelPanel";
 import { BossInfoButton, EliteInfoButton } from "../../atoms/BabelBossInfo";
 import StatBox from "../../atoms/StatBox";
+import { BossTile } from "../../atoms/BossIcon";
 import { formatMultiplier } from "../../atoms/BabelCard";
 import {
   floorClimbPoints,
@@ -472,12 +473,22 @@ export function BabelForkPanel({
         onClick={() => (onVote ? onVote(voted ? null : isElite) : onPick(isElite))}
       >
         <span className="babel-path__head">
-          <span className="babel-path__name">
-            {isElite && (
-              <svg className="babel-path__star" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 2.5l2.6 6.2 6.7.6-5.1 4.4 1.6 6.6L12 16.8l-5.8 3.5 1.6-6.6-5.1-4.4 6.7-.6z" />
-              </svg>
+          {/* Its emblem: the boss's minion (its face, smaller horns) or the
+              plain floor */}
+          <span className="babel-path__emblem" aria-hidden="true">
+            {isElite ? (
+              bossId ? (
+                <BossTile bossId={bossId} level={eliteTier(floor)} />
+              ) : (
+                <svg className="babel-path__star" viewBox="0 0 24 24">
+                  <path d="M12 2.5l2.6 6.2 6.7.6-5.1 4.4 1.6 6.6L12 16.8l-5.8 3.5 1.6-6.6-5.1-4.4 6.7-.6z" />
+                </svg>
+              )
+            ) : (
+              <span className="babel-path__num">{floor}</span>
             )}
+          </span>
+          <span className="babel-path__name">
             {t(isElite ? "babel.path.elite" : "babel.path.normal")}
           </span>
           <span className="babel-path__desc">

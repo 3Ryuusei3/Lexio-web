@@ -6,7 +6,6 @@
     <meta name="theme-color" content="#420072" />
     <meta name="description" content="Juego de anagramas en español: encuentra todas las palabras antes de que acabe el tiempo." />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="LEXIO" />
     <!-- The game's server: the connection opens while the app loads -->
     <link rel="preconnect" href="%VITE_SUPABASE_URL%" crossorigin />
@@ -25,6 +24,7 @@
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
+    <div id="status-bar-fill" aria-hidden="true"></div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
     <script>

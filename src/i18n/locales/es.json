@@ -584,27 +584,27 @@
       "title": "JEFE FINAL",
       "silencer": {
         "name": "EL SILENCIADOR",
-        "desc": "SOLO PUEDES ENVIAR UNA PALABRA CADA POCOS SEGUNDOS"
+        "desc": "UNA PALABRA CADA POCOS SEGUNDOS"
       },
       "blackout": {
         "name": "EL APAGÓN",
-        "desc": "CADA POCOS SEGUNDOS TODAS LAS LETRAS SE APAGAN"
+        "desc": "APAGA LAS LETRAS"
       },
       "whirl": {
         "name": "EL REMOLINO",
-        "desc": "LAS LETRAS NO PARAN DE BARAJARSE"
+        "desc": "BARAJA LAS LETRAS SIN PARAR"
       },
       "thief": {
         "name": "EL LADRÓN",
-        "desc": "SE LLEVA FICHAS DEL TABLERO UNOS SEGUNDOS (SUS LETRAS SIGUEN VALIENDO)"
+        "desc": "ROBA FICHAS UN RATO"
       },
       "fog": {
         "name": "LA NIEBLA",
-        "desc": "NO VES CUÁNTAS LETRAS TIENE CADA PALABRA"
+        "desc": "ESCONDE EL LARGO DE LAS PALABRAS"
       },
       "echo": {
         "name": "EL ECO",
-        "desc": "LAS PALABRAS QUE FALLES O REPITAS LE CURAN"
+        "desc": "LOS FALLOS LE CURAN"
       }
     },
     "summary": {
@@ -1401,18 +1401,18 @@
     },
     "bossInfo": {
       "what": "¿QUÉ HACE?",
-      "how": "BÁJALE LA VIDA A CERO ANTES DE QUE ACABE EL TIEMPO: CADA PALABRA LE QUITA SUS PUNTOS. TIENE TANTA VIDA COMO EL {{life}} % DE LOS PUNTOS DEL TABLERO. AL 66 % Y AL 33 % SE ENFADA Y CAMBIA DE FASE.",
+      "how": "BÁJALE LA VIDA A CERO CON TUS PALABRAS. AL 66 % Y AL 33 % SE ENFADA",
       "life": "VIDA",
       "now": "AHORA",
       "ok": "ENTENDIDO",
       "rules": {
-        "cooldown": "SOLO PUEDES ENVIAR UNA PALABRA CADA {{s}} S",
-        "blackout": "CADA {{s}} S SE APAGAN TODAS LAS LETRAS DURANTE {{d}} S",
-        "shuffle": "LAS LETRAS SE BARAJAN CADA {{s}} S",
-        "thief_one": "CADA {{s}} S SE LLEVA {{count}} FICHA DURANTE {{d}} S",
-        "thief_other": "CADA {{s}} S SE LLEVA {{count}} FICHAS DURANTE {{d}} S",
-        "fog": "NO VES CUÁNTAS LETRAS TIENE CADA PALABRA",
-        "heal": "CADA PALABRA QUE FALLES O REPITAS LE CURA UN {{p}} %"
+        "cooldown": "1 PALABRA CADA {{s}} S",
+        "blackout": "LETRAS APAGADAS {{d}} S CADA {{s}} S",
+        "shuffle": "BARAJA CADA {{s}} S",
+        "thief_one": "ROBA {{count}} FICHA {{d}} S CADA {{s}} S",
+        "thief_other": "ROBA {{count}} FICHAS {{d}} S CADA {{s}} S",
+        "fog": "NO VES EL LARGO DE LAS PALABRAS",
+        "heal": "FALLOS Y REPETIDAS LE CURAN {{p}} %"
       }
     },
     "climbAgain": "¿SEGURO? OTRA VEZ",
@@ -1446,7 +1446,8 @@
       "pickFirst": "ELIGE UN CAMINO",
       "eliteTag": "PISO ÉLITE",
       "hint": "TOCA UN CAMINO PARA SUBIR POR ÉL",
-      "voteHint": "VOTA EL CAMINO QUE ELEGIRÍAS: EL CAPITÁN VE VUESTROS VOTOS Y DECIDE"
+      "voteHint": "VOTA EL CAMINO QUE ELEGIRÍAS: EL CAPITÁN VE VUESTROS VOTOS Y DECIDE",
+      "screen": "PISO {{floor}} · ELIGE CAMINO"
     },
     "bonus": {
       "title": "BONUS",
@@ -1471,28 +1472,28 @@
       },
       "powers": {
         "silencer": {
-          "p1": "TRAS CADA PALABRA, 1 S SIN PODER ENVIAR OTRA",
-          "p2": "TRAS CADA PALABRA, 2 S SIN PODER ENVIAR OTRA"
+          "p1": "1 S DE ESPERA TRAS CADA PALABRA",
+          "p2": "2 S DE ESPERA TRAS CADA PALABRA"
         },
         "blackout": {
-          "p1": "CADA 10 S SE APAGAN 2 FICHAS DURANTE 2 S",
-          "p2": "CADA 9 S SE APAGA LA MITAD DE LAS FICHAS DURANTE 2 S"
+          "p1": "APAGA 2 FICHAS CADA 10 S",
+          "p2": "APAGA MEDIO TABLERO CADA 9 S"
         },
         "whirl": {
-          "p1": "LAS LETRAS SE BARAJAN CADA 6 S",
-          "p2": "LAS LETRAS SE BARAJAN CADA 4 S"
+          "p1": "BARAJA CADA 6 S",
+          "p2": "BARAJA CADA 4 S"
         },
         "thief": {
-          "p1": "CADA 12 S SE LLEVA UNA FICHA DURANTE 3 S (SU LETRA SIGUE VALIENDO)",
-          "p2": "CADA 10 S SE LLEVA UNA FICHA DURANTE 4 S (SU LETRA SIGUE VALIENDO)"
+          "p1": "ROBA 1 FICHA CADA 12 S",
+          "p2": "ROBA 1 FICHA CADA 10 S"
         },
         "fog": {
-          "p1": "LA COLUMNA DE LAS PALABRAS MÁS LARGAS NO ENSEÑA CUÁNTAS LETRAS TIENEN",
-          "p2": "LAS DOS ÚLTIMAS COLUMNAS NO ENSEÑAN CUÁNTAS LETRAS TIENEN SUS PALABRAS"
+          "p1": "ESCONDE EL LARGO DE LA ÚLTIMA COLUMNA",
+          "p2": "ESCONDE EL LARGO DE LAS 2 ÚLTIMAS COLUMNAS"
         },
         "echo": {
-          "p1": "CADA PALABRA QUE FALLES O REPITAS SUBE EL OBJETIVO UN 0,5 %",
-          "p2": "CADA PALABRA QUE FALLES O REPITAS SUBE EL OBJETIVO UN 1 %"
+          "p1": "CADA FALLO SUBE EL OBJETIVO 0,5 %",
+          "p2": "CADA FALLO SUBE EL OBJETIVO 1 %"
         }
       },
       "short": {
