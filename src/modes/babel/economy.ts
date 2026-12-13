@@ -188,12 +188,14 @@ export const ITEM_PRICE: Record<Exclude<ShopItem, "card">, number> = {
   sage: 6,
   magnifier: 6,
   ladder: 14,
-  amulet: 8,
+  amulet: 12,
   swap: 6,
   jackpot: 7,
   wildcard: 12,
   umbrella: 8,
 };
+/** The first shop: how often Amuleto is surely among its items */
+export const AMULET_FIRST_SHOP_CHANCE = 0.7;
 /** The second shop (after floor 9) costs this much more */
 export const LATE_SHOP_FACTOR = 1.25;
 
@@ -228,6 +230,8 @@ export const generateShop = (
   e: BabelEffects,
   rand: () => number = Math.random,
   seen: string[] = [],
+  /** Already has it (Amuleto lasts the run): not sold again */
+  has: { amulet?: boolean } = {},
 ): ShopOffer[] => {
   const price = (item: Exclude<ShopItem, "card">) => shopPrice(ITEM_PRICE[item], floor, e);
   const offer = (item: Exclude<ShopItem, "card">): ShopOffer => ({
@@ -243,7 +247,9 @@ export const generateShop = (
     offer("freeze"),
     offer("chest"),
     offer("magnifier"),
-    offer("amulet"),
+    // Amuleto: lasts the run, so not in the last shop (nothing left to
+    // choose) nor once owned
+    ...(has.amulet || floor >= 9 ? [] : [offer("amulet")]),
     offer("jackpot"),
     offer("umbrella"),
   ];
@@ -258,8 +264,13 @@ export const generateShop = (
 
   // Shuffled, the ones not seen yet first
   const seenSet = new Set(seen);
+  // (the first shop: Amuleto usually comes, in front of the rest)
+  const amuletFirst = floor < 9 && rand() < AMULET_FIRST_SHOP_CHANCE;
   const shuffled = optional
-    .map((o) => ({ o, k: (seenSet.has(o.key) ? 1 : 0) + rand() * 0.99 }))
+    .map((o) => ({
+      o,
+      k: o.key === "amulet" && amuletFirst ? -1 : (seenSet.has(o.key) ? 1 : 0) + rand() * 0.99,
+    }))
     .sort((a, b) => a.k - b.k)
     .map(({ o }) => o)
     .slice(0, SHOP_ITEMS + (lives ? 0 : 1));

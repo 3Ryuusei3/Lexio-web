@@ -480,11 +480,9 @@ describe("new cards", () => {
     }
   });
 
-  it("Amuleto: 4 cards, one rare at least", () => {
+  it("Amuleto: 4 cards", () => {
     for (let i = 0; i < 30; i++) {
-      const choice = drawChoice([], Math.random, { amulet: true });
-      expect(choice).toHaveLength(4);
-      expect(choice.some((id) => CARD_BY_ID[id].rarity !== "common")).toBe(true);
+      expect(drawChoice([], Math.random, { amulet: true })).toHaveLength(4);
     }
   });
 

@@ -270,8 +270,21 @@ const SHAPES: Record<string, Shape> = {
   ),
   detector: <path {...st(3.4)} d="M4.5 12.5 9.5 17.5 19.5 6.5" />,
   secondLife: HEART,
-  pocket: <circle {...fill} cx="12" cy="12" r="8" />,
-  magnet: <path {...st(3.4)} d="M6.5 3.5v8.5a5.5 5.5 0 0 0 11 0V3.5" />,
+  // A pocket (its hem stitched) with a coin peeking out
+  pocket: (
+    <>
+      <path
+        {...fill}
+        fillRule="evenodd"
+        d="M15 1.6a4.6 4.6 0 1 1 0 9.2 4.6 4.6 0 0 1 0-9.2zm0 2.6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"
+      />
+      <path
+        {...fill}
+        fillRule="evenodd"
+        d="M2.5 9h19v6c0 4.3-4.2 7.2-9.5 8.2C6.7 22.2 2.5 19.3 2.5 15zm3 3.2h13v-1.3h-13z"
+      />
+    </>
+  ),  magnet: <path {...st(3.4)} d="M6.5 3.5v8.5a5.5 5.5 0 0 0 11 0V3.5" />,
   shield: <path {...fill} d="M12 2 4 5.2v6.3c0 5.2 3.4 8.6 8 10.5 4.6-1.9 8-5.3 8-10.5V5.2z" />,
   hint: (
     <>
@@ -374,6 +387,13 @@ const SHAPES: Record<string, Shape> = {
   ladder: <path {...st(3.2)} d="M7 2.5v19M17 2.5v19M7 7h10M7 12h10M7 17h10" />,
   amulet: <path {...fill} d="M12 1.5 14.6 9.4 22.5 12l-7.9 2.6L12 22.5l-2.6-7.9L1.5 12l7.9-2.6z" />,
   swap: <path {...st(3.2)} d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4" />,
+  // Bendición: the next card picked comes improved (a card, an arrow up)
+  bless: (
+    <>
+      <rect {...fill} x="5" y="6" width="11" height="15" rx="2.5" />
+      <path {...st(3)} d="M19 11V3M15.8 6 19 2.8 22.2 6" />
+    </>
+  ),
   // event rewards
   time: (
     <>
@@ -495,6 +515,7 @@ SHAPES.relicCrown = (
 SHAPES.relicForge = SHAPES.blacksmith;
 SHAPES.relicHeart = HEART;
 SHAPES.relicAmulet = SHAPES.amulet;
+SHAPES.relicBless = SHAPES.bless;
 TEXT.relicGold = "$";
 
 // ── Fourth batch ──

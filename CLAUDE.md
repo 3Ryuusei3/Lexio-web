@@ -25,5 +25,7 @@ React 18 + TS + Vite, zustand, react-router (una ruta), i18next (`src/i18n/local
 - Animaciones: NO hacer caso a `prefers-reduced-motion` (a propósito); no añadir esa media query.
 - Cajas con borde de tinta redondeado que se animan: `background-clip: padding-box` (si no, Safari pinta «cruces» en las esquinas); la lista está al principio de `index.scss`, añadir ahí las nuevas. En botones con borde no usar animaciones infinitas con `scale`.
 
+- **Botones inferiores** (el que termina una pantalla o un formulario: EMPEZAR, LISTO, SUBIR, CREAR CUENTA…): en móvil, en la barra de abajo (`.screen-actions`), **a todo el ancho y con la misma altura** que los demás botones de esa barra; nunca estrechos ni centrados al ancho del texto. En escritorio, a todo el ancho de su caja, al pie (`margin-top: auto`). Varios botones en una fila: partes iguales, sin huecos.
+
 ## Problemas conocidos
 - Al terminar el reto diario sale en consola "Maximum update depth exceeded" (sin efecto visible). Pendiente.

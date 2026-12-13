@@ -559,7 +559,7 @@
         },
         "amulet": {
           "name": "AMULET",
-          "desc": "NEXT CHOICE: 4 CARDS AND AT LEAST ONE RARE"
+          "desc": "FROM NOW ON, EVERY CHOICE HAS 4 CARDS"
         },
         "swap": {
           "name": "SWAP",
@@ -999,7 +999,11 @@
       },
       "relicAmulet": {
         "name": "AMULET",
-        "desc": "THE NEXT CHOICE HAS 4 CARDS"
+        "desc": "FROM NOW ON, EVERY CHOICE HAS 4 CARDS"
+      },
+      "relicBless": {
+        "name": "BLESSING",
+        "desc": "THE NEXT CARD YOU PICK COMES IMPROVED"
       },
       "opening": {
         "name": "OPENING",
@@ -1329,7 +1333,9 @@
       "goalLong": "NEXT GOAL",
       "timeLong": "NEXT TIME LIMIT",
       "challengesLong": "NEXT CHALLENGES",
-      "bossLifeLong": "BOSS LIFE"
+      "bossLifeLong": "BOSS LIFE",
+      "phases": "PHASES",
+      "phasesLong": "PHASES"
     },
     "lupaLabel": "MAGNIFIER: SHOWS A WORD ({{n}} LEFT)",
     "skipped": "LADDER! YOU SKIP FLOOR {{floor}}",
@@ -1346,7 +1352,8 @@
       "scissorsCut": "THIS IS HOW IT WOULD BE: HALF THE PUNISHMENT, THE SAME MULTIPLIER. THE SCISSORS ARE USED UP.",
       "scissorsNoCut": "THE SCISSORS CAN'T CUT THIS PACT: YOU WOULD TAKE IT WHOLE AND KEEP THE SCISSORS FOR ANOTHER ONE.",
       "accept": "ACCEPT",
-      "change": "CHANGE"
+      "change": "CHANGE",
+      "blessPending": "BLESSING: THE ONE YOU PICK COMES IMPROVED"
     },
     "bossFinish": "CONQUER BABEL",
     "bossBeatenHint": "BOSS BEATEN! KEEP WRITING FOR MORE POINTS · EMPTY ENTER TO FINISH",

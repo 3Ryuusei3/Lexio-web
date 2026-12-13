@@ -112,7 +112,11 @@ export interface BabelRunState {
   /** Tijeras: the next pact picked punishes half */
   scissorsPending: boolean;
   /** Amuleto: the next card choice has 4 cards, one rare at least */
+  /** Amuleto: every choice from now on has 4 cards */
   amuletPending: boolean;
+  /** Bendición: the next card picked (one that can be improved) comes
+   *  improved */
+  blessPending: boolean;
   /** Lupa: uses left (shows a whole word during a floor) */
   magnifiers: number;
   /** Words shown by the Lupa on this floor */
@@ -257,6 +261,7 @@ export const INITIAL_RUN: BabelRunState = {
   echoPending: false,
   scissorsPending: false,
   amuletPending: false,
+  blessPending: false,
   magnifiers: 0,
   revealedWords: [],
   skipNext: false,

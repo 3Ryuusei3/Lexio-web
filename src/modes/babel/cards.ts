@@ -389,7 +389,8 @@ export const RELIC_IDS = [
   "relicForge",
   "relicHeart",
   "relicGold",
-  "relicAmulet",
+  // (Amuleto: only in the shop now) · Bendición: only as a relic
+  "relicBless",
   "relicChalice",
   "relicKey",
   "relicTotem",
@@ -911,6 +912,7 @@ export const CARDS: CardDefinition[] = [
   { id: "relicHeart", kind: "relic", rarity: "epic", eventOnly: true, instant: "relic", apply: (e) => e },
   { id: "relicGold", kind: "relic", rarity: "epic", eventOnly: true, instant: "relic", apply: (e) => e },
   { id: "relicAmulet", kind: "relic", rarity: "epic", eventOnly: true, instant: "relic", apply: (e) => e },
+  { id: "relicBless", kind: "relic", rarity: "epic", eventOnly: true, instant: "relic", apply: (e) => e },
   { id: "relicChalice", kind: "relic", rarity: "epic", eventOnly: true, instant: "relic", apply: (e) => e },
   { id: "relicKey", kind: "relic", rarity: "epic", eventOnly: true, instant: "relic", apply: (e) => e },
   { id: "relicTotem", kind: "relic", rarity: "epic", eventOnly: true, instant: "relic", apply: (e) => e },
@@ -1500,8 +1502,10 @@ export const drawChoice = (
   owned: OwnedCard[],
   rand: () => number = Math.random,
   opts: {
-    /** Amuleto: 4 cards, at least one rare or epic */
+    /** Amuleto: 4 cards */
     amulet?: boolean;
+    /** (a 4-card choice with at least one rare or epic: not used now) */
+    rareInFour?: boolean;
     /** Eco / Tijeras can come (another choice comes after this one) */
     allowInstantNext?: boolean;
     /** An elite floor's card: only rare and epic ones */
@@ -1534,7 +1538,7 @@ export const drawChoice = (
     if (picks.length === before) break;
   }
   // Amuleto: if none is rare or better, the last one becomes a rare one
-  if (opts.amulet && !picks.some((c) => c.rarity !== "common")) {
+  if (opts.amulet && opts.rareInFour && !picks.some((c) => c.rarity !== "common")) {
     const ownedIds = new Set(owned.filter((o) => !isInstant(o.id)).map((o) => o.id));
     const clash = conflictsWith([...ownedIds, ...ids()]);
     const rares = CARDS.filter(

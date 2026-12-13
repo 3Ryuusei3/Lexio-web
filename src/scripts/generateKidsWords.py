@@ -238,6 +238,7 @@ COMMON_ES = """
     trotar tucan tufo tute ubre untar urracas usurero vado vaiven vater veleta verdoso vermu viruta
     virutas viscoso vistoso voraz velcro wasabi yelmo zancada zancos zancudo zangano zarpazo zarzal
     zuecos zurron ñoqui ñoño
+    rellene reves grulla bañaba valses junco olido natas ponis leñas sollozo boyas poros
 """
 
 THEMES = """

@@ -14307,3 +14307,15 @@ html .access-modal .access-modal__legal {
     align-self: stretch;
   }
 }
+// Phones: the welcome's start button like every bottom button — the whole
+// width and the bar's usual height (it sat narrow in the middle)
+.screen-actions .mode-welcome-actions {
+  align-items: stretch;
+
+  > .btn,
+  > * > .btn {
+    width: 100%;
+    // (the bar's buttons stand as tall as its square arrow buttons)
+    min-height: 3.5rem;
+  }
+}

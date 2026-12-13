@@ -544,7 +544,7 @@
         },
         "amulet": {
           "name": "AMULETO",
-          "desc": "EN LA PRÓXIMA ELECCIÓN, 4 CARTAS Y AL MENOS UNA RARA"
+          "desc": "A PARTIR DE AHORA, CADA ELECCIÓN ES DE 4 CARTAS"
         },
         "swap": {
           "name": "TRUEQUE",
@@ -984,7 +984,11 @@
       },
       "relicAmulet": {
         "name": "AMULETO",
-        "desc": "LA PRÓXIMA ELECCIÓN ES DE 4 CARTAS"
+        "desc": "A PARTIR DE AHORA, CADA ELECCIÓN ES DE 4 CARTAS"
+      },
+      "relicBless": {
+        "name": "BENDICIÓN",
+        "desc": "LA PRÓXIMA CARTA QUE ELIJAS LLEGA MEJORADA"
       },
       "opening": {
         "name": "ESTRENO",
@@ -1314,7 +1318,9 @@
       "goalLong": "PRÓXIMO OBJETIVO",
       "timeLong": "PRÓXIMO TIEMPO",
       "challengesLong": "PRÓXIMOS RETOS",
-      "bossLifeLong": "VIDA DEL JEFE"
+      "bossLifeLong": "VIDA DEL JEFE",
+      "phases": "FASES",
+      "phasesLong": "FASES"
     },
     "lupaLabel": "LUPA: DESCUBRE UNA PALABRA (TE QUEDAN {{n}})",
     "skipped": "¡ESCALERA! TE SALTAS EL PISO {{floor}}",
@@ -1331,7 +1337,8 @@
       "scissorsCut": "ASÍ QUEDARÍA: CASTIGA LA MITAD Y MULTIPLICA LO MISMO. LAS TIJERAS SE GASTAN.",
       "scissorsNoCut": "LAS TIJERAS NO PUEDEN CORTAR ESTE PACTO: LO COGERÍAS ENTERO Y LAS TIJERAS SE GUARDAN PARA OTRO.",
       "accept": "ACEPTAR",
-      "change": "CAMBIAR"
+      "change": "CAMBIAR",
+      "blessPending": "BENDICIÓN: LA QUE ELIJAS LLEGA MEJORADA"
     },
     "bossFinish": "CONQUISTAR BABEL",
     "bossBeatenHint": "¡JEFE DERROTADO! SIGUE ESCRIBIENDO PARA SUMAR PUNTOS · INTRO CON EL CAMPO VACÍO PARA TERMINAR",

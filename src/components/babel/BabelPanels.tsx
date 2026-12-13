@@ -222,7 +222,10 @@ export function useNextCells(floor: number, elite: boolean, short = false) {
       )} ${t("common.seconds")}`,
     },
     ...(isBoss
-      ? []
+      ? [
+          // (the boss has no challenges: its phases, as the 4th box)
+          { key: "phases", label: label("phases"), value: "3" },
+        ]
       : [
           {
             key: "challenges",

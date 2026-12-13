@@ -445,6 +445,7 @@ export const drawRelics = (rand: () => number = Math.random): string[] => {
       !(id === "relicChalice" && run.coins <= 0) &&
       !(id === "relicKey" && (!shopAhead || run.freeItem)) &&
       !(id === "relicTotem" && run.totem) &&
+      !(id === "relicBless" && run.blessPending) &&
       !(id === "relicOracle" && (sageBought || !run.bossId)),
   );
   return pool
@@ -500,6 +501,9 @@ const applyRelic = (id: string) => {
     case "relicAmulet":
       run.patch({ amuletPending: true });
       return;
+    case "relicBless":
+      run.patch({ blessPending: true });
+      return;
   }
 };
 
@@ -528,7 +532,7 @@ const openChoice = () => {
     choice,
     lastChoice: choice,
     lastPicked: [],
-    amuletPending: false,
+    // (Amuleto stays: every choice from now on)
     eliteReward: false,
     phase: "choice",
   });
@@ -704,7 +708,9 @@ export const setElitePath = (elite: boolean) => {
 const afterChoice = () => {
   const after = useBabelStore.getState();
   if (shopAfter(after.floor, effects())) {
-    const shop = generateShop(after.floor, after.cards, shopEffects(), Math.random, after.seenShop);
+    const shop = generateShop(after.floor, after.cards, shopEffects(), Math.random, after.seenShop, {
+      amulet: after.amuletPending,
+    });
     after.patch({
       shop,
       seenShop: [...after.seenShop, ...shop.map(offerSeenKey)],
@@ -1056,6 +1062,14 @@ export const chooseCard = (cardId: string) => {
     return;
   }
   addCard(cardId);
+  // Bendición: this one comes improved (if it can be; else the next)
+  const blessed = useBabelStore.getState();
+  if (blessed.blessPending && card.upgradable) {
+    blessed.patch({
+      blessPending: false,
+      cards: blessed.cards.map((c): OwnedCard => (c.id === cardId ? { ...c, upgraded: true } : c)),
+    });
+  }
   useBabelStore.getState().patch({ lastPicked: [...run.lastPicked, cardId] });
   const after = useBabelStore.getState();
   // Comodín: a second card from the same choice
@@ -1157,7 +1171,9 @@ export const rerollShop = () => {
   // Not while a bought item waits for its card or the boss is being picked
   if (run.coins < price || run.pendingPick || run.bossOptions) return;
   log({ type: "reroll", price });
-  const shop = generateShop(run.floor, run.cards, shopEffects(), Math.random, run.seenShop);
+  const shop = generateShop(run.floor, run.cards, shopEffects(), Math.random, run.seenShop, {
+    amulet: run.amuletPending,
+  });
   run.patch({
     coins: run.coins - price,
     rerolls: run.rerolls + 1,

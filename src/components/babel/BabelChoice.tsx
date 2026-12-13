@@ -38,6 +38,7 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
   const scissorsPending = useBabelStore((s) => s.scissorsPending);
   // Comodín: two cards from this choice (the second one comes after)
   const wildcardPending = useBabelStore((s) => s.wildcardPending);
+  const blessPending = useBabelStore((s) => s.blessPending);
   const secondPick = useBabelStore((s) => s.picked !== null);
   // The card tapped, for this very choice: a new choice (another floor, the
   // second pick of Comodín, back from Forja) starts with none (the button
@@ -228,10 +229,12 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
               (echoPending ||
                 scissorsPending ||
                 wildcardPending ||
+                blessPending ||
                 secondPick) && (
                 <p className="babel-choice__pending">
                   {[
                     wildcardPending && t("babel.power.wildcardPending"),
+                    blessPending && t("babel.power.blessPending"),
                     secondPick && t("babel.power.wildcardSecond"),
                     echoPending && t("babel.power.echoPending"),
                     scissorsPending && t("babel.power.scissorsPending"),

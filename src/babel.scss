@@ -5825,8 +5825,9 @@ html.mobile .babel-floor-intro {
     opacity: 1;
   }
 }
-// Phones, wherever the card shows: the options in equal parts of the row
-.mobile .babel-plan__options:not(:has(.babel-plan__map)):not(:has(.babel-plan__forge)) {
+// Wherever the card shows (phone or desktop): the options in equal parts of
+// the row, no gaps
+html .babel-plan__options:not(:has(.babel-plan__map)):not(:has(.babel-plan__forge)) {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
@@ -5834,6 +5835,7 @@ html.mobile .babel-floor-intro {
   width: 100%;
 
   .babel-plan__option {
+    width: 100%;
     min-width: 0;
     padding: 0.5rem 0.25rem;
     font-size: 0.8125rem;
