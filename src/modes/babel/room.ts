@@ -36,6 +36,8 @@ export type BabelAction =
   | { type: "plan"; cardId: string; pick: string | null }
   /** The strategy screen: done (false: back to it, to change something) */
   | { type: "planDone"; value: boolean }
+  /** The boss's / elite's screen: back to the one before it */
+  | { type: "introBack" }
   | { type: "cancelPick" }
   | { type: "climb" }
   | { type: "wrong" }

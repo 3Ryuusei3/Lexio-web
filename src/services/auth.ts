@@ -42,6 +42,9 @@ export type AuthErrorKey =
   | "noAccount"
   | "googleAccount"
   | "wrongPassword"
+  /** Signing in: the name or the password is wrong (never which: names
+   *  can't be told apart from here) */
+  | "badCredentials"
   | "weakPassword"
   | "rateLimit"
   | "googleInUse"
@@ -206,17 +209,17 @@ export async function signInWithUsername(name: string, password: string) {
     p_name: name,
   });
   if (error) throw new AuthError("generic");
-  if (!email) {
-    // The name is an account without password (Google) or no account at all
-    const status = await getNameStatus(name);
-    throw new AuthError(status === "taken" ? "googleAccount" : "noAccount");
-  }
+  // No such name, a Google account, or a wrong password: one same answer
+  // (it doesn't tell whether the name exists)
+  if (!email) throw new AuthError("badCredentials");
   const { error: signInError } = await supabase.auth.signInWithPassword({
     email: email as string,
     password,
   });
-  if (signInError)
-    throw new AuthError(toKey(signInError.message, signInError.code));
+  if (signInError) {
+    const key = toKey(signInError.message, signInError.code);
+    throw new AuthError(key === "wrongPassword" ? "badCredentials" : key);
+  }
 }
 
 const redirectTo = () => `${window.location.origin}/`;

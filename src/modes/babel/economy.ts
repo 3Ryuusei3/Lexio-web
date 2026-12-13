@@ -35,6 +35,8 @@ export interface FloorResult {
   bet?: number;
   /** Perfeccionista on this perfect floor: +25 % of its points */
   perfection?: number;
+  /** A perfect elite or boss floor: half its points again */
+  perfectElite?: number;
   /** Where the words' points came from (the floor's score screen) */
   pointsFrom?: FloorPointsFrom;
   /** The run's score (coins and pacts in) before and after this floor */
@@ -331,6 +333,8 @@ export const floorCoinPoints = (r: Pick<FloorResult, "coins">, e: BabelEffects) 
 
 /** A perfect floor's bonus (Perfeccionista multiplies it) */
 export const perfectBonus = (e: BabelEffects) => PERFECT_BONUS * e.perfectBonusFactor;
+/** A perfect elite or boss floor: this share of its points on top */
+export const PERFECT_ELITE_SHARE = 0.5;
 
 /** A passed floor's points before Perfeccionista's and Apuesta's share:
  *  words, climbing, coins earned, seconds left and the perfect bonus */
@@ -414,7 +418,7 @@ export const computeScore = (
     } else {
       time += floorTimeBonus(f, e);
     }
-    if (f.perfect) perfects += perfectBonus(e) + (f.perfection ?? 0);
+    if (f.perfect) perfects += perfectBonus(e) + (f.perfection ?? 0) + (f.perfectElite ?? 0);
     climb += floorClimbPoints(f, e);
     coinsEarned += floorCoinPoints(f, e);
     // Apuesta: counted floor by floor, from when the card was taken

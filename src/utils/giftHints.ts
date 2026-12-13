@@ -63,8 +63,8 @@ export function giftHints(
 
 /**
  * The round's gift letters, joined to the hints the mode already gives
- * (INFINITO's). Only recomputed when the board's letters or its secret ones
- * change, not on every shuffle.
+ * (INFINITO's). Chosen once per board: a letter going dark, hidden or
+ * stolen later doesn't move them (they only add up, never swap)
  */
 export function useGiftHints(
   tiles: Pick<ShuffledWordObjectType, "letter" | "isHidden" | "isDark" | "isFake" | "isLightning">[] | undefined,
@@ -72,8 +72,9 @@ export function useGiftHints(
   extra: GiftHint[] | undefined,
 ): GiftHint[] {
   const list = tiles ?? [];
+  // (the letters only: not which of them is secret right now)
   const tileKey = list
-    .map((t) => `${t.letter}${t.isHidden || t.isDark || t.isFake || t.isLightning ? "*" : ""}`)
+    .map((t) => t.letter)
     .sort()
     .join("");
   const wordKey = words.map((w) => w.word).join(",");
@@ -82,5 +83,26 @@ export function useGiftHints(
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [tileKey, wordKey],
   );
-  return useMemo(() => (extra && extra.length > 0 ? [...gift, ...extra] : gift), [gift, extra]);
+  // A gift letter that is secret right now (gone dark, hidden, stolen…)
+  // isn't shown while it is; it comes back when the letter does
+  const secretKey = [
+    ...new Set(
+      list
+        .filter((t) => t.isHidden || t.isDark || t.isFake || t.isLightning)
+        .map((t) => t.letter.toLowerCase()),
+    ),
+  ]
+    .sort()
+    .join("");
+  const visible = useMemo(
+    () =>
+      secretKey
+        ? gift.filter((h) => !secretKey.includes(h.word[h.index]?.toLowerCase() ?? ""))
+        : gift,
+    [gift, secretKey],
+  );
+  return useMemo(
+    () => (extra && extra.length > 0 ? [...visible, ...extra] : visible),
+    [visible, extra],
+  );
 }

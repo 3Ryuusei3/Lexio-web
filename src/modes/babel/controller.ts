@@ -66,6 +66,7 @@ import {
   floorBet,
   floorCoins,
   floorPerfection,
+  PERFECT_ELITE_SHARE,
   floorTimeBonus,
   generateShop,
   offerSeenKey,
@@ -344,7 +345,11 @@ const recordFloor = (o: FloorOutcome, passed: boolean): FloorResult => {
   // floors only), on the floor's points
   if (passed) {
     result.perfection = floorPerfection(result, e);
-    const base = floorBasePoints(result, e) + result.perfection;
+    // A perfect elite or boss floor: half its points again
+    if (o.perfect && (isBoss || run.elite)) {
+      result.perfectElite = Math.round(floorBasePoints(result, e) * PERFECT_ELITE_SHARE);
+    }
+    const base = floorBasePoints(result, e) + result.perfection + (result.perfectElite ?? 0);
     result.bet = e.perfectBet ? floorBet(base, o.perfect, e.betWin, e.betLoss) : 0;
   }
   // The run's score before and after this floor (its score screen; kept,
@@ -668,6 +673,14 @@ export const startNextFloor = () => {
   if (fork) log({ type: "event", item: run.eliteNext ? "elite" : "normal" });
   run.patch({ elite, eliteNext: null, pathVotes: {}, floorIntro: false });
   goToFloor(next);
+};
+
+/** The boss's / elite's screen: back to the screen before it (the
+ *  crossroads, or the boss's antesala) */
+export const closeFloorIntro = () => {
+  const run = useBabelStore.getState();
+  if (run.phase !== "next" || !run.floorIntro) return;
+  run.patch({ floorIntro: false });
 };
 
 /** The next tap on «empezar» opens the boss's / elite's screen first (not
@@ -1542,6 +1555,9 @@ const handleAction = (from: number, action: BabelAction) => {
       return;
     case "planDone":
       if (steer) setPlanDone(action.value);
+      return;
+    case "introBack":
+      if (steer) closeFloorIntro();
       return;
   }
 };

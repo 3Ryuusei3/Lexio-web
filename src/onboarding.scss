@@ -508,3 +508,9 @@ html.mobile .modal__content.mechanic-card .btn.btn--xs.mechanic-card__reveal{mar
 .mechanic-first-ex.is-striking li{animation:mech-strike 2.4s steps(1) infinite}
 .mechanic-first-ex.is-striking li:nth-child(2){animation-delay:.1s}
 @keyframes mech-strike{0%{color:var(--clr-muted);background:var(--clr-dark)}40%{color:#fff;background:#ffcc1f}44%{color:transparent;background:#0b0016}80%{color:var(--clr-muted);background:var(--clr-dark)}}
+/* LEXIO (the app's own walkthrough): its badge holds the logo, so it's
+   a wide one */
+.ob--lexio .ob-badge{width:auto;padding:0 12px;background:var(--clr-bg-primary)}
+.ob-badge__logo{display:block;height:26px;width:auto}
+.ob--lexio .ob-cover__badge{height:64px;padding:0 18px}
+.ob-cover__badge .ob-badge__logo{height:40px}

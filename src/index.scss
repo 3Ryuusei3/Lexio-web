@@ -3376,14 +3376,19 @@ html:not(.mobile) .home__container--user {
     gap: 0.5rem;
     min-height: 4.25rem;
   }
+  // Same proportions as the game's tiles (desktop: 4.5rem box, letter
+  // ×0.64, its value ×0.17 in the corner), only smaller
   &__tile.selectedLetter {
-    width: 3.75rem;
-    height: 3.75rem;
-    font-size: 2.125rem;
-    border-radius: 0.875rem;
+    --box: 3.75rem;
+    width: var(--box);
+    height: var(--box);
+    font-size: calc(var(--box) * 0.64);
+    border-radius: calc(var(--box) * 0.25);
 
     .letterPoints {
-      font-size: 0.875rem;
+      font-size: max(0.5rem, calc(var(--box) * 0.17));
+      right: calc(var(--box) * 0.085);
+      bottom: calc(var(--box) * 0.06);
     }
     // No name yet: holes in the board
     &.is-empty {
@@ -3399,14 +3404,7 @@ html:not(.mobile) .home__container--user {
     min-height: 3.25rem;
   }
   &--sm &__tile.selectedLetter {
-    width: 2.75rem;
-    height: 2.75rem;
-    font-size: 1.625rem;
-    border-radius: 0.6875rem;
-
-    .letterPoints {
-      font-size: 0.6875rem;
-    }
+    --box: 2.75rem;
   }
   &__worth {
     margin: 0.875rem 0 0;
@@ -3419,20 +3417,10 @@ html:not(.mobile) .home__container--user {
     min-height: 3.25rem;
   }
   &__tile.selectedLetter {
-    width: 2.625rem;
-    height: 2.625rem;
-    font-size: 1.625rem;
-    border-radius: 0.625rem;
-
-    .letterPoints {
-      font-size: 0.625rem;
-    }
+    --box: 2.625rem;
   }
   &--sm .name-tiles__tile.selectedLetter {
-    width: 2.25rem;
-    height: 2.25rem;
-    font-size: 1.375rem;
-    border-radius: 0.5625rem;
+    --box: 2.25rem;
   }
   &__worth {
     margin-top: 0.5rem;
@@ -13829,4 +13817,169 @@ html:not(.mobile) .room-create-line > * {
   z-index: 10000;
   pointer-events: none;
   background-color: #420072;
+}
+
+// First visit: two ways in (as a guest with the name, or ENTRAR), the
+// whole width; phones: stuck to the bottom (.screen-actions)
+.home-welcome__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+  margin-top: 0.5rem;
+
+  .btn {
+    min-height: 3.25rem;
+    font-size: 1.125rem;
+  }
+}
+.mobile .home-welcome__actions.screen-actions {
+  flex-direction: column;
+  gap: 0.625rem;
+  margin: 0;
+}
+// The header's language button (left corner): its globe
+.welcome-language {
+  gap: 0.375rem;
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+    flex: 0 0 auto;
+  }
+}
+
+// Account window from ENTRAR: its tag (creating or signing in) over the title
+.access-modal__kind {
+  align-self: center;
+  padding: 0.125rem 0.875rem;
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--clr-ink);
+  border: 0.1875rem solid var(--clr-ink);
+  border-radius: 999px;
+
+  &--create {
+    background: var(--clr-win);
+  }
+  &--signin {
+    background: var(--clr-accent-primary);
+  }
+}
+// Its finishing button: the window's whole width at its foot; phones: stuck
+// to the bottom of the screen, the whole width
+.access-modal__bar {
+  width: 100%;
+
+  .btn {
+    min-height: 3.25rem;
+    font-size: 1.125rem;
+  }
+}
+.mobile .modal .access-modal__bar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 10001;
+  width: auto;
+  padding: 0.75rem 0.75rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
+}
+// (room under the window for it)
+.mobile .modal:has(.access-modal__bar) {
+  padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px));
+}
+// (the welcome's own buttons wait under an open window)
+body:has(.modal.open) .home-welcome__actions.screen-actions {
+  visibility: hidden;
+}
+// Off until a name is written: dark and flat, like the account form's
+.home-welcome__actions .btn:disabled {
+  opacity: 1;
+  color: var(--clr-text-terciary) !important;
+  background-color: var(--clr-bg-primary-dim);
+  box-shadow: 0 calc(var(--ink-drop) * 0.5) 0 0 var(--clr-ink);
+}
+// (the question on top, where the lead was; then the tiles)
+.home-welcome > .home-welcome__title {
+  margin-bottom: 1.25rem;
+}
+// (the carousel's arrows: drawn chevrons, centred in their square; the
+// ‹ › glyphs sat low)
+.welcome-modes__arrow.btn {
+  display: grid;
+  place-items: center;
+
+  svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+// Desktop, first visit: the two ways in at the foot of the box
+html:not(.mobile) .home__container--welcome .home-welcome {
+  flex: 1 1 auto;
+  height: 100%;
+
+  .access-modal.home-welcome__form {
+    flex: 1 1 auto;
+  }
+  .home-welcome__actions {
+    margin-top: auto;
+  }
+}
+// Desktop, first visit: «¿CÓMO TE LLAMAS?» like the box beside it
+// («¿QUÉ PUEDES HACER EN LEXIO?»)
+html .home__container--welcome .home-welcome h2.home-welcome__title {
+  // (level with the box beside it: its padding is half a rem less)
+  margin: -0.5rem 0 1.25rem;
+  font-size: 1.75rem;
+  line-height: 1.1;
+  color: var(--clr-cream);
+}
+// The name's tiles (welcome, language window…): their own size wins over
+// the game's desktop tile («html:not(.mobile) .selectedLetter»)
+html .name-tiles .name-tiles__tile.selectedLetter {
+  width: var(--box);
+  height: var(--box);
+  font-size: calc(var(--box) * 0.64);
+  border-radius: calc(var(--box) * 0.25);
+}
+// The legal line (creating an account): always centred
+html .access-modal .access-modal__legal {
+  width: 100%;
+  text-align: center;
+}
+// Guest form: «reserva tu nombre» and JUGAR together at the foot, always
+.access-modal__form:has(> .access-modal__foot) {
+  flex: 1 1 auto;
+}
+.access-modal__foot {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 0.75rem;
+}
+// Friends, as a guest: like the clans' — the badge (yellow), a title, the text
+.friends-guest__badge {
+
+  svg {
+    width: 55%;
+    height: 55%;
+  }
+}
+.friends-guest {
+  align-items: center;
+
+  > .btn,
+  > .access-modal__header {
+    align-self: stretch;
+  }
 }

@@ -7,7 +7,7 @@ import { MODE_SYMBOL } from "./ModePicker";
 import { MODE_TAGS, TAG_ICON } from "./modeTags";
 
 /** How long each mode stays before the next one comes in */
-const STEP_MS = 6000;
+const STEP_MS = 10000;
 
 /**
  * Desktop, the first visit: what can be played, one mode at a time (its
@@ -70,7 +70,9 @@ export default function WelcomeModes() {
           onClick={() => go(-1)}
           aria-label={t("welcome.modesPrev")}
         >
-          ‹
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M15 5l-7 7 7 7" />
+          </svg>
         </button>
         <div className="welcome-modes__dots">
           {modes.map((m, i) => (
@@ -90,7 +92,9 @@ export default function WelcomeModes() {
           onClick={() => go(1)}
           aria-label={t("welcome.modesNext")}
         >
-          ›
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 5l7 7-7 7" />
+          </svg>
         </button>
       </div>
     </div>

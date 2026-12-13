@@ -373,6 +373,7 @@ export function BabelRunStats() {
       (result.perfect ? perfectBonus(effects) : 0) +
       (result.bet ?? 0) +
       (result.perfection ?? 0) +
+      (result.perfectElite ?? 0) +
       floorClimbPoints(result, effects) +
       floorCoinPoints(result, effects)) *
       mult,

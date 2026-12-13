@@ -50,7 +50,6 @@ export function BossInfoContent({ bossId, phase }: { bossId: BossId | string; ph
   return (
     <>
       <BossTile bossId={boss.id} level={2} className="boss-info__tile" />
-      <span className="boss-info__kicker">{t("babel.bosses.title")}</span>
       <h2 className="boss-info__name">{t(`babel.bosses.${boss.id}.name`)}</h2>
       <p className="boss-info__desc">{t(`babel.bosses.${boss.id}.desc`)}</p>
       <p className="boss-info__how">{t("babel.bossInfo.how", { life: BOSS_LIFE_SHARE })}</p>

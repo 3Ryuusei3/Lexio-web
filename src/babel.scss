@@ -6411,3 +6411,20 @@ html.mobile .babel-path-screen {
   justify-items: center;
   align-items: center;
 }
+
+// Shop / event entrance: the purse (coins, lives) stays over the awning
+// and the curtains
+.babel-screen--shop,
+.babel-screen--event {
+  .babel-purse--corner {
+    z-index: 9;
+  }
+  .babel-top-purse {
+    position: relative;
+    z-index: 9;
+  }
+}
+// (after the opening: a reroll's or a bought offer's card is there at once)
+.babel-shop.is-landed .babel-card {
+  animation: none;
+}

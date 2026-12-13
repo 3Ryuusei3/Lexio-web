@@ -163,6 +163,15 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
       detail: `×${formatMultiplier(effects.perfectFloorMultiplier)}`,
       points: result.perfection ?? 0,
     });
+    if (result.perfectElite) {
+      add({
+        key: "perfectElite",
+        kind: "row",
+        label: t("babel.score.perfectElite"),
+        detail: t("babel.score.perfectEliteDetail"),
+        points: result.perfectElite,
+      });
+    }
     if (result.bet) {
       add({
         key: "bet",

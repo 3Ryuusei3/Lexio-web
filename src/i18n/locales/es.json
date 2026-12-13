@@ -985,8 +985,8 @@
       },
       "opening": {
         "name": "ESTRENO",
-        "desc": "LA PRIMERA PALABRA DE CADA PISO VALE EL TRIPLE",
-        "descUp": "LAS DOS PRIMERAS PALABRAS DE CADA PISO VALEN EL TRIPLE"
+        "desc": "LA PRIMERA PALABRA DE CADA PISO VALE EL TRIPLE Y DA 1 S POR LETRA",
+        "descUp": "LAS DOS PRIMERAS PALABRAS DE CADA PISO VALEN EL TRIPLE Y DAN 1 S POR LETRA"
       },
       "rhyme": {
         "name": "RIMA",
@@ -1005,8 +1005,8 @@
       },
       "target": {
         "name": "DIANA",
-        "desc": "EN CADA PISO UNA PALABRA BRILLA (SOLO SU SITIO): ENCONTRARLA DA +8 S Y 2 MONEDAS",
-        "descUp": "EN CADA PISO BRILLAN DOS PALABRAS (SOLO SU SITIO): CADA UNA DA +8 S Y 2 MONEDAS"
+        "desc": "EN CADA PISO UNA PALABRA BRILLA (SOLO SU SITIO): ENCONTRARLA DA EL DOBLE DE PUNTOS, +8 S Y 2 MONEDAS",
+        "descUp": "EN CADA PISO BRILLAN DOS PALABRAS (SOLO SU SITIO): CADA UNA DA EL DOBLE DE PUNTOS, +8 S Y 2 MONEDAS"
       },
       "tide": {
         "name": "MAREA",
@@ -1376,7 +1376,9 @@
       "climbDetail": "PISO {{floor}} × 10",
       "coinPoints": "MONEDAS GANADAS",
       "coinPointsDetail": "{{n}} × {{p}} PUNTOS",
-      "nextFloor": "SIGUIENTE PISO"
+      "nextFloor": "SIGUIENTE PISO",
+      "perfectElite": "PERFECTO ANTE ÉLITE O JEFE",
+      "perfectEliteDetail": "+50 % DEL PISO"
     },
     "used": "USADA",
     "usedOf": "{{n}}/{{total}} USADAS",
@@ -1406,7 +1408,7 @@
       "now": "AHORA",
       "ok": "ENTENDIDO",
       "rules": {
-        "cooldown": "1 PALABRA CADA {{s}} S",
+        "cooldown": "ESPERA {{s}} S ENTRE PALABRAS",
         "blackout": "LETRAS APAGADAS {{d}} S CADA {{s}} S",
         "shuffle": "BARAJA CADA {{s}} S",
         "thief_one": "ROBA {{count}} FICHA {{d}} S CADA {{s}} S",
@@ -1998,7 +2000,8 @@
       "limit": "HAS LLEGADO AL LÍMITE DE AMIGOS O SOLICITUDES",
       "noProfile": "NECESITAS UNA CUENTA CON NOMBRE",
       "generic": "ALGO HA FALLADO. INTÉNTALO DE NUEVO"
-    }
+    },
+    "guestTitle": "AMIGOS"
   },
   "notices": {
     "current": "ACTUALES · {{count}}",
@@ -2081,7 +2084,9 @@
     "langHint": "SE PUEDE CAMBIAR CUANDO QUIERAS",
     "modesTitle": "¿QUÉ PUEDES HACER EN LEXIO?",
     "modesPrev": "MODO ANTERIOR",
-    "modesNext": "MODO SIGUIENTE"
+    "modesNext": "MODO SIGUIENTE",
+    "playGuest": "JUGAR COMO INVITADO",
+    "howTo": "CÓMO JUGAR"
   },
   "auth": {
     "title": "¿QUIÉN JUEGA?",
@@ -2134,7 +2139,8 @@
       "weakPassword": "LA CONTRASEÑA DEBE TENER AL MENOS 8 CARACTERES",
       "rateLimit": "DEMASIADOS INTENTOS. ESPERA UN POCO",
       "googleInUse": "ESA CUENTA DE GOOGLE YA ESTÁ VINCULADA A OTRO JUGADOR",
-      "generic": "ALGO HA FALLADO. INTÉNTALO DE NUEVO"
+      "generic": "ALGO HA FALLADO. INTÉNTALO DE NUEVO",
+      "badCredentials": "USUARIO O CONTRASEÑA INCORRECTOS"
     },
     "haveAccount": "¿TIENES CUENTA? ENTRA AQUÍ",
     "subtitle": "ASÍ TE VERÁN LOS DEMÁS JUGADORES",
@@ -2154,7 +2160,18 @@
     "recovery": "RECUPERACIÓN",
     "deleteTitle": "¿BORRAR TU CUENTA?",
     "deleteBody": "SE BORRARÁ PARA SIEMPRE. NO SE PUEDE DESHACER.",
-    "deleteYes": "SÍ, BORRAR"
+    "deleteYes": "SÍ, BORRAR",
+    "createTitle": "CREA TU CUENTA",
+    "createHint": "TU NOMBRE, SOLO TUYO, EN CUALQUIER DISPOSITIVO",
+    "signInTitle": "ENTRA EN TU CUENTA",
+    "signInHint": "¡HOLA DE NUEVO!",
+    "createTag": "NUEVA",
+    "signInTag": "ENTRAR",
+    "googleCreate": "CREAR CON GOOGLE",
+    "googleSignIn": "ENTRAR CON GOOGLE",
+    "orUser": "O CON USUARIO",
+    "switchCreateShort": "CRÉALA",
+    "switchSignInShort": "ENTRA"
   },
   "clans": {
     "playAs": "JUGAR COMO",

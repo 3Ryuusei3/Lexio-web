@@ -16,6 +16,7 @@ import {
   missingPlans,
   roomVoters,
   setElitePath,
+  closeFloorIntro,
   setPlanDone,
   startNextFloor,
   nextOpensIntro,
@@ -65,16 +66,12 @@ export default function BabelNextFloor() {
   useBabelStore((s) => s.plan);
   const bossOptions = useBabelStore((s) => s.bossOptions);
   const mustPlan = missingPlans().length > 0 || !!bossOptions;
-  // Taking a path climbs at once (no antesala in between: going back
-  // shows it, if needed)
+  // A tap picks the path; the button under it climbs (the crossroads is
+  // the antesala of these floors)
   const pickPath = (elite: boolean) => {
     if (!mine) return;
     if (multi) sendBabelAction({ type: "path", elite });
     else setElitePath(elite);
-    if (!settled || mustPlan) return;
-    if (!nextOpensIntro()) primeMobileKeyboard();
-    if (multi) sendBabelAction({ type: "continue", force: false });
-    else startNextFloor();
   };
   // Room: everyone else votes a path; the captain sees the votes and picks
   const pathVotes = useBabelStore((s) => s.pathVotes);
@@ -201,6 +198,27 @@ export default function BabelNextFloor() {
         <FitText>{t("babel.room.waitingFor", { name: captainName ?? "" })}</FitText>
       </button>
     );
+    const introNav = (
+      <>
+        {mine && (
+          <button
+            type="button"
+            className="babel-nav-arrow babel-nav-arrow--back"
+            onClick={() => {
+              if (multi) sendBabelAction({ type: "introBack" });
+              else closeFloorIntro();
+            }}
+            aria-label={t("babel.review.back")}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M15 5l-7 7 7 7" />
+            </svg>
+          </button>
+        )}
+        {multi && <BabelPlayersButton />}
+        {introAction}
+      </>
+    );
     return (
       <>
         <div
@@ -219,25 +237,11 @@ export default function BabelNextFloor() {
                 <EliteInfoContent bossId={bossId} tier={eliteTier(next)} />
               )}
             </div>
-            {!isMobile && (
-              <div className="babel-v4-actions">
-                <BabelNavArrows>
-                  {multi && <BabelPlayersButton />}
-                  {introAction}
-                </BabelNavArrows>
-              </div>
-            )}
+            {!isMobile && <div className="babel-v4-actions">{introNav}</div>}
           </BabelScroll>
         </div>
-        {/* (the arrows: the screens already passed can still be looked at) */}
-        {isMobile && (
-          <div className="screen-actions">
-            <BabelNavArrows>
-              {multi && <BabelPlayersButton />}
-              {introAction}
-            </BabelNavArrows>
-          </div>
-        )}
+        {/* (back: the crossroads, or the boss's antesala) */}
+        {isMobile && <div className="screen-actions">{introNav}</div>}
       </>
     );
   }
@@ -298,9 +302,9 @@ export default function BabelNextFloor() {
     />
   );
 
-  // Crossroads, no path yet: a screen of its own, the two ways up and the
-  // tower (the cards wait for the antesala, once a path is taken)
-  if (mustPick) {
+  // Crossroads: a screen of its own, the two ways up and the tower; a tap
+  // picks one, the button climbs (no antesala in between)
+  if (fork) {
     return (
       <>
         <div className="game__container babel-screen babel-screen--v4 babel-screen--path">

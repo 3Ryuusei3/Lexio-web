@@ -67,7 +67,14 @@ export default function FriendsView() {
   if (!isAccount) {
     return (
       <div className="friends-guest">
-        <p className="access-modal__subtitle">{t("friends.needAccount")}</p>
+        {/* Like the clans' (guest): its badge, a title and the text */}
+        <span className="clan-emblem clan-emblem--lg friends-guest__badge" aria-hidden="true">
+          <Icon name="users" />
+        </span>
+        <div className="access-modal__header">
+          <h2>{t("friends.guestTitle")}</h2>
+          <p className="access-modal__subtitle">{t("friends.needAccount")}</p>
+        </div>
         <button
           type="button"
           className="btn w100"

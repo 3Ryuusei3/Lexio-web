@@ -54,6 +54,8 @@ export default function AccessModal() {
   const { nameModalOpen, setNameModalOpen } = useGameStore();
   const authStatus = useAuthStore((s) => s.status);
   const { ready } = usePlayerReady();
+  // (opened from the welcome's ENTRAR: it can always go back to it)
+  const fromWelcome = useGameStore((s) => s.accessView !== "guest");
 
   // Signed in with Google for the first time: pick the name right away
   useEffect(() => {
@@ -62,8 +64,9 @@ export default function AccessModal() {
 
   if (!nameModalOpen) return null;
 
+  const canClose = ready || fromWelcome;
   const close = () => {
-    if (ready) setNameModalOpen(false);
+    if (canClose) setNameModalOpen(false);
   };
 
   return createPortal(
@@ -75,7 +78,7 @@ export default function AccessModal() {
         aria-modal="true"
         aria-label={t("auth.title")}
       >
-        {ready && (
+        {canClose && (
           <button
             type="button"
             className="modal__close btn btn--lost btn--xs"
@@ -452,6 +455,10 @@ export function EntryView({
     if (initialTab) setTab(initialTab);
   }, [initialTab]);
 
+  // From the home's ENTRAR (or CREAR CUENTA): just that, no tabs
+  if (!inSection && !initialTab && (accessView === "signin" || accessView === "create"))
+    return <AccountForm onDone={onDone} split />;
+
   if (guestOnly)
     return (
       <>
@@ -540,24 +547,27 @@ function GuestForm({
         tone={tone}
         autoFocus={autoFocus}
       />
-      <button type="submit" className="btn w100 access-modal__primary" disabled={!usable}>
-        {t("common.play")}
-      </button>
-      <button type="button" className="access-modal__promo" onClick={onWantAccount}>
-        <span className="access-modal__promo-icon">
-          <Icon name="lock" />
-        </span>
-        <span className="access-modal__promo-text">
-          <strong>{t("auth.promoTitle")}</strong>
-          <small>{t("auth.promoText")}</small>
-        </span>
-        <Icon name="arrow" />
-      </button>
+      {/* At the foot, always: keeping the name (an account), then JUGAR */}
+      <div className="access-modal__foot">
+        <button type="button" className="access-modal__promo" onClick={onWantAccount}>
+          <span className="access-modal__promo-icon">
+            <Icon name="lock" />
+          </span>
+          <span className="access-modal__promo-text">
+            <strong>{t("auth.promoTitle")}</strong>
+            <small>{t("auth.promoText")}</small>
+          </span>
+          <Icon name="arrow" />
+        </button>
+        <button type="submit" className="btn w100 access-modal__primary" disabled={!usable}>
+          {t("common.play")}
+        </button>
+      </div>
     </form>
   );
 }
 
-export function AccountForm({ onDone }: { onDone: () => void }) {
+export function AccountForm({ onDone, split = false }: { onDone: () => void; split?: boolean }) {
   const { t } = useTranslation();
   const setProfile = useAuthStore((s) => s.setProfile);
   const playerName = useGameStore((s) => s.playerName);
@@ -624,7 +634,27 @@ export function AccountForm({ onDone }: { onDone: () => void }) {
 
   return (
     <>
+      {/* From the home's ENTRAR: the window is one thing, creating or
+          signing in, and everything in it says which */}
+      {split && (
+        <>
+          <span className={`access-modal__kind access-modal__kind--${mode}`}>
+            {creating ? t("auth.createTag") : t("auth.signInTag")}
+          </span>
+          <Header
+            title={creating ? t("auth.createTitle") : t("auth.signInTitle")}
+            hint={creating ? t("auth.createHint") : t("auth.signInHint")}
+          />
+        </>
+      )}
+      <GoogleButton
+        label={creating ? t("auth.googleCreate") : t("auth.googleSignIn")}
+        onClick={google}
+        disabled={busy}
+      />
+      <Divider label={t("auth.orUser")} />
       <form
+        id="access-account-form"
         className="access-modal__form"
         onSubmit={(e) => {
           e.preventDefault();
@@ -650,25 +680,27 @@ export function AccountForm({ onDone }: { onDone: () => void }) {
             setError(null);
           }}
         />
-        {creating && <LanguageSelector />}
         {creating && <Note>{t("auth.passwordWarning")}</Note>}
         <ErrorLine error={error} />
+        <SwitchLine
+          question={creating ? t("auth.switchToSignIn") : t("auth.switchToCreate")}
+          action={creating ? t("auth.switchSignInShort") : t("auth.switchCreateShort")}
+          onClick={switchMode}
+        />
+      </form>
+      {creating && <LegalLine />}
+      {/* The button that finishes it: at the foot, the whole width (phones:
+          stuck to the bottom of the screen) */}
+      <div className={split ? "access-modal__bar" : "w100"}>
         <button
           type="submit"
+          form="access-account-form"
           className="btn w100 access-modal__primary"
           disabled={!canSubmit}
         >
           {creating ? t("auth.create") : t("auth.signIn")}
         </button>
-        <SwitchLine
-          question={creating ? t("auth.switchToSignIn") : t("auth.switchToCreate")}
-          action={creating ? t("auth.switchSignInAction") : t("auth.switchCreateAction")}
-          onClick={switchMode}
-        />
-      </form>
-      <Divider label={t("auth.orGoogle")} />
-      <GoogleButton label={t("auth.google")} onClick={google} disabled={busy} />
-      {creating && <LegalLine />}
+      </div>
     </>
   );
 }

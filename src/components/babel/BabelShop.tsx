@@ -76,6 +76,8 @@ export default function BabelShop() {
     if (shop.some((o) => !shown.some((x) => x.key === o.key))) setShown(shop);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shop]);
+  // The goods dropped in once: after that, changes show at once
+  const [landed, setLanded] = useState(false);
   // Just bought (anyone in the room too): the coins fly from the purse to
   // the offer and it gets its «comprado» stamp (it stays on the shelf)
   const [stamped, setStamped] = useState<string | null>(null);
@@ -364,7 +366,14 @@ export default function BabelShop() {
                   {t("babel.shop.pickTitle")}
                 </h2>
                 <div
-                  className="babel-shop"
+                  className={`babel-shop ${landed ? "is-landed" : ""}`}
+                  onAnimationEnd={(e) => {
+                    // (the shop's opening is over: new or bought goods show
+                    // at once, no drop again)
+                    if (e.animationName !== "babel-shop-drop") return;
+                    const all = e.currentTarget.querySelectorAll(".babel-card");
+                    if (e.target === all[all.length - 1]) setLanded(true);
+                  }}
                   style={{ "--offers": shown.length } as React.CSSProperties}
                 >
                   {shown.map((offer) => {

@@ -18,6 +18,7 @@
  * index (clickable) on the right, the text under the picture; ↑ ↓ (the
  * index is a column; ← → also work) and Esc.
  */
+import lexioLogo from "../assets/lexio-logo.svg";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
@@ -29,11 +30,8 @@ import { MODE_SYMBOL } from "./ModePicker";
 import { useSlides } from "./onboarding/slides";
 import logo from "../assets/lexio-logo.svg";
 
-const LEXIO_ICON = (
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <path fill="none" stroke="currentColor" strokeWidth="3.6" strokeLinecap="round" d="M6 5l12 14M18 5 6 19" />
-  </svg>
-);
+// The app's own walkthrough: the LEXIO logo
+const LEXIO_ICON = <img className="ob-badge__logo" src={lexioLogo} alt="" />;
 
 const BackIcon = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true">

@@ -624,6 +624,8 @@ export default function useBabelFloor({
         s += effects.cleanStreakSeconds;
       }
       if (nth < effects.kickoffWords) s += w.word.length * effects.kickoffPerLetter;
+      // Estreno: its words also give a second per letter
+      if (nth < effects.openingWords) s += w.word.length;
       if (effects.streakSeconds) {
         const recent = [...recentRef.current, now].filter((t) => now - t <= STREAK_WINDOW_MS);
         if (recent.length >= STREAK_WORDS) {
@@ -660,6 +662,8 @@ export default function useBabelFloor({
       if (!cold && nth < effects.openingWords) times("opening", effects.openingMultiplier);
       if (!cold && rhymes) times("rhyme", effects.rhymeMultiplier);
       if (!cold && anagram) times("anagram", effects.anagramMultiplier);
+      // Diana: a shining word also counts double
+      if (!cold && run.targetWords?.includes(w.word)) times("target", 2);
       if (effects.comboCap) {
         const combo = Math.min(comboRef.current, effects.comboCap);
         comboRef.current += 1;

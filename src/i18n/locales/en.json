@@ -1000,8 +1000,8 @@
       },
       "opening": {
         "name": "OPENING",
-        "desc": "THE FIRST WORD OF EACH FLOOR IS WORTH TRIPLE",
-        "descUp": "THE FIRST TWO WORDS OF EACH FLOOR ARE WORTH TRIPLE"
+        "desc": "THE FIRST WORD OF EACH FLOOR IS WORTH TRIPLE AND GIVES 1 S PER LETTER",
+        "descUp": "THE FIRST TWO WORDS OF EACH FLOOR ARE WORTH TRIPLE AND GIVE 1 S PER LETTER"
       },
       "rhyme": {
         "name": "RHYME",
@@ -1020,8 +1020,8 @@
       },
       "target": {
         "name": "BULLSEYE",
-        "desc": "ON EACH FLOOR A WORD SHINES (ONLY ITS PLACE): FINDING IT GIVES +8 S AND 2 COINS",
-        "descUp": "ON EACH FLOOR TWO WORDS SHINE (ONLY THEIR PLACE): EACH GIVES +8 S AND 2 COINS"
+        "desc": "ON EACH FLOOR A WORD SHINES (ONLY ITS PLACE): FINDING IT GIVES DOUBLE POINTS, +8 S AND 2 COINS",
+        "descUp": "ON EACH FLOOR TWO WORDS SHINE (ONLY THEIR PLACE): EACH GIVES DOUBLE POINTS, +8 S AND 2 COINS"
       },
       "tide": {
         "name": "TIDE",
@@ -1391,7 +1391,9 @@
       "climbDetail": "FLOOR {{floor}} × 10",
       "coinPoints": "COINS EARNED",
       "coinPointsDetail": "{{n}} × {{p}} POINTS",
-      "nextFloor": "NEXT FLOOR"
+      "nextFloor": "NEXT FLOOR",
+      "perfectElite": "PERFECT VS ELITE OR BOSS",
+      "perfectEliteDetail": "+50 % OF THE FLOOR"
     },
     "used": "USED",
     "usedOf": "{{n}}/{{total}} USED",
@@ -1421,7 +1423,7 @@
       "now": "NOW",
       "ok": "GOT IT",
       "rules": {
-        "cooldown": "1 WORD EVERY {{s}} S",
+        "cooldown": "WAIT {{s}} S BETWEEN WORDS",
         "blackout": "LETTERS DARK {{d}} S EVERY {{s}} S",
         "shuffle": "SHUFFLES EVERY {{s}} S",
         "thief_one": "STEALS {{count}} TILE {{d}} S EVERY {{s}} S",
@@ -2013,7 +2015,8 @@
       "limit": "YOU'VE REACHED THE LIMIT OF FRIENDS OR REQUESTS",
       "noProfile": "YOU NEED AN ACCOUNT WITH A NAME",
       "generic": "SOMETHING WENT WRONG. TRY AGAIN"
-    }
+    },
+    "guestTitle": "FRIENDS"
   },
   "notices": {
     "current": "CURRENT · {{count}}",
@@ -2096,7 +2099,9 @@
     "langHint": "YOU CAN CHANGE IT ANY TIME",
     "modesTitle": "WHAT CAN YOU DO IN LEXIO?",
     "modesPrev": "PREVIOUS MODE",
-    "modesNext": "NEXT MODE"
+    "modesNext": "NEXT MODE",
+    "playGuest": "PLAY AS GUEST",
+    "howTo": "HOW TO PLAY"
   },
   "auth": {
     "title": "WHO'S PLAYING?",
@@ -2149,7 +2154,8 @@
       "weakPassword": "THE PASSWORD MUST HAVE AT LEAST 8 CHARACTERS",
       "rateLimit": "TOO MANY ATTEMPTS. WAIT A BIT",
       "googleInUse": "THAT GOOGLE ACCOUNT IS ALREADY LINKED TO ANOTHER PLAYER",
-      "generic": "SOMETHING WENT WRONG. TRY AGAIN"
+      "generic": "SOMETHING WENT WRONG. TRY AGAIN",
+      "badCredentials": "WRONG USERNAME OR PASSWORD"
     },
     "haveAccount": "GOT AN ACCOUNT? SIGN IN HERE",
     "subtitle": "THIS IS HOW OTHER PLAYERS WILL SEE YOU",
@@ -2169,7 +2175,18 @@
     "recovery": "RECOVERY",
     "deleteTitle": "DELETE YOUR ACCOUNT?",
     "deleteBody": "IT WILL BE DELETED FOREVER. THIS CAN'T BE UNDONE.",
-    "deleteYes": "YES, DELETE"
+    "deleteYes": "YES, DELETE",
+    "createTitle": "CREATE YOUR ACCOUNT",
+    "createHint": "YOUR NAME, ONLY YOURS, ON ANY DEVICE",
+    "signInTitle": "SIGN IN",
+    "signInHint": "WELCOME BACK!",
+    "createTag": "NEW",
+    "signInTag": "SIGN IN",
+    "googleCreate": "CREATE WITH GOOGLE",
+    "googleSignIn": "SIGN IN WITH GOOGLE",
+    "orUser": "OR WITH A USERNAME",
+    "switchCreateShort": "CREATE ONE",
+    "switchSignInShort": "SIGN IN"
   },
   "clans": {
     "playAs": "PLAY AS",

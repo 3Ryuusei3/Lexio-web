@@ -35,6 +35,7 @@ import FullscreenButton from "../atoms/FullscreenButton";
 import PlayersSelector, { type StartMode } from "../atoms/PlayersSelector";
 import QrScannerModal from "../atoms/QrScannerModal";
 import UserBadge from "../atoms/UserBadge";
+import WelcomeLanguage from "../atoms/WelcomeLanguage";
 import usePlayerReady from "../hooks/usePlayerReady";
 import HelpButton from "../atoms/HelpButton";
 import InstallModal from "../atoms/InstallModal";
@@ -754,6 +755,8 @@ export default function GameStart() {
   const userSplit = userOpen && !isMobileUa;
   // Desktop, the first visit: two boxes too, the name on the left and,
   // on the right, what can be played (the modes, one after another)
+  // The first visit's home (the name, or ENTRAR)
+  const welcomeHome = welcome && homeStep === "modes" && !userOpen;
   const welcomeSplit =
     welcome && !userOpen && homeStep === "modes" && !isMobileUa;
   // The mode picker with a player: "Mi usuario" and, beside it, the other
@@ -1148,7 +1151,7 @@ export default function GameStart() {
             {/* (the mode picker with a player and "Mi usuario" have them
                   in their own places) */}
             {/* (not over a mode's ranking tab) */}
-            {!userRow && !userOpen && !rankingTab && (
+            {!userRow && !userOpen && !rankingTab && !welcomeHome && (
               <>
                 {isMobileUa && joinButton}
                 <div className="h-section gap-xs f-jc-c secondary-actions">
@@ -1212,13 +1215,34 @@ export default function GameStart() {
             </div>
           )}
         </div>
-        <UserBadge />
-        {/* Top-right corner: "¿Falta algo?" next to the sound button */}
-        <div className="panel-actions">
-          <HelpButton onClick={() => setFeedbackOpen(true)} />
-          <FullscreenButton />
-          <GameSound />
-        </div>
+        {/* The first visit: the language and how to play, nothing else */}
+        {welcomeHome ? (
+          <>
+            <WelcomeLanguage />
+            <div className="panel-actions">
+              <button
+                type="button"
+                className="btn btn--sta btn--xs"
+                onClick={() => {
+                  setHowtoIntro(false);
+                  setHowToPlayModal(true);
+                }}
+              >
+                {t("welcome.howTo")}
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
+            <UserBadge />
+            {/* Top-right corner: "¿Falta algo?" next to the sound button */}
+            <div className="panel-actions">
+              <HelpButton onClick={() => setFeedbackOpen(true)} />
+              <FullscreenButton />
+              <GameSound />
+            </div>
+          </>
+        )}
       </div>
       {/* Mobile: outside the panel, stuck to the bottom of the screen */}
       {isMobileUa && !onModes && (
