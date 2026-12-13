@@ -65,6 +65,19 @@ function resumeContext(ctx: AudioContext) {
   scheduleSuspend();
 }
 
+/*
+ * Preloads asked for before the first tap / key wait for it: creating an
+ * AudioContext before a gesture makes browsers warn in the console
+ * ("AudioContext was prevented from starting automatically").
+ */
+const pendingPreloads = new Set<string>();
+function hasUserGesture(): boolean {
+  if (typeof navigator === "undefined") return true;
+  const ua = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation;
+  // Browsers without userActivation: assume yes (old behaviour)
+  return ua ? ua.hasBeenActive : true;
+}
+
 // Browsers start audio "suspended" until a tap / key: wake it up then
 // (a resume inside a gesture is what unlocks it on iOS).
 // iOS: play like media (as the <audio> music does), not muted by the
@@ -83,6 +96,12 @@ if (typeof window !== "undefined") {
     if (!isSoundOn()) return;
     const ctx = getContext();
     if (ctx) resumeContext(ctx);
+    // Decode what was asked for before the first gesture
+    if (ctx && pendingPreloads.size) {
+      const urls = [...pendingPreloads];
+      pendingPreloads.clear();
+      urls.forEach(preloadSound);
+    }
   };
   for (const ev of ["pointerdown", "keydown", "touchend"]) {
     window.addEventListener(ev, wake, { capture: true, passive: true });
@@ -119,6 +138,10 @@ export function preloadSound(url: string) {
   // decodes the sound then)
   if (!isSoundOn()) return;
   const src = keyOf(url);
+  if (!context && !hasUserGesture()) {
+    pendingPreloads.add(src);
+    return;
+  }
   const ctx = getContext();
   if (!ctx || buffers.has(src) || loading.has(src)) return;
   const job = fetch(src)
