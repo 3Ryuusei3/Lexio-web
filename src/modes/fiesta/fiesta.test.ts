@@ -4,6 +4,7 @@ import easyJson from "../../data/easy.json";
 import mediumJson from "../../data/medium.json";
 import { INITIAL_FIESTA, type FiestaRunState } from "../../store/useFiestaStore";
 import { GAMES } from "./registry";
+import { GAME_INFO } from "./catalog";
 import {
   AHORCADO_HIDDEN_POINTS,
   AHORCADO_LETTER_POINTS,
@@ -157,12 +158,23 @@ describe("scoring", () => {
   });
 });
 
+// Runs every generator against the full dictionary: slower than the default 5 s
+const SLOW_TEST_MS = 60_000;
+
 describe("games build valid rounds", () => {
   it("every game builds rounds with the real dictionary", () => {
     for (const id of Object.keys(GAMES) as FiestaGameId[]) {
       for (let seed = 1; seed <= 6; seed++) {
         expect(GAMES[id].create(ctxFor(seed)), `${id} #${seed}`).not.toBeNull();
       }
+    }
+  }, SLOW_TEST_MS);
+
+  it("the room screens' catalog matches the games", () => {
+    expect(Object.keys(GAME_INFO).sort()).toEqual(Object.keys(GAMES).sort());
+    for (const id of Object.keys(GAMES) as FiestaGameId[]) {
+      const g = GAMES[id];
+      expect(GAME_INFO[id], id).toEqual({ kind: g.kind, teams: g.teams, ...(g.retired ? { retired: true } : {}) });
     }
   });
 
@@ -707,7 +719,7 @@ describe("typing games", () => {
       }
     }
     expect(made).toBe(30);
-  });
+  }, SLOW_TEST_MS);
 
   it("LETRAS QUE BAILAN: only words of 4 letters or more", () => {
     for (let k = 0; k < 5; k++) {

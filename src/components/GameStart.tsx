@@ -18,7 +18,6 @@ import WelcomeModes from "../atoms/WelcomeModes";
 import UserTile from "../atoms/UserTile";
 
 import useRandomWords from "../hooks/useRandomWords";
-import useBackgroundAudio from "../hooks/useBackgroundAudio";
 import useSetMechanics from "../hooks/useSetMechanics";
 import useDailyChallenge from "../hooks/useDailyChallenge";
 import useRoomManager from "../hooks/useRoomManager";
@@ -271,7 +270,6 @@ export default function GameStart() {
   useSetMechanics(gameMechanics, level, activeMode.generatesMechanics);
   useRandomWords(gameDifficulty, players === "multi");
 
-  useBackgroundAudio(volume);
   // The modes' sounds, ready for the first tap
   useEffect(() => {
     if (volume > 0)

@@ -8,7 +8,7 @@ import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
 import closeIcon from "../../assets/close.svg";
-import { GAMES, LONG_GAMES, SHORT_GAMES } from "../../modes/fiesta/registry";
+import { GAME_INFO, LONG_GAMES, SHORT_GAMES } from "../../modes/fiesta/catalog";
 import { MIN_CUSTOM_GAMES, type FiestaGameId } from "../../modes/fiesta/types";
 
 export default function FiestaGamePicker({
@@ -33,7 +33,7 @@ export default function FiestaGamePicker({
       <div className="fiesta-picker__grid">
         {ids.map((id) => {
           const on = picked.includes(id);
-          const team = GAMES[id].teams.length > 1 ? "both" : GAMES[id].teams[0];
+          const team = GAME_INFO[id].teams.length > 1 ? "both" : GAME_INFO[id].teams[0];
           return (
             <button
               key={id}

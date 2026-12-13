@@ -21,6 +21,7 @@ html:has(.room-mode--fiesta) {
   --bg-dots: color-mix(in srgb, var(--clr-lose) 45%, var(--clr-bg-primary));
   background-color: #551067;
   background-color: color-mix(in srgb, var(--clr-lose) 14%, #3a0560);
+  --page-bg: color-mix(in srgb, var(--clr-lose) 14%, #3a0560);
 }
 // Four modes: all in one row on computers (phones keep one per row)
 html:not(.mobile) .mode-picker__list:has(.mode-tile:nth-child(4)) {

@@ -15,6 +15,7 @@ import GameSound from "../../atoms/GameSound";
 import FullscreenButton from "../../atoms/FullscreenButton";
 import useMobileLayout from "../../hooks/useMobileLayout";
 import Word from "../../types/Word";
+import ShuffledWordObjectType from "../../types/ShuffledWordObject";
 import Difficulty from "../../types/Difficulty";
 import { RUNNING_OUT_OF_TIME_PERCENTAGE } from "../../constant";
 import {
@@ -45,7 +46,7 @@ interface HostGameViewProps {
     still: boolean;
     mirrored: boolean;
   };
-  shuffledWordObject: any;
+  shuffledWordObject: ShuffledWordObjectType[];
   percentage: number;
   showLettersPercentage: number;
   timeLeft: number;

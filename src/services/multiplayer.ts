@@ -28,18 +28,6 @@ export interface RoomPlayerRow {
   role: "host" | "player";
 }
 
-export interface RoomWordRow {
-  id: number;
-  room_id: number;
-  round_id: number | null;
-  player_id: number;
-  word: string;
-  status: "pending" | "correct" | "rejected" | string;
-  validated_by?: number | null;
-  validated_at?: string | null;
-  room_players?: { name: string } | { name: string }[] | null;
-}
-
 /**
  * Creates the room and its host player. `roomName` (group name, rooms without
  * a main screen) is what the global ranking shows; empty -> the host's name.
@@ -273,19 +261,6 @@ export async function startRoomWithWord(
   };
 }
 
-// Seed all possible words for the new round as pending rows in room_words
-export async function seedRoundWords(
-  code: string,
-  words: string[],
-): Promise<DbResponse<{ inserted: number }>> {
-  const { data, error } = await supabase.rpc("seed_round_words", {
-    p_code: code,
-    p_words: words,
-  });
-  if (error) return { data: null, error };
-  return { data: data as any, error: null };
-}
-
 // Submit a word (auto validation server-side)
 export async function submitWord(
   code: string,
@@ -300,47 +275,7 @@ export async function submitWord(
     p_is_valid: isValid,
   });
   if (error) return { data: null, error };
-  return { data: data as any, error: null };
-}
-
-// Fetch current correct words for the latest round
-export async function getCorrectWords(
-  roomId: number,
-  roundId?: number,
-): Promise<DbResponse<RoomWordRow[]>> {
-  const query = supabase
-    .from("room_words")
-    .select("id,room_id,round_id,player_id,word,status,room_players(name)")
-    .eq("room_id", roomId)
-    .eq("status", "correct");
-  if (roundId) query.eq("round_id", roundId);
-  return await query.order("id", { ascending: true });
-}
-
-// Fetch all words for a round (pending + correct) to build a consistent board
-export async function getRoundWords(
-  roomId: number,
-  roundId: number,
-): Promise<DbResponse<{ word: string; status: string }[]>> {
-  const { data, error } = await supabase
-    .from("room_words")
-    .select("word,status")
-    .eq("room_id", roomId)
-    .eq("round_id", roundId)
-    .order("word", { ascending: true });
-  if (error) return { data: null, error };
-  return { data: data as any, error: null };
-}
-
-export async function getPlayerNameById(
-  playerId: number,
-): Promise<DbResponse<{ name: string }>> {
-  const { data, error } = await supabase
-    .from("room_players")
-    .select("name")
-    .eq("id", playerId)
-    .single();
-  return { data: data as any, error };
+  return { data: data as { status: string }, error: null };
 }
 
 export async function finishRoundToLobby(
@@ -427,39 +362,6 @@ export async function finishRoundToLost(
   };
 }
 
-// Helpers to check completion by counting correct words for the latest round
-export async function getLatestRoundId(
-  roomId: number,
-): Promise<DbResponse<number>> {
-  const { data, error } = await supabase
-    .from("rounds")
-    .select("id")
-    .eq("room_id", roomId)
-    .order("id", { ascending: false })
-    .limit(1)
-    .single();
-  if (error) return { data: null, error };
-  return { data: (data as any)?.id as number, error: null };
-}
-
-export async function getCorrectCountForRound(
-  roomId: number,
-  roundId: number,
-): Promise<DbResponse<number>> {
-  const { data, error } = await supabase
-    .from("room_words")
-    .select("id", { count: "exact", head: true })
-    .eq("room_id", roomId)
-    .eq("round_id", roundId)
-    .eq("status", "correct");
-  if (error) return { data: null, error };
-  // @ts-ignore: count is available on Postgrest response
-  return {
-    data: (data as any)?.length ?? (data as any)?.count ?? 0,
-    error: null,
-  };
-}
-
 export async function setNewRoomCode(
   oldCode: string,
   newCode: string,
@@ -471,7 +373,10 @@ export async function setNewRoomCode(
     p_new_code: newCode,
   });
   if (error) return { data: null, error };
-  return { data: data as any, error: null };
+  return {
+    data: data as { room_id: number; old_code: string; new_room_code: string },
+    error: null,
+  };
 }
 
 // Inicia una ronda guardando su duración en el servidor (reloj compartido).

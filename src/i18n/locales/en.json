@@ -1,4 +1,9 @@
 {
+  "errorScreen": {
+    "title": "SOMETHING WENT WRONG",
+    "text": "WE HAVE LOGGED IT SO WE CAN FIX IT. GO BACK TO THE START AND KEEP PLAYING.",
+    "home": "BACK TO THE START"
+  },
   "common": {
     "play": "PLAY",
     "playAgain": "PLAY AGAIN",
@@ -1963,7 +1968,7 @@
   "user": {
     "title": "MY PROFILE",
     "heading": "MY ACCOUNT",
-    "desc": "NOTICES, FRIENDS, CLANS AND YOUR ACCOUNT",
+    "desc": "NOTICES, FRIENDS, CLANS, SETTINGS AND YOUR ACCOUNT",
     "descShort": "FRIENDS, CLANS AND ACCOUNT",
     "tabs": {
       "notices": "NOTICES",

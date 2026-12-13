@@ -9,7 +9,9 @@ import useGameStore from "../../store/useGameStore";
 import useFiestaStore from "../../store/useFiestaStore";
 import { useRoomRealtimeStore } from "../../realtime/roomRealtime";
 import { restoreHostParty, startHostSync, startPlayerSync } from "./room";
-import { resetFiesta, resumeFiesta, startFiesta, syncPlayers } from "./controller";
+// The party's engine and games load only in a FIESTA room (not with the app).
+// Every call goes through this one import, so they keep their order.
+const controller = () => import("./controller");
 import type { FiestaPlayer } from "./types";
 import useFiestaSounds from "./useFiestaSounds";
 
@@ -30,16 +32,26 @@ export default function useFiestaRoom() {
   useEffect(() => {
     if (!active) return;
     if (role !== "host") return startPlayerSync();
-    // A reload keeps the host's party (same tab) and it goes on
-    restoreHostParty(roomCode);
-    void resumeFiesta();
-    return startHostSync(roomCode);
+    // A reload keeps the host's party (same tab) and it goes on (after a
+    // reset queued by the effect below, when the room changed)
+    let stop: (() => void) | undefined;
+    let cancelled = false;
+    void controller().then((c) => {
+      if (cancelled) return;
+      restoreHostParty(roomCode);
+      void c.resumeFiesta();
+      stop = startHostSync(roomCode);
+    });
+    return () => {
+      cancelled = true;
+      stop?.();
+    };
   }, [active, role, roomCode]);
 
   // A new room (or leaving it): a fresh party
   useEffect(() => {
     if (!isFiesta) return;
-    return () => resetFiesta();
+    return () => void controller().then((c) => c.resetFiesta());
   }, [isFiesta, roomCode]);
 
   // Players of the room (the host is the main screen: it doesn't play)
@@ -53,11 +65,11 @@ export default function useFiestaRoom() {
   const phase = useFiestaStore((s) => s.phase);
   useEffect(() => {
     if (!isHost || screen !== "game" || phase !== "idle") return;
-    void startFiesta(players);
+    void controller().then((c) => c.startFiesta(players));
   }, [isHost, screen, phase, players]);
 
   // Host: late joiners play from the next answer on
   useEffect(() => {
-    if (isHost) syncPlayers(players);
+    if (isHost) void controller().then((c) => c.syncPlayers(players));
   }, [isHost, players]);
 }

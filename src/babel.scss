@@ -4631,6 +4631,7 @@ html:has(.babel-screen--shop) {
   --bg-dots: color-mix(in srgb, var(--clr-accent-primary) 60%, #3a0a52);
   background-color: #4a234b;
   background-color: color-mix(in srgb, var(--clr-accent-primary) 14%, #2c0752);
+  --page-bg: color-mix(in srgb, var(--clr-accent-primary) 14%, #2c0752);
 
   body::after {
     opacity: 0.85;
@@ -4642,6 +4643,7 @@ html:has(.babel-screen--event) {
   --bg-dots: color-mix(in srgb, var(--clr-win) 55%, #1d0a5a);
   background-color: #21276f;
   background-color: color-mix(in srgb, var(--clr-win) 12%, #210a5e);
+  --page-bg: color-mix(in srgb, var(--clr-win) 12%, #210a5e);
 
   body::after {
     opacity: 0.85;

@@ -55,7 +55,7 @@ export default function useDailyChallenge() {
       setPlayedCheck(
         name ? await checkIfAlreadyPlayed(name, data.challenge_number) : false,
       );
-    } catch (err) {
+    } catch {
       setError("Error cargando reto diario");
     } finally {
       setLoading(false);

@@ -1,7 +1,7 @@
 import { create } from "zustand";
 
 import type { PlayState } from "../modes/fiesta/games";
-import { GAMES } from "../modes/fiesta/registry";
+import { GAME_INFO } from "../modes/fiesta/catalog";
 import { MIN_CUSTOM_GAMES } from "../modes/fiesta/types";
 import type {
   FiestaCount,
@@ -172,7 +172,7 @@ type FiestaOptions = Pick<FiestaRunState, "list" | "picked" | "count" | "maxPlay
 function savedOptions(): FiestaOptions {
   try {
     const raw = JSON.parse(localStorage.getItem(OPTIONS_KEY) ?? "{}") as Partial<FiestaRunState>;
-    const picked = Array.isArray(raw.picked) ? raw.picked.filter((id) => id in GAMES && !GAMES[id].retired) : [];
+    const picked = Array.isArray(raw.picked) ? raw.picked.filter((id) => id in GAME_INFO && !GAME_INFO[id].retired) : [];
     const list =
       raw.list === "juntos" || raw.list === "todos" || raw.list === "mezcla" ? raw.list
       : raw.list === "custom" && picked.length >= MIN_CUSTOM_GAMES ? "custom"

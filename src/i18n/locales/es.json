@@ -1,4 +1,9 @@
 {
+  "errorScreen": {
+    "title": "ALGO HA FALLADO",
+    "text": "LO HEMOS APUNTADO PARA ARREGLARLO. VUELVE AL INICIO Y SIGUE JUGANDO.",
+    "home": "VOLVER AL INICIO"
+  },
   "common": {
     "play": "JUGAR",
     "playAgain": "JUGAR DE NUEVO",
@@ -1948,7 +1953,7 @@
   "user": {
     "title": "MI USUARIO",
     "heading": "MI CUENTA",
-    "desc": "AVISOS, AMIGOS, CLANES Y TU CUENTA",
+    "desc": "AVISOS, AMIGOS, CLANES, CONFIGURACIÓN Y TU CUENTA",
     "descShort": "AMIGOS, CLANES Y TU CUENTA",
     "tabs": {
       "notices": "AVISOS",

@@ -14,7 +14,7 @@ import useGameStore from "../../store/useGameStore";
 import { useRoomRealtimeStore } from "../../realtime/roomRealtime";
 import { sanitizePlayerName } from "../../utils";
 import { FIESTA_COUNTS, MIN_CUSTOM_GAMES, type FiestaCount, type FiestaList } from "../../modes/fiesta/types";
-import { LONG_GAMES, SHORT_GAMES } from "../../modes/fiesta/registry";
+import { LONG_GAMES, SHORT_GAMES } from "../../modes/fiesta/catalog";
 import FiestaGamePicker from "./FiestaGamePicker";
 
 const LISTS: FiestaList[] = ["juntos", "todos", "mezcla", "custom"];

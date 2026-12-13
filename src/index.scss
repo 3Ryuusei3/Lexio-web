@@ -77,6 +77,7 @@
   color: var(--clr-text-secondary);
   // The dots are drawn by body::before (they drift slowly)
   background-color: var(--clr-bg-primary);
+  --page-bg: var(--clr-bg-primary);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   font-variant-numeric: tabular-nums;
@@ -9319,29 +9320,34 @@ html:has(.room-mode--arcade) {
     var(--clr-accent-primary) 7%,
     var(--clr-bg-primary)
   );
+  --page-bg: color-mix( in srgb, var(--clr-accent-primary) 7%, var(--clr-bg-primary) );
 }
 html:has(.mode-head__badge--babel),
 html:has(.room-mode--babel) {
   --bg-dots: color-mix(in srgb, var(--clr-babel) 55%, var(--clr-bg-primary));
   background-color: #612359;
   background-color: color-mix(in srgb, var(--clr-babel) 20%, #3a0560);
+  --page-bg: color-mix(in srgb, var(--clr-babel) 20%, #3a0560);
 }
 html:has(.mode-head__badge--daily),
 html:has(.room-mode--daily) {
   --bg-dots: color-mix(in srgb, var(--clr-still) 45%, var(--clr-bg-primary));
   background-color: #312468;
   background-color: color-mix(in srgb, var(--clr-still) 13%, #34066e);
+  --page-bg: color-mix(in srgb, var(--clr-still) 13%, #34066e);
 }
 // Mi cuenta: blue
 html:has(.mode-head__badge--user) {
   --bg-dots: color-mix(in srgb, #4d7cff 50%, var(--clr-bg-primary));
   background-color: #2e1e89;
   background-color: color-mix(in srgb, #3d6bff 22%, #2a0868);
+  --page-bg: color-mix(in srgb, #3d6bff 22%, #2a0868);
 }
 html:has(.mode-head__badge--join) {
   --bg-dots: color-mix(in srgb, var(--clr-win) 40%, var(--clr-bg-primary));
   background-color: #31217c;
   background-color: color-mix(in srgb, var(--clr-win) 11%, #34066e);
+  --page-bg: color-mix(in srgb, var(--clr-win) 11%, #34066e);
 }
 // Desktop home: the same height for every step and mode, so switching never
 // moves the logo or the boxes (the tallest menu is the classic game's)
@@ -11441,6 +11447,7 @@ html:has(.room-mode--infinite) {
   --bg-dots: color-mix(in srgb, var(--clr-classic) 38%, #3a1a40);
   background-color: #472741;
   background-color: color-mix(in srgb, #6b4a35 45%, #2a0b4a);
+  --page-bg: color-mix(in srgb, #6b4a35 45%, #2a0b4a);
 }
 .btn.btn--classic {
   color: var(--clr-ink);
@@ -12540,6 +12547,7 @@ html:not(.mobile) .arcade-lost__stats > .stat-box {
 // edges, so the stripes never jump)
 html.lexio-mode.lexio-mode {
   background-color: #7534c4;
+  --page-bg: #7534c4;
 }
 // (the top layer restarts its drift with it: when MODO LEXIO ends the bottom
 // one starts its dots from the beginning, and alone it was half a step off
@@ -12674,6 +12682,7 @@ html.lexio-mode.lexio-mode.lexio-super body::before {
 }
 html.lexio-mode.lexio-mode.lexio-super {
   background-color: #c02a73;
+  --page-bg: #c02a73;
 }
 // The box: a pink frame that beats (pink ↔ gold, glowing)
 // Two layers the size of the box draw the frame (its outline is hidden): the
@@ -12831,6 +12840,7 @@ html[data-arcade-era] {
   --era-tint-dots: 42%;
   --bg-dots: color-mix(in srgb, var(--era-tint) var(--era-tint-dots), var(--era-base));
   background-color: color-mix(in srgb, var(--era-tint) var(--era-tint-bg), var(--era-base));
+  --page-bg: color-mix(in srgb, var(--era-tint) var(--era-tint-bg), var(--era-base));
 }
 // The tint glows from above and below (the round-won glow takes over)
 html[data-arcade-era]:not(.is-round-won) body::after {
@@ -14189,7 +14199,9 @@ html:not(.mobile) .room-create-line > * {
 // iOS 26+ (installed app): no black-translucent status bar any more, so
 // the page starts below it and out of the system's blur (Apple's advice).
 // iOS paints that opaque bar from a real fixed element on the top edge
-// (not pseudo-elements): this 1px line, in the page's purple
+// (not pseudo-elements): this 1px line, in the page's purple (--page-bg: the
+// same color as the page's background, which changes with the screen; a
+// fixed purple showed as a line over the header on the tinted ones)
 #status-bar-fill {
   position: fixed;
   top: 0;
@@ -14199,6 +14211,9 @@ html:not(.mobile) .room-create-line > * {
   z-index: 10000;
   pointer-events: none;
   background-color: #420072;
+  background-color: var(--page-bg, #420072);
+  // (the page's background fades between screens: the same here)
+  transition: background-color 0.5s;
 }
 
 // First visit: two ways in (as a guest with the name, or ENTRAR), the
@@ -14375,5 +14390,33 @@ html .access-modal .access-modal__legal {
     width: 100%;
     // (the bar's buttons stand as tall as its square arrow buttons)
     min-height: 3.5rem;
+  }
+}
+
+// Screen that crashed (atoms/ErrorBoundary)
+.error-screen {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+
+.error-screen .error-screen__box {
+  text-align: center;
+  width: 100%;
+  max-width: 26rem;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  flex: 0 0 auto;
+
+  p {
+    color: var(--clr-text-secondary);
+  }
+
+  .btn {
+    width: 100%;
+    margin-top: auto;
   }
 }

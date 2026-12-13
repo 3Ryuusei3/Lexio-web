@@ -59,7 +59,7 @@ export default function PlayersRanking({
   const sorted = useMemo(() => {
     const key = effectiveKey as "score" | "last_round_score";
     return [...nonHostPlayers].sort(
-      (a: any, b: any) => (b[key] || 0) - (a[key] || 0),
+      (a, b) => (b[key] || 0) - (a[key] || 0),
     );
   }, [nonHostPlayers, effectiveKey]);
 

@@ -22,7 +22,6 @@ import InviteModal from "../atoms/InviteModal";
 import useGroupName from "../hooks/useGroupName";
 import useBabelStore from "../store/useBabelStore";
 import { prepareBabelRoomRun, resetBabelRun } from "../modes/babel/controller";
-import { resetFiesta } from "../modes/fiesta/controller";
 import useFiestaStore from "../store/useFiestaStore";
 import { arcadeRoundTime } from "../modes/arcade";
 import useArcadeStore, { resetArcadeRun } from "../store/useArcadeStore";
@@ -124,7 +123,10 @@ export default function GameRoom() {
     try {
       // (BABEL: the shared run was set on floor 1 with its welcome)
       // FIESTA: a fresh party (it starts after the countdown)
-      if (isFiesta) resetFiesta(trial);
+      if (isFiesta) {
+        const { resetFiesta } = await import("../modes/fiesta/controller");
+        resetFiesta(trial);
+      }
       // (INFINITO: the fresh run was set with its welcome)
       // INFINITO arcade: level 1's era can add seconds (RELOJ GENEROSO)
       const { gameTime, level } = useGameStore.getState();

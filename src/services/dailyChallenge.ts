@@ -1,3 +1,4 @@
+import type { PostgrestError } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
 import { markScoreSaved } from "../realtime/scoresRealtime";
 import { getDeviceId } from "../utils/deviceId";
@@ -8,7 +9,7 @@ import {
 
 export const getDailyChallenge = async (): Promise<{
   data: DailyChallenge | null;
-  error: any;
+  error: PostgrestError | string | null;
 }> => {
   const { data, error } = await supabase.rpc("get_daily_challenge");
 
@@ -51,7 +52,7 @@ export const saveDailyChallengeScore = async (params: {
 
 export const getDailyChallengeRanking = async (
   challengeNumber: number
-): Promise<{ data: DailyChallengeRankingEntry[] | null; error: any }> => {
+): Promise<{ data: DailyChallengeRankingEntry[] | null; error: PostgrestError | null }> => {
   const args = { p_challenge_number: challengeNumber };
   // v2 also returns user_id (the check mark); older database: the old one
   let { data, error } = await supabase.rpc(

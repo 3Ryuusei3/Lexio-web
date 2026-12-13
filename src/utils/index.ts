@@ -111,13 +111,16 @@ const getDictionaryUrl = (word: string, language: string): string => {
 };
 
 const countLetters = (word: string): { [key: string]: number } => {
-  return word.split("").reduce((acc: any, letter: string) => {
+  return word.split("").reduce((acc: { [key: string]: number }, letter: string) => {
     acc[letter] = (acc[letter] || 0) + 1;
     return acc;
   }, {});
 };
 
-const canFormWord = (wordCount: any, lettersCount: any): boolean => {
+const canFormWord = (
+  wordCount: { [key: string]: number },
+  lettersCount: { [key: string]: number },
+): boolean => {
   return Object.keys(wordCount).every((key) => (lettersCount[key] || 0) >= wordCount[key]);
 };
 

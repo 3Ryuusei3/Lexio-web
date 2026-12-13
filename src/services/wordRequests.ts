@@ -1,9 +1,10 @@
+import type { PostgrestError } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
 import { getPlayLanguage } from "../i18n/playLanguage";
 
 export type DbResponse<T> = {
   data: T | null;
-  error: any;
+  error: PostgrestError | null;
 };
 
 /**
@@ -31,7 +32,7 @@ interface WordRequestParams {
 
 export async function submitWordRequest(
   params: WordRequestParams,
-): Promise<DbResponse<any>> {
+): Promise<DbResponse<null>> {
   const { data, error } = await insertRequest({
     word: params.word,
     difficulty: params.difficulty,
@@ -57,7 +58,7 @@ interface FeedbackParams {
  */
 export async function submitFeedback(
   params: FeedbackParams,
-): Promise<DbResponse<any>> {
+): Promise<DbResponse<null>> {
   const { data, error } = await insertRequest({
     type: "feedback",
     message: params.message,

@@ -4,16 +4,20 @@ import backgroundMusic from '../assets/sounds/background.mp3';
 import { createLoop, isSoundOn, preloadSound } from '../utils/sound';
 
 /**
- * Background music of the start screen. Browsers only let it start after a
+ * Background music of the start screen and the room's waiting room (it
+ * changes to the game's music at the countdown). Mounted once (GamePage) and
+ * only played while `active`. Browsers only let it start after a
  * tap/click, so it waits for the first one. Turning the sound off pauses it
  * right away (iOS ignores the volume, so it has to stop, not go quiet);
  * turning it on again resumes it. It loops through Web Audio, with no gap
  * between the end and the start (an <audio loop> leaves a short silence).
  */
-const useBackgroundAudio = (volume: number = 0.5) => {
+const useBackgroundAudio = (volume: number = 0.5, active = true) => {
   const loopRef = useRef<ReturnType<typeof createLoop> | null>(null);
   // A tap/click already happened (the browser allows playing)
   const unlockedRef = useRef(false);
+  const activeRef = useRef(active);
+  activeRef.current = active;
 
   useEffect(() => {
     // Not downloaded until it can play (the first tap): many never hear it
@@ -25,7 +29,7 @@ const useBackgroundAudio = (volume: number = 0.5) => {
       unlockedRef.current = true;
       document.removeEventListener('click', unlock);
       setTimeout(() => {
-        if (isSoundOn()) loop.play();
+        if (activeRef.current && isSoundOn()) loop.play();
       });
     };
     document.addEventListener('click', unlock);
@@ -41,7 +45,7 @@ const useBackgroundAudio = (volume: number = 0.5) => {
     // "playback" session it would keep playing and draining the battery)
     const onVisibility = () => {
       if (document.visibilityState === 'hidden') loop.pause();
-      else if (unlockedRef.current && isSoundOn()) loop.play();
+      else if (unlockedRef.current && activeRef.current && isSoundOn()) loop.play();
     };
     document.addEventListener('visibilitychange', onVisibility);
 
@@ -58,12 +62,12 @@ const useBackgroundAudio = (volume: number = 0.5) => {
     const loop = loopRef.current;
     if (!loop) return;
     loop.setVolume(volume);
-    if (volume <= 0) {
+    if (volume <= 0 || !active || !isSoundOn()) {
       loop.pause();
     } else if (unlockedRef.current && !loop.playing) {
       loop.play();
     }
-  }, [volume]);
+  }, [volume, active]);
 };
 
 export default useBackgroundAudio;

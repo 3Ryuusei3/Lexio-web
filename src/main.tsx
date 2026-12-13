@@ -9,10 +9,16 @@ import './onboarding.scss'
 import { languageReady } from './i18n/config'
 import './utils/installPrompt'
 import App from './App.tsx'
+import ErrorBoundary from './atoms/ErrorBoundary'
+import { installErrorReporting } from './utils/errorReporting'
 import { isMobileLayout } from './hooks/useMobileLayout'
 import { shouldUseFluidScale } from './hooks/fluidScale'
 import { fontsReady } from './utils/fontsReady'
 import { applySavedBackgroundMotion } from './utils/backgroundMotion'
+
+// Uncaught errors to the database (production) and a reload when a lazy
+// screen's file is gone after a deploy
+installErrorReporting()
 
 // The layout's class before the first paint (App keeps it in sync after):
 // otherwise phones got one frame of the desktop layout
@@ -30,5 +36,7 @@ const booted = () => html.classList.remove('booting')
 void Promise.all([fontsReady, languageReady]).then(booted)
 
 createRoot(document.getElementById('root')!).render(
-    <App />
+    <ErrorBoundary>
+        <App />
+    </ErrorBoundary>
 )

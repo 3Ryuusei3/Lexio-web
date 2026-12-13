@@ -184,17 +184,17 @@ export default function GameLost() {
     if (!words || words.length === 0) return null;
 
     const filteredWords = words.filter(
-      (word: any) => word.length >= 4 && word.length <= 9,
+      (word: string) => word.length >= 4 && word.length <= 9,
     );
     const randomWord =
       filteredWords[Math.floor(Math.random() * filteredWords.length)];
 
     const lettersCount = countLetters(randomWord);
-    const possible = filteredWords.filter((w: any) =>
+    const possible = filteredWords.filter((w: string) =>
       canFormWord(countLetters(w), lettersCount),
     );
     possible.sort(
-      (a: any, b: any) => a.length - b.length || a.localeCompare(b),
+      (a: string, b: string) => a.length - b.length || a.localeCompare(b),
     );
 
     return {
@@ -251,7 +251,7 @@ export default function GameLost() {
 
         navigate(`/game?id=${newRoomCode}`);
         setMode("room");
-      } catch (err) {
+      } catch {
         showToast(t("room.errors.newRoom"), "error");
         setIsCreatingRoom(false);
       }

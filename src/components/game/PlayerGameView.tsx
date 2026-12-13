@@ -228,7 +228,7 @@ export default function PlayerGameView({
       );
       if (alreadySolvedGlobally) {
         setPlayerAttempts((prev) => [
-          { word: localWord, status: "tip" as any },
+          { word: localWord, status: "tip" },
           ...prev,
         ]);
         return;
@@ -254,7 +254,7 @@ export default function PlayerGameView({
           localWord,
           true,
         );
-        if (!error && data && (data as any).status === "correct") {
+        if (!error && data && data.status === "correct") {
           setPlayerAttempts((prev) =>
             prev.map((it) =>
               it.word === localWord ? { ...it, status: "correct" } : it,
