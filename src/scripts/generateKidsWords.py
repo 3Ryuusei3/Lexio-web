@@ -8,8 +8,9 @@ game already has in easy.json / en-easy.json; nothing about boards changes.
     - plural / gender forms (gato -> gatos, gata) of those, if Estándar has them and
       they're used at all (Zipf > 0: avanzos, a verb form, isn't);
     - every everyday-tense form of the verbs in the list (sobe, oras, atan, posan:
-      written text makes most conjugations rare, but anyone knows them), and all
-      their vosotros forms (coméis, comed, comisteis); no -se / -re subjunctives;
+      written text makes most conjugations rare, but anyone knows them), also with
+      their stem changes (cuento, pienso, pido, durmió, huyo), and all their
+      vosotros forms (coméis, vivís, comed, comisteis); no -se / -re subjunctives;
     - COMMON_ES: everyday words written text makes rare (chupete, farola, lasaña, pesto),
       picked by hand from the Estándar words just under the Zipf line, with their
       plural / gender forms too;
@@ -43,12 +44,35 @@ TENSES = sorted(set("""
     o as a amos an es e emos en imos aba abas abamos aban ia ias iamos ian aste aron i iste
     io ieron are aras ara aremos aran ere eras era eremos eran ire iras ira iremos iran aria
     arias arian eria erias erian iria irias irian ado ada ados adas ido ida idos idas ando
-    iendo
+    iendo yendo
 """.split()), key=len, reverse=True)
 VOSOTROS = sorted(set("""
-    ais eis ad ed id asteis isteis abais iais areis ereis ireis ariais eriais iriais
+    ais eis is ad ed id asteis isteis abais iais areis ereis ireis ariais eriais iriais
 """.split()), key=len, reverse=True)
-NOT_EVERYDAY = ("ase", "ases", "asen", "aseis", "iese", "iesen", "ieses", "ieseis", "aren", "ieren", "areis", "iereis")
+NOT_EVERYDAY = (
+    "ase", "ases", "asen", "aseis", "iese", "iesen", "ieses", "ieseis", "aren", "ieren", "areis", "iereis",
+    "iere", "ieres",
+)
+# Stem changes of the verbs that change it when conjugated, (form, infinitive)
+# side and which verbs they apply to: cuento -> contar, pienso -> pensar,
+# pido -> pedir, durmió -> dormir, huyo -> huir, rijo -> regir
+STEM_CHANGES = (
+    ("ue", "o", ("ar", "er", "ir")),
+    ("ie", "e", ("ar", "er", "ir")),
+    ("ie", "i", ("ir",)),
+    ("i", "e", ("ir",)),
+    ("u", "o", ("ir",)),
+)
+# Correct Estándar words that FÁCIL leaves out anyway: odd or bookish for
+# the easiest difficulty (bato, of batir; tamaña, as in "tamaña tontería")
+NOT_KIDS_ES = set("""
+    bato tamaña tamañas
+""".split())
+# Words that look like a stem-changed form but aren't one (chueca is no form
+# of chocar, nor cieno of cenar), or are -re subjunctives in disguise
+NOT_FORMS = set("""
+    chueca chuecas chueco cieno murias huyere fluyere excluyere tiñere riñere
+""".split())
 
 # Common words in no list (the full dictionary filtered them out: no Estándar
 # board fits them), that FÁCIL's own boards (12-22 words) now play: Zipf >= 3,
@@ -239,6 +263,13 @@ COMMON_ES = """
     virutas viscoso vistoso voraz velcro wasabi yelmo zancada zancos zancudo zangano zarpazo zarzal
     zuecos zurron ñoqui ñoño
     rellene reves grulla bañaba valses junco olido natas ponis leñas sollozo boyas poros
+    calar retar talar avivar tachar brotar tallar ayunar trabar puntuar nutrir zarpar virar
+    pujar mutar alarmar triturar piar arrimar pudrir forrar barajar boxear rimar fugar añorar
+    ojear babear atizar tronar cercar salar zumbar calcar hincar aplanar rifar chutar maullar
+    ahumar helar guiñar zurcir tiritar aliñar asear tutear aupar chivar rumiar balar serrar
+    curtir sedar pirar petar fardar mangar jamar potar
+    cabran caigais conduje cupe digais dijisteis direis disteis fuisteis hicisteis ibais
+    leyeran oigais oyera oyeran oyeras quepan querre valgan vayais vendre
 """
 
 THEMES = """
@@ -315,13 +346,31 @@ def stems(stem):
     return out
 
 
+def changed_stems(stem):
+    """(stem, infinitive endings it may take): the stem as is, and undone
+    each stem change (only in the stem's last vowel group: cuent -> cont)."""
+    out = [(s, ("ar", "er", "ir")) for s in stems(stem)]
+    for a, b, ends in STEM_CHANGES:
+        i = stem.rfind(a)
+        if i != -1 and not any(c in "aeiou" for c in stem[i + len(a):]):
+            for s in stems(stem[:i] + b + stem[i + len(a):]):
+                out.append((s, ends))
+    # -uir verbs: huy-o -> hu-ir, excluy-a -> exclu-ir
+    if stem.endswith("uy"):
+        out.append((stem[:-1], ("ir",)))
+    return out
+
+
 def is_verb_form_of(w, verbs, endings):
-    if w.endswith(NOT_EVERYDAY):
+    if w.endswith(NOT_EVERYDAY) or w in NOT_FORMS:
         return False
     for t in endings:
         if w.endswith(t) and len(w) - len(t) >= 2:
-            for s in stems(w[: -len(t)]):
-                if any(s + e in verbs for e in ("ar", "er", "ir")):
+            for s, ends in changed_stems(w[: -len(t)]):
+                # (-ís is only -ir's vosotros: vivís, not mutis)
+                if t == "is":
+                    ends = tuple(e for e in ends if e == "ir")
+                if any(s + e in verbs for e in ends):
                     return True
     return False
 
@@ -374,7 +423,9 @@ forms = [
 # vosotros forms are rare in writing (only Spain uses them): any of a common verb
 forms += [w for w in easy if w not in common_set and is_verb_form_of(w, verbs, VOSOTROS)]
 board_extra = [w for w in BOARD_EXTRA_ES.split() if w not in block]
-save("kids.json", list(dict.fromkeys(w for w in common + family + forms + extra + board_extra if w not in block)))
+save("kids.json", list(dict.fromkeys(
+    w for w in common + family + forms + extra + board_extra if w not in block and w not in NOT_KIDS_ES
+)))
 
 # English
 block = set(BLOCK["en"].split())
