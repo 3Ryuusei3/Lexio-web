@@ -12,6 +12,7 @@ import useGameStore from "../../store/useGameStore";
 import { REACTIONS, type FiestaPlayer, type PlayerOutcome } from "../../modes/fiesta/types";
 import { sendFiestaAction } from "../../modes/fiesta/room";
 import FitText from "../../atoms/FitText";
+import useSecondTicks from "../../hooks/useSecondTicks";
 
 /** Player colours: the app's accents, in order of arrival */
 const PLAYER_COLORS = [
@@ -228,7 +229,8 @@ export function PodiumBlocks({
 /** Phones, while the TV shows something with a time (the countdown before
  *  a round, a result that moves on by itself): how long until it goes on */
 export function PhaseCountdown({ label }: { label?: string }) {
-  const { left, gone } = usePhaseClock(100);
+  // (its bar eases over 0.25 s: one step each time, no need for more)
+  const { left, gone } = usePhaseClock(250);
   const phaseMs = useFiestaStore((s) => s.phaseMs);
   if (!phaseMs || left <= 0) return null;
   return (
@@ -249,7 +251,9 @@ export function PhaseCountdown({ label }: { label?: string }) {
  *  one (harder in the last 3), like the normal board. Short games: only
  *  their last third or so */
 export function TimeAlarm() {
-  const { left } = usePhaseClock(200);
+  // Only whole seconds matter here
+  const deadline = useFiestaStore((s) => s.deadline);
+  const left = Math.max(0, deadline - useSecondTicks(deadline));
   const phase = useFiestaStore((s) => s.phase);
   const phaseMs = useFiestaStore((s) => s.phaseMs);
   const secs = Math.ceil(left / 1000);

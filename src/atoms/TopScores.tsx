@@ -21,6 +21,7 @@ import {
   cachedDifficultyRanking,
   fetchDailyRanking,
   fetchDifficultyRanking,
+  RANKING_FRESH_MS,
   loadClanBadges,
   type ClanBadge,
 } from "../services/rankingCache";
@@ -112,18 +113,20 @@ export default function TopScores({
   const isDaily = difficulty === "daily";
   const today = new Date().toLocaleDateString();
 
-  const fetchScores = async () => {
+  // maxAge: a copy fetched this long ago or less is shown as is (no request)
+  const fetchScores = async (maxAge = 0) => {
     try {
       if (isDaily) {
         // Challenge not loaded yet: nothing to ask for
         if (!challengeNumber) return;
-        setDailyScores(await fetchDailyRanking(challengeNumber));
+        setDailyScores(await fetchDailyRanking(challengeNumber, maxAge));
       } else {
         const currentLanguage = playLanguage;
         const ranking = await fetchDifficultyRanking(
           difficulty,
           currentLanguage,
           mode,
+          maxAge,
         );
         setAllTimeScores(ranking.allTime);
         setWeeklyScores(ranking.weekly);
@@ -166,7 +169,8 @@ export default function TopScores({
   }, [difficulty, playLanguage, isDaily, challengeNumber, mode]);
 
   useEffect(() => {
-    fetchScores();
+    // (a game that just ended always asks: its own result must be in)
+    fetchScores(useCache ? RANKING_FRESH_MS : 0);
 
     // Solo recargamos si la nueva puntuación afecta a este ranking
     let debounce: ReturnType<typeof setTimeout> | null = null;
@@ -179,7 +183,7 @@ export default function TopScores({
             p.language === playLanguage;
       if (!relevant) return;
       if (debounce) clearTimeout(debounce);
-      debounce = setTimeout(fetchScores, 500);
+      debounce = setTimeout(() => fetchScores(), 500);
     });
 
     return () => {
@@ -201,7 +205,7 @@ export default function TopScores({
   // screen: retry a couple of times until this game shows up
   useEffect(() => {
     if (!highlightCode || isDaily || roomRank) return;
-    const ids = [3000, 8000].map((ms) => setTimeout(fetchScores, ms));
+    const ids = [3000, 8000].map((ms) => setTimeout(() => fetchScores(), ms));
     return () => ids.forEach(clearTimeout);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [highlightCode, isDaily, roomRank === null]);
@@ -251,7 +255,7 @@ export default function TopScores({
   // a couple of times until it's in
   useEffect(() => {
     if (!ownGame || isDaily) return;
-    const ids = [2500, 6000].map((ms) => setTimeout(fetchScores, ms));
+    const ids = [2500, 6000].map((ms) => setTimeout(() => fetchScores(), ms));
     return () => ids.forEach(clearTimeout);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [!!ownGame, isDaily]);

@@ -7036,6 +7036,14 @@ html:not(.mobile) body::before,
 html:not(.mobile) body::after {
   animation-duration: 2.75s;
 }
+// The player chose a still background ("MI USUARIO" > AJUSTES, saves
+// battery): both layers stop, together, so their dots stay on each other.
+// (Always both or neither: one stopped and one moving showed double dots.
+// MODO LEXIO's stripes keep their own animation.)
+html.still-bg body::before,
+html.still-bg body::after {
+  animation-name: none;
+}
 body::before {
   background-image: radial-gradient(
     var(--bg-dots, var(--clr-border-primary)) 0.125rem,
@@ -7080,6 +7088,17 @@ html.is-round-won body::after {
   }
 }
 @keyframes bg-drift {
+  from {
+    transform: translate(0, 0);
+  }
+  to {
+    transform: translate(1.375rem, 1.375rem);
+  }
+}
+// The same drift under another name: the top layer switches to it while the
+// bottom one shows MODO LEXIO's stripes, so when they end both layers change
+// animation at once and start again together (see html.lexio-mode)
+@keyframes bg-drift-b {
   from {
     transform: translate(0, 0);
   }
@@ -12522,6 +12541,12 @@ html:not(.mobile) .arcade-lost__stats > .stat-box {
 html.lexio-mode.lexio-mode {
   background-color: #7534c4;
 }
+// (the top layer restarts its drift with it: when MODO LEXIO ends the bottom
+// one starts its dots from the beginning, and alone it was half a step off
+// the top one's yellow dots, double dots on a round won)
+html.lexio-mode:not(.still-bg) body::after {
+  animation-name: bg-drift-b;
+}
 html.lexio-mode.lexio-mode body::before {
   left: calc(-1.375rem - 3.5rem * 1.41421356);
   background-size: auto;
@@ -12543,13 +12568,15 @@ html.lexio-mode.lexio-mode body::before {
   }
 }
 .game__container.is-lexio-mode {
-  outline: 0.25rem solid var(--clr-accent-primary);
-  outline-offset: 0.1875rem;
+  --lexio-ow: 0.25rem;
+  --lexio-oo: 0.1875rem;
+  outline: var(--lexio-ow) solid var(--clr-accent-primary);
+  outline-offset: var(--lexio-oo);
 }
 // Phones: right against the box's edge (a gap read as a second frame)
 .mobile .game__container.is-lexio-mode {
-  outline-width: 0.1875rem;
-  outline-offset: -0.0625rem;
+  --lexio-ow: 0.1875rem;
+  --lexio-oo: -0.0625rem;
 }
 .lexio-ribbon {
   position: absolute;
@@ -12599,15 +12626,27 @@ html.lexio-mode.lexio-mode body::before {
   }
 }
 // The field: pink and gold stripes, twice as fast, glowing
+// (the gold glow is a layer under the stripes that only fades in and out:
+// a blurred shadow that changes is drawn again every frame, costly on phones)
 .lexio-field.is-super .lexio-field__run {
   background-color: #f85091;
   box-shadow: 0 0 1rem rgba(248, 80, 145, 0.8);
-  animation: lexio-super-glow 0.5s ease-in-out infinite alternate;
 
   &::before {
     background-image: repeating-linear-gradient(-45deg, #f85091 0 0.5rem, #ffcc1f 0.5rem 1rem);
     animation-duration: 0.3s;
   }
+}
+.lexio-field.is-super::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: 0.875rem;
+  box-shadow: 0 0 1.75rem rgba(255, 204, 31, 0.9);
+  opacity: 0;
+  pointer-events: none;
+  animation: lexio-super-glow 0.5s ease-in-out infinite alternate;
 }
 .lexio-field.is-super > input {
   color: var(--clr-ink);
@@ -12619,7 +12658,7 @@ html.lexio-mode.lexio-mode body::before {
 }
 @keyframes lexio-super-glow {
   to {
-    box-shadow: 0 0 1.75rem rgba(255, 204, 31, 0.9);
+    opacity: 1;
   }
 }
 // The page: pink, gold and violet stripes, racing
@@ -12636,15 +12675,34 @@ html.lexio-mode.lexio-mode.lexio-super body::before {
 html.lexio-mode.lexio-mode.lexio-super {
   background-color: #c02a73;
 }
-// The box: a pink frame that beats
+// The box: a pink frame that beats (pink ↔ gold, glowing)
+// Two layers the size of the box draw the frame (its outline is hidden): the
+// pink one stays, the gold one with the glow fades in and out. Only opacity
+// changes, so the phone doesn't redraw a big blurred shadow every frame.
 .game__container.is-lexio-mode.is-lexio-super {
-  outline-color: var(--clr-lose);
-  animation: lexio-super-frame 0.6s ease-in-out infinite alternate;
+  position: relative;
+  outline-color: transparent;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--ink-w-lg));
+    border-radius: inherit;
+    outline: var(--lexio-ow) solid var(--clr-lose);
+    outline-offset: var(--lexio-oo);
+    pointer-events: none;
+  }
+  &::after {
+    outline-color: var(--clr-accent-primary);
+    box-shadow: 0 0 2rem rgba(248, 80, 145, 0.6);
+    opacity: 0;
+    animation: lexio-super-frame 0.6s ease-in-out infinite alternate;
+  }
 }
 @keyframes lexio-super-frame {
   to {
-    outline-color: var(--clr-accent-primary);
-    box-shadow: 0 0 2rem rgba(248, 80, 145, 0.6);
+    opacity: 1;
   }
 }
 // Its ribbon: pink, bigger, it lands with a bounce and shines

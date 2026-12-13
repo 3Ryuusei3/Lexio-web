@@ -1,4 +1,5 @@
 import { supabase } from "../lib/supabase";
+import { markScoreSaved } from "../realtime/scoresRealtime";
 import { PostgrestError } from "@supabase/supabase-js";
 import { getDeviceId } from "../utils/deviceId";
 
@@ -253,10 +254,12 @@ export async function insertScoreWithNextId(
       p_device_id: getDeviceId(),
     });
     // Database without the accounts migration yet
-    if (res.error?.code === "PGRST202") {
-      return await supabase.rpc("insert_score_with_next_id", base);
-    }
-    return res;
+    const done =
+      res.error?.code === "PGRST202"
+        ? await supabase.rpc("insert_score_with_next_id", base)
+        : res;
+    markScoreSaved();
+    return done;
   } catch (error) {
     console.error("Error in insertScoreWithNextId:", error);
     return { data: null, error: error as PostgrestError };

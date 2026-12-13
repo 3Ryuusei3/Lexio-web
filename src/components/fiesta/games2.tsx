@@ -1,5 +1,5 @@
 /** The typing games (and PESCA) as drawn on the main screen and the phones */
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import useFiestaStore from "../../store/useFiestaStore";
@@ -118,8 +118,18 @@ function SinLaEPhone({ round, mine, meId, send }: PhoneProps<SinLaERound>) {
 /** Letters that change places every `every` ms (same order on every
  *  screen: the slot of time is the seed) */
 export function DancingTiles({ letters, every, size }: { letters: string[]; every: number; size?: "sm" | "lg" }) {
-  const now = useNow(250);
-  const slot = Math.floor(now / every);
+  // A render when the slot changes, not four a second
+  const [slot, setSlot] = useState(() => Math.floor(Date.now() / every));
+  useEffect(() => {
+    let id: ReturnType<typeof setTimeout>;
+    const next = () => {
+      const now = Date.now();
+      setSlot(Math.floor(now / every));
+      id = setTimeout(next, every - (now % every) + 5);
+    };
+    next();
+    return () => clearTimeout(id);
+  }, [every]);
   const order = useMemo(() => shuffle(letters, seededRng(slot)), [letters, slot]);
   return (
     <div className={`selectedWord fiesta-tiles ${size ? `fiesta-tiles--${size}` : ""}`}>

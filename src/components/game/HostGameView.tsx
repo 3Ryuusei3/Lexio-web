@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useGiftHints } from "../../utils/giftHints";
 
@@ -6,6 +6,7 @@ import GameHud from "../../atoms/GameHud";
 import WordInput, { type WordInputHandle } from "../../atoms/WordInput";
 import KeyboardReserve from "../../atoms/KeyboardReserve";
 import useRootClass from "../../hooks/useRootClass";
+import useSecondTicks from "../../hooks/useSecondTicks";
 import useMobileUserAgent from "../../hooks/useMobileUserAgent";
 import WarningMessage from "../../atoms/WarningMessage";
 import WordList from "../../atoms/WordList";
@@ -79,12 +80,8 @@ interface HostGameViewProps {
  */
 export function LexioField({ round, children }: { round: ArcadeRoundState; children: React.ReactNode }) {
   const { t } = useTranslation();
-  const [now, setNow] = useState(Date.now());
-  useEffect(() => {
-    if (!round.mode) return;
-    const id = setInterval(() => setNow(Date.now()), 250);
-    return () => clearInterval(id);
-  }, [round.mode]);
+  // Only the pill's seconds change
+  const now = useSecondTicks(round.mode?.until);
   const left = round.mode ? Math.max(0, Math.ceil((round.mode.until - now) / 1000)) : 0;
   const pill = round.mode
     ? round.mode.super

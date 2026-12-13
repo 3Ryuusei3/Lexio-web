@@ -34,6 +34,37 @@ function isTyping() {
 }
 window.addEventListener("resize", trackFullHeight);
 
+/**
+ * After the game screen goes (a level ends, the lobby comes in) the keyboard
+ * is still closing, and iOS moves the page while it does: with nobody putting
+ * it back, the next screen came in scrolled, its header far up off the top.
+ * For a moment after, the page is put back at the top whenever it moves; a
+ * touch of the player's own ends it (their scroll is theirs).
+ */
+const SETTLE_MS = 1200;
+function settleScrollAfterKeyboard() {
+  const vv = window.visualViewport;
+  const timers: number[] = [];
+  const reset = () => {
+    if (window.scrollY !== 0 || window.scrollX !== 0) window.scrollTo(0, 0);
+  };
+  const stop = () => {
+    timers.forEach((id) => window.clearTimeout(id));
+    window.removeEventListener("scroll", reset);
+    vv?.removeEventListener("resize", reset);
+    vv?.removeEventListener("scroll", reset);
+    window.removeEventListener("touchstart", stop, true);
+  };
+  reset();
+  requestAnimationFrame(reset);
+  for (const ms of [100, 250, 400, 600, 900]) timers.push(window.setTimeout(reset, ms));
+  timers.push(window.setTimeout(stop, SETTLE_MS));
+  window.addEventListener("scroll", reset, { passive: true });
+  vv?.addEventListener("resize", reset);
+  vv?.addEventListener("scroll", reset);
+  window.addEventListener("touchstart", stop, { capture: true, passive: true });
+}
+
 function applyHeight(px: number) {
   document.documentElement.style.setProperty("--kb-height", `${px}px`);
 }
@@ -133,6 +164,8 @@ function useKeyboardHeight() {
       vv?.removeEventListener("resize", onResize);
       vv?.removeEventListener("scroll", keepInPlace);
       timers.forEach((id) => window.clearTimeout(id));
+      // (the keyboard may still be going down: keep the next screen in place)
+      settleScrollAfterKeyboard();
     };
   }, []);
 }

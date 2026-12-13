@@ -1,4 +1,5 @@
 import { supabase } from "../lib/supabase";
+import { markScoreSaved } from "../realtime/scoresRealtime";
 import { getDeviceId } from "../utils/deviceId";
 import {
   DailyChallenge,
@@ -43,6 +44,7 @@ export const saveDailyChallengeScore = async (params: {
   if (error?.code === "PGRST202") {
     ({ data, error } = await supabase.rpc("insert_daily_challenge_score", base));
   }
+  markScoreSaved();
 
   return { data, error };
 };

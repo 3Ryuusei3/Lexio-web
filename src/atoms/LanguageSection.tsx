@@ -4,6 +4,7 @@ import SegmentedTabs from "./SegmentedTabs";
 import useAuthStore from "../store/useAuthStore";
 import type { Language } from "../i18n/config";
 import { useWordLanguage } from "../i18n/playLanguage";
+import { setBackgroundStill, useBackgroundMotion } from "../utils/backgroundMotion";
 
 /** Each language by its own name (someone who can't read the current one
  *  still finds theirs) */
@@ -13,9 +14,10 @@ const TABS: { key: Language; label: string }[] = [
 ];
 
 /**
- * "Mi usuario" > IDIOMA: the interface's language and the words' one, each
+ * "Mi usuario" > AJUSTES: the interface's language and the words' one, each
  * with what it changes. The words follow the interface unless picked apart
- * (picking the interface's again makes them follow it).
+ * (picking the interface's again makes them follow it). Below, the
+ * background's dots: moving or still (this device only).
  */
 export default function LanguageSection() {
   const { t, i18n } = useTranslation();
@@ -25,6 +27,11 @@ export default function LanguageSection() {
   const picked = useWordLanguage();
   const words = picked ?? ui;
   const name = (l: Language) => t(`user.lang.names.${l}`);
+  const still = useBackgroundMotion((s) => s.still);
+  const motionTabs: { key: "moving" | "still"; label: string }[] = [
+    { key: "moving", label: t("user.settings.bgMoving") },
+    { key: "still", label: t("user.settings.bgStill") },
+  ];
 
   return (
     <div className="language-section">
@@ -52,6 +59,16 @@ export default function LanguageSection() {
         <li>{t("user.lang.rooms")}</li>
         {words === "en" && <li>{t("user.lang.noDaily")}</li>}
       </ul>
+      <section className="language-section__block">
+        <h3 className="language-section__title">{t("user.settings.bgTitle")}</h3>
+        <p className="language-section__hint">{t("user.settings.bgHint")}</p>
+        <SegmentedTabs
+          className="w100"
+          tabs={motionTabs}
+          active={still ? "still" : "moving"}
+          onChange={(k) => setBackgroundStill(k === "still")}
+        />
+      </section>
     </div>
   );
 }

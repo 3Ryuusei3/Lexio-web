@@ -3,7 +3,7 @@
  * buttons next to the input (congelar, subir), the captain's strip in rooms
  * and the "tus cartas" window.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
@@ -15,6 +15,7 @@ import type { BabelFloorState } from "../modes/babel/useBabelFloor";
 import { FLOORS, eliteTier } from "../modes/babel/floors";
 import { FREEZE_SECONDS } from "../modes/babel/controller";
 import useMobileLayout from "../hooks/useMobileLayout";
+import useSecondTicks from "../hooks/useSecondTicks";
 import BabelGlyph from "./BabelGlyph";
 import { BossInfoModal, EliteInfoModal } from "./BabelBossInfo";
 import { tryClimb, useClimbArmed } from "../modes/babel/climbConfirm";
@@ -212,23 +213,11 @@ export function BabelInputActions({
  */
 export function BabelWaitLock({ until }: { until: number }) {
   const { t } = useTranslation();
-  const [now, setNow] = useState(Date.now());
-  useEffect(() => {
-    if (until <= Date.now()) return;
-    setNow(Date.now());
-    const id = setInterval(() => setNow(Date.now()), 200);
-    const stop = setTimeout(
-      () => {
-        clearInterval(id);
-        setNow(Date.now());
-      },
-      until - Date.now() + 50,
-    );
-    return () => {
-      clearInterval(id);
-      clearTimeout(stop);
-    };
-  }, [until]);
+  // Only the seconds change on screen (the bar empties by CSS)
+  const now = useSecondTicks(until);
+  // The bar's length: the whole wait, fixed when it starts (a new value on
+  // every render changed its duration midway)
+  const lockMs = useMemo(() => Math.max(0, until - Date.now()), [until]);
   if (until <= now) return null;
   const left = until - now;
   return (
@@ -236,7 +225,7 @@ export function BabelWaitLock({ until }: { until: number }) {
       className="babel-lock"
       role="status"
       key={until}
-      style={{ "--lock-ms": `${left}ms` } as React.CSSProperties}
+      style={{ "--lock-ms": `${lockMs}ms` } as React.CSSProperties}
     >
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <rect

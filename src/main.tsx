@@ -12,12 +12,15 @@ import App from './App.tsx'
 import { isMobileLayout } from './hooks/useMobileLayout'
 import { shouldUseFluidScale } from './hooks/fluidScale'
 import { fontsReady } from './utils/fontsReady'
+import { applySavedBackgroundMotion } from './utils/backgroundMotion'
 
 // The layout's class before the first paint (App keeps it in sync after):
 // otherwise phones got one frame of the desktop layout
 const html = document.documentElement
 if (isMobileLayout()) html.classList.add('mobile')
 else if (shouldUseFluidScale()) html.classList.add('fluid-scale')
+// The background's dots still, if chosen ("MI USUARIO" > AJUSTES)
+applySavedBackgroundMotion()
 
 // Nothing shown until the fonts are in (at most 1.5 s): the first frames
 // used the system font, everything out of place. Nor before the saved

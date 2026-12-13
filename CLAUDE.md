@@ -27,5 +27,7 @@ React 18 + TS + Vite, zustand, react-router (una ruta), i18next (`src/i18n/local
 
 - **Botones inferiores** (el que termina una pantalla o un formulario: EMPEZAR, LISTO, SUBIR, CREAR CUENTA…): en móvil, en la barra de abajo (`.screen-actions`), **a todo el ancho y con la misma altura** que los demás botones de esa barra; nunca estrechos ni centrados al ancho del texto. En escritorio, a todo el ancho de su caja, al pie (`margin-top: auto`). Varios botones en una fila: partes iguales, sin huecos.
 
+- **Batería en móvil**: el fondo de puntos se mueve salvo que el jugador elija QUIETO en «MI USUARIO» › AJUSTES (`utils/backgroundMotion.ts`, `html.still-bg`, solo en el dispositivo). Las dos capas del fondo (`body::before` / `::after`) se paran, se mueven y vuelven a empezar siempre juntas: desfasadas se ven como puntos dobles (por eso, en MODO LEXIO la de arriba cambia a `bg-drift-b`, para que al acabar las dos reinicien a la vez). Animaciones infinitas nuevas: solo `transform` / `opacity` (salvo las de las cartas de BABEL, que van sin capa propia a propósito por iOS). Contadores de segundos con `useSecondTicks`, no con `setInterval` rápidos. `public/sw.js` guarda en caché solo `/assets/` (nombres con hash); la página y la API van siempre a la red. Los rankings no se vuelven a pedir si se pidieron hace poco y no ha llegado ninguna puntuación (`rankingCache.ts`).
+
 ## Problemas conocidos
 - Al terminar el reto diario sale en consola "Maximum update depth exceeded" (sin efecto visible). Pendiente.

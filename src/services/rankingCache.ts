@@ -3,6 +3,9 @@
  * from localStorage after a reload) while a fresh copy is fetched behind it
  * ("stale while revalidate"). The same request is never sent twice at the
  * same time, and the start screen warms all difficulties up in advance.
+ * A copy fetched a moment ago is not asked for again (coming back to the
+ * start screen used to send ~10 requests each time): it stays good for a
+ * while unless a new score was heard or saved here since.
  */
 import TopScore from "../types/TopScore";
 import { DailyChallengeRankingEntry } from "../types/DailyChallenge";
@@ -13,6 +16,12 @@ import { getThisWeekDateRange } from "../utils";
 import { getMode } from "../modes";
 import { loadClanBadges, type ClanBadge } from "../store/useClanBadges";
 import type { GameModeId } from "../modes/types";
+import { lastScoreAddedAt } from "../realtime/scoresRealtime";
+
+/** How long a ranking fetched in this session counts as fresh: when a
+ *  screen shows it (TopScores) and when the start screen warms them up */
+export const RANKING_FRESH_MS = 2 * 60_000;
+export const RANKING_PREFETCH_FRESH_MS = 5 * 60_000;
 
 export interface DifficultyRanking {
   allTime: TopScore[];
@@ -22,6 +31,14 @@ export interface DifficultyRanking {
 const STORAGE_PREFIX = "lexio-ranking:";
 const memory = new Map<string, unknown>();
 const inFlight = new Map<string, Promise<unknown>>();
+/** When each key was last fetched in this session */
+const fetchedAt = new Map<string, number>();
+
+/** Fetched in this session less than maxAge ago, and no score since */
+function isFresh(key: string, maxAge: number): boolean {
+  const at = fetchedAt.get(key);
+  return at !== undefined && at > lastScoreAddedAt() && Date.now() - at < maxAge && memory.has(key);
+}
 
 function read<T>(key: string): T | undefined {
   if (memory.has(key)) return memory.get(key) as T;
@@ -45,10 +62,18 @@ function write(key: string, value: unknown) {
   }
 }
 
-function once<T>(key: string, load: () => Promise<T>): Promise<T> {
+function once<T>(key: string, load: () => Promise<T>, maxAge = 0): Promise<T> {
   const pending = inFlight.get(key) as Promise<T> | undefined;
   if (pending) return pending;
-  const p = load().finally(() => inFlight.delete(key));
+  if (maxAge > 0 && isFresh(key, maxAge)) return Promise.resolve(memory.get(key) as T);
+  // (stamped when asked: a score that arrives meanwhile still makes it old)
+  const askedAt = Date.now();
+  const p = load()
+    .then((v) => {
+      fetchedAt.set(key, askedAt);
+      return v;
+    })
+    .finally(() => inFlight.delete(key));
   inFlight.set(key, p);
   return p;
 }
@@ -123,6 +148,8 @@ export function fetchDifficultyRanking(
   difficulty: string,
   language: string,
   mode: GameModeId = "infinite",
+  /** A copy fetched less than this ago is used as is (0: always fetch) */
+  maxAge = 0,
 ): Promise<DifficultyRanking> {
   const key = difficultyKey(difficulty, language, mode);
   const fromRuns = getMode(mode).ranking === "run_scores";
@@ -149,7 +176,7 @@ export function fetchDifficultyRanking(
     };
     write(key, value);
     return value;
-  });
+  }, maxAge);
 }
 
 export function cachedDailyRanking(
@@ -160,6 +187,7 @@ export function cachedDailyRanking(
 
 export function fetchDailyRanking(
   challengeNumber: number,
+  maxAge = 0,
 ): Promise<DailyChallengeRankingEntry[]> {
   const key = `daily:${challengeNumber}`;
   return once(key, async () => {
@@ -171,13 +199,13 @@ export function fetchDailyRanking(
     );
     write(key, value);
     return value;
-  });
+  }, maxAge);
 }
 
 /** Start screen: load the rankings of every difficulty in the background,
- *  so switching between them is instant */
+ *  so switching between them is instant (not again if they are recent) */
 export function prefetchRankings(language: string) {
   for (const difficulty of ["kids", "easy", "medium", "hard"]) {
-    fetchDifficultyRanking(difficulty, language).catch(() => {});
+    fetchDifficultyRanking(difficulty, language, "infinite", RANKING_PREFETCH_FRESH_MS).catch(() => {});
   }
 }

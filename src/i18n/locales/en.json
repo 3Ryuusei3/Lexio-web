@@ -1970,7 +1970,7 @@
       "friends": "FRIENDS",
       "clans": "CLANS",
       "account": "ACCOUNT",
-      "language": "LANGUAGE"
+      "language": "SETTINGS"
     },
     "icon": {
       "change": "CHANGE ICON",
@@ -2000,7 +2000,13 @@
         "en": "ENGLISH"
       }
     },
-    "customize": "CUSTOMIZE"
+    "customize": "CUSTOMIZE",
+    "settings": {
+      "bgTitle": "BACKGROUND",
+      "bgHint": "THE BACKGROUND DOTS MOVE OR STAY STILL. STILL ONES USE LESS BATTERY. ON THIS DEVICE ONLY",
+      "bgMoving": "MOVING",
+      "bgStill": "STILL"
+    }
   },
   "friends": {
     "joinTitle": "JOIN {{name}}'S ROOM",

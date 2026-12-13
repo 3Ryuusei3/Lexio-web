@@ -40,16 +40,60 @@ export default function useSocial() {
       }, 250);
     };
     load();
-    const channel = supabase
-      .channel(`user:${userId}`, { config: { broadcast: { self: false, ack: false } } })
-      .on("broadcast", { event: "notify" }, load)
-      .subscribe();
-    const onVisible = () => document.visibilityState === "visible" && load();
-    document.addEventListener("visibilitychange", onVisible);
+    // The ping channel only while the app is on screen: in the background
+    // its socket would keep the phone's radio awake for nothing (whatever
+    // came meanwhile is loaded on coming back). A new one waits until the
+    // old one is gone: supabase.channel(topic) would hand back the closing one.
+    let channel: ReturnType<typeof supabase.channel> | null = null;
+    let closing: Promise<void> = Promise.resolve();
+    let alive = true;
+    const open = () => {
+      void closing.then(() => {
+        if (!alive || channel || document.visibilityState !== "visible") return;
+        channel = supabase
+          .channel(`user:${userId}`, { config: { broadcast: { self: false, ack: false } } })
+          .on("broadcast", { event: "notify" }, load)
+          .subscribe();
+      });
+    };
+    const close = () => {
+      const ch = channel;
+      if (!ch) return;
+      channel = null;
+      closing = (async () => {
+        try {
+          // (no network: the unsubscribe can hang, 3 s at most)
+          await Promise.race([
+            supabase.removeChannel(ch),
+            new Promise((resolve) => setTimeout(resolve, 3000)),
+          ]);
+        } catch {
+          /* ignore */
+        }
+        // Not confirmed: out by hand (see roomRealtime.forceRemove)
+        if (supabase.getChannels().includes(ch)) {
+          try {
+            ch.teardown();
+          } catch {
+            /* ignore */
+          }
+          (supabase.realtime as unknown as { _remove?: (c: typeof ch) => void })._remove?.(ch);
+        }
+      })();
+    };
+    open();
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") {
+        open();
+        load();
+      } else close();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
     return () => {
+      alive = false;
       clearTimeout(timer);
-      document.removeEventListener("visibilitychange", onVisible);
-      void supabase.removeChannel(channel);
+      document.removeEventListener("visibilitychange", onVisibility);
+      close();
     };
   }, [userId]);
 

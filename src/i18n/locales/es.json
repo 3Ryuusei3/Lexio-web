@@ -1955,7 +1955,7 @@
       "friends": "AMIGOS",
       "clans": "CLANES",
       "account": "CUENTA",
-      "language": "IDIOMA"
+      "language": "AJUSTES"
     },
     "icon": {
       "change": "CAMBIAR ICONO",
@@ -1985,7 +1985,13 @@
         "en": "INGLÉS"
       }
     },
-    "customize": "PERSONALIZAR"
+    "customize": "PERSONALIZAR",
+    "settings": {
+      "bgTitle": "FONDO",
+      "bgHint": "LOS PUNTOS DEL FONDO SE MUEVEN O SE QUEDAN QUIETOS. QUIETOS GASTAN MENOS BATERÍA. SOLO EN ESTE DISPOSITIVO",
+      "bgMoving": "EN MOVIMIENTO",
+      "bgStill": "QUIETO"
+    }
   },
   "friends": {
     "joinTitle": "ENTRAR EN LA SALA DE {{name}}",

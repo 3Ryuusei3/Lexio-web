@@ -18,6 +18,18 @@ export interface ScoreAddedPayload {
 type Listener = (payload: ScoreAddedPayload) => void;
 
 const listeners = new Set<Listener>();
+/** Every score heard (new ones from others, or this device's own) */
+let lastScoreAt = 0;
+export const lastScoreAddedAt = () => lastScoreAt;
+/** A score saved here that tells no listener (infinite, daily): the cached
+ *  rankings are old from now on (see services/rankingCache) */
+export function markScoreSaved() {
+  lastScoreAt = Date.now();
+}
+function dispatch(payload: ScoreAddedPayload) {
+  lastScoreAt = Date.now();
+  listeners.forEach((l) => l(payload));
+}
 let channel: RealtimeChannel | null = null;
 let closeTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -32,11 +44,11 @@ export function onScoreAdded(listener: Listener): () => void {
     channel = supabase
       .channel("scores", { config: { broadcast: { self: false } } })
       .on("broadcast", { event: "score_added" }, ({ payload }) => {
-        listeners.forEach((l) => l(payload as ScoreAddedPayload));
+        dispatch(payload as ScoreAddedPayload);
       })
       // Run modes' scores (table run_scores); older apps don't listen to it
       .on("broadcast", { event: "run_score_added" }, ({ payload }) => {
-        listeners.forEach((l) => l(payload as ScoreAddedPayload));
+        dispatch(payload as ScoreAddedPayload);
       })
       .subscribe();
   }
@@ -63,5 +75,5 @@ export function onScoreAdded(listener: Listener): () => void {
  *  for its ranking before the save had finished: its own game was missing
  *  until you left and came back) */
 export function notifyOwnScore(payload: ScoreAddedPayload) {
-  listeners.forEach((l) => l(payload));
+  dispatch(payload);
 }
