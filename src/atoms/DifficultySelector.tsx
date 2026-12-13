@@ -28,7 +28,14 @@ export default function DifficultySelector({
   };
 
   return (
-    <div className="difficulty-selector">
+    <div className="difficulty-selector difficulty-selector--four">
+      <button
+        className={`btn ${gameDifficulty === "kids" && !isDailyChallengeSelected ? "selected" : ""} btn--sm btn--kids`}
+        onClick={() => handleDifficulty("kids")}
+      >
+        {t("difficulties.kids")}
+        <small className="difficulty-hint">{t("difficulties.hints.kids")}</small>
+      </button>
       <button
         className={`btn ${gameDifficulty === "easy" && !isDailyChallengeSelected ? "selected" : ""} btn--sm btn--win`}
         onClick={() => handleDifficulty("easy")}

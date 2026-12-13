@@ -27,7 +27,7 @@ const bossObjective = (level: number, objective: number) =>
 
 const babelMode: GameModeDefinition = {
   id: "babel",
-  difficulties: ["easy", "medium", "hard"],
+  difficulties: ["kids", "easy", "medium", "hard"],
   multiplayer: false,
   // Each floor sets its own time (see controller.prepareFloor)
   startTime: floorSpec(1, "easy").time,

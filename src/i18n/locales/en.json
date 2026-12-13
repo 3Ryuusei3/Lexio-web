@@ -67,18 +67,21 @@
     "exitFullscreen": "EXIT FULL SCREEN"
   },
   "difficulties": {
+    "kids": "EASY",
     "easy": "STANDARD",
     "medium": "DIFFICULT",
     "hard": "EXPERT",
     "daily": "DAILY CHALLENGE",
-    "tooltip": "Words organized by levels according to the frequency of use perceived by users. The \"EXPERT\" difficulty contains all the words that exist in the dictionary.",
+    "tooltip": "Each difficulty has its own dictionary, from the best-known words to the least known. How well known each word is comes from players' votes.",
     "short": {
+      "kids": "EASY",
       "easy": "STD.",
       "medium": "DIF.",
       "hard": "EXP.",
       "daily": "DAILY"
     },
     "hints": {
+      "kids": "BEST-KNOWN WORDS",
       "easy": "COMMON WORDS",
       "medium": "LESS FREQUENT",
       "hard": "EVERY WORD",

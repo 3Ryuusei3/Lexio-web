@@ -177,7 +177,7 @@ export function fetchDailyRanking(
 /** Start screen: load the rankings of every difficulty in the background,
  *  so switching between them is instant */
 export function prefetchRankings(language: string) {
-  for (const difficulty of ["easy", "medium", "hard"]) {
+  for (const difficulty of ["kids", "easy", "medium", "hard"]) {
     fetchDifficultyRanking(difficulty, language).catch(() => {});
   }
 }

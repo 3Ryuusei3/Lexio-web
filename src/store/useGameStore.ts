@@ -106,7 +106,7 @@ interface GameState {
   setDailyChallengeInitialTime: (time: number | null) => void;
 }
 
-const VALID_DIFFICULTIES: Difficulty[] = ["easy", "medium", "hard"];
+const VALID_DIFFICULTIES: Difficulty[] = ["kids", "easy", "medium", "hard"];
 // Modes that can be chosen and remembered (kept in step with src/modes)
 const VALID_GAME_MODES: GameModeId[] = [
   "infinite",

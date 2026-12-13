@@ -120,7 +120,7 @@ const randomSecondsToRemove = (levelsToAdvance: number, rand: number) => {
 
 const infiniteMode: GameModeDefinition = {
   id: "infinite",
-  difficulties: ["easy", "medium", "hard"],
+  difficulties: ["kids", "easy", "medium", "hard"],
   multiplayer: true,
   startTime: START_TIME,
   levelConfig(level: number, ctx: LevelContext): LevelConfig {

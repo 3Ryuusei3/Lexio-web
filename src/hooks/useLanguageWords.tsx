@@ -4,10 +4,10 @@ import { loadWordList, useWordLists, type WordListKey } from "../data/wordLists"
 import Difficulty from "../types/Difficulty";
 import { usePlayLanguage } from "../i18n/playLanguage";
 
-type WordsDifficulty = "easy" | "medium" | "hard";
+type WordsDifficulty = "kids" | "easy" | "medium" | "hard";
 
 const isWordsDifficulty = (value: unknown): value is WordsDifficulty =>
-  value === "easy" || value === "medium" || value === "hard";
+  value === "kids" || value === "easy" || value === "medium" || value === "hard";
 
 /** Same array while a list is loading (effects that depend on it stay put) */
 const NONE: string[] = [];

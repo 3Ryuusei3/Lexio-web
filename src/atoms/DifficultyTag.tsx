@@ -8,13 +8,15 @@ interface DifficultyTagProps {
 }
 
 const difficultyClass = (d: Difficulty) =>
-  d === "easy"
-    ? "btn--win"
-    : d === "hard"
-      ? "btn--lose"
-      : d === "daily"
-        ? "btn--daily"
-        : "";
+  d === "kids"
+    ? "btn--kids"
+    : d === "easy"
+      ? "btn--win"
+      : d === "hard"
+        ? "btn--lose"
+        : d === "daily"
+          ? "btn--daily"
+          : "";
 
 /** Game's tags: RETO DIARIO when it is the daily challenge, and the
  *  difficulty */

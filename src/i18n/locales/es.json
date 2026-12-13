@@ -67,18 +67,21 @@
     "exitFullscreen": "SALIR DE PANTALLA COMPLETA"
   },
   "difficulties": {
+    "kids": "FÁCIL",
     "easy": "ESTÁNDAR",
     "medium": "DIFÍCIL",
     "hard": "EXPERTO",
     "daily": "RETO DIARIO",
-    "tooltip": "Palabras organizadas por niveles según la frecuencia de uso percibida por los usuarios. La dificultad \"EXPERTO\" contiene todas las palabras que existen en la RAE.",
+    "tooltip": "Cada dificultad usa su propio diccionario, de las palabras más conocidas a las menos. Lo conocida que es cada palabra sale de los votos de los jugadores.",
     "short": {
+      "kids": "FÁC.",
       "easy": "EST.",
       "medium": "DIF.",
       "hard": "EXP.",
       "daily": "RETO"
     },
     "hints": {
+      "kids": "LAS MÁS CONOCIDAS",
       "easy": "PALABRAS COMUNES",
       "medium": "MENOS FRECUENTES",
       "hard": "TODA LA RAE",

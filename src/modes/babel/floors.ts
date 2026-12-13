@@ -50,10 +50,12 @@ const TABLE: FloorSpec[] = [
   { letters: [8, 8], objective: BOSS_LIFE_SHARE, time: 90, challenges: [0, 0], showLettersPct: 40 },
 ];
 
+// FÁCIL (kids) only changes the dictionary: same rules as ESTÁNDAR
 const DIFFICULTY_SHIFT: Record<
-  "easy" | "medium" | "hard",
+  "kids" | "easy" | "medium" | "hard",
   { objective: number; time: number; extraChallengeFrom: number | null }
 > = {
+  kids: { objective: 0, time: 0, extraChallengeFrom: null },
   easy: { objective: 0, time: 0, extraChallengeFrom: null },
   medium: { objective: 2, time: -3, extraChallengeFrom: 7 },
   hard: { objective: 4, time: -6, extraChallengeFrom: 5 },
@@ -103,7 +105,7 @@ const GOAL_CAP = [45, 55, 62, 72, 90, 105, 115, 130, 145];
 export const floorGoalCap = (floor: number, difficulty: Difficulty): number => {
   if (floor >= BOSS_FLOOR) return Infinity;
   const base = GOAL_CAP[Math.min(Math.max(floor, 1), GOAL_CAP.length) - 1];
-  const d = difficulty === "hard" ? 1.1 : difficulty === "easy" ? 1 : 1.05;
+  const d = difficulty === "hard" ? 1.1 : difficulty === "easy" || difficulty === "kids" ? 1 : 1.05;
   return Math.round(base * d);
 };
 

@@ -79,7 +79,7 @@ export const arcadeBoardSpec = (level: number, language: string): BoardSpec => {
 
 const arcadeMode: GameModeDefinition = {
   id: "arcade",
-  difficulties: ["easy", "medium", "hard"],
+  difficulties: ["kids", "easy", "medium", "hard"],
   multiplayer: true,
   startTime: START_TIME,
   levelConfig(level: number, ctx: LevelContext): LevelConfig {

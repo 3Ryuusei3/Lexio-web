@@ -321,6 +321,8 @@ button,
     }
   }
 
+  // FÁCIL: the app's green, like the daily challenge
+  &--kids,
   &--daily {
     background-color: var(--clr-still);
 
@@ -2622,10 +2624,12 @@ main {
 }
 
 // Ranking difficulty tabs: each one in its difficulty's color (same as the
-// difficulty buttons: easy = win, medium = accent, hard = lose, daily = still)
+// difficulty buttons: kids = still, easy = win, medium = accent, hard = lose,
+// daily = still)
 @each $difficulty,
   $color
     in (
+      kids: var(--clr-still),
       easy: var(--clr-win),
       medium: var(--clr-accent-primary),
       hard: var(--clr-lose),
@@ -4375,7 +4379,7 @@ $clan-colors: (
   }
   &.is-active {
     outline: 0.1875rem solid var(--clr-cream);
-    outline-offset: 0.125rem;
+    outline-offset: 0.0625rem;
   }
 
   @include clan-tones;
@@ -4687,7 +4691,7 @@ html:not(.mobile) .home__container--user .clan-picker--emblems {
     }
     &.is-active {
       outline: 0.1875rem solid var(--clr-cream);
-      outline-offset: 0.125rem;
+      outline-offset: 0.0625rem;
     }
   }
 }
@@ -5454,28 +5458,24 @@ html:not(.mobile) .lost-summary {
   }
 }
 
-// Three difficulties (create room, no daily challenge): one row whenever they
-// fit, so the box isn't so tall; narrow panels go back to 2 + 1
+// Four difficulties (FÁCIL to EXPERTO, no daily challenge): one row whenever
+// they fit, so the box isn't so tall; narrow panels and phones go to 2 + 2
 .mode-panel {
   container-type: inline-size;
 }
 
-.difficulty-selector:not(:has(.btn--daily)) {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+.difficulty-selector--four:not(:has(.btn--daily)) {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
 
-  .btn:last-of-type:nth-of-type(odd) {
-    grid-column: auto;
+@container (max-width: 30rem) {
+  .difficulty-selector--four:not(:has(.btn--daily)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@container (max-width: 21rem) {
-  .difficulty-selector:not(:has(.btn--daily)) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-
-    .btn:last-of-type:nth-of-type(odd) {
-      grid-column: span 2;
-    }
-  }
+.mobile .difficulty-selector--four:not(:has(.btn--daily)) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 // ===========================================================================
@@ -5820,10 +5820,12 @@ html.booting #root {
   }
 }
 
-// Difficulty buttons: chosen one gets a cream ring, the rest stay dimmed
+// Difficulty buttons: the chosen one gets a cream ring, close to it, and
+// tilts a little
 .difficulty-selector .btn.selected {
   outline: 0.25rem solid var(--clr-cream);
-  outline-offset: 0.1875rem;
+  outline-offset: 0.0625rem;
+  rotate: -1deg;
 }
 
 // Stats (end screens): dark tile, muted label, big yellow number
@@ -6128,7 +6130,7 @@ html:not(.mobile) .game__container--home {
   }
 
   .difficulty-selector {
-    gap: 1rem;
+    gap: 0.5rem;
 
     .btn {
       flex-direction: column;
@@ -6137,9 +6139,6 @@ html:not(.mobile) .game__container--home {
       font-size: 1.375rem;
       border-width: var(--ink-w-lg);
       border-radius: 1.125rem;
-    }
-    .btn.selected {
-      rotate: -1deg;
     }
   }
 
@@ -7918,11 +7917,7 @@ html:not(.mobile) .round-timer__warning {
   }
 }
 
-// Difficulty buttons: the chosen one tilts a little everywhere, and on
-// phones the rows are as close as the columns
-.difficulty-selector .btn.selected {
-  rotate: -1deg;
-}
+// Difficulty buttons, phones: the rows as close as the columns
 .mobile .difficulty-selector {
   row-gap: 0.75rem;
 }

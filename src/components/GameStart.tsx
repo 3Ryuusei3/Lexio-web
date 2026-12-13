@@ -83,6 +83,7 @@ const MODE_SOUND: Partial<Record<GameModeId, SfxName>> = {
 
 /** The difficulty's tap: higher the harder */
 const DIFFICULTY_RATE: Partial<Record<Difficulty, number>> = {
+  kids: 0.9,
   easy: 1,
   medium: 1.12,
   hard: 1.26,
@@ -606,7 +607,7 @@ export default function GameStart() {
           (the daily challenge is a mode of its own, with a single ranking) */}
       {isMobileUa && !isDailyChallengeSelected && (
         <SegmentedTabs
-          tabs={(["easy", "medium", "hard"] as Difficulty[]).map((d) => ({
+          tabs={(["kids", "easy", "medium", "hard"] as Difficulty[]).map((d) => ({
             key: d,
             label: t(`difficulties.${d}`),
             // Same colors as the difficulty buttons
@@ -705,11 +706,13 @@ export default function GameStart() {
               ? "btn--classic"
               : gameMode === "fiesta"
                 ? "btn--lose"
-                : gameDifficulty === "easy"
-                  ? "btn--win"
-                  : gameDifficulty === "hard"
-                    ? "btn--lose"
-                    : ""
+                : gameDifficulty === "kids"
+                  ? "btn--kids"
+                  : gameDifficulty === "easy"
+                    ? "btn--win"
+                    : gameDifficulty === "hard"
+                      ? "btn--lose"
+                      : ""
       }`}
       onClick={() =>
         // (FIESTA from a phone: a word first, see FiestaPhoneHostModal)

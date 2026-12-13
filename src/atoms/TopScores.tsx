@@ -353,7 +353,7 @@ export default function TopScores({
           </div>
           {!isDaily && difficultyTabs && (
             <SegmentedTabs
-              tabs={(["easy", "medium", "hard"] as Difficulty[]).map((d) => ({
+              tabs={(["kids", "easy", "medium", "hard"] as Difficulty[]).map((d) => ({
                 key: d,
                 label: t(`difficulties.${d}`),
               }))}
