@@ -7,12 +7,15 @@ game already has in easy.json / en-easy.json; nothing about boards changes.
     - Estándar words with wordfreq Zipf >= MIN_ZIPF["es"];
     - plural / gender forms (gato -> gatos, gata) of those, if Estándar has them and
       they're used at all (Zipf > 0: avanzos, a verb form, isn't);
-    - verb forms of common verbs (infinitive in the list with Zipf >= 3.5) in everyday
-      tenses, if the form has Zipf >= VERB_FORM_ZIPF (votaba, besaba, comamos), and
-      all their vosotros forms (coméis, comed, comisteis); no -se / -re subjunctives;
+    - every everyday-tense form of the verbs in the list (sobe, oras, atan, posan:
+      written text makes most conjugations rare, but anyone knows them), and all
+      their vosotros forms (coméis, comed, comisteis); no -se / -re subjunctives;
     - COMMON_ES: everyday words written text makes rare (chupete, farola, lasaña, pesto),
       picked by hand from the Estándar words just under the Zipf line, with their
-      plural / gender forms too.
+      plural / gender forms too;
+    - BOARD_EXTRA_ES: common words in no list at all (no Estándar board fits them,
+      so the full dictionary left them out) that FÁCIL's own boards play (dinero,
+      camisa, bailar); these are the only FÁCIL words not in Estándar.
   English -> en-kids.json:
     - EASY words with Zipf >= MIN_ZIPF["en"];
     - forms (-s, -ed, -ing, -er, -est) of words in the list with Zipf >= 4, if the
@@ -35,7 +38,6 @@ from wordfreq import zipf_frequency
 
 DATA = os.path.join(os.path.dirname(__file__), "..", "data")
 MIN_ZIPF = {"es": 3.0, "en": 3.5}
-VERB_FORM_ZIPF = 2.5
 EN_FORM_ZIPF = 3.25
 TENSES = sorted(set("""
     o as a amos an es e emos en imos aba abas abamos aban ia ias iamos ian aste aron i iste
@@ -48,13 +50,134 @@ VOSOTROS = sorted(set("""
 """.split()), key=len, reverse=True)
 NOT_EVERYDAY = ("ase", "ases", "asen", "aseis", "iese", "iesen", "ieses", "ieseis", "aren", "ieren", "areis", "iereis")
 
+# Common words in no list (the full dictionary filtered them out: no Estándar
+# board fits them), that FÁCIL's own boards (12-22 words) now play: Zipf >= 3,
+# no names or swear words. Worked out once with FÁCIL as it was; only in FÁCIL,
+# so Estándar's boards stay as they are.
+BOARD_EXTRA_ES = """
+    abarcan abasto abismo abogacia abordo aburren acampar acaricia acariciar acarrea
+    acceden acepta acercar acervo acetato aclaran aclare acogida acogido acompaña acordo
+    actuen acuario acuatica acuden adaptan adhiere adicion adivina adjudica adjunta
+    admitir adopta adopto adorno afecten aficion afirma agencia agiles agilidad agradar
+    agrade agrado agraria agravio agregada agreguen agrupa aguacate aguanta aguantan
+    aguante aguanto aguarda ajedrez alameda alarde alargada albino alcalde alcaldia
+    alcanza alcanzan alcazar alcoba alegre alemana algodon aliviar alquiler alquimia
+    altavoz alumna alumno amanece amapola anales analizan analoga analogo anarquia
+    anchura anemia animada animal animar anoche anotar ansioso ansiosos antigua anuario
+    anulada anuncia anuncian anuncio anzuelo aparcar apelar aplaudo aplica aplico
+    apoyara apoyaria apoyaron apruebe apunta apuntan apunte apunto archivo arcilla
+    arenal arquero arrabal arranca arrancan arrancar arranque arregle arruina arruinan
+    arruinar arruino artritis asemeja asiste asistir asocia asocio asumen asumir aterra
+    atisbo atraer autobus avanzaron avaricia avisar ayudaban bacalao bailar balcon
+    balear ballena bancada bancar banquete barbudo barrera basica basico baston
+    beneficio bengala berenjena bermejo bestia bigote biologico biopsia bizcocho
+    bochorno bolero boletin boliche bolita borrego brevedad bucear budismo bulevar
+    bulgara burrito cabezazo cadera caiman cajera calabaza caleta calidez califica
+    calleja calmada camion camisa cancele cancer candado candido canela canguro cantaba
+    cantina caotica caotico capilla capita capullo caravana carbon carcajada cargue
+    cariño carnal carrera cartel casting catalan caviar cavidad cazuela cedula celulitis
+    centeno cepillo cereal cerrara cerrojo chalet champan chamuyo chaqueta chispa
+    chispas cicatriz ciclismo ciclista cienaga ciento cilindro cinturon clarin clausula
+    cloaca cloruro closet coaccion cobran cobrar cocaina cochino coincidir coincido
+    colega colgada colgado colgar colina collado collar colocado comimos compone
+    componen comprobo comunion comunique conceden concluye concluyen concurrir concurso
+    conecto confeso confluyen conformo confort confunda confundan confunde confundi
+    conmigo conmovio conmueve conocer consigo contento contigo conviven convocar copian
+    coraza corazon corner cornudo corral corrigio cortar cortijo crater creada creara
+    criada critican cronico crucifijo crueles cuales cuanta cuanto cuarta cuarzo
+    cucaracha cuchara culata cuneta cupido cupula cupulas curriculo cuspide debacle
+    debaten deberan debida debido debiles decoro dedicada defendera defendido defensa
+    deidades delante delegada delegado delegar delicia delirio denegada denegado dentro
+    depara derrame desafia desahogo desata deseaba desglose desistir desleal desperte
+    destituir destruir destruye devuelven diablo diadema dibujar didactica difieren
+    dijera dilatada dimision diputada dirija dirijo discutio disgusto disputo divierte
+    docente dogmas doquier dragon drogado dualidad duraria eclipse eficaces efimero
+    egresos ejecucion ejecutivo ejecuto ejercio ejerza elefante elegante elegible
+    elegibles elegiste elevada embalaje embalse embarque emigro eminente empezaban
+    empezado empezar empezare empezo empeñado empiece emprende emprender empujan encajan
+    enferma enfermo enfrente enfurece engancha enganche engañar enigma enojado enojar
+    enseñanza enseñar entender entendere entera entero entidad entiende entrar entregue
+    entrever enviaba epidemia epifania epilogo equipada equipar equivale erario errada
+    escala escape escaño escoces escoceses escote escribi escribir esofago espiga
+    espiritu espuma esqueleto estais estatua estatus estaño estela estepa estereo estero
+    estilo eterna eterno euforia evadir evaluar evitan evitar exagerar examenes examina
+    examino exhorta exigentes exigian existente experta experto explica explico
+    expliquen exponer expulso extender exterior externo extraer extremeño faccion factor
+    falange faltado faraon felicito femenil femenina fenix fiasco ficcion fichaje
+    ficticio ficticios fidelidad figurar filipina filipino filipinos financia financian
+    financio flexion florece flores florido flotar follaje fomento forense formal
+    fortuito fosfato fosiles fracasa fraile frenesi friccion fuesemos funcionen
+    fundicion funeral furioso furiosos gallina galpon ganancia gaviota generar genial
+    genoma gentuza goberno goleada goleta gradue grafica granel gremio grosero guarda
+    guarde guardo gusano gusanos habitaban habitada halcon hallaban hallan heroico
+    hispana hoguera homicida homicidio homologo homologos honesto honorario honores
+    horoscopo horrores hostal hostias hotel hoteles huerfana huespedes humildad hungara
+    hungaro huracan iglesia ignoran ilustre ilustres imagen imaginan imagine imperio
+    impidio impropio inaccion incitar incluian incognito indicada indicar indigena
+    indigente indole inedita inedito inepto inerte infamia infanta infante infeccion
+    inferior infieles infierno inflexion influido informo ingenioso ingente ingleses
+    inhumana inhumano inician iniciara innovar inscribio insomnio insumos intacta
+    intencion intentan intimidad intriga inundada invencion invento invierno irreal
+    italiana jaguar jarabe jengibre jesuita joyeria jugaria jugaron jugaste juguemos
+    juntada juridico justifico juzgan laburar laburo lactea ladera ladron laguna lamina
+    lampara lapida latido latigo lechuga legales lejania lejano lenguaje leones lesion
+    letrero levemente libera liberen libero libreto limpieza linaje liquidar litigio
+    litigios liviana llamaban llanura llegaba llegada llegara llegase llenaba llevaba
+    llevada lluvioso locura longitud luchado lucifer machete madura maduro mafioso
+    malaria maleta malicia manchada mandaba maneja manejaba manejan maneje manejo
+    mantuvo manual mapuche marchar marche margen marina masaje masajes mastil mataba
+    medalla medula medusa mejoren melones mencion mensaje merengue merezco merino mesero
+    meseta metiste mezclan mezclar miembro mienten migraña milenio minero mister mistica
+    mistico mitines modifica modifico modifique monopolio morira moriria mostro mueran
+    mueven mujeres muralla muriera muscular mutante nahuatl natura navidad neblina
+    negando negaron negocio neurona neutro niebla nombran normal noruego notando notaron
+    noticia novedoso nucleo nulidad nutrido nutritivo obedecen objecion obsequio ocular
+    ocupaba ocupada ocupado ocupar ocupe ofender ofrecen olivar olores ombligo omega
+    opinar oponen oportuno oratorio otomano otorgue palabra paladar palanca paleta
+    paliar palida palido palpable panacea panameña panico pantano papeleo papeles
+    paraguaya paraje paramo parche parece parrafo pasaje pasase patente pañuelo pecado
+    pechuga pedian peleado pelean pelear peluca penoso pensad peones perdera perico
+    permite perpetuo pertenece pesame pezones pierna pileta pinchar pixeles pizarra
+    pizzeria placer plancha planea planean planilla platea platon poblada poblado
+    podemos podian polaca polaco policia poligono polilla ponente popular porcion
+    porteño poseen postor potente precio prefieren prefiero prefirio prenda prepara
+    prepare presidir presume pretende pretexto preveia prevenir previene primicia
+    primitiva primitivo prisma prodigio prohibido promotor promulgo proponen proponer
+    prorroga protege prototipo provecho proveen pudimos pudiste puesta pulgada puntaje
+    puñalada quedaban quedara quedaste querida querido quilombo quimera quisiste rabino
+    racial racion radial radica rambla ramona rancio rapida reabrir reales realeza
+    recayo rechace reciben recibo rectitud recupere redondo reducen referia refiera
+    refieren refiero reflejar refutar regenerar regresar regular reitero rejilla relajar
+    reliquia rellena relleno relojes remate rencor renegar renglon repara repente
+    repercute repiten repitio repito reponer reporte reposo repunte requeria requieren
+    reseñar respete restar restituir resuelve resumen retienen retirar revelar reversa
+    reverso revertir revise reviso rieles rincon riqueza ritmica robles romana romano
+    rosado rotundo rufian ruleta rumano rurales sabino sabran safari salame saldra
+    saquear satanas seamos seguid seguido seguir segundo sellada sembro sensible
+    sensibles sequito seremos sermon sesamo sesgada sesiones severa severo severos
+    sexuales señora señores señorio short siendo siervo siesta siguio simposio sintaxis
+    sionismo sobrino soldado solemne solemos solidez solito somete sonaba sonado sonando
+    sosten subsidio subsidios subsuelo succion suceden sucursal sufrido sufrir sufrira
+    sugirio sumision supiste supone supuso sureste sureño sureños suscribir suspense
+    sutiles tabaco tableta tablon tajante tangente taquilla tardara tarima teatro
+    tecnico tejado telefono teleton tendra tentar tequila textil tiburon tijera tiraba
+    tirania tocaba todavia torax torcer torneo tostado tracto traera traiga traste
+    trataran trataria traten trecho tregua trenes trepar triunfo trivial trueno tuerca
+    tumbado turista ulcera ultimatum unanime unicornio uniera uranio urgente usaria
+    usaron usuaria usuario utilicen utilizar utopia vagancia validez valorar valvulas
+    vanidad variada varilla veloces velorio venado vendra veneno venganza ventaja verano
+    verbena verbo verbos verdugo verdura vereda vialidad vibora vicario vigesimo
+    vinculan vinieron violan violar visitar viveres viviera vocablo volando volaron
+    volcan volcar volvemos vosotros votare vuelva vuelvas vuelvo zarzuela zodiaco
+"""
+
 BLOCK = {
     "es": """
         boluda boludo boludos caga cagada cagadas cagado cagan cagar cagas cago cagon cague
         caguen chota coña coñazo coño culo culos folla follar joda jodan jodas jode joden joder
         jodes jodida jodidas jodido jodidos jodio mamada mamadas mames mamon marica maricas
         ojete pajero pete pinche pinches polla pollas puta putas putea puto putos verga vergas
-        jodia jodo coñas coños coñazos follo follas cagues cagados pajera pajeros boludas
+        jodia jodo coñas coños coñazos follo follas cagues cagados pajera pajeras pajeros boludas
     """,
     "en": """
         arse crap damn retarded
@@ -78,7 +201,7 @@ COMMON_ES = """
     divan ebano enebro felpudo fideo fogon fucsia gafa garrafa grapa guinda haba hebra helecho
     hinojo hollin jaqueca juerga lija lirio malva mechon mimbre moqueta oboe ojal pajar
     palmada peto ponche poquer porron quiche rodaja rombo rulo sarna seto sifon tabique tila
-    tilo tonel trufa verdor yunque zarza
+    tilo tonel trufa verdor yunque zarza sobar sorber sorbo sorbos
     acelgas acuoso acuosa achicar adular afilar afinar agachar agobios agrios airbag ajillo
     alioli alpaca alpacas alud amargar amarrar amasar amorio amorios andanzas anfibio anfibios
     angina anginas apatico apatica apañar arar arañazo arete aretes argot arrugar ascuas atonito
@@ -242,14 +365,15 @@ family = [
     w for w in easy
     if w not in common_set and any(r in common_set for r in relatives(w)) and zipf_es(w) > 0
 ]
-verbs = {w for w in common_set if zipf_es(w) >= 3.5 and w not in block}
+verbs = {w for w in common_set if w.endswith(("ar", "er", "ir")) and w not in block}
 forms = [
     w for w in easy
-    if w not in common_set and zipf_es(w) >= VERB_FORM_ZIPF and is_verb_form_of(w, verbs, TENSES)
+    if w not in common_set and is_verb_form_of(w, verbs, TENSES)
 ]
 # vosotros forms are rare in writing (only Spain uses them): any of a common verb
 forms += [w for w in easy if w not in common_set and is_verb_form_of(w, verbs, VOSOTROS)]
-save("kids.json", list(dict.fromkeys(w for w in common + family + forms + extra if w not in block)))
+board_extra = [w for w in BOARD_EXTRA_ES.split() if w not in block]
+save("kids.json", list(dict.fromkeys(w for w in common + family + forms + extra + board_extra if w not in block)))
 
 # English
 block = set(BLOCK["en"].split())

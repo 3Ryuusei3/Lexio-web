@@ -13,7 +13,7 @@ paths:
 # Reglas del juego (modo infinito) y registro de modos
 
 ## Infinito
-- Dificultades: `kids` = FÁCIL (verde, las palabras más conocidas de Estándar sin palabrotas: `kids.json` / `en-kids.json`, de `src/scripts/generateKidsWords.py`; mismas reglas que Estándar, también en BABEL), `easy` = Estándar, `medium` = Difícil, `hard` = Experto (cambian el diccionario). `daily` = reto diario.
+- Dificultades: `kids` = FÁCIL (verde, las palabras más conocidas de Estándar sin palabrotas, más ~1.150 palabras comunes que no están en ningún otro diccionario porque ningún tablero de Estándar las cabe y los de FÁCIL sí (`BOARD_EXTRA_ES`; no añadirlas a Estándar, cambiaría sus tableros): `kids.json` / `en-kids.json`, de `src/scripts/generateKidsWords.py`; mismas reglas que Estándar, también en BABEL), `easy` = Estándar, `medium` = Difícil, `hard` = Experto (cambian el diccionario). `daily` = reto diario.
 - Puntos por letra (`POINTS_PER_LETTER`); objetivo de la ronda = 45 % de los puntos del nivel. No llegar = fin de la partida.
 - Estrellas por % conseguido: 45 → +1 nivel, 70 → +2, 90 → +3, 100 (perfecta) → +5 y la ronda acaba al instante.
 - Tiempo: empieza en 90 s; tras ronda no perfecta se quitan 0–3 s al azar según estrellas (nunca por debajo de 5 s); perfecta +1 s.
