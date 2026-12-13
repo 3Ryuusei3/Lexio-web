@@ -12,6 +12,7 @@ paths:
 ---
 # Sonidos
 - Todos son sintéticos (estilo «caramelo»: marimba, campanillas, madera): `scripts/sounds/synth.cjs` los calcula y `node scripts/sounds/render.cjs [nombres]` escribe los mp3 mono en `src/assets/sounds/` (necesita `lame`). La tabla de archivos está en `render.cjs`. En `synth.cjs` las notas van como texto («C5») o en Hz; un número de nota MIDI se pasa con `mtof()`.
+- Nada de `AudioContext` antes del primer toque o tecla (los navegadores avisan en consola): las precargas pedidas antes esperan (`pendingPreloads` en `utils/sound.ts`).
 - `utils/sfx.ts`: `sfx("nombre", { volume, rate })` y `preloadSfx(...)`. Suenan solo con el sonido activado y nunca en los móviles de una sala (`isSoundOn`). Los sonidos de siempre (acierto, objetivo…) siguen con `playSound(audio)`.
 - La música de inicio (LO-FI, `bg1` en `synth.cjs`, 80 BPM) va en bucle por Web Audio (`createLoop` en `utils/sound.ts`): sin el corte de `<audio loop>`.
 - Música de partida (`hooks/useGameMusic.ts`, montado en `GamePage`): bajita en partida, cuenta atrás, lobby y pantallas de BABEL (no en FIESTA, inicio, sala ni final). Dos capas del mismo largo en paralelo (`createLayeredLoop`): `music-play` (base) y `music-lexio`, que entra con el MODO LEXIO (`setMusicBoost` desde `GameScreen`).

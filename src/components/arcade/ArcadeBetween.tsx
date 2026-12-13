@@ -21,6 +21,10 @@ import MechanicsModal from "../../atoms/MechanicsModal";
 import useArcadeStore from "../../store/useArcadeStore";
 import useGameStore from "../../store/useGameStore";
 import useMobileLayout from "../../hooks/useMobileLayout";
+import useArcadeEraRules from "../../hooks/useArcadeEraRules";
+import { activeMechanics, arcadeObjectivePct } from "../../modes/arcade";
+import { groupGoalDelta, useGroupSize } from "../../modes/groupGoal";
+import { ModeWelcome, WelcomeCards, WelcomeFacts, WelcomeActions, WelcomePair, WelcomeSection } from "../ModeWelcome";
 import useLastWordsWithNames from "../../hooks/useLastWordsWithNames";
 import { sfx } from "../../utils/sfx";
 import useTallySound, { afterFanfare } from "../../hooks/useTallySound";
@@ -397,6 +401,80 @@ function ArcadeRoundScore({ last, onNext }: { last: RoundOutcome; onNext: () => 
       </div>
       {isMobile && run}
     </Shell>
+  );
+}
+
+// ── A game's start: the welcome to INFINITO and era 1 ───────────────────
+
+/** Before level 1's countdown: a welcome, what era 1 brings (big, one card
+ *  per rule) and level 1 in one row, then EMPEZAR (rooms: the host's; the
+ *  phones wait). Later eras show theirs on the previous era's end, so the
+ *  countdown carries none. */
+export function ArcadeIntro({ onStart, waiting = false }: { onStart: () => void; waiting?: boolean }) {
+  const { t } = useTranslation();
+  const level = useGameStore((s) => s.level);
+  const gameTime = useGameStore((s) => s.gameTime);
+  const randomWord = useGameStore((s) => s.randomWord);
+  const mechanics = useGameStore((s) => s.gameMechanics);
+  // (a room's phone: the host's word, how many letters it has)
+  const isRoomPlayer = useGameStore((s) => s.players === "multi" && s.role === "player");
+  const roomLetters = useArcadeStore((s) => s.roomLetters);
+  const wordLength = isRoomPlayer ? roomLetters : randomWord ? randomWord.length : null;
+  const era = eraOf(level);
+  const { rules, effects } = useArcadeEraRules(level);
+  const groupSize = useGroupSize();
+  const challenges = activeMechanics(mechanics).length;
+  const facts = [
+    { key: "letters", label: t("babel.next.letters"), value: wordLength ? wordLength + (mechanics.fake ? 1 : 0) : "…" },
+    { key: "goal", label: t("babel.next.goal"), value: `${arcadeObjectivePct(level, effects, groupGoalDelta(groupSize))} %` },
+    { key: "time", label: t("babel.next.time"), value: `${gameTime + effects.extraSeconds} ${t("common.seconds")}` },
+    ...(challenges ? [{ key: "challenges", label: t("babel.next.challenges"), value: challenges }] : []),
+  ];
+  const cards = (["good", "bad"] as const).flatMap((kind) =>
+    rules[kind].map((id) => ({
+      key: id,
+      tone: kind,
+      tile: kind === "good" ? "▲" : "▼",
+      name: t(`arcade.rules.${id}.name`),
+      desc: t(`arcade.rules.${id}.desc`),
+    })),
+  );
+  // (desktop: in a box of their own, beside the welcome)
+  const isMobile = useMobileLayout();
+  const sections = (
+    <>
+          <WelcomeSection label={t("arcade.welcome.rules", { era })}>
+            <WelcomeCards cards={cards} />
+          </WelcomeSection>
+          <WelcomeSection label={t("arcade.welcome.level")} className="is-level">
+            <WelcomeFacts facts={facts} />
+          </WelcomeSection>
+    </>
+  );
+  return (
+    <WaitingContext.Provider value={waiting}>
+      <WelcomePair mode="arcade" side={sections}>
+      <Shell
+        ribbon={t("arcade.era", { era })}
+        tone="yellow"
+        pills={false}
+        className="mode-welcome-screen"
+        action={
+          <WelcomeActions>
+            <StartButton
+              label={isInfiniteEra(era) ? t("arcade.startInfinite") : t("arcade.startEra", { era })}
+              onAdvance={onStart}
+              canAdvance
+            />
+          </WelcomeActions>
+        }
+      >
+        <ModeWelcome mode="arcade" title={t("arcade.welcome.title")} sub={t("arcade.welcome.sub")}>
+          {isMobile && sections}
+        </ModeWelcome>
+      </Shell>
+      </WelcomePair>
+    </WaitingContext.Provider>
   );
 }
 

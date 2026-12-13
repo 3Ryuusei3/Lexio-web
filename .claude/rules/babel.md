@@ -8,7 +8,8 @@ paths:
   - "src/babel.scss"
 ---
 # BABEL (`src/modes/babel/`, en solitario y en salas)
-Roguelike de 10 pisos; el 10 es un jefe. Ranking por piso y después puntos, en `run_scores`. Versión por dificultad con la tabla desplazada.
+Roguelike de 10 pisos; el 10 es un jefe. Ranking por piso y después puntos, en `run_scores`. Versión por dificultad con la tabla desplazada (FÁCIL usa la de Estándar: solo cambia el diccionario).
+- Bienvenida antes del piso 1 (`components/babel/BabelWelcome.tsx`, piezas de `components/ModeWelcome.tsx`, textos `babel.welcome.*`): «¡BIENVENIDO A BABEL!» en naranja, el jefe del piso 10 (su ficha con FINAL) y el piso 1 en una fila; EMPEZAR PISO 1; en escritorio en dos cajas como INFINITO (`WelcomePair`): la bienvenida y el botón a la izquierda, el jefe y el piso 1 a la derecha. `run.welcome`: en solitario lo pone `startBabelRun` y la muestra `GameLoading`; en sala lo pone el botón de empezar del anfitrión (tras `prepareBabelRoomRun`), viaja con la partida y `GameRoom` la enseña a todos; EMPEZAR del anfitrión arranca la ronda y lo quita.
 - `floors.ts`: tabla de 10 pisos (letras, objetivo, tiempo, nº de retos) desplazada por dificultad; el objetivo se mueve según cuántos juegan (`modes/groupGoal.ts`: solo −5, dos igual, tres +2, cuatro o más +5); `drawFloorMechanics` sortea los retos exactos de cada piso.
 - `cards.ts`: catálogo de ventajas y pactos (rareza, multiplicador, `apply`) que se pliega en `BabelEffects`; `drawChoice` ofrece 3: 1 ventaja + 1 pacto + otra (más a menudo ventaja).
 - `bosses.ts`: jefes con 3 fases de reglas (enfriamiento, apagón, barajado, ladrón, niebla, eco). El Ladrón se lleva fichas del tablero unos segundos (sus letras siguen valiendo; el pacto LADRÓN es el que tapa palabras acertadas). Con ESTÁTICO no se baraja nada, tampoco el jefe. Vida = 60 % de los puntos del tablero.

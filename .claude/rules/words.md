@@ -1,0 +1,27 @@
+---
+paths:
+  - "src/data/**"
+  - "src/scripts/**"
+  - "src/hooks/useLanguageWords.tsx"
+  - "src/atoms/DifficultySelector.tsx"
+  - "src/atoms/DifficultyTag.tsx"
+  - "src/services/wordRequests.ts"
+---
+# Dificultades y diccionarios
+
+## Dificultades (en todos los modos con dificultad)
+- `kids` = FÁCIL (verde de la app, `--clr-still`), `easy` = ESTÁNDAR, `medium` = DIFÍCIL, `hard` = EXPERTO. Solo cambian el diccionario; las reglas de cada modo son las de Estándar en FÁCIL.
+- FÁCIL está en CLÁSICO (`infinite`), INFINITO (`arcade`) y BABEL (`floors.ts`: misma tabla que Estándar). No en el reto diario (`daily.ts`: easy/medium/hard, la del reto) ni en FIESTA (siempre `easy`).
+- Las primeras rondas (calentamiento) siempre se apoyan en Estándar (`easyWords` de `useLanguageWords`), también en FÁCIL.
+- Selector (`atoms/DifficultySelector.tsx`, `difficulty-selector--four`): 4 tarjetas en una fila en escritorio (2 + 2 en móvil o en paneles estrechos); la elegida lleva el aro crema pegado (`outline-offset` pequeño) y se inclina −1°. Pestañas de ranking por dificultad en `TopScores` y en el móvil de `GameStart`; `rankingCache` precarga las cuatro. Toque de madera al cambiar (`DIFFICULTY_RATE`, FÁCIL el más grave).
+- BD: `run_scores.difficulty` admite `kids` y `stats_for()` la cuenta (migración `20261229120000_kids_difficulty`); `rooms.difficulty` no tiene check.
+
+## Diccionarios (`src/data/`)
+- `kids` / `easy` / `medium` / `hard` (ES) y `en-*` (EN), palabras de 4–9 letras sin tildes (la ñ sí). Cargados bajo demanda (`data/wordLists.ts`). El orden del archivo no importa: lo nuevo se añade al final.
+- Tablero: 12–22 palabras (`BoardSpec.wordCount`, `utils/pickBoard.ts`); se calcula en vivo con el diccionario de la dificultad. Muchas palabras comunes (dinero, camisa…) no están en ningún diccionario porque ningún tablero las cabía cuando se filtró el diccionario completo (`words1.json`). **Nunca cambiar las reglas del tablero ni el motor** en una tarea de palabras: solo la lista que se pide.
+- FÁCIL lo genera `src/scripts/generateKidsWords.py` (wordfreq, con el venv de `node_modules/.cache/wf-venv`): palabras de Estándar con Zipf ≥ 3 (ES; 3,5 EN), sus plurales / femeninos, todas las formas de los tiempos de todos los días de sus verbos y las de vosotros (sin -se ni -re), una lista a mano (`COMMON_ES`) y `BOARD_EXTRA_ES`: ~1.150 palabras comunes que no están en ningún otro diccionario y que solo los tableros de FÁCIL juegan (no añadirlas a Estándar: cambiaría sus tableros). Fuera solo palabrotas (`BLOCK`); dobles sentidos, nombres comunes, cerveza, etc. se quedan. Al tocar Estándar, volver a generarlo.
+- Votos de palabras: Woting (`../voting-app`). Ambos fáciles → Estándar; fácil + difícil → Difícil; ambos difíciles → Experto.
+
+## Peticiones de los jugadores (`requests`, `type = 'word'`)
+- `action = add`: a su dificultad y a las más difíciles (y a FÁCIL si es muy conocida). `remove` de Estándar → sale de Estándar y FÁCIL, queda en Difícil y Experto; `remove` de Difícil → solo Experto (si no está en Experto, fuera). No se aplican nombres propios, palabras inexistentes, formas con pronombre pegado (irte) ni comentarios.
+- La tabla no se lee con la clave anónima (RLS): el usuario la exporta desde el SQL Editor (`select json_agg(r order by r.created_at) from public.requests r where r.type = 'word';`, una fila → CSV) y, aplicadas, las marca: `update public.requests set state = 'done', status = 'done', updated_at = now() where type = 'word' and id <= N;`.

@@ -157,7 +157,7 @@ export function BabelCardsPanel({
 
 /** The next floor's numbers (letters, goal or the boss's life, time,
  *  challenges), normal or elite */
-function useNextCells(floor: number, elite: boolean, short = false) {
+export function useNextCells(floor: number, elite: boolean, short = false) {
   const { t } = useTranslation();
   const cards = useBabelStore((s) => s.cards);
   // (the goal: how many play)

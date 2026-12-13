@@ -45,35 +45,3 @@ export default function EraRuleChips({ rules, icons = false }: { rules: EraRules
     </span>
   );
 }
-
-/** An era's first level: its name and rules, with what each one does, on
- *  the countdown before the board (nothing covers the board or its time) */
-export function EraIntro({ era, infinite, rules }: { era: number; infinite: boolean; rules: EraRules }) {
-  const { t } = useTranslation();
-  // Two columns, for and against: each rule a small card (its name, one
-  // line of what it does) that pops in after the one before
-  let n = 0;
-  const col = (kind: EraRuleKind, ids: EraRuleId[]) =>
-    ids.length > 0 && (
-      <ul className={`arcade-era-intro__col arcade-era-intro__col--${kind}`}>
-        <li className="arcade-era-intro__head" aria-hidden="true">
-          {kind === "good" ? "▲" : "▼"} {t(kind === "good" ? "arcade.rulesFor" : "arcade.rulesAgainst")}
-        </li>
-        {ids.map((id) => (
-          <li key={id} className="arcade-era-intro__card" style={{ "--i": n++ } as React.CSSProperties}>
-            <b>{t(`arcade.rules.${id}.name`)}</b>
-            <small>{t(`arcade.rules.${id}.desc`)}</small>
-          </li>
-        ))}
-      </ul>
-    );
-  return (
-    <div className="arcade-era-intro" role="status">
-      <span className="arcade-era-intro__name">{infinite ? t("arcade.eraInfinite", { era }) : t("arcade.era", { era })}</span>
-      <div className={`arcade-era-intro__cols ${rules.bad.length && rules.good.length ? "is-two" : ""}`}>
-        {col("good", rules.good)}
-        {col("bad", rules.bad)}
-      </div>
-    </div>
-  );
-}

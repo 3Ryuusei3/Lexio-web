@@ -222,7 +222,8 @@ export const startBabelRun = () => {
   const game = useGameStore.getState();
   useBabelStore.getState().reset();
   // The boss is known from the start (the Sage can change it)
-  useBabelStore.getState().patch({ bossId: bossFor() });
+  // (its welcome first, before floor 1's countdown: see GameLoading)
+  useBabelStore.getState().patch({ bossId: bossFor(), welcome: true });
   game.setGameMode("babel");
   game.setPlayers("single");
   game.setTotalPoints(0);

@@ -25,7 +25,9 @@ import { prepareBabelRoomRun, resetBabelRun } from "../modes/babel/controller";
 import { resetFiesta } from "../modes/fiesta/controller";
 import useFiestaStore from "../store/useFiestaStore";
 import { arcadeRoundTime } from "../modes/arcade";
-import { resetArcadeRun } from "../store/useArcadeStore";
+import useArcadeStore, { resetArcadeRun } from "../store/useArcadeStore";
+import { ArcadeIntro } from "./arcade/ArcadeBetween";
+import BabelWelcome from "./babel/BabelWelcome";
 import { FiestaRoomSettings } from "./fiesta/FiestaRoomOptions";
 import KickButton from "../atoms/KickButton";
 import { ModeOnboarding } from "../lazyScreens";
@@ -66,6 +68,8 @@ export default function GameRoom() {
 
   const isHost = role === "host";
   const isMobile = useMobileLayout();
+  const arcadeWelcome = useArcadeStore((s) => s.welcome) && gameMode === "arcade";
+  const babelWelcome = useBabelStore((s) => s.welcome && s.multi) && isBabel;
 
   // BABEL host: a clean run for this room while it waits (the captain
   // picked stays). Not after a reload mid-game: the room isn't waiting.
@@ -102,16 +106,26 @@ export default function GameRoom() {
   /** trial (FIESTA): a short practice party, always the same */
   const handleStart = async (trial = false) => {
     if (!roomCode || !canStart || isStarting || !randomWord) return;
+    // INFINITO / BABEL: a fresh run and its welcome first, on every device
+    // (sent with the run); the host starts the round from it
+    if (gameMode === "arcade" && !useArcadeStore.getState().welcome) {
+      resetArcadeRun();
+      useArcadeStore.setState({ welcome: true });
+      return;
+    }
+    if (isBabel && !useBabelStore.getState().welcome) {
+      prepareBabelRoomRun();
+      useBabelStore.getState().patch({ welcome: true });
+      return;
+    }
     // Host that plays: the same tap opens its keyboard (see primeMobileKeyboard)
     primeMobileKeyboard();
     setIsStarting(true);
     try {
-      // BABEL: the shared run starts on floor 1 (its time comes from it)
-      if (isBabel) prepareBabelRoomRun();
+      // (BABEL: the shared run was set on floor 1 with its welcome)
       // FIESTA: a fresh party (it starts after the countdown)
       if (isFiesta) resetFiesta(trial);
-      // INFINITO: a fresh run (shared with the phones from the host)
-      if (gameMode === "arcade") resetArcadeRun();
+      // (INFINITO: the fresh run was set with its welcome)
       // INFINITO arcade: level 1's era can add seconds (RELOJ GENEROSO)
       const { gameTime, level } = useGameStore.getState();
       const duration = gameMode === "arcade" ? arcadeRoundTime(level, gameTime) : gameTime;
@@ -125,6 +139,9 @@ export default function GameRoom() {
         return;
       }
 
+      // The welcome goes away for everyone with the round
+      if (gameMode === "arcade") useArcadeStore.setState({ welcome: false });
+      if (isBabel) useBabelStore.getState().patch({ welcome: false });
       setMode("loading");
     } catch {
       showToast(t("room.errors.start"), "error");
@@ -356,6 +373,12 @@ export default function GameRoom() {
       </button>
     </div>
   );
+
+  // INFINITO / BABEL: the run's welcome, the host's (phones wait)
+  if (arcadeWelcome && !showJoinForm)
+    return <ArcadeIntro onStart={() => void handleStart()} waiting={!isHost} />;
+  if (babelWelcome && !showJoinForm)
+    return <BabelWelcome onStart={() => void handleStart()} waiting={!isHost} />;
 
   return (
     <>

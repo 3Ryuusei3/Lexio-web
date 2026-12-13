@@ -45,6 +45,8 @@ interface RunMessage {
   rounds: number;
   /** Letters of the next board (not the word: the antesala says how many) */
   letters: number;
+  /** The welcome before level 1 is up (the host starts from it) */
+  welcome?: boolean;
 }
 
 type LiveMessage = Omit<ArcadeLive, "mode"> & {
@@ -65,6 +67,7 @@ const snapshot = (): RunMessage => {
     perfects: g.numberOfPerfectRounds,
     rounds: g.numberOfRounds,
     letters: g.randomWord.length,
+    welcome: a.welcome,
   };
 };
 
@@ -149,7 +152,7 @@ export function startHostSync(code: string): () => void {
 
   const unsubArcade = useArcadeStore.subscribe((s, prev) => {
     if (s.live !== prev.live) scheduleLive();
-    if (s.run !== prev.run || s.lastId !== prev.lastId) schedule();
+    if (s.run !== prev.run || s.lastId !== prev.lastId || s.welcome !== prev.welcome) schedule();
   });
   const unsubGame = useGameStore.subscribe((s, prev) => {
     if (
@@ -220,6 +223,7 @@ export function startPlayerSync(): () => void {
       patch.lastId = m.lastId;
     }
     if (m.letters !== a.roomLetters) patch.roomLetters = m.letters;
+    if (!!m.welcome !== a.welcome) patch.welcome = !!m.welcome;
     const startedAt = Date.now() - m.startedAgoMs;
     if (Math.abs(startedAt - a.startedAt) > 2000) patch.startedAt = startedAt;
     if (Object.keys(patch).length) useArcadeStore.setState(patch);

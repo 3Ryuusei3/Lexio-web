@@ -18,14 +18,55 @@ import {
 } from "../utils/mobileKeyboard";
 import useMobileUserAgent from "../hooks/useMobileUserAgent";
 
-import { EraIntro } from "../atoms/EraRuleChips";
-import useArcadeEraRules from "../hooks/useArcadeEraRules";
-import { eraOf, isInfiniteEra, levelInEra } from "../modes/arcade/eras";
 
+import { ArcadeIntro } from "./arcade/ArcadeBetween";
+import BabelWelcome from "./babel/BabelWelcome";
 import countdownMusic from "../assets/sounds/countdown.mp3";
 import { playSound } from "../utils/sound";
 
+/**
+ * INFINITO arcade, a solo game's level 1: its antesala first (the era and
+ * its rules, the level, EMPEZAR), then the countdown with that same board.
+ */
 export default function GameLoading() {
+  const gameMode = useGameStore((s) => s.gameMode);
+  const players = useGameStore((s) => s.players);
+  const level = useGameStore((s) => s.level);
+  const withIntro = gameMode === "arcade" && players === "single" && level === 1;
+  const [introDone, setIntroDone] = useState(!withIntro);
+  // BABEL solo: its welcome, put up by startBabelRun
+  const babelWelcome = useBabelStore((s) => s.welcome && !s.multi) && gameMode === "babel";
+  if (babelWelcome)
+    return (
+      <BabelWelcome
+        onStart={() => {
+          primeMobileKeyboard();
+          useBabelStore.getState().patch({ welcome: false });
+        }}
+      />
+    );
+  if (!introDone)
+    return (
+      <ArcadeStartIntro
+        onStart={() => {
+          // Same tap opens the keyboard on iOS (see primeMobileKeyboard)
+          primeMobileKeyboard();
+          setIntroDone(true);
+        }}
+      />
+    );
+  return <Countdown keepWord={withIntro} />;
+}
+
+/** The antesala with level 1's board already picked (its letters shown) */
+function ArcadeStartIntro({ onStart }: { onStart: () => void }) {
+  const gameDifficulty = useGameStore((s) => s.gameDifficulty);
+  useRandomWords(gameDifficulty);
+  return <ArcadeIntro onStart={onStart} />;
+}
+
+/** keepWord: the board was picked already (the antesala before) */
+function Countdown({ keepWord = false }: { keepWord?: boolean }) {
   const { t } = useTranslation();
   const { volume, role, players, roomCode, gameDifficulty, gameMode, level } =
     useGameStore();
@@ -47,16 +88,13 @@ export default function GameLoading() {
         : gameMode === "infinite" || gameMode === "arcade"
           ? t(`game.startsIn.${gameMode}`, { level })
           : t("game.gameStartsIn");
-  // INFINITO arcade, an era's first level: its rules under the countdown
-  const arcadeEra = useArcadeEraRules(level);
-  const eraStart = gameMode === "arcade" && levelInEra(level) === 1;
   // Before the 3: the mode's tile (its symbol, in its colour)
   const modeSymbol = MODE_SYMBOL[gameMode];
   const isMobile = useMobileUserAgent();
   const audioRef = useRef<HTMLAudioElement | null>(null);
   // En multiplayer, la palabra ya está establecida por GameRoom o GameLobby
   // Solo generar palabra en singleplayer
-  useRandomWords(gameDifficulty, players === "multi");
+  useRandomWords(gameDifficulty, players === "multi" || keepWord);
 
   // The countdown's sound starts with the 3 (its beeps follow the numbers)
   useEffect(() => {
@@ -190,9 +228,6 @@ export default function GameLoading() {
               />
             ))}
         </div>
-        {eraStart && (
-          <EraIntro era={eraOf(level)} infinite={isInfiniteEra(eraOf(level))} rules={arcadeEra.rules} />
-        )}
       </div>
       {/* Mobile: the keyboard may already be open (started with a tap) */}
       {needsTap && (

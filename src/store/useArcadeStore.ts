@@ -43,6 +43,8 @@ interface ArcadeState {
   live: ArcadeLive | null;
   /** Rooms, the phones: letters of the next board (the host's word) */
   roomLetters: number | null;
+  /** The welcome before level 1 is up (rooms: the host's, sent to all) */
+  welcome: boolean;
   addRoundSeconds: (n: number) => void;
   reset: () => void;
   settle: (r: RoundResultInput) => RoundOutcome;
@@ -56,9 +58,10 @@ const useArcadeStore = create<ArcadeState>((set, get) => ({
   roundBonus: 0,
   live: null,
   roomLetters: null,
+  welcome: false,
   addRoundSeconds: (n) => set({ roundBonus: get().roundBonus + n }),
   reset: () =>
-    set({ run: newRun(), last: null, lastId: 0, startedAt: Date.now(), roundBonus: 0, live: null, roomLetters: null }),
+    set({ run: newRun(), last: null, lastId: 0, startedAt: Date.now(), roundBonus: 0, live: null, roomLetters: null, welcome: false }),
   settle: (r) => {
     const { run, outcome } = settleRound(get().run, r);
     // The next round's clock starts clean

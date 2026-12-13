@@ -188,6 +188,8 @@ export interface BabelRunState {
   umbrellaPending: boolean;
   /** Before the boss or an elite floor: its screen (what it does) is up */
   floorIntro: boolean;
+  /** The run's welcome before floor 1 is up (rooms: the host starts) */
+  welcome: boolean;
   /** Last thing that happened, shown once (e.g. "+1 vida usada") */
   notice: string | null;
   finished: boolean;
@@ -288,6 +290,7 @@ export const INITIAL_RUN: BabelRunState = {
   wildcardPending: false,
   umbrellaPending: false,
   floorIntro: false,
+  welcome: false,
   notice: null,
   finished: false,
   won: false,

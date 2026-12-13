@@ -12,7 +12,15 @@ import UserIcon, { UserLetter } from "./UserIcon";
  * opposite the sound one: opens "Mi usuario" (or «¿QUIÉN JUEGA?» while
  * there's no player yet).
  */
-export default function UserBadge() {
+export default function UserBadge({
+  onClick,
+  inert = false,
+}: {
+  /** In place of opening "Mi usuario" here (a run's welcome: from home) */
+  onClick?: () => void;
+  /** Just the badge, no action (a room's welcome) */
+  inert?: boolean;
+} = {}) {
   const { t } = useTranslation();
   const { playerName, setNameModalOpen, setUserOpen } = useGameStore();
   // With a player: "Mi usuario"; still none: «¿QUIÉN JUEGA?»
@@ -28,8 +36,14 @@ export default function UserBadge() {
   return (
     <button
       type="button"
-      className="user-control btn btn--sta btn--xs"
-      onClick={() => (ready ? setUserOpen(true) : setNameModalOpen(true))}
+      className={`user-control btn btn--sta btn--xs ${inert ? "is-inert" : ""}`}
+      onClick={() => {
+        if (inert) return;
+        if (onClick) onClick();
+        else if (ready) setUserOpen(true);
+        else setNameModalOpen(true);
+      }}
+      tabIndex={inert ? -1 : undefined}
       aria-label={label}
       title={label}
     >

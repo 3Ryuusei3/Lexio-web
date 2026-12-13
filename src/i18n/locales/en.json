@@ -1588,7 +1588,13 @@
       "pickBoss": "CHOOSE THE BOSS",
       "currentBoss": "THE CURRENT ONE"
     },
-    "relicTotemUsed": "TOTEM! THE FLOOR COUNTS AS PASSED"
+    "relicTotemUsed": "TOTEM! THE FLOOR COUNTS AS PASSED",
+    "welcome": {
+      "title": "WELCOME TO BABEL!",
+      "sub": "CLIMB 10 FLOORS. AFTER EACH ONE YOU PICK A CARD: PERKS THAT HELP YOU OR PACTS THAT SCORE MORE AT A PRICE. ON THE WAY, SHOPS, EVENTS AND ELITES.",
+      "boss": "WAITING ON FLOOR {{floor}}",
+      "floor": "YOUR FIRST FLOOR"
+    }
   },
   "arcade": {
     "lexioMode": "LEXIO MODE! ×{{x}}",
@@ -1880,6 +1886,12 @@
       "kept": "STAYS THE SAME",
       "frozen": "FROZEN",
       "longWord": "LONG WORD +1"
+    },
+    "welcome": {
+      "title": "WELCOME TO ENDLESS!",
+      "sub": "EVERY 3 LEVELS A NEW ERA BEGINS WITH ITS OWN RULES: SOME HELP YOU, OTHERS MAKE IT HARDER. HOW FAR CAN YOU GO?",
+      "rules": "WHAT ERA {{era}} BRINGS",
+      "level": "YOUR FIRST LEVEL"
     }
   },
   "modes": {
