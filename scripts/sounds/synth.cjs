@@ -1712,6 +1712,16 @@
       ["D6", "F6", "A6", "C7", "E7", "A7"].forEach((n, i) => put(m, glock(n, 0.6, 0.22), 0.5 + i * 0.05));
       return finish(verb(m, { wet: 0.25, tail: 0.8 }), 0.9);
     },
+    sign() { // a big sign crosses the screen (1,5 s, see ScreenSign): a whoosh in, a soft hit and an icy
+      // shimmer as everything freezes, then a whoosh out as it leaves
+      const m = mix(1.7);
+      put(m, riser(0.2, 0.3, 57), 0);
+      put(m, impact(0.45), 0.22);
+      ["E7", "B6", "G7", "D7", "B7"].forEach((n, i) => put(m, glock(n, 0.7, 0.13 - i * 0.012), 0.24 + i * 0.035));
+      put(m, bell("E6", 1.1, 0.07), 0.24);
+      put(m, filt(osc({ type: "noise", dur: 0.32, a: 0.12, r: 0.06, vol: 0.26, seed: 61 }), "bandpass", (t) => 3200 * Math.pow(0.12, t / 0.32), 2), 1.22);
+      return finish(verb(m, { wet: 0.22, tail: 0.5 }), 0.85);
+    },
   });
 
   // ---------- SMALL UI SOUNDS: difficulty, how to play ----------

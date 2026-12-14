@@ -15,16 +15,19 @@ const LEVELS_TO_ADVANCE = {
 const COUNTDOWN = 3.01;
 /** After the countdown: the letters drop into place before the clock runs */
 const ROUND_INTRO_MS = 1400;
-/** A sign across the screen (MODO LEXIO, SÚPER LEXIO, a perfect level):
- *  as long as its animation (.lexio-sign-layer in index.scss) */
+/** A sign across the screen (MODO LEXIO, SÚPER LEXIO, a level's end, a
+ *  new era, a boss's phase): as long as its animation (--sign-ms in
+ *  .lexio-sign-layer, index.scss) */
 const SCREEN_SIGN_MS = 1500;
+/** After a round's last sign, a short beat before the next screen */
+const AFTER_SIGN_MS = 250;
 /** The round ends with a sign across the screen (clock stopped): every
- *  word found (¡NIVEL PERFECTO!), finished early (¡NIVEL SUPERADO!); a
- *  second more, then the next screen */
-const LAST_WORD_MS = SCREEN_SIGN_MS + 1000;
-/** Time's up: ¡SE ACABÓ EL TIEMPO! (goal reached) or ¡NIVEL FALLADO!, the
- *  same */
-const TIME_UP_MS = SCREEN_SIGN_MS + 1000;
+ *  word found (¡NIVEL PERFECTO!), finished early (¡NIVEL SUPERADO!); then
+ *  the next screen */
+const LAST_WORD_MS = SCREEN_SIGN_MS + AFTER_SIGN_MS;
+/** Time's up: ¡SE ACABÓ EL TIEMPO! (goal reached), ¡VIDA EXTRA!, ¡FIN DE
+ *  LA PARTIDA!…, the same */
+const TIME_UP_MS = SCREEN_SIGN_MS + AFTER_SIGN_MS;
 
 const RUNNING_OUT_OF_TIME_PERCENTAGE = 15;
 

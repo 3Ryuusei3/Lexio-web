@@ -124,7 +124,7 @@ export function LexioField({ round, children }: { round: ArcadeRoundState; child
             className={`lexio-field__gain ${round.mode.super ? "is-super" : ""}`}
             aria-hidden="true"
           >
-            +1 S
+            {t(round.mode.super ? "arcade.superGain" : "arcade.lexioGain")}
           </span>
         </>
       )}
@@ -143,14 +143,15 @@ export function LexioField({ round, children }: { round: ArcadeRoundState; child
   );
 }
 
-/** MODO LEXIO / SÚPER LEXIO: the ribbon over the board, and SÚPER's flash */
+/** MODO LEXIO / SÚPER LEXIO: the ribbon over the board (it shoots in each
+ *  time the mode starts); SÚPER LEXIO, also its big sign */
 export function LexioRibbon({ round }: { round: ArcadeRoundState }) {
   const { t } = useTranslation();
   if (!round.mode) return null;
   return (
     <>
       <span
-        key={round.mode.super ? "super" : "lexio"}
+        key={round.mode.since ?? (round.mode.super ? "super" : "lexio")}
         className={`lexio-ribbon ${round.mode.super ? "lexio-ribbon--super" : ""}`}
         role="status"
       >
@@ -158,15 +159,18 @@ export function LexioRibbon({ round }: { round: ArcadeRoundState }) {
           ? t("arcade.superMode", { x: round.mode.multiplier })
           : t("arcade.lexioMode", { x: round.mode.multiplier })}
       </span>
-      {/* It comes in (or starts again): its sign crosses the screen, fast
-          in from one side, still a moment, out the other (the clock stops
-          meanwhile, see GameScreen) */}
-      {round.mode.since !== undefined && (
+      {/* SÚPER LEXIO comes in: its sign crosses the screen, fast in from
+          one side, still a moment, out the other (the clock stops
+          meanwhile, see GameScreen). MODO LEXIO, only the ribbon: it comes
+          often and mustn't break the player's run */}
+      {round.mode.since !== undefined && round.mode.super && (
         <ScreenSign
           key={round.mode.since}
-          tone={round.mode.super ? "super" : "lexio"}
-          text={round.mode.super ? t("arcade.superSign") : t("arcade.lexioSign")}
+          tone="super"
+          text={t("arcade.superSign")}
           small={`×${round.mode.multiplier}`}
+          // (it has its own stinger)
+          sound={false}
         />
       )}
     </>

@@ -230,8 +230,6 @@
     "gameOverSign": "GAME OVER!",
     "failedSmall": "LEVEL NOT CLEARED",
     "failedFloorSmall": "FLOOR NOT CLEARED",
-    "eraSign": "ERA {{n}}!",
-    "eraInfiniteSmall": "INFINITE ERA",
     "bossPhaseSign": "PHASE {{n}}!"
   },
   "topScores": {
@@ -1876,7 +1874,7 @@
       },
       "heavyBar": {
         "name": "HEAVY BAR",
-        "desc": "THE LEXIO BAR IS 50 % BIGGER"
+        "desc": "THE LEXIO BAR IS 25 % BIGGER"
       },
       "frozenRacha": {
         "name": "FROZEN STREAK",
@@ -1892,11 +1890,11 @@
       },
       "shortCombo": {
         "name": "SHORT COMBO",
-        "desc": "ONLY 3 S TO CHAIN WORDS"
+        "desc": "ONLY 4 S TO CHAIN WORDS"
       },
       "nervousShuffle": {
         "name": "JITTERY SHUFFLE",
-        "desc": "LETTERS SHUFFLE EVERY 5 S"
+        "desc": "LETTERS SHUFFLE EVERY 5 S, BUT YOU GET 1 MORE S TO CHAIN WORDS"
       },
       "stubborn": {
         "name": "STUBBORN CHALLENGES",
@@ -1930,7 +1928,9 @@
       "level": "YOUR FIRST LEVEL"
     },
     "lexioSign": "LEXIO MODE!",
-    "superSign": "SUPER LEXIO!"
+    "superSign": "SUPER LEXIO!",
+    "lexioGain": "+0.5 S",
+    "superGain": "+1 S"
   },
   "modes": {
     "arcade": "ENDLESS",
@@ -3176,7 +3176,7 @@
       },
       "s6": {
         "h": "THE LEXIO BAR",
-        "p": "EVERY WORD FILLS THE FIELD, MORE IF YOU CHAIN THEM FAST. FULL, LEXIO MODE STARTS: ×2 POINTS (×3 PAST THE GOAL) AND TWO WORDS STARTED FOR YOU. EVERY WORD YOU FIND MAKES IT LAST 1 S LONGER."
+        "p": "EVERY WORD FILLS THE FIELD, MORE IF YOU CHAIN THEM FAST. FULL, LEXIO MODE STARTS: ×2 POINTS (×3 PAST THE GOAL) AND TWO WORDS STARTED FOR YOU. EVERY WORD YOU FIND MAKES IT LAST 0.5 S LONGER."
       },
       "s7": {
         "h": "SUPER LEXIO!",

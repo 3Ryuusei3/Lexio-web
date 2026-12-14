@@ -230,8 +230,6 @@
     "gameOverSign": "¡FIN DE LA PARTIDA!",
     "failedSmall": "NIVEL NO COMPLETADO",
     "failedFloorSmall": "PISO NO COMPLETADO",
-    "eraSign": "¡ERA {{n}}!",
-    "eraInfiniteSmall": "ERA INFINITA",
     "bossPhaseSign": "¡FASE {{n}}!"
   },
   "topScores": {
@@ -1861,7 +1859,7 @@
       },
       "heavyBar": {
         "name": "BARRA PESADA",
-        "desc": "LA BARRA LEXIO ES UN 50 % MAYOR"
+        "desc": "LA BARRA LEXIO ES UN 25 % MAYOR"
       },
       "frozenRacha": {
         "name": "RACHA CONGELADA",
@@ -1877,11 +1875,11 @@
       },
       "shortCombo": {
         "name": "COMBO CORTO",
-        "desc": "SOLO 3 S PARA ENCADENAR"
+        "desc": "SOLO 4 S PARA ENCADENAR"
       },
       "nervousShuffle": {
         "name": "BARAJADO NERVIOSO",
-        "desc": "LAS LETRAS SE BARAJAN CADA 5 S"
+        "desc": "LAS LETRAS SE BARAJAN CADA 5 S, PERO TIENES 1 S MÁS PARA ENCADENAR"
       },
       "stubborn": {
         "name": "RETOS TERCOS",
@@ -1915,7 +1913,9 @@
       "level": "TU PRIMER NIVEL"
     },
     "lexioSign": "¡MODO LEXIO!",
-    "superSign": "¡SÚPER LEXIO!"
+    "superSign": "¡SÚPER LEXIO!",
+    "lexioGain": "+0,5 S",
+    "superGain": "+1 S"
   },
   "modes": {
     "arcade": "INFINITO",
@@ -3161,7 +3161,7 @@
       },
       "s6": {
         "h": "LA BARRA LEXIO",
-        "p": "CADA PALABRA LLENA EL CAMPO, Y MÁS SI LAS ENCADENAS RÁPIDO. LLENO, EMPIEZA EL MODO LEXIO: PUNTOS ×2 (×3 PASADO EL OBJETIVO) Y DOS PALABRAS EMPEZADAS. CADA ACIERTO LO ALARGA 1 S."
+        "p": "CADA PALABRA LLENA EL CAMPO, Y MÁS SI LAS ENCADENAS RÁPIDO. LLENO, EMPIEZA EL MODO LEXIO: PUNTOS ×2 (×3 PASADO EL OBJETIVO) Y DOS PALABRAS EMPEZADAS. CADA ACIERTO LO ALARGA 0,5 S."
       },
       "s7": {
         "h": "¡SÚPER LEXIO!",

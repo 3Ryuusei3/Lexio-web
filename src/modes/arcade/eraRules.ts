@@ -124,8 +124,19 @@ export const NO_ERA_EFFECTS: EraEffects = {
 export const INFINITE_ROUND_LOSS = 2;
 
 /** What every level of an era has before its rules */
-export const baseEraEffects = (era: number): EraEffects =>
-  isInfiniteEra(era) ? { ...NO_ERA_EFFECTS, roundLoss: INFINITE_ROUND_LOSS } : NO_ERA_EFFECTS;
+/** The LEXIO bar along the game: small in era 1 (its boards are small) and
+ *  a bit bigger every era, at most ×2, so MODO LEXIO gets rarer steadily
+ *  (BARRA PESADA multiplies on top) */
+export const BAR_ERA_1 = 0.75;
+export const BAR_GROWTH_PER_ERA = 0.12;
+export const BAR_GROWTH_MAX = 2;
+export const eraBarFactor = (era: number) =>
+  Math.min(BAR_GROWTH_MAX, BAR_ERA_1 + BAR_GROWTH_PER_ERA * (Math.max(1, Math.floor(era)) - 1));
+
+export const baseEraEffects = (era: number): EraEffects => ({
+  ...(isInfiniteEra(era) ? { ...NO_ERA_EFFECTS, roundLoss: INFINITE_ROUND_LOSS } : NO_ERA_EFFECTS),
+  barFactor: eraBarFactor(era),
+});
 
 /** Words this long or more give seconds with LARGUITAS */
 export const LONG_WORD_LEN = 7;
@@ -142,7 +153,7 @@ export const ERA_RULES: Record<EraRuleId, EraRuleDef> = {
    
     apply: (e) => ({ ...e, startHints: 4, autoHintMs: 10000, maxAutoHints: 5 }),
   },
-  longCombo: { kind: "good", apply: (e) => ({ ...e, comboWindowMs: 8000 }) },
+  longCombo: { kind: "good", apply: (e) => ({ ...e, comboWindowMs: e.comboWindowMs + 3000 }) },
   goldTile: { kind: "good", apply: (e) => ({ ...e, xDouble: true }) },
   lowAim: { kind: "good", apply: (e) => ({ ...e, goalDelta: e.goalDelta - 5 }) },
   secondFill: { kind: "good", apply: (e) => ({ ...e, maxFills: e.maxFills + 1 }) },
@@ -154,12 +165,14 @@ export const ERA_RULES: Record<EraRuleId, EraRuleDef> = {
   tailwind: { kind: "good", apply: (e) => ({ ...e, rachaStepFactor: 2 }) },
   // ── Against ──
   noHints: { kind: "bad", apply: (e) => ({ ...e, maxAutoHints: 0 }) },
-  heavyBar: { kind: "bad", apply: (e) => ({ ...e, barFactor: 1.5 }) },
+  heavyBar: { kind: "bad", apply: (e) => ({ ...e, barFactor: e.barFactor * 1.25 }) },
   frozenRacha: { kind: "bad", apply: (e) => ({ ...e, rachaFrozen: true }) },
   greedyClock: { kind: "bad", apply: (e) => ({ ...e, roundLoss: e.roundLoss + 1 }) },
   glass: { kind: "bad", apply: (e) => ({ ...e, wrongWordSeconds: 1 }) },
-  shortCombo: { kind: "bad", apply: (e) => ({ ...e, comboWindowMs: 3000 }) },
-  nervousShuffle: { kind: "bad", apply: (e) => ({ ...e, shuffleMs: 5000 }) },
+  shortCombo: { kind: "bad", apply: (e) => ({ ...e, comboWindowMs: e.comboWindowMs - 1000 }) },
+  // (1 s more to chain words, so the shuffle doesn't break the combos; the
+  // combo rules add to or take from the window, in any order)
+  nervousShuffle: { kind: "bad", apply: (e) => ({ ...e, shuffleMs: 5000, comboWindowMs: e.comboWindowMs + 1000 }) },
   stubborn: { kind: "bad", apply: (e) => ({ ...e, lateReveal: true }) },
   highThreshold: { kind: "bad", apply: (e) => ({ ...e, thresholdExtra: 12 }) },
   noTip: { kind: "bad", apply: (e) => ({ ...e, noSpeed: true }) },
@@ -188,7 +201,9 @@ const pair = (good: EraRuleId, bad?: EraRuleId): EraRules => ({ good: [good], ba
 export const FIXED_ERA_RULES: EraRules[] = [
   pair("quickHints"),
   pair("quickHints", "nervousShuffle"),
-  { good: ["goldTile", "quickHints"], bad: ["heavyBar", "shortCombo"] },
+  // (era 3: nothing against the LEXIO bar, which grows steadily on its own;
+  // BARRA PESADA from era 8, COMBO CORTO only in drawn eras)
+  { good: ["goldTile", "quickHints"], bad: ["greedyClock", "highThreshold"] },
   { good: ["spyglass", "longWords"], bad: ["greedyClock", "highThreshold"] },
   { good: ["lowAim", "tailwind"], bad: ["greedyClock", "noHints"] },
   { good: ["secondFill", "spyglass", "quickHints"], bad: ["highThreshold", "greedyClock"] },

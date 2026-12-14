@@ -69,6 +69,8 @@ const FILES = {
   "tally-total": "tallyTotal",
   // SÚPER LEXIO
   "super-lexio": "superLexio",
+  // the big signs (ScreenSign)
+  sign: "sign",
 };
 // Loops: no encoder gap matters less (they loop through Web Audio), but keep
 // them a bit smaller

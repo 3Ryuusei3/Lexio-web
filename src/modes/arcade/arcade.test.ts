@@ -312,9 +312,9 @@ describe("LEXIO bar", () => {
     expect(MAX_FILLS).toBe(1);
     expect(fills).toBe(MAX_FILLS);
     expect(barSize(16, 1)).toBeGreaterThan(barSize(16, 0));
-    expect(barSize(16, 0, 3)).toBe(Math.round(112 * 1.5));
+    expect(barSize(14, 0, 3)).toBe(Math.round(98 * 1.5));
     expect(barSize(4, 0)).toBe(60);
-    expect(barSize(40, 0)).toBe(120);
+    expect(barSize(40, 0)).toBe(100);
   });
 
   it("during MODO LEXIO charges towards SÚPER LEXIO only (once)", () => {
@@ -338,7 +338,7 @@ describe("LEXIO bar", () => {
     expect(lexioOnWord(s, word(superAt + 300, 7)).superFilled).toBeFalsy();
     expect(lexioSuper(false)).toEqual({ multiplier: 4, ms: 10000, starts: 3 });
     expect(lexioSuper(true).multiplier).toBe(5);
-    expect(superSize(16)).toBe(Math.round(barSize(16, 0) / 2));
+    expect(superSize(16)).toBe(Math.round(barSize(16, 0) * 0.75));
   });
 
   it("MODO LEXIO: 10 s, ×2 before the goal and ×3 past it, two words' starts", () => {
@@ -590,7 +590,7 @@ describe("era rules", () => {
     });
     expect(eraEffectsFor(1, solo(1))).toMatchObject({ autoHintMs: 10000, maxAutoHints: 5 });
     expect(eraEffectsFor(2, solo(1))).toMatchObject({ autoHintMs: 10000, shuffleMs: 5000 });
-    expect(eraEffectsFor(3, solo(1))).toMatchObject({ xDouble: true, barFactor: 1.5, comboWindowMs: 3000 });
+    expect(eraEffectsFor(3, solo(1))).toMatchObject({ xDouble: true, barFactor: 0.99, comboWindowMs: 5000 });
     expect(eraEffectsFor(4, solo(1))).toMatchObject({ spyglass: true, longWordSeconds: 2, thresholdExtra: 12, roundLoss: 2 });
     expect(eraEffectsFor(5, solo(1))).toMatchObject({ goalDelta: -5, rachaStepFactor: 2, maxAutoHints: 0, safetyNet: false });
     expect(eraEffectsFor(9, solo(1))).toMatchObject({ noGain: false, lateReveal: true });

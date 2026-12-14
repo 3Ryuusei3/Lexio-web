@@ -12759,19 +12759,23 @@ html:not(.mobile) .arcade-lost__stats > .stat-box {
   }
 }
 
-// MODO LEXIO / SÚPER LEXIO comes in: 1,5 s (LEXIO_BANNER_MS) with the
-// clock stopped. The screen darkens, rays turn behind, the sign comes in
-// fast from the left with a punch, stays (a shine crosses it) and leaves
-// fast to the right
+// A big moment (atoms/ScreenSign): 1,5 s (SCREEN_SIGN_MS) with the clock
+// stopped. The screen behind darkens a little (a flash when it stops),
+// rays turn behind, the sign shoots in from the left (eased, with a
+// small overshoot), stays (a shine crosses it) and shoots out to the right.
+// Phones: centred over the keyboard's space (the part that can be seen)
 .lexio-sign-layer {
+  --sign-ms: 1.5s;
+  --sign-pb: 0px;
   position: fixed;
   inset: 0;
   z-index: 50;
   display: grid;
   place-items: center;
+  padding-bottom: var(--sign-pb);
   overflow: hidden;
   pointer-events: none;
-  animation: lexio-layer 1.5s linear forwards;
+  animation: lexio-layer var(--sign-ms) linear forwards;
 
   --sign-bg: var(--clr-accent-primary);
   --sign-fg: var(--clr-ink);
@@ -12832,20 +12836,47 @@ html:not(.mobile) .arcade-lost__stats > .stat-box {
     visibility: hidden;
   }
 }
+html.mobile body:has(.keyboard-reserve) > .lexio-sign-layer {
+  --sign-pb: var(--kb-height, 44dvh);
+}
+// (the screen behind, darker; a flash when it stops)
 .lexio-sign-layer__dim {
   position: absolute;
   inset: 0;
   background: radial-gradient(circle, rgba(17, 6, 34, 0.45), rgba(17, 6, 34, 0.8));
   opacity: 0;
-  animation: lexio-dim 1.5s ease-out forwards;
+  animation: lexio-dim var(--sign-ms) cubic-bezier(0.33, 1, 0.68, 1) forwards;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #fff;
+    opacity: 0;
+    animation: lexio-flash var(--sign-ms) linear forwards;
+  }
 }
 @keyframes lexio-dim {
-  12% {
+  8% {
     opacity: 1;
   }
-  82% {
+  86% {
     opacity: 1;
+    animation-timing-function: cubic-bezier(0.32, 0, 0.67, 0);
   }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes lexio-flash {
+  0%,
+  9% {
+    opacity: 0;
+  }
+  11% {
+    opacity: 0.28;
+  }
+  22%,
   100% {
     opacity: 0;
   }
@@ -12853,7 +12884,7 @@ html:not(.mobile) .arcade-lost__stats > .stat-box {
 .lexio-sign-layer__rays {
   // (out of the grid: its size would move the sign's centre)
   position: absolute;
-  top: 50%;
+  top: calc((100% - var(--sign-pb)) / 2);
   left: 50%;
   width: 160vmax;
   height: 160vmax;
@@ -12862,24 +12893,27 @@ html:not(.mobile) .arcade-lost__stats > .stat-box {
   -webkit-mask-image: radial-gradient(circle, #000 4%, transparent 26%);
   mask-image: radial-gradient(circle, #000 4%, transparent 26%);
   opacity: 0;
-  animation: lexio-rays 1.5s ease-out forwards;
+  animation: lexio-rays var(--sign-ms) ease-out forwards;
 }
 @keyframes lexio-rays {
   0% {
     opacity: 0;
     transform: rotate(0deg) scale(0.4);
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
   }
-  18% {
+  14% {
     opacity: 1;
-    transform: rotate(12deg) scale(1);
+    transform: rotate(14deg) scale(1);
+    animation-timing-function: linear;
   }
-  80% {
+  84% {
     opacity: 1;
-    transform: rotate(40deg) scale(1.08);
+    transform: rotate(44deg) scale(1.08);
+    animation-timing-function: cubic-bezier(0.32, 0, 0.67, 0);
   }
   100% {
     opacity: 0;
-    transform: rotate(50deg) scale(1.2);
+    transform: rotate(54deg) scale(1.25);
   }
 }
 .lexio-sign {
@@ -12898,7 +12932,7 @@ html:not(.mobile) .arcade-lost__stats > .stat-box {
   border-radius: 1rem;
   box-shadow: 0 0.5rem 0 var(--clr-ink);
   opacity: 0;
-  animation: lexio-sign 1.5s linear forwards;
+  animation: lexio-sign var(--sign-ms) linear forwards;
 
   small {
     font-size: 1.75rem;
@@ -12911,31 +12945,36 @@ html:not(.mobile) .arcade-lost__stats > .stat-box {
     width: 30%;
     background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
     transform: translateX(-150%) skewX(-20deg);
-    animation: lexio-shine 1.5s ease-in-out forwards;
+    animation: lexio-shine var(--sign-ms) ease-in-out forwards;
   }
 }
+// in: fast and eased, a bit past the middle and back (back-out curve);
+// a small punch when it lands; out: slow start, then gone (expo-in)
 @keyframes lexio-sign {
   0% {
     opacity: 0;
-    transform: translateX(-70vw) rotate(-2deg) scale(0.9);
-    animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1);
+    transform: translateX(-80vw) rotate(-6deg) scale(0.85);
+    animation-timing-function: cubic-bezier(0.34, 1.4, 0.64, 1);
   }
-  14% {
+  4% {
     opacity: 1;
-    transform: translateX(0) rotate(-2deg) scale(1.18);
-    animation-timing-function: ease-out;
   }
-  22% {
+  12% {
+    transform: translateX(0) rotate(-2deg) scale(1.16);
+    animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
+  }
+  20% {
     transform: translateX(0) rotate(-2deg) scale(1);
+    animation-timing-function: ease-in-out;
   }
-  82% {
+  84% {
     opacity: 1;
-    transform: translateX(0) rotate(-2deg) scale(1);
-    animation-timing-function: cubic-bezier(0.7, 0, 0.85, 0.3);
+    transform: translateX(0) rotate(-2deg) scale(1.03);
+    animation-timing-function: cubic-bezier(0.7, 0, 0.84, 0);
   }
   100% {
-    opacity: 0;
-    transform: translateX(70vw) rotate(-2deg) scale(0.9);
+    opacity: 0.6;
+    transform: translateX(85vw) rotate(4deg) scale(0.92);
   }
 }
 @keyframes lexio-shine {
@@ -13043,12 +13082,38 @@ html.lexio-mode.lexio-mode body::before {
   border-radius: 0.75rem;
   box-shadow: 0 0.25rem 0 var(--clr-ink);
   rotate: -2deg;
-  animation: lexio-ribbon-in 0.35s ease-out;
+  overflow: hidden;
+  // shoots in from the left (a bit past its place and back), a punch, and
+  // a shine crosses it
+  animation: lexio-ribbon-in 0.8s linear both;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -50% auto -50% 0;
+    width: 35%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.7), transparent);
+    transform: translateX(-150%) skewX(-20deg);
+    animation: lexio-shine 0.8s ease-in-out both;
+    pointer-events: none;
+  }
 }
 @keyframes lexio-ribbon-in {
-  from {
-    scale: 0.4;
+  0% {
     opacity: 0;
+    transform: translateX(-60vw) scale(0.8);
+    animation-timing-function: cubic-bezier(0.34, 1.4, 0.64, 1);
+  }
+  8% {
+    opacity: 1;
+  }
+  40% {
+    transform: translateX(0) scale(1.25);
+    animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
+  }
+  65%,
+  100% {
+    transform: translateX(0) scale(1);
   }
 }
 // ── SÚPER LEXIO: the bar filled again during MODO LEXIO ──────────────────
@@ -13699,17 +13764,6 @@ html[data-arcade-era="inf"] {
     color: var(--clr-cream);
     background: var(--clr-lose);
   }
-  &__kind {
-    padding: 0.0625rem 0.375rem;
-    font-size: 0.5625rem;
-    letter-spacing: 0.04em;
-    color: var(--clr-accent-primary);
-    border: 0.09375rem solid currentColor;
-    border-radius: 999px;
-  }
-  &--bad .arcade-rule__kind {
-    color: var(--clr-lose-dim);
-  }
 }
 // The round's points: the lines still to come keep their room, unseen
 .babel-screen--score .is-pending {
@@ -13979,8 +14033,22 @@ html:not(.mobile) .round-timer__toast {
 }
 // Phones: no MODO LEXIO ribbon (it covered the one on top and there's no
 // room); the field (striped, moving) and its pill (×2 · 7 S) carry it
+// Phones: no room to keep it; MODO LEXIO's shoots in, stays a moment and
+// goes (SÚPER LEXIO has its big sign)
 .mobile .lexio-ribbon {
+  font-size: 1rem;
+  animation:
+    lexio-ribbon-in 0.8s linear both,
+    lexio-ribbon-out 0.3s 1.5s ease-in forwards;
+}
+.mobile .lexio-ribbon.lexio-ribbon--super {
   display: none;
+}
+@keyframes lexio-ribbon-out {
+  to {
+    opacity: 0;
+    transform: translateX(40vw) scale(0.9);
+  }
 }
 
 // The numbers' row breathes a little before what comes under it (the panels'

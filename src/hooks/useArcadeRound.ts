@@ -10,6 +10,7 @@ import {
   pickHint,
   pickWordStarts,
   LEXIO_WORD_MS,
+  SUPER_WORD_MS,
   LEXIO_BANNER_MS,
   type Hint,
   type LexioState,
@@ -164,7 +165,7 @@ export default function useArcadeRound({
       if (now < state.activeUntil && state.superOn) superWords++;
       // A word in MODO LEXIO / SÚPER LEXIO: its clock lasts a little longer
       if (now < state.activeUntil) {
-        state = { ...state, activeUntil: state.activeUntil + LEXIO_WORD_MS };
+        state = { ...state, activeUntil: state.activeUntil + (state.superOn ? SUPER_WORD_MS : LEXIO_WORD_MS) };
         extended = true;
       }
       const { state: next, filled, superFilled } = lexioOnWord(state, {
@@ -193,11 +194,12 @@ export default function useArcadeRound({
     }
     if (started) {
       const s = started as { multiplier: number; until: number; starts: number; super?: boolean };
-      // Its sign crosses the screen with the round's clock stopped (each
-      // device stops its own, see GameScreen) and its own clock too
+      // SÚPER LEXIO: its sign crosses the screen with the round's clock
+      // stopped (each device stops its own, see GameScreen) and its own
+      // clock too. MODO LEXIO only shows its ribbon: nothing stops
       setMode({
         multiplier: s.multiplier,
-        until: s.until + LEXIO_BANNER_MS,
+        until: s.until + (s.super ? LEXIO_BANNER_MS : 0),
         super: s.super,
         since: now,
       });

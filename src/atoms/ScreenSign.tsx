@@ -1,4 +1,7 @@
+import { useEffect } from "react";
 import { createPortal } from "react-dom";
+
+import { sfx } from "../utils/sfx";
 
 /**
  * A big moment of a round (MODO LEXIO, SÚPER LEXIO, a new era, a boss's
@@ -23,11 +26,18 @@ export default function ScreenSign({
   tone,
   text,
   small,
+  sound = true,
 }: {
   tone: ScreenSignTone;
   text: string;
   small?: string;
+  /** Its whoosh, hit and shimmer (false: the moment has its own sound) */
+  sound?: boolean;
 }) {
+  useEffect(() => {
+    if (sound) sfx("sign");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   return createPortal(
     <span className={`lexio-sign-layer lexio-sign-layer--${tone}`} aria-hidden="true">
       <span className="lexio-sign-layer__dim" />

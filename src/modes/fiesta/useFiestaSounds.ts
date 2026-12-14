@@ -27,7 +27,7 @@ export default function useFiestaSounds() {
 
   useEffect(() => {
     if (phase !== "idle") {
-      preloadSfx("roulette", "rouletteStop", "go", "right", "miss", "lifeLost", "speedUp", "points", "podium");
+      preloadSfx("roulette", "rouletteStop", "go", "right", "miss", "lifeLost", "speedUp", "points", "podium", "sign");
     }
   }, [phase]);
 

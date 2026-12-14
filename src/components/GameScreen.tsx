@@ -40,7 +40,6 @@ import { saveDailyChallengeScore } from "../services/dailyChallenge";
 import {
   LAST_WORD_MS,
   ROUND_INTRO_MS,
-  SCREEN_SIGN_MS,
   TIME_UP_MS,
   RUNNING_OUT_OF_TIME_PERCENTAGE,
   getLanguageConstants,
@@ -155,24 +154,6 @@ export default function GameScreen() {
   // (its start moves on, as Congelar's; see the effect by shownArcadeRound)
   const [lexioShiftMs, setLexioShiftMs] = useState(0);
   const lexioPause = useArcadeStore((s) => (isArcade ? s.lexioPause : null));
-  // INFINITO: a new era's first level (from era 2; not when it's played
-  // again after a life): ¡ERA N! crosses the screen and the
-  // clock starts after it (rooms: the phones the same, from the same run)
-  const [eraSign] = useState(() =>
-    isArcade &&
-    playLevel > 1 &&
-    levelInEra(playLevel) === 1 &&
-    !useArcadeStore.getState().last?.repeat
-      ? eraOf(playLevel)
-      : null,
-  );
-  const [eraSignOn, setEraSignOn] = useState(eraSign !== null);
-  useEffect(() => {
-    if (!eraSignOn) return;
-    const id = setTimeout(() => setEraSignOn(false), SCREEN_SIGN_MS);
-    return () => clearTimeout(id);
-  }, [eraSignOn]);
-  const eraShiftMs = eraSign !== null ? SCREEN_SIGN_MS : 0;
   // The clock starts after the round's intro (the letters dropping in);
   // rooms: everyone from the server's start, plus the same intro
   const [mountedAt] = useState(() => Date.now());
@@ -189,7 +170,7 @@ export default function GameScreen() {
   const roundStartedAtMs =
     (isMulti && rtRound?.started_at
       ? serverIsoToLocalMs(rtRound.started_at, clockOffsetMs) + freezeShiftMs
-      : mountedAt + freezeShiftMs) + ROUND_INTRO_MS + lexioShiftMs + eraShiftMs;
+      : mountedAt + freezeShiftMs) + ROUND_INTRO_MS + lexioShiftMs;
   // The clock only re-renders on whole seconds and when crossing these
   // percentages (bar colour, letter reveal): the bar itself animates in CSS.
   // Players reveal at the host's threshold, which arrives with the board.
@@ -489,9 +470,9 @@ export default function GameScreen() {
           },
     [isPlayer, arcadeRound, arcadeLive],
   );
-  // MODO LEXIO / SÚPER LEXIO comes in (or starts again): while its sign
-  // crosses the screen this device's clock stops (rooms: every phone its
-  // own, when it sees it), then goes on from there
+  // SÚPER LEXIO comes in: while its sign crosses the screen this device's
+  // clock stops (rooms: every phone its own, when it sees it), then goes on
+  // from there (MODO LEXIO only shows its ribbon: nothing stops)
   const lexioSince = shownArcadeRound.mode?.since;
   const lastLexioSince = useRef(lexioSince);
   const clockEndRef = useRef(0);
@@ -499,7 +480,7 @@ export default function GameScreen() {
   useEffect(() => {
     if (lexioSince === lastLexioSince.current) return;
     lastLexioSince.current = lexioSince;
-    if (!isArcade || lexioSince === undefined || doneAt !== null) return;
+    if (!isArcade || lexioSince === undefined || !shownArcadeRound.mode?.super || doneAt !== null) return;
     const now = Date.now();
     const leftMs = Math.max(0, clockEndRef.current - now);
     if (leftMs <= 0) return;
@@ -1034,7 +1015,7 @@ export default function GameScreen() {
       hitAudioRef.current = new Audio(hitSound);
     }
     [hitSound, goalSound, revealSound, endSound].forEach(preloadSound);
-    preloadSfx("tickSoft", "wrong", "repeat");
+    preloadSfx("tickSoft", "wrong", "repeat", "sign");
     if (!goalAudioRef.current) {
       goalAudioRef.current = new Audio(goalSound);
     }
@@ -1249,14 +1230,6 @@ export default function GameScreen() {
                         : "game.loseSign",
           )}
           small={shownEndSign === "life" || shownEndSign === "over" ? failedText : undefined}
-        />
-      )}
-      {/* INFINITO: a new era begins (before the clock starts) */}
-      {eraSign !== null && eraSignOn && (
-        <ScreenSign
-          tone="lexio"
-          text={t("game.eraSign", { n: eraSign })}
-          small={isInfiniteEra(eraSign) ? t("game.eraInfiniteSmall") : undefined}
         />
       )}
       {/* BABEL: the boss's new phase (the clock stops meanwhile) */}

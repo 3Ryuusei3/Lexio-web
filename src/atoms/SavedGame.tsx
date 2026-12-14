@@ -6,7 +6,6 @@ import { useTranslation } from "react-i18next";
 
 import closeIcon from "../assets/close.svg";
 import { showToast } from "./Toast";
-import { primeMobileKeyboard } from "../utils/mobileKeyboard";
 import {
   discardSavedGame,
   resumeSavedGame,
@@ -66,8 +65,8 @@ export function useResumeSavedGame() {
   const toast = useTakeToast();
   const resume = async (mode: PausableMode) => {
     if (busy) return;
-    // Same tap opens the keyboard on iOS for the next round
-    primeMobileKeyboard();
+    // (no keyboard: it comes back between rounds; the next screen's
+    // EMPEZAR opens it)
     setBusy(true);
     const result = await resumeSavedGame(mode);
     setBusy(false);

@@ -318,8 +318,7 @@ export function RetoRow({ id, isNew = false }: { id: MechanicKey; isNew?: boolea
         isOpen={open}
         setModalOpen={setOpen}
         mechanicType={id}
-        // (only looked at here: the new one's card still comes at EMPEZAR,
-        // and only its ENTENDIDO, ¡A JUGAR! counts as seen)
+        // (only looked at here: the new one's card still comes at EMPEZAR)
       />
     </li>
   );
@@ -327,7 +326,8 @@ export function RetoRow({ id, isNew = false }: { id: MechanicKey; isNew?: boolea
 
 // ── The era's rules: one for, one against ────────────────────────────────
 
-/** A rule of the era: gold ▲ for, pink ▼ against; its name and what it does */
+/** A rule of the era: gold ▲ for, pink ▼ against (no tag: the tile says
+ *  it); its name and what it does */
 export function EraRuleRow({ id, kind, isNew = false }: { id: EraRuleId; kind: EraRuleKind; isNew?: boolean }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -342,7 +342,6 @@ export function EraRuleRow({ id, kind, isNew = false }: { id: EraRuleId; kind: E
         <strong>
           {t(`arcade.rules.${id}.name`)}
           {isNew && <span className="babel-card__badge">{t("arcade.new")}</span>}
-          <span className="arcade-rule__kind">{t(kind === "good" ? "arcade.ruleGood" : "arcade.ruleBad")}</span>
         </strong>
         <small>{t(`arcade.rules.${id}.desc`)}</small>
       </span>

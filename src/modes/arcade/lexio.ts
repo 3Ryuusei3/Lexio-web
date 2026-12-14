@@ -6,8 +6,8 @@ import { SCREEN_SIGN_MS } from "../../constant";
  * words start). It empties every round and fills once (SEGUNDA CARGA: twice,
  * the second costing more). Sizes calibrated with the simulator: a normal
  * player fills it about one level in two, an expert nearly every level.
- * During MODO LEXIO the bar charges again, towards SÚPER LEXIO (half the
- * bar): full before the mode ends, it starts over as SÚPER LEXIO, stronger
+ * During MODO LEXIO the bar charges again, towards SÚPER LEXIO (three
+ * quarters of the bar): full before the mode ends, it starts over as SÚPER LEXIO, stronger
  * and with three more words' starts (6 letters). Once per MODO LEXIO.
  */
 export const COMBO_WINDOW_MS = 5000;
@@ -23,7 +23,8 @@ export const X_TILE_MAX_WORDS = 5;
 /** Bar size: this much per word on the board, between the two limits */
 export const BAR_PER_BOARD_WORD = 7;
 export const BAR_MIN = 60;
-export const BAR_MAX = 120;
+/** (100: bigger boards, from era 2, made it too long to fill) */
+export const BAR_MAX = 100;
 export const SECOND_FILL_FACTOR = 1.6;
 export const MAX_FILLS = 1;
 /** Rooms: every extra player makes the bar this much bigger */
@@ -43,8 +44,9 @@ export interface LexioState {
   superOn: boolean;
 }
 
-/** SÚPER LEXIO's bar: this part of the MODO LEXIO bar it comes from */
-export const SUPER_BAR_FACTOR = 0.5;
+/** SÚPER LEXIO's bar: this part of the MODO LEXIO bar it comes from (half
+ *  was too easy: MODO LEXIO's hints and combos fill it in a moment) */
+export const SUPER_BAR_FACTOR = 0.75;
 
 export const emptyLexio = (): LexioState => ({
   charge: 0,
@@ -124,7 +126,7 @@ export function lexioOnWord(
   return { state: { ...next, charge: 0, fills: s.fills + 1, superCharge: 0, superOn: false }, filled: true };
 }
 
-/** SÚPER LEXIO's bar (half the first MODO LEXIO bar) */
+/** SÚPER LEXIO's bar (SUPER_BAR_FACTOR of the first MODO LEXIO bar) */
 export const superSize = (boardWords: number, players = 1, tuning: LexioTuning = DEFAULT_LEXIO) =>
   Math.round(barSize(boardWords, 0, players, tuning.barFactor) * SUPER_BAR_FACTOR);
 
@@ -150,9 +152,10 @@ export interface LexioMode {
   starts: number;
 }
 export const LEXIO_MODE_MS = 10000;
-/** Every word found while it runs keeps it going 1 s longer (MODO LEXIO
- *  and SÚPER LEXIO alike) */
-export const LEXIO_WORD_MS = 1000;
+/** Every word found while it runs keeps it going a little longer: MODO
+ *  LEXIO half a second, SÚPER LEXIO a whole one */
+export const LEXIO_WORD_MS = 500;
+export const SUPER_WORD_MS = 1000;
 /** MODO LEXIO / SÚPER LEXIO comes in: its sign crosses the screen and the
  *  round's clock stops meanwhile (that time is given back to the round;
  *  the sign's animation in index.scss lasts the same) */
