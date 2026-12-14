@@ -142,9 +142,10 @@ export default function WordList({
           "--wordlist-columns": columns,
           // Same tile size for every word: based on the longest one
           "--letters": Math.max(1, ...words.map((w) => w.word.length)),
-          // Phones: each column as wide as its longest word, so the tiles
-          // can share the whole width (sum of those longest words)
+          // Phones: equal columns, the tiles sized so the longest word of
+          // any column fits in one
           "--sum-letters": columnLetters(words, columns),
+          "--col-letters": widestColumn(words),
         } as React.CSSProperties
       }
     >
@@ -248,8 +249,8 @@ const phoneTile = (words: Word[], columns: number, width: number, height: number
   const rows = Math.max(1, Math.ceil(words.length / columns));
   return Math.min(
     1.875 * rem,
-    (width - (columns - 1) * 0.5 * rem - columns * 2) / columnLetters(words, columns),
-    Math.max(0.6875 * rem, height / rows),
+    ((width - (columns - 1) * 0.5 * rem) / columns - 2) / widestColumn(words),
+    height / rows,
   );
 };
 
@@ -258,6 +259,11 @@ const phoneColumns = (words: Word[], width: number, height: number) =>
   words.length > 1 && phoneTile(words, 2, width, height) > phoneTile(words, 3, width, height) + 1
     ? 2
     : WORDLIST_COLUMNS;
+
+/** Letters of the longest word (equal columns: it must fit in any) */
+function widestColumn(words: Word[]): number {
+  return Math.max(1, ...words.map((w) => w.word.length));
+}
 
 function columnLetters(words: Word[], columns: number): number {
   const rows = Math.max(1, Math.ceil(words.length / columns));
