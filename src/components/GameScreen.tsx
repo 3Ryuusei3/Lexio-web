@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef, useCallback, useMemo } from "react";
+import ScreenSign from "../atoms/ScreenSign";
 import { useTranslation } from "react-i18next";
 
 import PlayerGameView from "./game/PlayerGameView";
@@ -23,6 +24,8 @@ import { resetClimbConfirm, tryClimb } from "../modes/babel/climbConfirm";
 import { THRESHOLD_LEN, activeMechanics } from "../modes/arcade";
 import { eraOf, isInfiniteEra, isThreshold, levelInEra } from "../modes/arcade/eras";
 import { ON_TIME_PCT } from "../modes/arcade/scoring";
+import { LEXIO_BANNER_MS } from "../modes/arcade/lexio";
+import { failFate } from "../modes/arcade/run";
 import useArcadeStore from "../store/useArcadeStore";
 import useLightning from "../hooks/useLightning";
 import useArcadeRound, { type ArcadeRoundState } from "../hooks/useArcadeRound";
@@ -37,6 +40,7 @@ import { saveDailyChallengeScore } from "../services/dailyChallenge";
 import {
   LAST_WORD_MS,
   ROUND_INTRO_MS,
+  SCREEN_SIGN_MS,
   TIME_UP_MS,
   RUNNING_OUT_OF_TIME_PERCENTAGE,
   getLanguageConstants,
@@ -68,8 +72,13 @@ import { usePlayLanguage } from "../i18n/playLanguage";
 /** Host: cada cuánto reenvía sus letras (cubre móviles que (re)conectan) */
 const BOARD_RESEND_MS = 4000;
 
+/** How a round ends (besides the perfect one): finished early, time up
+ *  with the goal, failed and what it brings (a life, the end; BABEL's
+ *  event floor, nothing: lose) */
+type EndSign = "done" | "time" | "lose" | "life" | "over";
+
 export default function GameScreen() {
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation();
   const playLanguage = usePlayLanguage();
   const {
     mode,
@@ -142,6 +151,28 @@ export default function GameScreen() {
   const freezeShiftMs = useBabelStore((st) => (isBabel ? st.freezeShiftMs : 0));
   const frozenUntil = useBabelStore((st) => st.frozenUntil);
   const frozenLeftMs = useBabelStore((st) => st.frozenLeftMs);
+  // INFINITO: MODO LEXIO / SÚPER LEXIO's sign stops the clock a moment
+  // (its start moves on, as Congelar's; see the effect by shownArcadeRound)
+  const [lexioShiftMs, setLexioShiftMs] = useState(0);
+  const lexioPause = useArcadeStore((s) => (isArcade ? s.lexioPause : null));
+  // INFINITO: a new era's first level (from era 2; not when it's played
+  // again after a life): ¡ERA N! crosses the screen and the
+  // clock starts after it (rooms: the phones the same, from the same run)
+  const [eraSign] = useState(() =>
+    isArcade &&
+    playLevel > 1 &&
+    levelInEra(playLevel) === 1 &&
+    !useArcadeStore.getState().last?.repeat
+      ? eraOf(playLevel)
+      : null,
+  );
+  const [eraSignOn, setEraSignOn] = useState(eraSign !== null);
+  useEffect(() => {
+    if (!eraSignOn) return;
+    const id = setTimeout(() => setEraSignOn(false), SCREEN_SIGN_MS);
+    return () => clearTimeout(id);
+  }, [eraSignOn]);
+  const eraShiftMs = eraSign !== null ? SCREEN_SIGN_MS : 0;
   // The clock starts after the round's intro (the letters dropping in);
   // rooms: everyone from the server's start, plus the same intro
   const [mountedAt] = useState(() => Date.now());
@@ -158,7 +189,7 @@ export default function GameScreen() {
   const roundStartedAtMs =
     (isMulti && rtRound?.started_at
       ? serverIsoToLocalMs(rtRound.started_at, clockOffsetMs) + freezeShiftMs
-      : mountedAt + freezeShiftMs) + ROUND_INTRO_MS;
+      : mountedAt + freezeShiftMs) + ROUND_INTRO_MS + lexioShiftMs + eraShiftMs;
   // The clock only re-renders on whole seconds and when crossing these
   // percentages (bar colour, letter reveal): the bar itself animates in CSS.
   // Players reveal at the host's threshold, which arrives with the board.
@@ -182,15 +213,34 @@ export default function GameScreen() {
     ],
   );
   const clockFrozen = isBabel && Date.now() < frozenUntil;
+  const lexioPaused = !!lexioPause && Date.now() < lexioPause.until;
   // Every word found: the clock stops there (the last word's animation
   // plays, then the round ends)
   const [doneAt, setDoneAt] = useState<number | null>(null);
+  // The round ends with a sign (besides the perfect one): finished early,
+  // time up with the goal, or failed, saying what comes (BABEL: its own,
+  // babel.ending)
+  const [endSign, setEndSign] = useState<EndSign | null>(null);
+  // Rooms, the phones: their own time up (decided once: the run's copy
+  // changes when the host settles it)
+  const [phoneEndSign, setPhoneEndSign] = useState<EndSign | null>(null);
+  // Failed: INFINITO, a life or the end of the run (as settleRound will
+  // decide); CLÁSICO, the end of the game
+  const failSign = (): EndSign =>
+    isArcade ? failFate(useArcadeStore.getState().run) : "over";
+  const failSignRef = useRef(failSign);
+  failSignRef.current = failSign;
   const stoppedLeftMs =
     doneAt !== null ? Math.min(durationMs, Math.max(0, startedAt + durationMs - doneAt)) : null;
   const timeLeft =
-    stoppedLeftMs ?? (clockFrozen ? Math.min(rawTimeLeft, frozenLeftMs) : rawTimeLeft);
+    stoppedLeftMs ??
+    (clockFrozen
+      ? Math.min(rawTimeLeft, frozenLeftMs)
+      : lexioPaused && lexioPause
+        ? Math.min(rawTimeLeft, lexioPause.leftMs)
+        : rawTimeLeft);
   const percentage =
-    stoppedLeftMs !== null || clockFrozen
+    stoppedLeftMs !== null || clockFrozen || lexioPaused
       ? Math.max(0, Math.min(100, (timeLeft / durationMs) * 100))
       : rawPercentage;
   const {
@@ -259,6 +309,12 @@ export default function GameScreen() {
     handleKeyDown,
     clearInput,
   });
+  // BABEL: climbed (SUBIR / CONQUISTAR): the clock stops while its sign
+  // crosses the screen
+  useEffect(() => {
+    if (babel.ending === "done" && doneAt === null) setDoneAt(Date.now());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [babel.ending]);
 
   const rawShuffledWordObject = useShuffledWord(
     randomWord,
@@ -433,6 +489,27 @@ export default function GameScreen() {
           },
     [isPlayer, arcadeRound, arcadeLive],
   );
+  // MODO LEXIO / SÚPER LEXIO comes in (or starts again): while its sign
+  // crosses the screen this device's clock stops (rooms: every phone its
+  // own, when it sees it), then goes on from there
+  const lexioSince = shownArcadeRound.mode?.since;
+  const lastLexioSince = useRef(lexioSince);
+  const clockEndRef = useRef(0);
+  clockEndRef.current = startedAt + durationMs;
+  useEffect(() => {
+    if (lexioSince === lastLexioSince.current) return;
+    lastLexioSince.current = lexioSince;
+    if (!isArcade || lexioSince === undefined || doneAt !== null) return;
+    const now = Date.now();
+    const leftMs = Math.max(0, clockEndRef.current - now);
+    if (leftMs <= 0) return;
+    useArcadeStore.setState({ lexioPause: { until: now + LEXIO_BANNER_MS, leftMs } });
+    setLexioShiftMs((ms) => ms + LEXIO_BANNER_MS);
+    const id = setTimeout(() => useArcadeStore.setState({ lexioPause: null }), LEXIO_BANNER_MS);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lexioSince]);
+  useEffect(() => () => useArcadeStore.setState({ lexioPause: null }), []);
   // MODO LEXIO: the music gets stronger while it lasts (SÚPER LEXIO, more;
   // it comes in with its stinger)
   const lexioLevel = !shownArcadeRound.mode ? 0 : shownArcadeRound.mode.super ? 2 : 1;
@@ -843,8 +920,14 @@ export default function GameScreen() {
   // Arcade: with the goal reached the player may end the round (TERMINAR,
   // or Enter on the empty field; twice, like BABEL's climb)
   // (rooms: only the host)
+  // Not once the level ends by itself (every word found: its fanfare; the
+  // time up: "¡se acabó!")
+  const levelEnding =
+    percentage === 0 ||
+    endSign !== null ||
+    (levelPoints > 0 && correctWords.length === possibleWords.length);
   const canFinish =
-    isArcade && (players === "single" || role === "host") && hasReachedGoal;
+    isArcade && (players === "single" || role === "host") && hasReachedGoal && !levelEnding;
   const finishRound = useCallback(() => {
     if (hasCalledEndOfLevelRef.current) return;
     hasCalledEndOfLevelRef.current = true;
@@ -853,7 +936,9 @@ export default function GameScreen() {
     const now = Date.now();
     finishLeftMsRef.current = Math.max(0, startedAt + durationMs - now);
     setDoneAt(now);
-    endOfLevelRef.current();
+    // ¡NIVEL SUPERADO! crosses the screen (clock stopped), then the lobby
+    setEndSign("done");
+    setTimeout(() => endOfLevelRef.current(), LAST_WORD_MS);
   }, [startedAt, durationMs]);
   useEffect(() => {
     if (isArcade) resetClimbConfirm();
@@ -1048,6 +1133,9 @@ export default function GameScreen() {
           const timeRemainingSeconds = Math.floor(timeLeft / 1000);
           useGameStore.setState({ gameTime: timeRemainingSeconds });
         }
+        // Time's up (even with the goal): its sign; short of the goal (the
+        // daily challenge has none), failed
+        if (timeEnded) setEndSign(gameMode.singleRound || hasReachedGoal ? "time" : failSignRef.current());
 
         // Every word found: the last one's animation first (clock
         // stopped). Time's up: "¡se acabó!" for a moment
@@ -1115,16 +1203,71 @@ export default function GameScreen() {
     role,
     gameMode.singleRound,
     isBabel,
+    hasReachedGoal,
   ]);
 
+  useEffect(() => {
+    if (!isPlayer || isBabel || percentage !== 0 || phoneEndSign !== null) return;
+    setPhoneEndSign(gameMode.singleRound || hasReachedGoal ? "time" : failSignRef.current());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isPlayer, percentage]);
+
+  // The round's ending sign: every word found, or BABEL's / this screen's
+  // (rooms, the phones: the time up from their own clock)
+  const shownEndSign: EndSign | "perfect" | null =
+    allWordsFound && doneAt !== null ? "perfect" : isBabel ? babel.ending : (endSign ?? phoneEndSign);
+  const failedText = t(isBabel ? "game.failedFloorSmall" : "game.failedSmall");
   return (
     <>
       {/* BABEL: what the cards give flies to the purse, clock, score */}
       {isBabel && <BabelFxLayer />}
+      {/* Every word found: ¡NIVEL PERFECTO! (BABEL: ¡PISO PERFECTO!)
+          crosses the screen, then the round ends (LAST_WORD_MS) */}
+      {shownEndSign && (
+        <ScreenSign
+          key={shownEndSign}
+          tone={shownEndSign}
+          text={t(
+            shownEndSign === "perfect"
+              ? isBabel
+                ? "game.perfectFloorSign"
+                : "game.perfectSign"
+              : shownEndSign === "done"
+                ? isBabel
+                  ? babel.isBoss
+                    ? "game.conquerSign"
+                    : "game.climbFloorSign"
+                  : "game.doneSign"
+                : shownEndSign === "time"
+                  ? "game.timeUpSign"
+                  : shownEndSign === "life"
+                    ? "game.lifeSign"
+                    : shownEndSign === "over"
+                      ? "game.gameOverSign"
+                      : isBabel
+                        ? "game.loseFloorSign"
+                        : "game.loseSign",
+          )}
+          small={shownEndSign === "life" || shownEndSign === "over" ? failedText : undefined}
+        />
+      )}
+      {/* INFINITO: a new era begins (before the clock starts) */}
+      {eraSign !== null && eraSignOn && (
+        <ScreenSign
+          tone="lexio"
+          text={t("game.eraSign", { n: eraSign })}
+          small={isInfiniteEra(eraSign) ? t("game.eraInfiniteSmall") : undefined}
+        />
+      )}
+      {/* BABEL: the boss's new phase (the clock stops meanwhile) */}
+      {isBabel && babel.bossSign && (
+        <ScreenSign key={babel.bossSign.id} tone="boss" text={t("game.bossPhaseSign", { n: babel.bossSign.phase })} />
+      )}
       {(players === "multi" && role === "player") || hostPlays ? (
         // Players, and the host when it plays too (no main screen): it
         // sees its own letters (it doesn't receive its own broadcast)
         <PlayerGameView
+          clockStopped={doneAt !== null}
           localBoard={hostPlays ? board : undefined}
           showReconnectButton={showReconnectButton}
           connectionStatus={connectionStatus}
@@ -1151,6 +1294,7 @@ export default function GameScreen() {
         />
       ) : (
         <HostGameView
+          clockStopped={doneAt !== null}
           words={words}
           correctWordsPoints={correctWordsPoints}
           goalPoints={goalPoints}
@@ -1172,7 +1316,13 @@ export default function GameScreen() {
           inputWord={inputWord}
           handleChange={handleChange}
           handleKeyDown={
-            isBabel ? babel.handleKeyDown : isArcade ? arcadeKeyDown : handleKeyDown
+            isBabel
+              ? babel.handleKeyDown
+              : endSign
+                ? () => {} // (finished: nothing more counts)
+                : isArcade
+                  ? arcadeKeyDown
+                  : handleKeyDown
           }
           possibleWords={possibleWords}
           correctWords={correctWords}

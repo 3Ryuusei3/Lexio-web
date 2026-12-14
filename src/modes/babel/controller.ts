@@ -737,6 +737,17 @@ const afterChoice = () => {
 };
 
 /** Floor failed: an extra life plays it again, otherwise the run ends */
+/** What failing the floor being played would bring (its sign says it):
+ *  nothing (the event's extra floor), an extra life, or the end */
+export const failFate = (): "free" | "life" | "end" => {
+  const run = useBabelStore.getState();
+  if (run.bonusFloor) return "free";
+  // (as failFloor, before this floor is recorded)
+  const e = effects();
+  const firstFail = run.results.filter((r) => r.passed === false && !r.bonus).length === 0;
+  return run.lives > 0 && (!e.noLives || (e.firstLifeWorks && firstFail)) ? "life" : "end";
+};
+
 export const failFloor = (o: FloorOutcome) => {
   recordFloor(o, false);
   const run = useBabelStore.getState();

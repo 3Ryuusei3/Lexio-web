@@ -219,6 +219,12 @@ const zeroScore = (racha: number): RoundScore => ({
   total: 0,
 });
 
+/** What failing the round would bring: a life spent or the end of the run
+ *  (the RED is gone: safetyNet is always off) */
+export function failFate(run: ArcadeRun): "life" | "over" {
+  return run.lives > 0 ? "life" : "over";
+}
+
 export function settleRound(
   run: ArcadeRun,
   r: RoundResultInput,

@@ -167,8 +167,8 @@ function StartButton({
 }) {
   const { t } = useTranslation();
   const waiting = useContext(WaitingContext);
-  // A challenge seen for the first time this game: its card first (once),
-  // and its ENTENDIDO starts the level
+  // A challenge seen for the first time this game: its card first (once:
+  // closed in any way it's seen), and its ENTENDIDO starts the level
   const pendingNew = usePendingNewChallenge();
   const [cardOpen, setCardOpen] = useState(false);
   const [, setSeenTick] = useState(0);
@@ -181,7 +181,15 @@ function StartButton({
       {pendingNew && (
         <MechanicsModal
           isOpen={cardOpen}
-          setModalOpen={setCardOpen}
+          // Closed with the X or outside: seen too (it doesn't come back
+          // on the next tap of SIGUIENTE NIVEL), the level doesn't start
+          setModalOpen={(open) => {
+            if (!open) {
+              markNewChallengeSeen(pendingNew.key);
+              setSeenTick((n) => n + 1);
+            }
+            setCardOpen(open);
+          }}
           mechanicType={pendingNew.id}
           kicker={t("arcade.newChallengeKicker")}
           primaryLabel={t("arcade.newChallengeStart")}

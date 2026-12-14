@@ -1,3 +1,4 @@
+import { SCREEN_SIGN_MS } from "../../constant";
 /**
  * INFINITO arcade: the LEXIO bar. Every word charges it a little, much more
  * if it comes less than 5 s after the last one (COMBO) or uses the X tile;
@@ -152,6 +153,10 @@ export const LEXIO_MODE_MS = 10000;
 /** Every word found while it runs keeps it going 1 s longer (MODO LEXIO
  *  and SÚPER LEXIO alike) */
 export const LEXIO_WORD_MS = 1000;
+/** MODO LEXIO / SÚPER LEXIO comes in: its sign crosses the screen and the
+ *  round's clock stops meanwhile (that time is given back to the round;
+ *  the sign's animation in index.scss lasts the same) */
+export const LEXIO_BANNER_MS = SCREEN_SIGN_MS;
 /** 10 s: ×2 before the goal, ×3 past it; it shows how 2 missing words
  *  start (LEXIO LARGO: it lasts × msFactor) */
 export const lexioMode = (goalReached: boolean, msFactor = 1): LexioMode => ({

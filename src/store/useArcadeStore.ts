@@ -21,7 +21,7 @@ export interface ArcadeLive {
   fill: number;
   combo: number;
   /** MODO LEXIO running (until: this device's clock) */
-  mode: { multiplier: number; until: number; super?: boolean } | null;
+  mode: { multiplier: number; until: number; super?: boolean; since?: number; ext?: number } | null;
   superFill: number;
   hints: Hint[];
   lexioWords: Record<string, number>;
@@ -45,6 +45,9 @@ interface ArcadeState {
   roomLetters: number | null;
   /** The welcome before level 1 is up (rooms: the host's, sent to all) */
   welcome: boolean;
+  /** MODO LEXIO's sign on screen: the round's clock shows `leftMs` until
+   *  then, stopped (this device's clock; see GameScreen) */
+  lexioPause: { until: number; leftMs: number } | null;
   addRoundSeconds: (n: number) => void;
   reset: () => void;
   settle: (r: RoundResultInput) => RoundOutcome;
@@ -59,9 +62,10 @@ const useArcadeStore = create<ArcadeState>((set, get) => ({
   live: null,
   roomLetters: null,
   welcome: false,
+  lexioPause: null,
   addRoundSeconds: (n) => set({ roundBonus: get().roundBonus + n }),
   reset: () =>
-    set({ run: newRun(), last: null, lastId: 0, startedAt: Date.now(), roundBonus: 0, live: null, roomLetters: null, welcome: false }),
+    set({ run: newRun(), last: null, lastId: 0, startedAt: Date.now(), roundBonus: 0, live: null, roomLetters: null, welcome: false, lexioPause: null }),
   settle: (r) => {
     const { run, outcome } = settleRound(get().run, r);
     // The next round's clock starts clean

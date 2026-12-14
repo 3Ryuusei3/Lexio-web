@@ -6,8 +6,15 @@
 import useGameStore from "../../store/useGameStore";
 import FiestaTv from "./FiestaTv";
 import FiestaPhone from "./FiestaPhone";
+import FiestaSign from "./FiestaSign";
 
 export default function FiestaScreen() {
   const role = useGameStore((s) => s.role);
-  return role === "host" ? <FiestaTv /> : <FiestaPhone />;
+  return (
+    <>
+      {role === "host" ? <FiestaTv /> : <FiestaPhone />}
+      {/* Its big moments, the same on the TV and the phones */}
+      <FiestaSign />
+    </>
+  );
 }

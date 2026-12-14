@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { tryClimb } from "./climbConfirm";
 import { useTranslation } from "react-i18next";
 
-import { LAST_WORD_MS, TIME_UP_MS, getLanguageConstants } from "../../constant";
+import { LAST_WORD_MS, SCREEN_SIGN_MS, TIME_UP_MS, getLanguageConstants } from "../../constant";
 import useGameStore from "../../store/useGameStore";
 import useBabelStore from "../../store/useBabelStore";
 import Word from "../../types/Word";
@@ -27,6 +27,7 @@ import {
   failFloor,
   FREEZE_SECONDS,
   pauseClock,
+  failFate,
   pushFx,
   recoverStolenWord,
   EVENT_GOLDEN_COINS,
@@ -136,6 +137,11 @@ export interface BabelFloorState {
    *  Lengua larga (short words don't score), Cortitas / Larguísimas */
   look: BabelLook;
   handleKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => void;
+  /** The floor is ending with its sign (climbed, time up passed or not);
+   *  the clock stops and nothing more counts */
+  ending: "done" | "time" | "lose" | "life" | "over" | null;
+  /** The boss's new phase (2 or 3), while its sign crosses the screen */
+  bossSign: { phase: number; id: number } | null;
   /** End the run now (give up) */
   outcomeNow: () => FloorOutcome;
 }
@@ -344,6 +350,7 @@ export default function useBabelFloor({
   const endRef = useRef(end);
   endRef.current = end;
   const allFoundTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [ending, setEnding] = useState<"done" | "time" | "lose" | "life" | "over" | null>(null);
   /** Prórroga: already used on this floor */
   const secondWindRef = useRef(false);
   useEffect(() => {
@@ -380,6 +387,9 @@ export default function useBabelFloor({
         !goalReached && !saved && !isBoss && run.totem && points >= goal * RELIC_TOTEM_SHARE;
       if (totem) run.patch({ totem: false, notice: "relicTotemUsed" });
       const passed = goalReached || saved || totem;
+      // Failed: what comes says it (an extra life, the end of the run)
+      const fate = passed ? null : failFate();
+      setEnding(passed ? "time" : fate === "life" ? "life" : fate === "end" ? "over" : "lose");
       allFoundTimer.current = setTimeout(() => endRef.current(passed), TIME_UP_MS);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -391,18 +401,26 @@ export default function useBabelFloor({
     [],
   );
 
-  // Orgullo: no SUBIR (with Tijeras: in the last 20 s)
+  // Orgullo: no SUBIR (with Tijeras: in the last 20 s). Not once the floor
+  // ends by itself (every word found, or the time up): its last moments
+  // are only the fanfare / "¡se acabó!"
   const canClimbNow =
     goalReached &&
+    !allFound &&
+    !timeUp &&
+    !ending &&
     (!effects.noEarlyClimb ||
       (effects.climbUnderSeconds > 0 && timeLeftMs <= effects.climbUnderSeconds * 1000));
   const climb = useCallback(() => {
-    if (!observer && canClimbNow) {
+    if (!observer && canClimbNow && !allFoundTimer.current) {
       // (the boss beaten has its own sound)
       if (!isBoss) sfx("climb");
-      end(true);
+      // Its sign crosses the screen (clock stopped, see GameScreen), then
+      // the floor ends
+      setEnding("done");
+      allFoundTimer.current = setTimeout(() => endRef.current(true), LAST_WORD_MS);
     }
-  }, [observer, canClimbNow, end, isBoss]);
+  }, [observer, canClimbNow, isBoss]);
 
   // Sounds of the floor (the host's screen; the phones are silent):
   // the boss shows up, each word hurts it, it changes phase, it falls;
@@ -421,13 +439,26 @@ export default function useBabelFloor({
     if (active && !observer && isBoss && found.length > before && !goalReached) sfx("bossHit");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [found.length]);
+  // The boss's new phase: its sign crosses the screen (everyone sees it)
+  // and, meanwhile, the clock stops (as Congelar; the one who plays the run)
   const phaseRef = useRef(phase);
+  const [bossSign, setBossSign] = useState<{ phase: number; id: number } | null>(null);
   useEffect(() => {
     const before = phaseRef.current;
     phaseRef.current = phase;
-    if (active && !observer && isBoss && phase > before && !goalReached) sfx("bossPhase");
+    if (!active || !isBoss || phase <= before || goalReached || endedRef.current) return;
+    if (!observer) {
+      sfx("bossPhase");
+      pauseClock(SCREEN_SIGN_MS / 1000, timeLeftRef.current);
+    }
+    setBossSign({ phase: phase + 1, id: Date.now() });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase]);
+  useEffect(() => {
+    if (!bossSign) return;
+    const id = setTimeout(() => setBossSign(null), SCREEN_SIGN_MS);
+    return () => clearTimeout(id);
+  }, [bossSign]);
   useEffect(() => {
     if (active && !observer && isBoss && goalReached) sfx("bossDown");
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -745,6 +776,8 @@ export default function useBabelFloor({
         handleKeyDown(e);
         return;
       }
+      // (the floor is ending: nothing more counts)
+      if (allFoundTimer.current) return;
       const word = inputWord.trim();
       // Empty Enter with the goal reached: climb (twice, like the button)
       if (!word) {
@@ -917,6 +950,8 @@ export default function useBabelFloor({
         : 0,
     cooldownUntil,
     canClimb: canClimbNow,
+    ending,
+    bossSign,
     climb,
     freezes,
     freeze,

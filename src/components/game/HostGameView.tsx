@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import ScreenSign from "../../atoms/ScreenSign";
 import { useTranslation } from "react-i18next";
 import { useGiftHints } from "../../utils/giftHints";
 
@@ -33,6 +34,8 @@ import type { ArcadeHudInfo } from "../../atoms/GameHud";
 import type { ArcadeRoundState } from "../../hooks/useArcadeRound";
 
 interface HostGameViewProps {
+  /** The round is ending with its sign: the clock stays where it was */
+  clockStopped?: boolean;
   words: Word[];
   correctWordsPoints: () => number;
   goalPoints: number;
@@ -107,6 +110,24 @@ export function LexioField({ round, children }: { round: ArcadeRoundState; child
       {round.mode && !round.mode.super && <span className="lexio-field__super" aria-hidden="true" />}
       {children}
       {pill && <span className="lexio-field__pill">{pill}</span>}
+      {/* A word in MODO LEXIO / SÚPER LEXIO: its second, over the pill,
+          and a soft glow round the field */}
+      {round.mode && !!round.mode.ext && (
+        <>
+          <span
+            key={`glow-${round.mode.ext}`}
+            className={`lexio-field__glow ${round.mode.super ? "is-super" : ""}`}
+            aria-hidden="true"
+          />
+          <span
+            key={`gain-${round.mode.ext}`}
+            className={`lexio-field__gain ${round.mode.super ? "is-super" : ""}`}
+            aria-hidden="true"
+          >
+            +1 S
+          </span>
+        </>
+      )}
       {/* The era's rules win or lose seconds (LARGUITAS, CRISTAL) */}
       {round.clockFx && (
         <span
@@ -137,8 +158,17 @@ export function LexioRibbon({ round }: { round: ArcadeRoundState }) {
           ? t("arcade.superMode", { x: round.mode.multiplier })
           : t("arcade.lexioMode", { x: round.mode.multiplier })}
       </span>
-      {/* SÚPER LEXIO comes in: a flash over the whole screen */}
-      {round.mode.super && <span key={round.mode.until} className="lexio-flash" aria-hidden="true" />}
+      {/* It comes in (or starts again): its sign crosses the screen, fast
+          in from one side, still a moment, out the other (the clock stops
+          meanwhile, see GameScreen) */}
+      {round.mode.since !== undefined && (
+        <ScreenSign
+          key={round.mode.since}
+          tone={round.mode.super ? "super" : "lexio"}
+          text={round.mode.super ? t("arcade.superSign") : t("arcade.lexioSign")}
+          small={`×${round.mode.multiplier}`}
+        />
+      )}
     </>
   );
 }
@@ -160,6 +190,7 @@ export function ArcadeFinishButton({ onFinish }: { onFinish: () => void }) {
 }
 
 export default function HostGameView({
+  clockStopped,
   words,
   correctWordsPoints,
   goalPoints,
@@ -223,6 +254,7 @@ export default function HostGameView({
   return (
     <>
       <GameHud
+        clockStopped={clockStopped}
         words={words}
         correctWordsPoints={correctWordsPoints}
         goalPoints={goalPoints}

@@ -217,7 +217,22 @@
     "pauseHintGuest": "SOLO EN ESTE DISPOSITIVO",
     "pauseLaterLevel": "COMPLETA EL NIVEL PARA PODER GUARDAR",
     "pauseLaterFloor": "COMPLETA EL PISO PARA PODER GUARDAR",
-    "pauseLaterPick": "TERMINA DE ELEGIR PARA PODER GUARDAR"
+    "pauseLaterPick": "TERMINA DE ELEGIR PARA PODER GUARDAR",
+    "perfectSign": "¡NIVEL PERFECTO!",
+    "perfectFloorSign": "¡PISO PERFECTO!",
+    "doneSign": "¡NIVEL SUPERADO!",
+    "climbFloorSign": "¡PISO SUPERADO!",
+    "conquerSign": "¡BABEL CONQUISTADA!",
+    "timeUpSign": "¡SE ACABÓ EL TIEMPO!",
+    "loseSign": "¡NIVEL NO COMPLETADO!",
+    "loseFloorSign": "¡PISO NO COMPLETADO!",
+    "lifeSign": "¡VIDA EXTRA!",
+    "gameOverSign": "¡FIN DE LA PARTIDA!",
+    "failedSmall": "NIVEL NO COMPLETADO",
+    "failedFloorSmall": "PISO NO COMPLETADO",
+    "eraSign": "¡ERA {{n}}!",
+    "eraInfiniteSmall": "ERA INFINITA",
+    "bossPhaseSign": "¡FASE {{n}}!"
   },
   "topScores": {
     "title": "TOP PUNTUACIONES",
@@ -1898,7 +1913,9 @@
       "sub": "CADA 3 NIVELES EMPIEZA UNA ERA NUEVA CON SUS REGLAS: UNAS TE AYUDAN Y OTRAS TE LO PONEN DIFÍCIL. ¿HASTA DÓNDE LLEGAS?",
       "rules": "LO QUE TRAE LA ERA {{era}}",
       "level": "TU PRIMER NIVEL"
-    }
+    },
+    "lexioSign": "¡MODO LEXIO!",
+    "superSign": "¡SÚPER LEXIO!"
   },
   "modes": {
     "arcade": "INFINITO",
@@ -3058,6 +3075,13 @@
       "tag": "PRÁCTICA · NO PUNTÚA",
       "back": "VOLVER A LAS REGLAS",
       "stopPractice": "PARAR LA PRÁCTICA"
+    },
+    "sign": {
+      "twist": "¡GIRO!",
+      "lastGame": "¡ÚLTIMO JUEGO!",
+      "boom": "¡BOOM!",
+      "teamDone": "¡RETO SUPERADO!",
+      "podium": "¡AL PODIO!"
     }
   },
   "onboarding": {

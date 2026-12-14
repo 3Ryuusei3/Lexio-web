@@ -217,7 +217,22 @@
     "pauseHintGuest": "ON THIS DEVICE ONLY",
     "pauseLaterLevel": "FINISH THE LEVEL TO SAVE",
     "pauseLaterFloor": "FINISH THE FLOOR TO SAVE",
-    "pauseLaterPick": "FINISH PICKING TO SAVE"
+    "pauseLaterPick": "FINISH PICKING TO SAVE",
+    "perfectSign": "PERFECT LEVEL!",
+    "perfectFloorSign": "PERFECT FLOOR!",
+    "doneSign": "LEVEL CLEARED!",
+    "climbFloorSign": "FLOOR CLEARED!",
+    "conquerSign": "BABEL CONQUERED!",
+    "timeUpSign": "TIME'S UP!",
+    "loseSign": "LEVEL NOT CLEARED!",
+    "loseFloorSign": "FLOOR NOT CLEARED!",
+    "lifeSign": "EXTRA LIFE!",
+    "gameOverSign": "GAME OVER!",
+    "failedSmall": "LEVEL NOT CLEARED",
+    "failedFloorSmall": "FLOOR NOT CLEARED",
+    "eraSign": "ERA {{n}}!",
+    "eraInfiniteSmall": "INFINITE ERA",
+    "bossPhaseSign": "PHASE {{n}}!"
   },
   "topScores": {
     "title": "TOP SCORES",
@@ -1913,7 +1928,9 @@
       "sub": "EVERY 3 LEVELS A NEW ERA BEGINS WITH ITS OWN RULES: SOME HELP YOU, OTHERS MAKE IT HARDER. HOW FAR CAN YOU GO?",
       "rules": "WHAT ERA {{era}} BRINGS",
       "level": "YOUR FIRST LEVEL"
-    }
+    },
+    "lexioSign": "LEXIO MODE!",
+    "superSign": "SUPER LEXIO!"
   },
   "modes": {
     "arcade": "ENDLESS",
@@ -3073,6 +3090,13 @@
       "tag": "PRACTICE · NO POINTS",
       "back": "BACK TO THE RULES",
       "stopPractice": "STOP PRACTICE"
+    },
+    "sign": {
+      "twist": "TWIST!",
+      "lastGame": "LAST GAME!",
+      "boom": "BOOM!",
+      "teamDone": "CHALLENGE BEATEN!",
+      "podium": "TO THE PODIUM!"
     }
   },
   "onboarding": {

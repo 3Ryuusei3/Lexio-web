@@ -479,7 +479,8 @@
 // ── Tower and floor dots ───────────────────────────────────────────────────
 .babel-tower {
   display: flex;
-  align-items: flex-end;
+  // Centred: a crossroads (taller) sticks out above and below the row
+  align-items: center;
   gap: 0.25rem;
   width: 100%;
 
@@ -5354,22 +5355,11 @@ body:has(.modal.open) .babel-screen--event :is(.babel-event-cover, .babel-event-
   }
 }
 
-// The tower's stops: in line with the floors' middle (a crossroads makes the
-// row a bit taller)
-.babel-tower__stop {
-  align-self: flex-end;
-  margin-bottom: 0.125rem;
-
-  &.is-here {
-    margin-bottom: -0.0625rem;
-  }
-}
-html:not(.mobile) .babel-tower__stop {
+// The tower's stops: in line with the floors' middle
+.babel-tower__stop,
+.babel-tower__stop.is-here {
+  align-self: center;
   margin-bottom: 0;
-
-  &.is-here {
-    margin-bottom: -0.1875rem;
-  }
 }
 
 // Bonuses (elite floors) among your cards: lilac, their own section
@@ -5445,17 +5435,47 @@ html:not(.mobile) .babel-tower__stop {
   }
 }
 
-// Phones: the tower's row centred; a crossroads a bit wider and its lanes
+// Desktop: a crossroads taller than a floor (above and below it), so the
+// elite's face fits whole in its lane
+html:not(.mobile) .babel-tower__fork {
+  height: 2.375rem;
+
+  &.is-next {
+    height: 2.5rem;
+  }
+  &:has(.is-now, .is-lost) {
+    height: 2.625rem;
+  }
+  > .babel-tower__floor {
+    font-size: 0.625rem;
+  }
+}
+html:not(.mobile) .babel-tower__lane .babel-tower__face {
+  width: 1rem;
+  height: 1rem;
+  margin-block: -0.125rem;
+}
+// (and the boss's floor, as tall as a crossroads: its face fits whole;
+// a maroon edge, not ink, while it isn't the next one or being played)
+html:not(.mobile) .babel-tower__floor.is-boss {
+  height: 2.375rem;
+
+  &:not(.is-next, .is-now, .is-lost) {
+    border-color: #992c71;
+    border-color: color-mix(in srgb, var(--clr-lose) 55%, var(--clr-ink));
+  }
+
+  &.is-next {
+    height: 2.5rem;
+  }
+  &.is-now,
+  &.is-lost {
+    height: 2.625rem;
+  }
+}
+// Phones: a crossroads a bit wider and its lanes
 // taller (they grow up and down from the row's middle); less room above
 html.mobile {
-  .babel-tower {
-    align-items: center;
-  }
-  .babel-tower__stop,
-  .babel-tower__stop.is-here {
-    align-self: center;
-    margin-bottom: 0;
-  }
   .babel-tower__fork {
     flex-grow: 1.2;
     height: 2.375rem;
@@ -5479,7 +5499,7 @@ html.mobile {
   }
 }
 // (the "next" arrow over a crossroads needs the room)
-html.mobile .babel-screen--v4 > .babel-scroll > .babel-box-tower:has(.babel-tower__fork.is-next) {
+.babel-screen--v4 > .babel-scroll > .babel-box-tower:has(.babel-tower__fork.is-next) {
   margin-top: 0.875rem;
 }
 
@@ -6195,15 +6215,36 @@ html.mobile h2.boss-info__name.boss-info__name--elite {
   height: 0.9375rem;
   margin-block: -0.125rem;
 }
-html:not(.mobile) .babel-tower__lane .babel-tower__face {
-  width: 0.875rem;
-  height: 0.875rem;
-  margin-block: -0.25rem;
-}
 html:not(.mobile) .babel-tower__floor > .babel-tower__face {
   width: 1.375rem;
   height: 1.375rem;
   margin-block: -0.25rem;
+}
+// Desktop: the boss on floor 10 bigger, with a pink glow; now and then it
+// sways a moment, as if waiting at the top (transform only)
+html:not(.mobile) .babel-tower__floor.is-boss > .babel-tower__face {
+  width: 2.125rem;
+  height: 2.125rem;
+  margin-block: -0.375rem;
+  filter: drop-shadow(0 0 0.375rem rgb(248 80 145 / 0.65));
+  transform-origin: 50% 85%;
+  animation: babel-boss-sway 5s ease-in-out infinite;
+}
+@keyframes babel-boss-sway {
+  0%,
+  28%,
+  100% {
+    transform: none;
+  }
+  7% {
+    transform: rotate(-8deg) scale(1.08);
+  }
+  14% {
+    transform: rotate(8deg) scale(1.08);
+  }
+  21% {
+    transform: rotate(-4deg) scale(1.04);
+  }
 }
 .babel-tower__lane.is-off .babel-tower__face {
   opacity: 0.45;

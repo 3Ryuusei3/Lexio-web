@@ -62,6 +62,8 @@ interface PlayerAttempt {
 }
 
 interface PlayerGameViewProps {
+  /** The round is ending with its sign: the clock stays where it was */
+  clockStopped?: boolean;
   showReconnectButton: boolean;
   connectionStatus: string;
   syncNow: () => void;
@@ -93,6 +95,7 @@ interface PlayerGameViewProps {
 }
 
 export default function PlayerGameView({
+  clockStopped,
   showReconnectButton,
   connectionStatus,
   syncNow,
@@ -330,6 +333,7 @@ export default function PlayerGameView({
   return (
     <>
       <GameHud
+        clockStopped={clockStopped}
         words={words}
         correctWordsPoints={correctWordsPoints}
         goalPoints={goalPoints}

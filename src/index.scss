@@ -221,6 +221,8 @@ a {
 .btn,
 .screen-ribbon,
 .lexio-ribbon,
+.lexio-sign,
+.lexio-field__gain,
 .round-timer,
 .round-timer__face,
 .countdown-ready,
@@ -12686,6 +12688,279 @@ html:not(.mobile) .arcade-lost__stats > .stat-box {
   border-radius: 999px;
   pointer-events: none;
 }
+// MODO LEXIO / SÚPER LEXIO: a word's extra second. A "+1 S" over the
+// pill that rises and goes, and a soft glow round the field
+.lexio-field__gain {
+  position: absolute;
+  z-index: 7;
+  top: 0;
+  right: 0.75rem;
+  padding: 0.0625rem 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--clr-ink);
+  background: var(--clr-accent-primary);
+  border: 0.125rem solid var(--clr-ink);
+  border-radius: 999px;
+  box-shadow: 0 0.125rem 0 var(--clr-ink);
+  pointer-events: none;
+  animation: lexio-gain 1s ease-out forwards;
+
+  &.is-super {
+    background: var(--clr-cream);
+  }
+}
+@keyframes lexio-gain {
+  0% {
+    opacity: 0;
+    transform: translateY(0.25rem) scale(0.7);
+  }
+  18% {
+    opacity: 1;
+    transform: translateY(-0.75rem) scale(1.15);
+  }
+  35% {
+    transform: translateY(-0.875rem) scale(1);
+  }
+  75% {
+    opacity: 1;
+    transform: translateY(-1rem);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-1.5rem);
+  }
+}
+.lexio-field__glow {
+  position: absolute;
+  z-index: 5;
+  inset: -0.25rem;
+  border-radius: 1rem;
+  box-shadow:
+    0 0 0 0.1875rem var(--clr-accent-primary),
+    0 0 1.25rem 0.25rem rgba(255, 204, 31, 0.6);
+  pointer-events: none;
+  opacity: 0;
+  animation: lexio-glow 0.6s ease-out;
+
+  &.is-super {
+    box-shadow:
+      0 0 0 0.1875rem var(--clr-cream),
+      0 0 1.25rem 0.25rem rgba(248, 80, 145, 0.7);
+  }
+}
+@keyframes lexio-glow {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+// MODO LEXIO / SÚPER LEXIO comes in: 1,5 s (LEXIO_BANNER_MS) with the
+// clock stopped. The screen darkens, rays turn behind, the sign comes in
+// fast from the left with a punch, stays (a shine crosses it) and leaves
+// fast to the right
+.lexio-sign-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  pointer-events: none;
+  animation: lexio-layer 1.5s linear forwards;
+
+  --sign-bg: var(--clr-accent-primary);
+  --sign-fg: var(--clr-ink);
+  --ray: rgba(255, 204, 31, 0.3);
+  &--super {
+    --sign-bg: var(--clr-lose);
+    --sign-fg: var(--clr-cream);
+    --ray: rgba(248, 80, 145, 0.35);
+  }
+  // A perfect level: green, as the perfect word list
+  &--perfect {
+    --sign-bg: var(--clr-still);
+    --sign-fg: var(--clr-ink);
+    --ray: rgba(26, 233, 64, 0.3);
+  }
+  // Finished early (TERMINAR / SUBIR): turquoise
+  &--done {
+    --sign-bg: var(--clr-win);
+    --sign-fg: var(--clr-ink);
+    --ray: rgba(29, 255, 238, 0.28);
+  }
+  // Time up (goal reached, or the daily challenge): cream
+  &--time {
+    --sign-bg: var(--clr-cream);
+    --sign-fg: var(--clr-ink);
+    --ray: rgba(255, 246, 214, 0.22);
+  }
+  // Failed: dark, in pink, no light behind
+  &--lose {
+    --sign-bg: var(--clr-dark);
+    --sign-fg: var(--clr-lose);
+    --ray: rgba(0, 0, 0, 0.3);
+  }
+  // The end of the run: dark, in cream, no light behind
+  &--over {
+    --sign-bg: var(--clr-dark);
+    --sign-fg: var(--clr-cream);
+    --ray: rgba(0, 0, 0, 0.3);
+  }
+  // A life spent: pink, still in the game
+  &--life {
+    --sign-bg: var(--clr-lose);
+    --sign-fg: var(--clr-cream);
+    --ray: rgba(248, 80, 145, 0.3);
+  }
+  // BABEL: the boss's phase, its orange
+  &--boss {
+    --sign-bg: var(--clr-babel);
+    --sign-fg: var(--clr-ink);
+    --ray: rgba(255, 157, 61, 0.32);
+  }
+}
+@keyframes lexio-layer {
+  99% {
+    visibility: visible;
+  }
+  100% {
+    visibility: hidden;
+  }
+}
+.lexio-sign-layer__dim {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, rgba(17, 6, 34, 0.45), rgba(17, 6, 34, 0.8));
+  opacity: 0;
+  animation: lexio-dim 1.5s ease-out forwards;
+}
+@keyframes lexio-dim {
+  12% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.lexio-sign-layer__rays {
+  // (out of the grid: its size would move the sign's centre)
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 160vmax;
+  height: 160vmax;
+  margin: -80vmax 0 0 -80vmax;
+  background: repeating-conic-gradient(var(--ray) 0deg 9deg, transparent 9deg 22.5deg);
+  -webkit-mask-image: radial-gradient(circle, #000 4%, transparent 26%);
+  mask-image: radial-gradient(circle, #000 4%, transparent 26%);
+  opacity: 0;
+  animation: lexio-rays 1.5s ease-out forwards;
+}
+@keyframes lexio-rays {
+  0% {
+    opacity: 0;
+    transform: rotate(0deg) scale(0.4);
+  }
+  18% {
+    opacity: 1;
+    transform: rotate(12deg) scale(1);
+  }
+  80% {
+    opacity: 1;
+    transform: rotate(40deg) scale(1.08);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(50deg) scale(1.2);
+  }
+}
+.lexio-sign {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.625rem 1.75rem;
+  font-size: 2.75rem;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--sign-fg);
+  background: var(--sign-bg);
+  border: var(--ink-w-lg) solid var(--clr-ink);
+  border-radius: 1rem;
+  box-shadow: 0 0.5rem 0 var(--clr-ink);
+  opacity: 0;
+  animation: lexio-sign 1.5s linear forwards;
+
+  small {
+    font-size: 1.75rem;
+  }
+  // the shine that crosses it while it stays
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -50% auto -50% 0;
+    width: 30%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+    transform: translateX(-150%) skewX(-20deg);
+    animation: lexio-shine 1.5s ease-in-out forwards;
+  }
+}
+@keyframes lexio-sign {
+  0% {
+    opacity: 0;
+    transform: translateX(-70vw) rotate(-2deg) scale(0.9);
+    animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+  14% {
+    opacity: 1;
+    transform: translateX(0) rotate(-2deg) scale(1.18);
+    animation-timing-function: ease-out;
+  }
+  22% {
+    transform: translateX(0) rotate(-2deg) scale(1);
+  }
+  82% {
+    opacity: 1;
+    transform: translateX(0) rotate(-2deg) scale(1);
+    animation-timing-function: cubic-bezier(0.7, 0, 0.85, 0.3);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(70vw) rotate(-2deg) scale(0.9);
+  }
+}
+@keyframes lexio-shine {
+  0%,
+  25% {
+    transform: translateX(-150%) skewX(-20deg);
+  }
+  60%,
+  100% {
+    transform: translateX(450%) skewX(-20deg);
+  }
+}
+// (the last word set MODO LEXIO off too: only the perfect level's sign)
+body:has(> .lexio-sign-layer--perfect) > .lexio-sign-layer:not(.lexio-sign-layer--perfect) {
+  display: none;
+}
+.mobile .lexio-sign {
+  font-size: 1.875rem;
+  padding: 0.5rem 1.125rem;
+
+  small {
+    font-size: 1.25rem;
+  }
+}
+
 // The X tile: yellow border and an "X" sticker, like the favicon
 .selectedWord .selectedLetter.lexio-x {
   border-color: var(--clr-accent-primary);
@@ -12909,23 +13184,6 @@ html.lexio-mode.lexio-mode.lexio-super {
   }
 }
 // The flash as it comes in (once)
-.lexio-flash {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  background: radial-gradient(circle, rgba(255, 246, 214, 0.95), rgba(248, 80, 145, 0.6) 60%, transparent);
-  pointer-events: none;
-  animation: lexio-flash 0.7s ease-out forwards;
-}
-@keyframes lexio-flash {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-    visibility: hidden;
-  }
-}
 // Words found in SÚPER LEXIO (×4 / ×5): pink and gold stripes
 .word.active.word--lexio.word--super {
   background-image: repeating-linear-gradient(-45deg, #f85091 0 0.3125rem, #ffcc1f 0.3125rem 0.625rem);

@@ -10,6 +10,7 @@ import {
   pickHint,
   pickWordStarts,
   LEXIO_WORD_MS,
+  LEXIO_BANNER_MS,
   type Hint,
   type LexioState,
   type LexioTuning,
@@ -46,6 +47,11 @@ export interface LexioRun {
   multiplier: number;
   until: number;
   super?: boolean;
+  /** When it started (or started again): its sign then, not with each
+   *  word's extra second */
+  since?: number;
+  /** Words that kept it going (each one's "+1 S") */
+  ext?: number;
 }
 
 interface Input {
@@ -183,11 +189,18 @@ export default function useArcadeRound({
     if (Object.keys(inMode).length) setLexioWords((prev) => ({ ...prev, ...inMode }));
     if (!started && extended) {
       const until = state.activeUntil;
-      setMode((prev) => (prev ? { ...prev, until } : prev));
+      setMode((prev) => (prev ? { ...prev, until, ext: (prev.ext ?? 0) + 1 } : prev));
     }
     if (started) {
       const s = started as { multiplier: number; until: number; starts: number; super?: boolean };
-      setMode({ multiplier: s.multiplier, until: s.until, super: s.super });
+      // Its sign crosses the screen with the round's clock stopped (each
+      // device stops its own, see GameScreen) and its own clock too
+      setMode({
+        multiplier: s.multiplier,
+        until: s.until + LEXIO_BANNER_MS,
+        super: s.super,
+        since: now,
+      });
       // MODO LEXIO shows how two missing words start (SÚPER, three more)
       // (added to what is there now: a hint given in the same moment, or
       // any before, is never dropped)

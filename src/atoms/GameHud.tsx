@@ -13,6 +13,7 @@ import { requestExit } from "../utils/leaveToHome";
 import { useActiveMode } from "../modes";
 import useGameStore from "../store/useGameStore";
 import type { BabelFloorState } from "../modes/babel/useBabelFloor";
+import useArcadeStore from "../store/useArcadeStore";
 import useBabelStore from "../store/useBabelStore";
 import { BabelDots, CrownIcon } from "./BabelTower";
 import { BabelCardsModal, Coin, HeartIcon } from "./BabelFloorBar";
@@ -22,6 +23,8 @@ import type { EraRules } from "../modes/arcade/eraRules";
 import EraRuleChips from "./EraRuleChips";
 
 interface GameHudProps {
+  /** The round is ending with its sign: the clock stays where it was */
+  clockStopped?: boolean;
   words: Word[];
   correctWordsPoints: () => number;
   goalPoints: number;
@@ -77,6 +80,7 @@ export default function GameHud({
   trailing,
   babel,
   arcade,
+  clockStopped,
 }: GameHudProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -85,6 +89,9 @@ export default function GameHud({
   const isMobile = useMobileLayout();
   // BABEL: Congelar stops the clock for a while
   const frozenUntil = useBabelStore((s) => s.frozenUntil);
+  // INFINITO: MODO LEXIO's sign crossing the screen (the clock stops)
+  const lexioPause = useArcadeStore((s) => (arcade ? s.lexioPause : null));
+  const lexioPaused = !!lexioPause && Date.now() < lexioPause.until;
   const guessedCount = words.filter((w) => w.guessed).length;
   const points = correctWordsPoints();
   const mode = useActiveMode();
@@ -143,7 +150,7 @@ export default function GameHud({
   const secondsLeft = Math.max(0, Math.ceil(timeLeft / 1000));
   const frozenNow = !!babel && Date.now() < frozenUntil;
   const alarm =
-    !allFound && !frozenNow && secondsLeft > 0 && secondsLeft <= 10
+    !allFound && !frozenNow && !lexioPaused && !clockStopped && secondsLeft > 0 && secondsLeft <= 10
       ? secondsLeft <= 3
         ? "last"
         : "soon"
@@ -214,7 +221,7 @@ export default function GameHud({
 
       <RoundTimer
         frozen={!!babel && Date.now() < frozenUntil}
-        stopped={allFound}
+        stopped={allFound || lexioPaused || !!clockStopped}
         hideSeconds={!!babel?.hideClock}
         timeLeft={timeLeft}
         percentage={percentage}
