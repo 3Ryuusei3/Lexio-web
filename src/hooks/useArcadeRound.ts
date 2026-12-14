@@ -9,6 +9,7 @@ import {
   superFill,
   pickHint,
   pickWordStarts,
+  LEXIO_WORD_MS,
   type Hint,
   type LexioState,
   type LexioTuning,
@@ -149,8 +150,17 @@ export default function useArcadeRound({
     // LARGUITAS: long words give seconds
     const longOnes = fresh.filter((w) => w.length >= LONG_WORD_LEN).length;
     if (effects.longWordSeconds > 0 && longOnes > 0) addSeconds(longOnes * effects.longWordSeconds);
+    // SÚPER LEXIO on: every word found gives a hint (a letter of a missing word)
+    let superWords = 0;
+    let extended = false;
     for (const w of fresh) {
       if (now < state.activeUntil && multiplier) inMode[w] = multiplier;
+      if (now < state.activeUntil && state.superOn) superWords++;
+      // A word in MODO LEXIO / SÚPER LEXIO: its clock lasts a little longer
+      if (now < state.activeUntil) {
+        state = { ...state, activeUntil: state.activeUntil + LEXIO_WORD_MS };
+        extended = true;
+      }
       const { state: next, filled, superFilled } = lexioOnWord(state, {
         at: now,
         length: w.length,
@@ -171,6 +181,10 @@ export default function useArcadeRound({
     }
     setLexio(state);
     if (Object.keys(inMode).length) setLexioWords((prev) => ({ ...prev, ...inMode }));
+    if (!started && extended) {
+      const until = state.activeUntil;
+      setMode((prev) => (prev ? { ...prev, until } : prev));
+    }
     if (started) {
       const s = started as { multiplier: number; until: number; starts: number; super?: boolean };
       setMode({ multiplier: s.multiplier, until: s.until, super: s.super });
@@ -179,6 +193,17 @@ export default function useArcadeRound({
       // any before, is never dropped)
       const pool = missingRef.current.filter((w) => !fresh.includes(w));
       setHints((prev) => [...prev, ...pickWordStarts(pool, prev, s.starts)]);
+    }
+    if (superWords > 0) {
+      const pool = missingRef.current.filter((w) => !fresh.includes(w));
+      setHints((prev) => {
+        const out = [...prev];
+        for (let i = 0; i < superWords; i++) {
+          const h = pickHint(pool, out);
+          if (h) out.push(h);
+        }
+        return out;
+      });
     }
     // (the words list is all that matters here)
     // eslint-disable-next-line react-hooks/exhaustive-deps

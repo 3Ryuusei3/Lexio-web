@@ -49,6 +49,18 @@ export const mechanicChancesAt = (level: number) =>
     }),
   ) as Record<Exclude<MechanicKey, "lightning">, number>;
 
+/** Words on a board: at least MIN, at most MAX. The first boards are kept
+ *  small so a new game starts easy: level 1 exactly MIN, levels 2–3 at most
+ *  EARLY_MAX (checked against every dictionary: they always fit) */
+export const BOARD_WORDS = { MIN: 12, EARLY_MAX: 14, MAX: 24 } as const;
+
+export const boardWordCount = (level: number): [number, number] =>
+  level <= 1
+    ? [BOARD_WORDS.MIN, BOARD_WORDS.MIN]
+    : level <= 3
+      ? [BOARD_WORDS.MIN, BOARD_WORDS.EARLY_MAX]
+      : [BOARD_WORDS.MIN, BOARD_WORDS.MAX];
+
 export const boardSpecAt = (level: number, language: string): BoardSpec => {
   const { WORD_LEVEL_RANGES } = getLanguageConstants(language);
   const { START, MID } = WORD_LEVEL_RANGES;
@@ -77,7 +89,7 @@ export const boardSpecAt = (level: number, language: string): BoardSpec => {
 
   return {
     wordLength: [4, 9],
-    wordCount: [12, 22],
+    wordCount: boardWordCount(level),
     letterRule,
     strict,
     minEasyShare: isWarmup ? EARLY_LEVELS.WARMUP.MIN_EASY_SHARE : null,

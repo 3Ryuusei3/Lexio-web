@@ -121,6 +121,16 @@ describe("floors", () => {
     const e = computeEffects([{ id: "extraLetter", upgraded: false }]);
     expect(floorBoard(9, e).strict).toMatchObject({ minLen: 9, maxLen: 9 });
   });
+
+  it("board: floor 1 has few words (exactly 12, as INFINITO), floor 2 easy letters", () => {
+    expect(floorBoard(1, BASE_EFFECTS).wordCount).toEqual([12, 12]);
+    expect(floorBoard(2, BASE_EFFECTS).wordCount).toEqual([12, 24]);
+    // the same maximum in every mode
+    expect(floorBoard(7, BASE_EFFECTS).wordCount).toEqual([12, 24]);
+    expect(floorBoard(10, BASE_EFFECTS).wordCount).toEqual([14, 24]);
+    expect(floorBoard(2, BASE_EFFECTS).strict.easyLetters).toEqual({ letters: "ase", min: 3 });
+    expect(floorBoard(3, BASE_EFFECTS).strict.easyLetters).toBeUndefined();
+  });
 });
 
 describe("cards", () => {

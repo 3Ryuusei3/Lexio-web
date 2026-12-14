@@ -32,6 +32,9 @@ export interface BoardSpec {
     maxRare?: number;
     /** The board word itself from the Estándar list */
     baseMustBeEasy?: boolean;
+    /** At least `min` of the board word's letters are these (lower case,
+     *  repeats count): an easy board, full of A, S, E (BABEL, floor 2) */
+    easyLetters?: { letters: string; min: number };
   };
   /** Share of the words to find from the Estándar list (null: any) */
   minEasyShare: number | null;

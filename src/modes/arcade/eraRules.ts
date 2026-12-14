@@ -319,3 +319,17 @@ export const eraEffectsOf = (era: number, rules: EraRules): EraEffects => {
 };
 
 export const eraEffectsFor = (era: number, key: RulesKey) => eraEffectsOf(era, eraRulesFor(era, key));
+
+/** The rules this era brings for the first time in the game (none in era 1:
+ *  there everything is new, the welcome presents it) */
+export function newRulesAt(era: number, key: RulesKey): Set<EraRuleId> {
+  const e = Math.max(1, Math.floor(era));
+  if (e <= 1) return new Set();
+  const seen = new Set<EraRuleId>();
+  for (let n = 1; n < e; n++) {
+    const r = eraRulesFor(n, key);
+    for (const id of [...r.good, ...r.bad]) seen.add(id);
+  }
+  const now = eraRulesFor(e, key);
+  return new Set([...now.good, ...now.bad].filter((id) => !seen.has(id)));
+}

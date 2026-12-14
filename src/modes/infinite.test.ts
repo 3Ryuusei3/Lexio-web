@@ -207,7 +207,8 @@ describe("infinite mode keeps the old rules", () => {
         difficulty: "easy",
       });
       expect(board.wordLength).toEqual([4, 9]);
-      expect(board.wordCount).toEqual([12, 22]);
+      // the first boards are small: level 1 exactly 12, levels 2–3 up to 14
+      expect(board.wordCount).toEqual(level === 1 ? [12, 12] : level <= 3 ? [12, 14] : [12, 24]);
       expect(board.minEasyShare).toBe(
         level <= EARLY_LEVELS.WARMUP.MAX
           ? EARLY_LEVELS.WARMUP.MIN_EASY_SHARE

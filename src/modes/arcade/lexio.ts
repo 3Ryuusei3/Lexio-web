@@ -149,6 +149,9 @@ export interface LexioMode {
   starts: number;
 }
 export const LEXIO_MODE_MS = 10000;
+/** Every word found while it runs keeps it going 1 s longer (MODO LEXIO
+ *  and SÚPER LEXIO alike) */
+export const LEXIO_WORD_MS = 1000;
 /** 10 s: ×2 before the goal, ×3 past it; it shows how 2 missing words
  *  start (LEXIO LARGO: it lasts × msFactor) */
 export const lexioMode = (goalReached: boolean, msFactor = 1): LexioMode => ({

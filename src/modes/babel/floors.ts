@@ -8,6 +8,7 @@ import Mechanics from "../../types/Mechanics";
 import type { BoardSpec, MechanicKey } from "../types";
 import type { BabelEffects } from "./cards";
 import { BOSS_LIFE_SHARE } from "./bosses";
+import { BOARD_WORDS } from "../infinite";
 
 export const FLOORS = 10;
 export const BOSS_FLOOR = 10;
@@ -123,6 +124,17 @@ export const floorTime = (
   return Math.max(20, Math.round(time));
 };
 
+/** Words on a floor's board (min, max): the same limits as INFINITO (12–24,
+ *  BOARD_WORDS); floor 1 exactly the minimum (the climb starts easy), from
+ *  floor 8 at least 14 */
+export const floorWordCount = (floor: number): [number, number] =>
+  floor <= 1 ? [BOARD_WORDS.MIN, BOARD_WORDS.MIN]
+  : floor <= 7 ? [BOARD_WORDS.MIN, BOARD_WORDS.MAX]
+  : [14, BOARD_WORDS.MAX];
+
+/** Floor 2: a board word full of easy letters (half of them A, S or E) */
+export const EASY_BOARD_LETTERS = "ase";
+
 export const floorBoard = (
   floor: number,
   e: BabelEffects,
@@ -132,13 +144,14 @@ export const floorBoard = (
   const [min, max] = spec.letters.map((n) => Math.max(5, Math.min(9, n + e.extraLetters)));
   return {
     wordLength: [4, 9],
-    wordCount: floor <= 4 ? [10, 22] : floor <= 7 ? [12, 26] : [14, 30],
+    wordCount: floorWordCount(floor),
     letterRule: null,
     strict: {
       minLen: min,
       maxLen: max,
       maxRare: floor <= 3 ? 0 : floor <= 6 ? 1 : undefined,
       baseMustBeEasy: floor <= 2,
+      ...(floor === 2 ? { easyLetters: { letters: EASY_BOARD_LETTERS, min: Math.ceil(min / 2) } } : {}),
     },
     minEasyShare: floor <= 2 ? 0.7 : null,
     ...(e.boardLetter ? { repeatLetter: e.boardLetter.toLowerCase() } : {}),

@@ -84,6 +84,12 @@ export function pickBoard({
     if (strictRule.maxRare !== undefined && rareCount(w) > strictRule.maxRare) return false;
     // The board word itself a common one too
     if (strictRule.baseMustBeEasy && !easySet.has(w)) return false;
+    if (strictRule.easyLetters) {
+      const { letters, min } = strictRule.easyLetters;
+      let n = 0;
+      for (const l of w) if (letters.includes(l)) n++;
+      if (n < min) return false;
+    }
     return true;
   };
 
