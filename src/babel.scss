@@ -1649,15 +1649,20 @@ button.game-hud__card.babel-level {
   }
 }
 // Votes on a card
+// (the same height and shape as the rarity tag beside it)
 .babel-card__votes {
   flex: none;
+  align-self: center;
   padding: 0 0.4375rem;
   white-space: nowrap;
-  font-size: 0.6875rem;
+  font-family: var(--font-display);
+  font-size: 0.625rem;
+  letter-spacing: 0.04em;
+  line-height: 1.5;
   color: var(--clr-ink);
   background: var(--clr-accent-primary);
   border: 0.125rem solid var(--clr-ink);
-  border-radius: 0.5rem;
+  border-radius: 999px;
 }
 .babel-card--wide .babel-card__votes,
 .babel-card--tall .babel-card__votes {

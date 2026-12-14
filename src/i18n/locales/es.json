@@ -637,7 +637,7 @@
       },
       "fog": {
         "name": "LA NIEBLA",
-        "desc": "ESCONDE EL LARGO DE LAS PALABRAS"
+        "desc": "NO SE VE CUÁNTAS LETRAS TIENEN LAS PALABRAS"
       },
       "echo": {
         "name": "EL ECO",
@@ -1031,13 +1031,13 @@
       },
       "rhyme": {
         "name": "RIMA",
-        "desc": "SI UNA PALABRA TERMINA IGUAL QUE LA ANTERIOR (DOS ÚLTIMAS LETRAS), VALE EL DOBLE",
-        "descUp": "SI UNA PALABRA TERMINA IGUAL QUE LA ANTERIOR (DOS ÚLTIMAS LETRAS), VALE EL DOBLE Y DA +2 S"
+        "desc": "SI UNA PALABRA TERMINA IGUAL QUE LA ANTERIOR (DOS ÚLTIMAS LETRAS), VALE EL TRIPLE Y DA +2 S",
+        "descUp": "SI UNA PALABRA TERMINA IGUAL QUE LA ANTERIOR (DOS ÚLTIMAS LETRAS), VALE ×4 Y DA +3 S"
       },
       "hunter": {
         "name": "CAZADOR",
-        "desc": "ENCONTRAR LA PALABRA MÁS LARGA DEL PISO DA +10 S Y 3 MONEDAS",
-        "descUp": "ENCONTRAR LA PALABRA MÁS LARGA DEL PISO DA +15 S Y 5 MONEDAS"
+        "desc": "ENCONTRAR LA PALABRA MÁS LARGA DEL PISO DA +50 PUNTOS, +10 S Y 3 MONEDAS",
+        "descUp": "ENCONTRAR LA PALABRA MÁS LARGA DEL PISO DA +80 PUNTOS, +15 S Y 5 MONEDAS"
       },
       "anagram": {
         "name": "ANAGRAMISTA",
@@ -1457,7 +1457,7 @@
         "shuffle": "BARAJA CADA {{s}} S",
         "thief_one": "ROBA {{count}} FICHA {{d}} S CADA {{s}} S",
         "thief_other": "ROBA {{count}} FICHAS {{d}} S CADA {{s}} S",
-        "fog": "NO VES EL LARGO DE LAS PALABRAS",
+        "fog": "NO VES CUÁNTAS LETRAS TIENEN LAS PALABRAS",
         "heal": "FALLOS Y REPETIDAS LE CURAN {{p}} %"
       }
     },
@@ -1534,8 +1534,8 @@
           "p2": "ROBA 1 FICHA CADA 10 S"
         },
         "fog": {
-          "p1": "ESCONDE EL LARGO DE LA ÚLTIMA COLUMNA",
-          "p2": "ESCONDE EL LARGO DE LAS 2 ÚLTIMAS COLUMNAS"
+          "p1": "EN LA ÚLTIMA COLUMNA DE PALABRAS NO SE VE CUÁNTAS LETRAS TIENE CADA UNA",
+          "p2": "EN LAS 2 ÚLTIMAS COLUMNAS DE PALABRAS NO SE VE CUÁNTAS LETRAS TIENE CADA UNA"
         },
         "echo": {
           "p1": "CADA FALLO SUBE EL OBJETIVO 0,5 %",

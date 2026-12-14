@@ -613,9 +613,11 @@ export default function useBabelFloor({
         [...before].sort().join("") === [...w.word].sort().join("");
       if (rhymes) s += effects.rhymeSeconds;
       if (anagram) s += effects.anagramSeconds;
-      // Cazador: the floor's longest word (once)
+      // Cazador: the floor's longest word (once; its points below)
+      let hunted = false;
       if (effects.hunterSeconds && w.word.length === longestLen && !huntedRef.current) {
         huntedRef.current = true;
+        hunted = true;
         s += effects.hunterSeconds;
         if (effects.hunterCoins) {
           goldenCoins += effects.hunterCoins;
@@ -693,6 +695,10 @@ export default function useBabelFloor({
       if (!cold && nth < effects.openingWords) times("opening", effects.openingMultiplier);
       if (!cold && rhymes) times("rhyme", effects.rhymeMultiplier);
       if (!cold && anagram) times("anagram", effects.anagramMultiplier);
+      if (!cold && hunted && effects.hunterPoints) {
+        extraBy.hunter = (extraBy.hunter ?? 0) + effects.hunterPoints;
+        p += effects.hunterPoints;
+      }
       // Diana: a shining word also counts double
       if (!cold && run.targetWords?.includes(w.word)) times("target", 2);
       if (effects.comboCap) {

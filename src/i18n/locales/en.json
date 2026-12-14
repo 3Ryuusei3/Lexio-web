@@ -652,7 +652,7 @@
       },
       "fog": {
         "name": "THE FOG",
-        "desc": "HIDES HOW LONG WORDS ARE"
+        "desc": "YOU CAN'T SEE HOW MANY LETTERS THE WORDS HAVE"
       },
       "echo": {
         "name": "THE ECHO",
@@ -1046,13 +1046,13 @@
       },
       "rhyme": {
         "name": "RHYME",
-        "desc": "A WORD ENDING LIKE THE ONE BEFORE (LAST TWO LETTERS) IS WORTH DOUBLE",
-        "descUp": "A WORD ENDING LIKE THE ONE BEFORE (LAST TWO LETTERS) IS WORTH DOUBLE AND GIVES +2 S"
+        "desc": "A WORD ENDING LIKE THE ONE BEFORE (LAST TWO LETTERS) IS WORTH TRIPLE AND GIVES +2 S",
+        "descUp": "A WORD ENDING LIKE THE ONE BEFORE (LAST TWO LETTERS) IS WORTH ×4 AND GIVES +3 S"
       },
       "hunter": {
         "name": "HUNTER",
-        "desc": "FINDING THE FLOOR'S LONGEST WORD GIVES +10 S AND 3 COINS",
-        "descUp": "FINDING THE FLOOR'S LONGEST WORD GIVES +15 S AND 5 COINS"
+        "desc": "FINDING THE FLOOR'S LONGEST WORD GIVES +50 POINTS, +10 S AND 3 COINS",
+        "descUp": "FINDING THE FLOOR'S LONGEST WORD GIVES +80 POINTS, +15 S AND 5 COINS"
       },
       "anagram": {
         "name": "ANAGRAMMER",
@@ -1472,7 +1472,7 @@
         "shuffle": "SHUFFLES EVERY {{s}} S",
         "thief_one": "STEALS {{count}} TILE {{d}} S EVERY {{s}} S",
         "thief_other": "STEALS {{count}} TILES {{d}} S EVERY {{s}} S",
-        "fog": "WORD LENGTHS HIDDEN",
+        "fog": "YOU CAN'T SEE HOW MANY LETTERS THE WORDS HAVE",
         "heal": "MISSES AND REPEATS HEAL IT {{p}} %"
       }
     },
@@ -1549,8 +1549,8 @@
           "p2": "STEALS 1 TILE EVERY 10 S"
         },
         "fog": {
-          "p1": "HIDES THE LAST COLUMN'S LENGTHS",
-          "p2": "HIDES THE LAST 2 COLUMNS' LENGTHS"
+          "p1": "IN THE LAST COLUMN OF WORDS YOU CAN'T SEE HOW MANY LETTERS EACH ONE HAS",
+          "p2": "IN THE LAST 2 COLUMNS OF WORDS YOU CAN'T SEE HOW MANY LETTERS EACH ONE HAS"
         },
         "echo": {
           "p1": "EACH MISS RAISES THE GOAL 0.5 %",

@@ -152,6 +152,8 @@ export interface BabelEffects {
   hunterSeconds: number;
   /** …and these coins */
   hunterCoins: number;
+  /** Cazador: points on top for the floor's longest word */
+  hunterPoints: number;
   /** Anagramista: a word with the same letters as the one before × this */
   anagramMultiplier: number;
   /** …and these seconds (mejorada) */
@@ -288,6 +290,7 @@ export const BASE_EFFECTS: BabelEffects = {
   rhymeSeconds: 0,
   hunterSeconds: 0,
   hunterCoins: 0,
+  hunterPoints: 0,
   anagramMultiplier: 1,
   anagramSeconds: 0,
   targetWords: 0,
@@ -383,7 +386,7 @@ export const listedCards = <T extends { id: string }>(cards: T[]): T[] =>
   cards.filter((c) => !isBonusCard(c.id) && !isRelic(c.id));
 
 /** Relics: after an elite floor won, 1 of 3 (instead of the old bonuses).
- *  Each acts when picked; only the crown stays in the hand */
+ *  Each acts when picked; the crowns stay in the hand, and Bendición too (crossed out once used) */
 export const RELIC_IDS = [
   "relicCrown",
   "relicForge",
@@ -743,12 +746,12 @@ export const CARDS: CardDefinition[] = [
     rarity: "rare",
     upgradable: true,
     scalable: true,
-    // Rima: a word ending like the one before (last 2 letters) ×2
-    // (mejorada: and +2 s)
+    // Rima: a word ending like the one before (last 2 letters) ×3 and
+    // +2 s (mejorada: ×4 and +3 s)
     apply: (e, up, k) => ({
       ...e,
-      rhymeMultiplier: Math.max(e.rhymeMultiplier, 1 + k),
-      rhymeSeconds: e.rhymeSeconds + (up ? 2 : 0),
+      rhymeMultiplier: Math.max(e.rhymeMultiplier, 1 + (up ? 3 : 2) * k),
+      rhymeSeconds: e.rhymeSeconds + (up ? 3 : 2),
     }),
   },
   {
@@ -757,11 +760,13 @@ export const CARDS: CardDefinition[] = [
     rarity: "rare",
     upgradable: true,
     scalable: true,
-    // Cazador: the floor's longest word, +10 s and 3 coins (mejorada 15/5)
+    // Cazador: the floor's longest word, +50 points, +10 s and 3 coins
+    // (mejorada 80 / 15 / 5)
     apply: (e, up, k) => ({
       ...e,
       hunterSeconds: e.hunterSeconds + (up ? 15 : 10) * k,
       hunterCoins: e.hunterCoins + (up ? 5 : 3) * k,
+      hunterPoints: e.hunterPoints + (up ? 80 : 50) * k,
     }),
   },
   {

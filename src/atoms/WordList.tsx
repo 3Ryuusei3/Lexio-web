@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import Word from "../types/Word";
 import hitSound from "../assets/sounds/hit.mp3";
@@ -100,13 +100,41 @@ export default function WordList({
   }, [words]);
   // Layout (phones and narrow windows): no names on the rows
   const isMobile = useMobileLayout();
-  // Always 3 equal columns (phone and desktop): the board never reflows
-  // while words are found
-  const columns = WORDLIST_COLUMNS;
+  // 3 equal columns; the phone game (body.kb-reserve) uses 2 when its tiles
+  // come out bigger that way. Decided by the list's size and its words
+  // only, never by what is found: the board never reflows while playing.
+  // (Not with a BABEL fog by columns: those count on 3.)
+  const listRef = useRef<HTMLUListElement | null>(null);
+  const wordsKey = words.map((w) => w.word).join(",");
+  const fogByColumns = Array.isArray(fogColumns) ? fogColumns.length > 0 : fogColumns > 0;
+  const [columns, setColumns] = useState(WORDLIST_COLUMNS);
+  useLayoutEffect(() => {
+    const el = listRef.current;
+    if (!isMobile || fogByColumns || !el) {
+      setColumns(WORDLIST_COLUMNS);
+      return;
+    }
+    const pick = () => {
+      if (!document.body.classList.contains("kb-reserve")) {
+        setColumns(WORDLIST_COLUMNS);
+        return;
+      }
+      const { width, height } = el.getBoundingClientRect();
+      if (!width || !height) return;
+      setColumns(phoneColumns(words, width, height));
+    };
+    pick();
+    const ro = new ResizeObserver(pick);
+    ro.observe(el);
+    return () => ro.disconnect();
+    // (the words' text is all that matters, not what is found)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isMobile, fogByColumns, wordsKey]);
   const showNames = players === "multi" && !isMobile;
 
   return (
     <ul
+      ref={listRef}
       className={`wordlist ${showNames ? "wordlist--names" : ""}`}
       style={
         {
@@ -213,6 +241,24 @@ export default function WordList({
 }
 
 /** Sum, over the columns, of each column's longest word (column-major). */
+/** The phone board's tile (px) with this many columns, as its CSS works
+ *  it out (index.scss, `.mobile body.kb-reserve .letter`: --tile) */
+const phoneTile = (words: Word[], columns: number, width: number, height: number) => {
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  const rows = Math.max(1, Math.ceil(words.length / columns));
+  return Math.min(
+    1.875 * rem,
+    (width - (columns - 1) * 0.5 * rem - columns * 2) / columnLetters(words, columns),
+    Math.max(0.6875 * rem, height / rows),
+  );
+};
+
+/** Phones: 2 columns when the words fit with bigger tiles, else 3 */
+const phoneColumns = (words: Word[], width: number, height: number) =>
+  words.length > 1 && phoneTile(words, 2, width, height) > phoneTile(words, 3, width, height) + 1
+    ? 2
+    : WORDLIST_COLUMNS;
+
 function columnLetters(words: Word[], columns: number): number {
   const rows = Math.max(1, Math.ceil(words.length / columns));
   let sum = 0;

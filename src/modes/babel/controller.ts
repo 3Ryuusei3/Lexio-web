@@ -502,7 +502,8 @@ const applyRelic = (id: string) => {
       run.patch({ amuletPending: true });
       return;
     case "relicBless":
-      run.patch({ blessPending: true });
+      // It stays in the hand while it waits, crossed out once used
+      run.patch({ blessPending: true, cards: keepInstant(run.cards, id, 1, run.floor) });
       return;
   }
 };
@@ -1073,13 +1074,19 @@ export const chooseCard = (cardId: string) => {
     return;
   }
   addCard(cardId);
-  // Bendición: this one comes improved (if it can be; else the next)
+  // Bendición: this one comes improved (if it can be; else the next),
+  // with the hammer's window (what it turned into, animated) on every screen
   const blessed = useBabelStore.getState();
   if (blessed.blessPending && card.upgradable) {
     blessed.patch({
       blessPending: false,
-      cards: blessed.cards.map((c): OwnedCard => (c.id === cardId ? { ...c, upgraded: true } : c)),
+      cards: spendInstant(
+        blessed.cards.map((c): OwnedCard => (c.id === cardId ? { ...c, upgraded: true } : c)),
+        "relicBless",
+      ),
+      reveal: { n: (blessed.reveal?.n ?? 0) + 1, kind: "upgrade", card: cardId, relic: true },
     });
+    upgradedNow(cardId);
   }
   useBabelStore.getState().patch({ lastPicked: [...run.lastPicked, cardId] });
   const after = useBabelStore.getState();
