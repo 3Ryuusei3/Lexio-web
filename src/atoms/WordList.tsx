@@ -101,8 +101,11 @@ export default function WordList({
   // Layout (phones and narrow windows): no names on the rows
   const isMobile = useMobileLayout();
   // 3 equal columns; the phone game (body.kb-reserve) uses 2 when its tiles
-  // come out bigger that way. Decided by the list's size and its words
-  // only, never by what is found: the board never reflows while playing.
+  // come out bigger that way, and gives each column the width its longest
+  // word needs (the first, with the short words, narrower; the last one
+  // wider), so the tiles are as big as the list's width allows. Decided by
+  // the list's size and its words only, never by what is found: the board
+  // never reflows while playing.
   // (Not with a BABEL fog by columns: those count on 3.)
   const listRef = useRef<HTMLUListElement | null>(null);
   const wordsKey = words.map((w) => w.word).join(",");
@@ -142,10 +145,12 @@ export default function WordList({
           "--wordlist-columns": columns,
           // Same tile size for every word: based on the longest one
           "--letters": Math.max(1, ...words.map((w) => w.word.length)),
-          // Phones: equal columns, the tiles sized so the longest word of
-          // any column fits in one
+          // Phones: each column as wide as its longest word asks for, the
+          // tiles sized so the columns' longest words fit side by side
           "--sum-letters": columnLetters(words, columns),
-          "--col-letters": widestColumn(words),
+          "--wordlist-template": columnLengths(words, columns)
+            .map((n) => `minmax(0, ${n}fr)`)
+            .join(" "),
         } as React.CSSProperties
       }
     >
@@ -251,10 +256,14 @@ const phoneTile = (words: Word[], columns: number, width: number, height: number
   const rows = Math.max(1, Math.ceil(words.length / columns));
   return Math.min(
     1.875 * rem,
-    ((width - (columns - 1) * 0.5 * rem) / columns - 2) / widestColumn(words),
+    (width - (columns - 1) * 0.5 * rem) / columnLetters(words, columns) - ROW_EDGE_PX,
     height / rows,
   );
 };
+
+/** Each row keeps 2 px on its left; shared by a column's tiles (4 or more:
+ *  the shortest word), at most this much per tile */
+const ROW_EDGE_PX = 0.5;
 
 /** Phones: 2 columns when the words fit with bigger tiles, else 3 */
 const phoneColumns = (words: Word[], width: number, height: number) =>
@@ -262,17 +271,18 @@ const phoneColumns = (words: Word[], width: number, height: number) =>
     ? 2
     : WORDLIST_COLUMNS;
 
-/** Letters of the longest word (equal columns: it must fit in any) */
-function widestColumn(words: Word[]): number {
-  return Math.max(1, ...words.map((w) => w.word.length));
+/** Letters of each column's longest word (column-major; an empty column
+ *  counts as the one before it) */
+function columnLengths(words: Word[], columns: number): number[] {
+  const rows = Math.max(1, Math.ceil(words.length / columns));
+  const out: number[] = [];
+  for (let c = 0; c < columns; c++) {
+    const col = words.slice(c * rows, (c + 1) * rows);
+    out.push(col.length ? Math.max(...col.map((w) => w.word.length)) : (out[c - 1] ?? 1));
+  }
+  return out;
 }
 
 function columnLetters(words: Word[], columns: number): number {
-  const rows = Math.max(1, Math.ceil(words.length / columns));
-  let sum = 0;
-  for (let c = 0; c < columns; c++) {
-    const col = words.slice(c * rows, (c + 1) * rows);
-    if (col.length) sum += Math.max(...col.map((w) => w.word.length));
-  }
-  return Math.max(1, sum);
+  return Math.max(1, columnLengths(words, columns).reduce((a, b) => a + b, 0));
 }

@@ -7754,18 +7754,22 @@ html:not(.mobile) .round-timer__warning {
   font-size: 0.875rem;
 }
 
-// Phone board: bigger letters for the words to find. Each column is as wide
-// as its longest word (fixed, so nothing moves while playing) and the tiles
-// share the list's whole width; rows tight.
+// Phone board: bigger letters for the words to find. The columns share the
+// list's whole width in proportion to their longest word (the first one,
+// with the short words, narrower; fixed, so nothing moves while playing),
+// so the tiles are as big as the width allows; rows tight.
 .mobile body.kb-reserve {
   .game__container:has(.game__header) {
     padding-inline: 0.375rem;
   }
-  // Equal columns over the whole width: each row as wide as its column,
-  // its word on the right and the room left of it in the row (a found
-  // row fills it)
+  // Columns over the whole width (WordList gives each its share): each row
+  // as wide as its column, its word on the right and the room left of it
+  // in the row (a found row fills it)
   .wordlist {
-    grid-template-columns: repeat(var(--wordlist-columns), minmax(0, 1fr));
+    grid-template-columns: var(
+      --wordlist-template,
+      repeat(var(--wordlist-columns), minmax(0, 1fr))
+    );
     justify-content: stretch;
     column-gap: 0.5rem;
     row-gap: 0;
@@ -7828,8 +7832,7 @@ html:not(.mobile) .round-timer__warning {
   .letter {
     --tile: min(
       1.875rem,
-      ((100cqw - (var(--wordlist-columns, 3) - 1) * 0.5rem) / var(--wordlist-columns, 3) - 2px) /
-        var(--col-letters, 6),
+      (100cqw - (var(--wordlist-columns, 3) - 1) * 0.5rem) / var(--sum-letters, 18) - 0.5px,
       max(0.6875rem, 100cqh / var(--wordlist-rows, 8))
     );
   }
@@ -8273,8 +8276,8 @@ html:not(.mobile) .game__container--home {
     margin-bottom: 0;
   }
   // Every row fits (rows are exactly a tile high, see the board above); no
-  // minimum, the list never scrolls. Across: equal columns, the longest
-  // word fits in one with the row's 2 px on the left
+  // minimum, the list never scrolls. Across: the columns' longest words
+  // side by side (0,5 px less a tile: the row's 2 px on the left)
   .wordlist {
     overflow: hidden;
   }
@@ -8285,8 +8288,7 @@ html:not(.mobile) .game__container--home {
   .letter {
     --tile: min(
       1.875rem,
-      ((100cqw - (var(--wordlist-columns, 3) - 1) * 0.5rem) / var(--wordlist-columns, 3) - 2px) /
-        var(--col-letters, 6),
+      (100cqw - (var(--wordlist-columns, 3) - 1) * 0.5rem) / var(--sum-letters, 18) - 0.5px,
       100cqh / var(--wordlist-rows, 8)
     );
   }
