@@ -48,6 +48,18 @@ import Difficulty from "../types/Difficulty";
 import { getMode, useActiveMode } from "../modes";
 import type { GameModeId } from "../modes/types";
 import { startBabelRun } from "../modes/babel/controller";
+import {
+  SavedGameEndModal,
+  SavedGamePanel,
+  useResumeSavedGame,
+} from "../atoms/SavedGame";
+import {
+  ensureSavedGames,
+  getSavedGame,
+  isPausableMode,
+  refreshSavedGames,
+  useSavedGame,
+} from "../utils/savedGame";
 import { isValidPlayerName } from "../utils";
 import ModePicker, { MODE_SYMBOL, ModeHeader } from "../atoms/ModePicker";
 import ClassicModeModal, { ClassicModeInfo } from "../atoms/ClassicModeModal";
@@ -288,6 +300,14 @@ export default function GameStart() {
   }, [hasValidName, homeStep, setNameModalOpen]);
 
   const [groupModalOpen, setGroupModalOpen] = useState(false);
+  // The games put aside (the database's): read on the home and again when
+  // the player signs in or out
+  useEffect(() => {
+    if (authStatus !== "loading") void refreshSavedGames();
+  }, [authStatus]);
+  // ABANDONAR PARTIDA (the menu's saved game): how, asked in a window
+  const [savedEndOpen, setSavedEndOpen] = useState(false);
+  const { busy: resumeBusy, resume: resumeSaved } = useResumeSavedGame();
 
   /** groupName: the one just typed in its window (rooms without a main
    *  screen ask for it every time, the last one written) */
@@ -295,6 +315,13 @@ export default function GameStart() {
     if (!hasValidName) {
       setNameModalOpen(true);
       return;
+    }
+
+    // A mode with a game saved: no new one (its menu shows that game; this
+    // only happens before the saved games were read)
+    if (players === "single") {
+      await ensureSavedGames();
+      if (getSavedGame(gameMode)) return;
     }
 
     if (players === "single" && gameMode === "babel") {
@@ -552,7 +579,11 @@ export default function GameStart() {
       return;
     }
     handleModeChange("single");
-    handleGameModeChange(next);
+    // INFINITO's tile with only a CLÁSICO game saved: straight to CLÁSICO
+    // (its tile says ¿CONTINUAR? for it too)
+    handleGameModeChange(
+      next === "arcade" && !getSavedGame("arcade") && getSavedGame("infinite") ? "infinite" : next,
+    );
     openMenu();
   };
   // Joining from the mode picker: "atrás" goes back there (from a mode's
@@ -592,6 +623,10 @@ export default function GameStart() {
   // Desktop, INFINITO's menu: the CLÁSICO tab (what it is, and the way to it)
   const [classicTabOn, setClassicTabOn] = useState(false);
   const classicTab = classicTabOn && !isMobileUa && gameMode === "arcade" && !joinMode;
+  // SOLO in a mode with a game saved: that game instead of a new one
+  const savedHere = useSavedGame(
+    players === "single" && !joinMode && !classicTab && isPausableMode(gameMode) ? gameMode : null,
+  );
   useEffect(() => {
     setClassicTabOn(false);
   }, [gameMode, homeStep]);
@@ -676,6 +711,23 @@ export default function GameStart() {
     setGameMode("infinite");
     setMenuTab("play");
   };
+  // The start button's colour: the mode's, or (INFINITO) the difficulty's
+  const startColor = (difficulty: Difficulty) =>
+    isDailyChallengeSelected
+      ? "btn--daily"
+      : gameMode === "babel"
+        ? "btn--babel"
+        : gameMode === "infinite"
+          ? "btn--classic"
+          : gameMode === "fiesta"
+            ? "btn--lose"
+            : difficulty === "kids"
+              ? "btn--kids"
+              : difficulty === "easy"
+                ? "btn--win"
+                : difficulty === "hard"
+                  ? "btn--lose"
+                  : "";
   const startButton = classicTab ? (
     <button className="btn btn--classic" onClick={playClassic}>
       {t("arcade.classicPlay")}
@@ -684,6 +736,23 @@ export default function GameStart() {
     <button className="btn btn--lose" onClick={() => setFiestaStep(2)}>
       {t("fiesta.home.next")}
     </button>
+  ) : savedHere ? (
+    // A game of this mode saved: drop it (asked how first) or go on with it,
+    // each the whole width, CONTINUAR at the bottom (where the main button
+    // always is), the colour of a new game's button
+    <>
+      <button className="btn btn--lose" onClick={() => setSavedEndOpen(true)}>
+        {t("savedGame.end")}
+      </button>
+      <button
+        // (the mode's colour: INFINITO yellow, whatever its difficulty)
+        className={`btn ${savedHere.gameMode === "arcade" ? "" : startColor(savedHere.gameDifficulty)}`}
+        disabled={resumeBusy}
+        onClick={() => void resumeSaved(savedHere.gameMode)}
+      >
+        {t("savedGame.resumeGame")}
+      </button>
+    </>
   ) : joinMode ? (
     // (in FIESTA's menu: its colour, like "crear sala")
     <button
@@ -695,23 +764,7 @@ export default function GameStart() {
     </button>
   ) : (
     <button
-      className={`btn ${
-        isDailyChallengeSelected
-          ? "btn--daily"
-          : gameMode === "babel"
-            ? "btn--babel"
-            : gameMode === "infinite"
-              ? "btn--classic"
-              : gameMode === "fiesta"
-                ? "btn--lose"
-                : gameDifficulty === "kids"
-                  ? "btn--kids"
-                  : gameDifficulty === "easy"
-                    ? "btn--win"
-                    : gameDifficulty === "hard"
-                      ? "btn--lose"
-                      : ""
-      }`}
+      className={`btn ${startColor(gameDifficulty)}`}
       onClick={() =>
         // (FIESTA from a phone: a word first, see FiestaPhoneHostModal)
         isMobileUa && ROOM_ONLY.includes(gameMode)
@@ -991,7 +1044,9 @@ export default function GameStart() {
                         className={`mode-panel ${panelMode === "single" ? "is-active" : ""}`}
                         aria-hidden={panelMode !== "single"}
                       >
-                        {isDailyChallengeSelected ? (
+                        {savedHere ? (
+                          <SavedGamePanel saved={savedHere} />
+                        ) : isDailyChallengeSelected ? (
                           <DailyChallengeInfo challenge={dailyChallenge} />
                         ) : (
                           <DifficultySelector
@@ -1002,10 +1057,12 @@ export default function GameStart() {
                         {/* The words' language (the same as in "MI USUARIO"; no
                             daily challenge in English) */}
                         {/* Who it's saved as (accounts with clans), beside it */}
-                        <PlayAsPicker
-                          aside={!isDailyChallengeSelected && soloLanguagePicker(false)}
-                          alone={!isDailyChallengeSelected && soloLanguagePicker(true)}
-                        />
+                        {!savedHere && (
+                          <PlayAsPicker
+                            aside={!isDailyChallengeSelected && soloLanguagePicker(false)}
+                            alone={!isDailyChallengeSelected && soloLanguagePicker(true)}
+                          />
+                        )}
                       </div>
                       <div
                         className={`mode-panel ${panelMode === "multi" ? "is-active" : ""}`}
@@ -1134,7 +1191,8 @@ export default function GameStart() {
                     </div>
                     {/* What the selected mode is, right above "empezar" */}
                     {/* Alone or creating a room: the same text */}
-                    {!joinMode && !classicTab && !(fiestaTwoSteps && fiestaStep === 2) && (
+                    {/* (not with a game saved: its box says enough) */}
+                    {!joinMode && !classicTab && !savedHere && !(fiestaTwoSteps && fiestaStep === 2) && (
                       <p className={`mode-explain mode-explain--${gameMode}`}>
                         {/* The mode's name first, in its colour */}
                         <b className="mode-explain__mode">
@@ -1158,7 +1216,8 @@ export default function GameStart() {
                 <div className="h-section gap-xs f-jc-c secondary-actions">
                   {/* (not on CLÁSICO's tab: they are INFINITO's) */}
                   {!isMobileUa && !classicTab && joinButton}
-                  {!classicTab && howToButton}
+                  {/* (not with a game saved: fewer things around it) */}
+                  {!classicTab && !savedHere && howToButton}
                   {classicButton}
                   {/* Phones: the (long) "cómo jugar a…" alone in its row */}
                   {/* (the welcome: both in one line) */}
@@ -1171,7 +1230,7 @@ export default function GameStart() {
               </>
             )}
             {!isMobileUa && !onModes && (
-              <div className="start-actions">{startButton}</div>
+              <div className={`start-actions ${savedHere ? "start-actions--stack" : ""}`}>{startButton}</div>
             )}
           </div>
           {welcomeSplit && (
@@ -1247,9 +1306,14 @@ export default function GameStart() {
       </div>
       {/* Mobile: outside the panel, stuck to the bottom of the screen */}
       {isMobileUa && !onModes && (
-        <div className="screen-actions">{startButton}</div>
+        <div className={`screen-actions ${savedHere ? "screen-actions--stack" : ""}`}>{startButton}</div>
       )}
       <InstallModal isOpen={installOpen} setOpen={setInstallOpen} />
+      <SavedGameEndModal
+        mode={savedHere?.gameMode ?? null}
+        open={savedEndOpen}
+        onClose={() => setSavedEndOpen(false)}
+      />
       <FiestaPhoneHostModal
         open={phoneHostWarn}
         onClose={() => setPhoneHostWarn(false)}

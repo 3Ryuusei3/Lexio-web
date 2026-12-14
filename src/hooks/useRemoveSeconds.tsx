@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import useGameStore from '../store/useGameStore';
 import { useActiveMode } from '../modes';
+import { getResumedLobby, noteLobbySecondsRemoved } from '../utils/savedGame';
 
 const useRemoveSeconds = () => {
   const {
@@ -12,15 +13,19 @@ const useRemoveSeconds = () => {
     setNumberOfRounds,
   } = useGameStore();
   const mode = useActiveMode();
-  const [secondsRemoved, setSecondsRemoved] = useState(0);
+  // A lobby back from a saved game: its round was already counted
+  const [resumed] = useState(getResumedLobby);
+  const [secondsRemoved, setSecondsRemoved] = useState(resumed?.secondsRemoved ?? 0);
 
   const isPerfect = lastLevelWords.every((word) => word.guessed);
 
   useEffect(() => {
+    if (resumed) return;
     setNumberOfRounds((prev) => prev + 1);
 
     // Modes that don't carry the time over (daily challenge)
     if (!mode.secondsAfterRound) {
+       noteLobbySecondsRemoved(0);
        return;
     }
 
@@ -31,6 +36,7 @@ const useRemoveSeconds = () => {
     const delta = mode.secondsAfterRound({ levelsToAdvance, isPerfect, gameTime });
     if (delta !== 0) setGameTime((prev) => prev + delta);
     setSecondsRemoved(delta < 0 ? -delta : 0);
+    noteLobbySecondsRemoved(delta < 0 ? -delta : 0);
     // Once per lobby
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

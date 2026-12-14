@@ -943,6 +943,21 @@ main {
     padding-block: 1rem;
   }
 }
+// Two buttons (a saved game: ABANDONAR PARTIDA · CONTINUAR PARTIDA): on
+// desktop one row, equal parts, together the whole width (on phones, the
+// bottom bar puts one over the other)
+.start-actions--stack {
+  display: flex;
+  gap: 0.75rem;
+
+  .btn {
+    flex: 1 1 0;
+    min-width: 0;
+    width: auto;
+    max-width: none;
+    margin: 0;
+  }
+}
 
 // Start screen (desktop and mobile): difficulty as a 2x2 grid of big equal
 // buttons; the unselected ones are dimmed so the choice is obvious
@@ -3109,6 +3124,154 @@ main {
     grid-column: span 2;
   }
 }
+// A mode's menu, SOLO, with a game of that mode saved (SavedGamePanel):
+// one box with the game in four small boxes, 2×2 (difficulty in a tag of
+// its colour, level / floor, points, when it was saved); the menu's buttons
+// below are ABANDONAR and CONTINUAR
+.saved-panel {
+  // The mode's colour (its title and border): INFINITO yellow, CLÁSICO
+  // brown, BABEL orange
+  --saved: var(--clr-accent-primary);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  background: var(--clr-dark);
+  // (its border the colour of its title, as BABEL's panels)
+  border: var(--ink-w-lg) solid var(--saved);
+  border-radius: 1.25rem;
+  box-shadow: 0 var(--ink-drop) 0 var(--clr-ink);
+  position: relative;
+  // (room above for its title's pill, which sits on the top border)
+  margin-top: 0.875rem;
+  padding-top: 1.5rem;
+  text-transform: uppercase;
+
+  // PARTIDA GUARDADA: a pill centred on the top border
+  &__title {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    padding: 0.25rem 0.875rem;
+    font-size: 0.8125rem;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    color: var(--clr-ink);
+    background: var(--saved);
+    border: var(--ink-w) solid var(--clr-ink);
+    border-radius: 999px;
+    box-shadow: 0 0.1875rem 0 var(--clr-ink);
+  }
+  &__figures {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin: 0;
+
+    // Every box the same: its label on top, its value in a row of the
+    // same height (the difficulty's tag is shorter than the numbers)
+    > div {
+      display: grid;
+      grid-template-rows: auto 2.5rem;
+      justify-items: center;
+      align-items: center;
+      gap: 0.25rem;
+      min-width: 0;
+      padding: 0.5rem;
+      // (as BABEL's next floor's boxes: ink border)
+      background: var(--clr-bg-primary-dim);
+      border: 0.125rem solid var(--clr-ink);
+      border-radius: 0.75rem;
+    }
+    dt {
+      font-size: 0.75rem;
+      letter-spacing: 0.04em;
+      color: var(--clr-text-terciary);
+    }
+    dd {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      min-width: 0;
+      margin: 0;
+      font-size: 2rem;
+      line-height: 1;
+      white-space: nowrap;
+    }
+  }
+  // The difficulty in a box of its colour (its button's)
+  &__figures &__difficulty {
+    height: auto;
+    padding: 0.25rem 0.75rem;
+    font-size: 1.25rem;
+    color: var(--clr-ink);
+    background: var(--clr-accent-primary);
+    border: var(--ink-w) solid var(--clr-ink);
+    border-radius: 0.75rem;
+    box-shadow: 0 0.1875rem 0 var(--clr-ink);
+  }
+  &__figures &__difficulty--kids {
+    background: var(--clr-still);
+  }
+  &__figures &__difficulty--easy {
+    background: var(--clr-win);
+  }
+  &__figures &__difficulty--hard {
+    background: var(--clr-lose);
+  }
+  &__level {
+    color: var(--clr-accent-primary);
+  }
+  &__points {
+    color: var(--clr-win);
+  }
+  &__figures &__ago {
+    font-size: 1.25rem;
+  }
+  &__note {
+    margin: 0;
+    font-size: 0.6875rem;
+    text-align: center;
+    color: var(--clr-text-terciary);
+  }
+}
+.saved-panel--infinite {
+  --saved: var(--clr-classic);
+}
+.saved-panel--babel {
+  --saved: var(--clr-babel);
+}
+.mobile .saved-panel {
+  padding: 1.375rem 1rem 0.875rem;
+
+  &__figures > div {
+    grid-template-rows: auto 2.25rem;
+  }
+  &__figures dd {
+    font-size: 1.625rem;
+  }
+}
+.mobile .saved-panel__figures .saved-panel__difficulty,
+.mobile .saved-panel__figures .saved-panel__ago {
+  font-size: 1.125rem;
+}
+// Phones, a saved game: its two buttons one over the other in the bottom
+// bar (each the whole width), and room for both at the page's end
+.mobile .screen-actions--stack {
+  flex-direction: column;
+  align-items: stretch;
+
+  .btn {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+}
+.mobile main:has(.screen-actions--stack) {
+  padding-bottom: calc(9.5rem + env(safe-area-inset-bottom, 0px));
+}
+
 .mode-tile.user-tile {
   --mode: var(--clr-win);
   flex-direction: row;
@@ -8991,6 +9154,10 @@ html:not(.mobile) .daily-info-panel {
     &--daily {
       background: var(--clr-still);
     }
+    // A game of the mode saved: ¿CONTINUAR?
+    &--saved {
+      background: var(--clr-win);
+    }
   }
   &__chevron {
     display: none;
@@ -14521,4 +14688,12 @@ html .access-modal .access-modal__legal {
     border: 0.125rem solid var(--clr-ink);
     border-radius: 0.5rem;
   }
+}
+
+// Exit window: GUARDAR Y SALIR while it can't be saved yet (mid-level):
+// still its turquoise, dimmed, the same on hover
+.btn.btn--win.back-home-modal__pause-off,
+.btn.btn--win.back-home-modal__pause-off:hover {
+  background-color: var(--clr-win);
+  opacity: 0.5;
 }

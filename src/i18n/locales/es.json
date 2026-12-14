@@ -209,7 +209,15 @@
       "babelElite": "EL PISO {{floor}} ÉLITE DE BABEL EMPIEZA EN...",
       "babelBoss": "EL JEFE DE BABEL EMPIEZA EN...",
       "babelGolden": "EL PISO DORADO DE BABEL EMPIEZA EN..."
-    }
+    },
+    "pause": "GUARDAR Y SALIR",
+    "pauseHint": "SÍGUELA DESDE CUALQUIER DISPOSITIVO",
+    "exitPauseText": "GUÁRDALA PARA SEGUIR OTRO DÍA DESDE AQUÍ, RÍNDETE PARA GUARDAR TU PUNTUACIÓN EN EL RANKING, O ABANDONA SIN GUARDAR.",
+    "exitPauseNoSaveText": "GUÁRDALA PARA SEGUIR OTRO DÍA DESDE AQUÍ, O ABANDONA SIN GUARDAR.",
+    "pauseHintGuest": "SOLO EN ESTE DISPOSITIVO",
+    "pauseLaterLevel": "COMPLETA EL NIVEL PARA PODER GUARDAR",
+    "pauseLaterFloor": "COMPLETA EL PISO PARA PODER GUARDAR",
+    "pauseLaterPick": "TERMINA DE ELEGIR PARA PODER GUARDAR"
   },
   "topScores": {
     "title": "TOP PUNTUACIONES",
@@ -1920,7 +1928,8 @@
       "room": "GRUPO",
       "new": "BETA",
       "updated": "ACTUALIZADO",
-      "pending": "¡TE ESPERA!"
+      "pending": "¡TE ESPERA!",
+      "saved": "¿CONTINUAR?"
     },
     "dailyPlayed": "YA LO HAS JUGADO HOY",
     "dailyPending": "AÚN NO LO HAS JUGADO HOY",
@@ -3349,5 +3358,21 @@
       "look": "FICHA AMARILLA CON UN RAYO. PARPADEA COMO UNA LUZ QUE FALLA JUSTO ANTES DE CADA APAGÓN.",
       "when": "CON EL AVISO DEJA DE APAGARLAS."
     }
+  },
+  "savedGame": {
+    "title": "PARTIDA GUARDADA",
+    "difficulty": "DIFICULTAD",
+    "floorLabel": "PISO",
+    "surrender": "GUARDAR Y ABANDONAR",
+    "guestNote": "COMO INVITADO, SOLO PUEDES SEGUIRLA EN ESTE DISPOSITIVO",
+    "gone": "ESTA PARTIDA YA NO ESTÁ GUARDADA: SE CONTINUÓ O SE TERMINÓ EN OTRO SITIO.",
+    "error": "NO SE HA PODIDO CONECTAR. INTÉNTALO DE NUEVO.",
+    "taken": "YA TIENES OTRA PARTIDA GUARDADA DE ESTE MODO (DESDE OTRO DISPOSITIVO). ESTA NO SE PUEDE GUARDAR.",
+    "saveError": "NO SE HA PODIDO GUARDAR LA PARTIDA. INTÉNTALO DE NUEVO.",
+    "endTitle": "¿ABANDONAR LA PARTIDA?",
+    "endText": "YA NO PODRÁS SEGUIRLA",
+    "savedLabel": "GUARDADA",
+    "end": "ABANDONAR",
+    "resumeGame": "CONTINUAR"
   }
 }

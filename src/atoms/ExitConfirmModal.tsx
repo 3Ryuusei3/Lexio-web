@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -5,6 +6,9 @@ import { useTranslation } from "react-i18next";
 import useGameStore from "../store/useGameStore";
 import { isInRoom, leaveToHome } from "../utils/leaveToHome";
 import { canSurrender, surrender } from "../utils/surrender";
+import { canPauseGame, canPauseLater, pauseGame } from "../utils/savedGame";
+import { showToast } from "./Toast";
+import useAuthStore from "../store/useAuthStore";
 import closeIcon from "../assets/close.svg";
 import GameSound from "./GameSound";
 import useMobileLayout from "../hooks/useMobileLayout";
@@ -19,6 +23,9 @@ export default function ExitConfirmModal() {
   const { exitConfirmOpen, setExitConfirmOpen, role, roomCode, mode } =
     useGameStore();
   const isMobile = useMobileLayout();
+  // Saving goes to the database: one tap at a time
+  const [pausing, setPausing] = useState(false);
+  const isAccount = useAuthStore((s) => s.status) === "account";
 
   if (!exitConfirmOpen) return null;
 
@@ -27,13 +34,29 @@ export default function ExitConfirmModal() {
 
   // Solo game in progress: give up (saved) or quit (not saved)
   const withSave = !inRoom && canSurrender();
+  // Solo, between rounds: it can also be put aside to go on later
+  const withPause = !inRoom && canPauseGame();
+  // …and when it can't yet (mid-level, mid-floor, mid-pick): shown off,
+  // saying what's missing
+  const pauseLater = !inRoom && !withPause && canPauseLater();
+  const laterHint =
+    useGameStore.getState().gameMode === "babel"
+      ? mode === "game" || mode === "loading"
+        ? t("game.pauseLaterFloor")
+        : t("game.pauseLaterPick")
+      : t("game.pauseLaterLevel");
+  const withChoices = withSave || withPause || pauseLater;
 
   const title = inRoom
     ? t("game.leaveRoomTitle")
-    : withSave
+    : withChoices
       ? t("game.exitGameTitle")
       : t("game.exitConfirmTitle");
-  const text = withSave
+  const text = withPause
+    ? withSave
+      ? t("game.exitPauseText")
+      : t("game.exitPauseNoSaveText")
+    : withSave
     ? t("game.exitGameText")
     : !inRoom
       ? t("game.exitConfirmText")
@@ -66,13 +89,43 @@ export default function ExitConfirmModal() {
           <h2 className="won">{title}</h2>
           <p className="modal__text">{text}</p>
         </div>
-        {withSave ? (
+        {withChoices ? (
           <div className="v-section gap-sm w100">
+            {withPause && (
+              <div className="h-section w100 back-home-modal__choices">
+                <button
+                  type="button"
+                  className="btn btn--win"
+                  disabled={pausing}
+                  onClick={async () => {
+                    setPausing(true);
+                    const result = await pauseGame(navigate);
+                    setPausing(false);
+                    if (result === "taken") showToast(t("savedGame.taken"), "warning", 6000);
+                    if (result === "error") showToast(t("savedGame.saveError"), "error");
+                  }}
+                >
+                  {t("game.pause")}
+                  {/* (a guest's only on this device; an account's anywhere) */}
+                  <small>{t(isAccount ? "game.pauseHint" : "game.pauseHintGuest")}</small>
+                </button>
+              </div>
+            )}
+            {pauseLater && (
+              <div className="h-section w100 back-home-modal__choices">
+                <button type="button" className="btn btn--win back-home-modal__pause-off" disabled>
+                  {t("game.pause")}
+                  <small>{laterHint}</small>
+                </button>
+              </div>
+            )}
             <div className="h-section gap-xs w100 back-home-modal__choices">
-              <button type="button" className="btn" onClick={surrender}>
-                {t("game.surrender")}
-                <small>{t("game.surrenderHint")}</small>
-              </button>
+              {withSave && (
+                <button type="button" className="btn" onClick={surrender}>
+                  {t("game.surrender")}
+                  <small>{t("game.surrenderHint")}</small>
+                </button>
+              )}
               <button
                 type="button"
                 className="btn btn--lose"

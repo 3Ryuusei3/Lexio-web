@@ -41,6 +41,7 @@ import { playSound } from "../utils/sound";
 import { noteWin, perfectJustPlayed } from "../utils/sfx";
 import { useActiveMode } from "../modes";
 import { arcadeRoundTime } from "../modes/arcade";
+import { getResumedLobby } from "../utils/savedGame";
 
 export default function GameLobby() {
   const {
@@ -79,9 +80,12 @@ export default function GameLobby() {
   const containerRef = useRef<HTMLDivElement>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isAdvancing, setIsAdvancing] = useState(false);
+  // Back from a saved game: the round was settled before (no fanfare, the
+  // next level's challenges already drawn)
+  const [resumed] = useState(() => !!getResumedLobby());
 
   useEffect(() => {
-    if (!audioRef.current) {
+    if (!audioRef.current && !resumed) {
       audioRef.current = new Audio(levelPassedSound);
       audioRef.current.volume = volume;
       // A whole board already played it, with the last word
@@ -103,7 +107,7 @@ export default function GameLobby() {
         audioRef.current.currentTime = 0;
       }
     };
-  }, [volume]);
+  }, [volume, resumed]);
 
   useEffect(() => {
     if (audioRef.current) {
@@ -121,7 +125,11 @@ export default function GameLobby() {
   const activeMode = useActiveMode();
   const isArcade = activeMode.id === "arcade";
   // (INFINITO's room players: the host's challenges come with its run)
-  useSetMechanics(gameMechanics, level, activeMode.generatesMechanics && !(isArcade && isPlayer));
+  useSetMechanics(
+    gameMechanics,
+    level,
+    activeMode.generatesMechanics && !(isArcade && isPlayer) && !resumed,
+  );
   useRandomWords(gameDifficulty);
   const secondsToRemove = useRemoveSeconds();
 

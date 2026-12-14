@@ -25,5 +25,6 @@ paths:
 - `rooms`: puntuaciones del infinito y del diario (`state = 'lost'`, `difficulty`, `language`, `level`, `score`, `rounds`, `perfects`) **y** las salas multijugador (`code`, `state`, `current_word`, `game_mode`). Rankings: `state = 'lost'`, por dificultad e idioma, ordenados por `level desc, score asc`.
 - `room_players`, `room_words`, `rounds`, `daily_challenges`, `requests`.
 - `run_scores` (modos nuevos: `mode`, `difficulty` (`kids`/`easy`/`medium`/`hard`), `level`, `score`, `won`, `duration_ms`, `details jsonb`, `players`): solo escritura por RPC `insert_run_score`; lectura con `get_run_top_scores` (piso desc, puntos desc).
+- `saved_games`: partidas en solitario guardadas para seguir más tarde (una por modo y cuenta / dispositivo; sin lectura pública: `list_saved_games` / `save_game` / `take_saved_game`, ver `infinite.md`).
 - RLS: lectura pública; escritura solo con RPC `security definer` (`set search_path = ''`).
 - `supabase/schema.sql` es un volcado antiguo (no editar).

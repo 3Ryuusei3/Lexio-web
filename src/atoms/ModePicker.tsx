@@ -4,6 +4,7 @@ import type { GameModeId } from "../modes/types";
 import useMobileLayout from "../hooks/useMobileLayout";
 import { usePlayLanguage } from "../i18n/playLanguage";
 import { MODE_TAGS, TAG_ICON } from "./modeTags";
+import { useSavedGames } from "../utils/savedGame";
 
 const stroke = {
   fill: "none",
@@ -86,6 +87,11 @@ export default function ModePicker({ onPick, dailyPlayed }: Props) {
   // Phones: the short line (everything fits on one screen, "Mi usuario"
   // included)
   const isMobile = useMobileLayout();
+  // Modes with a game saved (INFINITO's tile: also CLÁSICO's): their tag
+  // asks to go on with it
+  const saved = new Set<GameModeId>(useSavedGames().map((g) => g.gameMode));
+  const hasSaved = (m: GameModeId) =>
+    saved.has(m) || (m === "arcade" && saved.has("infinite"));
   return (
     <div className="mode-picker">
       <h2 className="mode-picker__title">{t("home.whatToPlay")}</h2>
@@ -98,7 +104,11 @@ export default function ModePicker({ onPick, dailyPlayed }: Props) {
             className={`mode-tile mode-tile--${m}`}
             onClick={() => onPick(m)}
           >
-            {NEW_MODES.includes(m) && (
+            {hasSaved(m) ? (
+              <span className="mode-tile__new mode-tile__new--saved">
+                {t("home.tags.saved")}
+              </span>
+            ) : NEW_MODES.includes(m) && (
               <span className="mode-tile__new">
                 {/* INFINITO isn't new: it was remade */}
                 {t(m === "arcade" ? "home.tags.updated" : "home.tags.new")}

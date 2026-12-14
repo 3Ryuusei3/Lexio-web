@@ -209,7 +209,15 @@
       "babelElite": "BABEL ELITE FLOOR {{floor}} STARTS IN...",
       "babelBoss": "THE BABEL BOSS STARTS IN...",
       "babelGolden": "BABEL'S GOLDEN FLOOR STARTS IN..."
-    }
+    },
+    "pause": "SAVE AND EXIT",
+    "pauseHint": "CARRY ON FROM ANY DEVICE",
+    "exitPauseText": "SAVE IT TO CARRY ON FROM HERE ANOTHER DAY, GIVE UP TO SAVE YOUR SCORE TO THE RANKING, OR QUIT WITHOUT SAVING.",
+    "exitPauseNoSaveText": "SAVE IT TO CARRY ON FROM HERE ANOTHER DAY, OR QUIT WITHOUT SAVING.",
+    "pauseHintGuest": "ON THIS DEVICE ONLY",
+    "pauseLaterLevel": "FINISH THE LEVEL TO SAVE",
+    "pauseLaterFloor": "FINISH THE FLOOR TO SAVE",
+    "pauseLaterPick": "FINISH PICKING TO SAVE"
   },
   "topScores": {
     "title": "TOP SCORES",
@@ -1935,7 +1943,8 @@
       "room": "GROUP",
       "new": "BETA",
       "updated": "UPDATED",
-      "pending": "WAITING!"
+      "pending": "WAITING!",
+      "saved": "CONTINUE?"
     },
     "dailyPlayed": "ALREADY PLAYED TODAY",
     "dailyPending": "NOT PLAYED TODAY YET",
@@ -3364,5 +3373,21 @@
       "look": "YELLOW TILE WITH A BOLT. IT FLICKERS LIKE A FAILING LIGHT JUST BEFORE EACH BLACKOUT.",
       "when": "AT THE WARNING IT STOPS."
     }
+  },
+  "savedGame": {
+    "title": "SAVED GAME",
+    "difficulty": "DIFFICULTY",
+    "floorLabel": "FLOOR",
+    "surrender": "SAVE SCORE AND QUIT",
+    "guestNote": "AS A GUEST YOU CAN ONLY CARRY ON ON THIS DEVICE",
+    "gone": "THIS GAME IS NO LONGER SAVED: IT WAS CONTINUED OR ENDED SOMEWHERE ELSE.",
+    "error": "COULDN'T CONNECT. PLEASE TRY AGAIN.",
+    "taken": "YOU ALREADY HAVE ANOTHER SAVED GAME IN THIS MODE (FROM ANOTHER DEVICE). THIS ONE CAN'T BE SAVED.",
+    "saveError": "COULDN'T SAVE THE GAME. PLEASE TRY AGAIN.",
+    "endTitle": "QUIT THE GAME?",
+    "endText": "YOU WON'T BE ABLE TO CARRY ON",
+    "savedLabel": "SAVED",
+    "end": "QUIT",
+    "resumeGame": "CONTINUE"
   }
 }
