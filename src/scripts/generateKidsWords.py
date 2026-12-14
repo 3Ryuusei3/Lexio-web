@@ -262,7 +262,7 @@ COMMON_ES = """
     trotar tucan tufo tute ubre untar urracas usurero vado vaiven vater veleta verdoso vermu viruta
     virutas viscoso vistoso voraz velcro wasabi yelmo zancada zancos zancudo zangano zarpazo zarzal
     zuecos zurron ñoqui ñoño
-    rellene reves grulla bañaba valses junco olido natas ponis leñas sollozo boyas poros
+    rellene reves grulla bañaba valses junco olido natas ponis leñas sollozo boyas poros runa
     calar retar talar avivar tachar brotar tallar ayunar trabar puntuar nutrir zarpar virar
     pujar mutar alarmar triturar piar arrimar pudrir forrar barajar boxear rimar fugar añorar
     ojear babear atizar tronar cercar salar zumbar calcar hincar aplanar rifar chutar maullar
