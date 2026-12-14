@@ -230,7 +230,8 @@
     "gameOverSign": "¡FIN DE LA PARTIDA!",
     "failedSmall": "NIVEL NO COMPLETADO",
     "failedFloorSmall": "PISO NO COMPLETADO",
-    "bossPhaseSign": "¡FASE {{n}}!"
+    "bossPhaseSign": "¡FASE {{n}}!",
+    "calmSign": "¡PRÓRROGA!"
   },
   "topScores": {
     "title": "TOP PUNTUACIONES",
@@ -893,8 +894,8 @@
       },
       "thiefPact": {
         "name": "LADRÓN",
-        "desc": "CADA 20 S UNA PALABRA ENCONTRADA SE QUEDA A OSCURAS: SUS LETRAS DESAPARECEN Y HAY QUE VOLVER A ENCONTRARLA",
-        "descHalf": "CADA 40 S UNA PALABRA ENCONTRADA SE QUEDA A OSCURAS: SUS LETRAS DESAPARECEN Y HAY QUE VOLVER A ENCONTRARLA",
+        "desc": "CADA 10 S UNA PALABRA ENCONTRADA SE QUEDA A OSCURAS: SUS LETRAS DESAPARECEN Y HAY QUE VOLVER A ENCONTRARLA",
+        "descHalf": "CADA 20 S UNA PALABRA ENCONTRADA SE QUEDA A OSCURAS: SUS LETRAS DESAPARECEN Y HAY QUE VOLVER A ENCONTRARLA",
         "perk": "RECUPERAR UNA PALABRA ROBADA DA +3 S Y +1 MONEDA"
       },
       "whirlPact": {

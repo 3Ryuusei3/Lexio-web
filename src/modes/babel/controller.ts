@@ -112,13 +112,22 @@ const prepareFloor = (floor: number, fresh = true) => {
   // Interés: a share of your coins when a new floor starts
   // Hipoteca mejorada: each coin it takes gives points on this floor
   let mortgagePoints = 0;
+  // (what the cards give or take as the floor starts: shown once the board
+  // is in, see BabelFxLayer)
+  const startFx: Omit<BabelFx, "id">[] = [];
   if (fresh && floor > 1) {
     const have = useBabelStore.getState().coins;
     const gain = interestCoins(have, e);
     // Hipoteca: some coins go every floor
     const coins = Math.max(0, have + gain - e.coinsPerFloor);
     if (coins !== have) run.patch({ coins });
+    const paid = Math.min(Math.max(0, e.coinsPerFloor), have + gain);
     mortgagePoints = Math.min(e.coinsPerFloor, have + gain) * e.mortgagePoints;
+    if (gain > 0) startFx.push({ kind: "coins", amount: gain, card: "interest", start: true });
+    if (paid > 0) startFx.push({ kind: "coins", amount: -paid, card: "mortgage", start: true });
+    if (mortgagePoints > 0) {
+      startFx.push({ kind: "points", amount: mortgagePoints, card: "mortgage", start: true });
+    }
   }
   // Paraguas: this floor without challenges (the pacts' ones stay)
   const umbrella = fresh && useBabelStore.getState().umbrellaPending;
@@ -152,6 +161,9 @@ const prepareFloor = (floor: number, fresh = true) => {
     (bonus ? BONUS_FLOOR_TIME : elite ? Math.round(time * ELITE_TIME) : time) + challengeSeconds,
   );
   game.setGameMechanics(mechanics);
+  if (fresh && challengeSeconds > 0) {
+    startFx.push({ kind: "seconds", amount: challengeSeconds, card: "vertigo", start: true });
+  }
   if (umbrella) useBabelStore.getState().patch({ umbrellaPending: false });
   useBabelStore.getState().patch({
     floor,
@@ -161,7 +173,11 @@ const prepareFloor = (floor: number, fresh = true) => {
     floorPoints: mortgagePoints,
     floorPointsBy: mortgagePoints ? { mortgage: mortgagePoints } : {},
     stolenWords: [],
-    fx: [],
+    thiefWarn: null,
+    coldWords: [],
+    combo: 0,
+    streakTimes: [],
+    fx: stampFx(startFx),
     liveCoins: 0,
     bossHeal: 0,
     floorErrors: 0,
@@ -268,23 +284,27 @@ export const recoverStolenWord = (word: string) => {
       coins: now.coins + e.recoverCoins,
     });
     pushFx([
-      ...(e.recoverSeconds ? [{ kind: "seconds" as const, amount: e.recoverSeconds, word }] : []),
-      ...(e.recoverCoins ? [{ kind: "coins" as const, amount: e.recoverCoins, word }] : []),
+      ...(e.recoverSeconds
+        ? [{ kind: "seconds" as const, amount: e.recoverSeconds, word, card: "thiefPact" }]
+        : []),
+      ...(e.recoverCoins
+        ? [{ kind: "coins" as const, amount: e.recoverCoins, word, card: "thiefPact" }]
+        : []),
     ]);
   }
 };
 
 /** Something to show flying on every screen (host / solo) */
-const FX_KEPT = 8;
+const FX_KEPT = 12;
 let fxSeq = 0;
+/** (the id says when: its first digits are Date.now()) */
+function stampFx(items: Omit<BabelFx, "id">[]): BabelFx[] {
+  return items.map((it) => ({ ...it, id: Date.now() * 100 + (fxSeq++ % 100) }));
+}
 export const pushFx = (items: Omit<BabelFx, "id">[]) => {
   if (items.length === 0) return;
   const run = useBabelStore.getState();
-  const fresh = items.map((it) => ({
-    ...it,
-    id: Date.now() * 100 + (fxSeq++ % 100),
-  }));
-  run.patch({ fx: [...run.fx, ...fresh].slice(-FX_KEPT) });
+  run.patch({ fx: [...run.fx, ...stampFx(items)].slice(-FX_KEPT) });
 };
 
 export interface FloorOutcome {
@@ -375,6 +395,10 @@ const recordFloor = (o: FloorOutcome, passed: boolean): FloorResult => {
         : 0,
     totalPoints: run.totalPoints + o.points + timeBonus,
     stolenWords: [],
+    thiefWarn: null,
+    coldWords: [],
+    combo: 0,
+    streakTimes: [],
     fx: [],
     liveCoins: 0,
     // Marea: floors passed with 20 s left (mejorada 15 s; not the

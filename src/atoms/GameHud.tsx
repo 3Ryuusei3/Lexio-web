@@ -139,7 +139,8 @@ export default function GameHud({
 
   // Time's up without finishing the board: "¡se acabó!" until the next
   // screen comes
-  const timeUp = timeLeft <= 0 && !allFound;
+  // (BABEL, Prórroga: the clock at 0 gets its seconds, it isn't the end)
+  const timeUp = timeLeft <= 0 && !allFound && !babel?.status.calmReady;
   useEffect(() => {
     if (timeUp) setBurst("time");
   }, [timeUp]);

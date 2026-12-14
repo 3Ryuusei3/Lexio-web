@@ -55,6 +55,8 @@ const STREAK_WINDOW_MS = 10000;
 const CLEAN_STREAK = 5;
 /** Ladrón (boss and pact): no words taken with less time than this left */
 const THIEF_QUIET_MS = 10000;
+/** Ladrón (pact): how long the word trembles before it is covered */
+const THIEF_WARN_MS = 1000;
 /** The special tiles are explained the first times they show (device) */
 const TILES_SEEN_KEY = "lexio-babel-tiles-seen";
 const TILES_EXPLAINED = 2;
@@ -69,6 +71,8 @@ interface Params {
   /** Goal points from the floor's objective (boss: its life) */
   goalPoints: number;
   timeLeftMs: number;
+  /** The floor's whole time now (with the seconds won or lost), ms */
+  durationMs: number;
   /** Round clock reached zero */
   timeUp: boolean;
   inputWord: string;
@@ -142,9 +146,34 @@ export interface BabelFloorState {
   ending: "done" | "time" | "lose" | "life" | "over" | null;
   /** The boss's new phase (2 or 3), while its sign crosses the screen */
   bossSign: { phase: number; id: number } | null;
+  /** Prórroga just saved the floor: its sign crosses the screen */
+  calmSign: { seconds: number; id: number } | null;
+  /** What the cards have going on right now, for the marks on the input:
+   *  Mano fría's wait, Remate's last seconds, Combo and Racha */
+  status: BabelStatus;
   /** End the run now (give up) */
   outcomeNow: () => FloorOutcome;
 }
+
+export interface BabelStatus {
+  /** Prórroga still to come on this floor: the clock at 0 short of the
+   *  goal isn't the end (no "¡se acabó!", the input stays on) */
+  calmReady: boolean;
+  /** Mano fría: its whole wait and what is left of it (0: none, or over) */
+  coldMs: number;
+  coldLeftMs: number;
+  /** Remate: its seconds are on (words ×3) */
+  finale: boolean;
+  /** Combo: the most a word can add (0: no Combo) */
+  comboCap: number;
+  /** Racha: words it takes (0: no Racha) and the time they have */
+  streakWords: number;
+  streakWindowMs: number;
+}
+
+/** The card behind most of an amount (the one its chip shows) */
+const mainCard = (by: Record<string, number>): string | undefined =>
+  Object.entries(by).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))[0]?.[0];
 
 export default function useBabelFloor({
   active,
@@ -153,6 +182,7 @@ export default function useBabelFloor({
   possibleWords,
   goalPoints,
   timeLeftMs,
+  durationMs,
   timeUp,
   inputWord,
   handleKeyDown,
@@ -372,8 +402,10 @@ export default function useBabelFloor({
       // Prórroga: short of the goal, a few seconds more (once a floor)
       secondWindRef.current = true;
       addSeconds(effects.secondWindSeconds);
-      pushFx([{ kind: "seconds", amount: effects.secondWindSeconds }]);
+      pushFx([{ kind: "seconds", amount: effects.secondWindSeconds, card: "calm" }]);
       sfx("speedUp");
+      // Its sign crosses the screen: the clock waits for it
+      pauseClock(SCREEN_SIGN_MS / 1000, effects.secondWindSeconds * 1000);
     } else if (timeUp && !allFoundTimer.current) {
       // Time's up: "¡se acabó!" for a moment, then the floor ends.
       // Segundo aire (event): short of the goal but past 75 % of it, it
@@ -521,6 +553,7 @@ export default function useBabelFloor({
   // and anyone who writes one again gets it back
   useEffect(() => {
     if (!thiefMs || observer) return;
+    let take: ReturnType<typeof setTimeout> | null = null;
     const id = setInterval(() => {
       // (nothing is taken once every word is found: the floor is ending)
       if (foundRef.current.length === 0 || allFoundRef.current) return;
@@ -529,9 +562,27 @@ export default function useBabelFloor({
       const list = foundRef.current.filter((w) => !run.stolenWords.includes(w.word));
       if (list.length === 0) return;
       const word = list[Math.floor(Math.random() * list.length)].word;
-      run.patch({ stolenWords: [...run.stolenWords, word] });
+      // The word trembles a moment before it goes (every screen sees it)
+      run.patch({ thiefWarn: word });
+      if (take) clearTimeout(take);
+      take = setTimeout(() => {
+        const now = useBabelStore.getState();
+        if (now.thiefWarn !== word) return;
+        const still =
+          !allFoundRef.current &&
+          foundRef.current.some((w) => w.word === word) &&
+          !now.stolenWords.includes(word);
+        now.patch({
+          thiefWarn: null,
+          ...(still ? { stolenWords: [...now.stolenWords, word] } : {}),
+        });
+      }, THIEF_WARN_MS);
     }, thiefMs);
-    return () => clearInterval(id);
+    return () => {
+      clearInterval(id);
+      if (take) clearTimeout(take);
+      if (useBabelStore.getState().thiefWarn) useBabelStore.getState().patch({ thiefWarn: null });
+    };
   }, [thiefMs, observer]);
 
   /**
@@ -577,7 +628,15 @@ export default function useBabelFloor({
     );
     if (live !== run.liveCoins) {
       if (live > run.liveCoins) {
-        pushFx([{ kind: "coins", amount: live - run.liveCoins, word: found[found.length - 1]?.word }]);
+        const last = found[found.length - 1]?.word;
+        pushFx([
+          {
+            kind: "coins",
+            amount: live - run.liveCoins,
+            word: last,
+            card: effects.coinsPerLongWord && (last?.length ?? 0) >= 6 ? "harvest" : "pocket",
+          },
+        ]);
       }
       run.patch({ liveCoins: live });
     }
@@ -592,14 +651,31 @@ export default function useBabelFloor({
     const elapsedMs =
       (useGameStore.getState().gameTime + run.floorBonus) * 1000 - timeLeftNowRef.current;
     const cold = effects.coldMs > 0 && elapsedMs < effects.coldMs;
+    const coldFound: string[] = [];
     for (const w of fresh) {
+      if (cold) coldFound.push(w.word);
+      // What this word gives, card by card (each chip shows the main one)
+      let s = 0;
+      const secBy: Record<string, number> = {};
+      const coinBy: Record<string, number> = {};
+      const ptsBy: Record<string, number> = {};
+      const sec = (id: string, n: number) => {
+        if (!n) return;
+        s += n;
+        secBy[id] = (secBy[id] ?? 0) + n;
+      };
+      const coin = (id: string, n: number) => {
+        if (!n) return;
+        goldenCoins += n;
+        coinBy[id] = (coinBy[id] ?? 0) + n;
+      };
       const nth = seenWordsRef.current.size;
       seenWordsRef.current.add(w.word);
       const before = lastWordRef.current;
       lastWordRef.current = w.word;
       const wordPts = babelWordPoints(w.word, POINTS_PER_LETTER, effects);
       // Seconds this word gives (Imán, Larguísimas, Arranque, Racha)
-      let s = effects.secondsPerWord;
+      sec("magnet", effects.secondsPerWord);
       // Rima: it ends like the one before · Anagramista: the same letters
       const rhymes =
         effects.rhymeMultiplier > 1 &&
@@ -611,26 +687,20 @@ export default function useBabelFloor({
         !!before &&
         before.length === w.word.length &&
         [...before].sort().join("") === [...w.word].sort().join("");
-      if (rhymes) s += effects.rhymeSeconds;
-      if (anagram) s += effects.anagramSeconds;
+      if (rhymes) sec("rhyme", effects.rhymeSeconds);
+      if (anagram) sec("anagram", effects.anagramSeconds);
       // Cazador: the floor's longest word (once; its points below)
       let hunted = false;
       if (effects.hunterSeconds && w.word.length === longestLen && !huntedRef.current) {
         huntedRef.current = true;
         hunted = true;
-        s += effects.hunterSeconds;
-        if (effects.hunterCoins) {
-          goldenCoins += effects.hunterCoins;
-          fx.push({ kind: "coins", amount: effects.hunterCoins, word: w.word });
-        }
+        sec("hunter", effects.hunterSeconds);
+        coin("hunter", effects.hunterCoins);
       }
       // Diana: a shining word
       if (run.targetWords?.includes(w.word)) {
-        s += effects.targetSeconds;
-        if (effects.targetCoins) {
-          goldenCoins += effects.targetCoins;
-          fx.push({ kind: "coins", amount: effects.targetCoins, word: w.word });
-        }
+        sec("target", effects.targetSeconds);
+        coin("target", effects.targetCoins);
       }
       // Orgullo mejorado: a coin for each word after the goal
       if (
@@ -638,31 +708,30 @@ export default function useBabelFloor({
         wordsAtGoalRef.current !== null &&
         nth >= wordsAtGoalRef.current
       ) {
-        goldenCoins += effects.afterGoalCoins;
-        fx.push({ kind: "coins", amount: effects.afterGoalCoins, word: w.word });
+        coin("pride", effects.afterGoalCoins);
       }
       // Tiempo prestado: every word takes a second (mejorado: not 6+)
       if (
         effects.loanPerWord &&
         !(effects.loanSparesFrom && w.word.length >= effects.loanSparesFrom)
       ) {
-        s -= effects.loanPerWord;
+        sec("loan", -effects.loanPerWord);
       }
-      if (w.word.length >= 7) s += effects.secondsLongWord;
+      if (w.word.length >= 7) sec("longWords", effects.secondsLongWord);
       // Contrarreloj mejorado
-      if (w.word.length >= 5) s += effects.secondsLen5;
+      if (w.word.length >= 5) sec("againstClock", effects.secondsLen5);
       // Cristal mejorado: every 5 words in a row without a mistake
       cleanRef.current += 1;
       if (effects.cleanStreakSeconds && cleanRef.current % CLEAN_STREAK === 0) {
-        s += effects.cleanStreakSeconds;
+        sec("glass", effects.cleanStreakSeconds);
       }
-      if (nth < effects.kickoffWords) s += w.word.length * effects.kickoffPerLetter;
+      if (nth < effects.kickoffWords) sec("kickoff", w.word.length * effects.kickoffPerLetter);
       // Estreno: its words also give a second per letter
-      if (nth < effects.openingWords) s += w.word.length;
+      if (nth < effects.openingWords) sec("opening", w.word.length);
       if (effects.streakSeconds) {
         const recent = [...recentRef.current, now].filter((t) => now - t <= STREAK_WINDOW_MS);
         if (recent.length >= STREAK_WORDS) {
-          s += effects.streakSeconds;
+          sec("streak", effects.streakSeconds);
           recentRef.current = [];
         } else {
           recentRef.current = recent;
@@ -670,62 +739,60 @@ export default function useBabelFloor({
       }
       // Special tiles: +2 s, a coin, its points again
       const tile = tileRewards(w.word, run.specialTiles);
-      s += tile.seconds;
-      if (tile.coins) {
-        goldenCoins += tile.coins;
-        fx.push({ kind: "coins", amount: tile.coins, word: w.word });
-      }
+      sec("time", tile.seconds);
+      coin("coins", tile.coins);
       // Mano fría: the first seconds' words give nothing (mejorada: their
       // seconds stay)
       if (cold && !effects.coldKeepsSeconds) s = Math.min(0, s);
-      if (s) fx.push({ kind: "seconds", amount: s, word: w.word });
+      if (s) {
+        // (what took them, if they went; else what gave most)
+        const lost = Object.fromEntries(Object.entries(secBy).filter(([, n]) => n < 0));
+        fx.push({
+          kind: "seconds",
+          amount: s,
+          word: w.word,
+          card: mainCard(s < 0 ? lost : secBy),
+        });
+      }
       seconds += s;
       // Points on top (Combo, Remate, Estreno, Rima, Anagramista)
       let p = 0;
-      if (cold) {
-        if (wordPts) extraBy.cold = (extraBy.cold ?? 0) - wordPts;
-        p -= wordPts;
-      }
-      const times = (id: string, m: number) => {
-        const more = Math.round((m - 1) * wordPts);
-        if (!more) return;
-        extraBy[id] = (extraBy[id] ?? 0) + more;
-        p += more;
+      const pts = (id: string, n: number) => {
+        if (!n) return;
+        extraBy[id] = (extraBy[id] ?? 0) + n;
+        ptsBy[id] = (ptsBy[id] ?? 0) + n;
+        p += n;
       };
+      if (cold) pts("cold", -wordPts);
+      const times = (id: string, m: number) => pts(id, Math.round((m - 1) * wordPts));
       if (!cold && nth < effects.openingWords) times("opening", effects.openingMultiplier);
       if (!cold && rhymes) times("rhyme", effects.rhymeMultiplier);
       if (!cold && anagram) times("anagram", effects.anagramMultiplier);
-      if (!cold && hunted && effects.hunterPoints) {
-        extraBy.hunter = (extraBy.hunter ?? 0) + effects.hunterPoints;
-        p += effects.hunterPoints;
-      }
+      if (!cold && hunted) pts("hunter", effects.hunterPoints);
       // Diana: a shining word also counts double
       if (!cold && run.targetWords?.includes(w.word)) times("target", 2);
       if (effects.comboCap) {
         const combo = Math.min(comboRef.current, effects.comboCap);
         comboRef.current += 1;
-        if (combo) extraBy.combo = (extraBy.combo ?? 0) + combo;
-        p += combo;
+        pts("combo", combo);
       }
       // Palabra de oro (event): coins and points
       if (w.word === run.goldenWord) {
-        extraBy.golden = (extraBy.golden ?? 0) + EVENT_GOLDEN_POINTS;
-        p += EVENT_GOLDEN_POINTS;
-        goldenCoins += EVENT_GOLDEN_COINS;
-        fx.push({ kind: "coins", amount: EVENT_GOLDEN_COINS, word: w.word });
+        pts("golden", EVENT_GOLDEN_POINTS);
+        coin("golden", EVENT_GOLDEN_COINS);
       }
-      if (tile.double) {
-        const twice = babelWordPoints(w.word, POINTS_PER_LETTER, effects);
-        if (twice) extraBy[TILE_X2_ID] = (extraBy[TILE_X2_ID] ?? 0) + twice;
-        p += twice;
-      }
+      if (tile.double) pts(TILE_X2_ID, babelWordPoints(w.word, POINTS_PER_LETTER, effects));
       // Remate: ×3 (its points twice more)
       if (effects.finaleMs && timeLeftNowRef.current <= effects.finaleMs) {
-        const finale = 2 * babelWordPoints(w.word, POINTS_PER_LETTER, effects);
-        if (finale) extraBy.finale = (extraBy.finale ?? 0) + finale;
-        p += finale;
+        pts("finale", 2 * babelWordPoints(w.word, POINTS_PER_LETTER, effects));
       }
-      if (p) fx.push({ kind: "points", amount: p, word: w.word });
+      if (p) {
+        const lost = Object.fromEntries(Object.entries(ptsBy).filter(([, n]) => n < 0));
+        fx.push({ kind: "points", amount: p, word: w.word, card: mainCard(p < 0 ? lost : ptsBy) });
+      }
+      // (a word's coins in one chip)
+      const coins = Object.values(coinBy).reduce((a, b) => a + b, 0);
+      if (coins) fx.push({ kind: "coins", amount: coins, word: w.word, card: mainCard(coinBy) });
     }
     if (seconds) addSeconds(seconds);
     if (goldenCoins) {
@@ -739,6 +806,22 @@ export default function useBabelFloor({
       useBabelStore.getState().patch({ floorPoints: run.floorPoints + extra, floorPointsBy: by });
     }
     pushFx(fx);
+    // What the marks on the input show (every screen of a room): Combo,
+    // Racha and the words Mano fría left without points
+    const st = useBabelStore.getState();
+    const streakTimes = effects.streakSeconds ? recentRef.current : [];
+    if (
+      st.combo !== comboRef.current ||
+      coldFound.length ||
+      st.streakTimes.length !== streakTimes.length ||
+      st.streakTimes.some((t, i) => t !== streakTimes[i])
+    ) {
+      st.patch({
+        combo: comboRef.current,
+        streakTimes,
+        ...(coldFound.length ? { coldWords: [...st.coldWords, ...coldFound] } : {}),
+      });
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active, observer, found.length]);
 
@@ -768,11 +851,12 @@ export default function useBabelFloor({
     const healBy = echoHeal();
     run.patch({
       floorErrors: run.floorErrors + 1,
+      combo: 0,
       ...(healBy ? { bossHeal: run.bossHeal + healBy } : {}),
     });
     if (effects.wrongWordPenalty) {
       addSeconds(-effects.wrongWordPenalty);
-      pushFx([{ kind: "seconds", amount: -effects.wrongWordPenalty }]);
+      pushFx([{ kind: "seconds", amount: -effects.wrongWordPenalty, card: "glass" }]);
     }
   }, [echoHeal, effects.wrongWordPenalty, effects.forgiveErrors]);
 
@@ -906,7 +990,7 @@ export default function useBabelFloor({
     if (!whirlMs) return;
     const id = setInterval(() => {
       addSeconds(effects.shuffleSeconds);
-      pushFx([{ kind: "seconds", amount: effects.shuffleSeconds }]);
+      pushFx([{ kind: "seconds", amount: effects.shuffleSeconds, card: "whirlPact" }]);
     }, whirlMs);
     return () => clearInterval(id);
   }, [whirlMs, effects.shuffleSeconds]);
@@ -923,7 +1007,58 @@ export default function useBabelFloor({
     };
   }, [active, observer, climb, freeze, reveal, wrongWord]);
 
+  // Prórroga: its sign, on every screen (the host's chip says when)
+  const fxList = useBabelStore((s) => s.fx);
+  const calmSeenRef = useRef(0);
+  const [calmSign, setCalmSign] = useState<{ seconds: number; id: number } | null>(null);
+  useEffect(() => {
+    if (!active) return;
+    const last = fxList.filter((f) => f.card === "calm").pop();
+    if (!last || last.id === calmSeenRef.current) return;
+    calmSeenRef.current = last.id;
+    // (not one from before this screen opened)
+    if (Date.now() - last.id / 100 > 3000) return;
+    setCalmSign({ seconds: last.amount, id: last.id });
+  }, [active, fxList]);
+  useEffect(() => {
+    if (!calmSign) return;
+    const id = setTimeout(() => setCalmSign(null), SCREEN_SIGN_MS);
+    return () => clearTimeout(id);
+  }, [calmSign]);
+
+  // Mano fría: what is left of its wait (the clock's own time, so it stops
+  // with it)
+  const coldLeftMs =
+    active && effects.coldMs > 0 && !ending
+      ? Math.max(0, effects.coldMs - Math.max(0, durationMs - timeLeftMs))
+      : 0;
+  // Its end: the frost breaks (a sound; the phones of a room are silent)
+  const coldOnRef = useRef(false);
+  useEffect(() => {
+    const was = coldOnRef.current;
+    coldOnRef.current = coldLeftMs > 0;
+    if (was && coldLeftMs <= 0 && active && !observer && !endedRef.current) sfx("go");
+  }, [coldLeftMs, active, observer]);
+
   return {
+    calmSign,
+    status: {
+      // (the ref turns once it is used: the clock's next 0 is the end)
+      calmReady:
+        active && effects.secondWindSeconds > 0 && !secondWindRef.current && !goalReached,
+      coldMs: active ? effects.coldMs : 0,
+      coldLeftMs,
+      finale:
+        active &&
+        effects.finaleMs > 0 &&
+        !ending &&
+        !allFound &&
+        timeLeftMs > 0 &&
+        timeLeftMs <= effects.finaleMs,
+      comboCap: effects.comboCap,
+      streakWords: effects.streakSeconds ? STREAK_WORDS : 0,
+      streakWindowMs: STREAK_WINDOW_MS,
+    },
     isBoss,
     points,
     goal,

@@ -694,6 +694,9 @@ export const BABEL_EMBLEM_IDS: string[] = (() => {
   });
 })();
 
+/** Is there a sign for this card / item? */
+export const hasGlyph = (id: string) => !!(TEXT[id] || SHAPES[id]);
+
 export default function BabelGlyph({ id, className = "" }: { id: string; className?: string }) {
   const text = TEXT[id];
   const shape = SHAPES[id];

@@ -3365,6 +3365,64 @@ html .babel-purse--corner {
   &.is-minus {
     color: var(--clr-cream);
     background: var(--clr-lose);
+
+  }
+}
+// The card that gave it, on its chip: its sign in a dark dot at the start
+// (apart from the amount: some signs are a letter or a number)
+.babel-fx__glyph {
+  flex: none;
+  box-sizing: border-box;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-left: -0.3125rem;
+  padding: 0.1875rem;
+  color: var(--clr-cream);
+  background: var(--clr-ink);
+  border-radius: 50%;
+
+  &.babel-glyph--text {
+    display: grid;
+    place-items: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    padding: 0;
+    font-size: 0.75rem;
+  }
+}
+// Diana, Cazador, Palabra de oro: a ring opens from the word found ·
+// Prórroga: a wave leaves the clock
+.babel-fx__ring {
+  position: fixed;
+  translate: -50% -50%;
+  border: 0.1875rem solid var(--clr-accent-primary);
+  border-radius: 0.5rem;
+  animation: babel-ring 0.7s ease-out both;
+
+  &--round {
+    border-color: var(--clr-win);
+    border-radius: 50%;
+    animation-name: babel-ring-round;
+  }
+}
+@keyframes babel-ring {
+  from {
+    transform: scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.15, 2.2);
+    opacity: 0;
+  }
+}
+@keyframes babel-ring-round {
+  from {
+    transform: scale(0.9);
+    opacity: 1;
+  }
+  to {
+    transform: scale(2.1);
+    opacity: 0;
   }
 }
 
@@ -3404,8 +3462,9 @@ html .babel-purse--corner {
 .word.word--stolen {
   border-color: var(--clr-lose);
   border-style: dashed;
-  animation: babel-stolen 0.5s ease 2;
+  animation: babel-stolen 0.5s ease;
 
+  // (its letters turn dark one after another, left to right)
   .letter {
     color: transparent;
     background-color: #12002a;
@@ -3413,14 +3472,267 @@ html .babel-purse--corner {
     border-color: color-mix(in srgb, var(--clr-lose) 70%, #12002a);
     transform: rotateX(0);
     opacity: 1;
+    animation: babel-steal-letter 0.4s ease calc(var(--li, 0) * 55ms) backwards;
 
     span {
       opacity: 0;
+      animation: babel-steal-text 0.4s ease calc(var(--li, 0) * 55ms) backwards;
     }
   }
 }
-.word.word--back {
+@keyframes babel-steal-letter {
+  0% {
+    color: var(--clr-ink);
+    background-color: var(--clr-cream);
+    border-color: #e0a400;
+    transform: rotateX(0);
+  }
+  49% {
+    color: var(--clr-ink);
+    background-color: var(--clr-cream);
+    border-color: #e0a400;
+    transform: rotateX(90deg);
+  }
+  50% {
+    color: transparent;
+    background-color: #12002a;
+    transform: rotateX(90deg);
+  }
+  100% {
+    transform: rotateX(0);
+  }
+}
+@keyframes babel-steal-text {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+// A second before: the word it is going to take trembles, edged in pink
+// (phones: their rows have no border, the line around them turns pink)
+@keyframes babel-warn {
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  25% {
+    translate: -0.0625rem 0;
+    rotate: -1.5deg;
+  }
+  75% {
+    translate: 0.0625rem 0;
+    rotate: 1.5deg;
+  }
+}
+html .wordlist > .word.active.word--warn,
+.mobile body.kb-reserve .wordlist > .word.active.word--warn {
+  border-color: var(--clr-lose);
+  outline-color: var(--clr-lose);
+  background-color: var(--clr-lose);
+  animation: babel-warn 0.2s linear 5;
+}
+// (narrow windows: the found strip is on the letters' wrapper)
+.mobile .wordlist .word.active.word--warn .wordLetters {
+  background-color: var(--clr-lose);
+  border-color: var(--clr-lose);
+}
+// Written again: its letters turn back, and the row flashes
+html .wordlist > .word.word--back {
   animation: babel-word-back 0.9s ease;
+
+  .letter {
+    animation: babel-back-letter 0.4s ease calc(var(--li, 0) * 55ms) backwards;
+  }
+}
+@keyframes babel-back-letter {
+  0% {
+    color: transparent;
+    background-color: #12002a;
+    transform: rotateX(0);
+  }
+  49% {
+    color: transparent;
+    background-color: #12002a;
+    transform: rotateX(90deg);
+  }
+  50% {
+    transform: rotateX(90deg);
+  }
+  100% {
+    transform: rotateX(0);
+  }
+}
+
+// Mano fría: the words found while it lasted stay in red (they scored
+// nothing)
+html .wordlist > .word.active.word--cold,
+.mobile body.kb-reserve .wordlist > .word.active.word--cold {
+  background-color: var(--clr-lose);
+  outline-color: var(--clr-lose);
+
+  .letter {
+    border-color: var(--clr-lose-highlight);
+  }
+  .wordPoints {
+    color: var(--clr-cream);
+  }
+}
+.mobile .wordlist .word.active.word--cold .wordLetters {
+  background-color: var(--clr-lose);
+  border-color: var(--clr-lose-highlight);
+}
+
+// ── The cards' marks on the input: Mano fría, Remate, Combo, Racha ───────
+// Small pills riding the input's top edge, left; nothing else is added to
+// the screen
+// (a flex item of no size right after the input, its marks spilling to the
+// left: they hang from the input's own right end wherever the row puts it:
+// centred on desktop, beside SUBIR, full width on phones). Desktop: just
+// above the input
+.babel-pills {
+  position: relative;
+  top: -0.9375rem;
+  left: -0.75rem;
+  z-index: 3;
+  flex: none;
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  width: 0;
+  height: 0;
+  // (the row's gap, taken back)
+  margin-left: -0.5rem;
+  pointer-events: none;
+
+  > * {
+    flex: none;
+  }
+}
+// Phones: on the input's top edge itself (half in, half out: no room
+// taken above it)
+.mobile .babel-pills {
+  top: 0;
+  left: -0.625rem;
+  margin-left: -0.375rem;
+}
+// (a Mano fría word gave no points: its "+N PTS" crossed out)
+.word--cold .wordPoints {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+.babel-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1875rem;
+  height: 1.375rem;
+  padding: 0 0.4375rem;
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--clr-ink);
+  background: var(--clr-cream);
+  border: 0.125rem solid var(--clr-ink);
+  border-radius: 999px;
+  box-shadow: 0 0.125rem 0 var(--clr-ink);
+  overflow: hidden;
+  animation: babel-pill-in 0.3s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+
+  .babel-glyph {
+    flex: none;
+    width: 0.8125rem;
+    height: 0.8125rem;
+  }
+  // Mano fría: icy, just its snowflake while it lasts (no countdown)
+  &--cold {
+    background: #c9fffb;
+
+    .babel-glyph {
+      width: 1rem;
+      height: 1rem;
+    }
+    // Over: the frost breaks
+    &.is-thaw {
+      animation: babel-pill-break 0.7s ease-in both;
+    }
+  }
+  // Remate: the last seconds, every word ×3
+  &--finale {
+    background: var(--clr-babel);
+  }
+  // Combo: what the next word adds
+  &--combo {
+    background: var(--clr-accent-primary);
+
+    &.is-broken {
+      color: var(--clr-cream);
+      background: var(--clr-lose-highlight);
+      animation: babel-pill-break 0.6s ease-in both;
+
+      .babel-glyph {
+        color: var(--clr-cream);
+      }
+    }
+  }
+  // Racha: a dot per word of the last seconds
+  &--streak {
+    background: var(--clr-win);
+
+    b {
+      width: 0.4375rem;
+      height: 0.4375rem;
+      border: 0.09375rem solid var(--clr-ink);
+      border-radius: 50%;
+
+      &.is-on {
+        background: var(--clr-ink);
+      }
+    }
+  }
+}
+@keyframes babel-pill-in {
+  from {
+    scale: 0.5;
+    opacity: 0;
+  }
+}
+@keyframes babel-pill-break {
+  0% {
+    translate: 0 0;
+    rotate: 0deg;
+    opacity: 1;
+  }
+  15% {
+    translate: -0.1875rem 0;
+    rotate: -7deg;
+  }
+  30% {
+    translate: 0.1875rem 0;
+    rotate: 7deg;
+  }
+  45% {
+    translate: -0.125rem 0;
+    rotate: -4deg;
+    opacity: 1;
+  }
+  100% {
+    translate: 0 0.875rem;
+    rotate: 14deg;
+    opacity: 0;
+  }
+}
+// Mano fría: the input is frosted while it lasts
+.babel-input-row:has(.babel-pill--cold:not(.is-thaw)) > input {
+  border-color: var(--clr-win-highlight) !important;
+  background-color: #dffdfb !important;
 }
 
 // ── Floor score: where the points and coins come from ───────────────────

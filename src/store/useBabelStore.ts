@@ -18,6 +18,9 @@ export interface BabelFx {
   word?: string;
   /** The card behind it (shown on the chip) */
   card?: string;
+  /** Given when the floor starts (Interés, Hipoteca, Vértigo): played once
+   *  the board is in, from its letters */
+  start?: boolean;
 }
 
 export type BabelPhase =
@@ -218,6 +221,14 @@ export interface BabelRunState {
   floorPointsBy: Record<string, number>;
   /** Ladrón: found words covered again (until someone writes them again) */
   stolenWords: string[];
+  /** Ladrón: the found word it is about to cover (it trembles first) */
+  thiefWarn: string | null;
+  /** Mano fría: words found while it lasted (they scored nothing) */
+  coldWords: string[];
+  /** Combo: words in a row without a mistake on this floor */
+  combo: number;
+  /** Racha: when its last words were found (the host's clock, ms) */
+  streakTimes: number[];
   /** What to show flying on this floor (last few) */
   fx: BabelFx[];
   /** Last chest opened / card improved (rooms: everyone sees it) */
@@ -311,6 +322,10 @@ export const INITIAL_RUN: BabelRunState = {
   floorPoints: 0,
   floorPointsBy: {},
   stolenWords: [],
+  thiefWarn: null,
+  coldWords: [],
+  combo: 0,
+  streakTimes: [],
   fx: [],
   reveal: null,
   liveCoins: 0,

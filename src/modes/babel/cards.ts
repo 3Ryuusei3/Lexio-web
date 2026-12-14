@@ -1187,11 +1187,11 @@ export const CARDS: CardDefinition[] = [
     // (the covered word goes dark, letters and all: you must find it again)
     multiplier: 1.75,
     scalable: true,
-    // Tijeras: half the punishment, a word every 40 s · mejorado: a stolen
+    // A word every 10 s · Tijeras: half the punishment, every 20 s · mejorado: a stolen
     // word written again gives 3 s and a coin
     apply: (e, up, k) => ({
       ...e,
-      thiefEveryMs: Math.round(20000 / k),
+      thiefEveryMs: Math.round(10000 / k),
       recoverSeconds: e.recoverSeconds + (up ? 3 : 0),
       recoverCoins: e.recoverCoins + (up ? 1 : 0),
     }),

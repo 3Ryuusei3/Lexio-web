@@ -3,7 +3,7 @@
  * buttons next to the input (congelar, subir), the captain's strip in rooms
  * and the "tus cartas" window.
  */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
@@ -11,7 +11,7 @@ import useBabelStore from "../store/useBabelStore";
 import useGameStore from "../store/useGameStore";
 import useCaptainName from "../modes/babel/useCaptainName";
 import { sendBabelAction } from "../modes/babel/room";
-import type { BabelFloorState } from "../modes/babel/useBabelFloor";
+import type { BabelFloorState, BabelStatus } from "../modes/babel/useBabelFloor";
 import { FLOORS, eliteTier } from "../modes/babel/floors";
 import { FREEZE_SECONDS } from "../modes/babel/controller";
 import useMobileLayout from "../hooks/useMobileLayout";
@@ -246,6 +246,110 @@ export function BabelWaitLock({ until }: { until: number }) {
       </svg>
       {t("babel.wait")} {Math.ceil(left / 1000)} s
       <i aria-hidden="true" />
+    </span>
+  );
+}
+
+/**
+ * What the cards have going on right now, as small marks riding the top
+ * edge of the input (where the eyes are, nothing else on screen): Mano
+ * fría's wait, Remate's ×3, the Combo's next points, the Racha's words
+ */
+export function BabelStatusPills({ status }: { status: BabelStatus }) {
+  const combo = useBabelStore((s) => s.combo);
+  const streakTimes = useBabelStore((s) => s.streakTimes);
+  const cold = status.coldMs > 0;
+  if (!cold && !status.finale && !status.comboCap && !status.streakWords) return null;
+  return (
+    <span className="babel-pills" aria-hidden="true">
+      {cold && <ColdPill totalMs={status.coldMs} leftMs={status.coldLeftMs} />}
+      {status.finale && (
+        <span className="babel-pill babel-pill--finale">
+          <BabelGlyph id="finale" />
+          ×3
+        </span>
+      )}
+      {status.comboCap > 0 && <ComboPill value={Math.min(combo, status.comboCap)} />}
+      {status.streakWords > 0 && (
+        <StreakPill times={streakTimes} words={status.streakWords} windowMs={status.streakWindowMs} />
+      )}
+    </span>
+  );
+}
+
+/** How long the frost's breaking shows */
+const THAW_MS = 700;
+
+/** Mano fría: a snowflake while it lasts (no seconds, no bar: how long is
+ *  for the players to work out); when it ends the mark breaks. (The input
+ *  is frosted meanwhile: babel.scss) */
+function ColdPill({ totalMs, leftMs }: { totalMs: number; leftMs: number }) {
+  // When it ends (local ms), from the clock's time left: fixed once the
+  // clock runs, moved only if the clock itself stops (Congelar)
+  const untilRef = useRef(0);
+  const running = leftMs > 0 && leftMs < totalMs;
+  if (running) {
+    const est = Date.now() + leftMs;
+    if (Math.abs(est - untilRef.current) > 1200) untilRef.current = est;
+  }
+  const until = untilRef.current;
+  const now = useSecondTicks(until ? until + THAW_MS : null);
+  // (before the clock starts: it is already there)
+  const waiting = leftMs >= totalMs;
+  if (!waiting && (!until || now >= until + THAW_MS)) return null;
+  const thaw = !waiting && now >= until;
+  return (
+    <span className={`babel-pill babel-pill--cold ${thaw ? "is-thaw" : ""}`}>
+      <BabelGlyph id="cold" />
+    </span>
+  );
+}
+
+/** Combo: what the next word adds; a mistake breaks it */
+function ComboPill({ value }: { value: number }) {
+  const prev = useRef(value);
+  const [broken, setBroken] = useState(0);
+  useEffect(() => {
+    const before = prev.current;
+    prev.current = value;
+    if (value > 0 || before <= 0) return;
+    setBroken(before);
+    const id = setTimeout(() => setBroken(0), 600);
+    return () => clearTimeout(id);
+  }, [value]);
+  const shown = value || broken;
+  if (!shown) return null;
+  return (
+    <span
+      className={`babel-pill babel-pill--combo ${value ? "" : "is-broken"}`}
+      key={value ? `on-${value}` : "broken"}
+    >
+      <BabelGlyph id="combo" />+{shown}
+    </span>
+  );
+}
+
+/** Racha: a dot for each word of the last seconds (all of them: its
+ *  seconds; they go out when their time passes) */
+function StreakPill({
+  times,
+  words,
+  windowMs,
+}: {
+  times: number[];
+  words: number;
+  windowMs: number;
+}) {
+  const oldest = times.length ? Math.min(...times) + windowMs : null;
+  const now = useSecondTicks(oldest);
+  const n = times.filter((t) => now - t < windowMs).length;
+  if (n <= 0) return null;
+  return (
+    <span className="babel-pill babel-pill--streak" key={n}>
+      <BabelGlyph id="streak" />
+      {Array.from({ length: words }, (_, i) => (
+        <b key={i} className={i < n ? "is-on" : ""} />
+      ))}
     </span>
   );
 }

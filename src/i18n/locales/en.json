@@ -230,7 +230,8 @@
     "gameOverSign": "GAME OVER!",
     "failedSmall": "LEVEL NOT CLEARED",
     "failedFloorSmall": "FLOOR NOT CLEARED",
-    "bossPhaseSign": "PHASE {{n}}!"
+    "bossPhaseSign": "PHASE {{n}}!",
+    "calmSign": "OVERTIME!"
   },
   "topScores": {
     "title": "TOP SCORES",
@@ -908,8 +909,8 @@
       },
       "thiefPact": {
         "name": "THIEF",
-        "desc": "EVERY 20 S A FOUND WORD GOES DARK: ITS LETTERS VANISH AND YOU MUST FIND IT AGAIN",
-        "descHalf": "EVERY 40 S A FOUND WORD GOES DARK: ITS LETTERS VANISH AND YOU MUST FIND IT AGAIN",
+        "desc": "EVERY 10 S A FOUND WORD GOES DARK: ITS LETTERS VANISH AND YOU MUST FIND IT AGAIN",
+        "descHalf": "EVERY 20 S A FOUND WORD GOES DARK: ITS LETTERS VANISH AND YOU MUST FIND IT AGAIN",
         "perk": "WRITING A STOLEN WORD AGAIN GIVES +3 S AND +1 COIN"
       },
       "whirlPact": {

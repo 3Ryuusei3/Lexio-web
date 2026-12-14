@@ -168,6 +168,8 @@ export default function WordList({
               ? "word--bonus"
               : ""
           } ${wordObj.stolen ? "word--stolen" : ""} ${wordObj.golden ? "word--golden" : ""} ${
+            wordObj.warned ? "word--warn" : ""
+          } ${wordObj.cold ? "word--cold" : ""} ${
             // Lupa / Pista: shown even in the fog (it hides the lengths)
             !wordObj.guessed &&
             (revealedWords?.includes(wordObj.word) || peekCount(wordObj.word) > 0)

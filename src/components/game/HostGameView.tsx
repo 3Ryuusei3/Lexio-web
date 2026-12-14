@@ -25,6 +25,7 @@ import {
   BabelCaptainStrip,
   BabelInputActions,
   BabelInputHint,
+  BabelStatusPills,
   useBabelNotice,
 } from "../../atoms/BabelFloorBar";
 import type { BabelFloorState } from "../../modes/babel/useBabelFloor";
@@ -243,7 +244,9 @@ export default function HostGameView({
       handleKeyDown={handleKeyDown}
       possibleWords={possibleWords}
       correctWords={correctWords}
-      percentage={percentage}
+      // (BABEL, Prórroga: the clock at 0 isn't the end; the input stays on,
+      // or a phone's keyboard would close)
+      percentage={babel?.status.calmReady ? Math.max(percentage, 0.01) : percentage}
       volume={volume}
       placeholder={
         babel?.canClimb
@@ -333,6 +336,7 @@ export default function HostGameView({
           <>
             <div className="babel-input-row">
               {input}
+              <BabelStatusPills status={babel.status} />
               <BabelInputActions babel={babel} showFreeze />
             </div>
             {!isMobileLayout && <BabelInputHint babel={babel} />}

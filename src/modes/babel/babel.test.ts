@@ -339,7 +339,7 @@ describe("cards of the second batch", () => {
       { id: "thiefPact", upgraded: false },
     ]);
     expect(p.coinsPerFloor).toBe(10);
-    expect(p.thiefEveryMs).toBe(20000);
+    expect(p.thiefEveryMs).toBe(10000);
     expect(p.scoreMultiplier).toBeCloseTo(2.25);
   });
 

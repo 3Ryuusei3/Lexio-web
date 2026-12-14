@@ -49,6 +49,7 @@ import {
   BabelCaptainStrip,
   BabelClimbButton,
   BabelItemsButton,
+  BabelStatusPills,
   BabelWaitLock,
   useBabelNotice,
 } from "../../atoms/BabelFloorBar";
@@ -317,7 +318,8 @@ export default function PlayerGameView({
           value={inputWord}
           onChange={handleChange}
           onKeyDown={handleKeyDown}
-          disabled={percentage === 0}
+          // (BABEL, Prórroga: the clock at 0 isn't the end)
+          disabled={percentage === 0 && !babel?.status.calmReady}
           autoFocus={!isMobile}
           // Mobile: re-focusing after the keyboard was closed must not
           // shift the page
@@ -467,6 +469,7 @@ export default function PlayerGameView({
         {/* Right above the device keyboard */}
         <div className={babel || onFinish || arcadeRound ? "babel-input-row" : "babel-input-plain"}>
           {arcadeRound ? <LexioField round={arcadeRound}>{input}</LexioField> : input}
+          {babel && <BabelStatusPills status={babel.status} />}
           {babel && <BabelWaitLock until={lockedUntil} />}
           {onFinish && <ArcadeFinishButton onFinish={onFinish} />}
           {/* Phones, the captain: the items next to the input */}

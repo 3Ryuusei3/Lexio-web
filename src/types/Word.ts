@@ -6,6 +6,10 @@ interface Word {
   stolen?: boolean;
   /** BABEL, Palabra de oro (event): finding it gives coins and points */
   golden?: boolean;
+  /** BABEL, Ladrón: found, and about to be covered (it trembles) */
+  warned?: boolean;
+  /** BABEL, Mano fría: found while it lasted (it scored nothing) */
+  cold?: boolean;
 }
 
 export default Word;

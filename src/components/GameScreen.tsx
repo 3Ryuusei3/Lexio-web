@@ -240,18 +240,31 @@ export default function GameScreen() {
   const goldenWord = useBabelStore((st) => st.goldenWord);
   // Diana: its words shine the same way
   const targetWords = useBabelStore((st) => st.targetWords);
+  // Ladrón: the word about to go trembles · Mano fría: its words, frosted
+  const thiefWarn = useBabelStore((st) => st.thiefWarn);
+  const coldWords = useBabelStore((st) => st.coldWords);
   const words = useMemo(
     () =>
-      isBabel && (stolenWords.length > 0 || goldenWord || targetWords?.length)
+      isBabel &&
+      (stolenWords.length > 0 ||
+        goldenWord ||
+        targetWords?.length ||
+        thiefWarn ||
+        coldWords.length > 0)
         ? typedWords.map((w) =>
             stolenWords.includes(w.word)
               ? { ...w, guessed: false, guessedByName: undefined, stolen: true }
-              : w.word === goldenWord || targetWords?.includes(w.word)
-                ? { ...w, golden: true }
-                : w,
+              : {
+                  ...w,
+                  ...(w.word === goldenWord || targetWords?.includes(w.word)
+                    ? { golden: true }
+                    : {}),
+                  ...(w.word === thiefWarn && w.guessed ? { warned: true } : {}),
+                  ...(coldWords.includes(w.word) && w.guessed ? { cold: true } : {}),
+                },
           )
         : typedWords,
-    [isBabel, stolenWords, goldenWord, targetWords, typedWords],
+    [isBabel, stolenWords, goldenWord, targetWords, thiefWarn, coldWords, typedWords],
   );
   const correctWords = useMemo(
     () =>
@@ -285,6 +298,7 @@ export default function GameScreen() {
     possibleWords,
     goalPoints: levelStats.goalPoints,
     timeLeftMs: timeLeft,
+    durationMs,
     timeUp: percentage === 0,
     inputWord,
     handleKeyDown,
@@ -988,7 +1002,7 @@ export default function GameScreen() {
     lastStrikeRef.current = lightningPhase;
     if (!stormSeconds || lightningPhase !== "warn" || before === "warn") return;
     addBabelSeconds(stormSeconds);
-    pushFx([{ kind: "seconds", amount: stormSeconds }]);
+    pushFx([{ kind: "seconds", amount: stormSeconds, card: "storm" }]);
   }, [lightningPhase, stormSeconds]);
   const lightning = useMemo(
     () =>
@@ -1233,6 +1247,17 @@ export default function GameScreen() {
         />
       )}
       {/* BABEL: the boss's new phase (the clock stops meanwhile) */}
+      {/* BABEL, Prórroga: the clock reached 0 short of the goal, and it
+          gave its seconds (the clock waits for the sign) */}
+      {isBabel && babel.calmSign && !shownEndSign && (
+        <ScreenSign
+          key={babel.calmSign.id}
+          tone="done"
+          text={t("game.calmSign")}
+          small={`+${babel.calmSign.seconds} ${t("common.seconds").toUpperCase()}`}
+          sound={false}
+        />
+      )}
       {isBabel && babel.bossSign && (
         <ScreenSign key={babel.bossSign.id} tone="boss" text={t("game.bossPhaseSign", { n: babel.bossSign.phase })} />
       )}
