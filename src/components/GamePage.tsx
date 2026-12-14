@@ -28,6 +28,7 @@ import useBabelStore from "../store/useBabelStore";
 import useBabelReview from "../store/useBabelReview";
 import { useResetReview } from "../atoms/BabelReview";
 import ConnectionStatus from "../atoms/ConnectionStatus";
+import OfflineBadge from "../atoms/OfflineBadge";
 import { ToastContainer } from "../atoms/Toast";
 
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
@@ -345,6 +346,8 @@ const GamePage = () => {
   return (
     <main className={homeIntro && !introRunning ? "intro-waiting" : undefined}>
       {players === "multi" && <ConnectionStatus />}
+      {/* No connection: said on the home and the end screen (not mid-game) */}
+      {(mode === "start" || mode === "lost") && <OfflineBadge />}
       <ToastContainer />
       <AccessModal />
       {clansEverOpen && (

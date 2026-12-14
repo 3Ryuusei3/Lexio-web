@@ -76,6 +76,7 @@ import FiestaOptions, {
   FiestaPhoneHostModal,
 } from "./fiesta/FiestaRoomOptions";
 import { preloadSfx, sfx, type SfxName } from "../utils/sfx";
+import { isOnline, useOnline } from "../utils/online";
 import {
   setGameLanguage,
   setRoomLanguage,
@@ -189,6 +190,8 @@ export default function GameStart() {
   const isMobileUa = useMobileLayout();
   const showInstall = isMobileUa && !isInstalledPwa();
   const { t } = useTranslation();
+  // No connection: no rooms, no FIESTA (see needsConnection)
+  const online = useOnline();
   const ownLanguage = useOwnPlayLanguage();
   // Alone: the next game's words language, for that game only (the player's
   // own stays: back on the home, it's that again); a whole row, or small
@@ -345,6 +348,11 @@ export default function GameStart() {
       resetGameState();
       setMode("loading");
     } else {
+      // (the button says so already; a tap that got through anyway)
+      if (!isOnline()) {
+        showToast(t("offline.roomsNeedConnection"), "error");
+        return;
+      }
       resetGameState();
 
       // Everyone plays on their device: the game needs a group name (the
@@ -463,6 +471,10 @@ export default function GameStart() {
     if (!codeValid) return;
     if (!hasValidName) {
       setNameModalOpen(true);
+      return;
+    }
+    if (!isOnline()) {
+      showToast(t("offline.roomsNeedConnection"), "error");
       return;
     }
 
@@ -690,6 +702,16 @@ export default function GameStart() {
   );
 
 
+  // What can't be played without a connection
+  const needsConnection =
+    !online &&
+    !classicTab &&
+    !savedHere &&
+    (joinMode ||
+      players === "multi" ||
+      ROOM_ONLY.includes(gameMode) ||
+      (isDailyChallengeSelected && !dailyChallenge));
+
   const fiestaTwoSteps =
     isMobileUa && ROOM_ONLY.includes(gameMode) && !joinMode;
   // FIESTA's menu (not the generic "unirse" of the mode picker)
@@ -731,6 +753,12 @@ export default function GameStart() {
   const startButton = classicTab ? (
     <button className="btn btn--classic" onClick={playClassic}>
       {t("arcade.classicPlay")}
+    </button>
+  ) : needsConnection ? (
+    // No connection: rooms, FIESTA and a daily challenge not loaded can't
+    // start (the button says why)
+    <button className="btn" disabled title={t("offline.roomsNeedConnection")}>
+      {t("offline.needsConnection")}
     </button>
   ) : fiestaFirst ? (
     <button className="btn btn--lose" onClick={() => setFiestaStep(2)}>
@@ -787,6 +815,8 @@ export default function GameStart() {
       <button
         type="button"
         className="btn btn--sm btn--ghost home-join"
+        disabled={!online}
+        title={online ? undefined : t("offline.roomsNeedConnection")}
         onClick={() => {
           if (homeStep === "modes") pickJoin();
           else {
@@ -946,6 +976,7 @@ export default function GameStart() {
                   <ModePicker
                     onPick={pickMode}
                     dailyPlayed={playedCheck ?? undefined}
+                    dailyReady={!!dailyChallenge}
                   />
                 )}
                 {userRow && (

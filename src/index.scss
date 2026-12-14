@@ -2190,6 +2190,59 @@ main {
 }
 
 // Connection Status Component
+// No connection (home and end screens): a small tag at the bottom, over
+// everything, that doesn't take any taps
+.offline-badge {
+  position: fixed;
+  left: 50%;
+  bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 9998;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.125rem;
+  max-width: calc(100vw - 2rem);
+  padding: 0.375rem 1rem;
+  border: var(--ink-w) solid var(--clr-ink);
+  border-radius: 999px;
+  background-color: var(--clr-lose);
+  background-clip: padding-box;
+  box-shadow: 0 0.1875rem 0 0 var(--clr-ink);
+  color: var(--clr-ink);
+  text-align: center;
+  pointer-events: none;
+
+  &__title {
+    font-size: 0.875rem;
+    line-height: 1;
+  }
+
+  &__note {
+    font-size: 0.625rem;
+    line-height: 1.1;
+  }
+}
+
+html.mobile .offline-badge {
+  // (phones: the bottom has the screen's buttons bar; a sticker hanging
+  // from the logo's foot instead, tilted like the mode tiles' ones; it
+  // scrolls away with the page, like the logo)
+  position: absolute;
+  bottom: auto;
+  top: calc(2.35rem + env(safe-area-inset-top, 0px));
+  transform: translateX(-50%) rotate(-4deg);
+  padding: 0.1875rem 0.625rem;
+  border-radius: 0.625rem;
+
+  .offline-badge__title {
+    font-size: 0.6875rem;
+  }
+  .offline-badge__note {
+    font-size: 0.5625rem;
+  }
+}
+
 .connection-status {
   position: fixed;
   top: 1.25rem;
@@ -8728,6 +8781,12 @@ html:not(.mobile) main:has(.game__container--home) {
     background: var(--clr-bg-primary-dim);
   }
 }
+// UNIRSE A UNA SALA with no connection (mode picker and menus): faded, not
+// the disabled buttons' yellow face
+button.btn.home-join:disabled {
+  background: var(--clr-dark);
+  opacity: 0.4;
+}
 
 // "Descarga [logo]": the title with the LEXIO logo instead of the word
 .install-modal__title {
@@ -9160,9 +9219,27 @@ html:not(.mobile) .daily-info-panel {
     &--saved {
       background: var(--clr-win);
     }
+    // No connection: the mode can't be played now
+    &--offline {
+      background: var(--clr-lose);
+    }
   }
   &__chevron {
     display: none;
+  }
+  // No connection (FIESTA, a daily challenge not loaded): greyed, no hover
+  // (button.…:disabled: over the disabled buttons' faded yellow)
+  @at-root button#{&}--offline:disabled,
+    button#{&}--offline:disabled:hover {
+    opacity: 1;
+    background-color: var(--clr-dark);
+    cursor: not-allowed;
+    transform: none;
+    border-color: var(--clr-ink);
+    box-shadow: 0 var(--ink-drop) 0 var(--clr-ink);
+  }
+  &--offline > :not(.mode-tile__new) {
+    opacity: 0.45;
   }
 }
 // Desktop: the picker alone, as wide as a mode's two boxes (menu + ranking)

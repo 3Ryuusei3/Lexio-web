@@ -5,6 +5,7 @@ import usersIcon from "./../assets/users.svg";
 import userPlusIcon from "./../assets/user-plus.svg";
 
 import Difficulty from "../types/Difficulty";
+import { useOnline } from "../utils/online";
 
 /** single: play alone · multi: create a room (host) · join: enter a room code */
 export type StartMode = "single" | "multi" | "join";
@@ -41,6 +42,9 @@ export default function PlayersSelector({
   classic,
 }: PlayersSelectorProps) {
   const { t } = useTranslation();
+  // No connection: no rooms (made or joined)
+  const online = useOnline();
+  const offlineTitle = online ? undefined : t("offline.roomsNeedConnection");
 
   // (the ranking shown: none of the ways to play is selected)
   const on = (m: StartMode) => mode === m && !ranking?.active && !classic?.active;
@@ -80,6 +84,8 @@ export default function PlayersSelector({
             type="button"
             className={`btn ${on("multi") ? "selected" : ""} btn--xs`}
             onClick={() => select("multi")}
+            disabled={!online}
+            title={offlineTitle}
           >
             {icon(usersIcon)}
             <span className="players-selector__label">
@@ -91,6 +97,8 @@ export default function PlayersSelector({
               type="button"
               className={`btn ${on("join") ? "selected" : ""} btn--xs`}
               onClick={() => select("join")}
+              disabled={!online}
+              title={offlineTitle}
             >
               {icon(userPlusIcon)}
               <span className="players-selector__label">{t("players.join")}</span>

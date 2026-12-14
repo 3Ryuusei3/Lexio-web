@@ -364,6 +364,14 @@
     "level": "Nivel {{level}}",
     "getReady": "Prepárate"
   },
+  "offline": {
+    "offline": "SIN CONEXIÓN",
+    "pending_one": "{{count}} PARTIDA SE SUBIRÁ AL VOLVER LA CONEXIÓN",
+    "pending_other": "{{count}} PARTIDAS SE SUBIRÁN AL VOLVER LA CONEXIÓN",
+    "needsConnection": "NECESITA CONEXIÓN",
+    "roomsNeedConnection": "LAS SALAS NECESITAN CONEXIÓN A INTERNET",
+    "saveNeedsConnection": "SIN CONEXIÓN: AHORA NO SE PUEDE GUARDAR LA PARTIDA"
+  },
   "connection": {
     "disconnected": "Conexión perdida",
     "reconnecting": "Reconectando...",

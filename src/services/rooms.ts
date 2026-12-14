@@ -2,6 +2,8 @@ import { supabase } from "../lib/supabase";
 import { markScoreSaved } from "../realtime/scoresRealtime";
 import { PostgrestError } from "@supabase/supabase-js";
 import { getDeviceId } from "../utils/deviceId";
+import { isNetworkError } from "../utils/online";
+import { queuePendingScore, type RoomsScoreArgs } from "./pendingScores";
 
 interface ScoreRecord {
   id: number;
@@ -226,27 +228,20 @@ export async function insertScore(
   }
 }
 
-// Function to insert a score with the next sequential ID
-export async function insertScoreWithNextId(
-  name: string,
-  score: number,
-  level: number,
-  difficulty: string,
-  language: string,
-  createdAt: string,
-  rounds: number,
-  perfects: number,
+/** Sends a CLÁSICO score (also the queued ones, see scoreUpload.ts) */
+export async function sendScoreWithNextId(
+  a: RoomsScoreArgs,
 ): Promise<DbResponse<ScoreRecord[]>> {
   try {
     const base = {
-      p_name: name,
-      p_score: score,
-      p_level: level,
-      p_difficulty: difficulty,
-      p_language: language,
-      p_created_at: createdAt,
-      p_rounds: rounds,
-      p_perfects: perfects,
+      p_name: a.name,
+      p_score: a.score,
+      p_level: a.level,
+      p_difficulty: a.difficulty,
+      p_language: a.language,
+      p_created_at: a.createdAt,
+      p_rounds: a.rounds,
+      p_perfects: a.perfects,
     };
     // With the device id (guest games join the account created here later)
     const res = await supabase.rpc("insert_score_with_next_id", {
@@ -258,10 +253,31 @@ export async function insertScoreWithNextId(
       res.error?.code === "PGRST202"
         ? await supabase.rpc("insert_score_with_next_id", base)
         : res;
-    markScoreSaved();
+    if (!done.error) markScoreSaved();
     return done;
   } catch (error) {
-    console.error("Error in insertScoreWithNextId:", error);
     return { data: null, error: error as PostgrestError };
   }
+}
+
+// Function to insert a score with the next sequential ID. With no
+// connection it's kept on the device and sent later (pendingScores.ts).
+export async function insertScoreWithNextId(
+  name: string,
+  score: number,
+  level: number,
+  difficulty: string,
+  language: string,
+  createdAt: string,
+  rounds: number,
+  perfects: number,
+): Promise<DbResponse<ScoreRecord[]>> {
+  const args = { name, score, level, difficulty, language, createdAt, rounds, perfects };
+  const done = await sendScoreWithNextId(args);
+  if (isNetworkError(done.error)) {
+    queuePendingScore({ kind: "rooms", args });
+    return { data: null, error: null };
+  }
+  if (done.error) console.error("Error in insertScoreWithNextId:", done.error);
+  return done;
 }

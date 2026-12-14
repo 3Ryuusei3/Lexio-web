@@ -15,10 +15,13 @@ import { isMobileLayout } from './hooks/useMobileLayout'
 import { shouldUseFluidScale } from './hooks/fluidScale'
 import { fontsReady } from './utils/fontsReady'
 import { applySavedBackgroundMotion } from './utils/backgroundMotion'
+import { installScoreUpload } from './services/scoreUpload'
 
 // Uncaught errors to the database (production) and a reload when a lazy
 // screen's file is gone after a deploy
 installErrorReporting()
+// Games played offline: their scores go up once there's a connection
+installScoreUpload()
 
 // The layout's class before the first paint (App keeps it in sync after):
 // otherwise phones got one frame of the desktop layout

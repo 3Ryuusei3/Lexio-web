@@ -5,6 +5,7 @@ import useMobileLayout from "../hooks/useMobileLayout";
 import { usePlayLanguage } from "../i18n/playLanguage";
 import { MODE_TAGS, TAG_ICON } from "./modeTags";
 import { useSavedGames } from "../utils/savedGame";
+import { useOnline } from "../utils/online";
 
 const stroke = {
   fill: "none",
@@ -74,11 +75,18 @@ interface Props {
   onPick: (mode: GameModeId) => void;
   /** Today's challenge already played (once known) */
   dailyPlayed?: boolean;
+  /** Today's challenge already loaded (it can be played offline) */
+  dailyReady?: boolean;
 }
 
 /** Home, first step: what to play (then that mode's menu) */
-export default function ModePicker({ onPick, dailyPlayed }: Props) {
+export default function ModePicker({ onPick, dailyPlayed, dailyReady }: Props) {
   const { t } = useTranslation();
+  // No connection: FIESTA (rooms only) and a daily challenge not loaded yet
+  // can't be played
+  const online = useOnline();
+  const needsServer = (m: GameModeId) =>
+    !online && (m === "fiesta" || (m === "daily" && !dailyReady));
   // The daily challenge's word is Spanish: not offered in English (yet)
   const playLanguage = usePlayLanguage();
   const modes = (["arcade", "babel", "daily", "fiesta"] as GameModeId[]).filter(
@@ -101,10 +109,15 @@ export default function ModePicker({ onPick, dailyPlayed }: Props) {
           <button
             key={m}
             type="button"
-            className={`mode-tile mode-tile--${m}`}
+            className={`mode-tile mode-tile--${m} ${needsServer(m) ? "mode-tile--offline" : ""}`}
             onClick={() => onPick(m)}
+            disabled={needsServer(m)}
           >
-            {hasSaved(m) ? (
+            {needsServer(m) ? (
+              <span className="mode-tile__new mode-tile__new--offline">
+                {t("offline.needsConnection")}
+              </span>
+            ) : hasSaved(m) ? (
               <span className="mode-tile__new mode-tile__new--saved">
                 {t("home.tags.saved")}
               </span>
@@ -114,7 +127,7 @@ export default function ModePicker({ onPick, dailyPlayed }: Props) {
                 {t(m === "arcade" ? "home.tags.updated" : "home.tags.new")}
               </span>
             )}
-            {m === "daily" && dailyPlayed === false && (
+            {m === "daily" && dailyPlayed === false && !needsServer(m) && (
               <span className="mode-tile__new mode-tile__new--daily">
                 {t("home.tags.pending")}
               </span>

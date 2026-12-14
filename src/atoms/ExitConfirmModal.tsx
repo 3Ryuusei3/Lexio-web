@@ -11,6 +11,7 @@ import { showToast } from "./Toast";
 import useAuthStore from "../store/useAuthStore";
 import closeIcon from "../assets/close.svg";
 import GameSound from "./GameSound";
+import { isOnline } from "../utils/online";
 import useMobileLayout from "../hooks/useMobileLayout";
 
 /**
@@ -102,7 +103,8 @@ export default function ExitConfirmModal() {
                     const result = await pauseGame(navigate);
                     setPausing(false);
                     if (result === "taken") showToast(t("savedGame.taken"), "warning", 6000);
-                    if (result === "error") showToast(t("savedGame.saveError"), "error");
+                    if (result === "error")
+                      showToast(t(isOnline() ? "savedGame.saveError" : "offline.saveNeedsConnection"), "error");
                   }}
                 >
                   {t("game.pause")}

@@ -4,7 +4,10 @@ import { notifyOwnScore } from "../realtime/scoresRealtime";
  * `run_scores` so the infinite rankings (table `rooms`) never mix them in.
  * Needs the 20261130120000_game_modes migration.
  */
+import type { PostgrestError } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
+import { isNetworkError } from "../utils/online";
+import { queuePendingScore } from "./pendingScores";
 import { getDeviceId } from "../utils/deviceId";
 import type { GameModeId } from "../modes/types";
 
@@ -41,7 +44,8 @@ export interface NewRunScore {
   players?: "single" | "multi";
 }
 
-export async function insertRunScore(s: NewRunScore) {
+/** Sends a run score (also the queued ones, see scoreUpload.ts) */
+export async function sendRunScore(s: NewRunScore) {
   const base = {
     p_mode: s.mode,
     p_difficulty: s.difficulty,
@@ -54,14 +58,34 @@ export async function insertRunScore(s: NewRunScore) {
     p_details: s.details ?? null,
     p_players: s.players ?? "single",
   };
-  const res = await supabase.rpc("insert_run_score", {
-    ...base,
-    p_device_id: getDeviceId(),
-  });
-  // Database without the accounts migration yet
-  const done = res.error?.code === "PGRST202" ? await supabase.rpc("insert_run_score", base) : res;
-  if (!done.error)
-    notifyOwnScore({ mode: s.mode, difficulty: s.difficulty, language: s.language, challenge_number: null });
+  try {
+    const res = await supabase.rpc("insert_run_score", {
+      ...base,
+      p_device_id: getDeviceId(),
+    });
+    // Database without the accounts migration yet
+    const done = res.error?.code === "PGRST202" ? await supabase.rpc("insert_run_score", base) : res;
+    if (!done.error)
+      notifyOwnScore({ mode: s.mode, difficulty: s.difficulty, language: s.language, challenge_number: null });
+    return done;
+  } catch (error) {
+    return { data: null, error: error as PostgrestError };
+  }
+}
+
+/** Saves a run's score. With no connection it's kept on the device and
+ *  sent later (pendingScores.ts); the time it was played goes in its
+ *  details (the table's date is the one it arrives). */
+export async function insertRunScore(s: NewRunScore) {
+  const done = await sendRunScore(s);
+  if (isNetworkError(done.error)) {
+    const playedAt = new Date().toISOString();
+    queuePendingScore({
+      kind: "run",
+      args: { ...s, details: { ...(s.details ?? {}), playedAt } } as unknown as Record<string, unknown>,
+    });
+    return { data: null, error: null };
+  }
   return done;
 }
 

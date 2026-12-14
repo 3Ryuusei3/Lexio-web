@@ -379,6 +379,14 @@
     "level": "Level {{level}}",
     "getReady": "Get ready"
   },
+  "offline": {
+    "offline": "OFFLINE",
+    "pending_one": "{{count}} GAME WILL BE UPLOADED WHEN YOU'RE BACK ONLINE",
+    "pending_other": "{{count}} GAMES WILL BE UPLOADED WHEN YOU'RE BACK ONLINE",
+    "needsConnection": "NEEDS A CONNECTION",
+    "roomsNeedConnection": "ROOMS NEED AN INTERNET CONNECTION",
+    "saveNeedsConnection": "OFFLINE: THE GAME CAN'T BE SAVED RIGHT NOW"
+  },
   "connection": {
     "disconnected": "Connection lost",
     "reconnecting": "Reconnecting...",

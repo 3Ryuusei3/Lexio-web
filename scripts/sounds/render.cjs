@@ -107,7 +107,11 @@ for (const [file, sound] of Object.entries(FILES)) {
   const w = path.join(tmp, file + ".wav");
   const m = path.join(out, file + ".mp3");
   fs.writeFileSync(w, wav(x));
-  execFileSync("lame", ["--quiet", "-m", "m", "-b", file.startsWith("music-") ? "64" : LOOPS.has(file) ? "80" : "96", w, m]);
+  // Small files (the whole app is saved on the phone, see public/sw.js):
+  // loops at 48 kbps / 32 kHz (synth sounds have little above 16 kHz),
+  // short sounds at 64 kbps
+  const quality = LOOPS.has(file) ? ["-b", "48", "--resample", "32"] : ["-b", "64"];
+  execFileSync("lame", ["--quiet", "-m", "m", ...quality, w, m]);
   const kb = fs.statSync(m).size / 1024;
   total += kb;
   console.log(file.padEnd(14), (x.length / S.SR).toFixed(2).padStart(6) + " s", kb.toFixed(0).padStart(5) + " KB");
