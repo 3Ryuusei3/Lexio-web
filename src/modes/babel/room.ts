@@ -28,6 +28,8 @@ const THROTTLE_MS = 120;
 export type BabelAction =
   | { type: "vote"; cardId: string }
   | { type: "closeVote" }
+  /** Amuleto: the choice's cards drawn again (once a choice) */
+  | { type: "rerollChoice" }
   | { type: "shopVote"; key: string | null }
   | { type: "freeze" }
   | { type: "reveal" }

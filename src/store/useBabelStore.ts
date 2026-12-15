@@ -115,9 +115,24 @@ export interface BabelRunState {
   echoPending: boolean;
   /** Tijeras: the next pact picked punishes half */
   scissorsPending: boolean;
-  /** Amuleto: the next card choice has 4 cards, one rare at least */
-  /** Amuleto: every choice from now on has 4 cards */
+  /** Amuleto: every card choice can be drawn again once */
   amuletPending: boolean;
+  /** Amuleto: the choice open now was drawn again already… */
+  choiceRerolled: boolean;
+  /** …and it is an elite floor's (only rare and epic cards) */
+  choiceRareOnly: boolean;
+  /** Lingote, Corazón de piedra: multiplier more on this floor (counted
+   *  when it starts) */
+  floorMult: number;
+  /** Mecenas: hint letters this floor starts with */
+  patronHints: number;
+  /** Austero: points of this floor's words that don't add (they counted
+   *  for the goal) */
+  floorWithheld: number;
+  /** Fénix: the floor being played is a failed one played again */
+  phoenixRetry: boolean;
+  /** Pleno: the floor whose perfect play last gave a life (0: none) */
+  cleanLast: number;
   /** Bendición: the next card picked (one that can be improved) comes
    *  improved */
   blessPending: boolean;
@@ -281,6 +296,13 @@ export const INITIAL_RUN: BabelRunState = {
   echoPending: false,
   scissorsPending: false,
   amuletPending: false,
+  choiceRerolled: false,
+  choiceRareOnly: false,
+  floorMult: 0,
+  patronHints: 0,
+  floorWithheld: 0,
+  phoenixRetry: false,
+  cleanLast: 0,
   blessPending: false,
   magnifiers: 0,
   revealedWords: [],

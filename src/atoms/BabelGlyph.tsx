@@ -692,6 +692,267 @@ SHAPES.relicOracle = (
   </>
 );
 
+// ── Fifth batch (families) ──
+// Lingote: gold bars stacked (two below, one on top)
+SHAPES.ingot = (
+  <>
+    <path {...fill} d="M1.5 21.5 3 16.2h7.6l1.4 5.3zM12 21.5l1.4-5.3H21l1.5 5.3zM6.8 14.6l1.4-5.3h7.6l1.4 5.3z" />
+    <path {...st(2.4)} d="M12 2.5v3.6M10.2 4.3h3.6" />
+  </>
+);
+// Tesorero: a coin and a plus
+SHAPES.treasurer = (
+  <>
+    <circle {...st(2.8)} cx="9.5" cy="14.5" r="7" />
+    <circle {...fill} cx="9.5" cy="14.5" r="3.4" />
+    <path {...st(3)} d="M18.5 2.5v6.5M15.25 5.75h6.5" />
+  </>
+);
+// Mecenas: a coin paying for a letter tile
+SHAPES.patron = (
+  <>
+    <path
+      {...fill}
+      fillRule="evenodd"
+      d="M7 2a5 5 0 1 1 0 10A5 5 0 0 1 7 2zm0 3.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6z"
+    />
+    <rect {...st(2.6)} x="9.5" y="9.5" width="12" height="12" rx="2.6" />
+    <path {...st(2.4)} d="M12.8 18.6l2.7-6 2.7 6M13.8 16.5h3.4" />
+  </>
+);
+// Caja fuerte: a safe, its dial and handle, on its feet
+SHAPES.vault = (
+  <>
+    <path
+      {...fill}
+      fillRule="evenodd"
+      d="M5 2.5h14A2.5 2.5 0 0 1 21.5 5v12a2.5 2.5 0 0 1-2.5 2.5H5A2.5 2.5 0 0 1 2.5 17V5A2.5 2.5 0 0 1 5 2.5zM10.5 6.2a4.8 4.8 0 1 0 0 9.6 4.8 4.8 0 0 0 0-9.6zM16.8 7.5v7h2v-7z"
+    />
+    <circle {...fill} cx="10.5" cy="11" r="1.9" />
+    <rect {...fill} x="4.5" y="18.5" width="3.5" height="3.5" rx="0.9" />
+    <rect {...fill} x="16" y="18.5" width="3.5" height="3.5" rx="0.9" />
+  </>
+);
+// Usura: a coin under lock
+SHAPES.usury = (
+  <>
+    <path
+      {...fill}
+      fillRule="evenodd"
+      d="M8 2.9a5.6 5.6 0 1 1 0 11.2A5.6 5.6 0 0 1 8 2.9zm0 3.6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"
+    />
+    <rect {...fill} x="13" y="14.5" width="9" height="7.5" rx="1.8" />
+    <path {...st(2.6)} d="M15.3 14.5v-1.8a2.2 2.2 0 0 1 4.4 0v1.8" />
+  </>
+);
+// Tesoro del dragón: a heap of coins, glinting
+SHAPES.hoard = (
+  <>
+    <circle {...fill} cx="5.4" cy="18.6" r="3.1" />
+    <circle {...fill} cx="12" cy="18.6" r="3.1" />
+    <circle {...fill} cx="18.6" cy="18.6" r="3.1" />
+    <circle {...fill} cx="8.7" cy="12.9" r="3.1" />
+    <circle {...fill} cx="15.3" cy="12.9" r="3.1" />
+    <circle {...fill} cx="12" cy="7.2" r="3.1" />
+    <path {...fill} d="M4.5 2l.75 1.75L7 4.5l-1.75.75L4.5 7l-.75-1.75L2 4.5l1.75-.75zM19.5 3.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" />
+  </>
+);
+// Rayo: a zigzag striking the ground
+SHAPES.bolt = (
+  <>
+    <path {...st(3)} d="M15 2 8.5 10.5h7L10.2 17.5" />
+    <path {...fill} d="M7.2 21.2l.9-6.4 5.2 3.9z" />
+    <path {...st(2.6)} d="M2.5 22h3M15 22h6.5" />
+  </>
+);
+// A toda prisa: a clock rushing (speed lines behind it)
+SHAPES.rush = (
+  <>
+    <circle {...st(2.8)} cx="14.5" cy="12" r="7.5" />
+    <path {...st(2.8)} d="M14.5 8v4l2.6 1.8" />
+    <path {...st(2.8)} d="M1.8 8h3M1.5 12h2.6M1.8 16h3" />
+  </>
+);
+// Atajo: the long way round (dashed) and the arrow cutting across
+SHAPES.shortcut = (
+  <>
+    <path {...st(2.2)} d="M3.5 20.5h17v-17" strokeDasharray="2.4 3" />
+    <path {...st(3.2)} d="M4 17.5Q8 8.5 17 5.5" />
+    <path {...fill} d="M20.5 4.2 13.6 2.6l2.6 7.2z" />
+  </>
+);
+// Cometa: its head and the tail behind it
+SHAPES.comet = (
+  <>
+    <circle {...fill} cx="16.5" cy="7.5" r="4.8" />
+    <path {...st(3)} d="M12.6 11.4 3.5 20.5M11.2 6.4 5.5 12.1M17.6 12.4l-5.4 5.4" />
+  </>
+);
+// Domador: the lion tamer's chair
+SHAPES.tamer = (
+  <path
+    {...st(3)}
+    d="M6.5 2.5V13M6.5 6.5h5M6.5 13H18M8.2 13 6 21.5M16.3 13l2.2 8.5M7.4 17.5h9.8"
+  />
+);
+// Coleccionista: a jar, coins inside
+SHAPES.collector = (
+  <>
+    <rect {...fill} x="6.5" y="1.8" width="11" height="3.4" rx="1.1" />
+    <path
+      {...st(2.6)}
+      d="M8.5 6.5v1.2C6.2 8.8 5 10.4 5 12.6v6.4a2.5 2.5 0 0 0 2.5 2.5h9a2.5 2.5 0 0 0 2.5-2.5v-6.4c0-2.2-1.2-3.8-3.5-4.9V6.5"
+    />
+    <circle {...fill} cx="9.6" cy="17.4" r="1.9" />
+    <circle {...fill} cx="14.4" cy="17.4" r="1.9" />
+    <circle {...fill} cx="12" cy="13.4" r="1.9" />
+  </>
+);
+// Adrenalina: a heartbeat line
+SHAPES.adrenaline = <path {...st(3)} d="M1.5 13h4.3l2-4.5 3.2 11 3.4-16 2.6 9.5h5.5" />;
+// Temerario: a skull
+SHAPES.daredevil = (
+  <path
+    {...fill}
+    fillRule="evenodd"
+    d="M12 2a8.2 8.2 0 0 0-8.2 8.2c0 2.7 1.3 4.8 3.2 6v3.8A1.6 1.6 0 0 0 8.6 21.6h6.8a1.6 1.6 0 0 0 1.6-1.6v-3.8c1.9-1.2 3.2-3.3 3.2-6A8.2 8.2 0 0 0 12 2zM8.7 8.6a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4zm6.6 0a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4zM12 13.8l-1.3 2.4h2.6zM10.2 18.4v3.2h1.1v-3.2zm2.5 0v3.2h1.1v-3.2z"
+  />
+);
+// La arena: a colosseum, two rows of arches
+SHAPES.arena = (
+  <>
+    <rect {...fill} x="1.5" y="3.5" width="21" height="3" rx="1" />
+    <path
+      {...fill}
+      fillRule="evenodd"
+      d="M2.5 7.5h19v14h-19zM4.55 13.8v-2.5a1.8 1.8 0 0 1 3.6 0v2.5zm5.65 0v-2.5a1.8 1.8 0 0 1 3.6 0v2.5zm5.65 0v-2.5a1.8 1.8 0 0 1 3.6 0v2.5zM4.55 21.5v-2.7a1.8 1.8 0 0 1 3.6 0v2.7zm5.65 0v-2.7a1.8 1.8 0 0 1 3.6 0v2.7zm5.65 0v-2.7a1.8 1.8 0 0 1 3.6 0v2.7z"
+    />
+  </>
+);
+// Corazón de piedra: a heart cut like a stone, its facets showing
+SHAPES.stoneheart = (
+  <path
+    {...st(2.6)}
+    d="M12 21 3 11.5V7l3.5-3.5H9l3 3 3-3h2.5L21 7v4.5zM3.2 7.2 9 9.5l3-3 3 3 5.8-2.3M9 9.5 12 21l3-11.5"
+  />
+);
+// Transfusión: a blood bag with its cross, the tube below
+SHAPES.transfusion = (
+  <>
+    <path
+      {...fill}
+      fillRule="evenodd"
+      d="M6 2.5h12A1.5 1.5 0 0 1 19.5 4v8.5a6 6 0 0 1-6 6h-3a6 6 0 0 1-6-6V4A1.5 1.5 0 0 1 6 2.5zM10.9 6.5v2.6H8.3v2.2h2.6v2.6h2.2v-2.6h2.6V9.1h-2.6V6.5z"
+    />
+    <path {...st(2.6)} d="M12 18.5v4" />
+  </>
+);
+// Fénix: a bird rising, wings up, a flame for a tail
+SHAPES.phoenix = (
+  <>
+    <path {...fill} d="M12 13.5C9.5 9.2 6.2 5.2 1.8 3.8c.6 4.6 3 8.6 7.4 10.6zM12 13.5c2.5-4.3 5.8-8.3 10.2-9.7-.6 4.6-3 8.6-7.4 10.6z" />
+    <circle {...fill} cx="12" cy="8.6" r="2.4" />
+    <path {...fill} d="M12 11.5c2.4 3.2 3 6 0 11-3-5-2.4-7.8 0-11z" />
+  </>
+);
+// Sangría: a knife and a drop of blood
+SHAPES.bloodletting = (
+  <>
+    <path {...fill} d="M15.6 5.6 18.4 8.4 7.6 18.2 2.6 19.4 3.8 14.4z" />
+    <path {...st(2.8)} d="M14 4l6 6" />
+    <path {...st(3.2)} d="M19.2 4.8l2.3-2.3" />
+    <path {...fill} d="M16.5 13.2s3.2 3.5 3.2 5.6a3.2 3.2 0 0 1-6.4 0c0-2.1 3.2-5.6 3.2-5.6z" />
+  </>
+);
+// Corazón de león: a heart wearing a crown
+SHAPES.lionheart = (
+  <>
+    <path
+      {...fill}
+      transform="translate(3.6 7) scale(0.7)"
+      d="M12 21S3 15.2 3 9a4.6 4.6 0 0 1 9-1.6A4.6 4.6 0 0 1 21 9c0 6.2-9 12-9 12z"
+    />
+    <path {...fill} d="M5.8 9.4 5 2.8l3.6 2.6L12 1.3l3.4 4.1L19 2.8l-.8 6.6z" />
+  </>
+);
+// Equilibrista: a figure on the rope, its pole across
+SHAPES.tightrope = (
+  <>
+    <circle {...fill} cx="12" cy="4" r="2.3" />
+    <path {...st(3)} d="M12 7.5v6M12 13.5l-2 4.8M12 13.5l2 4.8" />
+    <path {...st(2.6)} d="M2.5 11.5Q12 7.5 21.5 11.5M1.5 18.5c7 2.4 14 2.4 21 0" />
+  </>
+);
+// Justo: the pointer right on the mark
+SHAPES.exact = (
+  <>
+    <path {...fill} d="M7 2.5h10L12 9.5z" />
+    <path {...st(3)} d="M2.5 14h19M12 11.5v8.5M5 14v3.5M19 14v3.5" />
+  </>
+);
+// Techo: a slab on top, bars growing up to it and stopping
+SHAPES.ceiling = (
+  <>
+    <rect {...fill} x="1.5" y="2.5" width="21" height="3.8" rx="1.2" />
+    <rect {...fill} x="2.5" y="15" width="5" height="6.5" rx="1.2" />
+    <rect {...fill} x="9.5" y="11" width="5" height="10.5" rx="1.2" />
+    <rect {...fill} x="16.5" y="8.5" width="5" height="13" rx="1.2" />
+  </>
+);
+// Austero: an empty bowl (frugal: only the first words count)
+SHAPES.austere = (
+  <>
+    {/* an empty bowl on its foot, one grain left in it */}
+    <path {...fill} d="M2 10.5h20a10 10 0 0 1-20 0z" />
+    <path {...fill} d="M8 20h8l1 2.5H7z" />
+    <path {...st(2.6)} d="M12 2.5v3" />
+  </>
+);
+// Medida de oro: a balance scale
+SHAPES.goldMeasure = (
+  <>
+    <path {...st(3)} d="M12 3v17M7 21h10M4 6.5h16" />
+    <path {...st(1.8)} d="M4 6.5 1.6 13M4 6.5 6.4 13M20 6.5 17.6 13M20 6.5 22.4 13" />
+    <path {...fill} d="M1 13h6a3 3 0 0 1-6 0zM17 13h6a3 3 0 0 1-6 0z" />
+  </>
+);
+// Cadena de oro: a straight chain (two rings and one seen edge-on)
+SHAPES.chainGold = (
+  <>
+    <rect {...st(2.6)} x="1.5" y="7.5" width="9.5" height="9" rx="4.5" />
+    <rect {...st(2.6)} x="13" y="7.5" width="9.5" height="9" rx="4.5" />
+    <rect {...fill} x="7.5" y="10.5" width="9" height="3" rx="1.5" />
+  </>
+);
+// Diccionario: a thick closed book
+SHAPES.lexicon = (
+  <>
+    <path
+      {...fill}
+      fillRule="evenodd"
+      d="M6 2.5h14v15H6a2 2 0 0 0-2 2v-15a2 2 0 0 1 2-2zM8 6v3h8.5V6z"
+    />
+    <path {...st(2.4)} d="M4 19.5a2 2 0 0 0 2 2h14v-4M7.5 19.5H20" />
+  </>
+);
+// Pleno: a full disc, a star cut out of it
+SHAPES.clean = (
+  <path
+    {...fill}
+    fillRule="evenodd"
+    d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zM12 5.9 13.56 9.32 17.58 9.68 14.52 12.32 15.48 16.28 12 14.18 8.52 16.28 9.48 12.32 6.42 9.68 10.44 9.32z"
+  />
+);
+// Obra maestra: a framed picture (hills and the sun)
+SHAPES.masterwork = (
+  <>
+    <rect {...st(2.8)} x="2.5" y="4" width="19" height="16" rx="1.6" />
+    <path {...fill} d="M5.5 17.5l4.5-6 3 3.6 2.2-2.2 3.3 4.6z" />
+    <circle {...fill} cx="15.8" cy="8.6" r="1.9" />
+    <path {...st(2.4)} d="M9 4l3-2.5L15 4" />
+  </>
+);
+
 /**
  * Card drawings that can also be a clan's emblem or a player's icon: every
  * shape (not the text signs), each drawing once (the heart is used by several
@@ -702,7 +963,8 @@ const NOT_EMBLEMS = new Set(["eliteFloor", "relicCrown"]);
 export const BABEL_EMBLEM_IDS: string[] = (() => {
   const seen = new Set<Shape>();
   return Object.keys(SHAPES).filter((id) => {
-    if (TEXT[id] || NOT_EMBLEMS.has(id) || seen.has(SHAPES[id])) return false;
+    // (the server takes letters only: "tileX2" goes in as "bonusTiles", same drawing)
+    if (TEXT[id] || NOT_EMBLEMS.has(id) || !/^[a-zA-Z]{2,20}$/.test(id) || seen.has(SHAPES[id])) return false;
     seen.add(SHAPES[id]);
     return true;
   });
@@ -755,3 +1017,80 @@ export function GlyphLayers({ shape }: { shape: React.ReactNode }) {
   );
 }
 
+
+/**
+ * Card families: a tiny emblem for a card's corner (12–14 px). Not card
+ * drawings (not in SHAPES, so never clan emblems or player icons; they may
+ * repeat a simple shape like the heart or the star). Plain filled shapes, no
+ * ink outline: at that size the outline and drop would melt them into a blob.
+ */
+export type BabelFamily =
+  | "avaro"
+  | "veloz"
+  | "retador"
+  | "corazones"
+  | "mesura"
+  | "cadena"
+  | "lexico"
+  | "perfeccion"
+  | "apoyo";
+
+export const FAMILY_SHAPES: Record<BabelFamily, React.ReactNode> = {
+  // A coin: its rim and centre
+  avaro: (
+    <path
+      {...fill}
+      fillRule="evenodd"
+      d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 3.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zm0 2.5a4 4 0 1 1 0 8 4 4 0 0 1 0-8z"
+    />
+  ),
+  // A lightning bolt
+  veloz: <path {...fill} d="M14 1.5 3.5 13.5h7L8.5 22.5l12-13h-7z" />,
+  // A flame
+  retador: (
+    <path
+      {...fill}
+      d="M12 1.5c1.3 4.5 7 6.5 7 13a7 7 0 0 1-14 0c0-3.4 1.7-5.7 3.5-7 0 2.4 1.2 4 2.8 4 .4-3.8-1-6.4.7-10z"
+    />
+  ),
+  // A heart
+  corazones: (
+    <path {...fill} d="M12 21.5S2.5 15.5 2.5 9a4.8 4.8 0 0 1 9.5-1.7A4.8 4.8 0 0 1 21.5 9c0 6.5-9.5 12.5-9.5 12.5z" />
+  ),
+  // A level: two marks and the line between them
+  mesura: <path {...st(3.6)} d="M3.5 5.5v13M20.5 5.5v13M3.5 12h17" />,
+  // Two chain links
+  cadena: (
+    <>
+      <rect {...st(3.2)} x="1.8" y="7" width="12.4" height="10" rx="5" />
+      <rect {...st(3.2)} x="9.8" y="7" width="12.4" height="10" rx="5" />
+    </>
+  ),
+  // A letter tile, its A cut out
+  lexico: (
+    <path
+      {...fill}
+      fillRule="evenodd"
+      d="M6.5 2h11A4.5 4.5 0 0 1 22 6.5v11a4.5 4.5 0 0 1-4.5 4.5h-11A4.5 4.5 0 0 1 2 17.5v-11A4.5 4.5 0 0 1 6.5 2zM10.4 5.5 5.8 18.5h3l.9-2.7h4.6l.9 2.7h3L13.6 5.5zM12 9.3l1.5 4.3h-3z"
+    />
+  ),
+  // A star
+  perfeccion: (
+    <path {...fill} d="M12 1.5l3 6.6 7.2.7-5.4 4.9 1.6 7.1L12 17.1l-6.4 3.7 1.6-7.1-5.4-4.9 7.2-.7z" />
+  ),
+  // A shield
+  apoyo: <path {...fill} d="M12 1.5 3.5 5v6.5c0 5.5 3.6 9.1 8.5 11 4.9-1.9 8.5-5.5 8.5-11V5z" />,
+};
+
+export function FamilyGlyph({ family, className = "" }: { family: BabelFamily; className?: string }) {
+  return (
+    <svg
+      className={`babel-family-glyph ${className}`}
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {FAMILY_SHAPES[family]}
+    </svg>
+  );
+}

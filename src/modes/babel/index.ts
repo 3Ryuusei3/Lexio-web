@@ -1,9 +1,8 @@
 /**
  * BABEL: a 10-floor tower. Each floor is passed by reaching its goal; then
- * one of three cards is picked; shops after floors 5 and 9; floor 10 is the
+ * one of four cards is picked; shops after floors 3 and 9; floor 10 is the
  * boss. Solo for now (rooms in phase 2).
  */
-import { SHOW_LETTERS_RANGE } from "../../constant";
 import type { GameModeDefinition, LevelConfig, LevelContext } from "../types";
 import { BASE_EFFECTS, floorEffects } from "./cards";
 import {
@@ -12,6 +11,7 @@ import {
   floorBoard,
   floorObjective,
   floorSpec,
+  revealPct,
   tideDelta,
 } from "./floors";
 import useBabelStore from "../../store/useBabelStore";
@@ -34,7 +34,6 @@ const babelMode: GameModeDefinition = {
   levelConfig(level: number, ctx: LevelContext): LevelConfig {
     // (Tijeras: some pacts only on odd floors)
     const e = floorEffects(ctx.effects ?? BASE_EFFECTS, level);
-    const spec = floorSpec(level, ctx.difficulty);
     return {
       // The event's extra floor: an easy goal
       objectivePct: useBabelStore.getState().bonusFloor
@@ -45,10 +44,7 @@ const babelMode: GameModeDefinition = {
               e,
               currentGroupGoalDelta() + tideDelta(e, useBabelStore.getState().tide),
             )),
-      showLettersPct: Math.min(
-        SHOW_LETTERS_RANGE.START.PERCENTAGE + 30,
-        spec.showLettersPct + e.revealBonusPct,
-      ),
+      showLettersPct: revealPct(level, ctx.difficulty, e),
       // Drawn by the controller for each floor (exact counts, not chances)
       mechanicChances: {
         dark: 0,

@@ -21,7 +21,7 @@ import {
   withBoard,
 } from "./cards";
 import { BOSS_BY_ID, blackoutCount, bossPhase, eliteRules, type BossRules } from "./bosses";
-import { BOSS_FLOOR, ELITE_GOAL, eliteTier, floorGoalCap } from "./floors";
+import { BOSS_FLOOR, ELITE_GOAL, eliteTier, floorGoalCap, revealPct } from "./floors";
 import { playPerfect, preloadSfx, sfx } from "../../utils/sfx";
 import {
   completeFloor,
@@ -31,6 +31,7 @@ import {
   failFate,
   pushFx,
   recoverStolenWord,
+  spendLife,
   EVENT_GOLDEN_COINS,
   EVENT_GOLDEN_POINTS,
   EVENT_GRACE_SHARE,
@@ -175,8 +176,10 @@ export interface BabelStatus {
   coldLeftMs: number;
   /** Remate: its seconds are on (words ×3) */
   finale: boolean;
-  /** Combo: the most a word can add (0: no Combo) */
+  /** Combo: the most a word can add (0: no Combo)… */
   comboCap: number;
+  /** …and what each word in a row adds */
+  comboStep: number;
   /** Racha: words it takes (0: no Racha) and the time they have */
   streakWords: number;
   streakWindowMs: number;
@@ -426,6 +429,9 @@ export default function useBabelFloor({
   const [ending, setEnding] = useState<"done" | "time" | "lose" | "life" | "over" | null>(null);
   /** Prórroga: already used on this floor */
   const secondWindRef = useRef(false);
+  /** Transfusión: already used on this floor */
+  const transfusionRef = useRef(false);
+  const livesNow = useBabelStore((s) => s.lives);
   useEffect(() => {
     if (!active || observer || endedRef.current) return;
     // The boss too: beaten, you can keep writing until you finish it
@@ -449,6 +455,22 @@ export default function useBabelFloor({
       sfx("speedUp");
       // Its sign crosses the screen: the clock waits for it
       pauseClock(SCREEN_SIGN_MS / 1000, effects.secondWindSeconds * 1000);
+    } else if (
+      timeUp &&
+      !allFoundTimer.current &&
+      !goalReached &&
+      !isBoss &&
+      effects.transfusionSeconds > 0 &&
+      !transfusionRef.current &&
+      spendLife()
+    ) {
+      // Transfusión: an extra life spent for seconds (once a floor), with
+      // Prórroga's sign
+      transfusionRef.current = true;
+      addSeconds(effects.transfusionSeconds);
+      pushFx([{ kind: "seconds", amount: effects.transfusionSeconds, card: "transfusion" }]);
+      sfx("speedUp");
+      pauseClock(SCREEN_SIGN_MS / 1000, effects.transfusionSeconds * 1000);
     } else if (timeUp && !allFoundTimer.current) {
       // Time's up: "¡se acabó!" for a moment, then the floor ends.
       // Segundo aire (event): short of the goal but past 75 % of it, it
@@ -649,6 +671,12 @@ export default function useBabelFloor({
   );
   const timeLeftNowRef = useRef(timeLeftMs);
   timeLeftNowRef.current = timeLeftMs;
+  const durationNowRef = useRef(durationMs);
+  durationNowRef.current = durationMs;
+  /** Techo: words found past the goal (a coin every few) */
+  const ceilingRef = useRef(0);
+  // (Adrenalina: when the challenges show)
+  const revealAt = revealPct(floor, gameDifficulty, effects);
   useEffect(() => {
     if (!active) {
       seenWordsRef.current = new Set();
@@ -658,6 +686,7 @@ export default function useBabelFloor({
       lastWordRef.current = null;
       huntedRef.current = false;
       recentRef.current = [];
+      ceilingRef.current = 0;
       return;
     }
     if (observer) return;
@@ -690,6 +719,11 @@ export default function useBabelFloor({
     if (fresh.length === 0) return;
     let seconds = 0;
     let goldenCoins = 0;
+    let withheld = 0;
+    // (Domador, Adrenalina: the floor's challenges)
+    const challenges = Object.values(useGameStore.getState().gameMechanics ?? {}).filter(
+      (on) => on === true,
+    ).length;
     const extraBy: Record<string, number> = {};
     const fx: Parameters<typeof pushFx>[0] = [];
     const now = Date.now();
@@ -737,11 +771,17 @@ export default function useBabelFloor({
         !!before &&
         before.length >= 2 &&
         before.slice(-2) === w.word.slice(-2);
+      // (Anagramista: any word found before on the floor, not only the last)
+      const sorted = [...w.word].sort().join("");
       const anagram =
         effects.anagramMultiplier > 1 &&
-        !!before &&
-        before.length === w.word.length &&
-        [...before].sort().join("") === [...w.word].sort().join("");
+        found.some(
+          (o) =>
+            o.word !== w.word &&
+            seenWordsRef.current.has(o.word) &&
+            o.word.length === w.word.length &&
+            [...o.word].sort().join("") === sorted,
+        );
       if (rhymes) sec("rhyme", effects.rhymeSeconds);
       if (anagram) sec("anagram", effects.anagramSeconds);
       // Cazador: the floor's longest word (once; its points below)
@@ -824,10 +864,27 @@ export default function useBabelFloor({
       if (!cold && rhymes) times("rhyme", effects.rhymeMultiplier);
       if (!cold && anagram) times("anagram", effects.anagramMultiplier);
       if (!cold && hunted) pts("hunter", effects.hunterPoints);
+      // Tesorero: a point for every few coins you hold
+      if (!cold && effects.treasurerEvery) {
+        pts("treasurer", Math.floor(useBabelStore.getState().coins / effects.treasurerEvery));
+      }
+      // Domador: more for each challenge of the floor
+      if (!cold && effects.tamerPerChallenge && challenges > 0) {
+        times("tamer", 1 + effects.tamerPerChallenge * challenges);
+      }
+      // Adrenalina: found before the challenges show
+      if (
+        !cold &&
+        effects.adrenalineMultiplier > 1 &&
+        challenges > 0 &&
+        timeLeftNowRef.current / Math.max(1, durationNowRef.current) > revealAt / 100
+      ) {
+        times("adrenaline", effects.adrenalineMultiplier);
+      }
       // Diana: a shining word also counts double
       if (!cold && run.targetWords?.includes(w.word)) times("target", 2);
       if (effects.comboCap) {
-        const combo = Math.min(comboRef.current, effects.comboCap);
+        const combo = Math.min(comboRef.current * effects.comboStep, effects.comboCap);
         comboRef.current += 1;
         pts("combo", combo);
       }
@@ -841,6 +898,22 @@ export default function useBabelFloor({
       if (effects.finaleMs && timeLeftNowRef.current <= effects.finaleMs) {
         pts("finale", 2 * babelWordPoints(w.word, POINTS_PER_LETTER, effects));
       }
+      // Techo: past the goal a word scores nothing (a coin every few)
+      const afterGoal = wordsAtGoalRef.current !== null && nth >= wordsAtGoalRef.current;
+      if (afterGoal && effects.ceilingCoinEvery) {
+        pts("ceiling", -(wordPts + p));
+        ceilingRef.current += 1;
+        if (ceilingRef.current % effects.ceilingCoinEvery === 0) coin("ceiling", 1);
+      }
+      // Austero: past its first words, they count for the goal but add
+      // nothing to the score (mejorado: a second each)
+      if (effects.austereWords && nth >= effects.austereWords) {
+        withheld += Math.max(0, wordPts + p);
+        if (effects.austereSeconds) {
+          seconds += effects.austereSeconds;
+          fx.push({ kind: "seconds", amount: effects.austereSeconds, word: w.word, card: "austere" });
+        }
+      }
       if (p) {
         const lost = Object.fromEntries(Object.entries(ptsBy).filter(([, n]) => n < 0));
         fx.push({ kind: "points", amount: p, word: w.word, card: mainCard(p < 0 ? lost : ptsBy) });
@@ -850,6 +923,10 @@ export default function useBabelFloor({
       if (coins) fx.push({ kind: "coins", amount: coins, word: w.word, card: mainCard(coinBy) });
     }
     if (seconds) addSeconds(seconds);
+    if (withheld) {
+      const r = useBabelStore.getState();
+      r.patch({ floorWithheld: (r.floorWithheld ?? 0) + withheld });
+    }
     if (goldenCoins) {
       const r = useBabelStore.getState();
       r.patch({ coins: r.coins + goldenCoins });
@@ -1096,7 +1173,7 @@ export default function useBabelFloor({
   const [calmSign, setCalmSign] = useState<{ seconds: number; id: number } | null>(null);
   useEffect(() => {
     if (!active) return;
-    const last = fxList.filter((f) => f.card === "calm").pop();
+    const last = fxList.filter((f) => f.card === "calm" || f.card === "transfusion").pop();
     if (!last || last.id === calmSeenRef.current) return;
     calmSeenRef.current = last.id;
     // (not one from before this screen opened)
@@ -1128,7 +1205,14 @@ export default function useBabelFloor({
     status: {
       // (the ref turns once it is used: the clock's next 0 is the end)
       calmReady:
-        active && effects.secondWindSeconds > 0 && !secondWindRef.current && !goalReached,
+        active &&
+        !goalReached &&
+        ((effects.secondWindSeconds > 0 && !secondWindRef.current) ||
+          (effects.transfusionSeconds > 0 &&
+            !transfusionRef.current &&
+            !isBoss &&
+            livesNow > 0 &&
+            (!effects.noLives || effects.firstLifeWorks))),
       coldMs: active ? effects.coldMs : 0,
       coldLeftMs,
       finale:
@@ -1139,6 +1223,7 @@ export default function useBabelFloor({
         timeLeftMs > 0 &&
         timeLeftMs <= effects.finaleMs,
       comboCap: effects.comboCap,
+      comboStep: effects.comboStep,
       streakWords: effects.streakSeconds ? STREAK_WORDS : 0,
       streakWindowMs: STREAK_WINDOW_MS,
       scholarLetter: active ? effects.scholarLetter : "",

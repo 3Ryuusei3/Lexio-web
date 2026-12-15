@@ -66,7 +66,9 @@ export const noticeText = (
           })
       : notice.startsWith("skipped:")
         ? t("babel.skipped", { floor: notice.slice("skipped:".length) })
-        : t(`babel.${notice}`);
+        : notice.startsWith("vault:")
+          ? t("babel.vault", { n: notice.slice("vault:".length) })
+          : t(`babel.${notice}`);
 
 /** Something that happened before this floor (event card…): once */
 export function useBabelNotice() {
@@ -277,7 +279,7 @@ export function BabelStatusPills({ status }: { status: BabelStatus }) {
           ×3
         </span>
       )}
-      {status.comboCap > 0 && <ComboPill value={Math.min(combo, status.comboCap)} />}
+      {status.comboCap > 0 && <ComboPill value={Math.min(combo * (status.comboStep || 1), status.comboCap)} />}
       {status.streakWords > 0 && (
         <StreakPill times={streakTimes} words={status.streakWords} windowMs={status.streakWindowMs} />
       )}

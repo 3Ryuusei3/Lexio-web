@@ -10,12 +10,18 @@ import {
   drawCard,
   drawChoice,
   canUpgrade,
+  cardFamilies,
+  CARD_FAMILIES,
+  familyCounts,
+  familyPull,
+  isBonusCard,
   floorEffects,
   MASTER_PLAY,
   scholarLetterFor,
   withBoard,
 } from "./cards";
 import { pickBoard } from "../../utils/pickBoard";
+import { floorCardBonus, vaultCoins } from "./controller";
 import {
   FLOORS,
   canHaveLongWords,
@@ -35,6 +41,7 @@ import { wordColumn } from "../../utils/wordColumns";
 import {
   computeScore,
   runMultiplier,
+  shopLifeChance,
   floorCoins,
   generateShop,
   openChest,
@@ -161,8 +168,8 @@ describe("cards", () => {
       const owned = [{ id: "hourglass", upgraded: false }];
       const choice = drawChoice(owned);
       const [a, b] = choice;
-      expect(choice).toHaveLength(3);
-      expect(new Set(choice).size).toBe(3);
+      expect(choice).toHaveLength(4);
+      expect(new Set(choice).size).toBe(4);
       expect(choice).not.toContain("hourglass");
       expect(CARDS.find((c) => c.id === a)!.kind).toBe("advantage");
       expect(CARDS.find((c) => c.id === b)!.kind).toBe("pact");
@@ -245,14 +252,15 @@ describe("economy", () => {
     const shop = generateShop(5, [], BASE_EFFECTS);
     expect(shop).toHaveLength(4);
     expect(shop.filter((o) => o.item === "card")).toHaveLength(1);
-    // Everything but magnifier and amulet already seen: those two come
-    const seen = ["freeze", "chest", "ladder", "jackpot", "umbrella", "wildcard"];
+    // Everything but magnifier and umbrella already seen: those two come
+    // (Amuleto is a relic now: never sold)
+    const seen = ["freeze", "chest", "ladder", "jackpot", "wildcard"];
     for (let i = 0; i < 20; i++) {
       const items = generateShop(5, [], BASE_EFFECTS, Math.random, seen)
         .filter((o) => o.item !== "extraLife" && o.item !== "card")
         .map((o) => o.item)
         .sort();
-      expect(items).toEqual(["amulet", "magnifier"]);
+      expect(items).toEqual(["magnifier", "umbrella"]);
     }
     // Pacts can be sold too
     const kinds = new Set(
@@ -270,6 +278,23 @@ describe("economy", () => {
       expect(generateShop(5, [], BASE_EFFECTS).some((o) => o.item === "sage")).toBe(false);
       expect(generateShop(5, [], BASE_EFFECTS).some((o) => o.item === "exorcist")).toBe(false);
     }
+  });
+
+  it("the shop's extra life: always in a fresh first shop, not always after a reroll", () => {
+    expect(shopLifeChance([], 3, false)).toBe(1);
+    expect(shopLifeChance([], 3, true)).toBe(0.75);
+    // (the last shop: less often without CORAZONES cards)
+    expect(shopLifeChance([], 9, false)).toBe(0.5);
+    const hearts = [
+      { id: "calm", upgraded: false },
+      { id: "transfusion", upgraded: false },
+    ];
+    expect(shopLifeChance(hearts, 9, false)).toBe(0.75);
+    expect(
+      generateShop(3, [], BASE_EFFECTS, () => 0.9, [], { lifeChance: 0.75 }).some(
+        (o) => o.item === "extraLife",
+      ),
+    ).toBe(false);
   });
 
   it("final score", () => {
@@ -496,7 +521,7 @@ describe("cards of the second batch", () => {
     // Tormenta with Tijeras: two strikes
     expect(computeEffects([{ id: "storm", upgraded: false, power: 0.5 }]).lightningStrikes).toBe(2);
     expect(computeEffects([{ id: "storm", upgraded: false }]).lightningStrikes).toBe(3);
-    expect(computeEffects([{ id: "opening", upgraded: false, power: 2 }]).openingMultiplier).toBe(5);
+    expect(computeEffects([{ id: "opening", upgraded: false, power: 2 }]).openingMultiplier).toBe(7);
     expect(computeEffects([{ id: "hunter", upgraded: false, power: 2 }]).hunterSeconds).toBe(20);
     expect(computeEffects([{ id: "loan", upgraded: false }]).timeBonus).toBe(20);
   });
@@ -556,9 +581,78 @@ describe("new cards", () => {
     }
   });
 
-  it("Amuleto: 4 cards", () => {
-    for (let i = 0; i < 30; i++) {
-      expect(drawChoice([], Math.random, { amulet: true })).toHaveLength(4);
+  it("every choice has 4 cards, an advantage and a pact among them", () => {
+    for (let i = 0; i < 60; i++) {
+      const choice = drawChoice([], Math.random, { floor: 2 });
+      expect(choice).toHaveLength(4);
+      expect(new Set(choice).size).toBe(4);
+      expect(choice.some((id) => CARD_BY_ID[id].kind === "advantage")).toBe(true);
+      expect(choice.some((id) => CARD_BY_ID[id].kind === "pact")).toBe(true);
+    }
+  });
+
+  it("every card but the old bonuses has its families listed", () => {
+    for (const c of CARDS) {
+      if (isBonusCard(c.id) || ["detector", "extraLetter", "stolen", "tailwind"].includes(c.id)) continue;
+      expect(cardFamilies(c.id).length, c.id).toBeGreaterThan(0);
+    }
+  });
+
+  it("with 2 cards of a family, one of the 4 is of it", () => {
+    const owned = [
+      { id: "pocket", upgraded: false },
+      { id: "interest", upgraded: false },
+    ];
+    for (let i = 0; i < 80; i++) {
+      const choice = drawChoice(owned, Math.random, { floor: 4 });
+      expect(choice.some((id) => cardFamilies(id).includes("avaro"))).toBe(true);
+    }
+  });
+
+  it("a finisher only comes with 2 cards of its family", () => {
+    for (let i = 0; i < 200; i++) {
+      expect(drawChoice([], Math.random, { floor: 5, rareOnly: true })).not.toContain("hoard");
+    }
+    const owned = [
+      { id: "pocket", upgraded: false },
+      { id: "interest", upgraded: false },
+    ];
+    let seen = false;
+    for (let i = 0; i < 400 && !seen; i++) {
+      seen = drawChoice(owned, Math.random, { floor: 5 }).includes("hoard");
+    }
+    expect(seen).toBe(true);
+  });
+
+  it("a finisher adds ×0,15 for each card of its family", () => {
+    const owned = [
+      { id: "pocket", upgraded: false },
+      { id: "interest", upgraded: false },
+      { id: "hoard", upgraded: false },
+    ];
+    expect(computeEffects(owned).scoreMultiplier).toBeCloseTo(1 + 0.15 * 3);
+  });
+
+  it("family cards come more often from floor 3", () => {
+    const owned = [
+      { id: "pocket", upgraded: false },
+      { id: "interest", upgraded: false },
+      { id: "piggyBank", upgraded: false },
+    ];
+    expect(familyPull("vault", familyCounts(owned))).toBe(3);
+    expect(familyPull("hourglass", familyCounts(owned))).toBe(1);
+  });
+
+  it("Destino offers two different sets of challenges, and the floor brings the one chosen", () => {
+    const e = { ...BASE_EFFECTS };
+    for (let i = 0; i < 40; i++) {
+      const sets = fateOptions(7, e);
+      expect(sets).toHaveLength(2);
+      expect(sets[0]).not.toBe(sets[1]);
+      const pick = computeEffects([{ id: "fate", upgraded: false, pick: sets[0] }]);
+      const m = drawFloorMechanics(7, "easy", pick);
+      const on = Object.entries(m).filter(([, v]) => v).map(([k]) => k).sort();
+      expect(on.join("+")).toBe(sets[0]);
     }
   });
 
@@ -667,5 +761,74 @@ describe("elite floors: a part of the boss's power", () => {
     const col = (i: number) => wordColumn(i, 13);
     expect([0, 4, 5, 9, 10, 12].map(col)).toEqual([0, 0, 1, 1, 2, 2]);
     expect(wordColumn(-1, 13)).toBe(-1);
+  });
+});
+
+describe("BABEL families' new cards", () => {
+  const fx = (id: string, upgraded = false) => computeEffects([{ id, upgraded }]);
+  const o = { timeLeft: 35, wordsBeyondGoal: 0, points: 110, goal: 100 };
+  const floor = { boss: false, bonus: false, retry: false };
+
+  it("Rayo, Justo and Equilibrista multiply a whole passed floor", () => {
+    expect(floorCardBonus(o, fx("bolt"), 200, floor)).toEqual({ bolt: 100 });
+    expect(floorCardBonus({ ...o, timeLeft: 20 }, fx("bolt"), 200, floor)).toEqual({});
+    expect(floorCardBonus(o, fx("exact"), 200, floor)).toEqual({ exact: 100 });
+    expect(floorCardBonus({ ...o, wordsBeyondGoal: 1 }, fx("exact"), 200, floor)).toEqual({});
+    expect(floorCardBonus(o, fx("tightrope"), 200, floor)).toEqual({ tightrope: 200 });
+    // (past the goal's 15 %: nothing)
+    expect(floorCardBonus({ ...o, points: 120 }, fx("tightrope"), 200, floor)).toEqual({});
+    // (never on the boss)
+    expect(floorCardBonus(o, fx("bolt"), 200, { ...floor, boss: true })).toEqual({});
+  });
+
+  it("Fénix only on a floor played again; A toda prisa doubles the seconds' points", () => {
+    expect(floorCardBonus(o, fx("phoenix"), 200, floor)).toEqual({});
+    expect(floorCardBonus(o, fx("phoenix"), 200, { ...floor, retry: true })).toEqual({ phoenix: 50 });
+    // 35 s × 2 points, once more
+    expect(floorCardBonus(o, fx("rush"), 200, floor)).toEqual({ rush: 70 });
+  });
+
+  it("Caja fuerte: 20 % of the coins left, up to 15", () => {
+    expect(vaultCoins(40, fx("vault"))).toBe(8);
+    expect(vaultCoins(200, fx("vault"))).toBe(15);
+    expect(vaultCoins(200, fx("vault", true))).toBe(25);
+    expect(vaultCoins(40, BASE_EFFECTS)).toBe(0);
+  });
+
+  it("Coleccionista: coins per challenge of a floor passed", () => {
+    const r = { timeLeft: 0, wordsFound: 5, wordsBeyondGoal: 0, perfect: false, challenges: 2 };
+    expect(floorCoins(r, fx("collector")) - floorCoins(r, BASE_EFFECTS)).toBe(4);
+  });
+
+  it("pacts of the families: Usura, Temerario, Sangría and Austero with Tijeras", () => {
+    const half = (id: string) => computeEffects([{ id, upgraded: false, power: 0.5 }]);
+    expect(fx("usury").minCoinsKept).toBe(15);
+    expect(half("usury").minCoinsKept).toBe(8);
+    expect(fx("daredevil").secondsPerChallenge).toBe(-4);
+    expect(half("daredevil").secondsPerChallenge).toBe(-2);
+    expect(fx("bloodletting").shopTakesLife).toBe(true);
+    expect(half("bloodletting").shopTakesLife).toBe(false);
+    expect(half("bloodletting").lateShopTakesLife).toBe(true);
+    expect(fx("austere").austereWords).toBe(10);
+    expect(half("austere").austereWords).toBe(15);
+  });
+
+  it("Vértigo: ×1,5, the boss's floor too, and the challenges show later", () => {
+    const e = fx("vertigo");
+    expect(e.scoreMultiplier).toBeCloseTo(1.5);
+    expect(e.bossExtraChallenges).toBe(1);
+    expect(e.revealBonusPct).toBeLessThan(0);
+  });
+
+  it("every new card has its texts and its drawing", async () => {
+    const es = (await import("../../i18n/locales/es.json")).default as unknown as {
+      babel: { cards: Record<string, { name?: string; desc?: string }> };
+    };
+    const { hasGlyph } = await import("../../atoms/BabelGlyph");
+    for (const id of Object.keys(CARD_FAMILIES)) {
+      expect(es.babel.cards[id]?.name, id).toBeTruthy();
+      expect(es.babel.cards[id]?.desc, id).toBeTruthy();
+      expect(hasGlyph(id), id).toBe(true);
+    }
   });
 });

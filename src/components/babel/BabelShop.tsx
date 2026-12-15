@@ -17,6 +17,7 @@ import useGameStore from "../../store/useGameStore";
 import useMobileLayout from "../../hooks/useMobileLayout";
 import {
   buy,
+  canAfford,
   chooseBoss,
   leaveShop,
   pendingPower,
@@ -219,7 +220,7 @@ export default function BabelShop() {
         <button
           type="button"
           className="btn btn--babel"
-          disabled={coins < priceOf(selOffer)}
+          disabled={!canAfford(coins, priceOf(selOffer))}
           onClick={() => {
             if (selOffer.item === "card" && asksScissors(selOffer.cardId)) {
               setScissorsOffer(selOffer);
@@ -378,7 +379,8 @@ export default function BabelShop() {
                 >
                   {shown.map((offer) => {
                     const sold = !onSale.has(offer.key);
-                    const affordable = coins >= priceOf(offer);
+                    // (Usura: not if it leaves too few coins)
+                    const affordable = canAfford(coins, priceOf(offer));
                     // The price (or "comprado") as a tag stuck on the offer's
                     // bottom-right corner, outside the card
                     const tag = sold ? (

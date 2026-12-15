@@ -9,6 +9,7 @@ import type { BoardSpec, MechanicKey } from "../types";
 import { MORTGAGE_FLOORS, type BabelEffects } from "./cards";
 import { BOSS_LIFE_SHARE } from "./bosses";
 import { BOARD_WORDS } from "../infinite";
+import { SHOW_LETTERS_RANGE } from "../../constant";
 
 export const FLOORS = 10;
 export const BOSS_FLOOR = 10;
@@ -83,6 +84,11 @@ export const floorSpec = (floor: number, difficulty: Difficulty): FloorSpec => {
     ],
   };
 };
+
+/** When the floor's challenges show: at this % of its time left (the
+ *  cards move it: Máscara mejorada earlier, Vértigo later) */
+export const revealPct = (floor: number, difficulty: Difficulty, e: BabelEffects) =>
+  Math.max(5, Math.min(SHOW_LETTERS_RANGE.START.PERCENTAGE + 30, floorSpec(floor, difficulty).showLettersPct + e.revealBonusPct));
 
 /** Goal % with the cards and how many play (../groupGoal: alone 5 lower,
  *  three or more higher); never below 25 % nor above 85 % */
@@ -182,21 +188,52 @@ export const shopAfter = (floor: number, e: BabelEffects) =>
   !e.noShop &&
   !(e.noLateShop && floor === SHOP_AFTER_FLOORS[SHOP_AFTER_FLOORS.length - 1]);
 
-/** Destino: the two challenges offered for this floor (none fit: []) */
+/** How many challenges a floor draws, with the cards (Escudo fewer,
+ *  Vértigo more; never on the boss's floor) */
+const challengeCount = (
+  floor: number,
+  difficulty: Difficulty,
+  e: BabelEffects,
+  rand: () => number,
+): number => {
+  const [min, max] = floorSpec(floor, difficulty).challenges;
+  let count = min + Math.floor(rand() * (max - min + 1));
+  if (e.shield > 0) count = Math.max(0, count - e.shield);
+  else if (e.shield < 0 && floor < BOSS_FLOOR) count = Math.min(3, count - e.shield);
+  return count;
+};
+
+/** Destino's sets: "a+b" (the challenges, besides the pacts' ones) */
+export const FATE_JOIN = "+";
+export const fateSet = (pick: string): MechanicKey[] =>
+  pick ? (pick.split(FATE_JOIN).filter(Boolean) as MechanicKey[]) : [];
+
+/** Destino: the two sets of challenges offered for this floor, each as
+ *  many as the floor would draw (at least one; none fit: []) */
 export const fateOptions = (
   floor: number,
   e: BabelEffects,
   rand: () => number = Math.random,
-): MechanicKey[] => {
+  difficulty: Difficulty = "easy",
+): string[] => {
   const pool = poolFor(floor).filter(
     (m) => !e.removeMechanics.includes(m) && !e.forceMechanics.includes(m),
   );
-  const out: MechanicKey[] = [];
-  while (out.length < 2 && pool.length) out.push(pool.splice(Math.floor(rand() * pool.length), 1)[0]);
+  if (pool.length < 2) return [];
+  const out: string[] = [];
+  for (let tries = 0; out.length < 2 && tries < 30; tries++) {
+    const n = Math.max(1, Math.min(pool.length, challengeCount(floor, difficulty, e, rand)));
+    const left = [...pool];
+    const set: MechanicKey[] = [];
+    while (set.length < n) set.push(left.splice(Math.floor(rand() * left.length), 1)[0]);
+    const key = set.sort().join(FATE_JOIN);
+    if (!out.includes(key)) out.push(key);
+  }
   return out.length === 2 ? out : [];
 };
 
 /** Challenges that can show up on each floor (more as the tower grows) */
+export const challengePool = (floor: number): MechanicKey[] => poolFor(floor);
 const poolFor = (floor: number): MechanicKey[] => {
   const pool: MechanicKey[] = ["still", "dark"];
   if (floor >= 5) pool.push("fake", "lightning");
@@ -235,18 +272,23 @@ export const drawFloorMechanics = (
   e: BabelEffects,
   rand: () => number = Math.random,
 ): Mechanics => {
-  const spec = floorSpec(floor, difficulty);
-  const [min, max] = spec.challenges;
-  let count = min + Math.floor(rand() * (max - min + 1));
-  // Destino: the one turned down never comes; the chosen one always does
+  // Shield: one challenge less · Vértigo (negative): one more, never on the
+  // boss's floor
+  let count = challengeCount(floor, difficulty, e, rand);
+  // Destino: the set chosen, exactly (and the pacts' ones)
+  if (e.fatePick && !e.fateReject) {
+    const mechanics: Mechanics = { ...NO_MECHANICS };
+    for (const m of fateSet(e.fatePick)) mechanics[m] = true;
+    for (const m of e.forceMechanics) mechanics[m] = true;
+    return mechanics;
+  }
+  // (an old run's Destino: the one turned down never comes; the chosen one
+  // always does)
   const fate = e.fatePick as MechanicKey;
   const pool = poolFor(floor).filter(
     (m) => !e.removeMechanics.includes(m) && m !== e.fateReject && m !== fate,
   );
-  // Shield: one challenge less · Vértigo (negative): one more, never on the
-  // boss's floor
-  if (e.shield > 0) count = Math.max(0, count - e.shield);
-  else if (e.shield < 0 && floor < BOSS_FLOOR) count = Math.min(3, count - e.shield);
+  if (fate) count = Math.max(1, count);
   const picked: MechanicKey[] = fate ? [fate] : [];
   const left = [...pool];
   while (picked.length < count && left.length > 0) {

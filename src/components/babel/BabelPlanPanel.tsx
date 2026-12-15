@@ -2,6 +2,7 @@ import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
 import BabelPanel from "../../atoms/BabelPanel";
+import HiddenLetterIcon from "../../atoms/HiddenLetterIcon";
 import BabelGlyph from "../../atoms/BabelGlyph";
 import { BabelTileCard } from "../../atoms/BabelCard";
 import useBabelStore from "../../store/useBabelStore";
@@ -10,7 +11,7 @@ import useLanguageWords from "../../hooks/useLanguageWords";
 import { getLanguageConstants } from "../../constant";
 import { pickBoard } from "../../utils/pickBoard";
 import { CARD_BY_ID, computeEffects, floorEffects, type OwnedCard } from "../../modes/babel/cards";
-import { floorBoard } from "../../modes/babel/floors";
+import { fateSet, floorBoard } from "../../modes/babel/floors";
 import {
   chooseBoss,
   masterPlayOptions,
@@ -28,6 +29,20 @@ const FIXED: Record<string, string[]> = {
   rightSize: ["less", "none", "more"],
   masterPlay: ["short", "mid", "long"],
 };
+
+/** Destino: one of its sets, a challenge a line (as the game's chips) */
+function FateSet({ set }: { set: string }) {
+  const { t } = useTranslation();
+  return (
+    <span className="babel-plan__fate-set">
+      {fateSet(set).map((m) => (
+        <span key={m} className={`mechanic-chip mechanic-chip--${m} babel-plan__fate-chip`}>
+          {t(`mechanicInfo.${m}.name`)}
+        </span>
+      ))}
+    </span>
+  );
+}
 
 /** The letters of a board, shuffled (the same while it is on screen) */
 const scramble = (word: string) =>
@@ -71,6 +86,15 @@ export default function BabelPlanPanel({
   // Jugada maestra: not the group of the floor before, LARGAS only on a
   // board that can have them
   const masterOk = cards.some((c) => c.id === "masterPlay") ? masterPlayOptions() : [];
+  // Cartógrafo: the challenges the next floor surely has (pacts, Destino's
+  // pick) show on its boards (the others are drawn when the floor starts)
+  const sure = floorEffects(computeEffects(cards), floor);
+  const looks = new Set<string>([...sure.forceMechanics, ...fateSet(sure.fatePick)]);
+  const mapLooks = {
+    hidden: looks.has("hidden") && !sure.removeMechanics.includes("hidden"),
+    dark: looks.has("dark") && !sure.removeMechanics.includes("dark"),
+    fake: looks.has("fake") && !sure.removeMechanics.includes("fake"),
+  };
   const row = (c: OwnedCard) => {
     const chosen = c.pick?.split(">")[0];
     const fixed = FIXED[c.id];
@@ -81,7 +105,11 @@ export default function BabelPlanPanel({
           off: c.id === "masterPlay" && !masterOk.includes(k),
         }))
       : c.id === "fate"
-        ? (plan?.fate ?? []).map((m) => ({ key: m, label: t(`mechanicInfo.${m}.name`) }))
+        ? (plan?.fate ?? []).map((set) => ({
+            key: set,
+            label: <FateSet set={set} />,
+            className: "babel-plan__fate",
+          }))
         : c.id === "wordForge"
           ? (plan?.letters ?? []).map((l) => ({
               key: l,
@@ -90,7 +118,7 @@ export default function BabelPlanPanel({
             }))
           : (plan?.maps ?? []).map((m) => ({
               key: m.word,
-              label: <MapOption word={m.word} count={m.count} />,
+              label: <MapOption word={m.word} count={m.count} looks={mapLooks} />,
               className: "babel-plan__map",
             }));
     // Destino: not on the boss's floor · Cartógrafo: its boards on the way
@@ -173,7 +201,11 @@ export function BabelPlanSummary({ mine }: { mine: boolean }) {
   if (shown.length === 0) return null;
   const label = (c: OwnedCard) => {
     const pick = c.pick!.split(">")[0];
-    if (c.id === "fate") return t(`mechanicInfo.${pick}.name`);
+    if (c.id === "fate") {
+      return fateSet(pick)
+        .map((m) => t(`mechanicInfo.${m}.name`))
+        .join(" + ");
+    }
     if (c.id === "wordForge") return pick;
     if (c.id === "mapMaker") {
       const map = plan?.maps?.find((m) => m.word === pick);
@@ -207,15 +239,31 @@ export function BabelPlanSummary({ mine }: { mine: boolean }) {
 const optionsFor = (id: string) =>
   ["rightSize", "masterPlay", "fate", "wordForge", "mapMaker"].includes(id);
 
-function MapOption({ word, count }: { word: string; count: number }) {
+type MapLooks = { hidden: boolean; dark: boolean; fake: boolean };
+
+function MapOption({ word, count, looks }: { word: string; count: number; looks: MapLooks }) {
   const { t } = useTranslation();
-  const letters = useMemo(() => scramble(word), [word]);
+  const playLanguage = usePlayLanguage();
+  // Its letters shuffled, with the floor's sure challenges: one tile hidden,
+  // one dark, one fake letter more (not necessarily the ones the floor gets)
+  const tiles = useMemo(() => {
+    const letters = scramble(word).map((l) => ({ l, look: "" }));
+    if (looks.fake) {
+      const { LETTERS } = getLanguageConstants(playLanguage);
+      const fake = LETTERS[Math.floor(Math.random() * LETTERS.length)].toUpperCase();
+      letters.splice(Math.floor(Math.random() * (letters.length + 1)), 0, { l: fake, look: "" });
+    }
+    const free = letters.map((_, i) => i).sort(() => Math.random() - 0.5);
+    if (looks.hidden && free.length) letters[free.pop()!].look = "hidden";
+    if (looks.dark && free.length) letters[free.pop()!].look = "dark";
+    return letters;
+  }, [word, looks.hidden, looks.dark, looks.fake, playLanguage]);
   return (
     <>
       <span className="babel-plan__tiles">
-        {letters.map((l, i) => (
-          <span key={i} className="babel-plan__tile">
-            {l}
+        {tiles.map(({ l, look }, i) => (
+          <span key={i} className={`babel-plan__tile ${look ? `babel-plan__tile--${look}` : ""}`}>
+            {look === "hidden" ? <HiddenLetterIcon /> : look === "dark" ? "" : l}
           </span>
         ))}
       </span>

@@ -21,6 +21,9 @@ interface Input {
   /** Brújula: sooner (ms without a word) and more of them a floor */
   everyMs?: number;
   maxHints?: number;
+  /** Mecenas: hint letters given as soon as the board is there (on top of
+   *  the ones that come with time) */
+  startHints?: number;
 }
 
 /**
@@ -38,6 +41,7 @@ export default function useIdleHints({
   blockedWords,
   everyMs = IDLE_HINT_MS,
   maxHints = IDLE_MAX_HINTS,
+  startHints = 0,
 }: Input): Hint[] {
   const [hints, setHints] = useState<Hint[]>([]);
   const hintsRef = useRef(hints);
@@ -56,9 +60,12 @@ export default function useIdleHints({
   live.current = { possibleWords, correctWords, secretLetters, blockedWords };
   const count = hints.length;
   useEffect(() => {
-    if (!enabled || over || !boardKey || count >= maxHints) return;
+    if (!enabled || over || !boardKey || count >= maxHints + startHints) return;
     const id = setInterval(() => {
-      if (Date.now() - lastActivity.current < everyMs) return;
+      // (Mecenas' letters come straight away)
+      if (hintsRef.current.length >= startHints && Date.now() - lastActivity.current < everyMs) {
+        return;
+      }
       const now = live.current;
       const missing = now.possibleWords
         .filter((w) => !now.correctWords.includes(w) && !now.blockedWords?.includes(w))
@@ -75,6 +82,6 @@ export default function useIdleHints({
       setHints((prev) => [...prev, h]);
     }, 500);
     return () => clearInterval(id);
-  }, [enabled, over, boardKey, count, everyMs, maxHints]);
+  }, [enabled, over, boardKey, count, everyMs, maxHints, startHints]);
   return hints;
 }

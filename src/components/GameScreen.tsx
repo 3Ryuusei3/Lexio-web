@@ -253,15 +253,15 @@ export default function GameScreen() {
     if (!isBabel || !lastWord) return null;
     const e = computeEffects(babelCards);
     if (e.rhymeMultiplier <= 1 && e.anagramMultiplier <= 1) return null;
-    const sorted = [...lastWord].sort().join("");
+    // (Anagramista: the same letters as any word found on the floor)
+    const sortedFound = new Set(
+      typedWords.filter((w) => w.guessed).map((w) => [...w.word].sort().join("")),
+    );
     const out = new Set<string>();
     for (const w of typedWords) {
       if (w.guessed || w.word === lastWord) continue;
       const rhymes = e.rhymeMultiplier > 1 && lastWord.length >= 2 && w.word.slice(-2) === lastWord.slice(-2);
-      const anagram =
-        e.anagramMultiplier > 1 &&
-        w.word.length === lastWord.length &&
-        [...w.word].sort().join("") === sorted;
+      const anagram = e.anagramMultiplier > 1 && sortedFound.has([...w.word].sort().join(""));
       if (rhymes || anagram) out.add(w.word);
     }
     return out.size ? out : null;
@@ -466,6 +466,7 @@ export default function GameScreen() {
       .map((w) => w.word);
   }, [isBabel, babel.fogColumns, words]);
   const babelFx = useMemo(() => computeEffects(babelCards), [babelCards]);
+  const babelPatronHints = useBabelStore((st) => (isBabel ? st.patronHints : 0));
   const idleHints = useIdleHints({
     // (not while the whole list is in the fog: they couldn't be seen)
     enabled: isBabel && !babel.hideWordLengths,
@@ -477,6 +478,8 @@ export default function GameScreen() {
     // Brújula: sooner, and more a floor
     everyMs: babelFx.idleHintMs || undefined,
     maxHints: babelFx.idleHintMax || undefined,
+    // Mecenas: its letters as the floor starts (counted then, see prepareFloor)
+    startHints: babelPatronHints,
   });
   // Cazador: the longest word shows its first letter · Diana: its shining
   // words too (never a secret letter: the first one that isn't)

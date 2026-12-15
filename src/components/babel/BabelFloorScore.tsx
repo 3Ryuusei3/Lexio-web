@@ -60,6 +60,27 @@ interface Line {
  * line by line with the numbers counting up. The coins fly to the purse and
  * the run's score ticks up. A tap shows it all at once.
  */
+/** What a card that multiplies a whole floor did (its row's detail) */
+const floorCardDetail = (
+  id: string,
+  e: ReturnType<typeof computeEffects>,
+  t: (key: string, o?: Record<string, unknown>) => string,
+): string | undefined => {
+  const m =
+    id === "bolt"
+      ? e.boltMultiplier
+      : id === "exact"
+        ? e.exactMultiplier
+        : id === "tightrope"
+          ? e.tightropeMultiplier
+          : id === "phoenix"
+            ? e.phoenixMultiplier
+            : null;
+  if (m !== null) return `×${formatMultiplier(m)}`;
+  if (id === "rush") return t("babel.score.rushDetail", { x: formatMultiplier(e.timeRewardFactor) });
+  return undefined;
+};
+
 export default function BabelFloorScore({ review = false }: { review?: boolean }) {
   const { t } = useTranslation();
   const settled = useSettled();
@@ -136,7 +157,17 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
       card: "harvest",
       coins: parts.longWords,
     });
-    add({ key: "hurry", kind: "row", label: name("hurry"), card: "hurry", coins: parts.fast });
+    // (Prisa mejorada and Atajo give these coins: the one you have names it)
+    const fastCard = cards.some((c) => c.id === "shortcut") ? "shortcut" : "hurry";
+    add({ key: "hurry", kind: "row", label: name(fastCard), card: fastCard, coins: parts.fast });
+    add({
+      key: "collector",
+      kind: "row",
+      label: name("collector"),
+      card: "collector",
+      detail: t("babel.score.challengesDetail", { n: result.challenges ?? 0 }),
+      coins: parts.challenges,
+    });
     add({
       key: "brokenClock",
       kind: "row",
@@ -171,6 +202,18 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
         label: t("babel.score.perfectElite"),
         detail: t("babel.score.perfectEliteDetail"),
         points: result.perfectElite,
+      });
+    }
+    // Cards that multiply the whole floor (Rayo, Justo, Equilibrista,
+    // Fénix) and A toda prisa's seconds
+    for (const [id, v] of Object.entries(result.cardBonusBy ?? {})) {
+      add({
+        key: `f-${id}`,
+        kind: "row",
+        label: name(id),
+        card: id,
+        detail: floorCardDetail(id, effects, t),
+        points: v,
       });
     }
     if (result.bet) {

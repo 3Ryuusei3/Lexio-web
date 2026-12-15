@@ -229,7 +229,7 @@ describe("BABEL rooms", () => {
     useBabelStore.setState({ voteEndsAt: Date.now() - 1 });
     sendBabelAction({ type: "closeVote" });
     const run = useBabelStore.getState();
-    if (pick === "relicGold") expect(run.coins).toBe(before + 15);
+    if (pick === "relicGold") expect(run.coins).toBe(before + 20);
     // Then the elite's card: rare or epic, a new vote
     expect(run.phase).toBe("choice");
     expect(run.choice!.every((id) => CARD_BY_ID[id].kind !== "relic")).toBe(true);
@@ -289,14 +289,14 @@ describe("BABEL rooms", () => {
     completeFloor(outcome);
     useBabelStore.setState({ phase: "summary", choice: null });
     // (straight to the antesala)
-    useBabelStore.getState().patch({ phase: "next", plan: { floor: 5, fate: ["dark", "fake"] } });
+    useBabelStore.getState().patch({ phase: "next", plan: { floor: 5, fate: ["dark", "fake+still"] } });
     startNextFloor();
     // Destino has to be chosen first
     expect(useBabelStore.getState().phase).toBe("next");
-    sendBabelAction({ type: "plan", cardId: "fate", pick: "fake" });
+    sendBabelAction({ type: "plan", cardId: "fate", pick: "fake+still" });
     sendBabelAction({ type: "plan", cardId: "rightSize", pick: "more" });
     const cards = useBabelStore.getState().cards;
-    expect(cards.find((c) => c.id === "fate")?.pick).toBe("fake>dark");
+    expect(cards.find((c) => c.id === "fate")?.pick).toBe("fake+still");
     expect(computeEffects(cards).extraLetters).toBe(1);
     startNextFloor();
     expect(useGameStore.getState().gameMechanics.fake).toBe(true);
@@ -346,7 +346,7 @@ describe("BABEL rooms", () => {
     sendBabelAction({ type: "continue" });
     const run = useBabelStore.getState();
     expect(run.phase).toBe("choice");
-    expect(run.choice).toHaveLength(3);
+    expect(run.choice).toHaveLength(4);
     expect(run.voteEndsAt).toBeGreaterThan(Date.now() + 14000);
     expect(useGameStore.getState().mode).toBe("lobby");
   });
@@ -465,7 +465,8 @@ describe("BABEL alone: extra life and the event", () => {
     chooseEvent("sacrifice");
     const run = useBabelStore.getState();
     expect(run.lives).toBe(0);
-    expect(computeEffects(run.cards).scoreMultiplier).toBeCloseTo(2);
+    // (2 lives × 0,75)
+    expect(computeEffects(run.cards).scoreMultiplier).toBeCloseTo(2.5);
   });
 
   it("the shop opens after floor 3's card, then the antesala", () => {

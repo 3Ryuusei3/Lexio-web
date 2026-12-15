@@ -10,7 +10,13 @@ import levelPassedSound from "../../assets/sounds/win.mp3";
 import useBabelStore from "../../store/useBabelStore";
 import useGameStore from "../../store/useGameStore";
 import useMobileLayout from "../../hooks/useMobileLayout";
-import { chooseCard, pendingPower, roomVoters } from "../../modes/babel/controller";
+import {
+  canRerollChoice,
+  chooseCard,
+  pendingPower,
+  rerollChoice,
+  roomVoters,
+} from "../../modes/babel/controller";
 import { CARD_BY_ID, computeEffects } from "../../modes/babel/cards";
 import BabelScissorsModal, { asksScissors } from "./BabelScissorsModal";
 import { flyHeart } from "../../atoms/babelHeart";
@@ -20,7 +26,7 @@ import { useRoomRealtimeStore } from "../../realtime/roomRealtime";
 import BabelScroll from "../../atoms/BabelScroll";
 import BabelTopPurse from "../../atoms/BabelTopPurse";
 
-/** Right after a floor: pick one of three cards (the summary comes next) */
+/** Right after a floor: pick one of four cards (the summary comes next) */
 export default function BabelChoice({ review = false }: { review?: boolean }) {
   const { t } = useTranslation();
   const isMobile = useMobileLayout();
@@ -39,7 +45,13 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
   // Comodín: two cards from this choice (the second one comes after)
   const wildcardPending = useBabelStore((s) => s.wildcardPending);
   const blessPending = useBabelStore((s) => s.blessPending);
+  // Amuleto: the four cards can be drawn again once (alone, or the captain
+  // / host of a room)
+  useBabelStore((s) => s.choiceRerolled);
+  useBabelStore((s) => s.amuletPending);
   const secondPick = useBabelStore((s) => s.picked !== null);
+  const multi = useBabelStore((s) => s.multi);
+  const canReroll = !review && canRerollChoice() && (!multi || canSteer());
   // The card tapped, for this very choice: a new choice (another floor, the
   // second pick of Comodín, back from Forja) starts with none (the button
   // said «ELEGIR FORJA» from the choice before)
@@ -51,7 +63,6 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
   const [scissorsFor, setScissorsFor] = useState<string | null>(null);
   useBabelSound(levelPassedSound);
   // Room: everyone votes (15 s); a tap is a vote (it can be changed)
-  const multi = useBabelStore((s) => s.multi);
   const votes = useBabelStore((s) => s.votes);
   const voteEndsAt = useBabelStore((s) => s.voteEndsAt);
   const myId = useGameStore((s) => s.playerId);
@@ -144,7 +155,8 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
 
   const cardsRow = (
     <div
-      className="babel-choice"
+      // (phones: the four cards in two rows of two; relics, one under another)
+      className={`babel-choice ${isMobile && !relics ? "babel-choice--grid" : ""}`}
       role="group"
       aria-label={t("babel.choice.subtitle")}
     >
@@ -164,7 +176,7 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
                 : undefined
               : noPowerBadge(id)
           }
-          variant={isMobile ? "wide" : "tall"}
+          variant={isMobile && relics ? "wide" : "tall"}
           selected={
             review
               ? lastPicked.includes(id)
@@ -244,6 +256,19 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
                 </p>
               )}
             {cardsRow}
+            {canReroll && (
+              <button
+                type="button"
+                className="btn btn--sm btn--ghost babel-choice__reroll"
+                onClick={() => {
+                  setSelected(null);
+                  if (multi) sendBabelAction({ type: "rerollChoice" });
+                  else rerollChoice();
+                }}
+              >
+                {t("babel.choice.reroll")}
+              </button>
+            )}
             {!review && (
               <small className="babel-screen__hint">
                 {relics

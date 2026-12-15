@@ -115,6 +115,7 @@ export default function BabelSummary() {
           value: score.perfects,
         },
         { label: t("babel.summary.bet"), value: score.bet },
+        { label: t("babel.summary.floorCards"), value: score.cards },
         {
           label: t("babel.summary.boss"),
           detail: bossResult

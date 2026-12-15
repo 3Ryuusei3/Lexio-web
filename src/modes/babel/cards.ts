@@ -1,6 +1,8 @@
 /**
- * BABEL cards. After each floor the player picks 1 of 3: at least an
+ * BABEL cards. After each floor the player picks 1 of 4: at least an
  * advantage (ventaja) and a pact (pacto: harder, but multiplies the score).
+ * Cards belong to families (AVARO, VELOZ…): the ones you take make the
+ * cards of their family come more often, and each family has a finisher.
  * Every card is data; its effect is folded into BabelEffects, which the
  * floor setup, the game screen and the scoring read.
  */
@@ -233,9 +235,72 @@ export interface BabelEffects {
   boardLetter: string;
   /** Cartógrafo: the next board's word */
   boardWord: string;
-  /** Destino: the next floor's challenge (and the one turned down) */
+  /** Destino: the next floor's challenges ("a+b"; an old run: one), and
+   *  the one turned down (old runs) */
   fatePick: string;
   fateReject: string;
+  /** Combo: points more for each word in a row (3) */
+  comboStep: number;
+  /** Lingote: +×0,05 on a floor for every this many coins at its start */
+  ingotEvery: number;
+  /** Tesorero: +1 point a word for every this many coins you hold */
+  treasurerEvery: number;
+  /** Mecenas: a hint letter at a floor's start for every this many coins… */
+  patronEvery: number;
+  /** …up to this many */
+  patronMax: number;
+  /** Caja fuerte: % of the coins left when leaving the shop… */
+  vaultPct: number;
+  /** …up to this many */
+  vaultMax: number;
+  /** Usura: no buying that leaves you with fewer coins than this */
+  minCoinsKept: number;
+  /** Rayo: a floor passed with this many seconds left or more… */
+  boltSeconds: number;
+  /** …× this */
+  boltMultiplier: number;
+  /** A toda prisa: the seconds left's points × this */
+  timeRewardFactor: number;
+  /** Domador: words × (1 + this × the floor's challenges) */
+  tamerPerChallenge: number;
+  /** Coleccionista: coins per challenge of a floor passed */
+  collectorCoins: number;
+  /** Adrenalina: words found before the challenges show × this */
+  adrenalineMultiplier: number;
+  /** Temerario mejorado: coins per challenge when a floor starts */
+  challengeCoins: number;
+  /** Corazón de piedra: +× this on a floor for each extra life at its start */
+  livesMultiplier: number;
+  /** Transfusión: the clock at 0 short of the goal spends an extra life for
+   *  these seconds (once a floor) */
+  transfusionSeconds: number;
+  /** Fénix: a failed floor played again: these seconds… */
+  phoenixSeconds: number;
+  /** …and its points × this */
+  phoenixMultiplier: number;
+  /** Sangría: each shop takes an extra life (with Tijeras: only the last
+   *  one)… */
+  shopTakesLife: boolean;
+  lateShopTakesLife: boolean;
+  /** …and each one gives these points (mejorada) */
+  bloodPoints: number;
+  /** Equilibrista: the floor's points between its goal and this much more… */
+  tightropeShare: number;
+  /** …× this */
+  tightropeMultiplier: number;
+  /** Justo: climbing with the word that reached the goal × this */
+  exactMultiplier: number;
+  /** Techo: words after the goal score nothing, a coin every this many */
+  ceilingCoinEvery: number;
+  /** Austero: only the first this-many words of a floor add points… */
+  austereWords: number;
+  /** …the next ones give these seconds (mejorado) */
+  austereSeconds: number;
+  /** Pleno: a perfect floor gives an extra life, once every this many
+   *  floors (1: every one) */
+  cleanEvery: number;
+  /** Vértigo: challenges more on the boss's floor */
+  bossExtraChallenges: number;
 }
 
 export const BASE_EFFECTS: BabelEffects = {
@@ -349,6 +414,221 @@ export const BASE_EFFECTS: BabelEffects = {
   boardWord: "",
   fatePick: "",
   fateReject: "",
+  comboStep: 1,
+  ingotEvery: 0,
+  treasurerEvery: 0,
+  patronEvery: 0,
+  patronMax: 0,
+  vaultPct: 0,
+  vaultMax: 0,
+  minCoinsKept: 0,
+  boltSeconds: 0,
+  boltMultiplier: 1,
+  timeRewardFactor: 1,
+  tamerPerChallenge: 0,
+  collectorCoins: 0,
+  adrenalineMultiplier: 1,
+  challengeCoins: 0,
+  livesMultiplier: 0,
+  transfusionSeconds: 0,
+  phoenixSeconds: 0,
+  phoenixMultiplier: 1,
+  shopTakesLife: false,
+  lateShopTakesLife: false,
+  bloodPoints: 0,
+  tightropeShare: 0,
+  tightropeMultiplier: 1,
+  exactMultiplier: 1,
+  ceilingCoinEvery: 0,
+  austereWords: 0,
+  austereSeconds: 0,
+  cleanEvery: 0,
+  bossExtraChallenges: 0,
+};
+
+/** The families: the way of playing a card goes with. APOYO (support)
+ *  only labels: it has no finisher and doesn't pull cards */
+export type Family =
+  | "avaro"
+  | "veloz"
+  | "retador"
+  | "corazones"
+  | "mesura"
+  | "cadena"
+  | "lexico"
+  | "perfeccion"
+  | "apoyo";
+export const FAMILIES: Family[] = [
+  "avaro",
+  "veloz",
+  "retador",
+  "corazones",
+  "mesura",
+  "cadena",
+  "lexico",
+  "perfeccion",
+  "apoyo",
+];
+/** Families that pull their cards and have a finisher */
+export const PLAY_FAMILIES = FAMILIES.filter((f) => f !== "apoyo");
+
+/** Each card's families (one or two; none: neutral) */
+export const CARD_FAMILIES: Record<string, Family[]> = {
+  hourglass: ["veloz"],
+  lowAim: ["veloz"],
+  goldenVowels: ["lexico"],
+  inheritance: ["veloz"],
+  streak: ["cadena", "veloz"],
+  shorties: ["lexico"],
+  longWords: ["lexico"],
+  secondLife: ["corazones"],
+  pocket: ["avaro"],
+  magnet: ["veloz"],
+  hint: ["perfeccion"],
+  interest: ["avaro"],
+  calm: ["corazones"],
+  combo: ["cadena"],
+  harvest: ["avaro", "lexico"],
+  kickoff: ["veloz"],
+  scholar: ["lexico"],
+  climber: ["veloz"],
+  piggyBank: ["avaro"],
+  perfectionist: ["perfeccion"],
+  opening: ["veloz"],
+  rhyme: ["cadena"],
+  hunter: ["perfeccion", "avaro"],
+  anagram: ["cadena"],
+  target: ["perfeccion", "avaro"],
+  compass: ["perfeccion"],
+  tide: ["veloz"],
+  sacrifice: ["corazones"],
+  rightSize: ["lexico"],
+  fate: ["retador"],
+  masterPlay: ["lexico"],
+  wordForge: ["lexico"],
+  mapMaker: ["perfeccion"],
+  hawkEye: ["apoyo"],
+  lantern: ["apoyo"],
+  shield: ["apoyo"],
+  finale: ["apoyo", "mesura"],
+  echo: ["apoyo"],
+  scissors: ["apoyo"],
+  relicCrown: ["apoyo"],
+  relicForge: ["apoyo"],
+  relicHeart: ["corazones"],
+  relicGold: ["avaro"],
+  relicAmulet: ["apoyo"],
+  relicBless: ["apoyo"],
+  relicChalice: ["avaro"],
+  relicKey: ["avaro"],
+  relicTotem: ["corazones"],
+  relicThorns: ["apoyo"],
+  relicClock: ["apoyo"],
+  relicOracle: ["apoyo"],
+  againstClock: ["veloz"],
+  greed: ["avaro"],
+  blind: ["retador"],
+  mirror: ["retador"],
+  static: ["retador"],
+  silence: ["retador"],
+  glass: ["cadena"],
+  longTongue: ["lexico"],
+  bet: ["perfeccion"],
+  forger: ["retador"],
+  hurry: ["veloz"],
+  purist: ["avaro", "corazones"],
+  brokenClock: ["retador", "mesura"],
+  thiefPact: ["retador"],
+  whirlPact: ["retador"],
+  mortgage: ["avaro"],
+  noLives: ["corazones"],
+  pricey: ["avaro"],
+  fatigue: ["veloz"],
+  noTip: ["apoyo"],
+  vertigo: ["retador"],
+  mask: ["retador"],
+  storm: ["retador"],
+  pride: ["perfeccion"],
+  cold: ["mesura", "apoyo"],
+  loan: ["veloz", "apoyo"],
+  // The new ones
+  ingot: ["avaro"],
+  treasurer: ["avaro"],
+  patron: ["avaro"],
+  vault: ["avaro"],
+  usury: ["avaro"],
+  hoard: ["avaro"],
+  bolt: ["veloz"],
+  rush: ["veloz"],
+  shortcut: ["veloz"],
+  comet: ["veloz"],
+  tamer: ["retador"],
+  collector: ["avaro", "retador"],
+  adrenaline: ["retador"],
+  daredevil: ["retador"],
+  arena: ["retador"],
+  stoneheart: ["corazones"],
+  transfusion: ["corazones"],
+  phoenix: ["corazones"],
+  bloodletting: ["corazones"],
+  lionheart: ["corazones"],
+  tightrope: ["mesura"],
+  exact: ["mesura"],
+  ceiling: ["mesura"],
+  austere: ["mesura"],
+  goldMeasure: ["mesura"],
+  chainGold: ["cadena"],
+  lexicon: ["lexico"],
+  clean: ["corazones", "perfeccion"],
+  masterwork: ["perfeccion"],
+};
+export const cardFamilies = (id: string): Family[] => CARD_FAMILIES[id] ?? [];
+
+/** Finishers: +× this for each card of their family you have (mejorados:
+ *  FINISHER_UP); MESURA has fewer cards, so a bit more */
+export const FINISHER = 0.15;
+export const FINISHER_UP = 0.2;
+export const FINISHER_SMALL = 0.2;
+export const FINISHER_SMALL_UP = 0.25;
+/** A finisher is only offered with this many cards of its family */
+export const FINISHER_NEEDS = 2;
+/** The finishers and their family */
+export const FINISHERS: Record<string, Family> = {
+  hoard: "avaro",
+  comet: "veloz",
+  arena: "retador",
+  lionheart: "corazones",
+  goldMeasure: "mesura",
+  chainGold: "cadena",
+  lexicon: "lexico",
+  masterwork: "perfeccion",
+};
+export const finisherStep = (id: string, upgraded: boolean) =>
+  FINISHERS[id] === "mesura"
+    ? upgraded
+      ? FINISHER_SMALL_UP
+      : FINISHER_SMALL
+    : upgraded
+      ? FINISHER_UP
+      : FINISHER;
+
+/** How many cards of each family you have (APOYO apart; a card of two
+ *  families counts in both) */
+export const familyCounts = (owned: { id: string }[]): Record<Family, number> => {
+  const out = Object.fromEntries(FAMILIES.map((f) => [f, 0])) as Record<Family, number>;
+  for (const o of owned) {
+    if (isBonusCard(o.id)) continue;
+    for (const f of cardFamilies(o.id)) out[f] += 1;
+  }
+  return out;
+};
+
+/** Your families: the ones you have most cards of (at least `min`; a
+ *  tie gives several) */
+export const topFamilies = (owned: { id: string }[], min = FINISHER_NEEDS): Family[] => {
+  const counts = familyCounts(owned);
+  const best = Math.max(...PLAY_FAMILIES.map((f) => counts[f]));
+  return best < min ? [] : PLAY_FAMILIES.filter((f) => counts[f] === best);
 };
 
 export interface CardDefinition {
@@ -381,8 +661,8 @@ export interface CardDefinition {
 }
 
 /** Sacrificio (event): each extra life given adds this to the multiplier */
-export const EVENT_SACRIFICE = 0.5;
-export const EVENT_SACRIFICE_UP = 0.75;
+export const EVENT_SACRIFICE = 0.75;
+export const EVENT_SACRIFICE_UP = 1;
 
 /** Elite floors' bonuses, each time you get one: +3 s a floor, −3 % goal,
  *  +1 coin a floor, +1 special tile, +10 % of the time left carried,
@@ -422,7 +702,8 @@ export const RELIC_IDS = [
   "relicForge",
   "relicHeart",
   "relicGold",
-  // (Amuleto: only in the shop now) · Bendición: only as a relic
+  // Amuleto: only after the first elite floor · Bendición: only as a relic
+  "relicAmulet",
   "relicBless",
   "relicChalice",
   "relicKey",
@@ -437,7 +718,7 @@ export const isRelic = (id: string) => CARD_BY_ID[id]?.kind === "relic";
 /** Corona: multiplier for the run, each one */
 export const RELIC_CROWN = 0.25;
 /** Cofre de oro: coins */
-export const RELIC_GOLD = 15;
+export const RELIC_GOLD = 20;
 /** Relics offered after an elite floor */
 export const RELIC_CHOICE = 3;
 /** Cáliz: your coins ×2, up to this many more */
@@ -449,6 +730,8 @@ export const RELIC_THORNS = 0.5;
 export const RELIC_THORNS_GOAL = 5;
 /** Reloj de bronce: freezes */
 export const RELIC_CLOCK = 2;
+/** Vértigo: the challenges show this % of the floor later */
+export const VERTIGO_LATE_PCT = 10;
 
 /** Jugada maestra: the words of the length group chosen × this (short
  *  words are most of a board's points, long ones the fewest) */
@@ -482,6 +765,18 @@ export const CONFLICTS: [string, string][] = [
   ["whirlPact", "static"],
   ["noLives", "secondLife"],
   ["shield", "vertigo"],
+  // (keeping lives vs losing them; points past the goal vs none)
+  ["stoneheart", "bloodletting"],
+  ["ceiling", "tightrope"],
+  ["noLives", "stoneheart"],
+  ["noLives", "transfusion"],
+  ["noLives", "phoenix"],
+  ["noLives", "clean"],
+  ["noLives", "bloodletting"],
+  ["noTip", "rush"],
+  ["purist", "vault"],
+  ["purist", "usury"],
+  ["purist", "bloodletting"],
 ];
 
 const add = <K extends MechanicKey>(list: K[], key: K) =>
@@ -663,16 +958,17 @@ export const CARDS: CardDefinition[] = [
     rarity: "common",
     upgradable: true,
     scalable: true,
-    // Prórroga: the clock reaches 0 short of the goal → +15 s, once a floor
-    // (mejorada +20 s)
-    apply: (e, up, k) => ({ ...e, secondWindSeconds: (up ? 20 : 15) * k }),
+    // Prórroga: the clock reaches 0 short of the goal → +10 s, once a floor
+    // (mejorada +15 s)
+    apply: (e, up, k) => ({ ...e, secondWindSeconds: (up ? 15 : 10) * k }),
   },
   {
     id: "combo",
     kind: "advantage",
     rarity: "rare",
     upgradable: true,
-    apply: (e, up) => ({ ...e, comboCap: Math.max(e.comboCap, up ? 12 : 8) }),
+    // Each word in a row +3 points more, up to +24 (mejorada +36)
+    apply: (e, up) => ({ ...e, comboCap: Math.max(e.comboCap, up ? 36 : 24), comboStep: 3 }),
   },
   {
     id: "finale",
@@ -691,6 +987,8 @@ export const CARDS: CardDefinition[] = [
     rarity: "common",
     upgradable: true,
     scalable: true,
+    // (early boards have few 6+ letter words: not before the first shop)
+    minFloor: 3,
     apply: (e, up, k) => ({
       ...e,
       coinsPerLongWord: e.coinsPerLongWord + (up ? 2 : 1) * k,
@@ -779,11 +1077,11 @@ export const CARDS: CardDefinition[] = [
     rarity: "common",
     upgradable: true,
     scalable: true,
-    // Estreno: the first word of each floor ×3 (mejorada: the first two)
+    // Estreno: the first word of each floor ×4 (mejorada: the first two)
     apply: (e, up, k) => ({
       ...e,
       openingWords: Math.max(e.openingWords, up ? 2 : 1),
-      openingMultiplier: Math.max(e.openingMultiplier, 1 + 2 * k),
+      openingMultiplier: Math.max(e.openingMultiplier, 1 + 3 * k),
     }),
   },
   {
@@ -821,8 +1119,9 @@ export const CARDS: CardDefinition[] = [
     rarity: "rare",
     upgradable: true,
     scalable: true,
-    // Anagramista: a word with the same letters as the one just before ×3
-    // (mejorada: and +5 s)
+    // Anagramista: a word with the same letters as any found before on the
+    // floor ×3 (not only the one just before: Rima is the one in a row;
+    // mejorada: and +5 s)
     apply: (e, up, k) => ({
       ...e,
       anagramMultiplier: Math.max(e.anagramMultiplier, 1 + 2 * k),
@@ -848,11 +1147,11 @@ export const CARDS: CardDefinition[] = [
     kind: "advantage",
     rarity: "common",
     upgradable: true,
-    // Brújula: the hint letter comes after 8 s without a word (mejorada
-    // 6 s), up to 5 a floor
+    // Brújula: the hint letter comes after 5 s without a word (mejorada
+    // 4 s), up to 5 a floor
     apply: (e, up) => ({
       ...e,
-      idleHintMs: Math.min(e.idleHintMs || Infinity, up ? 6000 : 8000),
+      idleHintMs: Math.min(e.idleHintMs || Infinity, up ? 4000 : 5000),
       idleHintMax: Math.max(e.idleHintMax, 5),
     }),
   },
@@ -870,6 +1169,188 @@ export const CARDS: CardDefinition[] = [
       tidePct: e.tidePct + (up ? 3 : 2) * k,
     }),
   },
+  // ── Families' advantages (December 2026) ──────────────────
+  // AVARO
+  {
+    // Lingote: +×0,05 on a floor for every 10 coins at its start (mejorado 8)
+    id: "ingot",
+    kind: "advantage",
+    rarity: "rare",
+    upgradable: true,
+    apply: (e, up) => ({ ...e, ingotEvery: up ? 8 : 10 }),
+  },
+  {
+    // Tesorero: every word +1 point for every 5 coins you hold (mejorado 3)
+    id: "treasurer",
+    kind: "advantage",
+    rarity: "rare",
+    upgradable: true,
+    apply: (e, up) => ({ ...e, treasurerEvery: up ? 3 : 5 }),
+  },
+  {
+    // Mecenas: a hint letter at a floor's start for every 10 coins, up to 3
+    // (mejorado: every 6, up to 4)
+    id: "patron",
+    kind: "advantage",
+    rarity: "common",
+    upgradable: true,
+    apply: (e, up) => ({ ...e, patronEvery: up ? 6 : 10, patronMax: up ? 4 : 3 }),
+  },
+  {
+    // Caja fuerte: leaving the shop, +20 % of the coins left, up to 15
+    // (mejorada 30 %, up to 25)
+    id: "vault",
+    kind: "advantage",
+    rarity: "common",
+    upgradable: true,
+    scalable: true,
+    apply: (e, up, k) => ({
+      ...e,
+      vaultPct: e.vaultPct + (up ? 30 : 20) * k,
+      vaultMax: Math.max(e.vaultMax, (up ? 25 : 15) * k),
+    }),
+  },
+  // VELOZ
+  {
+    // Rayo: a floor passed with 30 s or more left, all its points ×1,5
+    // (mejorado: 25 s, ×1,75)
+    id: "bolt",
+    kind: "advantage",
+    rarity: "rare",
+    upgradable: true,
+    apply: (e, up) => ({ ...e, boltSeconds: up ? 25 : 30, boltMultiplier: up ? 1.75 : 1.5 }),
+  },
+  {
+    // A toda prisa: the seconds left give double points (mejorada ×3)
+    id: "rush",
+    kind: "advantage",
+    rarity: "common",
+    upgradable: true,
+    scalable: true,
+    apply: (e, up, k) => ({ ...e, timeRewardFactor: e.timeRewardFactor + (up ? 2 : 1) * k }),
+  },
+  {
+    // Atajo: a floor passed with 10 s or more left, +3 coins (mejorado +5)
+    id: "shortcut",
+    kind: "advantage",
+    rarity: "common",
+    upgradable: true,
+    scalable: true,
+    apply: (e, up, k) => ({ ...e, fastFinishCoins: e.fastFinishCoins + (up ? 5 : 3) * k }),
+  },
+  // RETADOR
+  {
+    // Domador: words × (1 + 0,2 for each challenge of the floor) (mejorado 0,3)
+    id: "tamer",
+    kind: "advantage",
+    rarity: "rare",
+    upgradable: true,
+    apply: (e, up) => ({ ...e, tamerPerChallenge: up ? 0.3 : 0.2 }),
+  },
+  {
+    // Coleccionista: a floor passed, +2 coins per challenge it had (mejorado 3)
+    id: "collector",
+    kind: "advantage",
+    rarity: "common",
+    upgradable: true,
+    scalable: true,
+    apply: (e, up, k) => ({ ...e, collectorCoins: e.collectorCoins + (up ? 3 : 2) * k }),
+  },
+  {
+    // Adrenalina: words found before the challenges show ×2 (mejorada ×2,5)
+    id: "adrenaline",
+    kind: "advantage",
+    rarity: "rare",
+    upgradable: true,
+    apply: (e, up) => ({ ...e, adrenalineMultiplier: up ? 2.5 : 2 }),
+  },
+  // CORAZONES
+  {
+    // Corazón de piedra: +×0,15 on a floor for each extra life at its start
+    // (mejorado ×0,2)
+    id: "stoneheart",
+    kind: "advantage",
+    rarity: "rare",
+    upgradable: true,
+    scalable: true,
+    apply: (e, up, k) => ({ ...e, livesMultiplier: e.livesMultiplier + (up ? 0.2 : 0.15) * k }),
+  },
+  {
+    // Transfusión: the clock at 0 short of the goal spends an extra life
+    // for +30 s, once a floor (mejorada +45 s)
+    id: "transfusion",
+    kind: "advantage",
+    rarity: "common",
+    upgradable: true,
+    scalable: true,
+    apply: (e, up, k) => ({ ...e, transfusionSeconds: (up ? 45 : 30) * k }),
+  },
+  {
+    // Fénix: a failed floor played again, +10 s and all its points ×1,25
+    // (mejorado +15 s, ×1,5)
+    id: "phoenix",
+    kind: "advantage",
+    rarity: "rare",
+    upgradable: true,
+    apply: (e, up) => ({
+      ...e,
+      phoenixSeconds: up ? 15 : 10,
+      phoenixMultiplier: up ? 1.5 : 1.25,
+    }),
+  },
+  // MESURA
+  {
+    // Equilibrista: a floor ended between its goal and 15 % more, all its
+    // points ×2; past that, nothing (mejorado: 20 %, ×2,5)
+    id: "tightrope",
+    kind: "advantage",
+    rarity: "rare",
+    upgradable: true,
+    apply: (e, up) => ({
+      ...e,
+      tightropeShare: up ? 0.2 : 0.15,
+      tightropeMultiplier: up ? 2.5 : 2,
+    }),
+  },
+  {
+    // Justo: climbing with the word that reached the goal, all the floor's
+    // points ×1,5 (mejorado ×1,75)
+    id: "exact",
+    kind: "advantage",
+    rarity: "common",
+    upgradable: true,
+    apply: (e, up) => ({ ...e, exactMultiplier: up ? 1.75 : 1.5 }),
+  },
+  {
+    // Techo: words after the goal score nothing, a coin every 2 (mejorado:
+    // every one)
+    id: "ceiling",
+    kind: "advantage",
+    rarity: "common",
+    upgradable: true,
+    apply: (e, up) => ({ ...e, ceilingCoinEvery: up ? 1 : 2 }),
+  },
+  // PERFECCIÓN (and CORAZONES)
+  {
+    // Pleno: a perfect floor gives an extra life, once every 3 floors
+    // (mejorado: every one)
+    id: "clean",
+    kind: "advantage",
+    rarity: "rare",
+    upgradable: true,
+    apply: (e, up) => ({ ...e, cleanEvery: up ? 1 : 3 }),
+  },
+  // Finishers: +×0,15 for each card of the family you have (the
+  // multiplier is added in computeEffects; only offered with 2 of them)
+  ...Object.keys(FINISHERS).map(
+    (id): CardDefinition => ({
+      id,
+      kind: "advantage",
+      rarity: "epic",
+      upgradable: true,
+      apply: (e) => e,
+    }),
+  ),
   // Only from the event
   {
     // Viento a favor: every floor passed adds ×0,05 more (×0,15 instead of
@@ -1349,13 +1830,17 @@ export const CARDS: CardDefinition[] = [
     id: "vertigo",
     kind: "pact",
     rarity: "rare",
-    multiplier: 1.35,
+    multiplier: 1.5,
     scalable: true,
-    // One challenge more on every floor but the boss's · mejorado: +3 s
-    // for each challenge a floor has · Tijeras: only on odd floors
+    // One challenge more on every floor, the boss's too, and they show
+    // later · mejorado: +3 s for each challenge a floor has · Tijeras: only
+    // on odd floors (not the boss: floor 10)
     apply: (e, up, k) => ({
       ...e,
-      ...(k < 1 ? { extraChallengeOdd: e.extraChallengeOdd + 1 } : { shield: e.shield - 1 }),
+      ...(k < 1
+        ? { extraChallengeOdd: e.extraChallengeOdd + 1 }
+        : { shield: e.shield - 1, bossExtraChallenges: e.bossExtraChallenges + 1 }),
+      revealBonusPct: e.revealBonusPct - VERTIGO_LATE_PCT,
       secondsPerChallenge: e.secondsPerChallenge + (up ? 3 : 0),
     }),
   },
@@ -1416,6 +1901,64 @@ export const CARDS: CardDefinition[] = [
       ...e,
       coldMs: Math.max(e.coldMs, Math.round(10000 * k)),
       coldKeepsSeconds: e.coldKeepsSeconds || up,
+    }),
+  },
+  // ── Families' pacts (December 2026) ──
+  {
+    // Usura: no buying that leaves you with under 15 coins (Tijeras 8) ·
+    // mejorada: every floor passed +2 coins
+    id: "usury",
+    kind: "pact",
+    rarity: "common",
+    multiplier: 1.35,
+    scalable: true,
+    apply: (e, up, k) => ({
+      ...e,
+      minCoinsKept: Math.max(e.minCoinsKept, k < 1 ? 8 : 15),
+      floorPassCoins: e.floorPassCoins + (up ? 2 : 0),
+    }),
+  },
+  {
+    // Temerario: −4 s for each challenge of the floor when it starts
+    // (Tijeras −2 s) · mejorado: +1 coin for each one
+    id: "daredevil",
+    kind: "pact",
+    rarity: "rare",
+    multiplier: 1.35,
+    scalable: true,
+    apply: (e, up, k) => ({
+      ...e,
+      secondsPerChallenge: e.secondsPerChallenge - Math.round(4 * k),
+      challengeCoins: e.challengeCoins + (up ? 1 : 0),
+    }),
+  },
+  {
+    // Sangría: each shop takes an extra life if you have one (Tijeras: only
+    // the last shop) · mejorada: each one taken so gives 50 points
+    id: "bloodletting",
+    kind: "pact",
+    rarity: "common",
+    multiplier: 1.75,
+    scalable: true,
+    apply: (e, up, k) => ({
+      ...e,
+      ...(k < 1 ? { lateShopTakesLife: true } : { shopTakesLife: true }),
+      bloodPoints: e.bloodPoints + (up ? 50 : 0),
+    }),
+  },
+  {
+    // Austero: only the first 10 words of each floor add points (the next
+    // ones still count for the goal; Tijeras: the first 15) · mejorado: the
+    // next ones give 1 s each
+    id: "austere",
+    kind: "pact",
+    rarity: "rare",
+    multiplier: 2,
+    scalable: true,
+    apply: (e, up, k) => ({
+      ...e,
+      austereWords: k < 1 ? 15 : 10,
+      austereSeconds: e.austereSeconds + (up ? 1 : 0),
     }),
   },
   {
@@ -1505,7 +2048,27 @@ export const conflictsWith = (ids: string[]): Set<string> => {
 };
 
 /** Every owned card folded into one set of effects */
-export const computeEffects = (owned: OwnedCard[]): BabelEffects =>
+export const computeEffects = (owned: OwnedCard[]): BabelEffects => {
+  const e = foldCards(owned);
+  // Finishers: +× for each card of their family (themselves too)
+  const finishers = owned.filter((o) => FINISHERS[o.id]);
+  if (finishers.length === 0) return e;
+  const counts = familyCounts(owned);
+  const extra = finishers.reduce(
+    (s, o) => s + finisherStep(o.id, o.upgraded) * counts[FINISHERS[o.id]],
+    0,
+  );
+  return { ...e, scoreMultiplier: Math.round((e.scoreMultiplier + extra) * 100) / 100 };
+};
+
+/** A finisher's multiplier now (what its card says) */
+export const finisherBonus = (owned: OwnedCard[], id: string): number => {
+  const o = owned.find((c) => c.id === id);
+  if (!o || !FINISHERS[id]) return 0;
+  return Math.round(finisherStep(id, o.upgraded) * familyCounts(owned)[FINISHERS[id]] * 100) / 100;
+};
+
+const foldCards = (owned: OwnedCard[]): BabelEffects =>
   owned.reduce((e, o) => {
     const card = CARD_BY_ID[o.id];
     if (!card) return e;
@@ -1528,6 +2091,20 @@ const RARITY_WEIGHT: Record<Rarity, number> = {
   epic: 10,
 };
 
+/** Families pull their cards from this floor's choice on (the first
+ *  floors show a bit of everything) */
+export const FAMILY_PULL_FROM = 3;
+/** A card's weight × (1 + this × the cards you have of its family)… */
+export const FAMILY_PULL = 0.75;
+/** …up to × this */
+export const FAMILY_PULL_MAX = 3;
+
+/** How much more often a card comes for the families you have */
+export const familyPull = (id: string, counts: Record<Family, number>): number => {
+  const n = Math.max(0, ...cardFamilies(id).filter((f) => f !== "apoyo").map((f) => counts[f]));
+  return Math.min(FAMILY_PULL_MAX, 1 + FAMILY_PULL * n);
+};
+
 /** Weighted pick of a card of this kind the player doesn't have yet */
 export const drawCard = (
   kind: CardKind,
@@ -1535,9 +2112,10 @@ export const drawCard = (
   exclude: string[] = [],
   rand: () => number = Math.random,
   /** Eco / Tijeras only where another card comes after · rareOnly: no
-   *  commons (the event's card) */
-  opts: { allowInstantNext?: boolean; rareOnly?: boolean; floor?: number } = {},
+   *  commons (the event's card) · family: only cards of it */
+  opts: { allowInstantNext?: boolean; rareOnly?: boolean; floor?: number; family?: Family } = {},
 ): CardDefinition | null => {
+  const counts = familyCounts(owned);
   // (one-use cards can come again; what they did is done)
   const ownedIds = new Set(owned.filter((o) => !isInstant(o.id)).map((o) => o.id));
   // Nothing that would cancel a card you have (or one already offered)
@@ -1552,49 +2130,53 @@ export const drawCard = (
       !ownedIds.has(c.id) &&
       !exclude.includes(c.id) &&
       !clash.has(c.id) &&
+      // (a finisher only with 2 cards of its family)
+      (!FINISHERS[c.id] || counts[FINISHERS[c.id]] >= FINISHER_NEEDS) &&
+      (!opts.family || cardFamilies(c.id).includes(opts.family)) &&
       (opts.allowInstantNext || (c.instant !== "echo" && c.instant !== "scissors")),
   );
   if (pool.length === 0) return null;
-  const total = pool.reduce((s, c) => s + RARITY_WEIGHT[c.rarity], 0);
+  // (from floor 3, your families pull their cards)
+  const pull = opts.floor !== undefined && opts.floor >= FAMILY_PULL_FROM;
+  const weight = (c: CardDefinition) => RARITY_WEIGHT[c.rarity] * (pull ? familyPull(c.id, counts) : 1);
+  const total = pool.reduce((s, c) => s + weight(c), 0);
   let r = rand() * total;
   for (const c of pool) {
-    r -= RARITY_WEIGHT[c.rarity];
+    r -= weight(c);
     if (r <= 0) return c;
   }
   return pool[pool.length - 1];
 };
 
 /** Cards offered after a floor */
-export const CHOICE_SIZE = 3;
-/** How often the extra card of a choice is a strategy one */
+export const CHOICE_SIZE = 4;
+/** How often an extra card of a choice is a strategy one */
 export const STRATEGY_CHANCE = 0.2;
 
-/** The cards offered after a floor: an advantage, a pact and one more
- *  (usually an advantage). When one kind runs out, the other fills in. */
+/** The cards offered after a floor: an advantage, a pact, one of your
+ *  family (once you have 2 cards of one) and the rest at random (usually
+ *  an advantage). When one kind runs out, the other fills in. */
 export const drawChoice = (
   owned: OwnedCard[],
   rand: () => number = Math.random,
   opts: {
-    /** Amuleto: 4 cards */
-    amulet?: boolean;
-    /** (a 4-card choice with at least one rare or epic: not used now) */
-    rareInFour?: boolean;
     /** Eco / Tijeras can come (another choice comes after this one) */
     allowInstantNext?: boolean;
     /** An elite floor's card: only rare and epic ones */
     rareOnly?: boolean;
     /** The floor just passed (some cards only come early) */
     floor?: number;
+    /** Not these (Amuleto: the cards it changed) */
+    exclude?: string[];
   } = {},
 ): string[] => {
-  const size = opts.amulet ? CHOICE_SIZE + 1 : CHOICE_SIZE;
   const draw = {
     allowInstantNext: opts.allowInstantNext,
     rareOnly: opts.rareOnly,
     floor: opts.floor,
   };
   const picks: CardDefinition[] = [];
-  const ids = () => picks.map((c) => c.id);
+  const ids = () => [...picks.map((c) => c.id), ...(opts.exclude ?? [])];
   const add = (kind: CardKind) => {
     const other: CardKind = kind === "advantage" ? "pact" : "advantage";
     const card =
@@ -1603,29 +2185,24 @@ export const drawChoice = (
   };
   add("advantage");
   add("pact");
-  while (picks.length < size) {
+  // Your family: one of its cards surely (a tie: one of them)
+  const top = topFamilies(owned);
+  if (top.length && !picks.some((c) => top.some((f) => cardFamilies(c.id).includes(f)))) {
+    const family = top[Math.floor(rand() * top.length)];
+    const kinds: CardKind[] = rand() < 0.65 ? ["advantage", "pact"] : ["pact", "advantage"];
+    const card =
+      drawCard(kinds[0], owned, ids(), rand, { ...draw, family }) ??
+      drawCard(kinds[1], owned, ids(), rand, { ...draw, family });
+    if (card) picks.push(card);
+  }
+  while (picks.length < CHOICE_SIZE) {
     const before = picks.length;
     // (sometimes a strategy card: a different board)
     const r = rand();
     add(r < STRATEGY_CHANCE ? "strategy" : r < 0.65 ? "advantage" : "pact");
     if (picks.length === before) break;
   }
-  // Amuleto: if none is rare or better, the last one becomes a rare one
-  if (opts.amulet && opts.rareInFour && !picks.some((c) => c.rarity !== "common")) {
-    const ownedIds = new Set(owned.filter((o) => !isInstant(o.id)).map((o) => o.id));
-    const clash = conflictsWith([...ownedIds, ...ids()]);
-    const rares = CARDS.filter(
-      (c) =>
-        c.rarity !== "common" &&
-        !c.eventOnly &&
-        !ownedIds.has(c.id) &&
-        !ids().includes(c.id) &&
-        !clash.has(c.id) &&
-        (opts.allowInstantNext || (c.instant !== "echo" && c.instant !== "scissors")),
-    );
-    if (rares.length) picks[picks.length - 1] = rares[Math.floor(rand() * rares.length)];
-  }
-  return ids();
+  return picks.map((c) => c.id);
 };
 
 /** Erudito: the letters worth ×3 */

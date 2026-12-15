@@ -4,11 +4,38 @@ import { useTranslation } from "react-i18next";
 import {
   bonusAmount,
   CARD_BY_ID,
+  cardFamilies,
   cardMultiplier,
+  familyCounts,
+  finisherStep,
+  FINISHERS,
   type CardKind,
+  type Family,
   type Rarity,
 } from "../modes/babel/cards";
-import BabelGlyph from "./BabelGlyph";
+import useBabelStore from "../store/useBabelStore";
+import BabelGlyph, { FamilyGlyph } from "./BabelGlyph";
+
+/** A card's families, as small emblems on its tile's corner */
+export function BabelFamilies({ families }: { families: Family[] }) {
+  const { t } = useTranslation();
+  if (families.length === 0) return null;
+  return (
+    <span className="babel-card__families">
+      {families.map((f) => (
+        <span
+          key={f}
+          className={`babel-family babel-family--${f}`}
+          title={t(`babel.families.${f}`)}
+          role="img"
+          aria-label={t(`babel.families.${f}`)}
+        >
+          <FamilyGlyph family={f} />
+        </span>
+      ))}
+    </span>
+  );
+}
 
 /** Rarity as a small tag in its colour (common cream, rare cyan, epic
  *  yellow); rare and epic cards also shine */
@@ -52,6 +79,8 @@ interface BabelTileCardProps {
   className?: string;
   /** Over the tile's corner (one-use cards: "×2") */
   tileBadge?: React.ReactNode;
+  /** Its families (emblems on the tile's other corner) */
+  families?: Family[];
 }
 
 /**
@@ -77,6 +106,7 @@ export function BabelTileCard({
   extra,
   className = "",
   tileBadge,
+  families,
 }: BabelTileCardProps) {
   const Tag = onClick ? "button" : "div";
   const tags = (multiplier || upgradedLabel || powerLabel) && (
@@ -107,6 +137,7 @@ export function BabelTileCard({
       <span className="babel-card__tile">
         <span aria-hidden="true">{symbol}</span>
         {tileBadge}
+        {families && <BabelFamilies families={families} />}
       </span>
       <span className="babel-card__body">
         {variant !== "row" && (kindLabel || rarity || extra) && (
@@ -165,6 +196,7 @@ export default function BabelCard({
   spent = 0,
 }: BabelCardProps) {
   const { t } = useTranslation();
+  const owned = useBabelStore((s) => s.cards);
   const card = CARD_BY_ID[cardId];
   if (!card) return null;
   // Tijeras: the pact as it comes (its punishment halved)
@@ -180,10 +212,19 @@ export default function BabelCard({
       ? t(`babel.cards.${cardId}.descUp`)
       : t(`babel.cards.${cardId}.desc`);
   // An improved pact: its punishment and, after it, what it gives now
-  const fullDesc =
+  const withPerk =
     upgraded && card.kind === "pact" && i18n.exists(`babel.cards.${cardId}.perk`)
       ? `${desc} · ${t("babel.upgrade.perk")}: ${t(`babel.cards.${cardId}.perk`)}`
       : desc;
+  // A finisher: what it gives now (taken: with itself counted)
+  const family = FINISHERS[cardId];
+  const has = owned.some((o) => o.id === cardId);
+  const finisherNow = family
+    ? finisherStep(cardId, upgraded) * (familyCounts(owned)[family] + (has ? 0 : 1))
+    : 0;
+  const fullDesc = family
+    ? `${withPerk} · ${t("babel.finisherNow", { x: formatMultiplier(Math.round(finisherNow * 100) / 100) })}`
+    : withPerk;
   // One-use cards: all used → crossed out; several left → "×2"
   const left = count === undefined ? null : count - spent;
   const used = left !== null && left <= 0;
@@ -234,6 +275,7 @@ export default function BabelCard({
       disabled={disabled}
       extra={extra}
       className={`${className ?? ""} ${used ? "is-spent" : ""}`}
+      families={bonus ? undefined : cardFamilies(cardId)}
     />
   );
 }

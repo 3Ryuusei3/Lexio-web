@@ -7,6 +7,8 @@ import {
   canUpgrade,
   conflictsWith,
   drawCard,
+  familyCounts,
+  FINISHERS,
   type BabelEffects,
   type OwnedCard,
   type Rarity,
@@ -50,6 +52,12 @@ export interface FloorResult {
    *  its points count with it, not with the ones taken later (older runs
    *  without it: the whole run × the multiplier at the end) */
   pactMultiplier?: number;
+  /** Challenges it had (Coleccionista) */
+  challenges?: number;
+  /** What the cards that multiply a whole floor added (Rayo, Justo,
+   *  Equilibrista, Fénix, A toda prisa), and card by card */
+  cardBonus?: number;
+  cardBonusBy?: Record<string, number>;
   /** Played as the elite floor of a crossroads, and the bonus it gave */
   elite?: boolean;
   eliteBonus?: string;
@@ -90,6 +98,8 @@ export interface FloorCoinsParts {
   fast: number;
   /** Reloj roto mejorado: every floor passed */
   steady: number;
+  /** Coleccionista: per challenge of the floor */
+  challenges: number;
   /** Codicia (and the like) multiply it all */
   multiplier: number;
   total: number;
@@ -114,6 +124,7 @@ export const floorCoinsParts = (
     longWords: e.coinsPerLongWord * (r.longWordsFound ?? 0),
     fast: r.timeLeft >= FAST_FINISH_S ? e.fastFinishCoins : 0,
     steady: e.floorPassCoins,
+    challenges: e.collectorCoins * (r.challenges ?? 0),
   };
   const sum =
     parts.climb +
@@ -123,7 +134,8 @@ export const floorCoinsParts = (
     parts.words +
     parts.longWords +
     parts.fast +
-    parts.steady;
+    parts.steady +
+    parts.challenges;
   return { ...parts, multiplier: e.coinMultiplier, total: Math.round(sum * e.coinMultiplier) };
 };
 
@@ -201,8 +213,21 @@ export const ITEM_PRICE: Record<Exclude<ShopItem, "card">, number> = {
   wildcard: 12,
   umbrella: 8,
 };
-/** The first shop: how often Amuleto is surely among its items */
-export const AMULET_FIRST_SHOP_CHANCE = 0.7;
+/** The extra life after a reroll: this often… */
+export const SHOP_LIFE_CHANCE = 0.75;
+/** …and in the last shop (fresh or rerolled) without CORAZONES cards */
+export const SHOP_LIFE_CHANCE_LOW = 0.5;
+/** CORAZONES cards that keep the last shop's life as usual */
+export const SHOP_LIFE_HEARTS = 2;
+
+/** How likely the shop's VIDA EXTRA is: always in a fresh first shop; 75 %
+ *  after a reroll; in the last shop 75 % with 2 CORAZONES cards, else 50 % */
+export const shopLifeChance = (owned: OwnedCard[], floor: number, rerolled: boolean) => {
+  if (floor >= 9) {
+    return familyCounts(owned).corazones >= SHOP_LIFE_HEARTS ? SHOP_LIFE_CHANCE : SHOP_LIFE_CHANCE_LOW;
+  }
+  return rerolled ? SHOP_LIFE_CHANCE : 1;
+};
 /** The second shop (after floor 9) costs this much more */
 export const LATE_SHOP_FACTOR = 1.25;
 
@@ -237,8 +262,8 @@ export const generateShop = (
   e: BabelEffects,
   rand: () => number = Math.random,
   seen: string[] = [],
-  /** Already has it (Amuleto lasts the run): not sold again */
-  has: { amulet?: boolean } = {},
+  /** How likely VIDA EXTRA is (shopLifeChance) */
+  opts: { lifeChance?: number } = {},
 ): ShopOffer[] => {
   const price = (item: Exclude<ShopItem, "card">) => shopPrice(ITEM_PRICE[item], floor, e);
   const offer = (item: Exclude<ShopItem, "card">): ShopOffer => ({
@@ -248,15 +273,12 @@ export const generateShop = (
   });
   // Sin red: lives are no use, one more item instead
   // (Corazón roto: no lives, unless improved: then they become points)
-  const lives = !e.noLives || e.livesToPoints > 0;
+  const lives = (!e.noLives || e.livesToPoints > 0) && rand() < (opts.lifeChance ?? 1);
   const offers: ShopOffer[] = lives ? [offer("extraLife")] : [];
   const optional: ShopOffer[] = [
     offer("freeze"),
     offer("chest"),
     offer("magnifier"),
-    // Amuleto: lasts the run, so not in the last shop (nothing left to
-    // choose) nor once owned
-    ...(has.amulet || floor >= 9 ? [] : [offer("amulet")]),
     offer("jackpot"),
     offer("umbrella"),
   ];
@@ -271,12 +293,11 @@ export const generateShop = (
 
   // Shuffled, the ones not seen yet first
   const seenSet = new Set(seen);
-  // (the first shop: Amuleto usually comes, in front of the rest)
-  const amuletFirst = floor < 9 && rand() < AMULET_FIRST_SHOP_CHANCE;
+  // (Amuleto: a relic now, after the first elite floor)
   const shuffled = optional
     .map((o) => ({
       o,
-      k: o.key === "amulet" && amuletFirst ? -1 : (seenSet.has(o.key) ? 1 : 0) + rand() * 0.99,
+      k: (seenSet.has(o.key) ? 1 : 0) + rand() * 0.99,
     }))
     .sort((a, b) => a.k - b.k)
     .map(({ o }) => o)
@@ -315,6 +336,8 @@ export const openChest = (owned: OwnedCard[], rand: () => number = Math.random):
       !c.eventOnly &&
       c.rarity === "epic" &&
       !c.instant &&
+      // (a finisher needs its family: it only comes in a choice)
+      !FINISHERS[c.id] &&
       !ownedIds.has(c.id) &&
       !clash.has(c.id),
   );
@@ -423,6 +446,9 @@ export interface ScoreBreakdown {
   time: number;
   perfects: number;
   bet: number;
+  /** Cards that multiply a whole floor (Rayo, Justo, Equilibrista, Fénix,
+   *  A toda prisa) */
+  cards: number;
   boss: number;
   coins: number;
   subtotal: number;
@@ -454,11 +480,12 @@ export const computeScore = (
   let time = 0;
   let perfects = 0;
   let bet = 0;
+  let cards = 0;
   let boss = 0;
   // Each floor × its own multiplier (the pacts it was played with)
   let weighted = 0;
   for (const f of floors) {
-    const before = letters + climb + coinsEarned + time + perfects + bet + boss;
+    const before = letters + climb + coinsEarned + time + perfects + bet + cards + boss;
     letters += f.points;
     if (f.boss) {
       boss += BOSS_BONUS + f.timeLeft * BOSS_TIME_BONUS_PER_SECOND;
@@ -470,11 +497,15 @@ export const computeScore = (
     coinsEarned += floorCoinPoints(f, e);
     // Apuesta: counted floor by floor, from when the card was taken
     bet += f.bet ?? 0;
-    const own = letters + climb + coinsEarned + time + perfects + bet + boss - before;
+    cards += f.cardBonus ?? 0;
+    const own = letters + climb + coinsEarned + time + perfects + bet + cards + boss - before;
     weighted += own * floorMultiplier(f, floors, e);
   }
   const coins = coinsLeft * COIN_VALUE;
-  const subtotal = Math.max(0, letters + climb + coinsEarned + time + perfects + bet + boss + coins);
+  const subtotal = Math.max(
+    0,
+    letters + climb + coinsEarned + time + perfects + bet + cards + boss + coins,
+  );
   const noErrors = errors === 0 && floors.length > 0;
   const runMult = runMultiplier(floors, e);
   const product = Math.max(0, weighted + coins * runMult) * (noErrors ? NO_ERRORS_BONUS : 1);
@@ -486,6 +517,7 @@ export const computeScore = (
     time,
     perfects,
     bet,
+    cards,
     boss,
     coins,
     subtotal,

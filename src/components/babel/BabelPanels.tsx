@@ -43,6 +43,7 @@ import {
   ELITE_TIME,
   eliteTier,
   ELITE_BONUS_TIMES,
+  fateSet,
 } from "../../modes/babel/floors";
 
 /** "Tus cartas": each card as a short line (tile, name, effect); the
@@ -175,10 +176,16 @@ export function useNextCells(floor: number, elite: boolean, short = false) {
   const { minLen = 0, maxLen = 0 } = floorBoard(floor, e).strict ?? {};
   // Paraguas: the next floor without challenges (the pacts' stay)
   const umbrella = useBabelStore((s) => s.umbrellaPending);
+  // Destino (a set chosen): exactly those challenges
+  const fateExact = !!e.fatePick && !e.fateReject ? fateSet(e.fatePick).length : null;
   const [cMin, cMax] = spec.challenges.map((n) =>
     // (an elite has its boss's power instead of one challenge more ·
-    // Destino: the challenge chosen always comes)
-    umbrella ? 0 : Math.max(e.fatePick ? 1 : 0, Math.min(3, Math.max(0, n - e.shield))),
+    // an old run's Destino: the challenge chosen always comes)
+    umbrella
+      ? 0
+      : fateExact !== null
+        ? fateExact
+        : Math.max(e.fatePick ? 1 : 0, Math.min(3, Math.max(0, n - e.shield))),
   );
   const forced = e.forceMechanics.length;
   const after =
@@ -375,6 +382,7 @@ export function BabelRunStats() {
       timeBonus +
       (result.perfect ? perfectBonus(effects) : 0) +
       (result.bet ?? 0) +
+      (result.cardBonus ?? 0) +
       (result.perfection ?? 0) +
       (result.perfectElite ?? 0) +
       floorClimbPoints(result, effects) +
