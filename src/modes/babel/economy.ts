@@ -393,8 +393,9 @@ export const floorPerfection = (r: FloorResult, e: BabelEffects) =>
     : 0;
 export const NO_ERRORS_BONUS = 1.1;
 /** Every floor passed adds this much to the run's multiplier (for the
- *  whole run: the floors before it too) */
-export const CLIMB_MULTIPLIER = 0.1;
+ *  whole run: the floors before it too; ×0,1 until MODO LEXIO came to
+ *  BABEL, whose steps give as much as in INFINITO) */
+export const CLIMB_MULTIPLIER = 0.05;
 /** …as it was when the pacts multiplied the whole run (older runs) */
 export const LEGACY_CLIMB_MULTIPLIER = 0.05;
 
@@ -407,7 +408,7 @@ export const legacyScore = (floors: FloorResult[]) =>
 export const floorsPassed = (floors: FloorResult[]) =>
   floors.filter((f) => !f.bonus && (f.passed ?? f.timeLeft > 0)).length;
 
-/** What the floors passed add to the multiplier: ×0,1 each (Viento a
+/** What the floors passed add to the multiplier: ×0,05 each (Viento a
  *  favor more), for the whole run */
 export const climbMultiplier = (floors: FloorResult[], e: BabelEffects) =>
   Math.round(

@@ -35,7 +35,8 @@ export interface FloorSpec {
   showLettersPct: number;
 }
 
-// The goal climbs ~2,5 points a floor (40 % → 60 %), the clock loses 2 s a
+// The goal climbs ~3 points a floor (40 % → 65 %; it ended at 60 % before
+// MODO LEXIO, whose hints help, came to BABEL), the clock loses 2 s a
 // floor and the challenges come sooner (2 from floor 7). Floors 6–9 have
 // 2–3 s more (5–9) and floor 6 one challenge less than before: the played runs
 // (Dec 2026) went from ~90 % passed on floors 1–4 to ~65 % on 6–9
@@ -43,12 +44,12 @@ const TABLE: FloorSpec[] = [
   { letters: [5, 6], objective: 40, time: 80, challenges: [0, 0], showLettersPct: 60 },
   { letters: [6, 6], objective: 43, time: 78, challenges: [0, 1], showLettersPct: 60 },
   { letters: [6, 6], objective: 46, time: 76, challenges: [1, 1], showLettersPct: 55 },
-  { letters: [6, 7], objective: 49, time: 74, challenges: [1, 1], showLettersPct: 55 },
-  { letters: [7, 7], objective: 52, time: 74, challenges: [1, 2], showLettersPct: 50 },
-  { letters: [7, 7], objective: 54, time: 73, challenges: [1, 2], showLettersPct: 50 },
-  { letters: [7, 8], objective: 56, time: 71, challenges: [2, 2], showLettersPct: 45 },
-  { letters: [8, 8], objective: 58, time: 69, challenges: [2, 2], showLettersPct: 45 },
-  { letters: [8, 8], objective: 60, time: 67, challenges: [2, 3], showLettersPct: 40 },
+  { letters: [6, 7], objective: 50, time: 74, challenges: [1, 1], showLettersPct: 55 },
+  { letters: [7, 7], objective: 53, time: 74, challenges: [1, 2], showLettersPct: 50 },
+  { letters: [7, 7], objective: 56, time: 73, challenges: [1, 2], showLettersPct: 50 },
+  { letters: [7, 8], objective: 59, time: 71, challenges: [2, 2], showLettersPct: 45 },
+  { letters: [8, 8], objective: 62, time: 69, challenges: [2, 2], showLettersPct: 45 },
+  { letters: [8, 8], objective: 65, time: 67, challenges: [2, 3], showLettersPct: 40 },
   { letters: [8, 8], objective: BOSS_LIFE_SHARE, time: 90, challenges: [0, 0], showLettersPct: 40 },
 ];
 
@@ -108,7 +109,8 @@ export const floorObjective = (
  *  is a share of the board, and a very rich board asked 1,5–2× the usual.
  *  About the usual goals' upper quarter (played runs, Dec 2026), a bit
  *  more on harder difficulties */
-const GOAL_CAP = [45, 55, 62, 72, 90, 105, 115, 130, 145];
+// (raised with the goals when MODO LEXIO came: the same share of them)
+const GOAL_CAP = [45, 55, 62, 73, 92, 109, 121, 139, 157];
 export const floorGoalCap = (floor: number, difficulty: Difficulty): number => {
   if (floor >= BOSS_FLOOR) return Infinity;
   const base = GOAL_CAP[Math.min(Math.max(floor, 1), GOAL_CAP.length) - 1];

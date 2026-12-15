@@ -22,6 +22,8 @@ const HEART = (
 
 /** Bold text signs (font of the game) */
 const TEXT: Record<string, string> = {
+  // (LEXIO's steps: their chips and their row in a floor's points)
+  lexio: "X",
   goldenVowels: "A",
   greed: "$",
   mirror: "Я",
@@ -953,6 +955,84 @@ SHAPES.masterwork = (
   </>
 );
 
+// ── Sixth batch (LEXIO family) ──
+// Chispa: a four-point spark
+SHAPES.spark = (
+  <>
+    <path {...fill} d="M10 1.5 12.3 9 19.5 11.3 12.3 13.6 10 21 7.7 13.6.5 11.3 7.7 9z" />
+    <path {...fill} d="M19 14.5l1.1 3.2 3.2 1.1-3.2 1.1L19 23.1l-1.1-3.2-3.2-1.1 3.2-1.1z" />
+  </>
+);
+// LEXIO largo: a striped bar and an arrow past its end
+SHAPES.longLexio = (
+  <>
+    <rect {...st(2.6)} x="1.8" y="7" width="15" height="10" rx="3" />
+    <path {...st(2.4)} d="M5.5 14.5l2.5-5M10 14.5l2.5-5" />
+    <path {...st(2.8)} d="M19.5 8.5 22.5 12l-3 3.5" />
+  </>
+);
+// Enlace: two rings joined from afar
+SHAPES.chainWindow = (
+  <>
+    <circle {...st(2.8)} cx="5" cy="12" r="3.4" />
+    <circle {...st(2.8)} cx="19" cy="12" r="3.4" />
+    <path {...st(2.8)} d="M8.6 12h6.8" />
+  </>
+);
+// LEXIO dorado: a coin with an X
+SHAPES.lexioGold = (
+  <>
+    <circle {...st(2.8)} cx="12" cy="12" r="9.2" />
+    <path {...st(3)} d="M8.6 8.6l6.8 6.8M15.4 8.6l-6.8 6.8" />
+  </>
+);
+// Precalentado: a bar already half charged
+SHAPES.warmUp = (
+  <>
+    <rect {...st(2.6)} x="1.8" y="6.5" width="18" height="11" rx="3" />
+    <rect {...fill} x="4.6" y="9.3" width="7" height="5.4" rx="1.2" />
+    <path {...st(3)} d="M22.6 10.3v3.4" />
+  </>
+);
+// Frenesí: two lightning bolts
+SHAPES.frenzy = (
+  <>
+    <path {...fill} d="M10 1.5 2.5 12.5H7l-1.8 10 8.3-12.5H9z" />
+    <path {...fill} d="M19.5 4 14 12h3.4l-1.2 8.5 6.5-10.5h-3.4z" />
+  </>
+);
+// Crono LEXIO: a clock and an arrow going up
+SHAPES.lexioClock = (
+  <>
+    <circle {...st(2.8)} cx="9.5" cy="13.5" r="7.8" />
+    <path {...st(2.8)} d="M9.5 9.5v4.3l2.6 2" />
+    <path {...st(2.8)} d="M20 10V2.5M17.3 5.2 20 2.5l2.7 2.7" />
+  </>
+);
+// Fiebre LEXIO: a thermometer, full
+SHAPES.fever = (
+  <>
+    <path {...st(2.6)} d="M9.5 14.2V4.8a2.5 2.5 0 0 1 5 0v9.4" />
+    <circle {...fill} cx="12" cy="17.6" r="4.6" />
+    <path {...st(2.4)} d="M12 15V8.5" />
+    <path {...st(2.2)} d="M18.5 6.5h3M18.5 10.5h3" />
+  </>
+);
+// Barra pesada: a kettlebell
+SHAPES.heavyBar = (
+  <>
+    <path {...st(2.8)} d="M8.3 9.5a3.7 3.7 0 1 1 7.4 0" />
+    <path {...fill} d="M6.2 9h11.6l3.2 12.5H3z" />
+  </>
+);
+// Corona LEXIO: a crown over an X
+SHAPES.lexioCrown = (
+  <>
+    <path {...fill} d="M2.5 4.5l5 3.5L12 1.5l4.5 6.5 5-3.5-1.8 8H4.3z" />
+    <path {...st(3.2)} d="M8 15.5l8 6M16 15.5l-8 6" />
+  </>
+);
+
 /**
  * Card drawings that can also be a clan's emblem or a player's icon: every
  * shape (not the text signs), each drawing once (the heart is used by several
@@ -1033,6 +1113,7 @@ export type BabelFamily =
   | "cadena"
   | "lexico"
   | "perfeccion"
+  | "lexio"
   | "apoyo";
 
 export const FAMILY_SHAPES: Record<BabelFamily, React.ReactNode> = {
@@ -1078,6 +1159,8 @@ export const FAMILY_SHAPES: Record<BabelFamily, React.ReactNode> = {
   perfeccion: (
     <path {...fill} d="M12 1.5l3 6.6 7.2.7-5.4 4.9 1.6 7.1L12 17.1l-6.4 3.7 1.6-7.1-5.4-4.9 7.2-.7z" />
   ),
+  // LEXIO's X
+  lexio: <path {...st(4.2)} d="M5.5 5.5l13 13M18.5 5.5l-13 13" />,
   // A shield
   apoyo: <path {...fill} d="M12 1.5 3.5 5v6.5c0 5.5 3.6 9.1 8.5 11 4.9-1.9 8.5-5.5 8.5-11V5z" />,
 };

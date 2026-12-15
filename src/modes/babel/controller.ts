@@ -112,6 +112,10 @@ const shopEffects = () => {
 
 /** Lingote: +× this for every few coins a floor starts with */
 export const INGOT_STEP = 0.05;
+/** Lingote: at most this much a floor · Corazón de piedra: lives counted
+ *  at most (holding coins or lives pays, up to a point) */
+export const INGOT_MAX = 0.3;
+export const STONEHEART_MAX_LIVES = 3;
 
 /** Temerario's seconds a challenge (negative; 0 without it): apart from
  *  Vértigo mejorado's, so each chip shows its own card */
@@ -226,8 +230,10 @@ const prepareFloor = (floor: number, fresh = true) => {
   const livesWork = !e.noLives || e.firstLifeWorks;
   const floorMult =
     Math.round(
-      ((e.ingotEvery ? Math.floor(startCoins / e.ingotEvery) * INGOT_STEP : 0) +
-        (livesWork ? e.livesMultiplier * useBabelStore.getState().lives : 0)) *
+      ((e.ingotEvery ? Math.min(INGOT_MAX, Math.floor(startCoins / e.ingotEvery) * INGOT_STEP) : 0) +
+        (livesWork
+          ? e.livesMultiplier * Math.min(STONEHEART_MAX_LIVES, useBabelStore.getState().lives)
+          : 0)) *
         100,
     ) / 100;
   const patronHints = e.patronEvery
@@ -240,6 +246,9 @@ const prepareFloor = (floor: number, fresh = true) => {
     floorMult,
     patronHints,
     floorWithheld: 0,
+    // (LEXIO: a fresh bar every floor)
+    lexio: null,
+    floorLexio: 0,
     carriedSeconds: 0,
     floorBonus: 0,
     floorPoints: mortgagePoints,
@@ -434,6 +443,8 @@ const recordFloor = (o: FloorOutcome, passed: boolean): FloorResult => {
   else if (hot) extras.hotFloor = Math.round(o.points * (EVENT_HOT_FLOOR - 1));
   if (eliteWin) extras.eliteFloor = Math.round(o.points * (ELITE_POINTS - 1));
   if (withheld) extras.austere = -withheld;
+  // LEXIO: what its steps added to the words (not in the goal)
+  if (run.floorLexio) extras.lexio = run.floorLexio;
   const bonusPoints = Object.values(extras).reduce((a, b) => a + b, 0);
   if (hot) run.patch({ hotFloor: false });
   const pointsFrom = bonusPoints
@@ -528,6 +539,7 @@ const recordFloor = (o: FloorOutcome, passed: boolean): FloorResult => {
     cards: clearFloorPicks(run.cards, passed && !run.bonusFloor),
     plan: null,
     floorWithheld: 0,
+    floorLexio: 0,
     floorMult: 0,
     patronHints: 0,
     phoenixRetry: false,
@@ -1022,11 +1034,19 @@ const afterChoice = () => {
 };
 
 /** Sangría: entering a shop takes an extra life (mejorada: points for it) */
+/** Sangría without an extra life: these coins instead */
+export const BLOOD_COINS = 15;
 const bleedAtShop = () => {
   const run = useBabelStore.getState();
   const e = effects();
   const last = run.floor === SHOP_AFTER_FLOORS[SHOP_AFTER_FLOORS.length - 1];
-  if (!(e.shopTakesLife || (e.lateShopTakesLife && last)) || run.lives <= 0) return;
+  if (!(e.shopTakesLife || (e.lateShopTakesLife && last))) return;
+  // No life to give: it takes coins instead (a pact always costs)
+  if (run.lives <= 0) {
+    const coins = Math.min(run.coins, BLOOD_COINS);
+    if (coins > 0) run.patch({ coins: run.coins - coins, notice: `bloodCoins:${coins}` });
+    return;
+  }
   run.patch({ lives: run.lives - 1, cards: spendInstant(run.cards, "secondLife"), notice: "bloodLife" });
   if (e.bloodPoints) addPointsToLastFloor("bloodletting", e.bloodPoints);
 };

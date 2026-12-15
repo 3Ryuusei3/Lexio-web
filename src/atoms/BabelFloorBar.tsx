@@ -68,6 +68,8 @@ export const noticeText = (
         ? t("babel.skipped", { floor: notice.slice("skipped:".length) })
         : notice.startsWith("vault:")
           ? t("babel.vault", { n: notice.slice("vault:".length) })
+          : notice.startsWith("bloodCoins:")
+          ? t("babel.bloodCoins", { n: notice.slice("bloodCoins:".length) })
           : t(`babel.${notice}`);
 
 /** Something that happened before this floor (event card…): once */

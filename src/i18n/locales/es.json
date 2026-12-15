@@ -758,8 +758,8 @@
       },
       "againstClock": {
         "name": "CONTRARRELOJ",
-        "desc": "−15 S EN CADA PISO",
-        "descHalf": "−8 S EN CADA PISO",
+        "desc": "−10 S EN CADA PISO",
+        "descHalf": "−6 S EN CADA PISO",
         "perk": "CADA PALABRA DE 5 O MÁS LETRAS DEVUELVE 1 S"
       },
       "greed": {
@@ -920,9 +920,9 @@
       },
       "noLives": {
         "name": "CORAZÓN ROTO",
-        "desc": "LAS VIDAS EXTRA NO SIRVEN (NI LAS QUE TENGAS)",
+        "desc": "LAS VIDAS EXTRA NO SIRVEN (NI LAS QUE TENGAS) Y EL OBJETIVO SUBE UN 3 %",
         "perk": "CADA VIDA EXTRA QUE TENGAS O COMPRES SE CONVIERTE EN +100 PUNTOS (LA TIENDA VUELVE A VENDERLAS)",
-        "descHalf": "LAS VIDAS EXTRA NO SIRVEN, SALVO LA PRIMERA QUE USES"
+        "descHalf": "LAS VIDAS EXTRA NO SIRVEN, SALVO LA PRIMERA QUE USES, Y EL OBJETIVO SUBE UN 2 %"
       },
       "climber": {
         "name": "ESCALADOR",
@@ -957,8 +957,8 @@
       },
       "tailwind": {
         "name": "VIENTO A FAVOR",
-        "desc": "CADA PISO SUPERADO SUMA ×0,15 AL MULTIPLICADOR EN VEZ DE ×0,1 (SOLO DEL EVENTO)",
-        "descUp": "CADA PISO SUPERADO SUMA ×0,2 AL MULTIPLICADOR EN VEZ DE ×0,1 (SOLO DEL EVENTO)"
+        "desc": "CADA PISO SUPERADO SUMA ×0,08 AL MULTIPLICADOR EN VEZ DE ×0,05 (SOLO DEL EVENTO)",
+        "descUp": "CADA PISO SUPERADO SUMA ×0,1 AL MULTIPLICADOR EN VEZ DE ×0,05 (SOLO DEL EVENTO)"
       },
       "sacrifice": {
         "name": "SACRIFICIO",
@@ -1139,13 +1139,13 @@
       },
       "ingot": {
         "name": "LINGOTE",
-        "desc": "AL EMPEZAR CADA PISO, +×0,05 AL MULTIPLICADOR DE ESE PISO POR CADA 10 MONEDAS QUE TENGAS",
-        "descUp": "AL EMPEZAR CADA PISO, +×0,05 AL MULTIPLICADOR DE ESE PISO POR CADA 8 MONEDAS QUE TENGAS"
+        "desc": "AL EMPEZAR CADA PISO, +×0,05 AL MULTIPLICADOR DE ESE PISO POR CADA 10 MONEDAS QUE TENGAS (HASTA +×0,3)",
+        "descUp": "AL EMPEZAR CADA PISO, +×0,05 AL MULTIPLICADOR DE ESE PISO POR CADA 8 MONEDAS QUE TENGAS (HASTA +×0,3)"
       },
       "treasurer": {
         "name": "TESORERO",
-        "desc": "CADA PALABRA SUMA +1 PUNTO POR CADA 5 MONEDAS QUE TENGAS",
-        "descUp": "CADA PALABRA SUMA +1 PUNTO POR CADA 3 MONEDAS QUE TENGAS"
+        "desc": "CADA PALABRA SUMA +1 PUNTO POR CADA 5 MONEDAS QUE TENGAS (HASTA +4)",
+        "descUp": "CADA PALABRA SUMA +1 PUNTO POR CADA 3 MONEDAS QUE TENGAS (HASTA +4)"
       },
       "patron": {
         "name": "MECENAS",
@@ -1216,8 +1216,8 @@
       },
       "stoneheart": {
         "name": "CORAZÓN DE PIEDRA",
-        "desc": "AL EMPEZAR CADA PISO, +×0,15 AL MULTIPLICADOR DE ESE PISO POR CADA VIDA EXTRA QUE GUARDES",
-        "descUp": "AL EMPEZAR CADA PISO, +×0,2 AL MULTIPLICADOR DE ESE PISO POR CADA VIDA EXTRA QUE GUARDES"
+        "desc": "AL EMPEZAR CADA PISO, +×0,15 AL MULTIPLICADOR DE ESE PISO POR CADA VIDA EXTRA QUE GUARDES (HASTA 3)",
+        "descUp": "AL EMPEZAR CADA PISO, +×0,2 AL MULTIPLICADOR DE ESE PISO POR CADA VIDA EXTRA QUE GUARDES (HASTA 3)"
       },
       "transfusion": {
         "name": "TRANSFUSIÓN",
@@ -1231,9 +1231,9 @@
       },
       "bloodletting": {
         "name": "SANGRÍA",
-        "desc": "AL ENTRAR EN CADA TIENDA PIERDES UNA VIDA EXTRA (SI TIENES)",
+        "desc": "AL ENTRAR EN CADA TIENDA PIERDES UNA VIDA EXTRA (SI NO TIENES, 15 MONEDAS)",
         "perk": "CADA VIDA PERDIDA ASÍ DA +50 PUNTOS",
-        "descHalf": "SOLO PIERDES UNA VIDA EXTRA EN LA TIENDA DEL PISO 9"
+        "descHalf": "SOLO EN LA TIENDA DEL PISO 9: PIERDES UNA VIDA EXTRA (SI NO TIENES, 15 MONEDAS)"
       },
       "lionheart": {
         "name": "CORAZÓN DE LEÓN",
@@ -1285,6 +1285,61 @@
         "name": "OBRA MAESTRA",
         "desc": "+×0,15 AL MULTIPLICADOR POR CADA CARTA PERFECCIÓN QUE TENGAS",
         "descUp": "+×0,2 AL MULTIPLICADOR POR CADA CARTA PERFECCIÓN QUE TENGAS"
+      },
+      "lexio": {
+        "name": "MODO LEXIO"
+      },
+      "spark": {
+        "name": "CHISPA",
+        "desc": "LA BARRA LEXIO PIDE UN 20 % MENOS",
+        "descUp": "LA BARRA LEXIO PIDE UN 30 % MENOS"
+      },
+      "longLexio": {
+        "name": "LEXIO LARGO",
+        "desc": "MODO, SÚPER E HIPER LEXIO DURAN ×1,5",
+        "descUp": "MODO, SÚPER E HIPER LEXIO DURAN EL DOBLE"
+      },
+      "chainWindow": {
+        "name": "ENLACE",
+        "desc": "LAS PALABRAS SE ENCADENAN PARA LA BARRA LEXIO CON HASTA 7 S ENTRE UNA Y OTRA (EN VEZ DE 5)",
+        "descUp": "LAS PALABRAS SE ENCADENAN PARA LA BARRA LEXIO CON HASTA 9 S ENTRE UNA Y OTRA (EN VEZ DE 5)"
+      },
+      "lexioGold": {
+        "name": "LEXIO DORADO",
+        "desc": "+1 MONEDA CADA 2 PALABRAS QUE ENCUENTRES EN MODO LEXIO (O SÚPER, O HIPER)",
+        "descUp": "+1 MONEDA POR CADA PALABRA QUE ENCUENTRES EN MODO LEXIO (O SÚPER, O HIPER)"
+      },
+      "warmUp": {
+        "name": "PRECALENTADO",
+        "desc": "CADA PISO EMPIEZA CON LA BARRA LEXIO AL 40 %",
+        "descUp": "CADA PISO EMPIEZA CON LA BARRA LEXIO AL 60 %"
+      },
+      "frenzy": {
+        "name": "FRENESÍ",
+        "desc": "MODO, SÚPER E HIPER LEXIO MULTIPLICAN +0,5 MÁS (MODO LEXIO ×2)",
+        "descUp": "MODO, SÚPER E HIPER LEXIO MULTIPLICAN +1 MÁS (MODO LEXIO ×2,5)"
+      },
+      "lexioClock": {
+        "name": "CRONO LEXIO",
+        "desc": "+2 S AL RELOJ DEL PISO CADA VEZ QUE SUBES A MODO, SÚPER O HIPER LEXIO",
+        "descUp": "+3 S AL RELOJ DEL PISO CADA VEZ QUE SUBES A MODO, SÚPER O HIPER LEXIO"
+      },
+      "fever": {
+        "name": "FIEBRE LEXIO",
+        "desc": "FUERA DE MODO LEXIO LAS PALABRAS VALEN LA MITAD",
+        "perk": "MODO, SÚPER E HIPER LEXIO MULTIPLICAN +0,25 MÁS",
+        "descHalf": "FUERA DE MODO LEXIO LAS PALABRAS VALEN UN 25 % MENOS"
+      },
+      "heavyBar": {
+        "name": "BARRA PESADA",
+        "desc": "LA BARRA LEXIO PIDE UN 50 % MÁS",
+        "perk": "MODO, SÚPER E HIPER LEXIO DURAN ×1,25",
+        "descHalf": "LA BARRA LEXIO PIDE UN 25 % MÁS"
+      },
+      "lexioCrown": {
+        "name": "CORONA LEXIO",
+        "desc": "+×0,15 AL MULTIPLICADOR POR CADA CARTA LEXIO QUE TENGAS",
+        "descUp": "+×0,2 AL MULTIPLICADOR POR CADA CARTA LEXIO QUE TENGAS"
       }
     },
     "tabs": {
@@ -1483,7 +1538,7 @@
       },
       "tailwind": {
         "name": "VIENTO A FAVOR",
-        "desc": "UNA CARTA: CADA PISO SUPERADO SUMA ×0,15 AL MULTIPLICADOR EN VEZ DE ×0,1 (TAMBIÉN LOS QUE YA SUBISTE)"
+        "desc": "UNA CARTA: CADA PISO SUPERADO SUMA ×0,08 AL MULTIPLICADOR EN VEZ DE ×0,05 (TAMBIÉN LOS QUE YA SUBISTE)"
       },
       "devilDeal": {
         "name": "TRATO DEL DIABLO",
@@ -1796,12 +1851,20 @@
       "cadena": "CADENA",
       "lexico": "LÉXICO",
       "perfeccion": "PERFECCIÓN",
+      "lexio": "LEXIO",
       "apoyo": "APOYO"
     },
     "finisherNow": "AHORA +×{{x}}",
     "cleanLife": "PLENO: +1 VIDA EXTRA",
     "bloodLife": "SANGRÍA: HAS PERDIDO UNA VIDA EXTRA",
-    "vault": "CAJA FUERTE: +{{n}} MONEDAS"
+    "vault": "CAJA FUERTE: +{{n}} MONEDAS",
+    "familyInfo": {
+      "desc": "CUANTAS MÁS CARTAS TENGAS DE UNA FAMILIA, MÁS A MENUDO TE SALEN SUS CARTAS; CON 2, PUEDE SALIR SU REMATE",
+      "support": "APOYO NO ES UNA FAMILIA: AYUDA A CUALQUIER FORMA DE JUGAR",
+      "owned_one": "TIENES {{count}}",
+      "owned_other": "TIENES {{count}}"
+    },
+    "bloodCoins": "SANGRÍA: −{{n}} MONEDAS"
   },
   "arcade": {
     "lexioMode": "¡MODO LEXIO! ×{{x}}",
@@ -2020,7 +2083,7 @@
       },
       "longLexio": {
         "name": "LEXIO LARGO",
-        "desc": "EL MODO LEXIO DURA 20 S"
+        "desc": "EL MODO LEXIO DURA 24 S"
       },
       "perfectBonus": {
         "name": "PERFECTO PREMIADO",
@@ -3357,7 +3420,7 @@
       },
       "s7": {
         "h": "¡SÚPER LEXIO!",
-        "p": "EN EL MODO LEXIO LA BARRA SE CARGA OTRA VEZ, ABAJO EN ROSA. SI LA LLENAS ANTES DE QUE ACABE: ×3 (×4 PASADO EL OBJETIVO), 10 S MÁS Y 6 LETRAS DE PISTA. Y UNA VEZ POR PARTIDA, AÚN MÁS ARRIBA: HIPER LEXIO, ×5 (×6). AL ACABARSE EL TIEMPO BAJAS UN ESCALÓN."
+        "p": "EN EL MODO LEXIO LA BARRA SE CARGA OTRA VEZ, ABAJO EN ROSA. SI LA LLENAS ANTES DE QUE ACABE: ×3 (×4 PASADO EL OBJETIVO), 12 S MÁS Y 6 LETRAS DE PISTA. Y UNA VEZ POR PARTIDA, AÚN MÁS ARRIBA: HIPER LEXIO, ×5 (×6). AL ACABARSE EL TIEMPO BAJAS UN ESCALÓN."
       },
       "s8": {
         "h": "TIEMPO Y VIDAS",

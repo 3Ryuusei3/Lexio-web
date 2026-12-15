@@ -2,7 +2,7 @@ import { SCREEN_SIGN_MS } from "../../constant";
 /**
  * INFINITO arcade: the LEXIO bar. Every word charges it a little, much more
  * if it comes less than 5 s after the last one (COMBO) or uses the X tile;
- * full, it starts MODO LEXIO (10 s of bonus multiplier and how two missing
+ * full, it starts MODO LEXIO (12 s of bonus multiplier and how two missing
  * words start). It empties every round.
  *
  * A ladder, not a switch: during MODO LEXIO the bar charges again, towards
@@ -31,8 +31,21 @@ export const BAR_MAX = 100;
  *  bigger (RECARGA: the same size every time); no more after a few */
 export const REFILL_FACTOR = 1.3;
 export const REFILL_GROWTH_MAX = 4;
-/** Rooms: every extra player makes the bar this much bigger */
+/** Rooms: every extra player makes the bar this much bigger, in steps that
+ *  stop (INFINITO and BABEL): 2 players ×1,25, 3 or 4 ×1,5, 5 to 7 ×1,75,
+ *  8 or more ×2 */
 export const ROOM_EXTRA_PER_PLAYER = 0.25;
+/** Extra players counted: 2 at most up to 4 players, 3 from 5, 4 from 8 */
+export const ROOM_BIG_FROM = 5;
+export const ROOM_HUGE_FROM = 8;
+export const roomBarFactor = (players = 1) =>
+  1 +
+  ROOM_EXTRA_PER_PLAYER *
+    (players >= ROOM_HUGE_FROM
+      ? 4
+      : players >= ROOM_BIG_FROM
+        ? 3
+        : Math.min(2, Math.max(0, players - 1)));
 
 /** The ladder's steps */
 export const TIER_LEXIO = 1;
@@ -104,7 +117,7 @@ export const barSize = (
   Math.round(
     Math.min(BAR_MAX, Math.max(BAR_MIN, BAR_PER_BOARD_WORD * boardWords)) *
       Math.pow(refill, Math.min(REFILL_GROWTH_MAX, Math.max(0, fills))) *
-      (1 + ROOM_EXTRA_PER_PLAYER * Math.max(0, players - 1)) *
+      roomBarFactor(players) *
       factor,
   );
 
@@ -123,9 +136,10 @@ export interface LexioWord {
   maxTier?: number;
 }
 
-export const LEXIO_MODE_MS = 10000;
-/** A step's clock ran out: this long one step down, to climb again */
-export const LEXIO_DROP_MS = 5000;
+/** Every step's clock (10 s until December 2026: it fell too fast) */
+export const LEXIO_MODE_MS = 12000;
+/** A step's clock ran out: this long one step down, to climb again (was 5 s) */
+export const LEXIO_DROP_MS = 7000;
 /** Every word found while it runs keeps it going a little longer: MODO
  *  LEXIO half a second, SÚPER and HIPER LEXIO a whole one */
 export const LEXIO_WORD_MS = 500;

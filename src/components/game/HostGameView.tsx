@@ -350,7 +350,8 @@ export default function HostGameView({
         {babel && input ? (
           <>
             <div className="babel-input-row">
-              {input}
+              {/* (LEXIO, always on in BABEL: its bar in the field) */}
+              {arcadeRound ? <LexioField round={arcadeRound}>{input}</LexioField> : input}
               <BabelStatusPills status={babel.status} />
               <BabelInputActions babel={babel} showFreeze />
             </div>

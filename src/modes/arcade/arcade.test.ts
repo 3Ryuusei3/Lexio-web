@@ -76,6 +76,7 @@ import {
   pickFirstLetters,
   allowedHints,
   pickWordStarts,
+  roomBarFactor,
 } from "./lexio";
 
 /** Deterministic random numbers */
@@ -318,6 +319,13 @@ describe("LEXIO bar", () => {
     expect(barSize(16, 9)).toBe(barSize(16, 4));
     expect(barSize(16, 3, 1, 1, 1)).toBe(barSize(16, 0));
     expect(barSize(14, 0, 3)).toBe(Math.round(98 * 1.5));
+    // (rooms: it stops growing at 3 players, a step more from 5 and from 8)
+    expect(roomBarFactor(2)).toBe(1.25);
+    expect(roomBarFactor(4)).toBe(1.5);
+    expect(roomBarFactor(5)).toBe(1.75);
+    expect(roomBarFactor(7)).toBe(1.75);
+    expect(roomBarFactor(8)).toBe(2);
+    expect(roomBarFactor(12)).toBe(2);
     expect(barSize(4, 0)).toBe(60);
     expect(barSize(40, 0)).toBe(100);
   });
@@ -340,7 +348,7 @@ describe("LEXIO bar", () => {
     const up = climb(2000);
     expect(up?.superFilled).toBe(true);
     expect(s.tier).toBe(2);
-    expect(s.activeUntil).toBe(up!.at + 10000);
+    expect(s.activeUntil).toBe(up!.at + 12000);
     // HIPER LEXIO already used in the game: nothing above SÚPER LEXIO
     expect(superFill(s, 20, 1, undefined, 2)).toBe(1);
     expect(lexioOnWord(s, { ...word(up!.at + 300, 7), maxTier: 2 }).tierUp).toBeUndefined();
@@ -348,7 +356,7 @@ describe("LEXIO bar", () => {
     expect(top?.tierUp).toBe(3);
     expect(top?.superFilled).toBe(false);
     expect(superFill(s, 20)).toBe(1);
-    expect(lexioSuper(false)).toEqual({ multiplier: 3, ms: 10000, starts: 3 });
+    expect(lexioSuper(false)).toEqual({ multiplier: 3, ms: 12000, starts: 3 });
     expect(lexioSuper(true).multiplier).toBe(4);
     expect(lexioHyper(false).multiplier).toBe(5);
     expect(lexioTier(3, true).multiplier).toBe(6);
@@ -366,11 +374,11 @@ describe("LEXIO bar", () => {
   it("goes down a step when a step's clock runs out, then out; the bar charges again", () => {
     const hyper = { ...emptyLexio(), tier: 3, activeUntil: 10000, fills: 1, climbs: 2, superCharge: 9 };
     expect(lexioSettle(hyper, 9999)).toBe(hyper);
-    expect(lexioSettle(hyper, 10000)).toMatchObject({ tier: 2, activeUntil: 15000, superCharge: 0 });
-    expect(lexioSettle(hyper, 15000)).toMatchObject({ tier: 1, activeUntil: 20000 });
-    expect(lexioSettle(hyper, 20000)).toMatchObject({ tier: 0 });
+    expect(lexioSettle(hyper, 10000)).toMatchObject({ tier: 2, activeUntil: 17000, superCharge: 0 });
+    expect(lexioSettle(hyper, 17000)).toMatchObject({ tier: 1, activeUntil: 24000 });
+    expect(lexioSettle(hyper, 24000)).toMatchObject({ tier: 0 });
     // LEXIO LARGO: the way down lasts twice too
-    expect(lexioSettle(hyper, 10000, { ...DEFAULT_LEXIO, msFactor: 2 }).activeUntil).toBe(20000);
+    expect(lexioSettle(hyper, 10000, { ...DEFAULT_LEXIO, msFactor: 2 }).activeUntil).toBe(24000);
     // Out of the ladder: the word charges the bar (the second one, bigger)
     const r = lexioOnWord(hyper, word(30000, 7));
     expect(r.state).toMatchObject({ tier: 0, charge: 7 });
@@ -378,8 +386,8 @@ describe("LEXIO bar", () => {
   });
 
   it("MODO LEXIO: 10 s, ×1,5 before the goal and ×2 past it, two words' starts", () => {
-    expect(lexioMode(false)).toEqual({ multiplier: 1.5, ms: 10000, starts: 2 });
-    expect(lexioMode(true)).toEqual({ multiplier: 2, ms: 10000, starts: 2 });
+    expect(lexioMode(false)).toEqual({ multiplier: 1.5, ms: 12000, starts: 2 });
+    expect(lexioMode(true)).toEqual({ multiplier: 2, ms: 12000, starts: 2 });
   });
 
   it("shows how the shortest missing words start, without repeating letters", () => {
@@ -714,7 +722,7 @@ describe("era rules", () => {
     // 7 s apart: a combo with 8 s, not with 5
     expect(s.combo).toBeGreaterThan(1);
     expect(lexioOnWord({ ...emptyLexio(), lastWordAt: 0, combo: 1 }, word(7000)).state.combo).toBe(1);
-    expect(lexioMode(false, 2).ms).toBe(20000);
+    expect(lexioMode(false, 2).ms).toBe(24000);
   });
 });
 

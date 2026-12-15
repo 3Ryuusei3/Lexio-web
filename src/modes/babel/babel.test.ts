@@ -11,6 +11,7 @@ import {
   drawChoice,
   canUpgrade,
   cardFamilies,
+  FINISHERS,
   CARD_FAMILIES,
   familyCounts,
   familyPull,
@@ -22,6 +23,7 @@ import {
 } from "./cards";
 import { pickBoard } from "../../utils/pickBoard";
 import { floorCardBonus, vaultCoins } from "./controller";
+import { babelLexioBar, babelLexioMultiplier } from "./useBabelFloor";
 import {
   FLOORS,
   canHaveLongWords,
@@ -67,7 +69,7 @@ describe("floors", () => {
       expect(cur.letters[0]).toBeGreaterThanOrEqual(prev.letters[0]);
     }
     expect(floorSpec(1, "easy").objective).toBe(40);
-    expect(floorSpec(9, "easy").objective).toBe(60);
+    expect(floorSpec(9, "easy").objective).toBe(65);
   });
 
   it("harder difficulties shift the table", () => {
@@ -90,7 +92,7 @@ describe("floors", () => {
       { id: "againstClock", upgraded: false },
     ]);
     // (Prisa takes seconds while playing, not from the floor's time)
-    expect(floorTime(9, "hard", hurry)).toBe(46);
+    expect(floorTime(9, "hard", hurry)).toBe(51);
     expect(hurry.hurrySeconds).toBe(3);
     expect(hurry.hurryIdleMs).toBe(8000);
     // Never below 20 s nor a goal under 25 %
@@ -339,7 +341,7 @@ describe("economy", () => {
     expect(runMultiplier([failed, ...floors], BASE_EFFECTS)).toBe(1.1);
   });
 
-  it("each floor counts with the pacts it was played with; floors passed ×0,1 for all", () => {
+  it("each floor counts with the pacts it was played with; floors passed ×0,05 for all", () => {
     const floor = (n: number, pactMultiplier: number): FloorResult => ({
       floor: n,
       points: 100,
@@ -352,13 +354,13 @@ describe("economy", () => {
       passed: true,
       pactMultiplier,
     });
-    // A pact ×2 taken after floor 1: floor 1 at ×1, floor 2 at ×2 (+0,2 for
+    // A pact ×2 taken after floor 1: floor 1 at ×1, floor 2 at ×2 (+0,1 for
     // the two floors passed, on both)
     const e = computeEffects([{ id: "glass", upgraded: false, since: 1 }]);
     const floors = [floor(1, 1), floor(2, 2)];
     const own = (f: FloorResult) => f.points + 10 * f.floor;
     const s = computeScore(floors, 4, e, 1);
-    const sum = own(floors[0]) * 1.2 + own(floors[1]) * 2.2 + 4 * 3 * 2.2;
+    const sum = own(floors[0]) * 1.1 + own(floors[1]) * 2.1 + 4 * 3 * 2.1;
     expect(s.total).toBe(Math.round(sum));
     // Without errors: all ×1,1
     expect(computeScore(floors, 4, e, 0).total).toBe(Math.round(sum * 1.1));
@@ -537,13 +539,13 @@ describe("new cards", () => {
     const echoed = computeEffects([{ id: "hourglass", upgraded: false, power: 2 }]);
     expect(echoed.timeBonus).toBe(20);
     const cut = computeEffects([{ id: "againstClock", upgraded: false, power: 0.5 }]);
-    expect(cut.timeBonus).toBe(-8);
+    expect(cut.timeBonus).toBe(-6);
     expect(cut.scoreMultiplier).toBeCloseTo(1.75);
   });
 
   it("an improved pact keeps its multiplier and punishment, and gains a perk", () => {
     const up = computeEffects([{ id: "againstClock", upgraded: true }]);
-    expect(up.timeBonus).toBe(-15);
+    expect(up.timeBonus).toBe(-10);
     expect(up.scoreMultiplier).toBeCloseTo(1.75);
     expect(up.secondsLen5).toBe(1);
     expect(computeEffects([{ id: "againstClock", upgraded: false }]).secondsLen5).toBe(0);
@@ -830,5 +832,70 @@ describe("BABEL families' new cards", () => {
       expect(es.babel.cards[id]?.desc, id).toBeTruthy();
       expect(hasGlyph(id), id).toBe(true);
     }
+  });
+});
+
+describe("BABEL LEXIO family", () => {
+  const fx = (ids: string[], up = false) =>
+    computeEffects(ids.map((id) => ({ id, upgraded: up })));
+
+  it("leaves LEXIO as in INFINITO without its cards", () => {
+    const e = fx([]);
+    expect(e.lexioBarFactor).toBe(1);
+    expect(e.lexioMsFactor).toBe(1);
+    expect(e.lexioComboMs).toBe(5000);
+    expect(e.lexioMultBonus).toBe(0);
+    expect(e.lexioOffFactor).toBe(1);
+  });
+
+  it("tunes the bar, the steps and the combo window", () => {
+    expect(fx(["spark"]).lexioBarFactor).toBe(0.8);
+    expect(fx(["spark"], true).lexioBarFactor).toBe(0.7);
+    expect(fx(["longLexio"]).lexioMsFactor).toBe(1.5);
+    expect(fx(["chainWindow"], true).lexioComboMs).toBe(9000);
+    expect(fx(["lexioGold"]).lexioCoinEvery).toBe(2);
+    expect(fx(["warmUp"], true).lexioStartCharge).toBe(0.6);
+    expect(fx(["frenzy"]).lexioMultBonus).toBe(0.5);
+    expect(fx(["lexioClock"]).lexioClimbSeconds).toBe(2);
+  });
+
+  it("has its pacts: Fiebre halves words outside the steps, Barra pesada a bigger bar", () => {
+    expect(fx(["fever"]).lexioOffFactor).toBe(0.5);
+    expect(fx(["heavyBar"]).lexioBarFactor).toBe(1.5);
+    expect(CARD_BY_ID.fever.multiplier).toBe(1.4);
+    expect(CARD_BY_ID.heavyBar.multiplier).toBe(1.3);
+  });
+
+  it("has a finisher and every card in the LEXIO family", () => {
+    expect(FINISHERS.lexioCrown).toBe("lexio");
+    for (const id of ["spark", "longLexio", "chainWindow", "lexioGold", "warmUp", "frenzy", "lexioClock", "fever", "heavyBar", "lexioCrown"])
+      expect(cardFamilies(id)).toContain("lexio");
+  });
+
+  it("asks for 60 % of INFINITO's bar on floor 1, 2 % more every floor", () => {
+    expect(babelLexioBar(1)).toBe(0.6);
+    expect(babelLexioBar(10)).toBeCloseTo(0.78);
+  });
+
+  it("gives what INFINITO's steps give", () => {
+    expect(babelLexioMultiplier(1, false)).toBe(1.5);
+    expect(babelLexioMultiplier(1, true)).toBe(2);
+    expect(babelLexioMultiplier(2, true)).toBe(4);
+    expect(babelLexioMultiplier(3, false)).toBe(5);
+    expect(babelLexioMultiplier(1, false, 0.5)).toBe(2);
+  });
+
+  it("never offers Chispa with Barra pesada", () => {
+    for (let i = 0; i < 200; i++) {
+      const c = drawChoice([{ id: "spark", upgraded: false }], Math.random, { floor: 4 });
+      expect(c).not.toContain("heavyBar");
+    }
+  });
+});
+
+describe("BABEL: holding coins or lives pays up to a point, pacts always cost", () => {
+  it("Corazón roto also raises the goal", () => {
+    expect(computeEffects([{ id: "noLives", upgraded: false }]).objectiveDelta).toBe(3);
+    expect(computeEffects([{ id: "noLives", upgraded: false, power: 0.5 }]).objectiveDelta).toBe(2);
   });
 });

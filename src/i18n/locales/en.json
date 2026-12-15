@@ -773,8 +773,8 @@
       },
       "againstClock": {
         "name": "AGAINST THE CLOCK",
-        "desc": "−15 S ON EVERY FLOOR",
-        "descHalf": "−8 S ON EVERY FLOOR",
+        "desc": "−10 S ON EVERY FLOOR",
+        "descHalf": "−6 S ON EVERY FLOOR",
         "perk": "EVERY WORD OF 5 OR MORE LETTERS GIVES 1 S BACK"
       },
       "greed": {
@@ -935,9 +935,9 @@
       },
       "noLives": {
         "name": "BROKEN HEART",
-        "desc": "EXTRA LIVES DON'T WORK (NOT EVEN THE ONES YOU HAVE)",
+        "desc": "EXTRA LIVES DON'T WORK (NOT EVEN YOURS) AND THE GOAL GOES UP 3 %",
         "perk": "EVERY EXTRA LIFE YOU HAVE OR BUY BECOMES +100 POINTS (THE SHOP SELLS THEM AGAIN)",
-        "descHalf": "EXTRA LIVES DON'T WORK, EXCEPT THE FIRST ONE YOU USE"
+        "descHalf": "EXTRA LIVES DON'T WORK, EXCEPT THE FIRST YOU USE, AND THE GOAL GOES UP 2 %"
       },
       "climber": {
         "name": "CLIMBER",
@@ -972,8 +972,8 @@
       },
       "tailwind": {
         "name": "TAILWIND",
-        "desc": "EVERY FLOOR PASSED ADDS ×0.15 TO THE MULTIPLIER INSTEAD OF ×0.1 (EVENT ONLY)",
-        "descUp": "EVERY FLOOR PASSED ADDS ×0.2 TO THE MULTIPLIER INSTEAD OF ×0.1 (EVENT ONLY)"
+        "desc": "EVERY FLOOR PASSED ADDS ×0.08 TO THE MULTIPLIER INSTEAD OF ×0.05 (EVENT ONLY)",
+        "descUp": "EVERY FLOOR PASSED ADDS ×0.1 TO THE MULTIPLIER INSTEAD OF ×0.05 (EVENT ONLY)"
       },
       "sacrifice": {
         "name": "SACRIFICE",
@@ -1154,13 +1154,13 @@
       },
       "ingot": {
         "name": "GOLD BAR",
-        "desc": "AS EACH FLOOR STARTS, +×0.05 TO THAT FLOOR'S MULTIPLIER FOR EVERY 10 COINS YOU HAVE",
-        "descUp": "AS EACH FLOOR STARTS, +×0.05 TO THAT FLOOR'S MULTIPLIER FOR EVERY 8 COINS YOU HAVE"
+        "desc": "AS EACH FLOOR STARTS, +×0.05 TO THAT FLOOR'S MULTIPLIER FOR EVERY 10 COINS YOU HAVE (UP TO +×0.3)",
+        "descUp": "AS EACH FLOOR STARTS, +×0.05 TO THAT FLOOR'S MULTIPLIER FOR EVERY 8 COINS YOU HAVE (UP TO +×0.3)"
       },
       "treasurer": {
         "name": "TREASURER",
-        "desc": "EVERY WORD GIVES +1 POINT FOR EVERY 5 COINS YOU HAVE",
-        "descUp": "EVERY WORD GIVES +1 POINT FOR EVERY 3 COINS YOU HAVE"
+        "desc": "EVERY WORD +1 POINT FOR EVERY 5 COINS YOU HAVE (UP TO +4)",
+        "descUp": "EVERY WORD +1 POINT FOR EVERY 3 COINS YOU HAVE (UP TO +4)"
       },
       "patron": {
         "name": "PATRON",
@@ -1231,8 +1231,8 @@
       },
       "stoneheart": {
         "name": "HEART OF STONE",
-        "desc": "AS EACH FLOOR STARTS, +×0.15 TO THAT FLOOR'S MULTIPLIER FOR EACH EXTRA LIFE YOU KEEP",
-        "descUp": "AS EACH FLOOR STARTS, +×0.2 TO THAT FLOOR'S MULTIPLIER FOR EACH EXTRA LIFE YOU KEEP"
+        "desc": "AS EACH FLOOR STARTS, +×0.15 TO THAT FLOOR'S MULTIPLIER FOR EACH EXTRA LIFE YOU KEEP (UP TO 3)",
+        "descUp": "AS EACH FLOOR STARTS, +×0.2 TO THAT FLOOR'S MULTIPLIER FOR EACH EXTRA LIFE YOU KEEP (UP TO 3)"
       },
       "transfusion": {
         "name": "TRANSFUSION",
@@ -1246,9 +1246,9 @@
       },
       "bloodletting": {
         "name": "BLOODLETTING",
-        "desc": "ENTERING EACH SHOP YOU LOSE AN EXTRA LIFE (IF YOU HAVE ONE)",
+        "desc": "ENTERING EACH SHOP YOU LOSE AN EXTRA LIFE (WITHOUT ONE, 15 COINS)",
         "perk": "EACH LIFE LOST THIS WAY GIVES +50 POINTS",
-        "descHalf": "YOU ONLY LOSE AN EXTRA LIFE IN THE SHOP AFTER FLOOR 9"
+        "descHalf": "ONLY IN FLOOR 9'S SHOP: YOU LOSE AN EXTRA LIFE (WITHOUT ONE, 15 COINS)"
       },
       "lionheart": {
         "name": "LIONHEART",
@@ -1300,6 +1300,61 @@
         "name": "MASTERPIECE",
         "desc": "+×0.15 TO THE MULTIPLIER FOR EACH PERFECTION CARD YOU HAVE",
         "descUp": "+×0.2 TO THE MULTIPLIER FOR EACH PERFECTION CARD YOU HAVE"
+      },
+      "lexio": {
+        "name": "LEXIO MODE"
+      },
+      "spark": {
+        "name": "SPARK",
+        "desc": "THE LEXIO BAR ASKS FOR 20 % LESS",
+        "descUp": "THE LEXIO BAR ASKS FOR 30 % LESS"
+      },
+      "longLexio": {
+        "name": "LONG LEXIO",
+        "desc": "LEXIO, SUPER AND HYPER LEXIO LAST ×1.5",
+        "descUp": "LEXIO, SUPER AND HYPER LEXIO LAST TWICE AS LONG"
+      },
+      "chainWindow": {
+        "name": "LINK",
+        "desc": "WORDS CHAIN FOR THE LEXIO BAR WITH UP TO 7 S BETWEEN THEM (INSTEAD OF 5)",
+        "descUp": "WORDS CHAIN FOR THE LEXIO BAR WITH UP TO 9 S BETWEEN THEM (INSTEAD OF 5)"
+      },
+      "lexioGold": {
+        "name": "GOLDEN LEXIO",
+        "desc": "+1 COIN EVERY 2 WORDS YOU FIND IN LEXIO MODE (OR SUPER, OR HYPER)",
+        "descUp": "+1 COIN FOR EVERY WORD YOU FIND IN LEXIO MODE (OR SUPER, OR HYPER)"
+      },
+      "warmUp": {
+        "name": "WARM-UP",
+        "desc": "EVERY FLOOR STARTS WITH THE LEXIO BAR 40 % FULL",
+        "descUp": "EVERY FLOOR STARTS WITH THE LEXIO BAR 60 % FULL"
+      },
+      "frenzy": {
+        "name": "FRENZY",
+        "desc": "LEXIO, SUPER AND HYPER LEXIO MULTIPLY +0.5 MORE (LEXIO MODE ×2)",
+        "descUp": "LEXIO, SUPER AND HYPER LEXIO MULTIPLY +1 MORE (LEXIO MODE ×2.5)"
+      },
+      "lexioClock": {
+        "name": "LEXIO CLOCK",
+        "desc": "+2 S ON THE FLOOR'S CLOCK EVERY TIME YOU CLIMB TO LEXIO, SUPER OR HYPER LEXIO",
+        "descUp": "+3 S ON THE FLOOR'S CLOCK EVERY TIME YOU CLIMB TO LEXIO, SUPER OR HYPER LEXIO"
+      },
+      "fever": {
+        "name": "LEXIO FEVER",
+        "desc": "OUTSIDE LEXIO MODE WORDS ARE WORTH HALF",
+        "perk": "LEXIO, SUPER AND HYPER LEXIO MULTIPLY +0.25 MORE",
+        "descHalf": "OUTSIDE LEXIO MODE WORDS ARE WORTH 25 % LESS"
+      },
+      "heavyBar": {
+        "name": "HEAVY BAR",
+        "desc": "THE LEXIO BAR ASKS FOR 50 % MORE",
+        "perk": "LEXIO, SUPER AND HYPER LEXIO LAST ×1.25",
+        "descHalf": "THE LEXIO BAR ASKS FOR 25 % MORE"
+      },
+      "lexioCrown": {
+        "name": "LEXIO CROWN",
+        "desc": "+×0.15 TO THE MULTIPLIER FOR EACH LEXIO CARD YOU HAVE",
+        "descUp": "+×0.2 TO THE MULTIPLIER FOR EACH LEXIO CARD YOU HAVE"
       }
     },
     "tabs": {
@@ -1498,7 +1553,7 @@
       },
       "tailwind": {
         "name": "TAILWIND",
-        "desc": "A CARD: EVERY FLOOR PASSED ADDS ×0.15 TO THE MULTIPLIER INSTEAD OF ×0.1 (THE ONES CLIMBED TOO)"
+        "desc": "A CARD: EVERY FLOOR PASSED ADDS ×0.08 TO THE MULTIPLIER INSTEAD OF ×0.05 (THE ONES CLIMBED TOO)"
       },
       "devilDeal": {
         "name": "DEVIL'S DEAL",
@@ -1811,12 +1866,20 @@
       "cadena": "CHAIN",
       "lexico": "LEXICON",
       "perfeccion": "PERFECTION",
+      "lexio": "LEXIO",
       "apoyo": "SUPPORT"
     },
     "finisherNow": "NOW +×{{x}}",
     "cleanLife": "CLEAN SWEEP: +1 EXTRA LIFE",
     "bloodLife": "BLOODLETTING: YOU LOST AN EXTRA LIFE",
-    "vault": "VAULT: +{{n}} COINS"
+    "vault": "VAULT: +{{n}} COINS",
+    "familyInfo": {
+      "desc": "THE MORE CARDS OF A FAMILY YOU HAVE, THE MORE OFTEN ITS CARDS COME; WITH 2, ITS FINISHER CAN COME",
+      "support": "SUPPORT IS NOT A FAMILY: IT HELPS ANY WAY OF PLAYING",
+      "owned_one": "YOU HAVE {{count}}",
+      "owned_other": "YOU HAVE {{count}}"
+    },
+    "bloodCoins": "BLOODLETTING: −{{n}} COINS"
   },
   "arcade": {
     "lexioMode": "LEXIO MODE! ×{{x}}",
@@ -2035,7 +2098,7 @@
       },
       "longLexio": {
         "name": "LONG LEXIO",
-        "desc": "LEXIO MODE LASTS 20 S"
+        "desc": "LEXIO MODE LASTS 24 S"
       },
       "perfectBonus": {
         "name": "PERFECT PRIZE",
@@ -3372,7 +3435,7 @@
       },
       "s7": {
         "h": "SUPER LEXIO!",
-        "p": "IN LEXIO MODE THE BAR CHARGES AGAIN, PINK AT THE BOTTOM. FILL IT BEFORE IT ENDS: ×3 (×4 PAST THE GOAL), 10 MORE SECONDS AND 6 HINT LETTERS. AND ONCE A GAME, HIGHER STILL: HYPER LEXIO, ×5 (×6). WHEN THE TIME RUNS OUT YOU GO ONE STEP DOWN."
+        "p": "IN LEXIO MODE THE BAR CHARGES AGAIN, PINK AT THE BOTTOM. FILL IT BEFORE IT ENDS: ×3 (×4 PAST THE GOAL), 12 MORE SECONDS AND 6 HINT LETTERS. AND ONCE A GAME, HIGHER STILL: HYPER LEXIO, ×5 (×6). WHEN THE TIME RUNS OUT YOU GO ONE STEP DOWN."
       },
       "s8": {
         "h": "TIME AND LIVES",

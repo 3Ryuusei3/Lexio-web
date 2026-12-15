@@ -26,7 +26,8 @@ export function BabelFamilies({ families }: { families: Family[] }) {
         <span
           key={f}
           className={`babel-family babel-family--${f}`}
-          title={t(`babel.families.${f}`)}
+          // (desktop: its name shows on hover, see babel.scss)
+          data-name={t(`babel.families.${f}`)}
           role="img"
           aria-label={t(`babel.families.${f}`)}
         >
@@ -281,7 +282,16 @@ export default function BabelCard({
 }
 
 /** Only the card's tile, border in its rarity (lists of owned cards) */
-export function BabelMini({ cardId, title }: { cardId: string; title?: string }) {
+export function BabelMini({
+  cardId,
+  title,
+  families = false,
+}: {
+  cardId: string;
+  title?: string;
+  /** Its families' emblems on the corner, as on the card */
+  families?: boolean;
+}) {
   const card = CARD_BY_ID[cardId];
   if (!card) return null;
   return (
@@ -293,6 +303,7 @@ export function BabelMini({ cardId, title }: { cardId: string; title?: string })
       aria-label={title}
     >
       <BabelGlyph id={cardId} />
+      {families && !card.bonus && <BabelFamilies families={cardFamilies(cardId)} />}
     </span>
   );
 }

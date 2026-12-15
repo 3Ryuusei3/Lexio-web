@@ -6,7 +6,6 @@ import {
   BabelCardsPanel,
   BabelNextPanel,
   BabelForkPanel,
-  BabelRunStats,
 } from "./BabelPanels";
 import useBabelStore from "../../store/useBabelStore";
 import useMobileLayout from "../../hooks/useMobileLayout";
@@ -362,7 +361,8 @@ export default function BabelNextFloor() {
             noShop={effects.noShop}
             className="babel-box-tower"
           />
-          <BabelRunStats />
+          {/* (no run numbers here: the purse shows lives and coins, and the
+              two columns take the height, the next floor and your cards) */}
           <div className={`babel-v4-panels babel-ante-panels ${fork ? "is-fork" : ""}`}>
             <div className="babel-ante-next">
               {fork ? (

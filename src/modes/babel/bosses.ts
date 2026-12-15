@@ -143,4 +143,5 @@ export const bossPhase = (lifeLeftPct: number): 0 | 1 | 2 =>
   lifeLeftPct > 66 ? 0 : lifeLeftPct > 33 ? 1 : 2;
 
 /** Boss life: this share of all the points of its board */
-export const BOSS_LIFE_SHARE = 60;
+// (63: 60 before MODO LEXIO came to BABEL)
+export const BOSS_LIFE_SHARE = 63;

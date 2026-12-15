@@ -1,4 +1,6 @@
 import { create } from "zustand";
+import type { Hint } from "../modes/arcade/lexio";
+import type { LexioRun } from "../hooks/useArcadeRound";
 
 import type { TileSpecial } from "../types/ShuffledWordObject";
 
@@ -79,6 +81,26 @@ export interface BabelLogEntry {
   /** Cards or rewards offered */
   offered?: string[];
   price?: number;
+}
+
+/** LEXIO on a floor (the ladder of INFINITO, always on in BABEL): what
+ *  every screen shows; the host's useBabelFloor runs it */
+export interface BabelLexio {
+  /** 0–1: the bar, and during a step the charge towards the next one */
+  fill: number;
+  superFill: number;
+  /** Words in a row, and when the last one came (the combo shows while
+   *  the next can still keep it going) */
+  combo: number;
+  lastWordAt: number | null;
+  comboMs: number;
+  /** The step running (null: none) */
+  mode: LexioRun | null;
+  /** Words found in a step: their multiplier and step (their look) */
+  words: Record<string, number>;
+  tiers: Record<string, number>;
+  /** Letters the steps showed */
+  hints: Hint[];
 }
 
 export interface BabelRunState {
@@ -273,6 +295,13 @@ export interface BabelRunState {
   /** While paused (local ms) the clock shows `frozenLeftMs` */
   frozenUntil: number;
   frozenLeftMs: number;
+  /** LEXIO on the floor being played (null: not set yet) */
+  lexio: BabelLexio | null;
+  /** HIPER LEXIO came this run (once a run) */
+  lexioHyperUsed: boolean;
+  /** What LEXIO's steps added to this floor's words (in the run's points,
+   *  not the goal) */
+  floorLexio: number;
 }
 
 export const INITIAL_RUN: BabelRunState = {
@@ -370,6 +399,9 @@ export const INITIAL_RUN: BabelRunState = {
   freezeShiftMs: 0,
   frozenUntil: 0,
   frozenLeftMs: 0,
+  lexio: null,
+  lexioHyperUsed: false,
+  floorLexio: 0,
 };
 
 interface BabelStore extends BabelRunState {

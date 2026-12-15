@@ -1,11 +1,14 @@
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
 import BabelPanel from "../../atoms/BabelPanel";
 import { BossInfoButton, EliteInfoButton } from "../../atoms/BabelBossInfo";
 import StatBox from "../../atoms/StatBox";
 import { BossTile } from "../../atoms/BossIcon";
-import { formatMultiplier } from "../../atoms/BabelCard";
+import BabelCard, { formatMultiplier } from "../../atoms/BabelCard";
+import { FamilyGlyph } from "../../atoms/BabelGlyph";
+import { cardFamilies, familyCounts } from "../../modes/babel/cards";
 import {
   floorClimbPoints,
   floorCoinPoints,
@@ -65,6 +68,9 @@ export function BabelCardsPanel({
   ];
   const isNew = (id: string) => id === newCardId || newCardIds.includes(id);
   const [open, setOpen] = useState(false);
+  // A row tapped: that card, whole, in a window
+  const [peek, setPeek] = useState<string | null>(null);
+  const peeked = peek ? cards.find((c) => c.id === peek) : undefined;
   return (
     <BabelPanel
       tone="cyan"
@@ -90,8 +96,17 @@ export function BabelCardsPanel({
                 <li
                   key={c.id}
                   className={`babel-cards-panel__item is-${kind} ${isNew(c.id) ? "is-new" : ""} ${left !== null && left <= 0 ? "is-spent" : ""}`}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => setPeek(c.id)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setPeek(c.id);
+                    }
+                  }}
                 >
-                  <BabelMini cardId={c.id} />
+                  <BabelMini cardId={c.id} families />
                   <span className="babel-cards-panel__text">
                     <strong>
                       {left !== null && left <= 0 ? (
@@ -152,7 +167,75 @@ export function BabelCardsPanel({
         onClose={() => setOpen(false)}
         newCardId={newCardId}
       />
+      {peeked && (
+        <BabelCardPeek
+          cardId={peeked.id}
+          upgraded={peeked.upgraded}
+          power={peeked.power}
+          count={peeked.count}
+          spent={peeked.spent}
+          onClose={() => setPeek(null)}
+        />
+      )}
     </BabelPanel>
+  );
+}
+
+/** One of your cards, whole (a row of the list tapped) */
+function BabelCardPeek({
+  cardId,
+  upgraded,
+  power,
+  count,
+  spent,
+  onClose,
+}: {
+  cardId: string;
+  upgraded: boolean;
+  power?: number;
+  count?: number;
+  spent?: number;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  // Its families: what they are and how many of each you have
+  const owned = useBabelStore((s) => s.cards);
+  const families = CARD_BY_ID[cardId]?.bonus ? [] : cardFamilies(cardId);
+  const counts = familyCounts(owned);
+  const playFamilies = families.filter((f) => f !== "apoyo");
+  return createPortal(
+    <div className="modal open" onClick={onClose} role="presentation">
+      <div
+        className="modal__content babel-card-peek"
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-label={t(`babel.cards.${cardId}.name`)}
+      >
+        <BabelCard cardId={cardId} upgraded={upgraded} power={power} count={count} spent={spent} />
+        {families.length > 0 && (
+          <div className="babel-card-peek__families">
+            <ul>
+              {families.map((f) => (
+                <li key={f}>
+                  <span className={`babel-family babel-family--${f}`} aria-hidden="true">
+                    <FamilyGlyph family={f} />
+                  </span>
+                  <strong>{t(`babel.families.${f}`)}</strong>
+                  {f !== "apoyo" && <small>{t("babel.familyInfo.owned", { count: counts[f] ?? 0 })}</small>}
+                </li>
+              ))}
+            </ul>
+            {playFamilies.length > 0 && <p>{t("babel.familyInfo.desc")}</p>}
+            {families.includes("apoyo") && <p>{t("babel.familyInfo.support")}</p>}
+          </div>
+        )}
+        <button type="button" className="btn btn--babel" autoFocus onClick={onClose}>
+          {t("common.close")}
+        </button>
+      </div>
+    </div>,
+    document.body,
   );
 }
 

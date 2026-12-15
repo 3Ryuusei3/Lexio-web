@@ -301,6 +301,23 @@ export interface BabelEffects {
   cleanEvery: number;
   /** Vértigo: challenges more on the boss's floor */
   bossExtraChallenges: number;
+  // ── LEXIO (the ladder is always on; these cards help it) ──
+  /** The LEXIO bar's size × this (Chispa smaller, Barra pesada bigger) */
+  lexioBarFactor: number;
+  /** Every step lasts × this (LEXIO largo) */
+  lexioMsFactor: number;
+  /** Words chain if they come this close (Enlace) */
+  lexioComboMs: number;
+  /** Added to every step's multiplier (Frenesí) */
+  lexioMultBonus: number;
+  /** A coin every this many words found in a step (LEXIO dorado; 0: none) */
+  lexioCoinEvery: number;
+  /** The bar starts every floor this full, 0–1 (Precalentado) */
+  lexioStartCharge: number;
+  /** Words outside the steps score × this (Fiebre LEXIO) */
+  lexioOffFactor: number;
+  /** Seconds on the floor's clock each time a step is climbed (Crono LEXIO) */
+  lexioClimbSeconds: number;
 }
 
 export const BASE_EFFECTS: BabelEffects = {
@@ -444,6 +461,14 @@ export const BASE_EFFECTS: BabelEffects = {
   austereSeconds: 0,
   cleanEvery: 0,
   bossExtraChallenges: 0,
+  lexioBarFactor: 1,
+  lexioMsFactor: 1,
+  lexioComboMs: 5000,
+  lexioMultBonus: 0,
+  lexioCoinEvery: 0,
+  lexioStartCharge: 0,
+  lexioOffFactor: 1,
+  lexioClimbSeconds: 0,
 };
 
 /** The families: the way of playing a card goes with. APOYO (support)
@@ -457,6 +482,7 @@ export type Family =
   | "cadena"
   | "lexico"
   | "perfeccion"
+  | "lexio"
   | "apoyo";
 export const FAMILIES: Family[] = [
   "avaro",
@@ -467,6 +493,7 @@ export const FAMILIES: Family[] = [
   "cadena",
   "lexico",
   "perfeccion",
+  "lexio",
   "apoyo",
 ];
 /** Families that pull their cards and have a finisher */
@@ -581,6 +608,17 @@ export const CARD_FAMILIES: Record<string, Family[]> = {
   lexicon: ["lexico"],
   clean: ["corazones", "perfeccion"],
   masterwork: ["perfeccion"],
+  // LEXIO (the ladder of MODO LEXIO, always on in BABEL)
+  spark: ["lexio"],
+  longLexio: ["lexio"],
+  chainWindow: ["lexio", "cadena"],
+  lexioGold: ["lexio", "avaro"],
+  warmUp: ["lexio"],
+  frenzy: ["lexio"],
+  lexioClock: ["lexio", "veloz"],
+  fever: ["lexio"],
+  heavyBar: ["lexio"],
+  lexioCrown: ["lexio"],
 };
 export const cardFamilies = (id: string): Family[] => CARD_FAMILIES[id] ?? [];
 
@@ -602,6 +640,7 @@ export const FINISHERS: Record<string, Family> = {
   chainGold: "cadena",
   lexicon: "lexico",
   masterwork: "perfeccion",
+  lexioCrown: "lexio",
 };
 export const finisherStep = (id: string, upgraded: boolean) =>
   FINISHERS[id] === "mesura"
@@ -768,6 +807,7 @@ export const CONFLICTS: [string, string][] = [
   // (keeping lives vs losing them; points past the goal vs none)
   ["stoneheart", "bloodletting"],
   ["ceiling", "tightrope"],
+  ["spark", "heavyBar"],
   ["noLives", "stoneheart"],
   ["noLives", "transfusion"],
   ["noLives", "phoenix"],
@@ -1340,6 +1380,67 @@ export const CARDS: CardDefinition[] = [
     upgradable: true,
     apply: (e, up) => ({ ...e, cleanEvery: up ? 1 : 3 }),
   },
+  // LEXIO: the ladder (MODO / SÚPER / HIPER LEXIO) is always on in
+  // BABEL; these make it easier or stronger
+  {
+    // Chispa: the LEXIO bar asks for 20 % less (mejorada 30 %; BABEL's
+    // bar is already half of INFINITO's on floor 1)
+    id: "spark",
+    kind: "advantage",
+    rarity: "common",
+    upgradable: true,
+    apply: (e, up) => ({ ...e, lexioBarFactor: e.lexioBarFactor * (up ? 0.7 : 0.8) }),
+  },
+  {
+    // LEXIO largo: every step lasts ×1,5 (mejorado ×2)
+    id: "longLexio",
+    kind: "advantage",
+    rarity: "common",
+    upgradable: true,
+    apply: (e, up) => ({ ...e, lexioMsFactor: e.lexioMsFactor * (up ? 2 : 1.5) }),
+  },
+  {
+    // Enlace: words chain with up to 7 s between them (mejorado 9 s)
+    id: "chainWindow",
+    kind: "advantage",
+    rarity: "common",
+    upgradable: true,
+    apply: (e, up) => ({ ...e, lexioComboMs: Math.max(e.lexioComboMs, up ? 9000 : 7000) }),
+  },
+  {
+    // LEXIO dorado: a coin every 2 words found in a step (mejorado every
+    // word: the steps come often)
+    id: "lexioGold",
+    kind: "advantage",
+    rarity: "common",
+    upgradable: true,
+    apply: (e, up) => ({ ...e, lexioCoinEvery: up ? 1 : 2 }),
+  },
+  {
+    // Precalentado: every floor starts with the bar 40 % full (mejorado 60 %)
+    id: "warmUp",
+    kind: "advantage",
+    rarity: "rare",
+    upgradable: true,
+    apply: (e, up) => ({ ...e, lexioStartCharge: Math.max(e.lexioStartCharge, up ? 0.6 : 0.4) }),
+  },
+  {
+    // Frenesí: every step multiplies 0,5 more (mejorado 1): MODO LEXIO ×2
+    id: "frenzy",
+    kind: "advantage",
+    rarity: "rare",
+    upgradable: true,
+    apply: (e, up) => ({ ...e, lexioMultBonus: e.lexioMultBonus + (up ? 1 : 0.5) }),
+  },
+  {
+    // Crono LEXIO: +2 s on the floor's clock each time you climb a step
+    // (mejorado +3; two or three climbs a floor)
+    id: "lexioClock",
+    kind: "advantage",
+    rarity: "common",
+    upgradable: true,
+    apply: (e, up) => ({ ...e, lexioClimbSeconds: e.lexioClimbSeconds + (up ? 3 : 2) }),
+  },
   // Finishers: +×0,15 for each card of the family you have (the
   // multiplier is added in computeEffects; only offered with 2 of them)
   ...Object.keys(FINISHERS).map(
@@ -1353,8 +1454,8 @@ export const CARDS: CardDefinition[] = [
   ),
   // Only from the event
   {
-    // Viento a favor: every floor passed adds ×0,05 more (×0,15 instead of
-    // ×0,1; mejorado ×0,2)
+    // Viento a favor: every floor passed adds ×0,03 more (×0,08 instead of
+    // ×0,05; mejorado ×0,1)
     id: "tailwind",
     kind: "advantage",
     rarity: "rare",
@@ -1362,7 +1463,7 @@ export const CARDS: CardDefinition[] = [
     upgradable: true,
     apply: (e, up) => ({
       ...e,
-      climbMultiplierBonus: e.climbMultiplierBonus + (up ? 0.1 : 0.05),
+      climbMultiplierBonus: e.climbMultiplierBonus + (up ? 0.05 : 0.03),
     }),
   },
   {
@@ -1543,13 +1644,14 @@ export const CARDS: CardDefinition[] = [
     id: "againstClock",
     kind: "pact",
     rarity: "common",
-    // (−15 s is about −20 % of a floor)
+    // (−10 s is about −13 % of a floor)
     multiplier: 1.75,
     scalable: true,
     // Mejorado: every word of 5+ letters gives 1 s back
     apply: (e, up, k) => ({
       ...e,
-      timeBonus: e.timeBonus - Math.round(15 * k),
+      // (−10 s; Tijeras −6 s, not quite half: a whole second)
+      timeBonus: e.timeBonus - (k < 1 ? 6 : 10),
       secondsLen5: e.secondsLen5 + (up ? 1 : 0),
     }),
   },
@@ -1774,10 +1876,13 @@ export const CARDS: CardDefinition[] = [
     multiplier: 1.75,
     scalable: true,
     // Mejorado: every extra life you have or buy becomes 100 points (the
-    // shop sells them again) · Tijeras: the first extra life still works
+    // shop sells them again) · Tijeras: the first extra life still works ·
+    // also the goal +3 % (Tijeras +2 %): without it, not needing lives made
+    // it free
     apply: (e, up, k) => ({
       ...e,
       noLives: true,
+      objectiveDelta: e.objectiveDelta + Math.round(3 * k + 0.01),
       livesToPoints: up ? 100 : e.livesToPoints,
       firstLifeWorks: e.firstLifeWorks || k < 1,
     }),
@@ -1903,6 +2008,35 @@ export const CARDS: CardDefinition[] = [
       coldKeepsSeconds: e.coldKeepsSeconds || up,
     }),
   },
+  // ── LEXIO's pacts ──
+  {
+    // Fiebre LEXIO: outside the steps words score half (Tijeras ×0,75) ·
+    // mejorada: every step multiplies 0,25 more
+    id: "fever",
+    kind: "pact",
+    rarity: "common",
+    multiplier: 1.4,
+    scalable: true,
+    apply: (e, up, k) => ({
+      ...e,
+      lexioOffFactor: Math.min(e.lexioOffFactor, 1 - 0.5 * k),
+      lexioMultBonus: e.lexioMultBonus + (up ? 0.25 : 0),
+    }),
+  },
+  {
+    // Barra pesada: the LEXIO bar asks for 50 % more (Tijeras 25 %) ·
+    // mejorada: every step lasts ×1,25
+    id: "heavyBar",
+    kind: "pact",
+    rarity: "common",
+    multiplier: 1.3,
+    scalable: true,
+    apply: (e, up, k) => ({
+      ...e,
+      lexioBarFactor: e.lexioBarFactor * (1 + 0.5 * k),
+      lexioMsFactor: e.lexioMsFactor * (up ? 1.25 : 1),
+    }),
+  },
   // ── Families' pacts (December 2026) ──
   {
     // Usura: no buying that leaves you with under 15 coins (Tijeras 8) ·
@@ -1933,8 +2067,9 @@ export const CARDS: CardDefinition[] = [
     }),
   },
   {
-    // Sangría: each shop takes an extra life if you have one (Tijeras: only
-    // the last shop) · mejorada: each one taken so gives 50 points
+    // Sangría: each shop takes an extra life, or 15 coins without one
+    // (Tijeras: only the last shop) · mejorada: each life taken so gives 50
+    // points
     id: "bloodletting",
     kind: "pact",
     rarity: "common",

@@ -16,7 +16,10 @@ import useGameStore from "../store/useGameStore";
 import useBabelStore from "../store/useBabelStore";
 import BabelFxLayer from "../atoms/BabelFxLayer";
 import { dbDifficulty, useActiveMode, useLevelConfig } from "../modes";
-import useBabelFloor, { addSeconds as addBabelSeconds } from "../modes/babel/useBabelFloor";
+import useBabelFloor, {
+  addSeconds as addBabelSeconds,
+  babelLexioMultiplier,
+} from "../modes/babel/useBabelFloor";
 import { babelWordPoints, computeEffects, withBoard } from "../modes/babel/cards";
 import { finishRun, pushFx } from "../modes/babel/controller";
 import { BOSS_FLOOR } from "../modes/babel/floors";
@@ -24,7 +27,7 @@ import { resetClimbConfirm, tryClimb } from "../modes/babel/climbConfirm";
 import { THRESHOLD_LEN, activeMechanics } from "../modes/arcade";
 import { eraOf, isInfiniteEra, isThreshold, levelInEra } from "../modes/arcade/eras";
 import { ON_TIME_PCT } from "../modes/arcade/scoring";
-import { LEXIO_BANNER_MS } from "../modes/arcade/lexio";
+import { LEXIO_BANNER_MS, allowedHints } from "../modes/arcade/lexio";
 import { failFate } from "../modes/arcade/run";
 import useArcadeStore from "../store/useArcadeStore";
 import useLightning from "../hooks/useLightning";
@@ -506,9 +509,17 @@ export default function GameScreen() {
       return index < 0 ? [] : [{ word, index }];
     });
   }, [isBabel, babelFx.hunterSeconds, possibleWords, words, targetWords, arcadeSecretLetters, pushedNow]);
+  // LEXIO (always on in BABEL): the letters its steps showed (never a
+  // secret one)
+  const babelLexio = useBabelStore((st) => (isBabel ? st.lexio : null));
+  const lexioHints = useMemo(
+    () => allowedHints(babelLexio?.hints ?? [], new Set(arcadeSecretLetters.toLowerCase())),
+    [babelLexio?.hints, arcadeSecretLetters],
+  );
   const babelHints = useMemo(
-    () => (cardHints.length ? [...cardHints, ...idleHints] : idleHints),
-    [cardHints, idleHints],
+    () =>
+      cardHints.length || lexioHints.length ? [...cardHints, ...lexioHints, ...idleHints] : idleHints,
+    [cardHints, lexioHints, idleHints],
   );
   const babelView = useMemo(() => ({ ...babel, hints: babelHints }), [babel, babelHints]);
   const arcadeRound = useArcadeRound({
@@ -566,10 +577,47 @@ export default function GameScreen() {
     });
     return () => setArcadeActionHandler(null);
   }, [isRoomArcadeHost]);
+  // BABEL: LEXIO's bar and steps, from the run (every screen of a room)
+  const babelGoalReached = isBabel && babel.goalReached;
+  const babelLexioRound = useMemo<ArcadeRoundState | null>(() => {
+    if (!isBabel || !babelLexio) return null;
+    const now = Date.now();
+    const mode =
+      babelLexio.mode && babelLexio.mode.until > now
+        ? {
+            ...babelLexio.mode,
+            multiplier: babelLexioMultiplier(
+              babelLexio.mode.tier ?? 1,
+              babelGoalReached,
+              babelFx.lexioMultBonus,
+            ),
+          }
+        : null;
+    return {
+      fill: babelLexio.fill,
+      combo:
+        babelLexio.lastWordAt !== null && now - babelLexio.lastWordAt <= babelLexio.comboMs
+          ? babelLexio.combo
+          : 0,
+      mode,
+      superFill: mode ? babelLexio.superFill : 0,
+      hints: babelHints,
+      lexioWords: babelLexio.words,
+      lexioTiers: babelLexio.tiers,
+      lexioExtra: 0,
+      goldExtra: 0,
+      clockFx: null,
+      wrongWord: () => {},
+    };
+    // (timeLeft: the combo and the step end as the clock ticks)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isBabel, babelLexio, babelGoalReached, babelFx.lexioMultBonus, babelHints, timeLeft]);
   // What the screen shows: phones, the host's bar
   const shownArcadeRound = useMemo<ArcadeRoundState>(
     () =>
-      !isPlayer
+      babelLexioRound
+        ? babelLexioRound
+        : !isPlayer
         ? arcadeRound
         : {
             fill: arcadeLive?.fill ?? 0,
@@ -584,7 +632,7 @@ export default function GameScreen() {
             clockFx: arcadeLive?.clockFx ?? null,
             wrongWord: () => sendArcadeAction({ type: "wrong" }),
           },
-    [isPlayer, arcadeRound, arcadeLive],
+    [isPlayer, arcadeRound, arcadeLive, babelLexioRound],
   );
   // SÚPER LEXIO comes in: while its sign crosses the screen this device's
   // clock stops (rooms: every phone its own, when it sees it), then goes on
@@ -1416,7 +1464,7 @@ export default function GameScreen() {
           babel={isBabel ? babelView : undefined}
           onFinish={hostPlays && canFinish ? () => tryClimb(finishRound) : undefined}
           arcade={arcadeHud}
-          arcadeRound={isArcade ? shownArcadeRound : undefined}
+          arcadeRound={isArcade || babelLexioRound ? shownArcadeRound : undefined}
         />
       ) : (
         <HostGameView
@@ -1458,7 +1506,7 @@ export default function GameScreen() {
           onFinish={canFinish ? () => tryClimb(finishRound) : undefined}
           lightning={lightning}
           arcade={arcadeHud}
-          arcadeRound={isArcade ? shownArcadeRound : undefined}
+          arcadeRound={isArcade || babelLexioRound ? shownArcadeRound : undefined}
         />
       )}
     </>
