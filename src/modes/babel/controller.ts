@@ -20,6 +20,7 @@ import type Word from "../../types/Word";
 import { VOTE_MS, isRoomRun, setBabelActionHandler, type BabelAction } from "./room";
 
 import {
+  BET_WORDS_SHARE,
   CARD_BY_ID,
   CARDS,
   canUpgrade,
@@ -48,7 +49,9 @@ import {
   BONUS_FLOOR_POINTS,
   BONUS_FLOOR_TIME,
   BOSS_FLOOR,
+  canHaveLongWords,
   ELITE_FLOORS,
+  mortgageDue,
   ELITE_POINTS,
   ELITE_TIME,
   EVENT_AFTER_FLOORS,
@@ -118,11 +121,14 @@ const prepareFloor = (floor: number, fresh = true) => {
   if (fresh && floor > 1) {
     const have = useBabelStore.getState().coins;
     const gain = interestCoins(have, e);
-    // Hipoteca: some coins go every floor
-    const coins = Math.max(0, have + gain - e.coinsPerFloor);
+    // Hipoteca: some coins go on each of the 4 floors after it (then it's
+    // paid) · (old elite bonus: coins every floor, coinsPerFloor < 0)
+    const mortgage = mortgageDue(e, floor);
+    const due = e.coinsPerFloor + mortgage;
+    const coins = Math.max(0, have + gain - due);
     if (coins !== have) run.patch({ coins });
-    const paid = Math.min(Math.max(0, e.coinsPerFloor), have + gain);
-    mortgagePoints = Math.min(e.coinsPerFloor, have + gain) * e.mortgagePoints;
+    const paid = Math.min(Math.max(0, due), have + gain);
+    mortgagePoints = Math.min(mortgage, have + gain) * e.mortgagePoints;
     if (gain > 0) startFx.push({ kind: "coins", amount: gain, card: "interest", start: true });
     if (paid > 0) startFx.push({ kind: "coins", amount: -paid, card: "mortgage", start: true });
     if (mortgagePoints > 0) {
@@ -176,6 +182,7 @@ const prepareFloor = (floor: number, fresh = true) => {
     thiefWarn: null,
     coldWords: [],
     combo: 0,
+    lastWord: null,
     streakTimes: [],
     fx: stampFx(startFx),
     liveCoins: 0,
@@ -187,6 +194,7 @@ const prepareFloor = (floor: number, fresh = true) => {
     revealedWords: [],
     goldenWord: null,
     targetWords: null,
+    pushedWords: null,
     specialTiles: null,
   });
 };
@@ -329,7 +337,23 @@ const recordFloor = (o: FloorOutcome, passed: boolean): FloorResult => {
   const game = useGameStore.getState();
   const e = effects();
   const isBoss = run.floor >= BOSS_FLOOR;
-  const coins = passed ? floorCoins(o, e) : 0;
+  // (Empujón's words give no coins from the cards: Bolsillo, Cosecha)
+  const pushed = (run.pushedWords ?? []).filter((w) => o.words.some((x) => x.word === w && x.guessed));
+  const coins = passed
+    ? floorCoins(
+        pushed.length
+          ? {
+              ...o,
+              wordsFound: Math.max(0, o.wordsFound - pushed.length),
+              longWordsFound: Math.max(
+                0,
+                (o.longWordsFound ?? 0) - pushed.filter((w) => w.length >= 6).length,
+              ),
+            }
+          : o,
+        e,
+      )
+    : 0;
   // The event's extra floor: its word points count double · Piso en
   // llamas: the next floor's ×1,5 · a passed elite floor: ×1,5 too
   const hot = run.hotFloor && !run.bonusFloor;
@@ -359,6 +383,8 @@ const recordFloor = (o: FloorOutcome, passed: boolean): FloorResult => {
     longWordsFound: o.longWordsFound ?? 0,
     pointsFrom,
     passed,
+    // (its points count with the pacts it was played with)
+    pactMultiplier: e.scoreMultiplier,
     ...(run.bonusFloor ? { bonus: true } : {}),
   };
   // Perfeccionista (a perfect floor ×1,25) and Apuesta (the whole floor
@@ -371,7 +397,8 @@ const recordFloor = (o: FloorOutcome, passed: boolean): FloorResult => {
       result.perfectElite = Math.round(floorBasePoints(result, e) * PERFECT_ELITE_SHARE);
     }
     const base = floorBasePoints(result, e) + result.perfection + (result.perfectElite ?? 0);
-    result.bet = e.perfectBet ? floorBet(base, o.perfect, e.betWin, e.betLoss) : 0;
+    // (Apuesta: won with 85 % of the floor's words found)
+    result.bet = e.perfectBet ? floorBet(base, betWon(o), e.betWin, e.betLoss) : 0;
   }
   // The run's score before and after this floor (its score screen; kept,
   // so looking at it again later shows the same)
@@ -398,6 +425,7 @@ const recordFloor = (o: FloorOutcome, passed: boolean): FloorResult => {
     thiefWarn: null,
     coldWords: [],
     combo: 0,
+    lastWord: null,
     streakTimes: [],
     fx: [],
     liveCoins: 0,
@@ -407,18 +435,35 @@ const recordFloor = (o: FloorOutcome, passed: boolean): FloorResult => {
       !run.bonusFloor && e.tidePct && passed && o.timeLeft >= e.tideSeconds
         ? run.tide + 1
         : run.tide,
-    // Destino, Forjador, Cartógrafo: their choice was for this floor
-    cards: clearFloorPicks(run.cards),
+    // Destino, Forjador, Cartógrafo: their choice was for this floor ·
+    // Jugada maestra: chosen again before the next one (not the same)
+    cards: clearFloorPicks(run.cards, passed && !run.bonusFloor),
     plan: null,
   });
   return result;
 };
 
-/** The strategy choices made for one floor only, cleared */
-const clearFloorPicks = (cards: OwnedCard[]): OwnedCard[] =>
-  cards.some((c) => c.pick !== undefined && PLAN_PER_FLOOR.includes(c.id))
+/** Apuesta: enough of the floor's words found (85 %) */
+export const betWon = (o: Pick<FloorOutcome, "words" | "wordsFound" | "perfect">) =>
+  o.perfect || o.wordsFound >= Math.ceil(o.words.length * BET_WORDS_SHARE - 1e-9);
+
+/** The strategy choices made for one floor only, cleared (Jugada
+ *  maestra: once the floor is passed, kept as `last`; a floor failed and
+ *  played again keeps it) */
+const clearFloorPicks = (cards: OwnedCard[], climbed: boolean): OwnedCard[] =>
+  cards.some(
+    (c) =>
+      c.pick !== undefined &&
+      (PLAN_PER_FLOOR.includes(c.id) || (climbed && c.id === "masterPlay")),
+  )
     ? cards.map((c) => {
-        if (c.pick === undefined || !PLAN_PER_FLOOR.includes(c.id)) return c;
+        if (c.pick === undefined) return c;
+        if (c.id === "masterPlay" && climbed) {
+          const rest = { ...c, last: c.pick };
+          delete rest.pick;
+          return rest;
+        }
+        if (!PLAN_PER_FLOOR.includes(c.id)) return c;
         const rest = { ...c };
         delete rest.pick;
         return rest;
@@ -623,6 +668,8 @@ export const missingPlans = (): string[] => {
       if (c.id === "wordForge") return !!plan?.letters;
       // (its boards are on the way: it waits for them)
       if (c.id === "mapMaker") return !!plan;
+      // Jugada maestra: a group before every floor
+      if (c.id === "masterPlay") return true;
       return false;
     })
     .map((c) => c.id);
@@ -640,7 +687,7 @@ export const setPlan = (cardId: string, pick: string | null) => {
   let value: string | undefined;
   if (pick === null) value = undefined;
   else if (cardId === "rightSize" && ["more", "less", "none"].includes(pick)) value = pick;
-  else if (cardId === "masterPlay" && ["short", "mid", "long"].includes(pick)) value = pick;
+  else if (cardId === "masterPlay" && masterPlayOptions().includes(pick)) value = pick;
   else if (cardId === "fate" && plan?.fate?.includes(pick)) {
     value = `${pick}>${plan.fate.find((m) => m !== pick) ?? ""}`;
   } else if (cardId === "wordForge" && plan?.letters?.includes(pick)) value = pick;
@@ -654,6 +701,31 @@ export const setPlan = (cardId: string, pick: string | null) => {
       return value === undefined ? rest : { ...rest, pick: value };
     }),
   });
+  // (Medida justa / Cartógrafo can leave the board too short for LARGAS)
+  const now = useBabelStore.getState();
+  const master = now.cards.find((c) => c.id === "masterPlay");
+  if (master?.pick && !masterPlayOptions().includes(master.pick)) {
+    now.patch({
+      cards: now.cards.map((c): OwnedCard => {
+        if (c.id !== "masterPlay") return c;
+        const rest = { ...c };
+        delete rest.pick;
+        return rest;
+      }),
+    });
+  }
+};
+
+/** Jugada maestra: the groups it can choose for the next floor (not the
+ *  one of the floor before; LARGAS only if the board can have 7+ letters) */
+export const masterPlayOptions = (): string[] => {
+  const run = useBabelStore.getState();
+  const owned = run.cards.find((c) => c.id === "masterPlay");
+  const next = run.floor + 1;
+  const e = floorEffects(computeEffects(run.cards), next);
+  return ["short", "mid", "long"].filter(
+    (g) => g !== owned?.last && (g !== "long" || canHaveLongWords(next, e)),
+  );
 };
 
 /** Does the next floor have a strategy screen first (strategy cards to
@@ -901,6 +973,8 @@ export const EVENT_ALCHEMY_POINTS = 8;
 /** Segundo aire: a floor whose time runs out with this share of the goal
  *  counts as passed (once) */
 export const EVENT_GRACE_SHARE = 0.75;
+/** Empujón: words found already when each floor left starts */
+export const EVENT_PUSH_WORDS = 2;
 /** Talón de Aquiles: the boss's life × this */
 export const EVENT_BOSS_LIFE = 0.8;
 /** Piso en llamas: the next floor's word points × this */
@@ -915,7 +989,8 @@ export type { EventOption };
 /** Every reward the event can bring (ten, three each time) */
 export const EVENT_POOL: EventOption[] = [
   "bonus",
-  "grace",
+  // ("grace", Segundo aire: no longer offered; old runs keep theirs)
+  "push",
   "bossWeak",
   "alchemy",
   "sacrifice",
@@ -1010,6 +1085,9 @@ export const chooseEvent = (option: EventOption) => {
       return;
     case "grace":
       run.patch({ grace: run.grace + 1, notice: "eventGrace" });
+      break;
+    case "push":
+      run.patch({ push: true, notice: "eventPush" });
       break;
     case "bossWeak":
       run.patch({ bossWeak: true, notice: "eventBossWeak" });

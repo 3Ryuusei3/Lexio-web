@@ -18,6 +18,7 @@ import {
   babelWordPoints,
   computeEffects,
   floorEffects,
+  withBoard,
 } from "./cards";
 import { BOSS_BY_ID, blackoutCount, bossPhase, eliteRules, type BossRules } from "./bosses";
 import { BOSS_FLOOR, ELITE_GOAL, eliteTier, floorGoalCap } from "./floors";
@@ -33,6 +34,7 @@ import {
   EVENT_GOLDEN_COINS,
   EVENT_GOLDEN_POINTS,
   EVENT_GRACE_SHARE,
+  EVENT_PUSH_WORDS,
   setBabelFloorApi,
   setBabelWrongWordHandler,
   type FloorOutcome,
@@ -81,6 +83,12 @@ interface Params {
 }
 
 /** Seconds won or lost during the floor (in the run: rooms share them) */
+/** The goal grows with what the cards add to the board's words: this share
+ *  of it on a normal floor… */
+export const GOAL_BOOST = 0.25;
+/** …and this against the boss */
+export const GOAL_BOOST_BOSS = 0.5;
+
 export const addSeconds = (n: number) => {
   const run = useBabelStore.getState();
   run.patch({ floorBonus: run.floorBonus + n });
@@ -172,6 +180,9 @@ export interface BabelStatus {
   /** Racha: words it takes (0: no Racha) and the time they have */
   streakWords: number;
   streakWindowMs: number;
+  /** Erudito on a board without hard letters: the letter that counts as
+   *  one (its mark shows it) */
+  scholarLetter: string;
 }
 
 /** The card behind most of an amount (the one its chip shows) */
@@ -200,8 +211,18 @@ export default function useBabelFloor({
   const specialTiles = useBabelStore((s) => s.specialTiles);
   const elite = useBabelStore((s) => s.elite);
   const freezes = useBabelStore((s) => s.freezes);
-  // (Tijeras: some pacts only on odd floors)
-  const effects = useMemo(() => floorEffects(computeEffects(cards), floor), [cards, floor]);
+  // (Tijeras: some pacts only on odd floors · Erudito: a board without
+  // hard letters has its most valuable letter as one)
+  const boardWord = useGameStore((s) => s.randomWord);
+  const effects = useMemo(
+    () =>
+      withBoard(
+        floorEffects(computeEffects(cards), floor),
+        boardWord,
+        POINTS_PER_LETTER as Record<string, number>,
+      ),
+    [cards, floor, boardWord, POINTS_PER_LETTER],
+  );
   const isBoss = active && floor >= BOSS_FLOOR;
   const boss = isBoss && bossId ? BOSS_BY_ID[bossId] : null;
 
@@ -225,7 +246,7 @@ export default function useBabelFloor({
     [found, POINTS_PER_LETTER, effects, floorPoints],
   );
   // The goal grows with what the cards add to every word (Vocales de oro,
-  // Cortitas…): half of it on a normal floor, all of it against the boss.
+  // Cortitas…): a quarter of it on a normal floor, half against the boss.
   // Otherwise a few words would do (cards that take points away don't
   // lower it)
   // Words that can't score (Lengua larga: under 5 letters) leave the goal:
@@ -265,7 +286,7 @@ export default function useBabelFloor({
   const baseGoal =
     isBoss || bonusFloor ? goalPoints : Math.min(goalPoints, floorGoalCap(floor, gameDifficulty));
   const scaledGoal = Math.ceil(
-    baseGoal * scoringShare * (1 + (cardBoost - 1) * (isBoss ? 1 : 0.5)),
+    baseGoal * scoringShare * (1 + (cardBoost - 1) * (isBoss ? GOAL_BOOST_BOSS : GOAL_BOOST)),
   );
   // Elite floor (crossroads): a higher goal (its Eco raises it with each
   // wrong or repeated word: `heal`, a part of a point at a time)
@@ -309,9 +330,10 @@ export default function useBabelFloor({
         cards,
         POINTS_PER_LETTER,
         useBabelStore.getState().floorPointsBy,
+        boardWord,
       ),
     }),
-    [words, points, timeLeftMs, found.length, allFound, errors, goal, cards, POINTS_PER_LETTER],
+    [words, points, timeLeftMs, found.length, allFound, errors, goal, cards, POINTS_PER_LETTER, boardWord],
   );
 
   const end = useCallback(
@@ -345,6 +367,24 @@ export default function useBabelFloor({
       .sort((a, b) => a.k - b.k);
     run.patch({ targetWords: pool.slice(0, effects.targetWords).map(({ w }) => w) });
   }, [active, observer, words, effects.targetWords]);
+
+  // Empujón (event): the floor starts with two words found (the host draws
+  // them; every screen marks them, see GameScreen)
+  useEffect(() => {
+    if (!active || observer || words.length === 0) return;
+    const run = useBabelStore.getState();
+    if (!run.push || run.pushedWords !== null || run.bonusFloor) return;
+    // (Diana's words and the longest ones last: they have their own reward)
+    const longest = words.reduce((m, w) => Math.max(m, w.word.length), 0);
+    const special = (w: string) => !!run.targetWords?.includes(w) || w.length === longest;
+    const pool = words
+      .filter((w) => !w.guessed)
+      .map((w) => ({ w: w.word, k: Math.random() + (special(w.word) ? 1 : 0) }))
+      .sort((a, b) => a.k - b.k);
+    // (never every word: something is left to find)
+    const n = Math.min(EVENT_PUSH_WORDS, Math.max(0, pool.length - 1));
+    run.patch({ pushedWords: pool.slice(0, n).map(({ w }) => w) });
+  }, [active, observer, words]);
 
   // Special tiles: the host draws this floor's (a room's screens see the
   // same); none on the first floor nor against the boss
@@ -624,9 +664,12 @@ export default function useBabelFloor({
     const run = useBabelStore.getState();
     // Bolsillo / Cosecha: the purse grows as words come (a coin flies from
     // the word that gave it)
+    // (Empujón's words give no coins)
+    const pushed = run.pushedWords ?? [];
+    const earned = pushed.length ? found.filter((w) => !pushed.includes(w.word)) : found;
     const live = wordCoins(
-      found.length,
-      found.filter((w) => w.word.length >= 6).length,
+      earned.length,
+      earned.filter((w) => w.word.length >= 6).length,
       effects,
     );
     if (live !== run.liveCoins) {
@@ -656,6 +699,12 @@ export default function useBabelFloor({
     const cold = effects.coldMs > 0 && elapsedMs < effects.coldMs;
     const coldFound: string[] = [];
     for (const w of fresh) {
+      // Empujón: found when the floor started, it gives nothing from the
+      // cards (its points count, as any word's)
+      if (pushed.includes(w.word)) {
+        seenWordsRef.current.add(w.word);
+        continue;
+      }
       if (cold) coldFound.push(w.word);
       // What this word gives, card by card (each chip shows the main one)
       let s = 0;
@@ -676,6 +725,9 @@ export default function useBabelFloor({
       seenWordsRef.current.add(w.word);
       const before = lastWordRef.current;
       lastWordRef.current = w.word;
+      if (useBabelStore.getState().lastWord !== w.word) {
+        useBabelStore.getState().patch({ lastWord: w.word });
+      }
       const wordPts = babelWordPoints(w.word, POINTS_PER_LETTER, effects);
       // Seconds this word gives (Imán, Larguísimas, Arranque, Racha)
       sec("magnet", effects.secondsPerWord);
@@ -983,6 +1035,34 @@ export default function useBabelFloor({
     run.patch({ revealedWords: [...run.revealedWords, pick] });
   }, [active, observer, words, effects.revealRandomWord]);
 
+  // Prisa: every 8 s without a word, some seconds go (the clock has to be
+  // running: not before it starts, frozen, nor once the floor is ending)
+  const hurryMs = active && !observer && effects.hurrySeconds > 0 ? effects.hurryIdleMs : 0;
+  const hurryLastRef = useRef(Date.now());
+  useEffect(() => {
+    hurryLastRef.current = Date.now();
+  }, [found.length, hurryMs]);
+  const hurryLiveRef = useRef({ timeLeftMs, durationMs, ending: false });
+  hurryLiveRef.current = { timeLeftMs, durationMs, ending: endedRef.current || allFound };
+  useEffect(() => {
+    if (!hurryMs) return;
+    const id = setInterval(() => {
+      const live = hurryLiveRef.current;
+      const run = useBabelStore.getState();
+      const now = Date.now();
+      // (not running: the countdown before it, Congelar, the floor over)
+      if (live.ending || live.timeLeftMs <= 0 || live.timeLeftMs >= live.durationMs || run.frozenUntil > now) {
+        hurryLastRef.current = now;
+        return;
+      }
+      if (now - hurryLastRef.current < hurryMs) return;
+      hurryLastRef.current = now;
+      addSeconds(-effects.hurrySeconds);
+      pushFx([{ kind: "seconds", amount: -effects.hurrySeconds, card: "hurry" }]);
+    }, 250);
+    return () => clearInterval(id);
+  }, [hurryMs, effects.hurrySeconds]);
+
   // Remolino mejorado: +1 s each time the letters shuffle by themselves
   // (the pact's shuffle: not with Estático nor when a boss shuffles)
   const whirlMs =
@@ -1061,6 +1141,7 @@ export default function useBabelFloor({
       comboCap: effects.comboCap,
       streakWords: effects.streakSeconds ? STREAK_WORDS : 0,
       streakWindowMs: STREAK_WINDOW_MS,
+      scholarLetter: active ? effects.scholarLetter : "",
     },
     isBoss,
     points,
@@ -1125,6 +1206,8 @@ export const pointsFrom = (
   cards: OwnedCard[],
   pointsPerLetter: Record<string, number>,
   extra: Record<string, number>,
+  /** The floor's board word (Erudito's letter on a board without hard ones) */
+  board = "",
 ): FloorPointsFrom => {
   const sum = (e: ReturnType<typeof computeEffects>) =>
     words.reduce((s, w) => s + babelWordPoints(w, pointsPerLetter, e), 0);
@@ -1132,7 +1215,7 @@ export const pointsFrom = (
   const byCard: Record<string, number> = {};
   let before = base;
   for (let i = 0; i < cards.length; i++) {
-    const now = sum(computeEffects(cards.slice(0, i + 1)));
+    const now = sum(withBoard(computeEffects(cards.slice(0, i + 1)), board, pointsPerLetter));
     if (now !== before) byCard[cards[i].id] = (byCard[cards[i].id] ?? 0) + now - before;
     before = now;
   }

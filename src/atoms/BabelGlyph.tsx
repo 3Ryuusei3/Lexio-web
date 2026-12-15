@@ -174,6 +174,13 @@ const SHAPES: Record<string, Shape> = {
       d="M2.5 8.5h11a3 3 0 1 0-3-3M2.5 13h15.5a3 3 0 1 1-3 3M2.5 17.5h6"
     />
   ),
+  // Empujón: two words already in (two rows ticked)
+  evPush: (
+    <>
+      <path {...st(3)} d="M3 7.5 5.5 10 10 5M3 16.5 5.5 19 10 14" />
+      <path {...st(3.4)} d="M13.5 7.5H21M13.5 16.5H21" />
+    </>
+  ),
   // Talón de Aquiles: a boot
   evBossWeak: (
     <path
@@ -290,6 +297,13 @@ const SHAPES: Record<string, Shape> = {
     <>
       <path {...fill} d="M12 2.5a7 7 0 0 0-4 12.7V18h8v-2.8A7 7 0 0 0 12 2.5z" />
       <path {...st(3)} d="M9 21.5h6" />
+    </>
+  ),
+  // Brújula: its ring and a needle
+  compass: (
+    <>
+      <circle {...st(3)} cx="12" cy="12" r="9" />
+      <path {...fill} d="M15.8 8.2 13.4 13.4 8.2 15.8 10.6 10.6z" />
     </>
   ),
   calm: (

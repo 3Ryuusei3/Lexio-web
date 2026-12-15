@@ -19,9 +19,10 @@ import { continueAfterScore } from "../../modes/babel/controller";
 import { canSteer, sendBabelAction } from "../../modes/babel/room";
 import { CARD_BY_ID, cardMultiplier, computeEffects } from "../../modes/babel/cards";
 import {
-  CLIMB_MULTIPLIER,
+  climbMultiplier,
+  floorMultiplier,
   floorsPassed,
-  runMultiplier,
+  legacyScore,
   runPoints,
   floorCoinsParts,
   floorTimeBonus,
@@ -194,13 +195,18 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
       points: subPoints,
       coins: subCoins,
     });
-    // Multipliers: the run's for the points (floors passed and pacts; they
-    // count at the end, on the whole run), Codicia's for the coins
-    const mult = runMultiplier(results, effects);
+    // Multipliers: this floor's for the points (the pacts it was played
+    // with, and the floors passed: those count for the whole run), Codicia's
+    // for the coins
+    const mult = floorMultiplier(result, results, effects);
     const coinMult = subCoins ? parts.multiplier : 1;
     if (mult !== 1 || coinMult !== 1) {
+      // (the pacts taken before this floor; older runs: all of them)
       const pacts = cards.filter(
-        (c) => CARD_BY_ID[c.id]?.kind === "pact" && cardMultiplier(c) !== 1,
+        (c) =>
+          CARD_BY_ID[c.id]?.kind === "pact" &&
+          cardMultiplier(c) !== 1 &&
+          (legacyScore(results) || (c.since ?? 0) < result.floor),
       );
       const climbed = floorsPassed(results);
       const detail = [
@@ -208,7 +214,7 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
           ? [
               t("babel.score.climbMult", {
                 n: climbed,
-                x: formatMultiplier(climbed * CLIMB_MULTIPLIER),
+                x: formatMultiplier(climbMultiplier(results, effects)),
               }),
             ]
           : []),

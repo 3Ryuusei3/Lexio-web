@@ -259,10 +259,18 @@ export function BabelStatusPills({ status }: { status: BabelStatus }) {
   const combo = useBabelStore((s) => s.combo);
   const streakTimes = useBabelStore((s) => s.streakTimes);
   const cold = status.coldMs > 0;
-  if (!cold && !status.finale && !status.comboCap && !status.streakWords) return null;
+  const scholar = status.scholarLetter;
+  if (!cold && !status.finale && !status.comboCap && !status.streakWords && !scholar) return null;
   return (
     <span className="babel-pills" aria-hidden="true">
       {cold && <ColdPill totalMs={status.coldMs} leftMs={status.coldLeftMs} />}
+      {/* Erudito: no hard letter on this board, this one counts as one */}
+      {scholar && (
+        <span className="babel-pill babel-pill--scholar">
+          <BabelGlyph id="scholar" />
+          {scholar.toUpperCase()}
+        </span>
+      )}
       {status.finale && (
         <span className="babel-pill babel-pill--finale">
           <BabelGlyph id="finale" />

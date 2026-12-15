@@ -46,6 +46,10 @@ export interface FloorResult {
   passed?: boolean;
   /** The event's extra floor (it doesn't count as climbing) */
   bonus?: boolean;
+  /** The pacts' multiplier when it was played (pacts, crowns, Sacrificio):
+   *  its points count with it, not with the ones taken later (older runs
+   *  without it: the whole run × the multiplier at the end) */
+  pactMultiplier?: number;
   /** Played as the elite floor of a crossroads, and the bonus it gave */
   elite?: boolean;
   eliteBonus?: string;
@@ -143,10 +147,13 @@ export { BET_LOSS };
 export const floorBet = (points: number, perfect: boolean, win = BET_WIN, loss = BET_LOSS) =>
   Math.round(points * (perfect ? win : -loss));
 
-/** Interés: coins at the start of a floor (at most 10) */
+/** Interés: coins at the start of a floor (at least 1 if you have any, at
+ *  most 10) */
 export const MAX_INTEREST = 10;
 export const interestCoins = (coins: number, e: BabelEffects) =>
-  e.interestPct > 0 ? Math.min(MAX_INTEREST, Math.floor((coins * e.interestPct) / 100)) : 0;
+  e.interestPct > 0 && coins > 0
+    ? Math.min(MAX_INTEREST, Math.max(1, Math.floor((coins * e.interestPct) / 100)))
+    : 0;
 
 // ── Shop ──────────────────────────────────────────────────────
 
@@ -362,18 +369,41 @@ export const floorPerfection = (r: FloorResult, e: BabelEffects) =>
     ? Math.round(floorBasePoints(r, e) * (e.perfectFloorMultiplier - 1))
     : 0;
 export const NO_ERRORS_BONUS = 1.1;
-/** Every floor passed adds this much to the run's multiplier */
-export const CLIMB_MULTIPLIER = 0.05;
+/** Every floor passed adds this much to the run's multiplier (for the
+ *  whole run: the floors before it too) */
+export const CLIMB_MULTIPLIER = 0.1;
+/** …as it was when the pacts multiplied the whole run (older runs) */
+export const LEGACY_CLIMB_MULTIPLIER = 0.05;
+
+/** A run saved before each floor kept its pacts' multiplier: it counts the
+ *  old way (the pacts of the end on every floor, ×0,05 a floor) */
+export const legacyScore = (floors: FloorResult[]) =>
+  floors.some((f) => f.pactMultiplier === undefined);
 
 /** Floors passed (older results without the flag: those with time left) */
 export const floorsPassed = (floors: FloorResult[]) =>
   floors.filter((f) => !f.bonus && (f.passed ?? f.timeLeft > 0)).length;
 
-/** The run's points multiplier: the pacts' plus ×0,05 per floor passed */
-export const runMultiplier = (floors: FloorResult[], e: BabelEffects) =>
+/** What the floors passed add to the multiplier: ×0,1 each (Viento a
+ *  favor more), for the whole run */
+export const climbMultiplier = (floors: FloorResult[], e: BabelEffects) =>
   Math.round(
-    (e.scoreMultiplier + (CLIMB_MULTIPLIER + e.climbMultiplierBonus) * floorsPassed(floors)) * 100,
+    ((legacyScore(floors) ? LEGACY_CLIMB_MULTIPLIER : CLIMB_MULTIPLIER) + e.climbMultiplierBonus) *
+      floorsPassed(floors) *
+      100,
   ) / 100;
+
+/** The run's multiplier now: the pacts you have plus the floors passed (the
+ *  coins left at the end count with it; older runs: every floor too) */
+export const runMultiplier = (floors: FloorResult[], e: BabelEffects) =>
+  Math.round((e.scoreMultiplier + climbMultiplier(floors, e)) * 100) / 100;
+
+/** A floor's multiplier: the pacts it was played with plus the floors
+ *  passed (older runs: the run's) */
+export const floorMultiplier = (f: FloorResult, floors: FloorResult[], e: BabelEffects) =>
+  f.pactMultiplier === undefined || legacyScore(floors)
+    ? runMultiplier(floors, e)
+    : Math.round((f.pactMultiplier + climbMultiplier(floors, e)) * 100) / 100;
 
 /** Points for the seconds left on a floor passed (the boss's count apart) */
 export const floorTimeBonus = (
@@ -396,6 +426,8 @@ export interface ScoreBreakdown {
   boss: number;
   coins: number;
   subtotal: number;
+  /** The multiplier all the points got, on average (each floor has its
+   *  own: its pacts then), with the +10 % without errors */
   multiplier: number;
   noErrors: boolean;
   total: number;
@@ -403,8 +435,9 @@ export interface ScoreBreakdown {
 
 /**
  * The run's points so far, as shown during the run: every floor's points ×
- * the multiplier (pacts and floors passed). Coins (spendable until the end) and the no-errors bonus are
- * added only in the final score (computeScore).
+ * its multiplier (the pacts it was played with and the floors passed).
+ * Coins (spendable until the end) and the no-errors bonus are added only in
+ * the final score (computeScore).
  */
 export const runPoints = (floors: FloorResult[], e: BabelEffects): number =>
   computeScore(floors, 0, e, 1).total;
@@ -422,7 +455,10 @@ export const computeScore = (
   let perfects = 0;
   let bet = 0;
   let boss = 0;
+  // Each floor × its own multiplier (the pacts it was played with)
+  let weighted = 0;
   for (const f of floors) {
+    const before = letters + climb + coinsEarned + time + perfects + bet + boss;
     letters += f.points;
     if (f.boss) {
       boss += BOSS_BONUS + f.timeLeft * BOSS_TIME_BONUS_PER_SECOND;
@@ -434,12 +470,15 @@ export const computeScore = (
     coinsEarned += floorCoinPoints(f, e);
     // Apuesta: counted floor by floor, from when the card was taken
     bet += f.bet ?? 0;
+    const own = letters + climb + coinsEarned + time + perfects + bet + boss - before;
+    weighted += own * floorMultiplier(f, floors, e);
   }
   const coins = coinsLeft * COIN_VALUE;
   const subtotal = Math.max(0, letters + climb + coinsEarned + time + perfects + bet + boss + coins);
   const noErrors = errors === 0 && floors.length > 0;
   const runMult = runMultiplier(floors, e);
-  const multiplier = Math.round(runMult * (noErrors ? NO_ERRORS_BONUS : 1) * 100) / 100;
+  const product = Math.max(0, weighted + coins * runMult) * (noErrors ? NO_ERRORS_BONUS : 1);
+  const multiplier = subtotal > 0 ? Math.round((product / subtotal) * 100) / 100 : 1;
   return {
     letters,
     climb,
@@ -452,6 +491,6 @@ export const computeScore = (
     subtotal,
     multiplier,
     noErrors,
-    total: Math.round(subtotal * runMult * (noErrors ? NO_ERRORS_BONUS : 1)),
+    total: Math.round(product),
   };
 };

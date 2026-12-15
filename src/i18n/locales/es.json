@@ -658,6 +658,7 @@
       "subtotal": "SUBTOTAL",
       "multiplier": "MULTIPLICADOR",
       "noErrors": "SIN ERRORES: ×1,1",
+      "pactsPerFloor": "CADA PISO CON LOS PACTOS QUE TENÍAS AL JUGARLO",
       "total": "PUNTUACIÓN",
       "duration": "DURACIÓN",
       "playAgain": "VOLVER A SUBIR",
@@ -681,8 +682,8 @@
       },
       "lowAim": {
         "name": "MIRA BAJA",
-        "desc": "EL OBJETIVO BAJA UN 5 %",
-        "descUp": "EL OBJETIVO BAJA UN 8 %"
+        "desc": "EL OBJETIVO BAJA UN 8 %",
+        "descUp": "EL OBJETIVO BAJA UN 12 %"
       },
       "goldenVowels": {
         "name": "VOCALES DE ORO",
@@ -691,8 +692,8 @@
       },
       "inheritance": {
         "name": "HERENCIA",
-        "desc": "LA MITAD DEL TIEMPO QUE TE SOBRE PASA AL PISO SIGUIENTE",
-        "descUp": "3/4 DEL TIEMPO QUE TE SOBRE PASA AL PISO SIGUIENTE"
+        "desc": "TODO EL TIEMPO QUE TE SOBRE PASA AL PISO SIGUIENTE",
+        "descUp": "TODO EL TIEMPO QUE TE SOBRE PASA AL PISO SIGUIENTE, Y +5 S EN CADA PISO"
       },
       "streak": {
         "name": "RACHA",
@@ -701,23 +702,28 @@
       },
       "hawkEye": {
         "name": "OJO DE HALCÓN",
-        "desc": "NUNCA HABRÁ LETRA OCULTA",
-        "descUp": "NUNCA HABRÁ LETRA OCULTA NI LETRAS ESPEJADAS"
+        "desc": "NUNCA HABRÁ LETRA OCULTA NI LETRA FALSA",
+        "descUp": "NUNCA HABRÁ LETRA OCULTA, LETRA FALSA NI LETRAS ESPEJADAS"
       },
       "lantern": {
         "name": "LINTERNA",
-        "desc": "NUNCA HABRÁ LETRA OSCURA",
-        "descUp": "NUNCA HABRÁ LETRA OSCURA NI APAGONES DEL JEFE"
+        "desc": "NUNCA HABRÁ LETRA OSCURA NI RELÁMPAGO",
+        "descUp": "NUNCA HABRÁ LETRA OSCURA, RELÁMPAGO NI APAGONES DEL JEFE"
       },
       "detector": {
         "name": "DETECTOR",
         "desc": "LAS LETRAS TRAMPA SE MUESTRAN ANTES",
         "descUp": "LAS LETRAS TRAMPA SE MUESTRAN MUCHO ANTES"
       },
+      "compass": {
+        "name": "BRÚJULA",
+        "desc": "SI PASAS 8 S SIN ACERTAR, SE ENSEÑA UNA LETRA DE UNA PALABRA QUE FALTA (HASTA 5 POR PISO)",
+        "descUp": "SI PASAS 6 S SIN ACERTAR, SE ENSEÑA UNA LETRA DE UNA PALABRA QUE FALTA (HASTA 5 POR PISO)"
+      },
       "shorties": {
         "name": "CORTITAS",
-        "desc": "LAS PALABRAS DE 4 LETRAS VALEN EL DOBLE",
-        "descUp": "LAS PALABRAS DE 4 LETRAS VALEN EL TRIPLE"
+        "desc": "LAS PALABRAS DE 4 LETRAS VALEN ×1,5",
+        "descUp": "LAS PALABRAS DE 4 LETRAS VALEN EL DOBLE"
       },
       "longWords": {
         "name": "LARGUÍSIMAS",
@@ -786,8 +792,8 @@
       },
       "glass": {
         "name": "CRISTAL",
-        "desc": "CADA PALABRA ERRÓNEA QUITA 1,5 S",
-        "descHalf": "CADA PALABRA ERRÓNEA QUITA 0,75 S",
+        "desc": "CADA PALABRA ERRÓNEA QUITA 1 S",
+        "descHalf": "CADA PALABRA ERRÓNEA QUITA 0,5 S",
         "perk": "5 PALABRAS SEGUIDAS SIN FALLAR DEVUELVEN 3 S"
       },
       "longTongue": {
@@ -798,9 +804,9 @@
       },
       "bet": {
         "name": "APUESTA",
-        "desc": "PISO PERFECTO: TODOS SUS PUNTOS ×2. SI NO, ÷1,5",
-        "perk": "PISO PERFECTO: TODOS SUS PUNTOS ×3",
-        "descHalf": "PISO PERFECTO: TODOS SUS PUNTOS ×2. SI NO, ÷1,25"
+        "desc": "SI ENCUENTRAS EL 85 % DE LAS PALABRAS DEL PISO: TODOS SUS PUNTOS ×2. SI NO, ÷1,5",
+        "perk": "SI ENCUENTRAS EL 85 % DE LAS PALABRAS DEL PISO: TODOS SUS PUNTOS ×3",
+        "descHalf": "SI ENCUENTRAS EL 85 % DE LAS PALABRAS DEL PISO: TODOS SUS PUNTOS ×2. SI NO, ÷1,25"
       },
       "forger": {
         "name": "FALSARIO",
@@ -810,8 +816,8 @@
       },
       "hurry": {
         "name": "PRISA",
-        "desc": "LOS PISOS DURAN UN 20 % MENOS",
-        "descHalf": "LOS PISOS DURAN UN 10 % MENOS",
+        "desc": "CADA VEZ QUE PASAS 8 S SIN ACERTAR UNA PALABRA, −3 S",
+        "descHalf": "CADA VEZ QUE PASAS 8 S SIN ACERTAR UNA PALABRA, −1,5 S",
         "perk": "SUPERAR UN PISO CON 10 S O MÁS DA +3 MONEDAS"
       },
       "purist": {
@@ -827,13 +833,13 @@
       },
       "interest": {
         "name": "INTERÉS",
-        "desc": "AL EMPEZAR CADA PISO, +15 % DE TUS MONEDAS (MÁX. 10)",
-        "descUp": "AL EMPEZAR CADA PISO, +25 % DE TUS MONEDAS (MÁX. 10)"
+        "desc": "AL EMPEZAR CADA PISO, +20 % DE TUS MONEDAS (MÍN. 1, MÁX. 10)",
+        "descUp": "AL EMPEZAR CADA PISO, +30 % DE TUS MONEDAS (MÍN. 1, MÁX. 10)"
       },
       "calm": {
         "name": "PRÓRROGA",
-        "desc": "SI EL RELOJ LLEGA A 0 SIN LLEGAR AL OBJETIVO, +10 S (UNA VEZ POR PISO)",
-        "descUp": "SI EL RELOJ LLEGA A 0 SIN LLEGAR AL OBJETIVO, +15 S (UNA VEZ POR PISO)"
+        "desc": "SI EL RELOJ LLEGA A 0 SIN LLEGAR AL OBJETIVO, +15 S (UNA VEZ POR PISO)",
+        "descUp": "SI EL RELOJ LLEGA A 0 SIN LLEGAR AL OBJETIVO, +20 S (UNA VEZ POR PISO)"
       },
       "echo": {
         "name": "ECO",
@@ -851,8 +857,8 @@
       },
       "pricey": {
         "name": "TIENDA CARA",
-        "desc": "TODO EN LA TIENDA CUESTA EL DOBLE",
-        "descHalf": "TODO EN LA TIENDA CUESTA UN 50 % MÁS",
+        "desc": "TODO EN LA TIENDA CUESTA UN 50 % MÁS",
+        "descHalf": "TODO EN LA TIENDA CUESTA UN 25 % MÁS",
         "perk": "EL PRIMER CAMBIO DE OFERTAS DE CADA TIENDA ES GRATIS"
       },
       "fatigue": {
@@ -868,8 +874,8 @@
       },
       "finale": {
         "name": "REMATE",
-        "desc": "LAS PALABRAS DE LOS ÚLTIMOS 15 S VALEN EL TRIPLE",
-        "descUp": "LAS PALABRAS DE LOS ÚLTIMOS 25 S VALEN EL TRIPLE"
+        "desc": "LAS PALABRAS DE LOS ÚLTIMOS 20 S VALEN EL TRIPLE",
+        "descUp": "LAS PALABRAS DE LOS ÚLTIMOS 30 S VALEN EL TRIPLE"
       },
       "harvest": {
         "name": "COSECHA",
@@ -883,8 +889,8 @@
       },
       "scholar": {
         "name": "ERUDITO",
-        "desc": "LAS LETRAS DIFÍCILES (J, Ñ, Q, X, Z, K, W, Y, V) VALEN EL TRIPLE",
-        "descUp": "LAS LETRAS DIFÍCILES (J, Ñ, Q, X, Z, K, W, Y, V) VALEN ×5"
+        "desc": "LAS LETRAS DIFÍCILES (J, Ñ, Q, X, Z, K, W, Y, V) VALEN EL TRIPLE. SI EL TABLERO NO TRAE NINGUNA, LA QUE MÁS VALE",
+        "descUp": "LAS LETRAS DIFÍCILES (J, Ñ, Q, X, Z, K, W, Y, V) VALEN ×5. SI EL TABLERO NO TRAE NINGUNA, LA QUE MÁS VALE"
       },
       "brokenClock": {
         "name": "RELOJ ROTO",
@@ -906,8 +912,8 @@
       },
       "mortgage": {
         "name": "HIPOTECA",
-        "desc": "+25 MONEDAS AHORA, PERO −10 AL EMPEZAR CADA PISO",
-        "descHalf": "+25 MONEDAS AHORA, PERO −5 AL EMPEZAR CADA PISO",
+        "desc": "+25 MONEDAS AHORA, PERO −10 AL EMPEZAR CADA UNO DE LOS 4 PISOS SIGUIENTES",
+        "descHalf": "+25 MONEDAS AHORA, PERO −5 AL EMPEZAR CADA UNO DE LOS 4 PISOS SIGUIENTES",
         "perk": "CADA MONEDA QUE PAGAS AL EMPEZAR UN PISO DA +5 PUNTOS"
       },
       "noLives": {
@@ -949,8 +955,8 @@
       },
       "tailwind": {
         "name": "VIENTO A FAVOR",
-        "desc": "CADA PISO SUPERADO SUMA ×0,1 AL MULTIPLICADOR EN VEZ DE ×0,05 (SOLO DEL EVENTO)",
-        "descUp": "CADA PISO SUPERADO SUMA ×0,15 AL MULTIPLICADOR EN VEZ DE ×0,05 (SOLO DEL EVENTO)"
+        "desc": "CADA PISO SUPERADO SUMA ×0,15 AL MULTIPLICADOR EN VEZ DE ×0,1 (SOLO DEL EVENTO)",
+        "descUp": "CADA PISO SUPERADO SUMA ×0,2 AL MULTIPLICADOR EN VEZ DE ×0,1 (SOLO DEL EVENTO)"
       },
       "sacrifice": {
         "name": "SACRIFICIO",
@@ -1032,23 +1038,23 @@
       },
       "rhyme": {
         "name": "RIMA",
-        "desc": "SI UNA PALABRA TERMINA IGUAL QUE LA ANTERIOR (DOS ÚLTIMAS LETRAS), VALE EL TRIPLE Y DA +2 S",
-        "descUp": "SI UNA PALABRA TERMINA IGUAL QUE LA ANTERIOR (DOS ÚLTIMAS LETRAS), VALE ×4 Y DA +3 S"
+        "desc": "SI UNA PALABRA TERMINA IGUAL QUE LA ANTERIOR (DOS ÚLTIMAS LETRAS), VALE EL TRIPLE Y DA +2 S. UN PUNTO MARCA LAS QUE LO HARÍAN",
+        "descUp": "SI UNA PALABRA TERMINA IGUAL QUE LA ANTERIOR (DOS ÚLTIMAS LETRAS), VALE ×4 Y DA +3 S. UN PUNTO MARCA LAS QUE LO HARÍAN"
       },
       "hunter": {
         "name": "CAZADOR",
-        "desc": "ENCONTRAR LA PALABRA MÁS LARGA DEL PISO DA +50 PUNTOS, +10 S Y 3 MONEDAS",
-        "descUp": "ENCONTRAR LA PALABRA MÁS LARGA DEL PISO DA +80 PUNTOS, +15 S Y 5 MONEDAS"
+        "desc": "LA PALABRA MÁS LARGA DEL PISO ENSEÑA SU PRIMERA LETRA. ENCONTRARLA DA +50 PUNTOS, +10 S Y 3 MONEDAS",
+        "descUp": "LA PALABRA MÁS LARGA DEL PISO ENSEÑA SU PRIMERA LETRA. ENCONTRARLA DA +80 PUNTOS, +15 S Y 5 MONEDAS"
       },
       "anagram": {
         "name": "ANAGRAMISTA",
-        "desc": "SI UNA PALABRA TIENE LAS MISMAS LETRAS QUE LA ANTERIOR (ROMA → AMOR), VALE EL TRIPLE",
-        "descUp": "SI UNA PALABRA TIENE LAS MISMAS LETRAS QUE LA ANTERIOR (ROMA → AMOR), VALE EL TRIPLE Y DA +5 S"
+        "desc": "SI UNA PALABRA TIENE LAS MISMAS LETRAS QUE LA ANTERIOR (ROMA → AMOR), VALE EL TRIPLE. UN PUNTO MARCA LAS QUE LO HARÍAN",
+        "descUp": "SI UNA PALABRA TIENE LAS MISMAS LETRAS QUE LA ANTERIOR (ROMA → AMOR), VALE EL TRIPLE Y DA +5 S. UN PUNTO MARCA LAS QUE LO HARÍAN"
       },
       "target": {
         "name": "DIANA",
-        "desc": "EN CADA PISO UNA PALABRA BRILLA (SOLO SU SITIO): ENCONTRARLA DA EL DOBLE DE PUNTOS, +8 S Y 2 MONEDAS",
-        "descUp": "EN CADA PISO BRILLAN DOS PALABRAS (SOLO SU SITIO): CADA UNA DA EL DOBLE DE PUNTOS, +8 S Y 2 MONEDAS"
+        "desc": "EN CADA PISO UNA PALABRA BRILLA Y ENSEÑA SU PRIMERA LETRA: ENCONTRARLA DA EL DOBLE DE PUNTOS, +8 S Y 2 MONEDAS",
+        "descUp": "EN CADA PISO BRILLAN DOS PALABRAS Y ENSEÑAN SU PRIMERA LETRA: CADA UNA DA EL DOBLE DE PUNTOS, +8 S Y 2 MONEDAS"
       },
       "tide": {
         "name": "MAREA",
@@ -1095,7 +1101,7 @@
       },
       "masterPlay": {
         "name": "JUGADA MAESTRA",
-        "desc": "ANTES DE CADA PISO ELIGES QUÉ PALABRAS VALEN ×1,5: CORTAS (4), MEDIAS (5–6) O LARGAS (7+)"
+        "desc": "ANTES DE CADA PISO ELIGES QUÉ PALABRAS VALEN MÁS: CORTAS (4) ×1,25, MEDIAS (5–6) ×1,5 O LARGAS (7+) ×2,5. NUNCA LAS MISMAS DOS PISOS SEGUIDOS"
       },
       "wordForge": {
         "name": "FORJADOR DE PALABRAS",
@@ -1296,6 +1302,10 @@
         "name": "SEGUNDO AIRE",
         "desc": "UNA VEZ: SI SE TE ACABA EL TIEMPO CON EL 75 % DEL OBJETIVO, EL PISO CUENTA COMO SUPERADO"
       },
+      "push": {
+        "name": "EMPUJÓN",
+        "desc": "EN CADA PISO QUE QUEDA EMPIEZAS CON 2 PALABRAS YA ENCONTRADAS"
+      },
       "bossWeak": {
         "name": "TALÓN DE AQUILES",
         "desc": "EL JEFE DEL PISO 10 TENDRÁ UN 20 % MENOS DE VIDA"
@@ -1322,7 +1332,7 @@
       },
       "tailwind": {
         "name": "VIENTO A FAVOR",
-        "desc": "UNA CARTA: CADA PISO SUPERADO SUMA ×0,1 AL MULTIPLICADOR EN VEZ DE ×0,05 (TAMBIÉN LOS QUE YA SUBISTE)"
+        "desc": "UNA CARTA: CADA PISO SUPERADO SUMA ×0,15 AL MULTIPLICADOR EN VEZ DE ×0,1 (TAMBIÉN LOS QUE YA SUBISTE)"
       },
       "devilDeal": {
         "name": "TRATO DEL DIABLO",
@@ -1474,6 +1484,7 @@
     "bonusFloorDone": "¡PISO DORADO SUPERADO!",
     "eventBonusFailed": "EL PISO DORADO NO SALIÓ, PERO NO PASA NADA: SEGUIMOS",
     "eventGrace": "SEGUNDO AIRE: UN PISO TE PERDONARÁ SI LLEGAS AL 75 %",
+    "eventPush": "EMPUJÓN: CADA PISO QUE QUEDA EMPIEZA CON 2 PALABRAS ENCONTRADAS",
     "eventGraceUsed": "¡SEGUNDO AIRE! EL PISO CUENTA COMO SUPERADO",
     "eventBossWeak": "EL JEFE TENDRÁ UN 20 % MENOS DE VIDA",
     "eventAlchemy": "¡TUS MONEDAS SON AHORA PUNTOS!",
@@ -1606,6 +1617,7 @@
       "making": "PREPARANDO LOS TABLEROS…",
       "notNow": "NO EN ESTE PISO",
       "forgeHint": "ESA LETRA SE REPETIRÁ EN EL TABLERO",
+      "masterHint": "NO PUEDES REPETIR {{last}} DEL PISO ANTERIOR",
       "oracle": "ORÁCULO: ELIGE AL JEFE",
       "screen": "ESTRATEGIA · PISO {{floor}}",
       "done": "LISTO",

@@ -73,8 +73,11 @@ export function useGiftHints(
   tiles: Pick<ShuffledWordObjectType, "letter" | "isHidden" | "isDark" | "isFake" | "isLightning">[] | undefined,
   words: { word: string }[],
   extra: GiftHint[] | undefined,
+  /** The round has the hidden-letter challenge: every board marks a tile
+   *  as hidden, but it is only a secret when the challenge is on */
+  hiddenOn = true,
 ): GiftHint[] {
-  const list = tiles ?? [];
+  const list = (tiles ?? []).map((t) => (hiddenOn || !t.isHidden ? t : { ...t, isHidden: false }));
   // (the letters only: not which of them is secret right now)
   const tileKey = list
     .map((t) => t.letter)
@@ -84,7 +87,7 @@ export function useGiftHints(
   const gift = useMemo(
     () => giftHints(list, words.map((w) => w.word)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [tileKey, wordKey],
+    [tileKey, wordKey, hiddenOn],
   );
   // A gift letter that is hidden or fake right now isn't shown while it is
   // (the dark letter moves along the round: its hints stay)

@@ -4811,6 +4811,41 @@ html.mobile main:has(.screen-actions) .babel-scroll {
   order: -1;
 }
 
+// Rima / Anagramista: a dot of the advantages' colour beside the rows that
+// would pay now (it moves with every word found)
+.word.word--cue .wordLetters {
+  position: relative;
+}
+.word__cue {
+  position: absolute;
+  top: 50%;
+  left: -0.9375rem;
+  z-index: 1;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-top: -0.3125rem;
+  background: var(--babel-adv);
+  background-clip: padding-box;
+  border: 0.125rem solid var(--clr-ink);
+  border-radius: 50%;
+  animation: babel-cue-in 0.3s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+.mobile .word__cue {
+  left: -0.625rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-top: -0.25rem;
+  border-width: 0.09375rem;
+}
+@keyframes babel-cue-in {
+  from {
+    transform: scale(0);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
 // Palabra de oro (event): the golden word's slot shines (not its letters)
 .word.word--golden:not(.word--stolen) {
   border-color: var(--clr-accent-primary);
@@ -6153,6 +6188,13 @@ html.mobile .babel-floor-intro {
   &:disabled {
     cursor: default;
     opacity: 0.75;
+  }
+  // Jugada maestra: a group it can't choose (the floor before's, LARGAS
+  // without long words)
+  &.is-off {
+    opacity: 0.4;
+    text-decoration: line-through;
+    box-shadow: none;
   }
   // Chosen: its colour and a cream ring inside (same size as the others:
   // the ring outside made it bigger and broke the row)

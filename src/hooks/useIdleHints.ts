@@ -18,6 +18,9 @@ interface Input {
   /** Words that can't be seen now (an elite's fog on their column): no
    *  hint on them; when none is left to pick, the hint waits */
   blockedWords?: string[];
+  /** Brújula: sooner (ms without a word) and more of them a floor */
+  everyMs?: number;
+  maxHints?: number;
 }
 
 /**
@@ -33,6 +36,8 @@ export default function useIdleHints({
   correctWords,
   secretLetters = "",
   blockedWords,
+  everyMs = IDLE_HINT_MS,
+  maxHints = IDLE_MAX_HINTS,
 }: Input): Hint[] {
   const [hints, setHints] = useState<Hint[]>([]);
   const hintsRef = useRef(hints);
@@ -51,9 +56,9 @@ export default function useIdleHints({
   live.current = { possibleWords, correctWords, secretLetters, blockedWords };
   const count = hints.length;
   useEffect(() => {
-    if (!enabled || over || !boardKey || count >= IDLE_MAX_HINTS) return;
+    if (!enabled || over || !boardKey || count >= maxHints) return;
     const id = setInterval(() => {
-      if (Date.now() - lastActivity.current < IDLE_HINT_MS) return;
+      if (Date.now() - lastActivity.current < everyMs) return;
       const now = live.current;
       const missing = now.possibleWords
         .filter((w) => !now.correctWords.includes(w) && !now.blockedWords?.includes(w))
@@ -70,6 +75,6 @@ export default function useIdleHints({
       setHints((prev) => [...prev, h]);
     }, 500);
     return () => clearInterval(id);
-  }, [enabled, over, boardKey, count]);
+  }, [enabled, over, boardKey, count, everyMs, maxHints]);
   return hints;
 }

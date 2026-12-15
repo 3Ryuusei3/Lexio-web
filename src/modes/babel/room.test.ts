@@ -325,8 +325,10 @@ describe("BABEL rooms", () => {
     completeFloor({ ...outcome, perfect: true });
     expect(useBabelStore.getState().results[0].bet).toBe(0);
     useBabelStore.setState({ cards: [{ id: "bet", upgraded: false }], floor: 2 });
-    completeFloor({ ...outcome, perfect: true });
-    completeFloor({ ...outcome, perfect: false });
+    // (won with 85 % of the floor's words: 9 of 10, not perfect)
+    const ten = Array.from({ length: 10 }, (_, i) => ({ word: `w${i}`, guessed: i < 9 }));
+    completeFloor({ ...outcome, words: ten, wordsFound: 9, perfect: false });
+    completeFloor({ ...outcome, words: ten, wordsFound: 8, perfect: false });
     const [, won, lost] = useBabelStore.getState().results;
     const e = computeEffects([{ id: "bet", upgraded: false }]);
     // The whole floor (words, climbing, time, coins, perfect bonus) doubled…

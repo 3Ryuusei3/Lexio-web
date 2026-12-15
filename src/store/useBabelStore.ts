@@ -45,6 +45,7 @@ export type BabelPhase =
 export type EventOption =
   | "bonus"
   | "grace"
+  | "push"
   | "bossWeak"
   | "alchemy"
   | "sacrifice"
@@ -166,6 +167,11 @@ export interface BabelRunState {
   tide: number;
   /** Diana: this floor's shining words (the host draws them) */
   targetWords: string[] | null;
+  /** Empujón (event): every floor left starts with PUSH_WORDS words found… */
+  push: boolean;
+  /** …this floor's (the host draws them; they count for the goal and the
+   *  points, but give no seconds nor coins from the cards) */
+  pushedWords: string[] | null;
   /** Strategy cards, the options of the next floor (drawn in the antesala):
    *  Destino's two challenges, Forjador's three letters, Cartógrafo's two
    *  boards (the host makes them: they need the dictionary) */
@@ -227,6 +233,9 @@ export interface BabelRunState {
   coldWords: string[];
   /** Combo: words in a row without a mistake on this floor */
   combo: number;
+  /** The word found last on this floor (Rima / Anagramista mark the words
+   *  that would pay now, on every screen of a room) */
+  lastWord: string | null;
   /** Racha: when its last words were found (the host's clock, ms) */
   streakTimes: number[];
   /** What to show flying on this floor (last few) */
@@ -298,6 +307,8 @@ export const INITIAL_RUN: BabelRunState = {
   totem: false,
   tide: 0,
   targetWords: null,
+  push: false,
+  pushedWords: null,
   plan: null,
   hotFloor: false,
   shopDiscount: false,
@@ -325,6 +336,7 @@ export const INITIAL_RUN: BabelRunState = {
   thiefWarn: null,
   coldWords: [],
   combo: 0,
+  lastWord: null,
   streakTimes: [],
   fx: [],
   reveal: null,

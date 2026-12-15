@@ -130,7 +130,12 @@ export default function PlayerGameView({
   const rtBoard = useRoomRealtimeStore((s) => s.board);
   const board = localBoard !== undefined ? localBoard : rtBoard;
   // Every round: one board letter already placed in four words
-  const hints = useGiftHints(board?.letters, words, arcadeRound?.hints ?? babel?.hints);
+  const hints = useGiftHints(
+    board?.letters,
+    words,
+    arcadeRound?.hints ?? babel?.hints,
+    board?.mechanics?.hidden ?? false,
+  );
   const storeLevel = useGameStore((s) => s.level);
   const myName = useGameStore((s) => s.playerName);
   // Word list (with who guessed each word), can be hidden; the letters and

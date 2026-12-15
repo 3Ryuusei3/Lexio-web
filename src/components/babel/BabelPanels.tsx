@@ -11,7 +11,7 @@ import {
   floorCoinPoints,
   perfectBonus,
   floorTimeBonus,
-  runMultiplier,
+  floorMultiplier,
   runPoints,
 } from "../../modes/babel/economy";
 import { BabelMini } from "../../atoms/BabelCard";
@@ -369,7 +369,7 @@ export function BabelRunStats() {
   // The same numbers as the floor's score screen: the floor's points with the
   // multiplier (its yellow row) and the run's points so far (every floor × the
   // pacts, «TU PUNTUACIÓN ACTUAL»; after the first floor, the same number)
-  const mult = runMultiplier(results, effects);
+  const mult = floorMultiplier(result, results, effects);
   const floorPoints = Math.round(
     (result.points +
       timeBonus +

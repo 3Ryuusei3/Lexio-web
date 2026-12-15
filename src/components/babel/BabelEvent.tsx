@@ -33,6 +33,7 @@ import { BabelNavArrows } from "../../atoms/BabelReview";
 const EVENT_GLYPH: Record<EventOption, string> = {
   bonus: "bonus",
   grace: "evGrace",
+  push: "evPush",
   bossWeak: "evBossWeak",
   alchemy: "evAlchemy",
   sacrifice: "evSacrifice",

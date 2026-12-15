@@ -36,8 +36,9 @@ import { resetProgress } from "../../hooks/useRoomSync";
 import { showToast } from "../../atoms/Toast";
 import {
   BOSS_BONUS,
-  CLIMB_MULTIPLIER,
+  climbMultiplier,
   COIN_VALUE,
+  legacyScore,
   perfectBonus,
   floorsPassed,
 } from "../../modes/babel/economy";
@@ -210,7 +211,7 @@ export default function BabelSummary() {
                     ? [
                         t("babel.score.climbMult", {
                           n: climbed,
-                          x: formatMultiplier(climbed * CLIMB_MULTIPLIER),
+                          x: formatMultiplier(climbMultiplier(results, computeEffects(cards))),
                         }),
                       ]
                     : []),
@@ -218,6 +219,8 @@ export default function BabelSummary() {
                     (p) =>
                       `${t(`babel.cards.${p.id}.name`)} ×${formatMultiplier(cardMultiplier(p))}`,
                   ),
+                  // (each floor with the pacts it was played with)
+                  ...(pacts.length && !legacyScore(results) ? [t("babel.summary.pactsPerFloor")] : []),
                   ...(score.noErrors ? [t("babel.summary.noErrors")] : []),
                 ].join(" · ")}
               </small>

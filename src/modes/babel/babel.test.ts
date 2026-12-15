@@ -12,11 +12,15 @@ import {
   canUpgrade,
   floorEffects,
   MASTER_PLAY,
+  scholarLetterFor,
+  withBoard,
 } from "./cards";
 import { pickBoard } from "../../utils/pickBoard";
 import {
   FLOORS,
+  canHaveLongWords,
   drawFloorMechanics,
+  mortgageDue,
   floorBoard,
   floorObjective,
   floorSpec,
@@ -72,13 +76,16 @@ describe("floors", () => {
       { id: "lowAim", upgraded: false },
       { id: "hourglass", upgraded: true },
     ]);
-    expect(floorObjective(1, "easy", e)).toBe(35);
+    expect(floorObjective(1, "easy", e)).toBe(32);
     expect(floorTime(1, "easy", e)).toBe(95);
     const hurry = computeEffects([
       { id: "hurry", upgraded: false },
       { id: "againstClock", upgraded: false },
     ]);
-    expect(floorTime(9, "hard", hurry)).toBe(37);
+    // (Prisa takes seconds while playing, not from the floor's time)
+    expect(floorTime(9, "hard", hurry)).toBe(46);
+    expect(hurry.hurrySeconds).toBe(3);
+    expect(hurry.hurryIdleMs).toBe(8000);
     // Never below 20 s nor a goal under 25 %
     expect(floorTime(9, "hard", { ...hurry, timeBonus: -100 })).toBe(20);
     expect(floorObjective(1, "easy", { ...BASE_EFFECTS, objectiveDelta: -50 })).toBe(25);
@@ -146,7 +153,7 @@ describe("cards", () => {
       { id: "againstClock", upgraded: false },
       { id: "silence", upgraded: false },
     ]);
-    expect(e.scoreMultiplier).toBeCloseTo(1 + 0.5 + 0.75);
+    expect(e.scoreMultiplier).toBeCloseTo(1 + 0.75 + 0.75);
   });
 
   it("offers an advantage and a pact, never one already owned", () => {
@@ -168,7 +175,7 @@ describe("cards", () => {
     const gold = computeEffects([{ id: "goldenVowels", upgraded: false }]);
     expect(babelWordPoints("casa", P, gold)).toBe(8);
     const shorties = computeEffects([{ id: "shorties", upgraded: false }]);
-    expect(babelWordPoints("casa", P, shorties)).toBe(12);
+    expect(babelWordPoints("casa", P, shorties)).toBe(9);
     const longTongue = computeEffects([{ id: "longTongue", upgraded: false }]);
     expect(babelWordPoints("casa", P, longTongue)).toBe(0);
     expect(babelWordPoints("casas", P, longTongue)).toBe(7);
@@ -222,14 +229,14 @@ describe("economy", () => {
     expect(floorCoins({ ...r, wordsBeyondGoal: 0, timeLeft: 0 }, BASE_EFFECTS)).toBe(1);
   });
 
-  it("prices: the second shop dearer, Tienda cara double", () => {
+  it("prices: the second shop dearer, Tienda cara ×1,5", () => {
     const shop3 = generateShop(3, [], BASE_EFFECTS);
     const life3 = shop3.find((o) => o.item === "extraLife")!.price;
     const life9 = generateShop(9, [], BASE_EFFECTS).find((o) => o.item === "extraLife")!.price;
     expect(life3).toBe(16);
     expect(life9).toBe(20);
     const pricey = computeEffects([{ id: "pricey", upgraded: false }]);
-    expect(generateShop(3, [], pricey).find((o) => o.item === "extraLife")!.price).toBe(32);
+    expect(generateShop(3, [], pricey).find((o) => o.item === "extraLife")!.price).toBe(24);
     expect(rerollPrice(0)).toBe(3);
     expect(rerollPrice(2)).toBe(5);
   });
@@ -306,6 +313,34 @@ describe("economy", () => {
     const failed = { ...floors[0], passed: false, timeLeft: 0 };
     expect(runMultiplier([failed, ...floors], BASE_EFFECTS)).toBe(1.1);
   });
+
+  it("each floor counts with the pacts it was played with; floors passed ×0,1 for all", () => {
+    const floor = (n: number, pactMultiplier: number): FloorResult => ({
+      floor: n,
+      points: 100,
+      timeLeft: 0,
+      wordsFound: 5,
+      wordsBeyondGoal: 0,
+      perfect: false,
+      boss: false,
+      coins: 0,
+      passed: true,
+      pactMultiplier,
+    });
+    // A pact ×2 taken after floor 1: floor 1 at ×1, floor 2 at ×2 (+0,2 for
+    // the two floors passed, on both)
+    const e = computeEffects([{ id: "glass", upgraded: false, since: 1 }]);
+    const floors = [floor(1, 1), floor(2, 2)];
+    const own = (f: FloorResult) => f.points + 10 * f.floor;
+    const s = computeScore(floors, 4, e, 1);
+    const sum = own(floors[0]) * 1.2 + own(floors[1]) * 2.2 + 4 * 3 * 2.2;
+    expect(s.total).toBe(Math.round(sum));
+    // Without errors: all ×1,1
+    expect(computeScore(floors, 4, e, 0).total).toBe(Math.round(sum * 1.1));
+    // A floor without the pacts' multiplier (a run saved before): the old way
+    const old = [{ ...floors[0], pactMultiplier: undefined }, floors[1]];
+    expect(computeScore(old, 4, e, 1).total).toBe(Math.round((own(floors[0]) + own(floors[1]) + 12) * 2.1));
+  });
 });
 
 describe("cards of the second batch", () => {
@@ -320,8 +355,17 @@ describe("cards of the second batch", () => {
     expect(babelWordPoints("saleros", P, l)).toBe(2 * babelWordPoints("saleros", P, BASE_EFFECTS));
     expect(babelWordPoints("salero", P, l)).toBe(babelWordPoints("salero", P, BASE_EFFECTS));
     expect(l.secondsLongWord).toBe(5);
+    // Erudito, a board without hard letters: its most valuable letter
+    // (a tie: the first in alphabetical order) counts as one
+    expect(scholarLetterFor("pelota", { p: 3, e: 1, l: 1, o: 1, t: 1, a: 1 })).toBe("p");
+    expect(scholarLetterFor("cabo", { c: 3, b: 3, a: 1, o: 1 })).toBe("b");
+    expect(scholarLetterFor("zeta", P)).toBe("");
+    const board = withBoard(e, "carpeta", P);
+    const top = scholarLetterFor("carpeta", P);
+    expect(babelWordPoints("pera", P, board)).toBeGreaterThanOrEqual(babelWordPoints("pera", P, e));
+    expect(babelWordPoints(top.repeat(4), P, board)).toBe(3 * babelWordPoints(top.repeat(4), P, e));
     const s = computeEffects([{ id: "shorties", upgraded: true }]);
-    expect(babelWordPoints("sale", P, s)).toBe(3 * babelWordPoints("sale", P, BASE_EFFECTS));
+    expect(babelWordPoints("sale", P, s)).toBe(2 * babelWordPoints("sale", P, BASE_EFFECTS));
   });
 
   it("Cosecha: coins for long words; Hipoteca and Ladrón set their rules", () => {
@@ -338,7 +382,11 @@ describe("cards of the second batch", () => {
       { id: "mortgage", upgraded: false },
       { id: "thiefPact", upgraded: false },
     ]);
-    expect(p.coinsPerFloor).toBe(10);
+    expect(p.coinsPerFloor).toBe(0);
+    expect(p.mortgageCoins).toBe(10);
+    // Hipoteca: paid on the 4 floors after it was picked, then it's over
+    const m = computeEffects([{ id: "mortgage", upgraded: false, since: 3 }]);
+    expect([3, 4, 5, 6, 7, 8].map((f) => mortgageDue(m, f))).toEqual([0, 10, 10, 10, 10, 0]);
     expect(p.thiefEveryMs).toBe(10000);
     expect(p.scoreMultiplier).toBeCloseTo(2.25);
   });
@@ -376,12 +424,16 @@ describe("cards of the second batch", () => {
     const size = (pick?: string) =>
       computeEffects([{ id: "rightSize", upgraded: false, pick }]).extraLetters;
     expect([size("more"), size("less"), size("none"), size()]).toEqual([1, -1, 0, 0]);
-    // Jugada maestra: the long words ×1,5
+    // Jugada maestra: the long words ×2,5
     const long = computeEffects([{ id: "masterPlay", upgraded: false, pick: "long" }]);
     expect(babelWordPoints("cocinar", P, long)).toBe(
-      Math.round(babelWordPoints("cocinar", P, BASE_EFFECTS) * MASTER_PLAY),
+      Math.round(babelWordPoints("cocinar", P, BASE_EFFECTS) * MASTER_PLAY.long),
     );
     expect(babelWordPoints("cosa", P, long)).toBe(babelWordPoints("cosa", P, BASE_EFFECTS));
+    // LARGAS: only on boards of 7+ letters (floors 1–3 not, unless +1 letter)
+    expect([1, 2, 3].some((f) => canHaveLongWords(f, BASE_EFFECTS))).toBe(false);
+    expect(canHaveLongWords(3, computeEffects([{ id: "rightSize", upgraded: false, pick: "more" }]))).toBe(true);
+    expect(canHaveLongWords(5, BASE_EFFECTS)).toBe(true);
     // Destino: the chosen challenge comes, the other one never
     const fate = computeEffects([{ id: "fate", upgraded: false, pick: "dark>still" }]);
     for (let i = 0; i < 20; i++) {
@@ -461,13 +513,13 @@ describe("new cards", () => {
     expect(echoed.timeBonus).toBe(20);
     const cut = computeEffects([{ id: "againstClock", upgraded: false, power: 0.5 }]);
     expect(cut.timeBonus).toBe(-8);
-    expect(cut.scoreMultiplier).toBeCloseTo(1.5);
+    expect(cut.scoreMultiplier).toBeCloseTo(1.75);
   });
 
   it("an improved pact keeps its multiplier and punishment, and gains a perk", () => {
     const up = computeEffects([{ id: "againstClock", upgraded: true }]);
     expect(up.timeBonus).toBe(-15);
-    expect(up.scoreMultiplier).toBeCloseTo(1.5);
+    expect(up.scoreMultiplier).toBeCloseTo(1.75);
     expect(up.secondsLen5).toBe(1);
     expect(computeEffects([{ id: "againstClock", upgraded: false }]).secondsLen5).toBe(0);
     expect(computeEffects([{ id: "greed", upgraded: true }]).coinMultiplier).toBe(2);
@@ -480,6 +532,20 @@ describe("new cards", () => {
       expect(choice).not.toContain("blind");
     }
     expect(conflictsWith(["blind"]).has("lantern")).toBe(true);
+    // Linterna and Ojo de halcón: two challenges each, only one of the two
+    expect([...conflictsWith(["lantern"])].sort()).toEqual(["blind", "hawkEye", "storm"]);
+    expect([...conflictsWith(["hawkEye"])].sort()).toEqual(["forger", "lantern", "mask"]);
+    const l = computeEffects([{ id: "lantern", upgraded: false }]);
+    expect(l.removeMechanics.sort()).toEqual(["dark", "lightning"]);
+    const h = computeEffects([{ id: "hawkEye", upgraded: false }]);
+    expect(h.removeMechanics.sort()).toEqual(["fake", "hidden"]);
+    // Ojo de halcón from floor 4 · Detector no longer offered
+    const advantages = (floor: number) =>
+      Array.from({ length: 300 }, (_, i) => drawCard("advantage", [], [], () => (i + 0.5) / 300, { floor })?.id);
+    expect(advantages(3)).not.toContain("hawkEye");
+    expect(advantages(4)).toContain("hawkEye");
+    expect(advantages(4)).not.toContain("detector");
+    expect(advantages(4)).toContain("compass");
   });
 
   it("Eco and Tijeras don't show up in the last choice", () => {

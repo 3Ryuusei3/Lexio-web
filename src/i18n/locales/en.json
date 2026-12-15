@@ -673,6 +673,7 @@
       "subtotal": "SUBTOTAL",
       "multiplier": "MULTIPLIER",
       "noErrors": "NO MISTAKES: ×1.1",
+      "pactsPerFloor": "EACH FLOOR WITH THE PACTS YOU HAD WHEN YOU PLAYED IT",
       "total": "SCORE",
       "duration": "TIME",
       "playAgain": "CLIMB AGAIN",
@@ -696,8 +697,8 @@
       },
       "lowAim": {
         "name": "LOW AIM",
-        "desc": "THE GOAL GOES DOWN 5 %",
-        "descUp": "THE GOAL GOES DOWN 8 %"
+        "desc": "THE GOAL GOES DOWN 8 %",
+        "descUp": "THE GOAL GOES DOWN 12 %"
       },
       "goldenVowels": {
         "name": "GOLDEN VOWELS",
@@ -706,8 +707,8 @@
       },
       "inheritance": {
         "name": "INHERITANCE",
-        "desc": "HALF THE TIME LEFT GOES TO THE NEXT FLOOR",
-        "descUp": "3/4 OF THE TIME LEFT GOES TO THE NEXT FLOOR"
+        "desc": "ALL THE TIME LEFT GOES TO THE NEXT FLOOR",
+        "descUp": "ALL THE TIME LEFT GOES TO THE NEXT FLOOR, AND +5 S ON EVERY FLOOR"
       },
       "streak": {
         "name": "STREAK",
@@ -716,23 +717,28 @@
       },
       "hawkEye": {
         "name": "HAWK EYE",
-        "desc": "NEVER A HIDDEN LETTER",
-        "descUp": "NEVER A HIDDEN LETTER NOR MIRRORED LETTERS"
+        "desc": "NEVER A HIDDEN LETTER NOR A FAKE ONE",
+        "descUp": "NEVER A HIDDEN LETTER, A FAKE ONE NOR MIRRORED LETTERS"
       },
       "lantern": {
         "name": "LANTERN",
-        "desc": "NEVER A DARK LETTER",
-        "descUp": "NEVER A DARK LETTER NOR THE BOSS'S BLACKOUTS"
+        "desc": "NEVER A DARK LETTER NOR LIGHTNING",
+        "descUp": "NEVER A DARK LETTER, LIGHTNING NOR THE BOSS'S BLACKOUTS"
       },
       "detector": {
         "name": "DETECTOR",
         "desc": "TRICK LETTERS SHOW SOONER",
         "descUp": "TRICK LETTERS SHOW MUCH SOONER"
       },
+      "compass": {
+        "name": "COMPASS",
+        "desc": "AFTER 8 S WITHOUT A WORD, A LETTER OF A MISSING WORD SHOWS (UP TO 5 A FLOOR)",
+        "descUp": "AFTER 6 S WITHOUT A WORD, A LETTER OF A MISSING WORD SHOWS (UP TO 5 A FLOOR)"
+      },
       "shorties": {
         "name": "SHORTIES",
-        "desc": "4-LETTER WORDS ARE WORTH DOUBLE",
-        "descUp": "4-LETTER WORDS ARE WORTH TRIPLE"
+        "desc": "4-LETTER WORDS ARE WORTH ×1.5",
+        "descUp": "4-LETTER WORDS ARE WORTH DOUBLE"
       },
       "longWords": {
         "name": "LONG ONES",
@@ -801,8 +807,8 @@
       },
       "glass": {
         "name": "GLASS",
-        "desc": "EVERY WRONG WORD TAKES 1.5 S",
-        "descHalf": "EVERY WRONG WORD TAKES 0.75 S",
+        "desc": "EVERY WRONG WORD TAKES 1 S",
+        "descHalf": "EVERY WRONG WORD TAKES 0.5 S",
         "perk": "5 WORDS IN A ROW WITHOUT A MISTAKE GIVE 3 S BACK"
       },
       "longTongue": {
@@ -813,9 +819,9 @@
       },
       "bet": {
         "name": "BET",
-        "desc": "PERFECT FLOOR: ALL ITS POINTS ×2. OTHERWISE ÷1.5",
-        "perk": "A PERFECT FLOOR: ALL ITS POINTS ×3",
-        "descHalf": "PERFECT FLOOR: ALL ITS POINTS ×2. OTHERWISE ÷1.25"
+        "desc": "FIND 85 % OF THE FLOOR'S WORDS: ALL ITS POINTS ×2. OTHERWISE ÷1.5",
+        "perk": "FIND 85 % OF THE FLOOR'S WORDS: ALL ITS POINTS ×3",
+        "descHalf": "FIND 85 % OF THE FLOOR'S WORDS: ALL ITS POINTS ×2. OTHERWISE ÷1.25"
       },
       "forger": {
         "name": "FORGER",
@@ -825,8 +831,8 @@
       },
       "hurry": {
         "name": "HURRY",
-        "desc": "FLOORS LAST 20 % LESS",
-        "descHalf": "FLOORS LAST 10 % LESS",
+        "desc": "EVERY TIME 8 S GO BY WITHOUT A WORD, −3 S",
+        "descHalf": "EVERY TIME 8 S GO BY WITHOUT A WORD, −1.5 S",
         "perk": "PASSING A FLOOR WITH 10 S OR MORE LEFT GIVES +3 COINS"
       },
       "purist": {
@@ -842,13 +848,13 @@
       },
       "interest": {
         "name": "INTEREST",
-        "desc": "EACH FLOOR STARTS WITH +15 % OF YOUR COINS (MAX. 10)",
-        "descUp": "EACH FLOOR STARTS WITH +25 % OF YOUR COINS (MAX. 10)"
+        "desc": "EACH FLOOR STARTS WITH +20 % OF YOUR COINS (MIN. 1, MAX. 10)",
+        "descUp": "EACH FLOOR STARTS WITH +30 % OF YOUR COINS (MIN. 1, MAX. 10)"
       },
       "calm": {
         "name": "OVERTIME",
-        "desc": "IF THE CLOCK REACHES 0 SHORT OF THE GOAL, +10 S (ONCE A FLOOR)",
-        "descUp": "IF THE CLOCK REACHES 0 SHORT OF THE GOAL, +15 S (ONCE A FLOOR)"
+        "desc": "IF THE CLOCK REACHES 0 SHORT OF THE GOAL, +15 S (ONCE A FLOOR)",
+        "descUp": "IF THE CLOCK REACHES 0 SHORT OF THE GOAL, +20 S (ONCE A FLOOR)"
       },
       "echo": {
         "name": "ECHO",
@@ -866,8 +872,8 @@
       },
       "pricey": {
         "name": "PRICEY SHOP",
-        "desc": "EVERYTHING IN THE SHOP COSTS DOUBLE",
-        "descHalf": "EVERYTHING IN THE SHOP COSTS 50 % MORE",
+        "desc": "EVERYTHING IN THE SHOP COSTS 50 % MORE",
+        "descHalf": "EVERYTHING IN THE SHOP COSTS 25 % MORE",
         "perk": "THE FIRST REROLL OF EACH SHOP IS FREE"
       },
       "fatigue": {
@@ -883,8 +889,8 @@
       },
       "finale": {
         "name": "FINALE",
-        "desc": "WORDS IN THE LAST 15 S COUNT TRIPLE",
-        "descUp": "WORDS IN THE LAST 25 S COUNT TRIPLE"
+        "desc": "WORDS IN THE LAST 20 S COUNT TRIPLE",
+        "descUp": "WORDS IN THE LAST 30 S COUNT TRIPLE"
       },
       "harvest": {
         "name": "HARVEST",
@@ -898,8 +904,8 @@
       },
       "scholar": {
         "name": "SCHOLAR",
-        "desc": "THE HARD LETTERS (J, Q, X, Z, K, W, Y, V) ARE WORTH TRIPLE",
-        "descUp": "THE HARD LETTERS (J, Q, X, Z, K, W, Y, V) ARE WORTH ×5"
+        "desc": "THE HARD LETTERS (J, Q, X, Z, K, W, Y, V) ARE WORTH TRIPLE. IF THE BOARD HAS NONE, ITS MOST VALUABLE ONE",
+        "descUp": "THE HARD LETTERS (J, Q, X, Z, K, W, Y, V) ARE WORTH ×5. IF THE BOARD HAS NONE, ITS MOST VALUABLE ONE"
       },
       "brokenClock": {
         "name": "BROKEN CLOCK",
@@ -921,8 +927,8 @@
       },
       "mortgage": {
         "name": "MORTGAGE",
-        "desc": "+25 COINS NOW, BUT −10 WHEN EACH FLOOR STARTS",
-        "descHalf": "+25 COINS NOW, BUT −5 WHEN EACH FLOOR STARTS",
+        "desc": "+25 COINS NOW, BUT −10 WHEN EACH OF THE NEXT 4 FLOORS STARTS",
+        "descHalf": "+25 COINS NOW, BUT −5 WHEN EACH OF THE NEXT 4 FLOORS STARTS",
         "perk": "EVERY COIN YOU PAY WHEN A FLOOR STARTS GIVES +5 POINTS"
       },
       "noLives": {
@@ -964,8 +970,8 @@
       },
       "tailwind": {
         "name": "TAILWIND",
-        "desc": "EVERY FLOOR PASSED ADDS ×0.1 TO THE MULTIPLIER INSTEAD OF ×0.05 (EVENT ONLY)",
-        "descUp": "EVERY FLOOR PASSED ADDS ×0.15 TO THE MULTIPLIER INSTEAD OF ×0.05 (EVENT ONLY)"
+        "desc": "EVERY FLOOR PASSED ADDS ×0.15 TO THE MULTIPLIER INSTEAD OF ×0.1 (EVENT ONLY)",
+        "descUp": "EVERY FLOOR PASSED ADDS ×0.2 TO THE MULTIPLIER INSTEAD OF ×0.1 (EVENT ONLY)"
       },
       "sacrifice": {
         "name": "SACRIFICE",
@@ -1047,23 +1053,23 @@
       },
       "rhyme": {
         "name": "RHYME",
-        "desc": "A WORD ENDING LIKE THE ONE BEFORE (LAST TWO LETTERS) IS WORTH TRIPLE AND GIVES +2 S",
-        "descUp": "A WORD ENDING LIKE THE ONE BEFORE (LAST TWO LETTERS) IS WORTH ×4 AND GIVES +3 S"
+        "desc": "A WORD ENDING LIKE THE ONE BEFORE (LAST TWO LETTERS) IS WORTH TRIPLE AND GIVES +2 S. A DOT MARKS THE ONES THAT WOULD",
+        "descUp": "A WORD ENDING LIKE THE ONE BEFORE (LAST TWO LETTERS) IS WORTH ×4 AND GIVES +3 S. A DOT MARKS THE ONES THAT WOULD"
       },
       "hunter": {
         "name": "HUNTER",
-        "desc": "FINDING THE FLOOR'S LONGEST WORD GIVES +50 POINTS, +10 S AND 3 COINS",
-        "descUp": "FINDING THE FLOOR'S LONGEST WORD GIVES +80 POINTS, +15 S AND 5 COINS"
+        "desc": "THE FLOOR'S LONGEST WORD SHOWS ITS FIRST LETTER. FINDING IT GIVES +50 POINTS, +10 S AND 3 COINS",
+        "descUp": "THE FLOOR'S LONGEST WORD SHOWS ITS FIRST LETTER. FINDING IT GIVES +80 POINTS, +15 S AND 5 COINS"
       },
       "anagram": {
         "name": "ANAGRAMMER",
-        "desc": "A WORD WITH THE SAME LETTERS AS THE ONE BEFORE (STOP → POTS) IS WORTH TRIPLE",
-        "descUp": "A WORD WITH THE SAME LETTERS AS THE ONE BEFORE (STOP → POTS) IS WORTH TRIPLE AND GIVES +5 S"
+        "desc": "A WORD WITH THE SAME LETTERS AS THE ONE BEFORE (STOP → POTS) IS WORTH TRIPLE. A DOT MARKS THE ONES THAT WOULD",
+        "descUp": "A WORD WITH THE SAME LETTERS AS THE ONE BEFORE (STOP → POTS) IS WORTH TRIPLE AND GIVES +5 S. A DOT MARKS THE ONES THAT WOULD"
       },
       "target": {
         "name": "BULLSEYE",
-        "desc": "ON EACH FLOOR A WORD SHINES (ONLY ITS PLACE): FINDING IT GIVES DOUBLE POINTS, +8 S AND 2 COINS",
-        "descUp": "ON EACH FLOOR TWO WORDS SHINE (ONLY THEIR PLACE): EACH GIVES DOUBLE POINTS, +8 S AND 2 COINS"
+        "desc": "ON EACH FLOOR A WORD SHINES AND SHOWS ITS FIRST LETTER: FINDING IT GIVES DOUBLE POINTS, +8 S AND 2 COINS",
+        "descUp": "ON EACH FLOOR TWO WORDS SHINE AND SHOW THEIR FIRST LETTER: EACH GIVES DOUBLE POINTS, +8 S AND 2 COINS"
       },
       "tide": {
         "name": "TIDE",
@@ -1110,7 +1116,7 @@
       },
       "masterPlay": {
         "name": "MASTER PLAY",
-        "desc": "BEFORE EACH FLOOR YOU CHOOSE WHICH WORDS ARE WORTH ×1.5: SHORT (4), MID (5–6) OR LONG (7+)"
+        "desc": "BEFORE EACH FLOOR YOU CHOOSE WHICH WORDS ARE WORTH MORE: SHORT (4) ×1.25, MID (5–6) ×1.5 OR LONG (7+) ×2.5. NEVER THE SAME TWO FLOORS IN A ROW"
       },
       "wordForge": {
         "name": "WORDSMITH",
@@ -1311,6 +1317,10 @@
         "name": "SECOND WIND",
         "desc": "ONCE: IF TIME RUNS OUT WITH 75 % OF THE GOAL, THE FLOOR COUNTS AS PASSED"
       },
+      "push": {
+        "name": "HEAD START",
+        "desc": "ON EVERY FLOOR LEFT YOU START WITH 2 WORDS ALREADY FOUND"
+      },
       "bossWeak": {
         "name": "ACHILLES HEEL",
         "desc": "THE FLOOR 10 BOSS WILL HAVE 20 % LESS LIFE"
@@ -1337,7 +1347,7 @@
       },
       "tailwind": {
         "name": "TAILWIND",
-        "desc": "A CARD: EVERY FLOOR PASSED ADDS ×0.1 TO THE MULTIPLIER INSTEAD OF ×0.05 (THE ONES CLIMBED TOO)"
+        "desc": "A CARD: EVERY FLOOR PASSED ADDS ×0.15 TO THE MULTIPLIER INSTEAD OF ×0.1 (THE ONES CLIMBED TOO)"
       },
       "devilDeal": {
         "name": "DEVIL'S DEAL",
@@ -1489,6 +1499,7 @@
     "bonusFloorDone": "GOLDEN FLOOR DONE!",
     "eventBonusFailed": "THE GOLDEN FLOOR DIDN'T WORK OUT, NO HARM DONE: ON WE GO",
     "eventGrace": "SECOND WIND: ONE FLOOR WILL FORGIVE YOU AT 75 %",
+    "eventPush": "HEAD START: EVERY FLOOR LEFT STARTS WITH 2 WORDS FOUND",
     "eventGraceUsed": "SECOND WIND! THE FLOOR COUNTS AS PASSED",
     "eventBossWeak": "THE BOSS WILL HAVE 20 % LESS LIFE",
     "eventAlchemy": "YOUR COINS ARE POINTS NOW!",
@@ -1621,6 +1632,7 @@
       "making": "MAKING THE BOARDS…",
       "notNow": "NOT ON THIS FLOOR",
       "forgeHint": "THAT LETTER WILL REPEAT ON THE BOARD",
+      "masterHint": "YOU CAN'T REPEAT {{last}} FROM THE FLOOR BEFORE",
       "oracle": "ORACLE: CHOOSE THE BOSS",
       "screen": "STRATEGY · FLOOR {{floor}}",
       "done": "READY",

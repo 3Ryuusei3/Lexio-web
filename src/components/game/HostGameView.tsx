@@ -231,7 +231,12 @@ export default function HostGameView({
 }: HostGameViewProps) {
   const { t } = useTranslation();
   // Every round: one board letter already placed in four words
-  const hints = useGiftHints(shuffledWordObject, words, arcadeRound?.hints ?? babel?.hints);
+  const hints = useGiftHints(
+    shuffledWordObject,
+    words,
+    arcadeRound?.hints ?? babel?.hints,
+    gameMechanics.hidden,
+  );
   const wordInputRef = useRef<WordInputHandle>(null);
   const isMobile = useMobileUserAgent();
   // Mobile layout: "back" goes next to the level box (top row); desktop:

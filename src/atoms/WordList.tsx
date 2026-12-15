@@ -190,6 +190,8 @@ export default function WordList({
           } ${wordObj.stolen ? "word--stolen" : ""} ${wordObj.golden ? "word--golden" : ""} ${
             wordObj.warned ? "word--warn" : ""
           } ${wordObj.cold ? "word--cold" : ""} ${
+            wordObj.cue && !wordObj.guessed && !inFog(index) ? "word--cue" : ""
+          } ${
             // Lupa / Pista: shown even in the fog (it hides the lengths)
             !wordObj.guessed &&
             (revealedWords?.includes(wordObj.word) || peekCount(wordObj.word) > 0)
@@ -222,6 +224,8 @@ export default function WordList({
             <span className="word__lexio-tag">×{fmtMultiplier(lexioWords[wordObj.word], i18n.language)}</span>
           )}
           <span className="wordLetters">
+            {/* Rima / Anagramista: it would pay now (just left of its tiles) */}
+            {wordObj.cue && !wordObj.guessed && !inFog(index) && <span className="word__cue" />}
             {wordObj.word.split("").map((letter, letterIndex) => (
               <span
                 key={`${index}-${wordObj.word}-${letter}-${letterIndex}`}

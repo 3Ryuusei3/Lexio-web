@@ -11,7 +11,13 @@ import { getLanguageConstants } from "../../constant";
 import { pickBoard } from "../../utils/pickBoard";
 import { CARD_BY_ID, computeEffects, floorEffects, type OwnedCard } from "../../modes/babel/cards";
 import { floorBoard } from "../../modes/babel/floors";
-import { chooseBoss, setPlan, setPlanDone, setPlanMaps } from "../../modes/babel/controller";
+import {
+  chooseBoss,
+  masterPlayOptions,
+  setPlan,
+  setPlanDone,
+  setPlanMaps,
+} from "../../modes/babel/controller";
 import { sendBabelAction } from "../../modes/babel/room";
 import useMobileLayout from "../../hooks/useMobileLayout";
 import type { BossId } from "../../modes/babel/bosses";
@@ -62,11 +68,18 @@ export default function BabelPlanPanel({
     else setPlan(cardId, pick);
   };
 
+  // Jugada maestra: not the group of the floor before, LARGAS only on a
+  // board that can have them
+  const masterOk = cards.some((c) => c.id === "masterPlay") ? masterPlayOptions() : [];
   const row = (c: OwnedCard) => {
     const chosen = c.pick?.split(">")[0];
     const fixed = FIXED[c.id];
-    const opts: { key: string; label: React.ReactNode; className?: string }[] = fixed
-      ? fixed.map((k) => ({ key: k, label: t(`babel.plan.${k}`) }))
+    const opts: { key: string; label: React.ReactNode; className?: string; off?: boolean }[] = fixed
+      ? fixed.map((k) => ({
+          key: k,
+          label: t(`babel.plan.${k}`),
+          off: c.id === "masterPlay" && !masterOk.includes(k),
+        }))
       : c.id === "fate"
         ? (plan?.fate ?? []).map((m) => ({ key: m, label: t(`mechanicInfo.${m}.name`) }))
         : c.id === "wordForge"
@@ -101,9 +114,9 @@ export default function BabelPlanPanel({
               <button
                 key={o.key}
                 type="button"
-                className={`babel-plan__option ${o.className ?? ""} ${chosen === o.key ? "is-chosen" : ""}`}
+                className={`babel-plan__option ${o.className ?? ""} ${chosen === o.key ? "is-chosen" : ""} ${o.off ? "is-off" : ""}`}
                 style={{ "--i": i } as React.CSSProperties}
-                disabled={!mine}
+                disabled={!mine || o.off}
                 aria-pressed={chosen === o.key}
                 onClick={() => choose(c.id, o.key)}
               >
@@ -114,6 +127,11 @@ export default function BabelPlanPanel({
         )}
         {c.id === "wordForge" && !empty && (
           <small className="babel-plan__hint">{t("babel.plan.forgeHint")}</small>
+        )}
+        {c.id === "masterPlay" && c.last && (
+          <small className="babel-plan__hint">
+            {t("babel.plan.masterHint", { last: t(`babel.plan.${c.last}`) })}
+          </small>
         )}
       </li>
     );

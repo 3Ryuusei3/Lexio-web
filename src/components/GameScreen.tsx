@@ -17,7 +17,7 @@ import useBabelStore from "../store/useBabelStore";
 import BabelFxLayer from "../atoms/BabelFxLayer";
 import { dbDifficulty, useActiveMode, useLevelConfig } from "../modes";
 import useBabelFloor, { addSeconds as addBabelSeconds } from "../modes/babel/useBabelFloor";
-import { babelWordPoints, computeEffects } from "../modes/babel/cards";
+import { babelWordPoints, computeEffects, withBoard } from "../modes/babel/cards";
 import { finishRun, pushFx } from "../modes/babel/controller";
 import { BOSS_FLOOR } from "../modes/babel/floors";
 import { resetClimbConfirm, tryClimb } from "../modes/babel/climbConfirm";
@@ -246,6 +246,26 @@ export default function GameScreen() {
   // Ladrón: the word about to go trembles · Mano fría: its words, frosted
   const thiefWarn = useBabelStore((st) => st.thiefWarn);
   const coldWords = useBabelStore((st) => st.coldWords);
+  // Rima / Anagramista: the words still to find that would pay now
+  const lastWord = useBabelStore((st) => st.lastWord ?? null);
+  const babelCards = useBabelStore((st) => st.cards);
+  const cueWords = useMemo(() => {
+    if (!isBabel || !lastWord) return null;
+    const e = computeEffects(babelCards);
+    if (e.rhymeMultiplier <= 1 && e.anagramMultiplier <= 1) return null;
+    const sorted = [...lastWord].sort().join("");
+    const out = new Set<string>();
+    for (const w of typedWords) {
+      if (w.guessed || w.word === lastWord) continue;
+      const rhymes = e.rhymeMultiplier > 1 && lastWord.length >= 2 && w.word.slice(-2) === lastWord.slice(-2);
+      const anagram =
+        e.anagramMultiplier > 1 &&
+        w.word.length === lastWord.length &&
+        [...w.word].sort().join("") === sorted;
+      if (rhymes || anagram) out.add(w.word);
+    }
+    return out.size ? out : null;
+  }, [isBabel, lastWord, babelCards, typedWords]);
   const words = useMemo(
     () =>
       isBabel &&
@@ -253,6 +273,7 @@ export default function GameScreen() {
         goldenWord ||
         targetWords?.length ||
         thiefWarn ||
+        cueWords ||
         coldWords.length > 0)
         ? typedWords.map((w) =>
             stolenWords.includes(w.word)
@@ -264,10 +285,11 @@ export default function GameScreen() {
                     : {}),
                   ...(w.word === thiefWarn && w.guessed ? { warned: true } : {}),
                   ...(coldWords.includes(w.word) && w.guessed ? { cold: true } : {}),
+                  ...(cueWords?.has(w.word) && !w.guessed ? { cue: true } : {}),
                 },
           )
         : typedWords,
-    [isBabel, stolenWords, goldenWord, targetWords, thiefWarn, coldWords, typedWords],
+    [isBabel, stolenWords, goldenWord, targetWords, thiefWarn, coldWords, cueWords, typedWords],
   );
   const correctWords = useMemo(
     () =>
@@ -386,16 +408,15 @@ export default function GameScreen() {
   const correctWordsPoints = useCallback(() => shownPoints, [shownPoints]);
 
   // Points of each word (its row shows them): BABEL with the cards
-  const babelCards = useBabelStore((st) => st.cards);
   const wordPoints = useMemo(() => {
     const POINTS_PER_LETTER = getLanguageConstants(playLanguage)
       .POINTS_PER_LETTER as Record<string, number>;
-    const effects = computeEffects(babelCards);
+    const effects = withBoard(computeEffects(babelCards), randomWord ?? "", POINTS_PER_LETTER);
     return (w: string) =>
       isBabel
         ? babelWordPoints(w, POINTS_PER_LETTER, effects)
         : w.split("").reduce((sum, l) => sum + (POINTS_PER_LETTER[l] ?? 0), 0);
-  }, [isBabel, babelCards, playLanguage]);
+  }, [isBabel, babelCards, playLanguage, randomWord]);
   const babelStormSeconds = useMemo(
     () => (isBabel ? computeEffects(babelCards).lightningSeconds : 0),
     [isBabel, babelCards],
@@ -444,7 +465,8 @@ export default function GameScreen() {
       })
       .map((w) => w.word);
   }, [isBabel, babel.fogColumns, words]);
-  const babelHints = useIdleHints({
+  const babelFx = useMemo(() => computeEffects(babelCards), [babelCards]);
+  const idleHints = useIdleHints({
     // (not while the whole list is in the fog: they couldn't be seen)
     enabled: isBabel && !babel.hideWordLengths,
     over: doneAt !== null || percentage === 0 || !!babel.ending,
@@ -452,7 +474,39 @@ export default function GameScreen() {
     correctWords,
     secretLetters: arcadeSecretLetters,
     blockedWords: babelFoggedWords,
+    // Brújula: sooner, and more a floor
+    everyMs: babelFx.idleHintMs || undefined,
+    maxHints: babelFx.idleHintMax || undefined,
   });
+  // Cazador: the longest word shows its first letter · Diana: its shining
+  // words too (never a secret letter: the first one that isn't)
+  const pushedNow = useBabelStore((st) => st.pushedWords ?? null);
+  const cardHints = useMemo(() => {
+    if (!isBabel) return [];
+    const picked: string[] = [];
+    // (Cazador: a longest word still to find, the first in alphabetical
+    // order, so every screen of a room shows the same; none once one is
+    // found: its reward is gone)
+    if (babelFx.hunterSeconds) {
+      const longest = possibleWords.reduce((m, w) => Math.max(m, w.length), 0);
+      const open = words.filter((w) => w.word.length === longest);
+      // (Empujón's words don't count: they don't take Cazador's reward)
+      const word = open.some((w) => w.guessed && !pushedNow?.includes(w.word))
+        ? undefined
+        : open.map((w) => w.word).sort()[0];
+      if (word) picked.push(word);
+    }
+    for (const w of targetWords ?? []) if (!picked.includes(w)) picked.push(w);
+    const secret = new Set(arcadeSecretLetters.toLowerCase());
+    return picked.flatMap((word) => {
+      const index = [...word].findIndex((l) => !secret.has(l));
+      return index < 0 ? [] : [{ word, index }];
+    });
+  }, [isBabel, babelFx.hunterSeconds, possibleWords, words, targetWords, arcadeSecretLetters, pushedNow]);
+  const babelHints = useMemo(
+    () => (cardHints.length ? [...cardHints, ...idleHints] : idleHints),
+    [cardHints, idleHints],
+  );
   const babelView = useMemo(() => ({ ...babel, hints: babelHints }), [babel, babelHints]);
   const arcadeRound = useArcadeRound({
     enabled: isArcade && !isPlayer,
@@ -1140,6 +1194,19 @@ export default function GameScreen() {
     const step = 10 - second; // 0 at 10 s … 6 at 4 s
     sfx("tickSoft", { volume: 0.3 + step * 0.1, rate: 0.85 + step * 0.035 });
   }, [timeLeft, percentage, players, role]);
+
+  // BABEL, Empujón (event): the floor's words found from the start (the
+  // host draws them; every screen of a room marks the same)
+  const boardKey = useMemo(() => typedWords.map((w) => w.word).join(","), [typedWords]);
+  useEffect(() => {
+    if (!isBabel || !pushedNow?.length) return;
+    const guessed = new Set(wordsRef.current.filter((w) => w.guessed).map((w) => w.word));
+    for (const w of pushedNow) {
+      if (!guessed.has(w) && wordsRef.current.some((x) => x.word === w)) markWordGuessed(w);
+    }
+    // (markWordGuessed changes on every render: only new words matter)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isBabel, pushedNow, boardKey]);
 
   // Palabras acertadas de la ronda (vienen del servidor vía roomRealtime)
   const roundCorrectWords = useRoomRealtimeStore(selectCurrentRoundWords);

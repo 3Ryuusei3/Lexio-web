@@ -8,6 +8,10 @@ import type { MechanicKey } from "../types";
 
 /** strategy (ESTRATEGIA): neither help nor punishment, a different floor
  *  (Letra extra, Letra robada); no multiplier, never improved */
+/** Hipoteca: the floors it is paid on (10 coins each), then it's over */
+export const MORTGAGE_FLOORS = 4;
+/** Apuesta: won with this share of the floor's words found */
+export const BET_WORDS_SHARE = 0.85;
 /** Apuesta lost: the floor ÷1,5 (Tijeras: ÷1,25), as the share taken away */
 export const BET_LOSS = 1 - 1 / 1.5;
 export const BET_LOSS_HALF = 1 - 1 / 1.25;
@@ -82,8 +86,17 @@ export interface BabelEffects {
   thiefEveryMs: number;
   /** Letters shuffle by themselves every N ms (Remolino) */
   shuffleEveryMs: number;
-  /** Coins lost when each floor starts (Hipoteca) */
+  /** Coins lost when each floor starts (old elite bonus: negative) */
   coinsPerFloor: number;
+  /** Hipoteca: coins paid when each of the MORTGAGE_FLOORS floors after
+   *  it was picked starts (then the debt is paid)… */
+  mortgageCoins: number;
+  /** …the floor it was picked after */
+  mortgageSince: number;
+  /** Prisa: every this-many ms without a word… */
+  hurryIdleMs: number;
+  /** …these seconds go */
+  hurrySeconds: number;
   /** Extra lives don't work (Sin red) */
   noLives: boolean;
   /** No boss blackouts (Linterna mejorada) */
@@ -106,6 +119,14 @@ export interface BabelEffects {
   longerWordMultiplier: number;
   /** The hard letters (J, Ñ, Q, X, Z, K, W, Y, V) × this (Erudito) */
   hardLetterMultiplier: number;
+  /** Brújula: a hint letter after this many ms without a word (0: the
+   *  usual, IDLE_HINT_MS)… */
+  idleHintMs: number;
+  /** …up to this many a floor (0: the usual, IDLE_MAX_HINTS) */
+  idleHintMax: number;
+  /** Erudito on a board without hard letters: its most valuable letter
+   *  counts as one (set by withBoard, never by a card) */
+  scholarLetter: string;
   /** Prórroga: seconds when the clock reaches 0 short of the goal (once a floor) */
   secondWindSeconds: number;
   /** Seconds per word of 5+ letters (Contrarreloj mejorado) */
@@ -256,6 +277,10 @@ export const BASE_EFFECTS: BabelEffects = {
   thiefEveryMs: 0,
   shuffleEveryMs: 0,
   coinsPerFloor: 0,
+  mortgageCoins: 0,
+  mortgageSince: 0,
+  hurryIdleMs: 0,
+  hurrySeconds: 0,
   noLives: false,
   noBlackout: false,
   climbPointsFactor: 1,
@@ -267,6 +292,9 @@ export const BASE_EFFECTS: BabelEffects = {
   climbMultiplierBonus: 0,
   longerWordMultiplier: 1,
   hardLetterMultiplier: 1,
+  scholarLetter: "",
+  idleHintMs: 0,
+  idleHintMax: 0,
   secondWindSeconds: 0,
   secondsLen5: 0,
   revealRandomWord: false,
@@ -340,6 +368,8 @@ export interface CardDefinition {
   scalable?: boolean;
   /** Only offered / sold after floors up to this one (Cansancio: 3) */
   untilFloor?: number;
+  /** Only offered after this floor or later (Ojo de halcón: 4) */
+  minFloor?: number;
   /** Only an event gives it (never offered nor sold) */
   eventOnly?: boolean;
   /** An elite floor's bonus: given at random, stacks (k = how many), shown
@@ -420,8 +450,13 @@ export const RELIC_THORNS_GOAL = 5;
 /** Reloj de bronce: freezes */
 export const RELIC_CLOCK = 2;
 
-/** Jugada maestra: the words of the length group chosen × this */
-export const MASTER_PLAY = 1.5;
+/** Jugada maestra: the words of the length group chosen × this (short
+ *  words are most of a board's points, long ones the fewest) */
+export const MASTER_PLAY: Record<"short" | "mid" | "long", number> = {
+  short: 1.25,
+  mid: 1.5,
+  long: 2.5,
+};
 /** Strategy cards whose choice is made again before every floor (from
  *  options drawn for it): Destino, Forjador, Cartógrafo */
 export const PLAN_PER_FLOOR = ["fate", "wordForge", "mapMaker"];
@@ -434,6 +469,9 @@ export const PACT_UPGRADE = 0;
 /** Cards that cancel each other: one is never offered if you have the other */
 export const CONFLICTS: [string, string][] = [
   ["lantern", "blind"],
+  ["lantern", "storm"],
+  ["lantern", "hawkEye"],
+  ["hawkEye", "forger"],
   ["shorties", "longTongue"],
   ["extraLetter", "stolen"],
   ["hawkEye", "mask"],
@@ -475,7 +513,7 @@ export const CARDS: CardDefinition[] = [
     scalable: true,
     apply: (e, up, k) => ({
       ...e,
-      objectiveDelta: e.objectiveDelta - (up ? 8 : 5) * k,
+      objectiveDelta: e.objectiveDelta - (up ? 12 : 8) * k,
     }),
   },
   {
@@ -494,7 +532,9 @@ export const CARDS: CardDefinition[] = [
     scalable: true,
     apply: (e, up, k) => ({
       ...e,
-      carryOverShare: Math.min(1, (up ? 0.75 : 0.5) * k),
+      // (all the time left: the improved card adds +5 s a floor)
+      carryOverShare: Math.min(1, k),
+      timeBonus: e.timeBonus + (up ? 5 : 0),
     }),
   },
   {
@@ -510,21 +550,23 @@ export const CARDS: CardDefinition[] = [
     kind: "advantage",
     rarity: "common",
     upgradable: true,
-    apply: (e, up) => ({
-      ...e,
-      removeMechanics: up
-        ? add(add(e.removeMechanics, "hidden"), "mirrored")
-        : add(e.removeMechanics, "hidden"),
-    }),
+    // Never a hidden letter nor a fake one (mejorado: nor mirrored
+    // letters); their challenges come from floor 5
+    minFloor: 4,
+    apply: (e, up) => {
+      const both = add(add(e.removeMechanics, "hidden"), "fake");
+      return { ...e, removeMechanics: up ? add(both, "mirrored") : both };
+    },
   },
   {
     id: "lantern",
     kind: "advantage",
     rarity: "common",
     upgradable: true,
+    // Never a dark letter nor lightning (mejorada: no boss blackouts)
     apply: (e, up) => ({
       ...e,
-      removeMechanics: add(e.removeMechanics, "dark"),
+      removeMechanics: add(add(e.removeMechanics, "dark"), "lightning"),
       noBlackout: e.noBlackout || up,
     }),
   },
@@ -532,6 +574,8 @@ export const CARDS: CardDefinition[] = [
     id: "detector",
     kind: "advantage",
     rarity: "common",
+    // (no longer offered: old runs keep it)
+    eventOnly: true,
     upgradable: true,
     scalable: true,
     apply: (e, up, k) => ({
@@ -545,7 +589,8 @@ export const CARDS: CardDefinition[] = [
     rarity: "common",
     upgradable: true,
     scalable: true,
-    apply: (e, up, k) => ({ ...e, shortWordMultiplier: 1 + (up ? 2 : 1) * k }),
+    // 4-letter words ×1,5 (mejorada ×2)
+    apply: (e, up, k) => ({ ...e, shortWordMultiplier: 1 + (up ? 1 : 0.5) * k }),
   },
   {
     id: "longWords",
@@ -609,7 +654,8 @@ export const CARDS: CardDefinition[] = [
     rarity: "rare",
     upgradable: true,
     scalable: true,
-    apply: (e, up, k) => ({ ...e, interestPct: (up ? 25 : 15) * k }),
+    // 20 % of your coins (at least 1), mejorado 30 %
+    apply: (e, up, k) => ({ ...e, interestPct: (up ? 30 : 20) * k }),
   },
   {
     id: "calm",
@@ -617,9 +663,9 @@ export const CARDS: CardDefinition[] = [
     rarity: "common",
     upgradable: true,
     scalable: true,
-    // Prórroga: the clock reaches 0 short of the goal → +10 s, once a floor
-    // (mejorada +15 s)
-    apply: (e, up, k) => ({ ...e, secondWindSeconds: (up ? 15 : 10) * k }),
+    // Prórroga: the clock reaches 0 short of the goal → +15 s, once a floor
+    // (mejorada +20 s)
+    apply: (e, up, k) => ({ ...e, secondWindSeconds: (up ? 20 : 15) * k }),
   },
   {
     id: "combo",
@@ -633,10 +679,10 @@ export const CARDS: CardDefinition[] = [
     kind: "advantage",
     rarity: "rare",
     upgradable: true,
-    // The words of the last 15 s count triple (mejorada: the last 25 s)
+    // The words of the last 20 s count triple (mejorada: the last 30 s)
     apply: (e, up) => ({
       ...e,
-      finaleMs: Math.max(e.finaleMs, up ? 25000 : 15000),
+      finaleMs: Math.max(e.finaleMs, up ? 30000 : 20000),
     }),
   },
   {
@@ -798,6 +844,19 @@ export const CARDS: CardDefinition[] = [
     }),
   },
   {
+    id: "compass",
+    kind: "advantage",
+    rarity: "common",
+    upgradable: true,
+    // Brújula: the hint letter comes after 8 s without a word (mejorada
+    // 6 s), up to 5 a floor
+    apply: (e, up) => ({
+      ...e,
+      idleHintMs: Math.min(e.idleHintMs || Infinity, up ? 6000 : 8000),
+      idleHintMax: Math.max(e.idleHintMax, 5),
+    }),
+  },
+  {
     id: "tide",
     kind: "advantage",
     rarity: "rare",
@@ -813,8 +872,8 @@ export const CARDS: CardDefinition[] = [
   },
   // Only from the event
   {
-    // Viento a favor: every floor passed adds ×0,1 instead of ×0,05
-    // (mejorado ×0,15)
+    // Viento a favor: every floor passed adds ×0,05 more (×0,15 instead of
+    // ×0,1; mejorado ×0,2)
     id: "tailwind",
     kind: "advantage",
     rarity: "rare",
@@ -862,7 +921,8 @@ export const CARDS: CardDefinition[] = [
     },
   },
   {
-    // Jugada maestra: before each floor, short / mid / long words ×1,5
+    // Jugada maestra: before each floor, short ×1,25 / mid ×1,5 / long
+    // ×2,5 (never the group of the floor before)
     id: "masterPlay",
     kind: "strategy",
     rarity: "rare",
@@ -1002,8 +1062,8 @@ export const CARDS: CardDefinition[] = [
     id: "againstClock",
     kind: "pact",
     rarity: "common",
-    // (−15 s is about −20 % of a floor, like Prisa)
-    multiplier: 1.5,
+    // (−15 s is about −20 % of a floor)
+    multiplier: 1.75,
     scalable: true,
     // Mejorado: every word of 5+ letters gives 1 s back
     apply: (e, up, k) => ({
@@ -1089,11 +1149,11 @@ export const CARDS: CardDefinition[] = [
     // (each mistake costs seconds: typing fast hurts, so it pays a lot)
     multiplier: 2,
     scalable: true,
-    // 1,5 s a mistake (Tijeras 0,75 s) · mejorado: 5 words in a row
+    // 1 s a mistake (Tijeras 0,5 s) · mejorado: 5 words in a row
     // without a mistake give 3 s back
     apply: (e, up, k) => ({
       ...e,
-      wrongWordPenalty: e.wrongWordPenalty + Math.round(150 * k) / 100,
+      wrongWordPenalty: e.wrongWordPenalty + Math.round(100 * k) / 100,
       cleanStreakSeconds: e.cleanStreakSeconds + (up ? 3 : 0),
     }),
   },
@@ -1120,8 +1180,8 @@ export const CARDS: CardDefinition[] = [
     rarity: "rare",
     multiplier: 1,
     scalable: true,
-    // The whole floor ×2 if perfect, ÷1,5 if not · Mejorado: a perfect
-    // floor ×3 · Tijeras: ÷1,25 instead of ÷1,5
+    // The whole floor ×2 with 85 % of its words found, ÷1,5 if not ·
+    // Mejorado: ×3 · Tijeras: ÷1,25 instead of ÷1,5
     apply: (e, up, k) => ({
       ...e,
       perfectBet: true,
@@ -1149,10 +1209,12 @@ export const CARDS: CardDefinition[] = [
     rarity: "rare",
     multiplier: 1.5,
     scalable: true,
-    // Mejorado: a floor passed with 10 s or more left gives +3 coins
+    // Every 8 s without a word, −3 s (Tijeras −1,5 s) · mejorado: a floor
+    // passed with 10 s or more left gives +3 coins
     apply: (e, up, k) => ({
       ...e,
-      timeFactor: e.timeFactor * (1 - 0.2 * k),
+      hurryIdleMs: 8000,
+      hurrySeconds: e.hurrySeconds + Math.round(3 * k * 10) / 10,
       fastFinishCoins: e.fastFinishCoins + (up ? 3 : 0),
     }),
   },
@@ -1216,10 +1278,11 @@ export const CARDS: CardDefinition[] = [
     multiplier: 1.5,
     coinsOnPick: 25,
     scalable: true,
-    // Mejorado: each coin paid when a floor starts gives 5 points
+    // −10 coins on each of the 4 floors after it (then it's paid) ·
+    // mejorado: each coin paid when a floor starts gives 5 points
     apply: (e, up, k) => ({
       ...e,
-      coinsPerFloor: e.coinsPerFloor + Math.round(10 * k),
+      mortgageCoins: e.mortgageCoins + Math.round(10 * k),
       mortgagePoints: e.mortgagePoints + (up ? 5 : 0),
     }),
   },
@@ -1247,7 +1310,8 @@ export const CARDS: CardDefinition[] = [
     // Mejorado: the first reroll of each shop is free
     apply: (e, up, k) => ({
       ...e,
-      shopPriceFactor: e.shopPriceFactor * (1 + k),
+      // (prices ×1,5; Tijeras ×1,25)
+      shopPriceFactor: e.shopPriceFactor * (1 + 0.5 * k),
       freeReroll: e.freeReroll || up,
     }),
   },
@@ -1388,6 +1452,8 @@ export interface OwnedCard {
   spent?: number;
   /** A strategy card: what was chosen for the next floor */
   pick?: string;
+  /** Jugada maestra: the group of the floor before (it can't repeat) */
+  last?: string;
 }
 
 /** Cards that act once and stay in your hand as a reminder */
@@ -1446,6 +1512,7 @@ export const computeEffects = (owned: OwnedCard[]): BabelEffects =>
     // (k: Eco / Tijeras' power, or how many of a relic)
     const next = card.apply(e, o.upgraded, o.power ?? o.count ?? 1, o.pick);
     if (o.id === "fatigue" && !e.fatigueSince) next.fatigueSince = o.since ?? 0;
+    if (o.id === "mortgage" && !e.mortgageSince) next.mortgageSince = o.since ?? 0;
     // Pacts add up (×1,3 and ×1,4 → ×1,7), they don't multiply each other
     return card.kind === "pact"
       ? {
@@ -1481,6 +1548,7 @@ export const drawCard = (
       !c.eventOnly &&
       (!opts.rareOnly || c.rarity !== "common") &&
       (opts.floor === undefined || c.untilFloor === undefined || opts.floor <= c.untilFloor) &&
+      (opts.floor === undefined || c.minFloor === undefined || opts.floor >= c.minFloor) &&
       !ownedIds.has(c.id) &&
       !exclude.includes(c.id) &&
       !clash.has(c.id) &&
@@ -1563,6 +1631,31 @@ export const drawChoice = (
 /** Erudito: the letters worth ×3 */
 export const HARD_LETTERS = "jñqxzkwyv";
 
+/** Erudito on a board without hard letters: its letter worth the most
+ *  points (a tie: the first in alphabetical order, so every screen of a
+ *  room gets the same one; "" if the board has hard letters) */
+export const scholarLetterFor = (
+  board: string,
+  pointsPerLetter: Record<string, number>,
+): string => {
+  const letters = [...new Set(board.toLowerCase().split(""))];
+  if (letters.length === 0 || letters.some((l) => HARD_LETTERS.includes(l))) return "";
+  return letters.sort(
+    (a, b) => (pointsPerLetter[b] ?? 0) - (pointsPerLetter[a] ?? 0) || (a < b ? -1 : a > b ? 1 : 0),
+  )[0];
+};
+
+/** The effects on this board: Erudito's letter when it has no hard ones */
+export const withBoard = (
+  e: BabelEffects,
+  board: string,
+  pointsPerLetter: Record<string, number>,
+): BabelEffects => {
+  if (e.hardLetterMultiplier <= 1) return e;
+  const scholarLetter = scholarLetterFor(board, pointsPerLetter);
+  return scholarLetter === e.scholarLetter ? e : { ...e, scholarLetter };
+};
+
 /** Points of a found word with the cards' multipliers */
 export const babelWordPoints = (
   word: string,
@@ -1578,13 +1671,13 @@ export const babelWordPoints = (
         s +
         (pointsPerLetter[l] ?? 0) *
           (VOWELS.includes(l) ? e.vowelMultiplier : 1) *
-          (HARD_LETTERS.includes(l) ? e.hardLetterMultiplier : 1),
+          (HARD_LETTERS.includes(l) || l === e.scholarLetter ? e.hardLetterMultiplier : 1),
       0,
     );
   const byLength =
     (word.length === 4 ? e.shortWordMultiplier : word.length >= 6 ? e.longWordMultiplier : 1) *
     (word.length >= 7 ? e.longerWordMultiplier : 1) *
-    (e.lengthPick && lengthGroup(word.length) === e.lengthPick ? MASTER_PLAY : 1);
+    (e.lengthPick && lengthGroup(word.length) === e.lengthPick ? MASTER_PLAY[e.lengthPick] : 1);
   // (×1,5 and ½ can leave halves: whole points)
   return Math.round(letters * byLength);
 };

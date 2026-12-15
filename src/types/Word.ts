@@ -10,6 +10,9 @@ interface Word {
   warned?: boolean;
   /** BABEL, Mano fría: found while it lasted (it scored nothing) */
   cold?: boolean;
+  /** BABEL, Rima / Anagramista: not found yet, and it would pay now (it
+   *  ends like / has the letters of the word found last) */
+  cue?: boolean;
 }
 
 export default Word;
