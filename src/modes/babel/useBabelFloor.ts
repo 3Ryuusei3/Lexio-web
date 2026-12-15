@@ -93,7 +93,8 @@ const TILES_EXPLAINED = 2;
  *  1 board has) */
 export const LEXIO_BAR_START = 0.6;
 /** Tesorero: at most this many points a word (hoarding pays, up to a point) */
-export const TREASURER_MAX = 4;
+/** Tesorero: no cap since December 2026 (it was +4) */
+export const TREASURER_MAX = Infinity;
 export const LEXIO_BAR_PER_FLOOR = 0.02;
 export const babelLexioBar = (floor: number) =>
   LEXIO_BAR_START + LEXIO_BAR_PER_FLOOR * Math.max(0, floor - 1);

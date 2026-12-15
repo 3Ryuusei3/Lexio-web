@@ -648,7 +648,9 @@ describe("new cards", () => {
     expect(fxOf("treasurer").coinPointsBonus).toBe(10);
     expect(fxOf("secondLife", true).phoenixMultiplier).toBe(1.25);
     expect(fxOf("scholar", true).vowelMultiplier).toBe(2);
-    expect(fxOf("compass", true).idleHintSteady).toBe(true);
+    // (Brújula mejorada: 4 s without a word; finding one starts the wait again)
+    expect(fxOf("compass", true).idleHintMs).toBe(4000);
+    expect(fxOf("compass", true).idleHintSteady).toBe(false);
     expect(fxOf("whirlPact").shuffleEveryMs).toBe(5000);
     expect(fxOf("relicBuried").coinValueFactor).toBe(2);
     // (Estático and Cortitas stay)

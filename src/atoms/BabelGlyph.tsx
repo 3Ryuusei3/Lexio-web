@@ -754,14 +754,16 @@ SHAPES.treasurer = (
 );
 // Mecenas: a coin paying for a letter tile
 SHAPES.patron = (
+  // Soborno (Mecenas before): an envelope slid across, a coin peeking out
   <>
     <path
       {...fill}
       fillRule="evenodd"
-      d="M7 2a5 5 0 1 1 0 10A5 5 0 0 1 7 2zm0 3.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6z"
+      d="M3.5 8.5h17a1.5 1.5 0 0 1 1.5 1.5v9.5a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 19.5V10a1.5 1.5 0 0 1 1.5-1.5zM4.6 11l7.4 5 7.4-5"
     />
-    <rect {...st(2.6)} x="9.5" y="9.5" width="12" height="12" rx="2.6" />
-    <path {...st(2.4)} d="M12.8 18.6l2.7-6 2.7 6M13.8 16.5h3.4" />
+    <path fill="none" stroke="var(--glyph-cut, #fff6e5)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" d="M4.6 11l7.4 5 7.4-5" />
+    <circle {...fill} cx="16.5" cy="5" r="3.6" />
+    <path fill="none" stroke="var(--glyph-cut, #fff6e5)" strokeWidth="1.6" strokeLinecap="round" d="M16.5 3.3v3.4" />
   </>
 );
 // Caja fuerte: a safe, its dial and handle, on its feet

@@ -675,6 +675,10 @@ export const finisherStep = (id: string, upgraded: boolean) =>
 export const dominoes = (before: string, word: string) =>
   before.length > 0 && word.length > 0 && before[before.length - 1] === word[0];
 
+/** "No cap" for the cards that had one (Combo, Brújula, Soborno): a plain
+ *  number, so it survives a room's JSON */
+export const NO_CAP = 999;
+
 /** Crescendo: the most a word can add (+100 %), and the seconds without a
  *  word that start it again */
 export const CRESCENDO_MAX = 1;
@@ -1062,7 +1066,9 @@ export const CARDS: CardDefinition[] = [
     rarity: "rare",
     upgradable: true,
     // Each word in a row +3 points more, up to +24 (mejorada +36)
-    apply: (e, up) => ({ ...e, comboCap: Math.max(e.comboCap, up ? 36 : 24), comboStep: 3 }),
+    // (no cap since December 2026: NO_CAP stands for it, so Combo keeps
+    // its old shape; mejorado +5 a word)
+    apply: (e, up) => ({ ...e, comboCap: NO_CAP, comboStep: Math.max(e.comboStep, up ? 5 : 3) }),
   },
   {
     id: "finale",
@@ -1281,9 +1287,9 @@ export const CARDS: CardDefinition[] = [
     apply: (e, up) => ({
       ...e,
       idleHintMs: Math.min(e.idleHintMs || Infinity, up ? 4000 : 5000),
-      idleHintMax: Math.max(e.idleHintMax, 5),
-      // (mejorada: every 4 s, words found or not)
-      idleHintSteady: e.idleHintSteady || up,
+      // (no cap a floor since December 2026)
+      idleHintMax: NO_CAP,
+
     }),
   },
   {
@@ -1334,7 +1340,9 @@ export const CARDS: CardDefinition[] = [
     kind: "advantage",
     rarity: "common",
     upgradable: true,
-    apply: (e, up) => ({ ...e, patronEvery: up ? 6 : 10, patronMax: up ? 4 : 3 }),
+    // Soborno (Mecenas until December 2026): a hint for every 10 coins (6
+    // mejorado), no cap
+    apply: (e, up) => ({ ...e, patronEvery: up ? 6 : 10, patronMax: NO_CAP }),
   },
   {
     // Caja fuerte: leaving the shop, +20 % of the coins left, up to 15
