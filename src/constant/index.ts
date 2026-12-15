@@ -28,6 +28,10 @@ const LAST_WORD_MS = SCREEN_SIGN_MS + AFTER_SIGN_MS;
 /** Time's up: ¡SE ACABÓ EL TIEMPO! (goal reached), ¡VIDA EXTRA!, ¡FIN DE
  *  LA PARTIDA!…, the same */
 const TIME_UP_MS = SCREEN_SIGN_MS + AFTER_SIGN_MS;
+/** ¡VIDA EXTRA!: longer, there is more to read (--sign-ms of
+ *  .lexio-sign-layer--life) */
+const LIFE_SIGN_MS = 2500;
+const LIFE_END_MS = LIFE_SIGN_MS + AFTER_SIGN_MS;
 
 const RUNNING_OUT_OF_TIME_PERCENTAGE = 15;
 
@@ -199,6 +203,8 @@ export {
   LAST_WORD_MS,
   SCREEN_SIGN_MS,
   TIME_UP_MS,
+  LIFE_SIGN_MS,
+  LIFE_END_MS,
   LEVELS_TO_ADVANCE,
   RUNNING_OUT_OF_TIME_PERCENTAGE,
   SHOW_LETTERS_RANGE,

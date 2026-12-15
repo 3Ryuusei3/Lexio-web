@@ -250,11 +250,11 @@ describe("BABEL rooms", () => {
     useBabelStore.setState({ votes: { "2": "relicThorns" }, voteEndsAt: Date.now() - 1 });
     sendBabelAction({ type: "closeVote" });
     const e = computeEffects(useBabelStore.getState().cards);
-    expect(e.scoreMultiplier).toBeCloseTo(1.5);
+    expect(e.scoreMultiplier).toBeCloseTo(1.75);
     expect(e.objectiveDelta).toBe(5);
     for (const [id, check] of [
       ["relicChalice", () => expect(useBabelStore.getState().coins).toBe(40)],
-      ["relicClock", () => expect(useBabelStore.getState().freezes).toBe(2)],
+      ["relicCrown", () => expect(useBabelStore.getState().coins).toBe(30)],
       ["relicTotem", () => expect(useBabelStore.getState().totem).toBe(true)],
     ] as const) {
       useBabelStore.setState({ coins: 20, freezes: 0, phase: "choice", choice: [id] });

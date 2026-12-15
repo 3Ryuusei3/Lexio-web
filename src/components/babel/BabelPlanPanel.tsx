@@ -18,6 +18,7 @@ import {
   setPlan,
   setPlanDone,
   setPlanMaps,
+  forgeCoins,
 } from "../../modes/babel/controller";
 import { sendBabelAction } from "../../modes/babel/room";
 import useMobileLayout from "../../hooks/useMobileLayout";
@@ -113,7 +114,16 @@ export default function BabelPlanPanel({
         : c.id === "wordForge"
           ? (plan?.letters ?? []).map((l) => ({
               key: l,
-              label: <span className="babel-plan__rune">{l}</span>,
+              label: (
+                <>
+                  <span className="babel-plan__rune">{l}</span>
+                  {forgeCoins(l) > 0 && (
+                    <small className="babel-plan__forge-coins" aria-label={t("babel.plan.forgeCoins", { n: forgeCoins(l) })}>
+                      +{forgeCoins(l)}
+                    </small>
+                  )}
+                </>
+              ),
               className: "babel-plan__forge",
             }))
           : (plan?.maps ?? []).map((m) => ({

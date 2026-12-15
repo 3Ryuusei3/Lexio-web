@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import BabelTower from "../../atoms/BabelTower";
 import BabelPanel from "../../atoms/BabelPanel";
 import BabelGlyph from "../../atoms/BabelGlyph";
-import { BabelTileCard } from "../../atoms/BabelCard";
+import { BabelTileCard, BabelVotes } from "../../atoms/BabelCard";
 import BabelPanelActions from "./BabelPanelActions";
 import BabelUpgradePick from "./BabelUpgradePick";
 import BabelUpgradeModal from "./BabelUpgradeModal";
@@ -208,9 +208,7 @@ export default function BabelEvent() {
                     }
                     extra={
                       multi && wantsFor(o) > 0 ? (
-                        <span className="babel-card__votes">
-                          {t("babel.room.wants", { count: wantsFor(o) })}
-                        </span>
+                        <BabelVotes count={wantsFor(o)} label={t("babel.room.wants", { count: wantsFor(o) })} />
                       ) : undefined
                     }
                   />

@@ -232,6 +232,8 @@
     align-items: center;
     gap: 0.5rem;
     width: 100%;
+    // (inset from the sides: the top edge was further than the side ones)
+    padding-inline: 0.375rem;
     font-size: 0.75rem;
   }
   &__kind {
@@ -335,7 +337,7 @@
   &--tall {
     width: 12rem;
     min-height: 15.5rem;
-    padding-top: 1.125rem;
+    padding-top: 0.625rem;
 
     .babel-card__body {
       display: contents;
@@ -1667,6 +1669,33 @@ button.game-hud__card.babel-level {
 .babel-card--wide .babel-card__votes,
 .babel-card--tall .babel-card__votes {
   margin-left: auto;
+}
+// On a card: a tab on its bottom right corner (a person and the count),
+// out of the top row so the kind and rarity keep their place
+.babel-card .babel-card__votes {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1875rem;
+  margin: 0;
+  padding: 0.1875rem 0.5rem 0.125rem 0.4375rem;
+  font-size: 0.875rem;
+  line-height: 1;
+  letter-spacing: 0;
+  border-width: var(--ink-w) 0 0 var(--ink-w);
+  border-radius: 0.75rem 0 0 0;
+
+  > svg {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+}
+// (room for the tab under the card's last line)
+.babel-card:has(.babel-card__votes) {
+  padding-bottom: 1.75rem;
 }
 // Waiting room: the captain
 .captain-badge {
@@ -3670,6 +3699,10 @@ html .wordlist > .word.active.word--cold,
   // Remate: the last seconds, every word ×3
   &--finale {
     background: var(--clr-babel);
+  }
+  // Crescendo: what the next word adds, in %
+  &--crescendo {
+    background: var(--babel-adv-tint, var(--clr-accent-primary));
   }
   // Combo: what the next word adds
   &--combo {
@@ -6287,6 +6320,41 @@ html .babel-plan__options:not(:has(.babel-plan__map)):not(:has(.babel-plan__forg
   font-size: 2.5rem;
   line-height: 1;
 }
+// Forjador: its letters centred together, whatever their number (1 to 5)
+html .babel-plan__options:has(> .babel-plan__forge),
+html.mobile .babel-plan__grid .babel-plan__options:has(> .babel-plan__forge) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.25rem;
+  width: 100%;
+}
+.babel-plan__forge {
+  position: relative;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+}
+// The coins a harder letter gives, on its bottom edge
+.babel-plan__forge-coins {
+  position: absolute;
+  bottom: -0.625rem;
+  left: 50%;
+  translate: -50% 0;
+  padding: 0.0625rem 0.4375rem;
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  line-height: 1.3;
+  white-space: nowrap;
+  color: var(--clr-ink);
+  background: var(--clr-accent-primary);
+  border: 0.125rem solid var(--clr-ink);
+  border-radius: 999px;
+
+  &::after {
+    content: " $";
+  }
+}
 @keyframes babel-forge-in {
   0% {
     opacity: 0;
@@ -6988,12 +7056,13 @@ html.mobile .babel-choice--grid {
     min-width: 0;
     min-height: 0;
     gap: 0.25rem;
-    padding: 0.75rem 0.5rem 0.625rem;
+    padding: 0.5rem 0.5rem 0.625rem;
     border-radius: 0.875rem;
 
     .babel-card__top {
       align-self: stretch;
       justify-content: space-between;
+      padding-inline: 0.25rem;
       font-size: 0.5625rem;
     }
     .babel-rarity {
@@ -7052,9 +7121,24 @@ html.mobile .babel-choice--grid {
     width: 100%;
     min-height: 17rem;
   }
-  > .btn {
+  > .btn:not(.modal__close) {
     width: 100%;
   }
+}
+// Phones: the whole width, the X on the top right corner
+.mobile .modal .modal__content.babel-card-peek {
+  position: relative;
+  width: calc(100vw - 1.5rem);
+  max-width: none;
+  padding: 3.25rem 1rem 1.5rem;
+
+  > .babel-card {
+    min-height: 16rem;
+  }
+}
+.mobile .babel-card-peek .modal__close {
+  top: 0.625rem;
+  right: 0.625rem;
 }
 // Desktop: the card in the window much bigger (on phones it fills the width)
 html:not(.mobile) .babel-card-peek {

@@ -275,6 +275,9 @@ export interface BabelRunState {
   lastWord: string | null;
   /** Racha: when its last words were found (the host's clock, ms) */
   streakTimes: number[];
+  /** Crescendo: words in a row now and when the last came (Date.now) */
+  crescendo: number;
+  crescendoAt: number;
   /** What to show flying on this floor (last few) */
   fx: BabelFx[];
   /** Last chest opened / card improved (rooms: everyone sees it) */
@@ -389,6 +392,8 @@ export const INITIAL_RUN: BabelRunState = {
   combo: 0,
   lastWord: null,
   streakTimes: [],
+  crescendo: 0,
+  crescendoAt: 0,
   fx: [],
   reveal: null,
   liveCoins: 0,

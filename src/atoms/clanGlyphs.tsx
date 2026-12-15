@@ -4,6 +4,7 @@
  * New ids must keep to 2–20 letters (create_clan / update_clan check it).
  */
 import { BABEL_EMBLEM_IDS } from "./BabelGlyph";
+import { RETIRED_CARDS } from "../modes/babel/cards";
 
 const st = (w = 3) => ({
   fill: "none",
@@ -131,7 +132,8 @@ const FIRST = ["shield", "umbrella", "lantern", "hawkEye", "streak", "amulet", "
 /** Every emblem in picker order: the first eight, the clan-only ones, the rest
  *  of the BABEL card drawings */
 export const CLAN_EMBLEMS: string[] = [
-  ...FIRST,
+  // (retired BABEL cards: their drawings are kept, not offered)
+  ...FIRST.filter((id) => !RETIRED_CARDS.includes(id)),
   ...Object.keys(CLAN_SHAPES),
   ...BABEL_EMBLEM_IDS.filter((id) => !FIRST.includes(id)),
 ];

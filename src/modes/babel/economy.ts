@@ -122,7 +122,9 @@ export const floorCoinsParts = (
     perfect: r.perfect ? 2 : 0,
     words: Math.floor(e.coinsPerWord * r.wordsFound),
     longWords: e.coinsPerLongWord * (r.longWordsFound ?? 0),
-    fast: r.timeLeft >= FAST_FINISH_S ? e.fastFinishCoins : 0,
+    fast:
+      (r.timeLeft >= FAST_FINISH_S ? e.fastFinishCoins : 0) +
+      (e.boltCoins && r.timeLeft >= e.boltSeconds ? e.boltCoins : 0),
     steady: e.floorPassCoins,
     challenges: e.collectorCoins * (r.challenges ?? 0),
   };
@@ -160,8 +162,8 @@ export const floorBet = (points: number, perfect: boolean, win = BET_WIN, loss =
   Math.round(points * (perfect ? win : -loss));
 
 /** Interés: coins at the start of a floor (at least 1 if you have any, at
- *  most 10) */
-export const MAX_INTEREST = 10;
+ *  most 15) */
+export const MAX_INTEREST = 15;
 export const interestCoins = (coins: number, e: BabelEffects) =>
   e.interestPct > 0 && coins > 0
     ? Math.min(MAX_INTEREST, Math.max(1, Math.floor((coins * e.interestPct) / 100)))
@@ -263,7 +265,7 @@ export const generateShop = (
   rand: () => number = Math.random,
   seen: string[] = [],
   /** How likely VIDA EXTRA is (shopLifeChance) */
-  opts: { lifeChance?: number } = {},
+  opts: { lifeChance?: number; exclude?: string[] } = {},
 ): ShopOffer[] => {
   const price = (item: Exclude<ShopItem, "card">) => shopPrice(ITEM_PRICE[item], floor, e);
   const offer = (item: Exclude<ShopItem, "card">): ShopOffer => ({
@@ -306,7 +308,10 @@ export const generateShop = (
 
   // And a card to buy straight away (one not seen yet if there is any)
   const kind = rand() < SHOP_PACT_CHANCE ? "pact" : "advantage";
-  const seenCards = seen.filter((k) => k.startsWith("card:")).map((k) => k.slice(5));
+  const seenCards = [
+    ...seen.filter((k) => k.startsWith("card:")).map((k) => k.slice(5)),
+    ...(opts.exclude ?? []),
+  ];
   const draw = (k: "pact" | "advantage", exclude: string[]) =>
     drawCard(k, owned, exclude, rand, { allowInstantNext: floor < 9, floor });
   const card =
@@ -502,7 +507,8 @@ export const computeScore = (
     const own = letters + climb + coinsEarned + time + perfects + bet + cards + boss - before;
     weighted += own * floorMultiplier(f, floors, e);
   }
-  const coins = coinsLeft * COIN_VALUE;
+  // (Tesoro enterrado: ×2 each)
+  const coins = coinsLeft * COIN_VALUE * e.coinValueFactor;
   const subtotal = Math.max(
     0,
     letters + climb + coinsEarned + time + perfects + bet + cards + boss + coins,

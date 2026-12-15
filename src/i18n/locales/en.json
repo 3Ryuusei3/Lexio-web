@@ -694,8 +694,8 @@
     "cards": {
       "hourglass": {
         "name": "HOURGLASS",
-        "desc": "+10 S ON EVERY FLOOR",
-        "descUp": "+15 S ON EVERY FLOOR"
+        "desc": "+10 S ON EVERY FLOOR AND +1 S FOR EVERY WORD",
+        "descUp": "+15 S ON EVERY FLOOR AND +1 S FOR EVERY WORD"
       },
       "lowAim": {
         "name": "LOW AIM",
@@ -734,8 +734,8 @@
       },
       "compass": {
         "name": "COMPASS",
-        "desc": "AFTER 5 S WITHOUT A WORD, A LETTER OF A MISSING WORD SHOWS (UP TO 5 A FLOOR)",
-        "descUp": "AFTER 4 S WITHOUT A WORD, A LETTER OF A MISSING WORD SHOWS (UP TO 5 A FLOOR)"
+        "desc": "5 S WITHOUT A WORD: A LETTER OF A MISSING WORD SHOWS (UP TO 5 A FLOOR)",
+        "descUp": "EVERY 4 S, WORD FOUND OR NOT, A LETTER OF A MISSING WORD SHOWS (UP TO 5 A FLOOR)"
       },
       "shorties": {
         "name": "SHORTIES",
@@ -744,13 +744,13 @@
       },
       "longWords": {
         "name": "LONG ONES",
-        "desc": "EVERY WORD OF 7 OR MORE LETTERS GIVES +5 S AND IS WORTH DOUBLE",
-        "descUp": "EVERY WORD OF 7 OR MORE LETTERS GIVES +8 S AND IS WORTH TRIPLE"
+        "desc": "EVERY WORD OF 6 OR MORE LETTERS IS WORTH DOUBLE, GIVES +5 S AND 1 COIN",
+        "descUp": "EVERY WORD OF 6 OR MORE LETTERS IS WORTH TRIPLE, GIVES +8 S AND 2 COINS"
       },
       "secondLife": {
         "name": "SECOND LIFE",
         "desc": "+1 LIFE: FAIL A FLOOR AND PLAY IT AGAIN",
-        "descUp": "+1 LIFE: FAIL A FLOOR AND PLAY IT AGAIN. AND +5 COINS"
+        "descUp": "+1 LIFE: IF YOU FAIL A FLOOR, YOU PLAY IT AGAIN WITH +10 S AND ITS POINTS ×1.25"
       },
       "pocket": {
         "name": "POCKET",
@@ -802,7 +802,7 @@
         "descHalf": "LETTERS DON'T SHUFFLE ON EVERY OTHER FLOOR (THE ODD ONES)"
       },
       "silence": {
-        "name": "SILENCE",
+        "name": "MIST",
         "desc": "YOU DON'T SEE HOW LONG EACH WORD IS",
         "perk": "YOU DO SEE HOW MANY LETTERS THE LONGEST WORDS HAVE",
         "descHalf": "YOU DON'T SEE HOW LONG THE WORDS ARE, EXCEPT THE FIRST THIRD (THE SHORTEST)"
@@ -850,8 +850,8 @@
       },
       "interest": {
         "name": "INTEREST",
-        "desc": "EACH FLOOR STARTS WITH +20 % OF YOUR COINS (MIN. 1, MAX. 10)",
-        "descUp": "EACH FLOOR STARTS WITH +30 % OF YOUR COINS (MIN. 1, MAX. 10)"
+        "desc": "AS EACH FLOOR STARTS, +20 % OF YOUR COINS (MIN. 1, MAX. 15)",
+        "descUp": "AS EACH FLOOR STARTS, +30 % OF YOUR COINS (MIN. 1, MAX. 15)"
       },
       "calm": {
         "name": "OVERTIME",
@@ -860,8 +860,8 @@
       },
       "echo": {
         "name": "ECHO",
-        "desc": "THE NEXT ADVANTAGE YOU PICK COUNTS DOUBLE",
-        "descUp": "THE NEXT TWO ADVANTAGES YOU PICK COUNT DOUBLE"
+        "desc": "THE NEXT CARD YOU PICK: AN ADVANTAGE COUNTS DOUBLE, A PACT PUNISHES HALF",
+        "descUp": "THE NEXT TWO CARDS YOU PICK: ADVANTAGES COUNT DOUBLE, PACTS PUNISH HALF"
       },
       "scissors": {
         "name": "SCISSORS",
@@ -906,8 +906,8 @@
       },
       "scholar": {
         "name": "SCHOLAR",
-        "desc": "THE HARD LETTERS (J, Q, X, Z, K, W, Y, V) ARE WORTH TRIPLE. IF THE BOARD HAS NONE, ITS MOST VALUABLE ONE",
-        "descUp": "THE HARD LETTERS (J, Q, X, Z, K, W, Y, V) ARE WORTH ×5. IF THE BOARD HAS NONE, ITS MOST VALUABLE ONE"
+        "desc": "HARD LETTERS (J, Q, X, Z, K, W, Y, V) ×3. IF NONE, THE BOARD'S MOST VALUABLE ONE",
+        "descUp": "HARD LETTERS ×5 (IF THERE ARE NONE, THE BOARD'S MOST VALUABLE ONE) AND VOWELS ×2"
       },
       "brokenClock": {
         "name": "BROKEN CLOCK",
@@ -917,26 +917,26 @@
       },
       "thiefPact": {
         "name": "THIEF",
-        "desc": "EVERY 10 S A FOUND WORD GOES DARK: ITS LETTERS VANISH AND YOU MUST FIND IT AGAIN",
-        "descHalf": "EVERY 20 S A FOUND WORD GOES DARK: ITS LETTERS VANISH AND YOU MUST FIND IT AGAIN",
+        "desc": "EVERY 10 S A FOUND WORD GOES DARK: FIND IT AGAIN",
+        "descHalf": "EVERY 20 S A FOUND WORD GOES DARK: FIND IT AGAIN",
         "perk": "WRITING A STOLEN WORD AGAIN GIVES +3 S AND +1 COIN"
       },
       "whirlPact": {
         "name": "WHIRL",
-        "desc": "THE LETTERS SHUFFLE BY THEMSELVES EVERY 6 S",
-        "descHalf": "THE LETTERS SHUFFLE BY THEMSELVES EVERY 12 S",
+        "desc": "THE LETTERS SHUFFLE BY THEMSELVES EVERY 5 S",
+        "descHalf": "THE LETTERS SHUFFLE BY THEMSELVES EVERY 10 S",
         "perk": "EVERY TIME THEY SHUFFLE BY THEMSELVES, +1 S"
       },
       "mortgage": {
         "name": "MORTGAGE",
-        "desc": "+25 COINS NOW, BUT −10 WHEN EACH OF THE NEXT 4 FLOORS STARTS",
-        "descHalf": "+25 COINS NOW, BUT −5 WHEN EACH OF THE NEXT 4 FLOORS STARTS",
-        "perk": "EVERY COIN YOU PAY WHEN A FLOOR STARTS GIVES +5 POINTS"
+        "desc": "+25 COINS NOW, BUT YOU CAN'T BUY ANYTHING THAT LEAVES YOU WITH 10 COINS OR LESS",
+        "descHalf": "+25 COINS NOW, BUT YOU CAN'T BUY ANYTHING THAT LEAVES YOU WITH 5 COINS OR LESS",
+        "perk": "EVERY FLOOR PASSED, +2 COINS"
       },
       "noLives": {
         "name": "BROKEN HEART",
         "desc": "EXTRA LIVES DON'T WORK (NOT EVEN YOURS) AND THE GOAL GOES UP 3 %",
-        "perk": "EVERY EXTRA LIFE YOU HAVE OR BUY BECOMES +100 POINTS (THE SHOP SELLS THEM AGAIN)",
+        "perk": "EVERY EXTRA LIFE YOU HAVE OR BUY GIVES +100 POINTS (THE SHOP SELLS THEM AGAIN)",
         "descHalf": "EXTRA LIVES DON'T WORK, EXCEPT THE FIRST YOU USE, AND THE GOAL GOES UP 2 %"
       },
       "climber": {
@@ -972,8 +972,8 @@
       },
       "tailwind": {
         "name": "TAILWIND",
-        "desc": "EVERY FLOOR PASSED ADDS ×0.08 TO THE MULTIPLIER INSTEAD OF ×0.05 (EVENT ONLY)",
-        "descUp": "EVERY FLOOR PASSED ADDS ×0.1 TO THE MULTIPLIER INSTEAD OF ×0.05 (EVENT ONLY)"
+        "desc": "EACH FLOOR PASSED ADDS ×0.1 TO THE MULTIPLIER INSTEAD OF ×0.05 (EVENT ONLY)",
+        "descUp": "EACH FLOOR PASSED ADDS ×0.15 TO THE MULTIPLIER INSTEAD OF ×0.05 (EVENT ONLY)"
       },
       "sacrifice": {
         "name": "SACRIFICE",
@@ -1026,7 +1026,7 @@
       },
       "relicCrown": {
         "name": "CROWN",
-        "desc": "+0.25 TO THE RUN'S MULTIPLIER"
+        "desc": "+0.25 TO THE RUN'S MULTIPLIER AND +10 COINS"
       },
       "relicForge": {
         "name": "FORGE",
@@ -1046,37 +1046,37 @@
       },
       "relicBless": {
         "name": "BLESSING",
-        "desc": "THE NEXT CARD YOU PICK COMES IMPROVED"
+        "desc": "THE NEXT CARD YOU PICK COMES IMPROVED, AND ANOTHER OF YOURS OF ITS KIND IS IMPROVED TOO"
       },
       "opening": {
         "name": "OPENING",
-        "desc": "THE FIRST WORD OF EACH FLOOR IS WORTH ×4 AND GIVES 1 S PER LETTER",
-        "descUp": "THE FIRST TWO WORDS OF EACH FLOOR ARE WORTH ×4 AND GIVE 1 S PER LETTER"
+        "desc": "THE FIRST WORD OF EACH FLOOR IS WORTH ×4; THE FIRST 3 GIVE 1 S PER LETTER",
+        "descUp": "THE FIRST TWO WORDS OF EACH FLOOR ARE WORTH ×4; THE FIRST 5 GIVE 1 S PER LETTER"
       },
       "rhyme": {
-        "name": "RHYME",
-        "desc": "A WORD ENDING LIKE THE ONE BEFORE (LAST TWO LETTERS) IS WORTH TRIPLE AND GIVES +2 S. A DOT MARKS THE ONES THAT WOULD",
-        "descUp": "A WORD ENDING LIKE THE ONE BEFORE (LAST TWO LETTERS) IS WORTH ×4 AND GIVES +3 S. A DOT MARKS THE ONES THAT WOULD"
+        "name": "DOMINO",
+        "desc": "STARTS WITH THE LETTER THE LAST ONE ENDED WITH, OR HAS THE LETTERS OF ONE FOUND: ×3 AND +2 S. A DOT MARKS WHICH",
+        "descUp": "STARTS WITH THE LETTER THE LAST ONE ENDED WITH, OR HAS THE LETTERS OF ONE FOUND: ×4 AND +3 S. A DOT MARKS WHICH"
       },
       "hunter": {
         "name": "HUNTER",
-        "desc": "THE FLOOR'S LONGEST WORD SHOWS ITS FIRST LETTER. FINDING IT GIVES +50 POINTS, +10 S AND 3 COINS",
-        "descUp": "THE FLOOR'S LONGEST WORD SHOWS ITS FIRST LETTER. FINDING IT GIVES +80 POINTS, +15 S AND 5 COINS"
+        "desc": "THE FLOOR'S LONGEST WORD SHOWS ITS FIRST LETTER: +50 POINTS, +10 S AND 3 COINS",
+        "descUp": "THE FLOOR'S LONGEST WORD SHOWS ITS FIRST LETTER: +80 POINTS, +15 S AND 5 COINS"
       },
       "anagram": {
         "name": "ANAGRAMMER",
-        "desc": "A WORD WITH THE SAME LETTERS AS ONE ALREADY FOUND ON THE FLOOR (STOP → POTS) IS WORTH TRIPLE. A DOT MARKS THE ONES THAT WOULD",
-        "descUp": "A WORD WITH THE SAME LETTERS AS ONE ALREADY FOUND ON THE FLOOR (STOP → POTS) IS WORTH TRIPLE AND GIVES +5 S. A DOT MARKS THE ONES THAT WOULD"
+        "desc": "SAME LETTERS AS ONE ALREADY FOUND (STOP → POTS): TRIPLE. A DOT MARKS WHICH",
+        "descUp": "SAME LETTERS AS ONE ALREADY FOUND (STOP → POTS): TRIPLE AND +5 S. A DOT MARKS WHICH"
       },
       "target": {
         "name": "BULLSEYE",
-        "desc": "ON EACH FLOOR A WORD SHINES AND SHOWS ITS FIRST LETTER: FINDING IT GIVES DOUBLE POINTS, +8 S AND 2 COINS",
-        "descUp": "ON EACH FLOOR TWO WORDS SHINE AND SHOW THEIR FIRST LETTER: EACH GIVES DOUBLE POINTS, +8 S AND 2 COINS"
+        "desc": "A WORD A FLOOR SHINES AND SHOWS ITS FIRST LETTER: DOUBLE POINTS, +8 S AND 2 COINS",
+        "descUp": "A WORD SHINES AND SHOWS ITS FIRST LETTER (DOUBLE POINTS, +8 S, 2 COINS), AND THE LONGEST ONE TOO (+50 POINTS, +8 S, 2 COINS)"
       },
       "tide": {
         "name": "TIDE",
-        "desc": "EVERY FLOOR PASSED WITH 20 S OR MORE LOWERS THE NEXT FLOORS' GOAL 2 % (IT ADDS UP FOR THE WHOLE RUN)",
-        "descUp": "EVERY FLOOR PASSED WITH 15 S OR MORE LOWERS THE NEXT FLOORS' GOAL 3 % (IT ADDS UP FOR THE WHOLE RUN)"
+        "desc": "THE GOAL GOES DOWN 5 %, AND EVERY FLOOR PASSED WITH 20 S OR MORE TAKES 2 % MORE (IT ADDS UP)",
+        "descUp": "THE GOAL GOES DOWN 8 %, AND EVERY FLOOR PASSED WITH 15 S OR MORE TAKES 3 % MORE (IT ADDS UP)"
       },
       "mask": {
         "name": "MASK",
@@ -1092,7 +1092,7 @@
       },
       "pride": {
         "name": "PRIDE",
-        "desc": "NO CLIMBING EARLY: THE FLOOR ENDS WITH EVERY WORD FOUND OR THE TIME OUT",
+        "desc": "NO CLIMBING EARLY: THE FLOOR ENDS ONLY WHEN YOU FIND THEM ALL OR TIME RUNS OUT",
         "descHalf": "YOU CAN ONLY CLIMB WITH 20 S LEFT OR LESS",
         "perk": "EACH WORD AFTER THE GOAL GIVES +1 COIN"
       },
@@ -1118,11 +1118,11 @@
       },
       "masterPlay": {
         "name": "MASTER PLAY",
-        "desc": "BEFORE EACH FLOOR YOU CHOOSE WHICH WORDS ARE WORTH MORE: SHORT (4) ×1.25, MID (5–6) ×1.5 OR LONG (7+) ×2.5. NEVER THE SAME TWO FLOORS IN A ROW"
+        "desc": "BEFORE EACH FLOOR, CHOOSE WHAT PAYS MORE: SHORT (4) ×1.25, MID (5–6) ×1.5 OR LONG (7+) ×2.5. NOT THE SAME TWO FLOORS RUNNING"
       },
       "wordForge": {
         "name": "WORDSMITH",
-        "desc": "BEFORE EACH FLOOR YOU CHOOSE 1 OF 3 LETTERS: ITS BOARD WILL HAVE IT TWICE"
+        "desc": "BEFORE EACH FLOOR, CHOOSE A LETTER TO COME TWICE: THE HARDER, THE MORE COINS"
       },
       "mapMaker": {
         "name": "CARTOGRAPHER",
@@ -1130,7 +1130,7 @@
       },
       "relicChalice": {
         "name": "CHALICE",
-        "desc": "DOUBLES YOUR COINS (UP TO +30)"
+        "desc": "DOUBLES YOUR COINS (AT LEAST +15, UP TO +30)"
       },
       "relicKey": {
         "name": "MASTER KEY",
@@ -1138,11 +1138,11 @@
       },
       "relicTotem": {
         "name": "TOTEM",
-        "desc": "THE NEXT TIME YOU MISS THE GOAL, IF YOU ARE AT 50 % OR MORE, THE FLOOR COUNTS AS PASSED"
+        "desc": "THE NEXT TIME YOU REACH 50 % OF THE GOAL, THE FLOOR COUNTS AS PASSED"
       },
       "relicThorns": {
         "name": "CROWN OF THORNS",
-        "desc": "+0.5 TO THE MULTIPLIER, BUT EVERY FLOOR'S GOAL GOES UP 5 %"
+        "desc": "+0.75 TO THE MULTIPLIER, BUT EVERY FLOOR'S GOAL GOES UP 5 %"
       },
       "relicClock": {
         "name": "BRONZE CLOCK",
@@ -1150,22 +1150,22 @@
       },
       "relicOracle": {
         "name": "ORACLE",
-        "desc": "YOU SEE THE FINAL BOSS AND CAN SWAP IT FOR ANOTHER"
+        "desc": "YOU SEE WHO THE FINAL BOSS WILL BE AND CAN PICK BETWEEN IT AND TWO OTHERS"
       },
       "ingot": {
         "name": "GOLD BAR",
-        "desc": "AS EACH FLOOR STARTS, +×0.05 TO THAT FLOOR'S MULTIPLIER FOR EVERY 10 COINS YOU HAVE (UP TO +×0.3)",
-        "descUp": "AS EACH FLOOR STARTS, +×0.05 TO THAT FLOOR'S MULTIPLIER FOR EVERY 8 COINS YOU HAVE (UP TO +×0.3)"
+        "desc": "EACH FLOOR, +×0.05 FOR EVERY 10 COINS YOU HAVE AS IT STARTS (UP TO +×0.3)",
+        "descUp": "EACH FLOOR, +×0.05 FOR EVERY 8 COINS YOU HAVE AS IT STARTS (UP TO +×0.3)"
       },
       "treasurer": {
         "name": "TREASURER",
-        "desc": "EVERY WORD +1 POINT FOR EVERY 5 COINS YOU HAVE (UP TO +4)",
-        "descUp": "EVERY WORD +1 POINT FOR EVERY 3 COINS YOU HAVE (UP TO +4)"
+        "desc": "EVERY WORD ADDS +1 POINT FOR EVERY 5 COINS YOU HOLD (UP TO +4), AND EVERY COIN YOU EARN GIVES +10 POINTS",
+        "descUp": "EVERY WORD ADDS +1 POINT FOR EVERY 3 COINS YOU HOLD (UP TO +4), AND EVERY COIN YOU EARN GIVES +20 POINTS"
       },
       "patron": {
         "name": "PATRON",
-        "desc": "AS EACH FLOOR STARTS, A HINT LETTER FOR EVERY 10 COINS YOU HAVE (UP TO 3). THEY AREN'T SPENT",
-        "descUp": "AS EACH FLOOR STARTS, A HINT LETTER FOR EVERY 6 COINS YOU HAVE (UP TO 4). THEY AREN'T SPENT"
+        "desc": "AS EACH FLOOR STARTS, A HINT FOR EVERY 10 COINS (UP TO 3), NOT SPENT",
+        "descUp": "AS EACH FLOOR STARTS, A HINT FOR EVERY 6 COINS (UP TO 4), NOT SPENT"
       },
       "vault": {
         "name": "VAULT",
@@ -1185,13 +1185,13 @@
       },
       "bolt": {
         "name": "LIGHTNING",
-        "desc": "PASS A FLOOR WITH 30 S OR MORE LEFT: ALL ITS POINTS ×1.5",
-        "descUp": "PASS A FLOOR WITH 25 S OR MORE LEFT: ALL ITS POINTS ×1.75"
+        "desc": "PASS A FLOOR WITH 20 S OR MORE LEFT: ALL ITS POINTS ×1.5 AND +3 COINS",
+        "descUp": "PASS A FLOOR WITH 15 S OR MORE LEFT: ALL ITS POINTS ×1.75 AND +5 COINS"
       },
       "rush": {
         "name": "FULL SPEED",
-        "desc": "THE SECONDS LEFT ON EACH FLOOR GIVE DOUBLE POINTS",
-        "descUp": "THE SECONDS LEFT ON EACH FLOOR GIVE TRIPLE POINTS"
+        "desc": "THE SECONDS LEFT AND THE CLIMBING POINTS, DOUBLE",
+        "descUp": "THE SECONDS LEFT AND THE CLIMBING POINTS, TRIPLE"
       },
       "shortcut": {
         "name": "SHORTCUT",
@@ -1221,7 +1221,7 @@
       "daredevil": {
         "name": "DAREDEVIL",
         "desc": "EACH FLOOR STARTS WITH 4 S LESS FOR EACH CHALLENGE IT HAS",
-        "perk": "+1 COIN FOR EACH OF THE FLOOR'S CHALLENGES AS IT STARTS",
+        "perk": "ONLY 3 S LESS FOR EACH CHALLENGE",
         "descHalf": "EACH FLOOR STARTS WITH 2 S LESS FOR EACH CHALLENGE IT HAS"
       },
       "arena": {
@@ -1231,13 +1231,13 @@
       },
       "stoneheart": {
         "name": "HEART OF STONE",
-        "desc": "AS EACH FLOOR STARTS, +×0.15 TO THAT FLOOR'S MULTIPLIER FOR EACH EXTRA LIFE YOU KEEP (UP TO 3)",
-        "descUp": "AS EACH FLOOR STARTS, +×0.2 TO THAT FLOOR'S MULTIPLIER FOR EACH EXTRA LIFE YOU KEEP (UP TO 3)"
+        "desc": "EVERY FLOOR, +×0.15 FOR EACH EXTRA LIFE YOU HAVE AS IT STARTS",
+        "descUp": "EVERY FLOOR, +×0.2 FOR EACH EXTRA LIFE YOU HAVE AS IT STARTS"
       },
       "transfusion": {
         "name": "TRANSFUSION",
-        "desc": "IF THE CLOCK REACHES 0 SHORT OF THE GOAL, AN EXTRA LIFE IS SPENT AND YOU GO ON WITH +30 S (ONCE A FLOOR, NOT THE BOSS'S)",
-        "descUp": "IF THE CLOCK REACHES 0 SHORT OF THE GOAL, AN EXTRA LIFE IS SPENT AND YOU GO ON WITH +45 S (ONCE A FLOOR, NOT THE BOSS'S)"
+        "desc": "CLOCK AT 0 SHORT OF THE GOAL: AN EXTRA LIFE IS SPENT FOR +30 S (ONCE A FLOOR, NOT THE BOSS)",
+        "descUp": "CLOCK AT 0 SHORT OF THE GOAL: AN EXTRA LIFE IS SPENT FOR +45 S (ONCE A FLOOR, NOT THE BOSS)"
       },
       "phoenix": {
         "name": "PHOENIX",
@@ -1293,7 +1293,7 @@
       },
       "clean": {
         "name": "CLEAN SWEEP",
-        "desc": "A PERFECT FLOOR GIVES YOU AN EXTRA LIFE (ONCE EVERY 3 FLOORS)",
+        "desc": "A PERFECT FLOOR GIVES YOU AN EXTRA LIFE (ONCE EVERY 2 FLOORS)",
         "descUp": "EVERY PERFECT FLOOR GIVES YOU AN EXTRA LIFE"
       },
       "masterwork": {
@@ -1306,8 +1306,8 @@
       },
       "spark": {
         "name": "SPARK",
-        "desc": "THE LEXIO BAR ASKS FOR 20 % LESS",
-        "descUp": "THE LEXIO BAR ASKS FOR 30 % LESS"
+        "desc": "THE LEXIO BAR ASKS 20 % LESS, ITS STEPS LAST ×1.5 AND WORDS CHAIN WITH 7 S",
+        "descUp": "THE LEXIO BAR ASKS 30 % LESS, ITS STEPS LAST ×2 AND WORDS CHAIN WITH 9 S"
       },
       "longLexio": {
         "name": "LONG LEXIO",
@@ -1316,8 +1316,8 @@
       },
       "chainWindow": {
         "name": "LINK",
-        "desc": "WORDS CHAIN FOR THE LEXIO BAR WITH UP TO 7 S BETWEEN THEM (INSTEAD OF 5)",
-        "descUp": "WORDS CHAIN FOR THE LEXIO BAR WITH UP TO 9 S BETWEEN THEM (INSTEAD OF 5)"
+        "desc": "FOR THE LEXIO BAR, WORDS CHAIN WITH UP TO 7 S BETWEEN THEM (WAS 5)",
+        "descUp": "FOR THE LEXIO BAR, WORDS CHAIN WITH UP TO 9 S BETWEEN THEM (WAS 5)"
       },
       "lexioGold": {
         "name": "GOLDEN LEXIO",
@@ -1336,8 +1336,8 @@
       },
       "lexioClock": {
         "name": "LEXIO CLOCK",
-        "desc": "+2 S ON THE FLOOR'S CLOCK EVERY TIME YOU CLIMB TO LEXIO, SUPER OR HYPER LEXIO",
-        "descUp": "+3 S ON THE FLOOR'S CLOCK EVERY TIME YOU CLIMB TO LEXIO, SUPER OR HYPER LEXIO"
+        "desc": "+3 S ON THE FLOOR'S CLOCK EVERY TIME YOU CLIMB TO MODO, SÚPER OR HIPER LEXIO",
+        "descUp": "+5 S ON THE FLOOR'S CLOCK EVERY TIME YOU CLIMB TO MODO, SÚPER OR HIPER LEXIO"
       },
       "fever": {
         "name": "LEXIO FEVER",
@@ -1355,6 +1355,20 @@
         "name": "LEXIO CROWN",
         "desc": "+×0.15 TO THE MULTIPLIER FOR EACH LEXIO CARD YOU HAVE",
         "descUp": "+×0.2 TO THE MULTIPLIER FOR EACH LEXIO CARD YOU HAVE"
+      },
+      "emblem": {
+        "name": "EMBLEM",
+        "desc": "+×0.2 TO THE MULTIPLIER FOR EACH CARD OF YOUR BIGGEST FAMILY",
+        "descUp": "+×0.3 TO THE MULTIPLIER FOR EACH CARD OF YOUR BIGGEST FAMILY"
+      },
+      "relicBuried": {
+        "name": "BURIED TREASURE",
+        "desc": "AT THE END OF THE RUN, EVERY COIN YOU HAVE LEFT IS WORTH DOUBLE"
+      },
+      "crescendo": {
+        "name": "CRESCENDO",
+        "desc": "EVERY WORD IN A ROW IS WORTH 10 % MORE THAN THE ONE BEFORE (UP TO +100 %). 8 S WITHOUT ONE AND IT STARTS AGAIN",
+        "descUp": "EVERY WORD IN A ROW IS WORTH 15 % MORE THAN THE ONE BEFORE (UP TO +100 %). 8 S WITHOUT ONE AND IT STARTS AGAIN"
       }
     },
     "tabs": {
@@ -1525,7 +1539,7 @@
       },
       "push": {
         "name": "HEAD START",
-        "desc": "ON EVERY FLOOR LEFT YOU START WITH 2 WORDS ALREADY FOUND"
+        "desc": "ON EVERY FLOOR LEFT, 2 WORDS SHOW THEIR FIRST TWO LETTERS"
       },
       "bossWeak": {
         "name": "ACHILLES HEEL",
@@ -1839,16 +1853,17 @@
       "words": "{{count}} WORDS",
       "making": "MAKING THE BOARDS…",
       "notNow": "NOT ON THIS FLOOR",
-      "forgeHint": "THAT LETTER WILL REPEAT ON THE BOARD",
+      "forgeHint": "THAT LETTER WILL REPEAT ON THE BOARD · HARDER ONES GIVE COINS AS THE FLOOR STARTS",
       "masterHint": "YOU CAN'T REPEAT {{last}} FROM THE FLOOR BEFORE",
       "oracle": "ORACLE: CHOOSE THE BOSS",
       "screen": "STRATEGY · FLOOR {{floor}}",
       "done": "READY",
       "change": "CHANGE",
       "summary": "STRATEGY",
-      "oracleHint": "THE ORACLE SHOWS YOU THE FINAL BOSS: KEEP IT OR SWAP IT FOR THE OTHER ONE",
+      "oracleHint": "THE ORACLE SHOWS YOU THE FINAL BOSS: KEEP IT OR SWAP IT FOR ONE OF THE OTHER TWO",
       "pickBoss": "CHOOSE THE BOSS",
-      "currentBoss": "THE CURRENT ONE"
+      "currentBoss": "THE CURRENT ONE",
+      "forgeCoins": "+{{n}} COINS AS THE FLOOR STARTS"
     },
     "relicTotemUsed": "TOTEM! THE FLOOR COUNTS AS PASSED",
     "welcome": {
@@ -1874,7 +1889,7 @@
     "bloodLife": "BLOODLETTING: YOU LOST AN EXTRA LIFE",
     "vault": "VAULT: +{{n}} COINS",
     "familyInfo": {
-      "desc": "THE MORE CARDS OF A FAMILY YOU HAVE, THE MORE OFTEN ITS CARDS COME; WITH 2, ITS FINISHER CAN COME",
+      "desc": "THE MORE CARDS OF A FAMILY YOU HAVE, THE MORE OFTEN ITS CARDS COME; WITH 2, EMBLEM CAN COME",
       "support": "SUPPORT IS NOT A FAMILY: IT HELPS ANY WAY OF PLAYING",
       "owned_one": "YOU HAVE {{count}}",
       "owned_other": "YOU HAVE {{count}}"

@@ -150,15 +150,22 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
       coins: parts.perfect,
     });
     add({ key: "pocket", kind: "row", label: name("pocket"), card: "pocket", coins: parts.words });
+    // (Cosecha's coins: Larguísimas gives them now, unless an old run has it)
+    const harvestCard = cards.some((c) => c.id === "harvest") ? "harvest" : "longWords";
     add({
       key: "harvest",
       kind: "row",
-      label: name("harvest"),
-      card: "harvest",
+      label: name(harvestCard),
+      card: harvestCard,
       coins: parts.longWords,
     });
-    // (Prisa mejorada and Atajo give these coins: the one you have names it)
-    const fastCard = cards.some((c) => c.id === "shortcut") ? "shortcut" : "hurry";
+    // (Prisa mejorada, Rayo and old Atajo give these coins: the one you
+    // have names it)
+    const fastCard = cards.some((c) => c.id === "shortcut")
+      ? "shortcut"
+      : cards.some((c) => c.id === "bolt")
+        ? "bolt"
+        : "hurry";
     add({ key: "hurry", kind: "row", label: name(fastCard), card: fastCard, coins: parts.fast });
     add({
       key: "collector",
@@ -207,11 +214,14 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
     // Cards that multiply the whole floor (Rayo, Justo, Equilibrista,
     // Fénix) and A toda prisa's seconds
     for (const [id, v] of Object.entries(result.cardBonusBy ?? {})) {
+      // (Fénix is inside Segunda vida mejorada now: it names it, unless an
+      // old run still has Fénix)
+      const shown = id === "phoenix" && !cards.some((c) => c.id === "phoenix") ? "secondLife" : id;
       add({
         key: `f-${id}`,
         kind: "row",
-        label: name(id),
-        card: id,
+        label: name(shown),
+        card: shown,
         detail: floorCardDetail(id, effects, t),
         points: v,
       });

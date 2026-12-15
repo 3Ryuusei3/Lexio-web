@@ -20,6 +20,8 @@ import {
   MASTER_PLAY,
   scholarLetterFor,
   withBoard,
+  RETIRED_CARDS,
+  dominoes,
 } from "./cards";
 import { pickBoard } from "../../utils/pickBoard";
 import { floorCardBonus, vaultCoins } from "./controller";
@@ -162,7 +164,8 @@ describe("cards", () => {
       { id: "againstClock", upgraded: false },
       { id: "silence", upgraded: false },
     ]);
-    expect(e.scoreMultiplier).toBeCloseTo(1 + 0.75 + 0.75);
+    // (Contrarreloj ×1,75 and Bruma ×2)
+    expect(e.scoreMultiplier).toBeCloseTo(1 + 0.75 + 1);
   });
 
   it("offers an advantage and a pact, never one already owned", () => {
@@ -371,7 +374,7 @@ describe("economy", () => {
 });
 
 describe("cards of the second batch", () => {
-  it("Erudito triples the hard letters; Larguísimas doubles 7+; Cortitas mejorada triples 4", () => {
+  it("Erudito triples the hard letters; Larguísimas doubles 6+; Cortitas mejorada triples 4", () => {
     const e = computeEffects([{ id: "scholar", upgraded: false }]);
     // (Z is hard: its points ×3, the rest as they were)
     expect(babelWordPoints("zeta", P, e) - babelWordPoints("zeta", P, BASE_EFFECTS)).toBe(
@@ -380,7 +383,8 @@ describe("cards of the second batch", () => {
     expect(babelWordPoints("sale", P, e)).toBe(babelWordPoints("sale", P, BASE_EFFECTS));
     const l = computeEffects([{ id: "longWords", upgraded: false }]);
     expect(babelWordPoints("saleros", P, l)).toBe(2 * babelWordPoints("saleros", P, BASE_EFFECTS));
-    expect(babelWordPoints("salero", P, l)).toBe(babelWordPoints("salero", P, BASE_EFFECTS));
+    expect(babelWordPoints("salero", P, l)).toBe(2 * babelWordPoints("salero", P, BASE_EFFECTS));
+    expect(babelWordPoints("sale", P, l)).toBe(babelWordPoints("sale", P, BASE_EFFECTS));
     expect(l.secondsLongWord).toBe(5);
     // Erudito, a board without hard letters: its most valuable letter
     // (a tie: the first in alphabetical order) counts as one
@@ -395,8 +399,8 @@ describe("cards of the second batch", () => {
     expect(babelWordPoints("sale", P, s)).toBe(2 * babelWordPoints("sale", P, BASE_EFFECTS));
   });
 
-  it("Cosecha: coins for long words; Hipoteca and Ladrón set their rules", () => {
-    const e = computeEffects([{ id: "harvest", upgraded: false }]);
+  it("Larguísimas (Cosecha inside): coins for long words; Hipoteca and Ladrón set their rules", () => {
+    const e = computeEffects([{ id: "longWords", upgraded: false }]);
     const r = {
       timeLeft: 0,
       wordsFound: 5,
@@ -410,12 +414,14 @@ describe("cards of the second batch", () => {
       { id: "thiefPact", upgraded: false },
     ]);
     expect(p.coinsPerFloor).toBe(0);
-    expect(p.mortgageCoins).toBe(10);
-    // Hipoteca: paid on the 4 floors after it was picked, then it's over
+    // Hipoteca (Usura inside): no payments, but no buying down to 10 coins
+    expect(p.mortgageCoins).toBe(0);
+    expect(p.minCoinsKept).toBe(11);
     const m = computeEffects([{ id: "mortgage", upgraded: false, since: 3 }]);
-    expect([3, 4, 5, 6, 7, 8].map((f) => mortgageDue(m, f))).toEqual([0, 10, 10, 10, 10, 0]);
+    expect([3, 4, 5].map((f) => mortgageDue(m, f))).toEqual([0, 0, 0]);
+    expect(CARD_BY_ID.mortgage.coinsOnPick).toBe(25);
     expect(p.thiefEveryMs).toBe(10000);
-    expect(p.scoreMultiplier).toBeCloseTo(2.25);
+    expect(p.scoreMultiplier).toBeCloseTo(1 + 0.75 + CARD_BY_ID.thiefPact.multiplier! - 1);
   });
 
   it("Remolino and Estático, Sin red and Segunda vida never together", () => {
@@ -432,8 +438,9 @@ describe("cards of the second batch", () => {
         { length: 200 },
         (_, i) => drawCard("pact", [], [], () => (i + 0.5) / 200, { floor })?.id,
       );
-    expect(pool(3)).toContain("fatigue");
-    expect(pool(4)).not.toContain("fatigue");
+    // (Cansancio: retired in December 2026, never offered)
+    expect(pool(3)).not.toContain("fatigue");
+    expect(pool(3)).toContain("againstClock");
     const s = computeEffects([{ id: "stolen", upgraded: false }]);
     expect(s.extraLetters).toBe(-1);
     expect(s.scoreMultiplier).toBe(1);
@@ -569,8 +576,10 @@ describe("new cards", () => {
     // Ojo de halcón from floor 4 · Detector no longer offered
     const advantages = (floor: number) =>
       Array.from({ length: 300 }, (_, i) => drawCard("advantage", [], [], () => (i + 0.5) / 300, { floor })?.id);
-    expect(advantages(3)).not.toContain("hawkEye");
-    expect(advantages(4)).toContain("hawkEye");
+    // (Linterna and Ojo de halcón: retired in December 2026, Escudo stays)
+    expect(advantages(4)).not.toContain("hawkEye");
+    expect(advantages(4)).not.toContain("lantern");
+    expect(advantages(4)).toContain("shield");
     expect(advantages(4)).not.toContain("detector");
     expect(advantages(4)).toContain("compass");
   });
@@ -595,7 +604,7 @@ describe("new cards", () => {
 
   it("every card but the old bonuses has its families listed", () => {
     for (const c of CARDS) {
-      if (isBonusCard(c.id) || ["detector", "extraLetter", "stolen", "tailwind"].includes(c.id)) continue;
+      if (isBonusCard(c.id) || ["detector", "extraLetter", "stolen", "tailwind", "emblem"].includes(c.id)) continue;
       expect(cardFamilies(c.id).length, c.id).toBeGreaterThan(0);
     }
   });
@@ -611,9 +620,11 @@ describe("new cards", () => {
     }
   });
 
-  it("a finisher only comes with 2 cards of its family", () => {
+  it("Emblema (the one finisher now) only comes with 2 cards of a family", () => {
     for (let i = 0; i < 200; i++) {
-      expect(drawChoice([], Math.random, { floor: 5, rareOnly: true })).not.toContain("hoard");
+      const c = drawChoice([], Math.random, { floor: 5, rareOnly: true });
+      expect(c).not.toContain("emblem");
+      expect(c).not.toContain("hoard");
     }
     const owned = [
       { id: "pocket", upgraded: false },
@@ -621,9 +632,48 @@ describe("new cards", () => {
     ];
     let seen = false;
     for (let i = 0; i < 400 && !seen; i++) {
-      seen = drawChoice(owned, Math.random, { floor: 5 }).includes("hoard");
+      seen = drawChoice(owned, Math.random, { floor: 5 }).includes("emblem");
     }
     expect(seen).toBe(true);
+    // +×0,2 for each card of the biggest family (mejorado 0,25)
+    expect(computeEffects([...owned, { id: "emblem", upgraded: false }]).scoreMultiplier).toBeCloseTo(1.4);
+    expect(computeEffects([...owned, { id: "emblem", upgraded: true }]).scoreMultiplier).toBeCloseTo(1.6);
+  });
+
+  it("second round of joins: each kept card does both jobs", () => {
+    const fxOf = (id: string, up = false) => computeEffects([{ id, upgraded: up }]);
+    expect([fxOf("hourglass").timeBonus, fxOf("hourglass").secondsPerWord]).toEqual([10, 1]);
+    expect([fxOf("tide").objectiveDelta, fxOf("tide").tidePct]).toEqual([-5, 2]);
+    expect([fxOf("rush").timeRewardFactor, fxOf("rush").climbPointsFactor]).toEqual([2, 2]);
+    expect(fxOf("treasurer").coinPointsBonus).toBe(10);
+    expect(fxOf("secondLife", true).phoenixMultiplier).toBe(1.25);
+    expect(fxOf("scholar", true).vowelMultiplier).toBe(2);
+    expect(fxOf("compass", true).idleHintSteady).toBe(true);
+    expect(fxOf("whirlPact").shuffleEveryMs).toBe(5000);
+    expect(fxOf("relicBuried").coinValueFactor).toBe(2);
+    // (Estático and Cortitas stay)
+    for (const id of ["static", "shorties"]) expect(CARD_BY_ID[id].eventOnly ?? false, id).toBe(false);
+  });
+
+  it("Dominó: starts with the letter the last one ended with; Crescendo up to +100 %", () => {
+    expect(dominoes("casa", "arte")).toBe(true);
+    expect(dominoes("casa", "mesa")).toBe(false);
+    expect(computeEffects([{ id: "crescendo", upgraded: false }]).crescendoStep).toBe(0.1);
+    expect(computeEffects([{ id: "crescendo", upgraded: true }]).crescendoStep).toBe(0.15);
+    expect(cardFamilies("crescendo")).toEqual(["cadena"]);
+    expect(CARD_BY_ID.crescendo.rarity).toBe("epic");
+  });
+
+  it("joined cards do what the retired ones did", () => {
+    const rhyme = computeEffects([{ id: "rhyme", upgraded: false }]);
+    expect(rhyme.anagramMultiplier).toBe(3);
+    const opening = computeEffects([{ id: "opening", upgraded: false }]);
+    expect(opening.kickoffWords).toBe(3);
+    const bolt = computeEffects([{ id: "bolt", upgraded: false }]);
+    expect([bolt.boltSeconds, bolt.boltCoins]).toEqual([20, 3]);
+    const target = computeEffects([{ id: "target", upgraded: true }]);
+    expect(target.hunterPoints).toBe(50);
+    for (const id of RETIRED_CARDS) expect(CARD_BY_ID[id]?.eventOnly, id).toBe(true);
   });
 
   it("a finisher adds ×0,15 for each card of its family", () => {
@@ -773,7 +823,7 @@ describe("BABEL families' new cards", () => {
 
   it("Rayo, Justo and Equilibrista multiply a whole passed floor", () => {
     expect(floorCardBonus(o, fx("bolt"), 200, floor)).toEqual({ bolt: 100 });
-    expect(floorCardBonus({ ...o, timeLeft: 20 }, fx("bolt"), 200, floor)).toEqual({});
+    expect(floorCardBonus({ ...o, timeLeft: 19 }, fx("bolt"), 200, floor)).toEqual({});
     expect(floorCardBonus(o, fx("exact"), 200, floor)).toEqual({ exact: 100 });
     expect(floorCardBonus({ ...o, wordsBeyondGoal: 1 }, fx("exact"), 200, floor)).toEqual({});
     expect(floorCardBonus(o, fx("tightrope"), 200, floor)).toEqual({ tightrope: 200 });
@@ -851,19 +901,20 @@ describe("BABEL LEXIO family", () => {
   it("tunes the bar, the steps and the combo window", () => {
     expect(fx(["spark"]).lexioBarFactor).toBe(0.8);
     expect(fx(["spark"], true).lexioBarFactor).toBe(0.7);
-    expect(fx(["longLexio"]).lexioMsFactor).toBe(1.5);
-    expect(fx(["chainWindow"], true).lexioComboMs).toBe(9000);
+    // (Chispa took LEXIO largo and Enlace)
+    expect(fx(["spark"]).lexioMsFactor).toBe(1.5);
+    expect(fx(["spark"], true).lexioComboMs).toBe(9000);
     expect(fx(["lexioGold"]).lexioCoinEvery).toBe(2);
     expect(fx(["warmUp"], true).lexioStartCharge).toBe(0.6);
     expect(fx(["frenzy"]).lexioMultBonus).toBe(0.5);
-    expect(fx(["lexioClock"]).lexioClimbSeconds).toBe(2);
+    expect(fx(["lexioClock"]).lexioClimbSeconds).toBe(3);
   });
 
   it("has its pacts: Fiebre halves words outside the steps, Barra pesada a bigger bar", () => {
     expect(fx(["fever"]).lexioOffFactor).toBe(0.5);
     expect(fx(["heavyBar"]).lexioBarFactor).toBe(1.5);
-    expect(CARD_BY_ID.fever.multiplier).toBe(1.4);
-    expect(CARD_BY_ID.heavyBar.multiplier).toBe(1.3);
+    expect(CARD_BY_ID.fever.multiplier).toBe(2);
+    expect(CARD_BY_ID.heavyBar.multiplier).toBe(1.5);
   });
 
   it("has a finisher and every card in the LEXIO family", () => {

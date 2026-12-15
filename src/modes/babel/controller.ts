@@ -28,6 +28,9 @@ import {
   floorEffects,
   PLAN_PER_FLOOR,
   RELIC_CHALICE_MAX,
+  RELIC_CHALICE_MIN,
+  RELIC_CROWN_COINS,
+  RETIRED_CARDS,
   RELIC_CLOCK,
   conflictsWith,
   drawCard,
@@ -115,7 +118,8 @@ export const INGOT_STEP = 0.05;
 /** Lingote: at most this much a floor · Corazón de piedra: lives counted
  *  at most (holding coins or lives pays, up to a point) */
 export const INGOT_MAX = 0.3;
-export const STONEHEART_MAX_LIVES = 3;
+/** Corazón de piedra: no cap since December 2026 */
+export const STONEHEART_MAX_LIVES = Infinity;
 
 /** Temerario's seconds a challenge (negative; 0 without it): apart from
  *  Vértigo mejorado's, so each chip shows its own card */
@@ -160,6 +164,12 @@ const prepareFloor = (floor: number, fresh = true) => {
     const paid = Math.min(Math.max(0, due), have + gain);
     mortgagePoints = Math.min(mortgage, have + gain) * e.mortgagePoints;
     if (gain > 0) startFx.push({ kind: "coins", amount: gain, card: "interest", start: true });
+    // Forjador: a harder letter, coins as its floor starts
+    const forged = e.boardLetter ? forgeCoins(e.boardLetter) : 0;
+    if (forged > 0) {
+      useBabelStore.getState().patch({ coins: useBabelStore.getState().coins + forged });
+      startFx.push({ kind: "coins", amount: forged, card: "wordForge", start: true });
+    }
     if (paid > 0) startFx.push({ kind: "coins", amount: -paid, card: "mortgage", start: true });
     if (mortgagePoints > 0) {
       startFx.push({ kind: "points", amount: mortgagePoints, card: "mortgage", start: true });
@@ -216,7 +226,10 @@ const prepareFloor = (floor: number, fresh = true) => {
   if (daredevilLoss < 0) {
     startFx.push({ kind: "seconds", amount: daredevilLoss, card: "daredevil", start: true });
   }
-  if (phoenix > 0) startFx.push({ kind: "seconds", amount: phoenix, card: "phoenix", start: true });
+  if (phoenix > 0) {
+    const card = useBabelStore.getState().cards.some((c) => c.id === "phoenix") ? "phoenix" : "secondLife";
+    startFx.push({ kind: "seconds", amount: phoenix, card, start: true });
+  }
   // Temerario mejorado: coins for each challenge
   const challengeCoins = fresh && !bonus ? e.challengeCoins * challenges : 0;
   if (challengeCoins > 0) {
@@ -259,6 +272,8 @@ const prepareFloor = (floor: number, fresh = true) => {
     combo: 0,
     lastWord: null,
     streakTimes: [],
+    crescendo: 0,
+    crescendoAt: 0,
     fx: stampFx(startFx),
     liveCoins: 0,
     bossHeal: 0,
@@ -412,25 +427,10 @@ const recordFloor = (o: FloorOutcome, passed: boolean): FloorResult => {
   const game = useGameStore.getState();
   const e = effects();
   const isBoss = run.floor >= BOSS_FLOOR;
-  // (Empujón's words give no coins from the cards: Bolsillo, Cosecha)
-  const pushed = (run.pushedWords ?? []).filter((w) => o.words.some((x) => x.word === w && x.guessed));
   // (Coleccionista: the floor's challenges)
   const challenges = Object.values(game.gameMechanics ?? {}).filter((on) => on === true).length;
   const coins = passed
-    ? floorCoins(
-        pushed.length
-          ? {
-              ...o,
-              challenges,
-              wordsFound: Math.max(0, o.wordsFound - pushed.length),
-              longWordsFound: Math.max(
-                0,
-                (o.longWordsFound ?? 0) - pushed.filter((w) => w.length >= 6).length,
-              ),
-            }
-          : { ...o, challenges },
-        e,
-      )
+    ? floorCoins({ ...o, challenges }, e)
     : 0;
   // Austero: the words past its first ones counted for the goal, not here
   const withheld = run.floorWithheld ?? 0;
@@ -526,6 +526,8 @@ const recordFloor = (o: FloorOutcome, passed: boolean): FloorResult => {
     combo: 0,
     lastWord: null,
     streakTimes: [],
+    crescendo: 0,
+    crescendoAt: 0,
     fx: [],
     liveCoins: 0,
     // Marea: floors passed with 20 s left (mejorada 15 s; not the
@@ -656,6 +658,11 @@ export const completeFloor = (o: FloorOutcome) => {
   useGameStore.getState().setMode("floor");
 };
 
+/** Cards that make no sense with this run's boss: Bruma (the list in the
+ *  fog) when the final boss is the fog itself */
+export const bossExclusions = (): string[] =>
+  useBabelStore.getState().bossId === "fog" ? ["silence"] : [];
+
 /** The relics offered: 3 of them, none that would do nothing (the forge
  *  with nothing to improve, a heart with Corazón roto) */
 export const drawRelics = (rand: () => number = Math.random): string[] => {
@@ -669,7 +676,7 @@ export const drawRelics = (rand: () => number = Math.random): string[] => {
     (id) =>
       !(id === "relicForge" && !run.cards.some(canUpgradeCard)) &&
       !(id === "relicHeart" && e.noLives && !e.livesToPoints) &&
-      !(id === "relicChalice" && run.coins <= 0) &&
+      !RETIRED_CARDS.includes(id) &&
       !(id === "relicKey" && (!shopAhead || run.freeItem)) &&
       !(id === "relicTotem" && run.totem) &&
       !(id === "relicBless" && run.blessPending) &&
@@ -689,11 +696,17 @@ const applyRelic = (id: string) => {
   const run = useBabelStore.getState();
   switch (id) {
     case "relicCrown":
+      // (and 10 coins since December 2026)
+      run.patch({ cards: keepInstant(run.cards, id, 1, run.floor), coins: run.coins + RELIC_CROWN_COINS });
+      return;
     case "relicThorns":
+    case "relicBuried":
       run.patch({ cards: keepInstant(run.cards, id, 1, run.floor) });
       return;
     case "relicChalice":
-      run.patch({ coins: run.coins + Math.min(run.coins, RELIC_CHALICE_MAX) });
+      run.patch({
+        coins: run.coins + Math.min(Math.max(run.coins, RELIC_CHALICE_MIN), RELIC_CHALICE_MAX),
+      });
       return;
     case "relicKey":
       run.patch({ freeItem: true });
@@ -706,7 +719,11 @@ const applyRelic = (id: string) => {
       return;
     case "relicOracle":
       // The boss and another one: chosen in the antesala
-      if (run.bossId) run.patch({ bossOptions: [run.bossId, bossFor([run.bossId])] });
+      // (the boss and two more since December 2026)
+      if (run.bossId) {
+        const second = bossFor([run.bossId]);
+        run.patch({ bossOptions: [run.bossId, second, bossFor([run.bossId, second])] });
+      }
       return;
     case "relicForge": {
       // A card you have, improved at random (everyone sees the hammer)
@@ -756,6 +773,7 @@ const openChoice = () => {
     // Eco / Tijeras need a card after them: not in the last choice
     allowInstantNext: run.floor < BOSS_FLOOR - 1,
     floor: run.floor,
+    exclude: bossExclusions(),
   });
   run.patch({
     choice,
@@ -796,7 +814,7 @@ export const rerollChoice = () => {
     rareOnly: run.choiceRareOnly,
     allowInstantNext: run.floor < BOSS_FLOOR - 1,
     floor: run.floor,
-    exclude: run.choice ?? [],
+    exclude: [...(run.choice ?? []), ...bossExclusions()],
   });
   if (choice.length === 0) return;
   log({ type: "reroll", price: 0 });
@@ -824,9 +842,19 @@ const openNext = () => {
 };
 
 /** Forjador de palabras: letters it can offer (they repeat in many words) */
-const FORGE_LETTERS: Record<string, string> = {
-  es: "aeiorsnlct",
-  en: "aeiorsnlt",
+/** Forjador: one letter of each group (easy, middle, hard; the hard ones
+ *  still come twice in enough boards), and the harder, the more coins as
+ *  the floor starts (FORGE_COINS) */
+const FORGE_LETTERS: Record<string, [string, string, string]> = {
+  es: ["aeiorsnlct", "dubmpvh", "gfz"],
+  en: ["aeiorsnlt", "dcmpgbu", "fhvwykz"],
+};
+export const FORGE_COINS = [0, 3, 6];
+/** The coins a Forjador letter gives (its group's) */
+export const forgeCoins = (letter: string, lang = getPlayLanguage()): number => {
+  const groups = FORGE_LETTERS[lang] ?? FORGE_LETTERS.es;
+  const i = groups.findIndex((g) => g.includes(letter.toLowerCase()));
+  return i < 0 ? 0 : FORGE_COINS[i];
 };
 
 /** The strategy cards' options for the next floor (Destino's challenges,
@@ -841,13 +869,10 @@ const drawPlan = (): BabelRunState["plan"] => {
     has("fate") && next < BOSS_FLOOR
       ? fateOptions(next, e, Math.random, useGameStore.getState().gameDifficulty)
       : [];
-  const pool = (FORGE_LETTERS[getPlayLanguage()] ?? FORGE_LETTERS.es).split("");
+  // (one of each group, easy to hard)
+  const groups = FORGE_LETTERS[getPlayLanguage()] ?? FORGE_LETTERS.es;
   const letters = has("wordForge")
-    ? pool
-        .map((l) => ({ l, k: Math.random() }))
-        .sort((a, b) => a.k - b.k)
-        .slice(0, 3)
-        .map(({ l }) => l.toUpperCase())
+    ? groups.map((g) => g[Math.floor(Math.random() * g.length)].toUpperCase())
     : [];
   return {
     floor: next,
@@ -1006,6 +1031,7 @@ const afterChoice = () => {
     bleedAtShop();
     const now = useBabelStore.getState();
     const shop = generateShop(now.floor, now.cards, shopEffects(), Math.random, now.seenShop, {
+      exclude: bossExclusions(),
       lifeChance: 1,
     });
     after.patch({
@@ -1127,8 +1153,11 @@ export const addCard = (cardId: string) => {
   const card = CARD_BY_ID[cardId];
   if (!card) return;
   if (card.instant === "echo") {
+    // (Eco does Tijeras' job too since December 2026: the next card, an
+    // advantage ×2 or a pact at half)
     run.patch({
       echoPending: true,
+      scissorsPending: true,
       cards: keepInstant(run.cards, cardId, 1, run.floor),
     });
     return;
@@ -1144,12 +1173,17 @@ export const addCard = (cardId: string) => {
   const scissors = run.scissorsPending && card.kind === "pact" && !!card.scalable;
   // Eco / Tijeras used: they stay in the hand, crossed out once all of
   // them are used (with two, the second one still waits)
+  // (a pact uses an old run's Tijeras if there is one, else Eco)
+  const cutBy = hasUnspent(run.cards, "scissors") ? "scissors" : "echo";
   const used = (cards: OwnedCard[]) =>
-    spendInstant(spendInstant(cards, echo ? "echo" : ""), scissors ? "scissors" : "");
-  const stillPending = (cards: OwnedCard[]) => ({
-    ...(echo ? { echoPending: hasUnspent(cards, "echo") } : {}),
-    ...(scissors ? { scissorsPending: hasUnspent(cards, "scissors") } : {}),
-  });
+    spendInstant(spendInstant(cards, echo ? "echo" : ""), scissors ? cutBy : "");
+  const stillPending = (cards: OwnedCard[]) =>
+    echo || scissors
+      ? {
+          echoPending: hasUnspent(cards, "echo"),
+          scissorsPending: hasUnspent(cards, "scissors") || hasUnspent(cards, "echo"),
+        }
+      : {};
   if (card.instant === "extraLife") {
     const n = echo ? 2 : 1;
     const cards = used(keepInstant(run.cards, cardId, n, run.floor));
@@ -1222,7 +1256,7 @@ export const EVENT_POOL: EventOption[] = [
   "push",
   "bossWeak",
   "alchemy",
-  "sacrifice",
+  // ("sacrifice": no longer offered since December 2026; old runs keep it)
   // ("golden": Diana does it now; old runs may still have it)
   "hotFloor",
   "discount",
@@ -1410,15 +1444,24 @@ export const chooseCard = (cardId: string) => {
   // with the hammer's window (what it turned into, animated) on every screen
   const blessed = useBabelStore.getState();
   if (blessed.blessPending && card.upgradable) {
+    // (and, since December 2026, one more of your cards of its kind,
+    // advantage or pact, at random)
+    const sameKind = blessed.cards.filter(
+      (c) => c.id !== cardId && CARD_BY_ID[c.id]?.kind === card.kind && canUpgradeCard(c),
+    );
+    const also = sameKind.length ? sameKind[Math.floor(Math.random() * sameKind.length)].id : null;
     blessed.patch({
       blessPending: false,
       cards: spendInstant(
-        blessed.cards.map((c): OwnedCard => (c.id === cardId ? { ...c, upgraded: true } : c)),
+        blessed.cards.map((c): OwnedCard =>
+          c.id === cardId || c.id === also ? { ...c, upgraded: true } : c,
+        ),
         "relicBless",
       ),
       reveal: { n: (blessed.reveal?.n ?? 0) + 1, kind: "upgrade", card: cardId, relic: true },
     });
     upgradedNow(cardId);
+    if (also) upgradedNow(also);
   }
   useBabelStore.getState().patch({ lastPicked: [...run.lastPicked, cardId] });
   const after = useBabelStore.getState();
@@ -1534,6 +1577,7 @@ export const rerollShop = () => {
   // (the extra life: not always after a reroll; in the last shop, less
   // often without CORAZONES cards)
   const shop = generateShop(run.floor, run.cards, shopEffects(), Math.random, run.seenShop, {
+    exclude: bossExclusions(),
     lifeChance: shopLifeChance(run.cards, run.floor, true),
   });
   run.patch({
@@ -1652,12 +1696,12 @@ export const buy = (offerKey: string): BuyResult => {
  *  Corazón roto turns the lives you have into points */
 const upgradedNow = (cardId: string) => {
   const run = useBabelStore.getState();
-  // Segunda vida mejorada: +5 coins · Eco / Tijeras mejoradas: one more use
-  if (cardId === "secondLife") run.patch({ coins: run.coins + SECOND_LIFE_UP_COINS });
+  // Eco / Tijeras mejoradas: one more use (Segunda vida mejorada: Fénix,
+  // in its apply; it gave 5 coins before December 2026)
   if (cardId === "echo" || cardId === "scissors") {
     run.patch({
       cards: keepInstant(run.cards, cardId, 1, run.floor),
-      ...(cardId === "echo" ? { echoPending: true } : { scissorsPending: true }),
+      ...(cardId === "echo" ? { echoPending: true, scissorsPending: true } : { scissorsPending: true }),
     });
   }
   if (cardId === "purist") {

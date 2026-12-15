@@ -71,8 +71,14 @@ export interface BabelEffects {
   fatigueSince: number;
   /** Words of 6+ letters (Erudito) */
   longWordMultiplier: number;
+  /** Tesoro enterrado: the coins left at the end × this */
+  coinValueFactor: number;
+  /** Brújula mejorada: its hints keep coming while you find words */
+  idleHintSteady: boolean;
   /** Each word in a row without a mistake +1 point more, up to this (Combo) */
   comboCap: number;
+  /** Crescendo: each word in a row worth this much more (0: no card) */
+  crescendoStep: number;
   /** Remate: words in the last this-many ms count triple (0 = none) */
   finaleMs: number;
   /** Coins per word of 6+ letters (Cosecha) */
@@ -145,6 +151,8 @@ export interface BabelEffects {
   forgiveErrors: number;
   /** Coins for a floor passed with 10 s or more left (Prisa mejorada) */
   fastFinishCoins: number;
+  /** Rayo: coins for a floor passed with its seconds left */
+  boltCoins: number;
   /** Coins for every floor passed (Reloj roto mejorado) */
   floorPassCoins: number;
   /** Ladrón mejorado: a stolen word written again gives these seconds… */
@@ -350,7 +358,10 @@ export const BASE_EFFECTS: BabelEffects = {
   fatigueSeconds: 0,
   fatigueSince: 0,
   longWordMultiplier: 1,
+  coinValueFactor: 1,
+  idleHintSteady: false,
   comboCap: 0,
+  crescendoStep: 0,
   finaleMs: 0,
   coinsPerLongWord: 0,
   kickoffPerLetter: 0,
@@ -385,6 +396,7 @@ export const BASE_EFFECTS: BabelEffects = {
   betWin: 1,
   forgiveErrors: 0,
   fastFinishCoins: 0,
+  boltCoins: 0,
   floorPassCoins: 0,
   recoverSeconds: 0,
   recoverCoins: 0,
@@ -497,15 +509,20 @@ export const FAMILIES: Family[] = [
   "apoyo",
 ];
 /** Families that pull their cards and have a finisher */
-export const PLAY_FAMILIES = FAMILIES.filter((f) => f !== "apoyo");
+/** MESURA: out since December 2026 (Techo, Equilibrista and Austero went;
+ *  Remate and Mano fría moved). Kept in FAMILIES so old runs still draw its
+ *  emblem, but it no longer counts nor pulls cards */
+export const RETIRED_FAMILIES: Family[] = ["mesura"];
+export const PLAY_FAMILIES = FAMILIES.filter((f) => f !== "apoyo" && !RETIRED_FAMILIES.includes(f));
 
-/** Each card's families (one or two; none: neutral) */
+/** Each card's family: one each since December 2026, so every card has its
+ *  own identity (some had two before; retired cards keep theirs) */
 export const CARD_FAMILIES: Record<string, Family[]> = {
   hourglass: ["veloz"],
   lowAim: ["veloz"],
   goldenVowels: ["lexico"],
   inheritance: ["veloz"],
-  streak: ["cadena", "veloz"],
+  streak: ["cadena"],
   shorties: ["lexico"],
   longWords: ["lexico"],
   secondLife: ["corazones"],
@@ -515,7 +532,7 @@ export const CARD_FAMILIES: Record<string, Family[]> = {
   interest: ["avaro"],
   calm: ["corazones"],
   combo: ["cadena"],
-  harvest: ["avaro", "lexico"],
+  harvest: ["lexico"],
   kickoff: ["veloz"],
   scholar: ["lexico"],
   climber: ["veloz"],
@@ -523,9 +540,10 @@ export const CARD_FAMILIES: Record<string, Family[]> = {
   perfectionist: ["perfeccion"],
   opening: ["veloz"],
   rhyme: ["cadena"],
+  crescendo: ["cadena"],
   hunter: ["perfeccion", "avaro"],
   anagram: ["cadena"],
-  target: ["perfeccion", "avaro"],
+  target: ["perfeccion"],
   compass: ["perfeccion"],
   tide: ["veloz"],
   sacrifice: ["corazones"],
@@ -537,7 +555,7 @@ export const CARD_FAMILIES: Record<string, Family[]> = {
   hawkEye: ["apoyo"],
   lantern: ["apoyo"],
   shield: ["apoyo"],
-  finale: ["apoyo", "mesura"],
+  finale: ["veloz"],
   echo: ["apoyo"],
   scissors: ["apoyo"],
   relicCrown: ["apoyo"],
@@ -552,6 +570,7 @@ export const CARD_FAMILIES: Record<string, Family[]> = {
   relicThorns: ["apoyo"],
   relicClock: ["apoyo"],
   relicOracle: ["apoyo"],
+  relicBuried: ["apoyo"],
   againstClock: ["veloz"],
   greed: ["avaro"],
   blind: ["retador"],
@@ -563,8 +582,8 @@ export const CARD_FAMILIES: Record<string, Family[]> = {
   bet: ["perfeccion"],
   forger: ["retador"],
   hurry: ["veloz"],
-  purist: ["avaro", "corazones"],
-  brokenClock: ["retador", "mesura"],
+  purist: ["avaro"],
+  brokenClock: ["retador"],
   thiefPact: ["retador"],
   whirlPact: ["retador"],
   mortgage: ["avaro"],
@@ -576,8 +595,8 @@ export const CARD_FAMILIES: Record<string, Family[]> = {
   mask: ["retador"],
   storm: ["retador"],
   pride: ["perfeccion"],
-  cold: ["mesura", "apoyo"],
-  loan: ["veloz", "apoyo"],
+  cold: ["retador"],
+  loan: ["veloz"],
   // The new ones
   ingot: ["avaro"],
   treasurer: ["avaro"],
@@ -590,7 +609,7 @@ export const CARD_FAMILIES: Record<string, Family[]> = {
   shortcut: ["veloz"],
   comet: ["veloz"],
   tamer: ["retador"],
-  collector: ["avaro", "retador"],
+  collector: ["retador"],
   adrenaline: ["retador"],
   daredevil: ["retador"],
   arena: ["retador"],
@@ -606,16 +625,16 @@ export const CARD_FAMILIES: Record<string, Family[]> = {
   goldMeasure: ["mesura"],
   chainGold: ["cadena"],
   lexicon: ["lexico"],
-  clean: ["corazones", "perfeccion"],
+  clean: ["corazones"],
   masterwork: ["perfeccion"],
   // LEXIO (the ladder of MODO LEXIO, always on in BABEL)
   spark: ["lexio"],
   longLexio: ["lexio"],
-  chainWindow: ["lexio", "cadena"],
-  lexioGold: ["lexio", "avaro"],
+  chainWindow: ["lexio"],
+  lexioGold: ["lexio"],
   warmUp: ["lexio"],
   frenzy: ["lexio"],
-  lexioClock: ["lexio", "veloz"],
+  lexioClock: ["lexio"],
   fever: ["lexio"],
   heavyBar: ["lexio"],
   lexioCrown: ["lexio"],
@@ -650,6 +669,24 @@ export const finisherStep = (id: string, upgraded: boolean) =>
     : upgraded
       ? FINISHER_UP
       : FINISHER;
+
+/** Emblema: +× this for each card of your biggest family */
+/** Dominó: a word that starts with the letter the one before ended with */
+export const dominoes = (before: string, word: string) =>
+  before.length > 0 && word.length > 0 && before[before.length - 1] === word[0];
+
+/** Crescendo: the most a word can add (+100 %), and the seconds without a
+ *  word that start it again */
+export const CRESCENDO_MAX = 1;
+export const CRESCENDO_GAP_MS = 8000;
+export const EMBLEM_STEP = 0.2;
+export const EMBLEM_STEP_UP = 0.3;
+export const emblemStep = (upgraded: boolean) => (upgraded ? EMBLEM_STEP_UP : EMBLEM_STEP);
+/** How many cards your biggest family has */
+export const biggestFamily = (owned: { id: string }[]): number => {
+  const counts = familyCounts(owned);
+  return Math.max(0, ...PLAY_FAMILIES.map((f) => counts[f]));
+};
 
 /** How many cards of each family you have (APOYO apart; a card of two
  *  families counts in both) */
@@ -750,9 +787,10 @@ export const RELIC_IDS = [
   "relicThorns",
   "relicClock",
   "relicOracle",
+  "relicBuried",
 ] as const;
 /** Relics that stay in the hand (they act every floor) */
-export const RELICS_KEPT = ["relicCrown", "relicThorns"];
+export const RELICS_KEPT = ["relicCrown", "relicThorns", "relicBuried"];
 export const isRelic = (id: string) => CARD_BY_ID[id]?.kind === "relic";
 /** Corona: multiplier for the run, each one */
 export const RELIC_CROWN = 0.25;
@@ -762,13 +800,17 @@ export const RELIC_GOLD = 20;
 export const RELIC_CHOICE = 3;
 /** Cáliz: your coins ×2, up to this many more */
 export const RELIC_CHALICE_MAX = 30;
+/** Cáliz: at least this many (December 2026: Cofre de oro inside it) */
+export const RELIC_CHALICE_MIN = 15;
 /** Tótem: a floor failed with this share of its goal counts as passed */
 export const RELIC_TOTEM_SHARE = 0.5;
 /** Corona de espinas: multiplier, and the goal % it adds */
-export const RELIC_THORNS = 0.5;
+export const RELIC_THORNS = 0.75;
 export const RELIC_THORNS_GOAL = 5;
-/** Reloj de bronce: freezes */
+/** Reloj de bronce: freezes (old runs; Tesoro enterrado took its place) */
 export const RELIC_CLOCK = 2;
+/** Corona: coins it gives too */
+export const RELIC_CROWN_COINS = 10;
 /** Vértigo: the challenges show this % of the floor later */
 export const VERTIGO_LATE_PCT = 10;
 
@@ -838,6 +880,8 @@ export const CARDS: CardDefinition[] = [
     apply: (e, up, k) => ({
       ...e,
       timeBonus: e.timeBonus + (up ? 15 : 10) * k,
+      // (Imán inside it since December 2026: every word +1 s)
+      secondsPerWord: e.secondsPerWord + k,
     }),
   },
   {
@@ -933,11 +977,13 @@ export const CARDS: CardDefinition[] = [
     rarity: "rare",
     upgradable: true,
     scalable: true,
-    // Words of 7+ letters: +5 s and ×2 (mejorada +8 s and ×3)
+    // Words of 6+ letters (7+ before December 2026, when Cosecha joined
+    // it): ×2, +5 s and 1 coin (mejorada ×3, +8 s and 2 coins)
     apply: (e, up, k) => ({
       ...e,
       secondsLongWord: e.secondsLongWord + (up ? 8 : 5) * k,
-      longerWordMultiplier: e.longerWordMultiplier * (1 + (up ? 2 : 1) * k),
+      longWordMultiplier: e.longWordMultiplier * (1 + (up ? 2 : 1) * k),
+      coinsPerLongWord: e.coinsPerLongWord + (up ? 2 : 1) * k,
     }),
   },
   {
@@ -945,10 +991,18 @@ export const CARDS: CardDefinition[] = [
     kind: "advantage",
     rarity: "epic",
     instant: "extraLife",
-    // Mejorada: +5 coins (given when improved)
+    // Mejorada (Fénix inside it since December 2026): a failed floor played
+    // again, +10 s and all its points ×1,25
     upgradable: true,
     scalable: true,
-    apply: (e) => e,
+    apply: (e, up) =>
+      up
+        ? {
+            ...e,
+            phoenixSeconds: Math.max(e.phoenixSeconds, 10),
+            phoenixMultiplier: Math.max(e.phoenixMultiplier, 1.25),
+          }
+        : e,
   },
   {
     id: "pocket",
@@ -1053,14 +1107,20 @@ export const CARDS: CardDefinition[] = [
     rarity: "epic",
     upgradable: true,
     // The hard letters (J, Ñ, Q, X, Z, K, W, Y, V) ×3 (mejorada ×5)
-    apply: (e, up) => ({ ...e, hardLetterMultiplier: up ? 5 : 3 }),
+    // (Vocales de oro inside it since December 2026: mejorado, the vowels ×2)
+    apply: (e, up) => ({
+      ...e,
+      hardLetterMultiplier: up ? 5 : 3,
+      vowelMultiplier: up ? Math.max(e.vowelMultiplier, 2) : e.vowelMultiplier,
+    }),
   },
   {
     id: "echo",
     kind: "advantage",
-    rarity: "rare",
+    rarity: "epic",
     instant: "echo",
-    // Mejorado: the next two advantages (one more use, given when improved)
+    // The next card: an advantage counts double, a pact punishes half (Tijeras
+    // inside it since December 2026) · mejorado: the next two (one more use)
     upgradable: true,
     apply: (e) => e,
   },
@@ -1118,11 +1178,24 @@ export const CARDS: CardDefinition[] = [
     upgradable: true,
     scalable: true,
     // Estreno: the first word of each floor ×4 (mejorada: the first two)
+    // (and Arranque's seconds since December 2026: the first 3 words, 5
+    // mejorada, a second per letter)
     apply: (e, up, k) => ({
       ...e,
       openingWords: Math.max(e.openingWords, up ? 2 : 1),
       openingMultiplier: Math.max(e.openingMultiplier, 1 + 3 * k),
+      kickoffPerLetter: e.kickoffPerLetter + k,
+      kickoffWords: Math.max(e.kickoffWords, up ? 5 : 3),
     }),
+  },
+  {
+    // Crescendo: each word in a row worth 10 % more than the one before (up
+    // to +100 %); 8 s without a word start it again (mejorado 15 %)
+    id: "crescendo",
+    kind: "advantage",
+    rarity: "epic",
+    upgradable: true,
+    apply: (e, up) => ({ ...e, crescendoStep: Math.max(e.crescendoStep, up ? 0.15 : 0.1) }),
   },
   {
     id: "rhyme",
@@ -1130,12 +1203,20 @@ export const CARDS: CardDefinition[] = [
     rarity: "rare",
     upgradable: true,
     scalable: true,
+    // DOMINÓ since December 2026 (id kept for saved runs): a word that
+    // starts with the letter the one before ended with, or with the same
+    // letters as one already found, ×3 and +2 s (mejorado ×4 and +3 s);
+    // the rhyme rule is gone
     // Rima: a word ending like the one before (last 2 letters) ×3 and
     // +2 s (mejorada: ×4 and +3 s)
     apply: (e, up, k) => ({
       ...e,
       rhymeMultiplier: Math.max(e.rhymeMultiplier, 1 + (up ? 3 : 2) * k),
       rhymeSeconds: e.rhymeSeconds + (up ? 3 : 2),
+      // (Anagramista inside it since December 2026: a word with the same
+      // letters as one found before pays the same)
+      anagramMultiplier: Math.max(e.anagramMultiplier, 1 + (up ? 3 : 2) * k),
+      anagramSeconds: e.anagramSeconds + (up ? 3 : 2),
     }),
   },
   {
@@ -1177,15 +1258,23 @@ export const CARDS: CardDefinition[] = [
     // Diana: a word of each floor shines, +8 s and 2 coins (mejorada: two)
     apply: (e, up, k) => ({
       ...e,
-      targetWords: Math.max(e.targetWords, up ? 2 : 1),
+      targetWords: Math.max(e.targetWords, 1),
       targetSeconds: e.targetSeconds + 8 * k,
       targetCoins: e.targetCoins + 2 * k,
+      // Mejorada (December 2026: Cazador inside it): the longest word too
+      ...(up
+        ? {
+            hunterSeconds: e.hunterSeconds + 8 * k,
+            hunterCoins: e.hunterCoins + 2 * k,
+            hunterPoints: e.hunterPoints + 50 * k,
+          }
+        : {}),
     }),
   },
   {
     id: "compass",
     kind: "advantage",
-    rarity: "common",
+    rarity: "rare",
     upgradable: true,
     // Brújula: the hint letter comes after 5 s without a word (mejorada
     // 4 s), up to 5 a floor
@@ -1193,6 +1282,8 @@ export const CARDS: CardDefinition[] = [
       ...e,
       idleHintMs: Math.min(e.idleHintMs || Infinity, up ? 4000 : 5000),
       idleHintMax: Math.max(e.idleHintMax, 5),
+      // (mejorada: every 4 s, words found or not)
+      idleHintSteady: e.idleHintSteady || up,
     }),
   },
   {
@@ -1207,6 +1298,9 @@ export const CARDS: CardDefinition[] = [
       ...e,
       tideSeconds: e.tideSeconds ? Math.min(e.tideSeconds, up ? 15 : 20) : up ? 15 : 20,
       tidePct: e.tidePct + (up ? 3 : 2) * k,
+      // (Mira baja inside it since December 2026: the goal −5 % from the
+      // start, mejorada −8 %)
+      objectiveDelta: e.objectiveDelta - (up ? 8 : 5) * k,
     }),
   },
   // ── Families' advantages (December 2026) ──────────────────
@@ -1225,7 +1319,13 @@ export const CARDS: CardDefinition[] = [
     kind: "advantage",
     rarity: "rare",
     upgradable: true,
-    apply: (e, up) => ({ ...e, treasurerEvery: up ? 3 : 5 }),
+    // (and Hucha's since December 2026: every coin earned +10 points,
+    // mejorado +20)
+    apply: (e, up) => ({
+      ...e,
+      treasurerEvery: up ? 3 : 5,
+      coinPointsBonus: e.coinPointsBonus + (up ? 20 : 10),
+    }),
   },
   {
     // Mecenas: a hint letter at a floor's start for every 10 coins, up to 3
@@ -1258,7 +1358,14 @@ export const CARDS: CardDefinition[] = [
     kind: "advantage",
     rarity: "rare",
     upgradable: true,
-    apply: (e, up) => ({ ...e, boltSeconds: up ? 25 : 30, boltMultiplier: up ? 1.75 : 1.5 }),
+    // (since December 2026 at 20 s, mejorado 15, and with Atajo's coins:
+    // +3, mejorado +5)
+    apply: (e, up) => ({
+      ...e,
+      boltSeconds: up ? 15 : 20,
+      boltMultiplier: up ? 1.75 : 1.5,
+      boltCoins: e.boltCoins + (up ? 5 : 3),
+    }),
   },
   {
     // A toda prisa: the seconds left give double points (mejorada ×3)
@@ -1267,7 +1374,13 @@ export const CARDS: CardDefinition[] = [
     rarity: "common",
     upgradable: true,
     scalable: true,
-    apply: (e, up, k) => ({ ...e, timeRewardFactor: e.timeRewardFactor + (up ? 2 : 1) * k }),
+    // (Escalador inside it since December 2026: the climbing points ×2 too,
+    // mejorada ×3)
+    apply: (e, up, k) => ({
+      ...e,
+      timeRewardFactor: e.timeRewardFactor + (up ? 2 : 1) * k,
+      climbPointsFactor: e.climbPointsFactor + (up ? 2 : 1) * k,
+    }),
   },
   {
     // Atajo: a floor passed with 10 s or more left, +3 coins (mejorado +5)
@@ -1372,13 +1485,13 @@ export const CARDS: CardDefinition[] = [
   },
   // PERFECCIÓN (and CORAZONES)
   {
-    // Pleno: a perfect floor gives an extra life, once every 3 floors
+    // Pleno: a perfect floor gives an extra life, once every 2 floors
     // (mejorado: every one)
     id: "clean",
     kind: "advantage",
     rarity: "rare",
     upgradable: true,
-    apply: (e, up) => ({ ...e, cleanEvery: up ? 1 : 3 }),
+    apply: (e, up) => ({ ...e, cleanEvery: up ? 1 : 2 }),
   },
   // LEXIO: the ladder (MODO / SÚPER / HIPER LEXIO) is always on in
   // BABEL; these make it easier or stronger
@@ -1389,7 +1502,14 @@ export const CARDS: CardDefinition[] = [
     kind: "advantage",
     rarity: "common",
     upgradable: true,
-    apply: (e, up) => ({ ...e, lexioBarFactor: e.lexioBarFactor * (up ? 0.7 : 0.8) }),
+    // (LEXIO largo and Enlace inside it since December 2026: steps ×1,5 /
+    // ×2 long, words chain with 7 / 9 s)
+    apply: (e, up) => ({
+      ...e,
+      lexioBarFactor: e.lexioBarFactor * (up ? 0.7 : 0.8),
+      lexioMsFactor: e.lexioMsFactor * (up ? 2 : 1.5),
+      lexioComboMs: Math.max(e.lexioComboMs, up ? 9000 : 7000),
+    }),
   },
   {
     // LEXIO largo: every step lasts ×1,5 (mejorado ×2)
@@ -1439,7 +1559,7 @@ export const CARDS: CardDefinition[] = [
     kind: "advantage",
     rarity: "common",
     upgradable: true,
-    apply: (e, up) => ({ ...e, lexioClimbSeconds: e.lexioClimbSeconds + (up ? 3 : 2) }),
+    apply: (e, up) => ({ ...e, lexioClimbSeconds: e.lexioClimbSeconds + (up ? 5 : 3) }),
   },
   // Finishers: +×0,15 for each card of the family you have (the
   // multiplier is added in computeEffects; only offered with 2 of them)
@@ -1452,10 +1572,20 @@ export const CARDS: CardDefinition[] = [
       apply: (e) => e,
     }),
   ),
+  // Emblema: the one finisher now (December 2026: one per family before):
+  // +×0,2 for each card of your biggest family (mejorado ×0,25; added in
+  // computeEffects; only offered with 2 cards of one family)
+  {
+    id: "emblem",
+    kind: "advantage",
+    rarity: "epic",
+    upgradable: true,
+    apply: (e) => e,
+  },
   // Only from the event
   {
-    // Viento a favor: every floor passed adds ×0,03 more (×0,08 instead of
-    // ×0,05; mejorado ×0,1)
+    // Viento a favor: every floor passed adds ×0,05 more (×0,1 instead of
+    // ×0,05; mejorado ×0,15)
     id: "tailwind",
     kind: "advantage",
     rarity: "rare",
@@ -1463,7 +1593,7 @@ export const CARDS: CardDefinition[] = [
     upgradable: true,
     apply: (e, up) => ({
       ...e,
-      climbMultiplierBonus: e.climbMultiplierBonus + (up ? 0.05 : 0.03),
+      climbMultiplierBonus: e.climbMultiplierBonus + (up ? 0.1 : 0.05),
     }),
   },
   {
@@ -1578,6 +1708,16 @@ export const CARDS: CardDefinition[] = [
   },
   { id: "relicClock", kind: "relic", rarity: "epic", eventOnly: true, instant: "relic", apply: (e) => e },
   { id: "relicOracle", kind: "relic", rarity: "epic", eventOnly: true, instant: "relic", apply: (e) => e },
+  {
+    // Tesoro enterrado: stays in the hand; the coins left at the end are
+    // worth double (k: how many)
+    id: "relicBuried",
+    kind: "relic",
+    rarity: "epic",
+    eventOnly: true,
+    instant: "relic",
+    apply: (e, _up, k) => ({ ...e, coinValueFactor: e.coinValueFactor + k }),
+  },
   // ── Bonuses (old elite floors' rewards; runs saved with them) ──
   {
     id: "bonusTime",
@@ -1660,7 +1800,7 @@ export const CARDS: CardDefinition[] = [
     kind: "pact",
     rarity: "common",
     // (goal +10 % is a lot: the coins alone didn't pay for it)
-    multiplier: 1.35,
+    multiplier: 1.5,
     scalable: true,
     // Mejorado: coins ×2 instead of ×1,5
     apply: (e, up, k) => ({
@@ -1714,7 +1854,7 @@ export const CARDS: CardDefinition[] = [
     id: "silence",
     kind: "pact",
     rarity: "epic",
-    multiplier: 1.75,
+    multiplier: 2,
     scalable: true,
     // Mejorado: the longest words do show their length · Tijeras: the
     // first column does
@@ -1728,7 +1868,7 @@ export const CARDS: CardDefinition[] = [
   {
     id: "glass",
     kind: "pact",
-    rarity: "common",
+    rarity: "rare",
     // (each mistake costs seconds: typing fast hurts, so it pays a lot)
     multiplier: 2,
     scalable: true,
@@ -1805,7 +1945,7 @@ export const CARDS: CardDefinition[] = [
     id: "purist",
     kind: "pact",
     rarity: "epic",
-    multiplier: 2.25,
+    multiplier: 2,
     scalable: true,
     // Mejorado (only the event can): +1 extra life, given when improved ·
     // Tijeras: only the second shop is gone
@@ -1815,7 +1955,7 @@ export const CARDS: CardDefinition[] = [
     id: "brokenClock",
     kind: "pact",
     rarity: "common",
-    multiplier: 1.15,
+    multiplier: 1.25,
     scalable: true,
     // Mejorado: every floor passed +2 coins · Tijeras: the last 10 s show
     apply: (e, up, k) => ({
@@ -1850,7 +1990,7 @@ export const CARDS: CardDefinition[] = [
     // Mejorado: every time the letters shuffle by themselves, +1 s
     apply: (e, up, k) => ({
       ...e,
-      shuffleEveryMs: Math.round(6000 / k),
+      shuffleEveryMs: Math.round(5000 / k),
       shuffleSeconds: e.shuffleSeconds + (up ? 1 : 0),
     }),
   },
@@ -1858,22 +1998,23 @@ export const CARDS: CardDefinition[] = [
     id: "mortgage",
     kind: "pact",
     rarity: "rare",
-    multiplier: 1.5,
+    multiplier: 1.75,
     coinsOnPick: 25,
     scalable: true,
-    // −10 coins on each of the 4 floors after it (then it's paid) ·
-    // mejorado: each coin paid when a floor starts gives 5 points
+    // Hipoteca (with Usura inside since December 2026): +25 coins now, and
+    // no buying that leaves you with 10 coins or less (Tijeras 5) ·
+    // mejorada: every floor passed +2 coins (old runs' payments: gone)
     apply: (e, up, k) => ({
       ...e,
-      mortgageCoins: e.mortgageCoins + Math.round(10 * k),
-      mortgagePoints: e.mortgagePoints + (up ? 5 : 0),
+      minCoinsKept: Math.max(e.minCoinsKept, k < 1 ? 6 : 11),
+      floorPassCoins: e.floorPassCoins + (up ? 2 : 0),
     }),
   },
   {
     id: "noLives",
     kind: "pact",
     rarity: "epic",
-    multiplier: 1.75,
+    multiplier: 2,
     scalable: true,
     // Mejorado: every extra life you have or buy becomes 100 points (the
     // shop sells them again) · Tijeras: the first extra life still works ·
@@ -1921,7 +2062,7 @@ export const CARDS: CardDefinition[] = [
     id: "noTip",
     kind: "pact",
     rarity: "common",
-    multiplier: 1.25,
+    multiplier: 1.35,
     scalable: true,
     // The seconds left give no points nor coins (the boss's still do) ·
     // mejorado: a quarter of them go to the next floor · Tijeras: half
@@ -2014,8 +2155,8 @@ export const CARDS: CardDefinition[] = [
     // mejorada: every step multiplies 0,25 more
     id: "fever",
     kind: "pact",
-    rarity: "common",
-    multiplier: 1.4,
+    rarity: "rare",
+    multiplier: 2,
     scalable: true,
     apply: (e, up, k) => ({
       ...e,
@@ -2029,7 +2170,7 @@ export const CARDS: CardDefinition[] = [
     id: "heavyBar",
     kind: "pact",
     rarity: "common",
-    multiplier: 1.3,
+    multiplier: 1.5,
     scalable: true,
     apply: (e, up, k) => ({
       ...e,
@@ -2054,16 +2195,16 @@ export const CARDS: CardDefinition[] = [
   },
   {
     // Temerario: −4 s for each challenge of the floor when it starts
-    // (Tijeras −2 s) · mejorado: +1 coin for each one
+    // (Tijeras −2 s) · mejorado: −3 s
     id: "daredevil",
     kind: "pact",
     rarity: "rare",
-    multiplier: 1.35,
+    multiplier: 1.75,
     scalable: true,
     apply: (e, up, k) => ({
       ...e,
-      secondsPerChallenge: e.secondsPerChallenge - Math.round(4 * k),
-      challengeCoins: e.challengeCoins + (up ? 1 : 0),
+      // (mejorado: −3 s instead of −4)
+      secondsPerChallenge: e.secondsPerChallenge - Math.round((up ? 3 : 4) * k),
     }),
   },
   {
@@ -2072,7 +2213,7 @@ export const CARDS: CardDefinition[] = [
     // points
     id: "bloodletting",
     kind: "pact",
-    rarity: "common",
+    rarity: "rare",
     multiplier: 1.75,
     scalable: true,
     apply: (e, up, k) => ({
@@ -2187,18 +2328,19 @@ export const computeEffects = (owned: OwnedCard[]): BabelEffects => {
   const e = foldCards(owned);
   // Finishers: +× for each card of their family (themselves too)
   const finishers = owned.filter((o) => FINISHERS[o.id]);
-  if (finishers.length === 0) return e;
+  const emblem = owned.find((o) => o.id === "emblem");
+  if (finishers.length === 0 && !emblem) return e;
   const counts = familyCounts(owned);
-  const extra = finishers.reduce(
-    (s, o) => s + finisherStep(o.id, o.upgraded) * counts[FINISHERS[o.id]],
-    0,
-  );
+  const extra =
+    finishers.reduce((s, o) => s + finisherStep(o.id, o.upgraded) * counts[FINISHERS[o.id]], 0) +
+    (emblem ? emblemStep(emblem.upgraded) * biggestFamily(owned) : 0);
   return { ...e, scoreMultiplier: Math.round((e.scoreMultiplier + extra) * 100) / 100 };
 };
 
 /** A finisher's multiplier now (what its card says) */
 export const finisherBonus = (owned: OwnedCard[], id: string): number => {
   const o = owned.find((c) => c.id === id);
+  if (o && id === "emblem") return Math.round(emblemStep(o.upgraded) * biggestFamily(owned) * 100) / 100;
   if (!o || !FINISHERS[id]) return 0;
   return Math.round(finisherStep(id, o.upgraded) * familyCounts(owned)[FINISHERS[id]] * 100) / 100;
 };
@@ -2267,6 +2409,7 @@ export const drawCard = (
       !clash.has(c.id) &&
       // (a finisher only with 2 cards of its family)
       (!FINISHERS[c.id] || counts[FINISHERS[c.id]] >= FINISHER_NEEDS) &&
+      (c.id !== "emblem" || topFamilies(owned).length > 0) &&
       (!opts.family || cardFamilies(c.id).includes(opts.family)) &&
       (opts.allowInstantNext || (c.instant !== "echo" && c.instant !== "scissors")),
   );
@@ -2339,6 +2482,29 @@ export const drawChoice = (
   }
   return picks.map((c) => c.id);
 };
+
+/** Cards out of the game since December 2026 (too many alike: joined into
+ *  others or gone). Old runs that have them keep them working; they are
+ *  never offered, sold nor given again, and their drawings stay for later
+ *  (not in the profile's icons) */
+export const RETIRED_CARDS = [
+  // the family finishers: Emblema now
+  "hoard", "comet", "arena", "lionheart", "goldMeasure", "chainGold", "lexicon", "masterwork", "lexioCrown",
+  // always-one-challenge pacts (Vértigo does it) · Estático (Remolino)
+  "blind", "mask", "forger", "storm",
+  // Escudo · Estreno · Rayo · Interés · Tesorero · Prórroga · Equilibrista ·
+  // Diana · Rima · Chispa · Jugada maestra · Cáliz · Bendición · Contrarreloj
+  "lantern", "hawkEye", "kickoff", "shortcut", "vault", "ingot", "transfusion", "exact",
+  "hint", "hunter", "anagram", "warmUp", "relicGold", "relicForge", "fatigue",
+  // the MESURA family (Remate → VELOZ, Mano fría → RETADOR)
+  "tightrope", "ceiling", "austere",
+  // second round (Eco · Tesorero · Hipoteca · Reloj de arena · Marea · A toda
+  // prisa · Vértigo · Segunda vida · Erudito · Larguísimas · Chispa; Reloj
+  // de bronce → Tesoro enterrado; Prórroga, Sacrificio and Frenesí, gone)
+  "scissors", "piggyBank", "usury", "magnet", "lowAim", "climber", "mirror", "phoenix",
+  "goldenVowels", "harvest", "longLexio", "chainWindow", "relicClock", "calm", "sacrifice", "frenzy",
+];
+for (const c of CARDS) if (RETIRED_CARDS.includes(c.id)) c.eventOnly = true;
 
 /** Erudito: the letters worth ×3 */
 export const HARD_LETTERS = "jñqxzkwyv";

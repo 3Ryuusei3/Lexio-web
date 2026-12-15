@@ -20,7 +20,7 @@ import useBabelFloor, {
   addSeconds as addBabelSeconds,
   babelLexioMultiplier,
 } from "../modes/babel/useBabelFloor";
-import { babelWordPoints, computeEffects, withBoard } from "../modes/babel/cards";
+import { babelWordPoints, computeEffects, dominoes, withBoard } from "../modes/babel/cards";
 import { finishRun, pushFx } from "../modes/babel/controller";
 import { BOSS_FLOOR } from "../modes/babel/floors";
 import { resetClimbConfirm, tryClimb } from "../modes/babel/climbConfirm";
@@ -46,6 +46,7 @@ import {
   LAST_WORD_MS,
   ROUND_INTRO_MS,
   TIME_UP_MS,
+  LIFE_END_MS,
   RUNNING_OUT_OF_TIME_PERCENTAGE,
   getLanguageConstants,
 } from "../constant";
@@ -263,7 +264,8 @@ export default function GameScreen() {
     const out = new Set<string>();
     for (const w of typedWords) {
       if (w.guessed || w.word === lastWord) continue;
-      const rhymes = e.rhymeMultiplier > 1 && lastWord.length >= 2 && w.word.slice(-2) === lastWord.slice(-2);
+      // (Dominó: it starts with the letter the last one ended with)
+      const rhymes = e.rhymeMultiplier > 1 && dominoes(lastWord, w.word);
       const anagram = e.anagramMultiplier > 1 && sortedFound.has([...w.word].sort().join(""));
       if (rhymes || anagram) out.add(w.word);
     }
@@ -481,6 +483,7 @@ export default function GameScreen() {
     // Brújula: sooner, and more a floor
     everyMs: babelFx.idleHintMs || undefined,
     maxHints: babelFx.idleHintMax || undefined,
+    steady: babelFx.idleHintSteady,
     // Mecenas: its letters as the floor starts (counted then, see prepareFloor)
     startHints: babelPatronHints,
   });
@@ -496,18 +499,27 @@ export default function GameScreen() {
     if (babelFx.hunterSeconds) {
       const longest = possibleWords.reduce((m, w) => Math.max(m, w.length), 0);
       const open = words.filter((w) => w.word.length === longest);
-      // (Empujón's words don't count: they don't take Cazador's reward)
-      const word = open.some((w) => w.guessed && !pushedNow?.includes(w.word))
+      const word = open.some((w) => w.guessed)
         ? undefined
         : open.map((w) => w.word).sort()[0];
       if (word) picked.push(word);
     }
     for (const w of targetWords ?? []) if (!picked.includes(w)) picked.push(w);
     const secret = new Set(arcadeSecretLetters.toLowerCase());
-    return picked.flatMap((word) => {
+    const firstOpen = picked.flatMap((word) => {
       const index = [...word].findIndex((l) => !secret.has(l));
       return index < 0 ? [] : [{ word, index }];
     });
+    // Empujón: its words' first two letters (never a secret one: the
+    // first two that aren't)
+    const pushedHints = (pushedNow ?? []).flatMap((word) =>
+      [...word]
+        .map((l, index) => ({ word, index, l }))
+        .filter(({ l }) => !secret.has(l))
+        .slice(0, 2)
+        .map(({ word: w, index }) => ({ word: w, index })),
+    );
+    return [...firstOpen, ...pushedHints];
   }, [isBabel, babelFx.hunterSeconds, possibleWords, words, targetWords, arcadeSecretLetters, pushedNow]);
   // LEXIO (always on in BABEL): the letters its steps showed (never a
   // secret one)
@@ -1249,19 +1261,6 @@ export default function GameScreen() {
     sfx("tickSoft", { volume: 0.3 + step * 0.1, rate: 0.85 + step * 0.035 });
   }, [timeLeft, percentage, players, role]);
 
-  // BABEL, Empujón (event): the floor's words found from the start (the
-  // host draws them; every screen of a room marks the same)
-  const boardKey = useMemo(() => typedWords.map((w) => w.word).join(","), [typedWords]);
-  useEffect(() => {
-    if (!isBabel || !pushedNow?.length) return;
-    const guessed = new Set(wordsRef.current.filter((w) => w.guessed).map((w) => w.word));
-    for (const w of pushedNow) {
-      if (!guessed.has(w) && wordsRef.current.some((x) => x.word === w)) markWordGuessed(w);
-    }
-    // (markWordGuessed changes on every render: only new words matter)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isBabel, pushedNow, boardKey]);
-
   // Palabras acertadas de la ronda (vienen del servidor vía roomRealtime)
   const roundCorrectWords = useRoomRealtimeStore(selectCurrentRoundWords);
   useEffect(() => {
@@ -1306,13 +1305,15 @@ export default function GameScreen() {
         }
         // Time's up (even with the goal): its sign; short of the goal (the
         // daily challenge has none), failed
-        if (timeEnded) setEndSign(gameMode.singleRound || hasReachedGoal ? "time" : failSignRef.current());
+        const sign = timeEnded ? (gameMode.singleRound || hasReachedGoal ? "time" : failSignRef.current()) : null;
+        if (sign) setEndSign(sign);
 
         // Every word found: the last one's animation first (clock
-        // stopped). Time's up: "¡se acabó!" for a moment
+        // stopped). Time's up: "¡se acabó!" for a moment (¡VIDA EXTRA!,
+        // longer)
         setTimeout(
           () => endOfLevelRef.current(),
-          allWordsGuessed && !timeEnded ? LAST_WORD_MS : TIME_UP_MS,
+          allWordsGuessed && !timeEnded ? LAST_WORD_MS : sign === "life" ? LIFE_END_MS : TIME_UP_MS,
         );
       }
     }

@@ -14,6 +14,7 @@ import { sendBabelAction } from "../modes/babel/room";
 import type { BabelFloorState, BabelStatus } from "../modes/babel/useBabelFloor";
 import { FLOORS, eliteTier } from "../modes/babel/floors";
 import { FREEZE_SECONDS } from "../modes/babel/controller";
+import { CRESCENDO_GAP_MS, CRESCENDO_MAX } from "../modes/babel/cards";
 import useMobileLayout from "../hooks/useMobileLayout";
 import useSecondTicks from "../hooks/useSecondTicks";
 import BabelGlyph from "./BabelGlyph";
@@ -264,7 +265,15 @@ export function BabelStatusPills({ status }: { status: BabelStatus }) {
   const streakTimes = useBabelStore((s) => s.streakTimes);
   const cold = status.coldMs > 0;
   const scholar = status.scholarLetter;
-  if (!cold && !status.finale && !status.comboCap && !status.streakWords && !scholar) return null;
+  if (
+    !cold &&
+    !status.finale &&
+    !status.comboCap &&
+    !status.streakWords &&
+    !scholar &&
+    !status.crescendoStep
+  )
+    return null;
   return (
     <span className="babel-pills" aria-hidden="true">
       {cold && <ColdPill totalMs={status.coldMs} leftMs={status.coldLeftMs} />}
@@ -282,6 +291,7 @@ export function BabelStatusPills({ status }: { status: BabelStatus }) {
         </span>
       )}
       {status.comboCap > 0 && <ComboPill value={Math.min(combo * (status.comboStep || 1), status.comboCap)} />}
+      {status.crescendoStep > 0 && <CrescendoPill step={status.crescendoStep} />}
       {status.streakWords > 0 && (
         <StreakPill times={streakTimes} words={status.streakWords} windowMs={status.streakWindowMs} />
       )}
@@ -337,6 +347,27 @@ function ComboPill({ value }: { value: number }) {
       key={value ? `on-${value}` : "broken"}
     >
       <BabelGlyph id="combo" />+{shown}
+    </span>
+  );
+}
+
+/** Crescendo: what the next word adds (+%), while the run of words lasts
+ *  (8 s without one and it goes) */
+function CrescendoPill({ step }: { step: number }) {
+  const n = useBabelStore((s) => s.crescendo);
+  const at = useBabelStore((s) => s.crescendoAt);
+  const [, wake] = useState(0);
+  const left = at ? at + CRESCENDO_GAP_MS - Date.now() : 0;
+  useEffect(() => {
+    if (left <= 0) return;
+    const id = setTimeout(() => wake((x) => x + 1), left + 50);
+    return () => clearTimeout(id);
+  }, [at, left]);
+  if (left <= 0 || n <= 0) return null;
+  const pct = Math.round(Math.min(CRESCENDO_MAX, n * step) * 100);
+  return (
+    <span className="babel-pill babel-pill--crescendo" key={`c-${n}`}>
+      <BabelGlyph id="crescendo" />+{pct} %
     </span>
   );
 }

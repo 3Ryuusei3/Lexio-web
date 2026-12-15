@@ -21,6 +21,8 @@ interface Input {
   /** Brújula: sooner (ms without a word) and more of them a floor */
   everyMs?: number;
   maxHints?: number;
+  /** Words found don't restart the wait (Brújula mejorada) */
+  steady?: boolean;
   /** Mecenas: hint letters given as soon as the board is there (on top of
    *  the ones that come with time) */
   startHints?: number;
@@ -42,6 +44,7 @@ export default function useIdleHints({
   everyMs = IDLE_HINT_MS,
   maxHints = IDLE_MAX_HINTS,
   startHints = 0,
+  steady = false,
 }: Input): Hint[] {
   const [hints, setHints] = useState<Hint[]>([]);
   const hintsRef = useRef(hints);
@@ -53,8 +56,10 @@ export default function useIdleHints({
     setHints([]);
     lastActivity.current = Date.now();
   }, [boardKey]);
+  const steadyRef = useRef(steady);
+  steadyRef.current = steady;
   useEffect(() => {
-    lastActivity.current = Date.now();
+    if (!steadyRef.current) lastActivity.current = Date.now();
   }, [correctWords.length]);
   const live = useRef({ possibleWords, correctWords, secretLetters, blockedWords });
   live.current = { possibleWords, correctWords, secretLetters, blockedWords };

@@ -13209,6 +13209,20 @@ body:has(> .lexio-sign-layer--perfect) > .lexio-sign-layer:not(.lexio-sign-layer
   small {
     font-size: 1.25rem;
   }
+  // With a second line (¡VIDA EXTRA!, ¡FIN DE LA PARTIDA!): one under the
+  // other, never wider than the screen
+  &:has(> small) {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    max-width: 92vw;
+    white-space: normal;
+    text-align: center;
+  }
+}
+// ¡VIDA EXTRA!: it stays longer (LIFE_SIGN_MS)
+.lexio-sign-layer--life {
+  --sign-ms: 2.5s;
 }
 
 // The X tile: yellow border and an "X" sticker, like the favicon
@@ -13549,6 +13563,17 @@ html.lexio-mode.lexio-mode.lexio-hyper {
   background: #7534c4;
   border: 0.125rem solid var(--clr-ink);
   border-radius: 0.3125rem;
+}
+// Phones: the list clips what sticks out (it never scrolls, or scrolls):
+// room inside it on the top and the left for the tags, given back with a
+// negative margin so the tiles keep their size
+.mobile .game__container > .wordlist {
+  margin-left: -0.5rem;
+  padding: 0.5rem 0 0 0.5rem;
+}
+.mobile .game__container:has(.game__header) > .wordlist {
+  // (0,625 rem below the header before, the same now: 0,125 + the room)
+  margin-top: 0.125rem;
 }
 // Phones: a little smaller (they covered the word's first letter)
 .mobile .word__lexio-tag {

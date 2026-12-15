@@ -7,6 +7,8 @@ import {
   cardFamilies,
   cardMultiplier,
   familyCounts,
+  emblemStep,
+  biggestFamily,
   finisherStep,
   FINISHERS,
   type CardKind,
@@ -34,6 +36,28 @@ export function BabelFamilies({ families }: { families: Family[] }) {
           <FamilyGlyph family={f} />
         </span>
       ))}
+    </span>
+  );
+}
+
+/** Votes in a room: a tab on the card's bottom corner, a person and the
+ *  count (the label says it in words) */
+export function BabelVotes({ count, label }: { count: number; label: string }) {
+  return (
+    <span className="babel-card__votes" role="img" aria-label={label} title={label}>
+      <svg
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4.5 21c0-4.1 3.4-7.5 7.5-7.5s7.5 3.4 7.5 7.5" />
+      </svg>
+      {count}
     </span>
   );
 }
@@ -220,10 +244,13 @@ export default function BabelCard({
   // A finisher: what it gives now (taken: with itself counted)
   const family = FINISHERS[cardId];
   const has = owned.some((o) => o.id === cardId);
+  const emblem = cardId === "emblem";
   const finisherNow = family
     ? finisherStep(cardId, upgraded) * (familyCounts(owned)[family] + (has ? 0 : 1))
-    : 0;
-  const fullDesc = family
+    : emblem
+      ? emblemStep(upgraded) * biggestFamily(owned)
+      : 0;
+  const fullDesc = family || emblem
     ? `${withPerk} · ${t("babel.finisherNow", { x: formatMultiplier(Math.round(finisherNow * 100) / 100) })}`
     : withPerk;
   // One-use cards: all used → crossed out; several left → "×2"

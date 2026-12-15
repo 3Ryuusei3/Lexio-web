@@ -1,3 +1,4 @@
+import { RETIRED_CARDS } from "../modes/babel/cards";
 /**
  * BABEL icons: one simple, thick shape per card / item (like the game's own
  * icons). Cards whose sign is already a bold letter or number keep it as
@@ -540,11 +541,33 @@ TEXT.opening = "1";
 // Medida justa: one more or one less
 TEXT.rightSize = "±";
 // Rima: two lines that end the same (the same tile at their end)
+// Dominó (the Rima card since December 2026): a tile, its halves joined
+// to the next one's (the rhyme drawing is kept for later as rhymeOld)
 SHAPES.rhyme = (
+  <>
+    <path
+      {...fill}
+      fillRule="evenodd"
+      d="M4 2.5h7a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2zM3.5 11.3h8v1.4h-8zM7.5 5.2a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8zM5.2 15a1.3 1.3 0 1 1 0 2.6 1.3 1.3 0 0 1 0-2.6zM9.8 15a1.3 1.3 0 1 1 0 2.6 1.3 1.3 0 0 1 0-2.6z"
+    />
+    <path {...fill} d="M16.2 7.5l5.6 1.5a1.6 1.6 0 0 1 1.1 2l-2.7 10a1.6 1.6 0 0 1-2 1.1l-3.2-.9 2-7.3-2-.6z" />
+  </>
+);
+SHAPES.rhymeOld = (
   <>
     <path {...st(3)} d="M2.5 7h9M6.5 17h5" />
     <rect {...fill} x="14" y="3" width="7.5" height="8" rx="2" />
     <rect {...fill} x="14" y="13" width="7.5" height="8" rx="2" />
+  </>
+);
+// Crescendo: bars growing one after another
+SHAPES.crescendo = (
+  <>
+    <rect {...fill} x="2" y="15" width="4" height="6.5" rx="1" />
+    <rect {...fill} x="7.5" y="11" width="4" height="10.5" rx="1" />
+    <rect {...fill} x="13" y="7" width="4" height="14.5" rx="1" />
+    <path {...st(2.8)} d="M18.5 7.5 21 3l1.5 4.5" />
+    <path {...st(2.8)} d="M21 3.5v18" />
   </>
 );
 // Cazador: a bow, the arrow ready
@@ -635,6 +658,25 @@ SHAPES.wordForge = (
       d="M2 9.5h15.5l1-1.5H22v3.6c-2 .2-3.5 1.4-4 3.4h-2.5v2.5l2.5 1.2V22H6v-3.3l2.5-1.2V15H8C5 15 2.8 12.8 2 9.5z"
     />
     <path {...fill} d="M8 1.5l.8 1.9 1.9.8-1.9.8L8 6.9l-.8-1.9-1.9-.8 1.9-.8zM15.5 3l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" />
+  </>
+);
+// Emblema: a pennant on its pole with a star (the banner of your family)
+SHAPES.emblem = (
+  <>
+    <path {...st(3)} d="M5 2.5v19" />
+    <path
+      {...fill}
+      fillRule="evenodd"
+      d="M6.5 3.5h13.5l-3.6 4.75L20 13H6.5zM11.5 5.4l.95 1.95 2.1.3-1.52 1.48.36 2.1-1.89-1-1.89 1 .36-2.1-1.52-1.48 2.1-.3z"
+    />
+  </>
+);
+// Tesoro enterrado: the X that marks the spot over a mound, a coin peeking out
+SHAPES.relicBuried = (
+  <>
+    <path {...st(3.2)} d="M8 2.5l7 7M15 2.5l-7 7" />
+    <path {...fill} d="M1.5 21.5c1.2-5 5.4-8 10.5-8s9.3 3 10.5 8z" />
+    <circle fill="var(--glyph-cut, #fff6e5)" cx="15.5" cy="18" r="2" />
   </>
 );
 // Cartógrafo: a folded map
@@ -1038,8 +1080,10 @@ SHAPES.lexioCrown = (
  * shape (not the text signs), each drawing once (the heart is used by several
  * cards). Built after every drawing above, so new cards join the picker (at
  * its end: the order of the older ones does not move).
+ * Retired cards (RETIRED_CARDS) keep their drawing for later, but are not
+ * offered as icons.
  */
-const NOT_EMBLEMS = new Set(["eliteFloor", "relicCrown"]);
+const NOT_EMBLEMS = new Set(["eliteFloor", "relicCrown", "rhymeOld", ...RETIRED_CARDS]);
 export const BABEL_EMBLEM_IDS: string[] = (() => {
   const seen = new Set<Shape>();
   return Object.keys(SHAPES).filter((id) => {

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import BabelCard from "../../atoms/BabelCard";
+import BabelCard, { BabelVotes } from "../../atoms/BabelCard";
 import BabelTower from "../../atoms/BabelTower";
 import BabelPanel from "../../atoms/BabelPanel";
 import BabelPanelActions from "./BabelPanelActions";
@@ -194,9 +194,7 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
           }
           extra={
             !review && multi && countFor(id) > 0 ? (
-              <span className="babel-card__votes">
-                {t("babel.room.votes", { count: countFor(id) })}
-              </span>
+              <BabelVotes count={countFor(id)} label={t("babel.room.votes", { count: countFor(id) })} />
             ) : undefined
           }
         />

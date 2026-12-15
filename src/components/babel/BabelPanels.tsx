@@ -7,6 +7,7 @@ import { BossInfoButton, EliteInfoButton } from "../../atoms/BabelBossInfo";
 import StatBox from "../../atoms/StatBox";
 import { BossTile } from "../../atoms/BossIcon";
 import BabelCard, { formatMultiplier } from "../../atoms/BabelCard";
+import closeIcon from "../../assets/close.svg";
 import { FamilyGlyph } from "../../atoms/BabelGlyph";
 import { cardFamilies, familyCounts } from "../../modes/babel/cards";
 import {
@@ -203,6 +204,8 @@ function BabelCardPeek({
   const families = CARD_BY_ID[cardId]?.bonus ? [] : cardFamilies(cardId);
   const counts = familyCounts(owned);
   const playFamilies = families.filter((f) => f !== "apoyo");
+  // Phones: the window over the whole width, closed with the X on its corner
+  const isMobile = useMobileLayout();
   return createPortal(
     <div className="modal open" onClick={onClose} role="presentation">
       <div
@@ -212,6 +215,17 @@ function BabelCardPeek({
         aria-modal="true"
         aria-label={t(`babel.cards.${cardId}.name`)}
       >
+        {isMobile && (
+          <button
+            type="button"
+            className="modal__close btn btn--lost btn--xs"
+            onClick={onClose}
+            aria-label={t("common.close")}
+            autoFocus
+          >
+            <img src={closeIcon} alt="" width={16} height={16} />
+          </button>
+        )}
         <BabelCard cardId={cardId} upgraded={upgraded} power={power} count={count} spent={spent} />
         {families.length > 0 && (
           <div className="babel-card-peek__families">
@@ -230,9 +244,11 @@ function BabelCardPeek({
             {families.includes("apoyo") && <p>{t("babel.familyInfo.support")}</p>}
           </div>
         )}
-        <button type="button" className="btn btn--babel" autoFocus onClick={onClose}>
-          {t("common.close")}
-        </button>
+        {!isMobile && (
+          <button type="button" className="btn btn--babel" autoFocus onClick={onClose}>
+            {t("common.close")}
+          </button>
+        )}
       </div>
     </div>,
     document.body,

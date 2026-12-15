@@ -22,6 +22,7 @@ Cosas que queremos hacer más adelante o que están sin decidir. No son tareas e
 - Ligas semanales de clanes.
 - Modo ZEN / práctica: sin tiempo ni ranking, con pistas.
 - BABEL: torre de la semana con semilla fija y ranking propio; jefes y cartas nuevas de vez en cuando.
+- BABEL, carta archivada (diciembre de 2026, por si hace falta otra de CADENA): RELEVO, una palabra más larga que la anterior da +2 s.
 - FIESTA: más minijuegos (definiciones, relevos por equipos…).
 - Alto contraste / daltónicos: varios retos dependen del color (oscura, falsa).
 - Compartir el resultado del reto diario (texto con emojis y enlace).

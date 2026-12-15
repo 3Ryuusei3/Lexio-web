@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { tryClimb } from "./climbConfirm";
 import { useTranslation } from "react-i18next";
 
-import { LAST_WORD_MS, SCREEN_SIGN_MS, TIME_UP_MS, getLanguageConstants } from "../../constant";
+import { LAST_WORD_MS, LIFE_END_MS, SCREEN_SIGN_MS, TIME_UP_MS, getLanguageConstants } from "../../constant";
 import useGameStore from "../../store/useGameStore";
 import useBabelStore from "../../store/useBabelStore";
 import Word from "../../types/Word";
@@ -15,6 +15,9 @@ import Word from "../../types/Word";
 import {
   BASE_EFFECTS,
   RELIC_TOTEM_SHARE,
+  CRESCENDO_GAP_MS,
+  CRESCENDO_MAX,
+  dominoes,
   babelWordPoints,
   computeEffects,
   floorEffects,
@@ -216,6 +219,8 @@ export interface BabelStatus {
   comboCap: number;
   /** …and what each word in a row adds */
   comboStep: number;
+  /** Crescendo: what each word in a row adds (0: no Crescendo) */
+  crescendoStep: number;
   /** Racha: words it takes (0: no Racha) and the time they have */
   streakWords: number;
   streakWindowMs: number;
@@ -335,7 +340,11 @@ export default function useBabelFloor({
     : elite && !bonusFloor
       ? Math.ceil(eliteGoal + heal - 1e-9)
       : scaledGoal;
-  const goalReached = active && goal > 0 && points >= goal;
+  // Tótem (since December 2026): the next floor that reaches half its
+  // goal counts as passed then (SUBIR shows), not only when time runs out
+  const totem = useBabelStore((s) => s.totem);
+  const totemNow = active && !isBoss && !bonusFloor && totem && goal > 0 && points >= goal * RELIC_TOTEM_SHARE;
+  const goalReached = active && goal > 0 && (points >= goal || totemNow);
   const bossLifePct = isBoss
     ? Math.max(0, Math.round(((goal - points) / Math.max(1, goal)) * 100))
     : 0;
@@ -380,6 +389,11 @@ export default function useBabelFloor({
       if (endedRef.current) return;
       endedRef.current = true;
       const outcome = outcomeNow();
+      // (Tótem: used if the floor passed short of its real goal)
+      const r = useBabelStore.getState();
+      if (passed && r.totem && outcome.goal && outcome.points < outcome.goal) {
+        r.patch({ totem: false, notice: "relicTotemUsed" });
+      }
       if (passed) completeFloor(outcome);
       else failFloor(outcome);
     },
@@ -407,8 +421,10 @@ export default function useBabelFloor({
     run.patch({ targetWords: pool.slice(0, effects.targetWords).map(({ w }) => w) });
   }, [active, observer, words, effects.targetWords]);
 
-  // Empujón (event): the floor starts with two words found (the host draws
-  // them; every screen marks them, see GameScreen)
+  // Empujón (event): two words of the floor start with their first two
+  // letters shown (the host draws them; every screen shows the same hints,
+  // see GameScreen; until December 2026 they came found, and a room's
+  // phones did not always mark them)
   useEffect(() => {
     if (!active || observer || words.length === 0) return;
     const run = useBabelStore.getState();
@@ -515,15 +531,15 @@ export default function useBabelFloor({
       const saved =
         !goalReached && !isBoss && run.grace > 0 && points >= goal * EVENT_GRACE_SHARE;
       if (saved) run.patch({ grace: run.grace - 1, notice: "eventGraceUsed" });
-      // Tótem (relic): the same at 50 % (once)
-      const totem =
-        !goalReached && !saved && !isBoss && run.totem && points >= goal * RELIC_TOTEM_SHARE;
-      if (totem) run.patch({ totem: false, notice: "relicTotemUsed" });
-      const passed = goalReached || saved || totem;
+      // (Tótem: goalReached already counts it, see above)
+      const passed = goalReached || saved;
       // Failed: what comes says it (an extra life, the end of the run)
       const fate = passed ? null : failFate();
       setEnding(passed ? "time" : fate === "life" ? "life" : fate === "end" ? "over" : "lose");
-      allFoundTimer.current = setTimeout(() => endRef.current(passed), TIME_UP_MS);
+      allFoundTimer.current = setTimeout(
+        () => endRef.current(passed),
+        fate === "life" ? LIFE_END_MS : TIME_UP_MS,
+      );
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active, observer, goalReached, allFound, timeUp, end]);
@@ -693,6 +709,8 @@ export default function useBabelFloor({
    */
   const seenWordsRef = useRef<Set<string>>(new Set());
   const comboRef = useRef(0);
+  /** Crescendo: words in a row and when the last one came */
+  const crescendoRef = useRef({ n: 0, at: 0 });
   /** Cristal mejorado: words in a row without a mistake */
   const cleanRef = useRef(0);
   /** Falsario mejorado: wrong words forgiven on this floor */
@@ -806,6 +824,7 @@ export default function useBabelFloor({
     if (!active) {
       seenWordsRef.current = new Set();
       comboRef.current = 0;
+      crescendoRef.current = { n: 0, at: 0 };
       cleanRef.current = 0;
       forgivenRef.current = 0;
       lastWordRef.current = null;
@@ -821,9 +840,7 @@ export default function useBabelFloor({
     const run = useBabelStore.getState();
     // Bolsillo / Cosecha: the purse grows as words come (a coin flies from
     // the word that gave it)
-    // (Empujón's words give no coins)
-    const pushed = run.pushedWords ?? [];
-    const earned = pushed.length ? found.filter((w) => !pushed.includes(w.word)) : found;
+    const earned = found;
     const live = wordCoins(
       earned.length,
       earned.filter((w) => w.word.length >= 6).length,
@@ -837,7 +854,12 @@ export default function useBabelFloor({
             kind: "coins",
             amount: live - run.liveCoins,
             word: last,
-            card: effects.coinsPerLongWord && (last?.length ?? 0) >= 6 ? "harvest" : "pocket",
+            card:
+              effects.coinsPerLongWord && (last?.length ?? 0) >= 6
+                ? run.cards.some((c) => c.id === "harvest")
+                  ? "harvest"
+                  : "longWords"
+                : "pocket",
           },
         ]);
       }
@@ -869,13 +891,10 @@ export default function useBabelFloor({
     let lexioSuperWords = 0;
     const lexioWordsNow: Record<string, number> = {};
     const lexioTiersNow: Record<string, number> = {};
+    // (a joined card names the effect of the card it took in, unless an
+    // old run still has that one)
+    const owns = (id: string) => run.cards.some((c) => c.id === id);
     for (const w of fresh) {
-      // Empujón: found when the floor started, it gives nothing from the
-      // cards (its points count, as any word's)
-      if (pushed.includes(w.word)) {
-        seenWordsRef.current.add(w.word);
-        continue;
-      }
       if (cold) coldFound.push(w.word);
       // What this word gives, card by card (each chip shows the main one)
       let s = 0;
@@ -937,13 +956,10 @@ export default function useBabelFloor({
         }
       }
       // Seconds this word gives (Imán, Larguísimas, Arranque, Racha)
-      sec("magnet", effects.secondsPerWord);
-      // Rima: it ends like the one before · Anagramista: the same letters
-      const rhymes =
-        effects.rhymeMultiplier > 1 &&
-        !!before &&
-        before.length >= 2 &&
-        before.slice(-2) === w.word.slice(-2);
+      sec(owns("magnet") ? "magnet" : "hourglass", effects.secondsPerWord);
+      // Dominó (the Rima card): it starts with the letter the one before
+      // ended with · Anagramista: the same letters
+      const rhymes = effects.rhymeMultiplier > 1 && !!before && dominoes(before, w.word);
       // (Anagramista: any word found before on the floor, not only the last)
       const sorted = [...w.word].sort().join("");
       const anagram =
@@ -956,14 +972,14 @@ export default function useBabelFloor({
             [...o.word].sort().join("") === sorted,
         );
       if (rhymes) sec("rhyme", effects.rhymeSeconds);
-      if (anagram) sec("anagram", effects.anagramSeconds);
+      if (anagram) sec(owns("anagram") ? "anagram" : "rhyme", effects.anagramSeconds);
       // Cazador: the floor's longest word (once; its points below)
       let hunted = false;
       if (effects.hunterSeconds && w.word.length === longestLen && !huntedRef.current) {
         huntedRef.current = true;
         hunted = true;
-        sec("hunter", effects.hunterSeconds);
-        coin("hunter", effects.hunterCoins);
+        sec(owns("hunter") ? "hunter" : "target", effects.hunterSeconds);
+        coin(owns("hunter") ? "hunter" : "target", effects.hunterCoins);
       }
       // Diana: a shining word
       if (run.targetWords?.includes(w.word)) {
@@ -985,7 +1001,7 @@ export default function useBabelFloor({
       ) {
         sec("loan", -effects.loanPerWord);
       }
-      if (w.word.length >= 7) sec("longWords", effects.secondsLongWord);
+      if (w.word.length >= 6) sec("longWords", effects.secondsLongWord);
       // Contrarreloj mejorado
       if (w.word.length >= 5) sec("againstClock", effects.secondsLen5);
       // Cristal mejorado: every 5 words in a row without a mistake
@@ -993,7 +1009,7 @@ export default function useBabelFloor({
       if (effects.cleanStreakSeconds && cleanRef.current % CLEAN_STREAK === 0) {
         sec("glass", effects.cleanStreakSeconds);
       }
-      if (nth < effects.kickoffWords) sec("kickoff", w.word.length * effects.kickoffPerLetter);
+      if (nth < effects.kickoffWords) sec(owns("kickoff") ? "kickoff" : "opening", w.word.length * effects.kickoffPerLetter);
       // Estreno: its words also give a second per letter
       if (nth < effects.openingWords) sec("opening", w.word.length);
       if (effects.streakSeconds) {
@@ -1035,8 +1051,8 @@ export default function useBabelFloor({
       const times = (id: string, m: number) => pts(id, Math.round((m - 1) * wordPts));
       if (!cold && nth < effects.openingWords) times("opening", effects.openingMultiplier);
       if (!cold && rhymes) times("rhyme", effects.rhymeMultiplier);
-      if (!cold && anagram) times("anagram", effects.anagramMultiplier);
-      if (!cold && hunted) pts("hunter", effects.hunterPoints);
+      if (!cold && anagram) times(owns("anagram") ? "anagram" : "rhyme", effects.anagramMultiplier);
+      if (!cold && hunted) pts(owns("hunter") ? "hunter" : "target", effects.hunterPoints);
       // Tesorero: a point for every few coins you hold
       if (!cold && effects.treasurerEvery) {
         pts(
@@ -1063,6 +1079,14 @@ export default function useBabelFloor({
         const combo = Math.min(comboRef.current * effects.comboStep, effects.comboCap);
         comboRef.current += 1;
         pts("combo", combo);
+      }
+      // Crescendo: +10 % for each word in a row (up to +100 %)
+      if (effects.crescendoStep) {
+        const c = crescendoRef.current;
+        const t = Date.now();
+        const n = t - c.at <= CRESCENDO_GAP_MS ? c.n : 0;
+        if (!cold) times("crescendo", 1 + Math.min(CRESCENDO_MAX, n * effects.crescendoStep));
+        crescendoRef.current = { n: n + 1, at: t };
       }
       // Palabra de oro (event): coins and points
       if (w.word === run.goldenWord) {
@@ -1175,12 +1199,15 @@ export default function useBabelFloor({
     const streakTimes = effects.streakSeconds ? recentRef.current : [];
     if (
       st.combo !== comboRef.current ||
+      st.crescendoAt !== crescendoRef.current.at ||
       coldFound.length ||
       st.streakTimes.length !== streakTimes.length ||
       st.streakTimes.some((t, i) => t !== streakTimes[i])
     ) {
       st.patch({
         combo: comboRef.current,
+        crescendo: crescendoRef.current.n,
+        crescendoAt: crescendoRef.current.at,
         streakTimes,
         ...(coldFound.length ? { coldWords: [...st.coldWords, ...coldFound] } : {}),
       });
@@ -1455,6 +1482,7 @@ export default function useBabelFloor({
         timeLeftMs <= effects.finaleMs,
       comboCap: effects.comboCap,
       comboStep: effects.comboStep,
+      crescendoStep: effects.crescendoStep,
       streakWords: effects.streakSeconds ? STREAK_WORDS : 0,
       streakWindowMs: STREAK_WINDOW_MS,
       scholarLetter: active ? effects.scholarLetter : "",
