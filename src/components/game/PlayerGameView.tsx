@@ -353,6 +353,7 @@ export default function PlayerGameView({
         percentage={percentage}
         RUNNING_OUT_OF_TIME_PERCENTAGE={RUNNING_OUT_OF_TIME_PERCENTAGE}
         SHOW_LETTERS_PERCENTAGE={board?.show_letters_percentage ?? 0}
+        revealMark={!!board && Object.values(board.mechanics).some(Boolean)}
         babel={babel}
         arcade={arcade}
         trailing={
@@ -419,6 +420,7 @@ export default function PlayerGameView({
             // (the whole list in the fog: no hint letters on its "?" tiles)
             hints={babel?.hideWordLengths ? undefined : hints}
             lexioWords={arcadeRound?.lexioWords}
+            lexioTiers={arcadeRound?.lexioTiers}
           />
         )}
         <div className="h-section gap-xs player-actions">

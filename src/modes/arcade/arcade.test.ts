@@ -116,18 +116,17 @@ describe("eras", () => {
     expect(firsts.size).toBeGreaterThan(3);
   });
 
-  it("keeps the warm-up easy, then one point per level up to 75 %, more on thresholds", () => {
-    expect([1, 2, 3].map(objectivePct)).toEqual([20, 24, 28]);
-    expect(objectivePct(4)).toBe(33);
-    expect(objectivePct(11)).toBe(40);
-    expect(objectivePct(6)).toBe(35 + 6);
-    // From era 5 it climbs faster: 75 % by era 10's first level, then the
-    // ceiling (80 %, thresholds included) by era 12's
-    expect(objectivePct(12)).toBe(41 + 6);
-    expect(objectivePct(13)).toBe(42);
-    expect(objectivePct(27)).toBe(73 + 6);
-    expect(objectivePct(28)).toBe(75);
-    expect(objectivePct(30)).toBe(80);
+  it("keeps the warm-up easy, then climbs evenly from 45 % to 75 %, more on thresholds", () => {
+    expect([1, 2, 3].map(objectivePct)).toEqual([30, 35, 40]);
+    expect(objectivePct(4)).toBe(45);
+    expect(objectivePct(10)).toBe(54);
+    expect(objectivePct(6)).toBe(48 + 6);
+    expect(objectivePct(13)).toBe(58);
+    // 75 % by era 9's first level, then the ceiling (80 %, thresholds
+    // included) by era 12's
+    expect(objectivePct(24)).toBe(80);
+    expect(objectivePct(25)).toBe(75);
+    expect(objectivePct(27)).toBe(80);
     expect(objectivePct(34)).toBe(80);
     expect(objectivePct(61)).toBe(80);
     for (let l = 1; l < 80; l++) expect(objectivePct(l)).toBeLessThanOrEqual(80);
@@ -354,8 +353,12 @@ describe("LEXIO bar", () => {
     expect(lexioHyper(false).multiplier).toBe(5);
     expect(lexioTier(3, true).multiplier).toBe(6);
     expect(superSize(16)).toBe(barSize(16, 0));
-    // HIPER LEXIO asks for the same bar, bigger with the climb
-    expect(tierSize(3, 1, 16)).toBe(1.25 * tierSize(2, 0, 16));
+    // HIPER LEXIO asks for the same bar again (its factor undoes the climb)
+    expect(tierSize(3, 1, 16)).toBe(tierSize(2, 0, 16));
+    // The era's growth of the bar stops at ×1 for the steps
+    const late = { comboWindowMs: 5000, barFactor: 1.6, refillFactor: 1.3 };
+    expect(tierSize(2, 0, 16, 1, late)).toBe(tierSize(2, 0, 16));
+    expect(tierSize(2, 0, 16, 1, { ...late, barFactor: 0.6 })).toBe(Math.round(0.6 * tierSize(2, 0, 16)));
     // Each climb in the level makes the next one bigger
     expect(tierSize(2, 1, 16)).toBeGreaterThan(tierSize(2, 0, 16));
   });
@@ -690,7 +693,7 @@ describe("era rules", () => {
   it("moves the goal (MIRA BAJA, UMBRAL ALTO)", () => {
     expect(goalPct(10, -5)).toBe(objectivePct(10) - 5);
     expect(goalPct(12, -5)).toBe(objectivePct(12) - 5);
-    expect(goalPct(21, 0, 12)).toBe(objectivePct(21) + 6);
+    expect(goalPct(15, 0, 12)).toBe(objectivePct(15) + 6);
     // (UMBRAL ALTO never past the ceiling)
     expect(goalPct(33, 0, 12)).toBe(80);
     expect(goalPct(2)).toBe(objectivePct(2));

@@ -35,6 +35,8 @@ interface WordListProps {
   hints?: { word: string; index: number }[];
   /** INFINITO arcade: words found in MODO LEXIO, with their multiplier */
   lexioWords?: Record<string, number>;
+  /** The LEXIO step each was found in (2 SÚPER, 3 HIPER): its look */
+  lexioTiers?: Record<string, number>;
   /** BABEL, an elite's fog: the last N columns hide their words' lengths
    *  (a list: exactly those columns, Silencio) */
   fogColumns?: number | number[];
@@ -56,6 +58,7 @@ export default function WordList({
   struckLetter = null,
   hints,
   lexioWords,
+  lexioTiers,
   fogColumns = 0,
 }: WordListProps) {
   const { players, role, volume, hostPlays } = useGameStore();
@@ -200,8 +203,8 @@ export default function WordList({
           } ${
             back.includes(wordObj.word) ? "word--back" : ""
           } ${wordObj.guessed && lexioWords?.[wordObj.word] ? "word--lexio" : ""} ${
-            wordObj.guessed && (lexioWords?.[wordObj.word] ?? 0) >= 3 ? "word--super" : ""
-          } ${wordObj.guessed && (lexioWords?.[wordObj.word] ?? 0) >= 5 ? "word--hyper" : ""} ${
+            wordObj.guessed && (lexioTiers?.[wordObj.word] ?? 0) >= 2 ? "word--super" : ""
+          } ${wordObj.guessed && (lexioTiers?.[wordObj.word] ?? 0) >= 3 ? "word--hyper" : ""} ${
             inFog(index) ? "word--fog"
               : ""
           }`}

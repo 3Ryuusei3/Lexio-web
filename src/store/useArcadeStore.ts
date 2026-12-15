@@ -33,6 +33,8 @@ export interface ArcadeLive {
   superFill: number;
   hints: Hint[];
   lexioWords: Record<string, number>;
+  /** (not sent by hosts on an older build) */
+  lexioTiers?: Record<string, number>;
   clockFx: { id: number; seconds: number } | null;
   /** Seconds the round has won or lost (LARGUITAS, CRISTAL) */
   bonus: number;

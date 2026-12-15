@@ -14151,8 +14151,8 @@ h5:has(> .fit-text),
 }
 
 // ── INFINITO arcade: the streak (levels in a row on time) ────────────────
-// Its mark on the clock: half the time. Yellow while the goal can still
-// reach it on time, green once it did, faded once it's gone
+// The mark on the clock: when the challenges' letters show (it was the
+// streak's). Yellow until then, faded once they have
 .round-timer__mark {
   stroke: var(--clr-cream);
   stroke-width: 5;

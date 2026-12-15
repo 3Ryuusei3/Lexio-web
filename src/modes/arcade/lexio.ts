@@ -55,10 +55,13 @@ export interface LexioState {
 }
 
 /** The next step's bar: this many MODO LEXIO bars. SÚPER LEXIO asks for a
- *  whole one in MODO LEXIO's seconds; HIPER LEXIO, another one in SÚPER LEXIO (bigger, as every climb: 4–5 words chained)'s:
- *  only chaining words without a pause, or the long ones, gets there */
+ *  whole one in MODO LEXIO's seconds; HIPER LEXIO, the same again in SÚPER
+ *  LEXIO's (0.8 undoes the first climb's growth: 3–4 words chained). The
+ *  era's growth of the bar stops at ×1 here (TIER_ERA_MAX): past it the
+ *  steps asked for 6–7 words in 10 s, out of reach */
 export const SUPER_BAR_FACTOR = 1;
-export const HYPER_BAR_FACTOR = 1;
+export const HYPER_BAR_FACTOR = 0.8;
+export const TIER_ERA_MAX = 1;
 /** Each climb in the level makes the next one this much bigger */
 export const CLIMB_FACTOR = 1.25;
 
@@ -204,7 +207,7 @@ export const tierSize = (
   tuning: LexioTuning = DEFAULT_LEXIO,
 ) =>
   Math.round(
-    barSize(boardWords, 0, players, tuning.barFactor) *
+    barSize(boardWords, 0, players, Math.min(TIER_ERA_MAX, tuning.barFactor)) *
       (tier >= TIER_HYPER ? HYPER_BAR_FACTOR : SUPER_BAR_FACTOR) *
       Math.pow(CLIMB_FACTOR, Math.max(0, climbs)),
   );

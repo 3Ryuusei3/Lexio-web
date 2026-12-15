@@ -18,7 +18,7 @@ import useBabelStore from "../store/useBabelStore";
 import { BabelDots, CrownIcon } from "./BabelTower";
 import { BabelCardsModal, Coin, HeartIcon } from "./BabelFloorBar";
 import { ERA_SIZE } from "../modes/arcade/eras";
-import { ON_TIME_PCT, fmtRacha } from "../modes/arcade/scoring";
+import { fmtRacha } from "../modes/arcade/scoring";
 import type { EraRules } from "../modes/arcade/eraRules";
 import EraRuleChips from "./EraRuleChips";
 
@@ -36,6 +36,8 @@ interface GameHudProps {
   durationMs: number;
   RUNNING_OUT_OF_TIME_PERCENTAGE: number;
   SHOW_LETTERS_PERCENTAGE: number;
+  /** The board has challenges that show later: a mark on the clock there */
+  revealMark?: boolean;
   /** Right end of the bar (the sound button on desktop) */
   trailing?: ReactNode;
   /** BABEL floor: floor of 10, lives and coins, the boss's life */
@@ -77,6 +79,7 @@ export default function GameHud({
   durationMs,
   RUNNING_OUT_OF_TIME_PERCENTAGE,
   SHOW_LETTERS_PERCENTAGE,
+  revealMark = false,
   trailing,
   babel,
   arcade,
@@ -230,7 +233,16 @@ export default function GameHud({
         durationMs={durationMs}
         RUNNING_OUT_OF_TIME_PERCENTAGE={RUNNING_OUT_OF_TIME_PERCENTAGE}
         SHOW_LETTERS_PERCENTAGE={SHOW_LETTERS_PERCENTAGE}
-        mark={arcade?.streakMark ? { pct: ON_TIME_PCT, state: arcade.streakMark } : undefined}
+        // When the challenges' letters show (it was the streak's mark,
+        // which nobody read as such)
+        mark={
+          revealMark && SHOW_LETTERS_PERCENTAGE > 0 && SHOW_LETTERS_PERCENTAGE < 100
+            ? {
+                pct: SHOW_LETTERS_PERCENTAGE,
+                state: percentage > SHOW_LETTERS_PERCENTAGE ? "pending" : "missed",
+              }
+            : undefined
+        }
         toast={
           arcade?.streakFx && !longWordInBurst
             ? {

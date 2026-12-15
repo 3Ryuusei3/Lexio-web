@@ -20,8 +20,8 @@ interface RoundTimerProps {
   hideSeconds?: boolean;
   /** Every word found: the clock stops where it was */
   stopped?: boolean;
-  /** INFINITO arcade: a mark on the ring (the streak's half): still to
-   *  reach, reached in time, or gone */
+  /** A mark on the ring (when the challenges' letters show): still to
+   *  come, or gone */
   mark?: { pct: number; state: "pending" | "hit" | "missed" };
   /** A moment's label under the clock (the key restarts it) */
   toast?: { id: number; text: string };

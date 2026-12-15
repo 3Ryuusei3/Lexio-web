@@ -285,6 +285,7 @@ export default function HostGameView({
         percentage={percentage}
         RUNNING_OUT_OF_TIME_PERCENTAGE={RUNNING_OUT_OF_TIME_PERCENTAGE}
         SHOW_LETTERS_PERCENTAGE={showLettersPercentage}
+        revealMark={Object.values(gameMechanics).some(Boolean)}
         babel={babel}
         arcade={arcade}
         trailing={
@@ -344,6 +345,7 @@ export default function HostGameView({
             // (the whole list in the fog: no hint letters on its "?" tiles)
             hints={babel?.hideWordLengths ? undefined : hints}
             lexioWords={arcadeRound?.lexioWords}
+            lexioTiers={arcadeRound?.lexioTiers}
         />
         {babel && input ? (
           <>

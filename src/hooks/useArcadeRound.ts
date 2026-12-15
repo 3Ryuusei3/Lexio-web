@@ -35,6 +35,9 @@ export interface ArcadeRoundState {
   hints: Hint[];
   /** Words worth more, with their multiplier (MODO LEXIO, FICHA DE ORO) */
   lexioWords: Record<string, number>;
+  /** The ladder's step each of those words was found in (none: only
+   *  FICHA DE ORO): its look in the list, whatever FICHA DE ORO multiplies */
+  lexioTiers: Record<string, number>;
   /** What those multipliers added to the letters' points */
   lexioExtra: number;
   /** Of it: what FICHA DE ORO added (the rest is MODO LEXIO's) */
@@ -124,6 +127,7 @@ export default function useArcadeRound({
   );
   const [autoHints, setAutoHints] = useState(0);
   const [lexioWords, setLexioWords] = useState<Record<string, number>>({});
+  const [lexioTiers, setLexioTiers] = useState<Record<string, number>>({});
   // (the words already counted: the list comes in the board's order, not
   // in the order they were found)
   const seen = useRef<Set<string>>(new Set());
@@ -205,6 +209,7 @@ export default function useArcadeRound({
     let state = lexioSettle(lexioRef.current, now, tuning);
     let started: { tier: number; sign: boolean } | null = null;
     const inMode: Record<string, number> = {};
+    const inTier: Record<string, number> = {};
     // LARGUITAS: long words give seconds
     const longOnes = fresh.filter((w) => w.length >= LONG_WORD_LEN).length;
     if (effects.longWordSeconds > 0 && longOnes > 0) addSeconds(longOnes * effects.longWordSeconds);
@@ -216,6 +221,7 @@ export default function useArcadeRound({
       // (the word that climbs a step counts with the step it was found in)
       if (state.tier > 0) {
         inMode[w] = lexioTier(state.tier, goalReached).multiplier;
+        inTier[w] = state.tier;
         extended = true;
       }
       if (state.tier >= TIER_SUPER) superWords++;
@@ -238,7 +244,10 @@ export default function useArcadeRound({
       }
     }
     setLexio(state);
-    if (Object.keys(inMode).length) setLexioWords((prev) => ({ ...prev, ...inMode }));
+    if (Object.keys(inMode).length) {
+      setLexioWords((prev) => ({ ...prev, ...inMode }));
+      setLexioTiers((prev) => ({ ...prev, ...inTier }));
+    }
     if (!started && extended) {
       const until = state.activeUntil;
       setMode((prev) => (prev ? { ...prev, until, ext: (prev.ext ?? 0) + 1 } : prev));
@@ -362,6 +371,7 @@ export default function useArcadeRound({
     superFill: mode ? superFill(lexio, possibleWords.length, players, tuning, maxTier) : 0,
     hints,
     lexioWords: multipliers,
+    lexioTiers,
     lexioExtra,
     goldExtra,
     clockFx,

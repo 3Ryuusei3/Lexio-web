@@ -535,6 +535,7 @@ export default function GameScreen() {
         superFill: arcadeRound.superFill,
         hints: arcadeRound.hints,
         lexioWords: arcadeRound.lexioWords,
+        lexioTiers: arcadeRound.lexioTiers,
         clockFx: arcadeRound.clockFx,
         bonus: arcadeRoundBonus,
       },
@@ -548,6 +549,7 @@ export default function GameScreen() {
     arcadeRound.superFill,
     arcadeRound.hints,
     arcadeRound.lexioWords,
+    arcadeRound.lexioTiers,
     arcadeRound.clockFx,
     arcadeRoundBonus,
   ]);
@@ -573,6 +575,7 @@ export default function GameScreen() {
             superFill: arcadeLive?.superFill ?? 0,
             hints: arcadeLive?.hints ?? [],
             lexioWords: arcadeLive?.lexioWords ?? {},
+            lexioTiers: arcadeLive?.lexioTiers ?? {},
             lexioExtra: 0,
             goldExtra: 0,
             clockFx: arcadeLive?.clockFx ?? null,

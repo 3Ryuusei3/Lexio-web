@@ -65,13 +65,14 @@ export const newMechanicAt = (level: number, order: MechanicKey[] = ALL_MECHANIC
 
 // ── Goal ──────────────────────────────────────────────────────
 
-/** Era 1, the warm-up: an easy goal that grows 4 points per level */
-export const OBJECTIVE_WARMUP = [20, 24, 28];
-/** Eras 2–4: from 33 %, one point more per level */
-export const OBJECTIVE_START = 33;
-/** From era 5 it climbs faster, evenly, to 75 % by era 10… */
-export const OBJECTIVE_RAMP_ERA = 5;
-export const OBJECTIVE_HIGH_ERA = 10;
+/** Era 1, the warm-up: an easy goal that grows 5 points per level (alone
+ *  5 lower: ../groupGoal) */
+export const OBJECTIVE_WARMUP = [30, 35, 40];
+/** From era 2 it climbs evenly, about 1.5 points per level, from 45 % to
+ *  75 % by era 9 (it stayed near 35 % until era 5: with the hint letters
+ *  of the first eras, no goal at all; alone, about 50 % after era 3)… */
+export const OBJECTIVE_START = 45;
+export const OBJECTIVE_HIGH_ERA = 9;
 export const OBJECTIVE_HIGH = 75;
 /** …then slower, to the ceiling by era 12: no goal asks more, thresholds
  *  included */
@@ -89,18 +90,12 @@ export const goalPct = (level: number, goalDelta = 0, thresholdExtra = THRESHOLD
   // Evenly from one point to another, by level
   const between = (from: number, a: number, to: number, b: number) =>
     Math.round(a + ((b - a) * Math.min(l - from, to - from)) / (to - from));
-  const rampFrom = firstOf(OBJECTIVE_RAMP_ERA);
   const highFrom = firstOf(OBJECTIVE_HIGH_ERA);
-  const atRamp = OBJECTIVE_START + rampFrom - (ERA_SIZE + 1);
   const steady =
-    l < rampFrom
-      ? // Eras 2–4: one point per level
-        OBJECTIVE_START + l - (ERA_SIZE + 1)
-      : l < highFrom
-        ? // Eras 5–9: about 2 points per level, to 75 % at era 10's first level
-          between(rampFrom, atRamp, highFrom, OBJECTIVE_HIGH)
-        : // Then to the ceiling, 80 %, at era 12's first level
-          between(highFrom, OBJECTIVE_HIGH, firstOf(OBJECTIVE_MAX_ERA), OBJECTIVE_MAX);
+    l < highFrom
+      ? between(firstOf(2), OBJECTIVE_START, highFrom, OBJECTIVE_HIGH)
+      : // Then to the ceiling, 80 %, at era 12's first level
+        between(highFrom, OBJECTIVE_HIGH, firstOf(OBJECTIVE_MAX_ERA), OBJECTIVE_MAX);
   const asked = isThreshold(l) ? steady + thresholdExtra : steady;
   return Math.min(OBJECTIVE_MAX, asked) + goalDelta;
 };
