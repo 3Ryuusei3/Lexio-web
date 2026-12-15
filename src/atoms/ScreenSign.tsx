@@ -14,6 +14,7 @@ import { sfx } from "../utils/sfx";
 export type ScreenSignTone =
   | "lexio"
   | "super"
+  | "hyper"
   | "perfect"
   | "done"
   | "time"

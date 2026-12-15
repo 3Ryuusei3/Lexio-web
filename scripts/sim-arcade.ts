@@ -5,8 +5,10 @@
  * time that grows with its length, with how rare it is and with the
  * level's challenges. Profiles are calibrated on level 1 boards (share of
  * the words they find in 90 s). The era's rules count where they touch
- * the goal, the clock, the streak or the RED; those of the LEXIO bar, the
- * combo, the X tile and the hints don't (the model doesn't play them).
+ * the goal, the clock, the streak or the RED. The LEXIO ladder is played
+ * over the times the model found its words (points, how often each step
+ * comes); the X tile and the hint letters aren't (the model doesn't use
+ * them, so real players fill the bar more often than it says).
  *
  *   node node_modules/vite-node/vite-node.mjs scripts/sim-arcade.ts [runs] [dict]
  */
@@ -18,6 +20,7 @@ import { ON_TIME_PCT } from "../src/modes/arcade/scoring";
 import { START_TIME, drawArcadeMechanics, eraOf, goalPct, isThreshold } from "../src/modes/arcade/eras";
 import { eraEffectsFor } from "../src/modes/arcade/eraRules";
 import { newRun, settleRound } from "../src/modes/arcade/run";
+import { emptyLexio, lexioOnWord, lexioSettle, lexioTier, TIER_HYPER, TIER_SUPER } from "../src/modes/arcade/lexio";
 import type { MechanicKey } from "../src/modes/types";
 import { pickBoard } from "../src/utils/pickBoard";
 
@@ -127,6 +130,20 @@ interface RunResult {
   bestRacha: number;
   /** Share of the levels passed that were on time */
   onTime: number;
+  /** Minutes played (rounds, plus 25 s between levels) */
+  minutes: number;
+  /** Levels played; in how many MODO LEXIO / SÚPER LEXIO came; HIPER */
+  levels: number;
+  withLexio: number;
+  withSuper: number;
+  hyper: number;
+  /** MODO LEXIO starts in all (refills too) */
+  fills: number;
+  /** Letters' points and what the ladder added */
+  letters: number;
+  lexio: number;
+  /** By era: [levels, with MODO LEXIO] */
+  byEra: Record<number, [number, number]>;
 }
 function simulateRun(tau: number, failsAt: number[], passPct: number[][]) {
   let run = newRun(rand);
@@ -135,7 +152,10 @@ function simulateRun(tau: number, failsAt: number[], passPct: number[][]) {
   let previous: MechanicKey[] = [];
   let passedN = 0;
   let onTimeN = 0;
+  const st = { minutes: 0, levels: 0, withLexio: 0, withSuper: 0, hyper: 0, fills: 0, letters: 0, lexio: 0, byEra: {} as Record<number, [number, number]> };
+  let hyperUsed = false;
   const result = () => ({
+    ...st,
     level,
     score: run.score,
     time: gameTime,
@@ -172,6 +192,34 @@ function simulateRun(tau: number, failsAt: number[], passPct: number[][]) {
     }
     if (reachedAt !== null && used === found.length) end = Math.min(clock, (found[used - 1]?.at ?? 0) + 2);
     const passed = got >= goal;
+    // The LEXIO ladder over the words that counted
+    let lx = emptyLexio();
+    const tuning = { comboWindowMs: fx.comboWindowMs, barFactor: fx.barFactor, refillFactor: fx.refillFactor, msFactor: fx.lexioMsFactor };
+    let lexioExtra = 0;
+    let sum = 0;
+    let fillsHere = 0;
+    let superHere = false;
+    for (const f of found.slice(0, used)) {
+      const at = f.at * 1000;
+      lx = lexioSettle(lx, at, tuning);
+      if (lx.tier > 0) lexioExtra += points(f.w) * (lexioTier(lx.tier, sum >= goal).multiplier - 1);
+      sum += points(f.w);
+      const x = lexioOnWord(lx, { at, length: f.w.length, usesX: false, boardWords: board.possibleWords.length, maxTier: hyperUsed ? TIER_SUPER : TIER_HYPER }, tuning);
+      lx = x.state;
+      if (x.filled) fillsHere++;
+      if (x.tierUp === TIER_SUPER) superHere = true;
+      if (x.tierUp === TIER_HYPER) { hyperUsed = true; st.hyper++; }
+    }
+    st.levels++;
+    st.fills += fillsHere;
+    if (fillsHere) st.withLexio++;
+    if (superHere) st.withSuper++;
+    st.letters += got;
+    st.lexio += lexioExtra;
+    const eb = (st.byEra[eraOf(level)] ??= [0, 0]);
+    eb[0]++;
+    if (fillsHere) eb[1]++;
+    st.minutes += (Math.min(end, clock) + 25) / 60;
     // The streak: the goal on time, the threshold's long word
     const onTime = reachedAt !== null && reachedAt <= clock * (1 - ON_TIME_PCT / 100);
     const longLen = isThreshold(level) && eraOf(level) > 1 ? THRESHOLD_LEN(eraOf(level)) : 99;
@@ -181,7 +229,7 @@ function simulateRun(tau: number, failsAt: number[], passPct: number[][]) {
     const r = settleRound(run, {
       level,
       letterPoints: got,
-      lexioExtra: 0,
+      lexioExtra,
       mechanics: mech.length,
       secondsLeft: passed ? Math.max(0, Math.round(clock - end)) : 0,
       completionPct: pct,
@@ -191,6 +239,9 @@ function simulateRun(tau: number, failsAt: number[], passPct: number[][]) {
       effects: fx,
       onTime,
       longWord,
+      longestFound: found
+        .slice(0, used)
+        .some((f) => f.w.length >= Math.max(...board.possibleWords.map((w) => w.length))),
     });
     run = r.run;
     if (passed) {
@@ -255,6 +306,24 @@ for (const [name, share] of PROFILES) {
     `   streak: best p50 ${q(results.map((r) => r.bestStreak), 0.5)} (×${q(results.map((r) => r.bestRacha), 0.5)})` +
       ` · p90 ${q(results.map((r) => r.bestStreak), 0.9)} (×${q(results.map((r) => r.bestRacha), 0.9)})` +
       ` · levels on time ${Math.round(100 * (results.reduce((a, r) => a + r.onTime, 0) / RUNS))} %`,
+  );
+  const tot = (f: (r: RunResult) => number) => results.reduce((a, r) => a + f(r), 0);
+  const mins = results.map((r) => r.minutes);
+  console.log(
+    `   minutes: p10 ${q(mins, 0.1).toFixed(0)} · median ${q(mins, 0.5).toFixed(0)} · p90 ${q(mins, 0.9).toFixed(0)}` +
+      ` · LEXIO: in ${Math.round((100 * tot((r) => r.withLexio)) / tot((r) => r.levels))} % of the levels (${(tot((r) => r.fills) / tot((r) => r.levels)).toFixed(2)} a level)` +
+      ` · SÚPER in ${Math.round((100 * tot((r) => r.withSuper)) / tot((r) => r.levels))} % · HIPER in ${Math.round((100 * tot((r) => Math.min(1, r.hyper))) / RUNS)} % of the games` +
+      ` · the ladder adds ${Math.round((100 * tot((r) => r.lexio)) / tot((r) => r.letters))} % to the letters`,
+  );
+  const eras: Record<number, [number, number]> = {};
+  for (const r of results)
+    for (const [e, [n, w]] of Object.entries(r.byEra)) {
+      const x = (eras[Number(e)] ??= [0, 0]);
+      x[0] += n;
+      x[1] += w;
+    }
+  console.log(
+    `   levels with MODO LEXIO by era: ${Object.entries(eras).slice(0, 12).map(([e, [n, w]]) => `E${e} ${Math.round((100 * w) / n)} %`).join(" · ")}`,
   );
   const failHist: Record<string, number> = {};
   for (const f of fails) {

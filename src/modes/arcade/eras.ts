@@ -4,7 +4,7 @@
  * eras (the threshold), then on the first and the last of eras 4 and 5, so
  * all of them have shown by level 15; then the infinite era mixes them. An
  * era's last level is the threshold (longer board word, bigger goal);
- * finishing it gives seconds back and, every 3 eras, a life.
+ * finishing it costs a second more and, some eras, gives a life.
  */
 import type { MechanicKey } from "../types";
 
@@ -171,41 +171,25 @@ export function drawArcadeMechanics(
 
 export const START_TIME = 90;
 export const MIN_TIME = 40;
-/** A round that isn't perfect takes this away; a perfect one, nothing */
+/** What a level costs: 1 s, and 1 s more the era's last one (the
+ *  threshold: 2 s). A perfect level costs half its own part, in whole
+ *  seconds: nothing (the threshold, only the era's second); in the
+ *  infinite era, where a level costs 2 s, 1 s (2 s the threshold).
+ *  Seconds are never won back, however an era was played */
 export const SECONDS_PER_ROUND = 1;
-export const ERA_END_SECONDS = 2;
-export const MAX_ERA_BONUS_SECONDS = 2;
+export const ERA_END_SECONDS = 1;
 
-/** Seconds for the next round (negative: taken away); the era's rules can
- *  take more (loss) or give some for a perfect one (gain) */
-export const secondsAfterRound = (
-  isPerfect: boolean,
-  gameTime: number,
-  loss = SECONDS_PER_ROUND,
-  gain = 0,
-) => (isPerfect ? gain : Math.max(-loss, Math.min(0, MIN_TIME - gameTime)));
+/** Seconds for the next round when nothing else is known (see payClock) */
+export const secondsAfterRound = (isPerfect: boolean, gameTime: number, loss = SECONDS_PER_ROUND) =>
+  isPerfect ? 0 : Math.max(-loss, Math.min(0, MIN_TIME - gameTime));
 
-export interface EraTimeInput {
-  /** Rounds of the era at 90 % or more */
-  roundsAt90: number;
-  lifeUsed: boolean;
-  /** Seconds the era's rounds took away */
-  secondsLostInRounds: number;
-  gameTime: number;
-}
+/** A level's own cost in seconds (a perfect one: half, rounded down) */
+export const levelCost = (perfect: boolean, loss = SECONDS_PER_ROUND) =>
+  perfect ? Math.floor(loss / 2) : loss;
 
-/**
- * Seconds when an era ends: −2 always, then up to +2 for how it was played
- * (+1 per round at 90 % or more, +1 without using a life). The whole era
- * (its rounds and this) always takes at least 1 s away.
- */
-export function eraEndSeconds(e: EraTimeInput) {
-  const bonus = Math.min(MAX_ERA_BONUS_SECONDS, e.roundsAt90 + (e.lifeUsed ? 0 : 1));
-  const cap = Math.max(0, e.secondsLostInRounds + ERA_END_SECONDS - 1);
-  const delta = -ERA_END_SECONDS + Math.min(bonus, cap);
-  // Never below the minimum
-  return Math.max(delta, Math.min(0, MIN_TIME - e.gameTime));
-}
+/** What the clock moves for a cost: never below the minimum */
+export const payClock = (gameTime: number, cost: number) =>
+  0 - Math.min(cost, Math.max(0, gameTime - MIN_TIME));
 
 // ── Lives ─────────────────────────────────────────────────────
 

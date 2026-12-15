@@ -9,11 +9,11 @@ export interface GiftHint {
 }
 
 /** How many words show the gift letter */
-export const GIFT_WORDS = 4;
+export const GIFT_WORDS = 6;
 
 // Small seeded generator: the same board gives the same gift on every device
 // (rooms, the daily challenge)
-function seeded(seed: string) {
+export function seeded(seed: string) {
   let h = 2166136261;
   for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619);
   return () => {
@@ -64,7 +64,10 @@ export function giftHints(
 /**
  * The round's gift letters, joined to the hints the mode already gives
  * (INFINITO's). Chosen once per board: a letter going dark, hidden or
- * stolen later doesn't move them (they only add up, never swap)
+ * stolen later doesn't move them (they only add up, never swap). A hint
+ * given stays on screen until its word is found, also when its letter goes
+ * dark or is RELÁMPAGO's; only the hidden and the fake letters are never
+ * shown
  */
 export function useGiftHints(
   tiles: Pick<ShuffledWordObjectType, "letter" | "isHidden" | "isDark" | "isFake" | "isLightning">[] | undefined,
@@ -83,12 +86,12 @@ export function useGiftHints(
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [tileKey, wordKey],
   );
-  // A gift letter that is secret right now (gone dark, hidden, stolen…)
-  // isn't shown while it is; it comes back when the letter does
+  // A gift letter that is hidden or fake right now isn't shown while it is
+  // (the dark letter moves along the round: its hints stay)
   const secretKey = [
     ...new Set(
       list
-        .filter((t) => t.isHidden || t.isDark || t.isFake || t.isLightning)
+        .filter((t) => t.isHidden || t.isFake)
         .map((t) => t.letter.toLowerCase()),
     ),
   ]
@@ -101,8 +104,17 @@ export function useGiftHints(
         : gift,
     [gift, secretKey],
   );
+  // (the mode's hints never show the hidden or the fake letter either)
   return useMemo(
-    () => (extra && extra.length > 0 ? [...visible, ...extra] : visible),
-    [visible, extra],
+    () =>
+      extra && extra.length > 0
+        ? [
+            ...visible,
+            ...(secretKey
+              ? extra.filter((h) => !secretKey.includes(h.word[h.index]?.toLowerCase() ?? ""))
+              : extra),
+          ]
+        : visible,
+    [visible, extra, secretKey],
   );
 }

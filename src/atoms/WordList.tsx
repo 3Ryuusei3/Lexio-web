@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import Word from "../types/Word";
+import i18n from "i18next";
+import { fmtMultiplier } from "../modes/arcade/lexio";
 import hitSound from "../assets/sounds/hit.mp3";
 import useGameStore from "../store/useGameStore";
 import Mechanics from "../types/Mechanics";
@@ -84,6 +86,21 @@ export default function WordList({
   // other word that starts the same
   const peekCount = (w: string) =>
     hintLetters > 0 && hintWord ? (w === hintWord ? hintLetters : w[0] === hintWord[0] ? 1 : 0) : 0;
+  // Fog by parts (an elite's, Silencio mejorado): thirds of the list (the
+  // first: the shortest words), whatever columns the screen draws; on three
+  // columns each third is a column
+  const inFog = (index: number) => {
+    const third = wordColumn(index, words.length);
+    return Array.isArray(fogColumns)
+      ? fogColumns.includes(third)
+      : fogColumns > 0 && third >= WORDLIST_COLUMNS - fogColumns;
+  };
+  // Its rows are clouds: no hint letter on them (the Lupa's and the Pista's
+  // words show)
+  const rowFogged = (index: number, word: string) =>
+    !revealedWords?.includes(word) &&
+    peekCount(word) === 0 &&
+    inFog(index);
   // BABEL, Ladrón: a word written again lights up for a moment
   const [back, setBack] = useState<string[]>([]);
   const stolenRef = useRef<Set<string>>(new Set());
@@ -106,14 +123,12 @@ export default function WordList({
   // wider), so the tiles are as big as the list's width allows. Decided by
   // the list's size and its words only, never by what is found: the board
   // never reflows while playing.
-  // (Not with a BABEL fog by columns: those count on 3.)
   const listRef = useRef<HTMLUListElement | null>(null);
   const wordsKey = words.map((w) => w.word).join(",");
-  const fogByColumns = Array.isArray(fogColumns) ? fogColumns.length > 0 : fogColumns > 0;
   const [columns, setColumns] = useState(WORDLIST_COLUMNS);
   useLayoutEffect(() => {
     const el = listRef.current;
-    if (!isMobile || fogByColumns || !el) {
+    if (!isMobile || !el) {
       setColumns(WORDLIST_COLUMNS);
       return;
     }
@@ -132,7 +147,7 @@ export default function WordList({
     return () => ro.disconnect();
     // (the words' text is all that matters, not what is found)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isMobile, fogByColumns, wordsKey]);
+  }, [isMobile, wordsKey]);
   const showNames = players === "multi" && !isMobile;
 
   return (
@@ -183,12 +198,9 @@ export default function WordList({
           } ${
             back.includes(wordObj.word) ? "word--back" : ""
           } ${wordObj.guessed && lexioWords?.[wordObj.word] ? "word--lexio" : ""} ${
-            wordObj.guessed && (lexioWords?.[wordObj.word] ?? 0) >= 4 ? "word--super" : ""
-          } ${
-            (Array.isArray(fogColumns)
-              ? fogColumns.includes(wordColumn(index, words.length, columns))
-              : fogColumns > 0 && wordColumn(index, words.length, columns) >= columns - fogColumns)
-              ? "word--fog"
+            wordObj.guessed && (lexioWords?.[wordObj.word] ?? 0) >= 3 ? "word--super" : ""
+          } ${wordObj.guessed && (lexioWords?.[wordObj.word] ?? 0) >= 5 ? "word--hyper" : ""} ${
+            inFog(index) ? "word--fog"
               : ""
           }`}
           data-word={wordObj.word}
@@ -207,7 +219,7 @@ export default function WordList({
             </span>
           )}
           {wordObj.guessed && lexioWords?.[wordObj.word] && (
-            <span className="word__lexio-tag">×{lexioWords[wordObj.word]}</span>
+            <span className="word__lexio-tag">×{fmtMultiplier(lexioWords[wordObj.word], i18n.language)}</span>
           )}
           <span className="wordLetters">
             {wordObj.word.split("").map((letter, letterIndex) => (
@@ -226,6 +238,7 @@ export default function WordList({
                   struckLetter === letter && wordObj.guessed ? "letter--struck" : ""
                 } ${
                   !wordObj.guessed &&
+                  !rowFogged(index, wordObj.word) &&
                   hints?.some((h) => h.word === wordObj.word && h.index === letterIndex)
                     ? "letter--hint"
                     : ""

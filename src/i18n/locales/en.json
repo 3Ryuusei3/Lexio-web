@@ -797,7 +797,7 @@
         "name": "SILENCE",
         "desc": "YOU DON'T SEE HOW LONG EACH WORD IS",
         "perk": "YOU DO SEE HOW MANY LETTERS THE LONGEST WORDS HAVE",
-        "descHalf": "YOU DON'T SEE HOW LONG THE WORDS ARE, EXCEPT IN THE FIRST COLUMN"
+        "descHalf": "YOU DON'T SEE HOW LONG THE WORDS ARE, EXCEPT THE FIRST THIRD (THE SHORTEST)"
       },
       "glass": {
         "name": "GLASS",
@@ -1550,8 +1550,8 @@
           "p2": "STEALS 1 TILE EVERY 10 S"
         },
         "fog": {
-          "p1": "IN THE LAST COLUMN OF WORDS YOU CAN'T SEE HOW MANY LETTERS EACH ONE HAS",
-          "p2": "IN THE LAST 2 COLUMNS OF WORDS YOU CAN'T SEE HOW MANY LETTERS EACH ONE HAS"
+          "p1": "IN THE LAST THIRD OF THE WORDS (THE LONGEST) YOU CAN'T SEE HOW MANY LETTERS EACH ONE HAS",
+          "p2": "IN THE LAST 2 THIRDS OF THE WORDS YOU CAN'T SEE HOW MANY LETTERS EACH ONE HAS"
         },
         "echo": {
           "p1": "EACH MISS RAISES THE GOAL 0.5 %",
@@ -1576,8 +1576,8 @@
           "p2": "TAKES 1 TILE 4 S"
         },
         "fog": {
-          "p1": "FOG ON 1 COLUMN",
-          "p2": "FOG ON 2 COLUMNS"
+          "p1": "FOG ON 1/3 OF THE WORDS",
+          "p2": "FOG ON 2/3 OF THE WORDS"
         },
         "echo": {
           "p1": "MISSING: GOAL +0.5 %",
@@ -1771,7 +1771,7 @@
     "newChallengeKicker": "NEW CHALLENGE!",
     "newChallengeStart": "GOT IT, LET'S PLAY!",
     "rowLexio": "LEXIO MODE",
-    "rowLexioDetail": "WORDS ×2 AND ×3 (SUPER LEXIO)",
+    "rowLexioDetail": "WORDS IN LEXIO MODE, SUPER AND HYPER LEXIO",
     "rowGoldDetail": "ERA RULE · WORDS WITH THE X ×2",
     "rowLevel": "LEVEL",
     "rowChallenges": "CHALLENGES",
@@ -1811,7 +1811,7 @@
     "colEra": "ERA",
     "colTotal": "TOTAL",
     "eraTimeRow": "TIME",
-    "eraEndRowShort": "−{{s}} S AT THE ERA'S END",
+    "eraEndRowShort": "FOR ENDING THE ERA",
     "eraBonusShort": "+{{s}} S BACK ({{n}} AT 90 %)",
     "tabEra": "ERA {{era}}",
     "rulesTitle": "{{name}} BRINGS",
@@ -1830,7 +1830,7 @@
     "rules": {
       "quickHints": {
         "name": "QUICK HINTS",
-        "desc": "4 HINT LETTERS, ONE MORE EVERY 10 S"
+        "desc": "5 HINT LETTERS AND ANOTHER EVERY 8 S"
       },
       "longCombo": {
         "name": "LONG COMBO",
@@ -1850,8 +1850,8 @@
         "desc": "FAIL A LEVEL, REPEAT IT FREE (ONCE)"
       },
       "secondFill": {
-        "name": "SECOND CHARGE",
-        "desc": "THE LEXIO BAR FILLS TWICE"
+        "name": "RECHARGE",
+        "desc": "THE LEXIO BAR DOESN'T GROW WHEN IT FILLS AGAIN"
       },
       "longLexio": {
         "name": "LONG LEXIO",
@@ -1859,7 +1859,7 @@
       },
       "perfectBonus": {
         "name": "PERFECT PRIZE",
-        "desc": "EVERY PERFECT ROUND ADDS 3 S"
+        "desc": "ROUNDS AT 90 % OR MORE COUNT AS PERFECT FOR THE CLOCK"
       },
       "spyglass": {
         "name": "SPYGLASS",
@@ -1891,7 +1891,7 @@
       },
       "greedyClock": {
         "name": "GREEDY CLOCK",
-        "desc": "EACH NON-PERFECT ROUND: −1 S MORE"
+        "desc": "WITHOUT THE BOARD'S LONGEST WORD: −1 S MORE"
       },
       "glass": {
         "name": "GLASS",
@@ -1938,6 +1938,9 @@
     },
     "lexioSign": "LEXIO MODE!",
     "superSign": "SUPER LEXIO!",
+    "hyperSign": "HYPER LEXIO!",
+    "hyperMode": "HYPER LEXIO! ×{{x}}",
+    "hyperPill": "HYPER ×{{x}} · {{s}} S",
     "lexioGain": "+0.5 S",
     "superGain": "+1 S"
   },
@@ -3185,11 +3188,11 @@
       },
       "s6": {
         "h": "THE LEXIO BAR",
-        "p": "EVERY WORD FILLS THE FIELD, MORE IF YOU CHAIN THEM FAST. FULL, LEXIO MODE STARTS: ×2 POINTS (×3 PAST THE GOAL) AND TWO WORDS STARTED FOR YOU. EVERY WORD YOU FIND MAKES IT LAST 0.5 S LONGER."
+        "p": "EVERY WORD FILLS THE FIELD, MORE IF YOU CHAIN THEM FAST. FULL, LEXIO MODE STARTS: ×1.5 POINTS (×2 PAST THE GOAL) AND TWO WORDS STARTED FOR YOU. EVERY WORD YOU FIND MAKES IT LAST 0.5 S LONGER."
       },
       "s7": {
         "h": "SUPER LEXIO!",
-        "p": "IN LEXIO MODE THE BAR CHARGES AGAIN, PINK AT THE BOTTOM. FILL IT BEFORE IT ENDS: ×4 (×5 PAST THE GOAL), 10 MORE SECONDS, 6 HINT LETTERS, AND EVERY WORD YOU FIND GIVES ONE MORE HINT AND 1 MORE SECOND."
+        "p": "IN LEXIO MODE THE BAR CHARGES AGAIN, PINK AT THE BOTTOM. FILL IT BEFORE IT ENDS: ×3 (×4 PAST THE GOAL), 10 MORE SECONDS AND 6 HINT LETTERS. AND ONCE A GAME, HIGHER STILL: HYPER LEXIO, ×5 (×6). WHEN THE TIME RUNS OUT YOU GO ONE STEP DOWN."
       },
       "s8": {
         "h": "TIME AND LIVES",

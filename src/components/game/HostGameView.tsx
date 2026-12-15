@@ -30,7 +30,7 @@ import {
 } from "../../atoms/BabelFloorBar";
 import type { BabelFloorState } from "../../modes/babel/useBabelFloor";
 import { useClimbArmed } from "../../modes/babel/climbConfirm";
-import type { LightningPhase } from "../../modes/arcade/lexio";
+import { fmtMultiplier, type LightningPhase } from "../../modes/arcade/lexio";
 import type { ArcadeHudInfo } from "../../atoms/GameHud";
 import type { ArcadeRoundState } from "../../hooks/useArcadeRound";
 
@@ -84,20 +84,22 @@ interface HostGameViewProps {
  * the whole field, moving, with the multiplier and the seconds left.
  */
 export function LexioField({ round, children }: { round: ArcadeRoundState; children: React.ReactNode }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const hyper = round.mode?.tier === 3;
+  const x = round.mode ? fmtMultiplier(round.mode.multiplier, i18n.language) : "";
   // Only the pill's seconds change
   const now = useSecondTicks(round.mode?.until);
   const left = round.mode ? Math.max(0, Math.ceil((round.mode.until - now) / 1000)) : 0;
   const pill = round.mode
     ? round.mode.super
-      ? t("arcade.superPill", { x: round.mode.multiplier, s: left })
-      : `×${round.mode.multiplier} · ${left} S`
+      ? t(hyper ? "arcade.hyperPill" : "arcade.superPill", { x, s: left })
+      : `×${x} · ${left} S`
     : round.combo >= 2
       ? t("arcade.combo", { n: round.combo })
       : null;
   return (
     <div
-      className={`lexio-field ${round.mode ? "is-on" : ""} ${round.mode?.super ? "is-super" : ""}`}
+      className={`lexio-field ${round.mode ? "is-on" : ""} ${round.mode?.super ? "is-super" : ""} ${hyper ? "is-hyper" : ""}`}
       style={
         {
           "--fill": `${Math.round(round.fill * 100)}%`,
@@ -108,7 +110,7 @@ export function LexioField({ round, children }: { round: ArcadeRoundState; child
       {/* MODO LEXIO: the running stripes, under the see-through field */}
       {round.mode && <span className="lexio-field__run" aria-hidden="true" />}
       {/* …and along its bottom, the charge towards SÚPER LEXIO */}
-      {round.mode && !round.mode.super && <span className="lexio-field__super" aria-hidden="true" />}
+      {round.mode && round.superFill < 1 && <span className="lexio-field__super" aria-hidden="true" />}
       {children}
       {pill && <span className="lexio-field__pill">{pill}</span>}
       {/* A word in MODO LEXIO / SÚPER LEXIO: its second, over the pill,
@@ -147,29 +149,33 @@ export function LexioField({ round, children }: { round: ArcadeRoundState; child
 /** MODO LEXIO / SÚPER LEXIO: the ribbon over the board (it shoots in each
  *  time the mode starts); SÚPER LEXIO, also its big sign */
 export function LexioRibbon({ round }: { round: ArcadeRoundState }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   if (!round.mode) return null;
+  const hyper = round.mode.tier === 3;
+  const x = fmtMultiplier(round.mode.multiplier, i18n.language);
   return (
     <>
       <span
         key={round.mode.since ?? (round.mode.super ? "super" : "lexio")}
-        className={`lexio-ribbon ${round.mode.super ? "lexio-ribbon--super" : ""}`}
+        className={`lexio-ribbon ${round.mode.super ? "lexio-ribbon--super" : ""} ${hyper ? "lexio-ribbon--hyper" : ""}`}
         role="status"
       >
         {round.mode.super
-          ? t("arcade.superMode", { x: round.mode.multiplier })
-          : t("arcade.lexioMode", { x: round.mode.multiplier })}
+          ? t(hyper ? "arcade.hyperMode" : "arcade.superMode", { x })
+          : t("arcade.lexioMode", { x })}
       </span>
       {/* SÚPER LEXIO comes in: its sign crosses the screen, fast in from
           one side, still a moment, out the other (the clock stops
           meanwhile, see GameScreen). MODO LEXIO, only the ribbon: it comes
           often and mustn't break the player's run */}
-      {round.mode.since !== undefined && round.mode.super && (
+      {round.mode.since !== undefined && round.mode.sign && (
         <ScreenSign
-          key={round.mode.since}
-          tone="super"
-          text={t("arcade.superSign")}
-          small={`×${round.mode.multiplier}`}
+          // (not the ribbon's key: two siblings with the same one, and the
+          // ribbon stayed on screen after the mode)
+          key={`sign-${round.mode.since}`}
+          tone={hyper ? "hyper" : "super"}
+          text={t(hyper ? "arcade.hyperSign" : "arcade.superSign")}
+          small={`×${x}`}
           // (it has its own stinger)
           sound={false}
         />
@@ -225,7 +231,7 @@ export default function HostGameView({
 }: HostGameViewProps) {
   const { t } = useTranslation();
   // Every round: one board letter already placed in four words
-  const hints = useGiftHints(shuffledWordObject, words, arcadeRound?.hints);
+  const hints = useGiftHints(shuffledWordObject, words, arcadeRound?.hints ?? babel?.hints);
   const wordInputRef = useRef<WordInputHandle>(null);
   const isMobile = useMobileUserAgent();
   // Mobile layout: "back" goes next to the level box (top row); desktop:
@@ -235,6 +241,7 @@ export default function HostGameView({
   // MODO LEXIO: the page turns into moving stripes (html.lexio-mode)
   useRootClass("lexio-mode", !!arcadeRound?.mode);
   useRootClass("lexio-super", !!arcadeRound?.mode?.super);
+  useRootClass("lexio-hyper", arcadeRound?.mode?.tier === 3);
 
   const input = players === "single" && (
     <WordInput
@@ -286,7 +293,7 @@ export default function HostGameView({
       />
       {babel && players === "multi" && <BabelCaptainStrip />}
       <div
-        className={`game__container ${babel?.isBoss ? "is-boss" : ""} ${babel?.eliteRules ? "is-elite" : ""} ${babel?.blackout && !babel.blackoutTiles ? "is-blackout" : ""} ${babel?.hideWordLengths ? "is-fog" : ""} ${lightning && lightning.phase !== "none" ? `is-lightning-${lightning.phase}` : ""} ${arcadeRound?.mode ? "is-lexio-mode" : ""} ${arcadeRound?.mode?.super ? "is-lexio-super" : ""}`}
+        className={`game__container ${babel?.isBoss ? "is-boss" : ""} ${babel?.eliteRules ? "is-elite" : ""} ${babel?.blackout && !babel.blackoutTiles ? "is-blackout" : ""} ${babel?.hideWordLengths ? "is-fog" : ""} ${lightning && lightning.phase !== "none" ? `is-lightning-${lightning.phase}` : ""} ${arcadeRound?.mode ? "is-lexio-mode" : ""} ${arcadeRound?.mode?.super ? "is-lexio-super" : ""} ${arcadeRound?.mode?.tier === 3 ? "is-lexio-hyper" : ""}`}
         // Mobile: tapping the board must not close the device keyboard
         onMouseDown={
           isMobile
@@ -329,7 +336,8 @@ export default function HostGameView({
             bonusLong={babel?.look.bonusLong}
             fogColumns={babel?.fogColumns}
             struckLetter={lightning?.phase === "letter" ? lightning.letter : null}
-            hints={hints}
+            // (the whole list in the fog: no hint letters on its "?" tiles)
+            hints={babel?.hideWordLengths ? undefined : hints}
             lexioWords={arcadeRound?.lexioWords}
         />
         {babel && input ? (

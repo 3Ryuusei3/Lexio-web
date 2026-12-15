@@ -782,7 +782,7 @@
         "name": "SILENCIO",
         "desc": "NO VES CUÁNTAS LETRAS TIENE CADA PALABRA",
         "perk": "SÍ VES CUÁNTAS LETRAS TIENEN LAS PALABRAS MÁS LARGAS",
-        "descHalf": "NO VES CUÁNTAS LETRAS TIENEN LAS PALABRAS, SALVO LAS DE LA PRIMERA COLUMNA"
+        "descHalf": "NO VES CUÁNTAS LETRAS TIENEN LAS PALABRAS, SALVO EL PRIMER TERCIO (LAS MÁS CORTAS)"
       },
       "glass": {
         "name": "CRISTAL",
@@ -1535,8 +1535,8 @@
           "p2": "ROBA 1 FICHA CADA 10 S"
         },
         "fog": {
-          "p1": "EN LA ÚLTIMA COLUMNA DE PALABRAS NO SE VE CUÁNTAS LETRAS TIENE CADA UNA",
-          "p2": "EN LAS 2 ÚLTIMAS COLUMNAS DE PALABRAS NO SE VE CUÁNTAS LETRAS TIENE CADA UNA"
+          "p1": "EN EL ÚLTIMO TERCIO DE LAS PALABRAS (LAS MÁS LARGAS) NO SE VE CUÁNTAS LETRAS TIENE CADA UNA",
+          "p2": "EN LOS 2 ÚLTIMOS TERCIOS DE LAS PALABRAS NO SE VE CUÁNTAS LETRAS TIENE CADA UNA"
         },
         "echo": {
           "p1": "CADA FALLO SUBE EL OBJETIVO 0,5 %",
@@ -1561,8 +1561,8 @@
           "p2": "ROBA 1 FICHA 4 S"
         },
         "fog": {
-          "p1": "NIEBLA EN 1 COLUMNA",
-          "p2": "NIEBLA EN 2 COLUMNAS"
+          "p1": "NIEBLA EN 1/3 DE LAS PALABRAS",
+          "p2": "NIEBLA EN 2/3 DE LAS PALABRAS"
         },
         "echo": {
           "p1": "FALLAR: OBJETIVO +0,5 %",
@@ -1756,7 +1756,7 @@
     "newChallengeKicker": "¡RETO NUEVO!",
     "newChallengeStart": "ENTENDIDO, ¡A JUGAR!",
     "rowLexio": "MODO LEXIO",
-    "rowLexioDetail": "PALABRAS ×2 Y ×3 (SÚPER LEXIO)",
+    "rowLexioDetail": "PALABRAS EN MODO LEXIO, SÚPER E HIPER LEXIO",
     "rowGoldDetail": "REGLA DE LA ERA · PALABRAS CON LA X ×2",
     "rowLevel": "NIVEL",
     "rowChallenges": "RETOS",
@@ -1796,7 +1796,7 @@
     "colEra": "ERA",
     "colTotal": "TOTAL",
     "eraTimeRow": "TIEMPO",
-    "eraEndRowShort": "−{{s}} S AL ACABAR LA ERA",
+    "eraEndRowShort": "POR ACABAR LA ERA",
     "eraBonusShort": "+{{s}} S DE VUELTA ({{n}} AL 90 %)",
     "tabEra": "ERA {{era}}",
     "rulesTitle": "LA {{name}} TRAE",
@@ -1815,7 +1815,7 @@
     "rules": {
       "quickHints": {
         "name": "PISTAS RÁPIDAS",
-        "desc": "4 LETRAS DE PISTA Y OTRA CADA 10 S"
+        "desc": "5 LETRAS DE PISTA Y OTRA CADA 8 S"
       },
       "longCombo": {
         "name": "COMBO LARGO",
@@ -1835,8 +1835,8 @@
         "desc": "SI FALLAS, REPITES GRATIS (UNA VEZ)"
       },
       "secondFill": {
-        "name": "SEGUNDA CARGA",
-        "desc": "LA BARRA LEXIO SE LLENA 2 VECES"
+        "name": "RECARGA",
+        "desc": "LA BARRA LEXIO NO CRECE AL VOLVER A LLENARSE"
       },
       "longLexio": {
         "name": "LEXIO LARGO",
@@ -1844,7 +1844,7 @@
       },
       "perfectBonus": {
         "name": "PERFECTO PREMIADO",
-        "desc": "CADA RONDA PERFECTA SUMA 3 S"
+        "desc": "LAS RONDAS AL 90 % O MÁS CUENTAN COMO PERFECTAS PARA EL RELOJ"
       },
       "spyglass": {
         "name": "CATALEJO",
@@ -1876,7 +1876,7 @@
       },
       "greedyClock": {
         "name": "RELOJ VORAZ",
-        "desc": "CADA RONDA NO PERFECTA: −1 S MÁS"
+        "desc": "SIN LA PALABRA MÁS LARGA DEL TABLERO: −1 S MÁS"
       },
       "glass": {
         "name": "CRISTAL",
@@ -1923,6 +1923,9 @@
     },
     "lexioSign": "¡MODO LEXIO!",
     "superSign": "¡SÚPER LEXIO!",
+    "hyperSign": "¡HIPER LEXIO!",
+    "hyperMode": "¡HIPER LEXIO! ×{{x}}",
+    "hyperPill": "HIPER ×{{x}} · {{s}} S",
     "lexioGain": "+0,5 S",
     "superGain": "+1 S"
   },
@@ -3170,11 +3173,11 @@
       },
       "s6": {
         "h": "LA BARRA LEXIO",
-        "p": "CADA PALABRA LLENA EL CAMPO, Y MÁS SI LAS ENCADENAS RÁPIDO. LLENO, EMPIEZA EL MODO LEXIO: PUNTOS ×2 (×3 PASADO EL OBJETIVO) Y DOS PALABRAS EMPEZADAS. CADA ACIERTO LO ALARGA 0,5 S."
+        "p": "CADA PALABRA LLENA EL CAMPO, Y MÁS SI LAS ENCADENAS RÁPIDO. LLENO, EMPIEZA EL MODO LEXIO: PUNTOS ×1,5 (×2 PASADO EL OBJETIVO) Y DOS PALABRAS EMPEZADAS. CADA ACIERTO LO ALARGA 0,5 S."
       },
       "s7": {
         "h": "¡SÚPER LEXIO!",
-        "p": "EN EL MODO LEXIO LA BARRA SE CARGA OTRA VEZ, ABAJO EN ROSA. SI LA LLENAS ANTES DE QUE ACABE: ×4 (×5 PASADO EL OBJETIVO), 10 S MÁS, 6 LETRAS DE PISTA Y POR CADA PALABRA QUE ACIERTES, UNA PISTA MÁS Y 1 S MÁS."
+        "p": "EN EL MODO LEXIO LA BARRA SE CARGA OTRA VEZ, ABAJO EN ROSA. SI LA LLENAS ANTES DE QUE ACABE: ×3 (×4 PASADO EL OBJETIVO), 10 S MÁS Y 6 LETRAS DE PISTA. Y UNA VEZ POR PARTIDA, AÚN MÁS ARRIBA: HIPER LEXIO, ×5 (×6). AL ACABARSE EL TIEMPO BAJAS UN ESCALÓN."
       },
       "s8": {
         "h": "TIEMPO Y VIDAS",

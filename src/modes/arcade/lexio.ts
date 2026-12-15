@@ -3,12 +3,14 @@ import { SCREEN_SIGN_MS } from "../../constant";
  * INFINITO arcade: the LEXIO bar. Every word charges it a little, much more
  * if it comes less than 5 s after the last one (COMBO) or uses the X tile;
  * full, it starts MODO LEXIO (10 s of bonus multiplier and how two missing
- * words start). It empties every round and fills once (SEGUNDA CARGA: twice,
- * the second costing more). Sizes calibrated with the simulator: a normal
- * player fills it about one level in two, an expert nearly every level.
- * During MODO LEXIO the bar charges again, towards SÚPER LEXIO (three
- * quarters of the bar): full before the mode ends, it starts over as SÚPER LEXIO, stronger
- * and with three more words' starts (6 letters). Once per MODO LEXIO.
+ * words start). It empties every round.
+ *
+ * A ladder, not a switch: during MODO LEXIO the bar charges again, towards
+ * SÚPER LEXIO (stronger, three more words' starts), and during SÚPER LEXIO
+ * towards HIPER LEXIO (once a game: the first letter of every missing
+ * word). When a step's clock runs out the player goes down one step with a
+ * few seconds to climb again, not out; and once out, the bar charges again
+ * in the same level, each time a bit bigger (so does each climb).
  */
 export const COMBO_WINDOW_MS = 5000;
 /** Charge by position in the combo: 2nd word +15, 3rd +20, 4th on +25 */
@@ -25,10 +27,17 @@ export const BAR_PER_BOARD_WORD = 7;
 export const BAR_MIN = 60;
 /** (100: bigger boards, from era 2, made it too long to fill) */
 export const BAR_MAX = 100;
-export const SECOND_FILL_FACTOR = 1.6;
-export const MAX_FILLS = 1;
+/** Each time the bar has filled in the level, the next one is this much
+ *  bigger (RECARGA: the same size every time); no more after a few */
+export const REFILL_FACTOR = 1.3;
+export const REFILL_GROWTH_MAX = 4;
 /** Rooms: every extra player makes the bar this much bigger */
 export const ROOM_EXTRA_PER_PLAYER = 0.25;
+
+/** The ladder's steps */
+export const TIER_LEXIO = 1;
+export const TIER_SUPER = 2;
+export const TIER_HYPER = 3;
 
 export interface LexioState {
   charge: number;
@@ -36,17 +45,22 @@ export interface LexioState {
   combo: number;
   lastWordAt: number | null;
   xWords: number;
-  /** MODO LEXIO running until (ms), 0 if not */
+  /** The step running (0: none) and until when (ms) */
+  tier: number;
   activeUntil: number;
-  /** During MODO LEXIO: the charge towards SÚPER LEXIO */
+  /** During a step: the charge towards the next one */
   superCharge: number;
-  /** This MODO LEXIO already went SÚPER (once each) */
-  superOn: boolean;
+  /** Steps climbed past MODO LEXIO in this level (each costs more) */
+  climbs: number;
 }
 
-/** SÚPER LEXIO's bar: this part of the MODO LEXIO bar it comes from (half
- *  was too easy: MODO LEXIO's hints and combos fill it in a moment) */
-export const SUPER_BAR_FACTOR = 0.75;
+/** The next step's bar: this many MODO LEXIO bars. SÚPER LEXIO asks for a
+ *  whole one in MODO LEXIO's seconds; HIPER LEXIO, another one in SÚPER LEXIO (bigger, as every climb: 4–5 words chained)'s:
+ *  only chaining words without a pause, or the long ones, gets there */
+export const SUPER_BAR_FACTOR = 1;
+export const HYPER_BAR_FACTOR = 1;
+/** Each climb in the level makes the next one this much bigger */
+export const CLIMB_FACTOR = 1.25;
 
 export const emptyLexio = (): LexioState => ({
   charge: 0,
@@ -54,9 +68,10 @@ export const emptyLexio = (): LexioState => ({
   combo: 0,
   lastWordAt: null,
   xWords: 0,
+  tier: 0,
   activeUntil: 0,
   superCharge: 0,
-  superOn: false,
+  climbs: 0,
 });
 
 /** What an era's rules change in the bar (see ./eraRules) */
@@ -64,19 +79,28 @@ export interface LexioTuning {
   comboWindowMs: number;
   /** The bar's size × this */
   barFactor: number;
-  maxFills: number;
+  /** Each refill in a level × this */
+  refillFactor: number;
+  /** Every step lasts × this (LEXIO LARGO) */
+  msFactor?: number;
 }
 
 export const DEFAULT_LEXIO: LexioTuning = {
   comboWindowMs: COMBO_WINDOW_MS,
   barFactor: 1,
-  maxFills: MAX_FILLS,
+  refillFactor: REFILL_FACTOR,
 };
 
-export const barSize = (boardWords: number, fills: number, players = 1, factor = 1) =>
+export const barSize = (
+  boardWords: number,
+  fills: number,
+  players = 1,
+  factor = 1,
+  refill = REFILL_FACTOR,
+) =>
   Math.round(
     Math.min(BAR_MAX, Math.max(BAR_MIN, BAR_PER_BOARD_WORD * boardWords)) *
-      (fills >= 1 ? SECOND_FILL_FACTOR : 1) *
+      Math.pow(refill, Math.min(REFILL_GROWTH_MAX, Math.max(0, fills))) *
       (1 + ROOM_EXTRA_PER_PLAYER * Math.max(0, players - 1)) *
       factor,
   );
@@ -92,15 +116,49 @@ export interface LexioWord {
   usesX: boolean;
   boardWords: number;
   players?: number;
+  /** The highest step that can be reached (HIPER LEXIO: once a game) */
+  maxTier?: number;
+}
+
+export const LEXIO_MODE_MS = 10000;
+/** A step's clock ran out: this long one step down, to climb again */
+export const LEXIO_DROP_MS = 5000;
+/** Every word found while it runs keeps it going a little longer: MODO
+ *  LEXIO half a second, SÚPER and HIPER LEXIO a whole one */
+export const LEXIO_WORD_MS = 500;
+export const SUPER_WORD_MS = 1000;
+/** SÚPER / HIPER LEXIO comes in: its sign crosses the screen and the
+ *  round's clock stops meanwhile (that time is given back to the round;
+ *  the sign's animation in index.scss lasts the same) */
+export const LEXIO_BANNER_MS = SCREEN_SIGN_MS;
+
+/** The state at `now`: a step whose clock ran out goes one down (with
+ *  LEXIO_DROP_MS from then), MODO LEXIO out */
+export function lexioSettle(s: LexioState, now: number, tuning: LexioTuning = DEFAULT_LEXIO): LexioState {
+  let out = s;
+  while (out.tier > 0 && now >= out.activeUntil) {
+    out =
+      out.tier > TIER_LEXIO
+        ? {
+            ...out,
+            tier: out.tier - 1,
+            activeUntil: out.activeUntil + LEXIO_DROP_MS * (tuning.msFactor ?? 1),
+            superCharge: 0,
+          }
+        : { ...out, tier: 0, superCharge: 0 };
+  }
+  return out;
 }
 
 /** A word found: the new state, whether the bar just filled (MODO LEXIO)
- *  or filled again in it (SÚPER LEXIO) */
+ *  or a step was climbed in it (`tierUp`: the step reached; SÚPER LEXIO
+ *  also as `superFilled`) */
 export function lexioOnWord(
-  s: LexioState,
+  before: LexioState,
   w: LexioWord,
   tuning: LexioTuning = DEFAULT_LEXIO,
-): { state: LexioState; filled: boolean; superFilled?: boolean } {
+): { state: LexioState; filled: boolean; superFilled?: boolean; tierUp?: number } {
+  const s = lexioSettle(before, w.at, tuning);
   const combo =
     s.lastWordAt !== null && w.at - s.lastWordAt <= tuning.comboWindowMs ? s.combo + 1 : 1;
   const xCounts = w.usesX && s.xWords < X_TILE_MAX_WORDS;
@@ -111,28 +169,61 @@ export function lexioOnWord(
     xWords: s.xWords + (xCounts ? 1 : 0),
   };
   const gain = WORD_GAIN_PER_LETTER * w.length + comboGain(combo, w.length) + (xCounts ? X_TILE_GAIN : 0);
-  // MODO LEXIO running: towards SÚPER LEXIO (once; nothing once it is on)
-  if (w.at < s.activeUntil) {
-    if (s.superOn) return { state: next, filled: false };
+  const ms = LEXIO_MODE_MS * (tuning.msFactor ?? 1);
+  // A step running: the word keeps it going, and charges towards the next
+  if (s.tier > 0) {
+    next.activeUntil = s.activeUntil + (s.tier > TIER_LEXIO ? SUPER_WORD_MS : LEXIO_WORD_MS);
+    if (s.tier >= (w.maxTier ?? TIER_HYPER)) return { state: next, filled: false };
     const superCharge = s.superCharge + gain;
-    if (superCharge < superSize(w.boardWords, w.players, tuning)) return { state: { ...next, superCharge }, filled: false };
-    return { state: { ...next, superCharge: 0, superOn: true }, filled: false, superFilled: true };
+    if (superCharge < tierSize(s.tier + 1, s.climbs, w.boardWords, w.players, tuning))
+      return { state: { ...next, superCharge }, filled: false };
+    const tier = s.tier + 1;
+    return {
+      state: { ...next, tier, superCharge: 0, climbs: s.climbs + 1, activeUntil: w.at + ms },
+      filled: false,
+      superFilled: tier === TIER_SUPER,
+      tierUp: tier,
+    };
   }
-  // Nothing charges once it has filled (twice with SEGUNDA CARGA)
-  if (s.fills >= tuning.maxFills) return { state: next, filled: false };
   const charge = s.charge + gain;
-  const size = barSize(w.boardWords, s.fills, w.players, tuning.barFactor);
+  const size = barSize(w.boardWords, s.fills, w.players, tuning.barFactor, tuning.refillFactor);
   if (charge < size) return { state: { ...next, charge }, filled: false };
-  return { state: { ...next, charge: 0, fills: s.fills + 1, superCharge: 0, superOn: false }, filled: true };
+  return {
+    state: { ...next, charge: 0, fills: s.fills + 1, tier: TIER_LEXIO, superCharge: 0, activeUntil: w.at + ms },
+    filled: true,
+  };
 }
 
-/** SÚPER LEXIO's bar (SUPER_BAR_FACTOR of the first MODO LEXIO bar) */
-export const superSize = (boardWords: number, players = 1, tuning: LexioTuning = DEFAULT_LEXIO) =>
-  Math.round(barSize(boardWords, 0, players, tuning.barFactor) * SUPER_BAR_FACTOR);
+/** The bar towards a step (a part of the level's first MODO LEXIO bar;
+ *  bigger with every climb already made in the level) */
+export const tierSize = (
+  tier: number,
+  climbs: number,
+  boardWords: number,
+  players = 1,
+  tuning: LexioTuning = DEFAULT_LEXIO,
+) =>
+  Math.round(
+    barSize(boardWords, 0, players, tuning.barFactor) *
+      (tier >= TIER_HYPER ? HYPER_BAR_FACTOR : SUPER_BAR_FACTOR) *
+      Math.pow(CLIMB_FACTOR, Math.max(0, climbs)),
+  );
 
-/** 0–1: during MODO LEXIO, how near SÚPER LEXIO is */
-export const superFill = (s: LexioState, boardWords: number, players = 1, tuning: LexioTuning = DEFAULT_LEXIO) =>
-  s.superOn ? 1 : Math.min(1, s.superCharge / superSize(boardWords, players, tuning));
+/** SÚPER LEXIO's first bar in a level */
+export const superSize = (boardWords: number, players = 1, tuning: LexioTuning = DEFAULT_LEXIO) =>
+  tierSize(TIER_SUPER, 0, boardWords, players, tuning);
+
+/** 0–1: during a step, how near the next one is (1: no step above) */
+export const superFill = (
+  s: LexioState,
+  boardWords: number,
+  players = 1,
+  tuning: LexioTuning = DEFAULT_LEXIO,
+  maxTier = TIER_HYPER,
+) =>
+  s.tier >= maxTier
+    ? 1
+    : Math.min(1, s.superCharge / tierSize(s.tier + 1, s.climbs, boardWords, players, tuning));
 
 /** 0–1: how full the bar is */
 export const lexioFill = (
@@ -141,9 +232,7 @@ export const lexioFill = (
   players = 1,
   tuning: LexioTuning = DEFAULT_LEXIO,
 ) =>
-  s.fills >= tuning.maxFills
-    ? 1
-    : Math.min(1, s.charge / barSize(boardWords, s.fills, players, tuning.barFactor));
+  Math.min(1, s.charge / barSize(boardWords, s.fills, players, tuning.barFactor, tuning.refillFactor));
 
 export interface LexioMode {
   multiplier: number;
@@ -151,30 +240,41 @@ export interface LexioMode {
   /** Missing words it shows the start of (WORD_START_LETTERS each) */
   starts: number;
 }
-export const LEXIO_MODE_MS = 10000;
-/** Every word found while it runs keeps it going a little longer: MODO
- *  LEXIO half a second, SÚPER LEXIO a whole one */
-export const LEXIO_WORD_MS = 500;
-export const SUPER_WORD_MS = 1000;
-/** MODO LEXIO / SÚPER LEXIO comes in: its sign crosses the screen and the
- *  round's clock stops meanwhile (that time is given back to the round;
- *  the sign's animation in index.scss lasts the same) */
-export const LEXIO_BANNER_MS = SCREEN_SIGN_MS;
-/** 10 s: ×2 before the goal, ×3 past it; it shows how 2 missing words
+/** 10 s: ×1,5 before the goal, ×2 past it; it shows how 2 missing words
  *  start (LEXIO LARGO: it lasts × msFactor) */
 export const lexioMode = (goalReached: boolean, msFactor = 1): LexioMode => ({
-  multiplier: goalReached ? 3 : 2,
+  multiplier: goalReached ? 2 : 1.5,
   ms: LEXIO_MODE_MS * msFactor,
   starts: 2,
 });
 
-/** SÚPER LEXIO: it starts the clock over (LEXIO LARGO too), ×4 before the
- *  goal and ×5 past it, and shows how 3 more missing words start (6 letters) */
+/** SÚPER LEXIO: it starts the clock over (LEXIO LARGO too), ×3 before the
+ *  goal and ×4 past it, and shows how 3 more missing words start (6 letters) */
 export const lexioSuper = (goalReached: boolean, msFactor = 1): LexioMode => ({
-  multiplier: goalReached ? 5 : 4,
+  multiplier: goalReached ? 4 : 3,
   ms: LEXIO_MODE_MS * msFactor,
   starts: 3,
 });
+
+/** HIPER LEXIO (once a game): ×5 before the goal and ×6 past it, and the
+ *  first letter of every missing word (`starts`: all of them) */
+export const lexioHyper = (goalReached: boolean, msFactor = 1): LexioMode => ({
+  multiplier: goalReached ? 6 : 5,
+  ms: LEXIO_MODE_MS * msFactor,
+  starts: Infinity,
+});
+
+/** A multiplier as it reads: ×1,5 (×1.5 in English) */
+export const fmtMultiplier = (n: number, lang = "es") =>
+  n.toLocaleString(lang.startsWith("en") ? "en-US" : "es-ES", { maximumFractionDigits: 2 });
+
+/** A step's multiplier, hints and clock */
+export const lexioTier = (tier: number, goalReached: boolean, msFactor = 1): LexioMode =>
+  tier >= TIER_HYPER
+    ? lexioHyper(goalReached, msFactor)
+    : tier === TIER_SUPER
+      ? lexioSuper(goalReached, msFactor)
+      : lexioMode(goalReached, msFactor);
 
 // ── Hints ─────────────────────────────────────────────────────
 
@@ -203,6 +303,19 @@ export function pickWordStarts(missing: string[], shown: Hint[], n: number): Hin
   return out;
 }
 
+/** HIPER LEXIO: a letter of every missing word: its first one, or the
+ *  next one not shown yet (never a `banned` letter) when it already shows */
+export const pickFirstLetters = (missing: string[], shown: Hint[], banned?: ReadonlySet<string>): Hint[] =>
+  missing.flatMap((word) => {
+    for (let index = 0; index < word.length; index++)
+      if (
+        !shown.some((h) => h.word === word && h.index === index) &&
+        (!banned || !banned.has(word[index].toLowerCase()))
+      )
+        return [{ word, index }];
+    return [];
+  });
+
 /** 15 s without a word: a letter of a missing word shows */
 export const AUTO_HINT_MS = 15000;
 export const MAX_AUTO_HINTS = 3;
@@ -212,16 +325,26 @@ export interface Hint {
   index: number;
 }
 
-/** A letter of a missing word, at a random place, not shown yet */
+/** Letters no hint may show (the hidden tile's, the fake one's): a hint
+ *  never gives a secret letter away */
+export const hintAllowed = (h: Hint, banned?: ReadonlySet<string>) =>
+  !banned || !banned.has((h.word[h.index] ?? "").toLowerCase());
+export const allowedHints = (hints: Hint[], banned?: ReadonlySet<string>) =>
+  banned && banned.size > 0 ? hints.filter((h) => hintAllowed(h, banned)) : hints;
+
+/** A letter of a missing word, at a random place, not shown yet (never
+ *  one of the `banned` letters) */
 export function pickHint(
   missing: string[],
   shown: Hint[],
   rand: () => number = Math.random,
+  banned?: ReadonlySet<string>,
 ): Hint | null {
   const options: Hint[] = [];
   for (const word of missing)
     for (let index = 0; index < word.length; index++)
-      if (!shown.some((h) => h.word === word && h.index === index)) options.push({ word, index });
+      if (!shown.some((h) => h.word === word && h.index === index) && hintAllowed({ word, index }, banned))
+        options.push({ word, index });
   // Words with fewer letters shown first, so the hints spread out
   if (options.length === 0) return null;
   const shownIn = (w: string) => shown.filter((h) => h.word === w).length;

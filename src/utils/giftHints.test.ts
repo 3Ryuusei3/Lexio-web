@@ -14,12 +14,12 @@ const tile = (letter: string, flags: Partial<Record<"isHidden" | "isDark" | "isF
 describe("giftHints", () => {
   const words = ["arde", "ares", "dare", "eras", "rase", "sera", "ardes"];
 
-  it("places one board letter in four words", () => {
+  it("places one board letter in six words", () => {
     const hints = giftHints("ardes".split("").map((l) => tile(l)), words);
-    expect(hints).toHaveLength(4);
+    expect(hints).toHaveLength(6);
     const letters = new Set(hints.map((h) => h.word[h.index]));
     expect(letters.size).toBe(1);
-    expect(new Set(hints.map((h) => h.word)).size).toBe(4);
+    expect(new Set(hints.map((h) => h.word)).size).toBe(6);
   });
 
   it("is the same on every device (same board, same gift)", () => {

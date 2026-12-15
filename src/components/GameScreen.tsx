@@ -28,6 +28,8 @@ import { LEXIO_BANNER_MS } from "../modes/arcade/lexio";
 import { failFate } from "../modes/arcade/run";
 import useArcadeStore from "../store/useArcadeStore";
 import useLightning from "../hooks/useLightning";
+import { WORDLIST_COLUMNS, wordColumn } from "../utils/wordColumns";
+import useIdleHints from "../hooks/useIdleHints";
 import useArcadeRound, { type ArcadeRoundState } from "../hooks/useArcadeRound";
 import { sendArcadeAction, setArcadeActionHandler } from "../modes/arcade/room";
 import useArcadeEraRules from "../hooks/useArcadeEraRules";
@@ -154,6 +156,7 @@ export default function GameScreen() {
   // (its start moves on, as Congelar's; see the effect by shownArcadeRound)
   const [lexioShiftMs, setLexioShiftMs] = useState(0);
   const lexioPause = useArcadeStore((s) => (isArcade ? s.lexioPause : null));
+  const arcadeHyperUsed = useArcadeStore((s) => !!s.run.hyperUsed);
   // The clock starts after the round's intro (the letters dropping in);
   // rooms: everyone from the server's start, plus the same intro
   const [mountedAt] = useState(() => Date.now());
@@ -414,6 +417,43 @@ export default function GameScreen() {
   const playingCount = isMulti
     ? Math.max(1, roomPlayers.filter((p) => p.role === "player" || hostPlaysChoice).length)
     : 1;
+  // No hint shows the hidden tile's letter nor the fake one's
+  const arcadeSecretLetters = useMemo(
+    () =>
+      [
+        ...new Set(
+          shuffledWordObject
+            .filter((l) => l.isFake || (l.isHidden && gameMechanics.hidden))
+            .map((l) => l.letter.toLowerCase()),
+        ),
+      ]
+        .sort()
+        .join(""),
+    [shuffledWordObject, gameMechanics.hidden],
+  );
+  // BABEL: a hint letter after a while without a word
+  // (an elite's fog by thirds of the list: its words can't show a hint;
+  // see WordList)
+  const babelFoggedWords = useMemo(() => {
+    const fog = babel.fogColumns;
+    if (!isBabel || (Array.isArray(fog) ? fog.length === 0 : !fog)) return undefined;
+    return words
+      .filter((_, i) => {
+        const c = wordColumn(i, words.length);
+        return Array.isArray(fog) ? fog.includes(c) : c >= WORDLIST_COLUMNS - fog;
+      })
+      .map((w) => w.word);
+  }, [isBabel, babel.fogColumns, words]);
+  const babelHints = useIdleHints({
+    // (not while the whole list is in the fog: they couldn't be seen)
+    enabled: isBabel && !babel.hideWordLengths,
+    over: doneAt !== null || percentage === 0 || !!babel.ending,
+    possibleWords,
+    correctWords,
+    secretLetters: arcadeSecretLetters,
+    blockedWords: babelFoggedWords,
+  });
+  const babelView = useMemo(() => ({ ...babel, hints: babelHints }), [babel, babelHints]);
   const arcadeRound = useArcadeRound({
     enabled: isArcade && !isPlayer,
     players: playingCount,
@@ -425,6 +465,8 @@ export default function GameScreen() {
     over: doneAt !== null || percentage === 0,
     wordPoints,
     effects: arcadeFx,
+    hyperAvailable: !arcadeHyperUsed,
+    secretLetters: arcadeSecretLetters,
   });
   // Rooms, host: the bar goes to the phones
   const isRoomArcadeHost = isArcade && isMulti && role === "host";
@@ -494,7 +536,7 @@ export default function GameScreen() {
   useEffect(() => {
     if (lexioSince === lastLexioSince.current) return;
     lastLexioSince.current = lexioSince;
-    if (!isArcade || lexioSince === undefined || !shownArcadeRound.mode?.super || doneAt !== null) return;
+    if (!isArcade || lexioSince === undefined || !shownArcadeRound.mode?.sign || doneAt !== null) return;
     const now = Date.now();
     const leftMs = Math.max(0, clockEndRef.current - now);
     if (leftMs <= 0) return;
@@ -507,11 +549,17 @@ export default function GameScreen() {
   useEffect(() => () => useArcadeStore.setState({ lexioPause: null }), []);
   // MODO LEXIO: the music gets stronger while it lasts (SÚPER LEXIO, more;
   // it comes in with its stinger)
-  const lexioLevel = !shownArcadeRound.mode ? 0 : shownArcadeRound.mode.super ? 2 : 1;
+  const lexioTierNow = shownArcadeRound.mode?.tier ?? (shownArcadeRound.mode ? 1 : 0);
+  const lexioLevel = Math.min(2, lexioTierNow);
+  const lexioSigned = !!shownArcadeRound.mode?.sign;
   useEffect(() => {
     setMusicBoost(lexioLevel as 0 | 1 | 2);
-    if (lexioLevel === 2) sfx("superLexio");
   }, [lexioLevel]);
+  // (the stinger with the big sign: the level's first SÚPER LEXIO, HIPER LEXIO)
+  useEffect(() => {
+    if (lexioSigned && lexioSince !== undefined) sfx("superLexio");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lexioSince]);
   useEffect(() => () => setMusicBoost(false), []);
   const arcadeExtraRef = useRef(0);
   arcadeExtraRef.current = arcadeRound.lexioExtra;
@@ -530,6 +578,11 @@ export default function GameScreen() {
   const longWordLen =
     isArcade && isThreshold(playLevel) && eraOf(playLevel) > 1 ? THRESHOLD_LEN(eraOf(playLevel)) : null;
   const arcadeLongWord = longWordLen !== null && correctWords.some((w) => w.length >= longWordLen);
+  // (RELOJ VORAZ: one of the board's longest words found)
+  const arcadeLongestFound = useMemo(() => {
+    const longest = Math.max(0, ...possibleWords.map((w) => w.length));
+    return correctWords.some((w) => w.length >= longest);
+  }, [possibleWords, correctWords]);
   // On time shows with the goal's ribbon; the long word, a moment by the
   // clock (neither when RACHA CONGELADA holds the streak)
   const [streakFx, setStreakFx] = useState<{ id: number; kind: "onTime" | "longWord" } | null>(null);
@@ -779,6 +832,7 @@ export default function GameScreen() {
       effects: arcadeFx,
       onTime: arcadeOnTime,
       longWord: arcadeLongWord,
+      longestFound: arcadeLongestFound,
     });
     const { run } = useArcadeStore.getState();
     // Rooms: the host moves everyone on (its run is the group's)
@@ -828,6 +882,7 @@ export default function GameScreen() {
     arcadeFx,
     arcadeOnTime,
     arcadeLongWord,
+    arcadeLongestFound,
     endGameAndSaveScore,
     advanceToNextLevel,
   ]);
@@ -1285,7 +1340,7 @@ export default function GameScreen() {
           durationMs={durationMs}
           correctWordsPoints={correctWordsPoints}
           goalPoints={goalPoints}
-          babel={isBabel ? babel : undefined}
+          babel={isBabel ? babelView : undefined}
           onFinish={hostPlays && canFinish ? () => tryClimb(finishRound) : undefined}
           arcade={arcadeHud}
           arcadeRound={isArcade ? shownArcadeRound : undefined}
@@ -1325,7 +1380,7 @@ export default function GameScreen() {
           possibleWords={possibleWords}
           correctWords={correctWords}
           volume={volume}
-          babel={isBabel ? babel : undefined}
+          babel={isBabel ? babelView : undefined}
           wordPoints={wordPoints}
           onFinish={canFinish ? () => tryClimb(finishRound) : undefined}
           lightning={lightning}

@@ -28,7 +28,7 @@ import { ModeWelcome, WelcomeCards, WelcomeFacts, WelcomeActions, WelcomePair, W
 import useLastWordsWithNames from "../../hooks/useLastWordsWithNames";
 import { sfx } from "../../utils/sfx";
 import useTallySound, { afterFanfare } from "../../hooks/useTallySound";
-import { ERA_END_SECONDS, eraOf, isInfiniteEra, isThreshold } from "../../modes/arcade/eras";
+import { eraOf, isInfiniteEra, isThreshold } from "../../modes/arcade/eras";
 import {
   CHALLENGE_SHARE,
   POINTS_PER_LEVEL,
@@ -596,8 +596,6 @@ function ArcadeEraBreakdown({ end }: { end: EraEnd }) {
   const roundsTotal = sum((s) => s.total);
   const eraTotal = roundsTotal + end.points;
   const signed = (n: number) => (n === 0 ? "–" : `${n > 0 ? "+" : ""}${fmtNum(n)}`);
-  // What it gave back on top of the −2 s
-  const back = end.seconds + ERA_END_SECONDS;
   const prize: { key: string; label: string; detail?: string; value: ReactNode }[] = [
     {
       key: "points",
@@ -608,12 +606,8 @@ function ArcadeEraBreakdown({ end }: { end: EraEnd }) {
     {
       key: "time",
       label: t("arcade.eraTimeRow"),
-      detail:
-        `${t("arcade.eraEndRowShort", { s: ERA_END_SECONDS })}` +
-        (back > 0
-          ? ` · ${t("arcade.eraBonusShort", { s: back, n: end.roundsAt90 })}${end.lifeUsed ? "" : ` · ${t("arcade.noLife")}`}`
-          : ""),
-      value: `${end.seconds > 0 ? "+" : end.seconds < 0 ? "−" : ""}${Math.abs(end.seconds)} ${t("common.seconds")}`,
+      detail: t("arcade.eraEndRowShort"),
+      value: `${end.seconds < 0 ? "−" : ""}${fmtNum(Math.abs(end.seconds))} ${t("common.seconds")}`,
     },
     ...(end.lifeGained
       ? [

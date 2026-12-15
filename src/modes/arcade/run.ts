@@ -4,12 +4,13 @@
  * the game keeps it in useArcadeStore.
  */
 import {
-  eraEndSeconds,
   eraOf,
   isThreshold,
   livesAfterEra,
   newChallengeOrder,
-  secondsAfterRound,
+  ERA_END_SECONDS,
+  levelCost,
+  payClock,
 } from "./eras";
 import type { MechanicKey } from "../types";
 import {
@@ -104,6 +105,8 @@ export interface ArcadeRun {
   order: MechanicKey[];
   /** The infinite era's rules are drawn from it (see ./eraRules) */
   ruleSeed: number;
+  /** HIPER LEXIO already came in this game (once a game) */
+  hyperUsed?: boolean;
 }
 
 export interface RoundResultInput {
@@ -122,6 +125,8 @@ export interface RoundResultInput {
   onTime?: boolean;
   /** The threshold's long word was found (the streak +1) */
   longWord?: boolean;
+  /** The board's longest word (one of them) was found (RELOJ VORAZ) */
+  longestFound?: boolean;
   /** The round's goal in points (the screens show what was missing) */
   goalPoints?: number;
   /** Words found (the screens show it) */
@@ -161,9 +166,9 @@ export interface RoundOutcome {
   streakWhy: StreakWhy;
   longWord: boolean;
   eraEnd: EraEnd | null;
-  /** Seconds of the round itself (negative: taken away) */
+  /** What the round itself cost (negative) */
   roundSeconds: number;
-  /** Everything added to the clock for the next round */
+  /** What the clock moves for the next round (whole seconds) */
   seconds: number;
   /** Points this round added to the score (round + era) */
   gained: number;
@@ -258,14 +263,21 @@ export function settleRound(
   );
   const points: RoundScore =
     failedWithLife || netSaves ? zeroScore(run.racha) : scored;
-  const roundSeconds = gameOver
+  // The clock: what the level costs (a perfect one, half rounded down:
+  // nothing; PERFECTO PREMIADO: also at 90 % or more), RELOJ VORAZ's
+  // second without the longest word and the era's end
+  const perfectClock =
+    r.isPerfect || (r.passed && fx.spareFromPct > 0 && r.completionPct >= fx.spareFromPct);
+  const roundCost = gameOver
     ? 0
-    : secondsAfterRound(r.isPerfect, r.gameTime, fx.roundLoss, fx.perfectGain);
+    : levelCost(perfectClock, fx.roundLoss) + (r.longestFound || r.isPerfect ? 0 : fx.longWordLoss);
+  const eraCost = r.passed && threshold ? ERA_END_SECONDS : 0;
+  const paid = payClock(r.gameTime, roundCost + eraCost);
   const era: EraStats = {
     roundsAt90: run.era.roundsAt90 + (r.passed && r.completionPct >= 90 ? 1 : 0),
     lifeUsed: run.era.lifeUsed || failedWithLife,
     netUsed: run.era.netUsed || netSaves,
-    secondsLost: run.era.secondsLost - roundSeconds,
+    secondsLost: run.era.secondsLost + roundCost,
     rounds: run.era.rounds,
   };
   let lives = failedWithLife ? run.lives - 1 : run.lives;
@@ -303,13 +315,7 @@ export function settleRound(
   let nextEra = era;
   if (r.passed && threshold) {
     const n = eraOf(r.level);
-    // (from era 10 nothing back: just the −2 s)
-    const seconds = eraEndSeconds({
-      roundsAt90: fx.noGain ? 0 : era.roundsAt90,
-      lifeUsed: fx.noGain || era.lifeUsed,
-      secondsLostInRounds: era.secondsLost,
-      gameTime: r.gameTime + roundSeconds,
-    });
+    const seconds = 0 - eraCost;
     const after = livesAfterEra(n, lives);
     eraEnd = {
       era: n,
@@ -361,6 +367,7 @@ export function settleRound(
       livesUsed: run.livesUsed + (failedWithLife ? 1 : 0),
       order: run.order,
       ruleSeed: run.ruleSeed,
+      hyperUsed: run.hyperUsed,
     },
     outcome: {
       level: r.level,
@@ -377,8 +384,8 @@ export function settleRound(
       streakWhy: next.why,
       longWord,
       eraEnd,
-      roundSeconds,
-      seconds: roundSeconds + (eraEnd?.seconds ?? 0),
+      roundSeconds: 0 - roundCost,
+      seconds: paid,
       gained,
       letterPoints: r.letterPoints,
       mechanics: r.mechanics,

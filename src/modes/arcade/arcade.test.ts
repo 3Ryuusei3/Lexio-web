@@ -7,7 +7,8 @@ import {
   ALL_MECHANICS,
   UNLOCK_LEVELS,
   drawArcadeMechanics,
-  eraEndSeconds,
+  levelCost,
+  payClock,
   eraOf,
   goalPct,
   isThreshold,
@@ -54,7 +55,13 @@ import {
   AUTO_HINT_MS,
   COMBO_WINDOW_MS,
   MAX_AUTO_HINTS,
-  MAX_FILLS,
+  REFILL_FACTOR,
+  DEFAULT_LEXIO,
+  lexioSettle,
+  lexioHyper,
+  lexioTier,
+  lexioFill,
+  tierSize,
   barSize,
   emptyLexio,
   lexioMode,
@@ -66,6 +73,8 @@ import {
   nextLightningChange,
   lightningSchedule,
   pickHint,
+  pickFirstLetters,
+  allowedHints,
   pickWordStarts,
 } from "./lexio";
 
@@ -197,21 +206,18 @@ describe("board", () => {
 });
 
 describe("time and lives", () => {
-  it("takes 1 s after a round that isn't perfect, never below 40 s", () => {
+  it("costs 1 s a level, nothing a perfect one, never below 40 s", () => {
     expect(secondsAfterRound(false, 70)).toBe(-1);
     expect(secondsAfterRound(true, 70)).toBe(0);
     expect(secondsAfterRound(false, 40)).toBe(0);
+    expect(levelCost(false)).toBe(1);
+    expect(levelCost(true)).toBe(0);
+    // (the infinite era: 2 s, a perfect one 1 s)
+    expect(levelCost(true, 2)).toBe(1);
+    expect(payClock(80, 2)).toBe(-2);
+    expect(payClock(41, 2)).toBe(-1);
+    expect(payClock(40, 1)).toBe(0);
     expect(arcadeMode.levelsToAdvance(100)).toBe(1);
-  });
-
-  it("ends an era with −2 s and a bonus, but the era always takes 1 s or more", () => {
-    // 2 rounds at 90 % and no life used: +3, but +2 at most
-    expect(eraEndSeconds({ roundsAt90: 2, lifeUsed: false, secondsLostInRounds: 4, gameTime: 80 })).toBe(0);
-    // All perfect (nothing lost): the bonus can't make the era give time
-    expect(eraEndSeconds({ roundsAt90: 5, lifeUsed: false, secondsLostInRounds: 0, gameTime: 80 })).toBe(-1);
-    expect(eraEndSeconds({ roundsAt90: 0, lifeUsed: true, secondsLostInRounds: 5, gameTime: 80 })).toBe(-2);
-    // Never below the minimum
-    expect(eraEndSeconds({ roundsAt90: 0, lifeUsed: true, secondsLostInRounds: 5, gameTime: 41 })).toBe(-1);
   });
 
   it("gives a life at the end of eras 5, 15, 25…, one at most", () => {
@@ -299,51 +305,78 @@ describe("LEXIO bar", () => {
     expect(s.charge).toBe(57);
   });
 
-  it("fills once a level (SEGUNDA CARGA: twice, the second costing more)", () => {
+  it("fills again in the level, each time a bigger bar (RECARGA: the same)", () => {
     let s = emptyLexio();
     let fills = 0;
-    let t = 0;
-    for (let i = 0; i < 200; i++) {
-      t += 2000;
-      const r = lexioOnWord(s, word(t, 7));
+    // (8 s apart: no combos, and each MODO LEXIO is over before the next word)
+    for (let i = 1; i <= 200; i++) {
+      const r = lexioOnWord(s, word(i * 30000, 7));
       s = r.state;
       if (r.filled) fills++;
     }
-    expect(MAX_FILLS).toBe(1);
-    expect(fills).toBe(MAX_FILLS);
-    expect(barSize(16, 1)).toBeGreaterThan(barSize(16, 0));
+    expect(fills).toBeGreaterThan(3);
+    expect(barSize(16, 1)).toBe(Math.round(barSize(16, 0) * REFILL_FACTOR));
+    expect(barSize(16, 9)).toBe(barSize(16, 4));
+    expect(barSize(16, 3, 1, 1, 1)).toBe(barSize(16, 0));
     expect(barSize(14, 0, 3)).toBe(Math.round(98 * 1.5));
     expect(barSize(4, 0)).toBe(60);
     expect(barSize(40, 0)).toBe(100);
   });
 
-  it("during MODO LEXIO charges towards SÚPER LEXIO only (once)", () => {
-    let s: ReturnType<typeof emptyLexio> = { ...emptyLexio(), activeUntil: 10000, lastWordAt: 1000, combo: 3 };
+  it("is a ladder: MODO LEXIO charges towards SÚPER LEXIO, and it towards HIPER LEXIO", () => {
+    let s: ReturnType<typeof emptyLexio> = { ...emptyLexio(), tier: 1, activeUntil: 10000, lastWordAt: 1000, combo: 3 };
     const r = lexioOnWord(s, word(2000));
     expect(r.state.charge).toBe(0);
     expect(r.state.superCharge).toBeGreaterThan(0);
-    let superAt = -1;
-    for (let t = 2000; t < 10000; t += 500) {
-      const x = lexioOnWord(s, word(t, 7));
-      s = x.state;
-      if (x.superFilled) {
-        superAt = t;
-        break;
+    // (each word keeps the step going: +0,5 s)
+    expect(r.state.activeUntil).toBe(10500);
+    const climb = (from: number, maxTier?: number) => {
+      for (let t = from; t < from + 9000; t += 500) {
+        const x = lexioOnWord(s, { ...word(t, 7), maxTier });
+        s = x.state;
+        if (x.tierUp) return { at: t, ...x };
       }
-    }
-    expect(superAt).toBeGreaterThan(0);
-    expect(s.superOn).toBe(true);
-    expect(superFill(s, 16)).toBe(1);
-    // (no second one in the same MODO LEXIO)
-    expect(lexioOnWord(s, word(superAt + 300, 7)).superFilled).toBeFalsy();
-    expect(lexioSuper(false)).toEqual({ multiplier: 4, ms: 10000, starts: 3 });
-    expect(lexioSuper(true).multiplier).toBe(5);
-    expect(superSize(16)).toBe(Math.round(barSize(16, 0) * 0.75));
+      return null;
+    };
+    const up = climb(2000);
+    expect(up?.superFilled).toBe(true);
+    expect(s.tier).toBe(2);
+    expect(s.activeUntil).toBe(up!.at + 10000);
+    // HIPER LEXIO already used in the game: nothing above SÚPER LEXIO
+    expect(superFill(s, 20, 1, undefined, 2)).toBe(1);
+    expect(lexioOnWord(s, { ...word(up!.at + 300, 7), maxTier: 2 }).tierUp).toBeUndefined();
+    const top = climb(up!.at + 500);
+    expect(top?.tierUp).toBe(3);
+    expect(top?.superFilled).toBe(false);
+    expect(superFill(s, 20)).toBe(1);
+    expect(lexioSuper(false)).toEqual({ multiplier: 3, ms: 10000, starts: 3 });
+    expect(lexioSuper(true).multiplier).toBe(4);
+    expect(lexioHyper(false).multiplier).toBe(5);
+    expect(lexioTier(3, true).multiplier).toBe(6);
+    expect(superSize(16)).toBe(barSize(16, 0));
+    // HIPER LEXIO asks for the same bar, bigger with the climb
+    expect(tierSize(3, 1, 16)).toBe(1.25 * tierSize(2, 0, 16));
+    // Each climb in the level makes the next one bigger
+    expect(tierSize(2, 1, 16)).toBeGreaterThan(tierSize(2, 0, 16));
   });
 
-  it("MODO LEXIO: 10 s, ×2 before the goal and ×3 past it, two words' starts", () => {
-    expect(lexioMode(false)).toEqual({ multiplier: 2, ms: 10000, starts: 2 });
-    expect(lexioMode(true)).toEqual({ multiplier: 3, ms: 10000, starts: 2 });
+  it("goes down a step when a step's clock runs out, then out; the bar charges again", () => {
+    const hyper = { ...emptyLexio(), tier: 3, activeUntil: 10000, fills: 1, climbs: 2, superCharge: 9 };
+    expect(lexioSettle(hyper, 9999)).toBe(hyper);
+    expect(lexioSettle(hyper, 10000)).toMatchObject({ tier: 2, activeUntil: 15000, superCharge: 0 });
+    expect(lexioSettle(hyper, 15000)).toMatchObject({ tier: 1, activeUntil: 20000 });
+    expect(lexioSettle(hyper, 20000)).toMatchObject({ tier: 0 });
+    // LEXIO LARGO: the way down lasts twice too
+    expect(lexioSettle(hyper, 10000, { ...DEFAULT_LEXIO, msFactor: 2 }).activeUntil).toBe(20000);
+    // Out of the ladder: the word charges the bar (the second one, bigger)
+    const r = lexioOnWord(hyper, word(30000, 7));
+    expect(r.state).toMatchObject({ tier: 0, charge: 7 });
+    expect(lexioFill(r.state, 20)).toBeCloseTo(7 / barSize(20, 1));
+  });
+
+  it("MODO LEXIO: 10 s, ×1,5 before the goal and ×2 past it, two words' starts", () => {
+    expect(lexioMode(false)).toEqual({ multiplier: 1.5, ms: 10000, starts: 2 });
+    expect(lexioMode(true)).toEqual({ multiplier: 2, ms: 10000, starts: 2 });
   });
 
   it("shows how the shortest missing words start, without repeating letters", () => {
@@ -377,6 +410,23 @@ describe("hints and lightning", () => {
       expect(h.word).toBe("NORIA");
     }
     expect(pickHint([], [], r)).toBeNull();
+  });
+
+  it("never shows a banned letter (the hidden tile's, the fake one's)", () => {
+    const banned = new Set(["a"]);
+    for (let i = 0; i < 20; i++) {
+      const h = pickHint(["CASA", "ALA"], [], Math.random, banned)!;
+      expect(h.word[h.index]).not.toBe("A");
+    }
+    expect(pickHint(["ALA"], [{ word: "ALA", index: 1 }], Math.random, banned)).toBeNull();
+    expect(allowedHints(pickFirstLetters(["ALA", "ROSA"], []), banned)).toEqual([{ word: "ROSA", index: 0 }]);
+    // HIPER LEXIO: a word that already shows its first letter gets the next
+    // one; a banned first letter, the one after it
+    expect(pickFirstLetters(["ROSA", "TACO"], [{ word: "ROSA", index: 0 }])).toEqual([
+      { word: "ROSA", index: 1 },
+      { word: "TACO", index: 0 },
+    ]);
+    expect(pickFirstLetters(["ALA"], [], banned)).toEqual([{ word: "ALA", index: 1 }]);
   });
 
   it("strikes three times before the letters show (two if they show soon)", () => {
@@ -459,9 +509,14 @@ describe("run (settleRound)", () => {
     const { run: after, outcome } = settleRound(run, { ...base, level: 3, completionPct: 95 });
     expect(outcome.eraEnd?.era).toBe(1);
     expect(outcome.eraEnd?.points).toBe(50);
-    // −2 + min(2, 3 + 2 − 1) = 0; the era: −3 + 0 = −3
-    expect(outcome.eraEnd?.seconds).toBe(0);
-    expect(outcome.seconds).toBe(-1);
+    // The threshold: its level's second and the era's
+    expect(outcome.eraEnd?.seconds).toBe(-1);
+    expect(outcome.seconds).toBe(-2);
+    // A perfect threshold: only the era's second; a perfect level: nothing
+    const perfect = settleRound(run, { ...base, level: 3, isPerfect: true, completionPct: 100 });
+    expect(perfect.outcome.eraEnd?.seconds).toBe(-1);
+    expect(perfect.outcome.seconds).toBe(-1);
+    expect(settleRound(newRun(), { ...base, level: 1, isPerfect: true, completionPct: 100 }).outcome.seconds).toBe(0);
     expect(after.era).toEqual({ roundsAt90: 0, lifeUsed: false, netUsed: false, secondsLost: 0, rounds: [] });
     expect(after.order).toEqual(run.order);
     // The era's end keeps its rounds
@@ -584,29 +639,35 @@ describe("era rules", () => {
       autoHintMs: AUTO_HINT_MS,
       maxAutoHints: MAX_AUTO_HINTS,
       comboWindowMs: COMBO_WINDOW_MS,
-      maxFills: MAX_FILLS,
+      refillFactor: REFILL_FACTOR,
       roundLoss: 1,
+      longWordLoss: 0,
       thresholdExtra: 6,
     });
-    expect(eraEffectsFor(1, solo(1))).toMatchObject({ autoHintMs: 10000, maxAutoHints: 5 });
-    expect(eraEffectsFor(2, solo(1))).toMatchObject({ autoHintMs: 10000, shuffleMs: 5000 });
-    expect(eraEffectsFor(3, solo(1))).toMatchObject({ xDouble: true, barFactor: 0.99, comboWindowMs: 5000 });
-    expect(eraEffectsFor(4, solo(1))).toMatchObject({ spyglass: true, longWordSeconds: 2, thresholdExtra: 12, roundLoss: 2 });
+    expect(eraEffectsFor(1, solo(1))).toMatchObject({ autoHintMs: 8000, maxAutoHints: 8 });
+    // (the first eras without PISTAS RÁPIDAS: a hint every 12 s, 5 at most)
+    expect(eraEffectsFor(4, solo(1))).toMatchObject({ autoHintMs: 12000, maxAutoHints: 5 });
+    expect(eraEffectsFor(8, solo(1))).toMatchObject({ autoHintMs: AUTO_HINT_MS, maxAutoHints: MAX_AUTO_HINTS });
+    expect(eraEffectsFor(7, solo(1))).toMatchObject({ spareFromPct: 90 });
+    expect(eraEffectsFor(2, solo(1))).toMatchObject({ autoHintMs: 8000, shuffleMs: 5000 });
+    expect(eraEffectsFor(3, solo(1))).toMatchObject({ xDouble: true, barFactor: 0.8, comboWindowMs: 5000 });
+    expect(eraEffectsFor(4, solo(1))).toMatchObject({ spyglass: true, longWordSeconds: 2, thresholdExtra: 12, roundLoss: 1, longWordLoss: 1 });
     expect(eraEffectsFor(5, solo(1))).toMatchObject({ goalDelta: -5, rachaStepFactor: 2, maxAutoHints: 0, safetyNet: false });
     expect(eraEffectsFor(9, solo(1))).toMatchObject({ noGain: false, lateReveal: true });
     // Era 10: no seconds back, but its LARGUITAS still gives them
-    expect(eraEffectsFor(10, solo(1))).toMatchObject({ noGain: true, perfectGain: 0, longWordSeconds: 2 });
-    expect(eraEffectsFor(1, solo(1)).startHints).toBe(4);
-    // The infinite era: rounds take 2 s (3 with RELOJ VORAZ)
+    expect(eraEffectsFor(10, solo(1))).toMatchObject({ noGain: true, longWordSeconds: 2 });
+    expect(eraEffectsFor(1, solo(1)).startHints).toBe(5);
+    // The infinite era: levels cost 2 s (RELOJ VORAZ: 1 more without the longest word)
     for (let era = 6; era < 30; era++) {
       const e = eraEffectsFor(era, solo(5));
       const greedy = eraRulesFor(era, solo(5)).bad.includes("greedyClock");
-      expect(e.roundLoss).toBe(greedy ? 3 : 2);
+      expect(e.roundLoss).toBe(2);
+      expect(e.longWordLoss).toBe(greedy ? 1 : 0);
     }
     expect(eraEffectsFor(1, room(1))).toEqual(eraEffectsFor(1, solo(1)));
     expect(eraEffectsFor(10, solo(1))).toMatchObject({ wrongWordSeconds: 1 });
     expect(eraEffects({ good: ["secondFill"], bad: ["highThreshold", "stubborn"] })).toMatchObject({
-      maxFills: 2,
+      refillFactor: 1,
       thresholdExtra: 12,
       lateReveal: true,
     });
@@ -641,24 +702,12 @@ describe("era rules", () => {
     expect(arcadeMode.levelConfig(4, ctx).shuffleIntervalMs).toBe(5000);
   });
 
-  it("takes or gives seconds after a round (RELOJ VORAZ, PERFECTO PREMIADO)", () => {
-    expect(secondsAfterRound(false, 70, 3)).toBe(-3);
-    expect(secondsAfterRound(false, 41, 3)).toBe(-1);
-    expect(secondsAfterRound(true, 70, 3, 3)).toBe(3);
-  });
-
   it("tunes the LEXIO bar (BARRA PESADA, TERCERA CARGA, COMBO LARGO, LEXIO LARGO)", () => {
     expect(barSize(16, 0, 1, 1.5)).toBe(Math.round(barSize(16, 0) * 1.5));
     const word = (at: number) => ({ at, length: 7, usesX: false, boardWords: 20 });
-    const tuning = { comboWindowMs: 8000, barFactor: 1, maxFills: 3 };
+    const tuning = { comboWindowMs: 8000, barFactor: 1, refillFactor: 1 };
     let s = emptyLexio();
-    let fills = 0;
-    for (let i = 1; i <= 200; i++) {
-      const r = lexioOnWord(s, word(i * 7000), tuning);
-      s = r.state;
-      if (r.filled) fills++;
-    }
-    expect(fills).toBe(3);
+    for (let i = 1; i <= 20; i++) s = lexioOnWord(s, word(i * 7000), tuning).state;
     // 7 s apart: a combo with 8 s, not with 5
     expect(s.combo).toBeGreaterThan(1);
     expect(lexioOnWord({ ...emptyLexio(), lastWordAt: 0, combo: 1 }, word(7000)).state.combo).toBe(1);
@@ -717,11 +766,18 @@ describe("run with the era's rules", () => {
     expect(settleRound(run, { ...base, level: 7, onTime: true, effects: fx({ rachaStepFactor: 2 }) }).run.streak).toBe(2);
   });
 
-  it("RELOJ VORAZ takes 3 s, PERFECTO PREMIADO gives 3", () => {
-    expect(settleRound(newRun(), { ...base, level: 13, effects: fx({ roundLoss: 3 }) }).outcome.seconds).toBe(-3);
-    expect(
-      settleRound(newRun(), { ...base, level: 7, isPerfect: true, effects: fx({ perfectGain: 3 }) }).outcome.seconds,
-    ).toBe(3);
+  it("RELOJ VORAZ: 1 s more without the longest word; PERFECTO PREMIADO: as perfect from 90 %", () => {
+    const greedy = fx({ longWordLoss: 1 });
+    expect(settleRound(newRun(), { ...base, level: 7, effects: greedy }).outcome.seconds).toBe(-2);
+    expect(settleRound(newRun(), { ...base, level: 7, longestFound: true, effects: greedy }).outcome.seconds).toBe(-1);
+    const spare = settleRound(newRun(), { ...base, level: 7, completionPct: 92, effects: fx({ spareFromPct: 90 }) });
+    expect(spare.outcome.seconds).toBe(0);
+    // The infinite era: 2 s a level, 1 s a perfect one; 3 s and 2 s the threshold
+    const inf = fx({ roundLoss: 2 });
+    expect(settleRound(newRun(), { ...base, level: 19, effects: inf }).outcome.seconds).toBe(-2);
+    expect(settleRound(newRun(), { ...base, level: 19, isPerfect: true, effects: inf }).outcome.seconds).toBe(-1);
+    expect(settleRound(newRun(), { ...base, level: 21, effects: inf }).outcome.seconds).toBe(-3);
+    expect(settleRound(newRun(), { ...base, level: 21, isPerfect: true, effects: inf }).outcome.seconds).toBe(-2);
   });
 
   it("SIN PROPINA: no speed points; RELOJ GENEROSO: the round's clock is longer", () => {

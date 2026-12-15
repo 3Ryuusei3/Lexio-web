@@ -3,15 +3,17 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   emptyLexio,
   lexioFill,
-  lexioMode,
   lexioOnWord,
-  lexioSuper,
+  lexioSettle,
+  lexioTier,
   superFill,
+  allowedHints,
+  pickFirstLetters,
   pickHint,
   pickWordStarts,
-  LEXIO_WORD_MS,
-  SUPER_WORD_MS,
   LEXIO_BANNER_MS,
+  TIER_HYPER,
+  TIER_SUPER,
   type Hint,
   type LexioState,
   type LexioTuning,
@@ -48,9 +50,13 @@ export interface LexioRun {
   multiplier: number;
   until: number;
   super?: boolean;
-  /** When it started (or started again): its sign then, not with each
-   *  word's extra second */
+  /** The ladder's step: 1 MODO LEXIO, 2 SÚPER LEXIO, 3 HIPER LEXIO */
+  tier?: number;
+  /** When it started (or started again, or came down a step): its ribbon
+   *  then, not with each word's extra second */
   since?: number;
+  /** It comes in with the big sign (the clocks stop meanwhile) */
+  sign?: boolean;
   /** Words that kept it going (each one's "+1 S") */
   ext?: number;
 }
@@ -72,13 +78,19 @@ interface Input {
   effects: EraEffects;
   /** Rooms: how many play (the room charges one bigger bar) */
   players?: number;
+  /** HIPER LEXIO hasn't come in this game yet (once a game) */
+  hyperAvailable?: boolean;
+  /** Letters no hint may show: the hidden tile's and the fake one's */
+  secretLetters?: string;
 }
 
 /**
  * INFINITO arcade, one round: the LEXIO bar (combos and the X tile charge
  * it; full, MODO LEXIO multiplies the points and shows letters), and a
- * hint letter after 15 s without a word (3 at most); filled again during
- * MODO LEXIO, SÚPER LEXIO (stronger, 3 more starts). The era's rules tune
+ * hint letter after a while without a word; filled again during MODO
+ * LEXIO, SÚPER LEXIO (stronger, 3 more starts), and again HIPER LEXIO
+ * (once a game). A step that runs out goes one down, and out of the
+ * ladder the bar charges again (see modes/arcade/lexio). The era's rules tune
  * all of it, and some win or lose seconds (useArcadeStore.roundBonus).
  */
 export default function useArcadeRound({
@@ -92,22 +104,31 @@ export default function useArcadeRound({
   wordPoints,
   effects,
   players = 1,
+  hyperAvailable = true,
+  secretLetters = "",
 }: Input): ArcadeRoundState {
   const tuning = useMemo<LexioTuning>(
     () => ({
       comboWindowMs: effects.comboWindowMs,
       barFactor: effects.barFactor,
-      maxFills: effects.maxFills,
+      refillFactor: effects.refillFactor,
+      msFactor: effects.lexioMsFactor,
     }),
-    [effects.comboWindowMs, effects.barFactor, effects.maxFills],
+    [effects.comboWindowMs, effects.barFactor, effects.refillFactor, effects.lexioMsFactor],
   );
   const [lexio, setLexio] = useState<LexioState>(emptyLexio);
   const [mode, setMode] = useState<LexioRun | null>(null);
   // From the start: CATALEJO's letters, PISTAS RÁPIDAS's two
-  const [hints, setHints] = useState<Hint[]>(() => openingHints(effects, possibleWords));
+  const [hints, setHints] = useState<Hint[]>(() =>
+    openingHints(effects, possibleWords, new Set(secretLetters.toLowerCase())),
+  );
   const [autoHints, setAutoHints] = useState(0);
   const [lexioWords, setLexioWords] = useState<Record<string, number>>({});
-  const seen = useRef(0);
+  // (the words already counted: the list comes in the board's order, not
+  // in the order they were found)
+  const seen = useRef<Set<string>>(new Set());
+  // The level's first SÚPER LEXIO already showed its big sign
+  const superSigned = useRef(false);
   const lastActivity = useRef(startedAt);
   const lexioRef = useRef(lexio);
   lexioRef.current = lexio;
@@ -117,16 +138,33 @@ export default function useArcadeRound({
     () => possibleWords.filter((w) => !correctWords.includes(w)),
     [possibleWords, correctWords],
   );
+  const banned = useMemo(() => new Set(secretLetters.toLowerCase()), [secretLetters]);
+  const bannedRef = useRef(banned);
+  bannedRef.current = banned;
   const missingRef = useRef(missing);
   missingRef.current = missing;
   // The board can arrive after the first render: they wait for it
   useEffect(() => {
     if (!enabled || hintsRef.current.length > 0) return;
-    const opening = openingHints(effects, possibleWords);
+    const opening = openingHints(effects, possibleWords, bannedRef.current);
     if (opening.length > 0) setHints(opening);
     // (only once the board is there)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enabled, possibleWords]);
+  // The tiles can arrive after the words: a hint already given on the
+  // hidden or the fake letter goes, and another one comes in its place
+  useEffect(() => {
+    if (!enabled || banned.size === 0) return;
+    setHints((prev) => {
+      let kept = allowedHints(prev, banned);
+      if (kept.length === prev.length) return prev;
+      for (let i = kept.length; i < prev.length; i++) {
+        const h = pickHint(missingRef.current, kept, Math.random, banned);
+        if (h) kept = [...kept, h];
+      }
+      return kept;
+    });
+  }, [enabled, banned]);
 
   // Seconds won or lost in the round: the clock (store) and its animation
   const [clockFx, setClockFx] = useState<{ id: number; seconds: number } | null>(null);
@@ -142,48 +180,61 @@ export default function useArcadeRound({
     addSeconds(-effects.wrongWordSeconds);
   }, [enabled, effects.wrongWordSeconds, addSeconds]);
 
-  // Each word found: the bar, and MODO LEXIO's points
+  const goalRef = useRef(goalReached);
+  goalRef.current = goalReached;
+  const maxTier = hyperAvailable ? TIER_HYPER : TIER_SUPER;
+  /** What the screen shows of a step (its multiplier: the goal as it is now) */
+  const runOf = (state: LexioState, since: number, sign: boolean): LexioRun => ({
+    multiplier: lexioTier(state.tier, goalRef.current).multiplier,
+    until: state.activeUntil,
+    tier: state.tier,
+    // (HIPER LEXIO looks like SÚPER LEXIO, with its own texts)
+    super: state.tier >= TIER_SUPER,
+    since,
+    sign,
+  });
+
+  // Each word found: the bar, and the ladder's points
   useEffect(() => {
     if (!enabled) return;
-    const fresh = correctWords.slice(seen.current);
-    seen.current = correctWords.length;
+    const fresh = correctWords.filter((w) => !seen.current.has(w));
+    for (const w of fresh) seen.current.add(w);
     if (fresh.length === 0) return;
     const now = Date.now();
     lastActivity.current = now;
-    let state = lexioRef.current;
-    let started: { multiplier: number; until: number; starts: number; super?: boolean } | null = null;
-    let multiplier = mode && now < lexioRef.current.activeUntil ? mode.multiplier : 0;
+    let state = lexioSettle(lexioRef.current, now, tuning);
+    let started: { tier: number; sign: boolean } | null = null;
     const inMode: Record<string, number> = {};
     // LARGUITAS: long words give seconds
     const longOnes = fresh.filter((w) => w.length >= LONG_WORD_LEN).length;
     if (effects.longWordSeconds > 0 && longOnes > 0) addSeconds(longOnes * effects.longWordSeconds);
-    // SÚPER LEXIO on: every word found gives a hint (a letter of a missing word)
+    // SÚPER / HIPER LEXIO on: every word found gives a hint (a letter of a
+    // missing word)
     let superWords = 0;
     let extended = false;
     for (const w of fresh) {
-      if (now < state.activeUntil && multiplier) inMode[w] = multiplier;
-      if (now < state.activeUntil && state.superOn) superWords++;
-      // A word in MODO LEXIO / SÚPER LEXIO: its clock lasts a little longer
-      if (now < state.activeUntil) {
-        state = { ...state, activeUntil: state.activeUntil + (state.superOn ? SUPER_WORD_MS : LEXIO_WORD_MS) };
+      // (the word that climbs a step counts with the step it was found in)
+      if (state.tier > 0) {
+        inMode[w] = lexioTier(state.tier, goalReached).multiplier;
         extended = true;
       }
-      const { state: next, filled, superFilled } = lexioOnWord(state, {
+      if (state.tier >= TIER_SUPER) superWords++;
+      const { state: next, filled, tierUp } = lexioOnWord(state, {
         at: now,
         length: w.length,
         usesX: !!xLetter && w.includes(xLetter),
         boardWords: possibleWords.length,
         players,
+        maxTier,
       }, tuning);
       state = next;
-      if (filled || superFilled) {
-        // SÚPER LEXIO: stronger, the clock again from the start, 3 starts
-        const m = superFilled
-          ? lexioSuper(goalReached, effects.lexioMsFactor)
-          : lexioMode(goalReached, effects.lexioMsFactor);
-        state = { ...state, activeUntil: now + m.ms };
-        started = { multiplier: m.multiplier, until: now + m.ms, starts: m.starts, super: !!superFilled };
-        multiplier = m.multiplier;
+      if (filled || tierUp) {
+        // The big sign (the clocks stop while it crosses): the level's
+        // first SÚPER LEXIO and HIPER LEXIO; climbing again, only the ribbon
+        const sign = tierUp === TIER_HYPER || (tierUp === TIER_SUPER && !superSigned.current);
+        if (tierUp === TIER_SUPER) superSigned.current = true;
+        if (sign) state = { ...state, activeUntil: state.activeUntil + LEXIO_BANNER_MS };
+        started = { tier: state.tier, sign };
       }
     }
     setLexio(state);
@@ -193,28 +244,32 @@ export default function useArcadeRound({
       setMode((prev) => (prev ? { ...prev, until, ext: (prev.ext ?? 0) + 1 } : prev));
     }
     if (started) {
-      const s = started as { multiplier: number; until: number; starts: number; super?: boolean };
-      // SÚPER LEXIO: its sign crosses the screen with the round's clock
-      // stopped (each device stops its own, see GameScreen) and its own
-      // clock too. MODO LEXIO only shows its ribbon: nothing stops
-      setMode({
-        multiplier: s.multiplier,
-        until: s.until + (s.super ? LEXIO_BANNER_MS : 0),
-        super: s.super,
-        since: now,
-      });
-      // MODO LEXIO shows how two missing words start (SÚPER, three more)
+      const s = started as { tier: number; sign: boolean };
+      setMode(runOf(state, now, s.sign));
+      // HIPER LEXIO: once a game
+      if (s.tier === TIER_HYPER) {
+        const a = useArcadeStore.getState();
+        useArcadeStore.setState({ run: { ...a.run, hyperUsed: true } });
+      }
+      // MODO LEXIO shows how two missing words start (SÚPER, three more;
+      // HIPER, the first letter of every missing word)
       // (added to what is there now: a hint given in the same moment, or
       // any before, is never dropped)
       const pool = missingRef.current.filter((w) => !fresh.includes(w));
-      setHints((prev) => [...prev, ...pickWordStarts(pool, prev, s.starts)]);
+      const starts = lexioTier(s.tier, goalReached).starts;
+      setHints((prev) => [
+        ...prev,
+        ...(Number.isFinite(starts)
+          ? allowedHints(pickWordStarts(pool, prev, starts), bannedRef.current)
+          : pickFirstLetters(pool, prev, bannedRef.current)),
+      ]);
     }
     if (superWords > 0) {
       const pool = missingRef.current.filter((w) => !fresh.includes(w));
       setHints((prev) => {
         const out = [...prev];
         for (let i = 0; i < superWords; i++) {
-          const h = pickHint(pool, out);
+          const h = pickHint(pool, out, Math.random, bannedRef.current);
           if (h) out.push(h);
         }
         return out;
@@ -238,12 +293,24 @@ export default function useArcadeRound({
       ? lexio.combo
       : 0;
 
-  // MODO LEXIO ends
+  // A step's clock runs out: one step down with a few seconds to climb
+  // again (its ribbon shoots in), MODO LEXIO out
   useEffect(() => {
     if (!mode) return;
-    const id = setTimeout(() => setMode(null), Math.max(0, mode.until - Date.now()));
+    const id = setTimeout(() => {
+      const now = Date.now();
+      const state = lexioSettle(lexioRef.current, now, tuning);
+      if (state === lexioRef.current) return;
+      setLexio(state);
+      setMode(state.tier > 0 ? runOf(state, now, false) : null);
+    }, Math.max(0, mode.until - Date.now()) + 5);
     return () => clearTimeout(id);
-  }, [mode]);
+  }, [mode, tuning]);
+  // The goal reached while a step runs: its multiplier goes up
+  const shownMode = useMemo(
+    () => (mode ? { ...mode, multiplier: lexioTier(mode.tier ?? 1, goalReached).multiplier } : null),
+    [mode, goalReached],
+  );
 
   // 15 s without a word: a hint letter (3 at most in the round; the era's
   // rules change both)
@@ -252,7 +319,7 @@ export default function useArcadeRound({
     const id = setInterval(() => {
       const since = Date.now() - Math.max(lastActivity.current, startedAt);
       if (since < effects.autoHintMs) return;
-      const h = pickHint(missingRef.current, hintsRef.current);
+      const h = pickHint(missingRef.current, hintsRef.current, Math.random, bannedRef.current);
       lastActivity.current = Date.now();
       if (!h) return;
       setHints((prev) => [...prev, h]);
@@ -291,8 +358,8 @@ export default function useArcadeRound({
   return {
     fill: lexioFill(lexio, possibleWords.length, players, tuning),
     combo: comboLive,
-    mode,
-    superFill: mode ? superFill(lexio, possibleWords.length, players, tuning) : 0,
+    mode: shownMode,
+    superFill: mode ? superFill(lexio, possibleWords.length, players, tuning, maxTier) : 0,
     hints,
     lexioWords: multipliers,
     lexioExtra,
@@ -305,19 +372,22 @@ export default function useArcadeRound({
 /** The hint letters a level starts with: CATALEJO's (the first and last
  *  letters of one of the longest words) and PISTAS RÁPIDAS's (startHints,
  *  spread over the words) */
-function openingHints(effects: EraEffects, words: string[]): Hint[] {
+function openingHints(effects: EraEffects, words: string[], banned?: ReadonlySet<string>): Hint[] {
   if (words.length === 0) return [];
   let shown: Hint[] = [];
   if (effects.spyglass) {
     const longest = Math.max(...words.map((w) => w.length));
     const word = [...words].filter((w) => w.length === longest).sort()[0];
-    shown = [
-      { word, index: 0 },
-      { word, index: word.length - 1 },
-    ];
+    shown = allowedHints(
+      [
+        { word, index: 0 },
+        { word, index: word.length - 1 },
+      ],
+      banned,
+    );
   }
   for (let i = 0; i < effects.startHints; i++) {
-    const h = pickHint(words, shown);
+    const h = pickHint(words, shown, Math.random, banned);
     if (h) shown = [...shown, h];
   }
   return shown;

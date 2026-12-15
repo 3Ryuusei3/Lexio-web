@@ -9070,26 +9070,109 @@ html:not(.mobile) .daily-info-panel {
   opacity: 0 !important;
   transition: opacity 0.25s;
 }
-// Fog (no lengths): every hidden word as three "?" tiles, so the rows keep
-// the tiles' height (as plain text some phones squeezed them out of sight);
-// the words the Lupa or the Pista show stay as they are
+// Fog (no lengths): every hidden word is a cloud as wide as its column (no
+// tiles: nothing tells its length), drawn like the rest of the game: flat
+// colours, an ink outline, a solid shadow. Two rows of round puffs slide
+// inside it, one each way; the words the Lupa or the Pista show stay as
+// they are
 // (an elite's fog: only its columns, `.word--fog`)
-.game__container.is-fog .wordlist .word:not(.active):not(.word--peek) .wordLetters,
-.wordlist .word.word--fog:not(.active):not(.word--peek) .wordLetters {
+.game__container.is-fog .wordlist .word:not(.active):not(.word--peek),
+.wordlist .word.word--fog:not(.active):not(.word--peek) {
+  .wordLetters {
+    // (the puffs' unit: bigger on desktop, where the rows are taller)
+    --fog-u: 1.5rem;
+    position: relative;
+    flex: 1 1 auto;
+    overflow: hidden;
+    margin-left: 0;
+    background: #b9a2f2;
+    background-clip: padding-box;
+    border: 0.125rem solid var(--clr-ink);
+    // (the tiles' corners)
+    border-radius: 0.375rem;
+    box-shadow: 0 0.125rem 0 var(--clr-ink);
+
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      background-repeat: repeat-x;
+    }
+    // Behind: big puffs, pale lavender, slow
+    &::before {
+      --puff: calc(var(--fog-u) * 3.25);
+      right: calc(-1 * var(--puff));
+      background-image: radial-gradient(
+        circle calc(var(--fog-u) * 1.75) at 50% calc(100% + var(--fog-u) * 0.5),
+        #ddccff 0 97%,
+        transparent 100%
+      );
+      background-size: var(--puff) 100%;
+      animation: fog-puffs-a 7s linear infinite;
+    }
+    // In front: smaller ones, cream, faster and the other way
+    &::after {
+      --puff: calc(var(--fog-u) * 2);
+      right: calc(-1 * var(--puff));
+      background-image: radial-gradient(
+        circle calc(var(--fog-u) * 1.0625) at 50% calc(100% + var(--fog-u) * 0.3125),
+        var(--clr-cream) 0 96%,
+        transparent 100%
+      );
+      background-size: var(--puff) 100%;
+      animation: fog-puffs-b 5s linear infinite reverse;
+    }
+  }
+  // (rows drift out of step)
+  &:nth-child(3n + 1) .wordLetters {
+    &::before {
+      animation-duration: 9s;
+      animation-delay: -4s;
+    }
+    &::after {
+      animation-delay: -2s;
+      animation-direction: normal;
+    }
+  }
+  &:nth-child(3n + 2) .wordLetters {
+    &::before {
+      animation-delay: -2s;
+      animation-direction: reverse;
+    }
+    &::after {
+      animation-duration: 6.5s;
+      animation-delay: -3s;
+    }
+  }
+  // One tile keeps the row's height; none can be seen
   .letter {
+    visibility: hidden;
     transform: none;
 
-    &:nth-child(n + 4) {
+    &:nth-child(n + 2) {
       display: none;
     }
-    span {
-      display: none;
-    }
-    &::before {
-      content: "?";
-      color: var(--clr-cream);
-      opacity: 0.6;
-    }
+  }
+}
+.mobile .wordlist .word .wordLetters {
+  --fog-u: 1rem;
+}
+.mobile .wordlist .word:not(.active).word--fog .wordLetters,
+.mobile .game__container.is-fog .wordlist .word:not(.active) .wordLetters {
+  border-radius: 0.25rem;
+}
+// (each layer slides one puff along: the loop can't be seen)
+@keyframes fog-puffs-a {
+  to {
+    transform: translateX(calc(var(--fog-u) * -3.25));
+  }
+}
+@keyframes fog-puffs-b {
+  to {
+    transform: translateX(calc(var(--fog-u) * -2));
   }
 }
 
@@ -12906,6 +12989,12 @@ html:not(.mobile) .arcade-lost__stats > .stat-box {
     --sign-fg: var(--clr-cream);
     --ray: rgba(248, 80, 145, 0.35);
   }
+  // HIPER LEXIO: red, yellow and blue together
+  &--hyper {
+    --sign-bg: linear-gradient(90deg, #f85091, #ffcc1f 50%, #1dffee);
+    --sign-fg: var(--clr-ink);
+    --ray: rgba(29, 255, 238, 0.35);
+  }
   // A perfect level: green, as the perfect word list
   &--perfect {
     --sign-bg: var(--clr-still);
@@ -13369,8 +13458,71 @@ html.lexio-mode.lexio-mode.lexio-super {
     background-position: -200% 0;
   }
 }
+// ── HIPER LEXIO (once a game): SÚPER LEXIO's moves, in red, yellow and
+// blue together ───────────────────────────────────────────────────────────
+.lexio-field.is-hyper .lexio-field__run {
+  background-color: #1dffee;
+  box-shadow: 0 0 1rem rgba(29, 255, 238, 0.8);
+
+  &::before {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      #f85091 0 0.3334rem,
+      #ffcc1f 0.3334rem 0.6667rem,
+      #1dffee 0.6667rem 1rem
+    );
+    animation-duration: 0.22s;
+  }
+}
+.lexio-field.is-hyper::before {
+  box-shadow: 0 0 1.75rem rgba(29, 255, 238, 0.9);
+}
+.lexio-field.is-hyper .lexio-field__pill {
+  background: var(--clr-accent-primary);
+  border-color: var(--clr-ink);
+}
+html.lexio-mode.lexio-mode.lexio-hyper body::before {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #f85091 0 1.125rem,
+    #ffcc1f 1.125rem 2.25rem,
+    #1dffee 2.25rem 3.375rem,
+    #110622 3.375rem 3.5rem
+  );
+  animation-duration: 0.5s;
+}
+html.lexio-mode.lexio-mode.lexio-hyper {
+  background-color: #0196b4;
+  --page-bg: #0196b4;
+}
+// The box: a blue frame that beats to yellow, a red glow round it
+.game__container.is-lexio-mode.is-lexio-hyper {
+  &::before {
+    outline-color: var(--clr-win);
+  }
+  &::after {
+    outline-color: var(--clr-accent-primary);
+    box-shadow: 0 0 2rem rgba(248, 80, 145, 0.8);
+    animation-duration: 0.35s;
+  }
+}
+.lexio-ribbon.lexio-ribbon--hyper {
+  color: var(--clr-ink);
+  text-shadow: none;
+  background: linear-gradient(90deg, #f85091, #ffcc1f 25%, #1dffee 50%, #ffcc1f 75%, #f85091);
+  background-size: 200% 100%;
+}
+// Words found in HIPER LEXIO (×5 / ×6): the three colours
+.word.active.word--lexio.word--super.word--hyper {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #f85091 0 0.3125rem,
+    #ffcc1f 0.3125rem 0.625rem,
+    #1dffee 0.625rem 0.9375rem
+  );
+}
 // The flash as it comes in (once)
-// Words found in SÚPER LEXIO (×4 / ×5): pink and gold stripes
+// Words found in SÚPER LEXIO (×3 / ×4): pink and gold stripes
 .word.active.word--lexio.word--super {
   background-image: repeating-linear-gradient(-45deg, #f85091 0 0.3125rem, #ffcc1f 0.3125rem 0.625rem);
 }

@@ -50,7 +50,7 @@ interface RunMessage {
 }
 
 type LiveMessage = Omit<ArcadeLive, "mode"> & {
-  mode: { multiplier: number; msLeft: number; super?: boolean } | null;
+  mode: { multiplier: number; msLeft: number; super?: boolean; tier?: number } | null;
 };
 
 const snapshot = (): RunMessage => {
@@ -77,7 +77,7 @@ const keyOf = (m: RunMessage) => JSON.stringify({ ...m, startedAgoMs: 0 });
 const liveMessage = (live: ArcadeLive): LiveMessage => ({
   ...live,
   mode: live.mode
-    ? { multiplier: live.mode.multiplier, msLeft: Math.max(0, live.mode.until - Date.now()), super: live.mode.super }
+    ? { multiplier: live.mode.multiplier, msLeft: Math.max(0, live.mode.until - Date.now()), super: live.mode.super, tier: live.mode.tier }
     : null,
 });
 
@@ -250,7 +250,7 @@ export function startPlayerSync(): () => void {
       live: {
         ...m,
         mode: m.mode
-          ? { multiplier: m.mode.multiplier, until: Date.now() + m.mode.msLeft, super: m.mode.super }
+          ? { multiplier: m.mode.multiplier, until: Date.now() + m.mode.msLeft, super: m.mode.super, tier: m.mode.tier }
           : null,
       },
     });

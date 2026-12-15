@@ -113,6 +113,9 @@ export interface BabelFloorState {
   shuffleMs: number | null;
   /** Reloj roto: the clock without its seconds */
   hideClock: boolean;
+  /** A letter after a while without a word (hooks/useIdleHints; the
+   *  screen adds them) */
+  hints?: { word: string; index: number }[];
   /** Pista: how many first letters of the longest word show */
   hintLetters: number;
   blackout: boolean;

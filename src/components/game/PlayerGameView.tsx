@@ -130,7 +130,7 @@ export default function PlayerGameView({
   const rtBoard = useRoomRealtimeStore((s) => s.board);
   const board = localBoard !== undefined ? localBoard : rtBoard;
   // Every round: one board letter already placed in four words
-  const hints = useGiftHints(board?.letters, words, arcadeRound?.hints);
+  const hints = useGiftHints(board?.letters, words, arcadeRound?.hints ?? babel?.hints);
   const storeLevel = useGameStore((s) => s.level);
   const myName = useGameStore((s) => s.playerName);
   // Word list (with who guessed each word), can be hidden; the letters and
@@ -155,6 +155,7 @@ export default function PlayerGameView({
   // MODO LEXIO: the page turns into moving stripes (html.lexio-mode)
   useRootClass("lexio-mode", !!arcadeRound?.mode);
   useRootClass("lexio-super", !!arcadeRound?.mode?.super);
+  useRootClass("lexio-hyper", arcadeRound?.mode?.tier === 3);
   const onFinishRef = useRef(onFinish);
   onFinishRef.current = onFinish;
   const arcadeRoundRef = useRef(arcadeRound);
@@ -360,7 +361,7 @@ export default function PlayerGameView({
       />
       {babel && <BabelCaptainStrip />}
       <div
-        className={`game__container game__container--player ${babel?.isBoss ? "is-boss" : ""} ${babel?.eliteRules ? "is-elite" : ""} ${babel?.blackout && !babel.blackoutTiles ? "is-blackout" : ""} ${babel?.hideWordLengths ? "is-fog" : ""} ${lightningPhase !== "none" ? `is-lightning-${lightningPhase}` : ""} ${arcadeRound?.mode ? "is-lexio-mode" : ""} ${arcadeRound?.mode?.super ? "is-lexio-super" : ""}`}
+        className={`game__container game__container--player ${babel?.isBoss ? "is-boss" : ""} ${babel?.eliteRules ? "is-elite" : ""} ${babel?.blackout && !babel.blackoutTiles ? "is-blackout" : ""} ${babel?.hideWordLengths ? "is-fog" : ""} ${lightningPhase !== "none" ? `is-lightning-${lightningPhase}` : ""} ${arcadeRound?.mode ? "is-lexio-mode" : ""} ${arcadeRound?.mode?.super ? "is-lexio-super" : ""} ${arcadeRound?.mode?.tier === 3 ? "is-lexio-hyper" : ""}`}
         // Mobile: tapping the board must not close the device keyboard
         onMouseDown={
           isMobile
@@ -410,7 +411,8 @@ export default function PlayerGameView({
             bonusLong={babel?.look.bonusLong}
             fogColumns={babel?.fogColumns}
             struckLetter={lightningPhase === "letter" ? lightningLetter : null}
-            hints={hints}
+            // (the whole list in the fog: no hint letters on its "?" tiles)
+            hints={babel?.hideWordLengths ? undefined : hints}
             lexioWords={arcadeRound?.lexioWords}
           />
         )}

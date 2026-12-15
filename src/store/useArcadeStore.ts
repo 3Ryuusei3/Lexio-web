@@ -21,7 +21,15 @@ export interface ArcadeLive {
   fill: number;
   combo: number;
   /** MODO LEXIO running (until: this device's clock) */
-  mode: { multiplier: number; until: number; super?: boolean; since?: number; ext?: number } | null;
+  mode: {
+    multiplier: number;
+    until: number;
+    super?: boolean;
+    tier?: number;
+    since?: number;
+    sign?: boolean;
+    ext?: number;
+  } | null;
   superFill: number;
   hints: Hint[];
   lexioWords: Record<string, number>;

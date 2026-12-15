@@ -12,7 +12,7 @@
  * every screen of a room gets the same rules without sending them.
  */
 import { SECONDS_PER_ROUND, THRESHOLD_EXTRA, isInfiniteEra } from "./eras";
-import { AUTO_HINT_MS, COMBO_WINDOW_MS, MAX_AUTO_HINTS, MAX_FILLS } from "./lexio";
+import { AUTO_HINT_MS, COMBO_WINDOW_MS, MAX_AUTO_HINTS, REFILL_FACTOR } from "./lexio";
 
 export type EraRuleKind = "good" | "bad";
 
@@ -52,8 +52,8 @@ export interface EraEffects {
   comboWindowMs: number;
   /** The LEXIO bar's size × this */
   barFactor: number;
-  /** How many times the bar can fill in a level */
-  maxFills: number;
+  /** Each time the bar has filled in a level, the next one × this */
+  refillFactor: number;
   /** MODO LEXIO lasts × this */
   lexioMsFactor: number;
   /** Words with the X tile are worth double */
@@ -77,9 +77,13 @@ export interface EraEffects {
   /** The era's first failed level is played again, no life spent (the
    *  RED rule, gone: always false now) */
   safetyNet: boolean;
-  /** Seconds a round that isn't perfect takes away; a perfect one gives */
+  /** Seconds a level costs (a perfect one, half rounded down: see eras.levelCost) */
   roundLoss: number;
-  perfectGain: number;
+  /** RELOJ VORAZ: seconds more when the board's longest word isn't found */
+  longWordLoss: number;
+  /** Rounds at this % of the board or more cost as perfect ones (0: only
+   *  the perfect ones) */
+  spareFromPct: number;
   /** Letters shuffle this often (null: as always) */
   shuffleMs: number | null;
   /** The challenges' letters never show as they are (old RETOS TERCOS) */
@@ -98,7 +102,7 @@ export const NO_ERA_EFFECTS: EraEffects = {
   maxAutoHints: MAX_AUTO_HINTS,
   comboWindowMs: COMBO_WINDOW_MS,
   barFactor: 1,
-  maxFills: MAX_FILLS,
+  refillFactor: REFILL_FACTOR,
   lexioMsFactor: 1,
   xDouble: false,
   spyglass: false,
@@ -111,7 +115,8 @@ export const NO_ERA_EFFECTS: EraEffects = {
   rachaStepFactor: 1,
   safetyNet: false,
   roundLoss: SECONDS_PER_ROUND,
-  perfectGain: 0,
+  longWordLoss: 0,
+  spareFromPct: 0,
   shuffleMs: null,
   noReveal: false,
   lateReveal: false,
@@ -122,19 +127,26 @@ export const NO_ERA_EFFECTS: EraEffects = {
 /** The infinite era: a round that isn't perfect takes this (games don't
  *  drag on) */
 export const INFINITE_ROUND_LOSS = 2;
+/** The first eras (those that bring new challenges): hint letters come
+ *  sooner and more of them, so the board keeps moving and the bar fills */
+export const EARLY_HINT_MS = 12000;
+export const EARLY_MAX_HINTS = 5;
 
 /** What every level of an era has before its rules */
 /** The LEXIO bar along the game: small in era 1 (its boards are small) and
- *  a bit bigger every era, at most ×2, so MODO LEXIO gets rarer steadily
- *  (BARRA PESADA multiplies on top) */
-export const BAR_ERA_1 = 0.75;
-export const BAR_GROWTH_PER_ERA = 0.12;
-export const BAR_GROWTH_MAX = 2;
+ *  a bit bigger every era, at most ×1,6, so MODO LEXIO gets rarer steadily
+ *  (BARRA PESADA multiplies on top). Smaller than it was (×0,75, +0,12 to
+ *  ×2): the bar must feel within reach, the ladder does the rest */
+export const BAR_ERA_1 = 0.6;
+export const BAR_GROWTH_PER_ERA = 0.1;
+export const BAR_GROWTH_MAX = 1.6;
 export const eraBarFactor = (era: number) =>
   Math.min(BAR_GROWTH_MAX, BAR_ERA_1 + BAR_GROWTH_PER_ERA * (Math.max(1, Math.floor(era)) - 1));
 
 export const baseEraEffects = (era: number): EraEffects => ({
-  ...(isInfiniteEra(era) ? { ...NO_ERA_EFFECTS, roundLoss: INFINITE_ROUND_LOSS } : NO_ERA_EFFECTS),
+  ...(isInfiniteEra(era)
+    ? { ...NO_ERA_EFFECTS, roundLoss: INFINITE_ROUND_LOSS }
+    : { ...NO_ERA_EFFECTS, autoHintMs: EARLY_HINT_MS, maxAutoHints: EARLY_MAX_HINTS }),
   barFactor: eraBarFactor(era),
 });
 
@@ -151,14 +163,18 @@ export const ERA_RULES: Record<EraRuleId, EraRuleDef> = {
   quickHints: {
     kind: "good",
    
-    apply: (e) => ({ ...e, startHints: 4, autoHintMs: 10000, maxAutoHints: 5 }),
+    apply: (e) => ({ ...e, startHints: 5, autoHintMs: 8000, maxAutoHints: 8 }),
   },
   longCombo: { kind: "good", apply: (e) => ({ ...e, comboWindowMs: e.comboWindowMs + 3000 }) },
   goldTile: { kind: "good", apply: (e) => ({ ...e, xDouble: true }) },
   lowAim: { kind: "good", apply: (e) => ({ ...e, goalDelta: e.goalDelta - 5 }) },
-  secondFill: { kind: "good", apply: (e) => ({ ...e, maxFills: e.maxFills + 1 }) },
+  // RECARGA (it was SEGUNDA CARGA: the bar filled twice; now it always
+  // fills again): every refill, the same size as the first
+  secondFill: { kind: "good", apply: (e) => ({ ...e, refillFactor: 1 }) },
   longLexio: { kind: "good", apply: (e) => ({ ...e, lexioMsFactor: 2 }) },
-  perfectBonus: { kind: "good", apply: (e) => ({ ...e, perfectGain: 3 }) },
+  // (it gave 3 s for a perfect round: no seconds are won any more; now a
+  // round at 90 % costs as a perfect one)
+  perfectBonus: { kind: "good", apply: (e) => ({ ...e, spareFromPct: 90 }) },
   spyglass: { kind: "good", apply: (e) => ({ ...e, spyglass: true }) },
   longWords: { kind: "good", apply: (e) => ({ ...e, longWordSeconds: 2 }) },
   spareTime: { kind: "good", apply: (e) => ({ ...e, extraSeconds: e.extraSeconds + 8 }) },
@@ -167,7 +183,9 @@ export const ERA_RULES: Record<EraRuleId, EraRuleDef> = {
   noHints: { kind: "bad", apply: (e) => ({ ...e, maxAutoHints: 0 }) },
   heavyBar: { kind: "bad", apply: (e) => ({ ...e, barFactor: e.barFactor * 1.25 }) },
   frozenRacha: { kind: "bad", apply: (e) => ({ ...e, rachaFrozen: true }) },
-  greedyClock: { kind: "bad", apply: (e) => ({ ...e, roundLoss: e.roundLoss + 1 }) },
+  // (it took 1 s more every round that wasn't perfect: now only without
+  // the board's longest word)
+  greedyClock: { kind: "bad", apply: (e) => ({ ...e, longWordLoss: 1 }) },
   glass: { kind: "bad", apply: (e) => ({ ...e, wrongWordSeconds: 1 }) },
   shortCombo: { kind: "bad", apply: (e) => ({ ...e, comboWindowMs: e.comboWindowMs - 1000 }) },
   // (1 s more to chain words, so the shuffle doesn't break the combos; the
