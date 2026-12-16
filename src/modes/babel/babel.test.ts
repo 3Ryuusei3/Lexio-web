@@ -664,7 +664,7 @@ describe("new cards", () => {
     const fxOf = (id: string, up = false) => computeEffects([{ id, upgraded: up }]);
     expect([fxOf("twoForOne").giftFactor, fxOf("twoForOne", true).giftFactor]).toEqual([2, 3]);
     expect([fxOf("firstLook").firstLookWords, fxOf("firstLook", true).firstLookWords]).toEqual([2, 4]);
-    expect([fxOf("surprise").surpriseEveryMs, fxOf("surprise", true).surpriseEveryMs]).toEqual([8000, 6000]);
+    expect([fxOf("surprise").surpriseEveryMs, fxOf("surprise", true).surpriseEveryMs]).toEqual([7000, 5000]);
     const venda = fxOf("blindfold");
     expect([venda.giftFactor, venda.noIdleHints, venda.scoreMultiplier]).toEqual([0, true, 2]);
     for (const id of ["target", "compass", "twoForOne", "firstLook", "surprise", "toll", "perfectionist", "bet", "pride"])

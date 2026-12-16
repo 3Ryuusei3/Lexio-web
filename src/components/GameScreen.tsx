@@ -17,6 +17,7 @@ import useGameStore from "../store/useGameStore";
 import useBabelStore from "../store/useBabelStore";
 import BabelFxLayer from "../atoms/BabelFxLayer";
 import { dbDifficulty, useActiveMode, useLevelConfig } from "../modes";
+import { BOARD_WORDS } from "../modes/infinite";
 import useBabelFloor, {
   addSeconds as addBabelSeconds,
   babelLexioMultiplier,
@@ -75,8 +76,19 @@ import { playPerfect, preloadSfx, sfx } from "../utils/sfx";
 import { setMusicBoost } from "../hooks/useGameMusic";
 import { usePlayLanguage } from "../i18n/playLanguage";
 
-/** Regalo inesperado: the share of letters wrapped twice (two taps) */
-const SURPRISE_DOUBLE_SHARE = 1 / 3;
+/** Regalo inesperado: the share of letters wrapped three times and twice
+ *  (three or two taps; the rest, once) */
+const SURPRISE_TRIPLE_SHARE = 0.15;
+const SURPRISE_DOUBLE_SHARE = 0.3;
+/** Regalo inesperado: taps a wrapped letter takes (drawn from its place) */
+const surpriseLayers = (key: string) => {
+  const r = seeded(`wrap:${key}`)();
+  return r < SURPRISE_TRIPLE_SHARE ? 3 : r < SURPRISE_TRIPLE_SHARE + SURPRISE_DOUBLE_SHARE ? 2 : 1;
+};
+/** Regalo inesperado: the wait between letters on the smallest board; the
+ *  biggest (twice the words) gets them twice as often */
+const surpriseEveryMs = (baseMs: number, boardWords: number) =>
+  baseMs ? Math.round((baseMs * BOARD_WORDS.MIN) / Math.max(BOARD_WORDS.MIN, boardWords)) : undefined;
 
 /** Host: cada cuánto reenvía sus letras (cubre móviles que (re)conectan) */
 const BOARD_RESEND_MS = 4000;
@@ -552,7 +564,9 @@ export default function GameScreen() {
   }, [isBabel, babelFx.firstLookWords, possibleWords, arcadeSecretLetters]);
   // Regalo inesperado: every so often a wrapped letter lands on a missing
   // word (not one in the fog); a tap opens it (then it is one more hint).
-  // On this screen only (one in three comes wrapped twice: two taps)
+  // On this screen only (some come wrapped twice or three times: two or
+  // three taps; on a computer, Space opens the oldest). More often on
+  // bigger boards
   const surpriseHints = useIdleHints({
     enabled: isBabel && babelFx.surpriseEveryMs > 0,
     over: doneAt !== null || percentage === 0 || !!babel.ending,
@@ -560,7 +574,7 @@ export default function GameScreen() {
     correctWords,
     secretLetters: arcadeSecretLetters,
     blockedWords: babelFoggedWords,
-    everyMs: babelFx.surpriseEveryMs || undefined,
+    everyMs: surpriseEveryMs(babelFx.surpriseEveryMs, possibleWords.length),
     maxHints: Infinity,
     steady: true,
     random: true,
@@ -574,7 +588,7 @@ export default function GameScreen() {
     const opened: Hint[] = [];
     for (const h of surpriseHints) {
       const key = `${h.word}:${h.index}`;
-      const taps = (seeded(`wrap:${key}`)() < SURPRISE_DOUBLE_SHARE ? 2 : 1) - (surpriseTaps[key] ?? 0);
+      const taps = surpriseLayers(key) - (surpriseTaps[key] ?? 0);
       if (taps > 0) wrapped.push({ ...h, left: taps });
       else opened.push(h);
     }
@@ -585,6 +599,21 @@ export default function GameScreen() {
       setSurpriseTaps((prev) => ({ ...prev, [`${word}:${index}`]: (prev[`${word}:${index}`] ?? 0) + 1 })),
     [],
   );
+  // (a computer: Space, never part of a word, opens the oldest one a
+  // layer; the hand stays on the keyboard)
+  const oldestWrapped = surprise.wrapped[0];
+  useEffect(() => {
+    if (!oldestWrapped) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== " " || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+      const el = e.target as HTMLElement | null;
+      if (el?.closest?.("[role=dialog]") || el?.tagName === "BUTTON") return;
+      e.preventDefault();
+      unwrap(oldestWrapped.word, oldestWrapped.index);
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [oldestWrapped, unwrap]);
   // LEXIO (always on in BABEL): the letters its steps showed (never a
   // secret one)
   const babelLexio = useBabelStore((st) => (isBabel ? st.lexio : null));

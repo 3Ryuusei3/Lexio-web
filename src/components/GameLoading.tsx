@@ -23,6 +23,7 @@ import { ArcadeIntro } from "./arcade/ArcadeBetween";
 import BabelWelcome from "./babel/BabelWelcome";
 import countdownMusic from "../assets/sounds/countdown.mp3";
 import { playSound } from "../utils/sound";
+import { useFreeExit } from "../utils/leaveToHome";
 
 /**
  * INFINITO arcade, a solo game's level 1: its antesala first (the era and
@@ -36,6 +37,8 @@ export default function GameLoading() {
   const [introDone, setIntroDone] = useState(!withIntro);
   // BABEL solo: its welcome, put up by startBabelRun
   const babelWelcome = useBabelStore((s) => s.welcome && !s.multi) && gameMode === "babel";
+  // (on a solo welcome nothing is played yet: back leaves without asking)
+  useFreeExit(players === "single" && (babelWelcome || !introDone));
   if (babelWelcome)
     return (
       <BabelWelcome

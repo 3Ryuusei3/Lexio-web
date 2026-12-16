@@ -8291,7 +8291,8 @@ html:not(.mobile) .game__container--home {
     --tile: min(
       1.875rem,
       (100cqw - (var(--wordlist-columns, 3) - 1) * 0.5rem) / var(--sum-letters, 18) - 0.5px,
-      100cqh / var(--wordlist-rows, 8)
+      // (the 1 px gaps between rows too)
+      (100cqh - (var(--wordlist-rows, 8) - 1) * 1px) / var(--wordlist-rows, 8)
     );
   }
 }
@@ -9149,10 +9150,14 @@ html:not(.mobile) .daily-info-panel {
       animation-delay: -3s;
     }
   }
-  // One tile keeps the row's height; none can be seen
+  // One tile keeps the row's height (less the cloud's border, so a row in
+  // the fog is as high as one with tiles: on phones, where every row is
+  // sized to fit, the list was taller than its room and lost its top and
+  // bottom rows); none can be seen
   .letter {
     visibility: hidden;
     transform: none;
+    margin-block: -0.125rem;
 
     &:nth-child(n + 2) {
       display: none;
@@ -13619,6 +13624,13 @@ html.lexio-mode.lexio-mode.lexio-hyper {
   background-image:
     linear-gradient(90deg, transparent 30%, #7534c4 30% 42%, transparent 42% 58%, #7534c4 58% 70%, transparent 70%),
     linear-gradient(0deg, transparent 42%, #7534c4 42% 58%, transparent 58%);
+}
+// (three times: turquoise paper with a checked ribbon, three taps)
+.word:not(.active) .letter.letter--wrapped.letter--wrapped3 {
+  background-color: var(--clr-win);
+  background-image:
+    linear-gradient(90deg, transparent 26%, #ff5c8a 26% 38%, transparent 38% 62%, #ff5c8a 62% 74%, transparent 74%),
+    linear-gradient(0deg, transparent 26%, #ff5c8a 26% 38%, transparent 38% 62%, #ff5c8a 62% 74%, transparent 74%);
 }
 @keyframes wrapped-in {
   from { transform: translateY(-0.5rem) scale(0.6); opacity: 0; }

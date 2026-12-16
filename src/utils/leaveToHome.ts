@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import type { NavigateFunction } from "react-router-dom";
 
 import useGameStore from "../store/useGameStore";
@@ -11,10 +12,26 @@ export function isInRoom(): boolean {
   return s.players === "multi" && !!s.role && !!s.roomId;
 }
 
+/** Screens up now on which leaving loses nothing (a solo mode's welcome,
+ *  before its first level: nothing played yet) */
+let freeExitScreens = 0;
+
+/** While `on`, leaving this screen needs no confirmation */
+export function useFreeExit(on: boolean) {
+  useEffect(() => {
+    if (!on) return;
+    freeExitScreens++;
+    return () => {
+      freeExitScreens--;
+    };
+  }, [on]);
+}
+
 /** Leaving would lose something: a run in progress, or a room */
 export function needsExitConfirm(): boolean {
   const s = useGameStore.getState();
   if (isInRoom()) return true;
+  if (freeExitScreens > 0) return false;
   // Join form (not in the room yet) or a finished solo game
   return s.mode !== "room" && s.mode !== "lost";
 }
