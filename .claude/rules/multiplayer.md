@@ -28,3 +28,4 @@ paths:
 - `saved_games`: partidas en solitario guardadas para seguir más tarde (una por modo y cuenta / dispositivo; sin lectura pública: `list_saved_games` / `save_game` / `take_saved_game`, ver `infinite.md`).
 - RLS: lectura pública; escritura solo con RPC `security definer` (`set search_path = ''`).
 - `supabase/schema.sql` es un volcado antiguo (no editar).
+- Teclado en sala (diciembre de 2026): al montar la pantalla de juego el reloj puede salir a 0 un momento (aún con la hora de la ronda anterior) y el cuadro de escribir llega desactivado, sin poder coger el foco; `PlayerGameView` y `WordInput` lo vuelven a enfocar en cuanto se activa, si el foco lo tiene el input oculto que mantenía el teclado (`keyboardFree` en `utils/mobileKeyboard.ts`) o nadie. Antes, el anfitrión en iPhone tenía que tocar el cuadro en cada piso.

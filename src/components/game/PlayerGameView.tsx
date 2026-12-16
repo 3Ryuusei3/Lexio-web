@@ -32,6 +32,7 @@ import type { ArcadeRoundState } from "../../hooks/useArcadeRound";
 import useMobileUserAgent from "../../hooks/useMobileUserAgent";
 import {
   autoKeyboard,
+  keyboardFree,
   focusInputWithoutScroll,
 } from "../../utils/mobileKeyboard";
 import useGameStore from "../../store/useGameStore";
@@ -194,11 +195,15 @@ export default function PlayerGameView({
 
   // Mobile app: take the focus at the start (Android opens the keyboard; on
   // iOS the round isn't started by this player's tap, so they tap the
-  // input). In a browser tab never (see autoKeyboard)
+  // input). In a browser tab never (see autoKeyboard). In a room the input
+  // comes disabled until the round's clock arrives (a disabled input can't
+  // take the focus): it takes it when it turns on, from the hidden input
+  // that kept the keyboard up (the host's own tap on SUBIR)
+  const inputOff = percentage === 0 && !babel?.status.calmReady;
   useEffect(() => {
-    if (isMobile && autoKeyboard())
+    if (isMobile && autoKeyboard() && !inputOff && keyboardFree())
       inputRef.current?.focus({ preventScroll: true });
-  }, [isMobile]);
+  }, [isMobile, inputOff]);
 
   useEffect(() => {
     inputWordRef.current = inputWord;
@@ -334,7 +339,7 @@ export default function PlayerGameView({
           onChange={handleChange}
           onKeyDown={handleKeyDown}
           // (BABEL, Prórroga: the clock at 0 isn't the end)
-          disabled={percentage === 0 && !babel?.status.calmReady}
+          disabled={inputOff}
           autoFocus={!isMobile}
           // Mobile: re-focusing after the keyboard was closed must not
           // shift the page

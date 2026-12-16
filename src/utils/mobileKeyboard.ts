@@ -67,6 +67,14 @@ export function primeMobileKeyboard(tap: unknown = true) {
 /** The keyboard is ready for the round: this phone's own tap opened it */
 export const keyboardPrimedByTap = () => byTap && !!proxy && document.activeElement === proxy;
 
+/** The hidden input still holds the keyboard (or nothing has the focus):
+ *  the word input may take it over */
+export const keyboardFree = () => {
+  if (typeof document === "undefined") return false;
+  const el = document.activeElement;
+  return !el || el === document.body || (!!proxy && el === proxy);
+};
+
 /** The keyboard kept up by the hidden input goes down (nothing to type) */
 export function releaseMobileKeyboard() {
   if (proxy && document.activeElement === proxy) proxy.blur();
