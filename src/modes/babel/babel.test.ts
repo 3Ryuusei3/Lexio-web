@@ -297,6 +297,13 @@ describe("economy", () => {
       { id: "transfusion", upgraded: false },
     ];
     expect(shopLifeChance(hearts, 9, false)).toBe(0.75);
+    // (CORAZONES went into AVARO: its life cards still count)
+    const avaroHearts = [
+      { id: "secondLife", upgraded: false },
+      { id: "stoneheart", upgraded: false },
+    ];
+    expect(shopLifeChance(avaroHearts, 9, false)).toBe(0.75);
+    expect(shopLifeChance([{ id: "interest", upgraded: false }, { id: "stoneheart", upgraded: false }], 9, false)).toBe(0.5);
     expect(
       generateShop(3, [], BASE_EFFECTS, () => 0.9, [], { lifeChance: 0.75 }).some(
         (o) => o.item === "extraLife",

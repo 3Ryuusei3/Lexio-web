@@ -1,8 +1,8 @@
-import { useEffect, useRef } from "react";
-import useBabelStore from "../../store/useBabelStore";
+import { useRef } from "react";
 import ScreenSign from "../../atoms/ScreenSign";
 import { useTranslation } from "react-i18next";
 import { useGiftHints } from "../../utils/giftHints";
+import useBabelListHints from "../../modes/babel/useBabelListHints";
 
 import GameHud from "../../atoms/GameHud";
 import WordInput, { type WordInputHandle } from "../../atoms/WordInput";
@@ -239,14 +239,7 @@ export default function HostGameView({
     gameMechanics.hidden,
     babel?.giftFactor ?? 1,
   );
-  // Peaje: the host scores every word, with the letters every screen shows
-  // (not Regalo inesperado's, each screen's own)
-  const hintedKey = babel ? [...new Set(hints.map((h) => h.word))].sort().join(",") : "";
-  useEffect(() => {
-    if (!babel) return;
-    useBabelStore.setState({ hintedWords: hintedKey ? hintedKey.split(",") : [] });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hintedKey]);
+  const { listHints, wrapped } = useBabelListHints(babel, hints);
   const wordInputRef = useRef<WordInputHandle>(null);
   const isMobile = useMobileUserAgent();
   // Mobile layout: "back" goes next to the level box (top row); desktop:
@@ -353,8 +346,8 @@ export default function HostGameView({
             fogColumns={babel?.fogColumns}
             struckLetter={lightning?.phase === "letter" ? lightning.letter : null}
             // (the whole list in the fog: no hint letters on its "?" tiles)
-            hints={babel?.hideWordLengths ? undefined : babel?.openedGifts?.length ? [...hints, ...babel.openedGifts] : hints}
-            wrapped={babel?.hideWordLengths ? undefined : babel?.wrapped}
+            hints={listHints}
+            wrapped={wrapped}
             onUnwrap={babel?.onUnwrap}
             lexioWords={arcadeRound?.lexioWords}
             lexioTiers={arcadeRound?.lexioTiers}

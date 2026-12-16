@@ -58,8 +58,6 @@ import {
   LEXIO_BANNER_MS,
   REFILL_FACTOR,
   TIER_HYPER,
-  TIER_LEXIO,
-  modeStarts,
   TIER_SUPER,
   type Hint,
   type LexioState,
@@ -1188,11 +1186,9 @@ export default function useBabelFloor({
         mode = lexioRunOf(lexio, now, started.sign);
         if (started.sign) pauseClock(LEXIO_BANNER_MS / 1000, timeLeftNowRef.current);
         if (started.tier === TIER_HYPER) st.patch({ lexioHyperUsed: true });
-        // MODO LEXIO shows how two missing words start (SÚPER, three more;
+        // MODO LEXIO shows how 4 to 8 missing words start (SÚPER, three more;
         // HIPER, a letter of every missing word)
-        // (MODO: 4 to 8 by board, modeStarts)
-        const starts =
-          started.tier === TIER_LEXIO ? modeStarts(possibleWords.length) : lexioTier(started.tier, goalReached).starts;
+        const starts = lexioTier(started.tier, goalReached, 1, possibleWords.length).starts;
         hints = [
           ...hints,
           ...(Number.isFinite(starts) ? pickWordStarts(pool, hints, starts) : pickFirstLetters(pool, hints)),

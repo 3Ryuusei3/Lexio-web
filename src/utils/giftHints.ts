@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 
 import type ShuffledWordObjectType from "../types/ShuffledWordObject";
+import { byBoardSize } from "./boardSize";
 
 /** A letter shown in a word not found yet (same shape as INFINITO's hints) */
 export interface GiftHint {
@@ -8,17 +9,12 @@ export interface GiftHint {
   index: number;
 }
 
-/** How many words show the gift letter (before December 2026, always) */
-export const GIFT_WORDS = 6;
-/** By board since December 2026: 5 words on a 12-word board (the
- *  smallest) up to 15 on a 24-word one (the biggest), in proportion */
+/** How many words show the gift letter, by board (December 2026; before,
+ *  always 6): 5 words on a 12-word board (the smallest) up to 15 on a
+ *  24-word one (the biggest), in proportion */
 export const GIFT_MIN = 5;
 export const GIFT_MAX = 15;
-export const giftCount = (boardWords: number) =>
-  Math.max(
-    GIFT_MIN,
-    Math.min(GIFT_MAX, Math.round(GIFT_MIN + ((boardWords - 12) * (GIFT_MAX - GIFT_MIN)) / 12)),
-  );
+export const giftCount = (boardWords: number) => byBoardSize(GIFT_MIN, GIFT_MAX, boardWords);
 
 // Small seeded generator: the same board gives the same gift on every device
 // (rooms, the daily challenge)
@@ -35,7 +31,7 @@ export function seeded(seed: string) {
 
 /**
  * Every round starts with one of the board's letters already placed in
- * GIFT_WORDS words. Never a letter a rule keeps secret or marks: the hidden
+ * `count` words (by default giftCount). Never a letter a rule keeps secret or marks: the hidden
  * one, the dark one, the fake one, RELÁMPAGO's (nor any letter equal to
  * them, which would give them away). The letter in the most words wins (ties
  * by the seed); in each word, one of its places.
@@ -43,7 +39,7 @@ export function seeded(seed: string) {
 export function giftHints(
   tiles: Pick<ShuffledWordObjectType, "letter" | "isHidden" | "isDark" | "isFake" | "isLightning">[],
   words: string[],
-  count: number = GIFT_WORDS,
+  count: number = giftCount(words.length),
 ): GiftHint[] {
   if (tiles.length === 0 || words.length === 0 || count <= 0) return [];
   const secret = new Set(

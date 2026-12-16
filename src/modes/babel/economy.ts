@@ -7,7 +7,6 @@ import {
   canUpgrade,
   conflictsWith,
   drawCard,
-  familyCounts,
   FINISHERS,
   type BabelEffects,
   type OwnedCard,
@@ -217,16 +216,34 @@ export const ITEM_PRICE: Record<Exclude<ShopItem, "card">, number> = {
 };
 /** The extra life after a reroll: this often… */
 export const SHOP_LIFE_CHANCE = 0.75;
-/** …and in the last shop (fresh or rerolled) without CORAZONES cards */
+/** …and in the last shop (fresh or rerolled) without life cards */
 export const SHOP_LIFE_CHANCE_LOW = 0.5;
-/** CORAZONES cards that keep the last shop's life as usual */
+/** Life cards that keep the last shop's life as usual */
 export const SHOP_LIFE_HEARTS = 2;
+/** The life cards: CORAZONES' before it went into AVARO (December 2026),
+ *  by id, since their family no longer tells them apart (retired ones
+ *  included: old runs) */
+export const LIFE_CARDS = [
+  "secondLife",
+  "calm",
+  "sacrifice",
+  "relicHeart",
+  "relicTotem",
+  "noLives",
+  "stoneheart",
+  "transfusion",
+  "phoenix",
+  "bloodletting",
+  "lionheart",
+  "clean",
+];
 
 /** How likely the shop's VIDA EXTRA is: always in a fresh first shop; 75 %
- *  after a reroll; in the last shop 75 % with 2 CORAZONES cards, else 50 % */
+ *  after a reroll; in the last shop 75 % with 2 life cards, else 50 % */
 export const shopLifeChance = (owned: OwnedCard[], floor: number, rerolled: boolean) => {
   if (floor >= 9) {
-    return familyCounts(owned).corazones >= SHOP_LIFE_HEARTS ? SHOP_LIFE_CHANCE : SHOP_LIFE_CHANCE_LOW;
+    const hearts = owned.filter((o) => LIFE_CARDS.includes(o.id)).length;
+    return hearts >= SHOP_LIFE_HEARTS ? SHOP_LIFE_CHANCE : SHOP_LIFE_CHANCE_LOW;
   }
   return rerolled ? SHOP_LIFE_CHANCE : 1;
 };

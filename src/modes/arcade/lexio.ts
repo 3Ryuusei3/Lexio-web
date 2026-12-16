@@ -1,4 +1,6 @@
 import { SCREEN_SIGN_MS } from "../../constant";
+import { byBoardSize } from "../../utils/boardSize";
+import { BOARD_WORDS } from "../infinite";
 /**
  * INFINITO arcade: the LEXIO bar. Every word charges it a little, much more
  * if it comes less than 5 s after the last one (COMBO) or uses the X tile;
@@ -257,19 +259,18 @@ export interface LexioMode {
   /** Missing words it shows the start of (WORD_START_LETTERS each) */
   starts: number;
 }
-/** 10 s: ×1,5 before the goal, ×2 past it; it shows how 2 missing words
- *  start (LEXIO LARGO: it lasts × msFactor) */
-export const lexioMode = (goalReached: boolean, msFactor = 1): LexioMode => ({
+/** ×1,5 before the goal, ×2 past it; it shows how 4 to 8 missing words
+ *  start, by board (modeStarts; LEXIO LARGO: it lasts × msFactor) */
+export const lexioMode = (goalReached: boolean, msFactor = 1, boardWords: number = BOARD_WORDS.MIN): LexioMode => ({
   multiplier: goalReached ? 2 : 1.5,
   ms: LEXIO_MODE_MS * msFactor,
-  starts: 2,
+  starts: modeStarts(boardWords),
 });
 
 /** MODO LEXIO's word starts by board (December 2026): 4 on a 12-word
  *  board up to 8 on a 24-word one (the biggest boards), in between in
  *  proportion */
-export const modeStarts = (boardWords: number) =>
-  Math.max(4, Math.min(8, Math.round(4 + ((boardWords - 12) * 4) / 12)));
+export const modeStarts = (boardWords: number) => byBoardSize(4, 8, boardWords);
 
 /** SÚPER LEXIO: it starts the clock over (LEXIO LARGO too), ×3 before the
  *  goal and ×4 past it, and shows how 3 more missing words start (6 letters) */
@@ -292,12 +293,17 @@ export const fmtMultiplier = (n: number, lang = "es") =>
   n.toLocaleString(lang.startsWith("en") ? "en-US" : "es-ES", { maximumFractionDigits: 2 });
 
 /** A step's multiplier, hints and clock */
-export const lexioTier = (tier: number, goalReached: boolean, msFactor = 1): LexioMode =>
+export const lexioTier = (
+  tier: number,
+  goalReached: boolean,
+  msFactor = 1,
+  boardWords: number = BOARD_WORDS.MIN,
+): LexioMode =>
   tier >= TIER_HYPER
     ? lexioHyper(goalReached, msFactor)
     : tier === TIER_SUPER
       ? lexioSuper(goalReached, msFactor)
-      : lexioMode(goalReached, msFactor);
+      : lexioMode(goalReached, msFactor, boardWords);
 
 // ── Hints ─────────────────────────────────────────────────────
 

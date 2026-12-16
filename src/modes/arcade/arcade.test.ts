@@ -386,8 +386,8 @@ describe("LEXIO bar", () => {
   });
 
   it("MODO LEXIO: 10 s, ×1,5 before the goal and ×2 past it, two words' starts", () => {
-    expect(lexioMode(false)).toEqual({ multiplier: 1.5, ms: 12000, starts: 2 });
-    expect(lexioMode(true)).toEqual({ multiplier: 2, ms: 12000, starts: 2 });
+    expect(lexioMode(false)).toEqual({ multiplier: 1.5, ms: 12000, starts: 4 });
+    expect(lexioMode(true)).toEqual({ multiplier: 2, ms: 12000, starts: 4 });
   });
 
   it("shows how the shortest missing words start, without repeating letters", () => {

@@ -240,7 +240,8 @@ a {
 .fiesta-art__phone,
 .mode-welcome__tile,
 .mode-welcome__rule,
-.mode-welcome__fact {
+.mode-welcome__fact,
+.letter--wrapped {
   // (important: a later `background:` shorthand would put it back)
   background-clip: padding-box !important;
 }

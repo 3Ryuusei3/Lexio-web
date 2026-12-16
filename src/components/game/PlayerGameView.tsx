@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useCallback, useMemo } from "react";
 import { tryClimb } from "../../modes/babel/climbConfirm";
 import { useTranslation } from "react-i18next";
 import { useGiftHints } from "../../utils/giftHints";
+import useBabelListHints from "../../modes/babel/useBabelListHints";
 import reloadIcon from "../../assets/reload.svg";
 import { submitWord } from "../../services/multiplayer";
 import Word from "../../types/Word";
@@ -30,11 +31,8 @@ import useRootClass from "../../hooks/useRootClass";
 import type { ArcadeHudInfo } from "../../atoms/GameHud";
 import type { ArcadeRoundState } from "../../hooks/useArcadeRound";
 import useMobileUserAgent from "../../hooks/useMobileUserAgent";
-import {
-  autoKeyboard,
-  keyboardFree,
-  focusInputWithoutScroll,
-} from "../../utils/mobileKeyboard";
+import useAutoKeyboardFocus from "../../hooks/useAutoKeyboardFocus";
+import { focusInputWithoutScroll } from "../../utils/mobileKeyboard";
 import useGameStore from "../../store/useGameStore";
 import {
   useRoomRealtimeStore,
@@ -138,14 +136,7 @@ export default function PlayerGameView({
     board?.mechanics?.hidden ?? false,
     babel?.giftFactor ?? 1,
   );
-  // Peaje: this screen's shared letters (on the host's own screen they
-  // decide the points; elsewhere they don't count, the host scores)
-  const hintedKey = babel ? [...new Set(hints.map((h) => h.word))].sort().join(",") : "";
-  useEffect(() => {
-    if (!babel) return;
-    useBabelStore.setState({ hintedWords: hintedKey ? hintedKey.split(",") : [] });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hintedKey]);
+  const { listHints, wrapped } = useBabelListHints(babel, hints);
   const storeLevel = useGameStore((s) => s.level);
   const myName = useGameStore((s) => s.playerName);
   // Word list (with who guessed each word), can be hidden; the letters and
@@ -193,17 +184,9 @@ export default function PlayerGameView({
   const inputWordRef = useRef(inputWord);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // Mobile app: take the focus at the start (Android opens the keyboard; on
-  // iOS the round isn't started by this player's tap, so they tap the
-  // input). In a browser tab never (see autoKeyboard). In a room the input
-  // comes disabled until the round's clock arrives (a disabled input can't
-  // take the focus): it takes it when it turns on, from the hidden input
-  // that kept the keyboard up (the host's own tap on SUBIR)
+  // (BABEL, Prórroga: the clock at 0 isn't the end)
   const inputOff = percentage === 0 && !babel?.status.calmReady;
-  useEffect(() => {
-    if (isMobile && autoKeyboard() && !inputOff && keyboardFree())
-      inputRef.current?.focus({ preventScroll: true });
-  }, [isMobile, inputOff]);
+  useAutoKeyboardFocus(inputRef, isMobile, !inputOff);
 
   useEffect(() => {
     inputWordRef.current = inputWord;
@@ -338,7 +321,6 @@ export default function PlayerGameView({
           value={inputWord}
           onChange={handleChange}
           onKeyDown={handleKeyDown}
-          // (BABEL, Prórroga: the clock at 0 isn't the end)
           disabled={inputOff}
           autoFocus={!isMobile}
           // Mobile: re-focusing after the keyboard was closed must not
@@ -432,8 +414,8 @@ export default function PlayerGameView({
             fogColumns={babel?.fogColumns}
             struckLetter={lightningPhase === "letter" ? lightningLetter : null}
             // (the whole list in the fog: no hint letters on its "?" tiles)
-            hints={babel?.hideWordLengths ? undefined : babel?.openedGifts?.length ? [...hints, ...babel.openedGifts] : hints}
-            wrapped={babel?.hideWordLengths ? undefined : babel?.wrapped}
+            hints={listHints}
+            wrapped={wrapped}
             onUnwrap={babel?.onUnwrap}
             lexioWords={arcadeRound?.lexioWords}
             lexioTiers={arcadeRound?.lexioTiers}

@@ -3,7 +3,8 @@ import { useTranslation } from "react-i18next";
 
 import useInputResponse from "../hooks/useInputResponse";
 import useMobileUserAgent from "../hooks/useMobileUserAgent";
-import { autoKeyboard, focusInputWithoutScroll, keyboardFree } from "../utils/mobileKeyboard";
+import useAutoKeyboardFocus from "../hooks/useAutoKeyboardFocus";
+import { focusInputWithoutScroll } from "../utils/mobileKeyboard";
 
 export type WordInputHandle = {
   /** Focus the input (on mobile this opens the device keyboard) */
@@ -59,15 +60,7 @@ const WordInput = forwardRef<WordInputHandle, WordInputProps>(
       }
     }, [percentage, isMobile]);
 
-    // Mobile: take the focus at the start. The keyboard is already open if
-    // the round was started with a tap (see primeMobileKeyboard).
-    // Only in the installed app (see autoKeyboard)
-    // (and when the input turns on, if it came disabled: see PlayerGameView)
-    const inputOff = percentage === 0;
-    useEffect(() => {
-      if (isMobile && autoKeyboard() && !inputOff && keyboardFree())
-        inputRef.current?.focus({ preventScroll: true });
-    }, [isMobile, inputOff]);
+    useAutoKeyboardFocus(inputRef, isMobile, percentage !== 0);
 
     return (
       <input

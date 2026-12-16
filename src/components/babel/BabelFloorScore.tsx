@@ -167,12 +167,13 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
         ? "bolt"
         : "hurry";
     add({ key: "hurry", kind: "row", label: name(fastCard), card: fastCard, coins: parts.fast });
+    // (Domador mejorado does it now; old runs may still own Coleccionista)
+    const challengesCard = cards.some((c) => c.id === "collector") ? "collector" : "tamer";
     add({
       key: "collector",
       kind: "row",
-      // (Domador mejorado does it now; old runs may still own Coleccionista)
-      label: name(cards.some((c) => c.id === "collector") ? "collector" : "tamer"),
-      card: cards.some((c) => c.id === "collector") ? "collector" : "tamer",
+      label: name(challengesCard),
+      card: challengesCard,
       detail: t("babel.score.challengesDetail", { n: result.challenges ?? 0 }),
       coins: parts.challenges,
     });

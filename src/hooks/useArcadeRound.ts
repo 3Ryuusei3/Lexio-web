@@ -11,8 +11,6 @@ import {
   pickFirstLetters,
   pickHint,
   pickWordStarts,
-  modeStarts,
-  TIER_LEXIO,
   LEXIO_BANNER_MS,
   TIER_HYPER,
   TIER_SUPER,
@@ -262,14 +260,12 @@ export default function useArcadeRound({
         const a = useArcadeStore.getState();
         useArcadeStore.setState({ run: { ...a.run, hyperUsed: true } });
       }
-      // MODO LEXIO shows how two missing words start (SÚPER, three more;
+      // MODO LEXIO shows how 4 to 8 missing words start (SÚPER, three more;
       // HIPER, the first letter of every missing word)
       // (added to what is there now: a hint given in the same moment, or
       // any before, is never dropped)
       const pool = missingRef.current.filter((w) => !fresh.includes(w));
-      // (MODO: 4 to 8 by board, modeStarts)
-      const starts =
-        s.tier === TIER_LEXIO ? modeStarts(possibleWords.length) : lexioTier(s.tier, goalReached).starts;
+      const starts = lexioTier(s.tier, goalReached, 1, possibleWords.length).starts;
       setHints((prev) => [
         ...prev,
         ...(Number.isFinite(starts)

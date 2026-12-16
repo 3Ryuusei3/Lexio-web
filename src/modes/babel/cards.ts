@@ -715,7 +715,7 @@ export const CRESCENDO_GAP_MS = 8000;
 export const EMBLEM_STEP = 0.15;
 export const EMBLEM_STEP_UP = 0.2;
 export const emblemStep = (upgraded: boolean) => (upgraded ? EMBLEM_STEP_UP : EMBLEM_STEP);
-/** How many cards your biggest family has */
+/** How many cards your biggest family has, among Emblema's (emblemFamilies) */
 export const biggestFamily = (owned: { id: string }[]): number => {
   const counts = familyCounts(owned);
   return Math.max(0, ...emblemFamilies(owned).map((f) => counts[f]));
@@ -1656,8 +1656,8 @@ export const CARDS: CardDefinition[] = [
       lexioCoinEvery: Math.min(e.lexioCoinEvery || Infinity, up ? 1 : 2),
     }),
   },
-  // Finishers: +×0,15 for each card of the family you have (the
-  // multiplier is added in computeEffects; only offered with 2 of them)
+  // Finishers (retired for Emblema, kept for old runs): +×0,15 for each
+  // card of the family you have (the multiplier is added in computeEffects)
   ...Object.keys(FINISHERS).map(
     (id): CardDefinition => ({
       id,
@@ -1668,8 +1668,9 @@ export const CARDS: CardDefinition[] = [
     }),
   ),
   // Emblema: the one finisher now (December 2026: one per family before):
-  // +×0,2 for each card of your biggest family (mejorado ×0,25; added in
-  // computeEffects; only offered with 2 cards of one family)
+  // +×0,15 for each card of your biggest family among emblemFamilies
+  // (mejorado ×0,2, EMBLEM_STEP; added in computeEffects; only offered
+  // with an advantage and a pact of one family)
   {
     id: "emblem",
     kind: "advantage",

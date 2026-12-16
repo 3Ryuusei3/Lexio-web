@@ -238,7 +238,6 @@ const SHAPES: Record<string, Shape> = {
       <path {...st(3)} d="M3.5 3.5l17 17" />
     </>
   ),
-  // Vértigo: falling
   // Vértigo: a dizzy face (crossed eyes, wavy mouth)
   // (a solid face with its features cut out: they read at small sizes)
   vertigo: (
@@ -447,10 +446,6 @@ const SHAPES: Record<string, Shape> = {
       <path {...fill} d="M13 6.2c2.4-1.6 5.4-2.2 8.5-1.7v14c-3.2-.4-6 .1-8.5 1.7z" />
     </>
   ),
-  // A clock whose ring is broken at the top
-  // Reloj roto: the clock cracked across, no hands
-  // (since December 2026 like Corazón roto: a stopwatch cracked in two, its
-  // halves apart)
   // Reloj viejo (Reloj roto before): a pocket watch, its bow on top and its
   // chain ending in its bar (short: the family emblem sits bottom left)
   brokenClock: (
