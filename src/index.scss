@@ -8287,11 +8287,12 @@ html:not(.mobile) .game__container--home {
   .word.active {
     border-width: 0;
   }
+  // (the 1 px gaps between rows too; no comments inside the value: a
+  // custom property keeps them and the whole value stops working)
   .letter {
     --tile: min(
       1.875rem,
       (100cqw - (var(--wordlist-columns, 3) - 1) * 0.5rem) / var(--sum-letters, 18) - 0.5px,
-      // (the 1 px gaps between rows too)
       (100cqh - (var(--wordlist-rows, 8) - 1) * 1px) / var(--wordlist-rows, 8)
     );
   }
