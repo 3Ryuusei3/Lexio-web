@@ -265,7 +265,9 @@ export default function WordList({
                     hints?.some((h) => h.word === wordObj.word && h.index === letterIndex)
                       ? "letter--hint"
                       : ""
-                  } ${wrap ? "letter--wrapped" : ""} ${wrap && (wrap.left ?? 1) > 1 ? "letter--wrapped2" : ""}`}
+                  } ${wrap ? "letter--wrapped" : ""} ${wrap && (wrap.left ?? 1) === 2 ? "letter--wrapped2" : ""} ${
+                    wrap && (wrap.left ?? 1) > 2 ? "letter--wrapped3" : ""
+                  }`}
                   {...(wrap
                     ? {
                         role: "button",
@@ -304,7 +306,7 @@ const phoneTile = (words: Word[], columns: number, width: number, height: number
   return Math.min(
     1.875 * rem,
     (width - (columns - 1) * 0.5 * rem) / columnLetters(words, columns) - ROW_EDGE_PX,
-    height / rows,
+    (height - (rows - 1)) / rows,
   );
 };
 

@@ -1277,15 +1277,16 @@ export const CARDS: CardDefinition[] = [
     apply: (e, up) => ({ ...e, firstLookWords: Math.max(e.firstLookWords, up ? 4 : 2) }),
   },
   {
-    // Regalo inesperado: every 8 s (mejorado 6 s) a wrapped letter lands
-    // on a missing word; it has to be tapped to show
+    // Regalo inesperado: every 7 s (mejorado 5 s) on the smallest board a
+    // wrapped letter lands on a missing word; it has to be tapped to show
+    // (1 s less than before, for the ones wrapped three times)
     id: "surprise",
     kind: "advantage",
     rarity: "rare",
     upgradable: true,
     apply: (e, up) => ({
       ...e,
-      surpriseEveryMs: Math.min(e.surpriseEveryMs || Infinity, up ? 6000 : 8000),
+      surpriseEveryMs: Math.min(e.surpriseEveryMs || Infinity, up ? 5000 : 7000),
     }),
   },
   {

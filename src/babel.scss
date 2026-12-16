@@ -7271,3 +7271,28 @@ html:not(.mobile) .babel-card-peek__families {
     font-size: 0.875rem;
   }
 }
+
+// Phones, antesala: the box goes down to the bottom bar and your cards take
+// all the height that is left (the list stopped at 15 rem, an empty band
+// under it)
+html.mobile .container > .game__container.babel-screen.babel-screen--next {
+  flex: 1 1 auto;
+}
+html.mobile .babel-screen--next {
+  .babel-ante-panels {
+    flex: 1 1 auto;
+    min-height: 0;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .babel-ante-side {
+    min-height: 0;
+  }
+  .babel-ante-side > .babel-cards-panel {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  .babel-cards-panel__list {
+    flex: 1 1 0;
+    max-height: none;
+  }
+}

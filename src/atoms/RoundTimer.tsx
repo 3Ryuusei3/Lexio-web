@@ -138,9 +138,11 @@ export default function RoundTimer({
 }
 
 /** A notch across the ring where `pct` of the time is left (the ring is
- *  turned −90°: it starts on top and empties clockwise) */
+ *  turned −90°: its stroke runs clockwise from the top and its end goes
+ *  back towards the top as time runs out, so `pct` left ends at pct·360°
+ *  clockwise; it was drawn mirrored, at (1 − pct)·360°) */
 function RingMark({ pct, state }: { pct: number; state: "pending" | "hit" | "missed" }) {
-  const a = 2 * Math.PI * (1 - pct / 100);
+  const a = (2 * Math.PI * pct) / 100;
   const at = (r: number) => ({ x: 50 + r * Math.cos(a), y: 50 + r * Math.sin(a) });
   const from = at(R - 9);
   const to = at(R + 9);
