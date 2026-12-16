@@ -40,7 +40,7 @@ import {
 
 const soloGame = (
   gameMode: "infinite" | "arcade" | "babel",
-  mode: "lobby" | "floor" | "choice" | "next" | "shop" | "game",
+  mode: "lobby" | "floor" | "choice" | "next" | "shop" | "event" | "game",
 ) => {
   useGameStore.setState({
     players: "single",
@@ -199,6 +199,23 @@ describe("saved games", () => {
     expect(b.phase).toBe("choice");
     expect(b.choice).toEqual(choice);
     expect(b.floor).toBe(2);
+  });
+
+  it("BABEL's event is kept, with the same rewards (not mid-hammer)", async () => {
+    soloGame("babel", "event");
+    const options = ["bonusFloor", "alchemy", "devil"];
+    useBabelStore.getState().patch({ phase: "event", eventOptions: options as never, pendingPick: "upgrade" });
+    expect(canPauseGame()).toBe(false);
+    useBabelStore.getState().patch({ pendingPick: null, floor: 6, coins: 9 });
+    expect(canPauseGame()).toBe(true);
+    expect(await pauseGame(nav)).toBe("saved");
+    useBabelStore.getState().reset();
+    expect(await resumeSavedGame("babel")).toBe("ok");
+    expect(useGameStore.getState().mode).toBe("event");
+    const b = useBabelStore.getState();
+    expect(b.phase).toBe("event");
+    expect(b.eventOptions).toEqual(options);
+    expect(b.coins).toBe(9);
   });
 
   it("BABEL saves right after a floor, before the card (its points, its summary)", async () => {

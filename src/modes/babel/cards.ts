@@ -492,8 +492,8 @@ export const BASE_EFFECTS: BabelEffects = {
   lexioClimbSeconds: 0,
 };
 
-/** The families: the way of playing a card goes with. APOYO (support)
- *  only labels: it has no finisher and doesn't pull cards */
+/** The families: the way of playing a card goes with (relics only when
+ *  they go with one: Cáliz and Llave maestra, AVARO) */
 export type Family =
   | "avaro"
   | "veloz"
@@ -505,7 +505,7 @@ export type Family =
   | "perfeccion"
   | "lexio"
   | "lince"
-  | "apoyo";
+  | "estratega";
 export const FAMILIES: Family[] = [
   "avaro",
   "veloz",
@@ -517,7 +517,7 @@ export const FAMILIES: Family[] = [
   "perfeccion",
   "lexio",
   "lince",
-  "apoyo",
+  "estratega",
 ];
 /** Families that pull their cards and have a finisher */
 /** MESURA: out since December 2026 (Techo, Equilibrista and Austero went;
@@ -525,19 +525,25 @@ export const FAMILIES: Family[] = [
  *  emblem, but it no longer counts nor pulls cards */
 /** Six families since December 2026: CADENA went into LEXIO (Racha into
  *  VELOZ), PERFECCIÓN into LINCE (Destino into RETADOR), CORAZONES into AVARO */
-export const RETIRED_FAMILIES: Family[] = ["mesura", "cadena", "perfeccion", "corazones"];
-export const PLAY_FAMILIES = FAMILIES.filter((f) => f !== "apoyo" && !RETIRED_FAMILIES.includes(f));
+/** LÉXICO too (December 2026): Cortitas to VELOZ, Larguísimas to LEXIO,
+ *  Erudito to RETADOR, Lengua larga to ESTRATEGA */
+export const RETIRED_FAMILIES: Family[] = ["mesura", "cadena", "perfeccion", "corazones", "lexico"];
+/** ESTRATEGA (the strategy cards, Eco, Escudo; pacts Sin propina, Lengua
+ *  larga and Mano fría: plan around them): a family
+ *  since December 2026; before, APOYO was only a label (no pull, no
+ *  Estandarte) and the strategy cards were spread over three families */
+export const PLAY_FAMILIES = FAMILIES.filter((f) => !RETIRED_FAMILIES.includes(f));
 
 /** Each card's family: one each since December 2026, so every card has its
  *  own identity (some had two before; retired cards keep theirs) */
 export const CARD_FAMILIES: Record<string, Family[]> = {
-  hourglass: ["apoyo"],
+  hourglass: ["veloz"],
   lowAim: ["veloz"],
   goldenVowels: ["lexico"],
   inheritance: ["veloz"],
   streak: ["veloz"],
-  shorties: ["lexico"],
-  longWords: ["lexico"],
+  shorties: ["veloz"],
+  longWords: ["lexio"],
   secondLife: ["avaro"],
   pocket: ["avaro"],
   magnet: ["veloz"],
@@ -547,7 +553,7 @@ export const CARD_FAMILIES: Record<string, Family[]> = {
   combo: ["lexio"],
   harvest: ["lexico"],
   kickoff: ["veloz"],
-  scholar: ["lexico"],
+  scholar: ["retador"],
   climber: ["veloz"],
   piggyBank: ["avaro"],
   perfectionist: ["lince"],
@@ -562,29 +568,21 @@ export const CARD_FAMILIES: Record<string, Family[]> = {
   tide: ["veloz"],
   sacrifice: ["corazones"],
   rightSize: ["lexico"],
-  fate: ["retador"],
-  masterPlay: ["lexico"],
-  wordForge: ["lexico"],
-  mapMaker: ["lince"],
-  hawkEye: ["apoyo"],
-  lantern: ["apoyo"],
-  shield: ["apoyo"],
+  fate: ["estratega"],
+  masterPlay: ["estratega"],
+  wordForge: ["estratega"],
+  mapMaker: ["estratega"],
+  hawkEye: ["estratega"],
+  lantern: ["estratega"],
+  shield: ["estratega"],
   finale: ["veloz"],
-  echo: ["apoyo"],
-  scissors: ["apoyo"],
-  relicCrown: ["apoyo"],
-  relicForge: ["apoyo"],
+  echo: ["estratega"],
+  scissors: ["estratega"],
   relicHeart: ["corazones"],
   relicGold: ["avaro"],
-  relicAmulet: ["apoyo"],
-  relicBless: ["apoyo"],
   relicChalice: ["avaro"],
   relicKey: ["avaro"],
   relicTotem: ["corazones"],
-  relicThorns: ["apoyo"],
-  relicClock: ["apoyo"],
-  relicOracle: ["apoyo"],
-  relicBuried: ["apoyo"],
   againstClock: ["veloz"],
   greed: ["avaro"],
   blind: ["retador"],
@@ -592,7 +590,7 @@ export const CARD_FAMILIES: Record<string, Family[]> = {
   static: ["retador"],
   silence: ["perfeccion"],
   glass: ["lexio"],
-  longTongue: ["lexico"],
+  longTongue: ["estratega"],
   bet: ["lince"],
   forger: ["retador"],
   hurry: ["veloz"],
@@ -604,12 +602,12 @@ export const CARD_FAMILIES: Record<string, Family[]> = {
   noLives: ["avaro"],
   pricey: ["avaro"],
   fatigue: ["veloz"],
-  noTip: ["apoyo"],
+  noTip: ["estratega"],
   vertigo: ["retador"],
   mask: ["retador"],
   storm: ["retador"],
   pride: ["lince"],
-  cold: ["retador"],
+  cold: ["estratega"],
   loan: ["veloz"],
   // The new ones
   ingot: ["avaro"],
@@ -755,8 +753,8 @@ export const emblemFamilies = (owned: { id: string }[]): Family[] =>
 export const LINCE_EARLY_FLOOR = 3;
 export const LINCE_EARLY_PULL = 2;
 
-/** How many cards of each family you have (APOYO apart; a card of two
- *  families counts in both) */
+/** How many cards of each family you have (a card of two families, old
+ *  runs only, counts in both) */
 export const familyCounts = (owned: { id: string }[]): Record<Family, number> => {
   const out = Object.fromEntries(FAMILIES.map((f) => [f, 0])) as Record<Family, number>;
   for (const o of owned) {
@@ -2524,7 +2522,7 @@ export const FAMILY_PULL_MAX = 3;
 
 /** How much more often a card comes for the families you have */
 export const familyPull = (id: string, counts: Record<Family, number>): number => {
-  const n = Math.max(0, ...cardFamilies(id).filter((f) => f !== "apoyo").map((f) => counts[f]));
+  const n = Math.max(0, ...cardFamilies(id).map((f) => counts[f]));
   return Math.min(FAMILY_PULL_MAX, 1 + FAMILY_PULL * n);
 };
 
@@ -2620,7 +2618,9 @@ export const drawChoice = (
     const kinds: CardKind[] = rand() < 0.65 ? ["advantage", "pact"] : ["pact", "advantage"];
     const card =
       drawCard(kinds[0], owned, ids(), rand, { ...draw, family }) ??
-      drawCard(kinds[1], owned, ids(), rand, { ...draw, family });
+      drawCard(kinds[1], owned, ids(), rand, { ...draw, family }) ??
+      // (ESTRATEGA: its strategy cards when its advantages and pact are taken)
+      drawCard("strategy", owned, ids(), rand, { ...draw, family });
     if (card) picks.push(card);
   }
   while (picks.length < CHOICE_SIZE) {

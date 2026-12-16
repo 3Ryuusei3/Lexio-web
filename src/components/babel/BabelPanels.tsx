@@ -203,7 +203,6 @@ function BabelCardPeek({
   const owned = useBabelStore((s) => s.cards);
   const families = CARD_BY_ID[cardId]?.bonus ? [] : cardFamilies(cardId);
   const counts = familyCounts(owned);
-  const playFamilies = families.filter((f) => f !== "apoyo");
   // Phones: the window over the whole width, closed with the X on its corner
   const isMobile = useMobileLayout();
   return createPortal(
@@ -236,12 +235,11 @@ function BabelCardPeek({
                     <FamilyGlyph family={f} />
                   </span>
                   <strong>{t(`babel.families.${f}`)}</strong>
-                  {f !== "apoyo" && <small>{t("babel.familyInfo.owned", { count: counts[f] ?? 0 })}</small>}
+                  <small>{t("babel.familyInfo.owned", { count: counts[f] ?? 0 })}</small>
                 </li>
               ))}
             </ul>
-            {playFamilies.length > 0 && <p>{t("babel.familyInfo.desc")}</p>}
-            {families.includes("apoyo") && <p>{t("babel.familyInfo.support")}</p>}
+            <p>{t("babel.familyInfo.desc")}</p>
           </div>
         )}
         {!isMobile && (

@@ -614,7 +614,8 @@ describe("new cards", () => {
 
   it("every card but the old bonuses has its families listed", () => {
     for (const c of CARDS) {
-      if (isBonusCard(c.id) || ["detector", "extraLetter", "stolen", "tailwind", "emblem"].includes(c.id)) continue;
+      // (relics only when they go with a family)
+      if (isBonusCard(c.id) || c.kind === "relic" || ["detector", "extraLetter", "stolen", "tailwind", "emblem"].includes(c.id)) continue;
       expect(cardFamilies(c.id).length, c.id).toBeGreaterThan(0);
     }
   });
@@ -666,19 +667,24 @@ describe("new cards", () => {
     expect([fxOf("surprise").surpriseEveryMs, fxOf("surprise", true).surpriseEveryMs]).toEqual([8000, 6000]);
     const venda = fxOf("blindfold");
     expect([venda.giftFactor, venda.noIdleHints, venda.scoreMultiplier]).toEqual([0, true, 2]);
-    for (const id of ["target", "compass", "twoForOne", "firstLook", "surprise", "toll", "perfectionist", "bet", "pride", "mapMaker"])
+    for (const id of ["target", "compass", "twoForOne", "firstLook", "surprise", "toll", "perfectionist", "bet", "pride"])
       expect(cardFamilies(id)).toEqual(["lince"]);
     expect(cardFamilies("blindfold")).toEqual(["retador"]);
     // Peaje: ×1,5, words with a letter showing give half (Tijeras ¾)
     const peaje = fxOf("toll");
     expect([peaje.scoreMultiplier, peaje.tollFactor, peaje.tollSeconds]).toEqual([1.5, 0.5, 0]);
     expect(fxOf("toll", true).tollSeconds).toBe(1);
-    // six families: Reloj de arena to APOYO, Destino to RETADOR, Racha to
-    // VELOZ, Soborno and the hearts to AVARO; nine cards retired
+    // seven families: Reloj de arena to VELOZ, the strategy cards (Destino,
+    // Jugada maestra, Forjador, Cartógrafo) with Eco, Escudo and Sin
+    // propina in ESTRATEGA, Racha to VELOZ, Soborno and the hearts to AVARO
     expect(["hourglass", "fate", "streak", "patron", "secondLife", "glass"].map((id) => cardFamilies(id)[0])).toEqual(
-      ["apoyo", "retador", "veloz", "avaro", "avaro", "lexio"],
+      ["veloz", "estratega", "veloz", "avaro", "avaro", "lexio"],
     );
-    expect(PLAY_FAMILIES).toEqual(["avaro", "veloz", "retador", "lexico", "lexio", "lince"]);
+    for (const id of ["fate", "masterPlay", "wordForge", "mapMaker", "echo", "shield", "noTip", "longTongue", "cold"])
+      expect(cardFamilies(id)).toEqual(["estratega"]);
+    // LÉXICO out: Cortitas to VELOZ, Larguísimas to LEXIO, Erudito to RETADOR
+    expect(["shorties", "longWords", "scholar"].map((id) => cardFamilies(id)[0])).toEqual(["veloz", "lexio", "retador"]);
+    expect(PLAY_FAMILIES).toEqual(["avaro", "veloz", "retador", "lexio", "lince", "estratega"]);
     for (let i = 0; i < 300; i++)
       for (const id of drawChoice([], Math.random, { floor: 4 }))
         expect(["inheritance", "tide", "combo", "rightSize", "pricey", "pocket", "noLives", "collector", "silence"]).not.toContain(id);
@@ -1015,6 +1021,14 @@ describe("BABEL: holding coins or lives pays up to a point, pacts always cost", 
   });
 });
 
+describe("BABEL ESTRATEGA", () => {
+  it("with 2 of its cards, one of the 4 is of it (a strategy card when the rest are taken)", () => {
+    const owned = ["echo", "shield", "noTip"].map((id) => ({ id, upgraded: false }));
+    for (let i = 0; i < 100; i++)
+      expect(drawChoice(owned, Math.random, { floor: 4 }).some((id) => cardFamilies(id).includes("estratega"))).toBe(true);
+  });
+});
+
 describe("BABEL merged cards", () => {
   it("every merged reward names real cards, the retired one first when owned", () => {
     for (const ids of Object.values(MERGED_SOURCES)) for (const id of ids) expect(CARD_BY_ID[id]).toBeDefined();
@@ -1025,5 +1039,13 @@ describe("BABEL merged cards", () => {
   it("Rayo's floor bonus goes to the card that gives it", () => {
     expect(computeEffects([{ id: "bolt", upgraded: false }]).boltCard).toBe("bolt");
     expect(computeEffects([{ id: "rush", upgraded: true }]).boltCard).toBe("rush");
+  });
+});
+
+describe("BABEL glyphs", () => {
+  it("2×1 has its drawing but isn't a profile icon", async () => {
+    const { BABEL_EMBLEM_IDS, hasGlyph } = await import("../../atoms/BabelGlyph");
+    expect(hasGlyph("twoForOne")).toBe(true);
+    expect(BABEL_EMBLEM_IDS).not.toContain("twoForOne");
   });
 });

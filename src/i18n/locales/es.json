@@ -1894,7 +1894,7 @@
       "lexico": "LÉXICO",
       "perfeccion": "PERFECCIÓN",
       "lexio": "LEXIO",
-      "apoyo": "APOYO",
+      "estratega": "ESTRATEGA",
       "lince": "LINCE"
     },
     "finisherNow": "AHORA +×{{x}}",
@@ -1903,7 +1903,6 @@
     "vault": "CAJA FUERTE: +{{n}} MONEDAS",
     "familyInfo": {
       "desc": "CUANTAS MÁS CARTAS TENGAS DE UNA FAMILIA, MÁS A MENUDO TE SALEN SUS CARTAS; CON UNA VENTAJA Y UN PACTO DE LA MISMA FAMILIA, PUEDE SALIR ESTANDARTE",
-      "support": "APOYO NO ES UNA FAMILIA: AYUDA A CUALQUIER FORMA DE JUGAR",
       "owned_one": "TIENES {{count}}",
       "owned_other": "TIENES {{count}}"
     },

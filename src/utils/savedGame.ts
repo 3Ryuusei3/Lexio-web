@@ -5,8 +5,8 @@
  * (they join the account when it signs in there).
  *
  * It can only be saved between rounds: CLÁSICO's and INFINITO's lobby, and
- * BABEL's antesala (the screen before the next floor) and shop (also after
- * buying; not halfway through a pick). Never during a round, never in a
+ * BABEL's antesala (the screen before the next floor), shop (also after
+ * buying; not halfway through a pick) and event (its three rewards are kept). Never during a round, never in a
  * room. While a mode has one saved, no new game of that mode starts (its
  * menu shows it: go on, start again, give it up or drop it); the other
  * modes, the daily challenge and rooms are played as usual. Going on with
@@ -46,8 +46,8 @@ const VERSION = 1;
 
 const DIFFICULTIES: Difficulty[] = ["kids", "easy", "medium", "hard"];
 /** BABEL's screens a game can be saved on (screen = the run's phase) */
-type BabelScreen = "floor" | "choice" | "next" | "shop";
-const BABEL_SCREENS: BabelScreen[] = ["floor", "choice", "next", "shop"];
+type BabelScreen = "floor" | "choice" | "next" | "shop" | "event";
+const BABEL_SCREENS: BabelScreen[] = ["floor", "choice", "next", "shop", "event"];
 /** The run's phases each screen shows (the floor's: its points, then its
  *  summary; they only show what the run already has) */
 const BABEL_PHASES: Record<BabelScreen, string[]> = {
@@ -55,6 +55,7 @@ const BABEL_PHASES: Record<BabelScreen, string[]> = {
   choice: ["choice"],
   next: ["next"],
   shop: ["shop"],
+  event: ["event"],
 };
 
 export interface SavedGame {
@@ -64,7 +65,7 @@ export interface SavedGame {
   gameDifficulty: Difficulty;
   language: Language;
   /** The screen it goes back to */
-  screen: Extract<Mode, "lobby" | "floor" | "choice" | "next" | "shop">;
+  screen: Extract<Mode, "lobby" | "floor" | "choice" | "next" | "shop" | "event">;
   game: {
     level: number;
     totalPoints: number;
@@ -201,6 +202,9 @@ export function canPauseGame(): boolean {
     if (s.mode === "floor") return BABEL_PHASES.floor.includes(run.phase);
     if (s.mode === "choice") return run.phase === "choice" && !!run.choice?.length;
     if (s.mode === "next") return run.phase === "next";
+    // The event (after floor 6): its three rewards drawn are kept; not
+    // while the hammer's card is being picked
+    if (s.mode === "event") return run.phase === "event" && !!run.eventOptions?.length && !run.pendingPick;
     // The shop: not while a card is being picked (Herrero, Exorcista,
     // Trueque…) or the Sage's boss (as leaving the shop)
     return s.mode === "shop" && run.phase === "shop" && !run.pendingPick && !run.bossOptions;

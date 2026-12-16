@@ -27,8 +27,6 @@ const TEXT: Record<string, string> = {
   lexio: "X",
   goldenVowels: "A",
   greed: "$",
-  // 2×1: the gift letter in twice the words
-  twoForOne: "2×1",
   mirror: "Я",
   bet: "?",
   chest: "?",
@@ -516,6 +514,23 @@ const SHAPES: Record<string, Shape> = {
 // Elite floors' bonuses: the drawing of what they add to (the same shape,
 // so they aren't extra emblems)
 SHAPES.bonusTime = SHAPES.time;
+// 2×1 (the gift letter in twice the words): "2×1" in a frame, like a
+// deal's sticker; not a profile icon
+SHAPES.twoForOne = (
+  <>
+    <rect fill="none" stroke="currentColor" strokeWidth="2.2" x="1.1" y="4.6" width="21.8" height="14.8" rx="3.2" />
+    <text
+      x="12"
+      y="16.3"
+      fill="currentColor"
+      fontSize="10.5"
+      textAnchor="middle"
+      style={{ fontFamily: "var(--font-display)" }}
+    >
+      2×1
+    </text>
+  </>
+);
 SHAPES.bonusGoal = SHAPES.lowAim;
 SHAPES.bonusCoins = SHAPES.piggyBank;
 SHAPES.bonusTiles = SHAPES.tileX2;
@@ -1126,7 +1141,7 @@ SHAPES.lexioCrown = (
  * Retired cards (RETIRED_CARDS) keep their drawing for later, but are not
  * offered as icons.
  */
-const NOT_EMBLEMS = new Set(["eliteFloor", "relicCrown", "rhymeOld", ...RETIRED_CARDS]);
+const NOT_EMBLEMS = new Set(["eliteFloor", "relicCrown", "rhymeOld", "twoForOne", ...RETIRED_CARDS]);
 export const BABEL_EMBLEM_IDS: string[] = (() => {
   const seen = new Set<Shape>();
   return Object.keys(SHAPES).filter((id) => {
@@ -1202,7 +1217,7 @@ export type BabelFamily =
   | "perfeccion"
   | "lexio"
   | "lince"
-  | "apoyo";
+  | "estratega";
 
 export const FAMILY_SHAPES: Record<BabelFamily, React.ReactNode> = {
   // A coin: its rim and centre
@@ -1235,7 +1250,7 @@ export const FAMILY_SHAPES: Record<BabelFamily, React.ReactNode> = {
       <rect {...st(3.2)} x="9.8" y="7" width="12.4" height="10" rx="5" />
     </>
   ),
-  // A letter tile, its A cut out
+  // LÉXICO (retired, old runs): a letter tile, its A cut out
   lexico: (
     <path
       {...fill}
@@ -1257,8 +1272,8 @@ export const FAMILY_SHAPES: Record<BabelFamily, React.ReactNode> = {
       d="M12 4.5c5.2 0 8.8 3.6 10.5 7.5-1.7 3.9-5.3 7.5-10.5 7.5S3.2 15.9 1.5 12C3.2 8.1 6.8 4.5 12 4.5zm0 3.2a4.3 4.3 0 1 0 0 8.6 4.3 4.3 0 0 0 0-8.6zm0 2.3a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"
     />
   ),
-  // A shield
-  apoyo: <path {...fill} d="M12 1.5 3.5 5v6.5c0 5.5 3.6 9.1 8.5 11 4.9-1.9 8.5-5.5 8.5-11V5z" />,
+  // ESTRATEGA (choosing before each floor): a signpost, two ways
+  estratega: <path {...fill} d="M10.75 1.5h2.5v21h-2.5zM3.5 4h13.5l3.5 3.25-3.5 3.25H3.5zM20.5 12.5H7L3.5 15.75 7 19h13.5z" />,
 };
 
 export function FamilyGlyph({ family, className = "" }: { family: BabelFamily; className?: string }) {
