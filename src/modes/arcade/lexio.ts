@@ -265,6 +265,12 @@ export const lexioMode = (goalReached: boolean, msFactor = 1): LexioMode => ({
   starts: 2,
 });
 
+/** MODO LEXIO's word starts by board (December 2026): 4 on a 12-word
+ *  board up to 8 on a 24-word one (the biggest boards), in between in
+ *  proportion */
+export const modeStarts = (boardWords: number) =>
+  Math.max(4, Math.min(8, Math.round(4 + ((boardWords - 12) * 4) / 12)));
+
 /** SÚPER LEXIO: it starts the clock over (LEXIO LARGO too), ×3 before the
  *  goal and ×4 past it, and shows how 3 more missing words start (6 letters) */
 export const lexioSuper = (goalReached: boolean, msFactor = 1): LexioMode => ({

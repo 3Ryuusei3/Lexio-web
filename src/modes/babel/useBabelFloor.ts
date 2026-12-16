@@ -58,6 +58,8 @@ import {
   LEXIO_BANNER_MS,
   REFILL_FACTOR,
   TIER_HYPER,
+  TIER_LEXIO,
+  modeStarts,
   TIER_SUPER,
   type Hint,
   type LexioState,
@@ -188,6 +190,13 @@ export interface BabelFloorState {
   revealedWords: string[];
   /** Pista: the word whose first letter shows */
   hintWord: string | null;
+  /** The gift letter's words × this (2×1, Venda) */
+  giftFactor: number;
+  /** Regalo inesperado: wrapped letters waiting for a tap, and opening one */
+  wrapped?: { word: string; index: number; left: number }[];
+  /** Regalo inesperado's letters already opened (this screen's only) */
+  openedGifts?: { word: string; index: number }[];
+  onUnwrap?: (word: string, index: number) => void;
   /** What the cards change on the board and the list, so it shows:
    *  Vocales de oro (golden vowels), Estático (every letter tangled),
    *  Lengua larga (short words don't score), Cortitas / Larguísimas */
@@ -934,7 +943,7 @@ export default function useBabelFloor({
         // LEXIO dorado: a coin every few words found in a step
         if (effects.lexioCoinEvery) {
           lexioGoldRef.current += 1;
-          if (lexioGoldRef.current % effects.lexioCoinEvery === 0) coin("lexioGold", 1);
+          if (lexioGoldRef.current % effects.lexioCoinEvery === 0) coin(owns("lexioGold") ? "lexioGold" : "lexioClock", 1);
         }
       }
       {
@@ -1115,6 +1124,14 @@ export default function useBabelFloor({
           fx.push({ kind: "seconds", amount: effects.austereSeconds, word: w.word, card: "austere" });
         }
       }
+      // Peaje: a word that had a letter showing gives less (mejorado: +1 s)
+      if (!cold && effects.tollFactor < 1 && useBabelStore.getState().hintedWords.includes(w.word)) {
+        pts("toll", -Math.round((1 - effects.tollFactor) * (wordPts + p)));
+        if (effects.tollSeconds) {
+          seconds += effects.tollSeconds;
+          fx.push({ kind: "seconds", amount: effects.tollSeconds, word: w.word, card: "toll" });
+        }
+      }
       // Fiebre LEXIO: outside the steps a word scores less
       if (!cold && lexioStep === 0 && effects.lexioOffFactor < 1) {
         pts("fever", -Math.round((1 - effects.lexioOffFactor) * wordPts));
@@ -1173,7 +1190,9 @@ export default function useBabelFloor({
         if (started.tier === TIER_HYPER) st.patch({ lexioHyperUsed: true });
         // MODO LEXIO shows how two missing words start (SÚPER, three more;
         // HIPER, a letter of every missing word)
-        const starts = lexioTier(started.tier, goalReached).starts;
+        // (MODO: 4 to 8 by board, modeStarts)
+        const starts =
+          started.tier === TIER_LEXIO ? modeStarts(possibleWords.length) : lexioTier(started.tier, goalReached).starts;
         hints = [
           ...hints,
           ...(Number.isFinite(starts) ? pickWordStarts(pool, hints, starts) : pickFirstLetters(pool, hints)),
@@ -1529,6 +1548,7 @@ export default function useBabelFloor({
     reveal,
     revealedWords,
     hintWord,
+    giftFactor: effects.giftFactor,
     look: {
       goldVowels: effects.vowelMultiplier > 1,
       tangled: effects.noShuffle,

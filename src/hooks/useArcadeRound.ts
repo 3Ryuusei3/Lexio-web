@@ -11,6 +11,8 @@ import {
   pickFirstLetters,
   pickHint,
   pickWordStarts,
+  modeStarts,
+  TIER_LEXIO,
   LEXIO_BANNER_MS,
   TIER_HYPER,
   TIER_SUPER,
@@ -265,7 +267,9 @@ export default function useArcadeRound({
       // (added to what is there now: a hint given in the same moment, or
       // any before, is never dropped)
       const pool = missingRef.current.filter((w) => !fresh.includes(w));
-      const starts = lexioTier(s.tier, goalReached).starts;
+      // (MODO: 4 to 8 by board, modeStarts)
+      const starts =
+        s.tier === TIER_LEXIO ? modeStarts(possibleWords.length) : lexioTier(s.tier, goalReached).starts;
       setHints((prev) => [
         ...prev,
         ...(Number.isFinite(starts)

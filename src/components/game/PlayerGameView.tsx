@@ -135,7 +135,16 @@ export default function PlayerGameView({
     words,
     arcadeRound?.hints ?? babel?.hints,
     board?.mechanics?.hidden ?? false,
+    babel?.giftFactor ?? 1,
   );
+  // Peaje: this screen's shared letters (on the host's own screen they
+  // decide the points; elsewhere they don't count, the host scores)
+  const hintedKey = babel ? [...new Set(hints.map((h) => h.word))].sort().join(",") : "";
+  useEffect(() => {
+    if (!babel) return;
+    useBabelStore.setState({ hintedWords: hintedKey ? hintedKey.split(",") : [] });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hintedKey]);
   const storeLevel = useGameStore((s) => s.level);
   const myName = useGameStore((s) => s.playerName);
   // Word list (with who guessed each word), can be hidden; the letters and
@@ -418,7 +427,9 @@ export default function PlayerGameView({
             fogColumns={babel?.fogColumns}
             struckLetter={lightningPhase === "letter" ? lightningLetter : null}
             // (the whole list in the fog: no hint letters on its "?" tiles)
-            hints={babel?.hideWordLengths ? undefined : hints}
+            hints={babel?.hideWordLengths ? undefined : babel?.openedGifts?.length ? [...hints, ...babel.openedGifts] : hints}
+            wrapped={babel?.hideWordLengths ? undefined : babel?.wrapped}
+            onUnwrap={babel?.onUnwrap}
             lexioWords={arcadeRound?.lexioWords}
             lexioTiers={arcadeRound?.lexioTiers}
           />

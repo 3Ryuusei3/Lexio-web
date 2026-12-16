@@ -40,6 +40,9 @@ interface WordListProps {
   /** BABEL, an elite's fog: the last N columns hide their words' lengths
    *  (a list: exactly those columns, Silencio) */
   fogColumns?: number | number[];
+  /** BABEL Regalo inesperado: letters still wrapped (a tap opens them) */
+  wrapped?: { word: string; index: number; left?: number }[];
+  onUnwrap?: (word: string, index: number) => void;
 }
 
 export default function WordList({
@@ -60,8 +63,18 @@ export default function WordList({
   lexioWords,
   lexioTiers,
   fogColumns = 0,
+  wrapped,
+  onUnwrap,
 }: WordListProps) {
   const { players, role, volume, hostPlays } = useGameStore();
+  // Regalo inesperado: a wrapped letter on a word still to find (never in
+  // the fog, never on a letter already shown)
+  const isWrapped = (wordObj: Word, row: number, letterIndex: number) =>
+    !!wrapped?.length &&
+    !wordObj.guessed &&
+    !rowFogged(row, wordObj.word) &&
+    wrapped.some((h) => h.word === wordObj.word && h.index === letterIndex) &&
+    !hints?.some((h) => h.word === wordObj.word && h.index === letterIndex);
   const prevGuessedCountRef = useRef<number>(0);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
@@ -249,7 +262,22 @@ export default function WordList({
                   hints?.some((h) => h.word === wordObj.word && h.index === letterIndex)
                     ? "letter--hint"
                     : ""
+                } ${isWrapped(wordObj, index, letterIndex) ? "letter--wrapped" : ""} ${
+                  isWrapped(wordObj, index, letterIndex) &&
+                  (wrapped?.find((h) => h.word === wordObj.word && h.index === letterIndex)?.left ?? 1) > 1
+                    ? "letter--wrapped2"
+                    : ""
                 }`}
+                {...(isWrapped(wordObj, index, letterIndex)
+                  ? {
+                      role: "button",
+                      onPointerDown: (ev: React.PointerEvent) => {
+                        // (the keyboard stays where it is)
+                        ev.preventDefault();
+                        onUnwrap?.(wordObj.word, letterIndex);
+                      },
+                    }
+                  : {})}
               >
                 <span>
                   {gameMechanics.first &&

@@ -910,7 +910,7 @@
         "descUp": "HARD LETTERS ×5 (IF THERE ARE NONE, THE BOARD'S MOST VALUABLE ONE) AND VOWELS ×2"
       },
       "brokenClock": {
-        "name": "BROKEN CLOCK",
+        "name": "OLD WATCH",
         "desc": "YOU DON'T SEE THE SECONDS, ONLY THE CLOCK'S RING",
         "perk": "EVERY FLOOR PASSED GIVES +2 COINS",
         "descHalf": "YOU DON'T SEE THE SECONDS UNTIL THE LAST 10"
@@ -1191,7 +1191,7 @@
       "rush": {
         "name": "FULL SPEED",
         "desc": "THE SECONDS LEFT AND THE CLIMBING POINTS, DOUBLE",
-        "descUp": "THE SECONDS LEFT AND THE CLIMBING POINTS, TRIPLE"
+        "descUp": "THE SECONDS LEFT AND THE CLIMBING POINTS, TRIPLED; PASS THE FLOOR WITH 20 S OR MORE AND ALL ITS POINTS ×1.5"
       },
       "shortcut": {
         "name": "SHORTCUT",
@@ -1206,7 +1206,7 @@
       "tamer": {
         "name": "TAMER",
         "desc": "WORDS ARE WORTH +20 % FOR EACH CHALLENGE THE FLOOR HAS",
-        "descUp": "WORDS ARE WORTH +30 % FOR EACH CHALLENGE THE FLOOR HAS"
+        "descUp": "WORDS ARE WORTH +30 % FOR EACH CHALLENGE THE FLOOR HAS, AND PASSING IT, +2 COINS PER CHALLENGE"
       },
       "collector": {
         "name": "COLLECTOR",
@@ -1336,8 +1336,8 @@
       },
       "lexioClock": {
         "name": "LEXIO CLOCK",
-        "desc": "+3 S ON THE FLOOR'S CLOCK EVERY TIME YOU CLIMB TO MODO, SÚPER OR HIPER LEXIO",
-        "descUp": "+5 S ON THE FLOOR'S CLOCK EVERY TIME YOU CLIMB TO MODO, SÚPER OR HIPER LEXIO"
+        "desc": "+3 S ON THE FLOOR'S CLOCK EACH TIME YOU CLIMB TO LEXIO, SUPER OR HYPER MODE, AND +1 COIN EVERY 2 WORDS IN IT",
+        "descUp": "+5 S ON THE FLOOR'S CLOCK EACH TIME YOU CLIMB TO LEXIO, SUPER OR HYPER MODE, AND +1 COIN FOR EVERY WORD IN IT"
       },
       "fever": {
         "name": "LEXIO FEVER",
@@ -1357,9 +1357,9 @@
         "descUp": "+×0.2 TO THE MULTIPLIER FOR EACH LEXIO CARD YOU HAVE"
       },
       "emblem": {
-        "name": "EMBLEM",
-        "desc": "+×0.2 TO THE MULTIPLIER FOR EACH CARD OF YOUR BIGGEST FAMILY",
-        "descUp": "+×0.3 TO THE MULTIPLIER FOR EACH CARD OF YOUR BIGGEST FAMILY"
+        "name": "STANDARD",
+        "desc": "+×0.15 TO THE MULTIPLIER FOR EACH CARD OF YOUR BIGGEST FAMILY (OF THOSE YOU HAVE AN ADVANTAGE AND A PACT OF)",
+        "descUp": "+×0.2 TO THE MULTIPLIER FOR EACH CARD OF YOUR BIGGEST FAMILY (OF THOSE YOU HAVE AN ADVANTAGE AND A PACT OF)"
       },
       "relicBuried": {
         "name": "BURIED TREASURE",
@@ -1369,6 +1369,33 @@
         "name": "CRESCENDO",
         "desc": "EVERY WORD IN A ROW IS WORTH 10 % MORE THAN THE ONE BEFORE (UP TO +100 %). 8 S WITHOUT ONE AND IT STARTS AGAIN",
         "descUp": "EVERY WORD IN A ROW IS WORTH 15 % MORE THAN THE ONE BEFORE (UP TO +100 %). 8 S WITHOUT ONE AND IT STARTS AGAIN"
+      },
+      "twoForOne": {
+        "name": "2×1",
+        "desc": "THE LETTER YOU START WITH SHOWS IN TWICE THE WORDS",
+        "descUp": "THE LETTER YOU START WITH SHOWS IN THREE TIMES THE WORDS"
+      },
+      "firstLook": {
+        "name": "FIRST LOOK",
+        "desc": "AS EACH FLOOR STARTS, THE LIST'S LAST WORD AND 2 AT RANDOM SHOW THEIR FIRST AND LAST LETTERS",
+        "descUp": "AS EACH FLOOR STARTS, THE LIST'S LAST WORD AND 4 AT RANDOM SHOW THEIR FIRST AND LAST LETTERS"
+      },
+      "surprise": {
+        "name": "SURPRISE GIFT",
+        "desc": "EVERY 8 S A WRAPPED LETTER LANDS ON A MISSING WORD: TAP IT TO OPEN IT (SOME, TWICE)",
+        "descUp": "EVERY 6 S A WRAPPED LETTER LANDS ON A MISSING WORD: TAP IT TO OPEN IT (SOME, TWICE)"
+      },
+      "blindfold": {
+        "name": "BLINDFOLD",
+        "desc": "NO LETTER TO START WITH AND NO HINTS FOR TIME",
+        "descHalf": "NO LETTER TO START WITH (HINTS FOR TIME STILL COME)",
+        "perk": "EVERY WORD, +1 S"
+      },
+      "toll": {
+        "name": "WELL WRAPPED",
+        "desc": "WORDS THAT HAD A LETTER SHOWING ARE WORTH HALF",
+        "descHalf": "WORDS THAT HAD A LETTER SHOWING ARE WORTH 25 % LESS",
+        "perk": "THOSE WORDS GIVE +1 S"
       }
     },
     "tabs": {
@@ -1882,14 +1909,15 @@
       "lexico": "LEXICON",
       "perfeccion": "PERFECTION",
       "lexio": "LEXIO",
-      "apoyo": "SUPPORT"
+      "apoyo": "SUPPORT",
+      "lince": "LYNX"
     },
     "finisherNow": "NOW +×{{x}}",
     "cleanLife": "CLEAN SWEEP: +1 EXTRA LIFE",
     "bloodLife": "BLOODLETTING: YOU LOST AN EXTRA LIFE",
     "vault": "VAULT: +{{n}} COINS",
     "familyInfo": {
-      "desc": "THE MORE CARDS OF A FAMILY YOU HAVE, THE MORE OFTEN ITS CARDS COME; WITH 2, EMBLEM CAN COME",
+      "desc": "THE MORE CARDS OF A FAMILY YOU HAVE, THE MORE OFTEN ITS CARDS COME; WITH AN ADVANTAGE AND A PACT OF THE SAME FAMILY, STANDARD CAN COME",
       "support": "SUPPORT IS NOT A FAMILY: IT HELPS ANY WAY OF PLAYING",
       "owned_one": "YOU HAVE {{count}}",
       "owned_other": "YOU HAVE {{count}}"
@@ -3446,7 +3474,7 @@
       },
       "s6": {
         "h": "THE LEXIO BAR",
-        "p": "EVERY WORD FILLS THE FIELD, MORE IF YOU CHAIN THEM FAST. FULL, LEXIO MODE STARTS: ×1.5 POINTS (×2 PAST THE GOAL) AND TWO WORDS STARTED FOR YOU. EVERY WORD YOU FIND MAKES IT LAST 0.5 S LONGER."
+        "p": "EVERY WORD FILLS THE FIELD, MORE IF YOU CHAIN THEM FAST. FULL, LEXIO MODE STARTS: ×1.5 POINTS (×2 PAST THE GOAL) AND 4 TO 8 WORDS STARTED FOR YOU, BY BOARD. EVERY WORD YOU FIND MAKES IT LAST 0.5 S LONGER."
       },
       "s7": {
         "h": "SUPER LEXIO!",

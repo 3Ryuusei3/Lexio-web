@@ -895,7 +895,7 @@
         "descUp": "LETRAS DIFÍCILES ×5 (SI NO HAY, LA QUE MÁS VALE DEL TABLERO) Y LAS VOCALES ×2"
       },
       "brokenClock": {
-        "name": "RELOJ ROTO",
+        "name": "RELOJ VIEJO",
         "desc": "NO VES LOS SEGUNDOS, SOLO EL ARO DEL RELOJ",
         "perk": "CADA PISO SUPERADO DA +2 MONEDAS",
         "descHalf": "NO VES LOS SEGUNDOS HASTA LOS 10 ÚLTIMOS"
@@ -1176,7 +1176,7 @@
       "rush": {
         "name": "A TODA PRISA",
         "desc": "LOS SEGUNDOS QUE TE SOBRAN Y LOS PUNTOS POR SUBIR, EL DOBLE",
-        "descUp": "LOS SEGUNDOS QUE TE SOBRAN Y LOS PUNTOS POR SUBIR, EL TRIPLE"
+        "descUp": "LOS SEGUNDOS QUE TE SOBRAN Y LOS PUNTOS POR SUBIR, EL TRIPLE; SI SUPERAS EL PISO CON 20 S O MÁS, TODOS SUS PUNTOS ×1,5"
       },
       "shortcut": {
         "name": "ATAJO",
@@ -1191,7 +1191,7 @@
       "tamer": {
         "name": "DOMADOR",
         "desc": "LAS PALABRAS VALEN +20 % POR CADA RETO QUE TENGA EL PISO",
-        "descUp": "LAS PALABRAS VALEN +30 % POR CADA RETO QUE TENGA EL PISO"
+        "descUp": "LAS PALABRAS VALEN +30 % POR CADA RETO QUE TENGA EL PISO, Y AL SUPERARLO, +2 MONEDAS POR RETO"
       },
       "collector": {
         "name": "COLECCIONISTA",
@@ -1321,8 +1321,8 @@
       },
       "lexioClock": {
         "name": "CRONO LEXIO",
-        "desc": "+3 S AL RELOJ DEL PISO CADA VEZ QUE SUBES A MODO, SÚPER O HIPER LEXIO",
-        "descUp": "+5 S AL RELOJ DEL PISO CADA VEZ QUE SUBES A MODO, SÚPER O HIPER LEXIO"
+        "desc": "+3 S AL RELOJ DEL PISO CADA VEZ QUE SUBES A MODO, SÚPER O HIPER LEXIO, Y +1 MONEDA CADA 2 PALABRAS EN ÉL",
+        "descUp": "+5 S AL RELOJ DEL PISO CADA VEZ QUE SUBES A MODO, SÚPER O HIPER LEXIO, Y +1 MONEDA POR CADA PALABRA EN ÉL"
       },
       "fever": {
         "name": "FIEBRE LEXIO",
@@ -1342,9 +1342,9 @@
         "descUp": "+×0,2 AL MULTIPLICADOR POR CADA CARTA LEXIO QUE TENGAS"
       },
       "emblem": {
-        "name": "EMBLEMA",
-        "desc": "+×0,2 AL MULTIPLICADOR POR CADA CARTA DE TU FAMILIA MÁS NUMEROSA",
-        "descUp": "+×0,3 AL MULTIPLICADOR POR CADA CARTA DE TU FAMILIA MÁS NUMEROSA"
+        "name": "ESTANDARTE",
+        "desc": "+×0,15 AL MULTIPLICADOR POR CADA CARTA DE TU FAMILIA MÁS NUMEROSA (DE LAS QUE TIENES VENTAJA Y PACTO)",
+        "descUp": "+×0,2 AL MULTIPLICADOR POR CADA CARTA DE TU FAMILIA MÁS NUMEROSA (DE LAS QUE TIENES VENTAJA Y PACTO)"
       },
       "relicBuried": {
         "name": "TESORO ENTERRADO",
@@ -1354,6 +1354,33 @@
         "name": "CRESCENDO",
         "desc": "CADA PALABRA SEGUIDA VALE UN 10 % MÁS QUE LA ANTERIOR (HASTA +100 %). 8 S SIN ACERTAR Y EMPIEZA DE NUEVO",
         "descUp": "CADA PALABRA SEGUIDA VALE UN 15 % MÁS QUE LA ANTERIOR (HASTA +100 %). 8 S SIN ACERTAR Y EMPIEZA DE NUEVO"
+      },
+      "twoForOne": {
+        "name": "2×1",
+        "desc": "LA LETRA QUE TE DAN PUESTA AL EMPEZAR SALE EN EL DOBLE DE PALABRAS",
+        "descUp": "LA LETRA QUE TE DAN PUESTA AL EMPEZAR SALE EN EL TRIPLE DE PALABRAS"
+      },
+      "firstLook": {
+        "name": "PRIMER VISTAZO",
+        "desc": "AL EMPEZAR CADA PISO, LA ÚLTIMA PALABRA DE LA LISTA Y 2 AL AZAR ENSEÑAN SU PRIMERA Y SU ÚLTIMA LETRA",
+        "descUp": "AL EMPEZAR CADA PISO, LA ÚLTIMA PALABRA DE LA LISTA Y 4 AL AZAR ENSEÑAN SU PRIMERA Y SU ÚLTIMA LETRA"
+      },
+      "surprise": {
+        "name": "REGALO INESPERADO",
+        "desc": "CADA 8 S LLEGA UNA LETRA ENVUELTA A UNA PALABRA QUE FALTA: TÓCALA PARA DESTAPARLA (ALGUNAS, DOS VECES)",
+        "descUp": "CADA 6 S LLEGA UNA LETRA ENVUELTA A UNA PALABRA QUE FALTA: TÓCALA PARA DESTAPARLA (ALGUNAS, DOS VECES)"
+      },
+      "blindfold": {
+        "name": "VENDA",
+        "desc": "SIN LA LETRA QUE TE DAN PUESTA AL EMPEZAR Y SIN PISTAS POR TIEMPO",
+        "descHalf": "SIN LA LETRA QUE TE DAN PUESTA AL EMPEZAR (LAS PISTAS POR TIEMPO, SÍ)",
+        "perk": "CADA PALABRA, +1 S"
+      },
+      "toll": {
+        "name": "BIEN ENVUELTO",
+        "desc": "LAS PALABRAS QUE TENÍAN ALGUNA LETRA A LA VISTA VALEN LA MITAD",
+        "descHalf": "LAS PALABRAS QUE TENÍAN ALGUNA LETRA A LA VISTA VALEN UN 25 % MENOS",
+        "perk": "ESAS PALABRAS DAN +1 S"
       }
     },
     "tabs": {
@@ -1867,14 +1894,15 @@
       "lexico": "LÉXICO",
       "perfeccion": "PERFECCIÓN",
       "lexio": "LEXIO",
-      "apoyo": "APOYO"
+      "apoyo": "APOYO",
+      "lince": "LINCE"
     },
     "finisherNow": "AHORA +×{{x}}",
     "cleanLife": "PLENO: +1 VIDA EXTRA",
     "bloodLife": "SANGRÍA: HAS PERDIDO UNA VIDA EXTRA",
     "vault": "CAJA FUERTE: +{{n}} MONEDAS",
     "familyInfo": {
-      "desc": "CUANTAS MÁS CARTAS TENGAS DE UNA FAMILIA, MÁS A MENUDO TE SALEN SUS CARTAS; CON 2, PUEDE SALIR EMBLEMA",
+      "desc": "CUANTAS MÁS CARTAS TENGAS DE UNA FAMILIA, MÁS A MENUDO TE SALEN SUS CARTAS; CON UNA VENTAJA Y UN PACTO DE LA MISMA FAMILIA, PUEDE SALIR ESTANDARTE",
       "support": "APOYO NO ES UNA FAMILIA: AYUDA A CUALQUIER FORMA DE JUGAR",
       "owned_one": "TIENES {{count}}",
       "owned_other": "TIENES {{count}}"
@@ -3431,7 +3459,7 @@
       },
       "s6": {
         "h": "LA BARRA LEXIO",
-        "p": "CADA PALABRA LLENA EL CAMPO, Y MÁS SI LAS ENCADENAS RÁPIDO. LLENO, EMPIEZA EL MODO LEXIO: PUNTOS ×1,5 (×2 PASADO EL OBJETIVO) Y DOS PALABRAS EMPEZADAS. CADA ACIERTO LO ALARGA 0,5 S."
+        "p": "CADA PALABRA LLENA EL CAMPO, Y MÁS SI LAS ENCADENAS RÁPIDO. LLENO, EMPIEZA EL MODO LEXIO: PUNTOS ×1,5 (×2 PASADO EL OBJETIVO) Y DE 4 A 8 PALABRAS EMPEZADAS, SEGÚN EL TABLERO. CADA ACIERTO LO ALARGA 0,5 S."
       },
       "s7": {
         "h": "¡SÚPER LEXIO!",

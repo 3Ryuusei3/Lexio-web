@@ -170,8 +170,9 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
     add({
       key: "collector",
       kind: "row",
-      label: name("collector"),
-      card: "collector",
+      // (Domador mejorado does it now; old runs may still own Coleccionista)
+      label: name(cards.some((c) => c.id === "collector") ? "collector" : "tamer"),
+      card: cards.some((c) => c.id === "collector") ? "collector" : "tamer",
       detail: t("babel.score.challengesDetail", { n: result.challenges ?? 0 }),
       coins: parts.challenges,
     });

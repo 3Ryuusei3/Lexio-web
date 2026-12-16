@@ -13597,6 +13597,33 @@ html.lexio-mode.lexio-mode.lexio-hyper {
   }
 }
 
+// BABEL Regalo inesperado: a wrapped letter (a present: tap to open it)
+.word:not(.active) .letter.letter--wrapped {
+  cursor: pointer;
+  background-color: var(--clr-tip);
+  background-image:
+    linear-gradient(90deg, transparent 42%, #ff5c8a 42% 58%, transparent 58%),
+    linear-gradient(0deg, transparent 42%, #ff5c8a 42% 58%, transparent 58%);
+  border-color: var(--clr-ink);
+  transform: rotateX(0);
+  animation: wrapped-in 0.4s ease-out both;
+
+  span {
+    opacity: 0;
+  }
+}
+// (wrapped twice: gold paper, a second tap opens it)
+.word:not(.active) .letter.letter--wrapped.letter--wrapped2 {
+  background-color: #ffcc1f;
+  background-image:
+    linear-gradient(90deg, transparent 30%, #7534c4 30% 42%, transparent 42% 58%, #7534c4 58% 70%, transparent 70%),
+    linear-gradient(0deg, transparent 42%, #7534c4 42% 58%, transparent 58%);
+}
+@keyframes wrapped-in {
+  from { transform: translateY(-0.5rem) scale(0.6); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
 // How to play INFINITO: the era's strip, the LEXIO bar's chips
 .howto-era {
   max-width: 22rem;

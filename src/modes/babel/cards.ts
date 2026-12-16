@@ -132,6 +132,15 @@ export interface BabelEffects {
   idleHintMs: number;
   /** …up to this many a floor (0: the usual, IDLE_MAX_HINTS) */
   idleHintMax: number;
+  /** The gift letter's words × this (2×1: ×2 / ×3; Venda: 0) */
+  giftFactor: number;
+  /** Venda: no hints for time (Brújula's, Soborno's either) */
+  noIdleHints: boolean;
+  /** Primer vistazo: the list's last word and this many at random show
+   *  their first and last letters */
+  firstLookWords: number;
+  /** Regalo inesperado: a wrapped letter every so many ms (0: none) */
+  surpriseEveryMs: number;
   /** Erudito on a board without hard letters: its most valuable letter
    *  counts as one (set by withBoard, never by a card) */
   scholarLetter: string;
@@ -324,6 +333,9 @@ export interface BabelEffects {
   lexioStartCharge: number;
   /** Words outside the steps score × this (Fiebre LEXIO) */
   lexioOffFactor: number;
+  /** Peaje: a word that had a letter showing scores × this */
+  tollFactor: number;
+  tollSeconds: number;
   /** Seconds on the floor's clock each time a step is climbed (Crono LEXIO) */
   lexioClimbSeconds: number;
 }
@@ -388,6 +400,12 @@ export const BASE_EFFECTS: BabelEffects = {
   scholarLetter: "",
   idleHintMs: 0,
   idleHintMax: 0,
+  giftFactor: 1,
+  noIdleHints: false,
+  firstLookWords: 0,
+  surpriseEveryMs: 0,
+  tollFactor: 1,
+  tollSeconds: 0,
   secondWindSeconds: 0,
   secondsLen5: 0,
   revealRandomWord: false,
@@ -495,6 +513,7 @@ export type Family =
   | "lexico"
   | "perfeccion"
   | "lexio"
+  | "lince"
   | "apoyo";
 export const FAMILIES: Family[] = [
   "avaro",
@@ -506,52 +525,56 @@ export const FAMILIES: Family[] = [
   "lexico",
   "perfeccion",
   "lexio",
+  "lince",
   "apoyo",
 ];
 /** Families that pull their cards and have a finisher */
 /** MESURA: out since December 2026 (Techo, Equilibrista and Austero went;
  *  Remate and Mano fría moved). Kept in FAMILIES so old runs still draw its
  *  emblem, but it no longer counts nor pulls cards */
-export const RETIRED_FAMILIES: Family[] = ["mesura"];
+/** Six families since December 2026: CADENA went into LEXIO (Racha into
+ *  VELOZ), PERFECCIÓN into LINCE (Destino into RETADOR), CORAZONES into AVARO */
+export const RETIRED_FAMILIES: Family[] = ["mesura", "cadena", "perfeccion", "corazones"];
 export const PLAY_FAMILIES = FAMILIES.filter((f) => f !== "apoyo" && !RETIRED_FAMILIES.includes(f));
 
 /** Each card's family: one each since December 2026, so every card has its
  *  own identity (some had two before; retired cards keep theirs) */
 export const CARD_FAMILIES: Record<string, Family[]> = {
-  hourglass: ["veloz"],
+  hourglass: ["apoyo"],
   lowAim: ["veloz"],
   goldenVowels: ["lexico"],
   inheritance: ["veloz"],
-  streak: ["cadena"],
+  streak: ["veloz"],
   shorties: ["lexico"],
   longWords: ["lexico"],
-  secondLife: ["corazones"],
+  secondLife: ["avaro"],
   pocket: ["avaro"],
   magnet: ["veloz"],
   hint: ["perfeccion"],
   interest: ["avaro"],
   calm: ["corazones"],
-  combo: ["cadena"],
+  combo: ["lexio"],
   harvest: ["lexico"],
   kickoff: ["veloz"],
   scholar: ["lexico"],
   climber: ["veloz"],
   piggyBank: ["avaro"],
-  perfectionist: ["perfeccion"],
+  perfectionist: ["lince"],
   opening: ["veloz"],
-  rhyme: ["cadena"],
-  crescendo: ["cadena"],
+  rhyme: ["lexio"],
+  crescendo: ["lexio"],
   hunter: ["perfeccion", "avaro"],
   anagram: ["cadena"],
-  target: ["perfeccion"],
-  compass: ["perfeccion"],
+  // (LINCE since December 2026: the hint cards)
+  target: ["lince"],
+  compass: ["lince"],
   tide: ["veloz"],
   sacrifice: ["corazones"],
   rightSize: ["lexico"],
   fate: ["retador"],
   masterPlay: ["lexico"],
   wordForge: ["lexico"],
-  mapMaker: ["perfeccion"],
+  mapMaker: ["lince"],
   hawkEye: ["apoyo"],
   lantern: ["apoyo"],
   shield: ["apoyo"],
@@ -576,10 +599,10 @@ export const CARD_FAMILIES: Record<string, Family[]> = {
   blind: ["retador"],
   mirror: ["retador"],
   static: ["retador"],
-  silence: ["retador"],
-  glass: ["cadena"],
+  silence: ["perfeccion"],
+  glass: ["lexio"],
   longTongue: ["lexico"],
-  bet: ["perfeccion"],
+  bet: ["lince"],
   forger: ["retador"],
   hurry: ["veloz"],
   purist: ["avaro"],
@@ -587,20 +610,26 @@ export const CARD_FAMILIES: Record<string, Family[]> = {
   thiefPact: ["retador"],
   whirlPact: ["retador"],
   mortgage: ["avaro"],
-  noLives: ["corazones"],
+  noLives: ["avaro"],
   pricey: ["avaro"],
   fatigue: ["veloz"],
   noTip: ["apoyo"],
   vertigo: ["retador"],
   mask: ["retador"],
   storm: ["retador"],
-  pride: ["perfeccion"],
+  pride: ["lince"],
   cold: ["retador"],
   loan: ["veloz"],
   // The new ones
   ingot: ["avaro"],
   treasurer: ["avaro"],
   patron: ["avaro"],
+  twoForOne: ["lince"],
+  firstLook: ["lince"],
+  surprise: ["lince"],
+  // (Venda: playing blind is a challenge, RETADOR; Peaje is LINCE's pact)
+  blindfold: ["retador"],
+  toll: ["lince"],
   vault: ["avaro"],
   usury: ["avaro"],
   hoard: ["avaro"],
@@ -613,10 +642,10 @@ export const CARD_FAMILIES: Record<string, Family[]> = {
   adrenaline: ["retador"],
   daredevil: ["retador"],
   arena: ["retador"],
-  stoneheart: ["corazones"],
+  stoneheart: ["avaro"],
   transfusion: ["corazones"],
   phoenix: ["corazones"],
-  bloodletting: ["corazones"],
+  bloodletting: ["avaro"],
   lionheart: ["corazones"],
   tightrope: ["mesura"],
   exact: ["mesura"],
@@ -625,7 +654,7 @@ export const CARD_FAMILIES: Record<string, Family[]> = {
   goldMeasure: ["mesura"],
   chainGold: ["cadena"],
   lexicon: ["lexico"],
-  clean: ["corazones"],
+  clean: ["avaro"],
   masterwork: ["perfeccion"],
   // LEXIO (the ladder of MODO LEXIO, always on in BABEL)
   spark: ["lexio"],
@@ -683,14 +712,26 @@ export const NO_CAP = 999;
  *  word that start it again */
 export const CRESCENDO_MAX = 1;
 export const CRESCENDO_GAP_MS = 8000;
-export const EMBLEM_STEP = 0.2;
-export const EMBLEM_STEP_UP = 0.3;
+export const EMBLEM_STEP = 0.15;
+export const EMBLEM_STEP_UP = 0.2;
 export const emblemStep = (upgraded: boolean) => (upgraded ? EMBLEM_STEP_UP : EMBLEM_STEP);
 /** How many cards your biggest family has */
 export const biggestFamily = (owned: { id: string }[]): number => {
   const counts = familyCounts(owned);
-  return Math.max(0, ...PLAY_FAMILIES.map((f) => counts[f]));
+  return Math.max(0, ...emblemFamilies(owned).map((f) => counts[f]));
 };
+/** Emblema's families (December 2026): those you have at least an
+ *  advantage and a pact of (only they count, and it only comes with one) */
+export const emblemFamilies = (owned: { id: string }[]): Family[] =>
+  PLAY_FAMILIES.filter(
+    (f) =>
+      owned.some((o) => CARD_BY_ID[o.id]?.kind === "advantage" && cardFamilies(o.id).includes(f)) &&
+      owned.some((o) => CARD_BY_ID[o.id]?.kind === "pact" && cardFamilies(o.id).includes(f)),
+  );
+/** LINCE (the hint cards) come twice as often in the first choices (after
+ *  floors 1 to 3): a hand to start with, then they compete as the rest */
+export const LINCE_EARLY_FLOOR = 3;
+export const LINCE_EARLY_PULL = 2;
 
 /** How many cards of each family you have (APOYO apart; a card of two
  *  families counts in both) */
@@ -836,6 +877,10 @@ export const PACT_UPGRADE = 0;
 
 /** Cards that cancel each other: one is never offered if you have the other */
 export const CONFLICTS: [string, string][] = [
+  // Venda takes away what these give
+  ["blindfold", "twoForOne"],
+  ["blindfold", "compass"],
+  ["blindfold", "patron"],
   ["lantern", "blind"],
   ["lantern", "storm"],
   ["lantern", "hawkEye"],
@@ -1195,6 +1240,35 @@ export const CARDS: CardDefinition[] = [
     }),
   },
   {
+    // 2×1: the gift letter shows in twice the words (mejorado ×3)
+    id: "twoForOne",
+    kind: "advantage",
+    rarity: "common",
+    upgradable: true,
+    apply: (e, up) => ({ ...e, giftFactor: e.giftFactor * (up ? 3 : 2) }),
+  },
+  {
+    // Primer vistazo: as each floor starts, the list's last word and 2 at
+    // random show their first and last letters (mejorado 4)
+    id: "firstLook",
+    kind: "advantage",
+    rarity: "rare",
+    upgradable: true,
+    apply: (e, up) => ({ ...e, firstLookWords: Math.max(e.firstLookWords, up ? 4 : 2) }),
+  },
+  {
+    // Regalo inesperado: every 8 s (mejorado 6 s) a wrapped letter lands
+    // on a missing word; it has to be tapped to show
+    id: "surprise",
+    kind: "advantage",
+    rarity: "rare",
+    upgradable: true,
+    apply: (e, up) => ({
+      ...e,
+      surpriseEveryMs: Math.min(e.surpriseEveryMs || Infinity, up ? 6000 : 8000),
+    }),
+  },
+  {
     // Crescendo: each word in a row worth 10 % more than the one before (up
     // to +100 %); 8 s without a word start it again (mejorado 15 %)
     id: "crescendo",
@@ -1383,11 +1457,13 @@ export const CARDS: CardDefinition[] = [
     upgradable: true,
     scalable: true,
     // (Escalador inside it since December 2026: the climbing points ×2 too,
-    // mejorada ×3)
+    // mejorada ×3 · Rayo too, since the six families: mejorada, a floor
+    // passed with 20 s or more, all its points ×1,5)
     apply: (e, up, k) => ({
       ...e,
       timeRewardFactor: e.timeRewardFactor + (up ? 2 : 1) * k,
       climbPointsFactor: e.climbPointsFactor + (up ? 2 : 1) * k,
+      ...(up && !e.boltSeconds ? { boltSeconds: 20, boltMultiplier: 1.5 } : {}),
     }),
   },
   {
@@ -1406,7 +1482,12 @@ export const CARDS: CardDefinition[] = [
     kind: "advantage",
     rarity: "rare",
     upgradable: true,
-    apply: (e, up) => ({ ...e, tamerPerChallenge: up ? 0.3 : 0.2 }),
+    // (mejorado, Coleccionista too: a floor passed, +2 coins per challenge)
+    apply: (e, up) => ({
+      ...e,
+      tamerPerChallenge: up ? 0.3 : 0.2,
+      collectorCoins: e.collectorCoins + (up ? 2 : 0),
+    }),
   },
   {
     // Coleccionista: a floor passed, +2 coins per challenge it had (mejorado 3)
@@ -1567,7 +1648,13 @@ export const CARDS: CardDefinition[] = [
     kind: "advantage",
     rarity: "common",
     upgradable: true,
-    apply: (e, up) => ({ ...e, lexioClimbSeconds: e.lexioClimbSeconds + (up ? 5 : 3) }),
+    // (LEXIO dorado inside it since the six families: a coin every 2 words
+    // found in a step, mejorado every word)
+    apply: (e, up) => ({
+      ...e,
+      lexioClimbSeconds: e.lexioClimbSeconds + (up ? 5 : 3),
+      lexioCoinEvery: Math.min(e.lexioCoinEvery || Infinity, up ? 1 : 2),
+    }),
   },
   // Finishers: +×0,15 for each card of the family you have (the
   // multiplier is added in computeEffects; only offered with 2 of them)
@@ -1871,6 +1958,36 @@ export const CARDS: CardDefinition[] = [
       hideWordLengths: true,
       showLongestLength: e.showLongestLength || up,
       silenceFirstColumn: e.silenceFirstColumn || k < 1,
+    }),
+  },
+  {
+    // Peaje: a word that had a letter showing when found (the gift letter,
+    // a hint, a card's) gives half its points (Tijeras: three quarters) ·
+    // mejorado: those words give +1 s
+    id: "toll",
+    kind: "pact",
+    rarity: "rare",
+    multiplier: 1.5,
+    scalable: true,
+    apply: (e, up, k) => ({
+      ...e,
+      tollFactor: e.tollFactor * (k >= 1 ? 0.5 : 0.75),
+      tollSeconds: e.tollSeconds + (up ? 1 : 0),
+    }),
+  },
+  {
+    // Venda: no gift letter and no hints for time (Tijeras: only the gift
+    // letter goes) · mejorada: every word +1 s
+    id: "blindfold",
+    kind: "pact",
+    rarity: "epic",
+    multiplier: 2,
+    scalable: true,
+    apply: (e, up, k) => ({
+      ...e,
+      giftFactor: 0,
+      noIdleHints: e.noIdleHints || k >= 1,
+      secondsPerWord: e.secondsPerWord + (up ? 1 : 0),
     }),
   },
   {
@@ -2417,14 +2534,18 @@ export const drawCard = (
       !clash.has(c.id) &&
       // (a finisher only with 2 cards of its family)
       (!FINISHERS[c.id] || counts[FINISHERS[c.id]] >= FINISHER_NEEDS) &&
-      (c.id !== "emblem" || topFamilies(owned).length > 0) &&
+      (c.id !== "emblem" || emblemFamilies(owned).length > 0) &&
       (!opts.family || cardFamilies(c.id).includes(opts.family)) &&
       (opts.allowInstantNext || (c.instant !== "echo" && c.instant !== "scissors")),
   );
   if (pool.length === 0) return null;
   // (from floor 3, your families pull their cards)
   const pull = opts.floor !== undefined && opts.floor >= FAMILY_PULL_FROM;
-  const weight = (c: CardDefinition) => RARITY_WEIGHT[c.rarity] * (pull ? familyPull(c.id, counts) : 1);
+  const early = opts.floor !== undefined && opts.floor <= LINCE_EARLY_FLOOR;
+  const weight = (c: CardDefinition) =>
+    RARITY_WEIGHT[c.rarity] *
+    (pull ? familyPull(c.id, counts) : 1) *
+    (early && cardFamilies(c.id).includes("lince") ? LINCE_EARLY_PULL : 1);
   const total = pool.reduce((s, c) => s + weight(c), 0);
   let r = rand() * total;
   for (const c of pool) {
@@ -2511,6 +2632,14 @@ export const RETIRED_CARDS = [
   // de bronce → Tesoro enterrado; Prórroga, Sacrificio and Frenesí, gone)
   "scissors", "piggyBank", "usury", "magnet", "lowAim", "climber", "mirror", "phoenix",
   "goldenVowels", "harvest", "longLexio", "chainWindow", "relicClock", "calm", "sacrifice", "frenzy",
+  // six families (Herencia: A toda prisa · Marea: Rayo · Combo: Crescendo ·
+  // Medida justa: Cartógrafo · Tienda cara, Bolsillo, Corazón roto ·
+  // Coleccionista: Domador mejorado · Bruma: the boss's fog)
+  "inheritance", "tide", "combo", "rightSize", "pricey", "pocket", "noLives", "collector", "silence",
+  // (Sangría: lives in AVARO now · Rayo: A toda prisa · LEXIO dorado: Crono LEXIO)
+  "bloodletting", "bolt", "lexioGold",
+  // (Temerario: Contrarreloj by challenges, nearly free on the first floors)
+  "daredevil",
 ];
 for (const c of CARDS) if (RETIRED_CARDS.includes(c.id)) c.eventOnly = true;
 

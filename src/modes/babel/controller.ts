@@ -561,10 +561,12 @@ export const floorCardBonus = (
   const by: Record<string, number> = {};
   const add = (id: string, m: number) => {
     const n = Math.round(points * (m - 1));
-    if (n) by[id] = n;
+    if (n) by[id] = (by[id] ?? 0) + n;
   };
   if (!floor.boss && !floor.bonus) {
-    if (e.boltSeconds && o.timeLeft >= e.boltSeconds) add("bolt", e.boltMultiplier);
+    // (Rayo, or A toda prisa mejorada since the six families: Rayo is the
+    // one with coins; its points join A toda prisa's row)
+    if (e.boltSeconds && o.timeLeft >= e.boltSeconds) add(e.boltCoins > 0 ? "bolt" : "rush", e.boltMultiplier);
     // Justo: climbed with the word that reached the goal (none after it)
     if (e.exactMultiplier > 1 && o.timeLeft > 0 && o.wordsBeyondGoal === 0) {
       add("exact", e.exactMultiplier);

@@ -27,6 +27,8 @@ const TEXT: Record<string, string> = {
   lexio: "X",
   goldenVowels: "A",
   greed: "$",
+  // 2×1: the gift letter in twice the words
+  twoForOne: "2×1",
   mirror: "Я",
   bet: "?",
   chest: "?",
@@ -238,12 +240,13 @@ const SHAPES: Record<string, Shape> = {
   ),
   // Vértigo: falling
   // Vértigo: a dizzy face (crossed eyes, wavy mouth)
+  // (a solid face with its features cut out: they read at small sizes)
   vertigo: (
-    <>
-      <circle {...st(2.8)} cx="12" cy="12" r="8.5" />
-      <path {...st(2.8)} d="M8 9.5l2 2m0-2-2 2M14 9.5l2 2m0-2-2 2" />
-      <path {...st(2.8)} d="M8.5 16c1.2-1 2.3-1 3.5 0s2.3 1 3.5 0" />
-    </>
+    <path
+      {...fill}
+      fillRule="evenodd"
+      d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zM8.40 10.94L7.52 11.83L6.17 10.48L7.06 9.60L6.17 8.72L7.52 7.37L8.40 8.26L9.28 7.37L10.63 8.72L9.74 9.60L10.63 10.48L9.28 11.83zM15.60 10.94L14.72 11.83L13.37 10.48L14.26 9.60L13.37 8.72L14.72 7.37L15.60 8.26L16.48 7.37L17.83 8.72L16.94 9.60L17.83 10.48L16.48 11.83zM7.2 14.9c1.6-1.3 3.2-1.3 4.8 0s3.2 1.3 4.8 0v2.3c-1.6 1.3-3.2 1.3-4.8 0s-3.2-1.3-4.8 0z"
+    />
   ),
   // Apuesta: a die
   gamble: (
@@ -446,10 +449,19 @@ const SHAPES: Record<string, Shape> = {
   ),
   // A clock whose ring is broken at the top
   // Reloj roto: the clock cracked across, no hands
+  // (since December 2026 like Corazón roto: a stopwatch cracked in two, its
+  // halves apart)
+  // Reloj viejo (Reloj roto before): a pocket watch, its bow on top and its
+  // chain ending in its bar (short: the family emblem sits bottom left)
   brokenClock: (
     <>
-      <circle {...st(3)} cx="12" cy="13" r="8.5" />
-      <path {...st(2.8)} d="M12.8 4.6 10.6 9l3.4 2.4-2.6 4.2 2 2.6M9 2h6" />
+      <circle {...st(2.8)} cx="13" cy="14.5" r="7.2" />
+      <circle {...st(2.2)} cx="13" cy="3.6" r="1.8" />
+      <path {...fill} d="M11.6 5.4h2.8v2.3h-2.8z" />
+      <path {...st(2.4)} d="M13 14.5V11M13 14.5l2.6-1.6" />
+      <path {...st(1.8)} d="M13 8.6v.4M18.9 14.5h-.4M13 20.4V20M7.1 14.5h.4" />
+      <path {...st(2)} strokeDasharray="0.1 2.6" d="M11.2 3.4C7.5 3.2 4.6 5 3.8 8.8" />
+      <path {...st(2.4)} d="M2 10.2h3.6" />
     </>
   ),
   thiefPact: (
@@ -544,14 +556,12 @@ TEXT.rightSize = "±";
 // Dominó (the Rima card since December 2026): a tile, its halves joined
 // to the next one's (the rhyme drawing is kept for later as rhymeOld)
 SHAPES.rhyme = (
-  <>
-    <path
-      {...fill}
-      fillRule="evenodd"
-      d="M4 2.5h7a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2zM3.5 11.3h8v1.4h-8zM7.5 5.2a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8zM5.2 15a1.3 1.3 0 1 1 0 2.6 1.3 1.3 0 0 1 0-2.6zM9.8 15a1.3 1.3 0 1 1 0 2.6 1.3 1.3 0 0 1 0-2.6z"
-    />
-    <path {...fill} d="M16.2 7.5l5.6 1.5a1.6 1.6 0 0 1 1.1 2l-2.7 10a1.6 1.6 0 0 1-2 1.1l-3.2-.9 2-7.3-2-.6z" />
-  </>
+  <path
+    {...fill}
+    fillRule="evenodd"
+    transform="rotate(35 12 12)"
+    d="M9.5 1.5h5A2.5 2.5 0 0 1 17 4v16a2.5 2.5 0 0 1-2.5 2.5h-5A2.5 2.5 0 0 1 7 20V4a2.5 2.5 0 0 1 2.5-2.5zM8.6 11.3h6.8v1.4H8.6zM12 5a1.6 1.6 0 1 1 0 3.2A1.6 1.6 0 0 1 12 5zM10 15.2a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8zM14 15.2a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8z"
+  />
 );
 SHAPES.rhymeOld = (
   <>
@@ -660,14 +670,15 @@ SHAPES.wordForge = (
     <path {...fill} d="M8 1.5l.8 1.9 1.9.8-1.9.8L8 6.9l-.8-1.9-1.9-.8 1.9-.8zM15.5 3l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" />
   </>
 );
-// Emblema: a pennant on its pole with a star (the banner of your family)
+// Estandarte (Emblema's id): a pennant on its pole with a star (the banner
+// of your family)
 SHAPES.emblem = (
   <>
-    <path {...st(3)} d="M5 2.5v19" />
+    <path {...st(3)} d="M4 2v20" />
     <path
       {...fill}
       fillRule="evenodd"
-      d="M6.5 3.5h13.5l-3.6 4.75L20 13H6.5zM11.5 5.4l.95 1.95 2.1.3-1.52 1.48.36 2.1-1.89-1-1.89 1 .36-2.1-1.52-1.48 2.1-.3z"
+      d="M5.5 2.5H22l-4.3 6.5L22 15.5H5.5zM12.20 5.30L13.11 7.75L15.72 7.86L13.67 9.48L14.37 11.99L12.20 10.55L10.03 11.99L10.73 9.48L8.68 7.86L11.29 7.75z"
     />
   </>
 );
@@ -675,8 +686,43 @@ SHAPES.emblem = (
 SHAPES.relicBuried = (
   <>
     <path {...st(3.2)} d="M8 2.5l7 7M15 2.5l-7 7" />
-    <path {...fill} d="M1.5 21.5c1.2-5 5.4-8 10.5-8s9.3 3 10.5 8z" />
-    <circle fill="var(--glyph-cut, #fff6e5)" cx="15.5" cy="18" r="2" />
+    <path {...fill} fillRule="evenodd" d="M1.5 21.5c1.2-5 5.4-8 10.5-8s9.3 3 10.5 8zM15.5 15.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zm0 1.4a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2z" />
+  </>
+);
+// Primer vistazo: an eye with its two marks (the first and last letter)
+SHAPES.firstLook = (
+  <>
+    <path
+      {...fill}
+      fillRule="evenodd"
+      d="M12 7c4 0 6.8 2.6 8.2 5-1.4 2.4-4.2 5-8.2 5s-6.8-2.6-8.2-5C5.2 9.6 8 7 12 7zm0 2.3a2.7 2.7 0 1 0 0 5.4 2.7 2.7 0 0 0 0-5.4z"
+    />
+    <path {...st(2.8)} d="M2 3.5v3.5M22 3.5v3.5M2 17v3.5M22 17v3.5" />
+  </>
+);
+// Regalo inesperado: a wrapped present, its ribbon and bow
+SHAPES.surprise = (
+  <>
+    <path {...fill} fillRule="evenodd" d="M2.5 8h19v4.2h-19zM4 13.2h16v7.3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM10.8 8v13.5h2.4V8z" />
+    <path {...fill} d="M12 7.5C10.2 3.8 6 3 6 5.5s3.6 2 6 2zm0 0c1.8-3.7 6-4.5 6-2s-3.6 2-6 2z" />
+  </>
+);
+// Venda: a blindfolded face (alone, the band read as a bandana)
+SHAPES.blindfold = (
+  <>
+    <circle {...st(2.8)} cx="11" cy="12.5" r="8.5" />
+    <path {...fill} d="M1.5 8.5h19v5h-19z" />
+    <path {...fill} d="M20 9.5 23.5 6l-.5 5zM20 12.5l3.5 1.5-1.5 4z" />
+    <path {...st(2.4)} d="M8.5 17.2h5" />
+  </>
+);
+// Bien envuelto (Peaje's id): a present inside another, layer on layer
+SHAPES.toll = (
+  <>
+    <rect {...st(2.4)} x="2" y="5.5" width="20" height="17" rx="3" />
+    <path {...fill} fillRule="evenodd" d="M6 10h12v3H6zM7 13.8h10V19H7zM10.9 10v9h2.2v-9z" />
+    <path {...fill} d="M12 9.6c-1.3-2.6-4.3-3.2-4.3-1.4S10.3 9.6 12 9.6zm0 0c1.3-2.6 4.3-3.2 4.3-1.4S13.7 9.6 12 9.6z" />
+    <path {...st(2.4)} d="M12 5.5V1.8M9.5 2.6 12 4.4l2.5-1.8" />
   </>
 );
 // Cartógrafo: a folded map
@@ -759,11 +805,9 @@ SHAPES.patron = (
     <path
       {...fill}
       fillRule="evenodd"
-      d="M3.5 8.5h17a1.5 1.5 0 0 1 1.5 1.5v9.5a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 19.5V10a1.5 1.5 0 0 1 1.5-1.5zM4.6 11l7.4 5 7.4-5"
+      d="M3.5 8.5h17a1.5 1.5 0 0 1 1.5 1.5v9.5a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 19.5V10a1.5 1.5 0 0 1 1.5-1.5zM4.6 10.2 12 15.2l7.4-5v2.2L12 17.4l-7.4-5z"
     />
-    <path fill="none" stroke="var(--glyph-cut, #fff6e5)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" d="M4.6 11l7.4 5 7.4-5" />
-    <circle {...fill} cx="16.5" cy="5" r="3.6" />
-    <path fill="none" stroke="var(--glyph-cut, #fff6e5)" strokeWidth="1.6" strokeLinecap="round" d="M16.5 3.3v3.4" />
+    <path {...fill} fillRule="evenodd" d="M16.5 1.4a3.6 3.6 0 1 1 0 7.2 3.6 3.6 0 0 1 0-7.2zM15.7 3.3v3.4h1.6V3.3z" />
   </>
 );
 // Caja fuerte: a safe, its dial and handle, on its feet
@@ -834,12 +878,14 @@ SHAPES.comet = (
     <path {...st(3)} d="M12.6 11.4 3.5 20.5M11.2 6.4 5.5 12.1M17.6 12.4l-5.4 5.4" />
   </>
 );
-// Domador: the lion tamer's chair
+// Domador: the lion tamer's whip (the chair didn't read)
 SHAPES.tamer = (
-  <path
-    {...st(3)}
-    d="M6.5 2.5V13M6.5 6.5h5M6.5 13H18M8.2 13 6 21.5M16.3 13l2.2 8.5M7.4 17.5h9.8"
-  />
+  // (handle at the bottom right: the family emblem sits bottom left)
+  <g transform="matrix(-1 0 0 1 24 0)">
+    <path {...st(4)} d="M3.5 21 8 16.5" />
+    <path {...st(2.4)} d="M8 16.5C12 12.5 20.5 13.5 20 7.5 19.6 3 13.5 3 13.8 7c.2 2.2 2.8 2.6 4 1.2" />
+    <path {...st(2)} d="M20.5 2.2v1.6M22.6 4.4h-1.6M2.8 9.5l1.4.8M5.5 6.5l.6 1.5" />
+  </g>
 );
 // Coleccionista: a jar, coins inside
 SHAPES.collector = (
@@ -1160,6 +1206,7 @@ export type BabelFamily =
   | "lexico"
   | "perfeccion"
   | "lexio"
+  | "lince"
   | "apoyo";
 
 export const FAMILY_SHAPES: Record<BabelFamily, React.ReactNode> = {
@@ -1207,6 +1254,14 @@ export const FAMILY_SHAPES: Record<BabelFamily, React.ReactNode> = {
   ),
   // LEXIO's X
   lexio: <path {...st(4.2)} d="M5.5 5.5l13 13M18.5 5.5l-13 13" />,
+  // LINCE (the hint cards): a sharp eye, its pupil cut out
+  lince: (
+    <path
+      {...fill}
+      fillRule="evenodd"
+      d="M12 4.5c5.2 0 8.8 3.6 10.5 7.5-1.7 3.9-5.3 7.5-10.5 7.5S3.2 15.9 1.5 12C3.2 8.1 6.8 4.5 12 4.5zm0 3.2a4.3 4.3 0 1 0 0 8.6 4.3 4.3 0 0 0 0-8.6zm0 2.3a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"
+    />
+  ),
   // A shield
   apoyo: <path {...fill} d="M12 1.5 3.5 5v6.5c0 5.5 3.6 9.1 8.5 11 4.9-1.9 8.5-5.5 8.5-11V5z" />,
 };

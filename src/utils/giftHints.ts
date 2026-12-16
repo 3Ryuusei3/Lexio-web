@@ -8,8 +8,17 @@ export interface GiftHint {
   index: number;
 }
 
-/** How many words show the gift letter */
+/** How many words show the gift letter (before December 2026, always) */
 export const GIFT_WORDS = 6;
+/** By board since December 2026: 5 words on a 12-word board (the
+ *  smallest) up to 15 on a 24-word one (the biggest), in proportion */
+export const GIFT_MIN = 5;
+export const GIFT_MAX = 15;
+export const giftCount = (boardWords: number) =>
+  Math.max(
+    GIFT_MIN,
+    Math.min(GIFT_MAX, Math.round(GIFT_MIN + ((boardWords - 12) * (GIFT_MAX - GIFT_MIN)) / 12)),
+  );
 
 // Small seeded generator: the same board gives the same gift on every device
 // (rooms, the daily challenge)
@@ -49,16 +58,24 @@ export function giftHints(
   const order = letters
     .map((l) => ({ l, n: sorted.filter((w) => w.toLowerCase().includes(l)).length, r: rand() }))
     .sort((a, b) => b.n - a.n || a.r - b.r);
-  const letter = order[0].l;
-  const pool = sorted
-    .filter((w) => w.toLowerCase().includes(letter))
-    .map((w) => ({ w, r: rand() }))
-    .sort((a, b) => a.r - b.r)
-    .slice(0, count);
-  return pool.map(({ w }) => {
-    const places = [...w.toLowerCase()].flatMap((c, i) => (c === letter ? [i] : []));
-    return { word: w, index: places[Math.floor(rand() * places.length)] };
-  });
+  // The letter in the most words first; if it isn't in enough of them, the
+  // next one fills the rest (other words: one gift letter a word)
+  const out: GiftHint[] = [];
+  const used = new Set<string>();
+  for (const { l: letter } of order) {
+    if (out.length >= count) break;
+    const pool = sorted
+      .filter((w) => !used.has(w) && w.toLowerCase().includes(letter))
+      .map((w) => ({ w, r: rand() }))
+      .sort((a, b) => a.r - b.r)
+      .slice(0, count - out.length);
+    for (const { w } of pool) {
+      const places = [...w.toLowerCase()].flatMap((c, i) => (c === letter ? [i] : []));
+      out.push({ word: w, index: places[Math.floor(rand() * places.length)] });
+      used.add(w);
+    }
+  }
+  return out;
 }
 
 /**
@@ -76,6 +93,8 @@ export function useGiftHints(
   /** The round has the hidden-letter challenge: every board marks a tile
    *  as hidden, but it is only a secret when the challenge is on */
   hiddenOn = true,
+  /** BABEL: 2×1 doubles the words (×2, ×3), Venda takes the gift away (0) */
+  factor = 1,
 ): GiftHint[] {
   const list = (tiles ?? []).map((t) => (hiddenOn || !t.isHidden ? t : { ...t, isHidden: false }));
   // (the letters only: not which of them is secret right now)
@@ -85,9 +104,14 @@ export function useGiftHints(
     .join("");
   const wordKey = words.map((w) => w.word).join(",");
   const gift = useMemo(
-    () => giftHints(list, words.map((w) => w.word)),
+    () =>
+      giftHints(
+        list,
+        words.map((w) => w.word),
+        Math.min(words.length, Math.round(giftCount(words.length) * factor)),
+      ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [tileKey, wordKey, hiddenOn],
+    [tileKey, wordKey, hiddenOn, factor],
   );
   // A gift letter that is hidden or fake right now isn't shown while it is
   // (the dark letter moves along the round: its hints stay)

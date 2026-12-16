@@ -1,4 +1,8 @@
 import { useEffect, useState, useRef, useCallback, useMemo } from "react";
+import { seeded } from "../utils/giftHints";
+
+/** Regalo inesperado: the share of letters wrapped twice (two taps) */
+const SURPRISE_DOUBLE_SHARE = 1 / 3;
 import ScreenSign from "../atoms/ScreenSign";
 import { useTranslation } from "react-i18next";
 
@@ -27,7 +31,7 @@ import { resetClimbConfirm, tryClimb } from "../modes/babel/climbConfirm";
 import { THRESHOLD_LEN, activeMechanics } from "../modes/arcade";
 import { eraOf, isInfiniteEra, isThreshold, levelInEra } from "../modes/arcade/eras";
 import { ON_TIME_PCT } from "../modes/arcade/scoring";
-import { LEXIO_BANNER_MS, allowedHints } from "../modes/arcade/lexio";
+import { LEXIO_BANNER_MS, allowedHints, pickHint, type Hint } from "../modes/arcade/lexio";
 import { failFate } from "../modes/arcade/run";
 import useArcadeStore from "../store/useArcadeStore";
 import useLightning from "../hooks/useLightning";
@@ -474,7 +478,8 @@ export default function GameScreen() {
   const babelPatronHints = useBabelStore((st) => (isBabel ? st.patronHints : 0));
   const idleHints = useIdleHints({
     // (not while the whole list is in the fog: they couldn't be seen)
-    enabled: isBabel && !babel.hideWordLengths,
+    // (Venda: none)
+    enabled: isBabel && !babel.hideWordLengths && !babelFx.noIdleHints,
     over: doneAt !== null || percentage === 0 || !!babel.ending,
     possibleWords,
     correctWords,
@@ -519,8 +524,67 @@ export default function GameScreen() {
         .slice(0, 2)
         .map(({ word: w, index }) => ({ word: w, index })),
     );
-    return [...firstOpen, ...pushedHints];
-  }, [isBabel, babelFx.hunterSeconds, possibleWords, words, targetWords, arcadeSecretLetters, pushedNow]);
+    // Primer vistazo: the list's last word and some at random (seeded by
+    // the board: every screen the same) show their first and last letters
+    const firstLook: { word: string; index: number }[] = [];
+    if (babelFx.firstLookWords > 0 && possibleWords.length > 0) {
+      const sorted = [...possibleWords].sort((a, b) => a.length - b.length || a.localeCompare(b));
+      const last = sorted[sorted.length - 1];
+      const rand = seeded(`look:${sorted.join(",")}`);
+      const others = sorted
+        .slice(0, -1)
+        .map((w) => ({ w, r: rand() }))
+        .sort((a, b) => a.r - b.r)
+        .slice(0, babelFx.firstLookWords)
+        .map(({ w }) => w);
+      for (const word of [last, ...others])
+        for (const index of [0, word.length - 1])
+          if (!secret.has(word[index])) firstLook.push({ word, index });
+    }
+    return [...firstOpen, ...pushedHints, ...firstLook];
+  }, [isBabel, babelFx.hunterSeconds, babelFx.firstLookWords, possibleWords, words, targetWords, arcadeSecretLetters, pushedNow]);
+  // Regalo inesperado: every so often a wrapped letter lands on a missing
+  // word; a tap opens it (then it is one more hint). On this screen only
+  // (one in three comes wrapped twice: two taps)
+  const [surprise, setSurprise] = useState<{ wrapped: (Hint & { left: number })[]; opened: Hint[] }>({
+    wrapped: [],
+    opened: [],
+  });
+  const surpriseBoard = possibleWords.join(",");
+  useEffect(() => setSurprise({ wrapped: [], opened: [] }), [surpriseBoard]);
+  const surpriseOn =
+    isBabel && babelFx.surpriseEveryMs > 0 && doneAt === null && percentage > 0 && !babel.ending;
+  const surpriseMissingRef = useRef<string[]>([]);
+  surpriseMissingRef.current = possibleWords.filter((w) => !correctWords.includes(w));
+  useEffect(() => {
+    if (!surpriseOn) return;
+    const id = window.setInterval(() => {
+      setSurprise((prev) => {
+        const h = pickHint(
+          surpriseMissingRef.current,
+          [...prev.wrapped, ...prev.opened],
+          Math.random,
+          new Set(arcadeSecretLetters.toLowerCase()),
+        );
+        return h
+          ? { ...prev, wrapped: [...prev.wrapped, { ...h, left: Math.random() < SURPRISE_DOUBLE_SHARE ? 2 : 1 }] }
+          : prev;
+      });
+    }, babelFx.surpriseEveryMs);
+    return () => window.clearInterval(id);
+  }, [surpriseOn, babelFx.surpriseEveryMs, arcadeSecretLetters]);
+  const unwrap = useCallback((word: string, index: number) => {
+    setSurprise((prev) => {
+      const h = prev.wrapped.find((x) => x.word === word && x.index === index);
+      if (!h) return prev;
+      if (h.left > 1)
+        return { ...prev, wrapped: prev.wrapped.map((x) => (x === h ? { ...x, left: x.left - 1 } : x)) };
+      return {
+        wrapped: prev.wrapped.filter((x) => x !== h),
+        opened: [...prev.opened, { word: h.word, index: h.index }],
+      };
+    });
+  }, []);
   // LEXIO (always on in BABEL): the letters its steps showed (never a
   // secret one)
   const babelLexio = useBabelStore((st) => (isBabel ? st.lexio : null));
@@ -533,7 +597,16 @@ export default function GameScreen() {
       cardHints.length || lexioHints.length ? [...cardHints, ...lexioHints, ...idleHints] : idleHints,
     [cardHints, lexioHints, idleHints],
   );
-  const babelView = useMemo(() => ({ ...babel, hints: babelHints }), [babel, babelHints]);
+  const babelView = useMemo(
+    () => ({
+      ...babel,
+      hints: babelHints,
+      wrapped: surprise.wrapped,
+      openedGifts: surprise.opened,
+      onUnwrap: unwrap,
+    }),
+    [babel, babelHints, surprise.wrapped, surprise.opened, unwrap],
+  );
   const arcadeRound = useArcadeRound({
     enabled: isArcade && !isPlayer,
     players: playingCount,

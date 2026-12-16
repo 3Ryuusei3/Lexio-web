@@ -11,6 +11,8 @@ import {
   drawChoice,
   canUpgrade,
   cardFamilies,
+  emblemFamilies,
+  PLAY_FAMILIES,
   FINISHERS,
   CARD_FAMILIES,
   familyCounts,
@@ -451,7 +453,8 @@ describe("cards of the second batch", () => {
     );
     expect(strategies).not.toContain("extraLetter");
     expect(strategies).not.toContain("stolen");
-    expect(strategies).toContain("rightSize");
+    // (Medida justa: retired since the six families)
+    expect(strategies).not.toContain("rightSize");
   });
 
   it("strategy cards: their choice changes the next floor", () => {
@@ -620,24 +623,76 @@ describe("new cards", () => {
     }
   });
 
-  it("Emblema (the one finisher now) only comes with 2 cards of a family", () => {
+  it("Emblema only comes with an advantage and a pact of the same family", () => {
     for (let i = 0; i < 200; i++) {
       const c = drawChoice([], Math.random, { floor: 5, rareOnly: true });
       expect(c).not.toContain("emblem");
       expect(c).not.toContain("hoard");
     }
-    const owned = [
+    // (two advantages are not enough any more)
+    const twoAdv = [
       { id: "pocket", upgraded: false },
       { id: "interest", upgraded: false },
     ];
+    for (let i = 0; i < 300; i++) expect(drawChoice(twoAdv, Math.random, { floor: 5 })).not.toContain("emblem");
+    expect(emblemFamilies(twoAdv)).toEqual([]);
+    const owned = [
+      { id: "pocket", upgraded: false },
+      { id: "greed", upgraded: false },
+    ];
+    expect(emblemFamilies(owned)).toEqual(["avaro"]);
     let seen = false;
     for (let i = 0; i < 400 && !seen; i++) {
       seen = drawChoice(owned, Math.random, { floor: 5 }).includes("emblem");
     }
     expect(seen).toBe(true);
-    // +×0,2 for each card of the biggest family (mejorado 0,25)
-    expect(computeEffects([...owned, { id: "emblem", upgraded: false }]).scoreMultiplier).toBeCloseTo(1.4);
-    expect(computeEffects([...owned, { id: "emblem", upgraded: true }]).scoreMultiplier).toBeCloseTo(1.6);
+    // +×0,15 for each card of that family (mejorado 0,2)
+    const base = computeEffects(owned).scoreMultiplier;
+    expect(computeEffects([...owned, { id: "emblem", upgraded: false }]).scoreMultiplier).toBeCloseTo(base + 0.3);
+    expect(computeEffects([...owned, { id: "emblem", upgraded: true }]).scoreMultiplier).toBeCloseTo(base + 0.4);
+  });
+
+  it("LINCE: 2×1, Primer vistazo, Regalo inesperado and Peaje (Venda in RETADOR); twice as likely in floors 1 to 3", () => {
+    const fxOf = (id: string, up = false) => computeEffects([{ id, upgraded: up }]);
+    expect([fxOf("twoForOne").giftFactor, fxOf("twoForOne", true).giftFactor]).toEqual([2, 3]);
+    expect([fxOf("firstLook").firstLookWords, fxOf("firstLook", true).firstLookWords]).toEqual([2, 4]);
+    expect([fxOf("surprise").surpriseEveryMs, fxOf("surprise", true).surpriseEveryMs]).toEqual([8000, 6000]);
+    const venda = fxOf("blindfold");
+    expect([venda.giftFactor, venda.noIdleHints, venda.scoreMultiplier]).toEqual([0, true, 2]);
+    for (const id of ["target", "compass", "twoForOne", "firstLook", "surprise", "toll", "perfectionist", "bet", "pride", "mapMaker"])
+      expect(cardFamilies(id)).toEqual(["lince"]);
+    expect(cardFamilies("blindfold")).toEqual(["retador"]);
+    // Peaje: ×1,5, words with a letter showing give half (Tijeras ¾)
+    const peaje = fxOf("toll");
+    expect([peaje.scoreMultiplier, peaje.tollFactor, peaje.tollSeconds]).toEqual([1.5, 0.5, 0]);
+    expect(fxOf("toll", true).tollSeconds).toBe(1);
+    // six families: Reloj de arena to APOYO, Destino to RETADOR, Racha to
+    // VELOZ, Soborno and the hearts to AVARO; nine cards retired
+    expect(["hourglass", "fate", "streak", "patron", "secondLife", "glass"].map((id) => cardFamilies(id)[0])).toEqual(
+      ["apoyo", "retador", "veloz", "avaro", "avaro", "lexio"],
+    );
+    expect(PLAY_FAMILIES).toEqual(["avaro", "veloz", "retador", "lexico", "lexio", "lince"]);
+    for (let i = 0; i < 300; i++)
+      for (const id of drawChoice([], Math.random, { floor: 4 }))
+        expect(["inheritance", "tide", "combo", "rightSize", "pricey", "pocket", "noLives", "collector", "silence"]).not.toContain(id);
+    expect(computeEffects([{ id: "tamer", upgraded: true }]).collectorCoins).toBe(2);
+    // Rayo inside A toda prisa mejorada, LEXIO dorado inside Crono LEXIO
+    const rushUp = computeEffects([{ id: "rush", upgraded: true }]);
+    expect([rushUp.boltSeconds, rushUp.boltMultiplier, rushUp.boltCoins]).toEqual([20, 1.5, 0]);
+    expect(computeEffects([{ id: "rush", upgraded: false }]).boltSeconds).toBe(0);
+    const clock = computeEffects([{ id: "lexioClock", upgraded: false }]);
+    expect([clock.lexioClimbSeconds, clock.lexioCoinEvery]).toEqual([3, 2]);
+    expect(RETIRED_CARDS).toEqual(expect.arrayContaining(["bloodletting", "bolt", "lexioGold", "daredevil"]));
+    // Venda can't come with what it takes away
+    for (let i = 0; i < 200; i++)
+      expect(drawChoice([{ id: "blindfold", upgraded: false }], Math.random, { floor: 4 })).not.toContain("twoForOne");
+    const lince = (floor: number) => {
+      let n = 0;
+      for (let i = 0; i < 3000; i++)
+        n += drawChoice([], Math.random, { floor }).filter((id) => cardFamilies(id).includes("lince")).length;
+      return n;
+    };
+    expect(lince(1)).toBeGreaterThan(lince(5) * 1.4);
   });
 
   it("second round of joins: each kept card does both jobs", () => {
@@ -662,7 +717,7 @@ describe("new cards", () => {
     expect(dominoes("casa", "mesa")).toBe(false);
     expect(computeEffects([{ id: "crescendo", upgraded: false }]).crescendoStep).toBe(0.1);
     expect(computeEffects([{ id: "crescendo", upgraded: true }]).crescendoStep).toBe(0.15);
-    expect(cardFamilies("crescendo")).toEqual(["cadena"]);
+    expect(cardFamilies("crescendo")).toEqual(["lexio"]);
     expect(CARD_BY_ID.crescendo.rarity).toBe("epic");
   });
 
