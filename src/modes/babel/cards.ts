@@ -10,8 +10,6 @@ import type { MechanicKey } from "../types";
 
 /** strategy (ESTRATEGIA): neither help nor punishment, a different floor
  *  (Letra extra, Letra robada); no multiplier, never improved */
-/** Hipoteca: the floors it is paid on (10 coins each), then it's over */
-export const MORTGAGE_FLOORS = 4;
 /** Apuesta: won with this share of the floor's words found */
 export const BET_WORDS_SHARE = 0.85;
 /** Apuesta lost: the floor ÷1,5 (Tijeras: ÷1,25), as the share taken away */
@@ -96,11 +94,6 @@ export interface BabelEffects {
   shuffleEveryMs: number;
   /** Coins lost when each floor starts (old elite bonus: negative) */
   coinsPerFloor: number;
-  /** Hipoteca: coins paid when each of the MORTGAGE_FLOORS floors after
-   *  it was picked starts (then the debt is paid)… */
-  mortgageCoins: number;
-  /** …the floor it was picked after */
-  mortgageSince: number;
   /** Prisa: every this-many ms without a word… */
   hurryIdleMs: number;
   /** …these seconds go */
@@ -170,8 +163,6 @@ export interface BabelEffects {
   recoverCoins: number;
   /** Seconds each time the letters shuffle by themselves (Remolino mejorado) */
   shuffleSeconds: number;
-  /** Points per coin paid when a floor starts (Hipoteca mejorada) */
-  mortgagePoints: number;
   /** Points per extra life had or bought (Corazón roto mejorado) */
   livesToPoints: number;
   /** The first reroll of each shop is free (Tienda cara mejorada) */
@@ -276,6 +267,8 @@ export interface BabelEffects {
   boltSeconds: number;
   /** …× this */
   boltMultiplier: number;
+  /** …the card that gives it (Rayo, or A toda prisa mejorada): its row */
+  boltCard: string;
   /** A toda prisa: the seconds left's points × this */
   timeRewardFactor: number;
   /** Domador: words × (1 + this × the floor's challenges) */
@@ -382,8 +375,6 @@ export const BASE_EFFECTS: BabelEffects = {
   thiefEveryMs: 0,
   shuffleEveryMs: 0,
   coinsPerFloor: 0,
-  mortgageCoins: 0,
-  mortgageSince: 0,
   hurryIdleMs: 0,
   hurrySeconds: 0,
   noLives: false,
@@ -419,7 +410,6 @@ export const BASE_EFFECTS: BabelEffects = {
   recoverSeconds: 0,
   recoverCoins: 0,
   shuffleSeconds: 0,
-  mortgagePoints: 0,
   livesToPoints: 0,
   freeReroll: false,
   fatigueSparesBig: false,
@@ -471,6 +461,7 @@ export const BASE_EFFECTS: BabelEffects = {
   minCoinsKept: 0,
   boltSeconds: 0,
   boltMultiplier: 1,
+  boltCard: "",
   timeRewardFactor: 1,
   tamerPerChallenge: 0,
   collectorCoins: 0,
@@ -669,6 +660,37 @@ export const CARD_FAMILIES: Record<string, Family[]> = {
   lexioCrown: ["lexio"],
 };
 export const cardFamilies = (id: string): Family[] => CARD_FAMILIES[id] ?? [];
+/** Cards that need their families (the old finishers, Estandarte): they
+ *  only come in a choice, never from the chest nor the Trato del diablo */
+export const needsFamily = (id: string) => !!FINISHERS[id] || id === "emblem";
+
+/** Rewards that merged cards now share, named after the card you own: the
+ *  retired one first (old runs that still have it), then the one that gives
+ *  it now (also the name when none is owned) */
+export const MERGED_SOURCES = {
+  /** Prisa mejorada, Rayo and old Atajo's coins */
+  fastCoins: ["shortcut", "bolt", "hurry"],
+  /** Domador mejorado (old Coleccionista) */
+  challengeCoins: ["collector", "tamer"],
+  /** LEXIO dorado's coins, now Reloj LEXIO's */
+  lexioCoins: ["lexioGold", "lexioClock"],
+  /** Imán's seconds a word, now Reloj de arena's */
+  wordSeconds: ["magnet", "hourglass"],
+  /** Anagramista, now Rima / Dominó */
+  anagram: ["anagram", "rhyme"],
+  /** Cazador, now Diana */
+  hunter: ["hunter", "target"],
+  /** Arranque, now Estreno */
+  kickoff: ["kickoff", "opening"],
+  /** Fénix, now inside Segunda vida mejorada */
+  phoenix: ["phoenix", "secondLife"],
+  /** Cosecha's coins, now Larguísimas' */
+  harvest: ["harvest", "longWords"],
+} as const;
+export const sourceCard = (owned: { id: string }[], source: keyof typeof MERGED_SOURCES): string => {
+  const ids: readonly string[] = MERGED_SOURCES[source];
+  return ids.find((id) => owned.some((o) => o.id === id)) ?? ids[ids.length - 1];
+};
 
 /** Finishers: +× this for each card of their family you have (mejorados:
  *  FINISHER_UP); MESURA has fewer cards, so a bit more */
@@ -1357,13 +1379,11 @@ export const CARDS: CardDefinition[] = [
     rarity: "rare",
     upgradable: true,
     // Brújula: the hint letter comes after 5 s without a word (mejorada
-    // 4 s), up to 5 a floor
+    // 4 s), with no cap a floor
     apply: (e, up) => ({
       ...e,
       idleHintMs: Math.min(e.idleHintMs || Infinity, up ? 4000 : 5000),
-      // (no cap a floor since December 2026)
       idleHintMax: NO_CAP,
-
     }),
   },
   {
@@ -1445,6 +1465,7 @@ export const CARDS: CardDefinition[] = [
     apply: (e, up) => ({
       ...e,
       boltSeconds: up ? 15 : 20,
+      boltCard: "bolt",
       boltMultiplier: up ? 1.75 : 1.5,
       boltCoins: e.boltCoins + (up ? 5 : 3),
     }),
@@ -1463,7 +1484,7 @@ export const CARDS: CardDefinition[] = [
       ...e,
       timeRewardFactor: e.timeRewardFactor + (up ? 2 : 1) * k,
       climbPointsFactor: e.climbPointsFactor + (up ? 2 : 1) * k,
-      ...(up && !e.boltSeconds ? { boltSeconds: 20, boltMultiplier: 1.5 } : {}),
+      ...(up && !e.boltSeconds ? { boltSeconds: 20, boltMultiplier: 1.5, boltCard: "rush" } : {}),
     }),
   },
   {
@@ -2478,7 +2499,6 @@ const foldCards = (owned: OwnedCard[]): BabelEffects =>
     // (k: Eco / Tijeras' power, or how many of a relic)
     const next = card.apply(e, o.upgraded, o.power ?? o.count ?? 1, o.pick);
     if (o.id === "fatigue" && !e.fatigueSince) next.fatigueSince = o.since ?? 0;
-    if (o.id === "mortgage" && !e.mortgageSince) next.mortgageSince = o.since ?? 0;
     // Pacts add up (×1,3 and ×1,4 → ×1,7), they don't multiply each other
     return card.kind === "pact"
       ? {

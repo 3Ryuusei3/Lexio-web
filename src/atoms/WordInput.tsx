@@ -22,6 +22,13 @@ interface WordInputProps {
   volume?: number;
   /** Instead of "introduce la palabra" */
   placeholder?: string;
+  /** Off (nothing to type); by default when the clock is at 0 */
+  disabled?: boolean;
+  /** By default "mx-auto mt-auto" */
+  className?: string;
+  /** Shake and sounds on Enter (off on a room's phones: they are silent
+   *  and show their own feedback) */
+  feedback?: boolean;
 }
 
 const WordInput = forwardRef<WordInputHandle, WordInputProps>(
@@ -34,6 +41,9 @@ const WordInput = forwardRef<WordInputHandle, WordInputProps>(
       correctWords,
       percentage,
       placeholder,
+      disabled = percentage === 0,
+      className = "mx-auto mt-auto",
+      feedback = true,
     },
     ref,
   ) {
@@ -55,23 +65,23 @@ const WordInput = forwardRef<WordInputHandle, WordInputProps>(
 
     // Desktop: keep the input focused while the round runs
     useEffect(() => {
-      if (percentage > 0 && !isMobile) {
+      if (!disabled && !isMobile) {
         inputRef.current?.focus();
       }
-    }, [percentage, isMobile]);
+    }, [percentage, disabled, isMobile]);
 
-    useAutoKeyboardFocus(inputRef, isMobile, percentage !== 0);
+    useAutoKeyboardFocus(inputRef, isMobile, !disabled);
 
     return (
       <input
         type="text"
         data-fx-source
-        className={`mx-auto mt-auto ${animateError ? "animate-error" : ""} ${animateSuccess ? "animate-success" : ""} ${animateRepeated ? "animate-repeated" : ""}`}
+        className={`${className} ${animateError ? "animate-error" : ""} ${animateSuccess ? "animate-success" : ""} ${animateRepeated ? "animate-repeated" : ""}`}
         placeholder={placeholder ?? t("game.inputWord")}
         value={inputWord}
         onChange={handleChange}
-        onKeyDown={handleKeyDownWithShake}
-        disabled={percentage === 0}
+        onKeyDown={feedback ? handleKeyDownWithShake : handleKeyDown}
+        disabled={disabled}
         ref={inputRef}
         autoFocus={!isMobile}
         // Mobile: re-focusing after the keyboard was closed must not shift

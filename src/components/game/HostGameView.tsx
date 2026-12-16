@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import ScreenSign from "../../atoms/ScreenSign";
 import { useTranslation } from "react-i18next";
-import { useGiftHints } from "../../utils/giftHints";
+import type { GiftHint } from "../../utils/giftHints";
 import useBabelListHints from "../../modes/babel/useBabelListHints";
 
 import GameHud from "../../atoms/GameHud";
@@ -36,6 +36,8 @@ import type { ArcadeHudInfo } from "../../atoms/GameHud";
 import type { ArcadeRoundState } from "../../hooks/useArcadeRound";
 
 interface HostGameViewProps {
+  /** The gift letter and the mode's hints on this board (GameScreen) */
+  hints: GiftHint[];
   /** The round is ending with its sign: the clock stays where it was */
   clockStopped?: boolean;
   words: Word[];
@@ -229,16 +231,9 @@ export default function HostGameView({
   lightning,
   arcade,
   arcadeRound,
+  hints,
 }: HostGameViewProps) {
   const { t } = useTranslation();
-  // Every round: one board letter already placed in four words
-  const hints = useGiftHints(
-    shuffledWordObject,
-    words,
-    arcadeRound?.hints ?? babel?.hints,
-    gameMechanics.hidden,
-    babel?.giftFactor ?? 1,
-  );
   const { listHints, wrapped } = useBabelListHints(babel, hints);
   const wordInputRef = useRef<WordInputHandle>(null);
   const isMobile = useMobileUserAgent();
@@ -259,9 +254,10 @@ export default function HostGameView({
       handleKeyDown={handleKeyDown}
       possibleWords={possibleWords}
       correctWords={correctWords}
+      percentage={percentage}
       // (BABEL, Prórroga: the clock at 0 isn't the end; the input stays on,
       // or a phone's keyboard would close)
-      percentage={babel?.status.calmReady ? Math.max(percentage, 0.01) : percentage}
+      disabled={percentage === 0 && !babel?.status.calmReady}
       volume={volume}
       placeholder={
         babel?.canClimb

@@ -35,13 +35,14 @@ import {
   conflictsWith,
   drawCard,
   drawChoice,
-  FINISHERS,
+  needsFamily,
   isInstant,
   RELIC_CHOICE,
   RELIC_GOLD,
   RELIC_IDS,
   unspent,
   type OwnedCard,
+  sourceCard,
 } from "./cards";
 import { randomBossId, type BossId } from "./bosses";
 import type { MechanicKey } from "../types";
@@ -56,7 +57,6 @@ import {
   BOSS_FLOOR,
   canHaveLongWords,
   ELITE_FLOORS,
-  mortgageDue,
   ELITE_POINTS,
   ELITE_TIME,
   EVENT_AFTER_FLOORS,
@@ -147,22 +147,17 @@ const prepareFloor = (floor: number, fresh = true) => {
   // (Tijeras: some pacts only on odd floors)
   const e = floorEffects(effects(), floor);
   // Interés: a share of your coins when a new floor starts
-  // Hipoteca mejorada: each coin it takes gives points on this floor
-  let mortgagePoints = 0;
   // (what the cards give or take as the floor starts: shown once the board
   // is in, see BabelFxLayer)
   const startFx: Omit<BabelFx, "id">[] = [];
   if (fresh && floor > 1) {
     const have = useBabelStore.getState().coins;
     const gain = interestCoins(have, e);
-    // Hipoteca: some coins go on each of the 4 floors after it (then it's
-    // paid) · (old elite bonus: coins every floor, coinsPerFloor < 0)
-    const mortgage = mortgageDue(e, floor);
-    const due = e.coinsPerFloor + mortgage;
+    // (old elite bonus: coins every floor, coinsPerFloor < 0)
+    const due = e.coinsPerFloor;
     const coins = Math.max(0, have + gain - due);
     if (coins !== have) run.patch({ coins });
     const paid = Math.min(Math.max(0, due), have + gain);
-    mortgagePoints = Math.min(mortgage, have + gain) * e.mortgagePoints;
     if (gain > 0) startFx.push({ kind: "coins", amount: gain, card: "interest", start: true });
     // Forjador: a harder letter, coins as its floor starts
     const forged = e.boardLetter ? forgeCoins(e.boardLetter) : 0;
@@ -171,9 +166,6 @@ const prepareFloor = (floor: number, fresh = true) => {
       startFx.push({ kind: "coins", amount: forged, card: "wordForge", start: true });
     }
     if (paid > 0) startFx.push({ kind: "coins", amount: -paid, card: "mortgage", start: true });
-    if (mortgagePoints > 0) {
-      startFx.push({ kind: "points", amount: mortgagePoints, card: "mortgage", start: true });
-    }
   }
   // Paraguas: this floor without challenges (the pacts' ones stay)
   const umbrella = fresh && useBabelStore.getState().umbrellaPending;
@@ -227,7 +219,7 @@ const prepareFloor = (floor: number, fresh = true) => {
     startFx.push({ kind: "seconds", amount: daredevilLoss, card: "daredevil", start: true });
   }
   if (phoenix > 0) {
-    const card = useBabelStore.getState().cards.some((c) => c.id === "phoenix") ? "phoenix" : "secondLife";
+    const card = sourceCard(useBabelStore.getState().cards, "phoenix");
     startFx.push({ kind: "seconds", amount: phoenix, card, start: true });
   }
   // Temerario mejorado: coins for each challenge
@@ -264,8 +256,8 @@ const prepareFloor = (floor: number, fresh = true) => {
     floorLexio: 0,
     carriedSeconds: 0,
     floorBonus: 0,
-    floorPoints: mortgagePoints,
-    floorPointsBy: mortgagePoints ? { mortgage: mortgagePoints } : {},
+    floorPoints: 0,
+    floorPointsBy: {},
     stolenWords: [],
     thiefWarn: null,
     coldWords: [],
@@ -564,9 +556,9 @@ export const floorCardBonus = (
     if (n) by[id] = (by[id] ?? 0) + n;
   };
   if (!floor.boss && !floor.bonus) {
-    // (Rayo, or A toda prisa mejorada since the six families: Rayo is the
-    // one with coins; its points join A toda prisa's row)
-    if (e.boltSeconds && o.timeLeft >= e.boltSeconds) add(e.boltCoins > 0 ? "bolt" : "rush", e.boltMultiplier);
+    // (Rayo, or A toda prisa mejorada since the six families: the row of
+    // the card that gives it)
+    if (e.boltSeconds && o.timeLeft >= e.boltSeconds) add(e.boltCard || "bolt", e.boltMultiplier);
     // Justo: climbed with the word that reached the goal (none after it)
     if (e.exactMultiplier > 1 && o.timeLeft > 0 && o.wordsBeyondGoal === 0) {
       add("exact", e.exactMultiplier);
@@ -1034,7 +1026,8 @@ const afterChoice = () => {
     const now = useBabelStore.getState();
     const shop = generateShop(now.floor, now.cards, shopEffects(), Math.random, now.seenShop, {
       exclude: bossExclusions(),
-      lifeChance: 1,
+      // (always in the first shop; in the last one, by your life cards)
+      lifeChance: shopLifeChance(now.cards, now.floor, false),
     });
     after.patch({
       shop,
@@ -1310,7 +1303,7 @@ const dealCards = (owned: OwnedCard[]) => {
       c.rarity === "epic" &&
       !c.instant &&
       !c.eventOnly &&
-      !FINISHERS[c.id] &&
+      !needsFamily(c.id) &&
       !ids.includes(c.id) &&
       !clash.has(c.id),
   );

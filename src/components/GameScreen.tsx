@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef, useCallback, useMemo } from "react";
-import { seeded } from "../utils/giftHints";
+import { seeded, useGiftHints } from "../utils/giftHints";
 import ScreenSign from "../atoms/ScreenSign";
 import { useTranslation } from "react-i18next";
 
@@ -28,7 +28,7 @@ import { resetClimbConfirm, tryClimb } from "../modes/babel/climbConfirm";
 import { THRESHOLD_LEN, activeMechanics } from "../modes/arcade";
 import { eraOf, isInfiniteEra, isThreshold, levelInEra } from "../modes/arcade/eras";
 import { ON_TIME_PCT } from "../modes/arcade/scoring";
-import { LEXIO_BANNER_MS, allowedHints, pickHint, type Hint } from "../modes/arcade/lexio";
+import { LEXIO_BANNER_MS, allowedHints, type Hint } from "../modes/arcade/lexio";
 import { failFate } from "../modes/arcade/run";
 import useArcadeStore from "../store/useArcadeStore";
 import useLightning from "../hooks/useLightning";
@@ -323,8 +323,12 @@ export default function GameScreen() {
     );
   }, [possibleWords, correctWords, gameEngine, objectivePct]);
 
+  // Peaje: the words with a letter showing on this screen (the gift letter,
+  // hints, cards'; not Regalo inesperado's), read when a word scores
+  const hintedWordsRef = useRef<string[]>([]);
   // BABEL floor: points with the cards, boss, climbing, time by words
   const babel = useBabelFloor({
+    hintedWords: hintedWordsRef,
     active: isBabel,
     // Room players only show the host's floor
     observer: isPlayer,
@@ -547,51 +551,40 @@ export default function GameScreen() {
     return firstLook;
   }, [isBabel, babelFx.firstLookWords, possibleWords, arcadeSecretLetters]);
   // Regalo inesperado: every so often a wrapped letter lands on a missing
-  // word; a tap opens it (then it is one more hint). On this screen only
-  // (one in three comes wrapped twice: two taps)
-  const [surprise, setSurprise] = useState<{ wrapped: (Hint & { left: number })[]; opened: Hint[] }>({
-    wrapped: [],
-    opened: [],
+  // word (not one in the fog); a tap opens it (then it is one more hint).
+  // On this screen only (one in three comes wrapped twice: two taps)
+  const surpriseHints = useIdleHints({
+    enabled: isBabel && babelFx.surpriseEveryMs > 0,
+    over: doneAt !== null || percentage === 0 || !!babel.ending,
+    possibleWords,
+    correctWords,
+    secretLetters: arcadeSecretLetters,
+    blockedWords: babelFoggedWords,
+    everyMs: babelFx.surpriseEveryMs || undefined,
+    maxHints: Infinity,
+    steady: true,
+    random: true,
   });
+  // Taps given to each wrapped letter ("word:index"); a new board, none
+  const [surpriseTaps, setSurpriseTaps] = useState<Record<string, number>>({});
   const surpriseBoard = possibleWords.join(",");
-  useEffect(
-    () => setSurprise((prev) => (prev.wrapped.length || prev.opened.length ? { wrapped: [], opened: [] } : prev)),
-    [surpriseBoard],
+  useEffect(() => setSurpriseTaps((prev) => (Object.keys(prev).length ? {} : prev)), [surpriseBoard]);
+  const surprise = useMemo(() => {
+    const wrapped: (Hint & { left: number })[] = [];
+    const opened: Hint[] = [];
+    for (const h of surpriseHints) {
+      const key = `${h.word}:${h.index}`;
+      const taps = (seeded(`wrap:${key}`)() < SURPRISE_DOUBLE_SHARE ? 2 : 1) - (surpriseTaps[key] ?? 0);
+      if (taps > 0) wrapped.push({ ...h, left: taps });
+      else opened.push(h);
+    }
+    return { wrapped, opened };
+  }, [surpriseHints, surpriseTaps]);
+  const unwrap = useCallback(
+    (word: string, index: number) =>
+      setSurpriseTaps((prev) => ({ ...prev, [`${word}:${index}`]: (prev[`${word}:${index}`] ?? 0) + 1 })),
+    [],
   );
-  const surpriseOn =
-    isBabel && babelFx.surpriseEveryMs > 0 && doneAt === null && percentage > 0 && !babel.ending;
-  // (read at each tick: the missing words are worked out only then)
-  const surpriseWordsRef = useRef({ possibleWords, correctWords });
-  surpriseWordsRef.current = { possibleWords, correctWords };
-  useEffect(() => {
-    if (!surpriseOn) return;
-    const id = window.setInterval(() => {
-      setSurprise((prev) => {
-        const h = pickHint(
-          surpriseWordsRef.current.possibleWords.filter((w) => !surpriseWordsRef.current.correctWords.includes(w)),
-          [...prev.wrapped, ...prev.opened],
-          Math.random,
-          new Set(arcadeSecretLetters.toLowerCase()),
-        );
-        return h
-          ? { ...prev, wrapped: [...prev.wrapped, { ...h, left: Math.random() < SURPRISE_DOUBLE_SHARE ? 2 : 1 }] }
-          : prev;
-      });
-    }, babelFx.surpriseEveryMs);
-    return () => window.clearInterval(id);
-  }, [surpriseOn, babelFx.surpriseEveryMs, arcadeSecretLetters]);
-  const unwrap = useCallback((word: string, index: number) => {
-    setSurprise((prev) => {
-      const h = prev.wrapped.find((x) => x.word === word && x.index === index);
-      if (!h) return prev;
-      if (h.left > 1)
-        return { ...prev, wrapped: prev.wrapped.map((x) => (x === h ? { ...x, left: x.left - 1 } : x)) };
-      return {
-        wrapped: prev.wrapped.filter((x) => x !== h),
-        opened: [...prev.opened, { word: h.word, index: h.index }],
-      };
-    });
-  }, []);
   // LEXIO (always on in BABEL): the letters its steps showed (never a
   // secret one)
   const babelLexio = useBabelStore((st) => (isBabel ? st.lexio : null));
@@ -728,6 +721,18 @@ export default function GameScreen() {
           },
     [isPlayer, arcadeRound, arcadeLive, babelLexioRound],
   );
+  const viewArcadeRound = isArcade || babelLexioRound ? shownArcadeRound : undefined;
+  // The gift letter (every mode) on the host's own board (the one that
+  // scores: the host's screen, or its phone when it plays too), with the
+  // mode's hints. Room phones work out their own from the board they get
+  const hostHints = useGiftHints(
+    shuffledWordObject,
+    words,
+    viewArcadeRound?.hints ?? (isBabel ? babelHints : undefined),
+    gameMechanics.hidden,
+    isBabel ? babel.giftFactor : 1,
+  );
+  hintedWordsRef.current = isBabel ? hostHints.map((h) => h.word) : [];
   // SÚPER LEXIO comes in: while its sign crosses the screen this device's
   // clock stops (rooms: every phone its own, when it sees it), then goes on
   // from there (MODO LEXIO only shows its ribbon: nothing stops)
@@ -1526,6 +1531,7 @@ export default function GameScreen() {
         <PlayerGameView
           clockStopped={doneAt !== null}
           localBoard={hostPlays ? board : undefined}
+          hints={hostPlays ? hostHints : undefined}
           showReconnectButton={showReconnectButton}
           connectionStatus={connectionStatus}
           syncNow={syncNow}
@@ -1547,7 +1553,7 @@ export default function GameScreen() {
           babel={isBabel ? babelView : undefined}
           onFinish={hostPlays && canFinish ? () => tryClimb(finishRound) : undefined}
           arcade={arcadeHud}
-          arcadeRound={isArcade || babelLexioRound ? shownArcadeRound : undefined}
+          arcadeRound={viewArcadeRound}
         />
       ) : (
         <HostGameView
@@ -1559,6 +1565,7 @@ export default function GameScreen() {
           gameDifficulty={gameDifficulty}
           gameMechanics={gameMechanics}
           shuffledWordObject={shuffledWordObject}
+          hints={hostHints}
           percentage={percentage}
           // The whole board found: every challenge shows what it was hiding
           // (hidden letter, dark tiles, the list's covered words…)
@@ -1589,7 +1596,7 @@ export default function GameScreen() {
           onFinish={canFinish ? () => tryClimb(finishRound) : undefined}
           lightning={lightning}
           arcade={arcadeHud}
-          arcadeRound={isArcade || babelLexioRound ? shownArcadeRound : undefined}
+          arcadeRound={viewArcadeRound}
         />
       )}
     </>

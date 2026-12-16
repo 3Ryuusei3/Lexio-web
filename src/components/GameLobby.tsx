@@ -32,7 +32,7 @@ import RoomRankingPanel from "../atoms/RoomRankingPanel";
 import useBroadcastSummary from "../hooks/useBroadcastSummary";
 import useLastWordsWithNames from "../hooks/useLastWordsWithNames";
 import useRequestSummary from "../hooks/useRequestSummary";
-import { useRoomRealtimeStore } from "../realtime/roomRealtime";
+import { roomRealtime, useRoomRealtimeStore } from "../realtime/roomRealtime";
 import { startRound } from "../services/multiplayer";
 import { showToast } from "../atoms/Toast";
 import { primeMobileKeyboard } from "../utils/mobileKeyboard";
@@ -219,6 +219,10 @@ export default function GameLobby() {
           return;
         }
 
+        // The new round in the store before the game screen mounts: its clock
+        // starts from it, not from the previous round's start (at 0 for a
+        // moment, with the input disabled)
+        await roomRealtime.resync();
         setMode("loading");
       } catch (err) {
         console.error("Unexpected error advancing round:", err);

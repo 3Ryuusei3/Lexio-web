@@ -22,6 +22,7 @@ import {
   computeEffects,
   floorEffects,
   withBoard,
+  sourceCard,
 } from "./cards";
 import { BOSS_BY_ID, blackoutCount, bossPhase, eliteRules, type BossRules } from "./bosses";
 import { BOSS_FLOOR, ELITE_GOAL, eliteTier, floorGoalCap, revealPct } from "./floors";
@@ -106,6 +107,9 @@ export const babelLexioMultiplier = (tier: number, goalReached: boolean, bonus =
 
 interface Params {
   active: boolean;
+  /** Peaje: the words with a letter showing on the scoring screen (read
+   *  when a word scores) */
+  hintedWords: { readonly current: string[] };
   /** Only the host (or the solo player) ends floors and applies the rules;
    *  in a room the phones just show the same numbers */
   observer?: boolean;
@@ -242,6 +246,7 @@ const mainCard = (by: Record<string, number>): string | undefined =>
   Object.entries(by).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))[0]?.[0];
 
 export default function useBabelFloor({
+  hintedWords,
   active,
   observer = false,
   words,
@@ -900,8 +905,7 @@ export default function useBabelFloor({
     const lexioWordsNow: Record<string, number> = {};
     const lexioTiersNow: Record<string, number> = {};
     // (a joined card names the effect of the card it took in, unless an
-    // old run still has that one)
-    const owns = (id: string) => run.cards.some((c) => c.id === id);
+    // old run still has that one: sourceCard)
     for (const w of fresh) {
       if (cold) coldFound.push(w.word);
       // What this word gives, card by card (each chip shows the main one)
@@ -941,7 +945,7 @@ export default function useBabelFloor({
         // LEXIO dorado: a coin every few words found in a step
         if (effects.lexioCoinEvery) {
           lexioGoldRef.current += 1;
-          if (lexioGoldRef.current % effects.lexioCoinEvery === 0) coin(owns("lexioGold") ? "lexioGold" : "lexioClock", 1);
+          if (lexioGoldRef.current % effects.lexioCoinEvery === 0) coin(sourceCard(run.cards, "lexioCoins"), 1);
         }
       }
       {
@@ -964,7 +968,7 @@ export default function useBabelFloor({
         }
       }
       // Seconds this word gives (Imán, Larguísimas, Arranque, Racha)
-      sec(owns("magnet") ? "magnet" : "hourglass", effects.secondsPerWord);
+      sec(sourceCard(run.cards, "wordSeconds"), effects.secondsPerWord);
       // Dominó (the Rima card): it starts with the letter the one before
       // ended with · Anagramista: the same letters
       const rhymes = effects.rhymeMultiplier > 1 && !!before && dominoes(before, w.word);
@@ -980,14 +984,14 @@ export default function useBabelFloor({
             [...o.word].sort().join("") === sorted,
         );
       if (rhymes) sec("rhyme", effects.rhymeSeconds);
-      if (anagram) sec(owns("anagram") ? "anagram" : "rhyme", effects.anagramSeconds);
+      if (anagram) sec(sourceCard(run.cards, "anagram"), effects.anagramSeconds);
       // Cazador: the floor's longest word (once; its points below)
       let hunted = false;
       if (effects.hunterSeconds && w.word.length === longestLen && !huntedRef.current) {
         huntedRef.current = true;
         hunted = true;
-        sec(owns("hunter") ? "hunter" : "target", effects.hunterSeconds);
-        coin(owns("hunter") ? "hunter" : "target", effects.hunterCoins);
+        sec(sourceCard(run.cards, "hunter"), effects.hunterSeconds);
+        coin(sourceCard(run.cards, "hunter"), effects.hunterCoins);
       }
       // Diana: a shining word
       if (run.targetWords?.includes(w.word)) {
@@ -1017,7 +1021,7 @@ export default function useBabelFloor({
       if (effects.cleanStreakSeconds && cleanRef.current % CLEAN_STREAK === 0) {
         sec("glass", effects.cleanStreakSeconds);
       }
-      if (nth < effects.kickoffWords) sec(owns("kickoff") ? "kickoff" : "opening", w.word.length * effects.kickoffPerLetter);
+      if (nth < effects.kickoffWords) sec(sourceCard(run.cards, "kickoff"), w.word.length * effects.kickoffPerLetter);
       // Estreno: its words also give a second per letter
       if (nth < effects.openingWords) sec("opening", w.word.length);
       if (effects.streakSeconds) {
@@ -1059,8 +1063,8 @@ export default function useBabelFloor({
       const times = (id: string, m: number) => pts(id, Math.round((m - 1) * wordPts));
       if (!cold && nth < effects.openingWords) times("opening", effects.openingMultiplier);
       if (!cold && rhymes) times("rhyme", effects.rhymeMultiplier);
-      if (!cold && anagram) times(owns("anagram") ? "anagram" : "rhyme", effects.anagramMultiplier);
-      if (!cold && hunted) pts(owns("hunter") ? "hunter" : "target", effects.hunterPoints);
+      if (!cold && anagram) times(sourceCard(run.cards, "anagram"), effects.anagramMultiplier);
+      if (!cold && hunted) pts(sourceCard(run.cards, "hunter"), effects.hunterPoints);
       // Tesorero: a point for every few coins you hold
       if (!cold && effects.treasurerEvery) {
         pts(
@@ -1123,7 +1127,7 @@ export default function useBabelFloor({
         }
       }
       // Peaje: a word that had a letter showing gives less (mejorado: +1 s)
-      if (!cold && effects.tollFactor < 1 && useBabelStore.getState().hintedWords.includes(w.word)) {
+      if (!cold && effects.tollFactor < 1 && hintedWords.current.includes(w.word)) {
         pts("toll", -Math.round((1 - effects.tollFactor) * (wordPts + p)));
         if (effects.tollSeconds) {
           seconds += effects.tollSeconds;

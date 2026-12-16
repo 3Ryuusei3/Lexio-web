@@ -4,6 +4,8 @@ import {
   BASE_EFFECTS,
   CARDS,
   CARD_BY_ID,
+  MERGED_SOURCES,
+  sourceCard,
   conflictsWith,
   babelWordPoints,
   computeEffects,
@@ -32,7 +34,6 @@ import {
   FLOORS,
   canHaveLongWords,
   drawFloorMechanics,
-  mortgageDue,
   floorBoard,
   floorObjective,
   floorSpec,
@@ -211,6 +212,8 @@ describe("economy", () => {
     for (let i = 0; i < 200; i++) {
       const won = openChest([], () => (i % 100) / 100 + 0.005);
       expect(won).not.toBe("scissors");
+      // (Estandarte needs its families: only in a choice)
+      expect(won).not.toBe("emblem");
     }
     let seed = 1;
     const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -424,10 +427,7 @@ describe("cards of the second batch", () => {
     ]);
     expect(p.coinsPerFloor).toBe(0);
     // Hipoteca (Usura inside): no payments, but no buying down to 10 coins
-    expect(p.mortgageCoins).toBe(0);
     expect(p.minCoinsKept).toBe(11);
-    const m = computeEffects([{ id: "mortgage", upgraded: false, since: 3 }]);
-    expect([3, 4, 5].map((f) => mortgageDue(m, f))).toEqual([0, 0, 0]);
     expect(CARD_BY_ID.mortgage.coinsOnPick).toBe(25);
     expect(p.thiefEveryMs).toBe(10000);
     expect(p.scoreMultiplier).toBeCloseTo(1 + 0.75 + CARD_BY_ID.thiefPact.multiplier! - 1);
@@ -1012,5 +1012,18 @@ describe("BABEL: holding coins or lives pays up to a point, pacts always cost", 
   it("Corazón roto also raises the goal", () => {
     expect(computeEffects([{ id: "noLives", upgraded: false }]).objectiveDelta).toBe(3);
     expect(computeEffects([{ id: "noLives", upgraded: false, power: 0.5 }]).objectiveDelta).toBe(2);
+  });
+});
+
+describe("BABEL merged cards", () => {
+  it("every merged reward names real cards, the retired one first when owned", () => {
+    for (const ids of Object.values(MERGED_SOURCES)) for (const id of ids) expect(CARD_BY_ID[id]).toBeDefined();
+    expect(sourceCard([], "hunter")).toBe("target");
+    expect(sourceCard([{ id: "hunter" }], "hunter")).toBe("hunter");
+  });
+
+  it("Rayo's floor bonus goes to the card that gives it", () => {
+    expect(computeEffects([{ id: "bolt", upgraded: false }]).boltCard).toBe("bolt");
+    expect(computeEffects([{ id: "rush", upgraded: true }]).boltCard).toBe("rush");
   });
 });

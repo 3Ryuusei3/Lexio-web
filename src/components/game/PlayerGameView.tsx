@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from "react";
 import { tryClimb } from "../../modes/babel/climbConfirm";
 import { useTranslation } from "react-i18next";
-import { useGiftHints } from "../../utils/giftHints";
+import { useGiftHints, type GiftHint } from "../../utils/giftHints";
 import useBabelListHints from "../../modes/babel/useBabelListHints";
 import reloadIcon from "../../assets/reload.svg";
 import { submitWord } from "../../services/multiplayer";
@@ -31,8 +31,7 @@ import useRootClass from "../../hooks/useRootClass";
 import type { ArcadeHudInfo } from "../../atoms/GameHud";
 import type { ArcadeRoundState } from "../../hooks/useArcadeRound";
 import useMobileUserAgent from "../../hooks/useMobileUserAgent";
-import useAutoKeyboardFocus from "../../hooks/useAutoKeyboardFocus";
-import { focusInputWithoutScroll } from "../../utils/mobileKeyboard";
+import WordInput, { type WordInputHandle } from "../../atoms/WordInput";
 import useGameStore from "../../store/useGameStore";
 import {
   useRoomRealtimeStore,
@@ -84,6 +83,8 @@ interface PlayerGameViewProps {
   goalPoints: number;
   /** Host playing too: its own letters (it doesn't receive its broadcast) */
   localBoard?: RtBoard | null;
+  /** The host's own phone: its gift letter and hints, from GameScreen */
+  hints?: GiftHint[];
   /** BABEL room: the shared floor (HUD, boss, captain's powers) */
   babel?: BabelFloorState;
   /** INFINITO arcade, the host that plays: ends the round (TERMINAR) */
@@ -93,6 +94,9 @@ interface PlayerGameViewProps {
   /** INFINITO arcade: the room's LEXIO bar, MODO LEXIO, hint letters */
   arcadeRound?: ArcadeRoundState;
 }
+
+/** (the input's feedback is off here: no found words to compare) */
+const NO_WORDS: string[] = [];
 
 export default function PlayerGameView({
   clockStopped,
@@ -115,6 +119,7 @@ export default function PlayerGameView({
   correctWordsPoints,
   goalPoints,
   localBoard,
+  hints: hostHints,
   babel,
   onFinish,
   arcade,
@@ -128,14 +133,16 @@ export default function PlayerGameView({
   // Letras exactamente como las ve el host (llegan por Realtime)
   const rtBoard = useRoomRealtimeStore((s) => s.board);
   const board = localBoard !== undefined ? localBoard : rtBoard;
-  // Every round: one board letter already placed in four words
-  const hints = useGiftHints(
-    board?.letters,
+  // Every round: one board letter already placed in some words (the host's
+  // own phone gets them from GameScreen, the ones that score)
+  const ownHints = useGiftHints(
+    hostHints ? undefined : board?.letters,
     words,
     arcadeRound?.hints ?? babel?.hints,
     board?.mechanics?.hidden ?? false,
     babel?.giftFactor ?? 1,
   );
+  const hints = hostHints ?? ownHints;
   const { listHints, wrapped } = useBabelListHints(babel, hints);
   const storeLevel = useGameStore((s) => s.level);
   const myName = useGameStore((s) => s.playerName);
@@ -182,11 +189,7 @@ export default function PlayerGameView({
   // El Silenciador: until when sending is locked (shown over the input)
   const [lockedUntil, setLockedUntil] = useState(0);
   const inputWordRef = useRef(inputWord);
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  // (BABEL, Prórroga: the clock at 0 isn't the end)
-  const inputOff = percentage === 0 && !babel?.status.calmReady;
-  useAutoKeyboardFocus(inputRef, isMobile, !inputOff);
+  const inputRef = useRef<WordInputHandle>(null);
 
   useEffect(() => {
     inputWordRef.current = inputWord;
@@ -310,28 +313,21 @@ export default function PlayerGameView({
   };
 
   const input = (
-        <input
-          data-fx-source
-          ref={inputRef}
-          type="text"
-          className="mx-auto"
-          placeholder={
-            canClimb ? t("babel.keepGoingShort") : t("game.inputWord")
-          }
-          value={inputWord}
-          onChange={handleChange}
-          onKeyDown={handleKeyDown}
-          disabled={inputOff}
-          autoFocus={!isMobile}
-          // Mobile: re-focusing after the keyboard was closed must not
-          // shift the page
-          onTouchEnd={isMobile ? focusInputWithoutScroll : undefined}
-          enterKeyHint="send"
-          autoComplete="off"
-          autoCorrect="off"
-          autoCapitalize="none"
-          spellCheck={false}
-        />
+    <WordInput
+      ref={inputRef}
+      className="mx-auto"
+      inputWord={inputWord}
+      handleChange={handleChange}
+      handleKeyDown={handleKeyDown}
+      possibleWords={possibleWords}
+      correctWords={NO_WORDS}
+      // (silent here: the feedback is the last attempt shown below)
+      feedback={false}
+      percentage={percentage}
+      // (BABEL, Prórroga: the clock at 0 isn't the end)
+      disabled={percentage === 0 && !babel?.status.calmReady}
+      placeholder={canClimb ? t("babel.keepGoingShort") : t("game.inputWord")}
+    />
   );
 
   return (
@@ -497,7 +493,7 @@ export default function PlayerGameView({
       </div>
       {isMobile && (
         <KeyboardReserve
-          onActivate={() => inputRef.current?.focus({ preventScroll: true })}
+          onActivate={() => inputRef.current?.focus()}
         />
       )}
     </>

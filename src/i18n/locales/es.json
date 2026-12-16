@@ -1563,7 +1563,7 @@
       },
       "sacrifice": {
         "name": "SACRIFICIO",
-        "desc": "ENTREGAS TUS {{lives}} VIDAS EXTRA: +0,5 AL MULTIPLICADOR POR CADA UNA (+{{mult}})"
+        "desc": "ENTREGAS TUS {{lives}} VIDAS EXTRA: +0,75 AL MULTIPLICADOR POR CADA UNA (+{{mult}})"
       },
       "golden": {
         "name": "PALABRA DE ORO",
@@ -1579,7 +1579,7 @@
       },
       "tailwind": {
         "name": "VIENTO A FAVOR",
-        "desc": "UNA CARTA: CADA PISO SUPERADO SUMA ×0,08 AL MULTIPLICADOR EN VEZ DE ×0,05 (TAMBIÉN LOS QUE YA SUBISTE)"
+        "desc": "UNA CARTA: CADA PISO SUPERADO SUMA ×0,1 AL MULTIPLICADOR EN VEZ DE ×0,05 (TAMBIÉN LOS QUE YA SUBISTE)"
       },
       "devilDeal": {
         "name": "TRATO DEL DIABLO",

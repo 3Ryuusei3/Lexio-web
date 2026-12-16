@@ -9,7 +9,7 @@ import useRandomWords from "../hooks/useRandomWords";
 import { startRound } from "../services/multiplayer";
 import useJoinRoom from "../hooks/useJoinRoom";
 import useHostPlays from "../hooks/useHostPlays";
-import { useRoomRealtimeStore } from "../realtime/roomRealtime";
+import { roomRealtime, useRoomRealtimeStore } from "../realtime/roomRealtime";
 import { sfx } from "../utils/sfx";
 import { isValidPlayerName, sanitizePlayerName } from "../utils";
 import { useTranslation } from "react-i18next";
@@ -144,6 +144,10 @@ export default function GameRoom() {
       // The welcome goes away for everyone with the round
       if (gameMode === "arcade") useArcadeStore.setState({ welcome: false });
       if (isBabel) useBabelStore.getState().patch({ welcome: false });
+      // The new round in the store before the game screen mounts: its clock
+      // starts from it, not from the previous round's start (at 0 for a
+      // moment, with the input disabled)
+      await roomRealtime.resync();
       setMode("loading");
     } catch {
       showToast(t("room.errors.start"), "error");

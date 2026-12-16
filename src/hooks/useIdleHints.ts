@@ -26,6 +26,9 @@ interface Input {
   /** Mecenas: hint letters given as soon as the board is there (on top of
    *  the ones that come with time) */
   startHints?: number;
+  /** Each screen its own letters (Regalo inesperado), not the same on
+   *  every screen of a room */
+  random?: boolean;
 }
 
 /**
@@ -45,6 +48,7 @@ export default function useIdleHints({
   maxHints = IDLE_MAX_HINTS,
   startHints = 0,
   steady = false,
+  random = false,
 }: Input): Hint[] {
   const [hints, setHints] = useState<Hint[]>([]);
   const hintsRef = useRef(hints);
@@ -78,7 +82,7 @@ export default function useIdleHints({
       const h = pickHint(
         missing,
         hintsRef.current,
-        seeded(`${boardKey}#${hintsRef.current.length}`),
+        random ? Math.random : seeded(`${boardKey}#${hintsRef.current.length}`),
         new Set(now.secretLetters.toLowerCase()),
       );
       // (nothing to show yet: it comes as soon as a word can take it)
@@ -87,6 +91,6 @@ export default function useIdleHints({
       setHints((prev) => [...prev, h]);
     }, 500);
     return () => clearInterval(id);
-  }, [enabled, over, boardKey, count, everyMs, maxHints, startHints]);
+  }, [enabled, over, boardKey, count, everyMs, maxHints, startHints, random]);
   return hints;
 }

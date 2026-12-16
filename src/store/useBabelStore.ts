@@ -209,9 +209,6 @@ export interface BabelRunState {
   /** …this floor's (the host draws them; they count for the goal and the
    *  points, but give no seconds nor coins from the cards) */
   pushedWords: string[] | null;
-  /** Peaje: missing words with a letter showing on every screen (the gift
-   *  letter, hints, cards': not Regalo inesperado's, each screen's own) */
-  hintedWords: string[];
   /** Strategy cards, the options of the next floor (drawn in the antesala):
    *  Destino's two challenges, Forjador's three letters, Cartógrafo's two
    *  boards (the host makes them: they need the dictionary) */
@@ -366,7 +363,6 @@ export const INITIAL_RUN: BabelRunState = {
   targetWords: null,
   push: false,
   pushedWords: null,
-  hintedWords: [],
   plan: null,
   hotFloor: false,
   shopDiscount: false,

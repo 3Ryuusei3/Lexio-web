@@ -1578,7 +1578,7 @@
       },
       "sacrifice": {
         "name": "SACRIFICE",
-        "desc": "GIVE UP YOUR {{lives}} EXTRA LIVES: +0.5 TO THE MULTIPLIER FOR EACH (+{{mult}})"
+        "desc": "GIVE UP YOUR {{lives}} EXTRA LIVES: +0.75 TO THE MULTIPLIER FOR EACH (+{{mult}})"
       },
       "golden": {
         "name": "GOLDEN WORD",
@@ -1594,7 +1594,7 @@
       },
       "tailwind": {
         "name": "TAILWIND",
-        "desc": "A CARD: EVERY FLOOR PASSED ADDS ×0.08 TO THE MULTIPLIER INSTEAD OF ×0.05 (THE ONES CLIMBED TOO)"
+        "desc": "A CARD: EVERY FLOOR PASSED ADDS ×0.1 TO THE MULTIPLIER INSTEAD OF ×0.05 (THE ONES CLIMBED TOO)"
       },
       "devilDeal": {
         "name": "DEVIL'S DEAL",

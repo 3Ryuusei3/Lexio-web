@@ -42,9 +42,12 @@ export default function BabelRoomStarting() {
       showToast(t("babel.room.startError"), "error");
       return;
     }
+    // The new round in the store before the game screen mounts: its clock
+    // starts from it, not from the previous round's start (at 0 for a
+    // moment, with the input disabled)
+    await roomRealtime.resync();
     useBabelStore.getState().patch({ phase: "floor" });
     useGameStore.getState().setMode("loading");
-    void roomRealtime.resync();
   };
 
   // As soon as the new floor's word is there

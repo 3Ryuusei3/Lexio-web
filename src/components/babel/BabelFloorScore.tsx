@@ -17,7 +17,7 @@ import useSettled from "../../modes/babel/useSettled";
 import useCaptainName from "../../modes/babel/useCaptainName";
 import { continueAfterScore } from "../../modes/babel/controller";
 import { canSteer, sendBabelAction } from "../../modes/babel/room";
-import { CARD_BY_ID, cardMultiplier, computeEffects } from "../../modes/babel/cards";
+import { CARD_BY_ID, cardMultiplier, computeEffects, sourceCard } from "../../modes/babel/cards";
 import {
   climbMultiplier,
   floorMultiplier,
@@ -151,7 +151,7 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
     });
     add({ key: "pocket", kind: "row", label: name("pocket"), card: "pocket", coins: parts.words });
     // (Cosecha's coins: Larguísimas gives them now, unless an old run has it)
-    const harvestCard = cards.some((c) => c.id === "harvest") ? "harvest" : "longWords";
+    const harvestCard = sourceCard(cards, "harvest");
     add({
       key: "harvest",
       kind: "row",
@@ -161,14 +161,10 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
     });
     // (Prisa mejorada, Rayo and old Atajo give these coins: the one you
     // have names it)
-    const fastCard = cards.some((c) => c.id === "shortcut")
-      ? "shortcut"
-      : cards.some((c) => c.id === "bolt")
-        ? "bolt"
-        : "hurry";
+    const fastCard = sourceCard(cards, "fastCoins");
     add({ key: "hurry", kind: "row", label: name(fastCard), card: fastCard, coins: parts.fast });
     // (Domador mejorado does it now; old runs may still own Coleccionista)
-    const challengesCard = cards.some((c) => c.id === "collector") ? "collector" : "tamer";
+    const challengesCard = sourceCard(cards, "challengeCoins");
     add({
       key: "collector",
       kind: "row",
@@ -218,7 +214,7 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
     for (const [id, v] of Object.entries(result.cardBonusBy ?? {})) {
       // (Fénix is inside Segunda vida mejorada now: it names it, unless an
       // old run still has Fénix)
-      const shown = id === "phoenix" && !cards.some((c) => c.id === "phoenix") ? "secondLife" : id;
+      const shown = id === "phoenix" ? sourceCard(cards, "phoenix") : id;
       add({
         key: `f-${id}`,
         kind: "row",

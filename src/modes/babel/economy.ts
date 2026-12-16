@@ -7,7 +7,7 @@ import {
   canUpgrade,
   conflictsWith,
   drawCard,
-  FINISHERS,
+  needsFamily,
   type BabelEffects,
   type OwnedCard,
   type Rarity,
@@ -194,7 +194,7 @@ export interface ShopOffer {
   cardId?: string;
 }
 
-/** "Cambiar objetos": 2 the first time, then one more each time */
+/** "Cambiar objetos": 3 the first time, then one more each time */
 export const rerollPrice = (rerolls: number, e?: BabelEffects) =>
   // Tienda cara mejorada: the first one of each shop is free
   rerolls === 0 && e?.freeReroll ? 0 : 3 + rerolls;
@@ -359,7 +359,7 @@ export const openChest = (owned: OwnedCard[], rand: () => number = Math.random):
       c.rarity === "epic" &&
       !c.instant &&
       // (a finisher needs its family: it only comes in a choice)
-      !FINISHERS[c.id] &&
+      !needsFamily(c.id) &&
       !ownedIds.has(c.id) &&
       !clash.has(c.id),
   );

@@ -6,7 +6,7 @@
 import Difficulty from "../../types/Difficulty";
 import Mechanics from "../../types/Mechanics";
 import type { BoardSpec, MechanicKey } from "../types";
-import { MORTGAGE_FLOORS, type BabelEffects } from "./cards";
+import type { BabelEffects } from "./cards";
 import { BOSS_LIFE_SHARE } from "./bosses";
 import { BOARD_WORDS } from "../infinite";
 import { SHOW_LETTERS_RANGE } from "../../constant";
@@ -166,13 +166,6 @@ export const floorBoard = (
     ...(e.boardWord ? { forcedWord: e.boardWord } : {}),
   };
 };
-
-/** Hipoteca: the coins it takes when this floor starts (the 4 floors after
- *  the one it was picked after; then the debt is paid) */
-export const mortgageDue = (e: BabelEffects, floor: number) =>
-  e.mortgageCoins && floor > e.mortgageSince && floor <= e.mortgageSince + MORTGAGE_FLOORS
-    ? e.mortgageCoins
-    : 0;
 
 /** Jugada maestra: can this floor's board have words of 7+ letters (its
  *  board word, with Medida justa / Cartógrafo, has 7 letters or more)? */
