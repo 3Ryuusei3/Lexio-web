@@ -304,11 +304,15 @@ const phoneTile = (words: Word[], columns: number, width: number, height: number
   const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
   const rows = Math.max(1, Math.ceil(words.length / columns));
   return Math.min(
-    1.875 * rem,
+    phoneTileMax() * rem,
     (width - (columns - 1) * 0.5 * rem) / columnLetters(words, columns) - ROW_EDGE_PX,
     (height - (rows - 1)) / rows,
   );
 };
+
+/** The tile's cap (rem): bigger with LEXIO's keyboard, which leaves more
+ *  room (index.scss, `body.own-kb .letter`: --tile-max) */
+const phoneTileMax = () => (document.body.classList.contains("own-kb") ? 2.5 : 1.875);
 
 /** Each row keeps 2 px on its left; shared by a column's tiles (4 or more:
  *  the shortest word), at most this much per tile */

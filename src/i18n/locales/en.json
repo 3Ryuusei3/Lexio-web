@@ -152,6 +152,7 @@
     "inputWord": "Enter a word",
     "virtualKeyboardDelete": "Delete last letter",
     "virtualKeyboardSend": "Send word",
+    "keyboardSend": "SEND",
     "nextLevel": "Next level",
     "gameCompleted": "Game completed!",
     "finalScore": "Final score",
@@ -2334,7 +2335,11 @@
       "bgTitle": "BACKGROUND",
       "bgHint": "THE BACKGROUND DOTS MOVE OR STAY STILL. STILL ONES USE LESS BATTERY. ON THIS DEVICE ONLY",
       "bgMoving": "MOVING",
-      "bgStill": "STILL"
+      "bgStill": "STILL",
+      "kbTitle": "KEYBOARD",
+      "kbHint": "FOR SOLO GAMES, LEXIO'S KEYBOARD (SMALLER, AND LETTERS NOT ON THE BOARD ARE OFF) OR YOUR PHONE'S. ON THIS DEVICE ONLY",
+      "kbLexio": "LEXIO",
+      "kbDevice": "PHONE'S"
     }
   },
   "friends": {

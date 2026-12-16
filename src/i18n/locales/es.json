@@ -152,6 +152,7 @@
     "inputWord": "Introduce la palabra",
     "virtualKeyboardDelete": "Borrar última letra",
     "virtualKeyboardSend": "ENVIAR PALABRA",
+    "keyboardSend": "ENVIAR",
     "nextLevel": "Siguiente nivel",
     "gameCompleted": "¡Juego completado!",
     "finalScore": "Puntuación final",
@@ -2319,7 +2320,11 @@
       "bgTitle": "FONDO",
       "bgHint": "LOS PUNTOS DEL FONDO SE MUEVEN O SE QUEDAN QUIETOS. QUIETOS GASTAN MENOS BATERÍA. SOLO EN ESTE DISPOSITIVO",
       "bgMoving": "EN MOVIMIENTO",
-      "bgStill": "QUIETO"
+      "bgStill": "QUIETO",
+      "kbTitle": "TECLADO",
+      "kbHint": "PARA JUGAR SOLO, EL TECLADO DE LEXIO (OCUPA MENOS Y APAGA LAS LETRAS QUE NO ESTÁN) O EL DE TU MÓVIL. SOLO EN ESTE DISPOSITIVO",
+      "kbLexio": "LEXIO",
+      "kbDevice": "DEL MÓVIL"
     }
   },
   "friends": {

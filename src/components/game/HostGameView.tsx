@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useMemo, useRef } from "react";
 import ScreenSign from "../../atoms/ScreenSign";
 import { useTranslation } from "react-i18next";
 import type { GiftHint } from "../../utils/giftHints";
@@ -7,6 +7,9 @@ import useBabelListHints from "../../modes/babel/useBabelListHints";
 import GameHud from "../../atoms/GameHud";
 import WordInput, { type WordInputHandle } from "../../atoms/WordInput";
 import KeyboardReserve from "../../atoms/KeyboardReserve";
+import LexioKeyboard from "../../atoms/LexioKeyboard";
+import { allowedLetters } from "../../domain/keyboardLetters";
+import { useOwnKeyboard } from "../../utils/ownKeyboard";
 import useRootClass from "../../hooks/useRootClass";
 import useSecondTicks from "../../hooks/useSecondTicks";
 import useMobileUserAgent from "../../hooks/useMobileUserAgent";
@@ -246,6 +249,26 @@ export default function HostGameView({
   useRootClass("lexio-super", !!arcadeRound?.mode?.super);
   useRootClass("lexio-hyper", arcadeRound?.mode?.tier === 3);
 
+  // (BABEL, Prórroga: the clock at 0 isn't the end; the input stays on,
+  // or a phone's keyboard would close)
+  const inputOff = percentage === 0 && !babel?.status.calmReady;
+  // LEXIO's keyboard instead of the device's (a phone's setting)
+  const ownKeyboard = useOwnKeyboard() && players === "single";
+  // What can be typed, from any keyboard: never more than the screen shows
+  const blackout = babel?.blackoutTiles;
+  const stolen = babel?.stolenTiles;
+  const tangled = babel?.look.tangled;
+  const letters = useMemo(
+    () =>
+      players === "single"
+        ? allowedLetters(shuffledWordObject, gameMechanics, percentage, showLettersPercentage, {
+            darkTiles: !!blackout?.length,
+            stolenTiles: !!stolen?.length,
+            tangled: !!tangled,
+          })
+        : null,
+    [players, shuffledWordObject, gameMechanics, percentage, showLettersPercentage, blackout, stolen, tangled],
+  );
   const input = players === "single" && (
     <WordInput
       ref={wordInputRef}
@@ -255,9 +278,9 @@ export default function HostGameView({
       possibleWords={possibleWords}
       correctWords={correctWords}
       percentage={percentage}
-      // (BABEL, Prórroga: the clock at 0 isn't the end; the input stays on,
-      // or a phone's keyboard would close)
-      disabled={percentage === 0 && !babel?.status.calmReady}
+      disabled={inputOff}
+      letters={letters}
+      ownKeyboard={ownKeyboard}
       volume={volume}
       placeholder={
         babel?.canClimb
@@ -394,8 +417,17 @@ export default function HostGameView({
           input
         )}
       </div>
-      {isMobile && players === "single" && (
-        <KeyboardReserve onActivate={() => wordInputRef.current?.focus()} />
+      {ownKeyboard ? (
+        <LexioKeyboard
+          letters={letters}
+          disabled={inputOff}
+          onLetter={(ch) => wordInputRef.current?.type(ch)}
+          onBackspace={() => wordInputRef.current?.backspace()}
+          onEnter={() => wordInputRef.current?.submit()}
+        />
+      ) : (
+        isMobile &&
+        players === "single" && <KeyboardReserve onActivate={() => wordInputRef.current?.focus()} />
       )}
     </>
   );

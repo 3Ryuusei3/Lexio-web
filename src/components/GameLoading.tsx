@@ -10,6 +10,8 @@ import useBabelStore from "../store/useBabelStore";
 import { MODE_SYMBOL } from "../atoms/ModePicker";
 import { BOSS_FLOOR } from "../modes/babel/floors";
 import KeyboardReserve from "../atoms/KeyboardReserve";
+import { useOwnKeyboard } from "../utils/ownKeyboard";
+import useRootClass from "../hooks/useRootClass";
 import {
   autoKeyboard,
   keyboardPrimedByTap,
@@ -118,8 +120,14 @@ function Countdown({ keepWord = false }: { keepWord?: boolean }) {
   // iOS only opens it inside a tap of this person (a click made by code
   // doesn't count): whoever didn't tap to start gets a «¡LISTO!» to tap
   // during the countdown, and the keyboard is up when the board comes
+  // LEXIO's keyboard (solo games): nothing to keep room for (it comes
+  // with the board) and no device keyboard to bring up
+  const ownKeyboard = useOwnKeyboard() && players === "single";
+  // (the phone game layout the countdown is sized in: with the device's
+  // keyboard, KeyboardReserve puts it)
+  useRootClass("kb-reserve", isMobile && ownKeyboard);
   const [needsTap, setNeedsTap] = useState(
-    () => isMobile && autoKeyboard() && !keyboardPrimedByTap(),
+    () => isMobile && !ownKeyboard && autoKeyboard() && !keyboardPrimedByTap(),
   );
   useEffect(() => {
     if (isMobile) primeKeyboardWithoutTap();
@@ -238,7 +246,7 @@ function Countdown({ keepWord = false }: { keepWord?: boolean }) {
           {t("game.readyKeyboard")}
         </button>
       )}
-      {isMobile && <KeyboardReserve onActivate={() => primeMobileKeyboard()} />}
+      {isMobile && !ownKeyboard && <KeyboardReserve onActivate={() => primeMobileKeyboard()} />}
     </>
   );
 }

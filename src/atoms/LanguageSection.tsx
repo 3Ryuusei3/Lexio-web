@@ -5,6 +5,7 @@ import useAuthStore from "../store/useAuthStore";
 import type { Language } from "../i18n/config";
 import { useWordLanguage } from "../i18n/playLanguage";
 import { setBackgroundStill, useBackgroundMotion } from "../utils/backgroundMotion";
+import { canChooseKeyboard, setKeyboardChoice, useKeyboardChoice, type KeyboardChoice } from "../utils/ownKeyboard";
 
 /** Each language by its own name (someone who can't read the current one
  *  still finds theirs) */
@@ -17,7 +18,8 @@ const TABS: { key: Language; label: string }[] = [
  * "Mi usuario" > AJUSTES: the interface's language and the words' one, each
  * with what it changes. The words follow the interface unless picked apart
  * (picking the interface's again makes them follow it). Below, the
- * background's dots: moving or still (this device only).
+ * background's dots: moving or still, and on phones the keyboard: LEXIO's
+ * or the device's (this device only).
  */
 export default function LanguageSection() {
   const { t, i18n } = useTranslation();
@@ -31,6 +33,11 @@ export default function LanguageSection() {
   const motionTabs: { key: "moving" | "still"; label: string }[] = [
     { key: "moving", label: t("user.settings.bgMoving") },
     { key: "still", label: t("user.settings.bgStill") },
+  ];
+  const keyboard = useKeyboardChoice((s) => s.choice);
+  const keyboardTabs: { key: KeyboardChoice; label: string }[] = [
+    { key: "lexio", label: t("user.settings.kbLexio") },
+    { key: "device", label: t("user.settings.kbDevice") },
   ];
 
   return (
@@ -69,6 +76,13 @@ export default function LanguageSection() {
           onChange={(k) => setBackgroundStill(k === "still")}
         />
       </section>
+      {canChooseKeyboard() && (
+        <section className="language-section__block">
+          <h3 className="language-section__title">{t("user.settings.kbTitle")}</h3>
+          <p className="language-section__hint">{t("user.settings.kbHint")}</p>
+          <SegmentedTabs className="w100" tabs={keyboardTabs} active={keyboard} onChange={setKeyboardChoice} />
+        </section>
+      )}
     </div>
   );
 }

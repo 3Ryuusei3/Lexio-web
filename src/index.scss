@@ -241,7 +241,8 @@ a {
 .mode-welcome__tile,
 .mode-welcome__rule,
 .mode-welcome__fact,
-.letter--wrapped {
+.letter--wrapped,
+.lexio-key {
   // (important: a later `background:` shorthand would put it back)
   background-clip: padding-box !important;
 }
@@ -5502,6 +5503,130 @@ html.kb-reserve {
   pointer-events: none;
 }
 
+// LEXIO's own keyboard (phones, solo; LexioKeyboard): where the device
+// keyboard's space was. Like word games on the web (Wordle): three rows of
+// tall keys across the whole width (a web keyboard can't grow its keys
+// unseen like the phone's, so they are taller than the phone's own), ⌫ at
+// the end of the second row, ENVIAR (two keys) at the end of the third. The
+// game's look: the board's letters lit like its tiles (cream, ink), the rest
+// dark. Below, half the home bar's strip (the system's gesture is a swipe
+// from the edge, not a tap).
+.lexio-keyboard {
+  --key-gap: 3px;
+  --key-h: 60px;
+  // A tenth of the row (the first row's keys; the third's letters match)
+  --key-w: calc((100% - 9 * var(--key-gap)) / 10);
+  flex: 0 0 auto;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 0 -0.75rem;
+  padding: 7px 2px max(6px, calc(env(safe-area-inset-bottom, 0px) / 2));
+  background: var(--clr-dark);
+  border-top: var(--ink-w) solid var(--clr-ink);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.lexio-keyboard__row {
+  display: flex;
+  gap: var(--key-gap);
+}
+.lexio-keyboard .lexio-key {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 0;
+  min-width: 0;
+  height: var(--key-h);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--clr-ink);
+  background-color: var(--clr-cream);
+  // (inside the key's size)
+  box-sizing: border-box;
+  border: 1.5px solid var(--clr-ink);
+  border-radius: 0.4375rem;
+  box-shadow: 0 2px 0 0 var(--clr-ink);
+  touch-action: none;
+
+  // Pressed: it sinks onto its shadow, like the game's buttons
+  &.is-down {
+    background-color: var(--clr-accent-terciary);
+    transform: translateY(2px);
+    box-shadow: 0 0 0 0 var(--clr-ink);
+  }
+  // A letter that isn't on the board
+  &.is-off {
+    color: var(--clr-text-terciary);
+    background-color: var(--clr-bg-primary-dim);
+    border-color: var(--clr-border-primary);
+    box-shadow: none;
+    &.is-down {
+      transform: none;
+    }
+  }
+  &.is-nope {
+    animation: lexio-key-nope 0.22s ease;
+  }
+  svg {
+    width: 1.6rem;
+    height: 1.6rem;
+  }
+}
+// Third row: the letters as wide as the first row's and ENVIAR two keys
+// wide, all to the right (Z under S, as on a real keyboard)
+.lexio-keyboard__row:last-child {
+  justify-content: flex-end;
+  > .lexio-key {
+    flex: 0 0 var(--key-w);
+  }
+  > .lexio-key--send {
+    flex: 0 0 calc(2 * var(--key-w) + var(--key-gap));
+  }
+}
+.lexio-keyboard .lexio-key--back {
+  background-color: var(--clr-bg-terciary);
+  &.is-down {
+    background-color: var(--clr-bg-quaternary);
+  }
+}
+.lexio-keyboard .lexio-key--send {
+  font-size: 1.0625rem;
+  letter-spacing: 0.03em;
+  background-color: var(--clr-accent-primary);
+  &.is-down {
+    background-color: var(--clr-accent-primary-highlight);
+  }
+}
+// Round over: drawn, nothing to type
+.lexio-keyboard.is-disabled .lexio-key {
+  opacity: 0.5;
+}
+@keyframes lexio-key-nope {
+  25% {
+    translate: -3px 0;
+  }
+  75% {
+    translate: 3px 0;
+  }
+}
+// The room it leaves goes to the board: bigger word tiles allowed (WordList
+// works out the same cap, `phoneTileMax`)
+.mobile body.own-kb .letter {
+  --tile-max: 2.5rem;
+}
+// The big signs, centred over the keyboard
+html.mobile body.own-kb > .lexio-sign-layer {
+  --sign-pb: var(--own-kb-height, 13rem);
+}
+
 // Screen tabs (summary / ranking) don't stretch across wide desktop panels
 .game__container > .segmented-tabs,
 .game__container > .babel-scroll > .segmented-tabs {
@@ -7833,7 +7958,7 @@ html:not(.mobile) .round-timer__warning {
   // cqw / cqh: the list itself (a size container)
   .letter {
     --tile: min(
-      1.875rem,
+      var(--tile-max, 1.875rem),
       (100cqw - (var(--wordlist-columns, 3) - 1) * 0.5rem) / var(--sum-letters, 18) - 0.5px,
       max(0.6875rem, 100cqh / var(--wordlist-rows, 8))
     );
@@ -8287,11 +8412,12 @@ html:not(.mobile) .game__container--home {
   .word.active {
     border-width: 0;
   }
+  // (the 1 px gaps between rows too; no comments inside the value: a
+  // custom property keeps them and the whole value stops working)
   .letter {
     --tile: min(
-      1.875rem,
+      var(--tile-max, 1.875rem),
       (100cqw - (var(--wordlist-columns, 3) - 1) * 0.5rem) / var(--sum-letters, 18) - 0.5px,
-      // (the 1 px gaps between rows too)
       (100cqh - (var(--wordlist-rows, 8) - 1) * 1px) / var(--wordlist-rows, 8)
     );
   }

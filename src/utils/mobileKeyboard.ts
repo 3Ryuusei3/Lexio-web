@@ -1,6 +1,8 @@
 import type { TouchEvent } from "react";
 import { isMobileUserAgent } from "./mobileUserAgent";
 import { isInstalledPwa } from "./pwa";
+import { ownKeyboardOn } from "./ownKeyboard";
+import useGameStore from "../store/useGameStore";
 
 /**
  * The keyboard opens by itself when a round starts only in the installed app.
@@ -30,7 +32,9 @@ export function primeMobileKeyboard(tap: unknown = true) {
   if (
     typeof document === "undefined" ||
     !isMobileUserAgent() ||
-    !autoKeyboard()
+    !autoKeyboard() ||
+    // Solo with LEXIO's keyboard: the device's stays down
+    (ownKeyboardOn() && useGameStore.getState().players === "single")
   )
     return;
   if (!proxy) {
