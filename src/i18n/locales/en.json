@@ -1909,7 +1909,7 @@
       "lexico": "LEXICON",
       "perfeccion": "PERFECTION",
       "lexio": "LEXIO",
-      "apoyo": "SUPPORT",
+      "estratega": "STRATEGIST",
       "lince": "LYNX"
     },
     "finisherNow": "NOW +×{{x}}",
@@ -1918,7 +1918,6 @@
     "vault": "VAULT: +{{n}} COINS",
     "familyInfo": {
       "desc": "THE MORE CARDS OF A FAMILY YOU HAVE, THE MORE OFTEN ITS CARDS COME; WITH AN ADVANTAGE AND A PACT OF THE SAME FAMILY, STANDARD CAN COME",
-      "support": "SUPPORT IS NOT A FAMILY: IT HELPS ANY WAY OF PLAYING",
       "owned_one": "YOU HAVE {{count}}",
       "owned_other": "YOU HAVE {{count}}"
     },
