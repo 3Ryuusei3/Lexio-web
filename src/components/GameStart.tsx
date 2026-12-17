@@ -3,7 +3,8 @@ import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 import TopScores from "../atoms/TopScores";
-import { ModeOnboarding, UserNoticesBox, UserSection } from "../lazyScreens";
+import { HistoryScreen, ModeOnboarding, UserNoticesBox, UserSection } from "../lazyScreens";
+import useUserSubview from "../store/useUserSubview";
 import {
   cameByLink,
   highlightHowto,
@@ -833,10 +834,20 @@ export default function GameStart() {
   const userOpen = useGameStore((s) => s.userOpen) && hasValidName;
   // Leaving the home (a game, a room): back to the modes next time
   useEffect(() => () => useGameStore.getState().setUserOpen(false), []);
+  // "Mi usuario" › the game history: its own screen, the whole box (an
+  // account's; closing "Mi usuario" closes it)
+  const historyOpen =
+    useUserSubview((s) => s.history) &&
+    userOpen &&
+    authStatus === "account";
+  useEffect(() => {
+    if (!userOpen) useUserSubview.getState().setHistory(false);
+  }, [userOpen]);
+  const historyHeight = useUserSubview((s) => s.historyHeight);
   const onModes = homeStep === "modes" || userOpen;
   // Desktop "Mi usuario": two boxes like a mode's menu and its ranking (the
   // notices on the right)
-  const userSplit = userOpen && !isMobileUa;
+  const userSplit = userOpen && !isMobileUa && !historyOpen;
   // Desktop, the first visit: two boxes too, the name on the left and,
   // on the right, what can be played (the modes, one after another)
   // The first visit's home (the name, or ENTRAR)
@@ -853,7 +864,9 @@ export default function GameStart() {
   // only what's under the options changes, the screen doesn't come in again)
   // (FIESTA's crear / unirse are tabs of its menu: switching them is not
   // a new screen, nothing slides in)
-  const homeView = userOpen
+  const homeView = historyOpen
+    ? "history"
+    : userOpen
     ? "user"
     : homeStep === "modes"
       ? "modes"
@@ -868,7 +881,7 @@ export default function GameStart() {
           ? "fiesta-step2"
           : `menu-${gameMode}`;
   const homeDepth =
-    { modes: 0, user: 1, "fiesta-step2": 1.5, join: 2 }[homeView] ?? 1;
+    { modes: 0, user: 1, history: 1.5, "fiesta-step2": 1.5, join: 2 }[homeView] ?? 1;
   const homeRef = useSlideIn<HTMLDivElement>(homeView, homeDepth, {
     items:
       ".home__container > :not(.mode-picker, .home-welcome), .mode-picker__title, .mode-picker .mode-tile, .home-welcome > *, .ranking--lg, .mobile-ranking-view > *, .fiesta-settings > *",
@@ -953,13 +966,25 @@ export default function GameStart() {
   return (
     <>
       <div className="game__container game__container--home f-jc-c pos-rel">
-        <div className="h-section gap-lg" ref={homeRef}>
+        <div
+          className="h-section gap-lg"
+          ref={homeRef}
+          style={
+            historyOpen && historyHeight && !isMobileUa
+              ? ({ "--history-h": `${historyHeight}px` } as React.CSSProperties)
+              : undefined
+          }
+        >
           <div
             className={`home__container ${onModes && !userSplit && !welcomeSplit ? "home__container--modes" : ""} ${welcomeSplit ? "home__container--welcome" : ""} ${
               userOpen ? "home__container--user" : ""
-            }`}
+            } ${historyOpen ? "home__container--history" : ""}`}
           >
-            {userOpen ? (
+            {historyOpen ? (
+              <Suspense fallback={null}>
+                <HistoryScreen />
+              </Suspense>
+            ) : userOpen ? (
               <Suspense fallback={null}>
                 <UserSection split={userSplit} />
               </Suspense>

@@ -12,7 +12,6 @@ import useUserSubview from "../store/useUserSubview";
 import useSlideIn from "../hooks/useSlideIn";
 import { AccountForm, EntryView, ProfileView, focusAccountBox } from "./AccessModal";
 import FriendsView from "./FriendsView";
-import HistoryView from "./HistoryView";
 import LanguageSection from "./LanguageSection";
 import NoticesView from "./NoticesView";
 import { ClansContent } from "./ClansModal";
@@ -20,7 +19,7 @@ import PlayerTile from "./PlayerTile";
 import SegmentedTabs from "./SegmentedTabs";
 import StatsPanel from "./StatsPanel";
 
-type Section = "notices" | "friends" | "clans" | "account" | "history" | "language";
+type Section = "notices" | "friends" | "clans" | "account" | "language";
 
 /**
  * "Mi usuario": the player's own page, in the home's box (like a mode's
@@ -106,8 +105,6 @@ export default function UserSection({ split = false }: { split?: boolean }) {
 
   const sections: { key: Section; label: string; badge?: number }[] = [
     { key: "account", label: t("user.tabs.account") },
-    // (accounts: guests' games are kept, but only seen once they have one)
-    ...(isAccount ? [{ key: "history" as const, label: t("user.tabs.history") }] : []),
     ...(isAccount && withNotices
       ? [{ key: "notices" as const, label: t("user.tabs.notices"), badge: unread }]
       : []),
@@ -185,13 +182,35 @@ export default function UserSection({ split = false }: { split?: boolean }) {
             <FriendsView />
           ) : section === "clans" ? (
             <ClansContent />
-          ) : section === "history" && isAccount ? (
-            <HistoryView />
           ) : section === "language" ? (
             <LanguageSection />
           ) : isAccount ? (
             <>
               <StatsPanel />
+              {/* (accounts: guests' games are kept, but only seen once
+                  they have one) Its own screen, the whole box */}
+              <button
+                type="button"
+                className="user-history-open"
+                onClick={() =>
+                  useUserSubview
+                    .getState()
+                    .setHistory(
+                      true,
+                      document
+                        .querySelector(".game__container--home > .h-section")
+                        ?.getBoundingClientRect().height ?? null,
+                    )
+                }
+              >
+                <span className="user-history-open__text">
+                  <strong>{t("history.open")}</strong>
+                  <small>{t("history.openHint")}</small>
+                </span>
+                <span className="user-history-open__arrow" aria-hidden="true">
+                  ›
+                </span>
+              </button>
               <ProfileView onDone={close} inSection />
             </>
           ) : (

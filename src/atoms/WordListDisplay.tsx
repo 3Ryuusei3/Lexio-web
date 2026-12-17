@@ -14,6 +14,10 @@ interface WordListDisplayProps {
   playerName?: string;
   /** Instead of "ÚLTIMAS PALABRAS" */
   title?: string;
+  /** The "i" (tapping a word opens its meaning); false: none */
+  info?: boolean;
+  /** Mark the others' words (guessedByName ≠ playerName) whoever looks */
+  showOthers?: boolean;
 }
 
 /**
@@ -25,21 +29,26 @@ export default function WordListDisplay({
   columns,
   playerName,
   title,
+  info = true,
+  showOthers = false,
 }: WordListDisplayProps) {
   const { t } = useTranslation();
   const playLanguage = usePlayLanguage();
   const { role, hostPlays } = useGameStore();
   // Someone else's words in white only for those who play (a host's main
   // screen shows every found word the same)
-  const markOthers = !!playerName && (role === "player" || hostPlays);
+  const markOthers =
+    !!playerName && (showOthers || role === "player" || hostPlays);
 
   return (
     <div className="v-section score__container--box word-review pos-rel">
       <p>{title ?? t("common.lastWords")}</p>
       {/* What tapping a word does (RAE), on hover / tap */}
-      <Tooltip message={t("game.wordMeaningHint")}>
-        <div className="info-icon">i</div>
-      </Tooltip>
+      {info && (
+        <Tooltip message={t("game.wordMeaningHint")}>
+          <div className="info-icon">i</div>
+        </Tooltip>
+      )}
       <ul
         className="word-review__list"
         style={

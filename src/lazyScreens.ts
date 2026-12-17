@@ -23,6 +23,7 @@ const loaders = {
   FiestaScreen: () => import("./components/fiesta/FiestaScreen"),
   ClansModal: () => import("./atoms/ClansModal"),
   UserSection: () => import("./atoms/UserSection"),
+  HistoryScreen: () => import("./atoms/HistoryView"),
   ModeOnboarding: () => import("./atoms/ModeOnboarding"),
 };
 
@@ -42,6 +43,7 @@ export const BabelRevealLayer = lazy(loaders.BabelRevealLayer);
 export const FiestaScreen = lazy(loaders.FiestaScreen);
 export const ClansModal = lazy(loaders.ClansModal);
 export const UserSection = lazy(loaders.UserSection);
+export const HistoryScreen = lazy(loaders.HistoryScreen);
 export const UserNoticesBox = lazy(() =>
   loaders.UserSection().then((m) => ({ default: m.UserNoticesBox })),
 );

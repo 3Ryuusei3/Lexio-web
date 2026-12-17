@@ -14,6 +14,10 @@ interface Props {
   split?: boolean;
   /** Card just picked: tagged NUEVA */
   newCardId?: string | null;
+  /** Someone else's cards (a run in the history), not the run's */
+  cards?: OwnedCard[];
+  /** A card tapped (to see it whole) */
+  onPeek?: (card: OwnedCard) => void;
 }
 
 /** The cards the player has (advantages, pacts and the elite floors'
@@ -24,9 +28,12 @@ export default function BabelOwnedCards({
   selectedId = null,
   split = false,
   newCardId,
+  cards: given,
+  onPeek,
 }: Props) {
   const { t } = useTranslation();
-  const all = useBabelStore((s) => s.cards);
+  const own = useBabelStore((s) => s.cards);
+  const all = given ?? own;
   // (relics and old bonuses: their own column)
   const bonuses = selectable
     ? []
@@ -51,7 +58,7 @@ export default function BabelOwnedCards({
           variant="row"
           badge={c.id === newCardId ? t("babel.new") : undefined}
           selected={selectedId === c.id}
-          onClick={onSelect ? () => onSelect(c.id) : undefined}
+          onClick={onSelect ? () => onSelect(c.id) : onPeek ? () => onPeek(c) : undefined}
         />
       ))}
     </div>

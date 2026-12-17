@@ -7,12 +7,11 @@ import SegmentedTabs from "../../atoms/SegmentedTabs";
 import TopScores from "../../atoms/TopScores";
 import DifficultyTag from "../../atoms/DifficultyTag";
 import BabelTower from "../../atoms/BabelTower";
-import { formatMultiplier } from "../../atoms/BabelCard";
 import WordListDisplay from "../../atoms/WordListDisplay";
 import StatBox from "../../atoms/StatBox";
-import BabelPanel from "../../atoms/BabelPanel";
 import { BabelCardsPanel } from "./BabelPanels";
 import BabelOwnedCards from "./BabelOwnedCards";
+import BabelScoreBreakdown from "./BabelScoreBreakdown";
 import BabelPanelActions from "./BabelPanelActions";
 import useBabelSound from "../../modes/babel/useBabelSound";
 import winSound from "../../assets/sounds/win.mp3";
@@ -21,12 +20,7 @@ import useBabelStore from "../../store/useBabelStore";
 import useGameStore from "../../store/useGameStore";
 import useMobileLayout from "../../hooks/useMobileLayout";
 import { resetBabelRun, startBabelRun } from "../../modes/babel/controller";
-import {
-  CARD_BY_ID,
-  cardMultiplier,
-  computeEffects,
-  listedCards,
-} from "../../modes/babel/cards";
+import { computeEffects } from "../../modes/babel/cards";
 import { BOSS_FLOOR } from "../../modes/babel/floors";
 import { requestExit } from "../../utils/leaveToHome";
 import { saveRoomSession } from "../../realtime/roomSession";
@@ -34,14 +28,6 @@ import { useRoomRealtimeStore } from "../../realtime/roomRealtime";
 import useRoomManager from "../../hooks/useRoomManager";
 import { resetProgress } from "../../hooks/useRoomSync";
 import { showToast } from "../../atoms/Toast";
-import {
-  BOSS_BONUS,
-  climbMultiplier,
-  COIN_VALUE,
-  legacyScore,
-  perfectBonus,
-  floorsPassed,
-} from "../../modes/babel/economy";
 import BabelScroll from "../../atoms/BabelScroll";
 import { primeMobileKeyboard } from "../../utils/mobileKeyboard";
 import { soloPlayName } from "../../utils/soloName";
@@ -64,8 +50,6 @@ export default function BabelSummary() {
   const score = useBabelStore((s) => s.score);
   const durationMs = useBabelStore((s) => s.durationMs);
   const allCards = useBabelStore((s) => s.cards);
-  // (the bonuses have their own list)
-  const cards = listedCards(allCards);
   const coins = useBabelStore((s) => s.coins);
   const bossId = useBabelStore((s) => s.bossId);
   const results = useBabelStore((s) => s.results);
@@ -81,58 +65,7 @@ export default function BabelSummary() {
   const lastLevelWords = useGameStore((s) => s.lastLevelWords);
   const reached = won ? BOSS_FLOOR : floor;
   useBabelSound(won ? winSound : gameOverSound);
-  const pacts = cards.filter((c) => CARD_BY_ID[c.id]?.kind === "pact");
-  const climbed = floorsPassed(results);
-
   const perfectCount = results.filter((r) => r.perfect).length;
-  const coinsEarned = results.reduce((s, r) => s + r.coins, 0);
-  const timeLeft = results
-    .filter((r) => !r.boss)
-    .reduce((s, r) => s + r.timeLeft, 0);
-  const bossResult = results.find((r) => r.boss);
-
-  const rows: { label: string; detail?: string; value: number }[] = score
-    ? [
-        { label: t("babel.summary.letters"), value: score.letters },
-        {
-          label: t("babel.summary.climb"),
-          detail: t("babel.summary.climbDetail", { n: climbed }),
-          value: score.climb ?? 0,
-        },
-        {
-          label: t("babel.summary.coinsEarned"),
-          detail: t("babel.summary.coinsEarnedDetail", { n: coinsEarned }),
-          value: score.coinsEarned ?? 0,
-        },
-        {
-          label: t("babel.summary.time"),
-          detail: t("babel.summary.timeDetail", { s: timeLeft }),
-          value: score.time,
-        },
-        {
-          label: t("babel.summary.perfects"),
-          detail: `${perfectCount} × ${perfectBonus(computeEffects(allCards))}`,
-          value: score.perfects,
-        },
-        { label: t("babel.summary.bet"), value: score.bet },
-        { label: t("babel.summary.floorCards"), value: score.cards },
-        {
-          label: t("babel.summary.boss"),
-          detail: bossResult
-            ? t("babel.summary.bossDetail", {
-                bonus: BOSS_BONUS,
-                s: bossResult.timeLeft,
-              })
-            : undefined,
-          value: score.boss,
-        },
-        {
-          label: t("babel.summary.coinsRow"),
-          detail: `${coins} × ${COIN_VALUE}`,
-          value: score.coins,
-        },
-      ].filter((r) => r.value !== 0)
-    : [];
 
   const goHome = () => {
     if (multi) {
@@ -185,56 +118,12 @@ export default function BabelSummary() {
       : null;
 
   const breakdown = score && (
-    <BabelPanel
-      label={t("babel.summary.scoreTitle")}
-      className="babel-summary__box"
-    >
-      <ul className="babel-summary__rows">
-        {rows.map((r) => (
-          <li key={r.label} className="babel-row">
-            <span>
-              {r.label} {r.detail && <small>{r.detail}</small>}
-            </span>
-            <b>{r.value > 0 ? `+${num(r.value)}` : num(r.value)}</b>
-          </li>
-        ))}
-        <li className="babel-row babel-row--sub">
-          <span>{t("babel.summary.subtotal")}</span>
-          <b>{num(score.subtotal)}</b>
-        </li>
-        {score.multiplier !== 1 && (
-          <li className="babel-row babel-row--mult">
-            <span>
-              {t("babel.summary.multiplier")}{" "}
-              <small>
-                {[
-                  ...(climbed
-                    ? [
-                        t("babel.score.climbMult", {
-                          n: climbed,
-                          x: formatMultiplier(climbMultiplier(results, computeEffects(cards))),
-                        }),
-                      ]
-                    : []),
-                  ...pacts.map(
-                    (p) =>
-                      `${t(`babel.cards.${p.id}.name`)} ×${formatMultiplier(cardMultiplier(p))}`,
-                  ),
-                  // (each floor with the pacts it was played with)
-                  ...(pacts.length && !legacyScore(results) ? [t("babel.summary.pactsPerFloor")] : []),
-                  ...(score.noErrors ? [t("babel.summary.noErrors")] : []),
-                ].join(" · ")}
-              </small>
-            </span>
-            <b>×{formatMultiplier(score.multiplier)}</b>
-          </li>
-        )}
-        <li className="babel-row babel-row--total">
-          <span>{t("babel.summary.total")}</span>
-          <b>{num(score.total)}</b>
-        </li>
-      </ul>
-    </BabelPanel>
+    <BabelScoreBreakdown
+      score={score}
+      results={results}
+      cards={allCards}
+      coins={coins}
+    />
   );
 
   const ranking = (
