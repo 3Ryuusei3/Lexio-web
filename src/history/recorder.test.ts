@@ -16,8 +16,12 @@ import {
   detachGameRecorder,
   installGameRecorder,
   noteAttempt,
+  noteHints,
+  noteLexio,
   noteLiveWords,
+  noteReveal,
   noteRoundClock,
+  noteRoundPoints,
   resumeGameRecorder,
   savedRunFields,
   setSnapshotSource,
@@ -93,14 +97,19 @@ describe("game recorder", () => {
     await vi.runAllTimersAsync();
     set({ mode: "game" });
     const start = Date.now();
-    noteRoundClock("efusivos", start, 60_000);
+    noteRoundClock(1, "efusivos", start, 60_000, ["dark", "+longCombo"]);
     const board = [
       { word: "esos", guessed: false },
       { word: "seso", guessed: false },
       { word: "vies", guessed: false },
     ];
     noteLiveWords(board);
-    vi.advanceTimersByTime(2_000);
+    noteHints([{ word: "vies" }]);
+    noteLexio({ mode: null, fill: 0.2, tiers: {}, extra: 0, gold: 0 });
+    vi.advanceTimersByTime(1_000);
+    noteHints([{ word: "vies" }, { word: "vies" }, { word: "esos" }]);
+    noteLexio({ mode: { since: start + 1_000, until: start + 9_000, tier: 1 }, fill: 0, tiers: {}, extra: 0, gold: 0 });
+    vi.advanceTimersByTime(1_000);
     noteAttempt("seso");
     noteLiveWords([board[0], { ...board[1], guessed: true }, board[2]]);
     vi.advanceTimersByTime(1_500);
@@ -109,8 +118,18 @@ describe("game recorder", () => {
     noteAttempt("fuse");
     noteAttempt("esos");
     // (seconds won: the round is longer)
-    noteRoundClock("efusivos", start + 5_000, 65_000);
+    noteRoundClock(1, "efusivos", start + 5_000, 65_000, ["dark", "boss:x"]);
+    noteLexio({
+      mode: { since: start + 1_000, until: start + 10_000, tier: 1 },
+      fill: 0.5,
+      tiers: { seso: 1, fuse: 1 },
+      extra: 7.4,
+      gold: 0,
+    });
+    noteReveal();
+    noteRoundPoints(31);
     vi.advanceTimersByTime(500);
+    noteReveal();
     set({
       lastLevelWords: [
         { word: "esos", guessed: true },
@@ -122,11 +141,51 @@ describe("game recorder", () => {
     await vi.runAllTimersAsync();
     expect(history.updateGameRow).toHaveBeenCalledWith(
       42,
-      [{ w: "efusivos", f: ["seso", "esos", "vies"], n: 3, t: [2_000, 3_500, null], x: ["fuse"], r: 1, e: 4_000, d: 65_000 }],
+      [
+        {
+          w: "efusivos",
+          f: ["seso", "esos", "vies"],
+          n: 3,
+          t: [2_000, 3_500, null],
+          x: ["fuse"],
+          r: 1,
+          e: 4_000,
+          d: 65_000,
+          p: 31,
+          m: ["dark", "+longCombo", "boss:x"],
+          v: 3_500,
+          h: { vies: [0, 2], esos: [1_000, 1] },
+          l: { s: [[1_000, 10_000, 1]], fill: 0.5, w: { seso: 1 }, pts: 7 },
+        },
+      ],
       null,
       expect.anything(),
       undefined,
     );
+  });
+
+  it("a round's screen updating after it ended doesn't open it again", async () => {
+    set({ mode: "loading" });
+    await vi.runAllTimersAsync();
+    set({ mode: "game" });
+    noteRoundClock(1, "efusivos", Date.now(), 60_000);
+    noteLiveWords(words);
+    set({ lastLevelWords: words });
+    noteRoundClock(1, "efusivos", Date.now(), 61_000);
+    noteAttempt("seso");
+    // (the same board on a new screen: a new log)
+    noteRoundClock(2, "efusivos", Date.now(), 60_000);
+    noteLiveWords([{ word: "esos", guessed: true }, { word: "seso", guessed: false }]);
+    noteAttempt("seso");
+    set({ lastLevelWords: [{ word: "esos", guessed: true }, { word: "seso", guessed: true }] });
+    set({ mode: "lobby" });
+    await vi.runAllTimersAsync();
+    const sent = vi.mocked(history.updateGameRow).mock.calls.flatMap((c) => c[1]);
+    // (the first round: nothing typed in time; the second: seso, then esos untimed)
+    expect(sent.map((r) => [r.f, r.t])).toEqual([
+      [["esos"], [null]],
+      [["seso", "esos"], [0, null]],
+    ]);
   });
 
   it("back to the home in the middle: abandoned", async () => {

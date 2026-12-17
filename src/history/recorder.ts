@@ -72,7 +72,8 @@ const MAX_MISSES = 30;
 const MAX_MISS_LENGTH = 15;
 
 interface RoundLog {
-  /** The board word: a new one starts a new log */
+  /** The round's screen and board word: a new one starts a new log */
+  key: string;
   word: string;
   /** The clock's start (the first one seen: later shifts don't move it) */
   startedAt: number;
@@ -81,9 +82,27 @@ interface RoundLog {
   hits: Map<string, number>;
   misses: string[];
   repeats: number;
+  /** The challenges in play (board mechanics, era rules, boss…) */
+  tags: string[];
+  /** When the board's letters showed */
+  revealAt?: number;
+  /** Words with a letter showing: since when, and most letters seen */
+  hints: Map<string, [number, number]>;
+  /** MODO LEXIO: each step it went through [start, end, step] (real ms) */
+  lexio: { since: number; until: number; tier: number }[];
+  lexioSeen: boolean;
+  lexioFill: number;
+  lexioTiers: Record<string, number>;
+  lexioExtra: number;
+  goldExtra: number;
+  points: number | null;
 }
 
 let roundLog: RoundLog | null = null;
+/** The last round's log key, closed: late updates of its screen don't open it again */
+let closedKey: string | null = null;
+
+const ms = (log: RoundLog, at: number) => Math.max(0, Math.round(at - log.startedAt));
 
 const toRound = (word: string, words: Word[]): HistoryRound => {
   const found = words.filter((x) => x.guessed).map((x) => x.word);
@@ -92,15 +111,32 @@ const toRound = (word: string, words: Word[]): HistoryRound => {
   const at = (w: string) => log.hits.get(w) ?? Infinity;
   // (stable: words with no time keep the board's order, at the end)
   const ordered = [...found].sort((a, b) => at(a) - at(b));
+  const hints = [...log.hints.entries()];
+  const lexioWords = Object.entries(log.lexioTiers).filter(([w]) => found.includes(w));
   return {
     w: word,
     f: ordered,
     n: words.length,
-    t: ordered.map((w) => (log.hits.has(w) ? Math.max(0, Math.round(at(w) - log.startedAt)) : null)),
+    t: ordered.map((w) => (log.hits.has(w) ? ms(log, at(w)) : null)),
     ...(log.misses.length ? { x: [...log.misses] } : {}),
     ...(log.repeats ? { r: log.repeats } : {}),
-    e: Math.max(0, Math.round(Date.now() - log.startedAt)),
+    e: ms(log, Date.now()),
     d: Math.round(log.durationMs),
+    ...(log.points != null ? { p: Math.round(log.points) } : {}),
+    ...(log.tags.length ? { m: [...log.tags] } : {}),
+    ...(log.revealAt != null ? { v: ms(log, log.revealAt) } : {}),
+    ...(hints.length ? { h: Object.fromEntries(hints.map(([w, [t, n]]) => [w, [ms(log, t), n]])) } : {}),
+    ...(log.lexioSeen
+      ? {
+          l: {
+            s: log.lexio.map((x) => [ms(log, x.since), ms(log, x.until), x.tier]),
+            fill: Math.round(log.lexioFill * 100) / 100,
+            ...(lexioWords.length ? { w: Object.fromEntries(lexioWords) } : {}),
+            ...(log.lexioExtra ? { pts: Math.round(log.lexioExtra) } : {}),
+            ...(log.goldExtra ? { gold: Math.round(log.goldExtra) } : {}),
+          },
+        }
+      : {}),
   };
 };
 
@@ -195,6 +231,7 @@ function end(state: GameEnd) {
   run = null;
   liveWords = [];
   roundLog = null;
+  closedKey = null;
   if (autosaveTimer) clearTimeout(autosaveTimer);
   if (flushTimer) clearTimeout(flushTimer);
   // (after the last round's words and totals are in the store)
@@ -227,6 +264,7 @@ function onChange(s: State, prev: State) {
   ) {
     run.pending.push(toRound(s.randomWord, s.lastLevelWords));
     liveWords = [];
+    closedKey = roundLog?.key ?? null;
     roundLog = null;
     keepRun(plain(run));
     flushSoon();
@@ -278,12 +316,90 @@ export function noteLiveWords(words: Word[]) {
 }
 
 /** GameScreen: the round's clock (its first start counts; the length is
- *  the latest, with the seconds won or lost). A new board word, a new log */
-export function noteRoundClock(word: string, startedAt: number, durationMs: number) {
+ *  the latest, with the seconds won or lost) and its challenges. `screen`
+ *  tells one round's screen from the next (a board word can come again) */
+export function noteRoundClock(
+  screen: string | number,
+  word: string,
+  startedAt: number,
+  durationMs: number,
+  tags: string[] = [],
+) {
   if (!run) return;
-  if (!roundLog || roundLog.word !== word) {
-    roundLog = { word, startedAt, durationMs, hits: new Map(), misses: [], repeats: 0 };
-  } else roundLog.durationMs = durationMs;
+  const key = `${screen}|${word}`;
+  if (key === closedKey) return;
+  if (!roundLog || roundLog.key !== key) {
+    roundLog = {
+      key,
+      word,
+      startedAt,
+      durationMs,
+      hits: new Map(),
+      misses: [],
+      repeats: 0,
+      tags: [...tags],
+      hints: new Map(),
+      lexio: [],
+      lexioSeen: false,
+      lexioFill: 0,
+      lexioTiers: {},
+      lexioExtra: 0,
+      goldExtra: 0,
+      points: null,
+    };
+  } else {
+    roundLog.durationMs = durationMs;
+    for (const t of tags) if (!roundLog.tags.includes(t)) roundLog.tags.push(t);
+  }
+}
+
+/** GameScreen: the board's letters show now (the first time counts) */
+export function noteReveal() {
+  if (roundLog && roundLog.revealAt == null) roundLog.revealAt = Date.now();
+}
+
+/** GameScreen: the letters showing in the word list (gift, hints, cards,
+ *  MODO LEXIO's starts), one entry per letter */
+export function noteHints(hints: readonly { word: string }[]) {
+  const log = roundLog;
+  if (!log) return;
+  const count = new Map<string, number>();
+  for (const h of hints) count.set(h.word, (count.get(h.word) ?? 0) + 1);
+  const now = Date.now();
+  for (const [word, n] of count) {
+    const was = log.hints.get(word);
+    if (!was) log.hints.set(word, [now, n]);
+    else if (n > was[1]) was[1] = n;
+  }
+}
+
+/** GameScreen: MODO LEXIO as it is now (INFINITO, BABEL with its cards) */
+export function noteLexio(state: {
+  mode: { since?: number; until: number; tier?: number } | null;
+  fill: number;
+  tiers: Record<string, number>;
+  extra: number;
+  gold: number;
+}) {
+  const log = roundLog;
+  if (!log) return;
+  log.lexioSeen = true;
+  log.lexioFill = state.fill;
+  log.lexioTiers = { ...state.tiers };
+  log.lexioExtra = state.extra;
+  log.goldExtra = state.gold;
+  const m = state.mode;
+  if (!m) return;
+  const since = m.since ?? m.until;
+  const tier = m.tier ?? 1;
+  const last = log.lexio[log.lexio.length - 1];
+  if (last && last.since === since && last.tier === tier) last.until = m.until;
+  else if (log.lexio.length < 30) log.lexio.push({ since, until: m.until, tier });
+}
+
+/** GameScreen: the round's points as the screen shows them */
+export function noteRoundPoints(points: number) {
+  if (roundLog && Number.isFinite(points)) roundLog.points = points;
 }
 
 /** GameScreen: a word sent (Enter), before the mode's own handling: a word
@@ -320,6 +436,7 @@ export function detachGameRecorder() {
   run = null;
   liveWords = [];
   roundLog = null;
+  closedKey = null;
   if (!r) return;
   keepRun(plain(r));
   void r.chain.then(() => {
@@ -366,4 +483,5 @@ export const _resetRecorder = () => {
   run = null;
   liveWords = [];
   roundLog = null;
+  closedKey = null;
 };

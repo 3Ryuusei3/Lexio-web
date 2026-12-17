@@ -27,6 +27,25 @@ export interface HistoryRound {
   e?: number;
   /** The round's length in ms (with the seconds won or lost in it) */
   d?: number;
+  /** The round's points, as the screen showed them */
+  p?: number;
+  /** Challenges in play: board mechanics (dark, fake, hidden…), INFINITO's
+   *  era rules (+for / -against), BABEL's boss:<id> / elite / bonus */
+  m?: string[];
+  /** ms to when the board's letters showed */
+  v?: number;
+  /** Words with a letter showing: [ms since it showed, most letters seen] */
+  h?: Record<string, [number, number]>;
+  /** MODO LEXIO: s = each step [start ms, end ms, step 1–3], fill = the
+   *  bar at the end (0–1), w = words found in it (their step), pts = what
+   *  it added, gold = of it, FICHA DE ORO's */
+  l?: {
+    s: [number, number, number][];
+    fill: number;
+    w?: Record<string, number>;
+    pts?: number;
+    gold?: number;
+  };
 }
 
 export interface GameTotals {
