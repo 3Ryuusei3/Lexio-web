@@ -79,15 +79,24 @@ export type BabelReveal = (
 
 /** One thing in the run's log */
 export interface BabelLogEntry {
-  type: "pick" | "buy" | "reroll" | "event";
+  /** pick: a card or relic chosen · buy · reroll (shop: the new offers in
+   *  `offered`; a choice's, none) · event (also the elite or normal path)
+   *  · shop: what a shop opened with · upgrade: Herrero's card · swap:
+   *  Trueque (id given, got received) · plan: a strategy card's choice */
+  type: "pick" | "buy" | "reroll" | "event" | "shop" | "upgrade" | "swap" | "plan";
   floor: number;
   /** Card picked / card bought */
   id?: string;
   /** Shop item / event reward */
   item?: string;
-  /** Cards or rewards offered */
+  /** Cards or rewards offered (shop: the item, or card:<id>) */
   offered?: string[];
+  /** Shop: each offer's price, as `offered` */
+  prices?: number[];
   price?: number;
+  /** What came of it: Tragaperras' coins, the chest's card ("" none),
+   *  Trueque's new card, a strategy card's pick */
+  got?: string | number;
 }
 
 /** LEXIO on a floor (the ladder of INFINITO, always on in BABEL): what

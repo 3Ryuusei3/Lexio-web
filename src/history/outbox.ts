@@ -12,6 +12,7 @@ import {
   startGameRow,
   updateGameRow,
   type GameEnd,
+  type GameInfo,
   type GameTotals,
   type HistoryRound,
 } from "../services/gameHistory";
@@ -36,6 +37,8 @@ export interface OutboxRun {
   end?: GameEnd;
   /** Its autosave goes once it's sent (it ended) */
   dropSave?: boolean;
+  /** How it went besides its rounds (sent once, with the next call) */
+  info?: GameInfo;
 }
 
 let cache: OutboxRun[] | null = null;
@@ -114,12 +117,13 @@ async function sendRunNow(r: OutboxRun): Promise<SendResult> {
       if (r.gameId == null) {
         r.gameId = -1;
         r.end = undefined;
-      } else if (r.end) await updateGameRow(r.gameId, [], null, r.totals, r.end);
+      } else if (r.end || r.info) await updateGameRow(r.gameId, [], null, r.totals, r.end, r.info);
     } else if (r.gameId > 0) {
-      await updateGameRow(r.gameId, rounds, null, r.totals, r.end);
+      await updateGameRow(r.gameId, rounds, null, r.totals, r.end, r.info);
       r.pending.splice(0, rounds.length);
     }
     r.end = undefined;
+    r.info = undefined;
     if (r.dropSave) {
       await dropSavedGameRow(r.mode, r.runId);
       r.dropSave = false;

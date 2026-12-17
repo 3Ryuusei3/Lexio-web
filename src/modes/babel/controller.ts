@@ -85,6 +85,7 @@ import {
   shopLifeChance,
   type FloorPointsFrom,
   type FloorResult,
+  type ShopOffer,
 } from "./economy";
 import { getPlayLanguage } from "../../i18n/playLanguage";
 
@@ -990,6 +991,10 @@ export const startNextFloor = () => {
   }
   // (the path taken, in the run's log: to balance the elite floors)
   if (fork) log({ type: "event", item: run.eliteNext ? "elite" : "normal" });
+  // (the strategy cards' choices for this floor)
+  for (const c of run.cards) {
+    if (c.pick != null && CARD_BY_ID[c.id]?.kind === "strategy") log({ type: "plan", id: c.id, got: c.pick });
+  }
   run.patch({ elite, eliteNext: null, pathVotes: {}, floorIntro: false });
   goToFloor(next);
 };
@@ -1038,6 +1043,7 @@ const afterChoice = () => {
       phase: "shop",
       visitedStops: [...after.visitedStops, after.floor],
     });
+    log({ type: "shop", ...shopOffered(shop) });
     if (!isRoomRun()) useGameStore.getState().setMode("shop");
     return;
   }
@@ -1293,6 +1299,17 @@ const log = (entry: Omit<BabelLogEntry, "floor">) => {
   const run = useBabelStore.getState();
   run.patch({ log: [...run.log, { ...entry, floor: run.floor }] });
 };
+/** What came of the log's last entry (Tragaperras, chest) */
+const logGot = (got: string | number) => {
+  const run = useBabelStore.getState();
+  const last = run.log[run.log.length - 1];
+  if (last) run.patch({ log: [...run.log.slice(0, -1), { ...last, got }] });
+};
+/** A shop's offers, as the log keeps them */
+const shopOffered = (shop: ShopOffer[]) => ({
+  offered: shop.map((o) => (o.cardId ? `card:${o.cardId}` : o.item)),
+  prices: shop.map((o) => o.price),
+});
 
 /** Trato del diablo: an epic advantage that acts now and a pact, none
  *  you have nor clashing with yours (null: nothing left to give) */
@@ -1614,13 +1631,13 @@ export const rerollShop = () => {
   const price = rerollPrice(run.rerolls, effects());
   // Not while a bought item waits for its card or the boss is being picked
   if (run.coins < price || run.pendingPick || run.bossOptions) return;
-  log({ type: "reroll", price });
   // (the extra life: not always after a reroll; in the last shop, less
   // often without CORAZONES cards)
   const shop = generateShop(run.floor, run.cards, shopEffects(), Math.random, run.seenShop, {
     exclude: bossExclusions(),
     lifeChance: shopLifeChance(run.cards, run.floor, true),
   });
+  log({ type: "reroll", price, ...shopOffered(shop) });
   run.patch({
     coins: run.coins - price,
     rerolls: run.rerolls + 1,
@@ -1702,6 +1719,7 @@ export const buy = (offerKey: string): BuyResult => {
         // (rooms: the reels on every screen, see BabelRevealLayer)
         reveal: { n: (run.reveal?.n ?? 0) + 1, kind: "slots", won, paid: offer.price },
       });
+      logGot(won);
       return { ok: true, jackpot: won, paid: offer.price };
     }
     case "card":
@@ -1715,6 +1733,7 @@ export const buy = (offerKey: string): BuyResult => {
         ...pay,
         reveal: { n: (run.reveal?.n ?? 0) + 1, kind: "chest", card: won },
       });
+      logGot(won ?? "");
       if (won) addCard(won);
       return { ok: true, chest: won };
     }
@@ -1782,6 +1801,7 @@ export const resolvePick = (cardId: string): string | null => {
       reveal: { n: (run.reveal?.n ?? 0) + 1, kind: "upgrade", card: cardId },
     });
     upgradedNow(cardId);
+    if (!fromEvent) log({ type: "upgrade", id: cardId, item: "blacksmith" });
     if (fromEvent) {
       log({
         type: "event",
@@ -1805,6 +1825,7 @@ export const resolvePick = (cardId: string): string | null => {
       return null;
     }
     run.patch({ cards: rest, pendingPick: null });
+    log({ type: "swap", id: cardId, got: next.id });
     addCard(next.id);
     return next.id;
   }

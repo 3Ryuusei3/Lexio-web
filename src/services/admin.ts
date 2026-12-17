@@ -8,6 +8,9 @@ import { create } from "zustand";
 import { supabase } from "../lib/supabase";
 import type { HistoryGame, HistoryGameDetail } from "./gameHistory";
 import type { PlayedBoard } from "../domain/wordStats";
+import type { InsightRow } from "../domain/roundInsights";
+import type { BabelRunRow } from "../domain/babelInsights";
+import type { GameInfoRow } from "../domain/exitInsights";
 
 async function call<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
   const { data, error } = await supabase.rpc(fn, args);
@@ -229,6 +232,14 @@ export const setAdminRequests = (ids: number[], state: RequestState) =>
 
 export const getWordBoards = (language: string, days: number) =>
   call<PlayedBoard[]>("admin_word_boards", { p_language: language, p_days: days });
+
+/** RONDAS: the solo rounds that keep how they went, newest first */
+export const getRoundInsights = (language: string, days: number, limit = 5000) =>
+  call<InsightRow[]>("admin_round_insights", { p_language: language, p_days: days, p_limit: limit });
+
+/** BABEL runs and how solo games went (admin_game_info) */
+export const getGameInfo = (language: string, days: number, limit = 3000) =>
+  call<{ babel: BabelRunRow[]; games: GameInfoRow[] }>("admin_game_info", { p_language: language, p_days: days, p_limit: limit });
 
 // ── Actions ─────────────────────────────────────────────────────────────
 export const setAdminRole = (userId: string, admin: boolean) =>

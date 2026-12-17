@@ -12,9 +12,17 @@ import useGameStore from "../store/useGameStore";
 import * as history from "../services/gameHistory";
 import {
   _resetRecorder,
+  _setHidden,
   currentRunId,
   detachGameRecorder,
   installGameRecorder,
+  noteAttempt,
+  noteHints,
+  noteLexio,
+  noteLiveWords,
+  noteReveal,
+  noteRoundClock,
+  noteRoundPoints,
   resumeGameRecorder,
   savedRunFields,
   setSnapshotSource,
@@ -69,6 +77,7 @@ describe("game recorder", () => {
       null,
       expect.objectContaining({ score: 12, rounds: 1 }),
       undefined,
+      undefined,
     );
     // Between rounds it's autosaved, with its run
     expect(history.autosaveGameRow).toHaveBeenCalledWith(
@@ -80,9 +89,135 @@ describe("game recorder", () => {
     set({ mode: "game" });
     set({ mode: "lost" });
     await vi.runAllTimersAsync();
-    expect(history.updateGameRow).toHaveBeenLastCalledWith(42, [], null, expect.anything(), "finished");
+    expect(history.updateGameRow).toHaveBeenLastCalledWith(42, [], null, expect.anything(), "finished", expect.objectContaining({ exit: expect.objectContaining({ screen: "game" }) }));
     expect(history.dropSavedGameRow).toHaveBeenCalledTimes(1);
     expect(currentRunId()).toBeNull();
+  });
+
+  it("keeps the order words were found in, their times, misses and repeats", async () => {
+    set({ mode: "loading" });
+    await vi.runAllTimersAsync();
+    set({ mode: "game" });
+    const start = Date.now();
+    noteRoundClock(1, "efusivos", start, 60_000, ["dark", "+longCombo"]);
+    const board = [
+      { word: "esos", guessed: false },
+      { word: "seso", guessed: false },
+      { word: "vies", guessed: false },
+    ];
+    noteLiveWords(board);
+    noteHints([{ word: "vies" }]);
+    noteLexio({ mode: null, fill: 0.2, tiers: {}, extra: 0, gold: 0 });
+    vi.advanceTimersByTime(1_000);
+    noteHints([{ word: "vies" }, { word: "vies" }, { word: "esos" }]);
+    noteLexio({ mode: { since: start + 1_000, until: start + 9_000, tier: 1 }, fill: 0, tiers: {}, extra: 0, gold: 0 });
+    vi.advanceTimersByTime(1_000);
+    noteAttempt("seso");
+    noteLiveWords([board[0], { ...board[1], guessed: true }, board[2]]);
+    vi.advanceTimersByTime(1_500);
+    noteAttempt("  SESO ");
+    noteAttempt("fuse");
+    noteAttempt("fuse");
+    noteAttempt("esos");
+    // (seconds won: the round is longer)
+    noteRoundClock(1, "efusivos", start + 5_000, 65_000, ["dark", "boss:x"]);
+    noteLexio({
+      mode: { since: start + 1_000, until: start + 10_000, tier: 1 },
+      fill: 0.5,
+      tiers: { seso: 1, fuse: 1 },
+      extra: 7.4,
+      gold: 0,
+    });
+    noteReveal();
+    noteRoundPoints(31);
+    vi.advanceTimersByTime(500);
+    noteReveal();
+    set({
+      lastLevelWords: [
+        { word: "esos", guessed: true },
+        { word: "seso", guessed: true },
+        { word: "vies", guessed: true }, // (not typed: given)
+      ],
+    });
+    set({ mode: "lobby" });
+    await vi.runAllTimersAsync();
+    expect(history.updateGameRow).toHaveBeenCalledWith(
+      42,
+      [
+        {
+          w: "efusivos",
+          f: ["seso", "esos", "vies"],
+          n: 3,
+          t: [2_000, 3_500, null],
+          x: ["fuse"],
+          r: 1,
+          e: 4_000,
+          d: 65_000,
+          p: 31,
+          m: ["dark", "+longCombo", "boss:x"],
+          v: 3_500,
+          h: { vies: [0, 2], esos: [1_000, 1] },
+          l: { s: [[1_000, 10_000, 1]], fill: 0.5, w: { seso: 1 }, pts: 7 },
+        },
+      ],
+      null,
+      expect.anything(),
+      undefined,
+      undefined,
+    );
+  });
+
+  it("a round's screen updating after it ended doesn't open it again", async () => {
+    set({ mode: "loading" });
+    await vi.runAllTimersAsync();
+    set({ mode: "game" });
+    noteRoundClock(1, "efusivos", Date.now(), 60_000);
+    noteLiveWords(words);
+    set({ lastLevelWords: words });
+    noteRoundClock(1, "efusivos", Date.now(), 61_000);
+    noteAttempt("seso");
+    // (the same board on a new screen: a new log)
+    noteRoundClock(2, "efusivos", Date.now(), 60_000);
+    noteLiveWords([{ word: "esos", guessed: true }, { word: "seso", guessed: false }]);
+    noteAttempt("seso");
+    set({ lastLevelWords: [{ word: "esos", guessed: true }, { word: "seso", guessed: true }] });
+    set({ mode: "lobby" });
+    await vi.runAllTimersAsync();
+    const sent = vi.mocked(history.updateGameRow).mock.calls.flatMap((c) => c[1]);
+    // (the first round: nothing typed in time; the second: seso, then esos untimed)
+    expect(sent.map((r) => [r.f, r.t])).toEqual([
+      [["esos"], [null]],
+      [["seso", "esos"], [0, null]],
+    ]);
+  });
+
+  it("how the game went: hidden page, screens between rounds, where it was left", async () => {
+    set({ mode: "loading" });
+    await vi.runAllTimersAsync();
+    set({ mode: "game" });
+    const start = Date.now();
+    noteRoundClock(1, "efusivos", start, 60_000);
+    noteLiveWords(words);
+    vi.advanceTimersByTime(1_000);
+    _setHidden(true);
+    vi.advanceTimersByTime(4_000);
+    _setHidden(false);
+    set({ lastLevelWords: words });
+    set({ mode: "lobby" });
+    vi.advanceTimersByTime(3_000);
+    set({ mode: "game", randomWord: "fusiones" });
+    noteRoundClock(2, "fusiones", Date.now(), 60_000);
+    noteLiveWords(words);
+    vi.advanceTimersByTime(2_000);
+    set({ mode: "start" });
+    await vi.runAllTimersAsync();
+    const calls = vi.mocked(history.updateGameRow).mock.calls;
+    expect(calls.flatMap((c) => c[1]).find((r) => r.w === "efusivos")?.o).toBe(4_000);
+    const info = calls[calls.length - 1][5]!;
+    expect(info.hiddenMs).toBe(4_000);
+    expect(info.screens).toEqual({ loading: [1, 0], lobby: [1, 3_000] });
+    expect(info.exit).toMatchObject({ screen: "game", level: 1, roundMs: 2_000 });
+    expect(info.exit?.round?.w).toBe("fusiones");
   });
 
   it("back to the home in the middle: abandoned", async () => {
@@ -90,7 +225,7 @@ describe("game recorder", () => {
     set({ mode: "game" });
     set({ mode: "start" });
     await vi.runAllTimersAsync();
-    expect(history.updateGameRow).toHaveBeenLastCalledWith(42, [], null, expect.anything(), "abandoned");
+    expect(history.updateGameRow).toHaveBeenLastCalledWith(42, [], null, expect.anything(), "abandoned", expect.anything());
   });
 
   it("GUARDAR Y SALIR leaves the game open, and it goes on with the same row", async () => {
@@ -102,7 +237,7 @@ describe("game recorder", () => {
     detachGameRecorder();
     set({ mode: "start" });
     await vi.runAllTimersAsync();
-    expect(history.updateGameRow).not.toHaveBeenCalledWith(42, [], null, expect.anything(), "abandoned");
+    expect(history.updateGameRow).not.toHaveBeenCalledWith(42, [], null, expect.anything(), "abandoned", expect.anything());
 
     resumeGameRecorder({ gameMode: "infinite", ...fields });
     expect(currentRunId()).toBe(fields.runId);
@@ -142,7 +277,7 @@ describe("game recorder", () => {
     expect(history.startGameRow).toHaveBeenCalledWith(
       expect.objectContaining({ rounds: [{ w: "efusivos", f: ["esos"], n: 2 }], startedAt: kept.startedAt }),
     );
-    expect(history.updateGameRow).toHaveBeenLastCalledWith(77, [], null, expect.anything(), "finished");
+    expect(history.updateGameRow).toHaveBeenLastCalledWith(77, [], null, expect.anything(), "finished", expect.anything());
     expect(history.dropSavedGameRow).toHaveBeenCalledWith("infinite", kept.runId);
     expect(outboxRun(kept.runId)).toBeNull();
   });

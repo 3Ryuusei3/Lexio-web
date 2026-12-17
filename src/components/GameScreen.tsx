@@ -1,5 +1,13 @@
 import { useEffect, useState, useRef, useCallback, useMemo } from "react";
-import { noteLiveWords } from "../history/recorder";
+import {
+  noteAttempt,
+  noteHints,
+  noteLexio,
+  noteLiveWords,
+  noteReveal,
+  noteRoundClock,
+  noteRoundPoints,
+} from "../history/recorder";
 import { seeded, useGiftHints } from "../utils/giftHints";
 import ScreenSign from "../atoms/ScreenSign";
 import { useTranslation } from "react-i18next";
@@ -856,6 +864,61 @@ export default function GameScreen() {
     noteLiveWords(words);
   }, [words]);
 
+  // History (solo): the round's clock and challenges, to time each word
+  // found; when the letters show, the hints, MODO LEXIO and the points
+  const roundTags = useMemo(() => {
+    const tags: string[] = Object.entries(gameMechanics)
+      .filter(([, on]) => on)
+      .map(([key]) => key);
+    if (isArcade) {
+      tags.push(...arcadeEra.rules.good.map((id) => `+${id}`), ...arcadeEra.rules.bad.map((id) => `-${id}`));
+    }
+    if (isBabel) {
+      const st = useBabelStore.getState();
+      if (st.bonusFloor) tags.push("bonus");
+      else if (st.floor >= BOSS_FLOOR && st.bossId) tags.push(`boss:${st.bossId}`);
+      else if (st.elite) tags.push("elite");
+    }
+    return tags.join(",");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gameMechanics, isArcade, isBabel, arcadeEra.rules, randomWord]);
+  useEffect(() => {
+    if (mode !== "game") return;
+    noteRoundClock(mountedAt, randomWord, startedAt, durationMs, roundTags ? roundTags.split(",") : []);
+  }, [mode, mountedAt, randomWord, startedAt, durationMs, roundTags]);
+  const lettersShowing = percentage > 0 && percentage <= showLettersPercentage;
+  useEffect(() => {
+    if (mode === "game" && lettersShowing && doneAt === null) noteReveal();
+  }, [mode, lettersShowing, doneAt]);
+  useEffect(() => {
+    if (mode === "game") noteHints(hostHints);
+  }, [mode, hostHints]);
+  const babelFloorLexio = useBabelStore((st) => (isBabel ? st.floorLexio : 0));
+  const lexioOn = isArcade || !!babelLexioRound;
+  useEffect(() => {
+    if (mode !== "game" || !lexioOn) return;
+    noteLexio({
+      mode: shownArcadeRound.mode,
+      fill: shownArcadeRound.fill,
+      tiers: shownArcadeRound.lexioTiers,
+      extra: isBabel ? babelFloorLexio : arcadeRound.lexioExtra,
+      gold: isBabel ? 0 : arcadeRound.goldExtra,
+    });
+  }, [
+    mode,
+    lexioOn,
+    isBabel,
+    shownArcadeRound.mode,
+    shownArcadeRound.fill,
+    shownArcadeRound.lexioTiers,
+    babelFloorLexio,
+    arcadeRound.lexioExtra,
+    arcadeRound.goldExtra,
+  ]);
+  useEffect(() => {
+    if (mode === "game") noteRoundPoints(shownPoints);
+  }, [mode, shownPoints]);
+
   const {
     status: connectionStatus,
     syncNow,
@@ -1317,6 +1380,22 @@ export default function GameScreen() {
     },
     [canFinish, finishRound, handleKeyDown, inputWord, possibleWords, arcadeWrongWord],
   );
+  const modeKeyDown = isBabel
+    ? babel.handleKeyDown
+    : endSign
+      ? null // (finished: nothing more counts)
+      : isArcade
+        ? arcadeKeyDown
+        : handleKeyDown;
+  // Every word sent goes to the history first (found, repeated or wrong)
+  const recordedKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLInputElement>) => {
+      if (!modeKeyDown) return;
+      if (e.key === "Enter" && doneAt === null) noteAttempt(inputWord);
+      modeKeyDown(e);
+    },
+    [modeKeyDown, inputWord, doneAt],
+  );
 
   useEffect(() => {
     if (!hitAudioRef.current) {
@@ -1611,15 +1690,7 @@ export default function GameScreen() {
           players={players as "single" | "multi"}
           inputWord={inputWord}
           handleChange={handleChange}
-          handleKeyDown={
-            isBabel
-              ? babel.handleKeyDown
-              : endSign
-                ? () => {} // (finished: nothing more counts)
-                : isArcade
-                  ? arcadeKeyDown
-                  : handleKeyDown
-          }
+handleKeyDown={recordedKeyDown}
           possibleWords={possibleWords}
           correctWords={correctWords}
           volume={volume}

@@ -9,11 +9,45 @@ import { getDeviceId } from "../utils/deviceId";
 import { isInstalledPwa } from "../utils/pwa";
 import { isMobileLayout } from "../hooks/useMobileLayout";
 
-/** One round as kept: board word, words found, words to find */
+/** One round as kept: board word, words found, words to find. Since
+ *  word-timing (solo), `f` goes in the order the words were found and the
+ *  rest says how the round went */
 export interface HistoryRound {
   w: string;
   f: string[];
   n?: number;
+  /** ms from the clock's start to each word of `f` (null: not typed, e.g.
+   *  given by a card) */
+  t?: (number | null)[];
+  /** Words typed that aren't on the board (distinct, in order, at most 30) */
+  x?: string[];
+  /** Words typed again after being found */
+  r?: number;
+  /** ms from the clock's start to the round's end (real time: pauses too) */
+  e?: number;
+  /** The round's length in ms (with the seconds won or lost in it) */
+  d?: number;
+  /** The round's points, as the screen showed them */
+  p?: number;
+  /** ms with the page hidden during the round (its times include them) */
+  o?: number;
+  /** Challenges in play: board mechanics (dark, fake, hidden…), INFINITO's
+   *  era rules (+for / -against), BABEL's boss:<id> / elite / bonus */
+  m?: string[];
+  /** ms to when the board's letters showed */
+  v?: number;
+  /** Words with a letter showing: [ms since it showed, most letters seen] */
+  h?: Record<string, [number, number]>;
+  /** MODO LEXIO: s = each step [start ms, end ms, step 1–3], fill = the
+   *  bar at the end (0–1), w = words found in it (their step), pts = what
+   *  it added, gold = of it, FICHA DE ORO's */
+  l?: {
+    s: [number, number, number][];
+    fill: number;
+    w?: Record<string, number>;
+    pts?: number;
+    gold?: number;
+  };
 }
 
 export interface GameTotals {
@@ -98,14 +132,44 @@ const updateArgs = (
   p_state: state ?? null,
 });
 
+/** How the game went besides its rounds (games.data.info, migration
+ *  20270109120000_game_info): page hidden, screens between rounds, where
+ *  it was left, BABEL's run */
+export interface GameInfo {
+  hiddenMs?: number;
+  /** Each screen between rounds: [visits, ms] */
+  screens?: Record<string, [number, number]>;
+  exit?: {
+    /** The screen it was left on (the store's mode, or "saved") */
+    screen: string;
+    level: number;
+    /** BABEL: its phase */
+    phase?: string;
+    /** Left during a round: how long into it, and the round as it was */
+    roundMs?: number;
+    round?: HistoryRound;
+  };
+  babel?: Record<string, unknown>;
+}
+
+/** Without the info variant (PGRST202): the old call, the info is lost */
+let noInfo = false;
+
 export async function updateGameRow(
   id: number,
   rounds: HistoryRound[],
   current: HistoryRound | null,
   totals: GameTotals | null,
   state?: GameEnd,
+  info?: GameInfo | null,
 ): Promise<void> {
   if (missing) return;
+  if (info && !noInfo) {
+    const { error } = await supabase.rpc("update_game", { ...updateArgs(id, rounds, current, totals, state), p_info: info });
+    if (!error) return;
+    if (error.code !== "PGRST202") throw new Error(error.message);
+    noInfo = true;
+  }
   const { error } = await supabase.rpc("update_game", updateArgs(id, rounds, current, totals, state));
   if (error && !isMissing(error)) throw new Error(error.message);
 }
