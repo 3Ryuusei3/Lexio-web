@@ -2298,6 +2298,7 @@
       "friends": "FRIENDS",
       "clans": "CLANS",
       "account": "ACCOUNT",
+      "history": "HISTORY",
       "language": "SETTINGS"
     },
     "icon": {
@@ -3709,5 +3710,34 @@
     "savedLabel": "SAVED",
     "end": "QUIT",
     "resumeGame": "CONTINUE"
+  },
+  "history": {
+    "all": "ALL",
+    "empty": "NO GAMES HERE YET",
+    "loading": "LOADING…",
+    "more": "SHOW MORE",
+    "error": "COULDN'T LOAD IT",
+    "retry": "TRY AGAIN",
+    "unavailable": "THE HISTORY ISN'T AVAILABLE YET",
+    "group": "GROUP",
+    "won": "CONQUERED",
+    "level": "LEVEL {{n}}",
+    "floor": "FLOOR {{n}}",
+    "place": "{{place}} OF {{n}}",
+    "state": {
+      "playing": "IN PROGRESS",
+      "abandoned": "UNFINISHED",
+      "finished": "FINISHED"
+    },
+    "points": "POINTS",
+    "reached": "YOU REACHED",
+    "result": "PLACE",
+    "roundsTitle": "ROUNDS",
+    "floors": "FLOORS",
+    "time": "TIME",
+    "players": "PLAYERS",
+    "found": "{{f}} OF {{n}}",
+    "foundRoom": "YOURS: {{f}} OF {{n}}",
+    "noWords": "THIS GAME HAS NO SAVED WORDS"
   }
 }

@@ -9,6 +9,8 @@ import { readPendingScores, removePendingScore, type QueuedScore } from "./pendi
 import { sendScoreWithNextId } from "./rooms";
 import { sendRunScore, type NewRunScore } from "./runScores";
 import { sendDailyChallengeScore, type DailyScoreParams } from "./dailyChallenge";
+import { flushHistoryOutbox, hasOutbox } from "../history/outbox";
+import { currentRunId } from "../history/recorder";
 
 function send(item: QueuedScore): Promise<{ error: unknown }> {
   switch (item.kind) {
@@ -25,8 +27,11 @@ let flushing: Promise<void> | null = null;
 
 export function flushPendingScores(): Promise<void> {
   if (flushing) return flushing;
-  if (!isOnline() || readPendingScores().length === 0) return Promise.resolve();
+  if (!isOnline() || (readPendingScores().length === 0 && !hasOutbox())) return Promise.resolve();
   flushing = (async () => {
+    // The history's games first (history/outbox): each score then finds
+    // its game instead of making another
+    await flushHistoryOutbox(currentRunId()).catch(() => undefined);
     for (const item of [...readPendingScores()]) {
       let error: unknown;
       try {

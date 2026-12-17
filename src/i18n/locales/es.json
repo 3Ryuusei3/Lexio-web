@@ -2283,6 +2283,7 @@
       "friends": "AMIGOS",
       "clans": "CLANES",
       "account": "CUENTA",
+      "history": "HISTORIAL",
       "language": "AJUSTES"
     },
     "icon": {
@@ -3694,5 +3695,34 @@
     "savedLabel": "GUARDADA",
     "end": "ABANDONAR",
     "resumeGame": "CONTINUAR"
+  },
+  "history": {
+    "all": "TODOS",
+    "empty": "AÚN NO HAY PARTIDAS AQUÍ",
+    "loading": "CARGANDO…",
+    "more": "VER MÁS",
+    "error": "NO SE HA PODIDO CARGAR",
+    "retry": "REINTENTAR",
+    "unavailable": "EL HISTORIAL AÚN NO ESTÁ DISPONIBLE",
+    "group": "GRUPO",
+    "won": "CONQUISTADA",
+    "level": "NIVEL {{n}}",
+    "floor": "PISO {{n}}",
+    "place": "{{place}}º DE {{n}}",
+    "state": {
+      "playing": "EN CURSO",
+      "abandoned": "SIN TERMINAR",
+      "finished": "TERMINADA"
+    },
+    "points": "PUNTOS",
+    "reached": "LLEGASTE A",
+    "result": "PUESTO",
+    "roundsTitle": "RONDAS",
+    "floors": "PISOS",
+    "time": "TIEMPO",
+    "players": "JUGADORES",
+    "found": "{{f}} DE {{n}}",
+    "foundRoom": "TUYAS: {{f}} DE {{n}}",
+    "noWords": "ESTA PARTIDA NO TIENE PALABRAS GUARDADAS"
   }
 }

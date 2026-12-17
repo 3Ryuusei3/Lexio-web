@@ -7,6 +7,7 @@ import useGameStore from "../../store/useGameStore";
 import { loadWordList, type WordListKey } from "../../data/wordLists";
 import { finishRoundToLost, withRetry } from "../../services/multiplayer";
 import { roomRealtime } from "../../realtime/roomRealtime";
+import { saveFiestaResult } from "../../services/gameHistory";
 import {
   TRIAL_SEED,
   act,
@@ -69,7 +70,21 @@ function apply(next: FiestaRunState | null) {
 function onPartyEnd() {
   stopClock();
   const code = useGameStore.getState().roomCode;
-  if (code) void withRetry(() => finishRoundToLost(code)).then(() => roomRealtime.resync());
+  if (!code) return;
+  // The podium to the history (not the trial party): before the room ends
+  const f = useFiestaStore.getState();
+  const saved = f.trial
+    ? Promise.resolve()
+    : saveFiestaResult(
+        code,
+        f.players.map((p) => ({ id: p.id, score: Math.round(f.scores[p.id] ?? 0) })),
+        {
+          list: f.list,
+          count: f.count,
+          games: f.history.map((g) => ({ g: g.game, t: g.team, p: g.points })),
+        },
+      ).catch((e) => console.error("Error saving FIESTA result:", e));
+  void saved.then(() => withRetry(() => finishRoundToLost(code))).then(() => roomRealtime.resync());
 }
 
 function stopClock() {

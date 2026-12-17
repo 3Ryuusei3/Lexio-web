@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef, useCallback, useMemo } from "react";
+import { noteLiveWords } from "../history/recorder";
 import { seeded, useGiftHints } from "../utils/giftHints";
 import ScreenSign from "../atoms/ScreenSign";
 import { useTranslation } from "react-i18next";
@@ -851,6 +852,8 @@ export default function GameScreen() {
 
   useEffect(() => {
     wordsRef.current = words;
+    // (the round in play goes to the history if the page closes)
+    noteLiveWords(words);
   }, [words]);
 
   const {
