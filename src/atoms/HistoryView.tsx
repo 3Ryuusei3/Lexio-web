@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -11,47 +11,11 @@ import {
 } from "../services/gameHistory";
 import useUserSubview from "../store/useUserSubview";
 import BabelPanel from "./BabelPanel";
+import { formatDuration as duration, useHistoryDate as useDate, useHistoryReach as useReach } from "./historyFormat";
 
 const PAGE = 30;
 const FILTERS = ["all", "infinite", "arcade", "babel", "daily", "fiesta"] as const;
 type Filter = (typeof FILTERS)[number];
-
-const useDate = () => {
-  const { i18n } = useTranslation();
-  return (iso: string) => {
-    const d = new Date(iso);
-    const sameYear = d.getFullYear() === new Date().getFullYear();
-    return new Intl.DateTimeFormat(i18n.language, {
-      day: "numeric",
-      month: "short",
-      ...(sameYear ? {} : { year: "numeric" }),
-      hour: "2-digit",
-      minute: "2-digit",
-    })
-      .format(d)
-      .toUpperCase();
-  };
-};
-
-const duration = (ms?: number) => {
-  if (!ms || ms < 0) return null;
-  const s = Math.round(ms / 1000);
-  const m = Math.floor(s / 60);
-  return m >= 60
-    ? `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`
-    : `${m}:${String(s % 60).padStart(2, "0")}`;
-};
-
-/** How far it got: level, floor or rounds (and the place, in a room) */
-function useReach() {
-  const { t } = useTranslation();
-  return (g: HistoryGame) => {
-    if (g.my_place != null) return t("history.place", { place: g.my_place, n: g.players });
-    if (g.mode === "babel") return g.won ? t("history.won") : t("history.floor", { n: g.level });
-    if (g.mode === "daily" || g.mode === "fiesta") return null;
-    return t("history.level", { n: g.level });
-  };
-}
 
 /**
  * "Mi usuario" › HISTORIAL: the account's games, newest first, of every mode
@@ -184,8 +148,6 @@ export default function HistoryView() {
 function HistoryDetail({ id }: { id: number }) {
   const { t } = useTranslation();
   const [game, setGame] = useState<HistoryGameDetail | null | undefined>(undefined);
-  const date = useDate();
-  const reach = useReach();
 
   useEffect(() => {
     let alive = true;
@@ -199,16 +161,38 @@ function HistoryDetail({ id }: { id: number }) {
 
   if (game === undefined) return <p className="friends-empty">{t("history.loading")}</p>;
   if (game === null) return <p className="friends-empty">{t("history.error")}</p>;
+  return <GameDetailBody game={game} />;
+}
 
-  const mySeat = game.seats?.find((s) => s.me)?.seat;
+/**
+ * A game whole (numbers, players, rounds with words): the player's own
+ * (HISTORIAL) or anyone's (the admin panel, which adds its own lines and
+ * actions: `extra`, and the seat it's looking from: `seat`).
+ */
+export function GameDetailBody({
+  game,
+  seat,
+  extra,
+}: {
+  game: HistoryGameDetail;
+  seat?: number;
+  extra?: ReactNode;
+}) {
+  const { t } = useTranslation();
+  const date = useDate();
+  const reach = useReach();
+  const mySeat = seat ?? game.seats?.find((s) => s.me)?.seat;
   const rounds = game.data?.rounds ?? [];
-  const r = reach(game);
+  // (a room game: the place of the seat it's seen from, if it has one)
+  const place = game.seats?.find((x) => x.seat === mySeat)?.place;
+  const r = place != null ? t("history.place", { place, n: game.players }) : reach(game);
   const time = duration(game.duration_ms);
 
   const roundWords = (round: HistoryRound | HistoryRoomRound) => {
     if ("f" in round) return { mine: round.f, all: round.f.length, total: round.n };
     const seats = round.p ?? {};
-    const mine = mySeat != null ? (seats[String(mySeat)] ?? []) : [];
+    // (seen from no seat, the admin panel: everyone's words)
+    const mine = mySeat != null ? (seats[String(mySeat)] ?? []) : [...new Set(Object.values(seats).flat())];
     const all = Object.values(seats).reduce((n, w) => n + w.length, 0);
     return { mine, all, total: undefined };
   };
@@ -234,7 +218,7 @@ function HistoryDetail({ id }: { id: number }) {
         </div>
         {r && (
           <div>
-            <dt>{game.players > 1 ? t("history.result") : t("history.reached")}</dt>
+            <dt>{place != null || game.my_place != null ? t("history.result") : t("history.reached")}</dt>
             <dd>{r}</dd>
           </div>
         )}
@@ -252,13 +236,15 @@ function HistoryDetail({ id }: { id: number }) {
         )}
       </dl>
 
+      {extra}
+
       {game.seats && game.seats.length > 0 && (
         <BabelPanel label={t("history.players")} className="history-detail__panel">
           <ol className="history-seats">
             {game.seats
               .filter((s) => !s.host || s.score > 0)
               .map((s) => (
-                <li key={s.seat} className={s.me ? "is-me" : ""}>
+                <li key={s.seat} className={s.seat === mySeat ? "is-me" : ""}>
                   <span className="history-seats__place">{s.place ?? "–"}</span>
                   <span className="history-seats__name">{s.name}</span>
                   <span className="history-seats__score">{s.score.toLocaleString()}</span>

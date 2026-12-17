@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import useAuthStore from "../store/useAuthStore";
+import { refreshAdmin, useAdminStore } from "../services/admin";
 import useClanStore from "../store/useClanStore";
 import useFriendsStore, { useIncomingCount } from "../store/useFriendsStore";
 import useNoticesStore, { useUnreadCount } from "../store/useNoticesStore";
@@ -33,6 +35,11 @@ export default function UserSection({ split = false }: { split?: boolean }) {
   const setUserOpen = useGameStore((s) => s.setUserOpen);
   const playerName = useGameStore((s) => s.playerName);
   const isAccount = useAuthStore((s) => s.status === "account");
+  const accountId = useAuthStore((s) => (s.status === "account" ? (s.user?.id ?? null) : null));
+  const isAdmin = useAdminStore((s) => s.isAdmin && s.userId === accountId && !!accountId);
+  useEffect(() => {
+    void refreshAdmin(accountId);
+  }, [accountId]);
   const incoming = useIncomingCount();
   const unread = useUnreadCount();
   // Asked for (a toast, a friend link) or the first one: the account
@@ -85,6 +92,8 @@ export default function UserSection({ split = false }: { split?: boolean }) {
     else if (subBack) subBack();
     else close();
   };
+  // The admin page (/admin, admins only): its button on top
+  const navigate = useNavigate();
 
   // The clans inside the page (their views don't open the window)
   useEffect(() => {
@@ -145,6 +154,19 @@ export default function UserSection({ split = false }: { split?: boolean }) {
           <PlayerTile size="sm" />
           {playerName || t("user.heading")}
         </button>
+        {isAdmin && (
+          <button
+            type="button"
+            className="btn btn--xs mode-head__admin"
+            onClick={() => navigate("/admin")}
+            aria-label={t("user.tabs.admin")}
+            title={t("user.tabs.admin")}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 20V11M10 20V5M16 20v-6M22 20H2" />
+            </svg>
+          </button>
+        )}
       </div>
       {!sub && (
         <SegmentedTabs
