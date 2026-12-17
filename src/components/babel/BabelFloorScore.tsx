@@ -232,8 +232,8 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
         card: "bet",
         detail:
           result.bet > 0
-            ? t("babel.score.betWon", { x: formatMultiplier(1 + effects.betWin) })
-            : t("babel.score.betLost", { x: formatMultiplier(1 / (1 - effects.betLoss)) }),
+            ? t("babel.score.betWon", { x: formatMultiplier(result.betX ?? 1 + effects.betWin) })
+            : t("babel.score.betLost", { x: formatMultiplier(result.betX ?? 1 / (1 - effects.betLoss)) }),
         points: result.bet,
       });
     }

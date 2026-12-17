@@ -19,6 +19,7 @@ import {
   setPlanDone,
   setPlanMaps,
   forgeCoins,
+  forgePoints,
 } from "../../modes/babel/controller";
 import { sendBabelAction } from "../../modes/babel/room";
 import useMobileLayout from "../../hooks/useMobileLayout";
@@ -29,6 +30,7 @@ import { usePlayLanguage } from "../../i18n/playLanguage";
 const FIXED: Record<string, string[]> = {
   rightSize: ["less", "none", "more"],
   masterPlay: ["short", "mid", "long"],
+  bet: ["pass", "b70", "b85", "b100"],
 };
 
 /** Destino: one of its sets, a challenge a line (as the game's chips) */
@@ -120,6 +122,11 @@ export default function BabelPlanPanel({
                   {forgeCoins(l) > 0 && (
                     <small className="babel-plan__forge-coins" aria-label={t("babel.plan.forgeCoins", { n: forgeCoins(l) })}>
                       +{forgeCoins(l)}
+                    </small>
+                  )}
+                  {forgePoints(l) > 0 && (
+                    <small className="babel-plan__forge-points">
+                      {t("babel.plan.forgePoints", { n: forgePoints(l) })}
                     </small>
                   )}
                 </>
@@ -247,7 +254,7 @@ export function BabelPlanSummary({ mine }: { mine: boolean }) {
 
 /** Which strategy cards ask for something before a floor */
 const optionsFor = (id: string) =>
-  ["rightSize", "masterPlay", "fate", "wordForge", "mapMaker"].includes(id);
+  ["rightSize", "masterPlay", "bet", "fate", "wordForge", "mapMaker"].includes(id);
 
 type MapLooks = { hidden: boolean; dark: boolean; fake: boolean };
 

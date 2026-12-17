@@ -20,7 +20,7 @@ import type Word from "../../types/Word";
 import { VOTE_MS, isRoomHost, isRoomRun, setBabelActionHandler, type BabelAction } from "./room";
 
 import {
-  BET_WORDS_SHARE,
+  BET_PICKS,
   CARD_BY_ID,
   CARDS,
   canUpgrade,
@@ -255,6 +255,7 @@ const prepareFloor = (floor: number, fresh = true) => {
     // (LEXIO: a fresh bar every floor)
     lexio: null,
     floorLexio: 0,
+    floorFever: 0,
     carriedSeconds: 0,
     floorBonus: 0,
     floorPoints: 0,
@@ -438,6 +439,8 @@ const recordFloor = (o: FloorOutcome, passed: boolean): FloorResult => {
   if (withheld) extras.austere = -withheld;
   // LEXIO: what its steps added to the words (not in the goal)
   if (run.floorLexio) extras.lexio = run.floorLexio;
+  // Fiebre LEXIO: what it took (the goal had it whole)
+  if (run.floorFever) extras.fever = -run.floorFever;
   const bonusPoints = Object.values(extras).reduce((a, b) => a + b, 0);
   if (hot) run.patch({ hotFloor: false });
   const pointsFrom = bonusPoints
@@ -488,9 +491,17 @@ const recordFloor = (o: FloorOutcome, passed: boolean): FloorResult => {
       result.cardBonus = cardTotal;
       result.cardBonusBy = by;
     }
-    const base = before + cardTotal;
-    // (Apuesta: won with 85 % of the floor's words found)
-    result.bet = e.perfectBet ? floorBet(base, betWon(o), e.betWin, e.betLoss) : 0;
+    // Forjador: points for a harder letter
+    const forged = e.boardLetter ? forgePoints(e.boardLetter) : 0;
+    if (forged) {
+      result.cardBonus = (result.cardBonus ?? 0) + forged;
+      result.cardBonusBy = { ...(result.cardBonusBy ?? {}), wordForge: forged };
+    }
+    const base = before + cardTotal + forged;
+    // (Apuesta: won with the share of the floor's words it bet on)
+    const won = betWon(o, e.betShare);
+    result.bet = e.perfectBet ? floorBet(base, won, e.betWin, e.betLoss) : 0;
+    if (e.perfectBet) result.betX = won ? 1 + e.betWin : 1 / (1 - e.betLoss);
   }
   // The run's score before and after this floor (its score screen; kept,
   // so looking at it again later shows the same)
@@ -535,6 +546,7 @@ const recordFloor = (o: FloorOutcome, passed: boolean): FloorResult => {
     plan: null,
     floorWithheld: 0,
     floorLexio: 0,
+    floorFever: 0,
     floorMult: 0,
     patronHints: 0,
     phoenixRetry: false,
@@ -581,9 +593,12 @@ export const floorCardBonus = (
   return by;
 };
 
-/** Apuesta: enough of the floor's words found (85 %) */
-export const betWon = (o: Pick<FloorOutcome, "words" | "wordsFound" | "perfect">) =>
-  o.perfect || o.wordsFound >= Math.ceil(o.words.length * BET_WORDS_SHARE - 1e-9);
+/** Apuesta: enough of the floor's words found (the share it bet on) */
+export const betWon = (o: Pick<FloorOutcome, "words" | "wordsFound" | "perfect">, share: number) =>
+  o.perfect || o.wordsFound >= Math.ceil(o.words.length * share - 1e-9);
+
+/** Strategy picks made again before every floor */
+const perFloorPick = (id: string) => PLAN_PER_FLOOR.includes(id) || id === "bet";
 
 /** The strategy choices made for one floor only, cleared (Jugada
  *  maestra: once the floor is passed, kept as `last`; a floor failed and
@@ -592,7 +607,7 @@ const clearFloorPicks = (cards: OwnedCard[], climbed: boolean): OwnedCard[] =>
   cards.some(
     (c) =>
       c.pick !== undefined &&
-      (PLAN_PER_FLOOR.includes(c.id) || (climbed && c.id === "masterPlay")),
+      (perFloorPick(c.id) || (climbed && c.id === "masterPlay")),
   )
     ? cards.map((c) => {
         if (c.pick === undefined) return c;
@@ -601,7 +616,7 @@ const clearFloorPicks = (cards: OwnedCard[], climbed: boolean): OwnedCard[] =>
           delete rest.pick;
           return rest;
         }
-        if (!PLAN_PER_FLOOR.includes(c.id)) return c;
+        if (!perFloorPick(c.id)) return c;
         const rest = { ...c };
         delete rest.pick;
         return rest;
@@ -844,13 +859,17 @@ const FORGE_LETTERS: Record<string, [string, string, string]> = {
   es: ["aeiorsnlct", "dubmpvh", "gfz"],
   en: ["aeiorsnlt", "dcmpgbu", "fhvwykz"],
 };
-export const FORGE_COINS = [0, 3, 6];
+export const FORGE_COINS = [0, 4, 8];
+/** …and points when its floor is passed */
+export const FORGE_POINTS = [0, 25, 50];
+const forgeGroup = (letter: string, lang: string) =>
+  (FORGE_LETTERS[lang] ?? FORGE_LETTERS.es).findIndex((g) => g.includes(letter.toLowerCase()));
 /** The coins a Forjador letter gives (its group's) */
-export const forgeCoins = (letter: string, lang = getPlayLanguage()): number => {
-  const groups = FORGE_LETTERS[lang] ?? FORGE_LETTERS.es;
-  const i = groups.findIndex((g) => g.includes(letter.toLowerCase()));
-  return i < 0 ? 0 : FORGE_COINS[i];
-};
+export const forgeCoins = (letter: string, lang = getPlayLanguage()): number =>
+  FORGE_COINS[forgeGroup(letter, lang)] ?? 0;
+/** The points a Forjador letter gives (its group's) */
+export const forgePoints = (letter: string, lang = getPlayLanguage()): number =>
+  FORGE_POINTS[forgeGroup(letter, lang)] ?? 0;
 
 /** The strategy cards' options for the next floor (Destino's challenges,
  *  Forjador's letters; Cartógrafo's boards come from the antesala) */
@@ -887,8 +906,8 @@ export const missingPlans = (): string[] => {
       if (c.id === "wordForge") return !!plan?.letters;
       // (its boards are on the way: it waits for them)
       if (c.id === "mapMaker") return !!plan;
-      // Jugada maestra: a group before every floor
-      if (c.id === "masterPlay") return true;
+      // Jugada maestra: a group before every floor · Apuesta: bet or not
+      if (c.id === "masterPlay" || c.id === "bet") return true;
       return false;
     })
     .map((c) => c.id);
@@ -907,6 +926,7 @@ export const setPlan = (cardId: string, pick: string | null) => {
   if (pick === null) value = undefined;
   else if (cardId === "rightSize" && ["more", "less", "none"].includes(pick)) value = pick;
   else if (cardId === "masterPlay" && masterPlayOptions().includes(pick)) value = pick;
+  else if (cardId === "bet" && BET_PICKS.includes(pick)) value = pick;
   else if (cardId === "fate" && plan?.fate?.includes(pick)) value = pick;
   else if (cardId === "wordForge" && plan?.letters?.includes(pick)) value = pick;
   else if (cardId === "mapMaker" && plan?.maps?.some((m) => m.word === pick)) value = pick;
@@ -956,7 +976,7 @@ export const hasPlanScreen = (): boolean => {
   );
 };
 /** Strategy cards that choose something before a floor */
-const PLAN_CARDS = ["rightSize", "masterPlay", "fate", "wordForge", "mapMaker"];
+const PLAN_CARDS = ["rightSize", "masterPlay", "bet", "fate", "wordForge", "mapMaker"];
 
 /** The strategy screen done (only once everything is chosen) or reopened */
 export const setPlanDone = (value: boolean) => {

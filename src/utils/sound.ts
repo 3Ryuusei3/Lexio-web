@@ -165,7 +165,7 @@ export function preloadSound(url: string) {
 /** What each sound has playing right now (stopSound cuts it) */
 const live = new Map<string, Set<AudioBufferSourceNode>>();
 
-function playBuffer(src: string, gain: number, rate = 1): boolean {
+function playBuffer(src: string, gain: number, rate = 1, offset = 0): boolean {
   const ctx = getContext();
   const buffer = buffers.get(src);
   if (!ctx || !buffer) return false;
@@ -185,7 +185,7 @@ function playBuffer(src: string, gain: number, rate = 1): boolean {
   const node = ctx.createGain();
   node.gain.value = Math.max(0, Math.min(1, gain));
   source.connect(node).connect(ctx.destination);
-  source.start();
+  source.start(0, Math.max(0, Math.min(offset, buffer.duration)));
   return true;
 }
 
@@ -199,13 +199,13 @@ const LATE_MS = 700;
  * puts the page in the Now Playing controls (lock screen, Control Center),
  * as if the game were a song. True if Web Audio handles it.
  */
-function playDecoded(src: string, gain: () => number, rate?: number): boolean {
+function playDecoded(src: string, gain: () => number, rate?: number, offset = 0): boolean {
   if (!getContext()) return false;
-  if (playBuffer(src, gain(), rate)) return true;
+  if (playBuffer(src, gain(), rate, offset)) return true;
   const asked = Date.now();
   preloadSound(src);
   void loading.get(src)?.then(() => {
-    if (Date.now() - asked <= LATE_MS && isSoundOn() && (stoppedAt.get(src) ?? 0) < asked) playBuffer(src, gain(), rate);
+    if (Date.now() - asked <= LATE_MS && isSoundOn() && (stoppedAt.get(src) ?? 0) < asked) playBuffer(src, gain(), rate, offset ? offset + (Date.now() - asked) / 1000 : 0);
   });
   return true;
 }
@@ -231,6 +231,20 @@ export function stopSound(audio: HTMLAudioElement | null | undefined) {
   }
 }
 const stoppedAt = new Map<string, number>();
+
+/** Plays a sound effect from `offset` seconds into it (a countdown that
+ *  follows a clock that gained or lost seconds), only when the sound is on */
+export function playSoundFrom(audio: HTMLAudioElement | null | undefined, offset: number) {
+  if (!audio || !isSoundOn()) return;
+  const src = audio.src ? keyOf(audio.src) : "";
+  if (src && playDecoded(src, () => audio.volume, undefined, offset)) return;
+  try {
+    audio.currentTime = Math.max(0, offset);
+  } catch {
+    /* not loaded yet */
+  }
+  audio.play().catch(() => {});
+}
 
 /** Plays a sound effect from the start, only when the sound is on */
 export function playSound(audio: HTMLAudioElement | null | undefined) {

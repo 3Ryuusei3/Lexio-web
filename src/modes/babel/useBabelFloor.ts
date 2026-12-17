@@ -883,6 +883,8 @@ export default function useBabelFloor({
     let seconds = 0;
     let goldenCoins = 0;
     let withheld = 0;
+    // (Fiebre LEXIO: what it takes, from the run's points only)
+    let feverLost = 0;
     // (Domador, Adrenalina: the floor's challenges)
     const challenges = Object.values(useGameStore.getState().gameMechanics ?? {}).filter(
       (on) => on === true,
@@ -1134,9 +1136,14 @@ export default function useBabelFloor({
           fx.push({ kind: "seconds", amount: effects.tollSeconds, word: w.word, card: "toll" });
         }
       }
-      // Fiebre LEXIO: outside the steps a word scores less
+      // Fiebre LEXIO: outside the steps a word scores less, in the run's
+      // points only (the goal counts it whole, like Austero's words)
       if (!cold && lexioStep === 0 && effects.lexioOffFactor < 1) {
-        pts("fever", -Math.round((1 - effects.lexioOffFactor) * wordPts));
+        const lost = Math.round((1 - effects.lexioOffFactor) * wordPts);
+        if (lost) {
+          feverLost += lost;
+          fx.push({ kind: "points", amount: -lost, word: w.word, card: "fever" });
+        }
       }
       // LEXIO: the step's multiplier on the word's points (in the run's
       // points, not the goal, as in INFINITO; nothing where Techo or Austero
@@ -1160,6 +1167,10 @@ export default function useBabelFloor({
     if (withheld) {
       const r = useBabelStore.getState();
       r.patch({ floorWithheld: (r.floorWithheld ?? 0) + withheld });
+    }
+    if (feverLost) {
+      const r = useBabelStore.getState();
+      r.patch({ floorFever: (r.floorFever ?? 0) + feverLost });
     }
     if (goldenCoins) {
       const r = useBabelStore.getState();
