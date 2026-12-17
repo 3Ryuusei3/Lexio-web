@@ -22,6 +22,7 @@
  * Rooms aren't recorded here: the server archives them.
  */
 import useGameStore from "../store/useGameStore";
+import useBabelStore from "../store/useBabelStore";
 import { getPlayLanguage } from "../i18n/playLanguage";
 import { soloPlayName } from "../utils/soloName";
 import type Word from "../types/Word";
@@ -31,6 +32,7 @@ import {
   updateGameRow,
   updateGameRowOnExit,
   type GameEnd,
+  type GameInfo,
   type GameTotals,
   type HistoryRound,
 } from "../services/gameHistory";
@@ -50,6 +52,73 @@ interface Run extends OutboxRun {
 
 let run: Run | null = null;
 let liveWords: Word[] = [];
+
+// ── The game as a whole: page hidden, screens between rounds ────────────
+interface Track {
+  hiddenMs: number;
+  hiddenSince: number | null;
+  screens: Record<string, [number, number]>;
+  screen: string;
+  screenSince: number;
+}
+let track: Track | null = null;
+
+const newTrack = (screen: string): Track => ({
+  hiddenMs: 0,
+  hiddenSince: typeof document !== "undefined" && document.visibilityState === "hidden" ? Date.now() : null,
+  screens: {},
+  screen,
+  screenSince: Date.now(),
+});
+
+/** The screen changes: the time on the one before (rounds aren't screens) */
+function onScreen(next: string) {
+  const t = track;
+  if (!t || t.screen === next) return;
+  if (t.screen !== "game") {
+    const was = t.screens[t.screen] ?? [0, 0];
+    t.screens[t.screen] = [was[0] + 1, was[1] + (Date.now() - t.screenSince)];
+  }
+  t.screen = next;
+  t.screenSince = Date.now();
+}
+
+/** BABEL's run as it is (its log of choices, its cards, its floors) */
+const babelInfo = (): Record<string, unknown> => {
+  const b = useBabelStore.getState();
+  return {
+    floor: b.floor,
+    coins: b.coins,
+    lives: b.lives,
+    boss: b.bossId,
+    errors: b.errors,
+    cards: b.cards.map((c) => (c.upgraded ? `${c.id}+` : c.id)),
+    log: b.log,
+    floors: b.results,
+  };
+};
+
+/** How the game went, as it leaves: `screen`, where it was left */
+function gameInfo(r: Run, screen: string, abandoned: boolean): GameInfo {
+  const s = useGameStore.getState();
+  const t = track;
+  // (the screen it leaves from counts too)
+  if (t) onScreen("(end)");
+  const hidden = t ? Math.round(t.hiddenMs + (t.hiddenSince != null ? Date.now() - t.hiddenSince : 0)) : 0;
+  const inRound = abandoned && screen === "game" && !!roundLog && roundLog.word === s.randomWord;
+  const babel = r.mode === "babel";
+  return {
+    ...(hidden ? { hiddenMs: hidden } : {}),
+    ...(t && Object.keys(t.screens).length ? { screens: { ...t.screens } } : {}),
+    exit: {
+      screen,
+      level: babel ? useBabelStore.getState().floor : s.level,
+      ...(babel ? { phase: useBabelStore.getState().phase } : {}),
+      ...(inRound && roundLog ? { roundMs: ms(roundLog, Date.now()), round: toRound(s.randomWord, liveWords) } : {}),
+    },
+    ...(babel ? { babel: babelInfo() } : {}),
+  };
+}
 
 const newRunId = () =>
   typeof crypto !== "undefined" && "randomUUID" in crypto
@@ -96,12 +165,17 @@ interface RoundLog {
   lexioExtra: number;
   goldExtra: number;
   points: number | null;
+  /** Time with the page hidden during the round */
+  hiddenMs: number;
+  hiddenSince: number | null;
 }
 
 let roundLog: RoundLog | null = null;
 /** The last round's log key, closed: late updates of its screen don't open it again */
 let closedKey: string | null = null;
 
+const hiddenOf = (log: RoundLog) =>
+  Math.round(log.hiddenMs + (log.hiddenSince != null ? Date.now() - log.hiddenSince : 0));
 const ms = (log: RoundLog, at: number) => Math.max(0, Math.round(at - log.startedAt));
 
 const toRound = (word: string, words: Word[]): HistoryRound => {
@@ -123,6 +197,7 @@ const toRound = (word: string, words: Word[]): HistoryRound => {
     e: ms(log, Date.now()),
     d: Math.round(log.durationMs),
     ...(log.points != null ? { p: Math.round(log.points) } : {}),
+    ...(hiddenOf(log) ? { o: hiddenOf(log) } : {}),
     ...(log.tags.length ? { m: [...log.tags] } : {}),
     ...(log.revealAt != null ? { v: ms(log, log.revealAt) } : {}),
     ...(hints.length ? { h: Object.fromEntries(hints.map(([w, [t, n]]) => [w, [ms(log, t), n]])) } : {}),
@@ -153,6 +228,7 @@ function flush(r: Run) {
     const box = plain(r);
     const sentEnd = box.end;
     const sentDrop = box.dropSave;
+    const sentInfo = box.info;
     const result = await sendRun(box);
     // (sendRun moved the run on: what was sent, the game's id). The end is
     // only cleared if it's the one this call carried: the game may have
@@ -161,6 +237,7 @@ function flush(r: Run) {
     r.pending = box.pending;
     if (r.end === sentEnd) r.end = box.end;
     if (r.dropSave === sentDrop) r.dropSave = box.dropSave;
+    if (r.info === sentInfo) r.info = box.info;
     if (result === "busy") return;
     if (result === "drop") removeRun(r.runId);
     else keepRun(plain(r));
@@ -220,15 +297,19 @@ function begin(s: State) {
     totals: totalsOf(s, startedAt),
     chain: Promise.resolve(),
   };
+  track = newTrack(s.mode);
   // (on the device first: a page closed before the row is made still counts)
   keepRun(plain(run));
   void flush(run);
 }
 
-function end(state: GameEnd) {
+function end(state: GameEnd, screen: string) {
   const r = run;
   if (!r) return;
+  // (now: leaving clears the round in play and BABEL's run)
+  const info = gameInfo(r, screen, state === "abandoned");
   run = null;
+  track = null;
   liveWords = [];
   roundLog = null;
   closedKey = null;
@@ -238,6 +319,7 @@ function end(state: GameEnd) {
   setTimeout(() => {
     r.totals = totalsOf(useGameStore.getState(), r.startedAt);
     r.end = state;
+    r.info = { ...r.info, ...info };
     r.dropSave = PAUSABLE.includes(r.mode);
     // Kept before sending: closing the page now loses nothing. From now on
     // the box sends it (one sender for a game no longer in play)
@@ -251,7 +333,7 @@ function end(state: GameEnd) {
 
 function onChange(s: State, prev: State) {
   if (run && !tracked(s) && s.mode !== "start") {
-    end("abandoned");
+    end("abandoned", prev.mode);
     return;
   }
 
@@ -272,9 +354,11 @@ function onChange(s: State, prev: State) {
 
   if (s.mode === prev.mode) return;
   if (!run && tracked(s) && (s.mode === "loading" || s.mode === "game")) begin(s);
-  else if (run && s.mode === "lost") end("finished");
-  else if (run && s.mode === "start") end("abandoned");
-  else if (run && BETWEEN.includes(s.mode)) {
+  else if (run && s.mode === "lost") end("finished", prev.mode);
+  else if (run && s.mode === "start") end("abandoned", prev.mode);
+  else if (run) {
+    onScreen(s.mode);
+    if (!BETWEEN.includes(s.mode)) return;
     run.totals = totalsOf(s, run.startedAt);
     flushSoon();
     autosaveSoon();
@@ -296,6 +380,19 @@ function onHide() {
   updateGameRowOnExit(r.gameId, [], current, totalsOf(s, r.startedAt));
 }
 
+/** The page hides or shows: the time hidden, for the game and the round */
+function onVisibility(hidden: boolean) {
+  const now = Date.now();
+  for (const t of [track, roundLog]) {
+    if (!t) continue;
+    if (hidden) t.hiddenSince ??= now;
+    else if (t.hiddenSince != null) {
+      t.hiddenMs += now - t.hiddenSince;
+      t.hiddenSince = null;
+    }
+  }
+}
+
 let installed = false;
 export function installGameRecorder() {
   if (installed) return;
@@ -304,7 +401,9 @@ export function installGameRecorder() {
   if (typeof window === "undefined") return;
   window.addEventListener("pagehide", onHide);
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "hidden") onHide();
+    const hidden = document.visibilityState === "hidden";
+    onVisibility(hidden);
+    if (hidden) onHide();
   });
 }
 
@@ -346,6 +445,8 @@ export function noteRoundClock(
       lexioExtra: 0,
       goldExtra: 0,
       points: null,
+      hiddenMs: 0,
+      hiddenSince: typeof document !== "undefined" && document.visibilityState === "hidden" ? Date.now() : null,
     };
   } else {
     roundLog.durationMs = durationMs;
@@ -433,7 +534,9 @@ export function detachGameRecorder() {
   if (autosaveTimer) clearTimeout(autosaveTimer);
   if (flushTimer) clearTimeout(flushTimer);
   const r = run;
+  if (r) r.info = { ...r.info, ...gameInfo(r, "saved", false) };
   run = null;
+  track = null;
   liveWords = [];
   roundLog = null;
   closedKey = null;
@@ -469,6 +572,7 @@ export function resumeGameRecorder(saved: {
     totals: totalsOf(s, startedAt),
     chain: Promise.resolve(),
   };
+  track = newTrack(s.mode);
 }
 
 /** A saved game dropped from its menu: its row ends as abandoned */
@@ -479,8 +583,11 @@ export function abandonSavedRun(saved: { runId?: string; history?: { gameId: num
 }
 
 /** (tests) */
+export const _setHidden = onVisibility;
+/** (tests) */
 export const _resetRecorder = () => {
   run = null;
+  track = null;
   liveWords = [];
   roundLog = null;
   closedKey = null;

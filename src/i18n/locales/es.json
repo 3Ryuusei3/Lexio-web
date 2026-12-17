@@ -3848,7 +3848,9 @@
         "requests": "Peticiones",
         "words": "Palabras",
         "log": "Registro",
-        "rounds": "Rondas"
+        "rounds": "Rondas",
+        "babel": "Babel",
+        "exits": "Dónde se deja"
       },
       "k": {
         "games": "Partidas",
@@ -4043,6 +4045,133 @@
         "daily": "Reto diario",
         "arcade": "Infinito",
         "babel": "Babel"
+      }
+    },
+    "babel": {
+      "note": "Partidas de BABEL: las terminadas (en solitario y en grupo) y, desde esta versión, las abandonadas en solitario. Las elecciones de tienda, cofre, tragaperras, mejoras y estrategia solo están en las partidas nuevas.",
+      "solo": "Solo",
+      "group": "Grupo",
+      "cardItem": "Carta",
+      "jackpot": "Tragaperras",
+      "chest": "Cofre misterioso",
+      "plans": "Cartas de estrategia",
+      "leftAt": "Dónde se abandonan",
+      "none": "Nada todavía",
+      "kpi": {
+        "runs": "Partidas",
+        "left": "{{n}} abandonadas",
+        "won": "Conquistadas",
+        "floor": "Piso medio",
+        "jackpot": "Tragaperras: monedas de media",
+        "jackpotSub": "{{plays}} tiradas · balance {{net}}"
+      },
+      "tabs": {
+        "cards": "Cartas",
+        "families": "Familias",
+        "paths": "Élite",
+        "shop": "Tienda",
+        "events": "Eventos",
+        "bosses": "Jefes",
+        "ends": "Final"
+      },
+      "hint": {
+        "cards": "Cada carta: veces ofrecida y elegida en las elecciones (también reliquias), en la tienda, en la mano al acabar y cómo acaban esas partidas. De referencia: {{pct}}% conquistadas y piso {{floor}} de media.",
+        "families": "Cartas elegidas de cada familia y partidas lideradas por ella (la familia con más cartas en la mano, al menos 3).",
+        "paths": "En cada cruce: cuántas veces se elige el piso élite o el normal, y cuántos pisos élite se superan.",
+        "shop": "Cada objeto: veces que sale en la tienda (también al cambiar objetos) y veces que se compra. {{rerolls}} cambios de objetos ({{coins}} monedas) y {{amulet}} sorteos con el Amuleto.",
+        "jackpot": "{{plays}} tiradas: {{paid}} monedas pagadas, {{won}} ganadas. Cuántas veces sale cada premio (0–15).",
+        "chest": "{{opens}} cofres abiertos, {{empty}} vacíos. Lo que salió en los demás:",
+        "events": "Recompensas del evento del piso 6: veces que salen entre las tres y veces que se eligen.",
+        "plans": "Lo que se elige con cada carta de estrategia antes del piso.",
+        "bosses": "Partidas que llegan al jefe y cuántas lo vencen.",
+        "ends": "Piso en el que acaba cada partida: perdida, conquistada o abandonada."
+      },
+      "c": {
+        "card": "Carta",
+        "kind": "Tipo",
+        "rarity": "Rareza",
+        "family": "Familia",
+        "offered": "Sale",
+        "picked": "Elegida",
+        "pickRate": "% elegida",
+        "shop": "En tienda",
+        "bought": "Comprada",
+        "inHand": "En la mano",
+        "winRate": "% conquista",
+        "avgFloor": "Piso medio",
+        "led": "Lidera",
+        "floor": "Piso",
+        "elite": "Élite",
+        "normal": "Normal",
+        "eliteShare": "% élite",
+        "elitePlayed": "Élites jugados",
+        "elitePassed": "% superados",
+        "item": "Objeto",
+        "buyRate": "% compra",
+        "avgPrice": "Precio medio",
+        "coins": "Monedas",
+        "times": "Veces",
+        "reward": "Recompensa",
+        "pick": "Elección",
+        "boss": "Jefe",
+        "reached": "Llegan",
+        "beaten": "% vencido",
+        "lost": "Perdidas",
+        "won": "Conquistadas",
+        "left": "Abandonadas",
+        "screen": "Pantalla"
+      },
+      "kind": {
+        "advantage": "Ventaja",
+        "pact": "Pacto",
+        "strategy": "Estrategia",
+        "relic": "Reliquia"
+      },
+      "rarity": {
+        "common": "Común",
+        "rare": "Rara",
+        "epic": "Épica"
+      }
+    },
+    "exits": {
+      "note": "Partidas en solitario jugadas con esta versión: cómo acaban, dónde se dejan, el tiempo en las pantallas entre rondas y el tiempo con la app en segundo plano.",
+      "modes": "Por modo",
+      "where": "Pantalla en la que se dejan",
+      "levels": "Nivel o piso en el que se dejan",
+      "screens": "Pantallas entre rondas",
+      "hint": {
+        "modes": "Abandonadas: se salió al inicio o a otro modo sin acabar. «En una ronda»: a mitad de ronda, y cuántos segundos llevaba. Guardadas: con GUARDAR Y SALIR. Segundo plano: partidas con la app oculta un rato y qué parte de la partida.",
+        "where": "Solo las abandonadas.",
+        "levels": "Solo las abandonadas: el nivel (o el piso en BABEL) en el que se fue.",
+        "screens": "Visitas a cada pantalla y segundos de media por visita."
+      },
+      "c": {
+        "left": "Abandonadas",
+        "inRound": "En una ronda",
+        "roundSec": "Segundos de ronda",
+        "saved": "Guardadas",
+        "hidden": "Segundo plano",
+        "hiddenShare": "% del tiempo",
+        "visits": "Visitas",
+        "avgSec": "Media"
+      },
+      "screen": {
+        "game": "En una ronda",
+        "lobby": "Entre niveles",
+        "loading": "Cuenta atrás",
+        "lost": "Final",
+        "floor": "Puntos del piso",
+        "score": "Puntos del piso",
+        "summary": "Resumen del piso",
+        "choice": "Elección de carta",
+        "next": "Antesala",
+        "shop": "Tienda",
+        "event": "Evento",
+        "life": "Vida gastada",
+        "starting": "Empezando",
+        "saved": "Guardada",
+        "room": "Sala",
+        "?": "Desconocida"
       }
     }
   }

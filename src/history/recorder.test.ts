@@ -12,6 +12,7 @@ import useGameStore from "../store/useGameStore";
 import * as history from "../services/gameHistory";
 import {
   _resetRecorder,
+  _setHidden,
   currentRunId,
   detachGameRecorder,
   installGameRecorder,
@@ -76,6 +77,7 @@ describe("game recorder", () => {
       null,
       expect.objectContaining({ score: 12, rounds: 1 }),
       undefined,
+      undefined,
     );
     // Between rounds it's autosaved, with its run
     expect(history.autosaveGameRow).toHaveBeenCalledWith(
@@ -87,7 +89,7 @@ describe("game recorder", () => {
     set({ mode: "game" });
     set({ mode: "lost" });
     await vi.runAllTimersAsync();
-    expect(history.updateGameRow).toHaveBeenLastCalledWith(42, [], null, expect.anything(), "finished");
+    expect(history.updateGameRow).toHaveBeenLastCalledWith(42, [], null, expect.anything(), "finished", expect.objectContaining({ exit: expect.objectContaining({ screen: "game" }) }));
     expect(history.dropSavedGameRow).toHaveBeenCalledTimes(1);
     expect(currentRunId()).toBeNull();
   });
@@ -161,6 +163,7 @@ describe("game recorder", () => {
       null,
       expect.anything(),
       undefined,
+      undefined,
     );
   });
 
@@ -188,12 +191,41 @@ describe("game recorder", () => {
     ]);
   });
 
+  it("how the game went: hidden page, screens between rounds, where it was left", async () => {
+    set({ mode: "loading" });
+    await vi.runAllTimersAsync();
+    set({ mode: "game" });
+    const start = Date.now();
+    noteRoundClock(1, "efusivos", start, 60_000);
+    noteLiveWords(words);
+    vi.advanceTimersByTime(1_000);
+    _setHidden(true);
+    vi.advanceTimersByTime(4_000);
+    _setHidden(false);
+    set({ lastLevelWords: words });
+    set({ mode: "lobby" });
+    vi.advanceTimersByTime(3_000);
+    set({ mode: "game", randomWord: "fusiones" });
+    noteRoundClock(2, "fusiones", Date.now(), 60_000);
+    noteLiveWords(words);
+    vi.advanceTimersByTime(2_000);
+    set({ mode: "start" });
+    await vi.runAllTimersAsync();
+    const calls = vi.mocked(history.updateGameRow).mock.calls;
+    expect(calls.flatMap((c) => c[1]).find((r) => r.w === "efusivos")?.o).toBe(4_000);
+    const info = calls[calls.length - 1][5]!;
+    expect(info.hiddenMs).toBe(4_000);
+    expect(info.screens).toEqual({ loading: [1, 0], lobby: [1, 3_000] });
+    expect(info.exit).toMatchObject({ screen: "game", level: 1, roundMs: 2_000 });
+    expect(info.exit?.round?.w).toBe("fusiones");
+  });
+
   it("back to the home in the middle: abandoned", async () => {
     set({ mode: "loading" });
     set({ mode: "game" });
     set({ mode: "start" });
     await vi.runAllTimersAsync();
-    expect(history.updateGameRow).toHaveBeenLastCalledWith(42, [], null, expect.anything(), "abandoned");
+    expect(history.updateGameRow).toHaveBeenLastCalledWith(42, [], null, expect.anything(), "abandoned", expect.anything());
   });
 
   it("GUARDAR Y SALIR leaves the game open, and it goes on with the same row", async () => {
@@ -205,7 +237,7 @@ describe("game recorder", () => {
     detachGameRecorder();
     set({ mode: "start" });
     await vi.runAllTimersAsync();
-    expect(history.updateGameRow).not.toHaveBeenCalledWith(42, [], null, expect.anything(), "abandoned");
+    expect(history.updateGameRow).not.toHaveBeenCalledWith(42, [], null, expect.anything(), "abandoned", expect.anything());
 
     resumeGameRecorder({ gameMode: "infinite", ...fields });
     expect(currentRunId()).toBe(fields.runId);
@@ -245,7 +277,7 @@ describe("game recorder", () => {
     expect(history.startGameRow).toHaveBeenCalledWith(
       expect.objectContaining({ rounds: [{ w: "efusivos", f: ["esos"], n: 2 }], startedAt: kept.startedAt }),
     );
-    expect(history.updateGameRow).toHaveBeenLastCalledWith(77, [], null, expect.anything(), "finished");
+    expect(history.updateGameRow).toHaveBeenLastCalledWith(77, [], null, expect.anything(), "finished", expect.anything());
     expect(history.dropSavedGameRow).toHaveBeenCalledWith("infinite", kept.runId);
     expect(outboxRun(kept.runId)).toBeNull();
   });

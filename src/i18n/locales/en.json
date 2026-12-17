@@ -3863,7 +3863,9 @@
         "requests": "Requests",
         "words": "Words",
         "log": "Log",
-        "rounds": "Rounds"
+        "rounds": "Rounds",
+        "babel": "Babel",
+        "exits": "Where they leave"
       },
       "k": {
         "games": "Games",
@@ -4058,6 +4060,133 @@
         "daily": "Daily challenge",
         "arcade": "Infinite",
         "babel": "Babel"
+      }
+    },
+    "babel": {
+      "note": "BABEL runs: the finished ones (solo and group) and, since this version, the solo ones left. Shop, chest, slot machine, upgrade and strategy choices are only in the new runs.",
+      "solo": "Solo",
+      "group": "Group",
+      "cardItem": "Card",
+      "jackpot": "Slot machine",
+      "chest": "Mystery chest",
+      "plans": "Strategy cards",
+      "leftAt": "Where they are left",
+      "none": "Nothing yet",
+      "kpi": {
+        "runs": "Runs",
+        "left": "{{n}} left",
+        "won": "Conquered",
+        "floor": "Average floor",
+        "jackpot": "Slot machine: average coins",
+        "jackpotSub": "{{plays}} spins · balance {{net}}"
+      },
+      "tabs": {
+        "cards": "Cards",
+        "families": "Families",
+        "paths": "Elite",
+        "shop": "Shop",
+        "events": "Events",
+        "bosses": "Bosses",
+        "ends": "End"
+      },
+      "hint": {
+        "cards": "Each card: times offered and picked in the choices (relics too), in the shop, in hand at the end and how those runs end. For reference: {{pct}}% conquered and floor {{floor}} on average.",
+        "families": "Cards picked of each family and runs led by it (the family with most cards in hand, 3 or more).",
+        "paths": "At each crossroads: how often the elite or the normal floor is taken, and how many elite floors are passed.",
+        "shop": "Each item: times it shows in the shop (also after a reroll) and times it is bought. {{rerolls}} rerolls ({{coins}} coins) and {{amulet}} Amulet redraws.",
+        "jackpot": "{{plays}} spins: {{paid}} coins paid, {{won}} won. How often each prize comes (0–15).",
+        "chest": "{{opens}} chests opened, {{empty}} empty. What the others gave:",
+        "events": "Floor 6 event rewards: times offered among the three and times chosen.",
+        "plans": "What each strategy card is set to before the floor.",
+        "bosses": "Runs that reach the boss and how many beat it.",
+        "ends": "Floor where each run ends: lost, conquered or left."
+      },
+      "c": {
+        "card": "Card",
+        "kind": "Kind",
+        "rarity": "Rarity",
+        "family": "Family",
+        "offered": "Offered",
+        "picked": "Picked",
+        "pickRate": "% picked",
+        "shop": "In shop",
+        "bought": "Bought",
+        "inHand": "In hand",
+        "winRate": "% conquered",
+        "avgFloor": "Avg floor",
+        "led": "Leads",
+        "floor": "Floor",
+        "elite": "Elite",
+        "normal": "Normal",
+        "eliteShare": "% elite",
+        "elitePlayed": "Elites played",
+        "elitePassed": "% passed",
+        "item": "Item",
+        "buyRate": "% bought",
+        "avgPrice": "Avg price",
+        "coins": "Coins",
+        "times": "Times",
+        "reward": "Reward",
+        "pick": "Choice",
+        "boss": "Boss",
+        "reached": "Reach",
+        "beaten": "% beaten",
+        "lost": "Lost",
+        "won": "Conquered",
+        "left": "Left",
+        "screen": "Screen"
+      },
+      "kind": {
+        "advantage": "Advantage",
+        "pact": "Pact",
+        "strategy": "Strategy",
+        "relic": "Relic"
+      },
+      "rarity": {
+        "common": "Common",
+        "rare": "Rare",
+        "epic": "Epic"
+      }
+    },
+    "exits": {
+      "note": "Solo games played with this version: how they end, where they are left, the time on the screens between rounds and the time with the app in the background.",
+      "modes": "By mode",
+      "where": "Screen where they are left",
+      "levels": "Level or floor where they are left",
+      "screens": "Screens between rounds",
+      "hint": {
+        "modes": "Left: back to the home or to another mode without ending. «In a round»: in the middle of a round, and how many seconds into it. Saved: with SAVE AND EXIT. Background: games with the app hidden a while and what share of the game.",
+        "where": "Only the ones left.",
+        "levels": "Only the ones left: the level (or BABEL floor) where they went.",
+        "screens": "Visits to each screen and average seconds a visit."
+      },
+      "c": {
+        "left": "Left",
+        "inRound": "In a round",
+        "roundSec": "Round seconds",
+        "saved": "Saved",
+        "hidden": "Background",
+        "hiddenShare": "% of the time",
+        "visits": "Visits",
+        "avgSec": "Average"
+      },
+      "screen": {
+        "game": "In a round",
+        "lobby": "Between levels",
+        "loading": "Countdown",
+        "lost": "End",
+        "floor": "Floor points",
+        "score": "Floor points",
+        "summary": "Floor summary",
+        "choice": "Card choice",
+        "next": "Antechamber",
+        "shop": "Shop",
+        "event": "Event",
+        "life": "Life spent",
+        "starting": "Starting",
+        "saved": "Saved",
+        "room": "Room",
+        "?": "Unknown"
       }
     }
   }

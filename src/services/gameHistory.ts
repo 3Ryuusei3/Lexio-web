@@ -29,6 +29,8 @@ export interface HistoryRound {
   d?: number;
   /** The round's points, as the screen showed them */
   p?: number;
+  /** ms with the page hidden during the round (its times include them) */
+  o?: number;
   /** Challenges in play: board mechanics (dark, fake, hidden…), INFINITO's
    *  era rules (+for / -against), BABEL's boss:<id> / elite / bonus */
   m?: string[];
@@ -130,14 +132,44 @@ const updateArgs = (
   p_state: state ?? null,
 });
 
+/** How the game went besides its rounds (games.data.info, migration
+ *  20270109120000_game_info): page hidden, screens between rounds, where
+ *  it was left, BABEL's run */
+export interface GameInfo {
+  hiddenMs?: number;
+  /** Each screen between rounds: [visits, ms] */
+  screens?: Record<string, [number, number]>;
+  exit?: {
+    /** The screen it was left on (the store's mode, or "saved") */
+    screen: string;
+    level: number;
+    /** BABEL: its phase */
+    phase?: string;
+    /** Left during a round: how long into it, and the round as it was */
+    roundMs?: number;
+    round?: HistoryRound;
+  };
+  babel?: Record<string, unknown>;
+}
+
+/** Without the info variant (PGRST202): the old call, the info is lost */
+let noInfo = false;
+
 export async function updateGameRow(
   id: number,
   rounds: HistoryRound[],
   current: HistoryRound | null,
   totals: GameTotals | null,
   state?: GameEnd,
+  info?: GameInfo | null,
 ): Promise<void> {
   if (missing) return;
+  if (info && !noInfo) {
+    const { error } = await supabase.rpc("update_game", { ...updateArgs(id, rounds, current, totals, state), p_info: info });
+    if (!error) return;
+    if (error.code !== "PGRST202") throw new Error(error.message);
+    noInfo = true;
+  }
   const { error } = await supabase.rpc("update_game", updateArgs(id, rounds, current, totals, state));
   if (error && !isMissing(error)) throw new Error(error.message);
 }
