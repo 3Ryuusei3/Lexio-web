@@ -34,6 +34,8 @@ export interface FloorResult {
   longWordsFound?: number;
   /** Apuesta on this floor: + its points if perfect, ÷1,5 if not */
   bet?: number;
+  /** Apuesta: what the floor was multiplied (won) or divided (lost) by */
+  betX?: number;
   /** Perfeccionista on this perfect floor: +25 % of its points */
   perfection?: number;
   /** A perfect elite or boss floor: half its points again */

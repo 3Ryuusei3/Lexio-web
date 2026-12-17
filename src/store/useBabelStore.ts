@@ -322,6 +322,9 @@ export interface BabelRunState {
   /** What LEXIO's steps added to this floor's words (in the run's points,
    *  not the goal) */
   floorLexio: number;
+  /** What Fiebre LEXIO took from this floor's words (from the run's points,
+   *  not the goal) */
+  floorFever: number;
 }
 
 export const INITIAL_RUN: BabelRunState = {
@@ -424,6 +427,7 @@ export const INITIAL_RUN: BabelRunState = {
   lexio: null,
   lexioHyperUsed: false,
   floorLexio: 0,
+  floorFever: 0,
 };
 
 interface BabelStore extends BabelRunState {

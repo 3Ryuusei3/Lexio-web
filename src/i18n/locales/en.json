@@ -821,9 +821,8 @@
       },
       "bet": {
         "name": "BET",
-        "desc": "FIND AT LEAST 85 % OF THE FLOOR'S WORDS: ALL ITS POINTS ×2. OTHERWISE ÷1.5",
-        "perk": "FIND AT LEAST 85 % OF THE FLOOR'S WORDS: ALL ITS POINTS ×3",
-        "descHalf": "FIND AT LEAST 85 % OF THE FLOOR'S WORDS: ALL ITS POINTS ×2. OTHERWISE ÷1.25"
+        "desc": "BEFORE EACH FLOOR YOU CHOOSE WHETHER TO BET ON FINDING 70 %, 85 % OR 100 % OF ITS WORDS: ALL ITS POINTS ×1.5, ×2 OR ×3. FALL SHORT AND IT'S ÷1.25, ÷1.35 OR ÷1.5",
+        "perk": "BETS WON MULTIPLY ×1 MORE"
       },
       "forger": {
         "name": "FORGER",
@@ -1122,7 +1121,7 @@
       },
       "wordForge": {
         "name": "WORDSMITH",
-        "desc": "BEFORE EACH FLOOR, CHOOSE A LETTER TO COME TWICE: THE HARDER, THE MORE COINS"
+        "desc": "BEFORE EACH FLOOR, CHOOSE A LETTER THAT WILL COME TWICE: THE HARDER, THE MORE COINS (UP TO 8) AND POINTS (UP TO 50)"
       },
       "mapMaker": {
         "name": "CARTOGRAPHER",
@@ -1164,8 +1163,8 @@
       },
       "patron": {
         "name": "BRIBE",
-        "desc": "AS EACH FLOOR STARTS, A HINT FOR EVERY 10 COINS YOU HOLD, WITHOUT SPENDING THEM",
-        "descUp": "AS EACH FLOOR STARTS, A HINT FOR EVERY 6 COINS YOU HOLD, WITHOUT SPENDING THEM"
+        "desc": "AS EACH FLOOR STARTS, A HINT FOR EVERY 6 COINS YOU HAVE, WITHOUT SPENDING THEM",
+        "descUp": "AS EACH FLOOR STARTS, A HINT FOR EVERY 5 COINS YOU HAVE, WITHOUT SPENDING THEM"
       },
       "vault": {
         "name": "VAULT",
@@ -1190,8 +1189,8 @@
       },
       "rush": {
         "name": "FULL SPEED",
-        "desc": "THE SECONDS LEFT AND THE CLIMBING POINTS, DOUBLE",
-        "descUp": "THE SECONDS LEFT AND THE CLIMBING POINTS, TRIPLED; PASS THE FLOOR WITH 20 S OR MORE AND ALL ITS POINTS ×1.5"
+        "desc": "THE POINTS FOR THE TIME LEFT AND FOR CLIMBING A FLOOR ARE WORTH DOUBLE",
+        "descUp": "THE POINTS FOR THE TIME LEFT AND FOR CLIMBING A FLOOR ARE WORTH TRIPLE. PASS THE FLOOR WITH 20 S OR MORE AND ALL ITS POINTS ×1.5"
       },
       "shortcut": {
         "name": "SHORTCUT",
@@ -1341,9 +1340,9 @@
       },
       "fever": {
         "name": "LEXIO FEVER",
-        "desc": "OUTSIDE LEXIO MODE WORDS ARE WORTH HALF",
+        "desc": "OUTSIDE LEXIO MODE WORDS GIVE HALF THE POINTS (THEY COUNT WHOLE FOR THE GOAL)",
         "perk": "LEXIO, SUPER AND HYPER LEXIO MULTIPLY +0.25 MORE",
-        "descHalf": "OUTSIDE LEXIO MODE WORDS ARE WORTH 25 % LESS"
+        "descHalf": "OUTSIDE LEXIO MODE WORDS GIVE 25 % FEWER POINTS (THEY COUNT WHOLE FOR THE GOAL)"
       },
       "heavyBar": {
         "name": "HEAVY BAR",
@@ -1372,13 +1371,13 @@
       },
       "twoForOne": {
         "name": "2×1",
-        "desc": "THE LETTER YOU START WITH SHOWS IN TWICE THE WORDS",
-        "descUp": "THE LETTER YOU START WITH SHOWS IN THREE TIMES THE WORDS"
+        "desc": "AS EACH FLOOR STARTS, TWICE AS MANY WORDS AS USUAL COME WITH A LETTER ALREADY IN PLACE",
+        "descUp": "AS EACH FLOOR STARTS, THREE TIMES AS MANY WORDS AS USUAL COME WITH A LETTER ALREADY IN PLACE"
       },
       "firstLook": {
         "name": "FIRST LOOK",
-        "desc": "AS EACH FLOOR STARTS, THE LIST'S LAST WORD AND 2 AT RANDOM SHOW THEIR FIRST AND LAST LETTERS",
-        "descUp": "AS EACH FLOOR STARTS, THE LIST'S LAST WORD AND 4 AT RANDOM SHOW THEIR FIRST AND LAST LETTERS"
+        "desc": "AS EACH FLOOR STARTS, THE LONGEST WORD SHOWS ITS FIRST TWO LETTERS AND ITS LAST, AND 2 RANDOM WORDS THEIR FIRST TWO",
+        "descUp": "AS EACH FLOOR STARTS, THE LONGEST WORD SHOWS ITS FIRST TWO LETTERS AND ITS LAST, AND 4 RANDOM WORDS THEIR FIRST TWO"
       },
       "surprise": {
         "name": "SURPRISE GIFT",
@@ -1393,8 +1392,8 @@
       },
       "toll": {
         "name": "WELL WRAPPED",
-        "desc": "WORDS THAT HAD A LETTER SHOWING ARE WORTH HALF",
-        "descHalf": "WORDS THAT HAD A LETTER SHOWING ARE WORTH 25 % LESS",
+        "desc": "WORDS THAT HAD A LETTER SHOWING ARE WORTH 25 % LESS",
+        "descHalf": "WORDS THAT HAD A LETTER SHOWING ARE WORTH 12.5 % LESS",
         "perk": "THOSE WORDS GIVE +1 S"
       }
     },
@@ -1874,12 +1873,12 @@
       "less": "−1 LETTER",
       "none": "SAME",
       "short": "SHORT (4)",
-      "mid": "MID (5–6)",
+      "mid": "MID (5⁠–⁠6)",
       "long": "LONG (7+)",
       "words": "{{count}} WORDS",
       "making": "MAKING THE BOARDS…",
       "notNow": "NOT ON THIS FLOOR",
-      "forgeHint": "THAT LETTER WILL REPEAT ON THE BOARD · HARDER ONES GIVE COINS AS THE FLOOR STARTS",
+      "forgeHint": "THAT LETTER WILL REPEAT ON THE BOARD · HARDER ONES GIVE COINS AS THE FLOOR STARTS AND POINTS WHEN YOU PASS IT",
       "masterHint": "YOU CAN'T REPEAT {{last}} FROM THE FLOOR BEFORE",
       "oracle": "ORACLE: CHOOSE THE BOSS",
       "screen": "STRATEGY · FLOOR {{floor}}",
@@ -1889,7 +1888,12 @@
       "oracleHint": "THE ORACLE SHOWS YOU THE FINAL BOSS: KEEP IT OR SWAP IT FOR ONE OF THE OTHER TWO",
       "pickBoss": "CHOOSE THE BOSS",
       "currentBoss": "THE CURRENT ONE",
-      "forgeCoins": "+{{n}} COINS AS THE FLOOR STARTS"
+      "forgeCoins": "+{{n}} COINS AS THE FLOOR STARTS",
+      "b100": "100 % ×3",
+      "b85": "85 % ×2",
+      "b70": "70 % ×1.5",
+      "pass": "NO BET",
+      "forgePoints": "+{{n}} PTS"
     },
     "relicTotemUsed": "TOTEM! THE FLOOR COUNTS AS PASSED",
     "welcome": {

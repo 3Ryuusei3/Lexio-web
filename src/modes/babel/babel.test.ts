@@ -667,12 +667,12 @@ describe("new cards", () => {
     expect([fxOf("surprise").surpriseEveryMs, fxOf("surprise", true).surpriseEveryMs]).toEqual([7000, 5000]);
     const venda = fxOf("blindfold");
     expect([venda.giftFactor, venda.noIdleHints, venda.scoreMultiplier]).toEqual([0, true, 2]);
-    for (const id of ["target", "compass", "twoForOne", "firstLook", "surprise", "toll", "perfectionist", "bet", "pride"])
+    for (const id of ["target", "compass", "twoForOne", "firstLook", "surprise", "toll", "perfectionist", "pride"])
       expect(cardFamilies(id)).toEqual(["lince"]);
     expect(cardFamilies("blindfold")).toEqual(["retador"]);
     // Peaje: ×1,5, words with a letter showing give half (Tijeras ¾)
     const peaje = fxOf("toll");
-    expect([peaje.scoreMultiplier, peaje.tollFactor, peaje.tollSeconds]).toEqual([1.5, 0.5, 0]);
+    expect([peaje.scoreMultiplier, peaje.tollFactor, peaje.tollSeconds]).toEqual([1.75, 0.75, 0]);
     expect(fxOf("toll", true).tollSeconds).toBe(1);
     // seven families: Reloj de arena to VELOZ, the strategy cards (Destino,
     // Jugada maestra, Forjador, Cartógrafo) with Eco, Escudo and Sin
@@ -935,9 +935,9 @@ describe("BABEL families' new cards", () => {
     expect(half("austere").austereWords).toBe(15);
   });
 
-  it("Vértigo: ×1,5, the boss's floor too, and the challenges show later", () => {
+  it("Vértigo: ×1,75, the boss's floor too, and the challenges show later", () => {
     const e = fx("vertigo");
-    expect(e.scoreMultiplier).toBeCloseTo(1.5);
+    expect(e.scoreMultiplier).toBeCloseTo(1.75);
     expect(e.bossExtraChallenges).toBe(1);
     expect(e.revealBonusPct).toBeLessThan(0);
   });

@@ -80,7 +80,7 @@ import {
   type RtBoard,
 } from "../realtime/roomRealtime";
 import { showToast } from "../atoms/Toast";
-import { playSound, preloadSound, stopSound } from "../utils/sound";
+import { playSound, playSoundFrom, preloadSound, stopSound } from "../utils/sound";
 import { playPerfect, preloadSfx, sfx } from "../utils/sfx";
 import { setMusicBoost } from "../hooks/useGameMusic";
 import { usePlayLanguage } from "../i18n/playLanguage";
@@ -101,6 +101,10 @@ const surpriseEveryMs = (baseMs: number, boardWords: number) =>
 
 /** Host: cada cuánto reenvía sus letras (cubre móviles que (re)conectan) */
 const BOARD_RESEND_MS = 4000;
+/** end.mp3: the clock's last 3 s, its final hit on 0 */
+const END_SOUND_MS = 3000;
+/** How far out of step with the clock it may go before it jumps (s) */
+const END_SOUND_DRIFT_S = 0.3;
 
 /** How a round ends (besides the perfect one): finished early, time up
  *  with the goal, failed and what it brings (a life, the end; BABEL's
@@ -551,8 +555,9 @@ export default function GameScreen() {
     );
     return [...firstOpen, ...pushedHints];
   }, [isBabel, babelFx.hunterSeconds, possibleWords, words, targetWords, arcadeSecretLetters, pushedNow]);
-  // Primer vistazo: the list's last word and some at random (seeded by the
-  // board: every screen the same) show their first and last letters
+  // Primer vistazo: the longest word (the list's last) shows its first two
+  // letters and its last one, and some at random (seeded by the board: every
+  // screen the same) their first two
   const firstLookHints = useMemo(() => {
     const firstLook: Hint[] = [];
     if (!isBabel || babelFx.firstLookWords <= 0 || possibleWords.length === 0) return firstLook;
@@ -566,8 +571,9 @@ export default function GameScreen() {
       .sort((a, b) => a.r - b.r)
       .slice(0, babelFx.firstLookWords)
       .map(({ w }) => w);
+    const places = (word: string) => (word === last ? [0, 1, word.length - 1] : [0, 1]);
     for (const word of [last, ...others])
-      for (const index of [0, word.length - 1])
+      for (const index of places(word))
         if (!secret.has(word[index])) firstLook.push({ word, index });
     return firstLook;
   }, [isBabel, babelFx.firstLookWords, possibleWords, arcadeSecretLetters]);
@@ -852,7 +858,6 @@ export default function GameScreen() {
 
   const [hasPlayedGoalSound, setHasPlayedGoalSound] = useState(false);
   const [hasPlayedRevealSound, setHasPlayedRevealSound] = useState(false);
-  const [hasPlayedEndSound, setHasPlayedEndSound] = useState(false);
   const hasCalledEndOfLevelRef = useRef(false);
   const isEndingLevelRef = useRef<boolean>(false);
   const wordsRef = useRef(words);
@@ -1459,6 +1464,40 @@ export default function GameScreen() {
     sfx("tickSoft", { volume: 0.3 + step * 0.1, rate: 0.85 + step * 0.035 });
   }, [timeLeft, percentage, players, role]);
 
+  // The last 3 s: end.mp3's final hit (3 s into the file) lands on 0. It
+  // follows the clock instead of playing on its own: seconds taken (BABEL's
+  // Cristal, Prisa, Ladrón…) move it forward, seconds given back above 3 s
+  // stop it until the clock gets there again, a frozen or paused clock stops
+  // it, and it stops when the level ends before 0 (climbed, every word).
+  // Where it should be is measured on each render (whole seconds and every
+  // change of the clock), and it only jumps when it is 0,3 s out of step
+  const endPlayRef = useRef<{ startedAt: number; offset: number } | null>(null);
+  const clockGoing = !clockFrozen && !lexioPaused && doneAt === null;
+  useEffect(() => {
+    if (players === "multi" && role !== "host") return;
+    const audio = endAudioRef.current;
+    const stop = () => {
+      if (!endPlayRef.current) return;
+      endPlayRef.current = null;
+      stopSound(audio);
+    };
+    // Time up: the hit and its tail play out
+    if (percentage === 0) return;
+    const stoppedEarly = !clockGoing || hasCalledEndOfLevelRef.current || (isBabel && !!babel.ending);
+    if (stoppedEarly || timeLeft > END_SOUND_MS) {
+      stop();
+      return;
+    }
+    const want = (END_SOUND_MS - timeLeft) / 1000;
+    const now = Date.now();
+    const play = endPlayRef.current;
+    const at = play ? play.offset + (now - play.startedAt) / 1000 : null;
+    if (at !== null && Math.abs(at - want) < END_SOUND_DRIFT_S) return;
+    if (play) stopSound(audio);
+    endPlayRef.current = { startedAt: now, offset: want };
+    playSoundFrom(audio, want);
+  }, [timeLeft, percentage, clockGoing, players, role, isBabel, babel.ending]);
+
   // Palabras acertadas de la ronda (vienen del servidor vía roomRealtime)
   const roundCorrectWords = useRoomRealtimeStore(selectCurrentRoundWords);
   useEffect(() => {
@@ -1547,13 +1586,6 @@ export default function GameScreen() {
         setHasPlayedRevealSound(true);
       }
 
-      if (timeLeft <= 3000 && !hasPlayedEndSound && !hasCalledEndOfLevelRef.current) {
-        if (endAudioRef.current) {
-          endAudioRef.current.currentTime = 0;
-          playSound(endAudioRef.current);
-        }
-        setHasPlayedEndSound(true);
-      }
     }
   }, [
     percentage,
@@ -1562,7 +1594,6 @@ export default function GameScreen() {
     goalPoints,
     hasPlayedGoalSound,
     hasPlayedRevealSound,
-    hasPlayedEndSound,
     showLettersPercentage,
     timeLeft,
     correctWords.length,

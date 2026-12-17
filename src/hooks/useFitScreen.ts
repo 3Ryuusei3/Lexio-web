@@ -29,7 +29,8 @@ function spareIn(box: HTMLElement): number {
 }
 
 /**
- * Desktop game screens never scroll. Two steps, measured on the page:
+ * Desktop game screens never scroll (BABEL's screens between floors do,
+ * when they don't fit). Two steps, measured on the page:
  *
  * 1. The board: everything on screen but the word list (HUD, letters, input,
  *    chips…) goes in `--board-reserve`, so its tiles take exactly the height
@@ -105,9 +106,11 @@ export default function useFitScreen() {
         }
       } else root.style.removeProperty("--board-reserve");
 
-      // 2. The whole scale
+      // 2. The whole scale (not on BABEL's screens between floors: a long
+      // score or summary scrolls the page at full size instead of shrinking)
       let next = fit;
-      if (total > avail + 1) next = Math.max(MIN_FIT, (fit * avail) / total);
+      if (screenBox?.classList.contains("babel-screen")) next = 1;
+      else if (total > avail + 1) next = Math.max(MIN_FIT, (fit * avail) / total);
       else if (!growLocked && fit < 1 && total < avail * 0.9) next = Math.min(1, (fit * avail * 0.97) / total);
       if (Math.abs(next - fit) < 0.005) return false;
       if (!flipped) {

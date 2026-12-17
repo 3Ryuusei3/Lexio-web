@@ -6287,6 +6287,20 @@ html .babel-plan__options:not(:has(.babel-plan__map)):not(:has(.babel-plan__forg
   font-size: 0.75rem;
   color: var(--clr-muted);
 }
+// Apuesta: the share and its prize, a line each · in a box a third of the
+// screen wide (three columns), its four options two by two
+.babel-plan__bet-line {
+  display: block;
+  white-space: nowrap;
+}
+html:not(.mobile) .babel-plan__grid--three .babel-plan__row--bet .babel-plan__options {
+  grid-auto-flow: row;
+  grid-auto-rows: 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.babel-plan__row--bet .babel-plan__option {
+  flex-direction: column;
+}
 // Forjador de palabras: three big tiles that flip in, one after another
 .babel-plan__forge {
   padding: 0;
@@ -6342,6 +6356,22 @@ html.mobile .babel-plan__grid .babel-plan__options:has(> .babel-plan__forge) {
   &::after {
     content: " $";
   }
+}
+// …and the points, on its top edge
+.babel-plan__forge-points {
+  position: absolute;
+  top: -0.625rem;
+  left: 50%;
+  translate: -50% 0;
+  padding: 0.0625rem 0.4375rem;
+  font-family: var(--font-display);
+  font-size: 0.625rem;
+  line-height: 1.3;
+  white-space: nowrap;
+  color: var(--clr-ink);
+  background: var(--clr-cream);
+  border: 0.125rem solid var(--clr-ink);
+  border-radius: 999px;
 }
 @keyframes babel-forge-in {
   0% {

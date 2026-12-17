@@ -325,17 +325,29 @@ describe("BABEL rooms", () => {
   it("Apuesta counts floor by floor, from when it was taken", () => {
     completeFloor({ ...outcome, perfect: true });
     expect(useBabelStore.getState().results[0].bet).toBe(0);
-    useBabelStore.setState({ cards: [{ id: "bet", upgraded: false }], floor: 2 });
-    // (won with 85 % of the floor's words: 9 of 10, not perfect)
+    // (a strategy: the bet is chosen before each floor and cleared after it)
+    const bet85 = () =>
+      useBabelStore.setState({ cards: [{ id: "bet", upgraded: false, pick: "b85" }], floor: 2 });
+    // (85 % of the floor's words: 9 of 10 wins, 8 loses)
     const ten = Array.from({ length: 10 }, (_, i) => ({ word: `w${i}`, guessed: i < 9 }));
+    bet85();
     completeFloor({ ...outcome, words: ten, wordsFound: 9, perfect: false });
+    expect(useBabelStore.getState().cards[0].pick).toBeUndefined();
+    bet85();
     completeFloor({ ...outcome, words: ten, wordsFound: 8, perfect: false });
-    const [, won, lost] = useBabelStore.getState().results;
-    const e = computeEffects([{ id: "bet", upgraded: false }]);
+    // No bet: nothing
+    useBabelStore.setState({ cards: [{ id: "bet", upgraded: false, pick: "pass" }], floor: 2 });
+    completeFloor({ ...outcome, words: ten, wordsFound: 8, perfect: false });
+    const [, won, lost, passed] = useBabelStore.getState().results;
+    expect(passed.bet).toBe(0);
+    const e = computeEffects([{ id: "bet", upgraded: false, pick: "b85" }]);
+    expect([e.betShare, e.betWin]).toEqual([0.85, 1]);
+    expect(computeEffects([{ id: "bet", upgraded: false, pick: "b70" }]).betWin).toBe(0.5);
+    expect(computeEffects([{ id: "bet", upgraded: false, pick: "b100" }]).betWin).toBe(2);
     // The whole floor (words, climbing, time, coins, perfect bonus) doubled…
     expect(won.bet).toBe(floorBasePoints(won, e));
-    // …or ÷1,5
-    expect(lost.bet).toBe(Math.round(floorBasePoints(lost, e) * -(1 - 1 / 1.5)));
+    // …or ÷1,35 (85 %)
+    expect(lost.bet).toBe(Math.round(floorBasePoints(lost, e) * -(1 - 1 / 1.35)));
   });
 
   it("a passed floor: its summary, then a vote for everyone", () => {

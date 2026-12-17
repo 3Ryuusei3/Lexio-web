@@ -10,11 +10,18 @@ import type { MechanicKey } from "../types";
 
 /** strategy (ESTRATEGIA): neither help nor punishment, a different floor
  *  (Letra extra, Letra robada); no multiplier, never improved */
-/** Apuesta: won with this share of the floor's words found */
-export const BET_WORDS_SHARE = 0.85;
-/** Apuesta lost: the floor ÷1,5 (Tijeras: ÷1,25), as the share taken away */
-export const BET_LOSS = 1 - 1 / 1.5;
-export const BET_LOSS_HALF = 1 - 1 / 1.25;
+/** Apuesta (a strategy since December 2026; a pact before): before each
+ *  floor, no bet or a share of its words to find, each with what the floor
+ *  wins (× 1 + win) */
+export const BET_TIERS: Record<string, { share: number; win: number; loss: number }> = {
+  b70: { share: 0.7, win: 0.5, loss: 1 - 1 / 1.25 },
+  b85: { share: 0.85, win: 1, loss: 1 - 1 / 1.35 },
+  b100: { share: 1, win: 2, loss: 1 - 1 / 1.5 },
+};
+export const BET_PICKS = ["pass", "b70", "b85", "b100"];
+/** Apuesta lost: the floor ÷1,25 (÷1,35 at 85 %, ÷1,5 at 100 %), as the
+ *  share taken away */
+export const BET_LOSS = 1 - 1 / 1.25;
 
 export type CardKind = "advantage" | "pact" | "strategy" | "relic";
 export type Rarity = "common" | "rare" | "epic";
@@ -147,8 +154,10 @@ export interface BabelEffects {
   showLongestLength: boolean;
   /** Seconds for every 5 words in a row without a mistake (Cristal mejorado) */
   cleanStreakSeconds: number;
-  /** Apuesta: a perfect floor's points × (1 + this) */
+  /** Apuesta: a floor won, its points × (1 + this) */
   betWin: number;
+  /** Apuesta: the share of the floor's words it asks for */
+  betShare: number;
   /** Wrong words of each floor that don't count (Falsario mejorado) */
   forgiveErrors: number;
   /** Coins for a floor passed with 10 s or more left (Prisa mejorada) */
@@ -403,6 +412,7 @@ export const BASE_EFFECTS: BabelEffects = {
   showLongestLength: false,
   cleanStreakSeconds: 0,
   betWin: 1,
+  betShare: 0.7,
   forgiveErrors: 0,
   fastFinishCoins: 0,
   boltCoins: 0,
@@ -591,7 +601,7 @@ export const CARD_FAMILIES: Record<string, Family[]> = {
   silence: ["perfeccion"],
   glass: ["lexio"],
   longTongue: ["estratega"],
-  bet: ["lince"],
+  bet: ["estratega"],
   forger: ["retador"],
   hurry: ["veloz"],
   purist: ["avaro"],
@@ -1268,8 +1278,8 @@ export const CARDS: CardDefinition[] = [
     apply: (e, up) => ({ ...e, giftFactor: e.giftFactor * (up ? 3 : 2) }),
   },
   {
-    // Primer vistazo: as each floor starts, the list's last word and 2 at
-    // random show their first and last letters (mejorado 4)
+    // Primer vistazo: as each floor starts, the longest word shows its first
+    // two letters and its last, and 2 at random their first two (mejorado 4)
     id: "firstLook",
     kind: "advantage",
     rarity: "rare",
@@ -1433,9 +1443,9 @@ export const CARDS: CardDefinition[] = [
     kind: "advantage",
     rarity: "common",
     upgradable: true,
-    // Soborno (Mecenas until December 2026): a hint for every 10 coins (6
-    // mejorado), no cap
-    apply: (e, up) => ({ ...e, patronEvery: up ? 6 : 10, patronMax: NO_CAP }),
+    // Soborno (Mecenas until December 2026): a hint for every 6 coins (5
+    // mejorado; 10 / 6 before), no cap
+    apply: (e, up) => ({ ...e, patronEvery: up ? 5 : 6, patronMax: NO_CAP }),
   },
   {
     // Caja fuerte: leaving the shop, +20 % of the coins left, up to 15
@@ -1988,11 +1998,12 @@ export const CARDS: CardDefinition[] = [
     id: "toll",
     kind: "pact",
     rarity: "rare",
-    multiplier: 1.5,
+    multiplier: 1.75,
     scalable: true,
     apply: (e, up, k) => ({
       ...e,
-      tollFactor: e.tollFactor * (k >= 1 ? 0.5 : 0.75),
+      // (a quarter less, Tijeras an eighth; half before)
+      tollFactor: e.tollFactor * (k >= 1 ? 0.75 : 0.875),
       tollSeconds: e.tollSeconds + (up ? 1 : 0),
     }),
   },
@@ -2044,19 +2055,18 @@ export const CARDS: CardDefinition[] = [
     }),
   },
   {
+    // Apuesta: before each floor, no bet or 70 % / 85 % / 100 % of its
+    // words: the whole floor ×1,5 / ×2 / ×3, ÷1,25 / ÷1,35 / ÷1,5 if not (a pact until
+    // December 2026; the ones improved then win ×1 more)
     id: "bet",
-    kind: "pact",
+    kind: "strategy",
     rarity: "rare",
-    multiplier: 1,
-    scalable: true,
-    // The whole floor ×2 with 85 % of its words found, ÷1,5 if not ·
-    // Mejorado: ×3 · Tijeras: ÷1,25 instead of ÷1,5
-    apply: (e, up, k) => ({
-      ...e,
-      perfectBet: true,
-      betWin: up ? 2 : e.betWin,
-      betLoss: k < 1 ? BET_LOSS_HALF : e.betLoss,
-    }),
+    apply: (e, up, _k, pick) => {
+      const tier = pick ? BET_TIERS[pick] : undefined;
+      return tier
+        ? { ...e, perfectBet: true, betShare: tier.share, betWin: tier.win + (up ? 1 : 0), betLoss: tier.loss }
+        : e;
+    },
   },
   {
     id: "forger",
@@ -2222,7 +2232,7 @@ export const CARDS: CardDefinition[] = [
     id: "vertigo",
     kind: "pact",
     rarity: "rare",
-    multiplier: 1.5,
+    multiplier: 1.75,
     scalable: true,
     // One challenge more on every floor, the boss's too, and they show
     // later · mejorado: +3 s for each challenge a floor has · Tijeras: only

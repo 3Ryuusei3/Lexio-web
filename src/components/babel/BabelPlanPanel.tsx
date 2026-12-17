@@ -19,6 +19,7 @@ import {
   setPlanDone,
   setPlanMaps,
   forgeCoins,
+  forgePoints,
 } from "../../modes/babel/controller";
 import { sendBabelAction } from "../../modes/babel/room";
 import useMobileLayout from "../../hooks/useMobileLayout";
@@ -29,6 +30,7 @@ import { usePlayLanguage } from "../../i18n/playLanguage";
 const FIXED: Record<string, string[]> = {
   rightSize: ["less", "none", "more"],
   masterPlay: ["short", "mid", "long"],
+  bet: ["pass", "b70", "b85", "b100"],
 };
 
 /** Destino: one of its sets, a challenge a line (as the game's chips) */
@@ -102,7 +104,16 @@ export default function BabelPlanPanel({
     const opts: { key: string; label: React.ReactNode; className?: string; off?: boolean }[] = fixed
       ? fixed.map((k) => ({
           key: k,
-          label: t(`babel.plan.${k}`),
+          // (Apuesta: the share and what it wins, each on its own line)
+          label:
+            c.id === "bet" && k !== "pass" ? (
+              <>
+                <span className="babel-plan__bet-line">{t(`babel.plan.${k}`).split(" ×")[0]}</span>
+                <span className="babel-plan__bet-line">×{t(`babel.plan.${k}`).split(" ×")[1]}</span>
+              </>
+            ) : (
+              t(`babel.plan.${k}`)
+            ),
           off: c.id === "masterPlay" && !masterOk.includes(k),
         }))
       : c.id === "fate"
@@ -120,6 +131,11 @@ export default function BabelPlanPanel({
                   {forgeCoins(l) > 0 && (
                     <small className="babel-plan__forge-coins" aria-label={t("babel.plan.forgeCoins", { n: forgeCoins(l) })}>
                       +{forgeCoins(l)}
+                    </small>
+                  )}
+                  {forgePoints(l) > 0 && (
+                    <small className="babel-plan__forge-points">
+                      {t("babel.plan.forgePoints", { n: forgePoints(l) })}
                     </small>
                   )}
                 </>
@@ -178,7 +194,7 @@ export default function BabelPlanPanel({
   if (grid) {
     return (
       <ul
-        className="babel-plan__grid"
+        className={`babel-plan__grid ${strategies.length > 2 && strategies.length !== 4 ? "babel-plan__grid--three" : ""}`}
         lang={i18n.language}
         style={
           {
@@ -247,7 +263,7 @@ export function BabelPlanSummary({ mine }: { mine: boolean }) {
 
 /** Which strategy cards ask for something before a floor */
 const optionsFor = (id: string) =>
-  ["rightSize", "masterPlay", "fate", "wordForge", "mapMaker"].includes(id);
+  ["rightSize", "masterPlay", "bet", "fate", "wordForge", "mapMaker"].includes(id);
 
 type MapLooks = { hidden: boolean; dark: boolean; fake: boolean };
 
