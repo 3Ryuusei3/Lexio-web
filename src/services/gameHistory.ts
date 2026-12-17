@@ -1,0 +1,265 @@
+/**
+ * Game history (migration 20270101120000_game_history): every game is kept in
+ * `games`, compact (the words of each round in one list). Solo games are sent
+ * by the app (history/recorder.ts); room games are archived by the server.
+ * Without the migration (PGRST202) everything here is off and quiet.
+ */
+import { supabase } from "../lib/supabase";
+import { getDeviceId } from "../utils/deviceId";
+import { isInstalledPwa } from "../utils/pwa";
+import { isMobileLayout } from "../hooks/useMobileLayout";
+
+/** One round as kept: board word, words found, words to find */
+export interface HistoryRound {
+  w: string;
+  f: string[];
+  n?: number;
+}
+
+export interface GameTotals {
+  score: number;
+  level: number;
+  rounds: number;
+  perfects: number;
+  durationMs?: number;
+  won?: boolean;
+}
+
+let missing = false;
+export const historyAvailable = () => !missing;
+
+const isMissing = (error: { code?: string } | null) => {
+  if (error?.code === "PGRST202") missing = true;
+  return missing;
+};
+
+/** Where it's played: mobile / desktop, -pwa when installed */
+const platform = () => {
+  if (typeof window === "undefined") return null;
+  const kind = isMobileLayout() ? "mobile" : "desktop";
+  return isInstalledPwa() ? `${kind}-pwa` : kind;
+};
+
+export async function startGameRow(args: {
+  mode: string;
+  difficulty: string;
+  language: string;
+  name: string;
+  challengeNumber?: number | null;
+  /** When it started (ms): an offline game sent later keeps its date */
+  startedAt?: number;
+  rounds: HistoryRound[];
+  totals: GameTotals;
+}): Promise<number | null> {
+  if (missing) return null;
+  const { data, error } = await supabase.rpc("start_game", {
+    p_mode: args.mode,
+    p_difficulty: args.difficulty,
+    p_language: args.language,
+    p_name: args.name,
+    p_device_id: getDeviceId(),
+    p_challenge_number: args.challengeNumber ?? null,
+    p_rounds: args.rounds.length ? args.rounds : null,
+    p_score: args.totals.score,
+    p_level: args.totals.level,
+    p_round_count: args.totals.rounds,
+    p_perfects: args.totals.perfects,
+    p_build: typeof __BUILD_ID__ !== "undefined" ? __BUILD_ID__ : null,
+    p_platform: platform(),
+    p_started_at: args.startedAt ? new Date(args.startedAt).toISOString() : null,
+    p_duration_ms: args.totals.durationMs ?? null,
+  });
+  if (error) {
+    if (!isMissing(error)) throw new Error(error.message);
+    return null;
+  }
+  return typeof data === "number" ? data : Number(data) || null;
+}
+
+export type GameEnd = "finished" | "abandoned";
+
+const updateArgs = (
+  id: number,
+  rounds: HistoryRound[],
+  current: HistoryRound | null,
+  totals: GameTotals | null,
+  state?: GameEnd,
+) => ({
+  p_id: id,
+  p_device_id: getDeviceId(),
+  p_rounds: rounds.length ? rounds : null,
+  p_current: current,
+  p_score: totals?.score ?? null,
+  p_level: totals?.level ?? null,
+  p_round_count: totals?.rounds ?? null,
+  p_perfects: totals?.perfects ?? null,
+  p_duration_ms: totals?.durationMs ?? null,
+  p_won: totals?.won ?? null,
+  p_state: state ?? null,
+});
+
+export async function updateGameRow(
+  id: number,
+  rounds: HistoryRound[],
+  current: HistoryRound | null,
+  totals: GameTotals | null,
+  state?: GameEnd,
+): Promise<void> {
+  if (missing) return;
+  const { error } = await supabase.rpc("update_game", updateArgs(id, rounds, current, totals, state));
+  if (error && !isMissing(error)) throw new Error(error.message);
+}
+
+/** The page is closing: the same call, sent so the browser finishes it
+ *  after the page is gone (keepalive) */
+let accessToken: string | null = null;
+supabase.auth.onAuthStateChange((_event, session) => {
+  accessToken = session?.access_token ?? null;
+});
+
+export function updateGameRowOnExit(
+  id: number,
+  rounds: HistoryRound[],
+  current: HistoryRound | null,
+  totals: GameTotals | null,
+) {
+  if (missing) return;
+  const url = import.meta.env.VITE_SUPABASE_URL as string;
+  const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string;
+  try {
+    void fetch(`${url}/rest/v1/rpc/update_game`, {
+      method: "POST",
+      keepalive: true,
+      headers: {
+        "Content-Type": "application/json",
+        apikey: key,
+        Authorization: `Bearer ${accessToken ?? key}`,
+      },
+      body: JSON.stringify(updateArgs(id, rounds, current, totals)),
+    }).catch(() => undefined);
+  } catch {
+    /* (nothing to do: the page is going) */
+  }
+}
+
+// ── Autosave (saved_games) ───────────────────────────────────────────────
+
+/** Writes the run's saved game (over its own, never over another run's) */
+export async function autosaveGameRow(mode: string, data: object, runId: string): Promise<boolean> {
+  if (missing) return false;
+  const { data: ok, error } = await supabase.rpc("autosave_game", {
+    p_mode: mode,
+    p_data: data,
+    p_run: runId,
+    p_device_id: getDeviceId(),
+  });
+  if (error) {
+    if (!isMissing(error)) throw new Error(error.message);
+    return false;
+  }
+  return ok === true;
+}
+
+export async function dropSavedGameRow(mode: string, runId: string): Promise<void> {
+  if (missing) return;
+  const { error } = await supabase.rpc("drop_saved_game", {
+    p_mode: mode,
+    p_run: runId,
+    p_device_id: getDeviceId(),
+  });
+  if (error && !isMissing(error)) throw new Error(error.message);
+}
+
+// ── FIESTA ───────────────────────────────────────────────────────────────
+
+export async function saveFiestaResult(
+  code: string,
+  scores: { id: number; score: number }[],
+  data: object,
+): Promise<void> {
+  if (missing) return;
+  const { error } = await supabase.rpc("save_fiesta_result", {
+    p_code: code,
+    p_scores: scores,
+    p_data: data,
+  });
+  if (error && !isMissing(error)) throw new Error(error.message);
+}
+
+// ── Reading (accounts) ──────────────────────────────────────────────────
+
+export interface HistoryGame {
+  id: number;
+  mode: string;
+  difficulty?: string;
+  language: string;
+  state: "playing" | "finished" | "abandoned";
+  players: number;
+  name?: string;
+  room?: string;
+  score: number;
+  level: number;
+  rounds: number;
+  perfects: number;
+  won: boolean;
+  duration_ms?: number;
+  challenge?: number;
+  started_at: string;
+  clan_id?: string;
+  /** Room games: the player's own points and place */
+  my_score?: number;
+  my_place?: number;
+}
+
+export interface HistoryRoomRound {
+  w: string;
+  t?: number;
+  p?: Record<string, string[]>;
+}
+
+export interface HistorySeat {
+  seat: number;
+  name?: string;
+  score: number;
+  place?: number;
+  host?: boolean;
+  me?: boolean;
+}
+
+export interface HistoryGameDetail extends HistoryGame {
+  data?: {
+    rounds?: (HistoryRound | HistoryRoomRound)[];
+    current?: HistoryRound;
+    fiesta?: Record<string, unknown>;
+  };
+  details?: Record<string, unknown>;
+  seats?: HistorySeat[];
+}
+
+export async function getMyGames(opts: {
+  mode?: string | null;
+  before?: string | null;
+  limit?: number;
+}): Promise<HistoryGame[] | null> {
+  if (missing) return null;
+  const { data, error } = await supabase.rpc("get_my_games", {
+    p_mode: opts.mode ?? null,
+    p_before: opts.before ?? null,
+    p_limit: opts.limit ?? 30,
+  });
+  if (error) {
+    if (isMissing(error)) return null;
+    throw new Error(error.message);
+  }
+  return (data ?? []) as HistoryGame[];
+}
+
+export async function getMyGame(id: number): Promise<HistoryGameDetail | null> {
+  if (missing) return null;
+  const { data, error } = await supabase.rpc("get_my_game", { p_id: id });
+  if (error) {
+    if (isMissing(error)) return null;
+    throw new Error(error.message);
+  }
+  return (data ?? null) as HistoryGameDetail | null;
+}

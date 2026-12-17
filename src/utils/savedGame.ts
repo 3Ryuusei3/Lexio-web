@@ -29,6 +29,7 @@ import type Difficulty from "../types/Difficulty";
 import type Mechanics from "../types/Mechanics";
 import type Word from "../types/Word";
 import { leaveToHome } from "./leaveToHome";
+import { getDeviceId } from "./deviceId";
 import {
   SavedGamesMissing,
   listSavedGames,
@@ -36,6 +37,16 @@ import {
   takeSavedGameRow,
 } from "../services/savedGames";
 import { surrender } from "./surrender";
+import { autosaveGameRow, historyAvailable } from "../services/gameHistory";
+import {
+  abandonSavedRun,
+  currentRunId,
+  detachGameRecorder,
+  resumeGameRecorder,
+  savedRunFields,
+  setSnapshotSource,
+} from "../history/recorder";
+import { runEnded } from "../history/outbox";
 
 export type PausableMode = Extract<GameModeId, "infinite" | "arcade" | "babel">;
 export const PAUSABLE: PausableMode[] = ["infinite", "arcade", "babel"];
@@ -89,7 +100,17 @@ export interface SavedGame {
     playedMs: number;
   };
   babel?: BabelRunState & { playedMs: number };
+  /** The game's run (history/recorder): its autosave and its history row */
+  runId?: string;
+  history?: { gameId: number | null };
+  /** Saved by itself between rounds (not GUARDAR Y SALIR), on this device */
+  auto?: boolean;
+  deviceId?: string;
 }
+
+/** An autosave of another device is a game still being played there (not
+ *  one to go on with here) until it's been left this long */
+const AUTOSAVE_IDLE_MS = 30 * 60 * 1000;
 
 /** A saved game as read from the database, or null if it can't be played
  *  (another version, broken, a mode that no longer exists) */
@@ -149,6 +170,18 @@ export function refreshSavedGames(): Promise<void> {
       const saved: SavedGames = {};
       for (const row of rows) {
         const game = parseSavedGame(row.data);
+        // (the autosave of the game being played here isn't one to go on with)
+        if (game?.runId && game.runId === currentRunId()) continue;
+        // (nor one that ended offline: its autosave goes when it's sent)
+        if (game?.runId && runEnded(game.runId)) continue;
+        // (nor one still being played on another device of the account)
+        if (
+          game?.auto &&
+          game.deviceId &&
+          game.deviceId !== getDeviceId() &&
+          Date.now() - new Date(row.saved_at).getTime() < AUTOSAVE_IDLE_MS
+        )
+          continue;
         if (game && game.gameMode === row.mode && !saved[game.gameMode]) saved[game.gameMode] = game;
       }
       useSavedGameStore.setState({ saved, status: "ready" });
@@ -272,10 +305,16 @@ export type PauseResult = "saved" | "taken" | "error";
 /** «GUARDAR Y SALIR»: the game goes to the database, back to the home.
  *  "taken": that mode already had one saved (another browser) */
 export async function pauseGame(navigate: NavigateFunction): Promise<PauseResult> {
-  const saved = snapshotGame();
-  if (!saved) return "error";
+  const snap = snapshotGame();
+  if (!snap) return "error";
+  const saved: SavedGame = { ...snap, ...savedRunFields(), auto: false };
   try {
-    if (!(await saveGameRow(saved.gameMode, saved))) {
+    // Written over the game's own autosave (never over another game's);
+    // without the history migration, as before
+    let ok = false;
+    if (saved.runId && historyAvailable()) ok = await autosaveGameRow(saved.gameMode, saved, saved.runId);
+    if (!ok && !(saved.runId && historyAvailable())) ok = await saveGameRow(saved.gameMode, saved);
+    if (!ok) {
       void refreshSavedGames();
       return "taken";
     }
@@ -284,6 +323,8 @@ export async function pauseGame(navigate: NavigateFunction): Promise<PauseResult
     return "error";
   }
   setLocal(saved.gameMode, saved);
+  // (the game stays open in the history: it goes on from its saved game)
+  detachGameRecorder();
   leaveToHome(navigate);
   return "saved";
 }
@@ -355,6 +396,12 @@ export function applySavedGame(saved: SavedGame) {
       unsubscribe();
     });
   }
+  resumeGameRecorder({
+    gameMode: saved.gameMode,
+    runId: saved.runId,
+    history: saved.history,
+    playedMs: saved.arcade?.playedMs ?? saved.babel?.playedMs,
+  });
   s.setMode(saved.screen);
 }
 
@@ -379,5 +426,10 @@ export async function surrenderSavedGame(mode: PausableMode): Promise<TakeResult
 
 /** ABANDONAR / EMPEZAR DE CERO: dropped, nothing goes to the ranking */
 export async function discardSavedGame(mode: PausableMode): Promise<TakeResult> {
-  return (await take(mode)).result;
+  const { result, saved } = await take(mode);
+  if (saved) abandonSavedRun(saved);
+  return result;
 }
+
+// The recorder autosaves the game between rounds with this snapshot
+setSnapshotSource(() => snapshotGame());

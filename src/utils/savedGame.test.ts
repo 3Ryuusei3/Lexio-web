@@ -19,6 +19,22 @@ vi.mock("../services/savedGames", () => ({
   },
 }));
 
+// The history's autosave: over the same run's saved game, never another's
+vi.mock("../services/gameHistory", () => ({
+  historyAvailable: () => true,
+  autosaveGameRow: async (mode: string, data: object, runId: string) => {
+    if (db.fail) throw new Error("offline");
+    const old = db.rows.get(mode) as { runId?: string } | undefined;
+    if (old && old.runId !== runId) return false;
+    db.rows.set(mode, JSON.parse(JSON.stringify(data)));
+    return true;
+  },
+  dropSavedGameRow: async () => undefined,
+  updateGameRow: async () => undefined,
+  updateGameRowOnExit: () => undefined,
+  startGameRow: async () => null,
+}));
+
 import useGameStore from "../store/useGameStore";
 import useArcadeStore from "../store/useArcadeStore";
 import useBabelStore from "../store/useBabelStore";

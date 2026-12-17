@@ -16,12 +16,18 @@ import { shouldUseFluidScale } from './hooks/fluidScale'
 import { fontsReady } from './utils/fontsReady'
 import { applySavedBackgroundMotion } from './utils/backgroundMotion'
 import { installScoreUpload } from './services/scoreUpload'
+import { installGameRecorder } from './history/recorder'
+import { installAccessLog } from './services/accessLog'
 
 // Uncaught errors to the database (production) and a reload when a lazy
 // screen's file is gone after a deploy
 installErrorReporting()
 // Games played offline: their scores go up once there's a connection
 installScoreUpload()
+// Solo games to the history (each round's words, autosave between rounds)
+installGameRecorder()
+// Once a day: IP and browser for the security log (access_log, 90 days)
+installAccessLog()
 
 // The layout's class before the first paint (App keeps it in sync after):
 // otherwise phones got one frame of the desktop layout

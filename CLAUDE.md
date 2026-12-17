@@ -3,7 +3,7 @@
 Juego web de anagramas en español (y en inglés): con las letras de una palabra desordenada se buscan palabras de 4–9 letras antes de que acabe el tiempo. Solo o en salas. PWA. Web: https://lexio-game.vercel.app, publicada en Vercel desde `main` (push a `main` = despliegue). Las claves de localStorage `woses-*` se mantienen a propósito (cambiarlas borra los datos de los jugadores).
 
 ## Detalle por tema (`.claude/rules/`, se carga solo al tocar esos archivos)
-`infinite.md` (reglas del infinito, registro de modos, teclado entre rondas) · `words.md` (dificultades FÁCIL/ESTÁNDAR/DIFÍCIL/EXPERTO, diccionarios, peticiones de palabras) · `babel.md` · `fiesta.md` · `onboarding.md` («cómo se juega», ficha de reto) · `sounds.md` · `multiplayer.md` (salas y tablas de la BD) · `accounts.md` (cuentas, nombres, clanes). Si cambias algo de esos temas, actualiza su archivo, no este.
+`infinite.md` (reglas del infinito, registro de modos, teclado entre rondas) · `words.md` (dificultades FÁCIL/ESTÁNDAR/DIFÍCIL/EXPERTO, diccionarios, peticiones de palabras) · `babel.md` · `fiesta.md` · `onboarding.md` («cómo se juega», ficha de reto) · `sounds.md` · `multiplayer.md` (salas y tablas de la BD) · `accounts.md` (cuentas, nombres, clanes) · `history.md` (historial de partidas, autoguardado, tamaño de la BD). Si cambias algo de esos temas, actualiza su archivo, no este.
 
 ## Comandos
 - `npm run dev`: Vite contra la **Supabase de producción** (`.env`).
