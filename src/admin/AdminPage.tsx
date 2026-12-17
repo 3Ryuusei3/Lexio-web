@@ -10,12 +10,13 @@ import { Link } from "react-router-dom";
 import { refreshAdmin, useAdminStore, type PlayerRef } from "../services/admin";
 import useAuthStore from "../store/useAuthStore";
 import { GameDetail, GamesTable, PlayerDetail, Players, type Open } from "./People";
+import Rounds from "./Rounds";
 import Summary from "./Summary";
 import Usage from "./Usage";
 import { Log, Requests, WordStats } from "./Words";
 import "./admin.css";
 
-const SECTIONS = ["summary", "usage", "players", "games", "requests", "words", "log"] as const;
+const SECTIONS = ["summary", "usage", "players", "games", "requests", "words", "rounds", "log"] as const;
 type Section = (typeof SECTIONS)[number];
 type View = { kind: "player"; ref: PlayerRef } | { kind: "game"; id: number; from?: PlayerRef };
 
@@ -89,6 +90,8 @@ export default function AdminPage() {
         return <Requests />;
       case "words":
         return <WordStats />;
+      case "rounds":
+        return <Rounds />;
       case "log":
         return <Log />;
     }

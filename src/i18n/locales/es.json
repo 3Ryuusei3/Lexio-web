@@ -3847,7 +3847,8 @@
         "games": "Partidas",
         "requests": "Peticiones",
         "words": "Palabras",
-        "log": "Registro"
+        "log": "Registro",
+        "rounds": "Rondas"
       },
       "k": {
         "games": "Partidas",
@@ -3990,6 +3991,59 @@
       "byPlatformHint": "Móvil u ordenador, en navegador o instalada como app.",
       "returningHint": "Cuántas personas jugaron 1 día, de 2 a 3, etc. Las que repiten son las que se quedan.",
       "cohortsHint": "Cuentas creadas cada semana: cuántas jugaron y cuántas volvieron una semana después."
+    },
+    "rounds": {
+      "note": "Partidas en solitario con datos de cada ronda (orden y segundos de cada palabra, fallos, pistas, retos y MODO LEXIO). Solo las jugadas con la versión nueva; como mucho las 5.000 rondas más recientes.",
+      "tabs": {
+        "words": "Palabras rápidas",
+        "boards": "Tableros",
+        "misses": "Fallos",
+        "tags": "Retos",
+        "lexio": "MODO LEXIO"
+      },
+      "hint": {
+        "words": "Palabras encontradas: cuánto se tarda en dar con ellas, en qué puesto suelen salir y cuántas veces sin ninguna letra suya a la vista. Cuánto se encuentra cada palabra, en Palabras.",
+        "boards": "Cada palabra del tablero: qué parte de sus palabras se encuentra, cuántas rondas son perfectas y cuánto se tarda en la primera. Un tablero fácil tiene % alto y primera palabra rápida.",
+        "misses": "Palabras escritas que no estaban en el tablero, por número de jugadores distintos: candidatas para el diccionario (o letras que no están).",
+        "tags": "Cada reto, regla de era o jefe con lo que se encuentra y se puntúa en sus rondas. «Sin retos» sirve de referencia.",
+        "lexio": "Cuántas rondas llegan a MODO LEXIO, cuándo, hasta qué escalón, lo cerca que se queda la barra cuando no llega, qué parte de los puntos aporta y palabras por minuto dentro y fuera."
+      },
+      "kpi": {
+        "rounds": "Rondas",
+        "players": "Jugadores",
+        "boards": "Tableros",
+        "misses": "Fallos distintos"
+      },
+      "c": {
+        "foundTimes": "Encontrada",
+        "medianSec": "Mediana",
+        "medianRank": "Puesto",
+        "noHint": "Sin pista",
+        "foundPct": "Encontradas",
+        "perfect": "Perfectas",
+        "firstSec": "1.ª palabra",
+        "endSec": "Duración",
+        "missesAvg": "Fallos/ronda",
+        "tag": "Reto",
+        "points": "Puntos",
+        "reached": "Llega",
+        "lexioFirst": "Primera vez",
+        "steps": "Tramos",
+        "super": "Súper",
+        "hyper": "Hiper",
+        "missFill": "Barra sin llegar",
+        "pointsShare": "De los puntos",
+        "wpmIn": "Pal./min dentro",
+        "wpmOut": "Pal./min fuera"
+      },
+      "noTags": "Sin retos",
+      "boss": "Jefe",
+      "modes": {
+        "infinite": "Clásico",
+        "daily": "Reto diario",
+        "arcade": "Infinito",
+        "babel": "Babel"
+      }
     }
   }
 }

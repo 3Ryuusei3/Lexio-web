@@ -47,6 +47,7 @@ Migraciones `20270101120000_game_history` y `20270102120000_data_and_security` (
 - Borrar cuenta (`delete_my_account`, misma firma): su nombre pasa a `—` en sus partidas y puntuaciones en solitario, `room_players` y `game_players` (no en las de clan ni las de grupo). `—` no puede ser el nombre de nadie.
 - `stats_for` lee el historial (partidas, días y victorias: BABEL conquistado también en grupo, primero de una sala de 2+ salvo BABEL / INFINITO, reto diario en el puesto 1); puestos y niveles máximos, de los rankings. Las partidas de BABEL en sala ya no cuentan dos veces.
 - Esquema privado `admin` (fuera de la API, solo SQL Editor): `admin.word_rounds` (cada ronda con sus palabras encontradas; también lo lee `admin_word_boards`). El panel de admin («MI USUARIO» › ADMIN) está en `accounts.md`.
+- Admin › RONDAS (`admin_round_insights`, ver `accounts.md`) lee los campos nuevos de las rondas (`t`, `x`, `h`, `m`, `v`, `l`, `p`, `e`). También **solo una señal**: las palabras rápidas suelen ser las que salen primero en el tablero o las que tienen pista.
 - `scripts/word-stats.ts` (lo mismo está en el panel, PALABRAS › ESTADÍSTICA): exportar `select mode, difficulty, language, word, found, total from admin.word_rounds;` a CSV y `node node_modules/vite-node/vite-node.mjs scripts/word-stats.ts <export.csv> es 5` → `word-stats-es.csv` (tableros, % encontrada por lista, `revisar`). **Solo una señal junto a los votos**: las palabras comunes también se olvidan; no mueve nada.
 
 ## Tamaño (plan gratuito: 500 MB)

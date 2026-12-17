@@ -3862,7 +3862,8 @@
         "games": "Games",
         "requests": "Requests",
         "words": "Words",
-        "log": "Log"
+        "log": "Log",
+        "rounds": "Rounds"
       },
       "k": {
         "games": "Games",
@@ -4005,6 +4006,59 @@
       "byPlatformHint": "Phone or computer, in the browser or installed as an app.",
       "returningHint": "How many people played 1 day, 2 to 3, etc. Those who repeat are the ones who stay.",
       "cohortsHint": "Accounts created each week: how many played and how many came back a week later."
+    },
+    "rounds": {
+      "note": "Solo games that keep each round in detail (order and seconds of each word, misses, hints, challenges and MODO LEXIO). Only those played with the new version; at most the 5,000 latest rounds.",
+      "tabs": {
+        "words": "Quick words",
+        "boards": "Boards",
+        "misses": "Misses",
+        "tags": "Challenges",
+        "lexio": "MODO LEXIO"
+      },
+      "hint": {
+        "words": "Words found: how long they take, what place they usually come in and how often with none of their letters showing. How often each word is found is in Words.",
+        "boards": "Each board word: the share of its words found, how many rounds are perfect and how long the first word takes. An easy board has a high % and a quick first word.",
+        "misses": "Words typed that weren't on the board, by different players: dictionary candidates (or letters that aren't there).",
+        "tags": "Each challenge, era rule or boss with what is found and scored in its rounds. «No challenges» is the reference.",
+        "lexio": "How many rounds reach MODO LEXIO, when, up to which step, how close the bar gets when it doesn't, what share of the points it adds and words a minute in and out of it."
+      },
+      "kpi": {
+        "rounds": "Rounds",
+        "players": "Players",
+        "boards": "Boards",
+        "misses": "Different misses"
+      },
+      "c": {
+        "foundTimes": "Found",
+        "medianSec": "Median",
+        "medianRank": "Place",
+        "noHint": "No hint",
+        "foundPct": "Found",
+        "perfect": "Perfect",
+        "firstSec": "1st word",
+        "endSec": "Length",
+        "missesAvg": "Misses/round",
+        "tag": "Challenge",
+        "points": "Points",
+        "reached": "Reached",
+        "lexioFirst": "First time",
+        "steps": "Spans",
+        "super": "Super",
+        "hyper": "Hyper",
+        "missFill": "Bar when missed",
+        "pointsShare": "Of the points",
+        "wpmIn": "Words/min in",
+        "wpmOut": "Words/min out"
+      },
+      "noTags": "No challenges",
+      "boss": "Boss",
+      "modes": {
+        "infinite": "Classic",
+        "daily": "Daily challenge",
+        "arcade": "Infinite",
+        "babel": "Babel"
+      }
     }
   }
 }
