@@ -9,7 +9,7 @@ import { BossTile } from "../../atoms/BossIcon";
 import BabelCard, { formatMultiplier } from "../../atoms/BabelCard";
 import closeIcon from "../../assets/close.svg";
 import { FamilyGlyph } from "../../atoms/BabelGlyph";
-import { cardFamilies, familyCounts } from "../../modes/babel/cards";
+import { cardFamilies, familyCounts, type OwnedCard } from "../../modes/babel/cards";
 import {
   floorClimbPoints,
   floorCoinPoints,
@@ -183,13 +183,14 @@ export function BabelCardsPanel({
 }
 
 /** One of your cards, whole (a row of the list tapped) */
-function BabelCardPeek({
+export function BabelCardPeek({
   cardId,
   upgraded,
   power,
   count,
   spent,
   onClose,
+  owned: given,
 }: {
   cardId: string;
   upgraded: boolean;
@@ -197,10 +198,13 @@ function BabelCardPeek({
   count?: number;
   spent?: number;
   onClose: () => void;
+  /** The cards it goes with (a run in the history), not the run's */
+  owned?: OwnedCard[];
 }) {
   const { t } = useTranslation();
   // Its families: what they are and how many of each you have
-  const owned = useBabelStore((s) => s.cards);
+  const ownCards = useBabelStore((s) => s.cards);
+  const owned = given ?? ownCards;
   const families = CARD_BY_ID[cardId]?.bonus ? [] : cardFamilies(cardId);
   const counts = familyCounts(owned);
   // Phones: the window over the whole width, closed with the X on its corner

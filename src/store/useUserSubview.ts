@@ -11,7 +11,15 @@ const useUserSubview = create<{
   setBack: (back: (() => void) | null) => void;
   wantEdit: boolean;
   setWantEdit: (wantEdit: boolean) => void;
+  /** The game history's own screen (from CUENTA), in place of the page */
+  history: boolean;
+  /** The user's page height when the history opened (desktop: the same) */
+  historyHeight: number | null;
+  setHistory: (history: boolean, height?: number | null) => void;
 }>((set) => ({
+  history: false,
+  historyHeight: null,
+  setHistory: (history, height = null) => set({ history, historyHeight: height }),
   back: null,
   setBack: (back) => set({ back }),
   wantEdit: false,

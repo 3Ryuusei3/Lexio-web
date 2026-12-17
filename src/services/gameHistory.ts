@@ -209,6 +209,18 @@ export interface HistoryGame {
   /** Room games: the player's own points and place */
   my_score?: number;
   my_place?: number;
+  /** A small look at the game, for the list (migration history_preview) */
+  preview?: HistoryPreview;
+}
+
+export interface HistoryPreview {
+  /** The daily challenge's word */
+  word?: string;
+  /** Rooms: the first three */
+  podium?: { n?: string; s: number; me?: boolean }[];
+  /** Solo: words found / to find, all rounds */
+  found?: number;
+  total?: number;
 }
 
 export interface HistoryRoomRound {
@@ -234,7 +246,11 @@ export interface HistoryGameDetail extends HistoryGame {
   };
   details?: Record<string, unknown>;
   seats?: HistorySeat[];
+  /** The daily challenge's word */
+  word?: string;
 }
+
+let previewMissing = false;
 
 export async function getMyGames(opts: {
   mode?: string | null;
@@ -242,11 +258,19 @@ export async function getMyGames(opts: {
   limit?: number;
 }): Promise<HistoryGame[] | null> {
   if (missing) return null;
-  const { data, error } = await supabase.rpc("get_my_games", {
+  const args = {
     p_mode: opts.mode ?? null,
     p_before: opts.before ?? null,
     p_limit: opts.limit ?? 30,
-  });
+  };
+  // With previews; without that migration, the plain list
+  let { data, error } = previewMissing
+    ? { data: null, error: { code: "PGRST202", message: "" } }
+    : await supabase.rpc("get_my_games", { ...args, p_preview: true });
+  if (error?.code === "PGRST202") {
+    previewMissing = true;
+    ({ data, error } = await supabase.rpc("get_my_games", args));
+  }
   if (error) {
     if (isMissing(error)) return null;
     throw new Error(error.message);
