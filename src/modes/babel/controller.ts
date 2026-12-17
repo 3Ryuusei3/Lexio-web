@@ -17,7 +17,7 @@ import { insertRunScore } from "../../services/runScores";
 import { finishRoundToLobby, finishRoundToLost, withRetry } from "../../services/multiplayer";
 import { roomRealtime, useRoomRealtimeStore } from "../../realtime/roomRealtime";
 import type Word from "../../types/Word";
-import { VOTE_MS, isRoomRun, setBabelActionHandler, type BabelAction } from "./room";
+import { VOTE_MS, isRoomHost, isRoomRun, setBabelActionHandler, type BabelAction } from "./room";
 
 import {
   BET_WORDS_SHARE,
@@ -1047,6 +1047,8 @@ const afterChoice = () => {
       eventVotes: {},
       eventOptions: drawEventOptions(),
       visitedStops: [...after.visitedStops, after.floor],
+      // (rooms: everyone votes, like the cards)
+      ...(isRoomRun() ? { voteEndsAt: Date.now() + VOTE_MS } : {}),
     });
     if (!isRoomRun()) useGameStore.getState().setMode("event");
     return;
@@ -1453,7 +1455,14 @@ export const chooseCard = (cardId: string) => {
         ),
         "relicBless",
       ),
-      reveal: { n: (blessed.reveal?.n ?? 0) + 1, kind: "upgrade", card: cardId, relic: true },
+      // (the other card's hammer comes right after: see BabelRevealLayer)
+      reveal: {
+        n: (blessed.reveal?.n ?? 0) + 1,
+        kind: "upgrade",
+        card: cardId,
+        relic: true,
+        ...(also ? { also } : {}),
+      },
     });
     upgradedNow(cardId);
     if (also) upgradedNow(also);
@@ -1482,30 +1491,67 @@ export const chooseCard = (cardId: string) => {
 };
 
 /**
- * Room: the vote is over (time, or everyone voted). Most voted wins; a tie
- * is decided by the host's vote, or at random; nobody voted → at random.
+ * Room votes (cards, the event's rewards, the crossroads): the most voted
+ * option; a tie is decided by the host's vote (when it is one of the tied
+ * ones). Still tied, or nobody voted: at random with `rand`, none without.
  */
+export const voteWinner = (
+  votes: Record<string, string>,
+  options: readonly string[],
+  hostId: number | null,
+  rand?: () => number,
+): string | null => {
+  const tally = new Map<string, number>();
+  for (const id of Object.values(votes)) {
+    if (options.includes(id)) tally.set(id, (tally.get(id) ?? 0) + 1);
+  }
+  const best = Math.max(0, ...tally.values());
+  const tied = best > 0 ? [...tally].filter(([, n]) => n === best).map(([id]) => id) : [...options];
+  const hostVote = hostId !== null ? votes[String(hostId)] : undefined;
+  if (hostVote && tied.includes(hostVote)) return hostVote;
+  if (best > 0 && tied.length === 1) return tied[0];
+  return rand && tied.length ? tied[Math.floor(rand() * tied.length)] : null;
+};
+
+/** Room: the host's player id (its vote breaks a tie) */
+export const roomHostId = (): number | null =>
+  useRoomRealtimeStore.getState().players.find((p) => p.role === "host")?.id ??
+  (isRoomHost() ? useGameStore.getState().playerId : null);
+
+/** Room: the card vote is over (time, or everyone voted) */
 export const closeVote = () => {
   const run = useBabelStore.getState();
   if (run.phase !== "choice" || !run.choice?.length) return;
-  const tally = new Map<string, number>();
-  for (const id of Object.values(run.votes)) {
-    if (run.choice.includes(id)) tally.set(id, (tally.get(id) ?? 0) + 1);
-  }
-  const best = Math.max(0, ...tally.values());
-  const tied = best > 0 ? [...tally].filter(([, n]) => n === best).map(([id]) => id) : run.choice;
-  const hostId = useGameStore.getState().playerId;
-  const hostVote = hostId !== null ? run.votes[String(hostId)] : undefined;
-  const winner =
-    hostVote && tied.includes(hostVote) ? hostVote : tied[Math.floor(Math.random() * tied.length)];
-  chooseCard(winner);
+  const winner = voteWinner(run.votes, run.choice, roomHostId(), Math.random);
+  if (winner) chooseCard(winner);
 };
 
-/** Room: every voter has voted a card */
-export const allVoted = () => {
+/** Room: the event's vote is over: its most voted reward */
+export const closeEventVote = () => {
   const run = useBabelStore.getState();
+  if (run.phase !== "event" || run.pendingPick || !run.eventOptions?.length) return;
+  const winner = voteWinner(
+    run.eventVotes,
+    run.eventOptions,
+    roomHostId(),
+    Math.random,
+  );
+  if (winner) chooseEvent(winner as EventOption);
+};
+
+/** Room crossroads: the path the votes take now (no winner yet: none) */
+const pathFromVotes = (votes: Record<string, boolean>): boolean | null => {
+  const asText = Object.fromEntries(
+    Object.entries(votes).map(([id, elite]) => [id, elite ? "elite" : "normal"]),
+  );
+  const winner = voteWinner(asText, ["normal", "elite"], roomHostId());
+  return winner === null ? null : winner === "elite";
+};
+
+/** Room: every voter has voted (the cards' vote, or the given one) */
+export const allVoted = (votes: Record<string, unknown> = useBabelStore.getState().votes) => {
   const voters = roomVoters();
-  return voters.length > 0 && voters.every((p) => run.votes[String(p.id)]);
+  return voters.length > 0 && voters.every((p) => votes[String(p.id)] !== undefined);
 };
 
 /** Room, before the boss: everyone ready (who starts it counts as ready) */
@@ -1884,22 +1930,35 @@ const handleAction = (from: number, action: BabelAction) => {
       run.patch({ shopVotes: votes });
       return;
     }
-    // Event: anyone says which reward they'd take; the captain chooses
+    // Event: everyone votes a reward (the most voted is taken, see
+    // closeEventVote)
     case "eventVote": {
-      if (run.phase !== "event") return;
+      if (run.phase !== "event" || run.pendingPick) return;
       const votes = { ...run.eventVotes };
       if (!action.option) delete votes[String(from)];
       else votes[String(from)] = action.option;
       run.patch({ eventVotes: votes });
       return;
     }
-    // Crossroads: anyone says which path they'd take; the captain decides
+    case "closeEventVote":
+      if (
+        steer &&
+        run.phase === "event" &&
+        (Date.now() >= run.voteEndsAt || allVoted(run.eventVotes))
+      ) {
+        closeEventVote();
+      }
+      return;
+    // Crossroads: everyone votes a path; the most voted is the one taken
+    // (a tie: the host's vote; else none yet). (An older app's captain
+    // sends "path": its vote too)
+    case "path":
     case "pathVote": {
-      if (run.phase !== "next") return;
+      if (run.phase !== "next" || !ELITE_FLOORS.includes(run.floor + 1)) return;
       const votes = { ...run.pathVotes };
       if (action.elite === null) delete votes[String(from)];
       else votes[String(from)] = action.elite;
-      run.patch({ pathVotes: votes });
+      run.patch({ pathVotes: votes, eliteNext: pathFromVotes(votes) });
       return;
     }
     // Before the boss: each player says they're ready
@@ -1951,11 +2010,9 @@ const handleAction = (from: number, action: BabelAction) => {
       } else if (run.phase === "score") continueAfterScore();
       else continueAfterSummary();
       return;
+    // (an older app's captain: the reward straight away)
     case "event":
       if (steer) chooseEvent(action.option);
-      return;
-    case "path":
-      if (steer) setElitePath(action.elite);
       return;
     case "leaveShop":
       if (steer) leaveShop();

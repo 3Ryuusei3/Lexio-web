@@ -46,6 +46,8 @@ export type BabelAction =
   | { type: "recover"; word: string }
   | { type: "continue"; force?: boolean }
   | { type: "eventVote"; option: string | null }
+  /** The event's vote closed by the captain (or the host) */
+  | { type: "closeEventVote" }
   | { type: "ready"; value: boolean }
   | { type: "event"; option: EventOption }
   | { type: "buy"; key: string }

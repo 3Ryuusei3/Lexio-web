@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import BabelCard, { BabelTileCard } from "../../atoms/BabelCard";
+import BabelCard, { BabelTileCard, BabelVotes } from "../../atoms/BabelCard";
 import BabelTower from "../../atoms/BabelTower";
 import { BabelCardsModal, Coin } from "../../atoms/BabelFloorBar";
 import BabelPanel from "../../atoms/BabelPanel";
@@ -412,6 +412,16 @@ export default function BabelShop() {
                       disabled: mine ? !affordable : false,
                       selected: sel ? sel === offer.key : !mine && myShopVote === offer.key,
                       className: sold ? `is-sold ${stamped === offer.key ? "is-stamped" : ""}` : "",
+                      // Rooms: its votes, the tab of every vote, on the
+                      // bottom-left corner (the price is on the right one)
+                      votes:
+                        wants > 0 && !sold ? (
+                          <BabelVotes
+                            count={wants}
+                            label={t("babel.room.votes", { count: wants })}
+                            className="is-left"
+                          />
+                        ) : undefined,
                     };
                     return (
                       <div key={offer.key} className="babel-shop__offer" data-offer={offer.key}>
@@ -439,13 +449,6 @@ export default function BabelShop() {
                           />
                         )}
                         {tag}
-                        {/* Rooms: who wants it, as a tag on the bottom-left
-                            corner (the price is on the right) */}
-                        {wants > 0 && !sold && (
-                          <span className="babel-shop__tag babel-shop__tag--votes">
-                            {t("babel.room.wants", { count: wants })}
-                          </span>
-                        )}
                       </div>
                     );
                   })}

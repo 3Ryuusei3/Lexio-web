@@ -1666,13 +1666,11 @@ button.game-hud__card.babel-level {
   border: 0.125rem solid var(--clr-ink);
   border-radius: 999px;
 }
-.babel-card--wide .babel-card__votes,
-.babel-card--tall .babel-card__votes {
-  margin-left: auto;
-}
 // On a card: a tab on its bottom right corner (a person and the count),
-// out of the top row so the kind and rarity keep their place
-.babel-card .babel-card__votes {
+// a child of the card itself (its body is positioned: inside it, the tab
+// fell over the text)
+.babel-card > .babel-card__votes,
+.babel-path > .babel-card__votes {
   position: absolute;
   right: 0;
   bottom: 0;
@@ -1693,8 +1691,16 @@ button.game-hud__card.babel-level {
     height: 0.875rem;
   }
 }
+// (shop: on the bottom-left corner, the price sticks out of the right one)
+.babel-card > .babel-card__votes.is-left {
+  right: auto;
+  left: 0;
+  padding: 0.1875rem 0.4375rem 0.125rem 0.5rem;
+  border-width: var(--ink-w) var(--ink-w) 0 0;
+  border-radius: 0 0.75rem 0 0;
+}
 // (room for the tab under the card's last line)
-.babel-card:has(.babel-card__votes) {
+.babel-card:has(> .babel-card__votes) {
   padding-bottom: 1.75rem;
 }
 // Waiting room: the captain
@@ -3190,17 +3196,6 @@ html .babel-shop .babel-card {
 .mobile .babel-shop__tag {
   right: -0.5rem;
   font-size: 0.875rem;
-}
-// Votes (rooms): bottom-left corner, in cyan (the price is the yellow one)
-.babel-shop__tag.babel-shop__tag--votes {
-  right: auto;
-  left: -0.75rem;
-  padding: 0.125rem 0.625rem;
-  background: var(--clr-win);
-}
-.mobile .babel-shop__tag.babel-shop__tag--votes {
-  left: -0.5rem;
-  font-size: 0.75rem;
 }
 // Room under each row for the tags that stick out
 .babel-shop {
@@ -5281,17 +5276,10 @@ html:not(.mobile) .babel-tower__elite {
   &.is-on:disabled {
     background-color: color-mix(in srgb, var(--path) 20%, var(--clr-dark));
   }
-  // Room: the path this player voted for (the captain decides)
+  // Room: the path this player voted for
   &.is-voted {
     outline: 0.1875rem solid var(--clr-accent-primary);
     outline-offset: 0.1875rem;
-  }
-  &__votes {
-    position: absolute;
-    top: 0;
-    left: 50%;
-    translate: -50% -55%;
-    font-size: 0.75rem;
   }
   &__head {
     display: flex;
@@ -7020,7 +7008,15 @@ html.mobile .babel-path-screen {
 }
 
 // Amuleto: the four cards drawn again (once a choice)
-.babel-choice__reroll {
+// Under the choice: Amuleto's reroll and your cards (event: your cards)
+.babel-choice__tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+.babel-choice__owned {
   align-self: center;
   margin: 0.25rem auto 0;
 }

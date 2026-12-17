@@ -9,7 +9,8 @@ import BabelPanelActions from "./BabelPanelActions";
 import BabelUpgradePick from "./BabelUpgradePick";
 import BabelUpgradeModal from "./BabelUpgradeModal";
 import useBabelStore from "../../store/useBabelStore";
-import useGameStore from "../../store/useGameStore";
+import useRoomVote from "../../modes/babel/useRoomVote";
+import { BabelCardsModal } from "../../atoms/BabelFloorBar";
 import useMobileLayout from "../../hooks/useMobileLayout";
 import useCaptainName from "../../modes/babel/useCaptainName";
 import {
@@ -58,11 +59,6 @@ export default function BabelEvent() {
   const multi = useBabelStore((s) => s.multi);
   const captainName = useCaptainName();
   const mine = !multi || canSteer();
-  // Room: what each one would take (the captain sees it on the rewards)
-  const eventVotes = useBabelStore((s) => s.eventVotes);
-  const myId = useGameStore((s) => s.playerId);
-  const myEventVote = myId !== null ? eventVotes[String(myId)] : undefined;
-  const wantsFor = (o: string) => Object.values(eventVotes).filter((v) => v === o).length;
   const [selected, setSelected] = useState<EventOption | null>(null);
   const [toUpgrade, setToUpgrade] = useState<string | null>(null);
   // Solo: the hammer's window first, then the next floor
@@ -71,6 +67,11 @@ export default function BabelEvent() {
   // Three rewards drawn when the event opened
   const drawn = useBabelStore((s) => s.eventOptions);
   const options: EventOption[] = drawn ?? EVENT_POOL.slice(0, 3);
+  // Room: everyone votes a reward, like the cards (the captain and the host
+  // too); the most voted is taken, a tie is the host's vote
+  const eventVotes = useBabelStore((s) => s.eventVotes);
+  const { myVote, countFor, canClose, leading } = useRoomVote(eventVotes, options);
+  const [cardsOpen, setCardsOpen] = useState(false);
   const coins = useBabelStore((s) => s.coins);
   const lives = useBabelStore((s) => s.lives);
   const params = {
@@ -124,18 +125,33 @@ export default function BabelEvent() {
   ) : (
     <div className="babel-v4-actions">
       <BabelNavArrows>
-        <button
-          type="button"
-          className="btn babel-choice__confirm"
-          disabled={!mine || !selected}
-          onClick={() => selected && pick(selected)}
-        >
-          {selected
-            ? t("babel.event.pick", {
-                reward: t(`babel.event.${selected}.name`, params),
-              })
-            : t("babel.event.tapOne")}
-        </button>
+        {!multi ? (
+          <button
+            type="button"
+            className="btn babel-choice__confirm"
+            disabled={!selected}
+            onClick={() => selected && pick(selected)}
+          >
+            {selected
+              ? t("babel.event.pick", {
+                  reward: t(`babel.event.${selected}.name`, params),
+                })
+              : t("babel.event.tapOne")}
+          </button>
+        ) : canClose ? (
+          // Captain / host: everyone voted (or time's up): the most voted
+          <button
+            type="button"
+            className="btn babel-choice__confirm"
+            onClick={() => sendBabelAction({ type: "closeEventVote" })}
+          >
+            {leading ? t("babel.room.confirmShort") : t("babel.room.closeVote")}
+          </button>
+        ) : (
+          <button type="button" className="btn babel-choice__confirm" disabled>
+            {myVote ? t("babel.room.votedShort") : t("babel.event.tapOne")}
+          </button>
+        )}
       </BabelNavArrows>
     </div>
   );
@@ -196,30 +212,37 @@ export default function BabelEvent() {
                     kindLabel={t("babel.event.kind")}
                     name={t(`babel.event.${o}.name`, params)}
                     desc={t(`babel.event.${o}.desc`, params)}
-                    selected={mine ? selected === o : myEventVote === o}
+                    selected={multi ? myVote === o : selected === o}
                     onClick={
-                      mine
-                        ? () => setSelected(o)
-                        : () =>
-                            sendBabelAction({
-                              type: "eventVote",
-                              option: myEventVote === o ? null : o,
-                            })
+                      multi
+                        ? () => sendBabelAction({ type: "eventVote", option: o })
+                        : () => setSelected(o)
                     }
-                    extra={
-                      multi && wantsFor(o) > 0 ? (
-                        <BabelVotes count={wantsFor(o)} label={t("babel.room.wants", { count: wantsFor(o) })} />
+                    votes={
+                      multi && countFor(o) > 0 ? (
+                        <BabelVotes count={countFor(o)} label={t("babel.room.votes", { count: countFor(o) })} />
                       ) : undefined
                     }
                   />
                 ))}
               </div>
             )}
+            {!picking && cards.length > 0 && (
+              <button
+                type="button"
+                className="btn btn--sm btn--ghost babel-choice__owned"
+                onClick={() => setCardsOpen(true)}
+              >
+                {t("babel.tabs.owned", { n: cards.length })}
+              </button>
+            )}
             <small className="babel-screen__hint">
-              {!mine && captainName
-                ? t("babel.room.eventVoteHint", { name: captainName })
-                : picking
-                  ? t("babel.event.upgradeHint")
+              {picking
+                ? !mine && captainName
+                  ? t("babel.room.waitingFor", { name: captainName })
+                  : t("babel.event.upgradeHint")
+                : multi
+                  ? t("babel.room.eventVoteHint")
                   : t("babel.event.hint", params)}
             </small>
           </BabelPanel>
@@ -227,6 +250,7 @@ export default function BabelEvent() {
         </BabelScroll>
       </div>
       {isMobile && <div className="screen-actions">{confirm}</div>}
+      <BabelCardsModal open={cardsOpen} onClose={() => setCardsOpen(false)} />
       <BabelUpgradeModal
         cardId={upgrading}
         onClose={() => {

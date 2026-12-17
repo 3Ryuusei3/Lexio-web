@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import BabelCard, { BabelVotes } from "../../atoms/BabelCard";
@@ -8,23 +8,22 @@ import BabelPanelActions from "./BabelPanelActions";
 import useBabelSound from "../../modes/babel/useBabelSound";
 import levelPassedSound from "../../assets/sounds/win.mp3";
 import useBabelStore from "../../store/useBabelStore";
-import useGameStore from "../../store/useGameStore";
 import useMobileLayout from "../../hooks/useMobileLayout";
 import {
   canRerollChoice,
   chooseCard,
   pendingPower,
   rerollChoice,
-  roomVoters,
 } from "../../modes/babel/controller";
 import { CARD_BY_ID, computeEffects } from "../../modes/babel/cards";
 import BabelScissorsModal, { asksScissors } from "./BabelScissorsModal";
 import { flyHeart } from "../../atoms/babelHeart";
 import { BabelReviewActions, BabelNavArrows } from "../../atoms/BabelReview";
-import { canSteer, isRoomHost, sendBabelAction } from "../../modes/babel/room";
-import { useRoomRealtimeStore } from "../../realtime/roomRealtime";
+import { canSteer, sendBabelAction } from "../../modes/babel/room";
+import useRoomVote from "../../modes/babel/useRoomVote";
 import BabelScroll from "../../atoms/BabelScroll";
 import BabelTopPurse from "../../atoms/BabelTopPurse";
+import { BabelCardsModal } from "../../atoms/BabelFloorBar";
 
 /** Right after a floor: pick one of four cards (the summary comes next) */
 export default function BabelChoice({ review = false }: { review?: boolean }) {
@@ -61,41 +60,13 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
   const setSelected = (id: string | null) => setSel(id ? { key: choiceKey, id } : null);
   // Tijeras waiting and a pact chosen: its window asks first
   const [scissorsFor, setScissorsFor] = useState<string | null>(null);
+  const [cardsOpen, setCardsOpen] = useState(false);
   useBabelSound(levelPassedSound);
-  // Room: everyone votes (15 s); a tap is a vote (it can be changed)
+  // Room: everyone votes; a tap is a vote (it can be changed). No
+  // countdown: it closes when everyone voted; after a while the captain (or
+  // the host) can close it with the votes there are
   const votes = useBabelStore((s) => s.votes);
-  const voteEndsAt = useBabelStore((s) => s.voteEndsAt);
-  const myId = useGameStore((s) => s.playerId);
-  const myVote = myId !== null ? votes[String(myId)] : undefined;
-  const [now, setNow] = useState(Date.now());
-  // Only the moment the vote can be closed matters: one timer, not a tick
-  useEffect(() => {
-    if (!multi) return;
-    setNow(Date.now());
-    const wait = voteEndsAt - Date.now();
-    if (wait <= 0) return;
-    const id = setTimeout(() => setNow(Date.now()), wait + 20);
-    return () => clearTimeout(id);
-  }, [multi, voteEndsAt]);
-  // No countdown: it closes when everyone voted; after a while the captain
-  // (or the host) can close it with the votes there are
-  // (who's in the room: read here so the count follows it)
-  useRoomRealtimeStore((s) => s.players);
-  useRoomRealtimeStore((s) => s.online);
-  const voters = multi ? roomVoters() : [];
-  const everyoneVoted =
-    voters.length > 0 && voters.every((p) => votes[String(p.id)]);
-  const canClose = multi && canSteer() && (everyoneVoted || now >= voteEndsAt);
-  const countFor = (id: string) =>
-    Object.values(votes).filter((v) => v === id).length;
-  // The card that wins now (most votes; the host's vote breaks a tie)
-  const leading = (() => {
-    const ids = choice ?? [];
-    const best = Math.max(0, ...ids.map((id) => countFor(id)));
-    if (best === 0) return null;
-    const tied = ids.filter((id) => countFor(id) === best);
-    return myVote && tied.includes(myVote) && isRoomHost() ? myVote : tied.length === 1 ? tied[0] : null;
-  })();
+  const { myVote, countFor, canClose, leading } = useRoomVote(votes, choice ?? []);
 
   // Alone: the card is taken. Room: the vote goes
   const [busy, setBusy] = useState(false);
@@ -192,7 +163,7 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
                 ? () => sendBabelAction({ type: "vote", cardId: id })
                 : () => setSelected(id)
           }
-          extra={
+          votes={
             !review && multi && countFor(id) > 0 ? (
               <BabelVotes count={countFor(id)} label={t("babel.room.votes", { count: countFor(id) })} />
             ) : undefined
@@ -254,18 +225,32 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
                 </p>
               )}
             {cardsRow}
-            {canReroll && (
-              <button
-                type="button"
-                className="btn btn--sm btn--ghost babel-choice__reroll"
-                onClick={() => {
-                  setSelected(null);
-                  if (multi) sendBabelAction({ type: "rerollChoice" });
-                  else rerollChoice();
-                }}
-              >
-                {t("babel.choice.reroll")}
-              </button>
+            {!review && (canReroll || cards.length > 0) && (
+              <div className="babel-choice__tools">
+                {canReroll && (
+                  <button
+                    type="button"
+                    className="btn btn--sm btn--ghost"
+                    onClick={() => {
+                      setSelected(null);
+                      if (multi) sendBabelAction({ type: "rerollChoice" });
+                      else rerollChoice();
+                    }}
+                  >
+                    {t("babel.choice.reroll")}
+                  </button>
+                )}
+                {/* Your cards, without going back to the summary */}
+                {cards.length > 0 && (
+                  <button
+                    type="button"
+                    className="btn btn--sm btn--ghost"
+                    onClick={() => setCardsOpen(true)}
+                  >
+                    {t("babel.tabs.owned", { n: cards.length })}
+                  </button>
+                )}
+              </div>
             )}
             {!review && (
               <small className="babel-screen__hint">
@@ -302,6 +287,7 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
           )}
         </div>
       )}
+      <BabelCardsModal open={cardsOpen} onClose={() => setCardsOpen(false)} />
       <BabelScissorsModal
         cardId={scissorsFor}
         onClose={() => setScissorsFor(null)}

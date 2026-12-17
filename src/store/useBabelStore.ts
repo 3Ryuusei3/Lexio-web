@@ -62,7 +62,14 @@ export type EventOption =
  *  captain's too) */
 export type BabelReveal = (
   | { n: number; kind: "chest"; card: string | null }
-  | { n: number; kind: "upgrade"; card: string; relic?: boolean }
+  | {
+      n: number;
+      kind: "upgrade";
+      card: string;
+      relic?: boolean;
+      /** Bendición: a second card improved, its hammer after the first */
+      also?: string;
+    }
   | { n: number; kind: "pick"; card: string; votes: number; voters: number }
   | { n: number; kind: "slots"; won: number; paid: number }
 ) & {
@@ -171,7 +178,7 @@ export interface BabelRunState {
   seenShop: string[];
   /** Room shop: what each player would buy (offer key), for the captain */
   shopVotes: Record<string, string>;
-  /** Room event: the reward each player would take, for the captain */
+  /** Room event: the reward each player votes (the most voted is taken) */
   eventVotes: Record<string, string>;
   /** Playing the event's extra floor (short, easy; no card after it) */
   bonusFloor: boolean;
@@ -186,7 +193,8 @@ export interface BabelRunState {
   /** Crossroads (ELITE_FLOORS): the path chosen in the antesala (null: not
    *  chosen yet, the floor doesn't start until it is)… */
   eliteNext: boolean | null;
-  /** Room crossroads: the path each player would take (the captain decides) */
+  /** Room crossroads: the path each player votes (the most voted is
+   *  `eliteNext`) */
   pathVotes: Record<string, boolean>;
   /** …and this floor is the elite one */
   elite: boolean;

@@ -1486,14 +1486,12 @@
       "votesSoFar_one": "{{count}} VOTE · WAITING FOR THE REST…",
       "votesSoFar_other": "{{count}} VOTES · WAITING FOR THE REST…",
       "shopVoteHint": "TAP WHAT YOU WOULD BUY: THE CAPTAIN SEES YOUR VOTES",
-      "wants_one": "{{count}} WANTS IT",
-      "wants_other": "{{count}} WANT IT",
       "voteFor": "VOTE {{card}}",
       "votedFor": "YOU VOTED {{card}}",
       "players": "PLAYERS ({{n}})",
       "confirmCard": "CONFIRM {{card}}",
       "votesOf": "{{count}} OF {{total}} VOTES",
-      "eventVoteHint": "TAP THE ONE YOU'D PICK: {{name}} SEES YOUR VOTES AND DECIDES",
+      "eventVoteHint": "TAP A REWARD TO VOTE FOR IT (YOU CAN CHANGE IT). ONCE EVERYONE HAS VOTED, OR AFTER 20 S, THE CAPTAIN CONFIRMS THE MOST VOTED; IN A TIE, THE HOST DECIDES.",
       "votedShort": "✓ VOTED",
       "voteShort": "TAP A CARD",
       "confirmShort": "CONFIRM"
@@ -1766,9 +1764,10 @@
       "eliteDesc": "+20 % GOAL · −15 % TIME · {{power}}",
       "eliteReward": "REWARD: POINTS ×1.5, A RELIC AND A RARE OR EPIC CARD",
       "pickFirst": "CHOOSE A PATH",
+      "tie": "TIE: THE HOST DECIDES",
       "eliteTag": "ELITE FLOOR",
       "hint": "TAP A PATH TO GO UP THAT WAY",
-      "voteHint": "VOTE FOR THE PATH YOU'D TAKE: THE CAPTAIN SEES YOUR VOTES AND DECIDES",
+      "voteHint": "TAP A PATH TO VOTE FOR IT: YOU CLIMB THE MOST VOTED; IN A TIE, THE HOST DECIDES",
       "screen": "FLOOR {{floor}} · CHOOSE A PATH"
     },
     "bonus": {

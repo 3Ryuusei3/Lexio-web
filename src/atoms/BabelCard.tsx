@@ -41,10 +41,24 @@ export function BabelFamilies({ families }: { families: Family[] }) {
 }
 
 /** Votes in a room: a tab on the card's bottom corner, a person and the
- *  count (the label says it in words) */
-export function BabelVotes({ count, label }: { count: number; label: string }) {
+ *  count (the label says it in words). The same on every vote: cards, the
+ *  event's rewards, the crossroads and the shop */
+export function BabelVotes({
+  count,
+  label,
+  className = "",
+}: {
+  count: number;
+  label: string;
+  className?: string;
+}) {
   return (
-    <span className="babel-card__votes" role="img" aria-label={label} title={label}>
+    <span
+      className={`babel-card__votes ${className}`}
+      role="img"
+      aria-label={label}
+      title={label}
+    >
       <svg
         viewBox="0 0 24 24"
         aria-hidden="true"
@@ -99,8 +113,10 @@ interface BabelTileCardProps {
   onClick?: () => void;
   footer?: React.ReactNode;
   disabled?: boolean;
-  /** Something next to the card's top row (e.g. votes in a room) */
+  /** Something next to the card's top row */
   extra?: React.ReactNode;
+  /** Rooms: the votes, a tab on the card's bottom corner (BabelVotes) */
+  votes?: React.ReactNode;
   className?: string;
   /** Over the tile's corner (one-use cards: "×2") */
   tileBadge?: React.ReactNode;
@@ -129,6 +145,7 @@ export function BabelTileCard({
   footer,
   disabled = false,
   extra,
+  votes,
   className = "",
   tileBadge,
   families,
@@ -181,6 +198,7 @@ export function BabelTileCard({
       </span>
       {variant === "row" && rarity && <BabelGems rarity={rarity} />}
       {footer}
+      {votes}
     </Tag>
   );
 }
@@ -198,6 +216,7 @@ interface BabelCardProps {
   footer?: React.ReactNode;
   disabled?: boolean;
   extra?: React.ReactNode;
+  votes?: React.ReactNode;
   className?: string;
   /** One-use cards in your hand: how many and how many are used */
   count?: number;
@@ -216,6 +235,7 @@ export default function BabelCard({
   footer,
   disabled = false,
   extra,
+  votes,
   className,
   count,
   spent = 0,
@@ -302,6 +322,7 @@ export default function BabelCard({
       }
       disabled={disabled}
       extra={extra}
+      votes={votes}
       className={`${className ?? ""} ${used ? "is-spent" : ""}`}
       families={bonus ? undefined : cardFamilies(cardId)}
     />
