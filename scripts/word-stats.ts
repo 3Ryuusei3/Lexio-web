@@ -11,15 +11,13 @@
  *   node node_modules/vite-node/vite-node.mjs scripts/word-stats.ts <export.csv> [es|en] [min boards]
  * It writes word-stats-<language>.csv next to the export.
  *
- * The words to find of each board are worked out again with today's
- * dictionaries (same rule as the game: a word of the list made with the
- * board's letters). Rounds whose count no longer matches what the game had
- * (`total`: the dictionary changed since) are left out.
+ * Same numbers as the admin panel (PALABRAS › ESTADÍSTICA): both use
+ * src/domain/wordStats.ts.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
-import { canFormWord, countLetters } from "../src/utils/pickBoard";
+import { computeWordStats, WORD_LISTS, type PlayedBoard, type WordList } from "../src/domain/wordStats";
 
 const [file, language = "es", minArg = "5"] = process.argv.slice(2);
 if (!file) {
@@ -27,24 +25,15 @@ if (!file) {
   process.exit(1);
 }
 const MIN_BOARDS = Number(minArg) || 5;
-const LISTS = ["kids", "easy", "medium", "hard"] as const;
-type List = (typeof LISTS)[number];
 
-const load = (list: List): string[] =>
+const load = (list: WordList): string[] =>
   JSON.parse(
     readFileSync(
       new URL(`../src/data/${language === "en" ? "en-" : ""}${list}.json`, import.meta.url),
       "utf8",
     ),
   ).words;
-const dict = Object.fromEntries(LISTS.map((l) => [l, load(l)])) as Record<List, string[]>;
-const counts = Object.fromEntries(LISTS.map((l) => [l, dict[l].map(countLetters)])) as Record<
-  List,
-  Record<string, number>[]
->;
-/** The easiest list a word is in */
-const easiest = new Map<string, List>();
-for (const l of [...LISTS].reverse()) for (const w of dict[l]) easiest.set(w, l);
+const dict = Object.fromEntries(WORD_LISTS.map((l) => [l, load(l)])) as Record<WordList, string[]>;
 
 // ── The export (CSV with a header; JSON in quotes) ──────────────────────
 function parseCsv(text: string): Record<string, string>[] {
@@ -80,90 +69,51 @@ function parseCsv(text: string): Record<string, string>[] {
   return body.map((r) => Object.fromEntries(head.map((h, i) => [h.trim(), r[i] ?? ""])));
 }
 
-const rows = parseCsv(readFileSync(file, "utf8")).filter((r) => r.language === language);
-
-// ── Each board: its words, which were found ─────────────────────────────
-const stats = new Map<string, { boards: number; found: number; byList: Record<string, [number, number]> }>();
-const possibleCache = new Map<string, string[]>();
-let used = 0;
-let skipped = 0;
-
-for (const r of rows) {
-  const list = (LISTS as readonly string[]).includes(r.difficulty) ? (r.difficulty as List) : null;
-  const base = (r.word ?? "").toLowerCase();
-  if (!list || !base) {
-    skipped++;
-    continue;
-  }
-  const key = `${list}|${base}`;
-  let possible = possibleCache.get(key);
-  if (!possible) {
-    const have = countLetters(base);
-    possible = dict[list].filter((w, i) => w.length <= base.length && canFormWord(counts[list][i], have));
-    possibleCache.set(key, possible);
-  }
-  const total = Number(r.total);
-  if (r.total && total !== possible.length) {
-    skipped++;
-    continue;
-  }
-  let found: string[] = [];
+// Each round is a board played once
+let bad = 0;
+const boards: PlayedBoard[] = [];
+for (const r of parseCsv(readFileSync(file, "utf8"))) {
+  if (r.language !== language) continue;
   try {
-    found = (JSON.parse(r.found || "[]") as string[]).map((w) => w.toLowerCase());
+    const found = JSON.parse(r.found || "[]") as string[];
+    boards.push({
+      d: r.difficulty,
+      w: r.word,
+      n: r.total ? Number(r.total) : null,
+      r: 1,
+      f: Object.fromEntries([...new Set(found.map((w) => w.toLowerCase()))].map((w) => [w, 1])),
+    });
   } catch {
-    skipped++;
-    continue;
-  }
-  const got = new Set(found);
-  used++;
-  for (const w of possible) {
-    const s = stats.get(w) ?? { boards: 0, found: 0, byList: {} };
-    s.boards++;
-    if (got.has(w)) s.found++;
-    const b = (s.byList[list] ??= [0, 0]);
-    b[0]++;
-    if (got.has(w)) b[1]++;
-    stats.set(w, s);
+    bad++;
   }
 }
+const { words, used, skipped } = computeWordStats(boards, dict, MIN_BOARDS);
 
 // ── Out ─────────────────────────────────────────────────────────────────
 const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0);
-const out = [...stats]
-  .filter(([, s]) => s.boards >= MIN_BOARDS)
-  .map(([word, s]) => {
-    const list = easiest.get(word) ?? "";
-    const rate = s.found / s.boards;
-    // Only something to look at again, with the votes (see the top)
-    const look =
-      (list === "kids" || list === "easy") && rate < 0.15
-        ? "POCO ENCONTRADA PARA SU LISTA"
-        : (list === "medium" || list === "hard") && rate > 0.6
-          ? "MUY ENCONTRADA PARA SU LISTA"
-          : "";
-    return { word, list, ...s, rate, look };
-  })
-  .sort((a, b) => a.rate - b.rate || b.boards - a.boards);
-
+const LOOK = { rare: "POCO ENCONTRADA PARA SU LISTA", common: "MUY ENCONTRADA PARA SU LISTA" };
 const csv = [
   "palabra,lista,tableros,encontrada,porcentaje,fácil,estándar,difícil,experto,revisar",
-  ...out.map((o) =>
+  ...words.map((o) =>
     [
       o.word,
       o.list,
       o.boards,
       o.found,
       `${pct(o.found, o.boards)}%`,
-      ...LISTS.map((l) => (o.byList[l] ? `${pct(o.byList[l][1], o.byList[l][0])}% de ${o.byList[l][0]}` : "")),
-      o.look,
+      ...WORD_LISTS.map((l) => {
+        const b = o.byList[l];
+        return b ? `${pct(b[1], b[0])}% de ${b[0]}` : "";
+      }),
+      o.look ? LOOK[o.look] : "",
     ].join(","),
   ),
 ].join("\n");
 const target = join(dirname(file), `word-stats-${language}.csv`);
 writeFileSync(target, csv + "\n");
 
-console.log(`${used} rondas usadas, ${skipped} fuera (otro idioma, sin datos o diccionario cambiado).`);
-console.log(`${out.length} palabras con ${MIN_BOARDS} tableros o más → ${target}`);
+console.log(`${used} rondas usadas, ${skipped + bad} fuera (sin datos o diccionario cambiado).`);
+console.log(`${words.length} palabras con ${MIN_BOARDS} tableros o más → ${target}`);
 console.log(
   "Ojo: un porcentaje bajo no quiere decir que la palabra sea rara (las comunes también se olvidan). Compáralo con los votos antes de moverla de lista.",
 );

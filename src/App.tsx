@@ -8,6 +8,9 @@ import { shouldUseFluidScale } from "./hooks/fluidScale";
 import useMobileLayout from "./hooks/useMobileLayout";
 import { useIsStage } from "./store/useStageStore";
 
+// The admin page (admins only; nobody else downloads it)
+const AdminPage = lazy(() => import("./admin/AdminPage"));
+
 // Development only: FIESTA's screens without a room (left out of the build)
 const FiestaLab = import.meta.env.DEV ? lazy(() => import("./components/fiesta/lab/FiestaLab")) : null;
 
@@ -55,6 +58,14 @@ function App() {
             }
           />
         )}
+        <Route
+          path="/admin"
+          element={
+            <Suspense fallback={null}>
+              <AdminPage />
+            </Suspense>
+          }
+        />
         {/* One route for the whole game ("/" = start screen, "/game" while
             playing): changing the address doesn't remount the game */}
         <Route path="*" element={<GamePage />} />

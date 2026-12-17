@@ -1,0 +1,621 @@
+/* /admin: a plain tool, nothing of the game's look. In px (the game scales
+   rem on phones) and everything under .adm, over the game's global rules
+   (its buttons set colour and caps with !important). */
+
+html.adm-page,
+html.adm-page body {
+  background: #0f0b17 !important;
+}
+html.adm-page body::before,
+html.adm-page body::after {
+  display: none !important;
+}
+
+.adm {
+  --ink: #ece8f6;
+  --muted: #9b91b3;
+  --line: #2a2140;
+  --bg: #0f0b17;
+  --card: #18122a;
+  --hover: #221a38;
+  --soft: #2a2045;
+  --accent: #a78bfa;
+  --accent-soft: #2e2352;
+  --danger: #ff6b6b;
+  --ok: #51cf66;
+  color-scheme: dark;
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow: auto;
+  color: var(--ink);
+  background: var(--bg);
+  font-size: 14px;
+  line-height: 1.45;
+  text-align: left;
+}
+.adm,
+.adm * {
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif !important;
+  letter-spacing: normal;
+  text-shadow: none !important;
+}
+.adm p,
+.adm small {
+  font-size: inherit;
+}
+.adm a {
+  color: var(--accent) !important;
+}
+.adm h1,
+.adm h2,
+.adm h3 {
+  line-height: 1.25;
+  letter-spacing: normal;
+  text-align: left;
+  text-transform: none;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* Buttons: reset the game's sticker buttons */
+.adm button,
+.adm .adm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: auto;
+  padding: 5px 10px;
+  color: var(--ink) !important;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: normal;
+  text-transform: none;
+  text-decoration: none;
+  white-space: nowrap;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  box-shadow: none;
+  transform: none !important;
+  cursor: pointer;
+}
+.adm button span {
+  text-transform: none;
+}
+.adm button:hover,
+.adm .adm-btn:hover {
+  background: var(--hover);
+  box-shadow: none;
+}
+.adm button:disabled {
+  opacity: 0.45;
+  background: var(--card);
+  cursor: not-allowed;
+}
+.adm .adm-btn.is-danger {
+  color: #1a0f12 !important;
+  background: var(--danger);
+  border-color: var(--danger);
+}
+.adm .adm-btn.is-small {
+  padding: 2px 6px;
+  font-size: 11px;
+}
+
+.adm input.adm-input {
+  width: 220px;
+  height: 30px;
+  padding: 0 10px;
+  color: var(--ink);
+  font-size: 13px;
+  text-transform: none;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  box-shadow: none;
+  outline: none;
+  letter-spacing: normal;
+  max-width: none;
+}
+.adm input.adm-input::placeholder {
+  color: var(--muted);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif !important;
+  text-transform: none;
+  font-weight: 400;
+  letter-spacing: normal;
+}
+.adm input.adm-input:focus {
+  border-color: var(--accent);
+}
+
+/* Top bar */
+.adm-top {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 8px 20px;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+}
+.adm-brand {
+  font-size: 14px;
+  font-weight: 700;
+}
+.adm-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.adm .adm-nav button {
+  padding: 6px 10px;
+  color: var(--muted) !important;
+  background: none;
+  border: 0;
+}
+.adm .adm-nav button.is-on {
+  color: var(--accent) !important;
+  background: var(--accent-soft);
+}
+.adm-spacer {
+  flex: 1;
+}
+.adm-who {
+  color: var(--muted);
+}
+.adm .adm-link {
+  padding: 0;
+  color: var(--accent) !important;
+  font-size: inherit;
+  background: none;
+  border: 0;
+  text-decoration: none;
+}
+.adm .adm-link:hover {
+  text-decoration: underline;
+  background: none;
+}
+
+.adm-main {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 16px 20px 40px;
+}
+.adm .adm-back {
+  align-self: flex-start;
+}
+.adm .adm-h1 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  font-size: 20px;
+}
+.adm .adm-h1 small {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.adm-toolbar,
+.adm-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.adm-row--tight {
+  flex-wrap: nowrap;
+  gap: 4px;
+}
+
+.adm-choice {
+  display: inline-flex;
+  padding: 2px;
+  background: var(--soft);
+  border-radius: 7px;
+}
+.adm .adm-choice button {
+  padding: 4px 9px;
+  color: var(--muted) !important;
+  background: none;
+  border: 0;
+  border-radius: 5px;
+}
+.adm .adm-choice button.is-on {
+  color: var(--ink) !important;
+  background: var(--accent-soft);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+}
+
+/* Numbers */
+.adm-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+.adm-kpis > div {
+  padding: 10px 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.adm-kpis dt {
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.adm-kpis dd {
+  margin: 2px 0 0;
+  font-size: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.adm-kpis small {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.adm-grid2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr));
+  gap: 14px;
+}
+
+.adm-panel {
+  min-width: 0;
+  padding: 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.adm-panel > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.adm .adm-panel h2 {
+  margin: 0;
+  font-size: 14px;
+}
+.adm-panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
+}
+
+/* Tables */
+.adm-table-wrap {
+  overflow-x: auto;
+}
+.adm-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.adm-table th,
+.adm-table td {
+  padding: 5px 8px;
+  text-align: right;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--line);
+}
+.adm-table th {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  background: var(--card);
+  cursor: pointer;
+  user-select: none;
+}
+.adm-table .is-left {
+  text-align: left;
+}
+.adm-table tbody tr:hover {
+  background: var(--hover);
+}
+.adm-table tr.is-link {
+  cursor: pointer;
+}
+.adm-table tfoot td {
+  font-weight: 600;
+  border-bottom: 0;
+}
+.adm .adm-more {
+  margin-top: 8px;
+}
+
+.adm-words {
+  display: inline-flex;
+  flex-direction: column;
+  white-space: normal;
+  min-width: 300px;
+  color: var(--muted);
+}
+.adm-words .is-me {
+  color: var(--ink);
+  font-weight: 600;
+}
+.adm-message {
+  display: inline-block;
+  max-width: 520px;
+  white-space: normal;
+}
+
+.adm-tag {
+  margin-left: 6px;
+  padding: 1px 6px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 999px;
+}
+.adm-state.is-abandoned {
+  color: var(--danger);
+}
+.adm-state.is-playing {
+  color: var(--ok);
+}
+.adm-plus {
+  color: var(--ok);
+}
+.adm-minus {
+  color: var(--danger);
+}
+.adm-look.is-rare {
+  color: var(--danger);
+  font-weight: 600;
+}
+.adm-look.is-common {
+  color: var(--ok);
+  font-weight: 600;
+}
+.adm-rate {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 70px;
+}
+.adm-rate i {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  height: 4px;
+  max-width: 34px;
+  background: var(--accent);
+  border-radius: 2px;
+  translate: 0 -50%;
+}
+
+/* Charts */
+.adm-bars {
+  margin: 0;
+}
+.adm-bars__plot {
+  position: relative;
+}
+.adm-bars svg {
+  display: block;
+  width: 100%;
+  border-bottom: 1px solid var(--line);
+}
+.adm-bars__hit {
+  fill: transparent;
+}
+.adm-bars__hit:hover {
+  fill: rgb(255 255 255 / 0.05);
+}
+.adm-bars__max {
+  position: absolute;
+  top: 0;
+  left: 2px;
+  font-size: 10px;
+  color: var(--muted);
+}
+.adm-bars figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 2px;
+}
+.adm-bars__axis {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--muted);
+}
+.adm-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.adm-legend i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 4px;
+  border-radius: 2px;
+}
+
+.adm-hbars {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.adm-hbars li {
+  display: grid;
+  grid-template-columns: 130px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.adm-hbars__bar {
+  height: 10px;
+  background: var(--hover);
+  border-radius: 3px;
+}
+.adm-hbars__bar i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: 3px;
+}
+.adm-hbars__value {
+  min-width: 90px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.adm-hbars__value small {
+  color: var(--muted);
+}
+
+.adm-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 4px 16px;
+  margin: 0;
+}
+.adm-facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 0;
+  border-bottom: 1px solid var(--line);
+}
+.adm-facts dt {
+  color: var(--muted);
+}
+.adm-facts dd {
+  margin: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.adm-pre {
+  max-height: 400px;
+  margin: 0;
+  overflow: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
+  font-size: 11px;
+  white-space: pre-wrap;
+}
+.adm code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
+  font-size: 11px;
+  white-space: normal;
+}
+
+.adm-note,
+.adm-empty {
+  margin: 0;
+  color: var(--muted);
+}
+.adm-error {
+  margin: 0;
+  color: var(--danger);
+}
+.adm-ok {
+  margin: 0;
+  color: var(--ok);
+}
+.adm-denied {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 24px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+@media (max-width: 640px) {
+  .adm-top,
+  .adm-main {
+    padding-inline: 12px;
+  }
+  .adm input.adm-input {
+    width: 100%;
+  }
+  .adm-hbars li {
+    grid-template-columns: 90px 1fr auto;
+  }
+}
+
+/* Panel hint and the folded "more data" */
+.adm-panel__hint {
+  margin: -4px 0 10px !important;
+  font-size: 12px !important;
+  color: var(--muted);
+}
+.adm-more-data {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.adm-more-data > summary {
+  width: fit-content;
+  color: var(--accent);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+.adm-more-data > summary::before {
+  content: "▸ ";
+}
+.adm-more-data[open] > summary::before {
+  content: "▾ ";
+}
+.adm-more-data > .adm-more-data__body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 12px;
+}
+.adm-kpis dd.is-good {
+  color: var(--ok);
+}
+.adm-kpis dd.is-bad {
+  color: var(--danger);
+}
+.adm-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 50%;
+}
+.adm .adm-dim {
+  color: var(--muted);
+  font-size: 12px;
+}
+.adm .adm-h3 {
+  margin: 16px 0 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.adm-panel .adm-row + .adm-row {
+  margin-top: 8px;
+}
