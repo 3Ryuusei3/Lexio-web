@@ -1471,14 +1471,12 @@
       "votesSoFar_one": "{{count}} VOTO · ESPERANDO AL RESTO…",
       "votesSoFar_other": "{{count}} VOTOS · ESPERANDO AL RESTO…",
       "shopVoteHint": "TOCA LO QUE COMPRARÍAS: EL CAPITÁN VE VUESTROS VOTOS",
-      "wants_one": "{{count}} LO QUIERE",
-      "wants_other": "{{count}} LO QUIEREN",
       "voteFor": "VOTAR {{card}}",
       "votedFor": "HAS VOTADO {{card}}",
       "players": "JUGADORES ({{n}})",
       "confirmCard": "CONFIRMAR {{card}}",
       "votesOf": "{{count}} DE {{total}} VOTOS",
-      "eventVoteHint": "TOCA LA QUE ELEGIRÍAS: {{name}} VE VUESTROS VOTOS Y DECIDE",
+      "eventVoteHint": "TOCA UNA RECOMPENSA PARA VOTARLA (PUEDES CAMBIAR). CUANDO HAYÁIS VOTADO TODOS, O PASADOS 20 S, EL CAPITÁN CONFIRMA LA MÁS VOTADA; SI HAY EMPATE, DECIDE EL ANFITRIÓN.",
       "votedShort": "✓ VOTADO",
       "voteShort": "TOCA UNA CARTA",
       "confirmShort": "CONFIRMAR"
@@ -1751,9 +1749,10 @@
       "eliteDesc": "+20 % OBJETIVO · −15 % TIEMPO · {{power}}",
       "eliteReward": "PREMIO: PUNTOS ×1,5, UNA RELIQUIA Y CARTA RARA O ÉPICA",
       "pickFirst": "ELIGE UN CAMINO",
+      "tie": "EMPATE: DECIDE EL ANFITRIÓN",
       "eliteTag": "PISO ÉLITE",
       "hint": "TOCA UN CAMINO PARA SUBIR POR ÉL",
-      "voteHint": "VOTA EL CAMINO QUE ELEGIRÍAS: EL CAPITÁN VE VUESTROS VOTOS Y DECIDE",
+      "voteHint": "TOCA UN CAMINO PARA VOTARLO: SE SUBE POR EL MÁS VOTADO; SI HAY EMPATE, DECIDE EL ANFITRIÓN",
       "screen": "PISO {{floor}} · ELIGE CAMINO"
     },
     "bonus": {

@@ -68,11 +68,10 @@ export default function BabelNextFloor() {
   // A tap picks the path; the button under it climbs (the crossroads is
   // the antesala of these floors)
   const pickPath = (elite: boolean) => {
-    if (!mine) return;
-    if (multi) sendBabelAction({ type: "path", elite });
-    else setElitePath(elite);
+    if (!multi) setElitePath(elite);
   };
-  // Room: everyone else votes a path; the captain sees the votes and picks
+  // Room: everyone votes a path (the captain and the host too); the most
+  // voted is the one taken, a tie is the host's vote
   const pathVotes = useBabelStore((s) => s.pathVotes);
   const votedPaths = Object.values(pathVotes);
   const forkVotes = multi
@@ -245,9 +244,24 @@ export default function BabelNextFloor() {
     );
   }
 
-  const action = mine && (mustPick || mustPlan) ? (
+  // (room, no path yet: the vote is tied, or nobody voted)
+  const pathTied = multi && votedPaths.length > 0;
+  const myPathVote = myId !== null ? pathVotes[String(myId)] : undefined;
+  const action = multi && mustPick && !mine ? (
+    <button type="button" className="btn btn--babel" disabled>
+      {myPathVote !== undefined
+        ? t("babel.room.votedShort")
+        : pathTied
+          ? t("babel.path.tie")
+          : t("babel.path.pickFirst")}
+    </button>
+  ) : mine && (mustPick || mustPlan) ? (
     <button type="button" className="btn btn--babel babel-climb-btn" disabled>
-      {mustPick ? t("babel.path.pickFirst") : t("babel.plan.pickFirst")}
+      {mustPick
+        ? pathTied
+          ? t("babel.path.tie")
+          : t("babel.path.pickFirst")
+        : t("babel.plan.pickFirst")}
     </button>
   ) : mine ? (
     <button
@@ -294,10 +308,8 @@ export default function BabelNextFloor() {
       onPick={pickPath}
       disabled={!mine}
       votes={forkVotes}
-      myVote={myId !== null ? (pathVotes[String(myId)] ?? null) : null}
-      onVote={
-        multi && !mine ? (elite) => sendBabelAction({ type: "pathVote", elite }) : undefined
-      }
+      myVote={myPathVote ?? null}
+      onVote={multi ? (elite) => sendBabelAction({ type: "pathVote", elite }) : undefined}
     />
   );
 

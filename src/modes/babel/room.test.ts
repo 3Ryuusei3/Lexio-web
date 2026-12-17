@@ -49,6 +49,7 @@ import {
   retryFloor,
   roomVoters,
   setElitePath,
+  voteWinner,
 } from "./controller";
 import { sendBabelAction } from "./room";
 import { CARD_BY_ID, canUpgrade, computeEffects } from "./cards";
@@ -365,6 +366,60 @@ describe("BABEL rooms", () => {
     sendBabelAction({ type: "continue" });
     expect(useBabelStore.getState().phase).toBe("starting");
     expect(useBabelStore.getState().floor).toBe(5);
+  });
+
+  it("voteWinner: the most voted; a tie is the host's vote, else random or none", () => {
+    const opts = ["a", "b", "c"];
+    expect(voteWinner({ "2": "a", "3": "a", "1": "b" }, opts, 1)).toBe("a");
+    expect(voteWinner({ "2": "a", "1": "b" }, opts, 1)).toBe("b");
+    // A tie the host is not in: none (live), at random (closing)
+    expect(voteWinner({ "2": "a", "3": "b" }, opts, 1)).toBeNull();
+    expect(voteWinner({ "2": "a", "3": "b" }, opts, 1, () => 0.99)).toBe("b");
+    expect(voteWinner({}, opts, 1)).toBeNull();
+    expect(["a", "b", "c"]).toContain(voteWinner({}, opts, 1, Math.random));
+  });
+
+  /** An action as if a phone (this player) had sent it */
+  const as = (id: number, action: Parameters<typeof sendBabelAction>[0]) => {
+    useGameStore.setState({ playerId: id });
+    sendBabelAction(action);
+    useGameStore.setState({ playerId: 1 });
+  };
+
+  it("the event: everyone votes (the captain too), the most voted is taken", () => {
+    useBabelStore.setState({
+      floor: 6,
+      phase: "event",
+      eventOptions: ["hotFloor", "alchemy", "tailwind"],
+      eventVotes: {},
+      voteEndsAt: Date.now() + 20000,
+    });
+    as(2, { type: "eventVote", option: "alchemy" });
+    // Only one voted, too soon: the captain can't close it yet
+    as(2, { type: "closeEventVote" });
+    expect(useBabelStore.getState().phase).toBe("event");
+    as(3, { type: "eventVote", option: "hotFloor" });
+    // A tie: the host's vote decides
+    sendBabelAction({ type: "eventVote", option: "hotFloor" });
+    as(2, { type: "closeEventVote" });
+    const run = useBabelStore.getState();
+    expect(run.phase).toBe("next");
+    expect(run.hotFloor).toBe(true);
+  });
+
+  it("the crossroads: everyone votes a path, the most voted is taken", () => {
+    useBabelStore.setState({ floor: 3, phase: "next", eliteNext: null, pathVotes: {} });
+    as(2, { type: "pathVote", elite: true });
+    expect(useBabelStore.getState().eliteNext).toBe(true);
+    // A tie without the host: no path yet
+    as(3, { type: "pathVote", elite: false });
+    expect(useBabelStore.getState().eliteNext).toBeNull();
+    // The host breaks it
+    sendBabelAction({ type: "pathVote", elite: false });
+    expect(useBabelStore.getState().eliteNext).toBe(false);
+    // Taken back: the tie again
+    sendBabelAction({ type: "pathVote", elite: null });
+    expect(useBabelStore.getState().eliteNext).toBeNull();
   });
 
   it("votes arrive as actions; only the captain uses the powers", () => {

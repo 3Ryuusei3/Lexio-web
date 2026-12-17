@@ -18,7 +18,7 @@ import {
   floorMultiplier,
   runPoints,
 } from "../../modes/babel/economy";
-import { BabelMini } from "../../atoms/BabelCard";
+import { BabelMini, BabelVotes } from "../../atoms/BabelCard";
 import { BabelCardsModal, Coin, HeartIcon } from "../../atoms/BabelFloorBar";
 import useBabelStore from "../../store/useBabelStore";
 import { groupGoalDelta, useGroupSize } from "../../modes/groupGoal";
@@ -558,9 +558,10 @@ export function BabelForkPanel({
   elite: boolean | null;
   onPick: (elite: boolean) => void;
   disabled?: boolean;
-  /** Room: how many would take each path… */
+  /** Room: the votes for each path… */
   votes?: { normal: number; elite: number };
-  /** …this player's (not the captain) vote, and how it votes */
+  /** …this player's vote, and how it votes (everyone votes; the most
+   *  voted path is the one taken) */
   myVote?: boolean | null;
   onVote?: (elite: boolean | null) => void;
 }) {
@@ -623,9 +624,7 @@ export function BabelForkPanel({
           {t(isElite ? "babel.path.eliteReward" : "babel.path.normalReward")}
         </span>
         {wants > 0 && (
-          <span className="babel-card__votes babel-path__votes">
-            {t("babel.room.wants", { count: wants })}
-          </span>
+          <BabelVotes count={wants} label={t("babel.room.votes", { count: wants })} />
         )}
         {on && (
           <span className="babel-path__check" aria-hidden="true">

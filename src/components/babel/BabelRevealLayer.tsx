@@ -40,6 +40,11 @@ export default function BabelRevealLayer({ relicOnly = false }: { relicOnly?: bo
   }, [reveal, relicOnly]);
 
   const close = () => {
+    // Bendición's second card: its hammer next (the window closes after it)
+    if (shown?.kind === "upgrade" && shown.also) {
+      setShown({ ...shown, card: shown.also, also: undefined });
+      return;
+    }
     if (shown && !relicOnly && canSteer()) sendBabelAction({ type: "closeReveal", n: shown.n });
     setShown(null);
   };
