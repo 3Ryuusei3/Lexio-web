@@ -3,8 +3,10 @@
  * the game store, so the screens don't have to call anything.
  *
  *   start      the game's row as soon as a game starts (screen loading/game)
- *   each round its words (board word, words found, words to find) and the
- *              totals, when the round ends
+ *   each round its words (board word, words found in the order they were
+ *              found with their times, words to find, words typed that
+ *              aren't there, repeats, how long it took) and the totals,
+ *              when the round ends
  *   between    the game is also autosaved (saved_games) wherever it could be
  *   rounds     saved by hand: if the browser closes, ¿CONTINUAR? brings it back
  *   page hides the round being played (keepalive, so it gets there)
@@ -65,11 +67,42 @@ const totalsOf = (s: State, startedAt: number): GameTotals => ({
   durationMs: Date.now() - startedAt,
 });
 
-const toRound = (word: string, words: Word[]): HistoryRound => ({
-  w: word,
-  f: words.filter((x) => x.guessed).map((x) => x.word),
-  n: words.length,
-});
+// ── The round in play: when each word was found, what else was typed ────
+const MAX_MISSES = 30;
+const MAX_MISS_LENGTH = 15;
+
+interface RoundLog {
+  /** The board word: a new one starts a new log */
+  word: string;
+  /** The clock's start (the first one seen: later shifts don't move it) */
+  startedAt: number;
+  durationMs: number;
+  /** First time each board word was typed while not found */
+  hits: Map<string, number>;
+  misses: string[];
+  repeats: number;
+}
+
+let roundLog: RoundLog | null = null;
+
+const toRound = (word: string, words: Word[]): HistoryRound => {
+  const found = words.filter((x) => x.guessed).map((x) => x.word);
+  const log = roundLog && roundLog.word === word ? roundLog : null;
+  if (!log) return { w: word, f: found, n: words.length };
+  const at = (w: string) => log.hits.get(w) ?? Infinity;
+  // (stable: words with no time keep the board's order, at the end)
+  const ordered = [...found].sort((a, b) => at(a) - at(b));
+  return {
+    w: word,
+    f: ordered,
+    n: words.length,
+    t: ordered.map((w) => (log.hits.has(w) ? Math.max(0, Math.round(at(w) - log.startedAt)) : null)),
+    ...(log.misses.length ? { x: [...log.misses] } : {}),
+    ...(log.repeats ? { r: log.repeats } : {}),
+    e: Math.max(0, Math.round(Date.now() - log.startedAt)),
+    d: Math.round(log.durationMs),
+  };
+};
 
 /** The run as the device keeps it (no promise chain) */
 const plain = (r: Run): OutboxRun => {
@@ -161,6 +194,7 @@ function end(state: GameEnd) {
   if (!r) return;
   run = null;
   liveWords = [];
+  roundLog = null;
   if (autosaveTimer) clearTimeout(autosaveTimer);
   if (flushTimer) clearTimeout(flushTimer);
   // (after the last round's words and totals are in the store)
@@ -193,6 +227,7 @@ function onChange(s: State, prev: State) {
   ) {
     run.pending.push(toRound(s.randomWord, s.lastLevelWords));
     liveWords = [];
+    roundLog = null;
     keepRun(plain(run));
     flushSoon();
   }
@@ -242,6 +277,30 @@ export function noteLiveWords(words: Word[]) {
   if (run) liveWords = words;
 }
 
+/** GameScreen: the round's clock (its first start counts; the length is
+ *  the latest, with the seconds won or lost). A new board word, a new log */
+export function noteRoundClock(word: string, startedAt: number, durationMs: number) {
+  if (!run) return;
+  if (!roundLog || roundLog.word !== word) {
+    roundLog = { word, startedAt, durationMs, hits: new Map(), misses: [], repeats: 0 };
+  } else roundLog.durationMs = durationMs;
+}
+
+/** GameScreen: a word sent (Enter), before the mode's own handling: a word
+ *  of the board (its first time), one already found, or one not there */
+export function noteAttempt(typed: string) {
+  const log = roundLog;
+  const word = typed.trim().toLowerCase();
+  if (!run || !log || !word) return;
+  const onBoard = liveWords.find((w) => w.word === word);
+  if (!onBoard) {
+    if (log.misses.length < MAX_MISSES && word.length <= MAX_MISS_LENGTH && !log.misses.includes(word)) {
+      log.misses.push(word);
+    }
+  } else if (onBoard.guessed) log.repeats += 1;
+  else if (!log.hits.has(word)) log.hits.set(word, Date.now());
+}
+
 /** The fields a saved game keeps of its run */
 export function savedRunFields(): { runId?: string; history?: { gameId: number | null } } {
   return run
@@ -260,6 +319,7 @@ export function detachGameRecorder() {
   const r = run;
   run = null;
   liveWords = [];
+  roundLog = null;
   if (!r) return;
   keepRun(plain(r));
   void r.chain.then(() => {
@@ -305,4 +365,5 @@ export function abandonSavedRun(saved: { runId?: string; history?: { gameId: num
 export const _resetRecorder = () => {
   run = null;
   liveWords = [];
+  roundLog = null;
 };

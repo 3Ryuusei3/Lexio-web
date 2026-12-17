@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef, useCallback, useMemo } from "react";
-import { noteLiveWords } from "../history/recorder";
+import { noteAttempt, noteLiveWords, noteRoundClock } from "../history/recorder";
 import { seeded, useGiftHints } from "../utils/giftHints";
 import ScreenSign from "../atoms/ScreenSign";
 import { useTranslation } from "react-i18next";
@@ -856,6 +856,11 @@ export default function GameScreen() {
     noteLiveWords(words);
   }, [words]);
 
+  // History: the round's clock, to time each word found
+  useEffect(() => {
+    if (mode === "game") noteRoundClock(randomWord, startedAt, durationMs);
+  }, [mode, randomWord, startedAt, durationMs]);
+
   const {
     status: connectionStatus,
     syncNow,
@@ -1317,6 +1322,22 @@ export default function GameScreen() {
     },
     [canFinish, finishRound, handleKeyDown, inputWord, possibleWords, arcadeWrongWord],
   );
+  const modeKeyDown = isBabel
+    ? babel.handleKeyDown
+    : endSign
+      ? null // (finished: nothing more counts)
+      : isArcade
+        ? arcadeKeyDown
+        : handleKeyDown;
+  // Every word sent goes to the history first (found, repeated or wrong)
+  const recordedKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLInputElement>) => {
+      if (!modeKeyDown) return;
+      if (e.key === "Enter" && doneAt === null) noteAttempt(inputWord);
+      modeKeyDown(e);
+    },
+    [modeKeyDown, inputWord, doneAt],
+  );
 
   useEffect(() => {
     if (!hitAudioRef.current) {
@@ -1611,15 +1632,7 @@ export default function GameScreen() {
           players={players as "single" | "multi"}
           inputWord={inputWord}
           handleChange={handleChange}
-          handleKeyDown={
-            isBabel
-              ? babel.handleKeyDown
-              : endSign
-                ? () => {} // (finished: nothing more counts)
-                : isArcade
-                  ? arcadeKeyDown
-                  : handleKeyDown
-          }
+handleKeyDown={recordedKeyDown}
           possibleWords={possibleWords}
           correctWords={correctWords}
           volume={volume}

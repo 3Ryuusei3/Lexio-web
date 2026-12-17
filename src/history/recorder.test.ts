@@ -15,6 +15,9 @@ import {
   currentRunId,
   detachGameRecorder,
   installGameRecorder,
+  noteAttempt,
+  noteLiveWords,
+  noteRoundClock,
   resumeGameRecorder,
   savedRunFields,
   setSnapshotSource,
@@ -83,6 +86,47 @@ describe("game recorder", () => {
     expect(history.updateGameRow).toHaveBeenLastCalledWith(42, [], null, expect.anything(), "finished");
     expect(history.dropSavedGameRow).toHaveBeenCalledTimes(1);
     expect(currentRunId()).toBeNull();
+  });
+
+  it("keeps the order words were found in, their times, misses and repeats", async () => {
+    set({ mode: "loading" });
+    await vi.runAllTimersAsync();
+    set({ mode: "game" });
+    const start = Date.now();
+    noteRoundClock("efusivos", start, 60_000);
+    const board = [
+      { word: "esos", guessed: false },
+      { word: "seso", guessed: false },
+      { word: "vies", guessed: false },
+    ];
+    noteLiveWords(board);
+    vi.advanceTimersByTime(2_000);
+    noteAttempt("seso");
+    noteLiveWords([board[0], { ...board[1], guessed: true }, board[2]]);
+    vi.advanceTimersByTime(1_500);
+    noteAttempt("  SESO ");
+    noteAttempt("fuse");
+    noteAttempt("fuse");
+    noteAttempt("esos");
+    // (seconds won: the round is longer)
+    noteRoundClock("efusivos", start + 5_000, 65_000);
+    vi.advanceTimersByTime(500);
+    set({
+      lastLevelWords: [
+        { word: "esos", guessed: true },
+        { word: "seso", guessed: true },
+        { word: "vies", guessed: true }, // (not typed: given)
+      ],
+    });
+    set({ mode: "lobby" });
+    await vi.runAllTimersAsync();
+    expect(history.updateGameRow).toHaveBeenCalledWith(
+      42,
+      [{ w: "efusivos", f: ["seso", "esos", "vies"], n: 3, t: [2_000, 3_500, null], x: ["fuse"], r: 1, e: 4_000, d: 65_000 }],
+      null,
+      expect.anything(),
+      undefined,
+    );
   });
 
   it("back to the home in the middle: abandoned", async () => {

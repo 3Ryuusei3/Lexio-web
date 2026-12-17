@@ -9,11 +9,24 @@ import { getDeviceId } from "../utils/deviceId";
 import { isInstalledPwa } from "../utils/pwa";
 import { isMobileLayout } from "../hooks/useMobileLayout";
 
-/** One round as kept: board word, words found, words to find */
+/** One round as kept: board word, words found, words to find. Since
+ *  word-timing (solo), `f` goes in the order the words were found and the
+ *  rest says how the round went */
 export interface HistoryRound {
   w: string;
   f: string[];
   n?: number;
+  /** ms from the clock's start to each word of `f` (null: not typed, e.g.
+   *  given by a card) */
+  t?: (number | null)[];
+  /** Words typed that aren't on the board (distinct, in order, at most 30) */
+  x?: string[];
+  /** Words typed again after being found */
+  r?: number;
+  /** ms from the clock's start to the round's end (real time: pauses too) */
+  e?: number;
+  /** The round's length in ms (with the seconds won or lost in it) */
+  d?: number;
 }
 
 export interface GameTotals {
