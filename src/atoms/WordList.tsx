@@ -167,6 +167,12 @@ export default function WordList({
   }, [isMobile, wordsKey]);
   const showNames = players === "multi" && !isMobile;
 
+  // MODO LEXIO's ×N on a found word (golden words show it in their own tag)
+  const lexioTagOf = (w: (typeof words)[number]) =>
+    w.guessed && lexioWords?.[w.word] && !w.factor
+      ? `×${fmtMultiplier(lexioWords[w.word], i18n.language)}`
+      : null;
+
   return (
     <ul
       ref={listRef}
@@ -204,7 +210,7 @@ export default function WordList({
             (bonusShort && wordObj.word.length === 4) || (bonusLong && wordObj.word.length >= 7)
               ? "word--bonus"
               : ""
-          } ${wordObj.stolen ? "word--stolen" : ""} ${wordObj.golden ? "word--golden" : ""} ${
+          } ${wordObj.stolen ? "word--stolen" : ""} ${wordObj.golden ? "word--golden" : ""} ${wordObj.factor ? "word--factor" : ""} ${
             wordObj.warned ? "word--warn" : ""
           } ${wordObj.cold ? "word--cold" : ""} ${
             wordObj.cue && !wordObj.guessed && !inFog(index) ? "word--cue" : ""
@@ -237,10 +243,34 @@ export default function WordList({
               +{wordPoints(wordObj.word)} <small>PTS</small>
             </span>
           )}
-          {wordObj.guessed && lexioWords?.[wordObj.word] && (
-            <span className="word__lexio-tag">×{fmtMultiplier(lexioWords[wordObj.word], i18n.language)}</span>
-          )}
-          <span className="wordLetters">
+          {/* MODO LEXIO's ×N: on the row's corner where the row is a box
+              (desktop); on phones the row is the column, so on the tiles' */}
+          {!isMobile && lexioTagOf(wordObj) && <span className="word__lexio-tag">{lexioTagOf(wordObj)}</span>}
+          <span className={`wordLetters${isMobile && lexioTagOf(wordObj) ? " wordLetters--tagged" : ""}`}>
+            {isMobile && lexioTagOf(wordObj) && <b className="word__lexio-tag">{lexioTagOf(wordObj)}</b>}
+            {/* (golden words: the tag and the sparkles hug the tiles; not
+                spans, so the tiles' :first-of-type still finds the first) */}
+            {/* A golden word found: sparkles around it until the level ends */}
+            {wordObj.golden && wordObj.guessed && !wordObj.stolen && (
+              <i className="word__sparkles" aria-hidden="true">
+                {SPARKLES.map((_, i) => (
+                  <i key={i} style={{ "--s": i } as React.CSSProperties}>
+                    ✦
+                  </i>
+                ))}
+              </i>
+            )}
+            {/* Golden words: their ×3; found in MODO LEXIO, both multiplied
+                (×3 in ×2: ×6, what it scored) */}
+            {!!wordObj.factor && (
+              <b className="word__lexio-tag word__golden-tag">
+                ×
+                {fmtMultiplier(
+                  wordObj.factor * (wordObj.guessed ? (lexioWords?.[wordObj.word] ?? 1) : 1),
+                  i18n.language,
+                )}
+              </b>
+            )}
             {/* Rima / Anagramista: it would pay now (just left of its tiles) */}
             {wordObj.cue && !wordObj.guessed && !inFog(index) && <span className="word__cue" />}
             {wordObj.word.split("").map((letter, letterIndex) => {
@@ -296,6 +326,9 @@ export default function WordList({
     </ul>
   );
 }
+
+/** A golden word's sparkles (where each one goes: CSS, by --s) */
+const SPARKLES = [0, 1, 2, 3, 4];
 
 /** Sum, over the columns, of each column's longest word (column-major). */
 /** The phone board's tile (px) with this many columns, as its CSS works

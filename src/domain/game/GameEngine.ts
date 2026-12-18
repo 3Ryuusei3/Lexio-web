@@ -95,11 +95,13 @@ export class GameEngine {
     possibleWords: string[],
     correctWords: string[],
     objectivePct?: number,
+    bonus?: { words: readonly string[]; factor: number },
   ) {
     return this.scoreCalculator.calculateLevelStats(
       possibleWords,
       correctWords,
       objectivePct,
+      bonus,
     );
   }
 

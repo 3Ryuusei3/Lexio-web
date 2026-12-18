@@ -31,8 +31,8 @@ import useTallySound, { afterFanfare } from "../../hooks/useTallySound";
 import { eraOf, isInfiniteEra, isThreshold } from "../../modes/arcade/eras";
 import {
   CHALLENGE_SHARE,
+  PERFECT_SHARE,
   POINTS_PER_LEVEL,
-  nextRachaTier,
   type RoundScore,
 } from "../../modes/arcade/scoring";
 import type { EraEnd, RoundOutcome } from "../../modes/arcade/run";
@@ -48,7 +48,6 @@ import {
   ArcadeDifficultyOnly,
   ArcadeModeLine,
   fmtNum,
-  fmtRacha,
 } from "./ArcadeParts";
 
 const STEP_MS = 300;
@@ -129,7 +128,7 @@ export function Shell({
   className?: string;
   action: ReactNode;
   onClick?: () => void;
-  /** Lives and streak on top (the end screen: just the difficulty) */
+  /** Lives on top (the end screen: just the difficulty) */
   pills?: boolean;
   children: ReactNode;
 }) {
@@ -245,12 +244,10 @@ function ForwardButton({ label, onNext, onBack }: { label: string; onNext: () =>
 
 interface Line {
   key: string;
-  kind: "line" | "sub" | "mult" | "total";
+  kind: "line" | "total";
   label: string;
   detail?: string;
   value: number;
-  /** Shown instead of the number (the streak: "3 → 4") */
-  text?: string;
 }
 
 /** The rounds whose points were already counted (on screen once) */
@@ -265,10 +262,13 @@ function ArcadeRoundScore({ last, onNext }: { last: RoundOutcome; onNext: () => 
   const lines = useMemo(() => {
     const ls: Line[] = [];
     const add = (l: Line) => l.value > 0 && ls.push(l);
-    // (MODO LEXIO and the era's FICHA DE ORO on lines of their own)
+    // (MODO LEXIO, the era's FICHA DE ORO and the golden word on lines of
+    // their own)
     const lexio = p.lexio ?? 0;
     const gold = p.gold ?? 0;
-    add({ key: "letters", kind: "line", label: t("arcade.rowLetters"), detail: t("arcade.rowLettersDetail", { n: last.wordsFound }), value: p.letters - lexio - gold });
+    const golden = p.golden ?? 0;
+    add({ key: "letters", kind: "line", label: t("arcade.rowLetters"), detail: t("arcade.rowLettersDetail", { n: last.wordsFound }), value: p.letters - lexio - gold - golden });
+    add({ key: "golden", kind: "line", label: t("arcade.rowGolden"), detail: t("arcade.rowGoldenDetail"), value: golden });
     add({ key: "lexio", kind: "line", label: t("arcade.rowLexio"), detail: t("arcade.rowLexioDetail"), value: lexio });
     add({ key: "gold", kind: "line", label: t("arcade.rules.goldTile.name"), detail: t("arcade.rowGoldDetail"), value: gold });
     add({ key: "level", kind: "line", label: t("arcade.rowLevel"), detail: t("arcade.rowLevelDetail", { level, x: POINTS_PER_LEVEL }), value: p.level });
@@ -276,25 +276,9 @@ function ArcadeRoundScore({ last, onNext }: { last: RoundOutcome; onNext: () => 
     add({ key: "speed", kind: "line", label: t("arcade.rowSpeed"), detail: t("arcade.rowSpeedDetail", { s: last.secondsLeft, total: last.roundTime, pct: last.roundTime ? Math.round((100 * last.secondsLeft) / last.roundTime) : 0 }), value: p.speed });
     add({ key: "quality", kind: "line", label: t("arcade.rowQuality"), detail: t("arcade.rowQualityDetail", { pct: last.completionPct }), value: p.quality });
     add({ key: "threshold", kind: "line", label: t("arcade.rowThreshold"), detail: t("arcade.rowThresholdDetail"), value: p.threshold });
-    ls.push({ key: "sub", kind: "sub", label: t("arcade.subtotal"), value: p.subtotal });
-    if (p.racha !== 1) ls.push({ key: "mult", kind: "mult", label: t("arcade.multipliers"), detail: t("arcade.rachaDetail"), value: p.racha });
+    add({ key: "perfect", kind: "line", label: t("arcade.rowPerfect"), detail: t("arcade.rowPerfectDetail", { pct: Math.round(PERFECT_SHARE * 100) }), value: p.perfect ?? 0 });
     ls.push({ key: "total", kind: "total", label: t("arcade.levelTotal", { level }), value: p.total });
     if (last.eraEnd) ls.push({ key: "era", kind: "line", label: t("arcade.rowEra", { era: last.eraEnd.era }), value: last.eraEnd.points });
-    // The streak: how it moved and why, and how far the next step is
-    const tier = nextRachaTier(last.streakAfter);
-    const why = [
-      t(`arcade.streakWhy.${last.streakWhy}`),
-      ...(last.longWord ? [t("arcade.streakWhy.longWord")] : []),
-      ...(tier ? [t("arcade.streakNext", { n: tier[0] - last.streakAfter, x: fmtRacha(tier[1]) })] : []),
-    ].join(" · ");
-    ls.push({
-      key: "streak",
-      kind: "mult",
-      label: t("arcade.rowRacha"),
-      detail: why,
-      value: last.rachaAfter,
-      text: `${last.streakBefore} → ${last.streakAfter}`,
-    });
     return ls;
   }, [last, p, level, t]);
 
@@ -349,14 +333,11 @@ function ArcadeRoundScore({ last, onNext }: { last: RoundOutcome; onNext: () => 
           </span>
         </span>
         <b className="babel-score__points">
-          {l.text ??
-            (l.kind === "mult" ? (
-              fmtRacha(l.value)
-            ) : pending ? (
-              fmtNum(l.value)
-            ) : (
-              <CountUp to={l.value} instant={skipped} signed={l.kind === "line"} />
-            ))}
+          {pending ? (
+            fmtNum(l.value)
+          ) : (
+            <CountUp to={l.value} instant={skipped} signed={l.kind === "line"} />
+          )}
         </b>
       </li>
     );
@@ -440,13 +421,25 @@ export function ArcadeIntro({ onStart, waiting = false }: { onStart: () => void;
   ];
   const cards = (["good", "bad"] as const).flatMap((kind) =>
     rules[kind].map((id) => ({
-      key: id,
+      key: id as string,
       tone: kind,
       tile: kind === "good" ? "▲" : "▼",
       name: t(`arcade.rules.${id}.name`),
       desc: t(`arcade.rules.${id}.desc`),
     })),
   );
+  // Era 1 has no rules: what it brings instead (hints to spare, and the
+  // golden word every level has)
+  if (cards.length === 0)
+    cards.push(
+      ...(["hints", "golden"] as const).map((key) => ({
+        key,
+        tone: "good" as const,
+        tile: "▲",
+        name: t(`arcade.welcome.${key}Name`),
+        desc: t(`arcade.welcome.${key}Desc`),
+      })),
+    );
   // (desktop: in a box of their own, beside the welcome)
   const isMobile = useMobileLayout();
   const sections = (
@@ -580,7 +573,7 @@ const ERA_ROWS: { key: string; label: string; of: (s: RoundScore) => number }[] 
   { key: "speed", label: "arcade.rowSpeed", of: (s) => s.speed },
   { key: "quality", label: "arcade.rowQuality", of: (s) => s.quality },
   { key: "threshold", label: "arcade.rowThreshold", of: (s) => s.threshold },
-  { key: "racha", label: "arcade.rowRacha", of: (s) => s.total - s.subtotal },
+  { key: "perfect", label: "arcade.rowPerfect", of: (s) => s.perfect ?? 0 },
 ];
 
 /** A table: a column per level of the era (a repeated one too) and the
@@ -662,13 +655,7 @@ function ArcadeEraBreakdown({ end }: { end: EraEnd }) {
               <th scope="row">{t(r.label)}</th>
               {rounds.map((x, i) => (
                 <td key={i} className={x.passed ? "" : "is-failed"}>
-                  {r.key === "racha" && r.of(x.score) !== 0 ? (
-                    <>
-                      <small>{fmtRacha(x.score.racha)}</small> {signed(r.of(x.score))}
-                    </>
-                  ) : (
-                    signed(r.of(x.score))
-                  )}
+                  {signed(r.of(x.score))}
                 </td>
               ))}
               <td className="is-era">{signed(sum(r.of))}</td>
@@ -843,13 +830,12 @@ function ArcadeLifeUsed({
   const lives = useArcadeStore((s) => s.run.lives);
   const waiting = useContext(WaitingContext);
   const missed = lastLevelWords.filter((w) => !w.guessed);
-  // RED: no life spent, the streak stays
+  // RED: no life spent
   const net = last.netUsed;
   // What it costs (▼) or spares (▲), a line each
   const costs: { good: boolean; text: string }[] = net
     ? [
         { good: true, text: t("arcade.netCostLife") },
-        { good: true, text: t("arcade.netCostRacha") },
         { good: false, text: t("arcade.lifeCostPoints") },
       ]
     : [
@@ -857,7 +843,6 @@ function ArcadeLifeUsed({
           good: false,
           text: lives === 0 ? t("arcade.lifeCostNone") : t("arcade.lifeCostSome", { count: lives }),
         },
-        { good: false, text: t("arcade.lifeCostRacha") },
         { good: false, text: t("arcade.lifeCostPoints") },
       ];
   const action = waiting ? (

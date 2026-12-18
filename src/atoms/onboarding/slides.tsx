@@ -206,14 +206,13 @@ export function useSlides(mode: HowtoMode): ReactNode[] {
             <small>{ill("badDesc")}</small>
           </div>
         </Col>,
+        // The golden word: its ×3 for points, goal and bar
         <Col gap={18}>
-          <Row gap={14}>
-            <Clock secs={31} pct={52} />
-            <Pill color={P}>{t("arcade.racha", { x: "1,5" })}</Pill>
-          </Row>
+          <Pill color={Y}>{ill("golden")}</Pill>
           <Row gap={8}>
-            <Pill color={P}>{ill("fast")}</Pill>
-            <Pill>{ill("late")}</Pill>
+            <Pill color={P}>{ill("goldenPoints")}</Pill>
+            <Pill>{ill("goldenGoal")}</Pill>
+            <Pill>{ill("goldenBar")}</Pill>
           </Row>
         </Col>,
         // The bar as it is: the field filling with yellow stripes, then the

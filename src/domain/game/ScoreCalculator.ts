@@ -71,11 +71,23 @@ export class ScoreCalculator {
     possibleWords: string[],
     correctWords: string[],
     objectivePct?: number,
+    /** Words worth more (golden words): once found, their points count
+     *  `factor` times towards the goal (the board's total doesn't change;
+     *  the % found never goes over 100) */
+    bonus?: { words: readonly string[]; factor: number },
   ) {
     const levelPoints = this.calculateLevelPoints(possibleWords);
-    const currentPoints = this.calculateCorrectWordsPoints(correctWords);
+    const bonusPoints = bonus
+      ? bonus.words
+          .filter((w) => correctWords.includes(w))
+          .reduce((sum, w) => sum + this.calculateWordPoints(w) * (bonus.factor - 1), 0)
+      : 0;
+    const currentPoints = this.calculateCorrectWordsPoints(correctWords) + bonusPoints;
     const goalPoints = this.calculateGoalPoints(levelPoints, objectivePct);
-    const completionPercentage = this.calculateCompletionPercentage(currentPoints, levelPoints);
+    const completionPercentage = Math.min(
+      100,
+      this.calculateCompletionPercentage(currentPoints, levelPoints),
+    );
 
     return {
       levelPoints,

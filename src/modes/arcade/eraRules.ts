@@ -1,14 +1,14 @@
 /**
  * INFINITO arcade: every era brings rules for the player and against (the
- * warm-up, era 1, only one for). They last their era and touch what the
- * challenges don't: the clock, the LEXIO bar, the combo, the hint letters,
- * the streak and the goal. Alone and in rooms, the same.
+ * warm-up, era 1, none). They last their era and touch what the challenges
+ * don't: the clock, the LEXIO bar, the combo, the hint letters and the
+ * goal. Alone and in rooms, the same.
  *
- * Eras 1–10 bring the same rules every game (FIXED_ERA_RULES), more of them
- * as they go; CRISTAL first comes in era 10. From era 11 they are drawn
- * every era (two for; three against, four from era 12; no seconds won from
- * era 10): never what the era before had, never two that cancel each other
- * out. The draw comes from a seed (the game's, or the room's code), so
+ * Eras 1–10 bring the same rules every game (FIXED_ERA_RULES): one for and
+ * one against until era 5, two and two from era 6. From era 11 they are
+ * drawn every era (two for, two against, CRISTAL always among them but in
+ * the eras ending in 3 or 7; no seconds won from era 10): never what the
+ * era before had, never two that cancel each other out. The draw comes from a seed (the game's, or the room's code), so
  * every screen of a room gets the same rules without sending them.
  */
 import { SECONDS_PER_ROUND, THRESHOLD_EXTRA, isInfiniteEra } from "./eras";
@@ -26,14 +26,12 @@ export type EraRuleId =
   | "longLexio"
   | "perfectBonus"
   | "spyglass"
-  | "longWords"
+  | "goldenWords"
   | "spareTime"
-  | "tailwind"
+  | "safeClock"
   // Against
   | "noHints"
   | "heavyBar"
-  | "frozenRacha"
-  | "greedyClock"
   | "glass"
   | "shortCombo"
   | "nervousShuffle"
@@ -62,8 +60,8 @@ export interface EraEffects {
   xDouble: boolean;
   /** The longest word shows its first and last letter */
   spyglass: boolean;
-  /** Seconds each word of LONG_WORD_LEN letters or more gives */
-  longWordSeconds: number;
+  /** Golden words on every board (×3; PALABRAS DORADAS: 3) */
+  goldenWords: number;
   /** Seconds each word that isn't on the board takes */
   wrongWordSeconds: number;
   /** Seconds the era's levels have on top (not carried on) */
@@ -72,19 +70,22 @@ export interface EraEffects {
   goalDelta: number;
   /** What the threshold asks on top */
   thresholdExtra: number;
-  /** The streak doesn't grow */
-  rachaFrozen: boolean;
-  /** The streak grows × this */
-  rachaStepFactor: number;
+  /** From era 5: the hints by time show how missing words start (their
+   *  first letter not shown yet), not a letter anywhere */
+  startHintsOnly: boolean;
+  /** RELOJ A SALVO: a level at this % of the board or more costs no
+   *  seconds (0: none) */
+  safeClockPct: number;
   /** The era's first failed level is played again, no life spent (the
    *  RED rule, gone: always false now) */
   safetyNet: boolean;
-  /** Seconds a level costs (a perfect one, half rounded down: see eras.levelCost) */
+  /** Seconds a level costs (perfect ones too: see eras.levelCost) */
   roundLoss: number;
-  /** RELOJ VORAZ: seconds more when the board's longest word isn't found */
+  /** RELOJ VORAZ (part of the clock from era 3, no longer a rule): seconds
+   *  more when none of the board's longest words is found */
   longWordLoss: number;
-  /** Rounds at this % of the board or more cost as perfect ones (0: only
-   *  the perfect ones) */
+  /** PERFECTO PREMIADO: rounds at this % of the board or more get the
+   *  perfect prize (0: only the perfect ones) */
   spareFromPct: number;
   /** Letters shuffle this often (null: as always) */
   shuffleMs: number | null;
@@ -94,7 +95,9 @@ export interface EraEffects {
   lateReveal: boolean;
   /** The time left gives no points */
   noSpeed: boolean;
-  /** From era 10: no seconds won in any way (perfect, era end, LARGUITAS) */
+  /** From era 10: no seconds won for the levels after (era end, RELOJ A
+   *  SALVO); the seconds inside a level (golden words, RELOJ GENEROSO)
+   *  stay */
   noGain: boolean;
 }
 
@@ -109,13 +112,13 @@ export const NO_ERA_EFFECTS: EraEffects = {
   lexioMsFactor: 1,
   xDouble: false,
   spyglass: false,
-  longWordSeconds: 0,
+  goldenWords: 1,
   wrongWordSeconds: 0,
   extraSeconds: 0,
   goalDelta: 0,
   thresholdExtra: THRESHOLD_EXTRA,
-  rachaFrozen: false,
-  rachaStepFactor: 1,
+  startHintsOnly: false,
+  safeClockPct: 0,
   safetyNet: false,
   roundLoss: SECONDS_PER_ROUND,
   longWordLoss: 0,
@@ -130,10 +133,26 @@ export const NO_ERA_EFFECTS: EraEffects = {
 /** The infinite era: a round that isn't perfect takes this (games don't
  *  drag on) */
 export const INFINITE_ROUND_LOSS = 2;
-/** The first eras (those that bring new challenges): hint letters come
- *  sooner and more of them, so the board keeps moving and the bar fills */
+/** Eras 3–4: hint letters come sooner and more of them, so the board
+ *  keeps moving and the bar fills (eras 1–2: PISTAS RÁPIDAS's, as a base) */
 export const EARLY_HINT_MS = 12000;
 export const EARLY_MAX_HINTS = 5;
+/** Eras 1–2: PISTAS RÁPIDAS's hints as the base, not a rule */
+export const QUICK_HINTS = { startHints: 5, autoHintMs: 8000, maxAutoHints: 8 };
+/** From era 5: fewer hints by time, but always some, and they show how
+ *  words start (December 2026: before, the infinite era had 3 a level and
+ *  SIN PISTAS took them all) */
+export const LATE_HINTS_FROM = 5;
+export const LATE_HINT_MS = 20000;
+export const LATE_MAX_HINTS = 3;
+/** POCAS PISTAS (it was SIN PISTAS): slower hints, never none */
+export const FEW_HINT_MS = 30000;
+export const FEW_MAX_HINTS = 2;
+export const FEW_WORDS_PER_HINT = 5;
+/** RELOJ VORAZ, part of the clock from this era (it was a rule) */
+export const GREEDY_CLOCK_FROM = 3;
+/** RELOJ A SALVO: a level at this % or more costs no seconds */
+export const SAFE_CLOCK_PCT = 90;
 
 /** What every level of an era has before its rules */
 /** The LEXIO bar along the game: small in era 1 (its boards are small) and
@@ -147,14 +166,19 @@ export const eraBarFactor = (era: number) =>
   Math.min(BAR_GROWTH_MAX, BAR_ERA_1 + BAR_GROWTH_PER_ERA * (Math.max(1, Math.floor(era)) - 1));
 
 export const baseEraEffects = (era: number): EraEffects => ({
-  ...(isInfiniteEra(era)
-    ? { ...NO_ERA_EFFECTS, roundLoss: INFINITE_ROUND_LOSS }
-    : { ...NO_ERA_EFFECTS, autoHintMs: EARLY_HINT_MS, maxAutoHints: EARLY_MAX_HINTS }),
+  ...NO_ERA_EFFECTS,
+  ...(era <= 2
+    ? QUICK_HINTS
+    : era < LATE_HINTS_FROM
+      ? { autoHintMs: EARLY_HINT_MS, maxAutoHints: EARLY_MAX_HINTS }
+      : { autoHintMs: LATE_HINT_MS, maxAutoHints: LATE_MAX_HINTS, startHintsOnly: true }),
+  ...(isInfiniteEra(era) ? { roundLoss: INFINITE_ROUND_LOSS } : {}),
+  longWordLoss: era >= GREEDY_CLOCK_FROM ? 1 : 0,
   barFactor: eraBarFactor(era),
 });
 
-/** Words this long or more give seconds with LARGUITAS */
-export const LONG_WORD_LEN = 7;
+/** PALABRAS DORADAS: golden words on every board */
+export const MANY_GOLDEN_WORDS = 3;
 
 interface EraRuleDef {
   kind: EraRuleKind;
@@ -163,11 +187,7 @@ interface EraRuleDef {
 
 export const ERA_RULES: Record<EraRuleId, EraRuleDef> = {
   // ── For ──
-  quickHints: {
-    kind: "good",
-   
-    apply: (e) => ({ ...e, startHints: 5, autoHintMs: 8000, maxAutoHints: 8 }),
-  },
+  quickHints: { kind: "good", apply: (e) => ({ ...e, ...QUICK_HINTS }) },
   longCombo: { kind: "good", apply: (e) => ({ ...e, comboWindowMs: e.comboWindowMs + 3000 }) },
   goldTile: { kind: "good", apply: (e) => ({ ...e, xDouble: true }) },
   lowAim: { kind: "good", apply: (e) => ({ ...e, goalDelta: e.goalDelta - 5 }) },
@@ -175,20 +195,27 @@ export const ERA_RULES: Record<EraRuleId, EraRuleDef> = {
   // fills again): every refill, the same size as the first
   secondFill: { kind: "good", apply: (e) => ({ ...e, refillFactor: 1 }) },
   longLexio: { kind: "good", apply: (e) => ({ ...e, lexioMsFactor: 2 }) },
-  // (it gave 3 s for a perfect round: no seconds are won any more; now a
-  // round at 90 % costs as a perfect one)
+  // (it gave 3 s for a perfect round, then made 90 % cost as a perfect
+  // one; now a round at 90 % gets the perfect prize: points and hints)
   perfectBonus: { kind: "good", apply: (e) => ({ ...e, spareFromPct: 90 }) },
   spyglass: { kind: "good", apply: (e) => ({ ...e, spyglass: true }) },
-  longWords: { kind: "good", apply: (e) => ({ ...e, longWordSeconds: 2 }) },
+  // PALABRAS DORADAS (December 2026, where LARGUITAS was: 7+ letters, +2 s)
+  goldenWords: { kind: "good", apply: (e) => ({ ...e, goldenWords: MANY_GOLDEN_WORDS }) },
   spareTime: { kind: "good", apply: (e) => ({ ...e, extraSeconds: e.extraSeconds + 8 }) },
-  tailwind: { kind: "good", apply: (e) => ({ ...e, rachaStepFactor: 2 }) },
+  safeClock: { kind: "good", apply: (e) => ({ ...e, safeClockPct: SAFE_CLOCK_PCT }) },
   // ── Against ──
-  noHints: { kind: "bad", apply: (e) => ({ ...e, maxAutoHints: 0, wordsPerHint: 0 }) },
+  // POCAS PISTAS (id noHints: it was SIN PISTAS, no hints at all)
+  noHints: {
+    kind: "bad",
+    apply: (e) => ({
+      ...e,
+      startHints: 0,
+      autoHintMs: Math.max(e.autoHintMs, FEW_HINT_MS),
+      maxAutoHints: Math.min(e.maxAutoHints, FEW_MAX_HINTS),
+      wordsPerHint: FEW_WORDS_PER_HINT,
+    }),
+  },
   heavyBar: { kind: "bad", apply: (e) => ({ ...e, barFactor: e.barFactor * 1.25 }) },
-  frozenRacha: { kind: "bad", apply: (e) => ({ ...e, rachaFrozen: true }) },
-  // (it took 1 s more every round that wasn't perfect: now only without
-  // the board's longest word)
-  greedyClock: { kind: "bad", apply: (e) => ({ ...e, longWordLoss: 1 }) },
   glass: { kind: "bad", apply: (e) => ({ ...e, wrongWordSeconds: 1 }) },
   shortCombo: { kind: "bad", apply: (e) => ({ ...e, comboWindowMs: e.comboWindowMs - 1000 }) },
   // (1 s more to chain words, so the shuffle doesn't break the combos; the
@@ -206,7 +233,6 @@ export const CONFLICTS: [EraRuleId, EraRuleId][] = [
   ["longCombo", "shortCombo"],
   ["quickHints", "noHints"],
   ["lowAim", "highThreshold"],
-  ["tailwind", "frozenRacha"],
 ];
 
 export interface EraRules {
@@ -216,34 +242,33 @@ export interface EraRules {
 
 const pair = (good: EraRuleId, bad?: EraRuleId): EraRules => ({ good: [good], bad: bad ? [bad] : [] });
 
-/** Eras 1–10, every game (alone and in rooms), as tuned in the eras' editor
- *  (December 2026). Era 10 keeps LARGUITAS's seconds though it gives no
- *  others (see eraEffectsOf) */
+/** Eras 1–10, every game (alone and in rooms). One for and one against
+ *  until era 5, two and two from era 6 (December 2026: fewer at once).
+ *  Era 1 has none: PISTAS RÁPIDAS's hints are its base */
 export const FIXED_ERA_RULES: EraRules[] = [
-  pair("quickHints"),
-  pair("quickHints", "nervousShuffle"),
-  // (era 3: nothing against the LEXIO bar, which grows steadily on its own;
-  // BARRA PESADA from era 8, COMBO CORTO only in drawn eras)
-  { good: ["goldTile", "quickHints"], bad: ["greedyClock", "highThreshold"] },
-  { good: ["spyglass", "longWords"], bad: ["greedyClock", "highThreshold"] },
-  { good: ["lowAim", "tailwind"], bad: ["greedyClock", "noHints"] },
-  { good: ["secondFill", "spyglass", "quickHints"], bad: ["highThreshold", "greedyClock"] },
-  { good: ["longLexio", "perfectBonus", "secondFill"], bad: ["glass", "noHints"] },
-  { good: ["tailwind", "longWords"], bad: ["nervousShuffle", "heavyBar", "greedyClock"] },
-  { good: ["spareTime", "goldTile"], bad: ["stubborn", "highThreshold", "glass"] },
-  { good: ["lowAim", "longWords"], bad: ["glass", "greedyClock", "nervousShuffle"] },
+  { good: [], bad: [] },
+  pair("goldTile", "nervousShuffle"),
+  pair("spyglass", "highThreshold"),
+  pair("safeClock", "heavyBar"),
+  pair("lowAim", "noHints"),
+  { good: ["quickHints", "secondFill"], bad: ["highThreshold", "glass"] },
+  { good: ["longLexio", "perfectBonus"], bad: ["noHints", "nervousShuffle"] },
+  { good: ["longCombo", "goldenWords"], bad: ["heavyBar", "stubborn"] },
+  { good: ["spareTime", "goldTile"], bad: ["highThreshold", "glass"] },
+  { good: ["lowAim", "spareTime"], bad: ["stubborn", "noTip"] },
 ];
 /** The last era with fixed rules; then they are drawn */
 export const LAST_FIXED_ERA = FIXED_ERA_RULES.length;
-/** CRISTAL never comes before this era */
+/** CRISTAL is never drawn before this era (the fixed eras have it in 6
+ *  and 9) */
 export const GLASS_FROM = 10;
 
-/** How many rules a drawn era brings */
-export const rulesCount = (era: number) =>
-  era >= 12 ? { good: 2, bad: 4 } : era >= 8 ? { good: 2, bad: 3 } : { good: 2, bad: 2 };
+/** How many rules a drawn era brings (December 2026: two and two, it
+ *  grew to four against) */
+export const DRAWN_RULES = { good: 2, bad: 2 };
 /** From this era on no seconds are won (and the rules that give them don't come) */
 export const NO_GAIN_FROM = 10;
-const GAIN_RULES: EraRuleId[] = ["perfectBonus", "longWords"];
+const GAIN_RULES: EraRuleId[] = ["safeClock"];
 
 /** Where the infinite era's draws come from */
 export interface RulesKey {
@@ -307,9 +332,9 @@ function drawEra(era: number, key: RulesKey, before: EraRules): EraRules {
     }
     return out;
   };
-  const n = rulesCount(era);
+  const n = DRAWN_RULES;
   const good = take("good", n.good);
-  // Every drawn era: RELOJ VORAZ, and CRISTAL except in eras ending in 3 or 7
+  // Every drawn era: CRISTAL, except in eras ending in 3 or 7
   const forced = forcedBad(era);
   picked.push(...forced);
   const bad = [...forced, ...take("bad", n.bad - forced.length)];
@@ -317,8 +342,7 @@ function drawEra(era: number, key: RulesKey, before: EraRules): EraRules {
 }
 
 /** The rules against every drawn era has (they count in its number) */
-export const forcedBad = (era: number): EraRuleId[] =>
-  noGlassEra(era) ? ["greedyClock"] : ["greedyClock", "glass"];
+export const forcedBad = (era: number): EraRuleId[] => (noGlassEra(era) ? [] : ["glass"]);
 /** Drawn eras ending in 3 or 7: no CRISTAL */
 const noGlassEra = (era: number) => era % 10 === 3 || era % 10 === 7;
 
@@ -346,9 +370,7 @@ export function eraRulesFor(era: number, key: RulesKey): EraRules {
 export const eraEffects = (rules: EraRules, base: EraEffects = NO_ERA_EFFECTS): EraEffects =>
   [...rules.good, ...rules.bad].reduce((e, id) => ERA_RULES[id].apply(e), base);
 
-/** An era's rules folded with its base (from era 10, no seconds back at
- *  the era's end nor from its rounds; a rule that gives them, chosen for a
- *  fixed era, still does: era 10's LARGUITAS) */
+/** An era's rules folded with its base (from era 10, no seconds won) */
 export const eraEffectsOf = (era: number, rules: EraRules): EraEffects => {
   const base = baseEraEffects(era);
   return eraEffects(rules, era >= NO_GAIN_FROM ? { ...base, noGain: true } : base);

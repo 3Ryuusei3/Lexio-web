@@ -6,6 +6,7 @@
  * Every card is data; its effect is folded into BabelEffects, which the
  * floor setup, the game screen and the scoring read.
  */
+import { GOLDEN_COINS, GOLDEN_SECONDS } from "../golden";
 import type { MechanicKey } from "../types";
 
 /** strategy (ESTRATEGIA): neither help nor punishment, a different floor
@@ -198,12 +199,15 @@ export interface BabelEffects {
   anagramMultiplier: number;
   /** …and these seconds (mejorada) */
   anagramSeconds: number;
-  /** Diana: words that shine on each floor… */
+  /** Golden words on each floor (one; Diana three, mejorada five): ×3
+   *  points… */
   targetWords: number;
   /** …each one found gives these seconds… */
   targetSeconds: number;
   /** …and these coins */
   targetCoins: number;
+  /** Diana: the golden words show their first letter */
+  targetReveal: boolean;
   /** Marea: goal % less for each floor passed with this many seconds
    *  left or more (not in a row: they add up for the whole run)… */
   tideSeconds: number;
@@ -433,9 +437,10 @@ export const BASE_EFFECTS: BabelEffects = {
   hunterPoints: 0,
   anagramMultiplier: 1,
   anagramSeconds: 0,
-  targetWords: 0,
-  targetSeconds: 0,
-  targetCoins: 0,
+  targetWords: 1,
+  targetSeconds: GOLDEN_SECONDS,
+  targetCoins: GOLDEN_COINS,
+  targetReveal: false,
   tideSeconds: 0,
   tidePct: 0,
   forceMechanicsOdd: [],
@@ -686,8 +691,9 @@ export const MERGED_SOURCES = {
   wordSeconds: ["magnet", "hourglass"],
   /** Anagramista, now Rima / Dominó */
   anagram: ["anagram", "rhyme"],
-  /** Cazador, now Diana */
-  hunter: ["hunter", "target"],
+  /** Cazador (Diana mejorada had it until the golden words, December
+   *  2026: now only old runs that still have it) */
+  hunter: ["hunter"],
   /** Arranque, now Estreno */
   kickoff: ["kickoff", "opening"],
   /** Fénix, now inside Segunda vida mejorada */
@@ -1366,20 +1372,16 @@ export const CARDS: CardDefinition[] = [
     rarity: "common",
     upgradable: true,
     scalable: true,
-    // Diana: a word of each floor shines, +8 s and 2 coins (mejorada: two)
+    // Diana (December 2026, with the golden words: every floor has one):
+    // three golden words (mejorada: five) that show their first letter,
+    // +3 s and 2 coins each (before: one word ×2, +8 s, 2 coins; mejorada,
+    // Cazador too)
     apply: (e, up, k) => ({
       ...e,
-      targetWords: Math.max(e.targetWords, 1),
-      targetSeconds: e.targetSeconds + 8 * k,
-      targetCoins: e.targetCoins + 2 * k,
-      // Mejorada (December 2026: Cazador inside it): the longest word too
-      ...(up
-        ? {
-            hunterSeconds: e.hunterSeconds + 8 * k,
-            hunterCoins: e.hunterCoins + 2 * k,
-            hunterPoints: e.hunterPoints + 50 * k,
-          }
-        : {}),
+      targetWords: Math.max(e.targetWords, up ? 5 : 3),
+      targetSeconds: Math.max(e.targetSeconds, 3 * k),
+      targetCoins: Math.max(e.targetCoins, 2 * k),
+      targetReveal: true,
     }),
   },
   {

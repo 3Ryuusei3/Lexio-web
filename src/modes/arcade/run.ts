@@ -1,6 +1,6 @@
 /**
- * INFINITO arcade: what a round does to the run (points, streak, lives,
- * era end and the seconds of the next round). Pure, so it can be tested;
+ * INFINITO arcade: what a round does to the run (points, lives, era end,
+ * the seconds of the next round and the perfect prize's hints). Pure, so it can be tested;
  * the game keeps it in useArcadeStore.
  */
 import {
@@ -13,14 +13,7 @@ import {
   payClock,
 } from "./eras";
 import type { MechanicKey } from "../types";
-import {
-  eraPoints,
-  nextStreak,
-  rachaMultiplier,
-  roundScore,
-  type RoundScore,
-  type StreakWhy,
-} from "./scoring";
+import { eraPoints, roundScore, type RoundScore } from "./scoring";
 import { NO_ERA_EFFECTS, type EraEffects } from "./eraRules";
 
 /** One round of the era (the era's end breaks them down) */
@@ -29,11 +22,8 @@ export interface EraRound {
   passed: boolean;
   isPerfect: boolean;
   completionPct: number;
-  /** Where its points came from (with the streak applied) */
+  /** Where its points came from */
   score: RoundScore;
-  rachaAfter: number;
-  /** Levels in a row on time, after it */
-  streakAfter: number;
   /** Failed, but the era's RED let it be played again */
   net?: boolean;
 }
@@ -58,8 +48,8 @@ export interface RunTotals {
   quality: number;
   thresholds: number;
   eras: number;
-  /** What the streak added on top */
-  racha: number;
+  /** The perfect prizes */
+  perfect?: number;
   words: number;
 }
 
@@ -71,7 +61,7 @@ const NO_TOTALS: RunTotals = {
   quality: 0,
   thresholds: 0,
   eras: 0,
-  racha: 0,
+  perfect: 0,
   words: 0,
 };
 
@@ -80,7 +70,7 @@ export interface EraSum {
   era: number;
   /** Levels played (a repeated one counts twice) */
   levels: number;
-  /** What its levels gave (the streak in) */
+  /** What its levels gave */
   rounds: number;
   /** Its prize (PUNTOS DE ERA) */
   points: number;
@@ -91,16 +81,12 @@ export interface ArcadeRun {
   /** The eras finished so far, in order */
   eras: EraSum[];
   totals: RunTotals;
-  /** Levels in a row on time (see ./scoring) */
-  streak: number;
-  /** Its multiplier (rachaMultiplier(streak)) */
-  racha: number;
   lives: number;
   era: EraStats;
-  /** Best streak of the game (details of the saved score) */
-  bestRacha: number;
-  bestStreak: number;
   livesUsed: number;
+  /** The last level got the perfect prize: the next one begins with some
+   *  word starts (as many as its board says: perfectHintsFor) */
+  perfectNext?: boolean;
   /** The order this game meets the challenges in */
   order: MechanicKey[];
   /** The infinite era's rules are drawn from it (see ./eraRules) */
@@ -114,6 +100,8 @@ export interface RoundResultInput {
   letterPoints: number;
   lexioExtra: number;
   goldExtra?: number;
+  /** Of the letters' points, what the golden word's ×2 added */
+  goldenExtra?: number;
   mechanics: number;
   secondsLeft: number;
   completionPct: number;
@@ -121,10 +109,6 @@ export interface RoundResultInput {
   isPerfect: boolean;
   /** Seconds the round started with */
   gameTime: number;
-  /** The goal was reached with half the time left or more (the streak) */
-  onTime?: boolean;
-  /** The threshold's long word was found (the streak +1) */
-  longWord?: boolean;
   /** The board's longest word (one of them) was found (RELOJ VORAZ) */
   longestFound?: boolean;
   /** The round's goal in points (the screens show what was missing) */
@@ -152,19 +136,15 @@ export interface RoundOutcome {
   passed: boolean;
   /** Failed with a life (or the era's RED): the same level again */
   repeat: boolean;
-  /** The era's RED saved it (no life spent, the streak stays) */
+  /** The era's RED saved it (no life spent) */
   netUsed: boolean;
   gameOver: boolean;
   completionPct: number;
   points: RoundScore;
-  /** Racha before (applied to this round) and after */
-  rachaBefore: number;
-  rachaAfter: number;
-  /** Levels in a row on time, before and after, and why it moved */
-  streakBefore: number;
-  streakAfter: number;
-  streakWhy: StreakWhy;
-  longWord: boolean;
+  /** It got the perfect prize (all found, or PERFECTO PREMIADO's 90 %) */
+  perfectPrize: boolean;
+  /** RELOJ A SALVO kept the level's seconds */
+  clockSaved: boolean;
   eraEnd: EraEnd | null;
   /** What the round itself cost (negative) */
   roundSeconds: number;
@@ -197,19 +177,15 @@ export const newRun = (rand: () => number = Math.random): ArcadeRun => ({
   score: 0,
   eras: [],
   totals: { ...NO_TOTALS },
-  streak: 0,
-  racha: 1,
   lives: 0,
   era: { ...NEW_ERA },
-  bestRacha: 1,
-  bestStreak: 0,
   livesUsed: 0,
   order: newChallengeOrder(rand),
   ruleSeed: Math.floor(rand() * 2147483647),
 });
 
 /** A round that gives nothing (a level that will be played again) */
-const zeroScore = (racha: number): RoundScore => ({
+const zeroScore = (): RoundScore => ({
   letters: 0,
   lexio: 0,
   gold: 0,
@@ -219,8 +195,7 @@ const zeroScore = (racha: number): RoundScore => ({
   quality: 0,
   challenge: 0,
   threshold: 0,
-  subtotal: 0,
-  racha,
+  perfect: 0,
   total: 0,
 });
 
@@ -242,10 +217,12 @@ export function settleRound(
   const netSaves = !r.passed && fx.safetyNet && !run.era.netUsed;
   const failedWithLife = !r.passed && !netSaves && run.lives > 0;
   const gameOver = !r.passed && !netSaves && !failedWithLife;
+  // The perfect prize: all found, or PERFECTO PREMIADO's 90 %
+  const perfectPrize =
+    r.passed && (r.isPerfect || (fx.spareFromPct > 0 && r.completionPct >= fx.spareFromPct));
   // A level played again (a life spent or the RED) scores nothing: only
   // the try that passes it counts
-  const scored = roundScore(
-    {
+  const scored = roundScore({
       level: r.level,
       letterPoints: r.letterPoints,
       lexioExtra: r.lexioExtra,
@@ -258,20 +235,19 @@ export function settleRound(
       challengePoints: 0,
       threshold,
       passed: r.passed,
-    },
-    run.racha,
-  );
-  const points: RoundScore =
-    failedWithLife || netSaves ? zeroScore(run.racha) : scored;
-  // The clock: what the level costs (a perfect one, half rounded down:
-  // nothing; PERFECTO PREMIADO: also at 90 % or more), RELOJ VORAZ's
-  // second without the longest word and the era's end
-  const perfectClock =
-    r.isPerfect || (r.passed && fx.spareFromPct > 0 && r.completionPct >= fx.spareFromPct);
-  const roundCost = gameOver
-    ? 0
-    : levelCost(perfectClock, fx.roundLoss) + (r.longestFound || r.isPerfect ? 0 : fx.longWordLoss);
-  const eraCost = r.passed && threshold ? ERA_END_SECONDS : 0;
+      goldenExtra: r.goldenExtra,
+      perfectPrize,
+  });
+  const points: RoundScore = failedWithLife || netSaves ? zeroScore() : scored;
+  // The clock: what the level costs (perfect ones too: December 2026),
+  // RELOJ VORAZ's second without the longest word (from era 3) and the
+  // era's end. RELOJ A SALVO: at 90 % or more, nothing
+  const clockSaved = r.passed && fx.safeClockPct > 0 && r.completionPct >= fx.safeClockPct;
+  const roundCost =
+    gameOver || clockSaved
+      ? 0
+      : levelCost(fx.roundLoss) + (r.longestFound || r.isPerfect ? 0 : fx.longWordLoss);
+  const eraCost = r.passed && threshold && !clockSaved ? ERA_END_SECONDS : 0;
   const paid = payClock(r.gameTime, roundCost + eraCost);
   const era: EraStats = {
     roundsAt90: run.era.roundsAt90 + (r.passed && r.completionPct >= 90 ? 1 : 0),
@@ -281,22 +257,6 @@ export function settleRound(
     rounds: run.era.rounds,
   };
   let lives = failedWithLife ? run.lives - 1 : run.lives;
-  // The streak: on time +1, perfect +2, the long word +1, late −1; a life
-  // spent back to 0; the RED and RACHA CONGELADA keep it
-  const longWord = r.passed && threshold && !!r.longWord;
-  const next = nextStreak(
-    run.streak,
-    {
-      passed: r.passed,
-      onTime: !!r.onTime,
-      isPerfect: r.isPerfect,
-      lifeUsed: failedWithLife,
-      longWord,
-    },
-    fx,
-  );
-  const streak = next.streak;
-  const racha = rachaMultiplier(streak);
   era.rounds = [
     ...run.era.rounds,
     {
@@ -305,8 +265,6 @@ export function settleRound(
       isPerfect: r.isPerfect,
       completionPct: r.completionPct,
       score: points,
-      rachaAfter: racha,
-      streakAfter: streak,
       ...(netSaves ? { net: true } : {}),
     },
   ];
@@ -340,7 +298,7 @@ export function settleRound(
     quality: tt.quality + points.quality,
     thresholds: tt.thresholds + points.threshold,
     eras: tt.eras + (eraEnd?.points ?? 0),
-    racha: tt.racha + points.total - points.subtotal,
+    perfect: (tt.perfect ?? 0) + (points.perfect ?? 0),
     words: tt.words + (r.wordsFound ?? 0),
   };
   return {
@@ -358,16 +316,14 @@ export function settleRound(
           ]
         : run.eras,
       totals,
-      streak,
-      racha,
       lives,
       era: nextEra,
-      bestRacha: Math.max(run.bestRacha, racha),
-      bestStreak: Math.max(run.bestStreak, streak),
       livesUsed: run.livesUsed + (failedWithLife ? 1 : 0),
       order: run.order,
       ruleSeed: run.ruleSeed,
       hyperUsed: run.hyperUsed,
+      // (how many word starts: the next level's board says, perfectHintsFor)
+      perfectNext: perfectPrize,
     },
     outcome: {
       level: r.level,
@@ -377,12 +333,8 @@ export function settleRound(
       gameOver,
       completionPct: r.completionPct,
       points,
-      rachaBefore: run.racha,
-      rachaAfter: racha,
-      streakBefore: run.streak,
-      streakAfter: streak,
-      streakWhy: next.why,
-      longWord,
+      perfectPrize,
+      clockSaved,
       eraEnd,
       roundSeconds: 0 - roundCost,
       seconds: paid,

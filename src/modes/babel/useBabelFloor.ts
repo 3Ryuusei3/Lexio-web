@@ -3,6 +3,7 @@
  * the boss's life), time won or lost by words, the boss's rules, and when
  * the floor ends. GameScreen uses it only in BABEL.
  */
+import { GOLDEN_FACTOR, goldenWordsOf } from "../golden";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { tryClimb } from "./climbConfirm";
 import { useTranslation } from "react-i18next";
@@ -437,16 +438,14 @@ export default function useBabelFloor({
     run.patch({ goldenWord: words[Math.floor(Math.random() * words.length)].word });
   }, [active, observer, words]);
 
-  // Diana: this floor's shining words (the host draws them)
+  // The floor's golden words (one; Diana three, mejorada five; the host
+  // draws them, every screen of a room sees the same)
   useEffect(() => {
     if (!active || observer || words.length === 0 || !effects.targetWords) return;
     const run = useBabelStore.getState();
     if (run.targetWords !== null || run.bonusFloor) return;
-    const pool = words
-      .filter((w) => !w.guessed)
-      .map((w) => ({ w: w.word, k: Math.random() }))
-      .sort((a, b) => a.k - b.k);
-    run.patch({ targetWords: pool.slice(0, effects.targetWords).map(({ w }) => w) });
+    const open = words.filter((w) => !w.guessed).map((w) => w.word);
+    run.patch({ targetWords: goldenWordsOf(open, effects.targetWords, String(Math.random())) });
   }, [active, observer, words, effects.targetWords]);
 
   // Empujón (event): two words of the floor start with their first two
@@ -932,6 +931,8 @@ export default function useBabelFloor({
     const lexioTiersNow: Record<string, number> = {};
     // (a joined card names the effect of the card it took in, unless an
     // old run still has that one: sourceCard)
+    // (golden words: Diana's sign on their chips when she brings them)
+    const goldenSource = effects.targetReveal ? "target" : "golden";
     for (const w of fresh) {
       if (cold) coldFound.push(w.word);
       // What this word gives, card by card (each chip shows the main one)
@@ -1023,10 +1024,10 @@ export default function useBabelFloor({
         sec(sourceCard(run.cards, "hunter"), effects.hunterSeconds);
         coin(sourceCard(run.cards, "hunter"), effects.hunterCoins);
       }
-      // Diana: a shining word
+      // A golden word (Diana's: more)
       if (run.targetWords?.includes(w.word)) {
-        sec("target", effects.targetSeconds);
-        coin("target", effects.targetCoins);
+        sec(goldenSource, effects.targetSeconds);
+        coin(goldenSource, effects.targetCoins);
       }
       // Orgullo mejorado: a coin for each word after the goal
       if (
@@ -1115,8 +1116,8 @@ export default function useBabelFloor({
       ) {
         times("adrenaline", effects.adrenalineMultiplier);
       }
-      // Diana: a shining word also counts double
-      if (!cold && run.targetWords?.includes(w.word)) times("target", 2);
+      // A golden word counts ×3
+      if (!cold && run.targetWords?.includes(w.word)) times(goldenSource, GOLDEN_FACTOR);
       if (effects.comboCap) {
         const combo = Math.min(comboRef.current * effects.comboStep, effects.comboCap);
         comboRef.current += 1;
@@ -1175,9 +1176,11 @@ export default function useBabelFloor({
       }
       // LEXIO: the step's multiplier on the word's points (in the run's
       // points, not the goal, as in INFINITO; nothing where Techo or Austero
-      // take the word's points)
+      // take the word's points). A golden word's ×3 multiplies with it, as
+      // in INFINITO: ×3 in ×2 is ×6 (it added up to ×4)
       if (!cold && lexioStep > 0 && !(afterGoal && effects.ceilingCoinEvery) && !(effects.austereWords && nth >= effects.austereWords)) {
-        const extraLexio = Math.round((lexioMult - 1) * wordPts);
+        const golden = !!run.targetWords?.includes(w.word);
+        const extraLexio = Math.round((lexioMult - 1) * wordPts * (golden ? GOLDEN_FACTOR : 1));
         if (extraLexio) {
           lexioPoints += extraLexio;
           fx.push({ kind: "points", amount: extraLexio, word: w.word, card: "lexio" });
