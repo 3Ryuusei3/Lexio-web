@@ -1,4 +1,4 @@
-import ScoreCalculator from './ScoreCalculator';
+import ScoreCalculator, { type WordBonus } from './ScoreCalculator';
 import LevelManager from './LevelManager';
 import Word from '../../types/Word';
 
@@ -95,7 +95,7 @@ export class GameEngine {
     possibleWords: string[],
     correctWords: string[],
     objectivePct?: number,
-    bonus?: { words: readonly string[]; factor: number },
+    bonus?: WordBonus | readonly WordBonus[],
   ) {
     return this.scoreCalculator.calculateLevelStats(
       possibleWords,

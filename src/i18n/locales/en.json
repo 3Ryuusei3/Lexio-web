@@ -1069,8 +1069,8 @@
       },
       "target": {
         "name": "BULLSEYE",
-        "desc": "3 GOLDEN WORDS A FLOOR, NOT 1, AND THEY SHOW THEIR FIRST LETTER: ×3 POINTS, +3 S AND 2 COINS EACH",
-        "descUp": "5 GOLDEN WORDS A FLOOR, AND THEY SHOW THEIR FIRST LETTER: ×3 POINTS, +3 S AND 2 COINS EACH"
+        "desc": "3 GOLDEN WORDS A FLOOR, NOT 1, AND THEY SHOW THEIR FIRST LETTER: PRIZE POINTS, +3 S, 2 COINS AND 1 GOLDEN HINT EACH",
+        "descUp": "5 GOLDEN WORDS A FLOOR, AND THEY SHOW THEIR FIRST LETTER: PRIZE POINTS, +3 S, 2 COINS AND 1 GOLDEN HINT EACH"
       },
       "tide": {
         "name": "TIDE",
@@ -2193,9 +2193,7 @@
       "rules": "WHAT ERA {{era}} BRINGS",
       "level": "YOUR FIRST LEVEL",
       "hintsName": "HINTS TO SPARE",
-      "hintsDesc": "5 HINT LETTERS AND ANOTHER EVERY 8 S, TO WARM UP",
-      "goldenName": "GOLDEN WORD",
-      "goldenDesc": "ON EVERY LEVEL: IT COUNTS ×3 AND GIVES 2 S"
+      "hintsDesc": "5 HINT LETTERS AND ANOTHER EVERY 8 S, TO WARM UP"
     },
     "lexioSign": "LEXIO MODE!",
     "superSign": "SUPER LEXIO!",
@@ -2205,7 +2203,7 @@
     "lexioGain": "+0.5 S",
     "superGain": "+1 S",
     "rowGolden": "GOLDEN WORDS",
-    "rowGoldenDetail": "THEIR POINTS ×3",
+    "rowGoldenDetail": "ITS PRIZE AND ITS HINTS' WORDS' PRIZES",
     "rowPerfect": "PERFECT",
     "rowPerfectDetail": "+{{pct}} % OF THE LETTERS",
     "rulesNone": "NO RULES",
@@ -3453,7 +3451,7 @@
       },
       "s5": {
         "h": "THE GOLDEN WORD",
-        "p": "EVERY LEVEL HAS A GOLDEN WORD. FIND IT AND IT COUNTS ×3: IN POINTS, TOWARDS THE GOAL AND IN THE LEXIO BAR. AND IT GIVES YOU 2 SECONDS."
+        "p": "EVERY LEVEL HAS A GOLDEN WORD. FIND IT AND IT GIVES YOU PRIZE POINTS (THE ONES ON ITS TAG, TOWARDS THE GOAL TOO), 2 SECONDS, CHARGES THE LEXIO BAR ×3 AND GIVES 2 GOLDEN HINTS: TWO WORDS SHOW HOW THEY START AND BRING A PRIZE TOO."
       },
       "s6": {
         "h": "THE LEXIO BAR",
@@ -3478,10 +3476,10 @@
         "life": "EXTRA LIFE",
         "hint": "HINT LETTER",
         "typeHere": "TYPE THE WORD",
-        "golden": "GOLDEN WORD ×3",
-        "goldenPoints": "POINTS",
-        "goldenGoal": "GOAL",
-        "goldenBar": "BAR"
+        "golden": "GOLDEN WORD",
+        "goldenPoints": "+ PRIZE",
+        "goldenGoal": "+2 S",
+        "goldenBar": "2 HINTS"
       }
     },
     "infinite": {
@@ -3540,7 +3538,7 @@
       },
       "s5": {
         "h": "COINS AND SHOP",
-        "p": "YOU EARN COINS AS YOU CLIMB (EVERY FLOOR HAS A GOLDEN WORD: ×3 POINTS, +2 S AND 1 COIN). SPEND THEM AT THE SHOP: CARDS, ITEMS OR AN EXTRA LIFE IN CASE YOU FAIL A FLOOR."
+        "p": "YOU EARN COINS AS YOU CLIMB (EVERY FLOOR HAS A GOLDEN WORD: PRIZE POINTS, +2 S, 1 COIN AND 2 GOLDEN HINTS, WITH A PRIZE TOO). SPEND THEM AT THE SHOP: CARDS, ITEMS OR AN EXTRA LIFE IN CASE YOU FAIL A FLOOR."
       },
       "s6": {
         "h": "THE FINAL BOSS",

@@ -1054,8 +1054,8 @@
       },
       "target": {
         "name": "DIANA",
-        "desc": "3 PALABRAS DORADAS POR PISO, NO 1, Y ENSEÑAN SU PRIMERA LETRA: ×3 DE PUNTOS, +3 S Y 2 MONEDAS CADA UNA",
-        "descUp": "5 PALABRAS DORADAS POR PISO, Y ENSEÑAN SU PRIMERA LETRA: ×3 DE PUNTOS, +3 S Y 2 MONEDAS CADA UNA"
+        "desc": "3 PALABRAS DORADAS POR PISO, NO 1, Y ENSEÑAN SU PRIMERA LETRA: PUNTOS DE PREMIO, +3 S, 2 MONEDAS Y 1 PISTA DORADA CADA UNA",
+        "descUp": "5 PALABRAS DORADAS POR PISO, Y ENSEÑAN SU PRIMERA LETRA: PUNTOS DE PREMIO, +3 S, 2 MONEDAS Y 1 PISTA DORADA CADA UNA"
       },
       "tide": {
         "name": "MAREA",
@@ -2178,9 +2178,7 @@
       "rules": "LO QUE TRAE LA ERA {{era}}",
       "level": "TU PRIMER NIVEL",
       "hintsName": "PISTAS DE SOBRA",
-      "hintsDesc": "5 LETRAS DE PISTA Y OTRA CADA 8 S, PARA CALENTAR",
-      "goldenName": "PALABRA DORADA",
-      "goldenDesc": "EN CADA NIVEL: VALE ×3 Y DA 2 S"
+      "hintsDesc": "5 LETRAS DE PISTA Y OTRA CADA 8 S, PARA CALENTAR"
     },
     "lexioSign": "¡MODO LEXIO!",
     "superSign": "¡SÚPER LEXIO!",
@@ -2190,7 +2188,7 @@
     "lexioGain": "+0,5 S",
     "superGain": "+1 S",
     "rowGolden": "PALABRAS DORADAS",
-    "rowGoldenDetail": "SUS PUNTOS ×3",
+    "rowGoldenDetail": "SU PREMIO Y EL DE LAS PALABRAS DE SUS PISTAS",
     "rowPerfect": "PERFECTO",
     "rowPerfectDetail": "+{{pct}} % DE LAS LETRAS",
     "rulesNone": "SIN REGLAS",
@@ -3438,7 +3436,7 @@
       },
       "s5": {
         "h": "LA PALABRA DORADA",
-        "p": "EN CADA NIVEL HAY UNA PALABRA DORADA. SI LA ENCUENTRAS, VALE ×3: EN PUNTOS, PARA LLEGAR AL OBJETIVO Y EN LA BARRA LEXIO. Y TE DA 2 SEGUNDOS."
+        "p": "EN CADA NIVEL HAY UNA PALABRA DORADA. SI LA ENCUENTRAS, TE DA PUNTOS DE PREMIO (LOS QUE PONE SU ETIQUETA, TAMBIÉN PARA EL OBJETIVO), 2 SEGUNDOS, CARGA ×3 LA BARRA LEXIO Y DA 2 PISTAS DORADAS: DOS PALABRAS ENSEÑAN CÓMO EMPIEZAN Y TAMBIÉN TRAEN PREMIO."
       },
       "s6": {
         "h": "LA BARRA LEXIO",
@@ -3463,10 +3461,10 @@
         "life": "VIDA EXTRA",
         "hint": "LETRA DE PISTA",
         "typeHere": "INTRODUCE LA PALABRA",
-        "golden": "PALABRA DORADA ×3",
-        "goldenPoints": "PUNTOS",
-        "goldenGoal": "OBJETIVO",
-        "goldenBar": "BARRA"
+        "golden": "PALABRA DORADA",
+        "goldenPoints": "+ PREMIO",
+        "goldenGoal": "+2 S",
+        "goldenBar": "2 PISTAS"
       }
     },
     "infinite": {
@@ -3525,7 +3523,7 @@
       },
       "s5": {
         "h": "MONEDAS Y TIENDA",
-        "p": "GANAS MONEDAS AL SUBIR (CADA PISO TIENE UNA PALABRA DORADA: ×3 DE PUNTOS, +2 S Y 1 MONEDA). GÁSTALAS EN LA TIENDA: CARTAS, OBJETOS O UNA VIDA EXTRA POR SI FALLAS UN PISO."
+        "p": "GANAS MONEDAS AL SUBIR (CADA PISO TIENE UNA PALABRA DORADA: PUNTOS DE PREMIO, +2 S, 1 MONEDA Y 2 PISTAS DORADAS, CON PREMIO TAMBIÉN). GÁSTALAS EN LA TIENDA: CARTAS, OBJETOS O UNA VIDA EXTRA POR SI FALLAS UN PISO."
       },
       "s6": {
         "h": "EL JEFE FINAL",

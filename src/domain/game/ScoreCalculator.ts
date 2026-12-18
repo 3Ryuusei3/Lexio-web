@@ -1,6 +1,13 @@
 import { getLanguageConstants } from '../../constant';
 import Word from '../../types/Word';
 
+/** Words that give `extra` points on top of theirs once found (golden
+ *  words, golden hints' words) */
+export interface WordBonus {
+  words: readonly string[];
+  extra: number;
+}
+
 export class ScoreCalculator {
   private language: string;
 
@@ -71,17 +78,17 @@ export class ScoreCalculator {
     possibleWords: string[],
     correctWords: string[],
     objectivePct?: number,
-    /** Words worth more (golden words): once found, their points count
-     *  `factor` times towards the goal (the board's total doesn't change;
+    /** Words worth more (golden words, golden hints'): once found, their
+     *  prize counts towards the goal too (the board's total doesn't change;
      *  the % found never goes over 100) */
-    bonus?: { words: readonly string[]; factor: number },
+    bonus?: WordBonus | readonly WordBonus[],
   ) {
     const levelPoints = this.calculateLevelPoints(possibleWords);
-    const bonusPoints = bonus
-      ? bonus.words
-          .filter((w) => correctWords.includes(w))
-          .reduce((sum, w) => sum + this.calculateWordPoints(w) * (bonus.factor - 1), 0)
-      : 0;
+    const bonuses = !bonus ? [] : "words" in bonus ? [bonus as WordBonus] : (bonus as readonly WordBonus[]);
+    const bonusPoints = bonuses.reduce(
+      (sum, b) => sum + b.extra * b.words.filter((w) => correctWords.includes(w)).length,
+      0,
+    );
     const currentPoints = this.calculateCorrectWordsPoints(correctWords) + bonusPoints;
     const goalPoints = this.calculateGoalPoints(levelPoints, objectivePct);
     const completionPercentage = Math.min(

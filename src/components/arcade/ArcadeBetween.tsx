@@ -428,11 +428,11 @@ export function ArcadeIntro({ onStart, waiting = false }: { onStart: () => void;
       desc: t(`arcade.rules.${id}.desc`),
     })),
   );
-  // Era 1 has no rules: what it brings instead (hints to spare, and the
-  // golden word every level has)
+  // Era 1 has no rules: what it brings instead (hints to spare; the golden
+  // word isn't the era's, every level has it: not told here)
   if (cards.length === 0)
     cards.push(
-      ...(["hints", "golden"] as const).map((key) => ({
+      ...(["hints"] as const).map((key) => ({
         key,
         tone: "good" as const,
         tile: "▲",

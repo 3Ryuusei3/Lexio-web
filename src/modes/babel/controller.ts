@@ -278,6 +278,7 @@ const prepareFloor = (floor: number, fresh = true) => {
     revealedWords: [],
     goldenWord: null,
     targetWords: null,
+    goldHints: [],
     pushedWords: null,
     specialTiles: null,
   });
