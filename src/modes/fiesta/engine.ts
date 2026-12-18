@@ -12,6 +12,7 @@
 import type { FiestaRunState, FiestaStats, FiestaTally } from "../../store/useFiestaStore";
 import type { GameContext, PlayState } from "./games";
 import { GAMES } from "./registry";
+import { boardFound, startHints, stepHints } from "./hints";
 import { buildPlan, gamesFor, speedAt, startsFaster, teamFor, type PlayedCounts } from "./plan";
 import { isComeback, modRules, roundMultiplier, scoreParts, teamBonus, teamLevel } from "./scoring";
 import {
@@ -222,7 +223,10 @@ function startGame(s: S, ctx: EngineCtx): S {
 
 function startPlay(s: S, ctx: EngineCtx): S {
   const def = GAMES[s.game!];
-  const play = def.initState?.(s.round, s.players, ctx.rng) ?? { answers: {} };
+  const init = def.initState?.(s.round, s.players, ctx.rng) ?? { answers: {} };
+  // Board games: the gift letter from the start (see ./hints)
+  const hints = startHints(s.game!, s.round);
+  const play = hints ? { ...init, hints } : init;
   const ms = Math.round(def.playMs(s.round, s.speed) * modRules(s.mod).time);
   return timed(s, "play", s.practice ? Math.min(ms, PRACTICE_MS) : ms, ctx.now, { play });
 }
@@ -240,8 +244,16 @@ export function practice(s: S, ctx: EngineCtx): S | null {
 
 /** A new play state: the clock loses what it cut, and everything in can end
  *  the round early */
-function withPlay(s: S, play: PlayState, ctx: EngineCtx): S {
+function withPlay(s: S, given: PlayState, ctx: EngineCtx): S {
   const def = GAMES[s.game!];
+  // (the hints go on from the last ones: a game's state never drops them;
+  // a word found may give one)
+  let play = given;
+  const kept = play.hints ?? s.play.hints;
+  if (kept) {
+    const ms = ctx.now - (s.deadline - s.phaseMs);
+    play = { ...play, hints: stepHints(s.round, kept, boardFound(play.x), ms) ?? kept };
+  }
   const cut = (play.cutMs ?? 0) - (s.play.cutMs ?? 0);
   const next = { ...s, play, deadline: s.deadline - Math.max(0, cut) };
   if (def.done(s.round, play, s.players)) next.deadline = Math.min(next.deadline, ctx.now + EARLY_END_MS);
@@ -251,10 +263,12 @@ function withPlay(s: S, play: PlayState, ctx: EngineCtx): S {
 /** Games with their own timers (the potato…): what changed this tick */
 function playTick(s: S, ctx: EngineCtx): S | null {
   const def = GAMES[s.game!];
-  if (!def.onTick) return null;
   const ms = ctx.now - (s.deadline - s.phaseMs);
-  const play = def.onTick(s.round, s.play, ms, s.players, ctx.rng);
-  return play ? withPlay(s, play, ctx) : null;
+  const play = def.onTick?.(s.round, s.play, ms, s.players, ctx.rng) ?? null;
+  if (play) return withPlay(s, play, ctx);
+  // Board games: a while without a word gives a letter
+  const hints = s.play.hints && stepHints(s.round, s.play.hints, boardFound(s.play.x), ms);
+  return hints ? { ...s, play: { ...s.play, hints } } : null;
 }
 
 /** A result label that is a word (not a number nor an i18n key) */

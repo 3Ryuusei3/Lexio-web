@@ -401,6 +401,9 @@ function FiestaBoardView({
   className?: string;
 }) {
   const players = useFiestaStore((s) => s.players);
+  // The hint letters the host gave (the gift letter, after a while without
+  // a word, every few words: see modes/fiesta/hints)
+  const hints = useFiestaStore((s) => s.play.hints?.shown);
   // Phones: yours look like yours, the rest's like someone else's (as in
   // INFINITO's rooms: the list marks those whose name isn't yours, so yours
   // carry no name)
@@ -426,6 +429,7 @@ function FiestaBoardView({
         gameMechanics={NO_MECHANICS}
         SHOW_LETTERS_PERCENTAGE={100}
         revealedWords={reveal ? board : undefined}
+        hints={hints}
       />
     </div>
   );

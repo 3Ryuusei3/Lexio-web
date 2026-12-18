@@ -2,6 +2,7 @@ import { useMemo } from "react";
 
 import type ShuffledWordObjectType from "../types/ShuffledWordObject";
 import { byBoardSize } from "./boardSize";
+import { uniqueHints } from "../modes/arcade/lexio";
 
 /** A letter shown in a word not found yet (same shape as INFINITO's hints) */
 export interface GiftHint {
@@ -74,18 +75,28 @@ export function giftHints(
   return out;
 }
 
+type GiftTile = Pick<ShuffledWordObjectType, "letter" | "isHidden" | "isDark" | "isFake" | "isLightning">;
+
+/** The letters a hint may never show right now: the hidden tile's (only
+ *  with its challenge on) and the fake one's */
+function secretSet(list: GiftTile[]): ReadonlySet<string> {
+  return new Set(list.filter((t) => t.isHidden || t.isFake).map((t) => t.letter.toLowerCase()));
+}
+const isSecret = (h: GiftHint, secret: ReadonlySet<string>) => {
+  const letter = h.word[h.index]?.toLowerCase();
+  // (a place out of the word shows nothing: never drawn)
+  return letter === undefined || secret.has(letter);
+};
+
 /**
- * The round's gift letters, joined to the hints the mode already gives
- * (INFINITO's). Chosen once per board: a letter going dark, hidden or
- * stolen later doesn't move them (they only add up, never swap). A hint
- * given stays on screen until its word is found, also when its letter goes
- * dark or is RELÁMPAGO's; only the hidden and the fake letters are never
- * shown
+ * The round's gift letters alone (what other hints must not land on).
+ * Chosen once per board: a letter going dark, hidden or stolen later
+ * doesn't move them. A gift letter that is hidden or fake right now isn't
+ * shown while it is (the dark letter moves along the round: its hints stay)
  */
-export function useGiftHints(
-  tiles: Pick<ShuffledWordObjectType, "letter" | "isHidden" | "isDark" | "isFake" | "isLightning">[] | undefined,
+export function useGiftLetters(
+  tiles: GiftTile[] | undefined,
   words: { word: string }[],
-  extra: GiftHint[] | undefined,
   /** The round has the hidden-letter challenge: every board marks a tile
    *  as hidden, but it is only a secret when the challenge is on */
   hiddenOn = true,
@@ -109,35 +120,34 @@ export function useGiftHints(
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [tileKey, wordKey, hiddenOn, factor],
   );
-  // A gift letter that is hidden or fake right now isn't shown while it is
-  // (the dark letter moves along the round: its hints stay)
-  const secretKey = [
-    ...new Set(
-      list
-        .filter((t) => t.isHidden || t.isFake)
-        .map((t) => t.letter.toLowerCase()),
-    ),
-  ]
-    .sort()
-    .join("");
-  const visible = useMemo(
-    () =>
-      secretKey
-        ? gift.filter((h) => !secretKey.includes(h.word[h.index]?.toLowerCase() ?? ""))
-        : gift,
-    [gift, secretKey],
-  );
+  const secretKey = [...secretSet(list)].sort().join("");
+  return useMemo(() => {
+    if (!secretKey) return gift;
+    const secret = new Set(secretKey);
+    return gift.filter((h) => !isSecret(h, secret));
+  }, [gift, secretKey]);
+}
+
+/**
+ * The round's gift letters (useGiftLetters), joined to the hints the mode
+ * already gives (INFINITO's, BABEL's), each cell once. A hint given stays
+ * on screen until its word is found, also when its letter goes dark or is
+ * RELÁMPAGO's; only the hidden and the fake letters are never shown
+ */
+export function useGiftHints(
+  tiles: GiftTile[] | undefined,
+  words: { word: string }[],
+  extra: GiftHint[] | undefined,
+  hiddenOn = true,
+  factor = 1,
+): GiftHint[] {
+  const visible = useGiftLetters(tiles, words, hiddenOn, factor);
+  const list = (tiles ?? []).map((t) => (hiddenOn || !t.isHidden ? t : { ...t, isHidden: false }));
+  const secretKey = [...secretSet(list)].sort().join("");
   // (the mode's hints never show the hidden or the fake letter either)
-  return useMemo(
-    () =>
-      extra && extra.length > 0
-        ? [
-            ...visible,
-            ...(secretKey
-              ? extra.filter((h) => !secretKey.includes(h.word[h.index]?.toLowerCase() ?? ""))
-              : extra),
-          ]
-        : visible,
-    [visible, extra, secretKey],
-  );
+  return useMemo(() => {
+    if (!extra || extra.length === 0) return visible;
+    const secret = new Set(secretKey);
+    return uniqueHints([...visible, ...(secretKey ? extra.filter((h) => !isSecret(h, secret)) : extra)]);
+  }, [visible, extra, secretKey]);
 }

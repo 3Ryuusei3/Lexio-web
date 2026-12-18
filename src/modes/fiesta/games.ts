@@ -43,12 +43,17 @@ export interface GameContext {
 }
 
 /** What the host keeps while a game is played */
+import type { BoardHints } from "./hints";
+
 export interface PlayState {
   answers: Record<number, Answer>;
   /** ms taken off the game's clock (PATATA: a miss burns time) */
   cutMs?: number;
   /** Each game's own extra state (words found, the potato…) */
   x?: unknown;
+  /** Board games: the hint letters on view (see ./hints; the engine keeps
+   *  them, the games never touch them) */
+  hints?: BoardHints;
 }
 
 export interface GameDef<R> {

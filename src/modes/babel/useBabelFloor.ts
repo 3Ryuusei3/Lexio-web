@@ -56,6 +56,8 @@ import {
   pickHint,
   pickWordStarts,
   superFill,
+  allowedHints,
+  WORDS_PER_HINT,
   LEXIO_BANNER_MS,
   REFILL_FACTOR,
   TIER_HYPER,
@@ -110,6 +112,10 @@ interface Params {
   /** Peaje: the words with a letter showing on the scoring screen (read
    *  when a word scores) */
   hintedWords: { readonly current: string[] };
+  /** The scoring screen's letters on view (gift, cards, hints, LEXIO's),
+   *  the letters no hint may show (hidden, fake) and the words in the fog:
+   *  LEXIO's letters and the ones for words found don't land on them */
+  hintView?: { readonly current: HintView };
   /** Only the host (or the solo player) ends floors and applies the rules;
    *  in a room the phones just show the same numbers */
   observer?: boolean;
@@ -242,11 +248,20 @@ export interface BabelStatus {
 }
 
 /** The card behind most of an amount (the one its chip shows) */
+export interface HintView {
+  shown: Hint[];
+  secretLetters: string;
+  blockedWords?: string[];
+  /** The whole list is in the fog (no letter can be seen) */
+  listHidden?: boolean;
+}
+
 const mainCard = (by: Record<string, number>): string | undefined =>
   Object.entries(by).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))[0]?.[0];
 
 export default function useBabelFloor({
   hintedWords,
+  hintView,
   active,
   observer = false,
   words,
@@ -749,6 +764,11 @@ export default function useBabelFloor({
   const lexioSignedRef = useRef(false);
   /** LEXIO dorado: words found in a step on this floor */
   const lexioGoldRef = useRef(0);
+  /** Words found out of LEXIO's steps on this floor (every few, a letter) */
+  const plainWordsRef = useRef(0);
+  /** Of those letters, the ones still to give (the fog left no word to
+   *  show them on: they come when it lifts, with the next word) */
+  const plainPendingRef = useRef(0);
   const lexioTuning = useMemo<LexioTuning>(
     () => ({
       comboWindowMs: effects.lexioComboMs,
@@ -847,6 +867,8 @@ export default function useBabelFloor({
       lexioRef.current = null;
       lexioSignedRef.current = false;
       lexioGoldRef.current = 0;
+      plainWordsRef.current = 0;
+      plainPendingRef.current = 0;
       return;
     }
     if (observer) return;
@@ -904,6 +926,8 @@ export default function useBabelFloor({
     let lexioExtended = false;
     let lexioPoints = 0;
     let lexioSuperWords = 0;
+    // (words out of the steps: every few, a hint letter; Venda, none)
+    let plainHints = 0;
     const lexioWordsNow: Record<string, number> = {};
     const lexioTiersNow: Record<string, number> = {};
     // (a joined card names the effect of the card it took in, unless an
@@ -939,6 +963,10 @@ export default function useBabelFloor({
       const lexioStep = lexio.tier;
       const lexioMult =
         lexioStep > 0 ? babelLexioMultiplier(lexioStep, goalReached, effects.lexioMultBonus) : 1;
+      if (lexioStep === 0 && !effects.noIdleHints) {
+        plainWordsRef.current += 1;
+        if (plainWordsRef.current % WORDS_PER_HINT === 0) plainHints++;
+      }
       if (lexioStep > 0) {
         lexioWordsNow[w.word] = lexioMult;
         lexioTiersNow[w.word] = lexioStep;
@@ -1195,6 +1223,17 @@ export default function useBabelFloor({
       const pool = possibleWords.filter(
         (pw) => !found.some((f) => f.word === pw) && !freshWords.includes(pw),
       );
+      // (never on a letter the screen shows already, nor a secret one;
+      // words in the fog only when no other is left)
+      const view = hintView?.current;
+      const banned = new Set((view?.secretLetters ?? "").toLowerCase());
+      const shown = () => (view?.shown.length ? [...view.shown, ...hints] : hints);
+      const clear = view?.blockedWords?.length
+        ? pool.filter((pw) => !view.blockedWords!.includes(pw))
+        : pool;
+      // (never on a word in the fog: nobody sees it, and Bien envuelto
+      // would charge for it)
+      const letter = () => (view?.listHidden ? null : pickHint(clear, shown(), Math.random, banned));
       let mode: LexioRun | null = prev?.mode ?? null;
       const started = lexioStarted as { tier: number; sign: boolean } | null;
       if (started) {
@@ -1206,17 +1245,27 @@ export default function useBabelFloor({
         const starts = lexioTier(started.tier, goalReached, 1, possibleWords.length).starts;
         hints = [
           ...hints,
-          ...(Number.isFinite(starts) ? pickWordStarts(pool, hints, starts) : pickFirstLetters(pool, hints)),
+          ...(Number.isFinite(starts)
+            ? allowedHints(pickWordStarts(pool, shown(), starts), banned)
+            : pickFirstLetters(pool, shown(), banned)),
         ];
       } else if (lexioExtended && mode) {
         mode = { ...mode, until: lexio.activeUntil, ext: (mode.ext ?? 0) + 1 };
       } else if (lexio.tier === 0) {
         mode = null;
       }
-      // SÚPER / HIPER LEXIO: every word found in it gives a letter
+      // SÚPER / HIPER LEXIO: every word found in it gives a letter; out of
+      // the steps, every WORDS_PER_HINT words
       for (let i = 0; i < lexioSuperWords; i++) {
-        const h = pickHint(pool, hints);
+        const h = letter();
         if (h) hints = [...hints, h];
+      }
+      plainPendingRef.current += plainHints;
+      while (plainPendingRef.current > 0) {
+        const h = letter();
+        if (!h) break;
+        hints = [...hints, h];
+        plainPendingRef.current -= 1;
       }
       publishLexio(lexio, mode, { words, tiers, hints });
       if (lexioPoints) {

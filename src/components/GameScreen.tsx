@@ -8,7 +8,7 @@ import {
   noteRoundClock,
   noteRoundPoints,
 } from "../history/recorder";
-import { seeded, useGiftHints } from "../utils/giftHints";
+import { seeded, useGiftHints, useGiftLetters } from "../utils/giftHints";
 import ScreenSign from "../atoms/ScreenSign";
 import { useTranslation } from "react-i18next";
 
@@ -30,6 +30,7 @@ import { BOARD_WORDS } from "../modes/infinite";
 import useBabelFloor, {
   addSeconds as addBabelSeconds,
   babelLexioMultiplier,
+  type HintView,
 } from "../modes/babel/useBabelFloor";
 import { babelWordPoints, computeEffects, dominoes, withBoard } from "../modes/babel/cards";
 import { finishRun, pushFx } from "../modes/babel/controller";
@@ -100,6 +101,8 @@ const surpriseEveryMs = (baseMs: number, boardWords: number) =>
   baseMs ? Math.round((baseMs * BOARD_WORDS.MIN) / Math.max(BOARD_WORDS.MIN, boardWords)) : undefined;
 
 /** Host: cada cuánto reenvía sus letras (cubre móviles que (re)conectan) */
+/** No letters (a steady empty list for the hooks' dependencies) */
+const NO_HINTS: Hint[] = [];
 const BOARD_RESEND_MS = 4000;
 /** end.mp3: the clock's last 3 s, its final hit on 0 */
 const END_SOUND_MS = 3000;
@@ -351,9 +354,13 @@ export default function GameScreen() {
   // Peaje: the words with a letter showing on this screen (the gift letter,
   // hints, cards'; not Regalo inesperado's), read when a word scores
   const hintedWordsRef = useRef<string[]>([]);
+  // …and every letter on view, for LEXIO's letters and the ones for words
+  // found (they don't land on a letter already there)
+  const hintViewRef = useRef<HintView>({ shown: [], secretLetters: "" });
   // BABEL floor: points with the cards, boss, climbing, time by words
   const babel = useBabelFloor({
     hintedWords: hintedWordsRef,
+    hintView: hintViewRef,
     active: isBabel,
     // Room players only show the host's floor
     observer: isPlayer,
@@ -490,6 +497,14 @@ export default function GameScreen() {
         .join(""),
     [shuffledWordObject, gameMechanics.hidden],
   );
+  // The gift letter alone (every mode): the other hints don't land on it
+  const giftLetters = useGiftLetters(
+    shuffledWordObject,
+    words,
+    gameMechanics.hidden,
+    isBabel ? babel.giftFactor : 1,
+  );
+  const babelGift = isBabel ? giftLetters : NO_HINTS;
   // BABEL: a hint letter after a while without a word
   // (an elite's fog by thirds of the list: its words can't show a hint;
   // see WordList)
@@ -504,23 +519,6 @@ export default function GameScreen() {
       .map((w) => w.word);
   }, [isBabel, babel.fogColumns, words]);
   const babelFx = useMemo(() => computeEffects(babelCards), [babelCards]);
-  const babelPatronHints = useBabelStore((st) => (isBabel ? st.patronHints : 0));
-  const idleHints = useIdleHints({
-    // (not while the whole list is in the fog: they couldn't be seen)
-    // (Venda: none)
-    enabled: isBabel && !babel.hideWordLengths && !babelFx.noIdleHints,
-    over: doneAt !== null || percentage === 0 || !!babel.ending,
-    possibleWords,
-    correctWords,
-    secretLetters: arcadeSecretLetters,
-    blockedWords: babelFoggedWords,
-    // Brújula: sooner, and more a floor
-    everyMs: babelFx.idleHintMs || undefined,
-    maxHints: babelFx.idleHintMax || undefined,
-    steady: babelFx.idleHintSteady,
-    // Mecenas: its letters as the floor starts (counted then, see prepareFloor)
-    startHints: babelPatronHints,
-  });
   // Cazador: the longest word shows its first letter · Diana: its shining
   // words too (never a secret letter: the first one that isn't)
   const pushedNow = useBabelStore((st) => st.pushedWords ?? null);
@@ -577,6 +575,53 @@ export default function GameScreen() {
         if (!secret.has(word[index])) firstLook.push({ word, index });
     return firstLook;
   }, [isBabel, babelFx.firstLookWords, possibleWords, arcadeSecretLetters]);
+  // LEXIO (always on in BABEL): the letters its steps showed (never a
+  // secret one)
+  const babelLexio = useBabelStore((st) => (isBabel ? st.lexio : null));
+  const lexioHints = useMemo(
+    () => allowedHints(babelLexio?.hints ?? [], new Set(arcadeSecretLetters.toLowerCase())),
+    [babelLexio?.hints, arcadeSecretLetters],
+  );
+  // (what the list shows already: no hint by time lands on it. Only the
+  // letters every screen of a room works out alone from the board, the
+  // gift's and Primer vistazo's: the hint is seeded, and letters that come
+  // through the room (LEXIO's, cards') can reach a phone a moment late, so
+  // each screen would pick another one. Those avoid the time hints
+  // instead: the host picks them, see useBabelFloor's hintView)
+  const babelShownBefore = useMemo(
+    () => [...babelGift, ...firstLookHints],
+    [babelGift, firstLookHints],
+  );
+  const babelPatronHints = useBabelStore((st) => (isBabel ? st.patronHints : 0));
+  const idleHints = useIdleHints({
+    // (not while the whole list is in the fog: they couldn't be seen)
+    // (Venda: none)
+    enabled: isBabel && !babel.hideWordLengths && !babelFx.noIdleHints,
+    over: doneAt !== null || percentage === 0 || !!babel.ending,
+    possibleWords,
+    correctWords,
+    secretLetters: arcadeSecretLetters,
+    blockedWords: babelFoggedWords,
+    // Brújula: sooner, and more a floor
+    everyMs: babelFx.idleHintMs || undefined,
+    maxHints: babelFx.idleHintMax || undefined,
+    steady: babelFx.idleHintSteady,
+    // Mecenas: its letters as the floor starts (counted then, see prepareFloor)
+    startHints: babelPatronHints,
+    alsoShown: babelShownBefore,
+  });
+  const babelHints = useMemo(
+    () =>
+      cardHints.length || firstLookHints.length || lexioHints.length
+        ? [...cardHints, ...firstLookHints, ...lexioHints, ...idleHints]
+        : idleHints,
+    [cardHints, firstLookHints, lexioHints, idleHints],
+  );
+  // (Regalo inesperado: each screen its own letters, so everything on view)
+  const babelShown = useMemo(
+    () => [...babelGift, ...babelHints],
+    [babelGift, babelHints],
+  );
   // Regalo inesperado: every so often a wrapped letter lands on a missing
   // word (not one in the fog); a tap opens it (then it is one more hint).
   // On this screen only (some come wrapped twice or three times: two or
@@ -593,6 +638,7 @@ export default function GameScreen() {
     maxHints: Infinity,
     steady: true,
     random: true,
+    alsoShown: babelShown,
   });
   // Taps given to each wrapped letter ("word:index"); a new board, none
   const [surpriseTaps, setSurpriseTaps] = useState<Record<string, number>>({});
@@ -629,20 +675,6 @@ export default function GameScreen() {
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
   }, [oldestWrapped, unwrap]);
-  // LEXIO (always on in BABEL): the letters its steps showed (never a
-  // secret one)
-  const babelLexio = useBabelStore((st) => (isBabel ? st.lexio : null));
-  const lexioHints = useMemo(
-    () => allowedHints(babelLexio?.hints ?? [], new Set(arcadeSecretLetters.toLowerCase())),
-    [babelLexio?.hints, arcadeSecretLetters],
-  );
-  const babelHints = useMemo(
-    () =>
-      cardHints.length || firstLookHints.length || lexioHints.length
-        ? [...cardHints, ...firstLookHints, ...lexioHints, ...idleHints]
-        : idleHints,
-    [cardHints, firstLookHints, lexioHints, idleHints],
-  );
   const babelView = useMemo(
     () => ({
       ...babel,
@@ -666,6 +698,7 @@ export default function GameScreen() {
     effects: arcadeFx,
     hyperAvailable: !arcadeHyperUsed,
     secretLetters: arcadeSecretLetters,
+    alsoShown: giftLetters,
   });
   // Rooms, host: the bar goes to the phones
   const isRoomArcadeHost = isArcade && isMulti && role === "host";
@@ -777,6 +810,14 @@ export default function GameScreen() {
     isBabel ? babel.giftFactor : 1,
   );
   hintedWordsRef.current = isBabel ? hostHints.map((h) => h.word) : [];
+  hintViewRef.current = isBabel
+    ? {
+        shown: hostHints,
+        secretLetters: arcadeSecretLetters,
+        blockedWords: babelFoggedWords,
+        listHidden: !!babel.hideWordLengths,
+      }
+    : { shown: [], secretLetters: "" };
   // SÚPER LEXIO comes in: while its sign crosses the screen this device's
   // clock stops (rooms: every phone its own, when it sees it), then goes on
   // from there (MODO LEXIO only shows its ribbon: nothing stops)

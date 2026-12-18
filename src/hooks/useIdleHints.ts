@@ -29,6 +29,10 @@ interface Input {
   /** Each screen its own letters (Regalo inesperado), not the same on
    *  every screen of a room */
   random?: boolean;
+  /** Letters other sources already show (the gift letter, cards, LEXIO):
+   *  no hint lands on them (the same on every screen of a room, or the
+   *  seeded letters would differ) */
+  alsoShown?: Hint[];
 }
 
 /**
@@ -49,6 +53,7 @@ export default function useIdleHints({
   startHints = 0,
   steady = false,
   random = false,
+  alsoShown,
 }: Input): Hint[] {
   const [hints, setHints] = useState<Hint[]>([]);
   const hintsRef = useRef(hints);
@@ -65,8 +70,8 @@ export default function useIdleHints({
   useEffect(() => {
     if (!steadyRef.current) lastActivity.current = Date.now();
   }, [correctWords.length]);
-  const live = useRef({ possibleWords, correctWords, secretLetters, blockedWords });
-  live.current = { possibleWords, correctWords, secretLetters, blockedWords };
+  const live = useRef({ possibleWords, correctWords, secretLetters, blockedWords, alsoShown });
+  live.current = { possibleWords, correctWords, secretLetters, blockedWords, alsoShown };
   const count = hints.length;
   useEffect(() => {
     if (!enabled || over || !boardKey || count >= maxHints + startHints) return;
@@ -81,7 +86,7 @@ export default function useIdleHints({
         .sort();
       const h = pickHint(
         missing,
-        hintsRef.current,
+        now.alsoShown?.length ? [...now.alsoShown, ...hintsRef.current] : hintsRef.current,
         random ? Math.random : seeded(`${boardKey}#${hintsRef.current.length}`),
         new Set(now.secretLetters.toLowerCase()),
       );
