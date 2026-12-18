@@ -38,7 +38,8 @@ import { BOSS_FLOOR } from "../modes/babel/floors";
 import { resetClimbConfirm, tryClimb } from "../modes/babel/climbConfirm";
 import { activeMechanics } from "../modes/arcade";
 import { eraOf, isInfiniteEra, levelInEra, perfectHintsFor } from "../modes/arcade/eras";
-import { GOLDEN_FACTOR, goldenWordsOf } from "../modes/golden";
+import { boardPointsOf, goldHintBonus, goldHintWords, goldenBonus, goldenWordsOf } from "../modes/golden";
+import useGoldHintsSound from "../hooks/useGoldHintsSound";
 import { LEXIO_BANNER_MS, allowedHints, type Hint } from "../modes/arcade/lexio";
 import { failFate } from "../modes/arcade/run";
 import useArcadeStore from "../store/useArcadeStore";
@@ -283,6 +284,34 @@ export default function GameScreen() {
     () => (isArcade ? goldenWordsOf(possibleWords, arcadeGoldenCount) : NO_WORDS),
     [isArcade, possibleWords, arcadeGoldenCount],
   );
+  // What a golden word and a golden hint's word give on top of their points:
+  // a share of the board's points (the same on every screen of a room)
+  const boardPoints = useMemo(
+    () =>
+      boardPointsOf(
+        possibleWords,
+        getLanguageConstants(playLanguage).POINTS_PER_LETTER as Record<string, number>,
+      ),
+    [possibleWords, playLanguage],
+  );
+  const goldenPrize = goldenBonus(boardPoints);
+  const goldHintPrize = goldHintBonus(boardPoints);
+  // Golden hints: the letters the golden words found gave (how some missing
+  // words start); those words count ×2. INFINITO: the round's hook gives
+  // them (rooms: the host's, with its bar); BABEL: the run (the host's)
+  const [arcadeGoldHints, setArcadeGoldHints] = useState<Hint[]>(NO_HINTS);
+  const babelGoldHints = useBabelStore((st) => (isBabel ? st.goldHints : undefined));
+  const goldHints = isArcade
+    ? isPlayer
+      ? (arcadeLive?.goldHints ?? NO_HINTS)
+      : arcadeGoldHints
+    : isBabel
+      ? (babelGoldHints ?? NO_HINTS)
+      : NO_HINTS;
+  const goldWords = useMemo(() => (goldHints.length ? goldHintWords(goldHints) : NO_WORDS), [goldHints]);
+  // (INFINITO scores them here; BABEL, in useBabelFloor)
+  const arcadeGoldWords = isArcade ? goldWords : NO_WORDS;
+  useGoldHintsSound(goldWords.length);
   // BABEL, Ladrón: the words it covered (in the run, so every screen of a
   // room covers the same ones) count as not found until written again
   const stolenWords = useBabelStore((st) => st.stolenWords);
@@ -314,10 +343,10 @@ export default function GameScreen() {
     }
     return out.size ? out : null;
   }, [isBabel, lastWord, babelCards, typedWords]);
-  const words = useMemo(
+  const baseWords = useMemo(
     () =>
       isArcade && goldenWords.length > 0
-        ? typedWords.map((w) => (goldenWords.includes(w.word) ? { ...w, golden: true, factor: GOLDEN_FACTOR } : w))
+        ? typedWords.map((w) => (goldenWords.includes(w.word) ? { ...w, golden: true, bonus: goldenPrize } : w))
         : isBabel &&
       (stolenWords.length > 0 ||
         babelGoldenWord ||
@@ -331,7 +360,7 @@ export default function GameScreen() {
               : {
                   ...w,
                   ...(targetWords?.includes(w.word)
-                    ? { golden: true, factor: GOLDEN_FACTOR }
+                    ? { golden: true, bonus: goldenPrize }
                     : w.word === babelGoldenWord
                       ? { golden: true }
                       : {}),
@@ -341,7 +370,23 @@ export default function GameScreen() {
                 },
           )
         : typedWords,
-    [isArcade, goldenWords, isBabel, stolenWords, babelGoldenWord, targetWords, thiefWarn, coldWords, cueWords, typedWords],
+    [isArcade, goldenWords, goldenPrize, isBabel, stolenWords, babelGoldenWord, targetWords, thiefWarn, coldWords, cueWords, typedWords],
+  );
+  // (golden hints: their words' prize, their letters gold)
+  const words = useMemo(
+    () =>
+      goldWords.length === 0
+        ? baseWords
+        : baseWords.map((w) =>
+            goldWords.includes(w.word) && !w.golden
+              ? {
+                  ...w,
+                  bonus: goldHintPrize,
+                  goldHintAt: goldHints.filter((h) => h.word === w.word).map((h) => h.index),
+                }
+              : w,
+          ),
+    [baseWords, goldWords, goldHints, goldHintPrize],
   );
   const correctWords = useMemo(
     () =>
@@ -363,17 +408,24 @@ export default function GameScreen() {
       possibleWords,
       correctWords,
       objectivePct,
-      goldenWords.length ? { words: goldenWords, factor: GOLDEN_FACTOR } : undefined,
+      [
+        { words: goldenWords, extra: goldenPrize },
+        { words: arcadeGoldWords, extra: goldHintPrize },
+      ],
     );
-  }, [possibleWords, correctWords, gameEngine, objectivePct, goldenWords]);
-  // What the golden words added to the letters' points (found: ×3)
+  }, [possibleWords, correctWords, gameEngine, objectivePct, goldenWords, arcadeGoldWords, goldenPrize, goldHintPrize]);
+  // What the golden words and their golden hints' words added on top of
+  // their letters (their prizes)
   const goldenExtra = useMemo(
     () =>
-      goldenWords
-        .filter((w) => correctWords.includes(w))
-        .reduce((sum, w) => sum + gameEngine.calculateWordPoints(w) * (GOLDEN_FACTOR - 1), 0),
-    [goldenWords, correctWords, gameEngine],
+      correctWords.reduce(
+        (sum, w) =>
+          sum + (goldenWords.includes(w) ? goldenPrize : arcadeGoldWords.includes(w) ? goldHintPrize : 0),
+        0,
+      ),
+    [goldenWords, arcadeGoldWords, correctWords, goldenPrize, goldHintPrize],
   );
+
 
   // Peaje: the words with a letter showing on this screen (the gift letter,
   // hints, cards'; not Regalo inesperado's), read when a word scores
@@ -483,11 +535,14 @@ export default function GameScreen() {
     const effects = withBoard(computeEffects(babelCards), randomWord ?? "", POINTS_PER_LETTER);
     return (w: string) =>
       isBabel
-        ? babelWordPoints(w, POINTS_PER_LETTER, effects)
-        : w.split("").reduce((sum, l) => sum + (POINTS_PER_LETTER[l] ?? 0), 0) *
-          // (INFINITO's golden words: ×3, also what MODO LEXIO adds to them)
-          (goldenWords.includes(w) ? GOLDEN_FACTOR : 1);
-  }, [isBabel, babelCards, playLanguage, randomWord, goldenWords]);
+        ? babelWordPoints(w, POINTS_PER_LETTER, effects) +
+          // (golden words and golden hints' words: their prize)
+          (targetWords?.includes(w) ? goldenPrize : goldWords.includes(w) ? goldHintPrize : 0)
+        : w.split("").reduce((sum, l) => sum + (POINTS_PER_LETTER[l] ?? 0), 0) +
+          // (INFINITO's golden words and their golden hints' words: their
+          // prize; MODO LEXIO multiplies it too)
+          (goldenWords.includes(w) ? goldenPrize : arcadeGoldWords.includes(w) ? goldHintPrize : 0);
+  }, [isBabel, babelCards, playLanguage, randomWord, goldenWords, arcadeGoldWords, goldenPrize, goldHintPrize, targetWords, goldWords]);
   const babelStormSeconds = useMemo(
     () => (isBabel ? computeEffects(babelCards).lightningSeconds : 0),
     [isBabel, babelCards],
@@ -578,8 +633,10 @@ export default function GameScreen() {
         .slice(0, 2)
         .map(({ word: w, index }) => ({ word: w, index })),
     );
-    return [...firstOpen, ...pushedHints];
-  }, [isBabel, babelFx.hunterSeconds, babelFx.targetReveal, possibleWords, words, targetWords, arcadeSecretLetters, pushedNow]);
+    // Golden hints (the golden words found gave them; never a secret letter)
+    const golden = allowedHints(babelGoldHints ?? [], secret);
+    return [...firstOpen, ...pushedHints, ...golden];
+  }, [isBabel, babelFx.hunterSeconds, babelFx.targetReveal, possibleWords, words, targetWords, arcadeSecretLetters, pushedNow, babelGoldHints]);
   // Primer vistazo: the longest word (the list's last) shows its first two
   // letters and its last one, and some at random (seeded by the board: every
   // screen the same) their first two
@@ -727,6 +784,7 @@ export default function GameScreen() {
     secretLetters: arcadeSecretLetters,
     alsoShown: giftLetters,
     goldenWords,
+    onGoldHints: setArcadeGoldHints,
     // The perfect prize of the level before: word starts (by this board)
     perfectStarts: arcadePerfectNext ? perfectHintsFor(possibleWords.length) : 0,
   });
@@ -744,6 +802,7 @@ export default function GameScreen() {
         hints: arcadeRound.hints,
         lexioWords: arcadeRound.lexioWords,
         lexioTiers: arcadeRound.lexioTiers,
+        goldHints: arcadeRound.goldHints,
         clockFx: arcadeRound.clockFx,
         bonus: arcadeRoundBonus,
       },
@@ -758,6 +817,7 @@ export default function GameScreen() {
     arcadeRound.hints,
     arcadeRound.lexioWords,
     arcadeRound.lexioTiers,
+    arcadeRound.goldHints,
     arcadeRound.clockFx,
     arcadeRoundBonus,
   ]);
@@ -800,12 +860,13 @@ export default function GameScreen() {
       lexioTiers: babelLexio.tiers,
       lexioExtra: 0,
       goldExtra: 0,
+      goldHints: babelGoldHints ?? NO_HINTS,
       clockFx: null,
       wrongWord: () => {},
     };
     // (timeLeft: the combo and the step end as the clock ticks)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isBabel, babelLexio, babelGoalReached, babelFx.lexioMultBonus, babelHints, timeLeft]);
+  }, [isBabel, babelLexio, babelGoalReached, babelFx.lexioMultBonus, babelHints, babelGoldHints, timeLeft]);
   // What the screen shows: phones, the host's bar
   const shownArcadeRound = useMemo<ArcadeRoundState>(
     () =>
@@ -823,6 +884,7 @@ export default function GameScreen() {
             lexioTiers: arcadeLive?.lexioTiers ?? {},
             lexioExtra: 0,
             goldExtra: 0,
+            goldHints: arcadeLive?.goldHints ?? NO_HINTS,
             clockFx: arcadeLive?.clockFx ?? null,
             wrongWord: () => sendArcadeAction({ type: "wrong" }),
           },
@@ -1030,7 +1092,10 @@ export default function GameScreen() {
         possibleWords,
         merged,
         objectivePct,
-        goldenWords.length ? { words: goldenWords, factor: GOLDEN_FACTOR } : undefined,
+        [
+          { words: goldenWords, extra: goldenPrize },
+          { words: arcadeGoldWords, extra: goldHintPrize },
+        ],
       );
       return serverStats.hasReachedGoal || serverStats.isPerfect;
     }
@@ -1046,6 +1111,9 @@ export default function GameScreen() {
     correctWords,
     objectivePct,
     goldenWords,
+    arcadeGoldWords,
+    goldenPrize,
+    goldHintPrize,
   ]);
 
   const advanceToNextLevel = useCallback(
@@ -1637,6 +1705,7 @@ export default function GameScreen() {
     <>
       {/* BABEL: what the cards give flies to the purse, clock, score */}
       {isBabel && <BabelFxLayer />}
+      {/* A golden word found: ¡PISTAS DORADAS! with its sound */}
       {/* Every word found: ¡NIVEL PERFECTO! (BABEL: ¡PISO PERFECTO!)
           crosses the screen, then the round ends (LAST_WORD_MS) */}
       {shownEndSign && (

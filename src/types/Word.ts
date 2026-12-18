@@ -7,9 +7,12 @@ interface Word {
   /** BABEL, Palabra de oro (event): finding it gives coins and points;
    *  INFINITO, the golden word */
   golden?: boolean;
-  /** INFINITO, the golden word: its points count this many times (a
-   *  ×N mark on its row) */
-  factor?: number;
+  /** Golden words and golden hints' words: the points they give on top of
+   *  theirs once found (a +N mark on its tiles' corner) */
+  bonus?: number;
+  /** Golden hints (a golden word found gave them): the places of its gold
+   *  letters (its word gives `bonus`) */
+  goldHintAt?: number[];
   /** BABEL, Ladrón: found, and about to be covered (it trembles) */
   warned?: boolean;
   /** BABEL, Mano fría: found while it lasted (it scored nothing) */

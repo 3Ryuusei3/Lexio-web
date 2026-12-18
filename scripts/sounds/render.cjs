@@ -31,6 +31,7 @@ const FILES = {
   wrong: "wrong",
   repeat: "repeat",
   streak: "streak",
+  "gold-hints": "goldHints",
   era: "era",
   "mode-arcade": "modeArcade",
   "mode-classic": "modeClassic",

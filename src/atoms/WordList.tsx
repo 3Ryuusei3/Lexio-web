@@ -167,9 +167,9 @@ export default function WordList({
   }, [isMobile, wordsKey]);
   const showNames = players === "multi" && !isMobile;
 
-  // MODO LEXIO's ×N on a found word (golden words show it in their own tag)
+  // MODO LEXIO's ×N on a found word
   const lexioTagOf = (w: (typeof words)[number]) =>
-    w.guessed && lexioWords?.[w.word] && !w.factor
+    w.guessed && lexioWords?.[w.word]
       ? `×${fmtMultiplier(lexioWords[w.word], i18n.language)}`
       : null;
 
@@ -210,7 +210,7 @@ export default function WordList({
             (bonusShort && wordObj.word.length === 4) || (bonusLong && wordObj.word.length >= 7)
               ? "word--bonus"
               : ""
-          } ${wordObj.stolen ? "word--stolen" : ""} ${wordObj.golden ? "word--golden" : ""} ${wordObj.factor ? "word--factor" : ""} ${
+          } ${wordObj.stolen ? "word--stolen" : ""} ${wordObj.golden ? "word--golden" : ""} ${wordObj.bonus ? "word--factor" : ""} ${wordObj.goldHintAt?.length ? "word--gold-hinted" : ""} ${
             wordObj.warned ? "word--warn" : ""
           } ${wordObj.cold ? "word--cold" : ""} ${
             wordObj.cue && !wordObj.guessed && !inFog(index) ? "word--cue" : ""
@@ -260,16 +260,10 @@ export default function WordList({
                 ))}
               </i>
             )}
-            {/* Golden words: their ×3; found in MODO LEXIO, both multiplied
-                (×3 in ×2: ×6, what it scored) */}
-            {!!wordObj.factor && (
-              <b className="word__lexio-tag word__golden-tag">
-                ×
-                {fmtMultiplier(
-                  wordObj.factor * (wordObj.guessed ? (lexioWords?.[wordObj.word] ?? 1) : 1),
-                  i18n.language,
-                )}
-              </b>
+            {/* Golden words and golden hints' words: their prize, on the
+                tiles' top right corner (MODO LEXIO's ×N keeps the left) */}
+            {!!wordObj.bonus && (
+              <b className="word__lexio-tag word__golden-tag">+{wordObj.bonus}</b>
             )}
             {/* Rima / Anagramista: it would pay now (just left of its tiles) */}
             {wordObj.cue && !wordObj.guessed && !inFog(index) && <span className="word__cue" />}
@@ -293,7 +287,7 @@ export default function WordList({
                     !wordObj.guessed &&
                     !rowFogged(index, wordObj.word) &&
                     hints?.some((h) => h.word === wordObj.word && h.index === letterIndex)
-                      ? "letter--hint"
+                      ? `letter--hint${wordObj.goldHintAt?.includes(letterIndex) ? " letter--gold-hint" : ""}`
                       : ""
                   } ${wrap ? "letter--wrapped" : ""} ${wrap && (wrap.left ?? 1) === 2 ? "letter--wrapped2" : ""} ${
                     wrap && (wrap.left ?? 1) > 2 ? "letter--wrapped3" : ""

@@ -206,7 +206,7 @@ export function useSlides(mode: HowtoMode): ReactNode[] {
             <small>{ill("badDesc")}</small>
           </div>
         </Col>,
-        // The golden word: its ×3 for points, goal and bar
+        // The golden word: its prize, its seconds and its golden hints
         <Col gap={18}>
           <Pill color={Y}>{ill("golden")}</Pill>
           <Row gap={8}>

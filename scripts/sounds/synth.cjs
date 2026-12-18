@@ -940,6 +940,15 @@
       put(m, glock("G6", 0.5, 0.25), 0.1);
       return finish(verb(m, { wet: 0.15, tail: 0.4 }), 0.85);
     },
+    goldHints() { // a golden word found: its golden hints rain down (a glittery run, two bell hits)
+      const m = mix(1.6);
+      ["E6", "G#6", "B6", "E7", "G#7", "B7"].forEach((n, i) => put(m, glock(n, 0.5, 0.32 - i * 0.02), i * 0.045));
+      ["B5", "E6"].forEach((n, i) => put(m, marimba(n, 0.45, 0.45), 0.3 + i * 0.12));
+      put(m, bell("E6", 1.1, 0.28), 0.3);
+      put(m, bell("B6", 1.1, 0.22), 0.42);
+      put(m, filt(osc({ type: "noise", dur: 0.5, a: 0.05, d: 0.3, vol: 0.12, seed: 4242 }), "highpass", () => 7000, 1), 0);
+      return finish(verb(m, { wet: 0.25, tail: 0.8 }), 0.85);
+    },
     era() { // INFINITO arcade: era end (key change up)
       const m = mix(2.8);
       ["C5", "E5", "G5", "C6", "D6", "F#6", "A6", "D7"].forEach((n, i) => put(m, marimba(n, 0.5, 0.45), i * 0.06));

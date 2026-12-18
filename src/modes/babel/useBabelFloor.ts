@@ -3,7 +3,7 @@
  * the boss's life), time won or lost by words, the boss's rules, and when
  * the floor ends. GameScreen uses it only in BABEL.
  */
-import { GOLDEN_FACTOR, goldenWordsOf } from "../golden";
+import { GOLD_HINTS, GOLD_HINTS_DIANA, boardPointsOf, goldHintBonus, goldHintWords, goldenBonus, goldenWordsOf, pickGoldHints } from "../golden";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { tryClimb } from "./climbConfirm";
 import { useTranslation } from "react-i18next";
@@ -933,6 +933,13 @@ export default function useBabelFloor({
     // old run still has that one: sourceCard)
     // (golden words: Diana's sign on their chips when she brings them)
     const goldenSource = effects.targetReveal ? "target" : "golden";
+    // (golden hints: each golden word found gives some; their words count ×2)
+    let goldenFound = 0;
+    const goldHinted = goldHintWords(run.goldHints ?? []);
+    // (their prizes: a share of what the board is worth, as in INFINITO)
+    const boardPts = boardPointsOf(possibleWords, POINTS_PER_LETTER);
+    const prizeOf = (word: string) =>
+      run.targetWords?.includes(word) ? goldenBonus(boardPts) : goldHinted.includes(word) ? goldHintBonus(boardPts) : 0;
     for (const w of fresh) {
       if (cold) coldFound.push(w.word);
       // What this word gives, card by card (each chip shows the main one)
@@ -1028,6 +1035,7 @@ export default function useBabelFloor({
       if (run.targetWords?.includes(w.word)) {
         sec(goldenSource, effects.targetSeconds);
         coin(goldenSource, effects.targetCoins);
+        goldenFound++;
       }
       // Orgullo mejorado: a coin for each word after the goal
       if (
@@ -1116,8 +1124,9 @@ export default function useBabelFloor({
       ) {
         times("adrenaline", effects.adrenalineMultiplier);
       }
-      // A golden word counts ×3
-      if (!cold && run.targetWords?.includes(w.word)) times(goldenSource, GOLDEN_FACTOR);
+      // A golden word, and a golden hint's word: their prize
+      if (!cold && run.targetWords?.includes(w.word)) pts(goldenSource, prizeOf(w.word));
+      else if (!cold && goldHinted.includes(w.word)) pts("golden", prizeOf(w.word));
       if (effects.comboCap) {
         const combo = Math.min(comboRef.current * effects.comboStep, effects.comboCap);
         comboRef.current += 1;
@@ -1176,11 +1185,9 @@ export default function useBabelFloor({
       }
       // LEXIO: the step's multiplier on the word's points (in the run's
       // points, not the goal, as in INFINITO; nothing where Techo or Austero
-      // take the word's points). A golden word's ×3 multiplies with it, as
-      // in INFINITO: ×3 in ×2 is ×6 (it added up to ×4)
+      // take the word's points). A golden word's prize too, as in INFINITO
       if (!cold && lexioStep > 0 && !(afterGoal && effects.ceilingCoinEvery) && !(effects.austereWords && nth >= effects.austereWords)) {
-        const golden = !!run.targetWords?.includes(w.word);
-        const extraLexio = Math.round((lexioMult - 1) * wordPts * (golden ? GOLDEN_FACTOR : 1));
+        const extraLexio = Math.round((lexioMult - 1) * (wordPts + prizeOf(w.word)));
         if (extraLexio) {
           lexioPoints += extraLexio;
           fx.push({ kind: "points", amount: extraLexio, word: w.word, card: "lexio" });
@@ -1271,6 +1278,19 @@ export default function useBabelFloor({
         plainPendingRef.current -= 1;
       }
       publishLexio(lexio, mode, { words, tiers, hints });
+      // Golden hints: every golden word found shows how GOLD_HINTS missing
+      // words start (DIANA's, one each: she brings 3 or 5), never a golden
+      // word nor one in the fog; for every screen (the run)
+      if (goldenFound > 0 && !view?.listHidden) {
+        const given = pickGoldHints(
+          clear,
+          shown(),
+          goldenFound * (effects.targetReveal ? GOLD_HINTS_DIANA : GOLD_HINTS),
+          [...(run.targetWords ?? []), ...goldHinted],
+          banned,
+        );
+        if (given.length) st.patch({ goldHints: [...(st.goldHints ?? []), ...given] });
+      }
       if (lexioPoints) {
         const r = useBabelStore.getState();
         r.patch({ floorLexio: (r.floorLexio ?? 0) + lexioPoints });

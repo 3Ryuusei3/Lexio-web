@@ -21,7 +21,7 @@ import {
   type LexioTuning,
 } from "../modes/arcade/lexio";
 import { type EraEffects } from "../modes/arcade/eraRules";
-import { GOLDEN_FACTOR, GOLDEN_SECONDS } from "../modes/golden";
+import { GOLDEN_FACTOR, GOLDEN_SECONDS, GOLD_HINTS, goldHintWords, pickGoldHints } from "../modes/golden";
 import useArcadeStore from "../store/useArcadeStore";
 
 export interface ArcadeRoundState {
@@ -43,6 +43,9 @@ export interface ArcadeRoundState {
   lexioTiers: Record<string, number>;
   /** What those multipliers added to the letters' points */
   lexioExtra: number;
+  /** Golden hints: the letters the golden words found gave (also in
+   *  `hints`); their words count ×2 */
+  goldHints: Hint[];
   /** Of it: what FICHA DE ORO added (the rest is MODO LEXIO's) */
   goldExtra: number;
   /** The last seconds the round won or lost (LARGUITAS, CRISTAL): a key
@@ -99,6 +102,9 @@ interface Input {
   /** The golden words: they charge the bar GOLDEN_FACTOR times and give
    *  GOLDEN_SECONDS each */
   goldenWords?: readonly string[];
+  /** Golden hints given (the screen marks their words ×2 before this hook
+   *  runs again) */
+  onGoldHints?: (hints: Hint[]) => void;
 }
 
 /**
@@ -126,6 +132,7 @@ export default function useArcadeRound({
   alsoShown,
   perfectStarts = 0,
   goldenWords = NO_GOLDEN,
+  onGoldHints,
 }: Input): ArcadeRoundState {
   const alsoShownRef = useRef<Hint[]>(alsoShown ?? []);
   alsoShownRef.current = alsoShown ?? [];
@@ -148,6 +155,11 @@ export default function useArcadeRound({
     openingHints(effects, possibleWords, new Set(secretLetters.toLowerCase()), alsoShown, perfectStarts),
   );
   const [autoHints, setAutoHints] = useState(0);
+  const [goldHints, setGoldHints] = useState<Hint[]>([]);
+  const goldHintsRef = useRef(goldHints);
+  goldHintsRef.current = goldHints;
+  const onGoldHintsRef = useRef(onGoldHints);
+  onGoldHintsRef.current = onGoldHints;
   const [lexioWords, setLexioWords] = useState<Record<string, number>>({});
   const [lexioTiers, setLexioTiers] = useState<Record<string, number>>({});
   // (the words already counted: the list comes in the board's order, not
@@ -237,6 +249,25 @@ export default function useArcadeRound({
     // Golden words give seconds
     const golden = fresh.filter((w) => goldenWords.includes(w)).length;
     if (golden > 0) addSeconds(golden * GOLDEN_SECONDS);
+    // …and golden hints: GOLD_HINTS missing words show how they start, and
+    // count ×2 (never a golden word, nor one with a golden hint already)
+    if (golden > 0) {
+      const pool = missingRef.current.filter((w) => !fresh.includes(w));
+      const given = pickGoldHints(
+        pool,
+        visible(hintsRef.current),
+        golden * GOLD_HINTS,
+        [...goldenWords, ...goldHintWords(goldHintsRef.current)],
+        bannedRef.current,
+      );
+      if (given.length > 0) {
+        const all = [...goldHintsRef.current, ...given];
+        goldHintsRef.current = all;
+        setGoldHints(all);
+        setHints((prev) => [...prev, ...given]);
+        onGoldHintsRef.current?.(all);
+      }
+    }
     // SÚPER / HIPER LEXIO on: every word found gives a hint (a letter of a
     // missing word)
     let superWords = 0;
@@ -409,6 +440,7 @@ export default function useArcadeRound({
     lexioTiers,
     lexioExtra,
     goldExtra,
+    goldHints,
     clockFx,
     wrongWord,
   };

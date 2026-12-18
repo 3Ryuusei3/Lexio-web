@@ -221,6 +221,9 @@ export interface BabelRunState {
   tide: number;
   /** Diana: this floor's shining words (the host draws them) */
   targetWords: string[] | null;
+  /** Golden hints: the letters this floor's golden words found gave (how
+   *  some missing words start); those words count ×2 (December 2026) */
+  goldHints?: Hint[];
   /** Empujón (event): every floor left starts with PUSH_WORDS words found… */
   push: boolean;
   /** …this floor's (the host draws them; they count for the goal and the

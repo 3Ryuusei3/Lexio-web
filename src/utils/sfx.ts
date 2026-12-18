@@ -48,6 +48,7 @@ import tally from "../assets/sounds/tally.mp3";
 import tallyTotal from "../assets/sounds/tally-total.mp3";
 import superLexio from "../assets/sounds/super-lexio.mp3";
 import sign from "../assets/sounds/sign.mp3";
+import goldHints from "../assets/sounds/gold-hints.mp3";
 
 /**
  * Every sound of the game (made with scripts/sounds: synth.cjs makes them,
@@ -59,7 +60,7 @@ export const SFX = {
   modeArcade, modeClassic, modeDaily, modeBabel, modeFiesta,
   climb, card, coin, buy, elite, eliteWin, bossIntro, bossHit, bossPhase, bossDown,
   join, roulette, rouletteStop, go, right, miss, lifeLost, speedUp, tick, boom, points, podium,
-  pick, howto, step, howtoDone, tally, tallyTotal, superLexio, sign,
+  pick, howto, step, howtoDone, tally, tallyTotal, superLexio, sign, goldHints,
 } as const;
 
 export type SfxName = keyof typeof SFX;
