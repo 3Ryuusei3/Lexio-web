@@ -15,6 +15,7 @@ import useGameStore from "../../store/useGameStore";
 import useMobileLayout from "../../hooks/useMobileLayout";
 import { Shell, WaitingForHost } from "./ArcadeBetween";
 import { ArcadeEraStrip, fmtNum } from "./ArcadeParts";
+import ArcadeScoreBreakdown from "./ArcadeScoreBreakdown";
 import { eraOf, isInfiniteEra } from "../../modes/arcade/eras";
 import type { ArcadeRun } from "../../modes/arcade/run";
 import type Word from "../../types/Word";
@@ -62,17 +63,8 @@ export default function ArcadeLost({
   const [tab, setTab] = useState<"summary" | "last" | "ranking">("summary");
   // First the points era by era, then the stats
   const [step, setStep] = useState<"points" | "stats">("points");
-  const tt = run.totals;
   const missing = last ? Math.max(0, last.goalPoints - last.letterPoints) : 0;
 
-  const rows: { key: string; label: string; detail?: string; value: number; kind?: string }[] = [
-    { key: "letters", label: t("arcade.end.letters"), detail: t("arcade.end.lettersDetail", { n: tt.words }), value: tt.letters },
-    { key: "levels", label: t("arcade.end.levels"), value: tt.levels },
-    { key: "speed", label: t("arcade.end.challengesSpeed"), value: tt.challenges + tt.speed },
-    { key: "quality", label: t("arcade.end.qualityThresholds"), value: tt.quality + tt.thresholds },
-    { key: "perfect", label: t("arcade.end.perfect"), value: tt.perfect ?? 0 },
-    { key: "eras", label: t("arcade.end.eras"), value: tt.eras },
-  ].filter((r) => r.value > 0);
 
   if (step === "points")
     return <ArcadeFinalPoints run={run} level={level} onExit={onExit} onNext={() => setStep("stats")} />;
@@ -97,26 +89,7 @@ export default function ArcadeLost({
     </div>
   );
 
-  const breakdown = (
-    <BabelPanel label={t("arcade.end.breakdown")} className="babel-score__box arcade-breakdown">
-      <ul className="babel-summary__rows">
-        {rows.map((r) => (
-          <li key={r.key} className="babel-row babel-score__line babel-row--line arcade-score__line">
-            <span className="babel-score__label">
-              <span>
-                {r.label} {r.detail && <small>{r.detail}</small>}
-              </span>
-            </span>
-            <b className="babel-score__points">+{fmtNum(r.value)}</b>
-          </li>
-        ))}
-        <li className="babel-row babel-score__line babel-row--total arcade-score__line">
-          <span className="babel-score__label">{t("arcade.end.score")}</span>
-          <b className="babel-score__points">{fmtNum(totalPoints)}</b>
-        </li>
-      </ul>
-    </BabelPanel>
-  );
+  const breakdown = <ArcadeScoreBreakdown totals={run.totals} score={totalPoints} />;
 
   const wordsPanel = (
     <div className="babel-v4-words arcade-lost__words">

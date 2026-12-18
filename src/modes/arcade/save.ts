@@ -33,6 +33,9 @@ export function saveArcadeScore(score: number, room?: ArcadeRoomSave) {
       livesUsed: run.livesUsed,
       rounds: game.numberOfRounds,
       perfects: game.numberOfPerfectRounds,
+      // Where the points came from, for the history (December 2026; older
+      // games don't have it)
+      breakdown: run.totals,
       ...(room ? { room: room.code, players: room.players } : {}),
     },
   })

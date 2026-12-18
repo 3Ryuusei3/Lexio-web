@@ -3760,7 +3760,8 @@
     "legendMissed": "MISSED",
     "bonusFloor": "EXTRA FLOOR",
     "lifeSpent": "LIFE SPENT",
-    "floorPoints": "+{{points}} POINTS"
+    "floorPoints": "+{{points}} POINTS",
+    "noBreakdown": "GAMES PLAYED BEFORE DECEMBER 2026 DON'T KEEP THEIR POINTS BREAKDOWN"
   },
   "admin": {
     "sure": "Sure? Tap again",
