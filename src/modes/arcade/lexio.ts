@@ -348,6 +348,9 @@ export const pickFirstLetters = (missing: string[], shown: Hint[], banned?: Read
 /** 15 s without a word: a letter of a missing word shows */
 export const AUTO_HINT_MS = 15000;
 export const MAX_AUTO_HINTS = 3;
+/** Every this many words found out of MODO LEXIO (its steps give their
+ *  own letters), a letter of a missing word (INFINITO and BABEL) */
+export const WORDS_PER_HINT = 3;
 
 export interface Hint {
   word: string;
@@ -360,6 +363,19 @@ export const hintAllowed = (h: Hint, banned?: ReadonlySet<string>) =>
   !banned || !banned.has((h.word[h.index] ?? "").toLowerCase());
 export const allowedHints = (hints: Hint[], banned?: ReadonlySet<string>) =>
   banned && banned.size > 0 ? hints.filter((h) => hintAllowed(h, banned)) : hints;
+
+/** The same letters once each (two sources can show the same cell) */
+export function uniqueHints<T extends Hint>(hints: T[]): T[] {
+  const seen = new Set<string>();
+  const out: T[] = [];
+  for (const h of hints) {
+    const key = `${h.word}:${h.index}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(h);
+  }
+  return out.length === hints.length ? hints : out;
+}
 
 /** A letter of a missing word, at a random place, not shown yet (never
  *  one of the `banned` letters) */

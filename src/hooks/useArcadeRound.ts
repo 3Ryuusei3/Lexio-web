@@ -11,6 +11,7 @@ import {
   pickFirstLetters,
   pickHint,
   pickWordStarts,
+  uniqueHints,
   LEXIO_BANNER_MS,
   TIER_HYPER,
   TIER_SUPER,
@@ -85,6 +86,9 @@ interface Input {
   hyperAvailable?: boolean;
   /** Letters no hint may show: the hidden tile's and the fake one's */
   secretLetters?: string;
+  /** Letters other sources already show (the gift letter): no hint lands
+   *  on them */
+  alsoShown?: Hint[];
 }
 
 /**
@@ -109,7 +113,13 @@ export default function useArcadeRound({
   players = 1,
   hyperAvailable = true,
   secretLetters = "",
+  alsoShown,
 }: Input): ArcadeRoundState {
+  const alsoShownRef = useRef<Hint[]>(alsoShown ?? []);
+  alsoShownRef.current = alsoShown ?? [];
+  /** What the list shows already: this hook's letters and the others' */
+  const visible = (mine: Hint[]) =>
+    alsoShownRef.current.length ? [...alsoShownRef.current, ...mine] : mine;
   const tuning = useMemo<LexioTuning>(
     () => ({
       comboWindowMs: effects.comboWindowMs,
@@ -123,7 +133,7 @@ export default function useArcadeRound({
   const [mode, setMode] = useState<LexioRun | null>(null);
   // From the start: CATALEJO's letters, PISTAS RÁPIDAS's two
   const [hints, setHints] = useState<Hint[]>(() =>
-    openingHints(effects, possibleWords, new Set(secretLetters.toLowerCase())),
+    openingHints(effects, possibleWords, new Set(secretLetters.toLowerCase()), alsoShown),
   );
   const [autoHints, setAutoHints] = useState(0);
   const [lexioWords, setLexioWords] = useState<Record<string, number>>({});
@@ -133,6 +143,8 @@ export default function useArcadeRound({
   const seen = useRef<Set<string>>(new Set());
   // The level's first SÚPER LEXIO already showed its big sign
   const superSigned = useRef(false);
+  // Words found out of MODO LEXIO (every WORDS_PER_HINT, a hint letter)
+  const plainWords = useRef(0);
   const lastActivity = useRef(startedAt);
   const lexioRef = useRef(lexio);
   lexioRef.current = lexio;
@@ -150,7 +162,7 @@ export default function useArcadeRound({
   // The board can arrive after the first render: they wait for it
   useEffect(() => {
     if (!enabled || hintsRef.current.length > 0) return;
-    const opening = openingHints(effects, possibleWords, bannedRef.current);
+    const opening = openingHints(effects, possibleWords, bannedRef.current, alsoShownRef.current);
     if (opening.length > 0) setHints(opening);
     // (only once the board is there)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -163,7 +175,7 @@ export default function useArcadeRound({
       let kept = allowedHints(prev, banned);
       if (kept.length === prev.length) return prev;
       for (let i = kept.length; i < prev.length; i++) {
-        const h = pickHint(missingRef.current, kept, Math.random, banned);
+        const h = pickHint(missingRef.current, visible(kept), Math.random, banned);
         if (h) kept = [...kept, h];
       }
       return kept;
@@ -216,8 +228,14 @@ export default function useArcadeRound({
     // SÚPER / HIPER LEXIO on: every word found gives a hint (a letter of a
     // missing word)
     let superWords = 0;
+    let plainHints = 0;
     let extended = false;
     for (const w of fresh) {
+      // (out of the ladder: every few words, a hint letter)
+      if (state.tier === 0 && effects.wordsPerHint > 0) {
+        plainWords.current++;
+        if (plainWords.current % effects.wordsPerHint === 0) plainHints++;
+      }
       // (the word that climbs a step counts with the step it was found in)
       if (state.tier > 0) {
         inMode[w] = lexioTier(state.tier, goalReached).multiplier;
@@ -269,16 +287,18 @@ export default function useArcadeRound({
       setHints((prev) => [
         ...prev,
         ...(Number.isFinite(starts)
-          ? allowedHints(pickWordStarts(pool, prev, starts), bannedRef.current)
-          : pickFirstLetters(pool, prev, bannedRef.current)),
+          ? allowedHints(pickWordStarts(pool, visible(prev), starts), bannedRef.current)
+          : pickFirstLetters(pool, visible(prev), bannedRef.current)),
       ]);
     }
-    if (superWords > 0) {
+    // (SÚPER / HIPER LEXIO's letters, and the ones for words found out of
+    // the ladder)
+    if (superWords + plainHints > 0) {
       const pool = missingRef.current.filter((w) => !fresh.includes(w));
       setHints((prev) => {
         const out = [...prev];
-        for (let i = 0; i < superWords; i++) {
-          const h = pickHint(pool, out, Math.random, bannedRef.current);
+        for (let i = 0; i < superWords + plainHints; i++) {
+          const h = pickHint(pool, visible(out), Math.random, bannedRef.current);
           if (h) out.push(h);
         }
         return out;
@@ -328,7 +348,7 @@ export default function useArcadeRound({
     const id = setInterval(() => {
       const since = Date.now() - Math.max(lastActivity.current, startedAt);
       if (since < effects.autoHintMs) return;
-      const h = pickHint(missingRef.current, hintsRef.current, Math.random, bannedRef.current);
+      const h = pickHint(missingRef.current, visible(hintsRef.current), Math.random, bannedRef.current);
       lastActivity.current = Date.now();
       if (!h) return;
       setHints((prev) => [...prev, h]);
@@ -382,7 +402,12 @@ export default function useArcadeRound({
 /** The hint letters a level starts with: CATALEJO's (the first and last
  *  letters of one of the longest words) and PISTAS RÁPIDAS's (startHints,
  *  spread over the words) */
-function openingHints(effects: EraEffects, words: string[], banned?: ReadonlySet<string>): Hint[] {
+function openingHints(
+  effects: EraEffects,
+  words: string[],
+  banned?: ReadonlySet<string>,
+  alsoShown: Hint[] = [],
+): Hint[] {
   if (words.length === 0) return [];
   let shown: Hint[] = [];
   if (effects.spyglass) {
@@ -397,8 +422,9 @@ function openingHints(effects: EraEffects, words: string[], banned?: ReadonlySet
     );
   }
   for (let i = 0; i < effects.startHints; i++) {
-    const h = pickHint(words, shown, Math.random, banned);
+    const h = pickHint(words, [...alsoShown, ...shown], Math.random, banned);
     if (h) shown = [...shown, h];
   }
-  return shown;
+  // (CATALEJO's letters may be gift ones too: once each)
+  return uniqueHints(shown.filter((h) => !alsoShown.some((o) => o.word === h.word && o.index === h.index)));
 }

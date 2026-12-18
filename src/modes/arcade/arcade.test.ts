@@ -77,6 +77,8 @@ import {
   allowedHints,
   pickWordStarts,
   roomBarFactor,
+  uniqueHints,
+  WORDS_PER_HINT,
 } from "./lexio";
 
 /** Deterministic random numbers */
@@ -413,6 +415,24 @@ describe("LEXIO bar", () => {
 });
 
 describe("hints and lightning", () => {
+  it("never lands on a letter already on view (the gift letter's)", () => {
+    // ROSA shows its R as a gift: a hint on ROSA is one of the other three
+    const gift = [{ word: "ROSA", index: 0 }];
+    for (let i = 0; i < 30; i++) {
+      const h = pickHint(["ROSA"], gift, Math.random)!;
+      expect(h.index).not.toBe(0);
+    }
+    // …and the word with fewer letters on view goes first
+    for (let i = 0; i < 20; i++) expect(pickHint(["ROSA", "TACO"], gift, Math.random)!.word).toBe("TACO");
+    expect(pickWordStarts(["ROSA"], gift, 1)).toEqual([{ word: "ROSA", index: 1 }]);
+  });
+
+  it("shows each cell once", () => {
+    const a = [{ word: "ROSA", index: 0 }, { word: "TACO", index: 1 }];
+    expect(uniqueHints(a)).toBe(a);
+    expect(uniqueHints([...a, { word: "ROSA", index: 0 }])).toEqual(a);
+  });
+
   it("shows a letter of a missing word that isn't shown yet", () => {
     const r = seeded(2);
     const shown = [{ word: "TACON", index: 0 }];
@@ -649,6 +669,7 @@ describe("era rules", () => {
     expect(NO_ERA_EFFECTS).toMatchObject({
       autoHintMs: AUTO_HINT_MS,
       maxAutoHints: MAX_AUTO_HINTS,
+      wordsPerHint: WORDS_PER_HINT,
       comboWindowMs: COMBO_WINDOW_MS,
       refillFactor: REFILL_FACTOR,
       roundLoss: 1,
@@ -659,6 +680,8 @@ describe("era rules", () => {
     // (the first eras without PISTAS RÁPIDAS: a hint every 12 s, 5 at most)
     expect(eraEffectsFor(4, solo(1))).toMatchObject({ autoHintMs: 12000, maxAutoHints: 5 });
     expect(eraEffectsFor(8, solo(1))).toMatchObject({ autoHintMs: AUTO_HINT_MS, maxAutoHints: MAX_AUTO_HINTS });
+    // SIN PISTAS: none by time nor for words found (only MODO LEXIO's)
+    expect(eraEffectsFor(5, solo(9))).toMatchObject({ maxAutoHints: 0, wordsPerHint: 0 });
     expect(eraEffectsFor(7, solo(1))).toMatchObject({ spareFromPct: 90 });
     expect(eraEffectsFor(2, solo(1))).toMatchObject({ autoHintMs: 8000, shuffleMs: 5000 });
     expect(eraEffectsFor(3, solo(1))).toMatchObject({ xDouble: true, barFactor: 0.8, comboWindowMs: 5000 });

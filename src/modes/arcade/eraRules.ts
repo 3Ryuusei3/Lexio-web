@@ -12,7 +12,7 @@
  * every screen of a room gets the same rules without sending them.
  */
 import { SECONDS_PER_ROUND, THRESHOLD_EXTRA, isInfiniteEra } from "./eras";
-import { AUTO_HINT_MS, COMBO_WINDOW_MS, MAX_AUTO_HINTS, REFILL_FACTOR } from "./lexio";
+import { AUTO_HINT_MS, COMBO_WINDOW_MS, MAX_AUTO_HINTS, REFILL_FACTOR, WORDS_PER_HINT } from "./lexio";
 
 export type EraRuleKind = "good" | "bad";
 
@@ -48,6 +48,8 @@ export interface EraEffects {
   /** A hint letter after this long without a word; how many at most */
   autoHintMs: number;
   maxAutoHints: number;
+  /** A hint letter every this many words found out of MODO LEXIO (0: none) */
+  wordsPerHint: number;
   /** Words closer than this keep the combo going */
   comboWindowMs: number;
   /** The LEXIO bar's size × this */
@@ -100,6 +102,7 @@ export const NO_ERA_EFFECTS: EraEffects = {
   startHints: 0,
   autoHintMs: AUTO_HINT_MS,
   maxAutoHints: MAX_AUTO_HINTS,
+  wordsPerHint: WORDS_PER_HINT,
   comboWindowMs: COMBO_WINDOW_MS,
   barFactor: 1,
   refillFactor: REFILL_FACTOR,
@@ -180,7 +183,7 @@ export const ERA_RULES: Record<EraRuleId, EraRuleDef> = {
   spareTime: { kind: "good", apply: (e) => ({ ...e, extraSeconds: e.extraSeconds + 8 }) },
   tailwind: { kind: "good", apply: (e) => ({ ...e, rachaStepFactor: 2 }) },
   // ── Against ──
-  noHints: { kind: "bad", apply: (e) => ({ ...e, maxAutoHints: 0 }) },
+  noHints: { kind: "bad", apply: (e) => ({ ...e, maxAutoHints: 0, wordsPerHint: 0 }) },
   heavyBar: { kind: "bad", apply: (e) => ({ ...e, barFactor: e.barFactor * 1.25 }) },
   frozenRacha: { kind: "bad", apply: (e) => ({ ...e, rachaFrozen: true }) },
   // (it took 1 s more every round that wasn't perfect: now only without
