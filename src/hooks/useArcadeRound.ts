@@ -317,11 +317,6 @@ export default function useArcadeRound({
     if (started) {
       const s = started as { tier: number; sign: boolean };
       setMode(runOf(state, now, s.sign));
-      // HIPER LEXIO: once a game
-      if (s.tier === TIER_HYPER) {
-        const a = useArcadeStore.getState();
-        useArcadeStore.setState({ run: { ...a.run, hyperUsed: true } });
-      }
       // MODO LEXIO shows how 4 to 8 missing words start (SÚPER, three more;
       // HIPER, the first letter of every missing word)
       // (added to what is there now: a hint given in the same moment, or

@@ -9,7 +9,7 @@ import { BOARD_WORDS } from "../infinite";
  *
  * A ladder, not a switch: during MODO LEXIO the bar charges again, towards
  * SÚPER LEXIO (stronger, three more words' starts), and during SÚPER LEXIO
- * towards HIPER LEXIO (once a game: the first letter of every missing
+ * towards HIPER LEXIO (once a level: the first letter of every missing
  * word). When a step's clock runs out the player goes down one step with a
  * few seconds to climb again, not out; and once out, the bar charges again
  * in the same level, each time a bit bigger (so does each climb).
@@ -69,13 +69,18 @@ export interface LexioState {
   climbs: number;
 }
 
-/** The next step's bar: this many MODO LEXIO bars. SÚPER LEXIO asks for a
- *  whole one in MODO LEXIO's seconds; HIPER LEXIO, the same again in SÚPER
- *  LEXIO's (0.8 undoes the first climb's growth: 3–4 words chained). The
+/** The steps' bars, by board (December 2026): this much per word on the
+ *  board, so that HIPER LEXIO can be reached on every board, a small one
+ *  too. Entering MODO LEXIO already takes some 6 words chained (its bar
+ *  never goes under BAR_MIN); then SÚPER LEXIO some 3 more on a 12-word
+ *  board up to 4–5 on a 24-word one, and HIPER LEXIO about as many again:
+ *  11 to 15 words chained in all, nearly the whole board on small ones.
+ *  (It was a whole MODO LEXIO bar each, at least 60: some 11 words just to
+ *  get to SÚPER LEXIO, so on small boards HIPER was out of reach.) The
  *  era's growth of the bar stops at ×1 here (TIER_ERA_MAX): past it the
  *  steps asked for 6–7 words in 10 s, out of reach */
-export const SUPER_BAR_FACTOR = 1;
-export const HYPER_BAR_FACTOR = 0.8;
+export const SUPER_PER_BOARD_WORD = 4.5;
+export const HYPER_PER_BOARD_WORD = 3.75;
 export const TIER_ERA_MAX = 1;
 /** Each climb in the level makes the next one this much bigger */
 export const CLIMB_FACTOR = 1.25;
@@ -134,7 +139,7 @@ export interface LexioWord {
   usesX: boolean;
   boardWords: number;
   players?: number;
-  /** The highest step that can be reached (HIPER LEXIO: once a game) */
+  /** The highest step that can be reached */
   maxTier?: number;
 }
 
@@ -213,8 +218,9 @@ export function lexioOnWord(
   };
 }
 
-/** The bar towards a step (a part of the level's first MODO LEXIO bar;
- *  bigger with every climb already made in the level) */
+/** The bar towards a step (by board; bigger with every climb already made
+ *  in the level, but for HIPER LEXIO the climb to SÚPER LEXIO just made,
+ *  which it always needs) */
 export const tierSize = (
   tier: number,
   climbs: number,
@@ -223,9 +229,11 @@ export const tierSize = (
   tuning: LexioTuning = DEFAULT_LEXIO,
 ) =>
   Math.round(
-    barSize(boardWords, 0, players, Math.min(TIER_ERA_MAX, tuning.barFactor)) *
-      (tier >= TIER_HYPER ? HYPER_BAR_FACTOR : SUPER_BAR_FACTOR) *
-      Math.pow(CLIMB_FACTOR, Math.max(0, climbs)),
+    (tier >= TIER_HYPER ? HYPER_PER_BOARD_WORD : SUPER_PER_BOARD_WORD) *
+      boardWords *
+      roomBarFactor(players) *
+      Math.min(TIER_ERA_MAX, tuning.barFactor) *
+      Math.pow(CLIMB_FACTOR, Math.max(0, climbs - (tier >= TIER_HYPER ? 1 : 0))),
   );
 
 /** SÚPER LEXIO's first bar in a level */
@@ -280,7 +288,7 @@ export const lexioSuper = (goalReached: boolean, msFactor = 1): LexioMode => ({
   starts: 3,
 });
 
-/** HIPER LEXIO (once a game): ×5 before the goal and ×6 past it, and the
+/** HIPER LEXIO (once a level): ×5 before the goal and ×6 past it, and the
  *  first letter of every missing word (`starts`: all of them) */
 export const lexioHyper = (goalReached: boolean, msFactor = 1): LexioMode => ({
   multiplier: goalReached ? 6 : 5,
