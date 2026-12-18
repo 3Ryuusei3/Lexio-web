@@ -7,6 +7,7 @@
  * finishing it costs a second more and, some eras, gives a life.
  */
 import type { MechanicKey } from "../types";
+import { byBoardSize } from "../../utils/boardSize";
 
 export const ERA_SIZE = 3;
 
@@ -167,20 +168,26 @@ export function drawArcadeMechanics(
 export const START_TIME = 90;
 export const MIN_TIME = 40;
 /** What a level costs: 1 s, and 1 s more the era's last one (the
- *  threshold: 2 s). A perfect level costs half its own part, in whole
- *  seconds: nothing (the threshold, only the era's second); in the
- *  infinite era, where a level costs 2 s, 1 s (2 s the threshold).
- *  Seconds are never won back, however an era was played */
+ *  threshold: 2 s); in the infinite era 2 s (3 s the threshold). Perfect
+ *  levels too (only RELOJ A SALVO keeps them). Seconds are never won back,
+ *  however an era was played */
 export const SECONDS_PER_ROUND = 1;
 export const ERA_END_SECONDS = 1;
 
 /** Seconds for the next round when nothing else is known (see payClock) */
-export const secondsAfterRound = (isPerfect: boolean, gameTime: number, loss = SECONDS_PER_ROUND) =>
-  isPerfect ? 0 : Math.max(-loss, Math.min(0, MIN_TIME - gameTime));
+export const secondsAfterRound = (gameTime: number, loss = SECONDS_PER_ROUND) =>
+  Math.max(-loss, Math.min(0, MIN_TIME - gameTime));
 
-/** A level's own cost in seconds (a perfect one: half, rounded down) */
-export const levelCost = (perfect: boolean, loss = SECONDS_PER_ROUND) =>
-  perfect ? Math.floor(loss / 2) : loss;
+/** A level's own cost in seconds (perfect ones too: December 2026; they
+ *  get points and hints instead, see ./scoring and perfectHintsFor) */
+export const levelCost = (loss = SECONDS_PER_ROUND) => loss;
+
+/** The perfect prize's word starts on the next level: 2 on the smallest
+ *  board (12 words) up to 6 on the biggest (24), in proportion */
+export const PERFECT_HINTS_MIN = 2;
+export const PERFECT_HINTS_MAX = 6;
+export const perfectHintsFor = (boardWords: number) =>
+  byBoardSize(PERFECT_HINTS_MIN, PERFECT_HINTS_MAX, boardWords);
 
 /** What the clock moves for a cost: never below the minimum */
 export const payClock = (gameTime: number, cost: number) =>

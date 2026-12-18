@@ -1,7 +1,7 @@
 /**
  * INFINITO arcade: the new infinite mode (the old one stays as CLÁSICO, id
- * "infinite"). One level per round, eras of 3 levels with new challenges, a goal that grows one point per level, points per round with a
- * streak multiplier, the LEXIO bar and lives; every era a rule for and one
+ * "infinite"). One level per round, eras of 3 levels with new challenges, a goal that grows one point per level, points per round (a golden word
+ * ×2 on every board), the LEXIO bar and lives; every era rules for and
  * against. Rules: ./eras, ./scoring, ./lexio, ./eraRules. Saved in
  * run_scores.
  */
@@ -101,8 +101,8 @@ const arcadeMode: GameModeDefinition = {
   levelsToAdvance: (pct) => (pct > 0 ? 1 : 0),
   // Settled at the end of the round (round + era end, see ./run); without
   // it (rooms' players), the round alone
-  secondsAfterRound: ({ isPerfect, gameTime }) =>
-    useArcadeStore.getState().last?.seconds ?? secondsAfterRound(isPerfect, gameTime),
+  secondsAfterRound: ({ gameTime }) =>
+    useArcadeStore.getState().last?.seconds ?? secondsAfterRound(gameTime),
   generatesMechanics: true,
   // (in the order this game meets them)
   drawMechanics: (level, previous, rand) =>

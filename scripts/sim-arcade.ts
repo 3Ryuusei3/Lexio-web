@@ -5,7 +5,7 @@
  * time that grows with its length, with how rare it is and with the
  * level's challenges. Profiles are calibrated on level 1 boards (share of
  * the words they find in 90 s). The era's rules count where they touch
- * the goal, the clock, the streak or the RED. The LEXIO ladder is played
+ * the goal, the clock or the RED. The LEXIO ladder is played
  * over the times the model found its words (points, how often each step
  * comes); the X tile and the hint letters aren't (the model doesn't use
  * them, so real players fill the bar more often than it says).
@@ -15,9 +15,8 @@
 import { readFileSync } from "node:fs";
 
 import { getLanguageConstants } from "../src/constant";
-import arcadeMode, { THRESHOLD_LEN, arcadeBoardSpec } from "../src/modes/arcade";
-import { ON_TIME_PCT } from "../src/modes/arcade/scoring";
-import { START_TIME, drawArcadeMechanics, eraOf, goalPct, isThreshold } from "../src/modes/arcade/eras";
+import arcadeMode, { arcadeBoardSpec } from "../src/modes/arcade";
+import { START_TIME, drawArcadeMechanics, eraOf, goalPct } from "../src/modes/arcade/eras";
 import { eraEffectsFor } from "../src/modes/arcade/eraRules";
 import { newRun, settleRound } from "../src/modes/arcade/run";
 import { emptyLexio, lexioOnWord, lexioSettle, lexioTier, TIER_HYPER, TIER_SUPER } from "../src/modes/arcade/lexio";
@@ -126,10 +125,6 @@ interface RunResult {
   score: number;
   time: number;
   livesUsed: number;
-  bestStreak: number;
-  bestRacha: number;
-  /** Share of the levels passed that were on time */
-  onTime: number;
   /** Minutes played (rounds, plus 25 s between levels) */
   minutes: number;
   /** Levels played; in how many MODO LEXIO / SÚPER LEXIO came; HIPER */
@@ -150,8 +145,6 @@ function simulateRun(tau: number, failsAt: number[], passPct: number[][]) {
   let level = 1;
   let gameTime = START_TIME;
   let previous: MechanicKey[] = [];
-  let passedN = 0;
-  let onTimeN = 0;
   const st = { minutes: 0, levels: 0, withLexio: 0, withSuper: 0, hyper: 0, fills: 0, letters: 0, lexio: 0, byEra: {} as Record<number, [number, number]> };
   let hyperUsed = false;
   const result = () => ({
@@ -160,9 +153,6 @@ function simulateRun(tau: number, failsAt: number[], passPct: number[][]) {
     score: run.score,
     time: gameTime,
     livesUsed: run.livesUsed,
-    bestStreak: run.bestStreak,
-    bestRacha: run.bestRacha,
-    onTime: passedN ? onTimeN / passedN : 0,
   });
   while (level <= MAX_LEVEL) {
     // (in this game's order of challenges)
@@ -220,10 +210,6 @@ function simulateRun(tau: number, failsAt: number[], passPct: number[][]) {
     eb[0]++;
     if (fillsHere) eb[1]++;
     st.minutes += (Math.min(end, clock) + 25) / 60;
-    // The streak: the goal on time, the threshold's long word
-    const onTime = reachedAt !== null && reachedAt <= clock * (1 - ON_TIME_PCT / 100);
-    const longLen = isThreshold(level) && eraOf(level) > 1 ? THRESHOLD_LEN(eraOf(level)) : 99;
-    const longWord = found.slice(0, used).some((f) => f.w.length >= longLen);
     const pct = Math.round((got / total) * 100);
     (passPct[level] ??= []).push(pct);
     const r = settleRound(run, {
@@ -237,17 +223,11 @@ function simulateRun(tau: number, failsAt: number[], passPct: number[][]) {
       isPerfect: used === board.possibleWords.length,
       gameTime,
       effects: fx,
-      onTime,
-      longWord,
       longestFound: found
         .slice(0, used)
         .some((f) => f.w.length >= Math.max(...board.possibleWords.map((w) => w.length))),
     });
     run = r.run;
-    if (passed) {
-      passedN++;
-      if (onTime) onTimeN++;
-    }
     if (!passed) failsAt.push(level);
     if (r.outcome.gameOver) return result();
     gameTime += r.outcome.seconds;
@@ -301,11 +281,6 @@ for (const [name, share] of PROFILES) {
   );
   console.log(
     `   % of the board by level: L1 ${avgPct(1)} · L3 ${avgPct(3)} · L6 ${avgPct(6)} · L10 ${avgPct(10)} · L15 ${avgPct(15)} · L20 ${avgPct(20)} · L30 ${avgPct(30)}`,
-  );
-  console.log(
-    `   streak: best p50 ${q(results.map((r) => r.bestStreak), 0.5)} (×${q(results.map((r) => r.bestRacha), 0.5)})` +
-      ` · p90 ${q(results.map((r) => r.bestStreak), 0.9)} (×${q(results.map((r) => r.bestRacha), 0.9)})` +
-      ` · levels on time ${Math.round(100 * (results.reduce((a, r) => a + r.onTime, 0) / RUNS))} %`,
   );
   const tot = (f: (r: RunResult) => number) => results.reduce((a, r) => a + f(r), 0);
   const mins = results.map((r) => r.minutes);

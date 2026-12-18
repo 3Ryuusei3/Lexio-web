@@ -4878,17 +4878,6 @@ html.mobile main:has(.screen-actions) .babel-scroll {
   }
 }
 
-// Palabra de oro (event): the golden word's slot shines (not its letters)
-.word.word--golden:not(.word--stolen) {
-  border-color: var(--clr-accent-primary);
-  box-shadow: 0 0 0 0.125rem rgba(255, 204, 31, 0.55);
-  box-shadow: 0 0 0 0.125rem color-mix(in srgb, var(--clr-accent-primary) 55%, transparent);
-
-  .letter {
-    border-color: var(--clr-accent-primary);
-  }
-}
-
 // Special tiles: the tile's border in its colour and its mark inside the
 // top corner (×2 points, $ a coin, +2s seconds) for every word with that
 // letter
@@ -5985,15 +5974,6 @@ html.mobile .babel-players-modal {
 html.mobile .boss-info .modal__close {
   top: 0.625rem;
   right: 0.625rem;
-}
-
-// INFINITO arcade, desktop: the streak in the box's top right corner
-// (facing the difficulty and lives)
-.arcade-top-racha {
-  position: absolute;
-  top: 1rem;
-  right: 1rem;
-  z-index: 3;
 }
 
 // An elite floor's ribbon: the boss's minion (its colour, a star before);

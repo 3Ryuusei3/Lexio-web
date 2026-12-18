@@ -1,6 +1,6 @@
 /**
- * INFINITO arcade between rounds: the pieces its screens share (lives and
- * streak on top, the era's strip, the round's numbers, what comes next and
+ * INFINITO arcade between rounds: the pieces its screens share (lives on
+ * top, the era's strip, the round's numbers, what comes next and
  * its challenges, the era's rules). They use BABEL's classes: the same look.
  */
 import { useState } from "react";
@@ -34,9 +34,6 @@ import { activeMechanics, arcadeObjectivePct } from "../../modes/arcade";
 import { groupGoalDelta, useGroupSize } from "../../modes/groupGoal";
 import type { MechanicKey } from "../../modes/types";
 
-import { fmtRacha } from "../../modes/arcade/scoring";
-
-export { fmtRacha };
 export const fmtNum = (n: number) => n.toLocaleString("es-ES");
 
 /** The era's name: "ERA 3" or "ERA INFINITA" */
@@ -46,7 +43,7 @@ export function useEraName() {
     isInfiniteEra(era) ? t("arcade.eraInfinite", { era }) : t("arcade.era", { era });
 }
 
-/** Lives and streak at the top of the box (like BABEL's lives and coins) */
+/** Lives at the top of the box (like BABEL's lives and coins) */
 export function ArcadeTopPills() {
   const { t } = useTranslation();
   const isMobile = useMobileLayout();
@@ -57,31 +54,15 @@ export function ArcadeTopPills() {
       <HeartIcon /> {run.lives}
     </span>
   );
-  const racha = (
-    <span className="babel-purse__coins arcade-purse__racha" title={t("arcade.statRacha")}>
-      {!isMobile && t("arcade.rachaShort")} {run.streak}
-      {run.racha > 1 && <small> {fmtRacha(run.racha)}</small>}
-    </span>
-  );
   if (isMobile) {
-    return (
-      <div className="babel-purse arcade-purse babel-purse--corner">
-        {lives}
-        {racha}
-      </div>
-    );
+    return <div className="babel-purse arcade-purse babel-purse--corner">{lives}</div>;
   }
-  // Desktop: difficulty and lives on the left, the streak on the right
+  // Desktop: difficulty and lives on the left
   return (
-    <>
-      <div className="difficulty-tag babel-top-purse">
-        <DifficultyTag gameDifficulty={gameDifficulty} />
-        <div className="babel-purse arcade-purse babel-purse--pills">{lives}</div>
-      </div>
-      <div className="babel-top-purse arcade-top-racha">
-        <div className="babel-purse arcade-purse babel-purse--pills">{racha}</div>
-      </div>
-    </>
+    <div className="difficulty-tag babel-top-purse">
+      <DifficultyTag gameDifficulty={gameDifficulty} />
+      <div className="babel-purse arcade-purse babel-purse--pills">{lives}</div>
+    </div>
   );
 }
 
@@ -171,8 +152,8 @@ export function ArcadeEraStrip({
   );
 }
 
-/** The run's numbers in a row: this round, total, time, era (lives and the
- *  streak are the pills on top) */
+/** The run's numbers in a row: this round, total, time, era (lives are
+ *  the pill on top) */
 export function ArcadeStats({ points, pointsLabel }: { points: number; pointsLabel?: string }) {
   const { t } = useTranslation();
   const run = useArcadeStore((s) => s.run);
@@ -433,6 +414,18 @@ export function ArcadeEraRulesPanel({ era }: { era: number }) {
         {rules.bad.map((id) => (
           <EraRuleRow key={id} id={id} kind="bad" isNew={fresh.has(id)} />
         ))}
+        {/* (era 1: no rules, PISTAS RÁPIDAS's hints as its base) */}
+        {rules.good.length + rules.bad.length === 0 && (
+          <li className="arcade-reto arcade-rule arcade-rule--good">
+            <span className="arcade-reto__tile arcade-rule__tile" aria-hidden="true">
+              ▲
+            </span>
+            <span className="arcade-reto__text">
+              <strong>{t("arcade.rulesNone")}</strong>
+              <small>{t("arcade.rulesNoneDesc")}</small>
+            </span>
+          </li>
+        )}
       </ul>
       {isInfiniteEra(era) && (
         <span className="babel-next-panel__tag">

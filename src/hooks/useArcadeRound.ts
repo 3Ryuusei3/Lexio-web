@@ -10,6 +10,7 @@ import {
   allowedHints,
   pickFirstLetters,
   pickHint,
+  pickStartHint,
   pickWordStarts,
   uniqueHints,
   LEXIO_BANNER_MS,
@@ -19,7 +20,8 @@ import {
   type LexioState,
   type LexioTuning,
 } from "../modes/arcade/lexio";
-import { LONG_WORD_LEN, type EraEffects } from "../modes/arcade/eraRules";
+import { type EraEffects } from "../modes/arcade/eraRules";
+import { GOLDEN_FACTOR, GOLDEN_SECONDS } from "../modes/golden";
 import useArcadeStore from "../store/useArcadeStore";
 
 export interface ArcadeRoundState {
@@ -65,6 +67,8 @@ export interface LexioRun {
   ext?: number;
 }
 
+const NO_GOLDEN: readonly string[] = [];
+
 interface Input {
   enabled: boolean;
   /** Found words, in the order they came */
@@ -89,6 +93,12 @@ interface Input {
   /** Letters other sources already show (the gift letter): no hint lands
    *  on them */
   alsoShown?: Hint[];
+  /** The perfect prize: how many missing words show how they start as
+   *  the level begins */
+  perfectStarts?: number;
+  /** The golden words: they charge the bar GOLDEN_FACTOR times and give
+   *  GOLDEN_SECONDS each */
+  goldenWords?: readonly string[];
 }
 
 /**
@@ -114,6 +124,8 @@ export default function useArcadeRound({
   hyperAvailable = true,
   secretLetters = "",
   alsoShown,
+  perfectStarts = 0,
+  goldenWords = NO_GOLDEN,
 }: Input): ArcadeRoundState {
   const alsoShownRef = useRef<Hint[]>(alsoShown ?? []);
   alsoShownRef.current = alsoShown ?? [];
@@ -133,7 +145,7 @@ export default function useArcadeRound({
   const [mode, setMode] = useState<LexioRun | null>(null);
   // From the start: CATALEJO's letters, PISTAS RÁPIDAS's two
   const [hints, setHints] = useState<Hint[]>(() =>
-    openingHints(effects, possibleWords, new Set(secretLetters.toLowerCase()), alsoShown),
+    openingHints(effects, possibleWords, new Set(secretLetters.toLowerCase()), alsoShown, perfectStarts),
   );
   const [autoHints, setAutoHints] = useState(0);
   const [lexioWords, setLexioWords] = useState<Record<string, number>>({});
@@ -162,7 +174,7 @@ export default function useArcadeRound({
   // The board can arrive after the first render: they wait for it
   useEffect(() => {
     if (!enabled || hintsRef.current.length > 0) return;
-    const opening = openingHints(effects, possibleWords, bannedRef.current, alsoShownRef.current);
+    const opening = openingHints(effects, possibleWords, bannedRef.current, alsoShownRef.current, perfectStarts);
     if (opening.length > 0) setHints(opening);
     // (only once the board is there)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -222,9 +234,9 @@ export default function useArcadeRound({
     let started: { tier: number; sign: boolean } | null = null;
     const inMode: Record<string, number> = {};
     const inTier: Record<string, number> = {};
-    // LARGUITAS: long words give seconds
-    const longOnes = fresh.filter((w) => w.length >= LONG_WORD_LEN).length;
-    if (effects.longWordSeconds > 0 && longOnes > 0) addSeconds(longOnes * effects.longWordSeconds);
+    // Golden words give seconds
+    const golden = fresh.filter((w) => goldenWords.includes(w)).length;
+    if (golden > 0) addSeconds(golden * GOLDEN_SECONDS);
     // SÚPER / HIPER LEXIO on: every word found gives a hint (a letter of a
     // missing word)
     let superWords = 0;
@@ -245,7 +257,8 @@ export default function useArcadeRound({
       if (state.tier >= TIER_SUPER) superWords++;
       const { state: next, filled, tierUp } = lexioOnWord(state, {
         at: now,
-        length: w.length,
+        // (golden words charge GOLDEN_FACTOR times)
+        length: goldenWords.includes(w) ? w.length * GOLDEN_FACTOR : w.length,
         usesX: !!xLetter && w.includes(xLetter),
         boardWords: possibleWords.length,
         players,
@@ -348,14 +361,16 @@ export default function useArcadeRound({
     const id = setInterval(() => {
       const since = Date.now() - Math.max(lastActivity.current, startedAt);
       if (since < effects.autoHintMs) return;
-      const h = pickHint(missingRef.current, visible(hintsRef.current), Math.random, bannedRef.current);
+      // (from era 5, how a word starts)
+      const pick = effects.startHintsOnly ? pickStartHint : pickHint;
+      const h = pick(missingRef.current, visible(hintsRef.current), Math.random, bannedRef.current);
       lastActivity.current = Date.now();
       if (!h) return;
       setHints((prev) => [...prev, h]);
       setAutoHints((n) => n + 1);
     }, 500);
     return () => clearInterval(id);
-  }, [enabled, over, autoHints, startedAt, effects.maxAutoHints, effects.autoHintMs]);
+  }, [enabled, over, autoHints, startedAt, effects.maxAutoHints, effects.autoHintMs, effects.startHintsOnly]);
 
   // Every word worth more: MODO LEXIO's ×2 / ×3, and FICHA DE ORO's ×2 on
   // the words with the X tile (both: they multiply)
@@ -400,13 +415,14 @@ export default function useArcadeRound({
 }
 
 /** The hint letters a level starts with: CATALEJO's (the first and last
- *  letters of one of the longest words) and PISTAS RÁPIDAS's (startHints,
- *  spread over the words) */
+ *  letters of one of the longest words), PISTAS RÁPIDAS's (startHints,
+ *  spread over the words) and the perfect prize's word starts */
 function openingHints(
   effects: EraEffects,
   words: string[],
   banned?: ReadonlySet<string>,
   alsoShown: Hint[] = [],
+  starts = 0,
 ): Hint[] {
   if (words.length === 0) return [];
   let shown: Hint[] = [];
@@ -423,6 +439,10 @@ function openingHints(
   }
   for (let i = 0; i < effects.startHints; i++) {
     const h = pickHint(words, [...alsoShown, ...shown], Math.random, banned);
+    if (h) shown = [...shown, h];
+  }
+  for (let i = 0; i < starts; i++) {
+    const h = pickStartHint(words, [...alsoShown, ...shown], Math.random, banned);
     if (h) shown = [...shown, h];
   }
   // (CATALEJO's letters may be gift ones too: once each)

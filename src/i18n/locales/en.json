@@ -1069,8 +1069,8 @@
       },
       "target": {
         "name": "BULLSEYE",
-        "desc": "A WORD A FLOOR SHINES AND SHOWS ITS FIRST LETTER: DOUBLE POINTS, +8 S AND 2 COINS",
-        "descUp": "A WORD SHINES AND SHOWS ITS FIRST LETTER (DOUBLE POINTS, +8 S, 2 COINS), AND THE LONGEST ONE TOO (+50 POINTS, +8 S, 2 COINS)"
+        "desc": "3 GOLDEN WORDS A FLOOR, NOT 1, AND THEY SHOW THEIR FIRST LETTER: ×3 POINTS, +3 S AND 2 COINS EACH",
+        "descUp": "5 GOLDEN WORDS A FLOOR, AND THEY SHOW THEIR FIRST LETTER: ×3 POINTS, +3 S AND 2 COINS EACH"
       },
       "tide": {
         "name": "TIDE",
@@ -1939,8 +1939,6 @@
       "challengesSpeed": "CHALLENGES AND SPEED",
       "qualityThresholds": "QUALITY AND THRESHOLDS",
       "eras": "ERAS",
-      "rachas": "STREAKS",
-      "rachasDetail": "BEST {{n}} ({{x}})",
       "score": "SCORE",
       "breakdown": "BREAKDOWN",
       "lastWords": "LAST WORDS · LEVEL {{level}}",
@@ -1960,16 +1958,15 @@
       "finalScore": "FINAL SCORE",
       "finalDetail": "{{n}} ERAS · LEVEL {{level}}",
       "seeStats": "SEE STATS",
-      "seePoints": "BACK TO THE POINTS"
+      "seePoints": "BACK TO THE POINTS",
+      "perfect": "PERFECTS"
     },
-    "rachaShort": "STREAK",
     "statPoints": "POINTS",
     "statTotal": "TOTAL",
     "statTime": "TIME",
     "statLevel": "LEVEL",
     "statEra": "ERA",
     "statLives": "LIVES",
-    "statRacha": "STREAK",
     "statEraPoints": "ERA POINTS",
     "statGoal": "GOAL",
     "statMissing": "YOU MISSED",
@@ -1987,9 +1984,6 @@
     "rowSpeedDetail": "{{s}} OF {{total}} S · {{pct}} % OF THE LETTERS",
     "rowQualityDetail": "{{pct}} % OF THE BOARD",
     "rowThresholdDetail": "THE ERA'S LAST LEVEL",
-    "subtotal": "SUBTOTAL",
-    "multipliers": "MULTIPLIERS",
-    "rachaDetail": "STREAK",
     "levelTotal": "LEVEL {{level}}",
     "run": "YOUR SCORE SO FAR",
     "skip": "SHOW ALL",
@@ -2010,15 +2004,12 @@
     "eraPointsRow": "ERA POINTS",
     "eraPointsDetail": "50 × ERA {{era}}",
     "lifeText": "LEVEL {{level}} WASN'T CLEARED, BUT YOU HAD A LIFE: THE LEVEL IS PLAYED AGAIN WITH ANOTHER BOARD.",
-    "lifeNoneLeft": "NO LIVES LEFT · THE STREAK GOES BACK TO 0",
-    "lifeRachaReset": "THE STREAK GOES BACK TO 0",
+    "lifeNoneLeft": "NO LIVES LEFT",
     "lifeCostNone": "NO LIVES LEFT",
     "lifeCostSome_one": "{{count}} LIFE LEFT",
     "lifeCostSome_other": "{{count}} LIVES LEFT",
-    "lifeCostRacha": "THE STREAK GOES BACK TO 0",
     "lifeCostPoints": "THIS TRY SCORES NO POINTS",
     "netCostLife": "NO LIFE SPENT",
-    "netCostRacha": "THE STREAK STAYS AS IT WAS",
     "statMissingPts": "POINTS SHORT",
     "missed": "YOU MISSED ({{n}})",
     "repeatLevel": "PLAY LEVEL {{level}} AGAIN",
@@ -2051,7 +2042,6 @@
     "era": "ERA {{era}}",
     "eraInfinite": "ERA {{era}} · ENDLESS",
     "level": "LEVEL {{n}}/3",
-    "racha": "STREAK ×{{x}}",
     "lives_one": "{{count}} LIFE",
     "lives_other": "{{count}} LIVES",
     "roundPoints": "ROUND POINTS",
@@ -2066,7 +2056,6 @@
     "rowSpeed": "SPEED",
     "rowQuality": "QUALITY",
     "rowThreshold": "THRESHOLD",
-    "rowRacha": "STREAK",
     "rowEra": "END OF ERA {{era}}",
     "total": "TOTAL",
     "eraDone": "ERA {{era}} CLEARED!",
@@ -2112,7 +2101,7 @@
     "ruleBad": "AGAINST YOU",
     "netTitle": "THE NET CATCHES YOU!",
     "netText": "LEVEL {{level}} WASN'T CLEARED, BUT THIS ERA'S NET GIVES YOU ANOTHER GO: THE LEVEL IS PLAYED AGAIN WITH ANOTHER BOARD.",
-    "netKeep": "NO LIFE SPENT, AND THE STREAK STAYS AS IT WAS",
+    "netKeep": "NO LIFE SPENT",
     "eraRoundNet": "NET",
     "eraRepeatedNote": "LEVEL {{level}} · {{why}}: NO POINTS",
     "rules": {
@@ -2147,39 +2136,23 @@
       },
       "perfectBonus": {
         "name": "PERFECT PRIZE",
-        "desc": "ROUNDS AT 90 % OR MORE COUNT AS PERFECT FOR THE CLOCK"
+        "desc": "ROUNDS AT 90 % OR MORE GET THE PERFECT PRIZE"
       },
       "spyglass": {
         "name": "SPYGLASS",
         "desc": "SEE THE LONGEST WORD'S 1ST AND LAST"
       },
-      "longWords": {
-        "name": "LONG ONES",
-        "desc": "WORDS OF 7+ LETTERS: +2 S"
-      },
       "spareTime": {
         "name": "GENEROUS CLOCK",
         "desc": "8 S MORE ON EVERY LEVEL"
       },
-      "tailwind": {
-        "name": "TAILWIND",
-        "desc": "ON TIME ADDS 2 TO THE STREAK"
-      },
       "noHints": {
-        "name": "NO HINTS",
-        "desc": "HINTS ONLY IN LEXIO MODE"
+        "name": "FEW HINTS",
+        "desc": "NO LETTERS AT THE START, A HINT EVERY 30 S (2 AT MOST) AND ONE EVERY 5 WORDS"
       },
       "heavyBar": {
         "name": "HEAVY BAR",
         "desc": "THE LEXIO BAR IS 25 % BIGGER"
-      },
-      "frozenRacha": {
-        "name": "FROZEN STREAK",
-        "desc": "THE STREAK WON'T GROW THIS ERA"
-      },
-      "greedyClock": {
-        "name": "GREEDY CLOCK",
-        "desc": "WITHOUT THE BOARD'S LONGEST WORD: −1 S MORE"
       },
       "glass": {
         "name": "GLASS",
@@ -2204,25 +2177,25 @@
       "noTip": {
         "name": "NO TIP",
         "desc": "TIME LEFT DOESN'T SCORE"
+      },
+      "safeClock": {
+        "name": "SAFE CLOCK",
+        "desc": "FIND 90 % OF THE BOARD AND THE LEVEL COSTS NO SECONDS"
+      },
+      "goldenWords": {
+        "name": "GOLDEN WORDS",
+        "desc": "3 GOLDEN WORDS ON EVERY LEVEL, NOT 1"
       }
-    },
-    "onTime": "ON TIME! STREAK +1",
-    "longWord": "LONG WORD! STREAK +1",
-    "streakNext": "{{n}} MORE FOR {{x}}",
-    "streakWhy": {
-      "perfect": "PERFECT +2",
-      "onTime": "ON TIME +1",
-      "late": "LATE −1",
-      "life": "LIFE SPENT: BACK TO 0",
-      "kept": "STAYS THE SAME",
-      "frozen": "FROZEN",
-      "longWord": "LONG WORD +1"
     },
     "welcome": {
       "title": "WELCOME TO ENDLESS!",
       "sub": "EVERY 3 LEVELS A NEW ERA BEGINS WITH ITS OWN RULES: SOME HELP YOU, OTHERS MAKE IT HARDER. HOW FAR CAN YOU GO?",
       "rules": "WHAT ERA {{era}} BRINGS",
-      "level": "YOUR FIRST LEVEL"
+      "level": "YOUR FIRST LEVEL",
+      "hintsName": "HINTS TO SPARE",
+      "hintsDesc": "5 HINT LETTERS AND ANOTHER EVERY 8 S, TO WARM UP",
+      "goldenName": "GOLDEN WORD",
+      "goldenDesc": "ON EVERY LEVEL: IT COUNTS ×3 AND GIVES 2 S"
     },
     "lexioSign": "LEXIO MODE!",
     "superSign": "SUPER LEXIO!",
@@ -2230,7 +2203,13 @@
     "hyperMode": "HYPER LEXIO! ×{{x}}",
     "hyperPill": "HYPER ×{{x}} · {{s}} S",
     "lexioGain": "+0.5 S",
-    "superGain": "+1 S"
+    "superGain": "+1 S",
+    "rowGolden": "GOLDEN WORDS",
+    "rowGoldenDetail": "THEIR POINTS ×3",
+    "rowPerfect": "PERFECT",
+    "rowPerfectDetail": "+{{pct}} % OF THE LETTERS",
+    "rulesNone": "NO RULES",
+    "rulesNoneDesc": "5 HINT LETTERS AND ANOTHER EVERY 8 S, TO WARM UP"
   },
   "modes": {
     "arcade": "ENDLESS",
@@ -2249,7 +2228,7 @@
   "home": {
     "whatToPlay": "WHAT ARE WE PLAYING?",
     "modeDesc": {
-      "arcade": "ERAS OF 3 LEVELS, STREAKS AND THE LEXIO BAR",
+      "arcade": "ERAS OF 3 LEVELS, A GOLDEN WORD AND THE LEXIO BAR",
       "infinite": "LEVEL AFTER LEVEL, UNTIL THE CLOCK BEATS YOU",
       "babel": "CLIMB 10 FLOORS WITH CARDS AND BEAT THE BOSS",
       "daily": "ONE WORD A DAY, THE SAME FOR EVERYONE",
@@ -3473,8 +3452,8 @@
         "p": "EVERY ERA BRINGS RULES THAT HELP YOU AND OTHERS THAT MAKE IT HARDER, MORE AND MORE. YOU SEE THEM AS THE ERA STARTS."
       },
       "s5": {
-        "h": "BUILD A STREAK",
-        "p": "REACH THE GOAL FAST, LEVEL AFTER LEVEL, AND YOUR STREAK WILL MULTIPLY YOUR POINTS. IF YOU TAKE TOO LONG, IT DROPS."
+        "h": "THE GOLDEN WORD",
+        "p": "EVERY LEVEL HAS A GOLDEN WORD. FIND IT AND IT COUNTS ×3: IN POINTS, TOWARDS THE GOAL AND IN THE LEXIO BAR. AND IT GIVES YOU 2 SECONDS."
       },
       "s6": {
         "h": "THE LEXIO BAR",
@@ -3486,7 +3465,7 @@
       },
       "s8": {
         "h": "TIME AND LIVES",
-        "p": "THE CLOCK GETS SHORTER LITTLE BY LITTLE. NOW AND THEN YOU EARN AN EXTRA LIFE, IF YOU GET STUCK A HINT LETTER APPEARS, AND ANOTHER ONE EVERY 3 WORDS OUT OF LEXIO MODE.",
+        "p": "THE CLOCK GETS SHORTER EVERY LEVEL, EVEN IF YOU GET IT PERFECT; A PERFECT LEVEL EARNS POINTS AND WORD STARTS ON THE NEXT ONE. NOW AND THEN YOU EARN AN EXTRA LIFE, AND HINT LETTERS ALWAYS SHOW UP: OVER TIME AND EVERY 3 WORDS OUTSIDE LEXIO MODE.",
         "note": "THE GOOD OLD INFINITE IS STILL IN «CLASSIC»"
       },
       "s9": {
@@ -3495,12 +3474,14 @@
       },
       "ill": {
         "goodDesc": "MORE TIME TO CHAIN WORDS",
-        "badDesc": "NO HINT LETTERS",
-        "fast": "FAST ▲",
-        "late": "LATE ▼",
+        "badDesc": "FEWER HINT LETTERS",
         "life": "EXTRA LIFE",
         "hint": "HINT LETTER",
-        "typeHere": "TYPE THE WORD"
+        "typeHere": "TYPE THE WORD",
+        "golden": "GOLDEN WORD ×3",
+        "goldenPoints": "POINTS",
+        "goldenGoal": "GOAL",
+        "goldenBar": "BAR"
       }
     },
     "infinite": {
@@ -3559,7 +3540,7 @@
       },
       "s5": {
         "h": "COINS AND SHOP",
-        "p": "YOU EARN COINS AS YOU CLIMB. SPEND THEM AT THE SHOP: CARDS, ITEMS OR AN EXTRA LIFE IN CASE YOU FAIL A FLOOR."
+        "p": "YOU EARN COINS AS YOU CLIMB (EVERY FLOOR HAS A GOLDEN WORD: ×3 POINTS, +2 S AND 1 COIN). SPEND THEM AT THE SHOP: CARDS, ITEMS OR AN EXTRA LIFE IN CASE YOU FAIL A FLOOR."
       },
       "s6": {
         "h": "THE FINAL BOSS",

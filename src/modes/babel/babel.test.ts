@@ -741,8 +741,11 @@ describe("new cards", () => {
     expect(opening.kickoffWords).toBe(3);
     const bolt = computeEffects([{ id: "bolt", upgraded: false }]);
     expect([bolt.boltSeconds, bolt.boltCoins]).toEqual([20, 3]);
-    const target = computeEffects([{ id: "target", upgraded: true }]);
-    expect(target.hunterPoints).toBe(50);
+    // Diana: the golden words (one a floor without her; three, five mejorada)
+    expect(computeEffects([]).targetWords).toBe(1);
+    const target = computeEffects([{ id: "target", upgraded: false }]);
+    expect([target.targetWords, target.targetSeconds, target.targetCoins, target.targetReveal]).toEqual([3, 3, 2, true]);
+    expect(computeEffects([{ id: "target", upgraded: true }])).toMatchObject({ targetWords: 5, hunterPoints: 0 });
     for (const id of RETIRED_CARDS) expect(CARD_BY_ID[id]?.eventOnly, id).toBe(true);
   });
 
@@ -1032,8 +1035,8 @@ describe("BABEL ESTRATEGA", () => {
 describe("BABEL merged cards", () => {
   it("every merged reward names real cards, the retired one first when owned", () => {
     for (const ids of Object.values(MERGED_SOURCES)) for (const id of ids) expect(CARD_BY_ID[id]).toBeDefined();
-    expect(sourceCard([], "hunter")).toBe("target");
-    expect(sourceCard([{ id: "hunter" }], "hunter")).toBe("hunter");
+    expect(sourceCard([], "anagram")).toBe("rhyme");
+    expect(sourceCard([{ id: "anagram" }], "anagram")).toBe("anagram");
   });
 
   it("Rayo's floor bonus goes to the card that gives it", () => {

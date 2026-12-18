@@ -18,19 +18,13 @@ import {
   newChallengeOrder,
   newMechanicAt,
   objectivePct,
+  perfectHintsFor,
   secondsAfterRound,
   unlockedMechanics,
 } from "./eras";
 import useArcadeStore from "../../store/useArcadeStore";
-import {
-  fmtRacha,
-  nextRachaTier,
-  nextStreak,
-  qualityBonus,
-  rachaMultiplier,
-  roundScore,
-  speedPoints,
-} from "./scoring";
+import { PERFECT_SHARE, qualityBonus, roundScore, speedPoints } from "./scoring";
+import { GOLDEN_MIN_LEN, goldenWordsOf } from "../golden";
 import {
   ALL_ERA_RULES,
   CONFLICTS,
@@ -38,7 +32,7 @@ import {
   FIXED_ERA_RULES,
   LAST_FIXED_ERA,
   NO_ERA_EFFECTS,
-  rulesCount,
+  DRAWN_RULES,
   forcedBad,
   NO_GAIN_FROM,
   eraEffects,
@@ -208,14 +202,12 @@ describe("board", () => {
 });
 
 describe("time and lives", () => {
-  it("costs 1 s a level, nothing a perfect one, never below 40 s", () => {
-    expect(secondsAfterRound(false, 70)).toBe(-1);
-    expect(secondsAfterRound(true, 70)).toBe(0);
-    expect(secondsAfterRound(false, 40)).toBe(0);
-    expect(levelCost(false)).toBe(1);
-    expect(levelCost(true)).toBe(0);
-    // (the infinite era: 2 s, a perfect one 1 s)
-    expect(levelCost(true, 2)).toBe(1);
+  it("costs 1 s every level, a perfect one too, never below 40 s", () => {
+    expect(secondsAfterRound(70)).toBe(-1);
+    expect(secondsAfterRound(40)).toBe(0);
+    expect(levelCost()).toBe(1);
+    // (the infinite era: 2 s)
+    expect(levelCost(2)).toBe(2);
     expect(payClock(80, 2)).toBe(-2);
     expect(payClock(41, 2)).toBe(-1);
     expect(payClock(40, 1)).toBe(0);
@@ -233,23 +225,24 @@ describe("time and lives", () => {
 });
 
 describe("points", () => {
-  it("adds up a round like the designs (level 12, ×1,3 → 455)", () => {
-    const s = roundScore(
-      {
-        level: 12,
-        letterPoints: 84,
-        lexioExtra: 0,
-        mechanics: 2,
-        secondsLeft: 18,
-        roundSeconds: 42,
-        completionPct: 78,
-        challengePoints: 60,
-        threshold: false,
-        passed: true,
-      },
-      1.3,
-    );
-    expect(s).toMatchObject({ letters: 84, level: 120, challenges: 25, speed: 36, quality: 25, challenge: 60, subtotal: 350, total: 455 });
+  it("adds up a round like the designs (level 12 → 350)", () => {
+    const r = {
+      level: 12,
+      letterPoints: 84,
+      lexioExtra: 0,
+      mechanics: 2,
+      secondsLeft: 18,
+      roundSeconds: 42,
+      completionPct: 78,
+      challengePoints: 60,
+      threshold: false,
+      passed: true,
+    };
+    expect(roundScore(r)).toMatchObject({ letters: 84, level: 120, challenges: 25, speed: 36, quality: 25, challenge: 60, perfect: 0, total: 350 });
+    // The perfect prize: 15 % of the letters
+    expect(roundScore({ ...r, perfectPrize: true })).toMatchObject({ perfect: Math.round(84 * PERFECT_SHARE), total: 363 });
+    // The golden word's extra is part of the letters (a line of its own)
+    expect(roundScore({ ...r, goldenExtra: 20 })).toMatchObject({ golden: 20, letters: 84, total: 350 });
   });
 
   it("weighs speed like the letters", () => {
@@ -262,30 +255,20 @@ describe("points", () => {
     expect([69, 70, 90, 100].map(qualityBonus)).toEqual([0, 25, 60, 150]);
   });
 
-  it("counts the levels in a row on time: +1, perfect +2, long word +1, late −1, a life to 0", () => {
-    const r = { passed: true, onTime: true, isPerfect: false, lifeUsed: false, longWord: false };
-    expect(nextStreak(4, r)).toEqual({ streak: 5, why: "onTime" });
-    expect(nextStreak(4, { ...r, isPerfect: true })).toEqual({ streak: 6, why: "perfect" });
-    expect(nextStreak(4, { ...r, longWord: true }).streak).toBe(6);
-    expect(nextStreak(4, { ...r, onTime: false })).toEqual({ streak: 3, why: "late" });
-    expect(nextStreak(0, { ...r, onTime: false }).streak).toBe(0);
-    // Late, but the long word: +1 all the same
-    expect(nextStreak(4, { ...r, onTime: false, longWord: true }).streak).toBe(5);
-    expect(nextStreak(7, { ...r, passed: false, lifeUsed: true })).toEqual({ streak: 0, why: "life" });
-    // Not passed, no life spent (the RED): as it was
-    expect(nextStreak(7, { ...r, passed: false })).toEqual({ streak: 7, why: "kept" });
-    // The era's rules
-    expect(nextStreak(4, r, { rachaFrozen: true })).toEqual({ streak: 4, why: "frozen" });
-    expect(nextStreak(4, { ...r, onTime: false }, { rachaFrozen: true }).streak).toBe(4);
-    expect(nextStreak(4, r, { rachaStepFactor: 2 }).streak).toBe(6);
-  });
-
-  it("multiplies by steps: 3 ×1,25, 6 ×1,5, 9 ×2", () => {
-    expect([0, 2, 3, 5, 6, 8, 9, 25].map(rachaMultiplier)).toEqual([1, 1, 1.25, 1.25, 1.5, 1.5, 2, 2]);
-    expect(nextRachaTier(0)).toEqual([3, 1.25]);
-    expect(nextRachaTier(7)).toEqual([9, 2]);
-    expect(nextRachaTier(9)).toBeNull();
-    expect([1, 1.25, 1.5, 2].map(fmtRacha)).toEqual(["×1,0", "×1,25", "×1,5", "×2,0"]);
+  it("picks golden words: the same for the same board, not the longest, 5+ letters, never all", () => {
+    const words = ["casa", "cosa", "saco", "cocas", "sacos", "ocasos", "cascos", "acosos"];
+    const [g] = goldenWordsOf(words);
+    expect(goldenWordsOf([...words].reverse())).toEqual([g]);
+    expect(g.length).toBeGreaterThanOrEqual(GOLDEN_MIN_LEN);
+    expect(g.length).toBeLessThan(6);
+    // Three: the two 5-letter ones first, then a shorter one
+    const three = goldenWordsOf(words, 3);
+    expect(three).toHaveLength(3);
+    expect(new Set(three).size).toBe(3);
+    expect(three.slice(0, 2).sort()).toEqual(["cocas", "sacos"]);
+    expect(three[2]).toHaveLength(4);
+    expect(goldenWordsOf(["casa", "cosa"], 5)).toHaveLength(1);
+    expect(goldenWordsOf([])).toEqual([]);
   });
 });
 
@@ -502,7 +485,7 @@ describe("run (settleRound)", () => {
 
   it("keeps every finished era: its levels and prize add up to the score with the open era", () => {
     let run = newRun();
-    for (let level = 1; level <= 7; level++) run = settleRound(run, { ...base, level, onTime: true }).run;
+    for (let level = 1; level <= 7; level++) run = settleRound(run, { ...base, level }).run;
     run = settleRound(run, { ...base, level: 8, passed: false }).run;
     expect(run.eras.map((e) => [e.era, e.levels])).toEqual([
       [1, 3],
@@ -512,22 +495,31 @@ describe("run (settleRound)", () => {
     expect(run.eras.reduce((n, e) => n + e.rounds + e.points, 0) + open).toBe(run.score);
   });
 
-  it("adds the round, grows the streak and takes 1 s", () => {
-    const { run, outcome } = settleRound(newRun(), { ...base, level: 2, onTime: true });
+  it("adds the round and takes 1 s", () => {
+    const { run, outcome } = settleRound(newRun(), { ...base, level: 2 });
     // 100 letters + 20 level + 11 speed (10 of 90 s) + 25 quality
     expect(outcome.points.total).toBe(156);
     expect(run.score).toBe(156);
-    expect(run.streak).toBe(1);
-    expect(outcome).toMatchObject({ streakBefore: 0, streakAfter: 1, streakWhy: "onTime" });
-    // The multiplier comes at 3 in a row, and counts from the next level
-    let r3 = { ...run, streak: 2 };
-    const third = settleRound(r3, { ...base, level: 3, onTime: true });
-    r3 = third.run;
-    expect(r3).toMatchObject({ streak: 3, racha: 1.25, bestStreak: 3 });
-    expect(third.outcome.points.racha).toBe(1);
-    expect(settleRound(r3, { ...base, level: 4, onTime: true }).outcome.points.racha).toBe(1.25);
     expect(outcome.seconds).toBe(-1);
     expect(outcome.eraEnd).toBeNull();
+    expect(outcome.perfectPrize).toBe(false);
+    expect(run.perfectNext).toBe(false);
+  });
+
+  it("a perfect level: 15 % of its letters and word starts on the next one, but its second all the same", () => {
+    const { run, outcome } = settleRound(newRun(), { ...base, level: 2, isPerfect: true, completionPct: 100 });
+    expect(outcome.perfectPrize).toBe(true);
+    expect(outcome.points.perfect).toBe(Math.round(100 * PERFECT_SHARE));
+    expect(run.perfectNext).toBe(true);
+    expect(run.totals.perfect).toBe(15);
+    expect(outcome.seconds).toBe(-1);
+    expect(perfectHintsFor(12)).toBe(2);
+    expect(perfectHintsFor(24)).toBe(6);
+  });
+
+  it("the golden word's extra counts in the letters, with its own line", () => {
+    const { outcome } = settleRound(newRun(), { ...base, level: 2, letterPoints: 130, goldenExtra: 30 });
+    expect(outcome.points).toMatchObject({ letters: 130, golden: 30 });
   });
 
   it("ends the era at the threshold: era points, seconds, new era", () => {
@@ -543,11 +535,11 @@ describe("run (settleRound)", () => {
     // The threshold: its level's second and the era's
     expect(outcome.eraEnd?.seconds).toBe(-1);
     expect(outcome.seconds).toBe(-2);
-    // A perfect threshold: only the era's second; a perfect level: nothing
+    // A perfect threshold too (a perfect level costs its second)
     const perfect = settleRound(run, { ...base, level: 3, isPerfect: true, completionPct: 100 });
     expect(perfect.outcome.eraEnd?.seconds).toBe(-1);
-    expect(perfect.outcome.seconds).toBe(-1);
-    expect(settleRound(newRun(), { ...base, level: 1, isPerfect: true, completionPct: 100 }).outcome.seconds).toBe(0);
+    expect(perfect.outcome.seconds).toBe(-2);
+    expect(settleRound(newRun(), { ...base, level: 1, isPerfect: true, completionPct: 100 }).outcome.seconds).toBe(-1);
     expect(after.era).toEqual({ roundsAt90: 0, lifeUsed: false, netUsed: false, secondsLost: 0, rounds: [] });
     expect(after.order).toEqual(run.order);
     // The era's end keeps its rounds
@@ -562,14 +554,12 @@ describe("run (settleRound)", () => {
     expect(after.lives).toBe(1);
   });
 
-  it("fails with a life: repeats, streak back to ×1", () => {
-    const run = { ...newRun(), lives: 1, streak: 7, racha: 1.5 };
+  it("fails with a life: repeats", () => {
+    const run = { ...newRun(), lives: 1 };
     const { run: after, outcome } = settleRound(run, { ...base, level: 17, passed: false, completionPct: 20 });
     expect(outcome.repeat).toBe(true);
     expect(outcome.gameOver).toBe(false);
     expect(after.lives).toBe(0);
-    expect(after.racha).toBe(1);
-    expect(after.streak).toBe(0);
     expect(after.era.lifeUsed).toBe(true);
     // A level played again scores nothing (only the try that passes it)
     expect(outcome.points.total).toBe(0);
@@ -582,7 +572,7 @@ describe("run (settleRound)", () => {
     }
     const tt = run.totals;
     const sum =
-      tt.letters + tt.levels + tt.challenges + tt.speed + tt.quality + tt.thresholds + tt.eras + tt.racha;
+      tt.letters + tt.levels + tt.challenges + tt.speed + tt.quality + tt.thresholds + tt.eras + (tt.perfect ?? 0);
     expect(sum).toBe(run.score);
     expect(tt.words).toBe(18);
     expect(tt.eras).toBe(50);
@@ -599,14 +589,18 @@ describe("era rules", () => {
   const solo = (seed: number) => ({ seed, room: false });
   const room = (seed: number) => ({ seed, room: true });
 
-  it("brings the same rules to eras 1–10, alone and in rooms: the warm-up only one for", () => {
+  it("brings the same rules to eras 1–10, alone and in rooms: none in era 1, one and one to era 5, two and two after", () => {
     expect(FIXED_ERA_RULES).toHaveLength(10);
     expect(LAST_FIXED_ERA).toBe(10);
-    expect(eraRulesFor(1, solo(1))).toEqual({ good: ["quickHints"], bad: [] });
-    expect(eraRulesFor(2, solo(1))).toEqual({ good: ["quickHints"], bad: ["nervousShuffle"] });
-    // Hints through era 3; era 5 the first without them
-    for (const era of [1, 2, 3, 4]) expect(eraRulesFor(era, solo(1)).bad).not.toContain("noHints");
-    expect(eraRulesFor(5, solo(9))).toEqual({ good: ["lowAim", "tailwind"], bad: ["greedyClock", "noHints"] });
+    expect(eraRulesFor(1, solo(1))).toEqual({ good: [], bad: [] });
+    expect(eraRulesFor(2, solo(1))).toEqual({ good: ["goldTile"], bad: ["nervousShuffle"] });
+    expect(eraRulesFor(4, solo(1))).toEqual({ good: ["safeClock"], bad: ["heavyBar"] });
+    expect(eraRulesFor(5, solo(9))).toEqual({ good: ["lowAim"], bad: ["noHints"] });
+    for (let era = 2; era <= LAST_FIXED_ERA; era++) {
+      const r = FIXED_ERA_RULES[era - 1];
+      const n = era <= 5 ? 1 : 2;
+      expect([r.good.length, r.bad.length]).toEqual([n, n]);
+    }
     for (let era = 1; era <= LAST_FIXED_ERA; era++) {
       const r = FIXED_ERA_RULES[era - 1];
       expect(eraRulesFor(era, room(era * 31))).toEqual(r);
@@ -622,20 +616,19 @@ describe("era rules", () => {
     expect(ALL_ERA_RULES).not.toContain("safetyNet");
   });
 
-  it("draws from era 11: two for and three or four against, nothing from the era before, nothing that clashes", () => {
+  it("draws from era 11: two for and two against, nothing from the era before, nothing that clashes", () => {
     for (const key of [solo(3), solo(77), room(5), room(1234)]) {
       for (let era = LAST_FIXED_ERA + 1; era <= 60; era++) {
         const r = eraRulesFor(era, key);
         const before = eraRulesFor(era - 1, key);
         const all = [...r.good, ...r.bad];
-        expect(r.good).toHaveLength(rulesCount(era).good);
-        expect(r.bad).toHaveLength(rulesCount(era).bad);
-        expect(all.some((id) => id === "perfectBonus" || id === "longWords")).toBe(false);
+        expect(r.good).toHaveLength(DRAWN_RULES.good);
+        expect(r.bad).toHaveLength(DRAWN_RULES.bad);
+        expect(all.some((id) => id === "safeClock")).toBe(false);
         expect(r.good.every((id) => ERA_RULES[id].kind === "good")).toBe(true);
         expect(r.bad.every((id) => ERA_RULES[id].kind === "bad")).toBe(true);
         expect(new Set(all).size).toBe(all.length);
-        // RELOJ VORAZ always; CRISTAL except in eras ending in 3 or 7
-        expect(r.bad).toContain("greedyClock");
+        // CRISTAL except in eras ending in 3 or 7
         expect(r.bad.includes("glass")).toBe(era % 10 !== 3 && era % 10 !== 7);
         const fixed = forcedBad(era);
         expect(
@@ -676,30 +669,32 @@ describe("era rules", () => {
       longWordLoss: 0,
       thresholdExtra: 6,
     });
-    expect(eraEffectsFor(1, solo(1))).toMatchObject({ autoHintMs: 8000, maxAutoHints: 8 });
-    // (the first eras without PISTAS RÁPIDAS: a hint every 12 s, 5 at most)
-    expect(eraEffectsFor(4, solo(1))).toMatchObject({ autoHintMs: 12000, maxAutoHints: 5 });
-    expect(eraEffectsFor(8, solo(1))).toMatchObject({ autoHintMs: AUTO_HINT_MS, maxAutoHints: MAX_AUTO_HINTS });
-    // SIN PISTAS: none by time nor for words found (only MODO LEXIO's)
-    expect(eraEffectsFor(5, solo(9))).toMatchObject({ maxAutoHints: 0, wordsPerHint: 0 });
-    expect(eraEffectsFor(7, solo(1))).toMatchObject({ spareFromPct: 90 });
-    expect(eraEffectsFor(2, solo(1))).toMatchObject({ autoHintMs: 8000, shuffleMs: 5000 });
-    expect(eraEffectsFor(3, solo(1))).toMatchObject({ xDouble: true, barFactor: 0.8, comboWindowMs: 5000 });
-    expect(eraEffectsFor(4, solo(1))).toMatchObject({ spyglass: true, longWordSeconds: 2, thresholdExtra: 12, roundLoss: 1, longWordLoss: 1 });
-    expect(eraEffectsFor(5, solo(1))).toMatchObject({ goalDelta: -5, rachaStepFactor: 2, maxAutoHints: 0, safetyNet: false });
-    expect(eraEffectsFor(9, solo(1))).toMatchObject({ noGain: false, lateReveal: true });
-    // Era 10: no seconds back, but its LARGUITAS still gives them
-    expect(eraEffectsFor(10, solo(1))).toMatchObject({ noGain: true, longWordSeconds: 2 });
-    expect(eraEffectsFor(1, solo(1)).startHints).toBe(5);
-    // The infinite era: levels cost 2 s (RELOJ VORAZ: 1 more without the longest word)
+    // Eras 1–2: PISTAS RÁPIDAS's hints as the base; 3–4: every 12 s, 5 at most
+    expect(eraEffectsFor(7, solo(1)).goldenWords).toBe(1);
+    expect(eraEffectsFor(1, solo(1))).toMatchObject({ startHints: 5, autoHintMs: 8000, maxAutoHints: 8, longWordLoss: 0 });
+    expect(eraEffectsFor(2, solo(1))).toMatchObject({ autoHintMs: 8000, shuffleMs: 5000, xDouble: true });
+    expect(eraEffectsFor(3, solo(1))).toMatchObject({ startHints: 0, autoHintMs: 12000, maxAutoHints: 5, spyglass: true, thresholdExtra: 12, longWordLoss: 1 });
+    expect(eraEffectsFor(4, solo(1))).toMatchObject({ safeClockPct: 90, startHintsOnly: false });
+    // From era 5: word starts every 20 s, 3 at most; POCAS PISTAS: 30 s, 2, one every 5 words
+    expect(eraEffectsFor(5, solo(9))).toMatchObject({ goalDelta: -5, autoHintMs: 30000, maxAutoHints: 2, wordsPerHint: 5, startHintsOnly: true });
+    expect(eraEffectsFor(6, solo(1))).toMatchObject({ startHints: 5, autoHintMs: 8000, maxAutoHints: 8, refillFactor: 1, wrongWordSeconds: 1 });
+    expect(eraEffectsFor(7, solo(1))).toMatchObject({ spareFromPct: 90, maxAutoHints: 2 });
+    expect(eraEffectsFor(8, solo(1))).toMatchObject({ autoHintMs: 20000, maxAutoHints: 3, startHintsOnly: true, goldenWords: 3, lateReveal: true });
+    expect(eraEffectsFor(9, solo(1))).toMatchObject({ noGain: false, xDouble: true });
+    expect(eraEffectsFor(10, solo(1))).toMatchObject({ noGain: true, goalDelta: -5 });
+    // Hints never stop: never none by time nor for words found
+    for (let era = 1; era < 40; era++) {
+      const e = eraEffectsFor(era, solo(era));
+      expect(e.maxAutoHints).toBeGreaterThan(0);
+      expect(e.wordsPerHint).toBeGreaterThan(0);
+    }
+    // The infinite era: levels cost 2 s, 1 more without the longest word
     for (let era = 6; era < 30; era++) {
       const e = eraEffectsFor(era, solo(5));
-      const greedy = eraRulesFor(era, solo(5)).bad.includes("greedyClock");
       expect(e.roundLoss).toBe(2);
-      expect(e.longWordLoss).toBe(greedy ? 1 : 0);
+      expect(e.longWordLoss).toBe(1);
     }
     expect(eraEffectsFor(1, room(1))).toEqual(eraEffectsFor(1, solo(1)));
-    expect(eraEffectsFor(10, solo(1))).toMatchObject({ wrongWordSeconds: 1 });
     expect(eraEffects({ good: ["secondFill"], bad: ["highThreshold", "stubborn"] })).toMatchObject({
       refillFactor: 1,
       thresholdExtra: 12,
@@ -762,56 +757,45 @@ describe("run with the era's rules", () => {
   };
   const fx = (over: Partial<EraEffects>): EraEffects => ({ ...NO_ERA_EFFECTS, ...over });
 
-  it("RED: the era's first failed level again, no life spent, the streak stays; the second, as always", () => {
-    const run = { ...newRun(), lives: 1, streak: 6, racha: 1.5 };
+  it("RED: the era's first failed level again, no life spent; the second, as always", () => {
+    const run = { ...newRun(), lives: 1 };
     const effects = fx({ safetyNet: true });
     const first = settleRound(run, { ...base, level: 13, passed: false, completionPct: 20, effects });
     expect(first.outcome).toMatchObject({ repeat: true, netUsed: true, gameOver: false });
-    expect(first.run).toMatchObject({ lives: 1, streak: 6, racha: 1.5, livesUsed: 0 });
+    expect(first.run).toMatchObject({ lives: 1, livesUsed: 0 });
     expect(first.run.era.netUsed).toBe(true);
     expect(first.run.era.lifeUsed).toBe(false);
     expect(first.outcome.eraEnd).toBeNull();
     // Again in the same era: the life now
     const second = settleRound(first.run, { ...base, level: 13, passed: false, completionPct: 20, effects });
     expect(second.outcome).toMatchObject({ repeat: true, netUsed: false });
-    expect(second.run).toMatchObject({ lives: 0, streak: 0, racha: 1 });
+    expect(second.run).toMatchObject({ lives: 0 });
     // And without lives, the end
     const third = settleRound(second.run, { ...base, level: 13, passed: false, effects });
     expect(third.outcome.gameOver).toBe(true);
   });
 
-  it("the long word counts on thresholds only", () => {
-    const run = { ...newRun(), streak: 2 };
-    expect(settleRound(run, { ...base, level: 6, onTime: true, longWord: true }).run.streak).toBe(4);
-    expect(settleRound(run, { ...base, level: 5, onTime: true, longWord: true }).run.streak).toBe(3);
-    expect(settleRound(run, { ...base, level: 6, onTime: true, longWord: true }).outcome.longWord).toBe(true);
-  });
-
-  it("RACHA CONGELADA keeps the streak; a life spent still takes it to 0", () => {
-    const effects = fx({ rachaFrozen: true });
-    const run = { ...newRun(), streak: 4, racha: 1.25, lives: 1 };
-    expect(settleRound(run, { ...base, level: 10, onTime: true, effects }).run.streak).toBe(4);
-    expect(settleRound(run, { ...base, level: 10, onTime: false, effects }).run.streak).toBe(4);
-    expect(settleRound(run, { ...base, level: 10, passed: false, effects }).run.streak).toBe(0);
-  });
-
-  it("VIENTO A FAVOR doubles the streak's step", () => {
-    const run = newRun();
-    expect(settleRound(run, { ...base, level: 7, onTime: true, effects: fx({ rachaStepFactor: 2 }) }).run.streak).toBe(2);
-  });
-
-  it("RELOJ VORAZ: 1 s more without the longest word; PERFECTO PREMIADO: as perfect from 90 %", () => {
+  it("RELOJ VORAZ: 1 s more without the longest word (not a perfect one); PERFECTO PREMIADO: the prize from 90 %", () => {
     const greedy = fx({ longWordLoss: 1 });
     expect(settleRound(newRun(), { ...base, level: 7, effects: greedy }).outcome.seconds).toBe(-2);
     expect(settleRound(newRun(), { ...base, level: 7, longestFound: true, effects: greedy }).outcome.seconds).toBe(-1);
+    expect(settleRound(newRun(), { ...base, level: 7, isPerfect: true, effects: greedy }).outcome.seconds).toBe(-1);
     const spare = settleRound(newRun(), { ...base, level: 7, completionPct: 92, effects: fx({ spareFromPct: 90 }) });
-    expect(spare.outcome.seconds).toBe(0);
-    // The infinite era: 2 s a level, 1 s a perfect one; 3 s and 2 s the threshold
+    expect(spare.outcome).toMatchObject({ perfectPrize: true, seconds: -1 });
+    expect(spare.outcome.points.perfect).toBe(15);
+    expect(spare.run.perfectNext).toBe(true);
+    // The infinite era: 2 s a level, a perfect one too; 3 s the threshold
     const inf = fx({ roundLoss: 2 });
     expect(settleRound(newRun(), { ...base, level: 19, effects: inf }).outcome.seconds).toBe(-2);
-    expect(settleRound(newRun(), { ...base, level: 19, isPerfect: true, effects: inf }).outcome.seconds).toBe(-1);
+    expect(settleRound(newRun(), { ...base, level: 19, isPerfect: true, effects: inf }).outcome.seconds).toBe(-2);
     expect(settleRound(newRun(), { ...base, level: 21, effects: inf }).outcome.seconds).toBe(-3);
-    expect(settleRound(newRun(), { ...base, level: 21, isPerfect: true, effects: inf }).outcome.seconds).toBe(-2);
+  });
+
+  it("RELOJ A SALVO: a level at 90 % or more costs no seconds (its threshold neither)", () => {
+    const safe = fx({ safeClockPct: 90, longWordLoss: 1 });
+    expect(settleRound(newRun(), { ...base, level: 10, completionPct: 91, effects: safe }).outcome).toMatchObject({ seconds: 0, clockSaved: true });
+    expect(settleRound(newRun(), { ...base, level: 12, completionPct: 91, effects: safe }).outcome.seconds).toBe(0);
+    expect(settleRound(newRun(), { ...base, level: 10, completionPct: 89, effects: safe }).outcome).toMatchObject({ seconds: -2, clockSaved: false });
   });
 
   it("SIN PROPINA: no speed points; RELOJ GENEROSO: the round's clock is longer", () => {

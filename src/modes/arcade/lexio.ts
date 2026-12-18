@@ -377,6 +377,33 @@ export function uniqueHints<T extends Hint>(hints: T[]): T[] {
   return out.length === hints.length ? hints : out;
 }
 
+/**
+ * How a missing word starts: its first letter not shown yet, counting from
+ * the start (never a `banned` one: the next). The words with fewer letters
+ * on view first, so they spread out (INFINITO from era 5, the perfect
+ * prize)
+ */
+export function pickStartHint(
+  missing: string[],
+  shown: Hint[],
+  rand: () => number = Math.random,
+  banned?: ReadonlySet<string>,
+): Hint | null {
+  const options: Hint[] = [];
+  for (const word of missing)
+    for (let index = 0; index < word.length; index++) {
+      if (shown.some((h) => h.word === word && h.index === index)) continue;
+      if (!hintAllowed({ word, index }, banned)) continue;
+      options.push({ word, index });
+      break;
+    }
+  if (options.length === 0) return null;
+  const shownIn = (w: string) => shown.filter((h) => h.word === w).length;
+  const least = Math.min(...options.map((o) => shownIn(o.word)));
+  const pool = options.filter((o) => shownIn(o.word) === least);
+  return pool[Math.floor(rand() * pool.length)];
+}
+
 /** A letter of a missing word, at a random place, not shown yet (never
  *  one of the `banned` letters) */
 export function pickHint(

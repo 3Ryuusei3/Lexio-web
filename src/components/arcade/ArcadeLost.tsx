@@ -14,7 +14,7 @@ import useArcadeStore from "../../store/useArcadeStore";
 import useGameStore from "../../store/useGameStore";
 import useMobileLayout from "../../hooks/useMobileLayout";
 import { Shell, WaitingForHost } from "./ArcadeBetween";
-import { ArcadeEraStrip, fmtNum, fmtRacha } from "./ArcadeParts";
+import { ArcadeEraStrip, fmtNum } from "./ArcadeParts";
 import { eraOf, isInfiniteEra } from "../../modes/arcade/eras";
 import type { ArcadeRun } from "../../modes/arcade/run";
 import type Word from "../../types/Word";
@@ -70,9 +70,9 @@ export default function ArcadeLost({
     { key: "levels", label: t("arcade.end.levels"), value: tt.levels },
     { key: "speed", label: t("arcade.end.challengesSpeed"), value: tt.challenges + tt.speed },
     { key: "quality", label: t("arcade.end.qualityThresholds"), value: tt.quality + tt.thresholds },
+    { key: "perfect", label: t("arcade.end.perfect"), value: tt.perfect ?? 0 },
     { key: "eras", label: t("arcade.end.eras"), value: tt.eras },
   ].filter((r) => r.value > 0);
-  const subtotal = totalPoints - tt.racha;
 
   if (step === "points")
     return <ArcadeFinalPoints run={run} level={level} onExit={onExit} onNext={() => setStep("stats")} />;
@@ -110,20 +110,6 @@ export default function ArcadeLost({
             <b className="babel-score__points">+{fmtNum(r.value)}</b>
           </li>
         ))}
-        <li className="babel-row babel-score__line babel-row--sub arcade-score__line">
-          <span className="babel-score__label">{t("arcade.subtotal")}</span>
-          <b className="babel-score__points">{fmtNum(subtotal)}</b>
-        </li>
-        {tt.racha > 0 && (
-          <li className="babel-row babel-score__line babel-row--mult arcade-score__line">
-            <span className="babel-score__label">
-              <span>
-                {t("arcade.end.rachas")} <small>{t("arcade.end.rachasDetail", { n: run.bestStreak, x: fmtRacha(run.bestRacha) })}</small>
-              </span>
-            </span>
-            <b className="babel-score__points">+{fmtNum(tt.racha)}</b>
-          </li>
-        )}
         <li className="babel-row babel-score__line babel-row--total arcade-score__line">
           <span className="babel-score__label">{t("arcade.end.score")}</span>
           <b className="babel-score__points">{fmtNum(totalPoints)}</b>

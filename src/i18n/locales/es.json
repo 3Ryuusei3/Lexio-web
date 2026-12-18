@@ -1054,8 +1054,8 @@
       },
       "target": {
         "name": "DIANA",
-        "desc": "UNA PALABRA POR PISO BRILLA Y ENSEÑA SU PRIMERA LETRA: DOBLE DE PUNTOS, +8 S Y 2 MONEDAS",
-        "descUp": "UNA PALABRA BRILLA Y ENSEÑA SU PRIMERA LETRA (DOBLE DE PUNTOS, +8 S, 2 MONEDAS), Y TAMBIÉN LA MÁS LARGA (+50 PUNTOS, +8 S, 2 MONEDAS)"
+        "desc": "3 PALABRAS DORADAS POR PISO, NO 1, Y ENSEÑAN SU PRIMERA LETRA: ×3 DE PUNTOS, +3 S Y 2 MONEDAS CADA UNA",
+        "descUp": "5 PALABRAS DORADAS POR PISO, Y ENSEÑAN SU PRIMERA LETRA: ×3 DE PUNTOS, +3 S Y 2 MONEDAS CADA UNA"
       },
       "tide": {
         "name": "MAREA",
@@ -1924,8 +1924,6 @@
       "challengesSpeed": "RETOS Y RAPIDEZ",
       "qualityThresholds": "CALIDAD Y UMBRALES",
       "eras": "ERAS",
-      "rachas": "RACHAS",
-      "rachasDetail": "MEJOR {{n}} ({{x}})",
       "score": "PUNTUACIÓN",
       "breakdown": "DESGLOSE",
       "lastWords": "ÚLTIMAS PALABRAS · NIVEL {{level}}",
@@ -1945,16 +1943,15 @@
       "finalScore": "PUNTUACIÓN FINAL",
       "finalDetail": "{{n}} ERAS · NIVEL {{level}}",
       "seeStats": "VER ESTADÍSTICAS",
-      "seePoints": "VOLVER A LOS PUNTOS"
+      "seePoints": "VOLVER A LOS PUNTOS",
+      "perfect": "PERFECTOS"
     },
-    "rachaShort": "RACHA",
     "statPoints": "PUNTOS",
     "statTotal": "TOTAL",
     "statTime": "TIEMPO",
     "statLevel": "NIVEL",
     "statEra": "ERA",
     "statLives": "VIDAS",
-    "statRacha": "RACHA",
     "statEraPoints": "PUNTOS ERA",
     "statGoal": "OBJETIVO",
     "statMissing": "TE FALTARON",
@@ -1972,9 +1969,6 @@
     "rowSpeedDetail": "{{s}} DE {{total}} S · {{pct}} % DE LAS LETRAS",
     "rowQualityDetail": "{{pct}} % DEL TABLERO",
     "rowThresholdDetail": "ÚLTIMO NIVEL DE LA ERA",
-    "subtotal": "SUBTOTAL",
-    "multipliers": "MULTIPLICADORES",
-    "rachaDetail": "RACHA",
     "levelTotal": "NIVEL {{level}}",
     "run": "TU PUNTUACIÓN ACTUAL",
     "skip": "VER TODO",
@@ -1995,15 +1989,12 @@
     "eraPointsRow": "PUNTOS DE ERA",
     "eraPointsDetail": "50 × ERA {{era}}",
     "lifeText": "EL NIVEL {{level}} NO SE HA SUPERADO, PERO TENÍAS UNA VIDA: SE REPITE EL NIVEL CON OTRO TABLERO.",
-    "lifeNoneLeft": "YA NO TE QUEDAN VIDAS · LA RACHA VUELVE A 0",
-    "lifeRachaReset": "LA RACHA VUELVE A 0",
+    "lifeNoneLeft": "YA NO TE QUEDAN VIDAS",
     "lifeCostNone": "YA NO TE QUEDAN VIDAS",
     "lifeCostSome_one": "TE QUEDA {{count}} VIDA",
     "lifeCostSome_other": "TE QUEDAN {{count}} VIDAS",
-    "lifeCostRacha": "LA RACHA VUELVE A 0",
     "lifeCostPoints": "ESTE INTENTO NO SUMA PUNTOS",
     "netCostLife": "NO GASTAS VIDA",
-    "netCostRacha": "LA RACHA SE QUEDA COMO ESTABA",
     "statMissingPts": "PUNTOS QUE FALTARON",
     "missed": "SE TE ESCAPARON ({{n}})",
     "repeatLevel": "REPETIR EL NIVEL {{level}}",
@@ -2036,7 +2027,6 @@
     "era": "ERA {{era}}",
     "eraInfinite": "ERA {{era}} · INFINITA",
     "level": "NIVEL {{n}}/3",
-    "racha": "RACHA ×{{x}}",
     "lives_one": "{{count}} VIDA",
     "lives_other": "{{count}} VIDAS",
     "roundPoints": "PUNTOS DE LA RONDA",
@@ -2051,7 +2041,6 @@
     "rowSpeed": "RAPIDEZ",
     "rowQuality": "CALIDAD",
     "rowThreshold": "UMBRAL",
-    "rowRacha": "RACHA",
     "rowEra": "FIN DE ERA {{era}}",
     "total": "TOTAL",
     "eraDone": "¡ERA {{era}} SUPERADA!",
@@ -2097,7 +2086,7 @@
     "ruleBad": "EN CONTRA",
     "netTitle": "¡LA RED TE SALVA!",
     "netText": "EL NIVEL {{level}} NO SE HA SUPERADO, PERO LA RED DE ESTA ERA TE DA OTRA OPORTUNIDAD: SE REPITE EL NIVEL CON OTRO TABLERO.",
-    "netKeep": "NO GASTAS VIDA Y LA RACHA SE QUEDA COMO ESTABA",
+    "netKeep": "NO GASTAS VIDA",
     "eraRoundNet": "RED",
     "eraRepeatedNote": "NIVEL {{level}} · {{why}}: NO PUNTÚA",
     "rules": {
@@ -2132,39 +2121,23 @@
       },
       "perfectBonus": {
         "name": "PERFECTO PREMIADO",
-        "desc": "LAS RONDAS AL 90 % O MÁS CUENTAN COMO PERFECTAS PARA EL RELOJ"
+        "desc": "LAS RONDAS AL 90 % O MÁS RECIBEN EL PREMIO DEL PERFECTO"
       },
       "spyglass": {
         "name": "CATALEJO",
         "desc": "VES LA 1ª Y LA ÚLTIMA DE LA MÁS LARGA"
       },
-      "longWords": {
-        "name": "LARGUITAS",
-        "desc": "PALABRAS DE 7 O MÁS: +2 S"
-      },
       "spareTime": {
         "name": "RELOJ GENEROSO",
         "desc": "8 S MÁS EN CADA NIVEL"
       },
-      "tailwind": {
-        "name": "VIENTO A FAVOR",
-        "desc": "LLEGAR A TIEMPO SUMA 2 A LA RACHA"
-      },
       "noHints": {
-        "name": "SIN PISTAS",
-        "desc": "SOLO HAY PISTAS EN EL MODO LEXIO"
+        "name": "POCAS PISTAS",
+        "desc": "SIN LETRAS AL EMPEZAR, UNA PISTA CADA 30 S (MÁXIMO 2) Y OTRA CADA 5 PALABRAS"
       },
       "heavyBar": {
         "name": "BARRA PESADA",
         "desc": "LA BARRA LEXIO ES UN 25 % MAYOR"
-      },
-      "frozenRacha": {
-        "name": "RACHA CONGELADA",
-        "desc": "LA RACHA NO SUBE EN TODA LA ERA"
-      },
-      "greedyClock": {
-        "name": "RELOJ VORAZ",
-        "desc": "SIN LA PALABRA MÁS LARGA DEL TABLERO: −1 S MÁS"
       },
       "glass": {
         "name": "CRISTAL",
@@ -2189,25 +2162,25 @@
       "noTip": {
         "name": "SIN PROPINA",
         "desc": "EL TIEMPO QUE SOBRA NO PUNTÚA"
+      },
+      "safeClock": {
+        "name": "RELOJ A SALVO",
+        "desc": "SI ENCUENTRAS EL 90 % DEL TABLERO, EL NIVEL NO TE QUITA SEGUNDOS"
+      },
+      "goldenWords": {
+        "name": "PALABRAS DORADAS",
+        "desc": "3 PALABRAS DORADAS EN CADA NIVEL, NO 1"
       }
-    },
-    "onTime": "¡A TIEMPO! RACHA +1",
-    "longWord": "¡PALABRA LARGA! RACHA +1",
-    "streakNext": "{{n}} MÁS PARA {{x}}",
-    "streakWhy": {
-      "perfect": "PERFECTO +2",
-      "onTime": "A TIEMPO +1",
-      "late": "TARDE −1",
-      "life": "VIDA GASTADA: A 0",
-      "kept": "SE QUEDA IGUAL",
-      "frozen": "CONGELADA",
-      "longWord": "PALABRA LARGA +1"
     },
     "welcome": {
       "title": "¡BIENVENIDO A INFINITO!",
       "sub": "CADA 3 NIVELES EMPIEZA UNA ERA NUEVA CON SUS REGLAS: UNAS TE AYUDAN Y OTRAS TE LO PONEN DIFÍCIL. ¿HASTA DÓNDE LLEGAS?",
       "rules": "LO QUE TRAE LA ERA {{era}}",
-      "level": "TU PRIMER NIVEL"
+      "level": "TU PRIMER NIVEL",
+      "hintsName": "PISTAS DE SOBRA",
+      "hintsDesc": "5 LETRAS DE PISTA Y OTRA CADA 8 S, PARA CALENTAR",
+      "goldenName": "PALABRA DORADA",
+      "goldenDesc": "EN CADA NIVEL: VALE ×3 Y DA 2 S"
     },
     "lexioSign": "¡MODO LEXIO!",
     "superSign": "¡SÚPER LEXIO!",
@@ -2215,7 +2188,13 @@
     "hyperMode": "¡HIPER LEXIO! ×{{x}}",
     "hyperPill": "HIPER ×{{x}} · {{s}} S",
     "lexioGain": "+0,5 S",
-    "superGain": "+1 S"
+    "superGain": "+1 S",
+    "rowGolden": "PALABRAS DORADAS",
+    "rowGoldenDetail": "SUS PUNTOS ×3",
+    "rowPerfect": "PERFECTO",
+    "rowPerfectDetail": "+{{pct}} % DE LAS LETRAS",
+    "rulesNone": "SIN REGLAS",
+    "rulesNoneDesc": "5 LETRAS DE PISTA Y OTRA CADA 8 S, PARA CALENTAR"
   },
   "modes": {
     "arcade": "INFINITO",
@@ -2234,7 +2213,7 @@
   "home": {
     "whatToPlay": "¿A QUÉ JUGAMOS?",
     "modeDesc": {
-      "arcade": "ERAS DE 3 NIVELES, RACHAS Y LA BARRA LEXIO",
+      "arcade": "ERAS DE 3 NIVELES, PALABRA DORADA Y LA BARRA LEXIO",
       "infinite": "NIVEL TRAS NIVEL, HASTA QUE EL RELOJ TE GANE",
       "babel": "SUBE 10 PISOS A GOLPE DE CARTAS Y VENCE AL JEFE",
       "daily": "UNA PALABRA AL DÍA, LA MISMA PARA TODOS",
@@ -3458,8 +3437,8 @@
         "p": "CADA ERA TRAE REGLAS QUE TE AYUDAN Y OTRAS QUE TE LO COMPLICAN, CADA VEZ MÁS. LAS VES AL EMPEZAR LA ERA."
       },
       "s5": {
-        "h": "HAZ RACHA",
-        "p": "LLEGA AL OBJETIVO RÁPIDO, NIVEL TRAS NIVEL, Y TU RACHA MULTIPLICARÁ TUS PUNTOS. SI TARDAS, BAJA."
+        "h": "LA PALABRA DORADA",
+        "p": "EN CADA NIVEL HAY UNA PALABRA DORADA. SI LA ENCUENTRAS, VALE ×3: EN PUNTOS, PARA LLEGAR AL OBJETIVO Y EN LA BARRA LEXIO. Y TE DA 2 SEGUNDOS."
       },
       "s6": {
         "h": "LA BARRA LEXIO",
@@ -3471,7 +3450,7 @@
       },
       "s8": {
         "h": "TIEMPO Y VIDAS",
-        "p": "EL RELOJ SE ACORTA POCO A POCO. DE VEZ EN CUANDO GANAS UNA VIDA EXTRA, SI TE ATASCAS APARECE UNA LETRA DE PISTA, Y OTRA CADA 3 PALABRAS FUERA DEL MODO LEXIO.",
+        "p": "EL RELOJ SE ACORTA EN CADA NIVEL, AUNQUE LO HAGAS PERFECTO; EL PERFECTO SE PREMIA CON PUNTOS Y CON INICIOS DE PALABRA EN EL SIGUIENTE NIVEL. DE VEZ EN CUANDO GANAS UNA VIDA EXTRA, Y SIEMPRE SALEN LETRAS DE PISTA: CON EL TIEMPO Y CADA 3 PALABRAS FUERA DEL MODO LEXIO.",
         "note": "EL INFINITO DE SIEMPRE SIGUE EN «CLÁSICO»"
       },
       "s9": {
@@ -3480,12 +3459,14 @@
       },
       "ill": {
         "goodDesc": "MÁS TIEMPO PARA ENCADENAR PALABRAS",
-        "badDesc": "NO SALEN LETRAS DE PISTA",
-        "fast": "RÁPIDO ▲",
-        "late": "TARDE ▼",
+        "badDesc": "MENOS LETRAS DE PISTA",
         "life": "VIDA EXTRA",
         "hint": "LETRA DE PISTA",
-        "typeHere": "INTRODUCE LA PALABRA"
+        "typeHere": "INTRODUCE LA PALABRA",
+        "golden": "PALABRA DORADA ×3",
+        "goldenPoints": "PUNTOS",
+        "goldenGoal": "OBJETIVO",
+        "goldenBar": "BARRA"
       }
     },
     "infinite": {
@@ -3544,7 +3525,7 @@
       },
       "s5": {
         "h": "MONEDAS Y TIENDA",
-        "p": "GANAS MONEDAS AL SUBIR. GÁSTALAS EN LA TIENDA: CARTAS, OBJETOS O UNA VIDA EXTRA POR SI FALLAS UN PISO."
+        "p": "GANAS MONEDAS AL SUBIR (CADA PISO TIENE UNA PALABRA DORADA: ×3 DE PUNTOS, +2 S Y 1 MONEDA). GÁSTALAS EN LA TIENDA: CARTAS, OBJETOS O UNA VIDA EXTRA POR SI FALLAS UN PISO."
       },
       "s6": {
         "h": "EL JEFE FINAL",

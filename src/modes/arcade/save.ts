@@ -30,10 +30,6 @@ export function saveArcadeScore(score: number, room?: ArcadeRoomSave) {
     won: false,
     durationMs: Date.now() - startedAt,
     details: {
-      racha: run.racha,
-      bestRacha: run.bestRacha,
-      streak: run.streak,
-      bestStreak: run.bestStreak,
       livesUsed: run.livesUsed,
       rounds: game.numberOfRounds,
       perfects: game.numberOfPerfectRounds,

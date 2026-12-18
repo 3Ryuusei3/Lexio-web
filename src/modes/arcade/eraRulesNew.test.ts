@@ -10,8 +10,9 @@ describe("era rules: new in this game", () => {
   });
 
   it("only rules no earlier era brought", () => {
-    // era 3: FICHA DE ORO, RELOJ VORAZ, UMBRAL ALTO new; PISTAS RÁPIDAS from era 1
-    expect([...newRulesAt(3, key)].sort()).toEqual(["goldTile", "greedyClock", "highThreshold"]);
+    // era 3: CATALEJO and UMBRAL ALTO new; era 9: only RELOJ GENEROSO
+    expect([...newRulesAt(3, key)].sort()).toEqual(["highThreshold", "spyglass"]);
+    expect([...newRulesAt(9, key)]).toEqual(["spareTime"]);
     for (let era = 2; era <= 30; era++) {
       const fresh = newRulesAt(era, key);
       for (const id of fresh)

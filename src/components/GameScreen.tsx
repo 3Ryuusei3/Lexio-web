@@ -36,9 +36,9 @@ import { babelWordPoints, computeEffects, dominoes, withBoard } from "../modes/b
 import { finishRun, pushFx } from "../modes/babel/controller";
 import { BOSS_FLOOR } from "../modes/babel/floors";
 import { resetClimbConfirm, tryClimb } from "../modes/babel/climbConfirm";
-import { THRESHOLD_LEN, activeMechanics } from "../modes/arcade";
-import { eraOf, isInfiniteEra, isThreshold, levelInEra } from "../modes/arcade/eras";
-import { ON_TIME_PCT } from "../modes/arcade/scoring";
+import { activeMechanics } from "../modes/arcade";
+import { eraOf, isInfiniteEra, levelInEra, perfectHintsFor } from "../modes/arcade/eras";
+import { GOLDEN_FACTOR, goldenWordsOf } from "../modes/golden";
 import { LEXIO_BANNER_MS, allowedHints, type Hint } from "../modes/arcade/lexio";
 import { failFate } from "../modes/arcade/run";
 import useArcadeStore from "../store/useArcadeStore";
@@ -114,6 +114,8 @@ const END_SOUND_DRIFT_S = 0.3;
  *  event floor, nothing: lose) */
 type EndSign = "done" | "time" | "lose" | "life" | "over";
 
+const NO_WORDS: string[] = [];
+
 export default function GameScreen() {
   const { i18n, t } = useTranslation();
   const playLanguage = usePlayLanguage();
@@ -169,7 +171,7 @@ export default function GameScreen() {
   // clock keeps a fixed start and the duration grows or shrinks
   // (rooms too: the host's run is shared; its seconds come with it)
   const isBabel = gameMode.id === "babel";
-  // INFINITO arcade: points per round, streak and lives (useArcadeStore);
+  // INFINITO arcade: points per round and lives (useArcadeStore);
   // the era's rules (one for, one against) and the seconds the round has
   // won or lost with them (alone)
   const isArcade = gameMode.id === "arcade";
@@ -193,6 +195,8 @@ export default function GameScreen() {
   const [lexioShiftMs, setLexioShiftMs] = useState(0);
   const lexioPause = useArcadeStore((s) => (isArcade ? s.lexioPause : null));
   const arcadeHyperUsed = useArcadeStore((s) => !!s.run.hyperUsed);
+  // (read as the round starts: the level before got the perfect prize)
+  const [arcadePerfectNext] = useState(() => !!useArcadeStore.getState().run.perfectNext);
   // The clock starts after the round's intro (the letters dropping in);
   // rooms: everyone from the server's start, plus the same intro
   const [mountedAt] = useState(() => Date.now());
@@ -228,8 +232,6 @@ export default function GameScreen() {
       RUNNING_OUT_OF_TIME_PERCENTAGE,
       showLettersPercentage,
       ...(rtBoardRevealPct != null ? [rtBoardRevealPct] : []),
-      // Arcade: the streak's mark on the clock
-      ...(isArcade ? [ON_TIME_PCT] : []),
     ],
   );
   const clockFrozen = isBabel && Date.now() < frozenUntil;
@@ -272,12 +274,21 @@ export default function GameScreen() {
     markWordGuessed,
     clearInput,
   } = useInputWords(possibleWords);
+  // INFINITO: the board's golden words (×3 in points, goal and LEXIO bar,
+  // +2 s; one, three with PALABRAS DORADAS; seeded by the board: the same
+  // on every screen of a room). BABEL's come with the run (targetWords,
+  // the host's draw; its points in useBabelFloor)
+  const arcadeGoldenCount = arcadeFx.goldenWords;
+  const goldenWords = useMemo(
+    () => (isArcade ? goldenWordsOf(possibleWords, arcadeGoldenCount) : NO_WORDS),
+    [isArcade, possibleWords, arcadeGoldenCount],
+  );
   // BABEL, Ladrón: the words it covered (in the run, so every screen of a
   // room covers the same ones) count as not found until written again
   const stolenWords = useBabelStore((st) => st.stolenWords);
   // Palabra de oro (event): its slot shines (which one, not what it says)
-  const goldenWord = useBabelStore((st) => st.goldenWord);
-  // Diana: its words shine the same way
+  const babelGoldenWord = useBabelStore((st) => st.goldenWord);
+  // The floor's golden words (one; Diana three or five): the same
   const targetWords = useBabelStore((st) => st.targetWords);
   // Ladrón: the word about to go trembles · Mano fría: its words, frosted
   const thiefWarn = useBabelStore((st) => st.thiefWarn);
@@ -305,9 +316,11 @@ export default function GameScreen() {
   }, [isBabel, lastWord, babelCards, typedWords]);
   const words = useMemo(
     () =>
-      isBabel &&
+      isArcade && goldenWords.length > 0
+        ? typedWords.map((w) => (goldenWords.includes(w.word) ? { ...w, golden: true, factor: GOLDEN_FACTOR } : w))
+        : isBabel &&
       (stolenWords.length > 0 ||
-        goldenWord ||
+        babelGoldenWord ||
         targetWords?.length ||
         thiefWarn ||
         cueWords ||
@@ -317,16 +330,18 @@ export default function GameScreen() {
               ? { ...w, guessed: false, guessedByName: undefined, stolen: true }
               : {
                   ...w,
-                  ...(w.word === goldenWord || targetWords?.includes(w.word)
-                    ? { golden: true }
-                    : {}),
+                  ...(targetWords?.includes(w.word)
+                    ? { golden: true, factor: GOLDEN_FACTOR }
+                    : w.word === babelGoldenWord
+                      ? { golden: true }
+                      : {}),
                   ...(w.word === thiefWarn && w.guessed ? { warned: true } : {}),
                   ...(coldWords.includes(w.word) && w.guessed ? { cold: true } : {}),
                   ...(cueWords?.has(w.word) && !w.guessed ? { cue: true } : {}),
                 },
           )
         : typedWords,
-    [isBabel, stolenWords, goldenWord, targetWords, thiefWarn, coldWords, cueWords, typedWords],
+    [isArcade, goldenWords, isBabel, stolenWords, babelGoldenWord, targetWords, thiefWarn, coldWords, cueWords, typedWords],
   );
   const correctWords = useMemo(
     () =>
@@ -348,8 +363,17 @@ export default function GameScreen() {
       possibleWords,
       correctWords,
       objectivePct,
+      goldenWords.length ? { words: goldenWords, factor: GOLDEN_FACTOR } : undefined,
     );
-  }, [possibleWords, correctWords, gameEngine, objectivePct]);
+  }, [possibleWords, correctWords, gameEngine, objectivePct, goldenWords]);
+  // What the golden words added to the letters' points (found: ×3)
+  const goldenExtra = useMemo(
+    () =>
+      goldenWords
+        .filter((w) => correctWords.includes(w))
+        .reduce((sum, w) => sum + gameEngine.calculateWordPoints(w) * (GOLDEN_FACTOR - 1), 0),
+    [goldenWords, correctWords, gameEngine],
+  );
 
   // Peaje: the words with a letter showing on this screen (the gift letter,
   // hints, cards'; not Regalo inesperado's), read when a word scores
@@ -460,8 +484,10 @@ export default function GameScreen() {
     return (w: string) =>
       isBabel
         ? babelWordPoints(w, POINTS_PER_LETTER, effects)
-        : w.split("").reduce((sum, l) => sum + (POINTS_PER_LETTER[l] ?? 0), 0);
-  }, [isBabel, babelCards, playLanguage, randomWord]);
+        : w.split("").reduce((sum, l) => sum + (POINTS_PER_LETTER[l] ?? 0), 0) *
+          // (INFINITO's golden words: ×3, also what MODO LEXIO adds to them)
+          (goldenWords.includes(w) ? GOLDEN_FACTOR : 1);
+  }, [isBabel, babelCards, playLanguage, randomWord, goldenWords]);
   const babelStormSeconds = useMemo(
     () => (isBabel ? computeEffects(babelCards).lightningSeconds : 0),
     [isBabel, babelCards],
@@ -536,7 +562,8 @@ export default function GameScreen() {
         : open.map((w) => w.word).sort()[0];
       if (word) picked.push(word);
     }
-    for (const w of targetWords ?? []) if (!picked.includes(w)) picked.push(w);
+    // (Diana's golden words; the floor's one alone doesn't)
+    if (babelFx.targetReveal) for (const w of targetWords ?? []) if (!picked.includes(w)) picked.push(w);
     const secret = new Set(arcadeSecretLetters.toLowerCase());
     const firstOpen = picked.flatMap((word) => {
       const index = [...word].findIndex((l) => !secret.has(l));
@@ -552,7 +579,7 @@ export default function GameScreen() {
         .map(({ word: w, index }) => ({ word: w, index })),
     );
     return [...firstOpen, ...pushedHints];
-  }, [isBabel, babelFx.hunterSeconds, possibleWords, words, targetWords, arcadeSecretLetters, pushedNow]);
+  }, [isBabel, babelFx.hunterSeconds, babelFx.targetReveal, possibleWords, words, targetWords, arcadeSecretLetters, pushedNow]);
   // Primer vistazo: the longest word (the list's last) shows its first two
   // letters and its last one, and some at random (seeded by the board: every
   // screen the same) their first two
@@ -699,6 +726,9 @@ export default function GameScreen() {
     hyperAvailable: !arcadeHyperUsed,
     secretLetters: arcadeSecretLetters,
     alsoShown: giftLetters,
+    goldenWords,
+    // The perfect prize of the level before: word starts (by this board)
+    perfectStarts: arcadePerfectNext ? perfectHintsFor(possibleWords.length) : 0,
   });
   // Rooms, host: the bar goes to the phones
   const isRoomArcadeHost = isArcade && isMulti && role === "host";
@@ -859,43 +889,11 @@ export default function GameScreen() {
   arcadeGoldRef.current = arcadeRound.goldExtra;
   const arcadeWrongWord = arcadeRound.wrongWord;
 
-  // INFINITO arcade, the streak: the goal reached on time (half the clock
-  // still left: the mark on the ring) and the threshold's long word found
-  const [goalLeftPct, setGoalLeftPct] = useState<number | null>(null);
-  useEffect(() => {
-    if (!isArcade || !hasReachedGoal || goalLeftPct !== null || durationMs <= 0) return;
-    setGoalLeftPct(Math.max(0, (100 * (startedAt + durationMs - Date.now())) / durationMs));
-  }, [isArcade, hasReachedGoal, goalLeftPct, startedAt, durationMs]);
-  const arcadeOnTime = goalLeftPct !== null && goalLeftPct >= ON_TIME_PCT;
-  const longWordLen =
-    isArcade && isThreshold(playLevel) && eraOf(playLevel) > 1 ? THRESHOLD_LEN(eraOf(playLevel)) : null;
-  const arcadeLongWord = longWordLen !== null && correctWords.some((w) => w.length >= longWordLen);
   // (RELOJ VORAZ: one of the board's longest words found)
   const arcadeLongestFound = useMemo(() => {
     const longest = Math.max(0, ...possibleWords.map((w) => w.length));
     return correctWords.some((w) => w.length >= longest);
   }, [possibleWords, correctWords]);
-  // On time shows with the goal's ribbon; the long word, a moment by the
-  // clock (neither when RACHA CONGELADA holds the streak)
-  const [streakFx, setStreakFx] = useState<{ id: number; kind: "onTime" | "longWord" } | null>(null);
-  useEffect(() => {
-    if (arcadeLongWord && !arcadeFx.rachaFrozen) setStreakFx((p) => ({ id: (p?.id ?? 0) + 1, kind: "longWord" }));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [arcadeLongWord]);
-
-  // The streak's sound: higher the longer the streak (one semitone a step).
-  // On time comes with the goal's sound, so a moment after it
-  const streakNow = useArcadeStore((s) => (isArcade ? s.run.streak : 0));
-  useEffect(() => {
-    if (!arcadeOnTime || arcadeFx.rachaFrozen) return;
-    const id = setTimeout(() => sfx("streak", { rate: Math.pow(2, Math.min(streakNow, 8) / 12) }), 350);
-    return () => clearTimeout(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [arcadeOnTime]);
-  useEffect(() => {
-    if (streakFx?.kind === "longWord") sfx("streak", { rate: Math.pow(2, Math.min(streakNow + 1, 8) / 12) });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [streakFx?.id]);
 
   const [hasPlayedGoalSound, setHasPlayedGoalSound] = useState(false);
   const [hasPlayedRevealSound, setHasPlayedRevealSound] = useState(false);
@@ -1032,6 +1030,7 @@ export default function GameScreen() {
         possibleWords,
         merged,
         objectivePct,
+        goldenWords.length ? { words: goldenWords, factor: GOLDEN_FACTOR } : undefined,
       );
       return serverStats.hasReachedGoal || serverStats.isPerfect;
     }
@@ -1046,6 +1045,7 @@ export default function GameScreen() {
     possibleWords,
     correctWords,
     objectivePct,
+    goldenWords,
   ]);
 
   const advanceToNextLevel = useCallback(
@@ -1160,7 +1160,7 @@ export default function GameScreen() {
   // Arcade: seconds left when the player ended the round (TERMINAR)
   const finishLeftMsRef = useRef<number | null>(null);
 
-  /** Arcade: settles the round (points, streak, lives, era) and goes on */
+  /** Arcade: settles the round (points, lives, era) and goes on */
   const endArcadeRound = useCallback(async () => {
     const passed = await hasCompletedLevel();
     const leftMs = finishLeftMsRef.current ?? timeLeft;
@@ -1169,6 +1169,7 @@ export default function GameScreen() {
       letterPoints: currentPoints,
       lexioExtra: arcadeExtraRef.current,
       goldExtra: arcadeGoldRef.current,
+      goldenExtra: goldenExtra,
       mechanics: activeMechanics(gameMechanics).length,
       secondsLeft: Math.floor(leftMs / 1000),
       completionPct: levelStats.completionPercentage,
@@ -1178,8 +1179,6 @@ export default function GameScreen() {
       goalPoints: levelStats.goalPoints,
       wordsFound: correctWords.length,
       effects: arcadeFx,
-      onTime: arcadeOnTime,
-      longWord: arcadeLongWord,
       longestFound: arcadeLongestFound,
     });
     const { run } = useArcadeStore.getState();
@@ -1228,8 +1227,7 @@ export default function GameScreen() {
     levelStats.goalPoints,
     correctWords.length,
     arcadeFx,
-    arcadeOnTime,
-    arcadeLongWord,
+    goldenExtra,
     arcadeLongestFound,
     endGameAndSaveScore,
     advanceToNextLevel,
@@ -1342,44 +1340,20 @@ export default function GameScreen() {
     if (isArcade) resetClimbConfirm();
   }, [isArcade]);
 
-  // INFINITO arcade: lives, streak and the era on the HUD
+  // INFINITO arcade: lives and the era on the HUD
   const arcadeRun = useArcadeStore((s) => s.run);
   const arcadeHud = useMemo(
     () =>
       isArcade
         ? {
             lives: arcadeRun.lives,
-            racha: arcadeRun.racha,
-            streak: arcadeRun.streak,
             era: eraOf(playLevel),
             levelInEra: levelInEra(playLevel),
             infiniteEra: isInfiniteEra(eraOf(playLevel)),
             rules: arcadeEra.rules,
-            // The mark on the clock: still to reach, reached on time, gone
-            // (none while RACHA CONGELADA holds the streak)
-            streakMark: arcadeFx.rachaFrozen
-              ? undefined
-              : arcadeOnTime
-                ? ("hit" as const)
-                : !hasReachedGoal && percentage > ON_TIME_PCT
-                  ? ("pending" as const)
-                  : ("missed" as const),
-            streakFx,
           }
         : undefined,
-    [
-      isArcade,
-      arcadeRun.lives,
-      arcadeRun.racha,
-      arcadeRun.streak,
-      playLevel,
-      arcadeEra.rules,
-      arcadeOnTime,
-      arcadeFx.rachaFrozen,
-      hasReachedGoal,
-      percentage,
-      streakFx,
-    ],
+    [isArcade, arcadeRun.lives, playLevel, arcadeEra.rules],
   );
 
   // RELÁMPAGO: strikes the word list three times before the letters show

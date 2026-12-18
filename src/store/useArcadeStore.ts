@@ -1,5 +1,5 @@
 /**
- * INFINITO arcade: the run of the current game (points, streak, lives),
+ * INFINITO arcade: the run of the current game (points, lives),
  * what the last round gave (the lobby shows it) and the seconds the round
  * being played has won or lost (LARGUITAS, CRISTAL). Not persisted.
  * Rooms: the host's is the real one; the phones keep a copy (see

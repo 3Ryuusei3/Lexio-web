@@ -126,7 +126,7 @@ describe("saved games", () => {
     soloGame("arcade", "lobby");
     noteLobbySecondsRemoved(2);
     useArcadeStore.setState({
-      run: { ...useArcadeStore.getState().run, score: 1234, streak: 3, ruleSeed: 42 },
+      run: { ...useArcadeStore.getState().run, score: 1234, perfectNext: true, ruleSeed: 42 },
       lastId: 6,
       startedAt: Date.now() - 60_000,
     });
@@ -143,7 +143,7 @@ describe("saved games", () => {
     expect(await resumeSavedGame("arcade")).toBe("ok");
     const a = useArcadeStore.getState();
     expect(a.run.score).toBe(1234);
-    expect(a.run.streak).toBe(3);
+    expect(a.run.perfectNext).toBe(true);
     expect(a.run.ruleSeed).toBe(42);
     expect(a.lastId).toBe(6);
     // (the time away doesn't count in the game's duration)
