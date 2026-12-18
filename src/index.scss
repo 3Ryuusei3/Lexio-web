@@ -16531,3 +16531,52 @@ html:not(.mobile) .game__container--home > .h-section > .home__container.home__c
   font-size: 0.875rem;
   color: var(--clr-accent-primary);
 }
+// Phones: the window is a screen (like FIESTA's picker): the title on top,
+// the words scroll and ‹ CERRAR › stay at the foot, big, the whole width
+.mobile .modal .modal__content.history-board-modal--screen {
+  width: calc(100vw - 1.25rem);
+  height: calc(100dvh - 4rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  max-width: none;
+  max-height: none;
+  margin-block: auto;
+  padding: 1rem 0.75rem 0.75rem;
+  gap: 0.625rem;
+
+  > .history-board {
+    flex: 1 1 auto;
+  }
+}
+.history-board-modal__bar {
+  display: flex;
+  align-self: stretch;
+  width: 100%;
+  align-items: stretch;
+  gap: 0.5rem;
+  margin-top: auto;
+
+  > .btn {
+    min-height: 3.5rem;
+    margin: 0;
+  }
+  > .history-board-modal__nav {
+    flex: 0 0 4.25rem;
+    width: auto;
+    padding: 0;
+
+    .history__chevron {
+      width: 1.75rem;
+      height: 1.75rem;
+    }
+  }
+  > .history-board-modal__close {
+    flex: 1 1 auto;
+    width: auto;
+    font-size: 1.125rem;
+  }
+}
+// RONDAS: what each level scored
+.history-rounds__points {
+  flex: 0 0 auto;
+  font-size: 0.8125rem;
+  color: var(--clr-accent-primary);
+}

@@ -3745,7 +3745,8 @@
     "legendMissed": "SIN ACERTAR",
     "bonusFloor": "PISO EXTRA",
     "lifeSpent": "VIDA GASTADA",
-    "floorPoints": "+{{points}} PUNTOS"
+    "floorPoints": "+{{points}} PUNTOS",
+    "noBreakdown": "LAS PARTIDAS DE ANTES DE DICIEMBRE DE 2026 NO GUARDAN EL DESGLOSE DE PUNTOS"
   },
   "admin": {
     "sure": "¿Seguro? Toca otra vez",

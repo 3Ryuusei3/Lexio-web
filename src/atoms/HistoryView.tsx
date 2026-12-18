@@ -24,6 +24,8 @@ import StatBox from "./StatBox";
 import WordListDisplay from "./WordListDisplay";
 import { BossTile } from "./BossIcon";
 import BabelScoreBreakdown from "../components/babel/BabelScoreBreakdown";
+import ArcadeScoreBreakdown from "../components/arcade/ArcadeScoreBreakdown";
+import type { RunTotals } from "../modes/arcade/run";
 import BabelOwnedCards from "../components/babel/BabelOwnedCards";
 import { BabelCardPeek } from "../components/babel/BabelPanels";
 import { computeEffects, type OwnedCard } from "../modes/babel/cards";
@@ -695,6 +697,8 @@ type BabelDetails = {
   errors?: number;
   breakdown?: ScoreBreakdown;
 };
+/** INFINITO arcade: where its points came from (games from December 2026) */
+type ArcadeDetails = { breakdown?: Partial<RunTotals> };
 
 /**
  * A game whole, under the same head as its row: its numbers in the game's
@@ -716,6 +720,8 @@ function GameDetailBody({ game }: { game: HistoryGameDetail }) {
   const [tab, setTab] = useState<BabelTab>("stats");
   const [peek, setPeek] = useState<OwnedCard | null>(null);
   const isBabel = game.mode === "babel";
+  const isArcade = game.mode === "arcade";
+  const isMobile = useMobileLayout();
   const noResult = fiestaWithoutResult({
     ...game,
     preview: { podium: game.seats?.map((s) => ({ n: s.name, s: s.score })) },
@@ -731,7 +737,15 @@ function GameDetailBody({ game }: { game: HistoryGameDetail }) {
     : [];
   const boss = typeof d.boss === "string" ? d.boss : null;
   const breakdown =
-    d.breakdown && typeof d.breakdown.total === "number" ? d.breakdown : null;
+    isBabel && d.breakdown && typeof d.breakdown.total === "number"
+      ? d.breakdown
+      : null;
+  // INFINITO: its points' breakdown
+  const ad = (game.details ?? {}) as ArcadeDetails;
+  const arcadeTotals =
+    isArcade && ad.breakdown && typeof ad.breakdown.letters === "number"
+      ? ad.breakdown
+      : null;
   // FIESTA: the games played, in order
   const fiesta = game.data?.fiesta as { games?: { g?: string }[] } | undefined;
   const fiestaGames = Array.isArray(fiesta?.games)
@@ -848,13 +862,18 @@ function GameDetailBody({ game }: { game: HistoryGameDetail }) {
   const roundLabel = (i: number) =>
     t(isBabel ? "history.floor" : "history.level", { n: i + 1 });
 
+  const roundOrder = rounds.map((_, i) => i);
+  if (!isBabel) roundOrder.reverse();
   const roundsPanel = rounds.length > 0 && (
     <BabelPanel
       label={t("history.roundsTitle")}
       className="history-detail__panel"
     >
       <ol className="history-rounds">
-        {rounds.map((round, i) => {
+        {/* (the last level first: where the game ended is what you look
+            for) */}
+        {roundOrder.map((i) => {
+          const round = rounds[i];
           const w = roundWords(round);
           return (
             <li key={i} className="history-rounds__row">
@@ -862,6 +881,9 @@ function GameDetailBody({ game }: { game: HistoryGameDetail }) {
               <span className="history-rounds__word">
                 {round.w?.toUpperCase()}
               </span>
+              {"p" in round && typeof round.p === "number" && (
+                <b className="history-rounds__points">+{num(round.p)}</b>
+              )}
               <span className="history-rounds__count">
                 {w.total != null
                   ? `${w.all}/${w.total}`
@@ -986,6 +1008,23 @@ function GameDetailBody({ game }: { game: HistoryGameDetail }) {
     if (f) return t("history.floor", { n: f.floor });
     return roundLabel(i);
   };
+  // ‹ / ›: the round before / after
+  const navButton = (dir: -1 | 1) => {
+    const to = dir < 0 ? prevBoard : nextBoard;
+    return (
+      <button
+        type="button"
+        className="btn btn--xs history-board-modal__nav"
+        disabled={to == null}
+        onClick={() => to != null && setBoard(to)}
+        aria-label={t(dir < 0 ? "history.prev" : "history.next")}
+      >
+        <svg viewBox="0 0 24 24" className="history__chevron" aria-hidden="true">
+          <path d={dir < 0 ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7"} />
+        </svg>
+      </button>
+    );
+  };
   const boardModal =
     board != null &&
     boardRound?.w &&
@@ -997,36 +1036,24 @@ function GameDetailBody({ game }: { game: HistoryGameDetail }) {
         role="presentation"
       >
         <div
-          className="modal__content history-board-modal"
+          className={`modal__content history-board-modal ${isMobile ? "history-board-modal--screen" : ""}`}
           onClick={(e) => e.stopPropagation()}
           role="dialog"
           aria-modal="true"
           aria-label={boardTitle(board)}
         >
-          <button
-            type="button"
-            className="modal__close btn btn--lost btn--xs"
-            onClick={() => setBoard(null)}
-            aria-label={t("common.close")}
-          >
-            <img src={closeIcon} alt="" width={16} height={16} />
-          </button>
-          <div className="history-board-modal__head">
+          {!isMobile && (
             <button
               type="button"
-              className="btn btn--xs"
-              disabled={prevBoard == null}
-              onClick={() => prevBoard != null && setBoard(prevBoard)}
-              aria-label={t("history.prev")}
+              className="modal__close btn btn--lost btn--xs"
+              onClick={() => setBoard(null)}
+              aria-label={t("common.close")}
             >
-              <svg
-                viewBox="0 0 24 24"
-                className="history__chevron"
-                aria-hidden="true"
-              >
-                <path d="M15 5l-7 7 7 7" />
-              </svg>
+              <img src={closeIcon} alt="" width={16} height={16} />
             </button>
+          )}
+          <div className="history-board-modal__head">
+            {!isMobile && navButton(-1)}
             <div className="history-board-modal__title">
               <h2 className="modal__title">{boardTitle(board)}</h2>
               {isBabel && floorPoints[board] != null && (
@@ -1040,22 +1067,16 @@ function GameDetailBody({ game }: { game: HistoryGameDetail }) {
                     ` · ${t("history.lifeSpent")}`}
                 </p>
               )}
+              {/* (INFINITO / CLÁSICO: what the level scored) */}
+              {!isBabel &&
+                "p" in boardRound &&
+                typeof boardRound.p === "number" && (
+                  <p className="history-board-modal__points">
+                    {t("history.floorPoints", { points: num(boardRound.p) })}
+                  </p>
+                )}
             </div>
-            <button
-              type="button"
-              className="btn btn--xs"
-              disabled={nextBoard == null}
-              onClick={() => nextBoard != null && setBoard(nextBoard)}
-              aria-label={t("history.next")}
-            >
-              <svg
-                viewBox="0 0 24 24"
-                className="history__chevron"
-                aria-hidden="true"
-              >
-                <path d="M9 5l7 7-7 7" />
-              </svg>
-            </button>
+            {!isMobile && navButton(1)}
           </div>
           <WordsBoard
             key={board}
@@ -1065,6 +1086,20 @@ function GameDetailBody({ game }: { game: HistoryGameDetail }) {
             mine={boardWords.mine}
             others={boardWords.others}
           />
+          {/* Phones: the window is a screen, its buttons at the foot, big */}
+          {isMobile && (
+            <div className="history-board-modal__bar">
+              {navButton(-1)}
+              <button
+                type="button"
+                className="btn btn--ghost history-board-modal__close"
+                onClick={() => setBoard(null)}
+              >
+                {t("common.close")}
+              </button>
+              {navButton(1)}
+            </div>
+          )}
         </div>
       </div>,
       document.body,
@@ -1163,6 +1198,34 @@ function GameDetailBody({ game }: { game: HistoryGameDetail }) {
               onClose={() => setPeek(null)}
             />
           )}
+        </>
+      ) : isArcade ? (
+        <>
+          <SegmentedTabs
+            tabs={babelTabs}
+            active={tab}
+            onChange={setTab}
+            className="history-detail__tabs"
+          />
+          {tab === "stats" && (
+            <>
+              {stats}
+              {arcadeTotals ? (
+                <ArcadeScoreBreakdown
+                  totals={arcadeTotals}
+                  score={game.score}
+                  className="history-detail__panel"
+                />
+              ) : (
+                <p className="friends-empty">{t("history.noBreakdown")}</p>
+              )}
+            </>
+          )}
+          {tab === "rounds" &&
+            (roundsPanel || (
+              <p className="friends-empty">{t("history.noWords")}</p>
+            ))}
+          {tab === "players" && seatsPanel}
         </>
       ) : (
         <>
