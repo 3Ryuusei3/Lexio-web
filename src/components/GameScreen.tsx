@@ -195,7 +195,6 @@ export default function GameScreen() {
   // (its start moves on, as Congelar's; see the effect by shownArcadeRound)
   const [lexioShiftMs, setLexioShiftMs] = useState(0);
   const lexioPause = useArcadeStore((s) => (isArcade ? s.lexioPause : null));
-  const arcadeHyperUsed = useArcadeStore((s) => !!s.run.hyperUsed);
   // (read as the round starts: the level before got the perfect prize)
   const [arcadePerfectNext] = useState(() => !!useArcadeStore.getState().run.perfectNext);
   // The clock starts after the round's intro (the letters dropping in);
@@ -780,7 +779,6 @@ export default function GameScreen() {
     over: doneAt !== null || percentage === 0,
     wordPoints,
     effects: arcadeFx,
-    hyperAvailable: !arcadeHyperUsed,
     secretLetters: arcadeSecretLetters,
     alsoShown: giftLetters,
     goldenWords,

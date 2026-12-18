@@ -14877,6 +14877,24 @@ html:not(.mobile) .round-timer__toast {
 html:not(.mobile) .arcade-era-score {
   zoom: 1.15;
 }
+// Desktop: the box never grows past the window; when the table doesn't fit
+// (short windows, many lines), it scrolls inside, the ribbon and the
+// buttons stay in view
+html:not(.mobile) .arcade-screen--era-score {
+  height: calc(100dvh - var(--page-chrome, 11.5rem));
+
+  .arcade-era-score {
+    flex: 0 1 auto;
+    // (the panel as tall as what it holds, not the scroll's height)
+    align-items: flex-start;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    // (room for the panel's label on its top edge and its shadow)
+    padding-block: 0.75rem 0.5rem;
+  }
+}
 // The game's end, first screen: a line per era, the final score below
 .arcade-final__table {
   tbody th small {

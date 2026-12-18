@@ -793,7 +793,7 @@ export default function useBabelFloor({
                 boardWords,
                 lexioPlayers,
                 lexioTuning,
-                useBabelStore.getState().lexioHyperUsed ? TIER_SUPER : TIER_HYPER,
+                TIER_HYPER,
               )
             : 0,
           combo: state.combo,
@@ -920,7 +920,8 @@ export default function useBabelFloor({
     const coldFound: string[] = [];
     // LEXIO: the words of this batch on the ladder
     let lexio = lexioRef.current ?? emptyLexio();
-    const lexioMax = run.lexioHyperUsed ? TIER_SUPER : TIER_HYPER;
+    // (HIPER LEXIO: once a floor since December 2026, not once a game)
+    const lexioMax = TIER_HYPER;
     let lexioStarted: { tier: number; sign: boolean } | null = null;
     let lexioExtended = false;
     let lexioPoints = 0;
@@ -1249,7 +1250,6 @@ export default function useBabelFloor({
       if (started) {
         mode = lexioRunOf(lexio, now, started.sign);
         if (started.sign) pauseClock(LEXIO_BANNER_MS / 1000, timeLeftNowRef.current);
-        if (started.tier === TIER_HYPER) st.patch({ lexioHyperUsed: true });
         // MODO LEXIO shows how 4 to 8 missing words start (SÚPER, three more;
         // HIPER, a letter of every missing word)
         const starts = lexioTier(started.tier, goalReached, 1, possibleWords.length).starts;

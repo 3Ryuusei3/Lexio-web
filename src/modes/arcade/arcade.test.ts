@@ -345,9 +345,12 @@ describe("LEXIO bar", () => {
     expect(lexioSuper(true).multiplier).toBe(4);
     expect(lexioHyper(false).multiplier).toBe(5);
     expect(lexioTier(3, true).multiplier).toBe(6);
-    expect(superSize(16)).toBe(barSize(16, 0));
-    // HIPER LEXIO asks for the same bar again (its factor undoes the climb)
-    expect(tierSize(3, 1, 16)).toBe(tierSize(2, 0, 16));
+    // The steps' bars go by board: SÚPER 4.5 a word, HIPER 3.75 (the climb to
+    // SÚPER it always needs doesn't make it bigger)
+    expect(superSize(16)).toBe(72);
+    expect(tierSize(3, 1, 16)).toBe(60);
+    expect(tierSize(3, 1, 12)).toBe(45);
+    expect(tierSize(3, 2, 16)).toBeGreaterThan(tierSize(3, 1, 16));
     // The era's growth of the bar stops at ×1 for the steps
     const late = { comboWindowMs: 5000, barFactor: 1.6, refillFactor: 1.3 };
     expect(tierSize(2, 0, 16, 1, late)).toBe(tierSize(2, 0, 16));
