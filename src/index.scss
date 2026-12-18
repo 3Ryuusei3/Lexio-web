@@ -2002,7 +2002,7 @@ main {
     --box: min(
       3.5rem,
       calc(var(--app-height, 100dvh) * 0.065),
-      (100cqw - (var(--count, 7) - 1) * 0.3125rem - 0.5rem) / var(--count, 7)
+      (var(--sw-w, 100cqw) - (var(--count, 7) - 1) * 0.3125rem - 0.5rem) / var(--count, 7)
     );
     width: var(--box);
     height: var(--box);
@@ -2067,10 +2067,10 @@ main {
     // 1px between letters and 5px per row for the row's padding + outline
     --tile: min(
       1.75rem,
-      (100cqw - (var(--letters, 7) - 1) * 1px - 0.375rem) / var(--letters, 7),
+      (var(--word-w, 100cqw) - (var(--letters, 7) - 1) * 1px - 0.375rem) / var(--letters, 7),
       max(
         0.6875rem,
-        (100cqh - (var(--wordlist-rows, 8) - 1) * 1px) /
+        (var(--wl-h, 100cqh) - (var(--wordlist-rows, 8) - 1) * 1px) /
           var(--wordlist-rows, 8) - 5px
       )
     );
@@ -2596,20 +2596,20 @@ html.mobile .offline-badge {
       container-type: size;
     }
     .loading__container--box {
-      width: min(6.875rem, 36cqmin);
-      height: min(6.875rem, 36cqmin);
+      width: min(6.875rem, var(--lc-min, 100cqmin) * 0.36);
+      height: min(6.875rem, var(--lc-min, 100cqmin) * 0.36);
     }
     .loading__container--box-md {
-      width: min(8.75rem, 46cqmin);
-      height: min(8.75rem, 46cqmin);
+      width: min(8.75rem, var(--lc-min, 100cqmin) * 0.46);
+      height: min(8.75rem, var(--lc-min, 100cqmin) * 0.46);
     }
     .loading__container--box-lg {
-      width: min(10.625rem, 56cqmin);
-      height: min(10.625rem, 56cqmin);
+      width: min(10.625rem, var(--lc-min, 100cqmin) * 0.56);
+      height: min(10.625rem, var(--lc-min, 100cqmin) * 0.56);
     }
     .loading__container--box-xl {
-      width: min(12.5rem, 66cqmin);
-      height: min(12.5rem, 66cqmin);
+      width: min(12.5rem, var(--lc-min, 100cqmin) * 0.66);
+      height: min(12.5rem, var(--lc-min, 100cqmin) * 0.66);
     }
   }
 
@@ -7385,6 +7385,9 @@ html.is-round-won body::after {
   initial-value: 1;
 }
 .round-timer__beat {
+  // Also set here: without @property (iOS < 16.4) --beat had no value and
+  // the clock's box collapsed (the beat then jumps instead of easing)
+  --beat: 1;
   position: absolute;
   inset: calc(50% - 50% * var(--beat));
 
@@ -7872,8 +7875,8 @@ html:not(.mobile) .round-timer__warning {
   .letter {
     --tile: min(
       1.875rem,
-      (100cqw - (var(--wordlist-columns, 3) - 1) * 0.5rem) / var(--sum-letters, 18) - 0.5px,
-      max(0.6875rem, 100cqh / var(--wordlist-rows, 8))
+      (var(--wl-w, 100cqw) - (var(--wordlist-columns, 3) - 1) * 0.5rem) / var(--sum-letters, 18) - 0.5px,
+      max(0.6875rem, var(--wl-h, 100cqh) / var(--wordlist-rows, 8))
     );
   }
 }
@@ -8164,8 +8167,15 @@ html:not(.mobile) .round-timer__warning {
   animation: none;
 }
 .mobile .game__container--loading .countdown {
-  --size: min(8rem, 34cqmin);
+  // (the countdown is its own container, so cqmin reads the screen: vmin for
+  // browsers without container units, iOS < 16)
+  --size: min(8rem, 34vmin);
   min-height: 0;
+}
+@supports (width: 1cqmin) {
+  .mobile .game__container--loading .countdown {
+    --size: min(8rem, 34cqmin);
+  }
 }
 .mobile .countdown__tile,
 .mobile .countdown__stack span {
@@ -8330,8 +8340,8 @@ html:not(.mobile) .game__container--home {
   .letter {
     --tile: min(
       1.875rem,
-      (100cqw - (var(--wordlist-columns, 3) - 1) * 0.5rem) / var(--sum-letters, 18) - 0.5px,
-      (100cqh - (var(--wordlist-rows, 8) - 1) * 1px) / var(--wordlist-rows, 8)
+      (var(--wl-w, 100cqw) - (var(--wordlist-columns, 3) - 1) * 0.5rem) / var(--sum-letters, 18) - 0.5px,
+      (var(--wl-h, 100cqh) - (var(--wordlist-rows, 8) - 1) * 1px) / var(--wordlist-rows, 8)
     );
   }
 }
@@ -9887,7 +9897,7 @@ html:not(.mobile) .game__container .wordlist:not(.wordlist--names) .letter {
   --tile: clamp(
     1.25rem,
     min(
-      ((100cqw - 2 * var(--lane-gap)) / 3 - 5.5rem) / var(--letters, 7) - 1px,
+      ((var(--wl-w, 100cqw) - 2 * var(--lane-gap)) / 3 - 5.5rem) / var(--letters, 7) - 1px,
       (100dvh - var(--board-reserve, 34rem)) / var(--wordlist-rows, 6) - 6px
     ),
     3rem
@@ -12393,6 +12403,7 @@ html:not(.mobile) .mode-welcome-pair {
     width: min(100%, 22rem);
     padding: 0.875rem 1rem;
     text-align: left;
+    background: #561d6c;
     background: color-mix(in srgb, var(--clr-accent-primary) 14%, var(--clr-dark));
     border: var(--ink-w-lg) solid var(--clr-accent-primary);
     border-radius: 1rem;
@@ -12400,6 +12411,7 @@ html:not(.mobile) .mode-welcome-pair {
     animation: era-card-in 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) calc(0.6s + var(--i, 0) * 0.15s) backwards;
 
     &.is-bad {
+      background: #580d7c;
       background: color-mix(in srgb, var(--clr-lose) 16%, var(--clr-dark));
       border-color: var(--clr-lose);
     }
@@ -13814,6 +13826,7 @@ html[data-arcade-era="inf"] {
     grid-template-columns: minmax(0, 1fr) auto;
     padding: 0.4375rem 0.4375rem 0.4375rem 0.875rem;
     color: var(--clr-cream);
+    background: #371a84;
     background: color-mix(in srgb, var(--clr-win) 10%, var(--clr-dark));
     border-width: var(--ink-w);
     box-shadow: 0 0.1875rem 0 var(--clr-ink);

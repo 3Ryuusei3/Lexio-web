@@ -1592,7 +1592,7 @@ html:not(.mobile) .fiesta-lexio .wordlist .letter {
   --tile: clamp(
     1.5rem,
     min(
-      ((100cqw - 2 * var(--lane-gap)) / 3 - var(--name-w, 0rem) - 1rem) / var(--letters, 7) - 1px,
+      ((var(--wl-w, 100cqw) - 2 * var(--lane-gap)) / 3 - var(--name-w, 0rem) - 1rem) / var(--letters, 7) - 1px,
       (100dvh - var(--board-reserve)) / var(--wordlist-rows, 4) - 8px
     ),
     var(--tile-max)
@@ -2202,7 +2202,7 @@ html:not(.mobile) .game__container.fiesta-box {
     --tile: min(
       1.5rem,
       (
-          100cqw - (var(--wordlist-columns, 3) - 1) * 0.5rem - var(--wordlist-columns, 3) * 6px -
+          var(--wl-w, 100cqw) - (var(--wordlist-columns, 3) - 1) * 0.5rem - var(--wordlist-columns, 3) * 6px -
             (var(--sum-letters, 18) - var(--wordlist-columns, 3)) * 1px
         ) / var(--sum-letters, 18)
     );
@@ -2213,7 +2213,7 @@ html:not(.mobile) .game__container.fiesta-box {
 }
 // CORRECTA: the board's tiles big (beats the game screen's adaptive tiles)
 html:not(.mobile) .fiesta-tv .fiesta-correcta .fiesta-board .wordlist .letter {
-  --tile: clamp(1.75rem, calc(100cqw / (var(--sum-letters, 18) + 4)), 3.25rem);
+  --tile: clamp(1.75rem, calc(var(--fcb-w, 100cqw) / (var(--sum-letters, 18) + 4)), 3.25rem);
   width: var(--tile);
   height: var(--tile);
   font-size: calc(var(--tile) * 0.66);
@@ -4743,6 +4743,8 @@ button.fiesta-fish.is-gold {
 // (out: a dark tile with light letters; the tiles' own colour won before)
 .fiesta-tiles .selectedLetter.fiesta-lex__t.is-x {
   color: var(--clr-cream) !important;
+  // (plain colour first: without color-mix, iOS < 16.2, cream on cream)
+  background: #614571;
   background: color-mix(in srgb, var(--clr-ink) 72%, var(--clr-cream));
 }
 .fiesta-lex__row.fiesta-tiles--lg .selectedLetter {

@@ -15,6 +15,7 @@ import { isMobileLayout } from './hooks/useMobileLayout'
 import { shouldUseFluidScale } from './hooks/fluidScale'
 import { fontsReady } from './utils/fontsReady'
 import { applySavedBackgroundMotion } from './utils/backgroundMotion'
+import { installContainerUnitsFallback } from './utils/containerUnits'
 import { installScoreUpload } from './services/scoreUpload'
 import { installGameRecorder } from './history/recorder'
 import { installAccessLog } from './services/accessLog'
@@ -36,6 +37,9 @@ if (isMobileLayout()) html.classList.add('mobile')
 else if (shouldUseFluidScale()) html.classList.add('fluid-scale')
 // The background's dots still, if chosen ("MI USUARIO" > AJUSTES)
 applySavedBackgroundMotion()
+// Old phones without container units (iOS 15): the board's tiles get their
+// containers' sizes from here (see the file)
+installContainerUnitsFallback()
 
 // Nothing shown until the fonts are in (at most 1.5 s): the first frames
 // used the system font, everything out of place. Nor before the saved

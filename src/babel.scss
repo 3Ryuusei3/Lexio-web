@@ -1959,6 +1959,7 @@ html:not(.mobile) .babel-floor-summary__stats > .stat-box {
         transparent 5deg 22.5deg
       );
     border-radius: 50%;
+    -webkit-mask: radial-gradient(circle, #000 30%, transparent 70%);
     mask: radial-gradient(circle, #000 30%, transparent 70%);
     animation:
       babel-burst-in 0.5s ease-out both,
@@ -7320,5 +7321,16 @@ html.mobile .babel-screen--next {
   .babel-cards-panel__list {
     flex: 1 1 0;
     max-height: none;
+  }
+}
+
+// Browsers without color-mix (iOS < 16.2): the chest's halo had no
+// background at all; the same rays in the plain colour, faded as a whole
+@supports not (color: color-mix(in srgb, red, blue)) {
+  .babel-chest__burst {
+    background:
+      radial-gradient(circle, var(--burst), transparent 55%),
+      repeating-conic-gradient(var(--burst) 0 5deg, transparent 5deg 22.5deg);
+    filter: opacity(0.35);
   }
 }
