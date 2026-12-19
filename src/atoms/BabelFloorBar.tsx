@@ -132,14 +132,15 @@ export function BabelEliteRibbon({ babel }: { babel: BabelFloorState }) {
     <>
       <button
         type="button"
-        className="babel-boss-ribbon babel-boss-ribbon--elite"
+        // (goal reached: its tricks stop, the ribbon says so)
+        className={`babel-boss-ribbon babel-boss-ribbon--elite ${babel.goalReached ? "is-off" : ""}`}
         onMouseDown={(e) => e.preventDefault()}
         onClick={() => setInfo(true)}
         aria-label={t("babel.bossInfo.what")}
       >
         {/* (phones: only what it does; the name is in its window) */}
         <span className="babel-boss-ribbon__name">{t(`babel.elite.names.${bossId}`)} · </span>
-        {t(`babel.elite.short.${bossId}.p${tier + 1}`)}
+        <span className="babel-boss-ribbon__rule">{t(`babel.elite.short.${bossId}.p${tier + 1}`)}</span>
         <span className="babel-boss-ribbon__i" aria-hidden="true">i</span>
       </button>
       <EliteInfoModal bossId={bossId} tier={tier} open={info} onClose={() => setInfo(false)} />
