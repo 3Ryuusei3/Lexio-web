@@ -1703,6 +1703,14 @@ button.game-hud__card.babel-level {
 .babel-card:has(> .babel-card__votes) {
   padding-bottom: 1.75rem;
 }
+// A path (crossroads): the tab under the reward, never over it, and its
+// corner as round as the path's (it poked out of the rounded border)
+.babel-paths > .babel-path:has(> .babel-card__votes) {
+  padding-bottom: 2.125rem;
+}
+.babel-path > .babel-card__votes {
+  border-bottom-right-radius: 0.6875rem;
+}
 // Waiting room: the captain
 .captain-badge {
   padding: 0.125rem 0.625rem;
@@ -5986,6 +5994,16 @@ html.mobile .boss-info .modal__close {
 }
 .mobile .babel-boss-ribbon--elite .babel-boss-ribbon__name {
   display: none;
+}
+// Goal reached: its tricks stop (the wait between words too), so the
+// ribbon goes dim and its rule struck through
+.babel-boss-ribbon--elite.is-off {
+  opacity: 0.6;
+
+  .babel-boss-ribbon__rule {
+    text-decoration: line-through;
+    text-decoration-thickness: 0.125em;
+  }
 }
 
 // Before the boss / an elite floor: what it does, as a screen of its own
