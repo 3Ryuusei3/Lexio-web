@@ -628,6 +628,8 @@ describe("era rules", () => {
         expect(r.good).toHaveLength(DRAWN_RULES.good);
         expect(r.bad).toHaveLength(DRAWN_RULES.bad);
         expect(all.some((id) => id === "safeClock")).toBe(false);
+        // (no RELOJ GENEROSO after era 10)
+        expect(all.includes("spareTime")).toBe(false);
         expect(r.good.every((id) => ERA_RULES[id].kind === "good")).toBe(true);
         expect(r.bad.every((id) => ERA_RULES[id].kind === "bad")).toBe(true);
         expect(new Set(all).size).toBe(all.length);

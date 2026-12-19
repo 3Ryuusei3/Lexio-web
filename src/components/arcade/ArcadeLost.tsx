@@ -16,7 +16,7 @@ import useMobileLayout from "../../hooks/useMobileLayout";
 import { Shell, WaitingForHost } from "./ArcadeBetween";
 import { ArcadeEraStrip, fmtNum } from "./ArcadeParts";
 import ArcadeScoreBreakdown from "./ArcadeScoreBreakdown";
-import { eraOf, isInfiniteEra } from "../../modes/arcade/eras";
+import { eraOf } from "../../modes/arcade/eras";
 import type { ArcadeRun } from "../../modes/arcade/run";
 import type Word from "../../types/Word";
 
@@ -89,12 +89,11 @@ export default function ArcadeLost({
     </div>
   );
 
-  const breakdown = <ArcadeScoreBreakdown totals={run.totals} score={totalPoints} />;
+  const breakdown = <ArcadeScoreBreakdown totals={run.totals} score={totalPoints} footer={placementNote} />;
 
   const wordsPanel = (
     <div className="babel-v4-words arcade-lost__words">
       <WordListDisplay lastLevelWords={words} columns={3} title={t("arcade.end.lastWords", { level })} playerName={myName} />
-      {placementNote}
     </div>
   );
 
@@ -111,7 +110,7 @@ export default function ArcadeLost({
           onChange={setTab}
         />
       )}
-      {(!isMobile || tab === "last") && <ArcadeEraStrip level={level} mark="lost" />}
+      {(!isMobile || tab === "last") && <ArcadeEraStrip level={level} mark="lost" head={false} />}
       {(!isMobile || tab === "summary") && (
         <div className="stat-grid babel-v4-stats arcade-lost__stats">
           <StatBox accent="pink" label={t("arcade.end.level")} value={level} size="sm" />
@@ -119,7 +118,7 @@ export default function ArcadeLost({
           <StatBox accent="cyan" label={t("arcade.end.duration")} value={duration(endedAt - startedAt)} size="sm" />
           <StatBox accent="green" label={isMobile ? t("arcade.end.perfects") : t("common.perfectRounds")} value={perfects} size="sm" />
           <StatBox accent="orange" label={t("arcade.statMissing")} value={`${missing} ${t("arcade.pts")}`} size="sm" />
-          <StatBox accent="white" label={t("arcade.statEra")} value={isInfiniteEra(eraOf(level)) ? `${eraOf(level)} ∞` : eraOf(level)} size="sm" />
+          <StatBox accent="white" label={t("arcade.statEra")} value={eraOf(level)} size="sm" />
         </div>
       )}
       {isMobile ? (
@@ -172,7 +171,7 @@ function ArcadeFinalPoints({
       : []),
   ];
   const sum = (of: (r: (typeof rows)[number]) => number) => rows.reduce((n, r) => n + of(r), 0);
-  const name = (era: number) => `${t("arcade.era", { era })}${isInfiniteEra(era) ? " ∞" : ""}`;
+  const name = (era: number) => t("arcade.era", { era });
   const action = (
     <div className="arcade-actions">
       <button type="button" className="btn btn--ghost arcade-actions__exit" onClick={onExit}>

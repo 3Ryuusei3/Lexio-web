@@ -23,7 +23,6 @@ import {
   ERA_SIZE,
   eraLevels,
   eraOf,
-  isInfiniteEra,
   isThreshold,
   levelInEra,
   newMechanicAt,
@@ -36,11 +35,10 @@ import type { MechanicKey } from "../../modes/types";
 
 export const fmtNum = (n: number) => n.toLocaleString("es-ES");
 
-/** The era's name: "ERA 3" or "ERA INFINITA" */
+/** The era's name: "ERA 3" (every era is just its number) */
 export function useEraName() {
   const { t } = useTranslation();
-  return (era: number) =>
-    isInfiniteEra(era) ? t("arcade.eraInfinite", { era }) : t("arcade.era", { era });
+  return (era: number) => t("arcade.era", { era });
 }
 
 /** Lives at the top of the box (like BABEL's lives and coins) */
@@ -167,7 +165,7 @@ export function ArcadeStats({ points, pointsLabel }: { points: number; pointsLab
       <StatBox
         accent="orange"
         label={t("arcade.statEra")}
-        value={isInfiniteEra(eraOf(level)) ? `${eraOf(level)} ∞` : eraOf(level)}
+        value={eraOf(level)}
         size="sm"
       />
     </div>
@@ -404,7 +402,6 @@ export function ArcadeEraRulesPanel({ era }: { era: number }) {
   const { t } = useTranslation();
   const eraName = useEraName();
   const { rules, fresh } = useArcadeEraRules(era, true);
-  const levels = eraLevels(era);
   return (
     <BabelPanel tone="orange" label={t("arcade.rulesTitle", { name: eraName(era) })} className="arcade-rules-panel">
       <ul className="arcade-retos arcade-rules">
@@ -427,12 +424,12 @@ export function ArcadeEraRulesPanel({ era }: { era: number }) {
           </li>
         )}
       </ul>
-      {isInfiniteEra(era) && (
+      {/* (drawn every era from era 11; before, the same every game) */}
+      {(era > LAST_FIXED_ERA || era >= NO_GAIN_FROM) && (
         <span className="babel-next-panel__tag">
-          {t("arcade.rulesLevels", { from: levels[0], to: levels[levels.length - 1] })}
-          {/* (drawn every era from era 11; before, the same every game) */}
-          {era > LAST_FIXED_ERA && ` · ${t("arcade.rulesInfinite")}`}
-          {era >= NO_GAIN_FROM && ` · ${t("arcade.rulesNoGain")}`}
+          {[era > LAST_FIXED_ERA && t("arcade.rulesInfinite"), era >= NO_GAIN_FROM && t("arcade.rulesNoGain")]
+            .filter(Boolean)
+            .join(" · ")}
         </span>
       )}
     </BabelPanel>

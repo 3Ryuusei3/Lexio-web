@@ -50,7 +50,6 @@ export interface ArcadeHudInfo {
   era: number;
   /** 1–3 (3: the era's threshold) */
   levelInEra: number;
-  infiniteEra: boolean;
   /** The era's rules (▲ for, ▼ against; the name on hover) */
   rules?: EraRules;
 }
@@ -179,7 +178,7 @@ export default function GameHud({
             {arcade && (
               <span
                 className="arcade-level__era"
-                aria-label={`${arcade.infiniteEra ? t("arcade.eraInfinite", { era: arcade.era }) : t("arcade.era", { era: arcade.era })} · ${t("arcade.level", { n: arcade.levelInEra })}`}
+                aria-label={`${t("arcade.era", { era: arcade.era })} · ${t("arcade.level", { n: arcade.levelInEra })}`}
               >
                 <span className="arcade-level__era-name">
                   {t("arcade.era", { era: arcade.era })}
