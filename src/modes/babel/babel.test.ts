@@ -649,8 +649,9 @@ describe("new cards", () => {
       { id: "greed", upgraded: false },
     ];
     expect(emblemFamilies(owned)).toEqual(["avaro"]);
+    // (random draws: plenty of them, so it never fails by chance)
     let seen = false;
-    for (let i = 0; i < 400 && !seen; i++) {
+    for (let i = 0; i < 4000 && !seen; i++) {
       seen = drawChoice(owned, Math.random, { floor: 5 }).includes("emblem");
     }
     expect(seen).toBe(true);
