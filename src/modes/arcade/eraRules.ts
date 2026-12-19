@@ -7,7 +7,8 @@
  * Eras 1–10 bring the same rules every game (FIXED_ERA_RULES): one for and
  * one against until era 5, two and two from era 6. From era 11 they are
  * drawn every era (two for, two against, CRISTAL always among them but in
- * the eras ending in 3 or 7; no seconds won from era 10): never what the
+ * the eras ending in 3 or 7; no seconds won from era 10, no RELOJ
+ * GENEROSO after it): never what the
  * era before had, never two that cancel each other out. The draw comes from a seed (the game's, or the room's code), so
  * every screen of a room gets the same rules without sending them.
  */
@@ -269,6 +270,9 @@ export const DRAWN_RULES = { good: 2, bad: 2 };
 /** From this era on no seconds are won (and the rules that give them don't come) */
 export const NO_GAIN_FROM = 10;
 const GAIN_RULES: EraRuleId[] = ["safeClock"];
+/** RELOJ GENEROSO's last era (the fixed 9 and 10 have it; never drawn
+ *  after, December 2026) */
+export const SPARE_TIME_UNTIL = 10;
 
 /** Where the infinite era's draws come from */
 export interface RulesKey {
@@ -309,7 +313,8 @@ export const ruleOptions = (kind: EraRuleKind, era: number) =>
     (id) =>
       ERA_RULES[id].kind === kind &&
       !((era < GLASS_FROM || noGlassEra(era)) && id === "glass") &&
-      !(era >= NO_GAIN_FROM && GAIN_RULES.includes(id)),
+      !(era >= NO_GAIN_FROM && GAIN_RULES.includes(id)) &&
+      !(era > SPARE_TIME_UNTIL && id === "spareTime"),
   );
 
 /** An infinite era's draw: not what the era before had, nothing that clashes */

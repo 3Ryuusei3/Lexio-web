@@ -3,6 +3,7 @@
  * challenges and speed, quality and thresholds, perfect prizes, eras) and
  * its score. The end of a game and the history show the same panel.
  */
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import BabelPanel from "../../atoms/BabelPanel";
@@ -13,10 +14,13 @@ export default function ArcadeScoreBreakdown({
   totals: tt,
   score,
   className = "",
+  footer,
 }: {
   totals: Partial<RunTotals>;
   score: number;
   className?: string;
+  /** Under the score (the game's end: where it landed in the ranking) */
+  footer?: ReactNode;
 }) {
   const { t } = useTranslation();
   const n = (v: number | undefined) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
@@ -52,6 +56,7 @@ export default function ArcadeScoreBreakdown({
           <b className="babel-score__points">{fmtNum(score)}</b>
         </li>
       </ul>
+      {footer && <div className="arcade-breakdown__footer">{footer}</div>}
     </BabelPanel>
   );
 }

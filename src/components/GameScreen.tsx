@@ -37,7 +37,7 @@ import { finishRun, pushFx } from "../modes/babel/controller";
 import { BOSS_FLOOR } from "../modes/babel/floors";
 import { resetClimbConfirm, tryClimb } from "../modes/babel/climbConfirm";
 import { activeMechanics } from "../modes/arcade";
-import { eraOf, isInfiniteEra, levelInEra, perfectHintsFor } from "../modes/arcade/eras";
+import { eraOf, levelInEra, perfectHintsFor } from "../modes/arcade/eras";
 import { boardPointsOf, goldHintBonus, goldHintWords, goldenBonus, goldenWordsOf } from "../modes/golden";
 import useGoldHintsSound from "../hooks/useGoldHintsSound";
 import { LEXIO_BANNER_MS, allowedHints, type Hint } from "../modes/arcade/lexio";
@@ -1415,7 +1415,6 @@ export default function GameScreen() {
             lives: arcadeRun.lives,
             era: eraOf(playLevel),
             levelInEra: levelInEra(playLevel),
-            infiniteEra: isInfiniteEra(eraOf(playLevel)),
             rules: arcadeEra.rules,
           }
         : undefined,

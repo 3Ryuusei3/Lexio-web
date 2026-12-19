@@ -35,7 +35,8 @@ const firstList = (words: string[], all: boolean) => (
     ))}
   </ul>
 );
-const FIRST_WORDS = ["BALA", "ALBAS", "LAS"];
+// (4+ letters, as in the game)
+const FIRST_WORDS = ["ALBA", "BALA", "ALBAS"];
 // Relámpago: its tile, and the list's letters going dark (a flash, then
 // dark for a moment, over and over: what happens in the game)
 const lightningList = (on: boolean) => (

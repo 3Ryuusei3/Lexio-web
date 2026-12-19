@@ -28,7 +28,7 @@ import { ModeWelcome, WelcomeCards, WelcomeFacts, WelcomeActions, WelcomePair, W
 import useLastWordsWithNames from "../../hooks/useLastWordsWithNames";
 import { sfx } from "../../utils/sfx";
 import useTallySound, { afterFanfare } from "../../hooks/useTallySound";
-import { eraOf, isInfiniteEra, isThreshold } from "../../modes/arcade/eras";
+import { eraOf, isThreshold } from "../../modes/arcade/eras";
 import {
   CHALLENGE_SHARE,
   PERFECT_SHARE,
@@ -463,7 +463,7 @@ export function ArcadeIntro({ onStart, waiting = false }: { onStart: () => void;
         action={
           <WelcomeActions>
             <StartButton
-              label={isInfiniteEra(era) ? t("arcade.startInfinite") : t("arcade.startEra", { era })}
+              label={t("arcade.startEra", { era })}
               onAdvance={onStart}
               canAdvance
             />
@@ -568,11 +568,11 @@ function ArcadeSummary({
 /** The lines of the era's breakdown: where each level's points came from */
 const ERA_ROWS: { key: string; label: string; of: (s: RoundScore) => number }[] = [
   { key: "letters", label: "arcade.rowLetters", of: (s) => s.letters },
-  { key: "level", label: "arcade.rowLevel", of: (s) => s.level },
+  // (the threshold's prize is the level's: no row of its own)
+  { key: "level", label: "arcade.rowLevel", of: (s) => s.level + s.threshold },
   { key: "challenges", label: "arcade.rowChallenges", of: (s) => s.challenges },
   { key: "speed", label: "arcade.rowSpeed", of: (s) => s.speed },
   { key: "quality", label: "arcade.rowQuality", of: (s) => s.quality },
-  { key: "threshold", label: "arcade.rowThreshold", of: (s) => s.threshold },
   { key: "perfect", label: "arcade.rowPerfect", of: (s) => s.perfect ?? 0 },
 ];
 
@@ -595,12 +595,6 @@ function ArcadeEraBreakdown({ end }: { end: EraEnd }) {
       label: t("arcade.eraPointsRow"),
       detail: t("arcade.eraPointsDetail", { era: end.era }),
       value: `+${fmtNum(end.points)}`,
-    },
-    {
-      key: "time",
-      label: t("arcade.eraTimeRow"),
-      detail: t("arcade.eraEndRowShort"),
-      value: `${end.seconds < 0 ? "−" : ""}${fmtNum(Math.abs(end.seconds))} ${t("common.seconds")}`,
     },
     ...(end.lifeGained
       ? [
@@ -730,7 +724,7 @@ function ArcadeEraEnd({
       <ForwardButton label={t("arcade.tabNext", { level })} onNext={() => setTab("next")} onBack={onBack} />
     ) : (
       <StartButton
-        label={isInfiniteEra(next) && !isInfiniteEra(end.era) ? t("arcade.startInfinite") : t("arcade.startEra", { era: next })}
+        label={t("arcade.startEra", { era: next })}
         onAdvance={onAdvance}
         canAdvance={canAdvance}
         onBack={isMobile ? () => setTab("era") : onBack}
@@ -832,19 +826,6 @@ function ArcadeLifeUsed({
   const missed = lastLevelWords.filter((w) => !w.guessed);
   // RED: no life spent
   const net = last.netUsed;
-  // What it costs (▼) or spares (▲), a line each
-  const costs: { good: boolean; text: string }[] = net
-    ? [
-        { good: true, text: t("arcade.netCostLife") },
-        { good: false, text: t("arcade.lifeCostPoints") },
-      ]
-    : [
-        {
-          good: false,
-          text: lives === 0 ? t("arcade.lifeCostNone") : t("arcade.lifeCostSome", { count: lives }),
-        },
-        { good: false, text: t("arcade.lifeCostPoints") },
-      ];
   const action = waiting ? (
     <div className="arcade-actions">
       <WaitingForHost />
@@ -881,16 +862,10 @@ function ArcadeLifeUsed({
         </span>
         <div className="arcade-life__text">
           <p>{net ? t("arcade.netText", { level: last.level }) : t("arcade.lifeText", { level: last.level })}</p>
-          <ul className="arcade-life__costs">
-            {costs.map((c) => (
-              <li key={c.text} className={c.good ? "is-good" : "is-bad"}>
-                <span aria-hidden="true">{c.good ? "▲" : "▼"}</span>
-                {c.text}
-              </li>
-            ))}
-          </ul>
         </div>
       </div>
+      {/* The numbers 2×2, the board's words beside them */}
+      <div className="arcade-life__body">
       <div className="stat-grid babel-v4-stats arcade-life__stats">
         <StatBox accent="yellow" label={t("arcade.statPoints")} value={last.letterPoints} size="sm" />
         <StatBox accent="cyan" label={t("arcade.statGoal")} value={last.goalPoints} size="sm" />
@@ -905,6 +880,7 @@ function ArcadeLifeUsed({
           title={t("arcade.missed", { n: missed.length })}
           playerName={myName}
         />
+      </div>
       </div>
     </Shell>
   );
