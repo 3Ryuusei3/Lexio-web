@@ -239,9 +239,6 @@ export function useSlides(mode: HowtoMode): ReactNode[] {
             <Clock secs={84} pct={93} color={Y} />
           </Row>
           <Row gap={8}>
-            <Pill color={G}>
-              <HeartIcon /> {ill("life")}
-            </Pill>
             <Pill color={TIP}>{ill("hint")}</Pill>
           </Row>
         </Col>,

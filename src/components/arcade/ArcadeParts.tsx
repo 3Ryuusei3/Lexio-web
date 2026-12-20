@@ -41,25 +41,27 @@ export function useEraName() {
   return (era: number) => t("arcade.era", { era });
 }
 
-/** Lives at the top of the box (like BABEL's lives and coins) */
+/** Lives at the top of the box (like BABEL's lives and coins): only a
+ *  saved game from before still has one (no era gives them now) */
 export function ArcadeTopPills() {
   const { t } = useTranslation();
   const isMobile = useMobileLayout();
   const run = useArcadeStore((s) => s.run);
   const gameDifficulty = useGameStore((s) => s.gameDifficulty);
-  const lives = (
-    <span className="babel-purse__lives" title={t("arcade.statLives")}>
-      <HeartIcon /> {run.lives}
-    </span>
-  );
+  const lives =
+    run.lives > 0 ? (
+      <span className="babel-purse__lives" title={t("arcade.statLives")}>
+        <HeartIcon /> {run.lives}
+      </span>
+    ) : null;
   if (isMobile) {
-    return <div className="babel-purse arcade-purse babel-purse--corner">{lives}</div>;
+    return lives && <div className="babel-purse arcade-purse babel-purse--corner">{lives}</div>;
   }
   // Desktop: difficulty and lives on the left
   return (
     <div className="difficulty-tag babel-top-purse">
       <DifficultyTag gameDifficulty={gameDifficulty} />
-      <div className="babel-purse arcade-purse babel-purse--pills">{lives}</div>
+      {lives && <div className="babel-purse arcade-purse babel-purse--pills">{lives}</div>}
     </div>
   );
 }

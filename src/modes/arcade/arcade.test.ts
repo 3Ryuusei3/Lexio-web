@@ -13,7 +13,6 @@ import {
   goalPct,
   isThreshold,
   levelInEra,
-  livesAfterEra,
   mechanicsCount,
   newChallengeOrder,
   newMechanicAt,
@@ -73,6 +72,7 @@ import {
   roomBarFactor,
   uniqueHints,
   WORDS_PER_HINT,
+  arcadeTierStarts,
 } from "./lexio";
 
 /** Deterministic random numbers */
@@ -212,15 +212,6 @@ describe("time and lives", () => {
     expect(payClock(41, 2)).toBe(-1);
     expect(payClock(40, 1)).toBe(0);
     expect(arcadeMode.levelsToAdvance(100)).toBe(1);
-  });
-
-  it("gives a life at the end of eras 5, 15, 25…, one at most", () => {
-    expect(livesAfterEra(3, 0)).toBe(0);
-    expect(livesAfterEra(5, 0)).toBe(1);
-    expect(livesAfterEra(6, 0)).toBe(0);
-    expect(livesAfterEra(10, 0)).toBe(0);
-    expect(livesAfterEra(15, 0)).toBe(1);
-    expect(livesAfterEra(25, 1)).toBe(1);
   });
 });
 
@@ -371,6 +362,13 @@ describe("LEXIO bar", () => {
     const r = lexioOnWord(hyper, word(30000, 7));
     expect(r.state).toMatchObject({ tier: 0, charge: 7 });
     expect(lexioFill(r.state, 20)).toBeCloseTo(7 / barSize(20, 1));
+  });
+
+  it("INFINITO gives a few fewer word starts than BABEL", () => {
+    expect(arcadeTierStarts(1, 12)).toBe(3);
+    expect(arcadeTierStarts(1, 24)).toBe(7);
+    expect(arcadeTierStarts(2, 24)).toBe(2);
+    expect(arcadeTierStarts(3, 12)).toBe(Infinity);
   });
 
   it("MODO LEXIO: 10 s, ×1,5 before the goal and ×2 past it, two words' starts", () => {
@@ -550,11 +548,12 @@ describe("run (settleRound)", () => {
     expect(outcome.eraEnd?.rounds.every((x) => x.score.total > 0)).toBe(true);
   });
 
-  it("gives a life at the end of era 5", () => {
-    const run = { ...newRun(), lives: 0 };
-    const { run: after, outcome } = settleRound(run, { ...base, level: 15 });
-    expect(outcome.eraEnd?.lifeGained).toBe(true);
-    expect(after.lives).toBe(1);
+  it("no era gives a life (not even era 5)", () => {
+    for (const level of [15, 45]) {
+      const { run: after, outcome } = settleRound({ ...newRun(), lives: 0 }, { ...base, level });
+      expect(outcome.eraEnd?.lifeGained).toBe(false);
+      expect(after.lives).toBe(0);
+    }
   });
 
   it("fails with a life: repeats", () => {

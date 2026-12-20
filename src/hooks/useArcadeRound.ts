@@ -6,6 +6,7 @@ import {
   lexioOnWord,
   lexioSettle,
   lexioTier,
+  arcadeTierStarts,
   superFill,
   allowedHints,
   pickFirstLetters,
@@ -317,12 +318,12 @@ export default function useArcadeRound({
     if (started) {
       const s = started as { tier: number; sign: boolean };
       setMode(runOf(state, now, s.sign));
-      // MODO LEXIO shows how 4 to 8 missing words start (SÚPER, three more;
+      // MODO LEXIO shows how 3 to 7 missing words start (SÚPER, two more;
       // HIPER, the first letter of every missing word)
       // (added to what is there now: a hint given in the same moment, or
       // any before, is never dropped)
       const pool = missingRef.current.filter((w) => !fresh.includes(w));
-      const starts = lexioTier(s.tier, goalReached, 1, possibleWords.length).starts;
+      const starts = arcadeTierStarts(s.tier, possibleWords.length);
       setHints((prev) => [
         ...prev,
         ...(Number.isFinite(starts)

@@ -6,7 +6,6 @@
 import {
   eraOf,
   isThreshold,
-  livesAfterEra,
   newChallengeOrder,
   ERA_END_SECONDS,
   levelCost,
@@ -256,7 +255,7 @@ export function settleRound(
     secondsLost: run.era.secondsLost + roundCost,
     rounds: run.era.rounds,
   };
-  let lives = failedWithLife ? run.lives - 1 : run.lives;
+  const lives = failedWithLife ? run.lives - 1 : run.lives;
   era.rounds = [
     ...run.era.rounds,
     {
@@ -274,17 +273,16 @@ export function settleRound(
   if (r.passed && threshold) {
     const n = eraOf(r.level);
     const seconds = 0 - eraCost;
-    const after = livesAfterEra(n, lives);
     eraEnd = {
       era: n,
       points: eraPoints(n),
       seconds,
-      lifeGained: after > lives,
+      // (no era gives one now; older eras' ends kept it)
+      lifeGained: false,
       roundsAt90: era.roundsAt90,
       lifeUsed: era.lifeUsed,
       rounds: era.rounds,
     };
-    lives = after;
     nextEra = { ...NEW_ERA };
   }
 
