@@ -195,9 +195,6 @@ export const payClock = (gameTime: number, cost: number) =>
 
 // ── Lives ─────────────────────────────────────────────────────
 
-export const MAX_LIVES = 1;
-/** At most one life at a time */
-/** A life at the end of eras 5, 15, 25… */
-export const eraGivesLife = (era: number) => era % 10 === 5;
-export const livesAfterEra = (era: number, lives: number) =>
-  eraGivesLife(era) ? Math.min(MAX_LIVES, lives + 1) : lives;
+// No era gives a life any more (December 2026: the one at the end of eras
+// 5, 15, 25… was unfair). A saved game that still has one keeps it and can
+// spend it (VIDA EXTRA)

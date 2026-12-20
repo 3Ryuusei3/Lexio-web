@@ -160,7 +160,8 @@ export default function GameHud({
           <div
             className={`game-hud__card game-hud__card--level ${goalReached || allFound ? "is-goal" : ""} ${level >= 100 ? "is-wide-level" : ""} ${arcade ? "arcade-level" : ""}`}
           >
-            {arcade && (
+            {/* (only a saved game from before has a life) */}
+            {arcade && arcade.lives > 0 && (
               <span className="babel-badge babel-badge--start" title={t("arcade.statLives")}>
                 <HeartIcon />
                 {arcade.lives}

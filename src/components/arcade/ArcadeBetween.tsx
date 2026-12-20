@@ -596,20 +596,6 @@ function ArcadeEraBreakdown({ end }: { end: EraEnd }) {
       detail: t("arcade.eraPointsDetail", { era: end.era }),
       value: `+${fmtNum(end.points)}`,
     },
-    ...(end.lifeGained
-      ? [
-          {
-            key: "life",
-            label: t("arcade.lifeRow"),
-            detail: t("arcade.lifeRowDetail"),
-            value: (
-              <>
-                +1 <HeartIcon />
-              </>
-            ),
-          },
-        ]
-      : []),
   ];
   return (
     <BabelPanel tone="yellow" label={t("arcade.eraBreakdown", { era: end.era })} className="arcade-era-breakdown">

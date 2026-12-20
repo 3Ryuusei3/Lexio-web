@@ -313,6 +313,19 @@ export const lexioTier = (
       ? lexioSuper(goalReached, msFactor)
       : lexioMode(goalReached, msFactor, boardWords);
 
+/** INFINITO's word starts for a step (December 2026, a little fewer than
+ *  lexioTier's, which BABEL keeps): MODO LEXIO 3 on a 12-word board up to 7
+ *  on a 24-word one, SÚPER 2 more (4 letters), HIPER the first letter of
+ *  every missing word */
+export const ARCADE_MODE_STARTS = { min: 3, max: 7 } as const;
+export const ARCADE_SUPER_STARTS = 2;
+export const arcadeTierStarts = (tier: number, boardWords: number = BOARD_WORDS.MIN): number =>
+  tier >= TIER_HYPER
+    ? Infinity
+    : tier === TIER_SUPER
+      ? ARCADE_SUPER_STARTS
+      : byBoardSize(ARCADE_MODE_STARTS.min, ARCADE_MODE_STARTS.max, boardWords);
+
 // ── Hints ─────────────────────────────────────────────────────
 
 /** MODO LEXIO's help: the first letters of a word (not scattered ones) */
