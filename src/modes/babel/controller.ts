@@ -670,9 +670,13 @@ export const completeFloor = (o: FloorOutcome) => {
 };
 
 /** Cards that make no sense with this run's boss: Bruma (the list in the
- *  fog) when the final boss is the fog itself */
-export const bossExclusions = (): string[] =>
-  useBabelStore.getState().bossId === "fog" ? ["silence"] : [];
+ *  fog) when the final boss is the fog itself, Estático with Remolino */
+export const bossExclusions = (): string[] => {
+  const bossId = useBabelStore.getState().bossId;
+  // (Estático with Remolino: a pact that cancels the boss and its elites,
+  // nothing against and its multiplier as a gift; December 2026)
+  return bossId === "fog" ? ["silence"] : bossId === "whirl" ? ["static"] : [];
+};
 
 /** The relics offered: 3 of them, none that would do nothing (the forge
  *  with nothing to improve, a heart with Corazón roto) */
@@ -1349,7 +1353,7 @@ const dealCards = (owned: OwnedCard[]) => {
   );
   if (epics.length === 0) return null;
   const advantage = epics[Math.floor(Math.random() * epics.length)].id;
-  const pact = drawCard("pact", owned, [advantage]);
+  const pact = drawCard("pact", owned, [advantage, ...bossExclusions()]);
   return pact ? { advantage, pact: pact.id } : null;
 };
 
@@ -1838,7 +1842,7 @@ export const resolvePick = (cardId: string): string | null => {
     const kind = CARD_BY_ID[cardId]?.kind ?? "advantage";
     const rest = run.cards.filter((c) => c.id !== cardId);
     // Something new, of the same kind, that clashes with nothing you keep
-    const next = drawCard(kind, run.cards, [...conflictsWith(rest.map((c) => c.id))], Math.random, {
+    const next = drawCard(kind, run.cards, [...conflictsWith(rest.map((c) => c.id)), ...bossExclusions()], Math.random, {
       floor: run.floor,
     });
     if (!next) {
