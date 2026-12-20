@@ -28,7 +28,8 @@ import {
   dominoes,
 } from "./cards";
 import { pickBoard } from "../../utils/pickBoard";
-import { floorCardBonus, vaultCoins } from "./controller";
+import { bossExclusions, floorCardBonus, vaultCoins } from "./controller";
+import useBabelStore from "../../store/useBabelStore";
 import { babelLexioBar, babelLexioMultiplier } from "./useBabelFloor";
 import {
   FLOORS,
@@ -1051,5 +1052,18 @@ describe("BABEL glyphs", () => {
     const { BABEL_EMBLEM_IDS, hasGlyph } = await import("../../atoms/BabelGlyph");
     expect(hasGlyph("twoForOne")).toBe(true);
     expect(BABEL_EMBLEM_IDS).not.toContain("twoForOne");
+  });
+});
+
+describe("cards that make no sense with the run's boss", () => {
+  it("never offers Estático against Remolino, nor Bruma against the fog", () => {
+    const before = useBabelStore.getState().bossId;
+    useBabelStore.setState({ bossId: "whirl" });
+    expect(bossExclusions()).toEqual(["static"]);
+    useBabelStore.setState({ bossId: "fog" });
+    expect(bossExclusions()).toEqual(["silence"]);
+    useBabelStore.setState({ bossId: "thief" });
+    expect(bossExclusions()).toEqual([]);
+    useBabelStore.setState({ bossId: before });
   });
 });

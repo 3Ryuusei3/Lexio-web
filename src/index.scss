@@ -9362,6 +9362,15 @@ html:not(.mobile) .daily-info-panel {
 .selectedWord > .is-blacked {
   filter: brightness(0.12);
   transition: filter 0.2s;
+  // (the letter itself gone, not only darkened: on a bright phone screen
+  // it could still be read through the filter)
+  color: transparent !important;
+  text-shadow: none !important;
+  -webkit-text-stroke-color: transparent !important;
+
+  > * {
+    visibility: hidden;
+  }
 }
 // BABEL, El Ladrón: the tile is taken off the board for a while (its
 // letter still counts); it fades out and comes back
