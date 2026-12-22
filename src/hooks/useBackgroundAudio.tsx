@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 
 import backgroundMusic from '../assets/sounds/background.mp3';
+import { musicVolume } from '../constant/volume';
 import { createLoop, isSoundOn, preloadSound } from '../utils/sound';
 
 /**
@@ -61,7 +62,7 @@ const useBackgroundAudio = (volume: number = 0.5, active = true) => {
   useEffect(() => {
     const loop = loopRef.current;
     if (!loop) return;
-    loop.setVolume(volume);
+    loop.setVolume(musicVolume(volume));
     if (volume <= 0 || !active || !isSoundOn()) {
       loop.pause();
     } else if (unlockedRef.current && !loop.playing) {

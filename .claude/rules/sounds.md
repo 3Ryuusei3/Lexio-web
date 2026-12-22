@@ -4,6 +4,7 @@ paths:
   - "src/assets/sounds/**"
   - "src/utils/sfx.ts"
   - "src/utils/sound.ts"
+  - "src/constant/volume.ts"
   - "src/hooks/useGameMusic.ts"
   - "src/hooks/useTallySound.ts"
   - "src/hooks/useBackgroundAudio.tsx"
@@ -11,6 +12,7 @@ paths:
   - "src/atoms/GameSound.tsx"
 ---
 # Sonidos
+- Volumen (`constant/volume.ts`): en escritorio, bajo 0,1 y alto 0,2 (antes 0,2 y 0,4: el bajo ya sonaba alto); en móvil solo sí / no (0,4: manda el volumen del aparato). Los efectos multiplican ese valor; la música (inicio y partida), `musicVolume` (bajo 0,15 y alto 0,3: al volumen de los efectos apenas se oía). Si cambian, subir la versión del store y convertir lo guardado.
 - Todos son sintéticos (estilo «caramelo»: marimba, campanillas, madera): `scripts/sounds/synth.cjs` los calcula y `node scripts/sounds/render.cjs [nombres]` escribe los mp3 mono en `src/assets/sounds/` (necesita `lame`; bucles a 48 kbps / 32 kHz y el resto a 64 kbps, porque la PWA descarga todos al instalarse). La tabla de archivos está en `render.cjs`. En `synth.cjs` las notas van como texto («C5») o en Hz; un número de nota MIDI se pasa con `mtof()`.
 - Nada de `AudioContext` antes del primer toque o tecla (los navegadores avisan en consola): las precargas pedidas antes esperan (`pendingPreloads` en `utils/sound.ts`).
 - `utils/sfx.ts`: `sfx("nombre", { volume, rate })` y `preloadSfx(...)`. Suenan solo con el sonido activado y nunca en los móviles de una sala (`isSoundOn`). Los sonidos de siempre (acierto, objetivo…) siguen con `playSound(audio)`.

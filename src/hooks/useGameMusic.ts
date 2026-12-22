@@ -3,10 +3,11 @@ import { useEffect, useRef } from "react";
 import playMusic from "../assets/sounds/music-play.mp3";
 import lexioLayer from "../assets/sounds/music-lexio.mp3";
 import superLayer from "../assets/sounds/music-super.mp3";
+import { musicVolume } from "../constant/volume";
 import useGameStore from "../store/useGameStore";
 import { createLayeredLoop, isSoundOn } from "../utils/sound";
 
-/** Levels (times the game's volume): quiet under the effects; MODO LEXIO
+/** Levels (times musicVolume): quiet under the effects; MODO LEXIO
  *  raises the base a little and brings in its layer */
 const BASE = 0.2;
 const BASE_BOOST = 0.28;
@@ -21,7 +22,7 @@ let boost = 0;
 
 function applyLevels(fade: number) {
   if (!loop) return;
-  const volume = useGameStore.getState().volume;
+  const volume = musicVolume(useGameStore.getState().volume);
   loop.setLevel(0, volume * (boost === 2 ? SUPER_BASE : boost ? BASE_BOOST : BASE), fade);
   loop.setLevel(1, boost ? volume * LAYER_BOOST : 0, fade);
   loop.setLevel(2, boost === 2 ? volume * SUPER_LAYER : 0, fade);
