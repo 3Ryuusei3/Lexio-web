@@ -8,6 +8,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
+import BabelPanel from "../../atoms/BabelPanel";
 import BackHomeButton from "../../atoms/BackHomeButton";
 import DifficultyTag from "../../atoms/DifficultyTag";
 import FullscreenButton from "../../atoms/FullscreenButton";
@@ -28,7 +29,6 @@ import {
   BREATHER_MS,
   GOLDEN_TIMES,
   SPRINT_MS,
-  bonusRate,
   giftOf,
   goldenLetterOf,
   laneScore,
@@ -167,8 +167,9 @@ export default function SprintGame({ lane, canWrite }: { lane: Lane; canWrite: b
   const [answer, setAnswer] = useState("");
   const answerTimer = useRef<ReturnType<typeof setTimeout>>();
   const inputRef = useRef<WordInputHandle>(null);
-  // (whatever was half written is of the board before)
-  useEffect(() => setTyped(""), [lane.level]);
+  // (whatever was half written is of the board before: gone as soon as the
+  // level is passed, and what was typed on the card, when the next starts)
+  useEffect(() => setTyped(""), [lane.level, lane.phase]);
   useEffect(() => () => clearTimeout(answerTimer.current), []);
   const send = () => {
     if (!typed.trim()) return;
@@ -244,8 +245,8 @@ export default function SprintGame({ lane, canWrite }: { lane: Lane; canWrite: b
             : undefined
         }
       >
-        {/* (between levels the next one's card says it) */}
-        {!announce && lane.phase !== "over" && (
+        {/* (between levels it stays: the one just passed) */}
+        {lane.phase !== "over" && (
           <FindSign key={lane.level} left={Math.max(0, need - got)} level={lane.level} />
         )}
         {kind === "versus" && canWrite && (
@@ -336,11 +337,11 @@ function FindSign({ left, level }: { left: number; level: number }) {
  *  seen first, then the new one drops in */
 const MORE_AT_MS = 850;
 
-/** The level passed and what it gave, then the next one: its number and
- *  its words. A bar says when it starts */
+/** The next level (the one passed is on the box's sign): its number and its
+ *  words, in the game's own pieces (dark panel with its pill, the sign's
+ *  tile, the board's slots). A bar says when it starts */
 function Breather({ lane }: { lane: Lane }) {
-  const { t, i18n } = useTranslation();
-  const done = lane.results[lane.results.length - 1];
+  const { t } = useTranslation();
   const next = lane.level + 1;
   const needNow = wordsNeeded(lane.level, laneSize());
   const need = wordsNeeded(next, laneSize());
@@ -356,22 +357,14 @@ function Breather({ lane }: { lane: Lane }) {
     }, MORE_AT_MS);
     return () => clearTimeout(id);
   }, [more]);
-  if (!done) return null;
   const shown = more && !grown ? needNow : need;
   return (
     <div className="sprint-breather" role="status">
-      <h2 className="sprint-breather__done">{t("sprint.levelDone", { n: done.level })}</h2>
-      <p className="sprint-breather__points">
-        <b>+{fmt(done.points, i18n.language)}</b>
-        <span>
-          {t("sprint.levelBonus", {
-            pct: Math.round(bonusRate(done.level) * 100),
-            points: fmt(done.bonus, i18n.language),
-          })}
-        </span>
-      </p>
-      <div className={`sprint-breather__next ${grown ? "is-more" : ""}`}>
-        {grown && <span className="sprint-breather__more">{t("sprint.moreWords", { count: more })}</span>}
+      <BabelPanel
+        tone={grown ? "yellow" : "cyan"}
+        label={<span key={shown}>{grown ? t("sprint.moreWords", { count: more }) : t("sprint.next")}</span>}
+        className={`sprint-breather__next ${grown ? "is-more" : ""}`}
+      >
         <strong>{t("sprint.level", { n: next })}</strong>
         <span className="sprint-breather__find">
           {t("sprint.find")}
@@ -386,7 +379,7 @@ function Breather({ lane }: { lane: Lane }) {
         <span className="sprint-breather__bar" aria-hidden="true">
           <i style={{ animationDuration: `${total}ms` }} />
         </span>
-      </div>
+      </BabelPanel>
     </div>
   );
 }

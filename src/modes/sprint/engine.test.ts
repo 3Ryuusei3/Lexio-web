@@ -122,13 +122,18 @@ describe("SPRINT lane", () => {
     expect(tickLane(helped, ctx, wait + 100)).toBe(helped);
   });
 
-  it("gives twice the hints on the first levels, the usual ones from level 8", () => {
-    const levels = [1, 2, 3, 4, 5, 6, 7, 8, 12];
-    expect(levels.map(idleHintMs)).toEqual([3000, 3000, 3000, 3333, 3750, 4286, 5000, IDLE_HINT_MS, IDLE_HINT_MS]);
-    // (12 words: 5 letters as in every mode; never two on a word)
+  it("gives many more hints on the first levels, the usual ones from level 6", () => {
+    const levels = [1, 2, 3, 4, 5, 6, 8, 12];
+    expect(levels.map(idleHintMs)).toEqual([3000, 3000, 3000, 3000, 3750, IDLE_HINT_MS, IDLE_HINT_MS, IDLE_HINT_MS]);
+    // (12 words: 5 letters as in every mode; a second one on a word only
+    // when they all have one)
     const gifts = levels.map((l) => giftOf(board, l));
-    expect(gifts.map((g) => g.length)).toEqual([10, 10, 10, 9, 8, 7, 6, 5, 5]);
-    for (const g of gifts) expect(new Set(g.map((x) => x.word)).size).toBe(g.length);
+    expect(gifts.map((g) => g.length)).toEqual([15, 14, 12, 10, 8, 5, 5, 5]);
+    for (const g of gifts) {
+      expect(new Set(g.map((x) => `${x.word}${x.index}`)).size).toBe(g.length);
+      expect(new Set(g.map((x) => x.word)).size).toBe(Math.min(g.length, words.length));
+    }
+    expect(giftOf(board, 1)).toEqual(gifts[0]);
   });
 
   it("ends with the clock: the last board's words count without bonus", () => {

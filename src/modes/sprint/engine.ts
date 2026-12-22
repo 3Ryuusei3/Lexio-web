@@ -20,12 +20,13 @@ export const BREATHER_MS = 4000;
 /** This long without a word: one more hint letter (sooner on the first
  *  levels, see hintFactor) */
 export const IDLE_HINT_MS = 6000;
-/** Twice the hints on the first levels, then fewer and fewer until level 8,
- *  which has the usual ones */
-const HINT_FACTOR = [2, 2, 2, 1.8, 1.6, 1.4, 1.2, 1];
+/** Three times the hints on the first level, then fewer and fewer until
+ *  level 6, which has the usual ones */
+const HINT_FACTOR = [3, 2.7, 2.4, 2, 1.6, 1];
 export const hintFactor = (level: number) =>
   HINT_FACTOR[Math.min(Math.max(level, 1), HINT_FACTOR.length) - 1];
-export const idleHintMs = (level: number) => Math.round(IDLE_HINT_MS / hintFactor(level));
+/** (twice as often at most: the rest are on the board from the start) */
+export const idleHintMs = (level: number) => Math.round(IDLE_HINT_MS / Math.min(2, hintFactor(level)));
 
 /** Words a level asks for, alone (from level 8, always 8) */
 const NEEDED = [5, 5, 5, 6, 6, 7, 7, 8];
@@ -173,14 +174,25 @@ export function goldenLetterOf(board: SprintBoard): string {
 export const wordPoints = (word: string, board: SprintBoard, letterPoints: Record<string, number>) =>
   boardPointsOf([word], letterPoints) * (word.includes(goldenLetterOf(board)) ? GOLDEN_TIMES : 1);
 
-/** The gift letters every board starts with, as in every mode (more on the
- *  first levels; one a word at most) */
-export const giftOf = (board: SprintBoard, level: number): GiftHint[] =>
-  giftHints(
+/** The letters every board starts with: the gift ones, as in every mode,
+ *  and on the first levels more: once every word has one, a second one
+ *  (never more: there has to be something left to find) */
+export function giftOf(board: SprintBoard, level: number): GiftHint[] {
+  const count = Math.round(giftCount(board.words.length) * hintFactor(level));
+  const gifts = giftHints(
     [...board.word].map((letter) => ({ letter, isHidden: false, isDark: false, isFake: false })),
     board.words,
-    Math.round(giftCount(board.words.length) * hintFactor(level)),
+    count,
   );
+  const rand = seeded(`gift:${board.word}`);
+  while (gifts.length < Math.min(count, board.words.length * 2)) {
+    // (the words with fewer letters shown first)
+    const more = pickHint(board.words, gifts, rand);
+    if (!more) break;
+    gifts.push(more);
+  }
+  return gifts;
+}
 
 export type SubmitResult = "ok" | "repeated" | "wrong" | "closed";
 
