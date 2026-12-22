@@ -101,7 +101,7 @@ export default function SprintEnd() {
   const groupName = useRoomRealtimeStore((s) => s.room?.name ?? null);
   const rows = useStandings();
   const { again, busy } = usePlayAgain();
-  const [tab, setTab] = useState<"summary" | "ranking">("summary");
+  const [tab, setTab] = useState<"summary" | "levels" | "ranking">("summary");
   const [feedback, setFeedback] = useState(false);
   // First the points level by level, then everything else
   const [step, setStep] = useState<"points" | "stats">("points");
@@ -261,6 +261,7 @@ export default function SprintEnd() {
               <SegmentedTabs
                 tabs={[
                   { key: "summary", label: t("common.summary") },
+                  { key: "levels", label: t("sprint.levels") },
                   { key: "ranking", label: t("common.ranking") },
                 ]}
                 active={tab}
@@ -269,7 +270,10 @@ export default function SprintEnd() {
             )}
             {(!isMobile || tab === "summary") && stats}
             <div className="sprint-end__panels">
-              {(!isMobile || tab === "summary") && (
+              {/* (phones: a tab each, all together was too much) */}
+              {isMobile && tab === "summary" && gave}
+              {isMobile && tab === "levels" && <SprintLevels open={openLevel} onOpen={setOpenLevel} />}
+              {!isMobile && (
                 <div className="sprint-end__left">
                   {opened ? (
                     <SprintLevelWords level={opened} last={levels.length} onOpen={setOpenLevel} />

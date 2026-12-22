@@ -4,7 +4,7 @@
  * next level is announced in the board's place; the field stays where it is
  * (the phone's keyboard never goes down).
  */
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
@@ -18,20 +18,19 @@ import ScreenSign from "../../atoms/ScreenSign";
 import SelectedWord from "../../atoms/SelectedWord";
 import WordInput, { type WordInputHandle } from "../../atoms/WordInput";
 import WordList from "../../atoms/WordList";
-import useGoldHintsSound from "../../hooks/useGoldHintsSound";
 import useMobileLayout from "../../hooks/useMobileLayout";
 import useMobileUserAgent from "../../hooks/useMobileUserAgent";
 import useSecondTicks from "../../hooks/useSecondTicks";
 import useGameStore from "../../store/useGameStore";
 import useSprintStore from "../../store/useSprintStore";
-import { boardPointsOf, goldHintBonus, goldenBonus } from "../../modes/golden";
 import { uniqueHints } from "../../modes/arcade/lexio";
 import {
   BREATHER_MS,
+  GOLDEN_TIMES,
   SPRINT_MS,
   bonusRate,
   giftOf,
-  goldenOf,
+  goldenLetterOf,
   laneScore,
   neededOn,
   timeLeft,
@@ -40,6 +39,7 @@ import {
   type SprintBoard,
 } from "../../modes/sprint/engine";
 import { laneCtx, laneSize, writeWord } from "../../modes/sprint/controller";
+import { seeded } from "../../utils/giftHints";
 import { requestExit } from "../../utils/leaveToHome";
 import { sfx } from "../../utils/sfx";
 import { RUNNING_OUT_OF_TIME_PERCENTAGE } from "../../constant";
@@ -61,38 +61,48 @@ const NO_MECHANICS: Mechanics = {
 const LAST_WORD_LOOK_MS = 700;
 const SHUFFLE_MS = 10_000;
 
-const shuffled = <T,>(list: readonly T[]): T[] => {
-  const out = [...list];
+/** The board's letters in their `turn`-th order: drawn with a seed, so in a
+ *  room everyone sees them in the same one */
+function tilesOf(word: string, turn: number): ShuffledWordObjectType[] {
+  const rand = seeded(`tiles:${word}:${turn}`);
+  const out = [...word];
   for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(rand() * (i + 1));
     [out[i], out[j]] = [out[j], out[i]];
   }
-  return out;
-};
+  // (never the word itself)
+  if (out.join("") === word) out.push(out.shift()!);
+  return out.map((letter) => ({
+    letter,
+    isFake: false,
+    isHidden: false,
+    isDark: false,
+    isCommon: false,
+    isStill: false,
+    isMirrored: false,
+  }));
+}
 
-/** The board's tiles, in another order every 10 s while it's played */
-function useTiles(board: SprintBoard | undefined, moving: boolean): ShuffledWordObjectType[] {
+/** The board's tiles, in another order every 10 s of the level's clock */
+function useTiles(board: SprintBoard | undefined, { phase, since }: Lane): ShuffledWordObjectType[] {
   const word = board?.word ?? "";
-  const make = (w: string) =>
-    shuffled([...w]).map((letter) => ({
-      letter,
-      isFake: false,
-      isHidden: false,
-      isDark: false,
-      isCommon: false,
-      isStill: false,
-      isMirrored: false,
-    }));
-  const [tiles, setTiles] = useState(() => ({ word, list: make(word) }));
-  useEffect(() => {
-    setTiles((now) => (now.word === word ? now : { word, list: make(word) }));
-  }, [word]);
-  useEffect(() => {
-    if (!moving) return;
-    const id = setInterval(() => setTiles((now) => ({ ...now, list: shuffled(now.list) })), SHUFFLE_MS);
-    return () => clearInterval(id);
-  }, [word, moving]);
-  return tiles.word === word ? tiles.list : [];
+  const playing = phase === "play";
+  const [now, setNow] = useState({ word, turn: 0 });
+  useLayoutEffect(() => {
+    if (!playing) return;
+    let id: ReturnType<typeof setTimeout>;
+    const next = () => {
+      const gone = Math.max(0, Date.now() - since);
+      const turn = Math.floor(gone / SHUFFLE_MS);
+      // (never back: `since` may move a little in a room)
+      setNow((n) => (n.word === word && n.turn >= turn ? n : { word, turn }));
+      id = setTimeout(next, SHUFFLE_MS - (gone % SHUFFLE_MS) + 5);
+    };
+    next();
+    return () => clearTimeout(id);
+  }, [word, playing, since]);
+  const turn = now.word === word ? now.turn : 0;
+  return useMemo(() => tilesOf(word, turn), [word, turn]);
 }
 
 export default function SprintGame({ lane, canWrite }: { lane: Lane; canWrite: boolean }) {
@@ -128,31 +138,29 @@ export default function SprintGame({ lane, canWrite }: { lane: Lane; canWrite: b
     return () => clearTimeout(id);
   }, [lane.phase, lane.since]);
 
-  const tiles = useTiles(board, playing);
-  const letterPoints = ctx.letterPoints;
-  const golden = useMemo(() => (board ? goldenOf(board, lane.level) : []), [board, lane.level]);
-  const boardPoints = useMemo(() => (board ? boardPointsOf(board.words, letterPoints) : 0), [board, letterPoints]);
+  const tiles = useTiles(board, lane);
+  const golden = useMemo(() => (board ? goldenLetterOf(board) : ""), [board]);
   const words: Word[] = useMemo(() => {
     if (!board) return [];
     const nameOf = (id?: number) => players.find((p) => p.id === id)?.name;
     return board.words.map((word) => {
       const found = lane.found.find((f) => f.word === word);
-      const gold = lane.goldHints.filter((h) => h.word === word).map((h) => h.index);
-      const isGolden = golden.includes(word);
+      // (only once found: before, it would tell which ones have the letter)
+      const isGolden = !!found && word.includes(golden);
       return {
         word,
         guessed: !!found,
         ...(kind === "coop" && found ? { guessedByName: nameOf(found.by) } : {}),
-        ...(isGolden ? { golden: true, bonus: goldenBonus(boardPoints) } : {}),
-        ...(!isGolden && gold.length ? { goldHintAt: gold, bonus: goldHintBonus(boardPoints) } : {}),
+        ...(isGolden
+          ? { golden: true, bonus: found.points - found.points / GOLDEN_TIMES, bonusTag: `×${GOLDEN_TIMES}` }
+          : {}),
       };
     });
-  }, [board, lane.found, lane.goldHints, golden, boardPoints, kind, players]);
+  }, [board, lane.found, golden, kind, players]);
   const hints = useMemo(
-    () => (board ? uniqueHints([...giftOf(board), ...lane.hints]) : []),
-    [board, lane.hints],
+    () => (board ? uniqueHints([...giftOf(board, lane.level), ...lane.hints]) : []),
+    [board, lane.level, lane.hints],
   );
-  useGoldHintsSound(lane.goldHints.length);
 
   // ── The field ──
   const [typed, setTyped] = useState("");
@@ -258,6 +266,7 @@ export default function SprintGame({ lane, canWrite }: { lane: Lane; canWrite: b
                   percentage={100}
                   gameMechanics={NO_MECHANICS}
                   SHOW_LETTERS_PERCENTAGE={0}
+                  goldLetter={golden}
                 />
               </div>
             </div>

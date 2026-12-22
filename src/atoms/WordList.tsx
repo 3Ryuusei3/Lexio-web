@@ -267,7 +267,7 @@ export default function WordList({
             {/* Golden words and golden hints' words: their prize, on the
                 tiles' top right corner (MODO LEXIO's ×N keeps the left) */}
             {!!wordObj.bonus && (
-              <b className="word__lexio-tag word__golden-tag">+{wordObj.bonus}</b>
+              <b className="word__lexio-tag word__golden-tag">{wordObj.bonusTag ?? `+${wordObj.bonus}`}</b>
             )}
             {/* Rima / Anagramista: it would pay now (just left of its tiles) */}
             {wordObj.cue && !wordObj.guessed && !inFog(index) && <span className="word__cue" />}

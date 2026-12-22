@@ -48,6 +48,7 @@ export function Tiles({
         return (
           <span key={i} className={`selectedLetter ${c}`}>
             {c.includes("hidden") ? <HiddenLetterIcon /> : l.toUpperCase()}
+            {c.includes("gold-letter") && <span className="tileSpecial">×2</span>}
             {points && (
               <span className="letterPoints">
                 {(POINTS_PER_LETTER as Record<string, number>)[l] ?? 1}

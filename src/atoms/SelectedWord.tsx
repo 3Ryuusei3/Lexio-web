@@ -13,6 +13,8 @@ interface SelectedWordProps {
   SHOW_LETTERS_PERCENTAGE: number;
   /** BABEL Vocales de oro: the vowels' tiles in gold */
   goldVowels?: boolean;
+  /** SPRINT: the golden letter (its words are worth twice), marked ×2 */
+  goldLetter?: string | null;
   /** BABEL Estático: the letters never move, every tile tangled */
   tangled?: boolean;
   /** BABEL, an elite's blackout: the places (0, 1…) of the tiles that are
@@ -83,6 +85,7 @@ export default function SelectedWord({
   gameMechanics,
   SHOW_LETTERS_PERCENTAGE,
   goldVowels = false,
+  goldLetter = null,
   tangled = false,
   darkTiles = null,
   stolenTiles = null,
@@ -136,6 +139,8 @@ export default function SelectedWord({
     if (goldVowels && "aeiouáéíóú".includes(letter.letter) && !letter.isFake) {
       classes.push("gold-vowel");
     }
+
+    if (goldLetter && letter.letter === goldLetter) classes.push("gold-letter");
 
     // RELÁMPAGO: yellow, a bolt behind the letter and sparks around it
     // (over the other colours; mirrored, it still turns round)
@@ -307,6 +312,11 @@ export default function SelectedWord({
           className={`${getLetterClasses(letter)}${darkTiles?.includes(place) ? " is-blacked" : ""}${stolenTiles?.includes(place) ? " is-stolen" : ""}`}
         >
           {getDisplayLetter(letter)}
+          {goldLetter && letter.letter === goldLetter && (
+            <span className="tileSpecial" aria-hidden="true">
+              ×2
+            </span>
+          )}
           {letter.special && (
             <span className="tileSpecial" aria-hidden="true">
               {TILE_MARK[letter.special]}

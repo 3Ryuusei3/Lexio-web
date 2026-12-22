@@ -15,6 +15,8 @@ import {
   resetSprint,
   resumeHostGame,
   startSprint,
+  takeRoomLane,
+  tickPhone,
 } from "./controller";
 import { startHostSync, startPlayerSync } from "./room";
 
@@ -56,7 +58,7 @@ export default function useSprint() {
   // The room's game goes from the host to everyone
   useEffect(() => {
     if (!inRoom) return;
-    if (!isHost) return startPlayerSync(roomCode);
+    if (!isHost) return startPlayerSync(roomCode, { take: takeRoomLane, tick: tickPhone });
     resumeHostGame(roomCode);
     return startHostSync(roomCode);
   }, [inRoom, isHost, roomCode]);

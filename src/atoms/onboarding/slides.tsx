@@ -442,7 +442,11 @@ export function useSlides(mode: HowtoMode): ReactNode[] {
 
     case "sprint":
       return [
-        first(5),
+        // (the golden letter: C in Spanish, L in English)
+        <Col gap={16}>
+          <Tiles word={board} cls={es ? { 0: "gold-letter" } : { 1: "gold-letter" }} />
+          <MiniWords words={words} found={5} />
+        </Col>,
         <Col gap={18}>
           <Row gap={12}>
             <HudCard label={t("common.level").toUpperCase()} value="1" />

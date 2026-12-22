@@ -34,6 +34,7 @@ import {
   type SubmitResult,
 } from "./engine";
 import { levelLog, MAX_LEVELS, versusLevels, withMiss } from "./history";
+import { phoneTick, settle, type PendingWord } from "./phone";
 import { savedRoomGame, sendSprintAction, setSprintActionHandler, type SprintAction } from "./room";
 import type Word from "../../types/Word";
 
@@ -225,14 +226,24 @@ function tick() {
   const s = store();
   if (s.status !== "playing") return;
   const now = Date.now();
-  if (s.lane && runsLane()) {
-    const next = tickLane(s.lane, laneCtx(s.lane), now);
-    if (next !== s.lane) setLane(next);
-  }
+  catchUp(now);
   if (s.kind !== "versus") return;
   // (still here, though nothing changed)
   if (s.lane && now - beatAt >= BEAT_MS) tellStanding();
   if (isHost() && !ending && versusOver(now)) void endRoom();
+}
+
+/** The lane this device runs, up to now (after a while in the background
+ *  several things may have happened) */
+function catchUp(now: number) {
+  if (!runsLane()) return;
+  for (let i = 0; i < 4; i++) {
+    const { lane } = store();
+    if (!lane) return;
+    const next = tickLane(lane, laneCtx(lane), now);
+    if (next === lane) return;
+    setLane(next);
+  }
 }
 
 /** Everyone is done (or gone); or it has gone on for far too long */
@@ -305,10 +316,44 @@ export function writeWord(raw: string): SubmitResult {
     else misses = withMiss(misses, game().playerId ?? 0, raw);
   }
   if (result !== "ok") return result;
-  // COOPERATIVO's phones: the host counts it (two may write it at once)
-  if (kind === "coop" && isPhone()) sendSprintAction({ type: "word", level: lane.level, word: raw });
-  else setLane(next);
+  // COOPERATIVO's phones: on screen at once; the host counts it (two may
+  // write it at the same time)
+  if (kind === "coop" && isPhone()) {
+    const now = Date.now();
+    const word = raw.trim().toLowerCase();
+    pending.push({ level: lane.level, word, at: now, sentAt: now });
+    sendSprintAction({ type: "word", level: lane.level, word });
+    store().patch({ lane: next });
+  } else setLane(next);
   return "ok";
+}
+
+// ── COOPERATIVO, the phones (./phone) ────────────────────────────────────
+/** Words written here the host hasn't counted yet */
+let pending: PendingWord[] = [];
+/** One not counted by then is sent again (twice does no harm) */
+const SEND_AGAIN_MS = 800;
+
+/** The host's lane has come */
+export function takeRoomLane(hostLane: Lane | null) {
+  if (!hostLane) pending = [];
+  const got = hostLane && settle(hostLane, pending, laneCtx, game().playerId ?? undefined, Date.now());
+  if (got) pending = got.pending;
+  store().patch({ lane: got?.lane ?? null });
+}
+
+/** Every little while: the breather ends, words not counted go again */
+export function tickPhone() {
+  const { kind, status, lane } = store();
+  if (kind !== "coop" || status !== "playing" || !lane) return;
+  const now = Date.now();
+  const next = phoneTick(lane, laneCtx, now);
+  if (next !== lane) store().patch({ lane: next });
+  for (const p of pending) {
+    if (now - p.sentAt < SEND_AGAIN_MS) continue;
+    p.sentAt = now;
+    sendSprintAction({ type: "word", level: p.level, word: p.word });
+  }
 }
 
 /** Host: what the phones send */
@@ -316,9 +361,13 @@ function handleAction(from: number, action: SprintAction) {
   const s = store();
   if (s.status !== "playing") return;
   if (action.type === "word") {
+    if (s.kind !== "coop") return;
+    // (this device may have been asleep: the level it's on, first)
+    catchUp(Date.now());
+    const mine = store().lane;
     // (a word for a level already passed: too late)
-    if (s.kind !== "coop" || !s.lane || action.level !== s.lane.level) return;
-    const { lane, result } = submitWord(s.lane, laneCtx(s.lane), action.word, Date.now(), from);
+    if (!mine || action.level !== mine.level) return;
+    const { lane, result } = submitWord(mine, laneCtx(mine), action.word, Date.now(), from);
     if (result === "ok") setLane(lane);
     return;
   }
@@ -355,7 +404,7 @@ const solo = () => store().kind === "solo";
 
 function recordHints(lane: Lane) {
   const board = store().boards[lane.level - 1];
-  if (solo() && board) noteHints([...giftOf(board), ...lane.hints]);
+  if (solo() && board) noteHints([...giftOf(board, lane.level), ...lane.hints]);
 }
 
 function recordWords(lane: Lane) {
@@ -515,6 +564,7 @@ async function endRoom() {
 /** Leaving the game or the room */
 export function resetSprint() {
   picking++;
+  pending = [];
   stopClock();
   setSprintActionHandler(null);
   store().reset();

@@ -839,3 +839,24 @@ html:not(.mobile) .sprint-standings .sprint-table {
 .mobile .container > .game__container.sprint-standings {
   margin-top: 3.75rem;
 }
+
+// The golden letter: a tile of gold, with what its words are worth
+.selectedLetter.gold-letter {
+  --special: var(--clr-ink);
+  background: linear-gradient(160deg, #fff3b0, var(--clr-accent-primary) 45%, #e0a020);
+  box-shadow:
+    0 0.375rem 0 var(--clr-ink),
+    0 0 0 0.1875rem rgba(255, 204, 31, 0.45);
+
+  .tileSpecial {
+    top: 0.08em;
+    left: 0.08em;
+    font-size: 0.36em;
+    color: var(--clr-accent-primary);
+  }
+}
+// (several words a board have it: their sparkles, only the burst)
+.sprint-board .word__sparkles i {
+  animation: sparkleBurst 0.7s ease-out both;
+  animation-delay: calc(var(--s) * 70ms);
+}

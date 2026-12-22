@@ -7,18 +7,25 @@
  * A "lane" is one run through the levels: alone, one; COOPERATIVO, one
  * shared by the room; VERSUS, one per player over the same boards.
  */
-import { boardPointsOf, GOLD_HINTS, goldHintBonus, goldenBonus, goldenWordsOf, pickGoldHints } from "../golden";
-import { pickHint, uniqueHints } from "../arcade/lexio";
-import { giftHints, seeded, type GiftHint } from "../../utils/giftHints";
+import { boardPointsOf } from "../golden";
+import { pickHint } from "../arcade/lexio";
+import { giftCount, giftHints, seeded, type GiftHint } from "../../utils/giftHints";
 import type { BoardSpec } from "../types";
 
 /** The whole game's clock: the same for everyone, nothing adds to it */
 export const SPRINT_MS = 150_000;
 /** Between two levels: the clock stopped, the letters not shown yet. Always
  *  the same, whatever the device takes to load */
-export const BREATHER_MS = 3000;
-/** This long without a word: one more hint letter */
+export const BREATHER_MS = 4000;
+/** This long without a word: one more hint letter (sooner on the first
+ *  levels, see hintFactor) */
 export const IDLE_HINT_MS = 6000;
+/** Twice the hints on the first levels, then fewer and fewer until level 8,
+ *  which has the usual ones */
+const HINT_FACTOR = [2, 2, 2, 1.8, 1.6, 1.4, 1.2, 1];
+export const hintFactor = (level: number) =>
+  HINT_FACTOR[Math.min(Math.max(level, 1), HINT_FACTOR.length) - 1];
+export const idleHintMs = (level: number) => Math.round(IDLE_HINT_MS / hintFactor(level));
 
 /** Words a level asks for, alone (from level 8, always 8) */
 const NEEDED = [5, 5, 5, 6, 6, 7, 7, 8];
@@ -27,8 +34,12 @@ const MAX_EXTRA = 4;
 export const wordsNeeded = (level: number, players = 1) =>
   NEEDED[Math.min(Math.max(level, 1), NEEDED.length) - 1] + Math.min(Math.max(players - 1, 0), MAX_EXTRA);
 
-/** Golden words on a level's board */
-export const goldenCount = (level: number) => (level >= NEEDED.length ? 3 : 2);
+/** Every board has a golden letter: the words with it are worth this many
+ *  times their letters */
+export const GOLDEN_TIMES = 2;
+/** …and is in about this share of the board's words */
+const GOLDEN_SHARE = 0.4;
+const GOLDEN_RANGE: [number, number] = [0.25, 0.5];
 
 /** What passing a level adds to its words' points (0.1 = +10 %) */
 export const bonusRate = (level: number) => level / 10;
@@ -60,7 +71,7 @@ export interface SprintBoard {
 
 export interface FoundWord {
   word: string;
-  /** Its points, golden prize included */
+  /** Its points, doubled by the golden letter */
   points: number;
   /** ms into the level's clock */
   at: number;
@@ -87,8 +98,6 @@ export interface Lane {
   found: FoundWord[];
   /** Hint letters given on this level (not the gift ones) */
   hints: GiftHint[];
-  /** Of them, the golden words' */
-  goldHints: GiftHint[];
   /** The last word or hint (local ms) */
   lastAt: number;
   /** Points of the levels passed */
@@ -118,7 +127,6 @@ export const newLane = (now: number): Lane => ({
   leftMs: SPRINT_MS,
   found: [],
   hints: [],
-  goldHints: [],
   lastAt: now,
   banked: 0,
   byPlayer: {},
@@ -139,22 +147,40 @@ export const laneScore = (lane: Lane) => lane.banked + (lane.phase === "play" ? 
 export const neededOn = (lane: Lane, ctx: LaneCtx) =>
   Math.min(wordsNeeded(lane.level, ctx.players), ctx.board?.words.length ?? Infinity);
 
-export const goldenOf = (board: SprintBoard, level: number) => goldenWordsOf(board.words, goldenCount(level), board.word);
+/**
+ * The board's golden letter: in enough words to be worth looking for, not in
+ * most of them; on a single tile when it can be. The same on every device
+ * (drawn with a seed of the board).
+ */
+export function goldenLetterOf(board: SprintBoard): string {
+  const letters = [...new Set(board.word)].sort();
+  const rand = seeded(`golden-letter:${board.word}`);
+  const [low, high] = GOLDEN_RANGE;
+  const options = letters.map((letter) => {
+    const share = board.words.filter((w) => w.includes(letter)).length / Math.max(1, board.words.length);
+    return {
+      letter,
+      off: share >= low && share <= high ? 0 : share > 0 ? Math.abs(share - GOLDEN_SHARE) : 1,
+      tiles: [...board.word].filter((l) => l === letter).length,
+      r: rand(),
+    };
+  });
+  options.sort((a, b) => a.off - b.off || a.tiles - b.tiles || a.r - b.r);
+  return options[0]?.letter ?? "";
+}
 
-/** The gift letters every board starts with, as in every mode */
-export const giftOf = (board: SprintBoard): GiftHint[] =>
+/** Its letters' points, twice with the golden letter */
+export const wordPoints = (word: string, board: SprintBoard, letterPoints: Record<string, number>) =>
+  boardPointsOf([word], letterPoints) * (word.includes(goldenLetterOf(board)) ? GOLDEN_TIMES : 1);
+
+/** The gift letters every board starts with, as in every mode (more on the
+ *  first levels; one a word at most) */
+export const giftOf = (board: SprintBoard, level: number): GiftHint[] =>
   giftHints(
     [...board.word].map((letter) => ({ letter, isHidden: false, isDark: false, isFake: false })),
     board.words,
+    Math.round(giftCount(board.words.length) * hintFactor(level)),
   );
-
-/** What finding this word gives, besides its letters: golden, or pointed at
- *  by a golden hint */
-export function wordPrize(word: string, board: SprintBoard, lane: Lane, letterPoints: Record<string, number>): number {
-  if (goldenOf(board, lane.level).includes(word)) return goldenBonus(boardPointsOf(board.words, letterPoints));
-  if (lane.goldHints.some((h) => h.word === word)) return goldHintBonus(boardPointsOf(board.words, letterPoints));
-  return 0;
-}
 
 export type SubmitResult = "ok" | "repeated" | "wrong" | "closed";
 
@@ -172,8 +198,7 @@ export function submitWord(
   if (!board.words.includes(word)) return { lane, result: "wrong" };
   if (lane.found.some((f) => f.word === word)) return { lane, result: "repeated" };
 
-  const golden = goldenOf(board, lane.level).includes(word);
-  const points = boardPointsOf([word], ctx.letterPoints) + wordPrize(word, board, lane, ctx.letterPoints);
+  const points = wordPoints(word, board, ctx.letterPoints);
   const found = [...lane.found, { word, points, at: now - lane.since, ...(by === undefined ? {} : { by }) }];
   const next: Lane = {
     ...lane,
@@ -199,19 +224,6 @@ export function submitWord(
     };
   }
 
-  if (golden) {
-    const missing = board.words.filter((w) => !found.some((f) => f.word === w));
-    const given = pickGoldHints(
-      missing,
-      [...giftOf(board), ...lane.hints],
-      GOLD_HINTS,
-      [...goldenOf(board, lane.level), ...lane.goldHints.map((h) => h.word)],
-      undefined,
-      seeded(`gold:${board.word}:${word}`),
-    );
-    next.goldHints = [...lane.goldHints, ...given];
-    next.hints = uniqueHints([...lane.hints, ...given]);
-  }
   return { lane: next, result: "ok" };
 }
 
@@ -234,16 +246,15 @@ export function tickLane(lane: Lane, ctx: LaneCtx, now: number): Lane {
       lastAt: since,
       found: [],
       hints: [],
-      goldHints: [],
     };
   }
   if (timeLeft(lane, now) <= 0) return endLane(lane, now);
-  if (ctx.board && now - lane.lastAt >= IDLE_HINT_MS) {
+  if (ctx.board && now - lane.lastAt >= idleHintMs(lane.level)) {
     const { board } = ctx;
     const missing = board.words.filter((w) => !lane.found.some((f) => f.word === w));
     const hint = pickHint(
       missing,
-      [...giftOf(board), ...lane.hints],
+      [...giftOf(board, lane.level), ...lane.hints],
       // (the same letter for everyone who gets here with the same hints)
       seeded(`idle:${board.word}:${lane.hints.length}`),
     );
