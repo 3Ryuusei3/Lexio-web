@@ -34,7 +34,7 @@ import {
   type SubmitResult,
 } from "./engine";
 import { levelLog, MAX_LEVELS, versusLevels, withMiss } from "./history";
-import { phoneTick, settle, type PendingWord } from "./phone";
+import { phoneTick, phoneWord, settle, type PendingWord } from "./phone";
 import { savedRoomGame, sendSprintAction, setSprintActionHandler, type SprintAction } from "./room";
 import type Word from "../../types/Word";
 
@@ -310,7 +310,9 @@ export function writeWord(raw: string): SubmitResult {
   if (!lane) return "closed";
   if (kind === "solo") noteAttempt(raw);
   const me = kind === "coop" ? (game().playerId ?? undefined) : undefined;
-  const { lane: next, result } = submitWord(lane, laneCtx(lane), raw, Date.now(), me);
+  // (COOPERATIVO's phones: ahead of the host)
+  const write = kind === "coop" && isPhone() ? phoneWord : submitWord;
+  const { lane: next, result } = write(lane, laneCtx(lane), raw, Date.now(), me);
   if (result === "wrong" && kind !== "solo") {
     if (kind === "coop" && isPhone()) sendSprintAction({ type: "miss", level: lane.level, word: raw });
     else misses = withMiss(misses, game().playerId ?? 0, raw);

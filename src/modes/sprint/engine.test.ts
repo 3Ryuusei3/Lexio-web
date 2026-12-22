@@ -93,7 +93,7 @@ describe("SPRINT lane", () => {
     expect(submitWord(lane, ctx, plain[1], SPRINT_MS).result).toBe("closed");
   });
 
-  it("doubles the words with the golden letter, and gives nothing else", () => {
+  it("doubles the words with the golden letter, and gives no seconds", () => {
     const real: SprintBoard = {
       word: "camino",
       words: ["mano", "cima", "mona", "mico", "manco", "camino", "amino", "moni", "nima", "omina"],
@@ -105,7 +105,6 @@ describe("SPRINT lane", () => {
     const c: LaneCtx = { ...ctx, board: real, letterPoints: points };
     const lane = play(newLane(0), ["mano", "mico", "camino"], 1000, c);
     expect(lane.found.map((f) => f.points)).toEqual([4, 4 * GOLDEN_TIMES, 6 * GOLDEN_TIMES]);
-    expect(lane.hints).toHaveLength(0);
     expect(timeLeft(lane, 1000)).toBe(SPRINT_MS - 1000);
   });
 
@@ -122,13 +121,32 @@ describe("SPRINT lane", () => {
     expect(tickLane(helped, ctx, wait + 100)).toBe(helped);
   });
 
-  it("gives many more hints on the first levels, the usual ones from level 6", () => {
-    const levels = [1, 2, 3, 4, 5, 6, 8, 12];
-    expect(levels.map(idleHintMs)).toEqual([3000, 3000, 3000, 3000, 3750, IDLE_HINT_MS, IDLE_HINT_MS, IDLE_HINT_MS]);
+  it("gives a new hint letter with each word, but not with the one that passes the level", () => {
+    let lane = newLane(0);
+    for (let i = 1; i <= 4; i++) {
+      lane = submitWord(lane, ctx, plain[i - 1], i * 500).lane;
+      expect(lane.hints).toHaveLength(i);
+      // (of a word still missing, and a letter not shown yet)
+      const h = lane.hints[i - 1];
+      expect(plain.slice(0, i)).not.toContain(h.word);
+      const before = [...giftOf(board, 1), ...lane.hints.slice(0, -1)];
+      expect(before.some((g) => g.word === h.word && g.index === h.index)).toBe(false);
+    }
+    const four = lane.hints;
+    expect(submitWord(lane, ctx, plain[0], 2100).lane.hints).toBe(four);
+    expect(submitWord(lane, ctx, "zzzz", 2100).lane.hints).toBe(four);
+    const passed = submitWord(lane, ctx, plain[4], 2500).lane;
+    expect(passed.phase).toBe("breather");
+    expect(passed.hints).toBe(four);
+  });
+
+  it("gives four times the hints on level 1 and fewer each level, never under twice", () => {
+    const levels = [1, 2, 3, 4, 5, 6, 7, 8, 9, 20];
+    expect(levels.map(idleHintMs)).toEqual([2400, 2400, 2400, 2400, 2400, 2400, 2400, 2667, IDLE_HINT_MS / 2, IDLE_HINT_MS / 2]);
     // (12 words: 5 letters as in every mode; a second one on a word only
     // when they all have one)
     const gifts = levels.map((l) => giftOf(board, l));
-    expect(gifts.map((g) => g.length)).toEqual([15, 14, 12, 10, 8, 5, 5, 5]);
+    expect(gifts.map((g) => g.length)).toEqual([20, 19, 18, 16, 15, 14, 13, 11, 10, 10]);
     for (const g of gifts) {
       expect(new Set(g.map((x) => `${x.word}${x.index}`)).size).toBe(g.length);
       expect(new Set(g.map((x) => x.word)).size).toBe(Math.min(g.length, words.length));
