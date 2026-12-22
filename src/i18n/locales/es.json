@@ -4247,7 +4247,7 @@
     "place": "{{n}}.º",
     "needWords": "{{n}} PALABRAS",
     "levelDone": "¡NIVEL {{n}} SUPERADO!",
-    "levelBonus": "+{{pct}} % DE BONUS: +{{points}}",
+    "next": "SIGUIENTE",
     "preparing": "PREPARANDO LOS TABLEROS…",
     "live": "EN DIRECTO",
     "finished": "HA TERMINADO",

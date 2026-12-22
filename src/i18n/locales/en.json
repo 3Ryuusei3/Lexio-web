@@ -4262,7 +4262,7 @@
     "place": "#{{n}}",
     "needWords": "{{n}} WORDS",
     "levelDone": "LEVEL {{n}} CLEARED!",
-    "levelBonus": "+{{pct}}% BONUS: +{{points}}",
+    "next": "NEXT UP",
     "preparing": "GETTING THE BOARDS READY…",
     "live": "LIVE",
     "finished": "FINISHED",
