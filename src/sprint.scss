@@ -194,6 +194,9 @@
   min-height: 0;
   margin-inline: auto;
 
+  // (room for the panel's pill, half out on its top edge)
+  gap: 2rem;
+
   .sprint-breather__next {
     gap: 0.875rem;
     width: 100%;
@@ -278,6 +281,67 @@
     }
   }
 }
+// What the level passed gave: a part a box, in the order they add up
+.sprint-gained {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.5rem;
+  width: 100%;
+  margin: 0;
+
+  > div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    align-items: center;
+    padding: 0.5rem 0.25rem;
+    background: var(--clr-dark);
+    background-clip: padding-box;
+    border: var(--ink-w) solid var(--clr-ink);
+    border-radius: 0.75rem;
+    box-shadow: 0 0.1875rem 0 var(--clr-ink);
+    animation: sprint-next 0.35s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  }
+  dt {
+    font-size: 0.75rem;
+    line-height: 1;
+    color: var(--clr-muted);
+    white-space: nowrap;
+  }
+  dd {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1;
+    color: var(--clr-cream);
+  }
+  .is-golden dd {
+    color: var(--clr-accent-primary);
+  }
+  .is-total {
+    background-color: var(--clr-sprint);
+
+    dt,
+    dd {
+      color: var(--clr-ink);
+    }
+  }
+}
+.mobile .sprint-gained {
+  gap: 0.25rem;
+
+  > div {
+    gap: 0.125rem;
+    padding: 0.3125rem 0.0625rem;
+    border-radius: 0.5rem;
+    box-shadow: 0 0.125rem 0 var(--clr-ink);
+  }
+  dt {
+    font-size: clamp(0.4375rem, 2.3vw, 0.625rem);
+  }
+  dd {
+    font-size: 1rem;
+  }
+}
 @keyframes sprint-next {
   from {
     opacity: 0;
@@ -335,6 +399,7 @@
   }
 }
 .mobile .sprint-breather {
+  gap: 1.0625rem;
   // (about a board and its words: the field stays where it is)
   min-height: 15.25rem;
 
@@ -384,6 +449,33 @@
 }
 .mobile .sprint-board:has(.sprint-breather) .sprint-row {
   display: none;
+}
+// Small phones: the keyboard leaves little. The next level in one line less
+@media (max-height: 520px) {
+  .mobile body.kb-reserve .sprint-breather {
+    justify-content: flex-end;
+    gap: 0.875rem;
+
+    .sprint-pips {
+      display: none;
+    }
+    .sprint-breather__next {
+      gap: 0.3125rem;
+      padding: 0.75rem 0.75rem 0.5rem;
+
+      > strong {
+        font-size: 1.25rem;
+      }
+      > .babel-panel__label {
+        font-size: 0.8125rem;
+      }
+    }
+    .sprint-breather__find b {
+      min-width: 1.875rem;
+      height: 1.875rem;
+      font-size: 1.25rem;
+    }
+  }
 }
 
 // ── Standings ─────────────────────────────────────────────────────────────
@@ -675,6 +767,12 @@ html:not(.mobile) .sprint-end {
   gap: 0.5rem;
   min-height: 2.75rem;
   font-size: 1rem;
+}
+// (six columns: the headings, tight enough not to touch at 320 px)
+.mobile .sprint-points thead th {
+  padding-inline: 0.125rem;
+  font-size: clamp(0.4375rem, 2.2vw, 0.625rem);
+  letter-spacing: 0;
 }
 .mobile .sprint-points tbody th small {
   display: block;

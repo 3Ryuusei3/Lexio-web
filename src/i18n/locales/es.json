@@ -3681,7 +3681,7 @@
       },
       "s3": {
         "h": "CADA NIVEL VALE MÁS",
-        "p": "TIENES 2 MINUTOS Y MEDIO EN TOTAL. CUANTO MÁS SUBES, MÁS PALABRAS PIDE Y MÁS BONUS DA SUPERARLO."
+        "p": "TIENES 2 MINUTOS Y MEDIO EN TOTAL. CUANTO MÁS SUBES, MÁS PALABRAS PIDE Y MÁS BONUS DA SUPERARLO. SI ERES RÁPIDO, AÚN MÁS."
       },
       "s4": {
         "h": "SOLO O EN GRUPO",
@@ -4280,7 +4280,11 @@
     "byLevel": "TUS PUNTOS, NIVEL A NIVEL",
     "byLevelGroup": "VUESTROS PUNTOS, NIVEL A NIVEL",
     "colLevel": "NIVEL",
+    "colGolden": "DORADAS",
+    "colSpeed": "RAPIDEZ",
     "colBonus": "BONUS",
-    "levels": "NIVELES"
+    "levels": "NIVELES",
+    "goldenWords_one": "{{count}} PALABRA CON LETRA DORADA",
+    "goldenWords_other": "{{count}} PALABRAS CON LETRA DORADA"
   }
 }

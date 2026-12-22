@@ -3696,7 +3696,7 @@
       },
       "s3": {
         "h": "EVERY LEVEL IS WORTH MORE",
-        "p": "YOU HAVE 2 AND A HALF MINUTES IN TOTAL. THE HIGHER YOU GO, THE MORE WORDS IT ASKS FOR AND THE BIGGER THE BONUS."
+        "p": "YOU HAVE 2 AND A HALF MINUTES IN TOTAL. THE HIGHER YOU GO, THE MORE WORDS IT ASKS FOR AND THE BIGGER THE BONUS. BE QUICK FOR EVEN MORE."
       },
       "s4": {
         "h": "ALONE OR TOGETHER",
@@ -4295,7 +4295,11 @@
     "byLevel": "YOUR POINTS, LEVEL BY LEVEL",
     "byLevelGroup": "YOUR GROUP'S POINTS, LEVEL BY LEVEL",
     "colLevel": "LEVEL",
+    "colGolden": "GOLDEN",
+    "colSpeed": "SPEED",
     "colBonus": "BONUS",
-    "levels": "LEVELS"
+    "levels": "LEVELS",
+    "goldenWords_one": "{{count}} WORD WITH THE GOLDEN LETTER",
+    "goldenWords_other": "{{count}} WORDS WITH THE GOLDEN LETTER"
   }
 }

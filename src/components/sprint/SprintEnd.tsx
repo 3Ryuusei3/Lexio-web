@@ -261,7 +261,8 @@ export default function SprintEnd() {
               <SegmentedTabs
                 tabs={[
                   { key: "summary", label: t("common.summary") },
-                  { key: "levels", label: t("sprint.levels") },
+                  // (alone the summary is only the numbers: the levels, under them)
+                  ...(kind === "solo" ? [] : [{ key: "levels" as const, label: t("sprint.levels") }]),
                   { key: "ranking", label: t("common.ranking") },
                 ]}
                 active={tab}
@@ -272,7 +273,7 @@ export default function SprintEnd() {
             <div className="sprint-end__panels">
               {/* (phones: a tab each, all together was too much) */}
               {isMobile && tab === "summary" && gave}
-              {isMobile && tab === "levels" && <SprintLevels open={openLevel} onOpen={setOpenLevel} />}
+              {isMobile && tab === (kind === "solo" ? "summary" : "levels") && <SprintLevels open={openLevel} onOpen={setOpenLevel} />}
               {!isMobile && (
                 <div className="sprint-end__left">
                   {opened ? (

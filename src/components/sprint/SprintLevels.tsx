@@ -12,6 +12,8 @@ import { getPlayLanguage } from "../../i18n/playLanguage";
 import useMobileLayout from "../../hooks/useMobileLayout";
 import useGameStore from "../../store/useGameStore";
 import useSprintStore from "../../store/useSprintStore";
+import { getLanguageConstants } from "../../constant";
+import { goldenIn } from "../../modes/sprint/engine";
 import { fmt } from "./parts";
 
 export interface PlayedLevel {
@@ -26,9 +28,17 @@ export interface PlayedLevel {
   goal: number;
   points: number;
   bonus: number;
+  speed: number;
+  /** Words with the golden letter (all of the group's), and what it gave */
+  goldenWords: number;
+  golden: number;
   /** Passed (the last one hardly ever is) */
   done: boolean;
 }
+
+/** Without the golden letter's points: they have their own line at the end */
+const sumOf = (l: PlayedLevel) => l.points + l.bonus + l.speed;
+const totalOf = (l: PlayedLevel) => sumOf(l) + l.golden;
 
 /** The lane's levels, in order */
 export function useLevels(): PlayedLevel[] {
@@ -45,16 +55,26 @@ export function useLevels(): PlayedLevel[] {
         const by = Object.entries(log.p);
         const isMine = (id: string) => kind === "solo" || id === String(me);
         const bonus = result?.bonus ?? 0;
+        const speed = result?.speed ?? 0;
+        const found = by.flatMap(([, w]) => w);
+        const golden = goldenIn(
+          found,
+          { word: log.w, words: boards[i]?.words ?? found },
+          getLanguageConstants(getPlayLanguage()).POINTS_PER_LETTER,
+        );
         return {
           n,
           word: log.w,
           words: boards[i]?.words ?? [],
           mine: by.filter(([id]) => isMine(id)).flatMap(([, w]) => w),
           others: by.filter(([id]) => !isMine(id)).flatMap(([, w]) => w),
-          found: by.reduce((sum, [, w]) => sum + w.length, 0),
+          found: found.length,
           goal: log.g,
-          points: log.s - bonus,
+          points: log.s - bonus - speed - golden.points,
           bonus,
+          speed,
+          goldenWords: golden.count,
+          golden: golden.points,
           done: !!result,
         };
       }),
@@ -67,6 +87,7 @@ export function SprintPoints({ score }: { score: number }) {
   const { t, i18n } = useTranslation();
   const levels = useLevels();
   const coop = useSprintStore((s) => s.kind === "coop");
+  const goldenWords = levels.reduce((n, l) => n + l.goldenWords, 0);
   const plus = (v: number) => (v ? `+${fmt(v, i18n.language)}` : "–");
   return (
     <div className="arcade-era-score sprint-points">
@@ -83,6 +104,9 @@ export function SprintPoints({ score }: { score: number }) {
                 </th>
                 <th scope="col">
                   <span>{t("sprint.points")}</span>
+                </th>
+                <th scope="col">
+                  <span>{t("sprint.colSpeed")}</span>
                 </th>
                 <th scope="col">
                   <span>{t("sprint.colBonus")}</span>
@@ -103,14 +127,21 @@ export function SprintPoints({ score }: { score: number }) {
                     {l.found}/{l.goal}
                   </td>
                   <td>{plus(l.points)}</td>
+                  <td>{plus(l.speed)}</td>
                   <td>{plus(l.bonus)}</td>
-                  <td className="is-era">{fmt(l.points + l.bonus, i18n.language)}</td>
+                  <td className="is-era">{fmt(sumOf(l), i18n.language)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
         <ul className="babel-summary__rows arcade-era-prize">
+          <li className="babel-row babel-score__line arcade-score__line sprint-points__golden">
+            <span className="babel-score__label">
+              <span>{t("sprint.goldenWords", { count: goldenWords })}</span>
+            </span>
+            <b className="babel-score__points">{plus(levels.reduce((n, l) => n + l.golden, 0))}</b>
+          </li>
           <li className="babel-row babel-score__line babel-row--total arcade-score__line">
             <span className="babel-score__label">
               <span>{t("arcade.end.finalScore")}</span>
@@ -171,7 +202,7 @@ export function SprintLevelWords({
         </button>
         <strong>{level.word}</strong>
         <span className="sprint-words__points">
-          {level.found}/{level.goal} <b>+{fmt(level.points + level.bonus, i18n.language)}</b>
+          {level.found}/{level.goal} <b>+{fmt(totalOf(level), i18n.language)}</b>
         </span>
       </div>
       <div className="history-board">
@@ -229,7 +260,7 @@ export default function SprintLevels({
               <span className="sprint-level__found">
                 {l.found}/{l.goal}
               </span>
-              <b className="sprint-level__points">+{fmt(l.points + l.bonus, i18n.language)}</b>
+              <b className="sprint-level__points">+{fmt(totalOf(l), i18n.language)}</b>
               <Chevron dir={1} />
             </button>
           </li>
@@ -238,7 +269,7 @@ export default function SprintLevels({
       {shown && (
         <BoardModal
           title={t("sprint.level", { n: shown.n })}
-          points={t("history.floorPoints", { points: fmt(shown.points + shown.bonus, i18n.language) })}
+          points={t("history.floorPoints", { points: fmt(totalOf(shown), i18n.language) })}
           onPrev={go(shown.n - 1)}
           onNext={go(shown.n + 1)}
           onClose={() => onOpen(null)}

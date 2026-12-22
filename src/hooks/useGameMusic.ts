@@ -1,57 +1,116 @@
 import { useEffect, useRef } from "react";
 
-import playMusic from "../assets/sounds/music-play.mp3";
-import lexioLayer from "../assets/sounds/music-lexio.mp3";
-import superLayer from "../assets/sounds/music-super.mp3";
+import doble0 from "../assets/sounds/music-doble-0.mp3";
+import doble1 from "../assets/sounds/music-doble-1.mp3";
+import doble2 from "../assets/sounds/music-doble-2.mp3";
+import doble3 from "../assets/sounds/music-doble-3.mp3";
+import pulso0 from "../assets/sounds/music-pulso-0.mp3";
+import pulso1 from "../assets/sounds/music-pulso-1.mp3";
+import pulso2 from "../assets/sounds/music-pulso-2.mp3";
+import pulso3 from "../assets/sounds/music-pulso-3.mp3";
+import salto0 from "../assets/sounds/music-salto-0.mp3";
+import salto1 from "../assets/sounds/music-salto-1.mp3";
+import salto2 from "../assets/sounds/music-salto-2.mp3";
+import salto3 from "../assets/sounds/music-salto-3.mp3";
+import torre0 from "../assets/sounds/music-torre-0.mp3";
+import torre1 from "../assets/sounds/music-torre-1.mp3";
+import torre2 from "../assets/sounds/music-torre-2.mp3";
+import torre3 from "../assets/sounds/music-torre-3.mp3";
 import { musicVolume } from "../constant/volume";
+import { resolveMode, type GameModeId } from "../modes";
 import useGameStore from "../store/useGameStore";
+import useSprintStore from "../store/useSprintStore";
 import { createLayeredLoop, isSoundOn } from "../utils/sound";
+import { layerGains, tuneRate, type MusicBoost } from "./musicLayers";
 
-/** Levels (times musicVolume): quiet under the effects; MODO LEXIO
- *  raises the base a little and brings in its layer */
-const BASE = 0.2;
-const BASE_BOOST = 0.28;
-const LAYER_BOOST = 0.42;
-/** SÚPER LEXIO: a third layer on top (lead, snare rolls), all a bit louder */
-const SUPER_BASE = 0.32;
-const SUPER_LAYER = 0.46;
+/** The home tune with more rhythm, a version per mode (chosen by the user).
+ *  Four layers in step: the base, and those the levels bring in. `mix`: each
+ *  one's level when it is all in */
+const TUNES = {
+  doble: { layers: [doble0, doble1, doble2, doble3], mix: [0.6, 0.55, 0.36, 0.25] },
+  pulso: { layers: [pulso0, pulso1, pulso2, pulso3], mix: [0.62, 0.34, 0.44, 0.3] },
+  salto: { layers: [salto0, salto1, salto2, salto3], mix: [0.62, 0.4, 0.42, 0.32] },
+  torre: { layers: [torre0, torre1, torre2, torre3], mix: [0.62, 0.38, 0.44, 0.32] },
+};
+type Tune = keyof typeof TUNES;
+const TUNE_OF: Partial<Record<GameModeId, Tune>> = {
+  arcade: "pulso",
+  infinite: "salto",
+  daily: "salto",
+  babel: "torre",
+  sprint: "doble",
+};
+/** The daily challenge is one round, and a screen that only watches a VERSUS
+ *  has no level of its own: about half of the tune */
+const NO_LEVEL = 5;
 
+let tune: Tune | null = null;
 let loop: ReturnType<typeof createLayeredLoop> | null = null;
-/** 0 nothing, 1 MODO LEXIO, 2 SÚPER LEXIO */
-let boost = 0;
+let level = 1;
+let boost: MusicBoost = 0;
+
+/** The tune's loop. Only one is kept: the last mode's lets its memory go */
+function loopOf(next: Tune) {
+  if (!loop || tune !== next) {
+    loop?.dispose();
+    loop = createLayeredLoop(TUNES[next].layers);
+    tune = next;
+  }
+  return loop;
+}
 
 function applyLevels(fade: number) {
-  if (!loop) return;
+  if (!loop || !tune) return;
   const volume = musicVolume(useGameStore.getState().volume);
-  loop.setLevel(0, volume * (boost === 2 ? SUPER_BASE : boost ? BASE_BOOST : BASE), fade);
-  loop.setLevel(1, boost ? volume * LAYER_BOOST : 0, fade);
-  loop.setLevel(2, boost === 2 ? volume * SUPER_LAYER : 0, fade);
+  layerGains(TUNES[tune].mix, level, boost).forEach((gain, i) => loop!.setLevel(i, volume * gain, fade));
+  // SPRINT's goes a little faster each level
+  loop.setRate(tune === "doble" ? tuneRate(level) : 1);
 }
 
 /** MODO LEXIO on / off (2: SÚPER LEXIO): the music gets stronger while it lasts */
-export function setMusicBoost(on: boolean | 0 | 1 | 2) {
-  const level = on === true ? 1 : on === false ? 0 : on;
-  if (boost === level) return;
-  const up = level > boost;
-  boost = level;
+export function setMusicBoost(on: boolean | MusicBoost) {
+  const next = on === true ? 1 : on === false ? 0 : on;
+  if (boost === next) return;
+  const up = next > boost;
+  boost = next;
   // Comes in fast, leaves slowly
   applyLevels(up ? 0.2 : 1.2);
 }
 
+/** The level the music goes by */
+function useMusicLevel(mode: GameModeId) {
+  const gameLevel = useGameStore((s) => s.level);
+  // (it already grows while the next level is announced)
+  const sprintLevel = useSprintStore((s) => (s.lane ? s.lane.level + (s.lane.phase === "breather" ? 1 : 0) : NO_LEVEL));
+  return mode === "sprint" ? sprintLevel : mode === "daily" ? NO_LEVEL : gameLevel;
+}
+
 /**
  * Quiet music during the rounds and between them (lobby, BABEL's screens):
- * a lo-fi base and, in step with it, the layers MODO LEXIO and SÚPER LEXIO add. Only with
- * the sound on (never on the phones of a room).
+ * the mode's tune, with more layers the higher the level, and stronger in
+ * MODO LEXIO and SÚPER LEXIO. Only with the sound on (never on the phones of
+ * a room).
  */
 export default function useGameMusic(active: boolean) {
   const volume = useGameStore((s) => s.volume);
+  const gameMode = useGameStore((s) => s.gameMode);
+  const difficulty = useGameStore((s) => s.gameDifficulty);
+  const mode = resolveMode(gameMode, difficulty).id;
+  const wanted = TUNE_OF[mode] ?? "pulso";
+  const levelNow = useMusicLevel(mode);
   const activeRef = useRef(active);
   activeRef.current = active;
 
+  // (before the one that starts it: it starts at its level)
+  useEffect(() => {
+    if (level === levelNow) return;
+    level = levelNow;
+    if (activeRef.current) applyLevels(1.5);
+  }, [levelNow]);
+
   useEffect(() => {
     if (!active) return;
-    if (!loop) loop = createLayeredLoop([playMusic, lexioLayer, superLayer]);
-    const music = loop;
+    const music = loopOf(wanted);
     applyLevels(0);
     if (isSoundOn()) music.play();
     const onVisibility = () => {
@@ -63,7 +122,7 @@ export default function useGameMusic(active: boolean) {
       document.removeEventListener("visibilitychange", onVisibility);
       music.pause();
     };
-  }, [active]);
+  }, [active, wanted]);
 
   useEffect(() => {
     if (!loop || !activeRef.current) return;

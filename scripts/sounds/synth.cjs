@@ -1645,74 +1645,8 @@
     },
   });
 
-  // ---------- MÚSICA DE PARTIDA: a quiet lo-fi base and, in step with it,
-  // the layer MODO LEXIO adds on top (same tempo, chords and length) ----------
-  const PLAY_BPM = 90;
-  const PLAY_CHORDS = [];
-  for (let i = 0; i < 4; i++) PLAY_CHORDS.push("Dm9", "G13", "Cmaj9", "Am9");
+  // ---------- SÚPER LEXIO: its stinger ----------
   Object.assign(caramelo, {
-    play() { // during the rounds and between them: chords, bass, a soft beat, no melody
-      return songOf({
-        bpm: PLAY_BPM, chords: PLAY_CHORDS, swing: 0.1, wet: 0.16,
-        bar(m, c, b0, beat, bar, sw) {
-          const v = voice(CH[c], 3);
-          v.forEach((n) => put(m, filt(ep(mtof(n), beat * 2.4, 0.08), "lowpass", 1700), b0 * beat));
-          v.slice(1).forEach((n) => put(m, filt(ep(mtof(n), beat * 1.1, 0.05), "lowpass", 1700), (b0 + sw(2.5)) * beat));
-          const [r] = voice(CH[c], 2);
-          put(m, osc({ type: "tri", f: mtof(r), dur: beat * 1.6, a: 0.01, d: 0.5, s: 0.5, vol: 0.4 }), b0 * beat);
-          put(m, osc({ type: "tri", f: mtof(r), dur: beat * 0.8, a: 0.01, d: 0.3, s: 0.4, vol: 0.28 }), (b0 + sw(2.5)) * beat);
-          put(m, kick(0.4, 0.2, 90), b0 * beat);
-          put(m, kick(0.3, 0.2, 90), (b0 + sw(2.5)) * beat);
-          [1, 3].forEach((k) => put(m, filt(snare(0.16, 3100 + bar * 2 + k), "lowpass", 2200), (b0 + k) * beat));
-          for (let h = 0; h < 8; h++) put(m, filt(hat(h % 2 ? 0.05 : 0.08, false, 3150 + h), "lowpass", 8000), (b0 + sw(h * 0.5)) * beat);
-          // every other bar, two kalimba notes far apart (something to hear, nothing to follow)
-          if (bar % 2 === 1) {
-            const t = voice(CH[c], 5);
-            put(m, kalimba(mtof(t[2]), 0.8, 0.12), (b0 + 1.5) * beat);
-            put(m, kalimba(mtof(t[1]), 0.8, 0.09), (b0 + 3) * beat);
-          }
-        },
-      });
-    },
-    playLexio() { // MODO LEXIO on top: driving hats, claps, a running kalimba arpeggio, a bright pad
-      return songOf({
-        bpm: PLAY_BPM, chords: PLAY_CHORDS, wet: 0.12,
-        bar(m, c, b0, beat, bar) {
-          const t = voice(CH[c], 5);
-          const arp = [t[0], t[1], t[2], t[3] || t[2], t[2], t[1]];
-          for (let s = 0; s < 16; s++) put(m, kalimba(mtof(arp[s % arp.length]), 0.35, s % 4 === 0 ? 0.2 : 0.13), (b0 + s * 0.25) * beat);
-          put(m, softPad(voice(CH[c], 5).map((n) => mtof(n)), 4 * beat + 0.3, 0.07, 0.15), b0 * beat);
-          const [r] = voice(CH[c], 2);
-          for (let e = 0; e < 8; e++) put(m, filt(pluck(mtof(e % 2 ? r + 12 : r), beat * 0.4, 0.3, 700), "lowpass", 900), (b0 + e * 0.5) * beat);
-          [0, 1, 2, 3].forEach((k) => put(m, kick(0.5, 0.16, 100), (b0 + k) * beat));
-          [1, 3].forEach((k) => put(m, clap(0.3, 3300 + bar * 2 + k), (b0 + k) * beat));
-          for (let h = 0; h < 16; h++) put(m, hat(h % 2 ? 0.05 : 0.09, h % 4 === 2, 3350 + h), (b0 + h * 0.25) * beat);
-        },
-      });
-    },
-  });
-
-  // ---------- SÚPER LEXIO: a third layer and its stinger ----------
-  Object.assign(caramelo, {
-    playSuper() { // SÚPER LEXIO on top of MODO LEXIO: a supersaw lead riding the chords, snare 16ths, a sub, crash every 2 bars
-      return songOf({
-        bpm: PLAY_BPM, chords: PLAY_CHORDS, wet: 0.14,
-        bar(m, c, b0, beat, bar) {
-          const t = voice(CH[c], 5);
-          // the lead: a bright hook, up and down the chord, a step higher every other bar
-          const up = bar % 2 ? 12 : 0;
-          const hook = [t[0] + 12, t[2], t[1] + 12, t[3] || t[2], t[2] + up, t[1], t[0] + 12, t[2]];
-          hook.forEach((n, i) => put(m, supersaw(mtof(n), beat * 0.45, { vol: 0.09, cut: 3800, a: 0.004, r: 0.05 }), (b0 + i * 0.5) * beat));
-          // snare 16ths building through the bar
-          for (let s16 = 0; s16 < 16; s16++) put(m, filt(snare(0.04 + s16 * 0.006, 3600 + bar * 16 + s16), "highpass", 900), (b0 + s16 * 0.25) * beat);
-          // a deep sub on every beat
-          const [r] = voice(CH[c], 1);
-          for (let k = 0; k < 4; k++) put(m, osc({ f: mtof(r), dur: beat * 0.9, a: 0.005, d: 0.4, s: 0.4, vol: 0.32 }), (b0 + k) * beat);
-          // a crash-like open hat at the head of every other bar
-          if (bar % 2 === 0) put(m, hat(0.16, true, 3700 + bar), b0 * beat);
-        },
-      });
-    },
     superLexio() { // SÚPER LEXIO starts: a riser, an impact, a supersaw chord stab and a glock run up
       const m = mix(2.2);
       put(m, riser(0.45, 0.35), 0);
@@ -1778,6 +1712,138 @@
       put(m, glock("C8", 0.9, 0.12), 0.22);
       return finish(verb(m, { wet: 0.2, tail: 0.6 }), 0.85);
     },
+  });
+
+  // ---------- MUSIC OF THE ROUNDS: the home tune (chords and melody of bg1) with more rhythm. ----------
+  // A tune per mode, each in four layers of the same length (0 the base; the
+  // others come in as the levels go up, see hooks/useGameMusic.ts)
+  const HOME = ["Dm9", "G13", "Cmaj9", "Am9", "Dm9", "G13", "Cmaj9", "Am9"];
+  const TUNE = ["r:1 A5:.5 C6:.5 D6:1.5 r:.5", "r:.5 B5:.5 G5:1 F5:1 r:1", "E5:1 G5:.5 B5:1.5 r:1", "A5:2 r:2",
+    "r:1 F5:.5 A5:.5 C6:1 E6:1", "D6:1.5 B5:.5 G5:1 r:1", "E6:.5 D6:.5 C6:.5 B5:.5 G5:2", "A5:3 r:1"];
+  const DARK = ["Am", "F", "Dm", "E", "Am", "F", "Dm", "E"];
+  // (the same shapes, over a minor turn)
+  const DARKTUNE = ["r:1 E5:.5 G5:.5 A5:1.5 r:.5", "r:.5 A5:.5 F5:1 C5:1 r:1", "D5:1 F5:.5 A5:1.5 r:1", "G#5:2 r:2",
+    "r:1 C5:.5 E5:.5 A5:1 C6:1", "A5:1.5 F5:.5 C5:1 r:1", "D6:.5 C6:.5 A5:.5 F5:.5 D5:2", "E5:1 G#5:1 B5:1 r:1"];
+  const lp = (x, f) => filt(x, "lowpass", f);
+  const bassN = (n, d, vol) => osc({ type: "tri", f: mtof(n), dur: d, a: 0.006, d: d * 0.7, s: 0.35, vol });
+  const part = (o, bar, mel, inst) => songOf({ wet: 0.12, ...o, bar: bar || (() => {}), mel: mel ? mel.map((s, i) => [i, s, inst]).filter(([, s]) => s) : [] });
+  const homeInst = (v) => (m, n, at) => { put(m, kalimba(n, 0.8, 0.24 * v), at); put(m, glock(n, 0.6, 0.05 * v), at); };
+  const seedOf = (bar, k) => 7000 + bar * 40 + k;
+  const only = (t, keep) => t.map((s, i) => (keep.includes(i) ? s : null));
+  const roll = (m, b0, beat, bar, vol) => { for (let i = 0; i < 8; i++) put(m, filt(snare(vol * (0.4 + i * 0.09), seedOf(bar, 30 + i)), "highpass", 700), (b0 + 2 + i * 0.25) * beat); };
+
+  const slow = (s) => s.split(" ").map((t) => { const [n, l] = t.split(":"); return n + ":" + parseFloat(l) * 2; }).join(" ");
+  const HOME2 = HOME.flatMap((c) => [c, c]);
+  // (the melody at the home's own speed, over a beat twice as fast)
+  const wide = (o, bar, keep, inst) => songOf({ wet: 0.13, ...o, bar: bar || (() => {}), mel: keep ? TUNE.map((s, i) => [i * 2, slow(s), inst]).filter((_, i) => keep.includes(i)) : [] });
+  const ALL = [0, 1, 2, 3, 4, 5, 6, 7], H1 = [0, 1, 4, 5], H2 = [2, 3, 6, 7];
+  const E = { bpm: 160, chords: HOME2 };
+
+  const A = { bpm: 100, chords: HOME, swing: 0.1 }, B = { bpm: 112, chords: HOME }, D = { bpm: 104, chords: DARK };
+  Object.assign(caramelo, {
+    // PULSO (INFINITO): the home's own instruments, with a beat that walks
+    pulso0: () => part(A, (m, c, b0, beat, bar, sw) => {
+      const v = voice(CH[c], 3), [r] = voice(CH[c], 2);
+      [0, 1.5, 3].forEach((b, i) => v.slice(i ? 1 : 0).forEach((n) => put(m, lp(ep(mtof(n), beat * (i ? 0.7 : 1.3), i ? 0.06 : 0.085), 2000), (b0 + sw(b)) * beat)));
+      [[0, r, 0.9], [1.5, r, 0.4], [2, r + 12, 0.4], [2.5, r, 0.8], [3.5, r + 7, 0.4]].forEach(([b, n, d]) => put(m, bassN(n, beat * d, 0.4), (b0 + sw(b)) * beat));
+      [0, 2.5].forEach((b) => put(m, kick(0.5, 0.2, 100), (b0 + sw(b)) * beat));
+      [1, 3].forEach((b) => put(m, lp(snare(0.24, seedOf(bar, b)), 3200), (b0 + b) * beat));
+      for (let h = 0; h < 8; h++) put(m, lp(hat(h % 2 ? 0.07 : 0.1, false, 7100 + h), 9500), (b0 + sw(h * 0.5)) * beat);
+    }, only(TUNE, [0, 1, 4, 5]), homeInst(0.75)),
+    pulso1: () => part(A, (m, c, b0, beat, bar, sw) => {
+      for (let s = 0; s < 16; s++) put(m, shaker(s % 4 === 2 ? 0.2 : 0.1, 7200 + s), (b0 + s * 0.25) * beat);
+      [1, 3].forEach((b) => put(m, snap(0.32, seedOf(bar, b)), (b0 + b) * beat));
+      const t = voice(CH[c], 4);
+      [0.5, 1.5, 2.5, 3.5].forEach((b, i) => put(m, marimba(mtof(t[(i + 1) % t.length]), 0.35, 0.2), (b0 + sw(b)) * beat));
+    }),
+    pulso2: () => part(A, (m, c, b0, beat, bar) => {
+      [0, 1, 2, 3].forEach((b) => put(m, kick(0.42, 0.15, 105), (b0 + b) * beat));
+      [1, 3].forEach((b) => put(m, clap(0.3, seedOf(bar, b)), (b0 + b) * beat));
+      if (bar % 4 === 3) roll(m, b0, beat, bar, 0.16);
+    }, only(TUNE, [2, 3, 6, 7]), homeInst(0.9)),
+    pulso3: () => part({ ...A, wet: 0.16 }, (m, c, b0, beat) => {
+      const t = voice(CH[c], 5), arp = [t[0], t[1], t[2], t[3] || t[2], t[2], t[1]];
+      for (let s = 0; s < 16; s++) put(m, kalimba(mtof(arp[s % 6]), 0.3, s % 4 ? 0.09 : 0.14), (b0 + s * 0.25) * beat);
+      put(m, softPad(voice(CH[c], 4).map(mtof), 4 * beat + 0.2, 0.06, 0.1), b0 * beat);
+    }, TUNE, (m, n, at, l) => put(m, vibe(hz(n) * 2, Math.max(0.4, l), 0.13), at)),
+
+    // SALTO (RETO DIARIO, CLÁSICO): marimba, claps and a bouncing bass
+    salto0: () => part(B, (m, c, b0, beat, bar) => {
+      const t = voice(CH[c], 4), [r] = voice(CH[c], 2);
+      [0, 0.75, 1.5, 2.5, 3.25].forEach((b, i) => t.slice(0, 3).forEach((n) => put(m, marimba(mtof(n), 0.35, i ? 0.12 : 0.16), (b0 + b) * beat)));
+      [[0, r], [0.75, r], [1.5, r + 12], [2, r], [2.75, r + 7], [3.5, r + 12]].forEach(([b, n]) => put(m, bassN(n, beat * 0.55, 0.42), (b0 + b) * beat));
+      [0, 1.5, 2].forEach((b) => put(m, kick(0.5, 0.17, 110), (b0 + b) * beat));
+      [1, 3].forEach((b) => put(m, snap(0.36, seedOf(bar, b)), (b0 + b) * beat));
+      for (let h = 0; h < 8; h++) put(m, hat(h % 2 ? 0.1 : 0.06, false, 7300 + h), (b0 + h * 0.5) * beat);
+    }, only(TUNE, [0, 1, 4, 5]), (m, n, at) => { put(m, marimba(n, 0.6, 0.3), at); put(m, glock(n, 0.4, 0.05), at); }),
+    salto1: () => part(B, (m, c, b0, beat, bar) => {
+      for (let s = 0; s < 16; s++) put(m, shaker([0.2, 0.08, 0.13, 0.1][s % 4], 7400 + s), (b0 + s * 0.25) * beat);
+      [1, 3].forEach((b) => put(m, clap(0.32, seedOf(bar, b)), (b0 + b) * beat));
+      [0.75, 2.25, 3.5].forEach((b, i) => put(m, wood(i === 1 ? 900 : 1200, 0.2, seedOf(bar, 10 + i)), (b0 + b) * beat));
+    }),
+    salto2: () => part(B, (m, c, b0, beat, bar) => {
+      const t = voice(CH[c], 5);
+      [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5].forEach((b, i) => put(m, pluck(mtof(t[[0, 2, 1, 2, 0, 2, 1, 3][i] % t.length]), beat * 0.4, 0.13, 2600), (b0 + b) * beat));
+      [0, 1, 2, 3].forEach((b) => put(m, kick(0.4, 0.14, 115), (b0 + b) * beat));
+      if (bar % 4 === 3) roll(m, b0, beat, bar, 0.16);
+    }, only(TUNE, [2, 3, 6, 7]), (m, n, at) => { put(m, marimba(n, 0.6, 0.32), at); put(m, glock(n, 0.5, 0.06), at); }),
+    salto3: () => part({ ...B, wet: 0.16 }, (m, c, b0, beat, bar) => {
+      const t = voice(CH[c], 4);
+      [0.5, 1.5, 2.5, 3.5].forEach((b) => t.forEach((n) => put(m, supersaw(mtof(n), beat * 0.3, { vol: 0.05, cut: 3000, a: 0.004, r: 0.04 }), (b0 + b) * beat)));
+      for (let h = 0; h < 4; h++) put(m, hat(0.12, true, seedOf(bar, 20 + h)), (b0 + h + 0.5) * beat);
+    }, TUNE, (m, n, at, l) => { put(m, glock(hz(n) * 2, 0.6, 0.11), at); put(m, marimba(hz(n) * 2, 0.35, 0.14), at); }),
+
+    // DOBLE (SPRINT): the home tune at its own speed, over a light drum & bass twice as fast
+    doble0: () => wide(E, (m, c, b0, beat, bar) => {
+      const v = voice(CH[c], 3), [r] = voice(CH[c], 2);
+      if (bar % 2 === 0) v.forEach((n) => put(m, lp(ep(mtof(n), beat * 5, 0.09), 1900), b0 * beat));
+      else v.slice(1).forEach((n) => put(m, lp(ep(mtof(n), beat * 2.2, 0.06), 1900), (b0 + 2.5) * beat));
+      put(m, bassN(r, beat * 2.2, 0.46), b0 * beat); put(m, bassN(r, beat * 1.2, 0.36), (b0 + 2.5) * beat);
+      [0, 2.5].forEach((b) => put(m, kick(0.5, 0.16, 105), (b0 + b) * beat));
+      [1, 3].forEach((b) => put(m, lp(snare(0.26, seedOf(bar, b)), 4200), (b0 + b) * beat));
+      for (let h = 0; h < 8; h++) put(m, lp(hat(h % 2 ? 0.05 : 0.08, false, 8100 + h), 9500), (b0 + h * 0.5) * beat);
+    }, H1, homeInst(0.9)),
+    doble1: () => wide(E, (m, c, b0, beat, bar) => {
+      for (let s = 0; s < 16; s++) put(m, shaker([0.15, 0.05, 0.1, 0.07][s % 4], 8200 + s), (b0 + s * 0.25) * beat);
+      [1.75, 2.25, 3.75].forEach((b, i) => put(m, filt(snare(0.09, seedOf(bar, 10 + i)), "highpass", 900), (b0 + b) * beat));
+      [1, 3].forEach((b) => put(m, snap(0.26, seedOf(bar, b)), (b0 + b) * beat));
+    }),
+    doble2: () => wide(E, (m, c, b0, beat, bar) => {
+      const t = voice(CH[c], 4);
+      [0, 1, 2, 3, 2, 1, 3, 2].forEach((k, i) => put(m, marimba(mtof(t[k % t.length]), 0.25, i % 2 ? 0.1 : 0.16), (b0 + i * 0.5) * beat));
+      if (bar % 8 === 7) roll(m, b0, beat, bar, 0.16);
+    }, H2, homeInst(1.05)),
+    doble3: () => wide({ ...E, wet: 0.18 }, (m, c, b0, beat, bar) => {
+      if (bar % 2 === 0) put(m, softPad(voice(CH[c], 4).map(mtof), 8 * beat + 0.2, 0.07, 0.15), b0 * beat);
+      for (let h = 0; h < 4; h++) put(m, hat(0.1, true, seedOf(bar, 20 + h)), (b0 + h + 0.5) * beat);
+      const [r] = voice(CH[c], 2); [0.5, 1.5, 3.5].forEach((b) => put(m, bassN(r + 12, beat * 0.4, 0.26), (b0 + b) * beat));
+    }, ALL, (m, n, at, l) => put(m, vibe(hz(n) * 2, Math.max(0.4, l), 0.13), at)),
+
+    // TORRE (BABEL): the same tune gone minor, drums that climb
+    torre0: () => part({ ...D, wet: 0.2 }, (m, c, b0, beat, bar) => {
+      const v = voice(CH[c], 3), [r] = voice(CH[c], 2);
+      put(m, softPad(v.map(mtof), 4 * beat + 0.3, 0.09, 0.2), b0 * beat);
+      for (let e = 0; e < 8; e++) put(m, bassN(e === 7 ? r + 7 : r, beat * 0.4, e % 4 ? 0.3 : 0.44), (b0 + e * 0.5) * beat);
+      [0, 2, 2.5].forEach((b) => put(m, kick(0.5, 0.25, 90), (b0 + b) * beat));
+      [1, 3].forEach((b) => put(m, tom(150, 0.3, seedOf(bar, b)), (b0 + b) * beat));
+    }, only(DARKTUNE, [0, 1, 4, 5]), homeInst(0.85)),
+    torre1: () => part(D, (m, c, b0, beat, bar) => {
+      for (let s = 0; s < 16; s++) put(m, shaker([0.18, 0.07, 0.12, 0.09][s % 4], 7700 + s), (b0 + s * 0.25) * beat);
+      const t = voice(CH[c], 4);
+      [0, 0.75, 1.5, 2, 2.75, 3.5].forEach((b, i) => put(m, marimba(mtof(t[i % 3]), 0.3, 0.22), (b0 + b) * beat));
+      [1, 3].forEach((b) => put(m, snare(0.22, seedOf(bar, b)), (b0 + b) * beat));
+    }),
+    torre2: () => part(D, (m, c, b0, beat, bar) => {
+      const f = [110, 110, 165, 110, 130, 110, 165, 196];
+      f.forEach((x, i) => put(m, tom(x, i % 2 ? 0.16 : 0.26, seedOf(bar, i)), (b0 + i * 0.5) * beat));
+      if (bar % 4 === 3) roll(m, b0, beat, bar, 0.2);
+      [1, 3].forEach((b) => put(m, clap(0.24, seedOf(bar, 20 + b)), (b0 + b) * beat));
+    }, only(DARKTUNE, [2, 3, 6, 7]), homeInst(1)),
+    torre3: () => part({ ...D, wet: 0.2 }, (m, c, b0, beat) => {
+      const t = voice(CH[c], 4);
+      for (let s = 0; s < 16; s++) put(m, pluck(mtof(t[s % 3] + (s % 6 > 2 ? 12 : 0)), beat * 0.24, s % 4 ? 0.09 : 0.14, 1900), (b0 + s * 0.25) * beat);
+      [0, 1, 2, 3].forEach((b) => put(m, kick(0.4, 0.16, 105), (b0 + b) * beat));
+    }, DARKTUNE, (m, n, at, l) => { put(m, bell(hz(n), 0.9, 0.1), at); put(m, supersaw(hz(n), Math.max(0.2, l * 0.5), { vol: 0.08, cut: 2400, a: 0.01, det: [-8, 0, 8] }), at); }),
   });
 
   const PACKS = { arcade, caramelo, neon };

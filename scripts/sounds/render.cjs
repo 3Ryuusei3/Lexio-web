@@ -22,10 +22,10 @@ const FILES = {
   win: "win",
   gameover: "gameover",
   background: "bg1",
-  // music of the rounds and the lobby, and the layer MODO LEXIO adds (in step)
-  "music-play": "play",
-  "music-lexio": "playLexio",
-  "music-super": "playSuper",
+  // music of the rounds and between them: a tune per mode, four layers each
+  ...Object.fromEntries(
+    ["pulso", "salto", "doble", "torre"].flatMap((tune) => [0, 1, 2, 3].map((i) => [`music-${tune}-${i}`, `${tune}${i}`])),
+  ),
   // new
   "tick-soft": "tickSoft",
   wrong: "wrong",
@@ -75,7 +75,7 @@ const FILES = {
 };
 // Loops: no encoder gap matters less (they loop through Web Audio), but keep
 // them a bit smaller
-const LOOPS = new Set(["background", "music-play", "music-lexio", "music-super", "tick"]);
+const LOOPS = new Set(["background", "tick", ...Object.keys(FILES).filter((f) => f.startsWith("music-"))]);
 
 function wav(x) {
   const n = x.length;

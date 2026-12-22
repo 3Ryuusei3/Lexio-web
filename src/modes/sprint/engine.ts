@@ -16,7 +16,7 @@ import type { BoardSpec } from "../types";
 export const SPRINT_MS = 150_000;
 /** Between two levels: the clock stopped, the letters not shown yet. Always
  *  the same, whatever the device takes to load */
-export const BREATHER_MS = 5000;
+export const BREATHER_MS = 4500;
 /** This long without a word: one more hint letter (sooner on the first
  *  levels, see hintFactor) */
 export const IDLE_HINT_MS = 6000;
@@ -36,14 +36,22 @@ export const wordsNeeded = (level: number, players = 1) =>
   NEEDED[Math.min(Math.max(level, 1), NEEDED.length) - 1] + Math.min(Math.max(players - 1, 0), MAX_EXTRA);
 
 /** Every board has a golden letter: the words with it are worth this many
- *  times their letters */
+ *  times their letters (the longer, the more) */
 export const GOLDEN_TIMES = 2;
 /** …and is in about this share of the board's words */
 const GOLDEN_SHARE = 0.4;
 const GOLDEN_RANGE: [number, number] = [0.25, 0.5];
 
-/** What passing a level adds to its words' points (0.1 = +10 %) */
-export const bonusRate = (level: number) => level / 10;
+/** What passing a level gives, more the higher it is. Little on purpose:
+ *  one more level is usually ahead, but whoever picks better words (long,
+ *  with the golden letter) can be ahead with one less */
+const LEVEL_POINTS = 5;
+export const levelBonus = (level: number) => LEVEL_POINTS * level;
+/** …and for being quick: points for each second under this time a word */
+const SPEED_MS_A_WORD = 4000;
+const SPEED_POINTS = 2;
+export const speedBonus = (words: number, ms: number) =>
+  Math.round(Math.max(0, (words * SPEED_MS_A_WORD - ms) / 1000) * SPEED_POINTS);
 
 /** Boards big enough for what they ask: 12 words to find 5, 20 to find 8 */
 export const boardWords = (needed: number): [number, number] => {
@@ -72,7 +80,7 @@ export interface SprintBoard {
 
 export interface FoundWord {
   word: string;
-  /** Its points, doubled by the golden letter */
+  /** Its points, the golden letter's included */
   points: number;
   /** ms into the level's clock */
   at: number;
@@ -83,10 +91,14 @@ export interface FoundWord {
 export interface LevelResult {
   level: number;
   words: number;
-  /** Its words' points */
+  /** Its words' letters */
   points: number;
-  /** What passing it added */
+  /** …and what the golden letter added (not in games of older apps) */
+  golden?: number;
+  /** What passing it added… */
   bonus: number;
+  /** …and doing it quickly (not in games of older apps) */
+  speed?: number;
 }
 
 export interface Lane {
@@ -170,9 +182,21 @@ export function goldenLetterOf(board: SprintBoard): string {
   return options[0]?.letter ?? "";
 }
 
-/** Its letters' points, twice with the golden letter */
+/** How many of these words have the board's golden letter, and what they
+ *  give for it (on top of their letters) */
+export const goldenIn = (words: readonly string[], board: SprintBoard, letterPoints: Record<string, number>) => {
+  const letter = goldenLetterOf(board);
+  const golden = letter ? words.filter((w) => w.includes(letter)) : [];
+  return { count: golden.length, points: boardPointsOf(golden, letterPoints) * (GOLDEN_TIMES - 1) };
+};
+
+/** Its letters' points, and the golden letter's */
 export const wordPoints = (word: string, board: SprintBoard, letterPoints: Record<string, number>) =>
-  boardPointsOf([word], letterPoints) * (word.includes(goldenLetterOf(board)) ? GOLDEN_TIMES : 1);
+  boardPointsOf([word], letterPoints) + goldenIn([word], board, letterPoints).points;
+
+/** All a level passed gave */
+export const resultTotal = (r: LevelResult) =>
+  r.points + (r.golden ?? 0) + r.bonus + (r.speed ?? 0);
 
 /** The letters every board starts with: the gift ones, as in every mode,
  *  and on the first levels more: once every word has one, a second one
@@ -234,8 +258,17 @@ export function submitWord(
   };
 
   if (found.length >= neededOn(lane, ctx)) {
-    const levelPoints = sum(found);
-    const bonus = Math.round(levelPoints * bonusRate(lane.level));
+    const golden = goldenIn(found.map((f) => f.word), board, ctx.letterPoints).points;
+    const result: LevelResult = {
+      level: lane.level,
+      words: found.length,
+      points: sum(found) - golden,
+      golden,
+      bonus: levelBonus(lane.level),
+      // (by what one player is asked for: a group finds more words, but its
+      // clock is the same and it's in the same ranking)
+      speed: speedBonus(wordsNeeded(lane.level), now - lane.since),
+    };
     return {
       result: "ok",
       lane: {
@@ -243,8 +276,8 @@ export function submitWord(
         phase: "breather",
         since: now,
         leftMs: timeLeft(lane, now),
-        banked: lane.banked + levelPoints + bonus,
-        results: [...lane.results, { level: lane.level, words: found.length, points: levelPoints, bonus }],
+        banked: lane.banked + resultTotal(result),
+        results: [...lane.results, result],
       },
     };
   }
