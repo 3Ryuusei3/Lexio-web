@@ -22,7 +22,7 @@ import {
   unlockedMechanics,
 } from "./eras";
 import useArcadeStore from "../../store/useArcadeStore";
-import { PERFECT_SHARE, qualityBonus, roundScore, speedPoints } from "./scoring";
+import { PERFECT_SHARE, SCORE_GROUPS, groupPoints, qualityBonus, roundScore, speedPoints } from "./scoring";
 import { GOLDEN_MIN_LEN, goldenWordsOf } from "../golden";
 import {
   ALL_ERA_RULES,
@@ -810,5 +810,27 @@ describe("run with the era's rules", () => {
     expect(spare.outcome.points.speed).toBe(50);
     // The clock it carries on doesn't keep them
     expect(spare.outcome.seconds).toBe(-1);
+  });
+});
+
+describe("the era's table groups", () => {
+  it("add up to the level's total, with every kind of points", () => {
+    const s = roundScore({
+      level: 6,
+      letterPoints: 200,
+      lexioExtra: 90,
+      goldExtra: 30,
+      goldenExtra: 12,
+      mechanics: 2,
+      secondsLeft: 33,
+      roundSeconds: 80,
+      completionPct: 100,
+      challengePoints: 0,
+      threshold: true,
+      passed: true,
+      perfectPrize: true,
+    });
+    expect(SCORE_GROUPS.reduce((n, g) => n + groupPoints(g, s), 0)).toBe(s.total);
+    expect(SCORE_GROUPS.every((g) => g.parts.every((x) => x.of(s) > 0))).toBe(true);
   });
 });

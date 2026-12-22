@@ -19,7 +19,7 @@ interface PlayersSelectorProps {
   /** "Unirse" as a tab (the home has its own button for it) */
   enableJoin?: boolean;
   onDifficultyChange: (difficulty: Difficulty) => void;
-  /** Phones: the mode's ranking as one more option (on the right) */
+  /** Phones, CLÁSICO: its ranking as one more option (on the right) */
   ranking?: { active: boolean; onSelect: () => void };
   /** Desktop, INFINITO's menu: CLÁSICO as one more tab (what it is, and
    *  the way to it) */

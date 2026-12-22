@@ -102,3 +102,43 @@ export function roundScore(r: RoundInput): RoundScore {
 }
 
 export const eraPoints = (era: number) => ERA_POINTS * era;
+
+/** A level's points as the era's table tells them: a few groups, each
+ *  adding up its parts. Every part of `total` is in one of them. */
+export interface ScoreGroup {
+  key: "words" | "speed" | "board" | "level";
+  parts: { key: string; of: (s: RoundScore) => number }[];
+}
+export const SCORE_GROUPS: ScoreGroup[] = [
+  {
+    key: "words",
+    parts: [
+      { key: "letters", of: (s) => s.letters - (s.lexio ?? 0) - (s.gold ?? 0) - (s.golden ?? 0) },
+      // (golden words and FICHA DE ORO's tile, together)
+      { key: "golden", of: (s) => (s.golden ?? 0) + (s.gold ?? 0) },
+      { key: "lexio", of: (s) => s.lexio ?? 0 },
+    ],
+  },
+  {
+    key: "speed",
+    parts: [
+      { key: "speed", of: (s) => s.speed },
+      { key: "challenges", of: (s) => s.challenges + s.challenge },
+    ],
+  },
+  {
+    key: "board",
+    parts: [
+      { key: "quality", of: (s) => s.quality },
+      { key: "perfect", of: (s) => s.perfect ?? 0 },
+    ],
+  },
+  {
+    key: "level",
+    parts: [
+      { key: "level", of: (s) => s.level },
+      { key: "threshold", of: (s) => s.threshold },
+    ],
+  },
+];
+export const groupPoints = (g: ScoreGroup, s: RoundScore) => g.parts.reduce((n, x) => n + x.of(s), 0);

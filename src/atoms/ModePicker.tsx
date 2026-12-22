@@ -4,7 +4,8 @@ import type { GameModeId } from "../modes/types";
 import useMobileLayout from "../hooks/useMobileLayout";
 import { usePlayLanguage } from "../i18n/playLanguage";
 import { MODE_TAGS, TAG_ICON } from "./modeTags";
-import { useSavedGames } from "../utils/savedGame";
+import { useSavedGames, type PausableMode, type SavedGame } from "../utils/savedGame";
+import { savedPoints, savedWhere } from "../utils/savedGameInfo";
 import { useOnline } from "../utils/online";
 
 const stroke = {
@@ -68,103 +69,234 @@ export const MODE_SYMBOL: Partial<Record<GameModeId, React.ReactNode>> = {
   ),
 };
 
-/** New modes: a "¡nuevo!" sticker on the tile's corner */
-const NEW_MODES: GameModeId[] = ["arcade", "babel", "fiesta"];
+/** Home's modes as big tiles, in order (a new mode: one more here) */
+const TILE_MODES: GameModeId[] = ["arcade", "babel"];
+
+/** Solo / group, each with its icon, outlined in the mode's colour */
+function ModeTags({ mode }: { mode: GameModeId }) {
+  const { t } = useTranslation();
+  return (
+    <span className="mode-tile__tags">
+      {(MODE_TAGS[mode] ?? []).map((tag) => (
+        <span key={tag} className={`mode-tile__tag mode-tile__tag--${tag}`}>
+          {/* Quoted url(): inlined SVGs carry quotes and spaces */}
+          <span
+            className="mode-tile__tag-icon"
+            style={{ "--icon": `url("${TAG_ICON[tag]}")` } as React.CSSProperties}
+            aria-hidden="true"
+          />
+          {t(`home.tags.${tag}`)}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/**
+ * Phones: a mode as one wide row (icon, name, line). Its button is always on
+ * the right, in the same place: JUGAR outlined, or SEGUIR in the mode's
+ * colour with a game put aside; none (an arrow) when there's nothing to play.
+ */
+export function ModeRow({
+  mode,
+  desc,
+  action,
+  sticker,
+  offline = false,
+  onClick,
+  onResume,
+  resuming = false,
+}: {
+  mode: GameModeId;
+  desc: string;
+  /** Text of its button (none: an arrow) */
+  action?: string;
+  /** Tag hanging from its corner */
+  sticker?: string;
+  offline?: boolean;
+  onClick: () => void;
+  /** With a saved game: its button goes straight on with it (the rest of the
+   *  row opens the mode's menu) */
+  onResume?: () => void;
+  resuming?: boolean;
+}) {
+  const { t } = useTranslation();
+  const withAction = !!action && !offline;
+  return (
+    <div className={`home-mode-row home-mode--${mode}`}>
+      {sticker && <span className="home-mode__sticker">{sticker}</span>}
+      <button
+        type="button"
+        className={`home-row ${withAction ? "has-action" : ""} ${offline ? "is-offline" : ""}`}
+        disabled={offline}
+        onClick={onClick}
+      >
+        <span className="home-row__icon" aria-hidden="true">
+          {MODE_SYMBOL[mode]}
+        </span>
+        <span className="home-row__text">
+          <span className="home-row__name">{t(`modes.${mode}`)}</span>
+          <span className="home-row__desc">{offline ? t("offline.needsConnection") : desc}</span>
+        </span>
+        {!withAction ? (
+          <span className="home-row__arrow" aria-hidden="true">
+            ›
+          </span>
+        ) : (
+          !onResume && <span className="home-mode__action">{action}</span>
+        )}
+      </button>
+      {withAction && onResume && (
+        <button
+          type="button"
+          className="home-mode__action is-resume"
+          disabled={resuming}
+          aria-label={`${action}: ${t(`modes.${mode}`)}`}
+          onClick={onResume}
+        >
+          {action}
+        </button>
+      )}
+    </div>
+  );
+}
 
 interface Props {
   onPick: (mode: GameModeId) => void;
+  /** SEGUIR on a mode's tile: straight on with its saved game */
+  onResume: (mode: PausableMode) => void;
+  /** SEGUIR on INFINITO's tile with CLÁSICO's saved too: which one */
+  onChooseSaved: () => void;
+  resuming?: boolean;
   /** Today's challenge already played (once known) */
   dailyPlayed?: boolean;
   /** Today's challenge already loaded (it can be played offline) */
   dailyReady?: boolean;
 }
 
-/** Home, first step: what to play (then that mode's menu) */
-export default function ModePicker({ onPick, dailyPlayed, dailyReady }: Props) {
-  const { t } = useTranslation();
+/**
+ * Home, first step: what to play (then that mode's menu). Every tile (a row
+ * on phones) has its button always in the same place: JUGAR outlined, or SEGUIR
+ * in the mode's colour with a game of it put aside (its line says where it
+ * was), so nothing moves with zero, one or three saved games.
+ */
+export default function ModePicker({
+  onPick,
+  onResume,
+  onChooseSaved,
+  resuming = false,
+  dailyPlayed,
+  dailyReady,
+}: Props) {
+  const { t, i18n } = useTranslation();
   // No connection: FIESTA (rooms only) and a daily challenge not loaded yet
   // can't be played
   const online = useOnline();
   const needsServer = (m: GameModeId) =>
     !online && (m === "fiesta" || (m === "daily" && !dailyReady));
   // The daily challenge's word is Spanish: not offered in English (yet)
-  const playLanguage = usePlayLanguage();
-  const modes = (["arcade", "babel", "daily", "fiesta"] as GameModeId[]).filter(
-    (m) => m !== "daily" || playLanguage !== "en",
-  );
-  // Phones: the short line (everything fits on one screen, "Mi usuario"
-  // included)
+  const withDaily = usePlayLanguage() !== "en";
   const isMobile = useMobileLayout();
-  // Modes with a game saved (INFINITO's tile: also CLÁSICO's): their tag
-  // asks to go on with it
-  const saved = new Set<GameModeId>(useSavedGames().map((g) => g.gameMode));
-  const hasSaved = (m: GameModeId) =>
-    saved.has(m) || (m === "arcade" && saved.has("infinite"));
+  const allSaved = useSavedGames();
+  // A mode's saved games (INFINITO's tile: CLÁSICO's too)
+  const savedOf = (m: GameModeId) =>
+    allSaved.filter((g) => g.gameMode === m || (m === "arcade" && g.gameMode === "infinite"));
+
+  const where = (g: SavedGame) => {
+    const at = savedWhere(g);
+    const text = `${t(at.label)} ${at.value}`;
+    return g.gameMode === "infinite" ? `${t("modes.infinite")} · ${text}` : text;
+  };
+  const savedLine = (saved: SavedGame[]) =>
+    saved.length > 1 ? t("home.savedCount", { count: saved.length }) : where(saved[0]);
+  // Computers have two lines: both games, or the one and its points
+  const savedLines = (saved: SavedGame[]) => {
+    const second =
+      saved.length > 1
+        ? where(saved[1])
+        : t("home.points", {
+            points: new Intl.NumberFormat(i18n.language).format(savedPoints(saved[0])),
+          });
+    return (
+      <>
+        {where(saved[0])}
+        <br />
+        {second}
+      </>
+    );
+  };
+
+  const modes: GameModeId[] = [...TILE_MODES, ...(withDaily ? (["daily"] as const) : []), "fiesta"];
+  const isPending = (m: GameModeId) => m === "daily" && dailyPlayed === false && !needsServer(m);
+  const resume = (saved: SavedGame[]) =>
+    saved.length > 1 ? onChooseSaved() : onResume(saved[0].gameMode);
+
+  const row = (m: GameModeId) => {
+    const saved = savedOf(m);
+    const played = m === "daily" && !!dailyPlayed;
+    return (
+      <ModeRow
+        key={m}
+        mode={m}
+        desc={saved.length ? savedLine(saved) : t(played ? "home.dailyPlayed" : `home.short.${m}`)}
+        action={played ? undefined : t(saved.length ? "home.resume" : "home.play")}
+        sticker={isPending(m) ? t("home.tags.pending") : undefined}
+        offline={needsServer(m)}
+        onClick={() => onPick(m)}
+        onResume={saved.length ? () => resume(saved) : undefined}
+        resuming={resuming}
+      />
+    );
+  };
+
+  const tile = (m: GameModeId) => {
+    const saved = savedOf(m);
+    const offline = needsServer(m);
+    return (
+      <div key={m} className={`home-mode home-mode--${m} ${offline ? "is-offline" : ""}`}>
+        {(offline || isPending(m)) && (
+          <span className={`home-mode__sticker ${offline ? "home-mode__sticker--offline" : ""}`}>
+            {t(offline ? "offline.needsConnection" : "home.tags.pending")}
+          </span>
+        )}
+        <button
+          type="button"
+          className="home-mode__open"
+          disabled={offline}
+          onClick={() => onPick(m)}
+        >
+          <span className="home-mode__icon" aria-hidden="true">
+            {MODE_SYMBOL[m]}
+          </span>
+          <span className="home-mode__name">{t(`modes.${m}`)}</span>
+          <span className="home-mode__desc">
+            {saved.length
+              ? savedLines(saved)
+              : t(m === "daily" && dailyPlayed ? "home.dailyPlayed" : `home.modeDesc.${m}`)}
+          </span>
+          <ModeTags mode={m} />
+          {!saved.length && <span className="home-mode__action">{t("home.play")}</span>}
+        </button>
+        {saved.length > 0 && (
+          <button
+            type="button"
+            className="home-mode__action is-resume"
+            disabled={resuming}
+            aria-label={`${t("home.resume")}: ${t(`modes.${m}`)}`}
+            onClick={() => resume(saved)}
+          >
+            {t("home.resume")}
+          </button>
+        )}
+      </div>
+    );
+  };
+
   return (
     <div className="mode-picker">
       <h2 className="mode-picker__title">{t("home.whatToPlay")}</h2>
-      <div className="mode-picker__list">
-        {/* INFINITO is the arcade; the old one is in its menu (CLÁSICO) */}
-        {modes.map((m) => (
-          <button
-            key={m}
-            type="button"
-            className={`mode-tile mode-tile--${m} ${needsServer(m) ? "mode-tile--offline" : ""}`}
-            onClick={() => onPick(m)}
-            disabled={needsServer(m)}
-          >
-            {needsServer(m) ? (
-              <span className="mode-tile__new mode-tile__new--offline">
-                {t("offline.needsConnection")}
-              </span>
-            ) : hasSaved(m) ? (
-              <span className="mode-tile__new mode-tile__new--saved">
-                {t("home.tags.saved")}
-              </span>
-            ) : NEW_MODES.includes(m) && (
-              <span className="mode-tile__new">
-                {/* INFINITO isn't new: it was remade */}
-                {t(m === "arcade" ? "home.tags.updated" : "home.tags.new")}
-              </span>
-            )}
-            {m === "daily" && dailyPlayed === false && !needsServer(m) && (
-              <span className="mode-tile__new mode-tile__new--daily">
-                {t("home.tags.pending")}
-              </span>
-            )}
-            <span className="mode-tile__icon" aria-hidden="true">
-              {MODE_SYMBOL[m]}
-            </span>
-            <span className="mode-tile__body">
-              <span className="mode-tile__name">{t(`modes.${m}`)}</span>
-              <span className="mode-tile__desc">
-                {isMobile ? t(`modes.hints.${m}`) : t(`home.modeDesc.${m}`)}
-              </span>
-              <span className="mode-tile__tags">
-                {(MODE_TAGS[m] ?? []).map((tag) => (
-                  <span
-                    key={tag}
-                    className={`mode-tile__tag mode-tile__tag--${tag}`}
-                  >
-                    {/* Quoted url(): inlined SVGs carry quotes and spaces */}
-                    <span
-                      className="mode-tile__tag-icon"
-                      style={
-                        { "--icon": `url("${TAG_ICON[tag]}")` } as React.CSSProperties
-                      }
-                      aria-hidden="true"
-                    />
-                    {t(`home.tags.${tag}`)}
-                  </span>
-                ))}
-              </span>
-            </span>
-            <span className="mode-tile__chevron" aria-hidden="true">
-              ›
-            </span>
-          </button>
-        ))}
-      </div>
+      {/* Phones: one mode per row; computers: a tile each */}
+      <div className="mode-picker__list">{modes.map(isMobile ? row : tile)}</div>
     </div>
   );
 }
@@ -173,11 +305,9 @@ export default function ModePicker({ onPick, dailyPlayed, dailyReady }: Props) {
 export function ModeHeader({
   mode,
   onBack,
-  joining = false,
 }: {
   mode: GameModeId;
   onBack: () => void;
-  joining?: boolean;
 }) {
   const { t } = useTranslation();
   return (
@@ -188,26 +318,20 @@ export function ModeHeader({
         type="button"
         className="btn btn--xs btn--ghost mode-head__back"
         onClick={onBack}
-        aria-label={joining ? t("common.back") : t("home.changeMode")}
-        title={joining ? t("common.back") : t("home.changeMode")}
+        aria-label={t("home.changeMode")}
+        title={t("home.changeMode")}
       >
         <span aria-hidden="true">‹</span>
         <span className="mode-head__back-label" aria-hidden="true">
-          {joining ? t("common.back") : t("home.changeMode")}
+          {t("home.changeMode")}
         </span>
       </button>
-      {joining ? (
-        <span className="mode-head__badge mode-head__badge--join">
-          {t("home.joinRoom")}
+      <span className={`mode-head__badge mode-head__badge--${mode}`}>
+        <span className="mode-head__icon" aria-hidden="true">
+          {MODE_SYMBOL[mode]}
         </span>
-      ) : (
-        <span className={`mode-head__badge mode-head__badge--${mode}`}>
-          <span className="mode-head__icon" aria-hidden="true">
-            {MODE_SYMBOL[mode]}
-          </span>
-          {t(`modes.${mode}`)}
-        </span>
-      )}
+        {t(`modes.${mode}`)}
+      </span>
     </div>
   );
 }

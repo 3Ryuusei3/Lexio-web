@@ -134,10 +134,8 @@ export default function GameRoom() {
       const { data, error } = await startRound(roomCode, randomWord, duration);
 
       if (error || !data) {
-        showToast(
-          "Error al iniciar la partida" + (error ? ": " + error.message : ""),
-          "error",
-        );
+        console.error("Error starting the game:", error);
+        showToast(t("room.errors.start"), "error");
         return;
       }
 

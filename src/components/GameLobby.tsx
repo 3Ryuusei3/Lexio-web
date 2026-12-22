@@ -211,10 +211,7 @@ export default function GameLobby() {
         const { error } = await startRound(roomCode, randomWord, duration);
 
         if (error) {
-          showToast(
-            "Error al avanzar al siguiente nivel: " + error.message,
-            "error",
-          );
+          showToast(t("room.errors.advance"), "error");
           console.error("Error advancing to next round:", error);
           return;
         }

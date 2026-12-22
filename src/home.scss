@@ -1,0 +1,847 @@
+// The home (phones: its four screens, JUGAR · SALAS · RANKING · YO, and the
+// bottom menu; desktop: one box, always the same size)
+
+.home-mode--arcade {
+  --mode: var(--clr-accent-primary);
+}
+.home-mode--infinite {
+  --mode: var(--clr-classic);
+}
+.home-mode--babel {
+  --mode: var(--clr-babel);
+}
+.home-mode--daily {
+  --mode: var(--clr-still);
+}
+.home-mode--fiesta {
+  --mode: var(--clr-lose);
+}
+
+// ── A mode's tile ─────────────────────────────────────────────────────────
+// The whole tile opens the mode's menu; its button is always at the bottom,
+// in the same place: JUGAR (outlined) or, with a game saved, SEGUIR (filled)
+.home-mode {
+  position: relative;
+  min-width: 0;
+  font-family: var(--font-display);
+
+  &__open {
+    --action-h: 3.125rem;
+    flex-direction: column;
+    // (the drawing and the text in the middle of what the button leaves)
+    justify-content: center;
+    gap: 0.875rem;
+    width: 100%;
+    height: 100%;
+    min-height: 20.5rem;
+    padding: 1rem 1rem calc(var(--action-h) + 1.75rem);
+    color: var(--clr-cream) !important;
+    background-color: var(--clr-dark);
+    border: var(--ink-w-lg) solid var(--clr-ink);
+    border-radius: 1.25rem;
+    transition:
+      translate 0.12s,
+      border-color 0.12s;
+
+    &:hover {
+      background-color: var(--clr-dark);
+      border-color: var(--mode);
+    }
+    &:hover .home-mode__icon {
+      rotate: 4deg;
+    }
+    &:focus-visible {
+      outline: 0.25rem solid var(--mode);
+      outline-offset: 0.25rem;
+    }
+    // (no fixed place to sink to: its button would stay behind)
+    &:active:not(:disabled) {
+      transform: none;
+      box-shadow: 0 var(--ink-drop) 0 0 var(--clr-ink);
+    }
+    &:disabled {
+      opacity: 1;
+      background-color: var(--clr-dark);
+      border-color: var(--clr-ink);
+    }
+  }
+  &__icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 7rem;
+    height: 7rem;
+    font-size: 3.875rem;
+    line-height: 1;
+    color: var(--clr-ink);
+    background: var(--mode);
+    border: var(--ink-w) solid var(--clr-ink);
+    border-radius: 1.125rem;
+    box-shadow: 0 0.3125rem 0 var(--clr-ink);
+    rotate: -4deg;
+    transition: rotate 0.15s;
+  }
+  &__name {
+    font-size: 2rem;
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--mode);
+  }
+  &__desc {
+    display: block;
+    // (always two lines: the tags don't move)
+    min-height: 2.5em;
+    font-size: 1rem;
+    line-height: 1.25;
+    letter-spacing: 0;
+    text-align: center;
+    color: var(--clr-text-secondary);
+  }
+  &__action {
+    position: absolute;
+    right: 1rem;
+    bottom: 1.125rem;
+    left: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: auto;
+    height: 3.125rem;
+    padding: 0;
+    font-size: 1.125rem;
+    line-height: 1;
+    color: var(--mode);
+    background: transparent;
+    border: var(--ink-w) solid var(--mode);
+    border-radius: 0.875rem;
+
+    &.is-resume,
+    &.is-resume:hover {
+      color: var(--clr-ink) !important;
+      background-color: var(--mode);
+      border-color: var(--clr-ink);
+    }
+    &.is-resume:disabled {
+      opacity: 0.6;
+    }
+  }
+  // Sticker hanging from the top-right corner
+  &__sticker {
+    position: absolute;
+    top: -0.75rem;
+    right: -0.5rem;
+    z-index: 1;
+    padding: 0.125rem 0.625rem;
+    font-size: 0.875rem;
+    color: var(--clr-ink);
+    background: var(--clr-still);
+    border: var(--ink-w) solid var(--clr-ink);
+    border-radius: 0.625rem;
+    box-shadow: 0 0.1875rem 0 var(--clr-ink);
+    rotate: 6deg;
+    pointer-events: none;
+
+    &--offline {
+      background: var(--clr-lose);
+    }
+  }
+  &.is-offline .home-mode__open {
+    cursor: not-allowed;
+
+    > * {
+      opacity: 0.45;
+    }
+  }
+  .mode-tile__tag {
+    letter-spacing: 0;
+    font-size: 0.8125rem;
+  }
+}
+
+// ── A mode (or an invite) as one wide row ─────────────────────────────────
+.home-row {
+  justify-content: flex-start;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 4.25rem;
+  padding: 0.5625rem 0.875rem 0.5625rem 0.75rem;
+  color: var(--clr-cream) !important;
+  text-align: left;
+  letter-spacing: 0.01em;
+  background-color: var(--clr-dark);
+  border-width: var(--ink-w-lg);
+  border-radius: 1.125rem;
+
+  &:hover {
+    background-color: var(--clr-dark);
+  }
+  &.is-highlight,
+  &.is-highlight:hover {
+    background-color: var(--clr-cream);
+  }
+  &.is-offline,
+  &.is-offline:hover {
+    opacity: 1;
+    background-color: var(--clr-dark);
+
+    > * {
+      opacity: 0.45;
+    }
+  }
+  &__icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    font-size: 1.5rem;
+    line-height: 1;
+    color: var(--clr-ink);
+    background: var(--mode);
+    border: var(--ink-w) solid var(--clr-ink);
+    border-radius: 0.8125rem;
+    box-shadow: 0 0.1875rem 0 var(--clr-ink);
+    rotate: -4deg;
+  }
+  &__text {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 0.1875rem;
+    min-width: 0;
+  }
+  &__name {
+    font-size: 1.25rem;
+    line-height: 1.05;
+    color: var(--mode);
+  }
+  &__desc {
+    font-size: 0.8125rem;
+    line-height: 1.2;
+    color: var(--clr-text-secondary);
+  }
+  &.is-highlight .home-row__name,
+  &.is-highlight .home-row__desc {
+    color: var(--clr-ink);
+  }
+  &__action {
+    flex: none;
+    padding: 0.5625rem 0.875rem;
+    font-size: 0.9375rem;
+    line-height: 1.1;
+    color: var(--clr-ink);
+    background: var(--mode);
+    border: var(--ink-w) solid var(--clr-ink);
+    border-radius: 0.75rem;
+    box-shadow: 0 0.1875rem 0 var(--clr-ink);
+  }
+  &__arrow {
+    flex: none;
+    font-size: 1.5rem;
+    line-height: 1;
+    color: var(--clr-text-secondary);
+  }
+}
+
+// Phones: a mode's row and its button, on the right (over the row: with a
+// saved game it's a button of its own)
+.home-mode-row {
+  position: relative;
+  min-width: 0;
+  font-family: var(--font-display);
+
+  .home-row.has-action {
+    padding-right: 6.75rem;
+  }
+  .home-mode__action {
+    top: 0;
+    right: 0.875rem;
+    bottom: 0;
+    left: auto;
+    width: 5.5rem;
+    height: 2.75rem;
+    margin: auto 0;
+    font-size: 1rem;
+    border-radius: 0.75rem;
+  }
+}
+
+// ── Desktop ───────────────────────────────────────────────────────────────
+html:not(.mobile) {
+  .home__container--modes .mode-picker {
+    flex: 1 1 auto;
+    gap: 0.5rem;
+  }
+  .home__container--modes .mode-picker__title {
+    margin: 0 0 0.75rem;
+    font-size: 2.25rem;
+    line-height: 1.1;
+    text-shadow: 0 0.1875rem 0 var(--clr-ink);
+  }
+  .home__container--modes .mode-picker__list {
+    flex: 1 1 auto;
+    // (all in one row while they fit)
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 1.25rem;
+  }
+  .game__container--home .home__container.home__container--modes:not(.home__container--user) {
+    justify-content: flex-start;
+    gap: 1.25rem;
+    padding-inline: 2.75rem;
+  }
+}
+// Joining a room: a strip under the modes, the code and its button in a row
+.home-join-strip {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.75rem 1.125rem;
+  background: var(--clr-dark);
+  border: var(--ink-w-lg) solid var(--clr-ink);
+  border-radius: 1.125rem;
+  box-shadow: 0 var(--ink-drop) 0 var(--clr-ink);
+
+  &__icon {
+    flex: none;
+    width: 1.875rem;
+    height: 1.875rem;
+    background: var(--clr-win);
+    -webkit-mask: url("./assets/users.svg") center / contain no-repeat;
+    mask: url("./assets/users.svg") center / contain no-repeat;
+  }
+  &__label {
+    flex: 1 1 0;
+    min-width: 0;
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    line-height: 1.2;
+    text-transform: uppercase;
+    color: var(--clr-cream);
+
+    &.is-error {
+      color: var(--clr-lose);
+    }
+  }
+  .room-code-field {
+    flex: 0 1 15rem;
+  }
+  .room-code-field input {
+    width: 100%;
+    margin: 0;
+  }
+  > .btn {
+    flex: 0 0 auto;
+    min-width: 14rem;
+    padding-inline: 1rem;
+  }
+}
+// CÓMO JUGAR, on the header
+html:not(.mobile) .panel-actions .btn.home-howto {
+  white-space: nowrap;
+}
+
+// (phones: as wide as its text; the offline tag moves aside for it)
+.mobile .panel-actions .btn.home-howto {
+  width: auto;
+  min-width: 0;
+  padding-inline: 0.875rem;
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+.mobile main:has(.home-nav) .offline-badge {
+  left: 41%;
+}
+
+// "Mi usuario": the same height as every other box; what doesn't fit
+// scrolls inside
+html:not(.mobile)
+  main:has(> .logo-container--docked):has(.game__container--home)
+  .game__container--home
+  > .h-section:has(.home__container--user):not(:has(.home__container--history)) {
+  height: var(--box-h);
+
+  > .home__container {
+    box-sizing: border-box;
+    height: 100%;
+    min-height: 0;
+  }
+  > .home__container > .user-section,
+  > .home__container > .user-notices__body {
+    flex: 1 1 auto;
+    align-content: start;
+    min-height: 0;
+    overflow-y: auto;
+    // (room for the focus rings and shadows inside the scroll)
+    margin-inline: -0.5rem;
+    padding: 0.25rem 0.5rem 0.5rem;
+    width: calc(100% + 1rem);
+    box-sizing: border-box;
+  }
+  // (and for the label over the first box's edge: the scroll cut it)
+  > .home__container > .user-section {
+    margin-top: -0.875rem;
+    margin-bottom: -0.5rem;
+    padding-top: 1.125rem;
+  }
+}
+
+// ── Phones: the header and the bottom menu ────────────────────────────────
+// The logo on the left: the player went to the bottom menu (YO)
+.mobile main > .logo-container--aside {
+  align-self: flex-start;
+  width: fit-content;
+}
+.mobile main:has(> .logo-container--aside.is-intro) > .logo-container {
+  animation-name: logo-mobile-dock-aside;
+}
+@keyframes logo-mobile-dock-aside {
+  from {
+    translate: calc(50vw - 50% - 0.75rem) calc(50vh - 5rem);
+    translate: calc(50vw - 50% - 0.75rem) calc(50dvh - 5rem);
+    scale: 2.4;
+  }
+}
+
+// Under the bottom menu: the phone's own bar (to leave the app). Installed,
+// iOS says it takes 0, so there's always a little room (not on the phones
+// with a home button, which are shorter and have no bar)
+:root {
+  --nav-safe: env(safe-area-inset-bottom, 0px);
+}
+@media (display-mode: standalone) and (max-aspect-ratio: 5/9) {
+  :root {
+    --nav-safe: max(env(safe-area-inset-bottom, 0px), 0.875rem);
+  }
+}
+.home-nav {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 6;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.25rem;
+  padding: 0.5rem 0.625rem calc(0.625rem + var(--nav-safe));
+  background: var(--clr-dark);
+  border-top: var(--ink-w-lg) solid var(--clr-ink);
+
+  &__tab,
+  &__tab:hover {
+    flex-direction: column;
+    gap: 0.25rem;
+    width: 100%;
+    height: 3.375rem;
+    padding: 0;
+    font-size: 0.8125rem;
+    letter-spacing: 0.02em;
+    color: var(--clr-text-secondary) !important;
+    background-color: transparent;
+    border-color: transparent;
+    box-shadow: none;
+  }
+  &__tab:active:not(:disabled) {
+    box-shadow: none;
+  }
+  &__tab.is-active,
+  &__tab.is-active:hover {
+    color: var(--clr-ink) !important;
+    background-color: var(--clr-accent-primary);
+    border-color: var(--clr-ink);
+    box-shadow: 0 0.1875rem 0 0 var(--clr-ink);
+  }
+  &__icon {
+    position: relative;
+    display: block;
+    width: 1.5rem;
+    height: 1.5rem;
+
+    svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      fill: currentColor;
+    }
+  }
+  .count-bubble.home-nav__bubble {
+    position: absolute;
+    top: -0.5rem;
+    left: 1rem;
+    margin: 0;
+    animation: bubble-pop 0.35s ease;
+  }
+}
+.mobile main:has(.home-nav) {
+  padding-bottom: calc(5.5rem + var(--nav-safe));
+}
+.mobile main:has(> .logo-container.is-intro) .home-nav {
+  animation: home-fade-in 0.45s ease-out 1.75s both;
+}
+
+// ── Phones: JUGAR ─────────────────────────────────────────────────────────
+.mobile {
+  .mode-picker,
+  .rooms-home,
+  .ranking-home {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    width: 100%;
+  }
+  .mode-picker__title {
+    margin: 0.25rem 0 0;
+    font-size: 1.5rem;
+    line-height: 1.1;
+    text-shadow: 0 0.125rem 0 var(--clr-ink);
+  }
+  .mode-picker__list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+  .mode-picker .home-row {
+    min-height: 6rem;
+  }
+  .mode-picker .home-row__icon {
+    width: 3.625rem;
+    height: 3.625rem;
+    font-size: 2.0625rem;
+    border-radius: 0.9375rem;
+  }
+  .mode-picker .home-row__name {
+    // (RETO DIARIO in one line beside its button)
+    font-size: 1.375rem;
+  }
+}
+// Small phones (iPhone SE): the same, tighter
+@media (max-height: 700px) {
+  .mobile .mode-picker .home-row {
+    min-height: 5.25rem;
+  }
+  .mobile .mode-picker .home-row__icon {
+    width: 3.125rem;
+    height: 3.125rem;
+    font-size: 1.8125rem;
+  }
+}
+
+// ── Phones: SALAS ─────────────────────────────────────────────────────────
+.rooms-home__join {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  padding: 0.75rem;
+  background: var(--clr-dark);
+  border: var(--ink-w-lg) solid var(--clr-ink);
+  border-radius: 1.125rem;
+}
+.rooms-home__label {
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--clr-text-secondary);
+
+  &--center {
+    text-align: center;
+  }
+  &.is-error {
+    color: var(--clr-lose);
+  }
+}
+
+// ── Phones: RANKING ───────────────────────────────────────────────────────
+// (as wide as their names)
+.ranking-home__modes .segmented-tabs__tab {
+  flex: 1 1 auto;
+  gap: 0.3125rem;
+  min-width: 0;
+  height: 2.75rem;
+  padding: 0 0.375rem;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+
+  &.is-active,
+  &.is-active:hover {
+    background-color: var(--mode);
+  }
+}
+// The difficulties: to be read and hit with a finger (the small tabs are
+// for desktop)
+.ranking-home .mobile-ranking .segmented-tabs--sm {
+  padding: 0.1875rem;
+
+  .segmented-tabs__tab {
+    flex: 1 1 auto;
+    height: 2.375rem;
+    padding: 0 0.25rem;
+    font-size: 0.8125rem;
+  }
+}
+.mode-panels[hidden] {
+  display: none;
+}
+// (tall phones: roomier rows)
+@media (min-height: 760px) {
+  .mobile .ranking-home .ranking .ranking__row:not(.ranking__row--head) {
+    padding-block: 0.5rem;
+  }
+}
+.ranking-home__symbol {
+  display: grid;
+  place-items: center;
+  font-size: 1rem;
+  line-height: 1;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+// ── Phones: YO ────────────────────────────────────────────────────────────
+.user-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5625rem;
+  width: 100%;
+
+  &__head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.375rem 0.125rem 0.25rem;
+  }
+  &__player,
+  &__player:hover {
+    flex: 1 1 auto;
+    justify-content: flex-start;
+    gap: 0.875rem;
+    min-width: 0;
+    padding: 0;
+    color: var(--clr-win) !important;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+  &__player:active:not(:disabled) {
+    box-shadow: none;
+  }
+  &__name {
+    flex: 1 1 0;
+    min-width: 0;
+    font-size: 1.75rem;
+    line-height: 1.1;
+    text-align: left;
+    white-space: nowrap;
+  }
+  &__row {
+    justify-content: flex-start;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 3.125rem;
+    padding: 0 0.875rem;
+    font-size: 1.0625rem;
+    color: var(--clr-cream) !important;
+    background-color: var(--clr-dark);
+    border-radius: 0.9375rem;
+
+    &:hover {
+      background-color: var(--clr-dark);
+    }
+    svg {
+      flex: none;
+      width: 1.5rem;
+      height: 1.5rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .count-bubble {
+      margin: 0;
+    }
+  }
+  &__label {
+    flex: 1 1 auto;
+    text-align: left;
+  }
+  &__arrow {
+    font-size: 1.375rem;
+    line-height: 1;
+    color: var(--clr-text-secondary);
+  }
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+
+    .btn {
+      flex: 1 1 40%;
+      width: auto;
+      min-height: 2.75rem;
+      padding-inline: 0.5rem;
+      font-size: 0.875rem;
+      color: var(--clr-accent-primary) !important;
+      background: var(--clr-dark);
+      border-color: var(--clr-accent-primary);
+    }
+    .user-menu__missing {
+      flex-basis: 100%;
+      color: var(--clr-text-secondary) !important;
+      border-color: var(--clr-text-secondary);
+    }
+  }
+}
+// (the same blue behind as in its sections)
+html:has(.user-menu) {
+  --bg-dots: color-mix(in srgb, #4d7cff 50%, var(--clr-bg-primary));
+  background-color: #2e1e89;
+  background-color: color-mix(in srgb, #3d6bff 22%, #2a0868);
+  --page-bg: color-mix(in srgb, #3d6bff 22%, #2a0868);
+}
+// (no connection: its own colour, faded)
+.home-join-strip .btn--win:disabled,
+.rooms-home__join .btn--win:disabled {
+  background-color: var(--clr-win);
+  opacity: 0.35;
+}
+// A mode's menu: a touch tighter, so its tallest one is as high as the rest
+html:not(.mobile) .game__container--home .home__container:not(.home__container--modes) {
+  gap: 1.25rem;
+}
+// Phones: a screen that slides in from the right must not widen the page,
+// not even for a frame: the browser then moves everything fixed to the
+// bottom (the menu, the start button), which looks like it's shown again.
+// (`hidden` on the page for iOS 15, which doesn't know `clip`)
+html.mobile {
+  overflow-x: hidden;
+}
+.mobile main:has(.game__container--home) {
+  overflow-x: clip;
+}
+.home-nav__tab {
+  -webkit-tap-highlight-color: transparent;
+}
+// The account's buttons, two by two
+.access-modal .access-modal__row--even {
+  align-items: stretch;
+  gap: 0.625rem;
+
+  > .btn {
+    flex: 1 1 0;
+    min-width: 0;
+    height: auto;
+    min-height: 2.875rem;
+    margin: 0;
+    padding-inline: 0.375rem;
+  }
+}
+// The admin page's button, by the player's name (as in the desktop heading)
+.user-menu__head .btn.mode-head__admin {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border-radius: 0.75rem;
+
+  svg {
+    width: 1.375rem;
+    height: 1.375rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.6;
+    stroke-linecap: round;
+  }
+}
+.mobile .access-modal__row--even .access-modal__icon-btn {
+  gap: 0.375rem;
+  font-size: 0.875rem;
+
+  .player-tile {
+    width: 1.375rem;
+    height: 1.375rem;
+    font-size: 0.8125rem;
+  }
+}
+// Desktop, an account with a password: everything fits without scrolling
+// (linking Google in one row; its box already says which kind it is)
+html:not(.mobile) .user-section__body {
+  .access-modal__header--password {
+    display: none;
+  }
+  .access-modal__recovery {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 0.25rem;
+    padding: 1.125rem 0.875rem 0.625rem;
+
+    .access-modal__panel-text {
+      margin: 0;
+      text-align: left;
+    }
+    // (an error, under both)
+    > :nth-child(n + 4) {
+      grid-column: 1 / -1;
+    }
+  }
+}
+html:not(.mobile) .user-section__body:has(.access-modal__recovery) {
+  gap: 0.625rem;
+
+  .stats-panel {
+    padding-bottom: 0.75rem;
+  }
+  .user-history-open {
+    padding-block: 0.5rem;
+  }
+  .access-modal__row--even > .btn {
+    min-height: 2.75rem;
+    padding-block: 0.375rem;
+  }
+}
+// Editing the profile (or deleting the account): only that
+.user-section__body.is-sub {
+  > .stats-panel,
+  > .user-history-open {
+    display: none;
+  }
+}
+// Desktop, editing: saving is always in sight, only the drawings scroll
+html:not(.mobile) .home__container > .user-section:has(.profile-editor) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+
+  .user-section__body,
+  .profile-editor,
+  .access-field:has(.clan-picker--emblems) {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .clan-picker--emblems {
+    flex: 1 1 0;
+    align-content: start;
+    min-height: 0;
+    overflow-y: auto;
+  }
+}
+// (as tall as the two above it)
+.access-modal .btn.access-modal__delete {
+  min-height: 2.875rem;
+  margin-top: 0;
+  font-size: 0.9375rem;
+}

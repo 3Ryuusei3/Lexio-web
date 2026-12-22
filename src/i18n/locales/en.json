@@ -106,7 +106,7 @@
     "startDaily": "START DAILY CHALLENGE",
     "howToPlayButton": "HOW TO PLAY",
     "howToPlayIn": {
-      "lexio": "HOW TO PLAY LEXIO",
+      "lexio": "HOW TO PLAY",
       "arcade": "HOW TO PLAY ENDLESS",
       "infinite": "HOW TO PLAY CLASSIC",
       "babel": "HOW TO PLAY BABEL",
@@ -438,7 +438,8 @@
     "feedbackDescription": "TELL US WHAT YOU'D IMPROVE OR ANY BUG YOU FOUND. WE READ EVERYTHING.",
     "feedbackPlaceholder": "Write your feedback...",
     "errorEmptyFeedback": "Please write your feedback",
-    "successFeedback": "Thanks! We got your feedback"
+    "successFeedback": "Thanks! We got your feedback",
+    "missing": "MISSING A WORD?"
   },
   "scanner": {
     "title": "SCAN THE QR",
@@ -477,7 +478,10 @@
       "notifyEnd": "COULDN'T TELL THE PLAYERS THE GAME IS OVER",
       "notifyRound": "COULDN'T TELL THE PLAYERS THE ROUND IS OVER",
       "word": "ERROR GENERATING THE WORD",
-      "newRoom": "ERROR CREATING THE NEW ROOM"
+      "newRoom": "ERROR CREATING THE NEW ROOM",
+      "notFound": "THERE'S NO ROOM WITH THAT CODE",
+      "closed": "THAT GAME IS ALREADY OVER",
+      "join": "COULDN'T JOIN THE ROOM"
     },
     "languageNotice": {
       "en": "THIS ROOM PLAYS IN ENGLISH: THE WORDS ARE IN ENGLISH",
@@ -1998,8 +2002,6 @@
     "retosNone": "NO CHALLENGES: JUST THE LETTERS",
     "new": "NEW",
     "noLife": "NO LIFE SPENT",
-    "eraPointsRow": "ERA POINTS",
-    "eraPointsDetail": "50 × ERA {{era}}",
     "lifeText": "LEVEL {{level}} WASN'T CLEARED, BUT YOU HAD A LIFE: THE LEVEL IS PLAYED AGAIN WITH ANOTHER BOARD.",
     "statMissingPts": "POINTS SHORT",
     "missed": "YOU MISSED ({{n}})",
@@ -2072,7 +2074,6 @@
     "score": "POINTS",
     "eraRoundPerfect": "PERFECT",
     "eraRoundLife": "LIFE SPENT",
-    "eraTotal": "ERA {{era}} TOTAL",
     "eraBreakdown": "WHAT YOU GOT IN ERA {{era}}",
     "colLevel": "LEVEL {{level}}",
     "colEra": "ERA",
@@ -2192,7 +2193,53 @@
     "rowPerfect": "PERFECT",
     "rowPerfectDetail": "+{{pct}} % OF THE LETTERS",
     "rulesNone": "NO RULES",
-    "rulesNoneDesc": "5 HINT LETTERS AND ANOTHER EVERY 8 S, TO WARM UP"
+    "rulesNoneDesc": "5 HINT LETTERS AND ANOTHER EVERY 8 S, TO WARM UP",
+    "eraTable": {
+      "hint": "SELECT A ROW TO SEE MORE",
+      "words": {
+        "name": "WORDS",
+        "brief": "WHAT YOUR WORDS ARE WORTH",
+        "info": "THE LONGER, THE BETTER. GOLDEN WORDS AND LEXIO MODE ADD MORE."
+      },
+      "speed": {
+        "name": "SPEED & CHALLENGES",
+        "brief": "TIME LEFT, TRICKY LETTERS",
+        "info": "FINISH SOONER TO GET MORE. EACH CHALLENGE ADDS A BONUS."
+      },
+      "board": {
+        "name": "BOARD",
+        "brief": "HOW MUCH YOU COMPLETED",
+        "info": "THE MORE WORDS YOU FIND, THE BIGGER THE PRIZE."
+      },
+      "level": {
+        "name": "LEVEL",
+        "brief": "FOR PASSING IT",
+        "info": "EACH LEVEL GIVES MORE THAN THE LAST, AND THE ★ A BONUS."
+      },
+      "era": {
+        "name": "ERA POINTS",
+        "brief": "FOR FINISHING THE ERA",
+        "info": "EACH ERA GIVES MORE THAN THE LAST."
+      },
+      "parts": {
+        "letters": "LETTERS",
+        "golden": "GOLDEN",
+        "lexio": "LEXIO MODE",
+        "speed": "SPEED",
+        "challenges": "CHALLENGES",
+        "quality": "COMPLETED",
+        "perfect": "PERFECT",
+        "level": "LEVELS",
+        "threshold": "THRESHOLD ★"
+      },
+      "own": {
+        "letters_one": "{{count}} WORD",
+        "letters_other": "{{count}} WORDS",
+        "speed": "{{s}} S LEFT",
+        "quality": "{{pct}} % OF THE BOARD"
+      }
+    },
+    "levelBreakdown": "WHAT YOU GOT IN LEVEL {{level}}"
   },
   "modes": {
     "arcade": "ENDLESS",
@@ -2220,14 +2267,9 @@
     "tags": {
       "solo": "SOLO",
       "room": "GROUP",
-      "new": "BETA",
-      "updated": "UPDATED",
-      "pending": "WAITING!",
-      "saved": "CONTINUE?"
+      "pending": "WAITING!"
     },
     "dailyPlayed": "ALREADY PLAYED TODAY",
-    "dailyPending": "NOT PLAYED TODAY YET",
-    "joinRoom": "JOIN A ROOM",
     "changeMode": "CHANGE MODE",
     "explain": {
       "arcade": "MAKE WORDS UNTIL YOU REACH THE GOAL AND LEVEL UP. EVERY ERA CHANGES THE RULES AND BRINGS NEW CHALLENGES. HOW FAR CAN YOU GO?",
@@ -2241,7 +2283,32 @@
       "infinite": "YOU ALL SEARCH THE SAME BOARD AND SCORE FOR THE GROUP. MISS THE GOAL AND THE GAME IS OVER.",
       "babel": "YOU CLIMB THE TOWER TOGETHER: CARDS ARE VOTED, COINS ARE SHARED AND THE CAPTAIN USES THE POWERS."
     },
-    "tabPlay": "PLAY"
+    "play": "PLAY",
+    "resume": "RESUME",
+    "savedCount": "{{count}} GAMES",
+    "points": "{{points}} PTS",
+    "short": {
+      "arcade": "ERA AFTER ERA",
+      "babel": "10 FLOORS AND A BOSS",
+      "daily": "TODAY'S WORD",
+      "fiesta": "PARTY MINIGAMES"
+    },
+    "nav": {
+      "label": "MAIN MENU",
+      "play": "PLAY",
+      "rooms": "ROOMS",
+      "ranking": "RANKING",
+      "user": "ME"
+    },
+    "rooms": {
+      "title": "PLAY TOGETHER",
+      "haveCode": "GOT A ROOM CODE?",
+      "join": "JOIN THE ROOM",
+      "create": "OR MAKE A ROOM",
+      "invite": "{{name}} INVITES YOU",
+      "inviteTo": "TO A {{mode}} ROOM",
+      "enter": "JOIN"
+    }
   },
   "stats": {
     "title": "YOUR STATS",
@@ -2255,10 +2322,7 @@
     "nextMode": "NEXT MODE"
   },
   "user": {
-    "title": "MY PROFILE",
     "heading": "MY ACCOUNT",
-    "desc": "NOTICES, FRIENDS, CLANS, SETTINGS AND YOUR ACCOUNT",
-    "descShort": "FRIENDS, CLANS AND ACCOUNT",
     "tabs": {
       "notices": "NOTICES",
       "friends": "FRIENDS",
@@ -2269,7 +2333,6 @@
       "admin": "ADMIN"
     },
     "icon": {
-      "change": "CHANGE ICON",
       "label": "YOUR ICON",
       "letter": "LETTER",
       "pickLetter": "PICK YOUR LETTER",
@@ -2297,6 +2360,7 @@
       }
     },
     "customize": "CUSTOMIZE",
+    "editProfile": "EDIT PROFILE",
     "settings": {
       "bgTitle": "BACKGROUND",
       "bgHint": "THE BACKGROUND DOTS MOVE OR STAY STILL. STILL ONES USE LESS BATTERY. ON THIS DEVICE ONLY",
@@ -2396,7 +2460,7 @@
     "sent_other": "{{count}} INVITES SENT",
     "busy": "COULDN'T INVITE (PLAYING): {{names}}",
     "nobody": "THERE WAS NOBODY TO INVITE",
-    "empty": "NO FRIENDS OR CLANS YET. ADD THEM IN MY PROFILE.",
+    "empty": "NO FRIENDS OR CLANS YET. ADD THEM IN YOUR PROFILE.",
     "error": "COULDN'T INVITE. TRY AGAIN"
   },
   "presence": {
@@ -2452,7 +2516,6 @@
     "accountBoth": "PASSWORD AND GOOGLE ACCOUNT",
     "linkGoogle": "LINK GOOGLE",
     "linkGoogleHint": "SO YOU CAN RECOVER YOUR ACCOUNT IF YOU FORGET THE PASSWORD",
-    "changeName": "CHANGE NAME",
     "changeNameHint": "YOU CAN CHANGE IT ONCE EVERY 30 DAYS",
     "signOut": "SIGN OUT",
     "deleteAccount": "DELETE ACCOUNT",
@@ -2484,7 +2547,6 @@
     "haveAccount": "GOT AN ACCOUNT? SIGN IN HERE",
     "subtitle": "THIS IS HOW OTHER PLAYERS WILL SEE YOU",
     "nameLabel": "YOUR NAME",
-    "newNameLabel": "NEW NAME",
     "promoTitle": "KEEP YOUR NAME",
     "promoText": "WITH AN ACCOUNT NOBODY ELSE CAN USE IT",
     "switchToSignIn": "ALREADY HAVE AN ACCOUNT?",
@@ -3677,7 +3739,8 @@
     "endText": "YOU WON'T BE ABLE TO CARRY ON",
     "savedLabel": "SAVED",
     "end": "QUIT",
-    "resumeGame": "CONTINUE"
+    "resumeGame": "CONTINUE",
+    "pickTitle": "WHICH ONE?"
   },
   "history": {
     "all": "ALL",

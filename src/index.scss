@@ -236,6 +236,9 @@ a {
 .ob-pill,
 .babel-plan__option,
 .home-welcome__account,
+.home-mode__open,
+.home-mode__action,
+.home-row,
 .fiesta-art__opt,
 .fiesta-art__phone,
 .mode-welcome__tile,
@@ -3418,18 +3421,6 @@ html.mobile .offline-badge {
   font-size: 1.625rem;
 }
 
-// Mode picker: "Mi usuario" (two modes wide) and a box with the other
-// actions (join, how to play, download)
-.home-user-row {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.5rem;
-  margin-top: 0.75rem;
-
-  > .user-tile {
-    grid-column: span 2;
-  }
-}
 // A mode's menu, SOLO, with a game of that mode saved (SavedGamePanel):
 // one box with the game in four small boxes, 2×2 (difficulty in a tag of
 // its colour, level / floor, points, when it was saved); the menu's buttons
@@ -3578,69 +3569,6 @@ html.mobile .offline-badge {
   padding-bottom: calc(9.5rem + env(safe-area-inset-bottom, 0px));
 }
 
-.mode-tile.user-tile {
-  --mode: var(--clr-win);
-  flex-direction: row;
-  align-items: center;
-  gap: 1rem;
-  padding: 1rem 1.25rem;
-  text-align: left;
-
-  .mode-tile__body {
-    flex: 1;
-    align-items: flex-start;
-  }
-  .mode-tile__name {
-    color: var(--clr-win);
-  }
-}
-.home-side {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 0.875rem;
-  background: var(--clr-dark);
-  border: var(--ink-w-lg) solid var(--clr-ink);
-  border-radius: 1.25rem;
-  box-shadow: 0 var(--ink-drop) 0 var(--clr-ink);
-
-  .btn {
-    width: 100%;
-    align-self: stretch;
-  }
-  .btn--ghost:not(.home-join) {
-    color: var(--clr-accent-primary) !important;
-    background: var(--clr-dark);
-    border-color: var(--clr-accent-primary);
-  }
-}
-.mobile .home-user-row {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.75rem;
-
-  > .user-tile {
-    grid-column: auto;
-  }
-}
-.mobile .mode-tile.user-tile {
-  display: flex;
-  gap: 0.75rem;
-  padding: 0.75rem 0.875rem;
-}
-.mobile .home-side {
-  flex-direction: row;
-  flex-wrap: wrap;
-  padding: 0.625rem;
-
-  .btn {
-    flex: 1 1 40%;
-    width: auto;
-  }
-  .home-join {
-    flex-basis: 100%;
-  }
-}
 
 // "Mi usuario": in the home's box, like a mode's menu. Desktop: sections
 // in a column on the left, the section on the right; phones: tabs on top
@@ -6020,7 +5948,7 @@ html:not(.mobile) .lost-summary {
 // buttons), no tagline; the boxes get the room
 html:not(.mobile) .logo-container--docked {
   position: fixed;
-  top: 0.625rem;
+  top: var(--logo-top);
   left: 0;
   right: 0;
   z-index: 4;
@@ -6036,11 +5964,9 @@ html:not(.mobile) .logo-container--docked {
 }
 html:not(.mobile)
   main:has(> .logo-container--docked):has(.game__container--home) {
-  padding-block: 5.5rem 1.5rem;
-
   .game__container--home > .h-section {
-    min-height: min(38rem, calc(100vh - 9.5rem));
-    min-height: min(38rem, calc(100dvh - 9.5rem));
+    min-height: var(--box-h);
+    align-items: stretch;
   }
 }
 // The first time the home shows (each session): the big logo with its
@@ -6079,18 +6005,19 @@ html:not(.mobile)
     animation: home-fade-in 0.45s ease-out 1.75s both;
   }
   .mode-picker__title,
-  .mode-tile,
+  .home-mode,
+  .home-row,
   .home__container > :not(.mode-picker):not(.home-welcome),
   .home-welcome > *,
   .top-scores__head,
   .top-scores__list {
     animation: home-item-in 0.42s cubic-bezier(0.3, 1.4, 0.5, 1) 2s both;
   }
-  .mode-tile:nth-child(2),
+  .home-mode:nth-child(2),
   .home__container > :nth-child(2) {
     animation-delay: 2.08s;
   }
-  .mode-tile:nth-child(3),
+  .home-mode:nth-child(3),
   .home__container > :nth-child(3) {
     animation-delay: 2.16s;
   }
@@ -6136,8 +6063,10 @@ html:not(.mobile)
     .logo-tagline {
       position: absolute;
       top: 100%;
-      left: 0;
-      right: 0;
+      // (centred on the logo: it's wider than it)
+      left: 50%;
+      width: max-content;
+      transform: translateX(-50%);
       margin-top: 0.25rem;
       font-size: 0.5rem;
       white-space: nowrap;
@@ -6149,19 +6078,20 @@ html:not(.mobile)
     animation: home-box-in 0.6s cubic-bezier(0.3, 1.35, 0.5, 1) 1.7s both;
   }
   .mode-picker__title,
-  .mode-tile,
+  .home-mode-row,
   .home__container > :not(.mode-picker):not(.home-welcome),
   .home-welcome > * {
     animation: home-item-in 0.42s cubic-bezier(0.3, 1.4, 0.5, 1) 2s both;
   }
-  .mode-tile:nth-child(2),
+  .home-mode-row:nth-child(2),
   .home__container > :nth-child(2) {
     animation-delay: 2.08s;
   }
-  .mode-tile:nth-child(3),
+  .home-mode-row:nth-child(3),
   .home__container > :nth-child(3) {
     animation-delay: 2.16s;
   }
+  .home-mode-row:nth-child(4),
   .home__container > :nth-child(n + 4) {
     animation-delay: 2.24s;
   }
@@ -6199,7 +6129,7 @@ html.booting #root {
     translate: 0 -75%;
   }
   to {
-    top: 0.625rem;
+    top: var(--logo-top);
     translate: 0 0;
   }
 }
@@ -6581,7 +6511,7 @@ html.booting #root {
 // are two cards side by side, the corner buttons go to the top bar
 // ---------------------------------------------------------------------------
 html:not(.mobile) .game__container--home {
-  max-width: 75rem;
+  max-width: 81.25rem;
   min-height: 0;
   padding: 0 !important;
   background: none;
@@ -6657,10 +6587,10 @@ html:not(.mobile) .game__container--home {
   .user-control,
   .panel-actions {
     position: fixed;
-    top: 1.5rem;
+    top: var(--head-top);
   }
   .user-control {
-    left: max(1.125rem, calc(50vw - 37.5rem));
+    left: max(1.125rem, calc(50vw - 40.625rem));
     height: 2.75rem;
     padding: 0 1.125rem;
     font-size: 1rem;
@@ -6677,7 +6607,7 @@ html:not(.mobile) .game__container--home {
     }
   }
   .panel-actions {
-    right: max(1.125rem, calc(50vw - 37.5rem));
+    right: max(1.125rem, calc(50vw - 40.625rem));
     gap: 0.75rem;
 
     .btn {
@@ -9139,12 +9069,6 @@ html:not(.mobile) main:has(.game__container--home) {
     background: var(--clr-bg-primary-dim);
   }
 }
-// UNIRSE A UNA SALA with no connection (mode picker and menus): faded, not
-// the disabled buttons' yellow face
-button.btn.home-join:disabled {
-  background: var(--clr-dark);
-  opacity: 0.4;
-}
 
 // "Descarga [logo]": the title with the LEXIO logo instead of the word
 .install-modal__title {
@@ -9537,52 +9461,8 @@ html:not(.mobile) .daily-info-panel {
     min-width: 16rem;
   }
 }
+// A mode's icon and its solo / group tags (the welcome's modes, the tiles)
 .mode-tile {
-  --mode: var(--clr-accent-primary);
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.875rem;
-  padding: 1.75rem 1rem 1.5rem;
-  font-family: var(--font-display);
-  color: var(--clr-cream);
-  text-shadow: none;
-  text-align: center;
-  background: var(--clr-dark);
-  border: var(--ink-w-lg) solid var(--clr-ink);
-  border-radius: 1.25rem;
-  box-shadow: 0 var(--ink-drop) 0 var(--clr-ink);
-  cursor: pointer;
-  width: 100%;
-  transition:
-    transform 0.12s,
-    border-color 0.12s,
-    box-shadow 0.12s;
-
-  // Hover: no yellow face (the global button hover); it lifts and takes
-  // its mode's colour on the outline
-  &:hover {
-    background-color: var(--clr-dark);
-    border-color: var(--mode);
-    transform: translateY(-4px);
-    box-shadow:
-      0 calc(var(--ink-drop) + 4px) 0 var(--clr-ink),
-      0 0 0 0.25rem color-mix(in srgb, var(--mode) 25%, transparent);
-  }
-  &:hover &__icon {
-    rotate: 4deg;
-  }
-  &:focus-visible {
-    outline: 0.25rem solid var(--mode);
-    outline-offset: 0.25rem;
-  }
-  &--babel {
-    --mode: var(--clr-babel);
-  }
-  &--daily {
-    --mode: var(--clr-still);
-  }
   &__icon {
     display: grid;
     place-items: center;
@@ -9597,23 +9477,6 @@ html:not(.mobile) .daily-info-panel {
     box-shadow: 0 0.3125rem 0 var(--clr-ink);
     rotate: -4deg;
     transition: rotate 0.15s;
-  }
-  &__body {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.375rem;
-  }
-  &__name {
-    font-size: 2rem;
-    line-height: 1;
-    color: var(--mode);
-  }
-  &__desc {
-    max-width: 14rem;
-    font-size: 0.9375rem;
-    line-height: 1.25;
-    color: var(--clr-text-secondary);
   }
   &__tags {
     display: flex;
@@ -9646,54 +9509,6 @@ html:not(.mobile) .daily-info-panel {
     background-color: currentColor;
     -webkit-mask: var(--icon) center / contain no-repeat;
     mask: var(--icon) center / contain no-repeat;
-  }
-  &__status {
-    font-size: 0.75rem;
-    color: var(--clr-still);
-  }
-  // "¡Nuevo!" sticker hanging from the top-right corner
-  &__new {
-    position: absolute;
-    top: -0.75rem;
-    right: -0.75rem;
-    z-index: 1;
-    padding: 0.125rem 0.625rem;
-    font-size: 0.875rem;
-    color: var(--clr-ink);
-    background: var(--clr-accent-primary);
-    border: var(--ink-w) solid var(--clr-ink);
-    border-radius: 0.625rem;
-    box-shadow: 0 0.1875rem 0 var(--clr-ink);
-    rotate: 8deg;
-
-    &--daily {
-      background: var(--clr-still);
-    }
-    // A game of the mode saved: ¿CONTINUAR?
-    &--saved {
-      background: var(--clr-win);
-    }
-    // No connection: the mode can't be played now
-    &--offline {
-      background: var(--clr-lose);
-    }
-  }
-  &__chevron {
-    display: none;
-  }
-  // No connection (FIESTA, a daily challenge not loaded): greyed, no hover
-  // (button.…:disabled: over the disabled buttons' faded yellow)
-  @at-root button#{&}--offline:disabled,
-    button#{&}--offline:disabled:hover {
-    opacity: 1;
-    background-color: var(--clr-dark);
-    cursor: not-allowed;
-    transform: none;
-    border-color: var(--clr-ink);
-    box-shadow: 0 var(--ink-drop) 0 var(--clr-ink);
-  }
-  &--offline > :not(.mode-tile__new) {
-    opacity: 0.45;
   }
 }
 // Desktop: the picker alone, as wide as a mode's two boxes (menu + ranking)
@@ -9743,60 +9558,6 @@ html:not(.mobile)
   &__join {
     width: 100%;
     min-width: 0;
-  }
-}
-.mobile .mode-tile {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 0.875rem;
-  padding: 0.75rem 0.875rem;
-  text-align: left;
-
-  &__desc {
-    max-width: none;
-    font-size: 0.75rem;
-  }
-  &__tag {
-    gap: 0.25rem;
-    padding: 0.0625rem 0.375rem;
-    font-size: 0.625rem;
-  }
-  &__tag-icon {
-    width: 0.6875rem;
-    height: 0.6875rem;
-  }
-  &__status {
-    font-size: 0.625rem;
-  }
-  &__new {
-    top: -0.5rem;
-    right: -0.375rem;
-    font-size: 0.6875rem;
-    padding: 0 0.4375rem;
-  }
-  &:hover {
-    transform: none;
-  }
-
-  &__icon {
-    width: 3rem;
-    height: 3rem;
-    font-size: 1.5rem;
-  }
-  &__body {
-    align-items: flex-start;
-    gap: 0.25rem;
-  }
-  &__name {
-    font-size: 1.375rem;
-  }
-  &__tags {
-    justify-content: flex-start;
-  }
-  &__chevron {
-    display: block;
-    font-size: 1.75rem;
-    color: var(--clr-muted);
   }
 }
 
@@ -10085,19 +9846,6 @@ html:not(.mobile) .game__container--home > .h-section {
   font-size: 0.8125rem;
   padding: 0 0.25rem;
 }
-// "Unirse a una sala": cyan text and outline, also inside the row of yellow
-// secondary buttons (desktop)
-.home-join,
-.game__container--home .secondary-actions .btn--ghost.home-join {
-  align-self: center;
-  color: var(--clr-win) !important;
-  border-color: var(--clr-win) !important;
-}
-// Phones: its own row, but as wide as its text (like the buttons below)
-.mobile .home-join {
-  align-self: center;
-  width: auto;
-}
 // Desktop, a mode's menu: header and options on top; "cómo jugar / unirse"
 // pushed down, right over "empezar", which closes the box at the bottom
 html:not(.mobile)
@@ -10124,9 +9872,6 @@ html:not(.mobile)
       order: 2;
     }
   }
-}
-.mobile .home__container--modes > .home-join {
-  margin-top: 0.75rem;
 }
 .mobile .home__container--modes .secondary-actions {
   margin-top: 0;
@@ -10171,7 +9916,7 @@ html:not(.mobile) .game__container .wordlist:not(.wordlist--names) .letter {
       ((var(--wl-w, 100cqw) - 2 * var(--lane-gap)) / 3 - 5.5rem) / var(--letters, 7) - 1px,
       (100dvh - var(--board-reserve, 34rem)) / var(--wordlist-rows, 6) - 6px
     ),
-    3rem
+    3.5rem
   );
   width: var(--tile);
   height: var(--tile);
@@ -10892,21 +10637,6 @@ html:not(.mobile) .user-section__body {
 .segmented-tabs__tab .count-bubble {
   margin-left: 0.375rem;
   vertical-align: 0.0625rem;
-}
-.mode-tile.user-tile {
-  position: relative;
-}
-// On the tile's very corner (its centre on the corner)
-.count-bubble.user-tile__bubble {
-  position: absolute;
-  top: -0.625rem;
-  right: -0.625rem;
-  z-index: 1;
-  min-width: 1.5rem;
-  height: 1.5rem;
-  font-size: 0.875rem;
-  margin: 0;
-  animation: bubble-pop 0.35s ease;
 }
 .user-control {
   overflow: visible;
@@ -11828,81 +11558,7 @@ html:not(.mobile) .daily-info-panel .babel-next-panel__cell.is-difficulty {
   overflow: hidden;
 }
 
-// Phones, the home: compact tiles (a one-line description, the tags on
-// their own row) with room between them, so everything fits on one screen,
-// "Mi usuario" included
-.mobile .mode-picker {
-  gap: 0.75rem;
 
-  &__title {
-    margin-bottom: 0;
-  }
-  &__list {
-    gap: 0.625rem;
-  }
-}
-.mobile .mode-tile,
-.mobile .mode-tile.user-tile {
-  gap: 0.75rem;
-  padding: 0.625rem 0.75rem;
-
-  // (as big as "Mi usuario"'s tile)
-  .mode-tile__icon {
-    width: 2.75rem;
-    height: 2.75rem;
-    font-size: 1.375rem;
-  }
-  .mode-tile__body {
-    gap: 0.1875rem;
-    min-width: 0;
-  }
-  .mode-tile__name {
-    font-size: 1.25rem;
-    line-height: 1.1;
-  }
-  .mode-tile__desc {
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .mode-tile__tags {
-    flex-wrap: nowrap;
-    margin-top: 0.25rem;
-  }
-  .mode-tile__chevron {
-    font-size: 1.5rem;
-  }
-}
-.mobile .home-user-row {
-  margin-top: 0.625rem;
-  gap: 0.625rem;
-}
-
-// "Mi usuario": on hover its tile tilts the other way, like the modes' icons
-.mode-tile.user-tile > .player-tile {
-  transition: rotate 0.15s;
-}
-.mode-tile.user-tile:hover > .player-tile {
-  rotate: 4deg;
-}
-// Desktop, the home: "Mi usuario"'s tile as big as the modes' icons
-html:not(.mobile) .mode-tile.user-tile > .player-tile {
-  width: 4.5rem;
-  height: 4.5rem;
-  font-size: 2.75rem;
-  border-radius: 1rem;
-
-  .player-tile__points {
-    font-size: 0.875rem;
-  }
-  .player-tile__check {
-    top: -0.5rem;
-    right: -0.5rem;
-    width: 1.5rem !important;
-    height: 1.5rem !important;
-  }
-}
 
 // The letter tile among the drawings: as big as a drawing (it was 1rem on
 // desktop, tiny in its cell), centred
@@ -12128,7 +11784,6 @@ html:not(.mobile)
 // INFINITO CLÁSICO: its own colour (cinnamon) and symbol (hourglass),
 // so it never looks like the new INFINITO
 // ===========================================================================
-.mode-tile--infinite,
 .mode-head__badge--infinite,
 .room-mode--infinite,
 .mode-explain--infinite,
@@ -12394,16 +12049,16 @@ html:has(.room-mode--infinite) {
 }
 // INFINITO's welcome (before level 1): the mode's tile, a big title, what
 // era 1 brings as big cards popping in, and level 1 in one row of facts
-// Desktop: two boxes as wide and tall as a mode's menu (75rem, 1.15 : 1,
-// 38rem): the welcome with its button, and what comes
+// Desktop: two boxes as wide and tall as a mode's menu (1.15 : 1,
+// --box-h, see desktop.scss): the welcome with its button, and what comes
 .mode-welcome-pair {
   --gap: 2rem;
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   gap: var(--gap);
   width: 100%;
-  max-width: 75rem;
-  height: 38rem;
+  max-width: 81.25rem;
+  height: var(--box-h);
   margin-inline: auto;
 
   > .game__container {
@@ -12426,15 +12081,12 @@ html:not(.mobile) main:has(.mode-welcome-pair) {
   box-sizing: border-box;
   min-height: 100vh;
   min-height: 100dvh;
-  justify-content: center;
-  padding-block: 5.5rem 1.5rem;
-
   > .container {
     flex: 0 0 auto;
   }
   > .logo-container {
     position: fixed;
-    top: 0.625rem;
+    top: var(--logo-top);
     left: 0;
     right: 0;
     z-index: 4;
@@ -12483,10 +12135,10 @@ html:not(.mobile) .mode-welcome-pair {
     position: fixed;
     z-index: 5;
     // (over the screens' own corner placement)
-    top: 1.5rem !important;
+    top: var(--head-top) !important;
   }
   .user-control {
-    left: max(1.125rem, calc(50vw - 37.5rem));
+    left: max(1.125rem, calc(50vw - 40.625rem));
     height: 2.75rem;
     padding: 0 1.125rem;
     font-size: 1rem;
@@ -12505,7 +12157,7 @@ html:not(.mobile) .mode-welcome-pair {
     }
   }
   .panel-actions {
-    right: max(1.125rem, calc(50vw - 37.5rem)) !important;
+    right: max(1.125rem, calc(50vw - 40.625rem)) !important;
     gap: 0.75rem !important;
 
     .btn {
@@ -14332,6 +13984,158 @@ html[data-arcade-era="inf"] {
     background: var(--clr-win);
   }
 }
+// The era's end: rows that open (what the points are for, and their parts)
+.arcade-era-table--open {
+  // (wide: the name and what it is, in one line; opened, all still fits)
+  th[scope="row"],
+  thead th:first-child {
+    width: 46%;
+  }
+  thead th:first-child small {
+    font-size: 0.6875rem;
+    color: var(--clr-text-secondary);
+  }
+  tbody .arcade-era-row > * {
+    padding-block: 0.4375rem;
+    font-size: 1.0625rem;
+    transition: background-color 0.12s;
+  }
+  .arcade-era-row {
+    cursor: pointer;
+  }
+  @media (hover: hover) {
+    .arcade-era-row:hover > * {
+      background-color: #4b1a92;
+    }
+    .arcade-era-row:hover > td.is-era {
+      background-color: #45309c;
+    }
+  }
+  tbody .arcade-era-row.is-open > * {
+    color: var(--clr-accent-primary);
+    background-color: #4b1a92;
+  }
+  // (a plain button: the whole row is the target)
+  .arcade-era-row__button,
+  .arcade-era-row__button:hover,
+  .arcade-era-row__button:active {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0;
+    font: inherit;
+    line-height: 1.1;
+    text-align: left;
+    white-space: normal;
+    color: inherit !important;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    transform: none;
+
+    > span {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.125rem 0.625rem;
+    }
+    small {
+      font-size: 0.6875rem;
+      color: var(--clr-text-secondary);
+      opacity: 0.85;
+    }
+  }
+  .arcade-era-row__chevron {
+    flex: none;
+    width: 0.875rem;
+    height: 0.875rem;
+    color: var(--clr-accent-primary);
+    transition: transform 0.15s;
+  }
+  .is-open .arcade-era-row__chevron {
+    transform: rotate(90deg);
+  }
+  tbody .arcade-era-row__info > td {
+    padding: 0 0.75rem 0.5rem 1.875rem;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    text-align: left;
+    white-space: normal;
+    color: var(--clr-cream);
+    // (one piece with the row it opens from)
+    background: #43158a;
+    border-top: 0;
+    border-left: 0.125rem solid var(--clr-ink);
+    animation: era-row-in 0.18s ease-out both;
+  }
+  .arcade-era-row__more {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.125rem 1.25rem;
+  }
+  .arcade-era-row__fact {
+    white-space: nowrap;
+    color: var(--clr-text-secondary);
+
+    b {
+      margin-left: 0.125rem;
+      font-weight: 400;
+      color: var(--clr-win);
+    }
+  }
+  tbody .is-total > * {
+    padding-block: 0.5rem;
+    font-size: 1.25rem;
+  }
+  tbody .is-total > td.is-era {
+    font-size: 1.625rem;
+    line-height: 1;
+  }
+}
+@keyframes era-row-in {
+  from {
+    opacity: 0;
+  }
+}
+.mobile .arcade-era-table--open {
+  // (the names need room: what they are, when the row opens)
+  th[scope="row"],
+  thead th:first-child {
+    width: 32%;
+    white-space: normal;
+  }
+  tbody .arcade-era-row > * {
+    padding-block: 0.5625rem;
+    font-size: 0.8125rem;
+  }
+  .arcade-era-row__button {
+    gap: 0.25rem;
+
+    small {
+      display: none;
+    }
+  }
+  .arcade-era-row__chevron {
+    width: 0.625rem;
+    height: 0.625rem;
+  }
+  tbody .arcade-era-row__info > td {
+    padding-left: 0.875rem;
+    font-size: 0.75rem;
+  }
+  // (the sentence on its own line, the figures under it)
+  .arcade-era-row__more > span:first-child {
+    flex: 1 0 100%;
+  }
+  tbody .is-total > * {
+    font-size: 0.9375rem;
+  }
+  tbody .is-total > td.is-era {
+    font-size: 1.125rem;
+  }
+}
 .mobile .arcade-era-table {
   th,
   td {
@@ -14938,7 +14742,8 @@ html:not(.mobile) .arcade-era-score {
 // (the game's end, its points era by era: the same, with many eras)
 html:not(.mobile) .arcade-screen--era-score,
 html:not(.mobile) .arcade-screen--final {
-  height: calc(100dvh - var(--page-chrome, 11.5rem));
+  height: var(--box-h);
+  gap: 0.75rem;
 
   .arcade-era-score {
     flex: 0 1 auto;
@@ -14950,6 +14755,200 @@ html:not(.mobile) .arcade-screen--final {
     scrollbar-width: thin;
     // (room for the panel's label on its top edge and its shadow)
     padding-block: 0.75rem 0.5rem;
+  }
+}
+// The era's end: the panel always takes all the room between the levels and
+// the buttons, with the total at its foot. Every row has a fixed height; the
+// room left stays over the total and a row opens into it (nothing resizes)
+html:not(.mobile) .arcade-screen--era-score {
+  .arcade-era-score {
+    flex: 1 1 0;
+    zoom: 1;
+    align-items: stretch;
+    width: min(100%, 74rem);
+    margin-block: -0.625rem 0;
+    padding-block: 0.875rem 0.375rem;
+
+    > .babel-panel {
+      display: flex;
+      flex-direction: column;
+      min-height: fit-content;
+    }
+  }
+}
+// (a level's points use the same rows, see below)
+html:not(.mobile) .arcade-era-table--open {
+  flex: 1 1 auto;
+
+  th[scope="row"],
+  thead th:first-child {
+    width: 48%;
+  }
+  th,
+  td {
+    padding-inline: 0.875rem;
+  }
+  thead th {
+    height: 1px;
+    font-size: 1rem;
+
+    small,
+    &:first-child small {
+      font-size: 0.8125rem;
+    }
+  }
+  tbody .arcade-era-row > * {
+    height: 1px;
+    padding-block: 0.9375rem;
+    font-size: 1.4375rem;
+    line-height: 1.1;
+  }
+  .arcade-era-row__button {
+    gap: 0.75rem;
+
+    > span {
+      gap: 0.125rem 0.875rem;
+    }
+    small {
+      font-size: 0.875rem;
+    }
+  }
+  .arcade-era-row__chevron {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+  // (what a row opens into: as tall as it needs, no more)
+  tbody .arcade-era-row__info > td {
+    height: 1px;
+    padding: 0 0.875rem 0.5625rem 2.75rem;
+    font-size: 0.875rem;
+    line-height: 1.35;
+  }
+  // (the only one that stretches)
+  tbody .arcade-era-row__room > td {
+    height: auto;
+    padding: 0;
+    border-left: 0.125rem solid var(--clr-ink);
+
+    &.is-era {
+      border-left: 0;
+    }
+  }
+  tbody .is-total > * {
+    height: 1px;
+    padding-block: 0.375rem;
+    font-size: 1.625rem;
+    line-height: 1.1;
+  }
+  tbody .is-total > td.is-era {
+    font-size: 2.125rem;
+    line-height: 1;
+  }
+}
+html:not(.mobile) .arcade-era-table__note {
+  margin: 0 0 0.125rem;
+  font-size: 0.8125rem;
+  text-align: left;
+  white-space: nowrap;
+}
+// A level's points: the era's table with one column, and the game's score as
+// its last row (where the era has PUNTOS DE ERA: both are as tall)
+.arcade-era-table--level {
+  // Counting: the table has its size from the start, but nothing of the rows
+  // to come is seen, their lines neither: each brings its piece of the box;
+  // no tinted column here either, an empty blue box while it counts. The two
+  // at the foot take their colour with their number
+  tbody .is-pending {
+    pointer-events: none;
+
+    > * {
+      color: transparent;
+      border-color: transparent !important;
+    }
+    button {
+      visibility: hidden;
+    }
+  }
+  tbody .is-total > *,
+  tbody .is-score > * {
+    transition:
+      color 0.2s,
+      background-color 0.2s;
+  }
+  tbody .is-total.is-pending > *,
+  tbody .is-score.is-pending > * {
+    color: transparent;
+    background: var(--clr-dark);
+  }
+}
+// With the game's score as the last row, in blue (a level's points and, from
+// era 2 on, an era's end): the total over it, all in yellow
+.arcade-era-table--score {
+  tbody .is-total > *,
+  tbody .is-total > td.is-era {
+    background: var(--clr-accent-primary);
+    border-bottom: 0;
+  }
+  tbody .is-score > * {
+    padding-block: 0.375rem;
+    font-size: 1rem;
+    color: var(--clr-ink);
+    background: var(--clr-win);
+    border-top: 0.125rem solid var(--clr-ink);
+  }
+  tbody .is-score > td {
+    font-size: 1.25rem;
+    line-height: 1;
+  }
+}
+html:not(.mobile) .arcade-era-table--score {
+  tbody .is-score > * {
+    height: 1px;
+    font-size: 1.625rem;
+    line-height: 1.1;
+  }
+  tbody .is-score > td {
+    font-size: 2.125rem;
+    line-height: 1;
+  }
+  // (its five rows and this one: a little less air, so one still opens
+  // without anything moving)
+  &:not(.arcade-era-table--level) tbody .arcade-era-row > * {
+    padding-block: 0.71875rem;
+  }
+}
+// (the threshold still to come, as tall as the others: the panel sits where
+// the era's does)
+html:not(.mobile) .arcade-screen--level-score .arcade-era-strip__tower .babel-tower__floor.is-boss {
+  height: 1.25rem;
+}
+html:not(.mobile) .arcade-era-table--level {
+  th[scope="row"],
+  thead th:first-child {
+    width: 80%;
+  }
+  tbody .is-total > td {
+    font-size: 2.125rem;
+    line-height: 1;
+  }
+}
+.mobile .arcade-era-table--level {
+  th[scope="row"],
+  thead th:first-child {
+    width: 72%;
+  }
+  tbody .arcade-era-row > * {
+    font-size: 1rem;
+  }
+  tbody .is-total > *,
+  tbody .is-score > * {
+    padding-block: 0.5rem;
+    font-size: 1.0625rem;
+  }
+  tbody .is-total > td,
+  tbody .is-score > td {
+    font-size: 1.375rem;
+    line-height: 1;
   }
 }
 // The game's end, first screen: a line per era, the final score below
@@ -16304,8 +16303,7 @@ html:not(.mobile)
   main:has(> .logo-container--docked):has(.game__container--home)
   .game__container--home
   > .h-section:has(.home__container--history) {
-  height: min(38rem, calc(100vh - 9.5rem));
-  height: min(38rem, calc(100dvh - 9.5rem));
+  height: var(--box-h);
 }
 .fluid-scale .home__container.home__container--history {
   width: 58rem;
