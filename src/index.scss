@@ -5034,6 +5034,12 @@ html:not(.mobile) .user-section__body .clan-members {
     flex: 0 0 auto;
     justify-content: center;
     padding: 0.5rem 0 0.25rem;
+
+    // (a clan's emblem as big as a player's tile: both screens alike)
+    > .clan-emblem {
+      width: 4.75rem;
+      height: 4.75rem;
+    }
   }
   &__colors {
     display: flex;
@@ -5060,6 +5066,10 @@ html:not(.mobile) .icon-editor {
     max-width: none;
     width: 100%;
   }
+}
+// (in a window, half as wide: two rows, or they'd be dots)
+html:not(.mobile) .modal__content .icon-editor .clan-picker--colors {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
 }
 // A player's drawings: square tiles (a clan's picker is the same, but the
 // clan shows a circle); the first one, a letter
@@ -10140,16 +10150,7 @@ html:not(.mobile) .game__container .wordlist:not(.wordlist--names) .letter {
 // Clan page, owner: the emblem is a button (a pen on it) to change its look
 .clan-emblem-edit {
   position: relative;
-  width: auto;
-  padding: 0;
-  background: none !important;
-  border: 0;
-  box-shadow: none;
-
-  &:active:not(:disabled) {
-    transform: translateY(0.125rem);
-    box-shadow: none;
-  }
+  display: inline-flex;
 
   &__pen {
     position: absolute;
@@ -10384,6 +10385,22 @@ html:not(.mobile) .round-burst__spark {
 }
 .clan-top {
   gap: 1rem;
+}
+// (its owner: a button, only to look at)
+.clan-head--edit {
+  padding: 0;
+  color: inherit !important;
+  background: none !important;
+  border: 0;
+  box-shadow: none;
+
+  &:active:not(:disabled) {
+    transform: translateY(0.125rem);
+    box-shadow: none;
+  }
+  &:hover .clan-head__text h2 {
+    color: var(--clr-accent-primary);
+  }
 }
 .clan-head {
   .clan-emblem-edit {

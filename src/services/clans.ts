@@ -62,6 +62,7 @@ export type ClanErrorKey =
   | "nameInvalid"
   | "nameReserved"
   | "nameTaken"
+  | "nameCooldown"
   | "clanLimit"
   | "clanFull"
   | "notFound"
@@ -77,6 +78,7 @@ export class ClanError extends Error {
 function toKey(message?: string | null): ClanErrorKey {
   const m = (message ?? "").toLowerCase();
   if (m.includes("name_taken")) return "nameTaken";
+  if (m.includes("name_cooldown")) return "nameCooldown";
   if (m.includes("name_reserved")) return "nameReserved";
   if (m.includes("name_invalid")) return "nameInvalid";
   if (m.includes("clan_limit")) return "clanLimit";
@@ -135,6 +137,22 @@ export const updateClan = (
     p_emblem: emblem,
     p_color: color,
     ...withInk(ink),
+  });
+
+/** Owner: the same with a new name (once every 30 days); all or nothing */
+export const editClan = (
+  clanId: string,
+  name: string,
+  emblem: string,
+  color: ClanColor,
+  ink: InkColor = "ink",
+) =>
+  call<Clan>("edit_clan", {
+    p_clan_id: clanId,
+    p_name: name,
+    p_emblem: emblem,
+    p_color: color,
+    p_ink: ink,
   });
 
 /** Link that opens the game on the clan's join screen */

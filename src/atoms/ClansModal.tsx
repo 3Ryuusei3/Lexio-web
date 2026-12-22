@@ -11,6 +11,7 @@ import {
   ClanError,
   clanInviteUrl,
   createClan,
+  editClan,
   getClanByCode,
   joinClan,
   kickClanMember,
@@ -25,11 +26,14 @@ import {
 import useAuthStore from "../store/useAuthStore";
 import useClanStore from "../store/useClanStore";
 import useGameStore from "../store/useGameStore";
+import useUserSubview from "../store/useUserSubview";
+import { isValidPlayerName, playerNameKey } from "../utils";
 import useNameMessage from "../hooks/useNameMessage";
 import { NameField, Note, Icon } from "./AccessModal";
 import BabelPanel from "./BabelPanel";
 import StatsPanel from "./StatsPanel";
 import ClanEmblem from "./ClanEmblem";
+import EditorForm from "./EditorForm";
 import { IconCustomizer } from "./EmblemPicker";
 import { CLAN_EMBLEMS } from "./clanGlyphs";
 import { showToast } from "./Toast";
@@ -400,11 +404,8 @@ function DetailView() {
   // Owner, a member's action waiting for its second tap (kick / make boss)
   const [armed, setArmed] = useState<{ id: string; action: "kick" | "boss" } | null>(null);
   const [leaving, setLeaving] = useState(false);
-  // Owner: changing the emblem / colour (draft shown in the header)
+  // Owner: changing its name, emblem and colours
   const [editing, setEditing] = useState(false);
-  const [draftEmblem, setDraftEmblem] = useState("");
-  const [draftColor, setDraftColor] = useState<ClanColor>("yellow");
-  const [draftInk, setDraftInk] = useState<InkColor>("ink");
   const isMobile = useMobileLayout();
   const [inviteOpen, setInviteOpen] = useState(false);
 
@@ -445,65 +446,28 @@ function DetailView() {
     }
   };
 
-  const startEdit = () => {
-    setDraftEmblem(clan.emblem);
-    setDraftColor(clan.color);
-    setDraftInk((clan.ink ?? "ink") as InkColor);
-    setError(null);
-    setEditing(true);
-  };
+  if (editing) return <ClanEditor clan={clan} onClose={() => setEditing(false)} />;
 
-  if (editing) {
-    return (
-      <>
-        <div className="access-modal__header">
-          <h2>{clan.name}</h2>
-          <p className="access-modal__subtitle">{t("clans.editLook")}</p>
-        </div>
-        <div className="icon-editor">
-          <IconCustomizer
-            preview={
-              <ClanEmblem emblem={draftEmblem} color={draftColor} ink={draftInk} size="lg" />
-            }
-            emblem={draftEmblem}
-            color={draftColor}
-            ink={draftInk}
-            onEmblem={setDraftEmblem}
-            onColor={setDraftColor}
-            onInk={setDraftInk}
-          />
-        </div>
-        <ClanError_ error={error} />
-        <div className="access-modal__row">
-          <button
-            type="button"
-            className="btn btn--ghost btn--sm access-modal__grow"
-            onClick={() => setEditing(false)}
-          >
-            {t("common.cancel")}
-          </button>
-          <button
-            type="button"
-            className="btn btn--sm access-modal__grow"
-            disabled={
-              busy ||
-              (draftEmblem === clan.emblem &&
-                draftColor === clan.color &&
-                draftInk === (clan.ink ?? "ink"))
-            }
-            onClick={() =>
-              run(async () => {
-                upsert(await updateClan(clan.id, draftEmblem, draftColor, draftInk));
-                setEditing(false);
-              })
-            }
-          >
-            {t("common.save")}
-          </button>
-        </div>
-      </>
-    );
-  }
+  const head = (
+    <>
+      <span className="clan-emblem-edit">
+        <ClanEmblem emblem={clan.emblem} color={clan.color} ink={clan.ink} size="lg" />
+        {clan.is_owner && (
+          <span className="clan-emblem-edit__pen" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M4 20h4L19 9l-4-4L4 16z" />
+            </svg>
+          </span>
+        )}
+      </span>
+      <div className="access-modal__header clan-head__text">
+        <h2>{clan.name}</h2>
+        <p className="access-modal__subtitle">
+          {t("clans.members", { count: clan.members.length })}
+        </p>
+      </div>
+    </>
+  );
 
   return (
     <>
@@ -512,32 +476,24 @@ function DetailView() {
           code */}
       <div className="clan-top">
         <div className="clan-top__main">
-      <div className="clan-head">
-      {clan.is_owner ? (
-        <button
-          type="button"
-          className="clan-emblem-edit"
-          onClick={startEdit}
-          aria-label={t("clans.editLook")}
-          title={t("clans.editLook")}
-        >
-          <ClanEmblem emblem={clan.emblem} color={clan.color} ink={clan.ink} size="lg" />
-          <span className="clan-emblem-edit__pen" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M4 20h4L19 9l-4-4L4 16z" />
-            </svg>
-          </span>
-        </button>
-      ) : (
-        <ClanEmblem emblem={clan.emblem} color={clan.color} ink={clan.ink} size="lg" />
-      )}
-      <div className="access-modal__header clan-head__text">
-        <h2>{clan.name}</h2>
-        <p className="access-modal__subtitle">
-          {t("clans.members", { count: clan.members.length })}
-        </p>
-      </div>
-      </div>
+          {/* (its owner: all of it opens the editor, as the player's name
+              on top of "Mi usuario") */}
+          {clan.is_owner ? (
+            <button
+              type="button"
+              className="clan-head clan-head--edit"
+              onClick={() => {
+                setError(null);
+                setEditing(true);
+              }}
+              aria-label={`${t("clans.edit")}: ${clan.name}`}
+              title={t("clans.edit")}
+            >
+              {head}
+            </button>
+          ) : (
+            <div className="clan-head">{head}</div>
+          )}
 
           {/* A room for the clan: everyone on their device, the clan as the
               group (anyone can join it, from the clan or not) */}
@@ -716,6 +672,87 @@ function DetailView() {
         </div>
       )}
     </>
+  );
+}
+
+/** Owner: the clan's name, emblem and colours, in the same screen as a
+ *  player's (EditorForm) */
+function ClanEditor({ clan, onClose }: { clan: Clan; onClose: () => void }) {
+  const { t } = useTranslation();
+  const { upsert, embedded } = useClanStore();
+  const [name, setName] = useState(clan.name);
+  const [emblem, setEmblem] = useState(clan.emblem);
+  const [color, setColor] = useState<ClanColor>(clan.color);
+  const [ink, setInk] = useState<InkColor>((clan.ink ?? "ink") as InkColor);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<ClanErrorKey | null>(null);
+  const renamed = name !== clan.name;
+  // Only its symbols (LOS-PEPES → LOSPEPES): the name is already the clan's
+  const sameKey = isValidPlayerName(name) && playerNameKey(name) === playerNameKey(clan.name);
+  const { status, checking } = useNameStatus(name, renamed && !sameKey);
+  const nameMsg = useNameMessage(name, sameKey ? "free" : status, checking, true);
+  const isPlayers = !sameKey && status === "mine";
+  const usable = nameMsg.usable && !isPlayers;
+  const sameLook =
+    emblem === clan.emblem && color === clan.color && ink === (clan.ink ?? "ink");
+
+  // Inside "Mi usuario": its "back" comes back to the clan
+  useEffect(() => {
+    if (!embedded) return;
+    useUserSubview.getState().setBack(onClose);
+    return () => useUserSubview.getState().setBack(null);
+    // (once: onClose only closes this)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [embedded]);
+
+  const save = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      upsert(
+        renamed
+          ? await editClan(clan.id, name, emblem, color, ink)
+          : await updateClan(clan.id, emblem, color, ink),
+      );
+      onClose();
+    } catch (e) {
+      setError(errorKey(e));
+      setBusy(false);
+    }
+  };
+
+  return (
+    <EditorForm
+      id="clan-editor"
+      inSection={embedded}
+      canSave={!busy && (renamed ? usable : !sameLook)}
+      onSave={() => void save()}
+      onCancel={onClose}
+      error={error && <ClanError_ error={error} />}
+    >
+      <NameField
+        id="clan-new-name"
+        label={t("clans.nameLabel")}
+        value={name}
+        onChange={(v) => {
+          setName(v);
+          setError(null);
+        }}
+        message={
+          !renamed ? t("auth.changeNameHint") : isPlayers ? t("clans.notYourName") : nameMsg.message
+        }
+        tone={!renamed ? "muted" : isPlayers ? "bad" : nameMsg.tone}
+      />
+      <IconCustomizer
+        preview={<ClanEmblem emblem={emblem} color={color} ink={ink} size="lg" />}
+        emblem={emblem}
+        color={color}
+        ink={ink}
+        onEmblem={setEmblem}
+        onColor={setColor}
+        onInk={setInk}
+      />
+    </EditorForm>
   );
 }
 
