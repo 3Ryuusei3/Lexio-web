@@ -30,20 +30,24 @@ const ICONS: Record<HomeTab, React.ReactNode> = {
 };
 
 /**
- * Phones: the app's bottom menu (JUGAR · SALAS · RANKING · YO), only on the
- * home's own screens; inside a mode its place is the start button's.
+ * Phones: the app's bottom menu (JUGAR · SALAS · RANKING · YO), always there
+ * while choosing (the home, a mode's menu, YO and its history); it goes when
+ * a game starts. The screen's own button (EMPEZAR…) sits on top of it.
  */
 export default function HomeNav({
   active,
+  soft = false,
   onSelect,
 }: {
   active: HomeTab;
+  /** The active tab without its yellow: the screen has a main button */
+  soft?: boolean;
   onSelect: (tab: HomeTab) => void;
 }) {
   const { t } = useTranslation();
   const unread = useUnreadCount();
   return (
-    <nav className="home-nav" aria-label={t("home.nav.label")}>
+    <nav className={`home-nav ${soft ? "home-nav--soft" : ""}`} aria-label={t("home.nav.label")}>
       {HOME_TABS.map((tab) => (
         <button
           key={tab}

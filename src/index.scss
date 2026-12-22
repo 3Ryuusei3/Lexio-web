@@ -3554,22 +3554,6 @@ html.mobile .offline-badge {
 .mobile .saved-panel__figures .saved-panel__ago {
   font-size: 1.125rem;
 }
-// Phones, a saved game: its two buttons one over the other in the bottom
-// bar (each the whole width), and room for both at the page's end
-.mobile .screen-actions--stack {
-  flex-direction: column;
-  align-items: stretch;
-
-  .btn {
-    flex: 0 0 auto;
-    width: 100%;
-  }
-}
-.mobile main:has(.screen-actions--stack) {
-  padding-bottom: calc(9.5rem + env(safe-area-inset-bottom, 0px));
-}
-
-
 // "Mi usuario": in the home's box, like a mode's menu. Desktop: sections
 // in a column on the left, the section on the right; phones: tabs on top
 .mode-head__badge--user {

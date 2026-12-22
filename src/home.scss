@@ -453,6 +453,13 @@ html:not(.mobile)
     border-color: var(--clr-ink);
     box-shadow: 0 0.1875rem 0 0 var(--clr-ink);
   }
+  // (inside a mode the yellow is its start button's)
+  &--soft &__tab.is-active,
+  &--soft &__tab.is-active:hover {
+    color: var(--clr-accent-primary) !important;
+    background-color: #4b1a92;
+    box-shadow: none;
+  }
   &__icon {
     position: relative;
     display: block;
@@ -476,6 +483,15 @@ html:not(.mobile)
 }
 .mobile main:has(.home-nav) {
   padding-bottom: calc(5.5rem + var(--nav-safe));
+}
+// With the screen's own button: it goes on top of the menu (a class, not
+// :has: without it, old browsers would leave the button under the menu)
+.mobile .screen-actions.screen-actions--over-nav {
+  bottom: calc(4.625rem + var(--nav-safe));
+  padding-bottom: 0.875rem;
+}
+.mobile main:has(.home-nav):has(.screen-actions) {
+  padding-bottom: calc(9.625rem + var(--nav-safe));
 }
 .mobile main:has(> .logo-container.is-intro) .home-nav {
   animation: home-fade-in 0.45s ease-out 1.75s both;
@@ -584,11 +600,42 @@ html:not(.mobile)
 .mode-panels[hidden] {
   display: none;
 }
-// (tall phones: roomier rows)
-@media (min-height: 760px) {
+// The page never scrolls: its rows take what the screen leaves, up to a
+// comfortable height (41.5rem: all the rest, with ten rows without padding)
+.mobile .ranking-home .ranking .ranking__row:not(.ranking__row--head) {
+  padding-block: 0.125rem;
+}
+@supports (height: 100dvh) {
   .mobile .ranking-home .ranking .ranking__row:not(.ranking__row--head) {
-    padding-block: 0.5rem;
+    padding-block: clamp(0.125rem, calc((100dvh - 41.5rem - var(--nav-safe)) / 20), 0.5rem);
   }
+}
+// (CLÁSICO's, in its menu: the mode's name and its tabs over it)
+@supports (height: 100dvh) {
+  .mobile .ranking-home--in-mode .ranking .ranking__row:not(.ranking__row--head) {
+    padding-block: clamp(0rem, calc((100dvh - 43.25rem - var(--nav-safe)) / 20), 0.5rem);
+  }
+}
+.ranking-home--in-mode .mobile-ranking {
+  padding-block: 0.625rem;
+
+  .top-scores__sub {
+    font-size: 0.6875rem;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+}
+.mobile .game__container--home .secondary-actions:empty {
+  display: none;
+}
+// (a small iPhone in Safari, with its bars on)
+@media (max-height: 600px) {
+  .mobile .ranking-home .ranking .ranking__row:not(.ranking__row--head) {
+    padding-block: 0;
+  }
+}
+.ranking-home .top-scores--tabs {
+  gap: 0.5rem;
 }
 .ranking-home__symbol {
   display: grid;

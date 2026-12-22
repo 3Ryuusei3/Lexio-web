@@ -739,8 +739,8 @@ export default function GameStart() {
     </button>
   ) : savedHere ? (
     // A game of this mode saved: drop it (asked how first) or go on with it,
-    // each the whole width, CONTINUAR at the bottom (where the main button
-    // always is), the colour of a new game's button
+    // half the row, CONTINUAR on the right, the colour of a new game's
+    // button
     <>
       <button className="btn btn--lose" onClick={() => setSavedEndOpen(true)}>
         {t("savedGame.end")}
@@ -808,7 +808,10 @@ export default function GameStart() {
   const navTab: HomeTab = userOpen ? "user" : homeTab;
   const selectTab = (tab: HomeTab) => {
     if (tab === "user") {
-      if (userOpen) setUserKey((k) => k + 1);
+      if (userOpen) {
+        setUserKey((k) => k + 1);
+        useUserSubview.getState().setHistory(false);
+      }
       useGameStore.getState().setUserOpen(true);
     } else {
       setHomeTab(tab);
@@ -1101,7 +1104,7 @@ export default function GameStart() {
                     />
                   )}
                 {classicRanking && (
-                  <div className="ranking-home">
+                  <div className="ranking-home ranking-home--in-mode">
                     <div className="score__container--box dark w100 mobile-ranking">
                       <RankingDifficulties
                         active={classicRankDifficulty ?? gameDifficulty}
@@ -1252,7 +1255,8 @@ export default function GameStart() {
               <div className="h-section gap-xs f-jc-c secondary-actions">
                 {/* (not on CLÁSICO's tab, INFINITO's; nor with a game saved:
                     fewer things around it) */}
-                {!classicTab && !classicRanking && !savedHere && howToButton}
+                {/* (FIESTA's second step: it was on the first) */}
+                {!classicTab && !classicRanking && !savedHere && !(fiestaTwoSteps && fiestaStep === 2) && howToButton}
                 {classicButton}
               </div>
             )}
@@ -1347,12 +1351,15 @@ export default function GameStart() {
         )}
       </div>
       {/* Mobile: outside the panel, stuck to the bottom of the screen */}
-      {isMobileUa && !onModes && (
-        <div className={`screen-actions ${savedHere ? "screen-actions--stack" : ""}`}>{startButton}</div>
+      {/* (not on CLÁSICO's ranking: nothing to start there, and it fits) */}
+      {isMobileUa && !onModes && !classicRanking && (
+        <div className={`screen-actions ${welcome ? "" : "screen-actions--over-nav"}`}>{startButton}</div>
       )}
-      {/* Phones: the app's menu, on the home's own screens */}
-      {isMobileUa && !welcome && onModes && !historyOpen && !editingProfile && (
-        <HomeNav active={navTab} onSelect={selectTab} />
+      {/* Phones: the app's menu, until a game starts (under the screen's own
+          button, when it has one). Not while editing the profile: a tap on
+          it would lose what's not saved */}
+      {isMobileUa && !welcome && !editingProfile && (
+        <HomeNav active={navTab} soft={!onModes} onSelect={selectTab} />
       )}
       <SavedPickModal
         open={savedPickOpen}
