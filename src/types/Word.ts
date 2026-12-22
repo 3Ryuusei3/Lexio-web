@@ -10,6 +10,8 @@ interface Word {
   /** Golden words and golden hints' words: the points they give on top of
    *  theirs once found (a +N mark on its tiles' corner) */
   bonus?: number;
+  /** …said another way on that mark (SPRINT's golden letter: ×2) */
+  bonusTag?: string;
   /** Golden hints (a golden word found gave them): the places of its gold
    *  letters (its word gives `bonus`) */
   goldHintAt?: number[];

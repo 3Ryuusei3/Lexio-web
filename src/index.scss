@@ -12766,7 +12766,8 @@ html:not(.mobile) .babel-screen .arcade-era-strip {
 // Desktop: the ranking as tall as the panels beside it, never taller (10
 // rows pushed the whole screen into a scroll, and its height jumped between
 // TOP TOTAL and TOP SEMANAL): what doesn't fit scrolls inside it
-html:not(.mobile) .arcade-lost__ranking {
+html:not(.mobile) .arcade-lost__ranking,
+html:not(.mobile) .sprint-end__ranking {
   contain: size;
 
   > .v-section {
@@ -12782,6 +12783,25 @@ html:not(.mobile) .arcade-lost__ranking {
     scrollbar-width: thin;
     // (room for the rows' borders and the own row's outline)
     padding: 0.1875rem;
+  }
+}
+// (few rows: they share the room there is, as tall as the levels beside;
+// ten still fit)
+html:not(.mobile) .arcade-lost__ranking,
+html:not(.mobile) .sprint-end__ranking {
+  .ranking__grid {
+    flex: 1 1 0;
+    min-height: 0;
+    grid-template-rows: auto;
+    grid-auto-rows: minmax(1.625rem, 2.75rem);
+    align-content: start;
+    row-gap: 0.1875rem;
+    font-size: 1.125rem;
+  }
+  // (in px they took the last row's room on small screens)
+  img[alt^="arrow"] {
+    width: 2rem;
+    height: 2rem;
   }
 }
 // Rooms, the phones: the host starts the next level (in the action's place)

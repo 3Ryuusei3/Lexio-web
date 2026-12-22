@@ -3,10 +3,12 @@ import {
   BREATHER_MS,
   IDLE_HINT_MS,
   SPRINT_MS,
+  GOLDEN_TIMES,
   boardWords,
   endLane,
   giftOf,
-  goldenOf,
+  goldenLetterOf,
+  idleHintMs,
   laneScore,
   newLane,
   submitWord,
@@ -21,7 +23,7 @@ import {
 const words = ["aaab", "aabb", "abbb", "bbba", "bbaa", "baaa", "aaaab", "aaabb", "aabbb", "abbbb", "babab", "ababa"];
 const board: SprintBoard = { word: "aaabbb", words };
 const ctx: LaneCtx = { board, nextReadyAt: 0, letterPoints: { a: 1, b: 3 }, players: 1 };
-const plain = words.filter((w) => !goldenOf(board, 1).includes(w));
+const plain = words;
 
 const play = (lane: Lane, list: string[], at = 1000, c = ctx) =>
   list.reduce((l, w, i) => submitWord(l, c, w, at + i * 100).lane, lane);
@@ -91,30 +93,42 @@ describe("SPRINT lane", () => {
     expect(submitWord(lane, ctx, plain[1], SPRINT_MS).result).toBe("closed");
   });
 
-  it("a golden word gives points and two golden hints, never seconds", () => {
-    const gold = goldenOf(board, 1);
-    expect(gold).toHaveLength(2);
-    expect(goldenOf(board, 8)).toHaveLength(3);
-    const { lane } = submitWord(newLane(0), ctx, gold[0], 1000);
-    const letters = [...gold[0]].reduce((n, l) => n + ctx.letterPoints[l], 0);
-    expect(lane.found[0].points).toBeGreaterThan(letters);
-    expect(lane.goldHints).toHaveLength(2);
+  it("doubles the words with the golden letter, and gives nothing else", () => {
+    const real: SprintBoard = {
+      word: "camino",
+      words: ["mano", "cima", "mona", "mico", "manco", "camino", "amino", "moni", "nima", "omina"],
+    };
+    const points = Object.fromEntries([..."camino"].map((l) => [l, 1]));
+    // (in 4 of its 10 words; the rest are in more than half)
+    expect(goldenLetterOf(real)).toBe("c");
+    expect(goldenLetterOf({ ...real, words: [...real.words].reverse() })).toBe("c");
+    const c: LaneCtx = { ...ctx, board: real, letterPoints: points };
+    const lane = play(newLane(0), ["mano", "mico", "camino"], 1000, c);
+    expect(lane.found.map((f) => f.points)).toEqual([4, 4 * GOLDEN_TIMES, 6 * GOLDEN_TIMES]);
+    expect(lane.hints).toHaveLength(0);
     expect(timeLeft(lane, 1000)).toBe(SPRINT_MS - 1000);
-    const hinted = lane.goldHints[0].word;
-    const after = submitWord(lane, ctx, hinted, 1500).lane;
-    expect(after.found[1].points).toBeGreaterThan([...hinted].reduce((n, l) => n + ctx.letterPoints[l], 0));
   });
 
   it("gives a new hint letter after a while without a word", () => {
     const lane = newLane(0);
-    expect(tickLane(lane, ctx, IDLE_HINT_MS - 1)).toBe(lane);
-    const helped = tickLane(lane, ctx, IDLE_HINT_MS);
+    const wait = idleHintMs(1);
+    expect(tickLane(lane, ctx, wait - 1)).toBe(lane);
+    const helped = tickLane(lane, ctx, wait);
     expect(helped.hints).toHaveLength(1);
     const [h] = helped.hints;
-    expect(giftOf(board).some((g) => g.word === h.word && g.index === h.index)).toBe(false);
+    expect(giftOf(board, 1).some((g) => g.word === h.word && g.index === h.index)).toBe(false);
     // The same for everyone, and again only after another while
-    expect(tickLane(newLane(0), ctx, IDLE_HINT_MS).hints).toEqual(helped.hints);
-    expect(tickLane(helped, ctx, IDLE_HINT_MS + 100)).toBe(helped);
+    expect(tickLane(newLane(0), ctx, wait).hints).toEqual(helped.hints);
+    expect(tickLane(helped, ctx, wait + 100)).toBe(helped);
+  });
+
+  it("gives twice the hints on the first levels, the usual ones from level 8", () => {
+    const levels = [1, 2, 3, 4, 5, 6, 7, 8, 12];
+    expect(levels.map(idleHintMs)).toEqual([3000, 3000, 3000, 3333, 3750, 4286, 5000, IDLE_HINT_MS, IDLE_HINT_MS]);
+    // (12 words: 5 letters as in every mode; never two on a word)
+    const gifts = levels.map((l) => giftOf(board, l));
+    expect(gifts.map((g) => g.length)).toEqual([10, 10, 10, 9, 8, 7, 6, 5, 5]);
+    for (const g of gifts) expect(new Set(g.map((x) => x.word)).size).toBe(g.length);
   });
 
   it("ends with the clock: the last board's words count without bonus", () => {
