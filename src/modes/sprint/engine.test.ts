@@ -1,0 +1,141 @@
+import { describe, expect, it } from "vitest";
+import {
+  BREATHER_MS,
+  IDLE_HINT_MS,
+  SPRINT_MS,
+  boardWords,
+  endLane,
+  giftOf,
+  goldenOf,
+  laneScore,
+  newLane,
+  submitWord,
+  tickLane,
+  timeLeft,
+  wordsNeeded,
+  type Lane,
+  type LaneCtx,
+  type SprintBoard,
+} from "./engine";
+
+const words = ["aaab", "aabb", "abbb", "bbba", "bbaa", "baaa", "aaaab", "aaabb", "aabbb", "abbbb", "babab", "ababa"];
+const board: SprintBoard = { word: "aaabbb", words };
+const ctx: LaneCtx = { board, nextReadyAt: 0, letterPoints: { a: 1, b: 3 }, players: 1 };
+const plain = words.filter((w) => !goldenOf(board, 1).includes(w));
+
+const play = (lane: Lane, list: string[], at = 1000, c = ctx) =>
+  list.reduce((l, w, i) => submitWord(l, c, w, at + i * 100).lane, lane);
+
+describe("SPRINT levels", () => {
+  it("asks for 5 words, then 6, 7 and 8 at most; more with more players", () => {
+    expect([1, 2, 3, 4, 5, 6, 7, 8, 20].map((l) => wordsNeeded(l))).toEqual([5, 5, 5, 6, 6, 7, 7, 8, 8]);
+    expect([1, 2, 3, 5, 12].map((p) => wordsNeeded(1, p))).toEqual([5, 6, 7, 9, 9]);
+  });
+
+  it("gives boards with room for what they ask", () => {
+    for (let level = 1; level <= 12; level++)
+      for (let players = 1; players <= 8; players++) {
+        const need = wordsNeeded(level, players);
+        const [min, max] = boardWords(need);
+        expect(min).toBeGreaterThanOrEqual(need + 7);
+        expect(max).toBeLessThanOrEqual(24);
+        expect(min).toBeLessThan(max);
+      }
+    expect(boardWords(5)[0]).toBe(12);
+    expect(boardWords(8)[0]).toBe(20);
+  });
+});
+
+describe("SPRINT lane", () => {
+  it("passes the level by itself at the fifth word, with its bonus and the clock stopped", () => {
+    const four = play(newLane(0), plain.slice(0, 4));
+    expect(four.phase).toBe("play");
+    const pts = laneScore(four);
+    const { lane } = submitWord(four, ctx, plain[4], 5000);
+    expect(lane.phase).toBe("breather");
+    const last = lane.found[4].points;
+    expect(lane.results).toEqual([
+      { level: 1, words: 5, points: pts + last, bonus: Math.round((pts + last) * 0.1) },
+    ]);
+    expect(laneScore(lane)).toBe(pts + last + lane.results[0].bonus);
+    expect(timeLeft(lane, 7000)).toBe(SPRINT_MS - 5000);
+    // Nothing counts in the breather
+    expect(submitWord(lane, ctx, plain[5], 5500).result).toBe("closed");
+  });
+
+  it("starts the next level when the breather is over, not before", () => {
+    const passed = play(newLane(0), plain.slice(0, 5));
+    expect(tickLane(passed, ctx, passed.since + BREATHER_MS - 1)).toBe(passed);
+    const next = tickLane(passed, ctx, passed.since + BREATHER_MS);
+    expect(next).toMatchObject({ level: 2, phase: "play", found: [], hints: [] });
+    expect(laneScore(next)).toBe(laneScore(passed));
+    // (its board isn't ready: it waits, the clock stopped)
+    expect(tickLane(passed, { ...ctx, nextReadyAt: undefined }, passed.since + 60_000)).toBe(passed);
+    const late = tickLane(passed, { ...ctx, nextReadyAt: 60_000 }, 60_010);
+    expect(timeLeft(late, 60_010)).toBe(passed.leftMs - 10);
+  });
+
+  it("catches up after a while in the background", () => {
+    const passed = play(newLane(0), plain.slice(0, 5));
+    const back = tickLane(passed, ctx, passed.since + BREATHER_MS + 20_000);
+    expect(timeLeft(back, passed.since + BREATHER_MS + 20_000)).toBe(passed.leftMs - 20_000);
+    const gone = tickLane(passed, ctx, passed.since + SPRINT_MS * 3);
+    expect(tickLane(gone, ctx, passed.since + SPRINT_MS * 3).phase).toBe("over");
+  });
+
+  it("says what's wrong with a word", () => {
+    const lane = play(newLane(0), [plain[0]]);
+    expect(submitWord(lane, ctx, plain[0], 2000).result).toBe("repeated");
+    expect(submitWord(lane, ctx, "zzzz", 2000).result).toBe("wrong");
+    expect(submitWord(lane, ctx, ` ${plain[1].toUpperCase()} `, 2000).result).toBe("ok");
+    expect(submitWord(lane, ctx, plain[1], SPRINT_MS).result).toBe("closed");
+  });
+
+  it("a golden word gives points and two golden hints, never seconds", () => {
+    const gold = goldenOf(board, 1);
+    expect(gold).toHaveLength(2);
+    expect(goldenOf(board, 8)).toHaveLength(3);
+    const { lane } = submitWord(newLane(0), ctx, gold[0], 1000);
+    const letters = [...gold[0]].reduce((n, l) => n + ctx.letterPoints[l], 0);
+    expect(lane.found[0].points).toBeGreaterThan(letters);
+    expect(lane.goldHints).toHaveLength(2);
+    expect(timeLeft(lane, 1000)).toBe(SPRINT_MS - 1000);
+    const hinted = lane.goldHints[0].word;
+    const after = submitWord(lane, ctx, hinted, 1500).lane;
+    expect(after.found[1].points).toBeGreaterThan([...hinted].reduce((n, l) => n + ctx.letterPoints[l], 0));
+  });
+
+  it("gives a new hint letter after a while without a word", () => {
+    const lane = newLane(0);
+    expect(tickLane(lane, ctx, IDLE_HINT_MS - 1)).toBe(lane);
+    const helped = tickLane(lane, ctx, IDLE_HINT_MS);
+    expect(helped.hints).toHaveLength(1);
+    const [h] = helped.hints;
+    expect(giftOf(board).some((g) => g.word === h.word && g.index === h.index)).toBe(false);
+    // The same for everyone, and again only after another while
+    expect(tickLane(newLane(0), ctx, IDLE_HINT_MS).hints).toEqual(helped.hints);
+    expect(tickLane(helped, ctx, IDLE_HINT_MS + 100)).toBe(helped);
+  });
+
+  it("ends with the clock: the last board's words count without bonus", () => {
+    const lane = play(newLane(0), plain.slice(0, 3));
+    const pts = laneScore(lane);
+    const over = tickLane(lane, ctx, SPRINT_MS);
+    expect(over.phase).toBe("over");
+    expect(laneScore(over)).toBe(pts);
+    expect(timeLeft(over, SPRINT_MS)).toBe(0);
+    // Given up in the breather: nothing counted twice
+    const passed = play(newLane(0), plain.slice(0, 5));
+    expect(laneScore(endLane(passed, 9000))).toBe(laneScore(passed));
+  });
+
+  it("COOPERATIVO: asks for more and keeps what each one gave", () => {
+    const two = { ...ctx, players: 2 };
+    let lane = newLane(0);
+    plain.slice(0, 5).forEach((w, i) => (lane = submitWord(lane, two, w, 1000 + i, i % 2).lane));
+    expect(lane.phase).toBe("play");
+    lane = submitWord(lane, two, plain[5], 2000, 1).lane;
+    expect(lane.phase).toBe("breather");
+    expect(lane.byPlayer[0] + lane.byPlayer[1]).toBe(lane.results[0].points);
+  });
+});

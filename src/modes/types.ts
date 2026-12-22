@@ -13,7 +13,8 @@ export type GameModeId =
   | "daily"
   | "babel"
   | "relampago"
-  | "fiesta";
+  | "fiesta"
+  | "sprint";
 
 export type MechanicKey = keyof Mechanics;
 

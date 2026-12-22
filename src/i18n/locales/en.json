@@ -111,7 +111,8 @@
       "infinite": "HOW TO PLAY CLASSIC",
       "babel": "HOW TO PLAY BABEL",
       "daily": "HOW TO PLAY THE DAILY CHALLENGE",
-      "fiesta": "HOW TO PLAY FIESTA"
+      "fiesta": "HOW TO PLAY FIESTA",
+      "sprint": "HOW TO PLAY SPRINT"
     },
     "roomCode": "ROOM CODE",
     "invalidCode": "THE CODE IS 6 LETTERS OR NUMBERS",
@@ -208,7 +209,8 @@
       "babel": "BABEL FLOOR {{floor}} STARTS IN...",
       "babelElite": "BABEL ELITE FLOOR {{floor}} STARTS IN...",
       "babelBoss": "THE BABEL BOSS STARTS IN...",
-      "babelGolden": "BABEL'S GOLDEN FLOOR STARTS IN..."
+      "babelGolden": "BABEL'S GOLDEN FLOOR STARTS IN...",
+      "sprint": "SPRINT STARTS IN..."
     },
     "pause": "SAVE AND EXIT",
     "pauseHint": "CARRY ON FROM ANY DEVICE",
@@ -2251,9 +2253,11 @@
       "infinite": "AS FAR AS YOU GET",
       "daily": "A NEW ONE EVERY DAY",
       "babel": "10 FLOORS AND A BOSS",
-      "fiesta": "PARTY MINIGAMES"
+      "fiesta": "PARTY MINIGAMES",
+      "sprint": "ALL IN 2 AND A HALF MINUTES"
     },
-    "fiesta": "FIESTA"
+    "fiesta": "FIESTA",
+    "sprint": "SPRINT"
   },
   "home": {
     "whatToPlay": "WHAT ARE WE PLAYING?",
@@ -2262,7 +2266,8 @@
       "infinite": "LEVEL AFTER LEVEL, UNTIL THE CLOCK BEATS YOU",
       "babel": "CLIMB 10 FLOORS WITH CARDS AND BEAT THE BOSS",
       "daily": "ONE WORD A DAY, THE SAME FOR EVERYONE",
-      "fiesta": "CRAZY PARTY MINIGAMES WITH A TV"
+      "fiesta": "CRAZY PARTY MINIGAMES WITH A TV",
+      "sprint": "5 WORDS AND UP A LEVEL. ALL IN 2 AND A HALF MINUTES"
     },
     "tags": {
       "solo": "SOLO",
@@ -2276,12 +2281,14 @@
       "infinite": "REACH EACH LEVEL'S GOAL TO KEEP GOING. THE HIGHER YOU CLIMB, THE LESS TIME AND THE MORE CHALLENGES.",
       "babel": "CLIMB 10 FLOORS. AFTER EACH ONE YOU PICK A CARD THAT CHANGES THE GAME, AND THE BOSS WAITS AT THE TOP.",
       "daily": "ONE ROUND WITH THE WORD OF THE DAY, THE SAME FOR EVERYONE. COMPARE YOUR SCORE WITH EVERYONE ELSE'S.",
-      "fiesta": "GROUP MINIGAMES: THE TV SHOWS THE GAME AND EVERYONE PLAYS ON THEIR PHONE, AS A TEAM OR ON THEIR OWN."
+      "fiesta": "GROUP MINIGAMES: THE TV SHOWS THE GAME AND EVERYONE PLAYS ON THEIR PHONE, AS A TEAM OR ON THEIR OWN.",
+      "sprint": "YOU HAVE 2 AND A HALF MINUTES FOR EVERYTHING. FIND THE WORDS THE LEVEL ASKS FOR AND JUMP TO THE NEXT. HOW MANY CAN YOU PASS?"
     },
     "explainRoom": {
       "arcade": "YOU ALL SEARCH THE SAME BOARD AND SCORE FOR THE GROUP. MISS THE GOAL AND THE GAME IS OVER.",
       "infinite": "YOU ALL SEARCH THE SAME BOARD AND SCORE FOR THE GROUP. MISS THE GOAL AND THE GAME IS OVER.",
-      "babel": "YOU CLIMB THE TOWER TOGETHER: CARDS ARE VOTED, COINS ARE SHARED AND THE CAPTAIN USES THE POWERS."
+      "babel": "YOU CLIMB THE TOWER TOGETHER: CARDS ARE VOTED, COINS ARE SHARED AND THE CAPTAIN USES THE POWERS.",
+      "sprint": "ALL ON THE SAME BOARD, OR EACH AT THEIR OWN PACE TO SEE WHO SCORES MORE."
     },
     "play": "PLAY",
     "resume": "RESUME",
@@ -2291,7 +2298,8 @@
       "arcade": "ERA AFTER ERA",
       "babel": "10 FLOORS AND A BOSS",
       "daily": "TODAY'S WORD",
-      "fiesta": "PARTY MINIGAMES"
+      "fiesta": "PARTY MINIGAMES",
+      "sprint": "2 AND A HALF MINUTES"
     },
     "nav": {
       "label": "MAIN MENU",
@@ -2303,6 +2311,8 @@
     "rooms": {
       "title": "PLAY TOGETHER",
       "haveCode": "GOT A ROOM CODE?",
+      "joinTitle": "JOIN A ROOM",
+      "typeCode": "TYPE THE CODE YOU WERE GIVEN",
       "join": "JOIN THE ROOM",
       "create": "OR MAKE A ROOM",
       "invite": "{{name}} INVITES YOU",
@@ -3673,6 +3683,28 @@
         "first": "FIRST ONE!",
         "faster": "FASTER!"
       }
+    },
+    "sprint": {
+      "s1": {
+        "h": "MAKE ANAGRAMS",
+        "p": "WITH THE LETTERS ON THE BOARD, TYPE WORDS AS FAST AS YOU CAN. ANY WORD ON THE LIST COUNTS."
+      },
+      "s2": {
+        "h": "5 WORDS AND JUMP",
+        "p": "FIND THE WORDS THE LEVEL ASKS FOR AND THE NEXT ONE COMES BY ITSELF, WITH NEW LETTERS. THE CLOCK STOPS BETWEEN LEVELS."
+      },
+      "s3": {
+        "h": "EVERY LEVEL IS WORTH MORE",
+        "p": "YOU HAVE 2 AND A HALF MINUTES IN TOTAL. THE HIGHER YOU GO, THE MORE WORDS IT ASKS FOR AND THE BIGGER THE BONUS."
+      },
+      "s4": {
+        "h": "ALONE OR TOGETHER",
+        "p": "IN A ROOM, ALL ON THE SAME BOARD OR ALL AGAINST ALL, EACH AT THEIR OWN PACE ON THE SAME BOARDS."
+      },
+      "s5": {
+        "h": "GET ON THE PODIUM",
+        "p": "GOLDEN WORDS GIVE EXTRA POINTS AND HINTS. THERE'S A RANKING BY POINTS FOR EACH DIFFICULTY."
+      }
     }
   },
   "mechanicInfo": {
@@ -4090,7 +4122,8 @@
         "infinite": "Classic",
         "daily": "Daily challenge",
         "arcade": "Infinite",
-        "babel": "Babel"
+        "babel": "Babel",
+        "sprint": "Sprint"
       }
     },
     "babel": {
@@ -4220,5 +4253,48 @@
         "?": "Unknown"
       }
     }
+  },
+  "sprint": {
+    "points": "POINTS",
+    "groupPoints": "GROUP POINTS",
+    "level": "LEVEL {{n}}",
+    "place": "#{{n}}",
+    "needWords": "{{n}} WORDS",
+    "levelDone": "LEVEL {{n}} CLEARED!",
+    "levelBonus": "+{{pct}}% BONUS: +{{points}}",
+    "preparing": "GETTING THE BOARDS READY…",
+    "live": "LIVE",
+    "finished": "FINISHED",
+    "youFinished": "YOU'RE DONE!",
+    "eachOwnPace": "THE SAME BOARDS, EACH AT THEIR OWN PACE",
+    "nextOne": "THE GAME HAS ALREADY STARTED: YOU PLAY THE NEXT ONE",
+    "stillPlaying_one": "{{count}} STILL PLAYING",
+    "stillPlaying_other": "{{count}} STILL PLAYING",
+    "podium": "PODIUM",
+    "newRecord": "NEW RECORD!",
+    "record": "YOUR RECORD",
+    "recordBefore": "PREVIOUS RECORD",
+    "words": "WORDS",
+    "whoGave": "WHAT EACH ONE SCORED",
+    "again": "PLAY AGAIN",
+    "kindLabel": "HOW TO PLAY IT",
+    "kinds": {
+      "versus": "VERSUS",
+      "coop": "CO-OP"
+    },
+    "kindDesc": {
+      "versus": "EACH AT THEIR OWN PACE ON THE SAME BOARDS. MOST POINTS WINS.",
+      "coop": "ALL ON THE SAME BOARD. THE MORE YOU ARE, THE MORE WORDS IT ASKS FOR."
+    },
+    "find": "FIND",
+    "findWords_one": "WORD",
+    "findWords_other": "WORDS",
+    "moreWords_one": "{{count}} MORE WORD!",
+    "moreWords_other": "{{count}} MORE WORDS!",
+    "byLevel": "YOUR POINTS, LEVEL BY LEVEL",
+    "byLevelGroup": "YOUR GROUP'S POINTS, LEVEL BY LEVEL",
+    "colLevel": "LEVEL",
+    "colBonus": "BONUS",
+    "levels": "LEVELS"
   }
 }

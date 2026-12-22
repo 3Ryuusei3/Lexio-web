@@ -20,8 +20,8 @@ import {
 import useUserSubview from "../store/useUserSubview";
 import useMobileLayout from "../hooks/useMobileLayout";
 import BabelPanel from "./BabelPanel";
+import BoardModal, { WordsBoard } from "./BoardModal";
 import StatBox from "./StatBox";
-import WordListDisplay from "./WordListDisplay";
 import { BossTile } from "./BossIcon";
 import BabelScoreBreakdown from "../components/babel/BabelScoreBreakdown";
 import ArcadeScoreBreakdown from "../components/arcade/ArcadeScoreBreakdown";
@@ -36,8 +36,6 @@ import {
 } from "../modes/babel/economy";
 import { MODE_SYMBOL } from "./ModePicker";
 import SegmentedTabs from "./SegmentedTabs";
-import { loadWordList, type WordListKey } from "../data/wordLists";
-import { computePossibleWords } from "../hooks/useRoomSync";
 import { TAG_ICON } from "./modeTags";
 import ClanEmblem from "./ClanEmblem";
 import { useClanBadge } from "../store/useClanBadges";
@@ -55,6 +53,7 @@ const FILTERS = [
   "all",
   "arcade",
   "babel",
+  "sprint",
   "daily",
   "fiesta",
   "infinite",
@@ -535,10 +534,11 @@ function rowExtra(g: HistoryGame) {
   return null;
 }
 
-/** The points to show: BABEL in a room is played as a team (the group's);
- *  other rooms, the player's own */
+/** The points to show: BABEL in a room is played as a team (the group's),
+ *  and so is SPRINT's COOPERATIVO (it has no places); other rooms, the
+ *  player's own */
 const gamePoints = (g: HistoryGame, seat?: number) => {
-  if (g.mode === "babel") return g.score;
+  if (g.mode === "babel" || (g.mode === "sprint" && g.my_place == null)) return g.score;
   const own = (g as HistoryGameDetail).seats?.find(
     (s) => s.seat === seat,
   )?.score;
@@ -721,7 +721,6 @@ function GameDetailBody({ game }: { game: HistoryGameDetail }) {
   const [peek, setPeek] = useState<OwnedCard | null>(null);
   const isBabel = game.mode === "babel";
   const isArcade = game.mode === "arcade";
-  const isMobile = useMobileLayout();
   const noResult = fiestaWithoutResult({
     ...game,
     preview: { podium: game.seats?.map((s) => ({ n: s.name, s: s.score })) },
@@ -834,7 +833,8 @@ function GameDetailBody({ game }: { game: HistoryGameDetail }) {
         mine: round.f,
         others: [] as string[],
         all: round.f.length,
-        total: round.n,
+        // (SPRINT: of the ones the level asked for)
+        total: round.g ?? round.n,
       };
     const p = round.p ?? {};
     // Watching (no seat): everyone's words count as the others'
@@ -849,10 +849,19 @@ function GameDetailBody({ game }: { game: HistoryGameDetail }) {
     return {
       mine,
       others,
-      all: mine.length + others.length,
-      total: undefined as number | undefined,
+      // (SPRINT, VERSUS: each one had to find them all alone)
+      all: round.es ? mine.length : mine.length + others.length,
+      total: round.g as number | undefined,
     };
   };
+  /** What a round scored: mine, or the group's */
+  const roundPoints = (round: HistoryRound | HistoryRoomRound) => {
+    if ("f" in round) return round.p;
+    return round.ps ? (mySeat != null ? round.ps[String(mySeat)] : undefined) : round.s;
+  };
+  // (SPRINT, VERSUS: the levels others reached and I didn't aren't mine)
+  const reachedRound = (round: HistoryRound | HistoryRoomRound) =>
+    "f" in round || !round.es || mySeat == null || String(mySeat) in round.es;
 
   // A round's board in a window: every word it had, the player's, the
   // others' and the missed ones
@@ -862,7 +871,7 @@ function GameDetailBody({ game }: { game: HistoryGameDetail }) {
   const roundLabel = (i: number) =>
     t(isBabel ? "history.floor" : "history.level", { n: i + 1 });
 
-  const roundOrder = rounds.map((_, i) => i);
+  const roundOrder = rounds.map((_, i) => i).filter((i) => reachedRound(rounds[i]));
   if (!isBabel) roundOrder.reverse();
   const roundsPanel = rounds.length > 0 && (
     <BabelPanel
@@ -881,8 +890,8 @@ function GameDetailBody({ game }: { game: HistoryGameDetail }) {
               <span className="history-rounds__word">
                 {round.w?.toUpperCase()}
               </span>
-              {"p" in round && typeof round.p === "number" && (
-                <b className="history-rounds__points">+{num(round.p)}</b>
+              {roundPoints(round) != null && (
+                <b className="history-rounds__points">+{num(roundPoints(round)!)}</b>
               )}
               <span className="history-rounds__count">
                 {w.total != null
@@ -986,21 +995,11 @@ function GameDetailBody({ game }: { game: HistoryGameDetail }) {
   const boardStep = (dir: -1 | 1) => {
     if (board == null) return null;
     for (let j = board + dir; j >= 0 && j < rounds.length; j += dir)
-      if (rounds[j]?.w) return j;
+      if (rounds[j]?.w && reachedRound(rounds[j])) return j;
     return null;
   };
   const prevBoard = boardStep(-1);
   const nextBoard = boardStep(1);
-  useEffect(() => {
-    if (board == null) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "ArrowLeft" && prevBoard != null) setBoard(prevBoard);
-      else if (e.key === "ArrowRight" && nextBoard != null) setBoard(nextBoard);
-      else if (e.key === "Escape") setBoard(null);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [board, prevBoard, nextBoard]);
   const boardTitle = (i: number) => {
     const f = isBabel ? floors[i] : undefined;
     if (f?.boss) return t("history.bossFloor");
@@ -1008,102 +1007,39 @@ function GameDetailBody({ game }: { game: HistoryGameDetail }) {
     if (f) return t("history.floor", { n: f.floor });
     return roundLabel(i);
   };
-  // ‹ / ›: the round before / after
-  const navButton = (dir: -1 | 1) => {
-    const to = dir < 0 ? prevBoard : nextBoard;
-    return (
-      <button
-        type="button"
-        className="btn btn--xs history-board-modal__nav"
-        disabled={to == null}
-        onClick={() => to != null && setBoard(to)}
-        aria-label={t(dir < 0 ? "history.prev" : "history.next")}
-      >
-        <svg viewBox="0 0 24 24" className="history__chevron" aria-hidden="true">
-          <path d={dir < 0 ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7"} />
-        </svg>
-      </button>
-    );
-  };
-  const boardModal =
-    board != null &&
-    boardRound?.w &&
-    boardWords &&
-    createPortal(
-      <div
-        className="modal open"
-        onClick={() => setBoard(null)}
-        role="presentation"
-      >
-        <div
-          className={`modal__content history-board-modal ${isMobile ? "history-board-modal--screen" : ""}`}
-          onClick={(e) => e.stopPropagation()}
-          role="dialog"
-          aria-modal="true"
-          aria-label={boardTitle(board)}
-        >
-          {!isMobile && (
-            <button
-              type="button"
-              className="modal__close btn btn--lost btn--xs"
-              onClick={() => setBoard(null)}
-              aria-label={t("common.close")}
-            >
-              <img src={closeIcon} alt="" width={16} height={16} />
-            </button>
-          )}
-          <div className="history-board-modal__head">
-            {!isMobile && navButton(-1)}
-            <div className="history-board-modal__title">
-              <h2 className="modal__title">{boardTitle(board)}</h2>
-              {isBabel && floorPoints[board] != null && (
-                <p className="history-board-modal__points">
-                  {t("history.floorPoints", {
-                    points: num(floorPoints[board]),
-                  })}
-                  {/* (the same floor twice: the one a life repeated) */}
-                  {floors[board]?.passed === false &&
-                    board < floors.length - 1 &&
-                    ` · ${t("history.lifeSpent")}`}
-                </p>
-              )}
-              {/* (INFINITO / CLÁSICO: what the level scored) */}
-              {!isBabel &&
-                "p" in boardRound &&
-                typeof boardRound.p === "number" && (
-                  <p className="history-board-modal__points">
-                    {t("history.floorPoints", { points: num(boardRound.p) })}
-                  </p>
-                )}
-            </div>
-            {!isMobile && navButton(1)}
-          </div>
-          <WordsBoard
-            key={board}
-            word={boardRound.w}
-            difficulty={game.difficulty}
-            language={game.language}
-            mine={boardWords.mine}
-            others={boardWords.others}
-          />
-          {/* Phones: the window is a screen, its buttons at the foot, big */}
-          {isMobile && (
-            <div className="history-board-modal__bar">
-              {navButton(-1)}
-              <button
-                type="button"
-                className="btn btn--ghost history-board-modal__close"
-                onClick={() => setBoard(null)}
-              >
-                {t("common.close")}
-              </button>
-              {navButton(1)}
-            </div>
-          )}
-        </div>
-      </div>,
-      document.body,
-    );
+  const boardModal = board != null && boardRound?.w && boardWords && (
+    <BoardModal
+      title={boardTitle(board)}
+      points={
+        isBabel ? (
+          floorPoints[board] != null && (
+            <>
+              {t("history.floorPoints", { points: num(floorPoints[board]) })}
+              {/* (the same floor twice: the one a life repeated) */}
+              {floors[board]?.passed === false &&
+                board < floors.length - 1 &&
+                ` · ${t("history.lifeSpent")}`}
+            </>
+          )
+        ) : // (INFINITO / CLÁSICO / SPRINT: what the level scored)
+        roundPoints(boardRound) != null ? (
+          t("history.floorPoints", { points: num(roundPoints(boardRound)!) })
+        ) : null
+      }
+      onPrev={prevBoard != null ? () => setBoard(prevBoard) : null}
+      onNext={nextBoard != null ? () => setBoard(nextBoard) : null}
+      onClose={() => setBoard(null)}
+    >
+      <WordsBoard
+        key={board}
+        word={boardRound.w}
+        difficulty={game.difficulty}
+        language={game.language}
+        mine={boardWords.mine}
+        others={boardWords.others}
+      />
+    </BoardModal>
+  );
 
   const seatsPanel = seats.length > 0 && (
     <BabelPanel label={t("history.players")} className="history-detail__panel">
@@ -1262,81 +1198,6 @@ function GameDetailBody({ game }: { game: HistoryGameDetail }) {
           )}
         </>
       )}
-    </div>
-  );
-}
-
-/**
- * The daily challenge's board: its word and every word it had (from the
- * dictionary of its difficulty, loaded on demand), the ones found lit up.
- * Older games kept no words: then only the board's list.
- */
-function WordsBoard({
-  word,
-  difficulty,
-  language,
-  mine,
-  others = [],
-}: {
-  word: string;
-  difficulty?: string;
-  language: string;
-  /** The player's words (yellow) */
-  mine: string[] | null;
-  /** Other players' words (blue) */
-  others?: string[];
-}) {
-  const { t } = useTranslation();
-  const [all, setAll] = useState<string[] | null>(null);
-
-  useEffect(() => {
-    let alive = true;
-    const d = ["kids", "easy", "medium", "hard"].includes(difficulty ?? "")
-      ? difficulty
-      : "medium";
-    const key = `${language === "en" ? "en" : "es"}-${d}` as WordListKey;
-    loadWordList(key)
-      .then((list) => alive && setAll(computePossibleWords(word, list)))
-      .catch(() => alive && setAll([]));
-    return () => {
-      alive = false;
-    };
-  }, [word, difficulty, language]);
-
-  const got = new Set((mine ?? []).map((w) => w.toLowerCase()));
-  const theirs = new Set(others.map((w) => w.toLowerCase()));
-  // (words found that the dictionary no longer has still show)
-  const words = all
-    ? [...new Set([...all, ...got, ...theirs])].sort(
-        (a, b) => a.length - b.length || a.localeCompare(b),
-      )
-    : [];
-  if (all === null)
-    return <p className="friends-empty">{t("history.loading")}</p>;
-  // The game's own list of last words: the board's word on top, three
-  // columns; the player's in yellow, the others' in blue, the rest grey
-  // (older games kept none: all as missed)
-  return (
-    <div className="history-board">
-      <WordListDisplay
-        columns={3}
-        title={word.toUpperCase()}
-        info={false}
-        playerName="me"
-        showOthers
-        lastLevelWords={words.map((w) => ({
-          word: w,
-          guessed: got.has(w) || theirs.has(w),
-          guessedByName: got.has(w) ? "me" : "other",
-        }))}
-      />
-      <ul className="history-board__legend">
-        <li className="is-found">{t("history.legendMine")}</li>
-        {theirs.size > 0 && (
-          <li className="is-other">{t("history.legendOthers")}</li>
-        )}
-        <li className="is-missed">{t("history.legendMissed")}</li>
-      </ul>
     </div>
   );
 }

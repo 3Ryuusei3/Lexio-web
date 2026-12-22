@@ -20,7 +20,7 @@ import { MODE_COLORS, useFmt, useLoad } from "./hooks";
 
 export type Open = (view: { kind: "player"; ref: PlayerRef } | { kind: "game"; id: number; from?: PlayerRef }) => void;
 
-const GAME_MODES = ["all", "arcade", "infinite", "babel", "daily", "fiesta"] as const;
+const GAME_MODES = ["all", "arcade", "infinite", "babel", "daily", "fiesta", "sprint"] as const;
 const STATES = ["all", "finished", "abandoned", "playing"] as const;
 
 /** JUGADORES: accounts and guests, searched by name */

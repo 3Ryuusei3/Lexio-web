@@ -6,7 +6,7 @@ import { Bars, Choice, Kpis, MoreData, Panel, Status, Table } from "./ui";
 import { MODE_COLORS, useFmt, useLoad } from "./hooks";
 
 export const PERIODS = [7, 30, 90, 365] as const;
-const MODES = ["arcade", "infinite", "babel", "daily", "fiesta"];
+const MODES = ["arcade", "infinite", "babel", "daily", "fiesta", "sprint"];
 
 interface Combo {
   key: string;

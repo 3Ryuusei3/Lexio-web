@@ -21,6 +21,7 @@ const COLOR: Record<HowtoMode, string> = {
   babel: "#ff9d3d",
   daily: "#1ae940",
   fiesta: "#f85091",
+  sprint: "#1dffee",
 };
 
 export default function HowtoPicker({

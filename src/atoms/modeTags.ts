@@ -7,6 +7,7 @@ export const MODE_TAGS: Partial<Record<GameModeId, ("solo" | "room")[]>> = {
   arcade: ["solo", "room"],
   infinite: ["solo", "room"],
   babel: ["solo", "room"],
+  sprint: ["solo", "room"],
   daily: ["solo"],
   fiesta: ["room"],
 };

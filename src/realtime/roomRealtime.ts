@@ -193,8 +193,8 @@ export const serverIsoToLocalMs = (iso: string, offsetMs: number) =>
 // ---------------------------------------------------------------------------
 // Manager
 // ---------------------------------------------------------------------------
-/** Broadcast events other parts of the app listen to (BABEL, FIESTA and
- *  INFINITO rooms) */
+/** Broadcast events other parts of the app listen to (BABEL, FIESTA,
+ *  INFINITO and SPRINT rooms) */
 export type RoomEvent =
   | "arcade"
   | "arcade_request"
@@ -205,7 +205,10 @@ export type RoomEvent =
   | "babel_action"
   | "fiesta"
   | "fiesta_request"
-  | "fiesta_action";
+  | "fiesta_action"
+  | "sprint"
+  | "sprint_request"
+  | "sprint_action";
 const ROOM_EVENTS: RoomEvent[] = [
   "arcade",
   "arcade_request",
@@ -217,6 +220,9 @@ const ROOM_EVENTS: RoomEvent[] = [
   "fiesta",
   "fiesta_request",
   "fiesta_action",
+  "sprint",
+  "sprint_request",
+  "sprint_action",
 ];
 type RoomEventHandler = (payload: unknown) => void;
 

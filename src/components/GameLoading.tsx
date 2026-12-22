@@ -7,6 +7,7 @@ import { advanceRoomToGame, withRetry } from "../services/multiplayer";
 import { roomRealtime } from "../realtime/roomRealtime";
 import useGameStore from "../store/useGameStore";
 import useBabelStore from "../store/useBabelStore";
+import { prepareSprint } from "../modes/sprint/controller";
 import { MODE_SYMBOL } from "../atoms/ModePicker";
 import { BOSS_FLOOR } from "../modes/babel/floors";
 import KeyboardReserve from "../atoms/KeyboardReserve";
@@ -88,7 +89,7 @@ function Countdown({ keepWord = false }: { keepWord?: boolean }) {
             : elite
               ? t("game.startsIn.babelElite", { floor })
               : t("game.startsIn.babel", { floor })
-        : gameMode === "infinite" || gameMode === "arcade"
+        : gameMode === "infinite" || gameMode === "arcade" || gameMode === "sprint"
           ? t(`game.startsIn.${gameMode}`, { level })
           : t("game.gameStartsIn");
   // Before the 3: the mode's tile (its symbol, in its colour)
@@ -97,7 +98,12 @@ function Countdown({ keepWord = false }: { keepWord?: boolean }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   // En multiplayer, la palabra ya está establecida por GameRoom o GameLobby
   // Solo generar palabra en singleplayer
-  useRandomWords(gameDifficulty, players === "multi" || keepWord);
+  // (SPRINT picks its own boards, see below)
+  useRandomWords(gameDifficulty, players === "multi" || keepWord || gameMode === "sprint");
+  useEffect(() => {
+    if (gameMode === "sprint" && players === "single") void prepareSprint("solo");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // The countdown's sound starts with the 3 (its beeps follow the numbers)
   useEffect(() => {

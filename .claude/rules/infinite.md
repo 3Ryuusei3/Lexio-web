@@ -60,7 +60,7 @@ paths:
 
 ## Registro de modos (`src/modes/`)
 - `types.ts`: `GameModeDefinition` (startTime, `levelConfig(level, ctx)` → objetivo, revelado, probabilidad de cada reto, `BoardSpec`, barajado; `levelsToAdvance`, `secondsAfterRound`, `generatesMechanics`, `singleRound`, `endsOnGoal`, `ranking: rooms | daily | run_scores`, `modifiers`).
-- `infinite.ts`, `daily.ts`, `babel/`, `fiesta/`, `arcade/`; `index.ts`: `getMode`, `resolveMode`, `dbDifficulty`, `useActiveMode`, `useLevelConfig`, `SUPPORTED_MODES`.
+- `infinite.ts`, `daily.ts`, `babel/`, `fiesta/`, `arcade/`, `sprint/` (ver `sprint.md`); `index.ts`: `getMode`, `resolveMode`, `dbDifficulty`, `useActiveMode`, `useLevelConfig`, `SUPPORTED_MODES`.
 - El diario es `gameMode = "daily"` con `gameDifficulty` = dificultad del reto. En BD se guarda como `difficulty = 'daily'`: la traducción está solo en `dbDifficulty`. Arriba a la izquierda muestra RETO DIARIO y la dificultad.
 - Para añadir un modo: archivo en `modes/`, registrarlo en `MODES`, añadirlo a `VALID_GAME_MODES` del store y al `check` de `run_scores.mode` / `create_room_with_host` en una migración nueva.
 

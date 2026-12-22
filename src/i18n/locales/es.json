@@ -111,7 +111,8 @@
       "infinite": "CÓMO JUGAR AL CLÁSICO",
       "babel": "CÓMO JUGAR A BABEL",
       "daily": "CÓMO JUGAR AL RETO DIARIO",
-      "fiesta": "CÓMO JUGAR A FIESTA"
+      "fiesta": "CÓMO JUGAR A FIESTA",
+      "sprint": "CÓMO JUGAR A SPRINT"
     },
     "roomCode": "CÓDIGO DE SALA",
     "invalidCode": "EL CÓDIGO SON 6 LETRAS O NÚMEROS",
@@ -208,7 +209,8 @@
       "babel": "EL PISO {{floor}} DE BABEL EMPIEZA EN...",
       "babelElite": "EL PISO {{floor}} ÉLITE DE BABEL EMPIEZA EN...",
       "babelBoss": "EL JEFE DE BABEL EMPIEZA EN...",
-      "babelGolden": "EL PISO DORADO DE BABEL EMPIEZA EN..."
+      "babelGolden": "EL PISO DORADO DE BABEL EMPIEZA EN...",
+      "sprint": "SPRINT EMPIEZA EN..."
     },
     "pause": "GUARDAR Y SALIR",
     "pauseHint": "SÍGUELA DESDE CUALQUIER DISPOSITIVO",
@@ -2236,9 +2238,11 @@
       "infinite": "HASTA DONDE LLEGUES",
       "daily": "UNO NUEVO CADA DÍA",
       "babel": "10 PISOS Y UN JEFE",
-      "fiesta": "MINIJUEGOS EN GRUPO"
+      "fiesta": "MINIJUEGOS EN GRUPO",
+      "sprint": "TODO EN 2 MINUTOS Y MEDIO"
     },
-    "fiesta": "FIESTA"
+    "fiesta": "FIESTA",
+    "sprint": "SPRINT"
   },
   "home": {
     "whatToPlay": "¿A QUÉ JUGAMOS?",
@@ -2247,7 +2251,8 @@
       "infinite": "NIVEL TRAS NIVEL, HASTA QUE EL RELOJ TE GANE",
       "babel": "SUBE 10 PISOS A GOLPE DE CARTAS Y VENCE AL JEFE",
       "daily": "UNA PALABRA AL DÍA, LA MISMA PARA TODOS",
-      "fiesta": "MINIJUEGOS LOCOS EN GRUPO, CON UNA TELE"
+      "fiesta": "MINIJUEGOS LOCOS EN GRUPO, CON UNA TELE",
+      "sprint": "5 PALABRAS Y SALTAS DE NIVEL. TODO EN 2 MINUTOS Y MEDIO"
     },
     "tags": {
       "solo": "SOLO",
@@ -2261,12 +2266,14 @@
       "infinite": "LLEGA AL OBJETIVO DE CADA NIVEL PARA SEGUIR. CUANTO MÁS SUBES, MENOS TIEMPO Y MÁS RETOS.",
       "babel": "SUBE 10 PISOS. AL SUPERAR CADA UNO ELIGES UNA CARTA QUE CAMBIA EL JUEGO, Y ARRIBA DEL TODO TE ESPERA EL JEFE.",
       "daily": "UNA RONDA CON LA PALABRA DEL DÍA, LA MISMA PARA TODOS. COMPARA TU PUNTUACIÓN CON LA DEL RESTO.",
-      "fiesta": "MINIJUEGOS EN GRUPO: LA TELE ENSEÑA EL JUEGO Y CADA UNO JUEGA DESDE SU MÓVIL, EN EQUIPO O POR SU CUENTA."
+      "fiesta": "MINIJUEGOS EN GRUPO: LA TELE ENSEÑA EL JUEGO Y CADA UNO JUEGA DESDE SU MÓVIL, EN EQUIPO O POR SU CUENTA.",
+      "sprint": "TIENES 2 MINUTOS Y MEDIO PARA TODO. ENCUENTRA LAS PALABRAS QUE PIDE EL NIVEL Y SALTAS AL SIGUIENTE. ¿CUÁNTOS PASAS?"
     },
     "explainRoom": {
       "arcade": "TODOS BUSCÁIS EN EL MISMO TABLERO Y SUMÁIS PARA EL GRUPO. SI NO LLEGÁIS AL OBJETIVO, SE ACABA LA PARTIDA.",
       "infinite": "TODOS BUSCÁIS EN EL MISMO TABLERO Y SUMÁIS PARA EL GRUPO. SI NO LLEGÁIS AL OBJETIVO, SE ACABA LA PARTIDA.",
-      "babel": "SUBÍS LA TORRE JUNTOS: LAS CARTAS SE VOTAN, LAS MONEDAS SON DE TODOS Y EL CAPITÁN USA LOS PODERES."
+      "babel": "SUBÍS LA TORRE JUNTOS: LAS CARTAS SE VOTAN, LAS MONEDAS SON DE TODOS Y EL CAPITÁN USA LOS PODERES.",
+      "sprint": "TODOS EN EL MISMO TABLERO, O CADA UNO A SU RITMO A VER QUIÉN SUMA MÁS."
     },
     "play": "JUGAR",
     "resume": "SEGUIR",
@@ -2276,7 +2283,8 @@
       "arcade": "ERA TRAS ERA",
       "babel": "10 PISOS Y UN JEFE",
       "daily": "LA PALABRA DE HOY",
-      "fiesta": "MINIJUEGOS EN GRUPO"
+      "fiesta": "MINIJUEGOS EN GRUPO",
+      "sprint": "2 MINUTOS Y MEDIO"
     },
     "nav": {
       "label": "MENÚ PRINCIPAL",
@@ -2288,6 +2296,8 @@
     "rooms": {
       "title": "JUGAR EN GRUPO",
       "haveCode": "¿TE HAN PASADO UN CÓDIGO DE SALA?",
+      "joinTitle": "UNIRME A UNA SALA",
+      "typeCode": "ESCRIBE EL CÓDIGO QUE TE HAN PASADO",
       "join": "UNIRSE A LA SALA",
       "create": "O CREA UNA SALA",
       "invite": "{{name}} TE INVITA",
@@ -3658,6 +3668,28 @@
         "first": "¡EL PRIMERO!",
         "faster": "¡MÁS RÁPIDO!"
       }
+    },
+    "sprint": {
+      "s1": {
+        "h": "FORMA ANAGRAMAS",
+        "p": "CON LAS LETRAS DEL TABLERO, ESCRIBE PALABRAS LO MÁS RÁPIDO QUE PUEDAS. VALE CUALQUIERA DE LA LISTA."
+      },
+      "s2": {
+        "h": "5 PALABRAS Y SALTAS",
+        "p": "AL ENCONTRAR LAS QUE PIDE EL NIVEL PASAS SOLO AL SIGUIENTE, CON LETRAS NUEVAS. ENTRE NIVEL Y NIVEL EL RELOJ SE PARA."
+      },
+      "s3": {
+        "h": "CADA NIVEL VALE MÁS",
+        "p": "TIENES 2 MINUTOS Y MEDIO EN TOTAL. CUANTO MÁS SUBES, MÁS PALABRAS PIDE Y MÁS BONUS DA SUPERARLO."
+      },
+      "s4": {
+        "h": "SOLO O EN GRUPO",
+        "p": "EN UNA SALA, TODOS EN EL MISMO TABLERO O TODOS CONTRA TODOS, CADA UNO A SU RITMO CON LOS MISMOS TABLEROS."
+      },
+      "s5": {
+        "h": "SUBE AL PODIO",
+        "p": "LAS PALABRAS DORADAS DAN PUNTOS DE MÁS Y PISTAS. HAY UN RANKING POR PUNTOS EN CADA DIFICULTAD."
+      }
     }
   },
   "mechanicInfo": {
@@ -4075,7 +4107,8 @@
         "infinite": "Clásico",
         "daily": "Reto diario",
         "arcade": "Infinito",
-        "babel": "Babel"
+        "babel": "Babel",
+        "sprint": "Sprint"
       }
     },
     "babel": {
@@ -4205,5 +4238,48 @@
         "?": "Desconocida"
       }
     }
+  },
+  "sprint": {
+    "points": "PUNTOS",
+    "groupPoints": "PUNTOS DEL GRUPO",
+    "level": "NIVEL {{n}}",
+    "place": "{{n}}.º",
+    "needWords": "{{n}} PALABRAS",
+    "levelDone": "¡NIVEL {{n}} SUPERADO!",
+    "levelBonus": "+{{pct}} % DE BONUS: +{{points}}",
+    "preparing": "PREPARANDO LOS TABLEROS…",
+    "live": "EN DIRECTO",
+    "finished": "HA TERMINADO",
+    "youFinished": "¡HAS TERMINADO!",
+    "eachOwnPace": "LOS MISMOS TABLEROS, CADA UNO A SU RITMO",
+    "nextOne": "LA PARTIDA YA HA EMPEZADO: JUEGAS LA SIGUIENTE",
+    "stillPlaying_one": "QUEDA {{count}} JUGANDO",
+    "stillPlaying_other": "QUEDAN {{count}} JUGANDO",
+    "podium": "PODIO",
+    "newRecord": "¡NUEVO RÉCORD!",
+    "record": "TU RÉCORD",
+    "recordBefore": "RÉCORD ANTERIOR",
+    "words": "PALABRAS",
+    "whoGave": "LO QUE SUMÓ CADA UNO",
+    "again": "OTRA VEZ",
+    "kindLabel": "CÓMO SE JUEGA",
+    "kinds": {
+      "versus": "VERSUS",
+      "coop": "COOPERATIVO"
+    },
+    "kindDesc": {
+      "versus": "CADA UNO A SU RITMO CON LOS MISMOS TABLEROS. GANA QUIEN MÁS PUNTOS SUME.",
+      "coop": "TODOS EN EL MISMO TABLERO. CUANTOS MÁS SEÁIS, MÁS PALABRAS PIDE."
+    },
+    "find": "ENCUENTRA",
+    "findWords_one": "PALABRA",
+    "findWords_other": "PALABRAS",
+    "moreWords_one": "¡{{count}} PALABRA MÁS!",
+    "moreWords_other": "¡{{count}} PALABRAS MÁS!",
+    "byLevel": "TUS PUNTOS, NIVEL A NIVEL",
+    "byLevelGroup": "VUESTROS PUNTOS, NIVEL A NIVEL",
+    "colLevel": "NIVEL",
+    "colBonus": "BONUS",
+    "levels": "NIVELES"
   }
 }

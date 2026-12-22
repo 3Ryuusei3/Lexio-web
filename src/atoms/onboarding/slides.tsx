@@ -136,6 +136,7 @@ export function useSlides(mode: HowtoMode): ReactNode[] {
             [
               ["arcade", Y],
               ["babel", O],
+              ["sprint", C],
               ["daily", G],
               ["fiesta", P],
             ] as const
@@ -438,6 +439,52 @@ export function useSlides(mode: HowtoMode): ReactNode[] {
         ranking(["412", "398", "371", "355", "340"], [t("dailyChallenge.challengeNumber", { number: 123 })]),
       ];
     }
+
+    case "sprint":
+      return [
+        first(5),
+        <Col gap={18}>
+          <Row gap={12}>
+            <HudCard label={t("common.level").toUpperCase()} value="1" />
+            <Clock secs={150} pct={100} />
+          </Row>
+          <Pill color={C}>{t("sprint.needWords", { n: 5 })}</Pill>
+          <Arrow />
+          <Pill color={Y}>{`${t("sprint.level", { n: 2 })}`}</Pill>
+        </Col>,
+        <Col gap={14}>
+          {(
+            [
+              [1, 5, 10],
+              [4, 6, 40],
+              [8, 8, 80],
+            ] as const
+          ).map(([level, need, pct]) => (
+            <Row key={level} gap={6}>
+              <Pill>{t("sprint.level", { n: level })}</Pill>
+              <Pill color={C}>{t("sprint.needWords", { n: need })}</Pill>
+              <Pill color={Y}>+{pct} %</Pill>
+            </Row>
+          ))}
+        </Col>,
+        <Row gap={18}>
+          <Col gap={8}>
+            <Row gap={4}>
+              <PlayerTile letter="A" color={Y} />
+              <PlayerTile letter="M" color={G} rot={3} />
+            </Row>
+            <Pill color={G}>{t("sprint.kinds.coop")}</Pill>
+          </Col>
+          <Col gap={8}>
+            <Row gap={4}>
+              <PlayerTile letter="L" color={O} />
+              <PlayerTile letter="S" color={L} rot={4} />
+            </Row>
+            <Pill color={C}>{t("sprint.kinds.versus")}</Pill>
+          </Col>
+        </Row>,
+        ranking(["2.310", "1.985", "1.720", "1.540", "1.265"], weekTabs),
+      ];
 
     case "fiesta": {
       const f = (k: string) => t(`onboarding.fiesta.ill.${k}`);

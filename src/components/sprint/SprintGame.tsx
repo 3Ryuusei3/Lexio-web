@@ -1,0 +1,405 @@
+/**
+ * SPRINT being played: the bar (level, clock, points and words of the
+ * level), the board and the field. Between levels the clock stops and the
+ * next level is announced in the board's place; the field stays where it is
+ * (the phone's keyboard never goes down).
+ */
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
+
+import BackHomeButton from "../../atoms/BackHomeButton";
+import DifficultyTag from "../../atoms/DifficultyTag";
+import FullscreenButton from "../../atoms/FullscreenButton";
+import GameSound from "../../atoms/GameSound";
+import KeyboardReserve from "../../atoms/KeyboardReserve";
+import RoundTimer from "../../atoms/RoundTimer";
+import ScreenSign from "../../atoms/ScreenSign";
+import SelectedWord from "../../atoms/SelectedWord";
+import WordInput, { type WordInputHandle } from "../../atoms/WordInput";
+import WordList from "../../atoms/WordList";
+import useGoldHintsSound from "../../hooks/useGoldHintsSound";
+import useMobileLayout from "../../hooks/useMobileLayout";
+import useMobileUserAgent from "../../hooks/useMobileUserAgent";
+import useSecondTicks from "../../hooks/useSecondTicks";
+import useGameStore from "../../store/useGameStore";
+import useSprintStore from "../../store/useSprintStore";
+import { boardPointsOf, goldHintBonus, goldenBonus } from "../../modes/golden";
+import { uniqueHints } from "../../modes/arcade/lexio";
+import {
+  BREATHER_MS,
+  SPRINT_MS,
+  bonusRate,
+  giftOf,
+  goldenOf,
+  laneScore,
+  neededOn,
+  timeLeft,
+  wordsNeeded,
+  type Lane,
+  type SprintBoard,
+} from "../../modes/sprint/engine";
+import { laneCtx, laneSize, writeWord } from "../../modes/sprint/controller";
+import { requestExit } from "../../utils/leaveToHome";
+import { sfx } from "../../utils/sfx";
+import { RUNNING_OUT_OF_TIME_PERCENTAGE } from "../../constant";
+import type Mechanics from "../../types/Mechanics";
+import type ShuffledWordObjectType from "../../types/ShuffledWordObject";
+import type Word from "../../types/Word";
+import useSprintSounds from "./useSprintSounds";
+import { fmt, useStandings } from "./parts";
+
+const NO_MECHANICS: Mechanics = {
+  fake: false,
+  hidden: false,
+  first: false,
+  dark: false,
+  still: false,
+  mirrored: false,
+};
+/** The board stays a moment with its last word before the next level */
+const LAST_WORD_LOOK_MS = 700;
+const SHUFFLE_MS = 10_000;
+
+const shuffled = <T,>(list: readonly T[]): T[] => {
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+};
+
+/** The board's tiles, in another order every 10 s while it's played */
+function useTiles(board: SprintBoard | undefined, moving: boolean): ShuffledWordObjectType[] {
+  const word = board?.word ?? "";
+  const make = (w: string) =>
+    shuffled([...w]).map((letter) => ({
+      letter,
+      isFake: false,
+      isHidden: false,
+      isDark: false,
+      isCommon: false,
+      isStill: false,
+      isMirrored: false,
+    }));
+  const [tiles, setTiles] = useState(() => ({ word, list: make(word) }));
+  useEffect(() => {
+    setTiles((now) => (now.word === word ? now : { word, list: make(word) }));
+  }, [word]);
+  useEffect(() => {
+    if (!moving) return;
+    const id = setInterval(() => setTiles((now) => ({ ...now, list: shuffled(now.list) })), SHUFFLE_MS);
+    return () => clearInterval(id);
+  }, [word, moving]);
+  return tiles.word === word ? tiles.list : [];
+}
+
+export default function SprintGame({ lane, canWrite }: { lane: Lane; canWrite: boolean }) {
+  const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
+  const isMobile = useMobileLayout();
+  const isPhone = useMobileUserAgent();
+  const kind = useSprintStore((s) => s.kind);
+  const board = useSprintStore((s) => s.boards[lane.level - 1]) as SprintBoard | undefined;
+  const players = useSprintStore((s) => s.players);
+  const difficulty = useGameStore((s) => s.gameDifficulty);
+  const myName = useGameStore((s) => s.playerName);
+
+  const playing = lane.phase === "play";
+  const now = useSecondTicks(playing ? lane.since + lane.leftMs : null);
+  const left = Math.min(lane.leftMs, timeLeft(lane, Math.max(now, lane.since)));
+  useSprintSounds(left, playing);
+  const seconds = Math.ceil(left / 1000);
+
+  const ctx = laneCtx(lane);
+  const need = neededOn(lane, ctx);
+  const got = lane.found.length;
+  const score = laneScore(lane);
+
+  // Between levels: the last word a moment longer, then what comes next
+  const [announce, setAnnounce] = useState(false);
+  useEffect(() => {
+    if (lane.phase !== "breather") {
+      setAnnounce(false);
+      return;
+    }
+    const id = setTimeout(() => setAnnounce(true), Math.max(0, lane.since + LAST_WORD_LOOK_MS - Date.now()));
+    return () => clearTimeout(id);
+  }, [lane.phase, lane.since]);
+
+  const tiles = useTiles(board, playing);
+  const letterPoints = ctx.letterPoints;
+  const golden = useMemo(() => (board ? goldenOf(board, lane.level) : []), [board, lane.level]);
+  const boardPoints = useMemo(() => (board ? boardPointsOf(board.words, letterPoints) : 0), [board, letterPoints]);
+  const words: Word[] = useMemo(() => {
+    if (!board) return [];
+    const nameOf = (id?: number) => players.find((p) => p.id === id)?.name;
+    return board.words.map((word) => {
+      const found = lane.found.find((f) => f.word === word);
+      const gold = lane.goldHints.filter((h) => h.word === word).map((h) => h.index);
+      const isGolden = golden.includes(word);
+      return {
+        word,
+        guessed: !!found,
+        ...(kind === "coop" && found ? { guessedByName: nameOf(found.by) } : {}),
+        ...(isGolden ? { golden: true, bonus: goldenBonus(boardPoints) } : {}),
+        ...(!isGolden && gold.length ? { goldHintAt: gold, bonus: goldHintBonus(boardPoints) } : {}),
+      };
+    });
+  }, [board, lane.found, lane.goldHints, golden, boardPoints, kind, players]);
+  const hints = useMemo(
+    () => (board ? uniqueHints([...giftOf(board), ...lane.hints]) : []),
+    [board, lane.hints],
+  );
+  useGoldHintsSound(lane.goldHints.length);
+
+  // ── The field ──
+  const [typed, setTyped] = useState("");
+  const [answer, setAnswer] = useState("");
+  const answerTimer = useRef<ReturnType<typeof setTimeout>>();
+  const inputRef = useRef<WordInputHandle>(null);
+  // (whatever was half written is of the board before)
+  useEffect(() => setTyped(""), [lane.level]);
+  useEffect(() => () => clearTimeout(answerTimer.current), []);
+  const send = () => {
+    if (!typed.trim()) return;
+    const result = writeWord(typed);
+    setTyped("");
+    if (result === "closed") return;
+    if (result === "wrong") sfx("wrong");
+    if (result === "repeated") sfx("repeat");
+    setAnswer(result === "ok" ? "animate-success" : result === "wrong" ? "animate-error" : "animate-repeated");
+    clearTimeout(answerTimer.current);
+    answerTimer.current = setTimeout(() => setAnswer(""), 500);
+  };
+
+  const alarm = playing && seconds > 0 && seconds <= 10 ? (seconds <= 3 ? "last" : "soon") : null;
+
+  return (
+    <>
+      <div className="game-hud sprint-hud">
+        {alarm && <div key={seconds} className={`time-alarm time-alarm--${alarm}`} aria-hidden="true" />}
+        <div className="game-hud__side game-hud__side--start">
+          {!isMobile && <BackHomeButton className="back-control--hud" />}
+          <div className="game-hud__card game-hud__card--level">
+            <div className="game-hud__stat">
+              <span className="game-hud__label">{t("common.level").toUpperCase()}</span>
+              <span className="game-hud__value">{lane.level}</span>
+            </div>
+            <DifficultyTag gameDifficulty={difficulty} />
+          </div>
+        </div>
+        <RoundTimer
+          timeLeft={left}
+          percentage={(left / SPRINT_MS) * 100}
+          // (one ring for the whole game: it goes on from where it was)
+          startedAt={lane.since - (SPRINT_MS - lane.leftMs)}
+          durationMs={SPRINT_MS}
+          stopped={!playing}
+          RUNNING_OUT_OF_TIME_PERCENTAGE={RUNNING_OUT_OF_TIME_PERCENTAGE}
+          SHOW_LETTERS_PERCENTAGE={0}
+          onClick={isMobile ? () => requestExit(navigate) : undefined}
+          clickLabel={t("game.backHome")}
+        />
+        <div className="game-hud__side game-hud__side--end">
+          <div className={`game-hud__card game-hud__card--score ${lane.phase === "breather" ? "is-popping" : ""}`}>
+            <div className="game-hud__stat">
+              <span className="game-hud__label">{t("sprint.points")}</span>
+              <span className="game-hud__value">{fmt(score, i18n.language)}</span>
+            </div>
+            <div className="game-hud__stat">
+              <span className="game-hud__label">{t("game.foundWords").toUpperCase()}</span>
+              <span className="game-hud__value game-hud__value--words">
+                {got}
+                <small>/{need}</small>
+              </span>
+            </div>
+          </div>
+          {!isMobile && (
+            <>
+              <FullscreenButton className="volume-control--hud" />
+              <GameSound className="volume-control--hud" />
+            </>
+          )}
+        </div>
+      </div>
+
+      <div
+        className={`game__container sprint-board ${canWrite ? "game__container--player" : ""}`}
+        // Phones: tapping the board must not close the keyboard
+        onMouseDown={
+          isPhone
+            ? (e) => {
+                if (!(e.target instanceof HTMLInputElement)) e.preventDefault();
+              }
+            : undefined
+        }
+      >
+        {/* (between levels the next one's card says it) */}
+        {!announce && lane.phase !== "over" && (
+          <FindSign key={lane.level} left={Math.max(0, need - got)} level={lane.level} />
+        )}
+        {kind === "versus" && canWrite && (
+          <div className="sprint-row">
+            <MyPlace score={score} />
+          </div>
+        )}
+        {announce ? (
+          <Breather lane={lane} />
+        ) : (
+          <>
+            <div className="game__header">
+              <div className="v-section">
+                {/* (a new board: its tiles drop in) */}
+                <SelectedWord
+                  key={board?.word}
+                  shuffledWordObject={tiles}
+                  percentage={100}
+                  gameMechanics={NO_MECHANICS}
+                  SHOW_LETTERS_PERCENTAGE={0}
+                />
+              </div>
+            </div>
+            <WordList
+              key={`${lane.level}-${board?.word}`}
+              words={words}
+              playerName={kind === "versus" ? "" : myName}
+              percentage={100}
+              gameMechanics={NO_MECHANICS}
+              SHOW_LETTERS_PERCENTAGE={0}
+              wordPoints={
+                kind !== "coop" ? (w) => lane.found.find((f) => f.word === w)?.points ?? 0 : undefined
+              }
+              hints={hints}
+              names={kind === "coop"}
+            />
+          </>
+        )}
+        {canWrite && (
+          <div className="babel-input-plain">
+            <WordInput
+              ref={inputRef}
+              className={`mx-auto ${answer}`}
+              inputWord={typed}
+              handleChange={(e) => setTyped(e.target.value)}
+              handleKeyDown={(e) => {
+                if (e.key === "Enter") send();
+              }}
+              possibleWords={[]}
+              correctWords={[]}
+              // (it says itself how each word went)
+              feedback={false}
+              percentage={100}
+              disabled={lane.phase === "over"}
+            />
+          </div>
+        )}
+      </div>
+      {isPhone && canWrite && <KeyboardReserve onActivate={() => inputRef.current?.focus()} />}
+      {lane.phase === "over" && (
+        <ScreenSign tone={left > 0 ? "over" : "time"} text={left > 0 ? t("game.lost") : t("game.timeUpSign")} />
+      )}
+    </>
+  );
+}
+
+/** On the box's top edge: the words still to find. The number jumps with
+ *  each one; none left, the level is done */
+function FindSign({ left, level }: { left: number; level: number }) {
+  const { t } = useTranslation();
+  return (
+    <div className={`sprint-sign ${left === 0 ? "is-done" : left === 1 ? "is-last" : ""}`} role="status">
+      {left === 0 ? (
+        t("sprint.levelDone", { n: level })
+      ) : (
+        <>
+          {t("sprint.find")}
+          <b key={left}>{left}</b>
+          {t("sprint.findWords", { count: left })}
+        </>
+      )}
+    </div>
+  );
+}
+
+/** The level asks for more words than the one before: the old number is
+ *  seen first, then the new one drops in */
+const MORE_AT_MS = 850;
+
+/** The level passed and what it gave, then the next one: its number and
+ *  its words. A bar says when it starts */
+function Breather({ lane }: { lane: Lane }) {
+  const { t, i18n } = useTranslation();
+  const done = lane.results[lane.results.length - 1];
+  const next = lane.level + 1;
+  const needNow = wordsNeeded(lane.level, laneSize());
+  const need = wordsNeeded(next, laneSize());
+  const more = Math.max(0, need - needNow);
+  const [shownAt] = useState(() => Date.now());
+  const total = Math.max(0, lane.since + BREATHER_MS - shownAt);
+  const [grown, setGrown] = useState(false);
+  useEffect(() => {
+    if (!more) return;
+    const id = setTimeout(() => {
+      setGrown(true);
+      sfx("speedUp", { volume: 0.7 });
+    }, MORE_AT_MS);
+    return () => clearTimeout(id);
+  }, [more]);
+  if (!done) return null;
+  const shown = more && !grown ? needNow : need;
+  return (
+    <div className="sprint-breather" role="status">
+      <h2 className="sprint-breather__done">{t("sprint.levelDone", { n: done.level })}</h2>
+      <p className="sprint-breather__points">
+        <b>+{fmt(done.points, i18n.language)}</b>
+        <span>
+          {t("sprint.levelBonus", {
+            pct: Math.round(bonusRate(done.level) * 100),
+            points: fmt(done.bonus, i18n.language),
+          })}
+        </span>
+      </p>
+      <div className={`sprint-breather__next ${grown ? "is-more" : ""}`}>
+        {grown && <span className="sprint-breather__more">{t("sprint.moreWords", { count: more })}</span>}
+        <strong>{t("sprint.level", { n: next })}</strong>
+        <span className="sprint-breather__find">
+          {t("sprint.find")}
+          <b key={shown}>{shown}</b>
+          {t("sprint.findWords", { count: shown })}
+        </span>
+        <span className="sprint-pips" aria-hidden="true">
+          {Array.from({ length: shown }, (_, i) => (
+            <i key={i} className={i >= needNow ? "is-new" : ""} />
+          ))}
+        </span>
+        <span className="sprint-breather__bar" aria-hidden="true">
+          <i style={{ animationDuration: `${total}ms` }} />
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/** VERSUS, while playing: my place, and how far the next one is */
+function MyPlace({ score }: { score: number }) {
+  const { t, i18n } = useTranslation();
+  const me = useGameStore((s) => s.playerId);
+  const others = useStandings().filter((r) => r.player.id !== me);
+  const ahead = others.filter((r) => r.standing.score > score);
+  const place = ahead.length + 1;
+  // The one just ahead; going first, the one just behind
+  const rival = ahead[ahead.length - 1] ?? others[0];
+  if (!rival) return null;
+  const gap = Math.abs(rival.standing.score - score);
+  return (
+    <span className={`sprint-place ${place === 1 ? "is-first" : ""}`}>
+      <b>{t("sprint.place", { n: place })}</b>
+      <span>
+        {rival.player.name} {rival.standing.score >= score ? "+" : "−"}
+        {fmt(gap, i18n.language)}
+      </span>
+    </span>
+  );
+}

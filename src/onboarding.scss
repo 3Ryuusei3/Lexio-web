@@ -4,7 +4,7 @@
 .ob{--m:#ffcc1f;--m-dim:#ffd84d;position:relative;box-sizing:border-box;overflow:hidden;color:var(--clr-text-secondary);font-family:var(--font-display);text-transform:uppercase;display:flex;flex-direction:column}
 .ob *{box-sizing:border-box}
 .ob{background:var(--clr-bg-primary)}.ob--infinite{background:#2a0b4a}
-.ob--arcade{--m:#ffcc1f}.ob--infinite{--m:#d97a45}.ob--babel{--m:#ff9d3d}.ob--daily{--m:#1ae940}.ob--fiesta{--m:#f85091}.ob--lexio{--m:#c88efe}
+.ob--arcade{--m:#ffcc1f}.ob--infinite{--m:#d97a45}.ob--babel{--m:#ff9d3d}.ob--daily{--m:#1ae940}.ob--fiesta{--m:#f85091}.ob--sprint{--m:#1dffee}.ob--lexio{--m:#c88efe}
 .ob-dots{position:absolute;inset:0;z-index:0;pointer-events:none;background-image:radial-gradient(color-mix(in srgb,var(--m) 22%,transparent) 2px,transparent 2.6px);background-size:22px 22px}
 .ob--infinite .ob-dots{background-color:rgba(107,74,53,.45);background-image:radial-gradient(rgba(217,122,69,.45) 2px,transparent 2.6px)}
 .ob>*{position:relative;z-index:1}

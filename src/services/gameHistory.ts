@@ -21,6 +21,9 @@ export interface HistoryRound {
   t?: (number | null)[];
   /** Words typed that aren't on the board (distinct, in order, at most 30) */
   x?: string[];
+  /** SPRINT: words the level asked for (it ends there: `n` is the whole
+   *  board) */
+  g?: number;
   /** Words typed again after being found */
   r?: number;
   /** ms from the clock's start to the round's end (real time: pauses too) */
@@ -250,6 +253,27 @@ export async function saveFiestaResult(
   if (error && !isMissing(error)) throw new Error(error.message);
 }
 
+/** SPRINT in a room, its end: VERSUS's podium, or what each one gave in
+ *  COOPERATIVO (whose score is already saved, see modes/sprint) */
+export async function saveSprintResult(
+  code: string,
+  kind: "coop" | "versus",
+  scores: { id: number; score: number; level?: number }[],
+  /** The levels played, by player id (the server puts their seats) */
+  rounds: object[],
+  durationMs: number,
+): Promise<void> {
+  if (missing) return;
+  const { error } = await supabase.rpc("save_sprint_result", {
+    p_code: code,
+    p_kind: kind,
+    p_scores: scores,
+    p_rounds: rounds,
+    p_duration_ms: Math.round(durationMs),
+  });
+  if (error && error.code !== "PGRST202") throw new Error(error.message);
+}
+
 // ── Reading (accounts) ──────────────────────────────────────────────────
 
 export interface HistoryGame {
@@ -290,7 +314,21 @@ export interface HistoryPreview {
 export interface HistoryRoomRound {
   w: string;
   t?: number;
+  /** Each seat's words */
   p?: Record<string, string[]>;
+  /** …when (ms), and (SPRINT) the ones they tried that weren't there */
+  ts?: Record<string, number[]>;
+  x?: Record<string, string[]>;
+  /** ms it lasted */
+  e?: number;
+  /** SPRINT: words on the board, words asked for */
+  n?: number;
+  g?: number;
+  /** SPRINT, COOPERATIVO: the group's points */
+  s?: number;
+  /** SPRINT, VERSUS: each seat's time and points (only who got there) */
+  es?: Record<string, number>;
+  ps?: Record<string, number>;
 }
 
 export interface HistorySeat {

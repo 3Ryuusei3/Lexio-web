@@ -51,9 +51,10 @@ export default function useJoinRoom() {
         name,
         role: "player",
         // The room is in the middle of a round: wait for it to end (FIESTA
-        // adds players to the party in progress: no waiting)
+        // and SPRINT take players in the middle of it: no waiting)
         lateJoin:
           data.room.game_mode !== "fiesta" &&
+          data.room.game_mode !== "sprint" &&
           (data.room.state === "loading" || data.room.state === "game"),
       });
       unmarkRoomLeft(code);

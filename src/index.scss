@@ -46,6 +46,7 @@
   --clr-mirrored-highlight: #9b5fd4;
   --clr-babel: #ff9d3d;
   --clr-babel-dim: #ffb76a;
+  --clr-sprint: #1dffee;
 
   --clr-progress-bg: #1c0c2f;
   --clr-progress-on-time: var(--clr-win);
@@ -244,6 +245,8 @@ a {
 .mode-welcome__tile,
 .mode-welcome__rule,
 .mode-welcome__fact,
+.sprint-breather__next,
+.sprint-place,
 .word--golden,
 .word--golden .wordLetters,
 .word--golden .letter,
@@ -2961,7 +2964,8 @@ html.mobile .offline-badge {
       easy: var(--clr-win),
       medium: var(--clr-accent-primary),
       hard: var(--clr-lose),
-      daily: var(--clr-still)
+      daily: var(--clr-still),
+      sprint: var(--clr-sprint)
     )
 {
   .segmented-tabs__tab--#{$difficulty} {
@@ -4031,6 +4035,9 @@ html:not(.mobile) .home__container--user {
     &--fiesta {
       --mode: var(--clr-lose);
     }
+    &--sprint {
+      --mode: var(--clr-sprint);
+    }
   }
   &__icon.mode-tile__icon {
     width: 7.5rem;
@@ -4121,6 +4128,9 @@ html:not(.mobile) .home__container--user {
     }
     &--fiesta {
       --mode: var(--clr-lose);
+    }
+    &--sprint {
+      --mode: var(--clr-sprint);
     }
   }
 }
@@ -5612,6 +5622,9 @@ html:not(.mobile) .modal.open > .modal__content {
   }
   &--fiesta {
     --m: #f85091;
+  }
+  &--sprint {
+    --m: #1dffee;
   }
 }
 .mobile .back-control--corner.mode-howto-btn {
@@ -7315,7 +7328,9 @@ html .round-burst.is-centered {
   grid-auto-flow: column;
   justify-content: center;
   gap: 0.125rem 1.75rem;
-  margin-top: 0.25rem;
+  // (a box taller than its words, as beside other panels: in the middle of
+  // the height the title leaves, never at the top)
+  margin-block: auto;
 }
 .word-review__word {
   display: inline-block;
@@ -7848,11 +7863,16 @@ html:not(.mobile) .round-timer__warning {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .game__summary {
-    align-items: flex-start;
+    align-items: stretch;
   }
   .lost-words {
     flex: 1 1 0;
     min-width: 0;
+
+    // (as tall as the box beside it, its words in the middle)
+    > .word-review {
+      flex: 1 1 auto;
+    }
   }
   .game__summary > .score__container--box {
     flex: 1 1 0;
@@ -9781,6 +9801,13 @@ html:has(.room-mode--daily) {
   background-color: color-mix(in srgb, var(--clr-still) 13%, #34066e);
   --page-bg: color-mix(in srgb, var(--clr-still) 13%, #34066e);
 }
+html:has(.mode-head__badge--sprint),
+html:has(.room-mode--sprint) {
+  --bg-dots: color-mix(in srgb, var(--clr-sprint) 45%, var(--clr-bg-primary));
+  background-color: #105a82;
+  background-color: color-mix(in srgb, var(--clr-sprint) 30%, #0a1354);
+  --page-bg: color-mix(in srgb, var(--clr-sprint) 30%, #0a1354);
+}
 // Mi cuenta: blue
 html:has(.mode-head__badge--user) {
   --bg-dots: color-mix(in srgb, #4d7cff 50%, var(--clr-bg-primary));
@@ -10895,6 +10922,9 @@ html:not(.mobile) .friend-list--grid {
   &--mode-daily {
     --tone: var(--clr-still);
   }
+  &--mode-sprint {
+    --tone: var(--clr-sprint);
+  }
   &--friend {
     --tone: var(--clr-win);
   }
@@ -11094,6 +11124,10 @@ html:not(.mobile) .friend-list--grid {
   border-radius: 0.625rem;
   cursor: pointer;
 
+  // (light text: not every button's yellow hover)
+  &:hover {
+    background: var(--clr-bg-primary);
+  }
   &:hover:not(:disabled) {
     border-color: var(--clr-accent-primary);
   }
@@ -11357,6 +11391,9 @@ $glyph-drop: 1.6px;
   &.countdown--daily {
     --mode: var(--clr-still);
   }
+  &.countdown--sprint {
+    --mode: var(--clr-sprint);
+  }
 }
 .countdown__tile.is-mode {
   background: var(--mode);
@@ -11526,6 +11563,14 @@ html:not(.mobile) .daily-info-panel .babel-next-panel__cell.is-difficulty {
 }
 .room-mode--daily {
   --mode: var(--clr-still);
+}
+.mode-head__badge--sprint,
+.room-mode--sprint,
+.mode-explain--sprint,
+.howto-mode--sprint,
+.mode-tone--sprint {
+  --mode: var(--clr-sprint);
+  --mode-tone: var(--clr-sprint);
 }
 .screen-ribbon.room-mode-ribbon {
   color: var(--clr-ink);
@@ -12694,9 +12739,10 @@ html:not(.mobile) .babel-screen .arcade-era-strip {
   margin: 0;
 }
 // The end screens' ranking on the panels' dark ground, like the boxes
-// beside it (INFINITO's and CLÁSICO's on desktop; the lobby's and the
-// phones' were already .dark)
+// beside it (INFINITO's, SPRINT's and CLÁSICO's on desktop; BABEL's, the
+// lobby's and the phones' are .dark)
 .arcade-lost__ranking,
+.sprint-end__ranking,
 .game__summary > .score__container--box {
   background-color: var(--clr-dark);
 }
@@ -15041,6 +15087,11 @@ html:not(.mobile) .arcade-era-table--level {
     border-width: 0.125rem;
     border-radius: 0.5rem;
 
+    // (light text: not every button's yellow hover)
+    &:hover:not(.is-active) {
+      color: var(--clr-cream) !important;
+      background: var(--clr-bg-secondary);
+    }
     &.is-active {
       color: var(--clr-ink) !important;
       background: var(--clr-accent-primary);
@@ -15785,6 +15836,9 @@ html .access-modal .access-modal__legal {
 }
 .history-tone--daily {
   --h-tone: var(--clr-still);
+}
+.history-tone--sprint {
+  --h-tone: var(--clr-sprint);
 }
 .history-tone--fiesta,
 .history-tone--relampago {
@@ -16666,6 +16720,15 @@ html:not(.mobile) .game__container--home > .h-section > .home__container.home__c
   gap: 0.625rem;
 
   > .history-board {
+    flex: 1 1 auto;
+  }
+}
+// (the words' box takes the window's whole height, its words in the middle:
+// at the top there was half a screen empty under it)
+.mobile .history-board-modal--screen > .history-board {
+  flex: 1 1 auto;
+
+  > .word-review {
     flex: 1 1 auto;
   }
 }

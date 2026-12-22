@@ -153,7 +153,8 @@ export function computeRoundInsights(rows: InsightRow[], minCount = 3): RoundIns
     players.add(who);
     const found = r.f;
     const times = Array.isArray(r.t) ? r.t : [];
-    const total = r.n ?? 0;
+    // (SPRINT: what the level asked for; it ends there, never the whole board)
+    const total = r.g ?? r.n ?? 0;
     const share = total > 0 ? Math.min(1, found.length / total) : null;
     const isPerfect = total > 0 && found.length >= total;
     const timed = times.filter((x): x is number => typeof x === "number");
