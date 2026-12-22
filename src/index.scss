@@ -16104,7 +16104,8 @@ html .access-modal .access-modal__legal {
   }
 }
 
-// Solo / group and the difficulty: the mode tiles' outlined tag, small
+// Solo / group: the mode tiles' outlined tag, small. The difficulty: the
+// game's chip (filled, ink letters and border), as big as the other
 .history-tag {
   --tag: var(--h-tone);
   display: inline-flex;
@@ -16119,6 +16120,14 @@ html .access-modal .access-modal__legal {
   border: 0.125rem solid var(--tag);
   border-radius: 0.375rem;
 
+  &--difficulty {
+    letter-spacing: 0.03em;
+    color: var(--clr-ink);
+    background: var(--tag);
+    background-clip: padding-box;
+    border-color: var(--clr-ink);
+    box-shadow: 0 0.125rem 0 var(--clr-ink);
+  }
   &__icon {
     flex: 0 0 auto;
     width: 0.75rem;
@@ -16142,12 +16151,19 @@ html .access-modal .access-modal__legal {
   overscroll-behavior: contain;
   scrollbar-width: thin;
 
-  // The game's stat tiles: three a row (two on a phone)
+  // The game's stat tiles: three a row, a shorter row in the middle (two on
+  // a phone, where the odd one takes the whole row)
   > .stat-grid {
-    grid-auto-flow: row;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
     gap: 0.625rem;
     padding-bottom: 0.3125rem;
+
+    > .stat-box {
+      flex: 0 0 calc((100% - 1.25rem) / 3);
+      min-width: 0;
+    }
   }
 
   &__panel {
@@ -16285,6 +16301,7 @@ html .access-modal .access-modal__legal {
   font-size: 0.75rem;
 }
 .mobile .history-detail > .stat-grid {
+  display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 

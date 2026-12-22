@@ -23,6 +23,15 @@ export const PENDING_MS = 45_000;
 export const phoneTick = (lane: Lane, ctxOf: (lane: Lane) => LaneCtx, now: number): Lane =>
   lane.phase === "breather" ? tickLane(lane, ctxOf(lane), now) : lane;
 
+/** A word of this phone's, ahead of the host. Not the hint it gives: with
+ *  somebody else's word at the same time it would be another letter, and
+ *  the one shown would change */
+export function phoneWord(...args: Parameters<typeof submitWord>): ReturnType<typeof submitWord> {
+  const { lane, result } = submitWord(...args);
+  const { hints } = args[0];
+  return { result, lane: lane.hints === hints ? lane : { ...lane, hints } };
+}
+
 /** The host's lane with this phone's words that aren't in it yet */
 export function settle(
   hostLane: Lane,
@@ -41,7 +50,7 @@ export function settle(
     if (p.level === level && (phase !== "play" || found.some((f) => f.word === p.word))) continue;
     left.push(p);
     if (p.level !== lane.level) continue;
-    lane = submitWord(lane, ctxOf(lane), p.word, Math.max(p.at, lane.since), me).lane;
+    lane = phoneWord(lane, ctxOf(lane), p.word, Math.max(p.at, lane.since), me).lane;
     lane = phoneTick(lane, ctxOf, now);
   }
   return { lane, pending: left };

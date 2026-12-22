@@ -16,8 +16,11 @@ describe("SPRINT, a phone in COOPERATIVO", () => {
     const a = settle(host, [mine(words[1], 1000)], ctxOf, 2, 1200);
     expect(a.lane.found.map((f) => [f.word, f.by])).toEqual([[words[0], 1], [words[1], 2]]);
     expect(a.pending).toHaveLength(1);
+    // (the letter it gives, only once the host says which)
+    expect(a.lane.hints).toEqual(host.hints);
     const b = settle(add(host, [words[1]], 1100, 2), a.pending, ctxOf, 2, 1300);
     expect(b.lane.found).toHaveLength(2);
+    expect(b.lane.hints).toHaveLength(2);
     expect(b.pending).toHaveLength(0);
   });
 

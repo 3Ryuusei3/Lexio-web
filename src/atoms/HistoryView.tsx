@@ -439,16 +439,16 @@ export default function HistoryScreen() {
   );
 }
 
-// Difficulty tag colours, as the game's difficulty chips
+// Difficulty tag colours: the game's chips (DifficultyTag)
 const DIFFICULTY_TONE: Record<string, string> = {
-  kids: "var(--clr-tip)",
+  kids: "var(--clr-still)",
   easy: "var(--clr-win)",
   medium: "var(--clr-accent-primary)",
   hard: "var(--clr-lose)",
 };
 
-/** Solo / group (with its icon) and the difficulty, as the mode tiles'
- *  tags; then a short extra (FIESTA's podium, the daily word) */
+/** Solo / group (with its icon), as the mode tiles' tags, and the
+ *  difficulty, as the game's chips; then a short extra (FIESTA's podium, the daily word) */
 function HistoryTags({
   game: g,
   extra,
@@ -475,7 +475,7 @@ function HistoryTags({
       )}
       {g.difficulty && g.mode !== "fiesta" && (
         <span
-          className="history-tag"
+          className="history-tag history-tag--difficulty"
           style={
             {
               "--tag":

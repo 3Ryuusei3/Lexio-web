@@ -16,17 +16,17 @@ import type { BoardSpec } from "../types";
 export const SPRINT_MS = 150_000;
 /** Between two levels: the clock stopped, the letters not shown yet. Always
  *  the same, whatever the device takes to load */
-export const BREATHER_MS = 4000;
+export const BREATHER_MS = 5000;
 /** This long without a word: one more hint letter (sooner on the first
  *  levels, see hintFactor) */
 export const IDLE_HINT_MS = 6000;
-/** Three times the hints on the first level, then fewer and fewer until
- *  level 6, which has the usual ones */
-const HINT_FACTOR = [3, 2.7, 2.4, 2, 1.6, 1];
+/** Four times the usual hints on the first level, then a little fewer on
+ *  each until level 9: from there on, always twice as many */
+const HINT_FACTOR = [4, 3.75, 3.5, 3.25, 3, 2.75, 2.5, 2.25, 2];
 export const hintFactor = (level: number) =>
   HINT_FACTOR[Math.min(Math.max(level, 1), HINT_FACTOR.length) - 1];
-/** (twice as often at most: the rest are on the board from the start) */
-export const idleHintMs = (level: number) => Math.round(IDLE_HINT_MS / Math.min(2, hintFactor(level)));
+/** (2.5 times as often at most: the rest are on the board from the start) */
+export const idleHintMs = (level: number) => Math.round(IDLE_HINT_MS / Math.min(2.5, hintFactor(level)));
 
 /** Words a level asks for, alone (from level 8, always 8) */
 const NEEDED = [5, 5, 5, 6, 6, 7, 7, 8];
@@ -194,9 +194,22 @@ export function giftOf(board: SprintBoard, level: number): GiftHint[] {
   return gifts;
 }
 
+/** The lane with one more letter of a missing word on its board */
+function withHint(lane: Lane, board: SprintBoard): Lane {
+  const missing = board.words.filter((w) => !lane.found.some((f) => f.word === w));
+  const hint = pickHint(
+    missing,
+    [...giftOf(board, lane.level), ...lane.hints],
+    // (the same letter for everyone who gets here with the same hints)
+    seeded(`idle:${board.word}:${lane.hints.length}`),
+  );
+  return hint ? { ...lane, hints: [...lane.hints, hint] } : lane;
+}
+
 export type SubmitResult = "ok" | "repeated" | "wrong" | "closed";
 
-/** A word written. Passing the level banks its points and stops the clock */
+/** A word written. It gives a new hint letter, unless it passes the level:
+ *  that banks its points and stops the clock */
 export function submitWord(
   lane: Lane,
   ctx: LaneCtx,
@@ -236,7 +249,7 @@ export function submitWord(
     };
   }
 
-  return { lane: next, result: "ok" };
+  return { lane: withHint(next, board), result: "ok" };
 }
 
 /**
@@ -262,15 +275,7 @@ export function tickLane(lane: Lane, ctx: LaneCtx, now: number): Lane {
   }
   if (timeLeft(lane, now) <= 0) return endLane(lane, now);
   if (ctx.board && now - lane.lastAt >= idleHintMs(lane.level)) {
-    const { board } = ctx;
-    const missing = board.words.filter((w) => !lane.found.some((f) => f.word === w));
-    const hint = pickHint(
-      missing,
-      [...giftOf(board, lane.level), ...lane.hints],
-      // (the same letter for everyone who gets here with the same hints)
-      seeded(`idle:${board.word}:${lane.hints.length}`),
-    );
-    return { ...lane, lastAt: now, hints: hint ? [...lane.hints, hint] : lane.hints };
+    return { ...withHint(lane, ctx.board), lastAt: now };
   }
   return lane;
 }
