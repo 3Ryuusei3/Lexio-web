@@ -2636,6 +2636,7 @@
       "nameInvalid": "DE 3 A 12 CARACTERES, CON AL MENOS 3 LETRAS O NÚMEROS Y SIN TILDES",
       "nameReserved": "ESE NOMBRE NO SE PUEDE USAR",
       "nameTaken": "ESE NOMBRE YA ESTÁ COGIDO",
+      "nameCooldown": "SOLO SE PUEDE CAMBIAR EL NOMBRE UNA VEZ CADA 30 DÍAS",
       "clanLimit": "YA HAS CREADO 10 CLANES, EL MÁXIMO",
       "clanFull": "ESTE CLAN YA TIENE 50 MIEMBROS",
       "notFound": "NO HAY NINGÚN CLAN CON ESE CÓDIGO",
@@ -2643,7 +2644,7 @@
       "generic": "ALGO HA FALLADO. INTÉNTALO DE NUEVO"
     },
     "namePlaceholder": "P. EJ. LOS-PEPES",
-    "editLook": "CAMBIAR EMBLEMA Y COLOR",
+    "edit": "EDITAR CLAN",
     "play": "JUGAR CON EL CLAN",
     "playHint": "CREA UNA SALA A NOMBRE DEL CLAN: ELIGES EL MODO Y LA DIFICULTAD Y LA CREAS. PUEDE ENTRAR CUALQUIERA, SEA O NO DEL CLAN, TAMBIÉN CON LA PARTIDA EMPEZADA",
     "pickModeFor": "SALA DEL CLAN {{name}}: ELIGE EL MODO",

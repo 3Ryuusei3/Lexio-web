@@ -127,8 +127,9 @@ export default function UserSection({
   const inClanView = section === "clans" && clanView !== "list";
   const sub = inClanView || !!subBack;
   const back = () => {
-    if (inClanView) useClanStore.getState().setView("list");
-    else if (subBack) subBack();
+    // (a view inside a clan too: editing it)
+    if (subBack) subBack();
+    else if (inClanView) useClanStore.getState().setView("list");
     else if (isMobile) setSection(null);
     else close();
   };

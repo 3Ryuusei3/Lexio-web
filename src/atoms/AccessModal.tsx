@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import i18n from "i18next";
 import { useTranslation } from "react-i18next";
@@ -6,7 +6,6 @@ import { useTranslation } from "react-i18next";
 import closeIcon from "../assets/close.svg";
 import userIcon from "../assets/user.svg";
 import usePlayerReady from "../hooks/usePlayerReady";
-import useMobileLayout from "../hooks/useMobileLayout";
 import useNameStatus from "../hooks/useNameStatus";
 import useNameMessage from "../hooks/useNameMessage";
 import {
@@ -33,6 +32,7 @@ import useGameStore from "../store/useGameStore";
 import useUserSubview from "../store/useUserSubview";
 import { isValidPlayerName, sanitizePlayerName } from "../utils";
 import BabelPanel from "./BabelPanel";
+import EditorForm from "./EditorForm";
 import { IconCustomizer } from "./EmblemPicker";
 import PlayerTile from "./PlayerTile";
 import SegmentedTabs from "./SegmentedTabs";
@@ -844,12 +844,6 @@ function ProfileEditor({
   inSection: boolean;
 }) {
   const { t } = useTranslation();
-  // Phones: its buttons in the bottom bar, instead of the menu
-  const inBar = useMobileLayout() && inSection;
-  useEffect(() => {
-    useUserSubview.getState().setEditing(inBar);
-    return () => useUserSubview.getState().setEditing(false);
-  }, [inBar]);
   const setProfile = useAuthStore((s) => s.setProfile);
   const [name, setName] = useState(profile.name);
   const renamed = name !== profile.name;
@@ -895,37 +889,14 @@ function ProfileEditor({
     }
   };
 
-  // (out of the form when in the bar: `form` ties them)
-  const actions = (
-    <>
-      <button type="button" className="btn btn--ghost btn--sm" onClick={onClose}>
-        {t("common.cancel")}
-      </button>
-      <button
-        type="submit"
-        form="profile-editor"
-        className="btn btn--sm access-modal__grow"
-        disabled={!canSave}
-      >
-        {t("common.save")}
-      </button>
-    </>
-  );
-  // Phones: the error may be under the bar or out of the screen
-  const errorRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (error && inBar) errorRef.current?.scrollIntoView({ block: "center" });
-  }, [error, inBar]);
-  const main = document.querySelector("main");
-
   return (
-    <form
+    <EditorForm
       id="profile-editor"
-      className="access-modal__form icon-editor profile-editor"
-      onSubmit={(e) => {
-        e.preventDefault();
-        void save();
-      }}
+      inSection={inSection}
+      canSave={canSave}
+      onSave={() => void save()}
+      onCancel={onClose}
+      error={error && <ErrorLine error={error} />}
     >
       <NameField
         id="access-new-name"
@@ -960,17 +931,7 @@ function ProfileEditor({
           onClose={() => setLetters(false)}
         />
       )}
-      <div ref={errorRef}>
-        <ErrorLine error={error} />
-      </div>
-      {inBar && main ? (
-        createPortal(<div className="screen-actions profile-editor__actions">{actions}</div>, main)
-      ) : (
-        <div className="access-modal__row access-modal__row--even profile-editor__actions">
-          {actions}
-        </div>
-      )}
-    </form>
+    </EditorForm>
   );
 }
 

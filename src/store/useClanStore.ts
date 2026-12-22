@@ -3,6 +3,7 @@ import { create } from "zustand";
 import { setClanBadge } from "./useClanBadges";
 
 import { getMyClans, type Clan } from "../services/clans";
+import useGameStore from "./useGameStore";
 
 export type ClanView = "list" | "create" | "join" | "detail";
 
@@ -39,6 +40,18 @@ interface ClanState {
   clear: () => void;
 }
 
+/** A clan with a new name: "PLAY AS" and the room's group keep it (they
+ *  remember it by its name) */
+function followNames(before: Clan[] | null, now: Clan[]) {
+  const { soloClan, groupName, setSoloClan, setGroupName } = useGameStore.getState();
+  for (const c of now) {
+    const old = before?.find((b) => b.id === c.id)?.name;
+    if (!old || old === c.name) continue;
+    if (soloClan === old) setSoloClan(c.name);
+    if (groupName === old) setGroupName(c.name);
+  }
+}
+
 const useClanStore = create<ClanState>()((set, get) => ({
   open: false,
   view: "list",
@@ -63,7 +76,9 @@ const useClanStore = create<ClanState>()((set, get) => ({
 
   load: async () => {
     try {
-      set({ clans: await getMyClans() });
+      const clans = await getMyClans();
+      followNames(get().clans, clans);
+      set({ clans });
     } catch {
       /* offline / guest: keep what there was */
     }
@@ -72,6 +87,7 @@ const useClanStore = create<ClanState>()((set, get) => ({
     // Its emblem as it is now, also in the rankings
     setClanBadge(clan.id, { emblem: clan.emblem, color: clan.color, ink: clan.ink });
     const list = get().clans ?? [];
+    followNames(list, [clan]);
     const exists = list.some((c) => c.id === clan.id);
     set({
       clans: clan.is_member
