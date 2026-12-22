@@ -114,6 +114,7 @@ const VALID_GAME_MODES: GameModeId[] = [
   "daily",
   "babel",
   "fiesta",
+  "sprint",
 ];
 
 const useGameStore = create<GameState>()(

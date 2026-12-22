@@ -18,6 +18,9 @@ interface WordListProps {
   SHOW_LETTERS_PERCENTAGE: number;
   /** Alone, desktop: the points of each word found ("+12"), at its left */
   wordPoints?: (word: string) => number;
+  /** Rooms: who found each word (off: everyone has their own board, as
+   *  alone: SPRINT's VERSUS) */
+  names?: boolean;
   /** BABEL Lupa: words shown before being found */
   revealedWords?: string[];
   /** BABEL Pista: the word whose first letter shows */
@@ -52,6 +55,7 @@ export default function WordList({
   gameMechanics,
   SHOW_LETTERS_PERCENTAGE,
   wordPoints,
+  names = true,
   revealedWords,
   hintWord,
   hintLetters = 1,
@@ -165,7 +169,7 @@ export default function WordList({
     // (the words' text is all that matters, not what is found)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isMobile, wordsKey]);
-  const showNames = players === "multi" && !isMobile;
+  const showNames = names && players === "multi" && !isMobile;
 
   // MODO LEXIO's ×N on a found word
   const lexioTagOf = (w: (typeof words)[number]) =>
@@ -238,7 +242,7 @@ export default function WordList({
               {wordObj.guessed ? wordObj.guessedByName || playerName : ""}
             </span>
           )}
-          {wordPoints && !showNames && !isMobile && players === "single" && wordObj.guessed && (
+          {wordPoints && !showNames && !isMobile && (players === "single" || !names) && wordObj.guessed && (
             <span className="wordPoints">
               +{wordPoints(wordObj.word)} <small>PTS</small>
             </span>

@@ -40,7 +40,7 @@ import { flushHistoryOutbox, keepRun, outboxRun, removeRun, sendRun, type Outbox
 
 type State = ReturnType<typeof useGameStore.getState>;
 
-const TRACKED = ["infinite", "daily", "arcade", "babel"];
+const TRACKED = ["infinite", "daily", "arcade", "babel", "sprint"];
 const PAUSABLE = ["infinite", "arcade", "babel"];
 /** BABEL's screens between floors (where it can be saved) */
 const BETWEEN = ["lobby", "floor", "choice", "next", "shop", "event"];
@@ -153,6 +153,8 @@ interface RoundLog {
   repeats: number;
   /** The challenges in play (board mechanics, era rules, boss…) */
   tags: string[];
+  /** SPRINT: words the level asks for */
+  goal?: number;
   /** When the board's letters showed */
   revealAt?: number;
   /** Words with a letter showing: since when, and most letters seen */
@@ -192,6 +194,7 @@ const toRound = (word: string, words: Word[]): HistoryRound => {
     f: ordered,
     n: words.length,
     t: ordered.map((w) => (log.hits.has(w) ? ms(log, at(w)) : null)),
+    ...(log.goal ? { g: log.goal } : {}),
     ...(log.misses.length ? { x: [...log.misses] } : {}),
     ...(log.repeats ? { r: log.repeats } : {}),
     e: ms(log, Date.now()),
@@ -423,6 +426,7 @@ export function noteRoundClock(
   startedAt: number,
   durationMs: number,
   tags: string[] = [],
+  goal?: number,
 ) {
   if (!run) return;
   const key = `${screen}|${word}`;
@@ -437,6 +441,7 @@ export function noteRoundClock(
       misses: [],
       repeats: 0,
       tags: [...tags],
+      goal,
       hints: new Map(),
       lexio: [],
       lexioSeen: false,

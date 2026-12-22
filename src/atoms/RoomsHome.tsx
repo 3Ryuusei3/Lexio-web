@@ -67,7 +67,7 @@ export default function RoomsHome({
       </div>
       <span className="rooms-home__label rooms-home__label--center">{t("home.rooms.create")}</span>
       <div className="mode-picker__list">
-        {(["fiesta", "arcade", "babel"] as GameModeId[]).map((m) => (
+        {(["fiesta", "arcade", "babel", "sprint"] as GameModeId[]).map((m) => (
           <ModeRow
             key={m}
             mode={m}

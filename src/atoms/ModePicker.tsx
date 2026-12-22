@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { GameModeId } from "../modes/types";
@@ -45,6 +46,13 @@ export const MODE_SYMBOL: Partial<Record<GameModeId, React.ReactNode>> = {
       <path {...stroke} fill="currentColor" d="M12 4 21 19.5H3z" />
     </svg>
   ),
+  // A bolt, two dashes behind it: against the clock
+  sprint: (
+    <svg viewBox="0 0 24 24" className="mode-icon">
+      <path {...stroke} strokeWidth={2.4} fill="currentColor" d="M15.6 2.6 7.8 13.2h5L10.6 21.4 19.4 10h-5.2z" />
+      <path {...stroke} strokeWidth={3} d="M2.6 8.4h4.2M2.6 17h3.4" />
+    </svg>
+  ),
   // A party popper: four rays fanning out of its mouth (like the daily
   // sun's)
   fiesta: (
@@ -70,7 +78,7 @@ export const MODE_SYMBOL: Partial<Record<GameModeId, React.ReactNode>> = {
 };
 
 /** Home's modes as big tiles, in order (a new mode: one more here) */
-const TILE_MODES: GameModeId[] = ["arcade", "babel"];
+const TILE_MODES: GameModeId[] = ["arcade", "babel", "sprint"];
 
 /** Solo / group, each with its icon, outlined in the mode's colour */
 function ModeTags({ mode }: { mode: GameModeId }) {
@@ -168,6 +176,8 @@ interface Props {
   /** SEGUIR on INFINITO's tile with CLÁSICO's saved too: which one */
   onChooseSaved: () => void;
   resuming?: boolean;
+  /** Desktop: the grid's last tile (joining a room) */
+  lastTile?: ReactNode;
   /** Today's challenge already played (once known) */
   dailyPlayed?: boolean;
   /** Today's challenge already loaded (it can be played offline) */
@@ -185,6 +195,7 @@ export default function ModePicker({
   onResume,
   onChooseSaved,
   resuming = false,
+  lastTile,
   dailyPlayed,
   dailyReady,
 }: Props) {
@@ -268,13 +279,15 @@ export default function ModePicker({
           <span className="home-mode__icon" aria-hidden="true">
             {MODE_SYMBOL[m]}
           </span>
-          <span className="home-mode__name">{t(`modes.${m}`)}</span>
-          <span className="home-mode__desc">
-            {saved.length
-              ? savedLines(saved)
-              : t(m === "daily" && dailyPlayed ? "home.dailyPlayed" : `home.modeDesc.${m}`)}
+          <span className="home-mode__text">
+            <span className="home-mode__name">{t(`modes.${m}`)}</span>
+            <span className="home-mode__desc">
+              {saved.length
+                ? savedLines(saved)
+                : t(m === "daily" && dailyPlayed ? "home.dailyPlayed" : `home.modeDesc.${m}`)}
+            </span>
+            <ModeTags mode={m} />
           </span>
-          <ModeTags mode={m} />
           {!saved.length && <span className="home-mode__action">{t("home.play")}</span>}
         </button>
         {saved.length > 0 && (
@@ -296,7 +309,10 @@ export default function ModePicker({
     <div className="mode-picker">
       <h2 className="mode-picker__title">{t("home.whatToPlay")}</h2>
       {/* Phones: one mode per row; computers: a tile each */}
-      <div className="mode-picker__list">{modes.map(isMobile ? row : tile)}</div>
+      <div className="mode-picker__list">
+        {modes.map(isMobile ? row : tile)}
+        {!isMobile && lastTile}
+      </div>
     </div>
   );
 }

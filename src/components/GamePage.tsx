@@ -14,6 +14,7 @@ import {
   BabelShop,
   BabelSummary,
   FiestaScreen,
+  SprintScreen,
   ClansModal,
   GameLobby,
   GameLost,
@@ -24,6 +25,7 @@ import useBabelRoom from "../modes/babel/useBabelRoom";
 import useArcadeRoom from "../modes/arcade/useArcadeRoom";
 import { useTrackGroupSize } from "../modes/groupGoal";
 import useFiestaRoom, { useIsFiestaRoom } from "../modes/fiesta/useFiestaRoom";
+import useSprint, { useIsSprint } from "../modes/sprint/useSprint";
 import useBabelStore from "../store/useBabelStore";
 import useBabelReview from "../store/useBabelReview";
 import { useResetReview } from "../atoms/BabelReview";
@@ -139,6 +141,9 @@ const GamePage = () => {
   const isFiestaRoom = useIsFiestaRoom();
   const fiestaScreen =
     isFiestaRoom && (mode === "game" || mode === "lobby" || mode === "lost");
+  // SPRINT: its own game and end screens (alone and in a room)
+  useSprint();
+  const sprintScreen = useIsSprint() && (mode === "game" || mode === "lost");
   const fiestaHost = useGameStore((s) => s.role) === "host";
   // The start screen's music goes on in the room's waiting room: it changes
   // to the game's at the countdown
@@ -391,6 +396,8 @@ const GamePage = () => {
             reviewScreen
           ) : fiestaScreen ? (
             <FiestaScreen />
+          ) : sprintScreen ? (
+            <SprintScreen />
           ) : mode === "start" ? (
             <GameStart />
           ) : mode === "game" ? (

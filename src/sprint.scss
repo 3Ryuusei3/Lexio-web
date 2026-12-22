@@ -1,0 +1,841 @@
+// SPRINT (components/sprint): only what is its own. The bar, the tiles, the
+// words, the rows and the podium are the app's. Blue: --clr-sprint
+.btn.btn--sprint {
+  color: var(--clr-ink);
+  background-color: var(--clr-sprint);
+
+  &:hover,
+  &.selected {
+    background-color: #1ddad5;
+    background-color: color-mix(in srgb, var(--clr-sprint) 85%, var(--clr-ink));
+  }
+}
+.screen-ribbon.room-mode--sprint {
+  color: var(--clr-ink);
+  background: var(--clr-sprint);
+}
+
+// ── VERSUS / COOPERATIVO ──────────────────────────────────────────────────
+.sprint-kind {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  width: 100%;
+
+  &__options {
+    display: flex;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    background: var(--clr-dark);
+    border: var(--ink-w) solid var(--clr-ink);
+    border-radius: 0.875rem;
+  }
+  .room-lang-picker__option {
+    flex: 1 1 0;
+    padding-block: 0.5rem;
+    font-size: 1rem;
+  }
+  .room-lang-picker__option.is-active {
+    color: var(--clr-ink) !important;
+    background: var(--clr-sprint);
+  }
+  small,
+  &__note {
+    font-size: 0.8125rem;
+    line-height: 1.25;
+    text-align: center;
+    color: var(--clr-muted);
+  }
+  &__note b {
+    color: var(--clr-sprint);
+  }
+}
+
+// ── The words to find, and my place (VERSUS) ──────────────────────────────
+// On the box's top edge, as INFINITO's ribbons
+.sprint-board {
+  position: relative;
+}
+.sprint-sign {
+  position: absolute;
+  top: 0.25rem;
+  left: 50%;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  height: 3rem;
+  padding: 0 1.25rem;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--clr-ink);
+  background: var(--clr-sprint);
+  background-clip: padding-box;
+  border: var(--ink-w-lg) solid var(--clr-ink);
+  border-radius: 0.875rem;
+  box-shadow: 0 0.3125rem 0 var(--clr-ink);
+  translate: -50% -50%;
+  rotate: -1.5deg;
+  animation: sprint-sign-in 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+
+  // The number: a tile bigger than the sign, that jumps with each word
+  b {
+    display: grid;
+    place-items: center;
+    min-width: 3.75rem;
+    height: 3.75rem;
+    font-size: 2.625rem;
+    font-weight: 400;
+    line-height: 1;
+    background: var(--clr-cream);
+    background-clip: padding-box;
+    border: var(--ink-w-lg) solid var(--clr-ink);
+    border-radius: 0.875rem;
+    box-shadow: 0 0.25rem 0 var(--clr-ink);
+    animation: sprint-number 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  }
+  &.is-last b {
+    background-color: var(--clr-accent-primary);
+  }
+  &.is-done {
+    background-color: var(--clr-still);
+  }
+}
+@keyframes sprint-sign-in {
+  from {
+    opacity: 0;
+    transform: translateY(-1.5rem) scale(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes sprint-number {
+  0% {
+    transform: scale(1.7) rotate(-10deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+.mobile .sprint-sign {
+  gap: 0.375rem;
+  height: 1.75rem;
+  padding: 0 0.75rem;
+  font-size: 0.9375rem;
+  border-width: var(--ink-w);
+  border-radius: 0.625rem;
+  box-shadow: 0 0.1875rem 0 var(--clr-ink);
+
+  b {
+    min-width: 2.25rem;
+    height: 2.25rem;
+    font-size: 1.5rem;
+    border-width: var(--ink-w);
+    border-radius: 0.625rem;
+    box-shadow: 0 0.1875rem 0 var(--clr-ink);
+  }
+}
+// Phones, playing: room for the sign over the tiles (or over my place)
+.mobile body.kb-reserve .game__container.sprint-board.sprint-board {
+  padding-top: 1.5rem;
+}
+.sprint-row {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+.sprint-place {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0.125rem 0.625rem;
+  font-size: 1rem;
+  white-space: nowrap;
+  color: var(--clr-cream);
+  background: var(--clr-dark);
+  border: 0.15625rem solid var(--clr-ink);
+  border-radius: 0.75rem;
+
+  b {
+    font-weight: 400;
+    color: var(--clr-sprint);
+  }
+  &.is-first b {
+    color: var(--clr-accent-primary);
+  }
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+.mobile .sprint-place {
+  padding: 0 0.5rem;
+  font-size: 0.75rem;
+}
+
+// ── Between two levels ────────────────────────────────────────────────────
+.sprint-breather {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  width: 100%;
+  min-height: 0;
+  text-align: center;
+
+  &__done {
+    font-size: 2.25rem;
+    color: var(--clr-sprint);
+    text-shadow: 0 0.1875rem 0 var(--clr-ink);
+    animation: sprint-in 0.3s ease-out both;
+  }
+  &__points {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0.25rem 0.75rem;
+    font-size: 1.25rem;
+    color: var(--clr-accent-primary);
+    animation: sprint-in 0.3s ease-out 0.12s both;
+
+    b {
+      font-size: 2rem;
+      font-weight: 400;
+      color: var(--clr-cream);
+    }
+  }
+  &__next {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 22rem;
+    margin-top: 1rem;
+    padding: 1.25rem 2rem;
+    color: var(--clr-ink);
+    background: var(--clr-sprint);
+    background-clip: padding-box;
+    border: var(--ink-w-lg) solid var(--clr-ink);
+    border-radius: 1.25rem;
+    box-shadow: 0 var(--ink-drop) 0 var(--clr-ink);
+    animation: sprint-next 0.4s cubic-bezier(0.3, 1.4, 0.5, 1) 0.25s both;
+
+    strong {
+      font-size: 3rem;
+      font-weight: 400;
+      line-height: 1;
+    }
+  }
+  // It asks for more words: the card changes colour and says how many
+  &__next.is-more {
+    background-color: var(--clr-accent-primary);
+    animation: sprint-more 0.45s ease-out;
+  }
+  &__more {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    padding: 0.25rem 1rem;
+    font-size: 1.25rem;
+    line-height: 1.1;
+    white-space: nowrap;
+    background: var(--clr-lose);
+    border: var(--ink-w) solid var(--clr-ink);
+    border-radius: 0.75rem;
+    box-shadow: 0 0.1875rem 0 var(--clr-ink);
+    translate: -50% -60%;
+    rotate: -2deg;
+    animation: sprint-sign-in 0.4s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+  }
+  &__find {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.5rem;
+    white-space: nowrap;
+
+    b {
+      font-size: 2.75rem;
+      font-weight: 400;
+      line-height: 1;
+      animation: sprint-number 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+    }
+  }
+  &__bar {
+    width: 100%;
+    height: 0.625rem;
+    margin-top: 0.5rem;
+    overflow: hidden;
+    background: var(--clr-ink);
+    border-radius: 0.5rem;
+
+    i {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: var(--clr-cream);
+      transform-origin: left;
+      animation: sprint-bar linear both;
+    }
+  }
+}
+@keyframes sprint-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes sprint-next {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes sprint-more {
+  0% {
+    transform: none;
+  }
+  35% {
+    transform: scale(1.07);
+  }
+  100% {
+    transform: none;
+  }
+}
+// One per word to find; the ones it adds, on their own
+.sprint-pips {
+  display: flex;
+  gap: 0.375rem;
+
+  i {
+    width: 1.5rem;
+    height: 0.75rem;
+    background: var(--clr-ink);
+    border-radius: 0.375rem;
+  }
+  i.is-new {
+    background: var(--clr-lose);
+    outline: 0.1875rem solid var(--clr-ink);
+    animation: sprint-number 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) 0.1s both;
+  }
+}
+@keyframes sprint-bar {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+.mobile .sprint-breather {
+  gap: 0.25rem;
+  // (about a board and its words: the field stays where it is)
+  min-height: 15.25rem;
+
+  &__done {
+    font-size: 1.375rem;
+  }
+  &__points {
+    font-size: 0.875rem;
+
+    b {
+      font-size: 1.25rem;
+    }
+  }
+  &__next {
+    gap: 0.125rem;
+    min-width: 15rem;
+    margin-top: 0.625rem;
+    padding: 0.625rem 1.25rem 0.5rem;
+
+    strong {
+      font-size: 1.5rem;
+    }
+  }
+  &__bar {
+    margin-top: 0.375rem;
+  }
+  &__find {
+    gap: 0.375rem;
+    font-size: 1.0625rem;
+
+    b {
+      font-size: 1.875rem;
+    }
+  }
+  &__more {
+    padding: 0.125rem 0.75rem;
+    font-size: 0.9375rem;
+  }
+}
+
+// Playing on a phone the box has its height (what the keyboard leaves): the
+// breather fits in it, so the field never moves
+.mobile body.kb-reserve .sprint-breather {
+  min-height: 0;
+}
+.mobile .sprint-board:has(.sprint-breather) .sprint-row {
+  display: none;
+}
+@media (max-height: 600px) {
+  .mobile body.kb-reserve .sprint-breather .sprint-pips {
+    display: none;
+  }
+}
+
+// ── Standings ─────────────────────────────────────────────────────────────
+.sprint-table {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  .player-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 1rem;
+    color: var(--clr-cream);
+    background: var(--clr-dark);
+    border: 0.1875rem solid var(--clr-ink);
+    border-radius: 0.875rem;
+
+    h5 {
+      color: inherit;
+    }
+  }
+  .player-row.is-me {
+    border-color: var(--clr-sprint);
+
+    .sprint-table__name {
+      color: var(--clr-accent-primary);
+    }
+  }
+  &__name {
+    flex: 1 1 0;
+    min-width: 0;
+    text-align: left;
+  }
+  &__level {
+    flex: 0 0 auto;
+    font-size: 0.875rem;
+    color: var(--clr-sprint);
+  }
+}
+.sprint-standings {
+  .sprint-table {
+    max-width: 56rem;
+    margin: auto;
+  }
+  &__note {
+    text-align: center;
+    color: var(--clr-muted);
+  }
+}
+
+// ── The end ───────────────────────────────────────────────────────────────
+.sprint-end {
+  &__panels {
+    display: flex;
+    flex: 1 1 auto;
+    gap: 1.5rem;
+    width: 100%;
+    max-width: 72rem;
+    min-height: 0;
+    margin: 0 auto;
+  }
+  &__left,
+  &__ranking {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  &__left {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+
+    > * {
+      width: 100%;
+      max-width: none;
+    }
+    // (the levels: down to the ranking's foot)
+    > :last-child {
+      flex: 1 1 auto;
+    }
+  }
+  &__versus {
+    display: grid;
+    flex: 1 1 auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    align-items: end;
+    gap: 2rem;
+    width: 100%;
+    min-height: 0;
+
+    .sprint-table {
+      align-self: center;
+    }
+  }
+}
+// First screen: the points level by level. Many levels: they scroll, the
+// score stays at the foot
+.sprint-points {
+  margin-inline: auto;
+  min-height: 0;
+
+  tbody th small {
+    margin-left: 0.375rem;
+  }
+
+  > .babel-panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  &__scroll {
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+}
+html:not(.mobile) .sprint-end {
+  height: var(--box-h);
+
+  .sprint-points {
+    flex: 0 1 auto;
+    padding-top: 0.75rem;
+  }
+}
+// Second one: the levels, each a button that opens its words
+.sprint-levels.babel-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.sprint-levels__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3125rem;
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0 0 0.25rem;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  list-style: none;
+}
+// Computers: a level's words in the list's box: back on top, the levels
+// before and after at the foot
+.sprint-words.babel-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  min-height: 0;
+}
+.sprint-words {
+  &__head,
+  &__foot {
+    display: grid;
+    flex: 0 0 auto;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+
+    > :first-child {
+      justify-self: start;
+    }
+    > :last-child {
+      justify-self: end;
+    }
+  }
+  &__head strong {
+    font-size: 1.5rem;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--clr-sprint);
+  }
+  &__points {
+    font-size: 1rem;
+    color: var(--clr-text-secondary);
+
+    b {
+      margin-left: 0.375rem;
+      font-weight: 400;
+      color: var(--clr-accent-primary);
+    }
+  }
+  .btn.btn--xs {
+    gap: 0.25rem;
+    padding: 0.375rem 0.75rem;
+    font-size: 0.9375rem;
+  }
+  // (none that way: the other one stays where it is)
+  &__step:disabled {
+    visibility: hidden;
+  }
+  .history__chevron {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+  .history-board {
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+
+    // (the box is already there)
+    > .word-review {
+      justify-content: safe center;
+      max-width: none;
+      min-height: 0;
+      margin: 0;
+      padding: 0;
+      overflow-y: auto;
+      background: none;
+      border: 0;
+      box-shadow: none;
+
+      > p {
+        display: none;
+      }
+    }
+  }
+  .word-review__list {
+    column-gap: 2rem;
+    row-gap: 0;
+    margin: 0;
+  }
+  .word-review__word {
+    font-size: 1.1875rem;
+    line-height: 1.25;
+  }
+  .history-board__legend {
+    margin: 0;
+  }
+}
+.sprint-level {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr) auto 4rem 1.25rem;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.125rem 0.75rem 0.125rem 0.1875rem;
+  font-size: 1.125rem;
+  color: var(--clr-cream) !important;
+  text-align: left;
+  background: var(--clr-bg-primary-dim);
+  border: var(--ink-w) solid var(--clr-ink);
+  border-radius: 0.75rem;
+  box-shadow: none;
+
+  &:hover {
+    background: var(--clr-bg-primary);
+  }
+  &__n {
+    display: grid;
+    place-items: center;
+    height: 1.875rem;
+    color: var(--clr-sprint);
+    background: var(--clr-dark);
+    border-radius: 0.5rem;
+  }
+  &.is-done &__n {
+    color: var(--clr-ink);
+    background: var(--clr-sprint);
+  }
+  &__word {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  &__found {
+    font-size: 1rem;
+    color: var(--clr-text-secondary);
+  }
+  &__points {
+    font-weight: 400;
+    text-align: right;
+    color: var(--clr-accent-primary);
+  }
+  .history__chevron {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+}
+.mobile .sprint-level {
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  font-size: 1rem;
+}
+.mobile .sprint-points tbody th small {
+  display: block;
+  margin-left: 0;
+}
+.sprint-podium {
+  .fiesta-podium__col--1 .fiesta-podium__block {
+    height: 16rem;
+  }
+  .fiesta-podium__col--2 .fiesta-podium__block {
+    height: 11rem;
+  }
+  .fiesta-podium__col--3 .fiesta-podium__block {
+    height: 8rem;
+  }
+}
+.mobile .sprint-end {
+  .sprint-end__panels {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .sprint-end__versus {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+  }
+}
+.mobile .sprint-podium {
+  align-self: stretch;
+  gap: 0.5rem;
+
+  .fiesta-podium__col {
+    min-width: 0;
+
+    h5 {
+      max-width: 100%;
+      font-size: 1rem;
+    }
+  }
+  .fiesta-podium__block {
+    padding-top: 0.5rem;
+    font-size: 2.25rem;
+  }
+  .fiesta-podium__col--1 .fiesta-podium__block {
+    height: 7rem;
+  }
+  .fiesta-podium__col--2 .fiesta-podium__block {
+    height: 5rem;
+  }
+  .fiesta-podium__col--3 .fiesta-podium__block {
+    height: 3.5rem;
+  }
+}
+
+// Small phones, creating the room: its extra line has to fit (375×667)
+@media (max-height: 700px) {
+  .mobile .game__container--home:has(.mode-head__badge--sprint):has(.room-create-line .room-lang-picker + .room-lang-picker) {
+    .home__container {
+      gap: 0.625rem;
+    }
+    .room-create-line {
+      gap: 0.3125rem;
+
+      > .room-lang-picker {
+        padding-block: 0.3125rem;
+      }
+    }
+  }
+}
+
+// Two players: no gap where the third would be
+.sprint-podium .fiesta-podium__col:empty {
+  display: none;
+}
+
+// COOPERATIVO: what each one gave, two by two (a big group scrolls inside:
+// the panel keeps its size)
+.sprint-gave.score__container--box {
+  flex: 0 0 auto;
+  // (dark, like every box of the end screens; its rows, as the levels')
+  background-color: var(--clr-dark);
+
+  > p {
+    margin: 0 0 0.5rem;
+    font-size: 0.875rem;
+    text-align: center;
+    color: var(--clr-accent-primary);
+  }
+  .sprint-table {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.375rem;
+    max-height: 8.5rem;
+    overflow-y: auto;
+  }
+  .sprint-table .player-row {
+    gap: 0.5rem;
+    background: var(--clr-bg-primary-dim);
+    padding: 0.25rem 0.625rem 0.25rem 0.5rem;
+  }
+}
+.mobile .sprint-table {
+  h5 {
+    font-size: 1.0625rem;
+  }
+  .player-row {
+    gap: 0.5rem;
+    padding: 0.375rem 0.625rem;
+  }
+}
+// Phones: SALIR and the other one, equal parts whatever they say
+.mobile .sprint-actions .btn {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-inline: 0.5rem;
+  white-space: normal;
+  line-height: 1.1;
+}
+.mobile .sprint-actions .btn:disabled {
+  font-size: 0.875rem;
+}
+
+// VERSUS live: read from the sofa on the main screen. A long list: tighter
+// rows, then its own scroll
+html:not(.mobile) .sprint-standings .sprint-table {
+  max-height: 34rem;
+  overflow-y: auto;
+
+  .player-row {
+    flex: 0 0 auto;
+    padding: 0.75rem 1.5rem;
+  }
+  h5 {
+    font-size: 1.625rem;
+  }
+  .sprint-table__level {
+    font-size: 1.25rem;
+  }
+  &:has(> :nth-child(7)) .player-row {
+    padding-block: 0.25rem;
+  }
+}
+// Phones: no logo over it while the game is on; its place, for the way out
+// and the sign
+.mobile .container > .game__container.sprint-standings {
+  margin-top: 3.75rem;
+}

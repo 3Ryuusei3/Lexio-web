@@ -12,7 +12,7 @@
 import { supabase } from "../lib/supabase";
 import useAuthStore from "../store/useAuthStore";
 
-export type HowtoMode = "lexio" | "arcade" | "infinite" | "babel" | "daily" | "fiesta";
+export type HowtoMode = "lexio" | "arcade" | "infinite" | "babel" | "daily" | "fiesta" | "sprint";
 
 export const HOWTO_VERSION: Record<HowtoMode, number> = {
   lexio: 1,
@@ -21,6 +21,7 @@ export const HOWTO_VERSION: Record<HowtoMode, number> = {
   babel: 1,
   daily: 1,
   fiesta: 1,
+  sprint: 1,
 };
 
 const KEY = "woses-howto-seen";

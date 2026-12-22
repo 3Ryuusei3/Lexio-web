@@ -8,6 +8,7 @@ import arcadeMode from "./arcade";
 import dailyMode from "./daily";
 import babelMode from "./babel";
 import fiestaMode from "./fiesta";
+import sprintMode from "./sprint";
 import { computeEffects } from "./babel/cards";
 import useBabelStore from "../store/useBabelStore";
 import useArcadeStore from "../store/useArcadeStore";
@@ -23,6 +24,7 @@ const MODES: Partial<Record<GameModeId, GameModeDefinition>> = {
   daily: dailyMode,
   babel: babelMode,
   fiesta: fiestaMode,
+  sprint: sprintMode,
 };
 
 /** Modes this version of the app can play (sent when joining a room) */

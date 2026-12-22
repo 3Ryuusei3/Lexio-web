@@ -89,7 +89,7 @@ export async function insertRunScore(s: NewRunScore) {
   return done;
 }
 
-/** Top of a mode: by floor reached, then points (arcade: by points). With
+/** Top of a mode: by floor reached, then points (arcade, sprint: by points). With
  *  from/to, that week. */
 export async function getRunTopScores(
   mode: GameModeId,
@@ -99,8 +99,8 @@ export async function getRunTopScores(
   to?: string,
   limit = 10,
 ) {
-  // INFINITO arcade ranks by points (its levels are close to everyone's)
-  const rpc = mode === "arcade" ? "get_run_top_scores_by_score" : "get_run_top_scores";
+  // INFINITO arcade and SPRINT rank by points
+  const rpc = mode === "arcade" || mode === "sprint" ? "get_run_top_scores_by_score" : "get_run_top_scores";
   const { data, error } = await supabase.rpc(rpc, {
     p_mode: mode,
     p_difficulty: difficulty,

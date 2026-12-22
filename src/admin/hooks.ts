@@ -58,5 +58,6 @@ export const MODE_COLORS: Record<string, string> = {
   babel: "#4dabf7",
   daily: "#51cf66",
   fiesta: "#f06595",
+  sprint: "#3bc9db",
   relampago: "#ff922b",
 };

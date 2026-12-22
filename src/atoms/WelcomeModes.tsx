@@ -18,7 +18,7 @@ export default function WelcomeModes() {
   const { t } = useTranslation();
   // (no daily challenge in English: its word is Spanish)
   const playLanguage = usePlayLanguage();
-  const modes = (["arcade", "babel", "daily", "fiesta"] as GameModeId[]).filter(
+  const modes = (["arcade", "babel", "sprint", "daily", "fiesta"] as GameModeId[]).filter(
     (m) => m !== "daily" || playLanguage !== "en",
   );
   const [index, setIndex] = useState(0);

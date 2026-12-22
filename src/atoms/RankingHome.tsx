@@ -9,9 +9,9 @@ import { MODE_SYMBOL } from "./ModePicker";
 import SegmentedTabs from "./SegmentedTabs";
 import TopScores from "./TopScores";
 
-type RankedMode = Extract<GameModeId, "arcade" | "babel" | "daily">;
+type RankedMode = Extract<GameModeId, "arcade" | "babel" | "sprint" | "daily">;
 // (CLÁSICO's, an old mode, only in its own menu)
-const RANKED: RankedMode[] = ["arcade", "babel", "daily"];
+const RANKED: RankedMode[] = ["arcade", "babel", "sprint", "daily"];
 const DIFFICULTIES: Difficulty[] = ["kids", "easy", "medium", "hard"];
 
 /** A ranking's difficulties, each in its colour */

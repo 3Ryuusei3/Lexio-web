@@ -1,5 +1,8 @@
 import { useTranslation } from "react-i18next";
 
+/** Letters of a code */
+export const ROOM_CODE_LENGTH = 6;
+
 /** A room's code (and, in the installed app, its QR: the phone's camera app
  *  would open the link in the browser, outside the app) */
 export default function RoomCodeField({
@@ -9,6 +12,7 @@ export default function RoomCodeField({
   onChange,
   onEnter,
   onScan,
+  tiles = false,
 }: {
   id?: string;
   value: string;
@@ -17,28 +21,54 @@ export default function RoomCodeField({
   onEnter: () => void;
   /** Shows the scanner's button */
   onScan?: () => void;
+  /** As six letter tiles (the real field, unseen, over them) */
+  tiles?: boolean;
 }) {
   const { t } = useTranslation();
+  const input = (
+    <input
+      id={id}
+      type="text"
+      placeholder={t("gameStart.roomCode")}
+      aria-label={t("gameStart.roomCode")}
+      value={value}
+      disabled={disabled}
+      maxLength={ROOM_CODE_LENGTH}
+      autoCapitalize="characters"
+      autoComplete="off"
+      autoCorrect="off"
+      spellCheck={false}
+      enterKeyHint="go"
+      onChange={(e) =>
+        onChange(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))
+      }
+      onKeyDown={(e) => {
+        if (e.key === "Enter") onEnter();
+      }}
+    />
+  );
   return (
     <div className="room-code-field">
-      <input
-        id={id}
-        type="text"
-        placeholder={t("gameStart.roomCode")}
-        aria-label={t("gameStart.roomCode")}
-        value={value}
-        disabled={disabled}
-        maxLength={6}
-        autoCapitalize="characters"
-        autoComplete="off"
-        autoCorrect="off"
-        spellCheck={false}
-        enterKeyHint="go"
-        onChange={(e) => onChange(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") onEnter();
-        }}
-      />
+      {tiles ? (
+        <div className="room-code-tiles">
+          {input}
+          {Array.from({ length: ROOM_CODE_LENGTH }, (_, i) => (
+            <span
+              key={i}
+              aria-hidden="true"
+              className={`room-code-tiles__tile ${value[i] ? "is-filled" : ""} ${
+                i === Math.min(value.length, ROOM_CODE_LENGTH - 1)
+                  ? "is-next"
+                  : ""
+              }`}
+            >
+              {value[i]}
+            </span>
+          ))}
+        </div>
+      ) : (
+        input
+      )}
       {onScan && (
         <button
           type="button"

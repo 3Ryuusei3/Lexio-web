@@ -23,6 +23,10 @@ import useGroupName from "../hooks/useGroupName";
 import useBabelStore from "../store/useBabelStore";
 import { prepareBabelRoomRun, resetBabelRun } from "../modes/babel/controller";
 import useFiestaStore from "../store/useFiestaStore";
+import useSprintStore from "../store/useSprintStore";
+import SprintKindPicker from "../atoms/SprintKindPicker";
+import { prepareSprint } from "../modes/sprint/controller";
+import { useSprintPlayers } from "../modes/sprint/useSprint";
 import { arcadeRoundTime } from "../modes/arcade";
 import useArcadeStore, { resetArcadeRun } from "../store/useArcadeStore";
 import { ArcadeIntro } from "./arcade/ArcadeBetween";
@@ -52,6 +56,10 @@ export default function GameRoom() {
   const myUserId = useAuthStore((s) => s.profile?.id);
   const isBabel = gameMode === "babel";
   const isFiesta = gameMode === "fiesta";
+  const isSprint = gameMode === "sprint";
+  // (phones: how the host has set it)
+  const sprintKind = useSprintStore((s) => s.kind);
+  const sprintPlayers = useSprintPlayers();
   const captainId = useBabelStore((s) => s.captainId);
 
   // Genera la palabra de la primera ronda (solo host; respeta la dificultad)
@@ -126,6 +134,10 @@ export default function GameRoom() {
       if (isFiesta) {
         const { resetFiesta } = await import("../modes/fiesta/controller");
         resetFiesta(trial);
+      }
+      // SPRINT: its first boards, picked while the room waited
+      if (isSprint && useSprintStore.getState().boards.length === 0) {
+        await prepareSprint(useSprintStore.getState().roomKind, sprintPlayers);
       }
       // (INFINITO: the fresh run was set with its welcome)
       // INFINITO arcade: level 1's era can add seconds (RELOJ GENEROSO)
@@ -411,6 +423,7 @@ export default function GameRoom() {
               </div>
             )}
             {isFiesta && <FiestaRoomSettings />}
+            {isSprint && <SprintKindPicker />}
             {startBlock}
           </div>
         ) : showJoinForm ? (
@@ -471,6 +484,11 @@ export default function GameRoom() {
                   : t("game.waitingForHost")}
               </p>
             </div>
+            {isSprint && sprintKind !== "solo" && (
+              <p className="sprint-kind__note">
+                <b>{t(`sprint.kinds.${sprintKind}`)}</b> {t(`sprint.kindDesc.${sprintKind}`)}
+              </p>
+            )}
             <RoomLanguageBar />
             {howtoButton}
             {roomTabs}

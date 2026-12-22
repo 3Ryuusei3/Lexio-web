@@ -63,13 +63,15 @@ import {
 import { isValidPlayerName } from "../utils";
 import ModePicker, { MODE_SYMBOL, ModeHeader } from "../atoms/ModePicker";
 import HomeNav, { type HomeTab } from "../atoms/HomeNav";
-import RoomCodeField from "../atoms/RoomCodeField";
+import RoomCodeField, { ROOM_CODE_LENGTH } from "../atoms/RoomCodeField";
 import RoomsHome from "../atoms/RoomsHome";
 import RankingHome, { RankingDifficulties } from "../atoms/RankingHome";
 import ClassicModeModal, { ClassicModeInfo } from "../atoms/ClassicModeModal";
 import useSlideIn from "../hooks/useSlideIn";
 import GroupNameModal from "../atoms/GroupNameModal";
 import PlayAsPicker from "../atoms/PlayAsPicker";
+import SprintKindPicker from "../atoms/SprintKindPicker";
+import useSprintStore from "../store/useSprintStore";
 import RoomLanguagePicker from "../atoms/RoomLanguagePicker";
 import type { Language } from "../i18n/config";
 import { inviteToRoom } from "../services/notifications";
@@ -95,6 +97,7 @@ const MODE_SOUND: Partial<Record<GameModeId, SfxName>> = {
   daily: "modeDaily",
   babel: "modeBabel",
   fiesta: "modeFiesta",
+  sprint: "speedUp",
 };
 
 /** The difficulty's tap: higher the harder */
@@ -106,7 +109,7 @@ const DIFFICULTY_RATE: Partial<Record<Difficulty, number>> = {
 };
 
 /** Modes that can be played in a room */
-const ROOM_MODES: GameModeId[] = ["arcade", "infinite", "babel", "fiesta"];
+const ROOM_MODES: GameModeId[] = ["arcade", "infinite", "babel", "fiesta", "sprint"];
 /** Only in a room, and always with a main screen (FIESTA) */
 const ROOM_ONLY: GameModeId[] = ["fiesta"];
 
@@ -190,6 +193,9 @@ export default function GameStart() {
   // The daily challenge is a mode (remembered, like the difficulty)
   const isDailyChallengeSelected = gameMode === "daily";
   const isMobileUa = useMobileLayout();
+  // SPRINT in a room: each for themselves or all together
+  const sprintKind = useSprintStore((s) => s.roomKind);
+  const sprintRoom = gameMode === "sprint" && players === "multi";
   const showInstall = isMobileUa && !isInstalledPwa();
   const { t } = useTranslation();
   // No connection: no rooms, no FIESTA (see needsConnection)
@@ -648,7 +654,7 @@ export default function GameStart() {
         mode={
           classicTab
             ? "infinite"
-            : gameMode === "babel" || gameMode === "arcade"
+            : gameMode === "babel" || gameMode === "arcade" || gameMode === "sprint"
               ? gameMode
               : "infinite"
         }
@@ -716,6 +722,8 @@ export default function GameStart() {
           ? "btn--classic"
           : gameMode === "fiesta"
             ? "btn--lose"
+            : gameMode === "sprint"
+            ? "btn--sprint"
             : difficulty === "kids"
               ? "btn--kids"
               : difficulty === "easy"
@@ -926,9 +934,10 @@ export default function GameStart() {
     );
   // The room's code, on the home and in FIESTA's menu
   const codeProblem = codeError ? t("gameStart.invalidCode") : joinError;
-  const codeField = (id?: string) => (
+  const codeField = (id?: string, tiles = false) => (
     <RoomCodeField
       id={id}
+      tiles={tiles}
       value={joinCode}
       disabled={!online && !joinMode}
       onChange={(code) => {
@@ -939,6 +948,32 @@ export default function GameStart() {
       onEnter={() => void joinWithCode(joinCode)}
       onScan={canScanQr ? () => setScannerOpen(true) : undefined}
     />
+  );
+  // Desktop: joining a room, the grid's last box (not a mode: no colour of its own)
+  const joinTile = (
+    <div className="home-mode home-join">
+      {/* (a click anywhere on it: to write) */}
+      <label htmlFor="home-room-code" className="home-join__body">
+        <span className="home-join__title">{t("home.rooms.joinTitle")}</span>
+        {codeField("home-room-code", true)}
+        <span className={`home-join__hint ${codeProblem ? "is-error" : ""}`} role="status">
+          {codeProblem ?? t(online ? "home.rooms.typeCode" : "offline.roomsNeedConnection")}
+        </span>
+      </label>
+      <button
+        type="button"
+        className="btn home-join__go"
+        disabled={!online || joining}
+        // (the code not whole yet: to write it)
+        onClick={() =>
+          joinCode.length < ROOM_CODE_LENGTH
+            ? document.getElementById("home-room-code")?.focus()
+            : void joinWithCode(joinCode)
+        }
+      >
+        {t("home.rooms.enter")}
+      </button>
+    </div>
   );
   const installButton = showInstall && (
     <button
@@ -1023,29 +1058,8 @@ export default function GameStart() {
                     resuming={resumeBusy}
                     dailyPlayed={playedCheck ?? undefined}
                     dailyReady={!!dailyChallenge}
+                    lastTile={homeMain && joinTile}
                   />
-                )}
-                {/* Desktop: joining a room, under the modes */}
-                {homeMain && !isMobileUa && (
-                  <div className="home-join-strip">
-                    <span className="home-join-strip__icon" aria-hidden="true" />
-                    <label
-                      htmlFor="home-room-code"
-                      className={`home-join-strip__label ${codeProblem ? "is-error" : ""}`}
-                    >
-                      {codeProblem ??
-                        t(online ? "home.rooms.haveCode" : "offline.roomsNeedConnection")}
-                    </label>
-                    {codeField("home-room-code")}
-                    <button
-                      type="button"
-                      className="btn btn--win"
-                      disabled={!online || joining}
-                      onClick={() => void joinWithCode(joinCode)}
-                    >
-                      {t("home.rooms.join")}
-                    </button>
-                  </div>
                 )}
               </>
             ) : (
@@ -1182,7 +1196,10 @@ export default function GameStart() {
                         </>
                       )
                     ) : (
+                      <>
+                      {gameMode === "sprint" && !isMobileUa && <SprintKindPicker note={false} />}
                       <div className="room-create-line">
+                      {gameMode === "sprint" && isMobileUa && <SprintKindPicker row />}
                       {/* The screen, picked like the language: the title
                          on top, two options */}
                       <div
@@ -1210,6 +1227,7 @@ export default function GameStart() {
                       </div>
                       {roomLanguagePicker}
                       </div>
+                      </>
                     )}
                   </div>
                   {/* Desktop, INFINITO: CLÁSICO's tab, what it is */}
@@ -1241,11 +1259,14 @@ export default function GameStart() {
                 {/* (not with a game saved: its box says enough) */}
                 {!joinMode && !classicTab && !classicRanking && !savedHere && !(fiestaTwoSteps && fiestaStep === 2) && (
                   <p className={`mode-explain mode-explain--${gameMode}`}>
-                    {/* The mode's name first, in its colour */}
+                    {/* The mode's name first, in its colour (SPRINT's room:
+                        what the picked way of playing it means) */}
                     <b className="mode-explain__mode">
-                      {t(`modes.${gameMode}`)}:
+                      {sprintRoom ? t(`sprint.kinds.${sprintKind}`) : t(`modes.${gameMode}`)}:
                     </b>{" "}
-                    {t(`home.explain.${gameMode}`)}
+                    {sprintRoom
+                      ? t(`sprint.kindDesc.${sprintKind}`)
+                      : t(`home.explain.${gameMode}`)}
                   </p>
                 )}
               </>
