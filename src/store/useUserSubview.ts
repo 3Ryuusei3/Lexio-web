@@ -9,6 +9,9 @@ import { create } from "zustand";
 const useUserSubview = create<{
   back: (() => void) | null;
   setBack: (back: (() => void) | null) => void;
+  /** Phones, editing the profile: its buttons take the bottom menu's place */
+  editing: boolean;
+  setEditing: (editing: boolean) => void;
   wantEdit: boolean;
   setWantEdit: (wantEdit: boolean) => void;
   /** The game history's own screen (from CUENTA), in place of the page */
@@ -22,6 +25,8 @@ const useUserSubview = create<{
   setHistory: (history, height = null) => set({ history, historyHeight: height }),
   back: null,
   setBack: (back) => set({ back }),
+  editing: false,
+  setEditing: (editing) => set({ editing }),
   wantEdit: false,
   setWantEdit: (wantEdit) => set({ wantEdit }),
 }));

@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import i18n from "i18next";
 import { useTranslation } from "react-i18next";
@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import closeIcon from "../assets/close.svg";
 import userIcon from "../assets/user.svg";
 import usePlayerReady from "../hooks/usePlayerReady";
+import useMobileLayout from "../hooks/useMobileLayout";
 import useNameStatus from "../hooks/useNameStatus";
 import useNameMessage from "../hooks/useNameMessage";
 import {
@@ -829,17 +830,38 @@ function LetterModal({
   );
 }
 
-/** The account's icon: a drawing (the clans') or a letter, on a square tile
- *  of any colour, the drawing itself in any colour too. The name's initial
- *  on cream (dark ink) is everyone's tile: saved as no icon. */
-function IconEditor({ profile, onClose }: { profile: Profile; onClose: () => void }) {
+/** The account's name and icon, together. The icon: a drawing (the clans')
+ *  or a letter, on a square tile of any colour, the drawing itself in any
+ *  colour too. The name's initial on cream (dark ink) is everyone's tile:
+ *  saved as no icon. */
+function ProfileEditor({
+  profile,
+  onClose,
+  inSection,
+}: {
+  profile: Profile;
+  onClose: () => void;
+  inSection: boolean;
+}) {
   const { t } = useTranslation();
+  // Phones: its buttons in the bottom bar, instead of the menu
+  const inBar = useMobileLayout() && inSection;
+  useEffect(() => {
+    useUserSubview.getState().setEditing(inBar);
+    return () => useUserSubview.getState().setEditing(false);
+  }, [inBar]);
   const setProfile = useAuthStore((s) => s.setProfile);
-  const initial = (profile.name.trim()[0] ?? "?").toUpperCase();
+  const [name, setName] = useState(profile.name);
+  const renamed = name !== profile.name;
+  const { status, checking } = useNameStatus(name, renamed);
+  const nameMsg = useNameMessage(name, status, checking, true);
+  const initial = (name.trim()[0] ?? profile.name.trim()[0] ?? "?").toUpperCase();
   const savedLetter = iconLetter(profile.icon);
-  // "" = a letter tile (the saved one, or the initial)
+  // "" = a letter tile (the picked one, or the initial of the name as it's
+  // being written)
   const [emblem, setEmblem] = useState(profile.icon && !savedLetter ? profile.icon : "");
-  const [letter, setLetter] = useState(savedLetter ?? initial);
+  const [pickedLetter, setPickedLetter] = useState(savedLetter);
+  const letter = pickedLetter ?? initial;
   const [color, setColor] = useState<UserColor>(
     profile.icon ? (profile.icon_color ?? "yellow") : "cream",
   );
@@ -849,27 +871,74 @@ function IconEditor({ profile, onClose }: { profile: Profile; onClose: () => voi
   const [error, setError] = useState<AuthErrorKey | null>(null);
   const isDefault = !emblem && letter === initial && color === "cream" && ink === "ink";
   const icon = emblem || (isDefault ? null : letterIcon(letter));
-  const unchanged =
+  const sameIcon =
     icon === (profile.icon ?? null) &&
     (icon === null ||
       (color === (profile.icon_color ?? "yellow") && ink === (profile.icon_ink ?? "ink")));
+  const canSave = !busy && (renamed ? nameMsg.usable : !sameIcon);
 
   const save = async () => {
-    if (busy || unchanged) return;
+    if (!canSave) return;
     setBusy(true);
     setError(null);
     try {
-      setProfile(await setProfileIcon(icon, icon ? color : "cream", icon ? ink : "ink"));
+      // The name first: it's the one that can be refused (taken, changed not
+      // long ago), and then nothing is saved
+      if (renamed) setProfile(await claimName(name));
+      if (!sameIcon)
+        setProfile(await setProfileIcon(icon, icon ? color : "cream", icon ? ink : "ink"));
       onClose();
     } catch (e) {
-      setError(e instanceof AuthError ? e.key : "generic");
+      setError(errorKey(e));
     } finally {
       setBusy(false);
     }
   };
 
+  // (out of the form when in the bar: `form` ties them)
+  const actions = (
+    <>
+      <button type="button" className="btn btn--ghost btn--sm" onClick={onClose}>
+        {t("common.cancel")}
+      </button>
+      <button
+        type="submit"
+        form="profile-editor"
+        className="btn btn--sm access-modal__grow"
+        disabled={!canSave}
+      >
+        {t("common.save")}
+      </button>
+    </>
+  );
+  // Phones: the error may be under the bar or out of the screen
+  const errorRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (error && inBar) errorRef.current?.scrollIntoView({ block: "center" });
+  }, [error, inBar]);
+  const main = document.querySelector("main");
+
   return (
-    <div className="access-modal__form icon-editor">
+    <form
+      id="profile-editor"
+      className="access-modal__form icon-editor profile-editor"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void save();
+      }}
+    >
+      <NameField
+        id="access-new-name"
+        label={t("auth.nameLabel")}
+        value={name}
+        onChange={(v) => {
+          setName(v);
+          setError(null);
+        }}
+        // (its own name: when it can be changed)
+        message={renamed ? nameMsg.message : t("auth.changeNameHint")}
+        tone={renamed ? nameMsg.tone : "muted"}
+      />
       <IconCustomizer
         preview={<PlayerTile size="lg" preview={{ icon: emblem || letterIcon(letter), color, ink }} />}
         emblem={emblem}
@@ -887,25 +956,21 @@ function IconEditor({ profile, onClose }: { profile: Profile; onClose: () => voi
           letter={letter}
           color={color}
           ink={ink}
-          onPick={setLetter}
+          onPick={setPickedLetter}
           onClose={() => setLetters(false)}
         />
       )}
-      <ErrorLine error={error} />
-      <div className="access-modal__row">
-        <button type="button" className="btn btn--ghost btn--sm" onClick={onClose}>
-          {t("common.cancel")}
-        </button>
-        <button
-          type="button"
-          className="btn btn--sm access-modal__grow"
-          disabled={busy || unchanged}
-          onClick={() => void save()}
-        >
-          {t("common.save")}
-        </button>
+      <div ref={errorRef}>
+        <ErrorLine error={error} />
       </div>
-    </div>
+      {inBar && main ? (
+        createPortal(<div className="screen-actions profile-editor__actions">{actions}</div>, main)
+      ) : (
+        <div className="access-modal__row access-modal__row--even profile-editor__actions">
+          {actions}
+        </div>
+      )}
+    </form>
   );
 }
 
@@ -913,36 +978,30 @@ function IconEditor({ profile, onClose }: { profile: Profile; onClose: () => voi
  *  section) */
 export function ProfileView({ onDone, inSection = false }: { onDone: () => void; inSection?: boolean }) {
   const { t } = useTranslation();
-  const { user, profile, setProfile } = useAuthStore();
-  const [renaming, setRenaming] = useState(false);
-  const [editingIcon, setEditingIcon] = useState(false);
-  const [draft, setDraft] = useState(profile?.name ?? "");
+  const { user, profile } = useAuthStore();
+  const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<AuthErrorKey | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const { status, checking } = useNameStatus(draft, renaming);
-  // Inside one of its views (icon, name, deleting): "Mi usuario" hides its
+  // Inside one of its views (editing, deleting): "Mi usuario" hides its
   // tabs and its "back" comes back here
-  const inSubview = editingIcon || renaming || confirmDelete;
+  const inSubview = editing || confirmDelete;
   useEffect(() => {
     if (!inSection || !inSubview) return;
     useUserSubview.getState().setBack(() => {
-      setEditingIcon(false);
-      setRenaming(false);
+      setEditing(false);
       setConfirmDelete(false);
     });
     return () => useUserSubview.getState().setBack(null);
   }, [inSection, inSubview]);
-  const nameMsg = useNameMessage(draft, status, checking, true);
-  // "Mi cuenta" (the section's heading) asks for the icon editor
+  // "Mi cuenta" (the section's heading) asks for the editor
   const wantEdit = useUserSubview((s) => s.wantEdit);
   useEffect(() => {
     if (!wantEdit) return;
     useUserSubview.getState().setWantEdit(false);
-    setRenaming(false);
     setConfirmDelete(false);
     setError(null);
-    setEditingIcon(true);
+    setEditing(true);
   }, [wantEdit]);
 
   const google = hasGoogle(user);
@@ -968,19 +1027,11 @@ export function ProfileView({ onDone, inSection = false }: { onDone: () => void;
 
   if (!profile) return null;
 
-  const saveName = () => {
-    if (!nameMsg.usable || busy || draft === profile.name) return;
-    void run(async () => {
-      setProfile(await claimName(draft));
-      setRenaming(false);
-    });
-  };
-
   return (
     <>
       {!inSection && <Avatar verified />}
       {!inSubview && (
-        <div className="access-modal__header">
+        <div className={`access-modal__header ${google ? "" : "access-modal__header--password"}`}>
           {!inSection && <h2 className="access-modal__name">{profile.name}</h2>}
           <span className="access-modal__kind">
             {google ? <GoogleLogo /> : <Icon name="key" />}
@@ -989,50 +1040,12 @@ export function ProfileView({ onDone, inSection = false }: { onDone: () => void;
         </div>
       )}
 
-      {editingIcon ? (
-        <IconEditor profile={profile} onClose={() => setEditingIcon(false)} />
-      ) : renaming ? (
-        <form
-          className="access-modal__form"
-          onSubmit={(e) => {
-            e.preventDefault();
-            saveName();
-          }}
-        >
-          <NameField
-            id="access-new-name"
-            label={t("auth.newNameLabel")}
-            value={draft}
-            onChange={(v) => {
-              setDraft(v);
-              setError(null);
-            }}
-            message={nameMsg.message}
-            tone={nameMsg.tone}
-            autoFocus
-          />
-          <Note>{t("auth.changeNameHint")}</Note>
-          <ErrorLine error={error} />
-          <div className="access-modal__row">
-            <button
-              type="button"
-              className="btn btn--ghost btn--sm"
-              onClick={() => {
-                setRenaming(false);
-                setError(null);
-              }}
-            >
-              {t("common.cancel")}
-            </button>
-            <button
-              type="submit"
-              className="btn btn--sm access-modal__grow"
-              disabled={!nameMsg.usable || busy || draft === profile.name}
-            >
-              {t("common.save")}
-            </button>
-          </div>
-        </form>
+      {editing ? (
+        <ProfileEditor
+          profile={profile}
+          onClose={() => setEditing(false)}
+          inSection={inSection}
+        />
       ) : confirmDelete ? (
         <BabelPanel label={t("auth.deleteTitle")} tone="pink" className="access-modal__panel">
           <p className="access-modal__panel-text">{t("auth.deleteBody")}</p>
@@ -1067,7 +1080,7 @@ export function ProfileView({ onDone, inSection = false }: { onDone: () => void;
       ) : (
         <>
           {!google && (
-            <BabelPanel label={t("auth.recovery")} className="access-modal__panel">
+            <BabelPanel label={t("auth.recovery")} className="access-modal__panel access-modal__recovery">
               <p className="access-modal__panel-text">{t("auth.linkGoogleHint")}</p>
               <GoogleButton
                 label={t("auth.linkGoogle")}
@@ -1088,31 +1101,22 @@ export function ProfileView({ onDone, inSection = false }: { onDone: () => void;
             {t("clans.myClans")}
           </button>}
           <ErrorLine error={error} />
-          <button
-            type="button"
-            className="btn btn--cream btn--sm w100 access-modal__icon-btn"
-            onClick={() => {
-              setError(null);
-              setEditingIcon(true);
-            }}
-          >
-            <PlayerTile size="sm" />
-            {t("user.icon.change")}
-          </button>
-          <div className="access-modal__row">
+          <div className="access-modal__row access-modal__row--even">
+            {/* The name and the icon */}
             <button
               type="button"
-              className="btn btn--cream btn--sm access-modal__grow"
+              className="btn btn--cream btn--sm access-modal__icon-btn"
               onClick={() => {
-                setDraft(profile.name);
-                setRenaming(true);
+                setError(null);
+                setEditing(true);
               }}
             >
-              {t("auth.changeName")}
+              <PlayerTile size="sm" />
+              {t("user.editProfile")}
             </button>
             <button
               type="button"
-              className="btn btn--ghost btn--sm access-modal__grow"
+              className="btn btn--ghost btn--sm"
               disabled={busy}
               onClick={() =>
                 run(async () => {

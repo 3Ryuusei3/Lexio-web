@@ -29,3 +29,4 @@ paths:
 - `run_scores` (modos nuevos: `mode`, `difficulty` (`kids`/`easy`/`medium`/`hard`), `level`, `score`, `won`, `duration_ms`, `details jsonb`, `players`): solo escritura por RPC `insert_run_score`; lectura con `get_run_top_scores` (piso desc, puntos desc).
 - `saved_games`: partidas en solitario guardadas para seguir más tarde (una por modo y cuenta / dispositivo; sin lectura pública: `list_saved_games` / `save_game` / `take_saved_game`, ver `infinite.md`).
 - RLS: lectura pública; escritura solo con RPC `security definer` (`set search_path = ''`).
+- Errores del servidor: nunca se enseña `error.message` (llega en inglés); al unirse los traduce `joinErrorKey` (`hooks/useJoinRoom.ts`, textos `room.errors.*`). Un error nuevo de la RPC, añadirlo ahí.

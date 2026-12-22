@@ -63,6 +63,7 @@ import {
 import { requestExit } from "../utils/leaveToHome";
 import { fontsReady } from "../utils/fontsReady";
 import { markArrivedByLink } from "../utils/howtoSeen";
+import usePlayerReady from "../hooks/usePlayerReady";
 import useLobbyKeys from "../hooks/useLobbyKeys";
 
 /** The home's logo intro already played (once per session) */
@@ -283,6 +284,9 @@ const GamePage = () => {
   }, [mode, roomId, pathname, search, navigate]);
 
   const isScaled = shouldUseFluidScale();
+  // (the first visit's home keeps the logo in the middle)
+  const { ready: playerReady } = usePlayerReady();
+  const welcomeHome = !playerReady && authStatus !== "needsName";
 
   // Home, the first time it shows this session (desktop and phones): the
   // logo's intro (it ends on its own; a tap or a key skips it)
@@ -372,6 +376,7 @@ const GamePage = () => {
         // Phones: the home's intro too (the tagline only while it plays)
         <GameLogo
           large={isScaled}
+          aside={mode === "start" && !welcomeHome}
           tagline={
             homeIntro && mode === "start"
               ? t("gameStart.nameAndDifficulty")

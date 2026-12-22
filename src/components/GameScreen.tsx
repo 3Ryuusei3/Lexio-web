@@ -1325,10 +1325,7 @@ export default function GameScreen() {
       if (players === "multi" && role === "host" && roomCode) {
         const { error } = await withRetry(() => finishRoundToLobby(roomCode));
         if (error) {
-          showToast(
-            "No se pudo avisar a los jugadores del fin de ronda",
-            "error",
-          );
+          showToast(i18n.t("room.errors.notifyRound"), "error");
         }
       }
     } else {
@@ -1351,10 +1348,7 @@ export default function GameScreen() {
           ),
         );
         if (error) {
-          showToast(
-            "No se pudo avisar a los jugadores del fin de partida",
-            "error",
-          );
+          showToast(i18n.t("room.errors.notifyEnd"), "error");
         }
       }
     }
@@ -1375,6 +1369,7 @@ export default function GameScreen() {
     numberOfPerfectRounds,
     isArcade,
     endArcadeRound,
+    i18n,
   ]);
   const endOfLevelRef = useRef(handleEndOfLevel);
   endOfLevelRef.current = handleEndOfLevel;

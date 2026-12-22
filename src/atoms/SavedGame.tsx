@@ -1,6 +1,4 @@
 import { useState } from "react";
-import { computeEffects } from "../modes/babel/cards";
-import { runPoints } from "../modes/babel/economy";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
@@ -15,28 +13,9 @@ import {
   type SavedGame,
   type TakeResult,
 } from "../utils/savedGame";
+import { savedPoints, savedWhere } from "../utils/savedGameInfo";
+import { MODE_SYMBOL } from "./ModePicker";
 import useAuthStore from "../store/useAuthStore";
-
-/** Its points as the game showed them (BABEL: its floors × its multiplier,
- *  as on its screens) */
-const savedPoints = (saved: SavedGame) => {
-  const b = saved.babel;
-  if (saved.gameMode !== "babel") return Math.round(saved.game.totalPoints);
-  if (!b) return 0;
-  try {
-    return Math.round(runPoints(b.results ?? [], computeEffects(b.cards ?? [])));
-  } catch {
-    return Math.round(b.totalPoints ?? 0);
-  }
-};
-
-/** NIVEL 7 / PISO 4 (BABEL: the floor that comes next) */
-function useWhere(saved: SavedGame): { label: string; value: number } {
-  const { t } = useTranslation();
-  return saved.gameMode === "babel"
-    ? { label: t("savedGame.floorLabel"), value: (saved.babel?.floor ?? 0) + 1 }
-    : { label: t("common.level"), value: saved.game.level };
-}
 
 /** When it was put aside ("HACE 2 H") */
 function useSavedAgo(savedAt: number): string {
@@ -85,7 +64,7 @@ const canSurrender = (saved: SavedGame) => saved.gameMode === "babel" || saved.g
  */
 export function SavedGamePanel({ saved }: { saved: SavedGame }) {
   const { t, i18n } = useTranslation();
-  const where = useWhere(saved);
+  const where = savedWhere(saved);
   const ago = useSavedAgo(saved.savedAt);
   const guest = useAuthStore((s) => s.status) !== "account";
   return (
@@ -100,7 +79,7 @@ export function SavedGamePanel({ saved }: { saved: SavedGame }) {
           </dd>
         </div>
         <div>
-          <dt>{where.label}</dt>
+          <dt>{t(where.label)}</dt>
           <dd className="saved-panel__level">{where.value}</dd>
         </div>
         <div>
@@ -116,6 +95,75 @@ export function SavedGamePanel({ saved }: { saved: SavedGame }) {
       </dl>
       {guest && <p className="saved-panel__note">{t("savedGame.guestNote")}</p>}
     </div>
+  );
+}
+
+/**
+ * SEGUIR on INFINITO's tile with a game of CLÁSICO saved too: which one to
+ * go on with.
+ */
+export function SavedPickModal({
+  open,
+  busy,
+  onPick,
+  onClose,
+}: {
+  open: boolean;
+  busy: boolean;
+  onPick: (mode: PausableMode) => void;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  const arcade = useSavedGame("arcade");
+  const classic = useSavedGame("infinite");
+  const games = [arcade, classic].filter((g): g is SavedGame => !!g);
+  if (!open || games.length === 0) return null;
+  return createPortal(
+    <div className="modal open" onClick={onClose} role="presentation">
+      <div
+        className="modal__content back-home-modal saved-pick"
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-label={t("savedGame.pickTitle")}
+      >
+        <button
+          type="button"
+          className="modal__close btn btn--lost btn--xs"
+          onClick={onClose}
+          aria-label={t("common.close")}
+        >
+          <img src={closeIcon} alt="" width={16} height={16} />
+        </button>
+        <h2 className="won">{t("savedGame.pickTitle")}</h2>
+        <div className="v-section gap-sm w100">
+          {games.map((g) => {
+            const where = savedWhere(g);
+            return (
+              <button
+                key={g.gameMode}
+                type="button"
+                className={`home-row home-mode--${g.gameMode}`}
+                disabled={busy}
+                onClick={() => onPick(g.gameMode)}
+              >
+                <span className="home-row__icon" aria-hidden="true">
+                  {MODE_SYMBOL[g.gameMode]}
+                </span>
+                <span className="home-row__text">
+                  <span className="home-row__name">{t(`modes.${g.gameMode}`)}</span>
+                  <span className="home-row__desc">
+                    {t(where.label)} {where.value} · {t(`difficulties.${g.gameDifficulty}`)}
+                  </span>
+                </span>
+                <span className="home-row__action">{t("home.resume")}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>,
+    document.body,
   );
 }
 

@@ -2009,9 +2009,8 @@ html:not(.mobile) .babel-floor-summary__stats > .stat-box {
 // ===========================================================================
 html:not(.mobile) .babel-screen--v4 {
   max-height: none;
-  // The page around the box (logo, margins): measured (useFitScreen), about
-  // 11.5rem otherwise
-  min-height: calc(100dvh - var(--page-chrome, 11.5rem));
+  // (as every box, see desktop.scss)
+  min-height: var(--box-h);
   padding-bottom: 1.5rem;
 
   // More air between the ribbon and the tower

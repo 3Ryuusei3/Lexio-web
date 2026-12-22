@@ -1,0 +1,24 @@
+---
+paths:
+  - "src/components/GameStart.tsx"
+  - "src/home.scss"
+  - "src/atoms/HomeNav.tsx"
+  - "src/atoms/ModePicker.tsx"
+  - "src/atoms/RoomsHome.tsx"
+  - "src/atoms/RankingHome.tsx"
+  - "src/atoms/RoomCodeField.tsx"
+  - "src/atoms/UserSection.tsx"
+  - "src/atoms/SavedGame.tsx"
+  - "src/desktop.scss"
+---
+# INICIO (rediseño de diciembre de 2026)
+- **Móvil**: menú inferior `HomeNav` (JUGAR · SALAS · RANKING · YO; JUGAR con el icono de play), solo en esas cuatro pantallas y en las secciones de YO; dentro de un modo desaparece y ocupa su sitio EMPEZAR (`.screen-actions`); tampoco sale en el historial ni en la bienvenida. Pestaña en `homeTab` de `GameStart` (YO es `userOpen`). Logo a la izquierda (`GameLogo` `aside`), sin botón de jugador arriba: el nombre solo sale en YO.
+  - La barra no se mueve ni se vuelve a pintar al cambiar de pestaña: las pantallas entran deslizándose desde la derecha (`useSlideIn`) y no pueden ensanchar la página ni un fotograma (`overflow-x` en `html.mobile` y en `main`, final de `home.scss`); si no, el navegador recoloca todo lo fijo de abajo (también EMPEZAR).
+  - JUGAR (`ModePicker`): una fila por modo (`ModeRow`), en el mismo orden que en escritorio, todas del mismo color; su botón, siempre a la derecha en el mismo sitio (JUGAR con borde, SEGUIR relleno; flecha si no hay nada que jugar). Reto diario en crema y fichas de dos en dos: descartado por el usuario. Arriba, CÓMO JUGAR en las cuatro pestañas (¿FALTA UNA PALABRA? está en YO). SALAS (`RoomsHome`): invitación abierta (de los avisos), código de sala, crear sala (las mismas filas). RANKING (`RankingHome`): INFINITO, BABEL y RETO DIARIO, dificultad, semanal / total. El del CLÁSICO (modo antiguo) no sale ahí: solo en su propio menú, en la pestaña RANKING (`classicRanking`); los demás modos no tienen esa pestaña, ni UNIRSE.
+  - YO (`UserSection`): lista (AVISOS, AMIGOS, CLANES, HISTORIAL, CUENTA, AJUSTES) y debajo CÓMO JUGAR, DESCARGAR y ¿FALTA UNA PALABRA?; cada fila abre su sección en el sitio, con VOLVER a la lista; tocar YO otra vez también vuelve.
+- **Escritorio**: una caja con los cuatro modos en fila y, debajo, la franja para unirse con código (`.home-join-strip`; los errores salen en el sitio de la pregunta). Jugador y CÓMO JUGAR en la cabecera (en el inicio, en lugar de ¿FALTA ALGO?, que sale en las demás pantallas).
+- **Una sola caja en escritorio** (`src/desktop.scss`, elegido por el usuario en diciembre de 2026): todas las pantallas (inicio, menús, MI USUARIO, historial, bienvenida, sala de espera, cuenta atrás, partida, entre niveles, final) tienen la caja en el mismo sitio, con el mismo ancho (81,25rem) y el mismo alto (`--box-h`, `--box-top`), y los botones de la cabecera pegados encima (`--head-top`): nada se mueve ni se alarga al cambiar de pantalla. El alto sale de las pantallas más llenas (cartas y resumen de BABEL, estadísticas del final: ~690 px de 700 a 1440×900); al añadir algo a una de ellas, comprobar que sigue cabiendo. Lo que no cabe hace scroll dentro (MI USUARIO, tablas de eras, rankings del final). El logo sale en inicio, menús y bienvenida; en las demás su sitio es del cartel. En la partida, la barra de nivel / reloj ocupa el hueco de encima (`--box-top`) y lo que haya entre ella y la caja (franja del capitán) sale del alto de la caja; las palabras van centradas entre las letras y el campo. FIESTA en la tele y sus móviles tienen su propia disposición.
+- **Partidas guardadas en su ficha**: el botón está siempre abajo, en el mismo sitio: JUGAR (solo borde) o SEGUIR (relleno del color del modo), con por dónde va en la descripción. Nada se mueve con 0, 1, 2 o 3 partidas. SEGUIR la continúa directamente; tocar el resto de la ficha abre el menú del modo (allí está ABANDONAR). INFINITO y CLÁSICO comparten ficha: con las dos guardadas, SEGUIR abre `SavedPickModal`.
+- Pegatinas: solo ¡TE ESPERA! (reto diario) y NECESITA CONEXIÓN (escritorio; en el móvil, en la línea de su fila).
+- App instalada: `--nav-safe` (`home.scss`) deja sitio bajo el menú inferior para la barra del sistema; sin `viewport-fit=cover`, iOS da 0 en `env(safe-area-inset-bottom)`, por eso tiene un mínimo.
+- Un modo nuevo: añadirlo a `TILE_MODES` (`ModePicker`), su color `.home-mode--<id>` (`home.scss`) y `home.short.<id>` / `home.modeDesc.<id>` en los dos idiomas. En el móvil sale como una fila más; con seis, en 375×667 hay que bajar el alto de las filas.

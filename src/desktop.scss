@@ -1,0 +1,181 @@
+// ===========================================================================
+// Computers: one box for the whole app
+// Every screen (home, menus, waiting room, countdown, game, between levels,
+// the end) has its box in the same place, as wide and as tall, with the
+// header right on top of it, so nothing jumps or grows from one to the next.
+// --box-h fits the tallest screens (BABEL's cards and summary, the end's
+// stats) without scrolling. The room left is shared above and below, with a
+// bit more above (header, or the game's bar).
+// (FIESTA's TV and its players' phones have their own layout.)
+// ===========================================================================
+html:not(.mobile) {
+  --page-h: 100vh;
+  --box-h: min(calc(var(--page-h) - 12.5rem), 52rem);
+  --box-top: calc((var(--page-h) - var(--box-h)) / 2 + 2.25rem);
+  --box-bottom: calc((var(--page-h) - var(--box-h)) / 2 - 2.25rem);
+  // The header's buttons (2.75rem) and the logo, over the box
+  --head-top: calc(var(--box-top) - 3.5rem);
+  --logo-top: calc(var(--box-top) - 4.125rem);
+}
+@supports (height: 100dvh) {
+  html:not(.mobile) {
+    --page-h: 100dvh;
+  }
+}
+
+// (12px less below: the room useFitScreen always leaves under the page)
+html:not(.mobile)
+  main:has(> .container .game__container):not(:has(.fiesta-tv)):not(:has(.fiesta-phone)) {
+  box-sizing: border-box;
+  height: auto;
+  min-height: 100vh;
+  justify-content: flex-start;
+  padding-block: var(--box-top) calc(var(--box-bottom) - 12px);
+
+  > .container {
+    flex: 0 0 auto;
+  }
+  // Box alone in the page (not the home's nor the welcome's pair)
+  .game__container:not(.game__container--home):not(.mode-welcome-pair > *) {
+    max-width: 81.25rem;
+    max-height: none;
+    min-height: var(--box-min, var(--box-h));
+    margin-top: 0;
+  }
+  // The logo: only on the screens before playing; on the others its place
+  // is the ribbon's, which says what the screen is
+  &:not(:has(.game__container--home)):not(:has(.mode-welcome-pair)) > .logo-container {
+    display: none;
+  }
+
+  // Playing: the bar takes the room over the box; whatever comes between
+  // them (a room's captain) comes out of the box's height
+  &:has(.game-hud) {
+    padding-top: 0;
+
+    > .container {
+      gap: 0;
+      min-height: calc(var(--box-top) + var(--box-h));
+    }
+    .game-hud {
+      flex: 0 0 auto;
+      height: var(--box-top);
+      margin: 0;
+      padding-bottom: 0.75rem;
+    }
+    .round-timer {
+      --timer: 6.5rem;
+    }
+    .game__container {
+      --box-min: 0px;
+      flex: 1 0 auto;
+    }
+  }
+}
+
+// The words to find, in the middle of the room between the letters and the
+// field (which stays at the bottom)
+html:not(.mobile) .game__container:has(> .game__header) > .wordlist {
+  margin-block: auto;
+}
+
+// The buttons over the box: the same on every screen as on the home
+html:not(.mobile) .game__container:not(.game__container--home):not(.fiesta-box):not(.fiesta-phone) {
+  > .back-control--corner,
+  > .panel-actions {
+    --hb: 2.75rem;
+    top: calc(-3.5rem - var(--ink-w-lg));
+  }
+  > .back-control--corner {
+    left: calc(-1 * var(--ink-w-lg));
+    height: 2.75rem;
+    border-radius: 0.875rem;
+  }
+  > .panel-actions {
+    right: calc(-1 * var(--ink-w-lg));
+    gap: 0.75rem;
+
+    .btn {
+      height: 2.75rem;
+      padding: 0 1.125rem;
+      font-size: 1rem;
+      border-width: var(--ink-w);
+      border-radius: 0.875rem;
+      box-shadow: 0 var(--ink-drop) 0 var(--clr-ink);
+    }
+    .fullscreen-control,
+    .volume-control {
+      width: 2.75rem;
+      padding-inline: 0;
+    }
+  }
+}
+
+// The waiting room's code, big enough to scan from the sofa
+html:not(.mobile) .room-lobby .room-invite__qr {
+  width: 16rem;
+}
+
+// A mode's menu: with the box taller, bigger difficulties and the mode's
+// line (with "cómo jugar") in the middle of the room left over the button
+html:not(.mobile) .game__container--home {
+  .difficulty-selector .btn {
+    padding-block: 1.75rem;
+  }
+  .home__container > .mode-explain {
+    font-size: 1.0625rem;
+  }
+  > .h-section:not(:has(.home__container--modes))
+    > .home__container
+    > .mode-explain
+    + .secondary-actions {
+    margin-bottom: auto;
+  }
+}
+// …CLÁSICO's: what it is, in the middle
+html:not(.mobile) .game__container--home .mode-panels:has(> .is-active > .classic-info) {
+  margin-block: auto;
+}
+
+// FIESTA's waiting room has two more rows: a smaller code, so it fits
+html:not(.mobile) .room-lobby:has(.fiesta-room-summary) {
+  gap: 0.75rem;
+
+  .room-invite__qr {
+    width: 12.5rem;
+  }
+  .room-lobby__split > * {
+    min-height: 0;
+  }
+}
+
+// BABEL's end: the ranking as tall as the panels beside it (its ten rows
+// pushed the box); what doesn't fit scrolls inside, as in INFINITO's
+html:not(.mobile) .babel-screen--end {
+  .babel-v4-panels--end {
+    flex: 1 1 auto;
+    grid-template-rows: minmax(19rem, auto);
+  }
+  // (the cards take what the last words leave)
+  .babel-v4-stack > :last-child {
+    flex: 1 1 auto;
+  }
+  .babel-summary__ranking {
+    contain: size;
+    display: flex;
+    flex-direction: column;
+
+    > .v-section {
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+    .ranking {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      padding: 0.1875rem;
+    }
+  }
+}

@@ -106,7 +106,7 @@
     "startDaily": "EMPEZAR RETO DIARIO",
     "howToPlayButton": "CÓMO JUGAR",
     "howToPlayIn": {
-      "lexio": "CÓMO JUGAR A LEXIO",
+      "lexio": "CÓMO JUGAR",
       "arcade": "CÓMO JUGAR A INFINITO",
       "infinite": "CÓMO JUGAR AL CLÁSICO",
       "babel": "CÓMO JUGAR A BABEL",
@@ -423,7 +423,8 @@
     "feedbackDescription": "CUÉNTANOS QUÉ MEJORARÍAS O SI HAS ENCONTRADO ALGÚN ERROR. LO LEEMOS TODO.",
     "feedbackPlaceholder": "Escribe tu sugerencia...",
     "errorEmptyFeedback": "Por favor, escribe tu sugerencia",
-    "successFeedback": "¡Gracias! Hemos recibido tu sugerencia"
+    "successFeedback": "¡Gracias! Hemos recibido tu sugerencia",
+    "missing": "¿FALTA UNA PALABRA?"
   },
   "scanner": {
     "title": "ESCANEA EL QR",
@@ -462,7 +463,10 @@
       "notifyEnd": "NO SE PUDO AVISAR A LOS JUGADORES DEL FIN DE PARTIDA",
       "notifyRound": "NO SE PUDO AVISAR A LOS JUGADORES DEL FIN DE RONDA",
       "word": "ERROR AL GENERAR LA PALABRA",
-      "newRoom": "ERROR AL CREAR LA NUEVA SALA"
+      "newRoom": "ERROR AL CREAR LA NUEVA SALA",
+      "notFound": "NO HAY NINGUNA SALA CON ESE CÓDIGO",
+      "closed": "ESA PARTIDA YA HA TERMINADO",
+      "join": "NO SE HA PODIDO ENTRAR EN LA SALA"
     },
     "languageNotice": {
       "en": "ESTA SALA JUEGA EN INGLÉS: LAS PALABRAS SON EN INGLÉS",
@@ -1983,8 +1987,6 @@
     "retosNone": "SIN RETOS: SOLO LAS LETRAS",
     "new": "NUEVO",
     "noLife": "SIN GASTAR VIDA",
-    "eraPointsRow": "PUNTOS DE ERA",
-    "eraPointsDetail": "50 × ERA {{era}}",
     "lifeText": "EL NIVEL {{level}} NO SE HA SUPERADO, PERO TENÍAS UNA VIDA: SE REPITE EL NIVEL CON OTRO TABLERO.",
     "statMissingPts": "PUNTOS QUE FALTARON",
     "missed": "SE TE ESCAPARON ({{n}})",
@@ -2057,7 +2059,6 @@
     "score": "PUNTOS",
     "eraRoundPerfect": "PERFECTO",
     "eraRoundLife": "VIDA GASTADA",
-    "eraTotal": "TOTAL DE LA ERA {{era}}",
     "eraBreakdown": "LO QUE GANASTE EN LA ERA {{era}}",
     "colLevel": "NIVEL {{level}}",
     "colEra": "ERA",
@@ -2177,7 +2178,53 @@
     "rowPerfect": "PERFECTO",
     "rowPerfectDetail": "+{{pct}} % DE LAS LETRAS",
     "rulesNone": "SIN REGLAS",
-    "rulesNoneDesc": "5 LETRAS DE PISTA Y OTRA CADA 8 S, PARA CALENTAR"
+    "rulesNoneDesc": "5 LETRAS DE PISTA Y OTRA CADA 8 S, PARA CALENTAR",
+    "eraTable": {
+      "hint": "PULSA UNA FILA PARA VER MÁS",
+      "words": {
+        "name": "PALABRAS",
+        "brief": "LO QUE VALEN TUS PALABRAS",
+        "info": "CUANTO MÁS LARGAS, MEJOR. LAS DORADAS Y EL MODO LEXIO SUMAN MÁS."
+      },
+      "speed": {
+        "name": "RAPIDEZ Y RETOS",
+        "brief": "TIEMPO DE SOBRA Y LETRAS DIFÍCILES",
+        "info": "ACABA ANTES PARA GANAR MÁS. CADA RETO SUMA UN EXTRA."
+      },
+      "board": {
+        "name": "TABLERO",
+        "brief": "CUÁNTO HAS COMPLETADO",
+        "info": "CUANTAS MÁS PALABRAS ENCUENTRES, MAYOR EL PREMIO."
+      },
+      "level": {
+        "name": "NIVEL",
+        "brief": "POR SUPERARLO",
+        "info": "CADA NIVEL DA MÁS QUE EL ANTERIOR, Y EL ★ UN EXTRA."
+      },
+      "era": {
+        "name": "PUNTOS DE ERA",
+        "brief": "POR ACABAR LA ERA",
+        "info": "CADA ERA DA MÁS QUE LA ANTERIOR."
+      },
+      "parts": {
+        "letters": "LETRAS",
+        "golden": "DORADAS",
+        "lexio": "MODO LEXIO",
+        "speed": "RAPIDEZ",
+        "challenges": "RETOS",
+        "quality": "COMPLETADO",
+        "perfect": "PERFECTO",
+        "level": "NIVELES",
+        "threshold": "UMBRAL ★"
+      },
+      "own": {
+        "letters_one": "{{count}} PALABRA",
+        "letters_other": "{{count}} PALABRAS",
+        "speed": "{{s}} S DE SOBRA",
+        "quality": "{{pct}} % DEL TABLERO"
+      }
+    },
+    "levelBreakdown": "LO QUE GANASTE EN EL NIVEL {{level}}"
   },
   "modes": {
     "arcade": "INFINITO",
@@ -2205,14 +2252,9 @@
     "tags": {
       "solo": "SOLO",
       "room": "GRUPO",
-      "new": "BETA",
-      "updated": "ACTUALIZADO",
-      "pending": "¡TE ESPERA!",
-      "saved": "¿CONTINUAR?"
+      "pending": "¡TE ESPERA!"
     },
     "dailyPlayed": "YA LO HAS JUGADO HOY",
-    "dailyPending": "AÚN NO LO HAS JUGADO HOY",
-    "joinRoom": "UNIRSE A UNA SALA",
     "changeMode": "CAMBIAR MODO",
     "explain": {
       "arcade": "FORMA PALABRAS HASTA LLEGAR AL OBJETIVO Y SUBE DE NIVEL. CADA ERA CAMBIA LAS REGLAS Y TRAE RETOS NUEVOS. ¿HASTA DÓNDE LLEGAS?",
@@ -2226,7 +2268,32 @@
       "infinite": "TODOS BUSCÁIS EN EL MISMO TABLERO Y SUMÁIS PARA EL GRUPO. SI NO LLEGÁIS AL OBJETIVO, SE ACABA LA PARTIDA.",
       "babel": "SUBÍS LA TORRE JUNTOS: LAS CARTAS SE VOTAN, LAS MONEDAS SON DE TODOS Y EL CAPITÁN USA LOS PODERES."
     },
-    "tabPlay": "JUGAR"
+    "play": "JUGAR",
+    "resume": "SEGUIR",
+    "savedCount": "{{count}} PARTIDAS",
+    "points": "{{points}} PTS",
+    "short": {
+      "arcade": "ERA TRAS ERA",
+      "babel": "10 PISOS Y UN JEFE",
+      "daily": "LA PALABRA DE HOY",
+      "fiesta": "MINIJUEGOS EN GRUPO"
+    },
+    "nav": {
+      "label": "MENÚ PRINCIPAL",
+      "play": "JUGAR",
+      "rooms": "SALAS",
+      "ranking": "RANKING",
+      "user": "YO"
+    },
+    "rooms": {
+      "title": "JUGAR EN GRUPO",
+      "haveCode": "¿TE HAN PASADO UN CÓDIGO DE SALA?",
+      "join": "UNIRSE A LA SALA",
+      "create": "O CREA UNA SALA",
+      "invite": "{{name}} TE INVITA",
+      "inviteTo": "A UNA SALA DE {{mode}}",
+      "enter": "ENTRAR"
+    }
   },
   "stats": {
     "title": "TUS ESTADÍSTICAS",
@@ -2240,10 +2307,7 @@
     "bestLevel": "NIVEL MÁX."
   },
   "user": {
-    "title": "MI USUARIO",
     "heading": "MI CUENTA",
-    "desc": "AVISOS, AMIGOS, CLANES, CONFIGURACIÓN Y TU CUENTA",
-    "descShort": "AMIGOS, CLANES Y TU CUENTA",
     "tabs": {
       "notices": "AVISOS",
       "friends": "AMIGOS",
@@ -2254,7 +2318,6 @@
       "admin": "ADMIN"
     },
     "icon": {
-      "change": "CAMBIAR ICONO",
       "label": "TU ICONO",
       "letter": "LETRA",
       "pickLetter": "ELIGE TU LETRA",
@@ -2282,6 +2345,7 @@
       }
     },
     "customize": "PERSONALIZAR",
+    "editProfile": "EDITAR PERFIL",
     "settings": {
       "bgTitle": "FONDO",
       "bgHint": "LOS PUNTOS DEL FONDO SE MUEVEN O SE QUEDAN QUIETOS. QUIETOS GASTAN MENOS BATERÍA. SOLO EN ESTE DISPOSITIVO",
@@ -2381,7 +2445,7 @@
     "sent_other": "{{count}} INVITACIONES ENVIADAS",
     "busy": "NO SE PUDO INVITAR (ESTÁN JUGANDO): {{names}}",
     "nobody": "NO HABÍA NADIE A QUIEN INVITAR",
-    "empty": "AÚN NO TIENES AMIGOS NI CLANES. AÑÁDELOS DESDE MI USUARIO.",
+    "empty": "AÚN NO TIENES AMIGOS NI CLANES. AÑÁDELOS DESDE TU PERFIL.",
     "error": "NO SE PUDO INVITAR. INTÉNTALO DE NUEVO"
   },
   "presence": {
@@ -2437,7 +2501,6 @@
     "accountBoth": "CUENTA CON CONTRASEÑA Y GOOGLE",
     "linkGoogle": "VINCULAR GOOGLE",
     "linkGoogleHint": "ASÍ PODRÁS RECUPERAR TU CUENTA SI OLVIDAS LA CONTRASEÑA",
-    "changeName": "CAMBIAR NOMBRE",
     "changeNameHint": "PUEDES CAMBIARLO UNA VEZ CADA 30 DÍAS",
     "signOut": "CERRAR SESIÓN",
     "deleteAccount": "BORRAR CUENTA",
@@ -2469,7 +2532,6 @@
     "haveAccount": "¿TIENES CUENTA? ENTRA AQUÍ",
     "subtitle": "ASÍ TE VERÁN LOS DEMÁS JUGADORES",
     "nameLabel": "TU NOMBRE",
-    "newNameLabel": "NUEVO NOMBRE",
     "promoTitle": "RESERVA TU NOMBRE",
     "promoText": "CON UNA CUENTA NADIE MÁS PODRÁ USARLO",
     "switchToSignIn": "¿YA TIENES CUENTA?",
@@ -3662,7 +3724,8 @@
     "endText": "YA NO PODRÁS SEGUIRLA",
     "savedLabel": "GUARDADA",
     "end": "ABANDONAR",
-    "resumeGame": "CONTINUAR"
+    "resumeGame": "CONTINUAR",
+    "pickTitle": "¿CUÁL SIGUES?"
   },
   "history": {
     "all": "TODOS",

@@ -1,18 +1,15 @@
 /**
  * INFINITO arcade between rounds, like BABEL between floors: first where
- * the round's points come from (line by line), then the antesala (the
+ * the round's points come from (ArcadeLevelScore), then the antesala (the
  * era, the numbers, the last words, the next level and its challenges).
- * An era's last level shows the era's prize (and what the next era brings)
- * instead of the antesala; a life spent, or the era's RED, shows its own
+ * An era's last level goes straight to what the whole era gave
+ * (ArcadeEraBreakdown) and what the next one brings; a life spent, or the era's RED, shows its own
  * screen. The lobby (GameLobby) keeps preparing the next round meanwhile.
  */
-import useFollowReveal from "../../hooks/useFollowReveal";
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
-import BabelPanel from "../../atoms/BabelPanel";
 import BabelScroll from "../../atoms/BabelScroll";
-import LevelJump from "../../atoms/LevelJump";
 import StatBox from "../../atoms/StatBox";
 import WordListDisplay from "../../atoms/WordListDisplay";
 import { HeartIcon } from "../../atoms/BabelFloorBar";
@@ -27,15 +24,12 @@ import { groupGoalDelta, useGroupSize } from "../../modes/groupGoal";
 import { ModeWelcome, WelcomeCards, WelcomeFacts, WelcomeActions, WelcomePair, WelcomeSection } from "../ModeWelcome";
 import useLastWordsWithNames from "../../hooks/useLastWordsWithNames";
 import { sfx } from "../../utils/sfx";
-import useTallySound, { afterFanfare } from "../../hooks/useTallySound";
-import { eraOf, isThreshold } from "../../modes/arcade/eras";
-import {
-  CHALLENGE_SHARE,
-  PERFECT_SHARE,
-  POINTS_PER_LEVEL,
-  type RoundScore,
-} from "../../modes/arcade/scoring";
-import type { EraEnd, RoundOutcome } from "../../modes/arcade/run";
+import ArcadeEraBreakdown from "./ArcadeEraBreakdown";
+import ArcadeLevelScore from "./ArcadeLevelScore";
+import ArcadeRoundScoreLines from "./ArcadeRoundScoreLines";
+import { afterFanfare } from "../../hooks/useTallySound";
+import { eraOf } from "../../modes/arcade/eras";
+import type { RoundOutcome } from "../../modes/arcade/run";
 import {
   ArcadeEraRulesPanel,
   ArcadeEraStrip,
@@ -47,11 +41,11 @@ import {
   usePendingNewChallenge,
   ArcadeDifficultyOnly,
   ArcadeModeLine,
-  fmtNum,
 } from "./ArcadeParts";
 
-const STEP_MS = 300;
-const COUNT_MS = 520;
+/** An era's end opens with its table, not with its last level's points: that
+ *  screen is archived (ArcadeRoundScoreLines), `true` brings it back */
+const LEVEL_SCORE_AT_ERA_END: boolean = false;
 
 type Step = "score" | "eraScore" | "summary" | "era" | "life";
 
@@ -99,14 +93,26 @@ export default function ArcadeBetween({ onAdvance, canAdvance, waiting = false }
 
 function ArcadeSteps({ onAdvance, canAdvance }: Props) {
   const last = useArcadeStore((s) => s.last);
-  const [step, setStep] = useState<Step>(last?.repeat ? "life" : "score");
+  const [step, setStep] = useState<Step>(
+    last?.repeat ? "life" : last?.eraEnd && !LEVEL_SCORE_AT_ERA_END ? "eraScore" : "score",
+  );
   if (!last) return null;
   if (step === "life") return <ArcadeLifeUsed last={last} onAdvance={onAdvance} canAdvance={canAdvance} />;
   if (step === "score")
-    return <ArcadeRoundScore last={last} onNext={() => setStep(last.eraEnd ? "eraScore" : "summary")} />;
+    return last.eraEnd ? (
+      <ArcadeRoundScoreLines last={last} onNext={() => setStep("eraScore")} />
+    ) : (
+      <ArcadeLevelScore last={last} onNext={() => setStep("summary")} />
+    );
   // An era's end: what it gave, alone; then the summary with what comes
   if (step === "eraScore")
-    return <ArcadeEraScore last={last} onNext={() => setStep("era")} onBack={() => setStep("score")} />;
+    return (
+      <ArcadeEraScore
+        last={last}
+        onNext={() => setStep("era")}
+        onBack={LEVEL_SCORE_AT_ERA_END ? () => setStep("score") : undefined}
+      />
+    );
   if (step === "era")
     return <ArcadeEraEnd last={last} onAdvance={onAdvance} canAdvance={canAdvance} onBack={() => setStep("eraScore")} />;
   return <ArcadeSummary last={last} onAdvance={onAdvance} canAdvance={canAdvance} onBack={() => setStep("score")} />;
@@ -237,159 +243,6 @@ function ForwardButton({ label, onNext, onBack }: { label: string; onNext: () =>
         {label} ›
       </button>
     </div>
-  );
-}
-
-// ── Step 1: the round's points ───────────────────────────────────────────
-
-interface Line {
-  key: string;
-  kind: "line" | "total";
-  label: string;
-  detail?: string;
-  value: number;
-}
-
-/** The rounds whose points were already counted (on screen once) */
-const countedScores = new WeakSet<RoundOutcome>();
-
-function ArcadeRoundScore({ last, onNext }: { last: RoundOutcome; onNext: () => void }) {
-  const { t } = useTranslation();
-  const isMobile = useMobileLayout();
-  const p = last.points;
-  const level = last.level;
-
-  const lines = useMemo(() => {
-    const ls: Line[] = [];
-    const add = (l: Line) => l.value > 0 && ls.push(l);
-    // (MODO LEXIO, the era's FICHA DE ORO and the golden word on lines of
-    // their own)
-    const lexio = p.lexio ?? 0;
-    const gold = p.gold ?? 0;
-    const golden = p.golden ?? 0;
-    add({ key: "letters", kind: "line", label: t("arcade.rowLetters"), detail: t("arcade.rowLettersDetail", { n: last.wordsFound }), value: p.letters - lexio - gold - golden });
-    add({ key: "golden", kind: "line", label: t("arcade.rowGolden"), detail: t("arcade.rowGoldenDetail"), value: golden });
-    add({ key: "lexio", kind: "line", label: t("arcade.rowLexio"), detail: t("arcade.rowLexioDetail"), value: lexio });
-    add({ key: "gold", kind: "line", label: t("arcade.rules.goldTile.name"), detail: t("arcade.rowGoldDetail"), value: gold });
-    add({ key: "level", kind: "line", label: t("arcade.rowLevel"), detail: t("arcade.rowLevelDetail", { level, x: POINTS_PER_LEVEL }), value: p.level });
-    add({ key: "challenges", kind: "line", label: t("arcade.rowChallenges"), detail: t("arcade.rowChallengesDetail", { n: last.mechanics, pct: Math.round(CHALLENGE_SHARE * 100) }), value: p.challenges });
-    add({ key: "speed", kind: "line", label: t("arcade.rowSpeed"), detail: t("arcade.rowSpeedDetail", { s: last.secondsLeft, total: last.roundTime, pct: last.roundTime ? Math.round((100 * last.secondsLeft) / last.roundTime) : 0 }), value: p.speed });
-    add({ key: "quality", kind: "line", label: t("arcade.rowQuality"), detail: t("arcade.rowQualityDetail", { pct: last.completionPct }), value: p.quality });
-    add({ key: "threshold", kind: "line", label: t("arcade.rowThreshold"), detail: t("arcade.rowThresholdDetail"), value: p.threshold });
-    add({ key: "perfect", kind: "line", label: t("arcade.rowPerfect"), detail: t("arcade.rowPerfectDetail", { pct: Math.round(PERFECT_SHARE * 100) }), value: p.perfect ?? 0 });
-    ls.push({ key: "total", kind: "total", label: t("arcade.levelTotal", { level }), value: p.total });
-    if (last.eraEnd) ls.push({ key: "era", kind: "line", label: t("arcade.rowEra", { era: last.eraEnd.era }), value: last.eraEnd.points });
-    return ls;
-  }, [last, p, level, t]);
-
-  const steps = lines.length + 1;
-  // Back from a later screen: the lines all there at once, no counting again
-  const [again] = useState(() => {
-    const seen = countedScores.has(last);
-    countedScores.add(last);
-    return seen;
-  });
-  const [shown, setShown] = useState(again ? steps : 0);
-  const [skipped, setSkipped] = useState(again);
-  const done = shown >= steps;
-  useEffect(() => {
-    if (done) return;
-    // The first line waits for the round's fanfare to pass
-    if (shown === 0) return afterFanfare(400, () => setShown(1));
-    const id = setTimeout(() => setShown((n) => n + 1), STEP_MS);
-    return () => clearTimeout(id);
-  }, [shown, done]);
-  // A tick per line, higher each time, and the total (once per round)
-  useTallySound(last, shown, steps, skipped);
-  // (the screen follows the lines down as they come)
-  useFollowReveal(shown);
-  const skip = () => {
-    setSkipped(true);
-    setShown(steps);
-  };
-
-  const rows = lines.filter((l) => l.kind === "line" && l.key !== "era");
-  const sums = lines.filter((l) => l.kind !== "line" || l.key === "era");
-  const head = (
-    <li className="babel-score__head arcade-score__head" aria-hidden="true">
-      <span />
-      <span>{t("arcade.colPoints")}</span>
-    </li>
-  );
-  // Every line is there from the start (the ones still to come, hidden): the
-  // box has its final size at once and the page doesn't grow line by line
-  // (it overflowed until the scale caught up)
-  const renderLine = (l: Line) => {
-    const pending = lines.indexOf(l) >= shown;
-    return (
-      <li
-        key={l.key}
-        className={`babel-row babel-score__line babel-row--${l.kind} arcade-score__line ${skipped ? "is-instant" : ""} ${pending ? "is-pending" : ""}`}
-        aria-hidden={pending || undefined}
-      >
-        <span className="babel-score__label">
-          <span>
-            {l.label} {l.detail && <small>{l.detail}</small>}
-          </span>
-        </span>
-        <b className="babel-score__points">
-          {pending ? (
-            fmtNum(l.value)
-          ) : (
-            <CountUp to={l.value} instant={skipped} signed={l.kind === "line"} />
-          )}
-        </b>
-      </li>
-    );
-  };
-  const run = (
-    <div className={`babel-score__run ${skipped ? "is-instant" : ""} ${done ? "" : "is-pending"}`} aria-hidden={!done || undefined}>
-      <span>{t("arcade.run")}</span>
-      <b>{done ? <CountUp to={last.scoreAfter} from={last.scoreBefore} instant={skipped} /> : fmtNum(last.scoreAfter)}</b>
-    </div>
-  );
-
-  const action = !done ? (
-    <button type="button" className="btn btn--ghost babel-climb-btn" onClick={skip}>
-      {t("arcade.skip")}
-    </button>
-  ) : (
-    <button type="button" className="btn babel-climb-btn" onClick={onNext} autoFocus>
-      {last.eraEnd ? t("arcade.seeEra") : t("arcade.seeSummary")} ›
-    </button>
-  );
-
-  return (
-    <Shell
-      className="babel-screen--score"
-      ribbon={last.points.quality >= 150 ? t("arcade.levelPerfect", { level }) : t("arcade.levelDone", { level })}
-      action={action}
-      onClick={done ? undefined : skip}
-    >
-      <div className="babel-choice__head babel-summary__jump">
-        <LevelJump from={level} to={level + 1} hidePlus />
-      </div>
-      <div className={`babel-score arcade-score ${isMobile ? "" : "babel-score--split"}`}>
-        <BabelPanel label={t("arcade.roundPoints")} className="babel-score__box">
-          <ul className="babel-summary__rows">
-            {head}
-            {(isMobile ? lines : rows).map(renderLine)}
-          </ul>
-        </BabelPanel>
-        {!isMobile && (
-          <div className="babel-score__side">
-            <BabelPanel label={t("arcade.roundTotal")} className="babel-score__box">
-              <ul className="babel-summary__rows">
-                {head}
-                {sums.map(renderLine)}
-              </ul>
-            </BabelPanel>
-            {run}
-          </div>
-        )}
-      </div>
-      {isMobile && run}
-    </Shell>
   );
 }
 
@@ -563,128 +416,7 @@ function ArcadeSummary({
   );
 }
 
-// ── An era's end: what each of its levels gave, and the next level ───────
-
-/** The lines of the era's breakdown: where each level's points came from */
-const ERA_ROWS: { key: string; label: string; of: (s: RoundScore) => number }[] = [
-  { key: "letters", label: "arcade.rowLetters", of: (s) => s.letters },
-  // (the threshold's prize is the level's: no row of its own)
-  { key: "level", label: "arcade.rowLevel", of: (s) => s.level + s.threshold },
-  { key: "challenges", label: "arcade.rowChallenges", of: (s) => s.challenges },
-  { key: "speed", label: "arcade.rowSpeed", of: (s) => s.speed },
-  { key: "quality", label: "arcade.rowQuality", of: (s) => s.quality },
-  { key: "perfect", label: "arcade.rowPerfect", of: (s) => s.perfect ?? 0 },
-];
-
-/** A table: a column per level of the era (a repeated one too) and the
- *  era's sum; then the era's prize and its total */
-function ArcadeEraBreakdown({ end }: { end: EraEnd }) {
-  const { t } = useTranslation();
-  // A level played again (a life spent, the RED) scores nothing: not a
-  // column, a note under the table
-  const rounds = end.rounds.filter((x) => x.passed);
-  const repeated = end.rounds.filter((x) => !x.passed);
-  const rows = ERA_ROWS.filter((r) => rounds.some((x) => r.of(x.score) !== 0));
-  const sum = (of: (s: RoundScore) => number) => rounds.reduce((n, x) => n + of(x.score), 0);
-  const roundsTotal = sum((s) => s.total);
-  const eraTotal = roundsTotal + end.points;
-  const signed = (n: number) => (n === 0 ? "–" : `${n > 0 ? "+" : ""}${fmtNum(n)}`);
-  const prize: { key: string; label: string; detail?: string; value: ReactNode }[] = [
-    {
-      key: "points",
-      label: t("arcade.eraPointsRow"),
-      detail: t("arcade.eraPointsDetail", { era: end.era }),
-      value: `+${fmtNum(end.points)}`,
-    },
-  ];
-  return (
-    <BabelPanel tone="yellow" label={t("arcade.eraBreakdown", { era: end.era })} className="arcade-era-breakdown">
-      <table className="arcade-era-table" style={{ "--cols": rounds.length } as React.CSSProperties}>
-        <thead>
-          <tr>
-            <th scope="col" />
-            {rounds.map((x, i) => (
-              <th
-                key={`${x.level}-${i}`}
-                scope="col"
-                className={`${x.passed ? "" : "is-failed"} ${isThreshold(x.level) ? "is-threshold" : ""}`}
-              >
-                <span>
-                  {t("arcade.colLevel", { level: x.level })}
-                  {isThreshold(x.level) && " ★"}
-                </span>
-                <small>
-                  {x.passed
-                    ? x.isPerfect
-                      ? t("arcade.eraRoundPerfect")
-                      : `${x.completionPct} %`
-                    : x.net
-                      ? t("arcade.eraRoundNet")
-                      : t("arcade.eraRoundLife")}
-                </small>
-              </th>
-            ))}
-            <th scope="col" className="is-era">
-              <span>{t("arcade.colEra")}</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r) => (
-            <tr key={r.key}>
-              <th scope="row">{t(r.label)}</th>
-              {rounds.map((x, i) => (
-                <td key={i} className={x.passed ? "" : "is-failed"}>
-                  {signed(r.of(x.score))}
-                </td>
-              ))}
-              <td className="is-era">{signed(sum(r.of))}</td>
-            </tr>
-          ))}
-          <tr className="is-total">
-            <th scope="row">{t("arcade.colTotal")}</th>
-            {rounds.map((x, i) => (
-              <td key={i} className={x.passed ? "" : "is-failed"}>
-                {fmtNum(x.score.total)}
-              </td>
-            ))}
-            <td className="is-era">{fmtNum(roundsTotal)}</td>
-          </tr>
-        </tbody>
-      </table>
-      {repeated.length > 0 && (
-        <p className="arcade-era-table__note">
-          {repeated
-            .map((x) =>
-              t("arcade.eraRepeatedNote", {
-                level: x.level,
-                why: x.net ? t("arcade.eraRoundNet") : t("arcade.eraRoundLife"),
-              }),
-            )
-            .join(" · ")}
-        </p>
-      )}
-      <ul className="babel-summary__rows arcade-era-prize">
-        {prize.map((r) => (
-          <li key={r.key} className="babel-row babel-score__line babel-row--line arcade-score__line">
-            <span className="babel-score__label">
-              <span>
-                {r.label} {r.detail && <small>{r.detail}</small>}
-              </span>
-            </span>
-            <b className="babel-score__points">{r.value}</b>
-          </li>
-        ))}
-        <li className="babel-row babel-score__line babel-row--total arcade-score__line">
-          <span className="babel-score__label">
-            <span>{t("arcade.eraTotal", { era: end.era })}</span>
-          </span>
-          <b className="babel-score__points">{fmtNum(eraTotal)}</b>
-        </li>
-      </ul>
-    </BabelPanel>
-  );
-}
+// ── An era's end: what it gave (./ArcadeEraBreakdown), and the next level ─
 
 function ArcadeEraEnd({
   last,
@@ -766,18 +498,30 @@ function ArcadeEraEnd({
   );
 }
 
+/** The era ends whose sound was already heard */
+const heardEras = new WeakSet<RoundOutcome>();
+
 /** An era's end, first: what the whole era gave, level by level, alone */
-function ArcadeEraScore({ last, onNext, onBack }: { last: RoundOutcome; onNext: () => void; onBack: () => void }) {
+function ArcadeEraScore({ last, onNext, onBack }: { last: RoundOutcome; onNext: () => void; onBack?: () => void }) {
   const { t } = useTranslation();
-  useEffect(() => sfx("era"), []);
+  // (once the level's fanfare has passed; not again when coming back)
+  useEffect(() => {
+    if (heardEras.has(last)) return;
+    return afterFanfare(300, () => {
+      heardEras.add(last);
+      sfx("era");
+    });
+  }, [last]);
   const end = last.eraEnd!;
   const action = (
     <div className="arcade-actions">
-      <button type="button" className="btn arcade-actions__back" onClick={onBack} aria-label={t("arcade.seeScore")}>
-        <svg className="arcade-actions__chevron" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </button>
+      {onBack && (
+        <button type="button" className="btn arcade-actions__back" onClick={onBack} aria-label={t("arcade.seeScore")}>
+          <svg className="arcade-actions__chevron" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+      )}
       <button type="button" className="btn babel-climb-btn" onClick={onNext} autoFocus>
         {t("arcade.seeSummary")} ›
       </button>
@@ -787,7 +531,7 @@ function ArcadeEraScore({ last, onNext, onBack }: { last: RoundOutcome; onNext: 
     <Shell className="arcade-screen--era-score" ribbon={t("arcade.eraDone", { era: end.era })} action={action}>
       <ArcadeEraStrip level={last.level} mark="done" head={false} />
       <div className="arcade-era-score">
-        <ArcadeEraBreakdown end={end} />
+        <ArcadeEraBreakdown end={end} score={last.scoreAfter} />
       </div>
     </Shell>
   );
@@ -890,25 +634,4 @@ function NetIcon() {
       <path d="M1.5 9h29" strokeWidth="3" />
     </svg>
   );
-}
-
-/** A number counting up from `from` to `to` */
-function CountUp({ to, from = 0, instant = false, signed = false }: { to: number; from?: number; instant?: boolean; signed?: boolean }) {
-  const [n, setN] = useState(instant ? to : from);
-  useEffect(() => {
-    if (instant) {
-      setN(to);
-      return;
-    }
-    const start = performance.now();
-    let raf = 0;
-    const tick = (now: number) => {
-      const k = Math.min(1, (now - start) / COUNT_MS);
-      setN(Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3))));
-      if (k < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [to, from, instant]);
-  return <>{signed ? `+${fmtNum(n)}` : fmtNum(n)}</>;
 }

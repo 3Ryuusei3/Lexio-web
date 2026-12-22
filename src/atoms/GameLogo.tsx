@@ -8,6 +8,8 @@ interface GameLogoProps {
   tagline?: string;
   /** Desktop home: small, in the top bar (the tagline only in the intro) */
   docked?: boolean;
+  /** Phones' home: on the left of its row (the bottom menu has the player) */
+  aside?: boolean;
   /** The home's intro: big in the middle, then it moves to the top bar */
   intro?: boolean;
 }
@@ -21,6 +23,7 @@ export default function GameLogo({
   large = false,
   tagline,
   docked = false,
+  aside = false,
   intro = false,
 }: GameLogoProps) {
   // rem so the logo follows the fluid root font-size like everything else
@@ -29,7 +32,7 @@ export default function GameLogo({
     <div
       className={`logo-container ${tagline ? "logo-container--hero" : ""} ${
         docked ? "logo-container--docked" : ""
-      } ${intro ? "is-intro" : ""}`}
+      } ${aside ? "logo-container--aside" : ""} ${intro ? "is-intro" : ""}`}
     >
       <h1 className="logo-heading">
         <img
