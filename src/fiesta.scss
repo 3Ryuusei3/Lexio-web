@@ -4165,6 +4165,13 @@ html .fiesta-turn-notice .fiesta-turn-notice__desc {
   padding: 0 0.5rem;
   font-size: 0.6875rem;
 }
+// (small phones: whole over the start button and the bottom menu)
+@media (max-height: 700px) {
+  .mobile .fiesta-settings {
+    row-gap: 1.125rem;
+    margin-top: 0.25rem;
+  }
+}
 
 // After a board game (or one where other words would have done): the
 // players' cards on one side, the words on the other, like a room's lobby
