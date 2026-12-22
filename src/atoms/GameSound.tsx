@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 
+import { VOLUME_HIGH, VOLUME_LOW, VOLUME_PHONE } from "../constant/volume";
 import useGameStore from "../store/useGameStore";
 
 import soundOffIcon from "./../assets/speaker-off.svg";
@@ -27,17 +28,17 @@ export default function GameSound({ className = "" }: GameSoundProps) {
   if (isPlayer) return null;
 
   const isPhone = isMobileUserAgent();
-  const volumeState = volume === 0 ? "off" : volume === 0.2 ? "low" : "high";
+  const volumeState = volume === 0 ? "off" : volume <= VOLUME_LOW ? "low" : "high";
 
   const next = () => {
     if (isPhone) {
-      setVolume(volume === 0 ? 0.4 : 0);
+      setVolume(volume === 0 ? VOLUME_PHONE : 0);
     } else if (volumeState === "high") {
       setVolume(0);
     } else if (volumeState === "off") {
-      setVolume(0.2);
+      setVolume(VOLUME_LOW);
     } else {
-      setVolume(0.4);
+      setVolume(VOLUME_HIGH);
     }
   };
 

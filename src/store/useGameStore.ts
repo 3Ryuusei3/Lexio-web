@@ -9,6 +9,7 @@ import Difficulty from "../types/Difficulty";
 import type { GameModeId } from "../modes/types";
 
 import { START_TIME } from "../constant";
+import { fromOldVolume, VOLUME_LOW } from "../constant/volume";
 import { isMobileUserAgent } from "../utils/mobileUserAgent";
 
 interface GameState {
@@ -195,8 +196,8 @@ const useGameStore = create<GameState>()(
               ? rounds(state.numberOfPerfectRounds)
               : rounds,
         })),
-      // Phones start muted (sound is opt-in there); desktop at 20%
-      volume: isMobileUserAgent() ? 0 : 0.2,
+      // Phones start muted (sound is opt-in there); desktop on low
+      volume: isMobileUserAgent() ? 0 : VOLUME_LOW,
       setVolume: (volume) => set({ volume }),
       exitConfirmOpen: false,
       setExitConfirmOpen: (exitConfirmOpen) => set({ exitConfirmOpen }),
@@ -239,7 +240,8 @@ const useGameStore = create<GameState>()(
       // be on, with no way to turn it off on a phone)
       // v2: game modes (everyone who played before was in infinite)
       // v3: the daily challenge is a mode, not the difficulty "daily"
-      version: 3,
+      // v4: desktop's low and high are much quieter (the same level is kept)
+      version: 4,
       migrate: (persisted, version) => {
         const state = (persisted ?? {}) as Partial<GameState>;
         if (version < 1 && isMobileUserAgent()) state.volume = 0;
@@ -247,6 +249,9 @@ const useGameStore = create<GameState>()(
         if (version < 3 && (state.gameDifficulty as string) === "daily") {
           state.gameMode = "daily";
           state.gameDifficulty = "medium";
+        }
+        if (version < 4 && !isMobileUserAgent() && typeof state.volume === "number") {
+          state.volume = fromOldVolume(state.volume);
         }
         return state as GameState;
       },
