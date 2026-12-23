@@ -1,5 +1,9 @@
 import { useEffect, useRef } from "react";
 
+import asalto0 from "../assets/sounds/music-asalto-0.mp3";
+import asalto1 from "../assets/sounds/music-asalto-1.mp3";
+import asalto2 from "../assets/sounds/music-asalto-2.mp3";
+import asalto3 from "../assets/sounds/music-asalto-3.mp3";
 import doble0 from "../assets/sounds/music-doble-0.mp3";
 import doble1 from "../assets/sounds/music-doble-1.mp3";
 import doble2 from "../assets/sounds/music-doble-2.mp3";
@@ -12,32 +16,29 @@ import salto0 from "../assets/sounds/music-salto-0.mp3";
 import salto1 from "../assets/sounds/music-salto-1.mp3";
 import salto2 from "../assets/sounds/music-salto-2.mp3";
 import salto3 from "../assets/sounds/music-salto-3.mp3";
-import torre0 from "../assets/sounds/music-torre-0.mp3";
-import torre1 from "../assets/sounds/music-torre-1.mp3";
-import torre2 from "../assets/sounds/music-torre-2.mp3";
-import torre3 from "../assets/sounds/music-torre-3.mp3";
 import { musicVolume } from "../constant/volume";
 import { resolveMode, type GameModeId } from "../modes";
 import useGameStore from "../store/useGameStore";
 import useSprintStore from "../store/useSprintStore";
 import { createLayeredLoop, isSoundOn } from "../utils/sound";
-import { layerGains, tuneRate, type MusicBoost } from "./musicLayers";
+import { layerGains, towerRate, tuneRate, type MusicBoost } from "./musicLayers";
 
-/** The home tune with more rhythm, a version per mode (chosen by the user).
+/** A tune per mode (chosen by the user): the home's with more rhythm, and
+ *  ASALTO, BABEL's, a theme of its own.
  *  Four layers in step: the base, and those the levels bring in. `mix`: each
  *  one's level when it is all in */
 const TUNES = {
+  asalto: { layers: [asalto0, asalto1, asalto2, asalto3], mix: [0.62, 0.4, 0.46, 0.36] },
   doble: { layers: [doble0, doble1, doble2, doble3], mix: [0.6, 0.55, 0.36, 0.25] },
   pulso: { layers: [pulso0, pulso1, pulso2, pulso3], mix: [0.62, 0.34, 0.44, 0.3] },
   salto: { layers: [salto0, salto1, salto2, salto3], mix: [0.62, 0.4, 0.42, 0.32] },
-  torre: { layers: [torre0, torre1, torre2, torre3], mix: [0.62, 0.38, 0.44, 0.32] },
 };
 type Tune = keyof typeof TUNES;
 const TUNE_OF: Partial<Record<GameModeId, Tune>> = {
   arcade: "pulso",
   infinite: "salto",
   daily: "salto",
-  babel: "torre",
+  babel: "asalto",
   sprint: "doble",
 };
 /** The daily challenge is one round, and a screen that only watches a VERSUS
@@ -63,8 +64,8 @@ function applyLevels(fade: number) {
   if (!loop || !tune) return;
   const volume = musicVolume(useGameStore.getState().volume);
   layerGains(TUNES[tune].mix, level, boost).forEach((gain, i) => loop!.setLevel(i, volume * gain, fade));
-  // SPRINT's goes a little faster each level
-  loop.setRate(tune === "doble" ? tuneRate(level) : 1);
+  // SPRINT's goes a little faster each level; BABEL's, a semitone up with the boss
+  loop.setRate(tune === "doble" ? tuneRate(level) : tune === "asalto" ? towerRate(level) : 1);
 }
 
 /** MODO LEXIO on / off (2: SÚPER LEXIO): the music gets stronger while it lasts */

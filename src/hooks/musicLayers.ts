@@ -20,3 +20,9 @@ export const layerGains = (mix: readonly number[], level: number, boost: MusicBo
 const FASTER = 0.007;
 const FASTEST_LEVEL = 15;
 export const tuneRate = (level: number) => 1 + FASTER * (Math.min(Math.max(level, 1), FASTEST_LEVEL) - 1);
+
+/** BABEL's last floor, the boss's (here too, so the music doesn't load the
+ *  mode's code: a test checks it's the same) */
+export const BOSS_FLOOR = 10;
+/** With the boss the tune goes a semitone up, and that much faster */
+export const towerRate = (floor: number) => (floor >= BOSS_FLOOR ? 2 ** (1 / 12) : 1);
