@@ -10,6 +10,7 @@
 import { boardPointsOf } from "../golden";
 import { pickHint } from "../arcade/lexio";
 import { giftCount, giftHints, seeded, type GiftHint } from "../../utils/giftHints";
+import { ROUND_INTRO_MS } from "../../constant";
 import type { BoardSpec } from "../types";
 
 /** The whole game's clock: the same for everyone, nothing adds to it */
@@ -17,6 +18,9 @@ export const SPRINT_MS = 150_000;
 /** Between two levels: the clock stopped, the letters not shown yet. Always
  *  the same, whatever the device takes to load */
 export const BREATHER_MS = 4500;
+/** Then the letters drop in, the clock still stopped (as in every mode): a
+ *  level's `since` is when its clock starts, words count from before */
+export const INTRO_MS = ROUND_INTRO_MS;
 /** This long without a word: one more hint letter (sooner on the first
  *  levels, see hintFactor) */
 export const IDLE_HINT_MS = 6000;
@@ -104,7 +108,8 @@ export interface LevelResult {
 export interface Lane {
   level: number;
   phase: "play" | "breather" | "over";
-  /** When this phase began (local ms) */
+  /** When this phase began (local ms); playing, when its clock starts (a
+   *  moment later: the letters drop in first) */
   since: number;
   /** Clock left when this phase began */
   leftMs: number;
@@ -133,23 +138,26 @@ export interface LaneCtx {
   players: number;
 }
 
-export const newLane = (now: number): Lane => ({
+/** `since`: when its clock starts */
+export const newLane = (since: number): Lane => ({
   level: 1,
   phase: "play",
-  since: now,
+  since,
   leftMs: SPRINT_MS,
   found: [],
   hints: [],
-  lastAt: now,
+  lastAt: since,
   banked: 0,
   byPlayer: {},
   results: [],
   words: 0,
 });
 
-/** Clock left right now (stopped in the breather) */
+/** How long the level's clock has been running */
+const clockMs = (lane: Lane, now: number) => Math.max(0, now - lane.since);
+/** Clock left right now (stopped in the breather and while the letters drop) */
 export const timeLeft = (lane: Lane, now: number) =>
-  lane.phase === "play" ? Math.max(0, lane.leftMs - (now - lane.since)) : lane.leftMs;
+  lane.phase === "play" ? Math.max(0, lane.leftMs - clockMs(lane, now)) : lane.leftMs;
 
 const sum = (found: readonly FoundWord[]) => found.reduce((n, f) => n + f.points, 0);
 /** The points as they are now: levels passed and this one's words (in the
@@ -183,16 +191,22 @@ export function goldenLetterOf(board: SprintBoard): string {
 }
 
 /** How many of these words have the board's golden letter, and what they
- *  give for it (on top of their letters) */
-export const goldenIn = (words: readonly string[], board: SprintBoard, letterPoints: Record<string, number>) => {
+ *  gave for it (on top of their letters) */
+export const goldenIn = (found: readonly Pick<FoundWord, "word" | "points">[], board: SprintBoard) => {
   const letter = goldenLetterOf(board);
-  const golden = letter ? words.filter((w) => w.includes(letter)) : [];
-  return { count: golden.length, points: boardPointsOf(golden, letterPoints) * (GOLDEN_TIMES - 1) };
+  const golden = letter ? found.filter((f) => f.word.includes(letter)) : [];
+  return {
+    count: golden.length,
+    points: golden.reduce((n, f) => n + f.points - f.points / GOLDEN_TIMES, 0),
+  };
 };
 
-/** Its letters' points, and the golden letter's */
-export const wordPoints = (word: string, board: SprintBoard, letterPoints: Record<string, number>) =>
-  boardPointsOf([word], letterPoints) + goldenIn([word], board, letterPoints).points;
+/** Its letters' points, double with the golden letter */
+export function wordPoints(word: string, board: SprintBoard, letterPoints: Record<string, number>) {
+  const points = boardPointsOf([word], letterPoints);
+  const letter = goldenLetterOf(board);
+  return letter && word.includes(letter) ? points * GOLDEN_TIMES : points;
+}
 
 /** All a level passed gave */
 export const resultTotal = (r: LevelResult) =>
@@ -248,7 +262,7 @@ export function submitWord(
   if (lane.found.some((f) => f.word === word)) return { lane, result: "repeated" };
 
   const points = wordPoints(word, board, ctx.letterPoints);
-  const found = [...lane.found, { word, points, at: now - lane.since, ...(by === undefined ? {} : { by }) }];
+  const found = [...lane.found, { word, points, at: clockMs(lane, now), ...(by === undefined ? {} : { by }) }];
   const next: Lane = {
     ...lane,
     found,
@@ -258,7 +272,7 @@ export function submitWord(
   };
 
   if (found.length >= neededOn(lane, ctx)) {
-    const golden = goldenIn(found.map((f) => f.word), board, ctx.letterPoints).points;
+    const golden = goldenIn(found, board).points;
     const result: LevelResult = {
       level: lane.level,
       words: found.length,
@@ -267,7 +281,7 @@ export function submitWord(
       bonus: levelBonus(lane.level),
       // (by what one player is asked for: a group finds more words, but its
       // clock is the same and it's in the same ranking)
-      speed: speedBonus(wordsNeeded(lane.level), now - lane.since),
+      speed: speedBonus(wordsNeeded(lane.level), clockMs(lane, now)),
     };
     return {
       result: "ok",
@@ -286,7 +300,8 @@ export function submitWord(
 }
 
 /**
- * Time goes by: the breather ends, a hint falls, the clock runs out. Called
+ * Time goes by: the breather ends (its clock, once the letters have dropped
+ * in), a hint falls, the clock runs out. Called
  * late (a phone in the background) it catches up as if it had been on time.
  * The same lane when nothing changes.
  */
@@ -294,8 +309,9 @@ export function tickLane(lane: Lane, ctx: LaneCtx, now: number): Lane {
   if (lane.phase === "over") return lane;
   if (lane.phase === "breather") {
     if (ctx.nextReadyAt === undefined) return lane;
-    const since = Math.max(lane.since + BREATHER_MS, ctx.nextReadyAt);
-    if (now < since) return lane;
+    const startsAt = Math.max(lane.since + BREATHER_MS, ctx.nextReadyAt);
+    if (now < startsAt) return lane;
+    const since = startsAt + INTRO_MS;
     return {
       ...lane,
       level: lane.level + 1,

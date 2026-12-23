@@ -19,6 +19,7 @@ import { finishRoundToLost, setRoomPlayerCount, withRetry } from "../../services
 import { noteAttempt, noteHints, noteLiveWords, noteReveal, noteRoundClock, noteRoundPoints } from "../../history/recorder";
 import {
   BREATHER_MS,
+  INTRO_MS,
   SPRINT_MS,
   endLane,
   giftOf,
@@ -165,7 +166,7 @@ export function startSprint() {
       s.kind === "versus"
         ? Object.fromEntries(s.players.map((p) => [p.id, { id: p.id, score: 0, level: 1, words: 0, over: false }]))
         : {},
-    lane: runsLane() ? newLane(startedAt) : null,
+    lane: runsLane() ? newLane(startedAt + INTRO_MS) : null,
   });
   if (runsLane()) onLevelStart();
   runClock();
@@ -206,7 +207,7 @@ export function joinVersus(code: string) {
   const mine = saved?.runId === s.runId && saved.lane ? saved : null;
   const now = Date.now();
   misses = {};
-  s.patch({ lane: mine?.lane ?? newLane(now), startedAt: mine?.startedAt ?? now, logs: mine?.logs ?? {} });
+  s.patch({ lane: mine?.lane ?? newLane(now + INTRO_MS), startedAt: mine?.startedAt ?? now, logs: mine?.logs ?? {} });
   onLevelStart();
   runClock();
 }
@@ -258,7 +259,7 @@ function versusOver(now: number) {
     if (!inRoom) return false;
     return now - (heard[p.id] ?? 0) < (isPlayerOnline(rt, inRoom) ? GONE_MS : GONE_MS / 2);
   });
-  return waiting.length === 0 || now - startedAt > SPRINT_MS + 40 * BREATHER_MS;
+  return waiting.length === 0 || now - startedAt > SPRINT_MS + 40 * (BREATHER_MS + INTRO_MS);
 }
 
 /** The lane moved: what follows from it */

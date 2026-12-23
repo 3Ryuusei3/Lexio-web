@@ -2,6 +2,10 @@
 
 Cosas que queremos hacer más adelante o que están sin decidir. No son tareas en curso.
 
+## Deuda técnica: los grupos sacan más puntos que uno solo
+- Las salas que juegan juntas van al mismo ranking que las partidas en solitario y encuentran más palabras, así que puntúan más. Medido en SPRINT (diciembre de 2026): una pareja encuentra 1,5 veces lo de uno (no el doble: buscan las mismas) y según la simulación le gana siempre. Pasará también en INFINITO y BABEL (sin medir).
+- Pedir más palabras al grupo, descartado por el usuario: cuesta mucho avanzar. Si se retoma: que cada palabra valga menos según cuántos juegan, o rankings aparte para grupos, igual en todos los modos. Decidir también qué hacer con las puntuaciones ya guardadas.
+
 ## Móvil: todo más grande y teclado propio
 - Que el tablero (fichas y palabras) se pueda ver más grande en el móvil.
 - Para ganar espacio, volver a probar un **teclado nuestro** en vez del del sistema: las letras de la palabra (o un QWERTY / ABC propio) dentro de la página, con el campo en `inputmode="none"` para que no salga el teclado del móvil. Ventajas: el alto es fijo y conocido (adiós a `KeyboardReserve` y a los saltos cuando el teclado abre o cierra), las fichas pueden ocupar el hueco que deja y se puede pintar como el juego. A vigilar: escribir rápido (pulsación sin retraso, varias teclas a la vez), borrar y enviar a mano, el caso de quien prefiere su teclado (dejar elegirlo en AJUSTES), y las salas, donde los móviles escriben mucho.

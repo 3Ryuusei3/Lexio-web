@@ -323,6 +323,7 @@ export default function HostGameView({
               tangled={babel?.look.tangled}
               darkTiles={babel?.blackoutTiles}
               stolenTiles={babel?.stolenTiles}
+              startsAt={startedAt}
             />
           </div>
         </div>

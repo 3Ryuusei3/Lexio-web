@@ -12,8 +12,7 @@ import { getPlayLanguage } from "../../i18n/playLanguage";
 import useMobileLayout from "../../hooks/useMobileLayout";
 import useGameStore from "../../store/useGameStore";
 import useSprintStore from "../../store/useSprintStore";
-import { getLanguageConstants } from "../../constant";
-import { goldenIn } from "../../modes/sprint/engine";
+import { goldenIn, goldenLetterOf } from "../../modes/sprint/engine";
 import { fmt } from "./parts";
 
 export interface PlayedLevel {
@@ -57,24 +56,25 @@ export function useLevels(): PlayedLevel[] {
         const bonus = result?.bonus ?? 0;
         const speed = result?.speed ?? 0;
         const found = by.flatMap(([, w]) => w);
-        const golden = goldenIn(
-          found,
-          { word: log.w, words: boards[i]?.words ?? found },
-          getLanguageConstants(getPlayLanguage()).POINTS_PER_LETTER,
-        );
+        const words = boards[i]?.words ?? [];
+        const letter = goldenLetterOf({ word: log.w, words: words.length ? words : found });
+        // (the last one, unfinished, isn't in the results)
+        const golden =
+          result?.golden ??
+          (lane?.level === n ? goldenIn(lane.found, { word: log.w, words: words.length ? words : found }).points : 0);
         return {
           n,
           word: log.w,
-          words: boards[i]?.words ?? [],
+          words,
           mine: by.filter(([id]) => isMine(id)).flatMap(([, w]) => w),
           others: by.filter(([id]) => !isMine(id)).flatMap(([, w]) => w),
           found: found.length,
           goal: log.g,
-          points: log.s - bonus - speed - golden.points,
+          points: log.s - bonus - speed - golden,
           bonus,
           speed,
-          goldenWords: golden.count,
-          golden: golden.points,
+          goldenWords: found.filter((w) => w.includes(letter)).length,
+          golden,
           done: !!result,
         };
       }),

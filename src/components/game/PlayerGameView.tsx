@@ -387,6 +387,7 @@ export default function PlayerGameView({
                   tangled={babel?.look.tangled}
                   darkTiles={babel?.blackoutTiles}
                   stolenTiles={babel?.stolenTiles}
+                  startsAt={startedAt}
                 />
               </>
             ) : (

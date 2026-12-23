@@ -123,6 +123,15 @@ export default function SprintGame({ lane, canWrite }: { lane: Lane; canWrite: b
   useSprintSounds(left, playing);
   const seconds = Math.ceil(left / 1000);
 
+  // (the letters drop in first: the clock waits for them)
+  const [startedFor, setStartedFor] = useState(0);
+  useEffect(() => {
+    if (!playing) return;
+    const id = setTimeout(() => setStartedFor(lane.since), Math.max(0, lane.since - Date.now()));
+    return () => clearTimeout(id);
+  }, [playing, lane.since]);
+  const running = playing && (startedFor === lane.since || lane.since <= now);
+
   const ctx = laneCtx(lane);
   const need = neededOn(lane, ctx);
   const got = lane.found.length;
@@ -206,7 +215,7 @@ export default function SprintGame({ lane, canWrite }: { lane: Lane; canWrite: b
           // (one ring for the whole game: it goes on from where it was)
           startedAt={lane.since - (SPRINT_MS - lane.leftMs)}
           durationMs={SPRINT_MS}
-          stopped={!playing}
+          stopped={!running}
           RUNNING_OUT_OF_TIME_PERCENTAGE={RUNNING_OUT_OF_TIME_PERCENTAGE}
           SHOW_LETTERS_PERCENTAGE={0}
           onClick={isMobile ? () => requestExit(navigate) : undefined}
@@ -269,6 +278,7 @@ export default function SprintGame({ lane, canWrite }: { lane: Lane; canWrite: b
                   gameMechanics={NO_MECHANICS}
                   SHOW_LETTERS_PERCENTAGE={0}
                   goldLetter={golden}
+                  startsAt={lane.since}
                 />
               </div>
             </div>

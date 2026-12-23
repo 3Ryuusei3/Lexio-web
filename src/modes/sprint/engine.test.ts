@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   BREATHER_MS,
   IDLE_HINT_MS,
+  INTRO_MS,
   SPRINT_MS,
   boardWords,
   endLane,
@@ -59,7 +60,7 @@ describe("SPRINT lane", () => {
     const { lane } = submitWord(four, ctx, plain[4], 5000);
     expect(lane.phase).toBe("breather");
     const last = lane.found[4].points;
-    const golden = goldenIn(plain.slice(0, 5), board, ctx.letterPoints).points;
+    const golden = goldenIn(lane.found, board).points;
     expect(lane.results).toEqual([
       // (20 s for five words: 15 to spare, at 2 points each)
       { level: 1, words: 5, points: pts + last - golden, golden, bonus: 5, speed: 30 },
@@ -84,13 +85,31 @@ describe("SPRINT lane", () => {
     // (its board isn't ready: it waits, the clock stopped)
     expect(tickLane(passed, { ...ctx, nextReadyAt: undefined }, passed.since + 60_000)).toBe(passed);
     const late = tickLane(passed, { ...ctx, nextReadyAt: 60_000 }, 60_010);
-    expect(timeLeft(late, 60_010)).toBe(passed.leftMs - 10);
+    expect(timeLeft(late, 60_010 + INTRO_MS)).toBe(passed.leftMs - 10);
+  });
+
+  it("the clock waits for the letters to drop in, and a word written meanwhile counts", () => {
+    const passed = play(newLane(0), plain.slice(0, 5));
+    const at = passed.since + BREATHER_MS;
+    const next = tickLane(passed, ctx, at);
+    expect(next.since).toBe(at + INTRO_MS);
+    expect([at, at + INTRO_MS, at + INTRO_MS + 1000].map((t) => timeLeft(next, t))).toEqual([
+      passed.leftMs,
+      passed.leftMs,
+      passed.leftMs - 1000,
+    ]);
+    const { lane, result } = submitWord(next, ctx, plain[0], at + 500);
+    expect(result).toBe("ok");
+    expect(lane.found[0].at).toBe(0);
+    expect(timeLeft(lane, at + 500)).toBe(passed.leftMs);
+    // (nor does the wait for a hint)
+    expect(tickLane(next, ctx, at + INTRO_MS + idleHintMs(2) - 1)).toBe(next);
   });
 
   it("catches up after a while in the background", () => {
     const passed = play(newLane(0), plain.slice(0, 5));
-    const back = tickLane(passed, ctx, passed.since + BREATHER_MS + 20_000);
-    expect(timeLeft(back, passed.since + BREATHER_MS + 20_000)).toBe(passed.leftMs - 20_000);
+    const then = passed.since + BREATHER_MS + INTRO_MS + 20_000;
+    expect(timeLeft(tickLane(passed, ctx, then), then)).toBe(passed.leftMs - 20_000);
     const gone = tickLane(passed, ctx, passed.since + SPRINT_MS * 3);
     expect(tickLane(gone, ctx, passed.since + SPRINT_MS * 3).phase).toBe("over");
   });
@@ -115,7 +134,7 @@ describe("SPRINT lane", () => {
     const c: LaneCtx = { ...ctx, board: real, letterPoints: points };
     const lane = play(newLane(0), ["mano", "mico", "camino"], 1000, c);
     expect(lane.found.map((f) => f.points)).toEqual([4, 4 * GOLDEN_TIMES, 6 * GOLDEN_TIMES]);
-    expect(goldenIn(["mano", "mico", "camino"], real, points)).toEqual({ count: 2, points: 10 });
+    expect(goldenIn(lane.found, real)).toEqual({ count: 2, points: 10 });
     expect(timeLeft(lane, 1000)).toBe(SPRINT_MS - 1000);
   });
 

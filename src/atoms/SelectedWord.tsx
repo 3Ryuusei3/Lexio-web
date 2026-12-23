@@ -23,6 +23,8 @@ interface SelectedWordProps {
   /** BABEL, El Ladrón: places taken off the board for now (their letters
    *  still count) */
   stolenTiles?: number[] | null;
+  /** When the clock starts (local ms): the letters have dropped in by then */
+  startsAt?: number;
 }
 
 /** BABEL special tiles: the mark on the tile's corner */
@@ -40,6 +42,8 @@ const GUST_PATHS = [
 const INTRO_DROP_MS = 520;
 const INTRO_DELAY_MS = 120;
 const INTRO_STAGGER_MS = 85;
+/** With less time than this share of it, no drop at all */
+const MIN_INTRO_PACE = 0.25;
 const introMs = (tiles: number) =>
   INTRO_DELAY_MS + Math.max(0, tiles - 1) * INTRO_STAGGER_MS + INTRO_DROP_MS;
 
@@ -89,6 +93,7 @@ export default function SelectedWord({
   tangled = false,
   darkTiles = null,
   stolenTiles = null,
+  startsAt,
 }: SelectedWordProps) {
   const playLanguage = usePlayLanguage();
   const { POINTS_PER_LETTER } = getLanguageConstants(playLanguage);
@@ -272,11 +277,15 @@ export default function SelectedWord({
   }, [tiles]);
 
   // The round's intro (before the clock runs): the tiles drop into place
-  // one after another, the first time the board shows
+  // one after another, the first time the board shows. Shown late (a room's
+  // round already on its way) they drop faster, or are just there: never
+  // still falling with the clock running
   const introDone = useRef(false);
   useLayoutEffect(() => {
     if (introDone.current || tiles.length === 0) return;
     introDone.current = true;
+    const pace = startsAt === undefined ? 1 : Math.min(1, (startsAt - Date.now()) / introMs(tiles.length));
+    if (pace < MIN_INTRO_PACE) return;
     let i = 0;
     tileRefs.current.forEach((el) => {
       el.animate?.(
@@ -286,14 +295,15 @@ export default function SelectedWord({
           { translate: "0 0", scale: "1", opacity: 1 },
         ],
         {
-          duration: INTRO_DROP_MS,
-          delay: INTRO_DELAY_MS + i * INTRO_STAGGER_MS,
+          duration: INTRO_DROP_MS * pace,
+          delay: (INTRO_DELAY_MS + i * INTRO_STAGGER_MS) * pace,
           easing: "cubic-bezier(0.3, 0, 0.3, 1)",
           fill: "backwards",
         },
       );
       i += 1;
     });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tiles]);
 
   return (

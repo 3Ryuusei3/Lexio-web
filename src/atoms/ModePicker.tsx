@@ -300,7 +300,7 @@ export function ModeHeader({
   }, []);
   return (
     <div ref={ref} className={`mode-top home-mode--${mode} ${flat ? "mode-top--flat" : ""} ${at ? "is-saved" : ""} ${explain ? "" : "is-bare"}`}>
-      {!flat && <ModeScene mode={mode} at={at} done={done} />}
+      {!flat && <ModeScene mode={mode} at={at} done={done} wide />}
       <div className="mode-top__row">
         {/* (just the arrow: its name for screen readers and as a tooltip) */}
         <button

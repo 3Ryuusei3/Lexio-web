@@ -86,7 +86,7 @@
       "daily": "RETO"
     },
     "hints": {
-      "kids": "LAS MÁS CONOCIDAS",
+      "kids": "MUY CONOCIDAS",
       "easy": "PALABRAS COMUNES",
       "medium": "MENOS FRECUENTES",
       "hard": "TODA LA RAE",
@@ -255,7 +255,8 @@
     "date": "Fecha",
     "columnScore": "Pts",
     "columnLevel": "Nv.",
-    "columnTime": "Tpo",
+    "columnTime": "Últ. pal.",
+    "tieNote": "EMPATE A PUNTOS: VA DELANTE QUIEN ENCONTRÓ ANTES SU ÚLTIMA PALABRA",
     "yourGame": "TU PARTIDA",
     "inAllTime": "¡HAS ENTRADO EN EL TOP TOTAL! PUESTO {{rank}}",
     "inWeekly": "¡HAS ENTRADO EN EL TOP SEMANAL! PUESTO {{rank}}",

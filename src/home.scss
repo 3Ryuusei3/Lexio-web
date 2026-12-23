@@ -117,6 +117,121 @@
   }
 }
 
+// The background in a mode's menu fills its strip and never stops
+// (ModeSceneWide), unless the player wants the page still. The home's tiles
+// keep the short movements above
+html.still-bg .scene-loop {
+  animation-play-state: paused !important;
+}
+.scene-loop {
+  animation: 4s ease-in-out infinite;
+
+  &--drift {
+    animation-name: scene-drift;
+    animation-direction: alternate;
+  }
+  &--bob {
+    animation-name: scene-bob;
+  }
+  &--spin {
+    animation-name: scene-turn;
+    animation-timing-function: linear;
+  }
+  &--march {
+    animation: scene-march 0.9s linear infinite;
+  }
+  &--waves {
+    animation-name: scene-waves;
+    animation-timing-function: linear;
+  }
+  &--streak {
+    animation-name: scene-streak;
+    animation-timing-function: linear;
+  }
+  &--fall {
+    animation-name: scene-fall;
+    animation-timing-function: linear;
+  }
+  &--beat {
+    animation-name: scene-beat;
+  }
+  &--fill {
+    animation-name: scene-fill;
+    animation-fill-mode: backwards;
+  }
+}
+@keyframes scene-drift {
+  from {
+    transform: translateX(-26px);
+  }
+  to {
+    transform: translateX(34px);
+  }
+}
+@keyframes scene-bob {
+  0%,
+  100% {
+    transform: translateY(3px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+// (one dot of the way and its gap)
+@keyframes scene-march {
+  to {
+    stroke-dashoffset: -13px;
+  }
+}
+@keyframes scene-waves {
+  to {
+    transform: translateX(-160px);
+  }
+}
+@keyframes scene-streak {
+  to {
+    transform: translateX(-1060px);
+  }
+}
+@keyframes scene-fall {
+  from {
+    transform: translateY(-14px) rotate(0);
+  }
+  to {
+    transform: translateY(170px) rotate(400deg);
+  }
+}
+@keyframes scene-beat {
+  0%,
+  70%,
+  100% {
+    transform: scale(1);
+  }
+  25% {
+    transform: scale(1.14);
+  }
+}
+@keyframes scene-fill {
+  0% {
+    opacity: 0;
+    transform: translateY(-9px) scale(0.6);
+  }
+  4% {
+    opacity: 1;
+    transform: translateY(1.5px) scale(1.08);
+  }
+  6%,
+  58% {
+    opacity: 1;
+    transform: none;
+  }
+  64%,
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+
 // ── A mode's menu: its tile, opened ───────────────────────────────────────
 // The drawing across the top of the box, then its icon and name with "cómo
 // jugar" beside them, and what the mode is (ModeHeader)
@@ -124,7 +239,10 @@
   // (the box's padding, that the drawing covers, and its rounded corners)
   --pad-x: 1.75rem;
   --pad-top: 1.75rem;
-  --scene-h: clamp(5rem, calc(var(--box-h) - 36.4rem), 11.5rem);
+  // (--rest: all but the drawing, on the mode's fullest tab, so it's the same
+  // on all of them; SPRINT's "crear sala", a bit closer below)
+  --rest: 33.5rem;
+  --scene-h: clamp(5rem, calc(var(--box-h) - var(--rest)), 14rem);
   --corner: 1.25rem;
   position: relative;
   display: flex;
@@ -248,11 +366,43 @@
 .mode-top--flat {
   @include mode-top-flat;
 }
+html:not(.mobile) .mode-top {
+  &.home-mode--babel {
+    --rest: 32.5rem;
+  }
+  &.home-mode--daily,
+  &.home-mode--fiesta {
+    --rest: 31.2rem;
+  }
+  &.home-mode--sprint {
+    --rest: 34.4rem;
+  }
+  // (a game saved here: its box is tall, and what the mode is, is known)
+  &.is-saved {
+    --rest: 33.5rem;
+
+    .mode-top__explain {
+      display: none;
+    }
+  }
+}
 html:not(.mobile) .home__container:has(> .mode-top) {
   gap: 1rem;
 
   > .start-actions {
     margin-top: auto;
+  }
+}
+// SPRINT's menu is the fullest: a bit closer, so its drawing is as big as
+// the others'
+html:not(.mobile) .home__container:has(> .home-mode--sprint) {
+  gap: 0.75rem;
+
+  .mode-panel {
+    gap: 0.625rem;
+  }
+  .difficulty-selector > .btn {
+    padding-block: 0.75rem;
   }
 }
 .mobile .mode-top {
