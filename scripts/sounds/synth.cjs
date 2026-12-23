@@ -1720,10 +1720,6 @@
   const HOME = ["Dm9", "G13", "Cmaj9", "Am9", "Dm9", "G13", "Cmaj9", "Am9"];
   const TUNE = ["r:1 A5:.5 C6:.5 D6:1.5 r:.5", "r:.5 B5:.5 G5:1 F5:1 r:1", "E5:1 G5:.5 B5:1.5 r:1", "A5:2 r:2",
     "r:1 F5:.5 A5:.5 C6:1 E6:1", "D6:1.5 B5:.5 G5:1 r:1", "E6:.5 D6:.5 C6:.5 B5:.5 G5:2", "A5:3 r:1"];
-  const DARK = ["Am", "F", "Dm", "E", "Am", "F", "Dm", "E"];
-  // (the same shapes, over a minor turn)
-  const DARKTUNE = ["r:1 E5:.5 G5:.5 A5:1.5 r:.5", "r:.5 A5:.5 F5:1 C5:1 r:1", "D5:1 F5:.5 A5:1.5 r:1", "G#5:2 r:2",
-    "r:1 C5:.5 E5:.5 A5:1 C6:1", "A5:1.5 F5:.5 C5:1 r:1", "D6:.5 C6:.5 A5:.5 F5:.5 D5:2", "E5:1 G#5:1 B5:1 r:1"];
   const lp = (x, f) => filt(x, "lowpass", f);
   const bassN = (n, d, vol) => osc({ type: "tri", f: mtof(n), dur: d, a: 0.006, d: d * 0.7, s: 0.35, vol });
   const part = (o, bar, mel, inst) => songOf({ wet: 0.12, ...o, bar: bar || (() => {}), mel: mel ? mel.map((s, i) => [i, s, inst]).filter(([, s]) => s) : [] });
@@ -1739,7 +1735,7 @@
   const ALL = [0, 1, 2, 3, 4, 5, 6, 7], H1 = [0, 1, 4, 5], H2 = [2, 3, 6, 7];
   const E = { bpm: 160, chords: HOME2 };
 
-  const A = { bpm: 100, chords: HOME, swing: 0.1 }, B = { bpm: 112, chords: HOME }, D = { bpm: 104, chords: DARK };
+  const A = { bpm: 100, chords: HOME, swing: 0.1 }, B = { bpm: 112, chords: HOME };
   Object.assign(caramelo, {
     // PULSO (INFINITO): the home's own instruments, with a beat that walks
     pulso0: () => part(A, (m, c, b0, beat, bar, sw) => {
@@ -1819,31 +1815,60 @@
       const [r] = voice(CH[c], 2); [0.5, 1.5, 3.5].forEach((b) => put(m, bassN(r + 12, beat * 0.4, 0.26), (b0 + b) * beat));
     }, ALL, (m, n, at, l) => put(m, vibe(hz(n) * 2, Math.max(0.4, l), 0.13), at)),
 
-    // TORRE (BABEL): the same tune gone minor, drums that climb
-    torre0: () => part({ ...D, wet: 0.2 }, (m, c, b0, beat, bar) => {
-      const v = voice(CH[c], 3), [r] = voice(CH[c], 2);
-      put(m, softPad(v.map(mtof), 4 * beat + 0.3, 0.09, 0.2), b0 * beat);
-      for (let e = 0; e < 8; e++) put(m, bassN(e === 7 ? r + 7 : r, beat * 0.4, e % 4 ? 0.3 : 0.44), (b0 + e * 0.5) * beat);
-      [0, 2, 2.5].forEach((b) => put(m, kick(0.5, 0.25, 90), (b0 + b) * beat));
-      [1, 3].forEach((b) => put(m, tom(150, 0.3, seedOf(bar, b)), (b0 + b) * beat));
-    }, only(DARKTUNE, [0, 1, 4, 5]), homeInst(0.85)),
-    torre1: () => part(D, (m, c, b0, beat, bar) => {
-      for (let s = 0; s < 16; s++) put(m, shaker([0.18, 0.07, 0.12, 0.09][s % 4], 7700 + s), (b0 + s * 0.25) * beat);
-      const t = voice(CH[c], 4);
-      [0, 0.75, 1.5, 2, 2.75, 3.5].forEach((b, i) => put(m, marimba(mtof(t[i % 3]), 0.3, 0.22), (b0 + b) * beat));
-      [1, 3].forEach((b) => put(m, snare(0.22, seedOf(bar, b)), (b0 + b) * beat));
+  });
+
+  // ASALTO (BABEL, chosen by the user): a theme of its own, not the home's;
+  // film score, twice as long (16 bars). Strings that push, war drums, horns
+  // and a choir. Its instruments:
+  Object.assign(CH, { Bb: ["Bb", "D", "F"], Gm: ["G", "Bb", "D"], A: ["A", "C#", "E"] });
+  /** Puts a sound at a beat of the bar */
+  const X = (b0, beat, m) => (b, s, g) => put(m, s, (b0 + b) * beat, g);
+  const spic = (n, d, v, sd) => supersaw(mtof(n), d, { vol: v, cut: 3000, det: [-9, 0, 8], a: 0.008, d: d * 0.6, s: 0.15, r: 0.03, seed: sd || 9000 });
+  const bow = (n, d, v, cut) => supersaw(hz(n), d, { vol: v, cut: cut || 3000, det: [-10, -3, 4, 11], a: 0.05, r: 0.12, vib: 0.005, vibRate: 5.6, vibDelay: 0.2, seed: 9010 });
+  /** Brass: the filter opens with the breath and settles */
+  const horn = (n, d, v, bright) => {
+    const f = hz(n), b = bright || 1;
+    return filt(osc({ type: "saw", f, dur: d, det: [-5, 0, 5], a: 0.025, r: 0.09, vol: v, vib: 0.004, vibRate: 5.2, vibDelay: 0.3, seed: 9020 }), "lowpass",
+      (t) => 300 + f * 1.2 + 2400 * b * (1 - Math.exp(-t / 0.035)) * (0.55 + 0.45 * Math.exp(-t / 0.25)), 0.8);
+  };
+  /** A choir's "ah": saws through three formants */
+  const choir = (notes, d, v) => {
+    const src = sum(notes.map((n, i) => osc({ type: "saw", f: mtof(n), dur: d, det: [-13, -5, 6, 14], a: 0.12, r: 0.25, vol: v, vib: 0.006, vibRate: 4.6 + i * 0.3, vibDelay: 0.1, seed: 9030 + i })));
+    return sum([[700, 1.1, 4], [1150, 0.8, 5], [2700, 0.35, 6]].map(([f, g, q]) => { const y = filt(src, "bandpass", f, q); for (let i = 0; i < y.length; i++) y[i] *= g; return y; }));
+  };
+  const taiko = (v, sd, f) => sum([
+    osc({ f: f || 92, f2: 46, glide: 0.12, dur: 0.75, a: 0.001, d: 0.26, vol: v }),
+    lp(osc({ type: "noise", dur: 0.12, a: 0.0005, d: 0.03, vol: v * 0.9, seed: sd }), 1100),
+  ]);
+  const crash = (v, sd) => filt(osc({ type: "noise", dur: 1.8, a: 0.002, d: 0.5, vol: v, seed: sd }), "highpass", 4200);
+  const theme = (o, bar, list, from, inst) => songOf({ wet: 0.16, ...o, bar: bar || (() => {}), mel: (list || []).map((s, i) => [from + i, s, inst]) });
+  const both = (o, bar, a, b, inst) => songOf({ wet: 0.16, ...o, bar, mel: [...a, ...b].map((s, i) => [i, s, inst]) });
+  const march = (at, bar, v) => { for (let s = 0; s < 16; s++) { const g = [1, 0, 0.35, 0.35, 0.8, 0, 0.35, 0, 1, 0, 0.35, 0.35, 0.8, 0.35, 0.5, 0.6][s]; if (g) at(s * 0.25, filt(snare(v * g, seedOf(bar, s)), "highpass", 350)); } };
+
+  const AS = { bpm: 130, chords: ["Dm", "Bb", "F", "C", "Dm", "Bb", "Gm", "A", "Bb", "C", "Dm", "F", "Gm", "Bb", "C", "A"] };
+  const asA = ["D4:1.5 E4:.5 F4:1 A4:1", "Bb4:1.5 A4:.5 F4:2", "A4:1.5 G4:.5 F4:1 C5:1", "G4:3 r:1", "D4:1.5 E4:.5 F4:1 A4:1", "D5:1.5 C5:.5 Bb4:2", "Bb4:1 A4:1 G4:1 D5:1", "C#5:3 r:1"];
+  const asB = ["D5:1.5 F5:.5 D5:1 Bb4:1", "E5:1.5 C5:.5 G4:2", "F5:1.5 E5:.5 D5:1 A4:1", "C5:3 A4:1", "Bb4:1 D5:1 G5:1.5 F5:.5", "F5:1.5 D5:.5 Bb4:2", "E5:1 G5:1 C5:1 E5:1", "A4:1 C#5:1 E5:2"];
+  Object.assign(caramelo, {
+    asalto0: () => theme({ ...AS, wet: 0.24 }, (m, c, b0, beat, bar) => {
+      const at = X(b0, beat, m), [r] = voice(CH[c], 2), v = voice(CH[c], 3);
+      [0, 0, 1, 0, 2, 0, 1, 0].forEach((k, i) => at(i * 0.5, spic(v[k], beat * 0.4, i % 4 ? 0.17 : 0.27, 9000 + i)));
+      at(0, bassN(r, beat * 1.9, 0.42)); at(2, bassN(r, beat * 1.9, 0.36));
+      [[0, 0.7], [1.5, 0.4], [2, 0.6], [3.5, 0.4]].forEach(([b, g], i) => at(b, taiko(g, seedOf(bar, i))));
+    }, asA, 0, (m, n, at, l) => { put(m, horn(n, l * 0.95, 0.34), at); put(m, horn(hz(n) / 2, l * 0.95, 0.16, 0.6), at); }),
+    asalto1: () => theme({ ...AS, wet: 0.18 }, (m, c, b0, beat, bar) => {
+      const at = X(b0, beat, m), v = voice(CH[c], 4);
+      for (let s = 0; s < 16; s++) at(s * 0.25, spic(v[[0, 1, 2, 1][s % 4]], beat * 0.22, s % 4 ? 0.13 : 0.22, 9200 + (s % 4)));
+      march(at, bar, 0.17);
     }),
-    torre2: () => part(D, (m, c, b0, beat, bar) => {
-      const f = [110, 110, 165, 110, 130, 110, 165, 196];
-      f.forEach((x, i) => put(m, tom(x, i % 2 ? 0.16 : 0.26, seedOf(bar, i)), (b0 + i * 0.5) * beat));
-      if (bar % 4 === 3) roll(m, b0, beat, bar, 0.2);
-      [1, 3].forEach((b) => put(m, clap(0.24, seedOf(bar, 20 + b)), (b0 + b) * beat));
-    }, only(DARKTUNE, [2, 3, 6, 7]), homeInst(1)),
-    torre3: () => part({ ...D, wet: 0.2 }, (m, c, b0, beat) => {
-      const t = voice(CH[c], 4);
-      for (let s = 0; s < 16; s++) put(m, pluck(mtof(t[s % 3] + (s % 6 > 2 ? 12 : 0)), beat * 0.24, s % 4 ? 0.09 : 0.14, 1900), (b0 + s * 0.25) * beat);
-      [0, 1, 2, 3].forEach((b) => put(m, kick(0.4, 0.16, 105), (b0 + b) * beat));
-    }, DARKTUNE, (m, n, at, l) => { put(m, bell(hz(n), 0.9, 0.1), at); put(m, supersaw(hz(n), Math.max(0.2, l * 0.5), { vol: 0.08, cut: 2400, a: 0.01, det: [-8, 0, 8] }), at); }),
+    asalto2: () => theme({ ...AS, wet: 0.24 }, (m, c, b0, beat, bar) => {
+      const at = X(b0, beat, m);
+      [[0, 0.7, 80], [0.75, 0.4, 110], [1.5, 0.5, 95], [2, 0.65, 80], [2.5, 0.35, 110], [3, 0.5, 95], [3.5, 0.45, 125]].forEach(([b, g, f], i) => at(b, taiko(g, seedOf(bar, i), f)));
+      if (bar % 4 === 0) at(0, crash(0.3, seedOf(bar, 9)));
+      if (bar % 8 === 7) roll(m, b0, beat, bar, 0.26);
+    }, asB, 8, (m, n, at, l) => { put(m, horn(n, l * 0.95, 0.34, 1.3), at); put(m, horn(hz(n) / 2, l * 0.95, 0.2), at); }),
+    asalto3: () => both({ ...AS, wet: 0.3 }, (m, c, b0, beat) => {
+      put(m, choir(voice(CH[c], 4), 4 * beat + 0.1, 0.3), b0 * beat);
+    }, asA, asB, (m, n, at, l) => put(m, bow(hz(n) * 2, l, 0.18, 4200), at)),
   });
 
   const PACKS = { arcade, caramelo, neon };

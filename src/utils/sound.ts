@@ -467,7 +467,7 @@ export function createLayeredLoop(urls: string[]) {
       const now = getContext()?.currentTime ?? 0;
       sources.forEach((source) => source.playbackRate.setTargetAtTime(rate, now, 0.3));
     },
-    /** Not needed any more: its decoded audio is let go (15 MB a tune) */
+    /** Not needed any more: its decoded audio is let go (15 to 20 MB a tune) */
     dispose() {
       wanted = false;
       stop();

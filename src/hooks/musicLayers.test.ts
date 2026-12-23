@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { layerGains, tuneRate } from "./musicLayers";
+import { FLOORS } from "../modes/babel/floors";
+import { BOSS_FLOOR, layerGains, towerRate, tuneRate } from "./musicLayers";
 
 const MIX = [0.6, 0.36, 0.42, 0.3];
 const total = (level: number, boost: 0 | 1 | 2 = 0) => layerGains(MIX, level, boost).reduce((n, g) => n + g, 0);
@@ -24,5 +25,10 @@ describe("music layers", () => {
     expect(tuneRate(1)).toBe(1);
     expect(tuneRate(10)).toBeCloseTo(1.063);
     expect(tuneRate(40)).toBe(tuneRate(15));
+  });
+  it("goes up a semitone only on BABEL's last floor", () => {
+    expect(BOSS_FLOOR).toBe(FLOORS);
+    expect([1, 9].map(towerRate)).toEqual([1, 1]);
+    expect(towerRate(FLOORS)).toBeCloseTo(1.0595);
   });
 });
