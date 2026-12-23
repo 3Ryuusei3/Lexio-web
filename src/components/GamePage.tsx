@@ -366,17 +366,17 @@ const GamePage = () => {
         </Suspense>
       )}
       <ExitConfirmModal />
-      {/* Start screen (desktop): big logo with the tagline under it */}
       {/* Start screen (desktop): big logo with the tagline under it. While
-          playing, the game bar takes the logo's place. */}
+          playing, the game bar takes the logo's place. (Same logo in the
+          countdown: it stays, a bit higher, with the mode's sign under it) */}
       {/* (FIESTA: the main screen has the whole TV; phones keep the logo) */}
-      {mode === "game" || (fiestaScreen && fiestaHost) ? null : !isMobileLayout && mode === "start" ? (
+      {mode === "game" || (fiestaScreen && fiestaHost) ? null : !isMobileLayout && (mode === "start" || mode === "loading") ? (
         <GameLogo
           large
           width={320}
           tagline={t("gameStart.nameAndDifficulty")}
           docked
-          intro={homeIntro}
+          intro={homeIntro && mode === "start"}
         />
       ) : (
         // Phones: the home's intro too (the tagline only while it plays)

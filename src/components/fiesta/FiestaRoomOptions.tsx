@@ -13,8 +13,8 @@ import useFiestaStore, { FIESTA_MAX_PLAYERS } from "../../store/useFiestaStore";
 import useGameStore from "../../store/useGameStore";
 import { useRoomRealtimeStore } from "../../realtime/roomRealtime";
 import { sanitizePlayerName } from "../../utils";
-import { FIESTA_COUNTS, MIN_CUSTOM_GAMES, type FiestaCount, type FiestaList } from "../../modes/fiesta/types";
-import { LONG_GAMES, SHORT_GAMES } from "../../modes/fiesta/catalog";
+import { ALL_GAMES, FIESTA_CHOOSES, FIESTA_COUNTS, MIN_CUSTOM_GAMES, type FiestaCount, type FiestaList } from "../../modes/fiesta/types";
+import { LONG_GAMES, SHORT_GAMES, partySize } from "../../modes/fiesta/catalog";
 import FiestaGamePicker from "./FiestaGamePicker";
 
 const LISTS: FiestaList[] = ["juntos", "todos", "mezcla", "custom"];
@@ -25,7 +25,9 @@ export default function FiestaOptions({ className = "" }: { className?: string }
   const { t } = useTranslation();
   const list = useFiestaStore((s) => s.list);
   const picked = useFiestaStore((s) => s.picked);
+  const choose = useFiestaStore((s) => s.choose);
   const count = useFiestaStore((s) => s.count);
+  const games = partySize(count, list, picked);
   const maxPlayers = useFiestaStore((s) => s.maxPlayers);
   const setOptions = useFiestaStore((s) => s.setOptions);
   // Custom: its picker (opens by itself when there aren't enough games yet)
@@ -66,15 +68,29 @@ export default function FiestaOptions({ className = "" }: { className?: string }
         />
       )}
       <section className="babel-panel babel-panel--pink">
+        <h2 className="babel-panel__label">{t("fiesta.room.choose")}</h2>
+        <SegmentedTabs
+          tabs={FIESTA_CHOOSES.map((key) => ({ key, label: t(`fiesta.room.chooses.${key}`) }))}
+          active={choose}
+          onChange={(key) => setOptions({ choose: key })}
+        />
+        <small>{t(`fiesta.room.chooseHint.${choose}`)}</small>
+      </section>
+      <section className="babel-panel babel-panel--pink">
         <h2 className="babel-panel__label">{t("fiesta.room.count")}</h2>
         <SegmentedTabs
-          tabs={FIESTA_COUNTS.map((n) => ({ key: String(n), label: String(n) }))}
+          tabs={FIESTA_COUNTS.map((n) => ({ key: String(n), label: n === ALL_GAMES ? t("fiesta.room.allGames") : String(n) }))}
           active={String(count)}
           onChange={(key) => setOptions({ count: Number(key) as FiestaCount })}
         />
-        <small>{t("fiesta.room.countHint", { n: Math.round(count * MIN_PER_GAME) })}</small>
+        <small>
+          {t(count === ALL_GAMES ? "fiesta.room.allHint" : "fiesta.room.countHint", {
+            n: Math.round(games * MIN_PER_GAME),
+            games,
+          })}
+        </small>
       </section>
-      <section className="babel-panel babel-panel--pink">
+      <section className="babel-panel babel-panel--pink fiesta-settings__size">
         <h2 className="babel-panel__label">{t("fiesta.room.size")}</h2>
         <SegmentedTabs
           tabs={FIESTA_MAX_PLAYERS.map((n) => ({ key: String(n), label: String(n) }))}
@@ -124,6 +140,7 @@ export function FiestaRoomSettings() {
   const { t } = useTranslation();
   const list = useFiestaStore((s) => s.list);
   const picked = useFiestaStore((s) => s.picked);
+  const choose = useFiestaStore((s) => s.choose);
   const count = useFiestaStore((s) => s.count);
   const maxPlayers = useFiestaStore((s) => s.maxPlayers);
   const joined = useRoomRealtimeStore((s) => s.players.filter((p) => p.role !== "host").length);
@@ -137,7 +154,8 @@ export function FiestaRoomSettings() {
           {t(`fiesta.room.lists.${list}`)}
           {list === "custom" && ` · ${picked.length}`}
         </span>
-        <span className="fiesta-tag">{t("fiesta.room.games", { n: count })}</span>
+        <span className="fiesta-tag">{t("fiesta.room.games", { n: partySize(count, list, picked) })}</span>
+        <span className="fiesta-tag">{t(`fiesta.room.chooses.${choose}`)}</span>
         <span className={`fiesta-tag ${joined > maxPlayers ? "fiesta-tag--pink" : ""}`}>
           {t("fiesta.room.players", { n: joined, total: maxPlayers })}
         </span>

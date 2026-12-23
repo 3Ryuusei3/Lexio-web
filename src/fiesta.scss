@@ -1512,13 +1512,14 @@ button.fiesta-fish.is-rtl {
   gap: 1.25rem;
   justify-content: center;
 }
+// (four sections: they must fit in the box, or the whole page shrinks)
 .fiesta-home-options .fiesta-settings {
-  gap: 2rem;
-  margin-top: 1rem;
+  gap: 1.375rem;
+  margin-top: 0.75rem;
 
   .babel-panel {
-    padding: 1.5rem 1rem 1rem;
-    gap: 0.75rem;
+    padding: 1.125rem 1rem 0.75rem;
+    gap: 0.5rem;
   }
 }
 .fiesta-home-options__title {
@@ -1980,10 +1981,6 @@ html:has(.fiesta-tv) body {
 // Mode screen (computers): the options column from the top
 .fiesta-home-options .score__container--box {
   justify-content: flex-start;
-}
-.fiesta-home-options .fiesta-settings {
-  gap: 1.75rem;
-  margin-top: 0.75rem;
 }
 .fiesta-tv {
   padding-top: 2rem;
@@ -4164,11 +4161,46 @@ html .fiesta-turn-notice .fiesta-turn-notice__desc {
   padding: 0 0.5rem;
   font-size: 0.6875rem;
 }
-// (small phones: whole over the start button and the bottom menu)
+// (four sections have to fit whole over the start button and the bottom
+// menu, without scrolling: tight, and the room's size says it all already)
+.mobile .fiesta-settings {
+  row-gap: 1.125rem;
+  margin-top: 0.25rem;
+
+  .babel-panel {
+    gap: 0.375rem;
+    padding: 0.875rem 0.625rem 0.5rem;
+  }
+  .segmented-tabs:not(.fiesta-lists) .segmented-tabs__tab {
+    padding-block: 0.4375rem;
+  }
+  .segmented-tabs.fiesta-lists .segmented-tabs__tab {
+    min-height: 2.375rem;
+    padding-block: 0.125rem;
+  }
+  .fiesta-settings__size small {
+    display: none;
+  }
+}
 @media (max-height: 700px) {
   .mobile .fiesta-settings {
-    row-gap: 1.125rem;
-    margin-top: 0.25rem;
+    row-gap: 0.875rem;
+    margin-top: 0.125rem;
+
+    .babel-panel {
+      gap: 0.25rem;
+      padding: 0.75rem 0.625rem 0.375rem;
+    }
+    .fiesta-custom-row .btn {
+      padding-block: 0.25rem;
+    }
+    .segmented-tabs.fiesta-lists .segmented-tabs__tab {
+      min-height: 2rem;
+      font-size: 0.8125rem;
+    }
+    .segmented-tabs:not(.fiesta-lists) .segmented-tabs__tab {
+      padding-block: 0.3125rem;
+    }
   }
 }
 
@@ -5591,4 +5623,129 @@ html.mobile body.kb-reserve .fiesta-captain__row {
 // (the card's label below sticks up: room for it)
 .fiesta-phone__rule {
   margin-bottom: 0.375rem;
+}
+
+// ── By hand: the grid with every game, on the TV and on the phone with the
+// remote. A dark card with its name on the game's colour; played: no colour
+// and a tick; the marked one, in yellow
+.fiesta-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
+}
+.fiesta-grid__kind {
+  margin: 0 0 0.5rem;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-align: center;
+  color: var(--clr-text-secondary);
+}
+.fiesta-grid__games {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.fiesta-grid__group--short .fiesta-grid__games {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.fiesta-grid__game {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  width: 100%;
+  min-width: 0;
+  min-height: 7.5rem;
+  padding: 0;
+  overflow: hidden;
+  text-align: center;
+  color: var(--clr-cream);
+  background: var(--clr-dark);
+  background-clip: padding-box;
+  border: var(--ink-w) solid var(--clr-ink);
+  border-radius: 0.875rem;
+  box-shadow: 0 0.25rem 0 var(--clr-ink);
+  cursor: pointer;
+
+  b {
+    display: grid;
+    place-items: center;
+    min-height: 3.25rem;
+    padding: 0.25rem 0.375rem;
+    font-weight: 400;
+    font-size: 1.1875rem;
+    line-height: 1;
+    color: var(--clr-ink);
+    background: var(--gc);
+    text-wrap: balance;
+  }
+  small {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    padding: 0.375rem 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1.15;
+    color: var(--clr-text-secondary);
+    text-wrap: balance;
+  }
+  &:hover:not(:disabled) {
+    color: var(--clr-cream);
+    background: var(--clr-bg-primary-dim);
+    background-clip: padding-box;
+  }
+  &.is-played b {
+    color: var(--clr-text-secondary);
+    background: var(--clr-bg-primary-dim);
+  }
+  // (locked: it's done; the app's disabled buttons turn yellowish)
+  &:disabled {
+    cursor: default;
+    color: var(--clr-cream);
+    background: var(--clr-dark);
+    background-clip: padding-box;
+    opacity: 0.65;
+    box-shadow: none;
+  }
+  &.is-on {
+    border-color: var(--clr-accent-primary);
+    box-shadow: 0 0 0 0.1875rem var(--clr-accent-primary);
+
+    b {
+      color: var(--clr-ink);
+      background: var(--clr-accent-primary);
+    }
+  }
+}
+.fiesta-grid__played {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 0.25rem;
+  font-size: 1.125rem;
+  line-height: 1;
+  color: var(--clr-still);
+}
+.fiesta-phone .fiesta-grid {
+  gap: 0.75rem;
+  padding: 0.25rem 0.25rem 0.75rem;
+
+  .fiesta-grid__games {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.625rem;
+  }
+  .fiesta-grid__game {
+    min-height: 5.25rem;
+
+    b {
+      min-height: 2.5rem;
+      font-size: 1.0625rem;
+    }
+    small {
+      font-size: 0.75rem;
+    }
+  }
 }

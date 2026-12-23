@@ -28,6 +28,7 @@ import {
   useExplainParams,
   useMe,
 } from "./parts";
+import { waitingForPick } from "../../modes/fiesta/engine";
 import { GAMES } from "../../modes/fiesta/registry";
 import { AHORCADO_TURN_MS } from "../../modes/fiesta/games4";
 import { ESCALERA_TURN_MS, LEXIDLE_GUESS_MS } from "../../modes/fiesta/games5";
@@ -35,6 +36,7 @@ import { useElapsed } from "./games2";
 import { KEEPS_KEYBOARD, TYPING_GAMES } from "./WordEntry";
 import KeyboardReserve from "../../atoms/KeyboardReserve";
 import useMobileLayout from "../../hooks/useMobileLayout";
+import FiestaGrid from "./FiestaGrid";
 import { ScorePhone } from "./FiestaScore";
 import FiestaPodium from "./FiestaPodium";
 import FitText from "../../atoms/FitText";
@@ -81,6 +83,21 @@ function Roulette() {
   const { t } = useTranslation();
   const me = useMe();
   const roulette = useFiestaStore((s) => s.roulette);
+  const captain = useFiestaStore((s) => s.players.find((p) => p.id === s.captain));
+  // By hand: the grid on the phone with the remote; the rest, who's picking
+  if (roulette?.hand) {
+    if (captain && captain.id === me?.id)
+      return <FiestaGrid onPick={(game) => sendFiestaAction({ type: "stopRoulette", game })} />;
+    return (
+      <LookAtTv
+        sub={
+          roulette.stopped
+            ? t("fiesta.tv.nowGame", { game: t(`fiesta.games.${roulette.pick}.name`) })
+            : captain && t("fiesta.phone.picking", { name: captain.name })
+        }
+      />
+    );
+  }
   if (!roulette || roulette.stopped || roulette.picker !== me?.id) return <LookAtTv />;
   // Remontada: last in points, they pick one of two games
   if (roulette.choices?.length) {
@@ -285,11 +302,12 @@ function PhoneHead() {
   const scores = useFiestaStore((s) => s.scores);
   const list = useFiestaStore((s) => s.list);
   const captain = useFiestaStore((s) => s.captain);
+  const hand = useFiestaStore((s) => !!s.roulette?.hand);
   const [rules, setRules] = useState(false);
   const [passing, setPassing] = useState(false);
   const [menu, setMenu] = useState(false);
   const inGame = !!game && phase !== "idle" && phase !== "roulette";
-  const title = inGame ? t(`fiesta.games.${game}.name`) : phase === "roulette" ? t("fiesta.tv.roulette") : t("modes.fiesta");
+  const title = inGame ? t(`fiesta.games.${game}.name`) : phase === "roulette" ? t(hand ? "fiesta.tv.pickGame" : "fiesta.tv.roulette") : t("modes.fiesta");
   return (
     <header className="fiesta-phone__head">
       {/* You: tap for your menu (leave the room, hand the remote over); no
@@ -437,7 +455,8 @@ function CaptainBar() {
   const { t } = useTranslation();
   const me = useMe();
   const captain = useFiestaStore((s) => s.captain);
-  const hold = useFiestaStore((s) => s.hold);
+  // (by hand, with no game marked yet: nothing to go on to)
+  const hold = useFiestaStore((s) => s.hold && !waitingForPick(s));
   const phase = useFiestaStore((s) => s.phase);
   const practicing = useFiestaStore((s) => s.practice && s.phase === "play");
   const others = useFiestaStore((s) => s.players.length > 1);
@@ -488,7 +507,7 @@ export default function FiestaPhone() {
   const game = useFiestaStore((s) => s.game);
   const noClock = !!game && !!GAMES[game].noClock;
   // Between games: emojis for the TV (not while picking the game)
-  const picking = useFiestaStore((s) => s.phase === "roulette" && !s.roulette?.stopped && s.roulette?.picker === me?.id);
+  const picking = useFiestaStore((s) => s.phase === "roulette" && (!s.roulette?.stopped || s.roulette.hand) && s.roulette?.picker === me?.id);
   // Nothing to type outside a game: the kept keyboard goes down
   useEffect(() => {
     if (phase !== "order" && phase !== "play" && phase !== "result") releaseMobileKeyboard();

@@ -42,9 +42,10 @@ html:not(.mobile)
     min-height: var(--box-min, var(--box-h));
     margin-top: 0;
   }
-  // The logo: only on the screens before playing; on the others its place
-  // is the ribbon's, which says what the screen is
-  &:not(:has(.game__container--home)):not(:has(.mode-welcome-pair)) > .logo-container {
+  // The logo: only on the screens before playing and the countdown; on the
+  // others its place is the ribbon's, which says what the screen is
+  &:not(:has(.game__container--home)):not(:has(.mode-welcome-pair)):not(:has(.game__container--loading))
+    > .logo-container {
     display: none;
   }
 

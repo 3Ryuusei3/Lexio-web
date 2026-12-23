@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { GameModeId } from "../modes/types";
+import useLivelyScenes from "../hooks/useLivelyScenes";
 import useMobileLayout from "../hooks/useMobileLayout";
 import ModeScene from "./ModeScene";
 import { MODE_SYMBOL } from "./modeSymbols";
@@ -127,6 +128,8 @@ export default function ModePicker({
   const needsServer = (m: GameModeId) =>
     !online && (m === "fiesta" || (m === "daily" && !dailyReady));
   const isMobile = useMobileLayout();
+  const listRef = useRef<HTMLDivElement>(null);
+  useLivelyScenes(listRef);
   const allSaved = useSavedGames();
   // A mode's saved games (INFINITO's tile: CLÁSICO's too)
   const savedOf = (m: GameModeId) =>
@@ -236,7 +239,7 @@ export default function ModePicker({
     <div className="mode-picker">
       <h2 className="mode-picker__title">{t("home.whatToPlay")}</h2>
       {/* Phones: one mode per row; computers: a tile each */}
-      <div className="mode-picker__list">
+      <div ref={listRef} className="mode-picker__list">
         {modes.map(isMobile ? row : tile)}
         {!isMobile && lastTile}
       </div>
