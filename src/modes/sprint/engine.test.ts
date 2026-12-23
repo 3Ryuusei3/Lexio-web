@@ -3,14 +3,17 @@ import {
   BREATHER_MS,
   IDLE_HINT_MS,
   SPRINT_MS,
-  GOLDEN_TIMES,
   boardWords,
   endLane,
   giftOf,
+  GOLDEN_TIMES,
+  goldenIn,
   goldenLetterOf,
   idleHintMs,
   laneScore,
+  levelBonus,
   newLane,
+  speedBonus,
   submitWord,
   tickLane,
   timeLeft,
@@ -56,13 +59,20 @@ describe("SPRINT lane", () => {
     const { lane } = submitWord(four, ctx, plain[4], 5000);
     expect(lane.phase).toBe("breather");
     const last = lane.found[4].points;
+    const golden = goldenIn(plain.slice(0, 5), board, ctx.letterPoints).points;
     expect(lane.results).toEqual([
-      { level: 1, words: 5, points: pts + last, bonus: Math.round((pts + last) * 0.1) },
+      // (20 s for five words: 15 to spare, at 2 points each)
+      { level: 1, words: 5, points: pts + last - golden, golden, bonus: 5, speed: 30 },
     ]);
-    expect(laneScore(lane)).toBe(pts + last + lane.results[0].bonus);
+    expect(laneScore(lane)).toBe(pts + last + 5 + 30);
     expect(timeLeft(lane, 7000)).toBe(SPRINT_MS - 5000);
     // Nothing counts in the breather
     expect(submitWord(lane, ctx, plain[5], 5500).result).toBe("closed");
+  });
+
+  it("gives more the higher the level and the quicker, and nothing for being slow", () => {
+    expect([1, 2, 10].map(levelBonus)).toEqual([5, 10, 50]);
+    expect([5000, 12_500, 20_000, 60_000].map((ms) => speedBonus(5, ms))).toEqual([30, 15, 0, 0]);
   });
 
   it("starts the next level when the breather is over, not before", () => {
@@ -105,6 +115,7 @@ describe("SPRINT lane", () => {
     const c: LaneCtx = { ...ctx, board: real, letterPoints: points };
     const lane = play(newLane(0), ["mano", "mico", "camino"], 1000, c);
     expect(lane.found.map((f) => f.points)).toEqual([4, 4 * GOLDEN_TIMES, 6 * GOLDEN_TIMES]);
+    expect(goldenIn(["mano", "mico", "camino"], real, points)).toEqual({ count: 2, points: 10 });
     expect(timeLeft(lane, 1000)).toBe(SPRINT_MS - 1000);
   });
 
@@ -173,6 +184,8 @@ describe("SPRINT lane", () => {
     expect(lane.phase).toBe("play");
     lane = submitWord(lane, two, plain[5], 2000, 1).lane;
     expect(lane.phase).toBe("breather");
-    expect(lane.byPlayer[0] + lane.byPlayer[1]).toBe(lane.results[0].points);
+    expect(lane.byPlayer[0] + lane.byPlayer[1]).toBe(
+      lane.results[0].points + lane.results[0].golden!,
+    );
   });
 });

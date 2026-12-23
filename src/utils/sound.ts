@@ -382,6 +382,7 @@ export function createLayeredLoop(urls: string[]) {
   let sources: AudioBufferSourceNode[] = [];
   let gains: GainNode[] = [];
   const levels = urls.map(() => 0);
+  let rate = 1;
   let wanted = false;
   let loadTried = false;
 
@@ -406,6 +407,7 @@ export function createLayeredLoop(urls: string[]) {
       const source = ctx.createBufferSource();
       source.buffer = buffer!;
       source.loop = true;
+      source.playbackRate.value = rate;
       source.connect(gain).connect(ctx.destination);
       source.start(at);
       sources.push(source);
@@ -456,6 +458,20 @@ export function createLayeredLoop(urls: string[]) {
       if (!ctx || !gain) return;
       gain.gain.cancelScheduledValues(ctx.currentTime);
       gain.gain.setTargetAtTime(levels[i], ctx.currentTime, Math.max(0.01, fade / 3));
+    },
+    /** How fast it goes (1: as recorded), all the layers at once: they stay
+     *  in step */
+    setRate(next: number) {
+      if (rate === next) return;
+      rate = next;
+      const now = getContext()?.currentTime ?? 0;
+      sources.forEach((source) => source.playbackRate.setTargetAtTime(rate, now, 0.3));
+    },
+    /** Not needed any more: its decoded audio is let go (15 MB a tune) */
+    dispose() {
+      wanted = false;
+      stop();
+      urls.forEach((u) => buffers.delete(keyOf(u)));
     },
     get playing() {
       return sources.length > 0;

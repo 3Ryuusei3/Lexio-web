@@ -33,6 +33,7 @@ import {
   goldenLetterOf,
   laneScore,
   neededOn,
+  resultTotal,
   timeLeft,
   wordsNeeded,
   type Lane,
@@ -337,8 +338,8 @@ function FindSign({ left, level }: { left: number; level: number }) {
  *  seen first, then the new one drops in */
 const MORE_AT_MS = 850;
 
-/** The next level (the one passed is on the box's sign): its number and its
- *  words, in the game's own pieces (dark panel with its pill, the sign's
+/** What the level just passed gave, part by part, and the next one: its
+ *  number and its words, in the game's own pieces (dark panel with its pill, the sign's
  *  tile, the board's slots). A bar says when it starts */
 function Breather({ lane }: { lane: Lane }) {
   const { t } = useTranslation();
@@ -360,6 +361,7 @@ function Breather({ lane }: { lane: Lane }) {
   const shown = more && !grown ? needNow : need;
   return (
     <div className="sprint-breather" role="status">
+      <Gained lane={lane} />
       <BabelPanel
         tone={grown ? "yellow" : "cyan"}
         label={<span key={shown}>{grown ? t("sprint.moreWords", { count: more }) : t("sprint.next")}</span>}
@@ -381,6 +383,31 @@ function Breather({ lane }: { lane: Lane }) {
         </span>
       </BabelPanel>
     </div>
+  );
+}
+
+/** The points of the level just passed: words, golden letter, speed and
+ *  bonus, one after the other, and all of them */
+function Gained({ lane }: { lane: Lane }) {
+  const { t, i18n } = useTranslation();
+  const done = lane.results[lane.results.length - 1];
+  if (!done) return null;
+  const parts: [string, number, string][] = [
+    [t("sprint.words"), done.points, ""],
+    [t("sprint.colGolden"), done.golden ?? 0, "is-golden"],
+    [t("sprint.colSpeed"), done.speed ?? 0, ""],
+    [t("sprint.colBonus"), done.bonus, ""],
+    [t("arcade.end.colTotal"), resultTotal(done), "is-total"],
+  ];
+  return (
+    <dl className="sprint-gained">
+      {parts.map(([label, points, cls], i) => (
+        <div key={label} className={cls} style={{ animationDelay: `${0.1 + i * 0.12}s` }}>
+          <dt>{label}</dt>
+          <dd>{points ? `+${fmt(points, i18n.language)}` : "–"}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 

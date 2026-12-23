@@ -152,6 +152,7 @@ const GamePage = () => {
   const roomPhone = useGameStore((s) => s.players === "multi" && s.role === "player");
   useBackgroundAudio(musicVolume, (mode === "start" || mode === "room") && !roomPhone);
   // Quiet music during the rounds and between them (FIESTA has its own sounds)
+  // (each mode its tune, fuller the higher the level)
   useGameMusic(!isFiestaRoom && mode !== "start" && mode !== "lost" && mode !== "room");
   // A room's main screen (FIESTA's host always; INFINITO's and BABEL's when
   // the host doesn't play) from the moment it's created, the waiting room

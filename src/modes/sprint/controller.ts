@@ -25,6 +25,7 @@ import {
   laneScore,
   neededOn,
   newLane,
+  resultTotal,
   sprintBoardSpec,
   submitWord,
   tickLane,
@@ -443,7 +444,7 @@ function recordRound(lane: Lane, points: number) {
 function onLevelEnd(lane: Lane) {
   sfx("goal", { volume: 0.7 });
   const last = lane.results[lane.results.length - 1];
-  recordRound(lane, last.points + last.bonus);
+  recordRound(lane, resultTotal(last));
 }
 
 function onLaneOver() {
@@ -452,7 +453,7 @@ function onLaneOver() {
   if (kind === "solo") {
     // (given up in the breather: that level is already there)
     if (!lane.results.some((r) => r.level === lane.level))
-      recordRound(lane, lane.banked - lane.results.reduce((n, r) => n + r.points + r.bonus, 0));
+      recordRound(lane, lane.banked - lane.results.reduce((n, r) => n + resultTotal(r), 0));
     endSolo(lane);
   } else if (kind === "coop" && isHost()) void endRoom();
 }

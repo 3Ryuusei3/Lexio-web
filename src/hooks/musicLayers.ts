@@ -1,0 +1,22 @@
+/** 0 nothing, 1 MODO LEXIO, 2 SÚPER LEXIO */
+export type MusicBoost = 0 | 1 | 2;
+
+/** Under the effects (times musicVolume), and how much louder in each boost */
+const UNDER = [0.33, 0.44, 0.53];
+/** The level each layer comes in at: at about half, all in two levels later */
+const START = [1, 3, 5, 8];
+/** Layers a boost brings in whole, whatever the level */
+const BOOSTED = [1, 3, 4];
+
+/** Each layer's level (0–1) at a game level: the higher, the fuller */
+export const layerGains = (mix: readonly number[], level: number, boost: MusicBoost = 0): number[] =>
+  mix.map((gain, i) => {
+    const part = i < BOOSTED[boost] ? 1 : level < START[i] ? 0 : Math.min(1, 0.55 + 0.225 * (level - START[i]));
+    return gain * part * UNDER[boost];
+  });
+
+/** How much faster the tune goes each level (its pitch goes up with it: a
+ *  semitone at about level 9), and the level it stops at */
+const FASTER = 0.007;
+const FASTEST_LEVEL = 15;
+export const tuneRate = (level: number) => 1 + FASTER * (Math.min(Math.max(level, 1), FASTEST_LEVEL) - 1);
