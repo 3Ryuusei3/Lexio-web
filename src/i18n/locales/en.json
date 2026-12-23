@@ -134,7 +134,8 @@
     "groupNameHint": "YOUR NAME IN THE GLOBAL RANKING",
     "groupNameError": "GROUP NAME: 3 TO 12 CHARACTERS, AT LEAST 3 LETTERS OR NUMBERS, NO ACCENTS",
     "startBabel": "START BABEL ON {{difficulty}}",
-    "groupNameTaken": "THAT NAME BELONGS TO AN ACCOUNT OR A CLAN"
+    "groupNameTaken": "THAT NAME BELONGS TO AN ACCOUNT OR A CLAN",
+    "practiceDaily": "PRACTISE THE CHALLENGE"
   },
   "game": {
     "lost": "YOU LOST...",
@@ -233,7 +234,8 @@
     "failedSmall": "LEVEL NOT CLEARED",
     "failedFloorSmall": "FLOOR NOT CLEARED",
     "bossPhaseSign": "PHASE {{n}}!",
-    "calmSign": "OVERTIME!"
+    "calmSign": "OVERTIME!",
+    "exitDailyText": "THE DAILY CHALLENGE COUNTS ONLY ONCE: IF YOU LEAVE NOW, WHAT YOU HAVE IS SAVED."
   },
   "topScores": {
     "title": "TOP SCORES",
@@ -401,10 +403,9 @@
     "title": "DAILY CHALLENGE",
     "button": "DAILY CHALLENGE",
     "ranking": "DAILY CHALLENGE",
-    "completed": "CHALLENGE COMPLETED!",
-    "lost": "CHALLENGE FAILED",
+    "completed": "BOARD COMPLETED!",
     "exit": "EXIT",
-    "retryNote": "YOU ALREADY PLAYED THIS CHALLENGE TODAY",
+    "retryNote": "YOUR FIRST GAME COUNTS. THE REST ARE PRACTICE.",
     "todayChallenge": "DAILY CHALLENGE",
     "challengeNumber": "CHALLENGE #{{number}}",
     "description": "A NEW CHALLENGE EVERY DAY!",
@@ -415,7 +416,12 @@
       "words": "WORDS",
       "time": "TIME",
       "noChallenges": "NO CHALLENGES"
-    }
+    },
+    "done": "CHALLENGE FINISHED",
+    "place": "PLACE {{place}} OF {{players}} IN TODAY'S CHALLENGE",
+    "practice": "PRACTICE GAME: ONLY YOUR FIRST ONE RANKS",
+    "yourResult": "YOUR RESULT: {{points}} PTS · PLACE {{place}} OF {{players}}",
+    "lastWord": "LAST WORD"
   },
   "wordFeedback": {
     "buttonText": "MISSING A WORD?",
@@ -2265,7 +2271,7 @@
       "arcade": "ERAS OF 3 LEVELS, A GOLDEN WORD AND THE LEXIO BAR",
       "infinite": "LEVEL AFTER LEVEL, UNTIL THE CLOCK BEATS YOU",
       "babel": "CLIMB 10 FLOORS WITH CARDS AND BEAT THE BOSS",
-      "daily": "ONE WORD A DAY, THE SAME FOR EVERYONE",
+      "daily": "ONE BOARD A DAY, THE SAME FOR EVERYONE",
       "fiesta": "CRAZY PARTY MINIGAMES WITH A TV",
       "sprint": "5 WORDS AND UP A LEVEL. ALL IN 2 AND A HALF MINUTES"
     },
@@ -2280,7 +2286,7 @@
       "arcade": "MAKE WORDS UNTIL YOU REACH THE GOAL AND LEVEL UP. EVERY ERA CHANGES THE RULES AND BRINGS NEW CHALLENGES. HOW FAR CAN YOU GO?",
       "infinite": "REACH EACH LEVEL'S GOAL TO KEEP GOING. THE HIGHER YOU CLIMB, THE LESS TIME AND THE MORE CHALLENGES.",
       "babel": "CLIMB 10 FLOORS. AFTER EACH ONE YOU PICK A CARD THAT CHANGES THE GAME, AND THE BOSS WAITS AT THE TOP.",
-      "daily": "ONE ROUND WITH THE WORD OF THE DAY, THE SAME FOR EVERYONE. COMPARE YOUR SCORE WITH EVERYONE ELSE'S.",
+      "daily": "ONE ROUND WITH THE BOARD OF THE DAY, EXACTLY THE SAME FOR EVERYONE. COMPARE YOUR SCORE WITH EVERYONE ELSE'S.",
       "fiesta": "GROUP MINIGAMES: THE TV SHOWS THE GAME AND EVERYONE PLAYS ON THEIR PHONE, AS A TEAM OR ON THEIR OWN.",
       "sprint": "YOU HAVE 2 AND A HALF MINUTES FOR EVERYTHING. FIND THE WORDS THE LEVEL ASKS FOR AND JUMP TO THE NEXT. HOW MANY CAN YOU PASS?"
     },
@@ -2297,7 +2303,7 @@
     "short": {
       "arcade": "ERA AFTER ERA",
       "babel": "10 FLOORS AND A BOSS",
-      "daily": "TODAY'S WORD",
+      "daily": "TODAY'S BOARD",
       "fiesta": "PARTY MINIGAMES",
       "sprint": "2 AND A HALF MINUTES"
     },
@@ -2363,7 +2369,6 @@
       "wordsHint": "THE DICTIONARY YOU PLAY WITH, ITS POINTS AND ITS RANKINGS. UNLESS YOU PICK ANOTHER, THE SAME AS THE GAME'S",
       "mixed": "YOU READ THE GAME IN {{ui}} AND PLAY WITH {{words}} WORDS",
       "rooms": "IN SOMEONE ELSE'S ROOM YOU PLAY WITH THE ROOM'S WORDS; THE TEXTS STAY IN YOUR LANGUAGE",
-      "noDaily": "THE DAILY CHALLENGE IS ONLY IN SPANISH",
       "names": {
         "es": "SPANISH",
         "en": "ENGLISH"
@@ -3634,15 +3639,15 @@
     "daily": {
       "s1": {
         "h": "MAKE ANAGRAMS",
-        "p": "EVERY DAY, A NEW WORD, THE SAME FOR EVERYONE. TYPE ALL THE WORDS YOU CAN WITH ITS LETTERS."
+        "p": "EVERY DAY, A NEW BOARD, EXACTLY THE SAME FOR EVERYONE: THE SAME LETTERS, IN THE SAME ORDER, AND THE SAME HINTS."
       },
       "s2": {
         "h": "A SINGLE ROUND",
-        "p": "YOU HAVE ONE ROUND AGAINST THE CLOCK. FIND THEM ALL TO COMPLETE THE CHALLENGE."
+        "p": "YOU HAVE ONE ROUND AGAINST THE CLOCK. ONLY YOUR FIRST GAME COUNTS: THE REST ARE PRACTICE."
       },
       "s3": {
         "h": "TODAY'S TRICKS",
-        "p": "THE CHALLENGE BRINGS ITS DIFFICULTY AND ITS TRICKY LETTERS, THE SAME FOR EVERYONE. YOU SEE THEM BEFORE STARTING."
+        "p": "STANDARD ONE DAY, DIFFICULT OR EXPERT ANOTHER, WITH ITS TRICKY LETTERS. YOU SEE IT ALL BEFORE STARTING."
       },
       "s4": {
         "h": "TODAY'S RANKING",

@@ -1,3 +1,5 @@
+import type { DailyBoard } from "../modes/daily/board";
+import type { DailySaved } from "../types/DailyChallenge";
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 
@@ -101,10 +103,14 @@ interface GameState {
   setVolume: (volume: number) => void;
   currentChallengeNumber: number | null;
   setCurrentChallengeNumber: (num: number | null) => void;
-  dailyChallengeWord: string | null;
-  setDailyChallengeWord: (word: string | null) => void;
-  dailyChallengeInitialTime: number | null;
-  setDailyChallengeInitialTime: (time: number | null) => void;
+  /** Daily challenge being played: its board, and what saving its score
+   *  answered (null: not yet, or no connection) */
+  dailyBoard: DailyBoard | null;
+  setDailyBoard: (board: DailyBoard | null) => void;
+  dailySaved: DailySaved | null;
+  setDailySaved: (saved: DailySaved | null) => void;
+  /** Seconds until its last word found (the end screen) */
+  dailySeconds: number;
 }
 
 const VALID_DIFFICULTIES: Difficulty[] = ["kids", "easy", "medium", "hard"];
@@ -227,11 +233,11 @@ const useGameStore = create<GameState>()(
         })),
       currentChallengeNumber: null,
       setCurrentChallengeNumber: (num) => set({ currentChallengeNumber: num }),
-      dailyChallengeWord: null,
-      setDailyChallengeWord: (word) => set({ dailyChallengeWord: word }),
-      dailyChallengeInitialTime: null,
-      setDailyChallengeInitialTime: (time) =>
-        set({ dailyChallengeInitialTime: time }),
+      dailyBoard: null,
+      setDailyBoard: (board) => set({ dailyBoard: board }),
+      dailySaved: null,
+      setDailySaved: (saved) => set({ dailySaved: saved }),
+      dailySeconds: 0,
     }),
     {
       name: "woses-game-storage",

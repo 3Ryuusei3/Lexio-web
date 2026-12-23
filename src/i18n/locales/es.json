@@ -134,7 +134,8 @@
     "groupNameHint": "ASÍ SALDRÉIS EN EL RANKING GLOBAL",
     "groupNameError": "EL GRUPO: DE 3 A 12 CARACTERES, CON AL MENOS 3 LETRAS O NÚMEROS Y SIN TILDES",
     "startBabel": "EMPEZAR BABEL EN {{difficulty}}",
-    "groupNameTaken": "ESE NOMBRE ES DE UNA CUENTA O DE UN CLAN"
+    "groupNameTaken": "ESE NOMBRE ES DE UNA CUENTA O DE UN CLAN",
+    "practiceDaily": "PRACTICAR EL RETO"
   },
   "game": {
     "lost": "HAS PERDIDO...",
@@ -233,7 +234,8 @@
     "failedSmall": "NIVEL NO COMPLETADO",
     "failedFloorSmall": "PISO NO COMPLETADO",
     "bossPhaseSign": "¡FASE {{n}}!",
-    "calmSign": "¡PRÓRROGA!"
+    "calmSign": "¡PRÓRROGA!",
+    "exitDailyText": "EL RETO DIARIO CUENTA UNA SOLA VEZ: SI SALES AHORA, SE GUARDA LO QUE LLEVAS."
   },
   "topScores": {
     "title": "TOP PUNTUACIONES",
@@ -386,10 +388,9 @@
     "title": "RETO DIARIO",
     "button": "RETO DIARIO",
     "ranking": "RETO DIARIO",
-    "completed": "¡DESAFÍO COMPLETADO!",
-    "lost": "DESAFÍO PERDIDO",
+    "completed": "¡TABLERO COMPLETO!",
     "exit": "SALIR",
-    "retryNote": "YA JUGASTE ESTE RETO ANTES HOY",
+    "retryNote": "CUENTA TU PRIMERA PARTIDA. LAS DEMÁS SON DE PRÁCTICA.",
     "todayChallenge": "RETO DEL DÍA",
     "challengeNumber": "RETO #{{number}}",
     "description": "¡UN NUEVO RETO CADA DÍA!",
@@ -400,7 +401,12 @@
       "words": "PALABRAS",
       "time": "TIEMPO",
       "noChallenges": "SIN RETOS"
-    }
+    },
+    "done": "RETO TERMINADO",
+    "place": "PUESTO {{place}} DE {{players}} EN EL RETO DE HOY",
+    "practice": "PARTIDA DE PRÁCTICA: EN EL RANKING CUENTA LA PRIMERA",
+    "yourResult": "TU RESULTADO: {{points}} PTS · PUESTO {{place}} DE {{players}}",
+    "lastWord": "ÚLTIMA PALABRA"
   },
   "wordFeedback": {
     "buttonText": "¿FALTA ALGO?",
@@ -2250,7 +2256,7 @@
       "arcade": "ERAS DE 3 NIVELES, PALABRA DORADA Y LA BARRA LEXIO",
       "infinite": "NIVEL TRAS NIVEL, HASTA QUE EL RELOJ TE GANE",
       "babel": "SUBE 10 PISOS A GOLPE DE CARTAS Y VENCE AL JEFE",
-      "daily": "UNA PALABRA AL DÍA, LA MISMA PARA TODOS",
+      "daily": "UN TABLERO AL DÍA, EL MISMO PARA TODOS",
       "fiesta": "MINIJUEGOS LOCOS EN GRUPO, CON UNA TELE",
       "sprint": "5 PALABRAS Y SALTAS DE NIVEL. TODO EN 2 MINUTOS Y MEDIO"
     },
@@ -2265,7 +2271,7 @@
       "arcade": "FORMA PALABRAS HASTA LLEGAR AL OBJETIVO Y SUBE DE NIVEL. CADA ERA CAMBIA LAS REGLAS Y TRAE RETOS NUEVOS. ¿HASTA DÓNDE LLEGAS?",
       "infinite": "LLEGA AL OBJETIVO DE CADA NIVEL PARA SEGUIR. CUANTO MÁS SUBES, MENOS TIEMPO Y MÁS RETOS.",
       "babel": "SUBE 10 PISOS. AL SUPERAR CADA UNO ELIGES UNA CARTA QUE CAMBIA EL JUEGO, Y ARRIBA DEL TODO TE ESPERA EL JEFE.",
-      "daily": "UNA RONDA CON LA PALABRA DEL DÍA, LA MISMA PARA TODOS. COMPARA TU PUNTUACIÓN CON LA DEL RESTO.",
+      "daily": "UNA RONDA CON EL TABLERO DEL DÍA, EXACTAMENTE EL MISMO PARA TODOS. COMPARA TU PUNTUACIÓN CON LA DEL RESTO.",
       "fiesta": "MINIJUEGOS EN GRUPO: LA TELE ENSEÑA EL JUEGO Y CADA UNO JUEGA DESDE SU MÓVIL, EN EQUIPO O POR SU CUENTA.",
       "sprint": "TIENES 2 MINUTOS Y MEDIO PARA TODO. ENCUENTRA LAS PALABRAS QUE PIDE EL NIVEL Y SALTAS AL SIGUIENTE. ¿CUÁNTOS PASAS?"
     },
@@ -2282,7 +2288,7 @@
     "short": {
       "arcade": "ERA TRAS ERA",
       "babel": "10 PISOS Y UN JEFE",
-      "daily": "LA PALABRA DE HOY",
+      "daily": "EL TABLERO DE HOY",
       "fiesta": "MINIJUEGOS EN GRUPO",
       "sprint": "2 MINUTOS Y MEDIO"
     },
@@ -2348,7 +2354,6 @@
       "wordsHint": "EL DICCIONARIO CON EL QUE JUEGAS, SUS PUNTOS Y SUS RANKINGS. SI NO ELIGES OTRO, EL MISMO QUE EL DEL JUEGO",
       "mixed": "LEES EL JUEGO EN {{ui}} Y JUEGAS CON PALABRAS EN {{words}}",
       "rooms": "EN LA SALA DE OTRA PERSONA SE JUEGA CON LAS PALABRAS DE LA SALA; LOS TEXTOS SIGUEN EN TU IDIOMA",
-      "noDaily": "EL RETO DIARIO SOLO ESTÁ EN ESPAÑOL",
       "names": {
         "es": "ESPAÑOL",
         "en": "INGLÉS"
@@ -3619,15 +3624,15 @@
     "daily": {
       "s1": {
         "h": "FORMA ANAGRAMAS",
-        "p": "CADA DÍA, UNA PALABRA NUEVA, LA MISMA PARA TODOS. ESCRIBE TODAS LAS PALABRAS QUE PUEDAS CON SUS LETRAS."
+        "p": "CADA DÍA, UN TABLERO NUEVO Y EXACTAMENTE EL MISMO PARA TODOS: LAS MISMAS LETRAS, EN EL MISMO ORDEN, Y LAS MISMAS PISTAS."
       },
       "s2": {
         "h": "UNA SOLA RONDA",
-        "p": "TIENES UNA RONDA CONTRA EL RELOJ. ENCUÉNTRALAS TODAS PARA COMPLETAR EL RETO."
+        "p": "TIENES UNA RONDA CONTRA EL RELOJ. SOLO CUENTA TU PRIMERA PARTIDA: LAS DEMÁS SON DE PRÁCTICA."
       },
       "s3": {
         "h": "LOS RETOS DEL DÍA",
-        "p": "EL RETO TRAE SU DIFICULTAD Y SUS LETRAS CON TRAMPA, IGUALES PARA TODOS. LAS VES ANTES DE EMPEZAR."
+        "p": "UN DÍA ESTÁNDAR, OTRO DIFÍCIL U OTRO EXPERTO, CON SUS LETRAS CON TRAMPA. LO VES TODO ANTES DE EMPEZAR."
       },
       "s4": {
         "h": "RANKING DEL DÍA",

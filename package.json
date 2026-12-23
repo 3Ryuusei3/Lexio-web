@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "check": "npm run lint && npm test && npm run build",
-    "sim:arcade": "vite-node scripts/sim-arcade.ts"
+    "sim:arcade": "vite-node scripts/sim-arcade.ts",
+    "daily:boards": "vite-node scripts/generate-daily-boards.ts"
   },
   "dependencies": {
     "@fontsource/lilita-one": "^5.3.0",

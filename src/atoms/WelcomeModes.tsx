@@ -2,11 +2,11 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { GameModeId } from "../modes/types";
-import { usePlayLanguage } from "../i18n/playLanguage";
 import { MODE_SYMBOL } from "./ModePicker";
 import { MODE_TAGS, TAG_ICON } from "./modeTags";
 
 /** How long each mode stays before the next one comes in */
+const modes: GameModeId[] = ["arcade", "babel", "sprint", "daily", "fiesta"];
 const STEP_MS = 10000;
 
 /**
@@ -16,11 +16,6 @@ const STEP_MS = 10000;
  */
 export default function WelcomeModes() {
   const { t } = useTranslation();
-  // (no daily challenge in English: its word is Spanish)
-  const playLanguage = usePlayLanguage();
-  const modes = (["arcade", "babel", "sprint", "daily", "fiesta"] as GameModeId[]).filter(
-    (m) => m !== "daily" || playLanguage !== "en",
-  );
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const current = modes[index % modes.length];

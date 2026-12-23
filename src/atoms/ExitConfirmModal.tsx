@@ -46,6 +46,9 @@ export default function ExitConfirmModal() {
         ? t("game.pauseLaterFloor")
         : t("game.pauseLaterPick")
       : t("game.pauseLaterLevel");
+  // The daily challenge counts once: leaving it is giving it up, with what
+  // it has (if not, it would be a way to see the board and start again)
+  const onlySave = withSave && useGameStore.getState().gameMode === "daily";
   const withChoices = withSave || withPause || pauseLater;
 
   const title = inRoom
@@ -58,7 +61,7 @@ export default function ExitConfirmModal() {
       ? t("game.exitPauseText")
       : t("game.exitPauseNoSaveText")
     : withSave
-    ? t("game.exitGameText")
+    ? t(onlySave ? "game.exitDailyText" : "game.exitGameText")
     : !inRoom
       ? t("game.exitConfirmText")
       : role === "host"
@@ -128,14 +131,16 @@ export default function ExitConfirmModal() {
                   <small>{t("game.surrenderHint")}</small>
                 </button>
               )}
-              <button
-                type="button"
-                className="btn btn--lose"
-                onClick={() => leaveToHome(navigate)}
-              >
-                {t("game.abandon")}
-                <small>{t("game.abandonHint")}</small>
-              </button>
+              {!onlySave && (
+                <button
+                  type="button"
+                  className="btn btn--lose"
+                  onClick={() => leaveToHome(navigate)}
+                >
+                  {t("game.abandon")}
+                  <small>{t("game.abandonHint")}</small>
+                </button>
+              )}
             </div>
             <button
               type="button"

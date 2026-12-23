@@ -1,25 +1,12 @@
-import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
 import BabelPanel from "./BabelPanel";
-import useLanguageWords from "../hooks/useLanguageWords";
-import { boardSpecAt } from "../modes/infinite";
-import { canFormWord, countLetters } from "../utils";
-import type DailyChallenge from "../types/DailyChallenge";
-import { dailyHasLightning } from "../utils/dailyLightning";
-import { usePlayLanguage } from "../i18n/playLanguage";
-
-/** Today's challenges, in the order they are listed */
-const MECHANICS = [
-  ["fake", "has_fake_letter"],
-  ["hidden", "has_hidden_letter"],
-  ["dark", "has_dark_mode"],
-  ["still", "has_still_mode"],
-  ["first", "has_first_letter"],
-] as const;
+import type { DailyChallenge, DailyResult } from "../types/DailyChallenge";
 
 interface Props {
   challenge: DailyChallenge | null;
+  /** The player's game that counts, if they have played it */
+  result: DailyResult | null;
 }
 
 /**
@@ -27,31 +14,9 @@ interface Props {
  * letters, words to find, time and challenges), like BABEL's next floor.
  * Still loading: the same box with dashes.
  */
-export default function DailyChallengeInfo({ challenge }: Props) {
+export default function DailyChallengeInfo({ challenge, result }: Props) {
   const { t } = useTranslation();
-  const playLanguage = usePlayLanguage();
-  const { words } = useLanguageWords(challenge?.difficulty ?? "easy");
-
-  // Words to find: the ones the game will ask for (same rule as the round)
-  const wordCount = useMemo(() => {
-    // (the dictionary may still be loading: dashes until then)
-    if (!challenge || words.length === 0) return null;
-    const [minLen, maxLen] = boardSpecAt(1, playLanguage).wordLength;
-    const letters = countLetters(challenge.word);
-    return words.filter(
-      (w) =>
-        w.length >= minLen &&
-        w.length <= maxLen &&
-        canFormWord(countLetters(w), letters),
-    ).length;
-  }, [challenge, words, playLanguage]);
-
-  const mechanics = challenge
-    ? [
-        ...MECHANICS.filter(([, field]) => challenge[field]).map(([key]) => key as string),
-        ...(dailyHasLightning(challenge) ? ["lightning"] : []),
-      ]
-    : [];
+  const mechanics = challenge?.board.mechanics ?? [];
   const dash = "–";
 
   const cells = [
@@ -64,12 +29,12 @@ export default function DailyChallengeInfo({ challenge }: Props) {
     {
       key: "letters",
       label: t("dailyChallenge.info.letters"),
-      value: challenge ? `${challenge.word.length}` : dash,
+      value: challenge ? `${challenge.board.word.length}` : dash,
     },
     {
       key: "words",
       label: t("dailyChallenge.info.words"),
-      value: wordCount ?? dash,
+      value: challenge ? challenge.board.words.length : dash,
     },
     {
       key: "time",
@@ -128,6 +93,16 @@ export default function DailyChallengeInfo({ challenge }: Props) {
             ))
           )}
         </div>
+      )}
+      {result && (
+        <p className="daily-info-panel__result">
+          {t("dailyChallenge.yourResult", {
+            points: result.score,
+            place: result.place,
+            players: result.players,
+          })}
+          <small>{t("dailyChallenge.retryNote")}</small>
+        </p>
       )}
     </BabelPanel>
   );

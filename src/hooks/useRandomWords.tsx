@@ -9,7 +9,7 @@ import Difficulty from "../types/Difficulty";
 import { getLanguageConstants } from "../constant";
 import { useActiveMode, useLevelConfig } from "../modes";
 
-import { canFormWord, countLetters, pickBoard } from "../utils/pickBoard";
+import { pickBoard } from "../utils/pickBoard";
 import { usePlayLanguage } from "../i18n/playLanguage";
 
 const useRandomWords = (
@@ -23,7 +23,7 @@ const useRandomWords = (
     level,
     setHiddenLetterIndex,
     previousRoundsWords,
-    dailyChallengeWord,
+    dailyBoard,
     players,
     role,
   } = useGameStore();
@@ -32,38 +32,21 @@ const useRandomWords = (
   const { board } = useLevelConfig(level);
 
   useEffect(() => {
+    // Daily challenge: the day's board (no dictionary needed)
+    if (mode.id === "daily") {
+      if (!dailyBoard || skipGeneration || players === "multi") return;
+      setRandomWord(dailyBoard.word);
+      setPossibleWords(dailyBoard.words);
+      setHiddenLetterIndex(dailyBoard.hidden ?? 0);
+      return;
+    }
+
     if (words && words.length > 0) {
       if (players === "multi" && role === "player") {
         return;
       }
 
       if (skipGeneration) {
-        return;
-      }
-
-      // Daily challenge: the day's word
-      if (mode.id === "daily") {
-        if (!dailyChallengeWord) {
-          return;
-        }
-
-        const word = dailyChallengeWord;
-        const wordCount = countLetters(word);
-        const filteredWords = words.filter(
-          (w) =>
-            w.length >= board.wordLength[0] && w.length <= board.wordLength[1],
-        );
-        const possibleWordsList = filteredWords.filter((w) =>
-          canFormWord(countLetters(w), wordCount),
-        );
-
-        possibleWordsList.sort(
-          (a, b) => a.length - b.length || a.localeCompare(b),
-        );
-
-        setRandomWord(word);
-        setPossibleWords(possibleWordsList);
-        setHiddenLetterIndex(Math.floor(Math.random() * word.length));
         return;
       }
 
@@ -95,7 +78,7 @@ const useRandomWords = (
     difficulty,
     playLanguage,
     previousRoundsWords,
-    dailyChallengeWord,
+    dailyBoard,
     mode,
     players,
     role,

@@ -70,7 +70,8 @@ export default function GameLost() {
     setHiddenLetterIndex,
     setPreviousRoundsWords,
     currentChallengeNumber,
-    gameTime,
+    dailySaved,
+    dailySeconds,
   } = useGameStore();
 
   const activeModeId = useActiveMode().id;
@@ -317,8 +318,17 @@ export default function GameLost() {
   );
 
   // Under the words: where this game landed in the ranking (single player)
+  // (the daily: its place, or that only the first game ranks)
   const placementNote =
-    !isMulti && !isDailyChallenge && placement ? (
+    isDailyChallenge ? (
+      dailySaved && (
+        <p className={`ranking-note ${dailySaved.first ? "ranking-note--in" : ""}`}>
+          {dailySaved.first
+            ? t("dailyChallenge.place", { place: dailySaved.place, players: dailySaved.players })
+            : t("dailyChallenge.practice")}
+        </p>
+      )
+    ) : !isMulti && placement ? (
       placement.allTime ? (
         <p className="ranking-note ranking-note--in">
           {t("topScores.inAllTime", { rank: placement.allTime })}
@@ -389,8 +399,14 @@ export default function GameLost() {
         size="sm"
       />
       <StatBox
-        label={t("common.remainingTime")}
-        value={`${gameTime}s`}
+        label={t("dailyChallenge.info.words")}
+        value={`${lastLevelWords.filter((w) => w.guessed).length}/${lastLevelWords.length}`}
+        accent="yellow"
+        size="sm"
+      />
+      <StatBox
+        label={t("dailyChallenge.lastWord")}
+        value={`${dailySeconds} ${t("common.seconds")}`}
         accent="red"
         size="sm"
       />
@@ -473,11 +489,11 @@ export default function GameLost() {
         </div>
         {isDailyChallenge ? (
           <h1
-            className={`screen-ribbon ${isDailyChallengeCompleted ? "screen-ribbon--green" : "screen-ribbon--pink"}`}
+            className={`screen-ribbon ${isDailyChallengeCompleted ? "screen-ribbon--green" : ""}`}
           >
             {isDailyChallengeCompleted
               ? t("dailyChallenge.completed")
-              : t("dailyChallenge.lost")}
+              : t("dailyChallenge.done")}
           </h1>
         ) : (
           <h1 className="screen-ribbon screen-ribbon--pink">{t("game.lost")}</h1>

@@ -304,8 +304,7 @@ html:not(.mobile) {
   }
 }
 // Joining a room: the last box, as dark as the tiles but with no colour of
-// its own: the code in letter tiles and a real button, level with JUGAR (two
-// columns wide in English: it has no daily challenge)
+// its own: the code in letter tiles and a real button, level with JUGAR
 .home-join {
   display: flex;
   flex-direction: column;
@@ -317,9 +316,6 @@ html:not(.mobile) {
   border-radius: 1.25rem;
   box-shadow: 0 var(--ink-drop) 0 var(--clr-ink);
 
-  &:nth-child(5) {
-    grid-column: span 2;
-  }
   &__body {
     display: flex;
     flex: 1 1 auto;

@@ -19,7 +19,7 @@ export const HOWTO_VERSION: Record<HowtoMode, number> = {
   arcade: 1,
   infinite: 1,
   babel: 1,
-  daily: 1,
+  daily: 2,
   fiesta: 1,
   sprint: 1,
 };
