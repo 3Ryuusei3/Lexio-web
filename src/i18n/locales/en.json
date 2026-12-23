@@ -143,7 +143,6 @@
     "wordMeaning": "Click on the word to see its meaning in the dictionary",
     "countdown": "GET READY!",
     "newLevel": "NEW LEVEL!",
-    "gameStartsIn": "THE GAME STARTS IN...",
     "start": "GO!",
     "foundWords": "Words",
     "possibleWords": "Possible words",
@@ -204,14 +203,12 @@
     "lastSecondsWarning": "LAST SECONDS!",
     "timeUp": "TIME'S UP!",
     "startsIn": {
-      "arcade": "ENDLESS LEVEL {{level}} STARTS IN...",
-      "infinite": "CLASSIC LEVEL {{level}} STARTS IN...",
-      "daily": "THE DAILY CHALLENGE STARTS IN...",
-      "babel": "BABEL FLOOR {{floor}} STARTS IN...",
-      "babelElite": "BABEL ELITE FLOOR {{floor}} STARTS IN...",
-      "babelBoss": "THE BABEL BOSS STARTS IN...",
-      "babelGolden": "BABEL'S GOLDEN FLOOR STARTS IN...",
-      "sprint": "SPRINT STARTS IN..."
+      "level": "LEVEL {{level}} STARTS IN...",
+      "floor": "FLOOR {{floor}} STARTS IN...",
+      "elite": "ELITE FLOOR {{floor}} STARTS IN...",
+      "boss": "THE BOSS STARTS IN...",
+      "golden": "THE GOLDEN FLOOR STARTS IN...",
+      "plain": "STARTS IN..."
     },
     "pause": "SAVE AND EXIT",
     "pauseHint": "CARRY ON FROM ANY DEVICE",
@@ -2751,7 +2748,18 @@
       "trialHint": "3 EASY GAMES, ALWAYS THE SAME, TO LEARN BEFORE THE REAL ONE",
       "host": "HOST",
       "makeHost": "MAKE HOST",
-      "hostNote": "THE HOST HAS THE REMOTE: THEY SAY WHEN TO GO ON FROM THEIR PHONE. BY DEFAULT, THE FIRST ONE IN; THE TV CAN CHANGE IT HERE OR BY TAPPING ANOTHER PLAYER DURING THE PARTY."
+      "hostNote": "THE HOST HAS THE REMOTE: THEY SAY WHEN TO GO ON FROM THEIR PHONE. BY DEFAULT, THE FIRST ONE IN; THE TV CAN CHANGE IT HERE OR BY TAPPING ANOTHER PLAYER DURING THE PARTY.",
+      "choose": "HOW GAMES COME UP",
+      "chooses": {
+        "reel": "ROULETTE",
+        "hand": "OUR PICK"
+      },
+      "chooseHint": {
+        "reel": "THE ROULETTE DECIDES THE NEXT GAME",
+        "hand": "BEFORE EACH GAME, YOU PICK WHICH ONE"
+      },
+      "allGames": "ALL",
+      "allHint": "≈{{n}} MIN · ALL {{games}} GAMES, NONE TWICE"
     },
     "tv": {
       "gameOf": "GAME {{n}} / {{total}}",
@@ -2781,7 +2789,11 @@
       "chooses": "{{name}} IS LAST AND PICKS",
       "or": "OR",
       "trial": "PRACTICE PARTY",
-      "giveCaptain": "GIVE THE REMOTE TO {{name}}"
+      "giveCaptain": "GIVE THE REMOTE TO {{name}}",
+      "pickGame": "PICK A GAME",
+      "whichSub": "{{name}} PICKS FROM THEIR PHONE, OR TAP ONE HERE",
+      "played": "PLAYED",
+      "nowGame": "NOW: {{game}}"
     },
     "phone": {
       "lookTv": "LOOK AT THE TV!",
@@ -2806,7 +2818,8 @@
       "youChoose": "YOU'RE LAST: YOU PICK THE NEXT GAME!",
       "react": "REACT ON THE TV",
       "menu": "YOUR MENU",
-      "startAll": "START FOR EVERYONE"
+      "startAll": "START FOR EVERYONE",
+      "picking": "{{name}} IS PICKING THE NEXT GAME"
     },
     "result": {
       "points": "POINTS!",
@@ -3671,7 +3684,7 @@
       },
       "s3": {
         "h": "SPIN THE WHEEL",
-        "p": "THE WHEEL PICKS EACH GAME. THERE ARE SHORT ONES, TO ANSWER SUPER FAST, AND LONG ONES, WITH A BOARD ON THE TV."
+        "p": "THE WHEEL PICKS EACH GAME (OR YOU DO). THERE ARE SHORT ONES, TO ANSWER SUPER FAST, AND LONG ONES, WITH A BOARD ON THE TV."
       },
       "s4": {
         "h": "TEAM OR SOLO",

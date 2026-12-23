@@ -143,7 +143,6 @@
     "wordMeaning": "Haz clic en la palabra para ver su significado en el diccionario",
     "countdown": "¡PREPÁRATE!",
     "newLevel": "¡NUEVO NIVEL!",
-    "gameStartsIn": "EL JUEGO COMIENZA EN...",
     "start": "¡YA!",
     "foundWords": "Palabras",
     "possibleWords": "Palabras posibles",
@@ -204,14 +203,12 @@
     "lastSecondsWarning": "¡ÚLTIMOS SEGUNDOS!",
     "timeUp": "¡SE ACABÓ!",
     "startsIn": {
-      "arcade": "EL NIVEL {{level}} DE INFINITO EMPIEZA EN...",
-      "infinite": "EL NIVEL {{level}} DEL CLÁSICO EMPIEZA EN...",
-      "daily": "EL RETO DIARIO EMPIEZA EN...",
-      "babel": "EL PISO {{floor}} DE BABEL EMPIEZA EN...",
-      "babelElite": "EL PISO {{floor}} ÉLITE DE BABEL EMPIEZA EN...",
-      "babelBoss": "EL JEFE DE BABEL EMPIEZA EN...",
-      "babelGolden": "EL PISO DORADO DE BABEL EMPIEZA EN...",
-      "sprint": "SPRINT EMPIEZA EN..."
+      "level": "EL NIVEL {{level}} EMPIEZA EN...",
+      "floor": "EL PISO {{floor}} EMPIEZA EN...",
+      "elite": "EL PISO {{floor}} ÉLITE EMPIEZA EN...",
+      "boss": "EL JEFE EMPIEZA EN...",
+      "golden": "EL PISO DORADO EMPIEZA EN...",
+      "plain": "EMPIEZA EN..."
     },
     "pause": "GUARDAR Y SALIR",
     "pauseHint": "SÍGUELA DESDE CUALQUIER DISPOSITIVO",
@@ -2736,7 +2733,18 @@
       "trialHint": "3 JUEGOS FÁCILES, SIEMPRE LOS MISMOS, PARA APRENDER ANTES DE LA DE VERDAD",
       "host": "ANFITRIÓN",
       "makeHost": "HACER ANFITRIÓN",
-      "hostNote": "EL ANFITRIÓN LLEVA EL MANDO: DICE CUÁNDO SE SIGUE DESDE SU MÓVIL. POR DEFECTO, EL PRIMERO QUE ENTRA; LA TELE PUEDE CAMBIARLO AQUÍ O TOCANDO A OTRO JUGADOR DURANTE LA FIESTA."
+      "hostNote": "EL ANFITRIÓN LLEVA EL MANDO: DICE CUÁNDO SE SIGUE DESDE SU MÓVIL. POR DEFECTO, EL PRIMERO QUE ENTRA; LA TELE PUEDE CAMBIARLO AQUÍ O TOCANDO A OTRO JUGADOR DURANTE LA FIESTA.",
+      "choose": "CÓMO SALEN LOS JUEGOS",
+      "chooses": {
+        "reel": "RULETA",
+        "hand": "SELECCIÓN PROPIA"
+      },
+      "chooseHint": {
+        "reel": "LA RULETA DECIDE EL SIGUIENTE JUEGO",
+        "hand": "ANTES DE CADA JUEGO, ELEGÍS CUÁL TOCA"
+      },
+      "allGames": "TODOS",
+      "allHint": "≈{{n}} MIN · LOS {{games}} JUEGOS, SIN REPETIR"
     },
     "tv": {
       "gameOf": "JUEGO {{n}} / {{total}}",
@@ -2766,7 +2774,11 @@
       "chooses": "{{name}} VA ÚLTIMO Y ELIGE",
       "or": "O",
       "trial": "PARTIDA DE PRUEBA",
-      "giveCaptain": "DAR EL MANDO A {{name}}"
+      "giveCaptain": "DAR EL MANDO A {{name}}",
+      "pickGame": "ELIGE JUEGO",
+      "whichSub": "{{name}} ELIGE DESDE SU MÓVIL, O TOCA UNO AQUÍ",
+      "played": "JUGADO",
+      "nowGame": "AHORA: {{game}}"
     },
     "phone": {
       "lookTv": "¡MIRA LA TELE!",
@@ -2791,7 +2803,8 @@
       "youChoose": "VAS ÚLTIMO: ¡TÚ ELIGES EL SIGUIENTE JUEGO!",
       "react": "REACCIONA EN LA TELE",
       "menu": "TU MENÚ",
-      "startAll": "EMPEZAR PARA TODOS"
+      "startAll": "EMPEZAR PARA TODOS",
+      "picking": "{{name}} ESTÁ ELIGIENDO EL SIGUIENTE JUEGO"
     },
     "result": {
       "points": "¡PUNTOS!",
@@ -3656,7 +3669,7 @@
       },
       "s3": {
         "h": "GIRA LA RULETA",
-        "p": "LA RULETA ELIGE CADA JUEGO. HAY CORTOS, DE RESPONDER RAPIDÍSIMO, Y LARGOS, CON UN TABLERO EN LA TELE."
+        "p": "LA RULETA SACA CADA JUEGO (O LOS ELEGÍS VOSOTROS). HAY CORTOS, DE RESPONDER RAPIDÍSIMO, Y LARGOS, CON UN TABLERO EN LA TELE."
       },
       "s4": {
         "h": "EQUIPO O CADA UNO",

@@ -8396,7 +8396,8 @@ html:not(.mobile) .round-timer__warning {
 }
 @supports (width: 1cqmin) {
   .mobile .game__container--loading .countdown {
-    --size: min(8rem, 34cqmin);
+    // (a bigger share since the mode's sign: it takes some of the height)
+    --size: min(8rem, 42cqmin);
   }
 }
 .mobile .countdown__tile,
@@ -11392,6 +11393,48 @@ $glyph-drop: 1.6px;
   }
   &.countdown--sprint {
     --mode: var(--clr-sprint);
+  }
+}
+// Its sign: the mode's icon and name, on the box's edge under the logo (the
+// round's sign comes in the same place)
+.game__container--loading > .countdown-sign {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  background: var(--mode);
+
+  .mode-icon {
+    flex: none;
+    width: 1.05em;
+    height: 1.05em;
+  }
+}
+html:not(.mobile) main:has(.game__container--loading) > .logo-container--docked {
+  // A bit higher than in the menus: the sign comes between it and the box
+  top: calc(var(--box-top) - 6.375rem);
+}
+html:not(.mobile) .logo-container--docked:not(.is-intro) {
+  transition: top 0.3s ease-out;
+}
+html:not(.mobile) .game__container--loading.game__container:has(> .screen-ribbon) {
+  padding-top: 4rem;
+}
+// (bigger than while playing: here it doesn't share its row)
+.mobile body.kb-reserve main:has(.game__container--loading) .lexio-logo {
+  width: 5.25rem !important;
+}
+// Phones: no box, so the sign goes in line, between the logo and the title
+.mobile .game__container--loading {
+  &.game__container {
+    margin-top: 0;
+    padding-top: 0.375rem;
+  }
+  > .screen-ribbon.countdown-sign {
+    position: static;
+    translate: none;
+    margin: 0 auto 0.375rem;
+    padding: 0.3125rem 0.9375rem;
+    font-size: 1.375rem;
   }
 }
 .countdown__tile.is-mode {

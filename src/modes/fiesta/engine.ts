@@ -8,6 +8,10 @@
  * says when to go on after the roulette, the rules, each round and the
  * points (no countdowns there). A party can't be lost: it always ends on
  * the podium.
+ *
+ * By hand (`choose`), a grid with every game takes the roulette's place:
+ * the main screen or the player with the remote marks one (no clock), and
+ * «continue» goes to its rules.
  */
 import type { FiestaRunState, FiestaStats, FiestaTally } from "../../store/useFiestaStore";
 import type { GameContext, PlayState } from "./games";
@@ -16,6 +20,7 @@ import { boardFound, startHints, stepHints } from "./hints";
 import { buildPlan, gamesFor, speedAt, startsFaster, teamFor, type PlayedCounts } from "./plan";
 import { isComeback, modRules, roundMultiplier, scoreParts, teamBonus, teamLevel } from "./scoring";
 import {
+  ALL_GAMES,
   REACTIONS,
   type FiestaAction,
   type FiestaCount,
@@ -143,22 +148,61 @@ export function startParty(
   return goToGame(base, 0, ctx);
 }
 
-/** Before each game: the roulette lands on it */
+/** What every game starts from, before it's known which one */
+const beforeGame = (s: S, index: number): Partial<S> => ({
+  index,
+  game: null,
+  round: null,
+  result: null,
+  mod: null,
+  speed: speedAt(s.plan.length, index),
+  faster: startsFaster(s.plan.length, index),
+});
+
+/** By hand: the grid. With every game once, only the ones not played yet
+ *  (a single one left is marked already) */
+function goToGrid(s: S, index: number, ctx: EngineCtx): S {
+  const options = gamesFor(s.list, undefined, s.picked);
+  const left = s.count === ALL_GAMES ? options.filter((g) => s.plan.indexOf(g) >= index) : options;
+  const choices = left.length ? left : options;
+  return held(s, "roulette", ctx.now, {
+    ...beforeGame(s, index),
+    roulette: { options, pick: s.plan[index], picker: s.captain, stopped: choices.length === 1, choices, hand: true },
+  });
+}
+
+/** By hand: the grid is up and no game is marked yet */
+export const waitingForPick = (s: Pick<S, "phase" | "roulette">) =>
+  s.phase === "roulette" && !!s.roulette?.hand && !s.roulette.stopped;
+
+/** The plan with `chosen` in this place (if it was coming later, the
+ *  planned one goes there instead, so nothing is played twice) */
+function planWith(s: S, chosen: FiestaGameId): FiestaGameId[] {
+  const plan = [...s.plan];
+  const later = plan.indexOf(chosen, s.index + 1);
+  if (later >= 0) plan[later] = plan[s.index];
+  plan[s.index] = chosen;
+  return plan;
+}
+
+/** By hand: marks the next game (null: it can't be now) */
+export function chooseGame(s: S, game: FiestaGameId): S | null {
+  if (s.phase !== "roulette" || !s.roulette?.hand || !s.roulette.choices?.includes(game)) return null;
+  if (s.roulette.stopped && s.roulette.pick === game) return null;
+  return { ...s, plan: planWith(s, game), roulette: { ...s.roulette, pick: game, stopped: true } };
+}
+
+/** Before each game: the roulette lands on it (or the grid, by hand) */
 export function goToGame(s: S, index: number, ctx: EngineCtx): S {
   if (index >= s.plan.length) return timed(s, "podium", 0, ctx.now);
+  if (!s.trial && s.choose === "hand") return goToGrid(s, index, ctx);
   // Who stops it: the last one (points), or anyone (together)
   const ranked = [...s.players].sort((a, b) => (s.scores[a.id] ?? 0) - (s.scores[b.id] ?? 0));
   const picker =
     s.list === "juntos" ? (s.players.length ? pick(s.players, ctx.rng).id : null) : (ranked[0]?.id ?? null);
   const choices = choicesFor(s, index, picker, ctx.rng);
   return timed(s, "roulette", choices ? CHOOSE_MS : ROULETTE_MS, ctx.now, {
-    index,
-    game: null,
-    round: null,
-    result: null,
-    mod: null,
-    speed: speedAt(s.plan.length, index),
-    faster: startsFaster(s.plan.length, index),
+    ...beforeGame(s, index),
     roulette: { options: gamesFor(s.list, undefined, s.picked), pick: s.plan[index], picker, stopped: false, ...(choices ? { choices } : {}) },
   });
 }
@@ -386,10 +430,17 @@ export function stopPractice(s: S, ctx: EngineCtx): S | null {
   return backToRules(s, ctx);
 }
 
+/** The remote changes hands (and with it, who picks on the grid) */
+export const withCaptain = (s: S, captain: number | null): S => ({
+  ...s,
+  captain,
+  roulette: s.roulette?.hand ? { ...s.roulette, picker: captain } : s.roulette,
+});
+
 /** The main screen gives the remote to someone else */
 export function giveCaptain(s: S, to: number): S | null {
   if (to === s.captain || !s.players.some((p) => p.id === to)) return null;
-  return { ...s, captain: to };
+  return withCaptain(s, to);
 }
 
 /** After a practice round: the rules again, with a fresh board for the
@@ -414,7 +465,7 @@ export function advance(s: S, ctx: EngineCtx): S | null {
   if (!s.hold) return null;
   switch (s.phase) {
     case "roulette":
-      return startGame(s, ctx);
+      return waitingForPick(s) ? null : startGame(s, ctx);
     case "explain":
       return timed(s, "order", ORDER_MS, ctx.now);
     case "result":
@@ -462,19 +513,14 @@ export function act(s: S, from: number, action: FiestaAction, ctx: EngineCtx): S
       return { ...s, ready: [...s.ready, from] };
     }
     case "stopRoulette": {
+      if (s.roulette?.hand) return from === s.captain && action.game ? chooseGame(s, action.game) : null;
       if (s.phase !== "roulette" || s.roulette?.stopped || s.roulette?.picker !== from) return null;
       const chosen = action.game;
       if (!chosen || !s.roulette.choices?.includes(chosen)) {
         return held(s, "roulette", ctx.now, { roulette: { ...s.roulette, stopped: true } });
       }
-      // Remontada: their game takes this place (if it was coming later, the
-      // planned one goes there instead, so nothing is played twice)
-      const plan = [...s.plan];
-      const planned = plan[s.index];
-      const later = plan.indexOf(chosen, s.index + 1);
-      if (later >= 0) plan[later] = planned;
-      plan[s.index] = chosen;
-      return held(s, "roulette", ctx.now, { plan, roulette: { ...s.roulette, pick: chosen, stopped: true } });
+      // Remontada: their game takes this place
+      return held(s, "roulette", ctx.now, { plan: planWith(s, chosen), roulette: { ...s.roulette, pick: chosen, stopped: true } });
     }
     case "react": {
       const e = action.emoji;
@@ -503,7 +549,7 @@ export function act(s: S, from: number, action: FiestaAction, ctx: EngineCtx): S
     }
     case "passCaptain": {
       if (from !== s.captain || action.to === from || !s.players.some((p) => p.id === action.to)) return null;
-      return { ...s, captain: action.to };
+      return withCaptain(s, action.to);
     }
   }
   return null;
@@ -522,13 +568,12 @@ export function addPlayers(s: S, players: FiestaPlayer[]): S | null {
     stats[p.id] ??= { right: 0, answered: 0, fastMs: null, bestStreak: 0, longest: null };
     streaks[p.id] ??= 0;
   }
+  // Nobody had the remote: the first newcomer gets it
   return {
-    ...s,
+    ...withCaptain(s, s.captain ?? fresh[0].id),
     players: [...s.players, ...fresh],
     scores,
     stats,
     streaks,
-    // Nobody had the remote: the first newcomer gets it
-    captain: s.captain ?? fresh[0].id,
   };
 }

@@ -57,12 +57,12 @@ import {
   wordPoints,
 } from "./games2";
 import { enOrden, memoriza, memorizaShowing, ownersNow, type EnOrdenRound, type EnOrdenX } from "./games3";
-import { PRACTICE_MS, TRIAL_PLAN, TRIAL_SEED, act, advance, giveCaptain, goToGame, startParty, tick, type EngineCtx } from "./engine";
+import { PRACTICE_MS, TRIAL_PLAN, TRIAL_SEED, act, advance, chooseGame, giveCaptain, goToGame, startParty, tick, type EngineCtx } from "./engine";
 import { buildPlan, gamesFor, speedAt, teamFor } from "./plan";
 import { modRules, scoreParts, streakMultiplier } from "./scoring";
 import { canForm, letterCounts, missingLetters, seededRng } from "./words";
 import { shareUnchanged } from "./share";
-import type { FiestaCount, FiestaGameId, FiestaPlayer } from "./types";
+import { ALL_GAMES, type FiestaCount, type FiestaGameId, type FiestaPlayer } from "./types";
 
 const easy = (easyJson as { words: string[] }).words;
 const medium = (mediumJson as { words: string[] }).words;
@@ -391,6 +391,66 @@ describe("a whole party", () => {
     expect(streakMultiplier(3, modRules("fuego"))).toBe(1.5);
     expect(scoreParts({ base: 100, speed: 1, streak: 1, round: 1, comeback: false, rules: modRules("rayo") }).speed).toBe(100);
     expect(modRules("expres").time).toBeLessThan(1);
+  });
+
+  it("every game of the list once: as many as there are, none twice", () => {
+    for (const list of ["juntos", "todos", "mezcla"] as const) {
+      const plan = buildPlan(ALL_GAMES, list, seededRng(5));
+      expect([...plan].sort()).toEqual([...gamesFor(list)].sort());
+      expect(GAMES[plan[0]].kind).toBe("short");
+    }
+    const picked: FiestaGameId[] = ["existe", "patata", "tictac", "pesca"];
+    expect(buildPlan(ALL_GAMES, "custom", seededRng(5), {}, picked).sort()).toEqual([...picked].sort());
+    const s = playParty("mezcla", true, ALL_GAMES);
+    expect(s.phase).toBe("podium");
+    expect(new Set(s.history.map((h) => h.game)).size).toBe(gamesFor("mezcla").length);
+  });
+
+  it("by hand: the one with the remote (or the TV) marks each game, and all of them once ends on the podium", () => {
+    const rng = seededRng(9);
+    const c = (now: number) => engineCtx(rng, now);
+    let now = 1_000_000;
+    const picked: FiestaGameId[] = ["existe", "intrusa", "desorden", "correcta"];
+    let s = startParty({ ...INITIAL_FIESTA, choose: "hand" }, { list: "custom", count: ALL_GAMES, players, picked }, c(now));
+    expect(s.roulette?.hand).toBe(true);
+    expect(s.roulette?.choices?.slice().sort()).toEqual([...picked].sort());
+    // It waits: no clock, and no «continue» without a game
+    expect(tick(s, c(now + 1e6))).toBeNull();
+    expect(advance(s, c(now))).toBeNull();
+    expect(act(s, players[1].id, { type: "stopRoulette", game: "correcta" }, c(now))).toBeNull();
+    expect(act(s, s.captain!, { type: "stopRoulette" }, c(now))).toBeNull();
+    expect(chooseGame(s, "patata")).toBeNull();
+    // Another can be marked before going on; the remote's new owner picks
+    s = act(s, s.captain!, { type: "stopRoulette", game: "correcta" }, c(now))!;
+    s = giveCaptain(s, players[1].id)!;
+    expect(s.roulette?.picker).toBe(players[1].id);
+    s = act(s, players[1].id, { type: "stopRoulette", game: "desorden" }, c(now))!;
+    const order: FiestaGameId[] = ["desorden", "correcta", "intrusa"];
+    for (let guard = 0; guard < 500 && s.phase !== "podium"; guard++) {
+      if (s.phase === "roulette" && !s.roulette!.stopped) {
+        // What was played can't be picked again
+        for (const h of s.history) expect(chooseGame(s, h.game)).toBeNull();
+        s = chooseGame(s, order[s.index])!;
+      }
+      now = Math.max(now + 100, s.deadline);
+      s = (s.hold ? advance(s, c(now)) : tick(s, c(now))) ?? s;
+    }
+    // (the last one left was marked by itself)
+    expect(s.history.map((h) => h.game)).toEqual([...order, "existe"]);
+  });
+
+  it("by hand, a number of games: one can be played again", () => {
+    const c = engineCtx(seededRng(9), 1_000_000);
+    let s = startParty({ ...INITIAL_FIESTA, choose: "hand" }, { list: "mezcla", count: 5, players }, c);
+    s = chooseGame(s, "existe")!;
+    s = goToGame(s, 1, c);
+    s = chooseGame(s, "existe")!;
+    expect(s.plan.slice(0, 2)).toEqual(["existe", "existe"]);
+    expect(s.plan).toHaveLength(5);
+    // The trial party keeps its roulette and its games
+    const trial = startParty({ ...INITIAL_FIESTA, choose: "hand" }, { list: "mezcla", count: 5, players, trial: true }, c);
+    expect(trial.roulette?.hand).toBeUndefined();
+    expect(trial.plan).toEqual(TRIAL_PLAN);
   });
 
   it("remontada: whoever is last picks between two games, and nothing is played twice", () => {

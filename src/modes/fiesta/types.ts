@@ -12,8 +12,14 @@ export type FiestaList = "juntos" | "todos" | "mezcla" | "custom";
 /** A custom list needs at least this many games */
 export const MIN_CUSTOM_GAMES = 3;
 /** How many games the party has (short and long, mixed) */
-export type FiestaCount = 5 | 10 | 15 | 20;
-export const FIESTA_COUNTS: FiestaCount[] = [5, 10, 15, 20];
+export type FiestaCount = 0 | 5 | 10 | 15 | 20;
+/** Every game of the list once, none twice */
+export const ALL_GAMES = 0;
+export const FIESTA_COUNTS: FiestaCount[] = [5, 10, 15, 20, ALL_GAMES];
+/** Who says which game comes next: the roulette, or by hand, on a grid
+ *  with every game (the main screen or the player with the remote) */
+export type FiestaChoose = "reel" | "hand";
+export const FIESTA_CHOOSES: FiestaChoose[] = ["reel", "hand"];
 /** How one game is played: as a team (everyone gets its bonus), or each for themselves */
 export type FiestaTeam = "juntos" | "todos";
 
@@ -178,7 +184,7 @@ export type FiestaAction =
   | { type: "answer"; value: unknown }
   | { type: "ready" }
   /** The picker stops the reel (or, last in points, picks one of its two
-   *  games) */
+   *  games); by hand, the player with the remote marks the next game */
   | { type: "stopRoulette"; game?: FiestaGameId }
   /** An emoji for the TV (index in REACTIONS) */
   | { type: "react"; emoji: number }

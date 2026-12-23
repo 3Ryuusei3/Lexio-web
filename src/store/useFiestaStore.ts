@@ -2,8 +2,9 @@ import { create } from "zustand";
 
 import type { PlayState } from "../modes/fiesta/games";
 import { GAME_INFO } from "../modes/fiesta/catalog";
-import { MIN_CUSTOM_GAMES } from "../modes/fiesta/types";
+import { FIESTA_CHOOSES, FIESTA_COUNTS, MIN_CUSTOM_GAMES } from "../modes/fiesta/types";
 import type {
+  FiestaChoose,
   FiestaCount,
   FiestaGameId,
   FiestaList,
@@ -48,6 +49,10 @@ export interface FiestaRoulette {
   stopped: boolean;
   /** Remontada: the picker, last in points, picks one of these two games */
   choices?: FiestaGameId[];
+  /** By hand: no reel, a grid with every game; `choices` are the ones that
+   *  can be picked, `stopped` says one is marked (another can still be,
+   *  until the party goes on) */
+  hand?: boolean;
 }
 
 /**
@@ -59,7 +64,10 @@ export interface FiestaRunState {
   list: FiestaList;
   /** custom list: the games the host picked (at least MIN_CUSTOM_GAMES) */
   picked: FiestaGameId[];
-  /** Games in the party */
+  /** How each game is chosen */
+  choose: FiestaChoose;
+  /** Games in the party, as picked (ALL_GAMES: the whole list; how many
+   *  there are is the plan's length) */
   count: FiestaCount;
   /** Most players the party takes (later ones only watch) */
   maxPlayers: number;
@@ -121,6 +129,7 @@ export const INITIAL_FIESTA: FiestaRunState = {
   phase: "idle",
   list: "mezcla",
   picked: [],
+  choose: "reel",
   count: 10,
   maxPlayers: 8,
   plan: [],
@@ -167,7 +176,7 @@ const OPTIONS_KEY = "lexio-fiesta-options";
 
 export const FIESTA_MAX_PLAYERS = [4, 6, 8, 12];
 
-type FiestaOptions = Pick<FiestaRunState, "list" | "picked" | "count" | "maxPlayers">;
+type FiestaOptions = Pick<FiestaRunState, "list" | "picked" | "choose" | "count" | "maxPlayers">;
 
 function savedOptions(): FiestaOptions {
   try {
@@ -177,11 +186,12 @@ function savedOptions(): FiestaOptions {
       raw.list === "juntos" || raw.list === "todos" || raw.list === "mezcla" ? raw.list
       : raw.list === "custom" && picked.length >= MIN_CUSTOM_GAMES ? "custom"
       : INITIAL_FIESTA.list;
-    const count = [5, 10, 15, 20].includes(raw.count as number) ? (raw.count as FiestaCount) : INITIAL_FIESTA.count;
+    const count = FIESTA_COUNTS.includes(raw.count as FiestaCount) ? (raw.count as FiestaCount) : INITIAL_FIESTA.count;
+    const choose = FIESTA_CHOOSES.includes(raw.choose as FiestaChoose) ? (raw.choose as FiestaChoose) : INITIAL_FIESTA.choose;
     const maxPlayers = FIESTA_MAX_PLAYERS.includes(raw.maxPlayers as number) ? (raw.maxPlayers as number) : INITIAL_FIESTA.maxPlayers;
-    return { list, picked, count, maxPlayers };
+    return { list, picked, choose, count, maxPlayers };
   } catch {
-    return { list: INITIAL_FIESTA.list, picked: [], count: INITIAL_FIESTA.count, maxPlayers: INITIAL_FIESTA.maxPlayers };
+    return { list: INITIAL_FIESTA.list, picked: [], choose: INITIAL_FIESTA.choose, count: INITIAL_FIESTA.count, maxPlayers: INITIAL_FIESTA.maxPlayers };
   }
 }
 
@@ -195,12 +205,12 @@ const useFiestaStore = create<FiestaStoreWithOptions>((set, get) => ({
   ...savedOptions(),
   patch: (p) => set(p),
   reset: () =>
-    set((s) => ({ ...INITIAL_FIESTA, list: s.list, picked: s.picked, count: s.count, maxPlayers: s.maxPlayers, captainPick: s.captainPick })),
+    set((s) => ({ ...INITIAL_FIESTA, list: s.list, picked: s.picked, choose: s.choose, count: s.count, maxPlayers: s.maxPlayers, captainPick: s.captainPick })),
   setOptions: (p) => {
     set(p);
     try {
-      const { list, picked, count, maxPlayers } = get();
-      localStorage.setItem(OPTIONS_KEY, JSON.stringify({ list, picked, count, maxPlayers }));
+      const { list, picked, choose, count, maxPlayers } = get();
+      localStorage.setItem(OPTIONS_KEY, JSON.stringify({ list, picked, choose, count, maxPlayers }));
     } catch {
       /* private mode */
     }

@@ -46,14 +46,16 @@
 }
 
 // The drawing comes alive for a moment under the pointer, or pressed
-// (phones), and once on entering the mode. Each piece moves once, around
+// (phones), once on entering the mode, and in the home by turns, one mode
+// after another (hooks/useLivelyScenes). Each piece moves once, around
 // its own centre (`Moving`)
 .mode-top > .mode-scene,
 .home-mode__open:not(:disabled):hover,
 .home-mode__open:not(:disabled):active,
 .home-mode__open:not(:disabled):focus-visible,
 .home-row--scene:not(:disabled):hover,
-.home-row--scene:not(:disabled):active {
+.home-row--scene:not(:disabled):active,
+.is-lively {
   .mode-scene__move {
     animation: 0.66s ease-in-out var(--after, 0s) both;
 

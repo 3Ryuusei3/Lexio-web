@@ -5,7 +5,8 @@ import { useTranslation } from "react-i18next";
 import useFiestaStore from "../../store/useFiestaStore";
 import { BabelTileCard } from "../../atoms/BabelCard";
 import { useRoomRealtimeStore } from "../../realtime/roomRealtime";
-import { advanceFiesta, giveCaptainFiesta, practiceFiesta, stopPracticeFiesta } from "../../modes/fiesta/controller";
+import { advanceFiesta, chooseGameFiesta, giveCaptainFiesta, practiceFiesta, stopPracticeFiesta } from "../../modes/fiesta/controller";
+import { waitingForPick } from "../../modes/fiesta/engine";
 import { GAMES } from "../../modes/fiesta/registry";
 import { FINAL_ROUND, LAST_GAME } from "../../modes/fiesta/scoring";
 import type { FiestaGameId } from "../../modes/fiesta/types";
@@ -27,6 +28,7 @@ import {
   PracticeTag,
   useExplainParams,
 } from "./parts";
+import FiestaGrid from "./FiestaGrid";
 import { ScoreTv } from "./FiestaScore";
 import TvFrame from "./TvFrame";
 import FiestaPodium from "./FiestaPodium";
@@ -43,6 +45,8 @@ function GameProgress({ className = "" }: { className?: string }) {
   const index = useFiestaStore((s) => s.index);
   const plan = useFiestaStore((s) => s.plan);
   const trial = useFiestaStore((s) => s.trial);
+  // By hand nobody knows yet what the next ones are
+  const hand = useFiestaStore((s) => s.choose === "hand" && !s.trial);
   return (
     <div className={`fiesta-progress ${className}`}>
       {trial && <span className="fiesta-tag fiesta-tag--hot">{t("fiesta.tv.trial")}</span>}
@@ -57,7 +61,7 @@ function GameProgress({ className = "" }: { className?: string }) {
           <span
             key={i}
             className={`fiesta-progress__dot ${i < index ? "is-done" : ""} ${i === index ? "is-now" : ""} ${
-              GAMES[g].kind === "long" ? "is-long" : ""
+              GAMES[g].kind === "long" && (!hand || i < index) ? "is-long" : ""
             }`}
           />
         ))}
@@ -560,17 +564,20 @@ function HostContinue() {
   const label = useContinueLabel();
   const captain = useFiestaStore((s) => s.players.find((p) => p.id === s.captain));
   const phase = useFiestaStore((s) => s.phase);
+  const waiting = useFiestaStore(waitingForPick);
   useEffect(() => {
-    if (!hold) return;
+    if (!hold || waiting) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Enter" && e.key !== " ") return;
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      // (another game of the grid, with the keyboard: that marks it)
+      if (e.target instanceof Element && e.target.closest('.fiesta-grid__game[aria-pressed="false"]')) return;
       e.preventDefault();
       advanceFiesta();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [hold]);
+  }, [hold, waiting]);
   if (!hold) return null;
   return (
     <div className="fiesta-continue-wrap">
@@ -581,7 +588,7 @@ function HostContinue() {
             {t("fiesta.practice.try")}
           </button>
         )}
-        <button type="button" className="btn btn--lose fiesta-continue" onClick={() => advanceFiesta()}>
+        <button type="button" className="btn btn--lose fiesta-continue" disabled={waiting} onClick={() => advanceFiesta()}>
           {label}
           <span className="fiesta-continue__key" aria-hidden="true">
             ⏎
@@ -589,7 +596,11 @@ function HostContinue() {
         </button>
       </div>
       {/* Who moves it on from their phone */}
-      {captain && <small className="fiesta-continue__captain">{t("fiesta.tv.captain", { name: captain.name })}</small>}
+      {captain && (
+        <small className="fiesta-continue__captain">
+          {t(waiting ? "fiesta.tv.whichSub" : "fiesta.tv.captain", { name: captain.name })}
+        </small>
+      )}
     </div>
   );
 }
@@ -599,7 +610,8 @@ function useRibbon(): string | null {
   const { t } = useTranslation();
   const phase = useFiestaStore((s) => s.phase);
   const game = useFiestaStore((s) => s.game);
-  if (phase === "roulette") return t("fiesta.tv.roulette");
+  const hand = useFiestaStore((s) => !!s.roulette?.hand);
+  if (phase === "roulette") return t(hand ? "fiesta.tv.pickGame" : "fiesta.tv.roulette");
   if (phase === "idle" || !game) return t("modes.fiesta");
   return t(`fiesta.games.${game}.name`);
 }
@@ -609,13 +621,16 @@ export default function FiestaTv() {
   const phase = useFiestaStore((s) => s.phase);
   const game = useFiestaStore((s) => s.game);
   const ribbon = useRibbon();
+  const hand = useFiestaStore((s) => s.phase === "roulette" && !!s.roulette?.hand);
   const long = game ? GAMES[game].kind === "long" : false;
   if (phase === "podium") return <FiestaPodium tv />;
   return (
-    <TvFrame className={`fiesta-tv--${phase}`} ribbon={ribbon}>
+    <TvFrame className={`fiesta-tv--${phase} ${hand ? "fiesta-tv--grid" : ""}`} ribbon={ribbon}>
       <TopBar />
       <main className="fiesta-tv__stage">
-        {phase === "idle" ? null : phase === "roulette" ? (
+        {phase === "idle" ? null : hand ? (
+          <FiestaGrid onPick={chooseGameFiesta} sound />
+        ) : phase === "roulette" ? (
           // The players on the right (the button under it stays put)
           <div className="fiesta-roulette-layout">
             <Roulette />

@@ -13,11 +13,14 @@ import {
   act,
   addPlayers,
   advance,
+  chooseGame,
   giveCaptain,
   practice,
   startParty,
   stopPractice,
   tick,
+  waitingForPick,
+  withCaptain,
   type EngineCtx,
 } from "./engine";
 import { seededRng, type Rng } from "./words";
@@ -65,6 +68,7 @@ function apply(next: FiestaRunState | null) {
   const prev = useFiestaStore.getState().phase;
   useFiestaStore.getState().patch(next);
   if (next.phase === "podium" && prev !== "podium") onPartyEnd();
+  else if (next.phase === "explain" && prev === "roulette" && next.game && next.roulette?.hand) savePlayed([next.game]);
 }
 
 function onPartyEnd() {
@@ -80,7 +84,7 @@ function onPartyEnd() {
         f.players.map((p) => ({ id: p.id, score: Math.round(f.scores[p.id] ?? 0) })),
         {
           list: f.list,
-          count: f.count,
+          count: f.plan.length,
           games: f.history.map((g) => ({ g: g.game, t: g.team, p: g.points })),
         },
       ).catch((e) => console.error("Error saving FIESTA result:", e));
@@ -145,7 +149,8 @@ export async function startFiesta(players: FiestaPlayer[]) {
     ),
   );
   // (a trial doesn't count as played)
-  if (!s.trial) savePlayed(useFiestaStore.getState().plan);
+  // (by hand the plan changes as it goes: each game counts when played)
+  if (!s.trial && s.choose !== "hand") savePlayed(useFiestaStore.getState().plan);
   stopClock();
   clock = setInterval(() => apply(tick(useFiestaStore.getState(), ctx())), TICK_MS);
 }
@@ -163,7 +168,7 @@ export async function resumeFiesta() {
 /** Host (the main screen): «continue» after the roulette, the rules and
  *  each round */
 /** Dev lab: the TV's «continue» goes to the lab's host instead */
-type LabStep = "practice" | "stopPractice" | { captain: number };
+type LabStep = "practice" | "stopPractice" | { captain: number } | { choose: FiestaGameId };
 let labAdvanceSink: ((what?: LabStep) => void) | null = null;
 export const setLabAdvanceSink = (sink: typeof labAdvanceSink) => {
   labAdvanceSink = sink;
@@ -176,6 +181,8 @@ export function advanceFiesta() {
     return;
   }
   if (!words) return;
+  // By hand, with no game marked yet: there's nothing to go on to
+  if (waitingForPick(useFiestaStore.getState())) return;
   // A double click (or a key held down) mustn't skip a screen
   const now = Date.now();
   if (now - lastAdvance < 700) return;
@@ -212,6 +219,15 @@ export function giveCaptainFiesta(to: number) {
   apply(giveCaptain(useFiestaStore.getState(), to));
 }
 
+/** Host (the main screen): by hand, marks the next game on the grid */
+export function chooseGameFiesta(game: FiestaGameId) {
+  if (labAdvanceSink) {
+    labAdvanceSink({ choose: game });
+    return;
+  }
+  apply(chooseGame(useFiestaStore.getState(), game));
+}
+
 /** Host: people who joined mid-party, and those taken out of the room (or
  *  who left it): out of the party too (their points stay in the summary) */
 export function syncPlayers(players: FiestaPlayer[]) {
@@ -221,8 +237,8 @@ export function syncPlayers(players: FiestaPlayer[]) {
   if (players.length > 0 && s.players.some((p) => !inRoom.has(p.id))) {
     const left = s.players.filter((p) => inRoom.has(p.id));
     useFiestaStore.getState().patch({
+      ...withCaptain(s, s.captain !== null && inRoom.has(s.captain) ? s.captain : (left[0]?.id ?? null)),
       players: left,
-      captain: s.captain !== null && inRoom.has(s.captain) ? s.captain : (left[0]?.id ?? null),
     });
     s = useFiestaStore.getState();
   }

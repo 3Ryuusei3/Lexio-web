@@ -1,7 +1,8 @@
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { GameModeId } from "../modes/types";
+import useLivelyScenes from "../hooks/useLivelyScenes";
 import useNoticesStore from "../store/useNoticesStore";
 import { useOnline } from "../utils/online";
 import FitText from "./FitText";
@@ -28,6 +29,8 @@ export default function RoomsHome({
 }) {
   const { t } = useTranslation();
   const online = useOnline();
+  const listRef = useRef<HTMLDivElement>(null);
+  useLivelyScenes(listRef);
   const invite = useNoticesStore((s) =>
     s.notices?.find((n) => n.kind === "room_invite" && n.open && n.room_code),
   );
@@ -67,7 +70,7 @@ export default function RoomsHome({
         </button>
       </div>
       <span className="rooms-home__label rooms-home__label--center">{t("home.rooms.create")}</span>
-      <div className="mode-picker__list">
+      <div ref={listRef} className="mode-picker__list">
         {(["fiesta", "arcade", "babel", "sprint"] as GameModeId[]).map((m) => (
           <ModeRow
             key={m}

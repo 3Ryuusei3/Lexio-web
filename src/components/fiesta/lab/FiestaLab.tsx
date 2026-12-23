@@ -12,6 +12,7 @@ import useFiestaStore, { INITIAL_FIESTA, type FiestaRunState } from "../../../st
 import useGameStore from "../../../store/useGameStore";
 import {
   advanceFiesta,
+  chooseGameFiesta,
   practiceFiesta,
   stopPracticeFiesta,
   giveCaptainFiesta,
@@ -25,7 +26,8 @@ import { goToGame } from "../../../modes/fiesta/engine";
 import { GAMES } from "../../../modes/fiesta/registry";
 import { labDispatch, setLabActionSink, type ActionMessage } from "../../../modes/fiesta/room";
 import { shareUnchanged } from "../../../modes/fiesta/share";
-import type { FiestaAction, FiestaCount, FiestaGameId, FiestaList, FiestaMod, FiestaPlayer } from "../../../modes/fiesta/types";
+import type { FiestaAction, FiestaChoose, FiestaCount, FiestaGameId, FiestaList, FiestaMod, FiestaPlayer } from "../../../modes/fiesta/types";
+import { FIESTA_COUNTS } from "../../../modes/fiesta/types";
 import FiestaTv from "../FiestaTv";
 import FiestaPhone from "../FiestaPhone";
 import { botAction } from "./bots";
@@ -54,7 +56,7 @@ const BOTS: FiestaPlayer[] = [
 type Msg =
   | { t: "state"; run: Omit<FiestaRunState, "deadline">; msLeft: number }
   | { t: "action"; m: ActionMessage }
-  | { t: "advance"; what?: "practice" | "stopPractice" | { captain: number } }
+  | { t: "advance"; what?: "practice" | "stopPractice" | { captain: number } | { choose: FiestaGameId } }
   | { t: "hello" };
 
 const runKeys = (Object.keys(INITIAL_FIESTA) as (keyof FiestaRunState)[]).filter((k) => k !== "deadline");
@@ -141,6 +143,7 @@ function LabControl() {
   const hold = useFiestaStore((s) => s.hold);
   const [list, setList] = useState<FiestaList>("mezcla");
   const [count, setCount] = useState<FiestaCount>(10);
+  const [choose, setChoose] = useState<FiestaChoose>("reel");
   const [bots, setBots] = useState(3);
   const [accuracy, setAccuracy] = useState(0.6);
   const [botsOn, setBotsOn] = useState(true);
@@ -155,7 +158,7 @@ function LabControl() {
   const start = () => {
     setPaused(false);
     resetFiesta();
-    useFiestaStore.getState().patch({ list, count, maxPlayers: 12 });
+    useFiestaStore.getState().patch({ list, count, choose, maxPlayers: 12 });
     void startFiesta(players);
   };
 
@@ -182,6 +185,7 @@ function LabControl() {
       else if (m.t === "advance") {
         if (m.what === "practice") practiceFiesta();
         else if (m.what === "stopPractice") stopPracticeFiesta();
+        else if (typeof m.what === "object" && "choose" in m.what) chooseGameFiesta(m.what.choose);
         else if (typeof m.what === "object") giveCaptainFiesta(m.what.captain);
         else advanceFiesta();
       }
@@ -279,9 +283,18 @@ function LabControl() {
         <label>
           Juegos
           <select value={count} onChange={(e) => setCount(Number(e.target.value) as FiestaCount)}>
-            {[5, 10, 15, 20].map((n) => (
-              <option key={n}>{n}</option>
+            {FIESTA_COUNTS.map((n) => (
+              <option key={n} value={n}>
+                {n || "todos"}
+              </option>
             ))}
+          </select>
+        </label>
+        <label>
+          Se eligen
+          <select value={choose} onChange={(e) => setChoose(e.target.value as FiestaChoose)}>
+            <option value="reel">con la ruleta</option>
+            <option value="hand">a mano</option>
           </select>
         </label>
         <label>

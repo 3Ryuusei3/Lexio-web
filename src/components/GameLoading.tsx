@@ -77,21 +77,19 @@ function Countdown({ keepWord = false }: { keepWord?: boolean }) {
   const floor = useBabelStore((s) => s.floor);
   const elite = useBabelStore((s) => s.elite);
   const bonusFloor = useBabelStore((s) => s.bonusFloor);
-  // What starts: the mode and its level / floor
+  // What starts: its level or floor (the mode is on the sign over it)
   const title =
-    gameMode === "daily"
-      ? t("game.startsIn.daily")
-      : gameMode === "babel"
-        ? bonusFloor
-          ? t("game.startsIn.babelGolden")
-          : floor >= BOSS_FLOOR
-            ? t("game.startsIn.babelBoss")
-            : elite
-              ? t("game.startsIn.babelElite", { floor })
-              : t("game.startsIn.babel", { floor })
-        : gameMode === "infinite" || gameMode === "arcade" || gameMode === "sprint"
-          ? t(`game.startsIn.${gameMode}`, { level })
-          : t("game.gameStartsIn");
+    gameMode === "babel"
+      ? bonusFloor
+        ? t("game.startsIn.golden")
+        : floor >= BOSS_FLOOR
+          ? t("game.startsIn.boss")
+          : elite
+            ? t("game.startsIn.elite", { floor })
+            : t("game.startsIn.floor", { floor })
+      : gameMode === "infinite" || gameMode === "arcade"
+        ? t("game.startsIn.level", { level })
+        : t("game.startsIn.plain");
   // Before the 3: the mode's tile (its symbol, in its colour)
   const modeSymbol = MODE_SYMBOL[gameMode];
   const isMobile = useMobileUserAgent();
@@ -191,6 +189,12 @@ function Countdown({ keepWord = false }: { keepWord?: boolean }) {
         className={`game__container game__container--loading countdown--${gameMode}`}
         onClick={isMobile ? () => primeMobileKeyboard() : undefined}
       >
+        {/* The mode's sign, where the round's ones come next (on the box's
+            edge; phones: under the logo) */}
+        <h1 className="screen-ribbon countdown-sign">
+          {modeSymbol}
+          {t(`modes.${gameMode}`, { defaultValue: gameMode.toUpperCase() })}
+        </h1>
         <h2 className="highlight">{title}</h2>
         {/* Each number pops in on a fresh tile (the key restarts the
             animation) with a ring that spreads out; "¡YA!" in green with

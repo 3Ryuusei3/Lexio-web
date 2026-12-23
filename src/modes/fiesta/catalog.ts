@@ -4,7 +4,7 @@
  * load with the app, the games' code only when a party starts (./registry,
  * pulled in by ./controller). A test checks it matches ./registry.
  */
-import type { FiestaGameId, FiestaTeam } from "./types";
+import { ALL_GAMES, MIN_CUSTOM_GAMES, type FiestaGameId, type FiestaList, type FiestaTeam } from "./types";
 
 export interface GameInfo {
   kind: "short" | "long";
@@ -39,3 +39,20 @@ export const GAME_INFO: Record<FiestaGameId, GameInfo> = {
 export const PLAYABLE_GAMES = (Object.keys(GAME_INFO) as FiestaGameId[]).filter((id) => !GAME_INFO[id].retired);
 export const SHORT_GAMES = PLAYABLE_GAMES.filter((id) => GAME_INFO[id].kind === "short");
 export const LONG_GAMES = PLAYABLE_GAMES.filter((id) => GAME_INFO[id].kind === "long");
+
+/** A custom list with too few games plays as a mix (it shouldn't happen:
+ *  the picker asks for at least MIN_CUSTOM_GAMES) */
+export const usableCustom = (list: FiestaList, picked: FiestaGameId[] = []) =>
+  list === "custom" && picked.filter((id) => id in GAME_INFO && !GAME_INFO[id].retired).length >= MIN_CUSTOM_GAMES;
+
+/** Games a list can play (custom: the ones picked) */
+export function gamesFor(list: FiestaList, kind?: "short" | "long", picked: FiestaGameId[] = []): FiestaGameId[] {
+  const ids = kind === "short" ? SHORT_GAMES : kind === "long" ? LONG_GAMES : [...SHORT_GAMES, ...LONG_GAMES];
+  if (list === "custom") return usableCustom(list, picked) ? ids.filter((id) => picked.includes(id)) : ids;
+  if (list === "mezcla") return ids;
+  return ids.filter((id) => GAME_INFO[id].teams.includes(list));
+}
+
+/** Games a party has: the number picked, or as many as its list */
+export const partySize = (count: number, list: FiestaList, picked: FiestaGameId[] = []) =>
+  count === ALL_GAMES ? gamesFor(list, undefined, picked).length : count;
