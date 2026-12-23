@@ -57,7 +57,6 @@ export default function LanguageSection() {
       </section>
       <ul className="language-section__notes">
         <li>{t("user.lang.rooms")}</li>
-        {words === "en" && <li>{t("user.lang.noDaily")}</li>}
       </ul>
       <section className="language-section__block">
         <h3 className="language-section__title">{t("user.settings.bgTitle")}</h3>

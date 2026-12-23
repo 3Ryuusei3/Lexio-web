@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import type { GameModeId } from "../modes/types";
 import type Difficulty from "../types/Difficulty";
 import useGameStore from "../store/useGameStore";
-import { usePlayLanguage } from "../i18n/playLanguage";
 import { MODE_SYMBOL } from "./ModePicker";
 import SegmentedTabs from "./SegmentedTabs";
 import TopScores from "./TopScores";
@@ -49,11 +48,8 @@ export default function RankingHome({
   const { t } = useTranslation();
   const lastMode = useGameStore((s) => s.gameMode);
   const lastDifficulty = useGameStore((s) => s.gameDifficulty);
-  // (no daily challenge in English)
-  const withDaily = usePlayLanguage() !== "en";
-  const modes = RANKED.filter((m) => m !== "daily" || withDaily);
   const [mode, setMode] = useState<RankedMode>(
-    () => modes.find((m) => m === lastMode) ?? "arcade",
+    () => RANKED.find((m) => m === lastMode) ?? "arcade",
   );
   const [difficulty, setDifficulty] = useState<Difficulty>(
     DIFFICULTIES.includes(lastDifficulty) ? lastDifficulty : "easy",
@@ -62,7 +58,7 @@ export default function RankingHome({
   return (
     <div className="ranking-home">
       <div className="segmented-tabs ranking-home__modes" role="tablist">
-        {modes.map((m) => (
+        {RANKED.map((m) => (
           <button
             key={m}
             type="button"

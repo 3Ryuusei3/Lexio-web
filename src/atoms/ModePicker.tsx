@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 
 import type { GameModeId } from "../modes/types";
 import useMobileLayout from "../hooks/useMobileLayout";
-import { usePlayLanguage } from "../i18n/playLanguage";
 import { MODE_TAGS, TAG_ICON } from "./modeTags";
 import { useSavedGames, type PausableMode, type SavedGame } from "../utils/savedGame";
 import { savedPoints, savedWhere } from "../utils/savedGameInfo";
@@ -205,8 +204,6 @@ export default function ModePicker({
   const online = useOnline();
   const needsServer = (m: GameModeId) =>
     !online && (m === "fiesta" || (m === "daily" && !dailyReady));
-  // The daily challenge's word is Spanish: not offered in English (yet)
-  const withDaily = usePlayLanguage() !== "en";
   const isMobile = useMobileLayout();
   const allSaved = useSavedGames();
   // A mode's saved games (INFINITO's tile: CLÁSICO's too)
@@ -237,7 +234,7 @@ export default function ModePicker({
     );
   };
 
-  const modes: GameModeId[] = [...TILE_MODES, ...(withDaily ? (["daily"] as const) : []), "fiesta"];
+  const modes: GameModeId[] = [...TILE_MODES, "daily", "fiesta"];
   const isPending = (m: GameModeId) => m === "daily" && dailyPlayed === false && !needsServer(m);
   const resume = (saved: SavedGame[]) =>
     saved.length > 1 ? onChooseSaved() : onResume(saved[0].gameMode);

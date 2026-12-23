@@ -11,7 +11,7 @@ paths:
 
 ## Dificultades (en todos los modos con dificultad)
 - `kids` = FÁCIL (verde de la app, `--clr-still`), `easy` = ESTÁNDAR, `medium` = DIFÍCIL, `hard` = EXPERTO. Solo cambian el diccionario; las reglas de cada modo son las de Estándar en FÁCIL.
-- FÁCIL está en CLÁSICO (`infinite`), INFINITO (`arcade`) y BABEL (`floors.ts`: misma tabla que Estándar). No en el reto diario (`daily.ts`: easy/medium/hard, la del reto) ni en FIESTA (siempre `easy`).
+- FÁCIL está en CLÁSICO (`infinite`), INFINITO (`arcade`) y BABEL (`floors.ts`: misma tabla que Estándar). No en el reto diario (`daily.md`: easy/medium/hard, la del reto) ni en FIESTA (siempre `easy`).
 - Las primeras rondas (calentamiento) siempre se apoyan en Estándar (`easyWords` de `useLanguageWords`), también en FÁCIL.
 - Selector (`atoms/DifficultySelector.tsx`, `difficulty-selector--four`): 4 tarjetas en una fila en escritorio (2 + 2 en móvil o en paneles estrechos); la elegida lleva el aro crema pegado (`outline-offset` pequeño) y se inclina −1°. Pestañas de ranking por dificultad en `TopScores` y en el móvil de `GameStart`; `rankingCache` precarga las cuatro. Toque de madera al cambiar (`DIFFICULTY_RATE`, FÁCIL el más grave).
 - BD: `run_scores.difficulty` admite `kids` y `stats_for()` la cuenta (migración `20261229120000_kids_difficulty`); `rooms.difficulty` no tiene check.

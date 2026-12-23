@@ -54,6 +54,9 @@ import { saveArcadeScore } from "../modes/arcade/save";
 import { insertScoreWithNextId } from "../services/rooms";
 import { soloPlayName } from "../utils/soloName";
 import { saveDailyChallengeScore } from "../services/dailyChallenge";
+import { dailyPerfectBonus } from "../modes/daily/board";
+import { clearLiveDaily, noteLiveDaily } from "../modes/daily/live";
+import useDailyRound from "../modes/daily/useDailyRound";
 
 import {
   LAST_WORD_MS,
@@ -147,6 +150,7 @@ export default function GameScreen() {
     numberOfPerfectRounds,
     setPreviousRoundsWords,
     currentChallengeNumber,
+    dailyBoard,
   } = useGameStore();
 
   const isPlayer = players === "multi" && role === "player";
@@ -176,6 +180,9 @@ export default function GameScreen() {
   // the era's rules (one for, one against) and the seconds the round has
   // won or lost with them (alone)
   const isArcade = gameMode.id === "arcade";
+  // Daily challenge: its board says everything (letters in every order,
+  // golden word, hints), so everyone plays the same one
+  const isDaily = gameMode.id === "daily" && !isMulti;
   const arcadeEra = useArcadeEraRules(playLevel);
   const arcadeFx = arcadeEra.effects;
   // (rooms: the host's seconds, which come with its bar)
@@ -274,14 +281,26 @@ export default function GameScreen() {
     markWordGuessed,
     clearInput,
   } = useInputWords(possibleWords);
+  const daily = useDailyRound({
+    board: isDaily ? dailyBoard : null,
+    startedAt,
+    running: doneAt === null && percentage > 0,
+    found: typedCorrectWords,
+    volume: effectiveVolume,
+  });
   // INFINITO: the board's golden words (×3 in points, goal and LEXIO bar,
   // +2 s; one, three with PALABRAS DORADAS; seeded by the board: the same
   // on every screen of a room). BABEL's come with the run (targetWords,
   // the host's draw; its points in useBabelFloor)
   const arcadeGoldenCount = arcadeFx.goldenWords;
   const goldenWords = useMemo(
-    () => (isArcade ? goldenWordsOf(possibleWords, arcadeGoldenCount) : NO_WORDS),
-    [isArcade, possibleWords, arcadeGoldenCount],
+    () =>
+      isArcade
+        ? goldenWordsOf(possibleWords, arcadeGoldenCount)
+        : isDaily && dailyBoard
+          ? [dailyBoard.golden]
+          : NO_WORDS,
+    [isArcade, isDaily, dailyBoard, possibleWords, arcadeGoldenCount],
   );
   // What a golden word and a golden hint's word give on top of their points:
   // a share of the board's points (the same on every screen of a room)
@@ -306,10 +325,10 @@ export default function GameScreen() {
       : arcadeGoldHints
     : isBabel
       ? (babelGoldHints ?? NO_HINTS)
-      : NO_HINTS;
+      : daily.goldHints;
   const goldWords = useMemo(() => (goldHints.length ? goldHintWords(goldHints) : NO_WORDS), [goldHints]);
-  // (INFINITO scores them here; BABEL, in useBabelFloor)
-  const arcadeGoldWords = isArcade ? goldWords : NO_WORDS;
+  // (INFINITO and the daily score them here; BABEL, in useBabelFloor)
+  const arcadeGoldWords = isArcade || isDaily ? goldWords : NO_WORDS;
   useGoldHintsSound(goldWords.length);
   // BABEL, Ladrón: the words it covered (in the run, so every screen of a
   // room covers the same ones) count as not found until written again
@@ -344,7 +363,7 @@ export default function GameScreen() {
   }, [isBabel, lastWord, babelCards, typedWords]);
   const baseWords = useMemo(
     () =>
-      isArcade && goldenWords.length > 0
+      (isArcade || isDaily) && goldenWords.length > 0
         ? typedWords.map((w) => (goldenWords.includes(w.word) ? { ...w, golden: true, bonus: goldenPrize } : w))
         : isBabel &&
       (stolenWords.length > 0 ||
@@ -369,7 +388,7 @@ export default function GameScreen() {
                 },
           )
         : typedWords,
-    [isArcade, goldenWords, goldenPrize, isBabel, stolenWords, babelGoldenWord, targetWords, thiefWarn, coldWords, cueWords, typedWords],
+    [isArcade, isDaily, goldenWords, goldenPrize, isBabel, stolenWords, babelGoldenWord, targetWords, thiefWarn, coldWords, cueWords, typedWords],
   );
   // (golden hints: their words' prize, their letters gold)
   const words = useMemo(
@@ -460,7 +479,7 @@ export default function GameScreen() {
     randomWord,
     gameMechanics,
     (isBabel && babel.shuffleMs) || levelConfig.shuffleIntervalMs,
-    percentage > 0,
+    percentage > 0 && !isDaily,
     possibleWords,
     lastLevelWords,
     levelsToAdvance,
@@ -470,8 +489,13 @@ export default function GameScreen() {
   // BABEL: the floor's special tiles marked on the board (×2, $, +2 s)
   const specialTiles = useBabelStore((st) => st.specialTiles);
   const shuffledWordObject = useMemo(
-    () => (isBabel ? markSpecialTiles(rawShuffledWordObject, specialTiles) : rawShuffledWordObject),
-    [isBabel, rawShuffledWordObject, specialTiles],
+    () =>
+      isDaily
+        ? daily.tiles
+        : isBabel
+          ? markSpecialTiles(rawShuffledWordObject, specialTiles)
+          : rawShuffledWordObject,
+    [isDaily, daily.tiles, isBabel, rawShuffledWordObject, specialTiles],
   );
 
   // Host multijugador: los móviles muestran exactamente sus letras
@@ -895,9 +919,10 @@ export default function GameScreen() {
   const hostHints = useGiftHints(
     shuffledWordObject,
     words,
-    viewArcadeRound?.hints ?? (isBabel ? babelHints : undefined),
+    // (the daily's gift letters come with its board, like its other hints)
+    isDaily ? daily.hints : (viewArcadeRound?.hints ?? (isBabel ? babelHints : undefined)),
     gameMechanics.hidden,
-    isBabel ? babel.giftFactor : 1,
+    isDaily ? 0 : isBabel ? babel.giftFactor : 1,
   );
   hintedWordsRef.current = isBabel ? hostHints.map((h) => h.word) : [];
   hintViewRef.current = isBabel
@@ -1135,43 +1160,61 @@ export default function GameScreen() {
     ],
   );
 
+  // Daily challenge: seconds until the last word found (it breaks the
+  // ranking's ties), and the game as it goes, kept on the device: left
+  // halfway it counts as it was (modes/daily/live)
+  const dailySecondsRef = useRef(0);
+  const dailyFoundRef = useRef(0);
+  if (isDaily && correctWords.length > dailyFoundRef.current) {
+    dailyFoundRef.current = correctWords.length;
+    dailySecondsRef.current = Math.min(
+      gameTime,
+      Math.max(0, Math.ceil((Date.now() - startedAt) / 1000)),
+    );
+  }
+  const dailyScore = useCallback(
+    (score: number, perfect: boolean) => ({
+      name: soloPlayName(),
+      score,
+      challenge_number: currentChallengeNumber!,
+      time_elapsed: dailySecondsRef.current,
+      language: playLanguage,
+      perfects: perfect ? 1 : 0,
+      board: true as const,
+      created_at: new Date().toISOString(),
+    }),
+    [currentChallengeNumber, playLanguage],
+  );
+  useEffect(() => {
+    if (!isDaily || mode !== "game" || hasCalledEndOfLevelRef.current) return;
+    noteLiveDaily(dailyScore(currentPoints, false), startedAt + durationMs);
+  }, [isDaily, mode, dailyScore, currentPoints, startedAt, durationMs]);
+
   const endGameAndSaveScore = useCallback(
-    (finalPoints: number, currentTimeRemaining?: number) => {
+    (finalPoints: number) => {
       updateLastLevelWordsAndPoints();
       if (players === "single") {
         if (gameMode.ranking === "daily") {
-          // Obtener valores actuales del store
-          const { dailyChallengeInitialTime, gameTime: storeGameTime } =
-            useGameStore.getState();
-
-          // Usar el tiempo pasado como parámetro, o el del store como fallback
-          const actualTimeRemaining =
-            currentTimeRemaining !== undefined
-              ? currentTimeRemaining
-              : storeGameTime;
-
-          // El tiempo transcurrido es: tiempo_inicial - tiempo_restante_actual
-          const timeElapsed =
-            (dailyChallengeInitialTime || 0) - actualTimeRemaining;
-
-          saveDailyChallengeScore({
-            name: soloPlayName(),
-            score: finalPoints,
-            challenge_number: currentChallengeNumber!,
-            time_elapsed: timeElapsed,
-            language: playLanguage,
-            perfects: numberOfPerfectRounds,
-          }).catch((error) => {
-            console.error("Error saving daily challenge score:", error);
-          });
+          useGameStore.setState({ dailySeconds: dailySecondsRef.current, dailySaved: null });
+          clearLiveDaily();
+          // (what it answers, the end screen shows: the place, or practice)
+          saveDailyChallengeScore(dailyScore(finalPoints, allWordsFound))
+            .then(({ data, error }) => {
+              if (error) throw error;
+              useGameStore.getState().setDailySaved(data);
+            })
+            .catch((error) => {
+              console.error("Error saving daily challenge score:", error);
+            });
         } else if (gameMode.ranking === "rooms") {
           updateHighscoreDB(finalPoints);
         } else if (gameMode.id === "arcade") {
           saveArcadeScore(finalPoints);
         }
       }
-      // Arcade: the run's points, not the letters'
-      if (gameMode.id === "arcade") setTotalPoints(finalPoints);
+      // Arcade: the run's points, not the letters' (the daily: with the
+      // whole board's prize)
+      if (gameMode.id === "arcade" || isDaily) setTotalPoints(finalPoints);
       setMode("lost");
       setPreviousRoundsWords([]);
     },
@@ -1184,7 +1227,9 @@ export default function GameScreen() {
       playerName,
       currentChallengeNumber,
       playLanguage,
-      numberOfPerfectRounds,
+      isDaily,
+      allWordsFound,
+      dailyScore,
       setPreviousRoundsWords,
       setTotalPoints,
     ],
@@ -1203,9 +1248,6 @@ export default function GameScreen() {
     if (isBabel) {
       finishRun(false);
       return;
-    }
-    if (gameMode.singleRound) {
-      useGameStore.setState({ gameTime: Math.floor(timeLeft / 1000) });
     }
     // Arcade: the round being played gives nothing
     endGameAndSaveScore(
@@ -1311,7 +1353,7 @@ export default function GameScreen() {
     }
 
     if (gameMode.singleRound) {
-      endGameAndSaveScore(finalPoints);
+      endGameAndSaveScore(finalPoints + (allWordsFound ? dailyPerfectBonus(currentPoints) : 0));
       return;
     }
 
@@ -1355,6 +1397,7 @@ export default function GameScreen() {
   }, [
     totalPoints,
     currentPoints,
+    allWordsFound,
     hostPlays,
     hasCompletedLevel,
     levelStats.completionPercentage,
@@ -1611,10 +1654,6 @@ export default function GameScreen() {
           setHasPlayedGoalSound(true);
         }
 
-        if (gameMode.singleRound) {
-          const timeRemainingSeconds = Math.floor(timeLeft / 1000);
-          useGameStore.setState({ gameTime: timeRemainingSeconds });
-        }
         // Time's up (even with the goal): its sign; short of the goal (the
         // daily challenge has none), failed
         const sign = timeEnded ? (gameMode.singleRound || hasReachedGoal ? "time" : failSignRef.current()) : null;

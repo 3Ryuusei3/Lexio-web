@@ -11,6 +11,7 @@ import { sendRunScore, type NewRunScore } from "./runScores";
 import { sendDailyChallengeScore, type DailyScoreParams } from "./dailyChallenge";
 import { flushHistoryOutbox, hasOutbox } from "../history/outbox";
 import { currentRunId } from "../history/recorder";
+import { settleLeftDaily } from "../modes/daily/live";
 
 function send(item: QueuedScore): Promise<{ error: unknown }> {
   switch (item.kind) {
@@ -27,6 +28,8 @@ let flushing: Promise<void> | null = null;
 
 export function flushPendingScores(): Promise<void> {
   if (flushing) return flushing;
+  // (a daily challenge left halfway counts as it was)
+  settleLeftDaily();
   if (!isOnline() || (readPendingScores().length === 0 && !hasOutbox())) return Promise.resolve();
   flushing = (async () => {
     // The history's games first (history/outbox): each score then finds

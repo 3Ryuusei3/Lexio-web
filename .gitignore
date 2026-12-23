@@ -37,3 +37,6 @@ src/scripts/generated-levels.json
 src/scripts/generated-levels_1.json
 src/scripts/levels.json
 src/scripts/woting-poll3.json
+
+# Daily challenge boards to come (npm run daily:boards): the repo is public
+daily-boards/

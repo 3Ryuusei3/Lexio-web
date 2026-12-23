@@ -100,7 +100,7 @@ export default function TopScores({
   const [dailyScores, setDailyScores] = useState<DailyChallengeRankingEntry[]>(
     () =>
       useCache && isDailyDifficulty(difficulty) && challengeNumber
-        ? (cachedDailyRanking(challengeNumber) ?? [])
+        ? (cachedDailyRanking(challengeNumber, playLanguage) ?? [])
         : [],
   );
   const [showAllTimeTab, setShowAllTime] = useState(true);
@@ -119,7 +119,7 @@ export default function TopScores({
       if (isDaily) {
         // Challenge not loaded yet: nothing to ask for
         if (!challengeNumber) return;
-        setDailyScores(await fetchDailyRanking(challengeNumber, maxAge));
+        setDailyScores(await fetchDailyRanking(challengeNumber, playLanguage, maxAge));
       } else {
         const currentLanguage = playLanguage;
         const ranking = await fetchDifficultyRanking(
@@ -158,7 +158,7 @@ export default function TopScores({
     if (!useCache) return;
     if (isDaily) {
       setDailyScores(
-        challengeNumber ? (cachedDailyRanking(challengeNumber) ?? []) : [],
+        challengeNumber ? (cachedDailyRanking(challengeNumber, playLanguage) ?? []) : [],
       );
     } else {
       const known = cachedDifficultyRanking(difficulty, playLanguage, mode);
@@ -177,7 +177,7 @@ export default function TopScores({
     const unsubscribe = onScoreAdded((p) => {
       const relevant =
         isDaily && challengeNumber
-          ? p.challenge_number === challengeNumber
+          ? p.challenge_number === challengeNumber && p.language === playLanguage
           : (p.mode ?? "infinite") === mode &&
             p.difficulty === difficulty &&
             p.language === playLanguage;
@@ -347,7 +347,7 @@ export default function TopScores({
             >
               {isDaily
                 ? challengeNumber
-                  ? t("dailyChallenge.challengeNumber", { number: challengeNumber })
+                  ? t("dailyChallenge.challengeNumber", { number: challengeNumber }) + langTag
                   : t("dailyChallenge.ranking")
                 : // (difficulty tabs: the difficulty is in them; totals only)
                   difficultyTabs
@@ -401,11 +401,7 @@ export default function TopScores({
             <>
               <h4 className="highlight top-scores__title">
                 {isDaily && challengeNumber
-                  ? t("dailyChallenge.ranking") +
-                    " - " +
-                    t("dailyChallenge.challengeNumber", {
-                      number: challengeNumber,
-                    })
+                  ? t("dailyChallenge.challengeNumber", { number: challengeNumber }) + langTag
                   : showAllTime
                     ? t("topScores.allTime")
                     : t("topScores.thisWeek")}
@@ -433,6 +429,7 @@ export default function TopScores({
                     ? `${t("dailyChallenge.challengeNumber", { number: challengeNumber })} · `
                     : ""}
                   {today}
+                  {langTag}
                 </p>
               ) : (
                 <p className="txt-center top-scores__sub">
@@ -530,24 +527,18 @@ export default function TopScores({
                       ) : (
                         isMine && <UserLetter name={entry.name} className="ranking__verified user-mark" />
                       )}
-                      {!entry.is_first_attempt && (
-                        <span className="daily-retry-badge"> ↻</span>
-                      )}
                     </span>
                   ) : (
                     <span className="ranking__cell ranking__cell--name">
                       {entry?.name ? entry.name : dots(columnFormat.nameDotsLen)}
-                      {entry && !entry.is_first_attempt && (
-                        <span className="daily-retry-badge"> ↻</span>
-                      )}
                     </span>
                   )}
-                  <span className="ranking__cell ranking__cell--num">
+                  <span className="ranking__cell ranking__cell--num ranking__cell--score">
                     {entry
                       ? String(entry.score).padStart(columnFormat.scoreLen, "0")
                       : dots(columnFormat.scoreLen)}
                   </span>
-                  <span className="ranking__cell ranking__cell--num">
+                  <span className="ranking__cell ranking__cell--num ranking__cell--level">
                     {entry && entry.time_elapsed != null
                       ? `${String(entry.time_elapsed).padStart(columnFormat.timeLen, "0")}s`
                       : `${dots(columnFormat.timeLen)}s`}

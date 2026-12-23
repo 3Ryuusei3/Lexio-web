@@ -2671,13 +2671,6 @@ html.mobile .offline-badge {
   }
 }
 
-.daily-retry-badge {
-  font-size: 0.8em;
-  opacity: 0.7;
-  margin-left: 0.25rem;
-  color: var(--clr-text-tertiary);
-}
-
 .daily-retry-note {
   text-shadow: 0px 1px 0 var(--clr-accent-secondary);
   font-size: 0.9em;
@@ -9250,6 +9243,19 @@ html:not(.mobile) .selectedLetter {
   &__none {
     font-size: 0.875rem;
     color: var(--clr-muted);
+  }
+  // Already played: the game that counts, and what playing again is
+  &__result {
+    text-align: center;
+    font-size: 0.875rem;
+    color: var(--clr-win);
+
+    small {
+      display: block;
+      margin-top: 0.125rem;
+      font-size: 0.6875rem;
+      color: var(--clr-muted);
+    }
   }
 }
 // Desktop: bigger, the panel has room

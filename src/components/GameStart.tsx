@@ -262,6 +262,8 @@ export default function GameStart() {
   const {
     dailyChallenge,
     loading: loadingChallenge,
+    failed: challengeFailed,
+    dailyResult,
     alreadyPlayed,
     playedCheck,
     loadDailyChallenge,
@@ -269,13 +271,14 @@ export default function GameStart() {
   } = useDailyChallenge();
 
   useEffect(() => {
-    if (isDailyChallengeSelected && !dailyChallenge && !loadingChallenge) {
+    if (isDailyChallengeSelected && !dailyChallenge && !loadingChallenge && !challengeFailed) {
       loadDailyChallenge();
     }
   }, [
     isDailyChallengeSelected,
     dailyChallenge,
     loadingChallenge,
+    challengeFailed,
     loadDailyChallenge,
   ]);
 
@@ -506,7 +509,7 @@ export default function GameStart() {
 
   const getButtonText = () => {
     if (isDailyChallengeSelected) {
-      return t("gameStart.startDaily");
+      return t(alreadyPlayed ? "gameStart.practiceDaily" : "gameStart.startDaily");
     }
     // FIESTA: no difficulty to say
     if (gameMode === "fiesta") return t("fiesta.home.create");
@@ -619,10 +622,6 @@ export default function GameStart() {
     ? "daily"
     : gameDifficulty;
 
-  const retryNote = alreadyPlayed && rankingDifficulty === "daily" && (
-    <p className="daily-retry-note">{t("dailyChallenge.retryNote")}</p>
-  );
-
   // Desktop, INFINITO's menu: the CLÁSICO tab (what it is, and the way to it)
   const [classicTabOn, setClassicTabOn] = useState(false);
   const classicTab = classicTabOn && !isMobileUa && gameMode === "arcade" && !joinMode;
@@ -645,7 +644,6 @@ export default function GameStart() {
 
   const rankingPanel = (
     <>
-      {retryNote}
       {/* Daily challenge still loading: same box (title, empty rows) */}
       <TopScores
         // (a new one for CLÁSICO's tab: its own tabs and cache)
@@ -701,11 +699,6 @@ export default function GameStart() {
   useEffect(() => {
     setFiestaStep(1);
   }, [gameMode, homeStep]);
-  // No daily challenge in English (its word is Spanish): back to the modes
-  useEffect(() => {
-    if (playLanguage === "en" && gameMode === "daily" && homeStep === "menu")
-      setHomeStep("modes");
-  }, [playLanguage, gameMode, homeStep]);
 
   const playClassic = () => {
     setClassicOpen(false);
@@ -1149,20 +1142,19 @@ export default function GameStart() {
                     {savedHere ? (
                       <SavedGamePanel saved={savedHere} />
                     ) : isDailyChallengeSelected ? (
-                      <DailyChallengeInfo challenge={dailyChallenge} />
+                      <DailyChallengeInfo challenge={dailyChallenge} result={dailyResult} />
                     ) : (
                       <DifficultySelector
                         gameDifficulty={gameDifficulty}
                         onDifficultyChange={handleDifficultyChange}
                       />
                     )}
-                    {/* The words' language (the same as in "MI USUARIO"; no
-                        daily challenge in English) */}
+                    {/* The words' language (the same as in "MI USUARIO") */}
                     {/* Who it's saved as (accounts with clans), beside it */}
                     {!savedHere && (
                       <PlayAsPicker
-                        aside={!isDailyChallengeSelected && soloLanguagePicker(false)}
-                        alone={!isDailyChallengeSelected && soloLanguagePicker(true)}
+                        aside={soloLanguagePicker(false)}
+                        alone={soloLanguagePicker(true)}
                       />
                     )}
                   </div>
@@ -1256,8 +1248,9 @@ export default function GameStart() {
                 </div>
                 {/* What the selected mode is, right above "empezar" */}
                 {/* Alone or creating a room: the same text */}
-                {/* (not with a game saved: its box says enough) */}
-                {!joinMode && !classicTab && !classicRanking && !savedHere && !(fiestaTwoSteps && fiestaStep === 2) && (
+                {/* (not with a game saved, nor with the day's challenge played:
+                    its box says enough) */}
+                {!joinMode && !classicTab && !classicRanking && !savedHere && !(isDailyChallengeSelected && dailyResult) && !(fiestaTwoSteps && fiestaStep === 2) && (
                   <p className={`mode-explain mode-explain--${gameMode}`}>
                     {/* The mode's name first, in its colour (SPRINT's room:
                         what the picked way of playing it means) */}

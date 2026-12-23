@@ -1,25 +1,24 @@
 import type { PostgrestError } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
-import { markScoreSaved } from "../realtime/scoresRealtime";
+import { isDailyBoard } from "../modes/daily/board";
+import { notifyOwnScore } from "../realtime/scoresRealtime";
 import { getDeviceId } from "../utils/deviceId";
 import { isNetworkError } from "../utils/online";
 import { queuePendingScore } from "./pendingScores";
-import {
+import type {
   DailyChallenge,
   DailyChallengeRankingEntry,
+  DailyResult,
+  DailySaved,
 } from "../types/DailyChallenge";
 
-export const getDailyChallenge = async (): Promise<{
-  data: DailyChallenge | null;
-  error: PostgrestError | string | null;
-}> => {
-  const { data, error } = await supabase.rpc("get_daily_challenge");
-
+export const getDailyChallenge = async (
+  language: string,
+): Promise<{ data: DailyChallenge | null; error: PostgrestError | string | null }> => {
+  const { data, error } = await supabase.rpc("get_daily_board", { p_language: language });
   if (error) return { data: null, error };
-  if (!data || data.length === 0)
-    return { data: null, error: "No challenge found" };
-
-  return { data: data[0], error: null };
+  if (!data || !isDailyBoard(data.board)) return { data: null, error: "No challenge found" };
+  return { data: data as DailyChallenge, error: null };
 };
 
 export interface DailyScoreParams {
@@ -31,11 +30,16 @@ export interface DailyScoreParams {
   perfects: number;
   /** When it was played (a queued score keeps its own) */
   created_at?: string;
+  /** Played on a board of daily_boards. Absent: queued by an older app, a
+   *  game of the old challenge (it goes where those go) */
+  board?: true;
 }
 
 /** Sends a daily challenge score (also the queued ones, see scoreUpload.ts) */
-export const sendDailyChallengeScore = async (params: DailyScoreParams) => {
-  const base = {
+export const sendDailyChallengeScore = async (
+  params: DailyScoreParams,
+): Promise<{ data: DailySaved | null; error: PostgrestError | null }> => {
+  const args = {
     p_name: params.name,
     p_score: params.score,
     p_challenge_number: params.challenge_number,
@@ -43,18 +47,21 @@ export const sendDailyChallengeScore = async (params: DailyScoreParams) => {
     p_language: params.language,
     p_created_at: params.created_at ?? new Date().toISOString(),
     p_perfects: params.perfects,
+    p_device_id: getDeviceId(),
   };
   try {
-    let { data, error } = await supabase.rpc("insert_daily_challenge_score", {
-      ...base,
-      p_device_id: getDeviceId(),
-    });
-    // Database without the accounts migration yet
-    if (error?.code === "PGRST202") {
-      ({ data, error } = await supabase.rpc("insert_daily_challenge_score", base));
+    const { data, error } = await supabase.rpc(
+      params.board ? "insert_daily_board_score" : "insert_daily_challenge_score",
+      args,
+    );
+    if (!error) {
+      notifyOwnScore({
+        difficulty: "daily",
+        language: params.language,
+        challenge_number: params.challenge_number,
+      });
     }
-    if (!error) markScoreSaved();
-    return { data, error };
+    return { data: params.board && !error ? (data as DailySaved) : null, error };
   } catch (error) {
     return { data: null, error: error as PostgrestError };
   }
@@ -63,7 +70,11 @@ export const sendDailyChallengeScore = async (params: DailyScoreParams) => {
 /** With no connection the score is kept on the device and sent later
  *  (pendingScores.ts) */
 export const saveDailyChallengeScore = async (params: DailyScoreParams) => {
-  const args = { ...params, created_at: params.created_at ?? new Date().toISOString() };
+  const args: DailyScoreParams = {
+    ...params,
+    board: true,
+    created_at: params.created_at ?? new Date().toISOString(),
+  };
   const done = await sendDailyChallengeScore(args);
   if (isNetworkError(done.error)) {
     queuePendingScore({ kind: "daily", args: args as unknown as Record<string, unknown> });
@@ -73,36 +84,25 @@ export const saveDailyChallengeScore = async (params: DailyScoreParams) => {
 };
 
 export const getDailyChallengeRanking = async (
-  challengeNumber: number
-): Promise<{ data: DailyChallengeRankingEntry[] | null; error: PostgrestError | null }> => {
-  const args = { p_challenge_number: challengeNumber };
-  // v2 also returns user_id (the check mark); older database: the old one
-  let { data, error } = await supabase.rpc(
-    "get_daily_challenge_ranking_v2",
-    args,
-  );
-  if (error?.code === "PGRST202") {
-    ({ data, error } = await supabase.rpc("get_daily_challenge_ranking", args));
-  }
+  challengeNumber: number,
+  language: string,
+): Promise<{ data: DailyChallengeRankingEntry[] | null; error: PostgrestError | null }> =>
+  supabase.rpc("get_daily_board_ranking", {
+    p_challenge_number: challengeNumber,
+    p_language: language,
+  });
 
-  return { data, error };
-};
-
-export const checkIfAlreadyPlayed = async (
-  playerName: string,
-  challengeNumber: number
-): Promise<boolean> => {
-  const today = new Date().toISOString().split("T")[0];
-
-  const { data, error } = await supabase
-    .from("rooms")
-    .select("id")
-    .eq("name", playerName)
-    .eq("difficulty", "daily")
-    .eq("challenge_number", challengeNumber)
-    .gte("created_at", `${today}T00:00:00`)
-    .lte("created_at", `${today}T23:59:59`)
-    .limit(1);
-
-  return !error && data && data.length > 0;
+/** The player's ranked game of a challenge (null: not played yet) */
+export const getDailyResult = async (
+  name: string,
+  challengeNumber: number,
+  language: string,
+): Promise<DailyResult | null> => {
+  const { data, error } = await supabase.rpc("get_daily_result", {
+    p_name: name,
+    p_challenge_number: challengeNumber,
+    p_language: language,
+    p_device_id: getDeviceId(),
+  });
+  return error ? null : (data as DailyResult | null);
 };

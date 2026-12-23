@@ -1,23 +1,36 @@
+import type { DailyBoard, DailyDifficulty } from "../modes/daily/board";
+
+/** Today's challenge (RPC get_daily_board), one per language */
 export interface DailyChallenge {
-  id: number;
   challenge_number: number;
-  word: string;
-  difficulty: "easy" | "medium" | "hard";
+  language: string;
+  difficulty: DailyDifficulty;
   time_seconds: number;
-  has_hidden_letter: boolean;
-  has_fake_letter: boolean;
-  has_dark_mode: boolean;
-  has_still_mode: boolean;
-  has_first_letter: boolean;
+  /** The whole board: the same for everyone (modes/daily/board) */
+  board: DailyBoard;
+}
+
+/** The player's game that counts for the ranking */
+export interface DailyResult {
+  score: number;
+  place: number;
+  players: number;
+}
+
+/** What saving a game answers: only a player's first one gets a place */
+export interface DailySaved {
+  first: boolean;
+  place: number | null;
+  players: number;
 }
 
 export interface DailyChallengeRankingEntry {
   name: string;
   score: number;
-  time_elapsed: number; // Tiempo transcurrido en completar el reto
+  /** Seconds until the last word found (it breaks the ties) */
+  time_elapsed: number;
   created_at: string;
-  is_first_attempt: boolean;
-  /** Played with an account (check mark); absent from the old RPC */
+  /** Played with an account (check mark) */
   user_id?: string | null;
   /** Played as a clan (one screen): its emblem */
   clan_id?: string | null;

@@ -179,19 +179,24 @@ export function fetchDifficultyRanking(
   }, maxAge);
 }
 
+const dailyKey = (challengeNumber: number, language: string) =>
+  `daily:${language}:${challengeNumber}`;
+
 export function cachedDailyRanking(
   challengeNumber: number,
+  language: string,
 ): DailyChallengeRankingEntry[] | undefined {
-  return read<DailyChallengeRankingEntry[]>(`daily:${challengeNumber}`);
+  return read<DailyChallengeRankingEntry[]>(dailyKey(challengeNumber, language));
 }
 
 export function fetchDailyRanking(
   challengeNumber: number,
+  language: string,
   maxAge = 0,
 ): Promise<DailyChallengeRankingEntry[]> {
-  const key = `daily:${challengeNumber}`;
+  const key = dailyKey(challengeNumber, language);
   return once(key, async () => {
-    const { data, error } = await getDailyChallengeRanking(challengeNumber);
+    const { data, error } = await getDailyChallengeRanking(challengeNumber, language);
     if (error) throw error;
     const clans = await loadClanBadges((data ?? []).map((e) => e.clan_id));
     const value = (data ?? []).map((e) =>
