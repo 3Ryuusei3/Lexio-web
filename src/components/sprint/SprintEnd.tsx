@@ -184,7 +184,7 @@ export default function SprintEnd() {
 
   const ranking = !versus && (
     <TopScores
-      hasTooltip
+      end
       mode="sprint"
       difficulty={difficulty}
       ownGame={

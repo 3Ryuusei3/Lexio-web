@@ -80,7 +80,6 @@ export default function RankingHome({
         )}
         <TopScores
           key={mode}
-          periodTabs
           mode={isDaily ? "infinite" : mode}
           difficulty={isDaily ? "daily" : difficulty}
           challengeNumber={isDaily ? challengeNumber : undefined}

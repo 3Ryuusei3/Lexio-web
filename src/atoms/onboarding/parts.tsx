@@ -72,25 +72,32 @@ export function useWordPoints() {
       .reduce((s, l) => s + ((POINTS_PER_LETTER as Record<string, number>)[l] ?? 1), 0);
 }
 
-/** Board words (the first `found` ones found), in columns */
+/** Board words (the first `found` ones found), column by column as on the
+ *  board (they come shortest first); those in `golden`
+ *  as the game's golden words */
 export function MiniWords({
   words,
   found,
   cols = 2,
   hideFrom,
+  golden = [],
 }: {
   words: string[];
   found: number;
   cols?: number;
   hideFrom?: number;
+  golden?: string[];
 }) {
   return (
-    <ul className="ob-wl" style={{ "--c": cols } as CSSProperties}>
+    <ul
+      className={`ob-wl ${cols > 1 ? "is-cols" : ""}`}
+      style={{ "--c": cols, "--r": Math.ceil(words.length / cols) } as CSSProperties}
+    >
       {words.map((w, i) => (
-        <li key={w} className={`word ${i < found ? "active" : ""}`}>
+        <li key={w} className={`word ${i < found ? "active" : ""} ${golden.includes(w) ? "word--golden" : ""}`}>
           <span className="wordLetters">
             {w.split("").map((l, j) => (
-              <span key={j} className="letter">
+              <span key={j} className="letter" style={{ "--li": j } as CSSProperties}>
                 <span>{hideFrom !== undefined && j >= hideFrom ? "?" : l.toUpperCase()}</span>
               </span>
             ))}

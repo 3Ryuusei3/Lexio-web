@@ -301,13 +301,13 @@ export default function GameLost() {
 
   const ranking = isDailyChallenge ? (
     <TopScores
-      hasTooltip
+      end
       difficulty="daily"
       challengeNumber={currentChallengeNumber!}
     />
   ) : (
     <TopScores
-      hasTooltip
+      end
       mode={rankingMode}
       difficulty={gameDifficulty}
       ownGame={
@@ -570,7 +570,7 @@ export default function GameLost() {
               </h4>
             )}
             <TopScores
-              hasTooltip
+              end
               difficulty={gameDifficulty}
               highlightCode={roomCode || undefined}
             />
@@ -625,7 +625,7 @@ function ArcadeRoomRanking({
       {tab === "room" ? (
         <RoomRankingPanel />
       ) : (
-        <TopScores hasTooltip mode="arcade" difficulty={difficulty} ownGame={ownGame} />
+        <TopScores end mode="arcade" difficulty={difficulty} ownGame={ownGame} />
       )}
     </>
   );

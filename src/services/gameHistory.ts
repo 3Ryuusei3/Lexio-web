@@ -352,6 +352,13 @@ export interface HistoryGameDetail extends HistoryGame {
   word?: string;
 }
 
+/** The languages the account has played in; none when it can't be told (no
+ *  network, or a database without the function: migration history_languages) */
+export async function getMyLanguages(): Promise<string[]> {
+  const { data, error } = await supabase.rpc("get_my_languages");
+  return error || !Array.isArray(data) ? [] : (data as string[]);
+}
+
 let previewMissing = false;
 
 export async function getMyGames(opts: {
