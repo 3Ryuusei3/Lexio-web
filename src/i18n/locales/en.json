@@ -241,7 +241,13 @@
     "noScores": "No scores recorded yet",
     "yourClan": "CLAN",
     "you": "YOU",
-    "updateDelay": "Rankings may take time to update",
+    "pointsToTop_one": "{{n}} POINT FROM THE TOP 10",
+    "pointsToTop_other": "{{n}} POINTS FROM THE TOP 10",
+    "levelsToTop_one": "{{count}} LEVEL FROM THE TOP 10",
+    "levelsToTop_other": "{{count}} LEVELS FROM THE TOP 10",
+    "floorsToTop_one": "{{count}} FLOOR FROM THE TOP 10",
+    "floorsToTop_other": "{{count}} FLOORS FROM THE TOP 10",
+    "notYet": "YOU'RE NOT HERE YET. PLAY A GAME!",
     "yourBest": "Your best score",
     "globalBest": "Global best score",
     "rank": "Rank",
@@ -2257,7 +2263,7 @@
       "daily": "A NEW ONE EVERY DAY",
       "babel": "10 FLOORS AND A BOSS",
       "fiesta": "PARTY MINIGAMES",
-      "sprint": "ALL IN 2 AND A HALF MINUTES"
+      "sprint": "LEVELS AGAINST THE CLOCK, IN 2:30"
     },
     "fiesta": "FIESTA",
     "sprint": "SPRINT"
@@ -2270,7 +2276,7 @@
       "babel": "CLIMB 10 FLOORS WITH CARDS AND BEAT THE BOSS",
       "daily": "ONE BOARD A DAY, THE SAME FOR EVERYONE",
       "fiesta": "CRAZY PARTY MINIGAMES WITH A TV",
-      "sprint": "5 WORDS AND UP A LEVEL. ALL IN 2 AND A HALF MINUTES"
+      "sprint": "5 WORDS AND ON TO THE NEXT LEVEL. YOU HAVE 2:30, RUN!"
     },
     "tags": {
       "solo": "SOLO",
@@ -2285,7 +2291,7 @@
       "babel": "CLIMB 10 FLOORS. AFTER EACH ONE YOU PICK A CARD THAT CHANGES THE GAME, AND THE BOSS WAITS AT THE TOP.",
       "daily": "ONE ROUND WITH THE BOARD OF THE DAY, EXACTLY THE SAME FOR EVERYONE. COMPARE YOUR SCORE WITH EVERYONE ELSE'S.",
       "fiesta": "GROUP MINIGAMES: THE TV SHOWS THE GAME AND EVERYONE PLAYS ON THEIR PHONE, AS A TEAM OR ON THEIR OWN.",
-      "sprint": "2 AND A HALF MINUTES IN ALL: FIND THE WORDS EACH LEVEL ASKS FOR AND JUMP TO THE NEXT."
+      "sprint": "FIND THE WORDS EACH LEVEL ASKS FOR AND JUMP TO THE NEXT. YOU ONLY HAVE 2 AND A HALF MINUTES: HOW FAR CAN YOU GO?"
     },
     "explainRoom": {
       "arcade": "YOU ALL SEARCH THE SAME BOARD AND SCORE FOR THE GROUP. MISS THE GOAL AND THE GAME IS OVER.",
@@ -2303,7 +2309,7 @@
       "babel": "10 FLOORS AND A BOSS",
       "daily": "TODAY'S BOARD",
       "fiesta": "PARTY MINIGAMES",
-      "sprint": "2 AND A HALF MINUTES"
+      "sprint": "RACE THE CLOCK"
     },
     "nav": {
       "label": "MAIN MENU",
@@ -3552,7 +3558,6 @@
         "badDesc": "FEWER HINT LETTERS",
         "hint": "HINT LETTER",
         "typeHere": "TYPE THE WORD",
-        "golden": "GOLDEN WORD",
         "goldenPoints": "+ PRIZE",
         "goldenGoal": "+2 S",
         "goldenBar": "2 HINTS"
@@ -3850,6 +3855,7 @@
     "filters": "FILTERS",
     "mode": "MODE",
     "who": "PLAYERS",
+    "language": "LANGUAGE",
     "seeGames": "SEE GAMES",
     "seeAll": "SEE ALL",
     "legendMine": "YOURS",
@@ -3858,7 +3864,11 @@
     "bonusFloor": "EXTRA FLOOR",
     "lifeSpent": "LIFE SPENT",
     "floorPoints": "+{{points}} POINTS",
-    "noBreakdown": "GAMES PLAYED BEFORE DECEMBER 2026 DON'T KEEP THEIR POINTS BREAKDOWN"
+    "noBreakdown": {
+      "playing": "THE POINTS BREAKDOWN WILL SHOW HERE ONCE YOU FINISH THE GAME",
+      "abandoned": "NO POINTS BREAKDOWN: THIS GAME WASN'T FINISHED",
+      "finished": "THIS GAME DIDN'T KEEP ITS POINTS BREAKDOWN"
+    }
   },
   "admin": {
     "sure": "Sure? Tap again",

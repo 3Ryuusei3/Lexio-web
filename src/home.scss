@@ -1008,49 +1008,47 @@ html:not(.mobile)
   display: none;
 }
 // The page never scrolls: its rows take what the screen leaves, up to a
-// comfortable height (41.5rem: all the rest, with ten rows without padding)
-.mobile .ranking-home .ranking .ranking__row:not(.ranking__row--head) {
-  padding-block: 0.125rem;
+// comfortable height (--rank-rest: all the rest, with ten rows without
+// padding; --rank-foot: the player's own row under them, when it's there)
+.mobile .ranking-home {
+  --rank-rest: 38.25rem;
+  --rank-foot: 0rem;
+
+  .ranking__grid.has-foot {
+    --rank-foot: 3rem;
+  }
+  .ranking .ranking__row:not(.ranking__row--head) {
+    padding-block: 0.125rem;
+  }
 }
 @supports (height: 100dvh) {
   .mobile .ranking-home .ranking .ranking__row:not(.ranking__row--head) {
-    padding-block: clamp(0.125rem, calc((100dvh - 41.5rem - var(--nav-safe)) / 20), 0.5rem);
+    padding-block: clamp(
+      0rem,
+      calc((100dvh - var(--rank-rest) - var(--rank-foot) - var(--nav-safe)) / 20),
+      0.5rem
+    );
   }
-}
-// (CLÁSICO's, in its menu: the mode's name and its tabs over it)
-@supports (height: 100dvh) {
+  // (CLÁSICO's, in its menu: the mode's name and its tabs over it)
   .mobile .ranking-home--in-mode {
-    --rank-rest: 45.75rem;
+    --rank-rest: 44.75rem;
   }
   @media (min-aspect-ratio: 1/2) {
     .mobile .ranking-home--in-mode {
-      --rank-rest: 40.75rem;
+      --rank-rest: 39.75rem;
     }
-  }
-  .mobile .ranking-home--in-mode .ranking .ranking__row:not(.ranking__row--head) {
-    padding-block: clamp(0rem, calc((100dvh - var(--rank-rest) - var(--nav-safe)) / 20), 0.5rem);
-  }
-}
-.ranking-home--in-mode .mobile-ranking {
-  padding-block: 0.625rem;
-
-  .top-scores__sub {
-    font-size: 0.6875rem;
-    letter-spacing: 0;
-    white-space: nowrap;
   }
 }
 .mobile .game__container--home .secondary-actions:empty {
   display: none;
 }
-// (a small iPhone in Safari, with its bars on)
-@media (max-height: 600px) {
-  .mobile .ranking-home .ranking .ranking__row:not(.ranking__row--head) {
-    padding-block: 0;
-  }
-}
 .ranking-home .top-scores--tabs {
   gap: 0.5rem;
+}
+// A mode's menu: its symbol casts the same shadow as its name
+.mode-top__symbol svg {
+  overflow: visible;
+  filter: drop-shadow(0 0.125rem 0 var(--clr-ink));
 }
 // (four modes: no room for their symbols beside the names)
 .mobile .ranking-home__symbol {

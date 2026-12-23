@@ -654,7 +654,6 @@ export default function GameStart() {
       <TopScores
         // (a new one for CLÁSICO's tab: its own tabs and cache)
         key={classicTab ? "classic-tab" : "mode"}
-        periodTabs
         mode={
           classicTab
             ? "infinite"
@@ -1157,7 +1156,6 @@ export default function GameStart() {
                         onChange={setClassicRankDifficulty}
                       />
                       <TopScores
-                        periodTabs
                         mode="infinite"
                         difficulty={classicRankDifficulty ?? gameDifficulty}
                       />

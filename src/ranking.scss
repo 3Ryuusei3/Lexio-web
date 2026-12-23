@@ -1,0 +1,280 @@
+// ===========================================================================
+// Rankings (atoms/TopScores and the players' in a room): the first three are
+// whole rows of metal, as the golden letters; the player's best game, a
+// cream glow
+// ===========================================================================
+
+// ── The metals ────────────────────────────────────────────────────────────
+// A light edge, a darker band under the middle and light again: polished
+// metal. Its darkest tone still reads well under the ink of the letters
+.ranking .ranking__row.ranking__row--p1,
+.player-row.player-row.player-row.player-row--p1 {
+  --metal-edge: #fff4b8;
+  background: #f5c02a
+    linear-gradient(178deg, #fff6c4 0%, #ffe27a 16%, #f8c52f 46%, #d99a10 56%, #eeb526 72%, #ffdf70 90%, #fff0ae 100%);
+}
+.ranking .ranking__row.ranking__row--p2,
+.player-row.player-row.player-row.player-row--p2 {
+  --metal-edge: #ffffff;
+  background: #cfd9ec
+    linear-gradient(178deg, #ffffff 0%, #edf2fc 16%, #cdd8eb 46%, #9fadca 56%, #bdc9e0 72%, #e6eefb 90%, #ffffff 100%);
+}
+.ranking .ranking__row.ranking__row--p3,
+.player-row.player-row.player-row.player-row--p3 {
+  --metal-edge: #ffe3cb;
+  background: #e39460
+    linear-gradient(178deg, #ffe4cc 0%, #f8bf97 16%, #e69660 46%, #c4703c 56%, #db8751 72%, #f6b88d 90%, #ffdcbd 100%);
+}
+.ranking .ranking__row.ranking__row--podium,
+.player-row.player-row.player-row:is(.player-row--p1, .player-row--p2, .player-row--p3) {
+  border-color: var(--clr-ink);
+  box-shadow: inset 0 0.0625rem 0 var(--metal-edge), 0 0.125rem 0 var(--clr-ink);
+}
+
+// ── The rows ──────────────────────────────────────────────────────────────
+.ranking .ranking__row {
+  position: relative;
+}
+.ranking .ranking__cell {
+  color: var(--clr-cream);
+}
+.ranking .ranking__cell--rank {
+  min-width: 1.3em;
+  color: var(--clr-muted);
+}
+.ranking .ranking__cell--level {
+  color: var(--clr-text-secondary);
+}
+.ranking .ranking__cell--score {
+  color: var(--clr-accent-primary);
+}
+.ranking .ranking__row--podium {
+  isolation: isolate;
+
+  > .ranking__cell,
+  .ranking__name-text {
+    color: var(--clr-ink);
+    text-shadow: 0 0.0625rem 0 rgba(255, 255, 255, 0.45);
+  }
+  > .ranking__cell--rank {
+    font-size: 1.2em;
+    line-height: 1;
+  }
+}
+.player-row.player-row.player-row:is(.player-row--p1, .player-row--p2, .player-row--p3) {
+  h5,
+  small,
+  .fiesta-strip__place,
+  .sprint-table__level {
+    color: var(--clr-ink) !important;
+    text-shadow: 0 0.0625rem 0 rgba(255, 255, 255, 0.45);
+  }
+}
+
+// (FIESTA on metal: the edge of who's ready stays green; the bars' track)
+.fiesta-strip .player-row.player-row.player-row.player-row.fiesta-strip__p.is-ready {
+  border-color: var(--clr-still);
+}
+.player-row:is(.player-row--p1, .player-row--p2, .player-row--p3) .fiesta-parejas__bar {
+  background: rgba(36, 0, 74, 0.35);
+}
+
+// The light that crosses the gold, only the gold, soft and once in a while
+// (on the three of them and brighter it was annoying, said the user): under
+// the letters, never over them (only transform)
+.ranking__shine {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: 0.375rem;
+  pointer-events: none;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 40%;
+    background: linear-gradient(105deg, transparent 10%, rgba(255, 255, 255, 0.35) 50%, transparent 90%);
+    transform: translateX(-110%);
+    animation: ranking-shine 12s ease-in-out infinite;
+  }
+}
+@keyframes ranking-shine {
+  0%,
+  80% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+// ── The player's best game ────────────────────────────────────────────────
+// Only that one, a cream glow around it (a player can have most of the ten:
+// marking them all was too much, and a cream edge took room, said the user)
+.ranking,
+.player-row--own {
+  --own-glow: 0 0 0.625rem 0.125rem rgba(255, 246, 220, 0.6);
+}
+// (softer on a phone, where the rows are closer to the eye and the edge)
+.mobile :is(.ranking, .player-row--own) {
+  --own-glow: 0 0 0.5rem 0.0625rem rgba(255, 246, 220, 0.5);
+}
+.ranking .ranking__row.ranking__row--mine {
+  z-index: 1;
+  box-shadow: var(--own-glow);
+
+  &.ranking__row--podium {
+    box-shadow: inset 0 0.0625rem 0 var(--metal-edge), 0 0.125rem 0 var(--clr-ink), var(--own-glow);
+  }
+}
+// (the lists that scroll inside their box: room for it)
+html:not(.mobile) :is(.arcade-lost__ranking, .sprint-end__ranking, .babel-summary__ranking) .top-scores--tabs .ranking {
+  width: calc(100% + 1.25rem);
+  margin-inline: -0.625rem;
+  padding: 0.1875rem 0.625rem 0.5rem;
+}
+
+// ── Under the ten: the player's place, or that they aren't there yet ──────
+.ranking__gap,
+.ranking__invite {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--clr-muted);
+}
+.ranking__gap {
+  padding-block: 0.1875rem 0.125rem;
+
+  &.is-dots {
+    line-height: 0.8;
+  }
+}
+.ranking__invite {
+  margin-top: 0.25rem;
+  padding: 0.375rem 0.5rem;
+  border: 0.125rem dashed var(--clr-border-secondary);
+  border-radius: 0.625rem;
+}
+// (a list that scrolls: always at hand)
+.ranking .ranking__row.ranking__row--foot {
+  position: sticky;
+  bottom: 0.125rem;
+  z-index: 3;
+}
+
+// Old phones without subgrid (iOS < 16): each row with its own columns, as
+// wide as the longest points
+@supports not (grid-template-columns: subgrid) {
+  .ranking .ranking__row {
+    grid-template-columns: 1.75em minmax(0, 1fr) 2.75em 4.75em;
+    gap: 0.375rem;
+  }
+}
+
+// ── The players of a room ─────────────────────────────────────────────────
+.player-row .players-ranking__name {
+  color: var(--clr-cream);
+}
+.player-row .players-ranking__points {
+  color: var(--clr-accent-primary);
+}
+.player-row.player-row.player-row.player-row--own {
+  position: relative;
+  z-index: 1;
+  box-shadow: var(--own-glow);
+
+  &:is(.player-row--p1, .player-row--p2, .player-row--p3) {
+    box-shadow: inset 0 0.0625rem 0 var(--metal-edge), 0 0.125rem 0 var(--clr-ink), var(--own-glow);
+  }
+}
+
+// ── Phones: RANKING ───────────────────────────────────────────────────────
+// The tabs already say it: no title. Weekly / total as wide as the box
+.mobile .mobile-ranking .top-scores__heading .top-scores__title {
+  display: none;
+}
+.mobile .mobile-ranking .top-scores__sub {
+  font-size: 0.6875rem;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.mobile .mobile-ranking .top-scores__period {
+  width: 10rem;
+}
+.mobile .ranking-home .top-scores__head:not(.is-daily) .top-scores__heading {
+  display: none;
+}
+.mobile .ranking-home .mobile-ranking .top-scores__period {
+  flex: 1 1 auto;
+  width: 100%;
+}
+// (straight on the page's panel: a box in a box took the room of the rows)
+.mobile .ranking-home .mobile-ranking {
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+
+// ── End screens on desktop: the ten and the player's own, without scroll ──
+html:not(.mobile) :is(.arcade-lost__ranking, .sprint-end__ranking, .babel-summary__ranking) {
+  .top-scores--tabs {
+    gap: 0.5rem;
+  }
+  .ranking__grid {
+    flex: 1 1 0;
+    min-height: 0;
+    grid-template-rows: auto;
+    grid-auto-rows: minmax(1.25rem, 2.75rem);
+    align-content: start;
+    row-gap: 0.125rem;
+    font-size: 1.0625rem;
+  }
+  .ranking__grid.has-foot {
+    grid-template-rows: auto repeat(10, minmax(1.125rem, 2.75rem)) auto minmax(1.1875rem, 2.75rem);
+    row-gap: 0.0625rem;
+    font-size: 1rem;
+  }
+  .ranking .ranking__row {
+    padding-block: 0;
+  }
+  .ranking .ranking__row > .ranking__cell {
+    line-height: 1;
+  }
+  .ranking .ranking__row--podium > .ranking__cell--rank {
+    font-size: 1.05em;
+  }
+  // (a window lower still: the rows slide behind it, not through it)
+  .ranking .ranking__row.ranking__row--foot {
+    box-shadow: 0 0 0 0.125rem var(--clr-dark), var(--own-glow);
+  }
+}
+// (INFINITO: the three boxes take the height the screen leaves, as BABEL's;
+// the breakdown of a short game left room for one row)
+html:not(.mobile) .arcade-screen--lost .babel-v4-panels--end {
+  flex: 1 1 auto;
+  grid-template-rows: minmax(20.75rem, auto);
+}
+// (BABEL's had more margin than its neighbours: that's the last rows' room)
+html:not(.mobile) .babel-screen--end .babel-v4-panels--end {
+  grid-template-rows: minmax(21rem, auto);
+
+  > .babel-summary__ranking {
+    padding: 0.875rem 1rem 0.625rem;
+  }
+}
+// (CLÁSICO and the daily: words and ranking, two equal boxes; as wide as
+// their content, the words touched the edges)
+html:not(.mobile) .game__container--lost > .game__summary {
+  width: min(100%, 56rem);
+
+  > * {
+    min-width: 0;
+  }
+}

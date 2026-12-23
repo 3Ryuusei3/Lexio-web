@@ -97,24 +97,14 @@ export default function PlayersRanking({
               effectiveKey === "last_round_score"
                 ? (player.last_round_score ?? 0)
                 : (player.score ?? 0);
-            const placeClass =
-              index === 0
-                ? "rank-gold"
-                : index === 1
-                  ? "rank-silver"
-                  : index === 2
-                    ? "rank-bronze"
-                    : "rank-other";
             const isMe = player.name === playerName;
             return (
               <div
-                className={`h-section gap-sm player-row ${isMe ? "player-row--me" : index < 3 ? `player-row--p${index + 1}` : ""}`}
+                className={`h-section gap-sm player-row ${index < 3 ? `player-row--p${index + 1}` : ""} ${isMe ? "player-row--own" : ""}`}
                 key={player.id}
               >
-                <h5 className={placeClass}>
-                  {String(index + 1).padStart(2, "0")}
-                </h5>
-                <h5 className={isMe ? "tip" : "highlight"}>
+                <h5 className="rank-other">{index + 1}</h5>
+                <h5 className="players-ranking__name">
                   <FitText>{player.name}</FitText>
                 </h5>
                 {presenceReady && (
@@ -123,7 +113,7 @@ export default function PlayersRanking({
                     title={online[`${player.role}:${player.id}`] ? "Conectado" : "Desconectado"}
                   />
                 )}
-                <h5 className={isMe ? "tip ml-auto" : "unguessed ml-auto"}>
+                <h5 className="players-ranking__points ml-auto">
                   {value}
                 </h5>
               </div>

@@ -12,6 +12,7 @@ import closeIcon from "../assets/close.svg";
 import {
   getMyGame,
   getMyGames,
+  getMyLanguages,
   type HistoryGame,
   type HistoryGameDetail,
   type HistoryRoomRound,
@@ -62,20 +63,30 @@ type Filter = (typeof FILTERS)[number];
 // Who played: everyone, solo, a group (filtered here, over what's loaded)
 const WHO = ["all", "solo", "room"] as const;
 type Who = (typeof WHO)[number];
+// The words' language ("all", "es", "en"), over what's loaded too
+type Lang = string;
 
 /** The filters: the mode (chips in its colour) and who played (solo /
- *  group); stacked: in the phones' window, one group under the other */
+ *  group), and the language when they've played in more than one; stacked: in
+ *  the phones' window, one group under the other */
 function HistoryFilters({
   filter,
   who,
+  lang,
+  langs,
   onFilter,
   onWho,
+  onLang,
   stacked = false,
 }: {
   filter: Filter;
   who: Who;
+  lang: Lang;
+  /** Those played in: with one there's nothing to filter */
+  langs: string[];
   onFilter: (f: Filter) => void;
   onWho: (w: Who) => void;
+  onLang: (l: Lang) => void;
   stacked?: boolean;
 }) {
   const { t } = useTranslation();
@@ -126,6 +137,27 @@ function HistoryFilters({
           ),
         )}
       </div>
+      {langs.length > 1 && (
+        <>
+          {stacked && (
+            <p className="history__filters-label">{t("history.language")}</p>
+          )}
+          <div
+            className="history__filters-group history__filters-lang"
+            role="tablist"
+          >
+            {["all", ...langs].map((l) =>
+              chip(
+                l,
+                lang === l,
+                l === "all" ? t("history.all") : l.toUpperCase(),
+                () => onLang(l),
+                "all",
+              ),
+            )}
+          </div>
+        </>
+      )}
     </div>
   );
 }
@@ -164,6 +196,8 @@ export default function HistoryScreen() {
   const isMobile = useMobileLayout();
   const [filter, setFilter] = useState<Filter>("all");
   const [who, setWho] = useState<Who>("all");
+  const [lang, setLang] = useState<Lang>("all");
+  const [langs, setLangs] = useState<string[]>([]);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [games, setGames] = useState<HistoryGame[] | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "error" | "off">(
@@ -207,9 +241,29 @@ export default function HistoryScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filter]);
 
-  // Solo / group: over the loaded games
-  const shown = (games ?? []).filter((g) =>
-    who === "all" ? true : who === "room" ? g.players > 1 : g.players <= 1,
+  // The languages played in: the server's, and those of the games seen (kept
+  // when the mode changes)
+  const addLangs = useCallback(
+    (more: string[]) =>
+      setLangs((prev) => {
+        const all = new Set([...prev, ...more.filter(Boolean)]);
+        // (ES first, as everywhere)
+        return all.size === prev.length ? prev : [...all].sort().reverse();
+      }),
+    [],
+  );
+  useEffect(() => {
+    getMyLanguages().then(addLangs, () => {});
+  }, [addLangs]);
+  useEffect(() => {
+    if (games) addLangs(games.map((g) => g.language));
+  }, [games, addLangs]);
+
+  // Solo / group and the language: over the loaded games
+  const shown = (games ?? []).filter(
+    (g) =>
+      (who === "all" || (who === "room") === g.players > 1) &&
+      (lang === "all" || g.language === lang),
   );
 
   // Desktop: the first game open on the right from the start
@@ -221,12 +275,12 @@ export default function HistoryScreen() {
     )
       setOpen(shown[0].id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [games, who, isMobile]);
+  }, [games, who, lang, isMobile]);
 
   const pages = Math.max(1, Math.ceil(shown.length / perPage));
   // (more rows fit now: the page stays within the games)
   const shownPage = Math.min(page, pages - 1);
-  // Filtered by players, a page may need more games: the next batch, on
+  // Filtered by players or language, a page may need more games: the next batch, on
   // its own, until it's full or there are no more
   useEffect(() => {
     if (status === "ready" && more && shown.length < (shownPage + 1) * perPage)
@@ -242,6 +296,10 @@ export default function HistoryScreen() {
   };
   const pickWho = (w: Who) => {
     setWho(w);
+    setPage(0);
+  };
+  const pickLang = (l: Lang) => {
+    setLang(l);
     setPage(0);
   };
 
@@ -290,14 +348,18 @@ export default function HistoryScreen() {
               <span className="history__filters-now">
                 {filter === "all" ? t("history.all") : t(`modes.${filter}`)}
                 {who !== "all" && ` · ${t(`home.tags.${who}`)}`}
+                {lang !== "all" && ` · ${lang.toUpperCase()}`}
               </span>
             </button>
           ) : (
             <HistoryFilters
               filter={filter}
               who={who}
+              lang={lang}
+              langs={langs}
               onFilter={pickFilter}
               onWho={pickWho}
+              onLang={pickLang}
             />
           ))}
         {filtersOpen &&
@@ -326,8 +388,11 @@ export default function HistoryScreen() {
                 <HistoryFilters
                   filter={filter}
                   who={who}
+                  lang={lang}
+                  langs={langs}
                   onFilter={pickFilter}
                   onWho={pickWho}
+                  onLang={pickLang}
                   stacked
                 />
                 <button
@@ -606,7 +671,15 @@ function HistoryHead({
         {MODE_SYMBOL[g.mode as keyof typeof MODE_SYMBOL]}
       </span>
       <span className="history-row__main">
-        <span className="history-row__name">{t(`modes.${g.mode}`)}</span>
+        <span className="history-row__title">
+          <span className="history-row__name">{t(`modes.${g.mode}`)}</span>
+          {/* The words' language (here: the tags' line is full on a phone) */}
+          {g.language && (
+            <span className="history-tag history-tag--language">
+              {g.language.toUpperCase()}
+            </span>
+          )}
+        </span>
         <HistoryTags game={g} extra={extra} />
       </span>
       <span className="history-row__side">
@@ -1153,7 +1226,10 @@ function GameDetailBody({ game }: { game: HistoryGameDetail }) {
                   className="history-detail__panel"
                 />
               ) : (
-                <p className="friends-empty">{t("history.noBreakdown")}</p>
+                // (saved when the game ends: one being played hasn't got it)
+                <p className="friends-empty">
+                  {t(`history.noBreakdown.${game.state}`)}
+                </p>
               )}
             </>
           )}

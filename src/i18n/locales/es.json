@@ -241,7 +241,13 @@
     "noScores": "Aún no hay puntuaciones registradas",
     "yourClan": "CLAN",
     "you": "TÚ",
-    "updateDelay": "El ranking puede tardar en actualizarse",
+    "pointsToTop_one": "A {{n}} PUNTO DEL TOP 10",
+    "pointsToTop_other": "A {{n}} PUNTOS DEL TOP 10",
+    "levelsToTop_one": "A {{count}} NIVEL DEL TOP 10",
+    "levelsToTop_other": "A {{count}} NIVELES DEL TOP 10",
+    "floorsToTop_one": "A {{count}} PISO DEL TOP 10",
+    "floorsToTop_other": "A {{count}} PISOS DEL TOP 10",
+    "notYet": "AÚN NO ESTÁS AQUÍ. ¡JUEGA UNA PARTIDA!",
     "yourBest": "Tu mejor puntuación",
     "globalBest": "Mejor puntuación global",
     "rank": "Rango",
@@ -2242,7 +2248,7 @@
       "daily": "UNO NUEVO CADA DÍA",
       "babel": "10 PISOS Y UN JEFE",
       "fiesta": "MINIJUEGOS EN GRUPO",
-      "sprint": "TODO EN 2 MINUTOS Y MEDIO"
+      "sprint": "NIVELES CONTRARRELOJ, EN 2:30"
     },
     "fiesta": "FIESTA",
     "sprint": "SPRINT"
@@ -2255,7 +2261,7 @@
       "babel": "SUBE 10 PISOS A GOLPE DE CARTAS Y VENCE AL JEFE",
       "daily": "UN TABLERO AL DÍA, EL MISMO PARA TODOS",
       "fiesta": "MINIJUEGOS LOCOS EN GRUPO, CON UNA TELE",
-      "sprint": "5 PALABRAS Y SALTAS DE NIVEL. TODO EN 2 MINUTOS Y MEDIO"
+      "sprint": "5 PALABRAS Y SIGUIENTE NIVEL. TIENES 2:30, ¡CORRE!"
     },
     "tags": {
       "solo": "SOLO",
@@ -2270,7 +2276,7 @@
       "babel": "SUBE 10 PISOS. AL SUPERAR CADA UNO ELIGES UNA CARTA QUE CAMBIA EL JUEGO, Y ARRIBA DEL TODO TE ESPERA EL JEFE.",
       "daily": "UNA RONDA CON EL TABLERO DEL DÍA, EXACTAMENTE EL MISMO PARA TODOS. COMPARA TU PUNTUACIÓN CON LA DEL RESTO.",
       "fiesta": "MINIJUEGOS EN GRUPO: LA TELE ENSEÑA EL JUEGO Y CADA UNO JUEGA DESDE SU MÓVIL, EN EQUIPO O POR SU CUENTA.",
-      "sprint": "2 MINUTOS Y MEDIO PARA TODO: ENCUENTRA LAS PALABRAS DE CADA NIVEL Y SALTA AL SIGUIENTE."
+      "sprint": "ENCUENTRA LAS PALABRAS QUE PIDE CADA NIVEL Y SALTA AL SIGUIENTE. SOLO TIENES 2 MINUTOS Y MEDIO: ¿HASTA CUÁL LLEGAS?"
     },
     "explainRoom": {
       "arcade": "TODOS BUSCÁIS EN EL MISMO TABLERO Y SUMÁIS PARA EL GRUPO. SI NO LLEGÁIS AL OBJETIVO, SE ACABA LA PARTIDA.",
@@ -2288,7 +2294,7 @@
       "babel": "10 PISOS Y UN JEFE",
       "daily": "EL TABLERO DE HOY",
       "fiesta": "MINIJUEGOS EN GRUPO",
-      "sprint": "2 MINUTOS Y MEDIO"
+      "sprint": "NIVELES CONTRARRELOJ"
     },
     "nav": {
       "label": "MENÚ PRINCIPAL",
@@ -3537,7 +3543,6 @@
         "badDesc": "MENOS LETRAS DE PISTA",
         "hint": "LETRA DE PISTA",
         "typeHere": "INTRODUCE LA PALABRA",
-        "golden": "PALABRA DORADA",
         "goldenPoints": "+ PREMIO",
         "goldenGoal": "+2 S",
         "goldenBar": "2 PISTAS"
@@ -3835,6 +3840,7 @@
     "filters": "FILTROS",
     "mode": "MODO",
     "who": "JUGADORES",
+    "language": "IDIOMA",
     "seeGames": "VER PARTIDAS",
     "seeAll": "VER TODAS",
     "legendMine": "TUYAS",
@@ -3843,7 +3849,11 @@
     "bonusFloor": "PISO EXTRA",
     "lifeSpent": "VIDA GASTADA",
     "floorPoints": "+{{points}} PUNTOS",
-    "noBreakdown": "LAS PARTIDAS DE ANTES DE DICIEMBRE DE 2026 NO GUARDAN EL DESGLOSE DE PUNTOS"
+    "noBreakdown": {
+      "playing": "EL DESGLOSE DE PUNTOS SALDRÁ AQUÍ CUANDO ACABES LA PARTIDA",
+      "abandoned": "SIN DESGLOSE DE PUNTOS: ESTA PARTIDA NO SE TERMINÓ",
+      "finished": "ESTA PARTIDA NO GUARDÓ EL DESGLOSE DE PUNTOS"
+    }
   },
   "admin": {
     "sure": "¿Seguro? Toca otra vez",

@@ -69,7 +69,7 @@
 .ob--d .selectedLetter{--t:var(--td,64px)}
 .ob .selectedLetter .letterPoints{font-size:calc(var(--t)*.2);right:calc(var(--t)*.09);bottom:calc(var(--t)*.06)}
 .ob .ob-tilt>*:nth-child(odd){rotate:-3deg}.ob .ob-tilt>*:nth-child(even){rotate:2.5deg}
-.ob-wl{display:grid;grid-template-columns:repeat(var(--c,3),auto);gap:4px 12px;justify-content:center}
+.ob-wl{display:grid;grid-template-columns:repeat(var(--c,3),auto);grid-template-rows:repeat(var(--r,1),auto);grid-auto-flow:column;gap:4px 12px;justify-content:center}
 .ob .ob-wl .word{padding:2px;border-radius:6px}
 .ob .ob-wl .letter{width:22px;height:22px;font-size:15px;border-radius:5px}
 .ob--d .ob-wl .letter{width:30px;height:30px;font-size:20px;border-radius:6px}
@@ -518,3 +518,29 @@ html.mobile .modal__content.mechanic-card .btn.btn--xs.mechanic-card__reveal{mar
 .ob-badge__logo{display:block;height:26px;width:auto}
 .ob--lexio .ob-cover__badge{height:64px;padding:0 18px}
 .ob-cover__badge .ob-badge__logo{height:40px}
+/* The board words' columns: room for five letters at least, so the short
+   words' one isn't tight beside the other */
+.ob .ob-wl.is-cols .word{min-width:120px}
+.ob--d .ob-wl.is-cols .word{min-width:160px}
+/* Short phones: the picture a little smaller, so the text fits under it */
+@media (max-height: 690px) {
+  .ob--m{gap:11px}
+  .ob--m .ob-stage{height:250px;padding:24px 10px 12px}
+  .ob--m .ob-stage>.ob-slide{zoom:.84}
+  .ob--m .ob-pod{zoom:.8}
+  .ob--m :is(.ob-tower,.ob-tw){zoom:.86}
+  .ob--m .ob-copy{gap:6px}
+  .ob--m .ob-copy h2{font-size:23px}
+  .ob--m .ob-copy p{font-size:15px}
+}
+/* The smallest phones (iPhone SE 1st gen.): smaller still */
+@media (max-height: 600px) {
+  .ob--m{gap:9px;padding-block:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-bottom))}
+  .ob--m .ob-stage{height:222px;padding:22px 8px 10px}
+  .ob--m .ob-stage>.ob-slide{zoom:.74}
+  .ob--m .ob-pod{zoom:.78}
+  .ob--m :is(.ob-tower,.ob-tw){zoom:.88}
+  .ob--m .ob-copy{gap:5px}
+  .ob--m .ob-copy h2{font-size:21px}
+  .ob--m .ob-copy p{font-size:14px;line-height:1.18}
+}

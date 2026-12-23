@@ -173,6 +173,8 @@ export function useSlides(mode: HowtoMode): ReactNode[] {
       return [
         <Col gap={16}>
           <Tiles word={board} size="sm" />
+          {/* (one of them golden, as in every level) */}
+          <MiniWords words={words.slice(0, 2)} found={2} golden={[words[1]]} />
           <Row gap={12}>
             <HudCard label={t("arcade.end.level")} value="4" yellow />
             <Clock secs={38} pct={58} />
@@ -209,7 +211,7 @@ export function useSlides(mode: HowtoMode): ReactNode[] {
         </Col>,
         // The golden word: its prize, its seconds and its golden hints
         <Col gap={18}>
-          <Pill color={Y}>{ill("golden")}</Pill>
+          <MiniWords words={[words[4]]} found={1} cols={1} golden={[words[4]]} />
           <Row gap={8}>
             <Pill color={P}>{ill("goldenPoints")}</Pill>
             <Pill>{ill("goldenGoal")}</Pill>
@@ -412,7 +414,7 @@ export function useSlides(mode: HowtoMode): ReactNode[] {
     }
 
     case "daily": {
-      const dw = es ? ["aire", "odia", "radio", "diario", "adios", "dora"] : ["laid", "dial", "lady", "daily", "idly", "aid"];
+      const dw = es ? ["aire", "odia", "dora", "radio", "adios", "diario"] : ["laid", "dial", "lady", "idly", "daily"];
       return [
         <Col gap={20}>
           <span className="howto-chip howto-chip--daily">{t("dailyChallenge.challengeNumber", { number: 123 })}</span>
@@ -442,10 +444,10 @@ export function useSlides(mode: HowtoMode): ReactNode[] {
 
     case "sprint":
       return [
-        // (the golden letter: C in Spanish, L in English)
+        // (the golden letter: C in Spanish, L in English; its words, golden)
         <Col gap={16}>
           <Tiles word={board} cls={es ? { 0: "gold-letter" } : { 1: "gold-letter" }} />
-          <MiniWords words={words} found={5} />
+          <MiniWords words={words} found={5} golden={words.filter((w) => w.includes(es ? "c" : "l"))} />
         </Col>,
         <Col gap={18}>
           <Row gap={12}>

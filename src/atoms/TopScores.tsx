@@ -1,7 +1,5 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-
-import Tooltip from "./Tooltip";
 
 import useGameStore from "../store/useGameStore";
 
@@ -16,6 +14,8 @@ import Difficulty from "../types/Difficulty";
 import { DailyChallengeRankingEntry } from "../types/DailyChallenge";
 
 import { getRoomRank, type RoomRank } from "../services/rooms";
+import { getDailyResult } from "../services/dailyChallenge";
+import { fetchOwnRank } from "../services/ownRank";
 import {
   cachedDailyRanking,
   cachedDifficultyRanking,
@@ -29,16 +29,32 @@ import { onScoreAdded } from "../realtime/scoresRealtime";
 
 import type { GameModeId } from "../modes/types";
 import SegmentedTabs from "./SegmentedTabs";
-import arrowLeft from "../assets/arrow-left.svg";
-import arrowRight from "../assets/arrow-right.svg";
 import { usePlayLanguage } from "../i18n/playLanguage";
 import type { Language } from "../i18n/config";
 
-const dots = (n: number) => ".".repeat(Math.max(0, n));
+const PLACES = 10;
+/** Which of a row is the player's: theirs, or one of their clans' */
+type Mine = "you" | "clan" | null;
+
+/** The player's game under the list, when it's not among its ten */
+interface OwnRow {
+  place: number;
+  name: string;
+  score: number;
+  level?: number;
+  /** The daily: when the last word was found */
+  seconds?: number | null;
+  user_id?: string | null;
+  clan_id?: string | null;
+  clan?: ClanBadge;
+  /** Group game: how many played */
+  players?: number;
+}
 const isDailyDifficulty = (d: Difficulty) => d === "daily";
 
 interface TopScoresProps {
-  hasTooltip?: boolean;
+  /** An end screen: no "play a game" under the list */
+  end?: boolean;
   difficulty?: Difficulty;
   challengeNumber?: number;
   /** Multiplayer game to highlight (its room code); also shows its position
@@ -56,9 +72,7 @@ interface TopScoresProps {
   loading?: boolean;
   /** Game mode whose ranking is shown */
   mode?: GameModeId;
-  /** Weekly / all time as two tabs under the title (instead of arrows) */
-  periodTabs?: boolean;
-  /** With periodTabs: the difficulties as the tabs instead, all time only
+  /** The difficulties as the tabs instead of weekly / total, all time only
    *  (desktop, INFINITO's CLÁSICO tab) */
   difficultyTabs?: (d: Difficulty) => void;
   /** The words' language of the ranking (default: the game's); the home's
@@ -67,7 +81,7 @@ interface TopScoresProps {
 }
 
 export default function TopScores({
-  hasTooltip = false,
+  end = false,
   difficulty = "hard",
   challengeNumber,
   highlightCode,
@@ -75,7 +89,6 @@ export default function TopScores({
   onOwnPlacement,
   loading = false,
   mode = "infinite",
-  periodTabs = false,
   difficultyTabs,
   language,
 }: TopScoresProps) {
@@ -111,7 +124,6 @@ export default function TopScores({
   >(null);
 
   const isDaily = difficulty === "daily";
-  const today = new Date().toLocaleDateString();
 
   // maxAge: a copy fetched this long ago or less is shown as is (no request)
   const fetchScores = async (maxAge = 0) => {
@@ -221,7 +233,7 @@ export default function TopScores({
     e:
       | { name?: string; clan?: unknown; verified?: boolean; user_id?: string | null }
       | undefined,
-  ): "you" | "clan" | null => {
+  ): Mine => {
     if (!markMine || !e?.name) return null;
     if (e.clan) {
       return isAccount && myClans?.some((c) => c.name === e.name) ? "clan" : null;
@@ -260,23 +272,111 @@ export default function TopScores({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [!!ownGame, isDaily]);
 
-  const toggleRanking = () => {
-    setShowAllTime((prev) => !prev);
-  };
-
   const currentScores = showAllTime ? allTimeScores : weeklyScores;
-  const shownCount = Math.min(
-    10,
-    (isDaily ? dailyScores : currentScores).filter((e) => !!e?.name).length,
-  );
-  // This game outside the visible top 10: its position goes under the list
-  // (the rank is computed against the all-time ranking)
-  const showOwnRank =
-    !isDaily &&
-    showAllTime &&
-    !!highlightCode &&
-    !currentScores.some((e) => e.code === highlightCode);
-  const isEmpty = shownCount === 0 && !(showOwnRank && roomRank);
+  const list: RowEntry[] = isDaily
+    ? dailyScores.map((e) => ({ ...e, seconds: e.time_elapsed }))
+    : currentScores;
+  const rows = list.slice(0, PLACES).filter((e) => !!e?.name);
+  const rowMine = (e: RowEntry): Mine =>
+    // (the game just played, or the room's: not every row with your name)
+    (!!highlightCode && e.code === highlightCode) || (!isDaily && isOwn(e as Partial<TopScore>))
+      ? e.clan
+        ? "clan"
+        : "you"
+      : mineKind(e);
+  // Only their best is marked (the first one: a player can have most of the
+  // ten); a clan's only when it's who they play as. Its emblem tells the rest
+  const best = rows.findIndex((e) => {
+    const mine = rowMine(e);
+    return mine === "you" || (mine === "clan" && (!markMine || e.name === playerName));
+  });
+  const inList = best >= 0;
+
+  // Not among the ten: the player's place goes under them
+  const who = useAuthStore((st) => st.profile?.id) ?? "guest";
+  const [own, setOwn] = useState<{ key: string; row: OwnRow | null } | null>(null);
+  const ownKey = [mode, difficulty, playLanguage, showAllTime, challengeNumber, playerName, who].join("|");
+  const ownName = ownGame?.name ?? playerName;
+  // (asked again when the lists come back changed)
+  const listStamp = rows.map((e) => `${e.name}${e.score}`).join("|");
+  useEffect(() => {
+    if (highlightCode || inList || !rows.length || !ownName) return;
+    let live = true;
+    const show = (row: OwnRow | null | undefined) => {
+      if (live && row !== undefined) setOwn({ key: ownKey, row });
+    };
+    const find = async (): Promise<OwnRow | null | undefined> => {
+      if (isDaily) {
+        // (the daily's list brings fifty: usually it's further down it)
+        const at = dailyScores.findIndex((e, i) => i >= PLACES && !!mineKind(e));
+        if (at >= 0) return { ...list[at], place: at + 1 };
+        if (!challengeNumber) return undefined;
+        const r = await getDailyResult(ownName, challengeNumber, playLanguage);
+        return r && { place: r.place, name: ownName, score: r.score };
+      }
+      const r = await fetchOwnRank({
+        mode,
+        difficulty,
+        language: playLanguage,
+        name: ownName,
+        weekly: !showAllTime,
+        who,
+        game: ownGame && { score: ownGame.score, level: ownGame.level },
+      });
+      if (!r) return r;
+      const badges = r.clan_id ? await loadClanBadges([r.clan_id]) : null;
+      return {
+        ...r,
+        clan: r.clan_id ? badges?.get(r.clan_id) : undefined,
+        players: r.players === "multi" ? 0 : undefined,
+      };
+    };
+    find().then(show, () => {});
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ownKey, inList, listStamp, highlightCode, ownGame?.score, ownGame?.level]);
+
+  const ownRow: OwnRow | null | undefined =
+    // (a room's place is known for the all-time ranking only)
+    highlightCode
+      ? showAllTime && roomRank
+        ? {
+            place: roomRank.rank,
+            name: roomRank.name || t("topScores.yourGame"),
+            score: roomRank.score,
+            level: roomRank.level,
+            clan: roomRank.clan,
+            clan_id: roomRank.clanId,
+            players: roomRank.players ?? 0,
+          }
+        : undefined
+      : own?.key === ownKey
+        ? own.row
+        : undefined;
+  const under = !inList && ownRow && ownRow.place > PLACES ? ownRow : null;
+  const invite = !end && !ownGame && !highlightCode && !inList && ownRow === null;
+  const isEmpty = rows.length === 0 && !under;
+
+  const format = (n: number) =>
+    new Intl.NumberFormat(i18n.language, {
+      useGrouping: "always",
+    } as unknown as Intl.NumberFormatOptions).format(n);
+  // What it lacks to be among the ten: points or, where the level goes
+  // first, levels (a tie there: nothing, CLÁSICO's points count backwards)
+  const missingText = (row: OwnRow) => {
+    const last = rows[PLACES - 1];
+    if (!last) return null;
+    const byLevel = !isDaily && (mode === "babel" || mode === "infinite");
+    const levels = byLevel ? (last.level ?? 0) - (row.level ?? 0) : 0;
+    if (levels > 0) {
+      return t(mode === "babel" ? "topScores.floorsToTop" : "topScores.levelsToTop", { count: levels });
+    }
+    const points = last.score - row.score;
+    if (mode === "infinite" && !isDaily) return null;
+    return points > 0 ? t("topScores.pointsToTop", { count: points, n: format(points) }) : null;
+  };
   // Each language has its rankings: which one, after the difficulty
   const langTag = ` · ${playLanguage.toUpperCase()}`;
   // Ranking of BABEL / the classic infinite: its name before the difficulty
@@ -287,194 +387,73 @@ export default function TopScores({
         ? `${t("arcade.classic")} · `
         : "";
 
-  const columnFormat = useMemo(() => {
-    if (isDaily) {
-      let maxScore = 1;
-      let maxTime = 1;
-      let nameLen = 14;
-      for (const e of dailyScores) {
-        maxScore = Math.max(maxScore, String(e.score ?? 0).length);
-        if (e.time_elapsed != null) {
-          maxTime = Math.max(maxTime, String(e.time_elapsed).length);
-        }
-        if (e.name) nameLen = Math.max(nameLen, e.name.length);
-      }
-      return {
-        scoreLen: Math.max(4, maxScore),
-        timeLen: Math.max(2, maxTime),
-        levelLen: 3,
-        nameDotsLen: Math.max(14, nameLen),
-      };
-    }
-    let maxScore = 1;
-    let maxLevel = 1;
-    let nameLen = 14;
-    for (const e of currentScores) {
-      maxScore = Math.max(maxScore, String(e?.score ?? 0).length);
-      if (e?.level) {
-        maxLevel = Math.max(maxLevel, String(e.level).length);
-      }
-      if (e?.name) nameLen = Math.max(nameLen, e.name.length);
-    }
-    return {
-      scoreLen: Math.max(4, maxScore),
-      levelLen: Math.max(2, maxLevel),
-      timeLen: 2,
-      nameDotsLen: Math.max(14, nameLen),
-    };
-  }, [isDaily, dailyScores, currentScores]);
-
-  // Podium colours: gold, silver (blue), bronze; the rest muted
-  const rankToneClass = (index: number) =>
-    index === 0
-      ? "rank-gold"
-      : index === 1
-        ? "rank-silver"
-        : index === 2
-          ? "rank-bronze"
-          : "rank-other";
+  const lastCell = (e: { level?: number; seconds?: number | null }) =>
+    isDaily
+      ? e.seconds != null
+        ? `${e.seconds}s`
+        : ""
+      : e.level
+        ? String(e.level)
+        : "";
+  const missing = under && missingText(under);
 
   return (
-    <div
-      className={`v-section ${hasTooltip ? "gap-xs" : "gap-md"} ${periodTabs ? "top-scores--tabs" : ""}`}
-    >
-      {periodTabs && (
-        <div className="top-scores__head">
-          <div className="top-scores__heading">
-            <h2 className="top-scores__title">{t("common.ranking")}</h2>
-            <p
-              className={`top-scores__sub ${mode === "babel" ? "is-babel" : mode === "infinite" ? "is-classic" : ""}`}
-            >
-              {isDaily
-                ? challengeNumber
-                  ? t("dailyChallenge.challengeNumber", { number: challengeNumber }) + langTag
-                  : t("dailyChallenge.ranking")
-                : // (difficulty tabs: the difficulty is in them; totals only)
-                  difficultyTabs
-                  ? `${modePrefix}${t("topScores.tabTotal")}${langTag}`
-                  : `${modePrefix}${t(`difficulties.${difficulty}`)}${langTag}`}
-            </p>
-          </div>
-          {!isDaily && difficultyTabs && (
-            <SegmentedTabs
-              tabs={(["kids", "easy", "medium", "hard"] as Difficulty[]).map((d) => ({
-                key: d,
-                label: t(`difficulties.${d}`),
-              }))}
-              active={difficulty}
-              onChange={difficultyTabs}
-              size="sm"
-              className="top-scores__period top-scores__period--difficulty"
-            />
-          )}
-          {!isDaily && !difficultyTabs && (
-            <SegmentedTabs
-              tabs={[
-                { key: "week", label: t("topScores.tabWeek") },
-                { key: "total", label: t("topScores.tabTotal") },
-              ]}
-              active={showAllTime ? "total" : "week"}
-              onChange={(k) => setShowAllTime(k === "total")}
-              size="sm"
-              className="top-scores__period"
-            />
-          )}
+    <div className="v-section gap-md top-scores--tabs">
+      <div className={`top-scores__head ${isDaily ? "is-daily" : ""}`}>
+        <div className="top-scores__heading">
+          <h2 className="top-scores__title">{t("common.ranking")}</h2>
+          <p
+            className={`top-scores__sub ${mode === "babel" ? "is-babel" : mode === "infinite" && !isDaily ? "is-classic" : ""}`}
+          >
+            {isDaily
+              ? challengeNumber
+                ? t("dailyChallenge.challengeNumber", { number: challengeNumber }) + langTag
+                : t("dailyChallenge.ranking")
+              : // (difficulty tabs: the difficulty is in them; totals only)
+                difficultyTabs
+                ? `${modePrefix}${t("topScores.tabTotal")}${langTag}`
+                : `${modePrefix}${t(`difficulties.${difficulty}`)}${langTag}`}
+          </p>
         </div>
-      )}
-      <div className={`h-section f-jc-sb f-ai-c ${periodTabs ? "top-scores__arrows--off" : ""}`}>
-        {/* The daily challenge has one ranking (no arrows): same-size gaps
-            instead, so the box looks and measures the same */}
-        {!isDaily && !periodTabs ? (
-          <img
-            src={arrowLeft}
-            alt="arrow-left"
-            width={46}
-            height={46}
-            onClick={toggleRanking}
+        {!isDaily && difficultyTabs && (
+          <SegmentedTabs
+            tabs={(["kids", "easy", "medium", "hard"] as Difficulty[]).map((d) => ({
+              key: d,
+              label: t(`difficulties.${d}`),
+            }))}
+            active={difficulty}
+            onChange={difficultyTabs}
+            size="sm"
+            className="top-scores__period top-scores__period--difficulty"
           />
-        ) : (
-          <span className="top-scores__arrow-gap" aria-hidden="true" />
         )}
-        {/* Title and difficulty centered between the arrows */}
-        <div className="v-section f-ai-c txt-center">
-          {hasTooltip ? (
-            <>
-              <h4 className="highlight top-scores__title">
-                {isDaily && challengeNumber
-                  ? t("dailyChallenge.challengeNumber", { number: challengeNumber }) + langTag
-                  : showAllTime
-                    ? t("topScores.allTime")
-                    : t("topScores.thisWeek")}
-              </h4>
-              {!isDaily && (
-                <p className="top-scores__sub">
-                  {modePrefix}
-                  {t(`difficulties.${difficulty}`)}
-                  {langTag}
-                </p>
-              )}
-            </>
-          ) : (
-            <>
-              <h2 className="top-scores__title">
-                {isDaily
-                  ? t("dailyChallenge.ranking")
-                  : showAllTime
-                    ? t("topScores.allTime")
-                    : t("topScores.thisWeek")}
-              </h2>
-              {isDaily ? (
-                <p className="txt-center top-scores__sub">
-                  {challengeNumber
-                    ? `${t("dailyChallenge.challengeNumber", { number: challengeNumber })} · `
-                    : ""}
-                  {today}
-                  {langTag}
-                </p>
-              ) : (
-                <p className="txt-center top-scores__sub">
-                  {modePrefix}
-                  {t(`difficulties.${difficulty}`)}
-                  {langTag}
-                </p>
-              )}
-            </>
-          )}
-        </div>
-        {!isDaily && !periodTabs ? (
-          <img
-            src={arrowRight}
-            alt="arrow-right"
-            width={46}
-            height={46}
-            onClick={toggleRanking}
+        {!isDaily && !difficultyTabs && (
+          <SegmentedTabs
+            tabs={[
+              { key: "week", label: t("topScores.tabWeek") },
+              { key: "total", label: t("topScores.tabTotal") },
+            ]}
+            active={showAllTime ? "total" : "week"}
+            onChange={(k) => setShowAllTime(k === "total")}
+            size="sm"
+            className="top-scores__period"
           />
-        ) : (
-          <span className="top-scores__arrow-gap" aria-hidden="true" />
         )}
       </div>
 
       <div className="ranking">
-        {hasTooltip && !isDaily && (
-          <Tooltip message={t("topScores.updateDelay")}>
-            <div className="info-icon">i</div>
-          </Tooltip>
-        )}
         {/* Nobody yet: a message instead of empty rows */}
         {isEmpty && (
           <p className="ranking__empty">
             {loading ? t("common.loading") : t("topScores.empty")}
           </p>
         )}
-        <div className={`ranking__grid ${isEmpty ? "is-empty" : ""}`}>
+        <div
+          className={`ranking__grid ${isEmpty ? "is-empty" : ""} ${!isEmpty && !inList ? "has-foot" : ""}`}
+        >
           <div className="ranking__row ranking__row--head">
             <span className="ranking__cell ranking__cell--rank"></span>
-            <span className="ranking__cell ranking__cell--name">
-              {t("topScores.player")}
-            </span>
-            <span className="ranking__cell ranking__cell--num ranking__cell--score">
-              {t("topScores.columnScore")}
-            </span>
+            <span className="ranking__cell ranking__cell--name">{t("topScores.player")}</span>
             <span className="ranking__cell ranking__cell--num ranking__cell--level">
               {isDaily
                 ? t("topScores.columnTime")
@@ -482,168 +461,120 @@ export default function TopScores({
                   ? t("babel.floor")
                   : t("topScores.columnLevel")}
             </span>
+            <span className="ranking__cell ranking__cell--num ranking__cell--score">
+              {t("topScores.columnScore")}
+            </span>
           </div>
-          {/* Only the places that are taken; the rest are invisible
-              placeholders (phones keep the space of 10 rows, see index.scss) */}
-          {Array.from({ length: 10 - shownCount }, (_, i) => (
+          {rows.map((entry, index) => (
+            <RankingRow
+              key={index}
+              place={index + 1}
+              entry={entry}
+              mine={!!rowMine(entry)}
+              marked={index === best}
+              last={lastCell(entry)}
+              score={format(entry.score)}
+            />
+          ))}
+          {/* The places not taken: invisible (phones keep the space of ten
+              rows, see index.scss) */}
+          {Array.from({ length: PLACES - rows.length }, (_, i) => (
             <div
               key={`placeholder-${i}`}
               className="ranking__row ranking__row--placeholder"
               aria-hidden="true"
-              style={{ order: 100 }}
             >
-              <span className="ranking__cell ranking__cell--rank">00</span>
+              <span className="ranking__cell ranking__cell--rank">0</span>
               <span className="ranking__cell ranking__cell--name">·</span>
               <span className="ranking__cell ranking__cell--num">0</span>
               <span className="ranking__cell ranking__cell--num">0</span>
             </div>
           ))}
-          {Array.from({ length: shownCount }, (_, index) => {
-            if (isDaily) {
-              const entry = dailyScores[index];
-              const mine = mineKind(entry);
-              const isMine = !!mine;
-              return (
-                <div
-                  key={index}
-                  className={`ranking__row ${isMine ? "ranking__row--mine" : ""} ${!entry?.name ? "ranking__row--empty" : index < 3 ? `ranking__row--p${index + 1}` : ""}`}
-                >
-                  <span className="ranking__cell ranking__cell--rank">
-                    <span className={rankToneClass(index)}>
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                  </span>
-                  {entry?.name && (isMine || entry.user_id || entry.clan) ? (
-                    <span className="ranking__cell ranking__cell--name ranking__cell--group">
-                      <span className="ranking__name-text">{entry.name}</span>
-                      {entry.clan ? (
-                        <RankingClan clanId={entry.clan_id} saved={entry.clan} />
-                      ) : entry.user_id ? (
-                        <UserMark
-                          userId={entry.user_id}
-                          name={entry.name}
-                          className="ranking__verified"
-                        />
-                      ) : (
-                        isMine && <UserLetter name={entry.name} className="ranking__verified user-mark" />
-                      )}
-                    </span>
-                  ) : (
-                    <span className="ranking__cell ranking__cell--name">
-                      {entry?.name ? entry.name : dots(columnFormat.nameDotsLen)}
-                    </span>
-                  )}
-                  <span className="ranking__cell ranking__cell--num ranking__cell--score">
-                    {entry
-                      ? String(entry.score).padStart(columnFormat.scoreLen, "0")
-                      : dots(columnFormat.scoreLen)}
-                  </span>
-                  <span className="ranking__cell ranking__cell--num ranking__cell--level">
-                    {entry && entry.time_elapsed != null
-                      ? `${String(entry.time_elapsed).padStart(columnFormat.timeLen, "0")}s`
-                      : `${dots(columnFormat.timeLen)}s`}
-                  </span>
-                </div>
-              );
-            }
-            const entry: Partial<TopScore> & {
-              name: string;
-              score: number;
-              level: number;
-            } = currentScores[index] || {
-              name: "",
-              score: 0,
-              level: 0,
-            };
-            // Only the game just played (or the room's), not every row with
-            // your name
-            const justPlayed =
-              (!!highlightCode && entry.code === highlightCode) || isOwn(entry);
-            const mine = justPlayed ? (entry.clan ? "clan" : "you") : mineKind(entry);
-            const isMine = !!mine;
-            return (
-              <div
-                key={index}
-                className={`ranking__row ${isMine ? "ranking__row--mine" : ""} ${!entry.name ? "ranking__row--empty" : index < 3 ? `ranking__row--p${index + 1}` : ""}`}
-              >
-                <span className="ranking__cell ranking__cell--rank">
-                  <span className={rankToneClass(index)}>
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                </span>
-                {entry.name && (isMine || entry.players !== undefined || entry.verified || entry.clan) ? (
-                  <span className="ranking__cell ranking__cell--name ranking__cell--group">
-                    <span className="ranking__name-text">{entry.name}</span>
-                    {entry.clan && (
-                      <RankingClan clanId={entry.clan_id} saved={entry.clan} />
-                    )}
-                    {!entry.clan && entry.players === undefined && entry.verified ? (
-                      <UserMark
-                        userId={entry.user_id}
-                        name={entry.name}
-                        className="ranking__verified"
-                      />
-                    ) : (
-                      !entry.clan &&
-                      isMine && <UserLetter name={entry.name} className="ranking__verified user-mark" />
-                    )}
-                    {entry.players !== undefined && <GroupSizeChip count={entry.players} />}
-                  </span>
-                ) : (
-                  <span className="ranking__cell ranking__cell--name">
-                    {entry.name ? entry.name : dots(columnFormat.nameDotsLen)}
-                  </span>
-                )}
-                <span className="ranking__cell ranking__cell--num ranking__cell--score">
-                  {entry.name
-                    ? periodTabs
-                      ? new Intl.NumberFormat(i18n.language, {
-                          useGrouping: "always",
-                        } as unknown as Intl.NumberFormatOptions).format(entry.score)
-                      : String(entry.score).padStart(columnFormat.scoreLen, "0")
-                    : dots(columnFormat.scoreLen)}
-                </span>
-                <span className="ranking__cell ranking__cell--num ranking__cell--level">
-                  {entry.name && entry.level > 0
-                    ? periodTabs
-                      ? entry.level
-                      : `${String(entry.level).padStart(columnFormat.levelLen, "0")}`
-                    : dots(2 + columnFormat.levelLen)}
-                </span>
-              </div>
-            );
-          })}
-          {showOwnRank && roomRank && (
+          {under && (
             <>
-              <div className="ranking__row ranking__row--gap">
-                <span className="ranking__cell ranking__cell--rank">···</span>
-              </div>
-              <div className="ranking__row ranking__row--mine">
-                <span className="ranking__cell ranking__cell--rank">
-                  {String(roomRank.rank).padStart(2, "0")}
-                </span>
-                <span className="ranking__cell ranking__cell--name ranking__cell--group">
-                  <span className="ranking__name-text">
-                    {roomRank.name || t("topScores.yourGame")}
-                  </span>
-                  {roomRank.clan ? (
-                    <RankingClan clanId={roomRank.clanId} saved={roomRank.clan} />
-                  ) : (
-                    <UserLetter name={roomRank.name} className="ranking__verified user-mark" />
-                  )}
-                  <GroupSizeChip count={roomRank.players ?? 0} />
-                </span>
-                <span className="ranking__cell ranking__cell--num">
-                  {String(roomRank.score).padStart(columnFormat.scoreLen, "0")}
-                </span>
-                <span className="ranking__cell ranking__cell--num">
-                  {String(roomRank.level).padStart(columnFormat.levelLen, "0")}
-                </span>
-              </div>
+              <p className={`ranking__gap ${missing ? "" : "is-dots"}`}>{missing ?? "···"}</p>
+              <RankingRow
+                place={under.place}
+                entry={under}
+                mine
+                marked
+                last={lastCell(under)}
+                score={format(under.score)}
+                foot
+              />
             </>
           )}
+          {invite && <p className="ranking__invite">{t("topScores.notYet")}</p>}
         </div>
       </div>
+    </div>
+  );
+}
+
+/** What a row needs, whatever the ranking it comes from */
+interface RowEntry {
+  name: string;
+  score: number;
+  code?: string;
+  level?: number;
+  /** The daily: when the last word was found */
+  seconds?: number | null;
+  user_id?: string | null;
+  verified?: boolean;
+  clan_id?: string | null;
+  clan?: ClanBadge;
+  players?: number;
+}
+
+/** A game in the ranking. The first three, rows of metal; the player's best
+ *  one, a cream glow */
+function RankingRow({
+  place,
+  entry,
+  mine,
+  marked,
+  last,
+  score,
+  foot = false,
+}: {
+  place: number;
+  entry: RowEntry;
+  /** Theirs (or their clan's) */
+  mine: boolean;
+  /** Their best one: it glows */
+  marked: boolean;
+  /** Level, floor or time */
+  last: string;
+  score: string;
+  /** Under the list: not among its ten */
+  foot?: boolean;
+}) {
+  const podium = place <= 3;
+  const classes = [
+    "ranking__row",
+    podium ? `ranking__row--podium ranking__row--p${place}` : "",
+    marked ? "ranking__row--mine" : "",
+    foot ? "ranking__row--foot" : "",
+  ];
+  const account = entry.verified || !!entry.user_id;
+  return (
+    <div className={classes.filter(Boolean).join(" ")} aria-current={marked ? "true" : undefined}>
+      {/* (the gold's shine, clipped on its own) */}
+      {place === 1 && <i className="ranking__shine" aria-hidden="true" />}
+      <span className="ranking__cell ranking__cell--rank">{place}</span>
+      <span className="ranking__cell ranking__cell--name ranking__cell--group">
+        <span className="ranking__name-text">{entry.name}</span>
+        {entry.clan ? (
+          <RankingClan clanId={entry.clan_id} saved={entry.clan} />
+        ) : account && entry.players === undefined ? (
+          <UserMark userId={entry.user_id ?? undefined} name={entry.name} className="ranking__verified" />
+        ) : (
+          mine && <UserLetter name={entry.name} className="ranking__verified user-mark" />
+        )}
+        {entry.players !== undefined && <GroupSizeChip count={entry.players} />}
+      </span>
+      <span className="ranking__cell ranking__cell--num ranking__cell--level">{last}</span>
+      <span className="ranking__cell ranking__cell--num ranking__cell--score">{score}</span>
     </div>
   );
 }
@@ -655,7 +586,6 @@ function RankingClan({
 }: {
   clanId?: string | null;
   saved: ClanBadge;
-
 }) {
   const badge = useClanBadge(clanId, saved) ?? saved;
   return (

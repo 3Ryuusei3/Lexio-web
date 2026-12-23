@@ -71,7 +71,7 @@ export function StandingsTable({ rows, live = false }: { rows: Placed[]; live?: 
       {rows.map(({ player, standing, place }) => (
         <li
           key={player.id}
-          className={`player-row ${place <= 3 ? `player-row--p${place}` : ""} ${player.id === me ? "is-me" : ""}`}
+          className={`player-row ${place <= 3 ? `player-row--p${place}` : ""} ${player.id === me ? "is-me player-row--own" : ""}`}
         >
           <h5>{t("sprint.place", { n: place })}</h5>
           <SprintTile player={player} />
