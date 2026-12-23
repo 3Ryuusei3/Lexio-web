@@ -876,6 +876,11 @@ html:not(.mobile) .sprint-end {
     padding: 0.25rem 0.625rem 0.25rem 0.5rem;
   }
 }
+// Phones: one row each (levels and ranking have their own tabs: there's room)
+.mobile .sprint-gave.score__container--box .sprint-table {
+  grid-template-columns: minmax(0, 1fr);
+  max-height: none;
+}
 .mobile .sprint-table {
   h5 {
     font-size: 1.0625rem;

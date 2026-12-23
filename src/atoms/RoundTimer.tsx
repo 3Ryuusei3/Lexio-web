@@ -158,9 +158,10 @@ function RingMark({ pct, state }: { pct: number; state: "pending" | "hit" | "mis
 }
 
 /**
- * The ring empties with a CSS animation (not a React render per frame). A
- * negative delay starts it already "elapsed" ms in (reloads, late joins,
- * multiplayer clock sync); it is frozen at mount and the parent remounts it
+ * The ring empties with a CSS animation (not a React render per frame). Its
+ * delay: until the clock starts (the letters are still dropping in), or
+ * negative, already that far in (reloads, late joins, multiplayer clock
+ * sync); it is frozen at mount and the parent remounts it
  * via `key` when the round's start or length changes.
  */
 function RingFill({
@@ -170,9 +171,7 @@ function RingFill({
   startedAt: number;
   durationMs: number;
 }) {
-  const [elapsed] = useState(() =>
-    Math.min(durationMs, Math.max(0, Date.now() - startedAt)),
-  );
+  const [delay] = useState(() => Math.max(-durationMs, startedAt - Date.now()));
   return (
     <circle
       className="round-timer__fill"
@@ -182,7 +181,7 @@ function RingFill({
       pathLength={100}
       style={{
         animationDuration: `${durationMs}ms`,
-        animationDelay: `-${elapsed}ms`,
+        animationDelay: `${delay}ms`,
       }}
     />
   );

@@ -23,7 +23,7 @@ paths:
 - Si se acaban, `get_daily_board` repite uno antiguo.
 
 ## Reglas de la partida
-- **Solo puntúa la primera partida** de cada jugador (cuenta, clan, o invitado en ese dispositivo con ese nombre); las demás son de práctica. Desempata el segundo de la última palabra.
+- **Solo puntúa la primera partida** de cada jugador (cuenta, clan, o invitado en ese dispositivo con ese nombre); las demás son de práctica. Desempata el segundo de la última palabra; en el ranking solo sale (ÚLT. PAL., con una nota debajo) en las filas empatadas a puntos: en todas parecía lo que habían tardado y no se entendía.
 - Salir a mitad no sirve para ver el tablero: la ventana de salir solo ofrece RENDIRSE, y si se cierra o recarga la página, cuenta con lo que llevaba (`live.ts`, `lexio-daily-live`: va a la cola de puntuaciones al acabar su reloj o al empezar otra).
 - Final: ¡TABLERO COMPLETO! o RETO TERMINADO (nunca «perdido»), con el puesto o que era de práctica.
 

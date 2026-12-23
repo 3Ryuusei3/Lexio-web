@@ -86,7 +86,7 @@
       "daily": "DAILY"
     },
     "hints": {
-      "kids": "BEST-KNOWN WORDS",
+      "kids": "WELL-KNOWN",
       "easy": "COMMON WORDS",
       "medium": "LESS FREQUENT",
       "hard": "EVERY WORD",
@@ -255,7 +255,8 @@
     "date": "Date",
     "columnScore": "Pts",
     "columnLevel": "Lvl",
-    "columnTime": "Time",
+    "columnTime": "Last word",
+    "tieNote": "TIED ON POINTS: WHOEVER FOUND THEIR LAST WORD SOONER GOES FIRST",
     "yourGame": "YOUR GAME",
     "inAllTime": "YOU MADE THE ALL-TIME TOP! PLACE {{rank}}",
     "inWeekly": "YOU MADE THIS WEEK'S TOP! PLACE {{rank}}",

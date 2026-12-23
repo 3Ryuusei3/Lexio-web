@@ -387,9 +387,13 @@ export default function TopScores({
         ? `${t("arcade.classic")} · `
         : "";
 
-  const lastCell = (e: { level?: number; seconds?: number | null }) =>
+  // The daily: when the last word was found only breaks the ties, so it's
+  // only shown to those tied (on every row it looked like how long they took)
+  const tied = (e: { score: number }) => isDaily && rows.filter((r) => r.score === e.score).length > 1;
+  const ties = rows.some(tied);
+  const lastCell = (e: { score: number; level?: number; seconds?: number | null }) =>
     isDaily
-      ? e.seconds != null
+      ? e.seconds != null && tied(e)
         ? `${e.seconds}s`
         : ""
       : e.level
@@ -456,7 +460,7 @@ export default function TopScores({
             <span className="ranking__cell ranking__cell--name">{t("topScores.player")}</span>
             <span className="ranking__cell ranking__cell--num ranking__cell--level">
               {isDaily
-                ? t("topScores.columnTime")
+                ? ties && t("topScores.columnTime")
                 : mode === "babel"
                   ? t("babel.floor")
                   : t("topScores.columnLevel")}
@@ -504,6 +508,7 @@ export default function TopScores({
               />
             </>
           )}
+          {ties && <p className="ranking__gap">{t("topScores.tieNote")}</p>}
           {invite && <p className="ranking__invite">{t("topScores.notYet")}</p>}
         </div>
       </div>
