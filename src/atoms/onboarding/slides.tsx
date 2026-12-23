@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { HowtoMode } from "../../utils/howtoSeen";
-import { MODE_SYMBOL } from "../ModePicker";
+import { MODE_SYMBOL } from "../modeSymbols";
 import {
   Arrow,
   Chip,

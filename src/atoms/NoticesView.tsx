@@ -11,7 +11,7 @@ import { Icon } from "./AccessModal";
 import { UserIconOr } from "./UserIcon";
 import BabelPanel from "./BabelPanel";
 import ClanEmblem from "./ClanEmblem";
-import { MODE_SYMBOL } from "./ModePicker";
+import { MODE_SYMBOL } from "./modeSymbols";
 import SegmentedTabs from "./SegmentedTabs";
 import { showToast } from "./Toast";
 

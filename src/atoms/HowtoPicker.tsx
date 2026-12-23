@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 
 import closeIcon from "../assets/close.svg";
 import { highlightHowto, type HowtoMode } from "../utils/howtoSeen";
-import { MODE_SYMBOL } from "./ModePicker";
+import { MODE_SYMBOL } from "./modeSymbols";
 
 const LEXIO_ICON = (
   <svg viewBox="0 0 24 24" aria-hidden="true">

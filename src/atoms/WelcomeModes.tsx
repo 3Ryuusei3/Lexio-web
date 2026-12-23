@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { GameModeId } from "../modes/types";
-import { MODE_SYMBOL } from "./ModePicker";
+import { MODE_SYMBOL } from "./modeSymbols";
 import { MODE_TAGS, TAG_ICON } from "./modeTags";
 
 /** How long each mode stays before the next one comes in */

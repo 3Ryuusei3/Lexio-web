@@ -120,14 +120,18 @@
 .ob-era>span{display:grid;place-items:center;width:58px;height:58px;font-size:26px;color:var(--clr-ink);background:var(--clr-cream);border:3px solid var(--clr-ink);border-radius:14px;box-shadow:0 4px 0 var(--clr-ink)}
 .ob-era>span.is-th{width:70px;height:74px;background:var(--clr-accent-primary);rotate:3deg}
 .ob--d .ob-era>span{width:84px;height:84px;font-size:38px}.ob--d .ob-era>span.is-th{width:100px;height:106px}
-.ob-modes{display:flex;flex-direction:column;gap:8px;width:100%;max-width:330px}
-.ob-mode{display:flex;align-items:center;gap:10px;padding:7px 10px 7px 7px;background:var(--clr-dark);border:3px solid var(--clr-ink);border-radius:14px;box-shadow:0 3px 0 var(--clr-ink)}
+/* Two by two; an odd one out, in the middle below, as wide as the others */
+.ob-modes{--gap:8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap);width:100%;max-width:370px}
+.ob-mode:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - var(--gap)/2)}
+.ob-mode{box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:7px 6px 7px 7px;background:var(--clr-dark);border:3px solid var(--clr-ink);border-radius:14px;box-shadow:0 3px 0 var(--clr-ink)}
 .ob-mode>i{flex:none;display:grid;place-items:center;width:38px;height:38px;color:var(--clr-ink);background:var(--mc);border:2.5px solid var(--clr-ink);border-radius:10px;rotate:-4deg}
 .ob-mode>i svg{width:22px;height:22px}
 .ob-mode>span{display:flex;flex-direction:column;gap:2px;min-width:0}
-.ob-mode b{font-weight:400;font-size:18px;line-height:1;color:var(--clr-cream)}
+.ob-mode b{font-weight:400;font-size:16px;line-height:1;white-space:nowrap;color:var(--clr-cream)}
 .ob-mode small{font-size:11px;line-height:1.15;color:var(--clr-muted)}
-.ob--d .ob-modes{max-width:520px;gap:12px}.ob--d .ob-mode>i{width:52px;height:52px}.ob--d .ob-mode>i svg{width:30px;height:30px}.ob--d .ob-mode b{font-size:24px}.ob--d .ob-mode small{font-size:14px}
+.ob:not(.ob--d) .ob-mode{gap:7px;padding:6px 4px 6px 6px}.ob:not(.ob--d) .ob-mode>i{width:32px;height:32px}.ob:not(.ob--d) .ob-mode>i svg{width:19px;height:19px}
+.ob:not(.ob--d) .ob-mode b{font-size:clamp(11px,3.75vw,16px);white-space:normal}.ob:not(.ob--d) .ob-mode small{font-size:clamp(9px,2.7vw,11px)}
+.ob--d .ob-modes{--gap:14px;max-width:600px}.ob--d .ob-mode{gap:14px;padding:12px}.ob--d .ob-mode>i{width:52px;height:52px}.ob--d .ob-mode>i svg{width:30px;height:30px}.ob--d .ob-mode b{font-size:24px}.ob--d .ob-mode small{font-size:14px}
 .ob-bcard{width:136px;display:flex;flex-direction:column;gap:6px;padding:10px;color:var(--clr-ink);background:var(--bk);border:3px solid var(--clr-ink);border-radius:14px;box-shadow:0 5px 0 var(--clr-ink)}
 .ob-bcard>i{display:grid;place-items:center;height:52px;background:var(--bt);border:2.5px solid var(--clr-ink);border-radius:10px}
 .ob-bcard>i svg{width:30px;height:30px}

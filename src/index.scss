@@ -238,8 +238,10 @@ a {
 .babel-plan__option,
 .home-welcome__account,
 .home-mode__open,
-.home-mode__action,
+.home-mode__resume,
 .home-row,
+.mode-top__back,
+.mode-top__how,
 .fiesta-art__opt,
 .fiesta-art__phone,
 .mode-welcome__tile,
@@ -254,6 +256,12 @@ a {
 .letter--wrapped {
   // (important: a later `background:` shorthand would put it back)
   background-clip: padding-box !important;
+}
+
+// A label drawn as a button (a span) inherited the panel's text shadow: ink
+// under ink letters, unreadable
+.btn--deco {
+  text-shadow: none;
 }
 
 button,
@@ -2891,12 +2899,27 @@ html.mobile .offline-badge {
     width: auto;
     margin: 0;
     padding: 0.75rem 0.75rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
-    // Fades the content that scrolls under it
-    background: linear-gradient(
-      to bottom,
-      transparent,
-      var(--clr-bg-primary) 0.75rem
-    );
+
+    // No background of its own: the page's dots show behind the button. Only
+    // with page left to scroll under it (html.under-bar, useContentUnderBar),
+    // a fade in the page's colour
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: linear-gradient(to bottom, transparent, var(--page-bg) 0.75rem);
+      opacity: 0;
+      transition: opacity 0.2s;
+      // (old phones: the pages' colours are mixes they don't know)
+      @supports not (color: color-mix(in srgb, red, blue)) {
+        background: linear-gradient(to bottom, transparent, var(--clr-bg-primary) 0.75rem);
+      }
+    }
+    @at-root html.under-bar.mobile .screen-actions::before {
+      opacity: 1;
+    }
 
     .btn {
       flex: 1 1 0;
@@ -9779,7 +9802,7 @@ html:not(.mobile) .home__container > .mode-head {
   }
 }
 // A mode picked: the page's background and its dots take its colour
-// (Infinito, the classic game: the usual purple, golden dots)
+// (INFINITO: amber, golden dots; asked for by the user, the purple hardly changed)
 // (Safari 17 / iOS 17 hangs for good when the root's background-color
 // transitions to or from a color-mix(): the fade only where that's fixed.
 // content-visibility arrived with Safari 18, so it leaves 17 out)
@@ -9790,18 +9813,10 @@ html:not(.mobile) .home__container > .mode-head {
 }
 html:has(.mode-head__badge--arcade),
 html:has(.room-mode--arcade) {
-  --bg-dots: color-mix(
-    in srgb,
-    var(--clr-accent-primary) 42%,
-    var(--clr-bg-primary)
-  );
-  background-color: #4f0e6c;
-  background-color: color-mix(
-    in srgb,
-    var(--clr-accent-primary) 7%,
-    var(--clr-bg-primary)
-  );
-  --page-bg: color-mix( in srgb, var(--clr-accent-primary) 7%, var(--clr-bg-primary) );
+  --bg-dots: color-mix(in srgb, var(--clr-accent-primary) 62%, #440f38);
+  background-color: #693533;
+  background-color: color-mix(in srgb, var(--clr-accent-primary) 20%, #440f38);
+  --page-bg: color-mix(in srgb, var(--clr-accent-primary) 20%, #440f38);
 }
 html:has(.mode-head__badge--babel),
 html:has(.room-mode--babel) {
@@ -9819,10 +9834,10 @@ html:has(.room-mode--daily) {
 }
 html:has(.mode-head__badge--sprint),
 html:has(.room-mode--sprint) {
-  --bg-dots: color-mix(in srgb, var(--clr-sprint) 45%, var(--clr-bg-primary));
-  background-color: #105a82;
-  background-color: color-mix(in srgb, var(--clr-sprint) 30%, #0a1354);
-  --page-bg: color-mix(in srgb, var(--clr-sprint) 30%, #0a1354);
+  --bg-dots: color-mix(in srgb, var(--clr-sprint) 36%, #0a1354);
+  background-color: #0e4273;
+  background-color: color-mix(in srgb, var(--clr-sprint) 20%, #0a1354);
+  --page-bg: color-mix(in srgb, var(--clr-sprint) 20%, #0a1354);
 }
 // Mi cuenta: blue
 html:has(.mode-head__badge--user) {
@@ -9846,35 +9861,8 @@ html:not(.mobile) .game__container--home > .h-section {
     min-height: 100%;
   }
 }
-// A mode's menu: what it is, right above "empezar"
-// A mode's menu: what it is, as a line of text right over the buttons
-// ("BABEL: …", the name in the mode's colour)
-.mode-explain {
-  --mode: var(--clr-accent-primary);
-  margin: 0;
-  padding: 0 0.5rem;
-  font-size: 0.9375rem;
-  line-height: 1.35;
-  color: var(--clr-text-secondary);
-  text-align: center;
-
-  &--babel {
-    --mode: var(--clr-babel);
-  }
-  &--daily {
-    --mode: var(--clr-still);
-  }
-  &__mode {
-    font-weight: 400;
-    color: var(--mode);
-  }
-}
-.mobile .mode-explain {
-  font-size: 0.8125rem;
-  padding: 0 0.25rem;
-}
-// Desktop, a mode's menu: header and options on top; "cómo jugar / unirse"
-// pushed down, right over "empezar", which closes the box at the bottom
+// Desktop, a mode's menu: header and options on top; "empezar" closes the
+// box at the bottom
 html:not(.mobile)
   .game__container--home
   > .h-section:not(:has(.home__container--modes)) {
@@ -9883,18 +9871,6 @@ html:not(.mobile)
   > .home__container {
     justify-content: flex-start;
 
-    // The mode's line goes down with the buttons
-    > .mode-explain {
-      order: 1;
-      margin-top: auto;
-    }
-    > .secondary-actions {
-      order: 1;
-      margin-top: auto;
-    }
-    > .mode-explain + .secondary-actions {
-      margin-top: 0;
-    }
     > .start-actions {
       order: 2;
     }
@@ -11589,7 +11565,6 @@ html:not(.mobile) .daily-info-panel .babel-next-panel__cell.is-difficulty {
 }
 .mode-head__badge--sprint,
 .room-mode--sprint,
-.mode-explain--sprint,
 .howto-mode--sprint,
 .mode-tone--sprint {
   --mode: var(--clr-sprint);
@@ -11838,7 +11813,6 @@ html:not(.mobile)
 // ===========================================================================
 .mode-head__badge--infinite,
 .room-mode--infinite,
-.mode-explain--infinite,
 .howto-mode--infinite,
 .mode-tone--infinite {
   --mode: var(--clr-classic);

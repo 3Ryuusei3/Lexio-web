@@ -5,7 +5,8 @@ import type { GameModeId } from "../modes/types";
 import useNoticesStore from "../store/useNoticesStore";
 import { useOnline } from "../utils/online";
 import FitText from "./FitText";
-import { MODE_SYMBOL, ModeRow } from "./ModePicker";
+import { ModeRow } from "./ModePicker";
+import { MODE_SYMBOL } from "./modeSymbols";
 
 /**
  * Phones, SALAS: everything to play in a group. An open invite first, then

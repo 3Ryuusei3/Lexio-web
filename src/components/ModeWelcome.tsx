@@ -8,7 +8,7 @@ import type { ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
-import { MODE_SYMBOL } from "../atoms/ModePicker";
+import { MODE_SYMBOL } from "../atoms/modeSymbols";
 import DifficultyTag from "../atoms/DifficultyTag";
 import useMobileLayout from "../hooks/useMobileLayout";
 import useGameStore from "../store/useGameStore";

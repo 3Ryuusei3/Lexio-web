@@ -34,7 +34,7 @@ import {
   type FloorResult,
   type ScoreBreakdown,
 } from "../modes/babel/economy";
-import { MODE_SYMBOL } from "./ModePicker";
+import { MODE_SYMBOL } from "./modeSymbols";
 import SegmentedTabs from "./SegmentedTabs";
 import { TAG_ICON } from "./modeTags";
 import ClanEmblem from "./ClanEmblem";
