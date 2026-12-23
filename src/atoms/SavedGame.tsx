@@ -14,7 +14,7 @@ import {
   type TakeResult,
 } from "../utils/savedGame";
 import { savedPoints, savedWhere } from "../utils/savedGameInfo";
-import { MODE_SYMBOL } from "./ModePicker";
+import { MODE_SYMBOL } from "./modeSymbols";
 import useAuthStore from "../store/useAuthStore";
 
 /** When it was put aside ("HACE 2 H") */

@@ -26,7 +26,7 @@ import { useTranslation } from "react-i18next";
 import useMobileLayout from "../hooks/useMobileLayout";
 import { markHowtoLater, markHowtoSeen, type HowtoMode } from "../utils/howtoSeen";
 import { preloadSfx, sfx } from "../utils/sfx";
-import { MODE_SYMBOL } from "./ModePicker";
+import { MODE_SYMBOL } from "./modeSymbols";
 import { useSlides } from "./onboarding/slides";
 import logo from "../assets/lexio-logo.svg";
 

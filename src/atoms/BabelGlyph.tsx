@@ -96,11 +96,14 @@ const SHAPES: Record<string, Shape> = {
       <path {...st(3)} d="M18.5 2.5v7M15 6h7" />
     </>
   ),
-  // Contrarreloj: a stopwatch losing time
+  // Contrarreloj: an alarm clock, its bells and feet (never a stopwatch, a
+  // knob on top: that's SPRINT's symbol, modeSymbols.tsx)
   againstClock: (
     <>
-      <circle {...st(2.8)} cx="10.5" cy="13.5" r="7.5" />
-      <path {...st(2.8)} d="M10.5 13.5V9.5M8.5 3h4M17 4.5h5" />
+      <circle {...st(2.8)} cx="12" cy="13.4" r="6.9" />
+      <path {...st(2.6)} d="M12 10v3.6l2.4 1.4" />
+      <path {...st(3.4)} d="M2.9 7.6 7 3.5M21.1 7.6 17 3.5" />
+      <path {...st(2.8)} d="M6.6 19.4 4.8 21.6M17.4 19.4l1.8 2.2" />
     </>
   ),
   // Lengua larga: a tongue out
@@ -412,10 +415,12 @@ const SHAPES: Record<string, Shape> = {
     </>
   ),
   // event rewards
+  // (+S: a wall clock and a plus)
   time: (
     <>
-      <circle {...st(3)} cx="12" cy="13" r="8" />
-      <path {...st(3)} d="M12 9v4l2.5 2M9.5 2.5h5" />
+      <circle {...st(2.8)} cx="9.8" cy="14.2" r="7.6" />
+      <path {...st(2.8)} d="M9.8 10.4v4l2.7 1.7" />
+      <path {...st(3)} d="M19.6 1.9v6.4M16.4 5.1h6.4" />
     </>
   ),
   card: (

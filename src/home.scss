@@ -3,141 +3,457 @@
 
 .home-mode--arcade {
   --mode: var(--clr-accent-primary);
+  --mode-dim: #e3a400;
 }
 .home-mode--infinite {
   --mode: var(--clr-classic);
+  --mode-dim: #b55e2e;
 }
 .home-mode--babel {
   --mode: var(--clr-babel);
+  --mode-dim: #e07a1b;
 }
 .home-mode--daily {
   --mode: var(--clr-still);
+  --mode-dim: #0fb935;
 }
 .home-mode--sprint {
   --mode: var(--clr-sprint);
+  --mode-dim: #0cc9c4;
 }
 .home-mode--fiesta {
   --mode: var(--clr-lose);
+  --mode-dim: #d02e6e;
+}
+
+// ── A mode's drawing (ModeScene), on its colour ───────────────────────────
+.mode-scene {
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  font-family: var(--font-display);
+  letter-spacing: 0;
+  background: var(--mode);
+
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    // (wider boxes: INFINITO's way goes on to the edges)
+    overflow: visible;
+  }
+}
+
+// The drawing comes alive for a moment under the pointer, or pressed
+// (phones), and once on entering the mode. Each piece moves once, around
+// its own centre (`Moving`)
+.mode-top > .mode-scene,
+.home-mode__open:not(:disabled):hover,
+.home-mode__open:not(:disabled):active,
+.home-mode__open:not(:disabled):focus-visible,
+.home-row--scene:not(:disabled):hover,
+.home-row--scene:not(:disabled):active {
+  .mode-scene__move {
+    animation: 0.66s ease-in-out var(--after, 0s) both;
+
+    &--hop {
+      animation-name: scene-hop;
+    }
+    &--skip {
+      animation-name: scene-skip;
+    }
+    &--sway {
+      animation-name: scene-sway;
+      animation-duration: 0.6s;
+    }
+    &--turn {
+      animation-name: scene-turn;
+      animation-duration: 0.96s;
+    }
+    &--tilt {
+      animation-name: scene-tilt;
+      animation-duration: 0.72s;
+    }
+  }
+}
+@keyframes scene-hop {
+  32% {
+    transform: translateY(-10px);
+  }
+  68% {
+    transform: translateY(2px);
+  }
+}
+@keyframes scene-skip {
+  32% {
+    transform: translateY(-7px);
+  }
+  68% {
+    transform: translateY(1.5px);
+  }
+}
+@keyframes scene-sway {
+  30% {
+    transform: translateX(-3.5px);
+  }
+  66% {
+    transform: translateX(2.5px);
+  }
+}
+@keyframes scene-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes scene-tilt {
+  29% {
+    transform: rotate(-6deg);
+  }
+  62% {
+    transform: rotate(4deg);
+  }
+}
+
+// ── A mode's menu: its tile, opened ───────────────────────────────────────
+// The drawing across the top of the box, then its icon and name with "cómo
+// jugar" beside them, and what the mode is (ModeHeader)
+.mode-top {
+  // (the box's padding, that the drawing covers, and its rounded corners)
+  --pad-x: 1.75rem;
+  --pad-top: 1.75rem;
+  --scene-h: clamp(5rem, calc(var(--box-h) - 36.4rem), 11.5rem);
+  --corner: 1.25rem;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  font-family: var(--font-display);
+
+  > .mode-scene {
+    flex: none;
+    box-sizing: border-box;
+    height: var(--scene-h);
+    margin: calc(-1 * var(--pad-top)) calc(-1 * var(--pad-x)) 0.25rem;
+    border-bottom: var(--ink-w-lg) solid var(--clr-ink);
+    border-radius: var(--corner) var(--corner) 0 0;
+
+    .mode-scene__move {
+      animation-delay: calc(0.45s + var(--after, 0s));
+    }
+  }
+  &__row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  &__name {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+    margin: 0;
+    font-size: 2rem;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    text-align: left;
+    color: var(--mode);
+    text-shadow: 0 0.125rem 0 var(--clr-ink);
+  }
+  &__symbol {
+    flex: none;
+    width: 2.125rem;
+    height: 2.125rem;
+
+    .mode-icon {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  }
+  .btn.mode-top__back {
+    position: absolute;
+    top: calc(1.125rem - var(--pad-top));
+    left: calc(1.125rem - var(--pad-x));
+    z-index: 1;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    font-size: 1.75rem;
+    line-height: 1;
+    color: var(--clr-accent-primary) !important;
+    background-color: var(--clr-dark);
+    border: var(--ink-w) solid var(--clr-ink);
+    border-radius: 0.8125rem;
+    box-shadow: 0 0.25rem 0 var(--clr-ink);
+
+    > span {
+      translate: -0.0625rem -0.125rem;
+    }
+    &:hover {
+      background-color: var(--clr-bg-primary-dim);
+    }
+  }
+  .btn.mode-top__how {
+    flex: none;
+    white-space: nowrap;
+
+    &:not(.howto-btn--new) {
+      color: var(--clr-accent-primary) !important;
+      background-color: var(--clr-dark);
+      border-color: var(--clr-accent-primary);
+      box-shadow: 0 0.25rem 0 var(--clr-ink);
+
+      &:hover {
+        background-color: var(--clr-bg-primary-dim);
+      }
+    }
+  }
+  // (several texts, one on top of another: as tall as the longest)
+  &__explain {
+    display: grid;
+
+    > p {
+      grid-area: 1 / 1;
+      margin: 0;
+      font-size: 1.0625rem;
+      line-height: 1.3;
+      text-align: left;
+      color: var(--clr-text-secondary);
+
+      &.is-hidden {
+        visibility: hidden;
+      }
+    }
+    b {
+      font-weight: 400;
+      color: var(--mode);
+    }
+  }
+}
+// Without the drawing: "back" in the name's line
+@mixin mode-top-flat {
+  > .mode-scene {
+    display: none;
+  }
+  .btn.mode-top__back {
+    position: static;
+  }
+}
+.mode-top--flat {
+  @include mode-top-flat;
+}
+html:not(.mobile) .home__container:has(> .mode-top) {
+  gap: 1rem;
+
+  > .start-actions {
+    margin-top: auto;
+  }
+}
+.mobile .mode-top {
+  --pad-x: 0.75rem;
+  --pad-top: 1rem;
+  --corner: 1rem;
+  // (chosen by the user: low, so the options have the room)
+  --scene-h: 5rem;
+  gap: 0.5rem;
+
+  > .mode-scene {
+    border-bottom-width: var(--ink-w);
+  }
+  .mode-top__name {
+    gap: 0.5rem;
+    font-size: 1.5rem;
+  }
+  .mode-top__symbol {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+  .mode-top__explain > p {
+    font-size: 0.8125rem;
+  }
+  .btn.mode-top__back {
+    top: calc(0.625rem - var(--pad-top));
+    left: calc(0.625rem - var(--pad-x));
+    width: 2.5rem;
+    height: 2.5rem;
+    font-size: 1.5rem;
+  }
+  .btn.mode-top__how {
+    padding: 0.4375rem 0.75rem;
+    font-size: 0.8125rem;
+  }
+}
+// Shorter phones (iPhone SE, or Safari with its bars on): everything a bit
+// closer and the drawing with what's left. --rest: all but the drawing, on
+// the mode's fullest tab (creating the room), so it's the same on all its
+// tabs. (The type grows with the width, so rem and the screen's proportions
+// say how much fits.)
+@media (min-aspect-ratio: 1/2) {
+  .mobile .home__container:has(> .mode-top) {
+    gap: 0.625rem;
+    padding-bottom: 0.25rem;
+  }
+  .mobile .mode-top {
+    --rest: 38.9rem;
+    --scene-h: 3.25rem;
+  }
+  .mobile .mode-top .btn.mode-top__back {
+    top: calc(0.375rem - var(--pad-top));
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+  // (FIESTA's second step: its options fill the screen)
+  .mobile .mode-top.is-bare {
+    @include mode-top-flat;
+  }
+  // (a game saved here: what the mode is, is known, and its box is tall)
+  // (CLÁSICO: its ranking needs the room)
+  .mobile .mode-top--flat .mode-top__explain,
+  .mobile .mode-top.is-saved .mode-top__explain {
+    display: none;
+  }
+  @supports (height: 100dvh) {
+    .mobile .mode-top {
+      --scene-h: clamp(3.25rem, calc(100dvh - var(--rest) - var(--nav-safe)), 5rem);
+    }
+  }
+}
+@media (min-aspect-ratio: 3/5) {
+  .mobile .mode-top {
+    @include mode-top-flat;
+  }
 }
 
 // ── A mode's tile ─────────────────────────────────────────────────────────
-// The whole tile opens the mode's menu; its button is always at the bottom,
-// in the same place: JUGAR (outlined) or, with a game saved, SEGUIR (filled)
+// The drawing on top, the name and its line below. The whole tile is the
+// button; only a saved game brings another one, SEGUIR, always in the same
+// place
 .home-mode {
+  --foot-h: 7.25rem;
   position: relative;
   min-width: 0;
   font-family: var(--font-display);
 
+  // (the box stays, so the pointer doesn't lose it at the edge)
+  &:not(.is-offline):not(.home-join):hover > :not(.home-mode__sticker) {
+    transform: translateY(-0.25rem);
+  }
   &__open {
-    --action-h: 3.125rem;
     box-sizing: border-box;
-    // (the drawing and the text in the middle of what the button leaves)
+    flex-direction: column;
+    align-items: stretch;
     justify-content: flex-start;
-    gap: 1.125rem;
+    gap: 0;
     width: 100%;
     height: 100%;
     min-height: 14rem;
-    padding: 1rem 1.125rem calc(var(--action-h) + 1.75rem);
+    padding: 0;
     text-align: left;
     color: var(--clr-cream) !important;
     background-color: var(--clr-dark);
     border: var(--ink-w-lg) solid var(--clr-ink);
     border-radius: 1.25rem;
-    transition:
-      translate 0.12s,
-      border-color 0.12s;
 
     &:hover {
       background-color: var(--clr-dark);
-      border-color: var(--mode);
-    }
-    &:hover .home-mode__icon {
-      rotate: 4deg;
     }
     &:focus-visible {
-      outline: 0.25rem solid var(--mode);
+      outline: 0.25rem solid var(--clr-cream);
       outline-offset: 0.25rem;
     }
-    // (no fixed place to sink to: its button would stay behind)
+    // (it doesn't sink: SEGUIR would stay behind)
     &:active:not(:disabled) {
-      transform: none;
       box-shadow: 0 var(--ink-drop) 0 0 var(--clr-ink);
     }
     &:disabled {
       opacity: 1;
       background-color: var(--clr-dark);
-      border-color: var(--clr-ink);
+    }
+    .mode-scene {
+      flex: 1 1 0;
+      border-bottom: var(--ink-w-lg) solid var(--clr-ink);
+      border-radius: 1rem 1rem 0 0;
     }
   }
-  &__icon {
-    display: grid;
-    place-items: center;
+  &__foot {
+    display: flex;
     flex: none;
-    width: 5.5rem;
-    height: 5.5rem;
-    font-size: 3.125rem;
-    line-height: 1;
-    color: var(--clr-ink);
-    background: var(--mode);
-    border: var(--ink-w) solid var(--clr-ink);
-    border-radius: 1.125rem;
-    box-shadow: 0 0.3125rem 0 var(--clr-ink);
-    rotate: -4deg;
-    transition: rotate 0.15s;
+    align-items: center;
+    gap: 0.875rem;
+    box-sizing: border-box;
+    height: var(--foot-h);
+    padding: 0 1.125rem;
+
+    &.has-action {
+      padding-right: 9.25rem;
+    }
   }
   &__text {
     display: flex;
     flex: 1 1 0;
     flex-direction: column;
-    align-items: flex-start;
-    gap: 0.5rem;
+    gap: 0.4375rem;
     min-width: 0;
   }
   &__name {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
     font-size: 1.75rem;
     line-height: 1;
     white-space: nowrap;
     color: var(--mode);
   }
-  &__desc {
+  // Its icon, before the name
+  &__symbol {
     display: block;
-    // (always two lines: the tags don't move)
-    min-height: 2.5em;
-    font-size: 1rem;
+    flex: none;
+    width: 1.875rem;
+    height: 1.875rem;
+
+    .mode-icon {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  }
+  &__desc {
+    font-size: 0.96875rem;
     line-height: 1.25;
     letter-spacing: 0;
+    text-wrap: balance;
     color: var(--clr-text-secondary);
   }
-  &__action {
+  &__resume,
+  &__resume:hover {
     position: absolute;
-    right: 1rem;
-    bottom: 1.125rem;
-    left: 1rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    right: 1.125rem;
+    bottom: calc(var(--ink-w-lg) + (var(--foot-h) - 3.125rem) / 2);
+    gap: 0.5rem;
     box-sizing: border-box;
-    width: auto;
+    width: 7.375rem;
     height: 3.125rem;
     padding: 0;
     font-size: 1.125rem;
     line-height: 1;
-    color: var(--mode);
-    background: transparent;
-    border: var(--ink-w) solid var(--mode);
-    border-radius: 0.875rem;
-
-    &.is-resume,
-    &.is-resume:hover {
-      color: var(--clr-ink) !important;
-      background-color: var(--mode);
-      border-color: var(--clr-ink);
-    }
-    &.is-resume:disabled {
-      opacity: 0.6;
-    }
+    letter-spacing: 0.01em;
+    background-color: var(--mode);
   }
-  // Sticker hanging from the top-right corner
+  &__resume svg {
+    width: 1.0625rem;
+    height: 1.0625rem;
+    fill: currentColor;
+  }
+  &__resume:focus-visible {
+    outline: 0.25rem solid var(--clr-cream);
+    outline-offset: 0.125rem;
+  }
+  // Sticker hanging from the top-right corner (cream: it has to show on any
+  // mode's colour)
   &__sticker {
     position: absolute;
     top: -0.75rem;
@@ -146,16 +462,12 @@
     padding: 0.125rem 0.625rem;
     font-size: 0.875rem;
     color: var(--clr-ink);
-    background: var(--clr-still);
+    background: var(--clr-cream);
     border: var(--ink-w) solid var(--clr-ink);
     border-radius: 0.625rem;
     box-shadow: 0 0.1875rem 0 var(--clr-ink);
     rotate: 6deg;
     pointer-events: none;
-
-    &--offline {
-      background: var(--clr-lose);
-    }
   }
   &.is-offline .home-mode__open {
     cursor: not-allowed;
@@ -163,10 +475,6 @@
     > * {
       opacity: 0.45;
     }
-  }
-  .mode-tile__tag {
-    letter-spacing: 0;
-    font-size: 0.8125rem;
   }
 }
 
@@ -255,25 +563,57 @@
   }
 }
 
-// Phones: a mode's row and its button, on the right (over the row: with a
-// saved game it's a button of its own)
+// Phones: a mode's row: its drawing, as tall as the row, and SEGUIR on the
+// right (over the row: a button of its own)
 .home-mode-row {
   position: relative;
   min-width: 0;
   font-family: var(--font-display);
 
-  .home-row.has-action {
-    padding-right: 6.75rem;
+  .home-row--scene {
+    align-items: stretch;
+    gap: 0.8125rem;
+    padding: 0 0.75rem 0 0;
+
+    .mode-scene {
+      position: relative;
+      flex: none;
+      width: var(--scene-w, 5.75rem);
+      border-right: var(--ink-w) solid var(--clr-ink);
+      border-radius: 0.875rem 0 0 0.875rem;
+
+      // (out of the flow: the drawing never makes the row taller)
+      svg {
+        position: absolute;
+        top: 0;
+        left: 0;
+      }
+    }
+    .home-row__text {
+      justify-content: center;
+    }
+    .home-row__name {
+      display: flex;
+      align-items: center;
+      gap: 0.4375rem;
+      white-space: nowrap;
+    }
+    .home-mode__symbol {
+      width: 0.95em;
+      height: 0.95em;
+    }
   }
-  .home-mode__action {
-    top: 0;
-    right: 0.875rem;
-    bottom: 0;
-    left: auto;
-    width: 5.5rem;
-    height: 2.75rem;
-    margin: auto 0;
-    font-size: 1rem;
+  // (level with the line, under the name: never next to it)
+  .home-row.has-action .home-row__desc {
+    padding-right: 5.75rem;
+  }
+  .home-mode__resume,
+  .home-mode__resume:hover {
+    right: 0.75rem;
+    bottom: calc(50% - 2.125rem);
+    width: 5.375rem;
+    height: 2.25rem;
+    font-size: 0.9375rem;
     border-radius: 0.75rem;
   }
 }
@@ -581,26 +921,17 @@ html:not(.mobile)
   .mode-picker .home-row {
     min-height: 6rem;
   }
-  .mode-picker .home-row__icon {
-    width: 3.625rem;
-    height: 3.625rem;
-    font-size: 2.0625rem;
-    border-radius: 0.9375rem;
-  }
   .mode-picker .home-row__name {
-    // (RETO DIARIO in one line beside its button)
     font-size: 1.375rem;
+  }
+  .mode-picker .home-row__text {
+    gap: 0.5625rem;
   }
 }
 // Small phones (iPhone SE): the same, tighter
 @media (max-height: 700px) {
   .mobile .mode-picker .home-row {
-    min-height: 5.25rem;
-  }
-  .mobile .mode-picker .home-row__icon {
-    width: 3.125rem;
-    height: 3.125rem;
-    font-size: 1.8125rem;
+    min-height: 5rem;
   }
   // (SALAS: four modes under the code)
   .mobile .rooms-home {
@@ -686,8 +1017,16 @@ html:not(.mobile)
 }
 // (CLÁSICO's, in its menu: the mode's name and its tabs over it)
 @supports (height: 100dvh) {
+  .mobile .ranking-home--in-mode {
+    --rank-rest: 45.75rem;
+  }
+  @media (min-aspect-ratio: 1/2) {
+    .mobile .ranking-home--in-mode {
+      --rank-rest: 40.75rem;
+    }
+  }
   .mobile .ranking-home--in-mode .ranking .ranking__row:not(.ranking__row--head) {
-    padding-block: clamp(0rem, calc((100dvh - 43.25rem - var(--nav-safe)) / 20), 0.5rem);
+    padding-block: clamp(0rem, calc((100dvh - var(--rank-rest) - var(--nav-safe)) / 20), 0.5rem);
   }
 }
 .ranking-home--in-mode .mobile-ranking {

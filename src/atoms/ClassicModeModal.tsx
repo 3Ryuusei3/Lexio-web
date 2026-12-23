@@ -1,7 +1,7 @@
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
-import { MODE_SYMBOL } from "./ModePicker";
+import { MODE_SYMBOL } from "./modeSymbols";
 import closeIcon from "../assets/close.svg";
 
 /** CLÁSICO in three short tiles, each with its drawing */

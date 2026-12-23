@@ -5,6 +5,7 @@ import GamePage from "./components/GamePage";
 import RotateNotice from "./atoms/RotateNotice";
 import StageTurnNotice from "./components/fiesta/StageTurnNotice";
 import { shouldUseFluidScale } from "./hooks/fluidScale";
+import useContentUnderBar from "./hooks/useContentUnderBar";
 import useMobileLayout from "./hooks/useMobileLayout";
 import { useIsStage } from "./store/useStageStore";
 
@@ -20,6 +21,8 @@ function BodyLayoutClassSync() {
   const isScaled = shouldUseFluidScale() || isStage;
   // Phones and narrow windows; updates when the window is resized
   const isMobile = useMobileLayout() && !isStage;
+
+  useContentUnderBar(isMobile);
 
   // (before paint; main.tsx already set them for the first one)
   useLayoutEffect(() => {

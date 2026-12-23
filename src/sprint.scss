@@ -828,11 +828,12 @@ html:not(.mobile) .sprint-end {
   }
 }
 
-// Small phones, creating the room: its extra line has to fit (375×667)
-@media (max-height: 700px) {
+// Short phones, creating the room: its extra line has to fit (375×667, or
+// 390×664: Safari with its bars on)
+@media (max-height: 700px), (min-aspect-ratio: 1/2) {
   .mobile .game__container--home:has(.mode-head__badge--sprint):has(.room-create-line .room-lang-picker + .room-lang-picker) {
     .home__container {
-      gap: 0.625rem;
+      gap: 0.5rem;
     }
     .room-create-line {
       gap: 0.3125rem;

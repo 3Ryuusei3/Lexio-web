@@ -1,4 +1,4 @@
-import { Suspense, useState, useEffect, useCallback, useRef } from "react";
+import { Fragment, Suspense, useState, useEffect, useCallback, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
@@ -61,7 +61,9 @@ import {
   useSavedGame,
 } from "../utils/savedGame";
 import { isValidPlayerName } from "../utils";
-import ModePicker, { MODE_SYMBOL, ModeHeader } from "../atoms/ModePicker";
+import { savedWhere } from "../utils/savedGameInfo";
+import ModePicker, { ModeHeader } from "../atoms/ModePicker";
+import { MODE_SYMBOL } from "../atoms/modeSymbols";
 import HomeNav, { type HomeTab } from "../atoms/HomeNav";
 import RoomCodeField, { ROOM_CODE_LENGTH } from "../atoms/RoomCodeField";
 import RoomsHome from "../atoms/RoomsHome";
@@ -71,7 +73,7 @@ import useSlideIn from "../hooks/useSlideIn";
 import GroupNameModal from "../atoms/GroupNameModal";
 import PlayAsPicker from "../atoms/PlayAsPicker";
 import SprintKindPicker from "../atoms/SprintKindPicker";
-import useSprintStore from "../store/useSprintStore";
+import useSprintStore, { type SprintRoomKind } from "../store/useSprintStore";
 import RoomLanguagePicker from "../atoms/RoomLanguagePicker";
 import type { Language } from "../i18n/config";
 import { inviteToRoom } from "../services/notifications";
@@ -112,6 +114,8 @@ const DIFFICULTY_RATE: Partial<Record<Difficulty, number>> = {
 const ROOM_MODES: GameModeId[] = ["arcade", "infinite", "babel", "fiesta", "sprint"];
 /** Only in a room, and always with a main screen (FIESTA) */
 const ROOM_ONLY: GameModeId[] = ["fiesta"];
+/** SPRINT's ways of playing in a room */
+const SPRINT_KINDS: SprintRoomKind[] = ["versus", "coop"];
 
 /** The mode was picked once this session: home opens on its menu */
 let modePickedThisSession = false;
@@ -629,6 +633,8 @@ export default function GameStart() {
   const savedHere = useSavedGame(
     players === "single" && !joinMode && !classicTab && isPausableMode(gameMode) ? gameMode : null,
   );
+  // …and whatever the tab, where it is (the header's drawing)
+  const savedOfMode = useSavedGame(isPausableMode(gameMode) ? gameMode : null);
   // Phones, CLÁSICO's menu: its ranking as one more tab (it isn't in the
   // bottom menu's RANKING)
   const [classicRankingOn, setClassicRankingOn] = useState(false);
@@ -858,7 +864,7 @@ export default function GameStart() {
   const homeRef = useSlideIn<HTMLDivElement>(homeView, homeDepth, {
     items:
       ".home__container > :not(.mode-picker, .home-welcome, .rooms-home, .ranking-home), .mode-picker__title, .mode-picker .home-mode-row, .home-mode, .rooms-home > *, .ranking-home > *, .home-welcome > *, .ranking--lg, .fiesta-settings > *",
-    pop: ".mode-head__badge",
+    pop: ".mode-head__badge, .mode-top__name",
   });
   // (the home's own screens: the game, not the last mode)
   const howToMode = homeStep === "modes" || userOpen ? "lexio" : gameMode;
@@ -907,24 +913,50 @@ export default function GameStart() {
         setHowToPlayModal(true);
       }}
     >
-      {/* The home: the game; a mode's menu: that mode */}
       {t(`gameStart.howToPlayIn.${howToMode}`)}
     </button>
   );
   // Phones, INFINITO's menu: CLÁSICO (the old infinite, after a notice);
   // desktop: a tab of its own instead (see classicTab)
+  // (in SOLO: the room tab is the fullest, and CLÁSICO's menu has its own)
   const classicButton = homeStep === "menu" &&
-    !joinMode &&
     gameMode === "arcade" &&
     isMobileUa && (
-      <button
-        type="button"
-        className="btn btn--sm btn--ghost classic-btn"
-        onClick={() => setClassicOpen(true)}
-      >
-        {t("arcade.classic")}
-      </button>
+      <div className="h-section gap-xs f-jc-c secondary-actions">
+        <button
+          type="button"
+          className="btn btn--sm btn--ghost classic-btn"
+          onClick={() => setClassicOpen(true)}
+        >
+          {t("arcade.classic")}
+        </button>
+      </div>
     );
+  // A mode's menu: beside its name, short (which mode, for screen readers)
+  const modeHowToButton = (
+    <button
+      type="button"
+      className={`btn btn--sm mode-top__how ${howToHighlight ? "howto-btn--new" : ""}`}
+      aria-label={t(`gameStart.howToPlayIn.${howToMode}`)}
+      onClick={() => {
+        setHowtoIntro(false);
+        setHowToPlayModal(true);
+      }}
+    >
+      {t("gameStart.howToPlayButton")}
+    </button>
+  );
+  // What the mode is (SPRINT's room: what the picked way of playing it means)
+  const explain = [
+    t(`home.explain.${gameMode}`),
+    ...(gameMode === "sprint"
+      ? SPRINT_KINDS.map((k) => (
+          <Fragment key={k}>
+            <b>{t(`sprint.kinds.${k}`)}:</b> {t(`sprint.kindDesc.${k}`)}
+          </Fragment>
+        ))
+      : []),
+  ];
   // The room's code, on the home and in FIESTA's menu
   const codeProblem = codeError ? t("gameStart.invalidCode") : joinError;
   const codeField = (id?: string, tiles = false) => (
@@ -1059,6 +1091,13 @@ export default function GameStart() {
               <>
                 <ModeHeader
                   mode={gameMode}
+                  at={savedOfMode ? savedWhere(savedOfMode).value : undefined}
+                  done={isDailyChallengeSelected && !!alreadyPlayed}
+                  // (phones, CLÁSICO: its ranking needs the room)
+                  flat={isMobileUa && gameMode === "infinite"}
+                  explain={fiestaTwoSteps && fiestaStep === 2 ? undefined : explain}
+                  shown={sprintRoom ? 1 + SPRINT_KINDS.indexOf(sprintKind) : 0}
+                  howTo={fiestaTwoSteps && fiestaStep === 2 ? undefined : modeHowToButton}
                   onBack={
                     fiestaTwoSteps && fiestaStep === 2
                       ? () => setFiestaStep(1)
@@ -1157,6 +1196,7 @@ export default function GameStart() {
                         alone={soloLanguagePicker(true)}
                       />
                     )}
+                    {classicButton}
                   </div>
                   <div
                     className={`mode-panel ${panelMode === "multi" ? "is-active" : ""}`}
@@ -1246,33 +1286,7 @@ export default function GameStart() {
                     </div>
                   </div>
                 </div>
-                {/* What the selected mode is, right above "empezar" */}
-                {/* Alone or creating a room: the same text */}
-                {/* (not with a game saved, nor with the day's challenge played:
-                    its box says enough) */}
-                {!joinMode && !classicTab && !classicRanking && !savedHere && !(isDailyChallengeSelected && dailyResult) && !(fiestaTwoSteps && fiestaStep === 2) && (
-                  <p className={`mode-explain mode-explain--${gameMode}`}>
-                    {/* The mode's name first, in its colour (SPRINT's room:
-                        what the picked way of playing it means) */}
-                    <b className="mode-explain__mode">
-                      {sprintRoom ? t(`sprint.kinds.${sprintKind}`) : t(`modes.${gameMode}`)}:
-                    </b>{" "}
-                    {sprintRoom
-                      ? t(`sprint.kindDesc.${sprintKind}`)
-                      : t(`home.explain.${gameMode}`)}
-                  </p>
-                )}
               </>
-            )}
-            {/* (the home's own screens have theirs in their places) */}
-            {!onModes && (
-              <div className="h-section gap-xs f-jc-c secondary-actions">
-                {/* (not on CLÁSICO's tab, INFINITO's; nor with a game saved:
-                    fewer things around it) */}
-                {/* (FIESTA's second step: it was on the first) */}
-                {!classicTab && !classicRanking && !savedHere && !(fiestaTwoSteps && fiestaStep === 2) && howToButton}
-                {classicButton}
-              </div>
             )}
             {!isMobileUa && !onModes && (
               <div className={`start-actions ${savedHere ? "start-actions--stack" : ""}`}>{startButton}</div>

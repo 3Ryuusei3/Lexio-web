@@ -1,113 +1,40 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { GameModeId } from "../modes/types";
 import useMobileLayout from "../hooks/useMobileLayout";
-import { MODE_TAGS, TAG_ICON } from "./modeTags";
+import ModeScene from "./ModeScene";
+import { MODE_SYMBOL } from "./modeSymbols";
 import { useSavedGames, type PausableMode, type SavedGame } from "../utils/savedGame";
 import { savedPoints, savedWhere } from "../utils/savedGameInfo";
 import { useOnline } from "../utils/online";
 
-const stroke = {
-  fill: "none",
-  stroke: "currentColor",
-  strokeWidth: 3.2,
-  strokeLinecap: "round" as const,
-  strokeLinejoin: "round" as const,
-};
-
-/** Each mode's symbol on its tile: thick, simple shapes like the cards'
- *  icons (24×24, in currentColor) */
-const INFINITY_SYMBOL = (
-  <svg viewBox="0 0 24 24" className="mode-icon">
-    <path
-      {...stroke}
-      d="M12 12c-2.2-3.1-3.9-4.6-6-4.6a4.6 4.6 0 0 0 0 9.2c2.1 0 3.8-1.5 6-4.6s3.9-4.6 6-4.6a4.6 4.6 0 0 1 0 9.2c-2.1 0-3.8-1.5-6-4.6z"
-    />
-  </svg>
-);
-
-export const MODE_SYMBOL: Partial<Record<GameModeId, React.ReactNode>> = {
-  arcade: INFINITY_SYMBOL,
-  // INFINITO CLÁSICO: an empty hourglass (level after level, until the
-  // clock beats you)
-  infinite: (
-    <svg viewBox="0 0 24 24" className="mode-icon">
-      <path
-        {...stroke}
-        strokeWidth={3}
-        d="M5 2.8h14M5 21.2h14M7 3v2.2C7 9 12 9.6 12 12s-5 3-5 6.8V21M17 3v2.2C17 9 12 9.6 12 12s5 3 5 6.8V21"
-      />
-    </svg>
-  ),
-  babel: (
-    <svg viewBox="0 0 24 24" className="mode-icon">
-      <path {...stroke} fill="currentColor" d="M12 4 21 19.5H3z" />
-    </svg>
-  ),
-  // A bolt, two dashes behind it: against the clock
-  sprint: (
-    <svg viewBox="0 0 24 24" className="mode-icon">
-      <path {...stroke} strokeWidth={2.4} fill="currentColor" d="M15.6 2.6 7.8 13.2h5L10.6 21.4 19.4 10h-5.2z" />
-      <path {...stroke} strokeWidth={3} d="M2.6 8.4h4.2M2.6 17h3.4" />
-    </svg>
-  ),
-  // A party popper: four rays fanning out of its mouth (like the daily
-  // sun's)
-  fiesta: (
-    <svg viewBox="0 0 24 24" className="mode-icon">
-      <path {...stroke} strokeWidth={2.4} fill="currentColor" d="M2.6 21.4 6.4 11.4l6.2 6.2z" />
-      <path
-        {...stroke}
-        strokeWidth={3}
-        d="M16.4 14.8l4 .3M15.5 10.9l3.5-2M12.6 8.2l1.7-3.6M8.7 7.7l-.7-3.9"
-      />
-    </svg>
-  ),
-  daily: (
-    <svg viewBox="0 0 24 24" className="mode-icon">
-      <circle cx="12" cy="12" r="4.6" fill="currentColor" />
-      <path
-        {...stroke}
-        strokeWidth={3.2}
-        d="M12 2.2v2.2M12 19.6v2.2M2.2 12h2.2M19.6 12h2.2M5.1 5.1l1.5 1.5M17.4 17.4l1.5 1.5M5.1 18.9l1.5-1.5M17.4 6.6l1.5-1.5"
-      />
-    </svg>
-  ),
-};
-
 /** Home's modes as big tiles, in order (a new mode: one more here) */
 const TILE_MODES: GameModeId[] = ["arcade", "babel", "sprint"];
 
-/** Solo / group, each with its icon, outlined in the mode's colour */
-function ModeTags({ mode }: { mode: GameModeId }) {
+/** The mode's name with its icon before it */
+function ModeName({ mode }: { mode: GameModeId }) {
   const { t } = useTranslation();
   return (
-    <span className="mode-tile__tags">
-      {(MODE_TAGS[mode] ?? []).map((tag) => (
-        <span key={tag} className={`mode-tile__tag mode-tile__tag--${tag}`}>
-          {/* Quoted url(): inlined SVGs carry quotes and spaces */}
-          <span
-            className="mode-tile__tag-icon"
-            style={{ "--icon": `url("${TAG_ICON[tag]}")` } as React.CSSProperties}
-            aria-hidden="true"
-          />
-          {t(`home.tags.${tag}`)}
-        </span>
-      ))}
-    </span>
+    <>
+      <span className="home-mode__symbol" aria-hidden="true">
+        {MODE_SYMBOL[mode]}
+      </span>
+      {t(`modes.${mode}`)}
+    </>
   );
 }
 
 /**
- * Phones: a mode as one wide row (icon, name, line). Its button is always on
- * the right, in the same place: JUGAR outlined, or SEGUIR in the mode's
- * colour with a game put aside; none (an arrow) when there's nothing to play.
+ * Phones: a mode as one wide row (its drawing, name, line). The whole row is
+ * the button; only a game put aside brings one of its own, SEGUIR, on the
+ * right.
  */
 export function ModeRow({
   mode,
   desc,
-  action,
+  at,
+  done,
   sticker,
   offline = false,
   onClick,
@@ -116,52 +43,47 @@ export function ModeRow({
 }: {
   mode: GameModeId;
   desc: string;
-  /** Text of its button (none: an arrow) */
-  action?: string;
+  /** Its saved game's level or floor (the drawing shows it) */
+  at?: number;
+  /** Today's challenge already played */
+  done?: boolean;
   /** Tag hanging from its corner */
   sticker?: string;
   offline?: boolean;
   onClick: () => void;
-  /** With a saved game: its button goes straight on with it (the rest of the
-   *  row opens the mode's menu) */
+  /** With a saved game: straight on with it (the rest of the row opens the
+   *  mode's menu) */
   onResume?: () => void;
   resuming?: boolean;
 }) {
   const { t } = useTranslation();
-  const withAction = !!action && !offline;
+  const canResume = !!onResume && !offline;
   return (
     <div className={`home-mode-row home-mode--${mode}`}>
       {sticker && <span className="home-mode__sticker">{sticker}</span>}
       <button
         type="button"
-        className={`home-row ${withAction ? "has-action" : ""} ${offline ? "is-offline" : ""}`}
+        className={`home-row home-row--scene ${canResume ? "has-action" : ""} ${offline ? "is-offline" : ""}`}
         disabled={offline}
         onClick={onClick}
       >
-        <span className="home-row__icon" aria-hidden="true">
-          {MODE_SYMBOL[mode]}
-        </span>
+        <ModeScene mode={mode} at={at} done={done} thumb />
         <span className="home-row__text">
-          <span className="home-row__name">{t(`modes.${mode}`)}</span>
+          <span className="home-row__name">
+            <ModeName mode={mode} />
+          </span>
           <span className="home-row__desc">{offline ? t("offline.needsConnection") : desc}</span>
         </span>
-        {!withAction ? (
-          <span className="home-row__arrow" aria-hidden="true">
-            ›
-          </span>
-        ) : (
-          !onResume && <span className="home-mode__action">{action}</span>
-        )}
       </button>
-      {withAction && onResume && (
+      {canResume && (
         <button
           type="button"
-          className="home-mode__action is-resume"
+          className="home-mode__resume"
           disabled={resuming}
-          aria-label={`${action}: ${t(`modes.${mode}`)}`}
+          aria-label={`${t("home.resume")}: ${t(`modes.${mode}`)}`}
           onClick={onResume}
         >
-          {action}
+          {t("home.resume")}
         </button>
       )}
     </div>
@@ -184,10 +106,10 @@ interface Props {
 }
 
 /**
- * Home, first step: what to play (then that mode's menu). Every tile (a row
- * on phones) has its button always in the same place: JUGAR outlined, or SEGUIR
- * in the mode's colour with a game of it put aside (its line says where it
- * was), so nothing moves with zero, one or three saved games.
+ * Home, first step: what to play (then that mode's menu). The whole tile (a
+ * row on phones) is the button, with a drawing of the mode. A game put aside
+ * shows in the drawing (its level, its floor) and brings the only button of
+ * its own, SEGUIR; nothing moves with zero, one or three saved games.
  */
 export default function ModePicker({
   onPick,
@@ -247,7 +169,8 @@ export default function ModePicker({
         key={m}
         mode={m}
         desc={saved.length ? savedLine(saved) : t(played ? "home.dailyPlayed" : `home.short.${m}`)}
-        action={played ? undefined : t(saved.length ? "home.resume" : "home.play")}
+        at={saved.length ? savedWhere(saved[0]).value : undefined}
+        done={played}
         sticker={isPending(m) ? t("home.tags.pending") : undefined}
         offline={needsServer(m)}
         onClick={() => onPick(m)}
@@ -263,7 +186,7 @@ export default function ModePicker({
     return (
       <div key={m} className={`home-mode home-mode--${m} ${offline ? "is-offline" : ""}`}>
         {(offline || isPending(m)) && (
-          <span className={`home-mode__sticker ${offline ? "home-mode__sticker--offline" : ""}`}>
+          <span className="home-mode__sticker">
             {t(offline ? "offline.needsConnection" : "home.tags.pending")}
           </span>
         )}
@@ -273,28 +196,35 @@ export default function ModePicker({
           disabled={offline}
           onClick={() => onPick(m)}
         >
-          <span className="home-mode__icon" aria-hidden="true">
-            {MODE_SYMBOL[m]}
-          </span>
-          <span className="home-mode__text">
-            <span className="home-mode__name">{t(`modes.${m}`)}</span>
-            <span className="home-mode__desc">
-              {saved.length
-                ? savedLines(saved)
-                : t(m === "daily" && dailyPlayed ? "home.dailyPlayed" : `home.modeDesc.${m}`)}
+          <ModeScene
+            mode={m}
+            at={saved.length ? savedWhere(saved[0]).value : undefined}
+            done={m === "daily" && dailyPlayed}
+          />
+          <span className={`home-mode__foot ${saved.length ? "has-action" : ""}`}>
+            <span className="home-mode__text">
+              <span className="home-mode__name">
+                <ModeName mode={m} />
+              </span>
+              <span className="home-mode__desc">
+                {saved.length
+                  ? savedLines(saved)
+                  : t(m === "daily" && dailyPlayed ? "home.dailyPlayed" : `home.modeDesc.${m}`)}
+              </span>
             </span>
-            <ModeTags mode={m} />
           </span>
-          {!saved.length && <span className="home-mode__action">{t("home.play")}</span>}
         </button>
         {saved.length > 0 && (
           <button
             type="button"
-            className="home-mode__action is-resume"
+            className="home-mode__resume"
             disabled={resuming}
             aria-label={`${t("home.resume")}: ${t(`modes.${m}`)}`}
             onClick={() => resume(saved)}
           >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 3.6v16.8a1.6 1.6 0 0 0 2.4 1.4l14-8.4a1.6 1.6 0 0 0 0-2.8l-14-8.4A1.6 1.6 0 0 0 5 3.6z" />
+            </svg>
             {t("home.resume")}
           </button>
         )}
@@ -314,37 +244,88 @@ export default function ModePicker({
   );
 }
 
-/** Menu of a mode: "‹ cambiar modo" and the mode's badge */
+/** How often the drawing of a mode's menu moves again */
+const SCENE_EVERY_MS = 5000;
+
+/**
+ * A mode's menu, its top: the home's tile, opened. The mode's drawing across
+ * the box (with "back" on its corner), its icon and name with "cómo jugar"
+ * beside them, and what it is. The same on every tab of the menu, so nothing
+ * moves when switching. Phones: the drawing takes what the screen leaves
+ * (home.scss) and goes away before anything has to scroll.
+ */
 export function ModeHeader({
   mode,
+  at,
+  done = false,
+  flat = false,
+  explain,
+  shown = 0,
+  howTo,
   onBack,
 }: {
   mode: GameModeId;
+  /** Its saved game's level or floor (the drawing shows it) */
+  at?: number;
+  /** Today's challenge already played */
+  done?: boolean;
+  /** No drawing */
+  flat?: boolean;
+  /** What it is. Several texts (SPRINT's ways of playing in a room) share the
+   *  place, as tall as the longest; `shown` says which one is read */
+  explain?: ReactNode[];
+  shown?: number;
+  howTo?: ReactNode;
   onBack: () => void;
 }) {
   const { t } = useTranslation();
+  const ref = useRef<HTMLDivElement>(null);
+  // Its pieces move once on entering (home.scss), and again now and then:
+  // the same finished animations, replayed (an endless one would keep the
+  // phone drawing in between)
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      if (document.hidden) return;
+      ref.current?.querySelectorAll(".mode-scene__move").forEach((piece) =>
+        piece.getAnimations?.().forEach((a) => {
+          a.currentTime = 0;
+          a.play();
+        }),
+      );
+    }, SCENE_EVERY_MS);
+    return () => window.clearInterval(id);
+  }, []);
   return (
-    <div className="mode-head">
-      {/* Desktop: just the arrow, on the box's corner (the label stays for
-          screen readers and as its tooltip) */}
-      <button
-        type="button"
-        className="btn btn--xs btn--ghost mode-head__back"
-        onClick={onBack}
-        aria-label={t("home.changeMode")}
-        title={t("home.changeMode")}
-      >
-        <span aria-hidden="true">‹</span>
-        <span className="mode-head__back-label" aria-hidden="true">
-          {t("home.changeMode")}
-        </span>
-      </button>
-      <span className={`mode-head__badge mode-head__badge--${mode}`}>
-        <span className="mode-head__icon" aria-hidden="true">
-          {MODE_SYMBOL[mode]}
-        </span>
-        {t(`modes.${mode}`)}
-      </span>
+    <div ref={ref} className={`mode-top home-mode--${mode} ${flat ? "mode-top--flat" : ""} ${at ? "is-saved" : ""} ${explain ? "" : "is-bare"}`}>
+      {!flat && <ModeScene mode={mode} at={at} done={done} />}
+      <div className="mode-top__row">
+        {/* (just the arrow: its name for screen readers and as a tooltip) */}
+        <button
+          type="button"
+          className="btn btn--xs mode-top__back"
+          onClick={onBack}
+          aria-label={t("home.changeMode")}
+          title={t("home.changeMode")}
+        >
+          <span aria-hidden="true">‹</span>
+        </button>
+        <h2 className={`mode-top__name mode-head__badge--${mode}`}>
+          <span className="mode-top__symbol" aria-hidden="true">
+            {MODE_SYMBOL[mode]}
+          </span>
+          {t(`modes.${mode}`)}
+        </h2>
+        {howTo}
+      </div>
+      {explain && (
+        <div className="mode-top__explain">
+          {explain.map((text, i) => (
+            <p key={i} className={i === shown ? "" : "is-hidden"} aria-hidden={i !== shown}>
+              {text}
+            </p>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

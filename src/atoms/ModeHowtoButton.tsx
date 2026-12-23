@@ -8,7 +8,7 @@ import { useTranslation } from "react-i18next";
 import { ModeOnboarding } from "../lazyScreens";
 import { useActiveMode } from "../modes";
 import { isHowtoMode } from "../utils/howtoSeen";
-import { MODE_SYMBOL } from "./ModePicker";
+import { MODE_SYMBOL } from "./modeSymbols";
 
 export default function ModeHowtoButton() {
   const { t } = useTranslation();

@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { GameModeId } from "../modes/types";
 import type Difficulty from "../types/Difficulty";
 import useGameStore from "../store/useGameStore";
-import { MODE_SYMBOL } from "./ModePicker";
+import { MODE_SYMBOL } from "./modeSymbols";
 import SegmentedTabs from "./SegmentedTabs";
 import TopScores from "./TopScores";
 

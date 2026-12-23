@@ -8,7 +8,7 @@ import { roomRealtime } from "../realtime/roomRealtime";
 import useGameStore from "../store/useGameStore";
 import useBabelStore from "../store/useBabelStore";
 import { prepareSprint } from "../modes/sprint/controller";
-import { MODE_SYMBOL } from "../atoms/ModePicker";
+import { MODE_SYMBOL } from "../atoms/modeSymbols";
 import { BOSS_FLOOR } from "../modes/babel/floors";
 import KeyboardReserve from "../atoms/KeyboardReserve";
 import {

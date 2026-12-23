@@ -116,20 +116,10 @@ html:not(.mobile) .room-lobby .room-invite__qr {
   width: 16rem;
 }
 
-// A mode's menu: with the box taller, bigger difficulties and the mode's
-// line (with "cómo jugar") in the middle of the room left over the button
+// A mode's menu: big difficulties
 html:not(.mobile) .game__container--home {
   .difficulty-selector .btn {
-    padding-block: 1.75rem;
-  }
-  .home__container > .mode-explain {
-    font-size: 1.0625rem;
-  }
-  > .h-section:not(:has(.home__container--modes))
-    > .home__container
-    > .mode-explain
-    + .secondary-actions {
-    margin-bottom: auto;
+    padding-block: 1.125rem;
   }
 }
 // …CLÁSICO's: what it is, in the middle
