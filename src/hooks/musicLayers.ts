@@ -26,3 +26,7 @@ export const tuneRate = (level: number) => 1 + FASTER * (Math.min(Math.max(level
 export const BOSS_FLOOR = 10;
 /** With the boss the tune goes a semitone up, and that much faster */
 export const towerRate = (floor: number) => (floor >= BOSS_FLOOR ? 2 ** (1 / 12) : 1);
+
+/** FIESTA has no levels: its tune fills up along the party, whole for the
+ *  last game */
+export const partyLevel = (index: number, games: number) => (games > 1 ? 1 + (9 * index) / (games - 1) : 1);

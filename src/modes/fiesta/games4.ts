@@ -7,7 +7,7 @@
 import { up, type GameDef, type PlayState } from "./games";
 import { emptyWords, nextInRing, typed, withLast, type WordsX } from "./games2";
 import type { PlayerOutcome } from "./types";
-import { ALPHABET, byLength, pick, shuffle } from "./words";
+import { ALPHABET, byLength, pick, shuffle, unseen } from "./words";
 
 /** No clock for the whole game (only each turn's): it ends when the word
  *  is found, every letter is out or the man is hanged. This is only a
@@ -93,13 +93,13 @@ export const ahorcado: GameDef<AhorcadoRound> = {
   defaultTeam: "todos",
   rounds: 1,
   noClock: true,
-  create({ easy, rng }) {
+  create({ easy, rng, recent }) {
     // A common long word, with enough different letters to ask for
     const pool = byLength(easy, 8, 11).filter(
       (w) => [...w].every((c) => ALPHABET.includes(c)) && new Set(w).size >= 6,
     );
     if (!pool.length) return null;
-    return { word: up(pick(pool, rng)) };
+    return { word: up(pick(unseen(pool, recent), rng)) };
   },
   playMs: () => AHORCADO_MS,
   initState: (_r, players, rng): PlayState => {

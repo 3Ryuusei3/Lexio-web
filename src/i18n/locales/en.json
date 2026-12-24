@@ -3459,7 +3459,8 @@
       "lastGame": "LAST GAME!",
       "boom": "BOOM!",
       "teamDone": "CHALLENGE BEATEN!",
-      "podium": "TO THE PODIUM!"
+      "podium": "TO THE PODIUM!",
+      "board": "FULL BOARD!"
     }
   },
   "onboarding": {
@@ -3831,7 +3832,7 @@
     "bossFloor": "BOSS",
     "floorWords_one": "1 WORD",
     "floorWords_other": "{{count}} WORDS",
-    "fiestaGames": "GAMES",
+    "fiestaGames": "GAMES AND WINNERS",
     "prev": "PREVIOUS",
     "next": "NEXT",
     "noResult": "NO RESULT",
@@ -3869,7 +3870,8 @@
       "playing": "THE POINTS BREAKDOWN WILL SHOW HERE ONCE YOU FINISH THE GAME",
       "abandoned": "NO POINTS BREAKDOWN: THIS GAME WASN'T FINISHED",
       "finished": "THIS GAME DIDN'T KEEP ITS POINTS BREAKDOWN"
-    }
+    },
+    "fiestaTeam": "AS A TEAM"
   },
   "admin": {
     "sure": "Sure? Tap again",

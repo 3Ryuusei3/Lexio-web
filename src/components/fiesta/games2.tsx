@@ -33,7 +33,7 @@ import {
 } from "../../modes/fiesta/games2";
 import { seededRng, shuffle } from "../../modes/fiesta/words";
 import type { PhoneProps } from "./games";
-import { FiestaBoard, Flash, PlayerTile, Tiles, useNow, usePhaseClock } from "./parts";
+import { FiestaBoard, Flash, PlayerTile, Tiles, useDropIn, useNow, usePhaseClock } from "./parts";
 import WordEntry from "./WordEntry";
 import FitText from "../../atoms/FitText";
 import { SHUFFLE_INTERVAL } from "../../constant";
@@ -64,8 +64,9 @@ export function WordsOf({ list }: { list: string[] }) {
 // ── SIN LA E ──────────────────────────────────────────────────────────────
 
 function BannedTiles({ letters, banned, size }: { letters: string[]; banned: string; size?: "sm" | "lg" }) {
+  const ref = useDropIn<HTMLDivElement>();
   return (
-    <div className={`selectedWord fiesta-tiles ${size ? `fiesta-tiles--${size}` : ""}`}>
+    <div ref={ref} className={`selectedWord fiesta-tiles ${size ? `fiesta-tiles--${size}` : ""}`}>
       {letters.map((c, i) => (
         <span key={i} className={`selectedLetter ${c === banned ? "fiesta-banned" : ""}`}>
           {c}
@@ -118,21 +119,28 @@ function SinLaEPhone({ round, mine, meId, send }: PhoneProps<SinLaERound>) {
 /** Letters that change places every `every` ms (same order on every
  *  screen: the slot of time is the seed) */
 export function DancingTiles({ letters, every, size }: { letters: string[]; every: number; size?: "sm" | "lg" }) {
-  // A render when the slot changes, not four a second
-  const [slot, setSlot] = useState(() => Math.floor(Date.now() / every));
+  // A render when the slot changes, not four a second (and none until they
+  // have all dropped in)
+  const [startsAt] = useState(() => {
+    const s = useFiestaStore.getState();
+    return s.phase === "play" ? s.deadline - s.phaseMs : 0;
+  });
+  const [slot, setSlot] = useState(() => Math.floor(Math.max(Date.now(), startsAt) / every));
   useEffect(() => {
     let id: ReturnType<typeof setTimeout>;
     const next = () => {
       const now = Date.now();
-      setSlot(Math.floor(now / every));
-      id = setTimeout(next, every - (now % every) + 5);
+      const at = Math.max(now, startsAt);
+      setSlot(Math.floor(at / every));
+      id = setTimeout(next, at - now + every - (at % every) + 5);
     };
     next();
     return () => clearTimeout(id);
-  }, [every]);
+  }, [every, startsAt]);
   const order = useMemo(() => shuffle(letters, seededRng(slot)), [letters, slot]);
+  const ref = useDropIn<HTMLDivElement>();
   return (
-    <div className={`selectedWord fiesta-tiles ${size ? `fiesta-tiles--${size}` : ""}`}>
+    <div ref={ref} className={`selectedWord fiesta-tiles ${size ? `fiesta-tiles--${size}` : ""}`}>
       {order.map((c, i) => (
         <span key={`${slot}-${i}`} className="selectedLetter fiesta-dance" style={{ animationDelay: `${-i * 0.37}s` }}>
           {c}

@@ -1,5 +1,5 @@
 /** Small pieces shared by the FIESTA screens (TV and phones) */
-import { memo, useEffect, useRef, useState } from "react";
+import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import WordList from "../../atoms/WordList";
@@ -13,6 +13,7 @@ import { REACTIONS, type FiestaPlayer, type PlayerOutcome } from "../../modes/fi
 import { sendFiestaAction } from "../../modes/fiesta/room";
 import FitText from "../../atoms/FitText";
 import useSecondTicks from "../../hooks/useSecondTicks";
+import { dropTiles } from "../../utils/dropTiles";
 
 /** Player colours: the app's accents, in order of arrival */
 const PLAYER_COLORS = [
@@ -117,7 +118,8 @@ export function usePhaseClock(ms = 200) {
   const now = useNow(ms);
   const deadline = useFiestaStore((s) => s.deadline);
   const phaseMs = useFiestaStore((s) => s.phaseMs);
-  const left = Math.max(0, deadline - now);
+  // (full while the letters drop in: the clock hasn't started)
+  const left = Math.max(0, Math.min(phaseMs || Infinity, deadline - now));
   return { left, gone: phaseMs > 0 ? 1 - left / phaseMs : 1 };
 }
 
@@ -301,6 +303,21 @@ export function GroupPoints({ className = "" }: { className?: string }) {
   );
 }
 
+/** When the round's clock starts (its letters have dropped in by then) */
+const roundStartsAt = () => {
+  const s = useFiestaStore.getState();
+  return s.phase === "play" ? s.deadline - s.phaseMs : 0;
+};
+
+/** A round begins: its letters drop in, as in the other modes */
+export function useDropIn<E extends HTMLElement>() {
+  const ref = useRef<E>(null);
+  useLayoutEffect(() => {
+    if (ref.current) dropTiles(ref.current.querySelectorAll<HTMLElement>(":scope > .selectedLetter"), roundStartsAt());
+  }, []);
+  return ref;
+}
+
 /** Letter tiles (the board's) in a row */
 export function Tiles({
   letters,
@@ -311,8 +328,9 @@ export function Tiles({
   size?: "sm" | "lg";
   className?: string;
 }) {
+  const ref = useDropIn<HTMLDivElement>();
   return (
-    <div className={`selectedWord fiesta-tiles ${size ? `fiesta-tiles--${size}` : ""} ${className}`}>
+    <div ref={ref} className={`selectedWord fiesta-tiles ${size ? `fiesta-tiles--${size}` : ""} ${className}`}>
       {letters.map((c, i) =>
         c ? (
           <span key={i} className="selectedLetter">

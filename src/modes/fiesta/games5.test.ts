@@ -34,13 +34,13 @@ import type { FiestaPlayer } from "./types";
 const easy = (easyJson as { words: string[] }).words;
 const medium = (mediumJson as { words: string[] }).words;
 const dict = new Set([...easy, ...medium]);
-setGamesDictionary(dict);
+setGamesDictionary(easy);
 const players: FiestaPlayer[] = [
   { id: 1, name: "ANA" },
   { id: 2, name: "LEO" },
   { id: 3, name: "MAR" },
 ];
-const ctxFor = (seed: number): GameContext => ({ words: medium, easy, dict, rng: seededRng(seed), players });
+const ctxFor = (seed: number): GameContext => ({ rare: medium, easy, dict, rng: seededRng(seed), players });
 
 describe("SE DESTAPA", () => {
   it("tiles show one by one (never all); a miss blocks; points for the tiles still hidden", () => {

@@ -19,6 +19,8 @@ import useGameStore from "../../store/useGameStore";
 import { roomRealtime, useRoomRealtimeStore } from "../../realtime/roomRealtime";
 import { endRoundOnPhone } from "../../realtime/roundEnd";
 import type Mechanics from "../../types/Mechanics";
+import { hostClock } from "../../realtime/hostClock";
+import type { LexioRun } from "../../hooks/useArcadeRound";
 import type { ArcadeRun, RoundOutcome } from "./run";
 
 const RESEND_MS = 3000;
@@ -50,7 +52,11 @@ interface RunMessage {
 }
 
 type LiveMessage = Omit<ArcadeLive, "mode"> & {
-  mode: { multiplier: number; msLeft: number; super?: boolean; tier?: number } | null;
+  mode:
+    | (Pick<LexioRun, "multiplier" | "super" | "tier" | "since" | "sign" | "ext"> & { msLeft: number })
+    | null;
+  /** The host's clock when it was sent (missing: an older app) */
+  now?: number;
 };
 
 const snapshot = (): RunMessage => {
@@ -74,12 +80,14 @@ const snapshot = (): RunMessage => {
 /** What changes the message (not the time since the start) */
 const keyOf = (m: RunMessage) => JSON.stringify({ ...m, startedAgoMs: 0 });
 
-const liveMessage = (live: ArcadeLive): LiveMessage => ({
-  ...live,
-  mode: live.mode
-    ? { multiplier: live.mode.multiplier, msLeft: Math.max(0, live.mode.until - Date.now()), super: live.mode.super, tier: live.mode.tier }
-    : null,
-});
+const liveMessage = (live: ArcadeLive): LiveMessage => {
+  const now = Date.now();
+  if (!live.mode) return { ...live, mode: null, now };
+  // (`since` only tells one step from the next: its big sign and the clock
+  // that stops meanwhile, on every phone)
+  const { until, ...mode } = live.mode;
+  return { ...live, mode: { ...mode, msLeft: Math.max(0, until - now) }, now };
+};
 
 export const isArcadeRoom = () => {
   const g = useGameStore.getState();
@@ -243,15 +251,20 @@ export function startPlayerSync(): () => void {
     // state comes, seconds later sometimes)
     if (settled) endRoundOnPhone(m.last?.gameOver ? "lost" : "lobby");
   });
+  const sentAt = hostClock();
   const offLive = roomRealtime.onEvent("arcade_round", (payload) => {
-    const m = payload as LiveMessage;
-    if (!m || typeof m.round_id !== "number") return;
+    if (typeof (payload as LiveMessage | null)?.round_id !== "number") return;
+    const { now: hostNow, mode: sent, ...m } = payload as LiveMessage;
+    const at = sentAt(hostNow, Date.now());
+    let mode: LexioRun | null = null;
+    if (sent) {
+      const { msLeft, ...rest } = sent;
+      mode = { ...rest, until: at + msLeft };
+    }
     useArcadeStore.setState({
       live: {
         ...m,
-        mode: m.mode
-          ? { multiplier: m.mode.multiplier, until: Date.now() + m.mode.msLeft, super: m.mode.super, tier: m.mode.tier }
-          : null,
+        mode,
       },
     });
   });

@@ -16014,23 +16014,43 @@ html .access-modal .access-modal__legal {
 }
 .history-fiesta {
   display: flex;
+  flex-direction: column;
   width: 100%;
   margin: 0;
   padding: 0;
+  gap: 0.25rem;
   list-style: none;
-  font-size: 0.875rem;
-}
-.history-fiesta {
-  flex-direction: row;
-  flex-wrap: wrap;
-  gap: 0.375rem;
 
   li {
-    padding: 0.125rem 0.5rem;
-    background: var(--clr-bg-primary-dim);
-    border: 0.125rem solid var(--clr-ink);
-    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.25rem 0.375rem;
+    font-size: 0.9375rem;
+    border-radius: 0.375rem;
+
+    &.is-me {
+      background: color-mix(in srgb, var(--h-tone) 22%, transparent);
+    }
   }
+}
+// (the name whole: a long one takes two lines, never cut)
+.history-fiesta__game {
+  flex: 1.2;
+  min-width: 0;
+}
+.history-fiesta__winner {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--h-tone);
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.history-fiesta__points {
+  min-width: 2.75rem;
+  text-align: right;
 }
 
 // "Mi usuario" on a phone with its six tabs (HISTORIAL, AVISOS…): each as

@@ -38,6 +38,7 @@ const useRandomWords = (
       setRandomWord(dailyBoard.word);
       setPossibleWords(dailyBoard.words);
       setHiddenLetterIndex(dailyBoard.hidden ?? 0);
+      rememberBoard(dailyBoard.word, dailyBoard.words);
       return;
     }
 

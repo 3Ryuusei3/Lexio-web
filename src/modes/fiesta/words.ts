@@ -61,6 +61,38 @@ export function missingLetters(word: string, pool: Map<string, number>): string[
 export const canForm = (word: string, pool: Map<string, number>) =>
   missingLetters(word, pool).length === 0;
 
+/** Which letters a word has, a bit each (anything else shares one) */
+const lettersMask = (word: string) => {
+  let mask = 0;
+  for (const c of word) {
+    const i = ALPHABET.indexOf(c);
+    mask |= 1 << (i < 0 ? 31 : i);
+  }
+  return mask;
+};
+/** Each dictionary's masks, worked out once: a board looks through the whole
+ *  list, for many base words */
+const masksOf = new WeakMap<readonly string[], Int32Array>();
+
+/** Words of the list that the letters of `letters` form */
+export function formable(letters: string, list: readonly string[], minLen: number, maxLen = letters.length): string[] {
+  let masks = masksOf.get(list);
+  if (!masks) {
+    masks = Int32Array.from(list, lettersMask);
+    masksOf.set(list, masks);
+  }
+  const others = ~lettersMask(letters);
+  const pool = letterCounts(letters);
+  const out: string[] = [];
+  for (let i = 0; i < list.length; i++) {
+    // (a letter that isn't there: out at once, as nearly every word)
+    if (masks[i] & others) continue;
+    const w = list[i];
+    if (w.length >= minLen && w.length <= maxLen && canForm(w, pool)) out.push(w);
+  }
+  return out;
+}
+
 /** Words of the list (other than `base`) that the letters of `base` form */
 export function subWords(
   base: string,
@@ -68,10 +100,14 @@ export function subWords(
   minLen = 4,
   maxLen = base.length - 1,
 ): string[] {
-  const pool = letterCounts(base);
-  return list.filter(
-    (w) => w !== base && w.length >= minLen && w.length <= maxLen && canForm(w, pool),
-  );
+  return formable(base, list, minLen, maxLen).filter((w) => w !== base);
+}
+
+/** The words not seen lately (all of them when hardly any is left) */
+export function unseen(list: readonly string[], recent: Set<string> | undefined): readonly string[] {
+  if (!recent?.size) return list;
+  const fresh = list.filter((w) => !recent.has(w));
+  return fresh.length >= 20 ? fresh : list;
 }
 
 export const byLength = (list: readonly string[], min: number, max: number) =>

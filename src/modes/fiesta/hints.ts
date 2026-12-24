@@ -60,6 +60,13 @@ export function boardFound(x: unknown): string[] {
   return [];
 }
 
+/** The whole board found */
+export function boardComplete(round: unknown, x: unknown): boolean {
+  if (!isBoardRound(round) || !round.board.length) return false;
+  const found = new Set(boardFound(x));
+  return round.board.every((w) => found.has(w));
+}
+
 /** As the round starts: the gift letter (null: not a board game) */
 export function startHints(game: FiestaGameId, round: unknown): BoardHints | null {
   if (!BOARD_HINT_GAMES.has(game) || !isBoardRound(round) || round.board.length === 0) return null;

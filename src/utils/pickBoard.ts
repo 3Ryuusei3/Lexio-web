@@ -43,7 +43,11 @@ export interface PickBoardInput {
 }
 
 /** A fresh board: at most this share of its words seen lately */
-const MAX_SEEN_SHARE = 0.35;
+export const MAX_SEEN_SHARE = 0.35;
+
+/** How much of a board was seen lately (its board word: all of it) */
+export const seenShare = (base: string, list: string[], seen: Set<string> | undefined) =>
+  !seen?.size ? 0 : seen.has(base) ? 1 : list.filter((w) => seen.has(w)).length / Math.max(1, list.length);
 
 /**
  * A level's board, as its BoardSpec says: the board word and the words to
@@ -113,22 +117,25 @@ export function pickBoard({
     return easyShare >= minEasyShare;
   };
 
-  const seenShare = (base: string, list: string[]) =>
-    !seenWords || seenWords.size === 0
-      ? 0
-      : seenWords.has(base)
-        ? 1
-        : list.filter((w) => seenWords.has(w)).length / Math.max(1, list.length);
-  // (fresh: only boards whose words were mostly not seen lately)
+  // (fresh: boards whose words were mostly not seen lately; if none comes
+  // up, the least seen of those that did)
   const pick = (candidates: string[], checkEasy: boolean, attempts: number, fresh = false) => {
     if (fresh && (!seenWords || seenWords.size === 0)) return null;
+    let least: { base: string; list: string[] } | null = null;
+    let leastSeen = Infinity;
     for (let i = 0; i < attempts && candidates.length > 0; i++) {
       const base = randomOf(candidates);
       if (fresh && seenWords!.has(base)) continue;
       const list = possibleFor(base);
-      if (isGoodBoard(list, checkEasy) && (!fresh || seenShare(base, list) <= MAX_SEEN_SHARE)) return { base, list };
+      if (!isGoodBoard(list, checkEasy)) continue;
+      const seen = fresh ? seenShare(base, list, seenWords) : 0;
+      if (seen <= MAX_SEEN_SHARE) return { base, list };
+      if (seen < leastSeen) {
+        leastSeen = seen;
+        least = { base, list };
+      }
     }
-    return null;
+    return least;
   };
 
   // Cartógrafo: the board chosen in the antesala

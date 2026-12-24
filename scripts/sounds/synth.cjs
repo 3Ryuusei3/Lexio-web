@@ -1871,6 +1871,43 @@
     }, asA, asB, (m, n, at, l) => put(m, bow(hz(n) * 2, l, 0.18, 4200), at)),
   });
 
+  // VERBENA (FIESTA): a theme of its own, a street party: a bouncing bass and
+  // chords on the off beat, a marimba tune that a brass band answers (16 bars)
+  const VE = { bpm: 126, chords: ["C", "Am", "F", "G", "C", "Am", "Dm", "G", "F", "G", "Em", "Am", "F", "G", "C", "G"] };
+  const veA = ["G5:.5 E5:.5 G5:.5 A5:1 G5:.5 E5:1", "C6:1 A5:.5 E5:.5 A5:2", "A5:.5 F5:.5 A5:.5 C6:1 A5:.5 F5:1", "B5:1 D6:.5 B5:.5 G5:2",
+    "G5:.5 E5:.5 G5:.5 A5:1 G5:.5 E5:1", "C6:1 D6:.5 C6:.5 A5:2", "F5:.5 A5:.5 D6:.5 C6:1 A5:.5 F5:1", "G5:1 A5:.5 B5:.5 D6:1 r:1"];
+  const veB = ["C6:1.5 A5:.5 F5:1 A5:1", "B5:1.5 D6:.5 G5:2", "B5:1 G5:.5 E5:.5 G5:1 B5:1", "C6:1.5 B5:.5 A5:2",
+    "A5:.5 C6:.5 F6:1 E6:.5 D6:.5 C6:1", "D6:1.5 B5:.5 G5:1 D6:1", "E6:1 D6:.5 C6:.5 G5:1 E5:1", "G5:.5 A5:.5 B5:.5 D6:.5 G6:1 r:1"];
+  Object.assign(caramelo, {
+    verbena0: () => theme({ ...VE, wet: 0.13 }, (m, c, b0, beat, bar) => {
+      const at = X(b0, beat, m), t = voice(CH[c], 4), [r] = voice(CH[c], 2);
+      [0.5, 1.5, 2.5, 3.5].forEach((b, i) => t.forEach((n) => { at(b, lp(ep(mtof(n), beat * 0.4, i % 2 ? 0.09 : 0.11), 2600)); at(b, marimba(mtof(n), 0.25, 0.08)); }));
+      [[0, r, 0.7], [1, r + 7, 0.6], [2, r, 0.7], [2.5, r + 12, 0.35], [3, r + 7, 0.6]].forEach(([b, n, d]) => at(b, bassN(n, beat * d, 0.44)));
+      [0, 2].forEach((b) => at(b, kick(0.5, 0.17, 110)));
+      [1, 3].forEach((b) => at(b, snap(0.34, seedOf(bar, b))));
+      for (let h = 0; h < 8; h++) at(h * 0.5, hat(h % 2 ? 0.1 : 0.05, false, 9300 + h));
+    }, veA, 0, (m, n, at) => { put(m, marimba(n, 0.6, 0.32), at); put(m, glock(n, 0.4, 0.05), at); }),
+    verbena1: () => theme({ ...VE, wet: 0.12 }, (m, c, b0, beat, bar) => {
+      const at = X(b0, beat, m);
+      for (let s = 0; s < 16; s++) at(s * 0.25, shaker([0.18, 0.07, 0.13, 0.09][s % 4], 9400 + s));
+      [1, 3].forEach((b) => at(b, clap(0.32, seedOf(bar, b))));
+      // (the clave: three and two)
+      (bar % 2 ? [1, 2] : [0, 1.5, 3]).forEach((b, i) => at(b, wood(1250, 0.24, seedOf(bar, 10 + i))));
+    }),
+    verbena2: () => theme({ ...VE, wet: 0.16 }, (m, c, b0, beat, bar) => {
+      const at = X(b0, beat, m), t = voice(CH[c], 4);
+      [0, 1, 2, 3].forEach((b) => at(b, kick(0.4, 0.14, 115)));
+      if (bar < 8) [1.5, 2].forEach((b, i) => t.forEach((n) => at(b, horn(mtof(n), beat * (i ? 0.7 : 0.3), 0.08))));
+      if (bar % 8 === 7) roll(m, b0, beat, bar, 0.2);
+    }, veB, 8, (m, n, at, l) => { put(m, horn(n, l * 0.9, 0.24, 1.2), at); put(m, horn(hz(n) / 2, l * 0.9, 0.14), at); }),
+    verbena3: () => both({ ...VE, wet: 0.18 }, (m, c, b0, beat, bar) => {
+      const at = X(b0, beat, m), t = voice(CH[c], 4);
+      [0.5, 1.5, 2.5, 3.5].forEach((b) => t.forEach((n) => at(b, supersaw(mtof(n), beat * 0.28, { vol: 0.045, cut: 3000, a: 0.004, r: 0.04 }))));
+      for (let h = 0; h < 4; h++) at(h + 0.5, hat(0.11, true, seedOf(bar, 20 + h)));
+      if (bar % 8 === 0) at(0, crash(0.2, seedOf(bar, 9)));
+    }, veA, veB, (m, n, at) => { put(m, glock(hz(n) * 2, 0.6, 0.11), at); put(m, kalimba(hz(n) * 2, 0.4, 0.14), at); }),
+  });
+
   const PACKS = { arcade, caramelo, neon };
   const SOUNDS = ["hit", "shuffle", "goal", "reveal", "end", "countdown", "win", "gameover", "music"];
   const cache = new Map();

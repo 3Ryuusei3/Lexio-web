@@ -10,6 +10,7 @@ import useGameStore from "../../store/useGameStore";
 import useLanguageWords from "../../hooks/useLanguageWords";
 import { getLanguageConstants } from "../../constant";
 import { pickBoard } from "../../utils/pickBoard";
+import { recentWords } from "../../utils/recentWords";
 import { CARD_BY_ID, computeEffects, floorEffects, type OwnedCard } from "../../modes/babel/cards";
 import { fateSet, floorBoard } from "../../modes/babel/floors";
 import {
@@ -320,13 +321,16 @@ function useMapBoards(floor: number) {
     const own = cards.map((c) => (c.id === "mapMaker" ? { ...c, pick: undefined } : c));
     const board = floorBoard(floor, floorEffects(computeEffects(own), floor));
     const { RARE_LETTERS } = getLanguageConstants(playLanguage);
-    const first = pickBoard({ words, easyWords, board, rareLetters: RARE_LETTERS, previousRoundsWords: previous });
+    // (words seen lately, any mode: fresh boards first, as the other floors)
+    const seenWords = recentWords();
+    const first = pickBoard({ words, easyWords, board, rareLetters: RARE_LETTERS, previousRoundsWords: previous, seenWords });
     const second = pickBoard({
       words,
       easyWords,
       board,
       rareLetters: RARE_LETTERS,
       previousRoundsWords: [...previous, first.word],
+      seenWords: new Set([...seenWords, first.word, ...first.possibleWords]),
     });
     setPlanMaps(
       floor,

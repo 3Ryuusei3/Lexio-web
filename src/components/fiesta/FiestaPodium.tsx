@@ -10,6 +10,7 @@ import useGameStore from "../../store/useGameStore";
 import { showToast } from "../../atoms/Toast";
 import useRoomManager from "../../hooks/useRoomManager";
 import { resetProgress } from "../../hooks/useRoomSync";
+import { useRoomRealtimeStore } from "../../realtime/roomRealtime";
 import { saveRoomSession } from "../../realtime/roomSession";
 import { resetFiesta } from "../../modes/fiesta/controller";
 import { Burst, PlayerTile, PodiumBlocks, ReactBar, ReactionsLayer, placeOf, useMe } from "./parts";
@@ -36,7 +37,8 @@ function useAnotherParty() {
       g.playerName,
       // (FIESTA has no difficulty)
       "easy",
-      undefined,
+      // (the group keeps its name)
+      useRoomRealtimeStore.getState().room?.name ?? undefined,
       "fiesta",
     );
     if (result.error || !result.data) {

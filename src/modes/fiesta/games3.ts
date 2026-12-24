@@ -5,6 +5,7 @@
  */
 import { RIGHT, up, type GameDef, type PlayState } from "./games";
 import {
+  BOARD_MAX,
   addFound,
   boardFrom,
   boardMiss,
@@ -12,6 +13,7 @@ import {
   emptyBoard,
   fullBoard,
   progressOf,
+  realWords,
   wordsStats,
   typed,
   withLast,
@@ -47,14 +49,13 @@ export const memoriza: GameDef<MemorizaRound> = {
   defaultTeam: "todos",
   rounds: 1,
   nominalMs: MEMORIZA_MS,
-  create({ easy, words: list, rng }) {
-    const all = Array.from(new Set([...easy, ...list]));
-    const board = boardFrom(byLength(easy, 7, 8), all, rng, 12);
+  create({ easy, rare, rng, recent }) {
+    const board = boardFrom(byLength(easy, 7, 8), easy, rng, 12, BOARD_MAX, recent);
     if (!board) return null;
     const targets = fullBoard(board.valid);
     return {
       letters: shuffle(up(board.base).split(""), rng),
-      valid: board.valid.map(up),
+      valid: realWords(board.base, { easy, rare }).map(up),
       board: targets.map(up),
       goal: Math.ceil(targets.length * 0.6),
     };
@@ -134,10 +135,9 @@ export const enOrden: GameDef<EnOrdenRound> = {
   defaultTeam: "juntos",
   rounds: 1,
   nominalMs: EN_ORDEN_MS,
-  create({ easy, words: list, rng, players }) {
+  create({ easy, rare, rng, players, recent }) {
     if (!players.length) return null;
-    const all = Array.from(new Set([...easy, ...list]));
-    const board = boardFrom(byLength(easy, 6, 7), all, rng, 8, 14);
+    const board = boardFrom(byLength(easy, 6, 7), easy, rng, 8, 14, recent);
     if (!board) return null;
     const targets = fullBoard(board.valid);
     const letters = shuffle(up(board.base).split(""), rng);
@@ -149,7 +149,7 @@ export const enOrden: GameDef<EnOrdenRound> = {
       letters,
       owners,
       order,
-      valid: board.valid.map(up),
+      valid: realWords(board.base, { easy, rare }).map(up),
       board: targets.map(up),
       goal: Math.ceil(targets.length / 2),
     };

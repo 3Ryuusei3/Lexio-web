@@ -26,7 +26,8 @@ import {
 import { seededRng, type Rng } from "./words";
 import { setFiestaActionHandler } from "./room";
 import type { PlayedCounts } from "./plan";
-import { PLAYABLE_GAMES } from "./registry";
+import { PLAYABLE_GAMES, wordsOfRound } from "./registry";
+import { recentWords, rememberBoard } from "../../utils/recentWords";
 import { setScoringLanguage } from "./games2";
 import { setGamesDictionary } from "./games5";
 import { setPartyLanguage } from "./words";
@@ -36,37 +37,49 @@ import { getPlayLanguage } from "../../i18n/playLanguage";
 const TICK_MS = 120;
 
 let words: EngineCtx["words"] | null = null;
+/** The language of the dictionaries loaded */
+let wordsLanguage = "";
 let clock: ReturnType<typeof setInterval> | null = null;
 
 /** The host's dice: seeded in a trial party (the same boards every time) */
 let rng: Rng = Math.random;
-const ctx = (): EngineCtx => ({ now: Date.now(), rng, words: words! });
+const ctx = (): EngineCtx => ({
+  now: Date.now(),
+  rng,
+  // (a trial party always has the same boards, whatever was seen before)
+  words: useFiestaStore.getState().trial ? words! : { ...words!, recent: recentWords() },
+});
 
-/** FIESTA has no difficulty: its boards come from the common words
- *  (Estándar) and every word of the full dictionary (Difícil) counts */
+/** FIESTA has no difficulty: every game is played with the common words
+ *  (Estándar). Experto is only for ¿EXISTE?'s real words, and so that no real
+ *  word passes for a made-up one */
 const listsFor = (language: string): WordListKey[] =>
   language === "en" ? ["en-easy", "en-hard"] : ["es-easy", "es-hard"];
 
-/** The dictionaries the games need (the room's language) */
-async function loadWords(): Promise<EngineCtx["words"]> {
+/** The dictionaries the games need, in the room's language (kept for the next
+ *  party, unless it's in the other one) */
+async function loadWords() {
   const language = getPlayLanguage() === "en" ? "en" : "es";
+  if (words && wordsLanguage === language) return;
+  const [easy, rare] = await Promise.all(listsFor(language).map((k) => loadWordList(k)));
   setScoringLanguage(language);
   setPartyLanguage(language);
-  const keys = listsFor(language);
-  const lists = await Promise.all(keys.map((k) => loadWordList(k)));
-  const easy = lists[0];
-  const main = lists[1];
-  const dict = new Set<string>();
-  for (const l of lists) for (const w of l) dict.add(w);
   // (ESCALERA and LEXIDLE check words as they come)
-  setGamesDictionary(dict);
-  return { easy, words: main, dict };
+  setGamesDictionary(easy);
+  words = { easy, rare, dict: new Set([...easy, ...rare]) };
+  wordsLanguage = language;
 }
 
 function apply(next: FiestaRunState | null) {
   if (!next) return;
-  const prev = useFiestaStore.getState().phase;
-  useFiestaStore.getState().patch(next);
+  const before = useFiestaStore.getState();
+  const prev = before.phase;
+  // A round begins: its words are seen (any mode's next boards avoid them)
+  if (next.phase === "play" && prev !== "play" && !next.trial && next.game) {
+    const [word, ...rest] = wordsOfRound(next.game, next.round);
+    if (word) rememberBoard(word, rest);
+  }
+  before.patch(next);
   if (next.phase === "podium" && prev !== "podium") onPartyEnd();
   else if (next.phase === "explain" && prev === "roulette" && next.game && next.roulette?.hand) savePlayed([next.game]);
 }
@@ -85,6 +98,7 @@ function onPartyEnd() {
         {
           list: f.list,
           count: f.plan.length,
+          ids: f.players.map((p) => p.id),
           games: f.history.map((g) => ({ g: g.game, t: g.team, p: g.points })),
         },
       ).catch((e) => console.error("Error saving FIESTA result:", e));
@@ -135,7 +149,7 @@ function savePlayed(plan: FiestaGameId[]) {
 export async function startFiesta(players: FiestaPlayer[]) {
   const s = useFiestaStore.getState();
   if (s.phase !== "idle") return;
-  words ??= await loadWords();
+  await loadWords();
   if (useFiestaStore.getState().phase !== "idle") return;
   setFiestaActionHandler(handleAction);
   // The first ones in, up to the room's size (the rest only watch)
@@ -159,7 +173,7 @@ export async function startFiesta(players: FiestaPlayer[]) {
 export async function resumeFiesta() {
   const s = useFiestaStore.getState();
   if (s.phase === "idle" || s.phase === "podium" || clock) return;
-  words ??= await loadWords();
+  await loadWords();
   setFiestaActionHandler(handleAction);
   stopClock();
   clock = setInterval(() => apply(tick(useFiestaStore.getState(), ctx())), TICK_MS);

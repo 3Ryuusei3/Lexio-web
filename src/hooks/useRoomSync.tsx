@@ -20,6 +20,7 @@ import { countLetters, canFormWord } from "../utils";
 import { showToast } from "../atoms/Toast";
 import { getMode, isGameModeId } from "../modes";
 import Difficulty from "../types/Difficulty";
+import { rememberBoard } from "../utils/recentWords";
 import { buildLastLevelWords } from "../realtime/roundEnd";
 
 const FINALIZE_SYNC_TIMEOUT_MS = 2500;
@@ -243,7 +244,10 @@ export default function useRoomSync() {
       if (!alreadySet) {
         if (!words || words.length === 0) return; // diccionario aún cargando
         store.setRandomWord(room.current_word);
-        store.setPossibleWords(computePossibleWords(room.current_word, words));
+        const list = computePossibleWords(room.current_word, words);
+        store.setPossibleWords(list);
+        // (seen on this phone too: its own games avoid them)
+        rememberBoard(room.current_word, list);
         store.setHiddenLetterIndex(
           Math.floor(Math.random() * room.current_word.length),
         );

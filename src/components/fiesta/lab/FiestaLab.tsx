@@ -28,6 +28,7 @@ import { labDispatch, setLabActionSink, type ActionMessage } from "../../../mode
 import { shareUnchanged } from "../../../modes/fiesta/share";
 import type { FiestaAction, FiestaChoose, FiestaCount, FiestaGameId, FiestaList, FiestaMod, FiestaPlayer } from "../../../modes/fiesta/types";
 import { FIESTA_COUNTS } from "../../../modes/fiesta/types";
+import FiestaSign from "../FiestaSign";
 import FiestaTv from "../FiestaTv";
 import FiestaPhone from "../FiestaPhone";
 import { botAction } from "./bots";
@@ -99,6 +100,8 @@ function LabView({ view }: { view: "tv" | "phone" }) {
   return (
     <main>
       <div className="container pos-rel">{view === "tv" ? <FiestaTv /> : <FiestaPhone />}</div>
+      {/* (in the app, FiestaScreen puts them over both) */}
+      <FiestaSign />
     </main>
   );
 }
