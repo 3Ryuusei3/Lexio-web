@@ -465,7 +465,7 @@
     "created": "¡SALA CREADA!",
     "youAreIn": "¡ESTÁS DENTRO!",
     "roomTitle": "SALA {{code}}",
-    "lateWaiting": "LA PARTIDA YA HA EMPEZADO: ENTRARÁS EN CUANTO ACABE ESTE NIVEL",
+    "lateWaiting": "ENTRAS AL ACABAR ESTE NIVEL",
     "modeTitle": "SALA {{mode}}",
     "errors": {
       "gone": "LA SALA YA NO EXISTE",
@@ -2738,11 +2738,10 @@
         },
         "fromPlayers": "DESDE {{n}} JUGADORES"
       },
-      "trial": "PARTIDA DE PRUEBA",
-      "trialHint": "3 JUEGOS FÁCILES, SIEMPRE LOS MISMOS, PARA APRENDER ANTES DE LA DE VERDAD",
       "host": "ANFITRIÓN",
       "makeHost": "HACER ANFITRIÓN",
       "hostNote": "EL ANFITRIÓN LLEVA EL MANDO: DICE CUÁNDO SE SIGUE DESDE SU MÓVIL. POR DEFECTO, EL PRIMERO QUE ENTRA; LA TELE PUEDE CAMBIARLO AQUÍ O TOCANDO A OTRO JUGADOR DURANTE LA FIESTA.",
+      "hostNotePhone": "EL ANFITRIÓN LLEVA EL MANDO: DICE CUÁNDO SE SIGUE DESDE SU MÓVIL",
       "choose": "CÓMO SALEN LOS JUEGOS",
       "chooses": {
         "reel": "RULETA",
@@ -3134,7 +3133,7 @@
           "wait": "ESPERA LA SIGUIENTE ORDEN"
         },
         "explain": {
-          "1": "LAS LETRAS NO CAMBIAN, PERO CADA 12 S LA TELE DA UNA ORDEN",
+          "1": "LAS LETRAS NO CAMBIAN, PERO CADA 16 S LA TELE DA UNA ORDEN",
           "2": "ESCRIBE UNA PALABRA QUE LA CUMPLA ANTES DEL TAC",
           "3": "CADA ORDEN SEGUIDA VALE MÁS: ×1, ×2, ×3, ×4. SI FALLAS UNA, VUELVES A ×1"
         },

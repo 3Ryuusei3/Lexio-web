@@ -480,7 +480,7 @@
     "created": "ROOM READY!",
     "youAreIn": "YOU'RE IN!",
     "roomTitle": "ROOM {{code}}",
-    "lateWaiting": "THE GAME HAS ALREADY STARTED: YOU'LL JOIN AS SOON AS THIS LEVEL ENDS",
+    "lateWaiting": "YOU'RE IN AFTER THIS LEVEL",
     "modeTitle": "{{mode}} ROOM",
     "errors": {
       "gone": "THIS ROOM NO LONGER EXISTS",
@@ -2753,11 +2753,10 @@
         },
         "fromPlayers": "FROM {{n}} PLAYERS"
       },
-      "trial": "PRACTICE PARTY",
-      "trialHint": "3 EASY GAMES, ALWAYS THE SAME, TO LEARN BEFORE THE REAL ONE",
       "host": "HOST",
       "makeHost": "MAKE HOST",
       "hostNote": "THE HOST HAS THE REMOTE: THEY SAY WHEN TO GO ON FROM THEIR PHONE. BY DEFAULT, THE FIRST ONE IN; THE TV CAN CHANGE IT HERE OR BY TAPPING ANOTHER PLAYER DURING THE PARTY.",
+      "hostNotePhone": "THE HOST HAS THE REMOTE: THEY SAY WHEN TO GO ON, FROM THEIR PHONE",
       "choose": "HOW GAMES COME UP",
       "chooses": {
         "reel": "ROULETTE",
@@ -3149,7 +3148,7 @@
           "wait": "WAIT FOR THE NEXT ORDER"
         },
         "explain": {
-          "1": "THE LETTERS NEVER CHANGE, BUT EVERY 12 S THE TV GIVES AN ORDER",
+          "1": "THE LETTERS NEVER CHANGE, BUT EVERY 16 S THE TV GIVES AN ORDER",
           "2": "TYPE A WORD THAT OBEYS IT BEFORE THE TOCK",
           "3": "EACH ORDER IN A ROW IS WORTH MORE: ×1, ×2, ×3, ×4. MISS ONE AND YOU'RE BACK TO ×1"
         },
