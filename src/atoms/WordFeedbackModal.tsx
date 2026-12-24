@@ -23,11 +23,21 @@ interface WordFeedbackModalProps {
 }
 
 type FeedbackKind = "word" | "feedback";
+type WordAction = "add" | "remove";
+/** A word sent from this window: listed in it (`ok`: it has arrived) */
+interface SentWord {
+  word: string;
+  action: WordAction;
+  ok: boolean;
+}
 const MAX_FEEDBACK_LENGTH = 1000;
 
 /**
  * "¿Falta algo?": report a word (add / remove) or send general feedback
  * about the game. Both go to the `requests` table (type word / feedback).
+ * It stays open until the player closes it: a word sent goes to the list and
+ * the input is empty again (never disabled: that closes a phone's keyboard),
+ * so several go one after another.
  */
 export default function WordFeedbackModal({
   isOpen,
@@ -40,9 +50,14 @@ export default function WordFeedbackModal({
   const wordInputRef = useRef<HTMLInputElement>(null);
   const [kind, setKind] = useState<FeedbackKind>("word");
   const [word, setWord] = useState("");
-  const [action, setAction] = useState<"add" | "remove">("add");
+  const [action, setAction] = useState<WordAction>("add");
   const [message, setMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [sent, setSent] = useState<SentWord[]>([]);
+  const [feedbackSent, setFeedbackSent] = useState(false);
+  // Which opening of the window this is: a word that fails once it's closed
+  // doesn't come back to the input
+  const openingRef = useRef(0);
 
   const originalWord = useMemo(() => {
     if (!lastLevelWords || lastLevelWords.length === 0) return "";
@@ -55,52 +70,70 @@ export default function WordFeedbackModal({
   }, [lastLevelWords]);
 
   const handleClose = () => {
+    openingRef.current++;
     setModalOpen(false);
     setWord("");
     setAction("add");
     setMessage("");
     setKind("word");
+    setSent([]);
+    setFeedbackSent(false);
   };
 
-  const handleSubmit = async () => {
-    const isWord = kind === "word";
-    if (isWord ? !word.trim() : !message.trim()) {
-      showToast(
-        t(
-          isWord
-            ? "wordFeedback.errorEmpty"
-            : "wordFeedback.errorEmptyFeedback",
-        ),
-        "error",
-      );
+  const sendWord = async () => {
+    const value = word.trim().toLowerCase();
+    if (!value) {
+      showToast(t("wordFeedback.errorEmpty"), "error");
       return;
     }
+    const same = (s: SentWord) => s.word === value && s.action === action;
+    if (sent.some(same)) {
+      showToast(t("wordFeedback.already"), "error");
+      return;
+    }
+    const opening = openingRef.current;
+    setSent((list) => [...list, { word: value, action, ok: false }]);
+    setWord("");
+    const error = await submitWordRequest({
+      word: value,
+      difficulty,
+      originalWord: originalWord.toLowerCase(),
+      action,
+      roomName,
+    }).then(
+      (res) => res.error,
+      (err: unknown) => err ?? true,
+    );
+    if (error) {
+      showToast(t("wordFeedback.errorSubmit"), "error");
+      console.error("Error submitting request:", error);
+    }
+    if (opening !== openingRef.current) return;
+    setSent((list) =>
+      error ? list.filter((s) => !same(s)) : list.map((s) => (same(s) ? { ...s, ok: true } : s)),
+    );
+    // Not sent: back to the input, unless the next one is being written
+    if (error) setWord((now) => now || value);
+  };
 
+  const sendFeedback = async () => {
+    if (!message.trim()) {
+      showToast(t("wordFeedback.errorEmptyFeedback"), "error");
+      return;
+    }
+    const opening = openingRef.current;
     setIsSubmitting(true);
     try {
-      const { error } = isWord
-        ? await submitWordRequest({
-            word: word.trim().toLowerCase(),
-            difficulty,
-            originalWord: originalWord.toLowerCase(),
-            action,
-            roomName,
-          })
-        : await submitFeedback({
-            message: message.trim().slice(0, MAX_FEEDBACK_LENGTH),
-            difficulty,
-            roomName,
-          });
-
-      if (error) {
-        showToast(t("wordFeedback.errorSubmit"), "error");
-        console.error("Error submitting request:", error);
-      } else {
-        showToast(
-          t(isWord ? "wordFeedback.success" : "wordFeedback.successFeedback"),
-          "success",
-        );
-        handleClose();
+      const { error } = await submitFeedback({
+        message: message.trim().slice(0, MAX_FEEDBACK_LENGTH),
+        difficulty,
+        roomName,
+      });
+      if (error) throw error;
+      showToast(t("wordFeedback.successFeedback"), "success");
+      if (opening === openingRef.current) {
+        setMessage("");
+        setFeedbackSent(true);
       }
     } catch (err) {
       showToast(t("wordFeedback.errorSubmit"), "error");
@@ -110,13 +143,15 @@ export default function WordFeedbackModal({
     }
   };
 
+  const handleSubmit = () => void (kind === "word" ? sendWord() : sendFeedback());
+
   const handleModalKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key !== "Enter") return;
     e.stopPropagation();
     // Enter sends from the word input; in the textarea it's a new line
-    if (e.target !== wordInputRef.current || isSubmitting) return;
+    if (e.target !== wordInputRef.current) return;
     e.preventDefault();
-    void handleSubmit();
+    if (!e.repeat) handleSubmit();
   };
 
   if (!isOpen) {
@@ -168,7 +203,7 @@ export default function WordFeedbackModal({
               placeholder={t("wordFeedback.inputPlaceholder")}
               value={word}
               onChange={(e) => setWord(e.target.value)}
-              disabled={isSubmitting}
+              enterKeyHint="send"
               autoComplete="off"
               autoCorrect="off"
               spellCheck={false}
@@ -182,7 +217,6 @@ export default function WordFeedbackModal({
                   value="add"
                   checked={action === "add"}
                   onChange={() => setAction("add")}
-                  disabled={isSubmitting}
                 />
                 <span>{t("wordFeedback.actionAdd")}</span>
               </label>
@@ -193,11 +227,27 @@ export default function WordFeedbackModal({
                   value="remove"
                   checked={action === "remove"}
                   onChange={() => setAction("remove")}
-                  disabled={isSubmitting}
                 />
                 <span>{t("wordFeedback.actionRemove")}</span>
               </label>
             </div>
+
+            {sent.length > 0 && (
+              <div className="feedback-modal__sent" aria-live="polite">
+                <small>{t("wordFeedback.sent", { n: sent.length })}</small>
+                <ul>
+                  {[...sent].reverse().map((s) => (
+                    <li
+                      key={`${s.action}-${s.word}`}
+                      className={`${s.action === "add" ? "is-add" : "is-remove"} ${s.ok ? "" : "is-going"}`}
+                      aria-label={`${t(s.action === "add" ? "wordFeedback.actionAdd" : "wordFeedback.actionRemove")}: ${s.word}`}
+                    >
+                      {s.action === "add" ? "+" : "−"} {s.word}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             <h6 className="highlight txt-center">
               {action === "remove"
@@ -231,9 +281,12 @@ export default function WordFeedbackModal({
 
         <div className="modal__footer">
           <button onClick={handleClose} className="btn btn--ghost">
-            {t("wordFeedback.cancel")}
+            {t(sent.length || feedbackSent ? "common.close" : "wordFeedback.cancel")}
           </button>
           <button
+            // (the tap doesn't take the focus from the input: on phones the
+            // keyboard stays up for the next word)
+            onMouseDown={(e) => e.preventDefault()}
             onClick={handleSubmit}
             disabled={isSubmitting}
             className="btn modal__primary"

@@ -4526,6 +4526,10 @@ html:not(.mobile) .fiesta-phone__back {
   box-shadow: 0 0.1875rem 0 var(--clr-ink);
   cursor: pointer;
 
+  // (phones keep the hover after a tap: every button's yellow stayed on)
+  &:hover {
+    background: var(--clr-cream);
+  }
   &:active {
     translate: 0 0.1875rem;
     box-shadow: none;

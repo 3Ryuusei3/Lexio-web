@@ -24,6 +24,7 @@ paths:
 - Votos de palabras: Woting (`../voting-app`). Ambos fáciles → Estándar; fácil + difícil → Difícil; ambos difíciles → Experto.
 
 ## Peticiones de los jugadores (`requests`, `type = 'word'`)
+- La ventana (`atoms/WordFeedbackModal`) no se cierra al enviar (pedido por el usuario): el campo se vacía sin perder el foco (nunca `disabled`, cierra el teclado), la palabra pasa a la lista de ENVIADAS y la que falla vuelve al campo. La cierra el jugador.
 - `action = add`: a su dificultad y a las más difíciles (y a FÁCIL si es muy conocida). `remove` de Estándar → sale de Estándar y FÁCIL, queda en Difícil y Experto; `remove` de Difícil → solo Experto (si no está en Experto, fuera). No se aplican nombres propios, palabras inexistentes, formas con pronombre pegado (irte) ni comentarios.
 - También desde «MI USUARIO» › ADMIN › PALABRAS (ver `accounts.md`): COPIAR da la lista en JSON y HECHA / MARCAR TODAS HECHAS las marca (`admin_set_requests`).
 - La tabla no se lee con la clave anónima (RLS): el usuario la exporta desde el SQL Editor (`select json_agg(r order by r.created_at) from public.requests r where r.type = 'word';`, una fila → CSV) y, aplicadas, las marca: `update public.requests set state = 'done', status = 'done', updated_at = now() where type = 'word' and id <= N;`.

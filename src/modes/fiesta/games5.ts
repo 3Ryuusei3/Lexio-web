@@ -41,6 +41,9 @@ export function someWord(len: number): string | null {
 
 /** A new tile every this long (the last one never shows) */
 export const DESTAPA_STEP_MS = 1700;
+/** To write it once the last tile that shows is up (its own step apart):
+ *  without it whoever only saw it then had no time */
+export const DESTAPA_WRITE_MS = 8000;
 /** A wrong word: no other try for this long */
 export const DESTAPA_BLOCK_MS = 1500;
 /** For each tile still hidden when it was written */
@@ -79,8 +82,8 @@ export const destapa: GameDef<DestapaRound> = {
     const word = up(pick(unseen(pool, recent), rng));
     return { word, order: shuffle([...word].map((_, i) => i), rng) };
   },
-  // Every tile but the last, and a moment to write it
-  playMs: (round) => DESTAPA_STEP_MS * (round.word.length - 1) + 2500,
+  // Every tile but the last, and time to write it
+  playMs: (round) => DESTAPA_STEP_MS * (round.word.length - 1) + DESTAPA_WRITE_MS,
   initState: () => ({ answers: {}, x: { ...emptyWords(), blocked: {} } satisfies DestapaX }),
   act(round, state, from, value, ms) {
     if (state.answers[from]) return null;
