@@ -60,6 +60,13 @@ describe("SE DESTAPA", () => {
     expect(r.players[1].misses).toBe(1);
     expect(r.players[3].ok).toBeNull();
   });
+
+  it("there is time to write it once every tile that shows is up", () => {
+    const round = { word: "CASAS", order: [4, 0, 2, 1, 3] };
+    const lastTile = DESTAPA_STEP_MS * (round.word.length - 2);
+    expect(destapaShown(round, lastTile)).toBe(4);
+    expect(destapa.playMs(round, 1) - lastTile).toBeGreaterThanOrEqual(9000);
+  });
 });
 
 describe("ESCALERA", () => {

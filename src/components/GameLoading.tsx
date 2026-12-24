@@ -16,6 +16,7 @@ import {
   keyboardPrimedByTap,
   primeKeyboardWithoutTap,
   primeMobileKeyboard,
+  releaseMobileKeyboard,
 } from "../utils/mobileKeyboard";
 import useMobileUserAgent from "../hooks/useMobileUserAgent";
 
@@ -93,6 +94,9 @@ function Countdown({ keepWord = false }: { keepWord?: boolean }) {
   // Before the 3: the mode's tile (its symbol, in its colour)
   const modeSymbol = MODE_SYMBOL[gameMode];
   const isMobile = useMobileUserAgent();
+  // FIESTA: the roulette comes next, nothing to type yet. The countdown has
+  // the whole screen and each game opens the keyboard when it needs it
+  const typesNext = isMobile && gameMode !== "fiesta";
   const audioRef = useRef<HTMLAudioElement | null>(null);
   // En multiplayer, la palabra ya está establecida por GameRoom o GameLobby
   // Solo generar palabra en singleplayer
@@ -123,11 +127,13 @@ function Countdown({ keepWord = false }: { keepWord?: boolean }) {
   // doesn't count): whoever didn't tap to start gets a «¡LISTO!» to tap
   // during the countdown, and the keyboard is up when the board comes
   const [needsTap, setNeedsTap] = useState(
-    () => isMobile && autoKeyboard() && !keyboardPrimedByTap(),
+    () => typesNext && autoKeyboard() && !keyboardPrimedByTap(),
   );
   useEffect(() => {
-    if (isMobile) primeKeyboardWithoutTap();
-  }, [isMobile]);
+    if (typesNext) primeKeyboardWithoutTap();
+    // (still up from the room, e.g. from writing the name)
+    else if (isMobile) releaseMobileKeyboard();
+  }, [isMobile, typesNext]);
   const readyTap = () => {
     primeMobileKeyboard();
     setNeedsTap(false);
@@ -187,7 +193,7 @@ function Countdown({ keepWord = false }: { keepWord?: boolean }) {
     <>
       <div
         className={`game__container game__container--loading countdown--${gameMode}`}
-        onClick={isMobile ? () => primeMobileKeyboard() : undefined}
+        onClick={typesNext ? () => primeMobileKeyboard() : undefined}
       >
         {/* The mode's sign, where the round's ones come next (on the box's
             edge; phones: under the logo) */}
@@ -248,7 +254,7 @@ function Countdown({ keepWord = false }: { keepWord?: boolean }) {
           {t("game.readyKeyboard")}
         </button>
       )}
-      {isMobile && <KeyboardReserve onActivate={() => primeMobileKeyboard()} />}
+      {typesNext && <KeyboardReserve onActivate={() => primeMobileKeyboard()} />}
     </>
   );
 }
