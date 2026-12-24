@@ -11229,6 +11229,21 @@ html:not(.mobile) .game__container--loading.game__container:has(> .screen-ribbon
 // (its size comes from its own height, so it needs one)
 .mobile body:not(.kb-reserve) .game__container--loading {
   flex: 1 1 auto;
+  // Sign, title and number together, a bit over the middle (the number
+  // alone in what was left looked too low)
+  padding-bottom: 14vh;
+
+  .loading__container {
+    --size: min(11rem, 26vh);
+    flex: 0 0 auto;
+    height: calc(var(--size) * 1.7);
+  }
+  > .screen-ribbon.countdown-sign {
+    font-size: 1.75rem;
+  }
+  > h2 {
+    font-size: 1.375rem;
+  }
 }
 .countdown__tile.is-mode {
   background: var(--mode);
@@ -16637,4 +16652,48 @@ html:not(.mobile) .game__container--home > .h-section > .home__container.home__c
   flex: 0 0 auto;
   font-size: 0.8125rem;
   color: var(--clr-accent-primary);
+}
+
+// ── The waiting room, players and host the same (Dec 2026): what's going on,
+// in the button at the bottom; the list takes the rest of the screen ──────
+.room-players__need {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.3;
+  text-align: center;
+  color: var(--clr-accent-primary);
+}
+.room-lobby__action {
+  display: flex;
+  margin-top: auto;
+
+  .btn {
+    flex: 1 1 0;
+    max-width: none;
+  }
+}
+// (it isn't a broken button: it says what's being waited for)
+.btn.room-waiting:disabled {
+  color: var(--clr-cream) !important;
+  background: var(--clr-dark);
+  opacity: 1;
+  cursor: default;
+}
+.mobile .game__container--join:has(> .room-lobby) {
+  flex: 1 1 auto;
+
+  > .room-lobby {
+    flex: 1 1 auto;
+  }
+  .room-players,
+  .room-invite {
+    flex: 1 1 auto;
+  }
+  .room-invite {
+    justify-content: center;
+  }
+  .captain-note {
+    margin-top: auto;
+    font-size: 0.875rem;
+  }
 }

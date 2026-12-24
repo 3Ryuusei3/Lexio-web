@@ -110,8 +110,7 @@ export default function GameRoom() {
     joinedRef.current = n;
   }, [nonHostPlayers.length]);
 
-  /** trial (FIESTA): a short practice party, always the same */
-  const handleStart = async (trial = false) => {
+  const handleStart = async () => {
     if (!roomCode || !canStart || isStarting || !randomWord) return;
     // INFINITO / BABEL: a fresh run and its welcome first, on every device
     // (sent with the run); the host starts the round from it
@@ -133,7 +132,7 @@ export default function GameRoom() {
       // FIESTA: a fresh party (it starts after the countdown)
       if (isFiesta) {
         const { resetFiesta } = await import("../modes/fiesta/controller");
-        resetFiesta(trial);
+        resetFiesta();
       }
       // SPRINT: its first boards, picked while the room waited
       if (isSprint && useSprintStore.getState().boards.length === 0) {
@@ -208,7 +207,7 @@ export default function GameRoom() {
   const howtoButton = roomHowto && (
     <button
       type="button"
-      className={`btn btn--sm btn--ghost room-howto-btn ${howtoNew ? "howto-btn--new" : ""}`}
+      className={`btn home-howto ${howtoNew ? "howto-btn--new" : ""}`}
       onClick={() => setHowtoPicker(true)}
     >
       {t("onboarding.common.room.button")}
@@ -313,7 +312,9 @@ export default function GameRoom() {
           <h3 className="lost txt-center">{t("room.noPlayers")}</h3>
         )}
       </div>
-      {isFiesta && fiestaPlayers.length > 0 && <p className="captain-note">★ {t("fiesta.room.hostNote")}</p>}
+      {/* Why it can't start yet, where the players will show up */}
+      {isHost && !canStart && <p className="room-players__need">{t("room.needPlayer")}</p>}
+      {isFiesta && fiestaPlayers.length > 0 && <p className="captain-note">★ {t(isHost ? "fiesta.room.hostNote" : "fiesta.room.hostNotePhone")}</p>}
       {isBabel && (
         <p className="captain-note">
           ★{" "}
@@ -352,7 +353,7 @@ export default function GameRoom() {
   );
 
   const startBlock = (
-    <div className="v-section gap-sm f-jc-c f-ai-c">
+    <div className={isMobile ? "screen-actions" : "room-lobby__action"}>
       <button
         className="btn btn--start"
         disabled={!canStart || isStarting}
@@ -360,21 +361,14 @@ export default function GameRoom() {
       >
         {t("room.startGame")}
       </button>
-      {/* FIESTA: a practice party first (3 easy games, always the same) */}
-      {isFiesta && (
-        <button
-          type="button"
-          className="btn btn--sm btn--ghost"
-          disabled={!canStart || isStarting}
-          onClick={() => void handleStart(true)}
-        >
-          {t("fiesta.room.trial")}
-        </button>
-      )}
-      {isFiesta && <small className="txt-center">{t("fiesta.room.trialHint")}</small>}
-      {!canStart && (
-        <small className="txt-center">{t("room.needPlayer")}</small>
-      )}
+    </div>
+  );
+  // Players: the same place says that the host starts it
+  const waitingBlock = (
+    <div className={isMobile ? "screen-actions" : "room-lobby__action"}>
+      <button type="button" className="btn room-waiting" disabled>
+        {rtRoomState && rtRoomState !== "room" ? t("room.lateWaiting") : t("game.waitingForHost")}
+      </button>
     </div>
   );
 
@@ -402,6 +396,7 @@ export default function GameRoom() {
         <BackHomeButton className="back-control--corner" />
         {/* Computers (e.g. the main screen everyone looks at): full screen */}
         <div className="panel-actions">
+          {!isHost && !showJoinForm && howtoButton}
           <FullscreenButton />
         </div>
         {/* Ribbon on the panel's top edge: what this screen is */}
@@ -424,7 +419,7 @@ export default function GameRoom() {
             )}
             {isFiesta && <FiestaRoomSettings />}
             {isSprint && <SprintKindPicker />}
-            {startBlock}
+            {!isMobile && startBlock}
           </div>
         ) : showJoinForm ? (
           <div className="game__room">
@@ -477,27 +472,21 @@ export default function GameRoom() {
           </div>
         ) : (
           <div className="room-lobby">
-            <div className="score__container--box dark room-lobby__status">
-              <p className="txt-center">
-                {rtRoomState && rtRoomState !== "room"
-                  ? t("room.lateWaiting")
-                  : t("game.waitingForHost")}
-              </p>
-            </div>
             {isSprint && sprintKind !== "solo" && (
               <p className="sprint-kind__note">
                 <b>{t(`sprint.kinds.${sprintKind}`)}</b> {t(`sprint.kindDesc.${sprintKind}`)}
               </p>
             )}
             <RoomLanguageBar />
-            {howtoButton}
             {roomTabs}
+            {!isMobile && waitingBlock}
           </div>
         )}
         {showJoinForm && !isMobile && joinAction}
       </div>
       {/* Mobile: outside the panel, stuck to the bottom of the screen */}
       {showJoinForm && isMobile && joinAction}
+      {!showJoinForm && isMobile && (isHost ? startBlock : waitingBlock)}
       {inviting && roomCode && (
         <InviteModal code={roomCode} onClose={() => setInviting(false)} />
       )}
