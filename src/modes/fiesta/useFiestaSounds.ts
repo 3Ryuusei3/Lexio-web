@@ -6,17 +6,33 @@
  */
 import { useEffect, useRef } from "react";
 
-import useFiestaStore from "../../store/useFiestaStore";
-import { preloadSfx, sfx } from "../../utils/sfx";
-import type { GameResult } from "./types";
+import useFiestaStore, { type FiestaRunState } from "../../store/useFiestaStore";
+import { playPerfect, preloadSfx, sfx } from "../../utils/sfx";
+import { boardComplete } from "./hints";
+import type { PescaRound, PescaX } from "./games2";
+import type { FiestaGameId, GameResult } from "./types";
+import type { Attempt } from "./words";
 
 /** The sound of a round's result */
 function resultSound(r: GameResult) {
+  // The whole board: the fanfare, as a perfect level
+  const { round, play } = useFiestaStore.getState();
+  if (boardComplete(round, play.x)) return playPerfect();
   if (r.revealKey === "fiesta.reveal.boom") return sfx("boom");
   const outcomes = Object.values(r.players);
   if (r.team === "juntos") return sfx(r.teamOk ? "right" : "lifeLost");
   sfx(outcomes.some((o) => o.ok) ? "right" : "miss");
 }
+
+/** Games without a board to fill where a word (or AHORCADO's letter) can be
+ *  right: the word list has its own sound. Not LEXIDLE: it only says it's sent */
+const SOUNDS_RIGHT = new Set<FiestaGameId>(["desorden", "sinLaE", "destapa", "masLarga", "ahorcado", "escalera"]);
+/** Each player's last try that went right (a new object each time) */
+const rightTries = (s: FiestaRunState) =>
+  Object.values((s.play.x as { last?: Record<number, Attempt> } | undefined)?.last ?? {}).filter((a) => a.ok);
+/** PESCA: good fish out of the water */
+const goodCatches = (s: FiestaRunState) =>
+  Object.keys((s.play.x as PescaX | undefined)?.caught ?? {}).filter((i) => (s.round as PescaRound).fish[Number(i)]?.good).length;
 
 export default function useFiestaSounds() {
   const phase = useFiestaStore((s) => s.phase);
@@ -27,7 +43,7 @@ export default function useFiestaSounds() {
 
   useEffect(() => {
     if (phase !== "idle") {
-      preloadSfx("roulette", "rouletteStop", "go", "right", "miss", "lifeLost", "speedUp", "points", "podium", "sign");
+      preloadSfx("roulette", "rouletteStop", "go", "right", "miss", "lifeLost", "speedUp", "points", "podium", "sign", "win");
     }
   }, [phase]);
 
@@ -43,6 +59,21 @@ export default function useFiestaSounds() {
     else if (phase === "score") sfx("points");
     else if (phase === "podium") sfx("podium");
   }, [phase]);
+
+  // A word found (any phone): the same tap as on a normal board
+  useEffect(() => {
+    if (phase !== "play" || !game) return;
+    preloadSfx("hit");
+    return useFiestaStore.subscribe((s, prev) => {
+      if (s.phase !== "play" || s.play === prev.play || s.play.x === prev.play.x) return;
+      if (game === "pesca") {
+        if (goodCatches(s) > goodCatches(prev)) sfx("hit");
+      } else if (SOUNDS_RIGHT.has(game)) {
+        const before = rightTries(prev);
+        if (rightTries(s).some((a) => !before.includes(a))) sfx("hit");
+      }
+    });
+  }, [phase, game]);
 
   // PATATA CALIENTE: tick-tock while it burns, twice as fast in the last 5 s
   useEffect(() => {

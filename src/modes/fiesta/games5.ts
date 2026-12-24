@@ -8,16 +8,18 @@
 import { RIGHT, SHORT_ROUNDS, everyoneAnswered, up, type GameDef, type PlayState } from "./games";
 import { emptyWords, nextInRing, typed, withLast, type WordsX } from "./games2";
 import type { PlayerOutcome } from "./types";
-import { ALPHABET, byLength, cleanWord, pick, seededRng, shuffle } from "./words";
+import { ALPHABET, byLength, cleanWord, pick, seededRng, shuffle, unseen } from "./words";
 
 const plain = (w: string) => [...w].every((c) => ALPHABET.includes(c));
 
-/** The whole dictionary, for games that check words on the host as they come
- *  (set by the controller and by each round's create) */
+/** The words that count (Estándar), for games that check them on the host as
+ *  they come (set by the controller and by each round's create) */
 let dictionary: Set<string> | null = null;
-export const setGamesDictionary = (dict: Set<string>) => {
-  if (dict !== dictionary) {
-    dictionary = dict;
+let dictionaryOf: readonly string[] | null = null;
+export const setGamesDictionary = (words: readonly string[]) => {
+  if (words !== dictionaryOf) {
+    dictionaryOf = words;
+    dictionary = new Set(words);
     graphs.clear();
     byLen.clear();
   }
@@ -70,11 +72,11 @@ export const destapa: GameDef<DestapaRound> = {
   teams: ["todos", "juntos"],
   defaultTeam: "todos",
   rounds: SHORT_ROUNDS,
-  create({ easy, dict, rng }) {
-    setGamesDictionary(dict);
+  create({ easy, rng, recent }) {
+    setGamesDictionary(easy);
     const pool = byLength(easy, 5, 8).filter(plain);
     if (!pool.length) return null;
-    const word = up(pick(pool, rng));
+    const word = up(pick(unseen(pool, recent), rng));
     return { word, order: shuffle([...word].map((_, i) => i), rng) };
   },
   // Every tile but the last, and a moment to write it
@@ -231,11 +233,11 @@ export const escalera: GameDef<EscaleraRound> = {
   defaultTeam: "juntos",
   rounds: 1,
   nominalMs: ESCALERA_MS,
-  create({ easy, dict, rng }) {
-    setGamesDictionary(dict);
+  create({ easy, rng, recent }) {
+    setGamesDictionary(easy);
     const common = new Set(byLength(easy, LADDER_LEN, LADDER_LEN).filter(plain));
     // A common start, and a common end 4–6 steps away
-    for (const start of shuffle([...common], rng).slice(0, 60)) {
+    for (const start of shuffle(unseen([...common], recent), rng).slice(0, 60)) {
       let frontier = [start];
       const dist = new Map([[start, 0]]);
       for (let d = 1; d <= 6 && frontier.length; d++) {
@@ -461,11 +463,11 @@ export const lexidle: GameDef<LexidleRound> = {
   defaultTeam: "todos",
   rounds: 1,
   nominalMs: LEXIDLE_MS,
-  create({ easy, dict, rng }) {
-    setGamesDictionary(dict);
+  create({ easy, rng, recent }) {
+    setGamesDictionary(easy);
     const pool = byLength(easy, LEXIDLE_LEN, LEXIDLE_LEN).filter(plain);
     if (!pool.length) return null;
-    return { word: up(pick(pool, rng)) };
+    return { word: up(pick(unseen(pool, recent), rng)) };
   },
   playMs: () => LEXIDLE_MS,
   initState: (): PlayState => ({
@@ -623,6 +625,12 @@ function anagramGroups(easy: readonly string[]): string[][] {
   return groups;
 }
 
+/** Pairs not seen lately (all of them when they'd not be enough) */
+const freshGroups = (groups: string[][], recent: Set<string> | undefined) => {
+  const fresh = recent?.size ? groups.filter((g) => !g.some((w) => recent.has(w))) : groups;
+  return fresh.length >= PAREJAS_PAIRS * 2 ? fresh : groups;
+};
+
 export const parejas: GameDef<ParejasRound> = {
   id: "parejas",
   kind: "long",
@@ -631,10 +639,10 @@ export const parejas: GameDef<ParejasRound> = {
   defaultTeam: "todos",
   rounds: 1,
   nominalMs: PAREJAS_MS,
-  create({ easy, rng }) {
+  create({ easy, rng, recent }) {
     const groups = anagramGroups(easy);
     if (groups.length < PAREJAS_PAIRS) return null;
-    const pairs = shuffle(groups, rng)
+    const pairs = shuffle(freshGroups(groups, recent), rng)
       .slice(0, PAREJAS_PAIRS)
       .map((g) => shuffle(g, rng).slice(0, 2).map(up) as [string, string]);
     return { pairs, seed: Math.floor(rng() * 1e6) };

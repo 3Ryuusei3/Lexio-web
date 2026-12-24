@@ -24,7 +24,7 @@ const FILES = {
   background: "bg1",
   // music of the rounds and between them: a tune per mode, four layers each
   ...Object.fromEntries(
-    ["pulso", "salto", "doble", "asalto"].flatMap((tune) => [0, 1, 2, 3].map((i) => [`music-${tune}-${i}`, `${tune}${i}`])),
+    ["pulso", "salto", "doble", "asalto", "verbena"].flatMap((tune) => [0, 1, 2, 3].map((i) => [`music-${tune}-${i}`, `${tune}${i}`])),
   ),
   // new
   "tick-soft": "tickSoft",

@@ -5,6 +5,7 @@ import HiddenLetterIcon from "./HiddenLetterIcon";
 import ShuffledWordObjectType, { type TileSpecial } from "../types/ShuffledWordObject";
 import Mechanics from "../types/Mechanics";
 import { usePlayLanguage } from "../i18n/playLanguage";
+import { dropMs, dropTiles } from "../utils/dropTiles";
 
 interface SelectedWordProps {
   shuffledWordObject: ShuffledWordObjectType[];
@@ -37,15 +38,6 @@ const GUST_PATHS = [
   "M0 36 C46 31 96 42 140 35 S174 29 176 36 S170 43 166 39",
   "M30 50 C76 45 124 56 164 49 S192 43 193 50 S186 57 182 53",
 ];
-
-// The round's intro: each tile drops in, one after another
-const INTRO_DROP_MS = 520;
-const INTRO_DELAY_MS = 120;
-const INTRO_STAGGER_MS = 85;
-/** With less time than this share of it, no drop at all */
-const MIN_INTRO_PACE = 0.25;
-const introMs = (tiles: number) =>
-  INTRO_DELAY_MS + Math.max(0, tiles - 1) * INTRO_STAGGER_MS + INTRO_DROP_MS;
 
 /**
  * A gust of wind across the letters: three streaks blowing left to right,
@@ -233,7 +225,7 @@ export default function SelectedWord({
     // While the tiles are still dropping in (the round's first shuffle comes
     // a moment after they show), no hop: it replaced the drop and tiles
     // jumped about after landing. They just take their new places
-    if (performance.now() - shownAt.current < introMs(now.size)) {
+    if (performance.now() - shownAt.current < dropMs(now.size)) {
       lastLeft.current = now;
       return;
     }
@@ -284,25 +276,7 @@ export default function SelectedWord({
   useLayoutEffect(() => {
     if (introDone.current || tiles.length === 0) return;
     introDone.current = true;
-    const pace = startsAt === undefined ? 1 : Math.min(1, (startsAt - Date.now()) / introMs(tiles.length));
-    if (pace < MIN_INTRO_PACE) return;
-    let i = 0;
-    tileRefs.current.forEach((el) => {
-      el.animate?.(
-        [
-          { translate: "0 -160%", scale: "0.6", opacity: 0 },
-          { translate: "0 12%", scale: "1.06 0.92", opacity: 1, offset: 0.7 },
-          { translate: "0 0", scale: "1", opacity: 1 },
-        ],
-        {
-          duration: INTRO_DROP_MS * pace,
-          delay: (INTRO_DELAY_MS + i * INTRO_STAGGER_MS) * pace,
-          easing: "cubic-bezier(0.3, 0, 0.3, 1)",
-          fill: "backwards",
-        },
-      );
-      i += 1;
-    });
+    dropTiles(tileRefs.current.values(), startsAt);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tiles]);
 

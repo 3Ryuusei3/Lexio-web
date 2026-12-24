@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { FLOORS } from "../modes/babel/floors";
-import { BOSS_FLOOR, layerGains, towerRate, tuneRate } from "./musicLayers";
+import { BOSS_FLOOR, layerGains, partyLevel, towerRate, tuneRate } from "./musicLayers";
 
 const MIX = [0.6, 0.36, 0.42, 0.3];
 const total = (level: number, boost: 0 | 1 | 2 = 0) => layerGains(MIX, level, boost).reduce((n, g) => n + g, 0);
@@ -30,5 +30,12 @@ describe("music layers", () => {
     expect(BOSS_FLOOR).toBe(FLOORS);
     expect([1, 9].map(towerRate)).toEqual([1, 1]);
     expect(towerRate(FLOORS)).toBeCloseTo(1.0595);
+  });
+  it("fills up along a FIESTA party, whole for its last game", () => {
+    for (const games of [3, 5, 20]) {
+      expect(partyLevel(0, games)).toBe(1);
+      expect(partyLevel(games - 1, games)).toBe(10);
+    }
+    expect(partyLevel(0, 0)).toBe(1);
   });
 });

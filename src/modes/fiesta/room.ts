@@ -11,6 +11,8 @@
 import useFiestaStore, { INITIAL_FIESTA, type FiestaRunState } from "../../store/useFiestaStore";
 import useGameStore from "../../store/useGameStore";
 import { roomRealtime, useRoomRealtimeStore } from "../../realtime/roomRealtime";
+import { hostClock } from "../../realtime/hostClock";
+import { createOutbox, momentOf, takeActions, type Acks, type ActionMessage } from "./outbox";
 import type { FiestaAction } from "./types";
 import { shareUnchanged } from "./share";
 
@@ -20,22 +22,30 @@ const THROTTLE_MS = 150;
 /** Saving for a reload: not on every send (it writes the whole party) */
 const SAVE_MS = 2000;
 
-export interface ActionMessage {
-  from: number;
-  action: FiestaAction;
-}
+export type { ActionMessage } from "./outbox";
 
 /** As sent: the deadline as time left (clocks differ between devices) */
-type PartyMessage = Omit<FiestaRunState, "deadline"> & { msLeft: number };
+type PartyMessage = Omit<FiestaRunState, "deadline"> & {
+  msLeft: number;
+  /** The host's clock when it was sent (missing: an older app) */
+  now?: number;
+  /** What it has got from each phone (missing: an older app) */
+  acks?: Acks;
+};
 
 const runKeys = (Object.keys(INITIAL_FIESTA) as (keyof FiestaRunState)[]).filter(
   (k) => k !== "deadline",
 );
 
+/** Host: the last action done of each phone */
+let acks: Acks = {};
+
 const snapshot = (): PartyMessage => {
   const s = useFiestaStore.getState();
   const run = Object.fromEntries(runKeys.map((k) => [k, s[k]])) as Omit<FiestaRunState, "deadline">;
-  return { ...run, msLeft: Math.max(0, s.deadline - Date.now()) };
+  const now = Date.now();
+  // (below zero too: the phones' deadline stays put once it's over)
+  return { ...run, msLeft: s.deadline - now, now, acks };
 };
 
 export const isFiestaHost = () => useGameStore.getState().role === "host";
@@ -61,8 +71,10 @@ export function restoreHostParty(code: string) {
   try {
     const raw = sessionStorage.getItem(savedKey(code));
     if (!raw || useFiestaStore.getState().phase !== "idle") return;
-    const { msLeft, ...run } = JSON.parse(raw) as PartyMessage;
+    const { msLeft, acks: got, ...run } = JSON.parse(raw) as PartyMessage;
+    delete run.now;
     if (run.phase === "idle") return;
+    acks = got ?? {};
     useFiestaStore.getState().patch({ ...run, deadline: Date.now() + (msLeft ?? 0) });
   } catch {
     /* nothing saved, or storage not available */
@@ -98,14 +110,23 @@ export function startHostSync(code: string): () => void {
   const offRequest = roomRealtime.onEvent("fiesta_request", send);
   const offAction = roomRealtime.onEvent("fiesta_action", (payload) => {
     const m = payload as ActionMessage;
-    if (!m?.action || typeof m.from !== "number") return;
-    actionHandler?.(m.from, m.action);
+    // (not ready yet, reloading: the phone sends it again)
+    if (!m?.action || typeof m.from !== "number" || !actionHandler) return;
+    acks = takeActions(
+      acks,
+      m,
+      () => momentOf(useFiestaStore.getState()),
+      (action) => actionHandler?.(m.from, action),
+    );
+    // (it hears it was got, even if nothing changed)
+    schedule();
   });
   const unsubOnline = useRoomRealtimeStore.subscribe((s, prev) => {
     if (Object.keys(s.online).length > Object.keys(prev.online).length) schedule();
   });
   send();
   return () => {
+    acks = {};
     if (timer) clearTimeout(timer);
     clearInterval(interval);
     unsubStore();
@@ -115,26 +136,41 @@ export function startHostSync(code: string): () => void {
   };
 }
 
+/** Phone: what its player does, sent until the host has it */
+const outbox = createOutbox(myPlayerId, (m) => roomRealtime.sendEvent("fiesta_action", m));
+
 /** Phone: keeps its copy of the party up to date */
 export function startPlayerSync(): () => void {
+  const sentAt = hostClock();
   const off = roomRealtime.onEvent("fiesta", (payload) => {
     const m = payload as PartyMessage;
     if (!m || typeof m.phase !== "string") return;
-    const { msLeft, ...run } = m;
+    const { msLeft, now: hostNow, acks: got, ...run } = m;
+    const at = sentAt(hostNow, Date.now());
+    outbox.heard(got);
     const now = useFiestaStore.getState();
     const shared = Object.fromEntries(
       Object.entries(run).map(([k, v]) => [k, shareUnchanged(now[k as keyof typeof now], v)]),
     ) as typeof run;
-    useFiestaStore.getState().patch({ ...shared, deadline: Date.now() + (msLeft ?? 0) });
+    useFiestaStore.getState().patch({ ...shared, deadline: at + (msLeft ?? 0) });
   });
   const ask = () => roomRealtime.sendEvent("fiesta_request", {});
   const unsubConn = useRoomRealtimeStore.subscribe((s, prev) => {
-    if (s.connection === "connected" && prev.connection !== "connected") ask();
+    if (s.connection !== "connected" || prev.connection === "connected") return;
+    ask();
+    outbox.flush();
   });
+  // (back from the background: whatever happened meanwhile)
+  const onVisible = () => {
+    if (!document.hidden) ask();
+  };
+  document.addEventListener("visibilitychange", onVisible);
   ask();
   return () => {
     off();
     unsubConn();
+    document.removeEventListener("visibilitychange", onVisible);
+    outbox.clear();
   };
 }
 
@@ -150,5 +186,7 @@ export function sendFiestaAction(action: FiestaAction) {
     actionHandler?.(from, action);
     return;
   }
-  roomRealtime.sendEvent("fiesta_action", { from, action } satisfies ActionMessage);
+  // (a reaction that gets lost, gets lost)
+  if (action.type === "react") roomRealtime.sendEvent("fiesta_action", { from, action } satisfies ActionMessage);
+  else outbox.push(action, action.type === "passCaptain" ? null : momentOf(useFiestaStore.getState()));
 }

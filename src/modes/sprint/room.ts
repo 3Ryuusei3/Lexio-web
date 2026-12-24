@@ -14,6 +14,7 @@
 import useSprintStore, { type SprintKept, type SprintRunState, type Standing } from "../../store/useSprintStore";
 import useGameStore from "../../store/useGameStore";
 import { roomRealtime, useRoomRealtimeStore } from "../../realtime/roomRealtime";
+import { hostClock } from "../../realtime/hostClock";
 import type { Lane } from "./engine";
 import type { LevelLog } from "./history";
 
@@ -21,8 +22,6 @@ import type { LevelLog } from "./history";
 const RESEND_MS = { solo: 3000, coop: 1500, versus: 3000 };
 const RESEND_CHECK_MS = 500;
 const PHONE_TICK_MS = 100;
-/** Messages the phones work out the host's clock from */
-const CLOCK_SAMPLES = 40;
 /** (VERSUS sends its boards along with the standings: less often) */
 const THROTTLE_MS = { solo: 100, coop: 100, versus: 400 };
 
@@ -69,21 +68,6 @@ const receivedLane = ({ sinceAgo, lastAgo, ...lane }: SentLane, sentAt: number):
   since: sentAt - sinceAgo,
   lastAt: sentAt - lastAgo,
 });
-
-/**
- * When the host's messages were sent, in this device's time. Each one takes
- * its own while to arrive, and counting from its arrival the clock jumped
- * back and forth: the fastest one of the last few tells the difference
- * between both clocks, and the rest go by it.
- */
-export function hostClock() {
-  let gaps: number[] = [];
-  return (hostNow: number | undefined, now: number) => {
-    if (typeof hostNow !== "number") return now;
-    gaps = [...gaps.slice(1 - CLOCK_SAMPLES), now - hostNow];
-    return hostNow + Math.min(...gaps);
-  };
-}
 
 const runState = (): SprintRunState => {
   const { kind, status, runId, boards, players, lane, standings } = useSprintStore.getState();

@@ -74,7 +74,7 @@ const players: FiestaPlayer[] = [
   { id: 4, name: "RAÚL" },
 ];
 const ctxFor = (seed: number, who = players): GameContext => ({
-  words: medium,
+  rare: medium,
   easy,
   dict,
   rng: seededRng(seed),
@@ -88,12 +88,12 @@ describe("trial party", () => {
       let s = startParty(
         { ...INITIAL_FIESTA, trial: true },
         { list: "todos", count: 10, players, trial: true },
-        { now: 0, rng, words: { words: medium, easy, dict } },
+        { now: 0, rng, words: { rare: medium, easy, dict } },
       );
       expect(s.plan).toEqual(TRIAL_PLAN);
       // The roulette stops by itself, then the main screen goes on
-      s = tick(s, { now: 99999, rng, words: { words: medium, easy, dict } })!;
-      s = advance(s, { now: 99999, rng, words: { words: medium, easy, dict } })!;
+      s = tick(s, { now: 99999, rng, words: { rare: medium, easy, dict } })!;
+      s = advance(s, { now: 99999, rng, words: { rare: medium, easy, dict } })!;
       return { game: s.game, round: s.round, mod: s.mod, choices: s.roulette?.choices };
     };
     const a = run();
@@ -308,7 +308,7 @@ describe("a whole party", () => {
   const engineCtx = (rng: () => number, now: number): EngineCtx => ({
     now,
     rng,
-    words: { words: medium, easy, dict },
+    words: { rare: medium, easy, dict },
   });
 
   /** Plays until the podium: every phone answers something at once */
@@ -772,10 +772,13 @@ describe("typing games", () => {
     let made = 0;
     for (const g of [bailan, patata, tictac, compartir, memoriza, enOrden]) {
       for (let k = 0; k < 5; k++) {
-        const r = g.create(ctxFor(k + 20)) as { board: string[]; valid: string[] } | null;
+        const r = g.create(ctxFor(k + 20)) as { letters: string[]; board: string[]; valid: string[] } | null;
         if (!r) continue;
         made++;
-        expect([...r.board].sort()).toEqual([...r.valid].sort());
+        // (every Estándar word of its letters; `valid` has the rare ones too)
+        const pool = letterCounts(r.letters.join("").toLowerCase());
+        expect([...r.board].sort()).toEqual(easy.filter((w) => canForm(w, pool)).map((w) => w.toUpperCase()).sort());
+        for (const w of r.board) expect(r.valid).toContain(w);
       }
     }
     expect(made).toBe(30);
@@ -854,7 +857,7 @@ describe("AHORCADO", () => {
 describe("practice round", () => {
   it("from the rules: a round that scores nothing, then back to the rules", () => {
     const rng = seededRng(7);
-    const c = (now: number): EngineCtx => ({ now, rng, words: { words: medium, easy, dict } });
+    const c = (now: number): EngineCtx => ({ now, rng, words: { rare: medium, easy, dict } });
     let s = startParty({ ...INITIAL_FIESTA }, { list: "todos", count: 5, players }, c(0));
     s = tick(s, c(99999))!;
     s = advance(s, c(99999))!;
@@ -866,7 +869,7 @@ describe("practice round", () => {
     expect(s.phase).toBe("play");
     expect(s.practice).toBe(true);
     expect(s.phaseMs).toBeLessThanOrEqual(PRACTICE_MS);
-    s = tick(s, c(100000 + s.phaseMs + 1))!;
+    s = tick(s, c(s.deadline + 1))!;
     expect(s.phase).toBe("result");
     expect(s.hold).toBe(true);
     expect(s.scores).toEqual(scores);
@@ -879,7 +882,7 @@ describe("practice round", () => {
 });
 
 describe("the host (the remote)", () => {
-  const c = (now: number): EngineCtx => ({ now, rng: seededRng(3), words: { words: medium, easy, dict } });
+  const c = (now: number): EngineCtx => ({ now, rng: seededRng(3), words: { rare: medium, easy, dict } });
 
   it("the first one in, unless the room picked someone who plays", () => {
     expect(startParty({ ...INITIAL_FIESTA }, { list: "todos", count: 5, players }, c(0)).captain).toBe(1);

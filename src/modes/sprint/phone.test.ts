@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { BREATHER_MS, newLane, submitWord, type Lane, type LaneCtx, type SprintBoard } from "./engine";
 import { PENDING_MS, phoneTick, settle, type PendingWord } from "./phone";
-import { hostClock } from "./room";
+import { hostClock } from "../../realtime/hostClock";
 
 const words = ["aaab", "aabb", "abbb", "bbba", "bbaa", "baaa", "aaaab", "aaabb", "aabbb", "abbbb", "babab", "ababa"];
 const board: SprintBoard = { word: "aaabbb", words };

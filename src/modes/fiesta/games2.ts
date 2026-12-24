@@ -12,19 +12,23 @@ import {
   judgeEach,
   speedMs,
   up,
+  type GameContext,
   type GameDef,
   type PlayState,
 } from "./games";
+import { boardComplete } from "./hints";
 import type { FiestaPlayer, GameResult, PlayerOutcome } from "./types";
 import { getLanguageConstants } from "../../constant";
+import { MAX_SEEN_SHARE, seenShare } from "../../utils/pickBoard";
 import {
   ALPHABET,
   byLength,
-  canForm,
   cleanWord,
+  formable,
   letterCounts,
   missingLetters,
   shuffle,
+  unseen,
   type Attempt,
   type Rng,
 } from "./words";
@@ -34,12 +38,15 @@ export { cleanWord, type Attempt, type Refusal } from "./words";
 export const POINTS_PER_LETTER = 10;
 const MIN_LEN = 3;
 
-/** All the dictionary words the letters make (3+ letters) */
-/** Every word the letters make (the whole set too, if it's a word) */
-export function validFrom(letters: string, words: readonly string[]): string[] {
-  const pool = letterCounts(letters);
-  return words.filter((w) => w.length >= MIN_LEN && w.length <= letters.length && canForm(w, pool));
-}
+/** Every word the letters make (3+ letters; the whole set too, if it's a word) */
+export const validFrom = (letters: string, words: readonly string[]): string[] => formable(letters, words, MIN_LEN);
+
+/** Every real word the letters make, the rare ones too: off the board, but
+ *  not a mistake (PATATA doesn't burn time for them, and the phone says they
+ *  aren't on the board) */
+export const realWords = (letters: string, { easy, rare }: Pick<GameContext, "easy" | "rare">): string[] => [
+  ...new Set([...validFrom(letters, easy), ...validFrom(letters, rare)]),
+];
 
 export const typed = (value: unknown) => (typeof value === "string" ? up(cleanWord(value)) : "");
 
@@ -125,12 +132,11 @@ export const sinLaE: GameDef<SinLaERound> = {
   defaultTeam: "todos",
   rounds: SHORT_ROUNDS,
   speedBonus: true,
-  create({ easy, words: list, rng }) {
-    const all = Array.from(new Set([...easy, ...list]));
+  create({ easy, rng, recent }) {
     // Always the E, as the name says (the commonest letter: it hurts)
     const banned = "e";
-    for (const base of shuffle(byLength(easy, 8, 9).filter((w) => w.includes(banned)), rng).slice(0, 80)) {
-      const valid = validFrom(base, all).filter((w) => w.length >= 4 && !w.includes(banned));
+    for (const base of shuffle(unseen(byLength(easy, 8, 9).filter((w) => w.includes(banned)), recent), rng).slice(0, 80)) {
+      const valid = validFrom(base, easy).filter((w) => w.length >= 4 && !w.includes(banned));
       if (valid.length < 4) continue;
       return { letters: shuffle(up(base).split(""), rng), banned: up(banned), valid: valid.map(up) };
     }
@@ -172,14 +178,24 @@ export function boardFrom(
   rng: Rng,
   minValid: number,
   maxValid = BOARD_MAX,
+  recent?: Set<string>,
 ): { base: string; valid: string[] } | null {
   // A board always has every word its letters make, so the base is picked
-  // for a board that fits the screen
+  // for a board that fits the screen. One whose words were hardly seen
+  // lately; failing that, the least seen
+  let least: { base: string; valid: string[] } | null = null;
+  let leastSeen = Infinity;
   for (const base of shuffle(bases, rng).slice(0, 300)) {
     const valid = validFrom(base, all);
-    if (valid.length >= minValid && valid.length <= maxValid) return { base, valid };
+    if (valid.length < minValid || valid.length > maxValid) continue;
+    const seen = seenShare(base, valid, recent);
+    if (seen <= MAX_SEEN_SHARE) return { base, valid };
+    if (seen < leastSeen) {
+      leastSeen = seen;
+      least = { base, valid };
+    }
   }
-  return null;
+  return least;
 }
 
 /** Most words a board holds (it has all of them, so the base is chosen to fit) */
@@ -251,9 +267,8 @@ export const bailan: GameDef<BailanRound> = {
   defaultTeam: "todos",
   rounds: 1,
   nominalMs: 60000,
-  create({ easy, words: list, rng }) {
-    const all = Array.from(new Set([...easy, ...list]));
-    const board = boardFrom(byLength(easy, 8, 8), all, rng, 12);
+  create({ easy, rng, recent }) {
+    const board = boardFrom(byLength(easy, 8, 8), easy, rng, 12, BOARD_MAX, recent);
     if (!board) return null;
     return {
       letters: shuffle(up(board.base).split(""), rng),
@@ -276,7 +291,8 @@ export const bailan: GameDef<BailanRound> = {
     // Its slot on the board goes to whoever found it first
     return addFound(state, x, from, w, ms, round.board.includes(w) && x.words[w] === undefined);
   },
-  done: () => false,
+  // (the board is full: whatever is left to write is there to read)
+  done: (round, state) => boardComplete(round, state.x),
   resolve(round, state, players, team) {
     const x = xOf(state, emptyWords);
     const distinct = new Set(Object.values(x.found).flat());
@@ -342,13 +358,12 @@ export const patata: GameDef<PatataRound> = {
   defaultTeam: "juntos",
   rounds: 1,
   nominalMs: POTATO_MS,
-  create({ easy, words: list, rng }) {
-    const all = Array.from(new Set([...easy, ...list]));
-    const board = boardFrom(byLength(easy, 7, 8), all, rng, 12);
+  create({ easy, rare, rng, recent }) {
+    const board = boardFrom(byLength(easy, 7, 8), easy, rng, 12, BOARD_MAX, recent);
     if (!board) return null;
     return {
       letters: shuffle(up(board.base).split(""), rng),
-      valid: board.valid.map(up),
+      valid: realWords(board.base, { easy, rare }).map(up),
       board: fullBoard(board.valid).map(up),
       goal: Math.min(10, Math.ceil(board.valid.length * 0.6)),
     };
@@ -413,14 +428,16 @@ export const patata: GameDef<PatataRound> = {
       out[p.id] = { ok: list.length ? true : null, points: lettersPoints(list), label: String(list.length), ...wordsStats(x, p.id) };
     }
     // Time's up: whoever holds it, boom (keeps what they found)
-    if (x.holder !== null && out[x.holder]) out[x.holder] = { ...out[x.holder], ok: false, label: "fiesta.label.boom" };
+    // (every word sent: there's nothing to blow up)
+    const complete = boardComplete(round, x);
+    if (!complete && x.holder !== null && out[x.holder]) out[x.holder] = { ...out[x.holder], ok: false, label: "fiesta.label.boom" };
     return {
       team,
       teamOk: x.sent.length >= round.goal,
       progress: progressOf(x.sent.length, round.goal),
       players: out,
-      revealKey: "fiesta.reveal.boom",
-      revealWord: String(x.sent.length),
+      revealKey: complete ? "fiesta.reveal.board" : "fiesta.reveal.boom",
+      revealWord: complete ? `${x.sent.length} / ${round.board.length}` : String(x.sent.length),
     };
   },
 };
@@ -457,9 +474,8 @@ export const masLarga: GameDef<MasLargaRound> = {
   defaultTeam: "todos",
   rounds: 1,
   nominalMs: MAS_LARGA_MS,
-  create({ easy, words: list, rng }) {
-    const all = Array.from(new Set([...easy, ...list]));
-    const board = boardFrom(byLength(easy, 8, 9), all, rng, 15);
+  create({ easy, rng, recent }) {
+    const board = boardFrom(byLength(easy, 8, 9), easy, rng, 15, BOARD_MAX, recent);
     if (!board) return null;
     const valid = board.valid.filter((w) => w.length >= 4);
     const longest = Math.max(...valid.map((w) => w.length));
@@ -583,13 +599,12 @@ export const tictac: GameDef<TictacRound> = {
   defaultTeam: "juntos",
   rounds: 1,
   nominalMs: 60000,
-  create({ easy, words: list, rng, players }) {
-    const all = Array.from(new Set([...easy, ...list]));
-    const board = boardFrom(byLength(easy, 7, 8), all, rng, 12);
+  create({ easy, rare, rng, players, recent }) {
+    const board = boardFrom(byLength(easy, 7, 8), easy, rng, 12, BOARD_MAX, recent);
     if (!board) return null;
     return {
       letters: shuffle(up(board.base).split(""), rng),
-      valid: board.valid.map(up),
+      valid: realWords(board.base, { easy, rare }).map(up),
       board: fullBoard(board.valid).map(up),
       cooldownMs: tictacCooldown(players.length),
     };
@@ -658,9 +673,8 @@ export const mentira: GameDef<MentiraRound> = {
   defaultTeam: "todos",
   rounds: 1,
   nominalMs: MENTIRA_MS,
-  create({ easy, words: list, rng }) {
-    const all = Array.from(new Set([...easy, ...list]));
-    const board = boardFrom(byLength(easy, 7, 8), all, rng, 12);
+  create({ easy, rare, rng, recent }) {
+    const board = boardFrom(byLength(easy, 7, 8), easy, rng, 12, BOARD_MAX, recent);
     if (!board) return null;
     const pool = ALPHABET.split("").filter((c) => !board.base.includes(c) && c !== "ñ");
     const fakeLetters = shuffle(pool, rng).slice(0, 3);
@@ -678,7 +692,7 @@ export const mentira: GameDef<MentiraRound> = {
     return {
       letters: letters.map(up),
       fakes,
-      valid: board.valid.map(up),
+      valid: realWords(board.base, { easy, rare }).map(up),
       board: targets.map(up),
       goal: Math.ceil(targets.length * 0.6),
     };
@@ -781,10 +795,9 @@ export const compartir: GameDef<CompartirRound> = {
   defaultTeam: "juntos",
   rounds: 1,
   nominalMs: 90000,
-  create({ easy, words: list, rng, players }) {
+  create({ easy, rare, rng, players, recent }) {
     if (!players.length) return null;
-    const all = Array.from(new Set([...easy, ...list]));
-    const board = boardFrom(byLength(easy, 6, 7), all, rng, 8, 14);
+    const board = boardFrom(byLength(easy, 6, 7), easy, rng, 8, 14, recent);
     if (!board) return null;
     const ids = shuffle(players.map((p) => p.id), rng);
     const typist = ids[0];
@@ -801,7 +814,7 @@ export const compartir: GameDef<CompartirRound> = {
     }
     return {
       letters,
-      valid: board.valid.map(up),
+      valid: realWords(board.base, { easy, rare }).map(up),
       board: targets.map(up),
       typist,
       boardBy: deal(targets.length, boardOwners),
@@ -919,7 +932,7 @@ export const isSwimming = (round: PescaRound, x: PescaX | undefined, i: number, 
  *  plus one that isn't there */
 function badFish(base: string, good: string[], easy: string[], dict: Set<string>, rng: Rng): string[] {
   const pool = letterCounts(base);
-  const near = byLength(easy, 4, 7).filter((w) => dict.has(w) && !canForm(w, pool) && missingLetters(w, pool).length === 1);
+  const near = byLength(easy, 4, 7).filter((w) => missingLetters(w, pool).length === 1);
   const fakes: string[] = [];
   for (const g of shuffle(good, rng)) {
     const f = fakeWord(g, dict, rng);
@@ -944,9 +957,8 @@ export const pesca: GameDef<PescaRound> = {
   defaultTeam: "todos",
   rounds: 1,
   nominalMs: PESCA_MS,
-  create({ easy, words: list, dict, rng }) {
-    const all = Array.from(new Set([...easy, ...list]));
-    const board = boardFrom(byLength(easy, 7, 8), all, rng, 12);
+  create({ easy, dict, rng, recent }) {
+    const board = boardFrom(byLength(easy, 7, 8), easy, rng, 12, BOARD_MAX, recent);
     if (!board) return null;
     // Every word of the letters swims (the board has them all)
     const good = shuffle(board.valid, rng);
@@ -954,9 +966,8 @@ export const pesca: GameDef<PescaRound> = {
     if (good.length < 8 || bad.length < 12) return null;
     const words = shuffle([...good.map((w) => ({ w, good: true })), ...bad.map((w) => ({ w, good: false }))], rng);
     const span = PESCA_MS - FISH_LIFE_MS;
-    // The golden ones: among the longest good words everybody knows
-    const known = new Set(easy);
-    const longest = [...good].sort((a, b) => Number(known.has(b)) - Number(known.has(a)) || b.length - a.length);
+    // The golden ones: among the longest good words
+    const longest = [...good].sort((a, b) => b.length - a.length);
     const gold = new Set(shuffle(longest.slice(0, GOLD_FISH + 2), rng).slice(0, GOLD_FISH));
     return {
       letters: shuffle(up(board.base).split(""), rng),

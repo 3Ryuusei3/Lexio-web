@@ -36,4 +36,15 @@ describe("pickBoard", () => {
     expect(word).toBeTruthy();
     expect(possibleWords.length).toBeGreaterThan(0);
   });
+
+  it("with every board seen in part, the least seen", () => {
+    const board = { ...BOARD, wordCount: [2, 10] as [number, number], strict: { minLen: 5, maxLen: 5 } };
+    // (of the two boards there are: all of aroma's words but itself, and one
+    // of terna's three… too many in both)
+    const words = ["amor", "mora", "roma", "ramo", "omar", "aroma", "rata", "trae", "aterra", "terna", "rena", "tren"];
+    const seenWords = new Set(["amor", "mora", "roma", "ramo", "omar", "tren", "rena"]);
+    for (let s = 1; s < 20; s++) {
+      expect(pickBoard({ words, easyWords: [], board, rareLetters: [], seenWords, rand: seeded(s) }).word).toBe("terna");
+    }
+  });
 });

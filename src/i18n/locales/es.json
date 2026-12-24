@@ -3444,7 +3444,8 @@
       "lastGame": "¡ÚLTIMO JUEGO!",
       "boom": "¡BOOM!",
       "teamDone": "¡RETO SUPERADO!",
-      "podium": "¡AL PODIO!"
+      "podium": "¡AL PODIO!",
+      "board": "¡TABLERO COMPLETO!"
     }
   },
   "onboarding": {
@@ -3816,7 +3817,7 @@
     "bossFloor": "JEFE",
     "floorWords_one": "1 PALABRA",
     "floorWords_other": "{{count}} PALABRAS",
-    "fiestaGames": "JUEGOS",
+    "fiestaGames": "JUEGOS Y GANADORES",
     "prev": "ANTERIORES",
     "next": "SIGUIENTES",
     "noResult": "SIN RESULTADO",
@@ -3854,7 +3855,8 @@
       "playing": "EL DESGLOSE DE PUNTOS SALDRÁ AQUÍ CUANDO ACABES LA PARTIDA",
       "abandoned": "SIN DESGLOSE DE PUNTOS: ESTA PARTIDA NO SE TERMINÓ",
       "finished": "ESTA PARTIDA NO GUARDÓ EL DESGLOSE DE PUNTOS"
-    }
+    },
+    "fiestaTeam": "EN EQUIPO"
   },
   "admin": {
     "sure": "¿Seguro? Toca otra vez",

@@ -5,16 +5,17 @@ import ScreenSign from "../../atoms/ScreenSign";
 import useFiestaStore from "../../store/useFiestaStore";
 import { LAST_GAME } from "../../modes/fiesta/scoring";
 import { GAMES } from "../../modes/fiesta/registry";
+import { boardComplete } from "../../modes/fiesta/hints";
 import { SCREEN_SIGN_MS } from "../../constant";
 
-type Sign = { id: number; tone: "super" | "lose" | "perfect" | "lexio"; text: string; small?: string };
+type Sign = { id: number; tone: "super" | "lose" | "perfect" | "lexio"; text: string; small?: string; quiet?: boolean };
 
 /**
  * FIESTA's big moments, on the TV and on the phones (each from its own copy
  * of the party, when it sees it): a twist (¡GIRO!) and the last game, as
- * its rules come in (nothing runs then); ¡BOOM! and a long game the group
- * made (¡RETO SUPERADO!) with its result; ¡AL PODIO!. Never in the trial
- * party nor in a practice round.
+ * its rules come in (nothing runs then); a board found whole (¡TABLERO
+ * COMPLETO!), ¡BOOM! and a long game the group made (¡RETO SUPERADO!), with
+ * its result; ¡AL PODIO!. Never in the trial party nor in a practice round.
  */
 export default function FiestaSign() {
   const { t } = useTranslation();
@@ -41,7 +42,11 @@ export default function FiestaSign() {
             };
           }
         } else if (s.phase === "result" && s.result && s.roundNo >= s.rounds) {
-          if (s.result.revealKey === "fiesta.reveal.boom") {
+          if (boardComplete(s.round, s.play.x)) {
+            // (every word found: the green one, as a perfect level's; the
+            // fanfare is its sound, see useFiestaSounds)
+            next = { tone: "perfect", text: t("fiesta.sign.board"), quiet: true };
+          } else if (s.result.revealKey === "fiesta.reveal.boom") {
             next = { tone: "lose", text: t("fiesta.sign.boom") };
           } else if (s.game && GAMES[s.game].kind === "long" && s.result.team === "juntos" && s.result.teamOk) {
             next = { tone: "perfect", text: t("fiesta.sign.teamDone") };
@@ -61,5 +66,5 @@ export default function FiestaSign() {
   }, [sign]);
 
   if (!sign) return null;
-  return <ScreenSign key={sign.id} tone={sign.tone} text={sign.text} small={sign.small} />;
+  return <ScreenSign key={sign.id} tone={sign.tone} text={sign.text} small={sign.small} sound={!sign.quiet} />;
 }

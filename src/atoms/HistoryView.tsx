@@ -1,3 +1,4 @@
+import { fiestaGameRows, type SavedFiesta } from "../domain/fiestaHistory";
 import {
   useCallback,
   useEffect,
@@ -818,11 +819,8 @@ function GameDetailBody({ game }: { game: HistoryGameDetail }) {
     isArcade && ad.breakdown && typeof ad.breakdown.letters === "number"
       ? ad.breakdown
       : null;
-  // FIESTA: the games played, in order
-  const fiesta = game.data?.fiesta as { games?: { g?: string }[] } | undefined;
-  const fiestaGames = Array.isArray(fiesta?.games)
-    ? fiesta.games.map((g) => g?.g).filter((g): g is string => !!g)
-    : [];
+  // FIESTA: the games played, in order, and who won each one
+  const fiestaGames = fiestaGameRows(game.data?.fiesta as SavedFiesta | undefined, game.seats ?? []);
   const seats = (game.seats ?? []).filter((s) => !s.host || s.score > 0);
 
   // ── Stat tiles, as at the end of a game ──
@@ -1250,8 +1248,14 @@ function GameDetailBody({ game }: { game: HistoryGameDetail }) {
             >
               <ol className="history-fiesta">
                 {fiestaGames.map((g, i) => (
-                  <li key={i}>
-                    {t(`fiesta.games.${g}.name`, { defaultValue: g })}
+                  <li key={i} className={g.winners.some((w) => w.me) ? "is-me" : ""}>
+                    <span className="history-fiesta__game">
+                      {t(`fiesta.games.${g.game}.name`, { defaultValue: g.game })}
+                    </span>
+                    <span className="history-fiesta__winner">
+                      {g.team ? t("history.fiestaTeam") : g.winners.map((w) => w.name).join(" · ") || "–"}
+                    </span>
+                    <span className="history-fiesta__points">{g.points.toLocaleString()}</span>
                   </li>
                 ))}
               </ol>

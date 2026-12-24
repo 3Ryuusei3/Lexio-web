@@ -17,6 +17,7 @@ import useBabelStore, {
 } from "../../store/useBabelStore";
 import useGameStore from "../../store/useGameStore";
 import { roomRealtime, useRoomRealtimeStore } from "../../realtime/roomRealtime";
+import { hostClock } from "../../realtime/hostClock";
 import { endRoundOnPhone } from "../../realtime/roundEnd";
 
 /** Card vote: it closes when everyone voted; after this the captain (or
@@ -64,7 +65,29 @@ interface ActionMessage {
 }
 
 /** Run as sent: the deadline as time left (clocks differ) */
-type RunMessage = BabelRunState & { voteMsLeft: number };
+type RunMessage = BabelRunState & {
+  voteMsLeft: number;
+  /** The host's clock when it was sent (missing: an older app) */
+  now?: number;
+};
+
+/** The run's moments (the clock stopped, a LEXIO step, the combo, Crescendo)
+ *  come in the host's time: in this device's (`gap`: how far apart) */
+export function inLocalTime(run: BabelRunState, gap: number): BabelRunState {
+  const local = (at: number) => (at > 0 ? at + gap : at);
+  const { lexio } = run;
+  return {
+    ...run,
+    frozenUntil: local(run.frozenUntil),
+    crescendoAt: local(run.crescendoAt),
+    lexio: lexio && {
+      ...lexio,
+      lastWordAt: lexio.lastWordAt === null ? null : local(lexio.lastWordAt),
+      // (`since` only tells one step from the next)
+      mode: lexio.mode && { ...lexio.mode, until: local(lexio.mode.until) },
+    },
+  };
+}
 
 const runKeys = Object.keys(INITIAL_RUN) as (keyof BabelRunState)[];
 
@@ -73,7 +96,8 @@ const snapshot = (): RunMessage => {
   const run = Object.fromEntries(
     runKeys.map((k) => [k, s[k]]),
   ) as unknown as BabelRunState;
-  return { ...run, voteMsLeft: Math.max(0, s.voteEndsAt - Date.now()) };
+  const now = Date.now();
+  return { ...run, voteMsLeft: Math.max(0, s.voteEndsAt - now), now };
 };
 
 export const isRoomRun = () => {
@@ -111,6 +135,7 @@ export function restoreHostRun(code: string) {
     const raw = sessionStorage.getItem(savedKey(code));
     if (!raw || useBabelStore.getState().multi) return;
     const { voteMsLeft, ...run } = JSON.parse(raw) as RunMessage;
+    delete run.now;
     useBabelStore.getState().patch({
       ...run,
       voteEndsAt: Date.now() + (voteMsLeft ?? 0),
@@ -167,17 +192,20 @@ const AFTER_FLOOR = ["score", "summary", "choice", "life", "finished"];
 
 export function startPlayerSync(): () => void {
   let lastPhase: string | null = null;
+  const sentAt = hostClock();
   const off = roomRealtime.onEvent("babel", (payload) => {
     const m = payload as RunMessage;
     if (!m || typeof m.floor !== "number") return;
-    const { voteMsLeft, ...run } = m;
+    const { voteMsLeft, now: hostNow, ...sent } = m;
+    const at = sentAt(hostNow, Date.now());
+    const run = hostNow === undefined ? sent : inLocalTime(sent, at - hostNow);
     // The host ended the floor: off the board now (not when the room's
     // state comes, seconds later sometimes)
     const ended = lastPhase === "floor" && AFTER_FLOOR.includes(run.phase);
     lastPhase = run.phase;
     useBabelStore.getState().patch({
       ...run,
-      voteEndsAt: Date.now() + (voteMsLeft ?? 0),
+      voteEndsAt: at + (voteMsLeft ?? 0),
     });
     // The floor's rules (goal…) come from the level
     const game = useGameStore.getState();

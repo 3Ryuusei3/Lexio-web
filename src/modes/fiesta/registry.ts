@@ -30,5 +30,36 @@ export const GAMES: Record<FiestaGameId, GameDef<any>> = {
   parejas,
 };
 
+const STRINGS = (v: unknown): string[] => (Array.isArray(v) ? v.filter((w): w is string => typeof w === "string") : []);
+
+/**
+ * The words a round shows or asks for (they join the ones seen lately, which
+ * every mode avoids): its own word or words, or its whole board. ¿EXISTE?'s
+ * made-up ones don't count, nor RELLENA's holes or PESCA's bad fish.
+ */
+export function wordsOfRound(game: FiestaGameId, round: unknown): string[] {
+  const r = (round ?? {}) as Record<string, unknown>;
+  switch (game) {
+    case "existe":
+      return r.real ? STRINGS([r.word]) : [];
+    case "intrusa":
+      return STRINGS(r.options);
+    case "correcta":
+      return [...STRINGS(r.options), ...((r.board as { word: string }[] | undefined) ?? []).map((w) => w.word)];
+    case "escalera":
+      return STRINGS([r.start, r.target]);
+    case "parejas":
+      return ((r.pairs as string[][] | undefined) ?? []).flat();
+    case "sinLaE":
+    case "masLarga":
+      // (no board: any of them would do)
+      return STRINGS(r.valid);
+    case "rellena":
+      return [];
+    default:
+      return Array.isArray(r.board) ? STRINGS(r.board) : STRINGS([r.word]);
+  }
+}
+
 // The lists live in ./catalog (the room screens use them without the games)
 export { LONG_GAMES, PLAYABLE_GAMES, SHORT_GAMES } from "./catalog";

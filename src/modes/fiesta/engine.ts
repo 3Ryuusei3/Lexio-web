@@ -31,6 +31,7 @@ import {
   type PlayedGame,
 } from "./types";
 import { pick, type Rng } from "./words";
+import { ROUND_INTRO_MS } from "../../constant";
 
 export const ORDER_MS = 1800;
 /** A round after the first: its banner ("RONDA 2 DE 5") */
@@ -64,6 +65,10 @@ export interface EngineCtx {
 }
 
 type S = FiestaRunState;
+
+/** ms into the round being played (0 while its letters drop in: what is
+ *  answered meanwhile counts, at once) */
+const playedMs = (s: S, now: number) => Math.max(0, now - (s.deadline - s.phaseMs));
 
 const timed = (s: S, phase: S["phase"], ms: number, now: number, extra: Partial<S> = {}): S => ({
   ...s,
@@ -272,7 +277,9 @@ function startPlay(s: S, ctx: EngineCtx): S {
   const hints = startHints(s.game!, s.round);
   const play = hints ? { ...init, hints } : init;
   const ms = Math.round(def.playMs(s.round, s.speed) * modRules(s.mod).time);
-  return timed(s, "play", s.practice ? Math.min(ms, PRACTICE_MS) : ms, ctx.now, { play });
+  // The clock starts once the letters have dropped in, as in every mode
+  // (phaseMs, how long it is played, doesn't count them)
+  return timed(s, "play", s.practice ? Math.min(ms, PRACTICE_MS) : ms, ctx.now + ROUND_INTRO_MS, { play });
 }
 
 /**
@@ -295,7 +302,7 @@ function withPlay(s: S, given: PlayState, ctx: EngineCtx): S {
   let play = given;
   const kept = play.hints ?? s.play.hints;
   if (kept) {
-    const ms = ctx.now - (s.deadline - s.phaseMs);
+    const ms = playedMs(s, ctx.now);
     play = { ...play, hints: stepHints(s.round, kept, boardFound(play.x), ms) ?? kept };
   }
   const cut = (play.cutMs ?? 0) - (s.play.cutMs ?? 0);
@@ -307,7 +314,7 @@ function withPlay(s: S, given: PlayState, ctx: EngineCtx): S {
 /** Games with their own timers (the potato…): what changed this tick */
 function playTick(s: S, ctx: EngineCtx): S | null {
   const def = GAMES[s.game!];
-  const ms = ctx.now - (s.deadline - s.phaseMs);
+  const ms = playedMs(s, ctx.now);
   const play = def.onTick?.(s.round, s.play, ms, s.players, ctx.rng) ?? null;
   if (play) return withPlay(s, play, ctx);
   // Board games: a while without a word gives a letter
@@ -503,7 +510,7 @@ export function act(s: S, from: number, action: FiestaAction, ctx: EngineCtx): S
     case "answer": {
       if (s.phase !== "play" || ctx.now >= s.deadline) return null;
       const def = GAMES[s.game!];
-      const ms = ctx.now - (s.deadline - s.phaseMs);
+      const ms = playedMs(s, ctx.now);
       const play = def.act(s.round, s.play, from, action.value, ms);
       return play ? withPlay(s, play, ctx) : null;
     }

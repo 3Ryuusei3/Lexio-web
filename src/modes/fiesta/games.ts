@@ -20,24 +20,28 @@ import {
   CONSONANTS,
   VOWELS,
   byLength,
-  canForm,
   cleanWord,
   letterCounts,
   missingLetters,
   pick,
   shuffle,
   subWords,
+  unseen,
   type Attempt,
   type Rng,
 } from "./words";
 
 export interface GameContext {
-  /** Every word that counts (the full dictionary, Difícil) */
-  words: string[];
-  /** Estándar list (common words) */
+  /** Estándar: the boards, and every word that counts in them */
   easy: string[];
-  /** Every known word (to tell real words from made-up ones) */
+  /** Experto: ¿EXISTE?'s real words, hard to believe */
+  rare: string[];
+  /** Every word of both: nothing in it can pass for a made-up one, and a
+   *  real word nobody asked for isn't told it doesn't exist */
   dict: Set<string>;
+  /** Words seen lately, in any mode (none in a trial party: always the
+   *  same boards) */
+  recent?: Set<string>;
   rng: Rng;
   players: FiestaPlayer[];
 }
@@ -156,12 +160,12 @@ export const existe: GameDef<ExisteRound> = {
   defaultTeam: "todos",
   rounds: SHORT_ROUNDS,
   speedBonus: true,
-  create({ words, easy, dict, rng }) {
-    const easySet = new Set(easy);
+  create({ rare, easy, dict, rng, recent }) {
     if (rng() < 0.5) {
       // Real: the rarer the better (not in the common list)
-      const rare = byLength(words, 6, 9).filter((w) => !easySet.has(w));
-      const pool = rare.length ? rare : byLength(words, 6, 9);
+      const easySet = new Set(easy);
+      const hard = byLength(rare, 6, 9).filter((w) => !easySet.has(w));
+      const pool = unseen(hard.length ? hard : byLength(easy, 6, 9), recent);
       if (!pool.length) return null;
       return { word: up(pick(pool, rng)), real: true };
     }
@@ -203,8 +207,8 @@ export const intrusa: GameDef<IntrusaRound> = {
   defaultTeam: "todos",
   rounds: SHORT_ROUNDS,
   speedBonus: true,
-  create({ easy, rng }) {
-    const bases = shuffle(byLength(easy, 7, 8), rng).slice(0, 60);
+  create({ easy, rng, recent }) {
+    const bases = shuffle(unseen(byLength(easy, 7, 8), recent), rng).slice(0, 60);
     for (const base of bases) {
       const subs = subWords(base, easy, 4, 6);
       if (subs.length < 3) continue;
@@ -263,13 +267,12 @@ export const desorden: GameDef<DesordenRound> = {
   defaultTeam: "todos",
   rounds: SHORT_ROUNDS,
   speedBonus: true,
-  create({ easy, words, rng }) {
-    const all = Array.from(new Set([...easy, ...words]));
-    for (const word of shuffle(byLength(easy, 4, 6), rng).slice(0, 40)) {
+  create({ easy, rng, recent }) {
+    for (const word of shuffle(unseen(byLength(easy, 4, 6), recent), rng).slice(0, 40)) {
       let letters = shuffle(word.split(""), rng);
       for (let i = 0; i < 5 && letters.join("") === word; i++) letters = shuffle(word.split(""), rng);
       if (letters.join("") === word) continue;
-      const anagrams = subWords(word, all, word.length, word.length);
+      const anagrams = subWords(word, easy, word.length, word.length);
       return { letters: letters.map(up), valid: [word, ...anagrams].map(up), word: up(word) };
     }
     return null;
@@ -325,19 +328,20 @@ export const rellena: GameDef<RellenaRound> = {
   defaultTeam: "juntos",
   rounds: SHORT_ROUNDS,
   speedBonus: true,
-  create({ easy, dict, rng, players }) {
+  create({ easy, dict, rng, players, recent }) {
+    const easySet = new Set(easy);
     // Usually enough letters for everyone; when not, the first ones get them
     const need = Math.max(2, Math.min(players.length, 4));
-    const words = shuffle(byLength(easy, 4, 6), rng).slice(0, 400);
+    const words = shuffle(unseen(byLength(easy, 4, 6), recent), rng).slice(0, 400);
     for (const w of words) {
       const pos = Math.floor(rng() * w.length);
-      const valid = ALPHABET.split("").filter((c) =>
-        dict.has(w.slice(0, pos) + c + w.slice(pos + 1)),
-      );
+      const filled = (c: string) => w.slice(0, pos) + c + w.slice(pos + 1);
+      const valid = ALPHABET.split("").filter((c) => easySet.has(filled(c)));
       if (valid.length < need) continue;
       const shown = shuffle(valid, rng).slice(0, 9);
       const fillers = shuffle(
-        partyAlphabet().split("").filter((c) => !valid.includes(c)),
+        // (never a letter that makes a rarer word: it would be a wrong answer)
+        partyAlphabet().split("").filter((c) => !dict.has(filled(c))),
         rng,
       ).slice(0, Math.max(0, 12 - shown.length));
       return {
@@ -421,9 +425,8 @@ export const correcta: GameDef<CorrectaRound> = {
   defaultTeam: "todos",
   rounds: SHORT_ROUNDS,
   speedBonus: true,
-  create({ easy, words, dict, rng }) {
-    const all = Array.from(new Set([...easy, ...words]));
-    for (const base of shuffle(byLength(easy, 7, 7), rng).slice(0, 120)) {
+  create({ easy, rng, recent }) {
+    for (const base of shuffle(unseen(byLength(easy, 7, 7), recent), rng).slice(0, 120)) {
       const subs = subWords(base, easy, 4, 6);
       if (subs.length < 5) continue;
       const pool = letterCounts(base);
@@ -434,10 +437,7 @@ export const correcta: GameDef<CorrectaRound> = {
       if (!target) continue;
       // Decoys: same size, one letter missing from the board
       const decoys = shuffle(
-        all.filter((w) => {
-          if (w.length !== target.length || !dict.has(w) || canForm(w, pool)) return false;
-          return missingLetters(w, pool).length === 1;
-        }),
+        easy.filter((w) => w.length === target.length && missingLetters(w, pool).length === 1),
         rng,
       ).slice(0, CORRECTA_OPTIONS - 1);
       if (decoys.length < CORRECTA_OPTIONS - 1) continue;

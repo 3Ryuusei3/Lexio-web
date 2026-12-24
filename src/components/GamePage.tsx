@@ -50,11 +50,13 @@ import { shouldUseFluidScale } from "../hooks/fluidScale";
 import useMobileLayout from "../hooks/useMobileLayout";
 import useFitScreen from "../hooks/useFitScreen";
 
+import useFiestaStore from "../store/useFiestaStore";
 import useGameStore from "../store/useGameStore";
 import { enterStage, leaveStage } from "../store/useStageStore";
 import useRoomSync from "../hooks/useRoomSync";
 import useArcadeEraTone from "../hooks/useArcadeEraTone";
 import useGameMusic from "../hooks/useGameMusic";
+import useWakeLock from "../hooks/useWakeLock";
 import useBackgroundAudio from "../hooks/useBackgroundAudio";
 import { useRoomRealtimeStore } from "../realtime/roomRealtime";
 import {
@@ -148,12 +150,15 @@ const GamePage = () => {
   // The start screen's music goes on in the room's waiting room: it changes
   // to the game's at the countdown
   // (never on the phones of a room: the host's screen has the sound)
+  // The screen stays on from the waiting room to the end
+  useWakeLock(mode !== "start");
   const musicVolume = useGameStore((s) => s.volume);
   const roomPhone = useGameStore((s) => s.players === "multi" && s.role === "player");
   useBackgroundAudio(musicVolume, (mode === "start" || mode === "room") && !roomPhone);
-  // Quiet music during the rounds and between them (FIESTA has its own sounds)
+  // Quiet music during the rounds and between them
   // (each mode its tune, fuller the higher the level)
-  useGameMusic(!isFiestaRoom && mode !== "start" && mode !== "lost" && mode !== "room");
+  const partyOver = useFiestaStore((s) => s.phase === "podium");
+  useGameMusic(mode !== "start" && mode !== "lost" && mode !== "room" && !(isFiestaRoom && partyOver));
   // A room's main screen (FIESTA's host always; INFINITO's and BABEL's when
   // the host doesn't play) from the moment it's created, the waiting room
   // too: one stage, the same layout as on a TV, and on phones on its side
