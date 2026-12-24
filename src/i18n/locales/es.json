@@ -2832,7 +2832,8 @@
       "teamPassed": "EL EQUIPO SUPERA LA RONDA",
       "teamFailed": "EL EQUIPO NO SUPERA LA RONDA",
       "teamDone": "¡EL EQUIPO LO CONSIGUE!",
-      "teamNotDone": "EL EQUIPO NO LO CONSIGUE"
+      "teamNotDone": "EL EQUIPO NO LO CONSIGUE",
+      "found": "VUESTRAS PALABRAS"
     },
     "reveal": {
       "exists": "{{word}} EXISTE",
@@ -2853,7 +2854,9 @@
       "noneRepeated": "¡NINGUNA REPETIDA!",
       "together": "LA MÁS PENSADA: {{word}}",
       "nobodyTogether": "¡NADIE HA COINCIDIDO!",
-      "trueOnes": "EXISTÍAN: {{word}}"
+      "trueOnes": "EXISTÍAN: {{word}}",
+      "down": "{{word}} LETRAS TIRADAS",
+      "orders": "ÓRDENES CUMPLIDAS: {{word}}"
     },
     "label": {
       "solved": "¡RESUELTO!",
@@ -3005,21 +3008,22 @@
       "memoriza": {
         "name": "MEMORIZA",
         "command": "¡MEMORIZA!",
-        "hint": "LAS LETRAS SALEN 3 SEGUNDOS",
+        "hint": "LAS LETRAS SALEN 1 SEGUNDO",
         "look": "¡MÍRALA BIEN!",
         "again": "VUELVE A SALIR EN {{n}} S",
         "noMore": "YA NO VUELVE A SALIR",
         "lookNow": "¡MIRA LA TELE AHORA!",
         "explain": {
-          "1": "AL EMPEZAR, LAS LETRAS SE VEN SOLO 3 SEGUNDOS EN LA TELE",
+          "1": "LAS LETRAS SE VEN SOLO 1 SEGUNDO EN LA TELE",
           "2": "LUEGO SE TAPAN: ESCRIBE EN TU MÓVIL PALABRAS DE MEMORIA",
-          "3": "A LOS 30 S SE VEN OTROS 3 SEGUNDOS. ¡ATENTOS A LA TELE!"
+          "3": "VUELVEN A SALIR OTRO SEGUNDO CADA 20 S. ¡ATENTOS A LA TELE!"
         },
         "role": {
-          "1": "AL EMPEZAR, MIRA LA TELE: ¡SOLO 3 SEGUNDOS!",
+          "1": "MIRA LA TELE: ¡SOLO 1 SEGUNDO!",
           "2": "ESCRIBE PALABRAS CON ESAS LETRAS",
-          "3": "A MITAD DEL TIEMPO VUELVEN A SALIR"
-        }
+          "3": "CADA 20 S VUELVEN A SALIR: TU MÓVIL TE AVISA"
+        },
+        "soon": "¡MIRA LA TELE EN {{n}}!"
       },
       "enOrden": {
         "name": "EN ORDEN",
@@ -3109,18 +3113,35 @@
       "tictac": {
         "name": "TIC TAC",
         "command": "¡TIC TAC!",
-        "hint": "UNA PALABRA CADA 6 S",
-        "every": "1 PALABRA CADA {{n}} S",
-        "recharging": "RECARGANDO… PIENSA LA SIGUIENTE",
+        "hint": "CUMPLE CADA ORDEN ANTES DEL TAC",
+        "orderN": "ORDEN {{n}} / {{total}}",
+        "examples": "VALÍAN: {{words}}",
+        "done": "¡HECHO! +{{n}}",
+        "tac": "¡TAC!",
+        "order": {
+          "len": "DE {{v}} LETRAS",
+          "min": "DE {{v}} LETRAS O MÁS",
+          "start": "QUE EMPIECE POR {{v}}",
+          "end": "QUE ACABE EN {{v}}",
+          "with": "CON LA {{v}}",
+          "without": "SIN LA {{v}}",
+          "twice": "CON UNA LETRA REPETIDA",
+          "vowel": "QUE EMPIECE POR VOCAL"
+        },
+        "refuse": {
+          "order": "{{word}} NO CUMPLE LA ORDEN",
+          "repeat": "{{word}} YA LA HAS USADO",
+          "wait": "ESPERA LA SIGUIENTE ORDEN"
+        },
         "explain": {
-          "1": "TODOS ESCRIBEN EN EL MISMO TABLERO",
-          "2": "CADA UNO PUEDE ENVIAR UNA PALABRA CADA 6 S, ACIERTE O NO",
-          "3": "ENTRE TODOS, LLENAD EL TABLERO ANTES DE QUE SE ACABE EL TIEMPO"
+          "1": "LAS LETRAS NO CAMBIAN, PERO CADA 12 S LA TELE DA UNA ORDEN",
+          "2": "ESCRIBE UNA PALABRA QUE LA CUMPLA ANTES DEL TAC",
+          "3": "CADA ORDEN SEGUIDA VALE MÁS: ×1, ×2, ×3, ×4. SI FALLAS UNA, VUELVES A ×1"
         },
         "role": {
-          "1": "ESCRIBE UNA PALABRA DEL TABLERO",
-          "2": "LUEGO ESPERA 6 S A QUE SE RECARGUE",
-          "3": "¡REPARTÍOS LAS PALABRAS EN VOZ ALTA!"
+          "1": "MIRA QUÉ PIDE LA ORDEN",
+          "2": "ESCRIBE UNA PALABRA QUE LA CUMPLA. NO PUEDES REPETIR LAS TUYAS",
+          "3": "CUMPLE VARIAS SEGUIDAS PARA MULTIPLICAR"
         }
       },
       "mentira": {
@@ -3413,6 +3434,47 @@
           "real": "¡ESA EXISTE! INVENTA OTRA",
           "repeat": "ESA YA LA HA PUESTO OTRO"
         }
+      },
+      "derrumbe": {
+        "name": "DERRUMBE",
+        "command": "¡DERRUMBE!",
+        "hint": "LAS LETRAS QUE USAS SE ROMPEN",
+        "goal": "EQUIPO: {{n}} / {{total}} LETRAS",
+        "down": "{{n}} LETRAS TIRADAS",
+        "longest": "AHORA HAY UNA DE {{n}} LETRAS",
+        "explain": {
+          "1": "EN LA TELE Y EN TU MÓVIL HAY UN MURO DE LETRAS",
+          "2": "ESCRIBE UNA PALABRA CON ELLAS: SUS LETRAS SE ROMPEN Y CAEN OTRAS NUEVAS PARA TODOS",
+          "3": "LAS LARGAS VALEN MUCHO MÁS, PERO TE PUEDEN QUITAR LAS LETRAS ANTES"
+        },
+        "role": {
+          "1": "FORMA PALABRAS CON LAS LETRAS DEL MURO",
+          "2": "LAS QUE USES SE ROMPEN PARA TODOS Y CAEN OTRAS",
+          "3": "¿UNA CORTA YA, O TE ARRIESGAS A POR UNA LARGA?"
+        }
+      },
+      "falso": {
+        "name": "TABLERO FALSO",
+        "command": "¡CAZA LAS FALSAS!",
+        "hint": "TRES PALABRAS SON MENTIRA",
+        "ask": "¿QUÉ TRES SON MENTIRA?",
+        "board": "TABLERO {{n}} / {{total}}",
+        "frozen": "¡{{word}} EXISTE! {{n}} S PARADO",
+        "left_one": "TE FALTA {{count}}",
+        "left_other": "TE FALTAN {{count}}",
+        "all": "¡LAS TRES! ESPERA A LOS DEMÁS",
+        "were": "ERAN MENTIRA",
+        "nobody": "NADIE",
+        "explain": {
+          "1": "EL TABLERO YA ESTÁ RELLENO, PERO TRES PALABRAS SON INVENTADAS",
+          "2": "TÓCALAS EN TU MÓVIL. CUANTO ANTES LAS ENCUENTRES, MÁS PUNTOS",
+          "3": "SI TOCAS UNA QUE EXISTE, TE QUEDAS PARADO, Y CADA VEZ MÁS TIEMPO"
+        },
+        "role": {
+          "1": "BUSCA LAS TRES PALABRAS QUE NO EXISTEN",
+          "2": "TÓCALAS ANTES QUE LOS DEMÁS",
+          "3": "SIN PROBAR A LO LOCO: SI FALLAS, TE QUEDAS PARADO"
+        }
       }
     },
     "refuse": {
@@ -3426,7 +3488,9 @@
       "wait": "ESPERA A RECARGAR",
       "short": "MUY CORTA",
       "done": "¡YA TIENES LA MÁS LARGA!",
-      "notOnBoard": "{{word}} NO ESTÁ EN EL TABLERO"
+      "notOnBoard": "{{word}} NO ESTÁ EN EL TABLERO",
+      "letters": "{{word}}: YA NO HAY LETRAS",
+      "order": "{{word}} NO CUMPLE LA ORDEN"
     },
     "score": {
       "speed": "RAPIDEZ +{{n}}",

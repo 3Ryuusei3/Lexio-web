@@ -145,7 +145,11 @@ export type Refusal =
   /** TELEPATÍA, FAROL: it doesn't start with those letters */
   | "start"
   /** FAROL: it had to be made up, and it exists */
-  | "real";
+  | "real"
+  /** DERRUMBE: a word, but its letters aren't on the wall */
+  | "letters"
+  /** TIC TAC: a word of the letters, not what was asked for */
+  | "order";
 
 export interface Attempt {
   word: string;

@@ -54,6 +54,14 @@ const EX: Record<Lang, Record<string, string>> = {
     farolReal: "CUBIL",
     farolFake: "CUMBRO",
     farolFake2: "CUSTEL",
+    lie: "NASMO",
+    secs: "3 SEG",
+    ordered: "MANOS",
+    notOrdered: "MINA",
+    wall: "SOT/RLA",
+    wallWord: "xx_/_xx",
+    wallAfter: "MEI/RNT",
+    wallFresh: "xxx/_x_",
   },
   en: {
     real: "CASTLE",
@@ -96,6 +104,14 @@ const EX: Record<Lang, Record<string, string>> = {
     farolReal: "GRIST",
     farolFake: "GROFFLE",
     farolFake2: "GRUNDO",
+    lie: "TRISA",
+    secs: "3 SEC",
+    ordered: "TRAIN",
+    notOrdered: "STAR",
+    wall: "NOS/RTE",
+    wallWord: "xx_/_xx",
+    wallAfter: "MAI/RLS",
+    wallFresh: "xxx/_x_",
   },
 };
 
@@ -186,6 +202,22 @@ const Seq = ({ children, col = false }: { children: React.ReactNode; col?: boole
       <span key={i} style={{ "--i": i } as React.CSSProperties}>
         {c}
       </span>
+    ))}
+  </div>
+);
+
+/** DERRUMBE's wall, a few blocks of it (rows with "/"): the ones of a word
+ *  marked, or the new ones on top */
+const Bricks = ({ rows, marked = "", fresh = "" }: { rows: string; marked?: string; fresh?: string }) => (
+  <div className="fiesta-art__col fiesta-art__bricks">
+    {rows.split("/").map((row, r) => (
+      <Tiles
+        key={r}
+        v={row}
+        small
+        marked={[...row].flatMap((_, c) => ((marked || fresh).split("/")[r]?.[c] === "x" ? [c] : []))}
+        mark={marked ? "is-taken" : "is-fresh"}
+      />
     ))}
   </div>
 );
@@ -300,7 +332,7 @@ export function explainArt(game: FiestaGameId): React.ReactNode[] {
       return [
         <Col key={1}>
           <Tiles v={x.letters} />
-          <Chip>3 S</Chip>
+          <Chip>1 S</Chip>
         </Col>,
         <Tiles key={2} v={x.letters} hidden={x.letters.split("").map((_, i) => i)} />,
         <Words key={3} list={[[x.w1, true], [x.w2, false], [x.w3, true]]} />,
@@ -359,29 +391,54 @@ export function explainArt(game: FiestaGameId): React.ReactNode[] {
       ];
     case "tictac":
       return [
-        <Words key={1} list={[[x.board1, true], [x.board2, false], [x.board3, true]]} />,
-        <Col key={2}>
-          <Row>
-            <Player c="A" color={YELLOW} />
-            <Arrow />
-            <BoardWord word={x.board2} shown />
-          </Row>
-          <Chip>{tf("fiesta.games.tictac.every", { n: 6 })}</Chip>
+        <Col key={1}>
+          <Tiles v={x.letters} small />
+          <Chip>{tf("fiesta.games.tictac.order.len", { v: 5 })}</Chip>
         </Col>,
-        <Seq key={3} col>
-          <Row>
-            <Player c="A" color={YELLOW} />
-            <BoardWord word={x.board1} shown />
-          </Row>
-          <Row>
-            <Player c="L" color={ORANGE} />
-            <BoardWord word={x.board2} shown />
-          </Row>
-          <Row>
-            <Player c="M" color={GREEN} />
-            <BoardWord word={x.board3} shown />
-          </Row>
+        <Col key={2}>
+          <Opt tone="bad">{x.notOrdered}</Opt>
+          <Opt tone="good">{x.ordered}</Opt>
+        </Col>,
+        <Seq key={3}>
+          <Big>×1</Big>
+          <Big>×2</Big>
+          <Big>×3</Big>
+          <Big>×4</Big>
         </Seq>,
+      ];
+    case "falso":
+      return [
+        <Words key={1} list={[[x.w1, true], [x.lie, true], [x.w2, true]]} />,
+        <Phone key={2} who="A" color={YELLOW}>
+          <Opt>{x.w1}</Opt>
+          <Opt tone="press">{x.lie}</Opt>
+          <Opt>{x.w2}</Opt>
+        </Phone>,
+        <Col key={3}>
+          <Row>
+            <Opt tone="good">{x.lie}</Opt>
+            <Chip>+60</Chip>
+          </Row>
+          <Row>
+            <Opt tone="bad">{x.w1}</Opt>
+            <Chip>{x.secs}</Chip>
+          </Row>
+        </Col>,
+      ];
+    case "derrumbe":
+      return [
+        <Bricks key={1} rows={x.wall} marked={x.wallWord} />,
+        <Bricks key={2} rows={x.wallAfter} fresh={x.wallFresh} />,
+        <Col key={3}>
+          <Row>
+            <Words list={[[x.board2, true]]} />
+            <Chip>+40</Chip>
+          </Row>
+          <Row>
+            <Words list={[[x.board3, true]]} />
+            <Chip>+60</Chip>
+          </Row>
+        </Col>,
       ];
     case "mentira":
       return [

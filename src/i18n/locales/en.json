@@ -2847,7 +2847,8 @@
       "teamPassed": "THE TEAM PASSES THE ROUND",
       "teamFailed": "THE TEAM DOESN'T PASS THE ROUND",
       "teamDone": "THE TEAM DID IT!",
-      "teamNotDone": "THE TEAM DIDN'T MAKE IT"
+      "teamNotDone": "THE TEAM DIDN'T MAKE IT",
+      "found": "YOUR WORDS"
     },
     "reveal": {
       "exists": "{{word}} IS REAL",
@@ -2868,7 +2869,9 @@
       "noneRepeated": "NONE REPEATED!",
       "together": "MOST THOUGHT OF: {{word}}",
       "nobodyTogether": "NO TWO THE SAME!",
-      "trueOnes": "THE REAL ONES: {{word}}"
+      "trueOnes": "THE REAL ONES: {{word}}",
+      "down": "{{word}} LETTERS DOWN",
+      "orders": "ORDERS OBEYED: {{word}}"
     },
     "label": {
       "solved": "SOLVED!",
@@ -3020,21 +3023,22 @@
       "memoriza": {
         "name": "MEMORIZE",
         "command": "MEMORIZE!",
-        "hint": "THE LETTERS SHOW FOR 3 SECONDS",
+        "hint": "THE LETTERS SHOW FOR 1 SECOND",
         "look": "LOOK CLOSELY!",
         "again": "BACK IN {{n}} S",
         "noMore": "IT WON'T SHOW AGAIN",
         "lookNow": "LOOK AT THE TV NOW!",
         "explain": {
-          "1": "AT THE START, THE LETTERS SHOW ON THE TV FOR JUST 3 SECONDS",
+          "1": "THE LETTERS SHOW ON THE TV FOR JUST 1 SECOND",
           "2": "THEN THEY ARE COVERED: TYPE WORDS FROM MEMORY ON YOUR PHONE",
-          "3": "AT 30 S THEY SHOW FOR ANOTHER 3 SECONDS. WATCH THE TV!"
+          "3": "THEY SHOW FOR ANOTHER SECOND EVERY 20 S. WATCH THE TV!"
         },
         "role": {
-          "1": "AT THE START, LOOK AT THE TV: JUST 3 SECONDS!",
+          "1": "LOOK AT THE TV: JUST 1 SECOND!",
           "2": "TYPE WORDS WITH THOSE LETTERS",
-          "3": "HALFWAY THROUGH THEY SHOW AGAIN"
-        }
+          "3": "THEY SHOW AGAIN EVERY 20 S: YOUR PHONE WARNS YOU"
+        },
+        "soon": "LOOK AT THE TV IN {{n}}!"
       },
       "enOrden": {
         "name": "IN ORDER",
@@ -3124,18 +3128,35 @@
       "tictac": {
         "name": "TICK TOCK",
         "command": "TICK TOCK!",
-        "hint": "ONE WORD EVERY 6 S",
-        "every": "1 WORD EVERY {{n}} S",
-        "recharging": "RECHARGING… THINK OF THE NEXT ONE",
+        "hint": "OBEY EACH ORDER BEFORE THE TOCK",
+        "orderN": "ORDER {{n}} / {{total}}",
+        "examples": "THESE WORKED: {{words}}",
+        "done": "DONE! +{{n}}",
+        "tac": "TOCK!",
+        "order": {
+          "len": "{{v}} LETTERS LONG",
+          "min": "{{v}} LETTERS OR MORE",
+          "start": "STARTS WITH {{v}}",
+          "end": "ENDS WITH {{v}}",
+          "with": "WITH THE LETTER {{v}}",
+          "without": "WITHOUT THE LETTER {{v}}",
+          "twice": "WITH A REPEATED LETTER",
+          "vowel": "STARTS WITH A VOWEL"
+        },
+        "refuse": {
+          "order": "{{word}} BREAKS THE ORDER",
+          "repeat": "YOU ALREADY USED {{word}}",
+          "wait": "WAIT FOR THE NEXT ORDER"
+        },
         "explain": {
-          "1": "EVERYONE TYPES ON THE SAME BOARD",
-          "2": "EACH PLAYER CAN SEND ONE WORD EVERY 6 S, RIGHT OR WRONG",
-          "3": "TOGETHER, FILL THE BOARD BEFORE TIME RUNS OUT"
+          "1": "THE LETTERS NEVER CHANGE, BUT EVERY 12 S THE TV GIVES AN ORDER",
+          "2": "TYPE A WORD THAT OBEYS IT BEFORE THE TOCK",
+          "3": "EACH ORDER IN A ROW IS WORTH MORE: ×1, ×2, ×3, ×4. MISS ONE AND YOU'RE BACK TO ×1"
         },
         "role": {
-          "1": "TYPE A WORD FROM THE BOARD",
-          "2": "THEN WAIT 6 S TO RECHARGE",
-          "3": "SPLIT THE WORDS OUT LOUD!"
+          "1": "CHECK WHAT THE ORDER ASKS FOR",
+          "2": "TYPE A WORD THAT OBEYS IT. YOU CAN'T REUSE YOUR OWN",
+          "3": "OBEY SEVERAL IN A ROW TO MULTIPLY"
         }
       },
       "mentira": {
@@ -3428,6 +3449,47 @@
           "real": "THAT ONE EXISTS! MAKE UP ANOTHER",
           "repeat": "SOMEONE WROTE THAT ONE"
         }
+      },
+      "derrumbe": {
+        "name": "COLLAPSE",
+        "command": "COLLAPSE!",
+        "hint": "THE LETTERS YOU USE BREAK",
+        "goal": "TEAM: {{n}} / {{total}} LETTERS",
+        "down": "{{n}} LETTERS DOWN",
+        "longest": "THERE'S A {{n}}-LETTER WORD NOW",
+        "explain": {
+          "1": "THERE'S A WALL OF LETTERS ON THE TV AND ON YOUR PHONE",
+          "2": "TYPE A WORD WITH THEM: ITS LETTERS BREAK AND NEW ONES FALL FOR EVERYONE",
+          "3": "LONG WORDS ARE WORTH MUCH MORE, BUT SOMEONE MAY TAKE YOUR LETTERS FIRST"
+        },
+        "role": {
+          "1": "MAKE WORDS WITH THE LETTERS ON THE WALL",
+          "2": "THE ONES YOU USE BREAK FOR EVERYONE AND NEW ONES FALL",
+          "3": "A SHORT ONE NOW, OR RISK IT FOR A LONG ONE?"
+        }
+      },
+      "falso": {
+        "name": "FAKE BOARD",
+        "command": "FIND THE FAKES!",
+        "hint": "THREE WORDS ARE A LIE",
+        "ask": "WHICH THREE ARE A LIE?",
+        "board": "BOARD {{n}} / {{total}}",
+        "frozen": "{{word}} IS REAL! FROZEN {{n}} S",
+        "left_one": "{{count}} TO GO",
+        "left_other": "{{count}} TO GO",
+        "all": "ALL THREE! WAIT FOR THE REST",
+        "were": "THEY WERE MADE UP",
+        "nobody": "NOBODY",
+        "explain": {
+          "1": "THE BOARD IS ALREADY FILLED IN, BUT THREE WORDS ARE MADE UP",
+          "2": "TAP THEM ON YOUR PHONE. THE SOONER YOU FIND THEM, THE MORE POINTS",
+          "3": "TAP A REAL ONE AND YOU'RE FROZEN, LONGER EACH TIME"
+        },
+        "role": {
+          "1": "LOOK FOR THE THREE WORDS THAT DON'T EXIST",
+          "2": "TAP THEM BEFORE THE OTHERS DO",
+          "3": "NO WILD GUESSING: A MISS LEAVES YOU FROZEN"
+        }
       }
     },
     "refuse": {
@@ -3441,7 +3503,9 @@
       "wait": "WAIT TO RECHARGE",
       "short": "TOO SHORT",
       "done": "YOU ALREADY HAVE THE LONGEST!",
-      "notOnBoard": "{{word}} ISN'T ON THE BOARD"
+      "notOnBoard": "{{word}} ISN'T ON THE BOARD",
+      "letters": "{{word}}: LETTERS GONE",
+      "order": "{{word}} BREAKS THE ORDER"
     },
     "score": {
       "speed": "SPEED +{{n}}",

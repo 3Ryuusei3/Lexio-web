@@ -36,7 +36,6 @@ import {
   POINTS_PER_LETTER,
   PESCA_MS,
   POTATO_MISS_MS,
-  TICTAC_COOLDOWN_MS,
   bailan,
   cleanWord,
   isSwimming,
@@ -48,15 +47,13 @@ import {
   pesca,
   pescaStreak,
   sinLaE,
-  tictac,
   type MasLargaX,
   type MentiraX,
   type PatataX,
   type PescaX,
-  type TictacX,
   wordPoints,
 } from "./games2";
-import { enOrden, memoriza, memorizaShowing, ownersNow, type EnOrdenRound, type EnOrdenX } from "./games3";
+import { enOrden, memoriza, memorizaNext, memorizaShowing, ownersNow, type EnOrdenRound, type EnOrdenX } from "./games3";
 import { PRACTICE_MS, TRIAL_PLAN, TRIAL_SEED, act, advance, chooseGame, giveCaptain, goToGame, startParty, tick, type EngineCtx } from "./engine";
 import { MIN_CROWD } from "./games6";
 import { buildPlan, gamesFor, speedAt, teamFor } from "./plan";
@@ -576,10 +573,14 @@ describe("typing games", () => {
     expect(cleanWord("PIÑATA")).toBe("piñata");
   });
 
-  it("MEMORIZA: the word flashes at the start and halfway", () => {
+  it("MEMORIZA: the letters flash for a second at the start and every 20 s", () => {
     expect(memorizaShowing(500)).toBe(true);
-    expect(memorizaShowing(5000)).toBe(false);
-    expect(memorizaShowing(30500)).toBe(true);
+    expect(memorizaShowing(1000)).toBe(false);
+    expect(memorizaShowing(20500)).toBe(true);
+    expect(memorizaShowing(21000)).toBe(false);
+    expect(memorizaShowing(40500)).toBe(true);
+    expect(memorizaNext(1000)).toBe(20000);
+    expect(memorizaNext(41000)).toBeUndefined();
     const round = { letters: [], valid: ["CASA"], board: ["CASA"], goal: 1 };
     let s = memoriza.initState!(round, players, seededRng(1));
     s = memoriza.act(round, s, 1, "casa", 3000)!;
@@ -618,20 +619,6 @@ describe("typing games", () => {
     s = patata.onTick!(round, s, 200, players, seededRng(3))!;
     expect((s.x as PatataX).holder).not.toBe(holder);
     expect(patata.resolve(round, s, players, "juntos").teamOk).toBe(true);
-  });
-
-  it("TIC TAC: one word every few seconds per player", () => {
-    const round = { letters: [], valid: ["CASA", "SACO"], board: ["CASA", "SACO"] };
-    let s: PlayState = tictac.initState!(round, players, seededRng(1));
-    s = tictac.act(round, s, 1, "casa", 1000)!;
-    s = tictac.act(round, s, 1, "saco", 2000)!;
-    expect((s.x as TictacX).last[1].reason).toBe("wait");
-    s = tictac.act(round, s, 1, "saco", 1000 + TICTAC_COOLDOWN_MS)!;
-    expect(tictac.done(round, s, players)).toBe(true);
-    // A real word that isn't on the board says so
-    const r2 = { letters: [], valid: ["CASA", "SACO", "COSA"], board: ["CASA"] };
-    const s2 = tictac.act(r2, tictac.initState!(r2, players, seededRng(1)), 2, "cosa", 100)!;
-    expect((s2.x as TictacX).last[2].reason).toBe("notOnBoard");
   });
 
   it("TRIPLE MENTIRA: a fake letter used is uncovered; the clock uncovers the rest", () => {
@@ -773,7 +760,7 @@ describe("typing games", () => {
 
   it("Boards hold every word their letters make", () => {
     let made = 0;
-    for (const g of [bailan, patata, tictac, compartir, memoriza, enOrden]) {
+    for (const g of [bailan, patata, compartir, memoriza, enOrden]) {
       for (let k = 0; k < 5; k++) {
         const r = g.create(ctxFor(k + 20)) as { letters: string[]; board: string[]; valid: string[] } | null;
         if (!r) continue;
@@ -784,7 +771,7 @@ describe("typing games", () => {
         for (const w of r.board) expect(r.valid).toContain(w);
       }
     }
-    expect(made).toBe(30);
+    expect(made).toBe(25);
   }, SLOW_TEST_MS);
 
   it("LETRAS QUE BAILAN: only words of 4 letters or more", () => {

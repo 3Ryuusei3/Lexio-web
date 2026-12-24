@@ -3431,6 +3431,10 @@ button.fiesta-phone__avatar {
 .fiesta-tv--roulette .fiesta-tv__foot-row {
   position: relative;
 }
+// (ALL the games: their dots stop short of the button's hint)
+.fiesta-progress--foot .fiesta-progress__dot:nth-last-child(n + 21) ~ .fiesta-progress__dot {
+  margin-left: -0.125rem;
+}
 .fiesta-progress.fiesta-progress--foot {
   position: absolute;
   left: 0;
@@ -5650,6 +5654,7 @@ html.mobile body.kb-reserve .fiesta-captain__row {
     flex: none;
   }
   > .fiesta-lexio--phone,
+  > .fiesta-wall,
   > .fiesta-memoriza,
   > .fiesta-lex__mine {
     flex: 1 1 0;
@@ -5658,6 +5663,7 @@ html.mobile body.kb-reserve .fiesta-captain__row {
   > .fiesta-phone__center,
   > .fiesta-phone__answers,
   > .fiesta-farol__votes,
+  > .fiesta-falso__touch,
   > .fiesta-pond,
   > .fiesta-cards {
     flex: 1 1 auto;
@@ -6056,5 +6062,385 @@ html.mobile body.kb-reserve .fiesta-captain__row {
   }
   &.is-many .fiesta-farol__vote {
     font-size: 1.375rem;
+  }
+}
+
+// Points screen with 11 or 12 players: lower rows (it went past the bottom)
+.fiesta-score.fiesta-score--split .fiesta-score__table:has(> :nth-child(12)) {
+  gap: 0.25rem;
+
+  .fiesta-score__row {
+    padding-block: 0;
+    line-height: 1;
+  }
+  .player-tile {
+    width: 1.375rem;
+    height: 1.375rem;
+    font-size: 0.8125rem;
+  }
+}
+
+// ── DERRUMBE, TIC TAC (Dec 2026) ─────────────────────────────────────────
+// DERRUMBE's wall: its blocks sit on each other, as big as the room allows
+// (Wall measures it); each one moves by itself when the ones under it go
+.fiesta-wall {
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+
+  &__blocks {
+    position: relative;
+    flex: none;
+  }
+}
+.fiesta-block {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transition: transform 0.32s cubic-bezier(0.5, 0, 0.7, 1.25);
+
+  .selectedLetter {
+    position: absolute;
+    inset: 4%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    height: auto;
+    margin: 0;
+    // (over the TV's own tile size)
+    font-size: inherit !important;
+    border-radius: 18%;
+    animation: none;
+  }
+  .selectedLetter.is-new {
+    animation: fiesta-block-in 0.36s cubic-bezier(0.5, 0, 0.7, 1.2) backwards;
+  }
+  &.is-broken {
+    z-index: 1;
+    pointer-events: none;
+
+    .selectedLetter {
+      animation: fiesta-block-break 0.45s ease-out forwards;
+    }
+  }
+}
+@keyframes fiesta-block-in {
+  from {
+    transform: translateY(-110%);
+    opacity: 0;
+  }
+}
+@keyframes fiesta-block-break {
+  30% {
+    transform: scale(1.12) rotate(-6deg);
+    opacity: 1;
+  }
+  to {
+    transform: scale(0.3) rotate(24deg);
+    opacity: 0;
+  }
+}
+// On the TV: the wall in the middle, the last words on its right
+.fiesta-tv .fiesta-derrumbe {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 1rem 1.5rem;
+
+  .fiesta-counts {
+    grid-column: 1 / -1;
+    justify-content: center;
+  }
+  .fiesta-wall {
+    grid-column: 2;
+  }
+}
+.fiesta-derrumbe__feed {
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-width: 0;
+    padding: 0.375rem 0.875rem 0.375rem 0.375rem;
+    font-size: 1.375rem;
+    background: var(--clr-dark);
+    background-clip: padding-box;
+    border: var(--ink-w) solid var(--clr-ink);
+    border-radius: 0.875rem;
+  }
+  li:first-child {
+    background-color: var(--clr-bg-secondary);
+  }
+  b {
+    flex: 1;
+    min-width: 0;
+    font-weight: 400;
+  }
+  li > span:last-child {
+    color: var(--clr-accent-primary);
+  }
+}
+
+// TIC TAC: the order, on a sign that comes in with each one
+.fiesta-tictac__order {
+  margin: 0;
+  padding: 0.5rem 1.75rem 0.625rem;
+  font-family: var(--font-display);
+  font-size: 3.75rem;
+  font-weight: 400;
+  line-height: 1.05;
+  text-align: center;
+  color: var(--clr-ink);
+  background: var(--clr-accent-primary);
+  background-clip: padding-box;
+  border: var(--ink-w-lg) solid var(--clr-ink);
+  border-radius: 1.25rem;
+  box-shadow: 0 0.375rem 0 var(--clr-ink);
+  animation: fiesta-order-in 0.3s ease-out;
+
+  // (time's up: what it was, off)
+  &.is-over {
+    color: var(--clr-cream);
+    background-color: var(--clr-dark);
+  }
+  &.is-done {
+    background-color: var(--clr-still);
+  }
+}
+@keyframes fiesta-order-in {
+  from {
+    transform: translateY(-1.5rem) scale(0.85);
+    opacity: 0;
+  }
+}
+.fiesta-tv .fiesta-tictac {
+  gap: 1.5rem;
+
+  .fiesta-tictac__order {
+    font-size: 3.75rem;
+  }
+
+  .fiesta-fuse {
+    width: min(100%, 60rem);
+  }
+  .fiesta-pick > span:last-child {
+    font-size: 1.375rem;
+  }
+  .fiesta-pick.is-out {
+    opacity: 0.55;
+  }
+  .fiesta-picks.is-many {
+    gap: 0.5rem 0.75rem;
+  }
+}
+.fiesta-tictac__line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 2.5rem;
+
+  .fiesta-hint {
+    margin: 0;
+    font-size: 1.5rem;
+  }
+}
+.fiesta-phone .fiesta-tictac__order {
+  align-self: center;
+  max-width: 100%;
+  margin-top: 0.375rem;
+  padding: 0.25rem 1rem 0.375rem;
+  font-size: 1.625rem;
+  border-width: var(--ink-w);
+  border-radius: 0.875rem;
+  box-shadow: 0 0.25rem 0 var(--clr-ink);
+}
+.fiesta-art__bricks {
+  gap: 0.25rem;
+
+  .selectedLetter.is-taken {
+    background: var(--clr-still);
+  }
+  .selectedLetter.is-fresh {
+    background: var(--clr-accent-primary);
+  }
+}
+
+// ── TABLERO FALSO (Dec 2026) ─────────────────────────────────────────────
+.fiesta-tv .fiesta-falso {
+  gap: 1rem;
+
+  .fiesta-fuse {
+    width: min(100%, 60rem);
+  }
+  // (two rows of players below)
+  &.is-many {
+    gap: 0.5rem;
+
+    .fiesta-falso__board {
+      gap: 0.25rem 2rem;
+    }
+    // (one row, so that nothing moves when they turn into points)
+    .fiesta-picks {
+      gap: 0.375rem 0.5rem;
+    }
+    .fiesta-pick {
+      min-width: 5.25rem;
+      padding-right: 0.5rem;
+      justify-content: center;
+    }
+    .fiesta-falso__marks {
+      gap: 0.125rem;
+
+      i {
+        width: 0.75rem;
+        height: 0.75rem;
+      }
+    }
+  }
+  .fiesta-falso__word .letter {
+    width: 2.375rem;
+    height: 2.375rem;
+    font-size: 1.5rem;
+  }
+}
+// The filled-in board: three columns, as wide as its words
+.fiesta-falso__board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem 2rem;
+  width: min(100%, 72rem);
+}
+.fiesta-falso__word {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  min-width: 0;
+  min-height: 3rem;
+  border-radius: 0.75rem;
+
+  // Which ones they were: those stay, the real ones step back
+  &.is-real {
+    opacity: 0.35;
+  }
+  &.is-fake {
+    background: var(--clr-lose);
+    box-shadow: 0 0 0 0.25rem var(--clr-lose);
+
+    small,
+    .fiesta-voters b {
+      font-size: 1.125rem;
+      color: var(--clr-ink);
+    }
+  }
+  .fiesta-voters {
+    flex: none;
+    align-items: center;
+  }
+}
+.fiesta-falso__marks {
+  display: flex;
+  gap: 0.25rem;
+
+  i {
+    width: 0.875rem;
+    height: 0.875rem;
+    background: var(--clr-bg-primary-dim);
+    border: 0.125rem solid var(--clr-ink);
+    border-radius: 50%;
+  }
+  i.is-on {
+    background: var(--clr-accent-primary);
+  }
+}
+// On the phone: every word on one screen, to touch
+.fiesta-phone .fiesta-falso__say {
+  align-self: center;
+  margin: 0;
+  padding: 0.25rem 1rem 0.375rem;
+  font-size: 1.25rem;
+  line-height: 1.1;
+  text-align: center;
+  color: var(--clr-ink);
+  background: var(--clr-accent-primary);
+  border: var(--ink-w) solid var(--clr-ink);
+  border-radius: 0.875rem;
+
+  &.is-done {
+    background: var(--clr-still);
+  }
+  &.is-frozen {
+    background: var(--clr-lose);
+  }
+}
+.fiesta-falso__touch {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  // (as tall as they fit, together)
+  grid-auto-rows: minmax(0, 5rem);
+  align-content: center;
+  gap: 0.625rem;
+  min-height: 0;
+  padding-bottom: 0.375rem;
+
+  // (an odd one, in the middle)
+  .fiesta-falso__btn:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc(50% - 0.3125rem);
+  }
+}
+.btn.fiesta-falso__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 0 0.25rem;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--clr-ink);
+  background: var(--clr-cream);
+
+  // (a tap leaves the hover on: it stays as it was)
+  &:hover {
+    background: var(--clr-cream);
+  }
+}
+// What each one was: over the look of any switched-off button
+.fiesta-phone .btn.fiesta-falso__btn.fiesta-falso__btn {
+  &.is-hit,
+  &.is-missed,
+  &.is-real {
+    color: var(--clr-ink);
+    border-style: solid;
+    opacity: 1;
+  }
+  &.is-hit {
+    background: var(--clr-still);
+  }
+  &.is-missed {
+    background: var(--clr-lose);
+  }
+  // (touched, and it exists)
+  &.is-real {
+    // (every button's ink is !important)
+    color: var(--clr-cream) !important;
+    background: var(--clr-dark);
   }
 }

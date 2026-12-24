@@ -13,7 +13,9 @@ export type WordListKey =
   | "en-kids"
   | "en-easy"
   | "en-medium"
-  | "en-hard";
+  | "en-hard"
+  | "es-real"
+  | "en-real";
 
 const LOADERS: Record<WordListKey, () => Promise<{ default: { words: string[] } }>> = {
   // FÁCIL: the best-known words of Estándar (src/scripts/generateKidsWords.py)
@@ -26,6 +28,10 @@ const LOADERS: Record<WordListKey, () => Promise<{ default: { words: string[] } 
   "en-easy": () => import("./en-easy.json"),
   "en-medium": () => import("./en-medium.json"),
   "en-hard": () => import("./en-hard.json"),
+  // Real words the dictionaries don't have, only so that FIESTA never calls
+  // one made up (src/scripts/generateRealWords.cjs)
+  "es-real": () => import("./es-real.json"),
+  "en-real": () => import("./en-real.json"),
 };
 
 export const useWordLists = create<{ lists: Partial<Record<WordListKey, string[]>> }>()(

@@ -14,7 +14,6 @@ import {
   isSwimming,
   nextInRing,
   swimOf,
-  TICTAC_COOLDOWN_MS,
   type BailanRound,
   type BoardX,
   type CompartirRound,
@@ -28,8 +27,6 @@ import {
   type PescaRound,
   type PescaX,
   type SinLaERound,
-  type TictacRound,
-  type TictacX,
 } from "../../modes/fiesta/games2";
 import { seededRng, shuffle } from "../../modes/fiesta/words";
 import type { PhoneProps } from "./games";
@@ -349,41 +346,6 @@ function MasLargaPhone({ round, meId, send }: PhoneProps<MasLargaRound>) {
   );
 }
 
-// ── TIC TAC ───────────────────────────────────────────────────────────────
-
-function TictacTv({ round }: { round: TictacRound }) {
-  const { t } = useTranslation();
-  const x = useX<TictacX>();
-  return (
-    <div className="fiesta-play fiesta-play--board">
-      <span className="btn btn--deco btn--xs fiesta-count">{t("fiesta.games.tictac.every", { n: String((round.cooldownMs ?? TICTAC_COOLDOWN_MS) / 1000).replace(".", ",") })}</span>
-      <FiestaBoard board={round.board} found={x?.words ?? {}} letters={round.letters} size="lg" />
-    </div>
-  );
-}
-
-function TictacPhone({ round, meId, send }: PhoneProps<TictacRound>) {
-  const { t } = useTranslation();
-  const x = useX<TictacX>();
-  const elapsed = useElapsed(200);
-  const wait = Math.max(0, (x?.readyAt[meId] ?? 0) - elapsed);
-  return (
-    <>
-      <Tiles letters={round.letters} size="sm" />
-      <FiestaBoard board={round.board} found={x?.words ?? {}} className="fiesta-lexio--phone" />
-      {/* Recharging: the next word can be typed already, not sent (the input
-          never goes: the keyboard would close after every word) */}
-      <WordEntry
-        meId={meId}
-        send={send}
-        hold={wait > 0}
-        secs={Math.ceil(wait / 1000)}
-        placeholder={wait > 0 ? t("fiesta.games.tictac.recharging") : undefined}
-      />
-    </>
-  );
-}
-
 // ── TRIPLE MENTIRA ────────────────────────────────────────────────────────
 
 function MentiraTiles({ round, size }: { round: MentiraRound; size?: "sm" | "lg" }) {
@@ -641,14 +603,13 @@ export function Done() {
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export const GAME_VIEWS_2: Record<
-  "sinLaE" | "bailan" | "patata" | "masLarga" | "tictac" | "mentira" | "compartir" | "pesca",
+  "sinLaE" | "bailan" | "patata" | "masLarga" | "mentira" | "compartir" | "pesca",
   { Tv: React.ComponentType<{ round: any }>; Phone: React.ComponentType<PhoneProps<any>> }
 > = {
   sinLaE: { Tv: SinLaETv, Phone: SinLaEPhone },
   bailan: { Tv: BailanTv, Phone: BailanPhone },
   patata: { Tv: PatataTv, Phone: PatataPhone },
   masLarga: { Tv: MasLargaTv, Phone: MasLargaPhone },
-  tictac: { Tv: TictacTv, Phone: TictacPhone },
   mentira: { Tv: MentiraTv, Phone: MentiraPhone },
   compartir: { Tv: CompartirTv, Phone: CompartirPhone },
   pesca: { Tv: PescaTv, Phone: PescaPhone },

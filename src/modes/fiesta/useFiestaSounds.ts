@@ -11,6 +11,8 @@ import { playPerfect, preloadSfx, sfx } from "../../utils/sfx";
 import { boardComplete } from "./hints";
 import type { PescaRound, PescaX } from "./games2";
 import type { FarolX } from "./games6";
+import { TICTAC_ORDER_MS, type TictacX } from "./games7";
+import type { FalsoX } from "./games8";
 import type { FiestaGameId, GameResult } from "./types";
 import type { Attempt } from "./words";
 
@@ -27,7 +29,7 @@ function resultSound(r: GameResult) {
 
 /** Games without a board to fill where a word (or AHORCADO's letter) can be
  *  right: the word list has its own sound. Not LEXIDLE: it only says it's sent */
-const SOUNDS_RIGHT = new Set<FiestaGameId>(["desorden", "sinLaE", "destapa", "masLarga", "ahorcado", "escalera", "unica", "telepatia", "farol"]);
+const SOUNDS_RIGHT = new Set<FiestaGameId>(["desorden", "sinLaE", "destapa", "masLarga", "ahorcado", "escalera", "unica", "telepatia", "farol", "derrumbe", "tictac"]);
 /** Each player's last try that went right (a new object each time) */
 const rightTries = (s: FiestaRunState) =>
   Object.values((s.play.x as { last?: Record<number, Attempt> } | undefined)?.last ?? {}).filter((a) => a.ok);
@@ -73,6 +75,22 @@ export default function useFiestaSounds() {
         if (now !== before && now === "vote") sfx("sign");
         else if (now !== before && now === "show") sfx("right");
       }
+      if (game === "tictac") {
+        const now = s.play.x as TictacX | undefined;
+        const before = prev.play.x as TictacX | undefined;
+        if (now?.phase !== before?.phase && now?.phase === "tic") sfx("sign");
+        // The TAC: somebody made it, or nobody
+        else if (now?.phase !== before?.phase && now?.phase === "tac")
+          sfx(s.players.some((p) => now.obeyed[p.id]?.[now.t]) ? "right" : "miss");
+      }
+      if (game === "falso") {
+        const now = s.play.x as FalsoX | undefined;
+        const before = prev.play.x as FalsoX | undefined;
+        // One found (anybody), the next board, and which ones they were
+        if (now?.finders !== before?.finders) sfx("hit");
+        else if (now?.phase !== before?.phase && now?.phase === "look") sfx("sign");
+        else if (now?.phase !== before?.phase && now?.phase === "show") sfx("right");
+      }
       if (game === "pesca") {
         if (goodCatches(s) > goodCatches(prev)) sfx("hit");
       } else if (SOUNDS_RIGHT.has(game)) {
@@ -82,14 +100,22 @@ export default function useFiestaSounds() {
     });
   }, [phase, game]);
 
-  // PATATA CALIENTE: tick-tock while it burns, twice as fast in the last 5 s
+  // PATATA CALIENTE and TIC TAC (each order): tick-tock while it burns, twice
+  // as fast in the last 5 s
   useEffect(() => {
-    if (phase !== "play" || game !== "patata") return;
+    if (phase !== "play" || (game !== "patata" && game !== "tictac")) return;
     preloadSfx("tick", "boom");
     let last = 0;
     const id = setInterval(() => {
       const now = Date.now();
-      const left = deadline - now;
+      let left = deadline - now;
+      if (game === "tictac") {
+        const { play, phaseMs } = useFiestaStore.getState();
+        const x = play.x as TictacX | undefined;
+        if (x?.phase !== "tic") return;
+        left = x.at + TICTAC_ORDER_MS - (now - (deadline - phaseMs));
+        if (left > TICTAC_ORDER_MS) return;
+      }
       if (left <= 0) return;
       const fast = left < 5000;
       if (now - last < (fast ? 500 : 1000)) return;

@@ -32,6 +32,8 @@ import { GAMES } from "../../modes/fiesta/registry";
 import { AHORCADO_TURN_MS } from "../../modes/fiesta/games4";
 import { ESCALERA_TURN_MS, LEXIDLE_GUESS_MS } from "../../modes/fiesta/games5";
 import { farolPhaseMs, type FarolPhase } from "../../modes/fiesta/games6";
+import { TICTAC_ORDER_MS, TICTAC_SHOW_MS } from "../../modes/fiesta/games7";
+import { falsoPhaseMs, type FalsoX } from "../../modes/fiesta/games8";
 import { useElapsed } from "./games2";
 import { TypingContext, keepsKeyboard, openFiestaKeyboard, typesIn } from "./WordEntry";
 import KeyboardReserve from "../../atoms/KeyboardReserve";
@@ -54,14 +56,16 @@ function backToTyping() {
   if (keepsKeyboard(useFiestaStore.getState(), myPlayerId() ?? undefined)) openFiestaKeyboard();
 }
 
-type TurnX = { turnAt?: number; at?: number; turn?: number | null; phase?: FarolPhase };
+type TurnX = { turnAt?: number; at?: number; turn?: number | null; phase?: FarolPhase | "tic" | "tac" | FalsoX["phase"] };
 /** Games with turns: the phone's top bar is the turn's clock, not the
  *  game's (one clock per screen; the TV keeps the game's) */
 const TURN_CLOCK: Partial<Record<FiestaGameId, { ms: number | ((x: TurnX | undefined) => number); at: (x: TurnX | undefined) => number | null }>> = {
   ahorcado: { ms: AHORCADO_TURN_MS, at: (x) => (x?.turn != null ? (x.turnAt ?? 0) : null) },
   escalera: { ms: ESCALERA_TURN_MS, at: (x) => (x?.turn != null ? (x.turnAt ?? 0) : null) },
   lexidle: { ms: LEXIDLE_GUESS_MS, at: (x) => x?.at ?? 0 },
-  farol: { ms: (x) => farolPhaseMs(x?.phase), at: (x) => x?.at ?? 0 },
+  farol: { ms: (x) => farolPhaseMs(x?.phase as FarolPhase | undefined), at: (x) => x?.at ?? 0 },
+  tictac: { ms: (x) => (x?.phase === "tac" ? TICTAC_SHOW_MS : TICTAC_ORDER_MS), at: (x) => x?.at ?? 0 },
+  falso: { ms: (x) => falsoPhaseMs((x as FalsoX | undefined)?.phase), at: (x) => x?.at ?? 0 },
 };
 
 function TurnClock({ game }: { game: FiestaGameId }) {

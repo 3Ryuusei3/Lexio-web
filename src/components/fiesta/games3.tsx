@@ -4,7 +4,8 @@ import { useTranslation } from "react-i18next";
 
 import useFiestaStore from "../../store/useFiestaStore";
 import {
-  MEMORIZA_FLASHES,
+  MEMORIZA_WARN_MS,
+  memorizaNext,
   memorizaShowing,
   ownersNow,
   type EnOrdenMove,
@@ -23,9 +24,10 @@ import WordEntry from "./WordEntry";
 function MemorizaTv({ round }: { round: MemorizaRound }) {
   const { t } = useTranslation();
   const x = useX<BoardX>();
-  const elapsed = useElapsed(250);
+  // (often: they show for a second)
+  const elapsed = useElapsed(100);
   const showing = memorizaShowing(elapsed);
-  const nextFlash = MEMORIZA_FLASHES.find((at) => at > elapsed);
+  const nextFlash = memorizaNext(elapsed);
   // (the same array between redraws: the board only redraws when it changes)
   const covered = useMemo(() => round.letters.map(() => ""), [round.letters]);
   return (
@@ -53,16 +55,20 @@ function MemorizaTv({ round }: { round: MemorizaRound }) {
 function MemorizaPhone({ round, meId, send }: PhoneProps<MemorizaRound>) {
   const { t } = useTranslation();
   const x = useX<BoardX>();
-  const showing = memorizaShowing(useElapsed(250));
+  const elapsed = useElapsed(100);
+  const showing = memorizaShowing(elapsed);
+  // About to show: looking up takes as long as they last
+  const wait = (memorizaNext(elapsed) ?? Infinity) - elapsed;
+  const soon = !showing && wait <= MEMORIZA_WARN_MS;
   return (
     <>
-      {/* The letters are up on the TV: a sign over the board (the input stays:
+      {/* The letters are (or are about to be) up on the TV: a sign over the board (the input stays:
           without it the keyboard would close) */}
-      <div className={`fiesta-memoriza ${showing ? "is-look" : ""}`}>
+      <div className={`fiesta-memoriza ${showing || soon ? "is-look" : ""}`}>
         <FiestaBoard board={round.board} found={x?.words ?? {}} className="fiesta-lexio--phone" />
-        {showing && (
+        {(showing || soon) && (
           <section className="babel-panel babel-panel--pink fiesta-phone__look">
-            <p>{t("fiesta.games.memoriza.lookNow")}</p>
+            <p>{soon ? t("fiesta.games.memoriza.soon", { n: Math.ceil(wait / 1000) }) : t("fiesta.games.memoriza.lookNow")}</p>
           </section>
         )}
       </div>

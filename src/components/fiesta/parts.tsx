@@ -309,7 +309,7 @@ export function GroupPoints({ className = "" }: { className?: string }) {
 }
 
 /** When the round's clock starts (its letters have dropped in by then) */
-const roundStartsAt = () => {
+export const roundStartsAt = () => {
   const s = useFiestaStore.getState();
   return s.phase === "play" ? s.deadline - s.phaseMs : 0;
 };
@@ -571,6 +571,8 @@ const GAME_COLORS: Record<string, string> = {
   unica: "var(--clr-accent-primary)",
   telepatia: "var(--clr-babel)",
   farol: "var(--clr-tip)",
+  derrumbe: "var(--clr-mirrored)",
+  falso: "var(--clr-lose-dim)",
 };
 export const gameColor = (game: string) => GAME_COLORS[game] ?? "var(--clr-accent-primary)";
 

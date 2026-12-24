@@ -464,7 +464,12 @@ function Result() {
           // (MÁS LARGA: its longest ones, the dictionary has many)
           .slice(-24)
           .map((w) => ({ word: w, guessed: answered.has(w) }))
-      : null;
+      : game && FOUND_WORDS.has(game) && Object.keys(foundBy ?? {}).length
+        ? Object.keys(foundBy!)
+            .sort((a, b) => a.length - b.length || a.localeCompare(b, "es"))
+            .slice(-24)
+            .map((w) => ({ word: w, guessed: true, guessedByName: nameOf(foundBy![w]) }))
+        : null;
   // Many players: smaller cards, so they all fit beside the words
   const cardsZoom = review ? (players.length > 8 ? 0.6 : players.length > 4 ? 0.66 : 0.8) : 1;
   const juntos = result.team === "juntos";
@@ -542,7 +547,7 @@ function Result() {
         <WordListDisplay
           lastLevelWords={review}
           columns={review.length > 12 ? 3 : 2}
-          title={t(board ? "fiesta.result.board" : "fiesta.result.couldHave")}
+          title={t(board ? "fiesta.result.board" : game && FOUND_WORDS.has(game) ? "fiesta.result.found" : "fiesta.result.couldHave")}
         />
       )}
       </div>
@@ -552,6 +557,8 @@ function Result() {
 
 /** Games whose result lists other words that would have done */
 const COULD_HAVE = new Set<FiestaGameId>(["sinLaE", "desorden", "masLarga", "unica"]);
+/** …and the ones with no board that list what was written, and by whom */
+const FOUND_WORDS = new Set<FiestaGameId>(["derrumbe", "tictac"]);
 
 function Play() {
   const game = useFiestaStore((s) => s.game);

@@ -15,6 +15,8 @@ import {
   someWord,
 } from "../../../modes/fiesta/games5";
 
+import { obeys, wallWords } from "../../../modes/fiesta/games7";
+
 type Move = [number, FiestaAction];
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -64,7 +66,6 @@ export function botAction(s: FiestaRunState, id: number, accuracy: number): Move
     case "sinLaE":
       return mine ? [] : [[id, answer(right ? pickOne(r.valid) : "pepe")]];
     case "memoriza":
-    case "tictac":
     case "mentira": {
       const w = right ? pickOne((r.board as string[]).filter((b) => !found(b))) : "zzzz";
       return w ? [[id, answer(w)]] : [];
@@ -158,6 +159,23 @@ export function botAction(s: FiestaRunState, id: number, accuracy: number): Move
         return o ? [[id, answer({ v: o.i, t: x.t })]] : [];
       }
       return [];
+    }
+    case "derrumbe": {
+      if (Math.random() > 0.12) return [];
+      const w = right ? pickOne(wallWords(x.wall, x.words)) : "zzzz";
+      return w ? [[id, answer(w)]] : [];
+    }
+    case "falso": {
+      if (x.phase !== "look" || Math.random() > 0.12) return [];
+      const b = r.boards[x.t];
+      const mine = (i: number) => x.finders[x.t]?.[i]?.includes(id) || x.touched[id]?.includes(i);
+      const i = pickOne((b.words as string[]).map((_, k) => k).filter((k) => b.fakes.includes(k) === right && !mine(k)));
+      return i === undefined ? [] : [[id, answer({ i, t: x.t })]];
+    }
+    case "tictac": {
+      if (x.phase !== "tic" || x.obeyed[id]?.[x.t] || Math.random() > 0.12) return [];
+      const w = right ? pickOne((r.valid as string[]).filter((v) => obeys(r.orders[x.t], v) && !x.found[id]?.includes(v))) : "zzzz";
+      return w ? [[id, answer(w)]] : [];
     }
     case "enOrden": {
       // Only when nobody is building a word: the owners tap a board word

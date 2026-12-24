@@ -243,7 +243,7 @@ const triples = (w: string) => {
   const k = `^${w}$`;
   return Array.from({ length: k.length - 2 }, (_, i) => k.slice(i, i + 3));
 };
-function soundsReal(w: string, easy: readonly string[]): boolean {
+export function soundsReal(w: string, easy: readonly string[]): boolean {
   if (soundsOf !== easy) {
     soundsOf = easy;
     sounds = new Set(easy.flatMap(triples));

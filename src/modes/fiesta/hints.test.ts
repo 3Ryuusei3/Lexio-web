@@ -15,11 +15,11 @@ describe("FIESTA board hints", () => {
     const h = startHints("bailan", round)!;
     expect(h.shown).toHaveLength(giftCount(round.board.length));
     expect(startHints("existe", round)).toBeNull();
-    expect(startHints("tictac", { letters: [], board: [] })).toBeNull();
+    expect(startHints("patata", { letters: [], board: [] })).toBeNull();
   });
 
   it("give a letter every few words found and after a while without one", () => {
-    const h = startHints("tictac", round)!;
+    const h = startHints("patata", round)!;
     // (nothing yet)
     expect(stepHints(round, h, [], 1000)).toBeNull();
     const found = round.board.slice(0, WORDS_PER_HINT);

@@ -46,6 +46,8 @@ export type FiestaGameId =
   | "lexidle"
   | "parejas"
   | "farol"
+  | "derrumbe"
+  | "falso"
   // Short (added later)
   | "destapa"
   | "unica"
