@@ -21,13 +21,17 @@ const LISTS: FiestaList[] = ["juntos", "todos", "mezcla", "custom"];
 /** About how long a game takes, roulette and rules included (minutes) */
 const MIN_PER_GAME = 1.4;
 
+/** Players in the room now (0: no room yet, or nobody in) */
+const useJoined = () => useRoomRealtimeStore((s) => s.players.filter((p) => p.role !== "host").length);
+
 export default function FiestaOptions({ className = "" }: { className?: string }) {
   const { t } = useTranslation();
   const list = useFiestaStore((s) => s.list);
   const picked = useFiestaStore((s) => s.picked);
   const choose = useFiestaStore((s) => s.choose);
   const count = useFiestaStore((s) => s.count);
-  const games = partySize(count, list, picked);
+  const joined = useJoined();
+  const games = partySize(count, list, picked, joined || undefined);
   const maxPlayers = useFiestaStore((s) => s.maxPlayers);
   const setOptions = useFiestaStore((s) => s.setOptions);
   // Custom: its picker (opens by itself when there aren't enough games yet)
@@ -143,7 +147,7 @@ export function FiestaRoomSettings() {
   const choose = useFiestaStore((s) => s.choose);
   const count = useFiestaStore((s) => s.count);
   const maxPlayers = useFiestaStore((s) => s.maxPlayers);
-  const joined = useRoomRealtimeStore((s) => s.players.filter((p) => p.role !== "host").length);
+  const joined = useJoined();
   const roomName = useRoomRealtimeStore((s) => s.room?.name || "");
   const [open, setOpen] = useState(false);
   return (
@@ -154,7 +158,7 @@ export function FiestaRoomSettings() {
           {t(`fiesta.room.lists.${list}`)}
           {list === "custom" && ` · ${picked.length}`}
         </span>
-        <span className="fiesta-tag">{t("fiesta.room.games", { n: partySize(count, list, picked) })}</span>
+        <span className="fiesta-tag">{t("fiesta.room.games", { n: partySize(count, list, picked, joined || undefined) })}</span>
         <span className="fiesta-tag">{t(`fiesta.room.chooses.${choose}`)}</span>
         <span className={`fiesta-tag ${joined > maxPlayers ? "fiesta-tag--pink" : ""}`}>
           {t("fiesta.room.players", { n: joined, total: maxPlayers })}

@@ -60,9 +60,10 @@ export function buildPlan(
   rng: Rng,
   played: PlayedCounts = {},
   picked: FiestaGameId[] = [],
+  players?: number,
 ): FiestaGameId[] {
-  const shortIds = gamesFor(list, "short", picked);
-  const longIds = gamesFor(list, "long", picked);
+  const shortIds = gamesFor(list, "short", picked, players);
+  const longIds = gamesFor(list, "long", picked, players);
   if (count === ALL_GAMES) return everyGame(shortIds, longIds, rng, played);
   const shorts = bag(shortIds, rng, played);
   const longs = bag(longIds, rng, played);

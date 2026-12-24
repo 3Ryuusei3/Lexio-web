@@ -35,12 +35,12 @@ const contexts = Object.entries(LISTS).map(([language, l]) => ({
 
 describe.each(contexts)("the words of the games ($language)", ({ ctx, easySet }) => {
   const base = ctx(1);
-  it("every game can be made, all with Estándar words but ¿EXISTE?", () => {
+  it("every game can be made, all with Estándar words but ¿EXISTE? and FAROL", () => {
     for (const id of PLAYABLE_GAMES) {
       for (let seed = 1; seed <= 4; seed++) {
         const round = GAMES[id].create({ ...base, rng: seededRng(seed) });
         expect(round, id).not.toBeNull();
-        if (id === "existe") continue;
+        if (id === "existe" || id === "farol") continue;
         for (const w of wordsOfRound(id, round)) expect(easySet.has(w.toLowerCase()), `${id}: ${w}`).toBe(true);
       }
     }

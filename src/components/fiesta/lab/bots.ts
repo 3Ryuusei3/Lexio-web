@@ -141,6 +141,24 @@ export function botAction(s: FiestaRunState, id: number, accuracy: number): Move
       const next = (r.pairs as unknown[]).findIndex((_, k) => !done.includes(k));
       return next >= 0 ? [[id, answer({ pair: next })]] : [];
     }
+    case "unica":
+      // Now and then two of them write the same (the first ones of the list)
+      return mine ? [] : [[id, answer(right ? pickOne(r.valid) : r.valid[Math.random() < 0.6 ? 0 : 1])]];
+    case "telepatia":
+      return mine ? [] : [[id, answer(right ? r.valid[Math.random() < 0.7 ? 0 : 1] : pickOne(r.valid))]];
+    case "farol": {
+      if (x.phase === "write" && !x.fakes[id]) {
+        const bits = ["ma", "ro", "lin", "ta", "ber", "so", "gui", "ne"];
+        const w = r.turns[x.t].start + [1, 2].map(() => pickOne(bits)).join("");
+        return [[id, answer(w)]];
+      }
+      if (x.phase === "vote" && x.votes[id] === undefined) {
+        const others = (x.options as Any[]).map((o, i) => ({ o, i })).filter(({ o }) => o.by !== id);
+        const o = others.find(({ o: k }) => k.real === true && right) ?? pickOne(others);
+        return o ? [[id, answer({ v: o.i, t: x.t })]] : [];
+      }
+      return [];
+    }
     case "enOrden": {
       // Only when nobody is building a word: the owners tap a board word
       if (x.seq?.length || Math.random() > 0.25) return [];

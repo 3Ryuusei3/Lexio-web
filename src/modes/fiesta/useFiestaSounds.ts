@@ -10,6 +10,7 @@ import useFiestaStore, { type FiestaRunState } from "../../store/useFiestaStore"
 import { playPerfect, preloadSfx, sfx } from "../../utils/sfx";
 import { boardComplete } from "./hints";
 import type { PescaRound, PescaX } from "./games2";
+import type { FarolX } from "./games6";
 import type { FiestaGameId, GameResult } from "./types";
 import type { Attempt } from "./words";
 
@@ -26,7 +27,7 @@ function resultSound(r: GameResult) {
 
 /** Games without a board to fill where a word (or AHORCADO's letter) can be
  *  right: the word list has its own sound. Not LEXIDLE: it only says it's sent */
-const SOUNDS_RIGHT = new Set<FiestaGameId>(["desorden", "sinLaE", "destapa", "masLarga", "ahorcado", "escalera"]);
+const SOUNDS_RIGHT = new Set<FiestaGameId>(["desorden", "sinLaE", "destapa", "masLarga", "ahorcado", "escalera", "unica", "telepatia", "farol"]);
 /** Each player's last try that went right (a new object each time) */
 const rightTries = (s: FiestaRunState) =>
   Object.values((s.play.x as { last?: Record<number, Attempt> } | undefined)?.last ?? {}).filter((a) => a.ok);
@@ -66,6 +67,12 @@ export default function useFiestaSounds() {
     preloadSfx("hit");
     return useFiestaStore.subscribe((s, prev) => {
       if (s.phase !== "play" || s.play === prev.play || s.play.x === prev.play.x) return;
+      if (game === "farol") {
+        const now = (s.play.x as FarolX | undefined)?.phase;
+        const before = (prev.play.x as FarolX | undefined)?.phase;
+        if (now !== before && now === "vote") sfx("sign");
+        else if (now !== before && now === "show") sfx("right");
+      }
       if (game === "pesca") {
         if (goodCatches(s) > goodCatches(prev)) sfx("hit");
       } else if (SOUNDS_RIGHT.has(game)) {

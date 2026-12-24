@@ -4,6 +4,7 @@ import { bailan, compartir, masLarga, mentira, patata, pesca, sinLaE, tictac } f
 import { enOrden, memoriza } from "./games3";
 import { ahorcado } from "./games4";
 import { destapa, escalera, lexidle, parejas } from "./games5";
+import { farol, telepatia, unica, type FarolRound } from "./games6";
 import type { FiestaGameId } from "./types";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -28,6 +29,9 @@ export const GAMES: Record<FiestaGameId, GameDef<any>> = {
   escalera,
   lexidle,
   parejas,
+  unica,
+  telepatia,
+  farol,
 };
 
 const STRINGS = (v: unknown): string[] => (Array.isArray(v) ? v.filter((w): w is string => typeof w === "string") : []);
@@ -50,7 +54,10 @@ export function wordsOfRound(game: FiestaGameId, round: unknown): string[] {
       return STRINGS([r.start, r.target]);
     case "parejas":
       return ((r.pairs as string[][] | undefined) ?? []).flat();
+    case "farol":
+      return ((round ?? {}) as Partial<FarolRound>).turns?.map((k) => k.word) ?? [];
     case "sinLaE":
+    case "unica":
     case "masLarga":
       // (no board: any of them would do)
       return STRINGS(r.valid);
