@@ -38,16 +38,17 @@ export const MODE_SHAPE: Partial<Record<GameModeId, ReactNode>> = {
     </>
   ),
   // A party popper: four rays fanning out of its mouth (like the daily
-  // sun's)
+  // sun's). Raised: its cone, the heavy part, rests where BABEL's triangle
+  // does (lower, the whole icon looked out of line with the rest)
   fiesta: (
-    <>
+    <g transform="translate(0 -1.5)">
       <path {...stroke} strokeWidth={2.4} fill="currentColor" d="M2.6 21.4 6.4 11.4l6.2 6.2z" />
       <path
         {...stroke}
         strokeWidth={3}
         d="M16.4 14.8l4 .3M15.5 10.9l3.5-2M12.6 8.2l1.7-3.6M8.7 7.7l-.7-3.9"
       />
-    </>
+    </g>
   ),
   daily: (
     <>

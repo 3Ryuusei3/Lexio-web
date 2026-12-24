@@ -28,7 +28,7 @@ export interface PhoneProps<R> {
   send: (value: unknown) => void;
 }
 
-function Answered() {
+export function Answered() {
   const { t } = useTranslation();
   return (
     <div className="fiesta-phone__center">
@@ -145,9 +145,8 @@ function DesordenPhone({ round, mine, meId, send }: PhoneProps<DesordenRound>) {
   if (mine !== null) return <Answered />;
   return (
     <>
-      <Tiles letters={round.letters} size="sm" />
-      <p className="fiesta-phone__ask">{t("fiesta.games.desorden.ask", { n: round.letters.length })}</p>
-      <WordEntry meId={meId} send={send} />
+      <Tiles letters={round.letters} size="sm" className="fiesta-tiles--alone" />
+      <WordEntry meId={meId} send={send} placeholder={t("fiesta.games.desorden.ask", { n: round.letters.length })} />
     </>
   );
 }

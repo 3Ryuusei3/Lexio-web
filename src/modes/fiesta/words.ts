@@ -147,4 +147,6 @@ export interface Attempt {
   word: string;
   ok: boolean;
   reason?: Refusal;
+  /** When (the host's clock): the same word sent twice is two attempts */
+  at?: number;
 }

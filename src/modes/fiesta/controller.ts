@@ -13,6 +13,7 @@ import {
   act,
   addPlayers,
   advance,
+  changeGame,
   chooseGame,
   giveCaptain,
   practice,
@@ -81,7 +82,8 @@ function apply(next: FiestaRunState | null) {
   }
   before.patch(next);
   if (next.phase === "podium" && prev !== "podium") onPartyEnd();
-  else if (next.phase === "explain" && prev === "roulette" && next.game && next.roulette?.hand) savePlayed([next.game]);
+  // (by hand, once it really starts: from the rules it can still be changed)
+  else if (next.phase === "order" && prev === "explain" && next.game && next.roulette?.hand) savePlayed([next.game]);
 }
 
 function onPartyEnd() {
@@ -182,7 +184,7 @@ export async function resumeFiesta() {
 /** Host (the main screen): «continue» after the roulette, the rules and
  *  each round */
 /** Dev lab: the TV's «continue» goes to the lab's host instead */
-type LabStep = "practice" | "stopPractice" | { captain: number } | { choose: FiestaGameId };
+type LabStep = "practice" | "stopPractice" | "changeGame" | { captain: number } | { choose: FiestaGameId };
 let labAdvanceSink: ((what?: LabStep) => void) | null = null;
 export const setLabAdvanceSink = (sink: typeof labAdvanceSink) => {
   labAdvanceSink = sink;
@@ -212,6 +214,16 @@ export function practiceFiesta() {
   }
   if (!words) return;
   apply(practice(useFiestaStore.getState(), ctx()));
+}
+
+/** Host (the main screen): another game instead of the one explained */
+export function changeGameFiesta() {
+  if (labAdvanceSink) {
+    labAdvanceSink("changeGame");
+    return;
+  }
+  if (!words) return;
+  apply(changeGame(useFiestaStore.getState(), ctx()));
 }
 
 /** Host (the main screen): cut the practice round, back to the rules */

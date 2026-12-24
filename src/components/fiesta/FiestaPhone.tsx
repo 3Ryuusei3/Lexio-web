@@ -1,5 +1,5 @@
 /** FIESTA on a player's phone: only what this player needs right now */
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
@@ -8,12 +8,11 @@ import closeIcon from "../../assets/close.svg";
 import useFiestaStore from "../../store/useFiestaStore";
 import { useNavigate } from "react-router-dom";
 import { requestExit } from "../../utils/leaveToHome";
-import { sendFiestaAction } from "../../modes/fiesta/room";
+import { myPlayerId, sendFiestaAction } from "../../modes/fiesta/room";
 import { GAME_VIEWS, explainSteps } from "./games";
 import type { FiestaGameId } from "../../modes/fiesta/types";
 import {
   Crown,
-  GroupPoints,
   ModTag,
   PhaseCountdown,
   PhoneClock,
@@ -28,23 +27,31 @@ import {
   useExplainParams,
   useMe,
 } from "./parts";
-import { waitingForPick } from "../../modes/fiesta/engine";
+import { canChangeGame, waitingForPick } from "../../modes/fiesta/engine";
 import { GAMES } from "../../modes/fiesta/registry";
 import { AHORCADO_TURN_MS } from "../../modes/fiesta/games4";
 import { ESCALERA_TURN_MS, LEXIDLE_GUESS_MS } from "../../modes/fiesta/games5";
 import { useElapsed } from "./games2";
-import { KEEPS_KEYBOARD, TYPING_GAMES } from "./WordEntry";
+import { TypingContext, keepsKeyboard, openFiestaKeyboard, typesIn } from "./WordEntry";
 import KeyboardReserve from "../../atoms/KeyboardReserve";
 import useMobileLayout from "../../hooks/useMobileLayout";
 import FiestaGrid from "./FiestaGrid";
 import { ScorePhone } from "./FiestaScore";
 import FiestaPodium from "./FiestaPodium";
 import FitText from "../../atoms/FitText";
-import { primeMobileKeyboard, releaseMobileKeyboard } from "../../utils/mobileKeyboard";
+import { autoKeyboard, primeMobileKeyboard, releaseMobileKeyboard } from "../../utils/mobileKeyboard";
 
-
-/** Games whose phone already asks it in so many words: no rule line */
-const RULE_IN_VIEW = new Set<FiestaGameId>(["enOrden", "correcta"]);
+/** Inside a tap that starts a game or its next round: the keyboard comes up
+ *  now, ready for it (iOS only opens it with a tap) */
+function primeForTyping() {
+  if (typesIn(useFiestaStore.getState(), myPlayerId() ?? undefined)) primeMobileKeyboard();
+}
+/** A window opens over the game: the keyboard would cover it. Closing it (a
+ *  tap) brings it back */
+const hideKeyboard = () => (document.activeElement as HTMLElement | null)?.blur();
+function backToTyping() {
+  if (keepsKeyboard(useFiestaStore.getState(), myPlayerId() ?? undefined)) openFiestaKeyboard();
+}
 
 /** Games with turns: the phone's top bar is the turn's clock, not the
  *  game's (one clock per screen; the TV keeps the game's) */
@@ -168,7 +175,7 @@ function Explain() {
           disabled={imReady}
           onClick={() => {
             // (this tap opens the keyboard for the game, ready when it starts)
-            if (TYPING_GAMES.has(game)) primeMobileKeyboard();
+            primeForTyping();
             sendFiestaAction({ type: "ready" });
           }}
         >
@@ -230,7 +237,7 @@ function Result() {
     ? { right: "fiesta.result.youRight", wrong: "fiesta.result.youWrong", none: "fiesta.result.youNone" }
     : { right: "fiesta.result.right", wrong: "fiesta.result.wrong", none: "fiesta.result.none" };
   return (
-    <div className="fiesta-phone__center">
+    <div className="fiesta-phone__center fiesta-phone__result">
       <div className={`fiesta-phone__verdict ${verdict === "right" ? "is-good" : verdict === "wrong" ? "is-bad" : "is-none"}`}>
         <span>{t(words[verdict])}</span>
         {o?.points ? <strong>+{o.points}</strong> : null}
@@ -242,9 +249,9 @@ function Result() {
       )}
       <ScoreChips o={o} />
       {result.endKey && <p className="fiesta-phone__ask">{t(result.endKey)}</p>}
-      {list !== "juntos" && <p className="fiesta-phone__ask">{t("fiesta.phone.total", { n: scores[me.id] ?? 0 })}</p>}
+      {list !== "juntos" && <p className="fiesta-phone__ask fiesta-phone__sum">{t("fiesta.phone.total", { n: scores[me.id] ?? 0 })}</p>}
       <PhaseCountdown label={t("fiesta.phone.nextIn")} />
-      <p className="fiesta-phone__hint">{t("fiesta.phone.lookTv")}</p>
+      <p className="fiesta-phone__hint fiesta-phone__look-tv">{t("fiesta.phone.lookTv")}</p>
     </div>
   );
 }
@@ -291,28 +298,34 @@ function RulesModal({ game, onClose }: { game: FiestaGameId; onClose: () => void
 }
 
 /**
- * The phone's header: you on the left, the game's name in the middle (tap
- * it for the rules, even mid-game) and your points on the right
+ * The phone's header: you on the left and the game's name on the right (tap
+ * it for the rules, even mid-game). The points are on the TV
  */
 function PhoneHead() {
   const { t } = useTranslation();
   const me = useMe();
   const phase = useFiestaStore((s) => s.phase);
   const game = useFiestaStore((s) => s.game);
-  const scores = useFiestaStore((s) => s.scores);
-  const list = useFiestaStore((s) => s.list);
   const captain = useFiestaStore((s) => s.captain);
   const hand = useFiestaStore((s) => !!s.roulette?.hand);
   const [rules, setRules] = useState(false);
   const [passing, setPassing] = useState(false);
   const [menu, setMenu] = useState(false);
+  const open = (set: (on: boolean) => void) => {
+    hideKeyboard();
+    set(true);
+  };
+  const close = (set: (on: boolean) => void) => {
+    set(false);
+    backToTyping();
+  };
   const inGame = !!game && phase !== "idle" && phase !== "roulette";
   const title = inGame ? t(`fiesta.games.${game}.name`) : phase === "roulette" ? t(hand ? "fiesta.tv.pickGame" : "fiesta.tv.roulette") : t("modes.fiesta");
   return (
     <header className="fiesta-phone__head">
       {/* You: tap for your menu (leave the room, hand the remote over); no
           back button on the remote, it was too easy to hit */}
-      <button type="button" className="fiesta-phone__me" onClick={() => setMenu(true)} title={t("fiesta.phone.menu")}>
+      <button type="button" className="fiesta-phone__me" onClick={() => open(setMenu)} title={t("fiesta.phone.menu")}>
         {me && (
           <span className={`fiesta-phone__avatar ${captain === me.id ? "is-captain" : ""}`}>
             <PlayerTile player={me} />
@@ -322,7 +335,7 @@ function PhoneHead() {
         <FitText className="fiesta-phone__name">{me?.name}</FitText>
       </button>
       {inGame ? (
-        <button type="button" className="fiesta-phone__title" onClick={() => setRules(true)} title={t("fiesta.phone.seeRules")}>
+        <button type="button" className="fiesta-phone__title" onClick={() => open(setRules)} title={t("fiesta.phone.seeRules")}>
           <span className="fiesta-phone__title-text">{title}</span>
           {/* In the button's top right corner (it took room from the name) */}
           <span className="fiesta-phone__help" aria-hidden="true">
@@ -334,22 +347,11 @@ function PhoneHead() {
           <span className="fiesta-phone__title-text">{title}</span>
         </span>
       )}
-      <span className="fiesta-phone__score">
-        {/* Your points (together: the group's) */}
-        {list === "juntos" ? (
-          <GroupPoints className="fiesta-phone__group" />
-        ) : (
-          <span className="fiesta-phone__points">
-            <strong>{scores[me?.id ?? -1] ?? 0}</strong>
-            <small>{t("fiesta.phone.pts")}</small>
-          </span>
-        )}
-      </span>
-      {rules && game && <RulesModal game={game} onClose={() => setRules(false)} />}
-      {passing && <PassModal onClose={() => setPassing(false)} />}
+      {rules && game && <RulesModal game={game} onClose={() => close(setRules)} />}
+      {passing && <PassModal onClose={() => close(setPassing)} />}
       {menu && (
         <MeModal
-          onClose={() => setMenu(false)}
+          onClose={() => close(setMenu)}
           onPass={() => {
             setMenu(false);
             setPassing(true);
@@ -459,6 +461,8 @@ function CaptainBar() {
   const hold = useFiestaStore((s) => s.hold && !waitingForPick(s));
   const phase = useFiestaStore((s) => s.phase);
   const practicing = useFiestaStore((s) => s.practice && s.phase === "play");
+  const practiced = useFiestaStore((s) => s.practice);
+  const canChange = useFiestaStore(canChangeGame);
   const others = useFiestaStore((s) => s.players.length > 1);
   const label = useContinueLabel();
   const [passing, setPassing] = useState(false);
@@ -467,14 +471,44 @@ function CaptainBar() {
     <div className="fiesta-captain">
       {hold ? (
         <>
-          {/* From the rules: a practice round for everyone first */}
+          {/* From the rules: another game, or a practice round for everyone
+              first */}
           {phase === "explain" && (
-            <button type="button" className="btn btn--ghost btn--sm fiesta-captain__go" onClick={() => sendFiestaAction({ type: "practice" })}>
-              {t("fiesta.practice.try")}
-            </button>
+            <div className="fiesta-captain__pair">
+              {canChange && (
+                <button
+                  type="button"
+                  className="btn btn--ghost btn--sm fiesta-captain__go"
+                  onClick={() => {
+                    releaseMobileKeyboard();
+                    sendFiestaAction({ type: "changeGame" });
+                  }}
+                >
+                  {t("fiesta.tv.changeGame")}
+                </button>
+              )}
+              <button
+                type="button"
+                className="btn btn--ghost btn--sm fiesta-captain__go"
+                onClick={() => {
+                  primeForTyping();
+                  sendFiestaAction({ type: "practice" });
+                }}
+              >
+                {t("fiesta.practice.try")}
+              </button>
+            </div>
           )}
           {/* Yellow: it moves everyone on (not the pink «¡ENTENDIDO!», only yours) */}
-          <button type="button" className="btn fiesta-captain__go" onClick={() => sendFiestaAction({ type: "advance" })}>
+          <button
+            type="button"
+            className="btn fiesta-captain__go"
+            onClick={() => {
+              // (the game, or its next round: not leaving a practice one)
+              if (phase === "explain" || (phase === "result" && !practiced)) primeForTyping();
+              sendFiestaAction({ type: "advance" });
+            }}
+          >
             {phase === "explain" ? t("fiesta.phone.startAll") : label}
           </button>
         </>
@@ -508,60 +542,75 @@ export default function FiestaPhone() {
   const noClock = !!game && !!GAMES[game].noClock;
   // Between games: emojis for the TV (not while picking the game)
   const picking = useFiestaStore((s) => s.phase === "roulette" && (!s.roulette?.stopped || s.roulette.hand) && s.roulette?.picker === me?.id);
-  // Nothing to type outside a game: the kept keyboard goes down
-  useEffect(() => {
-    if (phase !== "order" && phase !== "play" && phase !== "result") releaseMobileKeyboard();
-  }, [phase]);
-  const isMobile = useMobileLayout();
-  if (phase === "podium") return <FiestaPodium />;
   // The party is full: this phone only watches
   const watching = phase !== "idle" && !!me && !players.some((p) => p.id === me.id);
-  const keepKeyboard =
-    !watching && !!game && KEEPS_KEYBOARD.has(game) && (phase === "order" || phase === "play" || phase === "result");
+  // Typing: from «¡ENTENDIDO!» (that tap opens the keyboard) to the last
+  // round's answer the keyboard stays up, and its space with it at the
+  // bottom, as in the other modes, so nothing jumps
+  const [entry, setEntry] = useState(false);
+  const typing = useFiestaStore((s) => keepsKeyboard(s, me?.id));
+  const primed = useFiestaStore(
+    (s) => s.phase === "explain" && autoKeyboard() && !!me && s.ready.includes(me.id) && typesIn(s, me.id),
+  );
+  const keyboard = !watching && (typing || primed || entry);
+  // Nothing (more) to type: the kept keyboard goes down
+  useEffect(() => {
+    if (!keyboard) releaseMobileKeyboard();
+  }, [keyboard, phase]);
+  const isMobile = useMobileLayout();
+  // A practice round: the one with the remote has the button that says so
+  const stopsPractice = useFiestaStore((s) => s.phase === "play" && !!me && s.captain === me.id);
+  const onTouch = useCallback((e: React.MouseEvent) => {
+    // (a window over it, or something of its own to tap)
+    if (!e.currentTarget.contains(e.target as Node) || (e.target as Element).closest("button, input")) return;
+    if (document.activeElement?.tagName !== "INPUT") backToTyping();
+  }, []);
+  if (phase === "podium") return <FiestaPodium />;
   return (
-    <div className={`game__container game__container--player fiesta-phone fiesta-phone--${phase}`}>
+    <div
+      className={`game__container game__container--player fiesta-phone fiesta-phone--${phase}`}
+      // Phones: tapping the screen never closes the keyboard, and opens it if
+      // it was closed
+      onMouseDown={
+        isMobile
+          ? (e) => {
+              if (!(e.target instanceof HTMLInputElement)) e.preventDefault();
+            }
+          : undefined
+      }
+      onClick={isMobile ? onTouch : undefined}
+    >
       <PhoneHead />
       {/* The time left (the TV shows it too, but not everyone looks up) */}
       {!watching && phase === "play" && (game && TURN_CLOCK[game] ? <TurnClock game={game} /> : !noClock && <PhoneClock />)}
-      {!watching && <PracticeTag className="fiesta-phone__practice" />}
-      {/* The game's key rule, always in sight while playing */}
-      {!watching && phase === "play" && game && !RULE_IN_VIEW.has(game) && (
-        <p className="fiesta-phone__rule">{t(`fiesta.games.${game}.rule`)}</p>
-      )}
+      {!watching && !stopsPractice && <PracticeTag className="fiesta-phone__practice" />}
       {!watching && <TimeAlarm />}
       <main className="fiesta-phone__body">
-        {watching ? (
-          <LookAtTv sub={t("fiesta.phone.full")} />
-        ) : phase === "idle" ? (
-          <LookAtTv sub={t("fiesta.phone.starting")} />
-        ) : phase === "roulette" ? (
-          <Roulette />
-        ) : phase === "explain" ? (
-          <Explain />
-        ) : phase === "order" ? (
-          <Order />
-        ) : phase === "play" ? (
-          <Play />
-        ) : phase === "result" ? (
-          <Result />
-        ) : phase === "score" ? (
-          <ScorePhone />
-        ) : (
-          <LookAtTv />
-        )}
+        <TypingContext.Provider value={setEntry}>
+          {watching ? (
+            <LookAtTv sub={t("fiesta.phone.full")} />
+          ) : phase === "idle" ? (
+            <LookAtTv sub={t("fiesta.phone.starting")} />
+          ) : phase === "roulette" ? (
+            <Roulette />
+          ) : phase === "explain" ? (
+            <Explain />
+          ) : phase === "order" ? (
+            <Order />
+          ) : phase === "play" ? (
+            <Play />
+          ) : phase === "result" ? (
+            <Result />
+          ) : phase === "score" ? (
+            <ScorePhone />
+          ) : (
+            <LookAtTv />
+          )}
+        </TypingContext.Provider>
       </main>
       {!watching && !picking && (phase === "roulette" || phase === "result" || phase === "score") && <ReactBar />}
       {!watching && phase !== "idle" && <CaptainBar />}
-      {/* Typing games: the keyboard's space stays for the whole game (also
-          once you got it, between rounds and on the round's banner), at
-          the bottom as in the other modes, so nothing jumps */}
-      {isMobile && keepKeyboard && (
-        <KeyboardReserve
-          onActivate={() =>
-            document.querySelector<HTMLInputElement>(".fiesta-entry input:not(:disabled)")?.focus({ preventScroll: true })
-          }
-        />
-      )}
+      {isMobile && keyboard && <KeyboardReserve onActivate={openFiestaKeyboard} />}
     </div>
   );
 }

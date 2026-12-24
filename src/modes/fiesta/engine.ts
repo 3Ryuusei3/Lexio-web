@@ -143,6 +143,7 @@ export function startParty(
     stats,
     streaks,
     seen: [],
+    skipped: [],
     history: [],
     tally: freshTally(),
     gamesPlayed: 0,
@@ -201,11 +202,17 @@ export function chooseGame(s: S, game: FiestaGameId): S | null {
 export function goToGame(s: S, index: number, ctx: EngineCtx): S {
   if (index >= s.plan.length) return timed(s, "podium", 0, ctx.now);
   if (!s.trial && s.choose === "hand") return goToGrid(s, index, ctx);
+  return spin(s, index, ctx, true);
+}
+
+/** The roulette, about to land on the plan's game (`comeback`: whoever is
+ *  last may pick it) */
+function spin(s: S, index: number, ctx: EngineCtx, comeback = false): S {
   // Who stops it: the last one (points), or anyone (together)
   const ranked = [...s.players].sort((a, b) => (s.scores[a.id] ?? 0) - (s.scores[b.id] ?? 0));
   const picker =
     s.list === "juntos" ? (s.players.length ? pick(s.players, ctx.rng).id : null) : (ranked[0]?.id ?? null);
-  const choices = choicesFor(s, index, picker, ctx.rng);
+  const choices = comeback ? choicesFor(s, index, picker, ctx.rng) : undefined;
   return timed(s, "roulette", choices ? CHOOSE_MS : ROULETTE_MS, ctx.now, {
     ...beforeGame(s, index),
     roulette: { options: gamesFor(s.list, undefined, s.picked), pick: s.plan[index], picker, stopped: false, ...(choices ? { choices } : {}) },
@@ -224,7 +231,9 @@ function choicesFor(s: S, index: number, picker: number | null, rng: Rng): Fiest
   // Nobody ahead of them: nothing to make up
   if (top <= 0 || (s.scores[picker] ?? 0) >= top) return undefined;
   const planned = s.plan[index];
-  const others = gamesFor(s.list, GAMES[planned].kind, s.picked).filter((g) => g !== planned && g !== s.plan[index - 1]);
+  const others = gamesFor(s.list, GAMES[planned].kind, s.picked).filter(
+    (g) => g !== planned && g !== s.plan[index - 1] && !s.skipped?.includes(g),
+  );
   if (!others.length) return undefined;
   return [planned, pick(others, rng)];
 }
@@ -291,6 +300,51 @@ export function practice(s: S, ctx: EngineCtx): S | null {
   const next = withRound(s, s.game, ctx);
   if (!next) return null;
   return startPlay({ ...next, practice: true }, ctx);
+}
+
+/**
+ * What can take the place of the game whose rules are up: first a game this
+ * party wasn't going to play (of the same kind if there is one), then one
+ * that was coming later (they swap places), then, if the party repeats
+ * games, any other
+ */
+function replacements(s: S): FiestaGameId[] {
+  const no = new Set<FiestaGameId>([...(s.skipped ?? []), ...(s.game ? [s.game] : [])]);
+  const all = gamesFor(s.list, undefined, s.picked).filter((g) => g !== s.game);
+  const outside = all.filter((g) => !s.plan.includes(g) && !no.has(g));
+  const sameKind = outside.filter((g) => GAMES[g].kind === GAMES[s.game!].kind);
+  if (sameKind.length) return sameKind;
+  if (outside.length) return outside;
+  const later = all.filter((g) => s.plan.includes(g, s.index + 1));
+  const liked = later.filter((g) => !no.has(g));
+  if (liked.length) return liked;
+  if (later.length || s.count === ALL_GAMES) return later;
+  // (not the one just played, if there's another)
+  const fresh = all.filter((g) => g !== s.plan[s.index - 1]);
+  return fresh.length ? fresh : all;
+}
+
+/** From the rules: there is another game to play instead (a trial party is
+ *  always the same) */
+export function canChangeGame(s: S): boolean {
+  if (s.phase !== "explain" || !s.hold || !s.game || s.trial) return false;
+  // By hand, back to the grid (all of them once: another one has to be left)
+  if (s.choose === "hand") return s.count !== ALL_GAMES || s.index < s.plan.length - 1;
+  return replacements(s).length > 0;
+}
+
+/**
+ * From the rules: this game isn't played, another one takes its place. The
+ * roulette spins again for it (by hand: back to the grid). Null: not now
+ */
+export function changeGame(s: S, ctx: EngineCtx): S | null {
+  if (!canChangeGame(s)) return null;
+  const skipped = [...new Set([...(s.skipped ?? []), s.game!])];
+  if (s.choose === "hand") return goToGrid({ ...s, skipped }, s.index, ctx);
+  const plan = planWith(s, pick(replacements(s), ctx.rng));
+  // (the roulette stops by itself or whoever has it stops it: no choosing
+  // between two again)
+  return spin({ ...s, skipped, plan }, s.index, ctx);
 }
 
 /** A new play state: the clock loses what it cut, and everything in can end
@@ -503,6 +557,16 @@ export function tick(s: S, ctx: EngineCtx): S | null {
   }
 }
 
+/** Each word sent is told apart from the last one, even the same word again
+ *  (the phone shakes its input for every miss) */
+function stampLast(before: PlayState, play: PlayState, from: number, at: number): PlayState {
+  type Last = { last?: Record<number, object> };
+  const last = (play.x as Last | undefined)?.last;
+  const mine = last?.[from];
+  if (!mine || mine === (before.x as Last | undefined)?.last?.[from]) return play;
+  return { ...play, x: { ...(play.x as object), last: { ...last, [from]: { ...mine, at } } } };
+}
+
 /** A phone's action (null: ignored) */
 export function act(s: S, from: number, action: FiestaAction, ctx: EngineCtx): S | null {
   if (!s.players.some((p) => p.id === from)) return null;
@@ -512,7 +576,7 @@ export function act(s: S, from: number, action: FiestaAction, ctx: EngineCtx): S
       const def = GAMES[s.game!];
       const ms = playedMs(s, ctx.now);
       const play = def.act(s.round, s.play, from, action.value, ms);
-      return play ? withPlay(s, play, ctx) : null;
+      return play ? withPlay(s, stampLast(s.play, play, from, ctx.now), ctx) : null;
     }
     case "ready": {
       // (shown on the main screen; the host starts the game)
@@ -553,6 +617,10 @@ export function act(s: S, from: number, action: FiestaAction, ctx: EngineCtx): S
     case "stopPractice": {
       if (from !== s.captain) return null;
       return stopPractice(s, ctx);
+    }
+    case "changeGame": {
+      if (from !== s.captain) return null;
+      return changeGame(s, ctx);
     }
     case "passCaptain": {
       if (from !== s.captain || action.to === from || !s.players.some((p) => p.id === action.to)) return null;

@@ -2800,7 +2800,8 @@
       "pickGame": "PICK A GAME",
       "whichSub": "{{name}} PICKS FROM THEIR PHONE, OR TAP ONE HERE",
       "played": "PLAYED",
-      "nowGame": "NOW: {{game}}"
+      "nowGame": "NOW: {{game}}",
+      "changeGame": "CHANGE THE GAME"
     },
     "phone": {
       "lookTv": "LOOK AT THE TV!",
@@ -2816,7 +2817,6 @@
       "full": "THE PARTY IS FULL: THIS TIME YOU WATCH",
       "howItGoes": "HOW IT GOES",
       "seeRules": "SEE THE RULES",
-      "pts": "PTS",
       "captainHint": "YOU HAVE THE REMOTE: YOU SAY WHEN TO GO ON",
       "passCaptain": "PASS THE REMOTE",
       "passTitle": "WHO GETS THE REMOTE?",
@@ -2920,8 +2920,7 @@
           "1": "LOOK AT THE WORD ON THE TV OR YOUR PHONE",
           "2": "TAP YES OR NO",
           "3": "QUICK, THE FUSE IS BURNING!"
-        },
-        "rule": "REAL OR MADE UP?"
+        }
       },
       "intrusa": {
         "name": "INTRUDER",
@@ -2938,8 +2937,7 @@
           "1": "LOOK AT THE LETTERS",
           "2": "WHICH WORD CAN'T BE MADE WITH THEM?",
           "3": "TAP IT BEFORE ANYONE ELSE"
-        },
-        "rule": "TAP THE ONE THE LETTERS CAN'T MAKE"
+        }
       },
       "desorden": {
         "name": "SCRAMBLE",
@@ -2956,8 +2954,7 @@
           "1": "LOOK AT THE SCRAMBLED LETTERS",
           "2": "TYPE THE WORD IN ORDER",
           "3": "WRONG? TRY AGAIN"
-        },
-        "rule": "UNSCRAMBLE THE LETTERS AND TYPE THE WORD"
+        }
       },
       "rellena": {
         "name": "FILL IT",
@@ -2975,8 +2972,7 @@
           "1": "LOOK AT THE WORD'S GAP",
           "2": "TAP A LETTER THAT FITS",
           "3": "HURRY BEFORE SOMEONE TAKES IT!"
-        },
-        "rule": "ONE LETTER EACH, NO REPEATS"
+        }
       },
       "sinLaE": {
         "name": "NO E",
@@ -2993,8 +2989,7 @@
           "1": "LOOK AT THE LETTERS",
           "2": "TYPE A WORD WITHOUT E",
           "3": "YOU CAN'T USE THE E TO MAKE WORDS"
-        },
-        "rule": "NO E"
+        }
       },
       "correcta": {
         "name": "THE RIGHT WORD",
@@ -3012,8 +3007,7 @@
           "1": "LOOK AT THE LETTERS",
           "2": "FIND THE ONLY WORD THEY CAN MAKE",
           "3": "VOTE. YOU CAN CHANGE YOUR MIND!"
-        },
-        "rule": "ONLY ONE CAN BE MADE WITH THE LETTERS"
+        }
       },
       "memoriza": {
         "name": "MEMORIZE",
@@ -3023,8 +3017,6 @@
         "again": "BACK IN {{n}} S",
         "noMore": "IT WON'T SHOW AGAIN",
         "lookNow": "LOOK AT THE TV NOW!",
-        "ask": "TYPE WORDS FROM THE {{n}} LETTERS YOU SAW",
-        "halfway": "HALFWAY THROUGH THEY SHOW AGAIN",
         "explain": {
           "1": "AT THE START, THE LETTERS SHOW ON THE TV FOR JUST 3 SECONDS",
           "2": "THEN THEY ARE COVERED: TYPE WORDS FROM MEMORY ON YOUR PHONE",
@@ -3034,8 +3026,7 @@
           "1": "AT THE START, LOOK AT THE TV: JUST 3 SECONDS!",
           "2": "TYPE WORDS WITH THOSE LETTERS",
           "3": "HALFWAY THROUGH THEY SHOW AGAIN"
-        },
-        "rule": "TYPE FROM MEMORY"
+        }
       },
       "enOrden": {
         "name": "IN ORDER",
@@ -3056,8 +3047,7 @@
           "3": "TALK TO AGREE ON THE WORD!"
         },
         "waitLetters": "NO LETTERS RIGHT NOW: THEY COME TO YOU AFTER THE NEXT WORD. HELP THINK OF IT!",
-        "building": "THE WORD YOU ARE MAKING",
-        "rule": "TAP YOUR LETTER WHEN IT'S NEXT"
+        "building": "THE WORD YOU ARE MAKING"
       },
       "bailan": {
         "name": "DANCING LETTERS",
@@ -3074,8 +3064,7 @@
           "1": "THE LETTERS DANCE ON THE TV AND ON YOUR PHONE",
           "2": "TYPE EVERY WORD YOU SEE ON YOUR PHONE",
           "3": "FILL THE BOARD BEFORE TIME RUNS OUT"
-        },
-        "rule": "THE LETTERS SHUFFLE EVERY 1.5 S"
+        }
       },
       "patata": {
         "name": "HOT POTATO",
@@ -3087,7 +3076,6 @@
         "off": "YOUR KEYBOARD IS OFF",
         "goal": "WORDS: {{n}} / {{total}}",
         "burnt": "MISSES: −{{n}} S",
-        "missCost": "EACH MISS BURNS {{n}} S OFF THE CLOCK",
         "explain": {
           "1": "A POTATO IS PASSED FROM PHONE TO PHONE",
           "2": "WHOEVER HOLDS IT TYPES A WORD AND PASSES IT. THE OTHERS CAN'T TYPE: HELP OUT LOUD!",
@@ -3100,8 +3088,7 @@
         },
         "youNext": "YOU'RE NEXT!",
         "missed": "{{name}} MISSED! −{{n}} S",
-        "missedYou": "YOU MISSED! −{{n}} S",
-        "rule": "WHOEVER HOLDS THE POTATO TYPES"
+        "missedYou": "YOU MISSED! −{{n}} S"
       },
       "masLarga": {
         "name": "LONGEST WORD",
@@ -3124,8 +3111,7 @@
         "extra": "+{{n}} MORE",
         "refuse": {
           "done": "YOU HAVE IT! NOW ONLY ONES JUST AS LONG COUNT"
-        },
-        "rule": "FIND THE LONGEST WORD"
+        }
       },
       "tictac": {
         "name": "TICK TOCK",
@@ -3142,15 +3128,13 @@
           "1": "TYPE A WORD FROM THE BOARD",
           "2": "THEN WAIT 6 S TO RECHARGE",
           "3": "SPLIT THE WORDS OUT LOUD!"
-        },
-        "rule": "1 WORD EVERY 6 S"
+        }
       },
       "mentira": {
         "name": "TRIPLE LIE",
         "command": "WATCH THE FAKES!",
         "hint": "3 LETTERS DON'T BELONG TO THE WORD",
         "left": "{{n}} FAKE LETTERS LEFT",
-        "careful": "USE A FAKE LETTER AND YOU UNCOVER IT FOR EVERYONE",
         "uncoveredBy": "{{name}} UNCOVERED A FAKE!",
         "uncoveredClock": "A FAKE IS UNCOVERED!",
         "nextReveal": "ANOTHER AT {{n}} S",
@@ -3185,8 +3169,7 @@
           "1": "NOBODY HAS IT ALL: SOME SEE THE BOARD, OTHERS THE LETTERS AND ONLY ONE TYPES",
           "2": "WORK TOGETHER TO FILL THE BOARD ACROSS YOUR PHONES",
           "3": "TALK TO FILL AT LEAST HALF THE BOARD"
-        },
-        "rule": "TALK! NOBODY HAS IT ALL"
+        }
       },
       "ahorcado": {
         "name": "HANGMAN",
@@ -3200,7 +3183,6 @@
         "yours": "YOUR TURN! PICK A LETTER",
         "lostTurn": "WRONG GUESS: YOU LOSE YOUR NEXT TURN",
         "solve": "SOLVE!",
-        "solveAsk": "TYPE THE WHOLE WORD",
         "backToLetters": "‹ BACK TO THE LETTERS",
         "solvePlaceholder": "THE WORD IS…",
         "hanged": "HANGED!",
@@ -3227,14 +3209,12 @@
           "wait": "WAIT A LITTLE BEFORE GUESSING AGAIN",
           "wrongSolve": "IT'S NOT {{word}}: YOU LOSE YOUR TURN",
           "ok": "{{word}}!"
-        },
-        "rule": "ASK FOR LETTERS IN TURNS OR SOLVE IT"
+        }
       },
       "pesca": {
         "name": "FISHING",
         "command": "GO FISH!",
         "hint": "ONLY THE WORDS THE LETTERS MAKE",
-        "ask": "CATCH THE GOOD ONES!",
         "explain": {
           "1": "WORDS SWIM ACROSS YOUR PHONE. MANY ARE TRAPS",
           "2": "CATCH ONLY THE ONES THE LETTERS CAN MAKE",
@@ -3252,8 +3232,7 @@
         "gotBad": "BAD FISH!",
         "gotGold": "GOLDEN FISH! ×{{n}}",
         "streak": "STREAK ×{{n}}",
-        "gold": "GOLDEN FISH ×{{n}}",
-        "rule": "CATCH ONLY THE ONES THE LETTERS MAKE"
+        "gold": "GOLDEN FISH ×{{n}}"
       },
       "destapa": {
         "name": "UNCOVERED",
@@ -3273,8 +3252,7 @@
         "refuse": {
           "wait": "MISSED! WAIT A MOMENT",
           "wrongSolve": "IT'S NOT {{word}}"
-        },
-        "rule": "TYPE IT AS SOON AS YOU KNOW IT"
+        }
       },
       "escalera": {
         "name": "LADDER",
@@ -3310,8 +3288,7 @@
           "oneLetter": "{{word}}: CHANGE ONLY ONE LETTER",
           "noPath": "THERE'S NO WAY FROM {{word}}",
           "turn": "IT'S NOT YOUR TURN"
-        },
-        "rule": "CHANGE ONE LETTER, DON'T MOVE THE OTHERS"
+        }
       },
       "lexidle": {
         "name": "LEXIDLE",
@@ -3334,14 +3311,11 @@
         "group": "WHAT THE GROUP KNOWS",
         "closest": "THE CLOSEST ONES",
         "firstTry": "THE CLOSEST ONES WILL SHOW HERE",
-        "sentYou": "SENT: {{word}}",
-        "waiting": "WAITING FOR THE OTHERS · {{n}} S",
         "placeholder": "5-LETTER WORD",
         "refuse": {
           "size": "IT MUST HAVE 5 LETTERS",
           "wait": "WAIT FOR THE NEXT TRY"
         },
-        "rule": "GREEN: RIGHT PLACE · YELLOW: ELSEWHERE",
         "artGreen": "RIGHT PLACE",
         "artYellow": "ELSEWHERE",
         "artGrey": "NOT IN IT"
@@ -3365,8 +3339,7 @@
         "lookTv": "LOOK AT THE TV! THESE ARE YOUR CARDS",
         "pairs": "{{n}} / {{total}} PAIRS",
         "place": "#{{n}}!",
-        "doneYou": "DONE! YOU CAME #{{n}}",
-        "rule": "MATCH THE WORDS WITH THE SAME LETTERS"
+        "doneYou": "DONE! YOU CAME #{{n}}"
       }
     },
     "refuse": {
