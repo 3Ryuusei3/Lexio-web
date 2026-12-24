@@ -5,8 +5,8 @@ import { useTranslation } from "react-i18next";
 import useFiestaStore from "../../store/useFiestaStore";
 import { BabelTileCard } from "../../atoms/BabelCard";
 import { useRoomRealtimeStore } from "../../realtime/roomRealtime";
-import { advanceFiesta, chooseGameFiesta, giveCaptainFiesta, practiceFiesta, stopPracticeFiesta } from "../../modes/fiesta/controller";
-import { waitingForPick } from "../../modes/fiesta/engine";
+import { advanceFiesta, changeGameFiesta, chooseGameFiesta, giveCaptainFiesta, practiceFiesta, stopPracticeFiesta } from "../../modes/fiesta/controller";
+import { canChangeGame, waitingForPick } from "../../modes/fiesta/engine";
 import { GAMES } from "../../modes/fiesta/registry";
 import { FINAL_ROUND, LAST_GAME } from "../../modes/fiesta/scoring";
 import type { FiestaGameId } from "../../modes/fiesta/types";
@@ -287,7 +287,10 @@ function Reel({
         {items.map((g, i) =>
           settled && i === center ? (
             <span key={i} className="fiesta-slot__item">
-              <span className="screen-ribbon fiesta-slot__pick" style={{ background: gameColor(g) }}>
+              <span
+                className="screen-ribbon fiesta-slot__pick"
+                style={{ background: gameColor(g), "--len": t(`fiesta.games.${g}.name`).length } as React.CSSProperties}
+              >
                 {t(`fiesta.games.${g}.name`)}
               </span>
             </span>
@@ -565,6 +568,7 @@ function HostContinue() {
   const captain = useFiestaStore((s) => s.players.find((p) => p.id === s.captain));
   const phase = useFiestaStore((s) => s.phase);
   const waiting = useFiestaStore(waitingForPick);
+  const canChange = useFiestaStore(canChangeGame);
   useEffect(() => {
     if (!hold || waiting) return;
     const onKey = (e: KeyboardEvent) => {
@@ -582,6 +586,12 @@ function HostContinue() {
   return (
     <div className="fiesta-continue-wrap">
       <div className="fiesta-continue-row">
+        {/* From the rules: not this one, another game */}
+        {canChange && (
+          <button type="button" className="btn btn--ghost fiesta-continue fiesta-continue--practice" onClick={() => changeGameFiesta()}>
+            {t("fiesta.tv.changeGame")}
+          </button>
+        )}
         {/* From the rules: try a round first (it scores nothing) */}
         {phase === "explain" && (
           <button type="button" className="btn fiesta-continue fiesta-continue--practice" onClick={() => practiceFiesta()}>

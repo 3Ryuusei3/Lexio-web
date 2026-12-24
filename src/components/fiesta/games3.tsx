@@ -5,8 +5,6 @@ import { useTranslation } from "react-i18next";
 import useFiestaStore from "../../store/useFiestaStore";
 import {
   MEMORIZA_FLASHES,
-  MEMORIZA_FLASH_MS,
-  MEMORIZA_MS,
   memorizaShowing,
   ownersNow,
   type EnOrdenMove,
@@ -55,27 +53,20 @@ function MemorizaTv({ round }: { round: MemorizaRound }) {
 function MemorizaPhone({ round, meId, send }: PhoneProps<MemorizaRound>) {
   const { t } = useTranslation();
   const x = useX<BoardX>();
-  const elapsed = useElapsed(250);
-  if (memorizaShowing(elapsed)) {
-    return (
-      <div className="fiesta-phone__center">
-        <section className="babel-panel babel-panel--pink fiesta-phone__look">
-          <p>{t("fiesta.games.memoriza.lookNow")}</p>
-        </section>
-      </div>
-    );
-  }
+  const showing = memorizaShowing(useElapsed(250));
   return (
     <>
-      <p className="fiesta-phone__ask">
-        {t("fiesta.games.memoriza.ask", { n: round.letters.length })}
-      </p>
-      <FiestaBoard board={round.board} found={x?.words ?? {}} className="fiesta-lexio--phone" />
-      {/* Above the input: under it, it was in the keyboard's space */}
-      <small className="fiesta-phone__hint">
-        {elapsed < MEMORIZA_MS / 2 + MEMORIZA_FLASH_MS ? t("fiesta.games.memoriza.halfway") : t("fiesta.games.memoriza.noMore")}
-      </small>
-      <WordEntry meId={meId} send={send} />
+      {/* The letters are up on the TV: a sign over the board (the input stays:
+          without it the keyboard would close) */}
+      <div className={`fiesta-memoriza ${showing ? "is-look" : ""}`}>
+        <FiestaBoard board={round.board} found={x?.words ?? {}} className="fiesta-lexio--phone" />
+        {showing && (
+          <section className="babel-panel babel-panel--pink fiesta-phone__look">
+            <p>{t("fiesta.games.memoriza.lookNow")}</p>
+          </section>
+        )}
+      </div>
+      <WordEntry meId={meId} send={send} hold={showing} />
     </>
   );
 }

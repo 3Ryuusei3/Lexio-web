@@ -13,6 +13,7 @@ import useGameStore from "../../../store/useGameStore";
 import {
   advanceFiesta,
   chooseGameFiesta,
+  changeGameFiesta,
   practiceFiesta,
   stopPracticeFiesta,
   giveCaptainFiesta,
@@ -57,7 +58,7 @@ const BOTS: FiestaPlayer[] = [
 type Msg =
   | { t: "state"; run: Omit<FiestaRunState, "deadline">; msLeft: number }
   | { t: "action"; m: ActionMessage }
-  | { t: "advance"; what?: "practice" | "stopPractice" | { captain: number } | { choose: FiestaGameId } }
+  | { t: "advance"; what?: "practice" | "stopPractice" | "changeGame" | { captain: number } | { choose: FiestaGameId } }
   | { t: "hello" };
 
 const runKeys = (Object.keys(INITIAL_FIESTA) as (keyof FiestaRunState)[]).filter((k) => k !== "deadline");
@@ -118,6 +119,8 @@ const SIZES = {
   phone: [
     { key: "vertical", w: 390, h: 844 },
     { key: "pequeño", w: 360, h: 740 },
+    { key: "iPhone SE", w: 375, h: 667 },
+    { key: "mínimo", w: 320, h: 568 },
     { key: "horizontal", w: 844, h: 390 },
   ],
 };
@@ -188,6 +191,7 @@ function LabControl() {
       else if (m.t === "advance") {
         if (m.what === "practice") practiceFiesta();
         else if (m.what === "stopPractice") stopPracticeFiesta();
+        else if (m.what === "changeGame") changeGameFiesta();
         else if (typeof m.what === "object" && "choose" in m.what) chooseGameFiesta(m.what.choose);
         else if (typeof m.what === "object") giveCaptainFiesta(m.what.captain);
         else advanceFiesta();

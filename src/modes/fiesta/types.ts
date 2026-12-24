@@ -137,7 +137,8 @@ export type PerPlayer = Record<number, number>;
 export type FiestaMod = "doble" | "expres" | "rayo" | "fuego" | "remontada";
 
 /** Reactions a phone can send to the TV (by index) */
-export const REACTIONS = ["😂", "🔥", "😱", "👏", "😭"] as const;
+/** (they travel by index: new ones always at the end) */
+export const REACTIONS = ["😂", "🔥", "😱", "👏", "😭", "❤️", "🎉"] as const;
 
 /** A reaction floating on the TV */
 export interface FiestaReaction {
@@ -194,5 +195,8 @@ export type FiestaAction =
   | { type: "practice" }
   /** The player with the remote: cut the practice round, back to the rules */
   | { type: "stopPractice" }
+  /** The player with the remote: another game instead of this one, from its
+   *  rules (an older main screen ignores it) */
+  | { type: "changeGame" }
   /** The player with the remote hands it to someone else */
   | { type: "passCaptain"; to: number };

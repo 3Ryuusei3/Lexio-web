@@ -36,7 +36,11 @@ const secsLeft = (ms: number) => Math.max(0, Math.ceil(ms / 1000));
 
 function Answered() {
   const { t } = useTranslation();
-  return <p className="fiesta-phone__done">{t("fiesta.phone.answered")}</p>;
+  return (
+    <div className="fiesta-phone__center">
+      <p className="fiesta-phone__done">{t("fiesta.phone.answered")}</p>
+    </div>
+  );
 }
 
 // ── SE DESTAPA ────────────────────────────────────────────────────────────
@@ -59,7 +63,7 @@ function DestapaPhone({ round, mine, meId, send }: PhoneProps<DestapaRound>) {
   const elapsed = useElapsed(150);
   return (
     <>
-      <Tiles letters={destapaTiles(round, elapsed)} size="sm" className="fiesta-destapa__word" />
+      <Tiles letters={destapaTiles(round, elapsed)} size="sm" className={`fiesta-destapa__word ${mine === null ? "fiesta-tiles--alone" : ""}`} />
       {mine !== null ? <Answered /> : <WordEntry meId={meId} send={send} />}
     </>
   );
@@ -181,7 +185,8 @@ function EscaleraPhone({ round, meId, send }: PhoneProps<EscaleraRound>) {
               : t("fiesta.games.escalera.passing")}
         </strong>
       </div>
-      <WordEntry meId={meId} send={send} />
+      {/* (not your turn yet: the word can be ready) */}
+      <WordEntry meId={meId} send={send} hold={!mine} />
     </>
   );
 }
@@ -287,32 +292,38 @@ function LexidleTv() {
 function LexidlePhone({ meId, send }: PhoneProps<LexidleRound>) {
   const { t } = useTranslation();
   const x = useX<LexidleX>();
-  const { showing, left } = useLexClock(x);
+  const { showing } = useLexClock(x);
   const mine = x?.tries[meId] ?? [];
   const pending = x?.pending[meId];
   const over = (x?.r ?? 0) >= LEXIDLE_TRIES || (x?.solvedBy.length ?? 0) > 0;
+  // Yours so far, the one sent (no colours yet), or what the group knows
+  const rows = mine.map((k) => ({ letters: k.word.split(""), marks: k.m as (Mark | "")[] | undefined }));
+  if (pending && !showing && !over) rows.push({ letters: pending.split(""), marks: undefined });
+  if (!rows.length) rows.push(groupRow(x));
   return (
     <>
-      <div className="fiesta-lex__mine">
-        {mine.map((k, i) => (
-          <LexRow key={i} letters={k.word.split("")} marks={k.m} size="sm" />
+      <div className="fiesta-lex__mine" style={{ "--rows": rows.length } as React.CSSProperties}>
+        {rows.map((k, i) => (
+          <LexRow key={i} {...k} size="sm" />
         ))}
-        {!mine.length && <LexRow {...groupRow(x)} size="sm" />}
       </div>
-      {over ? (
-        <p className="fiesta-phone__hint">{t("fiesta.phone.lookTv")}</p>
-      ) : showing ? (
-        <p className="fiesta-phone__ask">{t("fiesta.games.lexidle.reveal")}</p>
-      ) : pending ? (
-        <p className="fiesta-phone__done">
-          {t("fiesta.games.lexidle.sentYou", { word: pending })}
-          <small>{t("fiesta.games.lexidle.waiting", { n: left })}</small>
-        </p>
-      ) : (
-        <>
-          <WordEntry meId={meId} send={send} placeholder={t("fiesta.games.lexidle.placeholder")} />
-        </>
-      )}
+      {/* The input stays all along (the keyboard with it); between tries it
+          only holds the next word */}
+      <WordEntry
+        meId={meId}
+        send={send}
+        locked={over}
+        hold={showing || !!pending}
+        placeholder={t(
+          over
+            ? "fiesta.phone.lookTv"
+            : showing
+              ? "fiesta.games.lexidle.reveal"
+              : pending
+                ? "fiesta.phone.waitingOthers"
+                : "fiesta.games.lexidle.placeholder",
+        )}
+      />
     </>
   );
 }

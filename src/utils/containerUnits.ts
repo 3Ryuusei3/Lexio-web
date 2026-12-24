@@ -12,6 +12,8 @@ const CONTAINERS: { selector: string; vars: (r: DOMRectReadOnly) => Record<strin
   { selector: ".word", vars: (r) => ({ "--word-w": r.width }) },
   // The top letters' row
   { selector: ".selectedWord", vars: (r) => ({ "--sw-w": r.width }) },
+  // LEXIDLE's tries on the phone (FIESTA)
+  { selector: ".fiesta-lex__mine", vars: (r) => ({ "--lm-h": r.height }) },
   // Loading screen's boxes
   { selector: ".loading__container", vars: (r) => ({ "--lc-min": Math.min(r.width, r.height) }) },
   // FIESTA's CORRECTA board on the TV

@@ -36,6 +36,7 @@ import type { PhoneProps } from "./games";
 import { FiestaBoard, Flash, PlayerTile, Tiles, useDropIn, useNow, usePhaseClock } from "./parts";
 import WordEntry from "./WordEntry";
 import FitText from "../../atoms/FitText";
+import useRootClass from "../../hooks/useRootClass";
 import { SHUFFLE_INTERVAL } from "../../constant";
 
 /** ms since the game (or round) started */
@@ -45,28 +46,33 @@ export function useElapsed(ms = 200) {
   return phaseMs - left;
 }
 
+/** A board on a phone without the keyboard (nothing to type): the same
+ *  layout as with it, everything on one screen */
+function OneScreen() {
+  useRootClass("kb-reserve");
+  return null;
+}
+
 export function useX<X>() {
   return useFiestaStore((s) => s.play.x as X | undefined);
 }
 
-export function WordsOf({ list }: { list: string[] }) {
-  return (
-    <div className="fiesta-chips">
-      {list.map((w) => (
-        <span key={w} className="btn btn--deco btn--xs btn--daily">
-          {w}
-        </span>
-      ))}
-    </div>
-  );
-}
-
 // ── SIN LA E ──────────────────────────────────────────────────────────────
 
-function BannedTiles({ letters, banned, size }: { letters: string[]; banned: string; size?: "sm" | "lg" }) {
+function BannedTiles({
+  letters,
+  banned,
+  size,
+  className = "",
+}: {
+  letters: string[];
+  banned: string;
+  size?: "sm" | "lg";
+  className?: string;
+}) {
   const ref = useDropIn<HTMLDivElement>();
   return (
-    <div ref={ref} className={`selectedWord fiesta-tiles ${size ? `fiesta-tiles--${size}` : ""}`}>
+    <div ref={ref} className={`selectedWord fiesta-tiles ${size ? `fiesta-tiles--${size}` : ""} ${className}`}>
       {letters.map((c, i) => (
         <span key={i} className={`selectedLetter ${c === banned ? "fiesta-banned" : ""}`}>
           {c}
@@ -107,9 +113,13 @@ function SinLaEPhone({ round, mine, meId, send }: PhoneProps<SinLaERound>) {
   if (mine !== null) return <Done />;
   return (
     <>
-      <BannedTiles letters={round.letters} banned={round.banned} size="sm" />
-      <p className="fiesta-phone__ask">{t("fiesta.games.sinLaE.question", { letter: round.banned })}</p>
-      <WordEntry meId={meId} send={send} banned={round.banned} />
+      <BannedTiles letters={round.letters} banned={round.banned} size="sm" className="fiesta-tiles--alone" />
+      <WordEntry
+        meId={meId}
+        send={send}
+        banned={round.banned}
+        placeholder={t("fiesta.games.sinLaE.question", { letter: round.banned })}
+      />
     </>
   );
 }
@@ -171,7 +181,6 @@ function BailanPhone({ round, meId, send }: PhoneProps<BailanRound>) {
     <>
       <DancingTiles letters={round.letters} every={round.shuffleMs} size="sm" />
       <FiestaBoard board={round.board} found={x?.words ?? {}} className="fiesta-lexio--phone" />
-      <WordsOf list={(x?.found[meId] ?? []).filter((w) => !round.board.includes(w))} />
       <WordEntry meId={meId} send={send} />
     </>
   );
@@ -240,27 +249,21 @@ function PatataPhone({ round, meId, send }: PhoneProps<PatataRound>) {
   const next = !!x && nextInRing(x.order ?? [], players, x.holder) === meId;
   return (
     <>
-      {/* Who has it: always the same two lines (it used to be a big card
-          that didn't fit and moved everything) */}
+      {/* Whose turn, in one line */}
       <div className={`fiesta-patata-turn ${mine ? "is-mine" : ""}`}>
         <strong>
           {mine
             ? t("fiesta.games.patata.yours")
-            : holder
-              ? t("fiesta.games.patata.has", { name: holder.name })
-              : t("fiesta.games.patata.passing")}
-        </strong>
-        <small>
-          {mine
-            ? t("fiesta.games.patata.missCost", { n: POTATO_MISS_MS / 1000 })
             : next
               ? t("fiesta.games.patata.youNext")
-              : t("fiesta.games.patata.goal", { n: x?.sent.length ?? 0, total: round.goal })}
-        </small>
+              : holder
+                ? t("fiesta.games.patata.has", { name: holder.name })
+                : t("fiesta.games.patata.passing")}
+        </strong>
       </div>
       <Tiles letters={round.letters} size="sm" />
       <FiestaBoard board={round.board} found={x?.words ?? {}} className="fiesta-lexio--phone" />
-      <WordEntry meId={meId} send={send} disabled={!mine} placeholder={mine ? undefined : t("fiesta.games.patata.off")} />
+      <WordEntry meId={meId} send={send} locked={!mine} placeholder={mine ? undefined : t("fiesta.games.patata.off")} />
       {/* A miss burns time: everyone sees it */}
       <Flash trigger={x?.misses ?? 0} tone="bad">
         {mine
@@ -330,18 +333,17 @@ function MasLargaPhone({ round, meId, send }: PhoneProps<MasLargaRound>) {
   return (
     <>
       <DancingTiles letters={round.letters} every={2000} size="sm" />
-      <section className="babel-panel babel-panel--pink fiesta-phone__card">
+      <section className={`babel-panel babel-panel--pink fiesta-phone__card fiesta-longest-mine ${done ? "is-done" : ""}`}>
         <h2 className="babel-panel__label">{t("fiesta.games.masLarga.best")}</h2>
         <p className="fiesta-phone__word">{best ? `${best.word} · ${best.word.length}` : "–"}</p>
-        <small>{t("fiesta.games.masLarga.target", { n: round.longest })}</small>
-      </section>
-      {/* Found it: keep going, other words just as long add a bonus */}
-      {done && (
-        <p className="fiesta-phone__done">
-          {t("fiesta.games.masLarga.doneYou", { n: round.longest, points: MAS_LARGA_EXTRA })}
+        {/* Found it: keep going, other words just as long add a bonus */}
+        <small>
+          {done
+            ? t("fiesta.games.masLarga.doneYou", { n: round.longest, points: MAS_LARGA_EXTRA })
+            : t("fiesta.games.masLarga.target", { n: round.longest })}
           {(x?.extra?.[meId]?.length ?? 0) > 0 && ` · ${t("fiesta.games.masLarga.extra", { n: x!.extra![meId].length })}`}
-        </p>
-      )}
+        </small>
+      </section>
       <WordEntry meId={meId} send={send} />
     </>
   );
@@ -365,27 +367,19 @@ function TictacPhone({ round, meId, send }: PhoneProps<TictacRound>) {
   const x = useX<TictacX>();
   const elapsed = useElapsed(200);
   const wait = Math.max(0, (x?.readyAt[meId] ?? 0) - elapsed);
-  const last = x?.last[meId];
   return (
     <>
       <Tiles letters={round.letters} size="sm" />
-      {/* The board under the letters (as in every board game), then typing */}
       <FiestaBoard board={round.board} found={x?.words ?? {}} className="fiesta-lexio--phone" />
-      {wait > 0 ? (
-        <div className="fiesta-phone__center">
-          {last && (
-            <p className={`fiesta-entry__msg ${last.ok ? "is-ok" : "is-bad"}`}>
-              {last.ok ? t("fiesta.refuse.ok", { word: last.word }) : t(`fiesta.refuse.${last.reason ?? "notWord"}`, { word: last.word })}
-            </p>
-          )}
-          <div className="fiesta-cooldown" style={{ "--p": `${(1 - wait / (round.cooldownMs ?? TICTAC_COOLDOWN_MS)) * 100}%` } as React.CSSProperties}>
-            <span>{Math.ceil(wait / 1000)} S</span>
-          </div>
-          <p className="fiesta-phone__ask">{t("fiesta.games.tictac.recharging")}</p>
-        </div>
-      ) : (
-        <WordEntry meId={meId} send={send} />
-      )}
+      {/* Recharging: the next word can be typed already, not sent (the input
+          never goes: the keyboard would close after every word) */}
+      <WordEntry
+        meId={meId}
+        send={send}
+        hold={wait > 0}
+        secs={Math.ceil(wait / 1000)}
+        placeholder={wait > 0 ? t("fiesta.games.tictac.recharging") : undefined}
+      />
     </>
   );
 }
@@ -443,15 +437,11 @@ function MentiraTv({ round }: { round: MentiraRound }) {
 }
 
 function MentiraPhone({ round, meId, send }: PhoneProps<MentiraRound>) {
-  const { t } = useTranslation();
   const x = useX<MentiraX>();
   return (
     <>
       <MentiraTiles round={round} size="sm" />
-      <p className="fiesta-phone__hint">{t("fiesta.games.mentira.careful")}</p>
-      {/* The board, as in the other board games (yours look like yours) */}
       <FiestaBoard board={round.board} found={x?.words ?? {}} className="fiesta-lexio--phone" />
-      <WordsOf list={(x?.found[meId] ?? []).filter((w) => !round.board.includes(w))} />
       <WordEntry meId={meId} send={send} />
     </>
   );
@@ -505,28 +495,33 @@ function CompartirPhone({ round, meId, send }: PhoneProps<CompartirRound>) {
   const found = new Set(x?.words ?? []);
   // Shuffled like a normal board (every 10 s), not every moment
   const now = useNow(SHUFFLE_INTERVAL);
+  const types = round.typist === meId;
+  const letters = myLetters && shuffle(myLetters.map((i) => round.letters[i]), seededRng(Math.floor(now / SHUFFLE_INTERVAL)));
   return (
     <>
-      {/* Who types sees nothing but what they type (and how the last one went) */}
-      {round.typist === meId && (
-        <>
-          <p className="fiesta-phone__ask">{t("fiesta.games.compartir.typistHint")}</p>
-          <WordEntry meId={meId} send={send} />
-        </>
-      )}
-      {/* Their part of the board: a normal LEXIO board */}
+      {/* As every board: the letters on top, the board, the input at the
+          bottom (each one has their part; with few players, several) */}
+      {letters &&
+        (types || myBoard ? (
+          <Tiles letters={letters} size="sm" />
+        ) : (
+          <section className="babel-panel babel-panel--pink fiesta-phone__card fiesta-phone__middle">
+            <h2 className="babel-panel__label">{t("fiesta.games.compartir.role.letters")}</h2>
+            <Tiles letters={letters} />
+            <small>{t("fiesta.games.compartir.shuffle")}</small>
+          </section>
+        ))}
       {myBoard && (
         <>
-          <h2 className="fiesta-phone__ask">{t("fiesta.games.compartir.role.board")}</h2>
+          <OneScreen />
           <FiestaBoard board={myBoard.map((i) => round.board[i])} found={[...found]} className="fiesta-lexio--phone" />
         </>
       )}
-      {myLetters && (
-        <section className="babel-panel babel-panel--pink fiesta-phone__card">
-          <h2 className="babel-panel__label">{t("fiesta.games.compartir.role.letters")}</h2>
-          <Tiles letters={shuffle(myLetters.map((i) => round.letters[i]), seededRng(Math.floor(now / SHUFFLE_INTERVAL)))} />
-          <small>{t("fiesta.games.compartir.shuffle")}</small>
-        </section>
+      {types && (
+        <>
+          {!myBoard && !letters && <p className="fiesta-phone__ask fiesta-phone__middle">{t("fiesta.games.compartir.typistHint")}</p>}
+          <WordEntry meId={meId} send={send} />
+        </>
       )}
     </>
   );
@@ -585,7 +580,6 @@ function PescaPhone({ round, meId, send }: PhoneProps<PescaRound>) {
   return (
     <>
       <Tiles letters={round.letters} size="sm" />
-      <p className="fiesta-phone__ask">{t("fiesta.games.pesca.ask")}</p>
       <div className={`fiesta-pond ${blockedLeft ? "is-blocked" : ""}`}>
         {swimming.map(({ f, i, swim }) => (
           <button

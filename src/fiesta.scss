@@ -646,8 +646,8 @@ html:has(.room-mode--fiesta) {
   font-size: 2.75rem;
   background: var(--clr-bg-secondary);
   border: var(--ink-w-lg) solid var(--clr-ink);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-drop-lg);
+  border-radius: 1.25rem;
+  box-shadow: 0 0.375rem 0 var(--clr-ink);
   text-shadow: 0 0.1875rem 0 var(--clr-ink);
 
   &:nth-child(odd) {
@@ -708,8 +708,8 @@ html:has(.room-mode--fiesta) {
   padding: 1.25rem 1.5rem;
   background: var(--clr-bg-secondary);
   border: var(--ink-w-lg) solid var(--clr-ink);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-drop-lg);
+  border-radius: 1.25rem;
+  box-shadow: 0 0.375rem 0 var(--clr-ink);
 
   .wordlist {
     max-width: none;
@@ -983,8 +983,8 @@ html:not(.mobile) .game__container.fiesta-phone .back-control--corner {
   color: var(--clr-ink);
   background: var(--clr-still);
   border: var(--ink-w-lg) solid var(--clr-ink);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-drop-lg);
+  border-radius: 1.25rem;
+  box-shadow: 0 0.375rem 0 var(--clr-ink);
   rotate: -2deg;
 }
 .fiesta-phone__answers {
@@ -1092,8 +1092,8 @@ html:not(.mobile) .game__container.fiesta-phone .back-control--corner {
   line-height: 1;
   color: var(--clr-ink);
   border: var(--ink-w-lg) solid var(--clr-ink);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-drop-lg);
+  border-radius: 1.25rem;
+  box-shadow: 0 0.375rem 0 var(--clr-ink);
   rotate: 2deg;
 
   strong {
@@ -1291,30 +1291,6 @@ html:not(.mobile) .game__container.fiesta-phone .back-control--corner {
 }
 .fiesta-longest__n {
   font-size: 1.75rem !important;
-}
-
-// TURNADOS: the recharge ring
-.fiesta-cooldown {
-  display: grid;
-  place-items: center;
-  width: 10rem;
-  height: 10rem;
-  font-size: 3rem;
-  color: var(--clr-cream);
-  background: conic-gradient(var(--clr-lose) var(--p), var(--clr-dark) 0);
-  border: var(--ink-w-lg) solid var(--clr-ink);
-  border-radius: 50%;
-  box-shadow: var(--shadow-drop-lg);
-
-  span {
-    display: grid;
-    place-items: center;
-    width: 7rem;
-    height: 7rem;
-    background: var(--clr-dark);
-    border: var(--ink-w) solid var(--clr-ink);
-    border-radius: 50%;
-  }
 }
 
 // COMPARTIR ES VIVIR
@@ -1756,13 +1732,6 @@ html:not(.mobile) .fiesta-lexio .wordlist .letter {
   grid-template-columns: 1.5rem minmax(0, 1fr) auto;
   font-size: 0.8125rem;
 }
-// Phones: the board small, under the input (who found what)
-.fiesta-lexio--phone {
-  --tile-max: 1.5rem;
-  --board-reserve: 30rem;
-  margin-top: 0.75rem;
-}
-
 // ── Main screen v3: frame, confetti, header, continue ───────────
 .fiesta-tv {
   isolation: isolate;
@@ -2162,43 +2131,15 @@ html:not(.mobile) .game__container.fiesta-box {
   flex-wrap: nowrap;
   gap: 0.1875rem;
 
+  // (narrower with many letters on a small phone, never past the edge)
   .selectedLetter {
-    width: 2.25rem;
+    flex: 0 1 2.25rem;
+    width: auto;
+    min-width: 0;
     height: 2.25rem;
     font-size: 1.375rem;
     border-radius: 0.5rem;
     box-shadow: 0 0.1875rem 0 var(--clr-ink);
-  }
-}
-// Phones: the party's board sizes its tiles from its own width (the game
-// screen's board rule measures a list height the party doesn't have)
-.mobile .fiesta-phone .fiesta-lexio--phone {
-  .wordlist {
-    flex: none;
-    height: auto;
-    container-type: inline-size;
-    grid-template-columns: repeat(var(--wordlist-columns, 3), auto);
-    grid-template-rows: repeat(var(--wordlist-rows, 4), auto);
-    justify-content: center;
-    column-gap: 0.5rem;
-    row-gap: 0.125rem;
-    overflow: visible;
-  }
-  .word,
-  .word.active {
-    container-type: normal;
-  }
-  .letter {
-    --tile: min(
-      1.5rem,
-      (
-          var(--wl-w, 100cqw) - (var(--wordlist-columns, 3) - 1) * 0.5rem - var(--wordlist-columns, 3) * 6px -
-            (var(--sum-letters, 18) - var(--wordlist-columns, 3)) * 1px
-        ) / var(--sum-letters, 18)
-    );
-    width: var(--tile);
-    height: var(--tile);
-    font-size: calc(var(--tile) * 0.66);
   }
 }
 // CORRECTA: the board's tiles big (beats the game screen's adaptive tiles)
@@ -2219,7 +2160,7 @@ html:not(.mobile) .fiesta-tv .fiesta-correcta .fiesta-board .wordlist {
 html:not(.mobile) .fiesta-tv .fiesta-correcta__board {
   container-type: inline-size;
 }
-// Phone header: you · the game's name (tap: rules) · your points
+// Phone header: you · the game's name (tap: rules)
 .fiesta-phone .fiesta-phone__head {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
@@ -2281,31 +2222,6 @@ button.fiesta-phone__title {
   background: var(--clr-accent-primary);
   border: 0.125rem solid var(--clr-ink);
   border-radius: 50%;
-}
-.fiesta-phone__score {
-  display: flex;
-  justify-content: flex-end;
-
-  .fiesta-lives .babel-purse__lives {
-    margin-top: 0;
-  }
-}
-.fiesta-phone .fiesta-phone__points {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.1875rem;
-  padding: 0.25rem 0.5rem;
-  font-size: 1rem;
-  line-height: 1;
-  color: var(--clr-ink);
-  background: var(--clr-accent-primary);
-  border: var(--ink-w) solid var(--clr-ink);
-  border-radius: 0.625rem;
-  box-shadow: 0 0.1875rem 0 var(--clr-ink);
-
-  small {
-    font-size: 0.625rem;
-  }
 }
 .fiesta-rules-modal .fiesta-phone__role {
   align-items: stretch;
@@ -2573,8 +2489,9 @@ button.fiesta-phone__title {
 // ── End screens v2 ─────────────────────────────────────────────────────────
 // The box keeps the screen's height: what doesn't fit scrolls inside
 .fiesta-tv.fiesta-tv--podium {
-  height: calc(100vh - 1rem);
-  height: calc(100dvh - 1rem);
+  // (as tall as every other screen: with 1rem it reached the window's edge)
+  height: calc(100vh - 3.5rem);
+  height: calc(100dvh - 3.5rem);
   min-height: 0;
 
   // (not overflow: hidden, the ribbon sits on the edge)
@@ -5222,36 +5139,6 @@ button.fiesta-fish.is-gold {
 .mobile .fiesta-phone__me .fiesta-phone__name {
   display: none;
 }
-// Typing games on a phone: the input and the keyboard's space stay put.
-// What grows above them (the turn, your extra words, a hint) takes height
-// from the board, which scrolls inside instead of pushing the input down
-.mobile .fiesta-phone__body:has(> .fiesta-entry) {
-  > * {
-    flex: none;
-  }
-  > .fiesta-lexio--phone {
-    flex: 0 1 auto;
-    min-height: 3rem;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: none;
-  }
-  // Your words that aren't on the board: one line that scrolls sideways
-  > .fiesta-chips {
-    flex-wrap: nowrap;
-    justify-content: safe center;
-    overflow-x: auto;
-    scrollbar-width: none;
-    padding-block: 0.125rem;
-
-    > * {
-      flex: none;
-    }
-    &:empty {
-      display: none;
-    }
-  }
-}
 // Phones: the player's box is the whole screen, edge to edge (no page
 // margins, no rounded frame): more room for the game
 .mobile main:has(> .container > .game__container.fiesta-phone:not(.fiesta-phone--podium)) {
@@ -5304,20 +5191,6 @@ html.mobile body .game__container.fiesta-phone:not(.fiesta-phone--podium) {
 .fiesta-rules-modal .fiesta-phone__role p {
   align-items: center;
 }
-// The game's key rule, under the title while playing (one line)
-.fiesta-phone__rule {
-  flex: none;
-  margin: -0.25rem 0 0;
-  font-size: 0.8125rem;
-  line-height: 1.2;
-  text-align: center;
-  color: var(--clr-cream);
-  opacity: 0.85;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 // ── Review (Dec 2026): the rules' pictures ───────────────────────────────
 // A wrong word: a cross before it, no strike through
 .fiesta-art__crossed {
@@ -5503,7 +5376,8 @@ html.mobile body.kb-reserve .game__container.fiesta-phone {
   padding-bottom: 0;
 
   > .fiesta-phone__body {
-    padding-bottom: 0;
+    // (only the input's ring)
+    padding-bottom: 0.5rem;
   }
   > .fiesta-captain:not(:has(.fiesta-captain__go)) {
     display: none;
@@ -5528,9 +5402,6 @@ html.mobile body.kb-reserve .game__container.fiesta-phone {
   small {
     font-size: 0.75rem;
   }
-}
-.fiesta-phone:has(.fiesta-patata-turn) .fiesta-phone__rule {
-  display: none;
 }
 // (AHORCADO's «your turn» box too: its text in the middle, not stuck on top)
 .fiesta-patata-turn {
@@ -5578,9 +5449,6 @@ html.mobile body.kb-reserve .game__container.fiesta-phone {
   font-size: 0.8125rem;
   padding: 0.25rem 0.75rem;
 }
-.fiesta-phone__practice + .fiesta-phone__rule {
-  margin-top: 0;
-}
 
 // ── The host (the remote) ────────────────────────────────────────────────
 // TV: a player's tile is a button (tap: they get the remote)
@@ -5619,10 +5487,6 @@ html.mobile body.kb-reserve .fiesta-captain__row {
 }
 .fiesta-stop-practice {
   flex: none;
-}
-// (the card's label below sticks up: room for it)
-.fiesta-phone__rule {
-  margin-bottom: 0.375rem;
 }
 
 // ── By hand: the grid with every game, on the TV and on the phone with the
@@ -5748,4 +5612,269 @@ html.mobile body.kb-reserve .fiesta-captain__row {
       font-size: 0.75rem;
     }
   }
+}
+
+// ── Phones: one screen, never a scroll (Dec 2026) ────────────────────────
+// While playing nothing scrolls: letters on top, the board with all the room
+// left (its tiles sized from its width and its height, the same rules as the
+// other modes', `body.kb-reserve` in index.scss) and the input at the bottom.
+// Whatever can be told on the TV isn't on the phone
+.mobile .fiesta-phone.fiesta-phone--play > .fiesta-phone__body {
+  gap: 0.5rem;
+  overflow: hidden;
+  // (the input's ring and the tiles' shadows aren't cut)
+  padding-block: 0.375rem 0.5rem;
+
+  > * {
+    flex: none;
+  }
+  > .fiesta-lexio--phone,
+  > .fiesta-memoriza,
+  > .fiesta-lex__mine {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+  > .fiesta-phone__center,
+  > .fiesta-phone__answers,
+  > .fiesta-pond,
+  > .fiesta-cards {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+}
+.fiesta-lexio--phone {
+  gap: 0;
+  align-items: stretch;
+}
+// Only letters (no board): bigger, in the middle of the room there is
+.fiesta-phone .fiesta-tiles.fiesta-tiles--sm.fiesta-tiles--alone {
+  margin-block: auto;
+  gap: 0.25rem;
+
+  .selectedLetter {
+    flex-basis: 3.25rem;
+    height: 3.25rem;
+    font-size: 2rem;
+    border-radius: 0.6875rem;
+  }
+}
+.fiesta-phone .fiesta-phone__middle {
+  margin-block: auto;
+}
+// MEMORIZA: «look at the TV» over the board, which stays where it is
+.fiesta-memoriza {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+
+  > .fiesta-lexio--phone {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+  &.is-look > .fiesta-lexio--phone {
+    opacity: 0.2;
+  }
+  > .fiesta-phone__look {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    padding-block: 1.25rem 1rem;
+    translate: 0 -50%;
+  }
+}
+// LEXIDLE: your tries, as tall as the room for them allows
+.fiesta-phone .fiesta-lex__mine {
+  justify-content: center;
+  gap: 0;
+  container-type: size;
+
+  .fiesta-tiles.fiesta-tiles--sm .selectedLetter {
+    --t: min(2.75rem, var(--lm-h, 100cqh) / var(--rows, 1) - 0.4375rem);
+    flex: none;
+    width: var(--t);
+    height: var(--t);
+    font-size: calc(var(--t) * 0.62);
+  }
+}
+// MÁS LARGA: your best word in the middle; the longest one, in green
+.fiesta-phone .fiesta-longest-mine {
+  margin-block: auto;
+
+  &.is-done {
+    background: #0c6b2c;
+  }
+}
+// The input: what it says for a moment (why a word didn't count) reads like
+// a message, not like a hint
+.fiesta-entry {
+  position: relative;
+
+  input {
+    width: 100%;
+  }
+  input.is-note::placeholder {
+    color: var(--clr-ink);
+    opacity: 1;
+  }
+  // PATATA without the potato: the keyboard is up but off
+  &.is-locked input {
+    color: var(--clr-ink);
+    background: var(--clr-muted);
+    border-style: dashed;
+    caret-color: transparent;
+  }
+}
+// ESCALERA: the ladder and whose turn it is, together in the middle
+.fiesta-phone--play .fiesta-escalera__phone {
+  margin-top: auto;
+
+  + .fiesta-patata-turn {
+    margin-bottom: auto;
+  }
+}
+// Seconds until the next word can be sent (TIC TAC)
+.fiesta-entry__secs {
+  position: absolute;
+  top: 50%;
+  right: 0.5rem;
+  min-width: 2.25rem;
+  padding: 0.0625rem 0.375rem 0.125rem;
+  font-size: 1rem;
+  text-align: center;
+  color: var(--clr-ink);
+  background: var(--clr-lose);
+  border: var(--ink-w) solid var(--clr-ink);
+  border-radius: 0.5rem;
+  translate: 0 -50%;
+  pointer-events: none;
+
+  small {
+    font-size: 0.7em;
+  }
+}
+// Header: your tile on the left, the game's name against the right edge
+.fiesta-phone .fiesta-phone__head {
+  grid-template-columns: auto minmax(0, 1fr);
+
+  > .fiesta-phone__title {
+    justify-self: end;
+    max-width: 100%;
+    // (its «?» hangs from the corner)
+    margin-right: 0.375rem;
+  }
+}
+.mobile .fiesta-phone .fiesta-phone__head {
+  grid-template-columns: auto minmax(0, 1fr);
+
+  > .fiesta-phone__title {
+    justify-self: end;
+  }
+}
+// The remote, from the rules: another game / a practice round, side by side
+.fiesta-captain__pair {
+  display: flex;
+  gap: 0.5rem;
+
+  .fiesta-captain__go {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-inline: 0.375rem;
+  }
+}
+.fiesta-phone .fiesta-captain__pair .fiesta-captain__go.btn--sm {
+  font-size: 0.875rem;
+}
+// The emojis share the row, whatever the phone's width
+.fiesta-react {
+  gap: min(0.5rem, 1.5vw);
+}
+.fiesta-react__btn {
+  flex: 0 1 2.75rem;
+  min-width: 0;
+}
+// Between rounds with the keyboard up: the verdict in one line and only what
+// fits over it (the TV says the rest)
+.mobile body.kb-reserve .fiesta-phone {
+  .fiesta-phone__result {
+    gap: 0.625rem;
+    justify-content: center;
+
+    > .fiesta-phone__look-tv,
+    > .fiesta-phone__sum {
+      display: none;
+    }
+  }
+  .fiesta-phone__verdict {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 0.625rem 0.75rem 0.75rem;
+    font-size: 1.75rem;
+    rotate: 1deg;
+
+    strong {
+      font-size: 2.25rem;
+    }
+    &.is-bad {
+      rotate: -1deg;
+    }
+  }
+  .fiesta-captain {
+    margin-top: 0.375rem;
+    margin-bottom: 0.625rem;
+  }
+}
+// End of the party on a phone: the ribbon sits on the box's edge (it was cut
+// in half with it), and what's further down fades out over the emojis, so it
+// reads as a list that goes on, not as one cut short
+.mobile .game__container.fiesta-phone.fiesta-phone--podium {
+  overflow: visible;
+  margin-top: 1.125rem;
+
+  > .fiesta-phone__body {
+    gap: 1.125rem;
+    padding-bottom: 1.5rem;
+    -webkit-mask-image: linear-gradient(#000 calc(100% - 1.75rem), transparent);
+    mask-image: linear-gradient(#000 calc(100% - 1.75rem), transparent);
+  }
+}
+
+// ── Main screen: fixes from a real party (Dec 2026) ──────────────────────
+// The reel's pick: the longest names (LA PALABRA CORRECTA) didn't fit their
+// label (`--len`: the name's letters)
+.fiesta-slot__item .fiesta-slot__pick {
+  font-size: min(3.25rem, calc(50rem / var(--len, 10)));
+}
+// The night's awards, never one alone with a gap beside it: three a row, two
+// by two when there are four, and a last row that fills the width
+.fiesta-tv--podium .fiesta-podium__awards,
+.fiesta-tv--podium .fiesta-podium__awards.is-many {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 1.25rem 0.75rem;
+
+  > .fiesta-award {
+    grid-column: span 2;
+  }
+  > .fiesta-award:first-child:nth-last-child(2),
+  > .fiesta-award:first-child:nth-last-child(2) ~ .fiesta-award,
+  > .fiesta-award:first-child:nth-last-child(4),
+  > .fiesta-award:first-child:nth-last-child(4) ~ .fiesta-award,
+  > .fiesta-award:nth-child(3n + 1):nth-last-child(2),
+  > .fiesta-award:nth-child(3n + 1):nth-last-child(2) ~ .fiesta-award {
+    grid-column: span 3;
+  }
+  > .fiesta-award:nth-child(3n + 1):last-child {
+    grid-column: 1 / -1;
+  }
+}
+.fiesta-tv--podium .fiesta-podium__awards > .fiesta-award:first-child:nth-last-child(4) ~ .fiesta-award:last-child {
+  grid-column: span 3;
+}
+.fiesta-award .babel-panel__label {
+  padding-inline: 0.5rem;
+}
+// (in line with the tabs over them)
+.fiesta-podium__pane {
+  padding-inline: 0;
 }

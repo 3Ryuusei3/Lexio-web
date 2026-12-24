@@ -2785,7 +2785,8 @@
       "pickGame": "ELIGE JUEGO",
       "whichSub": "{{name}} ELIGE DESDE SU MÓVIL, O TOCA UNO AQUÍ",
       "played": "JUGADO",
-      "nowGame": "AHORA: {{game}}"
+      "nowGame": "AHORA: {{game}}",
+      "changeGame": "CAMBIAR DE JUEGO"
     },
     "phone": {
       "lookTv": "¡MIRA LA TELE!",
@@ -2801,7 +2802,6 @@
       "full": "LA FIESTA ESTÁ LLENA: ESTA VEZ TE TOCA MIRAR",
       "howItGoes": "CÓMO VA",
       "seeRules": "VER LAS REGLAS",
-      "pts": "PTS",
       "captainHint": "TIENES EL MANDO: TÚ DICES CUÁNDO SE SIGUE",
       "passCaptain": "PASAR EL MANDO",
       "passTitle": "¿A QUIÉN LE PASAS EL MANDO?",
@@ -2905,8 +2905,7 @@
           "1": "MIRA LA PALABRA EN LA TELE O EN TU MÓVIL",
           "2": "TOCA SÍ O NO",
           "3": "¡RÁPIDO, QUE LA MECHA SE QUEMA!"
-        },
-        "rule": "¿EXISTE O ES INVENTADA?"
+        }
       },
       "intrusa": {
         "name": "INTRUSA",
@@ -2923,8 +2922,7 @@
           "1": "MIRA LAS LETRAS",
           "2": "¿QUÉ PALABRA NO SE PUEDE FORMAR CON ELLAS?",
           "3": "TÓCALA ANTES QUE NADIE"
-        },
-        "rule": "TOCA LA QUE NO SE FORMA CON LAS LETRAS"
+        }
       },
       "desorden": {
         "name": "DESORDEN",
@@ -2941,8 +2939,7 @@
           "1": "MIRA LAS LETRAS REVUELTAS",
           "2": "ESCRIBE LA PALABRA ORDENADA",
           "3": "SI TE EQUIVOCAS, PUEDES VOLVER A PROBAR"
-        },
-        "rule": "ORDENA LAS LETRAS Y ESCRIBE LA PALABRA"
+        }
       },
       "rellena": {
         "name": "RELLENA",
@@ -2960,8 +2957,7 @@
           "1": "MIRA EL HUECO DE LA PALABRA",
           "2": "TOCA UNA LETRA QUE ENCAJE",
           "3": "¡CORRE ANTES DE QUE TE LA QUITEN!"
-        },
-        "rule": "UNA LETRA CADA UNO, SIN REPETIR"
+        }
       },
       "sinLaE": {
         "name": "SIN LA E",
@@ -2978,8 +2974,7 @@
           "1": "MIRA LAS LETRAS",
           "2": "ESCRIBE UNA PALABRA SIN E",
           "3": "NO PUEDES USAR LA E PARA FORMAR PALABRAS"
-        },
-        "rule": "SIN LA E"
+        }
       },
       "correcta": {
         "name": "LA PALABRA CORRECTA",
@@ -2997,8 +2992,7 @@
           "1": "MIRA LAS LETRAS",
           "2": "BUSCA LA ÚNICA PALABRA QUE SE FORMA CON ELLAS",
           "3": "VOTA. ¡PUEDES CAMBIAR DE IDEA!"
-        },
-        "rule": "SOLO UNA SE FORMA CON LAS LETRAS"
+        }
       },
       "memoriza": {
         "name": "MEMORIZA",
@@ -3008,8 +3002,6 @@
         "again": "VUELVE A SALIR EN {{n}} S",
         "noMore": "YA NO VUELVE A SALIR",
         "lookNow": "¡MIRA LA TELE AHORA!",
-        "ask": "ESCRIBE PALABRAS DE LAS {{n}} LETRAS QUE VISTE",
-        "halfway": "A MITAD DEL TIEMPO SALEN OTRA VEZ",
         "explain": {
           "1": "AL EMPEZAR, LAS LETRAS SE VEN SOLO 3 SEGUNDOS EN LA TELE",
           "2": "LUEGO SE TAPAN: ESCRIBE EN TU MÓVIL PALABRAS DE MEMORIA",
@@ -3019,8 +3011,7 @@
           "1": "AL EMPEZAR, MIRA LA TELE: ¡SOLO 3 SEGUNDOS!",
           "2": "ESCRIBE PALABRAS CON ESAS LETRAS",
           "3": "A MITAD DEL TIEMPO VUELVEN A SALIR"
-        },
-        "rule": "ESCRIBE DE MEMORIA"
+        }
       },
       "enOrden": {
         "name": "EN ORDEN",
@@ -3041,8 +3032,7 @@
           "3": "¡HABLAD PARA PONEROS DE ACUERDO!"
         },
         "waitLetters": "AHORA NO TIENES LETRAS: TE LLEGAN TRAS LA SIGUIENTE PALABRA. ¡AYUDA A PENSARLA!",
-        "building": "LA PALABRA QUE ESTÁIS FORMANDO",
-        "rule": "PULSA TU LETRA CUANDO SEA LA SIGUIENTE"
+        "building": "LA PALABRA QUE ESTÁIS FORMANDO"
       },
       "bailan": {
         "name": "LETRAS QUE BAILAN",
@@ -3059,8 +3049,7 @@
           "1": "LAS LETRAS BAILAN EN LA TELE Y EN TU MÓVIL",
           "2": "ESCRIBE EN TU MÓVIL TODAS LAS PALABRAS QUE VEAS",
           "3": "RELLENAD EL TABLERO ANTES DE QUE ACABE EL TIEMPO"
-        },
-        "rule": "LAS LETRAS SE BARAJAN CADA 1,5 S"
+        }
       },
       "patata": {
         "name": "PATATA CALIENTE",
@@ -3072,7 +3061,6 @@
         "off": "TU TECLADO ESTÁ APAGADO",
         "goal": "PALABRAS: {{n}} / {{total}}",
         "burnt": "FALLOS: −{{n}} S",
-        "missCost": "CADA FALLO QUEMA {{n}} S DEL RELOJ",
         "explain": {
           "1": "UNA PATATA VA PASANDO DE MÓVIL EN MÓVIL",
           "2": "QUIEN LA TIENE ESCRIBE UNA PALABRA Y LA PASA. LOS DEMÁS NO PUEDEN ESCRIBIR: ¡AYUDAD EN VOZ ALTA!",
@@ -3085,8 +3073,7 @@
         },
         "youNext": "¡DESPUÉS TE TOCA A TI!",
         "missed": "¡{{name}} FALLÓ! −{{n}} S",
-        "missedYou": "¡FALLASTE! −{{n}} S",
-        "rule": "QUIEN TIENE LA PATATA ESCRIBE"
+        "missedYou": "¡FALLASTE! −{{n}} S"
       },
       "masLarga": {
         "name": "PALABRA MÁS LARGA",
@@ -3109,8 +3096,7 @@
         "extra": "+{{n}} MÁS",
         "refuse": {
           "done": "¡YA LA TIENES! AHORA SOLO VALEN LAS IGUAL DE LARGAS"
-        },
-        "rule": "BUSCA LA PALABRA MÁS LARGA"
+        }
       },
       "tictac": {
         "name": "TIC TAC",
@@ -3127,15 +3113,13 @@
           "1": "ESCRIBE UNA PALABRA DEL TABLERO",
           "2": "LUEGO ESPERA 6 S A QUE SE RECARGUE",
           "3": "¡REPARTÍOS LAS PALABRAS EN VOZ ALTA!"
-        },
-        "rule": "1 PALABRA CADA 6 S"
+        }
       },
       "mentira": {
         "name": "TRIPLE MENTIRA",
         "command": "¡OJO CON LAS FALSAS!",
         "hint": "HAY 3 LETRAS QUE NO SON DE LA PALABRA",
         "left": "QUEDAN {{n}} LETRAS FALSAS",
-        "careful": "SI USAS UNA LETRA FALSA, LA DESTAPAS PARA TODOS",
         "uncoveredBy": "¡{{name}} DESTAPÓ UNA FALSA!",
         "uncoveredClock": "¡SE DESTAPA UNA FALSA!",
         "nextReveal": "OTRA A LOS {{n}} S",
@@ -3170,8 +3154,7 @@
           "1": "NADIE LO TIENE TODO: UNOS VEN EL TABLERO, OTROS LAS LETRAS Y SOLO UNO ESCRIBE",
           "2": "TRABAJAD JUNTOS PARA FORMAR EL TABLERO ENTRE LOS DISPOSITIVOS",
           "3": "HABLAD PARA LLENAR AL MENOS LA MITAD DEL TABLERO"
-        },
-        "rule": "¡HABLAD! NADIE LO TIENE TODO"
+        }
       },
       "ahorcado": {
         "name": "EL AHORCADO",
@@ -3185,7 +3168,6 @@
         "yours": "¡TE TOCA! PIDE UNA LETRA",
         "lostTurn": "FALLASTE AL RESOLVER: PIERDES TU PRÓXIMO TURNO",
         "solve": "¡RESOLVER!",
-        "solveAsk": "ESCRIBE LA PALABRA ENTERA",
         "backToLetters": "‹ VOLVER A LAS LETRAS",
         "solvePlaceholder": "LA PALABRA ES…",
         "hanged": "¡AHORCADO!",
@@ -3212,14 +3194,12 @@
           "wait": "ESPERA UN POCO PARA VOLVER A RESOLVER",
           "wrongSolve": "{{word}} NO ES: PIERDES TU TURNO",
           "ok": "¡{{word}}!"
-        },
-        "rule": "PIDE LETRAS POR TURNOS O RESUELVE"
+        }
       },
       "pesca": {
         "name": "PESCA",
         "command": "¡A PESCAR!",
         "hint": "SOLO LAS PALABRAS QUE SALEN CON LAS LETRAS",
-        "ask": "¡PESCA LAS BUENAS!",
         "explain": {
           "1": "POR TU MÓVIL NADAN PALABRAS. MUCHAS SON TRAMPA",
           "2": "PESCA SOLO LAS QUE SE FORMAN CON LAS LETRAS",
@@ -3237,8 +3217,7 @@
         "gotBad": "¡PEZ MALO!",
         "gotGold": "¡PEZ DORADO! ×{{n}}",
         "streak": "RACHA ×{{n}}",
-        "gold": "PECES DORADOS ×{{n}}",
-        "rule": "PESCA SOLO LAS QUE SE FORMAN CON LAS LETRAS"
+        "gold": "PECES DORADOS ×{{n}}"
       },
       "destapa": {
         "name": "SE DESTAPA",
@@ -3258,8 +3237,7 @@
         "refuse": {
           "wait": "¡FALLASTE! ESPERA UN MOMENTO",
           "wrongSolve": "{{word}} NO ES"
-        },
-        "rule": "ESCRÍBELA EN CUANTO LA SEPAS"
+        }
       },
       "escalera": {
         "name": "ESCALERA",
@@ -3295,8 +3273,7 @@
           "oneLetter": "{{word}}: CAMBIA SOLO UNA LETRA",
           "noPath": "DESDE {{word}} NO SE LLEGA",
           "turn": "AHORA NO ES TU TURNO"
-        },
-        "rule": "CAMBIA UNA SOLA LETRA, SIN MOVER LAS DEMÁS"
+        }
       },
       "lexidle": {
         "name": "LEXIDLE",
@@ -3319,14 +3296,11 @@
         "group": "LO QUE SABE EL GRUPO",
         "closest": "LAS QUE MÁS SE ACERCAN",
         "firstTry": "AQUÍ SALDRÁN LAS QUE MÁS SE ACERQUEN",
-        "sentYou": "ENVIADA: {{word}}",
-        "waiting": "ESPERANDO A LOS DEMÁS · {{n}} S",
         "placeholder": "PALABRA DE 5 LETRAS",
         "refuse": {
           "size": "TIENE QUE TENER 5 LETRAS",
           "wait": "ESPERA AL SIGUIENTE INTENTO"
         },
-        "rule": "VERDE: EN SU SITIO · AMARILLA: EN OTRO",
         "artGreen": "EN SU SITIO",
         "artYellow": "EN OTRO SITIO",
         "artGrey": "NO ESTÁ"
@@ -3350,8 +3324,7 @@
         "lookTv": "¡MIRA LA TELE! SON LAS PALABRAS DE TUS CARTAS",
         "pairs": "{{n}} / {{total}} PAREJAS",
         "place": "¡{{n}}.º!",
-        "doneYou": "¡TERMINASTE! QUEDASTE {{n}}.º",
-        "rule": "JUNTA LAS QUE TIENEN LAS MISMAS LETRAS"
+        "doneYou": "¡TERMINASTE! QUEDASTE {{n}}.º"
       }
     },
     "refuse": {

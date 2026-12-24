@@ -109,8 +109,7 @@ function AhorcadoPhone({ round, meId, send }: PhoneProps<AhorcadoRound>) {
   if (solving) {
     return (
       <>
-        <Tiles letters={shownWord(round.word, asked)} size="sm" className="fiesta-ahorcado__word" />
-        <p className="fiesta-phone__ask">{t("fiesta.games.ahorcado.solveAsk")}</p>
+        <Tiles letters={shownWord(round.word, asked)} size="sm" className="fiesta-ahorcado__word fiesta-tiles--alone" />
         <button type="button" className="btn btn--ghost btn--sm mx-auto" onClick={() => setSolving(false)}>
           {t("fiesta.games.ahorcado.backToLetters")}
         </button>

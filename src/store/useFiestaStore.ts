@@ -88,6 +88,8 @@ export interface FiestaRunState {
   scores: Record<number, number>;
   /** Games already explained */
   seen: FiestaGameId[];
+  /** Games turned down from their rules (they don't come out again) */
+  skipped: FiestaGameId[];
   /** Explanation: players that pressed «¡ENTENDIDO!» */
   ready: number[];
   roulette: FiestaRoulette | null;
@@ -145,6 +147,7 @@ export const INITIAL_FIESTA: FiestaRunState = {
   players: [],
   scores: {},
   seen: [],
+  skipped: [],
   ready: [],
   roulette: null,
   captain: null,
