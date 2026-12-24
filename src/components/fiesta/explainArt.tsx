@@ -46,6 +46,14 @@ const EX: Record<Lang, Record<string, string>> = {
     pairB: "ROMA",
     pairC: "SACO",
     pairD: "COSA",
+    uniq: "MANSO",
+    start: "PAN",
+    tele: "PANDA",
+    teleNo: "PANAL",
+    farolStart: "CU",
+    farolReal: "CUBIL",
+    farolFake: "CUMBRO",
+    farolFake2: "CUSTEL",
   },
   en: {
     real: "CASTLE",
@@ -80,6 +88,14 @@ const EX: Record<Lang, Record<string, string>> = {
     pairB: "POTS",
     pairC: "LIST",
     pairD: "SILT",
+    uniq: "SATIN",
+    start: "PAN",
+    tele: "PANDA",
+    teleNo: "PANIC",
+    farolStart: "GR",
+    farolReal: "GRIST",
+    farolFake: "GROFFLE",
+    farolFake2: "GRUNDO",
   },
 };
 
@@ -485,6 +501,80 @@ export function explainArt(game: FiestaGameId): React.ReactNode[] {
         <Col key={3}>
           <Big>1.º</Big>
           <Chip>+150</Chip>
+        </Col>,
+      ];
+    case "unica":
+      return [
+        <Tiles key={1} v={x.letters} />,
+        <Col key={2}>
+          <Row>
+            <Player c="A" color={YELLOW} />
+            <Opt tone="bad">{x.w1}</Opt>
+          </Row>
+          <Row>
+            <Player c="M" color={GREEN} />
+            <Opt tone="bad">{x.w1}</Opt>
+          </Row>
+          <Row>
+            <Player c="L" color={ORANGE} />
+            <Opt tone="good">{x.uniq}</Opt>
+          </Row>
+        </Col>,
+        <Col key={3}>
+          <BoardWord word={x.uniq} shown />
+          <Big>+140</Big>
+        </Col>,
+      ];
+    case "telepatia":
+      return [
+        <Row key={1}>
+          <Tiles v={x.start} />
+          <Big>…</Big>
+        </Row>,
+        <Col key={2}>
+          <Row>
+            <Player c="A" color={YELLOW} />
+            <Opt tone="good">{x.tele}</Opt>
+          </Row>
+          <Row>
+            <Player c="M" color={GREEN} />
+            <Opt tone="good">{x.tele}</Opt>
+          </Row>
+          <Row>
+            <Player c="L" color={ORANGE} />
+            <Opt tone="bad">{x.teleNo}</Opt>
+          </Row>
+        </Col>,
+        <Col key={3}>
+          <Big>{x.tele} ×3</Big>
+          <Chip>+150</Chip>
+        </Col>,
+      ];
+    case "farol":
+      return [
+        <Col key={1}>
+          <Tiles v={x.farolStart} />
+          <Row>
+            <Player c="A" color={YELLOW} />
+            <Opt>{x.farolFake}</Opt>
+          </Row>
+        </Col>,
+        <Col key={2}>
+          <Opt>{x.farolFake}</Opt>
+          <Opt tone="press">{x.farolReal}</Opt>
+          <Opt>{x.farolFake2}</Opt>
+        </Col>,
+        <Col key={3}>
+          <Row>
+            <Opt tone="good">{x.farolReal}</Opt>
+            <Chip>+100</Chip>
+          </Row>
+          <Row>
+            <Player c="M" color={GREEN} />
+            <Arrow />
+            <Player c="A" color={YELLOW} />
+            <Chip>+50</Chip>
+          </Row>
         </Col>,
       ];
   }

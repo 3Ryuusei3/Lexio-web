@@ -34,6 +34,7 @@ export default function FiestaGamePicker({
         {ids.map((id) => {
           const on = picked.includes(id);
           const team = GAME_INFO[id].teams.length > 1 ? "both" : GAME_INFO[id].teams[0];
+          const min = GAME_INFO[id].minPlayers;
           return (
             <button
               key={id}
@@ -48,7 +49,10 @@ export default function FiestaGamePicker({
               <span className="fiesta-picker__body">
                 <b>{t(`fiesta.games.${id}.name`)}</b>
                 <small>{t(`fiesta.games.${id}.hint`)}</small>
-                <i>{t(`fiesta.room.picker.team.${team}`)}</i>
+                <i>
+                  {t(`fiesta.room.picker.team.${team}`)}
+                  {min && ` · ${t("fiesta.room.picker.fromPlayers", { n: min })}`}
+                </i>
               </span>
             </button>
           );

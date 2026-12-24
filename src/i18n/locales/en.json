@@ -2750,7 +2750,8 @@
           "juntos": "AS A TEAM",
           "todos": "EACH ON THEIR OWN",
           "both": "TEAM OR EACH ON THEIR OWN"
-        }
+        },
+        "fromPlayers": "FROM {{n}} PLAYERS"
       },
       "trial": "PRACTICE PARTY",
       "trialHint": "3 EASY GAMES, ALWAYS THE SAME, TO LEARN BEFORE THE REAL ONE",
@@ -2862,12 +2863,18 @@
       "fakes": "THE FAKES: {{word}}",
       "fish": "{{word}} GOOD FISH",
       "ladder": "A {{word}}-STEP LADDER",
-      "pairs": "{{word}} FINISHED"
+      "pairs": "{{word}} FINISHED",
+      "repeated": "REPEATED: {{word}}",
+      "noneRepeated": "NONE REPEATED!",
+      "together": "MOST THOUGHT OF: {{word}}",
+      "nobodyTogether": "NO TWO THE SAME!",
+      "trueOnes": "THE REAL ONES: {{word}}"
     },
     "label": {
       "solved": "SOLVED!",
       "boom": "BOOM!",
-      "noLetters": "NO LETTERS LEFT"
+      "noLetters": "NO LETTERS LEFT",
+      "telepathy": "TOTAL TELEPATHY!"
     },
     "podium": {
       "title": "RESULTS!",
@@ -3341,6 +3348,86 @@
         "pairs": "{{n}} / {{total}} PAIRS",
         "place": "#{{n}}!",
         "doneYou": "DONE! YOU CAME #{{n}}"
+      },
+      "unica": {
+        "name": "ONE OF A KIND",
+        "command": "BE UNIQUE!",
+        "hint": "A WORD NOBODY ELSE WRITES",
+        "question": "A WORD NOBODY ELSE WRITES",
+        "longer": "THE LONGER, THE MORE POINTS",
+        "explain": {
+          "1": "EVERYONE GETS THE SAME LETTERS",
+          "2": "TYPE JUST ONE WORD OF 4 LETTERS OR MORE. IF SOMEONE ELSE TYPES IT TOO, NOBODY SCORES!",
+          "3": "5 ROUNDS. IF YOURS IS THE ONLY ONE, POINTS: THE LONGER, THE MORE"
+        },
+        "role": {
+          "1": "LOOK AT THE LETTERS",
+          "2": "TYPE A WORD NOBODY ELSE WILL THINK OF",
+          "3": "NO RUSH: SPEED DOESN'T SCORE"
+        },
+        "verdict": {
+          "right": "UNIQUE!",
+          "wrong": "REPEATED!"
+        }
+      },
+      "telepatia": {
+        "name": "TELEPATHY",
+        "command": "THINK ALIKE!",
+        "hint": "EVERYONE TYPE THE SAME WORD",
+        "question": "WHICH WORD WILL THE OTHERS TYPE?",
+        "same": "THE MORE OF YOU MATCH, THE MORE POINTS",
+        "explain": {
+          "1": "THE START OF A WORD SHOWS UP",
+          "2": "WITHOUT TALKING, TYPE THE WORD YOU THINK THE OTHERS WILL",
+          "3": "5 ROUNDS. THE MORE OF YOU MATCH, THE MORE POINTS EACH"
+        },
+        "role": {
+          "1": "LOOK AT HOW THE WORD STARTS",
+          "2": "TYPE ALL OF IT: THE FIRST ONE ANYONE WOULD THINK OF",
+          "3": "NO TALKING AND NO SIGNALS!"
+        },
+        "verdict": {
+          "right": "CONNECTED!",
+          "wrong": "ONLY YOU!",
+          "card": "MATCH!"
+        },
+        "refuse": {
+          "start": "IT HAS TO START THE SAME",
+          "size": "9 LETTERS AT MOST"
+        }
+      },
+      "farol": {
+        "name": "BLUFF",
+        "command": "BLUFF!",
+        "hint": "MAKE UP A WORD AND FOOL THE REST",
+        "explain": {
+          "1": "MAKE UP A WORD THAT LOOKS REAL. IT HAS TO START WITH THE LETTERS SHOWN",
+          "2": "THE TV MIXES THEM WITH A VERY RARE ONE THAT DOES EXIST. VOTE WHICH ONE",
+          "3": "3 WORDS. +100 IF YOU'RE RIGHT AND +50 FOR EACH ONE WHO VOTES YOURS"
+        },
+        "role": {
+          "1": "MAKE UP A WORD THAT SOUNDS REAL: IT CAN'T EXIST!",
+          "2": "VOTE WHICH ONE REALLY EXISTS",
+          "3": "DON'T SAY WHICH IS YOURS. FOOL THEM!"
+        },
+        "word": "WORD {{n}} / {{total}}",
+        "write": "MAKE UP A WORD THAT STARTS WITH",
+        "vote": "WHICH ONE REALLY EXISTS?",
+        "placeholder": "MAKE UP A WORD",
+        "yours": "YOURS",
+        "real": "IT EXISTS!",
+        "by": "BY {{name}}",
+        "tv": "THE TV",
+        "fooledBy": "{{name}} FOOLED YOU",
+        "fooled_one": "{{count}} FELL FOR YOURS",
+        "fooled_other": "{{count}} FELL FOR YOURS",
+        "tally": "{{right}} RIGHT · FOOLED {{fooled}}",
+        "refuse": {
+          "start": "IT HAS TO START THE SAME",
+          "size": "4 TO 9 LETTERS",
+          "real": "THAT ONE EXISTS! MAKE UP ANOTHER",
+          "repeat": "SOMEONE WROTE THAT ONE"
+        }
       }
     },
     "refuse": {

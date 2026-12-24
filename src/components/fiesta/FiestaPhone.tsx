@@ -31,6 +31,7 @@ import { canChangeGame, waitingForPick } from "../../modes/fiesta/engine";
 import { GAMES } from "../../modes/fiesta/registry";
 import { AHORCADO_TURN_MS } from "../../modes/fiesta/games4";
 import { ESCALERA_TURN_MS, LEXIDLE_GUESS_MS } from "../../modes/fiesta/games5";
+import { farolPhaseMs, type FarolPhase } from "../../modes/fiesta/games6";
 import { useElapsed } from "./games2";
 import { TypingContext, keepsKeyboard, openFiestaKeyboard, typesIn } from "./WordEntry";
 import KeyboardReserve from "../../atoms/KeyboardReserve";
@@ -53,21 +54,24 @@ function backToTyping() {
   if (keepsKeyboard(useFiestaStore.getState(), myPlayerId() ?? undefined)) openFiestaKeyboard();
 }
 
+type TurnX = { turnAt?: number; at?: number; turn?: number | null; phase?: FarolPhase };
 /** Games with turns: the phone's top bar is the turn's clock, not the
  *  game's (one clock per screen; the TV keeps the game's) */
-const TURN_CLOCK: Partial<Record<FiestaGameId, { ms: number; at: (x: { turnAt?: number; at?: number; turn?: number | null } | undefined) => number | null }>> = {
+const TURN_CLOCK: Partial<Record<FiestaGameId, { ms: number | ((x: TurnX | undefined) => number); at: (x: TurnX | undefined) => number | null }>> = {
   ahorcado: { ms: AHORCADO_TURN_MS, at: (x) => (x?.turn != null ? (x.turnAt ?? 0) : null) },
   escalera: { ms: ESCALERA_TURN_MS, at: (x) => (x?.turn != null ? (x.turnAt ?? 0) : null) },
   lexidle: { ms: LEXIDLE_GUESS_MS, at: (x) => x?.at ?? 0 },
+  farol: { ms: (x) => farolPhaseMs(x?.phase), at: (x) => x?.at ?? 0 },
 };
 
 function TurnClock({ game }: { game: FiestaGameId }) {
   const elapsed = useElapsed(250);
-  const x = useFiestaStore((s) => s.play.x as Parameters<NonNullable<(typeof TURN_CLOCK)[FiestaGameId]>["at"]>[0]);
+  const x = useFiestaStore((s) => s.play.x as TurnX | undefined);
   const def = TURN_CLOCK[game]!;
   const at = def.at(x);
+  const total = typeof def.ms === "function" ? def.ms(x) : def.ms;
   // Between turns (passing it on): a full bar
-  return <PhoneClock turn={{ left: at === null ? def.ms : at + def.ms - elapsed, total: def.ms }} />;
+  return <PhoneClock turn={{ left: at === null ? total : at + total - elapsed, total }} />;
 }
 
 function LookAtTv({ sub }: { sub?: string }) {
@@ -239,7 +243,8 @@ function Result() {
   return (
     <div className="fiesta-phone__center fiesta-phone__result">
       <div className={`fiesta-phone__verdict ${verdict === "right" ? "is-good" : verdict === "wrong" ? "is-bad" : "is-none"}`}>
-        <span>{t(words[verdict])}</span>
+        {/* (a game may say it its own way: ÚNICA's «¡REPETIDA!») */}
+        <span>{t([`fiesta.games.${game}.verdict.${verdict}`, words[verdict]])}</span>
         {o?.points ? <strong>+{o.points}</strong> : null}
       </div>
       {juntos && (

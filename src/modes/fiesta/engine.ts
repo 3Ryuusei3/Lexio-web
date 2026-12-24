@@ -17,6 +17,7 @@ import type { FiestaRunState, FiestaStats, FiestaTally } from "../../store/useFi
 import type { GameContext, PlayState } from "./games";
 import { GAMES } from "./registry";
 import { boardFound, startHints, stepHints } from "./hints";
+import { enoughFor } from "./catalog";
 import { buildPlan, gamesFor, speedAt, startsFaster, teamFor, type PlayedCounts } from "./plan";
 import { isComeback, modRules, roundMultiplier, scoreParts, teamBonus, teamLevel } from "./scoring";
 import {
@@ -120,7 +121,7 @@ export function startParty(
 ): S {
   const trial = !!opts.trial;
   const picked = trial ? [] : (opts.picked ?? []);
-  const plan = trial ? [...TRIAL_PLAN] : buildPlan(opts.count, opts.list, ctx.rng, opts.played, picked);
+  const plan = trial ? [...TRIAL_PLAN] : buildPlan(opts.count, opts.list, ctx.rng, opts.played, picked, opts.players.length);
   const scores: Record<number, number> = {};
   const stats: Record<number, FiestaStats> = {};
   const streaks: Record<number, number> = {};
@@ -168,7 +169,7 @@ const beforeGame = (s: S, index: number): Partial<S> => ({
 /** By hand: the grid. With every game once, only the ones not played yet
  *  (a single one left is marked already) */
 function goToGrid(s: S, index: number, ctx: EngineCtx): S {
-  const options = gamesFor(s.list, undefined, s.picked);
+  const options = gamesFor(s.list, undefined, s.picked, s.players.length);
   const left = s.count === ALL_GAMES ? options.filter((g) => s.plan.indexOf(g) >= index) : options;
   const choices = left.length ? left : options;
   return held(s, "roulette", ctx.now, {
@@ -198,9 +199,26 @@ export function chooseGame(s: S, game: FiestaGameId): S | null {
   return { ...s, plan: planWith(s, game), roulette: { ...s.roulette, pick: game, stopped: true } };
 }
 
+/** The planned game needs more people than are left (someone went): another
+ *  one of its kind takes its place, one the party wasn't going to play if
+ *  there is any */
+function withEnough(s: S, index: number, rng: Rng): S {
+  const planned = s.plan[index];
+  if (enoughFor(planned, s.players.length)) return s;
+  const all = gamesFor(s.list, undefined, s.picked, s.players.length);
+  const kind = all.filter((g) => GAMES[g].kind === GAMES[planned].kind);
+  const pool = kind.length ? kind : all;
+  const outside = pool.filter((g) => !s.plan.includes(g));
+  const fresh = pool.filter((g) => g !== s.plan[index - 1]);
+  const plan = [...s.plan];
+  plan[index] = pick(outside.length ? outside : fresh.length ? fresh : pool, rng);
+  return { ...s, plan };
+}
+
 /** Before each game: the roulette lands on it (or the grid, by hand) */
-export function goToGame(s: S, index: number, ctx: EngineCtx): S {
-  if (index >= s.plan.length) return timed(s, "podium", 0, ctx.now);
+export function goToGame(given: S, index: number, ctx: EngineCtx): S {
+  if (index >= given.plan.length) return timed(given, "podium", 0, ctx.now);
+  const s = withEnough(given, index, ctx.rng);
   if (!s.trial && s.choose === "hand") return goToGrid(s, index, ctx);
   return spin(s, index, ctx, true);
 }
@@ -215,7 +233,7 @@ function spin(s: S, index: number, ctx: EngineCtx, comeback = false): S {
   const choices = comeback ? choicesFor(s, index, picker, ctx.rng) : undefined;
   return timed(s, "roulette", choices ? CHOOSE_MS : ROULETTE_MS, ctx.now, {
     ...beforeGame(s, index),
-    roulette: { options: gamesFor(s.list, undefined, s.picked), pick: s.plan[index], picker, stopped: false, ...(choices ? { choices } : {}) },
+    roulette: { options: gamesFor(s.list, undefined, s.picked, s.players.length), pick: s.plan[index], picker, stopped: false, ...(choices ? { choices } : {}) },
   });
 }
 
@@ -231,7 +249,7 @@ function choicesFor(s: S, index: number, picker: number | null, rng: Rng): Fiest
   // Nobody ahead of them: nothing to make up
   if (top <= 0 || (s.scores[picker] ?? 0) >= top) return undefined;
   const planned = s.plan[index];
-  const others = gamesFor(s.list, GAMES[planned].kind, s.picked).filter(
+  const others = gamesFor(s.list, GAMES[planned].kind, s.picked, s.players.length).filter(
     (g) => g !== planned && g !== s.plan[index - 1] && !s.skipped?.includes(g),
   );
   if (!others.length) return undefined;
@@ -288,7 +306,7 @@ function startPlay(s: S, ctx: EngineCtx): S {
   const ms = Math.round(def.playMs(s.round, s.speed) * modRules(s.mod).time);
   // The clock starts once the letters have dropped in, as in every mode
   // (phaseMs, how long it is played, doesn't count them)
-  return timed(s, "play", s.practice ? Math.min(ms, PRACTICE_MS) : ms, ctx.now + ROUND_INTRO_MS, { play });
+  return timed(s, "play", s.practice ? Math.min(ms, def.practiceMs ?? PRACTICE_MS) : ms, ctx.now + ROUND_INTRO_MS, { play });
 }
 
 /**
@@ -310,7 +328,7 @@ export function practice(s: S, ctx: EngineCtx): S | null {
  */
 function replacements(s: S): FiestaGameId[] {
   const no = new Set<FiestaGameId>([...(s.skipped ?? []), ...(s.game ? [s.game] : [])]);
-  const all = gamesFor(s.list, undefined, s.picked).filter((g) => g !== s.game);
+  const all = gamesFor(s.list, undefined, s.picked, s.players.length).filter((g) => g !== s.game);
   const outside = all.filter((g) => !s.plan.includes(g) && !no.has(g));
   const sameKind = outside.filter((g) => GAMES[g].kind === GAMES[s.game!].kind);
   if (sameKind.length) return sameKind;

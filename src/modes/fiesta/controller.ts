@@ -31,6 +31,7 @@ import { PLAYABLE_GAMES, wordsOfRound } from "./registry";
 import { recentWords, rememberBoard } from "../../utils/recentWords";
 import { setScoringLanguage } from "./games2";
 import { setGamesDictionary } from "./games5";
+import { setFarolDictionary } from "./games6";
 import { setPartyLanguage } from "./words";
 import type { FiestaAction, FiestaGameId, FiestaPlayer } from "./types";
 import { getPlayLanguage } from "../../i18n/playLanguage";
@@ -52,22 +53,27 @@ const ctx = (): EngineCtx => ({
 });
 
 /** FIESTA has no difficulty: every game is played with the common words
- *  (Estándar). Experto is only for ¿EXISTE?'s real words, and so that no real
- *  word passes for a made-up one */
+ *  (Estándar). Experto is only for ¿EXISTE?'s and FAROL's real words, and so
+ *  that no real word passes for a made-up one; Difícil, to know which ones of
+ *  Experto are the rarest */
 const listsFor = (language: string): WordListKey[] =>
-  language === "en" ? ["en-easy", "en-hard"] : ["es-easy", "es-hard"];
+  language === "en" ? ["en-easy", "en-hard", "en-medium"] : ["es-easy", "es-hard", "es-medium"];
 
 /** The dictionaries the games need, in the room's language (kept for the next
  *  party, unless it's in the other one) */
 async function loadWords() {
   const language = getPlayLanguage() === "en" ? "en" : "es";
   if (words && wordsLanguage === language) return;
-  const [easy, rare] = await Promise.all(listsFor(language).map((k) => loadWordList(k)));
+  const [easy, rare, medium] = await Promise.all(listsFor(language).map((k) => loadWordList(k)));
   setScoringLanguage(language);
   setPartyLanguage(language);
   // (ESCALERA and LEXIDLE check words as they come)
   setGamesDictionary(easy);
-  words = { easy, rare, dict: new Set([...easy, ...rare]) };
+  const dict = new Set([...easy, ...rare]);
+  // (FAROL refuses the ones that exist, also after a reload)
+  setFarolDictionary(dict);
+  const known = new Set([...easy, ...medium]);
+  words = { easy, rare, rarest: rare.filter((w) => !known.has(w)), dict };
   wordsLanguage = language;
 }
 

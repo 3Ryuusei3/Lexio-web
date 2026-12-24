@@ -500,12 +500,14 @@ function Result() {
       <div className="fiesta-result__cards" style={{ zoom: cardsZoom }}>
         {players.map((p) => {
           const o = result.players[p.id];
-          const label = o?.label ? (o.label.startsWith("fiesta.") ? t(o.label) : o.label) : null;
-          const said = o?.ok
-            ? t("fiesta.result.right")
-            : o?.ok === false
-              ? t("fiesta.result.wrong")
-              : t("fiesta.result.none");
+          const label = o?.label ? (o.label.startsWith("fiesta.") ? t(o.label, o.labelVars) : o.label) : null;
+          const how = o?.ok ? "right" : o?.ok === false ? "wrong" : "none";
+          // (a game may say it its own way; `card`: shorter, beside the points)
+          const said = t([
+            ...(o?.ok ? [`fiesta.games.${game}.verdict.card`] : []),
+            `fiesta.games.${game}.verdict.${how}`,
+            `fiesta.result.${how}`,
+          ]);
           return (
             <div
               key={p.id}
@@ -549,7 +551,7 @@ function Result() {
 }
 
 /** Games whose result lists other words that would have done */
-const COULD_HAVE = new Set<FiestaGameId>(["sinLaE", "desorden", "masLarga"]);
+const COULD_HAVE = new Set<FiestaGameId>(["sinLaE", "desorden", "masLarga", "unica"]);
 
 function Play() {
   const game = useFiestaStore((s) => s.game);

@@ -58,6 +58,7 @@ import {
 } from "./games2";
 import { enOrden, memoriza, memorizaShowing, ownersNow, type EnOrdenRound, type EnOrdenX } from "./games3";
 import { PRACTICE_MS, TRIAL_PLAN, TRIAL_SEED, act, advance, chooseGame, giveCaptain, goToGame, startParty, tick, type EngineCtx } from "./engine";
+import { MIN_CROWD } from "./games6";
 import { buildPlan, gamesFor, speedAt, teamFor } from "./plan";
 import { modRules, scoreParts, streakMultiplier } from "./scoring";
 import { canForm, letterCounts, missingLetters, seededRng } from "./words";
@@ -174,7 +175,9 @@ describe("games build valid rounds", () => {
     expect(Object.keys(GAME_INFO).sort()).toEqual(Object.keys(GAMES).sort());
     for (const id of Object.keys(GAMES) as FiestaGameId[]) {
       const g = GAMES[id];
-      expect(GAME_INFO[id], id).toEqual({ kind: g.kind, teams: g.teams, ...(g.retired ? { retired: true } : {}) });
+      expect(GAME_INFO[id], id).toEqual({ kind: g.kind, teams: g.teams, ...(g.retired ? { retired: true } : {}),
+        ...(GAME_INFO[id].minPlayers ? { minPlayers: MIN_CROWD } : {}),
+      });
     }
   });
 

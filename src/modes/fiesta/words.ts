@@ -141,7 +141,11 @@ export type Refusal =
   /** ESCALERA: no way to the last word from there */
   | "noPath"
   /** LEXIDLE: not as long as the word */
-  | "size";
+  | "size"
+  /** TELEPATÍA, FAROL: it doesn't start with those letters */
+  | "start"
+  /** FAROL: it had to be made up, and it exists */
+  | "real";
 
 export interface Attempt {
   word: string;

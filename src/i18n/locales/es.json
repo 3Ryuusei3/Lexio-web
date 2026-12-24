@@ -2735,7 +2735,8 @@
           "juntos": "EN EQUIPO",
           "todos": "CADA UNO A LO SUYO",
           "both": "EN EQUIPO O CADA UNO"
-        }
+        },
+        "fromPlayers": "DESDE {{n}} JUGADORES"
       },
       "trial": "PARTIDA DE PRUEBA",
       "trialHint": "3 JUEGOS FÁCILES, SIEMPRE LOS MISMOS, PARA APRENDER ANTES DE LA DE VERDAD",
@@ -2847,12 +2848,18 @@
       "fakes": "LAS FALSAS: {{word}}",
       "fish": "{{word}} PECES BUENOS",
       "ladder": "ESCALERA DE {{word}} PASOS",
-      "pairs": "{{word}} TERMINARON"
+      "pairs": "{{word}} TERMINARON",
+      "repeated": "REPETIDAS: {{word}}",
+      "noneRepeated": "¡NINGUNA REPETIDA!",
+      "together": "LA MÁS PENSADA: {{word}}",
+      "nobodyTogether": "¡NADIE HA COINCIDIDO!",
+      "trueOnes": "EXISTÍAN: {{word}}"
     },
     "label": {
       "solved": "¡RESUELTO!",
       "boom": "¡BOOM!",
-      "noLetters": "SIN LETRAS"
+      "noLetters": "SIN LETRAS",
+      "telepathy": "¡TELEPATÍA TOTAL!"
     },
     "podium": {
       "title": "¡RESULTADOS!",
@@ -3326,6 +3333,86 @@
         "pairs": "{{n}} / {{total}} PAREJAS",
         "place": "¡{{n}}.º!",
         "doneYou": "¡TERMINASTE! QUEDASTE {{n}}.º"
+      },
+      "unica": {
+        "name": "ÚNICA",
+        "command": "¡SÉ ÚNICO!",
+        "hint": "UNA PALABRA QUE NO ESCRIBA NADIE MÁS",
+        "question": "UNA PALABRA QUE NO ESCRIBA NADIE MÁS",
+        "longer": "CUANTO MÁS LARGA, MÁS PUNTOS",
+        "explain": {
+          "1": "SALEN LAS MISMAS LETRAS PARA TODOS",
+          "2": "ESCRIBE UNA SOLA PALABRA DE 4 LETRAS O MÁS. SI ALGUIEN PONE LA MISMA, ¡NINGUNO PUNTÚA!",
+          "3": "5 RONDAS. SI ERES EL ÚNICO, PUNTOS: CUANTO MÁS LARGA, MÁS"
+        },
+        "role": {
+          "1": "MIRA LAS LETRAS",
+          "2": "ESCRIBE UNA PALABRA QUE NO SE LE OCURRA A NADIE MÁS",
+          "3": "NO HAY PRISA: LA RAPIDEZ NO PUNTÚA"
+        },
+        "verdict": {
+          "right": "¡ÚNICA!",
+          "wrong": "¡REPETIDA!"
+        }
+      },
+      "telepatia": {
+        "name": "TELEPATÍA",
+        "command": "¡PENSAD LO MISMO!",
+        "hint": "ESCRIBID TODOS LA MISMA PALABRA",
+        "question": "¿QUÉ PALABRA VAN A ESCRIBIR LOS DEMÁS?",
+        "same": "CUANTOS MÁS COINCIDÁIS, MÁS PUNTOS",
+        "explain": {
+          "1": "SALE EL PRINCIPIO DE UNA PALABRA",
+          "2": "SIN HABLAR, ESCRIBE LA PALABRA QUE CREES QUE PONDRÁN LOS DEMÁS",
+          "3": "5 RONDAS. CUANTOS MÁS COINCIDÁIS, MÁS PUNTOS PARA CADA UNO"
+        },
+        "role": {
+          "1": "MIRA CÓMO EMPIEZA LA PALABRA",
+          "2": "ESCRÍBELA ENTERA: LA PRIMERA QUE SE LE OCURRIRÍA A CUALQUIERA",
+          "3": "¡PROHIBIDO HABLAR Y HACER SEÑAS!"
+        },
+        "verdict": {
+          "right": "¡CONECTADOS!",
+          "wrong": "¡SOLO TÚ!",
+          "card": "¡IGUAL!"
+        },
+        "refuse": {
+          "start": "TIENE QUE EMPEZAR IGUAL",
+          "size": "MÁXIMO 9 LETRAS"
+        }
+      },
+      "farol": {
+        "name": "FAROL",
+        "command": "¡TÍRATE UN FAROL!",
+        "hint": "INVENTA UNA PALABRA Y ENGAÑA A LOS DEMÁS",
+        "explain": {
+          "1": "INVENTA UNA PALABRA QUE PAREZCA DE VERDAD. TIENE QUE EMPEZAR POR LAS LETRAS QUE SALEN",
+          "2": "LA TELE LAS MEZCLA CON UNA MUY RARA QUE SÍ EXISTE. VOTA CUÁL ES",
+          "3": "3 PALABRAS. +100 SI ACIERTAS Y +50 POR CADA UNO QUE VOTE LA TUYA"
+        },
+        "role": {
+          "1": "INVENTA UNA PALABRA QUE SUENE REAL: ¡NO PUEDE EXISTIR!",
+          "2": "VOTA CUÁL EXISTE DE VERDAD",
+          "3": "NO DIGAS CUÁL ES LA TUYA. ¡QUE PIQUEN!"
+        },
+        "word": "PALABRA {{n}} / {{total}}",
+        "write": "INVENTA UNA PALABRA QUE EMPIECE POR",
+        "vote": "¿CUÁL EXISTE DE VERDAD?",
+        "placeholder": "INVENTA UNA PALABRA",
+        "yours": "LA TUYA",
+        "real": "¡EXISTE!",
+        "by": "DE {{name}}",
+        "tv": "LA TELE",
+        "fooledBy": "TE HA ENGAÑADO {{name}}",
+        "fooled_one": "HA PICADO {{count}} CON LA TUYA",
+        "fooled_other": "HAN PICADO {{count}} CON LA TUYA",
+        "tally": "ACERTÓ {{right}} · ENGAÑÓ A {{fooled}}",
+        "refuse": {
+          "start": "TIENE QUE EMPEZAR IGUAL",
+          "size": "ENTRE 4 Y 9 LETRAS",
+          "real": "¡ESA EXISTE! INVENTA OTRA",
+          "repeat": "ESA YA LA HA PUESTO OTRO"
+        }
       }
     },
     "refuse": {

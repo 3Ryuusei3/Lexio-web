@@ -126,6 +126,11 @@ export function usePhaseClock(ms = 200) {
 /** The fuse of the short games: it burns from left to right */
 export function Fuse() {
   const { gone } = usePhaseClock(100);
+  return <FuseBar gone={gone} />;
+}
+
+/** The fuse itself, burnt this much (0–1): also for a game's own phases */
+export function FuseBar({ gone }: { gone: number }) {
   return (
     <div className="fiesta-fuse" style={{ "--p": `${Math.min(100, gone * 100)}%` } as React.CSSProperties}>
       <i />
@@ -563,6 +568,9 @@ const GAME_COLORS: Record<string, string> = {
   escalera: "var(--clr-still)",
   lexidle: "var(--clr-win)",
   parejas: "var(--clr-mirrored)",
+  unica: "var(--clr-accent-primary)",
+  telepatia: "var(--clr-babel)",
+  farol: "var(--clr-tip)",
 };
 export const gameColor = (game: string) => GAME_COLORS[game] ?? "var(--clr-accent-primary)";
 

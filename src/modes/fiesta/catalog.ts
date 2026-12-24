@@ -10,6 +10,8 @@ export interface GameInfo {
   kind: "short" | "long";
   teams: FiestaTeam[];
   retired?: boolean;
+  /** Players it needs: with fewer it never comes out */
+  minPlayers?: number;
 }
 
 export const GAME_INFO: Record<FiestaGameId, GameInfo> = {
@@ -33,6 +35,9 @@ export const GAME_INFO: Record<FiestaGameId, GameInfo> = {
   escalera: { kind: "long", teams: ["juntos", "todos"] },
   lexidle: { kind: "long", teams: ["todos", "juntos"] },
   parejas: { kind: "long", teams: ["todos"] },
+  unica: { kind: "short", teams: ["todos"], minPlayers: 3 },
+  telepatia: { kind: "short", teams: ["juntos"], minPlayers: 3 },
+  farol: { kind: "long", teams: ["todos"], minPlayers: 3 },
 };
 
 /** Games a party can play (not the retired ones) */
@@ -45,14 +50,26 @@ export const LONG_GAMES = PLAYABLE_GAMES.filter((id) => GAME_INFO[id].kind === "
 export const usableCustom = (list: FiestaList, picked: FiestaGameId[] = []) =>
   list === "custom" && picked.filter((id) => id in GAME_INFO && !GAME_INFO[id].retired).length >= MIN_CUSTOM_GAMES;
 
-/** Games a list can play (custom: the ones picked) */
-export function gamesFor(list: FiestaList, kind?: "short" | "long", picked: FiestaGameId[] = []): FiestaGameId[] {
-  const ids = kind === "short" ? SHORT_GAMES : kind === "long" ? LONG_GAMES : [...SHORT_GAMES, ...LONG_GAMES];
-  if (list === "custom") return usableCustom(list, picked) ? ids.filter((id) => picked.includes(id)) : ids;
+/** There are enough players for this game */
+export const enoughFor = (id: FiestaGameId, players: number) => players >= (GAME_INFO[id].minPlayers ?? 1);
+
+/** Games a list can play (custom: the ones picked) with this many players
+ *  (left out: any number of them) */
+export function gamesFor(
+  list: FiestaList,
+  kind?: "short" | "long",
+  picked: FiestaGameId[] = [],
+  players = Infinity,
+): FiestaGameId[] {
+  const some = (id: FiestaGameId) => enoughFor(id, players);
+  const ids = (kind === "short" ? SHORT_GAMES : kind === "long" ? LONG_GAMES : [...SHORT_GAMES, ...LONG_GAMES]).filter(some);
+  // (picked only games for more people than there are: a mix)
+  if (list === "custom")
+    return usableCustom(list, picked) && picked.some(some) ? ids.filter((id) => picked.includes(id)) : ids;
   if (list === "mezcla") return ids;
   return ids.filter((id) => GAME_INFO[id].teams.includes(list));
 }
 
 /** Games a party has: the number picked, or as many as its list */
-export const partySize = (count: number, list: FiestaList, picked: FiestaGameId[] = []) =>
-  count === ALL_GAMES ? gamesFor(list, undefined, picked).length : count;
+export const partySize = (count: number, list: FiestaList, picked: FiestaGameId[] = [], players?: number) =>
+  count === ALL_GAMES ? gamesFor(list, undefined, picked, players).length : count;

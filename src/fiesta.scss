@@ -5597,6 +5597,23 @@ html.mobile body.kb-reserve .fiesta-captain__row {
   line-height: 1;
   color: var(--clr-still);
 }
+// The TV shows every game at once (22 now): as many a row as it takes for
+// one row of short ones and two of long ones
+.fiesta-tv .fiesta-grid__group--short .fiesta-grid__games:has(> :nth-child(8)) {
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 0.625rem;
+
+  b {
+    font-size: 1.0625rem;
+  }
+  small {
+    padding-inline: 0.3125rem;
+    font-size: 0.8125rem;
+  }
+}
+.fiesta-tv .fiesta-grid__group--long .fiesta-grid__games:has(> :nth-child(13)) {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
 .fiesta-phone .fiesta-grid {
   gap: 0.75rem;
   padding: 0.25rem 0.25rem 0.75rem;
@@ -5640,6 +5657,7 @@ html.mobile body.kb-reserve .fiesta-captain__row {
   }
   > .fiesta-phone__center,
   > .fiesta-phone__answers,
+  > .fiesta-farol__votes,
   > .fiesta-pond,
   > .fiesta-cards {
     flex: 1 1 auto;
@@ -5881,4 +5899,162 @@ html.mobile body.kb-reserve .fiesta-captain__row {
 // (in line with the tabs over them)
 .fiesta-podium__pane {
   padding-inline: 0;
+}
+
+// ── ÚNICA, TELEPATÍA, FAROL (Dec 2026) ───────────────────────────────────
+// How a word starts: its letters, and "…"
+.fiesta-start {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+
+  .fiesta-tiles {
+    // (as wide as its letters: as a container it measures nothing by itself)
+    container-type: normal;
+    flex: none;
+    width: max-content;
+    margin: 0;
+  }
+  &__rest {
+    font-family: var(--font-display);
+    font-size: 5rem;
+    line-height: 1;
+    color: var(--clr-cream);
+    text-shadow: 0 0.1875rem 0 var(--clr-ink);
+  }
+  &--sm .fiesta-start__rest {
+    font-size: 3rem;
+  }
+}
+.fiesta-phone .fiesta-start .fiesta-tiles.fiesta-tiles--sm .selectedLetter {
+  flex: none;
+  width: 3.75rem;
+  height: 3.75rem;
+  font-size: 2.25rem;
+  border-radius: 0.75rem;
+}
+
+// FAROL: the words to vote on the TV, with who made each one up afterwards
+.fiesta-tv .fiesta-farol {
+  gap: 1.25rem;
+
+  .fiesta-fuse {
+    width: min(100%, 60rem);
+  }
+}
+.fiesta-farol__options {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+  gap: 0.75rem 1rem;
+  width: min(100%, calc(var(--cols, 3) * 21rem));
+}
+.fiesta-farol__option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-width: 0;
+  // (the room for who voted it is there from the vote: nothing jumps)
+  min-height: 6.75rem;
+  padding: 0.5rem 0.75rem;
+  color: var(--clr-cream);
+  background: var(--clr-bg-secondary);
+  background-clip: padding-box;
+  border: var(--ink-w-lg) solid var(--clr-ink);
+  border-radius: 1rem;
+  box-shadow: 0 0.25rem 0 var(--clr-ink);
+
+  b {
+    font-family: var(--font-display);
+    font-size: 2.25rem;
+    font-weight: 400;
+    line-height: 1.1;
+    text-shadow: 0 0.1875rem 0 var(--clr-ink);
+  }
+  &.is-real {
+    color: var(--clr-ink);
+    background-color: var(--clr-still);
+
+    b {
+      text-shadow: none;
+    }
+  }
+  &.is-fake {
+    background-color: var(--clr-dark);
+  }
+}
+// (12 players: three rows, with room for the clock under them)
+.fiesta-farol__options.is-many {
+  gap: 0.625rem 0.75rem;
+  width: 100%;
+
+  .fiesta-farol__option {
+    min-height: 5.75rem;
+    padding: 0.375rem 0.5rem;
+  }
+  .fiesta-farol__option > b {
+    font-size: 1.75rem;
+  }
+}
+.fiesta-farol__foot .fiesta-voters {
+  align-items: center;
+
+  b {
+    margin-left: 0.25rem;
+    font-size: 1.125rem;
+  }
+}
+// The author and who voted it
+.fiesta-farol__foot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 2.25rem;
+
+  small {
+    min-width: 0;
+    font-size: 1rem;
+  }
+}
+
+// FAROL on the phone: the words to vote, all of them on one screen
+.fiesta-farol__votes {
+  flex: 1 1 auto;
+  display: grid;
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 0.75rem;
+  min-height: 0;
+  padding-bottom: 0.375rem;
+
+  &.is-many {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.625rem;
+  }
+  .fiesta-farol__vote {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    max-height: 6rem;
+    padding: 0.25rem 0.375rem;
+    font-size: 1.75rem;
+    line-height: 1.05;
+
+    // (a tap leaves the hover on: it stays as it was)
+    &:hover {
+      background: var(--clr-accent-primary);
+    }
+    small {
+      font-size: 0.75rem;
+    }
+  }
+  &.is-many .fiesta-farol__vote {
+    font-size: 1.375rem;
+  }
 }

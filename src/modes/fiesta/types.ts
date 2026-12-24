@@ -45,8 +45,11 @@ export type FiestaGameId =
   | "escalera"
   | "lexidle"
   | "parejas"
+  | "farol"
   // Short (added later)
-  | "destapa";
+  | "destapa"
+  | "unica"
+  | "telepatia";
 
 export type FiestaPhase =
   | "idle"
@@ -82,6 +85,8 @@ export interface PlayerOutcome {
   speed?: number;
   /** Shown under the player on the result screen ("CASA", "7"…) */
   label?: string;
+  /** The numbers of a label that is a text ("fiesta.…") */
+  labelVars?: Record<string, number>;
   /** Filled by the host's scoring: where the points came from */
   parts?: ScoreParts;
   /** How much they got right (words, fish…); left out: 1 if right */

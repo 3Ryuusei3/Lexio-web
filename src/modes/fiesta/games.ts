@@ -36,6 +36,9 @@ export interface GameContext {
   easy: string[];
   /** Experto: ¿EXISTE?'s real words, hard to believe */
   rare: string[];
+  /** The ones only Experto has (not in Difícil either): FAROL's real words.
+   *  Left out: `rare` */
+  rarest?: string[];
   /** Every word of both: nothing in it can pass for a made-up one, and a
    *  real word nobody asked for isn't told it doesn't exist */
   dict: Set<string>;
@@ -76,6 +79,8 @@ export interface GameDef<R> {
   retired?: boolean;
   /** No clock for the whole game on the screens (AHORCADO: only its turns) */
   noClock?: boolean;
+  /** How long a practice round can last (left out: PRACTICE_MS) */
+  practiceMs?: number;
   /** State when the round starts (default: no answers) */
   initState?(round: R, players: FiestaPlayer[], rng: Rng): PlayState;
   /** Called by the host's clock while it is played (timers inside a game) */
