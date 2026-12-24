@@ -39,7 +39,8 @@ export interface GameContext {
   /** The ones only Experto has (not in Difícil either): FAROL's real words.
    *  Left out: `rare` */
   rarest?: string[];
-  /** Every word of both: nothing in it can pass for a made-up one, and a
+  /** Every word of both, and the real ones they don't have (es-real.json,
+   *  en-real.json): nothing in it can pass for a made-up one, and a
    *  real word nobody asked for isn't told it doesn't exist */
   dict: Set<string>;
   /** Words seen lately, in any mode (none in a trial party: always the

@@ -15,7 +15,6 @@ import type { FiestaGameId } from "./types";
 export const BOARD_HINT_GAMES: ReadonlySet<FiestaGameId> = new Set<FiestaGameId>([
   "bailan",
   "patata",
-  "tictac",
   "compartir",
   "memoriza",
   "enOrden",

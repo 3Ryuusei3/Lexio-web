@@ -32,6 +32,7 @@ import { recentWords, rememberBoard } from "../../utils/recentWords";
 import { setScoringLanguage } from "./games2";
 import { setGamesDictionary } from "./games5";
 import { setFarolDictionary } from "./games6";
+import { setDerrumbeDictionary } from "./games7";
 import { setPartyLanguage } from "./words";
 import type { FiestaAction, FiestaGameId, FiestaPlayer } from "./types";
 import { getPlayLanguage } from "../../i18n/playLanguage";
@@ -64,12 +65,17 @@ const listsFor = (language: string): WordListKey[] =>
 async function loadWords() {
   const language = getPlayLanguage() === "en" ? "en" : "es";
   if (words && wordsLanguage === language) return;
-  const [easy, rare, medium] = await Promise.all(listsFor(language).map((k) => loadWordList(k)));
+  const [easy, rare, medium, real] = await Promise.all([
+    ...listsFor(language).map((k) => loadWordList(k)),
+    // (a party can do without it)
+    loadWordList(language === "en" ? "en-real" : "es-real").catch((): string[] => []),
+  ]);
   setScoringLanguage(language);
   setPartyLanguage(language);
-  // (ESCALERA and LEXIDLE check words as they come)
+  // (ESCALERA, LEXIDLE and DERRUMBE check words as they come)
   setGamesDictionary(easy);
-  const dict = new Set([...easy, ...rare]);
+  setDerrumbeDictionary(easy);
+  const dict = new Set([...easy, ...rare, ...real]);
   // (FAROL refuses the ones that exist, also after a reload)
   setFarolDictionary(dict);
   const known = new Set([...easy, ...medium]);

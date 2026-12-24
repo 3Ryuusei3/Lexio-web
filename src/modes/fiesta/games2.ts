@@ -263,6 +263,8 @@ export interface BailanRound {
 export const bailan: GameDef<BailanRound> = {
   id: "bailan",
   kind: "long",
+  // Taken out of the parties (Dec 2026): DERRUMBE takes its place
+  retired: true,
   teams: ["todos", "juntos"],
   defaultTeam: "todos",
   rounds: 1,
@@ -566,72 +568,6 @@ export const masLarga: GameDef<MasLargaRound> = {
       players: out,
       revealKey: "fiesta.reveal.longest",
       revealWord: someoneDone ? top : round.longestWord,
-    };
-  },
-};
-
-// ── TIC TAC ───────────────────────────────────────────────────────────────
-
-/** Each player can send a word this often */
-export const TICTAC_COOLDOWN_MS = 6000;
-
-export interface TictacRound {
-  letters: string[];
-  valid: string[];
-  board: string[];
-  /** Wait between two words of the same player (longer with many players,
-   *  so a big group doesn't fill the board in seconds) */
-  cooldownMs?: number;
-}
-
-/** 6 s up to 4 players, then 1.5 s more for each one */
-export const tictacCooldown = (players: number) => TICTAC_COOLDOWN_MS + Math.max(0, players - 4) * 1500;
-
-export interface TictacX extends BoardX {
-  /** ms (in the game) when each player can send again */
-  readyAt: Record<number, number>;
-}
-
-export const tictac: GameDef<TictacRound> = {
-  id: "tictac",
-  kind: "long",
-  teams: ["juntos", "todos"],
-  defaultTeam: "juntos",
-  rounds: 1,
-  nominalMs: 60000,
-  create({ easy, rare, rng, players, recent }) {
-    const board = boardFrom(byLength(easy, 7, 8), easy, rng, 12, BOARD_MAX, recent);
-    if (!board) return null;
-    return {
-      letters: shuffle(up(board.base).split(""), rng),
-      valid: realWords(board.base, { easy, rare }).map(up),
-      board: fullBoard(board.valid).map(up),
-      cooldownMs: tictacCooldown(players.length),
-    };
-  },
-  playMs: () => 60000,
-  initState: (): PlayState => ({ answers: {}, x: { ...emptyBoard(), readyAt: {} } satisfies TictacX }),
-  act(round, state, from, value, ms) {
-    const w = typed(value);
-    if (!w) return null;
-    const x = state.x as TictacX;
-    if ((x.readyAt[from] ?? 0) > ms) return withLast(state, x, from, { word: w, ok: false, reason: "wait" });
-    const readyAt = { ...x.readyAt, [from]: ms + (round.cooldownMs ?? TICTAC_COOLDOWN_MS) };
-    if (x.words[w] !== undefined) return withLast(state, { ...x, readyAt }, from, { word: w, ok: false, reason: "repeat" });
-    if (!round.board.includes(w)) return withLast(state, { ...x, readyAt }, from, { word: w, ok: false, reason: boardMiss(round, w) });
-    return addFound(state, { ...x, readyAt }, from, w, ms, true);
-  },
-  done: (round, state) => Object.keys((state.x as TictacX).words).length >= round.board.length,
-  resolve(round, state, players, team) {
-    const x = state.x as TictacX;
-    const n = Object.keys(x.words).length;
-    return {
-      team,
-      teamOk: n >= Math.ceil(round.board.length * 0.75),
-      progress: progressOf(n, Math.ceil(round.board.length * 0.75)),
-      players: wordsOutcomes(x, players),
-      revealKey: "fiesta.reveal.board",
-      revealWord: `${n} / ${round.board.length}`,
     };
   },
 };

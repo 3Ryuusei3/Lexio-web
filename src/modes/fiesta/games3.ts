@@ -1,6 +1,6 @@
 /**
  * FIESTA long games around one board for everyone, as in a normal LEXIO
- * round: MEMORIZA (the word flashes for a second, twice) and EN ORDEN (each
+ * round: MEMORIZA (the letters flash for a second, three times) and EN ORDEN (each
  * phone holds some letters: together, tapping in the right order).
  */
 import { RIGHT, up, type GameDef, type PlayState } from "./games";
@@ -27,9 +27,15 @@ import { byLength, shuffle, type Attempt } from "./words";
 
 export const MEMORIZA_MS = 60000;
 /** The letters show this long… */
-export const MEMORIZA_FLASH_MS = 3000;
-/** …at the start and halfway through */
-export const MEMORIZA_FLASHES = [0, MEMORIZA_MS / 2];
+export const MEMORIZA_FLASH_MS = 1000;
+/** …at the start and every 20 s */
+export const MEMORIZA_FLASHES = [0, 20000, 40000];
+/** The phones say it this long before (a second is gone by the time you look
+ *  up) */
+export const MEMORIZA_WARN_MS = 3000;
+
+/** The next time they show (undefined: no more) */
+export const memorizaNext = (ms: number) => MEMORIZA_FLASHES.find((at) => at > ms);
 
 export const memorizaShowing = (ms: number) =>
   MEMORIZA_FLASHES.some((at) => ms >= at && ms < at + MEMORIZA_FLASH_MS);

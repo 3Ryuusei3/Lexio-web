@@ -20,6 +20,8 @@ function precacheServiceWorker(): Plugin {
     generateBundle(_options, bundle) {
       const files = Object.keys(bundle)
         .filter((name) => name.startsWith('assets/') && !name.endsWith('.map'))
+        // (FIESTA's lists of other real words: it needs a connection anyway)
+        .filter((name) => !/^assets\/e[sn]-real-/.test(name))
         .map((name) => `/${name}`)
         .sort()
       const sw = readFileSync(resolve(__dirname, 'public/sw.js'), 'utf8')

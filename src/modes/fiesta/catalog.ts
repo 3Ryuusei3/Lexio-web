@@ -23,7 +23,7 @@ export const GAME_INFO: Record<FiestaGameId, GameInfo> = {
   correcta: { kind: "short", teams: ["todos", "juntos"] },
   memoriza: { kind: "long", teams: ["todos", "juntos"] },
   enOrden: { kind: "long", teams: ["juntos"] },
-  bailan: { kind: "long", teams: ["todos", "juntos"] },
+  bailan: { kind: "long", teams: ["todos", "juntos"], retired: true },
   patata: { kind: "long", teams: ["juntos"] },
   masLarga: { kind: "long", teams: ["todos", "juntos"] },
   tictac: { kind: "long", teams: ["juntos", "todos"] },
@@ -38,6 +38,8 @@ export const GAME_INFO: Record<FiestaGameId, GameInfo> = {
   unica: { kind: "short", teams: ["todos"], minPlayers: 3 },
   telepatia: { kind: "short", teams: ["juntos"], minPlayers: 3 },
   farol: { kind: "long", teams: ["todos"], minPlayers: 3 },
+  derrumbe: { kind: "long", teams: ["todos", "juntos"] },
+  falso: { kind: "long", teams: ["todos", "juntos"] },
 };
 
 /** Games a party can play (not the retired ones) */
