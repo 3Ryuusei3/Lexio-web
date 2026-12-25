@@ -143,6 +143,9 @@ export const ESCALERA_CLOSER_POINTS = 20;
 /** Reaching the last word; in the fewest steps possible, more */
 export const ESCALERA_DONE_POINTS = 150;
 export const ESCALERA_PERFECT_POINTS = 100;
+/** Stuck on a word (December 2026): this far into a turn, the letter to
+ *  change is marked; still stuck on the next turn, the one to put too */
+export const ESCALERA_HINT_MS = 6000;
 const LADDER_LEN = 4;
 
 /** Words of one length by pattern ("C_SA" → CASA, COSA…): who is one letter away */
@@ -227,6 +230,21 @@ export interface EscaleraX extends WordsX {
   pts: Record<number, number>;
   reachedBy: number | null;
   event: EscaleraEvent | null;
+  /** The hint for the last word (none: not yet): which letter to change,
+   *  the one to put from the second time on, and when it was given */
+  hint?: { index: number; letter?: string; at: number } | null;
+}
+
+/** A step that gets closer to the target from the ladder's last word */
+function closerStep(chain: string[], target: string, dist: number): { index: number; letter: string } | null {
+  const current = chain[chain.length - 1];
+  const next = ladderNeighbours(current.toLowerCase())
+    .sort()
+    .find((w) => !chain.includes(up(w)) && ladderDistance(w, target, dist) < dist);
+  if (!next) return null;
+  const word = up(next);
+  const index = [...word].findIndex((c, i) => c !== current[i]);
+  return { index, letter: word[index] };
 }
 
 export const escalera: GameDef<EscaleraRound> = {
@@ -319,12 +337,13 @@ export const escalera: GameDef<EscaleraRound> = {
         found: { ...x.found, [from]: [...(x.found[from] ?? []), w] },
         firstMs: { ...(x.firstMs ?? {}), [from]: x.firstMs?.[from] ?? ms },
         reachedBy: reached ? from : null,
+        hint: null,
         last: { ...x.last, [from]: { word: w, ok: true } },
         event: { kind: reached ? "done" : dist < x.dist ? "closer" : dist > x.dist ? "farther" : "same", by: from, word: w, at: ms },
       },
     };
   },
-  onTick(_round, state, ms, players) {
+  onTick(round, state, ms, players) {
     const x = state.x as EscaleraX;
     if (x.reachedBy !== null) return null;
     if (x.turn === null || !players.some((p) => p.id === x.turn)) {
@@ -335,6 +354,13 @@ export const escalera: GameDef<EscaleraRound> = {
         ...state,
         x: { ...x, prev: x.turn, turn: nextInRing(x.order, players, x.turn), turnAt: ms, event: { kind: "timeout", by: x.turn, at: ms } },
       };
+    }
+    // Stuck: a hint a turn, the letter to change and then what to put
+    if (ms - x.turnAt >= ESCALERA_HINT_MS && !x.hint?.letter && (!x.hint || x.hint.at < x.turnAt)) {
+      const step = closerStep(x.chain, round.target, x.dist);
+      if (step) {
+        return { ...state, x: { ...x, hint: { index: step.index, at: ms, ...(x.hint ? { letter: step.letter } : {}) } } };
+      }
     }
     return null;
   },

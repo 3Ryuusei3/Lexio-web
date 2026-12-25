@@ -4938,7 +4938,10 @@ button.fiesta-fish.is-gold {
   gap: 0.75rem;
   width: min(56rem, calc(100vw - 2rem));
   max-width: none;
-  max-height: calc(100dvh - 2rem);
+  // (the overlay's own padding, 3 + 1.5 rem, and the box's shadow: with less
+  // it went off the bottom)
+  max-height: calc(100vh - 5.25rem);
+  max-height: calc(100dvh - 5.25rem);
   padding-top: 3rem;
 }
 .modal .fiesta-picker .screen-ribbon {
@@ -6442,5 +6445,167 @@ html.mobile body.kb-reserve .fiesta-captain__row {
     // (every button's ink is !important)
     color: var(--clr-cream) !important;
     background: var(--clr-dark);
+  }
+}
+
+// ── The TV's boards: all the room there is (Dec 2026) ─────────────────────
+// The list takes the height left and works out its columns and its tile from
+// it (WordList `fill`): PATATA and EN ORDEN had 24 px tiles
+html:not(.mobile) .fiesta-play:has(> .fiesta-lexio--lg),
+html:not(.mobile) .fiesta-patata {
+  flex: 1 1 auto;
+  align-self: stretch;
+  height: auto;
+}
+html:not(.mobile) .fiesta-lexio--lg {
+  flex: 1 1 0;
+  align-self: stretch;
+  min-height: 0;
+  // (the last column, off the round clock in the corner)
+  padding-bottom: 1rem;
+
+  > .wordlist {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+  > .wordlist--fill {
+    grid-template-columns: repeat(var(--wordlist-columns), auto);
+    justify-content: space-evenly;
+    row-gap: 0.25rem;
+
+    .letter {
+      --tile: var(--fill-tile);
+    }
+    &.wordlist--names {
+      --name-w: 2.75rem;
+
+      // (who found it: their tile, not cut)
+      .playerName {
+        display: grid;
+        place-items: center;
+        padding: 0;
+        overflow: visible;
+      }
+      .player-tile {
+        width: min(2.25rem, var(--fill-tile));
+        height: min(2.25rem, var(--fill-tile));
+        font-size: calc(min(2.25rem, var(--fill-tile)) * 0.6);
+      }
+    }
+  }
+}
+html:not(.mobile) .fiesta-patata {
+  grid-template-columns: 18rem minmax(0, 1fr);
+  align-items: stretch;
+}
+.fiesta-patata__potato {
+  justify-content: center;
+  text-align: center;
+}
+// (its outline was cut by its own box)
+.fiesta-potato {
+  overflow: visible;
+}
+html:not(.mobile) .fiesta-patata .fiesta-tiles .selectedLetter {
+  width: 5.25rem;
+  height: 5.25rem;
+  font-size: 3.25rem;
+}
+html:not(.mobile) .fiesta-enorden {
+  grid-template-columns: minmax(18rem, 1fr) minmax(0, 2.2fr);
+  align-items: stretch;
+
+  > .fiesta-enorden__left {
+    justify-content: center;
+  }
+}
+
+// A word to guess as cells, its first letters given as time goes by
+// (DESORDEN, PALABRA MÁS LARGA)
+.word.fiesta-hint-word {
+  justify-content: center;
+  gap: 0.25rem;
+
+  .letter {
+    width: 3rem;
+    height: 3rem;
+    font-size: 2rem;
+  }
+}
+// (MÁS LARGA, in the line of its length: no taller than it was)
+.fiesta-longest-hint .fiesta-hint-word {
+  padding: 0;
+  border: 0;
+
+  .letter {
+    width: 2.375rem;
+    height: 2.375rem;
+    font-size: 1.5rem;
+  }
+}
+.fiesta-phone .fiesta-hint-word {
+  gap: 0.125rem;
+
+  .letter {
+    width: 1.75rem;
+    height: 1.75rem;
+    font-size: 1.125rem;
+  }
+}
+.fiesta-phone .fiesta-desorden__phone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  margin-block: auto;
+
+  .fiesta-tiles.fiesta-tiles--sm.fiesta-tiles--alone {
+    margin-block: 0;
+  }
+}
+// ESCALERA: the letter to change (and, on its corner, the one to put)
+.fiesta-rung .selectedLetter.is-hint {
+  position: relative;
+  color: var(--clr-ink);
+  background: var(--clr-win);
+}
+.fiesta-rung__put {
+  position: absolute;
+  top: -0.625rem;
+  right: -0.625rem;
+  display: grid;
+  place-items: center;
+  min-width: 1.5em;
+  height: 1.5em;
+  font-size: 0.5em;
+  color: var(--clr-ink);
+  background: var(--clr-accent-primary);
+  border: var(--ink-w) solid var(--clr-ink);
+  border-radius: 0.4em;
+}
+// (off: no ring of being typed in)
+.fiesta-entry.is-locked input:focus {
+  outline-color: transparent;
+}
+// PATATA, you have it: the field itself burns (it says so: no line above the
+// letters); its glow is its own layer
+.fiesta-entry.is-turn {
+  input {
+    background: var(--clr-lose);
+
+    &::placeholder {
+      color: var(--clr-ink);
+      opacity: 1;
+    }
+  }
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 0.875rem;
+    box-shadow: 0 0 1.25rem 0.25rem var(--clr-lose);
+    opacity: 0;
+    pointer-events: none;
+    animation: fiesta-hot-fade 0.8s ease-in-out infinite alternate;
   }
 }

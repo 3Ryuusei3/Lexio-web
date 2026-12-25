@@ -366,6 +366,20 @@ export function BoardWord({ word, shown, className = "" }: { word: string; shown
   );
 }
 
+/** A word to guess as empty cells, with its first `shown` letters (the hints
+ *  of DESORDEN and PALABRA MÁS LARGA) */
+export function HintWord({ word, shown, className = "" }: { word: string; shown: number; className?: string }) {
+  return (
+    <div className={`word fiesta-hint-word ${className}`}>
+      {word.split("").map((c, i) => (
+        <span key={i} className={`letter ${i < shown ? "letter--hint" : ""}`}>
+          <span>{i < shown ? c : ""}</span>
+        </span>
+      ))}
+    </div>
+  );
+}
+
 /** This device's player (phones) */
 export function useMe(): FiestaPlayer | null {
   const id = useGameStore((s) => s.playerId);
@@ -453,6 +467,15 @@ function FiestaBoardView({
         SHOW_LETTERS_PERCENTAGE={100}
         revealedWords={reveal ? board : undefined}
         hints={hints}
+        fill={size === "lg"}
+        finder={
+          size === "lg" && byWord
+            ? (w) => {
+                const who = players.find((p) => p.id === byWord[w]);
+                return who ? <PlayerTile player={who} /> : null;
+              }
+            : undefined
+        }
       />
     </div>
   );

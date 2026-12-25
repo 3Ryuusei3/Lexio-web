@@ -9,6 +9,7 @@ import {
   POTATO_MISS_MS,
   GOLD_TIMES,
   MAS_LARGA_EXTRA,
+  masLargaHint,
   PESCA_BLOCK_MS,
   pescaStreak,
   isSwimming,
@@ -30,7 +31,7 @@ import {
 } from "../../modes/fiesta/games2";
 import { seededRng, shuffle } from "../../modes/fiesta/words";
 import type { PhoneProps } from "./games";
-import { FiestaBoard, Flash, PlayerTile, Tiles, useDropIn, useNow, usePhaseClock } from "./parts";
+import { FiestaBoard, Flash, HintWord, PlayerTile, Tiles, useDropIn, useNow, usePhaseClock } from "./parts";
 import WordEntry from "./WordEntry";
 import FitText from "../../atoms/FitText";
 import useRootClass from "../../hooks/useRootClass";
@@ -231,7 +232,7 @@ function PatataTv({ round }: { round: PatataRound }) {
         </Flash>
       </div>
       <div className="fiesta-patata__board">
-        <FiestaBoard board={round.board} found={x?.words ?? {}} letters={round.letters} />
+        <FiestaBoard board={round.board} found={x?.words ?? {}} letters={round.letters} size="lg" />
       </div>
     </div>
   );
@@ -246,21 +247,25 @@ function PatataPhone({ round, meId, send }: PhoneProps<PatataRound>) {
   const next = !!x && nextInRing(x.order ?? [], players, x.holder) === meId;
   return (
     <>
-      {/* Whose turn, in one line */}
-      <div className={`fiesta-patata-turn ${mine ? "is-mine" : ""}`}>
-        <strong>
-          {mine
+      <Tiles letters={round.letters} size="sm" />
+      <FiestaBoard board={round.board} found={x?.words ?? {}} className="fiesta-lexio--phone" />
+      {/* Whose turn, in the field itself (the board has all the room): yours,
+          it burns; if not, off, with who has it */}
+      <WordEntry
+        meId={meId}
+        send={send}
+        locked={!mine}
+        turn={mine}
+        placeholder={
+          mine
             ? t("fiesta.games.patata.yours")
             : next
               ? t("fiesta.games.patata.youNext")
               : holder
                 ? t("fiesta.games.patata.has", { name: holder.name })
-                : t("fiesta.games.patata.passing")}
-        </strong>
-      </div>
-      <Tiles letters={round.letters} size="sm" />
-      <FiestaBoard board={round.board} found={x?.words ?? {}} className="fiesta-lexio--phone" />
-      <WordEntry meId={meId} send={send} locked={!mine} placeholder={mine ? undefined : t("fiesta.games.patata.off")} />
+                : t("fiesta.games.patata.passing")
+        }
+      />
       {/* A miss burns time: everyone sees it */}
       <Flash trigger={x?.misses ?? 0} tone="bad">
         {mine
@@ -292,6 +297,7 @@ function MasLargaTv({ round }: { round: MasLargaRound }) {
   const x = useX<MasLargaX>();
   const best = x?.best ?? {};
   const done = x?.done ?? {};
+  const { gone } = usePhaseClock(500);
   const ranked = [...players].sort(
     (a, b) =>
       (best[b.id]?.word.length ?? 0) - (best[a.id]?.word.length ?? 0) || (best[a.id]?.ms ?? 1e9) - (best[b.id]?.ms ?? 1e9),
@@ -299,7 +305,10 @@ function MasLargaTv({ round }: { round: MasLargaRound }) {
   return (
     <div className="fiesta-play fiesta-play--center">
       <DancingTiles letters={round.letters} every={2000} size="lg" />
-      <span className="btn btn--deco btn--xs fiesta-count">{t("fiesta.games.masLarga.target", { n: round.longest })}</span>
+      <div className="fiesta-row fiesta-longest-hint">
+        <span className="btn btn--deco btn--xs fiesta-count">{t("fiesta.games.masLarga.target", { n: round.longest })}</span>
+        <HintWord word={round.longestWord} shown={masLargaHint(gone)} />
+      </div>
       <div className="fiesta-longest">
         {ranked.map((p, i) => (
           <div key={p.id} className={`player-row ${["player-row--p1", "player-row--p2", "player-row--p3"][i] ?? ""}`}>
@@ -327,6 +336,7 @@ function MasLargaPhone({ round, meId, send }: PhoneProps<MasLargaRound>) {
   const x = useX<MasLargaX>();
   const best = x?.best[meId];
   const done = x?.done[meId] !== undefined;
+  const { gone } = usePhaseClock(500);
   return (
     <>
       <DancingTiles letters={round.letters} every={2000} size="sm" />
@@ -340,6 +350,7 @@ function MasLargaPhone({ round, meId, send }: PhoneProps<MasLargaRound>) {
             : t("fiesta.games.masLarga.target", { n: round.longest })}
           {(x?.extra?.[meId]?.length ?? 0) > 0 && ` · ${t("fiesta.games.masLarga.extra", { n: x!.extra![meId].length })}`}
         </small>
+        {!done && <HintWord word={round.longestWord} shown={masLargaHint(gone)} />}
       </section>
       <WordEntry meId={meId} send={send} />
     </>
