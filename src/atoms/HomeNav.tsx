@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 
 import { useUnreadCount } from "../store/useNoticesStore";
+import useRejoinStore from "../store/useRejoinStore";
 
 /** The home's four screens on phones, left to right */
 export const HOME_TABS = ["play", "rooms", "ranking", "user"] as const;
@@ -46,6 +47,7 @@ export default function HomeNav({
 }) {
   const { t } = useTranslation();
   const unread = useUnreadCount();
+  const openRoom = useRejoinStore((s) => !!s.room);
   return (
     <nav className={`home-nav ${soft ? "home-nav--soft" : ""}`} aria-label={t("home.nav.label")}>
       {HOME_TABS.map((tab) => (
@@ -60,6 +62,11 @@ export default function HomeNav({
             <svg viewBox="0 0 24 24" aria-hidden="true">
               {ICONS[tab]}
             </svg>
+            {tab === "rooms" && openRoom && (
+              <span className="count-bubble home-nav__bubble" aria-label={t("rejoin.title")}>
+                !
+              </span>
+            )}
             {tab === "user" && unread > 0 && (
               <span
                 className="count-bubble home-nav__bubble"

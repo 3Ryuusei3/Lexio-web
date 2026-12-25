@@ -54,6 +54,8 @@ import useFiestaStore from "../store/useFiestaStore";
 import useGameStore from "../store/useGameStore";
 import { enterStage, leaveStage } from "../store/useStageStore";
 import useRoomSync from "../hooks/useRoomSync";
+import useHostRunBackup from "../hooks/useHostRunBackup";
+import { isGameModeId } from "../modes";
 import useArcadeEraTone from "../hooks/useArcadeEraTone";
 import useGameMusic from "../hooks/useGameMusic";
 import useWakeLock from "../hooks/useWakeLock";
@@ -130,6 +132,8 @@ const GamePage = () => {
   const { pathname, search } = useLocation();
   // Única suscripción en tiempo real de la sala (multijugador)
   useRoomSync();
+  // Host with an account: its game on the server too (to go on elsewhere)
+  useHostRunBackup();
   // INFINITO arcade: the era's tone behind everything
   useArcadeEraTone();
   // BABEL in a room: the shared run
@@ -227,6 +231,8 @@ const GamePage = () => {
       s.setPlayers("multi");
       s.setRoomId(session.roomId);
       s.setPlayerId(session.playerId);
+      if (session.gameMode && isGameModeId(session.gameMode)) s.setGameMode(session.gameMode);
+      if (session.role === "host" && session.hostPlays !== undefined) s.setHostPlays(session.hostPlays);
       if (session.role === "host" && session.progress) {
         const p = session.progress;
         s.setLevel(p.level);

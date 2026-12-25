@@ -20,6 +20,7 @@ React 18 + TS + Vite, zustand, react-router (una ruta), i18next (`src/i18n/local
 
 ## Reglas que valen siempre
 - Textos de la UI en español y en MAYÚSCULAS, siempre en los dos JSON de i18n. Comentarios del código en inglés.
+- **Evidencias** (pedido por el usuario): al terminar cualquier cambio que se vea, enseñarlo con capturas de la app real en una página HTML, escritorio (1440×900) y móvil (390×844) juntos y con una frase de qué es cada una (antes / ahora si algo se ha rediseñado). Las capturas y un `gallery.json` en `~/Downloads/lexio-capturas/<tema>/`, y `node scripts/evidence-gallery.mjs <carpeta>` monta el `index.html` (formato en su cabecera); abrirlo con `open`. Fuera del repo, con nombres de ejemplo, y mirar antes cada captura.
 - Commits: una línea en inglés, descriptiva. No hacer commit ni push hasta que el usuario lo pida; trabajar en rama y fusionar a `main` solo cuando lo pida.
 - **Migraciones siempre aditivas**: nunca cambiar firmas existentes; añadir una variante (más parámetros) y mantener la vieja (hay apps antiguas en caché). Cliente: llamar a la nueva y, si responde `PGRST202`, reintentar con la vieja (ver `services/multiplayer.ts`). RLS: escritura solo por RPC `security definer` con `set search_path = ''`.
 - Probar en local guarda en la BD de producción: al probar finales de partida, interceptar desde la consola `insert_score_with_next_id`, `insert_daily_challenge_score`, `insert_run_score`. En dev, el store: `await import('/src/store/useGameStore.ts')`.

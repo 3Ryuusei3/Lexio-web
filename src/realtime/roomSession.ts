@@ -18,6 +18,9 @@ export interface RoomSession {
   role?: "host" | "player";
   /** Joined while a round was being played: waits for it to end */
   lateJoin?: boolean;
+  /** To go back to it from the home: its mode, and whether the host plays */
+  gameMode?: string;
+  hostPlays?: boolean;
   /** Host only: run progress, so a reload doesn't start over at level 1 */
   progress?: HostProgress;
   savedAt: number;
@@ -69,6 +72,54 @@ export function loadRoomSession(code: string): RoomSession | null {
     if (s && s.code === code) return s;
   }
   return null;
+}
+
+/** The room this browser is in, or was when it was closed (any code) */
+export function currentRoomSession(): RoomSession | null {
+  for (const st of storages()) {
+    const s = read(st);
+    if (s) return s;
+  }
+  return null;
+}
+
+/** What the home needs to offer the room again */
+export function noteRoomSession(code: string, patch: Pick<RoomSession, "gameMode" | "hostPlays">) {
+  const s = loadRoomSession(code);
+  if (!s || (s.gameMode === patch.gameMode && s.hostPlays === patch.hostPlays)) return;
+  const { savedAt: _savedAt, ...rest } = s;
+  void _savedAt;
+  saveRoomSession({ ...rest, ...patch });
+}
+
+// The last room a player left (or said no to going back to): while it's
+// open, the home still offers it (without asking)
+const LAST_LEFT_KEY = "lexio-last-left-room";
+
+export function rememberLeftRoom(session: RoomSession) {
+  try {
+    window.localStorage.setItem(LAST_LEFT_KEY, JSON.stringify({ ...session, savedAt: Date.now() }));
+  } catch {
+    /* cuota / modo privado */
+  }
+}
+
+export function lastLeftRoom(code?: string): RoomSession | null {
+  try {
+    const s = JSON.parse(window.localStorage.getItem(LAST_LEFT_KEY) || "null") as RoomSession | null;
+    if (!s?.code || !s.playerId || Date.now() - (s.savedAt ?? 0) > MAX_AGE_MS) return null;
+    return !code || s.code === code ? s : null;
+  } catch {
+    return null;
+  }
+}
+
+export function forgetLeftRoom(code?: string) {
+  try {
+    if (!code || lastLeftRoom()?.code === code) window.localStorage.removeItem(LAST_LEFT_KEY);
+  } catch {
+    /* ignore */
+  }
 }
 
 export function saveRoomSession(session: Omit<RoomSession, "savedAt">) {

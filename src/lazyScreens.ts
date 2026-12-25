@@ -26,6 +26,7 @@ const loaders = {
   UserSection: () => import("./atoms/UserSection"),
   HistoryScreen: () => import("./atoms/HistoryView"),
   ModeOnboarding: () => import("./atoms/ModeOnboarding"),
+  RoomInvitePanel: () => import("./atoms/RoomInvitePanel"),
 };
 
 export const GameLost = lazy(loaders.GameLost);
@@ -50,6 +51,7 @@ export const UserNoticesBox = lazy(() =>
   loaders.UserSection().then((m) => ({ default: m.UserNoticesBox })),
 );
 export const ModeOnboarding = lazy(loaders.ModeOnboarding);
+export const RoomInvitePanel = lazy(loaders.RoomInvitePanel);
 
 let prefetched = false;
 /** All of them, in the background (once) */

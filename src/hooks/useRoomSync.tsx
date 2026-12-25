@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { resetArcadeRun } from "../store/useArcadeStore";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, type NavigateFunction } from "react-router-dom";
 
 import useGameStore from "../store/useGameStore";
 import useLanguageWords from "./useLanguageWords";
@@ -13,7 +13,10 @@ import {
   clearRoomSession,
   loadRoomSession,
   markRoomLeft,
+  noteRoomSession,
 } from "../realtime/roomSession";
+import { answerRoomTabs } from "../realtime/roomTabs";
+import { forgetRoom } from "../store/useRejoinStore";
 import i18n from "../i18n/config";
 import { getPlayLanguage, getRoomLanguage, setRoomLanguage } from "../i18n/playLanguage";
 import { countLetters, canFormWord } from "../utils";
@@ -55,6 +58,22 @@ export function resetProgress() {
   s.setRandomWord("");
   s.setPossibleWords([]);
   s.setHiddenLetterIndex(0);
+}
+
+/** The room is over for this device (gone, closed, taken out): the home */
+function outOfRoom(code: string, navigate: NavigateFunction) {
+  forgetRoom(code);
+  markRoomLeft(code);
+  resetProgress();
+  const s = useGameStore.getState();
+  s.setExitConfirmOpen(false);
+  s.setRole(null);
+  s.setRoomId(null);
+  s.setPlayerId(null);
+  s.setRoomCode("");
+  s.setPlayers("single");
+  s.setMode("start");
+  navigate("/", { replace: true });
 }
 
 /**
@@ -112,19 +131,34 @@ export default function useRoomSync() {
 
   useEffect(() => () => roomRealtime.leave(), []);
 
+  // The other tabs of this browser don't offer (nor close) the room this one
+  // is in; and what the home needs to offer it if the app closes
+  const inRoom = players === "multi" && !!roomCode && !!roomId && !!playerId && !!role;
+  useEffect(() => {
+    if (inRoom) return answerRoomTabs(roomCode);
+  }, [inRoom, roomCode]);
+  const hostPlays = useGameStore((s) => s.hostPlays);
+  const roomMode = room?.code === roomCode ? room.game_mode : null;
+  useEffect(() => {
+    if (!inRoom || !roomMode) return;
+    noteRoomSession(roomCode, {
+      gameMode: roomMode,
+      hostPlays: role === "host" ? hostPlays : undefined,
+    });
+  }, [inRoom, roomCode, roomMode, role, hostPlays]);
+
+  // The host closed it (or nothing happened in it for hours)
+  const closed = inRoom && room?.code === roomCode && room.state === "closed";
+  useEffect(() => {
+    if (!closed) return;
+    outOfRoom(roomCode, navigate);
+    showToast(i18n.t(role === "player" ? "room.closed" : "room.errors.gone"), "warning", 5000);
+  }, [closed, roomCode, role, navigate]);
+
   // Host restored after a reload, but the room is gone -> start screen
   useEffect(() => {
     if (players !== "multi" || role !== "host" || !notFound || !roomCode) return;
-    clearRoomSession(roomCode);
-    resetProgress();
-    const s = useGameStore.getState();
-    s.setRole(null);
-    s.setRoomId(null);
-    s.setPlayerId(null);
-    s.setRoomCode("");
-    s.setPlayers("single");
-    s.setMode("start");
-    navigate("/", { replace: true });
+    outOfRoom(roomCode, navigate);
     showToast(i18n.t("room.errors.gone"), "warning", 4000);
   }, [notFound, players, role, roomCode, navigate]);
 
@@ -138,17 +172,7 @@ export default function useRoomSync() {
     if (players !== "multi" || role !== "player" || !playerId || !roomCode) return;
     if (wasInRoomRef.current !== playerId || notFound) return;
     if (lastSyncAt === 0 || rtPlayers.some((p) => p.id === playerId)) return;
-    clearRoomSession(roomCode);
-    markRoomLeft(roomCode);
-    resetProgress();
-    const s = useGameStore.getState();
-    s.setRole(null);
-    s.setRoomId(null);
-    s.setPlayerId(null);
-    s.setRoomCode("");
-    s.setPlayers("single");
-    s.setMode("start");
-    navigate("/", { replace: true });
+    outOfRoom(roomCode, navigate);
     showToast(i18n.t("room.kicked"), "warning", 5000);
   }, [notFound, lastSyncAt, rtPlayers, players, role, playerId, roomCode, navigate]);
 

@@ -2,6 +2,8 @@ import { PostgrestError } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
 import { SUPPORTED_MODES } from "../modes";
 import type { GameModeId } from "../modes/types";
+import type { RoomSession } from "../realtime/roomSession";
+import { getDeviceId } from "../utils/deviceId";
 
 export type DbResponse<T> = {
   data: T | null;
@@ -118,7 +120,7 @@ export const UPDATE_REQUIRED = "update_required";
 export async function joinRoomAsPlayer(
   code: string,
   playerName: string,
-): Promise<DbResponse<{ room: RoomRow; player: RoomPlayerRow }>> {
+): Promise<DbResponse<JoinedRoom>> {
   const base = { p_code: code, p_player_name: playerName };
   // Tells the server which modes this app knows (rooms of other modes answer
   // "update_required")
@@ -141,6 +143,12 @@ export async function joinRoomAsPlayer(
     ({ data, error } = await supabase.rpc("join_room_as_player", base));
   }
 
+  return joined(data, error);
+}
+
+type JoinedRoom = { room: RoomRow; player: RoomPlayerRow };
+
+function joined(data: unknown, error: PostgrestError | null): DbResponse<JoinedRoom> {
   if (error) return { data: null, error };
 
   const payload = data as {
@@ -172,6 +180,39 @@ export async function joinRoomAsPlayer(
     },
     error: null,
   };
+}
+
+/** It isn't one of the room's players any more: join as a new one */
+export const PLAYER_GONE = "player_gone";
+
+/** Back to a room this player was in, with its points (needs the
+ *  20270117120000_close_left_games migration) */
+export async function rejoinRoom(code: string, playerId: number): Promise<DbResponse<JoinedRoom>> {
+  const { data, error } = await supabase.rpc("rejoin_room", { p_code: code, p_player_id: playerId });
+  return joined(data, error);
+}
+
+/** Can be joined, or gone back to */
+export const isOpenRoomState = (state: string | null | undefined) =>
+  state === "room" || state === "loading" || state === "game" || state === "lobby";
+
+export interface RoomPeek {
+  state: string;
+  gameMode: string | null;
+  players: { id: number; role: "host" | "player" }[];
+}
+
+/** How a room is, without going in. "gone": it doesn't exist; null: couldn't
+ *  be asked (no network) */
+export async function peekRoom(code: string): Promise<RoomPeek | "gone" | null> {
+  const { data, error } = await supabase.rpc("get_room_snapshot", { p_code: code });
+  if (error) return /room not found/i.test(error.message) ? "gone" : null;
+  const s = data as {
+    room?: { state: string; game_mode?: string | null };
+    players?: RoomPeek["players"];
+  } | null;
+  if (!s?.room) return null;
+  return { state: s.room.state, gameMode: s.room.game_mode ?? null, players: s.players ?? [] };
 }
 
 export async function getRoomPlayers(
@@ -462,4 +503,58 @@ export async function leaveRoom(
     p_player_id: playerId,
   });
   return { error: error ?? null };
+}
+
+/** A player leaves by itself: out of the list, but once the game has started
+ *  the room remembers them (rejoinRoom) */
+export async function stepOutRoom(code: string, playerId: number): Promise<void> {
+  const { error } = await supabase.rpc("step_out_room", { p_code: code, p_player_id: playerId });
+  if (error?.code === "PGRST202") await leaveRoom(code, playerId);
+}
+
+/** The host leaves: the room is over for everyone */
+export async function closeRoom(code: string, hostId: number): Promise<void> {
+  await supabase.rpc("close_room", { p_code: code, p_player_id: hostId });
+}
+
+/** The host is back: if the round's time ran out meanwhile, it starts over
+ *  (same board, the words found kept). Nothing if it's still going */
+export async function restartRound(code: string, hostId: number): Promise<void> {
+  await supabase.rpc("restart_round", { p_code: code, p_player_id: hostId });
+}
+
+/** This device's solo games that nobody can go on with are over */
+export async function closeLeftGames(): Promise<void> {
+  await supabase.rpc("close_left_games", { p_device_id: getDeviceId() });
+}
+
+/** What a host's device knows of its room's game */
+export interface HostRunData {
+  session: Omit<RoomSession, "savedAt">;
+  runs: Record<string, string>;
+}
+
+/** Account hosts: the server keeps it (null: still here, nothing new).
+ *  false: it doesn't (guest, room over, no migration) */
+export async function saveRoomRun(code: string, data: HostRunData | null): Promise<boolean> {
+  const { data: ok, error } = await supabase.rpc("save_room_run", { p_code: code, p_data: data });
+  // (no network: the next one)
+  return error ? error.code !== "PGRST202" : ok === true;
+}
+
+export interface HostedRoom {
+  room_id: number;
+  code: string;
+  state: string;
+  game_mode: string | null;
+  player_id: number;
+  player_name: string;
+  players: number;
+  data: HostRunData;
+}
+
+/** The account's room left without closing it, from any device */
+export async function getMyHostedRoom(): Promise<HostedRoom | null> {
+  const { data, error } = await supabase.rpc("get_my_hosted_room");
+  return error ? null : (data as HostedRoom | null);
 }

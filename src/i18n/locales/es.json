@@ -190,8 +190,9 @@
     "abandon": "ABANDONAR",
     "abandonHint": "NO SE GUARDA",
     "leaveRoomTitle": "¿SALIR DE LA SALA?",
-    "leaveRoomPlayer": "SALDRÁS DE LA SALA {{code}} Y DESAPARECERÁS DE LA LISTA DE JUGADORES.",
-    "leaveRoomHost": "SALDRÁS DE LA SALA {{code}} Y LOS JUGADORES SE QUEDARÁN SIN ANFITRIÓN.",
+    "leaveRoomPlayer": "SALDRÁS DE LA SALA {{code}}. MIENTRAS SIGA ABIERTA, PODRÁS VOLVER DESDE EL INICIO.",
+    "leaveRoomHost": "LA SALA {{code}} SE CERRARÁ PARA TODOS LOS JUGADORES.",
+    "leaveRoomOver": "SALDRÁS DE LA SALA {{code}}.",
     "leaveRoomButton": "SALIR",
     "readyKeyboard": "¡LISTO! (TOCA PARA SACAR EL TECLADO)",
     "tapToType": "TOCA AQUÍ PARA ESCRIBIR",
@@ -460,6 +461,9 @@
     "kickSure": "¿SACAR?",
     "kickError": "NO SE HA PODIDO SACAR AL JUGADOR",
     "kicked": "EL ANFITRIÓN TE HA SACADO DE LA SALA",
+    "closed": "EL ANFITRIÓN HA CERRADO LA SALA",
+    "showCode": "VER EL QR Y EL CÓDIGO",
+    "joinIn": "ENTRAR EN LA SALA",
     "startGame": "EMPEZAR PARTIDA",
     "group": "GRUPO",
     "created": "¡SALA CREADA!",
@@ -2316,6 +2320,20 @@
       "inviteTo": "A UNA SALA DE {{mode}}",
       "enter": "ENTRAR"
     }
+  },
+  "rejoin": {
+    "title": "SIGUES EN UNA PARTIDA",
+    "titleHost": "TIENES UNA PARTIDA EN CURSO",
+    "text": "LA SALA SIGUE ABIERTA. ¿QUIERES VOLVER?",
+    "textHost": "TU SALA SIGUE ABIERTA. ¿QUIERES CONTINUARLA?",
+    "players_one": "{{count}} JUGADOR",
+    "players_other": "{{count}} JUGADORES",
+    "notNow": "AHORA NO",
+    "back": "VOLVER",
+    "goOn": "CONTINUAR",
+    "closeRoom": "CERRAR LA SALA",
+    "backTo": "VOLVER A LA SALA {{code}}",
+    "error": "NO SE HA PODIDO VOLVER A LA SALA"
   },
   "stats": {
     "title": "TUS ESTADÍSTICAS",

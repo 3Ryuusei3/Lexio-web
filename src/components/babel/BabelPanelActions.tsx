@@ -3,6 +3,7 @@ import { useState } from "react";
 import BackHomeButton from "../../atoms/BackHomeButton";
 import ModeHowtoButton from "../../atoms/ModeHowtoButton";
 import FullscreenButton from "../../atoms/FullscreenButton";
+import RoomCodeButton from "../../atoms/RoomCodeButton";
 import GameSound from "../../atoms/GameSound";
 import HelpButton from "../../atoms/HelpButton";
 import WordFeedbackModal from "../../atoms/WordFeedbackModal";
@@ -21,6 +22,7 @@ export default function BabelPanelActions() {
         <ModeHowtoButton />
       <div className="panel-actions">
         <HelpButton onClick={() => setFeedbackOpen(true)} />
+        <RoomCodeButton />
         <FullscreenButton />
         <GameSound />
       </div>

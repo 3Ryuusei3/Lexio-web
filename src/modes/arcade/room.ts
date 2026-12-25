@@ -11,12 +11,13 @@
  *   room charges one bar, a bigger one the more players there are.
  * - A phone's word that isn't on the board goes to the host
  *   ("arcade_action"), which takes the seconds (CRISTAL) for everyone.
- * - Nothing of this is stored in the database: a reload of the host keeps
- *   it in this tab (sessionStorage).
+ * - The host's device keeps it (realtime/hostRun), for a reload or for going
+ *   back to the room; with an account, the server too (useHostRunBackup).
  */
 import useArcadeStore, { type ArcadeLive } from "../../store/useArcadeStore";
 import useGameStore from "../../store/useGameStore";
 import { roomRealtime, useRoomRealtimeStore } from "../../realtime/roomRealtime";
+import { loadRun, saveRun } from "../../realtime/hostRun";
 import { endRoundOnPhone } from "../../realtime/roundEnd";
 import type Mechanics from "../../types/Mechanics";
 import { hostClock } from "../../realtime/hostClock";
@@ -106,10 +107,10 @@ export const setArcadeActionHandler = (
 
 const savedKey = (code: string) => `lexio-arcade-run:${code}`;
 
-/** Host after a reload: the run of this room as it was (this tab only) */
+/** Host after a reload: the run of this room as it was (realtime/hostRun) */
 export function restoreHostRun(code: string) {
   try {
-    const raw = sessionStorage.getItem(savedKey(code));
+    const raw = loadRun(savedKey(code));
     if (!raw) return;
     const a = useArcadeStore.getState();
     // (only over a fresh run: never over a game being played)
@@ -137,11 +138,7 @@ export function startHostSync(code: string): () => void {
     if (!force && key === sentKey) return;
     sentKey = key;
     roomRealtime.sendEvent("arcade", m);
-    try {
-      sessionStorage.setItem(savedKey(code), JSON.stringify(m));
-    } catch {
-      /* storage full or blocked: only a reload would lose the run */
-    }
+    saveRun(savedKey(code), JSON.stringify(m));
   };
   const schedule = () => {
     if (!timer) timer = setTimeout(() => send(false), THROTTLE_MS);

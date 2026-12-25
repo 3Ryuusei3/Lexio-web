@@ -8,6 +8,8 @@ import closeIcon from "../../assets/close.svg";
 import useFiestaStore from "../../store/useFiestaStore";
 import { useNavigate } from "react-router-dom";
 import { requestExit } from "../../utils/leaveToHome";
+import RoomCodeButton from "../../atoms/RoomCodeButton";
+import { IN_A_GAME } from "../../modes/fiesta/types";
 import { myPlayerId, sendFiestaAction } from "../../modes/fiesta/room";
 import { GAME_VIEWS, explainSteps } from "./games";
 import type { FiestaGameId } from "../../modes/fiesta/types";
@@ -376,6 +378,7 @@ function MeModal({ onClose, onPass }: { onClose: () => void; onPass: () => void 
   const { t } = useTranslation();
   const me = useMe();
   const captain = useFiestaStore((s) => s.captain);
+  const phase = useFiestaStore((s) => s.phase);
   const navigate = useNavigate();
   if (!me) return null;
   return createPortal(
@@ -400,6 +403,8 @@ function MeModal({ onClose, onPass }: { onClose: () => void; onPass: () => void 
             {t("fiesta.phone.passCaptain")}
           </button>
         )}
+        {/* (never during a game) */}
+        {!IN_A_GAME.includes(phase) && <RoomCodeButton label />}
         <button
           type="button"
           className="btn btn--lose"

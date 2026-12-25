@@ -67,6 +67,13 @@ import { MODE_SYMBOL } from "../atoms/modeSymbols";
 import HomeNav, { type HomeTab } from "../atoms/HomeNav";
 import RoomCodeField, { ROOM_CODE_LENGTH } from "../atoms/RoomCodeField";
 import RoomsHome from "../atoms/RoomsHome";
+import { RejoinModal } from "../atoms/RejoinRoom";
+import useRejoinCheck from "../hooks/useRejoinCheck";
+import useRejoinStore, {
+  leavePreviousRooms,
+  resumeAsHost,
+  type OpenRoom,
+} from "../store/useRejoinStore";
 import RankingHome, { RankingDifficulties } from "../atoms/RankingHome";
 import ClassicModeModal, { ClassicModeInfo } from "../atoms/ClassicModeModal";
 import useSlideIn from "../hooks/useSlideIn";
@@ -402,6 +409,8 @@ export default function GameStart() {
 
       if (result.error || !result.data) setRoomLanguage(null);
       if (!result.error && result.data) {
+        // (whatever room it was in, or solo game halfway, is over)
+        await leavePreviousRooms(roomCode);
         if (players !== "multi") setPlayers("multi");
         setRole("host");
         setRoomId(result.data.roomId);
@@ -499,6 +508,25 @@ export default function GameStart() {
     const joined = await join(code, playerName);
     // The room screen takes it from here (identity is saved by useJoinRoom)
     if (joined) navigate(`/game?id=${code}`);
+  };
+
+  // The room it was in, still open: back to it (see useRejoinStore)
+  useRejoinCheck();
+  const openRoom = useRejoinStore((s) => s.room);
+  const askingRoom = useRejoinStore((s) => s.asking);
+  const backToRoom = async (room: OpenRoom) => {
+    if (!isOnline()) {
+      showToast(t("offline.roomsNeedConnection"), "error");
+      return;
+    }
+    if (room.role === "host") {
+      const ok = await resumeAsHost(room).catch(() => false);
+      if (!ok) showToast(t("rejoin.error"), "error");
+      return;
+    }
+    if (await join(room.code, playerName, true)) navigate(`/game?id=${room.code}`);
+    // (over meanwhile: the reason shows by the code's field)
+    else void useRejoinStore.getState().check();
   };
 
   const handleScannedCode = useCallback(
@@ -675,6 +703,7 @@ export default function GameStart() {
             ? dailyChallenge?.challenge_number
             : undefined
         }
+        dailyDifficulty={dailyChallenge?.difficulty}
         loading={rankingDifficulty === "daily" && !dailyChallenge}
       />
       {/* (the daily challenge has a single ranking: nothing to follow) */}
@@ -984,6 +1013,21 @@ export default function GameStart() {
           {codeProblem ?? t(online ? "home.rooms.typeCode" : "offline.roomsNeedConnection")}
         </span>
       </label>
+      {/* The room it was in, still open (the host's window can also close it) */}
+      {openRoom && online && (
+        <button
+          type="button"
+          className="btn home-join__back"
+          disabled={joining}
+          onClick={() =>
+            openRoom.role === "host"
+              ? useRejoinStore.getState().ask()
+              : void backToRoom(openRoom)
+          }
+        >
+          {t("rejoin.backTo", { code: openRoom.code })}
+        </button>
+      )}
       <button
         type="button"
         className="btn home-join__go"
@@ -1067,11 +1111,13 @@ export default function GameStart() {
                     error={codeProblem}
                     joining={joining}
                     onJoin={() => void joinWithCode(joinCode)}
+                    onBack={(room) => void backToRoom(room)}
                     onCreate={createRoomOf}
                   />
                 ) : isMobileUa && homeTab === "ranking" ? (
                   <RankingHome
                     challengeNumber={dailyChallenge?.challenge_number}
+                    dailyDifficulty={dailyChallenge?.difficulty}
                     dailyPlayed={alreadyPlayed}
                   />
                 ) : (
@@ -1387,6 +1433,7 @@ export default function GameStart() {
       {isMobileUa && !welcome && !editingProfile && (
         <HomeNav active={navTab} soft={!onModes} onSelect={selectTab} />
       )}
+      {!welcome && <RejoinModal busy={joining} onBack={(room) => void backToRoom(room)} />}
       <SavedPickModal
         open={savedPickOpen}
         busy={resumeBusy}
@@ -1443,7 +1490,8 @@ export default function GameStart() {
       {howToEverOpen && isHowtoMode(howToMode) && (
         <Suspense fallback={null}>
           <ModeOnboarding
-            isOpen={howToPlayModal}
+            // (one window at a time: first, the room to go back to)
+            isOpen={howToPlayModal && !askingRoom}
             onClose={() => {
               setHowToPlayModal(false);
               setHowtoTick((n) => n + 1);

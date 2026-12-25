@@ -3,9 +3,12 @@ import { useLayoutEffect } from "react";
 
 import BackHomeButton from "../../atoms/BackHomeButton";
 import FullscreenButton from "../../atoms/FullscreenButton";
+import RoomCodeButton from "../../atoms/RoomCodeButton";
 import GameSound from "../../atoms/GameSound";
 import { Confetti } from "./parts";
 import { enterStage, leaveStage } from "../../store/useStageStore";
+import useFiestaStore from "../../store/useFiestaStore";
+import { IN_A_GAME } from "../../modes/fiesta/types";
 
 export default function TvFrame({
   className,
@@ -22,6 +25,8 @@ export default function TvFrame({
   party?: boolean;
   children: React.ReactNode;
 }) {
+  // (its QR, never during a game)
+  const between = useFiestaStore((s) => !IN_A_GAME.includes(s.phase));
   // The page as one stage while the TV is up (before the first paint)
   useLayoutEffect(() => {
     enterStage();
@@ -33,6 +38,7 @@ export default function TvFrame({
       <div className="game__container fiesta-box">
         <BackHomeButton className="back-control--corner" />
         <div className="panel-actions">
+          {between && <RoomCodeButton />}
           <FullscreenButton />
           {/* Only the main screen has sound (the phones are silent) */}
           <GameSound />

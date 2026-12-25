@@ -17,6 +17,7 @@ import useBabelStore, {
 } from "../../store/useBabelStore";
 import useGameStore from "../../store/useGameStore";
 import { roomRealtime, useRoomRealtimeStore } from "../../realtime/roomRealtime";
+import { loadRun, saveRun } from "../../realtime/hostRun";
 import { hostClock } from "../../realtime/hostClock";
 import { endRoundOnPhone } from "../../realtime/roundEnd";
 
@@ -129,10 +130,10 @@ export const setBabelActionHandler = (
 
 const savedKey = (code: string) => `lexio-babel-run:${code}`;
 
-/** Host after a reload: the run of this room as it was (this tab only) */
+/** Host after a reload: the run of this room as it was (realtime/hostRun) */
 export function restoreHostRun(code: string) {
   try {
-    const raw = sessionStorage.getItem(savedKey(code));
+    const raw = loadRun(savedKey(code));
     if (!raw || useBabelStore.getState().multi) return;
     const { voteMsLeft, ...run } = JSON.parse(raw) as RunMessage;
     delete run.now;
@@ -152,11 +153,7 @@ export function startHostSync(code: string): () => void {
     timer = null;
     const run = snapshot();
     roomRealtime.sendEvent("babel", run);
-    try {
-      sessionStorage.setItem(savedKey(code), JSON.stringify(run));
-    } catch {
-      /* storage full or blocked: only a reload would lose the run */
-    }
+    saveRun(savedKey(code), JSON.stringify(run));
   };
   const schedule = () => {
     if (!timer) timer = setTimeout(send, THROTTLE_MS);
