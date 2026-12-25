@@ -3087,7 +3087,6 @@
         "has": "LA TIENE {{name}}",
         "passing": "¡VA PASANDO!",
         "yours": "¡TIENES LA PATATA!",
-        "off": "TU TECLADO ESTÁ APAGADO",
         "goal": "PALABRAS: {{n}} / {{total}}",
         "burnt": "FALLOS: −{{n}} S",
         "explain": {
@@ -3299,6 +3298,8 @@
           "2": "TIENES 15 S POR TURNO",
           "3": "LLEGA A LA PALABRA FINAL ANTES DE QUE ACABE EL TIEMPO"
         },
+        "hintChange": "PISTA: CAMBIA LA LETRA MARCADA",
+        "hintPut": "PISTA: PON UNA {{letter}} EN LA MARCADA",
         "left": "FALTAN AL MENOS {{n}} PASOS",
         "leftOne": "¡FALTA 1 PASO!",
         "min": "{{steps}} PASOS · MÍNIMO {{n}}",
@@ -4521,16 +4522,23 @@
         "made": "Reto superado",
         "form": "Forma",
         "winner": "Gana",
-        "roundsOk": "Rondas acertadas",
         "right": "Aciertos",
         "wrong": "Fallos",
         "mod": "Giro",
-        "games": "Juegos"
+        "games": "Juegos",
+        "result": "Resultado"
       },
       "gamesN_one": "{{count}} juego",
       "gamesN_other": "{{count}} juegos",
       "leftWhen_one": "Se dejó con {{count}} juego acabado",
-      "leftWhen_other": "Se dejó con {{count}} juegos acabados"
+      "leftWhen_other": "Se dejó con {{count}} juegos acabados",
+      "result": {
+        "full": "Superado",
+        "half": "A medias",
+        "none": "No superado"
+      },
+      "roundsN": "{{n}}/{{of}} rondas",
+      "resultNote": "Juntos: el reto es del equipo, y puede no superarse aunque haya más aciertos que fallos (en RELLENA, por ejemplo, la ronda pide que acierten todos). Con varias rondas, se supera con 4 de cada 5. Todos contra todos: las rondas en las que acertó alguien. Los aciertos y los fallos suman los de cada jugador; quien no contesta no cuenta como fallo."
     },
     "rooms": {
       "kpi": {

@@ -46,6 +46,11 @@ interface WordListProps {
   /** BABEL Regalo inesperado: letters still wrapped (a tap opens them) */
   wrapped?: { word: string; index: number; left?: number }[];
   onUnwrap?: (word: string, index: number) => void;
+  /** FIESTA's main screen: 1 to 3 columns, whichever gives the biggest tiles
+   *  in the room the list has (its height comes from the layout) */
+  fill?: boolean;
+  /** …with this instead of the finder's name (their tile) */
+  finder?: (word: string) => React.ReactNode;
 }
 
 export default function WordList({
@@ -69,6 +74,8 @@ export default function WordList({
   fogColumns = 0,
   wrapped,
   onUnwrap,
+  fill = false,
+  finder,
 }: WordListProps) {
   const { players, role, volume, hostPlays } = useGameStore();
   // Regalo inesperado: a wrapped letter on a word still to find (never in
@@ -147,8 +154,24 @@ export default function WordList({
   const listRef = useRef<HTMLUListElement | null>(null);
   const wordsKey = words.map((w) => w.word).join(",");
   const [columns, setColumns] = useState(WORDLIST_COLUMNS);
+  const [fillTile, setFillTile] = useState<number | null>(null);
+  const showNames = names && players === "multi" && !isMobile;
   useLayoutEffect(() => {
     const el = listRef.current;
+    if (fill && !isMobile && el) {
+      const pick = () => {
+        const { width, height } = el.getBoundingClientRect();
+        if (!width || !height) return;
+        const best = fillLayout(words, width, height, showNames);
+        setColumns(best.columns);
+        setFillTile(best.tile);
+      };
+      pick();
+      const ro = new ResizeObserver(pick);
+      ro.observe(el);
+      return () => ro.disconnect();
+    }
+    setFillTile(null);
     if (!isMobile || !el) {
       setColumns(WORDLIST_COLUMNS);
       return;
@@ -168,8 +191,7 @@ export default function WordList({
     return () => ro.disconnect();
     // (the words' text is all that matters, not what is found)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isMobile, wordsKey]);
-  const showNames = names && players === "multi" && !isMobile;
+  }, [isMobile, wordsKey, fill, showNames]);
 
   // MODO LEXIO's ×N on a found word
   const lexioTagOf = (w: (typeof words)[number]) =>
@@ -180,7 +202,7 @@ export default function WordList({
   return (
     <ul
       ref={listRef}
-      className={`wordlist ${showNames ? "wordlist--names" : ""}`}
+      className={`wordlist ${showNames ? "wordlist--names" : ""} ${fillTile ? "wordlist--fill" : ""}`}
       style={
         {
           "--wordlist-rows": Math.ceil(words.length / columns),
@@ -193,6 +215,7 @@ export default function WordList({
           "--wordlist-template": columnLengths(words, columns)
             .map((n) => `minmax(0, ${n}fr)`)
             .join(" "),
+          ...(fillTile ? { "--fill-tile": `${fillTile}px` } : {}),
         } as React.CSSProperties
       }
     >
@@ -239,7 +262,7 @@ export default function WordList({
               is there on every row, so rows don't grow when a name appears */}
           {showNames && (
             <span className="playerName">
-              {wordObj.guessed ? wordObj.guessedByName || playerName : ""}
+              {!wordObj.guessed ? "" : finder ? finder(wordObj.word) : wordObj.guessedByName || playerName}
             </span>
           )}
           {wordPoints && !showNames && !isMobile && (players === "single" || !names) && wordObj.guessed && (
@@ -350,6 +373,29 @@ const phoneColumns = (words: Word[], width: number, height: number) =>
   words.length > 1 && phoneTile(words, 2, width, height) > phoneTile(words, 3, width, height) + 1
     ? 2
     : WORDLIST_COLUMNS;
+
+/** The main screen's board: rem of each row besides its tiles (the finder's
+ *  tile and the row's padding), between columns, and the biggest tile */
+const FILL_NAME_REM = 2.75;
+const FILL_PAD_REM = 0.75;
+const FILL_GAP_REM = 1.5;
+const FILL_MAX_REM = 4;
+/** …and px of each row besides its tile (padding, outline and gap) */
+const FILL_ROW_PX = 12;
+
+/** The columns (1 to 3) with the biggest tiles, and that tile (px) */
+function fillLayout(words: Word[], width: number, height: number, withNames: boolean) {
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  let best = { columns: WORDLIST_COLUMNS, tile: 0 };
+  for (let columns = WORDLIST_COLUMNS; columns >= 1; columns--) {
+    const rows = Math.max(1, Math.ceil(words.length / columns));
+    const letters = columnLetters(words, columns);
+    const side = columns * (FILL_PAD_REM + (withNames ? FILL_NAME_REM : 0)) + (columns - 1) * FILL_GAP_REM;
+    const tile = Math.floor(Math.min(FILL_MAX_REM * rem, (width - side * rem) / letters - 1, height / rows - FILL_ROW_PX));
+    if (tile > best.tile) best = { columns, tile };
+  }
+  return { ...best, tile: Math.max(16, best.tile) };
+}
 
 /** Letters of each column's longest word (column-major; an empty column
  *  counts as the one before it) */

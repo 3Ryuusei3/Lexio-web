@@ -97,9 +97,11 @@ interface Props {
   /** Letter that can't be typed (SIN LA E): refused at once */
   banned?: string;
   placeholder?: string;
+  /** PATATA: you have it (the field burns) */
+  turn?: boolean;
 }
 
-export default function WordEntry({ send, meId, locked = false, hold = false, secs, banned, placeholder }: Props) {
+export default function WordEntry({ send, meId, locked = false, hold = false, secs, banned, placeholder, turn = false }: Props) {
   const { t } = useTranslation();
   const isMobile = useMobileLayout();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -180,7 +182,7 @@ export default function WordEntry({ send, meId, locked = false, hold = false, se
   };
 
   return (
-    <div className={`fiesta-entry ${locked ? "is-locked" : ""} ${secs ? "is-waiting" : ""}`}>
+    <div className={`fiesta-entry ${locked ? "is-locked" : ""} ${secs ? "is-waiting" : ""} ${turn ? "is-turn" : ""}`}>
       <input
         ref={inputRef}
         type="text"

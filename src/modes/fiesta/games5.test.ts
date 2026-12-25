@@ -6,6 +6,7 @@ import type { GameContext, PlayState } from "./games";
 import {
   DESTAPA_BLOCK_MS,
   DESTAPA_STEP_MS,
+  ESCALERA_HINT_MS,
   ESCALERA_TURN_MS,
   LEXIDLE_GUESS_MS,
   LEXIDLE_SHOW_MS,
@@ -119,6 +120,29 @@ describe("ESCALERA", () => {
     const after = escalera.onTick!(r, s, ESCALERA_TURN_MS + 10, players, seededRng(1))!;
     expect((after.x as EscaleraX).turn).not.toBe(before);
     expect((after.x as EscaleraX).event?.kind).toBe("timeout");
+  });
+
+  it("stuck: first the letter to change, on the next turn what to put; a step clears it", () => {
+    for (let seed = 1; seed <= 5; seed++) {
+      const r = escalera.create(ctxFor(seed))!;
+      const tick = (s: PlayState, ms: number) => escalera.onTick!(r, s, ms, players, seededRng(1));
+      const s = escalera.initState!(r, players, seededRng(1));
+      expect(tick(s, ESCALERA_HINT_MS - 1)).toBeNull();
+      const one = tick(s, ESCALERA_HINT_MS)!;
+      expect((one.x as EscaleraX).hint).toMatchObject({ index: expect.any(Number) });
+      expect((one.x as EscaleraX).hint!.letter).toBeUndefined();
+      // (only one a turn)
+      expect(tick(one, ESCALERA_HINT_MS + 1000)).toBeNull();
+      const next = tick(one, ESCALERA_TURN_MS + 10)!;
+      const two = tick(next, ESCALERA_TURN_MS + 10 + ESCALERA_HINT_MS)!;
+      const x = two.x as EscaleraX;
+      expect(x.hint!.letter).toBeDefined();
+      // What it says is a good step
+      const word = [...r.start].map((c, i) => (i === x.hint!.index ? x.hint!.letter! : c)).join("");
+      const done = escalera.act(r, two, x.turn!, word, ESCALERA_TURN_MS + 8000)!.x as EscaleraX;
+      expect(done.dist).toBe(r.min - 1);
+      expect(done.hint).toBeNull();
+    }
   });
 });
 

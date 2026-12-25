@@ -266,6 +266,10 @@ export interface DesordenX {
   last: Record<number, Attempt>;
 }
 
+/** Letters given of the word (its first ones), by how much of the time has
+ *  gone: one halfway, and on 5 letters or more another near the end */
+export const desordenHint = (gone: number, letters: number) => (gone < 0.5 ? 0 : gone < 0.75 || letters < 5 ? 1 : 2);
+
 export const desorden: GameDef<DesordenRound> = {
   id: "desorden",
   kind: "short",

@@ -13,7 +13,8 @@ import type {
   RellenaRound,
 } from "../../modes/fiesta/games";
 import type { FiestaGameId } from "../../modes/fiesta/types";
-import { BoardWord, PlayerTile, Tiles } from "./parts";
+import { desordenHint } from "../../modes/fiesta/games";
+import { BoardWord, HintWord, PlayerTile, Tiles, usePhaseClock } from "./parts";
 import { GAME_VIEWS_2 } from "./games2";
 import { GAME_VIEWS_3 } from "./games3";
 import { GAME_VIEWS_4 } from "./games4";
@@ -125,10 +126,12 @@ function DesordenTv({ round }: { round: DesordenRound }) {
   const { t } = useTranslation();
   const players = useFiestaStore((s) => s.players);
   const answers = useFiestaStore((s) => s.play.answers);
+  const { gone } = usePhaseClock(250);
   return (
     <div className="fiesta-play fiesta-play--center">
       <h2 className="fiesta-question">{t("fiesta.games.desorden.question")}</h2>
       <Tiles letters={round.letters} size="lg" className="fiesta-shake" />
+      <HintWord word={round.word} shown={desordenHint(gone, round.word.length)} />
       <div className="fiesta-chips">
         {players
           .filter((p) => answers[p.id])
@@ -145,10 +148,14 @@ function DesordenTv({ round }: { round: DesordenRound }) {
 
 function DesordenPhone({ round, mine, meId, send }: PhoneProps<DesordenRound>) {
   const { t } = useTranslation();
+  const { gone } = usePhaseClock(250);
   if (mine !== null) return <Answered />;
   return (
     <>
-      <Tiles letters={round.letters} size="sm" className="fiesta-tiles--alone" />
+      <div className="fiesta-desorden__phone">
+        <Tiles letters={round.letters} size="sm" className="fiesta-tiles--alone" />
+        <HintWord word={round.word} shown={desordenHint(gone, round.word.length)} />
+      </div>
       <WordEntry meId={meId} send={send} placeholder={t("fiesta.games.desorden.ask", { n: round.letters.length })} />
     </>
   );

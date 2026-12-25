@@ -3102,7 +3102,6 @@
         "has": "{{name}} HAS IT",
         "passing": "PASSING IT!",
         "yours": "YOU HAVE THE POTATO!",
-        "off": "YOUR KEYBOARD IS OFF",
         "goal": "WORDS: {{n}} / {{total}}",
         "burnt": "MISSES: −{{n}} S",
         "explain": {
@@ -3314,6 +3313,8 @@
           "2": "YOU HAVE 15 S A TURN",
           "3": "REACH THE LAST WORD BEFORE TIME RUNS OUT"
         },
+        "hintChange": "HINT: CHANGE THE MARKED LETTER",
+        "hintPut": "HINT: PUT {{letter}} ON THE MARKED ONE",
         "left": "AT LEAST {{n}} STEPS LEFT",
         "leftOne": "1 STEP LEFT!",
         "min": "{{steps}} STEPS · FEWEST {{n}}",
@@ -4536,16 +4537,23 @@
         "made": "Challenge made",
         "form": "Form",
         "winner": "Winner",
-        "roundsOk": "Rounds right",
         "right": "Right",
         "wrong": "Wrong",
         "mod": "Twist",
-        "games": "Games"
+        "games": "Games",
+        "result": "Result"
       },
       "gamesN_one": "{{count}} game",
       "gamesN_other": "{{count}} games",
       "leftWhen_one": "Left with {{count}} game done",
-      "leftWhen_other": "Left with {{count}} games done"
+      "leftWhen_other": "Left with {{count}} games done",
+      "result": {
+        "full": "Made it",
+        "half": "Half way",
+        "none": "Not made"
+      },
+      "roundsN": "{{n}}/{{of}} rounds",
+      "resultNote": "Together: the challenge is the team's, and it can be missed even with more right answers than wrong ones (in FILL IT, for one, everybody has to get the round right). With several rounds, 4 out of 5 make it. Everyone for themselves: the rounds somebody got right. Right and wrong answers add up each player's; not answering doesn't count as wrong."
     },
     "rooms": {
       "kpi": {

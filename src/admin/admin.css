@@ -605,6 +605,26 @@ html.adm-page body::after {
   border-radius: 999px;
 }
 /* How a game is: its colour, a dot and the word */
+/* What a table counts, under it */
+.adm .adm-foot {
+  margin: 12px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.adm-result.is-full {
+  color: #5fd068;
+}
+.adm-result.is-half {
+  color: #ffcc1f;
+}
+.adm-result.is-none {
+  color: #ff8f8f;
+}
+.adm-result small {
+  font-size: inherit;
+  color: var(--muted);
+}
 .adm-state {
   display: inline-flex;
   align-items: center;

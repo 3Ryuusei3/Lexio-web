@@ -72,12 +72,26 @@ function DestapaPhone({ round, mine, meId, send }: PhoneProps<DestapaRound>) {
 // ── ESCALERA ──────────────────────────────────────────────────────────────
 
 /** A ladder's word: the letter that changed from the one before, marked */
-function Rung({ word, prev, tone = "", size }: { word: string; prev?: string; tone?: string; size?: "sm" | "lg" }) {
+function Rung({
+  word,
+  prev,
+  tone = "",
+  size,
+  hint,
+}: {
+  word: string;
+  prev?: string;
+  tone?: string;
+  size?: "sm" | "lg";
+  /** The letter to change (and the one to put), marked */
+  hint?: EscaleraX["hint"];
+}) {
   return (
     <div className={`selectedWord fiesta-tiles fiesta-rung ${size ? `fiesta-tiles--${size}` : ""} ${tone}`}>
       {word.split("").map((c, i) => (
-        <span key={i} className={`selectedLetter ${prev && prev[i] !== c ? "is-changed" : ""}`}>
+        <span key={i} className={`selectedLetter ${prev && prev[i] !== c ? "is-changed" : ""} ${hint?.index === i ? "is-hint" : ""}`}>
           {c}
+          {hint?.index === i && hint.letter && <b className="fiesta-rung__put">{hint.letter}</b>}
         </span>
       ))}
     </div>
@@ -92,14 +106,14 @@ function Ladder({ round, x, size }: { round: EscaleraRound; x: EscaleraX | undef
   const players = useFiestaStore((s) => s.players);
   return (
     <div className="fiesta-ladder">
-      <Rung word={chain[0]} size={size} tone="is-start" />
+      <Rung word={chain[0]} size={size} tone="is-start" hint={chain.length === 1 ? x?.hint : null} />
       {from > 1 && <span className="fiesta-ladder__more">⋮</span>}
       {chain.slice(from).map((w, k) => {
         const i = from + k;
         const who = players.find((p) => p.id === x?.by[i - 1]);
         return (
           <div key={i} className="fiesta-ladder__row">
-            <Rung word={w} prev={chain[i - 1]} size={size} />
+            <Rung word={w} prev={chain[i - 1]} size={size} hint={i === chain.length - 1 ? x?.hint : null} />
             {who && size === "lg" && <PlayerTile player={who} />}
           </div>
         );
@@ -142,6 +156,11 @@ function EscaleraTv({ round }: { round: EscaleraRound }) {
         <span className="fiesta-tag fiesta-tag--hot fiesta-escalera__left">
           {dist === 1 ? t("fiesta.games.escalera.leftOne") : t("fiesta.games.escalera.left", { n: dist })}
         </span>
+        {x?.hint && (
+          <span className="btn btn--deco btn--xs fiesta-count">
+            {x.hint.letter ? t("fiesta.games.escalera.hintPut", { letter: x.hint.letter }) : t("fiesta.games.escalera.hintChange")}
+          </span>
+        )}
         <div className="fiesta-ahorcado__turn">
           {turn ? (
             <>
@@ -172,7 +191,7 @@ function EscaleraPhone({ round, meId, send }: PhoneProps<EscaleraRound>) {
   return (
     <>
       <div className="fiesta-escalera__phone">
-        <Rung word={current} size="sm" />
+        <Rung word={current} size="sm" hint={x?.hint} />
         <small>{t("fiesta.games.escalera.left", { n: x?.dist ?? round.min })}</small>
         <Rung word={round.target} size="sm" tone="is-target" />
       </div>

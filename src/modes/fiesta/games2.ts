@@ -452,6 +452,9 @@ export const MAS_LARGA_EXTRA = 60;
 /** Your best is one letter short of the longest */
 export const MAS_LARGA_CLOSE = 50;
 
+/** First letters of the longest word given, by how much of the time has gone */
+export const masLargaHint = (gone: number) => (gone < 0.4 ? 0 : gone < 0.6 ? 1 : gone < 0.8 ? 2 : 3);
+
 export interface MasLargaRound {
   letters: string[];
   valid: string[];

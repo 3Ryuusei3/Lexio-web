@@ -15,7 +15,7 @@ import {
   type PlayerRef,
 } from "../services/admin";
 import { fiestaGameRows, type SavedFiesta } from "../domain/fiestaHistory";
-import type { FiestaRecord } from "../modes/fiesta/record";
+import type { FiestaRecord, FiestaRecordGame } from "../modes/fiesta/record";
 import type { GameInfo, HistoryRoomRound, HistoryRound } from "../services/gameHistory";
 import useAuthStore from "../store/useAuthStore";
 import { sanitizePlayerName } from "../utils";
@@ -625,6 +625,25 @@ export function GameDetail({ id, from }: { id: number; from?: string }) {
   );
 }
 
+/** For the order: a team's challenge made (1), half way or not; the others,
+ *  the share of rounds somebody got right */
+const made = (g: FiestaRecordGame) =>
+  g.lv ? { full: 1, half: 0.5, none: 0 }[g.lv] ?? null : g.r && g.r > 1 ? (g.ok ?? 0) / g.r : null;
+
+/** How a game went. Together: whether the team made it (and its rounds, if
+ *  several). Everyone for themselves: the rounds somebody got right */
+function FiestaResult({ game: g }: { game: FiestaRecordGame }) {
+  const { t } = useTranslation();
+  const rounds = g.r && g.r > 1 ? t("admin.fiesta.roundsN", { n: g.ok ?? 0, of: g.r }) : null;
+  if (!g.lv) return <>{rounds ?? "–"}</>;
+  return (
+    <span className={`adm-result is-${g.lv}`}>
+      {t(`admin.fiesta.result.${g.lv}`)}
+      {rounds && <small> · {rounds}</small>}
+    </span>
+  );
+}
+
 /** A FIESTA: how it was set up, and each game with who won it */
 function FiestaGames({ game: g }: { game: AdminGameDetail }) {
   const { t } = useTranslation();
@@ -657,16 +676,17 @@ function FiestaGames({ game: g }: { game: AdminGameDetail }) {
         columns={[
           { key: "i", label: "#", value: (r) => r.i },
           { key: "game", label: t("admin.fiesta.c.game"), align: "left", value: (r) => name(r.game) },
+          { key: "ok", label: t("admin.fiesta.c.result"), align: "left", value: (r) => made(r.was), render: (r) => <FiestaResult game={r.was} /> },
           { key: "team", label: t("admin.fiesta.c.form"), align: "left", value: (r) => t(`fiesta.team.${r.team ? "juntos" : "todos"}`) },
           { key: "winner", label: t("admin.fiesta.c.winner"), align: "left", value: (r) => r.winners.map((w) => w.name).join(", "), render: (r) => r.winners.map((w) => w.name).join(", ") || "–" },
           { key: "points", label: t("admin.page.c.score"), value: (r) => r.points, render: (r) => f.n(r.points) },
-          { key: "ok", label: t("admin.fiesta.c.roundsOk"), value: (r) => r.was.ok ?? null, render: (r) => (r.was.r ? `${r.was.ok ?? 0}/${r.was.r}` : "–") },
           { key: "hits", label: t("admin.fiesta.c.right"), value: (r) => (r.was.r ? added(r.was.hits) : null) },
           { key: "misses", label: t("admin.fiesta.c.wrong"), value: (r) => (r.was.r ? added(r.was.miss) : null) },
           { key: "ms", label: t("admin.page.c.time"), value: (r) => r.was.ms?.[1] ?? null, render: (r) => f.ms(r.was.ms?.[1]) },
           { key: "mod", label: t("admin.fiesta.c.mod"), align: "left", value: (r) => r.was.mod ?? "", render: (r) => (r.was.mod ? t(`fiesta.mod.${r.was.mod}.name`, { defaultValue: r.was.mod }) : "–") },
         ]}
       />
+      <p className="adm-foot">{t("admin.fiesta.resultNote")}</p>
     </Panel>
   );
 }
