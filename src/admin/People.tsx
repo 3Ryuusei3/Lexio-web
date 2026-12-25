@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -10,42 +10,59 @@ import {
   renameUser,
   setAdminRole,
   type AdminGame,
+  type AdminGameDetail,
+  type GamesFilter,
   type PlayerRef,
 } from "../services/admin";
-import type { HistoryRoomRound, HistoryRound } from "../services/gameHistory";
+import { fiestaGameRows, type SavedFiesta } from "../domain/fiestaHistory";
+import type { FiestaRecord } from "../modes/fiesta/record";
+import type { GameInfo, HistoryRoomRound, HistoryRound } from "../services/gameHistory";
 import useAuthStore from "../store/useAuthStore";
 import { sanitizePlayerName } from "../utils";
-import { Choice, Confirm, Kpis, Panel, Status, Table } from "./ui";
-import { MODE_COLORS, useFmt, useLoad } from "./hooks";
+import { DIFFICULTIES, useFmt, useLoad } from "./hooks";
+import { gameHref, MODES, modeHref, playerHref, setQuery, useParam, useRoute, type Query } from "./nav";
+import type { RoomFacts } from "../domain/roomsInsights";
+import { SECTION_COLORS } from "./icons";
+import { Avatar, Choice, Confirm, Difficulty, Kpis, ModeName, MoreData, Panel, Select, Status, Table } from "./ui";
 
-export type Open = (view: { kind: "player"; ref: PlayerRef } | { kind: "game"; id: number; from?: PlayerRef }) => void;
-
-const GAME_MODES = ["all", "arcade", "infinite", "babel", "daily", "fiesta", "sprint"] as const;
 const STATES = ["all", "finished", "abandoned", "playing"] as const;
 
+/** A search field: what's typed goes to the address a moment later */
+function Search({ param, placeholder }: { param: string; placeholder: string }) {
+  const [value, setValue] = useParam<string>(param, "");
+  const [text, setText] = useState(value);
+  useEffect(() => setText(value), [value]);
+  useEffect(() => {
+    if (text.trim() === value) return;
+    const id = window.setTimeout(() => setValue(text.trim()), 300);
+    return () => window.clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [text]);
+  return (
+    <input
+      className="adm-input"
+      type="search"
+      value={text}
+      placeholder={placeholder}
+      aria-label={placeholder}
+      onChange={(e) => setText(e.target.value.toUpperCase())}
+      autoComplete="off"
+      spellCheck={false}
+    />
+  );
+}
+
 /** JUGADORES: accounts and guests, searched by name */
-export function Players({ open }: { open: Open }) {
+export function Players() {
   const { t } = useTranslation();
   const f = useFmt();
-  const [query, setQuery] = useState("");
-  const [q, setQ] = useState("");
-  useEffect(() => {
-    const id = window.setTimeout(() => setQ(query.trim()), 300);
-    return () => window.clearTimeout(id);
-  }, [query]);
-  const { data, loading, error } = useLoad(() => getAdminPlayers(q), [q]);
+  const [q] = useParam<string>("q", "");
+  const { data, loading, error } = useLoad(() => getAdminPlayers(q), [q], "players");
 
   return (
     <>
       <div className="adm-toolbar">
-        <input
-          className="adm-input"
-          value={query}
-          placeholder={t("admin.page.searchPlayer")}
-          onChange={(e) => setQuery(e.target.value.toUpperCase())}
-          autoComplete="off"
-          spellCheck={false}
-        />
+        <Search param="q" placeholder={t("admin.page.searchPlayer")} />
       </div>
       <Status loading={loading && !data} error={error} />
       {data && (
@@ -54,10 +71,10 @@ export function Players({ open }: { open: Open }) {
             <Table
               rows={data.accounts}
               rowKey={(a) => a.id}
-              onRow={(a) => open({ kind: "player", ref: { user: a.id } })}
+              to={(a) => playerHref({ user: a.id })}
               initialSort={{ key: "last", desc: true }}
               columns={[
-                { key: "name", label: t("admin.page.c.name"), align: "left", value: (a) => a.name, render: (a) => <>{a.name}{a.admin && <span className="adm-tag">admin</span>}</> },
+                { key: "name", label: t("admin.page.c.name"), align: "left", value: (a) => a.name, render: (a) => <><Avatar name={a.name} />{a.name}{a.admin && <span className="adm-tag">admin</span>}</> },
                 { key: "games", label: t("admin.page.c.games"), value: (a) => a.games },
                 { key: "created", label: t("admin.page.c.created"), value: (a) => a.created_at, render: (a) => f.date(a.created_at) },
                 { key: "last", label: t("admin.page.c.last"), value: (a) => a.last ?? null, render: (a) => f.dateTime(a.last) },
@@ -68,10 +85,10 @@ export function Players({ open }: { open: Open }) {
             <Table
               rows={data.guests}
               rowKey={(g) => g.device}
-              onRow={(g) => open({ kind: "player", ref: { device: g.device } })}
+              to={(g) => playerHref({ device: g.device })}
               initialSort={{ key: "last", desc: true }}
               columns={[
-                { key: "name", label: t("admin.page.c.name"), align: "left", value: (g) => g.name },
+                { key: "name", label: t("admin.page.c.name"), align: "left", value: (g) => g.name, render: (g) => <><Avatar name={g.name} />{g.name}</> },
                 { key: "device", label: t("admin.page.c.device"), align: "left", value: (g) => g.device.slice(0, 8) },
                 { key: "games", label: t("admin.page.c.games"), value: (g) => g.games },
                 { key: "last", label: t("admin.page.c.last"), value: (g) => g.last, render: (g) => f.dateTime(g.last) },
@@ -84,61 +101,91 @@ export function Players({ open }: { open: Open }) {
   );
 }
 
-/** A games table, everyone's or a player's, paged from the server */
-export function GamesTable({ refTo, open, title }: { refTo?: PlayerRef; open: Open; title: string }) {
+const PAGE = 100;
+
+/** A games table, everyone's or a player's, paged from the server. With
+ *  `all` it's only the latest ones, and that's where the rest are */
+export function GamesTable({
+  refTo,
+  title,
+  filter,
+  limit = PAGE,
+  all,
+  actions,
+}: {
+  refTo?: PlayerRef;
+  title: string;
+  filter?: GamesFilter & { mode?: string };
+  limit?: number;
+  all?: string;
+  actions?: ReactNode;
+}) {
   const { t } = useTranslation();
   const f = useFmt();
-  const [mode, setMode] = useState<(typeof GAME_MODES)[number]>("all");
-  const [state, setState] = useState<(typeof STATES)[number]>("all");
   const [games, setGames] = useState<AdminGame[] | null>(null);
   const [more, setMore] = useState(false);
   const [error, setError] = useState<string>();
+  // (what it's asked with, whatever object it comes in)
+  const asked = JSON.stringify({ ref: refTo, filter });
 
   const load = useCallback(
-    async (before: string | null) => {
+    async (before: string | null, wanted: () => boolean = () => true) => {
+      const { ref, filter: { mode, ...rest } = {} } = JSON.parse(asked) as { ref?: PlayerRef; filter?: GamesFilter & { mode?: string } };
+      setError(undefined);
       try {
-        const page = await getAdminGames({ ref: refTo, mode: mode === "all" ? null : mode, before, limit: 100 });
+        const page = await getAdminGames({ ref, mode, filter: rest, before, limit });
+        if (!wanted()) return;
         setGames((prev) => (before && prev ? [...prev, ...page] : page));
-        setMore(page.length === 100);
+        setMore(page.length === limit);
       } catch (e) {
-        setError(e instanceof Error ? e.message : String(e));
+        if (wanted()) setError(e instanceof Error ? e.message : String(e));
       }
     },
-    [refTo, mode],
+    [asked, limit],
   );
   useEffect(() => {
+    // (an answer that arrives after picking something else: not this one's)
+    let alive = true;
     setGames(null);
-    void load(null);
+    setMore(false);
+    void load(null, () => alive);
+    return () => {
+      alive = false;
+    };
   }, [load]);
 
-  const rows = (games ?? []).filter((g) => state === "all" || g.state === state);
+  const from = refTo && "user" in refTo ? refTo.user : undefined;
+  // (no difficulty nor levels: its games)
+  const fiesta = filter?.mode === "fiesta";
   return (
     <Panel
-      title={`${title}${games ? ` (${rows.length}${more ? "+" : ""})` : ""}`}
-      actions={
-        <>
-          <Choice value={mode} options={GAME_MODES.map((m) => ({ key: m, label: m === "all" ? t("admin.page.all") : t(`modes.${m}`) }))} onChange={setMode} />
-          <Choice value={state} options={STATES.map((s) => ({ key: s, label: s === "all" ? t("admin.page.all") : t(`history.state.${s}`) }))} onChange={setState} />
-        </>
-      }
+      title={`${title}${games && !all ? ` (${games.length}${more ? "+" : ""})` : ""}`}
+      actions={all ? <a className="adm-link" href={all}>{t("admin.page.seeAll")} →</a> : actions}
     >
       <Status loading={games === null && !error} error={error} />
       {games && (
         <Table
-          rows={rows}
+          rows={games}
           rowKey={(g) => g.id}
-          onRow={(g) => open({ kind: "game", id: g.id, from: refTo })}
+          to={(g) => gameHref(g.id, { from })}
+          empty={t("admin.page.noGames")}
           columns={[
             { key: "started", label: t("admin.page.c.date"), align: "left", value: (g) => g.started_at, render: (g) => f.dateTime(g.started_at) },
-            ...(refTo ? [] : [{ key: "name", label: t("admin.page.c.name"), align: "left" as const, value: (g: AdminGame) => g.name ?? "", render: (g: AdminGame) => <>{g.name}{g.user_id ? " ✓" : ""}</> }]),
-            { key: "mode", label: t("admin.page.c.mode"), align: "left", value: (g) => t(`modes.${g.mode}`), render: (g) => <><i className="adm-dot" style={{ background: MODE_COLORS[g.mode] }} />{t(`modes.${g.mode}`)}{g.difficulty ? <small className="adm-dim"> · {t(`difficulties.short.${g.difficulty}`, { defaultValue: g.difficulty })}</small> : null}{g.players > 1 ? <small className="adm-dim"> · {t("admin.page.playersN", { n: g.players })}</small> : null}</> },
-            { key: "state", label: t("admin.page.c.state"), align: "left", value: (g) => g.state, render: (g) => <span className={`adm-state is-${g.state}`}>{t(`history.state.${g.state}`)}{g.removed ? ` · ${t("admin.page.removedTag")}` : ""}</span> },
-            { key: "score", label: t("admin.page.c.score"), value: (g) => g.my_score ?? g.score },
+            ...(refTo ? [] : [{ key: "name", label: t("admin.page.c.name"), align: "left" as const, value: (g: AdminGame) => g.name ?? "", render: (g: AdminGame) => <PlayerLink game={g} /> }]),
+            ...(filter?.mode ? [] : [{ key: "mode", label: t("admin.page.c.mode"), align: "left" as const, value: (g: AdminGame) => g.mode, render: (g: AdminGame) => <ModeName mode={g.mode} /> }]),
+            ...(fiesta ? [] : [{ key: "difficulty", label: t("admin.page.c.difficulty"), align: "left" as const, value: (g: AdminGame) => g.difficulty ?? "", render: (g: AdminGame) => <Difficulty d={g.difficulty} /> }]),
+            { key: "lang", label: t("admin.page.c.lang"), align: "left", value: (g) => g.language.toUpperCase() },
+            { key: "players", label: t("admin.page.c.playersN"), value: (g) => g.players },
+            { key: "state", label: t("admin.page.c.state"), align: "left", value: (g) => g.state, render: (g) => <GameState game={g} /> },
+            fiesta
+              ? { key: "rounds", label: t("admin.fiesta.c.games"), value: (g) => g.rounds || null }
+              : { key: "level", label: t("admin.page.c.level"), value: (g) => g.level || null },
+            { key: "score", label: t("admin.page.c.score"), value: (g) => g.my_score ?? g.score, render: (g) => f.n(g.my_score ?? g.score) },
             { key: "ms", label: t("admin.page.c.time"), value: (g) => g.duration_ms ?? null, render: (g) => f.ms(g.duration_ms) },
           ]}
         />
       )}
-      {more && (
+      {more && !all && (
         <button type="button" className="adm-btn adm-more" onClick={() => void load(games?.[games.length - 1]?.started_at ?? null)}>
           {t("admin.page.loadMore")}
         </button>
@@ -147,8 +194,140 @@ export function GamesTable({ refTo, open, title }: { refTo?: PlayerRef; open: Op
   );
 }
 
+/** Who played it, leading to their page (a room has nobody in particular) */
+function PlayerLink({ game: g }: { game: Pick<AdminGame, "name" | "user_id" | "device_id"> }) {
+  const label = `${g.name ?? "–"}${g.user_id ? " ✓" : ""}`;
+  if (!g.user_id && !g.device_id) return <>{label}</>;
+  return <a href={playerHref(g.user_id ? { user: g.user_id } : { device: g.device_id! })}>{label}</a>;
+}
+
+function GameState({ game: g }: { game: Pick<AdminGame, "state"> & { removed?: boolean } }) {
+  const { t } = useTranslation();
+  return (
+    <span className={`adm-state is-${g.state}`}>
+      {t(`admin.state.${g.state}`)}
+      {g.removed ? ` · ${t("admin.page.removedTag")}` : ""}
+    </span>
+  );
+}
+
+/** The games' filters in the address: always at hand, and the ones a number
+ *  brings (a day, an hour, a mini-game…), as something to take off */
+const PICKED = ["day", "days", "last", "weekday", "hour", "platform", "who", "build", "level", "seats", "game", "list", "choose", "count", "mod", "leftAfter", "leftIn", "roomEnd", "roomAt"] as const;
+
+/** What games.data has to have: how a room ended, and in a FIESTA a
+ *  mini-game, a list, a twist… */
+const dataWith = (q: Query) => {
+  const room = q.roomEnd || q.roomAt ? { ...(q.roomEnd ? { end: q.roomEnd } : {}), ...(q.roomAt ? { at: q.roomAt } : {}) } : null;
+  const fiesta = fiestaWith(q);
+  return room || fiesta ? { ...(room ? { room } : {}), ...(fiesta ? { fiesta } : {}) } : undefined;
+};
+const fiestaWith = (q: Query) => {
+  const f: Record<string, unknown> = {};
+  const games = [...(q.game ? [{ g: q.game }] : []), ...(q.mod ? [{ mod: q.mod }] : [])];
+  if (games.length) f.games = games;
+  if (q.list) f.list = q.list;
+  if (q.choose) f.choose = q.choose;
+  if (q.count) f.count = Number(q.count);
+  if (q.leftAfter || q.leftIn) {
+    f.at = { ...(q.leftAfter ? { n: Number(q.leftAfter) } : {}), ...(q.leftIn ? { g: q.leftIn } : {}) };
+  }
+  return Object.keys(f).length ? f : null;
+};
+
+const filterOf = (q: Query): GamesFilter & { mode?: string } => ({
+  mode: q.mode,
+  state: q.state,
+  difficulty: q.difficulty,
+  language: q.language,
+  players: q.players,
+  who: q.who,
+  platform: q.platform,
+  build: q.build,
+  level: q.level,
+  days: q.days,
+  last: q.last,
+  day: q.day,
+  hour: q.hour,
+  weekday: q.weekday,
+  name: q.name,
+  seats: q.seats,
+  has: dataWith(q),
+});
+
+/** PARTIDAS: every game, filtered */
+export function GamesPage() {
+  const { t } = useTranslation();
+  const f = useFmt();
+  const { q } = useRoute();
+  const label = (k: (typeof PICKED)[number], v: string): string => {
+    switch (k) {
+      case "day":
+        return f.day(v);
+      case "days":
+      case "last":
+        return t("admin.nav.lastDays", { n: v });
+      case "weekday":
+        return t("admin.page.weekdays").split(",")[Number(v) - 1] ?? v;
+      case "hour":
+        return `${v}h`;
+      case "platform":
+        return t(`admin.platform.${v}`, { defaultValue: v });
+      case "who":
+        return t(`admin.page.kind.${v}`, { defaultValue: v });
+      case "seats":
+        return t("admin.page.playersN", { n: v });
+      case "game":
+        return t(`fiesta.games.${v}.name`, { defaultValue: v });
+      case "list":
+      case "choose":
+        return t(`fiesta.room.${k}s.${v}`, { defaultValue: v });
+      case "count":
+        return t("admin.fiesta.gamesN", { count: Number(v) });
+      case "mod":
+        return t(`fiesta.mod.${v}.name`, { defaultValue: v });
+      case "leftAfter":
+        return t("admin.fiesta.leftWhen", { count: Number(v) });
+      case "leftIn":
+        return `${t("admin.page.c.leftAt")} ${t(`fiesta.games.${v}.name`, { defaultValue: v })}`;
+      case "roomEnd":
+        return t(`admin.rooms.end.${v}`, { defaultValue: v });
+      case "roomAt":
+        return `${t("admin.page.c.leftAt")} ${t(`admin.exits.screen.${v}`, { defaultValue: v })}`;
+      default:
+        return `${t(`admin.page.c.${k}`)} ${v}`;
+    }
+  };
+  const pick = (key: string, options: { key: string; label: string }[]) => (
+    <Select key={key} label={t(`admin.page.c.${key}`)} value={q[key] ?? ""} options={options} onChange={(v) => setQuery({ [key]: v })} />
+  );
+  const picked = PICKED.filter((k) => q[k]);
+  return (
+    <>
+      <div className="adm-toolbar">
+        <Search param="name" placeholder={t("admin.page.searchGame")} />
+        {pick("mode", MODES.map((m) => ({ key: m, label: t(`admin.modes.${m}`) })))}
+        {pick("state", STATES.slice(1).map((s) => ({ key: s, label: t(`admin.state.${s}`) })))}
+        {pick("difficulty", DIFFICULTIES.map((d) => ({ key: d, label: f.difficulty(d) })))}
+        {pick("language", ["es", "en"].map((l) => ({ key: l, label: l.toUpperCase() })))}
+        {pick("players", ["single", "multi"].map((p) => ({ key: p, label: t(`admin.page.players.${p}`) })))}
+      </div>
+      {picked.length > 0 && (
+        <div className="adm-toolbar">
+          {picked.map((k) => (
+            <button key={k} type="button" className="adm-chip" onClick={() => setQuery({ [k]: null })} aria-label={t("admin.nav.takeOff", { name: label(k, q[k]) })}>
+              {label(k, q[k])} <span aria-hidden="true">✕</span>
+            </button>
+          ))}
+        </div>
+      )}
+      <GamesTable title={t("admin.page.games")} filter={filterOf(q)} />
+    </>
+  );
+}
+
 /** One player: facts, numbers by mode, actions, their games */
-export function PlayerDetail({ refTo, open }: { refTo: PlayerRef; open: Open }) {
+export function PlayerDetail({ refTo }: { refTo: PlayerRef }) {
   const { t } = useTranslation();
   const f = useFmt();
   const myId = useAuthStore((s) => s.user?.id);
@@ -156,6 +335,8 @@ export function PlayerDetail({ refTo, open }: { refTo: PlayerRef; open: Open }) 
   const [name, setName] = useState("");
   const [msg, setMsg] = useState<{ text: string; ok: boolean } | null>(null);
   const isAccount = "user" in refTo;
+  const [mode, setMode] = useParam<string>("mode", "all");
+  const [state, setState] = useParam<(typeof STATES)[number]>("state", "all");
 
   const fail = (e: unknown) => {
     const code = e instanceof Error ? e.message : "";
@@ -171,12 +352,14 @@ export function PlayerDetail({ refTo, open }: { refTo: PlayerRef; open: Open }) 
 
   return (
     <>
-      <h1 className="adm-h1">
+      <h2 className="adm-h1">
+        <Avatar name={p.name} />
         {p.name || "—"} {isAccount ? "✓" : ""}
         {p.admin && <span className="adm-tag">admin</span>}
         <small>{isAccount ? refTo.user : refTo.device}</small>
-      </h1>
+      </h2>
       <Kpis
+        color={SECTION_COLORS.player}
         items={[
           { label: t("admin.page.c.games"), value: f.n(totals.games) },
           { label: t("admin.page.c.finished"), value: f.pct(totals.finished, totals.games) },
@@ -186,12 +369,13 @@ export function PlayerDetail({ refTo, open }: { refTo: PlayerRef; open: Open }) 
       />
 
       <div className="adm-grid2">
-        <Panel title={t("admin.page.byMode")}>
+        <Panel title={t("admin.page.byMode")} hint={t("admin.page.playerModesHint")}>
           <Table
             rows={p.modes}
             rowKey={(m) => m.mode}
+            to={(m) => `${playerHref(refTo)}?mode=${m.mode}`}
             columns={[
-              { key: "mode", label: t("admin.page.c.mode"), align: "left", value: (m) => t(`modes.${m.mode}`) },
+              { key: "mode", label: t("admin.page.c.mode"), align: "left", value: (m) => m.mode, render: (m) => <ModeName mode={m.mode} /> },
               { key: "games", label: t("admin.page.c.games"), value: (m) => m.games },
               { key: "finished", label: t("admin.page.c.finished"), value: (m) => m.finished },
               { key: "best", label: t("admin.page.c.best"), value: (m) => m.best ?? 0 },
@@ -272,36 +456,60 @@ export function PlayerDetail({ refTo, open }: { refTo: PlayerRef; open: Open }) 
         </Panel>
       </div>
 
-      <GamesTable refTo={refTo} open={open} title={t("admin.page.games")} />
+      <GamesTable
+        refTo={refTo}
+        title={t("admin.page.games")}
+        filter={{ mode: mode === "all" ? undefined : mode, state: state === "all" ? undefined : state }}
+        actions={
+          <>
+            <Choice value={mode} options={["all", ...MODES].map((m) => ({ key: m, label: m === "all" ? t("admin.page.all") : t(`admin.modes.${m}`) }))} onChange={setMode} />
+            <Choice value={state} options={STATES.map((s) => ({ key: s, label: s === "all" ? t("admin.page.all") : t(`admin.state.${s}`) }))} onChange={setState} />
+          </>
+        }
+      />
     </>
   );
 }
 
 /** One game whole: every field, its players, its rounds with words */
-export function GameDetail({ id, from, open }: { id: number; from?: PlayerRef; open: Open }) {
+/** (`from`: the account it was opened from) */
+export function GameDetail({ id, from }: { id: number; from?: string }) {
   const { t } = useTranslation();
   const f = useFmt();
   const { data: g, loading, error, reload } = useLoad(() => getAdminGame(id), [id]);
   const [msg, setMsg] = useState<string | null>(null);
   if (!g) return <Status loading={loading} error={error ?? (loading ? undefined : t("admin.page.notFound"))} />;
 
-  const fromUser = from && "user" in from ? from.user : null;
-  const mySeat = fromUser ? g.seats?.find((s) => s.user_id === fromUser)?.seat : undefined;
-  const owner: PlayerRef | null = g.user_id ? { user: g.user_id } : g.device_id ? { device: g.device_id } : null;
+  const mySeat = from ? g.seats?.find((s) => s.user_id === from)?.seat : undefined;
   const rounds = (g.data?.rounds ?? []) as (HistoryRound | HistoryRoomRound)[];
 
-  const facts: [string, React.ReactNode][] = [
-    [t("admin.page.c.mode"), `${t(`modes.${g.mode}`)}${g.difficulty ? ` · ${t(`difficulties.${g.difficulty}`, { defaultValue: g.difficulty })}` : ""} · ${g.language.toUpperCase()}`],
-    [t("admin.page.c.state"), t(`history.state.${g.state}`)],
-    [t("admin.page.c.name"), owner ? <button type="button" className="adm-link" onClick={() => open({ kind: "player", ref: owner })}>{g.name}{g.user_id ? " ✓" : ""}</button> : (g.name ?? "–")],
+  const exit = (g.data as { info?: GameInfo } | undefined)?.info?.exit;
+  const room = (g.data as { room?: RoomFacts } | undefined)?.room;
+  const facts: [string, ReactNode][] = [
+    [t("admin.page.c.mode"), <><a href={modeHref(g.mode)}><ModeName mode={g.mode} /></a>{g.difficulty ? ` · ${f.difficulty(g.difficulty)}` : ""} · {g.language.toUpperCase()}</>],
+    [t("admin.page.c.state"), <GameState game={g} />],
+    ...(exit ? [[t("admin.page.c.leftAt"), `${t(`admin.exits.screen.${exit.screen}`, { defaultValue: exit.screen })}${exit.away ? ` · ${t("admin.exits.away")}` : ""}`] as [string, string]] : []),
+    [t("admin.page.c.name"), <PlayerLink game={g} />],
     [t("admin.page.c.score"), f.n(g.score)],
-    [t("admin.page.c.level"), f.n(g.level)],
-    [t("admin.page.c.rounds"), `${g.rounds} (${t("admin.page.perfects", { n: g.perfects })})`],
-    [t("admin.page.c.won"), g.won ? "✓" : "–"],
+    ...(g.mode === "fiesta"
+      ? ([[t("admin.fiesta.c.games"), f.n(g.rounds)]] as [string, string][])
+      : ([
+          [t("admin.page.c.level"), f.n(g.level)],
+          [t("admin.page.c.rounds"), `${g.rounds} (${t("admin.page.perfects", { n: g.perfects })})`],
+        ] as [string, string][])),
+    ...(g.mode === "babel" ? [[t("admin.page.c.won"), g.won ? "✓" : "–"] as [string, string]] : []),
     [t("admin.page.c.time"), f.ms(g.duration_ms)],
     [t("admin.page.c.started"), f.dateTime(g.started_at)],
     [t("admin.page.c.updated"), f.dateTime(g.updated_at)],
     ...(g.room ? [[t("admin.page.c.room"), `${g.room} · ${t("admin.page.playersN", { n: g.players })}`] as [string, string]] : []),
+    ...(room
+      ? ([
+          [t("admin.rooms.c.end"), `${t(`admin.rooms.end.${room.end}`)}${room.at ? ` · ${t(`admin.exits.screen.${room.at}`)}` : ""}`],
+          [t("admin.rooms.c.wait"), f.ms(room.wait)],
+          ...(room.late ? [[t("admin.rooms.c.late"), f.n(room.late)]] : []),
+          ...(room.left ? [[t("admin.rooms.c.left"), f.n(room.left)]] : []),
+        ] as [string, string][])
+      : []),
     ...(g.challenge ? [[t("admin.page.c.challenge"), `#${g.challenge}`] as [string, string]] : []),
     [t("admin.page.c.platform"), g.platform ? t(`admin.platform.${g.platform}`, { defaultValue: g.platform }) : "–"],
     [t("admin.page.c.build"), g.build?.slice(0, 7) ?? "–"],
@@ -312,10 +520,12 @@ export function GameDetail({ id, from, open }: { id: number; from?: PlayerRef; o
 
   return (
     <>
-      <h1 className="adm-h1">
-        {t(`modes.${g.mode}`)} #{g.id}
+      <h2 className="adm-h1">
+        <span>
+          <ModeName mode={g.mode} /> #{g.id}
+        </span>
         <small>{f.dateTime(g.started_at)}</small>
-      </h1>
+      </h2>
       <div className="adm-grid2">
         <Panel title={t("admin.page.fields")}>
           <dl className="adm-facts">
@@ -356,10 +566,10 @@ export function GameDetail({ id, from, open }: { id: number; from?: PlayerRef; o
               rows={g.seats}
               rowKey={(s) => s.seat}
               initialSort={{ key: "place" }}
-              onRow={(s) => s.user_id && open({ kind: "player", ref: { user: s.user_id } })}
+              to={(s) => (s.user_id ? playerHref({ user: s.user_id }) : null)}
               columns={[
                 { key: "place", label: t("admin.page.c.place"), value: (s) => s.place ?? null },
-                { key: "name", label: t("admin.page.c.name"), align: "left", value: (s) => s.name ?? "", render: (s) => <>{s.name}{s.user_id ? " ✓" : ""}{s.host ? ` (${t("admin.page.host")})` : ""}</> },
+                { key: "name", label: t("admin.page.c.name"), align: "left", value: (s) => s.name ?? "", render: (s) => <><Avatar name={s.name} />{s.name}{s.user_id ? " ✓" : ""}{s.host ? ` (${t("admin.page.host")})` : ""}</> },
                 { key: "score", label: t("admin.page.c.score"), value: (s) => s.score },
                 { key: "seat", label: t("admin.page.c.seat"), value: (s) => s.seat },
               ]}
@@ -367,6 +577,7 @@ export function GameDetail({ id, from, open }: { id: number; from?: PlayerRef; o
           </Panel>
         )}
       </div>
+      {g.mode === "fiesta" && <FiestaGames game={g} />}
       {rounds.length > 0 && (
         <Panel title={`${t("admin.page.c.rounds")} (${rounds.length})`}>
           <Table
@@ -404,10 +615,58 @@ export function GameDetail({ id, from, open }: { id: number; from?: PlayerRef; o
         </Panel>
       )}
       {g.details && (
-        <Panel title={t("admin.page.details")}>
-          <pre className="adm-pre">{JSON.stringify(g.details, null, 2)}</pre>
-        </Panel>
+        <MoreData>
+          <Panel title={t("admin.page.details")}>
+            <pre className="adm-pre">{JSON.stringify(g.details, null, 2)}</pre>
+          </Panel>
+        </MoreData>
       )}
     </>
+  );
+}
+
+/** A FIESTA: how it was set up, and each game with who won it */
+function FiestaGames({ game: g }: { game: AdminGameDetail }) {
+  const { t } = useTranslation();
+  const f = useFmt();
+  const party = g.data?.fiesta as FiestaRecord | undefined;
+  if (!party) return <p className="adm-note">{t("admin.fiesta.noData")}</p>;
+  const name = (id: string) => t(`fiesta.games.${id}.name`, { defaultValue: id });
+  const added = (o?: Record<string, number>) => Object.values(o ?? {}).reduce((n, v) => n + (Number(v) || 0), 0);
+  const played = (Array.isArray(party.games) ? party.games : []).filter((x) => !!x?.g);
+  const rows = fiestaGameRows(party as SavedFiesta, g.seats ?? []).map((r, i) => ({ ...r, i: i + 1, was: played[i] }));
+  const setup = [
+    party.list && t(`fiesta.room.lists.${party.list}`, { defaultValue: party.list }),
+    party.choose && t(`fiesta.room.chooses.${party.choose}`, { defaultValue: party.choose }),
+    party.count != null && t("admin.fiesta.playedOf", { n: played.length, of: party.count }),
+    party.emojis ? t("admin.fiesta.emojisN", { n: party.emojis }) : null,
+  ].filter(Boolean);
+  return (
+    <Panel title={t("admin.fiesta.tabs.minigames")} hint={setup.join(" · ")}>
+      {party.at && (
+        <p className="adm-note">
+          {t("admin.fiesta.leftWhen", { count: party.at.n })}
+          {party.at.g ? ` · ${name(party.at.g)}` : ""}
+        </p>
+      )}
+      {!!party.off?.length && <p className="adm-note">{t("admin.fiesta.offList", { list: party.off.map(name).join(" · ") })}</p>}
+      <Table
+        rows={rows}
+        rowKey={(r) => r.i}
+        empty={t("admin.fiesta.none")}
+        columns={[
+          { key: "i", label: "#", value: (r) => r.i },
+          { key: "game", label: t("admin.fiesta.c.game"), align: "left", value: (r) => name(r.game) },
+          { key: "team", label: t("admin.fiesta.c.form"), align: "left", value: (r) => t(`fiesta.team.${r.team ? "juntos" : "todos"}`) },
+          { key: "winner", label: t("admin.fiesta.c.winner"), align: "left", value: (r) => r.winners.map((w) => w.name).join(", "), render: (r) => r.winners.map((w) => w.name).join(", ") || "–" },
+          { key: "points", label: t("admin.page.c.score"), value: (r) => r.points, render: (r) => f.n(r.points) },
+          { key: "ok", label: t("admin.fiesta.c.roundsOk"), value: (r) => r.was.ok ?? null, render: (r) => (r.was.r ? `${r.was.ok ?? 0}/${r.was.r}` : "–") },
+          { key: "hits", label: t("admin.fiesta.c.right"), value: (r) => (r.was.r ? added(r.was.hits) : null) },
+          { key: "misses", label: t("admin.fiesta.c.wrong"), value: (r) => (r.was.r ? added(r.was.miss) : null) },
+          { key: "ms", label: t("admin.page.c.time"), value: (r) => r.was.ms?.[1] ?? null, render: (r) => f.ms(r.was.ms?.[1]) },
+          { key: "mod", label: t("admin.fiesta.c.mod"), align: "left", value: (r) => r.was.mod ?? "", render: (r) => (r.was.mod ? t(`fiesta.mod.${r.was.mod}.name`, { defaultValue: r.was.mod }) : "–") },
+        ]}
+      />
+    </Panel>
   );
 }

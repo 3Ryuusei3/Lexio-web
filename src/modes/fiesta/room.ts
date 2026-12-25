@@ -6,7 +6,8 @@
  *   seconds and when a phone asks for it ("fiesta_request").
  * - The phones only send what their player does ("fiesta_action"); the host
  *   checks it and applies it (./controller).
- * - Nothing is stored in the database: if the host leaves, the party ends.
+ * - The database only keeps how it went (./record), never to go on with it:
+ *   if the host leaves, the party ends.
  */
 import useFiestaStore, { INITIAL_FIESTA, type FiestaRunState } from "../../store/useFiestaStore";
 import useGameStore from "../../store/useGameStore";
@@ -26,7 +27,9 @@ const SAVE_MS = 2000;
 export type { ActionMessage } from "./outbox";
 
 /** As sent: the deadline as time left (clocks differ between devices) */
-type PartyMessage = Omit<FiestaRunState, "deadline"> & {
+type PartyMessage = Omit<FiestaRunState, "deadline" | "track"> & {
+  /** Only in what is kept for a reload */
+  track?: FiestaRunState["track"];
   msLeft: number;
   /** The host's clock when it was sent (missing: an older app) */
   now?: number;
@@ -90,7 +93,10 @@ export function startHostSync(code: string): () => void {
   const send = () => {
     timer = null;
     const party = snapshot();
-    roomRealtime.sendEvent("fiesta", party);
+    // (the times are the main screen's own)
+    const { track: _track, ...sent } = party;
+    void _track;
+    roomRealtime.sendEvent("fiesta", sent);
     // Kept for a reload of the main screen: every few seconds, and at once
     // when the phase changes
     const now = Date.now();

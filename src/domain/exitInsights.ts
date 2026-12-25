@@ -2,7 +2,8 @@
  * Admin, DÓNDE SE DEJA: how solo games end and what happens between rounds
  * (admin_game_info's `games`, their games.data.info).
  *
- *   modes    by mode: games, left %, saved to go on later, hidden page
+ *   modes    by mode: games, left %, saved to go on later, page closed
+ *            (still open, but nobody came back), hidden page
  *   exits    where games are left: the screen, and the level / floor
  *   screens  time on each screen between rounds (a visit, on average)
  */
@@ -17,6 +18,8 @@ export interface GameInfoRow {
   rounds: number | null;
   ms: number | null;
   info: GameInfo | null;
+  /** Nothing has moved in it for hours */
+  still?: boolean;
 }
 
 export interface ModeExit {
@@ -26,6 +29,8 @@ export interface ModeExit {
   left: number;
   /** Saved with GUARDAR Y SALIR (and not ended since) */
   saved: number;
+  /** The page was closed and the game waits, or was closed by the server */
+  closed: number;
   /** Left during a round, and how far into it (median s) */
   leftInRound: number;
   leftRoundSec: number | null;
@@ -52,16 +57,17 @@ export function computeExits(rows: GameInfoRow[]): ExitsInsights {
   for (const g of rows) {
     const info = g.info ?? {};
     const m = modes.get(g.mode) ?? {
-      mode: g.mode, games: 0, finished: 0, left: 0, saved: 0, leftInRound: 0, leftRoundSec: null,
+      mode: g.mode, games: 0, finished: 0, left: 0, saved: 0, closed: 0, leftInRound: 0, leftRoundSec: null,
       hiddenGames: 0, hiddenShare: null, roundSecs: [], shares: [],
     };
     m.games += 1;
     const exit = info.exit;
+    const leaves = (screen: string) => exits.set(`${g.mode}|${screen}`, (exits.get(`${g.mode}|${screen}`) ?? 0) + 1);
+    if (exit?.away && (g.state === "abandoned" || (g.state === "playing" && g.still))) m.closed += 1;
     if (g.state === "finished") m.finished += 1;
     else if (g.state === "abandoned") {
       m.left += 1;
-      const screen = exit?.screen ?? "?";
-      exits.set(`${g.mode}|${screen}`, (exits.get(`${g.mode}|${screen}`) ?? 0) + 1);
+      leaves(exit?.screen ?? "?");
       const level = exit?.level ?? g.level ?? 0;
       levels.set(`${g.mode}|${level}`, (levels.get(`${g.mode}|${level}`) ?? 0) + 1);
       if (typeof exit?.roundMs === "number") {
@@ -69,6 +75,7 @@ export function computeExits(rows: GameInfoRow[]): ExitsInsights {
         m.roundSecs.push(exit.roundMs / 1000);
       }
     } else if (exit?.screen === "saved") m.saved += 1;
+    else if (exit?.away && g.still) leaves(exit.screen);
     if (info.hiddenMs) {
       m.hiddenGames += 1;
       if (g.ms) m.shares.push(Math.min(1, info.hiddenMs / g.ms));

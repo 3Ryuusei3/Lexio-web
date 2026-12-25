@@ -3,40 +3,27 @@
  * picked and how runs with them end, families, elite paths, the shop and
  * Tragaperras, events, bosses, strategy picks and where runs end.
  */
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
 import { computeBabelInsights } from "../domain/babelInsights";
-import { getGameInfo } from "../services/admin";
-import { useFmt, useLoad } from "./hooks";
-import { Choice, Kpis, Panel, Status, Table } from "./ui";
+import { byDifficulty, useFmt, useGameInfo } from "./hooks";
+import { useFilters, useParam } from "./nav";
+import { Choice, Kpis, Panel, Rate, Status, Table } from "./ui";
 
 type Tab = "cards" | "families" | "paths" | "shop" | "events" | "bosses" | "ends";
 const TABS: Tab[] = ["cards", "families", "paths", "shop", "events", "bosses", "ends"];
 
-const Rate = ({ a, b }: { a: number; b: number }) => {
-  const v = b ? a / b : 0;
-  return b ? (
-    <span className="adm-rate">
-      <i style={{ width: `${v * 100}%` }} />
-      {Math.round(v * 100)}%
-    </span>
-  ) : (
-    <>–</>
-  );
-};
-
 export default function Babel() {
   const { t } = useTranslation();
   const f = useFmt();
-  const [language, setLanguage] = useState<"es" | "en">("es");
-  const [days, setDays] = useState(90);
-  const [diff, setDiff] = useState("all");
-  const [players, setPlayers] = useState<"all" | "single" | "multi">("all");
-  const [tab, setTab] = useState<Tab>("cards");
-  const { data, loading, error } = useLoad(() => getGameInfo(language, days), [language, days]);
+  const { days, lang } = useFilters();
+  const [diff, setDiff] = useParam<string>("difficulty", "all");
+  const [players, setPlayers] = useParam<"all" | "single" | "multi">("players", "all");
+  const [tab, setTab] = useParam<Tab>("view", "cards");
+  const { data, loading, error } = useGameInfo(lang, days);
 
-  const diffs = useMemo(() => [...new Set((data?.babel ?? []).map((r) => r.diff))].sort(), [data]);
+  const diffs = useMemo(() => [...new Set((data?.babel ?? []).map((r) => r.diff))].sort(byDifficulty), [data]);
   const res = useMemo(
     () =>
       computeBabelInsights(
@@ -55,9 +42,7 @@ export default function Babel() {
     <>
       <p className="adm-note">{t("admin.babel.note")}</p>
       <div className="adm-toolbar">
-        <Choice value={language} options={[{ key: "es", label: "ES" }, { key: "en", label: "EN" }]} onChange={setLanguage} />
-        <Choice value={days} options={[7, 30, 90, 365].map((d) => ({ key: d, label: t("admin.page.days", { n: d }) }))} onChange={setDays} />
-        <Choice value={diff} options={[{ key: "all", label: t("admin.page.all") }, ...diffs.map((d) => ({ key: d, label: t(`difficulties.short.${d}`, { defaultValue: d }) }))]} onChange={setDiff} />
+        <Choice value={diff} options={[{ key: "all", label: t("admin.page.all") }, ...diffs.map((d) => ({ key: d, label: f.difficulty(d) }))]} onChange={setDiff} />
         <Choice
           value={players}
           options={[

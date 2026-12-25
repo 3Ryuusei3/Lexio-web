@@ -71,7 +71,7 @@ const isMissing = (error: { code?: string } | null) => {
 };
 
 /** Where it's played: mobile / desktop, -pwa when installed */
-const platform = () => {
+export const platform = () => {
   if (typeof window === "undefined") return null;
   const kind = isMobileLayout() ? "mobile" : "desktop";
   return isInstalledPwa() ? `${kind}-pwa` : kind;
@@ -151,6 +151,8 @@ export interface GameInfo {
     /** Left during a round: how long into it, and the round as it was */
     roundMs?: number;
     round?: HistoryRound;
+    /** The page was hidden or closed there, and nothing came after */
+    away?: boolean;
   };
   babel?: Record<string, unknown>;
 }
@@ -189,8 +191,13 @@ export function updateGameRowOnExit(
   rounds: HistoryRound[],
   current: HistoryRound | null,
   totals: GameTotals | null,
+  info?: GameInfo | null,
 ) {
   if (missing) return;
+  const args = updateArgs(id, rounds, current, totals);
+  const whole = JSON.stringify(info && !noInfo ? { ...args, p_info: info } : args);
+  // (what a closing page can send has a limit, 64 KB: the round goes first)
+  const body = whole.length > 60_000 ? JSON.stringify(args) : whole;
   const url = import.meta.env.VITE_SUPABASE_URL as string;
   const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string;
   try {
@@ -202,7 +209,7 @@ export function updateGameRowOnExit(
         apikey: key,
         Authorization: `Bearer ${accessToken ?? key}`,
       },
-      body: JSON.stringify(updateArgs(id, rounds, current, totals)),
+      body,
     }).catch(() => undefined);
   } catch {
     /* (nothing to do: the page is going) */
@@ -239,6 +246,12 @@ export async function dropSavedGameRow(mode: string, runId: string): Promise<voi
 
 // ── FIESTA ───────────────────────────────────────────────────────────────
 
+const withApp = (data: object) => ({
+  ...data,
+  build: typeof __BUILD_ID__ !== "undefined" ? __BUILD_ID__ : null,
+  platform: platform(),
+});
+
 export async function saveFiestaResult(
   code: string,
   scores: { id: number; score: number }[],
@@ -248,9 +261,19 @@ export async function saveFiestaResult(
   const { error } = await supabase.rpc("save_fiesta_result", {
     p_code: code,
     p_scores: scores,
-    p_data: data,
+    p_data: withApp(data),
   });
   if (error && !isMissing(error)) throw new Error(error.message);
+}
+
+/** The party so far (the server uses it if the podium never gets there) */
+export async function saveFiestaProgress(
+  code: string,
+  scores: { id: number; score: number }[],
+  data: object,
+): Promise<void> {
+  // (without its migration: nothing to do, the podium is saved all the same)
+  await supabase.rpc("save_fiesta_progress", { p_code: code, p_scores: scores, p_data: withApp(data) });
 }
 
 /** SPRINT in a room, its end: VERSUS's podium, or what each one gave in

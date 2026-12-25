@@ -4088,7 +4088,9 @@
         "log": "Registro",
         "rounds": "Rondas",
         "babel": "Babel",
-        "exits": "Dónde se deja"
+        "exits": "Dónde se deja",
+        "rooms": "Salas",
+        "visits": "Visitas"
       },
       "k": {
         "games": "Partidas",
@@ -4216,21 +4218,31 @@
         "target": "Sobre",
         "share": "Del total",
         "inRooms": "En sala",
-        "finishedPct": "Terminadas"
+        "finishedPct": "Terminadas",
+        "leftAt": "Se dejó en"
       },
       "daysPlayed_one": "1 día",
       "daysPlayed_other": "{{k}} días",
       "moreData": "Más datos",
       "lessData": "Menos datos",
-      "gamesPerDayHint": "Cada barra es un día; los colores, los modos. Pasa el ratón para ver los números.",
+      "gamesPerDayHint": "Cada barra es un día: tócala para ver sus partidas. Los modos de abajo llevan a su página.",
       "peoplePerDayHint": "Personas distintas que jugaron cada día.",
-      "byModeHint": "Qué se juega más y cuánto dura cada partida.",
+      "byModeHint": "Qué se juega más y cuánto dura cada partida. Toca un modo para verlo a fondo.",
       "breakdownHint": "Cada combinación de modo, dificultad, idioma y solo o sala.",
       "byHourHint": "A qué hora se empiezan las partidas (hora de España).",
       "byWeekdayHint": "Partidas de cada día de la semana.",
       "byPlatformHint": "Móvil u ordenador, en navegador o instalada como app.",
       "returningHint": "Cuántas personas jugaron 1 día, de 2 a 3, etc. Las que repiten son las que se quedan.",
-      "cohortsHint": "Cuentas creadas cada semana: cuántas jugaron y cuántas volvieron una semana después."
+      "cohortsHint": "Cuentas creadas cada semana: cuántas jugaron y cuántas volvieron una semana después.",
+      "vsBefore": "Comparado con el mismo tiempo justo antes",
+      "latest": "Últimas partidas",
+      "seeAll": "Ver todas",
+      "noGames": "Ninguna partida con estos filtros",
+      "searchGame": "Buscar jugador, grupo o sala",
+      "finishedN": "{{pct}} term.",
+      "playerModesHint": "Toca un modo para ver abajo solo sus partidas.",
+      "gamesPerDayModeHint": "Cada barra es un día: tócala para ver sus partidas.",
+      "perDayGames": "Partidas al día"
     },
     "rounds": {
       "note": "Partidas en solitario con datos de cada ronda (orden y segundos de cada palabra, fallos, pistas, retos y MODO LEXIO). Solo las jugadas con la versión nueva; como mucho las 5.000 rondas más recientes.",
@@ -4277,14 +4289,7 @@
         "wpmOut": "Pal./min fuera"
       },
       "noTags": "Sin retos",
-      "boss": "Jefe",
-      "modes": {
-        "infinite": "Clásico",
-        "daily": "Reto diario",
-        "arcade": "Infinito",
-        "babel": "Babel",
-        "sprint": "Sprint"
-      }
+      "boss": "Jefe"
     },
     "babel": {
       "note": "Partidas de BABEL: las terminadas (en solitario y en grupo) y, desde esta versión, las abandonadas en solitario. Las elecciones de tienda, cofre, tragaperras, mejoras y estrategia solo están en las partidas nuevas.",
@@ -4379,8 +4384,8 @@
       "levels": "Nivel o piso en el que se dejan",
       "screens": "Pantallas entre rondas",
       "hint": {
-        "modes": "Abandonadas: se salió al inicio o a otro modo sin acabar. «En una ronda»: a mitad de ronda, y cuántos segundos llevaba. Guardadas: con GUARDAR Y SALIR. Segundo plano: partidas con la app oculta un rato y qué parte de la partida.",
-        "where": "Solo las abandonadas.",
+        "modes": "Abandonadas: se salió al inicio o a otro modo sin acabar. «En una ronda»: a mitad de ronda, y cuántos segundos llevaba. Cerró la página: cerró o dejó la app y no ha vuelto en 3 horas. Guardadas: con GUARDAR Y SALIR. Segundo plano: partidas con la app oculta un rato y qué parte de la partida.",
+        "where": "Las abandonadas y las que se quedaron a medias al cerrar la página.",
         "levels": "Solo las abandonadas: el nivel (o el piso en BABEL) en el que se fue.",
         "screens": "Visitas a cada pantalla y segundos de media por visita."
       },
@@ -4392,7 +4397,8 @@
         "hidden": "Segundo plano",
         "hiddenShare": "% del tiempo",
         "visits": "Visitas",
-        "avgSec": "Media"
+        "avgSec": "Media",
+        "closed": "Cerró la página"
       },
       "screen": {
         "game": "En una ronda",
@@ -4411,6 +4417,211 @@
         "saved": "Guardada",
         "room": "Sala",
         "?": "Desconocida"
+      },
+      "away": "cerró la página"
+    },
+    "modes": {
+      "arcade": "Infinito",
+      "infinite": "Clásico",
+      "babel": "Babel",
+      "daily": "Reto diario",
+      "fiesta": "Fiesta",
+      "sprint": "Sprint",
+      "relampago": "Relámpago"
+    },
+    "state": {
+      "playing": "En curso",
+      "finished": "Terminada",
+      "abandoned": "Sin terminar"
+    },
+    "difficulty": {
+      "kids": "Fácil",
+      "easy": "Estándar",
+      "medium": "Difícil",
+      "hard": "Experto",
+      "daily": "Reto diario"
+    },
+    "nav": {
+      "menu": "Menú",
+      "player": "Jugador",
+      "game": "Partida",
+      "bothLanguages": "ES + EN",
+      "year": "1 año",
+      "lastDays": "Últimos {{n}} días",
+      "takeOff": "Quitar el filtro {{name}}",
+      "group": {
+        "general": "General",
+        "modes": "Modos",
+        "who": "Quién y qué",
+        "words": "Palabras",
+        "more": "Más"
+      },
+      "tab": {
+        "overview": "Resumen",
+        "babel": "Cartas y pisos",
+        "minigames": "Minijuegos",
+        "parties": "Cómo se juega",
+        "rounds": "Rondas",
+        "exits": "Dónde se deja",
+        "games": "Todas sus partidas",
+        "rooms": "Salas"
+      }
+    },
+    "fiesta": {
+      "none": "Ningún minijuego en este periodo",
+      "noneLeft": "Ninguna, o de antes de guardarse este dato",
+      "noData": "Esta fiesta no tiene datos de sus juegos.",
+      "old": "{{n}} fiestas son de antes de guardarse cómo va cada juego: solo cuentan en parte.",
+      "never": "Sin jugar en este periodo: {{list}}",
+      "playedOf": "{{n}} de {{of}} juegos",
+      "emojisN": "{{n}} emojis",
+      "offList": "Cambiados por otro: {{list}}",
+      "tabs": {
+        "minigames": "Minijuegos"
+      },
+      "kpi": {
+        "parties": "Fiestas",
+        "left": "{{n}} sin terminar",
+        "podium": "Llegan al podio",
+        "podiumSub": "de las fiestas empezadas",
+        "time": "Duración",
+        "timeSub": "la mitad dura menos",
+        "players": "Jugadores por fiesta",
+        "games": "Juegos por fiesta",
+        "emojis": "Emojis enviados"
+      },
+      "lists": "Lista elegida",
+      "chooses": "Cómo salen los juegos",
+      "counts": "Número de juegos",
+      "players": "Jugadores",
+      "leftAfter": "Juegos acabados al dejarla",
+      "leftIn": "Juego en el que se deja",
+      "mods": "Giros",
+      "hint": {
+        "minigames": "Cada minijuego: cuánto se juega y se cambia por otro, cuánto dura y qué tal va. Toca uno para ver sus fiestas.",
+        "lists": "Juntos, todos contra todos, mezcla o personalizada.",
+        "chooses": "Con la ruleta o eligiéndolos uno a uno.",
+        "counts": "Los que elige el anfitrión al crearla.",
+        "players": "Cuántos jugaron en cada fiesta.",
+        "leftAfter": "Solo las fiestas que no llegaron al podio.",
+        "leftIn": "El juego que estaba en marcha cuando se dejó.",
+        "mods": "Qué parte de los juegos lleva cada giro."
+      },
+      "c": {
+        "game": "Juego",
+        "played": "Jugado",
+        "off": "Cambiado",
+        "time": "Dura",
+        "rules": "Reglas",
+        "practice": "Con práctica",
+        "hits": "Aciertos",
+        "first": "1.er acierto",
+        "points": "Puntos/jug.",
+        "zero": "Sin puntos",
+        "made": "Reto superado",
+        "form": "Forma",
+        "winner": "Gana",
+        "roundsOk": "Rondas acertadas",
+        "right": "Aciertos",
+        "wrong": "Fallos",
+        "mod": "Giro",
+        "games": "Juegos"
+      },
+      "gamesN_one": "{{count}} juego",
+      "gamesN_other": "{{count}} juegos",
+      "leftWhen_one": "Se dejó con {{count}} juego acabado",
+      "leftWhen_other": "Se dejó con {{count}} juegos acabados"
+    },
+    "rooms": {
+      "kpi": {
+        "made": "Salas creadas",
+        "madeSub": "{{n}} llegan a empezar",
+        "finished": "Llegan al final",
+        "finishedSub": "de las que empiezan",
+        "players": "Jugadores por sala",
+        "wait": "Espera para empezar",
+        "waitSub": "la mitad espera menos",
+        "time": "Duración",
+        "left": "Con alguien que se va",
+        "leftSub": "antes de que acabe"
+      },
+      "old": "{{n}} salas son de antes de guardarse cómo va la sala: no cuentan en la espera, quién llega o se va ni cómo acaban.",
+      "none": "Sin datos todavía",
+      "ends": "Cómo acaban",
+      "at": "Dónde estaba la partida al dejarla",
+      "unstarted": "Salas que no empiezan",
+      "waiting": "Con gente esperando",
+      "alone": "Sin nadie más",
+      "end": {
+        "finished": "Hasta el final",
+        "host": "La cierra el anfitrión",
+        "idle": "Se queda parada"
+      },
+      "hint": {
+        "modes": "Cada modo en sala: cuántas empiezan y acaban, cuánto se espera y cuánto duran. Toca uno para ver sus partidas.",
+        "players": "Cuántos jugaron en cada sala.",
+        "ends": "Parada: nadie la siguió en 6 horas.",
+        "at": "Solo las que no llegaron al final (Fiesta y Sprint, no).",
+        "unstarted": "Se crearon y se cerraron sin jugar. No se guarda de quién eran."
+      },
+      "c": {
+        "made": "Creadas",
+        "started": "Empiezan",
+        "wait": "Espera",
+        "time": "Duración",
+        "late": "Llegan tarde",
+        "left": "Se van antes",
+        "end": "La sala acabó"
+      }
+    },
+    "visits": {
+      "note": "Dispositivos que abren el juego cada día, y cuántos llegan a jugar. Son totales anónimos: no se guarda quién, ni su IP ni su dispositivo. Cuenta desde esta versión.",
+      "none": "Sin visitas todavía",
+      "playN": "{{pct}} juega",
+      "play": "Juegan",
+      "noPlay": "Abren y no juegan",
+      "perDay": "Cada día",
+      "funnel": "Los nuevos, paso a paso",
+      "kinds": "Nuevos y conocidos",
+      "entries": "Cómo llegan",
+      "platforms": "Desde qué dispositivo",
+      "kpi": {
+        "opened": "Visitas",
+        "played": "Juegan",
+        "left": "Abren y no juegan",
+        "news": "Nuevos",
+        "newsSub": "{{pct}} de las visitas",
+        "newsPlayed": "Nuevos que juegan",
+        "newsPlayedSub": "el primer día",
+        "returned": "Nuevos que vuelven",
+        "returnedSub": "otro día"
+      },
+      "step": {
+        "opened": "Abren el juego",
+        "named": "Eligen nombre",
+        "played": "Juegan ese día",
+        "returned": "Vuelven otro día"
+      },
+      "kind": {
+        "new": "Nuevos",
+        "back": "Ya habían venido"
+      },
+      "entry": {
+        "direct": "Directo",
+        "room": "Enlace o QR de sala",
+        "clan": "Invitación de clan",
+        "friend": "Invitación de amigo"
+      },
+      "c": {
+        "entries": "Llegan por",
+        "platforms": "Dispositivo"
+      },
+      "hint": {
+        "perDay": "Cada dispositivo cuenta una vez al día. Toca un día para ver sus partidas.",
+        "funnel": "De los que abren el juego por primera vez, hasta dónde llegan.",
+        "kinds": "Cuántas visitas son de cada uno y qué parte juega.",
+        "entries": "El enlace con el que abren el juego ese día.",
+        "platforms": "Móvil u ordenador, en navegador o instalada como app."
       }
     }
   },
