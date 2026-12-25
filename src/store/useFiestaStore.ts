@@ -16,6 +16,7 @@ import type {
   GameResult,
   PlayedGame,
 } from "../modes/fiesta/types";
+import type { FiestaTrack } from "../modes/fiesta/record";
 
 /** The game being played, as it goes (becomes a history entry) */
 export interface FiestaTally {
@@ -107,6 +108,8 @@ export interface FiestaRunState {
   streaks: Record<number, number>;
   /** Games played, for the summary at the end */
   history: PlayedGame[];
+  /** The main screen: how long each game takes (modes/fiesta/record) */
+  track: FiestaTrack | null;
   tally: FiestaTally;
   /** This game's twist (see FiestaMod), if it got one */
   mod: FiestaMod | null;
@@ -157,6 +160,7 @@ export const INITIAL_FIESTA: FiestaRunState = {
   gamesPlayed: 0,
   streaks: {},
   history: [],
+  track: null,
   tally: { roundsOk: 0, points: {}, hits: {}, misses: {}, fastMs: {}, base: 0, speed: 0 },
   mod: null,
   reactions: [],

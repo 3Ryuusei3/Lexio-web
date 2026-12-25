@@ -14,6 +14,7 @@
  * «continue» goes to its rules.
  */
 import type { FiestaRunState, FiestaStats, FiestaTally } from "../../store/useFiestaStore";
+import { startTrack } from "./record";
 import type { GameContext, PlayState } from "./games";
 import { GAMES } from "./registry";
 import { boardFound, startHints, stepHints } from "./hints";
@@ -146,6 +147,7 @@ export function startParty(
     seen: [],
     skipped: [],
     history: [],
+    track: startTrack(ctx.now),
     tally: freshTally(),
     gamesPlayed: 0,
     mod: null,

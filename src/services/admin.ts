@@ -11,6 +11,9 @@ import type { PlayedBoard } from "../domain/wordStats";
 import type { InsightRow } from "../domain/roundInsights";
 import type { BabelRunRow } from "../domain/babelInsights";
 import type { GameInfoRow } from "../domain/exitInsights";
+import type { FiestaPartyRow } from "../domain/fiestaInsights";
+import type { RoomRows } from "../domain/roomsInsights";
+import type { VisitRow } from "../domain/visitStats";
 
 async function call<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
   const { data, error } = await supabase.rpc(fn, args);
@@ -191,19 +194,50 @@ export interface AdminGameDetail extends HistoryGameDetail {
   data?: HistoryGameDetail["data"] & { removed?: { at: string; score: number; level: number } };
 }
 
-export const getAdminGames = (opts: {
+/** The games behind a number (see admin_games in the migration
+ *  20270118120000_fiesta_data_admin_filters) */
+export interface GamesFilter {
+  state?: string;
+  difficulty?: string;
+  language?: string;
+  players?: string;
+  /** How many played */
+  seats?: string;
+  who?: string;
+  platform?: string;
+  build?: string;
+  level?: string;
+  /** The last ones by the calendar / to this very hour */
+  days?: string;
+  last?: string;
+  day?: string;
+  hour?: string;
+  weekday?: string;
+  name?: string;
+  /** What games.data contains */
+  has?: Record<string, unknown>;
+}
+
+export async function getAdminGames(opts: {
   ref?: PlayerRef | null;
   mode?: string | null;
+  filter?: GamesFilter;
   before?: string | null;
   limit?: number;
-}) =>
-  call<AdminGame[]>("admin_games", {
+}): Promise<AdminGame[]> {
+  const args = {
     p_user: opts.ref && "user" in opts.ref ? opts.ref.user : null,
     p_device: opts.ref && "device" in opts.ref ? opts.ref.device : null,
     p_mode: opts.mode ?? null,
     p_before: opts.before ?? null,
     p_limit: opts.limit ?? 30,
-  });
+  };
+  const filter = opts.filter ?? {};
+  // (nothing to filter by: the one there has always been)
+  return Object.values(filter).some((v) => v !== undefined)
+    ? call<AdminGame[]>("admin_games", { ...args, p_filter: filter })
+    : call<AdminGame[]>("admin_games", args);
+}
 
 export const getAdminGame = (id: number) => call<AdminGameDetail | null>("admin_game", { p_id: id });
 
@@ -240,6 +274,17 @@ export const getRoundInsights = (language: string, days: number, limit = 5000) =
 /** BABEL runs and how solo games went (admin_game_info) */
 export const getGameInfo = (language: string, days: number, limit = 3000) =>
   call<{ babel: BabelRunRow[]; games: GameInfoRow[] }>("admin_game_info", { p_language: language, p_days: days, p_limit: limit });
+
+/** FIESTA's parties, newest first */
+export const getFiestaParties = (language: string | null, days: number) =>
+  call<FiestaPartyRow[]>("admin_fiesta", { p_language: language, p_days: days });
+
+/** The rooms played and the ones that never started */
+export const getAdminRooms = (language: string | null, days: number) =>
+  call<RoomRows>("admin_rooms", { p_language: language, p_days: days });
+
+/** Devices that open the game and play, as anonymous daily totals */
+export const getAdminVisits = (days: number) => call<VisitRow[]>("admin_visits", { p_days: days });
 
 // ── Actions ─────────────────────────────────────────────────────────────
 export const setAdminRole = (userId: string, admin: boolean) =>

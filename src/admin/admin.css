@@ -12,11 +12,13 @@ html.adm-page body::after {
 }
 
 .adm {
-  --ink: #ece8f6;
-  --muted: #9b91b3;
-  --line: #2a2140;
+  --ink: #f1edfb;
+  --muted: #a99fc4;
+  --line: #2e2447;
   --bg: #0f0b17;
   --card: #18122a;
+  /* The colour of what's inside (a mode's, a section's): --c sets it */
+  --c: #a78bfa;
   --hover: #221a38;
   --soft: #2a2045;
   --accent: #a78bfa;
@@ -29,10 +31,16 @@ html.adm-page body::after {
   z-index: 50;
   overflow: auto;
   color: var(--ink);
-  background: var(--bg);
+  background:
+    radial-gradient(900px 480px at 85% -8%, rgb(248 80 145 / 0.13), transparent 70%),
+    radial-gradient(900px 560px at 25% -12%, rgb(117 52 196 / 0.3), transparent 70%),
+    var(--bg);
+  background-attachment: local, local, scroll;
   font-size: 14px;
   line-height: 1.45;
   text-align: left;
+  /* (the bar on top) */
+  --top-h: 46px;
 }
 .adm,
 .adm * {
@@ -137,31 +145,197 @@ html.adm-page body::after {
   top: 0;
   z-index: 2;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 8px 16px;
-  padding: 8px 20px;
+  height: var(--top-h);
+  padding: 0 20px;
   background: var(--card);
   border-bottom: 1px solid var(--line);
 }
 .adm-brand {
-  font-size: 14px;
-  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
 }
-.adm-nav {
+/* ADMIN drawn as the game's logo (assets/admin-logo.svg) */
+.adm-brand img {
+  display: block;
+  height: 34px;
+}
+.adm a {
+  text-decoration: none;
+}
+.adm a:hover {
+  text-decoration: underline;
+}
+.adm a:focus-visible,
+.adm button:focus-visible,
+.adm select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.adm .adm-brand {
+  color: var(--ink) !important;
+}
+.adm .adm-menu-btn {
+  display: none;
+}
+
+/* The menu on the left, and the page */
+.adm-body {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  align-items: start;
+}
+.adm-menu {
+  position: sticky;
+  top: var(--top-h);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  height: calc(100vh - var(--top-h));
+  padding: 16px 10px;
+  overflow-y: auto;
+  background: var(--card);
+  border-right: 1px solid var(--line);
+}
+.adm-menu__group {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.adm .adm-menu h2 {
+  margin: 0 0 4px;
+  padding: 0 10px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.adm .adm-menu a,
+.adm .adm-tabs a {
+  display: flex;
+  align-items: center;
+  padding: 7px 10px;
+  color: var(--ink) !important;
+  font-size: 13px;
+  text-decoration: none;
+  border-radius: 6px;
+}
+.adm .adm-menu a:hover,
+.adm .adm-tabs a:hover {
+  background: var(--hover);
+}
+.adm .adm-menu a,
+.adm .adm-tabs a {
+  position: relative;
+}
+.adm .adm-menu a.is-on,
+.adm .adm-tabs a.is-on {
+  font-weight: 600;
+}
+/* (a wash of its colour: opacity, as old iPhones have no color-mix) */
+.adm-menu a.is-on::before,
+.adm-tabs a.is-on::before,
+.adm-head__icon::before,
+.adm-kpis > div::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--c);
+  border-radius: inherit;
+  opacity: 0.2;
+}
+.adm-menu a,
+.adm-tabs a,
+.adm-head__icon,
+.adm-kpis > div {
+  isolation: isolate;
+}
+.adm-menu a.is-on::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 7px;
+  bottom: 7px;
+  width: 3px;
+  background: var(--c);
+  border-radius: 3px;
+}
+.adm-icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* A symbol before a name */
+.adm-mode {
+  display: inline-block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-right: 8px;
+  vertical-align: -3px;
+  color: var(--c);
+}
+.adm-avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-right: 8px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #24004a;
+  border-radius: 6px;
+  vertical-align: middle;
+}
+.adm .adm-h1 .adm-avatar {
+  width: 32px;
+  height: 32px;
+  margin-right: 2px;
+  font-size: 18px;
+  border-radius: 9px;
+}
+.adm .adm-h1 .adm-mode {
+  width: 20px;
+  height: 20px;
+}
+.adm-badge {
+  margin-left: auto;
+  padding: 1px 7px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #24004a;
+  background: #ffcc1f;
+  border-radius: 999px;
+}
+.adm-tabs {
+  display: flex;
+  gap: 2px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 6px;
+}
+.adm .adm-tabs a {
+  flex: none;
+}
+.adm-head {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px;
+  align-items: center;
+  gap: 8px 10px;
 }
-.adm .adm-nav button {
-  padding: 6px 10px;
-  color: var(--muted) !important;
-  background: none;
-  border: 0;
+.adm .adm-head h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
 }
-.adm .adm-nav button.is-on {
-  color: var(--accent) !important;
-  background: var(--accent-soft);
+.adm-head__icon {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  padding: 8px;
+  color: var(--c);
+  border-radius: 10px;
 }
 .adm-spacer {
   flex: 1;
@@ -186,6 +360,8 @@ html.adm-page body::after {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  width: 100%;
+  min-width: 0;
   max-width: 1400px;
   margin: 0 auto;
   padding: 16px 20px 40px;
@@ -233,33 +409,61 @@ html.adm-page body::after {
   border-radius: 5px;
 }
 .adm .adm-choice button.is-on {
-  color: var(--ink) !important;
-  background: var(--accent-soft);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+  color: #1a1230 !important;
+  font-weight: 600;
+  background: var(--accent);
 }
 
 /* Numbers */
 .adm-kpis {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 8px;
   margin: 0;
 }
 .adm-kpis > div {
-  padding: 10px 12px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 11px 13px;
+  overflow: hidden;
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-top: 3px solid var(--c);
+  border-radius: 10px;
+}
+.adm-kpis > div::before {
+  background: linear-gradient(180deg, var(--c), transparent 75%);
+  opacity: 0.13;
+  border-radius: 0;
+}
+.adm-spark {
+  position: relative;
+  display: block;
+  width: calc(100% + 26px);
+  height: 30px;
+  margin: auto -13px -11px;
+  overflow: visible;
+}
+.adm-spark polygon {
+  fill: var(--c);
+  opacity: 0.16;
+}
+.adm-spark polyline {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 2;
+  stroke-linejoin: round;
 }
 .adm-kpis dt {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
-  text-transform: uppercase;
 }
 .adm-kpis dd {
   margin: 2px 0 0;
-  font-size: 20px;
-  font-weight: 600;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.25;
   font-variant-numeric: tabular-nums;
 }
 .adm-kpis small {
@@ -275,10 +479,10 @@ html.adm-page body::after {
 
 .adm-panel {
   min-width: 0;
-  padding: 12px;
+  padding: 14px;
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 12px;
 }
 .adm-panel > header {
   display: flex;
@@ -289,12 +493,14 @@ html.adm-page body::after {
 }
 .adm .adm-panel h2 {
   margin: 0;
-  font-size: 14px;
+  font-size: 15px;
 }
 .adm-panel__actions {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+  min-width: 0;
+  max-width: 100%;
   margin-left: auto;
 }
 
@@ -367,11 +573,27 @@ html.adm-page body::after {
   background: var(--accent-soft);
   border-radius: 999px;
 }
-.adm-state.is-abandoned {
-  color: var(--danger);
+/* How a game is: its colour, a dot and the word */
+.adm-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
-.adm-state.is-playing {
-  color: var(--ok);
+.adm-state::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: var(--ok);
+  border-radius: 50%;
+}
+.adm-state.is-abandoned::before {
+  background: var(--danger);
+}
+.adm-state.is-playing::before {
+  background: #ffcc1f;
+}
+.adm-state.is-abandoned {
+  color: #ff9a9a;
 }
 .adm-plus {
   color: var(--ok);
@@ -399,10 +621,117 @@ html.adm-page body::after {
   left: 0;
   top: 50%;
   height: 4px;
-  max-width: 34px;
   background: var(--accent);
   border-radius: 2px;
   translate: 0 -50%;
+}
+
+/* What leads somewhere: the whole tile, bar or row, not only its text */
+.adm-kpis > .is-link,
+.adm-hbars > .is-link {
+  position: relative;
+  cursor: pointer;
+}
+.adm-kpis > .is-link:hover {
+  background: var(--hover);
+  border-color: var(--c);
+}
+.adm .adm-kpis dt a {
+  color: var(--muted) !important;
+}
+.adm .adm-kpis dt a::before {
+  content: "›";
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  font-size: 16px;
+  color: var(--c);
+}
+.adm-kpis dt a::after,
+.adm-hbars__label a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.adm .adm-hbars__label a,
+.adm .adm-row-link {
+  color: var(--ink) !important;
+}
+.adm-hbars > .is-link:hover .adm-hbars__label a,
+.adm-table tr.is-link:hover .adm-row-link {
+  color: var(--accent) !important;
+}
+.adm-table tbody .adm-row-link {
+  font-weight: 500;
+}
+.adm-change {
+  margin-left: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.adm-change.is-up {
+  color: var(--ok);
+}
+.adm-change.is-down {
+  color: var(--danger);
+}
+.adm .adm-chip {
+  color: var(--ink) !important;
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  border-radius: 999px;
+}
+/* (the arrow is ours: the browser's sticks to the edge) */
+.adm-select {
+  position: relative;
+  display: inline-flex;
+}
+.adm-select::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  width: 7px;
+  height: 7px;
+  margin-top: -6px;
+  border: solid var(--muted);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+.adm .adm-select select {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 32px;
+  padding: 0 34px 0 12px;
+  color: var(--ink);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.adm .adm-select select:hover {
+  background: var(--hover);
+}
+.adm .adm-select.is-on select {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.adm-select.is-on::after {
+  border-color: var(--accent);
+}
+.adm .adm-note--foot {
+  margin-top: 10px;
+  font-size: 12px;
+}
+.adm-grid3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 14px;
 }
 
 /* Charts */
@@ -411,22 +740,73 @@ html.adm-page body::after {
 }
 .adm-bars__plot {
   position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  /* (the top and the half, faint) */
+  background: linear-gradient(var(--line), var(--line)) 0 0 / 100% 1px no-repeat,
+    linear-gradient(var(--line), var(--line)) 0 50% / 100% 1px no-repeat;
+  border-bottom: 1px solid #453768;
 }
-.adm-bars svg {
-  display: block;
+.adm-bars__plot.is-dense {
+  gap: 0;
+}
+/* The whole column can be tapped, not only its bar */
+.adm-bars__bar {
+  display: flex;
+  flex: 1 1 0;
+  align-items: flex-end;
+  min-width: 0;
+  height: 100%;
+}
+.adm-bars__stack {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
   width: 100%;
-  border-bottom: 1px solid var(--line);
+  max-width: 34px;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 4px 4px 0 0;
 }
-.adm-bars__hit {
-  fill: transparent;
+.is-dense .adm-bars__stack {
+  gap: 0;
+  border-radius: 0;
 }
-.adm-bars__hit:hover {
-  fill: rgb(255 255 255 / 0.05);
+.adm-bars__stack i {
+  flex: 0 1 0;
+  min-height: 1px;
+}
+.adm-bars__plot:hover .adm-bars__stack {
+  opacity: 0.45;
+}
+.adm-bars__plot .adm-bars__bar:hover {
+  background: rgb(255 255 255 / 0.05);
+}
+.adm-bars__plot .adm-bars__bar:hover .adm-bars__stack {
+  opacity: 1;
+}
+.adm .adm-bars__tip {
+  min-height: 18px;
+  margin: 0 0 4px 34px;
+  font-size: 12px;
+  text-align: right;
+}
+.adm-bars__tip span {
+  margin-left: 10px;
+  white-space: nowrap;
+}
+.adm-bars__tip i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border-radius: 2px;
 }
 .adm-bars__max {
   position: absolute;
-  top: 0;
-  left: 2px;
+  top: -15px;
+  left: 0;
   font-size: 10px;
   color: var(--muted);
 }
@@ -467,6 +847,7 @@ html.adm-page body::after {
 }
 .adm-hbars li {
   display: grid;
+  min-height: 22px;
   grid-template-columns: 130px 1fr auto;
   align-items: center;
   gap: 8px;
@@ -474,14 +855,18 @@ html.adm-page body::after {
 }
 .adm-hbars__bar {
   height: 10px;
-  background: var(--hover);
-  border-radius: 3px;
+  overflow: hidden;
+  background: #261d3f;
+  border-radius: 5px;
 }
 .adm-hbars__bar i {
   display: block;
   height: 100%;
   background: var(--accent);
-  border-radius: 3px;
+  border-radius: 0 5px 5px 0;
+}
+.adm-hbars > .is-link:hover .adm-hbars__bar {
+  filter: brightness(1.15);
 }
 .adm-hbars__value {
   min-width: 90px;
@@ -553,15 +938,63 @@ html.adm-page body::after {
 }
 
 @media (max-width: 640px) {
-  .adm-top,
-  .adm-main {
+  .adm-top {
     padding-inline: 12px;
+  }
+  /* (over the game's own padding for its pages) */
+  .adm .adm-body .adm-main {
+    padding: 14px 12px 40px;
   }
   .adm input.adm-input {
     width: 100%;
+    /* (iOS zooms into smaller ones) */
+    font-size: 16px;
+  }
+  .adm-select {
+    flex: 1 1 40%;
+    min-width: 0;
+  }
+  .adm .adm-select select {
+    height: 40px;
+    font-size: 16px;
+  }
+  .adm-head__icon {
+    width: 34px;
+    height: 34px;
+    padding: 7px;
+  }
+  .adm .adm-choice button {
+    padding: 8px 10px;
+  }
+  .adm-choice {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .adm-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .adm-hbars li {
-    grid-template-columns: 90px 1fr auto;
+    min-height: 32px;
+  }
+  .adm-table th,
+  .adm-table td {
+    padding-block: 9px;
+  }
+  /* (what each row is stays in sight while the numbers slide) */
+  .adm-table th.is-left:first-child,
+  .adm-table td.is-left:first-child,
+  .adm-table th:first-child:not(.is-left) + th.is-left,
+  .adm-table td:first-child:not(.is-left) + td.is-left {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    max-width: 46vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    background: var(--card);
+  }
+  .adm-hbars li {
+    grid-template-columns: 112px 1fr auto;
   }
 }
 
@@ -618,4 +1051,36 @@ html.adm-page body::after {
 }
 .adm-panel .adm-row + .adm-row {
   margin-top: 8px;
+}
+
+/* Phones and narrow windows: the menu, behind its button */
+@media (max-width: 860px) {
+  .adm .adm-menu-btn {
+    display: inline-flex;
+    padding: 8px 10px;
+  }
+  .adm-who {
+    display: none;
+  }
+  .adm-body {
+    display: block;
+  }
+  .adm-menu {
+    display: none;
+  }
+  .adm-menu.is-open {
+    position: fixed;
+    inset: var(--top-h) 0 0;
+    z-index: 3;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-content: start;
+    gap: 18px 8px;
+    height: auto;
+    border: 0;
+  }
+  .adm .adm-menu a {
+    padding: 11px 10px;
+    font-size: 15px;
+  }
 }

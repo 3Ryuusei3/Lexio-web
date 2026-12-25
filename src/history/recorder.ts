@@ -9,7 +9,9 @@
  *              when the round ends
  *   between    the game is also autosaved (saved_games) wherever it could be
  *   rounds     saved by hand: if the browser closes, ¿CONTINUAR? brings it back
- *   page hides the round being played (keepalive, so it gets there)
+ *   page hides the round being played and how the game goes, with the screen
+ *              it was on (keepalive, so it gets there): if it's never opened
+ *              again, that's where it was left
  *   end        finished (end screen) or abandoned (back to the home); the
  *              score's trigger links the game to its ranking row
  *
@@ -71,14 +73,18 @@ const newTrack = (screen: string): Track => ({
   screenSince: Date.now(),
 });
 
-/** The screen changes: the time on the one before (rounds aren't screens) */
+/** Its screens, with the one it's on (rounds aren't screens) */
+const screensOf = (t: Track): Track["screens"] => {
+  if (t.screen === "game") return { ...t.screens };
+  const was = t.screens[t.screen] ?? [0, 0];
+  return { ...t.screens, [t.screen]: [was[0] + 1, was[1] + (Date.now() - t.screenSince)] };
+};
+
+/** The screen changes: the time on the one before */
 function onScreen(next: string) {
   const t = track;
   if (!t || t.screen === next) return;
-  if (t.screen !== "game") {
-    const was = t.screens[t.screen] ?? [0, 0];
-    t.screens[t.screen] = [was[0] + 1, was[1] + (Date.now() - t.screenSince)];
-  }
+  t.screens = screensOf(t);
   t.screen = next;
   t.screenSince = Date.now();
 }
@@ -103,13 +109,13 @@ function gameInfo(r: Run, screen: string, abandoned: boolean): GameInfo {
   const s = useGameStore.getState();
   const t = track;
   // (the screen it leaves from counts too)
-  if (t) onScreen("(end)");
+  const screens = t ? screensOf(t) : {};
   const hidden = t ? Math.round(t.hiddenMs + (t.hiddenSince != null ? Date.now() - t.hiddenSince : 0)) : 0;
   const inRound = abandoned && screen === "game" && !!roundLog && roundLog.word === s.randomWord;
   const babel = r.mode === "babel";
   return {
     ...(hidden ? { hiddenMs: hidden } : {}),
-    ...(t && Object.keys(t.screens).length ? { screens: { ...t.screens } } : {}),
+    ...(Object.keys(screens).length ? { screens } : {}),
     exit: {
       screen,
       level: babel ? useBabelStore.getState().floor : s.level,
@@ -368,8 +374,8 @@ function onChange(s: State, prev: State) {
   }
 }
 
-/** The page hides or closes: the round being played goes now (what was
- *  already kept on the device stays there) */
+/** The page hides or closes: the round being played and where it's left go
+ *  now (what was already kept on the device stays there) */
 let lastExit = 0;
 function onHide() {
   const r = run;
@@ -377,10 +383,11 @@ function onHide() {
   lastExit = Date.now();
   const s = useGameStore.getState();
   const current = s.mode === "game" && liveWords.length ? toRound(s.randomWord, liveWords) : null;
-  if (!current) return;
   // Only the round in play: finished rounds are kept on the device and go
   // with the next call (sending them here too would save them twice)
-  updateGameRowOnExit(r.gameId, [], current, totalsOf(s, r.startedAt));
+  const info = gameInfo(r, s.mode, true);
+  if (info.exit) info.exit.away = true;
+  updateGameRowOnExit(r.gameId, [], current, totalsOf(s, r.startedAt), info);
 }
 
 /** The page hides or shows: the time hidden, for the game and the round */
@@ -589,6 +596,8 @@ export function abandonSavedRun(saved: { runId?: string; history?: { gameId: num
 
 /** (tests) */
 export const _setHidden = onVisibility;
+/** (tests) */
+export const _pageHides = onHide;
 /** (tests) */
 export const _resetRecorder = () => {
   run = null;

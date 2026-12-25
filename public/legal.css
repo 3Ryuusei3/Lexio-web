@@ -78,3 +78,14 @@ th { background: var(--accent); }
 footer { text-align: center; color: var(--cream); font-size: 13px; margin-top: 20px; opacity: .85; }
 footer a { color: var(--cream); }
 @media (min-width: 600px) { main { padding: 32px 36px; } h1 { font-size: 34px; } }
+/* Desktop: the box as wide as the game's, the text a bit bigger so the lines
+   aren't endless */
+@media (min-width: 1000px) {
+  body { font-size: 17px; padding: 32px 40px 64px; }
+  .wrap { max-width: 1200px; }
+  main { padding: 48px 64px; }
+  h1 { font-size: 40px; }
+  h2 { font-size: 22px; margin-top: 36px; }
+  table { font-size: 16px; }
+  th, td { padding: 10px 14px; }
+}

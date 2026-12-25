@@ -12,6 +12,7 @@ import useGameStore from "../store/useGameStore";
 import * as history from "../services/gameHistory";
 import {
   _resetRecorder,
+  _pageHides,
   _setHidden,
   currentRunId,
   detachGameRecorder,
@@ -218,6 +219,35 @@ describe("game recorder", () => {
     expect(info.screens).toEqual({ loading: [1, 0], lobby: [1, 3_000] });
     expect(info.exit).toMatchObject({ screen: "game", level: 1, roundMs: 2_000 });
     expect(info.exit?.round?.w).toBe("fusiones");
+  });
+
+  it("the page closes: the round in play goes with where it was left, and playing on isn't affected", async () => {
+    const onExit = vi.mocked(history.updateGameRowOnExit);
+    set({ mode: "game" });
+    await vi.runAllTimersAsync();
+    noteLiveWords(words as never);
+    noteRoundClock("1", "efusivos", Date.now(), 60_000);
+    vi.setSystemTime(Date.now() + 5000);
+    _pageHides();
+    expect(onExit.mock.calls[0][2]).toMatchObject({ w: "efusivos", f: ["esos"] });
+    expect(onExit.mock.calls[0][4]?.exit).toMatchObject({ screen: "game", level: 1, away: true, roundMs: 5000 });
+
+    // Between rounds there's no round, but it's known where it was
+    set({ lastLevelWords: words as never });
+    set({ mode: "lobby" });
+    vi.setSystemTime(Date.now() + 4000);
+    _pageHides();
+    expect(onExit.mock.calls[1][2]).toBeNull();
+    expect(onExit.mock.calls[1][4]).toMatchObject({ screens: { lobby: [1, 4000] }, exit: { screen: "lobby", away: true } });
+
+    // It was opened again and finished: its end says so, each visit once
+    vi.setSystemTime(Date.now() + 1000);
+    set({ mode: "game" });
+    set({ mode: "lost" });
+    await vi.runAllTimersAsync();
+    const info = vi.mocked(history.updateGameRow).mock.calls.map((c) => c[5]).find(Boolean);
+    expect(info?.exit?.away).toBeUndefined();
+    expect(info?.screens?.lobby).toEqual([1, 5000]);
   });
 
   it("back to the home in the middle: abandoned", async () => {

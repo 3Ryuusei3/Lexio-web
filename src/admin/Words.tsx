@@ -4,15 +4,16 @@ import { useTranslation } from "react-i18next";
 import { loadWordList, type WordListKey } from "../data/wordLists";
 import { computeWordStats, WORD_LISTS, type WordList, type WordStatsResult } from "../domain/wordStats";
 import { getAdminActions, getAdminRequests, getWordBoards, setAdminRequests, type AdminRequest, type RequestState } from "../services/admin";
-import { Choice, Confirm, Panel, Status, Table } from "./ui";
+import { Choice, Confirm, Panel, Rate, Status, Table } from "./ui";
 import { useFmt, useLoad } from "./hooks";
+import { useFilters, useParam } from "./nav";
 
 /** PETICIONES: the players' word requests and comments */
 export function Requests() {
   const { t } = useTranslation();
   const f = useFmt();
-  const [type, setType] = useState<"word" | "feedback">("word");
-  const [state, setState] = useState<RequestState | "all">("to_do");
+  const [type, setType] = useParam<"word" | "feedback">("type", "word");
+  const [state, setState] = useParam<RequestState | "all">("state", "to_do");
   const { data, loading, error, reload } = useLoad(() => getAdminRequests(type, state === "all" ? null : state), [type, state]);
   const [rows, setRows] = useState<AdminRequest[]>([]);
   const [copied, setCopied] = useState(false);
@@ -92,8 +93,9 @@ type Filter = "all" | "look" | "rare" | "common";
 /** PALABRAS: how often each word is found when it's on a board */
 export function WordStats() {
   const { t } = useTranslation();
-  const [language, setLanguage] = useState<"es" | "en">("es");
-  const [days, setDays] = useState(365);
+  const { days, lang } = useFilters();
+  // (its dictionaries: one language at a time)
+  const language = lang === "en" ? "en" : "es";
   const [min, setMin] = useState(5);
   const [filter, setFilter] = useState<Filter>("all");
   const [search, setSearch] = useState("");
@@ -142,8 +144,6 @@ export function WordStats() {
     <>
       <p className="adm-note">{t("admin.words.statsNote")}</p>
       <div className="adm-toolbar">
-        <Choice value={language} options={[{ key: "es", label: "ES" }, { key: "en", label: "EN" }]} onChange={setLanguage} />
-        <Choice value={days} options={[90, 365, 3650].map((d) => ({ key: d, label: d === 3650 ? t("admin.page.all") : t("admin.page.days", { n: d }) }))} onChange={setDays} />
         <Choice value={min} options={[1, 3, 5, 10].map((m) => ({ key: m, label: t("admin.words.min", { n: m }) }))} onChange={setMin} />
         <Choice value={filter} options={(["all", "look", "rare", "common"] as Filter[]).map((k) => ({ key: k, label: t(`admin.words.filter.${k}`) }))} onChange={setFilter} />
         <input className="adm-input" value={search} placeholder={t("admin.words.search")} onChange={(e) => setSearch(e.target.value)} />
@@ -167,7 +167,7 @@ export function WordStats() {
               { key: "list", label: t("admin.page.c.list"), align: "left", value: (w) => (w.list ? WORD_LISTS.indexOf(w.list) : 9), render: (w) => (w.list ? t(`difficulties.${w.list}`) : "–") },
               { key: "boards", label: t("admin.page.c.boards"), value: (w) => w.boards },
               { key: "found", label: t("admin.page.c.foundN"), value: (w) => w.found },
-              { key: "rate", label: "%", value: (w) => w.rate, render: (w) => <span className="adm-rate"><i style={{ width: `${w.rate * 100}%` }} />{Math.round(w.rate * 100)}%</span> },
+              { key: "rate", label: "%", value: (w) => w.rate, render: (w) => <Rate a={w.rate} /> },
             ]}
           />
         </>

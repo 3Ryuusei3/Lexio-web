@@ -7,7 +7,7 @@ import useGameStore from "../../store/useGameStore";
 import { loadWordList, type WordListKey } from "../../data/wordLists";
 import { finishRoundToLost, withRetry } from "../../services/multiplayer";
 import { roomRealtime } from "../../realtime/roomRealtime";
-import { saveFiestaResult } from "../../services/gameHistory";
+import { saveFiestaProgress, saveFiestaResult } from "../../services/gameHistory";
 import {
   TRIAL_SEED,
   act,
@@ -26,6 +26,7 @@ import {
 } from "./engine";
 import { seededRng, type Rng } from "./words";
 import { setFiestaActionHandler } from "./room";
+import { fiestaRecord, stepTrack } from "./record";
 import type { PlayedCounts } from "./plan";
 import { PLAYABLE_GAMES, wordsOfRound } from "./registry";
 import { recentWords, rememberBoard } from "../../utils/recentWords";
@@ -92,10 +93,29 @@ function apply(next: FiestaRunState | null) {
     const [word, ...rest] = wordsOfRound(next.game, next.round);
     if (word) rememberBoard(word, rest);
   }
-  before.patch(next);
+  before.patch({ ...next, track: stepTrack(before, next, Date.now()) });
+  // As far as it has got: each game that starts and each one that ends
+  if (next.phase !== prev && (next.phase === "explain" || next.phase === "score") && !next.practice) saveProgress();
   if (next.phase === "podium" && prev !== "podium") onPartyEnd();
   // (by hand, once it really starts: from the rules it can still be changed)
   else if (next.phase === "order" && prev === "explain" && next.game && next.roulette?.hand) savePlayed([next.game]);
+}
+
+const finalScores = (f: FiestaRunState) =>
+  f.players.map((p) => ({ id: p.id, score: Math.round(f.scores[p.id] ?? 0) }));
+
+/** The party so far, for the history: what is left of it if nobody gets to
+ *  the podium. One at a time and in order; one that doesn't get there
+ *  doesn't matter, the next one has it all */
+let saving: Promise<unknown> = Promise.resolve();
+function saveProgress() {
+  const f = useFiestaStore.getState();
+  const code = useGameStore.getState().roomCode;
+  // (the lab has no room)
+  if (!code || f.trial || labAdvanceSink) return;
+  const scores = finalScores(f);
+  const record = fiestaRecord(f);
+  saving = saving.then(() => saveFiestaProgress(code, scores, record)).catch(() => {});
 }
 
 function onPartyEnd() {
@@ -106,16 +126,7 @@ function onPartyEnd() {
   const f = useFiestaStore.getState();
   const saved = f.trial
     ? Promise.resolve()
-    : saveFiestaResult(
-        code,
-        f.players.map((p) => ({ id: p.id, score: Math.round(f.scores[p.id] ?? 0) })),
-        {
-          list: f.list,
-          count: f.plan.length,
-          ids: f.players.map((p) => p.id),
-          games: f.history.map((g) => ({ g: g.game, t: g.team, p: g.points })),
-        },
-      ).catch((e) => console.error("Error saving FIESTA result:", e));
+    : saveFiestaResult(code, finalScores(f), fiestaRecord(f)).catch((e) => console.error("Error saving FIESTA result:", e));
   void saved.then(() => withRetry(() => finishRoundToLost(code))).then(() => roomRealtime.resync());
 }
 
@@ -187,6 +198,8 @@ export async function startFiesta(players: FiestaPlayer[]) {
 export async function resumeFiesta() {
   const s = useFiestaStore.getState();
   if (s.phase === "idle" || s.phase === "podium" || clock) return;
+  // (the time it was closed isn't the party's)
+  if (s.track) s.patch({ track: { ...s.track, upTo: Date.now() } });
   await loadWords();
   setFiestaActionHandler(handleAction);
   stopClock();
