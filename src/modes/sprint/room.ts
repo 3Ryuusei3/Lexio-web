@@ -8,12 +8,14 @@
  *   ("sprint_action") and go a little ahead of what it tells them (./phone).
  * - VERSUS: each device runs its own lane over the same boards, at its own
  *   pace, and tells the host how it's doing.
- * - Nothing of a game in play is in the database; a reload keeps it in this
- *   tab (sessionStorage), the clock running meanwhile.
+ * - Each device keeps its game (realtime/hostRun) for a reload or for going
+ *   back to the room, the clock running meanwhile; with an account, the
+ *   host's is on the server too (useHostRunBackup).
  */
 import useSprintStore, { type SprintKept, type SprintRunState, type Standing } from "../../store/useSprintStore";
 import useGameStore from "../../store/useGameStore";
 import { roomRealtime, useRoomRealtimeStore } from "../../realtime/roomRealtime";
+import { loadRun, saveRun } from "../../realtime/hostRun";
 import { hostClock } from "../../realtime/hostClock";
 import type { Lane } from "./engine";
 import type { LevelLog } from "./history";
@@ -89,18 +91,14 @@ const snapshot = (): SprintMessage => {
 
 const savedKey = (code: string) => `lexio-sprint:${code}`;
 
-/** This tab's game in this room, for a reload */
+/** This device's game in this room, for a reload or for coming back */
 export function saveRoomGame(code: string) {
-  try {
-    const { startedAt, logs } = useSprintStore.getState();
-    sessionStorage.setItem(savedKey(code), JSON.stringify({ ...runState(), startedAt, logs }));
-  } catch {
-    /* storage full or blocked: only a reload would lose it */
-  }
+  const { startedAt, logs } = useSprintStore.getState();
+  saveRun(savedKey(code), JSON.stringify({ ...runState(), startedAt, logs }));
 }
 export function savedRoomGame(code: string): (SprintRunState & Partial<SprintKept>) | null {
   try {
-    const run = JSON.parse(sessionStorage.getItem(savedKey(code)) ?? "null") as
+    const run = JSON.parse(loadRun(savedKey(code)) ?? "null") as
       | (SprintRunState & Partial<SprintKept>)
       | null;
     return run?.runId ? run : null;

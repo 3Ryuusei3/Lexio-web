@@ -3584,10 +3584,7 @@ html.mobile .offline-badge {
   svg {
     width: 1.125rem;
     height: 1.125rem;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2.6;
-    stroke-linecap: round;
+    fill: currentColor;
   }
 
   &.is-open {
@@ -9059,6 +9056,7 @@ html:not(.mobile) .user-control {
 // as wide as they are tall
 html:not(.mobile) .panel-actions .fullscreen-control,
 html:not(.mobile) .panel-actions .volume-control,
+html:not(.mobile) .panel-actions .room-code-btn,
 html:not(.mobile) .back-control--corner,
 html:not(.mobile) .back-control--panel {
   width: var(--hb, 2.75rem);
@@ -9076,6 +9074,7 @@ html:not(.mobile) .game__container--home .panel-actions {
 .mobile .back-control,
 .mobile .panel-actions .back-control,
 .mobile .panel-actions .volume-control,
+.mobile .panel-actions .room-code-btn,
 .mobile .panel-actions .help-button {
   width: 2rem;
   min-width: 0;
@@ -16696,4 +16695,46 @@ html:not(.mobile) .game__container--home > .h-section > .home__container.home__c
     margin-top: auto;
     font-size: 0.875rem;
   }
+}
+
+// ===========================================================================
+// A room's QR and code once its game is on (atoms/RoomCodeButton)
+// ===========================================================================
+.room-code-btn svg {
+  display: block;
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+.room-code-btn--label.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+
+  svg {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+}
+.room-code-modal {
+  gap: 1rem;
+  max-width: 24rem;
+  text-align: center;
+  text-transform: uppercase;
+
+  .room-invite {
+    box-sizing: border-box;
+    width: 100%;
+  }
+  // (short screens: the code and its button must fit too)
+  .room-invite .room-invite__qr {
+    width: min(15rem, 62vw, 38vh);
+  }
+}
+// (on a TV or a computer: read from the sofa)
+html:not(.mobile) .room-code-modal .room-invite .room-invite__qr {
+  width: min(24rem, 50vh);
 }

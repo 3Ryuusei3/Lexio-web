@@ -210,6 +210,34 @@ html:not(.mobile) :is(.arcade-lost__ranking, .sprint-end__ranking, .babel-summar
 .mobile .ranking-home .top-scores__head:not(.is-daily) .top-scores__heading {
   display: none;
 }
+// The daily has no difficulties nor weeks: its number is the sign over the
+// table, like a single tab all the way across
+.mobile .ranking-home .top-scores__head.is-daily {
+  .top-scores__heading {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0.1875rem;
+    background: var(--clr-dark);
+    border: var(--ink-w) solid var(--clr-ink);
+    border-radius: 1rem;
+  }
+  .top-scores__sub {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: 100%;
+    height: 2.375rem;
+    margin: 0;
+    font-size: 1.0625rem;
+    line-height: 1;
+    color: var(--clr-ink);
+    text-shadow: none;
+    background: var(--clr-still);
+    border: var(--ink-w) solid var(--clr-ink);
+    border-radius: 0.75rem;
+    box-shadow: 0 0.1875rem 0 var(--clr-ink);
+  }
+}
 .mobile .ranking-home .mobile-ranking .top-scores__period {
   flex: 1 1 auto;
   width: 100%;

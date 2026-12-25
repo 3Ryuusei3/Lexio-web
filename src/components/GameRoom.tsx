@@ -1,7 +1,6 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import BackHomeButton from "../atoms/BackHomeButton";
 import FullscreenButton from "../atoms/FullscreenButton";
-import { QRCodeSVG } from "qrcode.react";
 import useGameStore from "../store/useGameStore";
 import useAuthStore from "../store/useAuthStore";
 import { UserMark } from "../atoms/UserIcon";
@@ -18,7 +17,7 @@ import { showToast } from "../atoms/Toast";
 import useMobileLayout from "../hooks/useMobileLayout";
 import { primeMobileKeyboard } from "../utils/mobileKeyboard";
 import SegmentedTabs from "../atoms/SegmentedTabs";
-import InviteModal from "../atoms/InviteModal";
+import RoomInvitePanel from "../atoms/RoomInvitePanel";
 import useGroupName from "../hooks/useGroupName";
 import useBabelStore from "../store/useBabelStore";
 import { prepareBabelRoomRun, resetBabelRun } from "../modes/babel/controller";
@@ -176,16 +175,6 @@ export default function GameRoom() {
     await join(roomCode, playerName);
   };
 
-  const copyUrl = async () => {
-    // navigator.clipboard only exists on https / localhost
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      showToast(t("room.linkCopied"), "info", 2000);
-    } catch {
-      /* nothing to do: the code is on screen */
-    }
-  };
-
   const showJoinForm = !isHost && (role !== "player" || !roomId);
 
   // Host with a main screen on a desktop: QR and players side by side (it is
@@ -197,7 +186,6 @@ export default function GameRoom() {
     isHost ? "invite" : "players",
   );
 
-  const [inviting, setInviting] = useState(false);
   // "CÓMO JUGAR": pick the game in general (LEXIO) or the room's mode.
   // Nothing opens by itself here; the button stands out until both are seen
   const [howtoPicker, setHowtoPicker] = useState(false);
@@ -213,38 +201,6 @@ export default function GameRoom() {
       {t("onboarding.common.room.button")}
     </button>
   );
-  const canInvite = isAccount && !!roomId && !!roomCode && (isHost || role === "player");
-
-  // QR + room code (anyone in the room can show it to invite others)
-  const invitePanel = (
-    <div className="score__container--box dark room-invite">
-      <div className="room-invite__qr">
-        <QRCodeSVG
-          value={window.location.href}
-          bgColor="#fff6dc"
-          size={256}
-          fgColor="#24004a"
-          marginSize={2}
-          style={{ width: "100%", height: "100%" }}
-        />
-      </div>
-      <button onClick={copyUrl} className="btn btn--sm btn--win mx-auto">
-        {roomCode}
-      </button>
-      <small className="txt-center unguessed">{t("room.scanToJoin")}</small>
-      {/* Accounts in the room: invite friends / clans (a notice each) */}
-      {canInvite && (
-        <button
-          type="button"
-          className="btn btn--sm btn--cream mx-auto room-invite__friends"
-          onClick={() => setInviting(true)}
-        >
-          {t("invite.button")}
-        </button>
-      )}
-    </div>
-  );
-
   // Players in the room (host and players see the same list)
   // FIESTA: the player who will have the remote
   const fiestaPick = useFiestaStore((s) => s.captainPick);
@@ -348,7 +304,7 @@ export default function GameRoom() {
         active={roomTab}
         onChange={setRoomTab}
       />
-      {roomTab === "invite" ? invitePanel : playersPanel}
+      {roomTab === "invite" ? <RoomInvitePanel /> : playersPanel}
     </>
   );
 
@@ -413,7 +369,7 @@ export default function GameRoom() {
               roomTabs
             ) : (
               <div className="room-lobby__split">
-                {invitePanel}
+                <RoomInvitePanel />
                 {playersPanel}
               </div>
             )}
@@ -487,9 +443,6 @@ export default function GameRoom() {
       {/* Mobile: outside the panel, stuck to the bottom of the screen */}
       {showJoinForm && isMobile && joinAction}
       {!showJoinForm && isMobile && (isHost ? startBlock : waitingBlock)}
-      {inviting && roomCode && (
-        <InviteModal code={roomCode} onClose={() => setInviting(false)} />
-      )}
       {howtoPicker && roomHowto && (
         <HowtoPicker
           mode={roomHowto}

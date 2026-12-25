@@ -68,6 +68,10 @@ export type FiestaPhase =
   | "score"
   | "podium";
 
+/** From a game's rules to its last answer (the roulette and the points are
+ *  between games) */
+export const IN_A_GAME: FiestaPhase[] = ["explain", "order", "play", "result"];
+
 export interface FiestaPlayer {
   id: number;
   name: string;

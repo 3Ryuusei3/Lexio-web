@@ -5,7 +5,9 @@ import type { GameModeId } from "../modes/types";
 import useLivelyScenes from "../hooks/useLivelyScenes";
 import useNoticesStore from "../store/useNoticesStore";
 import { useOnline } from "../utils/online";
+import type { OpenRoom } from "../store/useRejoinStore";
 import FitText from "./FitText";
+import { RejoinRow } from "./RejoinRoom";
 import { ModeRow } from "./ModePicker";
 import { MODE_SYMBOL } from "./modeSymbols";
 
@@ -18,6 +20,7 @@ export default function RoomsHome({
   error,
   joining,
   onJoin,
+  onBack,
   onCreate,
 }: {
   /** The code's field (shared with FIESTA's menu) */
@@ -25,6 +28,8 @@ export default function RoomsHome({
   error: string | null;
   joining: boolean;
   onJoin: () => void;
+  /** To the room it was in (still open) */
+  onBack: (room: OpenRoom) => void;
   onCreate: (mode: GameModeId) => void;
 }) {
   const { t } = useTranslation();
@@ -40,6 +45,7 @@ export default function RoomsHome({
   return (
     <div className="rooms-home">
       <h2 className="mode-picker__title">{t("home.rooms.title")}</h2>
+      {online && <RejoinRow busy={joining} onBack={onBack} />}
       {invite && online && (
         <button
           type="button"

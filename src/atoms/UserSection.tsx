@@ -184,7 +184,10 @@ export default function UserSection({
       title={t("user.tabs.admin")}
     >
       <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M4 20V11M10 20V5M16 20v-6M22 20H2" />
+        {/* (three rising bars, solid like the bottom menu's icons) */}
+        <rect x="2.5" y="13.5" width="5" height="8" rx="1.4" />
+        <rect x="9.5" y="8" width="5" height="13.5" rx="1.4" />
+        <rect x="16.5" y="2.5" width="5" height="19" rx="1.4" />
       </svg>
     </button>
   );

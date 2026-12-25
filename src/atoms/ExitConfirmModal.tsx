@@ -11,6 +11,7 @@ import { showToast } from "./Toast";
 import useAuthStore from "../store/useAuthStore";
 import closeIcon from "../assets/close.svg";
 import GameSound from "./GameSound";
+import { useRoomJoinable } from "./RoomCodeButton";
 import { isOnline } from "../utils/online";
 import useMobileLayout from "../hooks/useMobileLayout";
 
@@ -27,6 +28,7 @@ export default function ExitConfirmModal() {
   // Saving goes to the database: one tap at a time
   const [pausing, setPausing] = useState(false);
   const isAccount = useAuthStore((s) => s.status) === "account";
+  const joinable = useRoomJoinable();
 
   if (!exitConfirmOpen) return null;
 
@@ -64,7 +66,9 @@ export default function ExitConfirmModal() {
     ? t(onlySave ? "game.exitDailyText" : "game.exitGameText")
     : !inRoom
       ? t("game.exitConfirmText")
-      : role === "host"
+      : !joinable
+        ? t("game.leaveRoomOver", { code: roomCode })
+        : role === "host"
         ? t("game.leaveRoomHost", { code: roomCode })
         : t("game.leaveRoomPlayer", { code: roomCode });
   const confirm = inRoom ? t("game.leaveRoomButton") : t("game.exit");

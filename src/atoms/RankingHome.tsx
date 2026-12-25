@@ -39,10 +39,12 @@ export function RankingDifficulties({
 /** Phones, RANKING: each mode's, on the one last played */
 export default function RankingHome({
   challengeNumber,
+  dailyDifficulty,
   dailyPlayed,
 }: {
   /** Today's challenge (undefined: not loaded) */
   challengeNumber?: number;
+  dailyDifficulty?: Difficulty;
   dailyPlayed: boolean;
 }) {
   const { t } = useTranslation();
@@ -56,7 +58,7 @@ export default function RankingHome({
   );
   const isDaily = mode === "daily";
   return (
-    <div className="ranking-home">
+    <div className={`ranking-home ${isDaily && dailyPlayed ? "has-note" : ""}`}>
       <div className="segmented-tabs ranking-home__modes" role="tablist">
         {RANKED.map((m) => (
           <button
@@ -83,6 +85,7 @@ export default function RankingHome({
           mode={isDaily ? "infinite" : mode}
           difficulty={isDaily ? "daily" : difficulty}
           challengeNumber={isDaily ? challengeNumber : undefined}
+          dailyDifficulty={dailyDifficulty}
           loading={isDaily && !challengeNumber}
         />
         {isDaily && dailyPlayed && (

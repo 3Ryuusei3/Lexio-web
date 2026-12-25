@@ -304,6 +304,7 @@ export default function GameLost() {
       end
       difficulty="daily"
       challengeNumber={currentChallengeNumber!}
+      dailyDifficulty={gameDifficulty === "daily" ? undefined : gameDifficulty}
     />
   ) : (
     <TopScores

@@ -2,9 +2,11 @@ import { useEffect } from "react";
 import type { NavigateFunction } from "react-router-dom";
 
 import useGameStore from "../store/useGameStore";
-import { clearRoomSession, markRoomLeft } from "../realtime/roomSession";
+import { loadRoomSession, markRoomLeft, rememberLeftRoom } from "../realtime/roomSession";
+import { useRoomRealtimeStore } from "../realtime/roomRealtime";
 import { resetProgress } from "../hooks/useRoomSync";
-import { leaveRoom } from "../services/multiplayer";
+import { closeRoom, isOpenRoomState, stepOutRoom } from "../services/multiplayer";
+import { forgetRoom } from "../store/useRejoinStore";
 
 /** Inside a room (joined as a player, or as its host) */
 export function isInRoom(): boolean {
@@ -37,21 +39,28 @@ export function needsExitConfirm(): boolean {
 }
 
 /**
- * Back to the start screen. A player leaving a room is removed from it, so
- * it disappears from everyone's players list.
+ * Back to the start screen. A player leaving a room disappears from everyone's
+ * players list (the home offers going back while it's open); the host closes
+ * it for everyone.
  */
 export function leaveToHome(navigate: NavigateFunction) {
   const s = useGameStore.getState();
   s.setExitConfirmOpen(false);
   if (s.players === "multi" && s.roomCode) {
     if (isInRoom()) {
-      if (s.role === "player" && s.playerId) {
-        void leaveRoom(s.roomCode, s.playerId).catch(() => {});
+      const session = loadRoomSession(s.roomCode);
+      const over = !isOpenRoomState(useRoomRealtimeStore.getState().room?.state ?? "room");
+      // (forgotten here; the player's, remembered as a room it left)
+      forgetRoom(s.roomCode);
+      if (s.playerId && s.role === "host") {
+        if (!over) void closeRoom(s.roomCode, s.playerId).catch(() => {});
+      } else if (s.playerId) {
+        void stepOutRoom(s.roomCode, s.playerId).catch(() => {});
+        if (session && !over) rememberLeftRoom({ ...session, gameMode: s.gameMode });
       }
       // An old link to this room in the history must not reopen it
       markRoomLeft(s.roomCode);
     }
-    clearRoomSession(s.roomCode);
   }
   resetProgress();
   // Without a room useRoomSync leaves the realtime channel by itself

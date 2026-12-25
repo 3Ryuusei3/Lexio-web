@@ -57,6 +57,8 @@ interface TopScoresProps {
   end?: boolean;
   difficulty?: Difficulty;
   challengeNumber?: number;
+  /** The daily: its board's difficulty, said with its number */
+  dailyDifficulty?: Difficulty;
   /** Multiplayer game to highlight (its room code); also shows its position
    *  under the list when it is not in the top 10 */
   highlightCode?: string;
@@ -84,6 +86,7 @@ export default function TopScores({
   end = false,
   difficulty = "hard",
   challengeNumber,
+  dailyDifficulty,
   highlightCode,
   ownGame,
   onOwnPlacement,
@@ -411,7 +414,9 @@ export default function TopScores({
           >
             {isDaily
               ? challengeNumber
-                ? t("dailyChallenge.challengeNumber", { number: challengeNumber }) + langTag
+                ? t("dailyChallenge.challengeNumber", { number: challengeNumber }) +
+                  (dailyDifficulty ? ` · ${t(`difficulties.${dailyDifficulty}`)}` : "") +
+                  langTag
                 : t("dailyChallenge.ranking")
               : // (difficulty tabs: the difficulty is in them; totals only)
                 difficultyTabs

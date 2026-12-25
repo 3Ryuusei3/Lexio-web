@@ -190,8 +190,9 @@
     "abandon": "QUIT",
     "abandonHint": "NOT SAVED",
     "leaveRoomTitle": "LEAVE THE ROOM?",
-    "leaveRoomPlayer": "YOU'LL LEAVE ROOM {{code}} AND BE REMOVED FROM THE PLAYERS LIST.",
-    "leaveRoomHost": "YOU'LL LEAVE ROOM {{code}} AND THE PLAYERS WILL BE LEFT WITHOUT A HOST.",
+    "leaveRoomPlayer": "YOU'LL LEAVE ROOM {{code}}. WHILE IT'S OPEN, YOU CAN COME BACK FROM THE HOME SCREEN.",
+    "leaveRoomHost": "ROOM {{code}} WILL CLOSE FOR ALL THE PLAYERS.",
+    "leaveRoomOver": "YOU'LL LEAVE ROOM {{code}}.",
     "leaveRoomButton": "EXIT",
     "readyKeyboard": "READY! (TAP FOR THE KEYBOARD)",
     "tapToType": "TAP HERE TO TYPE",
@@ -475,6 +476,9 @@
     "kickSure": "REMOVE?",
     "kickError": "THE PLAYER COULDN'T BE REMOVED",
     "kicked": "THE HOST REMOVED YOU FROM THE ROOM",
+    "closed": "THE HOST CLOSED THE ROOM",
+    "showCode": "SHOW THE QR AND CODE",
+    "joinIn": "JOIN THE ROOM",
     "startGame": "START GAME",
     "group": "GROUP",
     "created": "ROOM READY!",
@@ -2331,6 +2335,20 @@
       "inviteTo": "TO A {{mode}} ROOM",
       "enter": "JOIN"
     }
+  },
+  "rejoin": {
+    "title": "YOU'RE STILL IN A GAME",
+    "titleHost": "YOU HAVE A GAME IN PROGRESS",
+    "text": "THE ROOM IS STILL OPEN. WANT TO GO BACK?",
+    "textHost": "YOUR ROOM IS STILL OPEN. WANT TO GO ON?",
+    "players_one": "{{count}} PLAYER",
+    "players_other": "{{count}} PLAYERS",
+    "notNow": "NOT NOW",
+    "back": "GO BACK",
+    "goOn": "GO ON",
+    "closeRoom": "CLOSE THE ROOM",
+    "backTo": "BACK TO ROOM {{code}}",
+    "error": "COULDN'T GO BACK TO THE ROOM"
   },
   "stats": {
     "title": "YOUR STATS",

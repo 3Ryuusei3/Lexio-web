@@ -840,9 +840,34 @@ html:not(.mobile) {
     padding: 0 1rem;
     font-size: 1.125rem;
   }
+  // The room it was in, still open
+  &__back.btn {
+    flex: none;
+    width: 100%;
+    height: 2.5rem;
+    margin-bottom: 0.625rem;
+    padding: 0 0.5rem;
+    font-size: 1rem;
+    color: var(--clr-ink);
+    background: var(--clr-cream);
+  }
   .room-code-field {
     justify-content: center;
   }
+}
+// The window asking to go back to it: the room, like a mode's row
+.rejoin-modal__room {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.75rem;
+  text-align: left;
+  color: var(--clr-cream);
+  background: var(--clr-dark);
+  border: var(--ink-w) solid var(--clr-ink);
+  border-radius: 1rem;
 }
 // A code as letter tiles: empty, like the words to find; typed, the letters
 .room-code-tiles {
@@ -1167,6 +1192,10 @@ html:not(.mobile)
   .ranking__grid.has-foot {
     --rank-foot: 3rem;
   }
+  // (the daily, played: its sign and the note under the table)
+  &.has-note {
+    --rank-rest: 39.75rem;
+  }
   .ranking .ranking__row:not(.ranking__row--head) {
     padding-block: 0.125rem;
   }
@@ -1370,10 +1399,7 @@ html.mobile {
   svg {
     width: 1.375rem;
     height: 1.375rem;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2.6;
-    stroke-linecap: round;
+    fill: currentColor;
   }
 }
 .mobile .access-modal__row--even .access-modal__icon-btn {

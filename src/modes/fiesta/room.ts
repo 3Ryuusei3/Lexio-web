@@ -11,6 +11,7 @@
 import useFiestaStore, { INITIAL_FIESTA, type FiestaRunState } from "../../store/useFiestaStore";
 import useGameStore from "../../store/useGameStore";
 import { roomRealtime, useRoomRealtimeStore } from "../../realtime/roomRealtime";
+import { loadRun, saveRun } from "../../realtime/hostRun";
 import { hostClock } from "../../realtime/hostClock";
 import { createOutbox, momentOf, takeActions, type Acks, type ActionMessage } from "./outbox";
 import type { FiestaAction } from "./types";
@@ -66,10 +67,10 @@ export const labDispatch = (from: number, action: FiestaAction) => actionHandler
 
 const savedKey = (code: string) => `lexio-fiesta:${code}`;
 
-/** Host after a reload: the party of this room as it was (this tab only) */
+/** Host after a reload: the party of this room as it was (realtime/hostRun) */
 export function restoreHostParty(code: string) {
   try {
-    const raw = sessionStorage.getItem(savedKey(code));
+    const raw = loadRun(savedKey(code));
     if (!raw || useFiestaStore.getState().phase !== "idle") return;
     const { msLeft, acks: got, ...run } = JSON.parse(raw) as PartyMessage;
     delete run.now;
@@ -96,11 +97,7 @@ export function startHostSync(code: string): () => void {
     if (now - savedAt < SAVE_MS && party.phase === savedPhase) return;
     savedAt = now;
     savedPhase = party.phase;
-    try {
-      sessionStorage.setItem(savedKey(code), JSON.stringify(party));
-    } catch {
-      /* storage full or blocked: only a reload would lose the party */
-    }
+    saveRun(savedKey(code), JSON.stringify(party));
   };
   const schedule = () => {
     if (!timer) timer = setTimeout(send, THROTTLE_MS);
