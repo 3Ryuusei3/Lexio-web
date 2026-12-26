@@ -129,7 +129,7 @@ export function GamesTable({
   const asked = JSON.stringify({ ref: refTo, filter });
 
   const load = useCallback(
-    async (before: string | null, wanted: () => boolean = () => true) => {
+    async (before: AdminGame | null, wanted: () => boolean = () => true) => {
       const { ref, filter: { mode, ...rest } = {} } = JSON.parse(asked) as { ref?: PlayerRef; filter?: GamesFilter & { mode?: string } };
       setError(undefined);
       try {
@@ -170,7 +170,7 @@ export function GamesTable({
           to={(g) => gameHref(g.id, { from })}
           empty={t("admin.page.noGames")}
           columns={[
-            { key: "started", label: t("admin.page.c.date"), align: "left", value: (g) => g.started_at, render: (g) => f.dateTime(g.started_at) },
+            { key: "played", label: t("admin.page.c.lastPlayed"), align: "left", value: (g) => g.played_at ?? g.started_at, render: (g) => <PlayedAt game={g} /> },
             ...(refTo ? [] : [{ key: "name", label: t("admin.page.c.name"), align: "left" as const, value: (g: AdminGame) => g.name ?? "", render: (g: AdminGame) => <PlayerLink game={g} /> }]),
             ...(filter?.mode ? [] : [{ key: "mode", label: t("admin.page.c.mode"), align: "left" as const, value: (g: AdminGame) => g.mode, render: (g: AdminGame) => <ModeName mode={g.mode} /> }]),
             ...(fiesta ? [] : [{ key: "difficulty", label: t("admin.page.c.difficulty"), align: "left" as const, value: (g: AdminGame) => g.difficulty ?? "", render: (g: AdminGame) => <Difficulty d={g.difficulty} /> }]),
@@ -186,7 +186,7 @@ export function GamesTable({
         />
       )}
       {more && !all && (
-        <button type="button" className="adm-btn adm-more" onClick={() => void load(games?.[games.length - 1]?.started_at ?? null)}>
+        <button type="button" className="adm-btn adm-more" onClick={() => void load(games?.[games.length - 1] ?? null)}>
           {t("admin.page.loadMore")}
         </button>
       )}
@@ -201,11 +201,33 @@ function PlayerLink({ game: g }: { game: Pick<AdminGame, "name" | "user_id" | "d
   return <a href={playerHref(g.user_id ? { user: g.user_id } : { device: g.device_id! })}>{label}</a>;
 }
 
-function GameState({ game: g }: { game: Pick<AdminGame, "state"> & { removed?: boolean } }) {
+/** The last time it was played and, if it comes from another day, since when
+ *  and what was played of it that last day */
+function PlayedAt({ game: g }: { game: AdminGame }) {
+  const { t } = useTranslation();
+  const f = useFmt();
+  const played = g.played_at ?? g.started_at;
+  // (the days are the server's, in Madrid)
+  const rounds = g.days?.[new Date(played).toLocaleDateString("sv-SE", { timeZone: "Europe/Madrid" })];
+  return (
+    <>
+      {f.dateTime(played)}
+      {f.date(played) !== f.date(g.started_at) && (
+        <small className="adm-since">
+          <span>{t("admin.page.since", { date: f.date(g.started_at) })}</span>{" "}
+          {rounds ? <span>{t("admin.page.thatDay", { count: rounds })}</span> : null}
+        </small>
+      )}
+    </>
+  );
+}
+
+function GameState({ game: g }: { game: Pick<AdminGame, "state"> & { removed?: boolean; saved?: boolean } }) {
   const { t } = useTranslation();
   return (
     <span className={`adm-state is-${g.state}`}>
       {t(`admin.state.${g.state}`)}
+      {g.saved ? ` · ${t("admin.page.savedTag")}` : ""}
       {g.removed ? ` · ${t("admin.page.removedTag")}` : ""}
     </span>
   );
@@ -471,6 +493,18 @@ export function PlayerDetail({ refTo }: { refTo: PlayerRef }) {
   );
 }
 
+/** A game played on several days: its rounds on each (the ones before the
+ *  first day kept, together) */
+function ByDay({ days, rounds }: { days: Record<string, number>; rounds: number }) {
+  const { t } = useTranslation();
+  const f = useFmt();
+  const list = Object.entries(days).sort(([a], [b]) => a.localeCompare(b));
+  const before = rounds - list.reduce((sum, [, n]) => sum + n, 0);
+  return (
+    <>{[...(before > 0 ? [`${t("admin.page.before")}:\u00a0${f.n(before)}`] : []), ...list.map(([d, n]) => `${f.day(d)}:\u00a0${f.n(n)}`)].join(" · ")}</>
+  );
+}
+
 /** One game whole: every field, its players, its rounds with words */
 /** (`from`: the account it was opened from) */
 export function GameDetail({ id, from }: { id: number; from?: string }) {
@@ -501,6 +535,7 @@ export function GameDetail({ id, from }: { id: number; from?: string }) {
     [t("admin.page.c.time"), f.ms(g.duration_ms)],
     [t("admin.page.c.started"), f.dateTime(g.started_at)],
     [t("admin.page.c.updated"), f.dateTime(g.updated_at)],
+    ...(g.data?.days ? [[t("admin.page.c.byDay"), <ByDay days={g.data.days} rounds={g.rounds} />] as [string, ReactNode]] : []),
     ...(g.room ? [[t("admin.page.c.room"), `${g.room} · ${t("admin.page.playersN", { n: g.players })}`] as [string, string]] : []),
     ...(room
       ? ([

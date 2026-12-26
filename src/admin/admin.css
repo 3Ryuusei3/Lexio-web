@@ -625,6 +625,18 @@ html.adm-page body::after {
   font-size: inherit;
   color: var(--muted);
 }
+.adm .adm-since {
+  display: block;
+  font-size: 11px;
+  line-height: 1.35;
+  white-space: normal;
+  color: var(--muted);
+}
+.adm-since span {
+  display: inline-block;
+  margin-right: 6px;
+  white-space: nowrap;
+}
 .adm-state {
   display: inline-flex;
   align-items: center;
