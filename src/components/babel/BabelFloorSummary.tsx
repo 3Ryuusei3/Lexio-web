@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import SegmentedTabs from "../../atoms/SegmentedTabs";
 import WordListDisplay from "../../atoms/WordListDisplay";
-import BabelTower from "../../atoms/BabelTower";
+import { BabelSideTower } from "../../atoms/BabelTower";
 import BabelOwnedCards from "./BabelOwnedCards";
 import BabelPanelActions from "./BabelPanelActions";
 import { BabelCardsPanel, BabelNextPanel, BabelRunStats } from "./BabelPanels";
@@ -83,12 +83,7 @@ export default function BabelFloorSummary({
             : t("babel.choice.title", { floor })}
         </h1>
         <BabelScroll>
-          <BabelTower
-            floor={floor}
-            passed
-            noShop={effects.noShop}
-            className="babel-box-tower"
-          />
+          <BabelSideTower floor={floor} passed />
           {isMobile && (
             <SegmentedTabs
               tabs={[

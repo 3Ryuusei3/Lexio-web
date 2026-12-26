@@ -27,7 +27,7 @@ export default function BabelWelcome({
   const { t } = useTranslation();
   const isMobile = useMobileLayout();
   const bossId = useBabelStore((s) => s.bossId);
-  const { cells } = useNextCells(1, false, true);
+  const { cells } = useNextCells(1, false);
   // (floor 1 has no challenges: no "0" tile)
   const facts = cells.filter((c) => !(c.key === "challenges" && c.value === "0"));
   const button = waiting ? (

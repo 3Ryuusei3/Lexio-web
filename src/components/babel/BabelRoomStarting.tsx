@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import BabelTower from "../../atoms/BabelTower";
+import { BabelSideTower } from "../../atoms/BabelTower";
 import BabelPanelActions from "./BabelPanelActions";
 import { noticeText } from "../../atoms/BabelFloorBar";
 import { showToast } from "../../atoms/Toast";
@@ -10,7 +10,6 @@ import useBabelStore from "../../store/useBabelStore";
 import useGameStore from "../../store/useGameStore";
 import { startRound } from "../../services/multiplayer";
 import { roomRealtime } from "../../realtime/roomRealtime";
-import { computeEffects } from "../../modes/babel/cards";
 
 /**
  * Room, between floors: the host picks the next floor's word and starts its
@@ -20,7 +19,6 @@ export default function BabelRoomStarting() {
   const { t } = useTranslation();
   const floor = useBabelStore((s) => s.floor);
   const notice = useBabelStore((s) => s.notice);
-  const cards = useBabelStore((s) => s.cards);
   const { role, roomCode, gameDifficulty, randomWord } = useGameStore();
   const isHost = role === "host";
   // The word of this floor (host only: the hook does nothing on phones)
@@ -65,11 +63,7 @@ export default function BabelRoomStarting() {
         <h1 className="screen-ribbon screen-ribbon--babel">
           {t("babel.floorOf", { floor })}
         </h1>
-        <BabelTower
-          floor={floor}
-          noShop={computeEffects(cards).noShop}
-          className="babel-box-tower"
-        />
+        <BabelSideTower floor={floor} />
         {notice && <p className="babel-screen__notice">{noticeText(t, notice)}</p>}
         <p className="babel-screen__title">{t("babel.room.preparing")}</p>
         {isHost && failed && (

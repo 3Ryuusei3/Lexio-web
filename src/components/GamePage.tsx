@@ -461,6 +461,10 @@ const GamePage = () => {
           ) : (
             <GameLobby />
           )}
+        </Suspense>
+        {/* (on its own: a screen still loading would hide it, and the tower's
+            animation covers just that change of screen) */}
+        <Suspense fallback={null}>
           {/* Rooms: the chest / the hammer on every screen */}
           {isBabelRoom && <BabelRevealLayer />}
           {/* Alone: only what a relic does (the shop shows its own) */}

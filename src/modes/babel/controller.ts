@@ -41,6 +41,7 @@ import {
   RELIC_CHOICE,
   RELIC_GOLD,
   RELIC_IDS,
+  SKIP_CARD,
   unspent,
   type OwnedCard,
   sourceCard,
@@ -780,7 +781,7 @@ const applyRelic = (id: string) => {
 const openChoice = () => {
   const run = useBabelStore.getState();
   if (run.relicPending) {
-    run.patch({ choice: drawRelics(), relicPending: false, phase: "choice" });
+    run.patch({ choice: drawRelics(), relicPending: false, canSkip: false, phase: "choice" });
     if (isRoomRun()) {
       run.patch({ votes: {}, voteEndsAt: Date.now() + VOTE_MS });
       return;
@@ -805,6 +806,7 @@ const openChoice = () => {
     choiceRareOnly: run.eliteReward,
     choiceRerolled: false,
     eliteReward: false,
+    canSkip: true,
     phase: "choice",
   });
   if (isRoomRun()) {
@@ -814,7 +816,7 @@ const openChoice = () => {
   useGameStore.getState().setMode("choice");
 };
 
-/** Amuleto: the four cards drawn again, once a choice (not the relics;
+/** Amuleto: the cards drawn again, once a choice (not the relics;
  *  none of the cards it changes comes back) */
 export const canRerollChoice = (): boolean => {
   const run = useBabelStore.getState();
@@ -1538,6 +1540,24 @@ export const chooseCard = (cardId: string) => {
   afterChoice();
 };
 
+/** None of the cards offered (Comodín, Bendición and Eco stay waiting for
+ *  the next choice) */
+export const skipChoice = () => {
+  const run = useBabelStore.getState();
+  if (run.phase !== "choice" || !run.choice?.length || !run.canSkip) return;
+  log({ type: "pick", offered: run.choice });
+  run.patch({
+    choice: null,
+    votes: {},
+    voteEndsAt: 0,
+  });
+  afterChoice();
+};
+
+/** What can be voted in a card choice: its cards, and taking none */
+export const choiceOptions = (run: Pick<BabelRunState, "choice" | "canSkip">): string[] =>
+  !run.choice?.length ? [] : run.canSkip ? [...run.choice, SKIP_CARD] : run.choice;
+
 /**
  * Room votes (cards, the event's rewards, the crossroads): the most voted
  * option; a tie is decided by the host's vote (when it is one of the tied
@@ -1570,8 +1590,11 @@ export const roomHostId = (): number | null =>
 export const closeVote = () => {
   const run = useBabelStore.getState();
   if (run.phase !== "choice" || !run.choice?.length) return;
-  const winner = voteWinner(run.votes, run.choice, roomHostId(), Math.random);
-  if (winner) chooseCard(winner);
+  // (nobody voted: one of the cards, never none)
+  const options = Object.keys(run.votes).length ? choiceOptions(run) : run.choice;
+  const winner = voteWinner(run.votes, options, roomHostId(), Math.random);
+  if (winner === SKIP_CARD) skipChoice();
+  else if (winner) chooseCard(winner);
 };
 
 /** Room: the event's vote is over: its most voted reward */
@@ -1968,7 +1991,7 @@ const handleAction = (from: number, action: BabelAction) => {
       if (steer && canBeCaptain(action.id)) run.patch({ captainId: action.id, captainAway: null });
       return;
     case "vote":
-      if (run.phase !== "choice" || !run.choice?.includes(action.cardId)) return;
+      if (run.phase !== "choice" || !choiceOptions(run).includes(action.cardId)) return;
       run.patch({ votes: { ...run.votes, [String(from)]: action.cardId } });
       return;
     // After a while the captain (or the host) closes the vote as it is

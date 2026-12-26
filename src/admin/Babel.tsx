@@ -73,7 +73,7 @@ export default function Babel() {
           </div>
 
           {tab === "cards" && (
-            <Panel title={t("admin.babel.tabs.cards")} hint={t("admin.babel.hint.cards", { pct: Math.round(winPct * 100), floor: f.n(res.avgLevel, 1) })}>
+            <Panel title={t("admin.babel.tabs.cards")} hint={t("admin.babel.hint.cards", { pct: Math.round(winPct * 100), floor: f.n(res.avgLevel, 1), none: res.choices.none, choices: res.choices.all })}>
               <Table
                 rows={res.cards}
                 rowKey={(c) => c.id}

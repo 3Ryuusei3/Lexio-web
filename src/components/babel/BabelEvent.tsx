@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import BabelTower from "../../atoms/BabelTower";
+import { BabelSideTower } from "../../atoms/BabelTower";
 import BabelPanel from "../../atoms/BabelPanel";
 import BabelGlyph from "../../atoms/BabelGlyph";
 import { BabelTileCard, BabelVotes } from "../../atoms/BabelCard";
@@ -24,10 +24,10 @@ import {
   type EventOption,
 } from "../../modes/babel/controller";
 import { canSteer, sendBabelAction } from "../../modes/babel/room";
-import { computeEffects } from "../../modes/babel/cards";
 import BabelScroll from "../../atoms/BabelScroll";
 import BabelTopPurse from "../../atoms/BabelTopPurse";
 import { BabelNavArrows } from "../../atoms/BabelReview";
+import FitText from "../../atoms/FitText";
 
 
 /** The sign of each reward */
@@ -114,11 +114,13 @@ export default function BabelEvent() {
           disabled={!mine || !toUpgrade}
           onClick={() => toUpgrade && improve(toUpgrade)}
         >
-          {toUpgrade
-            ? t("babel.event.improve", {
-                card: t(`babel.cards.${toUpgrade}.name`),
-              })
-            : t("babel.choice.tapOne")}
+          <FitText>
+            {toUpgrade
+              ? t("babel.event.improve", {
+                  card: t(`babel.cards.${toUpgrade}.name`),
+                })
+              : t("babel.choice.tapOne")}
+          </FitText>
         </button>
       </BabelNavArrows>
     </div>
@@ -132,11 +134,13 @@ export default function BabelEvent() {
             disabled={!selected}
             onClick={() => selected && pick(selected)}
           >
-            {selected
-              ? t("babel.event.pick", {
-                  reward: t(`babel.event.${selected}.name`, params),
-                })
-              : t("babel.event.tapOne")}
+            <FitText>
+              {selected
+                ? t("babel.event.pick", {
+                    reward: t(`babel.event.${selected}.name`, params),
+                  })
+                : t("babel.event.tapOne")}
+            </FitText>
           </button>
         ) : canClose ? (
           // Captain / host: everyone voted (or time's up): the most voted
@@ -149,7 +153,7 @@ export default function BabelEvent() {
           </button>
         ) : (
           <button type="button" className="btn babel-choice__confirm" disabled>
-            {myVote ? t("babel.room.votedShort") : t("babel.event.tapOne")}
+            <FitText>{myVote ? t("babel.room.votedShort") : t("babel.event.tapOne")}</FitText>
           </button>
         )}
       </BabelNavArrows>
@@ -170,13 +174,7 @@ export default function BabelEvent() {
         </h1>
         <BabelTopPurse />
         <BabelScroll>
-          <BabelTower
-            floor={floor}
-            passed
-            atStop={floor}
-            noShop={computeEffects(cards).noShop}
-            className="babel-box-tower"
-          />
+          <BabelSideTower floor={floor} passed atStop={floor} />
           {!isMobile && (
             <div className="babel-event__head">
               <span>

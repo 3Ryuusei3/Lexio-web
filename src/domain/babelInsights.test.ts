@@ -33,6 +33,7 @@ describe("BABEL insights", () => {
           { type: "event", floor: 6, item: "push", offered: ["push", "alchemy", "bonus"] },
           { type: "plan", floor: 7, id: "fate", got: "dark+fake" },
           { type: "reroll", floor: 8, price: 0 },
+          { type: "pick", floor: 8, offered: [c] },
         ],
       }),
       run({
@@ -52,6 +53,7 @@ describe("BABEL insights", () => {
     expect(res.cards.find((x) => x.id === b)).toMatchObject({ shopOffered: 1, bought: 1, runs: 1 });
     expect(res.cards.find((x) => x.id === other)).toMatchObject({ offered: 2, picked: 1, runs: 1 });
     expect(res.families.find((f) => f.family === family)).toMatchObject({ led: 1, wins: 1, avgLevel: 10 });
+    expect(res.choices).toEqual({ all: 3, none: 1 });
     expect(res.paths).toEqual([{ floor: 4, elite: 1, normal: 1, played: 1, passed: 1 }]);
     expect(res.shop.find((s) => s.key === "jackpot")).toMatchObject({ offered: 2, chosen: 1, spent: 7 });
     expect(res.rerolls).toEqual({ shop: 1, shopCoins: 3, choice: 1 });

@@ -1,16 +1,18 @@
-import { Fragment } from "react";
+import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 
 import useBabelStore from "../store/useBabelStore";
+import useMobileLayout from "../hooks/useMobileLayout";
 import BossIcon from "./BossIcon";
 
+import { computeEffects } from "../modes/babel/cards";
 import {
   BOSS_FLOOR,
   ELITE_FLOORS,
-  EVENT_AFTER_FLOORS,
   FLOORS,
-  SHOP_AFTER_FLOORS,
   eliteTier,
+  shopAfter,
+  stopAfter,
 } from "../modes/babel/floors";
 
 interface Props {
@@ -20,163 +22,175 @@ interface Props {
   passed?: boolean;
   /** The run ended on `floor` */
   lost?: boolean;
-  /** No shops (Purista): their stops aren't drawn */
-  noShop?: boolean;
   /** At the stop after this floor (shop / event screen) */
   atStop?: number;
+  /** Between floors, where you go next isn't lit yet (the climb, before it
+   *  gets there) */
+  quiet?: boolean;
   className?: string;
 }
 
-/** The tower: ten floors, the current one bigger; shops dashed, boss crowned */
+/** The tower, standing: floor 1 at the bottom, the boss at the top, each
+ *  floor a bit narrower. A crossroads is two doors on the same floor (the
+ *  elite one, the normal one); shops and the event are storeys of their own,
+ *  with an awning and their name. It fills the height it is given. */
 export default function BabelTower({
   floor,
   passed = false,
   lost = false,
-  noShop = false,
   atStop,
+  quiet = false,
   className = "",
 }: Props) {
   const { t } = useTranslation();
   // Stops you went through stay on the tower (even with Purista later)
   const visitedStops = useBabelStore((s) => s.visitedStops);
+  // Purista: the shops still to come are closed
+  const effects = computeEffects(useBabelStore((s) => s.cards));
   // Crossroads: the floors played elite, and the path chosen for the next
   const results = useBabelStore((s) => s.results);
   const eliteNow = useBabelStore((s) => s.elite);
   const eliteNext = useBabelStore((s) => s.eliteNext);
-  // The run's boss: its face on floor 10 and, smaller, on its elites
+  // The run's boss: its face at the top and, smaller, on its elites
   const bossId = useBabelStore((s) => s.bossId);
+
+  const visited = (f: number) =>
+    atStop !== f && (visitedStops.includes(f) || (floor > f && !visitedStops.length));
+  const closed = (f: number) =>
+    stopAfter(f) === "shop" && !shopAfter(f, effects) && !visited(f) && atStop !== f;
+  // Between floors, where you are or go to next: the stop over the floor
+  // just passed (not been to yet) or the next floor
+  const between = passed && !lost;
+  const stopNext = between && stopAfter(floor) !== null && !visited(floor) && !closed(floor);
+  const you = <i className={`babel-spire__you ${lost ? "is-lost" : ""}`} aria-hidden="true" />;
+
+  const stopRow = (f: number) => {
+    const stop = stopAfter(f);
+    if (!stop) return null;
+    const here = stopNext && !quiet && f === floor;
+    const state = here ? "is-here" : visited(f) ? "is-done" : closed(f) ? "is-closed" : "";
+    return (
+      <span
+        key={`stop${f}`}
+        className="babel-spire__floor is-stop"
+        // (as wide as halfway between its two floors)
+        style={{ "--f": f + 0.5 } as CSSProperties}
+        title={
+          visited(f)
+            ? t("babel.stops.visited")
+            : closed(f)
+              ? t("babel.stops.closed")
+              : undefined
+        }
+      >
+        {here && you}
+        <span className={`babel-spire__room babel-spire__stop is-${stop} ${state}`}>
+          <span>
+            {visited(f) ? (
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 12.5 10 18.5 20 6.5" />
+              </svg>
+            ) : (
+              <b>{stop === "shop" ? "$" : "?"}</b>
+            )}
+            {t(`babel.stops.${stop}`)}
+          </span>
+        </span>
+      </span>
+    );
+  };
+
+  const row = (f: number) => {
+    const done = f < floor || (passed && f === floor);
+    const now = f === floor && !passed;
+    // Between floors: the one you go up to next
+    const next = between && !stopNext && !quiet && f === floor + 1;
+    const fork = ELITE_FLOORS.includes(f);
+    const state = done ? "is-done" : now ? (lost ? "is-lost" : "is-now") : next ? "is-next" : "";
+    // Crossroads. Played: the door taken lit, the other off; next: the one
+    // chosen (both while none is)
+    const elitePath = !fork
+      ? null
+      : done
+        ? results.some((r) => r.floor === f && r.elite)
+        : now
+          ? // (just passed: its result already says which one it was)
+            eliteNow || results.some((r) => r.floor === f && r.elite)
+          : next
+            ? eliteNext
+            : null;
+    const door = (isElite: boolean) => (
+      <span
+        className={`babel-spire__room ${isElite ? "is-elite" : ""} ${
+          elitePath !== null && elitePath !== isElite ? "is-off" : state
+        }`}
+      >
+        {isElite ? (
+          bossId ? (
+            <BossIcon bossId={bossId} level={eliteTier(f)} className="babel-spire__face" />
+          ) : (
+            <EliteIcon />
+          )
+        ) : (
+          <span>{f}</span>
+        )}
+      </span>
+    );
+    return (
+      <span
+        key={f}
+        className={`babel-spire__floor ${f === BOSS_FLOOR ? "is-top" : ""}`}
+        style={{ "--f": f } as CSSProperties}
+      >
+        {(next || now) && you}
+        {fork ? (
+          <>
+            {door(true)}
+            {door(false)}
+          </>
+        ) : (
+          <span className={`babel-spire__room ${f === BOSS_FLOOR ? "is-boss" : ""} ${state}`}>
+            {f !== BOSS_FLOOR ? (
+              <span>{f}</span>
+            ) : bossId ? (
+              <BossIcon bossId={bossId} level={2} className="babel-spire__face" />
+            ) : (
+              <CrownIcon />
+            )}
+          </span>
+        )}
+      </span>
+    );
+  };
+
   return (
     <div
-      className={`babel-tower ${className}`}
+      className={`babel-spire ${className}`}
       role="img"
       aria-label={t("babel.floorOf", { floor })}
     >
-      {Array.from({ length: FLOORS }, (_, i) => i + 1).map((f) => {
-        const done = f < floor || (passed && f === floor);
-        const now = f === floor && !passed;
-        // Between floors: the one you go up to next
-        const next = passed && !lost && f === floor + 1;
-        const fork = ELITE_FLOORS.includes(f);
-        const state = [
-          done && "is-done",
-          now && (lost ? "is-lost" : "is-now"),
-          next && "is-next",
-          f === BOSS_FLOOR && !done && !now && "is-boss",
-        ];
-        const cls = ["babel-tower__floor", ...state].filter(Boolean).join(" ");
-        // Crossroads: two thin lanes, the elite one over the normal one. Played:
-        // the lane taken lit, the other off; next: the one chosen (both
-        // while none is)
-        const elitePath = !fork
-          ? null
-          : done
-            ? results.some((r) => r.floor === f && r.elite)
-            : now
-              ? eliteNow
-              : next
-                ? eliteNext
-                : null;
-        const lane = (isElite: boolean) => {
-          const off = elitePath !== null && elitePath !== isElite;
-          return (
-            <span
-              className={[
-                "babel-tower__floor",
-                "babel-tower__lane",
-                isElite && "babel-tower__lane--elite",
-                ...(off ? ["is-off"] : state),
-              ]
-                .filter(Boolean)
-                .join(" ")}
-            >
-              {isElite ? (
-                bossId ? (
-                  <BossIcon bossId={bossId} level={eliteTier(f)} className="babel-tower__face" />
-                ) : (
-                  <EliteIcon />
-                )
-              ) : (
-                f
-              )}
-            </span>
-          );
-        };
-        // A small stop after some floors: shop or event
-        const stop = SHOP_AFTER_FLOORS.includes(f)
-          ? "shop"
-          : EVENT_AFTER_FLOORS.includes(f)
-            ? "event"
-            : null;
-        const here = atStop === f;
-        const visited = !here && (visitedStops.includes(f) || (floor > f && !visitedStops.length));
-        // Purista: the shops still to come stay, crossed out (closed)
-        const closed = stop === "shop" && noShop && !visited && !here;
-        const stopCls = stop && [
-          "babel-tower__stop",
-          `is-${stop}`,
-          here ? "is-here" : visited ? "is-done" : closed ? "is-closed" : "",
-        ]
-          .filter(Boolean)
-          .join(" ");
-        return (
-          <Fragment key={f}>
-            {fork ? (
-              <span
-                className={`babel-tower__fork ${next ? "is-next" : ""} ${
-                  next && elitePath === null ? "is-open" : ""
-                }`}
-                title={t("babel.path.title", { floor: f })}
-              >
-                {lane(true)}
-                {lane(false)}
-                {next && <span className="babel-tower__next" aria-hidden="true">▼</span>}
-              </span>
-            ) : (
-              <span className={cls}>
-                {f === BOSS_FLOOR ? (
-                  bossId ? (
-                    <BossIcon bossId={bossId} level={2} className="babel-tower__face" />
-                  ) : (
-                    <CrownIcon />
-                  )
-                ) : (
-                  f
-                )}
-                {next && <span className="babel-tower__next" aria-hidden="true">▼</span>}
-              </span>
-            )}
-            {stop && (
-              <span
-                className={stopCls!}
-                title={`${t(`babel.stops.${stop}`)}${
-                  visited
-                    ? ` · ${t("babel.stops.visited")}`
-                    : closed
-                      ? ` · ${t("babel.stops.closed")}`
-                      : ""
-                }`}
-              >
-                {visited ? (
-                  // Visited: a thick tick, upright inside the turned square
-                  <svg className="babel-tower__tick" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M5 12.5 10 17.5 19 7" />
-                  </svg>
-                ) : (
-                  <span>{stop === "shop" ? "$" : "?"}</span>
-                )}
-              </span>
-            )}
-          </Fragment>
-        );
-      })}
+      {Array.from({ length: FLOORS }, (_, i) => FLOORS - i).flatMap((f) => [stopRow(f), row(f)])}
     </div>
   );
 }
 
-/** The elite lane's mark: a small spiked star */
+/** Computers: the tower on the left of every screen between floors, as tall
+ *  as the box. Phones have no room beside the content: they see it in the
+ *  antesala (BabelNextFloor) */
+export function BabelSideTower(props: Props) {
+  const isMobile = useMobileLayout();
+  if (isMobile) return null;
+  return (
+    <div className="babel-side-tower">
+      <BabelTower {...props} />
+    </div>
+  );
+}
+
+/** The elite door's mark while the boss isn't known: a small spiked star */
 function EliteIcon() {
   return (
-    <svg className="babel-tower__elite" viewBox="0 0 24 24" aria-hidden="true">
+    <svg className="babel-spire__face" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
       <path d="M12 2.5l2.6 6.2 6.7.6-5.1 4.4 1.6 6.6L12 16.8l-5.8 3.5 1.6-6.6-5.1-4.4 6.7-.6z" />
     </svg>
   );

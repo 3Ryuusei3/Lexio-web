@@ -10,6 +10,7 @@ import { BabelBonusGot } from "./BabelPanels";
 import LevelJump from "../../atoms/LevelJump";
 import { Coin } from "../../atoms/BabelFloorBar";
 import { formatMultiplier } from "../../atoms/BabelCard";
+import { BabelSideTower } from "../../atoms/BabelTower";
 import BabelPanelActions from "./BabelPanelActions";
 import useBabelStore from "../../store/useBabelStore";
 import useMobileLayout from "../../hooks/useMobileLayout";
@@ -32,7 +33,9 @@ import {
   perfectBonus,
 } from "../../modes/babel/economy";
 import { BabelReviewActions } from "../../atoms/BabelReview";
+import BabelTowerButton from "../../atoms/BabelTowerButton";
 import FitText from "../../atoms/FitText";
+import { useClimbing } from "../../modes/babel/climbing";
 import { sfx } from "../../utils/sfx";
 import useTallySound, { afterFanfare } from "../../hooks/useTallySound";
 
@@ -302,13 +305,15 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
   const done = shown >= steps;
   // (the screen follows the lines down as they come)
   useFollowReveal(shown);
+  // (the tower is still over it, winning the floor: the lines wait)
+  const climbing = useClimbing((c) => c.on) && !review;
   useEffect(() => {
-    if (done) return;
+    if (done || climbing) return;
     // The first line waits for the round's fanfare to pass
     if (shown === 0) return afterFanfare(400, () => setShown(1));
     const id = setTimeout(() => setShown((n) => n + 1), STEP_MS);
     return () => clearTimeout(id);
-  }, [shown, done]);
+  }, [shown, done, climbing]);
   // A tick per line, higher each time, and the total (once per floor;
   // looked at again, quiet)
   useTallySound(review || !result ? null : result, shown, steps, skipped);
@@ -459,6 +464,7 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
               : t("babel.choice.title", { floor })}
         </h1>
         <BabelScroll>
+          <BabelSideTower floor={floor} passed />
           {/* The jump, over everything */}
           {!result?.bonus && (
             <div
@@ -509,7 +515,12 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
           {!isMobile && <div className="babel-v4-actions">{action}</div>}
         </BabelScroll>
       </div>
-      {isMobile && <div className="screen-actions">{action}</div>}
+      {isMobile && (
+        <div className="screen-actions">
+          {action}
+          {!review && <BabelTowerButton />}
+        </div>
+      )}
     </>
   );
 }

@@ -6,7 +6,7 @@ import { useNavigate } from "react-router-dom";
 import SegmentedTabs from "../../atoms/SegmentedTabs";
 import TopScores from "../../atoms/TopScores";
 import DifficultyTag from "../../atoms/DifficultyTag";
-import BabelTower from "../../atoms/BabelTower";
+import { BabelSideTower } from "../../atoms/BabelTower";
 import WordListDisplay from "../../atoms/WordListDisplay";
 import StatBox from "../../atoms/StatBox";
 import { BabelCardsPanel } from "./BabelPanels";
@@ -20,7 +20,6 @@ import useBabelStore from "../../store/useBabelStore";
 import useGameStore from "../../store/useGameStore";
 import useMobileLayout from "../../hooks/useMobileLayout";
 import { resetBabelRun, startBabelRun } from "../../modes/babel/controller";
-import { computeEffects } from "../../modes/babel/cards";
 import { BOSS_FLOOR } from "../../modes/babel/floors";
 import { requestExit } from "../../utils/leaveToHome";
 import { saveRoomSession } from "../../realtime/roomSession";
@@ -246,13 +245,7 @@ export default function BabelSummary() {
           {won ? t("babel.summary.won") : t("babel.summary.lost")}
         </h1>
         <BabelScroll>
-          <BabelTower
-            floor={reached}
-            passed={won}
-            lost={!won}
-            noShop={computeEffects(allCards).noShop}
-            className="babel-box-tower"
-          />
+          <BabelSideTower floor={reached} passed={won} lost={!won} />
           {won && bossId && (
             <p className="babel-summary__boss">
               {t("babel.boss")}: {t(`babel.bosses.${bossId}.name`)}

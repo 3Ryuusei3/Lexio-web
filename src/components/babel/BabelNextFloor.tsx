@@ -1,6 +1,7 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import BabelTower from "../../atoms/BabelTower";
+import BabelTower, { BabelSideTower } from "../../atoms/BabelTower";
 import BabelPanelActions from "./BabelPanelActions";
 import {
   BabelCardsPanel,
@@ -26,7 +27,6 @@ import useGameStore from "../../store/useGameStore";
 import { useRoomRealtimeStore } from "../../realtime/roomRealtime";
 import { canSteer, sendBabelAction } from "../../modes/babel/room";
 import useCaptainName from "../../modes/babel/useCaptainName";
-import { computeEffects } from "../../modes/babel/cards";
 import { BOSS_FLOOR, ELITE_FLOORS, eliteTier } from "../../modes/babel/floors";
 import { BossInfoContent, EliteInfoContent } from "../../atoms/BabelBossInfo";
 import BabelScroll from "../../atoms/BabelScroll";
@@ -35,7 +35,9 @@ import { BabelNavArrows } from "../../atoms/BabelReview";
 import BabelPlayersButton from "../../atoms/BabelPlayersButton";
 
 import { primeMobileKeyboard } from "../../utils/mobileKeyboard";
+import BabelTowerButton from "../../atoms/BabelTowerButton";
 import FitText from "../../atoms/FitText";
+import SegmentedTabs from "../../atoms/SegmentedTabs";
 
 /**
  * The antesala: right before a floor (after the card, the shop or the
@@ -51,7 +53,6 @@ export default function BabelNextFloor() {
   const multi = useBabelStore((s) => s.multi);
   const captainName = useCaptainName();
   const mine = !multi || canSteer();
-  const effects = computeEffects(cards);
   const next = floor + 1;
   const isBoss = next >= BOSS_FLOOR;
   // Crossroads: the normal floor or its elite version (captain / host)
@@ -80,6 +81,8 @@ export default function BabelNextFloor() {
         elite: votedPaths.filter((v) => v).length,
       }
     : undefined;
+  // Phones: the tower is the antesala's own view (a tab beside your cards)
+  const [tab, setTab] = useState<"tower" | "cards">("tower");
   // New since the last floor: picked after it, or bought / won at this stop
   const newIds = cards.filter((c) => (c.since ?? -1) >= floor).map((c) => c.id);
 
@@ -122,11 +125,13 @@ export default function BabelNextFloor() {
           else setPlanDone(true);
         }}
       >
-        {ready
-          ? `✓ ${t("babel.plan.done")}`
-          : bossOptions
-            ? t("babel.plan.pickBoss")
-            : t("babel.plan.pickFirst")}
+        <FitText>
+          {ready
+            ? `✓ ${t("babel.plan.done")}`
+            : bossOptions
+              ? t("babel.plan.pickBoss")
+              : t("babel.plan.pickFirst")}
+        </FitText>
       </button>
     ) : (
       <button type="button" className="btn btn--babel" disabled>
@@ -145,7 +150,7 @@ export default function BabelNextFloor() {
           </h1>
           <BabelScroll>
             {/* The tower, as on every antesala */}
-            <BabelTower floor={floor} passed noShop={effects.noShop} className="babel-box-tower" />
+            <BabelSideTower floor={floor} passed />
             {/* Oráculo first, on its own; then the strategy cards */}
             {bossOptions ? (
               <BabelOraclePanel mine={mine} />
@@ -215,6 +220,7 @@ export default function BabelNextFloor() {
         )}
         {multi && <BabelPlayersButton />}
         {introAction}
+        <BabelTowerButton />
       </>
     );
     return (
@@ -228,6 +234,7 @@ export default function BabelNextFloor() {
             {isBoss ? t("babel.ante.boss") : t("babel.intro.elite", { floor: next })}
           </h1>
           <BabelScroll>
+            <BabelSideTower floor={floor} passed />
             <div className="boss-info babel-floor-intro">
               {isBoss ? (
                 <BossInfoContent bossId={bossId} />
@@ -249,19 +256,23 @@ export default function BabelNextFloor() {
   const myPathVote = myId !== null ? pathVotes[String(myId)] : undefined;
   const action = multi && mustPick && !mine ? (
     <button type="button" className="btn btn--babel" disabled>
-      {myPathVote !== undefined
-        ? t("babel.room.votedShort")
-        : pathTied
-          ? t("babel.path.tie")
-          : t("babel.path.pickFirst")}
+      <FitText>
+        {myPathVote !== undefined
+          ? t("babel.room.votedShort")
+          : pathTied
+            ? t("babel.path.tie")
+            : t("babel.path.pickFirst")}
+      </FitText>
     </button>
   ) : mine && (mustPick || mustPlan) ? (
     <button type="button" className="btn btn--babel babel-climb-btn" disabled>
-      {mustPick
-        ? pathTied
-          ? t("babel.path.tie")
-          : t("babel.path.pickFirst")
-        : t("babel.plan.pickFirst")}
+      <FitText>
+        {mustPick
+          ? pathTied
+            ? t("babel.path.tie")
+            : t("babel.path.pickFirst")
+          : t("babel.plan.pickFirst")}
+      </FitText>
     </button>
   ) : mine ? (
     <button
@@ -273,17 +284,19 @@ export default function BabelNextFloor() {
       }}
       autoFocus
     >
-      {readyCheck && !everyoneReady
-        ? forceArmed
-          ? t("babel.ready.forceAgain")
-          : t("babel.ready.waiting", { count: readyCount, total: voters.length })
-        : isBoss
-          ? `★ ${t("babel.ante.startBoss")}`
-          : // (phones: short, it has to fit beside the arrow and the
-            // players)
-            fork && eliteNext === true
-            ? `▲ ${t(isMobile ? "babel.ante.startEliteShort" : "babel.ante.startElite", { floor: next })}`
-            : `▲ ${t(isMobile ? "babel.ante.startShort" : "babel.ante.start", { floor: next })}`}
+      <FitText>
+        {readyCheck && !everyoneReady
+          ? forceArmed
+            ? t("babel.ready.forceAgain")
+            : t("babel.ready.waiting", { count: readyCount, total: voters.length })
+          : isBoss
+            ? `★ ${t("babel.ante.startBoss")}`
+            : // (phones: short, it has to fit beside the arrow and the
+              // players)
+              fork && eliteNext === true
+              ? `▲ ${t(isMobile ? "babel.ante.startEliteShort" : "babel.ante.startElite", { floor: next })}`
+              : `▲ ${t(isMobile ? "babel.ante.startShort" : "babel.ante.start", { floor: next })}`}
+      </FitText>
     </button>
   ) : readyCheck ? (
     <button
@@ -291,9 +304,11 @@ export default function BabelNextFloor() {
       className={`btn ${imReady ? "btn--win" : "btn--babel"}`}
       onClick={() => sendBabelAction({ type: "ready", value: !imReady })}
     >
-      {imReady
-        ? `✓ ${t("babel.ready.done", { count: readyCount, total: voters.length })}`
-        : t("babel.ready.me")}
+      <FitText>
+        {imReady
+          ? `✓ ${t("babel.ready.done", { count: readyCount, total: voters.length })}`
+          : t("babel.ready.me")}
+      </FitText>
     </button>
   ) : (
     <button type="button" className="btn btn--babel" disabled>
@@ -325,12 +340,7 @@ export default function BabelNextFloor() {
             {t("babel.path.screen", { floor: next })}
           </h1>
           <BabelScroll>
-            <BabelTower
-              floor={floor}
-              passed
-              noShop={effects.noShop}
-              className="babel-box-tower"
-            />
+            <BabelSideTower floor={floor} passed />
             <div className="babel-path-screen">{forkPanel}</div>
             {!isMobile && (
               <div className="babel-v4-actions">
@@ -367,28 +377,40 @@ export default function BabelNextFloor() {
             : t("babel.ante.title", { floor: next })}
         </h1>
         <BabelScroll>
-          <BabelTower
-            floor={floor}
-            passed
-            noShop={effects.noShop}
-            className="babel-box-tower"
-          />
+          <BabelSideTower floor={floor} passed />
           {/* (no run numbers here: the purse shows lives and coins, and the
               two columns take the height, the next floor and your cards) */}
-          <div className={`babel-v4-panels babel-ante-panels ${fork ? "is-fork" : ""}`}>
-            <div className="babel-ante-next">
-              {fork ? (
-                // Crossroads (path taken): still there, to change it
-                forkPanel
+          {isMobile ? (
+            // The next floor, then the tower as tall as the room left, or
+            // your cards
+            <div className="babel-ante-phone">
+              <BabelNextPanel floor={next} />
+              <BabelPlanSummary mine={mine} />
+              <SegmentedTabs
+                tabs={[
+                  { key: "tower", label: t("babel.ante.tower") },
+                  { key: "cards", label: t("babel.tabs.owned", { n: cards.length }) },
+                ]}
+                active={tab}
+                onChange={setTab}
+              />
+              {tab === "tower" ? (
+                <BabelTower floor={floor} passed />
               ) : (
-                <BabelNextPanel floor={next} />
+                <BabelCardsPanel newCardIds={newIds} />
               )}
             </div>
-            <div className="babel-ante-side">
-              <BabelPlanSummary mine={mine} />
-              <BabelCardsPanel newCardIds={newIds} />
+          ) : (
+            <div className="babel-v4-panels babel-ante-panels">
+              <div className="babel-ante-next">
+                <BabelNextPanel floor={next} />
+              </div>
+              <div className="babel-ante-side">
+                <BabelPlanSummary mine={mine} />
+                <BabelCardsPanel newCardIds={newIds} />
+              </div>
             </div>
-          </div>
+          )}
           {!isMobile && (
             <div className="babel-v4-actions">
               <BabelNavArrows>

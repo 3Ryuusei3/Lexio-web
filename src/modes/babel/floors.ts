@@ -18,6 +18,13 @@ export const BOSS_FLOOR = 10;
 export const SHOP_AFTER_FLOORS = [3, 9];
 /** An event after these floors: +5 s per floor, a random card or coins */
 export const EVENT_AFTER_FLOORS = [6];
+/** The stop on the way up after a floor, if there is one */
+export const stopAfter = (floor: number): "shop" | "event" | null =>
+  SHOP_AFTER_FLOORS.includes(floor) ? "shop" : EVENT_AFTER_FLOORS.includes(floor) ? "event" : null;
+/** How high a floor is in the drawn tower, where every stop is a storey too
+ *  (floor 1 = 1; the stop after a floor, one over it) */
+export const towerLevel = (floor: number) =>
+  floor + [...SHOP_AFTER_FLOORS, ...EVENT_AFTER_FLOORS].filter((s) => s < floor).length;
 /** The event's extra floor ("piso dorado"): short and easy, no challenges,
  *  its word points ×2 and its coins count; but it isn't a floor climbed (no
  *  climb points nor ×0,05, no card after it). Failing it costs nothing */

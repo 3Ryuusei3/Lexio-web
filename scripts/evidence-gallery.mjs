@@ -7,6 +7,7 @@
 //   { "title": "…", "note": "…", "sections": [
 //     { "title": "…", "text": "…", "desktop": "01-d.png", "mobile": "01-m.png" },
 //     { "title": "…", "before": "a.png", "after": "b.png", "phone": true } ] }
+// An .mp4 works too (an animation: it plays on its own, over and over).
 // Any image may be missing; "labels": ["…", "…"] names a pair that isn't
 // before / now. It writes <folder>/index.html.
 import fs from "node:fs";
@@ -24,6 +25,10 @@ const esc = (s = "") =>
   s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const figure = (file, label, size) => {
   if (!file) return "";
+  if (/\.mp4$/i.test(file)) {
+    const video = fs.readFileSync(path.resolve(folder, file)).toString("base64");
+    return `<figure class="${size}"><video controls autoplay loop muted playsinline src="data:video/mp4;base64,${video}"></video><figcaption>${esc(label)}</figcaption></figure>`;
+  }
   const type = /\.jpe?g$/i.test(file) ? "jpeg" : "png";
   const data = fs.readFileSync(path.resolve(folder, file)).toString("base64");
   return `<figure class="${size}"><img alt="${esc(label)}" src="data:image/${type};base64,${data}"><figcaption>${esc(label)}</figcaption></figure>`;
@@ -50,7 +55,7 @@ body{margin:0;padding:32px 24px;background:#1b0a33;color:#f6eefc;font:16px/1.5 s
 main{max-width:1240px;margin:auto}h1{margin:0 0 4px}h2{margin:48px 0 2px}p{margin:0 0 14px;color:#cdbbe6}
 .row{display:flex;gap:18px;align-items:flex-start}figure{margin:0}
 .desktop{flex:1 1 0;min-width:0}.half{flex:1 1 0;min-width:0}.phone{width:24.2%}
-img{display:block;width:100%;border-radius:10px;cursor:zoom-in}figcaption{margin-top:6px;font-size:13px;color:#cdbbe6}
+img,video{display:block;width:100%;border-radius:10px}img{cursor:zoom-in}figcaption{margin-top:6px;font-size:13px;color:#cdbbe6}
 .zoom{position:fixed;inset:0;background:#000d;display:grid;place-items:center;cursor:zoom-out}
 .zoom img{width:auto;max-width:96vw;max-height:96vh;cursor:zoom-out}
 @media(max-width:640px){.row{flex-wrap:wrap}.desktop,.half{flex-basis:100%}.phone{width:60%}}

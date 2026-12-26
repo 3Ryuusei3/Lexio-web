@@ -79,6 +79,8 @@ export interface BabelInsights {
   paths: { floor: number; elite: number; normal: number; played: number; passed: number }[];
   shop: CountRow[];
   rerolls: { shop: number; shopCoins: number; choice: number };
+  /** Card choices, and how many ended with none taken */
+  choices: { all: number; none: number };
   jackpot: { plays: number; paid: number; won: number; spread: number[] };
   chest: { opens: number; empty: number; cards: Record<string, number> };
   events: CountRow[];
@@ -132,6 +134,7 @@ export function computeBabelInsights(rows: BabelRunRow[]): BabelInsights {
     return r;
   };
   const rerolls = { shop: 0, shopCoins: 0, choice: 0 };
+  const choices = { all: 0, none: 0 };
   const jackpot = { plays: 0, paid: 0, won: 0, spread: Array.from({ length: 16 }, () => 0) };
   const chest = { opens: 0, empty: 0, cards: {} as Record<string, number> };
   const bosses = new Map<string, { boss: string; reached: number; beaten: number }>();
@@ -193,6 +196,8 @@ export function computeBabelInsights(rows: BabelRunRow[]): BabelInsights {
     for (const e of run.log ?? []) {
       switch (e.type) {
         case "pick":
+          choices.all += 1;
+          if (!e.id) choices.none += 1;
           for (const id of e.offered ?? []) card(id).offered += 1;
           if (e.id) {
             card(e.id).picked += 1;
@@ -274,6 +279,7 @@ export function computeBabelInsights(rows: BabelRunRow[]): BabelInsights {
     paths: [...paths.values()].sort((a, b) => a.floor - b.floor),
     shop: [...shop.values()],
     rerolls,
+    choices,
     jackpot,
     chest,
     events: [...events.values()],

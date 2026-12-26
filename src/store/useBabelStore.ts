@@ -79,7 +79,7 @@ export type BabelReveal = (
 
 /** One thing in the run's log */
 export interface BabelLogEntry {
-  /** pick: a card or relic chosen · buy · reroll (shop: the new offers in
+  /** pick: a card or relic chosen (no id: none taken) · buy · reroll (shop: the new offers in
    *  `offered`; a choice's, none) · event (also the elite or normal path)
    *  · shop: what a shop opened with · upgrade: Herrero's card · swap:
    *  Trueque (id given, got received) · plan: a strategy card's choice */
@@ -137,6 +137,9 @@ export interface BabelRunState {
   carriedSeconds: number;
   /** Cards offered after the floor just passed */
   choice: string[] | null;
+  /** None of the cards offered can be taken too (not with relics, nor in a
+   *  room whose host has an older app) */
+  canSkip: boolean;
   /** Card picked after the floor just passed (shown in its summary) */
   picked: string | null;
   /** The cards offered after the last floor and the ones taken (to look at
@@ -353,6 +356,7 @@ export const INITIAL_RUN: BabelRunState = {
   bossOptions: null,
   carriedSeconds: 0,
   choice: null,
+  canSkip: false,
   picked: null,
   lastChoice: null,
   lastPicked: [],

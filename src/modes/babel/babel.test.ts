@@ -41,7 +41,9 @@ import {
   floorTime,
   fateOptions,
   shopAfter,
+  stopAfter,
   tideDelta,
+  towerLevel,
 } from "./floors";
 import { blackoutCount, bossPhase, BOSSES, ELITE_RULES, eliteRules } from "./bosses";
 import { eliteTier } from "./floors";
@@ -177,8 +179,8 @@ describe("cards", () => {
       const owned = [{ id: "hourglass", upgraded: false }];
       const choice = drawChoice(owned);
       const [a, b] = choice;
-      expect(choice).toHaveLength(4);
-      expect(new Set(choice).size).toBe(4);
+      expect(choice).toHaveLength(3);
+      expect(new Set(choice).size).toBe(3);
       expect(choice).not.toContain("hourglass");
       expect(CARDS.find((c) => c.id === a)!.kind).toBe("advantage");
       expect(CARDS.find((c) => c.id === b)!.kind).toBe("pact");
@@ -603,14 +605,22 @@ describe("new cards", () => {
     }
   });
 
-  it("every choice has 4 cards, an advantage and a pact among them", () => {
+  it("every choice has 3 cards, an advantage and a pact among them", () => {
     for (let i = 0; i < 60; i++) {
       const choice = drawChoice([], Math.random, { floor: 2 });
-      expect(choice).toHaveLength(4);
-      expect(new Set(choice).size).toBe(4);
+      expect(choice).toHaveLength(3);
+      expect(new Set(choice).size).toBe(3);
       expect(choice.some((id) => CARD_BY_ID[id].kind === "advantage")).toBe(true);
       expect(choice.some((id) => CARD_BY_ID[id].kind === "pact")).toBe(true);
     }
+  });
+
+  it("a strategy card still comes in about one choice in three", () => {
+    let n = 0;
+    for (let i = 0; i < 4000; i++)
+      if (drawChoice([], Math.random, { floor: 4 }).some((id) => CARD_BY_ID[id].kind === "strategy")) n++;
+    expect(n / 4000).toBeGreaterThan(0.3);
+    expect(n / 4000).toBeLessThan(0.42);
   });
 
   it("every card but the old bonuses has its families listed", () => {
@@ -621,7 +631,7 @@ describe("new cards", () => {
     }
   });
 
-  it("with 2 cards of a family, one of the 4 is of it", () => {
+  it("with 2 cards of a family, one of the 3 is of it", () => {
     const owned = [
       { id: "pocket", upgraded: false },
       { id: "interest", upgraded: false },
@@ -1027,7 +1037,7 @@ describe("BABEL: holding coins or lives pays up to a point, pacts always cost", 
 });
 
 describe("BABEL ESTRATEGA", () => {
-  it("with 2 of its cards, one of the 4 is of it (a strategy card when the rest are taken)", () => {
+  it("with 2 of its cards, one of the 3 is of it (a strategy card when the rest are taken)", () => {
     const owned = ["echo", "shield", "noTip"].map((id) => ({ id, upgraded: false }));
     for (let i = 0; i < 100; i++)
       expect(drawChoice(owned, Math.random, { floor: 4 }).some((id) => cardFamilies(id).includes("estratega"))).toBe(true);
@@ -1065,5 +1075,13 @@ describe("cards that make no sense with the run's boss", () => {
     useBabelStore.setState({ bossId: "thief" });
     expect(bossExclusions()).toEqual([]);
     useBabelStore.setState({ bossId: before });
+  });
+});
+
+describe("the drawn tower", () => {
+  it("every stop is a storey of its own, over its floor", () => {
+    const floors = Array.from({ length: FLOORS }, (_, i) => i + 1);
+    expect(floors.filter((f) => stopAfter(f))).toEqual([3, 6, 9]);
+    expect([1, 3, 4, 6, 7, 9, 10].map(towerLevel)).toEqual([1, 3, 5, 7, 9, 11, 13]);
   });
 });
