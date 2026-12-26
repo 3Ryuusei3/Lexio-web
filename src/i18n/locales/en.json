@@ -101,7 +101,7 @@
   },
   "gameStart": {
     "nameAndDifficulty": "ENTER YOUR NAME AND CHOOSE DIFFICULTY",
-    "nameError": "3 TO 12 CHARACTERS, AT LEAST 3 LETTERS OR NUMBERS, NO ACCENTS",
+    "nameError": "3 TO 12 CHARACTERS, AT LEAST 3 LETTERS OR NUMBERS, NO ACCENTS (Ñ IS FINE)",
     "learnToPlay": "LEARN HOW TO PLAY HERE",
     "startDaily": "START DAILY CHALLENGE",
     "howToPlayButton": "HOW TO PLAY",
@@ -132,7 +132,7 @@
     "nameHint": "THIS IS HOW OTHER PLAYERS WILL SEE YOU",
     "groupName": "GROUP NAME",
     "groupNameHint": "YOUR NAME IN THE GLOBAL RANKING",
-    "groupNameError": "GROUP NAME: 3 TO 12 CHARACTERS, AT LEAST 3 LETTERS OR NUMBERS, NO ACCENTS",
+    "groupNameError": "GROUP NAME: 3 TO 12 CHARACTERS, AT LEAST 3 LETTERS OR NUMBERS, NO ACCENTS (Ñ IS FINE)",
     "startBabel": "START BABEL ON {{difficulty}}",
     "groupNameTaken": "THAT NAME BELONGS TO AN ACCOUNT OR A CLAN",
     "practiceDaily": "PRACTISE THE CHALLENGE"
@@ -172,15 +172,12 @@
     "waitingForHost": "WAITING FOR THE HOST...",
     "continue": "Continue",
     "retry": "Retry",
-    "reconnect": "Reconnect",
     "playAgain": "Play again",
     "creatingNewRoom": "Creating new room...",
     "exit": "EXIT",
     "backHome": "BACK TO HOME",
     "skipLevel": "Skip level",
     "hint": "Hint",
-    "showBoard": "SHOW BOARD",
-    "hideBoard": "HIDE BOARD",
     "exitConfirmTitle": "BACK TO HOME?",
     "exitConfirmText": "YOU'LL LOSE THIS GAME'S PROGRESS.",
     "exitGameTitle": "LEAVE THE GAME?",
@@ -478,8 +475,14 @@
     "kickError": "THE PLAYER COULDN'T BE REMOVED",
     "kicked": "THE HOST REMOVED YOU FROM THE ROOM",
     "closed": "THE HOST CLOSED THE ROOM",
-    "showCode": "SHOW THE QR AND CODE",
+    "showCode": "THE ROOM: QR AND PLAYERS",
+    "online": "ONLINE",
+    "offline": "OFFLINE",
     "joinIn": "JOIN THE ROOM",
+    "joinTitle": "JOINING A ROOM",
+    "joinAs": "YOU'LL PLAY AS",
+    "joinName": "WHAT'S YOUR NAME?",
+    "joinCode": "ROOM CODE",
     "startGame": "START GAME",
     "group": "GROUP",
     "created": "ROOM READY!",
@@ -1487,8 +1490,9 @@
       "waitingHost": "WAITING FOR THE HOST",
       "captain": "CAPTAIN",
       "makeCaptain": "MAKE CAPTAIN",
-      "captainNote": "THIS SCREEN SHOWS THE BOARD. THE CAPTAIN USES THE POWERS FROM THEIR PHONE (FREEZE AND CLIMB); CARDS ARE VOTED BY EVERYONE. IF THEY LEAVE, THE NEXT ONE TAKES OVER.",
-      "captainNoteShared": "THE CAPTAIN USES THE POWERS (FREEZE AND CLIMB); CARDS ARE VOTED BY EVERYONE. IF THEY LEAVE, THE NEXT ONE TAKES OVER.",
+      "changeNote": "THE CAPTAIN USES THE POWERS, BUYS AND SAYS WHEN TO GO ON. IF THEY DISCONNECT, SOMEONE ELSE TAKES OVER UNTIL THEY'RE BACK.",
+      "captainNote": "THIS SCREEN SHOWS THE BOARD. THE CAPTAIN USES THE POWERS FROM THEIR PHONE (FREEZE AND CLIMB); CARDS ARE VOTED BY EVERYONE. IF THEY DISCONNECT, SOMEONE ELSE TAKES OVER UNTIL THEY'RE BACK.",
+      "captainNoteShared": "THE CAPTAIN USES THE POWERS (FREEZE AND CLIMB); CARDS ARE VOTED BY EVERYONE. IF THEY DISCONNECT, SOMEONE ELSE TAKES OVER UNTIL THEY'RE BACK.",
       "captainIs": "THE CAPTAIN IS {{name}}",
       "noCaptain": "NO CAPTAIN YET",
       "captainUses": "USES THE CARDS",
@@ -1775,6 +1779,7 @@
     "eventGolden": "LOOK FOR THE SHINING WORD ON EVERY FLOOR",
     "eventHotFloor": "THIS FLOOR IS ON FIRE: YOUR WORDS COUNT ×1.5!",
     "eventDiscount": "THE FLOOR 9 SHOP WILL BE HALF PRICE",
+    "giftsIntro": "PRESENTS! TAP THEM TOGETHER ON YOUR PHONES TO OPEN THEM",
     "tilesIntro": "SPECIAL TILES: EVERY WORD WITH THAT LETTER GIVES ×2 POINTS, $ A COIN OR +2 SECONDS",
     "path": {
       "title": "CROSSROADS · FLOOR {{floor}}: CHOOSE A PATH",
@@ -2111,7 +2116,7 @@
     "rules": {
       "quickHints": {
         "name": "QUICK HINTS",
-        "desc": "5 HINT LETTERS AND ANOTHER EVERY 8 S"
+        "desc": "{{n}} HINT LETTERS AND ANOTHER EVERY 8 S"
       },
       "longCombo": {
         "name": "LONG COMBO",
@@ -2152,7 +2157,7 @@
       },
       "noHints": {
         "name": "FEW HINTS",
-        "desc": "NO LETTERS AT THE START, A HINT EVERY 30 S (2 AT MOST) AND ONE EVERY 5 WORDS"
+        "desc": "NO LETTERS AT THE START, A HINT EVERY 30 S ({{max}} AT MOST) AND ONE EVERY {{words}} WORDS"
       },
       "heavyBar": {
         "name": "HEAVY BAR",
@@ -2197,7 +2202,7 @@
       "rules": "WHAT ERA {{era}} BRINGS",
       "level": "YOUR FIRST LEVEL",
       "hintsName": "HINTS TO SPARE",
-      "hintsDesc": "5 HINT LETTERS AND ANOTHER EVERY 8 S, TO WARM UP"
+      "hintsDesc": "{{n}} HINT LETTERS AND ANOTHER EVERY 8 S, TO WARM UP"
     },
     "lexioSign": "LEXIO MODE!",
     "superSign": "SUPER LEXIO!",
@@ -2282,7 +2287,7 @@
       "infinite": "LEVEL AFTER LEVEL, UNTIL THE CLOCK BEATS YOU",
       "babel": "CLIMB 10 FLOORS WITH CARDS AND BEAT THE BOSS",
       "daily": "ONE BOARD A DAY, THE SAME FOR EVERYONE",
-      "fiesta": "CRAZY PARTY MINIGAMES WITH A TV",
+      "fiesta": "CRAZY PARTY MINIGAMES, TV OR NOT",
       "sprint": "5 WORDS AND ON TO THE NEXT LEVEL. YOU HAVE 2:30, RUN!"
     },
     "tags": {
@@ -2297,7 +2302,7 @@
       "infinite": "REACH EACH LEVEL'S GOAL TO KEEP GOING. THE HIGHER YOU CLIMB, THE LESS TIME AND THE MORE CHALLENGES.",
       "babel": "CLIMB 10 FLOORS. AFTER EACH ONE YOU PICK A CARD THAT CHANGES THE GAME, AND THE BOSS WAITS AT THE TOP.",
       "daily": "ONE ROUND WITH THE BOARD OF THE DAY, EXACTLY THE SAME FOR EVERYONE. COMPARE YOUR SCORE WITH EVERYONE ELSE'S.",
-      "fiesta": "GROUP MINIGAMES: THE TV SHOWS THE GAME AND EVERYONE PLAYS ON THEIR PHONE, AS A TEAM OR ON THEIR OWN.",
+      "fiesta": "GROUP MINIGAMES: EVERYONE PLAYS ON THEIR PHONE, WITH A TV FOR ALL OR WITHOUT ONE, AS A TEAM OR ON THEIR OWN.",
       "sprint": "FIND THE WORDS EACH LEVEL ASKS FOR AND JUMP TO THE NEXT. YOU ONLY HAVE 2 AND A HALF MINUTES: HOW FAR CAN YOU GO?"
     },
     "explainRoom": {
@@ -2571,7 +2576,7 @@
       "reserved": "THAT NAME CAN'T BE USED"
     },
     "errors": {
-      "nameInvalid": "3 TO 12 CHARACTERS, AT LEAST 3 LETTERS OR NUMBERS, NO ACCENTS",
+      "nameInvalid": "3 TO 12 CHARACTERS, AT LEAST 3 LETTERS OR NUMBERS, NO ACCENTS (Ñ IS FINE)",
       "nameReserved": "THAT NAME CAN'T BE USED",
       "nameTaken": "THAT NAME IS ALREADY TAKEN",
       "nameCooldown": "YOU CAN ONLY CHANGE YOUR NAME ONCE EVERY 30 DAYS",
@@ -2678,7 +2683,7 @@
     "joinPromptGuest": "CREATE AN ACCOUNT TO JOIN {{name}}",
     "joinButton": "JOIN",
     "errors": {
-      "nameInvalid": "3 TO 12 CHARACTERS, AT LEAST 3 LETTERS OR NUMBERS, NO ACCENTS",
+      "nameInvalid": "3 TO 12 CHARACTERS, AT LEAST 3 LETTERS OR NUMBERS, NO ACCENTS (Ñ IS FINE)",
       "nameReserved": "THAT NAME CAN'T BE USED",
       "nameTaken": "THAT NAME IS ALREADY TAKEN",
       "nameCooldown": "THE NAME CAN ONLY BE CHANGED ONCE EVERY 30 DAYS",
@@ -2710,24 +2715,26 @@
       "todos": "EACH ONE SCORES THEIR OWN POINTS"
     },
     "home": {
-      "mainScreenOnly": "FIESTA IS PLAYED WITH A MAIN SCREEN (A TV OR A COMPUTER) AND EACH PLAYER ON THEIR PHONE",
       "next": "NEXT",
       "joinTitle": "HOW YOU PLAY FROM HERE",
       "joinSteps": "TO JOIN",
       "joinStep": {
-        "1": "THE MAIN SCREEN (THE TV) SHOWS A QR AND THE ROOM CODE",
+        "1": "WHOEVER CREATES THE ROOM SHOWS A QR AND THE CODE",
         "2": "SCAN THE QR WITH YOUR PHONE OR TYPE THE CODE ON THE LEFT",
-        "3": "THIS DEVICE IS YOUR REMOTE: YOU ANSWER HERE AND THE GAMES SHOW ON THE TV"
+        "3": "THIS DEVICE IS YOUR REMOTE: YOU ANSWER HERE, WITH A TV OR WITHOUT"
       },
       "joinGames": "THE GAMES",
       "phoneHost": {
         "title": "IS THIS PHONE THE TV?",
         "text": "WHOEVER CREATES THE ROOM IS THE MAIN SCREEN: IT SHOWS THE GAMES TO EVERYONE AND DOESN'T PLAY. THE OTHERS JOIN WITH THEIR PHONES.",
-        "tip": "CREATE IT HERE ONLY IF YOU WILL MIRROR THE SCREEN TO A TV OR IT IS A TABLET. TO PLAY, JOIN THE TV'S ROOM.",
+        "tip": "CREATE IT HERE ONLY IF YOU WILL MIRROR THE SCREEN TO A TV OR IT IS A TABLET. TO PLAY, DO IT WITHOUT A TV OR JOIN A ROOM.",
         "join": "I'LL JOIN INSTEAD",
-        "create": "CREATE ANYWAY"
+        "create": "CREATE ANYWAY",
+        "phones": "ALL PLAY WITHOUT A TV"
       },
-      "create": "CREATE THE PARTY ROOM"
+      "create": "CREATE THE PARTY ROOM",
+      "withScreen": "THIS SCREEN SHOWS THE GAMES AND EACH ONE PLAYS ON THEIR PHONE",
+      "noScreen": "EVERYONE PLAYS ON THEIR PHONE, YOU TOO. WITHOUT THE 4 GAMES THAT NEED A TV"
     },
     "room": {
       "list": "GAME LIST",
@@ -2770,10 +2777,13 @@
           "todos": "EACH ON THEIR OWN",
           "both": "TEAM OR EACH ON THEIR OWN"
         },
-        "fromPlayers": "FROM {{n}} PLAYERS"
+        "fromPlayers": "FROM {{n}} PLAYERS",
+        "needsTv": "NEEDS A MAIN SCREEN",
+        "longs_phones": "LONG · WITH MORE TIME"
       },
       "host": "HOST",
       "makeHost": "MAKE HOST",
+      "changeNote": "THE HOST HAS THE REMOTE: THEY SAY WHEN TO GO ON FROM THEIR PHONE. YOU CAN GIVE IT TO SOMEONE ELSE.",
       "hostNote": "THE HOST HAS THE REMOTE: THEY SAY WHEN TO GO ON FROM THEIR PHONE. BY DEFAULT, THE FIRST ONE IN; THE TV CAN CHANGE IT HERE OR BY TAPPING ANOTHER PLAYER DURING THE PARTY.",
       "hostNotePhone": "THE HOST HAS THE REMOTE: THEY SAY WHEN TO GO ON, FROM THEIR PHONE",
       "choose": "HOW GAMES COME UP",
@@ -2786,7 +2796,8 @@
         "hand": "BEFORE EACH GAME, YOU PICK WHICH ONE"
       },
       "allGames": "ALL",
-      "allHint": "≈{{n}} MIN · ALL {{games}} GAMES, NONE TWICE"
+      "allHint": "≈{{n}} MIN · ALL {{games}} GAMES, NONE TWICE",
+      "noTvGames": "WITHOUT THE 4 THAT NEED A TV"
     },
     "tv": {
       "gameOf": "GAME {{n}} / {{total}}",
@@ -2846,7 +2857,9 @@
       "react": "REACT ON THE TV",
       "menu": "YOUR MENU",
       "startAll": "START FOR EVERYONE",
-      "picking": "{{name}} IS PICKING THE NEXT GAME"
+      "picking": "{{name}} IS PICKING THE NEXT GAME",
+      "stops": "{{name}} CAN STOP THE WHEEL",
+      "react_phones": "SEND AN EMOJI"
     },
     "result": {
       "points": "POINTS!",
@@ -2948,7 +2961,8 @@
         "role": {
           "1": "LOOK AT THE WORD ON THE TV OR YOUR PHONE",
           "2": "TAP YES OR NO",
-          "3": "QUICK, THE FUSE IS BURNING!"
+          "3": "QUICK, THE FUSE IS BURNING!",
+          "1_phones": "LOOK AT THE WORD"
         }
       },
       "intrusa": {
@@ -3130,12 +3144,14 @@
         "explain": {
           "1": "YOU HAVE 60 S TO MAKE THE LONGEST WORD WITH THE LETTERS",
           "2": "THE TV SHOWS HOW MANY LETTERS EACH PLAYER'S BEST WORD HAS, BUT NOT WHICH ONE",
-          "3": "WHOEVER FINDS THE LONGEST LOOKS FOR OTHERS JUST AS LONG; THE REST SCORE BY THE SIZE OF THEIRS"
+          "3": "WHOEVER FINDS THE LONGEST LOOKS FOR OTHERS JUST AS LONG; THE REST SCORE BY THE SIZE OF THEIRS",
+          "2_phones": "YOU'LL SEE HOW MANY LETTERS THE LONGEST ONE HAS"
         },
         "role": {
           "1": "FIND THE LONGEST WORD YOU CAN",
           "2": "A LONGER ONE REPLACES THE LAST ONE",
-          "3": "THE TV TELLS YOU HOW MANY LETTERS IT HAS"
+          "3": "THE TV TELLS YOU HOW MANY LETTERS IT HAS",
+          "3_phones": "UNDER THEM YOU SEE HOW MANY LETTERS IT HAS"
         },
         "extra": "+{{n}} MORE",
         "refuse": {
@@ -3168,7 +3184,8 @@
         "explain": {
           "1": "THE LETTERS NEVER CHANGE, BUT EVERY 16 S THE TV GIVES AN ORDER",
           "2": "TYPE A WORD THAT OBEYS IT BEFORE THE TOCK",
-          "3": "EACH ORDER IN A ROW IS WORTH MORE: ×1, ×2, ×3, ×4. MISS ONE AND YOU'RE BACK TO ×1"
+          "3": "EACH ORDER IN A ROW IS WORTH MORE: ×1, ×2, ×3, ×4. MISS ONE AND YOU'RE BACK TO ×1",
+          "1_phones": "THE LETTERS NEVER CHANGE, BUT EVERY 16 S THERE'S AN ORDER"
         },
         "role": {
           "1": "CHECK WHAT THE ORDER ASKS FOR",
@@ -3307,7 +3324,8 @@
         "explain": {
           "1": "GET FROM THE TOP WORD TO THE BOTTOM ONE",
           "2": "TAKING TURNS, EACH ONE CHANGES ONE LETTER, WITHOUT MOVING THE OTHERS: COLD → CORD",
-          "3": "THE TV SAYS HOW MANY STEPS ARE LEFT AT LEAST: GET THERE BEFORE TIME RUNS OUT!"
+          "3": "THE TV SAYS HOW MANY STEPS ARE LEFT AT LEAST: GET THERE BEFORE TIME RUNS OUT!",
+          "3_phones": "GET THERE BEFORE TIME RUNS OUT!"
         },
         "role": {
           "1": "ON YOUR TURN, CHANGE ONE LETTER OF THE LAST WORD",
@@ -3443,7 +3461,8 @@
         "explain": {
           "1": "MAKE UP A WORD THAT LOOKS REAL. IT HAS TO START WITH THE LETTERS SHOWN",
           "2": "THE TV MIXES THEM WITH A VERY RARE ONE THAT DOES EXIST. VOTE WHICH ONE",
-          "3": "3 WORDS. +100 IF YOU'RE RIGHT AND +50 FOR EACH ONE WHO VOTES YOURS"
+          "3": "3 WORDS. +100 IF YOU'RE RIGHT AND +50 FOR EACH ONE WHO VOTES YOURS",
+          "2_phones": "THEY ARE MIXED WITH A VERY RARE ONE THAT DOES EXIST. VOTE WHICH ONE"
         },
         "role": {
           "1": "MAKE UP A WORD THAT SOUNDS REAL: IT CAN'T EXIST!",
@@ -3467,7 +3486,8 @@
           "size": "4 TO 9 LETTERS",
           "real": "THAT ONE EXISTS! MAKE UP ANOTHER",
           "repeat": "SOMEONE WROTE THAT ONE"
-        }
+        },
+        "tv_phones": "THE GAME"
       },
       "derrumbe": {
         "name": "COLLAPSE",
@@ -3479,7 +3499,8 @@
         "explain": {
           "1": "THERE'S A WALL OF LETTERS ON THE TV AND ON YOUR PHONE",
           "2": "TYPE A WORD WITH THEM: ITS LETTERS BREAK AND NEW ONES FALL FOR EVERYONE",
-          "3": "LONG WORDS ARE WORTH MUCH MORE, BUT SOMEONE MAY TAKE YOUR LETTERS FIRST"
+          "3": "LONG WORDS ARE WORTH MUCH MORE, BUT SOMEONE MAY TAKE YOUR LETTERS FIRST",
+          "1_phones": "THERE'S A WALL OF LETTERS ON YOUR PHONE, THE SAME FOR EVERYONE"
         },
         "role": {
           "1": "MAKE WORDS WITH THE LETTERS ON THE WALL",
@@ -3827,15 +3848,15 @@
     "fiesta": {
       "s1": {
         "h": "MAKE ANAGRAMS",
-        "p": "AND MUCH MORE: QUICK WORD MINIGAMES TO PLAY IN A GROUP, WITH A TV AND YOUR PHONES."
+        "p": "AND MUCH MORE: QUICK WORD MINIGAMES TO PLAY IN A GROUP, WITH YOUR PHONES AND, IF YOU LIKE, A TV."
       },
       "s2": {
-        "h": "A TV AND PHONES",
-        "p": "WHOEVER CREATES THE ROOM PUTS UP THE MAIN SCREEN (TV OR COMPUTER) AND DOESN'T PLAY. THE REST JOIN WITH THE QR AND PLAY ON THEIR PHONES."
+        "h": "WITH A TV OR WITHOUT",
+        "p": "WITH A TV, WHOEVER CREATES THE ROOM PUTS UP THE MAIN SCREEN AND DOESN'T PLAY. WITHOUT ONE, YOU ALL PLAY ON YOUR PHONES. THE REST JOIN WITH THE QR."
       },
       "s3": {
         "h": "SPIN THE WHEEL",
-        "p": "THE WHEEL PICKS EACH GAME (OR YOU DO). THERE ARE SHORT ONES, TO ANSWER SUPER FAST, AND LONG ONES, WITH A BOARD ON THE TV."
+        "p": "THE WHEEL PICKS EACH GAME (OR YOU DO). THERE ARE SHORT ONES, TO ANSWER SUPER FAST, AND LONG ONES, WITH A BOARD."
       },
       "s4": {
         "h": "TEAM OR SOLO",
@@ -3847,7 +3868,7 @@
       },
       "s6": {
         "h": "PODIUM FOR ALL",
-        "p": "BEFORE EVERY GAME, THE TV EXPLAINS HOW TO PLAY. AT THE END, THE PODIUM. YOU NEVER LOSE A PARTY!"
+        "p": "BEFORE EVERY GAME YOU SEE HOW TO PLAY. AT THE END, THE PODIUM. YOU NEVER LOSE A PARTY!"
       },
       "ill": {
         "everyone": "POINTS FOR ALL!",

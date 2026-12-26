@@ -7,6 +7,7 @@ import { useEffect } from "react";
 import useGameStore from "../../store/useGameStore";
 import useBabelStore from "../../store/useBabelStore";
 import { useRoomRealtimeStore } from "../../realtime/roomRealtime";
+import { nextCaptain } from "./captain";
 import { restoreHostRun, startHostSync, startPlayerSync } from "./room";
 
 export default function useBabelRoom() {
@@ -30,13 +31,13 @@ export default function useBabelRoom() {
   // (The vote is closed by the captain or the host: once everyone voted, or
   // when its time is up; see BabelChoice)
 
-  // Host: there is always a captain who is in the room (the one picked, or
-  // the next one if they leave: the host when it plays, else a player)
+  // Host: there is always a captain who is in the room (./captain)
   const rtPlayers = useRoomRealtimeStore((s) => s.players);
   const online = useRoomRealtimeStore((s) => s.online);
   const presenceReady = useRoomRealtimeStore((s) => s.presenceReady);
   const hostPlays = useGameStore((s) => s.hostPlays);
   const captainId = useBabelStore((s) => s.captainId);
+  const captainAway = useBabelStore((s) => s.captainAway);
   useEffect(() => {
     if (!isHost || !presenceReady || rtPlayers.length === 0) return;
     const eligible = rtPlayers.filter(
@@ -44,11 +45,11 @@ export default function useBabelRoom() {
         (p.role === "player" || (hostPlays && p.id === playerId)) &&
         (p.id === playerId || online[`${p.role}:${p.id}`]),
     );
-    if (eligible.some((p) => p.id === captainId)) return;
-    const next =
-      (hostPlays && eligible.find((p) => p.id === playerId)) || eligible[0];
-    if (next && next.id !== captainId) {
-      useBabelStore.getState().patch({ captainId: next.id });
-    }
-  }, [isHost, presenceReady, rtPlayers, online, hostPlays, captainId, playerId]);
+    const next = nextCaptain(
+      { captainId, captainAway },
+      eligible.map((p) => p.id),
+      hostPlays ? playerId : null,
+    );
+    if (next) useBabelStore.getState().patch(next);
+  }, [isHost, presenceReady, rtPlayers, online, hostPlays, captainId, captainAway, playerId]);
 }

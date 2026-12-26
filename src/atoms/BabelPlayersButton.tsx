@@ -7,10 +7,13 @@ import closeIcon from "../assets/close.svg";
 import { useRoomRealtimeStore } from "../realtime/roomRealtime";
 import useMobileLayout from "../hooks/useMobileLayout";
 import useHostPlays from "../hooks/useHostPlays";
+import useRoomCaptain from "../hooks/useRoomCaptain";
+import RoomPlayersList from "./RoomPlayersList";
 
 /**
  * BABEL room, between floors: the players and their points (last round or
- * the total), in a window. Next to the screen's main button.
+ * the total), in a window; the captain and the main screen can also make
+ * someone else captain there. Next to the screen's main button.
  */
 export default function BabelPlayersButton() {
   const { t } = useTranslation();
@@ -24,6 +27,7 @@ export default function BabelPlayersButton() {
   // keeps one line of text
   const compact = useMobileLayout();
   const label = t("babel.room.players", { n: count });
+  const { canChange } = useRoomCaptain();
   return (
     <>
       <button
@@ -75,7 +79,21 @@ export default function BabelPlayersButton() {
                 <img src={closeIcon} alt="" width={16} height={16} />
               </button>
               <h2 className="won">{t("babel.room.players", { n: count })}</h2>
-              <RoomRankingPanel />
+              <RoomRankingPanel
+                more={
+                  canChange
+                    ? {
+                        label: t("babel.room.captain"),
+                        content: (
+                          <div className="room-players">
+                            <RoomPlayersList />
+                            <p className="captain-note">★ {t("babel.room.changeNote")}</p>
+                          </div>
+                        ),
+                      }
+                    : undefined
+                }
+              />
             </div>
           </div>,
           document.body,

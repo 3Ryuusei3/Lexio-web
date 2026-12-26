@@ -21,7 +21,8 @@ import {
   type LexioState,
   type LexioTuning,
 } from "../modes/arcade/lexio";
-import { type EraEffects } from "../modes/arcade/eraRules";
+import { groupEffects, type EraEffects } from "../modes/arcade/eraRules";
+import { hintShare, shareOf, shareStep } from "../modes/groupGoal";
 import { GOLDEN_FACTOR, GOLDEN_SECONDS, GOLD_HINTS, goldHintWords, pickGoldHints } from "../modes/golden";
 import useArcadeStore from "../store/useArcadeStore";
 
@@ -126,15 +127,19 @@ export default function useArcadeRound({
   startedAt,
   over,
   wordPoints,
-  effects,
+  effects: eraEffects,
   players = 1,
   hyperAvailable = true,
   secretLetters = "",
   alsoShown,
-  perfectStarts = 0,
+  perfectStarts: perfectAll = 0,
   goldenWords = NO_GOLDEN,
   onGoldHints,
 }: Input): ArcadeRoundState {
+  // (many heads: fewer letters for free, modes/groupGoal)
+  const share = hintShare(players);
+  const effects = useMemo(() => groupEffects(eraEffects, players), [eraEffects, players]);
+  const perfectStarts = shareOf(perfectAll, share);
   const alsoShownRef = useRef<Hint[]>(alsoShown ?? []);
   alsoShownRef.current = alsoShown ?? [];
   /** What the list shows already: this hook's letters and the others' */
@@ -170,6 +175,8 @@ export default function useArcadeRound({
   const superSigned = useRef(false);
   // Words found out of MODO LEXIO (every WORDS_PER_HINT, a hint letter)
   const plainWords = useRef(0);
+  // …and in SÚPER / HIPER LEXIO (each one a letter; a group, its share)
+  const superWordsBefore = useRef(0);
   const lastActivity = useRef(startedAt);
   const lexioRef = useRef(lexio);
   lexioRef.current = lexio;
@@ -257,7 +264,7 @@ export default function useArcadeRound({
       const given = pickGoldHints(
         pool,
         visible(hintsRef.current),
-        golden * GOLD_HINTS,
+        shareOf(golden * GOLD_HINTS, share),
         [...goldenWords, ...goldHintWords(goldHintsRef.current)],
         bannedRef.current,
       );
@@ -278,7 +285,7 @@ export default function useArcadeRound({
       // (out of the ladder: every few words, a hint letter)
       if (state.tier === 0 && effects.wordsPerHint > 0) {
         plainWords.current++;
-        if (plainWords.current % effects.wordsPerHint === 0) plainHints++;
+        plainHints += shareStep(plainWords.current - 1, 1, 1 / effects.wordsPerHint);
       }
       // (the word that climbs a step counts with the step it was found in)
       if (state.tier > 0) {
@@ -323,7 +330,8 @@ export default function useArcadeRound({
       // (added to what is there now: a hint given in the same moment, or
       // any before, is never dropped)
       const pool = missingRef.current.filter((w) => !fresh.includes(w));
-      const starts = arcadeTierStarts(s.tier, possibleWords.length);
+      const all = arcadeTierStarts(s.tier, possibleWords.length);
+      const starts = Number.isFinite(all) ? shareOf(all, share) : all;
       setHints((prev) => [
         ...prev,
         ...(Number.isFinite(starts)
@@ -333,11 +341,13 @@ export default function useArcadeRound({
     }
     // (SÚPER / HIPER LEXIO's letters, and the ones for words found out of
     // the ladder)
-    if (superWords + plainHints > 0) {
+    const superHints = shareStep(superWordsBefore.current, superWords, share);
+    superWordsBefore.current += superWords;
+    if (superHints + plainHints > 0) {
       const pool = missingRef.current.filter((w) => !fresh.includes(w));
       setHints((prev) => {
         const out = [...prev];
-        for (let i = 0; i < superWords + plainHints; i++) {
+        for (let i = 0; i < superHints + plainHints; i++) {
           const h = pickHint(pool, visible(out), Math.random, bannedRef.current);
           if (h) out.push(h);
         }

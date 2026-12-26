@@ -382,7 +382,8 @@ export default function GameStart() {
       // Everyone plays on their device: the game needs a group name (the
       // host plays with its own name), asked in a window
       const group = opts?.groupName ?? groupName;
-      if (hostPlays && (!opts?.groupName || !isValidPlayerName(group))) {
+      // (FIESTA's is optional, on its own menu)
+      if (hostPlays && !ROOM_ONLY.includes(gameMode) && (!opts?.groupName || !isValidPlayerName(group))) {
         setGroupModalOpen(true);
         return;
       }
@@ -399,10 +400,12 @@ export default function GameStart() {
         // (FIESTA has no difficulty: its words are its own)
         ROOM_ONLY.includes(gameMode) ? "easy" : gameDifficulty,
         // FIESTA: the group's name is optional (the TV shows it)
-        hostPlays
-          ? group
-          : ROOM_ONLY.includes(gameMode) && isValidPlayerName(groupName)
+        ROOM_ONLY.includes(gameMode)
+          ? isValidPlayerName(groupName)
             ? groupName
+            : undefined
+          : hostPlays
+            ? group
             : undefined,
         ROOM_MODES.includes(gameMode) ? gameMode : "infinite",
       );
@@ -623,7 +626,7 @@ export default function GameStart() {
     if (ROOM_ONLY.includes(next)) {
       handleModeChange(isMobileUa ? "join" : "multi");
       handleGameModeChange(next);
-      setHostPlays(false);
+      setHostPlays(isMobileUa);
       openMenu();
       return;
     }
@@ -641,8 +644,8 @@ export default function GameStart() {
     if (modeSound) sfx(modeSound);
     handleModeChange("multi");
     handleGameModeChange(next);
-    // (FIESTA always has a main screen)
-    setHostPlays(!ROOM_ONLY.includes(next));
+    // (FIESTA from a computer: it is the main screen, unless it says no)
+    setHostPlays(!ROOM_ONLY.includes(next) || isMobileUa);
     openMenu();
   };
   const backToModes = () => {
@@ -803,13 +806,41 @@ export default function GameStart() {
       className={`btn ${startColor(gameDifficulty)}`}
       onClick={() =>
         // (FIESTA from a phone: a word first, see FiestaPhoneHostModal)
-        isMobileUa && ROOM_ONLY.includes(gameMode)
+        isMobileUa && ROOM_ONLY.includes(gameMode) && !hostPlays
           ? setPhoneHostWarn(true)
           : void handleSubmit()
       }
     >
       {getButtonText()}
     </button>
+  );
+
+  // A room's screen, picked like the language: the title on top, two
+  // options (a main one, or everyone on their phone, whoever creates it too)
+  const screenPicker = (
+    <div
+      className="room-lang-picker screen-picker"
+      role="radiogroup"
+      aria-label={t("gameStart.screenLabel")}
+    >
+      <span className="room-lang-picker__label">
+        {t("gameStart.screenLabel")}
+      </span>
+      <div className="room-lang-picker__options">
+        {([false, true] as const).map((plays) => (
+          <button
+            key={String(plays)}
+            type="button"
+            role="radio"
+            aria-checked={hostPlays === plays}
+            className={`room-lang-picker__option ${hostPlays === plays ? "is-active" : ""}`}
+            onClick={() => setHostPlays(plays)}
+          >
+            {t(plays ? "gameStart.screenEach" : "gameStart.screenMain")}
+          </button>
+        ))}
+      </div>
+    </div>
   );
 
   // "Mi usuario" (desktop: the header button; phones: YO): in the box, like the
@@ -1264,11 +1295,16 @@ export default function GameStart() {
                         <>
                           <FiestaGroupField />
                           <div className="room-create-line">
-                            <p className="mode-room-note">
-                              {t("fiesta.home.mainScreenOnly")}
-                            </p>
+                            {screenPicker}
                             {roomLanguagePicker}
                           </div>
+                          {/* (desktop: no room for it, the box mustn't grow;
+                              the list's own line says it) */}
+                          {isMobileUa && (
+                            <p className="mode-room-note">
+                              {t(hostPlays ? "fiesta.home.noScreen" : "fiesta.home.withScreen")}
+                            </p>
+                          )}
                         </>
                       )
                     ) : (
@@ -1276,31 +1312,7 @@ export default function GameStart() {
                       {gameMode === "sprint" && !isMobileUa && <SprintKindPicker note={false} />}
                       <div className="room-create-line">
                       {gameMode === "sprint" && isMobileUa && <SprintKindPicker row />}
-                      {/* The screen, picked like the language: the title
-                         on top, two options */}
-                      <div
-                        className="room-lang-picker screen-picker"
-                        role="radiogroup"
-                        aria-label={t("gameStart.screenLabel")}
-                      >
-                        <span className="room-lang-picker__label">
-                          {t("gameStart.screenLabel")}
-                        </span>
-                        <div className="room-lang-picker__options">
-                          {([false, true] as const).map((plays) => (
-                            <button
-                              key={String(plays)}
-                              type="button"
-                              role="radio"
-                              aria-checked={hostPlays === plays}
-                              className={`room-lang-picker__option ${hostPlays === plays ? "is-active" : ""}`}
-                              onClick={() => setHostPlays(plays)}
-                            >
-                              {t(plays ? "gameStart.screenEach" : "gameStart.screenMain")}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
+                      {screenPicker}
                       {roomLanguagePicker}
                       </div>
                       </>
@@ -1451,6 +1463,11 @@ export default function GameStart() {
         onClose={() => setPhoneHostWarn(false)}
         onCreate={() => {
           setPhoneHostWarn(false);
+          void handleSubmit();
+        }}
+        onPhones={() => {
+          setPhoneHostWarn(false);
+          setHostPlays(true);
           void handleSubmit();
         }}
         onJoin={() => {

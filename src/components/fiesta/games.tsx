@@ -274,7 +274,8 @@ function CorrectaPhone({ round, mine, send }: PhoneProps<CorrectaRound>) {
           <button
             key={w}
             type="button"
-            className={`btn ${mine === i ? "btn--lose" : ""}`}
+            className={`btn ${mine === i ? "btn--daily" : ""}`}
+            aria-pressed={mine === i}
             onClick={() => send(i)}
           >
             {w}

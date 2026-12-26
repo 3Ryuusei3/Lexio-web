@@ -7,7 +7,8 @@
 //   { "title": "…", "note": "…", "sections": [
 //     { "title": "…", "text": "…", "desktop": "01-d.png", "mobile": "01-m.png" },
 //     { "title": "…", "before": "a.png", "after": "b.png", "phone": true } ] }
-// Any image may be missing. It writes <folder>/index.html.
+// Any image may be missing; "labels": ["…", "…"] names a pair that isn't
+// before / now. It writes <folder>/index.html.
 import fs from "node:fs";
 import path from "node:path";
 
@@ -33,8 +34,8 @@ const body = sections
     return `<section><h2>${esc(s.title)}</h2><p>${esc(s.text)}</p><div class="row">${
       figure(s.desktop, "Escritorio", "desktop") +
       figure(s.mobile, "Móvil", "phone") +
-      figure(s.before, "Antes", pair) +
-      figure(s.after, "Ahora", pair)
+      figure(s.before, s.labels?.[0] ?? "Antes", pair) +
+      figure(s.after, s.labels?.[1] ?? "Ahora", pair)
     }</div></section>`;
   })
   .join("\n");

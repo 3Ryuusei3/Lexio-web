@@ -5,6 +5,7 @@
  */
 import { soloPlayName } from "../../utils/soloName";
 
+import { groupSize } from "../groupGoal";
 import useGameStore from "../../store/useGameStore";
 import useBabelStore, {
   INITIAL_RUN,
@@ -45,6 +46,7 @@ import {
   sourceCard,
 } from "./cards";
 import { randomBossId, type BossId } from "./bosses";
+import { giftKey } from "./gifts";
 import type { MechanicKey } from "../types";
 import { hostPlaysNow } from "../../hooks/useHostPlays";
 import { sfx } from "../../utils/sfx";
@@ -185,6 +187,7 @@ const prepareFloor = (floor: number, fresh = true) => {
     game.gameDifficulty,
     e.fatigueSparesBig && (elite || isBoss) ? { ...e, fatigueSeconds: 0 } : e,
     run.carriedSeconds + run.extraTime,
+    groupSize(),
   );
   const mechanics =
     isBoss || umbrella || bonus
@@ -279,6 +282,8 @@ const prepareFloor = (floor: number, fresh = true) => {
     goldenWord: null,
     targetWords: null,
     goldHints: [],
+    gifts: [],
+    giftTaps: isRoomRun() ? {} : null,
     pushedWords: null,
     specialTiles: null,
   });
@@ -348,11 +353,12 @@ export const startBabelRun = () => {
  */
 export const prepareBabelRoomRun = () => {
   const game = useGameStore.getState();
-  const { captainId } = useBabelStore.getState();
+  const { captainId, captainAway } = useBabelStore.getState();
   useBabelStore.getState().reset();
   useBabelStore.getState().patch({
     multi: true,
     captainId,
+    captainAway,
     bossId: bossFor(),
     phase: "floor",
   });
@@ -1945,6 +1951,10 @@ export const setBabelWrongWordHandler = (h: (() => void) | null) => {
   wrongWordHandler = h;
 };
 
+/** A player of the room (the host's device, only when it plays) */
+const canBeCaptain = (id: number) =>
+  useRoomRealtimeStore.getState().players.some((p) => p.id === id && (p.role === "player" || hostPlaysNow()));
+
 const handleAction = (from: number, action: BabelAction) => {
   const run = useBabelStore.getState();
   const game = useGameStore.getState();
@@ -1952,6 +1962,11 @@ const handleAction = (from: number, action: BabelAction) => {
   const isCaptain = run.captainId !== null && from === run.captainId;
   const steer = isHost || isCaptain;
   switch (action.type) {
+    // Someone else is the captain from now on (any screen; also when the
+    // one who was comes back)
+    case "captain":
+      if (steer && canBeCaptain(action.id)) run.patch({ captainId: action.id, captainAway: null });
+      return;
     case "vote":
       if (run.phase !== "choice" || !run.choice?.includes(action.cardId)) return;
       run.patch({ votes: { ...run.votes, [String(from)]: action.cardId } });
@@ -2019,6 +2034,13 @@ const handleAction = (from: number, action: BabelAction) => {
     case "wrong":
       if (run.phase === "floor") wrongWordHandler?.();
       return;
+    // A present: whoever taps it takes a layer off for everyone
+    case "unwrap": {
+      if (run.phase !== "floor" || !run.giftTaps) return;
+      const key = giftKey(action);
+      run.patch({ giftTaps: { ...run.giftTaps, [key]: (run.giftTaps[key] ?? 0) + 1 } });
+      return;
+    }
     // Ladrón: anyone who writes a covered word gets it back
     case "recover":
       if (run.phase === "floor") recoverStolenWord(action.word);

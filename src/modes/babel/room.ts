@@ -29,6 +29,8 @@ const THROTTLE_MS = 120;
 
 export type BabelAction =
   | { type: "vote"; cardId: string }
+  /** The captain (or the host) makes someone else captain */
+  | { type: "captain"; id: number }
   | { type: "closeVote" }
   /** Amuleto: the choice's cards drawn again (once a choice) */
   | { type: "rerollChoice" }
@@ -45,6 +47,8 @@ export type BabelAction =
   | { type: "cancelPick" }
   | { type: "climb" }
   | { type: "wrong" }
+  /** A wrapped letter: one layer off, for the whole room */
+  | { type: "unwrap"; word: string; index: number }
   | { type: "recover"; word: string }
   | { type: "continue"; force?: boolean }
   | { type: "eventVote"; option: string | null }

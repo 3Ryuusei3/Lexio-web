@@ -20,6 +20,7 @@ import {
   PhoneClock,
   PlayerTile,
   ReactBar,
+  ReactionsLayer,
   ScoreChips,
   TimeAlarm,
   gameColor,
@@ -40,6 +41,8 @@ import { useElapsed } from "./games2";
 import { TypingContext, keepsKeyboard, openFiestaKeyboard, typesIn } from "./WordEntry";
 import KeyboardReserve from "../../atoms/KeyboardReserve";
 import useMobileLayout from "../../hooks/useMobileLayout";
+import { Reel } from "./FiestaReel";
+import { hostPlaysNow } from "../../hooks/useHostPlays";
 import FiestaGrid from "./FiestaGrid";
 import { ScorePhone } from "./FiestaScore";
 import FiestaPodium from "./FiestaPodium";
@@ -80,8 +83,22 @@ function TurnClock({ game }: { game: FiestaGameId }) {
   return <PhoneClock turn={{ left: at === null ? total : at + total - elapsed, total }} />;
 }
 
+/** No main screen: what it would show, on the phones */
+const usePhones = () => useFiestaStore((s) => s.phones) || hostPlaysNow();
+
 function LookAtTv({ sub }: { sub?: string }) {
   const { t } = useTranslation();
+  const phones = usePhones();
+  // (nowhere to look at: only what goes on)
+  if (phones)
+    return (
+      <div className="fiesta-phone__center">
+        <section className="babel-panel babel-panel--pink fiesta-phone__look">
+          <p>{t("modes.fiesta")}</p>
+        </section>
+        {sub && <p className="fiesta-phone__ask">{sub}</p>}
+      </div>
+    );
   return (
     <div className="fiesta-phone__center">
       <section className="babel-panel babel-panel--pink fiesta-phone__look">
@@ -101,6 +118,8 @@ function Roulette() {
   const me = useMe();
   const roulette = useFiestaStore((s) => s.roulette);
   const captain = useFiestaStore((s) => s.players.find((p) => p.id === s.captain));
+  const picker = useFiestaStore((s) => s.players.find((p) => p.id === s.roulette?.picker));
+  const phones = usePhones();
   // By hand: the grid on the phone with the remote; the rest, who's picking
   if (roulette?.hand) {
     if (captain && captain.id === me?.id)
@@ -115,7 +134,23 @@ function Roulette() {
       />
     );
   }
-  if (!roulette || roulette.stopped || roulette.picker !== me?.id) return <LookAtTv />;
+  // (no main screen: the reel spins on every phone, over whoever stops it)
+  const reel = phones && roulette && (
+    <div className="fiesta-phone__reel">
+      <Reel options={roulette.options} pick={roulette.pick} stopped={roulette.stopped} />
+    </div>
+  );
+  if (!roulette || roulette.stopped || roulette.picker !== me?.id)
+    return reel ? (
+      <div className="fiesta-phone__center">
+        {reel}
+        {!roulette?.stopped && picker && (
+          <p className="fiesta-phone__ask">{t(roulette?.choices?.length ? "fiesta.tv.chooses" : "fiesta.phone.stops", { name: picker.name })}</p>
+        )}
+      </div>
+    ) : (
+      <LookAtTv />
+    );
   // Remontada: last in points, they pick one of two games
   if (roulette.choices?.length) {
     return (
@@ -139,6 +174,7 @@ function Roulette() {
   }
   return (
     <div className="fiesta-phone__center">
+      {reel}
       <p className="fiesta-phone__ask">{t("fiesta.phone.youPick")}</p>
       <button
         type="button"
@@ -218,6 +254,7 @@ function Order() {
   const { t } = useTranslation();
   const roundNo = useFiestaStore((s) => s.roundNo);
   const rounds = useFiestaStore((s) => s.rounds);
+  const phones = usePhones();
   return (
     <div className="fiesta-phone__center">
       <h2 className="screen-ribbon screen-ribbon--pink fiesta-phone__ready">
@@ -225,7 +262,7 @@ function Order() {
       </h2>
       <PhaseCountdown />
       <ModTag desc />
-      <p className="fiesta-phone__hint">{t("fiesta.phone.lookTv")}</p>
+      {!phones && <p className="fiesta-phone__hint">{t("fiesta.phone.lookTv")}</p>}
     </div>
   );
 }
@@ -237,6 +274,7 @@ function Result() {
   const scores = useFiestaStore((s) => s.scores);
   const game = useFiestaStore((s) => s.game);
   const list = useFiestaStore((s) => s.list);
+  const phones = usePhones();
   if (!result || !me) return <LookAtTv />;
   const o = result.players[me.id];
   const juntos = result.team === "juntos";
@@ -253,6 +291,12 @@ function Result() {
         <span>{t([`fiesta.games.${game}.verdict.${verdict}`, words[verdict]])}</span>
         {o?.points ? <strong>+{o.points}</strong> : null}
       </div>
+      {/* (what it was: the TV's headline) */}
+      {phones && result.revealWord && (
+        <p className={`fiesta-phone__ask fiesta-phone__reveal ${result.revealTone ? `is-${result.revealTone}` : ""}`}>
+          {t(result.revealKey, { word: result.revealWord })}
+        </p>
+      )}
       {juntos && (
         <span className={`fiesta-tag ${result.teamOk ? "fiesta-tag--good" : "fiesta-tag--pink"}`}>
           {t(short ? (result.teamOk ? "fiesta.result.teamPassed" : "fiesta.result.teamFailed") : result.teamOk ? "fiesta.result.teamDone" : "fiesta.result.teamNotDone")}
@@ -262,7 +306,7 @@ function Result() {
       {result.endKey && <p className="fiesta-phone__ask">{t(result.endKey)}</p>}
       {list !== "juntos" && <p className="fiesta-phone__ask fiesta-phone__sum">{t("fiesta.phone.total", { n: scores[me.id] ?? 0 })}</p>}
       <PhaseCountdown label={t("fiesta.phone.nextIn")} />
-      <p className="fiesta-phone__hint fiesta-phone__look-tv">{t("fiesta.phone.lookTv")}</p>
+      {!phones && <p className="fiesta-phone__hint fiesta-phone__look-tv">{t("fiesta.phone.lookTv")}</p>}
     </div>
   );
 }
@@ -572,6 +616,7 @@ export default function FiestaPhone() {
     if (!keyboard) releaseMobileKeyboard();
   }, [keyboard, phase]);
   const isMobile = useMobileLayout();
+  const phones = usePhones();
   // A practice round: the one with the remote has the button that says so
   const stopsPractice = useFiestaStore((s) => s.phase === "play" && !!me && s.captain === me.id);
   const onTouch = useCallback((e: React.MouseEvent) => {
@@ -623,6 +668,8 @@ export default function FiestaPhone() {
         </TypingContext.Provider>
       </main>
       {!watching && !picking && (phase === "roulette" || phase === "result" || phase === "score") && <ReactBar />}
+      {/* (no main screen: they float here) */}
+      {phones && <ReactionsLayer />}
       {!watching && phase !== "idle" && <CaptainBar />}
       {isMobile && keyboard && <KeyboardReserve onActivate={openFiestaKeyboard} />}
     </div>

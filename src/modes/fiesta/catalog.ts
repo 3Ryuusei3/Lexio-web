@@ -12,6 +12,9 @@ export interface GameInfo {
   retired?: boolean;
   /** Players it needs: with fewer it never comes out */
   minPlayers?: number;
+  /** Part of it is only on the main screen (the letters to memorize, the
+   *  board to fill, what the group knows): not in a party without one */
+  tv?: boolean;
 }
 
 export const GAME_INFO: Record<FiestaGameId, GameInfo> = {
@@ -21,8 +24,8 @@ export const GAME_INFO: Record<FiestaGameId, GameInfo> = {
   rellena: { kind: "short", teams: ["juntos", "todos"] },
   sinLaE: { kind: "short", teams: ["todos", "juntos"] },
   correcta: { kind: "short", teams: ["todos", "juntos"] },
-  memoriza: { kind: "long", teams: ["todos", "juntos"] },
-  enOrden: { kind: "long", teams: ["juntos"] },
+  memoriza: { kind: "long", teams: ["todos", "juntos"], tv: true },
+  enOrden: { kind: "long", teams: ["juntos"], tv: true },
   bailan: { kind: "long", teams: ["todos", "juntos"], retired: true },
   patata: { kind: "long", teams: ["juntos"] },
   masLarga: { kind: "long", teams: ["todos", "juntos"] },
@@ -33,8 +36,8 @@ export const GAME_INFO: Record<FiestaGameId, GameInfo> = {
   ahorcado: { kind: "long", teams: ["todos", "juntos"] },
   destapa: { kind: "short", teams: ["todos", "juntos"] },
   escalera: { kind: "long", teams: ["juntos", "todos"] },
-  lexidle: { kind: "long", teams: ["todos", "juntos"] },
-  parejas: { kind: "long", teams: ["todos"] },
+  lexidle: { kind: "long", teams: ["todos", "juntos"], tv: true },
+  parejas: { kind: "long", teams: ["todos"], tv: true },
   unica: { kind: "short", teams: ["todos"], minPlayers: 3 },
   telepatia: { kind: "short", teams: ["juntos"], minPlayers: 3 },
   farol: { kind: "long", teams: ["todos"], minPlayers: 3 },
@@ -52,8 +55,10 @@ export const LONG_GAMES = PLAYABLE_GAMES.filter((id) => GAME_INFO[id].kind === "
 export const usableCustom = (list: FiestaList, picked: FiestaGameId[] = []) =>
   list === "custom" && picked.filter((id) => id in GAME_INFO && !GAME_INFO[id].retired).length >= MIN_CUSTOM_GAMES;
 
-/** There are enough players for this game */
-export const enoughFor = (id: FiestaGameId, players: number) => players >= (GAME_INFO[id].minPlayers ?? 1);
+/** There are enough players for this game, and a main screen if it needs
+ *  one (`phones`: a party without it) */
+export const canPlay = (id: FiestaGameId, players: number, phones = false) =>
+  players >= (GAME_INFO[id].minPlayers ?? 1) && !(phones && GAME_INFO[id].tv);
 
 /** Games a list can play (custom: the ones picked) with this many players
  *  (left out: any number of them) */
@@ -62,8 +67,9 @@ export function gamesFor(
   kind?: "short" | "long",
   picked: FiestaGameId[] = [],
   players = Infinity,
+  phones = false,
 ): FiestaGameId[] {
-  const some = (id: FiestaGameId) => enoughFor(id, players);
+  const some = (id: FiestaGameId) => canPlay(id, players, phones);
   const ids = (kind === "short" ? SHORT_GAMES : kind === "long" ? LONG_GAMES : [...SHORT_GAMES, ...LONG_GAMES]).filter(some);
   // (picked only games for more people than there are: a mix)
   if (list === "custom")
@@ -73,5 +79,5 @@ export function gamesFor(
 }
 
 /** Games a party has: the number picked, or as many as its list */
-export const partySize = (count: number, list: FiestaList, picked: FiestaGameId[] = [], players?: number) =>
-  count === ALL_GAMES ? gamesFor(list, undefined, picked, players).length : count;
+export const partySize = (count: number, list: FiestaList, picked: FiestaGameId[] = [], players?: number, phones?: boolean) =>
+  count === ALL_GAMES ? gamesFor(list, undefined, picked, players, phones).length : count;

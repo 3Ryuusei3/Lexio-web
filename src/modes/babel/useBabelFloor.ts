@@ -26,7 +26,7 @@ import {
   sourceCard,
 } from "./cards";
 import { BOSS_BY_ID, blackoutCount, bossPhase, eliteRules, type BossRules } from "./bosses";
-import { BOSS_FLOOR, ELITE_GOAL, eliteTier, floorGoalCap, revealPct } from "./floors";
+import { BOSS_FLOOR, eliteGoalFactor, eliteTier, floorGoalCap, revealPct } from "./floors";
 import { playPerfect, preloadSfx, sfx } from "../../utils/sfx";
 import {
   completeFloor,
@@ -69,7 +69,8 @@ import {
 } from "../arcade/lexio";
 import type { LexioRun } from "../../hooks/useArcadeRound";
 import type { BabelLexio } from "../../store/useBabelStore";
-import { useGroupSize } from "../groupGoal";
+import { useLevelConfig } from "..";
+import { groupGoalDelta, hintShare, shareOf, shareStep, useGroupSize } from "../groupGoal";
 import type { OwnedCard } from "./cards";
 import {
   drawSpecialTiles,
@@ -201,8 +202,9 @@ export interface BabelFloorState {
   hintWord: string | null;
   /** The gift letter's words × this (2×1, Venda) */
   giftFactor: number;
-  /** Regalo inesperado: wrapped letters waiting for a tap, and opening one */
-  wrapped?: { word: string; index: number; left: number }[];
+  /** Wrapped letters waiting for a tap (Regalo inesperado; in a room, some
+   *  of the hints received too), and opening one */
+  wrapped?: { word: string; index: number; left: number; taps?: number }[];
   /** Regalo inesperado's letters already opened (this screen's only) */
   openedGifts?: { word: string; index: number }[];
   onUnwrap?: (word: string, index: number) => void;
@@ -351,19 +353,23 @@ export default function useBabelFloor({
   // the boss and the event's extra floor keep theirs
   const gameDifficulty = useGameStore((s) => s.gameDifficulty);
   const bonusFloor = useBabelStore((s) => s.bonusFloor);
+  const groupPlayers = useGroupSize();
+  const { objectivePct } = useLevelConfig();
   // Elite floor: a part of the run's boss power (bosses.ELITE_RULES)
   const eliteBase =
     active && elite && !bonusFloor && !isBoss && bossId
       ? eliteRules(bossId, eliteTier(floor))
       : null;
   const baseGoal =
-    isBoss || bonusFloor ? goalPoints : Math.min(goalPoints, floorGoalCap(floor, gameDifficulty));
+    isBoss || bonusFloor
+      ? goalPoints
+      : Math.min(goalPoints, floorGoalCap(floor, gameDifficulty, groupGoalDelta(groupPlayers)));
   const scaledGoal = Math.ceil(
     baseGoal * scoringShare * (1 + (cardBoost - 1) * (isBoss ? GOAL_BOOST_BOSS : GOAL_BOOST)),
   );
   // Elite floor (crossroads): a higher goal (its Eco raises it with each
   // wrong or repeated word: `heal`, a part of a point at a time)
-  const eliteGoal = scaledGoal * ELITE_GOAL;
+  const eliteGoal = scaledGoal * eliteGoalFactor(objectivePct, groupPlayers);
   const goal = isBoss
     ? scaledGoal + heal
     : elite && !bonusFloor
@@ -768,6 +774,8 @@ export default function useBabelFloor({
   /** Of those letters, the ones still to give (the fog left no word to
    *  show them on: they come when it lifts, with the next word) */
   const plainPendingRef = useRef(0);
+  /** Words found in SÚPER / HIPER LEXIO on this floor */
+  const superWordsRef = useRef(0);
   const lexioTuning = useMemo<LexioTuning>(
     () => ({
       comboWindowMs: effects.lexioComboMs,
@@ -779,7 +787,9 @@ export default function useBabelFloor({
   );
   const boardWords = possibleWords.length;
   // (rooms: everyone's words charge it, so it is bigger, as in INFINITO)
-  const lexioPlayers = useGroupSize();
+  const lexioPlayers = groupPlayers;
+  // (many heads: fewer letters for free, ../groupGoal)
+  const share = hintShare(lexioPlayers);
   /** What every screen shows of it (rooms: it goes with the run) */
   const publishLexio = useCallback(
     (state: LexioState, mode: LexioRun | null, more: Partial<BabelLexio> = {}) => {
@@ -868,6 +878,7 @@ export default function useBabelFloor({
       lexioGoldRef.current = 0;
       plainWordsRef.current = 0;
       plainPendingRef.current = 0;
+      superWordsRef.current = 0;
       return;
     }
     if (observer) return;
@@ -974,7 +985,7 @@ export default function useBabelFloor({
         lexioStep > 0 ? babelLexioMultiplier(lexioStep, goalReached, effects.lexioMultBonus) : 1;
       if (lexioStep === 0 && !effects.noIdleHints) {
         plainWordsRef.current += 1;
-        if (plainWordsRef.current % WORDS_PER_HINT === 0) plainHints++;
+        plainHints += shareStep(plainWordsRef.current - 1, 1, share / WORDS_PER_HINT);
       }
       if (lexioStep > 0) {
         lexioWordsNow[w.word] = lexioMult;
@@ -1256,7 +1267,7 @@ export default function useBabelFloor({
         hints = [
           ...hints,
           ...(Number.isFinite(starts)
-            ? allowedHints(pickWordStarts(pool, shown(), starts), banned)
+            ? allowedHints(pickWordStarts(pool, shown(), shareOf(starts, share)), banned)
             : pickFirstLetters(pool, shown(), banned)),
         ];
       } else if (lexioExtended && mode) {
@@ -1265,8 +1276,10 @@ export default function useBabelFloor({
         mode = null;
       }
       // SÚPER / HIPER LEXIO: every word found in it gives a letter; out of
-      // the steps, every WORDS_PER_HINT words
-      for (let i = 0; i < lexioSuperWords; i++) {
+      // the steps, every WORDS_PER_HINT words (a group, its share)
+      const superLetters = shareStep(superWordsRef.current, lexioSuperWords, share);
+      superWordsRef.current += lexioSuperWords;
+      for (let i = 0; i < superLetters; i++) {
         const h = letter();
         if (h) hints = [...hints, h];
       }
@@ -1285,7 +1298,7 @@ export default function useBabelFloor({
         const given = pickGoldHints(
           clear,
           shown(),
-          goldenFound * (effects.targetReveal ? GOLD_HINTS_DIANA : GOLD_HINTS),
+          shareOf(goldenFound * (effects.targetReveal ? GOLD_HINTS_DIANA : GOLD_HINTS), share),
           [...(run.targetWords ?? []), ...goldHinted],
           banned,
         );
@@ -1631,7 +1644,7 @@ export default function useBabelFloor({
     reveal,
     revealedWords,
     hintWord,
-    giftFactor: effects.giftFactor,
+    giftFactor: effects.giftFactor * share,
     look: {
       goldVowels: effects.vowelMultiplier > 1,
       tangled: effects.noShuffle,

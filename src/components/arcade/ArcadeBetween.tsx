@@ -19,7 +19,8 @@ import useArcadeStore from "../../store/useArcadeStore";
 import useGameStore from "../../store/useGameStore";
 import useMobileLayout from "../../hooks/useMobileLayout";
 import useArcadeEraRules from "../../hooks/useArcadeEraRules";
-import { activeMechanics, arcadeObjectivePct } from "../../modes/arcade";
+import { activeMechanics, arcadeObjectivePct, arcadeRoundTime } from "../../modes/arcade";
+import { ruleParams } from "../../modes/arcade/eraRules";
 import { groupGoalDelta, useGroupSize } from "../../modes/groupGoal";
 import { ModeWelcome, WelcomeCards, WelcomeFacts, WelcomeActions, WelcomePair, WelcomeSection } from "../ModeWelcome";
 import useLastWordsWithNames from "../../hooks/useLastWordsWithNames";
@@ -269,7 +270,7 @@ export function ArcadeIntro({ onStart, waiting = false }: { onStart: () => void;
   const facts = [
     { key: "letters", label: t("babel.next.letters"), value: wordLength ? wordLength + (mechanics.fake ? 1 : 0) : "…" },
     { key: "goal", label: t("babel.next.goal"), value: `${arcadeObjectivePct(level, effects, groupGoalDelta(groupSize))} %` },
-    { key: "time", label: t("babel.next.time"), value: `${gameTime + effects.extraSeconds} ${t("common.seconds")}` },
+    { key: "time", label: t("babel.next.time"), value: `${arcadeRoundTime(level, gameTime, effects, groupSize)} ${t("common.seconds")}` },
     ...(challenges ? [{ key: "challenges", label: t("babel.next.challenges"), value: challenges }] : []),
   ];
   const cards = (["good", "bad"] as const).flatMap((kind) =>
@@ -278,7 +279,7 @@ export function ArcadeIntro({ onStart, waiting = false }: { onStart: () => void;
       tone: kind,
       tile: kind === "good" ? "▲" : "▼",
       name: t(`arcade.rules.${id}.name`),
-      desc: t(`arcade.rules.${id}.desc`),
+      desc: t(`arcade.rules.${id}.desc`, ruleParams(groupSize)),
     })),
   );
   // Era 1 has no rules: what it brings instead (hints to spare; the golden
@@ -290,7 +291,7 @@ export function ArcadeIntro({ onStart, waiting = false }: { onStart: () => void;
         tone: "good" as const,
         tile: "▲",
         name: t(`arcade.welcome.${key}Name`),
-        desc: t(`arcade.welcome.${key}Desc`),
+        desc: t(`arcade.welcome.${key}Desc`, ruleParams(groupSize)),
       })),
     );
   // (desktop: in a box of their own, beside the welcome)

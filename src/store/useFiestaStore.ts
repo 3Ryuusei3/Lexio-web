@@ -100,6 +100,8 @@ export interface FiestaRunState {
   /** Chosen in the room (by the main screen) before the party: who gets the
    *  remote at the start (null, or gone: the first one in) */
   captainPick: number | null;
+  /** Without a main screen: the host plays too, on its phone */
+  phones: boolean;
   /** The next command says «¡MÁS RÁPIDO!» */
   faster: boolean;
   stats: Record<number, FiestaStats>;
@@ -155,6 +157,7 @@ export const INITIAL_FIESTA: FiestaRunState = {
   roulette: null,
   captain: null,
   captainPick: null,
+  phones: false,
   faster: false,
   stats: {},
   gamesPlayed: 0,

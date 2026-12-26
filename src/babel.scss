@@ -4695,7 +4695,9 @@ button.babel-boss-ribbon {
     text-align: left;
     background: var(--clr-dark);
     border: var(--ink-w) solid var(--clr-ink);
-    border-left: 0.5rem solid var(--phase);
+    // (the colour, inside the ink: as a border it left odd corners)
+    box-shadow: inset 0.5rem 0 0 var(--phase);
+    padding-left: 1.375rem;
     border-radius: 1rem;
 
     &--2 {
@@ -4706,7 +4708,7 @@ button.babel-boss-ribbon {
     }
     &.is-now {
       border-color: var(--phase);
-      box-shadow: 0 0 0 0.1875rem var(--phase);
+      box-shadow: inset 0.5rem 0 0 var(--phase), 0 0 0 0.1875rem var(--phase);
     }
     ul {
       margin: 0.5rem 0 0;
@@ -5954,6 +5956,13 @@ html.mobile .screen-actions .babel-players-btn--icon {
     width: 0.875rem;
     height: 0.875rem;
   }
+}
+// (a phone: the three tabs each as wide as its words, so none sticks out)
+html.mobile .babel-players-modal .segmented-tabs__tab {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-inline: 0.25rem;
+  font-size: 0.75rem;
 }
 html.mobile .babel-players-modal {
   width: 94vw;
@@ -7329,5 +7338,44 @@ html.mobile .babel-screen--next {
       radial-gradient(circle, var(--burst), transparent 55%),
       repeating-conic-gradient(var(--burst) 0 5deg, transparent 5deg 22.5deg);
     filter: opacity(0.35);
+  }
+}
+
+// ── Before the boss, on a computer or a TV: its three phases side by side,
+// as wide as the box, so the whole screen is seen at once (one under the
+// other it was taller than the window: the page scrolled down to the button
+// and the ribbon was cut) ───────────────────────────────────────────────
+html:not(.mobile) .babel-floor-intro {
+  flex: 1 1 auto;
+  justify-content: center;
+  max-width: 72rem;
+  gap: 0.75rem;
+
+  .boss-info__phases:has(> :nth-child(2)) {
+    flex-direction: row;
+    align-items: stretch;
+    gap: 1rem;
+    margin-top: 0.5rem;
+
+    > .boss-info__phase {
+      flex: 1 1 0;
+      min-width: 0;
+      padding: 1.375rem 1rem 1rem;
+      box-shadow: inset 0 0.5rem 0 var(--phase);
+    }
+  }
+  .boss-info__phases:not(:has(> :nth-child(2))) {
+    align-self: center;
+    width: min(100%, 38rem);
+  }
+}
+// (windows with little height)
+@media (max-height: 760px) {
+  html:not(.mobile) .babel-floor-intro {
+    gap: 0.5rem;
+
+    .boss-info__tile {
+      --tile: 5.5rem;
+    }
   }
 }

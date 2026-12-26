@@ -2951,18 +2951,6 @@ html.mobile .offline-badge {
   }
 }
 
-// Multiplayer player: points / board toggle / reconnect, all the same height
-// (the reconnect icon used to make its button taller)
-.player-actions {
-  align-items: stretch;
-
-  .btn img {
-    width: auto;
-    height: 0.875rem;
-    padding: 0;
-  }
-}
-
 // Ranking difficulty tabs: each one in its difficulty's color (same as the
 // difficulty buttons: kids = still, easy = win, medium = accent, hard = lose,
 // daily = still)
@@ -5369,13 +5357,69 @@ html:not(.mobile) .home__container--user .clan-picker--emblems {
   }
 }
 
-// Room join form of an account: its name, not editable
-.room-join__name {
-  margin: 0 auto;
-  font-family: var(--font-display);
-  font-size: 1.5rem;
-  color: var(--clr-win);
-  text-shadow: 0 var(--text-shadow-position) 0 var(--clr-ink);
+// Coming into a room by its link or QR: which room and as who, in two boxes
+.room-join {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  flex: 1 1 auto;
+  width: 100%;
+
+  &__part {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    box-sizing: border-box;
+    width: min(100%, 34rem);
+    padding: 1.25rem 1rem 1.5rem;
+    background: var(--clr-dark);
+    background-clip: padding-box;
+    border: var(--ink-w) solid var(--clr-ink);
+    border-radius: 1.25rem;
+  }
+  &__label {
+    font-size: 1.125rem;
+    letter-spacing: 0.04em;
+    color: var(--clr-text-secondary);
+  }
+  &__code {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 2.25rem;
+    letter-spacing: 0.14em;
+    // (the last letter's spacing: still centred)
+    text-indent: 0.14em;
+    color: var(--clr-win);
+  }
+  &__name {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4em;
+    max-width: 100%;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 11vw, 3.25rem);
+    line-height: 1.1;
+    color: var(--clr-cream);
+    text-shadow: 0 var(--text-shadow-position) 0 var(--clr-ink);
+  }
+}
+.mobile .room-join {
+  gap: 0.75rem;
+
+  .room-join__code {
+    font-size: 2rem;
+  }
+
+  &__who {
+    flex: 1 1 auto;
+    max-height: 18rem;
+  }
 }
 
 // Check mark of the players with an account
@@ -13562,6 +13606,20 @@ html.lexio-mode.lexio-mode.lexio-hyper {
     linear-gradient(90deg, transparent 26%, #ff5c8a 26% 38%, transparent 38% 62%, #ff5c8a 62% 74%, transparent 74%),
     linear-gradient(0deg, transparent 26%, #ff5c8a 26% 38%, transparent 38% 62%, #ff5c8a 62% 74%, transparent 74%);
 }
+// (a layer less: it hops, whoever took it off)
+// (two names for the same hop, so it starts again with each tap)
+.word:not(.active) .letter.letter--wrapped.letter--tapped1 {
+  animation: wrapped-tap-a 0.3s ease-out both;
+}
+.word:not(.active) .letter.letter--wrapped.letter--tapped0 {
+  animation: wrapped-tap-b 0.3s ease-out both;
+}
+@keyframes wrapped-tap-a {
+  40% { transform: scale(1.3) rotate(-8deg); }
+}
+@keyframes wrapped-tap-b {
+  40% { transform: scale(1.3) rotate(8deg); }
+}
 @keyframes wrapped-in {
   from { transform: translateY(-0.5rem) scale(0.6); opacity: 0; }
   to { transform: none; opacity: 1; }
@@ -14444,6 +14502,49 @@ html:not(.mobile) .round-timer__toast {
   }
   .kick-btn {
     min-width: 1.5rem;
+  }
+}
+// Phones, the room's players (waiting room, room's window): read at arm's
+// length, buttons to tap with a thumb
+.mobile .room-players__rows {
+  gap: 0.5rem;
+
+  .player-row {
+    min-height: 3.25rem;
+    padding: 0.375rem 0.75rem;
+    gap: 0.625rem;
+
+    h3 {
+      font-size: 1.375rem;
+    }
+    // (the name gives way, never the badge or the buttons)
+    h3:nth-child(2) {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+    .captain-badge,
+    .captain-make {
+      flex: none;
+      font-size: 0.8125rem;
+    }
+    // (two short lines: the room is for the name)
+    .captain-make {
+      width: min-content;
+      height: 2.5rem;
+      padding-inline: 0.625rem;
+      font-size: 0.75rem;
+      line-height: 1.05;
+      white-space: normal;
+    }
+    .kick-btn {
+      flex: none;
+      min-width: 2.25rem;
+      height: 2.25rem;
+    }
+  }
+  .presence-dot {
+    width: 0.75rem;
+    height: 0.75rem;
   }
 }
 
@@ -16726,6 +16827,14 @@ html:not(.mobile) .game__container--home > .h-section > .home__container.home__c
 }
 .room-code-modal {
   gap: 1rem;
+
+  .room-players {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-height: 0;
+    text-align: left;
+  }
   max-width: 24rem;
   text-align: center;
   text-transform: uppercase;

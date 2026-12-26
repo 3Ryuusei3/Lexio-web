@@ -224,6 +224,13 @@ export interface BabelRunState {
   /** Golden hints: the letters this floor's golden words found gave (how
    *  some missing words start); those words count ×2 (December 2026) */
   goldHints?: Hint[];
+  /** Room, Regalo inesperado: the wrapped letters of this floor (the host
+   *  draws them), the same for everyone */
+  gifts?: Hint[];
+  /** Room: taps everyone has given to each wrapped letter ("word:index",
+   *  ./modes/babel/gifts). null: no shared presents (alone, or a host with
+   *  an older app: each screen its own, as before) */
+  giftTaps?: Record<string, number> | null;
   /** Empujón (event): every floor left starts with PUSH_WORDS words found… */
   push: boolean;
   /** …this floor's (the host draws them; they count for the goal and the
@@ -272,6 +279,10 @@ export interface BabelRunState {
   phase: BabelPhase;
   /** Room: the only player who uses the cards' powers (congelar, subir) */
   captainId: number | null;
+  /** Room: the captain who lost the connection (someone else is captain
+   *  meanwhile): it's theirs again when they come back, unless it is given
+   *  to someone by hand */
+  captainAway: number | null;
   /** Room: card votes after a floor (player id → card id) */
   votes: Record<string, string>;
   /** Room: when the vote closes (local ms) */
@@ -404,6 +415,7 @@ export const INITIAL_RUN: BabelRunState = {
   multi: false,
   phase: "floor",
   captainId: null,
+  captainAway: null,
   votes: {},
   voteEndsAt: 0,
   floorBonus: 0,
@@ -429,6 +441,9 @@ export const INITIAL_RUN: BabelRunState = {
   frozenLeftMs: 0,
   lexio: null,
   lexioHyperUsed: false,
+  goldHints: [],
+  gifts: [],
+  giftTaps: null,
   floorLexio: 0,
   floorFever: 0,
 };

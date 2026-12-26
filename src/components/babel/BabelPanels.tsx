@@ -43,7 +43,7 @@ import {
   floorObjective,
   floorSpec,
   floorTime,
-  ELITE_GOAL,
+  eliteGoalFactor,
   ELITE_TIME,
   eliteTier,
   ELITE_BONUS_TIMES,
@@ -296,6 +296,12 @@ export function useNextCells(floor: number, elite: boolean, short = false) {
         ? t("babel.stats.thenEvent")
         : null;
 
+  const goalPct = floorObjective(
+    floor,
+    gameDifficulty,
+    e,
+    groupGoalDelta(groupSize) + tideDelta(e, useBabelStore.getState().tide),
+  );
   const cells = [
     {
       key: "letters",
@@ -307,26 +313,21 @@ export function useNextCells(floor: number, elite: boolean, short = false) {
           key: "life",
           label: label("bossLife"),
           // Talón de Aquiles (event): −20 %
-          value: `${useBabelStore.getState().bossWeak ? Math.round(spec.objective * 0.8) : spec.objective} %`,
+          value: `${Math.round(
+            floorObjective(floor, gameDifficulty, e, groupGoalDelta(groupSize)) *
+              (useBabelStore.getState().bossWeak ? 0.8 : 1),
+          )} %`,
         }
       : {
           key: "goal",
           label: label("goal"),
-          value: `${Math.round(
-            floorObjective(
-              floor,
-              gameDifficulty,
-              e,
-              groupGoalDelta(groupSize) + tideDelta(e, useBabelStore.getState().tide),
-            ) *
-              (elite ? ELITE_GOAL : 1),
-          )} %`,
+          value: `${Math.round(goalPct * (elite ? eliteGoalFactor(goalPct, groupSize) : 1))} %`,
         },
     {
       key: "time",
       label: label("time"),
       value: `${Math.round(
-        floorTime(floor, gameDifficulty, e, carriedSeconds + extraTime) * (elite ? ELITE_TIME : 1),
+        floorTime(floor, gameDifficulty, e, carriedSeconds + extraTime, groupSize) * (elite ? ELITE_TIME : 1),
       )} ${t("common.seconds")}`,
     },
     ...(isBoss
