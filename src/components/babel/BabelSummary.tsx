@@ -50,7 +50,6 @@ export default function BabelSummary() {
   const durationMs = useBabelStore((s) => s.durationMs);
   const allCards = useBabelStore((s) => s.cards);
   const coins = useBabelStore((s) => s.coins);
-  const bossId = useBabelStore((s) => s.bossId);
   const results = useBabelStore((s) => s.results);
   const { gameDifficulty, playerName, setMode, players, role } = useGameStore();
   const navigate = useNavigate();
@@ -246,12 +245,6 @@ export default function BabelSummary() {
         </h1>
         <BabelScroll>
           <BabelSideTower floor={reached} passed={won} lost={!won} />
-          {won && bossId && (
-            <p className="babel-summary__boss">
-              {t("babel.boss")}: {t(`babel.bosses.${bossId}.name`)}
-            </p>
-          )}
-
           {isMobile ? (
             <>
               <SegmentedTabs

@@ -15,7 +15,8 @@ import { isThreshold } from "../../modes/arcade/eras";
 import type { RoundOutcome } from "../../modes/arcade/run";
 import { POINTS_PER_LEVEL, SCORE_GROUPS, groupPoints } from "../../modes/arcade/scoring";
 import { Shell } from "./ArcadeBetween";
-import { ArcadeEraStrip, fmtNum } from "./ArcadeParts";
+import ArcadeMap from "./ArcadeMap";
+import { fmtNum } from "./ArcadeParts";
 import ArcadeScoreRows from "./ArcadeScoreRows";
 import CountUp from "./CountUp";
 
@@ -97,10 +98,10 @@ export default function ArcadeLevelScore({ last, onNext }: { last: RoundOutcome;
     <Shell
       className="arcade-screen--era-score arcade-screen--level-score"
       ribbon={p.quality >= 150 ? t("arcade.levelPerfect", { level }) : t("arcade.levelDone", { level })}
+      map={<ArcadeMap level={level} mark="done" />}
       action={action}
       onClick={done ? undefined : skip}
     >
-      <ArcadeEraStrip level={level} mark="done" head={false} />
       <div className="arcade-era-score">
         <BabelPanel tone="yellow" label={t("arcade.levelBreakdown", { level })} className="arcade-era-breakdown">
           <table className="arcade-era-table arcade-era-table--open arcade-era-table--score arcade-era-table--level">

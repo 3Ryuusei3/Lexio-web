@@ -478,96 +478,7 @@
   }
 }
 
-// ── Tower and floor dots ───────────────────────────────────────────────────
-.babel-tower {
-  display: flex;
-  // Centred: a crossroads (taller) sticks out above and below the row
-  align-items: center;
-  gap: 0.25rem;
-  width: 100%;
-
-  &__floor {
-    flex: 1 1 0;
-    display: grid;
-    place-items: center;
-    height: 1.25rem;
-    font-family: var(--font-display);
-    font-size: 0.6875rem;
-    color: #8f7ab8;
-    text-shadow: none;
-    background: #2c0060;
-    border: 0.125rem solid var(--clr-ink);
-    border-radius: 0.375rem;
-
-    &.is-done {
-      color: var(--clr-ink);
-      background: var(--clr-accent-primary);
-    }
-    &.is-now,
-    &.is-lost {
-      height: 1.75rem;
-      font-size: 0.875rem;
-      color: var(--clr-ink);
-      background: var(--clr-babel);
-      border-width: var(--ink-w);
-      box-shadow: 0 0 0 0.1875rem rgba(255, 157, 61, 0.35);
-      box-shadow: 0 0 0 0.1875rem color-mix(in srgb, var(--clr-babel) 35%, transparent);
-    }
-    &.is-lost {
-      background: var(--clr-lose);
-      box-shadow: 0 0 0 0.1875rem rgb(248 80 145 / 0.35);
-    }
-    &.is-boss {
-      color: var(--clr-lose);
-      background: var(--babel-boss-bg);
-    }
-    // Between floors: the next one, dashed in orange with a small arrow
-    &.is-next {
-      position: relative;
-      height: 1.5rem;
-      color: var(--clr-babel);
-      background: #5a2358;
-      background: color-mix(in srgb, var(--clr-babel) 22%, #2c0060);
-      border-style: dashed;
-      border-color: var(--clr-babel);
-      animation: babel-next-glow 1.6s ease-in-out infinite;
-    }
-    &.is-next.is-boss {
-      color: var(--clr-lose);
-      border-color: var(--clr-lose);
-    }
-  }
-  &__next {
-    position: absolute;
-    top: -0.875rem;
-    left: 50%;
-    translate: -50% 0;
-    font-size: 0.625rem;
-    line-height: 1;
-    color: var(--clr-babel);
-    animation: babel-next-hop 1.6s ease-in-out infinite;
-  }
-}
-@keyframes babel-next-glow {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 transparent;
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--clr-babel) 0%, transparent);
-  }
-  50% {
-    box-shadow: 0 0 0 0.25rem rgba(255, 157, 61, 0.35);
-    box-shadow: 0 0 0 0.25rem color-mix(in srgb, var(--clr-babel) 35%, transparent);
-  }
-}
-@keyframes babel-next-hop {
-  0%,
-  100% {
-    translate: -50% 0;
-  }
-  50% {
-    translate: -50% -0.1875rem;
-  }
-}
+// ── Crown and floor dots ───────────────────────────────────────────────────
 .babel-crown {
   width: 0.875rem;
   height: 0.875rem;
@@ -1678,7 +1589,11 @@ button.game-hud__card.babel-level {
   justify-content: center;
 }
 
-// Stat tiles with a symbol (coins, lives) after the number, as in the game bar
+// Stat tiles with a symbol (coins, lives) after the number, as in the game
+// bar: always on the same line
+.stat-box--symbol h3 {
+  white-space: nowrap;
+}
 .stat-box__icon {
   display: inline-grid;
   place-items: center;
@@ -2423,11 +2338,6 @@ html:not(.mobile) .babel-life__stats {
 }
 
 // End: the boss under the tower; the breakdown and the ranking in panels
-.babel-summary__boss {
-  margin: -0.25rem 0 0;
-  font-size: 0.875rem;
-  color: var(--clr-muted);
-}
 .babel-screen--end .babel-v4-panels .babel-summary__box {
   align-items: stretch;
   gap: 0;
@@ -4867,33 +4777,18 @@ html:not(.mobile) .babel-screen--next .babel-ante-panels {
 }
 
 // ── Shop and event: their own atmosphere ──────────────────────────────────
-// Shop: warm gold (gold dots, a golden glow from above and below)
-html:has(.babel-screen--shop) {
-  --bg-dots: color-mix(in srgb, var(--clr-accent-primary) 60%, #3a0a52);
-  background-color: #4a234b;
-  background-color: color-mix(in srgb, var(--clr-accent-primary) 14%, #2c0752);
-  --page-bg: color-mix(in srgb, var(--clr-accent-primary) 14%, #2c0752);
-
-  body::after {
-    opacity: 0.85;
-    visibility: visible;
-  }
+// Shop: a golden glow from above and below
+html:has(.babel-screen--shop) body::after {
+  opacity: 0.85;
+  visibility: visible;
 }
-// Event: cool cyan, with its own glow
-html:has(.babel-screen--event) {
-  --bg-dots: color-mix(in srgb, var(--clr-win) 55%, #1d0a5a);
-  background-color: #21276f;
-  background-color: color-mix(in srgb, var(--clr-win) 12%, #210a5e);
-  --page-bg: color-mix(in srgb, var(--clr-win) 12%, #210a5e);
-
-  body::after {
-    opacity: 0.85;
-    visibility: visible;
-    background-image:
-      radial-gradient(rgba(29, 255, 238, 0.5) 0.125rem, transparent 0.1625rem),
-      radial-gradient(ellipse 80% 55% at 50% 0%, rgba(29, 255, 238, 0.22), transparent 70%),
-      radial-gradient(ellipse 70% 50% at 50% 100%, rgba(200, 142, 254, 0.24), transparent 70%);
-  }
+// Event: a cool one, cyan
+html:has(.babel-screen--event) body::after {
+  opacity: 0.85;
+  visibility: visible;
+  background-image:
+    radial-gradient(ellipse 80% 55% at 50% 0%, rgba(29, 255, 238, 0.22), transparent 70%),
+    radial-gradient(ellipse 70% 50% at 50% 100%, rgba(200, 142, 254, 0.24), transparent 70%);
 }
 // Their ribbons sway a little and a shine sweeps across them
 .babel-screen--shop > .screen-ribbon,

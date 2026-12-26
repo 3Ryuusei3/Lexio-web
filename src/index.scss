@@ -76,9 +76,13 @@
   font-family: var(--font-display);
   font-weight: 400;
   color: var(--clr-text-secondary);
-  // The dots are drawn by body::before (they drift slowly)
-  background-color: var(--clr-bg-primary);
-  --page-bg: var(--clr-bg-primary);
+  // The page's colour: its illustration's (atoms/PageScene), below and above
+  --page-bg: var(--scene-bottom, var(--clr-bg-primary));
+  --page-top: var(--scene-top, #24045a);
+  // The top one, never the bottom one: the iPhone's installed app paints the
+  // strip with the time in <html>'s colour (seen on a real one, iOS 26). The
+  // illustration covers the rest
+  background-color: var(--page-top);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   font-variant-numeric: tabular-nums;
@@ -2893,7 +2897,7 @@ html.mobile .offline-badge {
     margin: 0;
     padding: 0.75rem 0.75rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
 
-    // No background of its own: the page's dots show behind the button. Only
+    // No background of its own: the page's drawing shows behind the button. Only
     // with page left to scroll under it (html.under-bar, useContentUnderBar),
     // a fade in the page's colour
     &::before {
@@ -7498,45 +7502,44 @@ html .round-burst.is-centered {
 }
 
 // ---------------------------------------------------------------------------
-// Background: dots drifting slowly forever (a fixed layer moved with a
-// transform, so it's cheap). Round won: a warm yellow glow and yellow dots
-// fade in over the purple and stay until the round ends.
-// (Both layers drift together so the yellow dots sit on the purple ones;
-// the top one is hidden while it isn't shown, so phones don't keep a second
-// screen-sized layer painted for nothing.)
+// Background: the mode's illustration, still (atoms/PageScene, in <body>
+// behind everything; it says the page's colours). Round won: a warm glow
+// fades in over it and stays until the round ends.
 // ---------------------------------------------------------------------------
-body::before,
+.page-scene {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  font-family: var(--font-display);
+
+  > svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block;
+
+    &.is-new {
+      animation: page-scene-in 0.6s ease-out backwards;
+    }
+  }
+}
+@keyframes page-scene-in {
+  from {
+    opacity: 0;
+  }
+}
+// (hidden while it isn't shown, so phones don't keep a second screen-sized
+// layer painted for nothing)
 body::after {
   content: "";
   position: fixed;
-  inset: -1.375rem;
+  inset: 0;
   z-index: -1;
   pointer-events: none;
-  background-size: 1.375rem 1.375rem;
-  animation: bg-drift 3.5s linear infinite;
-}
-// Big screens: the same drift reads slower, so a bit quicker there
-html:not(.mobile) body::before,
-html:not(.mobile) body::after {
-  animation-duration: 2.75s;
-}
-// The player chose a still background ("MI USUARIO" > AJUSTES, saves
-// battery): both layers stop, together, so their dots stay on each other.
-// (Always both or neither: one stopped and one moving showed double dots.)
-html.still-bg body::before,
-html.still-bg body::after {
-  animation-name: none;
-}
-body::before {
-  background-image: radial-gradient(
-    var(--bg-dots, var(--clr-border-primary)) 0.125rem,
-    transparent 0.1625rem
-  );
-}
-body::after {
   opacity: 0;
   background-image:
-    radial-gradient(rgba(255, 204, 31, 0.55) 0.125rem, transparent 0.1625rem),
     radial-gradient(
       ellipse 80% 55% at 50% 0%,
       rgba(255, 204, 31, 0.28),
@@ -7547,10 +7550,6 @@ body::after {
       rgba(255, 154, 60, 0.22),
       transparent 70%
     );
-  background-size:
-    1.375rem 1.375rem,
-    100% 100%,
-    100% 100%;
   visibility: hidden;
   transition:
     opacity 1.2s ease,
@@ -7562,21 +7561,6 @@ html.is-round-won body::after {
   transition:
     opacity 1.2s ease,
     visibility 0s;
-}
-// Browsers without color-mix (Safari before 16.2): the modes' dot colours
-// are mixes, and an invalid one left the page without dots at all
-@supports not (color: color-mix(in srgb, red, blue)) {
-  html {
-    --bg-dots: var(--clr-border-primary) !important;
-  }
-}
-@keyframes bg-drift {
-  from {
-    transform: translate(0, 0);
-  }
-  to {
-    transform: translate(1.375rem, 1.375rem);
-  }
 }
 // Last 10 seconds: the clock beats every second and a warning shows under it
 .round-timer--urgent {
@@ -9728,8 +9712,7 @@ html:not(.mobile) .home__container > .mode-head {
     box-shadow: 0 0.1875rem 0 var(--clr-ink);
   }
 }
-// A mode picked: the page's background and its dots take its colour
-// (INFINITO: amber, golden dots; asked for by the user, the purple hardly changed)
+// The page's colour follows its illustration's
 // (Safari 17 / iOS 17 hangs for good when the root's background-color
 // transitions to or from a color-mix(): the fade only where that's fixed.
 // content-visibility arrived with Safari 18, so it leaves 17 out)
@@ -9737,47 +9720,6 @@ html:not(.mobile) .home__container > .mode-head {
   html {
     transition: background-color 0.5s ease;
   }
-}
-html:has(.mode-head__badge--arcade),
-html:has(.room-mode--arcade) {
-  --bg-dots: color-mix(in srgb, var(--clr-accent-primary) 62%, #440f38);
-  background-color: #693533;
-  background-color: color-mix(in srgb, var(--clr-accent-primary) 20%, #440f38);
-  --page-bg: color-mix(in srgb, var(--clr-accent-primary) 20%, #440f38);
-}
-html:has(.mode-head__badge--babel),
-html:has(.room-mode--babel) {
-  --bg-dots: color-mix(in srgb, var(--clr-babel) 55%, var(--clr-bg-primary));
-  background-color: #612359;
-  background-color: color-mix(in srgb, var(--clr-babel) 20%, #3a0560);
-  --page-bg: color-mix(in srgb, var(--clr-babel) 20%, #3a0560);
-}
-html:has(.mode-head__badge--daily),
-html:has(.room-mode--daily) {
-  --bg-dots: color-mix(in srgb, var(--clr-still) 45%, var(--clr-bg-primary));
-  background-color: #312468;
-  background-color: color-mix(in srgb, var(--clr-still) 13%, #34066e);
-  --page-bg: color-mix(in srgb, var(--clr-still) 13%, #34066e);
-}
-html:has(.mode-head__badge--sprint),
-html:has(.room-mode--sprint) {
-  --bg-dots: color-mix(in srgb, var(--clr-sprint) 36%, #0a1354);
-  background-color: #0e4273;
-  background-color: color-mix(in srgb, var(--clr-sprint) 20%, #0a1354);
-  --page-bg: color-mix(in srgb, var(--clr-sprint) 20%, #0a1354);
-}
-// Mi cuenta: blue
-html:has(.mode-head__badge--user) {
-  --bg-dots: color-mix(in srgb, #4d7cff 50%, var(--clr-bg-primary));
-  background-color: #2e1e89;
-  background-color: color-mix(in srgb, #3d6bff 22%, #2a0868);
-  --page-bg: color-mix(in srgb, #3d6bff 22%, #2a0868);
-}
-html:has(.mode-head__badge--join) {
-  --bg-dots: color-mix(in srgb, var(--clr-win) 40%, var(--clr-bg-primary));
-  background-color: #31217c;
-  background-color: color-mix(in srgb, var(--clr-win) 11%, #34066e);
-  --page-bg: color-mix(in srgb, var(--clr-win) 11%, #34066e);
 }
 // Desktop home: the same height for every step and mode, so switching never
 // moves the logo or the boxes (the tallest menu is the classic game's)
@@ -11697,15 +11639,6 @@ html:not(.mobile)
 .game__container--loading.countdown--infinite {
   --mode: var(--clr-classic);
 }
-// (a coffee brown behind, cinnamon dots: the cinnamon over the purple
-// turned red)
-html:has(.mode-head__badge--infinite),
-html:has(.room-mode--infinite) {
-  --bg-dots: color-mix(in srgb, var(--clr-classic) 38%, #3a1a40);
-  background-color: #472741;
-  background-color: color-mix(in srgb, #6b4a35 45%, #2a0b4a);
-  --page-bg: color-mix(in srgb, #6b4a35 45%, #2a0b4a);
-}
 .btn.btn--classic {
   color: var(--clr-ink);
   background-color: var(--clr-classic);
@@ -11873,31 +11806,6 @@ html:has(.room-mode--infinite) {
 .arcade-score__line .babel-heart {
   width: 1rem;
   height: 1rem;
-}
-// The era's strip: its name, its five levels, what its end gives
-.arcade-era-strip {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.75rem;
-  width: 100%;
-
-  &__name {
-    flex: none;
-    font-size: 0.8125rem;
-    letter-spacing: 0.06em;
-    color: var(--clr-muted);
-  }
-  &__tower {
-    flex: 0 1 34rem;
-  }
-}
-.mobile .arcade-era-strip {
-  gap: 0.5rem;
-
-  &__name {
-    font-size: 0.6875rem;
-  }
 }
 // Buttons at the bottom: back to the points, then the main one
 .arcade-actions {
@@ -12590,14 +12498,6 @@ html:not(.mobile) .mode-welcome-pair {
     background: var(--clr-lose);
   }
 }
-.babel-screen .arcade-era-strip {
-  margin-bottom: 0.25rem;
-}
-// Desktop: some air above and below the era's levels (it sat tight between
-// the ribbon and the panels)
-html:not(.mobile) .babel-screen .arcade-era-strip {
-  margin-block: 0.875rem 1.125rem;
-}
 .arcade-level.is-goal .babel-dots > span.is-done {
   background: var(--clr-ink);
 }
@@ -13126,26 +13026,30 @@ body:has(> .lexio-sign-layer--perfect) > .lexio-sign-layer:not(.lexio-sign-layer
 // colours). They used to run, with yellow lines, faster at each step: too much
 // for some players, and the whole page drawn every frame on old phones. What
 // tells the steps apart is the colour: violet, pink, blue.
-// (both dots layers stop, so they start again together when it ends: out of
-// step they looked like double dots)
 html.lexio-mode.lexio-mode {
   --lexio-page: #6a2bb8;
   --lexio-page-2: #7534c4;
   background-color: var(--lexio-page-2);
   --page-bg: #7534c4;
+  --page-top: #7534c4;
 
+  .page-scene {
+    visibility: hidden;
+  }
   body::before {
-    background-size: auto;
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
     background-image: repeating-linear-gradient(
       -45deg,
       var(--lexio-page) 0 1.75rem,
       var(--lexio-page-2) 1.75rem 3.5rem
     );
-    animation: none;
   }
   body::after {
     opacity: 0;
-    animation: none;
   }
 }
 .game__container.is-lexio-mode {
@@ -13252,6 +13156,7 @@ html.lexio-mode.lexio-mode.lexio-super {
   --lexio-page: #a82566;
   --lexio-page-2: #b52c70;
   --page-bg: #b52c70;
+  --page-top: #b52c70;
 }
 .game__container.is-lexio-mode.is-lexio-super {
   outline-color: var(--clr-lose);
@@ -13297,6 +13202,7 @@ html.lexio-mode.lexio-mode.lexio-hyper {
   --lexio-page: #01799a;
   --lexio-page-2: #0186a8;
   --page-bg: #0186a8;
+  --page-top: #0186a8;
 }
 .game__container.is-lexio-mode.is-lexio-hyper {
   outline-color: var(--clr-win);
@@ -13522,82 +13428,6 @@ html.lexio-mode.lexio-mode.lexio-hyper {
 }
 .mobile .babel-input-row .arcade-finish-btn {
   padding-inline: 0.5rem !important;
-}
-
-// ── INFINITO arcade: every era its tone (a colour each, deeper as it goes) ─
-html[data-arcade-era] {
-  --era-tint: var(--clr-accent-primary);
-  --era-base: var(--clr-bg-primary);
-  --era-tint-bg: 7%;
-  --era-tint-dots: 42%;
-  --bg-dots: color-mix(in srgb, var(--era-tint) var(--era-tint-dots), var(--era-base));
-  background-color: color-mix(in srgb, var(--era-tint) var(--era-tint-bg), var(--era-base));
-  --page-bg: color-mix(in srgb, var(--era-tint) var(--era-tint-bg), var(--era-base));
-}
-// The tint glows from above and below (the round-won glow takes over)
-html[data-arcade-era]:not(.is-round-won) body::after {
-  opacity: 0.9;
-  visibility: visible;
-  background-image:
-    radial-gradient(
-      ellipse 85% 60% at 50% 0%,
-      color-mix(in srgb, var(--era-tint) var(--era-glow, 30%), transparent),
-      transparent 70%
-    ),
-    radial-gradient(
-      ellipse 75% 55% at 50% 100%,
-      color-mix(in srgb, var(--era-tint-2, var(--era-tint)) var(--era-glow, 30%), transparent),
-      transparent 70%
-    );
-  background-size: 100% 100%;
-}
-// 2: green above, lilac below
-html[data-arcade-era="2"] {
-  --era-tint: var(--clr-still);
-  --era-tint-2: var(--clr-mirrored);
-  --era-base: #2a0660;
-  --era-tint-bg: 7%;
-  --era-tint-dots: 55%;
-  --era-glow: 24%;
-}
-// 3: almost black, with a gold glimmer
-html[data-arcade-era="3"] {
-  --era-tint: var(--clr-accent-primary);
-  --era-base: #170430;
-  --era-tint-bg: 4%;
-  --era-tint-dots: 40%;
-  --era-glow: 16%;
-}
-// 4: blue, a pink glow below
-html[data-arcade-era="4"] {
-  --era-tint: #4d7cff;
-  --era-tint-2: var(--clr-lose);
-  --era-base: #1d0a5a;
-  --era-tint-bg: 18%;
-  --era-tint-dots: 55%;
-  --era-glow: 26%;
-}
-// 5: ember orange
-html[data-arcade-era="5"] {
-  --era-tint: var(--clr-babel);
-  --era-base: #3a0a4a;
-  --era-tint-bg: 8%;
-  --era-tint-dots: 60%;
-  --era-glow: 30%;
-}
-// ∞: deep night, pink dots and a cyan glow
-html[data-arcade-era="inf"] {
-  --era-tint: var(--clr-lose);
-  --era-base: #12002a;
-  --era-tint-bg: 6%;
-  --era-tint-dots: 60%;
-
-  &:not(.is-round-won) body::after {
-    opacity: 0.6;
-    background-image:
-      radial-gradient(ellipse 80% 55% at 50% 0%, rgba(29, 255, 238, 0.16), transparent 70%),
-      radial-gradient(ellipse 70% 50% at 50% 100%, rgba(248, 80, 145, 0.2), transparent 70%);
-  }
 }
 
 // INFINITO arcade, an era's end: a table with what each of its levels gave
@@ -14084,26 +13914,6 @@ html[data-arcade-era="inf"] {
   align-items: center;
   white-space: nowrap;
 }
-// The era's strip: its name with its rules under it
-.arcade-era-strip__head {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.3125rem;
-}
-.mobile .arcade-era-strip {
-  flex-wrap: wrap;
-
-  .arcade-era-strip__head {
-    flex-direction: row;
-    flex-basis: 100%;
-    justify-content: center;
-  }
-  .arcade-rule-chip {
-    font-size: 0.625rem;
-  }
-}
 // A rule in its panel: like a challenge, the tile in its colour
 // The same sticker as a challenge (the challenge's padding is on its button;
 // a rule has none, so it goes here), its edge in its colour
@@ -14482,13 +14292,23 @@ html:not(.mobile) .round-timer__toast {
     margin-block: 0.75rem 0;
   }
 }
+// (a long list of rules and challenges scrolls inside: it never makes the
+// screen taller than the window)
+html:not(.mobile) .arcade-board__side {
+  contain: size;
+}
 .babel-v4-panels--floor.arcade-panels--two {
   grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
 }
 .arcade-board__side {
   display: flex;
   flex-direction: column;
-  gap: 1.75rem;
+  gap: 1.375rem;
+
+  // (three challenges fit under the era's rules at 900 px)
+  .arcade-retos-panel .arcade-retos {
+    gap: 0.5rem;
+  }
   min-width: 0;
   min-height: 0;
   // (room for the first panel's label on its top edge)
@@ -14565,19 +14385,6 @@ html:not(.mobile) .round-timer__toast {
     color: inherit;
   }
 }
-// The era's strip: a threshold already passed keeps its pink and its star
-.arcade-era-strip .babel-tower__floor.is-threshold-done {
-  color: var(--clr-ink);
-  background: var(--clr-lose);
-}
-// Computers: the threshold taller than the other levels, with a maroon edge
-// until it's the next one or the one played
-html:not(.mobile) .arcade-era-strip .babel-tower__floor.is-boss {
-  height: 2.375rem;
-  border-color: #992c71;
-  border-color: color-mix(in srgb, var(--clr-lose) 55%, var(--clr-ink));
-}
-
 // An era's end, first screen: what it gave, alone and in the middle
 .arcade-era-score {
   display: flex;
@@ -14770,13 +14577,8 @@ html:not(.mobile) .arcade-era-table--score {
   // (its five rows and this one: a little less air, so one still opens
   // without anything moving)
   &:not(.arcade-era-table--level) tbody .arcade-era-row > * {
-    padding-block: 0.71875rem;
+    padding-block: 0.59375rem;
   }
-}
-// (the threshold still to come, as tall as the others: the panel sits where
-// the era's does)
-html:not(.mobile) .arcade-screen--level-score .arcade-era-strip__tower .babel-tower__floor.is-boss {
-  height: 1.25rem;
 }
 html:not(.mobile) .arcade-era-table--level {
   th[scope="row"],
@@ -15312,22 +15114,18 @@ html:not(.mobile) .room-create-line > * {
 
 // iOS 26+ (installed app): no black-translucent status bar any more, so
 // the page starts below it and out of the system's blur (Apple's advice).
-// iOS paints that opaque bar from a real fixed element on the top edge
-// (not pseudo-elements): this 1px line, in the page's purple (--page-bg: the
-// same color as the page's background, which changes with the screen; a
-// fixed purple showed as a line over the header on the tinted ones)
+// What paints that bar is <html>'s background (:root, --page-top); this line
+// is only for versions that take it from a fixed element on the top edge, as
+// Safari's tabs do. The same colour in both
 #status-bar-fill {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  height: max(env(safe-area-inset-top, 0px), 1px);
+  height: max(env(safe-area-inset-top, 0px), 4px);
   z-index: 10000;
   pointer-events: none;
-  background-color: #420072;
-  background-color: var(--page-bg, #420072);
-  // (the page's background fades between screens: the same here)
-  transition: background-color 0.5s;
+  background-color: var(--page-top);
 }
 
 // First visit: two ways in (as a guest with the name, or ENTRAR), the

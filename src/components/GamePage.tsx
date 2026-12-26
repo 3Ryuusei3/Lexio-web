@@ -56,7 +56,7 @@ import { enterStage, leaveStage } from "../store/useStageStore";
 import useRoomSync from "../hooks/useRoomSync";
 import useHostRunBackup from "../hooks/useHostRunBackup";
 import { isGameModeId } from "../modes";
-import useArcadeEraTone from "../hooks/useArcadeEraTone";
+import PageScene from "../atoms/PageScene";
 import useGameMusic from "../hooks/useGameMusic";
 import useWakeLock from "../hooks/useWakeLock";
 import useBackgroundAudio from "../hooks/useBackgroundAudio";
@@ -134,8 +134,6 @@ const GamePage = () => {
   useRoomSync();
   // Host with an account: its game on the server too (to go on elsewhere)
   useHostRunBackup();
-  // INFINITO arcade: the era's tone behind everything
-  useArcadeEraTone();
   // BABEL in a room: the shared run
   useBabelRoom();
   // INFINITO in a room: the host's run on every device
@@ -365,6 +363,7 @@ const GamePage = () => {
 
   return (
     <main className={homeIntro && !introRunning ? "intro-waiting" : undefined}>
+      <PageScene />
       {players === "multi" && <ConnectionStatus />}
       {/* No connection: said on the home and the end screen (not mid-game) */}
       {(mode === "start" || mode === "lost") && <OfflineBadge />}

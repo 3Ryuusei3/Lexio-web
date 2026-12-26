@@ -1,4 +1,4 @@
-import { Fragment, Suspense, useState, useEffect, useCallback, useRef } from "react";
+import { Fragment, Suspense, useState, useEffect, useLayoutEffect, useCallback, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
@@ -24,6 +24,7 @@ import useRoomManager from "../hooks/useRoomManager";
 import useMobileLayout from "../hooks/useMobileLayout";
 
 import useGameStore from "../store/useGameStore";
+import { usePageScene } from "../store/usePageScene";
 import { resetArcadeRun } from "../store/useArcadeStore";
 import useAuthStore from "../store/useAuthStore";
 import { showToast } from "../atoms/Toast";
@@ -860,6 +861,11 @@ export default function GameStart() {
   const historyHeight = useUserSubview((s) => s.historyHeight);
   const editingProfile = useUserSubview((s) => s.editing);
   const onModes = homeStep === "modes" || userOpen;
+  // The page's illustration: the home's own, or the open menu's mode
+  useLayoutEffect(() => {
+    usePageScene.setState({ menu: onModes ? null : gameMode });
+    return () => usePageScene.setState({ menu: null });
+  }, [onModes, gameMode]);
   // Desktop "Mi usuario": two boxes like a mode's menu and its ranking (the
   // notices on the right)
   const userSplit = userOpen && !isMobileUa && !historyOpen;

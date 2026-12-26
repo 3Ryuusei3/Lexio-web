@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useState, type CSSProperties } from "react";
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
@@ -12,16 +20,31 @@ import { sfx } from "../../utils/sfx";
  *  antesala comes from none of them: no climb again) */
 const FROM: BabelPhase[] = ["choice", "shop", "event", "summary", "score"];
 
-/** Climb: still where you are, the way up, the next floor (or stop) lit,
- *  out. Won: the floor played, close; it is won; out */
+/** Build: the storeys land one by one, the whole tower in sight; down to
+ *  floor 1; it is marked; out.
+ *  Climb: still where you are, the way up, the next floor (or stop) lit,
+ *  out. Won: the floor played, close; it is won; out.
+ *  (lit, once the camera has stopped, 300 + 1100 ms and a bit: drawing it is
+ *  the heavy moment on a slow phone; won: then the floor fills up, 1 s) */
 const STEPS = {
-  climb: { up: 250, lit: 1000, out: 1750, end: 1950 },
-  won: { up: null, lit: 450, out: 1450, end: 1650 },
+  build: { up: 1500, lit: 2650, out: 3700, end: 3900 },
+  climb: { up: 300, lit: 1450, out: 2450, end: 2650 },
+  won: { up: null, lit: 500, out: 2200, end: 2400 },
 };
 /** Won: the last keys of the floor don't skip it */
 const WON_KEYS_MS = 500;
 /** Won: the little tiles that fly out of the floor */
 const BURST = 12;
+
+/** Only drawn again when what it shows changes, not on every step */
+const Tower = memo(BabelTower);
+
+/** While the climb covers the screen, what moves under it stops: the page's
+ *  dots, the shop's awning, the event's curtains (babelTower.scss). A class on
+ *  the page, not `:has()`: that one made the browser look at every element
+ *  again on each step, and slow phones stuttered */
+const cover = (on: boolean) =>
+  document.documentElement.classList.toggle("is-climbing", on);
 
 type Kind = keyof typeof STEPS;
 type Step = "hold" | "up" | "lit" | "out";
@@ -33,8 +56,12 @@ interface Show {
   stop?: "to" | "from";
 }
 
+const BUILD: Show = { kind: "build", floor: 1 };
+
 /**
- * The tower, over the whole screen, twice for each floor:
+ * The tower, over the whole screen. When a run starts, over its welcome,
+ * `build`: it goes up storey by storey and the camera comes down to floor 1.
+ * Then, twice for each floor:
  * - `won`, from the board to the floor's points: the floor just played, close,
  *   turns yellow.
  * - `climb`, each time you go up: to the shop or the event over that floor
@@ -46,21 +73,33 @@ interface Show {
 export default function BabelClimb({ hold }: { hold: boolean }) {
   const { t } = useTranslation();
   // What to show, and the floor it starts from
-  const [show, setShow] = useState<Show | null>(null);
+  // (a run that starts before this has loaded: its welcome is already up)
+  const [show, setShow] = useState<Show | null>(() =>
+    useBabelStore.getState().welcome ? BUILD : null,
+  );
   const [step, setStep] = useState<Step>("hold");
 
   const play = useCallback((next: Show | null) => {
     // (at once, before the screen under it appears)
     useClimbing.setState({ on: next !== null });
+    cover(next !== null);
     setStep("hold");
     setShow(next);
   }, []);
 
   useEffect(() => {
+    if (useBabelStore.getState().welcome) cover(true);
     const stop = useBabelStore.subscribe((s, prev) => {
+      // A run's welcome comes up, or goes (a room's host has started already)
+      if (s.welcome !== prev.welcome) return play(s.welcome ? BUILD : null);
       if (s.phase === prev.phase) return;
       const sameRun = s.startedAt === prev.startedAt;
-      if (sameRun && prev.phase === "floor" && s.phase === "score" && !s.bonusFloor)
+      if (
+        sameRun &&
+        prev.phase === "floor" &&
+        s.phase === "score" &&
+        !s.bonusFloor
+      )
         play({ kind: "won", floor: s.floor });
       else if (
         sameRun &&
@@ -84,18 +123,23 @@ export default function BabelClimb({ hold }: { hold: boolean }) {
     return () => {
       stop();
       useClimbing.setState({ on: false });
+      cover(false);
     };
   }, [play]);
 
-  const kind = show?.kind;
-  const playing = show !== null && !hold;
+  // (from `show` itself, not its kind: a climb that starts over another one,
+  // a quick captain in a room, takes its own time)
   useEffect(() => {
-    if (!playing || !kind) return;
+    if (!show || hold) return;
+    const { kind } = show;
     const at = STEPS[kind];
     const startedAt = Date.now();
     const timers = [
       setTimeout(() => setStep("lit"), at.lit),
-      setTimeout(() => setStep("out"), at.out),
+      setTimeout(() => {
+        setStep("out");
+        cover(false);
+      }, at.out),
       setTimeout(() => play(null), at.end),
     ];
     if (at.up !== null)
@@ -118,11 +162,28 @@ export default function BabelClimb({ hold }: { hold: boolean }) {
       timers.forEach(clearTimeout);
       window.removeEventListener("keydown", onKey, true);
     };
-  }, [playing, kind, play]);
+  }, [show, hold, play]);
+
+  // Build: from how far the whole tower fits, its foot near the bottom
+  const cameraRef = useRef<HTMLDivElement>(null);
+  const building = show?.kind === "build";
+  useLayoutEffect(() => {
+    const camera = cameraRef.current;
+    if (!camera || !building) return;
+    const tower = camera.querySelector<HTMLElement>(".babel-spire");
+    if (!tower) return;
+    const height = tower.offsetHeight;
+    const scale = Math.min(1, (window.innerHeight * 0.8) / height);
+    // (floor 1's middle is on the line at 58 %, half a storey over the foot)
+    const foot =
+      (scale * (tower.lastElementChild as HTMLElement).offsetHeight) / 2;
+    const y = window.innerHeight * (0.92 - 0.58) - foot;
+    camera.style.setProperty("--far", `translateY(${y}px) scale(${scale})`);
+  }, [building]);
 
   if (!show) return null;
   const { floor, stop } = show;
-  const won = kind === "won";
+  const won = show.kind === "won";
   const next = floor + 1;
   const lit = step === "lit" || step === "out";
   const toStop = stop === "to" ? stopAfter(floor) : null;
@@ -131,38 +192,59 @@ export default function BabelClimb({ hold }: { hold: boolean }) {
   const to = toStop ? from + 1 : towerLevel(next);
   // The sign: the floor passed until the place you go to lights up (leaving
   // a stop, none: that was long ago)
-  const passedSign = won || !lit;
+  const passedSign = !building && (won || !lit);
+  // (on the two things that move, not a variable for the whole tower to inherit)
+  const at = building || won || step === "hold" ? from : to;
+  // (build: the clouds come down with the camera)
+  const sky = building && step === "hold" ? at + 4 : at;
   return createPortal(
     <div
-      className={`babel-climb is-${step} ${won ? "is-won" : ""}`}
-      style={{ "--at": won || step === "hold" ? from : to } as CSSProperties}
+      className={`babel-climb is-${step} ${won ? "is-won" : ""} ${building ? "is-build" : ""}`}
       onClick={() => play(null)}
       role="presentation"
     >
-      <span className="babel-climb__clouds" aria-hidden="true">
+      <span
+        className="babel-climb__clouds"
+        style={{ transform: `translateY(${sky * 2.4 - 11}rem)` }}
+        aria-hidden="true"
+      >
         <i />
         <i />
         <i />
         <i />
       </span>
-      <div className="babel-climb__camera">
-        <BabelTower
-          floor={floor}
-          passed={!won || lit}
-          quiet={won || !lit}
-          atStop={toStop ? floor : undefined}
-          className="babel-climb__tower"
-        />
+      <div className="babel-climb__camera" ref={cameraRef}>
+        <div
+          className="babel-climb__lift"
+          // (that floor's middle on the line at 42 %)
+          style={{ transform: `translateY(calc(${at - 0.5} * var(--pitch)))` }}
+        >
+          <Tower
+            floor={floor}
+            passed={building ? false : !won || lit}
+            rising={building && !lit}
+            quiet={won || !lit}
+            atStop={toStop ? floor : undefined}
+            className="babel-climb__tower"
+          />
+        </div>
         {won && lit && (
           <span className="babel-climb__burst" aria-hidden="true">
             {Array.from({ length: BURST }, (_, i) => (
-              <i key={i} style={{ "--a": `${(360 / BURST) * i + (i % 2) * 9}deg` } as CSSProperties} />
+              <i
+                key={i}
+                style={
+                  {
+                    "--a": `${(360 / BURST) * i + (i % 2) * 9}deg`,
+                  } as CSSProperties
+                }
+              />
             ))}
           </span>
         )}
       </div>
       <span className="babel-climb__sign">
-        {(lit || (!won && stop !== "from")) && (
+        {(lit || (!won && !building && stop !== "from")) && (
           <strong
             key={passedSign ? "done" : "next"}
             className={`screen-ribbon ${
@@ -177,11 +259,13 @@ export default function BabelClimb({ hold }: { hold: boolean }) {
           >
             {passedSign
               ? t("babel.choice.title", { floor })
-              : toStop
-                ? t(`babel.${toStop}.title`)
-                : next >= BOSS_FLOOR
-                  ? t("babel.ante.boss")
-                  : t("babel.ante.title", { floor: next })}
+              : building
+                ? t("babel.ante.title", { floor })
+                : toStop
+                  ? t(`babel.${toStop}.title`)
+                  : next >= BOSS_FLOOR
+                    ? t("babel.ante.boss")
+                    : t("babel.ante.title", { floor: next })}
           </strong>
         )}
       </span>

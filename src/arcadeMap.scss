@@ -1,0 +1,416 @@
+// INFINITO's map (components/arcade/ArcadeMap): the levels over each era's
+// landscape, on top of the box from edge to edge. All of it in its own ems;
+// what moves is only a transform.
+.arcade-map {
+  --pad-top: 3rem;
+  --pad-side: 1.5rem;
+  --round: 1.25rem;
+  position: relative;
+  // (under the ribbon and the pills)
+  z-index: 0;
+  flex: none;
+  align-self: stretch;
+  height: 10.6em;
+  margin: calc(-1 * var(--pad-top)) calc(-1 * var(--pad-side)) 0;
+  overflow: hidden;
+  font-family: var(--font-display);
+  // (taller windows, a bigger map)
+  font-size: clamp(0.5625rem, 1.3vh, 0.9375rem);
+  line-height: 1;
+  color: var(--clr-ink);
+  background: var(--clr-ink);
+  border-bottom: var(--ink-w) solid var(--clr-ink);
+  border-radius: var(--round) var(--round) 0 0;
+
+  // (over the box's entrance of its children: between two screens the map
+  // stays where it was)
+  .babel-screen--v4 > & {
+    animation: none !important;
+  }
+
+  // (1 em lower than the top: the ribbon hangs over the sky)
+  &__track {
+    position: absolute;
+    top: 1em;
+    bottom: 0;
+    left: 50%;
+    width: 0;
+    transition: transform 0.8s cubic-bezier(0.45, 0, 0.2, 1);
+    will-change: transform;
+
+    > * {
+      position: absolute;
+    }
+  }
+  &__sky {
+    top: -1em;
+    bottom: 0;
+    left: 0;
+
+    &.is-low {
+      -webkit-mask: linear-gradient(transparent 12%, #000 74%);
+      mask: linear-gradient(transparent 12%, #000 74%);
+    }
+  }
+  &__ground {
+    top: 0;
+    left: 0;
+    height: 10em;
+    overflow: visible;
+  }
+  &__far {
+    fill: var(--clr-ink);
+    opacity: 0.3;
+  }
+  &__ridge {
+    stroke: var(--clr-ink);
+    stroke-width: 3;
+    stroke-linejoin: round;
+  }
+  // A touch of snow, the volcanoes' craters
+  &__snow {
+    fill: #f2fcff;
+    opacity: 0.45;
+  }
+  &__crater {
+    fill: none;
+    stroke: #ffb35c;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0.7;
+  }
+  &__way {
+    fill: none;
+    stroke: var(--clr-cream);
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-dasharray: 0.5 12.5;
+  }
+  // The way walked: a solid line, in ink and the game's yellow
+  &__walked {
+    top: 0;
+    left: 0;
+    height: 10em;
+    overflow: visible;
+
+    polyline {
+      fill: none;
+      stroke: var(--clr-accent-primary);
+      stroke-width: 7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+
+      &.is-new {
+        stroke-dasharray: 1;
+        animation: arcade-map-walk 0.8s cubic-bezier(0.45, 0, 0.2, 1) backwards;
+      }
+    }
+  }
+  // What is ahead: the same landscape, in the dark
+  &__night {
+    top: -1em;
+    bottom: 0;
+    left: 0;
+    background: linear-gradient(90deg, transparent, rgb(12 6 30 / 0.62) 7em);
+    transition: transform 0.8s cubic-bezier(0.45, 0, 0.2, 1);
+  }
+  &__sign {
+    top: 2.9em;
+    width: 0;
+    height: 4.7em;
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0.6em;
+      bottom: 0;
+      left: -0.2em;
+      width: 0.4em;
+      background: var(--clr-ink);
+    }
+    > b {
+      position: absolute;
+      top: 0;
+      left: 0;
+      padding: 0.32em 0.6em;
+      font-size: 1.15em;
+      font-weight: 400;
+      white-space: nowrap;
+      background: var(--era);
+      background-clip: padding-box;
+      border: 0.16em solid var(--clr-ink);
+      border-radius: 0.4em;
+      box-shadow: 0 0.18em 0 var(--clr-ink);
+      transform: translateX(-50%) rotate(-4deg);
+    }
+  }
+
+  // ── A level ─────────────────────────────────────────────────────────────
+  &__level {
+    --size: 3.5em;
+    width: var(--size);
+    height: var(--size);
+    margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
+    transition: transform 0.55s 0.15s cubic-bezier(0.3, 1.5, 0.5, 1);
+
+    &.is-here {
+      z-index: 2;
+      transform: scale(1.5) rotate(-5deg);
+    }
+    &.is-vortex {
+      --size: 4.5em;
+
+      &.is-here {
+        transform: scale(1.4) rotate(-5deg);
+      }
+    }
+  }
+  &__tile {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    // (what fills it is cut by its corners, Safari too)
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--off);
+    background-clip: padding-box;
+    border: 0.21em solid var(--clr-ink);
+    border-radius: 0.9em;
+    box-shadow: 0 0.3em 0 var(--clr-ink);
+
+    > b {
+      position: relative;
+      font-size: 1.6em;
+      font-weight: 400;
+      color: var(--clr-cream);
+
+      &.is-long {
+        font-size: 1.2em;
+      }
+    }
+  }
+  // Passed: its era's colour, from below
+  &__fill {
+    position: absolute;
+    inset: -1px;
+    background: var(--era);
+    transform: translateY(103%);
+  }
+  .is-done &__fill {
+    transform: none;
+  }
+  // Still to do: smaller, flat, its number faint
+  .is-off &__tile {
+    border-color: #0c0a1c;
+    box-shadow: none;
+    transform: scale(0.84);
+
+    > b {
+      color: var(--clr-cream);
+      opacity: 0.55;
+    }
+  }
+  // Passed: a light edge inside, so it stands out from its own landscape
+  .is-done &__tile::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 0.17em solid var(--clr-cream);
+    border-radius: 0.68em;
+  }
+  .is-done.is-vortex &__tile::after {
+    border-radius: 50%;
+  }
+  .is-filling &__fill {
+    animation: arcade-map-fill 0.55s cubic-bezier(0.4, 0, 0.3, 1) backwards;
+  }
+  .is-done &__tile > b {
+    color: var(--clr-ink);
+  }
+  .is-now &__tile {
+    background-color: var(--clr-cream);
+
+    > b {
+      color: var(--clr-ink);
+    }
+  }
+  .is-filling &__tile {
+    background-color: var(--clr-cream);
+    animation: arcade-map-pop 0.42s 0.45s cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+  .is-failed &__tile {
+    background-color: var(--clr-lose);
+
+    > b {
+      color: var(--clr-ink);
+    }
+  }
+
+  // ── The threshold: a vortex, its number in the hole ─────────────────────
+  .is-vortex &__tile {
+    border-radius: 50%;
+
+    // (the hole)
+    &::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      z-index: 1;
+      width: 2.7em;
+      height: 2.7em;
+      margin: -1.35em 0 0 -1.35em;
+      background: #1a0630;
+      border-radius: 50%;
+    }
+    > b {
+      z-index: 2;
+      font-size: 1.65em;
+      color: var(--clr-cream);
+
+      &.is-long {
+        font-size: 1.25em;
+      }
+    }
+  }
+  &__spin {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    animation: arcade-map-spin 14s linear infinite;
+
+    path {
+      fill: var(--clr-ink);
+      opacity: 0.36;
+    }
+    g {
+      fill: var(--clr-cream);
+    }
+  }
+  .is-off &__spin {
+    animation-play-state: paused;
+
+    path {
+      fill: var(--era);
+      opacity: 0.22;
+    }
+    g {
+      opacity: 0;
+    }
+  }
+  .is-now &__spin {
+    animation-duration: 5s;
+
+    path {
+      fill: var(--era);
+      opacity: 1;
+    }
+  }
+
+  // ── Perfect: a star on its corner ───────────────────────────────────────
+  &__star {
+    position: absolute;
+    top: -0.85em;
+    right: -0.95em;
+    width: 2.3em;
+    height: 2.3em;
+    overflow: visible;
+
+    path {
+      fill: var(--clr-win);
+      stroke: var(--clr-ink);
+      stroke-width: 6;
+      stroke-linejoin: round;
+      paint-order: stroke;
+    }
+  }
+  .is-vortex &__star {
+    top: -0.5em;
+    right: -0.6em;
+  }
+  // (on the big one, at its side: the ribbon hangs right over it)
+  .is-here &__star {
+    top: 0;
+    right: -1.6em;
+  }
+  .is-filling &__star {
+    animation: arcade-map-star 0.5s 0.75s cubic-bezier(0.3, 1.7, 0.5, 1) backwards;
+  }
+  &__bit {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0.8em;
+    height: 0.8em;
+    margin: -0.4em;
+    background: var(--era);
+    background-clip: padding-box;
+    border: 0.14em solid var(--clr-ink);
+    border-radius: 0.22em;
+    opacity: 0;
+    animation: arcade-map-bit 0.75s 0.5s cubic-bezier(0.15, 0.7, 0.3, 1);
+
+    &:nth-child(3n) {
+      background-color: var(--clr-still);
+    }
+    &:nth-child(3n + 1) {
+      background-color: var(--clr-cream);
+    }
+  }
+}
+.mobile .arcade-map {
+  --pad-top: 2.25rem;
+  --pad-side: 0.75rem;
+  --round: 1rem;
+  height: 10.6em;
+  font-size: clamp(0.4375rem, 1.25vh, 0.6875rem);
+}
+// (phones, the content scrolls right under it: room for a panel's label)
+.arcade-map ~ .babel-scroll {
+  margin-top: -0.5rem;
+  padding-top: 0.75rem;
+}
+@keyframes arcade-map-fill {
+  from {
+    transform: translateY(103%);
+  }
+}
+@keyframes arcade-map-walk {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes arcade-map-pop {
+  40% {
+    transform: scale(1.14);
+  }
+}
+@keyframes arcade-map-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes arcade-map-star {
+  from {
+    transform: scale(0) rotate(-90deg);
+  }
+}
+@keyframes arcade-map-bit {
+  from {
+    opacity: 1;
+    transform: rotate(var(--a)) translateX(1.6em) scale(0.4);
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: rotate(var(--a)) translateX(5.4em) rotate(120deg);
+  }
+}

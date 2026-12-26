@@ -1,4 +1,4 @@
-/** What the modes' drawings are made of (ModeScene, ModeSceneWide) */
+/** What the modes' drawings are made of (ModeScene, ModeSceneBack) */
 import type { CSSProperties, ReactNode } from "react";
 
 export const INK = "var(--clr-ink)";
@@ -69,5 +69,20 @@ export function Tile({
         {text}
       </text>
     </g>
+  );
+}
+
+/** An era's threshold, as on INFINITO's map: round, its number in the hole */
+export function Threshold({ size, text, fill = CREAM }: { size: number; text: number; fill?: string }) {
+  const r = size / 2;
+  return (
+    <>
+      <circle r={r} cy={size * 0.07} fill={INK} stroke={INK} strokeWidth="3" />
+      <circle r={r} fill={fill} stroke={INK} strokeWidth="3" />
+      <circle r={r * 0.67} fill={INK} stroke="var(--mode)" strokeWidth={fill === INK ? 2.5 : 0} />
+      <text y={size * 0.14} textAnchor="middle" fontSize={size * (String(text).length > 2 ? 0.28 : 0.38)} fill={fill === CREAM ? CREAM : "var(--mode)"}>
+        {text}
+      </text>
+    </>
   );
 }

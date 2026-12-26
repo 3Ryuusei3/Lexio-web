@@ -14,13 +14,6 @@
 .game__container--loading.countdown--fiesta {
   --mode: var(--clr-lose);
 }
-html:has(.mode-head__badge--fiesta),
-html:has(.room-mode--fiesta) {
-  --bg-dots: color-mix(in srgb, var(--clr-lose) 45%, var(--clr-bg-primary));
-  background-color: #551067;
-  background-color: color-mix(in srgb, var(--clr-lose) 14%, #3a0560);
-  --page-bg: color-mix(in srgb, var(--clr-lose) 14%, #3a0560);
-}
 .mode-room-note {
   margin: 0;
   padding: 0.75rem 1rem;
