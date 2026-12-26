@@ -116,23 +116,15 @@ export function LexioField({ round, children }: { round: ArcadeRoundState; child
       {round.mode && round.superFill < 1 && <span className="lexio-field__super" aria-hidden="true" />}
       {children}
       {pill && <span className="lexio-field__pill">{pill}</span>}
-      {/* A word in MODO LEXIO / SÚPER LEXIO: its second, over the pill,
-          and a soft glow round the field */}
+      {/* A word in MODO LEXIO / SÚPER LEXIO: its second, over the pill */}
       {round.mode && !!round.mode.ext && (
-        <>
-          <span
-            key={`glow-${round.mode.ext}`}
-            className={`lexio-field__glow ${round.mode.super ? "is-super" : ""}`}
-            aria-hidden="true"
-          />
-          <span
-            key={`gain-${round.mode.ext}`}
-            className={`lexio-field__gain ${round.mode.super ? "is-super" : ""}`}
-            aria-hidden="true"
-          >
-            {t(round.mode.super ? "arcade.superGain" : "arcade.lexioGain")}
-          </span>
-        </>
+        <span
+          key={`gain-${round.mode.ext}`}
+          className={`lexio-field__gain ${round.mode.super ? "is-super" : ""}`}
+          aria-hidden="true"
+        >
+          {t(round.mode.super ? "arcade.superGain" : "arcade.lexioGain")}
+        </span>
       )}
       {/* The era's rules win or lose seconds (LARGUITAS, CRISTAL) */}
       {round.clockFx && (

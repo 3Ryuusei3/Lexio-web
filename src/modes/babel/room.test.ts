@@ -52,7 +52,7 @@ import {
   voteWinner,
 } from "./controller";
 import { sendBabelAction } from "./room";
-import { CARD_BY_ID, canUpgrade, computeEffects } from "./cards";
+import { CARD_BY_ID, canUpgrade, computeEffects, SKIP_CARD } from "./cards";
 import { BONUS_FLOOR_TIME, ELITE_TIME } from "./floors";
 import { floorBasePoints, floorsPassed } from "./economy";
 
@@ -359,7 +359,7 @@ describe("BABEL rooms", () => {
     sendBabelAction({ type: "continue" });
     const run = useBabelStore.getState();
     expect(run.phase).toBe("choice");
-    expect(run.choice).toHaveLength(4);
+    expect(run.choice).toHaveLength(3);
     expect(run.voteEndsAt).toBeGreaterThan(Date.now() + 14000);
     expect(useGameStore.getState().mode).toBe("lobby");
   });
@@ -378,6 +378,42 @@ describe("BABEL rooms", () => {
     sendBabelAction({ type: "continue" });
     expect(useBabelStore.getState().phase).toBe("starting");
     expect(useBabelStore.getState().floor).toBe(5);
+  });
+
+  it("none of the cards: its votes count like a card's", () => {
+    const vote = () => {
+      useBabelStore.setState({ floor: 4, phase: "floor", coins: 0, votes: {}, picked: null });
+      completeFloor(outcome);
+      continueAfterScore();
+      continueAfterSummary();
+      return useBabelStore.getState();
+    };
+    const run = vote();
+    const before = { coins: run.coins, cards: run.cards.length };
+    expect(run.canSkip).toBe(true);
+    as(2, { type: "vote", cardId: SKIP_CARD });
+    as(3, { type: "vote", cardId: SKIP_CARD });
+    as(1, { type: "vote", cardId: run.choice![0] });
+    closeVote();
+    const after = useBabelStore.getState();
+    expect(after.phase).toBe("next");
+    expect(after.coins).toBe(before.coins);
+    expect(after.cards).toHaveLength(before.cards);
+    // Written down as a choice with nothing picked
+    const picks = after.log.filter((e) => e.type === "pick");
+    expect(picks[picks.length - 1]).toMatchObject({ offered: run.choice });
+    expect(picks[picks.length - 1].id).toBeUndefined();
+    // Nobody voted: a card, never none
+    for (let i = 0; i < 20; i++) {
+      vote();
+      closeVote();
+      expect(useBabelStore.getState().picked).not.toBeNull();
+    }
+    // Relics, or a host with an older app: it can't be voted
+    vote();
+    useBabelStore.setState({ canSkip: false });
+    as(2, { type: "vote", cardId: SKIP_CARD });
+    expect(useBabelStore.getState().votes).toEqual({});
   });
 
   it("voteWinner: the most voted; a tie is the host's vote, else random or none", () => {

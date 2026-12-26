@@ -525,7 +525,7 @@
     "lives": "VIDAS",
     "climb": "SUBIR AL PISO {{floor}}",
     "climbHint": "O SIGUE BUSCANDO: CADA PALABRA DE MÁS DA UNA MONEDA",
-    "freeze": "CONGELAR 10 S",
+    "freeze": "CONGELAR 10 S",
     "wait": "ESPERA",
     "bossLife": "VIDA",
     "phase": "FASE {{n}}",
@@ -540,7 +540,9 @@
       "hint": "LA VENTAJA TE AYUDA EL RESTO DE LA SUBIDA · EL PACTO LO PONE MÁS DIFÍCIL, PERO MULTIPLICA TUS PUNTOS · LAS CARTAS DE TUS FAMILIAS SALEN MÁS",
       "perfect": "¡PISO {{floor}} PERFECTO!",
       "toEvent": "IR AL EVENTO",
-      "reroll": "AMULETO: SORTEAR OTRAS CUATRO"
+      "reroll": "AMULETO: SORTEAR OTRAS TRES",
+      "skip": "NINGUNA",
+      "skipPick": "SEGUIR SIN CARTA"
     },
     "kind": {
       "advantage": "VENTAJA",
@@ -577,7 +579,7 @@
         },
         "freeze": {
           "name": "CONGELAR",
-          "desc": "PARA EL RELOJ 10 S CUANDO QUIERAS"
+          "desc": "PARA EL RELOJ 10 S CUANDO QUIERAS"
         },
         "chest": {
           "name": "COFRE MISTERIOSO",
@@ -597,7 +599,7 @@
         },
         "magnifier": {
           "name": "LUPA",
-          "desc": "DESCUBRE UNA PALABRA DEL TABLERO CUANDO QUIERAS (1 USO)"
+          "desc": "DESCUBRE UNA PALABRA CUANDO QUIERAS (1 USO)"
         },
         "ladder": {
           "name": "ESCALERA",
@@ -605,11 +607,11 @@
         },
         "amulet": {
           "name": "AMULETO",
-          "desc": "EN CADA ELECCIÓN DE CARTA PUEDES VOLVER A SORTEAR LAS CUATRO UNA VEZ"
+          "desc": "EN CADA ELECCIÓN PUEDES CAMBIAR LAS TRES CARTAS UNA VEZ"
         },
         "swap": {
           "name": "TRUEQUE",
-          "desc": "CAMBIA UNA DE TUS CARTAS POR OTRA AL AZAR DEL MISMO TIPO"
+          "desc": "CAMBIA UNA CARTA TUYA POR OTRA DE SU TIPO, AL AZAR"
         },
         "jackpot": {
           "name": "TRAGAPERRAS",
@@ -621,7 +623,7 @@
         },
         "umbrella": {
           "name": "PARAGUAS",
-          "desc": "EL PRÓXIMO PISO NO TIENE RETOS (LOS DE LOS PACTOS SÍ)"
+          "desc": "EL PRÓXIMO PISO, SIN RETOS (SALVO LOS DE LOS PACTOS)"
         }
       },
       "bought": "COMPRADO",
@@ -688,8 +690,8 @@
       "total": "PUNTUACIÓN",
       "duration": "DURACIÓN",
       "playAgain": "VOLVER A SUBIR",
-      "timeDetail": "{{s}} S × 2",
-      "bossDetail": "{{bonus}} + {{s}} S × 2",
+      "timeDetail": "{{s}} S × 2",
+      "bossDetail": "{{bonus}} + {{s}} S × 2",
       "coinsRow": "MONEDAS",
       "cards": "CARTAS",
       "exit": "SALIR",
@@ -704,13 +706,13 @@
     "cards": {
       "hourglass": {
         "name": "RELOJ DE ARENA",
-        "desc": "+10 S EN CADA PISO Y +1 S POR CADA PALABRA",
-        "descUp": "+15 S EN CADA PISO Y +1 S POR CADA PALABRA"
+        "desc": "+10 S EN CADA PISO Y +1 S POR PALABRA",
+        "descUp": "+15 S EN CADA PISO Y +1 S POR PALABRA"
       },
       "lowAim": {
         "name": "MIRA BAJA",
-        "desc": "EL OBJETIVO BAJA UN 8 %",
-        "descUp": "EL OBJETIVO BAJA UN 12 %"
+        "desc": "EL OBJETIVO BAJA UN 8 %",
+        "descUp": "EL OBJETIVO BAJA UN 12 %"
       },
       "goldenVowels": {
         "name": "VOCALES DE ORO",
@@ -720,12 +722,12 @@
       "inheritance": {
         "name": "HERENCIA",
         "desc": "TODO EL TIEMPO QUE TE SOBRE PASA AL PISO SIGUIENTE",
-        "descUp": "TODO EL TIEMPO QUE TE SOBRE PASA AL PISO SIGUIENTE, Y +5 S EN CADA PISO"
+        "descUp": "TODO EL TIEMPO QUE TE SOBRE PASA AL PISO SIGUIENTE, Y +5 S EN CADA PISO"
       },
       "streak": {
         "name": "RACHA",
-        "desc": "3 PALABRAS EN 10 S SUMAN +3 S",
-        "descUp": "3 PALABRAS EN 10 S SUMAN +5 S"
+        "desc": "3 PALABRAS EN 10 S SUMAN +3 S",
+        "descUp": "3 PALABRAS EN 10 S SUMAN +5 S"
       },
       "hawkEye": {
         "name": "OJO DE HALCÓN",
@@ -744,23 +746,23 @@
       },
       "compass": {
         "name": "BRÚJULA",
-        "desc": "5 S SIN ACERTAR: SE ENSEÑA UNA LETRA DE UNA PALABRA QUE FALTA",
-        "descUp": "4 S SIN ACERTAR: SE ENSEÑA UNA LETRA DE UNA PALABRA QUE FALTA"
+        "desc": "TRAS 5 S SIN ACERTAR, UNA LETRA DE UNA PALABRA QUE FALTA",
+        "descUp": "TRAS 4 S SIN ACERTAR, UNA LETRA DE UNA PALABRA QUE FALTA"
       },
       "shorties": {
         "name": "CORTITAS",
-        "desc": "LAS PALABRAS DE 4 LETRAS VALEN ×1,5",
-        "descUp": "LAS PALABRAS DE 4 LETRAS VALEN EL DOBLE"
+        "desc": "PALABRAS DE 4 LETRAS: ×1,5",
+        "descUp": "PALABRAS DE 4 LETRAS: ×2"
       },
       "longWords": {
         "name": "LARGUÍSIMAS",
-        "desc": "CADA PALABRA DE 6 O MÁS LETRAS VALE EL DOBLE, DA +5 S Y 1 MONEDA",
-        "descUp": "CADA PALABRA DE 6 O MÁS LETRAS VALE EL TRIPLE, DA +8 S Y 2 MONEDAS"
+        "desc": "PALABRAS DE 6+ LETRAS: ×2, +5 S Y 1 MONEDA",
+        "descUp": "PALABRAS DE 6+ LETRAS: ×3, +8 S Y 2 MONEDAS"
       },
       "secondLife": {
         "name": "SEGUNDA VIDA",
         "desc": "+1 VIDA: SI FALLAS UN PISO, LO REPITES",
-        "descUp": "+1 VIDA: SI FALLAS UN PISO, LO REPITES CON +10 S Y SUS PUNTOS ×1,25"
+        "descUp": "+1 VIDA: REPITES EL PISO FALLADO CON +10 S Y PUNTOS ×1,25"
       },
       "pocket": {
         "name": "BOLSILLO",
@@ -769,12 +771,12 @@
       },
       "extraLetter": {
         "name": "LETRA EXTRA",
-        "desc": "EL TABLERO TIENE UNA LETRA MÁS: MÁS PALABRAS, PERO TAMBIÉN MÁS QUE ENCONTRAR"
+        "desc": "UNA LETRA MÁS EN EL TABLERO: MÁS PALABRAS POR ENCONTRAR"
       },
       "magnet": {
         "name": "IMÁN",
-        "desc": "CADA PALABRA ACERTADA SUMA +1 S",
-        "descUp": "CADA PALABRA ACERTADA SUMA +2 S"
+        "desc": "CADA PALABRA ACERTADA SUMA +1 S",
+        "descUp": "CADA PALABRA ACERTADA SUMA +2 S"
       },
       "shield": {
         "name": "ESCUDO",
@@ -783,14 +785,14 @@
       },
       "againstClock": {
         "name": "CONTRARRELOJ",
-        "desc": "−10 S EN CADA PISO",
-        "descHalf": "−6 S EN CADA PISO",
-        "perk": "CADA PALABRA DE 5 O MÁS LETRAS DEVUELVE 1 S"
+        "desc": "−10 S EN CADA PISO",
+        "descHalf": "−6 S EN CADA PISO",
+        "perk": "CADA PALABRA DE 5+ LETRAS, +1 S"
       },
       "greed": {
         "name": "CODICIA",
-        "desc": "OBJETIVO +10 %, PERO MONEDAS ×1,5",
-        "descHalf": "OBJETIVO +5 %, PERO MONEDAS ×1,5",
+        "desc": "OBJETIVO +10 %, PERO MONEDAS ×1,5",
+        "descHalf": "OBJETIVO +5 %, PERO MONEDAS ×1,5",
         "perk": "LAS MONEDAS VAN ×2"
       },
       "blind": {
@@ -802,14 +804,14 @@
       "mirror": {
         "name": "ESPEJO ETERNO",
         "desc": "TODAS LAS LETRAS ESPEJADAS",
-        "perk": "CADA PALABRA ACERTADA SUMA +0,5 S",
+        "perk": "CADA PALABRA ACERTADA SUMA +0,5 S",
         "descHalf": "LETRAS ESPEJADAS EN UNO DE CADA DOS PISOS (LOS IMPARES)"
       },
       "static": {
         "name": "ESTÁTICO",
         "desc": "LAS LETRAS NO SE BARAJAN NUNCA",
-        "perk": "AL EMPEZAR CADA PISO SE DESTAPA UNA PALABRA AL AZAR",
-        "descHalf": "LAS LETRAS NO SE BARAJAN EN UNO DE CADA DOS PISOS (LOS IMPARES)"
+        "perk": "CADA PISO EMPIEZA CON UNA PALABRA DESTAPADA",
+        "descHalf": "LAS LETRAS NO SE BARAJAN EN LOS PISOS IMPARES"
       },
       "silence": {
         "name": "BRUMA",
@@ -819,19 +821,19 @@
       },
       "glass": {
         "name": "CRISTAL",
-        "desc": "CADA PALABRA ERRÓNEA QUITA 1 S",
-        "descHalf": "CADA PALABRA ERRÓNEA QUITA 0,5 S",
-        "perk": "5 PALABRAS SEGUIDAS SIN FALLAR DEVUELVEN 3 S"
+        "desc": "CADA PALABRA ERRÓNEA, −1 S",
+        "descHalf": "CADA PALABRA ERRÓNEA, −0,5 S",
+        "perk": "5 PALABRAS SEGUIDAS SIN FALLAR, +3 S"
       },
       "longTongue": {
         "name": "LENGUA LARGA",
-        "desc": "SOLO PUNTÚAN LAS PALABRAS DE 5 O MÁS LETRAS",
-        "perk": "LAS PALABRAS DE 7 O MÁS LETRAS VALEN EL DOBLE",
+        "desc": "SOLO PUNTÚAN LAS PALABRAS DE 5+ LETRAS",
+        "perk": "PALABRAS DE 7+ LETRAS: ×2",
         "descHalf": "LAS PALABRAS DE 4 LETRAS PUNTÚAN LA MITAD"
       },
       "bet": {
         "name": "APUESTA",
-        "desc": "ANTES DE CADA PISO ELIGES SI APUESTAS A ENCONTRAR EL 70 %, EL 85 % O EL 100 % DE SUS PALABRAS: TODOS SUS PUNTOS ×1,5, ×2 O ×3. SI NO LLEGAS, ÷1,25, ÷1,35 O ÷1,5",
+        "desc": "EN CADA PISO PUEDES APOSTAR CUÁNTAS HALLARÁS: HASTA ×3, O HASTA ÷1,5",
         "perk": "LAS APUESTAS GANADAS MULTIPLICAN ×1 MÁS"
       },
       "forger": {
@@ -842,9 +844,9 @@
       },
       "hurry": {
         "name": "PRISA",
-        "desc": "CADA VEZ QUE PASAS 8 S SIN ACERTAR UNA PALABRA, −3 S",
-        "descHalf": "CADA VEZ QUE PASAS 8 S SIN ACERTAR UNA PALABRA, −1,5 S",
-        "perk": "SUPERAR UN PISO CON 10 S O MÁS DA +3 MONEDAS"
+        "desc": "CADA 8 S SIN ACERTAR, −3 S",
+        "descHalf": "CADA 8 S SIN ACERTAR, −1,5 S",
+        "perk": "SUPERAR UN PISO CON 10 S O MÁS, +3 MONEDAS"
       },
       "purist": {
         "name": "PURISTA",
@@ -859,18 +861,18 @@
       },
       "interest": {
         "name": "INTERÉS",
-        "desc": "AL EMPEZAR CADA PISO, +20 % DE TUS MONEDAS (MÍN. 1, MÁX. 15)",
-        "descUp": "AL EMPEZAR CADA PISO, +30 % DE TUS MONEDAS (MÍN. 1, MÁX. 15)"
+        "desc": "CADA PISO EMPIEZA CON +20 % DE MONEDAS (DE 1 A 15)",
+        "descUp": "CADA PISO EMPIEZA CON +30 % DE MONEDAS (DE 1 A 15)"
       },
       "calm": {
         "name": "PRÓRROGA",
-        "desc": "SI EL RELOJ LLEGA A 0 SIN LLEGAR AL OBJETIVO, +10 S (UNA VEZ POR PISO)",
-        "descUp": "SI EL RELOJ LLEGA A 0 SIN LLEGAR AL OBJETIVO, +15 S (UNA VEZ POR PISO)"
+        "desc": "SI EL RELOJ LLEGA A 0 SIN LLEGAR AL OBJETIVO, +10 S (UNA VEZ POR PISO)",
+        "descUp": "SI EL RELOJ LLEGA A 0 SIN LLEGAR AL OBJETIVO, +15 S (UNA VEZ POR PISO)"
       },
       "echo": {
         "name": "ECO",
-        "desc": "LA PRÓXIMA CARTA QUE ELIJAS: SI ES VENTAJA CUENTA DOBLE, SI ES PACTO CASTIGA LA MITAD",
-        "descUp": "LAS DOS PRÓXIMAS CARTAS QUE ELIJAS: LAS VENTAJAS CUENTAN DOBLE, LOS PACTOS CASTIGAN LA MITAD"
+        "desc": "TU PRÓXIMA CARTA: SI ES VENTAJA, ×2; SI ES PACTO, MEDIO CASTIGO",
+        "descUp": "TUS DOS PRÓXIMAS CARTAS: VENTAJAS ×2, PACTOS CON MEDIO CASTIGO"
       },
       "scissors": {
         "name": "TIJERAS",
@@ -879,18 +881,18 @@
       },
       "stolen": {
         "name": "LETRA ROBADA",
-        "desc": "EL TABLERO TIENE UNA LETRA MENOS: MENOS PALABRAS, PERO CADA UNA PESA MÁS EN EL OBJETIVO"
+        "desc": "UNA LETRA MENOS EN EL TABLERO: MENOS PALABRAS, PERO PESAN MÁS"
       },
       "pricey": {
         "name": "TIENDA CARA",
-        "desc": "TODO EN LA TIENDA CUESTA UN 50 % MÁS",
-        "descHalf": "TODO EN LA TIENDA CUESTA UN 25 % MÁS",
+        "desc": "TODO EN LA TIENDA CUESTA UN 50 % MÁS",
+        "descHalf": "TODO EN LA TIENDA CUESTA UN 25 % MÁS",
         "perk": "EL PRIMER CAMBIO DE OFERTAS DE CADA TIENDA ES GRATIS"
       },
       "fatigue": {
         "name": "CANSANCIO",
-        "desc": "CADA PISO DURA 3 S MENOS QUE EL ANTERIOR",
-        "descHalf": "CADA PISO DURA 1,5 S MENOS QUE EL ANTERIOR",
+        "desc": "CADA PISO DURA 3 S MENOS QUE EL ANTERIOR",
+        "descHalf": "CADA PISO DURA 1,5 S MENOS QUE EL ANTERIOR",
         "perk": "EL CANSANCIO NO CUENTA EN LOS PISOS ÉLITE NI EN EL JEFE"
       },
       "combo": {
@@ -900,8 +902,8 @@
       },
       "finale": {
         "name": "REMATE",
-        "desc": "LAS PALABRAS DE LOS ÚLTIMOS 20 S VALEN EL TRIPLE",
-        "descUp": "LAS PALABRAS DE LOS ÚLTIMOS 30 S VALEN EL TRIPLE"
+        "desc": "PALABRAS DE LOS ÚLTIMOS 20 S: ×3",
+        "descUp": "PALABRAS DE LOS ÚLTIMOS 30 S: ×3"
       },
       "harvest": {
         "name": "COSECHA",
@@ -915,8 +917,8 @@
       },
       "scholar": {
         "name": "ERUDITO",
-        "desc": "LETRAS DIFÍCILES (J, Ñ, Q, X, Z, K, W, Y, V) ×3. SI NO HAY, LA QUE MÁS VALE DEL TABLERO",
-        "descUp": "LETRAS DIFÍCILES ×5 (SI NO HAY, LA QUE MÁS VALE DEL TABLERO) Y LAS VOCALES ×2"
+        "desc": "LETRAS DIFÍCILES (J Ñ Q X Z K W Y V) ×3; SI NO HAY, LA MÁS VALIOSA",
+        "descUp": "LETRAS DIFÍCILES ×5 (SI NO HAY, LA MÁS VALIOSA) Y VOCALES ×2"
       },
       "brokenClock": {
         "name": "RELOJ VIEJO",
@@ -926,27 +928,27 @@
       },
       "thiefPact": {
         "name": "LADRÓN",
-        "desc": "CADA 10 S SE APAGA UNA PALABRA ENCONTRADA: HAY QUE VOLVER A ENCONTRARLA",
-        "descHalf": "CADA 20 S SE APAGA UNA PALABRA ENCONTRADA: HAY QUE VOLVER A ENCONTRARLA",
-        "perk": "RECUPERAR UNA PALABRA ROBADA DA +3 S Y +1 MONEDA"
+        "desc": "CADA 10 S TE ROBA UNA PALABRA: VUELVE A ESCRIBIRLA",
+        "descHalf": "CADA 20 S TE ROBA UNA PALABRA: VUELVE A ESCRIBIRLA",
+        "perk": "RECUPERAR UNA PALABRA, +3 S Y +1 MONEDA"
       },
       "whirlPact": {
         "name": "REMOLINO",
-        "desc": "LAS LETRAS SE BARAJAN SOLAS CADA 5 S",
-        "descHalf": "LAS LETRAS SE BARAJAN SOLAS CADA 10 S",
-        "perk": "CADA VEZ QUE SE BARAJAN SOLAS, +1 S"
+        "desc": "LAS LETRAS SE BARAJAN SOLAS CADA 5 S",
+        "descHalf": "LAS LETRAS SE BARAJAN SOLAS CADA 10 S",
+        "perk": "CADA VEZ QUE SE BARAJAN SOLAS, +1 S"
       },
       "mortgage": {
         "name": "HIPOTECA",
-        "desc": "+25 MONEDAS AHORA, PERO NO PUEDES COMPRAR NADA QUE TE DEJE CON 10 MONEDAS O MENOS",
-        "descHalf": "+25 MONEDAS AHORA, PERO NO PUEDES COMPRAR NADA QUE TE DEJE CON 5 MONEDAS O MENOS",
+        "desc": "+25 MONEDAS YA, PERO AL COMPRAR TE TIENEN QUE QUEDAR 11 O MÁS",
+        "descHalf": "+25 MONEDAS YA, PERO AL COMPRAR TE TIENEN QUE QUEDAR 6 O MÁS",
         "perk": "CADA PISO SUPERADO, +2 MONEDAS"
       },
       "noLives": {
         "name": "CORAZÓN ROTO",
-        "desc": "LAS VIDAS EXTRA NO SIRVEN (NI LAS QUE TENGAS) Y EL OBJETIVO SUBE UN 3 %",
+        "desc": "LAS VIDAS EXTRA NO SIRVEN (NI LAS QUE TENGAS) Y EL OBJETIVO SUBE UN 3 %",
         "perk": "CADA VIDA EXTRA QUE TENGAS O COMPRES DA +100 PUNTOS (LA TIENDA VUELVE A VENDERLAS)",
-        "descHalf": "LAS VIDAS EXTRA NO SIRVEN, SALVO LA PRIMERA QUE USES, Y EL OBJETIVO SUBE UN 2 %"
+        "descHalf": "LAS VIDAS EXTRA NO SIRVEN, SALVO LA PRIMERA QUE USES, Y EL OBJETIVO SUBE UN 2 %"
       },
       "climber": {
         "name": "ESCALADOR",
@@ -960,20 +962,20 @@
       },
       "perfectionist": {
         "name": "PERFECCIONISTA",
-        "desc": "PISO PERFECTO: SU PREMIO ×3 Y TODOS SUS PUNTOS ×1,25",
-        "descUp": "PISO PERFECTO: SU PREMIO ×5 Y TODOS SUS PUNTOS ×1,5"
+        "desc": "PISO PERFECTO: PREMIO ×3 Y PUNTOS DEL PISO ×1,25",
+        "descUp": "PISO PERFECTO: PREMIO ×5 Y PUNTOS DEL PISO ×1,5"
       },
       "vertigo": {
         "name": "VÉRTIGO",
-        "desc": "UN RETO MÁS EN CADA PISO, TAMBIÉN EN EL DEL JEFE, Y LOS RETOS SE DESTAPAN MÁS TARDE",
-        "perk": "+3 S POR CADA RETO DEL PISO",
-        "descHalf": "UN RETO MÁS EN UNO DE CADA DOS PISOS (LOS IMPARES), Y LOS RETOS SE DESTAPAN MÁS TARDE"
+        "desc": "UN RETO MÁS EN CADA PISO (JEFE INCLUIDO), Y SALEN MÁS TARDE",
+        "perk": "+3 S POR CADA RETO DEL PISO",
+        "descHalf": "UN RETO MÁS EN LOS PISOS IMPARES, Y SALEN MÁS TARDE"
       },
       "noTip": {
         "name": "SIN PROPINA",
-        "desc": "EL TIEMPO QUE TE SOBRA NO DA PUNTOS NI MONEDAS",
-        "perk": "UN CUARTO DEL TIEMPO QUE SOBRA PASA AL PISO SIGUIENTE",
-        "descHalf": "EL TIEMPO QUE TE SOBRA DA LA MITAD DE PUNTOS Y MONEDAS"
+        "desc": "EL TIEMPO QUE SOBRA NO DA PUNTOS NI MONEDAS",
+        "perk": "UN CUARTO DEL TIEMPO QUE SOBRA PASA AL SIGUIENTE",
+        "descHalf": "EL TIEMPO QUE SOBRA DA LA MITAD DE PUNTOS Y MONEDAS"
       },
       "bonusFloor": {
         "name": "PISO DORADO ×2",
@@ -981,8 +983,8 @@
       },
       "tailwind": {
         "name": "VIENTO A FAVOR",
-        "desc": "CADA PISO SUPERADO SUMA ×0,1 AL MULTIPLICADOR EN VEZ DE ×0,05 (SOLO DEL EVENTO)",
-        "descUp": "CADA PISO SUPERADO SUMA ×0,15 AL MULTIPLICADOR EN VEZ DE ×0,05 (SOLO DEL EVENTO)"
+        "desc": "CADA PISO SUPERADO SUMA ×0,1 AL MULTIPLICADOR, NO ×0,05",
+        "descUp": "CADA PISO SUPERADO SUMA ×0,15 AL MULTIPLICADOR, NO ×0,05"
       },
       "sacrifice": {
         "name": "SACRIFICIO",
@@ -1007,11 +1009,11 @@
       },
       "bonusTime": {
         "name": "BONUS DE TIEMPO",
-        "desc": "+{{n}} S EN CADA PISO"
+        "desc": "+{{n}} S EN CADA PISO"
       },
       "bonusGoal": {
         "name": "BONUS DE OBJETIVO",
-        "desc": "−{{n}} % DE OBJETIVO EN CADA PISO"
+        "desc": "−{{n}} % DE OBJETIVO EN CADA PISO"
       },
       "bonusCoins": {
         "name": "BONUS DE MONEDAS",
@@ -1023,11 +1025,11 @@
       },
       "bonusCarry": {
         "name": "BONUS DE RESERVA",
-        "desc": "EL {{n}} % DEL TIEMPO QUE SOBRA PASA AL SIGUIENTE PISO"
+        "desc": "EL {{n}} % DEL TIEMPO QUE SOBRA PASA AL SIGUIENTE PISO"
       },
       "bonusClimb": {
         "name": "BONUS DE ALTURA",
-        "desc": "+{{n}} % DE PUNTOS POR SUBIR DE PISO"
+        "desc": "+{{n}} % DE PUNTOS POR SUBIR DE PISO"
       },
       "eliteFloor": {
         "name": "PISO ÉLITE ×1,5",
@@ -1035,7 +1037,7 @@
       },
       "relicCrown": {
         "name": "CORONA",
-        "desc": "+0,25 AL MULTIPLICADOR DE LA PARTIDA Y +10 MONEDAS"
+        "desc": "+0,25 AL MULTIPLICADOR Y +10 MONEDAS"
       },
       "relicForge": {
         "name": "FORJA",
@@ -1051,41 +1053,41 @@
       },
       "relicAmulet": {
         "name": "AMULETO",
-        "desc": "EN CADA ELECCIÓN DE CARTA PUEDES VOLVER A SORTEAR LAS CUATRO UNA VEZ"
+        "desc": "EN CADA ELECCIÓN PUEDES CAMBIAR LAS TRES CARTAS UNA VEZ"
       },
       "relicBless": {
         "name": "BENDICIÓN",
-        "desc": "LA PRÓXIMA CARTA QUE ELIJAS LLEGA MEJORADA, Y SE MEJORA OTRA TUYA DE SU MISMO TIPO"
+        "desc": "TU PRÓXIMA CARTA LLEGA MEJORADA, Y SE MEJORA OTRA DE SU TIPO"
       },
       "opening": {
         "name": "ESTRENO",
-        "desc": "LA PRIMERA PALABRA DE CADA PISO VALE ×4; LAS 3 PRIMERAS DAN 1 S POR LETRA",
-        "descUp": "LAS DOS PRIMERAS PALABRAS DE CADA PISO VALEN ×4; LAS 5 PRIMERAS DAN 1 S POR LETRA"
+        "desc": "LA 1.ª PALABRA DEL PISO VALE ×4; LAS 3 PRIMERAS, +1 S POR LETRA",
+        "descUp": "LAS 2 PRIMERAS PALABRAS VALEN ×4; LAS 5 PRIMERAS, +1 S POR LETRA"
       },
       "rhyme": {
         "name": "DOMINÓ",
-        "desc": "SI EMPIEZA POR LA LETRA EN QUE ACABÓ LA ANTERIOR O TIENE LAS LETRAS DE UNA YA ENCONTRADA: ×3 Y +2 S. UN PUNTO MARCA CUÁLES",
-        "descUp": "SI EMPIEZA POR LA LETRA EN QUE ACABÓ LA ANTERIOR O TIENE LAS LETRAS DE UNA YA ENCONTRADA: ×4 Y +3 S. UN PUNTO MARCA CUÁLES"
+        "desc": "SI EMPIEZA COMO ACABÓ LA ANTERIOR, O ES ANAGRAMA DE OTRA: ×3 Y +2 S",
+        "descUp": "SI EMPIEZA COMO ACABÓ LA ANTERIOR, O ES ANAGRAMA DE OTRA: ×4 Y +3 S"
       },
       "hunter": {
         "name": "CAZADOR",
-        "desc": "LA MÁS LARGA DEL PISO ENSEÑA SU PRIMERA LETRA: +50 PUNTOS, +10 S Y 3 MONEDAS",
-        "descUp": "LA MÁS LARGA DEL PISO ENSEÑA SU PRIMERA LETRA: +80 PUNTOS, +15 S Y 5 MONEDAS"
+        "desc": "LA MÁS LARGA DEL PISO ENSEÑA SU PRIMERA LETRA: +50 PUNTOS, +10 S Y 3 MONEDAS",
+        "descUp": "LA MÁS LARGA DEL PISO ENSEÑA SU PRIMERA LETRA: +80 PUNTOS, +15 S Y 5 MONEDAS"
       },
       "anagram": {
         "name": "ANAGRAMISTA",
         "desc": "MISMAS LETRAS QUE OTRA YA ENCONTRADA (ROMA → AMOR): VALE EL TRIPLE. UN PUNTO MARCA CUÁLES",
-        "descUp": "MISMAS LETRAS QUE OTRA YA ENCONTRADA (ROMA → AMOR): VALE EL TRIPLE Y +5 S. UN PUNTO MARCA CUÁLES"
+        "descUp": "MISMAS LETRAS QUE OTRA YA ENCONTRADA (ROMA → AMOR): VALE EL TRIPLE Y +5 S. UN PUNTO MARCA CUÁLES"
       },
       "target": {
         "name": "DIANA",
-        "desc": "3 PALABRAS DORADAS POR PISO, NO 1, Y ENSEÑAN SU PRIMERA LETRA: PUNTOS DE PREMIO, +3 S, 2 MONEDAS Y 1 PISTA DORADA CADA UNA",
-        "descUp": "5 PALABRAS DORADAS POR PISO, Y ENSEÑAN SU PRIMERA LETRA: PUNTOS DE PREMIO, +3 S, 2 MONEDAS Y 1 PISTA DORADA CADA UNA"
+        "desc": "3 PALABRAS DORADAS CON SU 1.ª LETRA: +3 S Y 2 MONEDAS CADA UNA",
+        "descUp": "5 PALABRAS DORADAS CON SU 1.ª LETRA: +3 S Y 2 MONEDAS CADA UNA"
       },
       "tide": {
         "name": "MAREA",
-        "desc": "EL OBJETIVO BAJA UN 5 %, Y CADA PISO SUPERADO CON 20 S O MÁS LO BAJA UN 2 % MÁS (SE ACUMULA)",
-        "descUp": "EL OBJETIVO BAJA UN 8 %, Y CADA PISO SUPERADO CON 15 S O MÁS LO BAJA UN 3 % MÁS (SE ACUMULA)"
+        "desc": "EL OBJETIVO BAJA UN 5 %, Y CADA PISO SUPERADO CON 20 S O MÁS LO BAJA UN 2 % MÁS (SE ACUMULA)",
+        "descUp": "EL OBJETIVO BAJA UN 8 %, Y CADA PISO SUPERADO CON 15 S O MÁS LO BAJA UN 3 % MÁS (SE ACUMULA)"
       },
       "mask": {
         "name": "MÁSCARA",
@@ -1097,25 +1099,25 @@
         "name": "TORMENTA",
         "desc": "SIEMPRE HABRÁ RELÁMPAGO: LA LISTA SE FUNDE TRES VECES ANTES DE QUE SE VEAN LAS LETRAS",
         "descHalf": "RELÁMPAGO EN UNO DE CADA DOS PISOS (LOS IMPARES), Y SOLO CAE DOS VECES",
-        "perk": "CADA RELÁMPAGO DA +2 S"
+        "perk": "CADA RELÁMPAGO DA +2 S"
       },
       "pride": {
         "name": "ORGULLO",
-        "desc": "SIN SUBIR ANTES: EL PISO SOLO ACABA CUANDO LAS ENCUENTRAS TODAS O SE ACABA EL TIEMPO",
-        "descHalf": "SOLO PUEDES SUBIR CUANDO QUEDAN 20 S O MENOS",
-        "perk": "CADA PALABRA DESPUÉS DEL OBJETIVO DA +1 MONEDA"
+        "desc": "SIN SUBIR ANTES: O LAS ENCUENTRAS TODAS O SE ACABA EL TIEMPO",
+        "descHalf": "SOLO PUEDES SUBIR CON 20 S O MENOS",
+        "perk": "CADA PALABRA TRAS EL OBJETIVO, +1 MONEDA"
       },
       "cold": {
         "name": "MANO FRÍA",
-        "desc": "LAS PALABRAS DE LOS 10 PRIMEROS SEGUNDOS DE CADA PISO NO PUNTÚAN NI DAN TIEMPO",
-        "descHalf": "LAS PALABRAS DE LOS 5 PRIMEROS SEGUNDOS DE CADA PISO NO PUNTÚAN NI DAN TIEMPO",
+        "desc": "PRIMEROS 10 S DE CADA PISO: PALABRAS SIN PUNTOS NI TIEMPO",
+        "descHalf": "PRIMEROS 5 S DE CADA PISO: PALABRAS SIN PUNTOS NI TIEMPO",
         "perk": "ESAS PALABRAS SÍ DAN SU TIEMPO"
       },
       "loan": {
         "name": "TIEMPO PRESTADO",
-        "desc": "CADA PISO EMPIEZA CON +20 S, PERO CADA PALABRA QUE ENCUENTRAS QUITA 1 S",
-        "descHalf": "CADA PISO EMPIEZA CON +20 S, PERO CADA PALABRA QUE ENCUENTRAS QUITA 0,5 S",
-        "perk": "LAS PALABRAS DE 6 O MÁS LETRAS NO QUITAN TIEMPO"
+        "desc": "+20 S EN CADA PISO, PERO CADA PALABRA QUITA 1 S",
+        "descHalf": "+20 S EN CADA PISO, PERO CADA PALABRA QUITA 0,5 S",
+        "perk": "LAS PALABRAS DE 6+ LETRAS NO QUITAN TIEMPO"
       },
       "rightSize": {
         "name": "MEDIDA JUSTA",
@@ -1123,35 +1125,35 @@
       },
       "fate": {
         "name": "DESTINO",
-        "desc": "ANTES DE CADA PISO ELIGES ENTRE DOS GRUPOS DE RETOS: EL PISO TRAE JUSTO LOS DEL ELEGIDO"
+        "desc": "ANTES DE CADA PISO ELIGES UNO DE DOS GRUPOS DE RETOS"
       },
       "masterPlay": {
         "name": "JUGADA MAESTRA",
-        "desc": "ANTES DE CADA PISO, ELIGE QUÉ VALE MÁS: CORTAS (4) ×1,25, MEDIAS (5–6) ×1,5 O LARGAS (7+) ×2,5. SIN REPETIR DOS PISOS SEGUIDOS"
+        "desc": "EN CADA PISO ELIGES QUÉ VALE MÁS: CORTAS, MEDIAS O LARGAS (HASTA ×2,5)"
       },
       "wordForge": {
         "name": "FORJADOR DE PALABRAS",
-        "desc": "ANTES DE CADA PISO, ELIGE UNA LETRA QUE SALDRÁ REPETIDA: CUANTO MÁS DIFÍCIL, MÁS MONEDAS (HASTA 8) Y PUNTOS (HASTA 50)"
+        "desc": "EN CADA PISO ELIGES UNA LETRA REPETIDA; LAS DIFÍCILES PAGAN MÁS"
       },
       "mapMaker": {
         "name": "CARTÓGRAFO",
-        "desc": "ANTES DE CADA PISO ELIGES ENTRE DOS TABLEROS: VES SUS LETRAS Y CUÁNTAS PALABRAS TIENE CADA UNO"
+        "desc": "EN CADA PISO ELIGES ENTRE DOS TABLEROS, VIENDO SUS LETRAS"
       },
       "relicChalice": {
         "name": "CÁLIZ",
-        "desc": "DUPLICA TUS MONEDAS (MÍNIMO +15, MÁXIMO +30)"
+        "desc": "DUPLICA TUS MONEDAS (DE +15 A +30)"
       },
       "relicKey": {
         "name": "LLAVE MAESTRA",
-        "desc": "EN LA PRÓXIMA TIENDA, UNA COSA GRATIS (LA QUE QUIERAS)"
+        "desc": "UNA COSA GRATIS EN LA PRÓXIMA TIENDA"
       },
       "relicTotem": {
         "name": "TÓTEM",
-        "desc": "LA PRÓXIMA VEZ QUE LLEGUES AL 50 % DEL OBJETIVO, EL PISO CUENTA COMO SUPERADO"
+        "desc": "UNA VEZ: CON EL 50 % DEL OBJETIVO, EL PISO CUENTA COMO SUPERADO"
       },
       "relicThorns": {
         "name": "CORONA DE ESPINAS",
-        "desc": "+0,75 AL MULTIPLICADOR, PERO EL OBJETIVO DE CADA PISO SUBE UN 5 %"
+        "desc": "+0,75 AL MULTIPLICADOR, PERO OBJETIVO +5 % EN CADA PISO"
       },
       "relicClock": {
         "name": "RELOJ DE BRONCE",
@@ -1159,7 +1161,7 @@
       },
       "relicOracle": {
         "name": "ORÁCULO",
-        "desc": "VES QUIÉN SERÁ EL JEFE FINAL Y PUEDES ELEGIR ENTRE ÉL Y OTROS DOS"
+        "desc": "ELIGES AL JEFE FINAL: EL TUYO U OTROS DOS"
       },
       "ingot": {
         "name": "LINGOTE",
@@ -1168,18 +1170,18 @@
       },
       "treasurer": {
         "name": "TESORERO",
-        "desc": "CADA PALABRA SUMA +1 PUNTO POR CADA 5 MONEDAS QUE TENGAS, Y CADA MONEDA QUE GANAS DA +10 PUNTOS",
-        "descUp": "CADA PALABRA SUMA +1 PUNTO POR CADA 3 MONEDAS QUE TENGAS, Y CADA MONEDA QUE GANAS DA +20 PUNTOS"
+        "desc": "CADA PALABRA, +1 PUNTO POR CADA 5 MONEDAS. CADA MONEDA GANADA, +10",
+        "descUp": "CADA PALABRA, +1 PUNTO POR CADA 3 MONEDAS. CADA MONEDA GANADA, +20"
       },
       "patron": {
         "name": "SOBORNO",
-        "desc": "AL EMPEZAR CADA PISO, UNA PISTA POR CADA 6 MONEDAS QUE TENGAS, SIN GASTARLAS",
-        "descUp": "AL EMPEZAR CADA PISO, UNA PISTA POR CADA 5 MONEDAS QUE TENGAS, SIN GASTARLAS"
+        "desc": "CADA PISO EMPIEZA CON 1 PISTA POR CADA 6 MONEDAS (NO SE GASTAN)",
+        "descUp": "CADA PISO EMPIEZA CON 1 PISTA POR CADA 5 MONEDAS (NO SE GASTAN)"
       },
       "vault": {
         "name": "CAJA FUERTE",
-        "desc": "AL SALIR DE LA TIENDA, +20 % DE LAS MONEDAS QUE NO HAYAS GASTADO (MÁX. +15)",
-        "descUp": "AL SALIR DE LA TIENDA, +30 % DE LAS MONEDAS QUE NO HAYAS GASTADO (MÁX. +25)"
+        "desc": "AL SALIR DE LA TIENDA, +20 % DE LAS MONEDAS QUE NO HAYAS GASTADO (MÁX. +15)",
+        "descUp": "AL SALIR DE LA TIENDA, +30 % DE LAS MONEDAS QUE NO HAYAS GASTADO (MÁX. +25)"
       },
       "usury": {
         "name": "USURA",
@@ -1194,18 +1196,18 @@
       },
       "bolt": {
         "name": "RAYO",
-        "desc": "SI SUPERAS UN PISO CON 20 S O MÁS: TODOS SUS PUNTOS ×1,5 Y +3 MONEDAS",
-        "descUp": "SI SUPERAS UN PISO CON 15 S O MÁS: TODOS SUS PUNTOS ×1,75 Y +5 MONEDAS"
+        "desc": "SI SUPERAS UN PISO CON 20 S O MÁS: TODOS SUS PUNTOS ×1,5 Y +3 MONEDAS",
+        "descUp": "SI SUPERAS UN PISO CON 15 S O MÁS: TODOS SUS PUNTOS ×1,75 Y +5 MONEDAS"
       },
       "rush": {
         "name": "A TODA PRISA",
-        "desc": "LOS PUNTOS POR EL TIEMPO QUE TE SOBRA Y POR SUBIR DE PISO VALEN EL DOBLE",
-        "descUp": "LOS PUNTOS POR EL TIEMPO QUE TE SOBRA Y POR SUBIR DE PISO VALEN EL TRIPLE. SI SUPERAS EL PISO CON 20 S O MÁS, TODOS SUS PUNTOS ×1,5"
+        "desc": "EL TIEMPO QUE SOBRA Y SUBIR DE PISO DAN EL DOBLE DE PUNTOS",
+        "descUp": "EL TIEMPO QUE SOBRA Y SUBIR DAN EL TRIPLE. CON 20 S O MÁS, EL PISO ×1,5"
       },
       "shortcut": {
         "name": "ATAJO",
-        "desc": "SI SUPERAS UN PISO CON 10 S O MÁS, +3 MONEDAS",
-        "descUp": "SI SUPERAS UN PISO CON 10 S O MÁS, +5 MONEDAS"
+        "desc": "SI SUPERAS UN PISO CON 10 S O MÁS, +3 MONEDAS",
+        "descUp": "SI SUPERAS UN PISO CON 10 S O MÁS, +5 MONEDAS"
       },
       "comet": {
         "name": "COMETA",
@@ -1214,8 +1216,8 @@
       },
       "tamer": {
         "name": "DOMADOR",
-        "desc": "LAS PALABRAS VALEN +20 % POR CADA RETO QUE TENGA EL PISO",
-        "descUp": "LAS PALABRAS VALEN +30 % POR CADA RETO QUE TENGA EL PISO, Y AL SUPERARLO, +2 MONEDAS POR RETO"
+        "desc": "POR CADA RETO DEL PISO, PALABRAS +20 %",
+        "descUp": "POR CADA RETO DEL PISO, PALABRAS +30 % Y 2 MONEDAS AL SUPERARLO"
       },
       "collector": {
         "name": "COLECCIONISTA",
@@ -1224,14 +1226,14 @@
       },
       "adrenaline": {
         "name": "ADRENALINA",
-        "desc": "EN UN PISO CON RETOS, LAS PALABRAS QUE ENCUENTRES ANTES DE QUE SE DESTAPEN VALEN EL DOBLE",
-        "descUp": "EN UN PISO CON RETOS, LAS PALABRAS QUE ENCUENTRES ANTES DE QUE SE DESTAPEN VALEN ×2,5"
+        "desc": "PALABRAS ×2 HASTA QUE SE DESTAPAN LOS RETOS DEL PISO",
+        "descUp": "PALABRAS ×2,5 HASTA QUE SE DESTAPAN LOS RETOS DEL PISO"
       },
       "daredevil": {
         "name": "TEMERARIO",
-        "desc": "CADA PISO EMPIEZA CON 4 S MENOS POR CADA RETO QUE TENGA",
-        "perk": "SOLO 3 S MENOS POR CADA RETO",
-        "descHalf": "CADA PISO EMPIEZA CON 2 S MENOS POR CADA RETO QUE TENGA"
+        "desc": "CADA PISO EMPIEZA CON 4 S MENOS POR CADA RETO QUE TENGA",
+        "perk": "SOLO 3 S MENOS POR CADA RETO",
+        "descHalf": "CADA PISO EMPIEZA CON 2 S MENOS POR CADA RETO QUE TENGA"
       },
       "arena": {
         "name": "LA ARENA",
@@ -1240,18 +1242,18 @@
       },
       "stoneheart": {
         "name": "CORAZÓN DE PIEDRA",
-        "desc": "CADA PISO, +×0,15 POR CADA VIDA EXTRA QUE TENGAS AL EMPEZARLO",
-        "descUp": "CADA PISO, +×0,2 POR CADA VIDA EXTRA QUE TENGAS AL EMPEZARLO"
+        "desc": "+×0,15 EN CADA PISO POR CADA VIDA EXTRA QUE TENGAS",
+        "descUp": "+×0,2 EN CADA PISO POR CADA VIDA EXTRA QUE TENGAS"
       },
       "transfusion": {
         "name": "TRANSFUSIÓN",
-        "desc": "SI NO LOGRAS EL OBJETIVO, GASTAS UNA VIDA EXTRA Y SIGUES CON +30 S (UNA VEZ POR PISO, NO EN EL JEFE)",
-        "descUp": "SI NO LOGRAS EL OBJETIVO, GASTAS UNA VIDA EXTRA Y SIGUES CON +45 S (UNA VEZ POR PISO, NO EN EL JEFE)"
+        "desc": "SI NO LOGRAS EL OBJETIVO, GASTAS UNA VIDA EXTRA Y SIGUES CON +30 S (UNA VEZ POR PISO, NO EN EL JEFE)",
+        "descUp": "SI NO LOGRAS EL OBJETIVO, GASTAS UNA VIDA EXTRA Y SIGUES CON +45 S (UNA VEZ POR PISO, NO EN EL JEFE)"
       },
       "phoenix": {
         "name": "FÉNIX",
-        "desc": "AL REPETIR UN PISO FALLADO: +10 S Y TODOS SUS PUNTOS ×1,25",
-        "descUp": "AL REPETIR UN PISO FALLADO: +15 S Y TODOS SUS PUNTOS ×1,5"
+        "desc": "AL REPETIR UN PISO FALLADO: +10 S Y TODOS SUS PUNTOS ×1,25",
+        "descUp": "AL REPETIR UN PISO FALLADO: +15 S Y TODOS SUS PUNTOS ×1,5"
       },
       "bloodletting": {
         "name": "SANGRÍA",
@@ -1266,8 +1268,8 @@
       },
       "tightrope": {
         "name": "EQUILIBRISTA",
-        "desc": "SI ACABAS EL PISO ENTRE EL OBJETIVO Y UN 15 % MÁS: TODOS SUS PUNTOS ×2. SI TE PASAS, NADA",
-        "descUp": "SI ACABAS EL PISO ENTRE EL OBJETIVO Y UN 20 % MÁS: TODOS SUS PUNTOS ×2,5. SI TE PASAS, NADA"
+        "desc": "SI ACABAS EL PISO ENTRE EL OBJETIVO Y UN 15 % MÁS: TODOS SUS PUNTOS ×2. SI TE PASAS, NADA",
+        "descUp": "SI ACABAS EL PISO ENTRE EL OBJETIVO Y UN 20 % MÁS: TODOS SUS PUNTOS ×2,5. SI TE PASAS, NADA"
       },
       "exact": {
         "name": "JUSTO",
@@ -1282,7 +1284,7 @@
       "austere": {
         "name": "AUSTERO",
         "desc": "SOLO SUMAN PUNTOS LAS 10 PRIMERAS PALABRAS DE CADA PISO (LAS DEMÁS CUENTAN PARA EL OBJETIVO)",
-        "perk": "LAS PALABRAS QUE NO SUMAN DAN +1 S CADA UNA",
+        "perk": "LAS PALABRAS QUE NO SUMAN DAN +1 S CADA UNA",
         "descHalf": "SOLO SUMAN PUNTOS LAS 15 PRIMERAS PALABRAS DE CADA PISO (LAS DEMÁS CUENTAN PARA EL OBJETIVO)"
       },
       "goldMeasure": {
@@ -1302,8 +1304,8 @@
       },
       "clean": {
         "name": "PLENO",
-        "desc": "UN PISO PERFECTO TE DA UNA VIDA EXTRA (UNA VEZ CADA 2 PISOS)",
-        "descUp": "CADA PISO PERFECTO TE DA UNA VIDA EXTRA"
+        "desc": "PISO PERFECTO: +1 VIDA (UNA CADA 2 PISOS)",
+        "descUp": "CADA PISO PERFECTO, +1 VIDA"
       },
       "masterwork": {
         "name": "OBRA MAESTRA",
@@ -1315,8 +1317,8 @@
       },
       "spark": {
         "name": "CHISPA",
-        "desc": "LA BARRA LEXIO PIDE UN 20 % MENOS, SUS ESCALONES DURAN ×1,5 Y ENCADENAS CON 7 S",
-        "descUp": "LA BARRA LEXIO PIDE UN 30 % MENOS, SUS ESCALONES DURAN ×2 Y ENCADENAS CON 9 S"
+        "desc": "BARRA LEXIO: PIDE UN 20 % MENOS, DURA ×1,5 Y ENCADENAS CON 7 S",
+        "descUp": "BARRA LEXIO: PIDE UN 30 % MENOS, DURA ×2 Y ENCADENAS CON 9 S"
       },
       "longLexio": {
         "name": "LEXIO LARGO",
@@ -1325,8 +1327,8 @@
       },
       "chainWindow": {
         "name": "ENLACE",
-        "desc": "PARA LA BARRA LEXIO, LAS PALABRAS SE ENCADENAN CON HASTA 7 S ENTRE UNA Y OTRA (ANTES 5)",
-        "descUp": "PARA LA BARRA LEXIO, LAS PALABRAS SE ENCADENAN CON HASTA 9 S ENTRE UNA Y OTRA (ANTES 5)"
+        "desc": "PARA LA BARRA LEXIO, LAS PALABRAS SE ENCADENAN CON HASTA 7 S ENTRE UNA Y OTRA (ANTES 5)",
+        "descUp": "PARA LA BARRA LEXIO, LAS PALABRAS SE ENCADENAN CON HASTA 9 S ENTRE UNA Y OTRA (ANTES 5)"
       },
       "lexioGold": {
         "name": "LEXIO DORADO",
@@ -1335,8 +1337,8 @@
       },
       "warmUp": {
         "name": "PRECALENTADO",
-        "desc": "CADA PISO EMPIEZA CON LA BARRA LEXIO AL 40 %",
-        "descUp": "CADA PISO EMPIEZA CON LA BARRA LEXIO AL 60 %"
+        "desc": "CADA PISO EMPIEZA CON LA BARRA LEXIO AL 40 %",
+        "descUp": "CADA PISO EMPIEZA CON LA BARRA LEXIO AL 60 %"
       },
       "frenzy": {
         "name": "FRENESÍ",
@@ -1345,20 +1347,20 @@
       },
       "lexioClock": {
         "name": "CRONO LEXIO",
-        "desc": "+3 S AL RELOJ DEL PISO CADA VEZ QUE SUBES A MODO, SÚPER O HIPER LEXIO, Y +1 MONEDA CADA 2 PALABRAS EN ÉL",
-        "descUp": "+5 S AL RELOJ DEL PISO CADA VEZ QUE SUBES A MODO, SÚPER O HIPER LEXIO, Y +1 MONEDA POR CADA PALABRA EN ÉL"
+        "desc": "SUBIR A MODO, SÚPER O HIPER, +3 S; DENTRO, 1 MONEDA CADA 2 PALABRAS",
+        "descUp": "SUBIR A MODO, SÚPER O HIPER, +5 S; DENTRO, 1 MONEDA POR PALABRA"
       },
       "fever": {
         "name": "FIEBRE LEXIO",
-        "desc": "FUERA DE MODO LEXIO LAS PALABRAS DAN LA MITAD DE PUNTOS (PARA EL OBJETIVO CUENTAN ENTERAS)",
-        "perk": "MODO, SÚPER E HIPER LEXIO MULTIPLICAN +0,25 MÁS",
-        "descHalf": "FUERA DE MODO LEXIO LAS PALABRAS DAN UN 25 % MENOS DE PUNTOS (PARA EL OBJETIVO CUENTAN ENTERAS)"
+        "desc": "FUERA DE MODO LEXIO, LA MITAD DE PUNTOS (EL OBJETIVO NO LO NOTA)",
+        "perk": "MODO, SÚPER E HIPER MULTIPLICAN +0,25 MÁS",
+        "descHalf": "FUERA DE MODO LEXIO, 25 % MENOS DE PUNTOS (EL OBJETIVO NO LO NOTA)"
       },
       "heavyBar": {
         "name": "BARRA PESADA",
-        "desc": "LA BARRA LEXIO PIDE UN 50 % MÁS",
+        "desc": "LA BARRA LEXIO PIDE UN 50 % MÁS",
         "perk": "MODO, SÚPER E HIPER LEXIO DURAN ×1,25",
-        "descHalf": "LA BARRA LEXIO PIDE UN 25 % MÁS"
+        "descHalf": "LA BARRA LEXIO PIDE UN 25 % MÁS"
       },
       "lexioCrown": {
         "name": "CORONA LEXIO",
@@ -1367,44 +1369,44 @@
       },
       "emblem": {
         "name": "ESTANDARTE",
-        "desc": "+×0,15 AL MULTIPLICADOR POR CADA CARTA DE TU FAMILIA MÁS NUMEROSA (DE LAS QUE TIENES VENTAJA Y PACTO)",
-        "descUp": "+×0,2 AL MULTIPLICADOR POR CADA CARTA DE TU FAMILIA MÁS NUMEROSA (DE LAS QUE TIENES VENTAJA Y PACTO)"
+        "desc": "+×0,15 POR CADA CARTA DE TU FAMILIA MAYOR (CON VENTAJA Y PACTO)",
+        "descUp": "+×0,2 POR CADA CARTA DE TU FAMILIA MAYOR (CON VENTAJA Y PACTO)"
       },
       "relicBuried": {
         "name": "TESORO ENTERRADO",
-        "desc": "AL FINAL DE LA PARTIDA, CADA MONEDA QUE TE QUEDE VALE EL DOBLE"
+        "desc": "AL FINAL, CADA MONEDA QUE TE QUEDE VALE EL DOBLE"
       },
       "crescendo": {
         "name": "CRESCENDO",
-        "desc": "CADA PALABRA SEGUIDA VALE UN 10 % MÁS QUE LA ANTERIOR (HASTA +100 %). 8 S SIN ACERTAR Y EMPIEZA DE NUEVO",
-        "descUp": "CADA PALABRA SEGUIDA VALE UN 15 % MÁS QUE LA ANTERIOR (HASTA +100 %). 8 S SIN ACERTAR Y EMPIEZA DE NUEVO"
+        "desc": "CADA PALABRA SEGUIDA, +10 % (HASTA +100 %). SE CORTA A LOS 8 S",
+        "descUp": "CADA PALABRA SEGUIDA, +15 % (HASTA +100 %). SE CORTA A LOS 8 S"
       },
       "twoForOne": {
         "name": "2×1",
-        "desc": "AL EMPEZAR CADA PISO, EL DOBLE DE PALABRAS DE LO NORMAL VIENEN CON UNA LETRA YA PUESTA",
-        "descUp": "AL EMPEZAR CADA PISO, EL TRIPLE DE PALABRAS DE LO NORMAL VIENEN CON UNA LETRA YA PUESTA"
+        "desc": "EL DOBLE DE PALABRAS EMPIEZAN CON UNA LETRA PUESTA",
+        "descUp": "EL TRIPLE DE PALABRAS EMPIEZAN CON UNA LETRA PUESTA"
       },
       "firstLook": {
         "name": "PRIMER VISTAZO",
-        "desc": "AL EMPEZAR CADA PISO, LA PALABRA MÁS LARGA ENSEÑA SUS DOS PRIMERAS LETRAS Y LA ÚLTIMA, Y 2 PALABRAS AL AZAR SUS DOS PRIMERAS",
-        "descUp": "AL EMPEZAR CADA PISO, LA PALABRA MÁS LARGA ENSEÑA SUS DOS PRIMERAS LETRAS Y LA ÚLTIMA, Y 4 PALABRAS AL AZAR SUS DOS PRIMERAS"
+        "desc": "LA PALABRA MÁS LARGA ENSEÑA 3 LETRAS, Y OTRAS 2, SUS DOS PRIMERAS",
+        "descUp": "LA PALABRA MÁS LARGA ENSEÑA 3 LETRAS, Y OTRAS 4, SUS DOS PRIMERAS"
       },
       "surprise": {
         "name": "REGALO INESPERADO",
-        "desc": "CADA 7 S (EN TABLEROS GRANDES, MÁS A MENUDO: HASTA CADA 3,5 S) LLEGA UNA LETRA ENVUELTA A UNA PALABRA QUE FALTA: TÓCALA (O PULSA ESPACIO) PARA DESTAPARLA; ALGUNAS, DOS O TRES VECES",
-        "descUp": "CADA 5 S (EN TABLEROS GRANDES, MÁS A MENUDO: HASTA CADA 2,5 S) LLEGA UNA LETRA ENVUELTA A UNA PALABRA QUE FALTA: TÓCALA (O PULSA ESPACIO) PARA DESTAPARLA; ALGUNAS, DOS O TRES VECES"
+        "desc": "CADA 7 S O ANTES, UNA LETRA ENVUELTA: ÁBRELA TOCÁNDOLA O CON ESPACIO",
+        "descUp": "CADA 5 S O ANTES, UNA LETRA ENVUELTA: ÁBRELA TOCÁNDOLA O CON ESPACIO"
       },
       "blindfold": {
         "name": "VENDA",
-        "desc": "SIN LA LETRA QUE TE DAN PUESTA AL EMPEZAR NI PISTAS POR TIEMPO O POR PALABRAS",
-        "descHalf": "SIN LA LETRA QUE TE DAN PUESTA AL EMPEZAR (LAS PISTAS POR TIEMPO Y POR PALABRAS, SÍ)",
-        "perk": "CADA PALABRA, +1 S"
+        "desc": "SIN LETRA DE REGALO AL EMPEZAR NI PISTAS POR TIEMPO O PALABRAS",
+        "descHalf": "SIN LETRA DE REGALO AL EMPEZAR (LAS DEMÁS PISTAS, SÍ)",
+        "perk": "CADA PALABRA, +1 S"
       },
       "toll": {
         "name": "BIEN ENVUELTO",
-        "desc": "LAS PALABRAS QUE TENÍAN ALGUNA LETRA A LA VISTA VALEN UN 25 % MENOS",
-        "descHalf": "LAS PALABRAS QUE TENÍAN ALGUNA LETRA A LA VISTA VALEN UN 12,5 % MENOS",
-        "perk": "ESAS PALABRAS DAN +1 S"
+        "desc": "LAS PALABRAS CON ALGUNA LETRA A LA VISTA VALEN UN 25 % MENOS",
+        "descHalf": "LAS PALABRAS CON ALGUNA LETRA A LA VISTA VALEN UN 12,5 % MENOS",
+        "perk": "ESAS PALABRAS DAN +1 S"
       }
     },
     "tabs": {
@@ -1427,9 +1429,9 @@
       "thenShop": "DESPUÉS, TIENDA",
       "letters": "{{n}} LETRAS",
       "lettersRange": "{{min}}–{{max}} LETRAS",
-      "objective": "OBJETIVO {{n}} %",
-      "bossLife": "VIDA {{n}} %",
-      "time": "{{n}} S",
+      "objective": "OBJETIVO {{n}} %",
+      "bossLife": "VIDA {{n}} %",
+      "time": "{{n}} S",
       "noChallenges": "SIN RETOS",
       "challenges": "{{n}} RETOS",
       "challengesOne": "1 RETO",
@@ -1456,7 +1458,7 @@
     "blackoutNow": "¡APAGÓN!",
     "keepGoing": "SIGUE: +1 MONEDA POR PALABRA",
     "climbShort": "SUBIR AL {{floor}}",
-    "freezeLabel": "CONGELAR: EL RELOJ SE PARA {{s}} S (TE QUEDAN {{n}})",
+    "freezeLabel": "CONGELAR: EL RELOJ SE PARA {{s}} S (TE QUEDAN {{n}})",
     "toClimb": "TE FALTAN {{n}} PUNTOS PARA SUBIR AL PISO {{floor}}",
     "toBeatBoss": "TE FALTAN {{n}} PUNTOS PARA DERROTAR AL JEFE",
     "climbEnterHint": "INTRO CON EL CAMPO VACÍO TAMBIÉN SUBE · CADA PALABRA DE MÁS DA UNA MONEDA",
@@ -1465,10 +1467,10 @@
       "startError": "NO SE HA PODIDO EMPEZAR EL PISO",
       "preparing": "PREPARANDO EL PISO…",
       "retry": "VOLVER A INTENTARLO",
-      "vote": "VOTAD UNA CARTA · {{s}} S",
+      "vote": "VOTAD UNA CARTA · {{s}} S",
       "votes_one": "{{count}} VOTO",
       "votes_other": "{{count}} VOTOS",
-      "voteHint": "TOCA UNA CARTA PARA VOTARLA (PUEDES CAMBIAR). CUANDO HAYÁIS VOTADO TODOS, O PASADOS 20 S, EL CAPITÁN CONFIRMA LA MÁS VOTADA; SI HAY EMPATE, DECIDE EL ANFITRIÓN.",
+      "voteHint": "TOCA UNA CARTA PARA VOTARLA (PUEDES CAMBIAR). CUANDO HAYÁIS VOTADO TODOS, O PASADOS 20 S, EL CAPITÁN CONFIRMA LA MÁS VOTADA; SI HAY EMPATE, DECIDE EL ANFITRIÓN.",
       "waitingFor": "ESPERANDO A {{name}}",
       "captainBuys": "COMPRA {{name}}, EL CAPITÁN, PARA TODOS",
       "rematchError": "NO SE HA PODIDO CREAR LA SALA NUEVA",
@@ -1485,7 +1487,7 @@
       "useCards": "USAR CARTAS",
       "onlyYou": "SOLO TÚ PUEDES USAR LAS CARTAS",
       "sheetNote": "EL EFECTO ES PARA TODA LA SALA. EL RELOJ SIGUE CORRIENDO.",
-      "freezeDesc": "EL RELOJ SE PARA {{s}} S PARA TODOS",
+      "freezeDesc": "EL RELOJ SE PARA {{s}} S PARA TODOS",
       "use": "USAR",
       "lifeDesc": "SE USA SOLA SI LA SALA FALLA UN PISO",
       "auto": "SE USA SOLA",
@@ -1501,7 +1503,7 @@
       "players": "JUGADORES ({{n}})",
       "confirmCard": "CONFIRMAR {{card}}",
       "votesOf": "{{count}} DE {{total}} VOTOS",
-      "eventVoteHint": "TOCA UNA RECOMPENSA PARA VOTARLA (PUEDES CAMBIAR). CUANDO HAYÁIS VOTADO TODOS, O PASADOS 20 S, EL CAPITÁN CONFIRMA LA MÁS VOTADA; SI HAY EMPATE, DECIDE EL ANFITRIÓN.",
+      "eventVoteHint": "TOCA UNA RECOMPENSA PARA VOTARLA (PUEDES CAMBIAR). CUANDO HAYÁIS VOTADO TODOS, O PASADOS 20 S, EL CAPITÁN CONFIRMA LA MÁS VOTADA; SI HAY EMPATE, DECIDE EL ANFITRIÓN.",
       "votedShort": "✓ VOTADO",
       "voteShort": "TOCA UNA CARTA",
       "confirmShort": "CONFIRMAR"
@@ -1539,7 +1541,7 @@
       "kind": "EVENTO",
       "gotCard": "¡EL EVENTO TE HA DADO {{card}}!",
       "time": {
-        "name": "+{{s}} S",
+        "name": "+{{s}} S",
         "desc": "CADA PISO QUE QUEDA DURA {{s}} SEGUNDOS MÁS"
       },
       "card": {
@@ -1566,23 +1568,23 @@
       "improved": "¡CARTA MEJORADA: {{card}}!",
       "bonus": {
         "name": "PISO DORADO",
-        "desc": "UN PISO EXTRA DE 45 S SIN RETOS: TUS PALABRAS VALEN DOBLE Y FALLAR NO CUESTA NADA"
+        "desc": "UN PISO EXTRA DE 45 S SIN RETOS: PALABRAS ×2 Y FALLAR NO CUESTA"
       },
       "grace": {
         "name": "SEGUNDO AIRE",
-        "desc": "UNA VEZ: SI SE TE ACABA EL TIEMPO CON EL 75 % DEL OBJETIVO, EL PISO CUENTA COMO SUPERADO"
+        "desc": "UNA VEZ: SI SE TE ACABA EL TIEMPO CON EL 75 % DEL OBJETIVO, EL PISO CUENTA COMO SUPERADO"
       },
       "push": {
         "name": "EMPUJÓN",
-        "desc": "EN CADA PISO QUE QUEDA, 2 PALABRAS ENSEÑAN SUS DOS PRIMERAS LETRAS"
+        "desc": "EN CADA PISO QUE QUEDA, 2 PALABRAS ENSEÑAN DOS LETRAS"
       },
       "bossWeak": {
         "name": "TALÓN DE AQUILES",
-        "desc": "EL JEFE DEL PISO 10 TENDRÁ UN 20 % MENOS DE VIDA"
+        "desc": "EL JEFE DEL PISO 10 TENDRÁ UN 20 % MENOS DE VIDA"
       },
       "alchemy": {
         "name": "ALQUIMIA",
-        "desc": "TUS {{coins}} MONEDAS SE CONVIERTEN AHORA EN {{points}} PUNTOS ({{per}} CADA UNA)"
+        "desc": "TUS {{coins}} MONEDAS SE CONVIERTEN EN {{points}} PUNTOS"
       },
       "sacrifice": {
         "name": "SACRIFICIO",
@@ -1602,11 +1604,11 @@
       },
       "tailwind": {
         "name": "VIENTO A FAVOR",
-        "desc": "UNA CARTA: CADA PISO SUPERADO SUMA ×0,1 AL MULTIPLICADOR EN VEZ DE ×0,05 (TAMBIÉN LOS QUE YA SUBISTE)"
+        "desc": "CADA PISO SUPERADO SUMA ×0,1 AL MULTIPLICADOR, NO ×0,05"
       },
       "devilDeal": {
         "name": "TRATO DEL DIABLO",
-        "desc": "UNA VENTAJA ÉPICA AL AZAR… Y UN PACTO AL AZAR CON ELLA (SU CASTIGO Y SU MULTIPLICADOR)"
+        "desc": "UNA VENTAJA ÉPICA… Y UN PACTO, LOS DOS AL AZAR"
       },
       "gotDeal": "TRATO HECHO: {{card}} Y EL PACTO {{pact}}"
     },
@@ -1629,13 +1631,7 @@
       "bossLife": "VIDA DEL JEFE",
       "time": "TIEMPO",
       "challenges": "RETOS",
-      "lettersLong": "PRÓXIMAS LETRAS",
-      "goalLong": "PRÓXIMO OBJETIVO",
-      "timeLong": "PRÓXIMO TIEMPO",
-      "challengesLong": "PRÓXIMOS RETOS",
-      "bossLifeLong": "VIDA DEL JEFE",
-      "phases": "FASES",
-      "phasesLong": "FASES"
+      "phases": "FASES"
     },
     "lupaLabel": "LUPA: DESCUBRE UNA PALABRA (TE QUEDAN {{n}})",
     "skipped": "¡ESCALERA! TE SALTAS EL PISO {{floor}}",
@@ -1671,7 +1667,9 @@
       "umbrella": "PARAGUAS: SIN RETOS",
       "startElite": "EMPEZAR PISO {{floor}} ÉLITE",
       "startShort": "PISO {{floor}}",
-      "startEliteShort": "PISO {{floor}} ÉLITE"
+      "startEliteShort": "PISO {{floor}} ÉLITE",
+      "tower": "LA TORRE",
+      "seeTower": "VER LA TORRE"
     },
     "score": {
       "title": "PUNTOS Y MONEDAS DEL PISO",
@@ -1703,7 +1701,7 @@
       "coinPointsDetail": "{{n}} × {{p}} PUNTOS",
       "nextFloor": "SIGUIENTE PISO",
       "perfectElite": "PERFECTO ANTE ÉLITE O JEFE",
-      "perfectEliteDetail": "+50 % DEL PISO",
+      "perfectEliteDetail": "+50 % DEL PISO",
       "challengesDetail": "{{n}} RETOS",
       "rushDetail": "SEGUNDOS ×{{x}}"
     },
@@ -1730,18 +1728,18 @@
     },
     "bossInfo": {
       "what": "¿QUÉ HACE?",
-      "how": "BÁJALE LA VIDA A CERO CON TUS PALABRAS. AL 66 % Y AL 33 % SE ENFADA",
+      "how": "BÁJALE LA VIDA A CERO CON TUS PALABRAS. AL 66 % Y AL 33 % SE ENFADA",
       "life": "VIDA",
       "now": "AHORA",
       "ok": "ENTENDIDO",
       "rules": {
-        "cooldown": "ESPERA {{s}} S ENTRE PALABRAS",
-        "blackout": "LETRAS APAGADAS {{d}} S CADA {{s}} S",
-        "shuffle": "BARAJA CADA {{s}} S",
-        "thief_one": "ROBA {{count}} FICHA {{d}} S CADA {{s}} S",
-        "thief_other": "ROBA {{count}} FICHAS {{d}} S CADA {{s}} S",
+        "cooldown": "ESPERA {{s}} S ENTRE PALABRAS",
+        "blackout": "LETRAS APAGADAS {{d}} S CADA {{s}} S",
+        "shuffle": "BARAJA CADA {{s}} S",
+        "thief_one": "ROBA {{count}} FICHA {{d}} S CADA {{s}} S",
+        "thief_other": "ROBA {{count}} FICHAS {{d}} S CADA {{s}} S",
         "fog": "NO VES CUÁNTAS LETRAS TIENEN LAS PALABRAS",
-        "heal": "FALLOS Y REPETIDAS LE CURAN {{p}} %"
+        "heal": "FALLOS Y REPETIDAS LE CURAN {{p}} %"
       }
     },
     "climbAgain": "¿SEGURO? OTRA VEZ",
@@ -1755,10 +1753,10 @@
     "bonusFloorShort": "ORO",
     "bonusFloorDone": "¡PISO DORADO SUPERADO!",
     "eventBonusFailed": "EL PISO DORADO NO SALIÓ, PERO NO PASA NADA: SEGUIMOS",
-    "eventGrace": "SEGUNDO AIRE: UN PISO TE PERDONARÁ SI LLEGAS AL 75 %",
+    "eventGrace": "SEGUNDO AIRE: UN PISO TE PERDONARÁ SI LLEGAS AL 75 %",
     "eventPush": "EMPUJÓN: CADA PISO QUE QUEDA EMPIEZA CON 2 PALABRAS ENCONTRADAS",
     "eventGraceUsed": "¡SEGUNDO AIRE! EL PISO CUENTA COMO SUPERADO",
-    "eventBossWeak": "EL JEFE TENDRÁ UN 20 % MENOS DE VIDA",
+    "eventBossWeak": "EL JEFE TENDRÁ UN 20 % MENOS DE VIDA",
     "eventAlchemy": "¡TUS MONEDAS SON AHORA PUNTOS!",
     "eventSacrifice": "¡SACRIFICIO HECHO: TU MULTIPLICADOR SUBE!",
     "eventGolden": "BUSCA LA PALABRA QUE BRILLA EN CADA PISO",
@@ -1772,7 +1770,7 @@
       "normalDesc": "EL PISO DE SIEMPRE",
       "normalReward": "PREMIO: UNA CARTA",
       "elite": "ÉLITE",
-      "eliteDesc": "+20 % OBJETIVO · −15 % TIEMPO · {{power}}",
+      "eliteDesc": "+20 % OBJETIVO · −15 % TIEMPO · {{power}}",
       "eliteReward": "PREMIO: PUNTOS ×1,5, UNA RELIQUIA Y CARTA RARA O ÉPICA",
       "pickFirst": "ELIGE UN CAMINO",
       "tie": "EMPATE: DECIDE EL ANFITRIÓN",
@@ -1804,54 +1802,54 @@
       },
       "powers": {
         "silencer": {
-          "p1": "1 S DE ESPERA TRAS CADA PALABRA",
-          "p2": "2 S DE ESPERA TRAS CADA PALABRA"
+          "p1": "1 S DE ESPERA TRAS CADA PALABRA",
+          "p2": "2 S DE ESPERA TRAS CADA PALABRA"
         },
         "blackout": {
-          "p1": "APAGA 2 FICHAS CADA 10 S",
-          "p2": "APAGA MEDIO TABLERO CADA 9 S"
+          "p1": "APAGA 2 FICHAS CADA 10 S",
+          "p2": "APAGA MEDIO TABLERO CADA 9 S"
         },
         "whirl": {
-          "p1": "BARAJA CADA 6 S",
-          "p2": "BARAJA CADA 4 S"
+          "p1": "BARAJA CADA 6 S",
+          "p2": "BARAJA CADA 4 S"
         },
         "thief": {
-          "p1": "ROBA 1 FICHA CADA 12 S",
-          "p2": "ROBA 1 FICHA CADA 10 S"
+          "p1": "ROBA 1 FICHA CADA 12 S",
+          "p2": "ROBA 1 FICHA CADA 10 S"
         },
         "fog": {
           "p1": "EN EL ÚLTIMO TERCIO DE LAS PALABRAS (LAS MÁS LARGAS) NO SE VE CUÁNTAS LETRAS TIENE CADA UNA",
           "p2": "EN LOS 2 ÚLTIMOS TERCIOS DE LAS PALABRAS NO SE VE CUÁNTAS LETRAS TIENE CADA UNA"
         },
         "echo": {
-          "p1": "CADA FALLO SUBE EL OBJETIVO 0,5 %",
-          "p2": "CADA FALLO SUBE EL OBJETIVO 1 %"
+          "p1": "CADA FALLO SUBE EL OBJETIVO 0,5 %",
+          "p2": "CADA FALLO SUBE EL OBJETIVO 1 %"
         }
       },
       "short": {
         "silencer": {
-          "p1": "1 S ENTRE PALABRAS",
-          "p2": "2 S ENTRE PALABRAS"
+          "p1": "1 S ENTRE PALABRAS",
+          "p2": "2 S ENTRE PALABRAS"
         },
         "blackout": {
           "p1": "APAGA 2 FICHAS",
           "p2": "APAGA MEDIO TABLERO"
         },
         "whirl": {
-          "p1": "BARAJA CADA 6 S",
-          "p2": "BARAJA CADA 4 S"
+          "p1": "BARAJA CADA 6 S",
+          "p2": "BARAJA CADA 4 S"
         },
         "thief": {
-          "p1": "ROBA 1 FICHA 3 S",
-          "p2": "ROBA 1 FICHA 4 S"
+          "p1": "ROBA 1 FICHA 3 S",
+          "p2": "ROBA 1 FICHA 4 S"
         },
         "fog": {
           "p1": "NIEBLA EN 1/3 DE LAS PALABRAS",
           "p2": "NIEBLA EN 2/3 DE LAS PALABRAS"
         },
         "echo": {
-          "p1": "FALLAR: OBJETIVO +0,5 %",
-          "p2": "FALLAR: OBJETIVO +1 %"
+          "p1": "FALLAR: OBJETIVO +0,5 %",
+          "p2": "FALLAR: OBJETIVO +1 %"
         }
       }
     },
@@ -1901,9 +1899,9 @@
       "pickBoss": "ELIGE AL JEFE",
       "currentBoss": "EL DE AHORA",
       "forgeCoins": "+{{n}} MONEDAS AL EMPEZAR EL PISO",
-      "b100": "100 % ×3",
-      "b85": "85 % ×2",
-      "b70": "70 % ×1,5",
+      "b100": "100 % ×3",
+      "b85": "85 % ×2",
+      "b70": "70 % ×1,5",
       "pass": "NO APUESTO",
       "forgePoints": "+{{n}} PTS"
     },
@@ -4349,7 +4347,7 @@
         "ends": "Final"
       },
       "hint": {
-        "cards": "Cada carta: veces ofrecida y elegida en las elecciones (también reliquias), en la tienda, en la mano al acabar y cómo acaban esas partidas. De referencia: {{pct}}% conquistadas y piso {{floor}} de media.",
+        "cards": "Cada carta: veces ofrecida y elegida en las elecciones (también reliquias), en la tienda, en la mano al acabar y cómo acaban esas partidas. De referencia: {{pct}}% conquistadas y piso {{floor}} de media. En {{none}} de {{choices}} elecciones no se cogió ninguna carta.",
         "families": "Cartas elegidas de cada familia y partidas lideradas por ella (la familia con más cartas en la mano, al menos 3).",
         "paths": "En cada cruce: cuántas veces se elige el piso élite o el normal, y cuántos pisos élite se superan.",
         "shop": "Cada objeto: veces que sale en la tienda (también al cambiar objetos) y veces que se compra. {{rerolls}} cambios de objetos ({{coins}} monedas) y {{amulet}} sorteos con el Amuleto.",

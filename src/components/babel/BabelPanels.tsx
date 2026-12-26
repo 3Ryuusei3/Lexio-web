@@ -21,33 +21,23 @@ import {
 import { BabelMini, BabelVotes } from "../../atoms/BabelCard";
 import { BabelCardsModal, Coin, HeartIcon } from "../../atoms/BabelFloorBar";
 import useBabelStore from "../../store/useBabelStore";
-import { groupGoalDelta, useGroupSize } from "../../modes/groupGoal";
-import useGameStore from "../../store/useGameStore";
+import { nextFloorNumbers } from "../../modes/babel/nextFloor";
+import useNextFloorContext from "../../modes/babel/useNextFloorContext";
 import useMobileLayout from "../../hooks/useMobileLayout";
 import {
   bonusAmount,
   CARD_BY_ID,
   computeEffects,
-  floorEffects,
   isBonusCard,
   listedCards,
   unspent,
 } from "../../modes/babel/cards";
 import BabelGlyph from "../../atoms/BabelGlyph";
 import {
-  BOSS_FLOOR,
   EVENT_AFTER_FLOORS,
   shopAfter,
-  tideDelta,
-  floorBoard,
-  floorObjective,
-  floorSpec,
-  floorTime,
-  eliteGoalFactor,
-  ELITE_TIME,
   eliteTier,
   ELITE_BONUS_TIMES,
-  fateSet,
 } from "../../modes/babel/floors";
 
 /** "Tus cartas": each card as a short line (tile, name, effect); the
@@ -259,94 +249,33 @@ export function BabelCardPeek({
 
 /** The next floor's numbers (letters, goal or the boss's life, time,
  *  challenges), normal or elite */
-export function useNextCells(floor: number, elite: boolean, short = false) {
+export function useNextCells(floor: number, elite: boolean) {
   const { t } = useTranslation();
-  const cards = useBabelStore((s) => s.cards);
-  // (the goal: how many play)
-  const groupSize = useGroupSize();
-  const extraTime = useBabelStore((s) => s.extraTime);
-  const carriedSeconds = useBabelStore((s) => s.carriedSeconds);
-  const gameDifficulty = useGameStore((s) => s.gameDifficulty);
-  // Desktop has room for "PRÓXIMO OBJETIVO"; phones keep "OBJETIVO"
-  const long = !useMobileLayout() && !short;
-  const label = (key: string) => t(`babel.next.${key}${long ? "Long" : ""}`);
-  // (Tijeras: some pacts only on odd floors)
-  const e = floorEffects(computeEffects(cards), floor);
-  const isBoss = floor >= BOSS_FLOOR;
-  const spec = floorSpec(floor, gameDifficulty);
-  const { minLen = 0, maxLen = 0 } = floorBoard(floor, e).strict ?? {};
-  // Paraguas: the next floor without challenges (the pacts' stay)
-  const umbrella = useBabelStore((s) => s.umbrellaPending);
-  // Destino (a set chosen): exactly those challenges
-  const fateExact = !!e.fatePick && !e.fateReject ? fateSet(e.fatePick).length : null;
-  const [cMin, cMax] = spec.challenges.map((n) =>
-    // (an elite has its boss's power instead of one challenge more ·
-    // an old run's Destino: the challenge chosen always comes)
-    umbrella
-      ? 0
-      : fateExact !== null
-        ? fateExact
-        : Math.max(e.fatePick ? 1 : 0, Math.min(3, Math.max(0, n - e.shield))),
-  );
-  const forced = e.forceMechanics.length;
+  // (short: the panel's title already says which floor)
+  const label = (key: string) => t(`babel.next.${key}`);
+  const n = nextFloorNumbers(floor, useNextFloorContext(), elite);
+  const { isBoss } = n;
   const after =
-    shopAfter(floor, e)
+    shopAfter(floor, n.e)
       ? t("babel.stats.thenShop")
       : EVENT_AFTER_FLOORS.includes(floor)
         ? t("babel.stats.thenEvent")
         : null;
 
-  const goalPct = floorObjective(
-    floor,
-    gameDifficulty,
-    e,
-    groupGoalDelta(groupSize) + tideDelta(e, useBabelStore.getState().tide),
-  );
   const cells = [
     {
       key: "letters",
       label: label("letters"),
-      value: minLen === maxLen ? `${minLen}` : `${minLen}–${maxLen}`,
+      value: n.minLen === n.maxLen ? `${n.minLen}` : `${n.minLen}–${n.maxLen}`,
     },
     isBoss
-      ? {
-          key: "life",
-          label: label("bossLife"),
-          // Talón de Aquiles (event): −20 %
-          value: `${Math.round(
-            floorObjective(floor, gameDifficulty, e, groupGoalDelta(groupSize)) *
-              (useBabelStore.getState().bossWeak ? 0.8 : 1),
-          )} %`,
-        }
-      : {
-          key: "goal",
-          label: label("goal"),
-          value: `${Math.round(goalPct * (elite ? eliteGoalFactor(goalPct, groupSize) : 1))} %`,
-        },
-    {
-      key: "time",
-      label: label("time"),
-      value: `${Math.round(
-        floorTime(floor, gameDifficulty, e, carriedSeconds + extraTime, groupSize) * (elite ? ELITE_TIME : 1),
-      )} ${t("common.seconds")}`,
-    },
-    ...(isBoss
-      ? [
-          // (the boss has no challenges: its phases, as the 4th box)
-          { key: "phases", label: label("phases"), value: "3" },
-        ]
-      : [
-          {
-            key: "challenges",
-            label: label("challenges"),
-            value:
-              cMax + forced === 0
-                ? "0"
-                : cMin === cMax
-                  ? `${cMin + forced}`
-                  : `${cMin + forced}–${cMax + forced}`,
-          },
-        ]),
+      ? { key: "life", label: label("bossLife"), value: `${n.life} %` }
+      : { key: "goal", label: label("goal"), value: `${n.goal} %` },
+    { key: "time", label: label("time"), value: `${n.time} ${t("common.seconds")}` },
+    isBoss
+      ? // (the boss has no challenges: its phases, as the 4th box)
+        { key: "phases", label: label("phases"), value: "3" }
+      : { key: "challenges", label: label("challenges"), value: n.challenges },
   ];
 
   return { cells, after, isBoss };
@@ -356,7 +285,7 @@ export function useNextCells(floor: number, elite: boolean, short = false) {
  *  help to choose, they aren't the screen) */
 export function BabelNextStrip({ floor }: { floor: number }) {
   const { t } = useTranslation();
-  const { cells, isBoss } = useNextCells(floor, false, true);
+  const { cells, isBoss } = useNextCells(floor, false);
   return (
     <dl className={`babel-next-strip ${isBoss ? "is-boss" : ""}`}>
       <dt className="babel-next-strip__title">
@@ -572,8 +501,8 @@ export function BabelForkPanel({
 }) {
   const { t } = useTranslation();
   const bossId = useBabelStore((s) => s.bossId);
-  const normal = useNextCells(floor, false, true);
-  const hard = useNextCells(floor, true, true);
+  const normal = useNextCells(floor, false);
+  const hard = useNextCells(floor, true);
   const path = (isElite: boolean) => {
     const { cells } = isElite ? hard : normal;
     const on = elite === isElite;

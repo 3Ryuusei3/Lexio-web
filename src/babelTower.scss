@@ -1,0 +1,685 @@
+// ===========================================================================
+// BABEL's tower, standing (atoms/BabelTower): computers, on the left of every
+// screen between floors; phones, the antesala's view; and the climb from one
+// floor to the next (components/babel/BabelClimb).
+// ===========================================================================
+
+// Floor 1 at the bottom, each floor a bit narrower and standing on the one
+// below (they share their outline); as tall as its box
+.babel-spire {
+  --line: var(--ink-w);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+
+  &__floor {
+    position: relative;
+    flex: 1 1 0;
+    display: flex;
+    width: calc(100% - (var(--f) - 1) * 4%);
+    min-height: 0;
+
+    & + & {
+      margin-top: calc(-1 * var(--line));
+    }
+
+    &.is-top {
+      flex-grow: 1.45;
+    }
+  }
+  &__room {
+    position: relative;
+    flex: 1 1 0;
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    line-height: 1;
+    color: #a48fcc;
+    text-shadow: none;
+    background: #2c0060;
+    border: var(--line) solid var(--clr-ink);
+    transition:
+      background-color 0.25s,
+      color 0.25s;
+
+    & + & {
+      margin-left: calc(-1 * var(--line));
+    }
+    &.is-elite {
+      color: var(--clr-lose);
+    }
+    &.is-boss {
+      color: var(--clr-lose);
+      background: var(--babel-boss-bg);
+    }
+    &.is-done {
+      color: var(--clr-ink);
+      background: var(--clr-accent-primary);
+    }
+    // (over its neighbours: its glow)
+    &.is-next,
+    &.is-now {
+      z-index: 1;
+      color: var(--clr-ink);
+      background: var(--clr-babel);
+      box-shadow: 0 0 0 0.1875rem rgb(255 157 61 / 0.4);
+    }
+    &.is-elite.is-done,
+    &.is-elite.is-next,
+    &.is-elite.is-now,
+    &.is-boss.is-next,
+    &.is-boss.is-now,
+    &.is-lost {
+      color: var(--clr-ink);
+      background: var(--clr-lose);
+    }
+    &.is-elite.is-next,
+    &.is-elite.is-now,
+    &.is-boss.is-next,
+    &.is-boss.is-now,
+    &.is-lost {
+      box-shadow: 0 0 0 0.1875rem rgb(248 80 145 / 0.4);
+    }
+    // Crossroads: the door not taken, walled up
+    &.is-off {
+      color: #7d57bd;
+      background: #4a1d8c;
+    }
+  }
+  // (absolute: it fits whatever the floor's height is)
+  &__face,
+  .babel-crown {
+    position: absolute;
+    inset: 6%;
+    width: 88%;
+    height: 88%;
+  }
+  .babel-crown {
+    inset: 18%;
+    width: 64%;
+    height: 64%;
+  }
+  // You are here: an arrow by the floor
+  &__you {
+    position: absolute;
+    top: 50%;
+    left: -1.0625rem;
+    width: 0;
+    height: 0;
+    margin-top: -0.5rem;
+    border: 0.5rem solid transparent;
+    border-right-width: 0;
+    border-left: 0.6875rem solid var(--clr-babel);
+    animation: babel-spire-you 1.4s ease-in-out infinite;
+
+    &.is-lost {
+      border-left-color: var(--clr-lose);
+    }
+  }
+  // Shop / event: a storey with its awning and its name
+  &__stop {
+    --awning: 0.9rem;
+    padding-top: calc(var(--awning) * 0.8);
+    font-size: 1rem;
+    letter-spacing: 0.03em;
+    color: var(--clr-babel);
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: var(--awning);
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='14' viewBox='0 0 24 14'%3E%3Cg stroke='%2325003c' stroke-width='2'%3E%3Cpath d='M0-2h12v9a6 6 0 0 1-12 0z' fill='%237a4a2c'/%3E%3Cpath d='M12-2h12v9a6 6 0 0 1-12 0z' fill='%235a4a66'/%3E%3C/g%3E%3C/svg%3E") 0 0 / auto 100% round;
+    }
+    > span {
+      display: flex;
+      align-items: center;
+      gap: 0.35em;
+    }
+    b {
+      font-weight: inherit;
+    }
+    svg {
+      width: 1em;
+      height: 1em;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 4.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    &.is-event {
+      color: var(--clr-win);
+
+      &::before {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='14' viewBox='0 0 24 14'%3E%3Cg stroke='%2325003c' stroke-width='2'%3E%3Cpath d='M0-2h12v9a6 6 0 0 1-12 0z' fill='%231b6f86'/%3E%3Cpath d='M12-2h12v9a6 6 0 0 1-12 0z' fill='%233b2a78'/%3E%3C/g%3E%3C/svg%3E");
+      }
+    }
+    &.is-done,
+    &.is-here {
+      color: var(--clr-ink);
+      background: var(--clr-cream);
+
+      &::before {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='14' viewBox='0 0 24 14'%3E%3Cg stroke='%2325003c' stroke-width='2'%3E%3Cpath d='M0-2h12v9a6 6 0 0 1-12 0z' fill='%23ff9d3d'/%3E%3Cpath d='M12-2h12v9a6 6 0 0 1-12 0z' fill='%23fff6dc'/%3E%3C/g%3E%3C/svg%3E");
+      }
+    }
+    &.is-event.is-done,
+    &.is-event.is-here {
+      background: var(--clr-win);
+
+      &::before {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='14' viewBox='0 0 24 14'%3E%3Cg stroke='%2325003c' stroke-width='2'%3E%3Cpath d='M0-2h12v9a6 6 0 0 1-12 0z' fill='%237534c4'/%3E%3Cpath d='M12-2h12v9a6 6 0 0 1-12 0z' fill='%23fff6dc'/%3E%3C/g%3E%3C/svg%3E");
+      }
+    }
+    &.is-here {
+      z-index: 1;
+      box-shadow: 0 0 0 0.1875rem rgb(255 157 61 / 0.5);
+    }
+    // Purista: the shops still to come, crossed out
+    &.is-closed {
+      color: var(--clr-muted);
+
+      > span {
+        text-decoration: line-through;
+        text-decoration-thickness: 0.125em;
+      }
+      &::before {
+        opacity: 0.4;
+      }
+    }
+  }
+}
+@keyframes babel-spire-you {
+  50% {
+    transform: translateX(-0.25rem);
+  }
+}
+
+// ── Computers: always on the left, whatever the screen ─────────────────────
+// (not INFINITO's, which wear the same classes: they have no tower)
+html:not(.mobile) .babel-screen:not(.mode-welcome-screen, .arcade-screen) {
+  // (what it takes from the content: its width and the gap)
+  --side: 16.5rem;
+  position: relative;
+  padding-left: calc(var(--side) + 1.25rem);
+
+  // The sign, over the middle of the content (the tower doesn't count)
+  > .screen-ribbon {
+    left: calc(50% + (var(--side) - 0.25rem) / 2);
+  }
+  // Difficulty, lives and coins: the right corner (the tower has the left);
+  // the boxes start under them
+  padding-top: 3.75rem;
+
+  > .difficulty-tag {
+    right: 1rem;
+    left: auto;
+  }
+}
+// The box's left side is a window to the sky, from edge to edge: clouds, the
+// ground at the very bottom and the tower standing on it (the place the climb
+// shows)
+.babel-side-tower {
+  --ground: 1.125rem;
+  position: absolute;
+  inset: 0 auto 0 0;
+  box-sizing: border-box;
+  width: 16rem;
+  padding: 1.25rem 1.5rem var(--ground) 2.25rem;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='50' viewBox='0 0 100 45'%3E%3Cpath d='M12 45a12 12 0 0 1 0-24h8a22 22 0 0 1 42-4 15 15 0 0 1 22 8 10 10 0 0 1 4 20z' fill='%23fff6dc' fill-opacity='0.16'/%3E%3C/svg%3E") -1.75rem 9% no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='43' viewBox='0 0 100 45'%3E%3Cpath d='M12 45a12 12 0 0 1 0-24h8a22 22 0 0 1 42-4 15 15 0 0 1 22 8 10 10 0 0 1 4 20z' fill='%23fff6dc' fill-opacity='0.13'/%3E%3C/svg%3E") calc(100% + 2rem) 3% no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='54' viewBox='0 0 100 45'%3E%3Cpath d='M12 45a12 12 0 0 1 0-24h8a22 22 0 0 1 42-4 15 15 0 0 1 22 8 10 10 0 0 1 4 20z' fill='%23fff6dc' fill-opacity='0.15'/%3E%3C/svg%3E") calc(100% + 2.75rem) 37% no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='50' viewBox='0 0 100 45'%3E%3Cpath d='M12 45a12 12 0 0 1 0-24h8a22 22 0 0 1 42-4 15 15 0 0 1 22 8 10 10 0 0 1 4 20z' fill='%23fff6dc' fill-opacity='0.14'/%3E%3C/svg%3E") -3rem 56% no-repeat,
+    linear-gradient(#4b1a95, #7534c4 50%, #a35fe0);
+  border-right: var(--ink-w-lg) solid var(--clr-ink);
+  // (inside the box's own border)
+  border-radius: 1.1875rem 0 0 1.1875rem;
+
+  // The ground
+  &::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: var(--ground);
+    background: #2c0060;
+    border-top: var(--ink-w) solid var(--clr-ink);
+    border-radius: 0 0 0 1.1875rem;
+  }
+  // A screen longer than the window scrolls: the tower stays in view
+  > .babel-spire {
+    position: sticky;
+    top: 1.25rem;
+    max-height: calc(var(--box-h) - 1.25rem - var(--ground));
+  }
+}
+
+// (floor summary: the next floor's numbers in four rows, the box is narrow)
+html:not(.mobile) .babel-screen--floor:not(.arcade-screen) .babel-next-panel__grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+html:not(.mobile) .babel-screen--floor:not(.arcade-screen) .babel-next-panel__cell {
+  flex-direction: row;
+  justify-content: space-between;
+  padding-inline: 1rem;
+
+  dt {
+    font-size: 1rem;
+  }
+}
+
+// Crossroads: its box in the middle of what the button leaves
+html:not(.mobile) .babel-screen--path .babel-path-screen {
+  margin-block: auto;
+}
+
+// Before the boss: it on the left, its three phases in rows on the right
+html:not(.mobile) .babel-screen--intro.is-boss .babel-floor-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  grid-template-rows: 1fr auto auto auto auto 1fr;
+  gap: 0.875rem 2.5rem;
+  justify-items: center;
+
+  > * {
+    grid-column: 1;
+  }
+  > .boss-info__tile {
+    grid-row: 2;
+  }
+  > .boss-info__name {
+    grid-row: 3;
+  }
+  > .boss-info__desc {
+    grid-row: 4;
+  }
+  > .boss-info__how {
+    grid-row: 5;
+  }
+  > .boss-info__phases {
+    grid-row: 1 / -1;
+    grid-column: 2;
+    flex-direction: column;
+    align-self: center;
+    width: 100%;
+    margin: 0;
+
+    > .boss-info__phase {
+      flex: 0 0 auto;
+    }
+  }
+}
+
+// (the end: the ranking's name over its tabs, the columns are narrower)
+html:not(.mobile) .babel-screen--end .top-scores__head {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
+}
+
+// ── Phones, between floors: the tower in a window ──────────────────────────
+// The button that opens it, last in the bar: dark with a yellow edge, so
+// it isn't taken for the arrow that goes on
+.babel-nav-arrow.babel-tower-btn {
+  background: var(--clr-dark);
+  border-color: var(--clr-accent-primary);
+
+  svg {
+    stroke: var(--clr-accent-primary);
+    stroke-width: 2.5;
+  }
+  &:hover {
+    background: var(--clr-bg-primary-dim);
+  }
+}
+.modal .modal__content.babel-tower-modal {
+  position: relative;
+  align-items: center;
+
+  > .babel-spire {
+    width: 15rem;
+    height: 28rem;
+    max-height: 66vh;
+  }
+}
+
+// ── The climb ──────────────────────────────────────────────────────────────
+.babel-climb {
+  // From one floor to the next: the camera moves by it
+  --pitch: 8.5rem;
+  // (the tiles of a floor won: from its edge, out)
+  --from: 6rem;
+  --to: 24rem;
+  position: fixed;
+  inset: 0;
+  // (under the windows: the card chosen shows over it)
+  z-index: 9000;
+  overflow: hidden;
+  background: linear-gradient(#2c0060, #420072 45%, #7534c4);
+  // (opaque at once: fading in, the screen under it showed before its time)
+  cursor: pointer;
+
+  &.is-out {
+    opacity: 0;
+    transition: opacity 0.2s ease-in;
+  }
+  &__tower.babel-spire {
+    --line: 0.3125rem;
+    position: absolute;
+    bottom: 42%;
+    left: 50%;
+    width: 30rem;
+    height: auto;
+    margin-left: -15rem;
+    // Floor N's middle on the line at 42 %
+    transform: translateY(calc((var(--at) - 0.5) * var(--pitch)));
+    transition: transform 0.75s cubic-bezier(0.5, 0, 0.2, 1);
+    will-change: transform;
+
+    .babel-spire__floor {
+      flex: 0 0 auto;
+      height: calc(var(--pitch) + var(--line));
+    }
+    .babel-spire__room {
+      font-size: 3.5rem;
+    }
+    .babel-spire__stop {
+      --awning: 2.25rem;
+      font-size: 2.5rem;
+    }
+    .babel-spire__you {
+      left: -2.5rem;
+      margin-top: -1.125rem;
+      border-width: 1.125rem;
+      border-right-width: 0;
+      border-left-width: 1.5rem;
+    }
+    // The ground it stands on
+    &::after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      left: -100vw;
+      width: 300vw;
+      height: 60vh;
+      margin-top: calc(-1 * var(--line));
+      background: #2c0060;
+      border-top: 0.3125rem solid var(--clr-ink);
+    }
+  }
+  // Winning a floor: from close, then back to the usual distance (around the
+  // floor's middle: 42 % from the bottom)
+  &__camera {
+    position: absolute;
+    inset: 0;
+    transform-origin: 50% 58%;
+  }
+  &.is-won .babel-climb__camera {
+    animation: babel-climb-back 0.6s cubic-bezier(0.3, 0.9, 0.3, 1) backwards;
+  }
+  &.is-won.is-lit .babel-climb__tower.babel-spire,
+  &.is-won.is-out .babel-climb__tower.babel-spire {
+    animation: babel-climb-won 0.4s cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+  &__burst {
+    position: absolute;
+    top: 58%;
+    left: 50%;
+
+    > i {
+      position: absolute;
+      width: 1.75rem;
+      height: 1.75rem;
+      margin: -0.875rem;
+      background: var(--clr-accent-primary);
+      background-clip: padding-box;
+      border: 0.1875rem solid var(--clr-ink);
+      border-radius: 0.4375rem;
+      opacity: 0;
+      animation: babel-climb-burst 0.75s cubic-bezier(0.15, 0.7, 0.3, 1);
+
+      &:nth-child(3n + 1) {
+        background-color: var(--clr-still);
+      }
+      &:nth-child(3n + 2) {
+        background-color: var(--clr-babel);
+      }
+    }
+  }
+  // Clouds, slower than the tower
+  &__clouds {
+    position: absolute;
+    inset: 0;
+    transform: translateY(calc(var(--at) * 2.4rem - 11rem));
+    transition: transform 0.75s cubic-bezier(0.5, 0, 0.2, 1);
+
+    > i {
+      position: absolute;
+      top: 8%;
+      left: 6%;
+      width: 12rem;
+      height: 3rem;
+      background: rgb(255 246 220 / 0.14);
+      border-radius: 3rem;
+
+      &::before {
+        content: "";
+        position: absolute;
+        bottom: 1.25rem;
+        left: 2.5rem;
+        width: 5rem;
+        height: 4rem;
+        background: inherit;
+        border-radius: 3rem 3rem 0 0;
+        clip-path: inset(0 0 1.75rem);
+      }
+      &:nth-child(2) {
+        top: 38%;
+        right: 5%;
+        left: auto;
+      }
+      &:nth-child(3) {
+        top: 68%;
+        left: 12%;
+        width: 9rem;
+      }
+      &:nth-child(4) {
+        top: -12%;
+        right: 12%;
+        left: auto;
+        width: 9rem;
+      }
+    }
+  }
+  &__sign {
+    position: absolute;
+    top: max(3.5rem, env(safe-area-inset-top, 0px) + 2.5rem);
+    right: 0;
+    left: 0;
+    display: flex;
+    justify-content: center;
+
+    > .screen-ribbon {
+      padding: 0.375rem 1.75rem;
+      font-family: var(--font-display);
+      font-size: 2.75rem;
+      font-weight: 400;
+      line-height: 1.2;
+      animation: babel-ribbon-pop 0.42s cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
+    }
+  }
+}
+// The shop's awning and the event's curtains wait for the climb to them
+body:has(.babel-climb:not(.is-out)) .babel-screen--shop :is(.babel-shop-cover, .babel-card),
+body:has(.babel-climb:not(.is-out)) .babel-screen--event :is(.babel-event-cover, .babel-event-cover *, .babel-card) {
+  animation-play-state: paused;
+}
+// (phones: the storeys are lower)
+.mobile .babel-spire__stop {
+  --awning: 0.625rem;
+  font-size: 0.9375rem;
+}
+// (the bar's buttons shrink so that the tower's always fits)
+.mobile .screen-actions > .babel-v4-actions {
+  flex: 1 1 auto;
+  gap: 0.5rem;
+  min-width: 0;
+  padding-top: 0;
+
+  > .btn {
+    min-width: 0;
+  }
+}
+// (short phones, and those with the browser's bars: low storeys, so that the
+// whole tower fits without scrolling)
+@media (min-aspect-ratio: 20 / 37) {
+  .mobile .babel-ante-phone {
+    gap: 0.5rem;
+    margin-top: 0.625rem;
+
+    .babel-spire__room {
+      font-size: 0.875rem;
+    }
+    .babel-spire__stop {
+      --awning: 0.375rem;
+      font-size: 0.75rem;
+    }
+    // (the stops, a bit taller: awning and name)
+    .babel-spire__floor.is-stop {
+      flex-grow: 1.2;
+    }
+  }
+  // (the choice and the shop: less between the cards, no scroll either)
+  .mobile .babel-screen--choice .babel-choice {
+    gap: 0.5rem;
+  }
+  html.mobile .babel-screen--shop .babel-shop {
+    row-gap: 1rem !important;
+    margin-bottom: 0.625rem;
+  }
+}
+.mobile .babel-climb {
+  --pitch: 6.75rem;
+  --from: 4rem;
+  --to: 13rem;
+
+  .babel-climb__tower.babel-spire {
+    width: 15rem;
+    margin-left: -7.5rem;
+
+    .babel-spire__room {
+      font-size: 2.75rem;
+    }
+    .babel-spire__stop {
+      --awning: 1.75rem;
+      font-size: 1.75rem;
+    }
+  }
+  .babel-climb__sign > .screen-ribbon {
+    font-size: 1.625rem;
+  }
+  .babel-climb__clouds > i:nth-child(odd) {
+    left: -3rem;
+  }
+  .babel-climb__clouds > i:nth-child(even) {
+    right: -3rem;
+  }
+}
+@keyframes babel-climb-back {
+  from {
+    transform: scale(1.7);
+  }
+}
+@keyframes babel-climb-won {
+  40% {
+    scale: 1.06;
+  }
+}
+@keyframes babel-climb-burst {
+  from {
+    opacity: 1;
+    transform: rotate(var(--a)) translateX(var(--from)) rotate(0deg) scale(0.4);
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: rotate(var(--a)) translateX(var(--to)) rotate(120deg) scale(1);
+  }
+}
+
+// ── The cards' texts: short, so they can be read at a glance ───────────────
+html:not(.mobile) .babel-screen--choice .babel-choice-panel .babel-card--tall .babel-card__desc {
+  font-size: 1rem;
+  line-height: 1.3;
+}
+html:not(.mobile) .babel-screen--event .babel-choice-panel .babel-card--tall {
+  width: 15rem;
+
+  .babel-card__desc {
+    font-size: 0.9375rem;
+    line-height: 1.3;
+  }
+}
+html:not(.mobile) .babel-shop .babel-card--tall .babel-card__desc {
+  font-size: 0.875rem;
+  line-height: 1.3;
+}
+.mobile .babel-choice .babel-card--wide .babel-card__desc {
+  font-size: 0.875rem;
+  line-height: 1.25;
+}
+// (the antesala's rows show it whole: there is room)
+.babel-screen--next .babel-cards-panel__text small {
+  overflow: visible;
+  white-space: normal;
+}
+
+// ── The card choice: taking none ───────────────────────────────────────────
+.babel-skip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  gap: 0.5rem;
+  margin-top: 0;
+  padding: 0.5rem 1.25rem;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  // (over the global button's ink)
+  color: var(--clr-accent-primary) !important;
+  text-shadow: none;
+  background: var(--clr-dark);
+  border: var(--ink-w) solid var(--clr-ink);
+  border-radius: 0.875rem;
+  box-shadow: 0 0.25rem 0 var(--clr-ink);
+
+  &:hover {
+    background: #4e0a96;
+  }
+  &.is-selected {
+    outline: 0.1875rem solid var(--clr-accent-primary);
+    outline-offset: 0.125rem;
+  }
+  .babel-card__votes {
+    right: -0.75rem;
+    bottom: -0.625rem;
+  }
+}
+.mobile .babel-skip {
+  justify-content: center;
+  width: 100%;
+}
+// (taking none, Amuleto and your cards in a row)
+html:not(.mobile) .babel-choice__tools {
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}

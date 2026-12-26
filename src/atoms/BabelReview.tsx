@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import useBabelStore from "../store/useBabelStore";
 import useBabelReview, { type BabelReviewView } from "../store/useBabelReview";
 import useMobileLayout from "../hooks/useMobileLayout";
+import BabelTowerButton from "./BabelTowerButton";
 
 /** The screens already passed at this point, in order */
 export const passedViews = (): BabelReviewView[] => {
@@ -53,7 +54,7 @@ const Arrow = ({ back }: { back: boolean }) => (
  * Between floors: the screen's buttons with an arrow on each side, to look
  * again at the screens already passed (the floor's points, its summary, the
  * cards offered) and come back. Desktop: an empty slot keeps the main button
- * centred when only one arrow goes.
+ * centred when only one arrow goes. Phones: the tower's button at the end.
  */
 export function BabelNavArrows({ children }: { children: React.ReactNode }) {
   const { t } = useTranslation();
@@ -96,6 +97,7 @@ export function BabelNavArrows({ children }: { children: React.ReactNode }) {
       ) : (
         slot("fwd")
       )}
+      <BabelTowerButton />
     </>
   );
 }

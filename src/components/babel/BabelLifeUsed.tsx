@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 
-import BabelTower from "../../atoms/BabelTower";
+import { BabelSideTower } from "../../atoms/BabelTower";
 import StatBox from "../../atoms/StatBox";
 import WordListDisplay from "../../atoms/WordListDisplay";
 import { HeartIcon } from "../../atoms/BabelFloorBar";
@@ -12,11 +12,11 @@ import useCaptainName from "../../modes/babel/useCaptainName";
 import useBabelSound from "../../modes/babel/useBabelSound";
 import { retryFloor } from "../../modes/babel/controller";
 import { canSteer, sendBabelAction } from "../../modes/babel/room";
-import { computeEffects } from "../../modes/babel/cards";
 import endSound from "../../assets/sounds/end.mp3";
 import BabelScroll from "../../atoms/BabelScroll";
 import BabelTopPurse from "../../atoms/BabelTopPurse";
 import { primeMobileKeyboard } from "../../utils/mobileKeyboard";
+import BabelTowerButton from "../../atoms/BabelTowerButton";
 import FitText from "../../atoms/FitText";
 
 /**
@@ -28,7 +28,6 @@ export default function BabelLifeUsed() {
   const isMobile = useMobileLayout();
   const floor = useBabelStore((s) => s.floor);
   const lives = useBabelStore((s) => s.lives);
-  const cards = useBabelStore((s) => s.cards);
   const multi = useBabelStore((s) => s.multi);
   const result = useBabelStore((s) => s.results[s.results.length - 1]);
   const lastLevelWords = useGameStore((s) => s.lastLevelWords);
@@ -67,12 +66,7 @@ export default function BabelLifeUsed() {
           {t("babel.life.title")}
         </h1>
         <BabelScroll>
-          <BabelTower
-            floor={floor}
-            lost
-            noShop={computeEffects(cards).noShop}
-            className="babel-box-tower"
-          />
+          <BabelSideTower floor={floor} lost />
           <div className="babel-life">
             <span className="babel-life__heart" aria-hidden="true">
               <HeartIcon />
@@ -135,7 +129,12 @@ export default function BabelLifeUsed() {
           {!isMobile && <div className="babel-v4-actions">{action}</div>}
         </BabelScroll>
       </div>
-      {isMobile && <div className="screen-actions">{action}</div>}
+      {isMobile && (
+        <div className="screen-actions">
+          {action}
+          <BabelTowerButton />
+        </div>
+      )}
     </>
   );
 }

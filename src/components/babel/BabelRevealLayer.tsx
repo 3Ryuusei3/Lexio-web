@@ -5,6 +5,7 @@ import BabelChestModal from "./BabelChestModal";
 import BabelUpgradeModal from "./BabelUpgradeModal";
 import BabelPickedModal from "./BabelPickedModal";
 import BabelSlotsModal from "./BabelSlotsModal";
+import BabelClimb from "./BabelClimb";
 import { canSteer, sendBabelAction } from "../../modes/babel/room";
 
 /**
@@ -50,6 +51,8 @@ export default function BabelRevealLayer({ relicOnly = false }: { relicOnly?: bo
   };
   return (
     <>
+      {/* (the climb to the next floor waits for the window to close) */}
+      <BabelClimb hold={shown !== null} />
       <BabelChestModal
         result={shown?.kind === "chest" ? shown.card : undefined}
         resultKey={shown?.n}

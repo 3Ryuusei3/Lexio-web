@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import BabelCard, { BabelTileCard, BabelVotes } from "../../atoms/BabelCard";
-import BabelTower from "../../atoms/BabelTower";
+import { BabelSideTower } from "../../atoms/BabelTower";
 import { BabelCardsModal, Coin } from "../../atoms/BabelFloorBar";
 import BabelPanel from "../../atoms/BabelPanel";
 import BabelGlyph from "../../atoms/BabelGlyph";
@@ -39,6 +39,7 @@ import { BossInfoButton } from "../../atoms/BabelBossInfo";
 import BabelScroll from "../../atoms/BabelScroll";
 import BabelTopPurse from "../../atoms/BabelTopPurse";
 import { BabelNavArrows } from "../../atoms/BabelReview";
+import FitText from "../../atoms/FitText";
 
 
 /** Shop after floors 5 and 9: spend coins, then go on */
@@ -182,13 +183,15 @@ export default function BabelShop() {
           setPickSel(null);
         }}
       >
-        {!pickSel
-          ? t("babel.choice.tapOne")
-          : pendingPick === "exorcist"
-            ? t("babel.shop.removeIt", { card: cardName(pickSel) })
-            : pendingPick === "swap"
-              ? t("babel.shop.swapIt", { card: cardName(pickSel) })
-              : t("babel.event.improve", { card: cardName(pickSel) })}
+        <FitText>
+          {!pickSel
+            ? t("babel.choice.tapOne")
+            : pendingPick === "exorcist"
+              ? t("babel.shop.removeIt", { card: cardName(pickSel) })
+              : pendingPick === "swap"
+                ? t("babel.shop.swapIt", { card: cardName(pickSel) })
+                : t("babel.event.improve", { card: cardName(pickSel) })}
+        </FitText>
       </button>
     ) : null;
   } else if (bossOptions) {
@@ -203,15 +206,17 @@ export default function BabelShop() {
           setBossSel(null);
         }}
       >
-        {bossSel
-          ? t("babel.shop.bossIt", { boss: t(`babel.bosses.${bossSel}.name`) })
-          : t("babel.shop.tapOne")}
+        <FitText>
+          {bossSel
+            ? t("babel.shop.bossIt", { boss: t(`babel.bosses.${bossSel}.name`) })
+            : t("babel.shop.tapOne")}
+        </FitText>
       </button>
     ) : null;
   } else if (selOffer) {
     const cancel = (
       <button type="button" className="btn btn--ghost" onClick={() => setSel(null)}>
-        {t("babel.shop.cancel")}
+        <FitText>{t("babel.shop.cancel")}</FitText>
       </button>
     );
     buttons = mine ? (
@@ -231,10 +236,12 @@ export default function BabelShop() {
           }}
         >
           {/* Phones: just "comprar" (the card is the one lit up) */}
-          {isMobile
-            ? t("babel.shop.buy")
-            : t("babel.shop.buyIt", { item: offerName(selOffer) })} ·{" "}
-          {freeItem ? t("babel.shop.free") : <><Coin /> {selOffer.price}</>}
+          <FitText>
+            {isMobile
+              ? t("babel.shop.buy")
+              : t("babel.shop.buyIt", { item: offerName(selOffer) })} ·{" "}
+            {freeItem ? t("babel.shop.free") : <><Coin /> {selOffer.price}</>}
+          </FitText>
         </button>
       </>
     ) : (
@@ -251,11 +258,13 @@ export default function BabelShop() {
             setSel(null);
           }}
         >
-          {myShopVote === selOffer.key
-            ? t("babel.shop.unvote")
-            : isMobile
-              ? t("babel.shop.vote")
-              : t("babel.shop.voteIt", { item: offerName(selOffer) })}
+          <FitText>
+            {myShopVote === selOffer.key
+              ? t("babel.shop.unvote")
+              : isMobile
+                ? t("babel.shop.vote")
+                : t("babel.shop.voteIt", { item: offerName(selOffer) })}
+          </FitText>
         </button>
       </>
     );
@@ -289,7 +298,7 @@ export default function BabelShop() {
         <h1 className="screen-ribbon screen-ribbon--babel">{t("babel.shop.title")}</h1>
         <BabelTopPurse />
         <BabelScroll>
-          <BabelTower floor={floor} passed atStop={floor} className="babel-box-tower" />
+          <BabelSideTower floor={floor} passed atStop={floor} />
 
           {!isMobile && (
             <div className="babel-event__head">

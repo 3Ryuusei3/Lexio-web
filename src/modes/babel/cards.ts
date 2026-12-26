@@ -2587,10 +2587,14 @@ export const drawCard = (
   return pool[pool.length - 1];
 };
 
-/** Cards offered after a floor */
-export const CHOICE_SIZE = 4;
-/** How often an extra card of a choice is a strategy one */
-export const STRATEGY_CHANCE = 0.2;
+/** Cards offered after a floor (four until December 2026: too much to read
+ *  on a phone) */
+export const CHOICE_SIZE = 3;
+/** None of them (its vote / choice id) */
+export const SKIP_CARD = "skip";
+/** How often the card left to chance is a strategy one (0.2 with four
+ *  cards, two of them left to chance: this keeps them coming as often) */
+export const STRATEGY_CHANCE = 0.36;
 
 /** The cards offered after a floor: an advantage, a pact, one of your
  *  family (once you have 2 cards of one) and the rest at random (usually
@@ -2639,8 +2643,7 @@ export const drawChoice = (
   while (picks.length < CHOICE_SIZE) {
     const before = picks.length;
     // (sometimes a strategy card: a different board)
-    const r = rand();
-    add(r < STRATEGY_CHANCE ? "strategy" : r < 0.65 ? "advantage" : "pact");
+    add(rand() < STRATEGY_CHANCE ? "strategy" : rand() < 0.56 ? "advantage" : "pact");
     if (picks.length === before) break;
   }
   return picks.map((c) => c.id);

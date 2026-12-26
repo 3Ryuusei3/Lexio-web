@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import BabelCard, { BabelVotes } from "../../atoms/BabelCard";
-import BabelTower from "../../atoms/BabelTower";
+import { BabelSideTower } from "../../atoms/BabelTower";
 import BabelPanel from "../../atoms/BabelPanel";
 import BabelPanelActions from "./BabelPanelActions";
 import useBabelSound from "../../modes/babel/useBabelSound";
@@ -11,11 +11,13 @@ import useBabelStore from "../../store/useBabelStore";
 import useMobileLayout from "../../hooks/useMobileLayout";
 import {
   canRerollChoice,
+  choiceOptions,
   chooseCard,
   pendingPower,
   rerollChoice,
+  skipChoice,
 } from "../../modes/babel/controller";
-import { CARD_BY_ID, computeEffects } from "../../modes/babel/cards";
+import { CARD_BY_ID, SKIP_CARD } from "../../modes/babel/cards";
 import BabelScissorsModal, { asksScissors } from "./BabelScissorsModal";
 import { flyHeart } from "../../atoms/babelHeart";
 import { BabelReviewActions, BabelNavArrows } from "../../atoms/BabelReview";
@@ -23,9 +25,10 @@ import { canSteer, sendBabelAction } from "../../modes/babel/room";
 import useRoomVote from "../../modes/babel/useRoomVote";
 import BabelScroll from "../../atoms/BabelScroll";
 import BabelTopPurse from "../../atoms/BabelTopPurse";
+import FitText from "../../atoms/FitText";
 import { BabelCardsModal } from "../../atoms/BabelFloorBar";
 
-/** Right after a floor: pick one of four cards (the summary comes next) */
+/** After a floor's summary: pick one of three cards, or none */
 export default function BabelChoice({ review = false }: { review?: boolean }) {
   const { t } = useTranslation();
   const isMobile = useMobileLayout();
@@ -44,10 +47,12 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
   // Comodín: two cards from this choice (the second one comes after)
   const wildcardPending = useBabelStore((s) => s.wildcardPending);
   const blessPending = useBabelStore((s) => s.blessPending);
-  // Amuleto: the four cards can be drawn again once (alone, or the captain
+  // Amuleto: the cards can be drawn again once (alone, or the captain
   // / host of a room)
   useBabelStore((s) => s.choiceRerolled);
   useBabelStore((s) => s.amuletPending);
+  const storeSkip = useBabelStore((s) => s.canSkip);
+  const canSkip = !review && storeSkip;
   const secondPick = useBabelStore((s) => s.picked !== null);
   const multi = useBabelStore((s) => s.multi);
   const canReroll = !review && canRerollChoice() && (!multi || canSteer());
@@ -66,7 +71,10 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
   // countdown: it closes when everyone voted; after a while the captain (or
   // the host) can close it with the votes there are
   const votes = useBabelStore((s) => s.votes);
-  const { myVote, countFor, canClose, leading } = useRoomVote(votes, choice ?? []);
+  const { myVote, countFor, canClose, leading } = useRoomVote(
+    votes,
+    choiceOptions({ choice, canSkip }),
+  );
 
   // Alone: the card is taken. Room: the vote goes
   const [busy, setBusy] = useState(false);
@@ -99,13 +107,18 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
       disabled={!selected}
       onClick={() => {
         if (!selected) return;
+        if (selected === SKIP_CARD) return skipChoice();
         if (asksScissors(selected)) setScissorsFor(selected);
         else take(selected);
       }}
     >
-      {selected
-        ? t("babel.choice.pick", { card: name(selected) })
-        : t("babel.choice.tapOne")}
+      <FitText>
+        {selected === SKIP_CARD
+          ? t("babel.choice.skipPick")
+          : selected
+            ? t("babel.choice.pick", { card: name(selected) })
+            : t("babel.choice.tapOne")}
+      </FitText>
     </button>
   ) : canClose ? (
     // Captain / host: everyone voted (or time's up): confirms the choice
@@ -126,8 +139,8 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
 
   const cardsRow = (
     <div
-      // (phones: the four cards in two rows of two; relics, one under another)
-      className={`babel-choice ${isMobile && !relics ? "babel-choice--grid" : ""}`}
+      // (phones: one under another, as wide as the screen)
+      className="babel-choice"
       role="group"
       aria-label={t("babel.choice.subtitle")}
     >
@@ -147,7 +160,7 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
                 : undefined
               : noPowerBadge(id)
           }
-          variant={isMobile && relics ? "wide" : "tall"}
+          variant={isMobile ? "wide" : "tall"}
           selected={
             review
               ? lastPicked.includes(id)
@@ -174,12 +187,7 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
   );
 
   const tower = (
-    <BabelTower
-      floor={floor}
-      passed
-      noShop={computeEffects(cards).noShop}
-      className="babel-box-tower"
-    />
+    <BabelSideTower floor={floor} passed />
   );
 
   return (
@@ -225,8 +233,28 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
                 </p>
               )}
             {cardsRow}
-            {!review && (canReroll || cards.length > 0) && (
+            {!review && (canSkip || canReroll || cards.length > 0) && (
               <div className="babel-choice__tools">
+                {canSkip && (
+                  <button
+                    type="button"
+                    className={`babel-skip ${(multi ? myVote : selected) === SKIP_CARD ? "is-selected" : ""}`}
+                    aria-pressed={(multi ? myVote : selected) === SKIP_CARD}
+                    onClick={() =>
+                      multi
+                        ? sendBabelAction({ type: "vote", cardId: SKIP_CARD })
+                        : setSelected(SKIP_CARD)
+                    }
+                  >
+                    {t("babel.choice.skip")}
+                    {multi && countFor(SKIP_CARD) > 0 && (
+                      <BabelVotes
+                        count={countFor(SKIP_CARD)}
+                        label={t("babel.room.votes", { count: countFor(SKIP_CARD) })}
+                      />
+                    )}
+                  </button>
+                )}
                 {canReroll && (
                   <button
                     type="button"
@@ -252,7 +280,8 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
                 )}
               </div>
             )}
-            {!review && (
+            {/* (what the kinds are: only the first times) */}
+            {!review && (relics || multi || floor <= 2) && (
               <small className="babel-screen__hint">
                 {relics
                   ? t("babel.relics.hint")

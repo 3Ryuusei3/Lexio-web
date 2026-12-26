@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
 interface RoundTimerProps {
   timeLeft: number;
   /** Time left, 100 → 0 */
   percentage: number;
-  /** Round start (local ms) and length: the ring is a CSS animation */
+  /** Round start (local ms) and length: the ring moves on its own */
   startedAt: number;
   durationMs: number;
   RUNNING_OUT_OF_TIME_PERCENTAGE: number;
@@ -28,6 +28,10 @@ interface RoundTimerProps {
 }
 
 const R = 44;
+
+/** How often the ring moves: four times a second in a normal round (less
+ *  than a pixel each time), more often in a very short one */
+const ringTickMs = (durationMs: number) => Math.min(250, Math.max(50, durationMs / 300));
 
 /**
  * Round clock: a ring that empties clockwise around the seconds left. Cyan,
@@ -100,7 +104,7 @@ export default function RoundTimer({
             cy="50"
             r={R}
             pathLength={100}
-            style={{ animation: "none", strokeDashoffset: 100 - percentage }}
+            style={{ strokeDashoffset: 100 - percentage }}
           />
         ) : (
           <RingFill
@@ -158,11 +162,12 @@ function RingMark({ pct, state }: { pct: number; state: "pending" | "hit" | "mis
 }
 
 /**
- * The ring empties with a CSS animation (not a React render per frame). Its
- * delay: until the clock starts (the letters are still dropping in), or
- * negative, already that far in (reloads, late joins, multiplayer clock
- * sync); it is frozen at mount and the parent remounts it
- * via `key` when the round's start or length changes.
+ * The ring empties in small nudges written straight on the circle (no React
+ * render). Not a CSS animation: one of `stroke-dashoffset`, even in steps,
+ * asks for a new frame all the time, and the browser drew the whole board
+ * again 50–60 times a second in every mode (old phones felt it). It goes by
+ * the clock, so it is right after a reload, a late join or a screen that was
+ * asleep; full until the clock starts (the letters are still dropping in).
  */
 function RingFill({
   startedAt,
@@ -171,18 +176,25 @@ function RingFill({
   startedAt: number;
   durationMs: number;
 }) {
-  const [delay] = useState(() => Math.max(-durationMs, startedAt - Date.now()));
+  const ref = useRef<SVGCircleElement>(null);
+  useLayoutEffect(() => {
+    const move = () => {
+      const gone = Math.min(1, Math.max(0, (Date.now() - startedAt) / durationMs));
+      if (ref.current) ref.current.style.strokeDashoffset = String(100 * gone);
+      if (gone >= 1) clearInterval(id);
+    };
+    const id = setInterval(move, ringTickMs(durationMs));
+    move();
+    return () => clearInterval(id);
+  }, [startedAt, durationMs]);
   return (
     <circle
+      ref={ref}
       className="round-timer__fill"
       cx="50"
       cy="50"
       r={R}
       pathLength={100}
-      style={{
-        animationDuration: `${durationMs}ms`,
-        animationDelay: `${delay}ms`,
-      }}
     />
   );
 }
