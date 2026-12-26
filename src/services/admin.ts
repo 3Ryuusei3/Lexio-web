@@ -180,6 +180,12 @@ export interface AdminGame extends HistoryGame {
   device_id?: string;
   platform?: string;
   removed?: boolean;
+  /** The last time it was played (a saved game goes on for days) */
+  played_at?: string;
+  /** Rounds finished on each day after the first */
+  days?: Record<string, number>;
+  /** In play, with a saved game to go on with */
+  saved?: boolean;
 }
 
 export interface AdminGameDetail extends HistoryGameDetail {
@@ -191,7 +197,7 @@ export interface AdminGameDetail extends HistoryGameDetail {
   source?: string;
   removable?: boolean;
   seats?: (NonNullable<HistoryGameDetail["seats"]>[number] & { user_id?: string })[];
-  data?: HistoryGameDetail["data"] & { removed?: { at: string; score: number; level: number } };
+  data?: HistoryGameDetail["data"] & { days?: Record<string, number>; removed?: { at: string; score: number; level: number } };
 }
 
 /** The games behind a number (see admin_games in the migration
@@ -222,21 +228,20 @@ export async function getAdminGames(opts: {
   ref?: PlayerRef | null;
   mode?: string | null;
   filter?: GamesFilter;
-  before?: string | null;
+  /** Older than this one, going by the last time played */
+  before?: AdminGame | null;
   limit?: number;
 }): Promise<AdminGame[]> {
   const args = {
     p_user: opts.ref && "user" in opts.ref ? opts.ref.user : null,
     p_device: opts.ref && "device" in opts.ref ? opts.ref.device : null,
     p_mode: opts.mode ?? null,
-    p_before: opts.before ?? null,
+    p_before: opts.before ? (opts.before.played_at ?? opts.before.started_at) : null,
     p_limit: opts.limit ?? 30,
   };
-  const filter = opts.filter ?? {};
-  // (nothing to filter by: the one there has always been)
-  return Object.values(filter).some((v) => v !== undefined)
-    ? call<AdminGame[]>("admin_games", { ...args, p_filter: filter })
-    : call<AdminGame[]>("admin_games", args);
+  // (by the last time played: a saved game that goes on a few rounds a day
+  // is dated days ago)
+  return call<AdminGame[]>("admin_games", { ...args, p_filter: { ...opts.filter, sort: "played" } });
 }
 
 export const getAdminGame = (id: number) => call<AdminGameDetail | null>("admin_game", { p_id: id });

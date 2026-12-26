@@ -55,6 +55,7 @@ export default function WordFeedbackModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [sent, setSent] = useState<SentWord[]>([]);
   const [feedbackSent, setFeedbackSent] = useState(false);
+  const received = sent.filter((s) => s.ok).length;
   // Which opening of the window this is: a word that fails once it's closed
   // doesn't come back to the input
   const openingRef = useRef(0);
@@ -234,15 +235,18 @@ export default function WordFeedbackModal({
 
             {sent.length > 0 && (
               <div className="feedback-modal__sent" aria-live="polite">
-                <small>{t("wordFeedback.sent", { n: sent.length })}</small>
+                {/* (thanked once they're in: before, on their way) */}
+                <strong>
+                  {received ? t("wordFeedback.sent", { count: received }) : t("wordFeedback.submitting")}
+                </strong>
                 <ul>
                   {[...sent].reverse().map((s) => (
                     <li
                       key={`${s.action}-${s.word}`}
                       className={`${s.action === "add" ? "is-add" : "is-remove"} ${s.ok ? "" : "is-going"}`}
-                      aria-label={`${t(s.action === "add" ? "wordFeedback.actionAdd" : "wordFeedback.actionRemove")}: ${s.word}`}
                     >
-                      {s.action === "add" ? "+" : "−"} {s.word}
+                      {s.ok ? "✓ " : ""}
+                      {t(s.action === "add" ? "wordFeedback.actionAdd" : "wordFeedback.actionRemove")}: {s.word}
                     </li>
                   ))}
                 </ul>

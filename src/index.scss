@@ -5530,8 +5530,13 @@ html:not(.mobile) .home__container--user .clan-picker--emblems {
   gap: 0.375rem;
   width: 100%;
 
-  small {
-    color: var(--clr-text-secondary);
+  strong {
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 400;
+    line-height: 1.2;
+    color: var(--clr-win);
+    text-shadow: 0 var(--text-shadow-position) 0 var(--clr-ink);
   }
   ul {
     display: flex;
