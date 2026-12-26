@@ -101,7 +101,7 @@
   },
   "gameStart": {
     "nameAndDifficulty": "¡DEMUESTRA TU VOCABULARIO!",
-    "nameError": "DE 3 A 12 CARACTERES, CON AL MENOS 3 LETRAS O NÚMEROS Y SIN TILDES",
+    "nameError": "DE 3 A 12 CARACTERES, CON AL MENOS 3 LETRAS O NÚMEROS Y SIN TILDES (LA Ñ SÍ VALE)",
     "learnToPlay": "APRENDE A JUGAR AQUÍ",
     "startDaily": "EMPEZAR RETO DIARIO",
     "howToPlayButton": "CÓMO JUGAR",
@@ -172,15 +172,12 @@
     "waitingForHost": "ESPERANDO AL ANFITRIÓN...",
     "continue": "Continuar",
     "retry": "Reintentar",
-    "reconnect": "Reconectar",
     "playAgain": "Jugar de nuevo",
     "creatingNewRoom": "Creando nueva sala...",
     "exit": "SALIR",
     "backHome": "VOLVER AL INICIO",
     "skipLevel": "Saltar nivel",
     "hint": "Pista",
-    "showBoard": "VER TABLERO",
-    "hideBoard": "OCULTAR TABLERO",
     "exitConfirmTitle": "¿VOLVER AL INICIO?",
     "exitConfirmText": "PERDERÁS EL PROGRESO DE ESTA PARTIDA.",
     "exitGameTitle": "¿SALIR DE LA PARTIDA?",
@@ -463,8 +460,14 @@
     "kickError": "NO SE HA PODIDO SACAR AL JUGADOR",
     "kicked": "EL ANFITRIÓN TE HA SACADO DE LA SALA",
     "closed": "EL ANFITRIÓN HA CERRADO LA SALA",
-    "showCode": "VER EL QR Y EL CÓDIGO",
+    "showCode": "LA SALA: QR Y JUGADORES",
+    "online": "CONECTADO",
+    "offline": "DESCONECTADO",
     "joinIn": "ENTRAR EN LA SALA",
+    "joinTitle": "TE UNES A UNA SALA",
+    "joinAs": "VAS A JUGAR COMO",
+    "joinName": "¿CÓMO TE LLAMAS?",
+    "joinCode": "CÓDIGO DE LA SALA",
     "startGame": "EMPEZAR PARTIDA",
     "group": "GRUPO",
     "created": "¡SALA CREADA!",
@@ -1472,8 +1475,9 @@
       "waitingHost": "ESPERANDO AL ANFITRIÓN",
       "captain": "CAPITÁN",
       "makeCaptain": "HACER CAPITÁN",
-      "captainNote": "ESTA PANTALLA ENSEÑA EL TABLERO. EL CAPITÁN USA LOS PODERES DESDE SU MÓVIL (CONGELAR Y SUBIR DE PISO); LAS CARTAS SE VOTAN ENTRE TODOS. SI SE VA, LO ES EL SIGUIENTE.",
-      "captainNoteShared": "EL CAPITÁN USA LOS PODERES (CONGELAR Y SUBIR DE PISO); LAS CARTAS SE VOTAN ENTRE TODOS. SI SE VA, LO ES EL SIGUIENTE.",
+      "changeNote": "EL CAPITÁN USA LOS PODERES, COMPRA Y DICE CUÁNDO SE SIGUE. SI SE DESCONECTA LO SUSTITUYE OTRO HASTA QUE VUELVA.",
+      "captainNote": "ESTA PANTALLA ENSEÑA EL TABLERO. EL CAPITÁN USA LOS PODERES DESDE SU MÓVIL (CONGELAR Y SUBIR DE PISO); LAS CARTAS SE VOTAN ENTRE TODOS. SI SE DESCONECTA, LO SUSTITUYE OTRO HASTA QUE VUELVA.",
+      "captainNoteShared": "EL CAPITÁN USA LOS PODERES (CONGELAR Y SUBIR DE PISO); LAS CARTAS SE VOTAN ENTRE TODOS. SI SE DESCONECTA, LO SUSTITUYE OTRO HASTA QUE VUELVA.",
       "captainIs": "EL CAPITÁN ES {{name}}",
       "noCaptain": "SIN CAPITÁN TODAVÍA",
       "captainUses": "USA LAS CARTAS",
@@ -1760,6 +1764,7 @@
     "eventGolden": "BUSCA LA PALABRA QUE BRILLA EN CADA PISO",
     "eventHotFloor": "¡ESTE PISO ARDE: TUS PALABRAS VALEN ×1,5!",
     "eventDiscount": "LA TIENDA DEL PISO 9 SALDRÁ A MITAD DE PRECIO",
+    "giftsIntro": "¡REGALOS! TOCADLOS ENTRE TODOS EN EL MÓVIL PARA ABRIRLOS",
     "tilesIntro": "FICHAS ESPECIALES: CADA PALABRA CON ESA LETRA DA ×2 PUNTOS, $ UNA MONEDA O +2 SEGUNDOS",
     "path": {
       "title": "CRUCE · PISO {{floor}}: ELIGE CAMINO",
@@ -2096,7 +2101,7 @@
     "rules": {
       "quickHints": {
         "name": "PISTAS RÁPIDAS",
-        "desc": "5 LETRAS DE PISTA Y OTRA CADA 8 S"
+        "desc": "{{n}} LETRAS DE PISTA Y OTRA CADA 8 S"
       },
       "longCombo": {
         "name": "COMBO LARGO",
@@ -2137,7 +2142,7 @@
       },
       "noHints": {
         "name": "POCAS PISTAS",
-        "desc": "SIN LETRAS AL EMPEZAR, UNA PISTA CADA 30 S (MÁXIMO 2) Y OTRA CADA 5 PALABRAS"
+        "desc": "SIN LETRAS AL EMPEZAR, UNA PISTA CADA 30 S (MÁXIMO {{max}}) Y OTRA CADA {{words}} PALABRAS"
       },
       "heavyBar": {
         "name": "BARRA PESADA",
@@ -2182,7 +2187,7 @@
       "rules": "LO QUE TRAE LA ERA {{era}}",
       "level": "TU PRIMER NIVEL",
       "hintsName": "PISTAS DE SOBRA",
-      "hintsDesc": "5 LETRAS DE PISTA Y OTRA CADA 8 S, PARA CALENTAR"
+      "hintsDesc": "{{n}} LETRAS DE PISTA Y OTRA CADA 8 S, PARA CALENTAR"
     },
     "lexioSign": "¡MODO LEXIO!",
     "superSign": "¡SÚPER LEXIO!",
@@ -2267,7 +2272,7 @@
       "infinite": "NIVEL TRAS NIVEL, HASTA QUE EL RELOJ TE GANE",
       "babel": "SUBE 10 PISOS A GOLPE DE CARTAS Y VENCE AL JEFE",
       "daily": "UN TABLERO AL DÍA, EL MISMO PARA TODOS",
-      "fiesta": "MINIJUEGOS LOCOS EN GRUPO, CON UNA TELE",
+      "fiesta": "MINIJUEGOS LOCOS EN GRUPO, CON O SIN TELE",
       "sprint": "5 PALABRAS Y SIGUIENTE NIVEL. TIENES 2:30, ¡CORRE!"
     },
     "tags": {
@@ -2282,7 +2287,7 @@
       "infinite": "LLEGA AL OBJETIVO DE CADA NIVEL PARA SEGUIR. CUANTO MÁS SUBES, MENOS TIEMPO Y MÁS RETOS.",
       "babel": "SUBE 10 PISOS. AL SUPERAR CADA UNO ELIGES UNA CARTA QUE CAMBIA EL JUEGO, Y ARRIBA DEL TODO TE ESPERA EL JEFE.",
       "daily": "UNA RONDA CON EL TABLERO DEL DÍA, EXACTAMENTE EL MISMO PARA TODOS. COMPARA TU PUNTUACIÓN CON LA DEL RESTO.",
-      "fiesta": "MINIJUEGOS EN GRUPO: LA TELE ENSEÑA EL JUEGO Y CADA UNO JUEGA DESDE SU MÓVIL, EN EQUIPO O POR SU CUENTA.",
+      "fiesta": "MINIJUEGOS EN GRUPO: CADA UNO JUEGA DESDE SU MÓVIL, CON UNA TELE PARA TODOS O SIN ELLA, EN EQUIPO O POR SU CUENTA.",
       "sprint": "ENCUENTRA LAS PALABRAS QUE PIDE CADA NIVEL Y SALTA AL SIGUIENTE. SOLO TIENES 2 MINUTOS Y MEDIO: ¿HASTA CUÁL LLEGAS?"
     },
     "explainRoom": {
@@ -2556,7 +2561,7 @@
       "reserved": "ESE NOMBRE NO SE PUEDE USAR"
     },
     "errors": {
-      "nameInvalid": "DE 3 A 12 CARACTERES, CON AL MENOS 3 LETRAS O NÚMEROS Y SIN TILDES",
+      "nameInvalid": "DE 3 A 12 CARACTERES, CON AL MENOS 3 LETRAS O NÚMEROS Y SIN TILDES (LA Ñ SÍ VALE)",
       "nameReserved": "ESE NOMBRE NO SE PUEDE USAR",
       "nameTaken": "ESE NOMBRE YA ESTÁ COGIDO",
       "nameCooldown": "SOLO PUEDES CAMBIAR EL NOMBRE UNA VEZ CADA 30 DÍAS",
@@ -2663,7 +2668,7 @@
     "joinPromptGuest": "CREA UNA CUENTA PARA UNIRTE A {{name}}",
     "joinButton": "UNIRME",
     "errors": {
-      "nameInvalid": "DE 3 A 12 CARACTERES, CON AL MENOS 3 LETRAS O NÚMEROS Y SIN TILDES",
+      "nameInvalid": "DE 3 A 12 CARACTERES, CON AL MENOS 3 LETRAS O NÚMEROS Y SIN TILDES (LA Ñ SÍ VALE)",
       "nameReserved": "ESE NOMBRE NO SE PUEDE USAR",
       "nameTaken": "ESE NOMBRE YA ESTÁ COGIDO",
       "nameCooldown": "SOLO SE PUEDE CAMBIAR EL NOMBRE UNA VEZ CADA 30 DÍAS",
@@ -2695,24 +2700,26 @@
       "todos": "CADA UNO SUMA SUS PUNTOS"
     },
     "home": {
-      "mainScreenOnly": "FIESTA SE JUEGA CON UNA PANTALLA PRINCIPAL (UNA TELE O UN ORDENADOR) Y CADA JUGADOR EN SU MÓVIL",
       "next": "SIGUIENTE",
       "joinTitle": "ASÍ SE JUEGA DESDE AQUÍ",
       "joinSteps": "PARA UNIRTE",
       "joinStep": {
-        "1": "LA PANTALLA PRINCIPAL (LA TELE) ENSEÑA UN QR Y EL CÓDIGO DE LA SALA",
+        "1": "QUIEN CREA LA SALA ENSEÑA UN QR Y EL CÓDIGO",
         "2": "ESCANEA EL QR CON EL MÓVIL O ESCRIBE EL CÓDIGO A LA IZQUIERDA",
-        "3": "ESTE DISPOSITIVO SERÁ TU MANDO: CONTESTAS AQUÍ Y LOS JUEGOS SALEN EN LA TELE"
+        "3": "ESTE DISPOSITIVO SERÁ TU MANDO: CONTESTAS AQUÍ, CON TELE O SIN ELLA"
       },
       "joinGames": "LOS JUEGOS",
       "phoneHost": {
         "title": "¿ESTE MÓVIL SERÁ LA TELE?",
         "text": "QUIEN CREA LA SALA ES LA PANTALLA PRINCIPAL: ENSEÑA LOS JUEGOS A TODOS Y NO JUEGA. LOS DEMÁS SE UNEN CON SU MÓVIL.",
-        "tip": "CRÉALA AQUÍ SOLO SI VAS A DUPLICAR LA PANTALLA EN UNA TELE O ES UNA TABLET. SI QUIERES JUGAR, ÚNETE A LA SALA DE LA TELE.",
+        "tip": "CRÉALA AQUÍ SOLO SI VAS A DUPLICAR LA PANTALLA EN UNA TELE O ES UNA TABLET. SI QUIERES JUGAR, HACEDLO SIN TELE O ÚNETE A UNA SALA.",
         "join": "MEJOR ME UNO",
-        "create": "CREAR IGUALMENTE"
+        "create": "CREAR IGUALMENTE",
+        "phones": "JUGAR TODOS SIN TELE"
       },
-      "create": "CREAR LA SALA DE FIESTA"
+      "create": "CREAR LA SALA DE FIESTA",
+      "withScreen": "ESTA PANTALLA ENSEÑA LOS JUEGOS Y CADA UNO JUEGA EN SU MÓVIL",
+      "noScreen": "JUGÁIS TODOS EN EL MÓVIL, TÚ TAMBIÉN. SIN MEMORIZA, EN ORDEN, LEXIDLE NI PAREJAS"
     },
     "room": {
       "list": "LISTA DE JUEGOS",
@@ -2755,10 +2762,13 @@
           "todos": "CADA UNO A LO SUYO",
           "both": "EN EQUIPO O CADA UNO"
         },
-        "fromPlayers": "DESDE {{n}} JUGADORES"
+        "fromPlayers": "DESDE {{n}} JUGADORES",
+        "needsTv": "NECESITA PANTALLA PRINCIPAL",
+        "longs_phones": "LARGOS · CON MÁS TIEMPO"
       },
       "host": "ANFITRIÓN",
       "makeHost": "HACER ANFITRIÓN",
+      "changeNote": "EL ANFITRIÓN LLEVA EL MANDO: DICE CUÁNDO SE SIGUE DESDE SU MÓVIL. PUEDES DÁRSELO A OTRO.",
       "hostNote": "EL ANFITRIÓN LLEVA EL MANDO: DICE CUÁNDO SE SIGUE DESDE SU MÓVIL. POR DEFECTO, EL PRIMERO QUE ENTRA; LA TELE PUEDE CAMBIARLO AQUÍ O TOCANDO A OTRO JUGADOR DURANTE LA FIESTA.",
       "hostNotePhone": "EL ANFITRIÓN LLEVA EL MANDO: DICE CUÁNDO SE SIGUE DESDE SU MÓVIL",
       "choose": "CÓMO SALEN LOS JUEGOS",
@@ -2771,7 +2781,8 @@
         "hand": "ANTES DE CADA JUEGO, ELEGÍS CUÁL TOCA"
       },
       "allGames": "TODOS",
-      "allHint": "≈{{n}} MIN · LOS {{games}} JUEGOS, SIN REPETIR"
+      "allHint": "≈{{n}} MIN · LOS {{games}} JUEGOS, SIN REPETIR",
+      "noTvGames": "SIN LOS 4 QUE PIDEN TELE"
     },
     "tv": {
       "gameOf": "JUEGO {{n}} / {{total}}",
@@ -2831,7 +2842,9 @@
       "react": "REACCIONA EN LA TELE",
       "menu": "TU MENÚ",
       "startAll": "EMPEZAR PARA TODOS",
-      "picking": "{{name}} ESTÁ ELIGIENDO EL SIGUIENTE JUEGO"
+      "picking": "{{name}} ESTÁ ELIGIENDO EL SIGUIENTE JUEGO",
+      "stops": "{{name}} PUEDE PARAR LA RULETA",
+      "react_phones": "MANDA UN EMOJI"
     },
     "result": {
       "points": "¡PUNTOS!",
@@ -2933,7 +2946,8 @@
         "role": {
           "1": "MIRA LA PALABRA EN LA TELE O EN TU MÓVIL",
           "2": "TOCA SÍ O NO",
-          "3": "¡RÁPIDO, QUE LA MECHA SE QUEMA!"
+          "3": "¡RÁPIDO, QUE LA MECHA SE QUEMA!",
+          "1_phones": "MIRA LA PALABRA"
         }
       },
       "intrusa": {
@@ -3115,12 +3129,14 @@
         "explain": {
           "1": "TENÉIS 60 S PARA FORMAR LA PALABRA MÁS LARGA CON LAS LETRAS",
           "2": "LA TELE ENSEÑA CUÁNTAS LETRAS TIENE LA MEJOR DE CADA UNO, PERO NO CUÁL ES",
-          "3": "QUIEN DA CON LA MÁS LARGA BUSCA OTRAS IGUAL DE LARGAS; LOS DEMÁS PUNTÚAN POR EL TAMAÑO DE LA SUYA"
+          "3": "QUIEN DA CON LA MÁS LARGA BUSCA OTRAS IGUAL DE LARGAS; LOS DEMÁS PUNTÚAN POR EL TAMAÑO DE LA SUYA",
+          "2_phones": "VERÁS CUÁNTAS LETRAS TIENE LA MÁS LARGA QUE HAY"
         },
         "role": {
           "1": "BUSCA LA PALABRA MÁS LARGA QUE PUEDAS",
           "2": "SI ENCUENTRAS UNA MÁS LARGA, SUSTITUYE A LA ANTERIOR",
-          "3": "LA TELE TE DICE CUÁNTAS LETRAS TIENE"
+          "3": "LA TELE TE DICE CUÁNTAS LETRAS TIENE",
+          "3_phones": "DEBAJO TIENES CUÁNTAS LETRAS TIENE"
         },
         "extra": "+{{n}} MÁS",
         "refuse": {
@@ -3153,7 +3169,8 @@
         "explain": {
           "1": "LAS LETRAS NO CAMBIAN, PERO CADA 16 S LA TELE DA UNA ORDEN",
           "2": "ESCRIBE UNA PALABRA QUE LA CUMPLA ANTES DEL TAC",
-          "3": "CADA ORDEN SEGUIDA VALE MÁS: ×1, ×2, ×3, ×4. SI FALLAS UNA, VUELVES A ×1"
+          "3": "CADA ORDEN SEGUIDA VALE MÁS: ×1, ×2, ×3, ×4. SI FALLAS UNA, VUELVES A ×1",
+          "1_phones": "LAS LETRAS NO CAMBIAN, PERO CADA 16 S SALE UNA ORDEN"
         },
         "role": {
           "1": "MIRA QUÉ PIDE LA ORDEN",
@@ -3292,7 +3309,8 @@
         "explain": {
           "1": "HAY QUE LLEGAR DE LA PALABRA DE ARRIBA A LA DE ABAJO",
           "2": "POR TURNOS, CADA UNO CAMBIA UNA SOLA LETRA, SIN MOVER LAS DEMÁS: CASA → COSA",
-          "3": "LA TELE DICE CUÁNTOS PASOS FALTAN COMO MÍNIMO: ¡LLEGAD ANTES DE QUE ACABE EL TIEMPO!"
+          "3": "LA TELE DICE CUÁNTOS PASOS FALTAN COMO MÍNIMO: ¡LLEGAD ANTES DE QUE ACABE EL TIEMPO!",
+          "3_phones": "¡LLEGAD ANTES DE QUE ACABE EL TIEMPO!"
         },
         "role": {
           "1": "CUANDO TE TOQUE, CAMBIA UNA LETRA DE LA ÚLTIMA PALABRA",
@@ -3428,7 +3446,8 @@
         "explain": {
           "1": "INVENTA UNA PALABRA QUE PAREZCA DE VERDAD. TIENE QUE EMPEZAR POR LAS LETRAS QUE SALEN",
           "2": "LA TELE LAS MEZCLA CON UNA MUY RARA QUE SÍ EXISTE. VOTA CUÁL ES",
-          "3": "3 PALABRAS. +100 SI ACIERTAS Y +50 POR CADA UNO QUE VOTE LA TUYA"
+          "3": "3 PALABRAS. +100 SI ACIERTAS Y +50 POR CADA UNO QUE VOTE LA TUYA",
+          "2_phones": "SE MEZCLAN CON UNA MUY RARA QUE SÍ EXISTE. VOTA CUÁL ES"
         },
         "role": {
           "1": "INVENTA UNA PALABRA QUE SUENE REAL: ¡NO PUEDE EXISTIR!",
@@ -3452,7 +3471,8 @@
           "size": "ENTRE 4 Y 9 LETRAS",
           "real": "¡ESA EXISTE! INVENTA OTRA",
           "repeat": "ESA YA LA HA PUESTO OTRO"
-        }
+        },
+        "tv_phones": "EL JUEGO"
       },
       "derrumbe": {
         "name": "DERRUMBE",
@@ -3464,7 +3484,8 @@
         "explain": {
           "1": "EN LA TELE Y EN TU MÓVIL HAY UN MURO DE LETRAS",
           "2": "ESCRIBE UNA PALABRA CON ELLAS: SUS LETRAS SE ROMPEN Y CAEN OTRAS NUEVAS PARA TODOS",
-          "3": "LAS LARGAS VALEN MUCHO MÁS, PERO TE PUEDEN QUITAR LAS LETRAS ANTES"
+          "3": "LAS LARGAS VALEN MUCHO MÁS, PERO TE PUEDEN QUITAR LAS LETRAS ANTES",
+          "1_phones": "EN TU MÓVIL HAY UN MURO DE LETRAS, EL MISMO PARA TODOS"
         },
         "role": {
           "1": "FORMA PALABRAS CON LAS LETRAS DEL MURO",
@@ -3812,15 +3833,15 @@
     "fiesta": {
       "s1": {
         "h": "FORMA ANAGRAMAS",
-        "p": "Y MUCHO MÁS: MINIJUEGOS RÁPIDOS DE PALABRAS PARA JUGAR EN GRUPO, CON UNA TELE Y VUESTROS MÓVILES."
+        "p": "Y MUCHO MÁS: MINIJUEGOS RÁPIDOS DE PALABRAS PARA JUGAR EN GRUPO, CON VUESTROS MÓVILES Y, SI QUERÉIS, UNA TELE."
       },
       "s2": {
-        "h": "UNA TELE Y MÓVILES",
-        "p": "QUIEN CREA LA SALA PONE LA PANTALLA PRINCIPAL (TELE U ORDENADOR) Y NO JUEGA. LOS DEMÁS SE UNEN CON EL QR Y JUEGAN DESDE SU MÓVIL."
+        "h": "CON TELE O SIN ELLA",
+        "p": "CON TELE, QUIEN CREA LA SALA PONE LA PANTALLA PRINCIPAL Y NO JUEGA. SIN ELLA, JUGÁIS TODOS EN VUESTRO MÓVIL. LOS DEMÁS SE UNEN CON EL QR."
       },
       "s3": {
         "h": "GIRA LA RULETA",
-        "p": "LA RULETA SACA CADA JUEGO (O LOS ELEGÍS VOSOTROS). HAY CORTOS, DE RESPONDER RAPIDÍSIMO, Y LARGOS, CON UN TABLERO EN LA TELE."
+        "p": "LA RULETA SACA CADA JUEGO (O LOS ELEGÍS VOSOTROS). HAY CORTOS, DE RESPONDER RAPIDÍSIMO, Y LARGOS, CON UN TABLERO."
       },
       "s4": {
         "h": "EQUIPO O CADA UNO",
@@ -3832,7 +3853,7 @@
       },
       "s6": {
         "h": "TODOS AL PODIO",
-        "p": "ANTES DE CADA JUEGO, LA TELE EXPLICA CÓMO SE JUEGA. AL FINAL, PODIO. ¡UNA FIESTA NUNCA SE PIERDE!"
+        "p": "ANTES DE CADA JUEGO SE EXPLICA CÓMO SE JUEGA. AL FINAL, PODIO. ¡UNA FIESTA NUNCA SE PIERDE!"
       },
       "ill": {
         "everyone": "¡PUNTOS PARA TODOS!",

@@ -19,7 +19,6 @@ import useShuffledWord from "./../hooks/useShuffledWord";
 import { markSpecialTiles } from "../modes/babel/tiles";
 import useInputWords from "./../hooks/useInputWords";
 import useProgressBar from "./../hooks/useProgressBar";
-import useRealtimeConnection from "../hooks/useRealtimeConnection";
 import useGameEngine from "../hooks/useGameEngine";
 
 import useGameStore from "../store/useGameStore";
@@ -36,16 +35,19 @@ import { babelWordPoints, computeEffects, dominoes, withBoard } from "../modes/b
 import { finishRun, pushFx } from "../modes/babel/controller";
 import { BOSS_FLOOR } from "../modes/babel/floors";
 import { resetClimbConfirm, tryClimb } from "../modes/babel/climbConfirm";
-import { activeMechanics } from "../modes/arcade";
+import { activeMechanics, arcadeRoundTime } from "../modes/arcade";
 import { eraOf, levelInEra, perfectHintsFor } from "../modes/arcade/eras";
 import { boardPointsOf, goldHintBonus, goldHintWords, goldenBonus, goldenWordsOf } from "../modes/golden";
 import useGoldHintsSound from "../hooks/useGoldHintsSound";
-import { LEXIO_BANNER_MS, allowedHints, type Hint } from "../modes/arcade/lexio";
+import { LEXIO_BANNER_MS, allowedHints, uniqueHints, type Hint } from "../modes/arcade/lexio";
 import { failFate } from "../modes/arcade/run";
 import useArcadeStore from "../store/useArcadeStore";
 import useLightning from "../hooks/useLightning";
 import { WORDLIST_COLUMNS, wordColumn } from "../utils/wordColumns";
-import useIdleHints from "../hooks/useIdleHints";
+import useIdleHints, { IDLE_MAX_HINTS } from "../hooks/useIdleHints";
+import { giftKey, giftLayers, hintLayers, splitWrapped } from "../modes/babel/gifts";
+import { hintShare, shareOf, useGroupSize } from "../modes/groupGoal";
+import { sendBabelAction } from "../modes/babel/room";
 import useArcadeRound, { type ArcadeRoundState } from "../hooks/useArcadeRound";
 import { sendArcadeAction, setArcadeActionHandler } from "../modes/arcade/room";
 import useArcadeEraRules from "../hooks/useArcadeEraRules";
@@ -90,23 +92,17 @@ import { playPerfect, preloadSfx, sfx } from "../utils/sfx";
 import { setMusicBoost } from "../hooks/useGameMusic";
 import { usePlayLanguage } from "../i18n/playLanguage";
 
-/** Regalo inesperado: the share of letters wrapped three times and twice
- *  (three or two taps; the rest, once) */
-const SURPRISE_TRIPLE_SHARE = 0.15;
-const SURPRISE_DOUBLE_SHARE = 0.3;
-/** Regalo inesperado: taps a wrapped letter takes (drawn from its place) */
-const surpriseLayers = (key: string) => {
-  const r = seeded(`wrap:${key}`)();
-  return r < SURPRISE_TRIPLE_SHARE ? 3 : r < SURPRISE_TRIPLE_SHARE + SURPRISE_DOUBLE_SHARE ? 2 : 1;
-};
 /** Regalo inesperado: the wait between letters on the smallest board; the
  *  biggest (twice the words) gets them twice as often */
 const surpriseEveryMs = (baseMs: number, boardWords: number) =>
   baseMs ? Math.round((baseMs * BOARD_WORDS.MIN) / Math.max(BOARD_WORDS.MIN, boardWords)) : undefined;
 
-/** Host: cada cuánto reenvía sus letras (cubre móviles que (re)conectan) */
+/** The shared presents are explained the first times they show (device) */
+const GIFTS_SEEN_KEY = "lexio-babel-gifts-seen";
+const GIFTS_EXPLAINED = 2;
 /** No letters (a steady empty list for the hooks' dependencies) */
 const NO_HINTS: Hint[] = [];
+/** Host: cada cuánto reenvía sus letras (cubre móviles que (re)conectan) */
 const BOARD_RESEND_MS = 4000;
 /** end.mp3: the clock's last 3 s, its final hit on 0 */
 const END_SOUND_MS = 3000;
@@ -207,11 +203,15 @@ export default function GameScreen() {
   // The clock starts after the round's intro (the letters dropping in);
   // rooms: everyone from the server's start, plus the same intro
   const [mountedAt] = useState(() => Date.now());
-  // (arcade: rooms get the era's extra seconds from the host's duration)
+  // (arcade: rooms get the era's extra seconds, and a group's shorter
+  // clock, from the host's duration)
+  const groupPlayers = useGroupSize();
   const baseDuration =
     isMulti && rtRound?.duration_seconds
       ? rtRound.duration_seconds
-      : gameTime + (isArcade ? arcadeFx.extraSeconds : 0);
+      : isArcade
+        ? arcadeRoundTime(level, gameTime, arcadeFx, groupPlayers)
+        : gameTime;
   const roundDuration = isBabel
     ? Math.max(1, baseDuration + babelBonus)
     : isArcade
@@ -582,11 +582,6 @@ export default function GameScreen() {
     () => shuffledWordObject.find((l) => l.isLexioX)?.letter ?? null,
     [shuffledWordObject],
   );
-  const roomPlayers = useRoomRealtimeStore((s) => s.players);
-  const hostPlaysChoice = useGameStore((s) => s.hostPlays);
-  const playingCount = isMulti
-    ? Math.max(1, roomPlayers.filter((p) => p.role === "player" || hostPlaysChoice).length)
-    : 1;
   // No hint shows the hidden tile's letter nor the fake one's
   const arcadeSecretLetters = useMemo(
     () =>
@@ -602,11 +597,13 @@ export default function GameScreen() {
     [shuffledWordObject, gameMechanics.hidden],
   );
   // The gift letter alone (every mode): the other hints don't land on it
+  // (INFINITO and BABEL: fewer words show it the more people play)
+  const giftShare = isBabel ? babel.giftFactor : isArcade ? hintShare(groupPlayers) : 1;
   const giftLetters = useGiftLetters(
     shuffledWordObject,
     words,
     gameMechanics.hidden,
-    isBabel ? babel.giftFactor : 1,
+    giftShare,
   );
   const babelGift = isBabel ? giftLetters : NO_HINTS;
   // BABEL: a hint letter after a while without a word
@@ -711,31 +708,52 @@ export default function GameScreen() {
     blockedWords: babelFoggedWords,
     // Brújula: sooner, and more a floor
     everyMs: babelFx.idleHintMs || undefined,
-    maxHints: babelFx.idleHintMax || undefined,
+    // (many players: fewer)
+    maxHints: babelFx.idleHintMax || shareOf(IDLE_MAX_HINTS, hintShare(groupPlayers)),
     steady: babelFx.idleHintSteady,
     // Mecenas: its letters as the floor starts (counted then, see prepareFloor)
     startHints: babelPatronHints,
     alsoShown: babelShownBefore,
   });
+  // Rooms: the presents are everybody's (modes/babel/gifts): the taps go
+  // with the run. null: alone, or a host with an older app
+  const giftTaps = useBabelStore((st) => (isBabel && players === "multi" ? (st.giftTaps ?? null) : null));
+  const roomGifts = useBabelStore((st) => st.gifts ?? NO_HINTS);
+  const sharedGifts = giftTaps !== null;
+  // Taps given on this screen to each wrapped letter ("word:index"); a new
+  // board, none. (In a room, on top of the run's until the host answers)
+  const [myTaps, setMyTaps] = useState<Record<string, number>>({});
+  const surpriseBoard = possibleWords.join(",");
+  useEffect(() => setMyTaps((prev) => (Object.keys(prev).length ? {} : prev)), [surpriseBoard]);
+  const taps = useMemo(() => {
+    if (!giftTaps) return myTaps;
+    const all = { ...giftTaps };
+    for (const [k, n] of Object.entries(myTaps)) all[k] = Math.max(all[k] ?? 0, n);
+    return all;
+  }, [giftTaps, myTaps]);
+  // Rooms: some of the letters LEXIO and the time give come wrapped too
+  const received = useMemo(() => {
+    const all = [...lexioHints, ...idleHints];
+    return sharedGifts
+      ? splitWrapped(all, (key) => hintLayers(key, groupPlayers), taps)
+      : { open: all, wrapped: [] };
+  }, [lexioHints, idleHints, sharedGifts, groupPlayers, taps]);
   const babelHints = useMemo(
-    () =>
-      cardHints.length || firstLookHints.length || lexioHints.length
-        ? [...cardHints, ...firstLookHints, ...lexioHints, ...idleHints]
-        : idleHints,
-    [cardHints, firstLookHints, lexioHints, idleHints],
+    () => [...cardHints, ...firstLookHints, ...received.open],
+    [cardHints, firstLookHints, received.open],
   );
-  // (Regalo inesperado: each screen its own letters, so everything on view)
+  // (everything on the board, wrapped or not: no other hint lands there)
   const babelShown = useMemo(
-    () => [...babelGift, ...babelHints],
-    [babelGift, babelHints],
+    () => [...babelGift, ...babelHints, ...received.wrapped, ...(sharedGifts ? roomGifts : [])],
+    [babelGift, babelHints, received.wrapped, sharedGifts, roomGifts],
   );
   // Regalo inesperado: every so often a wrapped letter lands on a missing
   // word (not one in the fog); a tap opens it (then it is one more hint).
-  // On this screen only (some come wrapped twice or three times: two or
-  // three taps; on a computer, Space opens the oldest). More often on
-  // bigger boards
+  // Some come wrapped twice or three times: two or three taps; on a
+  // computer, Space opens the oldest. More often on bigger boards. In a
+  // room the host draws them for everyone
   const surpriseHints = useIdleHints({
-    enabled: isBabel && babelFx.surpriseEveryMs > 0,
+    enabled: isBabel && babelFx.surpriseEveryMs > 0 && !(sharedGifts && isPlayer),
     over: doneAt !== null || percentage === 0 || !!babel.ending,
     possibleWords,
     correctWords,
@@ -747,25 +765,43 @@ export default function GameScreen() {
     random: true,
     alsoShown: babelShown,
   });
-  // Taps given to each wrapped letter ("word:index"); a new board, none
-  const [surpriseTaps, setSurpriseTaps] = useState<Record<string, number>>({});
-  const surpriseBoard = possibleWords.join(",");
-  useEffect(() => setSurpriseTaps((prev) => (Object.keys(prev).length ? {} : prev)), [surpriseBoard]);
+  const lastSurprise = surpriseHints[surpriseHints.length - 1];
+  useEffect(() => {
+    if (!sharedGifts || isPlayer || !lastSurprise) return;
+    const st = useBabelStore.getState();
+    st.patch({ gifts: uniqueHints([...(st.gifts ?? []), lastSurprise]) });
+  }, [sharedGifts, isPlayer, lastSurprise]);
   const surprise = useMemo(() => {
-    const wrapped: (Hint & { left: number })[] = [];
-    const opened: Hint[] = [];
-    for (const h of surpriseHints) {
-      const key = `${h.word}:${h.index}`;
-      const taps = surpriseLayers(key) - (surpriseTaps[key] ?? 0);
-      if (taps > 0) wrapped.push({ ...h, left: taps });
-      else opened.push(h);
+    const own = splitWrapped(
+      sharedGifts ? roomGifts : surpriseHints,
+      (key) => giftLayers(key, sharedGifts ? groupPlayers : 1),
+      taps,
+    );
+    return { opened: own.open, wrapped: [...received.wrapped, ...own.wrapped] };
+  }, [sharedGifts, roomGifts, surpriseHints, groupPlayers, taps, received.wrapped]);
+  // The first presents of a room say what they are (device)
+  const anyShared = sharedGifts && surprise.wrapped.length > 0;
+  useEffect(() => {
+    if (!anyShared) return;
+    try {
+      const seen = Number(localStorage.getItem(GIFTS_SEEN_KEY) ?? 0);
+      if (seen >= GIFTS_EXPLAINED) return;
+      localStorage.setItem(GIFTS_SEEN_KEY, String(seen + 1));
+    } catch {
+      /* no storage: explain every time */
     }
-    return { wrapped, opened };
-  }, [surpriseHints, surpriseTaps]);
+    showToast(i18n.t("babel.giftsIntro"), "info", 4000);
+  }, [anyShared, i18n]);
+  const tapsRef = useRef(taps);
+  tapsRef.current = taps;
   const unwrap = useCallback(
-    (word: string, index: number) =>
-      setSurpriseTaps((prev) => ({ ...prev, [`${word}:${index}`]: (prev[`${word}:${index}`] ?? 0) + 1 })),
-    [],
+    (word: string, index: number) => {
+      const key = giftKey({ word, index });
+      const n = (tapsRef.current[key] ?? 0) + 1;
+      setMyTaps((prev) => ({ ...prev, [key]: Math.max(n, (prev[key] ?? 0) + 1) }));
+      if (sharedGifts) sendBabelAction({ type: "unwrap", word, index });
+    },
+    [sharedGifts],
   );
   // (a computer: Space, never part of a word, opens the oldest one a
   // layer; the hand stays on the keyboard)
@@ -794,7 +830,7 @@ export default function GameScreen() {
   );
   const arcadeRound = useArcadeRound({
     enabled: isArcade && !isPlayer,
-    players: playingCount,
+    players: groupPlayers,
     correctWords,
     possibleWords,
     xLetter,
@@ -922,12 +958,12 @@ export default function GameScreen() {
     // (the daily's gift letters come with its board, like its other hints)
     isDaily ? daily.hints : (viewArcadeRound?.hints ?? (isBabel ? babelHints : undefined)),
     gameMechanics.hidden,
-    isDaily ? 0 : isBabel ? babel.giftFactor : 1,
+    isDaily ? 0 : giftShare,
   );
   hintedWordsRef.current = isBabel ? hostHints.map((h) => h.word) : [];
   hintViewRef.current = isBabel
     ? {
-        shown: hostHints,
+        shown: surprise.wrapped.length ? [...hostHints, ...surprise.wrapped] : hostHints,
         secretLetters: arcadeSecretLetters,
         blockedWords: babelFoggedWords,
         listHidden: !!babel.hideWordLengths,
@@ -1047,13 +1083,6 @@ export default function GameScreen() {
   useEffect(() => {
     if (mode === "game") noteRoundPoints(shownPoints);
   }, [mode, shownPoints]);
-
-  const {
-    status: connectionStatus,
-    syncNow,
-    isSyncing,
-  } = useRealtimeConnection();
-  const showReconnectButton = isPlayer;
 
   // Resetear la bandera al entrar en modo game (nueva ronda)
   useEffect(() => {
@@ -1287,6 +1316,7 @@ export default function GameScreen() {
       goalPoints: levelStats.goalPoints,
       wordsFound: correctWords.length,
       effects: arcadeFx,
+      roundTime: baseDuration,
       longestFound: arcadeLongestFound,
     });
     const { run } = useArcadeStore.getState();
@@ -1335,6 +1365,7 @@ export default function GameScreen() {
     levelStats.goalPoints,
     correctWords.length,
     arcadeFx,
+    baseDuration,
     goldenExtra,
     arcadeLongestFound,
     endGameAndSaveScore,
@@ -1789,10 +1820,6 @@ export default function GameScreen() {
           clockStopped={doneAt !== null}
           localBoard={hostPlays ? board : undefined}
           hints={hostPlays ? hostHints : undefined}
-          showReconnectButton={showReconnectButton}
-          connectionStatus={connectionStatus}
-          syncNow={syncNow}
-          isSyncing={isSyncing}
           inputWord={inputWord}
           handleChange={handleChange}
           clearInput={clearInput}

@@ -18,7 +18,7 @@ import { startTrack } from "./record";
 import type { GameContext, PlayState } from "./games";
 import { GAMES } from "./registry";
 import { boardFound, startHints, stepHints } from "./hints";
-import { enoughFor } from "./catalog";
+import { canPlay } from "./catalog";
 import { buildPlan, gamesFor, speedAt, startsFaster, teamFor, type PlayedCounts } from "./plan";
 import { isComeback, modRules, roundMultiplier, scoreParts, teamBonus, teamLevel } from "./scoring";
 import {
@@ -117,12 +117,14 @@ export function startParty(
     picked?: FiestaGameId[];
     /** A trial party (TRIAL_PLAN, no twists) */
     trial?: boolean;
+    /** Without a main screen: only the games that are whole on a phone */
+    phones?: boolean;
   },
   ctx: EngineCtx,
 ): S {
   const trial = !!opts.trial;
   const picked = trial ? [] : (opts.picked ?? []);
-  const plan = trial ? [...TRIAL_PLAN] : buildPlan(opts.count, opts.list, ctx.rng, opts.played, picked, opts.players.length);
+  const plan = trial ? [...TRIAL_PLAN] : buildPlan(opts.count, opts.list, ctx.rng, opts.played, picked, opts.players.length, opts.phones);
   const scores: Record<number, number> = {};
   const stats: Record<number, FiestaStats> = {};
   const streaks: Record<number, number> = {};
@@ -137,6 +139,7 @@ export function startParty(
     count: opts.count,
     picked,
     trial,
+    phones: !!opts.phones,
     plan,
     players: opts.players,
     // The one picked in the room, if they play; otherwise the first one in
@@ -171,7 +174,7 @@ const beforeGame = (s: S, index: number): Partial<S> => ({
 /** By hand: the grid. With every game once, only the ones not played yet
  *  (a single one left is marked already) */
 function goToGrid(s: S, index: number, ctx: EngineCtx): S {
-  const options = gamesFor(s.list, undefined, s.picked, s.players.length);
+  const options = gamesFor(s.list, undefined, s.picked, s.players.length, s.phones);
   const left = s.count === ALL_GAMES ? options.filter((g) => s.plan.indexOf(g) >= index) : options;
   const choices = left.length ? left : options;
   return held(s, "roulette", ctx.now, {
@@ -206,8 +209,8 @@ export function chooseGame(s: S, game: FiestaGameId): S | null {
  *  there is any */
 function withEnough(s: S, index: number, rng: Rng): S {
   const planned = s.plan[index];
-  if (enoughFor(planned, s.players.length)) return s;
-  const all = gamesFor(s.list, undefined, s.picked, s.players.length);
+  if (canPlay(planned, s.players.length, s.phones)) return s;
+  const all = gamesFor(s.list, undefined, s.picked, s.players.length, s.phones);
   const kind = all.filter((g) => GAMES[g].kind === GAMES[planned].kind);
   const pool = kind.length ? kind : all;
   const outside = pool.filter((g) => !s.plan.includes(g));
@@ -235,7 +238,7 @@ function spin(s: S, index: number, ctx: EngineCtx, comeback = false): S {
   const choices = comeback ? choicesFor(s, index, picker, ctx.rng) : undefined;
   return timed(s, "roulette", choices ? CHOOSE_MS : ROULETTE_MS, ctx.now, {
     ...beforeGame(s, index),
-    roulette: { options: gamesFor(s.list, undefined, s.picked, s.players.length), pick: s.plan[index], picker, stopped: false, ...(choices ? { choices } : {}) },
+    roulette: { options: gamesFor(s.list, undefined, s.picked, s.players.length, s.phones), pick: s.plan[index], picker, stopped: false, ...(choices ? { choices } : {}) },
   });
 }
 
@@ -251,7 +254,7 @@ function choicesFor(s: S, index: number, picker: number | null, rng: Rng): Fiest
   // Nobody ahead of them: nothing to make up
   if (top <= 0 || (s.scores[picker] ?? 0) >= top) return undefined;
   const planned = s.plan[index];
-  const others = gamesFor(s.list, GAMES[planned].kind, s.picked, s.players.length).filter(
+  const others = gamesFor(s.list, GAMES[planned].kind, s.picked, s.players.length, s.phones).filter(
     (g) => g !== planned && g !== s.plan[index - 1] && !s.skipped?.includes(g),
   );
   if (!others.length) return undefined;
@@ -330,7 +333,7 @@ export function practice(s: S, ctx: EngineCtx): S | null {
  */
 function replacements(s: S): FiestaGameId[] {
   const no = new Set<FiestaGameId>([...(s.skipped ?? []), ...(s.game ? [s.game] : [])]);
-  const all = gamesFor(s.list, undefined, s.picked, s.players.length).filter((g) => g !== s.game);
+  const all = gamesFor(s.list, undefined, s.picked, s.players.length, s.phones).filter((g) => g !== s.game);
   const outside = all.filter((g) => !s.plan.includes(g) && !no.has(g));
   const sameKind = outside.filter((g) => GAMES[g].kind === GAMES[s.game!].kind);
   if (sameKind.length) return sameKind;

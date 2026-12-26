@@ -281,6 +281,8 @@ export default function FiestaPodium({ tv = false }: { tv?: boolean }) {
   const history = useFiestaStore((s) => s.history);
   const ranking = useRanking();
   const me = useMe();
+  const phones = useFiestaStore((s) => s.phones);
+  const isHost = useGameStore((s) => s.role === "host");
   const team = list === "juntos";
   const allAwards = useAwards();
   const again = useAnotherParty();
@@ -299,6 +301,8 @@ export default function FiestaPodium({ tv = false }: { tv?: boolean }) {
         <main className="fiesta-phone__body">
           {team && <h2 className="screen-ribbon screen-ribbon--green fiesta-phone__won">{t("fiesta.podium.youWon")}</h2>}
           {team ? <p className="fiesta-phone__word">{teamLine}</p> : null}
+          {/* (no main screen: everyone's podium, here) */}
+          {phones && !team && <PodiumBlocks ranking={ranking} scores={scores} className="fiesta-phone__podium" />}
           {!team && (
             <section className="babel-panel babel-panel--pink fiesta-phone__card">
               <h2 className="babel-panel__label">{t("fiesta.podium.youPlaced")}</h2>
@@ -336,12 +340,19 @@ export default function FiestaPodium({ tv = false }: { tv?: boolean }) {
             </section>
           )}
           <Summary compact />
-          <p className="fiesta-phone__hint">{t("fiesta.podium.waitHost")}</p>
+          {!isHost && <p className="fiesta-phone__hint">{t("fiesta.podium.waitHost")}</p>}
         </main>
         {/* Still in the room: cheer the podium on the TV */}
         <ReactBar />
-        {/* The party is over: out of the room (no need to ask) */}
+        {phones && <ReactionsLayer />}
+        {/* The party is over: out of the room (no need to ask), or another
+            one (whoever created it, without a main screen) */}
         <div className="fiesta-phone__bottom fiesta-phone__exit">
+          {isHost && (
+            <button type="button" className="btn btn--lose" disabled={again.creating} onClick={() => void again.start()}>
+              {t("fiesta.podium.again")}
+            </button>
+          )}
           <button type="button" className="btn btn--ghost" onClick={() => leaveToHome(navigate)}>
             {t("fiesta.podium.leave")}
           </button>

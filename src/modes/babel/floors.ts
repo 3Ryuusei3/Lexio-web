@@ -9,6 +9,7 @@ import type { BoardSpec, MechanicKey } from "../types";
 import type { BabelEffects } from "./cards";
 import { BOSS_LIFE_SHARE } from "./bosses";
 import { BOARD_WORDS } from "../infinite";
+import { GROUP_GOAL_MAX, groupTimeFactor } from "../groupGoal";
 import { SHOW_LETTERS_RANGE } from "../../constant";
 
 export const FLOORS = 10;
@@ -92,7 +93,9 @@ export const revealPct = (floor: number, difficulty: Difficulty, e: BabelEffects
   Math.max(5, Math.min(SHOW_LETTERS_RANGE.START.PERCENTAGE + 30, floorSpec(floor, difficulty).showLettersPct + e.revealBonusPct));
 
 /** Goal % with the cards and how many play (../groupGoal: alone 5 lower,
- *  three or more higher); never below 25 % nor above 85 % */
+ *  three or more higher); never below 25 % nor above 85 % (a group, 90 %).
+ *  The boss's life only grows with a group, half of it: its rules already
+ *  hit everyone at once */
 export const floorObjective = (
   floor: number,
   difficulty: Difficulty,
@@ -101,8 +104,9 @@ export const floorObjective = (
 ): number => {
   const spec = floorSpec(floor, difficulty);
   // The boss's life isn't moved by the goal cards
-  if (floor >= BOSS_FLOOR) return spec.objective;
-  return Math.min(85, Math.max(25, spec.objective + e.objectiveDelta + groupDelta));
+  if (floor >= BOSS_FLOOR) return spec.objective + Math.round(Math.max(0, groupDelta) / 2);
+  const max = groupDelta > 0 ? GROUP_GOAL_MAX : 85;
+  return Math.min(max, Math.max(25, spec.objective + e.objectiveDelta + groupDelta));
 };
 
 /** Most points a floor's goal asks for (before the cards' boost): the goal
@@ -111,24 +115,28 @@ export const floorObjective = (
  *  more on harder difficulties */
 // (raised with the goals when MODO LEXIO came: the same share of them)
 const GOAL_CAP = [45, 55, 62, 73, 92, 109, 121, 139, 157];
-export const floorGoalCap = (floor: number, difficulty: Difficulty): number => {
+// (a group's: as much higher as its goal, or a rich board would undo it)
+export const floorGoalCap = (floor: number, difficulty: Difficulty, groupDelta = 0): number => {
   if (floor >= BOSS_FLOOR) return Infinity;
   const base = GOAL_CAP[Math.min(Math.max(floor, 1), GOAL_CAP.length) - 1];
   const d = difficulty === "hard" ? 1.1 : difficulty === "easy" || difficulty === "kids" ? 1 : 1.05;
-  return Math.round(base * d);
+  const group = 1 + Math.max(0, groupDelta) / floorSpec(floor, difficulty).objective;
+  return Math.round(base * d * group);
 };
 
-/** Floor time with the cards and what was carried over (min 20 s) */
+/** Floor time with the cards and what was carried over (min 20 s); a group
+ *  has a little less (../groupGoal), what the cards add stays whole */
 export const floorTime = (
   floor: number,
   difficulty: Difficulty,
   e: BabelEffects,
   carriedSeconds = 0,
+  players = 1,
 ): number => {
   const spec = floorSpec(floor, difficulty);
   // Cansancio: a few seconds less on every floor after it was picked
   const fatigue = e.fatigueSeconds * Math.max(0, floor - e.fatigueSince);
-  const time = (spec.time + e.timeBonus - fatigue) * e.timeFactor + carriedSeconds;
+  const time = (spec.time * groupTimeFactor(players) + e.timeBonus - fatigue) * e.timeFactor + carriedSeconds;
   return Math.max(20, Math.round(time));
 };
 
@@ -243,6 +251,11 @@ export const ELITE_FLOORS = [4, 8];
 /** Elite floor: goal × this, time × this, and its boss's power (see
  *  bosses.ELITE_RULES) */
 export const ELITE_GOAL = 1.2;
+/** …but a group's (three or more), whose goal is higher already, stops at
+ *  this % of the board */
+export const ELITE_GROUP_MAX = 88;
+export const eliteGoalFactor = (objective: number, players = 1) =>
+  players <= 2 ? ELITE_GOAL : Math.min(ELITE_GOAL, Math.max(1, ELITE_GROUP_MAX / Math.max(1, objective)));
 export const ELITE_TIME = 0.85;
 /** Which elite a floor is: 0 the first, 1 the second (−1: none) */
 export const eliteTier = (floor: number) => ELITE_FLOORS.indexOf(floor);

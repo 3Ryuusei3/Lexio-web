@@ -13,19 +13,23 @@ import { MIN_CUSTOM_GAMES, type FiestaGameId } from "../../modes/fiesta/types";
 
 export default function FiestaGamePicker({
   initial,
+  phones = false,
   onDone,
   onCancel,
 }: {
   initial: FiestaGameId[];
+  /** A party without a main screen: the games that need one can't be picked */
+  phones?: boolean;
   onDone: (picked: FiestaGameId[]) => void;
   onCancel: () => void;
 }) {
   const { t } = useTranslation();
-  const [picked, setPicked] = useState<FiestaGameId[]>(initial);
+  const can = (id: FiestaGameId) => !(phones && GAME_INFO[id].tv);
+  const [picked, setPicked] = useState<FiestaGameId[]>(() => initial.filter((id) => can(id)));
   const enough = picked.length >= MIN_CUSTOM_GAMES;
   const toggle = (id: FiestaGameId) =>
     setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
-  const all = [...SHORT_GAMES, ...LONG_GAMES];
+  const all = [...SHORT_GAMES, ...LONG_GAMES].filter(can);
 
   const group = (label: string, ids: FiestaGameId[]) => (
     <section className="fiesta-picker__group">
@@ -41,6 +45,7 @@ export default function FiestaGamePicker({
               type="button"
               className={`fiesta-picker__game ${on ? "is-on" : ""}`}
               aria-pressed={on}
+              disabled={!can(id)}
               onClick={() => toggle(id)}
             >
               <span className="fiesta-picker__check" aria-hidden="true">
@@ -50,7 +55,7 @@ export default function FiestaGamePicker({
                 <b>{t(`fiesta.games.${id}.name`)}</b>
                 <small>{t(`fiesta.games.${id}.hint`)}</small>
                 <i>
-                  {t(`fiesta.room.picker.team.${team}`)}
+                  {t(can(id) ? `fiesta.room.picker.team.${team}` : "fiesta.room.picker.needsTv")}
                   {min && ` · ${t("fiesta.room.picker.fromPlayers", { n: min })}`}
                 </i>
               </span>
@@ -85,7 +90,7 @@ export default function FiestaGamePicker({
         </div>
         <div className="fiesta-picker__scroll">
           {group(t("fiesta.room.picker.shorts"), SHORT_GAMES)}
-          {group(t("fiesta.room.picker.longs"), LONG_GAMES)}
+          {group(t("fiesta.room.picker.longs", phones ? { context: "phones" } : {}), LONG_GAMES)}
         </div>
         <div className="fiesta-picker__foot">
           <span className={`fiesta-picker__count ${enough ? "" : "is-short"}`}>

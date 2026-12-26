@@ -14,14 +14,12 @@ import ModeHowtoButton from "../atoms/ModeHowtoButton";
 import LevelJump from "../atoms/LevelJump";
 import LobbyStatsContainer from "../atoms/LobbyStatsContainer";
 import NextChallengesSection from "../atoms/NextChallengesSection";
-import ReconnectButton from "../atoms/ReconnectButton";
 import ArcadeBetween from "./arcade/ArcadeBetween";
 import useArcadeStore from "../store/useArcadeStore";
 
 import useRemoveSeconds from "../hooks/useRemoveSeconds";
 import useRandomWords from "../hooks/useRandomWords";
 import useSetMechanics from "../hooks/useSetMechanics";
-import useRealtimeConnection from "../hooks/useRealtimeConnection";
 
 import useGameStore from "../store/useGameStore";
 
@@ -187,14 +185,6 @@ export default function GameLobby() {
   // INFINITO: a new round settled, its screens from the start
   const arcadeLastId = useArcadeStore((s) => s.lastId);
 
-  const {
-    status: connectionStatus,
-    syncNow,
-    isSyncing,
-  } = useRealtimeConnection();
-
-  const showReconnectButton = isPlayer;
-
   const handleAdvance = useCallback(async () => {
     // Players wait for the host (Enter on the panel must not advance them)
     if (isPlayer || !canAdvance || isAdvancing) return;
@@ -259,13 +249,6 @@ export default function GameLobby() {
         >
           {t("lobby.playLevel", { level })}
         </button>
-      )}
-      {showReconnectButton && (
-        <ReconnectButton
-          onClick={syncNow}
-          disabled={isSyncing}
-          connectionStatus={connectionStatus}
-        />
       )}
     </div>
   );

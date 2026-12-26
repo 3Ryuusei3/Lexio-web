@@ -163,13 +163,12 @@ const GamePage = () => {
   // (each mode its tune, fuller the higher the level)
   const partyOver = useFiestaStore((s) => s.phase === "podium");
   useGameMusic(mode !== "start" && mode !== "lost" && mode !== "room" && !(isFiestaRoom && partyOver));
-  // A room's main screen (FIESTA's host always; INFINITO's and BABEL's when
-  // the host doesn't play) from the moment it's created, the waiting room
+  // A room's main screen (when the host doesn't play) from the moment it's created, the waiting room
   // too: one stage, the same layout as on a TV, and on phones on its side
   const roomCodeNow = useGameStore((s) => s.roomCode);
   const hostPlaysChoice = useGameStore((s) => s.hostPlays);
   const isMainScreen =
-    fiestaHost && players === "multi" && !!roomCodeNow && (isFiestaRoom || !hostPlaysChoice);
+    fiestaHost && players === "multi" && !!roomCodeNow && !hostPlaysChoice;
   useLayoutEffect(() => {
     if (!isMainScreen) return;
     enterStage();

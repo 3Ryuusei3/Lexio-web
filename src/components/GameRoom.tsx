@@ -21,7 +21,8 @@ import RoomInvitePanel from "../atoms/RoomInvitePanel";
 import useGroupName from "../hooks/useGroupName";
 import useBabelStore from "../store/useBabelStore";
 import { prepareBabelRoomRun, resetBabelRun } from "../modes/babel/controller";
-import useFiestaStore from "../store/useFiestaStore";
+import useRoomCaptain from "../hooks/useRoomCaptain";
+import RoomPlayersList, { useListedPlayers } from "../atoms/RoomPlayersList";
 import useSprintStore from "../store/useSprintStore";
 import SprintKindPicker from "../atoms/SprintKindPicker";
 import { prepareSprint } from "../modes/sprint/controller";
@@ -31,7 +32,6 @@ import useArcadeStore, { resetArcadeRun } from "../store/useArcadeStore";
 import { ArcadeIntro } from "./arcade/ArcadeBetween";
 import BabelWelcome from "./babel/BabelWelcome";
 import { FiestaRoomSettings } from "./fiesta/FiestaRoomOptions";
-import KickButton from "../atoms/KickButton";
 import { ModeOnboarding } from "../lazyScreens";
 import { highlightHowto, isHowtoMode, type HowtoMode } from "../utils/howtoSeen";
 import HowtoPicker from "../atoms/HowtoPicker";
@@ -44,7 +44,6 @@ export default function GameRoom() {
     setPlayerName,
     role,
     roomId,
-    playerId,
     setMode,
     randomWord,
     gameDifficulty,
@@ -59,15 +58,12 @@ export default function GameRoom() {
   // (phones: how the host has set it)
   const sprintKind = useSprintStore((s) => s.kind);
   const sprintPlayers = useSprintPlayers();
-  const captainId = useBabelStore((s) => s.captainId);
 
   // Genera la palabra de la primera ronda (solo host; respeta la dificultad)
   useRandomWords(gameDifficulty);
 
   // Jugadores y presencia vienen de la capa de tiempo real (useRoomSync)
   const roomPlayers = useRoomRealtimeStore((s) => s.players);
-  const online = useRoomRealtimeStore((s) => s.online);
-  const presenceReady = useRoomRealtimeStore((s) => s.presenceReady);
   const [nameError, setNameError] = useState(false);
   const { join, joinError, setJoinError } = useJoinRoom();
   const [isStarting, setIsStarting] = useState(false);
@@ -82,9 +78,9 @@ export default function GameRoom() {
   const rtRoomState = useRoomRealtimeStore((s) => s.room?.state);
   useEffect(() => {
     if (!isHost || !isBabel || rtRoomState !== "room") return;
-    const keep = useBabelStore.getState().captainId;
+    const { captainId, captainAway } = useBabelStore.getState();
     resetBabelRun();
-    useBabelStore.getState().patch({ multi: true, captainId: keep });
+    useBabelStore.getState().patch({ multi: true, captainId, captainAway });
   }, [isHost, isBabel, rtRoomState]);
 
   const nonHostPlayers = useMemo(
@@ -94,10 +90,7 @@ export default function GameRoom() {
   // Without a main screen the host is one more player in the list
   const hostPlays = useHostPlays();
   const groupName = useGroupName();
-  const listedPlayers = useMemo(
-    () => (hostPlays ? roomPlayers : nonHostPlayers),
-    [hostPlays, roomPlayers, nonHostPlayers],
-  );
+  const listedPlayers = useListedPlayers();
 
   const canStart = nonHostPlayers.length >= 1;
 
@@ -202,88 +195,31 @@ export default function GameRoom() {
     </button>
   );
   // Players in the room (host and players see the same list)
-  // FIESTA: the player who will have the remote
-  const fiestaPick = useFiestaStore((s) => s.captainPick);
-  const fiestaPlayers = listedPlayers.filter((p) => p.role === "player");
-  const fiestaCaptain = fiestaPlayers.some((p) => p.id === fiestaPick) ? fiestaPick : fiestaPlayers[0]?.id;
-
+  const { canChange } = useRoomCaptain();
   const playersPanel = (
     <div className="v-section score__container--box dark player-list room-players">
       {!useTabs && <h2 className="highlight">{t("room.playersList")}</h2>}
-      <div className="v-section gap-xs">
-        {listedPlayers.length > 0 ? (
-          listedPlayers.map((player, index) => (
-            <div
-              className={`h-section gap-sm f-ai-c player-row ${player.id === playerId ? "player-row--me" : ""}`}
-              key={player.id}
-            >
-              <h3 className="won">{String(index + 1).padStart(2, "0")}</h3>
-              <h3 className={player.id === playerId ? "won" : "highlight"}>
-                {player.name}
-                {player.verified && <UserMark userId={player.user_id} name={player.name} />}
-              </h3>
-              {presenceReady && (
-                <span
-                  className={`presence-dot ${online[`${player.role}:${player.id}`] ? "presence-dot--online" : ""}`}
-                  title={
-                    online[`${player.role}:${player.id}`] ? "Conectado" : "Desconectado"
-                  }
-                />
-              )}
-              {isBabel && player.id === captainId ? (
-                <span className="captain-badge ml-auto">★ {t("babel.room.captain")}</span>
-              ) : isBabel &&
-                isHost &&
-                (player.role === "player" || player.id === playerId) ? (
-                <button
-                  type="button"
-                  className="btn btn--xs btn--ghost ml-auto captain-make"
-                  onClick={() =>
-                    useBabelStore.getState().patch({ captainId: player.id })
-                  }
-                >
-                  {t("babel.room.makeCaptain")}
-                </button>
-              ) : isFiesta && player.role === "player" && player.id === fiestaCaptain ? (
-                // FIESTA: who gets the remote (the first one in, unless the
-                // main screen picks someone else)
-                <span className="captain-badge ml-auto">★ {t("fiesta.room.host")}</span>
-              ) : isFiesta && isHost && player.role === "player" ? (
-                <button
-                  type="button"
-                  className="btn btn--xs btn--ghost ml-auto captain-make"
-                  onClick={() => useFiestaStore.getState().patch({ captainPick: player.id })}
-                >
-                  {t("fiesta.room.makeHost")}
-                </button>
-              ) : (
-                <h3 className="unguessed ml-auto">{player.score}</h3>
-              )}
-              {isHost && player.role === "player" && (
-                <KickButton playerId={player.id} name={player.name} />
-              )}
-            </div>
-          ))
-        ) : (
-          <h3 className="lost txt-center">{t("room.noPlayers")}</h3>
-        )}
-      </div>
+      <RoomPlayersList kick />
       {/* Why it can't start yet, where the players will show up */}
       {isHost && !canStart && <p className="room-players__need">{t("room.needPlayer")}</p>}
-      {isFiesta && fiestaPlayers.length > 0 && <p className="captain-note">★ {t(isHost ? "fiesta.room.hostNote" : "fiesta.room.hostNotePhone")}</p>}
+      {isFiesta && listedPlayers.length > 0 && (
+        <p className="captain-note">★ {t(mainScreen ? "fiesta.room.hostNote" : canChange ? "fiesta.room.changeNote" : "fiesta.room.hostNotePhone")}</p>
+      )}
       {isBabel && (
         <p className="captain-note">
           ★{" "}
           {hostPlays
             ? t("babel.room.captainNoteShared")
-            : t("babel.room.captainNote")}
+            : t(isHost ? "babel.room.captainNote" : "babel.room.changeNote")}
         </p>
       )}
     </div>
   );
 
   // Everyone on their device: the group's name, so all know their game
-  const groupHeading = groupName && (
+  // (FIESTA's is optional: with none, the room has the host's name)
+  const unnamed = isFiesta && groupName === roomPlayers.find((p) => p.role === "host")?.name;
+  const groupHeading = groupName && !unnamed && (
     <h2 className="txt-center">
       <span className="unguessed">{t("room.group")} </span>
       <span className="won">{groupName}</span>
@@ -329,13 +265,13 @@ export default function GameRoom() {
   );
 
   const joinAction = (
-    <div className="screen-actions">
+    <div className={isMobile ? "screen-actions" : "room-lobby__action"}>
       <button
-        className="btn btn--sm mx-auto"
+        className="btn btn--start"
         onClick={handleJoin}
         disabled={!isValidPlayerName(playerName)}
       >
-        {t("game.joinRoom")}
+        {t("room.joinIn")}
       </button>
     </div>
   );
@@ -360,7 +296,7 @@ export default function GameRoom() {
           className={`screen-ribbon room-mode-ribbon room-mode--${gameMode}`}
         >
           {showJoinForm && !isHost
-            ? t("room.roomTitle", { code: roomCode })
+            ? t("room.joinTitle")
             : t("room.modeTitle", { mode: t(`modes.${gameMode}`, { defaultValue: gameMode.toUpperCase() }) })}
         </h1>
         {isHost ? (
@@ -378,21 +314,21 @@ export default function GameRoom() {
             {!isMobile && startBlock}
           </div>
         ) : showJoinForm ? (
-          <div className="game__room">
-            <div className="v-section gap-md f-jc-c">
-              <h4 className="highlight">
-                INTRODUCE TU NOMBRE
-                <br />
-                PARA UNIRTE A LA SALA
-              </h4>
-              <div className="v-section gap-md">
-                {isAccount ? (
-                  // Account: joins with its own name (change it in the profile)
-                  <p className="room-join__name">
-                    {playerName}
-                    <UserMark userId={myUserId} name={playerName} />
-                  </p>
-                ) : (
+          <div className="game__room room-join">
+            <div className="room-join__part">
+              <small className="room-join__label">{t("room.joinCode")}</small>
+              <p className="room-join__code">{roomCode}</p>
+            </div>
+            <div className="room-join__part room-join__who">
+              <small className="room-join__label">{t(isAccount ? "room.joinAs" : "room.joinName")}</small>
+              {isAccount ? (
+                // Account: joins with its own name (change it in the profile)
+                <p className="room-join__name">
+                  <UserMark userId={myUserId} name={playerName} />
+                  {playerName}
+                </p>
+              ) : (
+                <>
                   <input
                     className="mx-auto"
                     type="text"
@@ -405,8 +341,6 @@ export default function GameRoom() {
                       setPlayerName(sanitizePlayerName(e.target.value));
                     }}
                   />
-                )}
-                {!isAccount && (
                   <button
                     type="button"
                     className="access-modal__link mx-auto"
@@ -414,16 +348,11 @@ export default function GameRoom() {
                   >
                     {t("auth.haveAccount")}
                   </button>
-                )}
-                <small className={`txt-center ${nameError ? "" : "op-0"}`}>
-                  {t("gameStart.nameError")}
-                </small>
-                <small
-                  className={`txt-center lost ${joinError ? "" : "op-0"}`}
-                >
-                  {joinError || ""}
-                </small>
-              </div>
+                </>
+              )}
+              {(nameError || joinError) && (
+                <small className="txt-center lost">{nameError ? t("gameStart.nameError") : joinError}</small>
+              )}
             </div>
           </div>
         ) : (

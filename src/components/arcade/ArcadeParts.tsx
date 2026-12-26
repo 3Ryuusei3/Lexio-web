@@ -27,9 +27,9 @@ import {
   levelInEra,
   newMechanicAt,
 } from "../../modes/arcade/eras";
-import { LAST_FIXED_ERA, NO_GAIN_FROM, type EraRuleId, type EraRuleKind } from "../../modes/arcade/eraRules";
+import { LAST_FIXED_ERA, NO_GAIN_FROM, ruleParams, type EraRuleId, type EraRuleKind } from "../../modes/arcade/eraRules";
 import EraRuleChips from "../../atoms/EraRuleChips";
-import { activeMechanics, arcadeObjectivePct } from "../../modes/arcade";
+import { activeMechanics, arcadeObjectivePct, arcadeRoundTime } from "../../modes/arcade";
 import { groupGoalDelta, useGroupSize } from "../../modes/groupGoal";
 import type { MechanicKey } from "../../modes/types";
 
@@ -194,7 +194,7 @@ export function ArcadeNextPanel() {
   const letters = wordLength ? wordLength + (mechanics.fake ? 1 : 0) : null;
   const groupSize = useGroupSize();
   const goal = arcadeObjectivePct(level, effects, groupGoalDelta(groupSize));
-  const time = gameTime + effects.extraSeconds;
+  const time = arcadeRoundTime(level, gameTime, effects, groupSize);
   const cells = [
     { key: "letters", label: label("letters"), value: letters ?? "…" },
     { key: "goal", label: label("goal"), value: `${goal} %` },
@@ -311,6 +311,7 @@ export function RetoRow({ id, isNew = false }: { id: MechanicKey; isNew?: boolea
  *  it); its name and what it does */
 export function EraRuleRow({ id, kind, isNew = false }: { id: EraRuleId; kind: EraRuleKind; isNew?: boolean }) {
   const { t } = useTranslation();
+  const groupSize = useGroupSize();
   const [open, setOpen] = useState(false);
   // (a rule with a longer explanation, e.g. FICHA DE ORO: a tap opens it)
   const explained = !!RULE_EXAMPLES[id];
@@ -324,7 +325,7 @@ export function EraRuleRow({ id, kind, isNew = false }: { id: EraRuleId; kind: E
           {t(`arcade.rules.${id}.name`)}
           {isNew && <span className="babel-card__badge">{t("arcade.new")}</span>}
         </strong>
-        <small>{t(`arcade.rules.${id}.desc`)}</small>
+        <small>{t(`arcade.rules.${id}.desc`, ruleParams(groupSize))}</small>
       </span>
     </>
   );

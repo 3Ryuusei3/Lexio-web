@@ -547,7 +547,9 @@ export const Confetti = memo(ConfettiView);
 /** Numbers some rules quote from this round (PATATA's goal) */
 export function useExplainParams(): Record<string, unknown> {
   const goal = useFiestaStore((s) => (s.round as { goal?: number } | null)?.goal);
-  return { goal: goal ?? "" };
+  // (no main screen: the texts that name it have their own, `…_phones`)
+  const phones = useFiestaStore((s) => s.phones);
+  return { goal: goal ?? "", ...(phones ? { context: "phones" } : {}) };
 }
 
 /** A rule's step number: a cream tile, big enough to read */
@@ -688,8 +690,9 @@ export function ReactionsLayer() {
 /** A phone: emojis for the TV (between games) */
 export function ReactBar() {
   const { t } = useTranslation();
+  const phones = useFiestaStore((s) => s.phones);
   return (
-    <div className="fiesta-react" role="group" aria-label={t("fiesta.phone.react")}>
+    <div className="fiesta-react" role="group" aria-label={t("fiesta.phone.react", phones ? { context: "phones" } : {})}>
       {REACTIONS.map((emoji, i) => (
         <button key={i} type="button" className="fiesta-react__btn" onClick={() => sendFiestaAction({ type: "react", emoji: i })}>
           {emoji}

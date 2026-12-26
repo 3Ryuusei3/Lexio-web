@@ -16,6 +16,7 @@ import { gameColor } from "./parts";
 export default function FiestaGrid({ onPick, sound = false }: { onPick: (game: FiestaGameId) => void; sound?: boolean }) {
   const { t } = useTranslation();
   const roulette = useFiestaStore((s) => s.roulette);
+  const phones = useFiestaStore((s) => s.phones);
   const history = useFiestaStore((s) => s.history);
   // The phone marks it at once, before the main screen answers
   const [tapped, setTapped] = useState<FiestaGameId | null>(null);
@@ -34,7 +35,7 @@ export default function FiestaGrid({ onPick, sound = false }: { onPick: (game: F
     if (!ids.length) return null;
     return (
       <section className={`fiesta-grid__group fiesta-grid__group--${kind}`}>
-        <h3 className="fiesta-grid__kind">{t(`fiesta.room.picker.${kind}s`)}</h3>
+        <h3 className="fiesta-grid__kind">{t(`fiesta.room.picker.${kind}s`, phones ? { context: "phones" } : {})}</h3>
         <div className="fiesta-grid__games">
           {ids.map((id) => {
             const times = history.filter((h) => h.game === id).length;

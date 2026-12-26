@@ -95,6 +95,9 @@ export interface ArcadeRun {
 }
 
 export interface RoundResultInput {
+  /** Seconds the round had (a group's clock is shorter; missing: the
+   *  game's time and the era's) */
+  roundTime?: number;
   level: number;
   letterPoints: number;
   lexioExtra: number;
@@ -211,7 +214,7 @@ export function settleRound(
   const threshold = isThreshold(r.level);
   const fx = r.effects ?? NO_ERA_EFFECTS;
   // The round's clock (RELOJ GENEROSO's seconds too)
-  const roundClock = r.gameTime + fx.extraSeconds;
+  const roundClock = r.roundTime ?? r.gameTime + fx.extraSeconds;
   // RED: the era's first failed level again, before spending a life
   const netSaves = !r.passed && fx.safetyNet && !run.era.netUsed;
   const failedWithLife = !r.passed && !netSaves && run.lives > 0;

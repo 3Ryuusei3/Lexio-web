@@ -6,6 +6,9 @@ import { RoomInvitePanel } from "../lazyScreens";
 import { useRoomRealtimeStore } from "../realtime/roomRealtime";
 import { isOpenRoomState } from "../services/multiplayer";
 import useGameStore from "../store/useGameStore";
+import RoomPlayersList, { useListedPlayers } from "./RoomPlayersList";
+import SegmentedTabs from "./SegmentedTabs";
+import useRoomCaptain from "../hooks/useRoomCaptain";
 import closeIcon from "../assets/close.svg";
 
 /** The room can still be joined, and this device is in it */
@@ -16,8 +19,9 @@ export function useRoomJoinable(): boolean {
 }
 
 /**
- * Once a room's game is on: its QR and code in a window, for whoever comes
- * late or has to come back in. An icon in the header of the screens between
+ * Once a room's game is on: its window, with the QR and code (for whoever
+ * comes late or has to come back in) and its players: who is connected and,
+ * in BABEL and FIESTA, who leads and giving it to someone else. An icon in the header of the screens between
  * levels, never during one, and never left of "¿falta algo?"; `label`: a
  * whole button (a phone's menu in FIESTA).
  */
@@ -26,6 +30,9 @@ export default function RoomCodeButton({ label = false }: { label?: boolean }) {
   const [open, setOpen] = useState(false);
   const code = useGameStore((s) => s.roomCode);
   const joinable = useRoomJoinable();
+  const [tab, setTab] = useState<"invite" | "players">("invite");
+  const count = useListedPlayers().length;
+  const { mode, canChange } = useRoomCaptain();
   if (!joinable) return null;
   const text = t("room.showCode");
   return (
@@ -68,10 +75,25 @@ export default function RoomCodeButton({ label = false }: { label?: boolean }) {
               >
                 <img src={closeIcon} alt="" width={16} height={16} />
               </button>
-              <h2 className="won">{t("room.joinIn")}</h2>
-              <Suspense fallback={null}>
-                <RoomInvitePanel />
-              </Suspense>
+              <h2 className="won">{t("room.roomTitle", { code })}</h2>
+              <SegmentedTabs
+                tabs={[
+                  { key: "invite", label: t("room.invite") },
+                  { key: "players", label: `${t("room.players")} (${count})` },
+                ]}
+                active={tab}
+                onChange={setTab}
+              />
+              {tab === "invite" ? (
+                <Suspense fallback={null}>
+                  <RoomInvitePanel />
+                </Suspense>
+              ) : (
+                <div className="room-players">
+                  <RoomPlayersList />
+                  {mode && canChange && <p className="captain-note">★ {t(`${mode}.room.changeNote`)}</p>}
+                </div>
+              )}
             </div>
           </div>,
           document.body,

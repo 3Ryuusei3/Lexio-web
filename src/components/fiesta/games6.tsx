@@ -250,7 +250,8 @@ function FarolPhone({ round, meId, send }: PhoneProps<FarolRound>) {
   const chosen = vote === undefined ? undefined : x.options[vote];
   const mine = x.options.findIndex((o) => o.by === meId);
   const fooled = mine < 0 ? 0 : Object.values(x.votes).filter((v) => v === mine).length;
-  const fooler = chosen && !chosen.real ? (players.find((p) => p.id === chosen.by)?.name ?? t("fiesta.games.farol.tv")) : "";
+  const nobody = useFiestaStore.getState().phones ? "fiesta.games.farol.tv_phones" : "fiesta.games.farol.tv";
+  const fooler = chosen && !chosen.real ? (players.find((p) => p.id === chosen.by)?.name ?? t(nobody)) : "";
   const pts = (chosen?.real ? FAROL_RIGHT : 0) + fooled * FAROL_BITE;
   return (
     <div className="fiesta-phone__center fiesta-farol__mine">

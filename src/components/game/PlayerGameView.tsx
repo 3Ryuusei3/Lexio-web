@@ -2,8 +2,8 @@ import { useState, useRef, useEffect, useCallback, useMemo } from "react";
 import { tryClimb } from "../../modes/babel/climbConfirm";
 import { useTranslation } from "react-i18next";
 import { useGiftHints, type GiftHint } from "../../utils/giftHints";
+import { hintShare, useGroupSize } from "../../modes/groupGoal";
 import useBabelListHints from "../../modes/babel/useBabelListHints";
-import reloadIcon from "../../assets/reload.svg";
 import { submitWord } from "../../services/multiplayer";
 import Word from "../../types/Word";
 import Difficulty from "../../types/Difficulty";
@@ -53,8 +53,6 @@ import {
 } from "../../atoms/BabelFloorBar";
 import useBabelStore from "../../store/useBabelStore";
 
-const SHOW_BOARD_KEY = "wos:player-show-board";
-
 interface PlayerAttempt {
   word: string;
   status: "pending" | "correct" | "invalid" | "rejected" | "tip";
@@ -63,10 +61,6 @@ interface PlayerAttempt {
 interface PlayerGameViewProps {
   /** The round is ending with its sign: the clock stays where it was */
   clockStopped?: boolean;
-  showReconnectButton: boolean;
-  connectionStatus: string;
-  syncNow: () => void;
-  isSyncing: boolean;
   inputWord: string;
   handleChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   clearInput: () => void;
@@ -100,10 +94,6 @@ const NO_WORDS: string[] = [];
 
 export default function PlayerGameView({
   clockStopped,
-  showReconnectButton,
-  connectionStatus,
-  syncNow,
-  isSyncing,
   inputWord,
   handleChange,
   clearInput,
@@ -135,33 +125,23 @@ export default function PlayerGameView({
   const board = localBoard !== undefined ? localBoard : rtBoard;
   // Every round: one board letter already placed in some words (the host's
   // own phone gets them from GameScreen, the ones that score)
+  // (INFINITO: fewer words show it the more people play, as the host's)
+  const groupPlayers = useGroupSize();
+  const isArcadeRoom = useGameStore((s) => s.gameMode === "arcade");
   const ownHints = useGiftHints(
     hostHints ? undefined : board?.letters,
     words,
     arcadeRound?.hints ?? babel?.hints,
     board?.mechanics?.hidden ?? false,
-    babel?.giftFactor ?? 1,
+    babel?.giftFactor ?? (isArcadeRoom ? hintShare(groupPlayers) : 1),
   );
   const hints = hostHints ?? ownHints;
   const { listHints, wrapped } = useBabelListHints(babel, hints);
   const storeLevel = useGameStore((s) => s.level);
   const myName = useGameStore((s) => s.playerName);
-  // Word list (with who guessed each word), can be hidden; the letters and
-  // the timer are always shown. Remembered on this device for next games.
-  const [showBoard, setShowBoard] = useState(
-    () => localStorage.getItem(SHOW_BOARD_KEY) !== "0",
-  );
-  // Room without main screen: everyone always sees the board (no toggle)
-  const boardLocked = localBoard !== undefined || board?.host_plays === true;
-  const boardVisible = boardLocked || showBoard;
-  const toggleBoard = () => {
-    setShowBoard((prev) => {
-      localStorage.setItem(SHOW_BOARD_KEY, prev ? "0" : "1");
-      return !prev;
-    });
-  };
   const storeDifficulty = useGameStore((s) => s.gameDifficulty);
   const [playerAttempts, setPlayerAttempts] = useState<PlayerAttempt[]>([]);
+  const lastAttempt = playerAttempts[0];
   // BABEL: the captain uses the powers (climb, congelar); the boss El
   // Silenciador makes everyone wait between words
   useBabelNotice();
@@ -395,79 +375,42 @@ export default function PlayerGameView({
             )}
           </div>
         </div>
-        {boardVisible && (
-          <WordList
-            words={words}
-            playerName={myName}
-            percentage={percentage}
-            gameMechanics={board?.mechanics ?? NO_MECHANICS}
-            SHOW_LETTERS_PERCENTAGE={board?.show_letters_percentage ?? 0}
-            revealedWords={babel?.revealedWords}
-            hintWord={babel?.hintWord}
-            hintLetters={babel?.hintLetters}
-            minScoringLength={babel?.look.minScoringLength}
-            bonusShort={babel?.look.bonusShort}
-            bonusLong={babel?.look.bonusLong}
-            fogColumns={babel?.fogColumns}
-            struckLetter={lightningPhase === "letter" ? lightningLetter : null}
-            // (the whole list in the fog: no hint letters on its "?" tiles)
-            hints={listHints}
-            wrapped={wrapped}
-            onUnwrap={babel?.onUnwrap}
-            lexioWords={arcadeRound?.lexioWords}
-            lexioTiers={arcadeRound?.lexioTiers}
-          />
-        )}
-        <div className="h-section gap-xs player-actions">
-          {!boardLocked && (
-            <button
-              type="button"
-              className="btn btn--xs"
-              onClick={toggleBoard}
-              aria-pressed={showBoard}
-            >
-              {showBoard ? t("game.hideBoard") : t("game.showBoard")}
-            </button>
-          )}
-          {showReconnectButton && (
-            <button
-              className={`btn btn--xs ml-auto ${connectionStatus !== "connected" ? "btn--lose" : ""}`}
-              onClick={syncNow}
-              disabled={isSyncing}
-              title={
-                connectionStatus !== "connected"
-                  ? t("game.reconnect")
-                  : t("common.updateState")
-              }
-            >
-              <span className="sr-only">{t("game.reconnect")}</span>
-              <img src={reloadIcon} alt="reload" className="player-selector" />
-            </button>
-          )}
-        </div>
-        {/* With the board visible, only the last attempt as feedback */}
-        <div
-          className={`attemptList ${boardVisible ? "attemptList--last" : ""}`}
-        >
-          {/* Board visible: the last word's row is always there (empty
-              until the first word), so nothing moves when it appears */}
-          {boardVisible && playerAttempts.length === 0 && (
+        {/* Always there: it is what everybody plays with (hints, presents) */}
+        <WordList
+          words={words}
+          playerName={myName}
+          percentage={percentage}
+          gameMechanics={board?.mechanics ?? NO_MECHANICS}
+          SHOW_LETTERS_PERCENTAGE={board?.show_letters_percentage ?? 0}
+          revealedWords={babel?.revealedWords}
+          hintWord={babel?.hintWord}
+          hintLetters={babel?.hintLetters}
+          minScoringLength={babel?.look.minScoringLength}
+          bonusShort={babel?.look.bonusShort}
+          bonusLong={babel?.look.bonusLong}
+          fogColumns={babel?.fogColumns}
+          struckLetter={lightningPhase === "letter" ? lightningLetter : null}
+          // (the whole list in the fog: no hint letters on its "?" tiles)
+          hints={listHints}
+          wrapped={wrapped}
+          onUnwrap={babel?.onUnwrap}
+          lexioWords={arcadeRound?.lexioWords}
+          lexioTiers={arcadeRound?.lexioTiers}
+        />
+        {/* Only the last attempt, as feedback */}
+        <div className="attemptList attemptList--last">
+          {/* (its row is always there, empty until the first word, so
+              nothing moves when it appears) */}
+          {lastAttempt ? (
             <h4
-              className="attempt attempt--placeholder txt-center"
-              aria-hidden="true"
+              className={`attempt attempt--${lastAttempt.status} ${lastAttempt.status === "correct" ? "highlight" : lastAttempt.status === "tip" ? "tip" : "dark"} txt-center`}
             >
+              {lastAttempt.word.toUpperCase()}
+            </h4>
+          ) : (
+            <h4 className="attempt attempt--placeholder txt-center" aria-hidden="true">
               {"\u00a0"}
             </h4>
-          )}
-          {(boardVisible ? playerAttempts.slice(0, 1) : playerAttempts).map(
-            (it, idx) => (
-              <h4
-                key={`${idx}-${it.word}`}
-                className={`attempt attempt--${it.status} ${it.status === "correct" ? "highlight" : it.status === "tip" ? "tip" : "dark"} txt-center`}
-              >
-                {it.word.toUpperCase()}
-              </h4>
-            ),
           )}
         </div>
         {/* Right above the device keyboard */}

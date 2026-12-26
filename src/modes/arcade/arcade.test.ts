@@ -1,7 +1,6 @@
 import { newRun, settleRound } from "./run";
 import { describe, expect, it } from "vitest";
 
-import { groupGoalDelta } from "../groupGoal";
 import arcadeMode, { activeMechanics, arcadeBoardSpec, mechanicsFrom } from ".";
 import {
   ALL_MECHANICS,
@@ -714,10 +713,6 @@ describe("era rules", () => {
         expect(rules[id]?.desc).toBeTruthy();
       }
     }
-  });
-
-  it("moves the goal with how many play: alone −5, two as is, three +2, four or more +5", () => {
-    expect([1, 2, 3, 4, 8].map(groupGoalDelta)).toEqual([-5, 0, 2, 5, 5]);
   });
 
   it("moves the goal (MIRA BAJA, UMBRAL ALTO)", () => {

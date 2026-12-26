@@ -171,7 +171,7 @@ function savePlayed(plan: FiestaGameId[]) {
 }
 
 /** Host: starts the party with the players in the room */
-export async function startFiesta(players: FiestaPlayer[]) {
+export async function startFiesta(players: FiestaPlayer[], phones = false) {
   const s = useFiestaStore.getState();
   if (s.phase !== "idle") return;
   await loadWords();
@@ -183,7 +183,7 @@ export async function startFiesta(players: FiestaPlayer[]) {
   apply(
     startParty(
       useFiestaStore.getState(),
-      { list: s.list, count: s.count, players: inParty, played: readPlayed(), picked: s.picked, trial: s.trial },
+      { list: s.list, count: s.count, players: inParty, played: readPlayed(), picked: s.picked, trial: s.trial, phones },
       ctx(),
     ),
   );

@@ -44,7 +44,7 @@ interface WordListProps {
    *  (a list: exactly those columns, Silencio) */
   fogColumns?: number | number[];
   /** BABEL Regalo inesperado: letters still wrapped (a tap opens them) */
-  wrapped?: { word: string; index: number; left?: number }[];
+  wrapped?: { word: string; index: number; left?: number; taps?: number }[];
   onUnwrap?: (word: string, index: number) => void;
   /** FIESTA's main screen: 1 to 3 columns, whichever gives the biggest tiles
    *  in the room the list has (its height comes from the layout) */
@@ -318,7 +318,7 @@ export default function WordList({
                       : ""
                   } ${wrap ? "letter--wrapped" : ""} ${wrap && (wrap.left ?? 1) === 2 ? "letter--wrapped2" : ""} ${
                     wrap && (wrap.left ?? 1) > 2 ? "letter--wrapped3" : ""
-                  }`}
+                  } ${wrap?.taps ? `letter--tapped${wrap.taps % 2}` : ""}`}
                   {...(wrap
                     ? {
                         role: "button",

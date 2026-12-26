@@ -174,6 +174,8 @@ describe("games build valid rounds", () => {
       const g = GAMES[id];
       expect(GAME_INFO[id], id).toEqual({ kind: g.kind, teams: g.teams, ...(g.retired ? { retired: true } : {}),
         ...(GAME_INFO[id].minPlayers ? { minPlayers: MIN_CROWD } : {}),
+        // (which need a main screen: phones.test.ts)
+        ...(GAME_INFO[id].tv ? { tv: true } : {}),
       });
     }
   });

@@ -14,6 +14,7 @@
  */
 import { SECONDS_PER_ROUND, THRESHOLD_EXTRA, isInfiniteEra } from "./eras";
 import { AUTO_HINT_MS, COMBO_WINDOW_MS, MAX_AUTO_HINTS, REFILL_FACTOR, WORDS_PER_HINT } from "./lexio";
+import { hintShare, shareOf } from "../groupGoal";
 
 export type EraRuleKind = "good" | "bad";
 
@@ -396,3 +397,26 @@ export function newRulesAt(era: number, key: RulesKey): Set<EraRuleId> {
   const now = eraRulesFor(e, key);
   return new Set([...now.good, ...now.bad].filter((id) => !seen.has(id)));
 }
+
+/** The era's hints for a group: a share of them (../groupGoal) */
+export const groupEffects = (fx: EraEffects, players: number): EraEffects => {
+  const share = hintShare(players);
+  if (share === 1) return fx;
+  return {
+    ...fx,
+    startHints: shareOf(fx.startHints, share),
+    maxAutoHints: shareOf(fx.maxAutoHints, share),
+    // (not a whole number: see shareStep in useArcadeRound)
+    wordsPerHint: fx.wordsPerHint / share,
+  };
+};
+
+/** The numbers the hint rules' texts say, for a group of this size */
+export const ruleParams = (players: number) => {
+  const share = hintShare(players);
+  return {
+    n: shareOf(QUICK_HINTS.startHints, share),
+    max: shareOf(FEW_MAX_HINTS, share),
+    words: Math.round(FEW_WORDS_PER_HINT / share),
+  };
+};

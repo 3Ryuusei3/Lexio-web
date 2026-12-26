@@ -26,7 +26,6 @@ import useGameStore from "../store/useGameStore";
 import { resetArcadeRun } from "../store/useArcadeStore";
 import useMobileLayout from "../hooks/useMobileLayout";
 import useLanguageWords from "../hooks/useLanguageWords";
-import useRealtimeConnection from "../hooks/useRealtimeConnection";
 import useRoomManager from "../hooks/useRoomManager";
 
 import gameOverSound from "../assets/sounds/gameover.mp3";
@@ -102,7 +101,6 @@ export default function GameLost() {
     weekly: number | null;
     weeklyLast: { level: number; score: number } | null;
   } | null>(null);
-  const { forceReconnect, isConnected } = useRealtimeConnection();
   const roomManager = useRoomManager();
   const isMulti = players === "multi";
   const isPlayer = isMulti && role === "player";
@@ -364,11 +362,6 @@ export default function GameLost() {
       <button className="btn btn--sm btn--lose" onClick={handleExit}>
         {t("game.exit")}
       </button>
-      {!isConnected && (
-        <button onClick={forceReconnect} className="btn btn--sm">
-          {t("game.reconnect")}
-        </button>
-      )}
     </div>
   ) : (
     <div className="h-section gap-xs f-jc-c mb-sm screen-actions">

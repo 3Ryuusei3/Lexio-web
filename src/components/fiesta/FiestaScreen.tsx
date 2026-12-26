@@ -9,10 +9,11 @@ import FiestaPhone from "./FiestaPhone";
 import FiestaSign from "./FiestaSign";
 
 export default function FiestaScreen() {
-  const role = useGameStore((s) => s.role);
+  // (without a main screen the host plays on its phone too)
+  const tv = useGameStore((s) => s.role === "host" && !s.hostPlays);
   return (
     <>
-      {role === "host" ? <FiestaTv /> : <FiestaPhone />}
+      {tv ? <FiestaTv /> : <FiestaPhone />}
       {/* Its big moments, the same on the TV and the phones */}
       <FiestaSign />
     </>

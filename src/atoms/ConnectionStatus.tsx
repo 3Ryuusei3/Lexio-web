@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import useGameStore from '../store/useGameStore';
 import {
+  roomRealtime,
   useRoomRealtimeStore,
   selectHostOnline,
 } from '../realtime/roomRealtime';
@@ -23,6 +24,10 @@ function useDelayedFlag(active: boolean, delayMs: number) {
   return shown;
 }
 
+/**
+ * A room's connection lost, or its host gone. It comes back by itself (there
+ * is no button for it on the screens); tapping the notice tries at once.
+ */
 export default function ConnectionStatus() {
   const { t } = useTranslation();
   const role = useGameStore((s) => s.role);
@@ -44,7 +49,11 @@ export default function ConnectionStatus() {
 
   if (reconnecting) {
     return (
-      <div className="connection-status connection-status--reconnecting">
+      <div
+        className="connection-status connection-status--reconnecting"
+        role="button"
+        onClick={() => void roomRealtime.forceReconnect()}
+      >
         <p className="connection-status__text">{t('connection.reconnecting')}</p>
       </div>
     );

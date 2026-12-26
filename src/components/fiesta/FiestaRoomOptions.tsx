@@ -21,8 +21,15 @@ const LISTS: FiestaList[] = ["juntos", "todos", "mezcla", "custom"];
 /** About how long a game takes, roulette and rules included (minutes) */
 const MIN_PER_GAME = 1.4;
 
+/** This device's party goes without a main screen */
+const usePhones = () => useGameStore((s) => s.hostPlays);
 /** Players in the room now (0: no room yet, or nobody in) */
-const useJoined = () => useRoomRealtimeStore((s) => s.players.filter((p) => p.role !== "host").length);
+const useJoined = () => {
+  const guests = useRoomRealtimeStore((s) => s.players.filter((p) => p.role !== "host").length);
+  const phones = usePhones();
+  // (without a main screen, whoever creates it plays too)
+  return guests && phones ? guests + 1 : guests;
+};
 
 export default function FiestaOptions({ className = "" }: { className?: string }) {
   const { t } = useTranslation();
@@ -31,7 +38,8 @@ export default function FiestaOptions({ className = "" }: { className?: string }
   const choose = useFiestaStore((s) => s.choose);
   const count = useFiestaStore((s) => s.count);
   const joined = useJoined();
-  const games = partySize(count, list, picked, joined || undefined);
+  const phones = usePhones();
+  const games = partySize(count, list, picked, joined || undefined, phones);
   const maxPlayers = useFiestaStore((s) => s.maxPlayers);
   const setOptions = useFiestaStore((s) => s.setOptions);
   // Custom: its picker (opens by itself when there aren't enough games yet)
@@ -58,12 +66,16 @@ export default function FiestaOptions({ className = "" }: { className?: string }
             </button>
           </div>
         ) : (
-          <small>{t(`fiesta.room.listHint.${list}`)}</small>
+          <small>
+            {t(`fiesta.room.listHint.${list}`)}
+            {phones && ` · ${t("fiesta.room.noTvGames")}`}
+          </small>
         )}
       </section>
       {picking && (
         <FiestaGamePicker
           initial={picked}
+          phones={phones}
           onCancel={() => setPicking(false)}
           onDone={(games) => {
             setOptions({ list: "custom", picked: games });
@@ -148,6 +160,7 @@ export function FiestaRoomSettings() {
   const count = useFiestaStore((s) => s.count);
   const maxPlayers = useFiestaStore((s) => s.maxPlayers);
   const joined = useJoined();
+  const phones = usePhones();
   const roomName = useRoomRealtimeStore((s) => s.room?.name || "");
   const [open, setOpen] = useState(false);
   return (
@@ -158,7 +171,7 @@ export function FiestaRoomSettings() {
           {t(`fiesta.room.lists.${list}`)}
           {list === "custom" && ` · ${picked.length}`}
         </span>
-        <span className="fiesta-tag">{t("fiesta.room.games", { n: partySize(count, list, picked, joined || undefined) })}</span>
+        <span className="fiesta-tag">{t("fiesta.room.games", { n: partySize(count, list, picked, joined || undefined, phones) })}</span>
         <span className="fiesta-tag">{t(`fiesta.room.chooses.${choose}`)}</span>
         <span className={`fiesta-tag ${joined > maxPlayers ? "fiesta-tag--pink" : ""}`}>
           {t("fiesta.room.players", { n: joined, total: maxPlayers })}
@@ -243,11 +256,14 @@ export function FiestaJoinHelp() {
 export function FiestaPhoneHostModal({
   open,
   onCreate,
+  onPhones,
   onJoin,
   onClose,
 }: {
   open: boolean;
   onCreate: () => void;
+  /** Without a main screen: this phone plays too */
+  onPhones: () => void;
   onJoin: () => void;
   onClose: () => void;
 }) {
@@ -280,6 +296,9 @@ export function FiestaPhoneHostModal({
         <div className="fiesta-host-warn__actions">
           <button type="button" className="btn w100" onClick={onJoin}>
             {t("fiesta.home.phoneHost.join")}
+          </button>
+          <button type="button" className="btn btn--win w100" onClick={onPhones}>
+            {t("fiesta.home.phoneHost.phones")}
           </button>
           <button type="button" className="btn btn--lose w100" onClick={onCreate}>
             {t("fiesta.home.phoneHost.create")}

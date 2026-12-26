@@ -26,6 +26,8 @@ export default function useFiestaRoom() {
   const screen = useGameStore((s) => s.mode);
   const active = isFiesta && !!playerId;
   const isHost = active && role === "host";
+  // Without a main screen the host is one more player
+  const hostPlays = useGameStore((s) => s.hostPlays) && isHost;
   useFiestaSounds();
 
   // The party goes from the host to everyone
@@ -54,19 +56,19 @@ export default function useFiestaRoom() {
     return () => void controller().then((c) => c.resetFiesta());
   }, [isFiesta, roomCode]);
 
-  // Players of the room (the host is the main screen: it doesn't play)
+  // Players of the room (a main screen doesn't play)
   const rtPlayers = useRoomRealtimeStore((s) => s.players);
   const players = useMemo<FiestaPlayer[]>(
-    () => rtPlayers.filter((p) => p.role === "player").map((p) => ({ id: p.id, name: p.name, userId: p.user_id ?? null })),
-    [rtPlayers],
+    () => rtPlayers.filter((p) => p.role === "player" || hostPlays).map((p) => ({ id: p.id, name: p.name, userId: p.user_id ?? null })),
+    [rtPlayers, hostPlays],
   );
 
   // Host: the room's game began (after the countdown) → the party starts
   const phase = useFiestaStore((s) => s.phase);
   useEffect(() => {
     if (!isHost || screen !== "game" || phase !== "idle") return;
-    void controller().then((c) => c.startFiesta(players));
-  }, [isHost, screen, phase, players]);
+    void controller().then((c) => c.startFiesta(players, hostPlays));
+  }, [isHost, screen, phase, players, hostPlays]);
 
   // Host: late joiners play from the next answer on
   useEffect(() => {

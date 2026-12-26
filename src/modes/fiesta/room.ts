@@ -16,6 +16,7 @@ import { loadRun, saveRun } from "../../realtime/hostRun";
 import { hostClock } from "../../realtime/hostClock";
 import { createOutbox, momentOf, takeActions, type Acks, type ActionMessage } from "./outbox";
 import type { FiestaAction } from "./types";
+import { hostPlaysNow } from "../../hooks/useHostPlays";
 import { shareUnchanged } from "./share";
 
 const RESEND_MS = 3000;
@@ -68,6 +69,27 @@ export const setLabActionSink = (sink: typeof labSink) => {
 };
 export const labDispatch = (from: number, action: FiestaAction) => actionHandler?.(from, action);
 
+/** Who has the remote: in the waiting room, the one picked or the first in */
+export function fiestaCaptain(
+  s: Pick<FiestaRunState, "phase" | "captain" | "captainPick">,
+  players: { id: number; role: string }[],
+): number | null {
+  if (s.phase !== "idle") return s.captain;
+  const eligible = players.filter((p) => p.role === "player" || hostPlaysNow());
+  return eligible.some((p) => p.id === s.captainPick) ? s.captainPick : (eligible[0]?.id ?? null);
+}
+
+/** Host, before the party (its engine isn't there yet): the phone that has
+ *  the remote gives it to someone else. True when it was that */
+function passedWhileWaiting(from: number, action: FiestaAction): boolean {
+  const s = useFiestaStore.getState();
+  if (action.type !== "passCaptain" || s.phase !== "idle") return false;
+  const { players } = useRoomRealtimeStore.getState();
+  if (from === fiestaCaptain(s, players) && players.some((p) => p.id === action.to))
+    s.patch({ captainPick: action.to });
+  return true;
+}
+
 const savedKey = (code: string) => `lexio-fiesta:${code}`;
 
 /** Host after a reload: the party of this room as it was (realtime/hostRun) */
@@ -113,13 +135,16 @@ export function startHostSync(code: string): () => void {
   const offRequest = roomRealtime.onEvent("fiesta_request", send);
   const offAction = roomRealtime.onEvent("fiesta_action", (payload) => {
     const m = payload as ActionMessage;
+    if (!m?.action || typeof m.from !== "number") return;
     // (not ready yet, reloading: the phone sends it again)
-    if (!m?.action || typeof m.from !== "number" || !actionHandler) return;
+    if (!actionHandler && useFiestaStore.getState().phase !== "idle") return;
     acks = takeActions(
       acks,
       m,
       () => momentOf(useFiestaStore.getState()),
-      (action) => actionHandler?.(m.from, action),
+      (action) => {
+        if (!passedWhileWaiting(m.from, action)) actionHandler?.(m.from, action);
+      },
     );
     // (it hears it was got, even if nothing changed)
     schedule();
@@ -192,4 +217,14 @@ export function sendFiestaAction(action: FiestaAction) {
   // (a reaction that gets lost, gets lost)
   if (action.type === "react") roomRealtime.sendEvent("fiesta_action", { from, action } satisfies ActionMessage);
   else outbox.push(action, action.type === "passCaptain" ? null : momentOf(useFiestaStore.getState()));
+}
+
+/** The remote goes to this player: from the main screen or from the phone
+ *  that has it, in the waiting room too */
+export function passFiestaCaptain(to: number) {
+  if (!isFiestaHost()) return sendFiestaAction({ type: "passCaptain", to });
+  const s = useFiestaStore.getState();
+  if (s.phase === "idle") s.patch({ captainPick: to });
+  // (the party's engine isn't in the app's first download)
+  else void import("./controller").then((c) => c.giveCaptainFiesta(to));
 }

@@ -220,6 +220,7 @@ export function ScorePhone() {
   const scores = useFiestaStore((s) => s.scores);
   const players = useFiestaStore((s) => s.players);
   const h = useFiestaStore((s) => s.history[s.history.length - 1]);
+  const phones = useFiestaStore((s) => s.phones);
   if (!h || !me) return null;
   const won = h.points[me.id] ?? 0;
   const total = scores[me.id] ?? 0;
@@ -249,7 +250,16 @@ export function ScorePhone() {
           ? t("fiesta.score.groupChip", { n: sum(scores) })
           : t("fiesta.score.youAre", { place, n: total })}
       </p>
-      <p className="fiesta-phone__hint">{t("fiesta.phone.lookTv")}</p>
+      {phones ? (
+        // (no main screen: the first ones here)
+        <PodiumBlocks
+          ranking={[...players].sort((a, b) => (scores[b.id] ?? 0) - (scores[a.id] ?? 0))}
+          scores={scores}
+          className="fiesta-phone__podium"
+        />
+      ) : (
+        <p className="fiesta-phone__hint">{t("fiesta.phone.lookTv")}</p>
+      )}
     </div>
   );
 }
