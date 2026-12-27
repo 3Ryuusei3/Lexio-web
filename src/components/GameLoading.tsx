@@ -6,6 +6,7 @@ import useRandomWords from "../hooks/useRandomWords";
 import { advanceRoomToGame, withRetry } from "../services/multiplayer";
 import { roomRealtime } from "../realtime/roomRealtime";
 import useGameStore from "../store/useGameStore";
+import useGameFields from "../store/useGameFields";
 import useBabelStore from "../store/useBabelStore";
 import { prepareSprint } from "../modes/sprint/controller";
 import { MODE_SYMBOL } from "../atoms/modeSymbols";
@@ -73,8 +74,23 @@ function ArcadeStartIntro({ onStart }: { onStart: () => void }) {
 /** keepWord: the board was picked already (the antesala before) */
 function Countdown({ keepWord = false }: { keepWord?: boolean }) {
   const { t } = useTranslation();
-  const { volume, role, players, roomCode, gameDifficulty, gameMode, level } =
-    useGameStore();
+  const {
+    volume,
+    role,
+    players,
+    roomCode,
+    gameDifficulty,
+    gameMode,
+    level,
+  } = useGameFields(
+    "volume",
+    "role",
+    "players",
+    "roomCode",
+    "gameDifficulty",
+    "gameMode",
+    "level",
+  );
   const floor = useBabelStore((s) => s.floor);
   const elite = useBabelStore((s) => s.elite);
   const bonusFloor = useBabelStore((s) => s.bonusFloor);

@@ -5,30 +5,13 @@
  * of only team games (juntos) has one score, the group's, shown BABEL style
  * line by line.
  */
-import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import useFiestaStore from "../../store/useFiestaStore";
 import type { FiestaPlayer, PlayedGame } from "../../modes/fiesta/types";
 import { PlayerTile, PodiumBlocks, placeOf, playerColor, useMe } from "./parts";
+import CountUp from "../../atoms/CountUp";
 import FitText from "../../atoms/FitText";
-
-/** A number counting up to its value */
-export function CountUp({ to, from = 0, ms = 900 }: { to: number; from?: number; ms?: number }) {
-  const [v, setV] = useState(from);
-  useEffect(() => {
-    let raf = 0;
-    const t0 = performance.now();
-    const step = () => {
-      const k = Math.min(1, (performance.now() - t0) / ms);
-      setV(Math.round(from + (to - from) * (1 - (1 - k) ** 3)));
-      if (k < 1) raf = requestAnimationFrame(step);
-    };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [to, from, ms]);
-  return <>{v.toLocaleString("es-ES")}</>;
-}
 
 const sum = (r: Record<number, number>) => Object.values(r).reduce((a, b) => a + b, 0);
 const seconds = (ms: number) => `${(ms / 1000).toFixed(1).replace(".", ",")} S`;
@@ -127,7 +110,7 @@ function Table({ h }: { h: PlayedGame }) {
             </span>
             <span className={`fiesta-score__won ${won ? "" : "is-zero"}`}>{won ? `+${won}` : "0"}</span>
             <b className="fiesta-score__total">
-              <CountUp from={total - won} to={total} />
+              <CountUp from={total - won} to={total} ms={900} />
             </b>
           </li>
         );

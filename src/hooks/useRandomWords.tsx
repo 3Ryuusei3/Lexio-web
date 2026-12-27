@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 
 import { recentWords, rememberBoard } from "../utils/recentWords";
-import useGameStore from "../store/useGameStore";
+import useGameFields from "../store/useGameFields";
 import useLanguageWords from "./useLanguageWords";
 
 import Difficulty from "../types/Difficulty";
@@ -26,7 +26,16 @@ const useRandomWords = (
     dailyBoard,
     players,
     role,
-  } = useGameStore();
+  } = useGameFields(
+    "setRandomWord",
+    "setPossibleWords",
+    "level",
+    "setHiddenLetterIndex",
+    "previousRoundsWords",
+    "dailyBoard",
+    "players",
+    "role",
+  );
   const mode = useActiveMode();
   const { words, easyWords } = useLanguageWords(difficulty);
   const { board } = useLevelConfig(level);

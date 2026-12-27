@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
 import useGameStore from "../store/useGameStore";
+import useGameFields from "../store/useGameFields";
 
 import GroupSizeChip from "./GroupSizeChip";
 import { UserLetter, UserMark } from "./UserIcon";
@@ -98,7 +99,7 @@ export default function TopScores({
   const { t, i18n } = useTranslation();
   const ownLanguage = usePlayLanguage();
   const playLanguage = language ?? ownLanguage;
-  const { highestScore } = useGameStore();
+  const { highestScore } = useGameFields("highestScore");
   // What's already known for this ranking shows at once (cache), then the
   // fresh copy replaces it
   // (Not for a game that just ended: its own result must come in first)

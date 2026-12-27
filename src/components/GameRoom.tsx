@@ -2,6 +2,7 @@ import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import BackHomeButton from "../atoms/BackHomeButton";
 import FullscreenButton from "../atoms/FullscreenButton";
 import useGameStore from "../store/useGameStore";
+import useGameFields from "../store/useGameFields";
 import useAuthStore from "../store/useAuthStore";
 import { UserMark } from "../atoms/UserIcon";
 import useRandomWords from "../hooks/useRandomWords";
@@ -49,7 +50,18 @@ export default function GameRoom() {
     gameDifficulty,
     gameMode,
     setNameModalOpen,
-  } = useGameStore();
+  } = useGameFields(
+    "roomCode",
+    "playerName",
+    "setPlayerName",
+    "role",
+    "roomId",
+    "setMode",
+    "randomWord",
+    "gameDifficulty",
+    "gameMode",
+    "setNameModalOpen",
+  );
   const isAccount = useAuthStore((s) => s.status === "account");
   const myUserId = useAuthStore((s) => s.profile?.id);
   const isBabel = gameMode === "babel";

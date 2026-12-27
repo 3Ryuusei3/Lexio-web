@@ -603,12 +603,6 @@ html:not(.mobile) .home__container:has(> .home-mode--sprint) {
     border-radius: 0.75rem;
     box-shadow: 0 0.1875rem 0 var(--clr-ink);
   }
-  &__arrow {
-    flex: none;
-    font-size: 1.5rem;
-    line-height: 1;
-    color: var(--clr-text-secondary);
-  }
 }
 
 // Phones: a mode's row: its drawing, as tall as the row, and SEGUIR on the
@@ -1134,14 +1128,6 @@ html:not(.mobile)
   place-items: center;
   font-size: 1rem;
   line-height: 1;
-}
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
 }
 
 // ── Phones: YO ────────────────────────────────────────────────────────────

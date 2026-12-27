@@ -17,7 +17,7 @@ import type { RoundOutcome } from "../../modes/arcade/run";
 import { CHALLENGE_SHARE, PERFECT_SHARE, POINTS_PER_LEVEL } from "../../modes/arcade/scoring";
 import { Shell } from "./ArcadeBetween";
 import { fmtNum } from "./ArcadeParts";
-import CountUp from "./CountUp";
+import CountUp from "../../atoms/CountUp";
 
 const STEP_MS = 300;
 

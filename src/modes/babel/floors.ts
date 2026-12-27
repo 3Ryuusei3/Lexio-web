@@ -11,6 +11,8 @@ import { BOSS_LIFE_SHARE } from "./bosses";
 import { BOARD_WORDS } from "../infinite";
 import { GROUP_GOAL_MAX, groupTimeFactor } from "../groupGoal";
 import { SHOW_LETTERS_RANGE } from "../../constant";
+import { NO_MECHANICS } from "../../constant/noMechanics";
+export { NO_MECHANICS };
 
 export const FLOORS = 10;
 export const BOSS_FLOOR = 10;
@@ -270,15 +272,6 @@ export const eliteTier = (floor: number) => ELITE_FLOORS.indexOf(floor);
 export const ELITE_POINTS = 1.5;
 /** …and its bonus comes this many times (it stacks) */
 export const ELITE_BONUS_TIMES = 2;
-
-export const NO_MECHANICS: Mechanics = {
-  dark: false,
-  fake: false,
-  hidden: false,
-  first: false,
-  still: false,
-  mirrored: false,
-};
 
 /** This floor's challenges, with the cards applied */
 export const drawFloorMechanics = (

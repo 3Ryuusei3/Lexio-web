@@ -7,12 +7,20 @@ import RoomCodeButton from "../../atoms/RoomCodeButton";
 import GameSound from "../../atoms/GameSound";
 import HelpButton from "../../atoms/HelpButton";
 import WordFeedbackModal from "../../atoms/WordFeedbackModal";
-import useGameStore from "../../store/useGameStore";
+import useGameFields from "../../store/useGameFields";
 
 /** BABEL screens between floors: back, "¿falta algo?", full screen and
  *  sound in the panel's corners, like the other screens */
 export default function BabelPanelActions() {
-  const { lastLevelWords, gameDifficulty, playerName } = useGameStore();
+  const {
+    lastLevelWords,
+    gameDifficulty,
+    playerName,
+  } = useGameFields(
+    "lastLevelWords",
+    "gameDifficulty",
+    "playerName",
+  );
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   return (
     <>

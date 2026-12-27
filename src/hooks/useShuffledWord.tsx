@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 
 import useGameStore from "../store/useGameStore";
+import useGameFields from "../store/useGameFields";
 
 import { getMostCommonLetter } from "../utils";
 
@@ -168,7 +169,7 @@ const useShuffledWord = (
 ) => {
   const playLanguage = usePlayLanguage();
   const { LETTERS } = getLanguageConstants(playLanguage);
-  const { level, hiddenLetterIndex } = useGameStore();
+  const { level, hiddenLetterIndex } = useGameFields("level", "hiddenLetterIndex");
 
   const [shuffledWordObject, setShuffledWordObject] = useState<
     ShuffledWordObjectType[]

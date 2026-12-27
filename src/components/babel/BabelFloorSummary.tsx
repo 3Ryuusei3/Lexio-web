@@ -8,7 +8,7 @@ import BabelOwnedCards from "./BabelOwnedCards";
 import BabelPanelActions from "./BabelPanelActions";
 import { BabelCardsPanel, BabelNextPanel, BabelRunStats } from "./BabelPanels";
 import useBabelStore from "../../store/useBabelStore";
-import useGameStore from "../../store/useGameStore";
+import useGameFields from "../../store/useGameFields";
 import useMobileLayout from "../../hooks/useMobileLayout";
 import useSettled from "../../modes/babel/useSettled";
 import { continueAfterSummary } from "../../modes/babel/controller";
@@ -44,7 +44,7 @@ export default function BabelFloorSummary({
   const multi = useBabelStore((s) => s.multi);
   // After the event's extra floor no card: on to the next floor
   const bonus = useBabelStore((s) => s.bonusFloor);
-  const { lastLevelWords } = useGameStore();
+  const { lastLevelWords } = useGameFields("lastLevelWords");
   const captainName = useCaptainName();
   // Room: the captain (or the host) moves everyone on
   const mine = !multi || canSteer();

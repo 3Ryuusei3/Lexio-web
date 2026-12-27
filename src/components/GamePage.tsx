@@ -52,12 +52,15 @@ import useFitScreen from "../hooks/useFitScreen";
 
 import useFiestaStore from "../store/useFiestaStore";
 import useGameStore from "../store/useGameStore";
+import useGameFields from "../store/useGameFields";
 import { enterStage, leaveStage } from "../store/useStageStore";
 import useRoomSync from "../hooks/useRoomSync";
 import useHostRunBackup from "../hooks/useHostRunBackup";
 import { isGameModeId } from "../modes";
 import PageScene from "../atoms/PageScene";
-import useGameMusic from "../hooks/useGameMusic";
+import useGameMusic, { OFFLINE_TUNES } from "../hooks/useGameMusic";
+import { downloadMusic } from "../utils/musicDownload";
+import backgroundMusic from "../assets/sounds/background.mp3";
 import useWakeLock from "../hooks/useWakeLock";
 import useBackgroundAudio from "../hooks/useBackgroundAudio";
 import { useRoomRealtimeStore } from "../realtime/roomRealtime";
@@ -80,7 +83,19 @@ const GamePage = () => {
   const isMobileLayout = useMobileLayout();
   // Desktop: the board and the lobby always fit the window (no scroll)
   useFitScreen();
-  const { mode, setRoomCode, setMode, players, gameMode } = useGameStore();
+  const {
+    mode,
+    setRoomCode,
+    setMode,
+    players,
+    gameMode,
+  } = useGameFields(
+    "mode",
+    "setRoomCode",
+    "setMode",
+    "players",
+    "gameMode",
+  );
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   // Session (account or guest), read once at startup
@@ -360,6 +375,11 @@ const GamePage = () => {
   useEffect(() => {
     if (!homeIntro) prefetchScreens();
   }, [homeIntro]);
+  // …and with the sound on, the music, for playing with no connection
+  const wantsMusic = !homeIntro && musicVolume > 0 && !roomPhone;
+  useEffect(() => {
+    if (wantsMusic) void downloadMusic([backgroundMusic, ...OFFLINE_TUNES]);
+  }, [wantsMusic]);
 
   return (
     <main className={homeIntro && !introRunning ? "intro-waiting" : undefined}>

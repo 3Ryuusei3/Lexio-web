@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from "react";
+import { NO_MECHANICS } from "../../constant/noMechanics";
 import { tryClimb } from "../../modes/babel/climbConfirm";
 import { useTranslation } from "react-i18next";
 import { useGiftHints, type GiftHint } from "../../utils/giftHints";
@@ -7,16 +8,7 @@ import useBabelListHints from "../../modes/babel/useBabelListHints";
 import { submitWord } from "../../services/multiplayer";
 import Word from "../../types/Word";
 import Difficulty from "../../types/Difficulty";
-import Mechanics from "../../types/Mechanics";
 
-const NO_MECHANICS: Mechanics = {
-  fake: false,
-  hidden: false,
-  first: false,
-  dark: false,
-  still: false,
-  mirrored: false,
-};
 import GameHud from "../../atoms/GameHud";
 import WarningMessage from "../../atoms/WarningMessage";
 import SelectedWord from "../../atoms/SelectedWord";

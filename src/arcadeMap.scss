@@ -242,13 +242,6 @@
     background-color: var(--clr-cream);
     animation: arcade-map-pop 0.42s 0.45s cubic-bezier(0.3, 1.4, 0.5, 1);
   }
-  .is-failed &__tile {
-    background-color: var(--clr-lose);
-
-    > b {
-      color: var(--clr-ink);
-    }
-  }
 
   // ── The threshold: a vortex, its number in the hole ─────────────────────
   .is-vortex &__tile {

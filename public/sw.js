@@ -3,17 +3,21 @@
 //   downloaded once when this worker installs and then comes from the phone:
 //   opening the app downloads nothing but the page, and with no network it
 //   still opens and plays (solo; rooms, rankings and scores need the server).
+//   All but the ON_DEMAND files (music, what needs a connection), saved the
+//   first time each is used.
 // - /assets/ files carry a hash of their content in the name, so a name never
 //   changes meaning: a new build only downloads the files that changed.
 // - The page goes to the network first (a new deploy is picked up as soon as
 //   it's out) and falls back to the saved copy when there's no network or it
 //   takes too long.
 // - The API / Supabase are never touched.
-// The build (vite.config.ts, `precacheServiceWorker`) replaces the list below
-// with the build's files and its id; in dev this file runs as is (empty list).
+// The build (vite.config.ts, `precacheServiceWorker`) replaces the lists below
+// with the build's files and its id; in dev this file runs as is (empty lists).
 
 const BUILD = "dev";
 const PRECACHE = [];
+// The build's other files (ON_DEMAND in vite.config.ts): saved when first used
+const ON_DEMAND = [];
 
 // Same name as before: players keep the files they already have
 const CACHE = "lexio-assets-v1";
@@ -75,7 +79,7 @@ self.addEventListener("activate", (event) => {
       // Old builds' files: gone (an open tab still on an old build that asks
       // for one gets it from the network, or reloads, see errorReporting.ts)
       if (BUILD !== "dev") {
-        const keep = new Set(PRECACHE);
+        const keep = new Set([...PRECACHE, ...ON_DEMAND]);
         const assets = await caches.open(CACHE);
         for (const request of await assets.keys()) {
           if (!keep.has(new URL(request.url).pathname)) await assets.delete(request);

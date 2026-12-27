@@ -2,6 +2,7 @@ import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "
 import useFollowReveal from "../../hooks/useFollowReveal";
 import { useTranslation } from "react-i18next";
 
+import CountUp from "../../atoms/CountUp";
 import BabelPanel from "../../atoms/BabelPanel";
 import BabelGlyph from "../../atoms/BabelGlyph";
 import BabelScroll from "../../atoms/BabelScroll";
@@ -44,7 +45,6 @@ import Chevron from "../../atoms/Chevron";
 /** Time between two lines appearing */
 const STEP_MS = 340;
 /** A number counting up to its value */
-const COUNT_MS = 520;
 
 /** One line: what it is, and what it gives in points and/or coins */
 interface Line {
@@ -608,40 +608,6 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
       )}
     </>
   );
-}
-
-/** A number counting up from `from` to `to` (or straight to it) */
-function CountUp({
-  to,
-  from = 0,
-  instant = false,
-  signed = false,
-}: {
-  to: number;
-  from?: number;
-  instant?: boolean;
-  signed?: boolean;
-}) {
-  const [n, setN] = useState(instant ? to : from);
-  useEffect(() => {
-    if (instant) {
-      setN(to);
-      return;
-    }
-    const start = performance.now();
-    let raf = 0;
-    const tick = (now: number) => {
-      const k = Math.min(1, (now - start) / COUNT_MS);
-      const eased = 1 - Math.pow(1 - k, 3);
-      setN(Math.round(from + (to - from) * eased));
-      if (k < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [to, from, instant]);
-  const text = Math.abs(n).toLocaleString("es-ES");
-  if (n < 0) return <>−{text}</>;
-  return <>{signed ? `+${text}` : text}</>;
 }
 
 /** A few coins fly from one place to another; `done` when the last lands */
