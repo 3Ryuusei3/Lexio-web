@@ -8,7 +8,7 @@ import { loadWordList, type WordListKey } from "../../data/wordLists";
 import { loadFullWords } from "../../data/fullWords";
 import { finishRoundToLost, withRetry } from "../../services/multiplayer";
 import { roomRealtime } from "../../realtime/roomRealtime";
-import { discardFiesta, saveFiestaProgress, saveFiestaResult } from "../../services/gameHistory";
+import { discardFiesta, saveFiestaGame, saveFiestaProgress, saveFiestaResult } from "../../services/gameHistory";
 import {
   TRIAL_SEED,
   act,
@@ -29,6 +29,7 @@ import {
 } from "./engine";
 import { seededRng, type Rng } from "./words";
 import { setFiestaActionHandler } from "./room";
+import { gameDetail } from "./detail";
 import { fiestaRecord, stepTrack } from "./record";
 import type { PlayedCounts } from "./plan";
 import { PLAYABLE_GAMES, wordsOfRound } from "./registry";
@@ -101,6 +102,8 @@ function apply(next: FiestaRunState | null) {
     if (word) rememberBoard(word, rest);
   }
   before.patch({ ...next, track: stepTrack(before, next, Date.now()) });
+  // A game is over: what was put in in it
+  if (next.history.length > before.history.length && next.ended !== "unsaved") saveGame(before, next);
   // As far as it has got: each game that starts and each one that ends
   if (next.phase !== prev && (next.phase === "explain" || next.phase === "score") && !next.practice) saveProgress();
   if (next.phase === "podium" && prev !== "podium") onPartyEnd();
@@ -125,6 +128,18 @@ function saveProgress() {
   const scores = finalScores(f);
   const record = fiestaRecord(f);
   saving = saving.then(() => saveFiestaProgress(code, scores, record)).catch(() => {});
+}
+
+/** What was put in in the game that has just ended (./detail). It goes its
+ *  own way: what's lost with no connection isn't missed by the party */
+function saveGame(before: FiestaRunState, after: FiestaRunState) {
+  const code = useGameStore.getState().roomCode;
+  if (!code || after.trial || labAdvanceSink) return;
+  const n = after.history.length - 1;
+  const played = after.history[n];
+  const detail = gameDetail(before.track?.log?.rounds, played.team, played.level);
+  if (!detail) return;
+  saving = saving.then(() => saveFiestaGame(code, n, played.game, detail)).catch(() => {});
 }
 
 function onPartyEnd() {

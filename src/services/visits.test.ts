@@ -51,6 +51,15 @@ describe("visits", () => {
     ]);
   });
 
+  // (asked for by the user: they aren't people who come in and don't play)
+  it("a device with an admin's account isn't counted", async () => {
+    localStorage.setItem("lexio-admin", "some-user");
+    const store = await openPage();
+    store.setState({ playerName: "ANA", mode: "game" });
+    await vi.advanceTimersByTimeAsync(10);
+    expect(sent()).toEqual([]);
+  });
+
   it("who already played before this isn't new", async () => {
     localStorage.setItem("lexio-device-id", "abc");
     const store = await openPage();

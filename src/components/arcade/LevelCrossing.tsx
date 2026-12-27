@@ -18,6 +18,7 @@ import { sceneOf } from "../../scenes/scenes";
 import useArcadeStore from "../../store/useArcadeStore";
 import { sfxAt } from "../../utils/sfx";
 import { LevelTile } from "./ArcadeMap";
+import CrossingLand from "./CrossingLand";
 
 /** The level played fills up, then the walk (levelCrossing.scss, `--lead`) */
 const FILL_MS = 350;
@@ -72,11 +73,6 @@ export default function LevelCrossing({ level, onDone }: { level: number; onDone
   }, [kind, level]);
 
   const name = t(`arcade.lands.${biomeOf(era).index}`);
-  const land = (kind: "far" | "land", children: React.ReactNode) => (
-    <svg className={`level-cross__way level-cross__way--${kind}`} viewBox={way.viewBox} aria-hidden="true">
-      {children}
-    </svg>
-  );
   return createPortal(
     <div
       className={`level-cross level-cross--${kind}`}
@@ -104,34 +100,7 @@ export default function LevelCrossing({ level, onDone }: { level: number; onDone
         />
       ))}
       <span className="level-cross__light" />
-      {land(
-        "far",
-        <>
-          <defs>
-            {way.stops.map((stops, i) => (
-              <linearGradient key={i} id={`era-way-${i}`} gradientUnits="userSpaceOnUse" x1="0" x2={way.end} y1="0" y2="0">
-                {stops.map(([x, c]) => (
-                  <stop key={x} offset={(x / way.end).toFixed(5)} stopColor={c} />
-                ))}
-              </linearGradient>
-            ))}
-          </defs>
-          <path d={way.far} fill="url(#era-way-0)" />
-        </>,
-      )}
-      {land(
-        "land",
-        <>
-          <path className="level-cross__ridge" d={way.ridge} fill="url(#era-way-0)" />
-          {way.marks.map(({ kind, d }) => (
-            <path key={kind + d} className={`arcade-map__${kind}`} d={d} />
-          ))}
-          <path d={way.near} fill="url(#era-way-1)" />
-          <polyline className="arcade-map__way" points={way.dots} />
-          <polyline className="level-cross__walked" points={way.walked} />
-          <polyline className="level-cross__walked is-new" pathLength={1} points={way.walk} />
-        </>,
-      )}
+      <CrossingLand way={way} walk />
       <div className="level-cross__way level-cross__way--tiles" aria-hidden="true">
         {way.tiles.map(({ level: l, x, y }) => {
           const played = l === level - 1;

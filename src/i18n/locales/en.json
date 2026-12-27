@@ -69,7 +69,9 @@
     "globalTop": "GLOBAL TOP",
     "lastLevel": "LAST LEVEL",
     "fullscreen": "FULL SCREEN",
-    "exitFullscreen": "EXIT FULL SCREEN"
+    "exitFullscreen": "EXIT FULL SCREEN",
+    "missing": "{{n}} PTS SHORT",
+    "goal": "GOAL"
   },
   "difficulties": {
     "kids": "EASY",
@@ -716,7 +718,9 @@
       "climbDetail": "{{n}} FLOORS",
       "coinsEarned": "COINS EARNED",
       "coinsEarnedDetail": "{{n}} COINS",
-      "floorCards": "FLOOR CARDS"
+      "floorCards": "FLOOR CARDS",
+      "failed": "FLOOR {{floor}} · {{points}} OF {{goal}}",
+      "failedBoss": "THE BOSS · {{points}} OF {{goal}}"
     },
     "cards": {
       "hourglass": {
@@ -1464,7 +1468,8 @@
       "thisRound": "THIS ROUND",
       "stopShopHint": "CARDS, LIVES AND ITEMS FOR YOUR COINS",
       "stopEventHint": "A STOP: PICK ONE OF THREE REWARDS",
-      "nextElite": "NEXT: FLOOR {{floor}} ELITE"
+      "nextElite": "NEXT: FLOOR {{floor}} ELITE",
+      "boss": "BOSS'S LIFE"
     },
     "new": "NEW",
     "effects": {
@@ -2011,8 +2016,6 @@
     "statLives": "LIVES",
     "statEraPoints": "ERA POINTS",
     "statGoal": "GOAL",
-    "statMissing": "YOU MISSED",
-    "pts": "PTS",
     "threshold": "THRESHOLD: THE ERA'S LAST LEVEL",
     "eraBonus": "END OF ERA: SECONDS BACK",
     "levelDone": "LEVEL {{level}} CLEARED!",
@@ -2284,7 +2287,10 @@
     },
     "landNight": "{{land}} UNDER THE ECLIPSE",
     "crossLevel": "LEVEL {{level}}",
-    "crossThreshold": "THE THRESHOLD"
+    "crossThreshold": "THE THRESHOLD",
+    "failed": {
+      "level": "LEVEL {{level}} · {{points}} OF {{goal}}"
+    }
   },
   "modes": {
     "arcade": "ENDLESS",
@@ -4683,7 +4689,8 @@
         "rounds": "Rounds",
         "exits": "Where they leave",
         "games": "All its games",
-        "rooms": "Rooms"
+        "rooms": "Rooms",
+        "answers": "What they enter"
       }
     },
     "fiesta": {
@@ -4707,7 +4714,18 @@
         "timeSub": "half take less",
         "players": "Players per party",
         "games": "Games per party",
-        "emojis": "Emojis sent"
+        "emojis": "Emojis sent",
+        "rounds": "Rounds",
+        "failed": "Nobody gets it",
+        "failedSub": "of the rounds (as a team, not made)",
+        "refused": "Refused",
+        "refusedSub": "of {{n}} answers",
+        "idle": "Do nothing",
+        "idleSub": "players per round",
+        "firstTry": "First answer",
+        "phones": "{{n}} with phones only",
+        "roundsSub_one": "in {{count}} game played",
+        "roundsSub_other": "in {{count}} games played"
       },
       "lists": "List picked",
       "chooses": "How games come out",
@@ -4724,7 +4742,12 @@
         "players": "How many played in each party.",
         "leftAfter": "Only parties that did not reach the podium.",
         "leftIn": "The game that was on when it was left.",
-        "mods": "Share of the games with each twist."
+        "mods": "Share of the games with each twist.",
+        "byGame": "A failed round is one nobody gets right (as a team, one not made). Tap a game to see only its data.",
+        "refusedWords": "The ones most people try. “Doesn't exist”: if one does, the dictionary is missing it.",
+        "whys": "Also the ones sent at the wrong time or twice.",
+        "lost": "Tap one to see what was there and what each one put in.",
+        "cutIn": "{{n}} parties. The game that was on."
       },
       "c": {
         "game": "Game",
@@ -4744,7 +4767,15 @@
         "wrong": "Wrong",
         "mod": "Twist",
         "games": "Games",
-        "result": "Result"
+        "result": "Result",
+        "again": "Replayed",
+        "failed": "Failed",
+        "tries": "Answers/pl.",
+        "refused": "Refused",
+        "why": "Reason",
+        "idle": "Do nothing",
+        "firstTry": "1st answer",
+        "times": "Times"
       },
       "gamesN_one": "{{count}} game",
       "gamesN_other": "{{count}} games",
@@ -4756,7 +4787,61 @@
         "none": "Not made"
       },
       "roundsN": "{{n}}/{{of}} rounds",
-      "resultNote": "Together: the challenge is the team's, and it can be missed even with more right answers than wrong ones (in FILL IT, for one, everybody has to get the round right). With several rounds, 4 out of 5 make it. Everyone for themselves: the rounds somebody got right. Right and wrong answers add up each player's; not answering doesn't count as wrong."
+      "resultNote": "Together: the challenge is the team's, and it can be missed even with more right answers than wrong ones (in FILL IT, for one, everybody has to get the round right). With several rounds, 4 out of 5 make it. Everyone for themselves: the rounds somebody got right. Right and wrong answers add up each player's; not answering doesn't count as wrong.",
+      "noneRounds": "Nothing yet: kept from this version on",
+      "noneCut": "None",
+      "roundsNote": "What each player writes, taps or votes in each round. Kept from this version on, for a year, without names and leaving out the practice rounds.",
+      "everyGame": "Every game",
+      "byGame": "How each game goes",
+      "refusedWords": "Words that were refused",
+      "whys": "Why they are refused",
+      "lost": "Rounds nobody got",
+      "shown": "On screen",
+      "answer": "It was",
+      "gotIt": "Made it",
+      "nobody": "Nobody got it",
+      "playerN": "Player {{n}}",
+      "pointsN": "{{n}} points",
+      "nothing": "Did nothing",
+      "noTries": "Sent nothing",
+      "seeParty": "See the party",
+      "roundN": "Round {{n}}",
+      "openGame": "Tap a game to see what each one did.",
+      "noTv": "phones only",
+      "againN_one": "{{count}} game played again",
+      "againN_other": "{{count}} games played again",
+      "goneN_one": "{{count}} player offline at the end",
+      "goneN_other": "{{count}} players offline at the end",
+      "early": "Ended early from OPTIONS",
+      "cutIn": "Ended early from OPTIONS",
+      "said": {
+        "yes": "It exists",
+        "no": "It doesn't exist"
+      },
+      "why": {
+        "notWord": "Doesn't exist",
+        "misfit": "Exists, but not good there",
+        "notOnBoard": "Not on the board",
+        "repeat": "Repeated",
+        "banned": "Has the banned letter",
+        "fake": "Has a fake letter",
+        "turn": "Not their turn",
+        "wait": "Had to wait",
+        "short": "Too short",
+        "done": "Already had it",
+        "wrongSolve": "Wasn't that word",
+        "oneLetter": "Changes more than one letter",
+        "noPath": "No way from there",
+        "size": "Not that length",
+        "start": "Doesn't start like that",
+        "real": "Exists, and it had to be made up",
+        "letters": "Its letters are gone",
+        "order": "Not what was asked for",
+        "part": "Piece of a longer one",
+        "wrong": "Wrong",
+        "early": "Too soon"
+      },
+      "noneOfThese": "None"
     },
     "rooms": {
       "kpi": {
@@ -4801,7 +4886,7 @@
       }
     },
     "visits": {
-      "note": "Devices that open the game each day, and how many get to play. Anonymous totals: who they are, their IP and their device are not kept. Counted since this version.",
+      "note": "Devices that open the game each day, and how many get to play. Anonymous totals: who they are, their IP and their device are not kept. Counted since this version. Admin accounts aren't counted.",
       "none": "No visits yet",
       "playN": "{{pct}} play",
       "play": "Play",

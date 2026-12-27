@@ -277,6 +277,15 @@ export async function saveFiestaProgress(
   await supabase.rpc("save_fiesta_progress", { p_code: code, p_scores: scores, p_data: withApp(data) });
 }
 
+/** What was put in in one of its games, once it's over (table fiesta_games,
+ *  for the admin page). Without its migration, nothing */
+let noFiestaGames = false;
+export async function saveFiestaGame(code: string, n: number, game: string, detail: object): Promise<void> {
+  if (noFiestaGames) return;
+  const { error } = await supabase.rpc("save_fiesta_game", { p_code: code, p_n: n, p_game: game, p_data: detail });
+  if (error?.code === "PGRST202") noFiestaGames = true;
+}
+
 /** The party ended without keeping it: what it had sent goes, so that closing
  *  the room doesn't put it in the history (migration fiesta_discard) */
 export async function discardFiesta(code: string): Promise<void> {

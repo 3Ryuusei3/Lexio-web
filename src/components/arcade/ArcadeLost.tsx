@@ -1,7 +1,7 @@
 /**
  * INFINITO arcade's end, two screens: first the points era by era (like an
- * era's end, with the final score), then the stats like BABEL's: five
- * numbers, where the points came from, the last words and the ranking.
+ * era's end, with the final score), then the stats like BABEL's: six
+ * numbers (the last goal among them), where the points came from, the last words and the ranking.
  */
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -21,6 +21,7 @@ import { eraOf } from "../../modes/arcade/eras";
 import type { ArcadeRun } from "../../modes/arcade/run";
 import type Word from "../../types/Word";
 import Chevron from "../../atoms/Chevron";
+import LevelFailed from "./LevelFailed";
 
 const duration = (ms: number) => {
   const s = Math.max(0, Math.round(ms / 1000));
@@ -65,11 +66,14 @@ export default function ArcadeLost({
   const [tab, setTab] = useState<"summary" | "last" | "ranking">("summary");
   // First the points era by era, then the stats
   const [step, setStep] = useState<"points" | "stats">("points");
-  const missing = last ? Math.max(0, last.goalPoints - last.letterPoints) : 0;
-
 
   if (step === "points")
-    return <ArcadeFinalPoints run={run} level={level} onExit={onExit} onNext={() => setStep("stats")} />;
+    return (
+      <>
+        <LevelFailed last={last} />
+        <ArcadeFinalPoints run={run} level={level} onExit={onExit} onNext={() => setStep("stats")} />
+      </>
+    );
 
   const action = (
     <div className="arcade-actions">
@@ -119,10 +123,12 @@ export default function ArcadeLost({
       {(!isMobile || tab === "summary") && (
         <div className="stat-grid babel-v4-stats arcade-lost__stats">
           <StatBox accent="pink" label={t("arcade.end.level")} value={level} size="sm" />
+          {last && last.goalPoints > 0 && (
+            <StatBox accent="orange" label={t("common.goal")} value={`${last.letterPoints}/${last.goalPoints}`} size="sm" />
+          )}
           <StatBox accent="yellow" label={t("arcade.end.score")} value={fmtNum(totalPoints)} size="sm" />
           <StatBox accent="cyan" label={t("arcade.end.duration")} value={duration(endedAt - startedAt)} size="sm" />
           <StatBox accent="green" label={isMobile ? t("arcade.end.perfects") : t("common.perfectRounds")} value={perfects} size="sm" />
-          <StatBox accent="orange" label={t("arcade.statMissing")} value={`${missing} ${t("arcade.pts")}`} size="sm" />
           <StatBox accent="white" label={t("arcade.statEra")} value={eraOf(level)} size="sm" />
         </div>
       )}

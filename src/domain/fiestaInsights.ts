@@ -38,6 +38,8 @@ export interface FiestaGameInsight {
   timed: number;
   /** Turned down from its rules */
   off: number;
+  /** Played again from its points */
+  again: number;
   hits: number;
   misses: number;
   /** Average points a player gets, and players with none */
@@ -75,6 +77,11 @@ export interface FiestaInsights {
   mods: Count[];
   leftAfter: Count[];
   leftIn: Count[];
+  /** Ended from OPCIONES: how many, and the games that were on */
+  early: number;
+  cutIn: Count[];
+  /** Without a main screen */
+  phones: number;
 }
 
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
@@ -91,7 +98,7 @@ export function computeFiesta(rows: readonly FiestaPartyRow[]): FiestaInsights {
     let g = games.get(game);
     if (!g) {
       g = {
-        game, played: 0, parties: 0, together: 0, playSec: null, rulesSec: null, practised: 0, timed: 0, off: 0,
+        game, played: 0, parties: 0, together: 0, playSec: null, rulesSec: null, practised: 0, timed: 0, off: 0, again: 0,
         hits: 0, misses: 0, avgPoints: null, zero: 0, seats: 0, firstSec: null, full: 0, half: 0, none: 0,
         in: new Set(), play: [], rules: [], first: [], points: [],
       };
@@ -107,7 +114,7 @@ export function computeFiesta(rows: readonly FiestaPartyRow[]): FiestaInsights {
       byKey: () => [...m].map(([key, n]) => ({ key, n })).sort((a, b) => Number(a.key) - Number(b.key)),
     };
   };
-  const [lists, chooses, counts, players, mods, leftAfter, leftIn] = Array.from({ length: 7 }, tally);
+  const [lists, chooses, counts, players, mods, leftAfter, leftIn, cutIn] = Array.from({ length: 8 }, tally);
 
   for (const r of rows) {
     const f = r.fiesta;
@@ -119,7 +126,9 @@ export function computeFiesta(rows: readonly FiestaPartyRow[]): FiestaInsights {
       leftAfter.add(f.at.n);
       leftIn.add(f.at.g);
     }
+    cutIn.add(f?.cut?.g);
     for (const id of f?.off ?? []) of(id).off += 1;
+    for (const i of f?.again ?? []) if (f?.games?.[i]?.g) of(f.games[i].g).again += 1;
     for (const g of f?.games ?? []) {
       if (!g?.g) continue;
       const a = of(g.g);
@@ -173,5 +182,8 @@ export function computeFiesta(rows: readonly FiestaPartyRow[]): FiestaInsights {
     mods: mods.byCount(),
     leftAfter: leftAfter.byKey(),
     leftIn: leftIn.byCount(),
+    early: rows.filter((r) => r.fiesta?.early).length,
+    cutIn: cutIn.byCount(),
+    phones: rows.filter((r) => r.fiesta?.phones).length,
   };
 }

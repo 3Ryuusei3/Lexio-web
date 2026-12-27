@@ -595,6 +595,26 @@ html.adm-page body::after {
   white-space: normal;
 }
 
+/* FIESTA: a round and what each one put in */
+.adm-tries + .adm-tries {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.adm-tries dd > span > small {
+  margin-left: 6px;
+}
+.adm-tries dd > span > small.is-label {
+  margin: 0 5px 0 0;
+}
+.adm-shown {
+  display: inline-block;
+  max-width: 340px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
 .adm-tag {
   margin-left: 6px;
   padding: 1px 6px;

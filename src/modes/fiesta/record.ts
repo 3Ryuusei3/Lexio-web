@@ -8,6 +8,7 @@
  * store: kept for a reload, not sent to the phones).
  */
 import type { FiestaRunState } from "../../store/useFiestaStore";
+import { stepDetail, type DetailLog } from "./detail";
 import type { FiestaGameId, FiestaPhase } from "./types";
 
 /** ms on the rules, playing (its rounds and their results) and practising */
@@ -23,6 +24,12 @@ export interface FiestaTrack {
   games: GameTimes[];
   /** Games turned down from their rules (once each time) */
   off: FiestaGameId[];
+  /** Games played again from their points (their places in `history`) */
+  again?: number[];
+  /** The party was ended (OPCIONES) with this game on */
+  cut?: { g: FiestaGameId; screen: FiestaPhase };
+  /** What was put in in the game on (see ./detail) */
+  log?: DetailLog;
 }
 
 const NONE: GameTimes = [0, 0, 0];
@@ -33,6 +40,16 @@ export const startTrack = (now: number): FiestaTrack => ({ ms: 0, upTo: now, now
 const slotOf = (phase: FiestaPhase, practice: boolean) =>
   phase === "explain" ? 0 : phase === "order" || phase === "play" || phase === "result" ? (practice ? 2 : 1) : null;
 
+/** (whatever goes wrong with the notes, the party goes on) */
+const detailOf: typeof stepDetail = (log, prev, next, now) => {
+  try {
+    return stepDetail(log, prev, next, now);
+  } catch (e) {
+    console.error("Error noting a FIESTA round:", e);
+    return {};
+  }
+};
+
 /** The party goes from one state to the next: the time since the last one is
  *  counted, and the games that end or are turned down */
 export function stepTrack(prev: FiestaRunState, next: FiestaRunState, now: number): FiestaTrack {
@@ -41,10 +58,16 @@ export function stepTrack(prev: FiestaRunState, next: FiestaRunState, now: numbe
   const times: GameTimes = [...t.now];
   const slot = slotOf(prev.phase, prev.practice);
   if (slot !== null) times[slot] += passed;
-  const base = { ...t, ms: t.ms + passed, upTo: now };
-  if (next.history.length > prev.history.length) return { ...base, now: [...NONE], games: [...t.games, times] };
+  const base = { ...t, ms: t.ms + passed, upTo: now, log: detailOf(t.log ?? {}, prev, next, now) };
+  // (a new game: its notes start empty)
+  const fresh = { now: [...NONE] as GameTimes, log: {} };
+  if (next.history.length > prev.history.length) return { ...base, ...fresh, games: [...t.games, times] };
   if (prev.phase === "explain" && next.phase === "roulette" && prev.game) {
-    return { ...base, now: [...NONE], off: [...t.off, prev.game] };
+    return { ...base, ...fresh, off: [...t.off, prev.game] };
+  }
+  if (prev.phase === "score" && next.phase === "explain") return { ...base, now: times, again: [...(t.again ?? []), next.history.length] };
+  if (next.phase === "podium" && next.ended && prev.game && slot !== null) {
+    return { ...base, now: times, cut: { g: prev.game, screen: prev.phase } };
   }
   return { ...base, now: times };
 }
@@ -89,6 +112,15 @@ export interface FiestaRecord {
   /** Emojis sent */
   emojis?: number;
   off?: string[];
+  /** Without a main screen */
+  phones?: boolean;
+  /** Games played again from their points (places in `games`) */
+  again?: number[];
+  /** Ended from OPCIONES before its last game, and the game that was on */
+  early?: boolean;
+  cut?: { g: string; screen: string };
+  /** How many the party went on without, at its end */
+  gone?: number;
   /** Where it was when it was sent: how many games it had, the one on and
    *  its screen (only while it goes on) */
   at?: { n: number; g?: string; screen: string };
@@ -113,6 +145,11 @@ export function fiestaRecord(s: FiestaRunState): FiestaRecord {
     ms: track ? Math.round(track.ms) : undefined,
     emojis: s.reactions[s.reactions.length - 1]?.n ?? 0,
     off: track?.off.length ? track.off : undefined,
+    phones: s.phones || undefined,
+    again: track?.again,
+    early: s.ended ? true : undefined,
+    cut: track?.cut,
+    gone: s.bench?.length || undefined,
     at: s.phase === "podium" ? undefined : { n: s.history.length, g: s.game ?? undefined, screen: s.phase },
     games: s.history.map((g, i) => ({
       g: g.game,

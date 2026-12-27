@@ -9,6 +9,7 @@ import { change, digest, sumBy } from "../domain/adminStats";
 import Babel from "./Babel";
 import Exits from "./Exits";
 import Fiesta from "./Fiesta";
+import FiestaRounds from "./FiestaRounds";
 import { GamesTable } from "./People";
 import Rooms from "./Rooms";
 import Rounds from "./Rounds";
@@ -16,13 +17,13 @@ import { byDifficulty, DIFFICULTIES, DIFFICULTY_COLORS, MODE_COLORS, useDays, us
 import { gamesHref, modeHref, useFilters, type Mode } from "./nav";
 import { Bars, HBars, Kpis, Panel, Status } from "./ui";
 
-type Tab = "overview" | "babel" | "minigames" | "parties" | "rounds" | "rooms" | "exits";
+type Tab = "overview" | "babel" | "minigames" | "parties" | "answers" | "rounds" | "rooms" | "exits";
 const TABS: Record<Mode, Tab[]> = {
   arcade: ["overview", "rounds", "rooms", "exits"],
   babel: ["overview", "babel", "rounds", "rooms", "exits"],
   sprint: ["overview", "rounds", "rooms", "exits"],
   daily: ["overview", "rounds", "exits"],
-  fiesta: ["overview", "minigames", "parties", "rooms"],
+  fiesta: ["overview", "minigames", "answers", "parties", "rooms"],
   infinite: ["overview", "rounds", "rooms", "exits"],
 };
 
@@ -44,6 +45,7 @@ export default function ModePage({ mode, tab: asked }: { mode: Mode; tab?: strin
       {tab === "overview" && <Overview mode={mode} />}
       {tab === "babel" && <Babel />}
       {(tab === "minigames" || tab === "parties") && <Fiesta view={tab} />}
+      {tab === "answers" && <FiestaRounds />}
       {tab === "rounds" && <Rounds mode={mode} />}
       {tab === "rooms" && <Rooms mode={mode} />}
       {tab === "exits" && <Exits mode={mode} />}

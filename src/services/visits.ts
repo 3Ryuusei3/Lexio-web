@@ -10,7 +10,9 @@
  *   play    first game of the day, also in someone else's room
  *   return  a new one is back another day (added to its first day)
  *
- * Production only; not the admin page, robots, nor browsers that ask not to
+ * Production only; not the admins (count_visit leaves out whoever is signed in
+ * as one, migration 20270123120000_fiesta_games; here, any device where one
+ * has been), the admin page, robots, nor browsers that ask not to
  * be tracked. Offline it waits for the next time.
  */
 import { supabase } from "../lib/supabase";
@@ -23,6 +25,8 @@ const KEY = "lexio-visits";
 /** (utils/deviceId: every device that had opened the game has one) */
 const DEVICE_KEY = "lexio-device-id";
 const MAX_WAITING = 20;
+/** (services/admin: an admin's account is or has been in on this device) */
+const ADMIN_KEY = "lexio-admin";
 
 type Step = "open" | "name" | "play" | "return";
 interface Origin {
@@ -124,7 +128,16 @@ function open(): Saved | null {
   return save(s) ? s : null;
 }
 
+const isAdmins = () => {
+  try {
+    return localStorage.getItem(ADMIN_KEY) !== null;
+  } catch {
+    return false;
+  }
+};
+
 function note() {
+  if (isAdmins()) return;
   const s = open();
   if (!s) return;
   const { mode, playerName } = useGameStore.getState();

@@ -36,7 +36,7 @@ export default function Fiesta({ view }: { view: "minigames" | "parties" }) {
       <Kpis
         color={MODE_COLORS.fiesta}
         items={[
-          { label: t("admin.fiesta.kpi.parties"), value: f.n(res.parties), sub: t("admin.fiesta.kpi.left", { n: res.left }), to: link({}) },
+          { label: t("admin.fiesta.kpi.parties"), value: f.n(res.parties), sub: `${t("admin.fiesta.kpi.left", { n: res.left })}${res.phones ? ` · ${t("admin.fiesta.kpi.phones", { n: res.phones })}` : ""}`, to: link({}) },
           { label: t("admin.fiesta.kpi.podium"), value: f.pct(res.finished, res.parties), sub: t("admin.fiesta.kpi.podiumSub"), to: link({ state: "finished" }) },
           { label: t("admin.fiesta.kpi.time"), value: f.ms(res.medianMs), sub: t("admin.fiesta.kpi.timeSub") },
           { label: t("admin.fiesta.kpi.players"), value: f.n(res.avgPlayers, 1) },
@@ -58,6 +58,7 @@ export default function Fiesta({ view }: { view: "minigames" | "parties" }) {
               { key: "game", label: t("admin.fiesta.c.game"), align: "left", value: (g) => game(g.game) },
               { key: "played", label: t("admin.fiesta.c.played"), value: (g) => g.played },
               { key: "off", label: t("admin.fiesta.c.off"), value: (g) => g.off },
+              { key: "again", label: t("admin.fiesta.c.again"), value: (g) => g.again },
               { key: "time", label: t("admin.fiesta.c.time"), value: (g) => g.playSec, render: (g) => sec(g.playSec) },
               { key: "rules", label: t("admin.fiesta.c.rules"), value: (g) => g.rulesSec, render: (g) => sec(g.rulesSec) },
               { key: "practice", label: t("admin.fiesta.c.practice"), value: (g) => (g.timed ? g.practised / g.timed : -1), render: (g) => <Rate a={g.practised} b={g.timed} /> },
@@ -89,6 +90,9 @@ export default function Fiesta({ view }: { view: "minigames" | "parties" }) {
           </Panel>
           <Panel title={t("admin.fiesta.leftIn")} hint={t("admin.fiesta.hint.leftIn")}>
             <HBars color={MODE_COLORS.fiesta} rows={bars(res.leftIn, game, res.left, "leftIn")} empty={t("admin.fiesta.noneLeft")} />
+          </Panel>
+          <Panel title={t("admin.fiesta.cutIn")} hint={t("admin.fiesta.hint.cutIn", { n: res.early })}>
+            <HBars color={MODE_COLORS.fiesta} rows={res.cutIn.map((r) => ({ label: game(r.key), value: r.n, sub: pct(r.n, res.early) }))} empty={t("admin.fiesta.noneCut")} />
           </Panel>
           <Panel title={t("admin.fiesta.mods")} hint={t("admin.fiesta.hint.mods")}>
             <HBars color={MODE_COLORS.fiesta} rows={bars(res.mods, (k) => t(`fiesta.mod.${k}.name`, { defaultValue: k }), played, "mod")} />
