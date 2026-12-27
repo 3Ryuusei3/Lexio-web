@@ -14,7 +14,7 @@ import { useRoomRealtimeStore } from "../../realtime/roomRealtime";
 import { saveRoomSession } from "../../realtime/roomSession";
 import { resetFiesta } from "../../modes/fiesta/controller";
 import { Burst, PlayerTile, PodiumBlocks, ReactBar, ReactionsLayer, placeOf, useMe } from "./parts";
-import { CountUp } from "./FiestaScore";
+import CountUp from "../../atoms/CountUp";
 import TvFrame from "./TvFrame";
 import FitText from "../../atoms/FitText";
 import { leaveToHome } from "../../utils/leaveToHome";

@@ -8,6 +8,7 @@ import { showToast } from "../../atoms/Toast";
 import useRandomWords from "../../hooks/useRandomWords";
 import useBabelStore from "../../store/useBabelStore";
 import useGameStore from "../../store/useGameStore";
+import useGameFields from "../../store/useGameFields";
 import { startRound } from "../../services/multiplayer";
 import { roomRealtime } from "../../realtime/roomRealtime";
 
@@ -19,7 +20,17 @@ export default function BabelRoomStarting() {
   const { t } = useTranslation();
   const floor = useBabelStore((s) => s.floor);
   const notice = useBabelStore((s) => s.notice);
-  const { role, roomCode, gameDifficulty, randomWord } = useGameStore();
+  const {
+    role,
+    roomCode,
+    gameDifficulty,
+    randomWord,
+  } = useGameFields(
+    "role",
+    "roomCode",
+    "gameDifficulty",
+    "randomWord",
+  );
   const isHost = role === "host";
   // The word of this floor (host only: the hook does nothing on phones)
   useRandomWords(gameDifficulty, !isHost);

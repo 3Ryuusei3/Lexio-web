@@ -22,6 +22,7 @@ import useRandomWords from "../hooks/useRandomWords";
 import useSetMechanics from "../hooks/useSetMechanics";
 
 import useGameStore from "../store/useGameStore";
+import useGameFields from "../store/useGameFields";
 
 import levelPassedSound from "../assets/sounds/win.mp3";
 
@@ -61,7 +62,25 @@ export default function GameLobby() {
     numberOfRounds,
     numberOfPerfectRounds,
     volume,
-  } = useGameStore();
+  } = useGameFields(
+    "playerName",
+    "setMode",
+    "totalPoints",
+    "level",
+    "lastRoundPoints",
+    "levelsToAdvance",
+    "lastLevelWords",
+    "gameTime",
+    "gameMechanics",
+    "gameDifficulty",
+    "players",
+    "role",
+    "roomCode",
+    "randomWord",
+    "numberOfRounds",
+    "numberOfPerfectRounds",
+    "volume",
+  );
 
   const isMulti = players === "multi";
   const isPlayer = isMulti && role === "player";

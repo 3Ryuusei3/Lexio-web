@@ -18,7 +18,7 @@ import { Shell } from "./ArcadeBetween";
 import ArcadeMap from "./ArcadeMap";
 import { fmtNum } from "./ArcadeParts";
 import ArcadeScoreRows from "./ArcadeScoreRows";
-import CountUp from "./CountUp";
+import CountUp from "../../atoms/CountUp";
 
 const STEP_MS = 300;
 

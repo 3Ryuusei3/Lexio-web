@@ -11,9 +11,9 @@ import { playPerfect, preloadSfx, sfx } from "../../utils/sfx";
 import { boardComplete } from "./hints";
 import type { PescaRound, PescaX } from "./games2";
 import type { FarolX } from "./games6";
-import { TICTAC_ORDER_MS, type TictacX } from "./games7";
+import type { TictacX } from "./games7";
 import type { FalsoX } from "./games8";
-import type { FiestaGameId, GameResult } from "./types";
+import { TICTAC_ORDER_MS, type FiestaGameId, type GameResult } from "./types";
 import type { Attempt } from "./words";
 
 /** The sound of a round's result */

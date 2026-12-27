@@ -22,6 +22,7 @@ import useProgressBar from "./../hooks/useProgressBar";
 import useGameEngine from "../hooks/useGameEngine";
 
 import useGameStore from "../store/useGameStore";
+import useGameFields from "../store/useGameFields";
 import useBabelStore from "../store/useBabelStore";
 import BabelFxLayer from "../atoms/BabelFxLayer";
 import { dbDifficulty, useActiveMode, useLevelConfig } from "../modes";
@@ -147,7 +148,35 @@ export default function GameScreen() {
     setPreviousRoundsWords,
     currentChallengeNumber,
     dailyBoard,
-  } = useGameStore();
+  } = useGameFields(
+    "mode",
+    "playerName",
+    "role",
+    "players",
+    "roomCode",
+    "playerId",
+    "setMode",
+    "gameTime",
+    "randomWord",
+    "possibleWords",
+    "totalPoints",
+    "setTotalPoints",
+    "setLastRoundPoints",
+    "level",
+    "setLevel",
+    "levelsToAdvance",
+    "setLevelsToAdvance",
+    "setLastLevelWords",
+    "lastLevelWords",
+    "gameMechanics",
+    "gameDifficulty",
+    "volume",
+    "numberOfRounds",
+    "numberOfPerfectRounds",
+    "setPreviousRoundsWords",
+    "currentChallengeNumber",
+    "dailyBoard",
+  );
 
   const isPlayer = players === "multi" && role === "player";
   const effectiveVolume = isPlayer ? 0 : volume;

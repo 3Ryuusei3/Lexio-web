@@ -23,6 +23,7 @@ import HelpButton from "../atoms/HelpButton";
 import BackHomeButton from "../atoms/BackHomeButton";
 
 import useGameStore from "../store/useGameStore";
+import useGameFields from "../store/useGameFields";
 import { resetArcadeRun } from "../store/useArcadeStore";
 import useMobileLayout from "../hooks/useMobileLayout";
 import useLanguageWords from "../hooks/useLanguageWords";
@@ -71,7 +72,39 @@ export default function GameLost() {
     currentChallengeNumber,
     dailySaved,
     dailySeconds,
-  } = useGameStore();
+  } = useGameFields(
+    "setMode",
+    "totalPoints",
+    "setTotalPoints",
+    "level",
+    "setLevel",
+    "playerName",
+    "highestScore",
+    "setHighestScore",
+    "lastLevelWords",
+    "setGameMechanics",
+    "setGameTime",
+    "setLevelsToAdvance",
+    "players",
+    "role",
+    "numberOfRounds",
+    "setNumberOfRounds",
+    "numberOfPerfectRounds",
+    "setNumberOfPerfectRounds",
+    "gameDifficulty",
+    "volume",
+    "roomCode",
+    "setRoomCode",
+    "setRoomId",
+    "setPlayerId",
+    "setRandomWord",
+    "setPossibleWords",
+    "setHiddenLetterIndex",
+    "setPreviousRoundsWords",
+    "currentChallengeNumber",
+    "dailySaved",
+    "dailySeconds",
+  );
 
   const activeModeId = useActiveMode().id;
   const isDailyChallenge = activeModeId === "daily";

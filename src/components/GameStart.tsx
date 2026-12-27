@@ -24,6 +24,7 @@ import useRoomManager from "../hooks/useRoomManager";
 import useMobileLayout from "../hooks/useMobileLayout";
 
 import useGameStore from "../store/useGameStore";
+import useGameFields from "../store/useGameFields";
 import { usePageScene } from "../store/usePageScene";
 import { resetArcadeRun } from "../store/useArcadeStore";
 import useAuthStore from "../store/useAuthStore";
@@ -161,7 +162,36 @@ export default function GameStart() {
     setPreviousRoundsWords,
     gameMode,
     setGameMode,
-  } = useGameStore();
+  } = useGameFields(
+    "playerName",
+    "setNameModalOpen",
+    "hostPlays",
+    "setHostPlays",
+    "groupName",
+    "setGroupName",
+    "setMode",
+    "gameMechanics",
+    "level",
+    "setLevel",
+    "setGameDifficulty",
+    "gameDifficulty",
+    "volume",
+    "players",
+    "setPlayers",
+    "setRoomCode",
+    "setRole",
+    "setRoomId",
+    "setPlayerId",
+    "setTotalPoints",
+    "setGameMechanics",
+    "setGameTime",
+    "setNumberOfPerfectRounds",
+    "setNumberOfRounds",
+    "setLevelsToAdvance",
+    "setPreviousRoundsWords",
+    "gameMode",
+    "setGameMode",
+  );
   const [howToPlayModal, setHowToPlayModal] = useState(false);
   const [howToEverOpen, setHowToEverOpen] = useState(false);
   useEffect(() => {

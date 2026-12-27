@@ -585,105 +585,6 @@
     gap: 0.5rem;
   }
 }
-// Floor summary
-.babel-floor-summary {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: start;
-  gap: 1.25rem;
-  width: min(100%, 64rem);
-
-  &__main {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-  }
-  &__words {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    height: 100%;
-
-    > :last-child {
-      flex: 1 1 auto;
-    }
-  }
-  // Stat titles in one line
-  .stat-box > p {
-    white-space: nowrap;
-  }
-
-  &__stats {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-auto-flow: row;
-  }
-}
-.mobile .babel-floor-summary {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.875rem;
-
-  &__stats {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-.babel-next {
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-  padding: 0.625rem 0.875rem;
-  text-align: left;
-  background: var(--clr-dark);
-  border: var(--ink-w) solid var(--clr-babel);
-  border-radius: 1rem;
-  box-shadow: 0 0.25rem 0 var(--clr-ink);
-
-  &--boss {
-    border-color: var(--clr-lose);
-  }
-  &__head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.5rem;
-
-    strong {
-      font-weight: 400;
-      font-size: 1.125rem;
-      color: var(--clr-babel);
-    }
-  }
-  &--boss &__head strong {
-    color: var(--clr-lose);
-  }
-  &__tag {
-    padding: 0 0.5rem;
-    font-size: 0.6875rem;
-    color: var(--clr-ink);
-    background: var(--clr-babel);
-    border: 0.125rem solid var(--clr-ink);
-    border-radius: 0.5rem;
-  }
-  &--boss &__tag {
-    background: var(--clr-lose);
-  }
-  &__facts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.375rem;
-    margin: 0.125rem 0 0;
-    padding: 0;
-    list-style: none;
-
-    li {
-      padding: 0.125rem 0.625rem;
-      font-size: 0.8125rem;
-      color: var(--clr-cream);
-      background: var(--clr-bg-primary-dim);
-      border: 0.125rem solid var(--clr-ink);
-      border-radius: 0.5rem;
-    }
-  }
-}
 
 // ── Floor: HUD, badges, input row, desktop status row, boss ────────────────
 .babel-coin {
@@ -830,16 +731,29 @@ button.game-hud__card.babel-level {
       background: var(--clr-lose);
       transition: width 0.3s ease-out;
     }
-    &.is-now {
+  }
+  // (the current one's ring beats all floor long: a layer of its own that
+  // fades, so the bar isn't painted again on every frame; outside the
+  // piece, which clips)
+  &__slot {
+    flex: 1 1 0;
+    display: flex;
+    position: relative;
+
+    &.is-now::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 0.5rem;
       outline: 0.125rem solid var(--clr-cream);
-      outline-offset: 0;
+      pointer-events: none;
       animation: babel-piece-now 1.2s ease-in-out infinite;
     }
   }
 }
 @keyframes babel-piece-now {
   50% {
-    outline-color: transparent;
+    opacity: 0;
   }
 }
 .mobile .game-hud__card.babel-level {
@@ -929,15 +843,6 @@ button.game-hud__card.babel-level {
   border: 0.125rem solid var(--clr-ink);
   border-radius: 50%;
 }
-.babel-wait {
-  flex: 0 0 auto;
-  padding: 0.25rem 0.625rem;
-  font-size: 0.875rem;
-  color: var(--clr-ink);
-  background: var(--clr-accent-primary);
-  border: 0.125rem solid var(--clr-ink);
-  border-radius: 0.75rem;
-}
 .babel-input-hint {
   margin-top: 0.375rem;
   font-size: 0.6875rem;
@@ -950,19 +855,6 @@ button.game-hud__card.babel-level {
     padding-inline: 0.625rem;
     font-size: 0.875rem;
   }
-}
-
-.babel-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  padding: 0.1875rem 0.625rem;
-  font-size: 0.9375rem;
-  color: var(--clr-cream);
-  background: var(--clr-dark);
-  border: var(--ink-w) solid var(--clr-ink);
-  border-radius: 999px;
-  box-shadow: 0 0.1875rem 0 var(--clr-ink);
 }
 
 // Boss: name and phase hanging over the board; the blackout's shout
@@ -1063,38 +955,6 @@ button.game-hud__card.babel-level {
   .babel-card.is-sold.is-stamped {
     animation: babel-bought 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) 0.5s backwards;
   }
-  &__head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.75rem;
-    width: min(100%, 52rem);
-    font-size: 0.8125rem;
-    color: var(--clr-muted);
-    text-align: left;
-  }
-  &__price {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.375rem;
-    width: 100%;
-    margin-top: auto;
-  }
-  &__buy {
-    flex: 1 1 auto;
-    padding: 0.125rem 0.375rem;
-    font-size: 0.8125rem;
-    color: var(--clr-ink);
-    background: var(--clr-accent-primary);
-    border: 0.125rem solid var(--clr-ink);
-    border-radius: 0.5rem;
-  }
-  &__sold {
-    margin-top: auto;
-    font-size: 0.8125rem;
-    color: var(--clr-still);
-  }
   &__message {
     margin: 0;
     color: var(--clr-accent-primary);
@@ -1113,41 +973,6 @@ button.game-hud__card.babel-level {
   }
   &__leave {
     min-width: 18rem;
-  }
-}
-.babel-wallet {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  padding: 0.125rem 0.875rem;
-  font-size: 1.5rem;
-  color: var(--clr-ink);
-  background: var(--clr-accent-primary);
-  border: var(--ink-w) solid var(--clr-ink);
-  border-radius: 999px;
-  box-shadow: 0 0.25rem 0 var(--clr-ink);
-
-  .babel-coin {
-    width: 1.375rem;
-    height: 1.375rem;
-    font-size: 0.75rem;
-  }
-}
-.babel-price {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  padding: 0.0625rem 0.4375rem;
-  font-size: 0.875rem;
-  color: var(--clr-ink);
-  background: var(--clr-accent-primary);
-  border: 0.125rem solid var(--clr-ink);
-  border-radius: 0.5rem;
-
-  .babel-coin {
-    width: 0.875rem;
-    height: 0.875rem;
-    font-size: 0.5rem;
   }
 }
 .mobile .babel-shop {
@@ -1192,30 +1017,8 @@ button.game-hud__card.babel-level {
     width: 100%;
     text-align: left;
   }
-  &__tower {
-    display: flex;
-    flex-direction: column;
-    gap: 0.375rem;
-    width: min(100%, 56rem);
-  }
-  &__words {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-
-    > * {
-      flex: 1 1 auto;
-    }
-  }
   &__ranking {
     width: min(100%, 36rem);
-  }
-  &__head {
-    display: flex;
-    justify-content: space-between;
-    gap: 0.5rem;
-    font-size: 0.75rem;
-    color: var(--clr-muted);
   }
   &__rows {
     display: flex;
@@ -1224,17 +1027,6 @@ button.game-hud__card.babel-level {
     margin: 0;
     padding: 0;
     list-style: none;
-  }
-  &__cards {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-
-    small {
-      font-size: 0.6875rem;
-      color: var(--clr-muted);
-    }
   }
   &__actions {
     display: flex;
@@ -1246,9 +1038,6 @@ button.game-hud__card.babel-level {
       flex: 0 1 18rem;
     }
   }
-}
-.mobile .babel-summary {
-  grid-template-columns: minmax(0, 1fr);
 }
 .babel-screen--end > .babel-owned,
 .babel-screen--end > .babel-scroll > .babel-owned {
@@ -1671,12 +1460,6 @@ button.game-hud__card.babel-level {
   border-color: var(--babel-pact-label);
 }
 
-// Desktop: taller stat tiles (the summary is in two columns)
-html:not(.mobile) .babel-floor-summary__stats > .stat-box {
-  min-height: 7.25rem;
-  justify-content: center;
-}
-
 // Extra life used
 .babel-life {
   display: flex;
@@ -2081,9 +1864,6 @@ html:not(.mobile) .babel-screen--end .babel-v4-stats > .stat-box {
     &.is-life dd {
       color: var(--clr-accent-primary);
     }
-    &.is-challenges dd {
-      color: var(--clr-babel);
-    }
   }
   &__tag {
     padding: 0.125rem 0.75rem;
@@ -2247,19 +2027,6 @@ html:not(.mobile) .babel-choice-panel .babel-card--tall {
 }
 html:not(.mobile) .babel-choice-panel .babel-screen__hint {
   font-size: 0.6875rem;
-}
-html:not(.mobile) .babel-choice__stats > .stat-box {
-  min-height: 0;
-  padding-block: 0.375rem;
-}
-.stat-grid.babel-choice__stats {
-  grid-template-columns: repeat(3, 9.5rem);
-  grid-auto-flow: row;
-  width: auto;
-
-  .stat-box > p {
-    white-space: nowrap;
-  }
 }
 .babel-choice-panel {
   width: 100%;
@@ -2676,11 +2443,6 @@ html:not(.mobile) .game-hud:has(~ .babel-captain) .round-burst {
   top: calc(100% + 3.6rem);
 }
 
-// Room, not the captain: the offers are only to look at
-.babel-shop-panel.is-watching .babel-shop__buy {
-  opacity: 0.4;
-}
-
 // Phones: no hint, lives and coins across the whole width (big numbers fit)
 .mobile .babel-event__head {
   align-self: stretch;
@@ -2711,10 +2473,6 @@ html:not(.mobile) .game-hud:has(~ .babel-captain) .round-burst {
     font-size: 0.75rem;
     white-space: nowrap;
   }
-}
-.mobile .babel-shop .babel-shop__buy {
-  min-width: 0;
-  font-size: 0.75rem;
 }
 
 // Phones: no captain's bar over the board (the captain gets the items
@@ -2832,14 +2590,6 @@ html:not(.mobile) .game-hud:has(~ .babel-captain) .round-burst {
   font-size: 0.875rem;
 }
 
-// Room vote: how many voted so far (no countdown), then "elegir ya"
-.babel-vote-status {
-  padding: 0.5rem 1rem;
-  font-size: 0.875rem;
-  color: var(--clr-muted);
-  border: 0.125rem dashed var(--clr-border-primary);
-  border-radius: 0.75rem;
-}
 .babel-shop__message small {
   display: block;
   margin-top: 0.125rem;
@@ -3736,16 +3486,6 @@ html .babel-score__box {
   cursor: default;
 }
 
-// ── How to play: BABEL and the daily challenge ───────────────────────────
-.howto-tower {
-  width: 100%;
-}
-.howto-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.625rem;
-}
 .howto-chip {
   text-transform: uppercase;
   display: inline-flex;
@@ -3836,141 +3576,6 @@ html .babel-score__box {
     }
   }
 }
-// How to play LEXIO: its three modes (like the home's tiles) and rooms
-.howto-modes {
-  display: grid;
-  gap: 0.5rem;
-  width: min(100%, 26rem);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.howto-mode {
-  --mode: var(--clr-accent-primary);
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.5rem 0.75rem;
-  text-align: left;
-  background: var(--clr-dark);
-  border: 0.125rem solid var(--clr-ink);
-  border-left: 0.375rem solid var(--mode);
-  border-radius: 0.875rem;
-
-  &--babel {
-    --mode: var(--clr-babel);
-  }
-  &--daily {
-    --mode: var(--clr-still);
-  }
-  &__icon {
-    display: grid;
-    flex: 0 0 auto;
-    place-items: center;
-    width: 2.5rem;
-    height: 2.5rem;
-    color: var(--clr-ink);
-    background: var(--mode);
-    border: var(--ink-w) solid var(--clr-ink);
-    border-radius: 0.625rem;
-    rotate: -4deg;
-
-    .mode-icon {
-      width: 1.5rem;
-      height: 1.5rem;
-    }
-  }
-  &__body {
-    display: flex;
-    flex-direction: column;
-    gap: 0.125rem;
-    min-width: 0;
-    font-family: var(--font-display);
-
-    b {
-      font-weight: 400;
-      font-size: 1.25rem;
-      line-height: 1;
-      color: var(--mode);
-    }
-    small {
-      font-size: 0.8125rem;
-      line-height: 1.2;
-      color: var(--clr-text-secondary);
-    }
-  }
-}
-.howto-players {
-  --mode: var(--clr-accent-primary);
-
-  .mode-tile__tag {
-    padding: 0.375rem 0.875rem;
-    font-family: var(--font-display);
-    font-size: 1.125rem;
-  }
-  .mode-tile__tag-icon {
-    width: 1.25rem;
-    height: 1.25rem;
-  }
-}
-.howto-cards {
-  display: grid;
-  gap: 0.625rem;
-  width: min(100%, 26rem);
-  text-align: left;
-}
-.howto-note,
-.howto-formula {
-  margin: 0;
-  font-size: 0.8125rem;
-  color: var(--clr-text-secondary);
-}
-.howto-formula {
-  padding: 0.375rem 0.75rem;
-  font-family: var(--font-display);
-  font-size: 0.9375rem;
-  color: var(--clr-ink);
-  background: var(--clr-win);
-  border: 0.125rem solid var(--clr-ink);
-  border-radius: 0.625rem;
-}
-.howto-ranking {
-  display: grid;
-  gap: 0.375rem;
-  width: min(100%, 18rem);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-
-  li {
-    display: grid;
-    grid-template-columns: 1.75rem minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.375rem 0.75rem;
-    font-family: var(--font-display);
-    text-align: left;
-    color: var(--clr-cream);
-    background: var(--clr-dark);
-    border: 0.125rem solid var(--clr-ink);
-    border-radius: 0.625rem;
-
-    span {
-      color: var(--clr-accent-primary);
-    }
-    b {
-      font-weight: 400;
-    }
-    &.is-you {
-      color: var(--clr-ink);
-      background: var(--clr-accent-primary);
-
-      span {
-        color: var(--clr-ink);
-      }
-    }
-  }
-}
 
 // Desktop, between floors: lives and coins next to the difficulty (top-left)
 .babel-top-purse {
@@ -3978,19 +3583,6 @@ html .babel-score__box {
   align-items: center;
   gap: 0.5rem;
   cursor: default;
-}
-.babel-purse--top {
-  font-size: 0.875rem;
-
-  > span {
-    padding: 0.1875rem 0.625rem;
-    gap: 0.3125rem;
-  }
-  .babel-coin {
-    width: 0.9375rem;
-    height: 0.9375rem;
-    font-size: 0.5rem;
-  }
 }
 
 // Score screen: one list, a column for the points and one for the coins
@@ -4202,13 +3794,6 @@ html .babel-score__toggle:active {
   gap: 0.75rem;
 }
 
-// Next panel when the shop / event comes first: what comes after it
-.babel-next-panel__then {
-  font-size: 0.75rem;
-  letter-spacing: 0.04em;
-  color: var(--clr-babel);
-}
-
 // (the corner pills on phones keep their drop shadow too)
 html .babel-purse--corner > .babel-purse__lives {
   box-shadow:
@@ -4339,15 +3924,6 @@ html .babel-purse--corner > .babel-purse__coins {
 .babel-screen .btn:not(.babel-climb-btn):focus-visible {
   outline: 0.1875rem solid var(--clr-accent-primary);
   outline-offset: 0.1875rem;
-}
-html .babel-back-btn {
-  flex: 0 0 auto !important;
-  width: auto !important;
-  min-width: 3.25rem !important;
-  max-width: 4rem;
-  padding-inline: 0.875rem !important;
-  font-size: 1.375rem !important;
-  line-height: 1;
 }
 // Looking at the cards offered again: the ones not taken, dimmed
 .babel-card.is-dim {
@@ -5110,10 +4686,6 @@ html:has(.babel-screen--event) body::after {
   text-align: center;
   color: var(--clr-cream);
 }
-// Desktop: the crossroads is the screen (your cards beside it, narrower)
-html:not(.mobile) .babel-ante-panels.is-fork {
-  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
-}
 .babel-next-panel.is-elite .babel-next-panel__cell dd {
   color: var(--clr-lose);
 }
@@ -5627,9 +5199,6 @@ body:has(.modal.open) .babel-screen--event :is(.babel-event-cover, .babel-event-
 .babel-mini--strategy {
   background: var(--babel-strat-tint) !important;
 }
-.babel-cards-panel__item.is-strategy {
-  border-left-color: var(--babel-strat);
-}
 .babel-owned__title--strategy {
   color: var(--babel-strat);
 }
@@ -5642,15 +5211,9 @@ body:has(.modal.open) .babel-screen--event :is(.babel-event-cover, .babel-event-
 .babel-mini--relic {
   background: #ffe27a !important;
 }
-.babel-cards-panel__item.is-relic {
-  border-left-color: var(--clr-accent-primary);
-}
 .babel-owned--split.has-bonus.has-strategy {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   width: min(100%, 90rem);
-}
-.babel-cards-panel__item.is-bonus {
-  border-left-color: var(--babel-bonus);
 }
 .babel-owned__title--bonus {
   color: var(--babel-bonus);
@@ -5663,9 +5226,6 @@ body:has(.modal.open) .babel-screen--event :is(.babel-event-cover, .babel-event-
   grid-template-columns: minmax(0, 1fr);
 }
 
-.babel-cards-panel__item.is-bonus .babel-card__count {
-  background: var(--babel-bonus);
-}
 .babel-card--bonus .babel-card__count {
   background: var(--babel-bonus);
 }

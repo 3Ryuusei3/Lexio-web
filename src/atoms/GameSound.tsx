@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 
 import { VOLUME_HIGH, VOLUME_LOW, VOLUME_PHONE } from "../constant/volume";
-import useGameStore from "../store/useGameStore";
+import useGameFields from "../store/useGameFields";
 
 import soundOffIcon from "./../assets/speaker-off.svg";
 import soundLowIcon from "./../assets/speaker-low.svg";
@@ -21,7 +21,7 @@ interface GameSoundProps {
  */
 export default function GameSound({ className = "" }: GameSoundProps) {
   const { t } = useTranslation();
-  const { volume, setVolume, players, role } = useGameStore();
+  const { volume, setVolume, players, role } = useGameFields("volume", "setVolume", "players", "role");
   const isPlayer = players === "multi" && role === "player";
 
   // Players in a room are always silent (sound is on the host's screen)

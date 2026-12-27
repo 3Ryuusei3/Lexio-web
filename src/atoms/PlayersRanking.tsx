@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import useGameStore from "../store/useGameStore";
+import useGameFields from "../store/useGameFields";
 import { useRoomRealtimeStore } from "../realtime/roomRealtime";
 import useHostPlays from "../hooks/useHostPlays";
 import arrowLeft from "../assets/arrow-left.svg";
@@ -31,7 +31,7 @@ export default function PlayersRanking({
   showTitle = true,
 }: PlayersRankingProps) {
   const { t } = useTranslation();
-  const { playerName } = useGameStore();
+  const { playerName } = useGameFields("playerName");
   // Lista de jugadores y presencia mantenidas por roomRealtime
   const players = useRoomRealtimeStore((s) => s.players) as Player[];
   const online = useRoomRealtimeStore((s) => s.online);

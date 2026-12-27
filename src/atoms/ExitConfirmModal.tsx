@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import useGameStore from "../store/useGameStore";
+import useGameFields from "../store/useGameFields";
 import { isInRoom, leaveToHome } from "../utils/leaveToHome";
 import { canSurrender, surrender } from "../utils/surrender";
 import { canPauseGame, canPauseLater, pauseGame } from "../utils/savedGame";
@@ -22,8 +23,19 @@ import useMobileLayout from "../hooks/useMobileLayout";
 export default function ExitConfirmModal() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { exitConfirmOpen, setExitConfirmOpen, role, roomCode, mode } =
-    useGameStore();
+  const {
+    exitConfirmOpen,
+    setExitConfirmOpen,
+    role,
+    roomCode,
+    mode,
+  } = useGameFields(
+    "exitConfirmOpen",
+    "setExitConfirmOpen",
+    "role",
+    "roomCode",
+    "mode",
+  );
   const isMobile = useMobileLayout();
   // Saving goes to the database: one tap at a time
   const [pausing, setPausing] = useState(false);

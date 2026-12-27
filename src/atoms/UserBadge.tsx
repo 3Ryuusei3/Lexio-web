@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 
 import userIcon from "../assets/user.svg";
 import useAuthStore from "../store/useAuthStore";
-import useGameStore from "../store/useGameStore";
+import useGameFields from "../store/useGameFields";
 import { useUnreadCount } from "../store/useNoticesStore";
 import usePlayerReady from "../hooks/usePlayerReady";
 import UserIcon, { UserLetter } from "./UserIcon";
@@ -22,7 +22,15 @@ export default function UserBadge({
   inert?: boolean;
 } = {}) {
   const { t } = useTranslation();
-  const { playerName, setNameModalOpen, setUserOpen } = useGameStore();
+  const {
+    playerName,
+    setNameModalOpen,
+    setUserOpen,
+  } = useGameFields(
+    "playerName",
+    "setNameModalOpen",
+    "setUserOpen",
+  );
   // With a player: "Mi usuario"; still none: «¿QUIÉN JUEGA?»
   const { ready } = usePlayerReady();
   const isAccount = useAuthStore((s) => s.status === "account");

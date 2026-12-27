@@ -17,7 +17,7 @@ import {
   wordsStats,
   type BoardX,
 } from "./games2";
-import type { FiestaPlayer, PlayerOutcome } from "./types";
+import { TICTAC_ORDER_MS, type FiestaPlayer, type PlayerOutcome } from "./types";
 import { VOWELS, byLength, canForm, formable, letterCounts, pick, seededRng, shuffle, unseen, type Rng } from "./words";
 
 const MIN_LEN = 4;
@@ -245,7 +245,7 @@ export const derrumbe: GameDef<DerrumbeRound> = {
 // ── TIC TAC ───────────────────────────────────────────────────────────────
 
 export const TICTAC_ORDERS = 6;
-export const TICTAC_ORDER_MS = 16000;
+export { TICTAC_ORDER_MS };
 /** After each one: who made it, and words that would have done */
 export const TICTAC_SHOW_MS = 2800;
 /** A word sent just before the TAC arrives a moment after it */

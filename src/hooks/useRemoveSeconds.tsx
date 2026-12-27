@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import useGameStore from '../store/useGameStore';
+import useGameFields from '../store/useGameFields';
 import { useActiveMode } from '../modes';
 import { getResumedLobby, noteLobbySecondsRemoved } from '../utils/savedGame';
 
@@ -11,7 +11,14 @@ const useRemoveSeconds = () => {
     levelsToAdvance,
     setNumberOfPerfectRounds,
     setNumberOfRounds,
-  } = useGameStore();
+  } = useGameFields(
+    'gameTime',
+    'setGameTime',
+    'lastLevelWords',
+    'levelsToAdvance',
+    'setNumberOfPerfectRounds',
+    'setNumberOfRounds',
+  );
   const mode = useActiveMode();
   // A lobby back from a saved game: its round was already counted
   const [resumed] = useState(getResumedLobby);

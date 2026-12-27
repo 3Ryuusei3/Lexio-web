@@ -415,14 +415,16 @@ function BabelBossLife({ babel }: { babel: BabelFloorState }) {
         {pieces.map(([lo, hi], i) => (
           <span
             key={lo}
-            className={`babel-boss-life__piece ${babel.bossPhase === i ? "is-now" : ""}`}
+            className={`babel-boss-life__slot ${babel.bossPhase === i ? "is-now" : ""}`}
             title={t("babel.bossPhase", { n: i + 1 })}
           >
-            <span
-              style={{
-                width: `${Math.max(0, Math.min(100, ((pct - lo) / (hi - lo)) * 100))}%`,
-              }}
-            />
+            <span className="babel-boss-life__piece">
+              <span
+                style={{
+                  width: `${Math.max(0, Math.min(100, ((pct - lo) / (hi - lo)) * 100))}%`,
+                }}
+              />
+            </span>
           </span>
         ))}
       </span>

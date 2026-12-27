@@ -5,6 +5,7 @@
  * (the phone's keyboard never goes down).
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { NO_MECHANICS } from "../../constant/noMechanics";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
@@ -44,20 +45,11 @@ import { seeded } from "../../utils/giftHints";
 import { requestExit } from "../../utils/leaveToHome";
 import { sfx } from "../../utils/sfx";
 import { RUNNING_OUT_OF_TIME_PERCENTAGE } from "../../constant";
-import type Mechanics from "../../types/Mechanics";
 import type ShuffledWordObjectType from "../../types/ShuffledWordObject";
 import type Word from "../../types/Word";
 import useSprintSounds from "./useSprintSounds";
 import { fmt, useStandings } from "./parts";
 
-const NO_MECHANICS: Mechanics = {
-  fake: false,
-  hidden: false,
-  first: false,
-  dark: false,
-  still: false,
-  mirrored: false,
-};
 /** The board stays a moment with its last word before the next level */
 const LAST_WORD_LOOK_MS = 700;
 const SHUFFLE_MS = 10_000;
@@ -170,6 +162,15 @@ export default function SprintGame({ lane, canWrite }: { lane: Lane; canWrite: b
   const hints = useMemo(
     () => (board ? uniqueHints([...giftOf(board, lane.level), ...lane.hints]) : []),
     [board, lane.level, lane.hints],
+  );
+
+  // (steady while typing: the board only draws again when a word is found)
+  const wordPoints = useMemo(
+    () =>
+      kind === "coop"
+        ? undefined
+        : (w: string) => lane.found.find((f) => f.word === w)?.points ?? 0,
+    [kind, lane.found],
   );
 
   // ── The field ──
@@ -289,9 +290,7 @@ export default function SprintGame({ lane, canWrite }: { lane: Lane; canWrite: b
               percentage={100}
               gameMechanics={NO_MECHANICS}
               SHOW_LETTERS_PERCENTAGE={0}
-              wordPoints={
-                kind !== "coop" ? (w) => lane.found.find((f) => f.word === w)?.points ?? 0 : undefined
-              }
+              wordPoints={wordPoints}
               hints={hints}
               names={kind === "coop"}
             />
