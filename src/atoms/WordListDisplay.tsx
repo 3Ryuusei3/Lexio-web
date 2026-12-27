@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import Word from "../types/Word";
-import useGameStore from "../store/useGameStore";
+import useGameFields from "../store/useGameFields";
 import { getDictionaryUrl } from "../utils";
 import Tooltip from "./Tooltip";
 import { usePlayLanguage } from "../i18n/playLanguage";
@@ -34,7 +34,7 @@ export default function WordListDisplay({
 }: WordListDisplayProps) {
   const { t } = useTranslation();
   const playLanguage = usePlayLanguage();
-  const { role, hostPlays } = useGameStore();
+  const { role, hostPlays } = useGameFields("role", "hostPlays");
   // Someone else's words in white only for those who play (a host's main
   // screen shows every found word the same)
   const markOthers =

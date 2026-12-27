@@ -40,6 +40,10 @@ const TUNES = {
   verbena: { layers: [verbena0, verbena1, verbena2, verbena3], mix: [0.62, 0.38, 0.42, 0.3] },
 };
 type Tune = keyof typeof TUNES;
+/** Every tune that can play with no connection (FIESTA is always a room) */
+export const OFFLINE_TUNES = Object.entries(TUNES)
+  .filter(([name]) => name !== "verbena")
+  .flatMap(([, tune]) => tune.layers);
 const TUNE_OF: Partial<Record<GameModeId, Tune>> = {
   arcade: "pulso",
   infinite: "salto",

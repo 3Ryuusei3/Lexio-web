@@ -57,6 +57,10 @@ export type FiestaGameId =
   | "cuenta"
   | "abecedario";
 
+/** TIC TAC: each order. Here and not with its game: the sounds' hook, which
+ *  loads with the app, needs it, and it brought FIESTA's games along */
+export const TICTAC_ORDER_MS = 16000;
+
 export type FiestaPhase =
   | "idle"
   /** Before every game: a slot machine picks it */

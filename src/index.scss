@@ -563,10 +563,6 @@ main {
   opacity: 0;
 }
 
-.cursor {
-  cursor: pointer;
-}
-
 .mechanic-button {
   background: none;
   border: none;
@@ -680,10 +676,6 @@ main {
   gap: 2rem;
 }
 
-.gap-xl {
-  gap: 3rem;
-}
-
 .pos-rel {
   position: relative;
 }
@@ -715,56 +707,6 @@ main {
     animation: scaleTitleAnimation 1s infinite;
   }
 
-  &--box {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%) rotate(-6deg);
-    width: 6.875rem;
-    height: 6.875rem;
-    background-color: var(--clr-bg-secondary);
-    border: var(--ink-w-lg) solid var(--clr-ink);
-    border-radius: 22%;
-    box-shadow: 0 0.5rem 0 var(--clr-ink);
-    z-index: -1;
-    animation: scaleBoxAnimation 1s infinite;
-  }
-}
-
-.loading__container--box-md {
-  width: 8.75rem;
-  height: 8.75rem;
-  opacity: 0.8;
-  animation: scaleBoxAnimation 1s infinite 0.1s;
-}
-
-.loading__container--box-lg {
-  width: 10.625rem;
-  height: 10.625rem;
-  opacity: 0.4;
-  animation: scaleBoxAnimation 1s infinite 0.2s;
-}
-
-.loading__container--box-xl {
-  width: 12.5rem;
-  height: 12.5rem;
-  opacity: 0.2;
-  animation: scaleBoxAnimation 1s infinite 0.3s;
-}
-
-@keyframes scaleBoxAnimation {
-  0% {
-    transform: translate(-50%, -50%) rotate(-6deg) scale(1);
-  }
-  30% {
-    transform: translate(-50%, -50%) rotate(-6deg) scale(1.2);
-  }
-  30% {
-    transform: translate(-50%, -50%) rotate(-6deg) scale(0.9);
-  }
-  100% {
-    transform: translate(-50%, -50%) rotate(-6deg) scale(1);
-  }
 }
 
 @keyframes scaleTitleAnimation {
@@ -782,24 +724,6 @@ main {
   }
 }
 
-.score__container {
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-
-  &--abs {
-    position: absolute;
-    width: 100%;
-  }
-
-  &--stats {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-}
-
 .score__container--box {
   position: relative;
   display: flex;
@@ -813,15 +737,6 @@ main {
   box-shadow: 0 var(--ink-drop) 0 var(--clr-ink);
   border-radius: 1rem;
   text-align: center;
-
-  // Labels (NIVEL, PALABRAS...): small, muted, no shadow
-  > .score__info p,
-  > .score__info .v-section > p {
-    font-size: 0.75rem;
-    letter-spacing: 0.06em;
-    color: var(--clr-muted);
-    text-shadow: none;
-  }
 
   &-sm {
     padding: 0.5rem 1rem;
@@ -842,36 +757,6 @@ main {
     p {
       color: var(--clr-ink) !important;
     }
-  }
-}
-
-.score__info {
-  display: flex;
-  gap: 1.25rem;
-}
-
-.score__container--wordlist {
-  display: grid;
-  grid-template: repeat(var(--wordlist-rows), 1fr) / repeat(
-      var(--wordlist-columns),
-      1fr
-    );
-  column-gap: 1rem;
-  grid-auto-flow: column dense;
-
-  h4 {
-    transition: color 0.3s ease;
-
-    &:hover {
-      color: var(--clr-accent-primary-highlight);
-      text-shadow: 0px 1px 0 var(--clr-accent-secondary);
-    }
-  }
-
-  a {
-    font-size: 1.4375rem;
-    line-height: 1.1;
-    text-align: center;
   }
 }
 
@@ -1368,61 +1253,6 @@ main {
   font-size: 0.75rem;
   line-height: 1;
   color: inherit;
-}
-
-.progress__container {
-  position: relative;
-  width: 100%;
-  border-radius: 999px;
-  height: 1.125rem;
-  border: var(--ink-w) solid var(--clr-ink);
-  box-shadow: 0 0.25rem 0 var(--clr-ink);
-  background: var(--clr-progress-bg);
-  overflow: hidden;
-}
-
-// Remaining time: scaled down from the left by a CSS animation (GPU), not by
-// re-rendering React every frame
-.progress__fill {
-  position: absolute;
-  inset: 0;
-  background: var(--clr-progress-color);
-  transform-origin: left center;
-  will-change: transform;
-  animation-name: progress-drain;
-  animation-timing-function: linear;
-  animation-fill-mode: both;
-  transition: background-color 0.3s ease;
-}
-
-@keyframes progress-drain {
-  from {
-    transform: scaleX(1);
-  }
-  to {
-    transform: scaleX(0);
-  }
-}
-
-.progress__reveal-marker {
-  position: absolute;
-  left: var(--reveal-percentage);
-  top: 0;
-  bottom: 0;
-  width: 0.125rem;
-  background: var(--clr-progress-bg);
-  z-index: 1;
-  pointer-events: none;
-}
-
-.progress__time {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 1.125rem;
-  color: var(--clr-cream);
-  text-shadow: 0 0.125rem 0 var(--clr-ink);
-  padding-block: 0.25rem;
-  margin-left: auto;
 }
 
 // Board: equal columns across the whole panel, so nothing moves when words
@@ -1991,28 +1821,6 @@ main {
   }
 }
 
-.instruction-slide {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 1.5rem;
-  text-align: center;
-  min-height: 8.125rem;
-  animation: fadeIn 0.5s ease;
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(0.625rem);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 .difficulty-tag {
   position: absolute;
   top: 1rem;
@@ -2020,12 +1828,6 @@ main {
   width: fit-content;
   cursor: pointer;
 }
-
-.player-selector {
-  padding: 0.3125rem;
-  width: 1.875rem;
-}
-
 
 .player-list {
   min-height: 12.5rem;
@@ -2061,25 +1863,6 @@ main {
   .loading__container {
     min-height: 28.125rem;
 
-    &--box {
-      width: 12.5rem;
-      height: 12.5rem;
-    }
-  }
-
-  .loading__container--box-md {
-    width: 15rem;
-    height: 15rem;
-  }
-
-  .loading__container--box-lg {
-    width: 17.5rem;
-    height: 17.5rem;
-  }
-
-  .loading__container--box-xl {
-    width: 20rem;
-    height: 20rem;
   }
 
   h1 {
@@ -2228,24 +2011,6 @@ main {
     flex-direction: column-reverse;
     gap: 0.5rem;
   }
-  .score__container {
-    &--wordlist {
-      // Long words in 3 columns must fit: font shrinks with the list width
-      container-type: inline-size;
-      width: 100%;
-      grid-template-columns: repeat(var(--wordlist-columns), minmax(0, 1fr));
-      column-gap: 0.5rem;
-
-      a,
-      h6 {
-        font-size: min(0.8125rem, 4.6cqw);
-        overflow-wrap: anywhere;
-      }
-    }
-    &--stats {
-      gap: 0.15rem;
-    }
-  }
   .selectedWord {
     // Lets .selectedLetter size itself from the row width (cqw)
     container-type: inline-size;
@@ -2276,17 +2041,6 @@ main {
     bottom: calc(var(--box, 2.25rem) * 0.06);
     right: calc(var(--box, 2.25rem) * 0.09);
   }
-  .score__info {
-    gap: 0.5rem;
-  }
-  .progress__container {
-    height: 0.75rem;
-    box-shadow: 0 0.1875rem 0 var(--clr-ink);
-  }
-  .progress__time {
-    font-size: 0.8125rem;
-    padding: 0;
-  }
   .wordlist {
     grid-template-columns: repeat(var(--wordlist-columns), minmax(0, 1fr));
     column-gap: 0.5rem;
@@ -2306,10 +2060,6 @@ main {
   }
   // Default "¡Encuentra anagramas!" text: not needed on a phone
   .warning-message--default {
-    display: none;
-  }
-  // Game header: values only (no "NIVEL", "DIFICULTAD"... labels)
-  .score__container--abs p {
     display: none;
   }
   // Smaller logo on the game screens (the welcome page has its own)
@@ -2344,16 +2094,6 @@ main {
   .modal {
     &__close {
       padding: 0.25rem;
-    }
-  }
-  // Example words in the modals: fixed-size letters like a game's (the
-  // board's adaptive sizing doesn't apply here)
-  .instruction-slide {
-    .word {
-      container-type: normal;
-    }
-    .letter {
-      --tile: 1.25rem;
     }
   }
   .tooltip-container {
@@ -2391,13 +2131,17 @@ main {
     .logo-container {
       margin-bottom: 0.5rem;
     }
+    // (basis 0, not auto: with auto the browser first measures the box at its
+    // content's height, the list squashed, and then stretches it; the tiles
+    // are sized by the list (cqw / cqh), so every key typed restyled all of
+    // them twice: 16 ms a key on a slow phone, 0.3 ms like this)
     .container {
-      flex: 1 1 auto;
+      flex: 1 1 0;
       min-height: 0;
     }
     // Every pixel goes to the word list
     .game__container {
-      flex: 1 1 auto;
+      flex: 1 1 0;
       min-height: 0;
       max-height: none;
       gap: 0.5rem;
@@ -2846,22 +2590,6 @@ html.mobile .offline-badge {
       align-self: stretch;
       container-type: size;
     }
-    .loading__container--box {
-      width: min(6.875rem, var(--lc-min, 100cqmin) * 0.36);
-      height: min(6.875rem, var(--lc-min, 100cqmin) * 0.36);
-    }
-    .loading__container--box-md {
-      width: min(8.75rem, var(--lc-min, 100cqmin) * 0.46);
-      height: min(8.75rem, var(--lc-min, 100cqmin) * 0.46);
-    }
-    .loading__container--box-lg {
-      width: min(10.625rem, var(--lc-min, 100cqmin) * 0.56);
-      height: min(10.625rem, var(--lc-min, 100cqmin) * 0.56);
-    }
-    .loading__container--box-xl {
-      width: min(12.5rem, var(--lc-min, 100cqmin) * 0.66);
-      height: min(12.5rem, var(--lc-min, 100cqmin) * 0.66);
-    }
   }
 
   .player-list {
@@ -3004,31 +2732,6 @@ html.mobile .offline-badge {
   }
 }
 
-// All slides in the same cell: the modal takes the tallest one's height
-.modal__steps {
-  display: grid;
-
-  > .instruction-slide {
-    grid-area: 1 / 1;
-    visibility: hidden;
-    animation: none;
-
-    &.is-active {
-      visibility: visible;
-      animation: fadeIn 0.4s ease;
-    }
-  }
-
-  // Hidden slides must disappear at once: their words/buttons have
-  // "transition: all", which would also delay hiding them (~0.3s)
-  > .instruction-slide:not(.is-active),
-  > .instruction-slide:not(.is-active) * {
-    visibility: hidden !important;
-    transition: none !important;
-    animation: none !important;
-  }
-}
-
 .modal__footer {
   display: flex;
   align-items: center;
@@ -3039,49 +2742,6 @@ html.mobile .offline-badge {
   .btn {
     height: 2.5rem;
     padding-block: 0;
-  }
-}
-
-// Prev / next: outline buttons with the arrow
-.modal__nav {
-  padding: 0.375rem 0.875rem;
-  background: var(--clr-bg-primary-dim);
-
-  img {
-    display: block;
-    width: 1.25rem;
-  }
-  img {
-    filter: brightness(0) invert(1);
-  }
-  &:hover {
-    background: var(--clr-dark);
-  }
-  &:disabled {
-    opacity: 0.35;
-    background: var(--clr-bg-primary-dim);
-  }
-}
-
-// Step indicator
-.modal__dots {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
-}
-.modal__dot {
-  width: 0.625rem;
-  height: 0.625rem;
-  border-radius: 999px;
-  background-color: var(--clr-border-primary);
-  transition:
-    width 0.2s ease,
-    opacity 0.2s ease;
-
-  &.is-active {
-    width: 1.5rem;
-    background-color: var(--clr-accent-primary);
-    box-shadow: 0 0 0 0.125rem var(--clr-ink);
   }
 }
 
@@ -3097,31 +2757,6 @@ html.mobile .offline-badge {
   &:hover {
     background: var(--clr-dark);
   }
-}
-
-// "Cómo jugar" slide 2: the three difficulties, just as an illustration
-.instruction-difficulties {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5rem;
-}
-
-// "Cómo jugar" points slide: label + word, side by side (wrap if needed)
-.instruction-points {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.75rem 1rem;
-}
-
-// Example word lists in the modals (desktop and mobile): words wrap
-// centered instead of a fixed grid, so they always fit the modal
-.instruction-slide .wordlist {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.25rem 0.5rem;
 }
 
 // Start screen secondary actions ("Cómo jugar", and "Ranking" on mobile)
@@ -3632,70 +3267,9 @@ html:not(.mobile) .home__container > .mode-head .btn.mode-head__admin {
     min-width: 0;
     padding: 0;
   }
-  &__nav {
-    display: flex;
-    flex-direction: column;
-    gap: 0.625rem;
-  }
-  &__nav-item {
-    display: flex;
-    align-items: center;
-    gap: 0.625rem;
-    width: 100%;
-    padding: 0.625rem 0.75rem;
-    font-family: var(--font-display);
-    font-size: 1.125rem;
-    color: var(--clr-cream) !important;
-    text-align: left;
-    background: var(--clr-dark);
-    border: var(--ink-w) solid var(--clr-ink);
-    border-radius: 0.875rem;
-    box-shadow: 0 0.25rem 0 var(--clr-ink);
-    cursor: pointer;
-
-    &:hover {
-      background: var(--clr-bg-primary-dim);
-    }
-    &.is-active {
-      color: var(--clr-ink) !important;
-      background: var(--clr-accent-primary);
-
-      .user-section__nav-icon {
-        color: var(--clr-accent-primary);
-        background: var(--clr-dark);
-      }
-    }
-  }
-  &__nav-icon {
-    display: grid;
-    place-items: center;
-    width: 2rem;
-    height: 2rem;
-    color: var(--clr-ink);
-    background: var(--clr-accent-primary);
-    border: 0.15625rem solid var(--clr-ink);
-    border-radius: 0.5rem;
-
-    svg {
-      width: 1.125rem;
-      height: 1.125rem;
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 2.5;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-    .clan-emblem {
-      width: 1.375rem;
-      height: 1.375rem;
-    }
-  }
 }
 .mode-head__badge.mode-head__badge--user {
   color: var(--clr-win);
-}
-.user-section__nav-item {
-  justify-content: flex-start;
 }
 .user-section__body {
   .clans-list__emblem,
@@ -3725,34 +3299,6 @@ html:not(.mobile) .home__container--user {
 
     .top-scores__title {
       margin: 0;
-    }
-  }
-  &__guest {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.875rem;
-    padding: 2rem 1rem;
-    text-align: center;
-    background: var(--clr-dark);
-    border: var(--ink-w) solid var(--clr-ink);
-    border-radius: 1rem;
-
-    > svg {
-      width: 2.5rem;
-      height: 2.5rem;
-      fill: none;
-      stroke: var(--clr-accent-primary);
-      stroke-width: 2.2;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-    p {
-      margin: 0;
-      font-family: var(--font-display);
-      font-size: 0.875rem;
-      line-height: 1.35;
-      color: var(--clr-text-secondary);
     }
   }
 }
@@ -3868,12 +3414,6 @@ html:not(.mobile) .home__container--user {
   margin: 0 auto;
   text-align: center;
 
-  &__lead {
-    margin: 0 0 1.5rem;
-    font-size: 1rem;
-    line-height: 1.35;
-    color: var(--clr-text-secondary);
-  }
   .access-modal.home-welcome__form {
     display: flex;
     flex-direction: column;
@@ -3887,115 +3427,15 @@ html:not(.mobile) .home__container--user {
     font-size: 2rem;
     line-height: 1;
   }
-  &__row {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.75rem;
-
-    .access-field {
-      flex: 1 1 auto;
-    }
-    // (no label: the question above is it)
-    .access-field__label:empty {
-      display: none;
-    }
-  }
-  &__play.btn {
-    flex: 0 0 auto;
-    min-width: 8.5rem;
-    min-height: 3.375rem;
-  }
-  // Keeping the name: a small panel with its label on the border
-  .babel-panel.home-welcome__account {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.75rem;
-    width: 100%;
-    margin-top: 2.25rem;
-    padding: 1.375rem 1rem 1rem;
-  }
-  &__keep {
-    margin: 0;
-    font-size: 0.875rem;
-    color: var(--clr-text-secondary);
-  }
-  &__account-actions {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.625rem;
-    width: 100%;
-
-    .btn {
-      width: 100%;
-      min-height: 2.5rem;
-      padding: 0 0.5rem;
-      font-size: 0.875rem;
-    }
-  }
-  &__google {
-    gap: 0.375rem;
-
-    svg {
-      width: 1rem;
-      height: 1rem;
-    }
-  }
-  // The language chip (opens the language modal)
-  &__language.btn {
-    gap: 0.4375rem;
-    margin-top: 1.25rem;
-    font-size: 0.75rem;
-
-    svg {
-      width: 1.25rem;
-      height: 1.25rem;
-      color: var(--clr-win);
-    }
-  }
 }
 // Phones: everything one under the other, smaller tiles
 .mobile .home-welcome {
-  &__lead {
-    margin-bottom: 1.125rem;
-    font-size: 0.8125rem;
-  }
   .access-modal.home-welcome__form {
     margin-top: 0.875rem;
   }
   &__title {
     font-size: 1.5rem;
   }
-  &__row {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  &__play.btn {
-    width: 100%;
-  }
-  .babel-panel.home-welcome__account {
-    margin-top: 1.75rem;
-    padding: 1.25rem 0.75rem 0.875rem;
-  }
-  &__keep {
-    font-size: 0.75rem;
-  }
-  // CREAR CUENTA on its own, Google and ENTRAR under it
-  &__account-actions {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.5rem;
-
-    > :first-child {
-      grid-column: 1 / -1;
-    }
-    .btn {
-      font-size: 0.8125rem;
-    }
-  }
-}
-// (phones' small paragraphs, .mobile p, don't apply here)
-.mobile .home-welcome .home-welcome__lead {
-  font-size: 0.8125rem;
 }
 
 // Desktop, first visit: the modes one after another, in the box where a
@@ -4609,9 +4049,6 @@ html:not(.mobile) .home__container--user {
   &--muted {
     color: var(--clr-muted) !important;
   }
-  &--danger {
-    color: #ff8ab6 !important;
-  }
 
   &:disabled {
     opacity: 0.5;
@@ -4837,22 +4274,6 @@ $clan-colors: (
     border-radius: 0.75rem;
   }
 
-  &__side {
-    display: flex;
-    flex: 1 1 auto;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.5rem;
-    min-width: 0;
-  }
-
-  &__code {
-    font-family: var(--font-display);
-    font-size: 1.75rem;
-    letter-spacing: 0.15em;
-    color: var(--clr-win);
-    text-shadow: 0 var(--text-shadow-position) 0 var(--clr-ink);
-  }
 }
 
 .clan-members {
@@ -5447,109 +4868,6 @@ html:not(.mobile) .home__container--user .clan-picker--emblems {
     height: 78%;
   }
 }
-// User button: the check where the person icon goes
-.user-control__check.verified-badge {
-  width: 1.25rem;
-  height: 1.25rem;
-  margin: 0;
-  border-width: 0.1875rem;
-}
-.mobile .user-control__check.verified-badge {
-  width: 1.125rem;
-  height: 1.125rem;
-}
-
-// On/off switch with a title and a hint (e.g. room with/without main screen)
-.switch-row {
-  position: relative;
-  display: flex;
-  align-items: center;
-  // No gray tap box on phones
-  -webkit-tap-highlight-color: transparent;
-  gap: 0.75rem;
-  width: 100%;
-  padding: 0.625rem 0.75rem;
-  background-color: var(--clr-dark);
-  border: var(--ink-w) solid var(--clr-ink);
-  border-radius: 0.875rem;
-  cursor: pointer;
-
-  // Real checkbox (accessibility), invisible and 1px: it must not inherit
-  // the inputs' 100% width (it made the page overflow sideways)
-  input {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    max-width: none;
-    padding: 0;
-    border: 0;
-    box-shadow: none;
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  &__switch {
-    position: relative;
-    flex: 0 0 auto;
-    width: 3rem;
-    height: 1.75rem;
-    background-color: var(--clr-bg-primary-dim);
-    border: var(--ink-w) solid var(--clr-ink);
-    border-radius: 999px;
-    box-shadow: 0 0.1875rem 0 var(--clr-ink);
-    transition: background-color 0.2s ease;
-
-    &::after {
-      content: "";
-      position: absolute;
-      top: 0.125rem;
-      left: 0.125rem;
-      width: 1.125rem;
-      height: 1.125rem;
-      background-color: var(--clr-cream);
-      border: var(--ink-w) solid var(--clr-ink);
-      border-radius: 50%;
-      transition: transform 0.2s ease;
-    }
-  }
-  input:checked + &__switch {
-    background-color: var(--clr-still);
-
-    &::after {
-      transform: translateX(1.25rem);
-    }
-  }
-  input:focus-visible + &__switch {
-    outline: 0.125rem solid var(--clr-accent-primary);
-    outline-offset: 0.125rem;
-  }
-
-  &__text {
-    display: grid;
-    flex: 1 1 auto;
-    font-size: 0.875rem;
-    color: var(--clr-cream);
-    text-align: left;
-
-    small {
-      font-size: 0.625rem;
-      font-weight: 400;
-      color: var(--clr-muted);
-    }
-  }
-  // On / off texts in the same cell: constant height whichever is shown
-  &__variant {
-    grid-area: 1 / 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 0.125rem;
-
-    &:not(.is-active) {
-      visibility: hidden;
-    }
-  }
-}
 
 // Feedback modal ("¿Falta algo?"): word report or free-text suggestion.
 // Both bodies share one grid cell (constant modal height).
@@ -5690,13 +5008,6 @@ html:not(.mobile) .modal.open > .modal__content {
     color: var(--clr-dark, #360170);
   }
 }
-// Desktop game: top-left of the panel, facing the sound button
-.back-control--panel {
-  position: absolute;
-  top: 1rem;
-  left: 1rem;
-  z-index: 5;
-}
 // Room / mobile summary screens: top-left of the panel (desktop) or of the
 // logo row (mobile), like the user button on the start screen
 .back-control--corner {
@@ -5753,22 +5064,6 @@ html:not(.mobile) .modal.open > .modal__content {
     height: 1rem;
   }
 }
-// Mobile game: right before the level box, as tall as it
-.score__group {
-  display: flex;
-  align-items: stretch;
-  gap: 0.375rem;
-}
-.mobile .back-control--score {
-  height: auto;
-  aspect-ratio: auto;
-  padding: 0 0.5rem;
-
-  svg {
-    width: 1rem;
-    height: 1rem;
-  }
-}
 
 // Confirmation before going back home
 .back-home-modal {
@@ -5780,11 +5075,6 @@ html:not(.mobile) .modal.open > .modal__content {
 
   h2 {
     font-size: 1.5rem;
-  }
-
-  &__hint {
-    font-size: 0.875rem;
-    color: var(--clr-text-terciary);
   }
 
   .btn {
@@ -5833,17 +5123,6 @@ html.kb-reserve {
   align-self: center;
 }
 
-// Seconds row with something at its left (the sound button on phones)
-.progress__label-row {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 0.5rem;
-
-  .progress__time {
-    margin-left: auto;
-  }
-}
 // Sound button inside a row (not in a corner)
 .volume-control.volume-control--inline,
 .mobile .volume-control.volume-control--inline {
@@ -5989,22 +5268,6 @@ html:not(.mobile) .lost-summary {
 .mobile .lost-summary {
   flex-direction: column;
   gap: 0.5rem;
-}
-
-// Create room, everyone on their device: group name under the switch. Hidden
-// (not removed) with a main screen so the panel keeps its height.
-.group-name-field {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-
-  input {
-    width: 100%;
-  }
-
-  &.is-hidden {
-    visibility: hidden;
-  }
 }
 
 // Four difficulties (FÁCIL to EXPERTO, no daily challenge): one row whenever
@@ -6502,9 +5765,6 @@ button.mechanic-chip:hover {
       color: var(--clr-ink) !important;
     }
   }
-  &--first {
-    background: var(--clr-accent-primary);
-  }
   &--me {
     background: var(--clr-still);
   }
@@ -6530,15 +5790,6 @@ button.mechanic-chip:hover {
 .loading__container > h2 {
   color: var(--clr-ink);
   text-shadow: none;
-}
-.loading__container--box:not(.loading__container--box-md):not(
-    .loading__container--box-lg
-  ):not(.loading__container--box-xl) {
-  background-color: var(--clr-accent-primary);
-}
-.loading__container--box-xl,
-.loading__container--box-lg {
-  background-color: var(--clr-bg-primary-dim);
 }
 
 // Modal titles in yellow (they used several colours before)
@@ -6982,23 +6233,6 @@ html:not(.mobile) .game__container--home .difficulty-hint {
     border-radius: 0.625rem;
     box-shadow: 0 0.1875rem 0 var(--clr-ink);
   }
-  .volume-control.volume-control--panel {
-    position: absolute;
-    top: 0.5rem;
-    right: 0.5rem;
-    left: auto;
-    z-index: 3;
-    width: 2.25rem;
-    height: 2.25rem;
-    padding: 0;
-    background: var(--clr-bg-primary-dim);
-
-    img {
-      width: 1rem;
-      height: 1rem;
-      filter: brightness(0) invert(1);
-    }
-  }
 }
 
 // Top tiles: hop to their new place on every shuffle (see SelectedWord);
@@ -7182,7 +6416,6 @@ html:not(.mobile) .game__container--home .difficulty-hint {
   rotate: none;
 }
 
-
 // Desktop: the ribbon title a bit smaller than a page title, so the end
 // screens still fit one screen
 html:not(.mobile) .game__container > .screen-ribbon {
@@ -7348,15 +6581,6 @@ html:not(.mobile) .game__container--home .top-scores > .score__container--box {
   color: var(--clr-cream);
   background: var(--clr-fake-ink, #9e0b33);
 }
-// In the middle of the board (the HUD measures it)
-html .round-burst.is-centered {
-  position: fixed;
-  translate: -50% -50%;
-}
-.mobile .round-burst.is-centered .round-burst__ribbon {
-  padding: 0.375rem 1.25rem;
-  font-size: 1.5rem;
-}
 .mobile .round-burst__ribbon {
   padding: 0.25rem 1rem;
   font-size: 1.125rem;
@@ -7368,15 +6592,6 @@ html .round-burst.is-centered {
 }
 .word-review {
   gap: 0.5rem;
-}
-.word-review__hint {
-  max-width: 36rem;
-  margin-inline: auto;
-  font-size: 0.6875rem;
-  line-height: 1.35;
-  color: var(--clr-muted);
-  text-align: center;
-  text-shadow: none;
 }
 .word-review__list {
   display: grid;
@@ -7427,9 +6642,6 @@ html .round-burst.is-centered {
   .word-review__word {
     font-size: 0.9375rem;
     padding: 0.0625rem 0.25rem;
-  }
-  .word-review__hint {
-    font-size: 0.5625rem;
   }
 }
 
@@ -8450,11 +7662,6 @@ html:not(.mobile) .round-timer__warning {
 .difficulty-tag__short {
   display: none;
 }
-// Phones: the full name fits (without the daily challenge's "(ESTÁNDAR)");
-// only a game bar too narrow for it falls back to the short one
-.mobile .difficulty-tag__orig {
-  display: none;
-}
 .mobile .game-hud__card--level {
   container: level-card / inline-size;
 }
@@ -8861,31 +8068,9 @@ html:not(.mobile) .back-home-modal {
   font-size: 0.9375rem;
 }
 
-// Challenge / "Cómo jugar" modals: bigger text and tiles (there's room)
-.modal .instruction-slide {
-  h4 {
-    font-size: 1.375rem;
-  }
-  h6 {
-    font-size: 1.0625rem;
-  }
-}
 .mobile .modal {
   .modal__content h2 {
     font-size: 1.5rem;
-  }
-  .instruction-slide {
-    h4 {
-      font-size: 1rem;
-      line-height: 1.25;
-    }
-    h6 {
-      font-size: 0.875rem;
-      line-height: 1.25;
-    }
-    .letter {
-      --tile: 1.5rem;
-    }
   }
   .selectedLetter {
     --box: 2.75rem;
@@ -9015,11 +8200,6 @@ html:not(.mobile) main:has(.game__container--home) {
 .mobile .game__container--home .secondary-actions {
   flex-wrap: wrap;
   gap: 0.375rem;
-
-  .secondary-actions__break {
-    flex: 0 0 100%;
-    height: 0;
-  }
 
   .btn {
     padding-inline: 0.625rem;
@@ -9180,24 +8360,9 @@ html:not(.mobile) .selectedLetter {
       color: var(--clr-muted);
       text-shadow: none;
     }
-    &.is-easy {
-      color: var(--clr-win);
-    }
-    &.is-medium {
-      color: var(--clr-accent-primary);
-    }
-    &.is-hard {
-      color: var(--clr-lose);
-    }
   }
   .babel-next-panel__grid.daily-info-panel__grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .babel-next-panel__cell.is-difficulty {
-    display: none;
-  }
-  .babel-next-panel__cell.is-words dd {
-    color: var(--clr-still);
   }
   &__chips {
     display: flex;
@@ -9246,23 +8411,6 @@ html:not(.mobile) .daily-info-panel {
     }
     dd {
       font-size: 2.125rem;
-    }
-    &.is-difficulty {
-      display: flex;
-
-      dd {
-        font-size: 1.5rem;
-        line-height: 1.4167;
-      }
-      &.is-easy dd {
-        color: var(--clr-win);
-      }
-      &.is-medium dd {
-        color: var(--clr-accent-primary);
-      }
-      &.is-hard dd {
-        color: var(--clr-lose);
-      }
     }
   }
   &__none {
@@ -9930,7 +9078,6 @@ html:not(.mobile) .game__container .wordlist:not(.wordlist--names) .letter {
   }
 }
 
-
 // A player's icon: the clan drawings on a square, tilted tile (a clan's is a
 // circle) of its colour
 .user-icon {
@@ -10025,12 +9172,6 @@ html:not(.mobile) .game__container .wordlist:not(.wordlist--names) .letter {
   width: 100%;
   margin-top: 0.75rem;
 
-  &__label {
-    font-family: var(--font-display);
-    font-size: 0.75rem;
-    letter-spacing: 0.04em;
-    color: var(--clr-muted);
-  }
   // You: your tile as big as the clans' emblems, on a squarer chip (the
   // clans' are round, like their emblems)
   .group-clans__chip--me {
@@ -10110,10 +9251,6 @@ html:not(.mobile) .round-burst__spark {
   margin: -0.3125rem;
 }
 
-// Clan page: play a room with the clan
-.clan-play-hint {
-  margin-top: -0.25rem;
-}
 // The clan's page, top: the clan (emblem over its name) with its buttons
 // (play, invite) and its QR with the code. The pen sits on the emblem's
 // corner. The code is fixed (no "change")
@@ -10229,16 +9366,9 @@ html:not(.mobile) .user-section__body {
       padding-inline: 1.5rem;
     }
   }
-  .clan-play-hint {
-    margin: 0;
-    text-align: left;
-  }
   .clan-invite__qr svg {
     width: 7rem;
     height: 7rem;
-  }
-  .clan-invite__code {
-    font-size: 1.5rem;
   }
 }
 // Stats (account / clan): four cells like the next floor's; the best
@@ -11335,45 +10465,6 @@ html:not(.mobile) {
   border: var(--ink-w) dashed var(--clr-border-primary);
   border-radius: 999px;
 
-  .is-easy > &,
-  .is-medium > &,
-  .is-hard > & {
-    color: var(--clr-ink);
-    border-style: solid;
-    border-color: var(--clr-ink);
-    box-shadow: 0 0.1875rem 0 var(--clr-ink);
-  }
-  .is-easy > & {
-    background: var(--clr-win);
-  }
-  .is-medium > & {
-    background: var(--clr-accent-primary);
-  }
-  .is-hard > & {
-    background: var(--clr-lose);
-  }
-}
-// Desktop: the difficulty's cell takes its colour too
-html:not(.mobile) .daily-info-panel .babel-next-panel__cell.is-difficulty {
-  &.is-easy {
-    border-color: var(--clr-win);
-    background: #362489;
-    background: color-mix(in srgb, var(--clr-win) 14%, var(--clr-dark));
-  }
-  &.is-medium {
-    border-color: var(--clr-accent-primary);
-    background: #561d6c;
-    background: color-mix(
-      in srgb,
-      var(--clr-accent-primary) 14%,
-      var(--clr-dark)
-    );
-  }
-  &.is-hard {
-    border-color: var(--clr-lose);
-    background: #550b7c;
-    background: color-mix(in srgb, var(--clr-lose) 14%, var(--clr-dark));
-  }
 }
 
 // The room keeps its mode's colour (the page's tint, and its ribbon says
@@ -11409,8 +10500,6 @@ html:not(.mobile) .daily-info-panel .babel-next-panel__cell.is-difficulty {
   overflow: hidden;
 }
 
-
-
 // The letter tile among the drawings: as big as a drawing (it was 1rem on
 // desktop, tiny in its cell), centred
 .clan-picker--tiles .clan-picker__item.clan-picker__letter {
@@ -11434,97 +10523,6 @@ html:not(.mobile)
 .clan-picker--emblems .clan-picker__item {
   width: 100%;
   min-width: 0;
-}
-
-// ===========================================================================
-// INFINITO arcade: between rounds (where the run is, the round's points)
-// ===========================================================================
-.game__summary > .arcade-summary {
-  grid-column: 1 / -1;
-}
-.arcade-summary {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-  width: 100%;
-
-  &__chips {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.375rem;
-  }
-  &__notice {
-    margin: 0;
-    font-size: 0.875rem;
-    text-align: center;
-    color: var(--clr-accent-primary);
-
-    &--repeat {
-      color: var(--clr-babel);
-    }
-  }
-  &__table {
-    display: flex;
-    flex-direction: column;
-    gap: 0.125rem;
-    width: min(100%, 22rem);
-    padding: 0.5rem 0.75rem;
-    background: var(--clr-dark);
-    border: 0.125rem solid var(--clr-ink);
-    border-radius: 0.875rem;
-  }
-  &__head {
-    font-size: 0.6875rem;
-    letter-spacing: 0.04em;
-    color: var(--clr-muted);
-    text-align: center;
-  }
-  &__row {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    font-size: 0.875rem;
-    color: var(--clr-cream);
-
-    b {
-      font-variant-numeric: tabular-nums;
-    }
-    &--racha b {
-      color: var(--clr-accent-primary);
-    }
-    &--era b {
-      color: var(--clr-win);
-    }
-    &--total {
-      margin-top: 0.25rem;
-      padding-top: 0.25rem;
-      border-top: 0.125rem dashed rgba(255, 246, 220, 0.25);
-      border-top: 0.125rem dashed color-mix(in srgb, var(--clr-cream) 25%, transparent);
-      font-size: 1rem;
-
-      b {
-        color: var(--clr-accent-primary);
-      }
-    }
-  }
-}
-.arcade-chip {
-  padding: 0.125rem 0.625rem;
-  font-size: 0.75rem;
-  color: var(--clr-ink);
-  background: var(--clr-accent-primary);
-  border: 0.125rem solid var(--clr-ink);
-  border-radius: 999px;
-
-  &--racha {
-    background: var(--clr-cream);
-  }
-  &--life {
-    color: var(--clr-cream);
-    background: var(--clr-lose);
-  }
 }
 
 // ===========================================================================
@@ -11657,66 +10655,8 @@ html:not(.mobile)
 }
 // The notice before switching to it: what it is, as a list
 .classic-modal {
-  &__icon {
-    display: grid;
-    place-items: center;
-    width: 3rem;
-    height: 3rem;
-    margin: 0 auto 0.25rem;
-    color: var(--clr-ink);
-    background: var(--clr-classic);
-    border: var(--ink-w) solid var(--clr-ink);
-    border-radius: 0.75rem;
-    box-shadow: 0 0.1875rem 0 var(--clr-ink);
-    rotate: -4deg;
-
-    .mode-icon {
-      width: 1.75rem;
-      height: 1.75rem;
-    }
-  }
-  // (over the modals' yellow titles)
-  & &__title {
-    margin: 0;
-    color: var(--clr-classic);
-    text-align: center;
-  }
   .btn--classic {
     width: 100%;
-  }
-  &__list {
-    display: flex;
-    flex-direction: column;
-    gap: 0.375rem;
-    width: 100%;
-    margin: 0.75rem 0 1rem;
-    padding: 0.75rem 1rem;
-    list-style: none;
-    font-size: 0.875rem;
-    line-height: 1.3;
-    text-align: left;
-    color: var(--clr-cream);
-    background: var(--clr-dark);
-    border: 0.125rem solid var(--clr-ink);
-    border-left: 0.375rem solid var(--clr-classic);
-    border-radius: 0.875rem;
-
-    li {
-      position: relative;
-      padding-left: 1rem;
-
-      &::before {
-        content: "";
-        position: absolute;
-        left: 0;
-        top: 0.4em;
-        width: 0.45em;
-        height: 0.45em;
-        background: var(--clr-classic);
-        border-radius: 0.125rem;
-        rotate: 45deg;
-      }
-    }
   }
 }
 // INFINITO's menu: the way to it in its colour
@@ -11782,11 +10722,6 @@ html:not(.mobile)
   line-height: 1.3;
   color: var(--clr-text-secondary);
   text-shadow: none;
-}
-// CLÁSICO's notice: its list a step under the text, in cream
-.modal .classic-modal .classic-modal__list {
-  margin: 0;
-  font-size: calc(var(--modal-text) * 0.85);
 }
 .classic-modal .btn--classic {
   width: 100%;
@@ -12302,18 +11237,8 @@ html:not(.mobile) .mode-welcome-pair {
 .arcade-panels--next {
   grid-template-columns: minmax(0, 1fr);
 }
-.arcade-panels--era {
-  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
-  align-items: start;
-}
-.mobile .arcade-panels--era {
-  grid-template-columns: minmax(0, 1fr);
-}
 .arcade-next-panel .babel-next-panel__cell.is-goal dd {
   color: var(--clr-accent-primary);
-}
-.arcade-next-era {
-  gap: 0.875rem;
 }
 // The challenges, one line each with their colour on the left
 .arcade-retos {
@@ -13402,10 +12327,6 @@ html.lexio-mode.lexio-mode.lexio-hyper {
   to { transform: none; opacity: 1; }
 }
 
-// How to play INFINITO: the era's strip, the LEXIO bar's chips
-.howto-era {
-  max-width: 22rem;
-}
 .howto-chip--lexio {
   background-image: repeating-linear-gradient(-45deg, #ffcc1f 0 0.5rem, #ffdc5e 0.5rem 1rem);
 
@@ -13436,15 +12357,6 @@ html.lexio-mode.lexio-mode.lexio-hyper {
   padding-inline: 0.5rem !important;
 }
 
-// INFINITO arcade, an era's end: a table with what each of its levels gave
-// (a column each, then the era's sum), its prize below; the next level on
-// the right
-.arcade-era-next {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-  min-width: 0;
-}
 .arcade-era-breakdown {
   gap: 0.625rem;
 }
@@ -13559,9 +12471,6 @@ html.lexio-mode.lexio-mode.lexio-hyper {
     &.is-threshold span {
       color: var(--clr-lose-dim);
     }
-    &.is-failed small {
-      color: var(--clr-lose);
-    }
     &.is-era span {
       color: var(--clr-win);
     }
@@ -13604,9 +12513,6 @@ html.lexio-mode.lexio-mode.lexio-hyper {
   td small {
     font-size: 0.625rem;
     color: #ffb3d1;
-  }
-  td.is-failed {
-    color: var(--clr-text-terciary);
   }
   // The era's column stands out
   td.is-era {
@@ -13883,9 +12789,6 @@ html.lexio-mode.lexio-mode.lexio-hyper {
   padding: 0.4375rem 0.625rem;
   min-height: 3rem;
 
-  &.arcade-rule--bad {
-    border-color: var(--clr-lose);
-  }
 }
 .arcade-rule {
   .arcade-rule__tile {
@@ -13895,10 +12798,6 @@ html.lexio-mode.lexio-mode.lexio-hyper {
     line-height: 1;
     color: var(--clr-ink);
     background: var(--clr-accent-primary);
-  }
-  &--bad .arcade-rule__tile {
-    color: var(--clr-cream);
-    background: var(--clr-lose);
   }
 }
 // The round's points: the lines still to come keep their room, unseen
@@ -13985,10 +12884,6 @@ html:not(.mobile) .arcade-rules-panel {
   box-shadow:
     inset 0 0 0 0.1875rem var(--clr-still),
     0 0.375rem 0 var(--clr-ink);
-}
-// How to play: the example chips at a readable size
-.howto-row .arcade-rule-chip {
-  font-size: 0.875rem;
 }
 
 // ===========================================================================
@@ -14624,20 +13519,6 @@ html:not(.mobile) .arcade-era-table--level {
     flex: 1;
     min-width: 0;
   }
-  // A bit smaller beside the language: each mode's text in two lines
-  > .switch-row {
-    gap: 0.625rem;
-    padding: 0.5rem 0.625rem;
-
-    // (desktop: the title as big as IDIOMA, its line readable)
-    .switch-row__text {
-      font-size: 0.875rem;
-
-      small {
-        font-size: 0.75rem;
-      }
-    }
-  }
   > .mode-room-note {
     padding: 0.5rem 0.75rem;
     font-size: 0.8125rem;
@@ -14926,15 +13807,6 @@ html:not(.mobile) .arcade-era-table--level {
   }
 }
 
-// Phones: smaller, so each mode's text keeps to two lines
-.mobile .room-create-line > .switch-row .switch-row__text {
-  font-size: 0.8125rem;
-
-  small {
-    font-size: 0.5625rem;
-  }
-}
-
 // Creating a room: the screen, a box like the language's (title, two
 // options) with what the picked one means under them
 .room-create-line > .screen-picker {
@@ -14945,29 +13817,11 @@ html:not(.mobile) .arcade-era-table--level {
   .room-lang-picker__options {
     justify-content: center;
   }
-  &__hints {
-    display: grid;
-    text-align: center;
-
-    small {
-      grid-area: 1 / 1;
-      font-size: 0.75rem;
-      line-height: 1.2;
-      color: var(--clr-muted);
-
-      &:not(.is-active) {
-        visibility: hidden;
-      }
-    }
-  }
 }
 // (phones: the two options still side by side; the language's stack)
 .mobile .screen-picker {
   .room-lang-picker__options {
     flex-direction: row;
-  }
-  &__hints small {
-    font-size: 0.625rem;
   }
 }
 
@@ -15594,12 +14448,6 @@ html .access-modal .access-modal__legal {
     font-size: 0.6875rem;
     color: var(--clr-text-secondary);
 
-    &.is-still {
-      color: var(--clr-still);
-    }
-    &.is-lose {
-      color: var(--clr-lose);
-    }
     &.is-gold {
       color: var(--clr-accent-primary);
     }

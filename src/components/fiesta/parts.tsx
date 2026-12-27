@@ -1,12 +1,12 @@
 /** Small pieces shared by the FIESTA screens (TV and phones) */
 import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { NO_MECHANICS } from "../../constant/noMechanics";
 import { useTranslation } from "react-i18next";
 
 import WordList from "../../atoms/WordList";
 import UserIcon from "../../atoms/UserIcon";
 import { useUserIcon } from "../../store/useUserIcons";
 import useFiestaStore from "../../store/useFiestaStore";
-import type Mechanics from "../../types/Mechanics";
 import type Word from "../../types/Word";
 import useGameStore from "../../store/useGameStore";
 import { REACTIONS, type FiestaPlayer, type PlayerOutcome } from "../../modes/fiesta/types";
@@ -407,15 +407,6 @@ export function ScoreChips({ o }: { o: PlayerOutcome | undefined }) {
     </div>
   );
 }
-
-const NO_MECHANICS: Mechanics = {
-  dark: false,
-  fake: false,
-  hidden: false,
-  first: false,
-  still: false,
-  mirrored: false,
-};
 
 /**
  * A board like a normal LEXIO round (the same word list), without the

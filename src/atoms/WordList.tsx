@@ -1,10 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import Word from "../types/Word";
 import i18n from "i18next";
 import { fmtMultiplier } from "../modes/arcade/lexio";
 import hitSound from "../assets/sounds/hit.mp3";
-import useGameStore from "../store/useGameStore";
+import useGameFields from "../store/useGameFields";
 import Mechanics from "../types/Mechanics";
 import useMobileLayout from "../hooks/useMobileLayout";
 import { playSound, preloadSound } from "../utils/sound";
@@ -53,12 +53,18 @@ interface WordListProps {
   finder?: (word: string) => React.ReactNode;
 }
 
-export default function WordList({
+type WordListViewProps = Omit<
+  WordListProps,
+  "percentage" | "gameMechanics" | "SHOW_LETTERS_PERCENTAGE"
+> & {
+  /** 1ª LETRA, until it is revealed: only each word's first letter shows */
+  covered: boolean;
+};
+
+function WordListView({
   words,
   playerName,
-  percentage,
-  gameMechanics,
-  SHOW_LETTERS_PERCENTAGE,
+  covered,
   wordPoints,
   names = true,
   revealedWords,
@@ -76,8 +82,8 @@ export default function WordList({
   onUnwrap,
   fill = false,
   finder,
-}: WordListProps) {
-  const { players, role, volume, hostPlays } = useGameStore();
+}: WordListViewProps) {
+  const { players, role, volume, hostPlays } = useGameFields("players", "role", "volume", "hostPlays");
   // Regalo inesperado: a wrapped letter on a word still to find (never in
   // the fog, never on a letter already shown)
   const wrapAt = (wordObj: Word, row: number, letterIndex: number) =>
@@ -331,8 +337,7 @@ export default function WordList({
                     : {})}
                 >
                   <span>
-                    {gameMechanics.first &&
-                    percentage > SHOW_LETTERS_PERCENTAGE &&
+                    {covered &&
                     letterIndex >= 1 &&
                     !hints?.some((h) => h.word === wordObj.word && h.index === letterIndex)
                       ? "?"
@@ -345,6 +350,22 @@ export default function WordList({
         </li>
       ))}
     </ul>
+  );
+}
+
+/** (memo: the game screens render on every key and every second; the board,
+ *  some 150 tiles, only when something of its own changes. Keep what they
+ *  pass steady: no arrays or functions made on the spot) */
+const WordListMemo = memo(WordListView);
+
+export default function WordList({
+  percentage,
+  gameMechanics,
+  SHOW_LETTERS_PERCENTAGE,
+  ...view
+}: WordListProps) {
+  return (
+    <WordListMemo {...view} covered={gameMechanics.first && percentage > SHOW_LETTERS_PERCENTAGE} />
   );
 }
 

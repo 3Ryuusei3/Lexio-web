@@ -19,6 +19,7 @@ import gameOverSound from "../../assets/sounds/gameover.mp3";
 import { useCardCount } from "../../modes/babel/useEventRewards";
 import useBabelStore from "../../store/useBabelStore";
 import useGameStore from "../../store/useGameStore";
+import useGameFields from "../../store/useGameFields";
 import useMobileLayout from "../../hooks/useMobileLayout";
 import { resetBabelRun, startBabelRun } from "../../modes/babel/controller";
 import { BOSS_FLOOR } from "../../modes/babel/floors";
@@ -53,7 +54,19 @@ export default function BabelSummary() {
   const cardCount = useCardCount();
   const coins = useBabelStore((s) => s.coins);
   const results = useBabelStore((s) => s.results);
-  const { gameDifficulty, playerName, setMode, players, role } = useGameStore();
+  const {
+    gameDifficulty,
+    playerName,
+    setMode,
+    players,
+    role,
+  } = useGameFields(
+    "gameDifficulty",
+    "playerName",
+    "setMode",
+    "players",
+    "role",
+  );
   const navigate = useNavigate();
   const roomManager = useRoomManager();
   const roomName = useRoomRealtimeStore((s) => s.room?.name);

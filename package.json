@@ -16,17 +16,13 @@
   "dependencies": {
     "@fontsource/lilita-one": "^5.3.0",
     "@supabase/supabase-js": "^2.118.0",
-    "an-array-of-spanish-words": "^2.0.0",
-    "dotenv": "^16.5.0",
     "i18next": "^25.2.1",
-    "i18next-browser-languagedetector": "^8.2.0",
     "jsqr": "^1.4.0",
     "qrcode.react": "^4.2.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-i18next": "^15.5.3",
     "react-router-dom": "^7.1.1",
-    "uuid": "^11.0.5",
     "zustand": "^5.0.3"
   },
   "devDependencies": {
@@ -34,6 +30,7 @@
     "@types/react": "^18.3.18",
     "@types/react-dom": "^18.3.5",
     "@vitejs/plugin-react-swc": "^3.5.0",
+    "an-array-of-spanish-words": "^2.0.0",
     "esbuild": "^0.25.5",
     "eslint": "^9.17.0",
     "eslint-plugin-react-hooks": "^5.0.0",

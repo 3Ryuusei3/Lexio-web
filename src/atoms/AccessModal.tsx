@@ -29,6 +29,7 @@ import { ICON_LETTERS, iconLetter, letterIcon } from "./userIconLetter";
 import useAuthStore from "../store/useAuthStore";
 import useClanStore from "../store/useClanStore";
 import useGameStore from "../store/useGameStore";
+import useGameFields from "../store/useGameFields";
 import useUserSubview from "../store/useUserSubview";
 import { isValidPlayerName, sanitizePlayerName } from "../utils";
 import BabelPanel from "./BabelPanel";
@@ -52,7 +53,7 @@ type AccountTab = "create" | "signin";
  */
 export default function AccessModal() {
   const { t } = useTranslation();
-  const { nameModalOpen, setNameModalOpen } = useGameStore();
+  const { nameModalOpen, setNameModalOpen } = useGameFields("nameModalOpen", "setNameModalOpen");
   const authStatus = useAuthStore((s) => s.status);
   const { ready } = usePlayerReady();
   // (opened from the welcome's ENTRAR: it can always go back to it)
@@ -518,7 +519,7 @@ function GuestForm({
   autoFocus?: boolean;
 }) {
   const { t } = useTranslation();
-  const { playerName, setPlayerName } = useGameStore();
+  const { playerName, setPlayerName } = useGameFields("playerName", "setPlayerName");
   const [draft, setDraft] = useState(() => sanitizePlayerName(playerName));
   const { status, checking } = useNameStatus(draft);
   const { message, tone, usable } = useNameMessage(draft, status, checking, false);

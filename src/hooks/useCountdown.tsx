@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import useGameStore from "../store/useGameStore";
+import useGameFields from "../store/useGameFields";
 
 /** Before the 3: the screen comes in and settles (no number yet) */
 export const COUNTDOWN_LEAD_MS = 700;
@@ -20,7 +20,7 @@ const GO_MS = 900;
  * when the room does (see GameLoading).
  */
 const useCountdown = (onCount?: () => void) => {
-  const { setMode, roomCode } = useGameStore();
+  const { setMode, roomCode } = useGameFields("setMode", "roomCode");
   const [step, setStep] = useState<number | null>(null);
 
   useEffect(() => {
