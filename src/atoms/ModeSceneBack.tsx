@@ -1,12 +1,12 @@
 import type { GameModeId } from "../modes/types";
-import { CREAM, DIM } from "./ModeScenePieces";
+import { CREAM, DIM, round } from "./ModeScenePieces";
 
 /**
  * What a mode's drawing has behind it, up to the edges of its strip: the same
- * place as the page's background (scenes/scenes.ts), always still and in
- * tones of the mode's colour (asked for by the user in December 2026: the
- * waves, speed lines, rays and confetti that never stopped were distracting).
- * Only the main pieces move (`Moving`).
+ * place as the page's background (scenes/scenes.ts), still and in tones of
+ * the mode's colour (asked for by the user in December 2026: the waves, rays
+ * and confetti that never stopped were distracting). Only the main pieces
+ * move (`Moving`), and SPRINT's speed lines (the user wanted them back).
  */
 
 /** The strip can be much wider than its drawing */
@@ -57,11 +57,23 @@ const CLOUDS: [number, number, number, number][] = [
   [440, 74, 1.3, 0.45],
 ];
 
-/** The running track, straight to the horizon */
-const HORIZON = 62;
-const LANES = Array.from({ length: 19 }, (_, i) => i - 9)
-  .map((i) => `M${172 + i * 46} ${HORIZON}L${172 + i * 150} 160`)
-  .join("");
+/** SPRINT: speed lines (not the track: it was the same drawing as its page's
+ *  background). y, length, seconds across, start, colour */
+const STREAKS: [number, number, number, number, string][] = [
+  [10, 90, 8.5, 1.1, DIM],
+  [20, 60, 6.3, 4.2, CREAM],
+  [31, 130, 10.1, 6.7, DIM],
+  [42, 80, 7.1, 2.2, DIM],
+  [53, 50, 5.6, 3.4, CREAM],
+  [64, 120, 9, 0.3, DIM],
+  [75, 70, 7, 5.6, DIM],
+  [86, 110, 8.1, 3.1, CREAM],
+  [97, 56, 5.9, 1.4, DIM],
+  [108, 140, 9.8, 8.1, DIM],
+  [119, 64, 6.4, 4.9, CREAM],
+  [130, 100, 8.7, 2, DIM],
+  [141, 76, 7.1, 6.3, DIM],
+];
 
 /** The party's lights, out of focus: x, y, size */
 const LIGHTS: [number, number, number][] = [
@@ -74,7 +86,7 @@ const LIGHTS: [number, number, number][] = [
   [520, 60, 28],
 ];
 
-export default function ModeSceneBack({ mode }: { mode: GameModeId }) {
+export default function ModeSceneBack({ mode, wide }: { mode: GameModeId; wide: boolean }) {
   switch (mode) {
     case "arcade":
     case "infinite":
@@ -90,11 +102,22 @@ export default function ModeSceneBack({ mode }: { mode: GameModeId }) {
         </>
       );
     case "sprint":
-      return (
-        <>
-          <rect x={LEFT} y={HORIZON} width={RIGHT - LEFT} height="160" fill={DIM} opacity="0.28" />
-          <path d={LANES} stroke={DIM} strokeWidth="4" opacity="0.6" />
-        </>
+      // (its menu's: they run across the strip, two on each line, half a
+      // turn apart. Its tile has two lines of its own, see Stopwatch)
+      if (!wide) return null;
+      return STREAKS.flatMap(([y, length, every, from, colour]) =>
+        [0, every / 2].map((later) => (
+          <g key={`${y}-${later}`} transform={`translate(620 ${y})`}>
+            <path
+              {...round}
+              className="scene-streak"
+              style={{ animationDuration: `${every}s`, animationDelay: `${-(from + later)}s` }}
+              d={`M0 0h${length}`}
+              stroke={colour}
+              strokeWidth="5"
+            />
+          </g>
+        )),
       );
     case "daily":
       return (

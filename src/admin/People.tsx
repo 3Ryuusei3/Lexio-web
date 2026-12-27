@@ -16,7 +16,13 @@ import {
 } from "../services/admin";
 import { fiestaGameRows, type SavedFiesta } from "../domain/fiestaHistory";
 import type { FiestaRecord, FiestaRecordGame } from "../modes/fiesta/record";
-import type { GameInfo, HistoryRoomRound, HistoryRound } from "../services/gameHistory";
+import { babelFloorPoints, babelOf, roundPoints, roundWords, stepRound, type AnyRound } from "../domain/gameRounds";
+import { arcadeScoreRows, babelScoreRows, type PointsRow } from "../domain/scoreRows";
+import BoardModal, { WordsBoard } from "../atoms/BoardModal";
+import { formatMultiplier } from "../atoms/BabelCard";
+import type { RunTotals } from "../modes/arcade/run";
+import type { ScoreBreakdown } from "../modes/babel/economy";
+import type { GameInfo } from "../services/gameHistory";
 import useAuthStore from "../store/useAuthStore";
 import { sanitizePlayerName } from "../utils";
 import { DIFFICULTIES, useFmt, useLoad } from "./hooks";
@@ -515,7 +521,7 @@ export function GameDetail({ id, from }: { id: number; from?: string }) {
   if (!g) return <Status loading={loading} error={error ?? (loading ? undefined : t("admin.page.notFound"))} />;
 
   const mySeat = from ? g.seats?.find((s) => s.user_id === from)?.seat : undefined;
-  const rounds = (g.data?.rounds ?? []) as (HistoryRound | HistoryRoomRound)[];
+  const rounds = (g.data?.rounds ?? []) as AnyRound[];
 
   const exit = (g.data as { info?: GameInfo } | undefined)?.info?.exit;
   const room = (g.data as { room?: RoomFacts } | undefined)?.room;
@@ -613,42 +619,8 @@ export function GameDetail({ id, from }: { id: number; from?: string }) {
         )}
       </div>
       {g.mode === "fiesta" && <FiestaGames game={g} />}
-      {rounds.length > 0 && (
-        <Panel title={`${t("admin.page.c.rounds")} (${rounds.length})`}>
-          <Table
-            rows={rounds.map((r, i) => ({ ...r, i: i + 1 }))}
-            rowKey={(r) => r.i}
-            columns={[
-              { key: "i", label: "#", value: (r) => r.i },
-              { key: "w", label: t("admin.page.c.board"), align: "left", value: (r) => (r.w ?? "").toUpperCase() },
-              {
-                key: "found",
-                label: t("admin.page.c.found"),
-                value: (r) => ("f" in r ? r.f.length : Object.values(r.p ?? {}).flat().length),
-                render: (r) => ("f" in r ? `${r.f.length}${r.n != null ? ` / ${r.n}` : ""}` : String(new Set(Object.values(r.p ?? {}).flat()).size)),
-              },
-              {
-                key: "words",
-                label: t("admin.page.c.words"),
-                align: "left",
-                value: () => null,
-                render: (r) =>
-                  "f" in r ? (
-                    <span className="adm-words">{r.f.join(" · ")}</span>
-                  ) : (
-                    <span className="adm-words">
-                      {Object.entries(r.p ?? {}).map(([seat, w]) => (
-                        <span key={seat} className={Number(seat) === mySeat ? "is-me" : ""}>
-                          <b>{g.seats?.find((s) => String(s.seat) === seat)?.name ?? seat}:</b> {w.join(" · ")}
-                        </span>
-                      ))}
-                    </span>
-                  ),
-              },
-            ]}
-          />
-        </Panel>
-      )}
+      <GamePoints game={g} />
+      {rounds.length > 0 && <GameRounds game={g} rounds={rounds} seat={mySeat} />}
       {g.details && (
         <MoreData>
           <Panel title={t("admin.page.details")}>
@@ -657,6 +629,132 @@ export function GameDetail({ id, from }: { id: number; from?: string }) {
         </MoreData>
       )}
     </>
+  );
+}
+
+/** BABEL's cards and floors: a finished run's, or what a left one sent */
+const babelDetails = (g: AdminGameDetail) =>
+  g.details ?? (g.data as { info?: { babel?: Record<string, unknown> } } | undefined)?.info?.babel;
+
+/** INFINITO and BABEL, finished: where its points came from */
+function GamePoints({ game: g }: { game: AdminGameDetail }) {
+  const { t } = useTranslation();
+  const f = useFmt();
+  const breakdown = (g.details as { breakdown?: unknown } | undefined)?.breakdown;
+  if (!breakdown || (g.mode !== "arcade" && g.mode !== "babel")) return null;
+  const score = breakdown as ScoreBreakdown;
+  const { cards, floors } = babelOf(g.details);
+  const rows: PointsRow[] =
+    g.mode === "babel"
+      ? babelScoreRows({ score, results: floors, cards, coins: null }, t)
+      : arcadeScoreRows(breakdown as Partial<RunTotals>, t);
+  if (!rows.length) return null;
+  return (
+    <Panel title={t("admin.game.points")}>
+      <ul className="adm-points">
+        {rows.map((r) => (
+          <li key={r.label}>
+            <span>{r.label}</span>
+            {r.detail && <small>{r.detail.toLowerCase()}</small>}
+            <b>{f.n(r.value)}</b>
+          </li>
+        ))}
+        {g.mode === "babel" && score.multiplier !== 1 && (
+          <li>
+            <span>{t("babel.summary.multiplier")}</span>
+            <b>×{formatMultiplier(score.multiplier)}</b>
+          </li>
+        )}
+        <li>
+          <span>{t("admin.page.total")}</span>
+          <b>{f.n(g.mode === "babel" ? score.total : g.score)}</b>
+        </li>
+      </ul>
+    </Panel>
+  );
+}
+
+/** Its levels (BABEL: floors), one a row; a tap opens that board whole, as in
+ *  the player's HISTORIAL, and ‹ › goes on to the next */
+function GameRounds({ game: g, rounds, seat }: { game: AdminGameDetail; rounds: AnyRound[]; seat?: number }) {
+  const { t } = useTranslation();
+  const f = useFmt();
+  const [open, setOpen] = useState<number | null>(null);
+  const { cards, floors } = babelOf(g.mode === "babel" ? babelDetails(g) : undefined);
+  const floorPoints = babelFloorPoints(floors, cards);
+  const label = (i: number) => {
+    if (g.mode === "daily") return t("admin.modes.daily");
+    if (g.mode !== "babel") return t("admin.game.level", { n: i + 1 });
+    const floor = floors[i];
+    if (floor?.boss) return t("admin.game.boss");
+    if (floor?.bonus) return t("admin.game.bonus");
+    return t("admin.game.floor", { n: floor?.floor ?? i + 1 });
+  };
+  const points = (i: number) => (floorPoints[i] ?? roundPoints(rounds[i], seat)) ?? null;
+  const rows = rounds.map((r, i) => ({ r, i, w: roundWords(r, seat) }));
+  const now = open == null ? null : rows[open];
+  const prev = open == null ? null : stepRound(rounds, open, -1);
+  const next = open == null ? null : stepRound(rounds, open, 1);
+  return (
+    <Panel title={`${t(g.mode === "babel" ? "admin.game.floors" : "admin.game.levels")} (${rounds.length})`} hint={t("admin.game.levelsHint")}>
+      <Table
+        rows={rows}
+        rowKey={(x) => x.i}
+        onRow={(x) => (x.r.w ? () => setOpen(x.i) : null)}
+        columns={[
+          { key: "i", label: "#", value: (x) => x.i + 1 },
+          { key: "level", label: t("admin.page.c.level"), align: "left", value: (x) => x.i, render: (x) => label(x.i) },
+          { key: "w", label: t("admin.page.c.board"), align: "left", value: (x) => (x.r.w ?? "").toUpperCase() },
+          {
+            key: "found",
+            label: t("admin.page.c.found"),
+            value: (x) => x.w.mine.length + x.w.others.length,
+            render: (x) => `${x.w.mine.length + x.w.others.length}${x.w.total != null ? ` / ${x.w.total}` : ""}`,
+          },
+          { key: "points", label: t("admin.page.c.score"), value: (x) => points(x.i), render: (x) => { const p = points(x.i); return p == null ? "–" : f.n(p); } },
+          { key: "ms", label: t("admin.page.c.time"), value: (x) => x.r.e ?? null, render: (x) => f.ms(x.r.e) },
+          { key: "miss", label: t("admin.fiesta.c.wrong"), value: (x) => ("f" in x.r && x.r.t ? (x.r.x?.length ?? 0) : null) },
+          {
+            key: "words",
+            label: t("admin.page.c.words"),
+            align: "left",
+            value: () => null,
+            render: ({ r }) =>
+              "f" in r ? (
+                <span className="adm-words">{r.f.join(" · ")}</span>
+              ) : (
+                <span className="adm-words">
+                  {Object.entries(r.p ?? {}).map(([s, w]) => (
+                    <span key={s} className={Number(s) === seat ? "is-me" : ""}>
+                      <b>{g.seats?.find((x) => String(x.seat) === s)?.name ?? s}:</b> {w.join(" · ")}
+                    </span>
+                  ))}
+                </span>
+              ),
+          },
+        ]}
+      />
+      {now && open != null && (
+        <BoardModal
+          title={label(open).toUpperCase()}
+          points={points(open) != null ? t("history.floorPoints", { points: f.n(points(open)!) }) : null}
+          onPrev={prev != null ? () => setOpen(prev) : null}
+          onNext={next != null ? () => setOpen(next) : null}
+          onClose={() => setOpen(null)}
+        >
+          {/* (seen from nobody's seat: every word found is just that) */}
+          <WordsBoard
+            key={open}
+            word={now.r.w}
+            difficulty={g.difficulty}
+            language={g.language}
+            mine={seat != null ? now.w.mine : [...now.w.mine, ...now.w.others]}
+            others={seat != null ? now.w.others : []}
+            mineLabel={t(seat != null ? "admin.game.theirs" : "admin.game.found")}
+          />
+        </BoardModal>
+      )}
+    </Panel>
   );
 }
 

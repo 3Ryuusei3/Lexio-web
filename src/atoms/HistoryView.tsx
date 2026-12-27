@@ -1,5 +1,13 @@
 import { fiestaGameRows, type SavedFiesta } from "../domain/fiestaHistory";
 import {
+  babelFloorPoints,
+  babelOf,
+  reachedRound,
+  roundPoints,
+  roundWords,
+  stepRound,
+} from "../domain/gameRounds";
+import {
   useCallback,
   useEffect,
   useState,
@@ -16,8 +24,6 @@ import {
   getMyLanguages,
   type HistoryGame,
   type HistoryGameDetail,
-  type HistoryRoomRound,
-  type HistoryRound,
 } from "../services/gameHistory";
 import useUserSubview from "../store/useUserSubview";
 import useMobileLayout from "../hooks/useMobileLayout";
@@ -30,12 +36,8 @@ import ArcadeScoreBreakdown from "../components/arcade/ArcadeScoreBreakdown";
 import type { RunTotals } from "../modes/arcade/run";
 import BabelOwnedCards from "../components/babel/BabelOwnedCards";
 import { BabelCardPeek } from "../components/babel/BabelPanels";
-import { computeEffects, type OwnedCard } from "../modes/babel/cards";
-import {
-  runPoints,
-  type FloorResult,
-  type ScoreBreakdown,
-} from "../modes/babel/economy";
+import type { OwnedCard } from "../modes/babel/cards";
+import type { FloorResult, ScoreBreakdown } from "../modes/babel/economy";
 import { MODE_SYMBOL } from "./modeSymbols";
 import SegmentedTabs from "./SegmentedTabs";
 import { TAG_ICON } from "./modeTags";
@@ -802,12 +804,7 @@ function GameDetailBody({ game }: { game: HistoryGameDetail }) {
 
   // BABEL: its cards, boss, floors and score (from its score's details)
   const d = (game.details ?? {}) as BabelDetails;
-  const babelCards = Array.isArray(d.cards)
-    ? d.cards.filter((c) => !!c?.id)
-    : [];
-  const floors = Array.isArray(d.floors)
-    ? d.floors.filter((f) => typeof f?.floor === "number")
-    : [];
+  const { cards: babelCards, floors } = babelOf(d);
   const boss = typeof d.boss === "string" ? d.boss : null;
   const breakdown =
     isBabel && d.breakdown && typeof d.breakdown.total === "number"
@@ -898,51 +895,15 @@ function GameDetailBody({ game }: { game: HistoryGameDetail }) {
     <div className="stat-grid history-detail__stats">{tiles}</div>
   );
 
-  const roundWords = (round: HistoryRound | HistoryRoomRound) => {
-    if ("f" in round)
-      return {
-        mine: round.f,
-        others: [] as string[],
-        all: round.f.length,
-        // (SPRINT: of the ones the level asked for)
-        total: round.g ?? round.n,
-      };
-    const p = round.p ?? {};
-    // Watching (no seat): everyone's words count as the others'
-    const mine = mySeat != null ? (p[String(mySeat)] ?? []) : [];
-    const others = [
-      ...new Set(
-        Object.entries(p)
-          .filter(([seat]) => seat !== String(mySeat))
-          .flatMap(([, w]) => w),
-      ),
-    ].filter((w) => !mine.includes(w));
-    return {
-      mine,
-      others,
-      // (SPRINT, VERSUS: each one had to find them all alone)
-      all: round.es ? mine.length : mine.length + others.length,
-      total: round.g as number | undefined,
-    };
-  };
-  /** What a round scored: mine, or the group's */
-  const roundPoints = (round: HistoryRound | HistoryRoomRound) => {
-    if ("f" in round) return round.p;
-    return round.ps ? (mySeat != null ? round.ps[String(mySeat)] : undefined) : round.s;
-  };
-  // (SPRINT, VERSUS: the levels others reached and I didn't aren't mine)
-  const reachedRound = (round: HistoryRound | HistoryRoomRound) =>
-    "f" in round || !round.es || mySeat == null || String(mySeat) in round.es;
-
   // A round's board in a window: every word it had, the player's, the
   // others' and the missed ones
   const [board, setBoard] = useState<number | null>(null);
   const boardRound = board != null ? rounds[board] : null;
-  const boardWords = boardRound ? roundWords(boardRound) : null;
+  const boardWords = boardRound ? roundWords(boardRound, mySeat) : null;
   const roundLabel = (i: number) =>
     t(isBabel ? "history.floor" : "history.level", { n: i + 1 });
 
-  const roundOrder = rounds.map((_, i) => i).filter((i) => reachedRound(rounds[i]));
+  const roundOrder = rounds.map((_, i) => i).filter((i) => reachedRound(rounds[i], mySeat));
   if (!isBabel) roundOrder.reverse();
   const roundsPanel = rounds.length > 0 && (
     <BabelPanel
@@ -954,15 +915,15 @@ function GameDetailBody({ game }: { game: HistoryGameDetail }) {
             for) */}
         {roundOrder.map((i) => {
           const round = rounds[i];
-          const w = roundWords(round);
+          const w = roundWords(round, mySeat);
           return (
             <li key={i} className="history-rounds__row">
               <span className="history-rounds__level">{roundLabel(i)}:</span>
               <span className="history-rounds__word">
                 {round.w?.toUpperCase()}
               </span>
-              {roundPoints(round) != null && (
-                <b className="history-rounds__points">+{num(roundPoints(round)!)}</b>
+              {roundPoints(round, mySeat) != null && (
+                <b className="history-rounds__points">+{num(roundPoints(round, mySeat)!)}</b>
               )}
               <span className="history-rounds__count">
                 {w.total != null
@@ -990,13 +951,7 @@ function GameDetailBody({ game }: { game: HistoryGameDetail }) {
   // BABEL: what each floor added to the score (its points × its
   // multipliers, as during the run), then what the end added (coins left,
   // no errors) up to the total
-  const effects = computeEffects(babelCards);
-  const floorPoints = floors.map((_, i) =>
-    Math.round(
-      runPoints(floors.slice(0, i + 1), effects) -
-        runPoints(floors.slice(0, i), effects),
-    ),
-  );
+  const floorPoints = babelFloorPoints(floors, babelCards);
   const floorsSum = floorPoints.reduce((a, b) => a + b, 0);
   const endBonus = breakdown ? breakdown.total - floorsSum : 0;
   const floorsPanel = floors.length > 0 && (
@@ -1063,12 +1018,7 @@ function GameDetailBody({ game }: { game: HistoryGameDetail }) {
 
   // The board's window: ‹ › (and the arrow keys) go to the round before /
   // after without closing it; BABEL also shows what that floor scored
-  const boardStep = (dir: -1 | 1) => {
-    if (board == null) return null;
-    for (let j = board + dir; j >= 0 && j < rounds.length; j += dir)
-      if (rounds[j]?.w && reachedRound(rounds[j])) return j;
-    return null;
-  };
+  const boardStep = (dir: -1 | 1) => (board == null ? null : stepRound(rounds, board, dir, mySeat));
   const prevBoard = boardStep(-1);
   const nextBoard = boardStep(1);
   const boardTitle = (i: number) => {
@@ -1093,8 +1043,8 @@ function GameDetailBody({ game }: { game: HistoryGameDetail }) {
             </>
           )
         ) : // (INFINITO / CLÁSICO / SPRINT: what the level scored)
-        roundPoints(boardRound) != null ? (
-          t("history.floorPoints", { points: num(roundPoints(boardRound)!) })
+        roundPoints(boardRound, mySeat) != null ? (
+          t("history.floorPoints", { points: num(roundPoints(boardRound, mySeat)!) })
         ) : null
       }
       onPrev={prevBoard != null ? () => setBoard(prevBoard) : null}

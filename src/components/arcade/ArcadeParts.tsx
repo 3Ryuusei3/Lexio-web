@@ -29,6 +29,7 @@ import { LAST_FIXED_ERA, NO_GAIN_FROM, ruleParams, type EraRuleId, type EraRuleK
 import { activeMechanics, arcadeObjectivePct, arcadeRoundTime } from "../../modes/arcade";
 import { groupGoalDelta, useGroupSize } from "../../modes/groupGoal";
 import type { MechanicKey } from "../../modes/types";
+import EraRuleArt from "./EraRuleArt";
 
 export const fmtNum = (n: number) => n.toLocaleString("es-ES");
 
@@ -73,13 +74,12 @@ export function ArcadeDifficultyOnly() {
   );
 }
 
-/** Phones, the end screens: the mode and difficulty as a line over the
- *  era's strip (the corner tag didn't fit beside the header's buttons) */
+/** Phones, the end screens: the difficulty on the box's top edge, in its
+ *  corner (a line of its own took room) */
 export function ArcadeModeLine() {
   const { t } = useTranslation();
   const gameDifficulty = useGameStore((s) => s.gameDifficulty);
   return (
-    // (the difficulty as the same tag as everywhere, centred)
     <div className="arcade-mode-line" aria-label={t("modes.arcade")}>
       <DifficultyTag gameDifficulty={gameDifficulty} />
     </div>
@@ -160,8 +160,8 @@ export function ArcadeNextPanel() {
   );
 }
 
-/** The next level's challenges, one line each (the one it brings for the
- *  first time marked); each opens its explanation */
+/** The next level's challenges, as in the game: just their tags (the one it
+ *  brings for the first time marked); each opens its explanation */
 export function ArcadeRetosPanel() {
   const { t } = useTranslation();
   const level = useGameStore((s) => s.level);
@@ -179,9 +179,9 @@ export function ArcadeRetosPanel() {
       {active.length === 0 ? (
         <p className="babel-panel__empty">{t("arcade.retosNone")}</p>
       ) : (
-        <ul className="arcade-retos">
+        <ul className="reto-tags">
           {active.map((k) => (
-            <RetoRow key={k} id={k} isNew={k === fresh} />
+            <RetoTag key={k} id={k} isNew={k === fresh} />
           ))}
         </ul>
       )}
@@ -209,80 +209,46 @@ export function usePendingNewChallenge(): { id: MechanicKey; key: string } | nul
   return newChallengeSeen(key) ? null : { id: fresh, key };
 }
 
-/** A challenge: its colour, name and what it does; a tap explains it (the
- *  same window as everywhere) */
-export function RetoRow({ id, isNew = false }: { id: MechanicKey; isNew?: boolean }) {
+/** A challenge: the game's tag; a tap explains it (the same window as
+ *  everywhere) */
+function RetoTag({ id, isNew = false }: { id: MechanicKey; isNew?: boolean }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   return (
-    <li className={`arcade-reto arcade-reto--${id} ${isNew ? "is-new" : ""}`}>
-      <button type="button" className="arcade-reto__button" onClick={() => setOpen(true)}>
-        <span className={`arcade-reto__tile mechanic-chip--${id}`} aria-hidden="true" />
-        <span className="arcade-reto__text">
-          <strong>
-            {t(`mechanicChips.${id}.short`)}
-            {isNew && <span className="babel-card__badge">{t("arcade.new")}</span>}
-          </strong>
-          <small>{t(`arcade.retoDesc.${id}`)}</small>
-        </span>
-        <span className="arcade-reto__more" aria-hidden="true">
-          ?
-        </span>
+    <li className={isNew ? "is-new" : ""}>
+      <button type="button" className={`mechanic-chip mechanic-chip--${id}`} onClick={() => setOpen(true)}>
+        {t(`mechanicChips.${id}.short`)}
       </button>
-      <MechanicsModal
-        isOpen={open}
-        setModalOpen={setOpen}
-        mechanicType={id}
-        // (only looked at here: the new one's card still comes at EMPEZAR)
-      />
+      {isNew && <span className="babel-card__badge">{t("arcade.new")}</span>}
+      {/* (only looked at here: the new one's card still comes at EMPEZAR) */}
+      <MechanicsModal isOpen={open} setModalOpen={setOpen} mechanicType={id} />
     </li>
   );
 }
 
 // ── The era's rules: one for, one against ────────────────────────────────
 
-/** A rule of the era: gold ▲ for, pink ▼ against (no tag: the tile says
- *  it); its name and what it does */
-export function EraRuleRow({ id, kind, isNew = false }: { id: EraRuleId; kind: EraRuleKind; isNew?: boolean }) {
+/** A rule of the era: its drawing (it plays once, one card after another)
+ *  and its name, ▲ for or ▼ against; a tap says what it does */
+function EraRuleCard({ id, kind, order, isNew = false }: { id: EraRuleId; kind: EraRuleKind; order: number; isNew?: boolean }) {
   const { t } = useTranslation();
-  const groupSize = useGroupSize();
   const [open, setOpen] = useState(false);
-  // (a rule with a longer explanation, e.g. FICHA DE ORO: a tap opens it)
-  const explained = !!RULE_EXAMPLES[id];
-  const body = (
-    <>
-      <span className="arcade-reto__tile arcade-rule__tile" aria-hidden="true">
-        {kind === "good" ? "▲" : "▼"}
-      </span>
-      <span className="arcade-reto__text">
-        <strong>
-          {t(`arcade.rules.${id}.name`)}
-          {isNew && <span className="babel-card__badge">{t("arcade.new")}</span>}
-        </strong>
-        <small>{t(`arcade.rules.${id}.desc`, ruleParams(groupSize))}</small>
-      </span>
-    </>
-  );
   return (
-    <li className={`arcade-reto arcade-rule arcade-rule--${kind} ${isNew ? "is-new" : ""} ${explained ? "is-explained" : ""}`}>
-      {explained ? (
-        <>
-          <button type="button" className="arcade-reto__button" onClick={() => setOpen(true)}>
-            {body}
-            <span className="arcade-reto__more" aria-hidden="true">
-              ?
-            </span>
-          </button>
-          <EraRuleModal id={id} isOpen={open} onClose={() => setOpen(false)} />
-        </>
-      ) : (
-        body
-      )}
+    <li className={`era-rule era-rule--${kind}`}>
+      <button type="button" className="era-rule__button" onClick={() => setOpen(true)}>
+        <EraRuleArt id={id} delay={0.2 + order * 0.7} />
+        <strong>
+          <i aria-hidden="true">{kind === "good" ? "▲" : "▼"}</i> {t(`arcade.rules.${id}.name`)}
+        </strong>
+      </button>
+      {isNew && <span className="babel-card__badge">{t("arcade.new")}</span>}
+      <EraRuleModal id={id} kind={kind} isOpen={open} onClose={() => setOpen(false)} />
     </li>
   );
 }
 
-/** Rules that need more than a line: an example with the game's tiles */
+/** Rules whose window has an example with the game's tiles, not the drawing,
+ *  and a longer text */
 const RULE_EXAMPLES: Partial<Record<EraRuleId, (language: string) => JSX.Element>> = {
   // FICHA DE ORO: the tile with the X sticker, and a word that uses it ×2
   // (in the language played)
@@ -300,12 +266,13 @@ const RULE_EXAMPLES: Partial<Record<EraRuleId, (language: string) => JSX.Element
   },
 };
 
-/** A rule's card: its name, the example and the long explanation */
-function EraRuleModal({ id, isOpen, onClose }: { id: EraRuleId; isOpen: boolean; onClose: () => void }) {
+/** A rule's window: its name, its drawing (or an example) and what it does */
+function EraRuleModal({ id, kind, isOpen, onClose }: { id: EraRuleId; kind: EraRuleKind; isOpen: boolean; onClose: () => void }) {
   const { t } = useTranslation();
   const language = usePlayLanguage();
+  const groupSize = useGroupSize();
+  if (!isOpen) return null;
   const example = RULE_EXAMPLES[id];
-  if (!isOpen || !example) return null;
   return createPortal(
     <div className="modal open" onClick={onClose} role="presentation">
       <div
@@ -318,10 +285,12 @@ function EraRuleModal({ id, isOpen, onClose }: { id: EraRuleId; isOpen: boolean;
         <button type="button" className="modal__close btn btn--lost btn--xs" onClick={onClose} aria-label={t("common.close")}>
           <img src={closeIcon} alt="close" width={16} height={16} />
         </button>
-        <span className="mechanic-card__kicker">{t("arcade.ruleGood")}</span>
+        <span className="mechanic-card__kicker">{t(kind === "good" ? "arcade.ruleGood" : "arcade.ruleBad")}</span>
         <h2 className="won">{t(`arcade.rules.${id}.name`)}</h2>
-        <div className="mechanic-card__example">{example(language)}</div>
-        <p className="mechanic-card__what">{t(`arcade.rules.${id}.more`)}</p>
+        <div className="mechanic-card__example">{example ? example(language) : <EraRuleArt id={id} />}</div>
+        <p className="mechanic-card__what">
+          {example ? t(`arcade.rules.${id}.more`) : t(`arcade.rules.${id}.desc`, ruleParams(groupSize))}
+        </p>
         <div className="modal__footer">
           <button type="button" onClick={onClose} className="btn modal__primary" autoFocus>
             {t("common.understood")}
@@ -339,17 +308,18 @@ export function ArcadeEraRulesPanel({ era }: { era: number }) {
   const { t } = useTranslation();
   const eraName = useEraName();
   const { rules, fresh } = useArcadeEraRules(era, true);
+  const cards = (["good", "bad"] as const).flatMap((kind) => rules[kind].map((id) => ({ id, kind })));
   return (
     <BabelPanel tone="orange" label={t("arcade.rulesTitle", { name: eraName(era) })} className="arcade-rules-panel">
-      <ul className="arcade-retos arcade-rules">
-        {rules.good.map((id) => (
-          <EraRuleRow key={id} id={id} kind="good" isNew={fresh.has(id)} />
-        ))}
-        {rules.bad.map((id) => (
-          <EraRuleRow key={id} id={id} kind="bad" isNew={fresh.has(id)} />
-        ))}
-        {/* (era 1: no rules, PISTAS RÁPIDAS's hints as its base) */}
-        {rules.good.length + rules.bad.length === 0 && (
+      {cards.length > 0 ? (
+        <ul className="era-rules">
+          {cards.map(({ id, kind }, i) => (
+            <EraRuleCard key={id} id={id} kind={kind} order={i} isNew={fresh.has(id)} />
+          ))}
+        </ul>
+      ) : (
+        // (era 1: no rules, PISTAS RÁPIDAS's hints as its base)
+        <ul className="arcade-retos arcade-rules">
           <li className="arcade-reto arcade-rule arcade-rule--good">
             <span className="arcade-reto__tile arcade-rule__tile" aria-hidden="true">
               ▲
@@ -359,8 +329,8 @@ export function ArcadeEraRulesPanel({ era }: { era: number }) {
               <small>{t("arcade.rulesNoneDesc")}</small>
             </span>
           </li>
-        )}
-      </ul>
+        </ul>
+      )}
       {/* (drawn every era from era 11; before, the same every game) */}
       {(era > LAST_FIXED_ERA || era >= NO_GAIN_FROM) && (
         <span className="babel-next-panel__tag">

@@ -16,8 +16,8 @@ const people = (n: number): FiestaPlayer[] => Array.from({ length: n }, (_, i) =
 const state = (): FiestaRunState => structuredClone(INITIAL_FIESTA);
 
 describe("a party without a main screen", () => {
-  it("the games that need one are MEMORIZA, EN ORDEN, LEXIDLE and PAREJAS", () => {
-    expect([...NEED_TV].sort()).toEqual(["enOrden", "lexidle", "memoriza", "parejas"]);
+  it("only SOPA GIGANTE needs one: it doesn't fit on a phone", () => {
+    expect([...NEED_TV].sort()).toEqual(["sopa"]);
   });
 
   it("they never come out: list, plan, «ALL» and a game picked by hand", () => {
@@ -29,7 +29,7 @@ describe("a party without a main screen", () => {
           expect(buildPlan(count, list, seededRng(seed), {}, [], 4, true).some((g) => GAME_INFO[g].tv)).toBe(false);
       expect(partySize(ALL_GAMES, list, [], 4, true)).toBe(gamesFor(list, undefined, [], 4, true).length);
     }
-    expect(gamesFor("custom", undefined, ["memoriza", "patata", "existe"], 4, true)).toEqual(["existe", "patata"]);
+    expect(gamesFor("custom", undefined, ["sopa", "patata", "existe"], 4, true)).toEqual(["existe", "patata"]);
     // (picked only games that need it: a mix)
     expect(gamesFor("custom", undefined, NEED_TV, 4, true)).toEqual(gamesFor("mezcla", undefined, [], 4, true));
   });
@@ -64,6 +64,15 @@ describe("a party without a main screen", () => {
           for (const [k, text] of Object.entries(games[g][part]))
             if (!k.endsWith("_phones") && typeof text === "string" && tv.test(text))
               expect(games[g][part][`${k}_phones`] ?? text, `${g}.${part}.${k}`).not.toMatch(tv);
+    }
+  });
+
+  it("a rule with the round's goal has a text without it, for the preview (no round yet)", () => {
+    for (const file of [es, en]) {
+      const games = file.fiesta.games as unknown as Record<string, { explain?: Record<string, string> }>;
+      for (const [g, { explain }] of Object.entries(games))
+        for (const [k, text] of Object.entries(explain ?? {}))
+          if (text.includes("{{goal}}")) expect(explain![`${k}_open`], `${g}.${k}`).toBeTruthy();
     }
   });
 });

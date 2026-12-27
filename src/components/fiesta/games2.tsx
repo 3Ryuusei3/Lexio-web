@@ -11,6 +11,7 @@ import {
   MAS_LARGA_EXTRA,
   masLargaHint,
   PESCA_BLOCK_MS,
+  pescaFound,
   pescaStreak,
   isSwimming,
   nextInRing,
@@ -31,7 +32,7 @@ import {
 } from "../../modes/fiesta/games2";
 import { seededRng, shuffle } from "../../modes/fiesta/words";
 import type { PhoneProps } from "./games";
-import { FiestaBoard, Flash, HintWord, PlayerTile, Tiles, useDropIn, useNow, usePhaseClock } from "./parts";
+import { FiestaBoard, Flash, HintWord, PlayerTile, Tiles, useDropIn, useNow, usePhaseClock, usePhones } from "./parts";
 import WordEntry from "./WordEntry";
 import FitText from "../../atoms/FitText";
 import useRootClass from "../../hooks/useRootClass";
@@ -46,7 +47,7 @@ export function useElapsed(ms = 200) {
 
 /** A board on a phone without the keyboard (nothing to type): the same
  *  layout as with it, everything on one screen */
-function OneScreen() {
+export function OneScreen() {
   useRootClass("kb-reserve");
   return null;
 }
@@ -337,8 +338,21 @@ function MasLargaPhone({ round, meId, send }: PhoneProps<MasLargaRound>) {
   const best = x?.best[meId];
   const done = x?.done[meId] !== undefined;
   const { gone } = usePhaseClock(500);
+  const phones = usePhones();
+  const others = useFiestaStore((s) => s.players).filter((p) => p.id !== meId);
   return (
     <>
+      {/* No main screen: how long the others' are (never which) */}
+      {phones && (
+        <div className="fiesta-rivals">
+          {others.map((p) => (
+            <span key={p.id} className={x?.done[p.id] !== undefined ? "is-done" : ""}>
+              <PlayerTile player={p} />
+              <b>{x?.best[p.id]?.word.length ?? "–"}</b>
+            </span>
+          ))}
+        </div>
+      )}
       <DancingTiles letters={round.letters} every={2000} size="sm" />
       <section className={`babel-panel babel-panel--pink fiesta-phone__card fiesta-longest-mine ${done ? "is-done" : ""}`}>
         <h2 className="babel-panel__label">{t("fiesta.games.masLarga.best")}</h2>
@@ -469,9 +483,15 @@ function CompartirPhone({ round, meId, send }: PhoneProps<CompartirRound>) {
   // Shuffled like a normal board (every 10 s), not every moment
   const now = useNow(SHUFFLE_INTERVAL);
   const types = round.typist === meId;
+  const phones = usePhones();
+  const typist = useFiestaStore((s) => s.players.find((p) => p.id === round.typist));
   const letters = myLetters && shuffle(myLetters.map((i) => round.letters[i]), seededRng(Math.floor(now / SHUFFLE_INTERVAL)));
   return (
     <>
+      {/* No main screen: who to tell it to */}
+      {phones && !types && typist && (
+        <span className="fiesta-tag fiesta-tag--hot fiesta-phone__chip">{t("fiesta.games.compartir.typistIs", { name: typist.name })}</span>
+      )}
       {/* As every board: the letters on top, the board, the input at the
           bottom (each one has their part; with few players, several) */}
       {letters &&
@@ -506,11 +526,7 @@ function PescaTv({ round }: { round: PescaRound }) {
   const { t } = useTranslation();
   const x = useX<PescaX>();
   // The good fish caught fill the board, with who caught them
-  const words: Record<string, number> = {};
-  for (const [i, who] of Object.entries(x?.caught ?? {})) {
-    const f = round.fish[Number(i)];
-    if (f.good) words[f.word] = who;
-  }
+  const words = pescaFound(round, x);
   return (
     <div className="fiesta-play fiesta-play--board">
       <div className="fiesta-counts">
@@ -554,24 +570,30 @@ function PescaPhone({ round, meId, send }: PhoneProps<PescaRound>) {
     <>
       <Tiles letters={round.letters} size="sm" />
       <div className={`fiesta-pond ${blockedLeft ? "is-blocked" : ""}`}>
-        {swimming.map(({ f, i, swim }) => (
-          <button
-            key={`${i}-${swim.at}`}
-            type="button"
-            className={`fiesta-fish ${swim.ltr ? "is-ltr" : "is-rtl"} ${f.gold ? "is-gold" : ""}`}
-            style={
-              {
-                top: `${3 + swim.lane * 13}%`,
-                animationDuration: `${round.lifeMs}ms`,
-                animationDelay: `${delays.current[`${i}-${swim.at}`]}ms`,
-              } as React.CSSProperties
-            }
-            disabled={blockedLeft > 0}
-            onClick={() => send(i)}
-          >
-            {f.word}
-          </button>
-        ))}
+        {swimming.map(({ f, i, swim }) => {
+          const key = `${i}-${swim.at}`;
+          const pace = { animationDuration: `${round.lifeMs}ms`, animationDelay: `${delays.current[key]}ms` };
+          const fish = (way: string, style: React.CSSProperties) => (
+            <button
+              key={key}
+              type="button"
+              className={`fiesta-fish ${way} ${f.gold ? "is-gold" : ""}`}
+              style={style}
+              disabled={blockedLeft > 0}
+              onClick={() => send(i)}
+            >
+              {f.word}
+            </button>
+          );
+          if (!swim.down) return fish(swim.ltr ? "is-ltr" : "is-rtl", { top: `${3 + swim.lane * 13}%`, ...pace });
+          // One that sinks: what moves is its column, as tall as the pond (a
+          // % of its own height, so it works without container units)
+          return (
+            <div key={key} className="fiesta-sink" style={{ left: `${4 + swim.lane * 16}%`, ...pace }}>
+              {fish("is-down", {})}
+            </div>
+          );
+        })}
         {blockedLeft > 0 && (
           <div className="fiesta-pond__blocked">
             <strong>{t("fiesta.games.pesca.blocked")}</strong>

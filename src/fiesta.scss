@@ -1444,6 +1444,30 @@ button.fiesta-fish {
     transform: translateX(-45cqw);
   }
 }
+// One that sinks, from the top down
+.fiesta-sink {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  pointer-events: none;
+  animation: fiesta-sink linear both;
+
+  > button.fiesta-fish {
+    pointer-events: auto;
+    position: relative;
+    left: auto;
+    animation: none;
+    rotate: -7deg;
+  }
+}
+@keyframes fiesta-sink {
+  from {
+    transform: translateY(-12%);
+  }
+  to {
+    transform: translateY(104%);
+  }
+}
 // Swimming right to left: the fish looks the other way
 button.fiesta-fish.is-rtl {
   padding: 0.5rem 1.875rem 0.5rem 1.125rem;
@@ -1734,7 +1758,8 @@ html:not(.mobile) .fiesta-lexio .wordlist .letter {
   position: relative;
   z-index: 1;
 }
-// Confetti falling all the time behind the box
+// Confetti: behind the box all the time (the end), or once over it when
+// somebody gets a round right
 .fiesta-confetti {
   position: fixed;
   inset: 0;
@@ -1750,6 +1775,16 @@ html:not(.mobile) .fiesta-lexio .wordlist .letter {
     background: var(--c);
     border: 0.125rem solid var(--clr-ink);
     animation: fiesta-fall linear infinite;
+  }
+}
+// (two of every three pieces fall at the sides, clear of the words)
+.fiesta-confetti--once {
+  z-index: 3;
+
+  i {
+    animation-timing-function: cubic-bezier(0.3, 0.2, 0.8, 0.7);
+    animation-iteration-count: 1;
+    animation-fill-mode: both;
   }
 }
 @keyframes fiesta-fall {
@@ -5494,13 +5529,101 @@ html.mobile body.kb-reserve .fiesta-captain__row {
 }
 
 // ── By hand: the grid with every game, on the TV and on the phone with the
-// remote. A dark card with its name on the game's colour; played: no colour
-// and a tick; the marked one, in yellow
+// remote: just their names, on their colours; played: no colour and a tick;
+// the marked one, in yellow with a cream ring
 .fiesta-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  gap: 1.5rem;
+  width: 100%;
+}
+.fiesta-grid__all {
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: 1rem;
-  width: 100%;
+  min-width: 0;
+}
+// The marked game's card: its name on its colour and its rules, one at a time
+.fiesta-preview {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  text-align: left;
+  color: var(--clr-cream);
+  background: var(--clr-dark);
+  background-clip: padding-box;
+  border: var(--ink-w) solid var(--clr-ink);
+  border-radius: 1.25rem;
+  box-shadow: 0 0.3125rem 0 var(--clr-ink);
+
+  &.is-empty {
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    font-size: 1.125rem;
+    text-align: center;
+    color: var(--clr-text-secondary);
+  }
+  &__name {
+    margin: 0;
+    padding: 0.75rem;
+    font-size: 1.625rem;
+    font-weight: 400;
+    line-height: 1;
+    text-align: center;
+    text-wrap: balance;
+    color: var(--clr-ink);
+    background: var(--gc);
+    border-bottom: var(--ink-w) solid var(--clr-ink);
+  }
+  &__slide {
+    flex: 1 1 auto;
+    display: flex;
+    min-height: 0;
+  }
+  &__step.fiesta-step {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+    padding: 1rem 1.25rem 0.5rem;
+    animation: fiesta-preview-in 0.3s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+
+    .fiesta-step__art {
+      flex: 1 1 auto;
+      height: auto;
+      min-height: 7rem;
+      zoom: 1.35;
+    }
+    // (as tall whatever it says: the picture doesn't move)
+    p {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      gap: 0.75rem;
+      width: 100%;
+      min-height: 4.5rem;
+      margin: 0;
+      font-size: 1.25rem;
+    }
+  }
+  &__nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    padding: 0 1rem 0.875rem;
+  }
+}
+@keyframes fiesta-preview-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
 }
 .fiesta-grid__kind {
   margin: 0 0 0.5rem;
@@ -5512,26 +5635,20 @@ html.mobile body.kb-reserve .fiesta-captain__row {
 }
 .fiesta-grid__games {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 0.75rem;
-}
-.fiesta-grid__group--short .fiesta-grid__games {
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem 0.625rem;
 }
 .fiesta-grid__game {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: flex-start;
+  display: grid;
+  place-items: center;
   width: 100%;
   min-width: 0;
-  min-height: 7.5rem;
-  padding: 0;
-  overflow: hidden;
+  min-height: 3.125rem;
+  padding: 0.25rem 0.375rem;
   text-align: center;
-  color: var(--clr-cream);
-  background: var(--clr-dark);
+  color: var(--clr-ink);
+  background: var(--gc);
   background-clip: padding-box;
   border: var(--ink-w) solid var(--clr-ink);
   border-radius: 0.875rem;
@@ -5539,98 +5656,123 @@ html.mobile body.kb-reserve .fiesta-captain__row {
   cursor: pointer;
 
   b {
-    display: grid;
-    place-items: center;
-    min-height: 3.25rem;
-    padding: 0.25rem 0.375rem;
     font-weight: 400;
     font-size: 1.1875rem;
     line-height: 1;
-    color: var(--clr-ink);
-    background: var(--gc);
-    text-wrap: balance;
-  }
-  small {
-    flex: 1;
-    display: grid;
-    place-items: center;
-    padding: 0.375rem 0.5rem;
-    font-size: 0.875rem;
-    line-height: 1.15;
-    color: var(--clr-text-secondary);
     text-wrap: balance;
   }
   &:hover:not(:disabled) {
-    color: var(--clr-cream);
+    color: var(--clr-ink);
+    background: var(--gc);
+    background-clip: padding-box;
+    filter: brightness(1.1);
+  }
+  &.is-played,
+  &.is-played:hover:not(:disabled) {
+    color: var(--clr-text-secondary) !important;
     background: var(--clr-bg-primary-dim);
     background-clip: padding-box;
-  }
-  &.is-played b {
-    color: var(--clr-text-secondary);
-    background: var(--clr-bg-primary-dim);
   }
   // (locked: it's done; the app's disabled buttons turn yellowish)
   &:disabled {
     cursor: default;
-    color: var(--clr-cream);
+    color: var(--clr-text-secondary) !important;
     background: var(--clr-dark);
     background-clip: padding-box;
     opacity: 0.65;
     box-shadow: none;
   }
-  &.is-on {
-    border-color: var(--clr-accent-primary);
-    box-shadow: 0 0 0 0.1875rem var(--clr-accent-primary);
-
-    b {
-      color: var(--clr-ink);
-      background: var(--clr-accent-primary);
-    }
+  &.is-on,
+  &.is-on:hover:not(:disabled) {
+    color: var(--clr-ink) !important;
+    background: var(--clr-accent-primary);
+    background-clip: padding-box;
+    box-shadow:
+      0 0 0 0.25rem var(--clr-cream),
+      0 0.5rem 0 var(--clr-ink);
   }
 }
 .fiesta-grid__played {
-  flex: 1;
-  display: grid;
-  place-items: center;
-  padding: 0.25rem;
-  font-size: 1.125rem;
-  line-height: 1;
-  color: var(--clr-still);
+  position: absolute;
+  top: -0.5rem;
+  right: -0.375rem;
+  padding: 0.125rem 0.4375rem;
+  font-size: 0.8125rem;
+  line-height: 1.1;
+  color: var(--clr-ink);
+  background: var(--clr-win);
+  border: 0.125rem solid var(--clr-ink);
+  border-radius: 999px;
 }
-// The TV shows every game at once (22 now): as many a row as it takes for
-// one row of short ones and two of long ones
-.fiesta-tv .fiesta-grid__group--short .fiesta-grid__games:has(> :nth-child(8)) {
-  grid-template-columns: repeat(9, minmax(0, 1fr));
-  gap: 0.625rem;
-
-  b {
-    font-size: 1.0625rem;
-  }
-  small {
-    padding-inline: 0.3125rem;
-    font-size: 0.8125rem;
-  }
-}
-.fiesta-tv .fiesta-grid__group--long .fiesta-grid__games:has(> :nth-child(13)) {
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-}
+// The phone with the remote: the preview over them, always in sight and as
+// tall whatever the game (they don't move), and three a row
 .fiesta-phone .fiesta-grid {
-  gap: 0.75rem;
-  padding: 0.25rem 0.25rem 0.75rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.625rem;
+  padding: 0 0.25rem 0.75rem;
 
+  .fiesta-grid__all {
+    gap: 0.5rem;
+  }
+  .fiesta-grid__kind {
+    margin-bottom: 0.375rem;
+    font-size: 0.75rem;
+  }
   .fiesta-grid__games {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.625rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
   }
   .fiesta-grid__game {
-    min-height: 5.25rem;
+    min-height: 2.75rem;
+    padding: 0.25rem;
+    border-radius: 0.75rem;
 
     b {
-      min-height: 2.5rem;
+      font-size: 0.8125rem;
+    }
+  }
+  .fiesta-preview {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    order: -1;
+    height: 15rem;
+
+    &.is-empty {
+      font-size: 0.9375rem;
+    }
+    &__name {
+      padding: 0.375rem;
       font-size: 1.0625rem;
     }
-    small {
-      font-size: 0.75rem;
+    &__step.fiesta-step {
+      gap: 0.25rem;
+      padding: 0.375rem 0.625rem 0;
+
+      .fiesta-step__art {
+        min-height: 0;
+        zoom: 0.6;
+      }
+      // (a phone's row of letters is as wide as its box; here, its tiles)
+      .fiesta-art__tiles {
+        container-type: normal;
+        width: auto;
+      }
+      .selectedLetter {
+        flex: none;
+      }
+      p {
+        gap: 0.5rem;
+        min-height: 3.25rem;
+        font-size: 0.875rem;
+      }
+    }
+    &__nav {
+      padding: 0 0.5rem 0.5rem;
+    }
+    &__arrow.btn {
+      width: 2rem;
+      height: 2rem;
     }
   }
 }
@@ -6645,4 +6787,411 @@ html:not(.mobile) .fiesta-enorden {
   &.is-bad {
     color: var(--clr-accent-primary);
   }
+}
+
+// What the TV said while playing, once there is none. Who types (COMPARTIR),
+// how far the team is (DERRUMBE): one chip over the letters
+.fiesta-phone .fiesta-phone__chip {
+  align-self: center;
+  max-width: 100%;
+}
+// MÁS LARGA: how many letters the others have
+.fiesta-rivals {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 0.375rem;
+
+  > span {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.125rem 0.5rem 0.125rem 0.125rem;
+    font-size: 1rem;
+    line-height: 1;
+    color: var(--clr-cream);
+    background: var(--clr-dark);
+    border: var(--ink-w) solid var(--clr-ink);
+    border-radius: 0.625rem;
+  }
+  > .is-done {
+    color: var(--clr-ink);
+    background: var(--clr-still);
+  }
+  b {
+    font-weight: 400;
+  }
+  .player-tile {
+    width: 1.25rem;
+    height: 1.25rem;
+    font-size: 0.75rem;
+  }
+}
+// EN ORDEN: every letter in a row, with whose it is; yours to tap
+.fiesta-enorden__all {
+  display: flex;
+  justify-content: center;
+  gap: 0.25rem;
+}
+.fiesta-enorden__letter {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.0625rem;
+  min-width: 0;
+  max-width: 4rem;
+  height: 3.75rem;
+  padding: 0;
+  overflow: hidden;
+  background: var(--owner);
+  border: var(--ink-w) solid var(--clr-ink);
+  border-radius: 0.6875rem;
+  opacity: 0.45;
+
+  b {
+    font-family: var(--font-display);
+    font-size: 1.625rem;
+    font-weight: 400;
+    line-height: 1;
+  }
+  small {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 0.625rem;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  &.is-mine {
+    background: var(--clr-cream);
+    box-shadow: 0 0.25rem 0 var(--clr-ink);
+    opacity: 1;
+  }
+}
+// (over the look of any switched-off button; a tap leaves the hover on: it
+// stays as it was)
+.fiesta-phone .fiesta-enorden__all .fiesta-enorden__letter {
+  &,
+  &:hover {
+    background: var(--owner);
+    border-style: solid;
+  }
+  &.is-mine,
+  &.is-mine:hover {
+    background: var(--clr-cream);
+  }
+  // (used in this word)
+  &.is-mine:disabled {
+    background: var(--clr-still);
+    box-shadow: none;
+    opacity: 0.6;
+  }
+}
+// (side by side: the board has the room)
+.mobile .fiesta-phone.fiesta-phone--play > .fiesta-phone__body > .fiesta-enorden__actions.is-board {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  .btn {
+    padding-inline: 0.25rem;
+    font-size: 1.25rem;
+  }
+}
+.fiesta-phone:has(.fiesta-enorden__all) .fiesta-building {
+  min-height: 0;
+
+  .selectedLetter {
+    height: 2.5rem;
+    font-size: 1.625rem;
+  }
+}
+// LEXIDLE: what the group knows, small, over your last tries
+.fiesta-lex__know {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3125rem;
+  padding: 0.375rem 0.5rem 0.5rem;
+  background: var(--clr-dark);
+  border: var(--ink-w) solid var(--clr-ink);
+  border-radius: 0.875rem;
+
+  > small {
+    font-size: 0.75rem;
+    line-height: 1;
+    color: var(--clr-cream);
+  }
+  .fiesta-tiles.fiesta-tiles--sm .selectedLetter {
+    flex: none;
+    width: 1.875rem;
+    height: 1.875rem;
+    font-size: 1.1875rem;
+    border-radius: 0.4375rem;
+  }
+  .fiesta-lex__keys {
+    grid-template-columns: repeat(14, minmax(0, 1fr));
+    gap: 0.125rem;
+    width: 100%;
+  }
+  .fiesta-lex__key {
+    width: 100%;
+    height: 1.375rem;
+    font-size: 0.8125rem;
+    border-width: 0.0625rem;
+    border-radius: 0.25rem;
+  }
+}
+// PAREJAS: the words first, and the race once you're done
+.fiesta-phone .fiesta-parejas__words {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.625rem;
+  width: 100%;
+
+  .fiesta-parejas__word {
+    padding: 0.5rem 0.125rem;
+    font-size: 1.1875rem;
+    line-height: 1.1;
+  }
+}
+.fiesta-phone .fiesta-parejas-race {
+  gap: 0.25rem;
+  width: 100%;
+
+  .fiesta-parejas__row {
+    grid-template-columns: auto minmax(0, 5.5rem) minmax(0, 1fr) auto;
+    gap: 0.5rem;
+    padding: 0.125rem 0.625rem;
+  }
+  .fiesta-parejas__name,
+  .fiesta-parejas__n {
+    font-size: 0.875rem;
+    line-height: 1.3;
+  }
+  .fiesta-parejas__bar {
+    height: 0.625rem;
+  }
+  .player-tile {
+    width: 1.375rem;
+    height: 1.375rem;
+    font-size: 0.8125rem;
+  }
+}
+// Words and whose they are (ÚNICA, TELEPATÍA, FAROL)
+.fiesta-whose {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.375rem;
+  width: min(100%, 26rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-width: 0;
+    padding: 0.1875rem 0.5rem 0.1875rem 0.3125rem;
+    text-align: left;
+    color: var(--clr-cream);
+    background: var(--clr-dark);
+    border: var(--ink-w) solid var(--clr-ink);
+    border-radius: 0.625rem;
+  }
+  .is-good {
+    color: var(--clr-ink);
+    background: var(--clr-still);
+  }
+  .is-mine {
+    border-color: var(--clr-accent-primary);
+  }
+  .player-tile {
+    flex: none;
+    width: 1.375rem;
+    height: 1.375rem;
+    font-size: 0.8125rem;
+  }
+  &__text {
+    flex: 1;
+    min-width: 0;
+  }
+  b,
+  small {
+    display: block;
+    line-height: 1.1;
+  }
+  b {
+    font-size: 1.0625rem;
+    font-weight: 400;
+  }
+  small {
+    font-size: 0.75rem;
+    opacity: 0.8;
+  }
+  &.is-many {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.25rem;
+
+    li {
+      gap: 0.25rem;
+      padding: 0.0625rem 0.25rem;
+    }
+    b {
+      font-size: 0.875rem;
+    }
+    small {
+      font-size: 0.625rem;
+    }
+    .player-tile {
+      width: 1.125rem;
+      height: 1.125rem;
+      font-size: 0.6875rem;
+    }
+  }
+}
+// (between rounds, over the keyboard: less room for the verdict)
+.mobile body.kb-reserve .fiesta-phone .fiesta-phone__result.has-whose {
+  gap: 0.375rem;
+
+  .fiesta-phone__verdict {
+    padding: 0.25rem 0.75rem 0.375rem;
+    font-size: 1.375rem;
+
+    strong {
+      font-size: 1.75rem;
+    }
+  }
+  // (the words say it, and the points screen how the team did)
+  > .fiesta-tag {
+    display: none;
+  }
+  @media (max-height: 700px) {
+    > .fiesta-phone__reveal {
+      display: none;
+    }
+  }
+}
+// (FAROL's reveal on the lowest phones: its words need the room)
+@media (max-height: 600px) {
+  .mobile .fiesta-phone .fiesta-phone__center:has(> .fiesta-whose) {
+    gap: 0.375rem;
+
+    .fiesta-phone__verdict {
+      padding-block: 0.25rem 0.375rem;
+      font-size: 1.25rem;
+    }
+  }
+}
+// A long game's words with its result: they take the room left (and only
+// they scroll, if they must)
+.fiesta-phone .fiesta-phone__result.has-words {
+  gap: 0.625rem;
+  min-height: 0;
+
+  > .word-review {
+    flex: 0 1 auto;
+    width: 100%;
+    min-height: 6rem;
+    overflow-y: auto;
+  }
+  .fiesta-phone__verdict {
+    font-size: 1.75rem;
+  }
+}
+
+// ── SOPA GIGANTE (Dec 2026) ───────────────────────────────────────────────
+// One drawing (its letters are text in it), as big as the room allows
+.fiesta-tv .fiesta-sopa {
+  flex: 1 1 auto;
+  align-self: stretch;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr) 15rem;
+  gap: 1.25rem;
+  height: auto;
+  min-height: 0;
+}
+.fiesta-sopa__soup {
+  position: relative;
+  min-height: 0;
+  background: var(--clr-dark);
+  border: var(--ink-w-lg) solid var(--clr-ink);
+  border-radius: 1.25rem;
+
+  // (out of the flow: its own proportions don't make the box taller)
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  text {
+    font-family: var(--font-display);
+    font-size: 6.6px;
+    text-anchor: middle;
+    fill: var(--clr-cream);
+
+    &.is-taken {
+      fill: var(--clr-ink);
+    }
+  }
+}
+.fiesta-sopa__row {
+  animation: fiesta-sopa-in 0.4s cubic-bezier(0.3, 1.3, 0.5, 1) backwards;
+}
+@keyframes fiesta-sopa-in {
+  from {
+    transform: translateY(-1rem);
+    opacity: 0;
+  }
+}
+.fiesta-sopa__band {
+  animation: fiesta-sopa-band 0.3s ease-out;
+
+  line {
+    stroke-linecap: round;
+  }
+}
+@keyframes fiesta-sopa-band {
+  from {
+    opacity: 0;
+  }
+}
+// Where one starts
+.fiesta-sopa__hint {
+  fill: none;
+  stroke: var(--clr-accent-primary);
+  stroke-width: 0.9;
+  animation: fiesta-sopa-hint 0.7s ease-in-out infinite alternate;
+}
+@keyframes fiesta-sopa-hint {
+  to {
+    opacity: 0.35;
+  }
+}
+.fiesta-sopa__side {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1rem;
+  min-width: 0;
+
+  .fiesta-count {
+    align-self: center;
+    white-space: nowrap;
+  }
+  // (newest on top, clear of the clock in the corner)
+  .fiesta-derrumbe__feed {
+    align-self: stretch;
+    gap: 0.375rem;
+
+    li {
+      padding: 0.1875rem 0.625rem 0.1875rem 0.25rem;
+      font-size: 1.1875rem;
+    }
+  }
+}
+.fiesta-phone .fiesta-sopa__mine .fiesta-chips {
+  justify-content: center;
 }

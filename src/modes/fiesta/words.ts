@@ -149,7 +149,9 @@ export type Refusal =
   /** DERRUMBE: a word, but its letters aren't on the wall */
   | "letters"
   /** TIC TAC: a word of the letters, not what was asked for */
-  | "order";
+  | "order"
+  /** SOPA GIGANTE: only a piece of a longer word */
+  | "part";
 
 export interface Attempt {
   word: string;

@@ -1,4 +1,5 @@
-/** The main screen's frame: confetti falling behind the app's box */
+/** The main screen's frame, with the confetti: falling all the time at the
+ *  end, once over the box when somebody gets a round right */
 import { useLayoutEffect } from "react";
 
 import BackHomeButton from "../../atoms/BackHomeButton";
@@ -13,14 +14,17 @@ import { IN_A_GAME } from "../../modes/fiesta/types";
 export default function TvFrame({
   className,
   ribbon,
-  confetti,
+  confetti = 0,
+  cheer = false,
   party = false,
   children,
 }: {
   className: string;
   ribbon?: string | null;
-  /** How many pieces fall (the end screen: more) */
+  /** How many pieces fall all the time (the end screen; none: 0) */
   confetti?: number;
+  /** Confetti falling once (a round somebody got right) */
+  cheer?: boolean;
   /** A blast of confetti first (the end) */
   party?: boolean;
   children: React.ReactNode;
@@ -34,7 +38,8 @@ export default function TvFrame({
   }, []);
   return (
     <div className={`fiesta-tv ${className}`}>
-      <Confetti pieces={confetti} party={party} />
+      {confetti > 0 && <Confetti pieces={confetti} party={party} />}
+      {cheer && <Confetti pieces={70} once />}
       <div className="game__container fiesta-box">
         <BackHomeButton className="back-control--corner" />
         <div className="panel-actions">

@@ -28,6 +28,7 @@ import {
 } from "./games";
 import {
   BAILAN_MIN_LEN,
+  FISH_GAP_MS,
   GOLD_TIMES,
   MAS_LARGA_CLOSE,
   MAS_LARGA_EXTRA,
@@ -51,6 +52,8 @@ import {
   type MentiraX,
   type PatataX,
   type PescaX,
+  type Swim,
+  swimOf,
   wordPoints,
 } from "./games2";
 import { enOrden, memoriza, memorizaNext, memorizaShowing, ownersNow, type EnOrdenRound, type EnOrdenX } from "./games3";
@@ -247,6 +250,52 @@ describe("games build valid rounds", () => {
     const r = pesca.create(ctxFor(5))!;
     expect(r.fish.length).toBeGreaterThanOrEqual(45);
     expect(r.fish.filter((f) => !f.good).length).toBeGreaterThan(r.fish.filter((f) => f.good).length);
+  });
+});
+
+describe("PESCA's lanes", () => {
+  /** Every pair of swims of the same lane (or both sinking) too close */
+  const clashes = (swims: Swim[], lifeMs: number) =>
+    swims.flatMap((a, i) =>
+      swims
+        .slice(i + 1)
+        .filter((b) => !!a.down === !!b.down && (a.down || a.lane === b.lane) && Math.abs(a.at - b.at) < lifeMs)
+        .filter((b) => a.ltr !== b.ltr || Math.abs(a.at - b.at) < FISH_GAP_MS),
+    );
+
+  it("fish of a lane never swim over each other, nor the sinking ones: not at first, nor when they come back", () => {
+    for (const seed of [1, 2, 3, 4, 5, 6]) {
+      const round = pesca.create(ctxFor(seed))!;
+      const rng = seededRng(seed);
+      const swims: Swim[] = [...round.fish];
+      let s: PlayState = pesca.initState!(round, players, rng);
+      for (let ms = 0; ms < PESCA_MS; ms += 200) {
+        const next = pesca.onTick!(round, s, ms, players, rng);
+        if (!next) continue;
+        const before = (s.x as PescaX).again;
+        for (const [i, w] of Object.entries((next.x as PescaX).again)) if (before[Number(i)] !== w) swims.push(w);
+        s = next;
+      }
+      expect(swims.length).toBeGreaterThan(round.fish.length);
+      expect(clashes(swims, round.lifeMs)).toEqual([]);
+      expect(swims.some((w) => w.down)).toBe(true);
+      // They all get to the other side
+      for (const w of swims) expect(w.at + round.lifeMs).toBeLessThanOrEqual(PESCA_MS);
+    }
+  });
+
+  it("a good fish nobody catches keeps coming back until there is no time for it", () => {
+    for (let seed = 1; seed <= 12; seed++) {
+      const round = pesca.create(ctxFor(seed))!;
+      const rng = seededRng(seed);
+      let s: PlayState = pesca.initState!(round, players, rng);
+      for (let ms = 0; ms < PESCA_MS; ms += 200) s = pesca.onTick!(round, s, ms, players, rng) ?? s;
+      const x = s.x as PescaX;
+      // (gone, 1,5–5 s out of the water, and one more whole swim)
+      round.fish.forEach((f, i) => {
+        if (f.good) expect(swimOf(round, x, i).at + 2 * round.lifeMs + 5000 + FISH_GAP_MS, `seed ${seed}`).toBeGreaterThan(PESCA_MS);
+      });
+    }
   });
 });
 

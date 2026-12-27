@@ -27,7 +27,7 @@ import {
 import { alphabetFor } from "../../modes/fiesta/words";
 import type { PhoneProps } from "./games";
 import { useElapsed, useX } from "./games2";
-import { Flash, PlayerTile, Tiles, playerColor } from "./parts";
+import { Flash, PlayerTile, Tiles, playerColor, usePhones } from "./parts";
 import WordEntry from "./WordEntry";
 import FitText from "../../atoms/FitText";
 import { usePlayLanguage } from "../../i18n/playLanguage";
@@ -308,6 +308,9 @@ function LexidleTv() {
   );
 }
 
+/** Your tries on the phone when it shows what the group knows too */
+const LEX_LAST = 2;
+
 function LexidlePhone({ meId, send }: PhoneProps<LexidleRound>) {
   const { t } = useTranslation();
   const x = useX<LexidleX>();
@@ -318,9 +321,19 @@ function LexidlePhone({ meId, send }: PhoneProps<LexidleRound>) {
   // Yours so far, the one sent (no colours yet), or what the group knows
   const rows = mine.map((k) => ({ letters: k.word.split(""), marks: k.m as (Mark | "")[] | undefined }));
   if (pending && !showing && !over) rows.push({ letters: pending.split(""), marks: undefined });
-  if (!rows.length) rows.push(groupRow(x));
+  const phones = usePhones();
+  if (!rows.length && !phones) rows.push(groupRow(x));
+  // No main screen: what the group knows goes over your last tries
+  if (phones) rows.splice(0, rows.length - LEX_LAST);
   return (
     <>
+      {phones && (
+        <div className="fiesta-lex__know">
+          <small>{t("fiesta.games.lexidle.group")}</small>
+          <LexRow {...groupRow(x)} size="sm" />
+          <LexKeys x={x} />
+        </div>
+      )}
       <div className="fiesta-lex__mine" style={{ "--rows": rows.length } as React.CSSProperties}>
         {rows.map((k, i) => (
           <LexRow key={i} {...k} size="sm" />
@@ -335,7 +348,9 @@ function LexidlePhone({ meId, send }: PhoneProps<LexidleRound>) {
         hold={showing || !!pending}
         placeholder={t(
           over
-            ? "fiesta.phone.lookTv"
+            ? phones
+              ? "fiesta.phone.waitingOthers"
+              : "fiesta.phone.lookTv"
             : showing
               ? "fiesta.games.lexidle.reveal"
               : pending
@@ -349,30 +364,41 @@ function LexidlePhone({ meId, send }: PhoneProps<LexidleRound>) {
 
 // ── PAREJAS ───────────────────────────────────────────────────────────────
 
+/** Every word in play, in no order: remember them */
+function ParejasWords({ round }: { round: ParejasRound }) {
+  return (
+    <div className="fiesta-parejas__words">
+      {parejasCards(round, 0).map((c) => (
+        <span key={c.word} className="fiesta-parejas__word">
+          {c.word}
+        </span>
+      ))}
+    </div>
+  );
+}
+
 function ParejasTv({ round }: { round: ParejasRound }) {
   const { t } = useTranslation();
-  const x = useX<ParejasX>();
-  const players = useFiestaStore((s) => s.players);
   const elapsed = useElapsed(250);
   if (elapsed < PAREJAS_PREVIEW_MS) {
-    // Every word in play, in no order: remember them
-    const words = parejasCards(round, 0).map((c) => c.word);
     return (
       <div className="fiesta-play fiesta-play--center fiesta-parejas-preview">
         <h2 className="screen-ribbon screen-ribbon--pink">{t("fiesta.games.parejas.memorize")}</h2>
-        <div className="fiesta-parejas__words">
-          {words.map((w) => (
-            <span key={w} className="fiesta-parejas__word">
-              {w}
-            </span>
-          ))}
-        </div>
+        <ParejasWords round={round} />
         <span className="btn btn--deco btn--xs fiesta-count">
           {t("fiesta.games.parejas.startsIn", { n: secsLeft(PAREJAS_PREVIEW_MS - elapsed) })}
         </span>
       </div>
     );
   }
+  return <ParejasRace round={round} />;
+}
+
+/** How far each one is, the first ones on top */
+function ParejasRace({ round }: { round: ParejasRound }) {
+  const { t } = useTranslation();
+  const x = useX<ParejasX>();
+  const players = useFiestaStore((s) => s.players);
   const total = round.pairs.length;
   const ranked = [...players].sort(
     (a, b) =>
@@ -416,7 +442,17 @@ function ParejasPhone({ round, meId, send }: PhoneProps<ParejasRound>) {
   }, []);
   const done = new Set([...(x?.matched[meId] ?? []), ...made]);
   const place = x?.podium.indexOf(meId) ?? -1;
+  const phones = usePhones();
   if (elapsed < PAREJAS_PREVIEW_MS) {
+    // No main screen: the words, here
+    if (phones)
+      return (
+        <div className="fiesta-phone__center">
+          <p className="fiesta-phone__ask">{t("fiesta.games.parejas.memorize")}</p>
+          <ParejasWords round={round} />
+          <p className="fiesta-phone__place">{secsLeft(PAREJAS_PREVIEW_MS - elapsed)}</p>
+        </div>
+      );
     return (
       <div className="fiesta-phone__center">
         <p className="fiesta-phone__ask">{t("fiesta.games.parejas.lookTv")}</p>
@@ -428,6 +464,7 @@ function ParejasPhone({ round, meId, send }: PhoneProps<ParejasRound>) {
     return (
       <div className="fiesta-phone__center">
         <p className="fiesta-phone__done">{t("fiesta.games.parejas.doneYou", { n: place + 1 })}</p>
+        {phones && <ParejasRace round={round} />}
       </div>
     );
   }

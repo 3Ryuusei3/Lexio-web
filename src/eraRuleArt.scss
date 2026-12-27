@@ -1,0 +1,280 @@
+// INFINITO: the era's rules as cards, each with its drawing (EraRuleArt), and
+// the level's challenges as the same tags as in the game
+.era-rule-art {
+  display: block;
+  width: 100%;
+  font-family: var(--font-display);
+
+  text {
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  * {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  // (each once, then it stays: nothing keeps running)
+  .a {
+    animation: var(--n) var(--t, 0.4s) var(--d, 0.6s) both;
+  }
+}
+@keyframes rule-in {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes rule-out {
+  to {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+}
+@keyframes rule-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes rule-down {
+  from {
+    opacity: 0;
+    transform: translateY(-34px);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes rule-wx {
+  from {
+    transform: scaleX(var(--from, 0));
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes rule-sh {
+  to {
+    transform: scaleX(0.55);
+  }
+}
+@keyframes rule-ty {
+  to {
+    transform: translateY(var(--to));
+  }
+}
+@keyframes rule-tx {
+  to {
+    transform: translateX(var(--to));
+  }
+}
+@keyframes rule-fly {
+  to {
+    transform: translate(26px, 26px) rotate(70deg);
+    opacity: 0;
+  }
+}
+@keyframes rule-jig {
+  20% {
+    transform: rotate(-9deg);
+  }
+  40% {
+    transform: rotate(9deg);
+  }
+  60% {
+    transform: rotate(-7deg);
+  }
+  80% {
+    transform: rotate(6deg);
+  }
+}
+@keyframes rule-gold {
+  to {
+    fill: #ffcc1f;
+  }
+}
+@keyframes rule-fillbar {
+  0% {
+    transform: scaleX(0);
+  }
+  40% {
+    transform: scaleX(1);
+  }
+  50% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.era-rules {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.era-rule {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  animation: era-card-in 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) 0.25s backwards;
+
+  &:nth-child(2) {
+    animation-delay: 0.39s;
+  }
+  &:nth-child(3) {
+    animation-delay: 0.53s;
+  }
+  &:nth-child(4) {
+    animation-delay: 0.67s;
+  }
+
+  &__button,
+  &__button:hover,
+  &__button:active {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    width: 100%;
+    min-width: 0;
+    padding: 0.375rem 0.375rem 0.5rem;
+    font: inherit;
+    color: var(--clr-cream);
+    background: var(--clr-bg-primary-dim);
+    background-clip: padding-box;
+    border: 0.1875rem solid var(--clr-accent-primary);
+    border-radius: 0.875rem;
+    box-shadow:
+      0 0 0 0.125rem var(--clr-ink),
+      0 0.3125rem 0 var(--clr-ink);
+    translate: none;
+    cursor: pointer;
+  }
+  &__button:hover {
+    background: var(--clr-border-primary);
+    background-clip: padding-box;
+  }
+  &--bad &__button,
+  &--bad &__button:hover {
+    border-color: var(--clr-lose);
+  }
+  .era-rule-art {
+    max-width: 8.5rem;
+  }
+  &__button strong {
+    color: var(--clr-cream);
+    font-weight: 400;
+    font-size: 0.875rem;
+    line-height: 1.1;
+    text-align: center;
+    text-wrap: balance;
+
+    i {
+      font-style: normal;
+      font-size: 0.75em;
+      color: var(--clr-accent-primary);
+    }
+  }
+  &--bad strong i {
+    color: var(--clr-lose);
+  }
+  // Seen for the first time this game: its tag, on the corner
+  .babel-card__badge {
+    position: absolute;
+    top: -0.4375rem;
+    right: -0.25rem;
+    z-index: 1;
+    animation: new-badge-wiggle 0.5s ease-in-out 1s 4;
+  }
+}
+
+// Desktop: the panel has the room it has; the drawings take what's left
+html:not(.mobile) .arcade-board__side .era-rules {
+  flex: 1 1 0;
+  grid-auto-rows: minmax(0, 1fr);
+  min-height: 0;
+  max-height: 22rem;
+
+  .era-rule,
+  .era-rule__button {
+    min-height: 0;
+  }
+  .era-rule-art {
+    flex: 1 1 0;
+    max-width: none;
+    min-height: 0;
+  }
+}
+
+// The challenges: the game's tags, bigger and with their drop (they open)
+.reto-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem 0.625rem;
+  width: 100%;
+  margin: 0;
+  padding: 0.125rem 0 0.25rem;
+  list-style: none;
+
+  > li {
+    position: relative;
+    display: flex;
+  }
+  .mechanic-chip,
+  .mechanic-chip:hover,
+  .mechanic-chip:active {
+    padding: 0.5rem 0.875rem;
+    font-size: 1rem;
+    box-shadow: 0 0.25rem 0 var(--clr-ink);
+    translate: none;
+    cursor: pointer;
+  }
+  .mechanic-chip:hover {
+    filter: brightness(1.08);
+  }
+  // (every button's ink is !important)
+  .mechanic-chip--dark {
+    color: var(--clr-cream) !important;
+  }
+  .is-new {
+    animation: new-row-pop 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) 0.25s both;
+  }
+  .babel-card__badge {
+    position: absolute;
+    top: -0.625rem;
+    right: -0.375rem;
+    z-index: 1;
+    animation: new-badge-wiggle 0.5s ease-in-out 1s 4;
+  }
+}
+
+// A rule's window: its drawing, big
+.mechanic-card__example .era-rule-art {
+  width: min(100%, 15rem);
+  margin: 0 auto;
+}

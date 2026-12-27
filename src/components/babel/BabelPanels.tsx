@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import BabelPanel from "../../atoms/BabelPanel";
 import { BossInfoButton, EliteInfoButton } from "../../atoms/BabelBossInfo";
 import StatBox from "../../atoms/StatBox";
-import { BossTile } from "../../atoms/BossIcon";
+import BossIcon from "../../atoms/BossIcon";
 import BabelCard, { formatMultiplier } from "../../atoms/BabelCard";
 import closeIcon from "../../assets/close.svg";
 import { FamilyGlyph } from "../../atoms/BabelGlyph";
@@ -473,6 +473,32 @@ export function BabelRunStats() {
   );
 }
 
+/** A way up as a door: closed, the stairs or the boss's minion (`minion`)
+ *  look out over it; picked, it opens and they come forward */
+function PathDoor({ floor, minion }: { floor: number; minion?: string | null }) {
+  return (
+    <span className="babel-door" aria-hidden="true">
+      <span className="babel-door__room">
+        {minion ? (
+          <BossIcon bossId={minion} level={eliteTier(floor)} className="babel-door__who" />
+        ) : (
+          <svg className="babel-door__who" viewBox="0 -4 100 104">
+            <path d="M50 -2L76 26H61V42H39V26H24Z" fill="#fff6dc" stroke="#24004a" strokeWidth="5" strokeLinejoin="round" />
+            <g stroke="#24004a" strokeWidth="4">
+              <path d="M26 52H74V68H26Z" fill="#cf7527" />
+              <path d="M18 68H82V84H18Z" fill="#ee8c33" />
+              <path d="M10 84H90V104H10Z" fill="#ff9d3d" />
+            </g>
+          </svg>
+        )}
+      </span>
+      <i className="babel-door__leaf" />
+      <i className="babel-door__leaf babel-door__leaf--right" />
+      <b className="babel-door__sign">{floor}</b>
+    </span>
+  );
+}
+
 /**
  * Crossroads (antesala): the two ways up side by side, each with its floor's
  * numbers and its reward. Nothing chosen at first: the floor doesn't start
@@ -517,21 +543,7 @@ export function BabelForkPanel({
         onClick={() => (onVote ? onVote(voted ? null : isElite) : onPick(isElite))}
       >
         <span className="babel-path__head">
-          {/* Its emblem: the boss's minion (its face, smaller horns) or the
-              plain floor */}
-          <span className="babel-path__emblem" aria-hidden="true">
-            {isElite ? (
-              bossId ? (
-                <BossTile bossId={bossId} level={eliteTier(floor)} />
-              ) : (
-                <svg className="babel-path__star" viewBox="0 0 24 24">
-                  <path d="M12 2.5l2.6 6.2 6.7.6-5.1 4.4 1.6 6.6L12 16.8l-5.8 3.5 1.6-6.6-5.1-4.4 6.7-.6z" />
-                </svg>
-              )
-            ) : (
-              <span className="babel-path__num">{floor}</span>
-            )}
-          </span>
+          <PathDoor floor={floor} minion={isElite ? bossId : undefined} />
           <span className="babel-path__name">
             {t(isElite ? "babel.path.elite" : "babel.path.normal")}
           </span>
@@ -569,21 +581,19 @@ export function BabelForkPanel({
     );
   };
   return (
-    <BabelPanel
-      tone={elite ? "pink" : "orange"}
-      label={t("babel.path.title", { floor })}
-      className={`babel-fork-panel ${elite === null ? "is-open" : ""}`}
-    >
+    // (no box nor title of its own: the ribbon says it, and the two doors are
+    // the screen; the sentence stays once a path is picked)
+    <div className={`babel-fork-panel ${elite === null ? "is-open" : ""}`}>
       <div className="babel-paths" role="group" aria-label={t("babel.path.title", { floor })}>
         {path(false)}
         {path(true)}
       </div>
-      {elite === null && (!disabled || onVote) && (
+      {(!disabled || onVote) && (
         <p className="babel-fork-panel__hint">
           {onVote ? t("babel.path.voteHint") : t("babel.path.hint")}
         </p>
       )}
-    </BabelPanel>
+    </div>
   );
 }
 

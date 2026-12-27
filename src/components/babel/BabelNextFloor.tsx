@@ -38,6 +38,7 @@ import { primeMobileKeyboard } from "../../utils/mobileKeyboard";
 import BabelTowerButton from "../../atoms/BabelTowerButton";
 import FitText from "../../atoms/FitText";
 import SegmentedTabs from "../../atoms/SegmentedTabs";
+import Chevron from "../../atoms/Chevron";
 
 /**
  * The antesala: right before a floor (after the card, the shop or the
@@ -213,9 +214,7 @@ export default function BabelNextFloor() {
             }}
             aria-label={t("babel.review.back")}
           >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M15 5l-7 7 7 7" />
-            </svg>
+            <Chevron back />
           </button>
         )}
         {multi && <BabelPlayersButton />}

@@ -48,6 +48,7 @@ export type FiestaGameId =
   | "farol"
   | "derrumbe"
   | "falso"
+  | "sopa"
   // Short (added later)
   | "destapa"
   | "unica"

@@ -1175,7 +1175,7 @@
       },
       "patron": {
         "name": "SOBORNO",
-        "desc": "CADA PISO EMPIEZA CON 1 PISTA POR CADA 6 MONEDAS (NO SE GASTAN)",
+        "desc": "CADA PISO EMPIEZA CON 1 PISTA POR CADA 7 MONEDAS (NO SE GASTAN)",
         "descUp": "CADA PISO EMPIEZA CON 1 PISTA POR CADA 5 MONEDAS (NO SE GASTAN)"
       },
       "vault": {
@@ -1703,7 +1703,13 @@
       "perfectElite": "PERFECTO ANTE ÉLITE O JEFE",
       "perfectEliteDetail": "+50 % DEL PISO",
       "challengesDetail": "{{n}} RETOS",
-      "rushDetail": "SEGUNDOS ×{{x}}"
+      "rushDetail": "SEGUNDOS ×{{x}}",
+      "groups": {
+        "words": "PALABRAS",
+        "cards": "CARTAS",
+        "time": "TIEMPO",
+        "floor": "PISO"
+      }
     },
     "used": "USADA",
     "usedOf": "{{n}}/{{total}} USADAS",
@@ -1956,7 +1962,7 @@
       "duration": "DURACIÓN",
       "perfects": "PERFECTAS",
       "tabPoints": "PUNTOS",
-      "tabLast": "ÚLTIMA PARTIDA",
+      "tabLast": "PALABRAS",
       "exit": "SALIR",
       "byEra": "TUS PUNTOS, ERA A ERA",
       "colLevels": "NIVELES",
@@ -2027,15 +2033,6 @@
       "thresholdTag": "ÚLTIMO NIVEL DE LA ERA · +100",
       "newEraTag": "PRIMER NIVEL DE LA ERA"
     },
-    "retoDesc": {
-      "still": "UNA LETRA SE QUEDA QUIETA",
-      "dark": "EN CADA MEZCLA, UNA LETRA SE QUEDA EN NEGRO",
-      "lightning": "FUNDE LA LISTA 3 VECES ANTES DE QUE SE VEAN LAS LETRAS",
-      "fake": "UNA LETRA NO SIRVE",
-      "hidden": "UNA LETRA NO SE VE",
-      "mirrored": "LAS LETRAS SALEN DEL REVÉS",
-      "first": "SOLO VES LA PRIMERA LETRA"
-    },
     "finish": "TERMINAR",
     "finishAgain": "¿SEGURO?",
     "era": "ERA {{era}}",
@@ -2090,6 +2087,7 @@
     "rulesFor": "A FAVOR",
     "rulesAgainst": "EN CONTRA",
     "rulesNoGain": "YA NO SE GANAN SEGUNDOS",
+    "ruleArtSame": "IGUAL",
     "ruleGood": "A FAVOR",
     "ruleBad": "EN CONTRA",
     "netTitle": "¡LA RED TE SALVA!",
@@ -2711,7 +2709,7 @@
       },
       "create": "CREAR LA SALA DE FIESTA",
       "withScreen": "ESTA PANTALLA ENSEÑA LOS JUEGOS Y CADA UNO JUEGA EN SU MÓVIL",
-      "noScreen": "JUGÁIS TODOS EN EL MÓVIL, TÚ TAMBIÉN. SIN MEMORIZA, EN ORDEN, LEXIDLE NI PAREJAS"
+      "noScreen": "JUGÁIS TODOS EN EL MÓVIL, TÚ TAMBIÉN. SIN SOPA GIGANTE (PIDE TELE)"
     },
     "room": {
       "list": "LISTA DE JUEGOS",
@@ -2774,7 +2772,7 @@
       },
       "allGames": "TODOS",
       "allHint": "≈{{n}} MIN · LOS {{games}} JUEGOS, SIN REPETIR",
-      "noTvGames": "SIN LOS 4 QUE PIDEN TELE"
+      "noTvGames": "SIN SOPA GIGANTE (PIDE TELE)"
     },
     "tv": {
       "gameOf": "JUEGO {{n}} / {{total}}",
@@ -2806,6 +2804,9 @@
       "trial": "PARTIDA DE PRUEBA",
       "giveCaptain": "DAR EL MANDO A {{name}}",
       "pickGame": "ELIGE JUEGO",
+      "prevRule": "REGLA ANTERIOR",
+      "nextRule": "REGLA SIGUIENTE",
+      "previewEmpty": "ELIGE UN JUEGO PARA VER CÓMO SE JUEGA",
       "whichSub": "{{name}} ELIGE DESDE SU MÓVIL, O TOCA UNO AQUÍ",
       "played": "JUGADO",
       "nowGame": "AHORA: {{game}}",
@@ -2879,7 +2880,8 @@
       "nobodyTogether": "¡NADIE HA COINCIDIDO!",
       "trueOnes": "EXISTÍAN: {{word}}",
       "down": "{{word}} LETRAS TIRADAS",
-      "orders": "ÓRDENES CUMPLIDAS: {{word}}"
+      "orders": "ÓRDENES CUMPLIDAS: {{word}}",
+      "soup": "PALABRAS DE LA SOPA: {{word}}"
     },
     "label": {
       "solved": "¡RESUELTO!",
@@ -3040,14 +3042,18 @@
         "explain": {
           "1": "LAS LETRAS SE VEN SOLO 1 SEGUNDO EN LA TELE",
           "2": "LUEGO SE TAPAN: ESCRIBE EN TU MÓVIL PALABRAS DE MEMORIA",
-          "3": "VUELVEN A SALIR OTRO SEGUNDO CADA 20 S. ¡ATENTOS A LA TELE!"
+          "3": "VUELVEN A SALIR OTRO SEGUNDO CADA 20 S. ¡ATENTOS A LA TELE!",
+          "1_phones": "LAS LETRAS SE VEN SOLO 1 SEGUNDO",
+          "3_phones": "VUELVEN A SALIR OTRO SEGUNDO CADA 20 S. ¡ATENTOS!"
         },
         "role": {
           "1": "MIRA LA TELE: ¡SOLO 1 SEGUNDO!",
           "2": "ESCRIBE PALABRAS CON ESAS LETRAS",
-          "3": "CADA 20 S VUELVEN A SALIR: TU MÓVIL TE AVISA"
+          "3": "CADA 20 S VUELVEN A SALIR: TU MÓVIL TE AVISA",
+          "1_phones": "MIRA BIEN LAS LETRAS: ¡SOLO 1 SEGUNDO!"
         },
-        "soon": "¡MIRA LA TELE EN {{n}}!"
+        "soon": "¡MIRA LA TELE EN {{n}}!",
+        "soon_phones": "¡LAS LETRAS SALEN EN {{n}}!"
       },
       "enOrden": {
         "name": "EN ORDEN",
@@ -3065,10 +3071,12 @@
         "role": {
           "1": "TUS LETRAS ESTÁN EN TU MÓVIL",
           "2": "PULSA UNA CUANDO SEA LA SIGUIENTE DE LA PALABRA",
-          "3": "¡HABLAD PARA PONEROS DE ACUERDO!"
+          "3": "¡HABLAD PARA PONEROS DE ACUERDO!",
+          "1_phones": "LAS LETRAS QUE PONEN «TUYA» SON LAS QUE PUEDES PULSAR"
         },
         "waitLetters": "AHORA NO TIENES LETRAS: TE LLEGAN TRAS LA SIGUIENTE PALABRA. ¡AYUDA A PENSARLA!",
-        "building": "LA PALABRA QUE ESTÁIS FORMANDO"
+        "building": "LA PALABRA QUE ESTÁIS FORMANDO",
+        "yours": "TUYA"
       },
       "bailan": {
         "name": "LETRAS QUE BAILAN",
@@ -3099,7 +3107,8 @@
         "explain": {
           "1": "UNA PATATA VA PASANDO DE MÓVIL EN MÓVIL",
           "2": "QUIEN LA TIENE ESCRIBE UNA PALABRA Y LA PASA. LOS DEMÁS NO PUEDEN ESCRIBIR: ¡AYUDAD EN VOZ ALTA!",
-          "3": "LLEGAD A {{goal}} PALABRAS ANTES DEL ¡BOOM! CADA FALLO QUEMA 3 S"
+          "3": "LLEGAD A {{goal}} PALABRAS ANTES DEL ¡BOOM! CADA FALLO QUEMA 3 S",
+          "3_open": "LLEGAD A LAS PALABRAS QUE SE PIDEN ANTES DEL ¡BOOM! CADA FALLO QUEMA 3 S"
         },
         "role": {
           "1": "CUANDO TENGAS LA PATATA, ESCRIBE UNA PALABRA",
@@ -3209,7 +3218,8 @@
           "1": "NADIE LO TIENE TODO: UNOS VEN EL TABLERO, OTROS LAS LETRAS Y SOLO UNO ESCRIBE",
           "2": "TRABAJAD JUNTOS PARA FORMAR EL TABLERO ENTRE LOS DISPOSITIVOS",
           "3": "HABLAD PARA LLENAR AL MENOS LA MITAD DEL TABLERO"
-        }
+        },
+        "typistIs": "ESCRIBE {{name}}"
       },
       "ahorcado": {
         "name": "EL AHORCADO",
@@ -3340,7 +3350,8 @@
         "explain": {
           "1": "HAY UNA PALABRA SECRETA DE 5 LETRAS. TENÉIS 6 INTENTOS",
           "2": "EN CADA INTENTO, TODOS ENVIÁIS UNA. VERDE: LETRA EN SU SITIO. AMARILLA: ESTÁ, PERO EN OTRO SITIO",
-          "3": "LA TELE JUNTA LO QUE SABE EL GRUPO. QUIEN LA ACIERTA, ¡GANA!"
+          "3": "LA TELE JUNTA LO QUE SABE EL GRUPO. QUIEN LA ACIERTA, ¡GANA!",
+          "3_phones": "ARRIBA VERÁS LO QUE SABE EL GRUPO. QUIEN LA ACIERTA, ¡GANA!"
         },
         "role": {
           "1": "ENVÍA UNA PALABRA DE 5 LETRAS EN CADA INTENTO",
@@ -3370,12 +3381,15 @@
         "explain": {
           "1": "PRIMERO, LA TELE ENSEÑA UN MOMENTO TODAS LAS PALABRAS",
           "2": "LUEGO, EN TU MÓVIL, LEVANTA DOS CARTAS: SI TIENEN LAS MISMAS LETRAS (AMOR Y ROMA), ¡PAREJA!",
-          "3": "6 PAREJAS. ¡GANA QUIEN TERMINE ANTES! HAY UN TIEMPO MÁXIMO"
+          "3": "6 PAREJAS. ¡GANA QUIEN TERMINE ANTES! HAY UN TIEMPO MÁXIMO",
+          "1_phones": "PRIMERO SE VEN UN MOMENTO TODAS LAS PALABRAS",
+          "2_phones": "LUEGO LEVANTA DOS CARTAS: SI TIENEN LAS MISMAS LETRAS (AMOR Y ROMA), ¡PAREJA!"
         },
         "role": {
           "1": "MEMORIZA LAS PALABRAS DE LA TELE",
           "2": "LEVANTA LAS CARTAS DE DOS EN DOS",
-          "3": "AMOR Y ROMA, POR EJEMPLO, SON PAREJA"
+          "3": "AMOR Y ROMA, POR EJEMPLO, SON PAREJA",
+          "1_phones": "MEMORIZA LAS PALABRAS ANTES DE QUE SE TAPEN"
         },
         "memorize": "¡MEMORIZA LAS PALABRAS!",
         "startsIn": "EMPIEZA EN {{n}} S",
@@ -3506,6 +3520,30 @@
           "1": "BUSCA LAS TRES PALABRAS QUE NO EXISTEN",
           "2": "TÓCALAS ANTES QUE LOS DEMÁS",
           "3": "SIN PROBAR A LO LOCO: SI FALLAS, TE QUEDAS PARADO"
+        }
+      },
+      "sopa": {
+        "name": "SOPA GIGANTE",
+        "command": "¡A BUSCAR!",
+        "hint": "ENCUENTRA PALABRAS EN LA SOPA DE LA TELE",
+        "goal": "EQUIPO: {{n}} / {{total}}",
+        "mine": "TUS PALABRAS: {{n}}",
+        "ways": "BUSCA EN LA TELE: → ↓ ↘ ↗, NUNCA AL REVÉS",
+        "refuse": {
+          "notOnBoard": "{{word}} NO ESTÁ EN LA SOPA",
+          "part": "{{word}}… ¡ES MÁS LARGA!",
+          "short": "DE 4 LETRAS O MÁS",
+          "repeat": "{{word}} YA ESTÁ COGIDA"
+        },
+        "explain": {
+          "1": "EN LA TELE HAY UNA SOPA DE LETRAS ENORME, LA MISMA PARA TODOS",
+          "2": "BUSCA PALABRAS DE 4 LETRAS O MÁS, TAMBIÉN EN VERTICAL Y EN DIAGONAL, Y ESCRÍBELAS EN TU MÓVIL",
+          "3": "CADA PALABRA ES DE QUIEN LA ESCRIBE ANTES. LAS LARGAS VALEN MÁS"
+        },
+        "role": {
+          "1": "MIRA LA TELE: AHÍ ESTÁ LA SOPA",
+          "2": "ESCRIBE LAS PALABRAS QUE VEAS. NUNCA VAN AL REVÉS",
+          "3": "¡DATE PRISA, QUE TE LAS QUITAN!"
         }
       }
     },
@@ -4048,7 +4086,17 @@
       "remove": "Quitar del ranking",
       "removeSure": "¿Quitarla? Toca otra vez",
       "removedOk": "Quitada del ranking",
-      "removed": "Quitada del ranking el {{date}} (tenía {{score}} puntos)"
+      "removed": "Quitada del ranking el {{date}} (tenía {{score}} puntos)",
+      "level": "Nivel {{n}}",
+      "floor": "Piso {{n}}",
+      "boss": "Jefe",
+      "bonus": "Piso extra",
+      "levels": "Niveles",
+      "floors": "Pisos",
+      "levelsHint": "Toca uno para ver su tablero entero",
+      "points": "De dónde salen los puntos",
+      "found": "ACERTADAS",
+      "theirs": "SUYAS"
     },
     "words": {
       "tabs": {

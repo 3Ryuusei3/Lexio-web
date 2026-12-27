@@ -7,6 +7,7 @@ import { destapa, escalera, lexidle, parejas } from "./games5";
 import { farol, telepatia, unica, type FarolRound } from "./games6";
 import { derrumbe, tictac } from "./games7";
 import { falso, type FalsoRound } from "./games8";
+import { sopa } from "./games9";
 import type { FiestaGameId } from "./types";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -36,6 +37,7 @@ export const GAMES: Record<FiestaGameId, GameDef<any>> = {
   farol,
   derrumbe,
   falso,
+  sopa,
 };
 
 const STRINGS = (v: unknown): string[] => (Array.isArray(v) ? v.filter((w): w is string => typeof w === "string") : []);

@@ -236,12 +236,14 @@ html:not(.mobile) .babel-screen:not(.mode-welcome-screen, .arcade-screen) {
 // ground at the very bottom and the tower standing on it (the place the climb
 // shows)
 .babel-side-tower {
-  --ground: 1.125rem;
+  --ground: 1.5rem;
+  // (air over it and at its sides: it isn't stuck to its box)
+  --sky: 2.75rem;
   position: absolute;
   inset: 0 auto 0 0;
   box-sizing: border-box;
   width: 16rem;
-  padding: 1.25rem 1.5rem var(--ground) 2.25rem;
+  padding: var(--sky) 2.375rem var(--ground) 2.875rem;
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='50' viewBox='0 0 100 45'%3E%3Cpath d='M12 45a12 12 0 0 1 0-24h8a22 22 0 0 1 42-4 15 15 0 0 1 22 8 10 10 0 0 1 4 20z' fill='%23fff6dc' fill-opacity='0.16'/%3E%3C/svg%3E") -1.75rem 9% no-repeat,
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='43' viewBox='0 0 100 45'%3E%3Cpath d='M12 45a12 12 0 0 1 0-24h8a22 22 0 0 1 42-4 15 15 0 0 1 22 8 10 10 0 0 1 4 20z' fill='%23fff6dc' fill-opacity='0.13'/%3E%3C/svg%3E") calc(100% + 2rem) 3% no-repeat,
@@ -265,8 +267,8 @@ html:not(.mobile) .babel-screen:not(.mode-welcome-screen, .arcade-screen) {
   // A screen longer than the window scrolls: the tower stays in view
   > .babel-spire {
     position: sticky;
-    top: 1.25rem;
-    max-height: calc(var(--box-h) - 1.25rem - var(--ground));
+    top: var(--sky);
+    max-height: calc(var(--box-h) - var(--sky) - var(--ground));
   }
 }
 

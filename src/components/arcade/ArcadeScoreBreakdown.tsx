@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import BabelPanel from "../../atoms/BabelPanel";
+import { arcadeScoreRows } from "../../domain/scoreRows";
 import type { RunTotals } from "../../modes/arcade/run";
 import { fmtNum } from "./ArcadeParts";
 
@@ -23,20 +24,7 @@ export default function ArcadeScoreBreakdown({
   footer?: ReactNode;
 }) {
   const { t } = useTranslation();
-  const n = (v: number | undefined) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
-  const rows: { key: string; label: string; detail?: string; value: number }[] = [
-    {
-      key: "letters",
-      label: t("arcade.end.letters"),
-      detail: t("arcade.end.lettersDetail", { n: n(tt.words) }),
-      value: n(tt.letters),
-    },
-    { key: "levels", label: t("arcade.end.levels"), value: n(tt.levels) },
-    { key: "speed", label: t("arcade.end.challengesSpeed"), value: n(tt.challenges) + n(tt.speed) },
-    { key: "quality", label: t("arcade.end.qualityThresholds"), value: n(tt.quality) + n(tt.thresholds) },
-    { key: "perfect", label: t("arcade.end.perfect"), value: n(tt.perfect) },
-    { key: "eras", label: t("arcade.end.eras"), value: n(tt.eras) },
-  ].filter((r) => r.value > 0);
+  const rows = arcadeScoreRows(tt, t);
 
   return (
     <BabelPanel label={t("arcade.end.breakdown")} className={`babel-score__box arcade-breakdown ${className}`}>

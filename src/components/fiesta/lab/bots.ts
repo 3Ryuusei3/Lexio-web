@@ -165,6 +165,11 @@ export function botAction(s: FiestaRunState, id: number, accuracy: number): Move
       const w = right ? pickOne(wallWords(x.wall, x.words)) : "zzzz";
       return w ? [[id, answer(w)]] : [];
     }
+    case "sopa": {
+      if (Math.random() > 0.2) return [];
+      const w = right ? pickOne((r.board as string[]).filter((b) => !found(b))) : "zzzz";
+      return w ? [[id, answer(w)]] : [];
+    }
     case "falso": {
       if (x.phase !== "look" || Math.random() > 0.12) return [];
       const b = r.boards[x.t];

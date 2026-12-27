@@ -20,6 +20,7 @@ import ArcadeScoreBreakdown from "./ArcadeScoreBreakdown";
 import { eraOf } from "../../modes/arcade/eras";
 import type { ArcadeRun } from "../../modes/arcade/run";
 import type Word from "../../types/Word";
+import Chevron from "../../atoms/Chevron";
 
 const duration = (ms: number) => {
   const s = Math.max(0, Math.round(ms / 1000));
@@ -73,9 +74,7 @@ export default function ArcadeLost({
   const action = (
     <div className="arcade-actions">
       <button type="button" className="btn arcade-actions__back" onClick={() => setStep("points")} aria-label={t("arcade.end.seePoints")}>
-        <svg className="arcade-actions__chevron" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
+        <Chevron className="arcade-actions__chevron" back width={3.5} />
       </button>
       <button type="button" className="btn btn--ghost arcade-actions__exit" onClick={onExit}>
         {t("arcade.end.exit")}

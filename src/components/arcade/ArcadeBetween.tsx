@@ -43,6 +43,7 @@ import {
   ArcadeDifficultyOnly,
   ArcadeModeLine,
 } from "./ArcadeParts";
+import Chevron from "../../atoms/Chevron";
 
 /** An era's end opens with its table, not with its last level's points: that
  *  screen is archived (ArcadeRoundScoreLines), `true` brings it back */
@@ -151,10 +152,9 @@ export function Shell({
       >
         {map}
         <BabelPanelActions />
-        {pills ? <ArcadeTopPills /> : !isMobile && <ArcadeDifficultyOnly />}
+        {pills ? <ArcadeTopPills /> : isMobile ? <ArcadeModeLine /> : <ArcadeDifficultyOnly />}
         <h1 className={`screen-ribbon screen-ribbon--${tone}`}>{ribbon}</h1>
         <BabelScroll>
-          {!pills && isMobile && <ArcadeModeLine />}
           {children}
           {!isMobile && <div className="babel-v4-actions">{action}</div>}
         </BabelScroll>
@@ -212,9 +212,7 @@ function StartButton({
       )}
       {onBack && (
         <button type="button" className="btn arcade-actions__back" onClick={onBack} aria-label={t("arcade.seeScore")}>
-        <svg className="arcade-actions__chevron" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
+        <Chevron className="arcade-actions__chevron" back width={3.5} />
       </button>
       )}
       {waiting ? (
@@ -240,9 +238,7 @@ function ForwardButton({ label, onNext, onBack }: { label: string; onNext: () =>
   return (
     <div className="arcade-actions">
       <button type="button" className="btn arcade-actions__back" onClick={onBack} aria-label={t("arcade.seeScore")}>
-        <svg className="arcade-actions__chevron" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
+        <Chevron className="arcade-actions__chevron" back width={3.5} />
       </button>
       <button type="button" className="btn babel-climb-btn" onClick={onNext} autoFocus data-key-next>
         {label} ›
@@ -521,9 +517,7 @@ function ArcadeEraScore({ last, onNext, onBack }: { last: RoundOutcome; onNext: 
     <div className="arcade-actions">
       {onBack && (
         <button type="button" className="btn arcade-actions__back" onClick={onBack} aria-label={t("arcade.seeScore")}>
-          <svg className="arcade-actions__chevron" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
+          <Chevron className="arcade-actions__chevron" back width={3.5} />
         </button>
       )}
       <button type="button" className="btn babel-climb-btn" onClick={onNext} autoFocus>

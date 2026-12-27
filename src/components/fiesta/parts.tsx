@@ -13,6 +13,7 @@ import { REACTIONS, type FiestaPlayer, type PlayerOutcome } from "../../modes/fi
 import { sendFiestaAction } from "../../modes/fiesta/room";
 import FitText from "../../atoms/FitText";
 import useSecondTicks from "../../hooks/useSecondTicks";
+import { hostPlaysNow } from "../../hooks/useHostPlays";
 import { dropTiles } from "../../utils/dropTiles";
 
 /** Player colours: the app's accents, in order of arrival */
@@ -380,6 +381,9 @@ export function HintWord({ word, shown, className = "" }: { word: string; shown:
   );
 }
 
+/** No main screen: what it would show, on the phones */
+export const usePhones = () => useFiestaStore((s) => s.phones) || hostPlaysNow();
+
 /** This device's player (phones) */
 export function useMe(): FiestaPlayer | null {
   const id = useGameStore((s) => s.playerId);
@@ -487,10 +491,10 @@ export const FiestaBoard = memo(FiestaBoardView);
 
 const FLAG_COLORS = ["#f85091", "#ffcc1f", "#1dffee", "#1ae940", "#c88efe", "#ff9d3d", "#fff6dc"];
 
-/** Confetti always falling behind the main screen's box */
-function ConfettiView({ pieces = 90, party = false }: { pieces?: number; party?: boolean }) {
+/** Confetti: always falling behind the main screen's box, or `once` over it */
+function ConfettiView({ pieces = 90, party = false, once = false }: { pieces?: number; party?: boolean; once?: boolean }) {
   return (
-    <div className={`fiesta-confetti ${party ? "fiesta-confetti--party" : ""}`} aria-hidden="true">
+    <div className={`fiesta-confetti ${party ? "fiesta-confetti--party" : ""} ${once ? "fiesta-confetti--once" : ""}`} aria-hidden="true">
       {/* The end: a blast of confetti from the middle first */}
       {party &&
         Array.from({ length: 36 }, (_, i) => {
@@ -516,8 +520,8 @@ function ConfettiView({ pieces = 90, party = false }: { pieces?: number; party?:
         // Two of every three fall at the sides of the box (where they show)
         const side = (i * 37) % 16;
         const left = i % 3 === 0 ? (i * 37) % 100 : i % 2 ? side : 100 - side - 1;
-        const delay = -((i * 1.7) % 12);
-        const dur = 9 + ((i * 13) % 7);
+        const delay = once ? (i * 0.37) % 1.4 : -((i * 1.7) % 12);
+        const dur = once ? 2.4 + ((i * 13) % 7) * 0.22 : 9 + ((i * 13) % 7);
         const size = 0.5 + ((i * 7) % 5) * 0.12;
         return (
           <i
@@ -598,6 +602,7 @@ const GAME_COLORS: Record<string, string> = {
   farol: "var(--clr-tip)",
   derrumbe: "var(--clr-mirrored)",
   falso: "var(--clr-lose-dim)",
+  sopa: "var(--clr-babel)",
 };
 export const gameColor = (game: string) => GAME_COLORS[game] ?? "var(--clr-accent-primary)";
 

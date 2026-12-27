@@ -19,7 +19,8 @@
  * index is a column; ← → also work) and Esc.
  */
 import lexioLogo from "../assets/lexio-logo.svg";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import useSwipe from "../hooks/useSwipe";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
@@ -63,7 +64,6 @@ export default function ModeOnboarding({ mode, isOpen, onClose, intro = false }:
   const [dir, setDir] = useState<"fwd" | "back">("fwd");
   // Grown from the cover (VER): the walkthrough comes in from it
   const [fromCover, setFromCover] = useState(false);
-  const touchX = useRef<number | null>(null);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -106,6 +106,8 @@ export default function ModeOnboarding({ mode, isOpen, onClose, intro = false }:
     close();
   };
   const prev = () => go(step - 1);
+  // (the last step stays: only ¡A JUGAR! closes it)
+  const swipe = useSwipe((s) => go(step + s));
 
   // Keyboard (desktop): arrows to move, Esc to skip
   useEffect(() => {
@@ -229,16 +231,7 @@ export default function ModeOnboarding({ mode, isOpen, onClose, intro = false }:
       role="dialog"
       aria-modal="true"
       aria-label={t("onboarding.common.title", { mode: name })}
-      onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
-      onTouchEnd={(e) => {
-        if (touchX.current === null) return;
-        const dx = e.changedTouches[0].clientX - touchX.current;
-        touchX.current = null;
-        if (Math.abs(dx) < 50) return;
-        if (dx < 0) {
-          if (step < n - 1) go(step + 1);
-        } else prev();
-      }}
+      {...swipe}
       style={{ "--steps": n } as CSSProperties}
     >
       <div className="ob-dots" aria-hidden="true" />
