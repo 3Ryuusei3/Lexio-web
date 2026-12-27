@@ -16,6 +16,7 @@ import BabelPanelActions from "./BabelPanelActions";
 import useBabelSound from "../../modes/babel/useBabelSound";
 import winSound from "../../assets/sounds/win.mp3";
 import gameOverSound from "../../assets/sounds/gameover.mp3";
+import { useCardCount } from "../../modes/babel/useEventRewards";
 import useBabelStore from "../../store/useBabelStore";
 import useGameStore from "../../store/useGameStore";
 import useMobileLayout from "../../hooks/useMobileLayout";
@@ -49,6 +50,7 @@ export default function BabelSummary() {
   const score = useBabelStore((s) => s.score);
   const durationMs = useBabelStore((s) => s.durationMs);
   const allCards = useBabelStore((s) => s.cards);
+  const cardCount = useCardCount();
   const coins = useBabelStore((s) => s.coins);
   const results = useBabelStore((s) => s.results);
   const { gameDifficulty, playerName, setMode, players, role } = useGameStore();
@@ -60,6 +62,9 @@ export default function BabelSummary() {
   // Rooms: the group's name in the ranking
   const rankedName = multi ? roomName || playerName : soloPlayName();
   const [tab, setTab] = useState<"score" | "ranking" | "cards">("score");
+  // Desktop: the ranking needs the width (three columns cut the names); the
+  // words and the cards, behind the other tab
+  const [side, setSide] = useState<"ranking" | "words">("ranking");
   const lastLevelWords = useGameStore((s) => s.lastLevelWords);
   const reached = won ? BOSS_FLOOR : floor;
   useBabelSound(won ? winSound : gameOverSound);
@@ -253,7 +258,7 @@ export default function BabelSummary() {
                   { key: "ranking", label: t("babel.tabs.ranking") },
                   {
                     key: "cards",
-                    label: t("babel.tabs.cards", { n: allCards.length }),
+                    label: t("babel.tabs.cards", { n: cardCount }),
                   },
                 ]}
                 active={tab}
@@ -278,11 +283,24 @@ export default function BabelSummary() {
               {stats}
               <div className="babel-v4-panels babel-v4-panels--end">
                 {breakdown}
-                <div className="babel-v4-stack">
-                  {words}
-                  <BabelCardsPanel />
+                <div className="babel-end-side">
+                  <SegmentedTabs
+                    tabs={[
+                      { key: "ranking", label: t("babel.tabs.ranking") },
+                      { key: "words", label: t("babel.tabs.words") },
+                    ]}
+                    active={side}
+                    onChange={setSide}
+                  />
+                  {side === "ranking" ? (
+                    ranking
+                  ) : (
+                    <div className="babel-v4-stack">
+                      {words}
+                      <BabelCardsPanel />
+                    </div>
+                  )}
                 </div>
-                {ranking}
               </div>
             </>
           )}

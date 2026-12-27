@@ -16,6 +16,7 @@ import {
 } from "../../../modes/fiesta/games5";
 
 import { obeys, wallWords } from "../../../modes/fiesta/games7";
+import { cuentaTotal, nextWord, wordsLeft } from "../../../modes/fiesta/games10";
 
 type Move = [number, FiestaAction];
 
@@ -180,6 +181,30 @@ export function botAction(s: FiestaRunState, id: number, accuracy: number): Move
     case "tictac": {
       if (x.phase !== "tic" || x.obeyed[id]?.[x.t] || Math.random() > 0.12) return [];
       const w = right ? pickOne((r.valid as string[]).filter((v) => obeys(r.orders[x.t], v) && !x.found[id]?.includes(v))) : "zzzz";
+      return w ? [[id, answer(w)]] : [];
+    }
+    case "cuenta": {
+      if (x.hit !== undefined || Math.random() > 0.4) return [];
+      const taken = Object.values(s.play.answers).map((a) => a.value);
+      const free = (r.valid as string[]).filter((w) => !taken.includes(w));
+      if (!mine) return [[id, answer(pickOne(free.filter((w) => w.length < 7)))]];
+      // Everyone in: whoever can puts it right
+      if (!s.players.every((p) => s.play.answers[p.id])) return [];
+      const need = (mine.value as string).length + r.target - cuentaTotal(s.play, s.players.map((p) => p.id));
+      const w = pickOne(free.filter((k) => k.length === need));
+      return w && right ? [[id, answer(w)]] : [];
+    }
+    case "abecedario": {
+      const i = wordsLeft(r, x, id)[0];
+      if (i === undefined || x.pending[i] !== undefined) return [];
+      // (now and then, too soon)
+      return i === nextWord(r, x) || Math.random() < 0.04 * (1 - accuracy) ? [[id, answer(r.words[i])]] : [];
+    }
+    case "gritos": {
+      if (Math.random() > 0.4) return [];
+      const asked = Object.entries(x.orders as Any).filter(([k]) => Number(k) !== id).map(([, o]) => (o as Any).word);
+      const words: string[] = x.buttons[id] ?? [];
+      const w = pickOne(words.filter((k) => asked.includes(k) === (right || Math.random() < 0.8)));
       return w ? [[id, answer(w)]] : [];
     }
     case "enOrden": {

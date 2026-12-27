@@ -1278,9 +1278,7 @@ export const EVENT_PUSH_WORDS = 2;
 export const EVENT_BOSS_LIFE = 0.8;
 /** Piso en llamas: the next floor's word points × this */
 export const EVENT_HOT_FLOOR = 1.5;
-/** Palabra de oro: what the golden word gives */
-export const EVENT_GOLDEN_COINS = 3;
-export const EVENT_GOLDEN_POINTS = 30;
+export { EVENT_GOLDEN_COINS, EVENT_GOLDEN_POINTS } from "./eventRewards";
 /** Rebajas: the shop after floor 9 costs this much */
 export const EVENT_DISCOUNT = 0.5;
 export type { EventOption };

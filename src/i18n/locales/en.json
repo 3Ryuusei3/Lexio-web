@@ -1431,7 +1431,8 @@
       "score": "SCORE",
       "summary": "SUMMARY",
       "ranking": "RANKING",
-      "cards": "CARDS ({{n}})"
+      "cards": "CARDS ({{n}})",
+      "words": "WORDS AND CARDS"
     },
     "stats": {
       "floorPoints": "FLOOR {{floor}} POINTS",
@@ -1531,7 +1532,8 @@
       "noPacts": "NONE YET",
       "bonuses": "BONUSES",
       "strategies": "STRATEGY",
-      "relics": "RELICS"
+      "relics": "RELICS",
+      "events": "EVENT"
     },
     "stops": {
       "shop": "SHOP",
@@ -2905,7 +2907,12 @@
       "trueOnes": "THE REAL ONES: {{word}}",
       "down": "{{word}} LETTERS DOWN",
       "orders": "ORDERS OBEYED: {{word}}",
-      "soup": "WORDS FOUND: {{word}}"
+      "soup": "WORDS FOUND: {{word}}",
+      "exact": "EXACTLY {{word}}!",
+      "notExact": "IT DOESN'T ADD UP: {{word}}",
+      "inOrder": "ALL {{word}} IN ORDER!",
+      "before": "IT WAS {{word}}'S TURN",
+      "shouted": "WORDS SHOUTED: {{word}}"
     },
     "label": {
       "solved": "SOLVED!",
@@ -3568,6 +3575,90 @@
           "1": "LOOK AT THE TV: THE GRID IS THERE",
           "2": "TYPE THE WORDS YOU SEE. NEVER BACKWARDS",
           "3": "HURRY, OR THEY'LL TAKE THEM!"
+        }
+      },
+      "cuenta": {
+        "name": "EXACT COUNT",
+        "command": "NOT ONE MORE!",
+        "hint": "ADD UP TO EXACTLY THE LETTERS ASKED FOR",
+        "question": "TOGETHER, EXACTLY {{n}} LETTERS",
+        "missing_one": "{{count}} SHORT",
+        "missing_other": "{{count}} SHORT",
+        "over_one": "{{count}} TOO MANY",
+        "over_other": "{{count}} TOO MANY",
+        "waiting_one": "1 WORD MISSING",
+        "waiting_other": "{{count}} WORDS MISSING",
+        "exact": "EXACT!",
+        "change": "{{word}} · CHANGE IT",
+        "explain": {
+          "1": "SOME LETTERS AND A NUMBER, THE SAME FOR EVERYONE",
+          "2": "EACH ONE TYPES A WORD. ALL TOGETHER THEY MUST ADD UP TO EXACTLY THAT MANY LETTERS",
+          "3": "TOO FEW OR TOO MANY? CHANGE YOUR WORDS UNTIL YOU NAIL IT. 5 ROUNDS"
+        },
+        "role": {
+          "1": "TYPE A WORD OF 4 LETTERS OR MORE THAT NOBODY ELSE HAS",
+          "2": "LOOK AT THE TOTAL: TOO FEW LETTERS OR TOO MANY?",
+          "3": "TYPE ANOTHER ONE TO CHANGE YOURS. WORK IT OUT TOGETHER!"
+        },
+        "verdict": {
+          "right": "EXACT!",
+          "wrong": "IT DOESN'T ADD UP!",
+          "none": "NO WORD"
+        },
+        "refuse": {
+          "short": "4 LETTERS AT LEAST",
+          "repeat": "SOMEONE HAS {{word}}"
+        }
+      },
+      "abecedario": {
+        "name": "A TO Z",
+        "command": "FROM A TO Z!",
+        "hint": "DROP THE WORDS IN ALPHABETICAL ORDER",
+        "question": "TOGETHER, IN ALPHABETICAL ORDER",
+        "start": "WHO GOES FIRST?",
+        "last": "LAST ONE: {{word}}",
+        "drop": "TAP TO DROP IT",
+        "soon": "{{word}}, NOT YET! −{{n}} S",
+        "then": "THEN:",
+        "all": "ALL DROPPED! HELP THE OTHERS",
+        "none": "YOU WATCH THIS ROUND",
+        "explain": {
+          "1": "EACH ONE HAS WORDS ONLY THEIR PHONE SHOWS",
+          "2": "TALK AND DROP THEM TOGETHER IN ALPHABETICAL ORDER",
+          "3": "IF SOMEONE GOES TOO SOON, THE WORD COMES BACK AND YOU LOSE 3 S. 5 ROUNDS"
+        },
+        "role": {
+          "1": "LOOK AT YOUR WORD: EARLY OR LATE IN THE ALPHABET?",
+          "2": "ASK THE OTHERS WHAT THEY HAVE",
+          "3": "DROP IT WHEN ITS TURN COMES. TOO SOON: −3 S"
+        },
+        "verdict": {
+          "right": "RIGHT ON TIME!",
+          "none": "NOT DROPPED"
+        }
+      },
+      "gritos": {
+        "name": "SHOUT IT",
+        "command": "SHOUT!",
+        "hint": "THE OTHERS HAVE YOUR WORDS: SHOUT THEM!",
+        "question": "SHOUT YOUR WORD!",
+        "shout": "WORK IT OUT AND SHOUT IT!",
+        "words": "WORDS",
+        "made": "YOU MADE IT!",
+        "right": "YES!",
+        "wrong": "NOBODY ASKED! −{{n}} S",
+        "did": "{{n}} WORDS",
+        "cry": "{{word}}!",
+        "explain": {
+          "1": "YOUR PHONE SHOWS A SCRAMBLED WORD: WORK IT OUT AND SHOUT IT",
+          "2": "SOMEONE ELSE HAS IT ON A BUTTON: GET THEM TO PRESS IT. EVERYONE SHOUTS AT ONCE!",
+          "3": "DO {{goal}} BEFORE TIME RUNS OUT. PRESSING ONE NOBODY ASKED FOR TAKES 2 S",
+          "3_open": "DO AS MANY AS ASKED BEFORE TIME RUNS OUT. PRESSING ONE NOBODY ASKED FOR TAKES 2 S"
+        },
+        "role": {
+          "1": "ON TOP, YOUR SCRAMBLED WORD: WORK IT OUT AND SHOUT IT",
+          "2": "BELOW, YOUR 4 BUTTONS: PRESS THE ONE YOU HEAR SOMEONE SHOUT",
+          "3": "STUCK? WAIT A LITTLE AND YOU GET ITS FIRST LETTERS"
         }
       }
     },

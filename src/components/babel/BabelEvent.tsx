@@ -29,22 +29,7 @@ import BabelScroll from "../../atoms/BabelScroll";
 import BabelTopPurse from "../../atoms/BabelTopPurse";
 import { BabelNavArrows } from "../../atoms/BabelReview";
 import FitText from "../../atoms/FitText";
-
-
-/** The sign of each reward */
-const EVENT_GLYPH: Record<EventOption, string> = {
-  bonus: "bonus",
-  grace: "evGrace",
-  push: "evPush",
-  bossWeak: "evBossWeak",
-  alchemy: "evAlchemy",
-  sacrifice: "evSacrifice",
-  golden: "evGolden",
-  hotFloor: "evHotFloor",
-  discount: "evDiscount",
-  tailwind: "tailwind",
-  devilDeal: "evDeal",
-};
+import { EVENT_GLYPH } from "../../modes/babel/eventRewards";
 
 /**
  * Between floors 6 and 7: one reward (alone; in a room, the captain). "Mejora

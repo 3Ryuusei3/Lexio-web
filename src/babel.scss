@@ -2351,7 +2351,7 @@ html:not(.mobile) .babel-life__stats {
     gap: 0.25rem;
   }
 }
-.babel-screen--end .babel-v4-panels > .babel-summary__ranking {
+.babel-screen--end .babel-v4-panels .babel-summary__ranking {
   width: 100%;
   min-width: 0;
   margin: 0;
@@ -5619,6 +5619,16 @@ body:has(.modal.open) .babel-screen--event :is(.babel-event-cover, .babel-event-
 .babel-mini--bonus {
   background: var(--babel-bonus-tint) !important;
 }
+// (the event's rewards that go on, with the cards)
+.babel-mini--event {
+  background: #c9fffb !important;
+}
+.babel-cards-panel__item.is-event {
+  border-left-color: var(--clr-win);
+}
+.babel-owned__title--event {
+  color: var(--clr-win);
+}
 .babel-card--strategy {
   --card-band: var(--babel-strat);
   --card-label: var(--babel-strat);
@@ -5648,6 +5658,12 @@ body:has(.modal.open) .babel-screen--event :is(.babel-event-cover, .babel-event-
 .babel-owned--split.has-bonus.has-strategy {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   width: min(100%, 90rem);
+}
+.babel-owned--split.has-bonus.has-strategy.has-event {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.mobile .babel-owned--split.has-bonus.has-strategy.has-event {
+  grid-template-columns: minmax(0, 1fr);
 }
 .babel-cards-panel__item.is-bonus {
   border-left-color: var(--babel-bonus);
@@ -7460,7 +7476,8 @@ html:not(.mobile) .modal__content.babel-cards-modal {
 
   .babel-owned--split,
   .babel-owned--split.has-bonus,
-  .babel-owned--split.has-bonus.has-strategy {
+  .babel-owned--split.has-bonus.has-strategy,
+  .babel-owned--split.has-bonus.has-strategy.has-event {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: stretch;
     gap: 0.875rem 1rem;
@@ -7496,8 +7513,20 @@ html:not(.mobile) .babel-screen--end:not(.arcade-screen) .babel-v4-panels--end {
   .word-review__word {
     font-size: 1rem;
   }
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr);
+  // (two columns: with the ranking in a third one, the names were cut)
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   grid-template-rows: minmax(19rem, auto);
+
+  .babel-end-side {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 0;
+
+    > :last-child {
+      flex: 1 1 auto;
+    }
+  }
 
   // The breakdown in two columns: what adds up, then × and = across
   .babel-summary__rows {

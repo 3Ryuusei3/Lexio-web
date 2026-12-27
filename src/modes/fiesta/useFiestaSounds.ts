@@ -13,6 +13,7 @@ import type { PescaRound, PescaX } from "./games2";
 import type { FarolX } from "./games6";
 import { TICTAC_ORDER_MS, type TictacX } from "./games7";
 import type { FalsoX } from "./games8";
+import type { GritosX, AbecedarioX } from "./games10";
 import type { FiestaGameId, GameResult } from "./types";
 import type { Attempt } from "./words";
 
@@ -29,7 +30,7 @@ function resultSound(r: GameResult) {
 
 /** Games without a board to fill where a word (or AHORCADO's letter) can be
  *  right: the word list has its own sound. Not LEXIDLE: it only says it's sent */
-const SOUNDS_RIGHT = new Set<FiestaGameId>(["desorden", "sinLaE", "destapa", "masLarga", "ahorcado", "escalera", "unica", "telepatia", "farol", "derrumbe", "tictac", "sopa"]);
+const SOUNDS_RIGHT = new Set<FiestaGameId>(["desorden", "sinLaE", "destapa", "masLarga", "ahorcado", "escalera", "unica", "telepatia", "farol", "derrumbe", "tictac", "sopa", "cuenta"]);
 /** Each player's last try that went right (a new object each time) */
 const rightTries = (s: FiestaRunState) =>
   Object.values((s.play.x as { last?: Record<number, Attempt> } | undefined)?.last ?? {}).filter((a) => a.ok);
@@ -90,6 +91,18 @@ export default function useFiestaSounds() {
         if (now?.finders !== before?.finders) sfx("hit");
         else if (now?.phase !== before?.phase && now?.phase === "look") sfx("sign");
         else if (now?.phase !== before?.phase && now?.phase === "show") sfx("right");
+      }
+      if (game === "abecedario") {
+        const now = s.play.x as AbecedarioX | undefined;
+        const before = prev.play.x as AbecedarioX | undefined;
+        if ((now?.laid.length ?? 0) > (before?.laid.length ?? 0)) sfx("hit");
+        else if ((now?.misses ?? 0) > (before?.misses ?? 0)) sfx("miss");
+      }
+      if (game === "gritos") {
+        const now = s.play.x as GritosX | undefined;
+        const before = prev.play.x as GritosX | undefined;
+        if ((now?.n ?? 0) > (before?.n ?? 0)) sfx("hit");
+        else if (now?.misses !== before?.misses) sfx("miss");
       }
       if (game === "pesca") {
         if (goodCatches(s) > goodCatches(prev)) sfx("hit");

@@ -12,6 +12,7 @@ import BabelPanelActions from "./BabelPanelActions";
 import BabelChestModal from "./BabelChestModal";
 import BabelUpgradeModal from "./BabelUpgradeModal";
 import BabelSlotsModal from "./BabelSlotsModal";
+import { useCardCount } from "../../modes/babel/useEventRewards";
 import useBabelStore from "../../store/useBabelStore";
 import useGameStore from "../../store/useGameStore";
 import useMobileLayout from "../../hooks/useMobileLayout";
@@ -46,6 +47,7 @@ import FitText from "../../atoms/FitText";
 /** Shop after floors 5 and 9: spend coins, then go on */
 export default function BabelShop() {
   const { t } = useTranslation();
+  const cardCount = useCardCount();
   useCoverSound("awning");
   const isMobile = useMobileLayout();
   const floor = useBabelStore((s) => s.floor);
@@ -491,13 +493,13 @@ export default function BabelShop() {
                   </span>{" "}
                   {t("babel.shop.reroll", { price: reroll })} <Coin />
                 </button>
-                {cards.length > 0 && (
+                {cardCount > 0 && (
                   <button
                     type="button"
                     className="btn btn--sm btn--ghost"
                     onClick={() => setCardsOpen(true)}
                   >
-                    {t("babel.tabs.owned", { n: cards.length })}
+                    {t("babel.tabs.owned", { n: cardCount })}
                   </button>
                 )}
               </div>

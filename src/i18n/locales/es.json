@@ -1416,7 +1416,8 @@
       "score": "PUNTUACIÓN",
       "summary": "RESUMEN",
       "ranking": "RANKING",
-      "cards": "CARTAS ({{n}})"
+      "cards": "CARTAS ({{n}})",
+      "words": "PALABRAS Y CARTAS"
     },
     "stats": {
       "floorPoints": "PUNTOS DEL PISO {{floor}}",
@@ -1516,7 +1517,8 @@
       "noPacts": "TODAVÍA NINGUNO",
       "bonuses": "BONUS",
       "strategies": "ESTRATEGIA",
-      "relics": "RELIQUIAS"
+      "relics": "RELIQUIAS",
+      "events": "EVENTO"
     },
     "stops": {
       "shop": "TIENDA",
@@ -2890,7 +2892,12 @@
       "trueOnes": "EXISTÍAN: {{word}}",
       "down": "{{word}} LETRAS TIRADAS",
       "orders": "ÓRDENES CUMPLIDAS: {{word}}",
-      "soup": "PALABRAS DE LA SOPA: {{word}}"
+      "soup": "PALABRAS DE LA SOPA: {{word}}",
+      "exact": "¡{{word}} JUSTAS!",
+      "notExact": "NO SALE LA CUENTA: {{word}}",
+      "inOrder": "¡LAS {{word}} EN ORDEN!",
+      "before": "LE TOCABA A {{word}}",
+      "shouted": "PALABRAS A GRITOS: {{word}}"
     },
     "label": {
       "solved": "¡RESUELTO!",
@@ -3436,7 +3443,7 @@
         "same": "CUANTOS MÁS COINCIDÁIS, MÁS PUNTOS",
         "explain": {
           "1": "SALE EL PRINCIPIO DE UNA PALABRA",
-          "2": "SIN HABLAR, ESCRIBE LA PALABRA QUE CREES QUE PONDRÁN LOS DEMÁS",
+          "2": "ABECEDARIO, ESCRIBE LA PALABRA QUE CREES QUE PONDRÁN LOS DEMÁS",
           "3": "5 RONDAS. CUANTOS MÁS COINCIDÁIS, MÁS PUNTOS PARA CADA UNO"
         },
         "role": {
@@ -3553,6 +3560,90 @@
           "1": "MIRA LA TELE: AHÍ ESTÁ LA SOPA",
           "2": "ESCRIBE LAS PALABRAS QUE VEAS. NUNCA VAN AL REVÉS",
           "3": "¡DATE PRISA, QUE TE LAS QUITAN!"
+        }
+      },
+      "cuenta": {
+        "name": "CUENTA EXACTA",
+        "command": "¡NI UNA MÁS!",
+        "hint": "SUMAD JUSTO LAS LETRAS QUE SE PIDEN",
+        "question": "ENTRE TODOS, {{n}} LETRAS JUSTAS",
+        "missing_one": "FALTA {{count}}",
+        "missing_other": "FALTAN {{count}}",
+        "over_one": "SOBRA {{count}}",
+        "over_other": "SOBRAN {{count}}",
+        "waiting_one": "FALTA 1 PALABRA",
+        "waiting_other": "FALTAN {{count}} PALABRAS",
+        "exact": "¡JUSTAS!",
+        "change": "{{word}} · CÁMBIALA",
+        "explain": {
+          "1": "SALEN UNAS LETRAS Y UN NÚMERO, LOS MISMOS PARA TODOS",
+          "2": "CADA UNO ESCRIBE UNA PALABRA. ENTRE TODAS TIENEN QUE SUMAR JUSTO ESE NÚMERO DE LETRAS",
+          "3": "¿FALTAN O SOBRAN? CAMBIAD LAS PALABRAS HASTA CLAVARLO. 5 RONDAS"
+        },
+        "role": {
+          "1": "ESCRIBE UNA PALABRA DE 4 LETRAS O MÁS QUE NO TENGA NADIE",
+          "2": "MIRA EL TOTAL: ¿FALTAN LETRAS O SOBRAN?",
+          "3": "ESCRIBE OTRA PARA CAMBIAR LA TUYA. ¡PONEOS DE ACUERDO!"
+        },
+        "verdict": {
+          "right": "¡JUSTAS!",
+          "wrong": "¡NO SALE LA CUENTA!",
+          "none": "SIN PALABRA"
+        },
+        "refuse": {
+          "short": "MÍNIMO 4 LETRAS",
+          "repeat": "{{word}} YA LA TIENE OTRO"
+        }
+      },
+      "abecedario": {
+        "name": "ABECEDARIO",
+        "command": "¡DE LA A A LA Z!",
+        "hint": "SOLTAD LAS PALABRAS POR ORDEN ALFABÉTICO",
+        "question": "ENTRE TODOS, POR ORDEN ALFABÉTICO",
+        "start": "¿QUIÉN EMPIEZA?",
+        "last": "VA POR {{word}}",
+        "drop": "TOCA PARA SOLTARLA",
+        "soon": "{{word}}, ¡AÚN NO! −{{n}} S",
+        "then": "DESPUÉS:",
+        "all": "¡SOLTADAS! AYUDA A LOS DEMÁS",
+        "none": "ESTA RONDA, MIRAS",
+        "explain": {
+          "1": "CADA UNO TIENE PALABRAS QUE SOLO VE EN SU MÓVIL",
+          "2": "HABLAD Y SOLTADLAS ENTRE TODOS POR ORDEN ALFABÉTICO",
+          "3": "SI ALGUIEN SE ADELANTA, LA PALABRA VUELVE Y PERDÉIS 3 S. 5 RONDAS"
+        },
+        "role": {
+          "1": "MIRA TU PALABRA: ¿VA PRONTO O TARDE EN EL ABECEDARIO?",
+          "2": "PREGUNTA A LOS DEMÁS QUÉ TIENEN",
+          "3": "SUÉLTALA CUANDO LE TOQUE. SI TE ADELANTAS, −3 S"
+        },
+        "verdict": {
+          "right": "¡A TIEMPO!",
+          "none": "SIN SOLTAR"
+        }
+      },
+      "gritos": {
+        "name": "A GRITOS",
+        "command": "¡A GRITOS!",
+        "hint": "TUS PALABRAS LAS TIENEN LOS DEMÁS: ¡GRÍTALAS!",
+        "question": "¡GRITAD VUESTRA PALABRA!",
+        "shout": "DESCÍFRALA Y ¡GRÍTALA!",
+        "words": "PALABRAS",
+        "made": "¡RETO SUPERADO!",
+        "right": "¡BIEN!",
+        "wrong": "¡NADIE LA PEDÍA! −{{n}} S",
+        "did": "{{n}} PALABRAS",
+        "cry": "¡{{word}}!",
+        "explain": {
+          "1": "EN TU MÓVIL SALE UNA PALABRA DESORDENADA: DESCÍFRALA Y GRÍTALA",
+          "2": "OTRO LA TIENE EN UN BOTÓN: QUE LA PULSE. ¡TODOS GRITÁIS A LA VEZ!",
+          "3": "HACED {{goal}} ANTES DE QUE ACABE EL TIEMPO. PULSAR UNA QUE NADIE PIDE QUITA 2 S",
+          "3_open": "HACED LAS QUE SE PIDEN ANTES DE QUE ACABE EL TIEMPO. PULSAR UNA QUE NADIE PIDE QUITA 2 S"
+        },
+        "role": {
+          "1": "ARRIBA, TU PALABRA DESORDENADA: DESCÍFRALA Y GRÍTALA",
+          "2": "ABAJO, TUS 4 BOTONES: PULSA EL QUE OIGAS GRITAR A OTRO",
+          "3": "¿NO TE SALE? ESPERA UN POCO Y TE DAMOS LAS PRIMERAS LETRAS"
         }
       }
     },

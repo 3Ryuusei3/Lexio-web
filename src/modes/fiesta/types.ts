@@ -49,10 +49,13 @@ export type FiestaGameId =
   | "derrumbe"
   | "falso"
   | "sopa"
+  | "gritos"
   // Short (added later)
   | "destapa"
   | "unica"
-  | "telepatia";
+  | "telepatia"
+  | "cuenta"
+  | "abecedario";
 
 export type FiestaPhase =
   | "idle"

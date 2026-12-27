@@ -8,6 +8,7 @@ import {
   BabelNextPanel,
   BabelForkPanel,
 } from "./BabelPanels";
+import { useCardCount } from "../../modes/babel/useEventRewards";
 import useBabelStore from "../../store/useBabelStore";
 import useMobileLayout from "../../hooks/useMobileLayout";
 import useSettled from "../../modes/babel/useSettled";
@@ -52,6 +53,7 @@ export default function BabelNextFloor() {
   const isMobile = useMobileLayout();
   const floor = useBabelStore((s) => s.floor);
   const cards = useBabelStore((s) => s.cards);
+  const cardCount = useCardCount();
   const multi = useBabelStore((s) => s.multi);
   const captainName = useCaptainName();
   const mine = !multi || canSteer();
@@ -395,7 +397,7 @@ export default function BabelNextFloor() {
               <SegmentedTabs
                 tabs={[
                   { key: "tower", label: t("babel.ante.tower") },
-                  { key: "cards", label: t("babel.tabs.owned", { n: cards.length }) },
+                  { key: "cards", label: t("babel.tabs.owned", { n: cardCount }) },
                 ]}
                 active={tab}
                 onChange={setTab}

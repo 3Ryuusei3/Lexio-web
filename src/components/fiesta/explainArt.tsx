@@ -64,6 +64,11 @@ const EX: Record<Lang, Record<string, string>> = {
     wallFresh: "xxx/_x_",
     soup: "TCASA/OLNRE/SOPAM",
     soupWord: "SOPA",
+    abc1: "CAMA",
+    abc2: "CASA",
+    abc3: "ZAPATO",
+    shout: "CAMINO",
+    shoutMix: "NOCIMA",
   },
   en: {
     real: "CASTLE",
@@ -116,6 +121,11 @@ const EX: Record<Lang, Record<string, string>> = {
     wallFresh: "xxx/_x_",
     soup: "TSTAR/OLNME/SOUPA",
     soupWord: "SOUP",
+    abc1: "CAKE",
+    abc2: "CANDLE",
+    abc3: "ZEBRA",
+    shout: "YELLOW",
+    shoutMix: "LOWLEY",
   },
 };
 
@@ -655,6 +665,73 @@ export function explainArt(game: FiestaGameId): React.ReactNode[] {
             <Arrow />
             <Player c="A" color={YELLOW} />
             <Chip>+50</Chip>
+          </Row>
+        </Col>,
+      ];
+    case "cuenta":
+      return [
+        <Col key={1}>
+          <Tiles v={x.letters} small />
+          <Big>{x.w1.length + x.w2.length}</Big>
+        </Col>,
+        <Col key={2}>
+          <Row>
+            <Player c="A" color={YELLOW} />
+            <Opt>{x.w1}</Opt>
+            <Chip>{x.w1.length}</Chip>
+          </Row>
+          <Row>
+            <Player c="M" color={GREEN} />
+            <Opt>{x.w2}</Opt>
+            <Chip>{x.w2.length}</Chip>
+          </Row>
+        </Col>,
+        <Col key={3}>
+          <Big>
+            {x.w1.length} + {x.w2.length} = {x.w1.length + x.w2.length}
+          </Big>
+          <Opt tone="good">{tf("fiesta.games.cuenta.exact")}</Opt>
+        </Col>,
+      ];
+    case "abecedario":
+      return [
+        <Row key={1}>
+          <Phone who="A" color={YELLOW}>
+            <Opt>{x.abc2}</Opt>
+          </Phone>
+          <Phone who="M" color={GREEN}>
+            <Opt>{x.abc1}</Opt>
+          </Phone>
+        </Row>,
+        <Seq key={2} col>
+          <Opt>1. {x.abc1}</Opt>
+          <Opt>2. {x.abc2}</Opt>
+          <Opt>3. {x.abc3}</Opt>
+        </Seq>,
+        <Col key={3}>
+          <Row>
+            <Opt tone="bad">{x.abc2}</Opt>
+            <Chip>−3 S</Chip>
+          </Row>
+          <Opt tone="good">{x.abc1}</Opt>
+        </Col>,
+      ];
+    case "gritos":
+      return [
+        <Phone key={1} who="A" color={YELLOW}>
+          <Tiles v={x.shoutMix} small />
+        </Phone>,
+        <Col key={2}>
+          <Big>{tf("fiesta.games.gritos.cry", { word: x.shout })}</Big>
+          <Phone who="M" color={GREEN}>
+            <Opt tone="press">{x.shout}</Opt>
+          </Phone>
+        </Col>,
+        <Col key={3}>
+          <Opt tone="good">{x.shout}</Opt>
+          <Row>
+            <Opt tone="bad">{x.w1}</Opt>
+            <Chip>−2 S</Chip>
           </Row>
         </Col>,
       ];
