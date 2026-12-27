@@ -2,8 +2,8 @@
  * INFINITO's map, on top of every screen between rounds: the levels in a
  * row over each era's landscape. A level passed fills up with its era's
  * colour (a star: perfect), the ones to come are dark, and each era's last
- * one (the threshold) is a vortex. On the points screen the level just
- * played fills up; on the next one the map moves on to the level to come.
+ * one (the threshold) is a vortex. The level just played fills up on the
+ * walk to the next one (LevelCrossing); then the map has moved on.
  */
 import { memo, useEffect, useLayoutEffect, useMemo, useState, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
@@ -17,6 +17,8 @@ import {
   levelX,
   levelY,
   mapWindow,
+  nearPath,
+  farPath,
   landMarks,
   ridgePath,
   sceneGradient,
@@ -28,25 +30,17 @@ import {
   type MapWindow,
   type SceneLayer,
 } from "../../modes/arcade/landscape";
-import type { RoundOutcome } from "../../modes/arcade/run";
 import PerfectStar from "../../atoms/PerfectStar";
-import { sfx } from "../../utils/sfx";
+import { crossed } from "./crossed";
 
 type Mark = "next" | "lost" | "repeat" | "done";
 
 const ARMS = vortexArms();
 /** A threshold passed: the little tiles that fly out of it */
 const BURST = 10;
-/** The level played fills up once the screen has settled */
-const FILL_MS = 500;
 /** The map moves on when the screen has been seen for a moment */
 const MOVE_MS = 350;
 const NONE: number[] = [];
-
-/** The rounds whose level has already filled up (not again on coming back) */
-const filled = new WeakSet<RoundOutcome>();
-/** …and the ones whose step along the map was already heard */
-const walked = new WeakSet<RoundOutcome>();
 
 export default function ArcadeMap({
   level,
@@ -58,31 +52,16 @@ export default function ArcadeMap({
 }) {
   const last = useArcadeStore((s) => s.last);
   const perfect = useArcadeStore((s) => s.run.perfectLevels) ?? NONE;
-  // Done: still as it was played, then filled
-  const [pending, setPending] = useState(() => mark === "done" && !!last && !filled.has(last));
-  const [fresh] = useState(pending);
-  useEffect(() => {
-    if (!pending || !last) return;
-    const id = setTimeout(() => {
-      filled.add(last);
-      setPending(false);
-      // (under the round's fanfare, which is still playing)
-      sfx(isThreshold(level) ? "vortex" : "levelFill", { volume: 0.45 });
-    }, FILL_MS);
-    return () => clearTimeout(id);
-  }, [pending, last, level]);
+  // Done: still as it was played, until it fills up on the way to the next
+  const pending = mark === "done" && !!last && !crossed.has(last);
   // Next: it starts where the screen before was, on the level played
   const [moving, setMoving] = useState(mark === "next" && level > 1);
   useEffect(() => {
     if (!moving) return;
-    const id = setTimeout(() => {
-      setMoving(false);
-      // (only the first time: the arrows come back here)
-      if (last && !walked.has(last)) sfx("mapWalk", { volume: 0.45 });
-      if (last) walked.add(last);
-    }, MOVE_MS);
+    // (its sound, the walk's over it: LevelCrossing)
+    const id = setTimeout(() => setMoving(false), MOVE_MS);
     return () => clearTimeout(id);
-  }, [moving, last]);
+  }, [moving]);
 
   const at = moving ? level - 1 : level;
   // The page behind, on the same era as the map
@@ -129,7 +108,6 @@ export default function ArcadeMap({
               x={levelX(l) - win.left}
               state={failed ? "failed" : done ? "done" : here ? "now" : "off"}
               here={here}
-              filling={here && fresh && done}
               star={done && perfect.includes(l)}
             />
           );
@@ -139,21 +117,24 @@ export default function ArcadeMap({
   );
 }
 
-const LevelTile = memo(function LevelTile({
+/** A level (also on the walk to the next one, LevelCrossing) */
+export const LevelTile = memo(function LevelTile({
   level,
   x,
+  y = levelY(level),
   state,
   here,
-  filling,
+  filling = false,
   star,
 }: {
   level: number;
   x: number;
+  y?: number;
   state: "off" | "now" | "done" | "failed";
   /** The one the screen is about: bigger */
   here: boolean;
   /** Being filled right now (its jump and, a threshold, its burst) */
-  filling: boolean;
+  filling?: boolean;
   star: boolean;
 }) {
   const { t } = useTranslation();
@@ -165,7 +146,7 @@ const LevelTile = memo(function LevelTile({
       style={
         {
           left: `${x.toFixed(2)}em`,
-          top: `${levelY(level)}em`,
+          top: `${y.toFixed(2)}em`,
           "--era": eraColor(era),
           "--off": eraOffColor(era),
         } as CSSProperties
@@ -220,12 +201,12 @@ const Scene = memo(function Scene({ win }: { win: MapWindow }) {
           {fill(2)}
           {fill(3)}
         </defs>
-        <path className="arcade-map__far" d={farHills(units)} />
+        <path d={farPath(win)} fill={`url(#${id}-2)`} opacity="0.4" />
         <path className="arcade-map__ridge" d={ridge} fill={`url(#${id}-2)`} />
         {landMarks(win).map(({ kind, d }) => (
           <path key={kind + d} className={`arcade-map__${kind}`} d={d} />
         ))}
-        <path d={ridge} transform="translate(0 17)" fill={`url(#${id}-3)`} />
+        <path d={nearPath(win)} fill={`url(#${id}-3)`} />
         <polyline className="arcade-map__way" points={wayPoints(win)} />
       </svg>
       {win.eras.map((era) => (
@@ -240,9 +221,3 @@ const Scene = memo(function Scene({ win }: { win: MapWindow }) {
     </>
   );
 });
-
-const farHills = (units: number) =>
-  Array.from({ length: Math.ceil(units / 70) + 1 }, (_, i) => {
-    const x = i * 70 - 40;
-    return `M${x} 100Q${x + 35} ${i % 2 ? 34 : 44} ${x + 76} 100Z`;
-  }).join("");

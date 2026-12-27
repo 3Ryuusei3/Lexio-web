@@ -2269,7 +2269,22 @@
         "quality": "{{pct}} % OF THE BOARD"
       }
     },
-    "levelBreakdown": "WHAT YOU GOT IN LEVEL {{level}}"
+    "levelBreakdown": "WHAT YOU GOT IN LEVEL {{level}}",
+    "lands": {
+      "0": "THE HILLS",
+      "1": "THE PINE WOOD",
+      "2": "THE MOUNTAINS",
+      "3": "THE SEA",
+      "4": "THE CANYON",
+      "5": "THE CITY",
+      "6": "THE GIANT MUSHROOMS",
+      "7": "THE ICE",
+      "8": "THE VOLCANOES",
+      "9": "THE MOON"
+    },
+    "landNight": "{{land}} UNDER THE ECLIPSE",
+    "crossLevel": "LEVEL {{level}}",
+    "crossThreshold": "THE THRESHOLD"
   },
   "modes": {
     "arcade": "ENDLESS",
@@ -2784,9 +2799,6 @@
       },
       "host": "HOST",
       "makeHost": "MAKE HOST",
-      "changeNote": "THE HOST HAS THE REMOTE: THEY SAY WHEN TO GO ON FROM THEIR PHONE. YOU CAN GIVE IT TO SOMEONE ELSE.",
-      "hostNote": "THE HOST HAS THE REMOTE: THEY SAY WHEN TO GO ON FROM THEIR PHONE. BY DEFAULT, THE FIRST ONE IN; THE TV CAN CHANGE IT HERE OR BY TAPPING ANOTHER PLAYER DURING THE PARTY.",
-      "hostNotePhone": "THE HOST HAS THE REMOTE: THEY SAY WHEN TO GO ON, FROM THEIR PHONE",
       "choose": "HOW GAMES COME UP",
       "chooses": {
         "reel": "ROULETTE",
@@ -2836,7 +2848,8 @@
       "whichSub": "{{name}} PICKS FROM THEIR PHONE, OR TAP ONE HERE",
       "played": "PLAYED",
       "nowGame": "NOW: {{game}}",
-      "changeGame": "CHANGE THE GAME"
+      "changeGame": "CHANGE THE GAME",
+      "replay": "PLAY IT AGAIN"
     },
     "phone": {
       "lookTv": "LOOK AT THE TV!",
@@ -2953,7 +2966,8 @@
       "streakValue": "{{n}} IN A ROW",
       "missesValue": "{{n}} MISSES",
       "climbValue": "FROM {{from}} TO {{to}}",
-      "yourAwards": "YOUR AWARDS"
+      "yourAwards": "YOUR AWARDS",
+      "unsaved": "NOT SAVED"
     },
     "games": {
       "existe": {
@@ -3103,11 +3117,10 @@
           "1": "YOUR LETTERS ARE ON YOUR PHONE",
           "2": "TAP ONE WHEN IT'S THE NEXT IN THE WORD",
           "3": "TALK TO AGREE ON THE WORD!",
-          "1_phones": "THE LETTERS THAT SAY «YOURS» ARE THE ONES YOU CAN TAP"
+          "1_phones": "THE LIGHT LETTERS ARE YOURS: THEY ARE THE ONES YOU CAN TAP"
         },
         "waitLetters": "NO LETTERS RIGHT NOW: THEY COME TO YOU AFTER THE NEXT WORD. HELP THINK OF IT!",
-        "building": "THE WORD YOU ARE MAKING",
-        "yours": "YOURS"
+        "building": "THE WORD YOU ARE MAKING"
       },
       "bailan": {
         "name": "DANCING LETTERS",
@@ -3483,7 +3496,7 @@
         "explain": {
           "1": "MAKE UP A WORD THAT LOOKS REAL. IT HAS TO START WITH THE LETTERS SHOWN",
           "2": "THE TV MIXES THEM WITH A VERY RARE ONE THAT DOES EXIST. VOTE WHICH ONE",
-          "3": "3 WORDS. +100 IF YOU'RE RIGHT AND +50 FOR EACH ONE WHO VOTES YOURS",
+          "3": "5 WORDS. +100 IF YOU'RE RIGHT AND +50 FOR EACH ONE WHO VOTES YOURS",
           "2_phones": "THEY ARE MIXED WITH A VERY RARE ONE THAT DOES EXIST. VOTE WHICH ONE"
         },
         "role": {
@@ -3567,15 +3580,17 @@
           "repeat": "{{word}} IS TAKEN"
         },
         "explain": {
-          "1": "THERE'S A HUGE WORD SEARCH ON THE TV, THE SAME FOR EVERYONE",
-          "2": "FIND WORDS OF 4 LETTERS OR MORE, ALSO DOWN AND ON A DIAGONAL, AND TYPE THEM ON YOUR PHONE",
+          "1": "THE TV SHOWS A HUGE WORD SEARCH AND, BESIDE IT, THE HIDDEN WORDS: ONLY THEIR FIRST LETTER",
+          "2": "LOOK FOR THEM DOWN AND DIAGONALLY TOO AND TYPE THEM ON YOUR PHONE: THEY GET CROSSED OFF THE LIST",
           "3": "EACH WORD GOES TO WHOEVER TYPES IT FIRST. LONG ONES ARE WORTH MORE"
         },
         "role": {
           "1": "LOOK AT THE TV: THE GRID IS THERE",
           "2": "TYPE THE WORDS YOU SEE. NEVER BACKWARDS",
           "3": "HURRY, OR THEY'LL TAKE THEM!"
-        }
+        },
+        "extra_one": "+{{count}} THAT WASN'T ON THE LIST",
+        "extra_other": "+{{count}} THAT WEREN'T ON THE LIST"
       },
       "cuenta": {
         "name": "EXACT COUNT",
@@ -3756,6 +3771,26 @@
       "teamDone": "CHALLENGE BEATEN!",
       "podium": "TO THE PODIUM!",
       "board": "FULL BOARD!"
+    },
+    "options": {
+      "open": "OPTIONS",
+      "title": "OPTIONS",
+      "players": "WHO'S PLAYING",
+      "allHere": "EVERYONE IS CONNECTED",
+      "off": "OFFLINE",
+      "lost": "{{name}} IS OFFLINE",
+      "goOn": "GO ON WITHOUT WAITING",
+      "goOnShort": "DON'T WAIT",
+      "out": "NOT WAITED FOR",
+      "playersNote": "THEIR POINTS ARE KEPT. ONCE THEY'RE BACK ONLINE, THEY PLAY AGAIN.",
+      "end": "END THE PARTY",
+      "endNote_one": "ON TO THE PODIUM WITH THE GAME YOU'VE FINISHED.",
+      "endNote_other": "ON TO THE PODIUM WITH THE {{count}} GAMES YOU'VE FINISHED.",
+      "endNone": "YOU HAVEN'T FINISHED ANY GAME YET: THERE'S NOTHING TO SAVE.",
+      "halfway": "THE ONE HALFWAY DOESN'T COUNT.",
+      "endSave": "SAVE AND TO THE PODIUM",
+      "endDiscard": "TO THE PODIUM, DON'T SAVE",
+      "keep": "KEEP PLAYING"
     }
   },
   "onboarding": {

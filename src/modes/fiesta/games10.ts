@@ -12,7 +12,7 @@ import { RIGHT, SHORT_ROUNDS, speedMs, up, type GameDef, type PlayState } from "
 import { emptyWords, progressOf, typed, validFrom, withLast, type WordsX } from "./games2";
 import { languageOf, nounLike } from "./games6";
 import type { FiestaPlayer, PlayerOutcome } from "./types";
-import { ALPHABET, byLength, pick, seededRng, shuffle, unseen, type Attempt, type Rng } from "./words";
+import { ALPHABET, byLength, makesWord, pick, seededRng, shuffle, unseen, type Attempt, type Rng } from "./words";
 
 /** Players these games need (see GAME_INFO.minPlayers) */
 export const MIN_PAIR = 2;
@@ -93,7 +93,7 @@ export const cuenta: GameDef<CuentaRound> = {
     if (!w || x.hit !== undefined || wordOf(state, from) === w) return null;
     const no = (reason: "short" | "notWord" | "repeat") => withLast(state, x, from, { word: w, ok: false, reason });
     if (w.length < CUENTA_MIN_LEN) return no("short");
-    if (!round.valid.includes(w)) return no("notWord");
+    if (!makesWord(round, w)) return no("notWord");
     if (x.ids.some((id) => id !== from && wordOf(state, id) === w)) return no("repeat");
     // It takes the place of the one they had
     const next = withLast(state, x, from, { word: w, ok: true });

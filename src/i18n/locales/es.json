@@ -2254,7 +2254,22 @@
         "quality": "{{pct}} % DEL TABLERO"
       }
     },
-    "levelBreakdown": "LO QUE GANASTE EN EL NIVEL {{level}}"
+    "levelBreakdown": "LO QUE GANASTE EN EL NIVEL {{level}}",
+    "lands": {
+      "0": "LAS COLINAS",
+      "1": "EL PINAR",
+      "2": "LAS MONTAÑAS",
+      "3": "EL MAR",
+      "4": "EL CAÑÓN",
+      "5": "LA CIUDAD",
+      "6": "LAS SETAS GIGANTES",
+      "7": "LOS HIELOS",
+      "8": "LOS VOLCANES",
+      "9": "LA LUNA"
+    },
+    "landNight": "{{land}} BAJO EL ECLIPSE",
+    "crossLevel": "NIVEL {{level}}",
+    "crossThreshold": "EL UMBRAL"
   },
   "modes": {
     "arcade": "INFINITO",
@@ -2769,9 +2784,6 @@
       },
       "host": "ANFITRIÓN",
       "makeHost": "HACER ANFITRIÓN",
-      "changeNote": "EL ANFITRIÓN LLEVA EL MANDO: DICE CUÁNDO SE SIGUE DESDE SU MÓVIL. PUEDES DÁRSELO A OTRO.",
-      "hostNote": "EL ANFITRIÓN LLEVA EL MANDO: DICE CUÁNDO SE SIGUE DESDE SU MÓVIL. POR DEFECTO, EL PRIMERO QUE ENTRA; LA TELE PUEDE CAMBIARLO AQUÍ O TOCANDO A OTRO JUGADOR DURANTE LA FIESTA.",
-      "hostNotePhone": "EL ANFITRIÓN LLEVA EL MANDO: DICE CUÁNDO SE SIGUE DESDE SU MÓVIL",
       "choose": "CÓMO SALEN LOS JUEGOS",
       "chooses": {
         "reel": "RULETA",
@@ -2821,7 +2833,8 @@
       "whichSub": "{{name}} ELIGE DESDE SU MÓVIL, O TOCA UNO AQUÍ",
       "played": "JUGADO",
       "nowGame": "AHORA: {{game}}",
-      "changeGame": "CAMBIAR DE JUEGO"
+      "changeGame": "CAMBIAR DE JUEGO",
+      "replay": "JUGAR OTRA VEZ"
     },
     "phone": {
       "lookTv": "¡MIRA LA TELE!",
@@ -2938,7 +2951,8 @@
       "streakValue": "{{n}} SEGUIDAS",
       "missesValue": "{{n}} FALLOS",
       "climbValue": "DEL {{from}}.º AL {{to}}.º",
-      "yourAwards": "TUS PREMIOS"
+      "yourAwards": "TUS PREMIOS",
+      "unsaved": "NO SE HA GUARDADO"
     },
     "games": {
       "existe": {
@@ -3088,11 +3102,10 @@
           "1": "TUS LETRAS ESTÁN EN TU MÓVIL",
           "2": "PULSA UNA CUANDO SEA LA SIGUIENTE DE LA PALABRA",
           "3": "¡HABLAD PARA PONEROS DE ACUERDO!",
-          "1_phones": "LAS LETRAS QUE PONEN «TUYA» SON LAS QUE PUEDES PULSAR"
+          "1_phones": "LAS LETRAS CLARAS SON LAS TUYAS: SON LAS QUE PUEDES PULSAR"
         },
         "waitLetters": "AHORA NO TIENES LETRAS: TE LLEGAN TRAS LA SIGUIENTE PALABRA. ¡AYUDA A PENSARLA!",
-        "building": "LA PALABRA QUE ESTÁIS FORMANDO",
-        "yours": "TUYA"
+        "building": "LA PALABRA QUE ESTÁIS FORMANDO"
       },
       "bailan": {
         "name": "LETRAS QUE BAILAN",
@@ -3443,7 +3456,7 @@
         "same": "CUANTOS MÁS COINCIDÁIS, MÁS PUNTOS",
         "explain": {
           "1": "SALE EL PRINCIPIO DE UNA PALABRA",
-          "2": "ABECEDARIO, ESCRIBE LA PALABRA QUE CREES QUE PONDRÁN LOS DEMÁS",
+          "2": "SIN HABLAR, ESCRIBE LA PALABRA QUE CREES QUE PONDRÁN LOS DEMÁS",
           "3": "5 RONDAS. CUANTOS MÁS COINCIDÁIS, MÁS PUNTOS PARA CADA UNO"
         },
         "role": {
@@ -3468,7 +3481,7 @@
         "explain": {
           "1": "INVENTA UNA PALABRA QUE PAREZCA DE VERDAD. TIENE QUE EMPEZAR POR LAS LETRAS QUE SALEN",
           "2": "LA TELE LAS MEZCLA CON UNA MUY RARA QUE SÍ EXISTE. VOTA CUÁL ES",
-          "3": "3 PALABRAS. +100 SI ACIERTAS Y +50 POR CADA UNO QUE VOTE LA TUYA",
+          "3": "5 PALABRAS. +100 SI ACIERTAS Y +50 POR CADA UNO QUE VOTE LA TUYA",
           "2_phones": "SE MEZCLAN CON UNA MUY RARA QUE SÍ EXISTE. VOTA CUÁL ES"
         },
         "role": {
@@ -3552,15 +3565,17 @@
           "repeat": "{{word}} YA ESTÁ COGIDA"
         },
         "explain": {
-          "1": "EN LA TELE HAY UNA SOPA DE LETRAS ENORME, LA MISMA PARA TODOS",
-          "2": "BUSCA PALABRAS DE 4 LETRAS O MÁS, TAMBIÉN EN VERTICAL Y EN DIAGONAL, Y ESCRÍBELAS EN TU MÓVIL",
+          "1": "EN LA TELE HAY UNA SOPA DE LETRAS ENORME Y, AL LADO, LAS PALABRAS ESCONDIDAS: SOLO SU PRIMERA LETRA",
+          "2": "BÚSCALAS TAMBIÉN EN VERTICAL Y EN DIAGONAL Y ESCRÍBELAS EN TU MÓVIL: SE VAN TACHANDO DE LA LISTA",
           "3": "CADA PALABRA ES DE QUIEN LA ESCRIBE ANTES. LAS LARGAS VALEN MÁS"
         },
         "role": {
           "1": "MIRA LA TELE: AHÍ ESTÁ LA SOPA",
           "2": "ESCRIBE LAS PALABRAS QUE VEAS. NUNCA VAN AL REVÉS",
           "3": "¡DATE PRISA, QUE TE LAS QUITAN!"
-        }
+        },
+        "extra_one": "+{{count}} QUE NO ESTABA EN LA LISTA",
+        "extra_other": "+{{count}} QUE NO ESTABAN EN LA LISTA"
       },
       "cuenta": {
         "name": "CUENTA EXACTA",
@@ -3741,6 +3756,26 @@
       "teamDone": "¡RETO SUPERADO!",
       "podium": "¡AL PODIO!",
       "board": "¡TABLERO COMPLETO!"
+    },
+    "options": {
+      "open": "OPCIONES",
+      "title": "OPCIONES",
+      "players": "QUIÉN JUEGA",
+      "allHere": "TODOS ESTÁN CONECTADOS",
+      "off": "SIN CONEXIÓN",
+      "lost": "{{name}}, SIN CONEXIÓN",
+      "goOn": "SEGUIR SIN ESPERAR",
+      "goOnShort": "NO ESPERAR",
+      "out": "NO SE LE ESPERA",
+      "playersNote": "SUS PUNTOS SE GUARDAN. SI RECUPERA LA CONEXIÓN, VUELVE A JUGAR.",
+      "end": "TERMINAR LA FIESTA",
+      "endNote_one": "VAIS AL PODIO CON EL JUEGO QUE HABÉIS ACABADO.",
+      "endNote_other": "VAIS AL PODIO CON LOS {{count}} JUEGOS QUE HABÉIS ACABADO.",
+      "endNone": "AÚN NO HABÉIS ACABADO NINGÚN JUEGO: NO HAY NADA QUE GUARDAR.",
+      "halfway": "EL QUE ESTÁ A MEDIAS NO CUENTA.",
+      "endSave": "GUARDAR Y AL PODIO",
+      "endDiscard": "AL PODIO SIN GUARDAR",
+      "keep": "SEGUIR JUGANDO"
     }
   },
   "onboarding": {

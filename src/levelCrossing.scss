@@ -1,0 +1,177 @@
+// To the next level of INFINITO (components/arcade/LevelCrossing): the level
+// played fills up, and a calm walk along the map's ground to the next one.
+// Only transforms and opacity. Its times go with those of LevelCrossing.tsx:
+// `--lead` before the walk, and the walk's by --t
+.level-cross {
+  --lead: 1s;
+  // (narrow phones: so that a level fits with room at its sides)
+  --tall: min(40vh, 74vw);
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  cursor: pointer;
+  animation:
+    level-cross-in 0.35s ease-out both,
+    level-cross-out 0.5s calc(var(--lead) + 5.4s * var(--t) - 0.5s) ease-in forwards;
+}
+@keyframes level-cross-out {
+  to {
+    opacity: 0;
+  }
+}
+.level-cross__sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+
+  // (the sky changes as the border goes by)
+  &.is-new {
+    animation: level-cross-in calc(1.7s * var(--t)) calc(var(--lead) + 1.2s * var(--t)) ease-in-out both;
+  }
+}
+@keyframes level-cross-in {
+  from {
+    opacity: 0;
+  }
+}
+// The new land's light, coming up behind it
+.level-cross__light {
+  position: absolute;
+  bottom: -30vmax;
+  left: 50%;
+  width: 100vmax;
+  height: 100vmax;
+  margin-left: -50vmax;
+  color: var(--era);
+  background: radial-gradient(circle, currentColor, transparent 62%);
+  opacity: 0.5;
+  animation: level-cross-light calc(2.4s * var(--t)) calc(var(--lead) + 1.9s * var(--t)) cubic-bezier(0.22, 0.7, 0.3, 1) both;
+
+  .level-cross--level & {
+    opacity: 0.25;
+  }
+  .level-cross--threshold & {
+    opacity: 0.7;
+  }
+}
+@keyframes level-cross-light {
+  from {
+    opacity: 0;
+    transform: translateY(45vh);
+  }
+}
+// The ground: it goes by under the view, what is far away more slowly
+.level-cross__way {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: calc(var(--tall) * var(--ratio));
+  height: var(--tall);
+  overflow: visible;
+  transform: translateX(var(--to));
+  animation: level-cross-walk calc(3.1s * var(--t)) calc(var(--lead) + 0.35s * var(--t)) cubic-bezier(0.45, 0.05, 0.3, 1) both;
+
+  &--far {
+    height: calc(var(--tall) * 1.3);
+    width: calc(var(--tall) * 1.3 * var(--ratio));
+    opacity: 0.4;
+    animation-name: level-cross-walk-far;
+  }
+}
+@keyframes level-cross-walk {
+  from {
+    transform: translateX(var(--from));
+  }
+}
+@keyframes level-cross-walk-far {
+  from {
+    transform: translateX(var(--half));
+  }
+}
+.level-cross__ridge {
+  stroke: var(--clr-ink);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+}
+// The way walked, as on the map
+.level-cross__walked {
+  fill: none;
+  stroke: var(--clr-accent-primary);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+
+  &.is-new {
+    stroke-dasharray: 1;
+    animation: arcade-map-walk calc(2.9s * var(--t)) calc(var(--lead) + 0.35s * var(--t)) cubic-bezier(0.45, 0.05, 0.3, 1) backwards;
+  }
+}
+// The levels: the map's own, in its ems (60 of the drawing's units, 6)
+.level-cross__way--tiles {
+  font-family: var(--font-display);
+  font-size: calc(var(--tall) / 6);
+  line-height: 1;
+  color: var(--clr-ink);
+
+  > .arcade-map__level {
+    position: absolute;
+
+    &.is-here {
+      transform: scale(1.12) rotate(-4deg);
+    }
+    .arcade-map__star {
+      top: -0.75em;
+      right: -0.85em;
+    }
+  }
+}
+.level-cross__sign {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 94vw;
+  margin-bottom: 33vh;
+  text-align: center;
+
+  b {
+    padding: 0.08em 0.4em 0.14em;
+    font-family: var(--font-display);
+    font-size: clamp(5rem, 20vmin, 12rem);
+    font-weight: 400;
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--clr-ink);
+    background: var(--era);
+    background-clip: padding-box;
+    border: 0.05em solid var(--clr-ink);
+    border-radius: 0.2em;
+    box-shadow: 0 0.09em 0 var(--clr-ink);
+    animation: level-cross-sign calc(0.9s * var(--t)) calc(var(--lead) + 2.6s * var(--t)) cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .level-cross--level & b,
+  .level-cross--threshold & b {
+    font-size: clamp(3.75rem, 15vmin, 9rem);
+  }
+  span {
+    padding: 0.35em 0.9em 0.4em;
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 5vmin, 3rem);
+    line-height: 1.1;
+    color: var(--clr-cream);
+    background: var(--clr-ink);
+    border-radius: 0.5em;
+    animation: level-cross-sign calc(0.8s * var(--t)) calc(var(--lead) + 3.05s * var(--t)) cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+@keyframes level-cross-sign {
+  from {
+    opacity: 0;
+    transform: translateY(4vh);
+  }
+}

@@ -13,6 +13,7 @@ import useGameStore from "../../../store/useGameStore";
 import {
   advanceFiesta,
   chooseGameFiesta,
+  controlFiesta,
   changeGameFiesta,
   practiceFiesta,
   stopPracticeFiesta,
@@ -27,7 +28,7 @@ import { goToGame } from "../../../modes/fiesta/engine";
 import { GAMES } from "../../../modes/fiesta/registry";
 import { labDispatch, setLabActionSink, type ActionMessage } from "../../../modes/fiesta/room";
 import { shareUnchanged } from "../../../modes/fiesta/share";
-import type { FiestaAction, FiestaChoose, FiestaCount, FiestaGameId, FiestaList, FiestaMod, FiestaPlayer } from "../../../modes/fiesta/types";
+import type { FiestaAction, FiestaChoose, FiestaControl, FiestaCount, FiestaGameId, FiestaList, FiestaMod, FiestaPlayer } from "../../../modes/fiesta/types";
 import { FIESTA_COUNTS } from "../../../modes/fiesta/types";
 import FiestaSign from "../FiestaSign";
 import FiestaTv from "../FiestaTv";
@@ -59,7 +60,7 @@ const BOTS: FiestaPlayer[] = [
 type Msg =
   | { t: "state"; run: Omit<FiestaRunState, "deadline">; msLeft: number }
   | { t: "action"; m: ActionMessage }
-  | { t: "advance"; what?: "practice" | "stopPractice" | "changeGame" | { captain: number } | { choose: FiestaGameId } }
+  | { t: "advance"; what?: "practice" | "stopPractice" | "changeGame" | { captain: number } | { choose: FiestaGameId } | { control: FiestaControl } }
   | { t: "hello" };
 
 const runKeys = (Object.keys(INITIAL_FIESTA) as (keyof FiestaRunState)[]).filter((k) => k !== "deadline");
@@ -195,6 +196,7 @@ function LabControl() {
         else if (m.what === "stopPractice") stopPracticeFiesta();
         else if (m.what === "changeGame") changeGameFiesta();
         else if (typeof m.what === "object" && "choose" in m.what) chooseGameFiesta(m.what.choose);
+        else if (typeof m.what === "object" && "control" in m.what) controlFiesta(m.what.control);
         else if (typeof m.what === "object") giveCaptainFiesta(m.what.captain);
         else advanceFiesta();
       }

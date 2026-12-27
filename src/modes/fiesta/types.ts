@@ -218,4 +218,18 @@ export type FiestaAction =
    *  rules (an older main screen ignores it) */
   | { type: "changeGame" }
   /** The player with the remote hands it to someone else */
-  | { type: "passCaptain"; to: number };
+  | { type: "passCaptain"; to: number }
+  | FiestaControl;
+
+/** How the party goes, from its options (the main screen, or the player with
+ *  the remote; an older main screen ignores them) */
+export type FiestaControl =
+  /** From now on, the roulette or by hand */
+  | { type: "setChoose"; choose: FiestaChoose }
+  /** Go on without someone who lost the connection (they're back by
+   *  themselves when it is) */
+  | { type: "bench"; id: number }
+  /** From a game's points: the same one again */
+  | { type: "replay" }
+  /** Straight to the podium, with what has been played */
+  | { type: "endParty"; save: boolean };

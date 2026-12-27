@@ -9528,13 +9528,6 @@ html:not(.mobile) .user-section__body {
 .player-row--me .presence-dot--online {
   background-color: var(--clr-cream);
 }
-.captain-badge {
-  padding: 0.125rem 0.5rem;
-  font-size: 0.75rem;
-  line-height: 1.2;
-  text-shadow: none;
-  box-shadow: none;
-}
 .mobile .player-row {
   min-height: 2.25rem;
 }
@@ -9543,10 +9536,6 @@ html:not(.mobile) .user-section__body {
 .player-row .captain-badge,
 .player-row button {
   box-shadow: none !important;
-}
-.mobile .captain-badge,
-.mobile .captain-make {
-  font-size: 0.625rem;
 }
 
 // ---------------------------------------------------------------------------
@@ -13096,15 +13085,9 @@ html:not(.mobile) .round-timer__toast {
 .player-row .captain-badge + .kick-btn {
   margin-left: -0.5rem;
 }
-.player-row .captain-make {
-  height: 1.75rem;
-}
 .mobile .player-row {
-  .captain-make,
   .kick-btn {
     height: 1.5rem;
-  }
-  .kick-btn {
     min-width: 1.5rem;
   }
 }
@@ -13128,17 +13111,8 @@ html:not(.mobile) .round-timer__toast {
     }
     .captain-badge,
     .captain-make {
-      flex: none;
-      font-size: 0.8125rem;
-    }
-    // (two short lines: the room is for the name)
-    .captain-make {
-      width: min-content;
+      width: 2.5rem;
       height: 2.5rem;
-      padding-inline: 0.625rem;
-      font-size: 0.75rem;
-      line-height: 1.05;
-      white-space: normal;
     }
     .kick-btn {
       flex: none;

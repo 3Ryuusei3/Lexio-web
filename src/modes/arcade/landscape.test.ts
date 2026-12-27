@@ -54,10 +54,31 @@ describe("INFINITO's map", () => {
         expect(Math.abs(highest(x - 14, x + 14) - top), land).toBeLessThanOrEqual(7);
         // …nothing around it is higher, and it goes down at both sides
         expect(highest(x - 35, x + 35), land).toBeGreaterThanOrEqual(highest(x - 28, x + 28));
-        expect(lowest(x - 40, x - 14), land).toBeGreaterThan(top + 9);
-        expect(lowest(x + 14, x + 40), land).toBeGreaterThan(top + 9);
+        expect(lowest(x - 52, x - 14), land).toBeGreaterThan(top + 9);
+        expect(lowest(x + 14, x + 52), land).toBeGreaterThan(top + 9);
       }
     }
+  });
+
+  // (asked for by the user: the same top three times didn't look natural)
+  it("no land repeats a top, and its levels aren't all at one height", () => {
+    const seen = new Set<string>();
+    for (let era = 1; era <= BIOME_COUNT; era++) {
+      const win = mapWindow(era * 3 - 1);
+      const shape = ridgePath(win);
+      for (const level of [0, 1, 2].map((i) => era * 3 - 2 + i)) {
+        const [x, y] = levelTop(win, level);
+        const near = [...shape.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)]
+          .map((m) => [Math.round(Number(m[1]) - x), Math.round(Number(m[2]) - y)])
+          .filter(([dx]) => Math.abs(dx) <= 26);
+        const key = near.join("|");
+        expect(seen.has(key), `level ${level}`).toBe(false);
+        seen.add(key);
+      }
+      const ys = [0, 1, 2].map((i) => levelTop(win, era * 3 - 2 + i)[1]);
+      expect(Math.max(...ys) - Math.min(...ys)).toBeGreaterThanOrEqual(4);
+    }
+    expect(seen.size).toBe(BIOME_COUNT * 3);
   });
 
   it("the first eras and the last ones have a window too", () => {

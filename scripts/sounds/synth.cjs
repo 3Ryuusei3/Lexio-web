@@ -1997,15 +1997,14 @@
       put(m, bell("C7", 0.7, 0.14), 0.48);
       return finish(verb(m, { wet: 0.15, tail: 0.4 }), 0.8);
     },
-    mapWalk() { // INFINITO's map moves on to the next level: steps along the way
-      const m = mix(1.2);
-      put(m, gust(0.7, 350, 1300, 500, 0.26, 2230, 1), 0);
-      ["G4", "A4", "C5", "D5"].forEach((n, i) => {
-        put(m, wood(620 + i * 70, 0.34, 2231 + i), 0.08 + i * 0.16);
-        put(m, marimba(n, 0.2, 0.26), 0.08 + i * 0.16);
-      });
-      put(m, marimba("G5", 0.45, 0.4), 0.76);
-      return finish(verb(m, { wet: 0.13, tail: 0.35 }), 0.75);
+    mapWalk() { // INFINITO, the walk to the next level: soft steps, and its sign (1.46 s)
+      const m = mix(2.6);
+      put(m, gust(1.5, 220, 900, 420, 0.2, 2230, 0.9), 0);
+      ["G4", "A4", "C5", "D5"].forEach((n, i) => put(m, marimba(n, 0.45, 0.24), 0.3 + i * 0.29));
+      ["C4", "G4"].forEach((n) => put(m, ep(n, 1, 0.14), 1.46));
+      put(m, marimba("G5", 0.6, 0.3), 1.46);
+      put(m, bell("C6", 0.9, 0.1), 1.5);
+      return finish(verb(m, { wet: 0.2, tail: 0.5 }), 0.72);
     },
     vortex() { // INFINITO's map: an era's threshold, its vortex spins and bursts
       const m = mix(2.2);
@@ -2015,6 +2014,16 @@
       ["C6", "E6", "G6", "D7"].forEach((n) => put(m, bell(n, 1.3, 0.13), 0.5));
       for (let i = 0; i < 9; i++) put(m, glock(pentaC[12 - i], 0.4, 0.11), 0.56 + i * 0.05);
       return finish(verb(m, { wet: 0.26, tail: 0.8 }), 0.82);
+    },
+    eraCross() { // INFINITO, a new era: a calm walk into its land, and its sign (2.6 s)
+      const m = mix(5);
+      put(m, gust(2.8, 180, 900, 420, 0.24, 2250, 0.9), 0);
+      ["C4", "E4", "G4", "A4", "C5", "D5"].forEach((n, i) => put(m, marimba(n, 0.6, 0.2 + i * 0.015), 0.5 + i * 0.34));
+      ["C3", "G3", "C4", "E4"].forEach((n) => put(m, ep(n, 2.2, 0.17), 2.6));
+      put(m, gong("C3", 2, 0.2), 2.6);
+      ["E5", "G5", "C6"].forEach((n, i) => put(m, bell(n, 1.7, 0.15), 2.62 + i * 0.16));
+      ["G5", "C6", "E6"].forEach((n, i) => put(m, glock(n, 0.9, 0.08), 3.1 + i * 0.14));
+      return finish(verb(m, { wet: 0.3, tail: 1.2 }), 0.72);
     },
   });
 

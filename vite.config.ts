@@ -16,7 +16,7 @@ const BUILD_ID =
 const ON_DEMAND = [
   // what needs a connection anyway: FIESTA's lists of other real words, the
   // rooms' QR reader, the admin page
-  /^assets\/e[sn]-real-/,
+  /^assets\/e[sn]-(real|full)-/,
   /^assets\/jsQR-/,
   /^assets\/AdminPage-/,
   // music (over half of the whole download): with the sound on, all of it is

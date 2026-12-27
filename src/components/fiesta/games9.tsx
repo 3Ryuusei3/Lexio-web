@@ -7,13 +7,11 @@ import useFiestaStore from "../../store/useFiestaStore";
 import { sopaCount, type SopaRound, type SopaX } from "../../modes/fiesta/games9";
 import type { PhoneProps } from "./games";
 import { useX } from "./games2";
-import { PlayerTile, playerColor } from "./parts";
+import { playerColor } from "./parts";
 import WordEntry from "./WordEntry";
 
 /** A cell's side in the drawing's units */
 const CELL = 10;
-/** Last words beside the soup */
-const FEED = 6;
 /** Your last words on the phone */
 const MINE = 9;
 
@@ -71,13 +69,35 @@ function Soup({ round, x }: { round: SopaRound; x: SopaX | undefined }) {
   );
 }
 
+/** A hidden word on the list: its first letter and a hole for each of the
+ *  rest (whole, it would only have to be copied); found, crossed out on the
+ *  colour of who got it */
+function ListWord({ word, by, lit }: { word: string; by: number | undefined; lit: boolean }) {
+  const players = useFiestaStore((s) => s.players);
+  if (by !== undefined)
+    return (
+      <li className="is-found" style={{ background: playerColor(players, by) }}>
+        <FitText>{word}</FitText>
+      </li>
+    );
+  return (
+    <li className={lit ? "is-lit" : undefined}>
+      <b>{word[0]}</b>
+      {Array.from({ length: word.length - 1 }, (_, i) => (
+        <i key={i} />
+      ))}
+    </li>
+  );
+}
+
 function SopaTv({ round }: { round: SopaRound }) {
   const { t } = useTranslation();
   const x = useX<SopaX>();
   const team = useFiestaStore((s) => s.team);
-  const players = useFiestaStore((s) => s.players);
   const n = sopaCount(round, x, team);
-  const last = Object.entries(x?.words ?? {}).slice(-FEED).reverse();
+  const words = x?.words ?? {};
+  // (words nobody hid, read there by chance: they count too)
+  const extra = Object.keys(words).filter((w) => !round.board.includes(w)).length;
   return (
     <div className="fiesta-play fiesta-sopa">
       <Soup round={round} x={x} />
@@ -85,21 +105,14 @@ function SopaTv({ round }: { round: SopaRound }) {
         <span className="btn btn--deco btn--xs fiesta-count">
           {team === "juntos"
             ? t("fiesta.games.sopa.goal", { n, total: round.goal })
-            : t("fiesta.tv.found", { n, total: round.board.length })}
+            : `${n} / ${round.board.length}`}
         </span>
-        <ul className="fiesta-derrumbe__feed">
-          {last.map(([w, by]) => {
-            const who = players.find((p) => p.id === by);
-            return (
-              <li key={w}>
-                {who && <PlayerTile player={who} />}
-                <b>
-                  <FitText>{w}</FitText>
-                </b>
-              </li>
-            );
-          })}
+        <ul className="fiesta-sopa__list">
+          {round.board.map((w) => (
+            <ListWord key={w} word={w} by={words[w]} lit={!!x?.hints.includes(w)} />
+          ))}
         </ul>
+        {extra > 0 && <small className="fiesta-sopa__extra">{t("fiesta.games.sopa.extra", { count: extra })}</small>}
       </div>
     </div>
   );

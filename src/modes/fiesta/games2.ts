@@ -26,6 +26,7 @@ import {
   cleanWord,
   formable,
   letterCounts,
+  makesWord,
   missingLetters,
   shuffle,
   unseen,
@@ -150,7 +151,7 @@ export const sinLaE: GameDef<SinLaERound> = {
     if (!w) return null;
     const x = xOf(state, emptyWords);
     if (w.includes(round.banned)) return withLast(state, x, from, { word: w, ok: false, reason: "banned" });
-    if (!round.valid.includes(w)) return withLast(state, x, from, { word: w, ok: false, reason: "notWord" });
+    if (!makesWord(round, w)) return withLast(state, x, from, { word: w, ok: false, reason: "notWord" });
     const next = withLast(state, x, from, { word: w, ok: true });
     return { ...next, answers: { ...state.answers, [from]: { value: w, ms } } };
   },
@@ -206,8 +207,8 @@ export const fullBoard = (valid: readonly string[]): string[] =>
   [...valid].sort((a, b) => a.length - b.length || a.localeCompare(b, "es"));
 
 /** A word that isn't on the board: a real one (just not here) or not a word */
-export const boardMiss = (round: { valid: string[] }, w: string): "notOnBoard" | "notWord" =>
-  round.valid.includes(w) ? "notOnBoard" : "notWord";
+export const boardMiss = (round: { letters: string[]; valid: string[] }, w: string): "notOnBoard" | "notWord" =>
+  makesWord(round, w, MIN_LEN) ? "notOnBoard" : "notWord";
 
 /** The language the words are scored in (the host's, set with its
  *  dictionaries): each letter is worth what it is on the normal board */
@@ -393,7 +394,7 @@ export const patata: GameDef<PatataRound> = {
     if (from !== x.holder) return withLast(state, x, from, { word: w, ok: false, reason: "turn" });
     if (x.sent.includes(w)) return withLast(state, x, from, { word: w, ok: false, reason: "repeat" });
     // Only the board's words (a real word off the board: no burn)
-    if (round.valid.includes(w) && !round.board.includes(w)) {
+    if (!round.board.includes(w) && boardMiss(round, w) === "notOnBoard") {
       return withLast(state, x, from, { word: w, ok: false, reason: "notOnBoard" });
     }
     if (!round.board.includes(w)) {
@@ -504,13 +505,13 @@ export const masLarga: GameDef<MasLargaRound> = {
       const mine = x.extra?.[from] ?? [];
       if (w.length < round.longest) return withLast(state, x, from, { word: w, ok: false, reason: "done" });
       if (w === x.best[from]?.word || mine.includes(w)) return withLast(state, x, from, { word: w, ok: false, reason: "repeat" });
-      if (!round.valid.includes(w)) return withLast(state, x, from, { word: w, ok: false, reason: "notWord" });
+      if (!makesWord(round, w)) return withLast(state, x, from, { word: w, ok: false, reason: "notWord" });
       return {
         ...state,
         x: { ...x, extra: { ...x.extra, [from]: [...mine, w] }, last: { ...x.last, [from]: { word: w, ok: true } } },
       };
     }
-    if (!round.valid.includes(w)) return withLast(state, x, from, { word: w, ok: false, reason: "notWord" });
+    if (!makesWord(round, w)) return withLast(state, x, from, { word: w, ok: false, reason: "notWord" });
     const prev = x.best[from];
     const best = !prev || w.length > prev.word.length ? { ...x.best, [from]: { word: w, ms } } : x.best;
     const done = w.length >= round.longest ? { ...x.done, [from]: ms } : x.done;
@@ -759,6 +760,24 @@ export const compartir: GameDef<CompartirRound> = {
       boardBy: deal(targets.length, boardOwners),
       lettersBy: deal(letters.length, letterOwners.length ? letterOwners : boardOwners),
     };
+  },
+  // Someone else writes if it was them, and what they saw goes to another one
+  // (whoever writes only sees something when there is nobody else)
+  leave(round, gone, left) {
+    const typist = gone.includes(round.typist) ? left[0].id : round.typist;
+    const others = left.map((p) => p.id).filter((id) => id !== typist);
+    const share = (by: Record<number, number[]>) => {
+      const out: Record<number, number[]> = {};
+      const loose: number[] = [];
+      for (const [id, list] of Object.entries(by)) {
+        if (left.some((p) => p.id === Number(id)) && (Number(id) !== typist || !others.length)) out[Number(id)] = [...list];
+        else loose.push(...list);
+      }
+      const to = others.length ? others : [typist];
+      loose.forEach((item, i) => (out[to[i % to.length]] ??= []).push(item));
+      return out;
+    };
+    return { ...round, typist, boardBy: share(round.boardBy), lettersBy: share(round.lettersBy) };
   },
   playMs: () => 90000,
   initState: (): PlayState => ({ answers: {}, x: { ...emptyWords(), words: [] } satisfies CompartirX }),

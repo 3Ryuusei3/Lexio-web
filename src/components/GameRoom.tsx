@@ -22,7 +22,6 @@ import RoomInvitePanel from "../atoms/RoomInvitePanel";
 import useGroupName from "../hooks/useGroupName";
 import useBabelStore from "../store/useBabelStore";
 import { prepareBabelRoomRun, resetBabelRun } from "../modes/babel/controller";
-import useRoomCaptain from "../hooks/useRoomCaptain";
 import RoomPlayersList, { useListedPlayers } from "../atoms/RoomPlayersList";
 import useSprintStore from "../store/useSprintStore";
 import SprintKindPicker from "../atoms/SprintKindPicker";
@@ -207,16 +206,12 @@ export default function GameRoom() {
     </button>
   );
   // Players in the room (host and players see the same list)
-  const { canChange } = useRoomCaptain();
   const playersPanel = (
     <div className="v-section score__container--box dark player-list room-players">
       {!useTabs && <h2 className="highlight">{t("room.playersList")}</h2>}
       <RoomPlayersList kick />
       {/* Why it can't start yet, where the players will show up */}
       {isHost && !canStart && <p className="room-players__need">{t("room.needPlayer")}</p>}
-      {isFiesta && listedPlayers.length > 0 && (
-        <p className="captain-note">★ {t(mainScreen ? "fiesta.room.hostNote" : canChange ? "fiesta.room.changeNote" : "fiesta.room.hostNotePhone")}</p>
-      )}
       {isBabel && (
         <p className="captain-note">
           ★{" "}

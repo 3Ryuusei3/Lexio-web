@@ -74,4 +74,13 @@ export default function useFiestaRoom() {
   useEffect(() => {
     if (isHost) void controller().then((c) => c.syncPlayers(players));
   }, [isHost, players]);
+
+  // Host: whoever the party went on without plays again once connected
+  const benched = useFiestaStore((s) => s.bench?.length > 0);
+  const online = useRoomRealtimeStore((s) => s.online);
+  useEffect(() => {
+    if (!isHost || !benched) return;
+    const ids = rtPlayers.filter((p) => online[`${p.role}:${p.id}`]).map((p) => p.id);
+    if (ids.length) void controller().then((c) => c.syncOnline(ids));
+  }, [isHost, benched, online, rtPlayers]);
 }

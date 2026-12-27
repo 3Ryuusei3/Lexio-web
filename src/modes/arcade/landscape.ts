@@ -59,15 +59,28 @@ export const mixHex = (a: string, b: string, k: number) =>
 export const eraOffColor = (era: number) => mixHex(eraColor(era), "#0c0a1c", 0.74);
 
 // ── Where things are ──────────────────────────────────────────────────────
-const LEVEL_GAP = 7;
+const LEVEL_GAP = 12;
 /** From an era to the next, more than from a level to the next */
-const ERA_GAP = 5;
+const ERA_GAP = 9;
 export const levelX = (level: number) => level * LEVEL_GAP + (eraOf(level) - 1) * ERA_GAP;
-const HEIGHTS = [5.4, 5.8, 5.3, 5.7, 5.2, 5.6];
-export const levelY = (level: number) => HEIGHTS[level % HEIGHTS.length];
+/** How high each level of an era is: every land has its own way up and down
+ *  (never over 5.2, the retos' ribbon is there) */
+const HEIGHTS = [
+  [5.7, 5.2, 5.9],
+  [5.3, 5.8, 5.4],
+  [5.9, 5.2, 5.6],
+  [5.6, 5.9, 5.3],
+  [5.2, 5.9, 5.5],
+  [5.8, 5.5, 5.2],
+  [5.4, 5.2, 6],
+  [5.9, 5.3, 5.7],
+  [5.5, 5.9, 5.2],
+  [5.2, 5.7, 5.9],
+];
+export const levelY = (level: number) => HEIGHTS[cycle(eraOf(level))][(level - 1) % 3];
 /** The first level of an era, and where its sign stands */
 const firstOf = (era: number) => era * 3 - 2;
-export const signX = (era: number) => levelX(firstOf(era)) - (era > 1 ? 5.6 : 4.6);
+export const signX = (era: number) => levelX(firstOf(era)) - (era > 1 ? (LEVEL_GAP + ERA_GAP) / 2 : 8);
 
 /** Half of what a low, wide window can show, in ems (the box is 81 rem at
  *  most, and an em at least 0.5625 rem: arcadeMap.scss) */
@@ -184,96 +197,257 @@ export const sceneGradient = (win: MapWindow, layer: SceneLayer) =>
 // ── The ridges ────────────────────────────────────────────────────────────
 /** Each land is drawn from its levels, so that every one of them stands on a
  *  top (asked for by the user: they were wherever the drawing happened to
- *  be). A top is [x, y]; the levels are 70 apart, an era is 210 wide */
+ *  be). A top is [x, y]; the levels are 120 apart */
 type Top = [number, number];
-type Draw = (tops: Top[]) => string;
-type Points = [number, number][];
 /** From a level's middle down to what it stands on: a bit less than half a
  *  tile (17.5), whose foot covers the top */
 const FOOT = 12;
-/** The foot of every land, between its tops */
-const LOW = 88;
 export const levelTop = (win: MapWindow, level: number): Top => [
   Math.round((levelX(level) - win.left) * 10),
   Math.round(levelY(level) * 10 + FOOT),
 ];
 const topsOf = (win: MapWindow, era: number) => [0, 1, 2].map((i) => levelTop(win, firstOf(era) + i));
-/** Points around a top: [across, down from it] */
-const near = ([x, top]: Top, points: Points) => points.map(([dx, dy]) => `L${x + dx} ${top + dy}`).join("");
-/** …down to the foot */
-const foot = ([x]: Top, dx: number, y = LOW) => `L${x + dx} ${y}`;
-const each = (land: (top: Top, i: number) => string): Draw => (tops) => tops.map(land).join("");
+/** A piece of drawing around a top: each pair is how far across and how far
+ *  down from it («!88», at that height of the map) */
+const at = ([x, y]: Top, d: string, { stretch = STRETCH, i }: { stretch?: number; i?: number } = {}) =>
+  d.replace(/(-?[\d.]+) (!?)(-?[\d.]+)/g, (_, dx, fixed, dy) => {
+    // (a level's piece, no further than its own ground: the next one's
+    // begins right after)
+    let across = Number(dx);
+    if (i !== undefined && i > 0) across = Math.max(-35, across);
+    if (i !== undefined && i < 2) across = Math.min(35, across);
+    return `${Math.round((x + across * stretch) * 10) / 10} ${Number(dy) + (fixed ? 0 : y)}`;
+  });
+/** The pieces are drawn 70 wide: wider on the map, and the rest of the
+ *  way to the next level is a valley */
+const STRETCH = 1.3;
+/** What is behind an era is drawn for 210 */
+const FAR_STRETCH = 1.7;
 
-/** Hills, pines, mountains, waves, mesas, a city… */
-const LANDS: Draw[] = [
-  // Hills: round
-  each(
-    ([x, y]) =>
-      `L${x - 35} ${LOW}C${x - 18} ${LOW} ${x - 19} ${y} ${x} ${y}C${x + 19} ${y} ${x + 18} ${LOW} ${x + 35} ${LOW}`,
-  ),
-  // Pines: a big one under each level, a small one in between
-  each((t) => foot(t, -25) + near(t, [[0, -4]]) + foot(t, 25) + foot(t, 27) + foot(t, 35, 73) + foot(t, 43)),
-  // Mountains: with their shoulders
-  each((t, i) => {
-    const m = i % 2 ? -1 : 1;
-    const side: Points = [[-22 * m, 13], [-15 * m, 11], [0, -3], [14 * m, 8], [21 * m, 9]];
-    return foot(t, -34) + near(t, m > 0 ? side : [...side].reverse()) + foot(t, 34);
-  }),
-  // Waves: they rise slowly and curl over
-  each(
-    ([x, y]) =>
-      `L${x - 38} ${LOW}Q${x - 14} ${y - 2} ${x + 6} ${y}Q${x + 25} ${y + 1} ${x + 27} ${y + 13}Q${x + 14} ${y + 9} ${x + 18} ${LOW - 2}Q${x + 24} ${LOW + 1} ${x + 32} ${LOW}`,
-  ),
-  // The canyon: flat tops, a ledge at one side
-  each((t, i) => {
-    const m = i % 2 ? -1 : 1;
-    const side: Points = [[-26 * m, 12], [-22 * m, 5], [21 * m, 5], [23 * m, 11], [29 * m, 13]];
-    return foot(t, -31) + near(t, m > 0 ? side : [...side].reverse()) + foot(t, 32);
-  }),
-  // A city: a roof under each level, lower ones in between
-  each((t, i) => foot(t, -21) + near(t, [[-21, 5], [21, 5]]) + foot(t, 21, 82) + foot(t, 28, 82) + foot(t, 28, i % 2 ? 72 : 76) + foot(t, 38, i % 2 ? 72 : 76) + foot(t, 38, 80) + foot(t, 49, 80)),
-  // Giant mushrooms: the stem, the cap over it; a small one in between
-  each((t) => {
-    const [x, y] = t;
-    return `${foot(t, -5)}${near(t, [[-5, 11], [-26, 11]])}Q${x} ${y - 9} ${x + 26} ${y + 11}${near(t, [[5, 11]])}${foot(t, 5)}${foot(t, 33)}${foot(t, 33, 79)}${foot(t, 27, 79)}Q${x + 35} 70 ${x + 43} 79${foot(t, 37, 79)}${foot(t, 37)}`;
-  }),
-  // Ice: a berg under each level, still water in between
-  each((t) => foot(t, -30) + near(t, [[-24, 14], [-14, 9], [-7, 0], [3, -3], [13, 6], [22, 12]]) + foot(t, 29)),
-  // Volcanoes: their craters open
-  each(
-    ([x, y]) =>
-      `L${x - 35} ${LOW}Q${x - 24} ${LOW - 3} ${x - 20} ${y + 2}L${x - 11} ${y + 7}L${x + 11} ${y + 7}L${x + 20} ${y + 2}Q${x + 24} ${LOW - 3} ${x + 35} ${LOW}`,
-  ),
-  // The moon: round heights, a crater with its rims up in between
-  each(
-    ([x, y]) =>
-      `L${x - 25} 83C${x - 14} 83 ${x - 17} ${y} ${x} ${y}C${x + 17} ${y} ${x + 14} 83 ${x + 25} 83L${x + 28} 76Q${x + 35} 90 ${x + 42} 76L${x + 45} 83`,
-  ),
+/**
+ * Each land: what is under its three levels, from halfway to the one before
+ * (-35) to halfway to the next (35), and what is behind, far away (from its
+ * first level, across the era). No two tops alike (asked for by the user:
+ * the same shape three times didn't look natural), and what only repeats in
+ * nature repeats: never the outline
+ */
+interface Land {
+  tops: [string, string, string];
+  far: string;
+}
+const LANDS: Land[] = [
+  // Hills: a long back, a knoll beside the round one, a slope to the right
+  {
+    tops: [
+      "L-41 !84C-30 !84 -26 1 -6 0C10 -1 12 11 20 13C27 15 27 !89 36 !90",
+      "C-31 !91 -30 !77 -24 !77C-19 !77 -20 !82 -17 !79C-13 !72 -11 0 2 0C17 0 16 !88 35 !89",
+      "C-29 !89 -27 2 -9 0C9 -2 13 6 22 11C30 15 34 !84 46 !83",
+    ],
+    far: "C-20 !66 -4 !58 18 !58C44 !58 50 !73 72 !73C92 !73 96 !49 122 !49C146 !49 150 !70 170 !70",
+  },
+  // A pine wood: an old one, two together, one with a gap in its branches
+  {
+    tops: [
+      "L-34 !91L-24 !88L-12 15L-17 15L-6 6L-10 6L0 -4L9 6L6 6L17 15L12 15L24 !88L27 !90L31 !78L35 !91",
+      "L-34 !91L-27 !84L-30 !84L-22 !73L-15 !83L-18 !83L-13 !89L-7 15L-11 15L-4 6L-7 6L1 -4L9 6L6 6L14 15L11 15L20 !90L30 !90",
+      "L-35 !91L-30 !76L-24 !90L-21 !90L-13 13L-16 13L-9 5L-1 -4L8 6L6 7L16 14L13 15L25 !90L30 !79L34 !90L40 !90",
+    ],
+    far: "L-34 !72L-28 !62L-22 !70L-14 !55L-5 !70L6 !64L12 !72L28 !72L36 !57L44 !68L52 !50L62 !70L74 !60L82 !73L98 !73L106 !58L113 !68L121 !47L131 !69L142 !56L150 !71L163 !64L170 !73",
+  },
+  // Mountains: a wall with its shoulder, a horn, a worn one with two peaks
+  {
+    tops: [
+      "L-40 !90L-27 13L-21 15L-9 -2L1 -4L8 3L15 5L22 17L27 15L35 !91",
+      "L-27 !85L-19 17L-15 15L-5 0L2 -5L9 4L13 14L18 17L24 !86L36 !91",
+      "L-31 !86L-25 11L-20 9L-15 12L-8 1L3 -3L12 6L17 4L28 17L33 16L45 !88",
+    ],
+    far: "L-30 !62L-18 !68L4 !50L16 !60L24 !56L42 !74L58 !58L64 !61L84 !36L98 !55L105 !51L124 !70L138 !54L150 !62L170 !74",
+  },
+  // The sea: a wave that curls, a swell about to break, one falling over
+  // with a small one ahead. All of them water and all going the same way (a
+  // rock among them, in the sea's colour, was taken for a fake wave)
+  {
+    tops: [
+      "L-46 !88Q-17 -3 5 0Q24 2 25 15Q15 9 17 !85Q22 !91 37 !88",
+      "C-26 !88 -17 -1 0 -2C9 -2 11 5 15 13C19 !86 26 !88 36 !86",
+      "C-26 !90 -24 -2 -4 -2C12 -3 24 3 25 15C21 8 14 9 14 16C14 !86 20 !89 25 !85C29 !81 33 !80 36 !82C33 !83 34 !88 46 !88",
+    ],
+    far: "C-16 !74 -8 !63 8 !63C20 !63 24 !72 36 !73C58 !74 66 !57 90 !56C108 !55 112 !70 126 !72C138 !73 144 !67 154 !67C162 !67 166 !74 170 !75",
+  },
+  // The canyon: a table with its ledges, a slim tower and its needle, steps
+  {
+    tops: [
+      "L-39 !89L-35 13L-28 12L-25 3L-9 3L-7 1L19 1L21 9L30 10L33 !90",
+      "L-28 !92L-26 !79L-22 !79L-20 !90L-15 !88L-13 4L-9 0L11 0L14 5L17 !86L30 !90L37 !90",
+      "L-27 !90L-24 5L-19 1L15 1L17 8L24 8L26 15L36 16L39 !86L46 !86",
+    ],
+    far: "L-30 !74L-27 !57L4 !57L7 !65L20 !65L23 !75L47 !75L49 !50L62 !50L64 !75L88 !75L92 !60L99 !60L101 !44L136 !44L139 !62L152 !62L156 !75L170 !75",
+  },
+  // A city: a block with its steps, a dome, a gabled house; what's between,
+  // each its own height
+  {
+    tops: [
+      "L-36 !86L-26 !86L-26 11L-19 11L-19 2L17 2L17 9L23 9L23 !90L28 !90L28 !78L31 !75L34 !78L34 !90",
+      "L-31 !90L-31 !82L-23 !82L-23 13L-18 13C-18 -5 18 -5 18 13L24 13L24 !88L33 !88",
+      "L-34 !88L-34 !74L-26 !74L-26 !88L-21 !88L-21 12L-2 -4L18 12L18 !84L28 !84L28 !77L38 !77L38 !87L47 !87",
+    ],
+    far: "L-38 !72L-38 !56L-27 !56L-27 !66L-14 !66L-14 !48L-9 !44L-4 !48L-4 !63L14 !63L14 !70L31 !70L31 !52L46 !52L46 !60L58 !60L58 !71L74 !71L74 !45L79 !45L79 !39L87 !39L87 !45L92 !45L92 !66L108 !66L108 !55L124 !55L124 !69L141 !69L141 !58L154 !58L154 !72L170 !72",
+  },
+  // Giant mushrooms: a flat one, a tall bell with a small one, one leaning
+  {
+    tops: [
+      "L-7 !90L-4 9Q-20 11 -31 8Q-24 -4 1 -4Q25 -4 30 9Q19 11 6 9L8 !90L24 !90",
+      "L-30 !91L-29 !83L-34 !84Q-27 !71 -20 !84L-25 !83L-24 !91L-6 !91L-5 14Q-15 17 -20 13Q-17 -4 0 -4Q17 -4 21 13Q14 17 6 14L7 !90L29 !90",
+      "L-9 !91L-2 9Q-14 14 -25 13Q-22 -2 -4 -4Q17 -4 26 7Q18 10 7 8L3 !91L25 !91L26 !83L19 !84Q27 !71 35 !84L30 !83L31 !91",
+    ],
+    far: "L5 !74L8 !59L-7 !60Q12 !40 33 !60L16 !59L17 !74L60 !74L61 !66L52 !67Q64 !56 76 !67L67 !66L67 !74L101 !74L104 !52L86 !54Q108 !30 131 !54L113 !52L114 !74L148 !74L149 !64L140 !65Q152 !55 163 !65L155 !64L155 !74L170 !74",
+  },
+  // Ice: a wide table, a sharp one, one leaning on its side
+  {
+    tops: [
+      "L-39 !89L-33 6L-29 4L-12 3L-6 0L15 1L21 4L26 14L31 !89",
+      "L-28 !89L-24 !83L-20 18L-16 9L-10 7L-3 -4L4 1L9 0L14 10L20 13L24 !89",
+      "L-34 !89L-31 !84L-27 !84L-24 !89L-21 !88L-13 2L-7 -2L5 0L18 9L30 14L38 !88",
+    ],
+    far: "L-34 !75L-26 !60L-12 !57L-4 !63L4 !75L34 !75L44 !52L51 !55L58 !45L70 !63L79 !75L104 !75L108 !62L139 !55L146 !66L150 !75L170 !75",
+  },
+  // Volcanoes: a wide open one, a low one with a second mouth, a steep one
+  // that lost a side
+  {
+    tops: [
+      "L-46 !87Q-27 !84 -21 1L-15 4L-11 7L9 7L16 3L19 0Q25 !82 37 !89",
+      "Q-30 !87 -25 !81L-20 !82L-16 1L-9 5L11 6L17 2Q21 12 25 14L31 15Q32 !88 35 !90",
+      "L-25 !86Q-19 !80 -15 -1L-8 6L6 7L13 5L17 12L23 14Q29 !87 46 !87",
+    ],
+    far: "Q-14 !73 0 !52L5 !54L13 !53L17 !51Q28 !73 52 !74Q72 !72 86 !41L92 !45L103 !45L109 !42Q121 !72 142 !74L170 !75",
+  },
+  // The moon: a round height, one worn by its craters, a broken rim
+  {
+    tops: [
+      "L-42 !80C-30 !80 -26 0 0 0C20 0 21 13 27 !80L30 !77Q36 !91 43 !79",
+      "L-26 !82C-20 !82 -21 3 -13 0Q0 5 13 0C19 3 17 14 22 15L25 13Q30 !90 35 !83",
+      "L-33 !86L-30 !81Q-25 !90 -20 !80C-16 4 -14 0 -8 -1L6 1C15 2 16 9 23 13L29 14C33 !86 38 !85 46 !80",
+    ],
+    far: "C-22 !66 -10 !56 8 !56C24 !56 26 !66 34 !68L39 !65Q51 !77 63 !64L68 !67C80 !66 82 !44 104 !44C126 !44 128 !64 138 !67L143 !64Q150 !73 157 !66L170 !72",
+  },
 ];
+/** Which of the three is under a level: the second time round (at night), in
+ *  another order */
+const shapeOf = (era: number, i: number) => (isDarkEra(era) ? (i + 1) % 3 : i);
+
 /** The ground of the whole window, one line (its fill has the colours) */
 export function ridgePath(win: MapWindow) {
   const lands = win.eras.map((era) => {
     const tops = topsOf(win, era);
-    // (level ground from an era to the next: its sign stands there)
-    return `L${tops[0][0] - 49} 76${LANDS[cycle(era)](tops)}L${tops[2][0] + 51} 76`;
+    const { tops: shapes } = LANDS[cycle(era)];
+    // (a low mound from an era to the next, never a step: its sign stands there)
+    const a = tops[0][0];
+    const b = tops[2][0];
+    return `L${a - 105} 76C${a - 84} 76 ${a - 78} 88 ${a - 62} 88${tops.map((top, i) => at(top, shapes[shapeOf(era, i)], { i })).join("")}C${b + 78} 87 ${b + 84} 76 ${b + 105} 76`;
   });
-  return `M-20 130V76${lands.join("")}L${Math.round(win.width * 10) + 20} 76V130Z`;
+  return `M-20 130V76${roll(-20, topsOf(win, win.eras[0])[0][0] - 107, 78, 9)}${lands.join("")}L${Math.round(win.width * 10) + 20} 76V130Z`;
 }
 
-/** What some lands have on their tops: a touch of snow, the craters' glow */
-const poly = ([x, y]: Top, points: Points) => `M${points.map(([dx, dy]) => `${x + dx} ${y + dy}`).join("L")}Z`;
-const MARKS: Record<number, { kind: "snow" | "crater"; draw: (top: Top) => string }> = {
+/** Open ground up to the first era: long low waves, none like the last */
+function roll(from: number, to: number, y: number, tall: number) {
+  let d = "";
+  let up = true;
+  for (let x = from, i = 3; to - x > 30; i++, up = !up) {
+    const w = Math.min(to - x, 58 + ((i * 41) % 47));
+    const h = tall * (0.5 + ((i * 23) % 11) / 11) * (up ? -2 : 1);
+    d += `Q${Math.round(x + w * 0.45)} ${(y + h).toFixed(1)} ${x + w} ${y + ((i * 7) % 5) - 2}`;
+    x += w;
+  }
+  return d;
+}
+
+/** Far away, behind it: another line, in the ridge's colours, faint */
+export function farPath(win: MapWindow) {
+  const lands = win.eras.map((era) => {
+    const first = topsOf(win, era)[0];
+    return at(first, `L-50 !72${LANDS[cycle(era)].far}`, { stretch: FAR_STRETCH });
+  });
+  return `M-20 130V72${roll(-20, topsOf(win, win.eras[0])[0][0] - 90, 68, 15)}${lands.join("")}L${Math.round(win.width * 10) + 20} 72V130Z`;
+}
+
+/** In front, at the foot: soft ground, never the same twice in a row */
+export function nearPath(win: MapWindow) {
+  const end = Math.round(win.width * 10) + 20;
+  let d = "M-20 130V92";
+  let x = -20;
+  for (let i = win.eras[0] * 7; x < end; i++) {
+    const w = 46 + ((i * 37) % 53);
+    const y = 90 + ((i * 29) % 7);
+    d += `Q${x + w / 2} ${2 * y - 94} ${x + w} ${91 + ((i * 17) % 4)}`;
+    x += w;
+  }
+  return `${d}V130Z`;
+}
+
+/** What some lands have on their tops: foam, a touch of snow, the craters' glow */
+const MARKS: Record<number, { kind: "snow" | "crater"; tops: [string, string, string] }> = {
+  3: {
+    kind: "snow",
+    tops: [
+      "M-14 7Q-4 0 6 2Q20 3 24 13Q15 6 5 7Q-5 5 -14 7Z",
+      "M-13 6C-8 0 -4 0 0 0C7 0 9 6 14 14C7 10 5 5 -1 5C-6 4 -9 4 -13 6Z",
+      "M-17 8C-12 0 -8 0 -4 0C10 -1 22 4 24 13C19 5 9 5 1 5C-6 4 -12 4 -17 8Z",
+    ],
+  },
   7: {
     kind: "snow",
-    draw: (t) => poly(t, [[-24, 14], [-14, 9], [-7, 0], [3, -3], [13, 6], [22, 12], [17, 17], [11, 12], [4, 20], [-4, 13], [-12, 19], [-17, 14]]),
+    tops: [
+      "M-33 6L-29 4L-12 3L-6 0L15 1L21 4L24 10L17 8L12 13L3 8L-6 14L-13 9L-22 13L-28 10L-34 12Z",
+      "M-16 9L-10 7L-3 -4L4 1L9 0L14 10L9 9L6 17L1 10L-5 16L-9 12L-14 17L-18 14Z",
+      "M-13 2L-7 -2L5 0L18 9L30 14L20 15L13 12L8 17L0 9L-7 14L-10 9L-16 10Z",
+    ],
   },
-  8: { kind: "crater", draw: ([x, y]) => `M${x - 19} ${y + 3}L${x - 11} ${y + 8}L${x + 11} ${y + 8}L${x + 19} ${y + 3}` },
+  8: {
+    kind: "crater",
+    tops: ["M-20 2L-15 5L-11 8L9 8L16 4L19 1", "M-16 2L-9 6L11 7L17 3", "M-15 0L-8 7L6 8L13 6L17 12"],
+  },
 };
 export const landMarks = (win: MapWindow) =>
   win.eras.flatMap((era) => {
     const mark = MARKS[cycle(era)];
-    return mark ? [{ kind: mark.kind, d: topsOf(win, era).map(mark.draw).join("") }] : [];
+    return mark
+      ? [{ kind: mark.kind, d: topsOf(win, era).map((top, i) => at(top, mark.tops[shapeOf(era, i)])).join("") }]
+      : [];
   });
+
+/** The way to a level, for the walk to it (LevelCrossing): the map's own
+ *  ground, from the level before, seen up close. `from` and `to`: where the
+ *  view starts and ends, in % of the drawing */
+export function levelWay(level: number) {
+  const win = mapWindow(level);
+  const [a] = levelTop(win, level - 1);
+  const [b] = levelTop(win, level);
+  const left = a - 280;
+  const width = b - a + 560;
+  const line = (levels: number[]) =>
+    levels.map((l) => `${levelTop(win, l)[0]},${levelY(l) * 10}`).join(" ");
+  const near = [level - 2, level - 1, level, level + 1].filter((l) => l > 0);
+  const at = (x: number) => Math.round(((x - left) / width) * 10000) / 100;
+  return {
+    viewBox: `${left} 40 ${width} 60`,
+    ratio: width / 60,
+    /** The levels around: where they stand, in ems of the drawing (10 units) */
+    tiles: near.map((l) => ({ level: l, x: (levelTop(win, l)[0] - left) / 10, y: levelY(l) - 4 })),
+    /** The dots through them, the way walked before and the new stretch */
+    dots: line(near),
+    walked: line(near.filter((l) => l < level)),
+    walk: line([level - 1, level]),
+    from: at(a),
+    to: at(b),
+    far: farPath(win),
+    ridge: ridgePath(win),
+    near: nearPath(win),
+    marks: landMarks(win),
+    /** [x, colour] of the ridge and of what is in front */
+    stops: ([2, 3] as SceneLayer[]).map((layer) => sceneStops(win, layer).map(([x, c]) => [x * 10, c] as const)),
+    end: win.width * 10,
+  };
+}
 
 /** The dots from a level to the next */
 export const wayPoints = (win: MapWindow) =>

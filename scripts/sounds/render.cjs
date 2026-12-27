@@ -85,6 +85,7 @@ const FILES = {
   "level-fill": "levelFill",
   "map-walk": "mapWalk",
   vortex: "vortex",
+  "era-cross": "eraCross",
 };
 // Loops: no encoder gap matters less (they loop through Web Audio), but keep
 // them a bit smaller

@@ -109,7 +109,7 @@ export function fiestaRecord(s: FiestaRunState): FiestaRecord {
     choose: s.choose,
     count: s.plan.length,
     max: s.maxPlayers,
-    ids: s.players.map((p) => p.id),
+    ids: [...s.players, ...(s.bench ?? [])].map((p) => p.id),
     ms: track ? Math.round(track.ms) : undefined,
     emojis: s.reactions[s.reactions.length - 1]?.n ?? 0,
     off: track?.off.length ? track.off : undefined,

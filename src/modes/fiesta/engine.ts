@@ -25,6 +25,8 @@ import {
   ALL_GAMES,
   REACTIONS,
   type FiestaAction,
+  type FiestaChoose,
+  type FiestaControl,
   type FiestaCount,
   type FiestaGameId,
   type FiestaList,
@@ -142,6 +144,9 @@ export function startParty(
     phones: !!opts.phones,
     plan,
     players: opts.players,
+    bench: [],
+    seats: opts.players.map((p) => p.id),
+    ended: null,
     // The one picked in the room, if they play; otherwise the first one in
     captain: opts.players.some((p) => p.id === s.captainPick) ? s.captainPick : (opts.players[0]?.id ?? null),
     scores,
@@ -220,9 +225,14 @@ function withEnough(s: S, index: number, rng: Rng): S {
   return { ...s, plan };
 }
 
+/** The end: whoever the party went on without is there too, with the points
+ *  they had */
+const toPodium = (s: S, ctx: EngineCtx): S =>
+  timed(s, "podium", 0, ctx.now, { players: [...s.players, ...(s.bench ?? [])], bench: [] });
+
 /** Before each game: the roulette lands on it (or the grid, by hand) */
 export function goToGame(given: S, index: number, ctx: EngineCtx): S {
-  if (index >= given.plan.length) return timed(given, "podium", 0, ctx.now);
+  if (index >= given.plan.length) return toPodium(given, ctx);
   const s = withEnough(given, index, ctx.rng);
   if (!s.trial && s.choose === "hand") return goToGrid(s, index, ctx);
   return spin(s, index, ctx, true);
@@ -507,6 +517,98 @@ function finishGame(s: S, ctx: EngineCtx): S {
   });
 }
 
+/** From a game's points: the same one again, with another board (one game
+ *  more: none of the others is lost). Straight to its rules, so everyone is
+ *  ready and the keyboards come up */
+export function replay(s: S, ctx: EngineCtx): S | null {
+  if (!canReplay(s)) return null;
+  const game = s.game!;
+  const index = s.index + 1;
+  const plan = [...s.plan.slice(0, index), game, ...s.plan.slice(index)];
+  const next: S = { ...s, plan };
+  return startGame(
+    { ...next, ...beforeGame(next, index), roulette: { options: [game], pick: game, picker: null, stopped: true, hand: s.choose === "hand" } },
+    ctx,
+  );
+}
+export const canReplay = (s: Pick<S, "phase" | "hold" | "trial" | "game" | "players" | "phones">) =>
+  s.phase === "score" && s.hold && !s.trial && !!s.game && canPlay(s.game, s.players.length, s.phones);
+
+/** The roulette or by hand, from now on (on the roulette's screen, at once) */
+export function setChoose(s: S, choose: FiestaChoose, ctx: EngineCtx): S | null {
+  if (s.trial || s.choose === choose || s.phase === "idle" || s.phase === "podium") return null;
+  const next = { ...s, choose };
+  if (s.phase !== "roulette") return next;
+  return choose === "hand" ? goToGrid(next, s.index, ctx) : spin(next, s.index, ctx, true);
+}
+
+/** These ones don't play any more: what they had in the game (their letters,
+ *  their turn to write) goes to the others, and if nobody else was missing,
+ *  the round ends. The remote, if they had it, to the first one left */
+export function withoutPlayers(s: S, ids: number[], ctx: EngineCtx): S {
+  const players = s.players.filter((p) => !ids.includes(p.id));
+  const next: S = {
+    ...withCaptain(s, s.captain !== null && !ids.includes(s.captain) ? s.captain : (players[0]?.id ?? null)),
+    players,
+  };
+  if (s.round && s.game && players.length) next.round = GAMES[s.game].leave?.(s.round, ids, players) ?? s.round;
+  return next.phase === "play" && players.length ? withPlay(next, next.play, ctx) : next;
+}
+
+/** Go on without someone (their points stay: see `back`) */
+export function bench(s: S, id: number, ctx: EngineCtx): S | null {
+  const player = s.players.find((p) => p.id === id);
+  if (!player || s.players.length < 2 || s.phase === "idle" || s.phase === "podium") return null;
+  return { ...withoutPlayers(s, [id], ctx), bench: [...(s.bench ?? []), player] };
+}
+
+/** They're connected again: they play from now on */
+export function back(s: S, ids: number[]): S | null {
+  const again = (s.bench ?? []).filter((p) => ids.includes(p.id));
+  if (!again.length || s.phase === "idle" || s.phase === "podium") return null;
+  return { ...s, players: [...s.players, ...again], bench: s.bench.filter((p) => !ids.includes(p.id)) };
+}
+
+/**
+ * The party ends here: the podium, with the games finished. The one halfway
+ * doesn't count (its points go), unless its last round was already over
+ */
+export function endParty(s: S, save: boolean, ctx: EngineCtx): S | null {
+  if (s.phase === "idle" || s.phase === "podium") return null;
+  let last = s;
+  if (s.phase === "result" && !s.practice && s.roundNo >= s.rounds) last = finishGame(s, ctx);
+  else if (s.phase === "order" || s.phase === "play" || s.phase === "result") {
+    const scores = { ...s.scores };
+    for (const [id, n] of Object.entries(s.tally.points)) scores[Number(id)] = (scores[Number(id)] ?? 0) - n;
+    last = { ...s, scores };
+  }
+  return toPodium(
+    {
+      ...last,
+      practice: false,
+      result: null,
+      // (as long as it was in the end)
+      plan: last.history.map((h) => h.game),
+      ended: save && last.history.length > 0 ? "saved" : "unsaved",
+    },
+    ctx,
+  );
+}
+
+/** The party's options (null: not now) */
+export function control(s: S, action: FiestaControl, ctx: EngineCtx): S | null {
+  switch (action.type) {
+    case "setChoose":
+      return setChoose(s, action.choose, ctx);
+    case "bench":
+      return bench(s, action.id, ctx);
+    case "replay":
+      return replay(s, ctx);
+    case "endParty":
+      return endParty(s, action.save, ctx);
+  }
+}
+
 /** Cut a practice round (while it is played): back to the rules (null:
  *  no practice on) */
 export function stopPractice(s: S, ctx: EngineCtx): S | null {
@@ -649,13 +751,19 @@ export function act(s: S, from: number, action: FiestaAction, ctx: EngineCtx): S
       if (from !== s.captain || action.to === from || !s.players.some((p) => p.id === action.to)) return null;
       return withCaptain(s, action.to);
     }
+    case "setChoose":
+    case "bench":
+    case "replay":
+    case "endParty":
+      return from === s.captain ? control(s, action, ctx) : null;
   }
   return null;
 }
 
 /** Someone joined the room mid-party: they play from now on */
 export function addPlayers(s: S, players: FiestaPlayer[]): S | null {
-  const known = new Set(s.players.map((p) => p.id));
+  // (the ones the party goes on without come back by themselves: `back`)
+  const known = new Set([...s.players, ...(s.bench ?? [])].map((p) => p.id));
   const fresh = players.filter((p) => !known.has(p.id));
   if (!fresh.length) return null;
   const scores = { ...s.scores };
@@ -670,6 +778,7 @@ export function addPlayers(s: S, players: FiestaPlayer[]): S | null {
   return {
     ...withCaptain(s, s.captain ?? fresh[0].id),
     players: [...s.players, ...fresh],
+    seats: [...(s.seats ?? []), ...fresh.map((p) => p.id).filter((id) => !s.seats?.includes(id))],
     scores,
     stats,
     streaks,
