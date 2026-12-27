@@ -12,7 +12,8 @@ import { getPlayLanguage } from "../../i18n/playLanguage";
 import useMobileLayout from "../../hooks/useMobileLayout";
 import useGameStore from "../../store/useGameStore";
 import useSprintStore from "../../store/useSprintStore";
-import { goldenIn, goldenLetterOf } from "../../modes/sprint/engine";
+import { countingWords, goldenIn, wordPoints } from "../../modes/sprint/engine";
+import { getLanguageConstants } from "../../constant";
 import { fmt } from "./parts";
 
 export interface PlayedLevel {
@@ -28,9 +29,11 @@ export interface PlayedLevel {
   points: number;
   bonus: number;
   speed: number;
-  /** Words with the golden letter (all of the group's), and what it gave */
+  /** Words with the golden letter (of those that count), and what it gave */
   goldenWords: number;
   golden: number;
+  /** COOPERATIVO: found, but not among the best ones, which are those that count */
+  uncounted: string[];
   /** Passed (the last one hardly ever is) */
   done: boolean;
 }
@@ -46,6 +49,7 @@ export function useLevels(): PlayedLevel[] {
   const boards = useSprintStore((s) => s.boards);
   const logs = useSprintStore((s) => s.logs[0]);
   const me = useGameStore((s) => s.playerId);
+  const letterPoints = getLanguageConstants(getPlayLanguage()).POINTS_PER_LETTER as Record<string, number>;
   return useMemo(
     () =>
       (logs ?? []).map((log, i) => {
@@ -57,11 +61,16 @@ export function useLevels(): PlayedLevel[] {
         const speed = result?.speed ?? 0;
         const found = by.flatMap(([, w]) => w);
         const words = boards[i]?.words ?? [];
-        const letter = goldenLetterOf({ word: log.w, words: words.length ? words : found });
+        const board = { word: log.w, words: words.length ? words : found };
+        // (in the order they were found: on equal points the first counts)
+        const inOrder = by
+          .flatMap(([id, list]) => list.map((word, j) => ({ word, at: log.ts[id]?.[j] ?? 0 })))
+          .sort((a, b) => a.at - b.at)
+          .map(({ word }) => ({ word, points: wordPoints(word, board, letterPoints) }));
+        const counting = countingWords(inOrder, n);
+        const gold = goldenIn(counting, board);
         // (the last one, unfinished, isn't in the results)
-        const golden =
-          result?.golden ??
-          (lane?.level === n ? goldenIn(lane.found, { word: log.w, words: words.length ? words : found }).points : 0);
+        const golden = result ? (result.golden ?? 0) : gold.points;
         return {
           n,
           word: log.w,
@@ -73,12 +82,13 @@ export function useLevels(): PlayedLevel[] {
           points: log.s - bonus - speed - golden,
           bonus,
           speed,
-          goldenWords: found.filter((w) => w.includes(letter)).length,
+          goldenWords: gold.count,
           golden,
+          uncounted: inOrder.filter((f) => !counting.includes(f)).map((f) => f.word),
           done: !!result,
         };
       }),
-    [logs, lane, boards, kind, me],
+    [logs, lane, boards, kind, me, letterPoints],
   );
 }
 
@@ -149,6 +159,7 @@ export function SprintPoints({ score }: { score: number }) {
             <b className="babel-score__points">{fmt(score, i18n.language)}</b>
           </li>
         </ul>
+        {coop && <p className="sprint-points__note">{t("sprint.bestNote")}</p>}
       </BabelPanel>
     </div>
   );
@@ -213,6 +224,7 @@ export function SprintLevelWords({
           info={false}
           playerName="me"
           showOthers
+          uncounted={level.uncounted}
           lastLevelWords={level.words.map((word) => {
             const mine = level.mine.includes(word);
             return { word, guessed: mine || level.others.includes(word), guessedByName: mine ? "me" : "other" };
@@ -221,7 +233,7 @@ export function SprintLevelWords({
       </div>
       <div className="sprint-words__foot">
         {step(-1)}
-        <WordsLegend others={level.others.length > 0} />
+        <WordsLegend others={level.others.length > 0} uncounted={level.uncounted.length > 0} />
         {step(1)}
       </div>
     </BabelPanel>
@@ -282,6 +294,7 @@ export default function SprintLevels({
             mine={shown.mine}
             others={shown.others}
             boardWords={shown.words}
+            uncounted={shown.uncounted}
           />
         </BoardModal>
       )}

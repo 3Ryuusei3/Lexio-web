@@ -95,7 +95,7 @@ export interface FoundWord {
 export interface LevelResult {
   level: number;
   words: number;
-  /** Its words' letters */
+  /** The letters of the words that count (countingWords) */
   points: number;
   /** …and what the golden letter added (not in games of older apps) */
   golden?: number;
@@ -120,7 +120,8 @@ export interface Lane {
   lastAt: number;
   /** Points of the levels passed */
   banked: number;
-  /** Every word's points, by player (COOPERATIVO; bonuses aren't anyone's) */
+  /** Every word's points, by player, also of those that don't count for the
+   *  group (COOPERATIVO; bonuses aren't anyone's) */
   byPlayer: Record<number, number>;
   results: LevelResult[];
   /** Words found in the whole game */
@@ -159,10 +160,21 @@ const clockMs = (lane: Lane, now: number) => Math.max(0, now - lane.since);
 export const timeLeft = (lane: Lane, now: number) =>
   lane.phase === "play" ? Math.max(0, lane.leftMs - clockMs(lane, now)) : lane.leftMs;
 
-const sum = (found: readonly FoundWord[]) => found.reduce((n, f) => n + f.points, 0);
+const sum = (found: readonly Pick<FoundWord, "points">[]) => found.reduce((n, f) => n + f.points, 0);
+/** The words that give points on a level: the best ones, as many as one
+ *  player alone is asked for (on equal points, the first found). A group
+ *  finds more to pass, but they are all in the same ranking; alone and in
+ *  VERSUS, always all of them. In the order they were found */
+export function countingWords<T extends Pick<FoundWord, "points">>(found: readonly T[], level: number): T[] {
+  const max = wordsNeeded(level);
+  if (found.length <= max) return [...found];
+  const best = new Set([...found].sort((a, b) => b.points - a.points).slice(0, max));
+  return found.filter((f) => best.has(f));
+}
 /** The points as they are now: levels passed and this one's words (in the
  *  breather and at the end they are already banked) */
-export const laneScore = (lane: Lane) => lane.banked + (lane.phase === "play" ? sum(lane.found) : 0);
+export const laneScore = (lane: Lane) =>
+  lane.banked + (lane.phase === "play" ? sum(countingWords(lane.found, lane.level)) : 0);
 
 /** Never more than the board has */
 export const neededOn = (lane: Lane, ctx: LaneCtx) =>
@@ -272,11 +284,12 @@ export function submitWord(
   };
 
   if (found.length >= neededOn(lane, ctx)) {
-    const golden = goldenIn(found, board).points;
+    const counting = countingWords(found, lane.level);
+    const golden = goldenIn(counting, board).points;
     const result: LevelResult = {
       level: lane.level,
       words: found.length,
-      points: sum(found) - golden,
+      points: sum(counting) - golden,
       golden,
       bonus: levelBonus(lane.level),
       // (by what one player is asked for: a group finds more words, but its

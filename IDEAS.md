@@ -4,6 +4,7 @@ Cosas que queremos hacer más adelante o que están sin decidir. No son tareas e
 
 ## Deuda técnica: los grupos sacan más puntos que uno solo
 - Las salas que juegan juntas van al mismo ranking que las partidas en solitario y encuentran más palabras, así que puntúan más. Medido en SPRINT (diciembre de 2026): una pareja encuentra 1,5 veces lo de uno (no el doble: buscan las mismas) y según la simulación le gana siempre. Pasará también en INFINITO y BABEL (sin medir).
+- SPRINT, resuelto en parte (diciembre de 2026): en cada nivel puntúan las mejores palabras del grupo, tantas como se le piden a uno solo (ver `sprint.md`). Si el ranking se sigue llenando de grupos: pestañas SOLO y GRUPO. INFINITO y BABEL siguen pendientes.
 - Pedir más palabras al grupo, descartado por el usuario: cuesta mucho avanzar. Si se retoma: que cada palabra valga menos según cuántos juegan, o rankings aparte para grupos, igual en todos los modos. Decidir también qué hacer con las puntuaciones ya guardadas.
 
 ## Móvil: todo más grande y teclado propio

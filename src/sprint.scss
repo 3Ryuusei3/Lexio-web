@@ -595,6 +595,13 @@
     overflow-y: auto;
     scrollbar-width: thin;
   }
+  &__note {
+    margin: 0.625rem 0 0;
+    font-size: 0.875rem;
+    line-height: 1.2;
+    text-align: center;
+    color: var(--clr-muted);
+  }
 }
 html:not(.mobile) .sprint-end {
   height: var(--box-h);
@@ -645,6 +652,17 @@ html:not(.mobile) .sprint-end {
     }
     > :last-child {
       justify-self: end;
+    }
+  }
+  // (the legend may take two lines, never the buttons)
+  &__foot {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+
+    .btn {
+      white-space: nowrap;
+    }
+    .history-board__legend {
+      margin: 0;
     }
   }
   &__head strong {

@@ -5,6 +5,7 @@ import {
   INTRO_MS,
   SPRINT_MS,
   boardWords,
+  countingWords,
   endLane,
   giftOf,
   GOLDEN_TIMES,
@@ -203,8 +204,36 @@ describe("SPRINT lane", () => {
     expect(lane.phase).toBe("play");
     lane = submitWord(lane, two, plain[5], 2000, 1).lane;
     expect(lane.phase).toBe("breather");
-    expect(lane.byPlayer[0] + lane.byPlayer[1]).toBe(
-      lane.results[0].points + lane.results[0].golden!,
-    );
+    // (every word is somebody's; the group gets its best five)
+    const all = lane.found.map((f) => f.points);
+    const total = all.reduce((a, b) => a + b, 0);
+    expect(lane.byPlayer[0] + lane.byPlayer[1]).toBe(total);
+    expect(lane.results[0].words).toBe(6);
+    expect(lane.results[0].points + lane.results[0].golden!).toBe(total - Math.min(...all));
+  });
+
+  it("COOPERATIVO: only the best words count, as many as one alone is asked for", () => {
+    const f = (word: string, points: number) => ({ word, points });
+    const found = [f("a", 4), f("b", 9), f("c", 4), f("d", 6), f("e", 5), f("f", 7), f("g", 8)];
+    // (level 1: 5; as they were found)
+    expect(countingWords(found, 1).map((x) => x.word)).toEqual(["b", "d", "e", "f", "g"]);
+    // (on equal points, the first one)
+    expect(countingWords(found, 4).map((x) => x.word)).toEqual(["a", "b", "d", "e", "f", "g"]);
+    expect(countingWords(found, 6)).toEqual(found);
+  });
+
+  it("COOPERATIVO: the score never goes down with a word more, nor when time runs out", () => {
+    const three = { ...ctx, players: 3 };
+    let lane = newLane(0);
+    let before = 0;
+    for (const [i, w] of plain.slice(0, 6).entries()) {
+      lane = submitWord(lane, three, w, 1000 + i, i % 3).lane;
+      expect(laneScore(lane)).toBeGreaterThanOrEqual(before);
+      before = laneScore(lane);
+    }
+    expect(lane.phase).toBe("play");
+    expect(before).toBe(countingWords(lane.found, 1).reduce((n, x) => n + x.points, 0));
+    expect(before).toBeLessThan(lane.found.reduce((n, x) => n + x.points, 0));
+    expect(laneScore(endLane(lane, 9000))).toBe(before);
   });
 });

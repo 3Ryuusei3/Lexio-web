@@ -4858,6 +4858,8 @@
     "recordBefore": "RÉCORD ANTERIOR",
     "words": "PALABRAS",
     "whoGave": "LO QUE SUMÓ CADA UNO",
+    "uncounted": "NO PUNTUARON",
+    "bestNote": "EN CADA NIVEL PUNTÚAN VUESTRAS MEJORES PALABRAS: TANTAS COMO SE LE PIDEN A UNO SOLO.",
     "again": "OTRA VEZ",
     "kindLabel": "CÓMO SE JUEGA",
     "kinds": {
@@ -4866,7 +4868,7 @@
     },
     "kindDesc": {
       "versus": "CADA UNO A SU RITMO CON LOS MISMOS TABLEROS. GANA QUIEN MÁS PUNTOS SUME.",
-      "coop": "TODOS EN EL MISMO TABLERO. CUANTOS MÁS SEÁIS, MÁS PALABRAS PIDE."
+      "coop": "TODOS EN EL MISMO TABLERO. CUANTOS MÁS SEÁIS, MÁS PALABRAS PIDE. PUNTÚAN LAS MEJORES."
     },
     "find": "ENCUENTRA",
     "findWords_one": "PALABRA",
