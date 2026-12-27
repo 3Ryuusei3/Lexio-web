@@ -128,10 +128,8 @@ export default function BabelSummary() {
   };
 
   const lastResult = results[results.length - 1];
-  const short =
-    !won && lastResult?.goal
-      ? Math.max(0, lastResult.goal - lastResult.points)
-      : null;
+  // The floor that couldn't be climbed: how far it got (the boss: its life)
+  const missed = !won && lastResult?.goal && lastResult.points < lastResult.goal ? lastResult : null;
 
   const breakdown = score && (
     <BabelScoreBreakdown
@@ -198,6 +196,14 @@ export default function BabelSummary() {
         value={`${reached}/10`}
         size="sm"
       />
+      {missed && (
+        <StatBox
+          accent="orange"
+          label={t(reached >= BOSS_FLOOR ? "babel.stats.boss" : "common.goal")}
+          value={`${missed.points}/${missed.goal}`}
+          size="sm"
+        />
+      )}
       <StatBox
         accent="yellow"
         label={t("babel.summary.total")}
@@ -210,30 +216,22 @@ export default function BabelSummary() {
         value={formatDuration(durationMs)}
         size="sm"
       />
-      {!isMobile && (
+      {(!isMobile || missed) && (
         <StatBox
           accent="green"
-          label={t("babel.summary.perfects")}
+          label={t(isMobile ? "arcade.end.perfect" : "babel.summary.perfects")}
           value={perfectCount}
           size="sm"
         />
       )}
-      {!isMobile &&
-        (short !== null ? (
-          <StatBox
-            accent="orange"
-            label={t("babel.life.short")}
-            value={t("babel.life.shortValue", { n: short })}
-            size="sm"
-          />
-        ) : (
-          <StatBox
-            accent="orange"
-            label={t("babel.coins")}
-            value={coins}
-            size="sm"
-          />
-        ))}
+      {(isMobile ? missed : !missed) && (
+        <StatBox
+          accent="orange"
+          label={t("babel.coins")}
+          value={coins}
+          size="sm"
+        />
+      )}
     </div>
   );
 

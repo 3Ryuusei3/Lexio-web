@@ -69,7 +69,9 @@
     "globalTop": "TOP GLOBAL",
     "lastLevel": "ÚLTIMO NIVEL",
     "fullscreen": "PANTALLA COMPLETA",
-    "exitFullscreen": "SALIR DE PANTALLA COMPLETA"
+    "exitFullscreen": "SALIR DE PANTALLA COMPLETA",
+    "missing": "TE FALTARON {{n}} PTS",
+    "goal": "OBJETIVO"
   },
   "difficulties": {
     "kids": "FÁCIL",
@@ -701,7 +703,9 @@
       "climbDetail": "{{n}} PISOS",
       "coinsEarned": "MONEDAS GANADAS",
       "coinsEarnedDetail": "{{n}} MONEDAS",
-      "floorCards": "CARTAS DEL PISO"
+      "floorCards": "CARTAS DEL PISO",
+      "failed": "PISO {{floor}} · {{points}} DE {{goal}}",
+      "failedBoss": "EL JEFE · {{points}} DE {{goal}}"
     },
     "cards": {
       "hourglass": {
@@ -1449,7 +1453,8 @@
       "thisRound": "ESTA RONDA",
       "stopShopHint": "CARTAS, VIDAS Y OBJETOS A CAMBIO DE TUS MONEDAS",
       "stopEventHint": "UNA PARADA: ELIGES UNA DE TRES RECOMPENSAS",
-      "nextElite": "PRÓXIMO: PISO {{floor}} ÉLITE"
+      "nextElite": "PRÓXIMO: PISO {{floor}} ÉLITE",
+      "boss": "VIDA DEL JEFE"
     },
     "new": "NUEVA",
     "effects": {
@@ -1996,8 +2001,6 @@
     "statLives": "VIDAS",
     "statEraPoints": "PUNTOS ERA",
     "statGoal": "OBJETIVO",
-    "statMissing": "TE FALTARON",
-    "pts": "PTS",
     "threshold": "UMBRAL: EL ÚLTIMO NIVEL DE LA ERA",
     "eraBonus": "FIN DE ERA: SEGUNDOS DE VUELTA",
     "levelDone": "¡NIVEL {{level}} SUPERADO!",
@@ -2269,7 +2272,10 @@
     },
     "landNight": "{{land}} BAJO EL ECLIPSE",
     "crossLevel": "NIVEL {{level}}",
-    "crossThreshold": "EL UMBRAL"
+    "crossThreshold": "EL UMBRAL",
+    "failed": {
+      "level": "NIVEL {{level}} · {{points}} DE {{goal}}"
+    }
   },
   "modes": {
     "arcade": "INFINITO",
@@ -4668,7 +4674,8 @@
         "rounds": "Rondas",
         "exits": "Dónde se deja",
         "games": "Todas sus partidas",
-        "rooms": "Salas"
+        "rooms": "Salas",
+        "answers": "Qué escriben"
       }
     },
     "fiesta": {
@@ -4692,7 +4699,18 @@
         "timeSub": "la mitad dura menos",
         "players": "Jugadores por fiesta",
         "games": "Juegos por fiesta",
-        "emojis": "Emojis enviados"
+        "emojis": "Emojis enviados",
+        "rounds": "Rondas",
+        "failed": "Nadie la saca",
+        "failedSub": "de las rondas (en equipo, no superadas)",
+        "refused": "No valen",
+        "refusedSub": "de {{n}} respuestas",
+        "idle": "No hace nada",
+        "idleSub": "jugadores por ronda",
+        "firstTry": "Primera respuesta",
+        "phones": "{{n}} solo con móviles",
+        "roundsSub_one": "de {{count}} juego jugado",
+        "roundsSub_other": "de {{count}} juegos jugados"
       },
       "lists": "Lista elegida",
       "chooses": "Cómo salen los juegos",
@@ -4709,7 +4727,12 @@
         "players": "Cuántos jugaron en cada fiesta.",
         "leftAfter": "Solo las fiestas que no llegaron al podio.",
         "leftIn": "El juego que estaba en marcha cuando se dejó.",
-        "mods": "Qué parte de los juegos lleva cada giro."
+        "mods": "Qué parte de los juegos lleva cada giro.",
+        "byGame": "Una ronda fallada es la que no acierta nadie (en equipo, la que no se supera). Toca un juego para ver solo sus datos.",
+        "refusedWords": "Las que más gente intenta. «No existe»: si alguna existe, falta en el diccionario.",
+        "whys": "También las enviadas a destiempo o repetidas.",
+        "lost": "Toca una para ver qué había y qué puso cada uno.",
+        "cutIn": "{{n}} fiestas. El juego que estaba en marcha."
       },
       "c": {
         "game": "Juego",
@@ -4729,7 +4752,15 @@
         "wrong": "Fallos",
         "mod": "Giro",
         "games": "Juegos",
-        "result": "Resultado"
+        "result": "Resultado",
+        "again": "Repetido",
+        "failed": "Falladas",
+        "tries": "Respuestas/jug.",
+        "refused": "No valen",
+        "why": "Motivo",
+        "idle": "No hace nada",
+        "firstTry": "1.ª respuesta",
+        "times": "Veces"
       },
       "gamesN_one": "{{count}} juego",
       "gamesN_other": "{{count}} juegos",
@@ -4741,7 +4772,61 @@
         "none": "No superado"
       },
       "roundsN": "{{n}}/{{of}} rondas",
-      "resultNote": "Juntos: el reto es del equipo, y puede no superarse aunque haya más aciertos que fallos (en RELLENA, por ejemplo, la ronda pide que acierten todos). Con varias rondas, se supera con 4 de cada 5. Todos contra todos: las rondas en las que acertó alguien. Los aciertos y los fallos suman los de cada jugador; quien no contesta no cuenta como fallo."
+      "resultNote": "Juntos: el reto es del equipo, y puede no superarse aunque haya más aciertos que fallos (en RELLENA, por ejemplo, la ronda pide que acierten todos). Con varias rondas, se supera con 4 de cada 5. Todos contra todos: las rondas en las que acertó alguien. Los aciertos y los fallos suman los de cada jugador; quien no contesta no cuenta como fallo.",
+      "noneRounds": "Sin datos todavía: se guardan desde esta versión",
+      "noneCut": "Ninguna",
+      "roundsNote": "Lo que cada jugador escribe, toca o vota en cada ronda. Se guarda desde esta versión, durante un año, sin nombres y sin contar las rondas de práctica.",
+      "everyGame": "Todos los juegos",
+      "byGame": "Qué tal va cada juego",
+      "refusedWords": "Palabras que no valieron",
+      "whys": "Por qué no valen",
+      "lost": "Rondas que nadie sacó",
+      "shown": "En pantalla",
+      "answer": "Era",
+      "gotIt": "Conseguida",
+      "nobody": "Nadie la sacó",
+      "playerN": "Jugador {{n}}",
+      "pointsN": "{{n}} puntos",
+      "nothing": "No hizo nada",
+      "noTries": "No envió nada",
+      "seeParty": "Ver la fiesta",
+      "roundN": "Ronda {{n}}",
+      "openGame": "Toca un juego para ver lo que hizo cada uno.",
+      "noTv": "solo móviles",
+      "againN_one": "{{count}} juego repetido",
+      "againN_other": "{{count}} juegos repetidos",
+      "goneN_one": "{{count}} jugador sin conexión al final",
+      "goneN_other": "{{count}} jugadores sin conexión al final",
+      "early": "Se terminó antes desde OPCIONES",
+      "cutIn": "Terminadas antes desde OPCIONES",
+      "said": {
+        "yes": "Existe",
+        "no": "No existe"
+      },
+      "why": {
+        "notWord": "No existe",
+        "misfit": "Existe, pero ahí no vale",
+        "notOnBoard": "No está en el tablero",
+        "repeat": "Repetida",
+        "banned": "Lleva la letra prohibida",
+        "fake": "Lleva una letra falsa",
+        "turn": "No era su turno",
+        "wait": "Tenía que esperar",
+        "short": "Muy corta",
+        "done": "Ya la tenía",
+        "wrongSolve": "No era esa palabra",
+        "oneLetter": "Cambia más de una letra",
+        "noPath": "Sin camino desde ahí",
+        "size": "No tiene ese tamaño",
+        "start": "No empieza así",
+        "real": "Existe, y había que inventarla",
+        "letters": "Sus letras ya no están",
+        "order": "No cumple la orden",
+        "part": "Trozo de otra más larga",
+        "wrong": "Fallo",
+        "early": "Antes de tiempo"
+      },
+      "noneOfThese": "Ninguna"
     },
     "rooms": {
       "kpi": {
@@ -4786,7 +4871,7 @@
       }
     },
     "visits": {
-      "note": "Dispositivos que abren el juego cada día, y cuántos llegan a jugar. Son totales anónimos: no se guarda quién, ni su IP ni su dispositivo. Cuenta desde esta versión.",
+      "note": "Dispositivos que abren el juego cada día, y cuántos llegan a jugar. Son totales anónimos: no se guarda quién, ni su IP ni su dispositivo. Cuenta desde esta versión. No cuentan las cuentas de admin.",
       "none": "Sin visitas todavía",
       "playN": "{{pct}} juega",
       "play": "Juegan",

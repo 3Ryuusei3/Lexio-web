@@ -12,6 +12,8 @@ import type { InsightRow } from "../domain/roundInsights";
 import type { BabelRunRow } from "../domain/babelInsights";
 import type { GameInfoRow } from "../domain/exitInsights";
 import type { FiestaPartyRow } from "../domain/fiestaInsights";
+import type { FiestaGameRow } from "../domain/fiestaRounds";
+import type { GameDetail as FiestaGameDetail } from "../modes/fiesta/detail";
 import type { RoomRows } from "../domain/roomsInsights";
 import type { VisitRow } from "../domain/visitStats";
 
@@ -283,6 +285,12 @@ export const getGameInfo = (language: string, days: number, limit = 3000) =>
 /** FIESTA's parties, newest first */
 export const getFiestaParties = (language: string | null, days: number) =>
   call<FiestaPartyRow[]>("admin_fiesta", { p_language: language, p_days: days });
+
+/** What was put in in FIESTA's games, newest first */
+export const getFiestaRounds = (language: string | null, days: number) =>
+  call<FiestaGameRow[]>("admin_fiesta_rounds", { p_language: language, p_days: days });
+/** …and in one party's (by its game's id) */
+export const getFiestaParty = (id: number) => call<{ n: number; g: string; data: FiestaGameDetail }[]>("admin_fiesta_party", { p_game: id });
 
 /** The rooms played and the ones that never started */
 export const getAdminRooms = (language: string | null, days: number) =>

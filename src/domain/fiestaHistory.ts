@@ -26,13 +26,19 @@ export interface FiestaGameRow {
 
 const byNumber = (a: number, b: number) => a - b;
 
-export function fiestaGameRows(fiesta: SavedFiesta | undefined, seats: readonly Seat[]): FiestaGameRow[] {
+/** Whose each id in the party is (empty: it isn't known) */
+export function fiestaSeats<S extends Seat>(fiesta: SavedFiesta | undefined, seats: readonly S[]): Map<number, S> {
   const games = Array.isArray(fiesta?.games) ? fiesta.games.filter((g) => !!g?.g) : [];
   const ids = (fiesta?.ids ?? [...new Set(games.flatMap((g) => Object.keys(g.p ?? {}).map(Number)))]).slice().sort(byNumber);
   const inOrder = [...seats].sort((a, b) => a.seat - b.seat);
   // (somebody left halfway in an old one: whose points are whose isn't known)
   const known = ids.length === inOrder.length;
-  const seatOf = new Map(known ? ids.map((id, i) => [id, inOrder[i]]) : []);
+  return new Map(known ? ids.map((id, i) => [id, inOrder[i]] as [number, S]) : []);
+}
+
+export function fiestaGameRows(fiesta: SavedFiesta | undefined, seats: readonly Seat[]): FiestaGameRow[] {
+  const games = Array.isArray(fiesta?.games) ? fiesta.games.filter((g) => !!g?.g) : [];
+  const seatOf = fiestaSeats(fiesta, seats);
   return games.map((g) => {
     const points = Object.entries(g.p ?? {}).map(([id, n]) => ({ id: Number(id), n: Number(n) || 0 }));
     const team = g.t === "juntos";

@@ -6,6 +6,7 @@ import {
   getAdminGames,
   getAdminPlayer,
   getAdminPlayers,
+  getFiestaParty,
   removeScore,
   renameUser,
   setAdminRole,
@@ -14,7 +15,7 @@ import {
   type GamesFilter,
   type PlayerRef,
 } from "../services/admin";
-import { fiestaGameRows, type SavedFiesta } from "../domain/fiestaHistory";
+import { fiestaGameRows, fiestaSeats, type SavedFiesta } from "../domain/fiestaHistory";
 import type { FiestaRecord, FiestaRecordGame } from "../modes/fiesta/record";
 import { babelFloorPoints, babelOf, roundPoints, roundWords, type AnyRound } from "../domain/gameRounds";
 import { arcadeScoreRows, babelScoreRows, type PointsRow } from "../domain/scoreRows";
@@ -29,6 +30,7 @@ import { DIFFICULTIES, useFmt, useLoad } from "./hooks";
 import { gameHref, MODES, modeHref, playerHref, setQuery, useParam, useRoute, type Query } from "./nav";
 import type { RoomFacts } from "../domain/roomsInsights";
 import { SECTION_COLORS } from "./icons";
+import { RoundTries } from "./FiestaRounds";
 import { Avatar, Choice, Confirm, Difficulty, Kpis, ModeName, MoreData, Panel, Select, Status, Table } from "./ui";
 
 const STATES = ["all", "finished", "abandoned", "playing"] as const;
@@ -815,16 +817,24 @@ function FiestaGames({ game: g }: { game: AdminGameDetail }) {
   const { t } = useTranslation();
   const f = useFmt();
   const party = g.data?.fiesta as FiestaRecord | undefined;
+  // (what was put in: none in the ones from before it was kept)
+  const { data: details } = useLoad(() => getFiestaParty(g.id), [g.id], "fiesta-party");
   if (!party) return <p className="adm-note">{t("admin.fiesta.noData")}</p>;
   const name = (id: string) => t(`fiesta.games.${id}.name`, { defaultValue: id });
   const added = (o?: Record<string, number>) => Object.values(o ?? {}).reduce((n, v) => n + (Number(v) || 0), 0);
   const played = (Array.isArray(party.games) ? party.games : []).filter((x) => !!x?.g);
   const rows = fiestaGameRows(party as SavedFiesta, g.seats ?? []).map((r, i) => ({ ...r, i: i + 1, was: played[i] }));
+  const seats = fiestaSeats(party as SavedFiesta, g.seats ?? []);
+  const who = (id: string) => seats.get(Number(id))?.name ?? "?";
+  const roundsOf = (i: number) => details?.find((d) => d.n === i - 1 && d.g === played[i - 1]?.g)?.data.r;
   const setup = [
     party.list && t(`fiesta.room.lists.${party.list}`, { defaultValue: party.list }),
     party.choose && t(`fiesta.room.chooses.${party.choose}`, { defaultValue: party.choose }),
     party.count != null && t("admin.fiesta.playedOf", { n: played.length, of: party.count }),
     party.emojis ? t("admin.fiesta.emojisN", { n: party.emojis }) : null,
+    party.phones ? t("admin.fiesta.noTv") : null,
+    party.again?.length ? t("admin.fiesta.againN", { count: party.again.length }) : null,
+    party.gone ? t("admin.fiesta.goneN", { count: party.gone }) : null,
   ].filter(Boolean);
   return (
     <Panel title={t("admin.fiesta.tabs.minigames")} hint={setup.join(" · ")}>
@@ -834,10 +844,22 @@ function FiestaGames({ game: g }: { game: AdminGameDetail }) {
           {party.at.g ? ` · ${name(party.at.g)}` : ""}
         </p>
       )}
+      {party.early && (
+        <p className="adm-note">
+          {t("admin.fiesta.early")}
+          {party.cut ? ` · ${name(party.cut.g)}` : ""}
+        </p>
+      )}
       {!!party.off?.length && <p className="adm-note">{t("admin.fiesta.offList", { list: party.off.map(name).join(" · ") })}</p>}
       <Table
         rows={rows}
         rowKey={(r) => r.i}
+        detail={(r) => {
+          const rounds = roundsOf(r.i);
+          return rounds?.length
+            ? () => rounds.map((x, k) => <RoundTries key={k} game={r.game} round={x} who={who} title={t("admin.fiesta.roundN", { n: k + 1 })} />)
+            : null;
+        }}
         empty={t("admin.fiesta.none")}
         columns={[
           { key: "i", label: "#", value: (r) => r.i },
@@ -852,7 +874,10 @@ function FiestaGames({ game: g }: { game: AdminGameDetail }) {
           { key: "mod", label: t("admin.fiesta.c.mod"), align: "left", value: (r) => r.was.mod ?? "", render: (r) => (r.was.mod ? t(`fiesta.mod.${r.was.mod}.name`, { defaultValue: r.was.mod }) : "–") },
         ]}
       />
-      <p className="adm-foot">{t("admin.fiesta.resultNote")}</p>
+      <p className="adm-foot">
+        {details?.length ? `${t("admin.fiesta.openGame")} ` : ""}
+        {t("admin.fiesta.resultNote")}
+      </p>
     </Panel>
   );
 }
