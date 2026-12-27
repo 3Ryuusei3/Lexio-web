@@ -34,7 +34,7 @@ import {
 import { useReview } from "./review";
 import Whose from "./Whose";
 import WordListDisplay from "../../atoms/WordListDisplay";
-import { canChangeGame, waitingForPick } from "../../modes/fiesta/engine";
+import { canChangeGame, canReplay, waitingForPick } from "../../modes/fiesta/engine";
 import { GAMES } from "../../modes/fiesta/registry";
 import { AHORCADO_TURN_MS } from "../../modes/fiesta/games4";
 import { ESCALERA_TURN_MS, LEXIDLE_GUESS_MS } from "../../modes/fiesta/games5";
@@ -49,6 +49,7 @@ import { Reel } from "./FiestaReel";
 import FiestaGrid from "./FiestaGrid";
 import { ScorePhone } from "./FiestaScore";
 import FiestaPodium from "./FiestaPodium";
+import { FiestaOptions, FiestaOptionsButton, OfflineNotice, controlParty, useCanControl } from "./FiestaOptions";
 import FitText from "../../atoms/FitText";
 import { autoKeyboard, primeMobileKeyboard, releaseMobileKeyboard } from "../../utils/mobileKeyboard";
 
@@ -382,6 +383,7 @@ function PhoneHead() {
   const [rules, setRules] = useState(false);
   const [passing, setPassing] = useState(false);
   const [menu, setMenu] = useState(false);
+  const [options, setOptions] = useState(false);
   const open = (set: (on: boolean) => void) => {
     hideKeyboard();
     set(true);
@@ -420,6 +422,7 @@ function PhoneHead() {
       )}
       {rules && game && <RulesModal game={game} onClose={() => close(setRules)} />}
       {passing && <PassModal onClose={() => close(setPassing)} />}
+      {options && <FiestaOptions onClose={() => close(setOptions)} />}
       {menu && (
         <MeModal
           onClose={() => close(setMenu)}
@@ -427,18 +430,24 @@ function PhoneHead() {
             setMenu(false);
             setPassing(true);
           }}
+          onOptions={() => {
+            setMenu(false);
+            setOptions(true);
+          }}
         />
       )}
     </header>
   );
 }
 
-/** Your menu (tap your name): hand the remote over, or leave the room */
-function MeModal({ onClose, onPass }: { onClose: () => void; onPass: () => void }) {
+/** Your menu (tap your name): hand the remote over, the party's options, or
+ *  leave the room */
+function MeModal({ onClose, onPass, onOptions }: { onClose: () => void; onPass: () => void; onOptions: () => void }) {
   const { t } = useTranslation();
   const me = useMe();
   const captain = useFiestaStore((s) => s.captain);
   const phase = useFiestaStore((s) => s.phase);
+  const canControl = useCanControl();
   const navigate = useNavigate();
   if (!me) return null;
   return createPortal(
@@ -461,6 +470,11 @@ function MeModal({ onClose, onPass }: { onClose: () => void; onPass: () => void 
         {captain === me.id && (
           <button type="button" className="btn btn--sta" onClick={onPass}>
             {t("fiesta.phone.passCaptain")}
+          </button>
+        )}
+        {canControl && phase !== "idle" && (
+          <button type="button" className="btn btn--sta" onClick={onOptions}>
+            {t("fiesta.options.title")}
           </button>
         )}
         {/* (never during a game) */}
@@ -537,6 +551,7 @@ function CaptainBar() {
   const practicing = useFiestaStore((s) => s.practice && s.phase === "play");
   const practiced = useFiestaStore((s) => s.practice);
   const canChange = useFiestaStore(canChangeGame);
+  const again = useFiestaStore(canReplay);
   const others = useFiestaStore((s) => s.players.length > 1);
   const label = useContinueLabel();
   const [passing, setPassing] = useState(false);
@@ -573,6 +588,12 @@ function CaptainBar() {
               </button>
             </div>
           )}
+          {/* From a game's points: the same one again */}
+          {again && (
+            <button type="button" className="btn btn--ghost btn--sm fiesta-captain__go" onClick={() => controlParty({ type: "replay" })}>
+              {t("fiesta.tv.replay")}
+            </button>
+          )}
           {/* Yellow: it moves everyone on (not the pink «¡ENTENDIDO!», only yours) */}
           <button
             type="button"
@@ -601,6 +622,7 @@ function CaptainBar() {
             {t("fiesta.phone.passCaptain")}
           </button>
         )}
+        <FiestaOptionsButton className="fiesta-captain__pass" />
       </div>
       {passing && <PassModal onClose={() => setPassing(false)} />}
     </div>
@@ -686,6 +708,7 @@ export default function FiestaPhone() {
       {!watching && !picking && (phase === "roulette" || phase === "result" || phase === "score") && <ReactBar />}
       {/* (no main screen: they float here) */}
       {phones && <ReactionsLayer />}
+      <OfflineNotice />
       {!watching && phase !== "idle" && <CaptainBar />}
       {isMobile && keyboard && <KeyboardReserve onActivate={openFiestaKeyboard} />}
     </div>

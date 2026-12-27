@@ -27,6 +27,8 @@ import useLastWordsWithNames from "../../hooks/useLastWordsWithNames";
 import { sfx } from "../../utils/sfx";
 import ArcadeEraBreakdown from "./ArcadeEraBreakdown";
 import ArcadeMap from "./ArcadeMap";
+import LevelCrossing from "./LevelCrossing";
+import { crossed } from "./crossed";
 import ArcadeLevelScore from "./ArcadeLevelScore";
 import ArcadeRoundScoreLines from "./ArcadeRoundScoreLines";
 import { afterFanfare } from "../../hooks/useTallySound";
@@ -377,6 +379,7 @@ function ArcadeSummary({
       map={<ArcadeMap level={level} />}
       action={action}
     >
+      <WayToNext last={last} />
       {isMobile && tab === "next" ? (
         <div className="babel-v4-panels arcade-panels arcade-panels--next">
           <ArcadeNextPanel />
@@ -463,6 +466,7 @@ function ArcadeEraEnd({
       map={<ArcadeMap level={last.level + 1} />}
       action={action}
     >
+      <WayToNext last={last} />
       {isMobile && tab === "next" ? (
         <div className="babel-v4-panels arcade-panels arcade-panels--next">
           <ArcadeNextPanel />
@@ -496,6 +500,15 @@ function ArcadeEraEnd({
       )}
     </Shell>
   );
+}
+
+/** The walk to the next level, the first time (not on coming back here) */
+function WayToNext({ last }: { last: RoundOutcome }) {
+  const [crossing, setCrossing] = useState(() => !crossed.has(last));
+  useEffect(() => {
+    crossed.add(last);
+  }, [last]);
+  return crossing && <LevelCrossing level={last.level + 1} onDone={() => setCrossing(false)} />;
 }
 
 /** The era ends whose sound was already heard */

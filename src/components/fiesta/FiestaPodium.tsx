@@ -287,6 +287,9 @@ export default function FiestaPodium({ tv = false }: { tv?: boolean }) {
   const allAwards = useAwards();
   const again = useAnotherParty();
   const navigate = useNavigate();
+  // (ended before its last game, and not to be kept)
+  const unsaved = useFiestaStore((s) => s.ended === "unsaved");
+  const unsavedTag = unsaved && <span className="fiesta-tag fiesta-tag--ink fiesta-podium__unsaved">{t("fiesta.podium.unsaved")}</span>;
 
   // Together: one score, the group's (everyone's added up)
   const group = Object.values(scores).reduce((a, b) => a + b, 0);
@@ -299,6 +302,7 @@ export default function FiestaPodium({ tv = false }: { tv?: boolean }) {
       <div className="game__container game__container--player fiesta-phone fiesta-phone--podium">
         <h1 className="screen-ribbon screen-ribbon--pink">{t("fiesta.podium.title")}</h1>
         <main className="fiesta-phone__body">
+          {unsavedTag}
           {team && <h2 className="screen-ribbon screen-ribbon--green fiesta-phone__won">{t("fiesta.podium.youWon")}</h2>}
           {team ? <p className="fiesta-phone__word">{teamLine}</p> : null}
           {/* (no main screen: everyone's podium, here) */}
@@ -381,6 +385,19 @@ export default function FiestaPodium({ tv = false }: { tv?: boolean }) {
     </div>
   );
 
+  const actions = (
+    <div className="fiesta-podium__actions">
+      {unsavedTag}
+      {/* The party is over: out of the room (no need to ask) */}
+      <button type="button" className="btn btn--ghost" onClick={() => leaveToHome(navigate)}>
+        {t("fiesta.podium.leave")}
+      </button>
+      <button type="button" className="btn btn--lose btn--start" disabled={again.creating} onClick={() => void again.start()}>
+        {t("fiesta.podium.again")}
+      </button>
+    </div>
+  );
+
   // Together: you won (a party can't be lost), how well, and the group's points
   if (team) {
     const teamGames = history.filter((h) => h.team === "juntos");
@@ -409,16 +426,7 @@ export default function FiestaPodium({ tv = false }: { tv?: boolean }) {
             <Summary />
           </div>
         </div>
-        <div className="fiesta-podium__actions">
-          <button
-            type="button"
-            className="btn btn--lose btn--start"
-            disabled={again.creating}
-            onClick={() => void again.start()}
-          >
-            {t("fiesta.podium.again")}
-          </button>
-        </div>
+        {actions}
         <ReactionsLayer />
       </TvFrame>
     );
@@ -430,16 +438,7 @@ export default function FiestaPodium({ tv = false }: { tv?: boolean }) {
         <PodiumBlocks ranking={ranking} scores={scores} />
         <PodiumTabs awards={awards} />
       </div>
-      <div className="fiesta-podium__actions">
-        <button
-          type="button"
-          className="btn btn--lose btn--start"
-          disabled={again.creating}
-          onClick={() => void again.start()}
-        >
-          {t("fiesta.podium.again")}
-        </button>
-      </div>
+      {actions}
       <ReactionsLayer />
     </TvFrame>
   );

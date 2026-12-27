@@ -160,6 +160,12 @@ export const enOrden: GameDef<EnOrdenRound> = {
       goal: Math.ceil(targets.length / 2),
     };
   },
+  // Their letters go to the others
+  leave(round, gone, left) {
+    let k = 0;
+    const heir = (id: number) => (gone.includes(id) ? left[k++ % left.length].id : id);
+    return { ...round, owners: round.owners.map(heir), order: (round.order ?? []).map(heir) };
+  },
   playMs: () => EN_ORDEN_MS,
   initState: (): PlayState => ({ answers: {}, x: { ...emptyBoard(), seq: [], sent: null } satisfies EnOrdenX }),
   act(round, state, from, value, ms) {

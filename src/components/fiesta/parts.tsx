@@ -34,7 +34,9 @@ const PLAYER_COLORS = [
 ];
 
 export function playerColor(players: FiestaPlayer[], id: number) {
-  const i = players.findIndex((p) => p.id === id);
+  // (by the order they came: the others keep theirs when someone is gone)
+  const seat = useFiestaStore.getState().seats?.indexOf(id) ?? -1;
+  const i = seat >= 0 ? seat : players.findIndex((p) => p.id === id);
   return PLAYER_COLORS[(i < 0 ? 0 : i) % PLAYER_COLORS.length];
 }
 

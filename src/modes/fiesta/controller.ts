@@ -5,23 +5,26 @@
 import useFiestaStore, { type FiestaRunState } from "../../store/useFiestaStore";
 import useGameStore from "../../store/useGameStore";
 import { loadWordList, type WordListKey } from "../../data/wordLists";
+import { loadFullWords } from "../../data/fullWords";
 import { finishRoundToLost, withRetry } from "../../services/multiplayer";
 import { roomRealtime } from "../../realtime/roomRealtime";
-import { saveFiestaProgress, saveFiestaResult } from "../../services/gameHistory";
+import { discardFiesta, saveFiestaProgress, saveFiestaResult } from "../../services/gameHistory";
 import {
   TRIAL_SEED,
   act,
   addPlayers,
   advance,
+  back,
   changeGame,
   chooseGame,
+  control,
   giveCaptain,
   practice,
   startParty,
   stopPractice,
   tick,
   waitingForPick,
-  withCaptain,
+  withoutPlayers,
   type EngineCtx,
 } from "./engine";
 import { seededRng, type Rng } from "./words";
@@ -34,8 +37,8 @@ import { setScoringLanguage } from "./games2";
 import { setGamesDictionary } from "./games5";
 import { setFarolDictionary } from "./games6";
 import { setDerrumbeDictionary } from "./games7";
-import { setPartyLanguage } from "./words";
-import type { FiestaAction, FiestaGameId, FiestaPlayer } from "./types";
+import { setEveryWord, setPartyLanguage } from "./words";
+import type { FiestaAction, FiestaControl, FiestaGameId, FiestaPlayer } from "./types";
 import { getPlayLanguage } from "../../i18n/playLanguage";
 
 const TICK_MS = 120;
@@ -54,8 +57,9 @@ const ctx = (): EngineCtx => ({
   words: useFiestaStore.getState().trial ? words! : { ...words!, recent: recentWords() },
 });
 
-/** FIESTA has no difficulty: every game is played with the common words
- *  (Estándar). Experto is only for ¿EXISTE?'s and FAROL's real words, and so
+/** FIESTA has no difficulty: every game's boards are made of the common words
+ *  (Estándar), and where any word is good, every real one counts. Experto is
+ *  only for ¿EXISTE?'s and FAROL's real words, and so
  *  that no real word passes for a made-up one; Difícil, to know which ones of
  *  Experto are the rarest */
 const listsFor = (language: string): WordListKey[] =>
@@ -66,17 +70,20 @@ const listsFor = (language: string): WordListKey[] =>
 async function loadWords() {
   const language = getPlayLanguage() === "en" ? "en" : "es";
   if (words && wordsLanguage === language) return;
-  const [easy, rare, medium, real] = await Promise.all([
+  const [easy, rare, medium, real, full] = await Promise.all([
     ...listsFor(language).map((k) => loadWordList(k)),
     // (a party can do without it)
     loadWordList(language === "en" ? "en-real" : "es-real").catch((): string[] => []),
+    loadFullWords(language).catch((): string[] => []),
   ]);
   setScoringLanguage(language);
   setPartyLanguage(language);
   // (ESCALERA, LEXIDLE and DERRUMBE check words as they come)
   setGamesDictionary(easy);
   setDerrumbeDictionary(easy);
-  const dict = new Set([...easy, ...rare, ...real]);
+  const dict = new Set(easy);
+  for (const list of [medium, rare, real, full]) for (const w of list) dict.add(w);
+  setEveryWord(dict);
   // (FAROL refuses the ones that exist, also after a reload)
   setFarolDictionary(dict);
   const known = new Set([...easy, ...medium]);
@@ -97,12 +104,14 @@ function apply(next: FiestaRunState | null) {
   // As far as it has got: each game that starts and each one that ends
   if (next.phase !== prev && (next.phase === "explain" || next.phase === "score") && !next.practice) saveProgress();
   if (next.phase === "podium" && prev !== "podium") onPartyEnd();
-  // (by hand, once it really starts: from the rules it can still be changed)
-  else if (next.phase === "order" && prev === "explain" && next.game && next.roulette?.hand) savePlayed([next.game]);
+  // (once it really starts: from the rules it can still be changed, and the
+  // party can end before its last game)
+  else if (next.phase === "order" && prev === "explain" && next.game && !next.trial) savePlayed([next.game]);
 }
 
 const finalScores = (f: FiestaRunState) =>
-  f.players.map((p) => ({ id: p.id, score: Math.round(f.scores[p.id] ?? 0) }));
+  // (also whoever the party went on without)
+  [...f.players, ...(f.bench ?? [])].map((p) => ({ id: p.id, score: Math.round(f.scores[p.id] ?? 0) }));
 
 /** The party so far, for the history: what is left of it if nobody gets to
  *  the podium. One at a time and in order; one that doesn't get there
@@ -126,7 +135,10 @@ function onPartyEnd() {
   const f = useFiestaStore.getState();
   const saved = f.trial
     ? Promise.resolve()
-    : saveFiestaResult(code, finalScores(f), fiestaRecord(f)).catch((e) => console.error("Error saving FIESTA result:", e));
+    : f.ended === "unsaved"
+      ? // (also what it had sent on the way, once it has got there)
+        saving.then(() => discardFiesta(code)).catch((e) => console.error("Error discarding FIESTA:", e))
+      : saveFiestaResult(code, finalScores(f), fiestaRecord(f)).catch((e) => console.error("Error saving FIESTA result:", e));
   void saved.then(() => withRetry(() => finishRoundToLost(code))).then(() => roomRealtime.resync());
 }
 
@@ -187,9 +199,6 @@ export async function startFiesta(players: FiestaPlayer[], phones = false) {
       ctx(),
     ),
   );
-  // (a trial doesn't count as played)
-  // (by hand the plan changes as it goes: each game counts when played)
-  if (!s.trial && s.choose !== "hand") savePlayed(useFiestaStore.getState().plan);
   stopClock();
   clock = setInterval(() => apply(tick(useFiestaStore.getState(), ctx())), TICK_MS);
 }
@@ -209,7 +218,7 @@ export async function resumeFiesta() {
 /** Host (the main screen): «continue» after the roulette, the rules and
  *  each round */
 /** Dev lab: the TV's «continue» goes to the lab's host instead */
-type LabStep = "practice" | "stopPractice" | "changeGame" | { captain: number } | { choose: FiestaGameId };
+type LabStep = "practice" | "stopPractice" | "changeGame" | { captain: number } | { choose: FiestaGameId } | { control: FiestaControl };
 let labAdvanceSink: ((what?: LabStep) => void) | null = null;
 export const setLabAdvanceSink = (sink: typeof labAdvanceSink) => {
   labAdvanceSink = sink;
@@ -279,6 +288,22 @@ export function chooseGameFiesta(game: FiestaGameId) {
   apply(chooseGame(useFiestaStore.getState(), game));
 }
 
+/** The party's options, from the host's device (the main screen, or its phone
+ *  without one) */
+export function controlFiesta(action: FiestaControl) {
+  if (labAdvanceSink) {
+    labAdvanceSink({ control: action });
+    return;
+  }
+  if (!words) return;
+  apply(control(useFiestaStore.getState(), action, ctx()));
+}
+
+/** Host: who is connected now (the ones it went on without are back) */
+export function syncOnline(ids: number[]) {
+  apply(back(useFiestaStore.getState(), ids));
+}
+
 /** Host: people who joined mid-party, and those taken out of the room (or
  *  who left it): out of the party too (their points stay in the summary) */
 export function syncPlayers(players: FiestaPlayer[]) {
@@ -286,14 +311,10 @@ export function syncPlayers(players: FiestaPlayer[]) {
   if (s.phase === "idle" || s.phase === "podium") return;
   const inRoom = new Set(players.map((p) => p.id));
   if (players.length > 0 && s.players.some((p) => !inRoom.has(p.id))) {
-    const left = s.players.filter((p) => inRoom.has(p.id));
-    useFiestaStore.getState().patch({
-      ...withCaptain(s, s.captain !== null && inRoom.has(s.captain) ? s.captain : (left[0]?.id ?? null)),
-      players: left,
-    });
+    apply(withoutPlayers(s, s.players.filter((p) => !inRoom.has(p.id)).map((p) => p.id), ctx()));
     s = useFiestaStore.getState();
   }
-  const known = new Set(s.players.map((p) => p.id));
+  const known = new Set([...s.players, ...(s.bench ?? [])].map((p) => p.id));
   const room = Math.max(0, s.maxPlayers - s.players.length);
   apply(addPlayers(s, players.filter((p) => !known.has(p.id)).slice(0, room)));
 }

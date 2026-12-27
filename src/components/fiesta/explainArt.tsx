@@ -366,7 +366,7 @@ export function explainArt(game: FiestaGameId): React.ReactNode[] {
             <span
               key={i}
               className="selectedLetter"
-              style={{ "--owner": i < 2 ? YELLOW : GREEN, "--i": i } as React.CSSProperties}
+              style={{ "--i": i } as React.CSSProperties}
             >
               {c}
             </span>

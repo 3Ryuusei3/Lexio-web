@@ -277,6 +277,13 @@ export async function saveFiestaProgress(
   await supabase.rpc("save_fiesta_progress", { p_code: code, p_scores: scores, p_data: withApp(data) });
 }
 
+/** The party ended without keeping it: what it had sent goes, so that closing
+ *  the room doesn't put it in the history (migration fiesta_discard) */
+export async function discardFiesta(code: string): Promise<void> {
+  const { error } = await supabase.rpc("discard_fiesta", { p_code: code });
+  if (error && error.code !== "PGRST202") throw new Error(error.message);
+}
+
 /** SPRINT in a room, its end: VERSUS's podium, or what each one gave in
  *  COOPERATIVO (whose score is already saved, see modes/sprint) */
 export async function saveSprintResult(

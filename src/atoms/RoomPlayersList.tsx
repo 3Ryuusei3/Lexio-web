@@ -16,6 +16,13 @@ export function useListedPlayers() {
   return useMemo(() => (hostPlays ? players : players.filter((p) => p.role !== "host")), [hostPlays, players]);
 }
 
+/** Who leads: lit; the others', to give it to them: only its outline */
+const Crown = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" />
+  </svg>
+);
+
 /**
  * Who is in the room: online or not, who leads it (BABEL, FIESTA) and the
  * button to give that to someone else. In the waiting room and, once the
@@ -29,7 +36,8 @@ export default function RoomPlayersList({ kick = false }: { kick?: boolean }) {
   const online = useRoomRealtimeStore((s) => s.online);
   const presenceReady = useRoomRealtimeStore((s) => s.presenceReady);
   const { mode, captainId, canChange, change } = useRoomCaptain();
-  const texts = mode === "fiesta" ? "fiesta.room" : "babel.room";
+  const lead = t(mode === "fiesta" ? "fiesta.room.host" : "babel.room.captain");
+  const makeLead = t(mode === "fiesta" ? "fiesta.room.makeHost" : "babel.room.makeCaptain");
 
   if (listed.length === 0) return <h3 className="lost txt-center">{t("room.noPlayers")}</h3>;
   return (
@@ -53,16 +61,18 @@ export default function RoomPlayersList({ kick = false }: { kick?: boolean }) {
               />
             )}
             {mode && player.id === captainId ? (
-              <span className="captain-badge ml-auto">
-                ★ {t(mode === "fiesta" ? `${texts}.host` : `${texts}.captain`)}
+              <span className="captain-badge ml-auto" role="img" aria-label={lead} title={lead}>
+                <Crown />
               </span>
             ) : mode && canChange ? (
               <button
                 type="button"
-                className="btn btn--xs btn--ghost ml-auto captain-make"
+                className="captain-make ml-auto"
                 onClick={() => change(player.id)}
+                aria-label={`${makeLead}: ${player.name}`}
+                title={makeLead}
               >
-                {t(mode === "fiesta" ? `${texts}.makeHost` : `${texts}.makeCaptain`)}
+                <Crown />
               </button>
             ) : mode ? null : (
               <h3 className="unguessed ml-auto">{player.score}</h3>

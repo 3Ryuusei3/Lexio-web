@@ -8,7 +8,7 @@
 import { RIGHT, SHORT_ROUNDS, everyoneAnswered, up, type GameDef, type PlayState } from "./games";
 import { emptyWords, nextInRing, typed, withLast, type WordsX } from "./games2";
 import type { PlayerOutcome } from "./types";
-import { ALPHABET, byLength, cleanWord, pick, seededRng, shuffle, unseen } from "./words";
+import { ALPHABET, byLength, cleanWord, isWord, pick, seededRng, shuffle, unseen } from "./words";
 
 const plain = (w: string) => [...w].every((c) => ALPHABET.includes(c));
 
@@ -24,7 +24,8 @@ export const setGamesDictionary = (words: readonly string[]) => {
     byLen.clear();
   }
 };
-const known = (w: string) => !!dictionary && dictionary.has(w.toLowerCase());
+/** (a rare word is a step or a try as good as any) */
+const known = (w: string) => !!dictionary?.has(w.toLowerCase()) || isWord(w);
 
 /** Dev lab bots: any dictionary word of this length */
 const byLen = new Map<number, string[]>();

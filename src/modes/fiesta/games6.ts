@@ -11,7 +11,7 @@
 import { RIGHT, SHORT_ROUNDS, everyoneAnswered, fakeWord, speedMs, up, type GameContext, type GameDef, type PlayState } from "./games";
 import { emptyWords, typed, validFrom, withLast, wordPoints, xOf, type WordsX } from "./games2";
 import type { FiestaPlayer, PlayerOutcome } from "./types";
-import { byLength, pick, shuffle, unseen, type Refusal, type Rng } from "./words";
+import { byLength, isWord, makesWord, pick, shuffle, unseen, type Refusal, type Rng } from "./words";
 
 /** Players these games need (see GAME_INFO.minPlayers) */
 export const MIN_CROWD = 3;
@@ -29,9 +29,9 @@ export function nounLike(w: string, dict: Set<string>, language: "es" | "en"): b
  *  hasn't) */
 export const languageOf = (dict: Set<string>): "es" | "en" => (dict.has("with") ? "en" : "es");
 
-/** One word each: refused until it's one of `valid` (a try costs nothing) */
+/** One word each: refused until it's a good one (a try costs nothing) */
 function oneWord(
-  valid: string[],
+  good: (w: string) => boolean,
   state: PlayState,
   from: number,
   value: unknown,
@@ -42,7 +42,7 @@ function oneWord(
   const w = typed(value);
   if (!w) return null;
   const x = xOf(state, emptyWords);
-  if (!valid.includes(w)) return withLast(state, x, from, { word: w, ok: false, reason: why(w) ?? "notWord" });
+  if (!good(w)) return withLast(state, x, from, { word: w, ok: false, reason: why(w) ?? "notWord" });
   const next = withLast(state, x, from, { word: w, ok: true });
   return { ...next, answers: { ...state.answers, [from]: { value: w, ms } } };
 }
@@ -81,7 +81,7 @@ export const unica: GameDef<UnicaRound> = {
   },
   playMs: (_r, speed) => speedMs(16000, speed),
   initState: () => ({ answers: {}, x: emptyWords() }),
-  act: (round, state, from, value, ms) => oneWord(round.valid, state, from, value, ms),
+  act: (round, state, from, value, ms) => oneWord((w) => makesWord(round, w), state, from, value, ms),
   done: (_r, state, players) => everyoneAnswered(state, players),
   resolve(_round, state, players, team) {
     const n = countWords(state, players);
@@ -144,7 +144,15 @@ export const telepatia: GameDef<TelepatiaRound> = {
   playMs: (_r, speed) => speedMs(15000, speed),
   initState: () => ({ answers: {}, x: emptyWords() }),
   act: (round, state, from, value, ms) =>
-    oneWord(round.valid, state, from, value, ms, (w) => (!w.startsWith(round.start) ? "start" : w.length > MAX_LEN ? "size" : null)),
+    oneWord(
+      // (the first word everyone thinks of may well not be on a board's list)
+      (w) => round.valid.includes(w) || (w.startsWith(round.start) && w.length > round.start.length && isWord(w)),
+      state,
+      from,
+      value,
+      ms,
+      (w) => (!w.startsWith(round.start) ? "start" : w.length > MAX_LEN ? "size" : null),
+    ),
   done: (_r, state, players) => everyoneAnswered(state, players),
   resolve(_round, state, players, team) {
     const n = countWords(state, players);
@@ -173,8 +181,9 @@ export const telepatia: GameDef<TelepatiaRound> = {
 
 // ── FAROL ─────────────────────────────────────────────────────────────────
 
-/** Words per game: each one is written, voted and shown */
-export const FAROL_TURNS = 3;
+/** Words per game: each one is written, voted and shown (asked for by the
+ *  user: they were 3) */
+export const FAROL_TURNS = 5;
 export const FAROL_WRITE_MS = 30_000;
 export const FAROL_VOTE_MS = 20_000;
 export const FAROL_SHOW_MS = 8_000;
@@ -328,7 +337,7 @@ export const farol: GameDef<FarolRound> = {
   teams: ["todos"],
   defaultTeam: "todos",
   rounds: 1,
-  nominalMs: 120_000,
+  nominalMs: 200_000,
   // Each phase has its own clock
   noClock: true,
   // (one word, start to end)

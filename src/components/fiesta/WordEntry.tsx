@@ -16,7 +16,7 @@ import useMobileLayout from "../../hooks/useMobileLayout";
 import { focusInputWithoutScroll, primeMobileKeyboard } from "../../utils/mobileKeyboard";
 import { cleanWord, type Attempt } from "../../modes/fiesta/games2";
 import useFiestaStore, { type FiestaRunState } from "../../store/useFiestaStore";
-import { FAROL_TURNS, type FarolX } from "../../modes/fiesta/games6";
+import { type FarolRound, type FarolX } from "../../modes/fiesta/games6";
 import type { FiestaGameId } from "../../modes/fiesta/types";
 
 /** Games typed on the phone (COMPARTIR: only its typist) */
@@ -43,10 +43,10 @@ const TYPING_GAMES = new Set<FiestaGameId>([
 
 /** FAROL: writing it, or once voted when there is another one to write (the
  *  vote and its last word leave the whole screen free) */
-function farolTypes(x: FarolX | undefined, meId: number): boolean {
+function farolTypes(x: FarolX | undefined, meId: number, turns: number): boolean {
   if (!x) return true;
   if (x.phase === "write") return !x.fakes[meId];
-  if (x.t + 1 >= FAROL_TURNS || x.phase === "end") return false;
+  if (x.t + 1 >= turns || x.phase === "end") return false;
   return x.phase === "show" || x.votes[meId] !== undefined;
 }
 
@@ -64,7 +64,7 @@ export function keepsKeyboard(
   meId: number | undefined,
 ): boolean {
   if (!typesIn(s, meId)) return false;
-  if (s.game === "farol" && s.phase === "play") return farolTypes(s.play?.x as FarolX | undefined, meId!);
+  if (s.game === "farol" && s.phase === "play") return farolTypes(s.play?.x as FarolX | undefined, meId!, (s.round as FarolRound | null)?.turns.length ?? 0);
   if (s.phase === "result") return !s.practice && s.roundNo < s.rounds;
   return s.phase === "order" || s.phase === "play";
 }

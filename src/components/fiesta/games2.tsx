@@ -305,7 +305,7 @@ function MasLargaTv({ round }: { round: MasLargaRound }) {
   );
   return (
     <div className="fiesta-play fiesta-play--center">
-      <DancingTiles letters={round.letters} every={2000} size="lg" />
+      <DancingTiles letters={round.letters} every={SHUFFLE_INTERVAL} size="lg" />
       <div className="fiesta-row fiesta-longest-hint">
         <span className="btn btn--deco btn--xs fiesta-count">{t("fiesta.games.masLarga.target", { n: round.longest })}</span>
         <HintWord word={round.longestWord} shown={masLargaHint(gone)} />
@@ -353,7 +353,7 @@ function MasLargaPhone({ round, meId, send }: PhoneProps<MasLargaRound>) {
           ))}
         </div>
       )}
-      <DancingTiles letters={round.letters} every={2000} size="sm" />
+      <DancingTiles letters={round.letters} every={SHUFFLE_INTERVAL} size="sm" />
       <section className={`babel-panel babel-panel--pink fiesta-phone__card fiesta-longest-mine ${done ? "is-done" : ""}`}>
         <h2 className="babel-panel__label">{t("fiesta.games.masLarga.best")}</h2>
         <p className="fiesta-phone__word">{best ? `${best.word} · ${best.word.length}` : "–"}</p>

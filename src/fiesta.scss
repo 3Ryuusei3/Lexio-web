@@ -1671,19 +1671,12 @@ html:not(.mobile) .fiesta-lexio .wordlist .letter {
   justify-content: center;
 
   .selectedLetter {
-    box-shadow: 0 0.375rem 0 var(--owner, var(--clr-ink));
+    box-shadow: 0 0.375rem 0 var(--clr-ink);
     border-color: var(--clr-ink);
   }
 }
-.fiesta-holders {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-.fiesta-holders__row {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
+.fiesta-enorden__letters .is-used {
+  opacity: 0.3;
 }
 .fiesta-press.fiesta-press--sm {
   width: 100%;
@@ -1692,9 +1685,6 @@ html:not(.mobile) .fiesta-lexio .wordlist .letter {
   font-size: 2.75rem;
   border-radius: 1rem;
   box-shadow: 0 0.375rem 0 var(--clr-ink);
-}
-.fiesta-enorden__mine {
-  grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr));
 }
 .fiesta-enorden__actions {
   grid-template-columns: 1fr 1fr;
@@ -5511,9 +5501,10 @@ button.fiesta-strip__avatar {
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 0.25rem 0.625rem;
+  gap: 0.375rem 0.625rem;
 
   .fiesta-captain__hint {
+    flex: 1 0 100%;
     padding: 0;
   }
 }
@@ -6827,65 +6818,89 @@ html:not(.mobile) .fiesta-enorden {
     font-size: 0.75rem;
   }
 }
-// EN ORDEN: every letter in a row, with whose it is; yours to tap
+// EN ORDEN: every letter in a row; yours like the game's tiles, the rest dark
 .fiesta-enorden__all {
   display: flex;
   justify-content: center;
   gap: 0.25rem;
+  width: 100%;
 }
-.fiesta-enorden__letter {
+.fiesta-phone .fiesta-enorden__letter {
   flex: 1 1 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.0625rem;
+  display: grid;
+  place-items: center;
   min-width: 0;
-  max-width: 4rem;
-  height: 3.75rem;
+  max-width: 3.5rem;
+  height: 3rem;
   padding: 0;
   overflow: hidden;
-  background: var(--owner);
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--clr-cream);
+  background: var(--clr-dark);
+  background-clip: padding-box;
   border: var(--ink-w) solid var(--clr-ink);
   border-radius: 0.6875rem;
-  opacity: 0.45;
 
-  b {
-    font-family: var(--font-display);
-    font-size: 1.625rem;
-    font-weight: 400;
-    line-height: 1;
-  }
-  small {
-    max-width: 100%;
-    overflow: hidden;
-    font-size: 0.625rem;
-    line-height: 1.2;
-    white-space: nowrap;
-  }
-  &.is-mine {
-    background: var(--clr-cream);
-    box-shadow: 0 0.25rem 0 var(--clr-ink);
-    opacity: 1;
-  }
-}
-// (over the look of any switched-off button; a tap leaves the hover on: it
-// stays as it was)
-.fiesta-phone .fiesta-enorden__all .fiesta-enorden__letter {
-  &,
-  &:hover {
-    background: var(--owner);
-    border-style: solid;
-  }
+  // (a tap leaves the hover on: it stays as it was)
   &.is-mine,
   &.is-mine:hover {
+    color: var(--clr-ink);
     background: var(--clr-cream);
   }
-  // (used in this word)
-  &.is-mine:disabled {
-    background: var(--clr-still);
+  // (in the word being made)
+  &.is-used,
+  &.is-used:hover {
+    opacity: 0.4;
+  }
+}
+.fiesta-phone .is-tap > .fiesta-enorden__letter {
+  height: 3.75rem;
+
+  &.is-mine:not(.is-used) {
+    box-shadow: 0 0.25rem 0 var(--clr-ink);
+  }
+}
+// Yours, big: the game's tiles, in the middle of the room there is
+.fiesta-phone .fiesta-phone__body > .fiesta-enorden__mine {
+  flex: 1 1 auto;
+  align-content: center;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  width: 100%;
+}
+.fiesta-phone .fiesta-enorden__key {
+  flex: 0 1 7.5rem;
+  min-width: 4.5rem;
+  height: 7.5rem;
+  max-height: 22vh;
+  padding: 0;
+  font-family: var(--font-display);
+  font-size: 3.75rem;
+  line-height: 1;
+  cursor: pointer;
+
+  &,
+  &:hover {
+    color: var(--clr-ink);
+    background: var(--clr-cream);
+    background-clip: padding-box;
+    border: var(--ink-w-lg) solid var(--clr-ink);
+    border-radius: 1.125rem;
+    box-shadow: 0 0.375rem 0 var(--clr-ink);
+  }
+  &:active {
+    transform: translateY(0.25rem);
+    box-shadow: 0 0.125rem 0 var(--clr-ink);
+  }
+  &:disabled {
+    opacity: 0.35;
     box-shadow: none;
-    opacity: 0.6;
+    transform: none;
   }
 }
 // (side by side: the board has the room)
@@ -7174,23 +7189,78 @@ html:not(.mobile) .fiesta-enorden {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 1rem;
+  gap: 0.625rem;
   min-width: 0;
+  min-height: 0;
 
+  // (at the foot, beside the round's clock)
   .fiesta-count {
-    align-self: center;
+    order: 3;
+    display: grid;
+    place-items: center;
+    align-self: flex-start;
+    width: calc(100% - 5rem);
+    min-height: 3.125rem;
+    padding-inline: 0.25rem;
+    font-size: 0.8125rem;
     white-space: nowrap;
+    line-height: 1.1;
+    text-align: center;
   }
-  // (newest on top, clear of the clock in the corner)
-  .fiesta-derrumbe__feed {
-    align-self: stretch;
-    gap: 0.375rem;
+}
+// The hidden words, one a row, as tall as the room allows (20 at most)
+.fiesta-sopa__list {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 
-    li {
-      padding: 0.1875rem 0.625rem 0.1875rem 0.25rem;
-      font-size: 1.1875rem;
-    }
+  li {
+    flex: 1 1 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.1875rem;
+    min-height: 0;
+    max-height: 2.25rem;
+    padding: 0 0.75rem;
+    font-size: 1.1875rem;
+    line-height: 1;
+    background: var(--clr-dark);
+    background-clip: padding-box;
+    border: 0.125rem solid var(--clr-ink);
+    border-radius: 0.625rem;
   }
+  b {
+    width: 1.25rem;
+    font-weight: 400;
+    color: var(--clr-cream);
+  }
+  i {
+    width: 0.875rem;
+    height: 0.1875rem;
+    margin-top: 0.75rem;
+    background: var(--clr-muted);
+    border-radius: 0.125rem;
+  }
+  .is-lit {
+    border-color: var(--clr-accent-primary);
+  }
+  .is-found {
+    justify-content: center;
+    color: var(--clr-ink);
+    text-decoration: line-through;
+    text-decoration-thickness: 0.09375rem;
+  }
+}
+.fiesta-sopa__extra {
+  font-size: 0.875rem;
+  text-align: center;
+  color: var(--clr-muted);
 }
 .fiesta-phone .fiesta-sopa__mine .fiesta-chips {
   justify-content: center;
@@ -7532,4 +7602,143 @@ html:not(.mobile) .fiesta-enorden {
     flex: 1 1 0;
     min-height: 0;
   }
+}
+
+// ── The party's options (Dec 2026) ────────────────────────────────────────
+.fiesta-party-options {
+  .babel-panel {
+    align-items: stretch;
+    gap: 0.625rem;
+  }
+  small {
+    text-align: center;
+    font-size: 0.8125rem;
+    color: var(--clr-muted);
+  }
+  > .btn:not(.modal__close) {
+    align-self: stretch;
+    width: 100%;
+  }
+}
+// (many without a connection: two columns, and the list scrolls, not the window)
+.fiesta-party-options__list {
+  display: grid;
+  gap: 0.5rem 1.5rem;
+  max-height: 38vh;
+  // (room for the tiles' shadow and tilt)
+  padding: 0.25rem;
+  overflow-y: auto;
+}
+html:not(.mobile) .fiesta-party-options.is-many {
+  width: min(92vw, 46rem);
+
+  .fiesta-party-options__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+// (…and everything closer, as in a low window)
+@mixin party-options-close {
+  gap: 0.625rem;
+
+  .babel-panel {
+    gap: 0.375rem;
+    padding-block: 0.625rem;
+  }
+  > .screen-ribbon {
+    margin: 0;
+    font-size: 1.5rem;
+  }
+}
+.modal .fiesta-party-options.is-many {
+  @include party-options-close;
+}
+html.mobile .fiesta-party-options.is-many .fiesta-party-options__list {
+  max-height: 27vh;
+}
+@media (max-height: 46rem) {
+  html:not(.mobile) .fiesta-party-options {
+    @include party-options-close;
+  }
+}
+.fiesta-party-options__note {
+  margin: 0;
+  text-align: center;
+  line-height: 1.35;
+}
+.fiesta-party-options__player {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.625rem;
+
+  .btn {
+    font-size: 0.875rem;
+    padding: 0.375rem 0.75rem;
+  }
+  &.is-out .player-tile {
+    opacity: 0.5;
+  }
+}
+.fiesta-tv__bar .fiesta-options-btn {
+  flex: none;
+}
+// Someone lost the connection: over the top edge of the box
+.fiesta-offline {
+  position: absolute;
+  top: 0.75rem;
+  left: 50%;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: max-content;
+  max-width: calc(100% - 1.5rem);
+  padding: 0.5rem 0.625rem 0.5rem 0.75rem;
+  background: var(--clr-dark);
+  background-clip: padding-box;
+  border: var(--ink-w) solid var(--clr-lose);
+  border-radius: 1rem;
+  box-shadow: 0 0.25rem 0 var(--clr-ink);
+  transform: translateX(-50%);
+
+  .fiesta-name {
+    min-width: 0;
+  }
+  .btn {
+    flex: none;
+    white-space: nowrap;
+  }
+}
+.fiesta-offline__close svg {
+  display: block;
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+// (over the header, which says nothing that can't wait)
+.fiesta-phone .fiesta-offline {
+  top: 0.25rem;
+  gap: 0.5rem;
+  width: calc(100% - 0.5rem);
+  max-width: none;
+  font-size: 0.875rem;
+
+  .btn {
+    font-size: 0.8125rem;
+    padding-inline: 0.625rem;
+  }
+
+  .fiesta-name {
+    flex: 1;
+  }
+}
+.fiesta-podium__actions {
+  align-items: center;
+  gap: 1rem;
+}
+.fiesta-podium__unsaved {
+  align-self: center;
 }

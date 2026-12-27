@@ -261,6 +261,7 @@ describe("FAROL", () => {
       phase: "play",
       roundNo: 1,
       rounds: 1,
+      round: { game: "farol", board: [], ...round },
       play: { answers: {}, x: { ...xOf(start()), ...x } },
     });
     expect(keepsKeyboard(at({}), 1)).toBe(true);

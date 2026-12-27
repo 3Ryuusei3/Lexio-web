@@ -61,6 +61,7 @@ import chest from "../assets/sounds/chest.mp3";
 import levelFill from "../assets/sounds/level-fill.mp3";
 import mapWalk from "../assets/sounds/map-walk.mp3";
 import vortex from "../assets/sounds/vortex.mp3";
+import eraCross from "../assets/sounds/era-cross.mp3";
 
 /**
  * Every sound of the game (made with scripts/sounds: synth.cjs makes them,
@@ -73,7 +74,7 @@ export const SFX = {
   climb, card, coin, buy, elite, eliteWin, bossIntro, bossHit, bossPhase, bossDown,
   join, roulette, rouletteStop, go, right, miss, lifeLost, speedUp, tick, boom, points, podium,
   pick, howto, step, howtoDone, tally, tallyTotal, superLexio, sign, goldHints,
-  storey, floorWon, arrive, awning, curtain, door, minion, hammer, chest, levelFill, mapWalk, vortex,
+  storey, floorWon, arrive, awning, curtain, door, minion, hammer, chest, levelFill, mapWalk, vortex, eraCross,
 } as const;
 
 export type SfxName = keyof typeof SFX;

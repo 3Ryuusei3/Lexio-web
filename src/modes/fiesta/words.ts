@@ -153,6 +153,20 @@ export type Refusal =
   /** SOPA GIGANTE: only a piece of a longer word */
   | "part";
 
+/** Every word there is, in the party's language: the host's dictionaries, even
+ *  the words no board has. The boards are made of the common ones, but any
+ *  real word somebody comes up with counts (asked for by the user: «MARINO»
+ *  didn't). Set by ./controller; without it, only each round's `valid` */
+let everyWord: ReadonlySet<string> = new Set();
+export const setEveryWord = (words: ReadonlySet<string>) => {
+  everyWord = words;
+};
+export const isWord = (w: string) => everyWord.has(w.toLowerCase());
+
+/** A real word the letters make, on the round's list or not */
+export const makesWord = (round: { letters: string[]; valid: string[] }, w: string, minLen = 4) =>
+  round.valid.includes(w) || (w.length >= minLen && isWord(w) && canForm(w, letterCounts(round.letters.join(""))));
+
 export interface Attempt {
   word: string;
   ok: boolean;

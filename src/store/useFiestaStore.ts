@@ -86,6 +86,13 @@ export interface FiestaRunState {
   result: GameResult | null;
   /** Who plays (the host is the main screen) */
   players: FiestaPlayer[];
+  /** Lost the connection and the party goes on without them: nobody waits for
+   *  them, their points stay, and they play again when they're back */
+  bench: FiestaPlayer[];
+  /** Everyone who has played, in the order they came (each one's colour) */
+  seats: number[];
+  /** Ended from the options before its last game: kept in the history or not */
+  ended: "saved" | "unsaved" | null;
   scores: Record<number, number>;
   /** Games already explained */
   seen: FiestaGameId[];
@@ -150,6 +157,9 @@ export const INITIAL_FIESTA: FiestaRunState = {
   play: { answers: {} },
   result: null,
   players: [],
+  bench: [],
+  seats: [],
+  ended: null,
   scores: {},
   seen: [],
   skipped: [],

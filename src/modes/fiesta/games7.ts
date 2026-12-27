@@ -18,7 +18,7 @@ import {
   type BoardX,
 } from "./games2";
 import { TICTAC_ORDER_MS, type FiestaPlayer, type PlayerOutcome } from "./types";
-import { VOWELS, byLength, canForm, formable, letterCounts, pick, seededRng, shuffle, unseen, type Rng } from "./words";
+import { VOWELS, byLength, canForm, formable, isWord, letterCounts, makesWord, pick, seededRng, shuffle, unseen, type Rng } from "./words";
 
 const MIN_LEN = 4;
 
@@ -71,8 +71,8 @@ export interface DerrumbeX extends BoardX {
   longest: number;
 }
 
-/** The words that count (Estándar): the wall changes, so they're checked on
- *  the host as they come (set by the controller and by the round's create) */
+/** The words the wall is made for (Estándar; any other real one counts too):
+ *  it changes, so they're checked on the host as they come (set by the controller and by the round's create) */
 let list: readonly string[] = [];
 let known = new Set<string>();
 /** Every letter of a slice of the dictionary: drawing one from it gives each
@@ -191,7 +191,7 @@ export const derrumbe: GameDef<DerrumbeRound> = {
     if (!w) return null;
     const x = state.x as DerrumbeX;
     if (x.words[w] !== undefined) return withLast(state, x, from, { word: w, ok: false, reason: "repeat" });
-    if (!known.has(w.toLowerCase())) return withLast(state, x, from, { word: w, ok: false, reason: "notWord" });
+    if (!known.has(w.toLowerCase()) && !(w.length >= MIN_LEN && isWord(w))) return withLast(state, x, from, { word: w, ok: false, reason: "notWord" });
     const need = w.toLowerCase();
     const onWall = canForm(need, letterCounts(lettersOf(x.wall)));
     // (its letters have just gone: it counts, and nothing else falls)
@@ -400,7 +400,7 @@ export const tictac: GameDef<TictacRound> = {
     // (what was already on its way when the TAC came still counts)
     const open = x.phase === "tic" || (x.phase === "tac" && ms - x.at <= TICTAC_LATE_MS);
     if (!order || !open || mine[x.t]) return withLast(state, x, from, { word: w, ok: false, reason: "wait" });
-    if (!round.valid.includes(w)) return withLast(state, x, from, { word: w, ok: false, reason: "notWord" });
+    if (!makesWord(round, w)) return withLast(state, x, from, { word: w, ok: false, reason: "notWord" });
     if (!obeys(order, w)) return withLast(state, x, from, { word: w, ok: false, reason: "order" });
     // Each one's own words only: the others may write the same
     if (x.found[from]?.includes(w)) return withLast(state, x, from, { word: w, ok: false, reason: "repeat" });

@@ -16,7 +16,7 @@ import {
 import type { BoardX } from "../../modes/fiesta/games2";
 import type { PhoneProps } from "./games";
 import { OneScreen, useElapsed, useX } from "./games2";
-import { FiestaBoard, PlayerTile, Tiles, playerColor, usePhones } from "./parts";
+import { FiestaBoard, Tiles, usePhones } from "./parts";
 import WordEntry from "./WordEntry";
 
 // ── MEMORIZA ──────────────────────────────────────────────────────────────
@@ -88,19 +88,14 @@ function MemorizaPhone({ round, meId, send }: PhoneProps<MemorizaRound>) {
 
 // ── EN ORDEN ──────────────────────────────────────────────────────────────
 
-/** The word being built: each tile in the colour of who tapped it */
+/** The word being built (whose each tile is, nobody says: asked for by the
+ *  user, finding it out is part of the game) */
 function Building({ round, seq }: { round: EnOrdenRound; seq: number[] }) {
-  const players = useFiestaStore((s) => s.players);
-  const owners = ownersNow(round, useX<EnOrdenX>());
   return (
     <div className="selectedWord fiesta-tiles fiesta-building">
       {seq.length ? (
         seq.map((i, k) => (
-          <span
-            key={k}
-            className="selectedLetter"
-            style={{ "--owner": playerColor(players, owners[i]) } as React.CSSProperties}
-          >
+          <span key={k} className="selectedLetter">
             {round.letters[i]}
           </span>
         ))
@@ -131,9 +126,7 @@ function SentLine() {
 
 function EnOrdenTv({ round }: { round: EnOrdenRound }) {
   const { t } = useTranslation();
-  const players = useFiestaStore((s) => s.players);
   const x = useX<EnOrdenX>();
-  const owners = ownersNow(round, x);
   const n = Object.keys(x?.words ?? {}).length;
   return (
     <div className="fiesta-play fiesta-enorden">
@@ -144,22 +137,13 @@ function EnOrdenTv({ round }: { round: EnOrdenRound }) {
         <p className="fiesta-enorden__label">{t("fiesta.games.enOrden.building")}</p>
         <Building round={round} seq={x?.seq ?? []} />
         <SentLine />
-        {/* Who holds which letters */}
-        <div className="fiesta-holders">
-          {players.map((p) => {
-            const mine = owners.map((o, i) => (o === p.id ? i : -1)).filter((i) => i >= 0);
-            if (!mine.length) return null;
-            return (
-              <div key={p.id} className="fiesta-holders__row">
-                <PlayerTile player={p} />
-                <Tiles
-                  letters={mine.map((i) => round.letters[i])}
-                  size="sm"
-                  className={mine.some((i) => x?.seq.includes(i)) ? "is-used" : ""}
-                />
-              </div>
-            );
-          })}
+        {/* All of them; the ones in the word, put out */}
+        <div className="selectedWord fiesta-tiles fiesta-tiles--sm fiesta-enorden__letters">
+          {round.letters.map((c, i) => (
+            <span key={i} className={`selectedLetter ${x?.seq.includes(i) ? "is-used" : ""}`}>
+              {c}
+            </span>
+          ))}
         </div>
       </div>
       <FiestaBoard board={round.board} found={x?.words ?? {}} size="lg" />
@@ -167,35 +151,29 @@ function EnOrdenTv({ round }: { round: EnOrdenRound }) {
   );
 }
 
-/** No main screen: every letter in a row (yours to tap, the rest with whose
- *  they are) and the board under it */
-function EnOrdenAll({ round, meId, x, add }: { round: EnOrdenRound; meId: number; x: EnOrdenX | undefined; add: (i: number) => void }) {
-  const { t } = useTranslation();
-  const players = useFiestaStore((s) => s.players);
+/** Every letter of the board in a row, to think of the word with all of them:
+ *  yours like tiles, the rest dark (whose they are, nobody says). Without a
+ *  main screen yours are tapped here (the board needs the room of the big
+ *  ones) */
+function EveryLetter({ round, meId, x, add }: { round: EnOrdenRound; meId: number; x: EnOrdenX | undefined; add?: (i: number) => void }) {
   const owners = ownersNow(round, x);
   return (
-    <>
-      <OneScreen />
-      <div className="fiesta-enorden__all">
-        {round.letters.map((c, i) => {
-          const mine = owners[i] === meId;
-          return (
-            <button
-              key={i}
-              type="button"
-              className={`fiesta-enorden__letter ${mine ? "is-mine" : ""}`}
-              style={{ "--owner": playerColor(players, owners[i]) } as React.CSSProperties}
-              disabled={!mine || x?.seq.includes(i)}
-              onClick={() => add(i)}
-            >
-              <b>{c}</b>
-              <small>{mine ? t("fiesta.games.enOrden.yours") : players.find((p) => p.id === owners[i])?.name}</small>
-            </button>
-          );
-        })}
-      </div>
-      <FiestaBoard board={round.board} found={x?.words ?? {}} className="fiesta-lexio--phone" />
-    </>
+    <div className={`fiesta-enorden__all ${add ? "is-tap" : ""}`}>
+      {round.letters.map((c, i) => {
+        const mine = owners[i] === meId;
+        const used = !!x?.seq.includes(i);
+        const cls = `fiesta-enorden__letter ${mine ? "is-mine" : ""} ${used ? "is-used" : ""}`;
+        return add && mine ? (
+          <button key={i} type="button" className={cls} disabled={used} onClick={() => add(i)}>
+            {c}
+          </button>
+        ) : (
+          <span key={i} className={cls}>
+            {c}
+          </span>
+        );
+      })}
+    </div>
   );
 }
 
@@ -208,32 +186,38 @@ function EnOrdenPhone({ round, meId, send }: PhoneProps<EnOrdenRound>) {
     .filter((i) => i >= 0);
   const move = (m: EnOrdenMove) => send(m);
   const phones = usePhones();
-  const board = phones && <EnOrdenAll round={round} meId={meId} x={x} add={(i) => move({ k: "add", i })} />;
   return (
     <>
       <Building round={round} seq={seq} />
       <SentLine />
-      {board || (
+      {phones ? (
         <>
-      <p className="fiesta-phone__ask">
-        {mine.length ? t("fiesta.games.enOrden.phoneHint") : t("fiesta.games.enOrden.waitLetters")}
-      </p>
-      <div className="fiesta-phone__grid fiesta-enorden__mine">
-        {mine.map((i) => (
-          <button
-            key={i}
-            type="button"
-            className="fiesta-press fiesta-press--sm"
-            disabled={seq.includes(i)}
-            onClick={() => move({ k: "add", i })}
-          >
-            {round.letters[i]}
-          </button>
-        ))}
-      </div>
+          <OneScreen />
+          <EveryLetter round={round} meId={meId} x={x} add={(i) => move({ k: "add", i })} />
+          <FiestaBoard board={round.board} found={x?.words ?? {}} className="fiesta-lexio--phone" />
+        </>
+      ) : (
+        <>
+          <EveryLetter round={round} meId={meId} x={x} />
+          <p className="fiesta-phone__ask">
+            {mine.length ? t("fiesta.games.enOrden.phoneHint") : t("fiesta.games.enOrden.waitLetters")}
+          </p>
+          <div className="fiesta-enorden__mine">
+            {mine.map((i) => (
+              <button
+                key={i}
+                type="button"
+                className="fiesta-enorden__key"
+                disabled={seq.includes(i)}
+                onClick={() => move({ k: "add", i })}
+              >
+                {round.letters[i]}
+              </button>
+            ))}
+          </div>
         </>
       )}
-      <div className={`fiesta-phone__answers fiesta-enorden__actions ${phones ? "is-board" : ""}`}>
+      <div className="fiesta-phone__answers fiesta-enorden__actions is-board">
         <button type="button" className="btn btn--ghost" disabled={!seq.length} onClick={() => move({ k: "undo" })}>
           {t("fiesta.games.enOrden.undo")}
         </button>

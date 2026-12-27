@@ -91,7 +91,7 @@ export default function RoomCodeButton({ label = false }: { label?: boolean }) {
               ) : (
                 <div className="room-players">
                   <RoomPlayersList />
-                  {mode && canChange && <p className="captain-note">★ {t(`${mode}.room.changeNote`)}</p>}
+                  {mode === "babel" && canChange && <p className="captain-note">★ {t("babel.room.changeNote")}</p>}
                 </div>
               )}
             </div>

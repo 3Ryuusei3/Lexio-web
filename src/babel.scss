@@ -1341,18 +1341,42 @@ button.game-hud__card.babel-level {
   border-bottom-right-radius: 0.6875rem;
 }
 // Waiting room: the captain
-.captain-badge {
-  padding: 0.125rem 0.625rem;
-  font-size: 0.875rem;
+// (only a crown, the same size in every row: with words, each row had its own
+// layout; asked for by the user)
+.captain-badge,
+.captain-make {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
   color: var(--clr-ink);
   background: var(--clr-accent-primary);
+  background-clip: padding-box;
   border: 0.125rem solid var(--clr-ink);
   border-radius: 0.5rem;
-  white-space: nowrap;
+
+  svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: currentColor;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linejoin: round;
+  }
 }
-.captain-make {
+.player-row .captain-make {
   color: var(--clr-accent-primary) !important;
-  white-space: nowrap;
+  background: var(--clr-dark);
+  cursor: pointer;
+
+  svg {
+    fill: none;
+  }
+  &:hover {
+    background: #2c0060;
+  }
 }
 .captain-note {
   margin: 0.75rem 0 0;

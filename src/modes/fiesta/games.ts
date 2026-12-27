@@ -22,6 +22,7 @@ import {
   byLength,
   cleanWord,
   letterCounts,
+  makesWord,
   missingLetters,
   pick,
   shuffle,
@@ -32,7 +33,8 @@ import {
 } from "./words";
 
 export interface GameContext {
-  /** Estándar: the boards, and every word that counts in them */
+  /** Estándar: the boards and their words (where any word is good, every
+   *  real one counts: `isWord`) */
   easy: string[];
   /** Experto: ¿EXISTE?'s real words, hard to believe */
   rare: string[];
@@ -72,6 +74,9 @@ export interface GameDef<R> {
   defaultTeam: FiestaTeam;
   /** Rounds in a row each time it comes out */
   rounds: number;
+  /** Someone is gone halfway: the round without them (left out: nothing in it
+   *  was only theirs, or the game sees to it on its own clock) */
+  leave?: (round: R, gone: number[], left: FiestaPlayer[]) => R;
   /** Answering early gives the speed bonus (see ./scoring) */
   speedBonus?: boolean;
   /** About how long it lasts (shown by the roulette) */
@@ -294,7 +299,7 @@ export const desorden: GameDef<DesordenRound> = {
     const w = up(cleanWord(value));
     if (!w) return null;
     const x = (state.x as DesordenX | undefined) ?? { last: {} };
-    if (!round.valid.includes(w)) {
+    if (w.length !== round.letters.length || !makesWord(round, w)) {
       return { ...state, x: { last: { ...x.last, [from]: { word: w, ok: false, reason: "notWord" } } } };
     }
     return {

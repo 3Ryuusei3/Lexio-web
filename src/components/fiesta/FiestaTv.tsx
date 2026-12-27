@@ -6,7 +6,7 @@ import useFiestaStore from "../../store/useFiestaStore";
 import { BabelTileCard } from "../../atoms/BabelCard";
 import { useRoomRealtimeStore } from "../../realtime/roomRealtime";
 import { advanceFiesta, changeGameFiesta, chooseGameFiesta, giveCaptainFiesta, practiceFiesta, stopPracticeFiesta } from "../../modes/fiesta/controller";
-import { canChangeGame, waitingForPick } from "../../modes/fiesta/engine";
+import { canChangeGame, canReplay, waitingForPick } from "../../modes/fiesta/engine";
 import { GAMES } from "../../modes/fiesta/registry";
 import { FINAL_ROUND, LAST_GAME } from "../../modes/fiesta/scoring";
 import { GAME_VIEWS, explainSteps } from "./games";
@@ -32,6 +32,7 @@ import FiestaGrid from "./FiestaGrid";
 import { ScoreTv } from "./FiestaScore";
 import TvFrame from "./TvFrame";
 import FiestaPodium from "./FiestaPodium";
+import { FiestaOptionsButton, OfflineNotice, controlParty, useOffline } from "./FiestaOptions";
 import FitText from "../../atoms/FitText";
 import KickButton from "../../atoms/KickButton";
 import WordListDisplay from "../../atoms/WordListDisplay";
@@ -113,6 +114,7 @@ function TopBar() {
       <StopPractice />
       {inGame && <span className="fiesta-tag">{t(`fiesta.team.${team}`)}</span>}
       {list === "juntos" && <GroupPoints />}
+      <FiestaOptionsButton className="fiesta-options-btn" />
     </header>
   );
 }
@@ -140,6 +142,7 @@ function PlayersStrip({ label, column = false }: { label?: string; column?: bool
   const list = useFiestaStore((s) => s.list);
   const long = useFiestaStore((s) => (s.game ? GAMES[s.game].kind === "long" : false));
   const captain = useFiestaStore((s) => s.captain);
+  const offline = useOffline();
   // The roulette's column: by ranking (together there's no ranking)
   const byRank = column && list !== "juntos";
   const ranked = byRank ? [...players].sort((a, b) => (scores[b.id] ?? 0) - (scores[a.id] ?? 0)) : players;
@@ -149,8 +152,9 @@ function PlayersStrip({ label, column = false }: { label?: string; column?: bool
       {label && <span className="fiesta-strip__label">{label}</span>}
       {ranked.map((p) => {
         const done = phase === "play" ? !long && !!answers[p.id] : phase === "explain" ? ready.includes(p.id) : false;
-        const status =
-          phase === "play" && !long
+        const status = offline.some((q) => q.id === p.id)
+          ? t("fiesta.options.off")
+          : phase === "play" && !long
             ? done
               ? t("fiesta.tv.ready")
               : t("fiesta.tv.thinking")
@@ -445,6 +449,7 @@ function HostContinue() {
   const phase = useFiestaStore((s) => s.phase);
   const waiting = useFiestaStore(waitingForPick);
   const canChange = useFiestaStore(canChangeGame);
+  const again = useFiestaStore(canReplay);
   useEffect(() => {
     if (!hold || waiting) return;
     const onKey = (e: KeyboardEvent) => {
@@ -467,6 +472,12 @@ function HostContinue() {
         {canChange && (
           <button type="button" className="btn btn--ghost fiesta-continue fiesta-continue--practice" onClick={() => changeGameFiesta()}>
             {t("fiesta.tv.changeGame")}
+          </button>
+        )}
+        {/* From a game's points: the same one again */}
+        {again && (
+          <button type="button" className="btn btn--ghost fiesta-continue fiesta-continue--practice" onClick={() => controlParty({ type: "replay" })}>
+            {t("fiesta.tv.replay")}
           </button>
         )}
         {/* From the rules: try a round first (it scores nothing) */}
@@ -550,12 +561,14 @@ export default function FiestaTv() {
           {phase === "roulette" && <GameProgress className="fiesta-progress--foot" />}
           {/* (the points screen lists everyone already: with many players
               the strip wrapped past the bottom) */}
-          {phase !== "roulette" && phase !== "score" && (
+          {/* (SOPA GIGANTE: its room is for the soup and its words) */}
+          {phase !== "roulette" && phase !== "score" && !(phase === "play" && game === "sopa") && (
             <PlayersStrip label={phase === "explain" ? t("fiesta.tv.areReady") : undefined} />
           )}
           <HostContinue />
         </div>
       </footer>
+      <OfflineNotice />
       <ReactionsLayer />
     </TvFrame>
   );

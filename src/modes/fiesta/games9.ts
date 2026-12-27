@@ -5,7 +5,7 @@
  */
 import { up, type GameDef, type PlayState } from "./games";
 import { addFound, emptyBoard, fullBoard, progressOf, typed, withLast, wordsOutcomes, type BoardX } from "./games2";
-import { byLength, pick, shuffle, unseen, type Rng } from "./words";
+import { byLength, isWord, pick, shuffle, unseen, type Rng } from "./words";
 
 export const SOPA_MS = 90000;
 export const SOPA_COLS = 18;
@@ -87,6 +87,7 @@ export const sopa: GameDef<SopaRound> = {
   create({ easy, rng, players, recent }) {
     const want = sopaWords(players.length);
     const known = new Set(easy);
+    const real = (w: string) => known.has(w) || isWord(w);
     const pool = unseen(byLength(easy, MIN_LEN, MAX_HIDDEN), recent);
     for (let tries = 0; tries < 6; tries++) {
       const grid: (string | null)[] = Array(SOPA_COLS * SOPA_ROWS).fill(null);
@@ -114,7 +115,7 @@ export const sopa: GameDef<SopaRound> = {
             const cells = sopaCells(start, way, len, SOPA_COLS, SOPA_ROWS);
             if (!cells) break;
             const w = cells.map((c) => letters[c]).join("");
-            if (!known.has(w) || hidden.has(w)) continue;
+            if (!real(w) || hidden.has(w)) continue;
             if (lines.some((l) => l.size > len && cells.every((c) => l.has(c)))) parts.add(up(w));
             else spots[up(w)] = cells;
           }
