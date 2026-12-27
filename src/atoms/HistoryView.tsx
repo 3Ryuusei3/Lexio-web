@@ -35,6 +35,7 @@ import BabelScoreBreakdown from "../components/babel/BabelScoreBreakdown";
 import ArcadeScoreBreakdown from "../components/arcade/ArcadeScoreBreakdown";
 import type { RunTotals } from "../modes/arcade/run";
 import BabelOwnedCards from "../components/babel/BabelOwnedCards";
+import { eventRewards } from "../modes/babel/eventRewards";
 import { BabelCardPeek } from "../components/babel/BabelPanels";
 import type { OwnedCard } from "../modes/babel/cards";
 import type { FloorResult, ScoreBreakdown } from "../modes/babel/economy";
@@ -805,6 +806,7 @@ function GameDetailBody({ game }: { game: HistoryGameDetail }) {
   // BABEL: its cards, boss, floors and score (from its score's details)
   const d = (game.details ?? {}) as BabelDetails;
   const { cards: babelCards, floors } = babelOf(d);
+  const babelEvents = eventRewards((d as { log?: unknown } | null | undefined)?.log, floors);
   const boss = typeof d.boss === "string" ? d.boss : null;
   const breakdown =
     isBabel && d.breakdown && typeof d.breakdown.total === "number"
@@ -1140,7 +1142,7 @@ function GameDetailBody({ game }: { game: HistoryGameDetail }) {
             ))}
           {tab === "cards" && (
             <div className="history-detail__cards">
-              <BabelOwnedCards split cards={babelCards} onPeek={setPeek} />
+              <BabelOwnedCards split cards={babelCards} events={babelEvents} onPeek={setPeek} />
             </div>
           )}
           {tab === "players" && seatsPanel}

@@ -27,7 +27,7 @@ export function nounLike(w: string, dict: Set<string>, language: "es" | "en"): b
 }
 /** Which language a dictionary is in (words each one has and the other
  *  hasn't) */
-const languageOf = (dict: Set<string>): "es" | "en" => (dict.has("with") ? "en" : "es");
+export const languageOf = (dict: Set<string>): "es" | "en" => (dict.has("with") ? "en" : "es");
 
 /** One word each: refused until it's one of `valid` (a try costs nothing) */
 function oneWord(

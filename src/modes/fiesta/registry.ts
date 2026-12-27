@@ -8,6 +8,7 @@ import { farol, telepatia, unica, type FarolRound } from "./games6";
 import { derrumbe, tictac } from "./games7";
 import { falso, type FalsoRound } from "./games8";
 import { sopa } from "./games9";
+import { cuenta, gritos, abecedario } from "./games10";
 import type { FiestaGameId } from "./types";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -38,6 +39,9 @@ export const GAMES: Record<FiestaGameId, GameDef<any>> = {
   derrumbe,
   falso,
   sopa,
+  cuenta,
+  abecedario,
+  gritos,
 };
 
 const STRINGS = (v: unknown): string[] => (Array.isArray(v) ? v.filter((w): w is string => typeof w === "string") : []);
@@ -68,8 +72,14 @@ export function wordsOfRound(game: FiestaGameId, round: unknown): string[] {
     case "unica":
     case "masLarga":
     case "tictac":
+    case "cuenta":
       // (no board: any of them would do)
       return STRINGS(r.valid);
+    case "abecedario":
+      return STRINGS(r.words);
+    case "gritos":
+      // (the ones that surely come out; the rest of its bank may not)
+      return STRINGS(r.bank).slice(0, 40);
     case "rellena":
       return [];
     default:

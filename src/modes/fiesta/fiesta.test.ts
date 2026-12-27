@@ -59,6 +59,7 @@ import {
 import { enOrden, memoriza, memorizaNext, memorizaShowing, ownersNow, type EnOrdenRound, type EnOrdenX } from "./games3";
 import { PRACTICE_MS, TRIAL_PLAN, TRIAL_SEED, act, advance, chooseGame, giveCaptain, goToGame, startParty, tick, type EngineCtx } from "./engine";
 import { MIN_CROWD } from "./games6";
+import { MIN_PAIR } from "./games10";
 import { buildPlan, gamesFor, speedAt, teamFor } from "./plan";
 import { modRules, scoreParts, streakMultiplier } from "./scoring";
 import { canForm, letterCounts, missingLetters, seededRng } from "./words";
@@ -118,7 +119,9 @@ describe("plan", () => {
     for (let i = 1; i < plan.length; i++) expect(plan[i]).not.toBe(plan[i - 1]);
     const shorts = plan.filter((g) => GAMES[g].kind === "short");
     const kinds = gamesFor("mezcla", "short").length;
-    expect(new Set(shorts.slice(0, kinds)).size).toBe(kinds);
+    // (as many as fit in a party of 20: there are more kinds than that)
+    const first = Math.min(kinds, shorts.length);
+    expect(new Set(shorts.slice(0, first)).size).toBe(first);
   });
 
   it("speeds up by quarters", () => {
@@ -176,7 +179,7 @@ describe("games build valid rounds", () => {
     for (const id of Object.keys(GAMES) as FiestaGameId[]) {
       const g = GAMES[id];
       expect(GAME_INFO[id], id).toEqual({ kind: g.kind, teams: g.teams, ...(g.retired ? { retired: true } : {}),
-        ...(GAME_INFO[id].minPlayers ? { minPlayers: MIN_CROWD } : {}),
+        ...(GAME_INFO[id].minPlayers ? { minPlayers: ["cuenta", "abecedario", "gritos"].includes(id) ? MIN_PAIR : MIN_CROWD } : {}),
         // (which need a main screen: phones.test.ts)
         ...(GAME_INFO[id].tv ? { tv: true } : {}),
       });

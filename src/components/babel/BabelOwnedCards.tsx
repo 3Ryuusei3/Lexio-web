@@ -1,7 +1,9 @@
 import { useTranslation } from "react-i18next";
 
-import BabelCard from "../../atoms/BabelCard";
+import BabelCard, { BabelEventRewardCard } from "../../atoms/BabelCard";
 import useBabelStore from "../../store/useBabelStore";
+import type { EventReward } from "../../modes/babel/eventRewards";
+import useEventRewards from "../../modes/babel/useEventRewards";
 import { CARD_BY_ID, type OwnedCard, isBonusCard, listedCards } from "../../modes/babel/cards";
 
 interface Props {
@@ -16,6 +18,8 @@ interface Props {
   newCardId?: string | null;
   /** Someone else's cards (a run in the history), not the run's */
   cards?: OwnedCard[];
+  /** …and that run's event rewards */
+  events?: EventReward[];
   /** A card tapped (to see it whole) */
   onPeek?: (card: OwnedCard) => void;
 }
@@ -29,11 +33,15 @@ export default function BabelOwnedCards({
   split = false,
   newCardId,
   cards: given,
+  events: givenEvents,
   onPeek,
 }: Props) {
   const { t } = useTranslation();
   const own = useBabelStore((s) => s.cards);
   const all = given ?? own;
+  // (the event's rewards that go on: with the cards, never to pick from)
+  const ownEvents = useEventRewards();
+  const events = selectable ? [] : given ? (givenEvents ?? []) : ownEvents;
   // (relics and old bonuses: their own column)
   const bonuses = selectable
     ? []
@@ -41,7 +49,7 @@ export default function BabelOwnedCards({
   const cards = listedCards(all);
   const shown = selectable ? cards.filter((c) => selectable.includes(c.id)) : cards;
 
-  if (shown.length + bonuses.length === 0) {
+  if (shown.length + bonuses.length + events.length === 0) {
     return <p className="babel-owned__empty">{t("babel.effects.none")}</p>;
   }
 
@@ -64,14 +72,30 @@ export default function BabelOwnedCards({
     </div>
   );
 
-  if (!split) return <div className="babel-owned">{list([...shown, ...bonuses])}</div>;
+  const eventList = events.length > 0 && (
+    <div className="babel-owned__list">
+      {events.map((r) => (
+        <BabelEventRewardCard key={r.id} reward={r} />
+      ))}
+    </div>
+  );
+
+  if (!split)
+    return (
+      <div className="babel-owned">
+        {list([...shown, ...bonuses])}
+        {eventList}
+      </div>
+    );
 
   const advantages = shown.filter((c) => CARD_BY_ID[c.id]?.kind === "advantage");
   const pacts = shown.filter((c) => CARD_BY_ID[c.id]?.kind === "pact");
   const strategies = shown.filter((c) => CARD_BY_ID[c.id]?.kind === "strategy");
+  // (the third kinds; two of them share a row)
+  const others = [strategies, bonuses, events].filter((k) => k.length).length;
   return (
     <div
-      className={`babel-owned babel-owned--split ${bonuses.length || strategies.length ? "has-bonus" : ""} ${bonuses.length && strategies.length ? "has-strategy" : ""}`}
+      className={`babel-owned babel-owned--split ${others ? "has-bonus" : ""} ${others > 1 ? "has-strategy" : ""} ${others > 2 ? "has-event" : ""}`}
     >
       <section className="babel-owned__column">
         <p className="babel-owned__title babel-owned__title--advantage">
@@ -110,6 +134,14 @@ export default function BabelOwnedCards({
             ({bonuses.length})
           </p>
           {list(bonuses)}
+        </section>
+      )}
+      {events.length > 0 && (
+        <section className="babel-owned__column">
+          <p className="babel-owned__title babel-owned__title--event">
+            {t("babel.owned.events")} ({events.length})
+          </p>
+          {eventList}
         </section>
       )}
     </div>

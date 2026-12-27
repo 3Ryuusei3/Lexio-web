@@ -49,10 +49,13 @@ export type FiestaGameId =
   | "derrumbe"
   | "falso"
   | "sopa"
+  | "gritos"
   // Short (added later)
   | "destapa"
   | "unica"
-  | "telepatia";
+  | "telepatia"
+  | "cuenta"
+  | "abecedario";
 
 /** TIC TAC: each order. Here and not with its game: the sounds' hook, which
  *  loads with the app, needs it, and it brought FIESTA's games along */

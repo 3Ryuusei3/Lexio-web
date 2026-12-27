@@ -7,6 +7,7 @@ import { BabelSideTower } from "../../atoms/BabelTower";
 import BabelOwnedCards from "./BabelOwnedCards";
 import BabelPanelActions from "./BabelPanelActions";
 import { BabelCardsPanel, BabelNextPanel, BabelRunStats } from "./BabelPanels";
+import { useCardCount } from "../../modes/babel/useEventRewards";
 import useBabelStore from "../../store/useBabelStore";
 import useGameFields from "../../store/useGameFields";
 import useMobileLayout from "../../hooks/useMobileLayout";
@@ -40,6 +41,7 @@ export default function BabelFloorSummary({
   const isMobile = useMobileLayout();
   const floor = useBabelStore((s) => s.floor);
   const allCards = useBabelStore((s) => s.cards);
+  const cardCount = useCardCount();
   const result = useBabelStore((s) => s.results[s.results.length - 1]);
   const multi = useBabelStore((s) => s.multi);
   // After the event's extra floor no card: on to the next floor
@@ -104,7 +106,7 @@ export default function BabelFloorSummary({
                 { key: "summary", label: t("babel.tabs.summary") },
                 {
                   key: "owned",
-                  label: t("babel.tabs.owned", { n: allCards.length }),
+                  label: t("babel.tabs.owned", { n: cardCount }),
                 },
               ]}
               active={tab}
@@ -126,7 +128,7 @@ export default function BabelFloorSummary({
                 // Desktop: the words over what comes next | your cards, each
                 // with its whole text (many: in two columns, and wider)
                 <div
-                  className={`babel-v4-panels babel-v4-panels--floor babel-summary-panels ${allCards.length > 4 ? "has-many" : ""}`}
+                  className={`babel-v4-panels babel-v4-panels--floor babel-summary-panels ${cardCount > 4 ? "has-many" : ""}`}
                 >
                   <div className="babel-summary-panels__main">
                     {words}

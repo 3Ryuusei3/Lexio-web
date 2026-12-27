@@ -42,7 +42,7 @@ const ctx = (seed: number, language: "es" | "en" = "es", recent?: Set<string>): 
   players: three,
   recent,
 });
-const CROWD = PLAYABLE_GAMES.filter((g) => GAME_INFO[g].minPlayers);
+const CROWD = PLAYABLE_GAMES.filter((g) => (GAME_INFO[g].minPlayers ?? 0) > 2);
 
 describe("games for three or more", () => {
   it("they are ÚNICA, TELEPATÍA and FAROL, and only come out with enough people", () => {

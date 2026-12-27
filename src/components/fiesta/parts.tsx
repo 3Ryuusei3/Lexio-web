@@ -594,6 +594,9 @@ const GAME_COLORS: Record<string, string> = {
   derrumbe: "var(--clr-mirrored)",
   falso: "var(--clr-lose-dim)",
   sopa: "var(--clr-babel)",
+  cuenta: "var(--clr-still)",
+  abecedario: "var(--clr-mirrored)",
+  gritos: "var(--clr-accent-primary)",
 };
 export const gameColor = (game: string) => GAME_COLORS[game] ?? "var(--clr-accent-primary)";
 

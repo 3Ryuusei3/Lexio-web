@@ -7,6 +7,7 @@ import BabelPanel from "../../atoms/BabelPanel";
 import BabelPanelActions from "./BabelPanelActions";
 import useBabelSound from "../../modes/babel/useBabelSound";
 import levelPassedSound from "../../assets/sounds/win.mp3";
+import { useCardCount } from "../../modes/babel/useEventRewards";
 import useBabelStore from "../../store/useBabelStore";
 import useMobileLayout from "../../hooks/useMobileLayout";
 import {
@@ -41,6 +42,7 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
   // After an elite floor: relics first
   const relics = !review && !!choice?.length && CARD_BY_ID[choice[0]]?.kind === "relic";
   const cards = useBabelStore((s) => s.cards);
+  const cardCount = useCardCount();
   const result = useBabelStore((s) => s.results[s.results.length - 1]);
   const echoPending = useBabelStore((s) => s.echoPending);
   const scissorsPending = useBabelStore((s) => s.scissorsPending);
@@ -233,7 +235,7 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
                 </p>
               )}
             {cardsRow}
-            {!review && (canSkip || canReroll || cards.length > 0) && (
+            {!review && (canSkip || canReroll || cardCount > 0) && (
               <div className="babel-choice__tools">
                 {canSkip && (
                   <button
@@ -269,13 +271,13 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
                   </button>
                 )}
                 {/* Your cards, without going back to the summary */}
-                {cards.length > 0 && (
+                {cardCount > 0 && (
                   <button
                     type="button"
                     className="btn btn--sm btn--ghost"
                     onClick={() => setCardsOpen(true)}
                   >
-                    {t("babel.tabs.owned", { n: cards.length })}
+                    {t("babel.tabs.owned", { n: cardCount })}
                   </button>
                 )}
               </div>

@@ -6,7 +6,7 @@ import BabelPanel from "../../atoms/BabelPanel";
 import { BossInfoButton, EliteInfoButton } from "../../atoms/BabelBossInfo";
 import StatBox from "../../atoms/StatBox";
 import BossIcon from "../../atoms/BossIcon";
-import BabelCard, { formatMultiplier } from "../../atoms/BabelCard";
+import BabelCard, { BabelEventRewardCard, formatMultiplier } from "../../atoms/BabelCard";
 import closeIcon from "../../assets/close.svg";
 import { FamilyGlyph } from "../../atoms/BabelGlyph";
 import { cardFamilies, familyCounts, type OwnedCard } from "../../modes/babel/cards";
@@ -20,6 +20,8 @@ import {
 } from "../../modes/babel/economy";
 import { BabelMini, BabelVotes } from "../../atoms/BabelCard";
 import { BabelCardsModal, Coin, HeartIcon } from "../../atoms/BabelFloorBar";
+import { EVENT_GLYPH, eventRewardParams } from "../../modes/babel/eventRewards";
+import useEventRewards from "../../modes/babel/useEventRewards";
 import useBabelStore from "../../store/useBabelStore";
 import { nextFloorNumbers } from "../../modes/babel/nextFloor";
 import useNextFloorContext from "../../modes/babel/useNextFloorContext";
@@ -58,18 +60,22 @@ export function BabelCardsPanel({
     ...listedCards(all),
     ...all.filter((c) => isBonusCard(c.id) || CARD_BY_ID[c.id]?.kind === "relic"),
   ];
+  // (and the event's rewards that go on, after them)
+  const events = useEventRewards();
+  const total = cards.length + events.length;
   const isNew = (id: string) => id === newCardId || newCardIds.includes(id);
   const [open, setOpen] = useState(false);
   // A row tapped: that card, whole, in a window
   const [peek, setPeek] = useState<string | null>(null);
   const peeked = peek ? cards.find((c) => c.id === peek) : undefined;
+  const peekedEvent = peek ? events.find((r) => `event:${r.id}` === peek) : undefined;
   return (
     <BabelPanel
       tone="cyan"
-      label={t("babel.tabs.owned", { n: cards.length })}
+      label={t("babel.tabs.owned", { n: total })}
       className="babel-cards-panel"
     >
-      {cards.length === 0 ? (
+      {total === 0 ? (
         <p className="babel-panel__empty">{t("babel.effects.none")}</p>
       ) : (
         <>
@@ -144,6 +150,35 @@ export function BabelCardsPanel({
                 </li>
               );
             })}
+            {events.map((r) => {
+              const name = t(`babel.event.${r.id}.name`);
+              return (
+                <li
+                  key={`event:${r.id}`}
+                  className={`babel-cards-panel__item is-event ${r.used ? "is-spent" : ""}`}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => setPeek(`event:${r.id}`)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setPeek(`event:${r.id}`);
+                    }
+                  }}
+                >
+                  <span className="babel-mini babel-mini--event" aria-hidden="true">
+                    <BabelGlyph id={EVENT_GLYPH[r.id]} />
+                  </span>
+                  <span className="babel-cards-panel__text">
+                    <strong>
+                      {r.used ? <s>{name}</s> : name}
+                      {r.used && <span className="babel-card__badge">{t("babel.used")}</span>}
+                    </strong>
+                    <small>{t(`babel.event.${r.id}.desc`, eventRewardParams(r))}</small>
+                  </span>
+                </li>
+              );
+            })}
           </ul>
           <button
             type="button"
@@ -168,6 +203,11 @@ export function BabelCardsPanel({
           spent={peeked.spent}
           onClose={() => setPeek(null)}
         />
+      )}
+      {peekedEvent && (
+        <PeekWindow label={t(`babel.event.${peekedEvent.id}.name`)} onClose={() => setPeek(null)}>
+          <BabelEventRewardCard reward={peekedEvent} variant="tall" />
+        </PeekWindow>
       )}
     </BabelPanel>
   );
@@ -198,7 +238,33 @@ export function BabelCardPeek({
   const owned = given ?? ownCards;
   const families = CARD_BY_ID[cardId]?.bonus ? [] : cardFamilies(cardId);
   const counts = familyCounts(owned);
-  // Phones: the window over the whole width, closed with the X on its corner
+  return (
+    <PeekWindow label={t(`babel.cards.${cardId}.name`)} onClose={onClose}>
+      <BabelCard cardId={cardId} upgraded={upgraded} power={power} count={count} spent={spent} />
+      {families.length > 0 && (
+        <div className="babel-card-peek__families">
+          <ul>
+            {families.map((f) => (
+              <li key={f}>
+                <span className={`babel-family babel-family--${f}`} aria-hidden="true">
+                  <FamilyGlyph family={f} />
+                </span>
+                <strong>{t(`babel.families.${f}`)}</strong>
+                <small>{t("babel.familyInfo.owned", { count: counts[f] ?? 0 })}</small>
+              </li>
+            ))}
+          </ul>
+          <p>{t("babel.familyInfo.desc")}</p>
+        </div>
+      )}
+    </PeekWindow>
+  );
+}
+
+/** The window of one card. Phones: over the whole width, closed with the X on
+ *  its corner */
+function PeekWindow({ label, onClose, children }: { label: string; onClose: () => void; children: React.ReactNode }) {
+  const { t } = useTranslation();
   const isMobile = useMobileLayout();
   return createPortal(
     <div className="modal open" onClick={onClose} role="presentation">
@@ -207,7 +273,7 @@ export function BabelCardPeek({
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
-        aria-label={t(`babel.cards.${cardId}.name`)}
+        aria-label={label}
       >
         {isMobile && (
           <button
@@ -220,23 +286,7 @@ export function BabelCardPeek({
             <img src={closeIcon} alt="" width={16} height={16} />
           </button>
         )}
-        <BabelCard cardId={cardId} upgraded={upgraded} power={power} count={count} spent={spent} />
-        {families.length > 0 && (
-          <div className="babel-card-peek__families">
-            <ul>
-              {families.map((f) => (
-                <li key={f}>
-                  <span className={`babel-family babel-family--${f}`} aria-hidden="true">
-                    <FamilyGlyph family={f} />
-                  </span>
-                  <strong>{t(`babel.families.${f}`)}</strong>
-                  <small>{t("babel.familyInfo.owned", { count: counts[f] ?? 0 })}</small>
-                </li>
-              ))}
-            </ul>
-            <p>{t("babel.familyInfo.desc")}</p>
-          </div>
-        )}
+        {children}
         {!isMobile && (
           <button type="button" className="btn btn--babel" autoFocus onClick={onClose}>
             {t("common.close")}

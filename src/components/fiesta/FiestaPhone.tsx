@@ -283,7 +283,7 @@ function Result() {
   const short = !!game && GAMES[game].kind === "short";
   // No main screen: a long game's words, and what each one wrote
   const board = phones && !short ? review : null;
-  const wrote = phones && (game === "unica" || game === "telepatia");
+  const wrote = phones && (game === "unica" || game === "telepatia" || game === "cuenta" || game === "abecedario");
   // Always how YOU did; together, also how the team did
   const verdict = o?.ok === true ? "right" : o?.ok === false ? "wrong" : "none";
   const words = short
