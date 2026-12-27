@@ -453,6 +453,8 @@
 /* Phones: REVELAR / OCULTAR big enough to tap (the small button rules
    shrank it to a sliver) */
 html.mobile .modal__content.mechanic-card .btn.btn--xs.mechanic-card__reveal{margin-top:-.125rem;padding:.5rem 1.5rem;font-size:1rem;border-radius:.75rem}
+/* A challenge's chip: a pill, as everywhere in the game (.mechanic-chip) */
+:is(.ob,.mechanic-card) .howto-chip:is(.howto-chip--still,.howto-chip--lightning,.howto-chip--dark,.howto-chip--fake,.howto-chip--hidden,.howto-chip--mirrored,.howto-chip--first){border-radius:999px}
 /* A challenge met for the first time in the game: its card before the level */
 .mechanic-card__kicker{font-family:var(--font-display);font-size:1rem;letter-spacing:.06em;color:var(--clr-accent-primary);animation:babel-chest-pop .4s cubic-bezier(.2,1.6,.4,1) both}
 

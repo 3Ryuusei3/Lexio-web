@@ -112,6 +112,23 @@
     width: 64%;
     height: 64%;
   }
+  // A perfect floor: INFINITO's star, on its right edge (over the floors
+  // around it); an elite one, on the left: that is the door it was played by
+  &__star {
+    --star: 1.625rem;
+    position: absolute;
+    z-index: 2;
+    top: 50%;
+    right: calc(var(--star) * -0.5);
+    width: var(--star);
+    height: var(--star);
+    margin-top: calc(var(--star) * -0.5);
+
+    &.is-left {
+      right: auto;
+      left: calc(var(--star) * -0.5);
+    }
+  }
   // You are here: an arrow by the floor
   &__you {
     position: absolute;
@@ -394,6 +411,9 @@ html:not(.mobile) .babel-screen--end .top-scores__head {
       --awning: 2.25rem;
       font-size: 2.5rem;
     }
+    .babel-spire__star {
+      --star: 5rem;
+    }
     .babel-spire__you {
       left: -2.5rem;
       margin-top: -1.125rem;
@@ -484,6 +504,10 @@ html:not(.mobile) .babel-screen--end .top-scores__head {
   &.is-won.is-out .babel-climb__lift {
     // (once it is full: the jump, its tiles and the sign)
     animation: babel-climb-won 0.4s 0.75s cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+  // (perfect: its star, right after)
+  &.is-won .is-current > .babel-spire__star {
+    animation: babel-climb-star 0.5s 0.95s cubic-bezier(0.3, 1.7, 0.5, 1) backwards;
   }
   &.is-won .babel-climb__sign > .screen-ribbon {
     animation-delay: 0.7s;
@@ -636,6 +660,9 @@ html.is-climbing .babel-screen--event :is(.babel-event-cover, .babel-event-cover
     margin-left: -7.5rem;
   }
   .babel-climb__tower.babel-spire {
+    .babel-spire__star {
+      --star: 3.5rem;
+    }
     .babel-spire__room {
       font-size: 2.75rem;
     }
@@ -691,6 +718,11 @@ html.is-climbing .babel-screen--event :is(.babel-event-cover, .babel-event-cover
 @keyframes babel-climb-won {
   40% {
     scale: 1.06;
+  }
+}
+@keyframes babel-climb-star {
+  from {
+    transform: scale(0) rotate(-90deg);
   }
 }
 @keyframes babel-climb-burst {
