@@ -8360,9 +8360,25 @@ html:not(.mobile) .selectedLetter {
       color: var(--clr-muted);
       text-shadow: none;
     }
+    &.is-easy {
+      color: var(--clr-win);
+    }
+    &.is-medium {
+      color: var(--clr-accent-primary);
+    }
+    &.is-hard {
+      color: var(--clr-lose);
+    }
   }
   .babel-next-panel__grid.daily-info-panel__grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  // (phones: the pill on top already says it)
+  .babel-next-panel__cell.is-difficulty {
+    display: none;
+  }
+  .babel-next-panel__cell.is-words dd {
+    color: var(--clr-still);
   }
   &__chips {
     display: flex;
@@ -8411,6 +8427,23 @@ html:not(.mobile) .daily-info-panel {
     }
     dd {
       font-size: 2.125rem;
+    }
+    &.is-difficulty {
+      display: flex;
+
+      dd {
+        font-size: 1.5rem;
+        line-height: 1.4167;
+      }
+      &.is-easy dd {
+        color: var(--clr-win);
+      }
+      &.is-medium dd {
+        color: var(--clr-accent-primary);
+      }
+      &.is-hard dd {
+        color: var(--clr-lose);
+      }
     }
   }
   &__none {
@@ -10465,6 +10498,45 @@ html:not(.mobile) {
   border: var(--ink-w) dashed var(--clr-border-primary);
   border-radius: 999px;
 
+  .is-easy > &,
+  .is-medium > &,
+  .is-hard > & {
+    color: var(--clr-ink);
+    border-style: solid;
+    border-color: var(--clr-ink);
+    box-shadow: 0 0.1875rem 0 var(--clr-ink);
+  }
+  .is-easy > & {
+    background: var(--clr-win);
+  }
+  .is-medium > & {
+    background: var(--clr-accent-primary);
+  }
+  .is-hard > & {
+    background: var(--clr-lose);
+  }
+}
+// Desktop: the difficulty's cell takes its colour too
+html:not(.mobile) .daily-info-panel .babel-next-panel__cell.is-difficulty {
+  &.is-easy {
+    border-color: var(--clr-win);
+    background: #362489;
+    background: color-mix(in srgb, var(--clr-win) 14%, var(--clr-dark));
+  }
+  &.is-medium {
+    border-color: var(--clr-accent-primary);
+    background: #561d6c;
+    background: color-mix(
+      in srgb,
+      var(--clr-accent-primary) 14%,
+      var(--clr-dark)
+    );
+  }
+  &.is-hard {
+    border-color: var(--clr-lose);
+    background: #550b7c;
+    background: color-mix(in srgb, var(--clr-lose) 14%, var(--clr-dark));
+  }
 }
 
 // The room keeps its mode's colour (the page's tint, and its ribbon says
@@ -13936,17 +14008,16 @@ html:not(.mobile) .room-create-line > * {
   }
 }
 
-// iOS 26+ (installed app): no black-translucent status bar any more, so
-// the page starts below it and out of the system's blur (Apple's advice).
-// What paints that bar is <html>'s background (:root, --page-top); this line
-// is only for versions that take it from a fixed element on the top edge, as
-// Safari's tabs do. The same colour in both
+// The strip with the time, only where the page goes under it (a safe area on
+// top). On iOS 26 the installed app starts below it: there it has no height,
+// and what paints that bar is <html>'s background (:root, --page-top). Never
+// a minimum height: scrolling, it was a line across the page
 #status-bar-fill {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  height: max(env(safe-area-inset-top, 0px), 4px);
+  height: env(safe-area-inset-top, 0px);
   z-index: 10000;
   pointer-events: none;
   background-color: var(--page-top);
@@ -14448,6 +14519,12 @@ html .access-modal .access-modal__legal {
     font-size: 0.6875rem;
     color: var(--clr-text-secondary);
 
+    &.is-still {
+      color: var(--clr-still);
+    }
+    &.is-lose {
+      color: var(--clr-lose);
+    }
     &.is-gold {
       color: var(--clr-accent-primary);
     }

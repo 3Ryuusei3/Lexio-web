@@ -452,8 +452,8 @@ function ArcadeEraEnd({
   const myName = useMyName();
   const sideNext = (
     <>
-      <ArcadeEraRulesPanel era={next} />
       <ArcadeRetosPanel />
+      <ArcadeEraRulesPanel era={next} />
     </>
   );
   return (
@@ -479,8 +479,8 @@ function ArcadeEraEnd({
         </>
       ) : (
         // Desktop, like a level's summary: the era's numbers, the last words
-        // and the next level; down the right side, the next era's rules and
-        // the level's challenges (what it gave had its own screen before)
+        // and the next level; down the right side, the level's challenges
+        // (always on top) and the next era's rules (what it gave had its own screen before)
         <div className="arcade-board">
           <div className="arcade-board__main">
             <ArcadeStats points={eraTotal} pointsLabel={t("arcade.statEraPoints")} />
