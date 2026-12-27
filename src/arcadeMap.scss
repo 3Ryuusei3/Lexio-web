@@ -313,15 +313,6 @@
     right: -0.95em;
     width: 2.3em;
     height: 2.3em;
-    overflow: visible;
-
-    path {
-      fill: var(--clr-win);
-      stroke: var(--clr-ink);
-      stroke-width: 6;
-      stroke-linejoin: round;
-      paint-order: stroke;
-    }
   }
   .is-vortex &__star {
     top: -0.5em;
@@ -405,5 +396,18 @@
   to {
     opacity: 0;
     transform: rotate(var(--a)) translateX(5.4em) rotate(120deg);
+  }
+}
+
+// Perfect: the same star on INFINITO's map and BABEL's tower
+.perfect-star {
+  overflow: visible;
+
+  path {
+    fill: var(--clr-win);
+    stroke: var(--clr-ink);
+    stroke-width: 6;
+    stroke-linejoin: round;
+    paint-order: stroke;
   }
 }

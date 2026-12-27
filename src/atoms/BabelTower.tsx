@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import useBabelStore from "../store/useBabelStore";
 import useMobileLayout from "../hooks/useMobileLayout";
 import BossIcon from "./BossIcon";
+import PerfectStar from "./PerfectStar";
 
 import { computeEffects } from "../modes/babel/cards";
 import {
@@ -109,6 +110,9 @@ export default function BabelTower({
     // Between floors: the one you go up to next
     const next = between && !stopNext && !quiet && f === floor + 1;
     const fork = ELITE_FLOORS.includes(f);
+    // (the event's extra floor has the number of the one before it)
+    const perfect =
+      done && results.some((r) => r.floor === f && r.perfect && r.passed !== false && !r.bonus);
     const state = done ? "is-done" : now ? (lost ? "is-lost" : "is-now") : next ? "is-next" : "";
     // Crossroads. Played: the door taken lit, the other off; next: the one
     // chosen (both while none is)
@@ -144,7 +148,11 @@ export default function BabelTower({
         key={f}
         className={`babel-spire__floor ${f === BOSS_FLOOR ? "is-top" : ""} ${f === floor ? "is-current" : ""}`}
         style={{ "--f": f } as CSSProperties}
+        title={perfect ? t("babel.score.perfect") : undefined}
       >
+        {perfect && (
+          <PerfectStar className={`babel-spire__star ${elitePath ? "is-left" : ""}`} />
+        )}
         {(next || now) && you}
         {fork ? (
           <>

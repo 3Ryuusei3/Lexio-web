@@ -29,13 +29,12 @@ import {
   type SceneLayer,
 } from "../../modes/arcade/landscape";
 import type { RoundOutcome } from "../../modes/arcade/run";
+import PerfectStar from "../../atoms/PerfectStar";
 import { sfx } from "../../utils/sfx";
 
 type Mark = "next" | "lost" | "repeat" | "done";
 
 const ARMS = vortexArms();
-const STAR =
-  "M0 -25L7.3 -9.6L24 -7.6L11.6 3.9L14.8 20.4L0 12.4L-14.8 20.4L-11.6 3.9L-24 -7.6L-7.3 -9.6Z";
 /** A threshold passed: the little tiles that fly out of it */
 const BURST = 10;
 /** The level played fills up once the screen has settled */
@@ -192,11 +191,7 @@ const LevelTile = memo(function LevelTile({
         )}
         <b className={level > 99 ? "is-long" : ""}>{state === "failed" ? "✕" : level}</b>
       </span>
-      {star && (
-        <svg className="arcade-map__star" viewBox="-32 -32 64 64">
-          <path d={STAR} />
-        </svg>
-      )}
+      {star && <PerfectStar className="arcade-map__star" />}
     </span>
   );
 });

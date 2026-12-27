@@ -207,6 +207,9 @@ export default function BabelClimb({ hold }: { hold: boolean }) {
 
   if (!show) return null;
   const { floor, stop } = show;
+  const perfect = useBabelStore
+    .getState()
+    .results.some((r) => r.floor === floor && r.perfect && r.passed !== false && !r.bonus);
   const won = show.kind === "won";
   const next = floor + 1;
   const lit = step === "lit" || step === "out";
@@ -282,7 +285,7 @@ export default function BabelClimb({ hold }: { hold: boolean }) {
             }`}
           >
             {passedSign
-              ? t("babel.choice.title", { floor })
+              ? t(perfect ? "babel.choice.perfect" : "babel.choice.title", { floor })
               : building
                 ? t("babel.ante.title", { floor })
                 : toStop
