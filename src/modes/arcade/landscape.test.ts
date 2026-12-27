@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  levelWay,
   BIOME_COUNT,
   HALF_VIEW,
   eraColor,
@@ -133,5 +134,17 @@ describe("INFINITO's map", () => {
           expect(degrees > 275 && degrees < 345, `${color} ${degrees}`).toBe(false);
         }
       }
+  });
+});
+
+describe("the way of a game's start (JourneyStart)", () => {
+  it("has era 1's levels from the first one, each further on, and one more", () => {
+    const { tiles, from, to } = levelWay(2, 2);
+    expect(tiles.map((x) => x.level)).toEqual([1, 2, 3, 4]);
+    expect(tiles.every((x, i) => !i || x.x > tiles[i - 1].x)).toBe(true);
+    expect(from).toBeLessThan(to);
+  });
+  it("the walk between levels still shows only the next one ahead", () => {
+    expect(levelWay(5).tiles.map((x) => x.level)).toEqual([3, 4, 5, 6]);
   });
 });

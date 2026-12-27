@@ -99,11 +99,6 @@
     transform: rotate(6deg);
   }
 }
-@keyframes rule-gold {
-  to {
-    fill: #ffcc1f;
-  }
-}
 @keyframes rule-fillbar {
   0% {
     transform: scaleX(0);
@@ -127,6 +122,10 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+// (era 1: only its hints)
+.era-rules--one {
+  grid-template-columns: minmax(0, 1fr);
 }
 .era-rule {
   position: relative;

@@ -7,6 +7,10 @@ Cosas que queremos hacer más adelante o que están sin decidir. No son tareas e
 - SPRINT, resuelto en parte (diciembre de 2026): en cada nivel puntúan las mejores palabras del grupo, tantas como se le piden a uno solo (ver `sprint.md`). Si el ranking se sigue llenando de grupos: pestañas SOLO y GRUPO. INFINITO y BABEL siguen pendientes.
 - Pedir más palabras al grupo, descartado por el usuario: cuesta mucho avanzar. Si se retoma: que cada palabra valga menos según cuántos juegan, o rankings aparte para grupos, igual en todos los modos. Decidir también qué hacer con las puntuaciones ya guardadas.
 
+## INFINITO: pendiente de revisar, de la era 21 en adelante
+- Las eras 11–20 son las diez tierras «BAJO EL ECLIPSE»; de la 21 en adelante se repiten con el mismo nombre y el mismo aspecto (la 21 es igual que la 11, la 31 también). Hacen falta más de 60 niveles para verlo.
+- Propuesta sin decidir: una tercera vuelta con otro nombre y otro cielo («LAS COLINAS DEL FIN DEL MUNDO», cielo rojo oscuro y brasas en vez del eclipse) y, desde la 31, alternar las dos. Se toca en `modes/arcade/landscape.ts` (`isDarkEra`), `scenes/scenes.ts` y `arcade.landNight`.
+
 ## Móvil: todo más grande y teclado propio
 - Que el tablero (fichas y palabras) se pueda ver más grande en el móvil.
 - Para ganar espacio, volver a probar un **teclado nuestro** en vez del del sistema: las letras de la palabra (o un QWERTY / ABC propio) dentro de la página, con el campo en `inputmode="none"` para que no salga el teclado del móvil. Ventajas: el alto es fijo y conocido (adiós a `KeyboardReserve` y a los saltos cuando el teclado abre o cierra), las fichas pueden ocupar el hueco que deja y se puede pintar como el juego. A vigilar: escribir rápido (pulsación sin retraso, varias teclas a la vez), borrar y enviar a mano, el caso de quien prefiere su teclado (dejar elegirlo en AJUSTES), y las salas, donde los móviles escriben mucho.
