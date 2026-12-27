@@ -3,6 +3,7 @@ import { supabase } from "../lib/supabase";
 import { isDailyBoard } from "../modes/daily/board";
 import { notifyOwnScore } from "../realtime/scoresRealtime";
 import { getDeviceId } from "../utils/deviceId";
+import { LOCAL_APP, notSentHere } from "../utils/localApp";
 import { isNetworkError } from "../utils/online";
 import { queuePendingScore } from "./pendingScores";
 import type {
@@ -39,6 +40,7 @@ export interface DailyScoreParams {
 export const sendDailyChallengeScore = async (
   params: DailyScoreParams,
 ): Promise<{ data: DailySaved | null; error: PostgrestError | null }> => {
+  if (LOCAL_APP) return notSentHere("daily");
   const args = {
     p_name: params.name,
     p_score: params.score,

@@ -4,6 +4,7 @@
  * by the app (history/recorder.ts); room games are archived by the server.
  * Without the migration (PGRST202) everything here is off and quiet.
  */
+import { LOCAL_APP } from "../utils/localApp";
 import { supabase } from "../lib/supabase";
 import { getDeviceId } from "../utils/deviceId";
 import { isInstalledPwa } from "../utils/pwa";
@@ -88,7 +89,7 @@ export async function startGameRow(args: {
   rounds: HistoryRound[];
   totals: GameTotals;
 }): Promise<number | null> {
-  if (missing) return null;
+  if (missing || LOCAL_APP) return null;
   const { data, error } = await supabase.rpc("start_game", {
     p_mode: args.mode,
     p_difficulty: args.difficulty,

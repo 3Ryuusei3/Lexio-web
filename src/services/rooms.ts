@@ -2,6 +2,7 @@ import { supabase } from "../lib/supabase";
 import { markScoreSaved } from "../realtime/scoresRealtime";
 import { PostgrestError } from "@supabase/supabase-js";
 import { getDeviceId } from "../utils/deviceId";
+import { LOCAL_APP, notSentHere } from "../utils/localApp";
 import { isNetworkError } from "../utils/online";
 import { queuePendingScore, type RoomsScoreArgs } from "./pendingScores";
 
@@ -232,6 +233,7 @@ export async function insertScore(
 export async function sendScoreWithNextId(
   a: RoomsScoreArgs,
 ): Promise<DbResponse<ScoreRecord[]>> {
+  if (LOCAL_APP) return notSentHere("infinite");
   try {
     const base = {
       p_name: a.name,
