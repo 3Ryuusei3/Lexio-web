@@ -29,7 +29,11 @@ import {
   useContinueLabel,
   useExplainParams,
   useMe,
+  usePhones,
 } from "./parts";
+import { useReview } from "./review";
+import Whose from "./Whose";
+import WordListDisplay from "../../atoms/WordListDisplay";
 import { canChangeGame, waitingForPick } from "../../modes/fiesta/engine";
 import { GAMES } from "../../modes/fiesta/registry";
 import { AHORCADO_TURN_MS } from "../../modes/fiesta/games4";
@@ -42,7 +46,6 @@ import { TypingContext, keepsKeyboard, openFiestaKeyboard, typesIn } from "./Wor
 import KeyboardReserve from "../../atoms/KeyboardReserve";
 import useMobileLayout from "../../hooks/useMobileLayout";
 import { Reel } from "./FiestaReel";
-import { hostPlaysNow } from "../../hooks/useHostPlays";
 import FiestaGrid from "./FiestaGrid";
 import { ScorePhone } from "./FiestaScore";
 import FiestaPodium from "./FiestaPodium";
@@ -82,9 +85,6 @@ function TurnClock({ game }: { game: FiestaGameId }) {
   // Between turns (passing it on): a full bar
   return <PhoneClock turn={{ left: at === null ? total : at + total - elapsed, total }} />;
 }
-
-/** No main screen: what it would show, on the phones */
-const usePhones = () => useFiestaStore((s) => s.phones) || hostPlaysNow();
 
 function LookAtTv({ sub }: { sub?: string }) {
   const { t } = useTranslation();
@@ -274,18 +274,23 @@ function Result() {
   const scores = useFiestaStore((s) => s.scores);
   const game = useFiestaStore((s) => s.game);
   const list = useFiestaStore((s) => s.list);
+  const players = useFiestaStore((s) => s.players);
   const phones = usePhones();
+  const review = useReview();
   if (!result || !me) return <LookAtTv />;
   const o = result.players[me.id];
   const juntos = result.team === "juntos";
   const short = !!game && GAMES[game].kind === "short";
+  // No main screen: a long game's words, and what each one wrote
+  const board = phones && !short ? review : null;
+  const wrote = phones && (game === "unica" || game === "telepatia");
   // Always how YOU did; together, also how the team did
   const verdict = o?.ok === true ? "right" : o?.ok === false ? "wrong" : "none";
   const words = short
     ? { right: "fiesta.result.youRight", wrong: "fiesta.result.youWrong", none: "fiesta.result.youNone" }
     : { right: "fiesta.result.right", wrong: "fiesta.result.wrong", none: "fiesta.result.none" };
   return (
-    <div className="fiesta-phone__center fiesta-phone__result">
+    <div className={`fiesta-phone__center fiesta-phone__result ${board ? "has-words" : wrote ? "has-whose" : ""}`}>
       <div className={`fiesta-phone__verdict ${verdict === "right" ? "is-good" : verdict === "wrong" ? "is-bad" : "is-none"}`}>
         {/* (a game may say it its own way: ÚNICA's «¡REPETIDA!») */}
         <span>{t([`fiesta.games.${game}.verdict.${verdict}`, words[verdict]])}</span>
@@ -297,6 +302,16 @@ function Result() {
           {t(result.revealKey, { word: result.revealWord })}
         </p>
       )}
+      {wrote && (
+        <Whose
+          list={players.map((p) => ({
+            key: String(p.id),
+            word: result.players[p.id]?.label ?? "–",
+            player: p,
+            tone: result.players[p.id]?.ok ? "good" : "",
+          }))}
+        />
+      )}
       {juntos && (
         <span className={`fiesta-tag ${result.teamOk ? "fiesta-tag--good" : "fiesta-tag--pink"}`}>
           {t(short ? (result.teamOk ? "fiesta.result.teamPassed" : "fiesta.result.teamFailed") : result.teamOk ? "fiesta.result.teamDone" : "fiesta.result.teamNotDone")}
@@ -305,6 +320,7 @@ function Result() {
       <ScoreChips o={o} />
       {result.endKey && <p className="fiesta-phone__ask">{t(result.endKey)}</p>}
       {list !== "juntos" && <p className="fiesta-phone__ask fiesta-phone__sum">{t("fiesta.phone.total", { n: scores[me.id] ?? 0 })}</p>}
+      {board && <WordListDisplay lastLevelWords={board.words} columns={3} title={t(board.title)} playerName={me.name} showOthers />}
       <PhaseCountdown label={t("fiesta.phone.nextIn")} />
       {!phones && <p className="fiesta-phone__hint fiesta-phone__look-tv">{t("fiesta.phone.lookTv")}</p>}
     </div>

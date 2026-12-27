@@ -27,6 +27,7 @@ export function Table<T>({
   columns,
   rowKey,
   to,
+  onRow,
   initialSort,
   limit,
   totals,
@@ -37,6 +38,8 @@ export function Table<T>({
   rowKey: (row: T, i: number) => string | number;
   /** Where a row leads: the whole row, and its first text column as a link */
   to?: (row: T) => string | null | undefined;
+  /** …or what it opens here (null: nothing) */
+  onRow?: (row: T) => (() => void) | null;
   initialSort?: { key: string; desc?: boolean };
   limit?: number;
   totals?: Record<string, ReactNode>;
@@ -85,12 +88,13 @@ export function Table<T>({
         <tbody>
           {sorted.slice(0, shown).map((r, i) => {
             const link = to?.(r);
+            const open = link ? null : onRow?.(r);
             return (
               <tr
                 key={rowKey(r, i)}
-                className={link ? "is-link" : ""}
+                className={link || open ? "is-link" : ""}
                 // (its own links and buttons do their thing)
-                onClick={link ? (e) => !(e.target as Element).closest("a, button") && go(link) : undefined}
+                onClick={link || open ? (e) => !(e.target as Element).closest("a, button") && (link ? go(link) : open?.()) : undefined}
               >
                 {columns.map((c) => {
                   const cell = c.render ? c.render(r) : (c.value(r) ?? "–");
@@ -100,6 +104,10 @@ export function Table<T>({
                         <a className="adm-row-link" href={link}>
                           {cell}
                         </a>
+                      ) : open && c.key === linkKey ? (
+                        <button type="button" className="adm-row-open" onClick={open}>
+                          {cell}
+                        </button>
                       ) : (
                         cell
                       )}

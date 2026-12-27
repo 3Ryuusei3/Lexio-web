@@ -12,8 +12,8 @@ export interface GameInfo {
   retired?: boolean;
   /** Players it needs: with fewer it never comes out */
   minPlayers?: number;
-  /** Part of it is only on the main screen (the letters to memorize, the
-   *  board to fill, what the group knows): not in a party without one */
+  /** It needs the main screen (SOPA GIGANTE: it doesn't fit on a phone):
+   *  not in a party without one */
   tv?: boolean;
 }
 
@@ -24,8 +24,8 @@ export const GAME_INFO: Record<FiestaGameId, GameInfo> = {
   rellena: { kind: "short", teams: ["juntos", "todos"] },
   sinLaE: { kind: "short", teams: ["todos", "juntos"] },
   correcta: { kind: "short", teams: ["todos", "juntos"] },
-  memoriza: { kind: "long", teams: ["todos", "juntos"], tv: true },
-  enOrden: { kind: "long", teams: ["juntos"], tv: true },
+  memoriza: { kind: "long", teams: ["todos", "juntos"] },
+  enOrden: { kind: "long", teams: ["juntos"] },
   bailan: { kind: "long", teams: ["todos", "juntos"], retired: true },
   patata: { kind: "long", teams: ["juntos"] },
   masLarga: { kind: "long", teams: ["todos", "juntos"] },
@@ -36,13 +36,14 @@ export const GAME_INFO: Record<FiestaGameId, GameInfo> = {
   ahorcado: { kind: "long", teams: ["todos", "juntos"] },
   destapa: { kind: "short", teams: ["todos", "juntos"] },
   escalera: { kind: "long", teams: ["juntos", "todos"] },
-  lexidle: { kind: "long", teams: ["todos", "juntos"], tv: true },
-  parejas: { kind: "long", teams: ["todos"], tv: true },
+  lexidle: { kind: "long", teams: ["todos", "juntos"] },
+  parejas: { kind: "long", teams: ["todos"] },
   unica: { kind: "short", teams: ["todos"], minPlayers: 3 },
   telepatia: { kind: "short", teams: ["juntos"], minPlayers: 3 },
   farol: { kind: "long", teams: ["todos"], minPlayers: 3 },
   derrumbe: { kind: "long", teams: ["todos", "juntos"] },
   falso: { kind: "long", teams: ["todos", "juntos"] },
+  sopa: { kind: "long", teams: ["todos", "juntos"], tv: true },
 };
 
 /** Games a party can play (not the retired ones) */

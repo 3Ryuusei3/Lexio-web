@@ -22,6 +22,7 @@ import { GAME_VIEWS_5 } from "./games5";
 import { GAME_VIEWS_6 } from "./games6";
 import { GAME_VIEWS_7 } from "./games7";
 import { GAME_VIEWS_8 } from "./games8";
+import { GAME_VIEWS_9 } from "./games9";
 import WordEntry from "./WordEntry";
 
 export interface PhoneProps<R> {
@@ -306,6 +307,7 @@ export const GAME_VIEWS: Record<
   ...GAME_VIEWS_6,
   ...GAME_VIEWS_7,
   ...GAME_VIEWS_8,
+  ...GAME_VIEWS_9,
 };
 /* eslint-enable @typescript-eslint/no-explicit-any */
 

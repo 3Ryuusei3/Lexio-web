@@ -1445,9 +1445,9 @@ export const CARDS: CardDefinition[] = [
     kind: "advantage",
     rarity: "common",
     upgradable: true,
-    // Soborno (Mecenas until December 2026): a hint for every 6 coins (5
-    // mejorado; 10 / 6 before), no cap
-    apply: (e, up) => ({ ...e, patronEvery: up ? 5 : 6, patronMax: NO_CAP }),
+    // Soborno (Mecenas until December 2026): a hint for every 7 coins (5
+    // mejorado; 6 / 5 and 10 / 6 before), no cap
+    apply: (e, up) => ({ ...e, patronEvery: up ? 5 : 7, patronMax: NO_CAP }),
   },
   {
     // Caja fuerte: leaving the shop, +20 % of the coins left, up to 15

@@ -49,8 +49,13 @@ describe("INFINITO's map", () => {
 
   // (asked for by the user: the phones' status bar goes on into the page)
   it("every page starts, at the top, in the colour given to the status bar", () => {
-    for (const id of ["home", "classic", "babel", "sprint", "daily", "fiesta", "era-3", "era-14"] as SceneId[])
+    for (const id of ["home", "classic", "babel", "sprint", "daily", "era-3", "era-14"] as SceneId[])
       expect(sceneOf(id).draw(390, 844, "x"), id).toContain(`<stop offset="0" stop-color="${sceneOf(id).top}"/>`);
+    // (FIESTA: over its sky, the curtain's rail, right across and painted last)
+    for (const w of [390, 1440])
+      expect(sceneOf("fiesta").draw(w, 844, "x")).toMatch(
+        new RegExp(`<rect x="0" y="0" width="${w}" height="\\d+" rx="0" fill="${sceneOf("fiesta").top}" opacity="1"/>$`),
+      );
   });
 
   // (asked for by the user: never through white, nor the game's own purple)

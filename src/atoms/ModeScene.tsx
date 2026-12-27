@@ -113,9 +113,10 @@ function Tower({ floor, thumb }: { floor: number; thumb: boolean }) {
 }
 
 /** SPRINT: the stopwatch (also its icon), and a word being found */
-function Stopwatch({ thumb }: { thumb: boolean }) {
+function Stopwatch({ thumb, wide }: { thumb: boolean; wide: boolean }) {
   return (
     <>
+      {!thumb && !wide && <path {...round} d="M18 62h42M6 98h46" stroke={INK} strokeWidth="7" />}
       <rect x="116" y="8" width="24" height="16" rx="5" fill={INK} />
       <path {...round} d="M172 29l7 7" stroke={INK} strokeWidth="12" />
       <circle cx="128" cy="88" r="58" fill={INK} />
@@ -270,7 +271,7 @@ export default function ModeScene({
     // (CLÁSICO: only in its own menu)
     infinite: () => <Levels level={at} eras={false} />,
     babel: () => <Tower floor={at} thumb={thumb} />,
-    sprint: () => <Stopwatch thumb={thumb} />,
+    sprint: () => <Stopwatch thumb={thumb} wide={wide} />,
     daily: () => <CalendarPage done={done} thumb={thumb} />,
     fiesta: () => <Party />,
   };
@@ -278,7 +279,7 @@ export default function ModeScene({
   return (
     <span className={`mode-scene ${thumb ? "mode-scene--thumb" : ""} ${wide ? "mode-scene--wide" : ""}`} aria-hidden="true">
       <svg viewBox={view} preserveAspectRatio={thumb && mode === "babel" ? "xMidYMax" : undefined}>
-        {!thumb && <ModeSceneBack mode={mode} />}
+        {!thumb && <ModeSceneBack mode={mode} wide={wide} />}
         {drawing[mode]?.()}
       </svg>
     </span>

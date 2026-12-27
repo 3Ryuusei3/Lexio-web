@@ -9,7 +9,6 @@ import { advanceFiesta, changeGameFiesta, chooseGameFiesta, giveCaptainFiesta, p
 import { canChangeGame, waitingForPick } from "../../modes/fiesta/engine";
 import { GAMES } from "../../modes/fiesta/registry";
 import { FINAL_ROUND, LAST_GAME } from "../../modes/fiesta/scoring";
-import type { FiestaGameId } from "../../modes/fiesta/types";
 import { GAME_VIEWS, explainSteps } from "./games";
 import { explainArt } from "./explainArt";
 import {
@@ -36,7 +35,7 @@ import FiestaPodium from "./FiestaPodium";
 import FitText from "../../atoms/FitText";
 import KickButton from "../../atoms/KickButton";
 import WordListDisplay from "../../atoms/WordListDisplay";
-import type Word from "../../types/Word";
+import { useReview } from "./review";
 
 /** The party so far: one dot per game, and the rounds of this one */
 /** «JUEGO 3 / 10» and a dot per game of the party */
@@ -340,33 +339,9 @@ function Result() {
   const list = useFiestaStore((s) => s.list);
   const rounds = useFiestaStore((s) => s.rounds);
   const game = useFiestaStore((s) => s.game);
-  const round = useFiestaStore((s) => s.round) as { board?: unknown[]; valid?: unknown[] } | null;
-  const foundBy = useFiestaStore((s) => (s.play.x as { words?: Record<string, number> } | undefined)?.words);
+  const words = useReview();
   if (!result) return null;
-  // What could have been found, like a room's lobby: a board game's whole
-  // board (found ones with who), or the words that would have done
-  const board =
-    Array.isArray(round?.board) && typeof round.board[0] === "string" ? (round.board as string[]) : null;
-  const answered = new Set(
-    Object.values(result.players)
-      .map((o) => o.label)
-      .filter((l): l is string => !!l && !l.startsWith("fiesta.")),
-  );
-  const nameOf = (id?: number) => players.find((p) => p.id === id)?.name;
-  const review: Word[] | null = board
-    ? board.map((w) => ({ word: w, guessed: foundBy?.[w] !== undefined, guessedByName: nameOf(foundBy?.[w]) }))
-    : game && COULD_HAVE.has(game) && Array.isArray(round?.valid)
-      ? [...(round.valid as string[])]
-          .sort((a, b) => a.length - b.length || a.localeCompare(b, "es"))
-          // (MÁS LARGA: its longest ones, the dictionary has many)
-          .slice(-24)
-          .map((w) => ({ word: w, guessed: answered.has(w) }))
-      : game && FOUND_WORDS.has(game) && Object.keys(foundBy ?? {}).length
-        ? Object.keys(foundBy!)
-            .sort((a, b) => a.length - b.length || a.localeCompare(b, "es"))
-            .slice(-24)
-            .map((w) => ({ word: w, guessed: true, guessedByName: nameOf(foundBy![w]) }))
-        : null;
+  const review = words?.words;
   // Many players: smaller cards, so they all fit beside the words
   const cardsZoom = review ? (players.length > 8 ? 0.6 : players.length > 4 ? 0.66 : 0.8) : 1;
   const juntos = result.team === "juntos";
@@ -440,22 +415,17 @@ function Result() {
           );
         })}
       </div>
-      {review && (
+      {words && review && (
         <WordListDisplay
           lastLevelWords={review}
           columns={review.length > 12 ? 3 : 2}
-          title={t(board ? "fiesta.result.board" : game && FOUND_WORDS.has(game) ? "fiesta.result.found" : "fiesta.result.couldHave")}
+          title={t(words.title)}
         />
       )}
       </div>
     </div>
   );
 }
-
-/** Games whose result lists other words that would have done */
-const COULD_HAVE = new Set<FiestaGameId>(["sinLaE", "desorden", "masLarga", "unica"]);
-/** …and the ones with no board that list what was written, and by whom */
-const FOUND_WORDS = new Set<FiestaGameId>(["derrumbe", "tictac"]);
 
 function Play() {
   const game = useFiestaStore((s) => s.game);
@@ -480,8 +450,9 @@ function HostContinue() {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Enter" && e.key !== " ") return;
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      // (another game of the grid, with the keyboard: that marks it)
-      if (e.target instanceof Element && e.target.closest('.fiesta-grid__game[aria-pressed="false"]')) return;
+      // (another game of the grid, with the keyboard: that marks it; the
+      // preview's arrows and dots: they move it)
+      if (e.target instanceof Element && e.target.closest('.fiesta-grid__game[aria-pressed="false"], .fiesta-preview button')) return;
       e.preventDefault();
       advanceFiesta();
     };
@@ -539,9 +510,16 @@ export default function FiestaTv() {
   const ribbon = useRibbon();
   const hand = useFiestaStore((s) => s.phase === "roulette" && !!s.roulette?.hand);
   const long = game ? GAMES[game].kind === "long" : false;
+  // (a round somebody got right, or the team)
+  const cheer = useFiestaStore(
+    (s) =>
+      s.phase === "result" &&
+      !!s.result &&
+      (s.result.team === "juntos" ? !!s.result.teamOk : Object.values(s.result.players).some((p) => p.ok)),
+  );
   if (phase === "podium") return <FiestaPodium tv />;
   return (
-    <TvFrame className={`fiesta-tv--${phase} ${hand ? "fiesta-tv--grid" : ""}`} ribbon={ribbon}>
+    <TvFrame className={`fiesta-tv--${phase} ${hand ? "fiesta-tv--grid" : ""}`} ribbon={ribbon} cheer={cheer}>
       <TopBar />
       <main className="fiesta-tv__stage">
         {phase === "idle" ? null : hand ? (

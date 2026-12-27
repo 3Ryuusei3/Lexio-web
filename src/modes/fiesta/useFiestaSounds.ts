@@ -29,7 +29,7 @@ function resultSound(r: GameResult) {
 
 /** Games without a board to fill where a word (or AHORCADO's letter) can be
  *  right: the word list has its own sound. Not LEXIDLE: it only says it's sent */
-const SOUNDS_RIGHT = new Set<FiestaGameId>(["desorden", "sinLaE", "destapa", "masLarga", "ahorcado", "escalera", "unica", "telepatia", "farol", "derrumbe", "tictac"]);
+const SOUNDS_RIGHT = new Set<FiestaGameId>(["desorden", "sinLaE", "destapa", "masLarga", "ahorcado", "escalera", "unica", "telepatia", "farol", "derrumbe", "tictac", "sopa"]);
 /** Each player's last try that went right (a new object each time) */
 const rightTries = (s: FiestaRunState) =>
   Object.values((s.play.x as { last?: Record<number, Attempt> } | undefined)?.last ?? {}).filter((a) => a.ok);

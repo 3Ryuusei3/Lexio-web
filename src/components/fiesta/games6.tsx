@@ -16,7 +16,8 @@ import {
 import { primeMobileKeyboard } from "../../utils/mobileKeyboard";
 import type { PhoneProps } from "./games";
 import { useElapsed, useX } from "./games2";
-import { FuseBar, PlayerTile, Tiles } from "./parts";
+import { FuseBar, PlayerTile, Tiles, usePhones } from "./parts";
+import Whose from "./Whose";
 import WordEntry, { TypingContext } from "./WordEntry";
 
 function Answered() {
@@ -186,6 +187,7 @@ function FarolPhone({ round, meId, send }: PhoneProps<FarolRound>) {
   const { t } = useTranslation();
   const x = useX<FarolX>();
   const players = useFiestaStore((s) => s.players);
+  const phones = usePhones();
   const setTyping = useContext(TypingContext);
   // Yours, at once (the main screen's answer takes a moment)
   const [tapped, setTapped] = useState<{ t: number; v: number } | null>(null);
@@ -250,7 +252,7 @@ function FarolPhone({ round, meId, send }: PhoneProps<FarolRound>) {
   const chosen = vote === undefined ? undefined : x.options[vote];
   const mine = x.options.findIndex((o) => o.by === meId);
   const fooled = mine < 0 ? 0 : Object.values(x.votes).filter((v) => v === mine).length;
-  const nobody = useFiestaStore.getState().phones ? "fiesta.games.farol.tv_phones" : "fiesta.games.farol.tv";
+  const nobody = phones ? "fiesta.games.farol.tv_phones" : "fiesta.games.farol.tv";
   const fooler = chosen && !chosen.real ? (players.find((p) => p.id === chosen.by)?.name ?? t(nobody)) : "";
   const pts = (chosen?.real ? FAROL_RIGHT : 0) + fooled * FAROL_BITE;
   return (
@@ -266,6 +268,18 @@ function FarolPhone({ round, meId, send }: PhoneProps<FarolRound>) {
         {pts > 0 && <strong>+{pts}</strong>}
       </div>
       {fooled > 0 && <span className="fiesta-tag fiesta-tag--hot">{t("fiesta.games.farol.fooled", { count: fooled })}</span>}
+      {/* No main screen: which one was real, and who made up the rest */}
+      {phones && (
+        <Whose
+          list={x.options.map((o) => ({
+            key: o.word,
+            word: o.word,
+            player: players.find((p) => p.id === o.by),
+            note: o.real ? t("fiesta.games.farol.real") : o.by === null ? t("fiesta.games.farol.by", { name: t(nobody) }) : undefined,
+            tone: o.real ? "good" : o.by === meId ? "mine" : "",
+          }))}
+        />
+      )}
     </div>
   );
 }

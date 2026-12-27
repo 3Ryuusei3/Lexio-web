@@ -805,6 +805,15 @@ export const GOLD_TIMES = 3;
 export const PESCA_BAD_FISH = 50;
 /** A fish nobody caught swims again this much later (from, plus up to) */
 const AGAIN_MS = [1500, 3500] as const;
+export const FISH_LANES = 7;
+/** Two fish of the same lane leave at least this apart: the longest word (8
+ *  letters, golden) never touches the one ahead, on the narrowest phone */
+export const FISH_GAP_MS = 2300;
+/** One in this many sinks from the top down, crossing the lanes: the only ones
+ *  that swim over others, never over each other */
+const SINK_EVERY = 6;
+/** Places across the pond they sink from */
+export const SINK_LANES = 4;
 /** Golden fish in a pond */
 const GOLD_FISH = 2;
 /** Good fish in a row: each one ×0.25 more (from the second), up to ×2 */
@@ -821,6 +830,8 @@ export interface Fish {
   /** Lane (0–6) and direction it swims */
   lane: number;
   ltr: boolean;
+  /** It sinks from the top down (its lane, then: SINK_LANES) */
+  down?: boolean;
   /** A golden one: worth GOLD_TIMES */
   gold?: boolean;
 }
@@ -838,6 +849,7 @@ export interface Swim {
   at: number;
   lane: number;
   ltr: boolean;
+  down?: boolean;
 }
 
 export interface PescaX {
@@ -855,6 +867,15 @@ export interface PescaX {
   pts?: Record<number, number>;
 }
 
+/** The good fish caught, as found words: each one's */
+export const pescaFound = (round: PescaRound, x: PescaX | undefined): Record<string, number> =>
+  Object.fromEntries(
+    Object.entries(x?.caught ?? {}).flatMap(([i, who]) => {
+      const f = round.fish[Number(i)];
+      return f?.good ? [[f.word, who]] : [];
+    }),
+  );
+
 /** The swim a fish is on now (its first one, or again if it got away) */
 export const swimOf = (round: PescaRound, x: PescaX | undefined, i: number): Swim =>
   x?.again?.[i] ?? round.fish[i];
@@ -865,6 +886,29 @@ export const isSwimming = (round: PescaRound, x: PescaX | undefined, i: number, 
   const at = swimOf(round, x, i).at;
   return ms >= at && ms < at + round.lifeMs;
 };
+
+/** Each lane's way */
+const laneWays = (rng: Rng) => {
+  const first = rng() < 0.5;
+  return Array.from({ length: FISH_LANES }, (_, l) => (l % 2 === 0) === first);
+};
+
+/** The first swim from `from` on that fits (now and then, one that sinks): a
+ *  lane with nobody just before nor just after, the same way as the rest of it
+ *  (they swim all alike, so they never catch up) */
+export function freeSwim(others: Swim[], from: number, rng: Rng): Swim {
+  if (rng() < 1 / SINK_EVERY && !others.some((o) => o.down && Math.abs(o.at - from) < FISH_GAP_MS))
+    return { at: from, lane: Math.floor(rng() * SINK_LANES), ltr: true, down: true };
+  const slots = Array.from({ length: FISH_LANES }, (_, lane) => {
+    const mates = others.filter((o) => !o.down && o.lane === lane).sort((a, b) => a.at - b.at);
+    let at = from;
+    for (const m of mates) if (Math.abs(m.at - at) < FISH_GAP_MS) at = m.at + FISH_GAP_MS;
+    return { at, lane, ltr: mates.length ? mates[mates.length - 1].ltr : rng() < 0.5 };
+  });
+  const soonest = Math.min(...slots.map((s) => s.at));
+  const free = slots.filter((s) => s.at === soonest);
+  return free[Math.floor(rng() * free.length)];
+}
 
 /** Look-alike bad fish: made-up words that copy a good one's shape, real
  *  words that need one letter more, and real words with those letters
@@ -908,14 +952,17 @@ export const pesca: GameDef<PescaRound> = {
     // The golden ones: among the longest good words
     const longest = [...good].sort((a, b) => b.length - a.length);
     const gold = new Set(shuffle(longest.slice(0, GOLD_FISH + 2), rng).slice(0, GOLD_FISH));
+    // (a whole lane swims the same way: two fish face to face always crossed)
+    const ltr = laneWays(rng);
     return {
       letters: shuffle(up(board.base).split(""), rng),
       fish: words.map(({ w, good: g }, i) => ({
         word: up(w),
         good: g,
-        at: Math.round((i / words.length) * span + rng() * 900),
-        lane: i % 7,
-        ltr: rng() < 0.5,
+        at: Math.min(span, Math.round((i / words.length) * span + rng() * 900)),
+        ...(i % SINK_EVERY === SINK_EVERY - 1
+          ? { lane: Math.floor(rng() * SINK_LANES), ltr: true, down: true }
+          : { lane: i % FISH_LANES, ltr: ltr[i % FISH_LANES] }),
         ...(g && gold.has(w) ? { gold: true } : {}),
       })),
       lifeMs: FISH_LIFE_MS,
@@ -959,22 +1006,20 @@ export const pesca: GameDef<PescaRound> = {
   onTick(round, state, ms, _players, rng) {
     const x = state.x as PescaX;
     let again: Record<number, Swim> | null = null;
-    round.fish.forEach((_f, i) => {
+    // The good ones first: the pond fills up, and they must have their place
+    const order = round.fish.map((_f, i) => i).sort((a, b) => Number(round.fish[b].good) - Number(round.fish[a].good));
+    order.forEach((i) => {
       if (x.caught[i] !== undefined) return;
       const swim = swimOf(round, x, i);
       if (ms < swim.at + round.lifeMs) return;
-      const at = ms + AGAIN_MS[0] + Math.round(rng() * AGAIN_MS[1]);
-      if (at + round.lifeMs > PESCA_MS) return;
-      again ??= { ...x.again };
-      // The lane with fewest fish in it then (so they don't swim over each other)
-      const busy = Array.from({ length: 7 }, () => 0);
-      round.fish.forEach((_g, j) => {
-        const other = again![j] ?? round.fish[j];
-        if (j !== i && x.caught[j] === undefined && other.at < at + round.lifeMs && other.at + round.lifeMs > at) busy[other.lane]++;
-      });
-      const fewest = Math.min(...busy);
-      const lanes = busy.flatMap((n, l) => (n === fewest ? [l] : []));
-      again[i] = { at, lane: lanes[Math.floor(rng() * lanes.length)], ltr: rng() < 0.5 };
+      const now = again ?? x.again;
+      const others = round.fish.flatMap((f, j) => (j === i || x.caught[j] !== undefined ? [] : [now[j] ?? f]));
+      const from = ms + AGAIN_MS[0] + Math.round(rng() * AGAIN_MS[1]);
+      const next = freeSwim(others, from, rng);
+      // A bad one never queues for a place: it waits for one to be free
+      if (!round.fish[i].good && next.at > from) return;
+      if (next.at + round.lifeMs > PESCA_MS) return;
+      again = { ...now, [i]: next };
     });
     return again ? { ...state, x: { ...x, again } } : null;
   },

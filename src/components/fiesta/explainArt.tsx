@@ -62,6 +62,8 @@ const EX: Record<Lang, Record<string, string>> = {
     wallWord: "xx_/_xx",
     wallAfter: "MEI/RNT",
     wallFresh: "xxx/_x_",
+    soup: "TCASA/OLNRE/SOPAM",
+    soupWord: "SOPA",
   },
   en: {
     real: "CASTLE",
@@ -112,6 +114,8 @@ const EX: Record<Lang, Record<string, string>> = {
     wallWord: "xx_/_xx",
     wallAfter: "MAI/RLS",
     wallFresh: "xxx/_x_",
+    soup: "TSTAR/OLNME/SOUPA",
+    soupWord: "SOUP",
   },
 };
 
@@ -437,6 +441,26 @@ export function explainArt(game: FiestaGameId): React.ReactNode[] {
           <Row>
             <Words list={[[x.board3, true]]} />
             <Chip>+60</Chip>
+          </Row>
+        </Col>,
+      ];
+    case "sopa":
+      return [
+        <Bricks key={1} rows={x.soup} />,
+        <Row key={2}>
+          <Bricks rows={x.soup} marked="_____/_____/xxxx_" />
+          <Phone who="A" color={YELLOW}>
+            <Opt tone="press">{x.soupWord}</Opt>
+          </Phone>
+        </Row>,
+        <Col key={3}>
+          <Row>
+            <Player c="A" color={YELLOW} />
+            <BoardWord word={x.soupWord} shown />
+          </Row>
+          <Row>
+            <Player c="M" color={GREEN} />
+            <Crossed>{x.soupWord}</Crossed>
           </Row>
         </Col>,
       ];

@@ -21,7 +21,7 @@ import {
 import { dropTiles } from "../../utils/dropTiles";
 import type { PhoneProps } from "./games";
 import { useElapsed, useX } from "./games2";
-import { FuseBar, PlayerTile, Tiles, playerColor, roundStartsAt } from "./parts";
+import { FuseBar, PlayerTile, Tiles, playerColor, roundStartsAt, usePhones } from "./parts";
 import WordEntry from "./WordEntry";
 
 // ── DERRUMBE ──────────────────────────────────────────────────────────────
@@ -148,9 +148,17 @@ function DerrumbeTv({ round }: { round: DerrumbeRound }) {
 }
 
 function DerrumbePhone({ round, meId, send }: PhoneProps<DerrumbeRound>) {
+  const { t } = useTranslation();
   const x = useX<DerrumbeX>();
+  const phones = usePhones();
+  const juntos = useFiestaStore((s) => s.team === "juntos");
   return (
     <>
+      {x && phones && juntos && (
+        <span className="fiesta-tag fiesta-tag--hot fiesta-phone__chip">
+          {t("fiesta.games.derrumbe.goal", { n: x.down, total: round.goal })}
+        </span>
+      )}
       {x && <Wall round={round} x={x} />}
       <WordEntry meId={meId} send={send} />
     </>

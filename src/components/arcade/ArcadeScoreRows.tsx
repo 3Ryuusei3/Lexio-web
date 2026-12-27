@@ -7,6 +7,8 @@
  */
 import { Fragment, useState, type MouseEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import releaseFocus from "../../utils/releaseFocus";
+import Chevron from "../../atoms/Chevron";
 
 export interface ScoreRow {
   /** A group of SCORE_GROUPS, or "era" */
@@ -33,10 +35,7 @@ export default function ArcadeScoreRows({
   const toggle = (key: string) => (e: MouseEvent<HTMLTableRowElement>) => {
     if (!canOpen) return;
     setOpen((o) => (o === key ? null : key));
-    // (with the mouse the row doesn't keep the focus: Enter goes on to the
-    // next screen, as always)
-    if (e.detail > 0 && document.activeElement instanceof HTMLElement && e.currentTarget.contains(document.activeElement))
-      document.activeElement.blur();
+    releaseFocus(e);
   };
   return (
     <>
@@ -51,9 +50,7 @@ export default function ArcadeScoreRows({
             >
               <th scope="row">
                 <button type="button" className="arcade-era-row__button" aria-expanded={isOpen}>
-                  <svg className="arcade-era-row__chevron" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
+                  <Chevron className="arcade-era-row__chevron" width={4} />
                   <span>
                     {t(`arcade.eraTable.${r.key}.name`)}
                     <small>{t(`arcade.eraTable.${r.key}.brief`)}</small>

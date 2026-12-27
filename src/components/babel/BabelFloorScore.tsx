@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import useFollowReveal from "../../hooks/useFollowReveal";
 import { useTranslation } from "react-i18next";
 
@@ -38,6 +38,8 @@ import FitText from "../../atoms/FitText";
 import { useClimbing } from "../../modes/babel/climbing";
 import { sfx } from "../../utils/sfx";
 import useTallySound, { afterFanfare } from "../../hooks/useTallySound";
+import releaseFocus from "../../utils/releaseFocus";
+import Chevron from "../../atoms/Chevron";
 
 /** Time between two lines appearing */
 const STEP_MS = 340;
@@ -54,14 +56,39 @@ interface Line {
   card?: string;
   points?: number;
   coins?: number;
+  /** A group's own lines: it opens into them */
+  parts?: Line[];
 }
+
+/** What gives points and coins, in four groups (there were up to twenty
+ *  lines; as INFINITO's SCORE_GROUPS). Every other line has a card: CARTAS */
+const GROUP_OF: Record<string, "words" | "floor" | "time"> = {
+  words: "words",
+  beyond: "words",
+  climb: "floor",
+  perfect: "floor",
+  perfectElite: "floor",
+  coinPoints: "floor",
+  time: "time",
+};
+const GROUPS = ["words", "cards", "time", "floor"] as const;
+
+/** The lines, by groups: one with a single line is that line */
+const grouped = (rows: Line[], name: (group: string) => string): Line[] =>
+  GROUPS.flatMap((g): Line[] => {
+    const parts = rows.filter((l) => (GROUP_OF[l.key] ?? "cards") === g);
+    if (parts.length < 2) return parts;
+    const sum = (of: "points" | "coins") => parts.reduce((n, l) => n + (l[of] ?? 0), 0);
+    return [{ key: `g-${g}`, kind: "row", label: name(g), points: sum("points"), coins: sum("coins"), parts }];
+  });
 
 /**
  * Right after a floor, before its summary: where the floor's points and
- * coins come from, in one list with a column for each (the letters, each
- * card, the time, perfect, Apuesta; the multipliers; the floor's total),
- * line by line with the numbers counting up. The coins fly to the purse and
- * the run's score ticks up. A tap shows it all at once.
+ * coins come from, in one list with a column for each: the words, the
+ * cards, the time and the floor (tapped, each opens into its lines), the
+ * multipliers and the floor's total, one by one with the numbers counting
+ * up. The coins fly to the purse and the run's score ticks up. A tap shows
+ * it all at once.
  */
 /** What a card that multiplies a whole floor did (its row's detail) */
 const floorCardDetail = (
@@ -240,6 +267,7 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
         points: result.bet,
       });
     }
+    lines.splice(0, lines.length, ...grouped(lines, (g) => t(`babel.score.groups.${g}`)));
     const subPoints = lines.reduce((s, l) => s + (l.points ?? 0), 0);
     const subCoins = lines.reduce((s, l) => s + (l.coins ?? 0), 0);
     lines.push({
@@ -328,6 +356,8 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
     setSkipped(true);
     setShown(steps);
   };
+  // The group that is open (one at a time, once all is counted)
+  const [open, setOpen] = useState<string | null>(null);
 
   // The coins fly to the purse when the floor's total shows
   const totalAt = lines.findIndex((l) => l.kind === "total");
@@ -372,7 +402,7 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
     </button>
   );
 
-  const cell = (l: Line, which: "points" | "coins") => {
+  const cell = (l: Line, which: "points" | "coins", still = skipped) => {
     const v = l[which];
     if (!v) return <b className={`babel-score__${which} is-empty`} />;
     const content =
@@ -383,7 +413,7 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
       ) : (
         <CountUp
           to={v}
-          instant={skipped}
+          instant={still}
           signed={l.kind === "row" && !(isMobile && which === "coins")}
         />
       );
@@ -405,38 +435,73 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
       <span>{t("babel.score.tabCoins")}</span>
     </li>
   );
+  /** A line inside its group */
+  const renderPart = (l: Line) => (
+    <li key={l.key}>
+      <span>
+        {l.label} {l.detail && <small>{l.detail}</small>}
+      </span>
+      {cell(l, "points", true)}
+      {cell(l, "coins", true)}
+    </li>
+  );
   const renderLine = (l: Line) => {
     const i = lines.indexOf(l);
     if (i >= shown) return null;
-    return (
-      <li
-        key={l.key}
-        ref={l.kind === "total" ? totalRef : undefined}
-        className={`babel-row babel-score__line babel-row--${l.kind === "row" ? "line" : l.kind} ${
-          skipped ? "is-instant" : ""
-        }`}
-      >
-        <span className="babel-score__label">
-          {l.card && (
-            <span
-              className={`babel-score__tile babel-score__tile--${
-                CARD_BY_ID[l.card]?.kind ??
-                (l.card === "hotFloor" || l.card === "bonusFloor" || l.card === "eliteFloor"
-                  ? "event"
-                  : "item")
-              }`}
-              aria-hidden="true"
-            >
-              <BabelGlyph id={l.card} />
-            </span>
-          )}
-          <span>
-            {l.label} {l.detail && <small>{l.detail}</small>}
+    const isOpen = open === l.key;
+    const label = (
+      <>
+        {l.card && (
+          <span
+            className={`babel-score__tile babel-score__tile--${
+              CARD_BY_ID[l.card]?.kind ??
+              (l.card === "hotFloor" || l.card === "bonusFloor" || l.card === "eliteFloor"
+                ? "event"
+                : "item")
+            }`}
+            aria-hidden="true"
+          >
+            <BabelGlyph id={l.card} />
           </span>
+        )}
+        <span>
+          {l.label} {l.detail && <small>{l.detail}</small>}
         </span>
-        {cell(l, "points")}
-        {cell(l, "coins")}
-      </li>
+      </>
+    );
+    return (
+      <Fragment key={l.key}>
+        <li
+          ref={l.kind === "total" ? totalRef : undefined}
+          className={`babel-row babel-score__line babel-row--${l.kind === "row" ? "line" : l.kind} ${
+            skipped ? "is-instant" : ""
+          } ${l.parts ? "is-group" : ""} ${isOpen ? "is-open" : ""}`}
+          onClick={
+            l.parts && done
+              ? (e) => {
+                  setOpen(isOpen ? null : l.key);
+                  releaseFocus(e);
+                }
+              : undefined
+          }
+        >
+          {l.parts ? (
+            <button type="button" className="babel-score__label babel-score__toggle" aria-expanded={isOpen}>
+              {label}
+              <Chevron className="babel-score__chevron" width={4} />
+            </button>
+          ) : (
+            <span className="babel-score__label">{label}</span>
+          )}
+          {cell(l, "points")}
+          {cell(l, "coins")}
+        </li>
+        {isOpen && (
+          <li className="babel-score__parts">
+            <ul>{l.parts?.map(renderPart)}</ul>
+          </li>
+        )}
+      </Fragment>
     );
   };
   const run = runShown ? (

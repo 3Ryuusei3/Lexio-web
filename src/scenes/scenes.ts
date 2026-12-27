@@ -49,11 +49,12 @@ const home: Scene = {
     // [their middle, size, turn, opacity] (phones: none on the top edge, the
     // status bar would cut it)
     const tiles: [number, number, number, number, number][] = small
-      ? [[0.08, 0.86, 190, -14, 0.1], [0.62, 0.97, 230, 10, 0.08], [1, 0.78, 170, 18, 0.09]]
+      ? // (what's in sight: from under the box to the menu, so stronger)
+        [[0.1, 0.87, 170, -14, 0.36], [0.56, 0.95, 200, 10, 0.26], [0.98, 0.83, 150, 18, 0.38]]
       : [[0.01, 0.3, 300, -14, 0.09], [0.03, 0.86, 380, 10, 0.1], [0.99, 0.2, 340, 16, 0.09], [0.985, 0.78, 320, -10, 0.1], [0.38, 1.04, 300, 14, 0.08], [0.66, 0, 280, -12, 0.07]];
     return (
       sky(id, w, h, ["#24045a", "#3d1488", "#4a1a94"]) +
-      glow(`${id}-g`, w * 0.5, h * 0.9, w * 0.75, h * 0.5, "#9a5ae0", 0.26) +
+      glow(`${id}-g`, w * 0.5, h * 0.9, w * 0.75, h * 0.5, "#9a5ae0", small ? 0.42 : 0.26) +
       tiles.map(([x, y, size, turn, opacity]) => blankTile(w * x, h * y, size, turn, "#a070f0", opacity)).join("")
     );
   },
@@ -142,26 +143,41 @@ const daily: Scene = {
   },
 };
 
+/** Half a stage curtain, from the window's edge (`dir` 1: the left one): its
+ *  folds, tied back at `tie` and opening again below. `wide`: at the top */
+const curtain = (x: number, dir: 1 | -1, wide: number, tie: number, h: number, fills: string[]) => {
+  const folds = 5;
+  let out = "";
+  // (from the inner fold out, each one over the one before)
+  for (let i = folds; i > 0; i--) {
+    const at = (part: number) => (x + dir * ((wide * part * i) / folds)).toFixed(1);
+    out += `<path d="M${x} 0H${at(1)}C${at(1)} ${(tie * 0.55).toFixed(1)} ${at(0.5)} ${(tie * 0.8).toFixed(1)} ${at(0.5)} ${tie.toFixed(1)}C${at(0.52)} ${(tie + (h - tie) * 0.45).toFixed(1)} ${at(0.72)} ${(tie + (h - tie) * 0.6).toFixed(1)} ${at(0.74)} ${h}H${x}Z" fill="${fills[i % fills.length]}"/>`;
+  }
+  return out;
+};
 const fiesta: Scene = {
-  top: "#330a56",
-  bottom: "#5e1760",
-  // The lights of a stage, out of focus
+  top: "#8a1b55",
+  bottom: "#230640",
+  // A theatre with its curtain drawn back (chosen by the user among four
+  // ideas; the confetti falls when somebody wins, not all the time)
   draw: (w, h, id) => {
     const small = isSmall(w);
-    const r = seeded(5);
-    const colors = ["#f85091", "#ff9d3d", "#c04ae0"];
-    let lights = "";
-    for (let i = 0; i < (small ? 7 : 14); i++) {
-      const size = (small ? 26 : 46) * (0.6 + r() * 0.9);
-      // (where the box lets them be seen: along the edges)
-      const x = small ? r() * w : (i % 2 ? 0.93 + r() * 0.08 : r() * 0.08) * w;
-      lights += circle(x, h * (small ? 0.66 + r() * 0.3 : 0.08 + r() * 0.86), size, colors[i % 3], +(0.05 + r() * 0.06).toFixed(2));
-    }
+    // (at least what the box leaves at each side)
+    const wide = small ? w * 0.36 : Math.max(w * 0.13, (w - h * 1.3) / 2);
+    const floor = h * (small ? 0.93 : 0.955);
+    const each = small ? w / 6 : w / 12;
+    const rail = small ? 26 : 22;
+    let valance = "";
+    for (let i = 0; i * each < w - 1; i++)
+      valance += `<path d="M${(i * each).toFixed(1)} 0h${each.toFixed(1)}v${rail}a${(each / 2).toFixed(1)} ${(each * 0.32).toFixed(1)} 0 0 1 ${(-each).toFixed(1)} 0z" fill="${i % 2 ? "#a3265f" : "#8a1b55"}"/>`;
     return (
-      sky(id, w, h, ["#330a56", "#561461", "#7a1f66"]) +
-      glow(`${id}-g`, w * 0.12, h, w * 0.6, h * 0.8, "#f85091", 0.24) +
-      glow(`${id}-n`, w * 0.88, h, w * 0.6, h * 0.8, "#c04ae0", 0.24) +
-      lights
+      sky(id, w, h, ["#2b0a4c", "#4d1360", "#6b1c66"]) +
+      glow(`${id}-g`, w * 0.5, floor, w * 0.62, h * 0.55, "#f85091", 0.26) +
+      rect(0, floor, w, h - floor, "#230640") +
+      curtain(0, 1, wide, h * 0.62, h, ["#7d184f", "#93205a"]) +
+      curtain(w, -1, wide, h * 0.62, h, ["#7d184f", "#93205a"]) +
+      valance +
+      rect(0, 0, w, small ? 4 : 5, "#8a1b55")
     );
   },
 };

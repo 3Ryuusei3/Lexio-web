@@ -37,6 +37,7 @@ const TYPING_GAMES = new Set<FiestaGameId>([
   "telepatia",
   "farol",
   "derrumbe",
+  "sopa",
 ]);
 
 /** FAROL: writing it, or once voted when there is another one to write (the

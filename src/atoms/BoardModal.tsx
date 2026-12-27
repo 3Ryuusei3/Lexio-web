@@ -116,6 +116,7 @@ export function WordsBoard({
   mine,
   others = [],
   boardWords,
+  mineLabel,
 }: {
   word: string;
   difficulty?: string;
@@ -126,6 +127,8 @@ export function WordsBoard({
   others?: string[];
   /** The board's words, when they're known (SPRINT's end): nothing to load */
   boardWords?: string[];
+  /** What the yellow ones are (the admin: they aren't «yours») */
+  mineLabel?: string;
 }) {
   const { t } = useTranslation();
   const [loaded, setAll] = useState<string[] | null>(null);
@@ -174,17 +177,17 @@ export function WordsBoard({
           guessedByName: got.has(w) ? "me" : "other",
         }))}
       />
-      <WordsLegend others={theirs.size > 0} />
+      <WordsLegend others={theirs.size > 0} mine={mineLabel} />
     </div>
   );
 }
 
 /** What each colour of a board's words is */
-export function WordsLegend({ others }: { others: boolean }) {
+export function WordsLegend({ others, mine }: { others: boolean; mine?: string }) {
   const { t } = useTranslation();
   return (
     <ul className="history-board__legend">
-      <li className="is-found">{t("history.legendMine")}</li>
+      <li className="is-found">{mine ?? t("history.legendMine")}</li>
       {others && <li className="is-other">{t("history.legendOthers")}</li>}
       <li className="is-missed">{t("history.legendMissed")}</li>
     </ul>

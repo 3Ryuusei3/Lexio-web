@@ -117,6 +117,17 @@
   }
 }
 
+// SPRINT's menu: its speed lines run across the strip (ModeSceneBack), the
+// only thing in the modes' drawings that never stops
+.scene-streak {
+  animation: scene-streak 8s linear infinite;
+}
+@keyframes scene-streak {
+  to {
+    transform: translateX(-1060px);
+  }
+}
+
 // ── A mode's menu: its tile, opened ───────────────────────────────────────
 // The drawing across the top of the box, then its icon and name with "cómo
 // jugar" beside them, and what the mode is (ModeHeader)

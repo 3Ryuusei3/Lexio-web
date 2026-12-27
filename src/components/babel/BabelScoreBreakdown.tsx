@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 
 import BabelPanel from "../../atoms/BabelPanel";
+import { babelScoreRows } from "../../domain/scoreRows";
 import { formatMultiplier } from "../../atoms/BabelCard";
 import {
   CARD_BY_ID,
@@ -10,12 +11,9 @@ import {
   type OwnedCard,
 } from "../../modes/babel/cards";
 import {
-  BOSS_BONUS,
   climbMultiplier,
-  COIN_VALUE,
   floorsPassed,
   legacyScore,
-  perfectBonus,
   type FloorResult,
   type ScoreBreakdown,
 } from "../../modes/babel/economy";
@@ -47,53 +45,7 @@ export default function BabelScoreBreakdown({
   const cards = listedCards(allCards);
   const pacts = cards.filter((c) => CARD_BY_ID[c.id]?.kind === "pact");
   const climbed = floorsPassed(results);
-  const perfectCount = results.filter((r) => r.perfect).length;
-  const coinsEarned = results.reduce((s, r) => s + (r.coins ?? 0), 0);
-  const timeLeft = results
-    .filter((r) => !r.boss)
-    .reduce((s, r) => s + (r.timeLeft ?? 0), 0);
-  const bossResult = results.find((r) => r.boss);
-
-  const rows: { label: string; detail?: string; value: number }[] = [
-    { label: t("babel.summary.letters"), value: score.letters },
-    {
-      label: t("babel.summary.climb"),
-      detail: t("babel.summary.climbDetail", { n: climbed }),
-      value: score.climb ?? 0,
-    },
-    {
-      label: t("babel.summary.coinsEarned"),
-      detail: t("babel.summary.coinsEarnedDetail", { n: coinsEarned }),
-      value: score.coinsEarned ?? 0,
-    },
-    {
-      label: t("babel.summary.time"),
-      detail: t("babel.summary.timeDetail", { s: timeLeft }),
-      value: score.time,
-    },
-    {
-      label: t("babel.summary.perfects"),
-      detail: `${perfectCount} × ${perfectBonus(computeEffects(allCards))}`,
-      value: score.perfects,
-    },
-    { label: t("babel.summary.bet"), value: score.bet },
-    { label: t("babel.summary.floorCards"), value: score.cards },
-    {
-      label: t("babel.summary.boss"),
-      detail: bossResult
-        ? t("babel.summary.bossDetail", {
-            bonus: BOSS_BONUS,
-            s: bossResult.timeLeft,
-          })
-        : undefined,
-      value: score.boss,
-    },
-    {
-      label: t("babel.summary.coinsRow"),
-      detail: coins != null ? `${coins} × ${COIN_VALUE}` : undefined,
-      value: score.coins,
-    },
-  ].filter((r) => r.value);
+  const rows = babelScoreRows({ score, results, cards: allCards, coins }, t);
 
   return (
     <BabelPanel label={t("babel.summary.scoreTitle")} className={className}>

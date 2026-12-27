@@ -34,6 +34,7 @@ import { sfx } from "../../utils/sfx";
 import { soloPlayName } from "../../utils/soloName";
 import SprintLevels, { SprintLevelWords, SprintPoints, useLevels } from "./SprintLevels";
 import { SprintPodium, SprintTile, StandingsTable, fmt, useStandings } from "./parts";
+import Chevron from "../../atoms/Chevron";
 
 /** OTRA VEZ. Alone, straight to the countdown; in a room, a new one with
  *  the same group (the phones follow it) */
@@ -157,9 +158,7 @@ export default function SprintEnd() {
           onClick={() => setStep("points")}
           aria-label={t("arcade.end.seePoints")}
         >
-          <svg className="arcade-actions__chevron" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
+          <Chevron className="arcade-actions__chevron" back width={3.5} />
         </button>
       )}
       {exit}

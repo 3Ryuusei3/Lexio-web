@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { GameModeId } from "../modes/types";
 import { MODE_SYMBOL } from "./modeSymbols";
 import { MODE_TAGS, TAG_ICON } from "./modeTags";
+import SlideNav from "./SlideNav";
 
 /** How long each mode stays before the next one comes in */
 const modes: GameModeId[] = ["arcade", "babel", "sprint", "daily", "fiesta"];
@@ -18,15 +19,13 @@ export default function WelcomeModes() {
   const { t } = useTranslation();
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
-  const current = modes[index % modes.length];
+  const current = modes[index];
 
   useEffect(() => {
     if (paused) return;
     const id = window.setTimeout(() => setIndex((i) => (i + 1) % modes.length), STEP_MS);
     return () => window.clearTimeout(id);
   }, [index, paused, modes.length]);
-
-  const go = (step: number) => setIndex((i) => (i + step + modes.length) % modes.length);
 
   return (
     <div
@@ -58,40 +57,12 @@ export default function WelcomeModes() {
         </span>
       </div>
 
-      <div className="welcome-modes__nav">
-        <button
-          type="button"
-          className="btn btn--xs btn--ghost welcome-modes__arrow"
-          onClick={() => go(-1)}
-          aria-label={t("welcome.modesPrev")}
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M15 5l-7 7 7 7" />
-          </svg>
-        </button>
-        <div className="welcome-modes__dots">
-          {modes.map((m, i) => (
-            <button
-              key={m}
-              type="button"
-              className={`welcome-modes__dot welcome-modes__dot--${m} ${m === current ? "is-on" : ""}`}
-              onClick={() => setIndex(i)}
-              aria-label={t(`modes.${m}`)}
-              aria-current={m === current}
-            />
-          ))}
-        </div>
-        <button
-          type="button"
-          className="btn btn--xs btn--ghost welcome-modes__arrow"
-          onClick={() => go(1)}
-          aria-label={t("welcome.modesNext")}
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M9 5l7 7-7 7" />
-          </svg>
-        </button>
-      </div>
+      <SlideNav
+        slides={modes.map((m) => ({ label: t(`modes.${m}`), className: `welcome-modes__dot--${m}` }))}
+        at={index}
+        onGo={setIndex}
+        arrows={[t("welcome.modesPrev"), t("welcome.modesNext")]}
+      />
     </div>
   );
 }

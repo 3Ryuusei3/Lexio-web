@@ -1190,7 +1190,7 @@
       },
       "patron": {
         "name": "BRIBE",
-        "desc": "EACH FLOOR STARTS WITH 1 HINT PER 6 COINS (YOU KEEP THEM)",
+        "desc": "EACH FLOOR STARTS WITH 1 HINT PER 7 COINS (YOU KEEP THEM)",
         "descUp": "EACH FLOOR STARTS WITH 1 HINT PER 5 COINS (YOU KEEP THEM)"
       },
       "vault": {
@@ -1718,7 +1718,13 @@
       "perfectElite": "PERFECT VS ELITE OR BOSS",
       "perfectEliteDetail": "+50 % OF THE FLOOR",
       "challengesDetail": "{{n}} CHALLENGES",
-      "rushDetail": "SECONDS ×{{x}}"
+      "rushDetail": "SECONDS ×{{x}}",
+      "groups": {
+        "words": "WORDS",
+        "cards": "CARDS",
+        "time": "TIME",
+        "floor": "FLOOR"
+      }
     },
     "used": "USED",
     "usedOf": "{{n}}/{{total}} USED",
@@ -1971,7 +1977,7 @@
       "duration": "DURATION",
       "perfects": "PERFECT",
       "tabPoints": "POINTS",
-      "tabLast": "LAST GAME",
+      "tabLast": "WORDS",
       "exit": "EXIT",
       "byEra": "YOUR POINTS, ERA BY ERA",
       "colLevels": "LEVELS",
@@ -2042,15 +2048,6 @@
       "thresholdTag": "THE ERA'S LAST LEVEL · +100",
       "newEraTag": "THE ERA'S FIRST LEVEL"
     },
-    "retoDesc": {
-      "still": "ONE LETTER STAYS PUT",
-      "dark": "EVERY SHUFFLE, ONE LETTER GOES BLACK",
-      "lightning": "BLACKS OUT THE LIST 3 TIMES BEFORE THE LETTERS SHOW",
-      "fake": "ONE LETTER IS USELESS",
-      "hidden": "ONE LETTER CAN'T BE SEEN",
-      "mirrored": "THE LETTERS COME OUT BACKWARDS",
-      "first": "YOU ONLY SEE THE FIRST LETTER"
-    },
     "finish": "FINISH",
     "finishAgain": "SURE?",
     "era": "ERA {{era}}",
@@ -2105,6 +2102,7 @@
     "rulesFor": "FOR YOU",
     "rulesAgainst": "AGAINST YOU",
     "rulesNoGain": "NO MORE SECONDS WON",
+    "ruleArtSame": "SAME",
     "ruleGood": "FOR YOU",
     "ruleBad": "AGAINST YOU",
     "netTitle": "THE NET CATCHES YOU!",
@@ -2726,7 +2724,7 @@
       },
       "create": "CREATE THE PARTY ROOM",
       "withScreen": "THIS SCREEN SHOWS THE GAMES AND EACH ONE PLAYS ON THEIR PHONE",
-      "noScreen": "EVERYONE PLAYS ON THEIR PHONE, YOU TOO. WITHOUT THE 4 GAMES THAT NEED A TV"
+      "noScreen": "EVERYONE PLAYS ON THEIR PHONE, YOU TOO. WITHOUT GIANT WORD SEARCH (IT NEEDS A TV)"
     },
     "room": {
       "list": "GAME LIST",
@@ -2789,7 +2787,7 @@
       },
       "allGames": "ALL",
       "allHint": "≈{{n}} MIN · ALL {{games}} GAMES, NONE TWICE",
-      "noTvGames": "WITHOUT THE 4 THAT NEED A TV"
+      "noTvGames": "WITHOUT GIANT WORD SEARCH (IT NEEDS A TV)"
     },
     "tv": {
       "gameOf": "GAME {{n}} / {{total}}",
@@ -2821,6 +2819,9 @@
       "trial": "PRACTICE PARTY",
       "giveCaptain": "GIVE THE REMOTE TO {{name}}",
       "pickGame": "PICK A GAME",
+      "prevRule": "PREVIOUS RULE",
+      "nextRule": "NEXT RULE",
+      "previewEmpty": "PICK A GAME TO SEE HOW IT IS PLAYED",
       "whichSub": "{{name}} PICKS FROM THEIR PHONE, OR TAP ONE HERE",
       "played": "PLAYED",
       "nowGame": "NOW: {{game}}",
@@ -2894,7 +2895,8 @@
       "nobodyTogether": "NO TWO THE SAME!",
       "trueOnes": "THE REAL ONES: {{word}}",
       "down": "{{word}} LETTERS DOWN",
-      "orders": "ORDERS OBEYED: {{word}}"
+      "orders": "ORDERS OBEYED: {{word}}",
+      "soup": "WORDS FOUND: {{word}}"
     },
     "label": {
       "solved": "SOLVED!",
@@ -3055,14 +3057,18 @@
         "explain": {
           "1": "THE LETTERS SHOW ON THE TV FOR JUST 1 SECOND",
           "2": "THEN THEY ARE COVERED: TYPE WORDS FROM MEMORY ON YOUR PHONE",
-          "3": "THEY SHOW FOR ANOTHER SECOND EVERY 20 S. WATCH THE TV!"
+          "3": "THEY SHOW FOR ANOTHER SECOND EVERY 20 S. WATCH THE TV!",
+          "1_phones": "THE LETTERS SHOW FOR JUST 1 SECOND",
+          "3_phones": "THEY SHOW FOR ANOTHER SECOND EVERY 20 S. WATCH OUT!"
         },
         "role": {
           "1": "LOOK AT THE TV: JUST 1 SECOND!",
           "2": "TYPE WORDS WITH THOSE LETTERS",
-          "3": "THEY SHOW AGAIN EVERY 20 S: YOUR PHONE WARNS YOU"
+          "3": "THEY SHOW AGAIN EVERY 20 S: YOUR PHONE WARNS YOU",
+          "1_phones": "LOOK AT THE LETTERS: JUST 1 SECOND!"
         },
-        "soon": "LOOK AT THE TV IN {{n}}!"
+        "soon": "LOOK AT THE TV IN {{n}}!",
+        "soon_phones": "THE LETTERS SHOW IN {{n}}!"
       },
       "enOrden": {
         "name": "IN ORDER",
@@ -3080,10 +3086,12 @@
         "role": {
           "1": "YOUR LETTERS ARE ON YOUR PHONE",
           "2": "TAP ONE WHEN IT'S THE NEXT IN THE WORD",
-          "3": "TALK TO AGREE ON THE WORD!"
+          "3": "TALK TO AGREE ON THE WORD!",
+          "1_phones": "THE LETTERS THAT SAY «YOURS» ARE THE ONES YOU CAN TAP"
         },
         "waitLetters": "NO LETTERS RIGHT NOW: THEY COME TO YOU AFTER THE NEXT WORD. HELP THINK OF IT!",
-        "building": "THE WORD YOU ARE MAKING"
+        "building": "THE WORD YOU ARE MAKING",
+        "yours": "YOURS"
       },
       "bailan": {
         "name": "DANCING LETTERS",
@@ -3114,7 +3122,8 @@
         "explain": {
           "1": "A POTATO IS PASSED FROM PHONE TO PHONE",
           "2": "WHOEVER HOLDS IT TYPES A WORD AND PASSES IT. THE OTHERS CAN'T TYPE: HELP OUT LOUD!",
-          "3": "REACH {{goal}} WORDS BEFORE THE BOOM! EVERY MISS BURNS 3 S"
+          "3": "REACH {{goal}} WORDS BEFORE THE BOOM! EVERY MISS BURNS 3 S",
+          "3_open": "REACH THE GOAL OF WORDS BEFORE THE BOOM! EVERY MISS BURNS 3 S"
         },
         "role": {
           "1": "WHEN YOU GET THE POTATO, TYPE A WORD",
@@ -3224,7 +3233,8 @@
           "1": "NOBODY HAS IT ALL: SOME SEE THE BOARD, OTHERS THE LETTERS AND ONLY ONE TYPES",
           "2": "WORK TOGETHER TO FILL THE BOARD ACROSS YOUR PHONES",
           "3": "TALK TO FILL AT LEAST HALF THE BOARD"
-        }
+        },
+        "typistIs": "{{name}} TYPES"
       },
       "ahorcado": {
         "name": "HANGMAN",
@@ -3355,7 +3365,8 @@
         "explain": {
           "1": "THERE'S A SECRET 5-LETTER WORD. YOU HAVE 6 TRIES",
           "2": "EACH TRY, YOU ALL SEND ONE. GREEN: LETTER IN ITS PLACE. YELLOW: IT'S IN, BUT ELSEWHERE",
-          "3": "THE TV GATHERS WHAT THE GROUP KNOWS. WHOEVER GETS IT, WINS!"
+          "3": "THE TV GATHERS WHAT THE GROUP KNOWS. WHOEVER GETS IT, WINS!",
+          "3_phones": "WHAT THE GROUP KNOWS IS ON TOP. WHOEVER GETS IT, WINS!"
         },
         "role": {
           "1": "SEND A 5-LETTER WORD EACH TRY",
@@ -3385,12 +3396,15 @@
         "explain": {
           "1": "FIRST, THE TV SHOWS ALL THE WORDS FOR A MOMENT",
           "2": "THEN, ON YOUR PHONE, TURN TWO CARDS: SAME LETTERS (STOP AND POTS)? A PAIR!",
-          "3": "6 PAIRS. FIRST TO FINISH WINS! THERE IS A TIME LIMIT"
+          "3": "6 PAIRS. FIRST TO FINISH WINS! THERE IS A TIME LIMIT",
+          "1_phones": "FIRST, ALL THE WORDS SHOW FOR A MOMENT",
+          "2_phones": "THEN TURN TWO CARDS: SAME LETTERS (STOP AND POTS)? A PAIR!"
         },
         "role": {
           "1": "MEMORISE THE WORDS ON THE TV",
           "2": "TURN THE CARDS TWO AT A TIME",
-          "3": "STOP AND POTS, FOR EXAMPLE, ARE A PAIR"
+          "3": "STOP AND POTS, FOR EXAMPLE, ARE A PAIR",
+          "1_phones": "MEMORISE THE WORDS BEFORE THEY ARE COVERED"
         },
         "memorize": "MEMORISE THE WORDS!",
         "startsIn": "STARTS IN {{n}} S",
@@ -3521,6 +3535,30 @@
           "1": "LOOK FOR THE THREE WORDS THAT DON'T EXIST",
           "2": "TAP THEM BEFORE THE OTHERS DO",
           "3": "NO WILD GUESSING: A MISS LEAVES YOU FROZEN"
+        }
+      },
+      "sopa": {
+        "name": "GIANT WORD SEARCH",
+        "command": "START SEARCHING!",
+        "hint": "FIND WORDS IN THE GRID ON THE TV",
+        "goal": "TEAM: {{n}} / {{total}}",
+        "mine": "YOUR WORDS: {{n}}",
+        "ways": "LOOK AT THE TV: → ↓ ↘ ↗, NEVER BACKWARDS",
+        "refuse": {
+          "notOnBoard": "{{word}} ISN'T IN THE GRID",
+          "part": "{{word}}… IT'S LONGER!",
+          "short": "4 LETTERS OR MORE",
+          "repeat": "{{word}} IS TAKEN"
+        },
+        "explain": {
+          "1": "THERE'S A HUGE WORD SEARCH ON THE TV, THE SAME FOR EVERYONE",
+          "2": "FIND WORDS OF 4 LETTERS OR MORE, ALSO DOWN AND ON A DIAGONAL, AND TYPE THEM ON YOUR PHONE",
+          "3": "EACH WORD GOES TO WHOEVER TYPES IT FIRST. LONG ONES ARE WORTH MORE"
+        },
+        "role": {
+          "1": "LOOK AT THE TV: THE GRID IS THERE",
+          "2": "TYPE THE WORDS YOU SEE. NEVER BACKWARDS",
+          "3": "HURRY, OR THEY'LL TAKE THEM!"
         }
       }
     },
@@ -4063,7 +4101,17 @@
       "remove": "Remove from ranking",
       "removeSure": "Remove it? Tap again",
       "removedOk": "Removed from the ranking",
-      "removed": "Removed from the ranking on {{date}} (it had {{score}} points)"
+      "removed": "Removed from the ranking on {{date}} (it had {{score}} points)",
+      "level": "Level {{n}}",
+      "floor": "Floor {{n}}",
+      "boss": "Boss",
+      "bonus": "Extra floor",
+      "levels": "Levels",
+      "floors": "Floors",
+      "levelsHint": "Tap one to see its whole board",
+      "points": "Where the points came from",
+      "found": "FOUND",
+      "theirs": "THEIRS"
     },
     "words": {
       "tabs": {
