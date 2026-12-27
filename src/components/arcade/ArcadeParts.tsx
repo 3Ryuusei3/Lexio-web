@@ -229,8 +229,10 @@ function RetoTag({ id, isNew = false }: { id: MechanicKey; isNew?: boolean }) {
 // ── The era's rules: one for, one against ────────────────────────────────
 
 /** A rule of the era: its drawing (it plays once, one card after another)
- *  and its name, ▲ for or ▼ against; a tap says what it does */
-function EraRuleCard({ id, kind, order, isNew = false }: { id: EraRuleId; kind: EraRuleKind; order: number; isNew?: boolean }) {
+ *  and its name, ▲ for or ▼ against; a tap says what it does. `beside`: the
+ *  rule next to it. Its name is there too, unseen, so that both names take
+ *  the same lines and the row's drawings stay level */
+function EraRuleCard({ id, kind, order, beside, isNew = false }: { id: EraRuleId; kind: EraRuleKind; order: number; beside?: EraRuleId; isNew?: boolean }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   return (
@@ -238,7 +240,14 @@ function EraRuleCard({ id, kind, order, isNew = false }: { id: EraRuleId; kind: 
       <button type="button" className="era-rule__button" onClick={() => setOpen(true)}>
         <EraRuleArt id={id} delay={0.2 + order * 0.7} />
         <strong>
-          <i aria-hidden="true">{kind === "good" ? "▲" : "▼"}</i> {t(`arcade.rules.${id}.name`)}
+          <span>
+            <i aria-hidden="true">{kind === "good" ? "▲" : "▼"}</i> {t(`arcade.rules.${id}.name`)}
+          </span>
+          {beside && (
+            <span className="era-rule__beside" aria-hidden="true">
+              <i>▲</i> {t(`arcade.rules.${beside}.name`)}
+            </span>
+          )}
         </strong>
       </button>
       {isNew && <span className="babel-card__badge">{t("arcade.new")}</span>}
@@ -314,7 +323,7 @@ export function ArcadeEraRulesPanel({ era }: { era: number }) {
       {cards.length > 0 ? (
         <ul className="era-rules">
           {cards.map(({ id, kind }, i) => (
-            <EraRuleCard key={id} id={id} kind={kind} order={i} isNew={fresh.has(id)} />
+            <EraRuleCard key={id} id={id} kind={kind} order={i} beside={cards[i ^ 1]?.id} isNew={fresh.has(id)} />
           ))}
         </ul>
       ) : (

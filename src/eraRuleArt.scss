@@ -175,7 +175,16 @@
     line-height: 1.1;
     text-align: center;
     text-wrap: balance;
+    // (one over the other: as tall as the longer name of the row)
+    display: grid;
+    flex: none;
 
+    > span {
+      grid-area: 1 / 1;
+    }
+    .era-rule__beside {
+      visibility: hidden;
+    }
     i {
       font-style: normal;
       font-size: 0.75em;
