@@ -698,7 +698,7 @@
       "scoreTitle": "DESGLOSE",
       "reachedShort": "PISO",
       "climb": "PISOS SUBIDOS",
-      "climbDetail": "{{n}} PISOS · 10, 20, 30…",
+      "climbDetail": "{{n}} PISOS",
       "coinsEarned": "MONEDAS GANADAS",
       "coinsEarnedDetail": "{{n}} MONEDAS",
       "floorCards": "CARTAS DEL PISO"
@@ -1455,6 +1455,7 @@
       "none": "TODAVÍA NO TIENES CARTAS: ELIGE UNA AL SUPERAR CADA PISO"
     },
     "boss": "JEFE",
+    "coldNow": "SIN PUNTOS",
     "blackoutNow": "¡APAGÓN!",
     "keepGoing": "SIGUE: +1 MONEDA POR PALABRA",
     "climbShort": "SUBIR AL {{floor}}",
@@ -1692,9 +1693,6 @@
       "tabPoints": "PUNTOS",
       "tabCoins": "MONEDAS",
       "multipliers": "MULTIPLICADORES",
-      "climbMult": "PISOS SUPERADOS ({{n}}) +{{x}}",
-      "coinsMult": "MONEDAS ×{{x}}",
-      "totalTitle": "TOTAL DEL PISO",
       "climb": "SUBIR DE PISO",
       "climbDetail": "PISO {{floor}} × 10",
       "coinPoints": "MONEDAS GANADAS",
@@ -1709,6 +1707,12 @@
         "cards": "CARTAS",
         "time": "TIEMPO",
         "floor": "PISO"
+      },
+      "mult": {
+        "base": "DE PARTIDA",
+        "climb": "PISOS SUPERADOS ({{n}})",
+        "climbShort": "{{n}} PISOS",
+        "other": "OTRAS CARTAS"
       }
     },
     "used": "USADA",
@@ -1940,7 +1944,12 @@
       "owned_one": "TIENES {{count}}",
       "owned_other": "TIENES {{count}}"
     },
-    "bloodCoins": "SANGRÍA: −{{n}} MONEDAS"
+    "bloodCoins": "SANGRÍA: −{{n}} MONEDAS",
+    "deal": {
+      "advantage": "TE DA…",
+      "pact": "…Y A CAMBIO",
+      "close": "TRATO HECHO"
+    }
   },
   "arcade": {
     "lexioMode": "¡MODO LEXIO! ×{{x}}",
@@ -3720,7 +3729,7 @@
       },
       "s6": {
         "h": "LA BARRA LEXIO",
-        "p": "CADA PALABRA LLENA EL CAMPO, Y MÁS SI LAS ENCADENAS RÁPIDO. LLENO, EMPIEZA EL MODO LEXIO: PUNTOS ×1,5 (×2 PASADO EL OBJETIVO) Y DE 3 A 7 PALABRAS EMPEZADAS, SEGÚN EL TABLERO. CADA ACIERTO LO ALARGA 0,5 S."
+        "p": "CADA PALABRA LLENA EL CAMPO, Y MÁS SI LAS ENCADENAS RÁPIDO. LLENO, EMPIEZA EL MODO LEXIO: PUNTOS ×1,5 (×2 PASADO EL OBJETIVO) Y DE 2 A 5 PALABRAS EMPEZADAS, SEGÚN EL TABLERO. CADA ACIERTO LO ALARGA 0,5 S."
       },
       "s7": {
         "h": "¡SÚPER LEXIO!",

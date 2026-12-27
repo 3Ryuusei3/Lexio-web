@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import BabelTower, { BabelSideTower } from "../../atoms/BabelTower";
@@ -27,6 +27,7 @@ import useGameStore from "../../store/useGameStore";
 import { useRoomRealtimeStore } from "../../realtime/roomRealtime";
 import { canSteer, sendBabelAction } from "../../modes/babel/room";
 import useCaptainName from "../../modes/babel/useCaptainName";
+import { sfxAt } from "../../utils/sfx";
 import { BOSS_FLOOR, ELITE_FLOORS, eliteTier } from "../../modes/babel/floors";
 import { BossInfoContent, EliteInfoContent } from "../../atoms/BabelBossInfo";
 import BabelScroll from "../../atoms/BabelScroll";
@@ -110,6 +111,12 @@ export default function BabelNextFloor() {
   };
 
   const floorIntro = useBabelStore((s) => s.floorIntro);
+  // Its doors open and it jumps out (boss-in-*, babel.scss)
+  useEffect(() => {
+    if (!floorIntro) return;
+    const big = useBabelStore.getState().floor + 1 >= BOSS_FLOOR;
+    return sfxAt([60, "door", { volume: 0.6 }], [470, "minion", { volume: big ? 0.8 : 0.55, rate: big ? 0.85 : 1.1 }]);
+  }, [floorIntro]);
   const bossId = useBabelStore((s) => s.bossId);
   // Strategy cards (and the Oráculo): their own screen first, with the
   // next floor's numbers beside them

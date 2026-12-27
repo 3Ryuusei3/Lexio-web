@@ -29,6 +29,7 @@ import {
   type SceneLayer,
 } from "../../modes/arcade/landscape";
 import type { RoundOutcome } from "../../modes/arcade/run";
+import { sfx } from "../../utils/sfx";
 
 type Mark = "next" | "lost" | "repeat" | "done";
 
@@ -45,6 +46,8 @@ const NONE: number[] = [];
 
 /** The rounds whose level has already filled up (not again on coming back) */
 const filled = new WeakSet<RoundOutcome>();
+/** …and the ones whose step along the map was already heard */
+const walked = new WeakSet<RoundOutcome>();
 
 export default function ArcadeMap({
   level,
@@ -64,16 +67,23 @@ export default function ArcadeMap({
     const id = setTimeout(() => {
       filled.add(last);
       setPending(false);
+      // (under the round's fanfare, which is still playing)
+      sfx(isThreshold(level) ? "vortex" : "levelFill", { volume: 0.45 });
     }, FILL_MS);
     return () => clearTimeout(id);
-  }, [pending, last]);
+  }, [pending, last, level]);
   // Next: it starts where the screen before was, on the level played
   const [moving, setMoving] = useState(mark === "next" && level > 1);
   useEffect(() => {
     if (!moving) return;
-    const id = setTimeout(() => setMoving(false), MOVE_MS);
+    const id = setTimeout(() => {
+      setMoving(false);
+      // (only the first time: the arrows come back here)
+      if (last && !walked.has(last)) sfx("mapWalk", { volume: 0.45 });
+      if (last) walked.add(last);
+    }, MOVE_MS);
     return () => clearTimeout(id);
-  }, [moving]);
+  }, [moving, last]);
 
   const at = moving ? level - 1 : level;
   // The page behind, on the same era as the map

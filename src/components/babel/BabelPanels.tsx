@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
@@ -24,6 +24,7 @@ import useBabelStore from "../../store/useBabelStore";
 import { nextFloorNumbers } from "../../modes/babel/nextFloor";
 import useNextFloorContext from "../../modes/babel/useNextFloorContext";
 import useMobileLayout from "../../hooks/useMobileLayout";
+import { sfxAt } from "../../utils/sfx";
 import {
   bonusAmount,
   CARD_BY_ID,
@@ -527,6 +528,17 @@ export function BabelForkPanel({
 }) {
   const { t } = useTranslation();
   const bossId = useBabelStore((s) => s.bossId);
+  // The door chosen opens (and the minion looks out); not on coming back
+  const heard = useRef(elite);
+  useEffect(() => {
+    if (heard.current === elite) return;
+    heard.current = elite;
+    if (elite === null) return;
+    return sfxAt(
+      [0, "door", { volume: 0.5 }],
+      ...(elite ? ([[260, "minion", { volume: 0.4, rate: 1.2 }]] as [number, "minion", object][]) : []),
+    );
+  }, [elite]);
   const normal = useNextCells(floor, false);
   const hard = useNextCells(floor, true);
   const path = (isElite: boolean) => {

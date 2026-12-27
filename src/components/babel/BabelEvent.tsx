@@ -13,6 +13,7 @@ import useRoomVote from "../../modes/babel/useRoomVote";
 import { BabelCardsModal } from "../../atoms/BabelFloorBar";
 import useMobileLayout from "../../hooks/useMobileLayout";
 import useCaptainName from "../../modes/babel/useCaptainName";
+import useCoverSound from "../../modes/babel/useCoverSound";
 import {
   EVENT_ALCHEMY_POINTS,
   EVENT_GOLDEN_COINS,
@@ -52,6 +53,7 @@ const EVENT_GLYPH: Record<EventOption, string> = {
  */
 export default function BabelEvent() {
   const { t } = useTranslation();
+  useCoverSound("curtain");
   const isMobile = useMobileLayout();
   const floor = useBabelStore((s) => s.floor);
   const cards = useBabelStore((s) => s.cards);

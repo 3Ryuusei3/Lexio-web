@@ -5,8 +5,10 @@ import {
   CARD_BY_ID,
   CARDS,
   canUpgrade,
+  computeEffects,
   conflictsWith,
   drawCard,
+  finisherBonus,
   needsFamily,
   type BabelEffects,
   type OwnedCard,
@@ -452,6 +454,47 @@ export const floorMultiplier = (f: FloorResult, floors: FloorResult[], e: BabelE
   f.pactMultiplier === undefined || legacyScore(floors)
     ? runMultiplier(floors, e)
     : Math.round((f.pactMultiplier + climbMultiplier(floors, e)) * 100) / 100;
+
+/** One of the things a multiplier is made of: `id` is a card's, or base (the
+ *  ×1 it starts from) · climb (the floors passed, `n`) · other */
+export interface MultiplierPart {
+  id: string;
+  add: number;
+  n?: number;
+}
+
+/** What makes up a floor's multiplier (no floor: the run's now). They always
+ *  add up to it: what no card explains on its own (Corazón de piedra and
+ *  Lingote depend on the lives and coins that floor started with) goes to
+ *  that card, or to "other" */
+export const multiplierParts = (
+  cards: OwnedCard[],
+  floors: FloorResult[],
+  f?: FloorResult,
+): MultiplierPart[] => {
+  const round = (x: number) => Math.round(x * 100) / 100;
+  const e = computeEffects(cards);
+  const own = f && f.pactMultiplier !== undefined && !legacyScore(floors) ? f : null;
+  // (the ones taken before that floor)
+  const had = own ? cards.filter((c) => (c.since ?? 0) < own.floor) : cards;
+  const parts = had
+    .map((c) => ({
+      id: c.id,
+      add: round(finisherBonus(had, c.id) || computeEffects([c]).scoreMultiplier - 1),
+    }))
+    .filter((p) => p.add);
+  const rest = round((own?.pactMultiplier ?? e.scoreMultiplier) - 1 - parts.reduce((s, p) => s + p.add, 0));
+  if (rest) {
+    const id = had.find((c) => c.id === "stoneheart" || c.id === "ingot")?.id ?? "other";
+    parts.push({ id, add: rest });
+  }
+  const climb = climbMultiplier(floors, e);
+  return [
+    { id: "base", add: 1 },
+    ...(climb ? [{ id: "climb", add: climb, n: floorsPassed(floors) }] : []),
+    ...parts.sort((a, b) => b.add - a.add),
+  ];
+};
 
 /** Points for the seconds left on a floor passed (the boss's count apart) */
 export const floorTimeBonus = (

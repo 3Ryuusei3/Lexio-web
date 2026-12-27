@@ -259,7 +259,9 @@ html:not(.mobile) .babel-screen:not(.mode-welcome-screen, .arcade-screen) {
     content: "";
     position: absolute;
     inset: auto 0 0;
-    height: var(--ground);
+    // (in a box taller than the window the ground rises up to the tower's
+    // foot: it was left up in the air)
+    height: max(var(--ground), calc(100% - var(--box-h) + var(--ground)));
     background: #2c0060;
     border-top: var(--ink-w) solid var(--clr-ink);
     border-radius: 0 0 0 1.1875rem;
@@ -267,6 +269,7 @@ html:not(.mobile) .babel-screen:not(.mode-welcome-screen, .arcade-screen) {
   // A screen longer than the window scrolls: the tower stays in view
   > .babel-spire {
     position: sticky;
+    z-index: 1;
     top: var(--sky);
     max-height: calc(var(--box-h) - var(--sky) - var(--ground));
   }

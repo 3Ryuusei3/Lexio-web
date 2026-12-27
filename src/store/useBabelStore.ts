@@ -70,7 +70,16 @@ export type BabelReveal = (
       /** Bendición: a second card improved, its hammer after the first */
       also?: string;
     }
-  | { n: number; kind: "pick"; card: string; votes: number; voters: number }
+  | {
+      n: number;
+      kind: "pick";
+      card: string;
+      votes: number;
+      voters: number;
+      /** Trato del diablo: the pact that comes with the card (an older app
+       *  shows only the card) */
+      pact?: string;
+    }
   | { n: number; kind: "slots"; won: number; paid: number }
 ) & {
   /** The captain (or the host) closed it: it closes on every screen */

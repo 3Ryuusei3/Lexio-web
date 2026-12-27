@@ -1908,6 +1908,116 @@
     }, veA, veB, (m, n, at) => { put(m, glock(hz(n) * 2, 0.6, 0.11), at); put(m, kalimba(hz(n) * 2, 0.4, 0.14), at); }),
   });
 
+  // ---------- BABEL and INFINITO: what moves between floors and levels ----------
+  Object.assign(caramelo, {
+    storey() { // a storey of the tower lands (played higher each time)
+      const m = mix(0.4);
+      put(m, tom(150, 0.55, 2100), 0);
+      put(m, wood(520, 0.6, 2101), 0);
+      put(m, marimba("C5", 0.2, 0.3), 0.005);
+      return finish(m, 0.75);
+    },
+    floorWon() { // the floor just won fills up (0,75 s) and jumps with a burst of tiles
+      const m = mix(2.2);
+      put(m, riser(0.72, 0.16, 2110), 0.02);
+      pentaC.slice(0, 9).forEach((n, i) => put(m, marimba(n, 0.3, 0.2 + i * 0.025), 0.05 + i * 0.075));
+      put(m, impact(0.35), 0.76);
+      ["C5", "E5", "G5"].forEach((n) => put(m, marimba(n, 0.7, 0.4), 0.76));
+      ["C6", "E6", "G6"].forEach((n) => put(m, bell(n, 1.2, 0.14), 0.76));
+      const R = rng(2111);
+      for (let i = 0; i < 7; i++) put(m, glock(pentaC[6 + Math.floor(R() * 7)], 0.35, 0.1), 0.86 + i * 0.05 + R() * 0.02);
+      return finish(verb(m, { wet: 0.18, tail: 0.6 }), 0.85);
+    },
+    arrive() { // the camera stops and the place you get to is marked
+      const m = mix(0.9);
+      put(m, tom(120, 0.4, 2120), 0);
+      put(m, marimba("G5", 0.4, 0.42), 0);
+      put(m, marimba("C6", 0.5, 0.42), 0.07);
+      put(m, bell("G6", 0.8, 0.14), 0.07);
+      return finish(verb(m, { wet: 0.16, tail: 0.4 }), 0.8);
+    },
+    awning() { // the shop's awning rolls up: canvas, its ratchet and the shop's little bell
+      const m = mix(1.9);
+      put(m, gust(0.95, 260, 900, 1500, 0.4, 2130, 1), 0);
+      for (let i = 0; i < 12; i++) put(m, wood(1100 + i * 60, 0.24 + i * 0.01, 2131 + i), 0.08 + 0.85 * Math.pow(i / 12, 0.8));
+      put(m, tom(170, 0.35, 2150), 0.98);
+      [["E7", 1.02], ["C7", 1.15]].forEach(([n, t]) => put(m, bell(n, 0.8, 0.24), t));
+      return finish(verb(m, { wet: 0.16, tail: 0.5 }), 0.8);
+    },
+    curtain() { // the event's curtains open: heavy cloth to both sides and a magic shimmer
+      const m = mix(2);
+      put(m, gust(0.7, 300, 1700, 600, 0.55, 2160, 0.9), 0);
+      put(m, gust(0.75, 500, 2400, 800, 0.35, 2161, 1.1), 0.18);
+      ["A5", "C6", "E6", "G6", "B6", "D7"].forEach((n, i) => put(m, glock(n, 0.7, 0.13), 0.45 + i * 0.07));
+      ["A4", "E5", "B5"].forEach((n) => put(m, ep(n, 1.2, 0.1), 0.45));
+      return finish(verb(m, { wet: 0.26, tail: 0.8 }), 0.8);
+    },
+    door() { // two wooden leaves open: a short creak and a knock
+      const m = mix(0.9);
+      put(m, wood(640, 0.6, 2170), 0);
+      put(m, filt(osc({ type: "saw", f: 170, f2: 290, glide: 0.32, dur: 0.34, a: 0.04, r: 0.08, vol: 0.2, trem: 0.7, tremRate: 34 }), "bandpass", (t) => 700 + 1500 * t, 3), 0.03);
+      put(m, gust(0.36, 250, 900, 400, 0.3, 2171, 1), 0.03);
+      put(m, tom(115, 0.55, 2172), 0.36);
+      put(m, wood(420, 0.5, 2173), 0.36);
+      return finish(verb(m, { wet: 0.16, tail: 0.4 }), 0.8);
+    },
+    minion() { // the boss (or its minion) jumps out of the door: a boing and a dark grin
+      const m = mix(1.5);
+      put(m, osc({ f: 130, f2: 430, glide: 0.14, dur: 0.24, a: 0.004, r: 0.1, vol: 0.4, vib: 0.08, vibRate: 22 }), 0);
+      put(m, tom(95, 0.7, 2180), 0.16);
+      ["A3", "C4", "Eb4"].forEach((n, i) => put(m, marimba(n, 0.5, 0.45), 0.16 + i * 0.09));
+      put(m, gong("A2", 1.1, 0.24), 0.34);
+      return finish(verb(m, { wet: 0.24, tail: 0.7 }), 0.85);
+    },
+    hammer() { // the blacksmith's hammer on the anvil (one hit)
+      const m = mix(0.7);
+      put(m, tom(180, 0.4, 2190), 0);
+      [2093, 3322, 4710, 6240].forEach((f, i) => put(m, osc({ f, dur: 0.5, a: 0.001, d: 0.16 - i * 0.03, vol: 0.22 - i * 0.04 }), 0));
+      put(m, filt(osc({ type: "noise", dur: 0.05, a: 0.0005, d: 0.012, vol: 0.6, seed: 2191 }), "highpass", () => 3500, 1), 0);
+      return finish(verb(m, { wet: 0.14, tail: 0.35 }), 0.75);
+    },
+    chest() { // the mysterious chest shakes (1,4 s) and its lid pops
+      const m = mix(1.9);
+      const R = rng(2200);
+      for (let i = 0; i < 12; i++) {
+        const t = i * 0.112;
+        put(m, wood(i % 2 ? 760 : 560, 0.3 + i * 0.025, 2201 + i), t);
+        put(m, glock(pentaC[8 + Math.floor(R() * 5)], 0.12, 0.05 + i * 0.004), t + 0.03);
+      }
+      put(m, riser(0.6, 0.14, 2215), 0.78);
+      put(m, pop(260, 1250, 0.6), 1.39);
+      put(m, tom(140, 0.5, 2216), 1.39);
+      return finish(verb(m, { wet: 0.14, tail: 0.4 }), 0.8);
+    },
+    levelFill() { // INFINITO's map: the level just played fills up and pops
+      const m = mix(1.1);
+      ["C5", "E5", "G5", "C6"].forEach((n, i) => put(m, marimba(n, 0.25, 0.24 + i * 0.03), i * 0.1));
+      put(m, pop(420, 1300, 0.4), 0.46);
+      put(m, marimba("E6", 0.5, 0.42), 0.46);
+      put(m, bell("C7", 0.7, 0.14), 0.48);
+      return finish(verb(m, { wet: 0.15, tail: 0.4 }), 0.8);
+    },
+    mapWalk() { // INFINITO's map moves on to the next level: steps along the way
+      const m = mix(1.2);
+      put(m, gust(0.7, 350, 1300, 500, 0.26, 2230, 1), 0);
+      ["G4", "A4", "C5", "D5"].forEach((n, i) => {
+        put(m, wood(620 + i * 70, 0.34, 2231 + i), 0.08 + i * 0.16);
+        put(m, marimba(n, 0.2, 0.26), 0.08 + i * 0.16);
+      });
+      put(m, marimba("G5", 0.45, 0.4), 0.76);
+      return finish(verb(m, { wet: 0.13, tail: 0.35 }), 0.75);
+    },
+    vortex() { // INFINITO's map: an era's threshold, its vortex spins and bursts
+      const m = mix(2.2);
+      put(m, osc({ f: 160, f2: 900, glide: 0.5, dur: 0.56, a: 0.12, r: 0.08, vol: 0.2, vib: 0.06, vibRate: 13 }), 0);
+      put(m, gust(0.62, 260, 2600, 1800, 0.5, 2240, 1.6), 0);
+      put(m, impact(0.4), 0.5);
+      ["C6", "E6", "G6", "D7"].forEach((n) => put(m, bell(n, 1.3, 0.13), 0.5));
+      for (let i = 0; i < 9; i++) put(m, glock(pentaC[12 - i], 0.4, 0.11), 0.56 + i * 0.05);
+      return finish(verb(m, { wet: 0.26, tail: 0.8 }), 0.82);
+    },
+  });
+
   const PACKS = { arcade, caramelo, neon };
   const SOUNDS = ["hit", "shuffle", "goal", "reveal", "end", "countdown", "win", "gameover", "music"];
   const cache = new Map();

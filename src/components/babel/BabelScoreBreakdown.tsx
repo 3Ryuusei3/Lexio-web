@@ -3,17 +3,15 @@ import { useTranslation } from "react-i18next";
 import BabelPanel from "../../atoms/BabelPanel";
 import { babelScoreRows } from "../../domain/scoreRows";
 import { formatMultiplier } from "../../atoms/BabelCard";
+import MultiplierList from "../../atoms/MultiplierList";
 import {
   CARD_BY_ID,
-  cardMultiplier,
-  computeEffects,
   listedCards,
   type OwnedCard,
 } from "../../modes/babel/cards";
 import {
-  climbMultiplier,
-  floorsPassed,
   legacyScore,
+  multiplierParts,
   type FloorResult,
   type ScoreBreakdown,
 } from "../../modes/babel/economy";
@@ -42,9 +40,12 @@ export default function BabelScoreBreakdown({
     new Intl.NumberFormat(i18n.language, {
       useGrouping: "always",
     } as unknown as Intl.NumberFormatOptions).format(n);
-  const cards = listedCards(allCards);
-  const pacts = cards.filter((c) => CARD_BY_ID[c.id]?.kind === "pact");
-  const climbed = floorsPassed(results);
+  const hasPacts = listedCards(allCards).some((c) => CARD_BY_ID[c.id]?.kind === "pact");
+  const notes = [
+    // (each floor with the pacts it was played with)
+    ...(hasPacts && !legacyScore(results) ? [t("babel.summary.pactsPerFloor")] : []),
+    ...(score.noErrors ? [t("babel.summary.noErrors")] : []),
+  ];
   const rows = babelScoreRows({ score, results, cards: allCards, coins }, t);
 
   return (
@@ -64,33 +65,14 @@ export default function BabelScoreBreakdown({
         </li>
         {score.multiplier !== 1 && (
           <li className="babel-row babel-row--mult">
-            <span>
-              {t("babel.summary.multiplier")}{" "}
-              <small>
-                {[
-                  ...(climbed
-                    ? [
-                        t("babel.score.climbMult", {
-                          n: climbed,
-                          x: formatMultiplier(
-                            climbMultiplier(results, computeEffects(cards)),
-                          ),
-                        }),
-                      ]
-                    : []),
-                  ...pacts.map(
-                    (p) =>
-                      `${t(`babel.cards.${p.id}.name`)} ×${formatMultiplier(cardMultiplier(p))}`,
-                  ),
-                  // (each floor with the pacts it was played with)
-                  ...(pacts.length && !legacyScore(results)
-                    ? [t("babel.summary.pactsPerFloor")]
-                    : []),
-                  ...(score.noErrors ? [t("babel.summary.noErrors")] : []),
-                ].join(" · ")}
-              </small>
-            </span>
+            <span>{t("babel.summary.multiplier")}</span>
             <b>×{formatMultiplier(score.multiplier)}</b>
+            {/* (what it was made of at the end) */}
+            <MultiplierList
+              parts={multiplierParts(allCards, results).filter((p) => p.id !== "base")}
+              chips
+            />
+            {notes.length > 0 && <small>{notes.join(" · ")}</small>}
           </li>
         )}
         <li className="babel-row babel-row--total">

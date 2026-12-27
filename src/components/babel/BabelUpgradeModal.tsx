@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import BabelCard from "../../atoms/BabelCard";
 import { useUpgradeText } from "./BabelUpgradePick";
+import { sfxAt } from "../../utils/sfx";
 
 interface Props {
   /** Card being improved; null: closed */
@@ -22,7 +23,17 @@ export default function BabelUpgradeModal({ cardId, resultKey, onClose }: Props)
     if (!cardId) return;
     setDone(false);
     const id = setTimeout(() => setDone(true), 1500);
-    return () => clearTimeout(id);
+    // (each blow of the hammer, then the card improved)
+    const quiet = sfxAt(
+      [350, "hammer", { volume: 0.5 }],
+      [850, "hammer", { volume: 0.55, rate: 1.06 }],
+      [1350, "hammer", { volume: 0.6, rate: 1.12 }],
+      [1500, "card", { rate: 1.12 }],
+    );
+    return () => {
+      clearTimeout(id);
+      quiet();
+    };
   }, [cardId, resultKey]);
   if (!cardId) return null;
 

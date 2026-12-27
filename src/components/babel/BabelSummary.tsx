@@ -223,7 +223,7 @@ export default function BabelSummary() {
     <div className="babel-v4-words">
       <WordListDisplay
         lastLevelWords={lastLevelWords}
-        columns={!isMobile && lastLevelWords.length > 12 ? 4 : 3}
+        columns={3}
         title={`${t("common.lastWords")} · ${t("babel.floor")} ${reached}`}
       />
     </div>

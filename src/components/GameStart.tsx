@@ -621,11 +621,10 @@ export default function GameStart() {
       return;
     }
     setClanRoom(null);
-    // Room-only modes (FIESTA): straight to the room's options, main screen
-    // (phones: usually to join one, so that tab first; the main screen is
-    // a computer or a TV)
+    // Room-only modes (FIESTA): straight to the room's options (to join one,
+    // phones have SALAS in the bottom menu; from a phone, all on phones)
     if (ROOM_ONLY.includes(next)) {
-      handleModeChange(isMobileUa ? "join" : "multi");
+      handleModeChange("multi");
       handleGameModeChange(next);
       setHostPlays(isMobileUa);
       openMenu();

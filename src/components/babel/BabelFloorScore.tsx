@@ -8,6 +8,7 @@ import BabelScroll from "../../atoms/BabelScroll";
 import BabelTopPurse from "../../atoms/BabelTopPurse";
 import { BabelBonusGot } from "./BabelPanels";
 import LevelJump from "../../atoms/LevelJump";
+import MultiplierList, { partAdds, partName } from "../../atoms/MultiplierList";
 import { Coin } from "../../atoms/BabelFloorBar";
 import { formatMultiplier } from "../../atoms/BabelCard";
 import { BabelSideTower } from "../../atoms/BabelTower";
@@ -18,13 +19,12 @@ import useSettled from "../../modes/babel/useSettled";
 import useCaptainName from "../../modes/babel/useCaptainName";
 import { continueAfterScore } from "../../modes/babel/controller";
 import { canSteer, sendBabelAction } from "../../modes/babel/room";
-import { CARD_BY_ID, cardMultiplier, computeEffects, sourceCard } from "../../modes/babel/cards";
+import { CARD_BY_ID, computeEffects, sourceCard } from "../../modes/babel/cards";
 import {
-  climbMultiplier,
   floorMultiplier,
-  floorsPassed,
-  legacyScore,
+  multiplierParts,
   runPoints,
+  type MultiplierPart,
   floorCoinsParts,
   floorTimeBonus,
   COIN_EARN_POINTS,
@@ -56,6 +56,8 @@ interface Line {
   card?: string;
   points?: number;
   coins?: number;
+  /** Instead of the points' number (what a multiplier adds) */
+  text?: string;
   /** A group's own lines: it opens into them */
   parts?: Line[];
 }
@@ -125,8 +127,10 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
   const result = results[results.length - 1];
   const effects = useMemo(() => computeEffects(cards), [cards]);
 
-  const { lines, coinsWon, runBefore, runNow } = useMemo(() => {
-    if (!result) return { lines: [] as Line[], coinsWon: 0, runBefore: 0, runNow: 0 };
+  const { lines, multParts, coinsWon, runBefore, runNow } = useMemo(() => {
+    if (!result)
+      return { lines: [] as Line[], multParts: [] as MultiplierPart[], coinsWon: 0, runBefore: 0, runNow: 0 };
+    const multParts = multiplierParts(cards, results, result);
     const name = (id: string) => t(`babel.cards.${id}.name`);
     const from = result.pointsFrom ?? { base: result.points, cards: {}, extra: {} };
     const parts = floorCoinsParts(result, effects);
@@ -283,33 +287,28 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
     const mult = floorMultiplier(result, results, effects);
     const coinMult = subCoins ? parts.multiplier : 1;
     if (mult !== 1 || coinMult !== 1) {
-      // (the pacts taken before this floor; older runs: all of them)
-      const pacts = cards.filter(
-        (c) =>
-          CARD_BY_ID[c.id]?.kind === "pact" &&
-          cardMultiplier(c) !== 1 &&
-          (legacyScore(results) || (c.since ?? 0) < result.floor),
-      );
-      const climbed = floorsPassed(results);
-      const detail = [
-        ...(climbed
-          ? [
-              t("babel.score.climbMult", {
-                n: climbed,
-                x: formatMultiplier(climbMultiplier(results, effects)),
-              }),
-            ]
-          : []),
-        ...pacts.map((p) => `${name(p.id)} ×${formatMultiplier(cardMultiplier(p))}`),
-        ...(coinMult !== 1 ? [t("babel.score.coinsMult", { x: formatMultiplier(coinMult) })] : []),
-      ].join(" · ");
       lines.push({
         key: "mult",
         kind: "mult",
         label: t("babel.score.multipliers"),
-        detail,
         points: mult,
         coins: coinMult,
+        // (phones: it opens into them; desktop: they have their own panel)
+        parts: [
+          ...multParts.map(
+            (p): Line => ({ key: `m-${p.id}`, kind: "mult", label: partName(p, t), text: partAdds(p) }),
+          ),
+          ...(coinMult !== 1
+            ? [
+                {
+                  key: "m-coins",
+                  kind: "mult",
+                  label: t("babel.score.tabCoins"),
+                  text: `×${formatMultiplier(coinMult)}`,
+                } as Line,
+              ]
+            : []),
+        ],
       });
     }
     lines.push({
@@ -322,7 +321,7 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
     // The run's points so far (every floor × the pacts), before and after
     const runBefore = result.scoreBefore ?? runPoints(results.slice(0, -1), effects);
     const runNow = result.scoreAfter ?? runPoints(results, effects);
-    return { lines, coinsWon: result.coins, runBefore, runNow };
+    return { lines, multParts, coinsWon: result.coins, runBefore, runNow };
   }, [result, results, effects, cards, t]);
 
   // Lines appear one by one, then the run's score; a tap shows it all
@@ -362,7 +361,7 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
   // The coins fly to the purse when the floor's total shows
   const totalAt = lines.findIndex((l) => l.kind === "total");
   const coinsIn = totalAt >= 0 && shown > totalAt;
-  const totalRef = useRef<HTMLLIElement>(null);
+  const totalRef = useRef<HTMLElement | null>(null);
   const [purseCoins, setPurseCoins] = useState(coins - coinsWon);
   useEffect(() => {
     if (!coinsIn) return;
@@ -427,7 +426,29 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
 
   const runShown = shown >= steps;
   const rows = lines.filter((l) => l.kind === "row");
-  const sums = lines.filter((l) => l.kind !== "row");
+  const isOn = (kind: Line["kind"]) => {
+    const i = lines.findIndex((l) => l.kind === kind);
+    return i >= 0 && i < shown;
+  };
+  /** Desktop: a box of the sum at the foot (subtotal × multiplier = floor) */
+  const sumBox = (kind: "sub" | "mult" | "total") => {
+    const l = lines.find((x) => x.kind === kind);
+    if (!l) return null;
+    return (
+      <div
+        ref={kind === "total" ? (el) => void (totalRef.current = el) : undefined}
+        className={`babel-sum__box babel-sum__box--${kind} ${isOn(kind) ? "is-on" : ""} ${skipped ? "is-instant" : ""}`}
+      >
+        <span>{l.label}</span>
+        {isOn(kind) && (
+          <div>
+            {cell(l, "points")}
+            {(l.coins ?? 0) !== (kind === "mult" ? 1 : 0) && cell(l, "coins")}
+          </div>
+        )}
+      </div>
+    );
+  };
   const head = (
     <li className="babel-score__head" aria-hidden="true">
       <span />
@@ -441,7 +462,7 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
       <span>
         {l.label} {l.detail && <small>{l.detail}</small>}
       </span>
-      {cell(l, "points", true)}
+      {l.text ? <b className="babel-score__points">{l.text}</b> : cell(l, "points", true)}
       {cell(l, "coins", true)}
     </li>
   );
@@ -449,6 +470,9 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
     const i = lines.indexOf(l);
     if (i >= shown) return null;
     const isOpen = open === l.key;
+    // (desktop, with none open: room to say what each group holds)
+    const detail =
+      l.detail ?? (!isMobile && l.parts && !open ? l.parts.map((p) => p.label).join(" · ") : null);
     const label = (
       <>
         {l.card && (
@@ -465,14 +489,14 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
           </span>
         )}
         <span>
-          {l.label} {l.detail && <small>{l.detail}</small>}
+          {l.label} {detail && <small>{detail}</small>}
         </span>
       </>
     );
     return (
       <Fragment key={l.key}>
         <li
-          ref={l.kind === "total" ? totalRef : undefined}
+          ref={l.kind === "total" ? (el) => void (totalRef.current = el) : undefined}
           className={`babel-row babel-score__line babel-row--${l.kind === "row" ? "line" : l.kind} ${
             skipped ? "is-instant" : ""
           } ${l.parts ? "is-group" : ""} ${isOpen ? "is-open" : ""}`}
@@ -497,7 +521,7 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
           {cell(l, "coins")}
         </li>
         {isOpen && (
-          <li className="babel-score__parts">
+          <li className={`babel-score__parts ${(l.parts?.length ?? 0) > 4 ? "is-long" : ""}`}>
             <ul>{l.parts?.map(renderPart)}</ul>
           </li>
         )}
@@ -530,33 +554,21 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
         </h1>
         <BabelScroll>
           <BabelSideTower floor={floor} passed />
-          {/* The jump, over everything */}
-          {!result?.bonus && (
-            <div
-              className={`babel-choice__head babel-summary__jump ${
-                result?.eliteBonus && !isMobile ? "has-bonus" : ""
-              }`}
-            >
+          {/* Phones: the jump, over everything (desktop: the tower says it) */}
+          {!result?.bonus && isMobile && (
+            <div className="babel-choice__head babel-summary__jump">
               <LevelJump from={floor} to={floor + 1} label={t("babel.floor")} hidePlus />
-              {/* Desktop: an elite floor's bonus beside the jump */}
-              {result?.eliteBonus && !isMobile && (
-                <BabelBonusGot
-                  id={result.eliteBonus}
-                  power={cards.find((c) => c.id === result.eliteBonus)?.power ?? 1}
-                />
-              )}
             </div>
           )}
-          {/* Phones: an elite floor's bonus under it (the rare card comes
-              next) */}
-          {result?.eliteBonus && isMobile && (
+          {/* An elite floor's bonus (the rare card comes next) */}
+          {result?.eliteBonus && (
             <BabelBonusGot
               id={result.eliteBonus}
               power={cards.find((c) => c.id === result.eliteBonus)?.power ?? 1}
             />
           )}
-          {/* Desktop: what gives what (left) | the floor's total and the
-              run's score (right). Phones: all in one list */}
+          {/* Desktop: what gives what | what the multiplier is made of, and
+              the whole sum across the foot. Phones: all in one list */}
           <div className={`babel-score ${isMobile ? "" : "babel-score--split"}`}>
             <BabelPanel label={t("babel.score.title")} className="babel-score__box">
               <ul className="babel-summary__rows">
@@ -565,15 +577,23 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
               </ul>
             </BabelPanel>
             {!isMobile && (
-              <div className="babel-score__side">
-                <BabelPanel label={t("babel.score.totalTitle")} className="babel-score__box">
-                  <ul className="babel-summary__rows">
-                    {head}
-                    {sums.map(renderLine)}
-                  </ul>
+              <>
+                <BabelPanel
+                  tone="pink"
+                  label={t("babel.score.multipliers")}
+                  className={`babel-score__box babel-score__mults ${isOn("mult") ? "is-on" : ""}`}
+                >
+                  <MultiplierList parts={multParts} />
                 </BabelPanel>
-                {run}
-              </div>
+                <div className="babel-sum">
+                  {sumBox("sub")}
+                  <i aria-hidden="true">×</i>
+                  {sumBox("mult") ?? <div className="babel-sum__box is-on">{t("babel.score.multipliers")} ×1</div>}
+                  <i aria-hidden="true">=</i>
+                  {sumBox("total")}
+                  {run ?? <div className="babel-score__run is-waiting" aria-hidden="true" />}
+                </div>
+              </>
             )}
           </div>
           {isMobile && run}

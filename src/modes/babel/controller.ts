@@ -1443,7 +1443,18 @@ export const chooseEvent = (option: EventOption) => {
       if (!deal) return;
       addCard(deal.advantage);
       addCard(deal.pact);
-      useBabelStore.getState().patch({ notice: `eventDeal:${deal.advantage}:${deal.pact}` });
+      // (every screen sees which two came out)
+      useBabelStore.getState().patch({
+        notice: `eventDeal:${deal.advantage}:${deal.pact}`,
+        reveal: {
+          n: (run.reveal?.n ?? 0) + 1,
+          kind: "pick",
+          card: deal.advantage,
+          pact: deal.pact,
+          votes: 0,
+          voters: 0,
+        },
+      });
       break;
     }
   }

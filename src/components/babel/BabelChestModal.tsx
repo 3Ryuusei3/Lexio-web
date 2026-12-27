@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
 import BabelCard from "../../atoms/BabelCard";
+import { sfxAt } from "../../utils/sfx";
 
 interface Props {
   /** Card the chest had (null: empty); undefined: closed */
@@ -20,7 +21,11 @@ export default function BabelChestModal({ result, resultKey, onClose }: Props) {
     if (result === undefined) return;
     setOpen(false);
     const id = setTimeout(() => setOpen(true), 1400);
-    return () => clearTimeout(id);
+    const quiet = sfxAt([0, "chest", { volume: 0.6 }], [1450, result ? "card" : "miss"]);
+    return () => {
+      clearTimeout(id);
+      quiet();
+    };
   }, [result, resultKey]);
   if (result === undefined) return null;
 
