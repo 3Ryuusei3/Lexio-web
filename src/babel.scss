@@ -3393,13 +3393,14 @@ html .wordlist > .word.active.word--cold,
 // the screen
 // (a flex item of no size right after the input, its marks spilling to the
 // left: they hang from the input's own right end wherever the row puts it:
-// centred on desktop, beside SUBIR, full width on phones). Desktop: just
-// above the input
+// centred on desktop, beside SUBIR, full width on phones). They ride the
+// input's top edge, stuck to it; on desktop, bigger and mostly above it (the
+// LEXIO seconds are inside, on the right)
 .babel-pills {
   position: relative;
-  top: -0.9375rem;
-  left: -0.75rem;
-  z-index: 3;
+  top: -0.375rem;
+  left: -0.875rem;
+  z-index: 7;
   flex: none;
   align-self: flex-start;
   display: flex;
@@ -3422,6 +3423,14 @@ html .wordlist > .word.active.word--cold,
   top: 0;
   left: -0.625rem;
   margin-left: -0.375rem;
+}
+.mobile .babel-pill__text {
+  display: none;
+}
+// (the LEXIO's pill rides the same edge there: with marks, on the left)
+.mobile .babel-input-row:has(> .babel-pills > *) > .lexio-field > .lexio-field__pill {
+  right: auto;
+  left: 0.625rem;
 }
 // (a Mano fría word gave no points: its "+N PTS" crossed out)
 .word--cold .wordPoints {
@@ -3503,6 +3512,34 @@ html .wordlist > .word.active.word--cold,
     }
   }
 }
+html:not(.mobile) .babel-pill {
+  gap: 0.375rem;
+  height: 1.875rem;
+  padding: 0 0.6875rem;
+  font-size: 0.9375rem;
+
+  .babel-glyph {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+  &--cold {
+    padding-left: 0.5rem;
+
+    .babel-glyph {
+      width: 1.375rem;
+      height: 1.375rem;
+    }
+    em {
+      margin-left: 0.25rem;
+      padding: 0.125rem 0.4375rem;
+      font-size: 0.75rem;
+      font-style: normal;
+      color: #c9fffb;
+      background: var(--clr-ink);
+      border-radius: 999px;
+    }
+  }
+}
 @keyframes babel-pill-in {
   from {
     scale: 0.5;
@@ -3535,9 +3572,13 @@ html .wordlist > .word.active.word--cold,
   }
 }
 // Mano fría: the input is frosted while it lasts
-.babel-input-row:has(.babel-pill--cold:not(.is-thaw)) > input {
-  border-color: var(--clr-win-highlight) !important;
-  background-color: #dffdfb !important;
+// (inside the LEXIO bar's box; MODO LEXIO running, its stripes stay)
+.babel-input-row:has(.babel-pill--cold:not(.is-thaw)) > input,
+.babel-input-row:has(.babel-pill--cold:not(.is-thaw)) > .lexio-field:not(.is-on) > input {
+  background-color: #c9fffb !important;
+  box-shadow:
+    inset 0 0 0 0.1875rem #fff,
+    inset 0 0 0.875rem 0.1875rem #5fd9ee !important;
 }
 
 // ── Floor score: where the points and coins come from ───────────────────
@@ -4124,13 +4165,15 @@ html .babel-score__toggle:active {
   display: flex;
   justify-content: center;
   gap: 0.75rem;
-
-  .btn--babel .babel-coin {
-    width: 1rem;
-    height: 1rem;
-    font-size: 0.5625rem;
-    vertical-align: -0.125rem;
-  }
+}
+// A coin inside a button's words: as tall as the letters ask for (the text
+// may shrink to fit) and centred on the capitals. (its own baseline is its
+// $'s: raised by half the difference between the two capitals)
+.btn .babel-coin {
+  width: 1.7em;
+  height: 1.7em;
+  font-size: 0.56em;
+  vertical-align: 0.275em;
 }
 .mobile .babel-shop__actions {
   flex: 1 1 auto;
@@ -7060,5 +7103,577 @@ html:not(.mobile) .babel-floor-intro {
     .boss-info__tile {
       --tile: 5.5rem;
     }
+  }
+}
+
+// ── What a multiplier is made of (MultiplierList): icon, name, what it adds ─
+.babel-mults {
+  display: grid;
+  gap: 0.3125rem;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-display);
+  text-align: left;
+
+  > li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.1875rem 0.625rem 0.1875rem 0.25rem;
+    font-size: 0.875rem;
+    line-height: 1.1;
+    color: var(--clr-text-secondary);
+    background: var(--clr-bg-primary-dim);
+    border: 0.125rem solid var(--clr-ink);
+    border-radius: 0.625rem;
+  }
+  b {
+    font-weight: 400;
+    font-size: 1rem;
+    color: var(--clr-cream);
+    white-space: nowrap;
+  }
+  .babel-mini,
+  &__sign {
+    width: 1.625rem;
+    height: 1.625rem;
+    font-size: 0.8125rem;
+  }
+  &__sign {
+    display: grid;
+    place-items: center;
+    color: var(--clr-ink);
+    background: var(--clr-cream);
+    border: 0.125rem solid var(--clr-ink);
+    border-radius: 0.4375rem;
+  }
+  // (many: two columns)
+  &.is-many {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+
+    > li {
+      font-size: 0.75rem;
+      gap: 0.375rem;
+      padding-right: 0.4375rem;
+    }
+    b {
+      font-size: 0.9375rem;
+    }
+  }
+}
+// The end's breakdown: only the icons with what each adds (the cards are
+// beside it), under the multiplier
+.babel-mults--chips {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0.125rem 0 0.1875rem;
+
+  > li {
+    display: inline-flex;
+    gap: 0.25rem;
+    padding: 0.0625rem 0.375rem 0.0625rem 0.125rem;
+    font-size: 0.6875rem;
+    background: rgb(36 0 74 / 0.55);
+    border: 0;
+    border-radius: 0.5rem;
+  }
+  b {
+    font-size: 0.8125rem;
+  }
+  .babel-mini,
+  .babel-mults__sign {
+    width: 1.375rem;
+    height: 1.375rem;
+    font-size: 0.6875rem;
+  }
+  .babel-mini + span {
+    // (its name, for screen readers)
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+.babel-row--mult > small {
+  grid-column: 1 / -1;
+}
+
+// ── Floor score, desktop: the points | what the multiplier is made of, two
+// boxes as tall as each other, and the whole sum across the foot ─────────
+html:not(.mobile) .babel-screen--score:not(.arcade-screen) > .babel-score--split {
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 1.375rem 1.25rem;
+  flex: 1 1 auto;
+  // (a long group open makes the boxes grow, never spill over the sum:
+  // min-height wins over max-height)
+  grid-template-rows: minmax(max-content, 1fr) auto;
+  width: 100%;
+  max-width: 64rem;
+  min-height: min-content;
+  max-height: 26rem;
+  margin-block: auto;
+  zoom: 1.1;
+
+  // (its lines share out the height there is)
+  .babel-score__box > .babel-summary__rows {
+    flex: 1 1 auto;
+  }
+  .babel-score__line {
+    flex: 1 0 2.25rem;
+    max-height: 4.25rem;
+
+    &.is-open {
+      flex: 0 0 auto;
+      max-height: none;
+    }
+  }
+  .babel-mults {
+    flex: 1 1 auto;
+    grid-auto-rows: minmax(2.125rem, 3.25rem);
+  }
+  // A long group (a floor many cards added to): two columns
+  .babel-score__parts.is-long > ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.5rem;
+
+    > li {
+      grid-template-columns: minmax(0, 1fr) auto auto;
+    }
+  }
+}
+.babel-score__mults {
+  justify-content: flex-start;
+  opacity: 0.45;
+  transition: opacity 0.25s;
+
+  &.is-on {
+    opacity: 1;
+  }
+}
+.babel-sum {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1.2fr) minmax(0, 1.35fr);
+  align-items: stretch;
+  gap: 0.625rem;
+  font-family: var(--font-display);
+
+  > i {
+    align-self: center;
+    font-style: normal;
+    font-size: 1.75rem;
+    color: var(--clr-cream);
+  }
+  &__box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.125rem;
+    min-height: 4.75rem;
+    padding: 0.5rem 0.625rem;
+    font-size: 0.8125rem;
+    line-height: 1.1;
+    text-align: center;
+    color: var(--clr-text-secondary);
+    background: var(--clr-dark);
+    background-clip: padding-box;
+    border: var(--ink-w) solid var(--clr-ink);
+    border-radius: 0.875rem;
+    box-shadow: 0 0.3125rem 0 var(--clr-ink);
+
+    > div {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 0.75rem;
+      animation: babel-line-in 0.3s ease both;
+    }
+    &.is-instant > div {
+      animation: none;
+    }
+    b {
+      font-weight: 400;
+      font-size: 1.875rem;
+      line-height: 1;
+      color: var(--clr-cream);
+    }
+    .babel-score__coins {
+      font-size: 1.125rem;
+    }
+    &--mult.is-on {
+      color: var(--clr-cream);
+      background: var(--clr-lose-highlight);
+      background-clip: padding-box;
+    }
+    &--total.is-on {
+      color: var(--clr-ink);
+      background: var(--clr-accent-primary);
+      background-clip: padding-box;
+
+      b {
+        color: var(--clr-ink);
+      }
+    }
+  }
+  .babel-score__run {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.125rem;
+    width: auto;
+    min-height: 4.75rem;
+    margin: 0 0 0 0.625rem;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.8125rem;
+    line-height: 1.1;
+    text-align: center;
+
+    &.is-waiting {
+      background: none;
+      border: var(--ink-w) dashed var(--clr-ink);
+      box-shadow: none;
+      opacity: 0.4;
+    }
+  }
+}
+
+// ── Floor summary, desktop: the words over what comes next | your cards ──
+html:not(.mobile) .babel-screen--floor .babel-summary-panels {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  max-height: 36rem;
+
+  &.has-many {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
+
+    .babel-cards-panel__list {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-content: start;
+    }
+  }
+  // (each card with its whole text)
+  .babel-cards-panel__item {
+    align-items: center;
+    padding: 0.4375rem 0.5rem 0.4375rem 0.375rem;
+  }
+  .babel-cards-panel__text small {
+    overflow: visible;
+    font-size: 0.75rem;
+    white-space: normal;
+  }
+}
+.babel-summary-panels__main {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  min-width: 0;
+  min-height: 0;
+
+  > .babel-v4-words {
+    flex: 1 1 auto;
+  }
+  > .babel-next-panel {
+    flex: 0 0 auto;
+  }
+  // (a stop: its sign beside its words, not a tall box)
+  > .babel-next-stop {
+    flex-direction: row;
+
+    .babel-next-panel__tag {
+      flex: none;
+      white-space: nowrap;
+    }
+  }
+}
+html:not(.mobile) .babel-screen--floor:not(.arcade-screen) .babel-summary-panels .babel-next-panel__grid {
+  grid-template-columns: repeat(var(--cells, 4), minmax(0, 1fr));
+
+  > :last-child {
+    grid-column: auto;
+  }
+  .babel-next-panel__cell {
+    // (name over number: four in a row)
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.125rem;
+    padding: 0.5rem 0.25rem;
+
+    dt {
+      font-size: 0.75rem;
+    }
+    dd {
+      font-size: 1.5rem;
+      white-space: nowrap;
+    }
+  }
+}
+
+// ── A card as a row: its name and rarity on one line, its text under them ─
+.babel-card--row {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-content: center;
+  column-gap: 0.625rem;
+  row-gap: 0.0625rem;
+
+  > .babel-card__tile {
+    grid-row: 1 / span 2;
+  }
+  > .babel-card__body {
+    display: contents;
+  }
+  .babel-card__name {
+    align-self: end;
+  }
+  .babel-card__desc,
+  .babel-card__tags {
+    grid-column: 2 / -1;
+    text-align: left;
+  }
+  .babel-card__desc {
+    align-self: start;
+  }
+  > .babel-rarity {
+    grid-row: 1;
+    grid-column: 3;
+    align-self: center;
+  }
+  > .babel-card__name,
+  .babel-card__name {
+    grid-row: 1;
+    grid-column: 2;
+  }
+}
+// The window with your cards, desktop: kind under kind, each a grid as wide
+// as the window (four narrow columns left one word per line)
+html:not(.mobile) .modal__content.babel-cards-modal {
+  width: min(94vw, 66rem);
+  max-width: none;
+
+  .babel-owned--split,
+  .babel-owned--split.has-bonus,
+  .babel-owned--split.has-bonus.has-strategy {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
+    gap: 0.875rem 1rem;
+    width: 100%;
+  }
+  .babel-owned__column {
+    grid-column: 1 / -1;
+  }
+  // (few of each: strategies and relics share the last row)
+  .has-bonus.has-strategy > .babel-owned__column:nth-last-child(-n + 2) {
+    grid-column: auto;
+
+    .babel-owned__list {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .babel-owned__list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.625rem;
+  }
+  .babel-card--row .babel-card__desc {
+    font-size: 0.8125rem;
+  }
+}
+
+// ── The run's end, desktop: all of it in the window ──────────────────────
+html:not(.mobile) .babel-screen--end:not(.arcade-screen) .babel-v4-panels--end {
+  // (four columns came out at both sides of the box)
+  .word-review__list {
+    gap: 0.0625rem 0.75rem;
+  }
+  .word-review__word {
+    font-size: 1rem;
+  }
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: minmax(19rem, auto);
+
+  // The breakdown in two columns: what adds up, then × and = across
+  .babel-summary__rows {
+    display: grid;
+    flex: 1 1 auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-content: space-between;
+  }
+  .babel-row {
+    gap: 0.375rem;
+    min-height: 2.375rem;
+    padding: 0.125rem 0.625rem;
+    font-size: 0.875rem;
+    line-height: 1.15;
+
+    small {
+      display: block;
+    }
+  }
+  .babel-row--mult,
+  .babel-row--total,
+  .babel-row--sub:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .babel-row--mult {
+    padding-block: 0.3125rem;
+    background-clip: padding-box;
+  }
+  .babel-row--total {
+    font-size: 1.125rem;
+  }
+  // The cards: their icons, all of them in sight (a tap opens one)
+  .babel-v4-stack > .babel-cards-panel {
+    flex: 0 0 auto;
+  }
+  .babel-v4-stack > .babel-v4-words {
+    flex: 1 1 auto;
+  }
+  .babel-cards-panel__list {
+    display: flex;
+    flex-flow: row wrap;
+    justify-content: center;
+    gap: 0.375rem 0.3125rem;
+    max-height: none;
+    padding: 0.25rem 0;
+    overflow: visible;
+  }
+  .babel-cards-panel__item {
+    display: block;
+    padding: 0;
+    background: none;
+    border: 0;
+
+    .babel-mini {
+      width: 2rem;
+      height: 2rem;
+      font-size: 1rem;
+    }
+  }
+  .babel-cards-panel__text {
+    // (its name, for screen readers)
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+// ── Trato del diablo: the two cards it gives, face down with their signs
+// spinning, turn over one after the other ────────────────────────────────
+.babel-deal {
+  align-items: center;
+  gap: 1.25rem;
+  width: auto;
+  max-width: min(94vw, 40rem);
+  overflow: hidden;
+  text-align: center;
+
+  &__cards {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+  }
+  &__side {
+    --side: var(--babel-adv);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.625rem;
+
+    &--pact {
+      --side: var(--babel-pact);
+    }
+  }
+  &__label {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    color: var(--side);
+  }
+  &__slot {
+    display: grid;
+    // (the same size face down and up: the window doesn't jump)
+    width: 13rem;
+    min-height: 17rem;
+
+    > * {
+      width: 100%;
+      min-height: 100%;
+    }
+    > .babel-card {
+      animation: babel-deal-flip 0.5s cubic-bezier(0.3, 1.3, 0.5, 1) both;
+    }
+  }
+  &__back {
+    display: grid;
+    place-items: center;
+    background: var(--side);
+    background-clip: padding-box;
+    border: var(--ink-w-lg) solid var(--clr-ink);
+    border-radius: 1.125rem;
+    box-shadow: 0 var(--ink-drop-lg) 0 var(--clr-ink);
+    animation: babel-deal-shake 0.4s ease-in-out infinite;
+
+    > span {
+      display: grid;
+      place-items: center;
+      width: 5rem;
+      height: 5rem;
+      font-family: var(--font-display);
+      font-size: 2.5rem;
+      color: var(--clr-ink);
+      background: var(--clr-cream);
+      border: var(--ink-w) solid var(--clr-ink);
+      border-radius: 1rem;
+    }
+  }
+}
+.mobile .babel-deal {
+  gap: 0.75rem;
+  width: min(94vw, 24rem);
+
+  &__cards {
+    flex-direction: column;
+    gap: 0.75rem;
+    width: 100%;
+  }
+  &__side {
+    gap: 0.25rem;
+    width: 100%;
+  }
+  &__label {
+    font-size: 0.9375rem;
+  }
+  &__slot {
+    width: 100%;
+    min-height: 7.25rem;
+  }
+  &__back > span {
+    width: 3.75rem;
+    height: 3.75rem;
+    font-size: 1.875rem;
+  }
+}
+@keyframes babel-deal-flip {
+  from {
+    transform: perspective(40rem) rotateY(90deg) scale(1.08);
+  }
+}
+@keyframes babel-deal-shake {
+  0%,
+  100% {
+    transform: rotate(-1deg);
+  }
+  50% {
+    transform: rotate(1deg) translateY(-0.125rem);
   }
 }

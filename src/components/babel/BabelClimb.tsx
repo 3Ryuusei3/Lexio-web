@@ -14,7 +14,7 @@ import BabelTower from "../../atoms/BabelTower";
 import useBabelStore, { type BabelPhase } from "../../store/useBabelStore";
 import { useClimbing } from "../../modes/babel/climbing";
 import { BOSS_FLOOR, stopAfter, towerLevel } from "../../modes/babel/floors";
-import { sfx } from "../../utils/sfx";
+import { preloadSfx, sfx, sfxAt } from "../../utils/sfx";
 
 /** Where the climb starts from (a reload or a saved run opened in the
  *  antesala comes from none of them: no climb again) */
@@ -31,6 +31,11 @@ const STEPS = {
   climb: { up: 300, lit: 1450, out: 2450, end: 2650 },
   won: { up: null, lit: 500, out: 2200, end: 2400 },
 };
+/** Build: when a storey hits the ground (babel-climb-land, babelTower.scss),
+ *  the first one and each one after it; the shops and the event too */
+const LAND_MS = 400;
+const LAND_EVERY_MS = 70;
+const STOREYS = 13;
 /** Won: the last keys of the floor don't skip it */
 const WON_KEYS_MS = 500;
 /** Won: the little tiles that fly out of the floor */
@@ -149,6 +154,22 @@ export default function BabelClimb({ hold }: { hold: boolean }) {
           sfx("climb", { volume: 0.5 });
         }, at.up),
       );
+    // What is heard: the storeys as they land, the floor as it fills up, the
+    // place you get to as it is marked
+    const quiet =
+      kind === "won"
+        ? // (an elite floor has its own fanfare)
+          sfxAt([at.lit, "floorWon", { volume: useBabelStore.getState().eliteReward ? 0.35 : 0.6 }])
+        : sfxAt(
+            ...(kind === "build"
+              ? Array.from({ length: STOREYS }, (_, i): [number, "storey", { volume: number; rate: number }] => [
+                  LAND_MS + i * LAND_EVERY_MS,
+                  "storey",
+                  { volume: 0.28 + i * 0.01, rate: 0.8 + i * 0.05 },
+                ])
+              : []),
+            [at.lit, "arrive", { volume: 0.5, rate: show.floor + 1 >= BOSS_FLOOR && show.stop !== "to" ? 0.75 : 1 }],
+          );
     // (the key that skips it must not press the button under it)
     const onKey = (e: KeyboardEvent) => {
       e.preventDefault();
@@ -160,9 +181,12 @@ export default function BabelClimb({ hold }: { hold: boolean }) {
     window.addEventListener("keydown", onKey, true);
     return () => {
       timers.forEach(clearTimeout);
+      quiet();
       window.removeEventListener("keydown", onKey, true);
     };
   }, [show, hold, play]);
+
+  useEffect(() => preloadSfx("storey", "floorWon", "arrive", "climb"), []);
 
   // Build: from how far the whole tower fits, its foot near the bottom
   const cameraRef = useRef<HTMLDivElement>(null);

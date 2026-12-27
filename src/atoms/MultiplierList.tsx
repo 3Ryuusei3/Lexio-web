@@ -1,0 +1,46 @@
+/**
+ * What a BABEL multiplier is made of, each part with what it adds (they add
+ * up, they don't multiply each other): a floor's (its points screen) or the
+ * run's (its end).
+ */
+import type { TFunction } from "i18next";
+import { useTranslation } from "react-i18next";
+
+import { CARD_BY_ID } from "../modes/babel/cards";
+import type { MultiplierPart } from "../modes/babel/economy";
+import { BabelMini, formatMultiplier } from "./BabelCard";
+
+export const partName = (p: MultiplierPart, t: TFunction) =>
+  CARD_BY_ID[p.id] ? t(`babel.cards.${p.id}.name`) : t(`babel.score.mult.${p.id}`, { n: p.n });
+
+/** +0,25 (the start, a plain 1) */
+export const partAdds = (p: MultiplierPart) =>
+  p.id === "base" ? formatMultiplier(p.add) : `${p.add < 0 ? "−" : "+"}${formatMultiplier(Math.abs(p.add))}`;
+
+export default function MultiplierList({
+  parts,
+  chips = false,
+}: {
+  parts: MultiplierPart[];
+  /** Small: only the icons with what each adds (the cards are beside it) */
+  chips?: boolean;
+}) {
+  const { t } = useTranslation();
+  return (
+    <ul className={`babel-mults ${chips ? "babel-mults--chips" : parts.length > 7 ? "is-many" : ""}`}>
+      {parts.map((p) => (
+        <li key={p.id}>
+          {CARD_BY_ID[p.id] ? (
+            <BabelMini cardId={p.id} />
+          ) : (
+            <span className="babel-mults__sign" aria-hidden="true">
+              {p.id === "climb" ? "▲" : p.id === "base" ? "×" : "+"}
+            </span>
+          )}
+          <span>{chips && p.id === "climb" ? t("babel.score.mult.climbShort", { n: p.n }) : partName(p, t)}</span>
+          <b>{partAdds(p)}</b>
+        </li>
+      ))}
+    </ul>
+  );
+}

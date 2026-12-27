@@ -49,6 +49,18 @@ import tallyTotal from "../assets/sounds/tally-total.mp3";
 import superLexio from "../assets/sounds/super-lexio.mp3";
 import sign from "../assets/sounds/sign.mp3";
 import goldHints from "../assets/sounds/gold-hints.mp3";
+import storey from "../assets/sounds/storey.mp3";
+import floorWon from "../assets/sounds/floor-won.mp3";
+import arrive from "../assets/sounds/arrive.mp3";
+import awning from "../assets/sounds/awning.mp3";
+import curtain from "../assets/sounds/curtain.mp3";
+import door from "../assets/sounds/door.mp3";
+import minion from "../assets/sounds/minion.mp3";
+import hammer from "../assets/sounds/hammer.mp3";
+import chest from "../assets/sounds/chest.mp3";
+import levelFill from "../assets/sounds/level-fill.mp3";
+import mapWalk from "../assets/sounds/map-walk.mp3";
+import vortex from "../assets/sounds/vortex.mp3";
 
 /**
  * Every sound of the game (made with scripts/sounds: synth.cjs makes them,
@@ -61,6 +73,7 @@ export const SFX = {
   climb, card, coin, buy, elite, eliteWin, bossIntro, bossHit, bossPhase, bossDown,
   join, roulette, rouletteStop, go, right, miss, lifeLost, speedUp, tick, boom, points, podium,
   pick, howto, step, howtoDone, tally, tallyTotal, superLexio, sign, goldHints,
+  storey, floorWon, arrive, awning, curtain, door, minion, hammer, chest, levelFill, mapWalk, vortex,
 } as const;
 
 export type SfxName = keyof typeof SFX;
@@ -68,6 +81,13 @@ export type SfxName = keyof typeof SFX;
 /** Plays a sound (only with the sound on; never on the phones of a room) */
 export function sfx(name: SfxName, opts?: { volume?: number; rate?: number }) {
   playUrl(SFX[name], opts);
+}
+
+/** Sounds in step with an animation: each at its time (ms) from now. Cancel
+ *  the ones still to come with the result */
+export function sfxAt(...cues: [ms: number, name: SfxName, opts?: { volume?: number; rate?: number }][]) {
+  const ids = cues.map(([ms, name, opts]) => setTimeout(() => sfx(name, opts), ms));
+  return () => ids.forEach(clearTimeout);
 }
 
 /** Decodes sounds in advance so they play at once the first time */

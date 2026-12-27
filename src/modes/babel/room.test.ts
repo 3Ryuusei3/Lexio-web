@@ -523,6 +523,8 @@ describe("BABEL alone: extra life and the event", () => {
     const got = useBabelStore.getState().cards.slice(before).map((c) => CARD_BY_ID[c.id]);
     expect(got.map((c) => c.kind)).toEqual(["advantage", "pact"]);
     expect(got[0].rarity).toBe("epic");
+    // Its window, on every screen: the two that came out
+    expect(useBabelStore.getState().reveal).toMatchObject({ kind: "pick", card: got[0].id, pact: got[1].id });
     // It costs nothing (a pact that gives coins when taken, Hipoteca, adds them)
     const onPick = got.reduce((n, c) => n + (c.coinsOnPick ?? 0), 0);
     expect(useBabelStore.getState().coins).toBe(12 + onPick);

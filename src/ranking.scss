@@ -297,12 +297,43 @@ html:not(.mobile) .babel-screen--end .babel-v4-panels--end {
     padding: 0.875rem 1rem 0.625rem;
   }
 }
-// (CLÁSICO and the daily: words and ranking, two equal boxes; as wide as
-// their content, the words touched the edges)
-html:not(.mobile) .game__container--lost > .game__summary {
-  width: min(100%, 56rem);
+// (CLÁSICO and the daily: words and ranking, two equal boxes, and with the
+// numbers over them they take the box: narrower, they were lost in it)
+html:not(.mobile) .game__container--lost:not(.babel-screen, .sprint-end) {
+  > .stat-grid {
+    width: 100%;
+    max-width: 78rem;
 
-  > * {
-    min-width: 0;
+    > .stat-box {
+      min-height: 5.5rem;
+      justify-content: center;
+
+      h3 {
+        font-size: 2.25rem;
+      }
+    }
+  }
+  > .game__summary {
+    flex: 1 1 auto;
+    gap: 1.75rem;
+    width: min(100%, 78rem);
+    max-height: 34rem;
+
+    > * {
+      min-width: 0;
+      min-height: 0;
+    }
+    > .score__container--box {
+      max-width: none;
+      padding: 1rem 1.25rem;
+    }
+    .word-review__word {
+      font-size: 1.4375rem;
+    }
+    // (its ten rows fit without the page getting smaller)
+    .ranking__grid {
+      font-size: 1.0625rem;
+      row-gap: 0.1875rem;
+    }
   }
 }

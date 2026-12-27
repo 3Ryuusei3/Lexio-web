@@ -713,7 +713,7 @@
       "scoreTitle": "BREAKDOWN",
       "reachedShort": "FLOOR",
       "climb": "FLOORS CLIMBED",
-      "climbDetail": "{{n}} FLOORS · 10, 20, 30…",
+      "climbDetail": "{{n}} FLOORS",
       "coinsEarned": "COINS EARNED",
       "coinsEarnedDetail": "{{n}} COINS",
       "floorCards": "FLOOR CARDS"
@@ -1470,6 +1470,7 @@
       "none": "NO CARDS YET: PICK ONE AFTER EVERY FLOOR"
     },
     "boss": "BOSS",
+    "coldNow": "NO POINTS",
     "blackoutNow": "BLACKOUT!",
     "keepGoing": "KEEP GOING: +1 COIN PER WORD",
     "climbShort": "UP TO {{floor}}",
@@ -1707,9 +1708,6 @@
       "tabPoints": "POINTS",
       "tabCoins": "COINS",
       "multipliers": "MULTIPLIERS",
-      "climbMult": "FLOORS PASSED ({{n}}) +{{x}}",
-      "coinsMult": "COINS ×{{x}}",
-      "totalTitle": "FLOOR TOTAL",
       "climb": "CLIMBING",
       "climbDetail": "FLOOR {{floor}} × 10",
       "coinPoints": "COINS EARNED",
@@ -1724,6 +1722,12 @@
         "cards": "CARDS",
         "time": "TIME",
         "floor": "FLOOR"
+      },
+      "mult": {
+        "base": "TO START",
+        "climb": "FLOORS PASSED ({{n}})",
+        "climbShort": "{{n}} FLOORS",
+        "other": "OTHER CARDS"
       }
     },
     "used": "USED",
@@ -1955,7 +1959,12 @@
       "owned_one": "YOU HAVE {{count}}",
       "owned_other": "YOU HAVE {{count}}"
     },
-    "bloodCoins": "BLOODLETTING: −{{n}} COINS"
+    "bloodCoins": "BLOODLETTING: −{{n}} COINS",
+    "deal": {
+      "advantage": "IT GIVES YOU…",
+      "pact": "…IN RETURN",
+      "close": "DEAL DONE"
+    }
   },
   "arcade": {
     "lexioMode": "LEXIO MODE! ×{{x}}",
@@ -3735,7 +3744,7 @@
       },
       "s6": {
         "h": "THE LEXIO BAR",
-        "p": "EVERY WORD FILLS THE FIELD, MORE IF YOU CHAIN THEM FAST. FULL, LEXIO MODE STARTS: ×1.5 POINTS (×2 PAST THE GOAL) AND 3 TO 7 WORDS STARTED FOR YOU, BY BOARD. EVERY WORD YOU FIND MAKES IT LAST 0.5 S LONGER."
+        "p": "EVERY WORD FILLS THE FIELD, MORE IF YOU CHAIN THEM FAST. FULL, LEXIO MODE STARTS: ×1.5 POINTS (×2 PAST THE GOAL) AND 2 TO 5 WORDS STARTED FOR YOU, BY BOARD. EVERY WORD YOU FIND MAKES IT LAST 0.5 S LONGER."
       },
       "s7": {
         "h": "SUPER LEXIO!",

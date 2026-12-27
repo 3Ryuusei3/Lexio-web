@@ -4,6 +4,7 @@ import useBabelStore, { type BabelReveal } from "../../store/useBabelStore";
 import BabelChestModal from "./BabelChestModal";
 import BabelUpgradeModal from "./BabelUpgradeModal";
 import BabelPickedModal from "./BabelPickedModal";
+import BabelDealModal from "./BabelDealModal";
 import BabelSlotsModal from "./BabelSlotsModal";
 import BabelClimb from "./BabelClimb";
 import { canSteer, sendBabelAction } from "../../modes/babel/room";
@@ -64,9 +65,14 @@ export default function BabelRevealLayer({ relicOnly = false }: { relicOnly?: bo
         onClose={close}
       />
       <BabelPickedModal
-        cardId={shown?.kind === "pick" ? shown.card : null}
+        cardId={shown?.kind === "pick" && !shown.pact ? shown.card : null}
         votes={shown?.kind === "pick" ? shown.votes : 0}
         voters={shown?.kind === "pick" ? shown.voters : 0}
+        resultKey={shown?.n}
+        onClose={close}
+      />
+      <BabelDealModal
+        deal={shown?.kind === "pick" && shown.pact ? { advantage: shown.card, pact: shown.pact } : null}
         resultKey={shown?.n}
         onClose={close}
       />

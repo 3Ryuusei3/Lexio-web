@@ -1261,7 +1261,7 @@ export default function useBabelFloor({
       if (started) {
         mode = lexioRunOf(lexio, now, started.sign);
         if (started.sign) pauseClock(LEXIO_BANNER_MS / 1000, timeLeftNowRef.current);
-        // MODO LEXIO shows how 4 to 8 missing words start (SÚPER, three more;
+        // MODO LEXIO shows how 3 to 6 missing words start (SÚPER, two more;
         // HIPER, a letter of every missing word)
         const starts = lexioTier(started.tier, goalReached, 1, possibleWords.length).starts;
         hints = [

@@ -303,10 +303,11 @@ export function BabelStatusPills({ status }: { status: BabelStatus }) {
 /** How long the frost's breaking shows */
 const THAW_MS = 700;
 
-/** Mano fría: a snowflake while it lasts (no seconds, no bar: how long is
+/** Mano fría: its sign while it lasts (no seconds, no bar: how long is
  *  for the players to work out); when it ends the mark breaks. (The input
  *  is frosted meanwhile: babel.scss) */
 function ColdPill({ totalMs, leftMs }: { totalMs: number; leftMs: number }) {
+  const { t } = useTranslation();
   // When it ends (local ms), from the clock's time left: fixed once the
   // clock runs, moved only if the clock itself stops (Congelar)
   const untilRef = useRef(0);
@@ -324,6 +325,10 @@ function ColdPill({ totalMs, leftMs }: { totalMs: number; leftMs: number }) {
   return (
     <span className={`babel-pill babel-pill--cold ${thaw ? "is-thaw" : ""}`}>
       <BabelGlyph id="cold" />
+      {/* (desktop has room to say it; phones: just the sign) */}
+      <span className="babel-pill__text">
+        {t("babel.cards.cold.name")} <em>{t("babel.coldNow")}</em>
+      </span>
     </span>
   );
 }

@@ -331,7 +331,7 @@ describe("LEXIO bar", () => {
     expect(top?.tierUp).toBe(3);
     expect(top?.superFilled).toBe(false);
     expect(superFill(s, 20)).toBe(1);
-    expect(lexioSuper(false)).toEqual({ multiplier: 3, ms: 12000, starts: 3 });
+    expect(lexioSuper(false)).toEqual({ multiplier: 3, ms: 12000, starts: 2 });
     expect(lexioSuper(true).multiplier).toBe(4);
     expect(lexioHyper(false).multiplier).toBe(5);
     expect(lexioTier(3, true).multiplier).toBe(6);
@@ -364,15 +364,16 @@ describe("LEXIO bar", () => {
   });
 
   it("INFINITO gives a few fewer word starts than BABEL", () => {
-    expect(arcadeTierStarts(1, 12)).toBe(3);
-    expect(arcadeTierStarts(1, 24)).toBe(7);
+    expect(arcadeTierStarts(1, 12)).toBe(2);
+    expect(arcadeTierStarts(1, 24)).toBe(5);
     expect(arcadeTierStarts(2, 24)).toBe(2);
     expect(arcadeTierStarts(3, 12)).toBe(Infinity);
   });
 
   it("MODO LEXIO: 10 s, ×1,5 before the goal and ×2 past it, two words' starts", () => {
-    expect(lexioMode(false)).toEqual({ multiplier: 1.5, ms: 12000, starts: 4 });
-    expect(lexioMode(true)).toEqual({ multiplier: 2, ms: 12000, starts: 4 });
+    expect(lexioMode(false)).toEqual({ multiplier: 1.5, ms: 12000, starts: 3 });
+    expect(lexioMode(false, 1, 24).starts).toBe(6);
+    expect(lexioMode(true)).toEqual({ multiplier: 2, ms: 12000, starts: 3 });
   });
 
   it("shows how the shortest missing words start, without repeating letters", () => {

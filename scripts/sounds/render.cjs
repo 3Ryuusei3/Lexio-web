@@ -72,6 +72,19 @@ const FILES = {
   "super-lexio": "superLexio",
   // the big signs (ScreenSign)
   sign: "sign",
+  // what moves between BABEL's floors and INFINITO's levels
+  storey: "storey",
+  "floor-won": "floorWon",
+  arrive: "arrive",
+  awning: "awning",
+  curtain: "curtain",
+  door: "door",
+  minion: "minion",
+  hammer: "hammer",
+  chest: "chest",
+  "level-fill": "levelFill",
+  "map-walk": "mapWalk",
+  vortex: "vortex",
 };
 // Loops: no encoder gap matters less (they loop through Web Audio), but keep
 // them a bit smaller

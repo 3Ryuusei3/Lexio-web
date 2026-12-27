@@ -34,6 +34,7 @@ import {
 } from "../../modes/babel/economy";
 import { canSteer, sendBabelAction } from "../../modes/babel/room";
 import useCaptainName from "../../modes/babel/useCaptainName";
+import useCoverSound from "../../modes/babel/useCoverSound";
 import type { BossId } from "../../modes/babel/bosses";
 import { BossInfoButton } from "../../atoms/BabelBossInfo";
 import BabelScroll from "../../atoms/BabelScroll";
@@ -45,6 +46,7 @@ import FitText from "../../atoms/FitText";
 /** Shop after floors 5 and 9: spend coins, then go on */
 export default function BabelShop() {
   const { t } = useTranslation();
+  useCoverSound("awning");
   const isMobile = useMobileLayout();
   const floor = useBabelStore((s) => s.floor);
   const coins = useBabelStore((s) => s.coins);

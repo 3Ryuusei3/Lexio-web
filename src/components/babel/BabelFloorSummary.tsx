@@ -27,8 +27,8 @@ import FitText from "../../atoms/FitText";
 
 /**
  * Right after a floor (the card comes next): like the infinite's lobby. The
- * floor jump, the tower, the floor's numbers in a row, then panels (last
- * words · next floor · your cards) and the button at the bottom.
+ * tower, the floor's numbers in a row, then panels (last words · next floor ·
+ * your cards) and the button at the bottom.
  */
 export default function BabelFloorSummary({
   review = false,
@@ -72,6 +72,20 @@ export default function BabelFloorSummary({
     </button>
   );
 
+  const words = (
+    <div className="babel-v4-words">
+      <WordListDisplay lastLevelWords={lastLevelWords} columns={3} />
+    </div>
+  );
+  const next = (
+    <BabelNextPanel
+      floor={floor + 1}
+      stopFirst={
+        shopAfter(floor, effects) ? "shop" : EVENT_AFTER_FLOORS.includes(floor) ? "event" : null
+      }
+    />
+  );
+
   return (
     <>
       <div className="game__container babel-screen babel-screen--v4 babel-screen--floor">
@@ -103,25 +117,24 @@ export default function BabelFloorSummary({
           ) : (
             <>
               <BabelRunStats />
-              <div className="babel-v4-panels babel-v4-panels--floor">
-                <div className="babel-v4-words">
-                  <WordListDisplay
-                    lastLevelWords={lastLevelWords}
-                    columns={3}
-                  />
+              {isMobile ? (
+                <div className="babel-v4-panels babel-v4-panels--floor">
+                  {words}
+                  {next}
                 </div>
-                <BabelNextPanel
-                  floor={floor + 1}
-                  stopFirst={
-                    shopAfter(floor, effects)
-                      ? "shop"
-                      : EVENT_AFTER_FLOORS.includes(floor)
-                        ? "event"
-                        : null
-                  }
-                />
-                {!isMobile && <BabelCardsPanel />}
-              </div>
+              ) : (
+                // Desktop: the words over what comes next | your cards, each
+                // with its whole text (many: in two columns, and wider)
+                <div
+                  className={`babel-v4-panels babel-v4-panels--floor babel-summary-panels ${allCards.length > 4 ? "has-many" : ""}`}
+                >
+                  <div className="babel-summary-panels__main">
+                    {words}
+                    {next}
+                  </div>
+                  <BabelCardsPanel />
+                </div>
+              )}
             </>
           )}
           {!isMobile && (
