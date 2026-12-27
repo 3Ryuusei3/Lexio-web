@@ -1864,6 +1864,9 @@ html:not(.mobile) .babel-screen--end .babel-v4-stats > .stat-box {
     &.is-life dd {
       color: var(--clr-accent-primary);
     }
+    &.is-challenges dd {
+      color: var(--clr-babel);
+    }
   }
   &__tag {
     padding: 0.125rem 0.75rem;
@@ -5197,6 +5200,19 @@ body:has(.modal.open) .babel-screen--event :is(.babel-event-cover, .babel-event-
 }
 .babel-cards-panel__item.is-event {
   border-left-color: var(--clr-win);
+}
+.babel-cards-panel__item.is-strategy {
+  border-left-color: var(--babel-strat);
+}
+.babel-cards-panel__item.is-relic {
+  border-left-color: var(--clr-accent-primary);
+}
+.babel-cards-panel__item.is-bonus {
+  border-left-color: var(--babel-bonus);
+
+  .babel-card__count {
+    background: var(--babel-bonus);
+  }
 }
 .babel-owned__title--event {
   color: var(--clr-win);

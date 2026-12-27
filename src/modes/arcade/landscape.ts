@@ -63,7 +63,7 @@ const LEVEL_GAP = 7;
 /** From an era to the next, more than from a level to the next */
 const ERA_GAP = 5;
 export const levelX = (level: number) => level * LEVEL_GAP + (eraOf(level) - 1) * ERA_GAP;
-const HEIGHTS = [5.6, 6.4, 5.5, 6.3, 5.4, 6.2];
+const HEIGHTS = [5.4, 5.8, 5.3, 5.7, 5.2, 5.6];
 export const levelY = (level: number) => HEIGHTS[level % HEIGHTS.length];
 /** The first level of an era, and where its sign stands */
 const firstOf = (era: number) => era * 3 - 2;
@@ -182,66 +182,98 @@ export const sceneGradient = (win: MapWindow, layer: SceneLayer) =>
     .join(", ")})`;
 
 // ── The ridges ────────────────────────────────────────────────────────────
-type Draw = (x: number) => string;
-const at = (x: number, points: [number, number][]) => points.map(([px, y]) => `L${x + px} ${y}`).join("");
-const curve = (x: number, points: [number, number, number, number][]) =>
-  points.map(([cx, cy, px, y]) => `Q${x + cx} ${cy} ${x + px} ${y}`).join("");
-/** One era, 210 wide: hills, pines, mountains, waves, dunes, a city */
+/** Each land is drawn from its levels, so that every one of them stands on a
+ *  top (asked for by the user: they were wherever the drawing happened to
+ *  be). A top is [x, y]; the levels are 70 apart, an era is 210 wide */
+type Top = [number, number];
+type Draw = (tops: Top[]) => string;
+type Points = [number, number][];
+/** From a level's middle down to what it stands on: a bit less than half a
+ *  tile (17.5), whose foot covers the top */
+const FOOT = 12;
+/** The foot of every land, between its tops */
+const LOW = 88;
+export const levelTop = (win: MapWindow, level: number): Top => [
+  Math.round((levelX(level) - win.left) * 10),
+  Math.round(levelY(level) * 10 + FOOT),
+];
+const topsOf = (win: MapWindow, era: number) => [0, 1, 2].map((i) => levelTop(win, firstOf(era) + i));
+/** Points around a top: [across, down from it] */
+const near = ([x, top]: Top, points: Points) => points.map(([dx, dy]) => `L${x + dx} ${top + dy}`).join("");
+/** …down to the foot */
+const foot = ([x]: Top, dx: number, y = LOW) => `L${x + dx} ${y}`;
+const each = (land: (top: Top, i: number) => string): Draw => (tops) => tops.map(land).join("");
+
+/** Hills, pines, mountains, waves, mesas, a city… */
 const LANDS: Draw[] = [
-  (x) => curve(x, [[26, 56, 52, 72], [78, 88, 105, 70], [132, 52, 158, 72], [184, 90, 210, 74]]),
-  (x) =>
-    [8, 30, 50, 78, 104, 128, 150, 178]
-      .map((px, i) => at(x, [[px, 80], [px + 11, [56, 64, 50, 60, 52, 66, 54, 62][i]], [px + 22, 80]]))
-      .join(""),
-  (x) => at(x, [[24, 52], [40, 66], [66, 40], [92, 70], [112, 54], [138, 74], [164, 44], [190, 70], [210, 74]]),
-  (x) =>
-    Array.from({ length: 7 }, (_, i) =>
-      curve(x, [[i * 30 + 9, 60, i * 30 + 18, 66], [i * 30 + 15, 74, i * 30 + 30, 74]]),
-    ).join(""),
-  (x) => curve(x, [[50, 44, 92, 72], [132, 52, 170, 66], [200, 76, 210, 74]]),
-  (x) => {
-    const roofs: [number, number][] = [[8, 58], [26, 70], [34, 46], [50, 62], [64, 52], [72, 44], [80, 52], [88, 72], [100, 56], [118, 66], [128, 42], [146, 60], [156, 70], [168, 54], [186, 66], [198, 74]];
-    let y = 74;
-    return roofs.map(([px, to]) => {
-      const step = at(x, [[px, y], [px, to]]);
-      y = to;
-      return step;
-    }).join("");
-  },
-  // (mushrooms: the stem, the cap over it, down again)
-  (x) =>
-    [[22, 56, 11], [56, 64, 8], [92, 50, 14], [132, 62, 9], [168, 54, 12]]
-      .map(
-        ([px, top, cap]) =>
-          `${at(x, [[px - 2, 76], [px - 2, top], [px - cap, top]])}Q${x + px} ${top - cap * 1.9} ${x + px + cap} ${top}${at(x, [[px + 2, top], [px + 2, 76]])}`,
-      )
-      .join(""),
-  // (ice: two bergs, their peaks between the levels)
-  (x) => at(x, [[14, 76], [30, 62], [46, 60], [54, 44], [64, 34], [73, 42], [79, 56], [90, 62], [100, 76], [118, 76], [126, 60], [134, 50], [141, 44], [149, 54], [154, 64], [164, 68], [172, 76], [186, 70], [198, 72]]),
-  // (volcanoes: their craters open)
-  (x) => curve(x, [[46, 72, 62, 38]]) + at(x, [[70, 42], [78, 38]]) + curve(x, [[92, 70, 108, 75], [126, 70, 134, 50]]) + at(x, [[141, 53], [148, 50]]) + curve(x, [[158, 72, 172, 76], [190, 70, 210, 76]]),
-  // (the moon: craters, their rims up)
-  (x) => at(x, [[10, 66], [18, 60]]) + curve(x, [[38, 80, 58, 60]]) + at(x, [[66, 66], [84, 67], [90, 62]]) + curve(x, [[102, 74, 114, 62]]) + at(x, [[120, 67], [138, 64], [146, 57]]) + curve(x, [[168, 82, 190, 57]]) + at(x, [[198, 65]]),
+  // Hills: round
+  each(
+    ([x, y]) =>
+      `L${x - 35} ${LOW}C${x - 18} ${LOW} ${x - 19} ${y} ${x} ${y}C${x + 19} ${y} ${x + 18} ${LOW} ${x + 35} ${LOW}`,
+  ),
+  // Pines: a big one under each level, a small one in between
+  each((t) => foot(t, -25) + near(t, [[0, -4]]) + foot(t, 25) + foot(t, 27) + foot(t, 35, 73) + foot(t, 43)),
+  // Mountains: with their shoulders
+  each((t, i) => {
+    const m = i % 2 ? -1 : 1;
+    const side: Points = [[-22 * m, 13], [-15 * m, 11], [0, -3], [14 * m, 8], [21 * m, 9]];
+    return foot(t, -34) + near(t, m > 0 ? side : [...side].reverse()) + foot(t, 34);
+  }),
+  // Waves: they rise slowly and curl over
+  each(
+    ([x, y]) =>
+      `L${x - 38} ${LOW}Q${x - 14} ${y - 2} ${x + 6} ${y}Q${x + 25} ${y + 1} ${x + 27} ${y + 13}Q${x + 14} ${y + 9} ${x + 18} ${LOW - 2}Q${x + 24} ${LOW + 1} ${x + 32} ${LOW}`,
+  ),
+  // The canyon: flat tops, a ledge at one side
+  each((t, i) => {
+    const m = i % 2 ? -1 : 1;
+    const side: Points = [[-26 * m, 12], [-22 * m, 5], [21 * m, 5], [23 * m, 11], [29 * m, 13]];
+    return foot(t, -31) + near(t, m > 0 ? side : [...side].reverse()) + foot(t, 32);
+  }),
+  // A city: a roof under each level, lower ones in between
+  each((t, i) => foot(t, -21) + near(t, [[-21, 5], [21, 5]]) + foot(t, 21, 82) + foot(t, 28, 82) + foot(t, 28, i % 2 ? 72 : 76) + foot(t, 38, i % 2 ? 72 : 76) + foot(t, 38, 80) + foot(t, 49, 80)),
+  // Giant mushrooms: the stem, the cap over it; a small one in between
+  each((t) => {
+    const [x, y] = t;
+    return `${foot(t, -5)}${near(t, [[-5, 11], [-26, 11]])}Q${x} ${y - 9} ${x + 26} ${y + 11}${near(t, [[5, 11]])}${foot(t, 5)}${foot(t, 33)}${foot(t, 33, 79)}${foot(t, 27, 79)}Q${x + 35} 70 ${x + 43} 79${foot(t, 37, 79)}${foot(t, 37)}`;
+  }),
+  // Ice: a berg under each level, still water in between
+  each((t) => foot(t, -30) + near(t, [[-24, 14], [-14, 9], [-7, 0], [3, -3], [13, 6], [22, 12]]) + foot(t, 29)),
+  // Volcanoes: their craters open
+  each(
+    ([x, y]) =>
+      `L${x - 35} ${LOW}Q${x - 24} ${LOW - 3} ${x - 20} ${y + 2}L${x - 11} ${y + 7}L${x + 11} ${y + 7}L${x + 20} ${y + 2}Q${x + 24} ${LOW - 3} ${x + 35} ${LOW}`,
+  ),
+  // The moon: round heights, a crater with its rims up in between
+  each(
+    ([x, y]) =>
+      `L${x - 25} 83C${x - 14} 83 ${x - 17} ${y} ${x} ${y}C${x + 17} ${y} ${x + 14} 83 ${x + 25} 83L${x + 28} 76Q${x + 35} 90 ${x + 42} 76L${x + 45} 83`,
+  ),
 ];
 /** The ground of the whole window, one line (its fill has the colours) */
 export function ridgePath(win: MapWindow) {
   const lands = win.eras.map((era) => {
-    const x = Math.round((levelX(firstOf(era)) - 3.5 - win.left) * 10);
-    return `L${x - 14} 76${LANDS[cycle(era)](x)}L${x + 226} 76`;
+    const tops = topsOf(win, era);
+    // (level ground from an era to the next: its sign stands there)
+    return `L${tops[0][0] - 49} 76${LANDS[cycle(era)](tops)}L${tops[2][0] + 51} 76`;
   });
   return `M-20 130V76${lands.join("")}L${Math.round(win.width * 10) + 20} 76V130Z`;
 }
 
-/** What some lands have on their ridge: a touch of snow, the craters' glow */
-const poly = (x: number, points: [number, number][]) => `M${points.map(([px, y]) => `${x + px} ${y}`).join("L")}Z`;
-const MARKS: Record<number, (x: number) => { kind: "snow" | "crater"; d: string }[]> = {
-  7: (x) => [
-    { kind: "snow", d: poly(x, [[54, 44], [64, 34], [73, 42], [76, 49], [71, 46], [66, 53], [60, 46], [52, 49]]) + poly(x, [[134, 50], [141, 44], [149, 54], [151, 58], [145, 54], [140, 59], [135, 53], [132, 53]]) },
-  ],
-  8: (x) => [{ kind: "crater", d: `M${x + 63} 39L${x + 70} 42L${x + 77} 39M${x + 135} 51L${x + 141} 53L${x + 147} 51` }],
+/** What some lands have on their tops: a touch of snow, the craters' glow */
+const poly = ([x, y]: Top, points: Points) => `M${points.map(([dx, dy]) => `${x + dx} ${y + dy}`).join("L")}Z`;
+const MARKS: Record<number, { kind: "snow" | "crater"; draw: (top: Top) => string }> = {
+  7: {
+    kind: "snow",
+    draw: (t) => poly(t, [[-24, 14], [-14, 9], [-7, 0], [3, -3], [13, 6], [22, 12], [17, 17], [11, 12], [4, 20], [-4, 13], [-12, 19], [-17, 14]]),
+  },
+  8: { kind: "crater", draw: ([x, y]) => `M${x - 19} ${y + 3}L${x - 11} ${y + 8}L${x + 11} ${y + 8}L${x + 19} ${y + 3}` },
 };
 export const landMarks = (win: MapWindow) =>
-  win.eras.flatMap((era) => MARKS[cycle(era)]?.(Math.round((levelX(firstOf(era)) - 3.5 - win.left) * 10)) ?? []);
+  win.eras.flatMap((era) => {
+    const mark = MARKS[cycle(era)];
+    return mark ? [{ kind: mark.kind, d: topsOf(win, era).map(mark.draw).join("") }] : [];
+  });
 
 /** The dots from a level to the next */
 export const wayPoints = (win: MapWindow) =>

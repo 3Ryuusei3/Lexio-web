@@ -152,17 +152,19 @@
     width: var(--size);
     height: var(--size);
     margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
+    // (the big one grows upwards: its foot stays on its top)
+    transform-origin: 50% 68%;
     transition: transform 0.55s 0.15s cubic-bezier(0.3, 1.5, 0.5, 1);
 
     &.is-here {
       z-index: 2;
-      transform: scale(1.5) rotate(-5deg);
+      transform: scale(1.4) rotate(-5deg);
     }
     &.is-vortex {
       --size: 4.5em;
 
       &.is-here {
-        transform: scale(1.4) rotate(-5deg);
+        transform: scale(1.3) rotate(-5deg);
       }
     }
   }
@@ -241,6 +243,14 @@
   .is-filling &__tile {
     background-color: var(--clr-cream);
     animation: arcade-map-pop 0.42s 0.45s cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+
+  .is-failed &__tile {
+    background-color: var(--clr-lose);
+
+    > b {
+      color: var(--clr-ink);
+    }
   }
 
   // ── The threshold: a vortex, its number in the hole ─────────────────────

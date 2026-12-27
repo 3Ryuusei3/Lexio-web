@@ -178,6 +178,13 @@
       stroke-linecap: round;
       stroke-linejoin: round;
     }
+    &.is-event {
+      color: var(--clr-win);
+
+      &::before {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='14' viewBox='0 0 24 14'%3E%3Cg stroke='%2325003c' stroke-width='2'%3E%3Cpath d='M0-2h12v9a6 6 0 0 1-12 0z' fill='%231b6f86'/%3E%3Cpath d='M12-2h12v9a6 6 0 0 1-12 0z' fill='%233b2a78'/%3E%3C/g%3E%3C/svg%3E");
+      }
+    }
     // (where you are: only its awning lights up)
     &.is-done {
       color: var(--clr-ink);
@@ -188,6 +195,18 @@
       &::before {
         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='14' viewBox='0 0 24 14'%3E%3Cg stroke='%2325003c' stroke-width='2'%3E%3Cpath d='M0-2h12v9a6 6 0 0 1-12 0z' fill='%23ff9d3d'/%3E%3Cpath d='M12-2h12v9a6 6 0 0 1-12 0z' fill='%23fff6dc'/%3E%3C/g%3E%3C/svg%3E");
       }
+    }
+    &.is-event.is-done {
+      background: var(--clr-win);
+    }
+    &.is-event.is-done,
+    &.is-event.is-here {
+      &::before {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='14' viewBox='0 0 24 14'%3E%3Cg stroke='%2325003c' stroke-width='2'%3E%3Cpath d='M0-2h12v9a6 6 0 0 1-12 0z' fill='%237534c4'/%3E%3Cpath d='M12-2h12v9a6 6 0 0 1-12 0z' fill='%23fff6dc'/%3E%3C/g%3E%3C/svg%3E");
+      }
+    }
+    &.is-event.is-here {
+      --mark: var(--clr-win);
     }
     // Purista: the shops still to come, crossed out
     &.is-closed {
@@ -447,6 +466,10 @@ html:not(.mobile) .babel-screen--end .top-scores__head {
   // A run starts: from afar (--far, measured in BabelClimb), the storeys land
   // one by one from the ground up; then the camera comes down to floor 1
   &.is-build {
+    // (no transition while far: it starts there)
+    &.is-hold .babel-climb__camera {
+      transform: var(--far, none);
+    }
     &:not(.is-hold) .babel-climb__camera {
       transition: transform 1.1s cubic-bezier(0.5, 0, 0.2, 1);
     }

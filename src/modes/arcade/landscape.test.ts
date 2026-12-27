@@ -4,6 +4,7 @@ import {
   HALF_VIEW,
   eraColor,
   hexToLch,
+  levelTop,
   levelX,
   mapWindow,
   pagePalette,
@@ -20,6 +21,43 @@ describe("INFINITO's map", () => {
     expect(win.levels).toEqual(Array.from({ length: 18 }, (_, i) => i + 1));
     expect(levelX(4) - levelX(3)).toBeGreaterThan(levelX(3) - levelX(2));
     expect(win.levels.every((l) => levelX(l) > win.left && levelX(l) < win.left + win.width)).toBe(true);
+  });
+
+  // (asked for by the user: every level on a top of its land)
+  it("every level stands on a top, with lower ground at both sides", () => {
+    // The ridge as points (its curves cut in pieces), then its height at x
+    const points = (d: string) => {
+      const out: [number, number][] = [];
+      let [px, py] = [0, 0];
+      for (const [, c, rest] of d.replace(/V(\S+?)(?=[A-Z])/g, "").matchAll(/([MLQC])([^A-Z]+)/g)) {
+        const n = rest.trim().split(/\s+/).map(Number);
+        const ends = [[px, py], ...n.reduce<number[][]>((a, v, i) => (i % 2 ? (a[a.length - 1].push(v), a) : [...a, [v]]), [])];
+        for (let s = 1; s <= 24; s++) {
+          let level = ends;
+          while (level.length > 1)
+            level = level.slice(1).map(([x, y], i) => [level[i][0] + ((x - level[i][0]) * s) / 24, level[i][1] + ((y - level[i][1]) * s) / 24]);
+          if (c !== "M") out.push([level[0][0], level[0][1]]);
+        }
+        [px, py] = ends[ends.length - 1];
+      }
+      return out;
+    };
+    for (const at of [5, 17, 29]) {
+      const win = mapWindow(at);
+      const ridge = points(ridgePath(win));
+      const highest = (from: number, to: number) => Math.min(...ridge.filter(([x]) => x >= from && x <= to).map(([, y]) => y));
+      const lowest = (from: number, to: number) => Math.max(...ridge.filter(([x]) => x >= from && x <= to).map(([, y]) => y));
+      for (const level of win.levels) {
+        const [x, top] = levelTop(win, level);
+        const land = `level ${level}`;
+        // Its ground is right under the tile (whose foot is 5.5 below the top)…
+        expect(Math.abs(highest(x - 14, x + 14) - top), land).toBeLessThanOrEqual(7);
+        // …nothing around it is higher, and it goes down at both sides
+        expect(highest(x - 35, x + 35), land).toBeGreaterThanOrEqual(highest(x - 28, x + 28));
+        expect(lowest(x - 40, x - 14), land).toBeGreaterThan(top + 9);
+        expect(lowest(x + 14, x + 40), land).toBeGreaterThan(top + 9);
+      }
+    }
   });
 
   it("the first eras and the last ones have a window too", () => {
