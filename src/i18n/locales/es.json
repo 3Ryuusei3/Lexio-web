@@ -2210,8 +2210,6 @@
     "rowGoldenDetail": "CON SUS PISTAS",
     "rowPerfect": "PERFECTO",
     "rowPerfectDetail": "+{{pct}} % DE LAS LETRAS",
-    "rulesNone": "SIN REGLAS",
-    "rulesNoneDesc": "5 LETRAS DE PISTA Y OTRA CADA 8 S, PARA CALENTAR",
     "eraTable": {
       "hint": "PULSA UNA FILA PARA VER MÁS",
       "words": {

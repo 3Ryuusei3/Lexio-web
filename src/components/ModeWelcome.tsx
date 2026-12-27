@@ -116,25 +116,30 @@ export function WelcomeSection({
   );
 }
 
-/** Big cards side by side: a tile (a mark or a face), a name and a line */
+/** Big cards side by side: a tile (a mark or a face) or, on top and big, a
+ *  drawing; a name and a line */
 export function WelcomeCards({
   cards,
 }: {
-  cards: { key: string; tone: "good" | "bad"; tile: ReactNode; name: string; desc: string }[];
+  cards: { key: string; tone: "good" | "bad"; tile?: ReactNode; art?: ReactNode; name: string; desc: string }[];
 }) {
   return (
     <ul className="mode-welcome__rules">
       {cards.map((c, i) => (
         <li
           key={c.key}
-          className={`mode-welcome__rule is-${c.tone}`}
+          className={`mode-welcome__rule is-${c.tone} ${c.art ? "has-art" : ""}`}
           style={{ "--i": i } as React.CSSProperties}
         >
-          <span className="mode-welcome__rule-tile" aria-hidden="true">
-            {c.tile}
-          </span>
+          {c.art ?? (
+            <span className="mode-welcome__rule-tile" aria-hidden="true">
+              {c.tile}
+            </span>
+          )}
           <span className="mode-welcome__rule-text">
-            <b>{c.name}</b>
+            <b>
+              {c.art && <i aria-hidden="true">{c.tone === "good" ? "▲" : "▼"}</i>} {c.name}
+            </b>
             <small>{c.desc}</small>
           </span>
         </li>

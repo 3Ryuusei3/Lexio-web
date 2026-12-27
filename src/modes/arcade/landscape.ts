@@ -417,8 +417,8 @@ export const landMarks = (win: MapWindow) =>
 
 /** The way to a level, for the walk to it (LevelCrossing): the map's own
  *  ground, from the level before, seen up close. `from` and `to`: where the
- *  view starts and ends, in % of the drawing */
-export function levelWay(level: number) {
+ *  view starts and ends, in % of the drawing. `ahead`: levels seen after it */
+export function levelWay(level: number, ahead = 1) {
   const win = mapWindow(level);
   const [a] = levelTop(win, level - 1);
   const [b] = levelTop(win, level);
@@ -426,7 +426,7 @@ export function levelWay(level: number) {
   const width = b - a + 560;
   const line = (levels: number[]) =>
     levels.map((l) => `${levelTop(win, l)[0]},${levelY(l) * 10}`).join(" ");
-  const near = [level - 2, level - 1, level, level + 1].filter((l) => l > 0);
+  const near = Array.from({ length: 3 + ahead }, (_, i) => level - 2 + i).filter((l) => l > 0);
   const at = (x: number) => Math.round(((x - left) / width) * 10000) / 100;
   return {
     viewBox: `${left} 40 ${width} 60`,

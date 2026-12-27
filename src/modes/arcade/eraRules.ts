@@ -411,6 +411,9 @@ export const groupEffects = (fx: EraEffects, players: number): EraEffects => {
   };
 };
 
+/** Era 1 has no rules: what it brings is this one's hints (baseEraEffects) */
+export const BASE_RULE: EraRuleId = "quickHints";
+
 /** The numbers the hint rules' texts say, for a group of this size */
 export const ruleParams = (players: number) => {
   const share = hintShare(players);

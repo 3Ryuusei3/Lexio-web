@@ -20,13 +20,15 @@ import useGameStore from "../../store/useGameStore";
 import useMobileLayout from "../../hooks/useMobileLayout";
 import useArcadeEraRules from "../../hooks/useArcadeEraRules";
 import { activeMechanics, arcadeObjectivePct, arcadeRoundTime } from "../../modes/arcade";
-import { ruleParams } from "../../modes/arcade/eraRules";
+import { BASE_RULE, ruleParams, type EraRuleId } from "../../modes/arcade/eraRules";
 import { groupGoalDelta, useGroupSize } from "../../modes/groupGoal";
 import { ModeWelcome, WelcomeCards, WelcomeFacts, WelcomeActions, WelcomePair, WelcomeSection } from "../ModeWelcome";
 import useLastWordsWithNames from "../../hooks/useLastWordsWithNames";
 import { sfx } from "../../utils/sfx";
 import ArcadeEraBreakdown from "./ArcadeEraBreakdown";
 import ArcadeMap from "./ArcadeMap";
+import EraRuleArt from "./EraRuleArt";
+import JourneyStart from "./JourneyStart";
 import LevelCrossing from "./LevelCrossing";
 import { crossed } from "./crossed";
 import ArcadeLevelScore from "./ArcadeLevelScore";
@@ -275,27 +277,27 @@ export function ArcadeIntro({ onStart, waiting = false }: { onStart: () => void;
     { key: "time", label: t("babel.next.time"), value: `${arcadeRoundTime(level, gameTime, effects, groupSize)} ${t("common.seconds")}` },
     ...(challenges ? [{ key: "challenges", label: t("babel.next.challenges"), value: challenges }] : []),
   ];
-  const cards = (["good", "bad"] as const).flatMap((kind) =>
-    rules[kind].map((id) => ({
+  // (each with its drawing, as in the later eras. Era 1 has no rules: what it
+  // brings is PISTAS RÁPIDAS's hints, so its drawing; the golden word isn't
+  // the era's, every level has it: not told here)
+  const art = (id: EraRuleId, i: number) => <EraRuleArt id={id} delay={0.6 + i * 0.7} tight={id === BASE_RULE} />;
+  const cards = (["good", "bad"] as const)
+    .flatMap((kind) => rules[kind].map((id) => ({ id, kind })))
+    .map(({ id, kind }, i) => ({
       key: id as string,
       tone: kind,
-      tile: kind === "good" ? "▲" : "▼",
+      art: art(id, i),
       name: t(`arcade.rules.${id}.name`),
       desc: t(`arcade.rules.${id}.desc`, ruleParams(groupSize)),
-    })),
-  );
-  // Era 1 has no rules: what it brings instead (hints to spare; the golden
-  // word isn't the era's, every level has it: not told here)
+    }));
   if (cards.length === 0)
-    cards.push(
-      ...(["hints"] as const).map((key) => ({
-        key,
-        tone: "good" as const,
-        tile: "▲",
-        name: t(`arcade.welcome.${key}Name`),
-        desc: t(`arcade.welcome.${key}Desc`, ruleParams(groupSize)),
-      })),
-    );
+    cards.push({
+      key: "hints",
+      tone: "good",
+      art: art(BASE_RULE, 0),
+      name: t("arcade.welcome.hintsName"),
+      desc: t("arcade.welcome.hintsDesc", ruleParams(groupSize)),
+    });
   // (desktop: in a box of their own, beside the welcome)
   const isMobile = useMobileLayout();
   const sections = (
@@ -310,6 +312,7 @@ export function ArcadeIntro({ onStart, waiting = false }: { onStart: () => void;
   );
   return (
     <WaitingContext.Provider value={waiting}>
+      {level === 1 && <JourneyStart />}
       <WelcomePair mode="arcade" side={sections}>
       <Shell
         ribbon={t("arcade.era", { era })}

@@ -224,3 +224,86 @@
     opacity: 0.6;
   }
 }
+
+// ── A game begins (JourneyStart): the levels land, the view goes down ────
+.level-cross--start {
+  // (opaque at once: the welcome under it isn't seen before its time)
+  animation: level-cross-out 0.5s 3.9s ease-in forwards;
+
+  .level-cross__way {
+    animation: none;
+  }
+  .level-cross__light {
+    opacity: 0.6;
+    animation: level-cross-light 2.6s 0.4s cubic-bezier(0.3, 0.5, 0.4, 1) both;
+  }
+  // Still to come, but whole: this is the way ahead
+  .arcade-map__level {
+    animation: level-start-land 0.5s backwards;
+
+    &:nth-child(1) {
+      animation-delay: 2.05s;
+    }
+    &:nth-child(2) {
+      animation-delay: 0.95s;
+    }
+    &:nth-child(3) {
+      animation-delay: 0.45s;
+    }
+    &:nth-child(4) {
+      animation: none;
+    }
+  }
+  .level-cross__sign b {
+    animation: level-cross-sign 0.8s 2.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .level-cross__sign span {
+    animation: level-cross-sign 0.7s 2.95s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+.level-cross__camera {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+  animation: level-start-down 2.1s 0.6s cubic-bezier(0.45, 0.05, 0.25, 1) backwards;
+}
+// Dawn: it starts in the dark
+.level-cross__night {
+  position: absolute;
+  inset: 0;
+  background: #0c0a1c;
+  opacity: 0;
+  animation: level-start-dawn 2.2s 0.2s ease-in-out backwards;
+}
+@keyframes level-start-down {
+  from {
+    transform: translateX(calc(var(--tall) / 60 * var(--dist) * -0.62)) scale(0.62);
+  }
+}
+@keyframes level-start-dawn {
+  from {
+    opacity: 0.72;
+  }
+}
+@keyframes level-start-land {
+  from {
+    opacity: 0;
+    transform: translateY(-3.5em);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  30% {
+    opacity: 1;
+  }
+  60% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  80% {
+    transform: translateY(-0.3em);
+    animation-timing-function: ease-in;
+  }
+}
+// (the welcome comes in, and its drawings play, once it can be seen)
+html.is-journey :is(.mode-welcome, .mode-welcome *) {
+  animation-play-state: paused;
+}

@@ -11158,6 +11158,25 @@ html:not(.mobile) .mode-welcome-pair {
   &__rule.is-bad &__rule-tile {
     background: var(--clr-lose);
   }
+  // With its drawing: on top, like the eras' cards (era-rule)
+  &__rule.has-art {
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1rem 1rem 1.125rem;
+    text-align: center;
+
+    .era-rule-art {
+      max-width: 13rem;
+    }
+    i {
+      font-style: normal;
+      font-size: 0.75em;
+      color: var(--clr-accent-primary);
+    }
+    &.is-bad i {
+      color: var(--clr-lose);
+    }
+  }
   &__rule-text {
     display: flex;
     flex-direction: column;
@@ -11262,6 +11281,14 @@ html:not(.mobile) .mode-welcome-pair {
   &__rule {
     padding: 0.75rem 0.875rem;
   }
+  &__rule.has-art {
+    gap: 0.375rem;
+    padding: 0.75rem 0.75rem 0.875rem;
+
+    .era-rule-art {
+      max-width: 11rem;
+    }
+  }
   &__rule-text b {
     font-size: 1.0625rem;
   }
@@ -11279,6 +11306,24 @@ html:not(.mobile) .mode-welcome-pair {
   &__facts {
     flex-wrap: nowrap;
     width: 100%;
+  }
+}
+// (short phones: the whole welcome, without sliding)
+@media (max-height: 700px) {
+  .mobile .mode-welcome--arcade {
+    gap: 0.875rem;
+    padding-block: 0;
+
+    .mode-welcome__tile {
+      width: 3.25rem;
+      height: 3.25rem;
+    }
+    .mode-welcome__section {
+      gap: 0.5rem;
+    }
+    .era-rule-art {
+      max-width: 9rem;
+    }
   }
 }
 @keyframes welcome-tile-in {
