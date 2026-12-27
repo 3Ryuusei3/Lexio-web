@@ -18,6 +18,8 @@ interface WordListDisplayProps {
   info?: boolean;
   /** Mark the others' words (guessedByName ≠ playerName) whoever looks */
   showOthers?: boolean;
+  /** Found words that gave no points: crossed out (SPRINT's groups) */
+  uncounted?: string[];
 }
 
 /**
@@ -31,6 +33,7 @@ export default function WordListDisplay({
   title,
   info = true,
   showOthers = false,
+  uncounted,
 }: WordListDisplayProps) {
   const { t } = useTranslation();
   const playLanguage = usePlayLanguage();
@@ -67,7 +70,7 @@ export default function WordListDisplay({
           return (
             <li key={`${index}-${word.word}`}>
               <Link
-                className={`word-review__word ${word.guessed ? (isOther ? "is-other" : "is-found") : "is-missed"}`}
+                className={`word-review__word ${word.guessed ? (isOther ? "is-other" : "is-found") : "is-missed"} ${uncounted?.includes(word.word) ? "is-uncounted" : ""}`}
                 to={getDictionaryUrl(word.word, playLanguage)}
                 target="_blank"
                 rel="noreferrer"

@@ -15115,6 +15115,18 @@ html:not(.mobile) .game__container--home > .h-section > .home__container.home__c
 .history-board .word-review__word.is-other {
   color: var(--clr-win) !important;
 }
+// Found, but it gave no points (SPRINT's groups: only the best ones count)
+.history-board .word-review__word.is-uncounted,
+.history-board__legend .is-uncounted {
+  text-decoration: line-through;
+  text-decoration-thickness: 0.09em;
+}
+.history-board .word-review__word.is-uncounted {
+  opacity: 0.75;
+}
+.history-board__legend .is-uncounted::before {
+  content: none;
+}
 .history-board__legend {
   display: flex;
   flex-wrap: wrap;

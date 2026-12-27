@@ -115,6 +115,7 @@ export function WordsBoard({
   mine,
   others = [],
   boardWords,
+  uncounted,
 }: {
   word: string;
   difficulty?: string;
@@ -125,6 +126,8 @@ export function WordsBoard({
   others?: string[];
   /** The board's words, when they're known (SPRINT's end): nothing to load */
   boardWords?: string[];
+  /** Found words that gave no points (SPRINT's groups) */
+  uncounted?: string[];
 }) {
   const { t } = useTranslation();
   const got = new Set((mine ?? []).map((w) => w.toLowerCase()));
@@ -143,25 +146,27 @@ export function WordsBoard({
         info={false}
         playerName="me"
         showOthers
+        uncounted={uncounted}
         lastLevelWords={words.map((w) => ({
           word: w,
           guessed: got.has(w) || theirs.has(w),
           guessedByName: got.has(w) ? "me" : "other",
         }))}
       />
-      <WordsLegend others={theirs.size > 0} />
+      <WordsLegend others={theirs.size > 0} uncounted={!!uncounted?.length} />
     </div>
   );
 }
 
 /** What each colour of a board's words is */
-export function WordsLegend({ others }: { others: boolean }) {
+export function WordsLegend({ others, uncounted = false }: { others: boolean; uncounted?: boolean }) {
   const { t } = useTranslation();
   return (
     <ul className="history-board__legend">
       <li className="is-found">{t("history.legendMine")}</li>
       {others && <li className="is-other">{t("history.legendOthers")}</li>}
       <li className="is-missed">{t("history.legendMissed")}</li>
+      {uncounted && <li className="is-uncounted">{t("sprint.uncounted")}</li>}
     </ul>
   );
 }

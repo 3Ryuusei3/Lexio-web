@@ -4873,6 +4873,8 @@
     "recordBefore": "PREVIOUS RECORD",
     "words": "WORDS",
     "whoGave": "WHAT EACH ONE SCORED",
+    "uncounted": "DIDN'T SCORE",
+    "bestNote": "ON EACH LEVEL YOUR BEST WORDS SCORE: AS MANY AS ONE PLAYER ALONE IS ASKED FOR.",
     "again": "PLAY AGAIN",
     "kindLabel": "HOW TO PLAY IT",
     "kinds": {
@@ -4881,7 +4883,7 @@
     },
     "kindDesc": {
       "versus": "EACH AT THEIR OWN PACE ON THE SAME BOARDS. MOST POINTS WINS.",
-      "coop": "ALL ON THE SAME BOARD. THE MORE YOU ARE, THE MORE WORDS IT ASKS FOR."
+      "coop": "ALL ON THE SAME BOARD. THE MORE YOU ARE, THE MORE WORDS IT ASKS FOR. THE BEST ONES SCORE."
     },
     "find": "FIND",
     "findWords_one": "WORD",
