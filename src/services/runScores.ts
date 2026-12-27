@@ -9,6 +9,7 @@ import { supabase } from "../lib/supabase";
 import { isNetworkError } from "../utils/online";
 import { queuePendingScore } from "./pendingScores";
 import { getDeviceId } from "../utils/deviceId";
+import { LOCAL_APP, notSentHere } from "../utils/localApp";
 import type { GameModeId } from "../modes/types";
 
 export interface RunScoreRow {
@@ -46,6 +47,7 @@ export interface NewRunScore {
 
 /** Sends a run score (also the queued ones, see scoreUpload.ts) */
 export async function sendRunScore(s: NewRunScore) {
+  if (LOCAL_APP && s.players !== "multi") return notSentHere(s.mode);
   const base = {
     p_mode: s.mode,
     p_difficulty: s.difficulty,

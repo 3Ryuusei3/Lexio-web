@@ -4,13 +4,12 @@
  * the board before / after without closing it. The history's and SPRINT's
  * end's.
  */
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
 import closeIcon from "../assets/close.svg";
-import { loadWordList, type WordListKey } from "../data/wordLists";
-import { computePossibleWords } from "../hooks/useRoomSync";
+import useBoardWords from "../hooks/useBoardWords";
 import useMobileLayout from "../hooks/useMobileLayout";
 import WordListDisplay from "./WordListDisplay";
 
@@ -116,7 +115,6 @@ export function WordsBoard({
   mine,
   others = [],
   boardWords,
-  mineLabel,
 }: {
   word: string;
   difficulty?: string;
@@ -127,38 +125,12 @@ export function WordsBoard({
   others?: string[];
   /** The board's words, when they're known (SPRINT's end): nothing to load */
   boardWords?: string[];
-  /** What the yellow ones are (the admin: they aren't «yours») */
-  mineLabel?: string;
 }) {
   const { t } = useTranslation();
-  const [loaded, setAll] = useState<string[] | null>(null);
-  const all = boardWords ?? loaded;
-
-  const known = !!boardWords;
-  useEffect(() => {
-    if (known) return;
-    let alive = true;
-    const d = ["kids", "easy", "medium", "hard"].includes(difficulty ?? "")
-      ? difficulty
-      : "medium";
-    const key = `${language === "en" ? "en" : "es"}-${d}` as WordListKey;
-    loadWordList(key)
-      .then((list) => alive && setAll(computePossibleWords(word, list)))
-      .catch(() => alive && setAll([]));
-    return () => {
-      alive = false;
-    };
-  }, [word, difficulty, language, known]);
-
   const got = new Set((mine ?? []).map((w) => w.toLowerCase()));
   const theirs = new Set(others.map((w) => w.toLowerCase()));
-  // (words found that the dictionary no longer has still show)
-  const words = all
-    ? [...new Set([...all, ...got, ...theirs])].sort(
-        (a, b) => a.length - b.length || a.localeCompare(b),
-      )
-    : [];
-  if (all === null)
+  const words = useBoardWords({ word, difficulty, language, found: [...(mine ?? []), ...others], known: boardWords });
+  if (words === null)
     return <p className="friends-empty">{t("history.loading")}</p>;
   // The game's own list of last words: the board's word on top, three
   // columns; the player's in yellow, the others' in blue, the rest grey
@@ -177,17 +149,17 @@ export function WordsBoard({
           guessedByName: got.has(w) ? "me" : "other",
         }))}
       />
-      <WordsLegend others={theirs.size > 0} mine={mineLabel} />
+      <WordsLegend others={theirs.size > 0} />
     </div>
   );
 }
 
 /** What each colour of a board's words is */
-export function WordsLegend({ others, mine }: { others: boolean; mine?: string }) {
+export function WordsLegend({ others }: { others: boolean }) {
   const { t } = useTranslation();
   return (
     <ul className="history-board__legend">
-      <li className="is-found">{mine ?? t("history.legendMine")}</li>
+      <li className="is-found">{t("history.legendMine")}</li>
       {others && <li className="is-other">{t("history.legendOthers")}</li>}
       <li className="is-missed">{t("history.legendMissed")}</li>
     </ul>

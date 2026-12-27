@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -16,9 +16,9 @@ import {
 } from "../services/admin";
 import { fiestaGameRows, type SavedFiesta } from "../domain/fiestaHistory";
 import type { FiestaRecord, FiestaRecordGame } from "../modes/fiesta/record";
-import { babelFloorPoints, babelOf, roundPoints, roundWords, stepRound, type AnyRound } from "../domain/gameRounds";
+import { babelFloorPoints, babelOf, roundPoints, roundWords, type AnyRound } from "../domain/gameRounds";
 import { arcadeScoreRows, babelScoreRows, type PointsRow } from "../domain/scoreRows";
-import BoardModal, { WordsBoard } from "../atoms/BoardModal";
+import useBoardWords from "../hooks/useBoardWords";
 import { formatMultiplier } from "../atoms/BabelCard";
 import type { RunTotals } from "../modes/arcade/run";
 import type { ScoreBreakdown } from "../modes/babel/economy";
@@ -674,12 +674,68 @@ function GamePoints({ game: g }: { game: AdminGameDetail }) {
   );
 }
 
-/** Its levels (BABEL: floors), one a row; a tap opens that board whole, as in
- *  the player's HISTORIAL, and ‹ › goes on to the next */
+/** A level's board whole: its words by length, the ones found lit up (with
+ *  who found them, in a room) and what was typed that wasn't in it */
+function RoundBoard({ game: g, round, seat }: { game: AdminGameDetail; round: AnyRound; seat?: number }) {
+  const { t } = useTranslation();
+  const { mine, others } = roundWords(round, seat);
+  const found = useMemo(() => [...mine, ...others], [mine, others]);
+  const words = useBoardWords({ word: round.w, difficulty: g.difficulty, language: g.language, found });
+  if (!words) return <p className="adm-empty">{t("admin.page.loading")}</p>;
+  const got = new Set(found.map((w) => w.toLowerCase()));
+  const own = new Set(seat != null ? mine.map((w) => w.toLowerCase()) : []);
+  const by = (word: string) =>
+    "f" in round
+      ? null
+      : Object.entries(round.p ?? {})
+          .filter(([, w]) => w.some((x) => x.toLowerCase() === word))
+          .map(([s]) => g.seats?.find((x) => String(x.seat) === s)?.name ?? s)
+          .join(", ");
+  const wrong = "f" in round ? (round.x ?? []) : [];
+  return (
+    <dl className="adm-board">
+      {[...new Set(words.map((w) => w.length))].map((n) => {
+        const some = words.filter((w) => w.length === n);
+        return (
+          <div key={n}>
+            <dt>
+              {t("admin.game.letters", { n })}
+              <small>{`${some.filter((w) => got.has(w)).length} / ${some.length}`}</small>
+            </dt>
+            <dd>
+              {some.map((w) => (
+                <span key={w} className={own.has(w) ? "is-found is-me" : got.has(w) ? "is-found" : ""}>
+                  {w}
+                  {got.has(w) && by(w) && <small>{by(w)}</small>}
+                </span>
+              ))}
+            </dd>
+          </div>
+        );
+      })}
+      {wrong.length > 0 && (
+        <div>
+          <dt>
+            {t("admin.fiesta.c.wrong")}
+            <small>{wrong.length}</small>
+          </dt>
+          <dd>
+            {wrong.map((w) => (
+              <span key={w} className="is-wrong">
+                {w.toLowerCase()}
+              </span>
+            ))}
+          </dd>
+        </div>
+      )}
+    </dl>
+  );
+}
+
+/** Its levels (BABEL: floors), one a row; a tap unfolds its board under it */
 function GameRounds({ game: g, rounds, seat }: { game: AdminGameDetail; rounds: AnyRound[]; seat?: number }) {
   const { t } = useTranslation();
   const f = useFmt();
-  const [open, setOpen] = useState<number | null>(null);
   const { cards, floors } = babelOf(g.mode === "babel" ? babelDetails(g) : undefined);
   const floorPoints = babelFloorPoints(floors, cards);
   const label = (i: number) => {
@@ -692,15 +748,12 @@ function GameRounds({ game: g, rounds, seat }: { game: AdminGameDetail; rounds: 
   };
   const points = (i: number) => (floorPoints[i] ?? roundPoints(rounds[i], seat)) ?? null;
   const rows = rounds.map((r, i) => ({ r, i, w: roundWords(r, seat) }));
-  const now = open == null ? null : rows[open];
-  const prev = open == null ? null : stepRound(rounds, open, -1);
-  const next = open == null ? null : stepRound(rounds, open, 1);
   return (
     <Panel title={`${t(g.mode === "babel" ? "admin.game.floors" : "admin.game.levels")} (${rounds.length})`} hint={t("admin.game.levelsHint")}>
       <Table
         rows={rows}
         rowKey={(x) => x.i}
-        onRow={(x) => (x.r.w ? () => setOpen(x.i) : null)}
+        detail={(x) => (x.r.w ? () => <RoundBoard game={g} round={x.r} seat={seat} /> : null)}
         columns={[
           { key: "i", label: "#", value: (x) => x.i + 1 },
           { key: "level", label: t("admin.page.c.level"), align: "left", value: (x) => x.i, render: (x) => label(x.i) },
@@ -734,26 +787,6 @@ function GameRounds({ game: g, rounds, seat }: { game: AdminGameDetail; rounds: 
           },
         ]}
       />
-      {now && open != null && (
-        <BoardModal
-          title={label(open).toUpperCase()}
-          points={points(open) != null ? t("history.floorPoints", { points: f.n(points(open)!) }) : null}
-          onPrev={prev != null ? () => setOpen(prev) : null}
-          onNext={next != null ? () => setOpen(next) : null}
-          onClose={() => setOpen(null)}
-        >
-          {/* (seen from nobody's seat: every word found is just that) */}
-          <WordsBoard
-            key={open}
-            word={now.r.w}
-            difficulty={g.difficulty}
-            language={g.language}
-            mine={seat != null ? now.w.mine : [...now.w.mine, ...now.w.others]}
-            others={seat != null ? now.w.others : []}
-            mineLabel={t(seat != null ? "admin.game.theirs" : "admin.game.found")}
-          />
-        </BoardModal>
-      )}
     </Panel>
   );
 }

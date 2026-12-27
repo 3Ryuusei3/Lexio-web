@@ -4,7 +4,7 @@
  * Whatever leads somewhere is a real link (`to`, see ./nav): it can be opened
  * in another tab and the browser's back returns.
  */
-import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { Fragment, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { DIFFICULTY_COLORS, MODE_COLORS, useFmt } from "./hooks";
@@ -27,7 +27,7 @@ export function Table<T>({
   columns,
   rowKey,
   to,
-  onRow,
+  detail,
   initialSort,
   limit,
   totals,
@@ -38,8 +38,8 @@ export function Table<T>({
   rowKey: (row: T, i: number) => string | number;
   /** Where a row leads: the whole row, and its first text column as a link */
   to?: (row: T) => string | null | undefined;
-  /** …or what it opens here (null: nothing) */
-  onRow?: (row: T) => (() => void) | null;
+  /** …or what it unfolds under it (null: nothing) */
+  detail?: (row: T) => (() => ReactNode) | null;
   initialSort?: { key: string; desc?: boolean };
   limit?: number;
   totals?: Record<string, ReactNode>;
@@ -48,6 +48,13 @@ export function Table<T>({
   const { t } = useTranslation();
   const [sort, setSort] = useState(initialSort ?? null);
   const [shown, setShown] = useState(limit ?? Infinity);
+  const [open, setOpen] = useState<ReadonlySet<string | number>>(new Set());
+  const toggle = (key: string | number) =>
+    setOpen((was) => {
+      const now = new Set(was);
+      if (!now.delete(key)) now.add(key);
+      return now;
+    });
   const sorted = useMemo(() => {
     if (!sort) return rows;
     const col = columns.find((c) => c.key === sort.key);
@@ -88,13 +95,15 @@ export function Table<T>({
         <tbody>
           {sorted.slice(0, shown).map((r, i) => {
             const link = to?.(r);
-            const open = link ? null : onRow?.(r);
+            const more = link ? null : detail?.(r);
+            const key = rowKey(r, i);
+            const isOpen = !!more && open.has(key);
             return (
+              <Fragment key={key}>
               <tr
-                key={rowKey(r, i)}
-                className={link || open ? "is-link" : ""}
+                className={link || more ? `is-link ${isOpen ? "is-open" : ""}` : ""}
                 // (its own links and buttons do their thing)
-                onClick={link || open ? (e) => !(e.target as Element).closest("a, button") && (link ? go(link) : open?.()) : undefined}
+                onClick={link || more ? (e) => !(e.target as Element).closest("a, button") && (link ? go(link) : toggle(key)) : undefined}
               >
                 {columns.map((c) => {
                   const cell = c.render ? c.render(r) : (c.value(r) ?? "–");
@@ -104,8 +113,8 @@ export function Table<T>({
                         <a className="adm-row-link" href={link}>
                           {cell}
                         </a>
-                      ) : open && c.key === linkKey ? (
-                        <button type="button" className="adm-row-open" onClick={open}>
+                      ) : more && c.key === linkKey ? (
+                        <button type="button" className="adm-row-open" aria-expanded={isOpen} onClick={() => toggle(key)}>
                           {cell}
                         </button>
                       ) : (
@@ -115,6 +124,14 @@ export function Table<T>({
                   );
                 })}
               </tr>
+              {isOpen && (
+                <tr className="adm-table__more">
+                  <td colSpan={columns.length}>
+                    <div>{more()}</div>
+                  </td>
+                </tr>
+              )}
+              </Fragment>
             );
           })}
         </tbody>

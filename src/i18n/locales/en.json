@@ -4108,10 +4108,9 @@
       "bonus": "Extra floor",
       "levels": "Levels",
       "floors": "Floors",
-      "levelsHint": "Tap one to see its whole board",
+      "levelsHint": "Tap one to see its words: the found ones in colour",
       "points": "Where the points came from",
-      "found": "FOUND",
-      "theirs": "THEIRS"
+      "letters": "{{n}} letters"
     },
     "words": {
       "tabs": {

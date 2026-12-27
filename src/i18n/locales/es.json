@@ -4093,10 +4093,9 @@
       "bonus": "Piso extra",
       "levels": "Niveles",
       "floors": "Pisos",
-      "levelsHint": "Toca uno para ver su tablero entero",
+      "levelsHint": "Toca uno para ver sus palabras: en color, las acertadas",
       "points": "De dónde salen los puntos",
-      "found": "ACERTADAS",
-      "theirs": "SUYAS"
+      "letters": "{{n}} letras"
     },
     "words": {
       "tabs": {

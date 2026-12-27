@@ -29,6 +29,7 @@ import { getPlayLanguage } from "../i18n/playLanguage";
 import { soloPlayName } from "../utils/soloName";
 import type Word from "../types/Word";
 import { getDeviceId } from "../utils/deviceId";
+import { LOCAL_APP } from "../utils/localApp";
 import {
   autosaveGameRow,
   updateGameRow,
@@ -405,7 +406,8 @@ function onVisibility(hidden: boolean) {
 
 let installed = false;
 export function installGameRecorder() {
-  if (installed) return;
+  // (the app being written: its games aren't anybody's history)
+  if (installed || LOCAL_APP) return;
   installed = true;
   useGameStore.subscribe(onChange);
   if (typeof window === "undefined") return;
