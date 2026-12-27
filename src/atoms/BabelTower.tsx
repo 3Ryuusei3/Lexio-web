@@ -27,6 +27,8 @@ interface Props {
   /** Between floors, where you go next isn't lit yet (the climb, before it
    *  gets there) */
   quiet?: boolean;
+  /** A run about to start, still going up: floor 1 isn't marked yet */
+  rising?: boolean;
   className?: string;
 }
 
@@ -40,6 +42,7 @@ export default function BabelTower({
   lost = false,
   atStop,
   quiet = false,
+  rising = false,
   className = "",
 }: Props) {
   const { t } = useTranslation();
@@ -102,7 +105,7 @@ export default function BabelTower({
 
   const row = (f: number) => {
     const done = f < floor || (passed && f === floor);
-    const now = f === floor && !passed;
+    const now = f === floor && !passed && !rising;
     // Between floors: the one you go up to next
     const next = between && !stopNext && !quiet && f === floor + 1;
     const fork = ELITE_FLOORS.includes(f);
@@ -139,7 +142,7 @@ export default function BabelTower({
     return (
       <span
         key={f}
-        className={`babel-spire__floor ${f === BOSS_FLOOR ? "is-top" : ""}`}
+        className={`babel-spire__floor ${f === BOSS_FLOOR ? "is-top" : ""} ${f === floor ? "is-current" : ""}`}
         style={{ "--f": f } as CSSProperties}
       >
         {(next || now) && you}

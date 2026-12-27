@@ -2403,13 +2403,7 @@
       }
     },
     "customize": "CUSTOMIZE",
-    "editProfile": "EDIT PROFILE",
-    "settings": {
-      "bgTitle": "BACKGROUND",
-      "bgHint": "THE BACKGROUND DOTS MOVE OR STAY STILL. STILL ONES USE LESS BATTERY. ON THIS DEVICE ONLY",
-      "bgMoving": "MOVING",
-      "bgStill": "STILL"
-    }
+    "editProfile": "EDIT PROFILE"
   },
   "friends": {
     "joinTitle": "JOIN {{name}}'S ROOM",

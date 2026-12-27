@@ -5,6 +5,7 @@ import '@fontsource/lilita-one/latin-400.css'
 import './index.scss'
 import './babel.scss'
 import './babelTower.scss'
+import './arcadeMap.scss'
 import './fiesta.scss'
 import './onboarding.scss'
 import './home.scss'
@@ -19,7 +20,6 @@ import { installErrorReporting } from './utils/errorReporting'
 import { isMobileLayout } from './hooks/useMobileLayout'
 import { shouldUseFluidScale } from './hooks/fluidScale'
 import { fontsReady } from './utils/fontsReady'
-import { applySavedBackgroundMotion } from './utils/backgroundMotion'
 import { installContainerUnitsFallback } from './utils/containerUnits'
 import { installScoreUpload } from './services/scoreUpload'
 import { installGameRecorder } from './history/recorder'
@@ -44,8 +44,6 @@ installAccessLog()
 const html = document.documentElement
 if (isMobileLayout()) html.classList.add('mobile')
 else if (shouldUseFluidScale()) html.classList.add('fluid-scale')
-// The background's dots still, if chosen ("MI USUARIO" > AJUSTES)
-applySavedBackgroundMotion()
 // Old phones without container units (iOS 15): the board's tiles get their
 // containers' sizes from here (see the file)
 installContainerUnitsFallback()

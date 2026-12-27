@@ -90,6 +90,9 @@ export interface ArcadeRun {
   order: MechanicKey[];
   /** The infinite era's rules are drawn from it (see ./eraRules) */
   ruleSeed: number;
+  /** The levels passed with every word found (their star on the map; games
+   *  from before don't have it) */
+  perfectLevels?: number[];
   /** HIPER LEXIO already came in this game (once a game) */
   hyperUsed?: boolean;
 }
@@ -323,6 +326,8 @@ export function settleRound(
       order: run.order,
       ruleSeed: run.ruleSeed,
       hyperUsed: run.hyperUsed,
+      perfectLevels:
+        r.passed && r.isPerfect ? [...(run.perfectLevels ?? []), r.level] : run.perfectLevels,
       // (how many word starts: the next level's board says, perfectHintsFor)
       perfectNext: perfectPrize,
     },

@@ -14,7 +14,8 @@ import useArcadeStore from "../../store/useArcadeStore";
 import useGameStore from "../../store/useGameStore";
 import useMobileLayout from "../../hooks/useMobileLayout";
 import { Shell, WaitingForHost } from "./ArcadeBetween";
-import { ArcadeEraStrip, fmtNum } from "./ArcadeParts";
+import ArcadeMap from "./ArcadeMap";
+import { fmtNum } from "./ArcadeParts";
 import ArcadeScoreBreakdown from "./ArcadeScoreBreakdown";
 import { eraOf } from "../../modes/arcade/eras";
 import type { ArcadeRun } from "../../modes/arcade/run";
@@ -98,7 +99,13 @@ export default function ArcadeLost({
   );
 
   return (
-    <Shell ribbon={t("game.lost")} tone="pink" action={action} pills={false} className="arcade-screen--lost">
+    <Shell
+      ribbon={t("game.lost")}
+      tone="pink"
+      action={action}
+      pills={false}
+      className="arcade-screen--lost"
+    >
       {isMobile && (
         <SegmentedTabs
           tabs={[
@@ -110,7 +117,6 @@ export default function ArcadeLost({
           onChange={setTab}
         />
       )}
-      {(!isMobile || tab === "last") && <ArcadeEraStrip level={level} mark="lost" head={false} />}
       {(!isMobile || tab === "summary") && (
         <div className="stat-grid babel-v4-stats arcade-lost__stats">
           <StatBox accent="pink" label={t("arcade.end.level")} value={level} size="sm" />
@@ -183,8 +189,14 @@ function ArcadeFinalPoints({
     </div>
   );
   return (
-    <Shell ribbon={t("game.lost")} tone="pink" action={action} pills={false} className="arcade-screen--lost arcade-screen--final">
-      <ArcadeEraStrip level={level} mark="lost" head={false} />
+    <Shell
+      ribbon={t("game.lost")}
+      tone="pink"
+      action={action}
+      pills={false}
+      map={<ArcadeMap level={level} mark="lost" />}
+      className="arcade-screen--lost arcade-screen--final"
+    >
       <div className="arcade-era-score">
         <BabelPanel tone="yellow" label={t("arcade.end.byEra")} className="arcade-era-breakdown arcade-final">
           <table className="arcade-era-table arcade-final__table">

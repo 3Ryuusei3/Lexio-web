@@ -32,6 +32,7 @@ import { FIESTA_COUNTS } from "../../../modes/fiesta/types";
 import FiestaSign from "../FiestaSign";
 import FiestaTv from "../FiestaTv";
 import FiestaPhone from "../FiestaPhone";
+import PageScene from "../../../atoms/PageScene";
 import { botAction } from "./bots";
 import { fakePodium } from "./podium";
 import "./lab.scss";
@@ -100,6 +101,7 @@ function LabView({ view }: { view: "tv" | "phone" }) {
   if (!ready) return null;
   return (
     <main>
+      <PageScene scene="fiesta" />
       <div className="container pos-rel">{view === "tv" ? <FiestaTv /> : <FiestaPhone />}</div>
       {/* (in the app, FiestaScreen puts them over both) */}
       <FiestaSign />

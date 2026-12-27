@@ -495,6 +495,17 @@ describe("run (settleRound)", () => {
     expect(run.eras.reduce((n, e) => n + e.rounds + e.points, 0) + open).toBe(run.score);
   });
 
+  it("keeps the perfect levels (their star on the map), not the failed ones", () => {
+    let run = newRun();
+    run = settleRound(run, { ...base, level: 1, isPerfect: true, completionPct: 100 }).run;
+    run = settleRound(run, { ...base, level: 2, isPerfect: false }).run;
+    run = settleRound(run, { ...base, level: 3, isPerfect: true, completionPct: 100 }).run;
+    expect(run.perfectLevels).toEqual([1, 3]);
+    // (a game saved before: none yet)
+    const old = settleRound({ ...run, perfectLevels: undefined }, { ...base, level: 4, isPerfect: false });
+    expect(old.run.perfectLevels ?? []).toEqual([]);
+  });
+
   it("adds the round and takes 1 s", () => {
     const { run, outcome } = settleRound(newRun(), { ...base, level: 2 });
     // 100 letters + 20 level + 11 speed (10 of 90 s) + 25 quality

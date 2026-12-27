@@ -26,6 +26,7 @@ import { ModeWelcome, WelcomeCards, WelcomeFacts, WelcomeActions, WelcomePair, W
 import useLastWordsWithNames from "../../hooks/useLastWordsWithNames";
 import { sfx } from "../../utils/sfx";
 import ArcadeEraBreakdown from "./ArcadeEraBreakdown";
+import ArcadeMap from "./ArcadeMap";
 import ArcadeLevelScore from "./ArcadeLevelScore";
 import ArcadeRoundScoreLines from "./ArcadeRoundScoreLines";
 import { afterFanfare } from "../../hooks/useTallySound";
@@ -33,7 +34,6 @@ import { eraOf } from "../../modes/arcade/eras";
 import type { RoundOutcome } from "../../modes/arcade/run";
 import {
   ArcadeEraRulesPanel,
-  ArcadeEraStrip,
   ArcadeNextPanel,
   ArcadeRetosPanel,
   ArcadeStats,
@@ -128,6 +128,7 @@ export function Shell({
   action,
   onClick,
   pills = true,
+  map,
   children,
 }: {
   ribbon: ReactNode;
@@ -137,6 +138,8 @@ export function Shell({
   onClick?: () => void;
   /** Lives on top (the end screen: just the difficulty) */
   pills?: boolean;
+  /** The levels' map, on top (it stays put: only what is under it scrolls) */
+  map?: ReactNode;
   children: ReactNode;
 }) {
   const isMobile = useMobileLayout();
@@ -146,6 +149,7 @@ export function Shell({
         className={`game__container babel-screen babel-screen--v4 babel-screen--floor arcade-screen ${className}`}
         onClick={onClick}
       >
+        {map}
         <BabelPanelActions />
         {pills ? <ArcadeTopPills /> : !isMobile && <ArcadeDifficultyOnly />}
         <h1 className={`screen-ribbon screen-ribbon--${tone}`}>{ribbon}</h1>
@@ -374,10 +378,9 @@ function ArcadeSummary({
             : t("arcade.levelDone", { level: last.level })
       }
       tone={isMobile && tab === "next" ? "yellow" : "green"}
+      map={<ArcadeMap level={level} />}
       action={action}
     >
-      {/* (the era: its number in the ERA tile, its rules in their panel) */}
-      <ArcadeEraStrip level={level} head={false} />
       {isMobile && tab === "next" ? (
         <div className="babel-v4-panels arcade-panels arcade-panels--next">
           <ArcadeNextPanel />
@@ -461,9 +464,9 @@ function ArcadeEraEnd({
     <Shell
       ribbon={isMobile && tab === "next" ? t("arcade.tabNext", { level }) : t("arcade.eraDone", { era: end.era })}
       tone={isMobile && tab === "next" ? "yellow" : "green"}
+      map={<ArcadeMap level={last.level + 1} />}
       action={action}
     >
-      <ArcadeEraStrip level={last.level} mark="done" head={false} />
       {isMobile && tab === "next" ? (
         <div className="babel-v4-panels arcade-panels arcade-panels--next">
           <ArcadeNextPanel />
@@ -529,8 +532,12 @@ function ArcadeEraScore({ last, onNext, onBack }: { last: RoundOutcome; onNext: 
     </div>
   );
   return (
-    <Shell className="arcade-screen--era-score" ribbon={t("arcade.eraDone", { era: end.era })} action={action}>
-      <ArcadeEraStrip level={last.level} mark="done" head={false} />
+    <Shell
+      className="arcade-screen--era-score"
+      ribbon={t("arcade.eraDone", { era: end.era })}
+      map={<ArcadeMap level={last.level} mark="done" />}
+      action={action}
+    >
       <div className="arcade-era-score">
         <ArcadeEraBreakdown end={end} score={last.scoreAfter} />
       </div>
@@ -582,11 +589,10 @@ function ArcadeLifeUsed({
     <Shell
       ribbon={net ? t("arcade.netTitle") : t("arcade.lifeTitle")}
       tone={net ? "green" : "pink"}
+      map={<ArcadeMap level={last.level} mark="repeat" />}
       action={action}
       className={`arcade-screen--life ${net ? "arcade-screen--net" : ""}`}
     >
-      {/* (the era's rules are on the level's own screens: only its levels) */}
-      <ArcadeEraStrip level={last.level} mark="repeat" head={false} />
       <div className="arcade-life">
         <span className={`arcade-life__tile ${net ? "arcade-life__tile--net" : ""}`} aria-hidden="true">
           {net ? <NetIcon /> : <HeartIcon />}

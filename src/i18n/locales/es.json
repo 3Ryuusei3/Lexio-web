@@ -2388,13 +2388,7 @@
       }
     },
     "customize": "PERSONALIZAR",
-    "editProfile": "EDITAR PERFIL",
-    "settings": {
-      "bgTitle": "FONDO",
-      "bgHint": "LOS PUNTOS DEL FONDO SE MUEVEN O SE QUEDAN QUIETOS. QUIETOS GASTAN MENOS BATERÍA. SOLO EN ESTE DISPOSITIVO",
-      "bgMoving": "EN MOVIMIENTO",
-      "bgStill": "QUIETO"
-    }
+    "editProfile": "EDITAR PERFIL"
   },
   "friends": {
     "joinTitle": "ENTRAR EN LA SALA DE {{name}}",

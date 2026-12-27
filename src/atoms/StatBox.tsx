@@ -31,11 +31,12 @@ export default function StatBox({
 
   return (
     <div
-      className={`score__container--box ${sizeClass} stat-box ${tone ? `stat-box--${tone}` : ""} ${accent ? `stat-box--${accent}` : ""}`}
+      className={`score__container--box ${sizeClass} stat-box ${tone ? `stat-box--${tone}` : ""} ${accent ? `stat-box--${accent}` : ""} ${icon ? "stat-box--symbol" : ""}`}
     >
       <p>{label}</p>
-      {/* (its length: long numbers shrink to fit the tile on phones) */}
-      <h3 className={valueClassName} data-len={Math.min(String(value).length, 8)}>
+      {/* (its length, a symbol as two more: long numbers shrink to fit the
+          tile on phones) */}
+      <h3 className={valueClassName} data-len={Math.min(String(value).length + (icon ? 2 : 0), 8)}>
         {value}
         {icon && (
           <span className="stat-box__icon" aria-hidden="true">

@@ -1,6 +1,6 @@
 /**
  * INFINITO arcade between rounds: the pieces its screens share (lives on
- * top, the era's strip, the round's numbers, what comes next and
+ * top, the round's numbers, what comes next and
  * its challenges, the era's rules). They use BABEL's classes: the same look.
  */
 import { useState } from "react";
@@ -20,15 +20,12 @@ import useGameStore from "../../store/useGameStore";
 import useMobileLayout from "../../hooks/useMobileLayout";
 import useArcadeEraRules from "../../hooks/useArcadeEraRules";
 import {
-  ERA_SIZE,
-  eraLevels,
   eraOf,
   isThreshold,
   levelInEra,
   newMechanicAt,
 } from "../../modes/arcade/eras";
 import { LAST_FIXED_ERA, NO_GAIN_FROM, ruleParams, type EraRuleId, type EraRuleKind } from "../../modes/arcade/eraRules";
-import EraRuleChips from "../../atoms/EraRuleChips";
 import { activeMechanics, arcadeObjectivePct, arcadeRoundTime } from "../../modes/arcade";
 import { groupGoalDelta, useGroupSize } from "../../modes/groupGoal";
 import type { MechanicKey } from "../../modes/types";
@@ -85,69 +82,6 @@ export function ArcadeModeLine() {
     // (the difficulty as the same tag as everywhere, centred)
     <div className="arcade-mode-line" aria-label={t("modes.arcade")}>
       <DifficultyTag gameDifficulty={gameDifficulty} />
-    </div>
-  );
-}
-
-/**
- * The era as a strip of its five levels (the last one, the threshold, with
- * a star) and the one played or next marked.
- */
-export function ArcadeEraStrip({
-  level,
-  mark = "next",
-  head = true,
-  rules: showRules = true,
-}: {
-  /** The level played (mark "lost" / "repeat") or the next one ("next") */
-  level: number;
-  mark?: "next" | "lost" | "repeat" | "done";
-  /** Its name (and rules, `rules`) beside it */
-  head?: boolean;
-  /** The rules' chips by the name (off: the RETOS panel lists them) */
-  rules?: boolean;
-}) {
-  const { t } = useTranslation();
-  const eraName = useEraName();
-  const era = eraOf(level);
-  const { rules } = useArcadeEraRules(era, true);
-  const [first] = eraLevels(era);
-  const levels = Array.from({ length: ERA_SIZE }, (_, i) => first + i);
-  return (
-    <div className="arcade-era-strip">
-      {head && (
-        <span className="arcade-era-strip__head">
-          <span className="arcade-era-strip__name">{eraName(era)}</span>
-          {showRules && <EraRuleChips rules={rules} />}
-        </span>
-      )}
-      <div className="babel-tower arcade-era-strip__tower" aria-hidden="true">
-        {levels.map((l) => {
-          const done = mark === "done" ? l <= level : l < level;
-          const here = l === level && mark !== "done";
-          const cls = [
-            "babel-tower__floor",
-            done && "is-done",
-            here && mark === "next" && "is-next",
-            here && (mark === "lost" || mark === "repeat") && "is-lost",
-            isThreshold(l) && !done && !here && "is-boss",
-            // (the threshold keeps its colour and star once passed)
-            isThreshold(l) && done && "is-threshold-done",
-          ]
-            .filter(Boolean)
-            .join(" ");
-          return (
-            <span key={l} className={cls} title={isThreshold(l) ? t("arcade.threshold") : undefined}>
-              {here && mark !== "next" ? "✕" : isThreshold(l) && !done ? "★" : isThreshold(l) ? `★ ${l}` : l}
-              {here && mark === "next" && (
-                <span className="babel-tower__next" aria-hidden="true">
-                  ▼
-                </span>
-              )}
-            </span>
-          );
-        })}
-      </div>
     </div>
   );
 }
