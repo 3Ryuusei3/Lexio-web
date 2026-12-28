@@ -237,7 +237,14 @@ export function canPauseGame(): boolean {
     if (s.mode === "next") return run.phase === "next";
     // The event (after floor 6): its three rewards drawn are kept; not
     // while the hammer's card is being picked
-    if (s.mode === "event") return run.phase === "event" && !!run.eventOptions?.length && !run.pendingPick;
+    // (nor in the middle of its game: before or after it)
+    if (s.mode === "event")
+      return (
+        run.phase === "event" &&
+        !!run.eventOptions?.length &&
+        !run.pendingPick &&
+        !["loading", "play"].includes(run.eventTrial?.state ?? "")
+      );
     // The shop: not while a card is being picked (Herrero, Exorcista,
     // Trueque…) or the Sage's boss (as leaving the shop)
     return s.mode === "shop" && run.phase === "shop" && !run.pendingPick && !run.bossOptions;

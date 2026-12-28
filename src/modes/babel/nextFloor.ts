@@ -1,4 +1,6 @@
 import type Difficulty from "../../types/Difficulty";
+import type { EventTier } from "../../store/useBabelStore";
+import { bossLifeLeft } from "./eventRewards";
 import { groupGoalDelta } from "../groupGoal";
 import {
   computeEffects,
@@ -30,6 +32,8 @@ export interface NextFloorContext {
   umbrella: boolean;
   /** Talón de Aquiles (event): the boss with less life */
   bossWeak: boolean;
+  /** …and by how much */
+  eventTier?: EventTier;
 }
 
 /** A floor's numbers with the cards in hand, normal or elite */
@@ -58,7 +62,7 @@ export const nextFloorNumbers = (floor: number, ctx: NextFloorContext, elite = f
     minLen,
     maxLen,
     goal: Math.round(goalPct * (elite ? eliteGoalFactor(goalPct, ctx.groupSize) : 1)),
-    life: Math.round(floorObjective(floor, ctx.difficulty, e, group) * (ctx.bossWeak ? 0.8 : 1)),
+    life: Math.round(floorObjective(floor, ctx.difficulty, e, group) * (ctx.bossWeak ? bossLifeLeft(ctx.eventTier) : 1)),
     time: Math.round(
       floorTime(floor, ctx.difficulty, e, ctx.carriedSeconds + ctx.extraTime, ctx.groupSize) *
         (elite ? ELITE_TIME : 1),

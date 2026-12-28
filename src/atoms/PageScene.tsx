@@ -9,6 +9,8 @@ import { createPortal } from "react-dom";
 
 import { eraOf } from "../modes/arcade/eras";
 import { sceneOf, type SceneId } from "../scenes/scenes";
+import { BABEL_SKIES } from "../scenes/babelSkies";
+import useBabelStore from "../store/useBabelStore";
 import useGameStore from "../store/useGameStore";
 import { modeScene, usePageScene } from "../store/usePageScene";
 import { syncStatusBar } from "../utils/statusBar";
@@ -20,7 +22,12 @@ function useScene(): SceneId {
   const gameMode = useGameStore((s) => s.gameMode);
   const level = useGameStore((s) => s.level);
   const { menu, era } = usePageScene();
+  const bossId = useBabelStore((s) => s.bossId);
+  const welcome = useBabelStore((s) => s.welcome);
   if (mode === "start") return menu ? modeScene(menu) : "home";
+  // BABEL: its boss's sky, from the run's start to its end (between floors
+  // too: every screen but the room's own, until its welcome)
+  if (gameMode === "babel" && (mode !== "room" || welcome) && bossId && bossId in BABEL_SKIES) return `babel-${bossId}`;
   return modeScene(gameMode, era ?? (PLAYING.includes(mode) ? eraOf(level) : 1));
 }
 

@@ -230,7 +230,7 @@
 
 // ── Computers: always on the left, whatever the screen ─────────────────────
 // (not INFINITO's, which wear the same classes: they have no tower)
-html:not(.mobile) .babel-screen:not(.mode-welcome-screen, .arcade-screen) {
+html:not(.mobile) .babel-screen:not(.arcade-screen) {
   // (what it takes from the content: its width and the gap)
   --side: 16.5rem;
   position: relative;
@@ -252,6 +252,17 @@ html:not(.mobile) .babel-screen:not(.mode-welcome-screen, .arcade-screen) {
 // The box's left side is a window to the sky, from edge to edge: clouds, the
 // ground at the very bottom and the tower standing on it (the place the climb
 // shows)
+// (its boss's sky: BabelSky; without one, the box's own colours)
+.babel-sky {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+
+  > svg {
+    display: block;
+  }
+}
 .babel-side-tower {
   --ground: 1.5rem;
   // (air over it and at its sides: it isn't stuck to its box)
@@ -261,16 +272,21 @@ html:not(.mobile) .babel-screen:not(.mode-welcome-screen, .arcade-screen) {
   box-sizing: border-box;
   width: 16rem;
   padding: var(--sky) 2.375rem var(--ground) 2.875rem;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='50' viewBox='0 0 100 45'%3E%3Cpath d='M12 45a12 12 0 0 1 0-24h8a22 22 0 0 1 42-4 15 15 0 0 1 22 8 10 10 0 0 1 4 20z' fill='%23fff6dc' fill-opacity='0.16'/%3E%3C/svg%3E") -1.75rem 9% no-repeat,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='43' viewBox='0 0 100 45'%3E%3Cpath d='M12 45a12 12 0 0 1 0-24h8a22 22 0 0 1 42-4 15 15 0 0 1 22 8 10 10 0 0 1 4 20z' fill='%23fff6dc' fill-opacity='0.13'/%3E%3C/svg%3E") calc(100% + 2rem) 3% no-repeat,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='54' viewBox='0 0 100 45'%3E%3Cpath d='M12 45a12 12 0 0 1 0-24h8a22 22 0 0 1 42-4 15 15 0 0 1 22 8 10 10 0 0 1 4 20z' fill='%23fff6dc' fill-opacity='0.15'/%3E%3C/svg%3E") calc(100% + 2.75rem) 37% no-repeat,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='50' viewBox='0 0 100 45'%3E%3Cpath d='M12 45a12 12 0 0 1 0-24h8a22 22 0 0 1 42-4 15 15 0 0 1 22 8 10 10 0 0 1 4 20z' fill='%23fff6dc' fill-opacity='0.14'/%3E%3C/svg%3E") -3rem 56% no-repeat,
-    linear-gradient(#4b1a95, #7534c4 50%, #a35fe0);
+  background: linear-gradient(#4b1a95, #7534c4 50%, #a35fe0);
   border-right: var(--ink-w-lg) solid var(--clr-ink);
   // (inside the box's own border)
   border-radius: 1.1875rem 0 0 1.1875rem;
 
+  // The clouds, over whatever sky it has
+  &__clouds {
+    position: absolute;
+    inset: 0;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='50' viewBox='0 0 100 45'%3E%3Cpath d='M12 45a12 12 0 0 1 0-24h8a22 22 0 0 1 42-4 15 15 0 0 1 22 8 10 10 0 0 1 4 20z' fill='%23fff6dc' fill-opacity='0.16'/%3E%3C/svg%3E") -1.75rem 9% no-repeat,
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='43' viewBox='0 0 100 45'%3E%3Cpath d='M12 45a12 12 0 0 1 0-24h8a22 22 0 0 1 42-4 15 15 0 0 1 22 8 10 10 0 0 1 4 20z' fill='%23fff6dc' fill-opacity='0.13'/%3E%3C/svg%3E") calc(100% + 2rem) 3% no-repeat,
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='54' viewBox='0 0 100 45'%3E%3Cpath d='M12 45a12 12 0 0 1 0-24h8a22 22 0 0 1 42-4 15 15 0 0 1 22 8 10 10 0 0 1 4 20z' fill='%23fff6dc' fill-opacity='0.15'/%3E%3C/svg%3E") calc(100% + 2.75rem) 37% no-repeat,
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='50' viewBox='0 0 100 45'%3E%3Cpath d='M12 45a12 12 0 0 1 0-24h8a22 22 0 0 1 42-4 15 15 0 0 1 22 8 10 10 0 0 1 4 20z' fill='%23fff6dc' fill-opacity='0.14'/%3E%3C/svg%3E") -3rem 56% no-repeat;
+  }
   // The ground
   &::after {
     content: "";
@@ -279,7 +295,7 @@ html:not(.mobile) .babel-screen:not(.mode-welcome-screen, .arcade-screen) {
     // (in a box taller than the window the ground rises up to the tower's
     // foot: it was left up in the air)
     height: max(var(--ground), calc(100% - var(--box-h) + var(--ground)));
-    background: #2c0060;
+    background: var(--ground-fill, #2c0060);
     border-top: var(--ink-w) solid var(--clr-ink);
     border-radius: 0 0 0 1.1875rem;
   }
@@ -374,6 +390,11 @@ html:not(.mobile) .babel-screen--end .top-scores__head {
   position: relative;
   align-items: center;
 
+  // (under its boss's sky, as beside the screens on computers)
+  > h2,
+  > .babel-spire {
+    position: relative;
+  }
   > .babel-spire {
     width: 15rem;
     height: 28rem;
@@ -449,7 +470,7 @@ html:not(.mobile) .babel-screen--end .top-scores__head {
       width: 300vw;
       height: 60vh;
       margin-top: calc(-1 * var(--line));
-      background: #2c0060;
+      background: var(--ground-fill, #2c0060);
       border-top: 0.3125rem solid var(--clr-ink);
     }
   }

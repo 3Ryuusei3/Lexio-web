@@ -11,6 +11,8 @@ import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
 import BabelTower from "../../atoms/BabelTower";
+import { skyGround } from "../../scenes/babelSkies";
+import BabelSky from "../../atoms/BabelSky";
 import useBabelStore, { type BabelPhase } from "../../store/useBabelStore";
 import { useClimbing } from "../../modes/babel/climbing";
 import { BOSS_FLOOR, stopAfter, towerLevel } from "../../modes/babel/floors";
@@ -89,6 +91,7 @@ export default function BabelClimb({ hold }: { hold: boolean }) {
   const { t } = useTranslation();
   // What to show, and the floor it starts from
   // (a run that starts before this has loaded: its welcome is already up)
+  const bossId = useBabelStore((s) => s.bossId);
   const [show, setShow] = useState<Show | null>(() =>
     useBabelStore.getState().welcome ? BUILD : null,
   );
@@ -252,8 +255,9 @@ export default function BabelClimb({ hold }: { hold: boolean }) {
       className={`babel-climb is-${step} ${won ? "is-won" : ""} ${building ? "is-build" : ""} ${lost ? "is-lost" : ""} ${fell ? "is-fell" : ""} ${share > 0.5 ? "is-over" : ""}`}
       onClick={() => play(null)}
       role="presentation"
-      style={lost ? ({ "--short": `${((1 - share) * 100).toFixed(1)}%` } as CSSProperties) : undefined}
+      style={{ ...skyGround(bossId), ...(lost ? { "--short": `${((1 - share) * 100).toFixed(1)}%` } : {}) } as CSSProperties}
     >
+      <BabelSky />
       <span
         className="babel-climb__clouds"
         style={{ transform: `translateY(${sky * 2.4 - 11}rem)` }}

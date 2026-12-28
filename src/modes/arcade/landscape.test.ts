@@ -14,6 +14,7 @@ import {
   type SceneLayer,
 } from "./landscape";
 import { sceneOf, type SceneId } from "../../scenes/scenes";
+import { BOSSES } from "../babel/bosses";
 
 describe("INFINITO's map", () => {
   it("every level of the window has its place, in order, the eras further apart", () => {
@@ -102,14 +103,14 @@ describe("INFINITO's map", () => {
 
   // (asked for by the user: atmosphere, nothing to read nor to look at)
   it("no page has letters or numbers behind it", () => {
-    const all: SceneId[] = ["home", "classic", "babel", "sprint", "daily", "fiesta", ...Array.from({ length: 20 }, (_, i) => `era-${i + 1}` as SceneId)];
+    const all: SceneId[] = ["home", "classic", "babel", ...BOSSES.map((b) => `babel-${b.id}` as SceneId), "sprint", "daily", "fiesta", ...Array.from({ length: 20 }, (_, i) => `era-${i + 1}` as SceneId)];
     for (const id of all)
       for (const [w, h] of [[1440, 900], [390, 844]]) expect(sceneOf(id).draw(w, h, "x"), id).not.toMatch(/<text|NaN|undefined/);
   });
 
   // (asked for by the user: the phones' status bar goes on into the page)
   it("every page starts, at the top, in the colour given to the status bar", () => {
-    for (const id of ["home", "classic", "babel", "sprint", "daily", "era-3", "era-14"] as SceneId[])
+    for (const id of ["home", "classic", "babel", ...BOSSES.map((b) => `babel-${b.id}`), "sprint", "daily", "era-3", "era-14"] as SceneId[])
       expect(sceneOf(id).draw(390, 844, "x"), id).toContain(`<stop offset="0" stop-color="${sceneOf(id).top}"/>`);
     // (FIESTA: over its sky, the curtain's rail, right across and painted last)
     for (const w of [390, 1440])

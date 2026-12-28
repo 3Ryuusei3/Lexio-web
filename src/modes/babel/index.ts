@@ -15,15 +15,16 @@ import {
   tideDelta,
 } from "./floors";
 import useBabelStore from "../../store/useBabelStore";
+import { bossLifeLeft } from "./eventRewards";
 import { currentGroupGoalDelta } from "../groupGoal";
 
 const SHUFFLE_MS = 10000;
 
-/** Talón de Aquiles (event): the boss's life −20 % */
-const bossObjective = (level: number, objective: number) =>
-  level >= BOSS_FLOOR && useBabelStore.getState().bossWeak
-    ? Math.round(objective * 0.8)
-    : objective;
+/** Talón de Aquiles (event): the boss with less life */
+const bossObjective = (level: number, objective: number) => {
+  const { bossWeak, eventTier } = useBabelStore.getState();
+  return level >= BOSS_FLOOR && bossWeak ? Math.round(objective * bossLifeLeft(eventTier)) : objective;
+};
 
 const babelMode: GameModeDefinition = {
   id: "babel",

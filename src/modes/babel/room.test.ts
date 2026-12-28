@@ -513,7 +513,12 @@ describe("BABEL alone: extra life and the event", () => {
     const offered = useBabelStore.getState().eventOptions!;
     expect(offered).toHaveLength(3);
     expect(new Set(offered).size).toBe(3);
+    // Its game first: no reward while it's still to be played
+    expect(useBabelStore.getState().eventTrial?.state).toBe("loading");
     useBabelStore.setState({ eventOptions: ["devilDeal", "grace", "bonus"], coins: 12 });
+    chooseEvent("devilDeal");
+    expect(useBabelStore.getState().phase).toBe("event");
+    useBabelStore.setState({ eventTrial: null });
     // Not one it didn't offer
     chooseEvent("discount");
     expect(useBabelStore.getState().phase).toBe("event");

@@ -878,21 +878,6 @@ button.game-hud__card.babel-level {
   border-radius: 0.75rem;
   box-shadow: 0 0.25rem 0 var(--clr-ink);
 }
-.babel-blackout {
-  position: absolute;
-  top: 3.25rem;
-  left: 50%;
-  translate: -50% 0;
-  rotate: -3deg;
-  z-index: 2;
-  padding: 0.25rem 1rem;
-  font-size: 1.375rem;
-  color: var(--clr-cream);
-  background: var(--clr-lose-highlight);
-  border: var(--ink-w) solid var(--clr-ink);
-  border-radius: 0.75rem;
-  pointer-events: none;
-}
 .mobile .babel-boss-ribbon {
   font-size: 0.875rem;
   top: -0.875rem;
@@ -3289,6 +3274,193 @@ html .wordlist > .word.active.word--cold,
     }
   }
 }
+// What the boss is guarded from now, and La Hidra about to grow
+.babel-pill--guard {
+  gap: 0.3125rem;
+  background: #1af0e8;
+
+  b {
+    font-weight: 400;
+  }
+}
+.babel-pill--grow {
+  color: var(--clr-cream);
+  background: var(--clr-lose-highlight);
+}
+.babel-pill--bat {
+  color: var(--clr-cream);
+  background: #7a2ad0;
+
+  &.is-hang {
+    color: var(--clr-ink);
+    background: #dcc6ff;
+  }
+}
+// El Murciélago: flies in to the board's left corner, crosses over the
+// letters as they turn and hangs from the right one
+.babel-bat {
+  --bat: 3.5rem;
+  position: absolute;
+  z-index: 4;
+  top: calc(var(--bat) * -0.4);
+  left: 1rem;
+  right: 1rem;
+  height: var(--bat);
+  pointer-events: none;
+
+  // (anchored to the right and brought from the left: moved the other way,
+  // its box made the page wider)
+  &.is-hang {
+    left: calc(1rem + var(--bat));
+    animation: babel-bat-cross 0.6s ease-in-out backwards;
+  }
+}
+// (desktop: at both sides of the letters, not in the far corners)
+html:not(.mobile) .babel-bat {
+  --bat: 5.5rem;
+  --bat-side: max(1rem, calc(50% - 28rem));
+  top: calc(var(--bat) * -0.2);
+  left: var(--bat-side);
+  right: var(--bat-side);
+
+  &.is-hang {
+    left: calc(var(--bat-side) + var(--bat));
+  }
+}
+.mobile .babel-bat {
+  --bat: 2.25rem;
+  top: calc(var(--bat) * -0.45);
+  left: 0.875rem;
+  right: 0.875rem;
+
+  &.is-hang {
+    left: calc(0.875rem + var(--bat));
+  }
+}
+.babel-bat__body {
+  position: absolute;
+  left: 0;
+  width: var(--bat);
+  height: var(--bat);
+
+  > .boss-icon {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+  .is-hang > &,
+  .is-off > & {
+    left: auto;
+    right: 0;
+  }
+  .is-coming > & {
+    animation: babel-bat-in 0.7s cubic-bezier(0.3, 0.9, 0.4, 1) both;
+  }
+  .is-hang > & {
+    animation: babel-bat-turn 0.6s ease-in both;
+  }
+  .is-off > & {
+    animation: babel-bat-off 0.7s ease-in both;
+  }
+}
+.babel-bat__wings {
+  position: absolute;
+  left: -50%;
+  top: 8%;
+  width: 200%;
+  overflow: visible;
+  fill: #7a2ad0;
+  stroke: var(--clr-ink);
+  stroke-width: 7;
+  stroke-linejoin: round;
+
+  .is-coming &,
+  .is-off & {
+    animation: babel-bat-flap 0.28s ease-in-out infinite alternate;
+  }
+  // (hanging: wrapped in them)
+  .is-hang & {
+    transform: scaleX(0.62);
+    transition: transform 0.3s 0.5s;
+  }
+}
+@keyframes babel-bat-flap {
+  from {
+    transform: scaleY(1.1);
+  }
+  to {
+    transform: scaleY(0.45);
+  }
+}
+@keyframes babel-bat-in {
+  from {
+    opacity: 0;
+    transform: translate(-90%, -160%) rotate(-20deg);
+  }
+}
+@keyframes babel-bat-cross {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes babel-bat-turn {
+  0% {
+    transform: none;
+  }
+  50% {
+    transform: translateY(70%) rotate(14deg);
+  }
+  100% {
+    transform: rotate(180deg);
+  }
+}
+@keyframes babel-bat-off {
+  from {
+    transform: rotate(180deg);
+  }
+  to {
+    opacity: 0;
+    transform: translate(40%, -200%) rotate(20deg);
+  }
+}
+// El Remolino's eye, open on its letter's tiles: a cyan ring and the eye on
+// top (the tile's own colour stays: it says other things)
+.selectedWord > .is-eyed {
+  outline: 0.1875rem solid #1af0e8;
+  outline-offset: 0.0625rem;
+
+  > .tileEye {
+    position: absolute;
+    z-index: 2;
+    top: -0.5em;
+    left: 50%;
+    width: 0.95em;
+    height: 0.62em;
+    margin-left: -0.475em;
+    overflow: visible;
+    animation: tile-eye-open 0.3s ease-out both;
+
+    path {
+      fill: #1af0e8;
+      stroke: var(--clr-ink);
+      stroke-width: 3.5;
+      stroke-linejoin: round;
+    }
+    circle {
+      fill: var(--clr-ink);
+    }
+  }
+}
+@keyframes tile-eye-open {
+  from {
+    transform: scaleY(0.05);
+  }
+}
+// El Camaleón: the words as long as the last one don't count now
+.wordlist > .word--off .wordLetters {
+  // (worth half, still worth writing)
+  opacity: 0.55;
+}
 html:not(.mobile) .babel-pill {
   gap: 0.375rem;
   height: 1.875rem;
@@ -4809,7 +4981,7 @@ html:has(.babel-screen--event) body::after {
   }
 }
 
-// A path picked: its door open, a bit forward; the other one fades
+// A path picked: its stairs lit, a bit forward; the other one fades
 .babel-fork-panel.is-open .babel-path {
   border-color: var(--path);
 }
@@ -4820,16 +4992,15 @@ html:has(.babel-screen--event) body::after {
   opacity: 0.6;
 }
 
-// Its door (PathDoor): an arch in the path's colour with two half doors;
-// what waits behind looks over them until it's picked
-.babel-door {
-  --d: 8.5rem;
-  --half: calc(var(--d) * 0.4);
+// Its stairs (PathStairs): an arch in the path's colour with the way up
+// inside and what waits at the top; picked, the steps light up
+.babel-stairs {
+  --d: 8.25rem;
   position: relative;
   display: block;
   width: var(--d);
   height: calc(var(--d) * 0.84);
-  margin: 1.125rem 0 0.75rem;
+  margin: 0.625rem 0 0.875rem;
 
   &__room {
     position: absolute;
@@ -4841,107 +5012,106 @@ html:has(.babel-screen--event) body::after {
       0 0 0 0.1875rem var(--clr-ink),
       0 0 0 0.5rem var(--path),
       0 0 0 0.6875rem var(--clr-ink);
+
+    > svg:first-child {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  }
+  &__step {
+    fill: #43107a;
+    stroke: var(--clr-ink);
+    stroke-width: 2.4;
+  }
+  &__lit {
+    fill: var(--path);
+    stroke: var(--clr-ink);
+    stroke-width: 2.4;
+    opacity: 0;
+    transition: opacity 0.16s ease-out;
   }
   &__who {
     position: absolute;
-    top: 13%;
+    top: 4%;
     left: 50%;
-    width: 60%;
-    height: 78%;
-    margin-left: -30%;
+    width: 46%;
+    height: 53%;
+    margin-left: -23%;
     overflow: visible;
+    transform-origin: 50% 100%;
     transition: transform 0.3s cubic-bezier(0.3, 1.5, 0.5, 1);
   }
-  &__leaf {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 50%;
-    height: var(--half);
-    background: var(--path);
-    border: 0.1875rem solid var(--clr-ink);
-    border-radius: 0.375rem 0.625rem 0 0;
-    transform-origin: 0 50%;
-    transition: transform 0.35s cubic-bezier(0.3, 1.3, 0.5, 1);
-
-    // (its handle)
-    &::after {
-      content: "";
-      position: absolute;
-      top: 42%;
-      right: 12%;
-      width: 0.4375rem;
-      height: 0.4375rem;
-      background: var(--clr-ink);
-      border-radius: 50%;
-    }
-    &--right {
-      right: 0;
-      left: auto;
-      border-radius: 0.625rem 0.375rem 0 0;
-      transform-origin: 100% 50%;
-
-      &::after {
-        right: auto;
-        left: 12%;
-      }
-    }
+}
+.babel-path:hover:not(:disabled) .babel-stairs__who {
+  transform: translateY(-5%);
+}
+.babel-path.is-on {
+  .babel-stairs__lit {
+    opacity: 1;
+    transition-delay: calc(var(--i) * 0.09s);
   }
-  &__sign {
-    position: absolute;
-    top: -1.125rem;
-    left: 50%;
-    min-width: 2.375rem;
-    padding: 0.125rem 0.5rem;
-    font-size: 1.25rem;
-    font-weight: 400;
-    line-height: 1.2;
-    text-align: center;
-    color: var(--clr-ink);
-    background: var(--path);
-    border: 0.1875rem solid var(--clr-ink);
-    border-radius: 0.625rem;
-    transform: translateX(-50%) rotate(-3deg);
+  .babel-stairs__who {
+    transform: scale(1.14);
+    animation: babel-stairs-out 0.4s 0.42s ease-out backwards;
   }
 }
-// None picked: what waits behind both looks out, by turns
-.babel-fork-panel.is-open .babel-door__who {
-  animation: babel-door-look 1.3s ease-in-out infinite alternate;
-}
-.babel-fork-panel.is-open .babel-path--elite .babel-door__who {
-  animation-delay: -1.3s;
-}
-@keyframes babel-door-look {
-  from {
-    transform: translateY(8%);
-  }
-  to {
-    transform: translateY(-6%);
-  }
-}
-.babel-path:hover:not(:disabled) .babel-door__leaf {
-  transform: scaleX(0.72);
-}
-.babel-path.is-on .babel-door__leaf {
-  transform: scaleX(0.16);
-}
-.babel-path.is-on .babel-door__who {
-  transform: translateY(5%) scale(1.14);
-  animation: babel-door-out 0.55s ease-out;
-}
-@keyframes babel-door-out {
+@keyframes babel-stairs-out {
   0% {
-    transform: translateY(8%) scale(0.86);
+    transform: none;
   }
-  45% {
-    transform: translateY(-9%) scale(1.24);
-  }
-  70% {
-    transform: translateY(8%) scale(1.1);
+  50% {
+    transform: scale(1.28);
   }
   100% {
-    transform: translateY(5%) scale(1.14);
+    transform: scale(1.14);
   }
+}
+// Who keeps the elite way, and what it does
+.babel-path__minion {
+  display: block;
+  width: 100%;
+  margin-top: 0.375rem;
+  padding: 0.4375rem 0.625rem 0.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.25;
+  color: var(--clr-cream);
+  background: #4a0d63;
+  background: color-mix(in srgb, var(--clr-lose) 20%, var(--clr-dark));
+  border: 0.125rem solid var(--clr-ink);
+  border-radius: 0.625rem;
+
+  b {
+    display: block;
+    font-weight: 400;
+    color: var(--path);
+  }
+}
+.babel-path:not(.babel-path--elite) .babel-path__minion {
+  background: var(--clr-bg-primary-dim);
+}
+// (short phones: both paths whole, without sliding)
+@media (max-height: 700px) {
+  html.mobile .babel-path-screen {
+    margin-top: 0;
+
+    .babel-path {
+      row-gap: 0.3125rem;
+      padding-block: 0.375rem 0.5rem;
+    }
+    .babel-stairs {
+      --d: 3.75rem;
+    }
+    // (the button below says the same)
+    .babel-fork-panel__hint {
+      display: none;
+    }
+  }
+}
+html.mobile .babel-path-screen .babel-path__minion {
+  grid-column: 1 / -1;
+  margin-top: 0;
+  font-size: 0.75rem;
 }
 
 // Playing an elite floor: its name and number in pink in the game's bar
@@ -5206,6 +5376,410 @@ body:has(.modal.open) .babel-screen--event :is(.babel-event-cover, .babel-event-
   from {
     opacity: 0;
     transform: perspective(40rem) rotateY(80deg);
+  }
+}
+
+// The event's test (BabelTrial): its medals, its questions, and the rewards
+// in the metal it was worth
+.babel-medal,
+.babel-card--event[class*="is-medal-"] {
+  --medal: #e39460;
+  --medal-face: linear-gradient(178deg, #ffe4cc 0%, #f8bf97 16%, #e69660 46%, #c4703c 56%, #db8751 72%, #f6b88d 90%, #ffdcbd 100%);
+}
+.babel-medal--2,
+.babel-card--event.is-medal-2 {
+  --medal: #cfd9ec;
+  --medal-face: linear-gradient(178deg, #ffffff 0%, #edf2fc 16%, #cdd8eb 46%, #9fadca 56%, #bdc9e0 72%, #e6eefb 90%, #ffffff 100%);
+}
+.babel-medal--3,
+.babel-card--event.is-medal-3 {
+  --medal: #f5c02a;
+  --medal-face: linear-gradient(178deg, #fff6c4 0%, #ffe27a 16%, #f8c52f 46%, #d99a10 56%, #eeb526 72%, #ffdf70 90%, #fff0ae 100%);
+}
+// (normal: no metal)
+.babel-medal--0,
+.babel-card--event.is-medal-0 {
+  --medal: #b9a7e6;
+  --medal-face: none;
+}
+.babel-card--event[class*="is-medal-"] {
+  --card-band: var(--medal);
+  --card-label: var(--medal);
+}
+.babel-medal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: center;
+  gap: 0.125rem;
+  padding: 0.4375rem 1.25rem 0.5rem;
+  color: var(--clr-ink);
+  background: var(--medal) var(--medal-face);
+  background-clip: padding-box;
+  border: var(--ink-w) solid var(--clr-ink);
+  border-radius: 0.875rem;
+  box-shadow: 0 0.1875rem 0 var(--clr-ink);
+  text-align: center;
+  text-shadow: none;
+
+  b {
+    font-size: 1.125rem;
+    font-weight: 400;
+    line-height: 1.1;
+  }
+  small {
+    font-size: 0.75rem;
+    line-height: 1.1;
+  }
+}
+.babel-choice-panel > .babel-medal {
+  animation: babel-medal-in 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+}
+@keyframes babel-medal-in {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+.babel-trial {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.875rem;
+  width: 100%;
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+}
+.babel-trial__name.babel-trial__name {
+  margin: 0;
+  font-size: 2.25rem;
+  color: var(--clr-win);
+}
+.babel-trial__how {
+  font-size: 1.0625rem;
+  line-height: 1.3;
+}
+.babel-trial__games {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.375rem;
+  width: 100%;
+  max-width: 34rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.625rem 0.25rem 0.25rem;
+    font-size: 0.8125rem;
+    line-height: 1;
+    background: var(--clr-dark);
+    border: var(--ink-w) solid var(--clr-ink);
+    border-radius: 999px;
+  }
+  b {
+    display: grid;
+    place-items: center;
+    width: 1.375rem;
+    height: 1.375rem;
+    font-weight: 400;
+    color: var(--clr-ink);
+    background: var(--clr-win);
+    border-radius: 50%;
+  }
+}
+// The rules of each game: a small example, the right one lit after a moment
+.babel-trial__example {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 30rem;
+  padding: 1rem 0.75rem;
+  background: var(--clr-dark);
+  border: var(--ink-w) solid var(--clr-ink);
+  border-radius: 1rem;
+
+  > .babel-trial__example-arrow {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: none;
+    stroke: var(--clr-text-secondary);
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    overflow: visible;
+    transform: rotate(90deg);
+  }
+}
+.babel-trial__example-letters {
+  display: flex;
+  gap: 0.25rem;
+
+  > span {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    line-height: 1;
+    color: var(--clr-ink);
+    background: var(--clr-cream);
+    border-radius: 0.5rem;
+  }
+  &.is-made > span {
+    background: var(--clr-still);
+    animation: babel-example-in 0.25s ease-out backwards;
+  }
+}
+@keyframes babel-example-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.75rem);
+  }
+}
+.babel-trial__example-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  width: 100%;
+
+  > span {
+    position: relative;
+    z-index: 0;
+    padding: 0.5rem 0.25rem;
+    font-size: 1.0625rem;
+    line-height: 1.1;
+    color: var(--clr-ink);
+    background: var(--clr-accent-primary);
+    border-radius: 0.625rem;
+  }
+  > .is-right::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--clr-still);
+    border-radius: inherit;
+    animation: babel-example-lit 0.3s ease-out 0.9s backwards;
+  }
+}
+@keyframes babel-example-lit {
+  from {
+    opacity: 0;
+  }
+}
+.babel-trial__medals {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  width: 100%;
+  max-width: 34rem;
+
+  .babel-medal {
+    align-self: stretch;
+    padding-inline: 0.375rem;
+  }
+}
+.babel-trial__label {
+  font-size: 0.875rem;
+  color: var(--clr-win);
+}
+.babel-trial__wait {
+  color: var(--clr-text-secondary);
+}
+.babel-trial__marks {
+  display: flex;
+  gap: 0.5rem;
+
+  > span {
+    width: 1.125rem;
+    height: 1.125rem;
+    background: var(--clr-dark);
+    border: var(--ink-w) solid var(--clr-ink);
+    border-radius: 50%;
+  }
+  .is-now {
+    background: var(--clr-cream);
+  }
+  .is-right {
+    background: var(--clr-still);
+  }
+  .is-wrong {
+    background: var(--clr-lose);
+  }
+}
+.babel-trial__time {
+  width: 100%;
+  max-width: 34rem;
+  height: 0.875rem;
+  overflow: hidden;
+  background: var(--clr-dark);
+  border: var(--ink-w) solid var(--clr-ink);
+  border-radius: 999px;
+
+  > span {
+    display: block;
+    height: 100%;
+    background: var(--clr-win);
+    transform-origin: 0 50%;
+    animation: babel-trial-time linear both;
+  }
+  .is-stopped {
+    animation-play-state: paused;
+  }
+}
+@keyframes babel-trial-time {
+  to {
+    transform: scaleX(0);
+  }
+}
+.babel-trial__tiles .selectedLetter {
+  --side: min(4rem, calc((100vw - 4.5rem) / var(--n) - 0.3125rem));
+  width: var(--side);
+  height: var(--side);
+  font-size: calc(var(--side) * 0.6);
+  border-radius: calc(var(--side) * 0.22);
+}
+.babel-trial__ask {
+  margin: 0;
+  font-size: 1.25rem;
+}
+.babel-trial__options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 34rem;
+
+  > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+.babel-trial__option.babel-trial__option {
+  width: 100%;
+  min-width: 0;
+  min-height: 3.5rem;
+  padding-inline: 0.5rem;
+  font-size: 1.375rem;
+
+  &.is-right,
+  &.is-right:hover {
+    color: var(--clr-ink);
+    background: var(--clr-still);
+  }
+  &.is-wrong,
+  &.is-wrong:hover {
+    color: var(--clr-ink);
+    background: var(--clr-lose);
+  }
+  &.is-off,
+  &.is-off:hover {
+    opacity: 0.45;
+  }
+}
+// (DESORDEN: the word being made, over its tiles; tap them in order)
+.babel-trial__scramble {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.875rem;
+  width: 100%;
+}
+.babel-trial__slots,
+.babel-trial__pile {
+  --side: min(3.75rem, calc((100vw - 4.5rem) / var(--n) - 0.375rem));
+  display: flex;
+  justify-content: center;
+  gap: 0.375rem;
+}
+.babel-trial__slots > span {
+  display: grid;
+  place-items: center;
+  width: var(--side);
+  height: var(--side);
+  font-family: var(--font-display);
+  font-size: calc(var(--side) * 0.6);
+  line-height: 1;
+  color: var(--clr-ink);
+  background: var(--clr-dark);
+  border: var(--ink-w) solid var(--clr-ink);
+  border-radius: calc(var(--side) * 0.22);
+
+  &.is-in {
+    background: var(--clr-cream);
+  }
+}
+.babel-trial__slots.is-right > span {
+  background: var(--clr-still);
+}
+.babel-trial__slots.is-wrong {
+  animation: babel-trial-shake 0.35s linear;
+
+  > span {
+    background: var(--clr-lose);
+  }
+}
+@keyframes babel-trial-shake {
+  20%,
+  60% {
+    transform: translateX(-0.375rem);
+  }
+  40%,
+  80% {
+    transform: translateX(0.375rem);
+  }
+}
+.babel-trial__pile > button.selectedLetter {
+  width: var(--side);
+  height: var(--side);
+  padding: 0;
+  font-size: calc(var(--side) * 0.6);
+  border-radius: calc(var(--side) * 0.22);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--clr-ink);
+    background: var(--clr-cream);
+  }
+  // (used: its place stays)
+  &:disabled {
+    opacity: 0.25;
+  }
+}
+.babel-trial__undo.babel-trial__undo {
+  min-width: 11rem;
+}
+.mobile .babel-trial {
+  gap: 0.75rem;
+}
+.mobile .babel-trial__options {
+  grid-template-columns: minmax(0, 1fr);
+}
+.mobile .babel-trial__how {
+  font-size: 0.9375rem;
+}
+.mobile .babel-trial__medals {
+  gap: 0.3125rem;
+
+  .babel-medal {
+    padding: 0.375rem 0.125rem;
+  }
+  b {
+    font-size: 0.875rem;
+  }
+  small {
+    font-size: 0.875rem;
   }
 }
 
@@ -6266,7 +6840,7 @@ html.mobile .babel-path-screen {
   .babel-paths {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: none;
-    row-gap: 1rem;
+    row-gap: 0.75rem;
   }
   .babel-path {
     grid-row: auto;
@@ -6281,20 +6855,10 @@ html.mobile .babel-path-screen {
   .babel-path__head {
     display: contents;
   }
-  .babel-door {
+  .babel-stairs {
     --d: 4.5rem;
     grid-row: 1 / span 2;
-    margin: 0.875rem 0.5rem 0.375rem;
-  }
-  .babel-door__sign {
-    top: -0.875rem;
-    min-width: 1.75rem;
-    padding: 0 0.375rem;
-    font-size: 1rem;
-  }
-  .babel-door__leaf::after {
-    width: 0.3125rem;
-    height: 0.3125rem;
+    margin: 0.5rem 0.5rem 0.375rem;
   }
   .babel-path__name {
     grid-column: 2;
@@ -6326,7 +6890,16 @@ html.mobile .babel-path-screen {
 }
 html:not(.mobile) .babel-path-screen {
   .babel-path {
-    padding: 1.125rem 1rem 1rem;
+    padding: 0.875rem 1rem;
+  }
+  .babel-paths {
+    row-gap: 0.5rem;
+  }
+  .babel-path__cell {
+    padding-block: 0.4375rem;
+  }
+  .babel-fork-panel__hint {
+    margin-top: 0.75rem;
   }
   .babel-path__name {
     font-size: 2rem;
@@ -7304,5 +7877,104 @@ html:not(.mobile) .babel-screen--end:not(.arcade-screen) .babel-v4-panels--end {
   }
   50% {
     transform: rotate(1deg) translateY(-0.125rem);
+  }
+}
+
+// (short phones: the boss's three phases whole, without sliding: its face
+// beside its name, everything a bit tighter)
+@media (max-height: 700px) {
+  html.mobile .babel-screen--intro.is-boss .babel-floor-intro {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 0.75rem;
+    row-gap: 0.25rem;
+    text-align: left;
+
+    .boss-info__tile {
+      --tile: 4.5rem;
+      grid-row: 1 / span 2;
+      margin: 0 0 0.75rem;
+    }
+    h2.boss-info__name {
+      align-self: end;
+      margin: 0;
+      font-size: 1.5rem;
+      text-align: left;
+    }
+    .boss-info__desc {
+      align-self: start;
+      margin: 0;
+      font-size: 0.8125rem;
+      line-height: 1.2;
+      text-align: left;
+    }
+    .boss-info__how {
+      grid-column: 1 / -1;
+      margin: 0 0 0.125rem;
+      font-size: 0.75rem;
+      line-height: 1.2;
+      text-align: center;
+    }
+    .boss-info__phases {
+      grid-column: 1 / -1;
+      gap: 0.5rem;
+      margin: 0;
+    }
+    .boss-info__phase {
+      padding-block: 0.375rem;
+    }
+    .boss-info__phase-body {
+      gap: 0.125rem;
+    }
+  }
+}
+// (every phone: each phase's name and its life bar on one line, so a boss
+// with two rules a phase fits too)
+html.mobile .babel-screen--intro.is-boss .babel-floor-intro {
+  .boss-info__phase-body {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+
+    > ul {
+      grid-column: 1 / -1;
+    }
+  }
+  .boss-info__phase {
+    padding-block: 0.5rem;
+  }
+  .boss-info__phases {
+    gap: 0.5rem;
+  }
+}
+@media (max-height: 860px) {
+  html.mobile .babel-screen--intro.is-boss .babel-floor-intro {
+    .boss-info__tile {
+      margin-bottom: 0.75rem;
+    }
+    .boss-info__how {
+      font-size: 0.8125rem;
+      line-height: 1.2;
+    }
+    .boss-info__phase {
+      padding-block: 0.375rem;
+    }
+    .boss-info__phase ul {
+      font-size: 0.875rem;
+      line-height: 1.2;
+    }
+  }
+}
+// (and the event's three rewards; how a vote works was said at every card)
+@media (max-height: 700px) {
+  html.mobile .babel-screen--event {
+    .babel-choice__title {
+      font-size: 1.0625rem;
+    }
+    .babel-screen__hint {
+      display: none;
+    }
   }
 }

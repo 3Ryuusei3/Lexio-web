@@ -2,6 +2,7 @@ import { useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
+import BabelSky from "./BabelSky";
 import BabelTower from "./BabelTower";
 import closeIcon from "../assets/close.svg";
 import useBabelStore from "../store/useBabelStore";
@@ -45,6 +46,7 @@ export default function BabelTowerButton() {
               aria-modal="true"
               aria-label={t("babel.ante.tower")}
             >
+              <BabelSky />
               <button
                 type="button"
                 className="modal__close btn btn--lost btn--xs"

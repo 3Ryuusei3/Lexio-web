@@ -14,6 +14,7 @@ import { useActiveMode } from "../modes";
 import useGameStore from "../store/useGameStore";
 import type { BabelFloorState } from "../modes/babel/useBabelFloor";
 import useArcadeStore from "../store/useArcadeStore";
+import { eliteTier } from "../modes/babel/floors";
 import useBabelStore from "../store/useBabelStore";
 import { BabelDots, CrownIcon } from "./BabelTower";
 import { BabelCardsModal, Coin, HeartIcon } from "./BabelFloorBar";
@@ -342,10 +343,10 @@ function BabelLevelCard({
           ) : (
             <span
               className={`babel-level__floor ${elite ? "is-elite" : ""}`}
-              title={elite ? t("babel.path.eliteTag") : undefined}
+              title={elite ? t(`babel.rank.${eliteTier(floor)}`) : undefined}
             >
               <span className="game-hud__label">
-                {elite ? t("babel.path.eliteTag") : t("babel.floor")}
+                {elite ? t(`babel.rank.${eliteTier(floor)}`) : t("babel.floor")}
               </span>
               <span className="game-hud__value">
                 {bonusFloor ? (

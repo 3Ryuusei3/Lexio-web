@@ -375,7 +375,7 @@ export function useSlides(mode: HowtoMode): ReactNode[] {
           </Row>
         </Col>,
         <Col gap={16}>
-          <span className="screen-ribbon screen-ribbon--boss ob-ribbon">{t("babel.bosses.whirl.name")}</span>
+          <span className="screen-ribbon screen-ribbon--boss ob-ribbon">{t("babel.bosses.thief.name")}</span>
           <div className="ob-hp">
             <div>
               <i />
@@ -383,7 +383,7 @@ export function useSlides(mode: HowtoMode): ReactNode[] {
               <u style={{ left: "33%" }} />
             </div>
           </div>
-          <Pill>{t("babel.bosses.whirl.desc")}</Pill>
+          <Pill>{t("babel.bosses.thief.desc")}</Pill>
         </Col>,
         <div className="ob-calc">
           <span className="ob-pl">{b("breakdown")}</span>

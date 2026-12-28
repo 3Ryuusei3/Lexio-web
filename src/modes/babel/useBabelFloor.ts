@@ -10,6 +10,8 @@ import { useTranslation } from "react-i18next";
 
 import { LAST_WORD_MS, LIFE_END_MS, SCREEN_SIGN_MS, TIME_UP_MS, getLanguageConstants } from "../../constant";
 import useGameStore from "../../store/useGameStore";
+import { eventPower } from "./eventRewards";
+import useMinion from "./useMinion";
 import useBabelStore from "../../store/useBabelStore";
 import Word from "../../types/Word";
 
@@ -25,7 +27,22 @@ import {
   withBoard,
   sourceCard,
 } from "./cards";
-import { BOSS_BY_ID, blackoutCount, bossPhase, eliteRules, type BossRules } from "./bosses";
+import {
+  BOSS_BY_ID,
+  GROW_WARN_MS,
+  dimOne,
+  relight,
+  bossPhase,
+  eliteRules,
+  guardedLengths,
+  guardedShare,
+  hydraGrowth,
+  BAT_OFF_MS,
+  BAT_WARN_MS,
+  pickEye,
+  type BossGuard,
+  type BossRules,
+} from "./bosses";
 import { BOSS_FLOOR, eliteGoalFactor, eliteTier, floorGoalCap, revealPct } from "./floors";
 import { playPerfect, preloadSfx, sfx } from "../../utils/sfx";
 import {
@@ -40,7 +57,6 @@ import {
   EVENT_GOLDEN_COINS,
   EVENT_GOLDEN_POINTS,
   EVENT_GRACE_SHARE,
-  EVENT_PUSH_WORDS,
   setBabelFloorApi,
   setBabelWrongWordHandler,
   type FloorOutcome,
@@ -179,11 +195,20 @@ export interface BabelFloorState {
   hints?: { word: string; index: number }[];
   /** Pista: how many first letters of the longest word show */
   hintLetters: number;
-  blackout: boolean;
-  /** A partial blackout (an elite's): the tiles that go dark (null: all) */
-  blackoutTiles: number[] | null;
+  /** El Apagón: the tiles dark now (bosses.tileKeys; null: not its floor) */
+  dimmed: string[] | null;
   /** El Ladrón: the board's places it has taken for now */
   stolenTiles: number[] | null;
+  /** El Remolino's eye, El Camaleón: the words that don't count now */
+  guard: BossGuard | null;
+  /** La Hidra (its elites): about to grow */
+  growWarn: boolean;
+  /** El Murciélago: coming, hanging or flying away (until when, for its
+   *  countdown) and the tiles it has upside down */
+  bat: BatState | null;
+  upsideTiles: number[] | null;
+  /** …and these words of the list with them (from phase 2) */
+  upsideWords?: string[];
   hideWordLengths: boolean;
   /** An elite's fog: only the list's last N columns (0: none); Silencio
    *  mejorado / with Tijeras: exactly these columns */
@@ -250,6 +275,11 @@ export interface BabelStatus {
   scholarLetter: string;
 }
 
+export interface BatState {
+  stage: "coming" | "hang" | "off";
+  until: number;
+}
+
 /** The card behind most of an amount (the one its chip shows) */
 export interface HintView {
   shown: Hint[];
@@ -303,8 +333,7 @@ export default function useBabelFloor({
 
   const errors = useBabelStore((s) => s.floorErrors);
   const heal = useBabelStore((s) => s.bossHeal);
-  const [blackout, setBlackout] = useState(false);
-  const [blackoutTiles, setBlackoutTiles] = useState<number[] | null>(null);
+  const [dimmed, setDimmed] = useState<string[] | null>(null);
   const [cooldownUntil, setCooldownUntil] = useState(0);
   const recentRef = useRef<number[]>([]);
   const endedRef = useRef(false);
@@ -312,13 +341,24 @@ export default function useBabelFloor({
   const wordsAtGoalRef = useRef<number | null>(null);
 
   const found = words.filter((w) => w.guessed);
+  const foundRef = useRef(found);
+  foundRef.current = found;
   // Combo / Remate: points the cards add as words come (in the run)
   const floorPoints = useBabelStore((s) => s.floorPoints);
+  // (a word the boss is guarded from never counts, not even for the moment
+  // until the run says so: it passed the goal, or a phase, for an instant)
+  const bossGuard = useBabelStore((s) => s.bossGuard ?? null);
+  const guardSettled = useBabelStore((s) => s.guardSettled);
   const points = useMemo(
     () =>
       floorPoints +
-      found.reduce((s, w) => s + babelWordPoints(w.word, POINTS_PER_LETTER, effects), 0),
-    [found, POINTS_PER_LETTER, effects, floorPoints],
+      found.reduce((s, w) => {
+        const p = babelWordPoints(w.word, POINTS_PER_LETTER, effects);
+        return bossGuard && !guardSettled?.includes(w.word)
+          ? s + p - Math.round(p * guardedShare(w.word, bossGuard, Date.now()))
+          : s + p;
+      }, 0),
+    [found, POINTS_PER_LETTER, effects, floorPoints, bossGuard, guardSettled],
   );
   // The goal grows with what the cards add to every word (Vocales de oro,
   // Cortitas…): a quarter of it on a normal floor, half against the boss.
@@ -355,10 +395,12 @@ export default function useBabelFloor({
   const bonusFloor = useBabelStore((s) => s.bonusFloor);
   const groupPlayers = useGroupSize();
   const { objectivePct } = useLevelConfig();
-  // Elite floor: a part of the run's boss power (bosses.ELITE_RULES)
+  // Elite floor: a part of a boss's power (bosses.ELITE_RULES), its
+  // minion's: not the run's own boss (bosses.drawMinions)
+  const minion = useMinion(floor);
   const eliteBase =
-    active && elite && !bonusFloor && !isBoss && bossId
-      ? eliteRules(bossId, eliteTier(floor))
+    active && elite && !bonusFloor && !isBoss && minion
+      ? eliteRules(minion, eliteTier(floor))
       : null;
   const baseGoal =
     isBoss || bonusFloor
@@ -470,7 +512,7 @@ export default function useBabelFloor({
       .map((w) => ({ w: w.word, k: Math.random() + (special(w.word) ? 1 : 0) }))
       .sort((a, b) => a.k - b.k);
     // (never every word: something is left to find)
-    const n = Math.min(EVENT_PUSH_WORDS, Math.max(0, pool.length - 1));
+    const n = Math.min(eventPower("push", run.eventTier), Math.max(0, pool.length - 1));
     run.patch({ pushedWords: pool.slice(0, n).map(({ w }) => w) });
   }, [active, observer, words]);
 
@@ -618,7 +660,11 @@ export default function useBabelFloor({
   useEffect(() => {
     const before = foundCountRef.current;
     foundCountRef.current = found.length;
-    if (active && !observer && isBoss && found.length > before && !goalReached) sfx("bossHit");
+    if (!active || observer || !isBoss || found.length <= before || goalReached) return;
+    // (nothing of it counted: it is guarded from those words)
+    const { bossGuard: guard, guardSettled: settled } = useBabelStore.getState();
+    const hurts = found.some((w) => !settled?.includes(w.word) && guardedShare(w.word, guard, Date.now()) < 1);
+    sfx(hurts ? "bossHit" : "miss");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [found.length]);
   // The boss's new phase: its sign crosses the screen (everyone sees it)
@@ -626,8 +672,9 @@ export default function useBabelFloor({
   const phaseRef = useRef(phase);
   const [bossSign, setBossSign] = useState<{ phase: number; id: number } | null>(null);
   useEffect(() => {
-    const before = phaseRef.current;
-    phaseRef.current = phase;
+    // (each phase once: El Eco and La Hidra can go back to the one before)
+    const before = points > 0 ? phaseRef.current : phase;
+    phaseRef.current = Math.max(before, phase) as 0 | 1 | 2;
     if (!active || !isBoss || phase <= before || goalReached || endedRef.current) return;
     if (!observer) {
       sfx("bossPhase");
@@ -646,30 +693,29 @@ export default function useBabelFloor({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [goalReached]);
 
-  // Boss: letters go dark every few seconds (an elite's: only some)
-  const blackoutShare = rules?.blackoutShare ?? 1;
+  // El Apagón (the boss, its elites): the letters go dark one by one, and
+  // each word found lights its own again
+  const dimMs = (!effects.noBlackout && rules?.dimEveryMs) || 0;
+  const dimKeep = rules?.dimKeep ?? 3;
   useEffect(() => {
-    if (!rules?.blackoutEveryMs || effects.noBlackout) return;
-    const every = rules.blackoutEveryMs;
-    const lasts = rules.blackoutForMs ?? 2000;
-    let off: ReturnType<typeof setTimeout> | null = null;
-    const id = setInterval(() => {
-      if (blackoutShare < 1) {
-        const n = useGameStore.getState().randomWord.length;
-        const all = Array.from({ length: n }, (_, i) => i).sort(() => Math.random() - 0.5);
-        setBlackoutTiles(all.slice(0, blackoutCount(n, blackoutShare)));
-      } else {
-        setBlackoutTiles(null);
-      }
-      setBlackout(true);
-      off = setTimeout(() => setBlackout(false), lasts);
-    }, every);
-    return () => {
-      clearInterval(id);
-      if (off) clearTimeout(off);
-      setBlackout(false);
-    };
-  }, [rules?.blackoutEveryMs, rules?.blackoutForMs, blackoutShare, effects.noBlackout]);
+    if (!dimMs) return;
+    setDimmed((dark) => dark ?? []);
+    const id = setInterval(
+      () => setDimmed((dark) => dimOne(useGameStore.getState().randomWord, dark ?? [], dimKeep)),
+      dimMs,
+    );
+    return () => clearInterval(id);
+  }, [dimMs, dimKeep]);
+  useEffect(() => {
+    if (dimMs === 0) setDimmed(null);
+  }, [dimMs]);
+  const litRef = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    const now = foundRef.current.map((w) => w.word);
+    const fresh = now.filter((w) => !litRef.current.has(w));
+    litRef.current = new Set(now);
+    if (fresh.length) setDimmed((dark) => dark && fresh.reduce(relight, dark));
+  }, [found.length]);
 
   // El Ladrón (the boss, its elites): takes tiles off the board for a
   // while; their letters still count, they just can't be seen
@@ -692,17 +738,65 @@ export default function useBabelFloor({
     };
   }, [rules?.stealEveryMs, rules?.stealForMs, rules?.stealCount]);
 
-  // The Ladrón pact: covers a found word again every few seconds
-  const foundRef = useRef(found);
-  foundRef.current = found;
-  const thiefMs = active ? effects.thiefEveryMs : 0;
+  // El Murciélago (the boss, its elites): it is seen coming, then hangs and
+  // the letters with it, then the list's too (`upsideWords`: one list per
+  // turn, for its memo), and at the end it doesn't leave
+  const hangMs = rules?.hangEveryMs ?? 0;
+  const hangForMs = rules?.hangForMs ?? 3000;
+  const hangRows = !!rules?.hangRows;
+  const hangAlways = !!rules?.hangAlways;
+  const [bat, setBat] = useState<BatState | null>(null);
+  const [upsideTiles, setUpsideTiles] = useState<number[] | null>(null);
+  const [upsideWords, setUpsideWords] = useState<string[]>();
+  useEffect(() => {
+    if (!hangMs && !hangAlways) return;
+    const timers = new Set<ReturnType<typeof setTimeout>>();
+    const after = (ms: number, fn: () => void) => {
+      const id = setTimeout(() => {
+        timers.delete(id);
+        fn();
+      }, ms);
+      timers.add(id);
+    };
+    const back = () => {
+      setUpsideTiles(null);
+      setUpsideWords(undefined);
+    };
+    const turn = () => {
+      setBat({ stage: "hang", until: hangAlways ? 0 : Date.now() + hangForMs });
+      setUpsideTiles([...useGameStore.getState().randomWord].map((_, i) => i));
+      if (hangRows) setUpsideWords(wordsRef.current.map((w) => w.word));
+      if (!observer) sfx("minion", { volume: 0.5, rate: 1.5 });
+      if (hangAlways) return;
+      after(hangForMs, () => {
+        back();
+        setBat({ stage: "off", until: 0 });
+        after(BAT_OFF_MS, () => setBat(null));
+      });
+      after(hangMs - BAT_WARN_MS, come);
+    };
+    const come = () => {
+      setBat({ stage: "coming", until: Date.now() + BAT_WARN_MS });
+      after(BAT_WARN_MS, turn);
+    };
+    // (the last phase: it comes at once, and stays)
+    after(hangAlways ? 0 : hangMs - BAT_WARN_MS, come);
+    return () => {
+      timers.forEach(clearTimeout);
+      setBat(null);
+      back();
+    };
+  }, [hangMs, hangForMs, hangRows, hangAlways, observer]);
+
+  // The Ladrón pact, and the boss: covers a found word again every few seconds
+  const thiefMs = active ? Math.min(...[effects.thiefEveryMs, rules?.stealWordMs].filter((ms): ms is number => !!ms), Infinity) : 0;
   // (nothing is taken in the last seconds: no time left to write it again)
   const thiefTimeRef = useRef(timeLeftMs);
   thiefTimeRef.current = timeLeftMs;
   // The covered words are in the run, so every screen of a room covers them
   // and anyone who writes one again gets it back
   useEffect(() => {
-    if (!thiefMs || observer) return;
+    if (!thiefMs || thiefMs === Infinity || observer) return;
     let take: ReturnType<typeof setTimeout> | null = null;
     const id = setInterval(() => {
       // (nothing is taken once every word is found: the floor is ending)
@@ -927,7 +1021,7 @@ export default function useBabelFloor({
     // (Mano fría: how long the floor has been on)
     const elapsedMs =
       (useGameStore.getState().gameTime + run.floorBonus) * 1000 - timeLeftNowRef.current;
-    const cold = effects.coldMs > 0 && elapsedMs < effects.coldMs;
+    const coldNow = effects.coldMs > 0 && elapsedMs < effects.coldMs;
     const coldFound: string[] = [];
     // LEXIO: the words of this batch on the ladder
     let lexio = lexioRef.current ?? emptyLexio();
@@ -953,6 +1047,10 @@ export default function useBabelFloor({
     const prizeOf = (word: string) =>
       run.targetWords?.includes(word) ? goldenBonus(boardPts) : goldHinted.includes(word) ? goldHintBonus(boardPts) : 0;
     for (const w of fresh) {
+      // (El Remolino's eye, El Camaleón: a guarded word gives no points, or
+      // half of them; its seconds and coins stay)
+      const guarded = guardedShare(w.word, run.bossGuard, now);
+      const cold = coldNow || guarded >= 1;
       if (cold) coldFound.push(w.word);
       // What this word gives, card by card (each chip shows the main one)
       let s = 0;
@@ -1090,7 +1188,7 @@ export default function useBabelFloor({
       coin("coins", tile.coins);
       // Mano fría: the first seconds' words give nothing (mejorada: their
       // seconds stay)
-      if (cold && !effects.coldKeepsSeconds) s = Math.min(0, s);
+      if (coldNow && !effects.coldKeepsSeconds) s = Math.min(0, s);
       if (s) {
         // (what took them, if they went; else what gave most)
         const lost = Object.fromEntries(Object.entries(secBy).filter(([, n]) => n < 0));
@@ -1110,7 +1208,7 @@ export default function useBabelFloor({
         ptsBy[id] = (ptsBy[id] ?? 0) + n;
         p += n;
       };
-      if (cold) pts("cold", -wordPts);
+      if (cold) pts(coldNow ? "cold" : "bossGuard", -wordPts);
       const times = (id: string, m: number) => pts(id, Math.round((m - 1) * wordPts));
       if (!cold && nth < effects.openingWords) times("opening", effects.openingMultiplier);
       if (!cold && rhymes) times("rhyme", effects.rhymeMultiplier);
@@ -1205,6 +1303,7 @@ export default function useBabelFloor({
           fx.push({ kind: "points", amount: extraLexio, word: w.word, card: "lexio" });
         }
       }
+      if (!cold && guarded > 0) pts("bossGuard", -Math.round(guarded * (wordPts + p)));
       if (p) {
         const lost = Object.fromEntries(Object.entries(ptsBy).filter(([, n]) => n < 0));
         fx.push({ kind: "points", amount: p, word: w.word, card: mainCard(p < 0 ? lost : ptsBy) });
@@ -1226,6 +1325,11 @@ export default function useBabelFloor({
       const r = useBabelStore.getState();
       r.patch({ coins: r.coins + goldenCoins });
     }
+    if (isBoss || eliteBase)
+      useBabelStore.getState().patch({
+        guardSettled: [...(run.guardSettled ?? []), ...fresh.map((w) => w.word)],
+        growWarn: false,
+      });
     const extra = Object.values(extraBy).reduce((a, b) => a + b, 0);
     if (extra) {
       const by = { ...run.floorPointsBy };
@@ -1514,6 +1618,100 @@ export default function useBabelFloor({
     return () => clearInterval(id);
   }, [hurryMs, effects.hurrySeconds]);
 
+  // El Remolino (its elites): its eye opens on a letter for a while; its
+  // words don't count meanwhile. In the run, for every screen of a room
+  const eyeMs = (active && !observer && rules?.eyeEveryMs) || 0;
+  const eyeForMs = rules?.eyeForMs ?? 0;
+  const guardShare = rules?.guardShare ?? 1;
+  const eyeLastRef = useRef("");
+  useEffect(() => {
+    if (!eyeMs) return;
+    let shut: ReturnType<typeof setTimeout> | null = null;
+    const { patch } = useBabelStore.getState();
+    const id = setInterval(() => {
+      const pending = wordsRef.current.filter((w) => !w.guessed).map((w) => w.word);
+      const letter = pending.length
+        ? pickEye(pending, eyeLastRef.current, Math.random, (hintView?.current?.secretLetters ?? "").toLowerCase())
+        : "";
+      if (!letter || endedRef.current) return;
+      eyeLastRef.current = letter;
+      sfx("minion", { volume: 0.4, rate: 1.3 });
+      patch({
+        bossGuard: { letters: [letter], lengths: [], share: guardShare, at: Date.now(), before: { letters: [], lengths: [] } },
+      });
+      shut = setTimeout(() => patch({ bossGuard: null }), eyeForMs);
+    }, eyeMs);
+    return () => {
+      clearInterval(id);
+      if (shut) clearTimeout(shut);
+      if (useBabelStore.getState().bossGuard) patch({ bossGuard: null });
+    };
+  }, [eyeMs, eyeForMs, guardShare]);
+
+  // El Camaleón (its elites): the colour of the last words' lengths
+  const guardCount = (active && !observer && rules?.guardAfter) || 0;
+  const settledCount = guardSettled?.length ?? 0;
+  useEffect(() => {
+    if (!guardCount) return;
+    const run = useBabelStore.getState();
+    const lengths = guardedLengths(
+      run.guardSettled ?? [],
+      wordsRef.current.filter((w) => !w.guessed).map((w) => w.word),
+      guardCount,
+    );
+    const was = run.bossGuard;
+    if (was?.share === guardShare && was.lengths.join() === lengths.join()) return;
+    run.patch({
+      bossGuard: lengths.length
+        ? { letters: [], lengths, share: guardShare, at: Date.now(), before: { letters: [], lengths: was?.lengths ?? [] } }
+        : null,
+    });
+  }, [guardCount, guardShare, settledCount]);
+  useEffect(() => {
+    if (!guardCount) return;
+    return () => useBabelStore.getState().patch({ bossGuard: null });
+  }, [guardCount === 0]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // La Hidra (its elites): some seconds without a word and it grows back (the
+  // clock has to be running, as with Prisa); a warning before
+  const growMs = (active && !observer && rules?.growEveryMs) || 0;
+  const growPct = rules?.growPct ?? 0;
+  const growLastRef = useRef(Date.now());
+  useEffect(() => {
+    growLastRef.current = Date.now();
+  }, [found.length, growMs]);
+  const growLiveRef = useRef({ life: 0, points: 0 });
+  growLiveRef.current = { life: isBoss ? scaledGoal : eliteGoal, points };
+  useEffect(() => {
+    if (!growMs) return;
+    const id = setInterval(() => {
+      const live = hurryLiveRef.current;
+      const run = useBabelStore.getState();
+      const now = Date.now();
+      if (live.ending || live.timeLeftMs <= 0 || live.timeLeftMs >= live.durationMs || run.frozenUntil > now) {
+        growLastRef.current = now;
+        return;
+      }
+      const { life, points: hit } = growLiveRef.current;
+      const raw = hydraGrowth(life, growPct, run.bossHeal, hit);
+      const grows = isBoss ? Math.round(raw) : raw;
+      const idle = now - growLastRef.current;
+      // (nothing to grow back yet: no warning)
+      const warn = grows > 0 && idle >= growMs - GROW_WARN_MS && idle < growMs;
+      if (warn !== !!run.growWarn) run.patch({ growWarn: warn });
+      if (idle < growMs) return;
+      growLastRef.current = now;
+      if (grows <= 0) return;
+      run.patch({ bossHeal: run.bossHeal + grows, growWarn: false });
+      sfx("bossPhase", { volume: 0.5, rate: 1.4 });
+    }, 250);
+    return () => {
+      clearInterval(id);
+      if (useBabelStore.getState().growWarn) useBabelStore.getState().patch({ growWarn: false });
+    };
+  }, [growMs, growPct, isBoss]);
+  const growWarn = useBabelStore((s) => !!s.growWarn);
+
   // Remolino mejorado: +1 s each time the letters shuffle by themselves
   // (the pact's shuffle: not with Estático nor when a boss shuffles)
   const whirlMs =
@@ -1620,9 +1818,13 @@ export default function useBabelFloor({
       effects.hideClock &&
       !(effects.clockShowLast > 0 && timeLeftMs <= effects.clockShowLast * 1000),
     hintLetters: effects.hint,
-    blackout,
-    blackoutTiles: blackout ? blackoutTiles : null,
+    dimmed: active && !goalReached ? dimmed : null,
     stolenTiles,
+    guard: active && !goalReached ? bossGuard : null,
+    growWarn: active && !goalReached && growWarn,
+    bat: active && !goalReached ? bat : null,
+    upsideTiles,
+    upsideWords,
     // The whole list (Silencio, the boss) or an elite's columns. Silencio
     // mejorado: all but the last column (the longest words show)
     hideWordLengths:

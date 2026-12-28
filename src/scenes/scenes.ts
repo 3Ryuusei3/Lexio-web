@@ -29,7 +29,10 @@ import {
   waves,
 } from "./draw";
 
-export type SceneId = "home" | "classic" | "babel" | "sprint" | "daily" | "fiesta" | `era-${number}`;
+import { BABEL_SKIES } from "./babelSkies";
+import type { BossId } from "../modes/babel/bosses";
+
+export type SceneId = "home" | "classic" | "babel" | `babel-${BossId}` | "sprint" | "daily" | "fiesta" | `era-${number}`;
 
 interface Scene {
   /** The page's colour above and below (the status bar; what the page shows
@@ -75,9 +78,13 @@ const tower = (x: number, foot: number, wide: number, high: number, fill: string
   const crown = `M${(x - c).toFixed(1)} ${(y + 1).toFixed(1)}l${(-c * 0.22).toFixed(1)} ${(-c * 1.25).toFixed(1)}l${(c * 0.62).toFixed(1)} ${(c * 0.5).toFixed(1)}L${x.toFixed(1)} ${(y - c * 1.6).toFixed(1)}l${(c * 0.6).toFixed(1)} ${(c * 0.85).toFixed(1)}l${(c * 0.62).toFixed(1)} ${(-c * 0.5).toFixed(1)}l${(-c * 0.22).toFixed(1)} ${(c * 1.25).toFixed(1)}Z`;
   return `${out}<path d="${crown}" fill="${fill}"/>`;
 };
-const babel: Scene = {
-  top: "#2a0f45",
-  bottom: "#33142f",
+const DUSK = { sky: ["#2a0f45", "#5a2350", "#8a4038"], tower: "#54243f", haze: "#7a3a3e", ground: "#33142f" };
+const babelScene = (boss?: BossId): Scene => {
+  const own = boss ? BABEL_SKIES[boss] : null;
+  const c = own?.page ?? DUSK;
+  return {
+  top: c.sky[0],
+  bottom: c.ground,
   // The tower you climb, far away in the haze at sunset
   draw: (w, h, id) => {
     const small = isSmall(w);
@@ -87,17 +94,27 @@ const babel: Scene = {
     const side = Math.max(w * 0.05, (w - h * 1.44) / 2);
     const k = Math.min(1.5, Math.max(1, side / 90));
     return (
-      sky(id, w, h, ["#2a0f45", "#5a2350", "#8a4038"]) +
-      glow(`${id}-g`, w * 0.5, h * 0.95, w * 0.8, h * 0.5, "#e07a3c", 0.3) +
+      sky(id, w, h, c.sky) +
+      glow(`${id}-g`, w * 0.5, h * 0.95, w * 0.8, h * 0.5, own?.light ?? "#e07a3c", own ? 0.16 : 0.3) +
+      // (its boss's own shape: on phones, where the box leaves it in sight)
+      (own
+        ? own.art(
+            small
+              ? { id, w, h, x: w * 0.2, y: h * 0.72, r: h * 0.045, soft: 0.8 }
+              : { id, w, h, x: w - side * 0.45, y: h * 0.2, r: Math.min(110, Math.max(64, side * 0.75)), soft: 0.8 },
+            own.light,
+          )
+        : "") +
       // (phones: whole, under the box; wide: half of one at each side)
       (small
-        ? tower(w * 0.68, h * 0.95, 136, h * 0.024, "#54243f")
-        : tower(side * 0.14, y, 176 * k, h * 0.066, "#54243f") + tower(w - side * 0.1, h * 1.2, 190 * k, h * 0.066, "#54243f")) +
-      mist(`${id}-n`, w, h * (small ? 0.76 : 0.5), y, "#7a3a3e", 0.5) +
-      hills({ w, h, y, fill: "#33142f" }, h * 0.05, small ? 300 : 620)
+        ? tower(w * 0.68, h * 0.95, 136, h * 0.024, c.tower)
+        : tower(side * 0.14, y, 176 * k, h * 0.066, c.tower) + tower(w - side * 0.1, h * 1.2, 190 * k, h * 0.066, c.tower)) +
+      mist(`${id}-n`, w, h * (small ? 0.76 : 0.5), y, c.haze, 0.5) +
+      hills({ w, h, y, fill: c.ground }, h * 0.05, small ? 300 : 620)
     );
-  },
+  },};
 };
+const babel = babelScene();
 
 const sprint: Scene = {
   top: "#081244",
@@ -367,4 +384,9 @@ const eraScene = (era: number): Scene => {
 };
 
 const SCENES: Record<string, Scene> = { home, classic, babel, sprint, daily, fiesta };
-export const sceneOf = (id: SceneId): Scene => (id.startsWith("era-") ? eraScene(Number(id.slice(4))) : SCENES[id]);
+export const sceneOf = (id: SceneId): Scene =>
+  id.startsWith("era-")
+    ? eraScene(Number(id.slice(4)))
+    : id.startsWith("babel-")
+      ? babelScene(id.slice(6) as BossId)
+      : SCENES[id];

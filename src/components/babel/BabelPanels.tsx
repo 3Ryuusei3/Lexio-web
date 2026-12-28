@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
+import i18n from "i18next";
 
 import BabelPanel from "../../atoms/BabelPanel";
 import { BossInfoButton, EliteInfoButton } from "../../atoms/BabelBossInfo";
@@ -20,8 +21,9 @@ import {
 } from "../../modes/babel/economy";
 import { BabelMini, BabelVotes } from "../../atoms/BabelCard";
 import { BabelCardsModal, Coin, HeartIcon } from "../../atoms/BabelFloorBar";
-import { EVENT_GLYPH, eventRewardParams } from "../../modes/babel/eventRewards";
+import { EVENT_GLYPH, eventDescKey, eventRewardParams } from "../../modes/babel/eventRewards";
 import useEventRewards from "../../modes/babel/useEventRewards";
+import useMinion from "../../modes/babel/useMinion";
 import useBabelStore from "../../store/useBabelStore";
 import { nextFloorNumbers } from "../../modes/babel/nextFloor";
 import useNextFloorContext from "../../modes/babel/useNextFloorContext";
@@ -174,7 +176,7 @@ export function BabelCardsPanel({
                       {r.used ? <s>{name}</s> : name}
                       {r.used && <span className="babel-card__badge">{t("babel.used")}</span>}
                     </strong>
-                    <small>{t(`babel.event.${r.id}.desc`, eventRewardParams(r))}</small>
+                    <small>{t(eventDescKey(r.id, r.tier), eventRewardParams(r, i18n.language))}</small>
                   </span>
                 </li>
               );
@@ -366,6 +368,7 @@ export function BabelNextPanel({
   elite?: boolean;
 }) {
   const { t } = useTranslation();
+  const minion = useMinion(floor);
   const bossId = useBabelStore((s) => s.bossId);
   const { cells, after, isBoss } = useNextCells(floor, elite);
 
@@ -399,7 +402,7 @@ export function BabelNextPanel({
         isBoss
           ? t("babel.stats.nextBoss")
           : elite
-            ? t("babel.stats.nextElite", { floor })
+            ? t("babel.stats.nextElite", { floor, rank: t(`babel.rank.${eliteTier(floor)}`) })
             : t("babel.stats.next", { floor })
       }
       className={`babel-next-panel ${elite ? "is-elite" : ""}`}
@@ -415,14 +418,14 @@ export function BabelNextPanel({
           <BossInfoButton bossId={bossId} />
         </div>
       )}
-      {/* An elite: the boss's minion and its power */}
-      {elite && !isBoss && bossId && eliteTier(floor) >= 0 && (
+      {/* An elite: its minion and its power */}
+      {elite && !isBoss && minion && (
         <div className="babel-next-panel__boss-row">
-          <strong className="babel-next-panel__boss">{t(`babel.elite.names.${bossId}`)}</strong>
+          <strong className="babel-next-panel__boss">{t(`babel.elite.names.${minion}.p${eliteTier(floor) + 1}`)}</strong>
           <span className="babel-next-panel__boss-desc">
-            {t(`babel.elite.powers.${bossId}.p${eliteTier(floor) + 1}`)}
+            {t(`babel.elite.powers.${minion}.p${eliteTier(floor) + 1}`)}
           </span>
-          <EliteInfoButton bossId={bossId} tier={eliteTier(floor)} />
+          <EliteInfoButton bossId={minion} tier={eliteTier(floor)} />
         </div>
       )}
       <dl
@@ -524,28 +527,37 @@ export function BabelRunStats() {
   );
 }
 
-/** A way up as a door: closed, the stairs or the boss's minion (`minion`)
- *  look out over it; picked, it opens and they come forward */
-function PathDoor({ floor, minion }: { floor: number; minion?: string | null }) {
+/** The steps of a way up (PathStairs), from the foot: each one narrower */
+const STAIRS = Array.from({ length: 4 }, (_, i) => ({ y: 75 - i * 9, half: 47 - i * 6 }));
+
+/**
+ * A way up as a staircase seen from its foot, like the tower's: at the top,
+ * daylight or the minion (`minion`) that keeps the way. Picked, its steps
+ * light up one after another.
+ */
+function PathStairs({ floor, minion }: { floor: number; minion?: string | null }) {
   return (
-    <span className="babel-door" aria-hidden="true">
-      <span className="babel-door__room">
-        {minion ? (
-          <BossIcon bossId={minion} level={eliteTier(floor)} className="babel-door__who" />
-        ) : (
-          <svg className="babel-door__who" viewBox="0 -4 100 104">
-            <path d="M50 -2L76 26H61V42H39V26H24Z" fill="#fff6dc" stroke="#24004a" strokeWidth="5" strokeLinejoin="round" />
-            <g stroke="#24004a" strokeWidth="4">
-              <path d="M26 52H74V68H26Z" fill="#cf7527" />
-              <path d="M18 68H82V84H18Z" fill="#ee8c33" />
-              <path d="M10 84H90V104H10Z" fill="#ff9d3d" />
+    <span className="babel-stairs" aria-hidden="true">
+      <span className="babel-stairs__room">
+        <svg viewBox="0 0 100 84">
+          {!minion && (
+            <g className="babel-stairs__exit">
+              <path d="M31 48V28a19 19 0 0 1 38 0v20Z" fill="#fff0b8" />
+              <path d="M50 16l11 12.5h-6.5v11.5h-9v-11.5H39Z" fill="#24004a" />
             </g>
-          </svg>
-        )}
+          )}
+          {STAIRS.map(({ y, half }, i) => {
+            const d = `M${50 - half} ${y}H${50 + half}V${y + 9}H${50 - half}Z`;
+            return (
+              <g key={i} style={{ "--i": i } as React.CSSProperties}>
+                <path className="babel-stairs__step" d={d} />
+                <path className="babel-stairs__lit" d={d} />
+              </g>
+            );
+          })}
+        </svg>
+        {minion && <BossIcon bossId={minion} level={eliteTier(floor)} className="babel-stairs__who" />}
       </span>
-      <i className="babel-door__leaf" />
-      <i className="babel-door__leaf babel-door__leaf--right" />
-      <b className="babel-door__sign">{floor}</b>
     </span>
   );
 }
@@ -577,16 +589,18 @@ export function BabelForkPanel({
   onVote?: (elite: boolean | null) => void;
 }) {
   const { t } = useTranslation();
-  const bossId = useBabelStore((s) => s.bossId);
-  // The door chosen opens (and the minion looks out); not on coming back
+  const minion = useMinion(floor);
+  const isMobile = useMobileLayout();
+  // Up the stairs chosen, a step at a time (and the minion, at the top); not
+  // on coming back
   const heard = useRef(elite);
   useEffect(() => {
     if (heard.current === elite) return;
     heard.current = elite;
     if (elite === null) return;
     return sfxAt(
-      [0, "door", { volume: 0.5 }],
-      ...(elite ? ([[260, "minion", { volume: 0.4, rate: 1.2 }]] as [number, "minion", object][]) : []),
+      ...STAIRS.map((_, i): [number, "storey", object] => [i * 90, "storey", { volume: 0.3, rate: 1 + i * 0.09 }]),
+      ...(elite ? ([[480, "minion", { volume: 0.4, rate: 1.2 }]] as [number, "minion", object][]) : []),
     );
   }, [elite]);
   const normal = useNextCells(floor, false);
@@ -605,20 +619,22 @@ export function BabelForkPanel({
         onClick={() => (onVote ? onVote(voted ? null : isElite) : onPick(isElite))}
       >
         <span className="babel-path__head">
-          <PathDoor floor={floor} minion={isElite ? bossId : undefined} />
+          <PathStairs floor={floor} minion={isElite ? minion : undefined} />
           <span className="babel-path__name">
-            {t(isElite ? "babel.path.elite" : "babel.path.normal")}
+            {t(isElite ? `babel.rank.${eliteTier(floor)}` : "babel.path.normal")}
           </span>
           <span className="babel-path__desc">
             {isElite
-              ? t("babel.path.eliteDesc", {
-                  power:
-                    bossId && eliteTier(floor) >= 0
-                      ? t(`babel.elite.short.${bossId}.p${eliteTier(floor) + 1}`)
-                      : "",
-                })
+              ? t("babel.path.eliteDesc")
               : t("babel.path.normalDesc")}
           </span>
+          {/* Who is on the way and all it does */}
+          {(isElite ? minion : !isMobile) && (
+            <span className="babel-path__minion">
+              <b>{t(isElite ? `babel.elite.names.${minion}.p${eliteTier(floor) + 1}` : "babel.path.free")}</b>
+              {t(isElite ? `babel.elite.powers.${minion}.p${eliteTier(floor) + 1}` : "babel.path.freeDesc")}
+            </span>
+          )}
         </span>
         <dl className="babel-path__grid">
           {cells.map((c) => (

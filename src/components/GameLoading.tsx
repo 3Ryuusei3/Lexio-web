@@ -10,7 +10,7 @@ import useGameFields from "../store/useGameFields";
 import useBabelStore from "../store/useBabelStore";
 import { prepareSprint } from "../modes/sprint/controller";
 import { MODE_SYMBOL } from "../atoms/modeSymbols";
-import { BOSS_FLOOR } from "../modes/babel/floors";
+import { BOSS_FLOOR, eliteTier } from "../modes/babel/floors";
 import KeyboardReserve from "../atoms/KeyboardReserve";
 import {
   autoKeyboard,
@@ -102,7 +102,7 @@ function Countdown({ keepWord = false }: { keepWord?: boolean }) {
         : floor >= BOSS_FLOOR
           ? t("game.startsIn.boss")
           : elite
-            ? t("game.startsIn.elite", { floor })
+            ? t("game.startsIn.elite", { floor, rank: t(`babel.rank.${eliteTier(floor)}`) })
             : t("game.startsIn.floor", { floor })
       : gameMode === "infinite" || gameMode === "arcade"
         ? t("game.startsIn.level", { level })

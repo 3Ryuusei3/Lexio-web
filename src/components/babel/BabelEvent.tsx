@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { BabelSideTower } from "../../atoms/BabelTower";
@@ -15,29 +15,33 @@ import useMobileLayout from "../../hooks/useMobileLayout";
 import useCaptainName from "../../modes/babel/useCaptainName";
 import useCoverSound from "../../modes/babel/useCoverSound";
 import {
-  EVENT_ALCHEMY_POINTS,
-  EVENT_GOLDEN_COINS,
-  EVENT_GOLDEN_POINTS,
   EVENT_POOL,
   cancelPick,
   chooseEvent,
+  openTrial,
+  startTrial,
   resolvePick,
   type EventOption,
 } from "../../modes/babel/controller";
 import { canSteer, sendBabelAction } from "../../modes/babel/room";
+import { TRIAL_ROUNDS } from "../../modes/babel/trial";
+import { BabelTrialIntro, BabelTrialPlay, TrialMedal } from "./BabelTrial";
+import { sfx } from "../../utils/sfx";
 import BabelScroll from "../../atoms/BabelScroll";
 import BabelTopPurse from "../../atoms/BabelTopPurse";
 import { BabelNavArrows } from "../../atoms/BabelReview";
 import FitText from "../../atoms/FitText";
-import { EVENT_GLYPH } from "../../modes/babel/eventRewards";
+import { EVENT_GLYPH, PLAIN_TIER, eventDescKey, eventPower, eventRewardParams } from "../../modes/babel/eventRewards";
 
 /**
- * Between floors 6 and 7: one reward (alone; in a room, the captain). "Mejora
+ * Between floors 6 and 7: first a test of five short games (./BabelTrial), whose
+ * medal says how good the rewards come; then one of three rewards (alone; in
+ * a room, voted). "Mejora
  * gratis" asks which card next, like the Herrero (an advantage does more, a
  * pact multiplies more).
  */
 export default function BabelEvent() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   useCoverSound("curtain");
   const isMobile = useMobileLayout();
   const floor = useBabelStore((s) => s.floor);
@@ -61,15 +65,33 @@ export default function BabelEvent() {
   const [cardsOpen, setCardsOpen] = useState(false);
   const coins = useBabelStore((s) => s.coins);
   const lives = useBabelStore((s) => s.lives);
+  // Its game first; then the rewards, as good as its medal
+  const trial = useBabelStore((s) => s.eventTrial);
+  const tier = useBabelStore((s) => s.eventTier) ?? PLAIN_TIER;
+  const inTrial = !!trial && trial.state !== "over";
+  // The rules on view before one of its games (null: playing), and the last
+  // ones read
+  const [rulesOf, setRulesOf] = useState<number | null>(null);
+  const [read, setRead] = useState(-1);
+  // (reloaded while its words were on the way: again)
+  useEffect(() => {
+    if (trial?.state === "loading") void openTrial();
+  }, [trial?.state]);
+  // The medal, when the game ends (not on coming back to it)
+  const wasPlaying = useRef(false);
+  useEffect(() => {
+    if (trial?.state === "play") wasPlaying.current = true;
+    else if (trial?.state === "over" && wasPlaying.current) {
+      wasPlaying.current = false;
+      sfx(tier === 3 ? "win" : tier === 2 ? "goal" : "reveal");
+    }
+  }, [trial?.state, tier]);
   const params = {
-    floor: floor + 1,
-    per: EVENT_ALCHEMY_POINTS,
+    ...eventRewardParams({ floor: floor + 1, tier }, i18n.language),
     coins,
-    points: coins * EVENT_ALCHEMY_POINTS,
+    points: coins * eventPower("alchemy", tier),
     lives,
     mult: String(Math.round(lives * 0.3 * 10) / 10).replace(".", ","),
-    gc: EVENT_GOLDEN_COINS,
-    gp: EVENT_GOLDEN_POINTS,
   };
 
   const pick = (o: EventOption) =>
@@ -84,7 +106,51 @@ export default function BabelEvent() {
     else cancelPick();
   };
 
-  const confirm = picking ? (
+  const start = () => (multi ? sendBabelAction({ type: "trialStart" }) : startTrial());
+  const confirm = inTrial ? (
+    trial.state === "play" && rulesOf !== null ? (
+      <div className="babel-v4-actions">
+        <button
+          type="button"
+          className="btn babel-choice__confirm babel-trial__start"
+          onClick={() => setRead(rulesOf)}
+        >
+          {t("babel.trial.go")}
+        </button>
+      </div>
+    ) : trial.state === "play" ? (
+      multi && mine && Object.keys(trial.hits).length > 0 ? (
+        <div className="babel-v4-actions">
+          <button
+            type="button"
+            className="btn babel-choice__confirm"
+            onClick={() => sendBabelAction({ type: "trialClose" })}
+          >
+            {t("babel.trial.close")}
+          </button>
+        </div>
+      ) : null
+    ) : (
+      <div className="babel-v4-actions">
+        <BabelNavArrows>
+          <button
+            type="button"
+            className="btn babel-choice__confirm babel-trial__start"
+            disabled={!mine || trial.state !== "intro"}
+            onClick={start}
+          >
+            <FitText>
+              {mine
+                ? t("babel.trial.start")
+                : captainName
+                  ? t("babel.room.waitingFor", { name: captainName })
+                  : t("babel.room.waitingHost")}
+            </FitText>
+          </button>
+        </BabelNavArrows>
+      </div>
+    )
+  ) : picking ? (
     <div className="babel-v4-actions babel-event__actions">
       <BabelNavArrows>
         <button
@@ -172,12 +238,24 @@ export default function BabelEvent() {
             </div>
           )}
           <BabelPanel className="babel-choice-panel">
-            <h2 className="babel-screen__title babel-choice__title">
+            {inTrial &&
+              (trial.state === "play" ? (
+                <BabelTrialPlay trial={trial} read={read} onRead={setRead} onRules={setRulesOf} />
+              ) : (
+                <BabelTrialIntro trial={trial} />
+              ))}
+            {!inTrial && trial && !picking && (
+              <TrialMedal tier={tier}>
+                <b>{t(`babel.trial.won.${tier}`)}</b>
+                <small>{t(multi ? "babel.trial.groupScore" : "babel.trial.score", { n: trial.total, total: TRIAL_ROUNDS })}</small>
+              </TrialMedal>
+            )}
+            {!inTrial && <h2 className="babel-screen__title babel-choice__title">
               {picking
                 ? t("babel.event.upgradeTitle")
                 : t("babel.event.subtitle")}
-            </h2>
-            {picking ? (
+            </h2>}
+            {inTrial ? null : picking ? (
               <BabelUpgradePick
                 selected={toUpgrade}
                 onPick={mine ? setToUpgrade : undefined}
@@ -196,7 +274,8 @@ export default function BabelEvent() {
                     symbol={<BabelGlyph id={EVENT_GLYPH[o] ?? o} />}
                     kindLabel={t("babel.event.kind")}
                     name={t(`babel.event.${o}.name`, params)}
-                    desc={t(`babel.event.${o}.desc`, params)}
+                    desc={t(eventDescKey(o, tier), params)}
+                    className={trial ? `is-medal-${tier}` : ""}
                     selected={multi ? myVote === o : selected === o}
                     onClick={
                       multi
@@ -212,7 +291,7 @@ export default function BabelEvent() {
                 ))}
               </div>
             )}
-            {!picking && cards.length > 0 && (
+            {!inTrial && !picking && cards.length > 0 && (
               <button
                 type="button"
                 className="btn btn--sm btn--ghost babel-choice__owned"
@@ -221,7 +300,7 @@ export default function BabelEvent() {
                 {t("babel.tabs.owned", { n: cards.length })}
               </button>
             )}
-            <small className="babel-screen__hint">
+            {!inTrial && <small className="babel-screen__hint">
               {picking
                 ? !mine && captainName
                   ? t("babel.room.waitingFor", { name: captainName })
@@ -229,12 +308,12 @@ export default function BabelEvent() {
                 : multi
                   ? t("babel.room.eventVoteHint")
                   : t("babel.event.hint", params)}
-            </small>
+            </small>}
           </BabelPanel>
           {!isMobile && confirm}
         </BabelScroll>
       </div>
-      {isMobile && <div className="screen-actions">{confirm}</div>}
+      {isMobile && confirm && <div className="screen-actions">{confirm}</div>}
       <BabelCardsModal open={cardsOpen} onClose={() => setCardsOpen(false)} />
       <BabelUpgradeModal
         cardId={upgrading}

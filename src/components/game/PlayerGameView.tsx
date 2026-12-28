@@ -1,3 +1,4 @@
+import BabelBat from "../../atoms/BabelBat";
 import { useState, useRef, useEffect, useCallback, useMemo } from "react";
 import { NO_MECHANICS } from "../../constant/noMechanics";
 import { tryClimb } from "../../modes/babel/climbConfirm";
@@ -331,7 +332,7 @@ export default function PlayerGameView({
       />
       {babel && <BabelCaptainStrip />}
       <div
-        className={`game__container game__container--player ${babel?.isBoss ? "is-boss" : ""} ${babel?.eliteRules ? "is-elite" : ""} ${babel?.blackout && !babel.blackoutTiles ? "is-blackout" : ""} ${babel?.hideWordLengths ? "is-fog" : ""} ${lightningPhase !== "none" ? `is-lightning-${lightningPhase}` : ""} ${arcadeRound?.mode ? "is-lexio-mode" : ""} ${arcadeRound?.mode?.super ? "is-lexio-super" : ""} ${arcadeRound?.mode?.tier === 3 ? "is-lexio-hyper" : ""}`}
+        className={`game__container game__container--player ${babel?.isBoss ? "is-boss" : ""} ${babel?.eliteRules ? "is-elite" : ""} ${babel?.hideWordLengths ? "is-fog" : ""} ${lightningPhase !== "none" ? `is-lightning-${lightningPhase}` : ""} ${arcadeRound?.mode ? "is-lexio-mode" : ""} ${arcadeRound?.mode?.super ? "is-lexio-super" : ""} ${arcadeRound?.mode?.tier === 3 ? "is-lexio-hyper" : ""}`}
         // Mobile: tapping the board must not close the device keyboard
         onMouseDown={
           isMobile
@@ -344,6 +345,7 @@ export default function PlayerGameView({
         {/* Host that plays, on a phone: sound in the board's corner */}
         {babel && <BabelBossRibbon babel={babel} />}
         {babel && <BabelEliteRibbon babel={babel} />}
+        {babel?.bat && <BabelBat stage={babel.bat.stage} level={babel.isBoss ? 2 : 0} />}
         {arcadeRound && <LexioRibbon round={arcadeRound} />}
         <div className="game__header">
           <div className="v-section">
@@ -357,8 +359,10 @@ export default function PlayerGameView({
                   SHOW_LETTERS_PERCENTAGE={board.show_letters_percentage}
                   goldVowels={babel?.look.goldVowels}
                   tangled={babel?.look.tangled}
-                  darkTiles={babel?.blackoutTiles}
+                  dimmed={babel?.dimmed}
                   stolenTiles={babel?.stolenTiles}
+                  upsideTiles={babel?.upsideTiles}
+                  eyeLetter={babel?.guard?.letters[0]}
                   startsAt={startedAt}
                 />
               </>
@@ -381,6 +385,8 @@ export default function PlayerGameView({
           bonusShort={babel?.look.bonusShort}
           bonusLong={babel?.look.bonusLong}
           fogColumns={babel?.fogColumns}
+            offLengths={babel?.guard?.lengths}
+            upsideWords={babel?.upsideWords}
           struckLetter={lightningPhase === "letter" ? lightningLetter : null}
           // (the whole list in the fog: no hint letters on its "?" tiles)
           hints={listHints}
@@ -408,7 +414,7 @@ export default function PlayerGameView({
         {/* Right above the device keyboard */}
         <div className={babel || onFinish || arcadeRound ? "babel-input-row" : "babel-input-plain"}>
           {arcadeRound ? <LexioField round={arcadeRound}>{input}</LexioField> : input}
-          {babel && <BabelStatusPills status={babel.status} />}
+          {babel && <BabelStatusPills status={babel.status} guard={babel.guard} growWarn={babel.growWarn} bat={babel.bat} />}
           {babel && <BabelWaitLock until={lockedUntil} />}
           {onFinish && <ArcadeFinishButton onFinish={onFinish} />}
           {/* Phones, the captain: the items next to the input */}

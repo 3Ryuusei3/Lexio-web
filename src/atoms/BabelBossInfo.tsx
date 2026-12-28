@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
 import closeIcon from "../assets/close.svg";
+import { ELITE_FLOORS } from "../modes/babel/floors";
 import { BossTile } from "./BossIcon";
 import { BOSS_BY_ID, BOSS_LIFE_SHARE, type BossId, type BossRules } from "../modes/babel/bosses";
 
@@ -14,16 +15,11 @@ const sec = (ms: number | undefined, lang: string) =>
 function useRuleLines() {
   const { t, i18n } = useTranslation();
   const s = (ms?: number) => sec(ms, i18n.language);
-  return (r: BossRules): string[] => {
+  return (r: BossRules, bossId?: BossId): string[] => {
     const lines: string[] = [];
     if (r.cooldownMs) lines.push(t("babel.bossInfo.rules.cooldown", { s: s(r.cooldownMs) }));
-    if (r.blackoutEveryMs)
-      lines.push(
-        t("babel.bossInfo.rules.blackout", {
-          s: s(r.blackoutEveryMs),
-          d: s(r.blackoutForMs),
-        }),
-      );
+    // (El Apagón says how they light up again over its phases)
+    if (r.dimEveryMs) lines.push(t(`babel.bossInfo.rules.${bossId === "blackout" ? "dim" : "dimUse"}`, { s: s(r.dimEveryMs) }));
     if (r.shuffleEveryMs) lines.push(t("babel.bossInfo.rules.shuffle", { s: s(r.shuffleEveryMs) }));
     if (r.stealEveryMs)
       lines.push(
@@ -33,7 +29,15 @@ function useRuleLines() {
           d: s(r.stealForMs),
         }),
       );
+    if (r.stealWordMs) lines.push(t("babel.bossInfo.rules.stealWord", { s: s(r.stealWordMs) }));
     if (r.hideWordLengths) lines.push(t("babel.bossInfo.rules.fog"));
+    if (r.eyeEveryMs)
+      lines.push(t("babel.bossInfo.rules.eye", { s: s(r.eyeEveryMs), d: s(r.eyeForMs) }));
+    if (r.guardAfter) lines.push(t("babel.bossInfo.rules.lengths", { count: r.guardAfter }));
+    if (r.growEveryMs)
+      lines.push(t("babel.bossInfo.rules.grow", { s: s(r.growEveryMs), p: r.growPct }));
+    if (r.hangAlways) lines.push(t("babel.bossInfo.rules.hangAlways"));
+    if (r.hangEveryMs) lines.push(t(`babel.bossInfo.rules.${r.hangRows ? "hangAll" : "hang"}`, { s: s(r.hangEveryMs), d: s(r.hangForMs) }));
     if (r.healOnWrongPct) lines.push(t("babel.bossInfo.rules.heal", { p: r.healOnWrongPct }));
     return lines;
   };
@@ -78,7 +82,7 @@ export function BossInfoContent({ bossId, phase }: { bossId: BossId | string; ph
                 </small>
               </span>
               <ul>
-                {ruleLines(rules).map((l) => (
+                {ruleLines(rules, boss.id).map((l) => (
                   <li key={l}>{l}</li>
                 ))}
               </ul>
@@ -171,8 +175,8 @@ export function EliteInfoContent({ bossId, tier }: { bossId: BossId | string; ti
   return (
     <>
       <BossTile bossId={boss.id} level={tier} className="boss-info__tile" />
-      <span className="boss-info__kicker">{t("babel.elite.kicker")}</span>
-      <h2 className="boss-info__name boss-info__name--elite">{t(`babel.elite.names.${boss.id}`)}</h2>
+      <span className="boss-info__kicker">{t("babel.ante.title", { floor: ELITE_FLOORS[tier] })}</span>
+      <h2 className="boss-info__name boss-info__name--elite">{t(`babel.elite.names.${boss.id}.p${tier + 1}`)}</h2>
       {/* Only what it does on this floor (the reward and the boss it comes
           from were too much to read before starting) */}
       <ol className="boss-info__phases">
@@ -220,7 +224,7 @@ export function EliteInfoModal({
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
-        aria-label={t(`babel.elite.names.${boss.id}`)}
+        aria-label={t(`babel.elite.names.${boss.id}.p${tier + 1}`)}
       >
         <button
           type="button"

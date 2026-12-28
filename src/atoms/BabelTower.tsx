@@ -3,10 +3,13 @@ import { useTranslation } from "react-i18next";
 
 import useBabelStore from "../store/useBabelStore";
 import useMobileLayout from "../hooks/useMobileLayout";
+import BabelSky from "./BabelSky";
 import BossIcon from "./BossIcon";
 import PerfectStar from "./PerfectStar";
 
+import { minionOf } from "../modes/babel/bosses";
 import { computeEffects } from "../modes/babel/cards";
+import { skyGround } from "../scenes/babelSkies";
 import {
   BOSS_FLOOR,
   ELITE_FLOORS,
@@ -55,8 +58,10 @@ export default function BabelTower({
   const results = useBabelStore((s) => s.results);
   const eliteNow = useBabelStore((s) => s.elite);
   const eliteNext = useBabelStore((s) => s.eliteNext);
-  // The run's boss: its face at the top and, smaller, on its elites
+  // The run's boss, at the top, and the minions on its elites (other
+  // bosses' ones)
   const bossId = useBabelStore((s) => s.bossId);
+  const minions = useBabelStore((s) => s.minions);
 
   const visited = (f: number) =>
     atStop !== f && (visitedStops.includes(f) || (floor > f && !visitedStops.length));
@@ -110,6 +115,7 @@ export default function BabelTower({
     // Between floors: the one you go up to next
     const next = between && !stopNext && !quiet && f === floor + 1;
     const fork = ELITE_FLOORS.includes(f);
+    const minion = minionOf(bossId, minions, eliteTier(f));
     // (the event's extra floor has the number of the one before it)
     const perfect =
       done && results.some((r) => r.floor === f && r.perfect && r.passed !== false && !r.bonus);
@@ -133,8 +139,8 @@ export default function BabelTower({
         }`}
       >
         {isElite ? (
-          bossId ? (
-            <BossIcon bossId={bossId} level={eliteTier(f)} className="babel-spire__face" />
+          minion ? (
+            <BossIcon bossId={minion} level={eliteTier(f)} className="babel-spire__face" />
           ) : (
             <EliteIcon />
           )
@@ -190,9 +196,12 @@ export default function BabelTower({
  *  antesala (BabelNextFloor) */
 export function BabelSideTower(props: Props) {
   const isMobile = useMobileLayout();
+  const bossId = useBabelStore((s) => s.bossId);
   if (isMobile) return null;
   return (
-    <div className="babel-side-tower">
+    <div className="babel-side-tower" style={skyGround(bossId)}>
+      <BabelSky />
+      <i className="babel-side-tower__clouds" />
       <BabelTower {...props} />
     </div>
   );
