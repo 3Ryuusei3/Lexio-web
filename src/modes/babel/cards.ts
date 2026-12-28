@@ -980,6 +980,9 @@ export const CONFLICTS: [string, string][] = [
   ["hawkEye", "mask"],
   ["opening", "cold"],
   ["mapMaker", "wordForge"],
+  // (the best of two boards and, knowing its letters, its challenges too: too
+  // much of the floor chosen; December 2026, the user's doubt)
+  ["mapMaker", "fate"],
   ["mapMaker", "rightSize"],
   ["purist", "pricey"],
   ["whirlPact", "static"],

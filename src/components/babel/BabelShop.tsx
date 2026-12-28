@@ -5,6 +5,7 @@ import BabelCard, { BabelTileCard, BabelVotes } from "../../atoms/BabelCard";
 import { BabelSideTower } from "../../atoms/BabelTower";
 import { BabelCardsModal, Coin } from "../../atoms/BabelFloorBar";
 import BabelPanel from "../../atoms/BabelPanel";
+import CheckIcon from "../../atoms/CheckIcon";
 import BabelGlyph from "../../atoms/BabelGlyph";
 import BabelUpgradePick from "./BabelUpgradePick";
 import BabelOwnedCards from "./BabelOwnedCards";
@@ -398,7 +399,7 @@ export default function BabelShop() {
                     // bottom-right corner, outside the card
                     const tag = sold ? (
                       <span className={`babel-shop__tag is-sold ${stamped === offer.key ? "is-stamped" : ""}`}>
-                        ✓ {t("babel.shop.bought")}
+                        <CheckIcon label={t("babel.shop.bought")} />
                       </span>
                     ) : (
                       <span

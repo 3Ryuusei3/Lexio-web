@@ -20,7 +20,7 @@ import {
 } from "../../modes/babel/controller";
 import { CARD_BY_ID, SKIP_CARD } from "../../modes/babel/cards";
 import BabelScissorsModal, { asksScissors } from "./BabelScissorsModal";
-import { useUpgradeText } from "./BabelUpgradePick";
+import { forgeGrid, useUpgradeText } from "./BabelUpgradePick";
 import { flyHeart } from "../../atoms/babelHeart";
 import { BabelReviewActions, BabelNavArrows } from "../../atoms/BabelReview";
 import { canSteer, sendBabelAction } from "../../modes/babel/room";
@@ -146,19 +146,13 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
   );
 
   const many = forging ? (choice ?? []).length : 0;
+  const grid = forgeGrid(many);
   const cardsRow = (
     <div
       // (phones: one under another, as wide as the screen)
       // (improving, with many: only what each one becomes, to fit the window)
-      className={`babel-choice ${forging ? `babel-choice--forge ${many > 4 ? "is-many" : ""} ${many > 8 ? "is-crowded" : ""}` : ""}`}
-      style={
-        many > 4
-          ? ({
-              "--cols": many > 8 ? 5 : many > 6 ? 4 : 3,
-              "--card": many > 8 ? "11.25rem" : "14rem",
-            } as React.CSSProperties)
-          : undefined
-      }
+      className={`babel-choice ${forging ? grid.className : ""}`}
+      style={forging ? grid.style : undefined}
       role="group"
       aria-label={t(forging ? "babel.forge.title" : "babel.choice.subtitle")}
     >

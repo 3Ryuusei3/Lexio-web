@@ -1098,72 +1098,6 @@ button.game-hud__card.babel-level {
 .babel-input-plain {
   display: contents;
 }
-// Who uses the cards: a strip between the HUD and the board
-.babel-captain {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  width: 100%;
-  margin-bottom: 0.5rem;
-  padding: 0.3125rem 0.375rem 0.3125rem 0.75rem;
-  font-size: 0.875rem;
-  color: var(--clr-accent-primary);
-  background: var(--clr-ink);
-  border: 0.125rem solid var(--clr-accent-primary);
-  border-radius: 0.75rem;
-
-  small {
-    margin-left: auto;
-    font-size: 0.6875rem;
-    color: var(--clr-muted);
-  }
-  &--other {
-    color: var(--clr-text-secondary);
-    background: #2c0060;
-    border-style: dashed;
-    border-color: var(--clr-border-primary);
-  }
-  &__use.btn {
-    position: relative;
-    flex: 0 0 auto;
-    margin-left: auto;
-    gap: 0.5rem;
-    font-size: 0.8125rem;
-    padding: 0.3125rem 0.75rem 0.3125rem 0.5rem;
-    white-space: nowrap;
-  }
-  &__cards {
-    position: relative;
-    width: 1.25rem;
-    height: 1rem;
-
-    i {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 0.75rem;
-      height: 1rem;
-      border: 0.125rem solid var(--clr-ink);
-      border-radius: 0.1875rem;
-      background: var(--babel-adv);
-      rotate: -12deg;
-
-      & + i {
-        left: 0.4375rem;
-        background: var(--babel-pact);
-        rotate: 10deg;
-      }
-    }
-  }
-}
-.mobile .babel-captain {
-  margin-bottom: 0.25rem;
-  font-size: 0.75rem;
-
-  small {
-    font-size: 0.625rem;
-  }
-}
 // The captain's cards: a sheet from the bottom
 .modal.babel-sheet-backdrop {
   display: flex;
@@ -2008,8 +1942,9 @@ html:not(.mobile) .babel-screen--next .babel-ante-panels {
 // Desktop card choice: the panel takes the height that's left, cards centred
 html:not(.mobile) .babel-screen--choice .babel-choice-panel,
 html:not(.mobile) .babel-screen--event .babel-choice-panel {
-  flex: 1 1 auto;
-  max-height: 26rem;
+  // (never less than what it holds: with a max-height it spilled out of the
+  // box, under the button and over the ribbon)
+  flex: 1 0 auto;
   justify-content: center;
 }
 
@@ -2434,9 +2369,8 @@ html:not(.mobile) .babel-life__stats {
   }
 }
 html:not(.mobile) .babel-screen--shop .babel-shop-panel {
-  flex: 1 1 auto;
+  flex: 1 0 auto;
   justify-content: center;
-  max-height: 26rem;
 
   // Each offer as wide as a choice card, with air between them
   .babel-shop {
@@ -2447,12 +2381,6 @@ html:not(.mobile) .babel-screen--shop .babel-shop-panel {
     width: auto;
     min-width: 0;
   }
-}
-
-// Rooms: the captain's bar sits between the HUD and the board, so the
-// "¡objetivo conseguido!" burst goes down with the board's ribbon
-html:not(.mobile) .game-hud:has(~ .babel-captain) .round-burst {
-  top: calc(100% + 3.6rem);
 }
 
 // Phones: no hint, lives and coins across the whole width (big numbers fit)
@@ -2487,11 +2415,6 @@ html:not(.mobile) .game-hud:has(~ .babel-captain) .round-burst {
   }
 }
 
-// Phones: no captain's bar over the board (the captain gets the items
-// button next to the input)
-.mobile .babel-captain {
-  display: none;
-}
 // Phones: room under the boss's / elite's ribbon (its challenges, the
 // letters; with the keyboard up the board's padding was 0.5 rem and the
 // elite's ribbon covered the challenges' chips)
@@ -2520,22 +2443,26 @@ html:not(.mobile) .game-hud:has(~ .babel-captain) .round-burst {
 .babel-items-btn {
   gap: 0.25rem;
 
-  // The two cards bigger, centred in the button
-  .babel-captain__cards {
+  &__cards {
+    position: relative;
     width: 1.625rem;
     height: 1.5rem;
 
     i {
-      // Without a left they sat at their inline spot (the pair looked off
-      // to the right of the button)
+      position: absolute;
       left: 0;
       top: 0.0625rem;
       width: 1.0625rem;
       height: 1.375rem;
+      border: 0.125rem solid var(--clr-ink);
       border-radius: 0.25rem;
+      background: var(--babel-adv);
+      rotate: -12deg;
 
       & + i {
         left: 0.5625rem;
+        background: var(--babel-pact);
+        rotate: 10deg;
       }
     }
   }
@@ -2653,7 +2580,10 @@ html:not(.mobile) .babel-screen--choice .babel-choice-panel {
   > .babel-screen__hint {
     margin-top: 0.75rem;
   }
-  // (which of your cards is improved: there can be many)
+}
+// Which of your cards is improved (after a floor, the shop's Herrero, the
+// event): there can be many
+html:not(.mobile) .babel-choice-panel {
   .babel-choice--forge {
     gap: 0.875rem;
 
@@ -2703,6 +2633,36 @@ html:not(.mobile) .babel-screen--choice .babel-choice-panel {
 }
 .babel-choice--forge.is-many .babel-card__desc {
   display: none;
+}
+// (more than ten: nor its multiplier, which improving doesn't change, nor
+// "al mejorarla", which the title already says)
+html:not(.mobile) .babel-choice-panel .babel-choice--forge.is-packed {
+  row-gap: 0.5rem;
+
+  .babel-card--wide {
+    padding: 0.4375rem 0.5rem;
+    row-gap: 0.25rem;
+  }
+  .babel-card__mult,
+  .babel-upgrade-preview small {
+    display: none;
+  }
+  .babel-upgrade-preview {
+    margin-top: 0;
+    padding-block: 0.25rem;
+    line-height: 1.15;
+  }
+}
+// Which one to change or take away (Trueque, Exorcista): in columns, when
+// there are many (one under another they didn't fit the window)
+html:not(.mobile) .babel-owned--pick {
+  width: 100%;
+  max-width: calc(var(--cols) * 20rem + 4rem);
+
+  .babel-owned__list {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  }
 }
 // (five columns: the kind is already the border's colour)
 html:not(.mobile) .babel-choice--forge.is-crowded .babel-card__kind {
@@ -2755,7 +2715,13 @@ html .babel-shop .babel-card {
     background: var(--clr-lose-highlight);
   }
   &.is-sold {
+    padding: 0.1875rem 0.625rem;
     background: var(--clr-still);
+  }
+  svg {
+    display: block;
+    width: 1.125rem;
+    height: 1.125rem;
   }
   // «Comprado» lands like a stamp once the coins arrive
   &.is-sold.is-stamped {
@@ -5649,6 +5615,10 @@ body:has(.modal.open) .babel-screen--event :is(.babel-event-cover, .babel-event-
   font-size: 0.875rem;
   color: var(--clr-win);
 }
+// (a room: when it starts, for everyone)
+.babel-trial__label.babel-trial__together {
+  font-size: 0.875rem;
+}
 .babel-trial__wait {
   color: var(--clr-text-secondary);
 }
@@ -7818,14 +7788,14 @@ html:not(.mobile) .babel-screen--score:not(.arcade-screen) > .babel-score--split
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
   align-items: stretch;
   gap: 1.375rem 1.25rem;
-  flex: 1 1 auto;
-  // (a long group open makes the boxes grow, never spill over the sum:
-  // min-height wins over max-height)
+  flex: 0 0 auto;
+  // (a long group open makes the boxes grow, never spill over the sum or the
+  // button. Not a max-height with "min-height: min-content" against it:
+  // Firefox takes that one as 0)
   grid-template-rows: minmax(max-content, 1fr) auto;
   width: 100%;
   max-width: 64rem;
-  min-height: min-content;
-  max-height: 26rem;
+  min-height: min(26rem, calc((var(--box-h) - 12rem) / 1.1));
   margin-block: auto;
   zoom: 1.1;
 
@@ -7844,7 +7814,8 @@ html:not(.mobile) .babel-screen--score:not(.arcade-screen) > .babel-score--split
   }
   .babel-mults {
     flex: 1 1 auto;
-    grid-auto-rows: minmax(2.125rem, 3.25rem);
+    // (many: lower rows, so that it all fits the window)
+    grid-auto-rows: minmax(2.125rem, min(3.25rem, calc(19rem / var(--rows, 5))));
   }
   // A long group (a floor many cards added to): two columns
   .babel-score__parts.is-long > ul {

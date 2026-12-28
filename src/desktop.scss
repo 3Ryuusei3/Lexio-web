@@ -50,7 +50,7 @@ html:not(.mobile)
   }
 
   // Playing: the bar takes the room over the box; whatever comes between
-  // them (a room's captain) comes out of the box's height
+  // them comes out of the box's height
   &:has(.game-hud) {
     padding-top: 0;
 

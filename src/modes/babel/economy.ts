@@ -348,7 +348,8 @@ export const generateShop = (
   const card =
     draw(kind, seenCards) ??
     draw(kind === "pact" ? "advantage" : "pact", seenCards) ??
-    draw(kind, []);
+    // (all seen: again, but never one that can't be here)
+    draw(kind, opts.exclude ?? []);
   if (card)
     offers.push({
       key: `card:${card.id}`,

@@ -768,13 +768,16 @@ export default function GameScreen() {
     for (const [k, n] of Object.entries(myTaps)) all[k] = Math.max(all[k] ?? 0, n);
     return all;
   }, [giftTaps, myTaps]);
-  // Rooms: some of the letters LEXIO and the time give come wrapped too
+  // Rooms with Regalo inesperado: some of the letters LEXIO and the time give
+  // come wrapped too. (Without the card, no presents at all: nobody knew where
+  // they came from; asked for by the user)
+  const hasPresents = babelFx.surpriseEveryMs > 0;
   const received = useMemo(() => {
     const all = [...lexioHints, ...idleHints];
-    return sharedGifts
+    return sharedGifts && hasPresents
       ? splitWrapped(all, (key) => hintLayers(key, groupPlayers), taps)
       : { open: all, wrapped: [] };
-  }, [lexioHints, idleHints, sharedGifts, groupPlayers, taps]);
+  }, [lexioHints, idleHints, sharedGifts, hasPresents, groupPlayers, taps]);
   const babelHints = useMemo(
     () => [...cardHints, ...firstLookHints, ...received.open],
     [cardHints, firstLookHints, received.open],
@@ -790,7 +793,7 @@ export default function GameScreen() {
   // computer, Space opens the oldest. More often on bigger boards. In a
   // room the host draws them for everyone
   const surpriseHints = useIdleHints({
-    enabled: isBabel && babelFx.surpriseEveryMs > 0 && !(sharedGifts && isPlayer),
+    enabled: isBabel && hasPresents && !(sharedGifts && isPlayer),
     over: doneAt !== null || percentage === 0 || !!babel.ending,
     possibleWords,
     correctWords,

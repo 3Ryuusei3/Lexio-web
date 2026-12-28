@@ -1522,12 +1522,7 @@
       "changeNote": "THE CAPTAIN USES THE POWERS, BUYS AND SAYS WHEN TO GO ON. IF THEY DISCONNECT, SOMEONE ELSE TAKES OVER UNTIL THEY'RE BACK.",
       "captainNote": "THIS SCREEN SHOWS THE BOARD. THE CAPTAIN USES THE POWERS FROM THEIR PHONE (FREEZE AND CLIMB); CARDS ARE VOTED BY EVERYONE. IF THEY DISCONNECT, SOMEONE ELSE TAKES OVER UNTIL THEY'RE BACK.",
       "captainNoteShared": "THE CAPTAIN USES THE POWERS (FREEZE AND CLIMB); CARDS ARE VOTED BY EVERYONE. IF THEY DISCONNECT, SOMEONE ELSE TAKES OVER UNTIL THEY'RE BACK.",
-      "captainIs": "THE CAPTAIN IS {{name}}",
-      "noCaptain": "NO CAPTAIN YET",
-      "captainUses": "USES THE CARDS",
-      "youAreCaptain": "YOU ARE THE CAPTAIN",
       "useCards": "USE CARDS",
-      "onlyYou": "ONLY YOU CAN USE THE CARDS",
       "sheetNote": "THE EFFECT IS FOR THE WHOLE ROOM. THE CLOCK KEEPS RUNNING.",
       "freezeDesc": "THE CLOCK STOPS FOR {{s}} S FOR EVERYONE",
       "use": "USE",
@@ -2135,7 +2130,11 @@
       "gotIt": "{{n}} OF {{total}} RIGHT",
       "result": "RESULT",
       "sent": "ANSWERED!",
-      "waitAll": "WAITING FOR THE REST"
+      "waitAll": "WAITING FOR THE REST",
+      "ready": "READY!",
+      "readyCount": "{{n}} OF {{total}} READY",
+      "together": "EVERYONE STARTS TOGETHER, IN {{n}} S AT MOST",
+      "starting": "HERE WE GO!"
     },
     "eventPushOne": "HEAD START: EVERY FLOOR LEFT STARTS WITH {{words}} WORDS SHOWING ONE LETTER",
     "rank": {

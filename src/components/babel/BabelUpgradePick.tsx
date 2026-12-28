@@ -26,6 +26,20 @@ export function useUpgradeText() {
   };
 }
 
+/** The cards to improve, by how many there are: more than four, lower ones
+ *  with only what each becomes, so that they all fit the window */
+export const forgeGrid = (many: number) => ({
+  className: `babel-choice--forge ${many > 4 ? "is-many" : ""} ${many > 8 ? "is-crowded" : ""} ${many > 10 ? "is-packed" : ""}`,
+  style:
+    many > 4
+      ? ({
+          // (more than ten: wider ones, so three rows of them are lower)
+          "--cols": many > 10 ? 4 : many > 8 ? 5 : many > 6 ? 4 : 3,
+          "--card": many > 10 ? "14.5rem" : many > 8 ? "11.25rem" : "14rem",
+        } as React.CSSProperties)
+      : undefined,
+});
+
 /** The cards that can be improved, each one saying what it becomes */
 export default function BabelUpgradePick({
   onPick,
@@ -38,14 +52,15 @@ export default function BabelUpgradePick({
   const isMobile = useMobileLayout();
   const cards = useBabelStore((s) => s.cards).filter(canUpgrade);
   const text = useUpgradeText();
+  const grid = forgeGrid(cards.length);
   return (
-    <div className="babel-choice babel-upgrade-pick">
+    <div className={`babel-choice babel-upgrade-pick ${grid.className}`} style={grid.style}>
       {cards.map((c) => (
         <BabelCard
           key={c.id}
           cardId={c.id}
           power={c.power}
-          variant={isMobile ? "wide" : "tall"}
+          variant={isMobile || cards.length > 4 ? "wide" : "tall"}
           selected={selected === c.id}
           onClick={onPick ? () => onPick(c.id) : undefined}
           footer={

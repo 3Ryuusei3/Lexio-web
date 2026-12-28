@@ -3,12 +3,16 @@
  * games of FIESTA's, all different, one question of each and its rules
  * before it. How many are right decides how good the three rewards come:
  * normal, bronze, silver or gold. Solo, or in a room everyone together, game
- * by game (the group's average). The result of each one stays on view until
- * someone goes on (asked for by the user: it used to go on by itself).
+ * by game (the group's average): it starts on every screen at once, when all
+ * have read its rules, and its time ends on all of them at once too (each one
+ * started alone, and some answered while others read; asked for by the user).
+ * The result of each one stays on view until someone goes on (also asked for:
+ * it used to go on by itself).
  *
  * This file is only the rules and the questions (FIESTA's generators and its
  * lists come with `makeTrial`, the first time one is played).
  */
+import { dropMs } from "../../utils/dropTiles";
 import type { BabelTrial, BabelTrialGame, BabelTrialRound, EventTier } from "../../store/useBabelStore";
 
 export const TRIAL_ROUNDS = 5;
@@ -51,9 +55,19 @@ export const trialTotal = ({ hits, answers = {} }: Pick<BabelTrial, "hits" | "an
 
 /** A room: the rules of a game go on their own after this (alone they wait) */
 export const TRIAL_HOWTO_MS = 12000;
-/** The longest a room waits for the last one's answer to a game (its rules,
- *  its tiles coming down, its time and a slow connection) */
-export const trialWaitMs = (game: BabelTrialGame, kids = false) => TRIAL_HOWTO_MS + 1400 + trialMs(game, kids) + 4000;
+/** A room: everyone ready, the game starts this long after, so that the news
+ *  has reached every screen and it starts on all of them at once */
+export const TRIAL_LEAD_MS = 700;
+/** A room: the time is up, and the last answers are on their way */
+const TRIAL_GRACE_MS = 1500;
+/** What a game takes from its start: its tiles coming down and its time */
+export const trialPlayMs = ({ game, letters }: Pick<BabelTrialRound, "game" | "letters">, kids = false) =>
+  trialFallMs({ letters }) + trialMs(game, kids);
+export const trialFallMs = ({ letters }: Pick<BabelTrialRound, "letters">) => (letters?.length ? dropMs(letters.length) : 0);
+/** A room: when what it is on (the rules, the game) ends by itself, by the
+ *  host's clock */
+export const trialEndsAt = ({ rounds, at = 0, startsAt, goAt = 0 }: BabelTrial, kids = false) =>
+  startsAt ? startsAt + trialPlayMs(rounds[at], kids) + TRIAL_GRACE_MS : goAt;
 
 /** The example of each game's rules (`right`: the option marked; a test
  *  checks them) */

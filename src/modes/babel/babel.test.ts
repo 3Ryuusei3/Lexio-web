@@ -451,6 +451,11 @@ describe("cards of the second batch", () => {
     expect(p.scoreMultiplier).toBeCloseTo(1 + 0.75 + CARD_BY_ID.thiefPact.multiplier! - 1);
   });
 
+  it("Cartógrafo and Destino never together: too much of the floor chosen", () => {
+    expect(conflictsWith(["mapMaker"]).has("fate")).toBe(true);
+    expect(conflictsWith(["fate"]).has("mapMaker")).toBe(true);
+  });
+
   it("Remolino and Estático, Sin red and Segunda vida never together", () => {
     expect(conflictsWith(["static"]).has("whirlPact")).toBe(true);
     expect(conflictsWith(["noLives"]).has("secondLife")).toBe(true);

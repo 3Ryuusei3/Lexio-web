@@ -24,7 +24,6 @@ import { RUNNING_OUT_OF_TIME_PERCENTAGE } from "../../constant";
 import {
   BabelBossRibbon,
   BabelEliteRibbon,
-  BabelCaptainStrip,
   BabelInputActions,
   BabelInputHint,
   BabelStatusPills,
@@ -290,7 +289,6 @@ export default function HostGameView({
           ) : undefined
         }
       />
-      {babel && players === "multi" && <BabelCaptainStrip />}
       <div
         className={`game__container ${babel?.isBoss ? "is-boss" : ""} ${babel?.eliteRules ? "is-elite" : ""} ${babel?.hideWordLengths ? "is-fog" : ""} ${lightning && lightning.phase !== "none" ? `is-lightning-${lightning.phase}` : ""} ${arcadeRound?.mode ? "is-lexio-mode" : ""} ${arcadeRound?.mode?.super ? "is-lexio-super" : ""} ${arcadeRound?.mode?.tier === 3 ? "is-lexio-hyper" : ""}`}
         // Mobile: tapping the board must not close the device keyboard

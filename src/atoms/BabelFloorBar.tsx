@@ -10,10 +10,7 @@ import i18n from "i18next";
 
 import useMinion from "../modes/babel/useMinion";
 import useBabelStore from "../store/useBabelStore";
-import useGameStore from "../store/useGameStore";
-import useCaptainName from "../modes/babel/useCaptainName";
 import { PLAIN_TIER, eventRewardParams } from "../modes/babel/eventRewards";
-import { sendBabelAction } from "../modes/babel/room";
 import type { BabelFloorState, BabelStatus, BatState } from "../modes/babel/useBabelFloor";
 import type { BossGuard } from "../modes/babel/bosses";
 import { FLOORS, eliteTier } from "../modes/babel/floors";
@@ -156,6 +153,54 @@ export function BabelEliteRibbon({ babel }: { babel: BabelFloorState }) {
   );
 }
 
+/** Computers: the items used by hand (Congelar, Lupa), each one its button
+ *  next to the input (alone, and a room's captain) */
+export function BabelItemButtons({
+  freezes,
+  magnifiers,
+  onFreeze,
+  onReveal,
+}: {
+  freezes: number;
+  magnifiers: number;
+  onFreeze: () => void;
+  onReveal: () => void;
+}) {
+  const { t } = useTranslation();
+  const freezeLabel = t("babel.freezeLabel", { s: FREEZE_SECONDS, n: freezes });
+  const lupaLabel = t("babel.lupaLabel", { n: magnifiers });
+  return (
+    <>
+      {freezes > 0 && (
+        <button
+          type="button"
+          className="btn btn--win babel-freeze-btn"
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={onFreeze}
+          aria-label={freezeLabel}
+          title={freezeLabel}
+        >
+          <FreezeIcon />
+          <span className="babel-count">{freezes}</span>
+        </button>
+      )}
+      {magnifiers > 0 && (
+        <button
+          type="button"
+          className="btn btn--win babel-freeze-btn babel-lupa-btn"
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={onReveal}
+          aria-label={lupaLabel}
+          title={lupaLabel}
+        >
+          <BabelGlyph id="magnifier" />
+          <span className="babel-count">{magnifiers}</span>
+        </button>
+      )}
+    </>
+  );
+}
+
 /** Next to the input: congelar (phones), subir (once the goal is reached)
  *  and the silencer's wait */
 export function BabelInputActions({
@@ -165,44 +210,14 @@ export function BabelInputActions({
   babel: BabelFloorState;
   showFreeze: boolean;
 }) {
-  const { t } = useTranslation();
   const floor = useBabelStore((s) => s.floor);
   const isMobile = useMobileLayout();
 
   return (
     <>
       <BabelWaitLock until={babel.cooldownUntil} />
-      {showFreeze && !isMobile && babel.freezes > 0 && (
-        <button
-          type="button"
-          className="btn btn--win babel-freeze-btn"
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={babel.freeze}
-          aria-label={t("babel.freezeLabel", {
-            s: FREEZE_SECONDS,
-            n: babel.freezes,
-          })}
-          title={t("babel.freezeLabel", {
-            s: FREEZE_SECONDS,
-            n: babel.freezes,
-          })}
-        >
-          <FreezeIcon />
-          <span className="babel-count">{babel.freezes}</span>
-        </button>
-      )}
-      {showFreeze && !isMobile && babel.magnifiers > 0 && (
-        <button
-          type="button"
-          className="btn btn--win babel-freeze-btn babel-lupa-btn"
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={babel.reveal}
-          aria-label={t("babel.lupaLabel", { n: babel.magnifiers })}
-          title={t("babel.lupaLabel", { n: babel.magnifiers })}
-        >
-          <BabelGlyph id="magnifier" />
-          <span className="babel-count">{babel.magnifiers}</span>
-        </button>
+      {showFreeze && !isMobile && (
+        <BabelItemButtons freezes={babel.freezes} magnifiers={babel.magnifiers} onFreeze={babel.freeze} onReveal={babel.reveal} />
       )}
       {babel.canClimb && (
         <BabelClimbButton isBoss={babel.isBoss} floor={floor} onClimb={babel.climb} />
@@ -519,59 +534,6 @@ export function BabelCardsModal({
   );
 }
 
-/** Room: who uses the cards. The captain gets the button to use them. */
-export function BabelCaptainStrip() {
-  const { t } = useTranslation();
-  const multi = useBabelStore((s) => s.multi);
-  const captainId = useBabelStore((s) => s.captainId);
-  const freezes = useBabelStore((s) => s.freezes + s.magnifiers);
-  const myId = useGameStore((s) => s.playerId);
-  const captainName = useCaptainName();
-  const [open, setOpen] = useState(false);
-  if (!multi) return null;
-  const isCaptain = captainId !== null && captainId === myId;
-  if (!isCaptain) {
-    return (
-      <div className="babel-captain babel-captain--other">
-        <span aria-hidden="true">★</span>
-        {captainName
-          ? t("babel.room.captainIs", { name: captainName })
-          : t("babel.room.noCaptain")}
-        <small>{t("babel.room.captainUses")}</small>
-      </div>
-    );
-  }
-  return (
-    <div className="babel-captain">
-      <span aria-hidden="true">★</span>
-      {t("babel.room.youAreCaptain")}
-      {freezes > 0 ? (
-        <button
-          type="button"
-          className="btn btn--xs babel-captain__use"
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={() => setOpen(true)}
-        >
-          <span className="babel-captain__cards" aria-hidden="true">
-            <i />
-            <i />
-          </span>
-          {t("babel.room.useCards")}
-          <span className="babel-count">{freezes}</span>
-        </button>
-      ) : (
-        <small>{t("babel.room.onlyYou")}</small>
-      )}
-      <BabelPowersSheet
-        open={open}
-        onClose={() => setOpen(false)}
-        onFreeze={() => sendBabelAction({ type: "freeze" })}
-        onReveal={() => sendBabelAction({ type: "reveal" })}
-      />
-    </div>
-  );
-}
-
 /** Phones: the items used by hand (Congelar, Lupa) behind one button next to
  *  the input; nothing when there are none */
 export function BabelItemsButton({
@@ -594,7 +556,7 @@ export function BabelItemsButton({
         onClick={() => setOpen(true)}
         aria-label={t("babel.room.useCards")}
       >
-        <span className="babel-captain__cards" aria-hidden="true">
+        <span className="babel-items-btn__cards" aria-hidden="true">
           <i />
           <i />
         </span>
@@ -657,6 +619,7 @@ function BabelPowersSheet({
             {t("babel.room.sheetNote")}
           </small>
         )}
+        {freezes > 0 && (
         <div className="babel-sheet__row">
           <span
             className="babel-sheet__icon babel-sheet__icon--freeze"
@@ -677,7 +640,6 @@ function BabelPowersSheet({
           <button
             type="button"
             className="btn btn--win btn--sm"
-            disabled={freezes <= 0}
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => {
               onFreeze();
@@ -687,6 +649,7 @@ function BabelPowersSheet({
             {t("babel.room.use")}
           </button>
         </div>
+        )}
         {magnifiers > 0 && (
           <div className="babel-sheet__row">
             <span

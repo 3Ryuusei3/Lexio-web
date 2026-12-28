@@ -1507,12 +1507,7 @@
       "changeNote": "EL CAPITÁN USA LOS PODERES, COMPRA Y DICE CUÁNDO SE SIGUE. SI SE DESCONECTA LO SUSTITUYE OTRO HASTA QUE VUELVA.",
       "captainNote": "ESTA PANTALLA ENSEÑA EL TABLERO. EL CAPITÁN USA LOS PODERES DESDE SU MÓVIL (CONGELAR Y SUBIR DE PISO); LAS CARTAS SE VOTAN ENTRE TODOS. SI SE DESCONECTA, LO SUSTITUYE OTRO HASTA QUE VUELVA.",
       "captainNoteShared": "EL CAPITÁN USA LOS PODERES (CONGELAR Y SUBIR DE PISO); LAS CARTAS SE VOTAN ENTRE TODOS. SI SE DESCONECTA, LO SUSTITUYE OTRO HASTA QUE VUELVA.",
-      "captainIs": "EL CAPITÁN ES {{name}}",
-      "noCaptain": "SIN CAPITÁN TODAVÍA",
-      "captainUses": "USA LAS CARTAS",
-      "youAreCaptain": "ERES EL CAPITÁN",
       "useCards": "USAR CARTAS",
-      "onlyYou": "SOLO TÚ PUEDES USAR LAS CARTAS",
       "sheetNote": "EL EFECTO ES PARA TODA LA SALA. EL RELOJ SIGUE CORRIENDO.",
       "freezeDesc": "EL RELOJ SE PARA {{s}} S PARA TODOS",
       "use": "USAR",
@@ -2120,7 +2115,11 @@
       "gotIt": "ACIERTAN {{n}} DE {{total}}",
       "result": "RESULTADO",
       "sent": "¡RESPONDIDO!",
-      "waitAll": "ESPERANDO A LOS DEMÁS"
+      "waitAll": "ESPERANDO A LOS DEMÁS",
+      "ready": "¡LISTO!",
+      "readyCount": "LISTOS {{n}} DE {{total}}",
+      "together": "EMPEZÁIS TODOS A LA VEZ, EN {{n}} S COMO MUCHO",
+      "starting": "¡YA EMPIEZA!"
     },
     "eventPushOne": "EMPUJÓN: CADA PISO QUE QUEDA EMPIEZA CON {{words}} PALABRAS QUE ENSEÑAN UNA LETRA",
     "rank": {

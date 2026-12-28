@@ -84,6 +84,13 @@ export interface BabelTrial {
   at?: number;
   /** …whether its result is on view, until the captain or the host goes on… */
   shown?: boolean;
+  /** …who has read its rules: it starts for everyone at once (missing: a host
+   *  with an older app, each one starts it alone)… */
+  ready?: Record<string, boolean>;
+  /** …when it starts even if someone isn't ready, and when it does, on every
+   *  screen (null: not yet; the host's clock, a phone's own once received)… */
+  goAt?: number;
+  startsAt?: number | null;
   /** …and each player's answers so far (true: right; by game) */
   answers?: Record<string, (boolean | null)[]>;
   /** …and what they come to */

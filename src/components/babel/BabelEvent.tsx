@@ -16,14 +16,16 @@ import useCaptainName from "../../modes/babel/useCaptainName";
 import useCoverSound from "../../modes/babel/useCoverSound";
 import {
   EVENT_POOL,
+  armTrial,
   cancelPick,
   chooseEvent,
   openTrial,
   startTrial,
   resolvePick,
+  roomVoters,
   type EventOption,
 } from "../../modes/babel/controller";
-import { canSteer, sendBabelAction } from "../../modes/babel/room";
+import { canSteer, isRoomHost, sendBabelAction } from "../../modes/babel/room";
 import { TRIAL_ROUNDS } from "../../modes/babel/trial";
 import { BabelTrialIntro, BabelTrialPlay, TrialMedal, useTrialGame } from "./BabelTrial";
 import { sfx } from "../../utils/sfx";
@@ -70,10 +72,12 @@ export default function BabelEvent() {
   const tier = useBabelStore((s) => s.eventTier) ?? PLAIN_TIER;
   const inTrial = !!trial && trial.state !== "over";
   const game = useTrialGame(trial);
-  // (reloaded while its words were on the way: again)
+  // (reloaded while its words were on the way: again; or in the middle of a
+  // room's game: the host counts on)
   useEffect(() => {
     if (trial?.state === "loading") void openTrial();
-  }, [trial?.state]);
+    else if (trial?.state === "play" && multi && isRoomHost()) armTrial();
+  }, [trial?.state, multi]);
   // The medal, when the game ends (not on coming back to it)
   const wasPlaying = useRef(false);
   useEffect(() => {
@@ -110,10 +114,15 @@ export default function BabelEvent() {
     ? t("babel.room.waitingFor", { name: captainName })
     : t("babel.room.waitingHost");
   const together = multi && trial?.at !== undefined;
+  const allVoters = roomVoters();
+  const readyCount = allVoters.filter((p) => trial?.ready?.[String(p.id)]).length;
   const trialButton = ((): { text: string; press?: () => void; start?: boolean } | null => {
     switch (game.stage) {
       case "rules":
-        return { text: t("babel.trial.go"), press: game.go, start: true };
+        // (a room: it starts for everyone at once, when all are ready)
+        if (game.together && game.ready)
+          return { text: t("babel.trial.readyCount", { n: Math.max(1, readyCount), total: allVoters.length }) };
+        return { text: t(game.together ? "babel.trial.ready" : "babel.trial.go"), press: game.go, start: true };
       case "result":
         return together && !mine
           ? { text: waitingName }
@@ -121,6 +130,14 @@ export default function BabelEvent() {
       case "wait":
       case "watch":
       case "done":
+        // (all of them at once: its time ends at once too, nobody to cut off)
+        if (game.together)
+          return {
+            text:
+              game.stage === "watch" && !trial?.startsAt
+                ? t("babel.trial.readyCount", { n: readyCount, total: allVoters.length })
+                : t("babel.trial.waitAll"),
+          };
         return mine && (together || Object.keys(trial?.hits ?? {}).length > 0)
           ? { text: t("babel.trial.close"), press: () => sendBabelAction({ type: "trialClose" }) }
           : { text: t("babel.trial.waitAll") };

@@ -49,13 +49,14 @@ import {
   continueAfterSummary,
   failFloor,
   rerollShop,
+  shopExclusions,
   retryFloor,
   roomVoters,
   setElitePath,
   voteWinner,
 } from "./controller";
 import { sendBabelAction } from "./room";
-import { CARD_BY_ID, canUpgrade, computeEffects, SKIP_CARD, type OwnedCard } from "./cards";
+import { CARDS, CARD_BY_ID, canUpgrade, computeEffects, SKIP_CARD, type OwnedCard } from "./cards";
 import { BONUS_FLOOR_TIME, ELITE_TIME } from "./floors";
 import { floorBasePoints, floorsPassed } from "./economy";
 
@@ -755,6 +756,18 @@ describe("BABEL crossroads: elite floors", () => {
       useBabelStore.setState({ coins: 500 });
     }
     expect(seen).toBeGreaterThan(0);
+  });
+
+  it("Purista never in the last shop, nor from its Trueque: it would be a ×2 for nothing", () => {
+    expect(shopExclusions(3)).not.toContain("purist");
+    expect(shopExclusions(9)).toContain("purist");
+    // Every other pact seen: still not Purista
+    const seen = CARDS.filter((c) => c.id !== "purist").map((c) => `card:${c.id}`);
+    for (let i = 0; i < 60; i++) {
+      useBabelStore.setState({ floor: 9, phase: "shop", coins: 500, cards: [], shop: [], seenShop: seen });
+      rerollShop();
+      expect(useBabelStore.getState().shop!.some((o) => o.cardId === "purist")).toBe(false);
+    }
   });
 
   it("no crossroads on other floors; an elite's points ×1,5", () => {

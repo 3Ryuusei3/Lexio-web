@@ -42,11 +42,11 @@ import { useRoomRealtimeStore } from "../../realtime/roomRealtime";
 import { correcta, desorden, existe, intrusa } from "../fiesta/games";
 import { seededRng } from "../fiesta/words";
 import { CARD_BY_ID } from "./cards";
-import { EVENT_POOL, answerTrial, chooseEvent, finishTrial, startTrial } from "./controller";
+import { EVENT_POOL, answerTrial, armTrial, chooseEvent, finishTrial, readyTrial, startTrial } from "./controller";
 import babelMode from "./index";
-import { sendBabelAction } from "./room";
+import { inLocalTime, sendBabelAction } from "./room";
 import { EVENT_POWER } from "./eventRewards";
-import { TRIAL_EXAMPLES, TRIAL_OPTIONS, TRIAL_ROUNDS, TRIAL_TIERS, makeTrial, trialMs, trialTier, trialTotal } from "./trial";
+import { TRIAL_EXAMPLES, TRIAL_HOWTO_MS, TRIAL_LEAD_MS, TRIAL_OPTIONS, TRIAL_ROUNDS, TRIAL_TIERS, makeTrial, trialMs, trialPlayMs, trialTier, trialTotal } from "./trial";
 import { BOSS_FLOOR } from "./floors";
 
 const SLOW_TEST_MS = 60_000;
@@ -275,6 +275,57 @@ describe("the event's game: in a room", () => {
     vi.advanceTimersByTime(40_000);
     expect(run().eventTrial).toMatchObject({ at: 0, shown: true });
     vi.useRealTimers();
+  });
+
+  it("starts on every screen at once: when all are ready, and not before", () => {
+    vi.useFakeTimers();
+    sendBabelAction({ type: "trialStart" });
+    expect(run().eventTrial).toMatchObject({ ready: {}, startsAt: null, goAt: Date.now() + TRIAL_HOWTO_MS });
+    vi.advanceTimersByTime(3000);
+    sendBabelAction({ type: "trialReady", at: 0 });
+    readyTrial(1, 2); // (another game's)
+    expect(run().eventTrial).toMatchObject({ ready: { "1": true }, startsAt: null });
+    readyTrial(0, 2);
+    const startsAt = Date.now() + TRIAL_LEAD_MS;
+    expect(run().eventTrial).toMatchObject({ startsAt, shown: false });
+    // …its time ends for all of them at once too, answers on their way in time
+    const plays = TRIAL_LEAD_MS + trialPlayMs(run().eventTrial!.rounds[0]);
+    vi.advanceTimersByTime(plays);
+    expect(run().eventTrial!.shown).toBe(false);
+    vi.advanceTimersByTime(2000);
+    expect(run().eventTrial!.shown).toBe(true);
+    // …and the next one, its rules again
+    sendBabelAction({ type: "trialNext" });
+    expect(run().eventTrial).toMatchObject({ at: 1, shown: false, ready: {}, startsAt: null });
+    vi.useRealTimers();
+  });
+
+  it("starts without the one who isn't ready, also if the host reloads meanwhile", () => {
+    vi.useFakeTimers();
+    sendBabelAction({ type: "trialStart" });
+    sendBabelAction({ type: "trialReady", at: 0 });
+    vi.advanceTimersByTime(TRIAL_HOWTO_MS - 1000);
+    armTrial(); // (what the screen does when it comes up)
+    expect(vi.getTimerCount()).toBe(1);
+    expect(run().eventTrial!.startsAt).toBeNull();
+    vi.advanceTimersByTime(1000);
+    expect(run().eventTrial!.startsAt).toBe(Date.now() + TRIAL_LEAD_MS);
+    vi.useRealTimers();
+  });
+
+  it("an older app doesn't say it's ready: its answer does", () => {
+    sendBabelAction({ type: "trialStart" });
+    sendBabelAction({ type: "trialReady", at: 0 });
+    answerTrial(0, true, 2);
+    expect(run().eventTrial).toMatchObject({ shown: false });
+    expect(run().eventTrial!.startsAt).toBeGreaterThan(Date.now());
+  });
+
+  it("each device has the start by its own clock", () => {
+    sendBabelAction({ type: "trialStart" });
+    const sent = { ...run(), eventTrial: { ...run().eventTrial!, startsAt: 5000 } };
+    expect(inLocalTime(sent, 700).eventTrial).toMatchObject({ goAt: sent.eventTrial.goAt! + 700, startsAt: 5700 });
+    expect(inLocalTime({ ...sent, eventTrial: { ...sent.eventTrial, startsAt: null } }, 700).eventTrial!.startsAt).toBeNull();
   });
 
   it("a phone with an older app plays the five on its own and says how many", () => {
