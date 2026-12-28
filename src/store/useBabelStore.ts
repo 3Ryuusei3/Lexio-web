@@ -254,6 +254,11 @@ export interface BabelRunState {
   eliteReward: boolean;
   /** The elite floor was passed: a relic is chosen before that card */
   relicPending: boolean;
+  /** The normal floor of a crossroads was passed: one of your cards is
+   *  improved before the next choice… */
+  forgePending: boolean;
+  /** …and the choice open now is that one (`choice`: your cards that can be) */
+  forging: boolean;
   /** The strategy screen before the antesala is done (its choices made) */
   planDone: boolean;
   /** Llave maestra: one thing of the next shop is free */
@@ -448,6 +453,8 @@ export const INITIAL_RUN: BabelRunState = {
   elite: false,
   eliteReward: false,
   relicPending: false,
+  forgePending: false,
+  forging: false,
   planDone: false,
   freeItem: false,
   totem: false,

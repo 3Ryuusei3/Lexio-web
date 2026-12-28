@@ -1045,7 +1045,11 @@ export default function useBabelFloor({
     // (their prizes: a share of what the board is worth, as in INFINITO)
     const boardPts = boardPointsOf(possibleWords, POINTS_PER_LETTER);
     const prizeOf = (word: string) =>
-      run.targetWords?.includes(word) ? goldenBonus(boardPts) : goldHinted.includes(word) ? goldHintBonus(boardPts) : 0;
+      run.targetWords?.includes(word)
+        ? goldenBonus(boardPts) * effects.goldenFactor
+        : goldHinted.includes(word)
+          ? goldHintBonus(boardPts)
+          : 0;
     for (const w of fresh) {
       // (El Remolino's eye, El Camaleón: a guarded word gives no points, or
       // half of them; its seconds and coins stay)

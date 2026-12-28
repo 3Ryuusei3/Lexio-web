@@ -24,6 +24,7 @@ import { BabelCardsModal, Coin, HeartIcon } from "../../atoms/BabelFloorBar";
 import { EVENT_GLYPH, eventDescKey, eventRewardParams } from "../../modes/babel/eventRewards";
 import useEventRewards from "../../modes/babel/useEventRewards";
 import useMinion from "../../modes/babel/useMinion";
+import { PATH_COINS, pathImproves } from "../../modes/babel/controller";
 import useBabelStore from "../../store/useBabelStore";
 import { nextFloorNumbers } from "../../modes/babel/nextFloor";
 import useNextFloorContext from "../../modes/babel/useNextFloorContext";
@@ -605,6 +606,8 @@ export function BabelForkPanel({
   }, [elite]);
   const normal = useNextCells(floor, false);
   const hard = useNextCells(floor, true);
+  // The normal way improves a card (none that can be: some coins)
+  const improves = useBabelStore((s) => pathImproves(s.cards));
   const path = (isElite: boolean) => {
     const { cells } = isElite ? hard : normal;
     const on = elite === isElite;
@@ -645,7 +648,11 @@ export function BabelForkPanel({
           ))}
         </dl>
         <span className="babel-path__reward">
-          {t(isElite ? "babel.path.eliteReward" : "babel.path.normalReward")}
+          {isElite
+            ? t("babel.path.eliteReward")
+            : improves
+              ? t("babel.path.normalReward")
+              : t("babel.path.normalRewardCoins", { n: PATH_COINS })}
         </span>
         {wants > 0 && (
           <BabelVotes count={wants} label={t("babel.room.votes", { count: wants })} />

@@ -2653,6 +2653,60 @@ html:not(.mobile) .babel-screen--choice .babel-choice-panel {
   > .babel-screen__hint {
     margin-top: 0.75rem;
   }
+  // (which of your cards is improved: there can be many)
+  .babel-choice--forge {
+    gap: 0.875rem;
+
+    .babel-card--tall {
+      width: 13.5rem;
+      min-height: 14rem;
+      padding: 0.625rem;
+      gap: 0.25rem;
+
+      .babel-card__tile {
+        width: 3rem;
+        height: 3rem;
+        font-size: 1.5rem;
+      }
+      .babel-card__name {
+        font-size: 1.125rem;
+      }
+    }
+    // (more than four: lower cards, in two or three rows)
+    &.is-many {
+      gap: 0.75rem;
+      max-width: calc(var(--cols) * (var(--card) + 0.75rem));
+      margin-inline: auto;
+
+      .babel-card--wide {
+        width: var(--card);
+        align-content: start;
+        gap: 0.375rem 0.625rem;
+        padding: 0.625rem;
+
+        .babel-card__tile {
+          width: 2.75rem;
+          height: 2.75rem;
+          font-size: 1.375rem;
+        }
+        .babel-card__name {
+          font-size: 1rem;
+          line-height: 1.1;
+        }
+        .babel-card__kind,
+        .babel-card__top {
+          font-size: 0.625rem;
+        }
+      }
+    }
+  }
+}
+.babel-choice--forge.is-many .babel-card__desc {
+  display: none;
+}
+// (five columns: the kind is already the border's colour)
+html:not(.mobile) .babel-choice--forge.is-crowded .babel-card__kind {
+  display: none;
 }
 
 // Shop: the price as a tag stuck on each offer's bottom-right corner,
@@ -6358,7 +6412,8 @@ html:not(.mobile) .babel-plan__grid--three .babel-plan__row--bet .babel-plan__op
   grid-auto-rows: 1fr;
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
-.babel-plan__row--bet .babel-plan__option {
+.babel-plan__row--bet .babel-plan__option,
+.babel-plan__row--masterPlay .babel-plan__option {
   flex-direction: column;
 }
 // Forjador de palabras: three big tiles that flip in, one after another
@@ -6734,30 +6789,225 @@ html.mobile .babel-plan__grid {
     transform: scale(1);
   }
 }
-// Antesala: what was chosen, one line each
+// Antesala: what was chosen, a row for each card, as those of TUS CARTAS:
+// its tile, what you chose and, on the right, what it gives
+.babel-panel.babel-plan--summary {
+  padding: 1.25rem 0.875rem 0.875rem;
+}
+// CAMBIAR: on the top edge, across from the title (a row of its own took
+// the room of the cards)
+.babel-plan__change {
+  position: absolute;
+  top: 0;
+  right: 0.875rem;
+  translate: 0 -50%;
+  padding: 0.0625rem 0.625rem;
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  // (!important: over every button's ink letter)
+  color: var(--babel-strat-tint) !important;
+  background: var(--clr-dark);
+  border: var(--ink-w) solid var(--babel-strat);
+  border-radius: 999px;
+  cursor: pointer;
+
+  // (easier to hit than it looks)
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -0.625rem -0.5rem;
+  }
+  &:hover {
+    color: var(--clr-ink) !important;
+    background: var(--babel-strat);
+  }
+}
 .babel-plan__picked {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
+  display: grid;
+  gap: 0.375rem;
+  width: 100%;
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 0.875rem;
+}
+.babel-plan__pick {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+  min-height: 2.875rem;
+  padding: 0.25rem 0.375rem 0.25rem 0.3125rem;
+  text-align: left;
+  background: var(--clr-bg-primary-dim);
+  border: 0.125rem solid var(--clr-ink);
+  border-left: 0.375rem solid var(--babel-strat);
+  border-radius: 0.625rem;
+}
+.babel-plan__pick-tile {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 2rem;
+  height: 2rem;
+  color: var(--clr-ink);
+  background: var(--babel-strat-tint);
+  border: 0.125rem solid var(--clr-ink);
+  border-radius: 0.5rem;
+  box-shadow: 0 0.125rem 0 var(--clr-ink);
+}
+.babel-plan__pick-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1875rem;
+  flex: 1 1 0;
+  min-width: 0;
+}
+.babel-plan__pick-name {
+  font-size: 0.6875rem;
+  line-height: 1;
   color: var(--babel-strat-tint);
-  li {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.375rem;
+}
+.babel-plan__pick-value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.9375rem;
+  line-height: 1.1;
+  color: var(--clr-cream);
+
+  .babel-plan__fate-chip {
+    padding: 0.0625rem 0.5rem;
+    font-size: 0.6875rem;
   }
-  b {
-    color: var(--clr-cream);
+}
+// (Forjador: its letter, a tile as in the game)
+.babel-plan__pick-letter {
+  display: grid;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  font-size: 1rem;
+  line-height: 1;
+  color: var(--clr-ink);
+  background: var(--clr-cream);
+  border: 0.125rem solid var(--clr-ink);
+  border-radius: 0.3125rem;
+}
+.babel-plan__pick-prize {
+  display: grid;
+  justify-items: center;
+  flex: 0 0 auto;
+  min-width: 4.25rem;
+  padding: 0.1875rem 0.5rem;
+  font-weight: 400;
+  font-size: 1.0625rem;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--clr-ink);
+  background: var(--babel-strat);
+  border: 0.125rem solid var(--clr-ink);
+  border-radius: 0.5rem;
+
+  small {
+    margin-top: 0.125rem;
+    font-size: 0.5625rem;
+    line-height: 1;
   }
-  .babel-glyph {
-    width: 1rem !important;
-    height: 1rem !important;
-    font-size: 0.9rem !important;
-    color: var(--babel-strat) !important;
+}
+// Phones: your cards take the height left, so the rows are low: Destino's
+// challenges in one line and, with three cards or more, two on each row
+html.mobile {
+  .babel-panel.babel-plan--summary {
+    padding: 1rem 0.625rem 0.625rem;
+  }
+  .babel-plan__pick {
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    padding-block: 0.1875rem;
+  }
+  .babel-plan__pick-tile {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+  .babel-plan__pick-body {
+    gap: 0.125rem;
+  }
+  .babel-plan__pick-name {
+    font-size: 0.625rem;
+  }
+  .babel-plan__pick-value {
+    gap: 0.1875rem;
+    font-size: 0.875rem;
+
+    .babel-plan__fate-chip {
+      padding: 0.0625rem 0.3125rem;
+      font-size: 0.5625rem;
+      letter-spacing: 0;
+    }
+  }
+  .babel-plan__pick-prize {
+    min-width: 3.625rem;
+    padding: 0.125rem 0.375rem;
+    font-size: 0.9375rem;
+
+    small {
+      margin-top: 0.0625rem;
+      font-size: 0.5rem;
+    }
+  }
+  .babel-plan__picked.is-many {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    .babel-plan__pick--fate,
+    // (an odd one out)
+    &:not(:has(.babel-plan__pick--fate)) > :last-child:nth-child(odd),
+    &:has(.babel-plan__pick--fate) > :last-child:nth-child(even) {
+      grid-column: 1 / -1;
+    }
+    // Half a row: the card's name and, under it, what you chose and the
+    // number
+    .babel-plan__pick:not(.babel-plan__pick--fate) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-content: center;
+      gap: 0.125rem 0.375rem;
+
+      .babel-plan__pick-body {
+        display: contents;
+      }
+      .babel-plan__pick-name {
+        grid-column: 1 / -1;
+        white-space: nowrap;
+      }
+      .babel-plan__pick-value {
+        flex-wrap: nowrap;
+        min-height: 1.25rem;
+        font-size: 0.8125rem;
+        letter-spacing: -0.01em;
+        white-space: nowrap;
+      }
+      .babel-plan__pick-letter {
+        width: 1.25rem;
+        height: 1.25rem;
+        font-size: 0.875rem;
+      }
+      .babel-plan__pick-tile,
+      .babel-plan__pick-more,
+      .babel-plan__pick-prize small {
+        display: none;
+      }
+      .babel-plan__pick-prize {
+        min-width: 0;
+        padding: 0 0.375rem;
+        font-size: 0.875rem;
+      }
+    }
+    .babel-plan__pick--fate {
+      order: -1;
+    }
   }
 }
 
@@ -7017,7 +7267,8 @@ html.mobile .babel-path-screen {
   margin: 0.25rem auto 0;
 }
 
-// Destino: two sets of challenges, each one a challenge a line
+// Destino: two sets of challenges, easy and hard: which it is, its
+// challenges and, on the bottom edge, what it gives
 html .babel-plan__options:has(.babel-plan__fate) {
   display: flex;
   align-items: stretch;
@@ -7028,16 +7279,60 @@ html .babel-plan__options:has(.babel-plan__fate) {
   flex: 1 1 0;
   min-width: 0;
 }
+html .babel-screen .babel-plan__options .babel-plan__option.babel-plan__fate {
+  padding: 0.375rem;
+}
 .babel-plan__fate-set {
   display: flex;
   flex-direction: column;
   align-items: center;
+  width: 100%;
+  height: 100%;
+}
+.babel-plan__fate-title {
+  padding-top: 0.25rem;
+  font-weight: 400;
+  font-size: 1rem;
+  line-height: 1.1;
+}
+.babel-plan__fate-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  justify-content: center;
   gap: 0.25rem;
+  flex: 1 1 auto;
+  padding: 0.5rem 0;
 }
 .babel-plan__fate-chip {
   font-size: 0.75rem;
   white-space: nowrap;
   pointer-events: none;
+}
+// (what it gives, as the crossroads' PREMIO)
+.babel-plan__fate-prize {
+  width: 100%;
+  padding: 0.3125rem 0.125rem;
+  font-size: 0.8125rem;
+  line-height: 1.1;
+  color: var(--clr-ink);
+  background: rgb(43 0 80 / 0.12);
+  border: 0.125rem solid transparent;
+  border-radius: 0.5rem;
+
+  &.is-prize {
+    background: var(--clr-accent-primary);
+    border-color: var(--clr-ink);
+  }
+}
+// Its box is the tallest one: the options beside it grow with it
+html:not(.mobile) .babel-plan__grid > .babel-plan__row {
+  > .babel-plan__options:has(.babel-plan__fate),
+  &.babel-plan__row--bet > .babel-plan__options,
+  &.babel-plan__row--masterPlay > .babel-plan__options {
+    flex: 1 1 auto;
+  }
 }
 
 // Your cards: a row opens its card whole (BabelCardPeek)
@@ -7214,13 +7509,11 @@ html:not(.mobile) .babel-card-peek__families {
   }
 }
 
-// Phones, antesala: the box goes down to the bottom bar; under the next
-// floor's numbers, the tower or your cards take all the height that is left
-html.mobile .container > .game__container.babel-screen.babel-screen--next {
-  flex: 1 1 auto;
-}
+// Phones, antesala: the next floor's numbers, what you chose and your cards.
+// As tall as they are (with a card or two a box down to the bar was a dark
+// hole), down to the bottom bar at most: then the list scrolls
 .babel-ante-phone {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -7228,19 +7521,19 @@ html.mobile .container > .game__container.babel-screen.babel-screen--next {
   min-height: 0;
   margin-top: 0.875rem;
 
-  > .babel-spire {
-    // (it takes the room left, whatever it is: no scroll for it)
-    flex: 1 1 0;
-    min-height: 14.5rem;
-    padding-block: 0.25rem;
+  > .babel-panel {
+    flex: none;
   }
   > .babel-cards-panel {
-    flex: 1 1 auto;
+    flex: 0 1 auto;
     min-height: 0;
+  }
+  // (their labels, on the top edge, clear of the box above)
+  > .babel-panel + .babel-panel {
     margin-top: 0.5rem;
   }
   .babel-cards-panel__list {
-    flex: 1 1 0;
+    flex: 0 1 auto;
     max-height: none;
   }
 }

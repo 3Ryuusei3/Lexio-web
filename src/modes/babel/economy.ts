@@ -196,6 +196,8 @@ export interface ShopOffer {
   price: number;
   /** "card": the card sold */
   cardId?: string;
+  /** VIDA EXTRA: not the first one of the run (it costs more) */
+  again?: boolean;
 }
 
 /** "Cambiar objetos": 3 the first time, then one more each time */
@@ -218,6 +220,9 @@ export const ITEM_PRICE: Record<Exclude<ShopItem, "card">, number> = {
   wildcard: 12,
   umbrella: 8,
 };
+/** VIDA EXTRA once the run has bought one already (30 in the shop after 9,
+ *  where it can only be then: one a shop) */
+export const NEXT_LIFE_PRICE = 24;
 /** The extra life after a reroll: this often… */
 export const SHOP_LIFE_CHANCE = 0.75;
 /** …and in the last shop (fresh or rerolled) without life cards */
@@ -275,7 +280,8 @@ export const SHOP_PACT_CHANCE = 0.35;
 export const offerSeenKey = (o: ShopOffer) => (o.cardId ? `card:${o.cardId}` : o.item);
 
 /**
- * What the shop sells after `floor`: an extra life always, 2 items and a
+ * What the shop sells after `floor`: an extra life (one a shop: `lifeChance`
+ * 0 once it is bought), 2 items and a
  * card (an advantage, sometimes a pact). What the run has not seen yet
  * (`seen`: offerSeenKey of earlier shops and rerolls) comes first.
  */
@@ -285,8 +291,9 @@ export const generateShop = (
   e: BabelEffects,
   rand: () => number = Math.random,
   seen: string[] = [],
-  /** How likely VIDA EXTRA is (shopLifeChance) */
-  opts: { lifeChance?: number; exclude?: string[] } = {},
+  /** How likely VIDA EXTRA is (shopLifeChance), and the ones the run has
+   *  bought already */
+  opts: { lifeChance?: number; livesBought?: number; exclude?: string[] } = {},
 ): ShopOffer[] => {
   const price = (item: Exclude<ShopItem, "card">) => shopPrice(ITEM_PRICE[item], floor, e);
   const offer = (item: Exclude<ShopItem, "card">): ShopOffer => ({
@@ -297,7 +304,10 @@ export const generateShop = (
   // Sin red: lives are no use, one more item instead
   // (Corazón roto: no lives, unless improved: then they become points)
   const lives = (!e.noLives || e.livesToPoints > 0) && rand() < (opts.lifeChance ?? 1);
-  const offers: ShopOffer[] = lives ? [offer("extraLife")] : [];
+  const life: ShopOffer = opts.livesBought
+    ? { ...offer("extraLife"), price: shopPrice(NEXT_LIFE_PRICE, floor, e), again: true }
+    : offer("extraLife");
+  const offers: ShopOffer[] = lives ? [life] : [];
   const optional: ShopOffer[] = [
     offer("freeze"),
     offer("chest"),

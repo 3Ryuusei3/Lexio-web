@@ -28,6 +28,7 @@ import {
   type MultiplierPart,
   floorCoinsParts,
   floorTimeBonus,
+  TIME_BONUS_PER_SECOND,
   COIN_EARN_POINTS,
   floorClimbPoints,
   floorCoinPoints,
@@ -109,7 +110,10 @@ const floorCardDetail = (
             ? e.phoenixMultiplier
             : null;
   if (m !== null) return `×${formatMultiplier(m)}`;
-  if (id === "rush") return t("babel.score.rushDetail", { x: formatMultiplier(e.timeRewardFactor) });
+  // (what each second gave over its usual points, the time's row)
+  if (id === "rush") {
+    return t("babel.score.rushDetail", { n: TIME_BONUS_PER_SECOND * (e.timeRewardFactor - 1) });
+  }
   return undefined;
 };
 

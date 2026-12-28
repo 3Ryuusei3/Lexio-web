@@ -15,11 +15,17 @@ import type { MechanicKey } from "../types";
  *  floor, no bet or a share of its words to find, each with what the floor
  *  wins (× 1 + win) */
 export const BET_TIERS: Record<string, { share: number; win: number; loss: number }> = {
-  b70: { share: 0.7, win: 0.5, loss: 1 - 1 / 1.25 },
-  b85: { share: 0.85, win: 1, loss: 1 - 1 / 1.35 },
-  b100: { share: 1, win: 2, loss: 1 - 1 / 1.5 },
+  // (×1,5 / ×2 / ×3 until 28 December 2026: who finds every word on most
+  // floors tripled them)
+  b70: { share: 0.7, win: 0.25, loss: 1 - 1 / 1.25 },
+  b85: { share: 0.85, win: 0.5, loss: 1 - 1 / 1.35 },
+  b100: { share: 1, win: 1, loss: 1 - 1 / 1.5 },
 };
 export const BET_PICKS = ["pass", "b70", "b85", "b100"];
+/** Destino: the mark at the end of its harder set's pick, and what that
+ *  floor's words give more */
+export const FATE_HARD = "!";
+export const FATE_BONUS = 0.25;
 /** Apuesta lost: the floor ÷1,25 (÷1,35 at 85 %, ÷1,5 at 100 %), as the
  *  share taken away */
 export const BET_LOSS = 1 - 1 / 1.25;
@@ -208,6 +214,8 @@ export interface BabelEffects {
   targetCoins: number;
   /** Diana: the golden words show their first letter */
   targetReveal: boolean;
+  /** Diana: the golden words' prize × this */
+  goldenFactor: number;
   /** Marea: goal % less for each floor passed with this many seconds
    *  left or more (not in a row: they add up for the whole run)… */
   tideSeconds: number;
@@ -260,6 +268,8 @@ export interface BabelEffects {
    *  the one turned down (old runs) */
   fatePick: string;
   fateReject: string;
+  /** …and what the harder set gives the floor's words (0: the other one) */
+  fateBonus: number;
   /** Combo: points more for each word in a row (3) */
   comboStep: number;
   /** Lingote: +×0,05 on a floor for every this many coins at its start */
@@ -280,7 +290,7 @@ export interface BabelEffects {
   boltSeconds: number;
   /** …× this */
   boltMultiplier: number;
-  /** …the card that gives it (Rayo, or A toda prisa mejorada): its row */
+  /** …the card that gives it (Rayo): its row */
   boltCard: string;
   /** A toda prisa: the seconds left's points × this */
   timeRewardFactor: number;
@@ -441,6 +451,7 @@ export const BASE_EFFECTS: BabelEffects = {
   targetSeconds: GOLDEN_SECONDS,
   targetCoins: GOLDEN_COINS,
   targetReveal: false,
+  goldenFactor: 1,
   tideSeconds: 0,
   tidePct: 0,
   forceMechanicsOdd: [],
@@ -466,6 +477,7 @@ export const BASE_EFFECTS: BabelEffects = {
   boardWord: "",
   fatePick: "",
   fateReject: "",
+  fateBonus: 0,
   comboStep: 1,
   ingotEvery: 0,
   treasurerEvery: 0,
@@ -905,6 +917,11 @@ export const MASTER_PLAY: Record<"short" | "mid" | "long", number> = {
 /** Strategy cards whose choice is made again before every floor (from
  *  options drawn for it): Destino, Forjador, Cartógrafo */
 export const PLAN_PER_FLOOR = ["fate", "wordForge", "mapMaker"];
+/** Cards that choose something before a floor */
+export const PLAN_CARDS = ["rightSize", "masterPlay", "bet", ...PLAN_PER_FLOOR];
+/** Those with their choice made: the antesala's ESTRATEGIA box */
+export const pickedPlans = (cards: OwnedCard[]) =>
+  cards.filter((c) => PLAN_CARDS.includes(c.id) && c.pick);
 
 
 /** A pact improved: its multiplier stays (it gets a perk instead: each
@@ -1375,13 +1392,15 @@ export const CARDS: CardDefinition[] = [
     // Diana (December 2026, with the golden words: every floor has one):
     // three golden words (mejorada: five) that show their first letter,
     // +3 s and 2 coins each (before: one word ×2, +8 s, 2 coins; mejorada,
-    // Cazador too)
+    // Cazador too). Their prize ×2 too since 28 December 2026 (nobody
+    // picked her): not the golden hints' words
     apply: (e, up, k) => ({
       ...e,
       targetWords: Math.max(e.targetWords, up ? 5 : 3),
       targetSeconds: Math.max(e.targetSeconds, 3 * k),
       targetCoins: Math.max(e.targetCoins, 2 * k),
       targetReveal: true,
+      goldenFactor: Math.max(e.goldenFactor, 1 + k),
     }),
   },
   {
@@ -1482,20 +1501,18 @@ export const CARDS: CardDefinition[] = [
     }),
   },
   {
-    // A toda prisa: the seconds left give double points (mejorada ×3)
+    // A toda prisa: each second left, 8 points instead of 2 (mejorada, 12)
     id: "rush",
     kind: "advantage",
     rarity: "common",
     upgradable: true,
     scalable: true,
-    // (Escalador inside it since December 2026: the climbing points ×2 too,
-    // mejorada ×3 · Rayo too, since the six families: mejorada, a floor
-    // passed with 20 s or more, all its points ×1,5)
+    // (one single idea since 28 December 2026: before, the seconds and the
+    // climbing ×2 and, with 20 s left, the whole floor ×1,25; nobody
+    // understood it, and a × is what pacts give)
     apply: (e, up, k) => ({
       ...e,
-      timeRewardFactor: e.timeRewardFactor + (up ? 2 : 1) * k,
-      climbPointsFactor: e.climbPointsFactor + (up ? 2 : 1) * k,
-      ...(up && !e.boltSeconds ? { boltSeconds: 20, boltMultiplier: 1.5, boltCard: "rush" } : {}),
+      timeRewardFactor: e.timeRewardFactor + (up ? 5 : 3) * k,
     }),
   },
   {
@@ -1674,8 +1691,9 @@ export const CARDS: CardDefinition[] = [
     apply: (e, up) => ({ ...e, lexioMultBonus: e.lexioMultBonus + (up ? 1 : 0.5) }),
   },
   {
-    // Crono LEXIO: +2 s on the floor's clock each time you climb a step
-    // (mejorado +3; two or three climbs a floor)
+    // Crono LEXIO: +5 s on the floor's clock each time you climb a step
+    // (mejorado +8; two or three climbs a floor; 3 and 5 until 28 December
+    // 2026)
     id: "lexioClock",
     kind: "advantage",
     rarity: "common",
@@ -1684,7 +1702,7 @@ export const CARDS: CardDefinition[] = [
     // found in a step, mejorado every word)
     apply: (e, up) => ({
       ...e,
-      lexioClimbSeconds: e.lexioClimbSeconds + (up ? 5 : 3),
+      lexioClimbSeconds: e.lexioClimbSeconds + (up ? 8 : 5),
       lexioCoinEvery: Math.min(e.lexioCoinEvery || Infinity, up ? 1 : 2),
     }),
   },
@@ -1751,13 +1769,22 @@ export const CARDS: CardDefinition[] = [
     }),
   },
   {
-    // Destino: the next floor's challenge, 1 of 2 (pick: "chosen>other")
+    // Destino: the next floor's challenges, 1 of 2 sets ("a+b"; the harder
+    // one ends in FATE_HARD: its words +25 %. An old
+    // run's pick: "chosen>other")
     id: "fate",
     kind: "strategy",
     rarity: "rare",
     apply: (e, _up, _k, pick) => {
       const [chosen, other] = (pick ?? "").split(">");
-      return chosen ? { ...e, fatePick: chosen, fateReject: other ?? "" } : e;
+      if (!chosen) return e;
+      const hard = chosen.endsWith(FATE_HARD);
+      return {
+        ...e,
+        fatePick: hard ? chosen.slice(0, -FATE_HARD.length) : chosen,
+        fateReject: other ?? "",
+        fateBonus: hard ? FATE_BONUS : 0,
+      };
     },
   },
   {
@@ -1912,8 +1939,8 @@ export const CARDS: CardDefinition[] = [
     id: "againstClock",
     kind: "pact",
     rarity: "common",
-    // (−10 s is about −13 % of a floor)
-    multiplier: 1.75,
+    // (−10 s is about −13 % of a floor; ×1,75 until 28 December 2026)
+    multiplier: 2,
     scalable: true,
     // Mejorado: every word of 5+ letters gives 1 s back
     apply: (e, up, k) => ({
@@ -2058,7 +2085,7 @@ export const CARDS: CardDefinition[] = [
   },
   {
     // Apuesta: before each floor, no bet or 70 % / 85 % / 100 % of its
-    // words: the whole floor ×1,5 / ×2 / ×3, ÷1,25 / ÷1,35 / ÷1,5 if not (a pact until
+    // words: the whole floor ×1,25 / ×1,5 / ×2, ÷1,25 / ÷1,35 / ÷1,5 if not (a pact until
     // December 2026; the ones improved then win ×1 more)
     id: "bet",
     kind: "strategy",
@@ -2398,14 +2425,17 @@ export const CARDS: CardDefinition[] = [
   {
     id: "loan",
     kind: "pact",
-    rarity: "epic",
-    multiplier: 2,
+    // (epic, ×2 and +20 s until 28 December 2026: 12 to 16 words are found
+    // on a floor, so it always gave time. With 10 s, the tenth word has paid
+    // it back and the next ones cost)
+    rarity: "rare",
+    multiplier: 1.5,
     scalable: true,
-    // Tiempo prestado: +20 s each floor, each word found −1 s (Tijeras
+    // Tiempo prestado: +10 s each floor, each word found −1 s (Tijeras
     // −0,5 s) · mejorado: words of 6+ letters take nothing
     apply: (e, up, k) => ({
       ...e,
-      timeBonus: e.timeBonus + 20,
+      timeBonus: e.timeBonus + 10,
       loanPerWord: e.loanPerWord + k,
       loanSparesFrom: up ? 6 : e.loanSparesFrom,
     }),
@@ -2677,6 +2707,8 @@ export const RETIRED_CARDS = [
   "bloodletting", "bolt", "lexioGold",
   // (Temerario: Contrarreloj by challenges, nearly free on the first floors)
   "daredevil",
+  // (Bien envuelto: Venda already is the pact about hints)
+  "toll",
 ];
 for (const c of CARDS) if (RETIRED_CARDS.includes(c.id)) c.eventOnly = true;
 

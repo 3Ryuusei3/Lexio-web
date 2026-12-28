@@ -24,6 +24,8 @@ import {
   MASTER_PLAY,
   scholarLetterFor,
   withBoard,
+  pickedPlans,
+  PLAN_CARDS,
   RETIRED_CARDS,
   dominoes,
 } from "./cards";
@@ -39,7 +41,10 @@ import {
   floorObjective,
   floorSpec,
   floorTime,
+  fateHard,
   fateOptions,
+  fateSet,
+  fateWeight,
   shopAfter,
   stopAfter,
   tideDelta,
@@ -170,8 +175,8 @@ describe("cards", () => {
       { id: "againstClock", upgraded: false },
       { id: "silence", upgraded: false },
     ]);
-    // (Contrarreloj ×1,75 and Bruma ×2)
-    expect(e.scoreMultiplier).toBeCloseTo(1 + 0.75 + 1);
+    // (Contrarreloj ×2 and Bruma ×2)
+    expect(e.scoreMultiplier).toBeCloseTo(1 + 1 + 1);
   });
 
   it("offers an advantage and a pact, never one already owned", () => {
@@ -259,6 +264,14 @@ describe("economy", () => {
     expect(generateShop(3, [], pricey).find((o) => o.item === "extraLife")!.price).toBe(24);
     expect(rerollPrice(0)).toBe(3);
     expect(rerollPrice(2)).toBe(5);
+  });
+
+  it("a second extra life in the run costs more (30 after floor 9)", () => {
+    const life = (floor: number, livesBought: number) =>
+      generateShop(floor, [], BASE_EFFECTS, Math.random, [], { livesBought }).find((o) => o.item === "extraLife")!;
+    expect(life(9, 0)).toMatchObject({ price: 20 });
+    expect(life(9, 0).again).toBeUndefined();
+    expect(life(9, 1)).toMatchObject({ price: 30, again: true });
   });
 
   it("shop: 4 offers, and what was not seen yet comes first", () => {
@@ -545,7 +558,7 @@ describe("cards of the second batch", () => {
     expect(computeEffects([{ id: "storm", upgraded: false }]).lightningStrikes).toBe(3);
     expect(computeEffects([{ id: "opening", upgraded: false, power: 2 }]).openingMultiplier).toBe(7);
     expect(computeEffects([{ id: "hunter", upgraded: false, power: 2 }]).hunterSeconds).toBe(20);
-    expect(computeEffects([{ id: "loan", upgraded: false }]).timeBonus).toBe(20);
+    expect(computeEffects([{ id: "loan", upgraded: false }])).toMatchObject({ timeBonus: 10, loanPerWord: 1, scoreMultiplier: 1.5 });
   });
 
   it("Escudo and Pista improved", () => {
@@ -560,13 +573,13 @@ describe("new cards", () => {
     expect(echoed.timeBonus).toBe(20);
     const cut = computeEffects([{ id: "againstClock", upgraded: false, power: 0.5 }]);
     expect(cut.timeBonus).toBe(-6);
-    expect(cut.scoreMultiplier).toBeCloseTo(1.75);
+    expect(cut.scoreMultiplier).toBeCloseTo(2);
   });
 
   it("an improved pact keeps its multiplier and punishment, and gains a perk", () => {
     const up = computeEffects([{ id: "againstClock", upgraded: true }]);
     expect(up.timeBonus).toBe(-10);
-    expect(up.scoreMultiplier).toBeCloseTo(1.75);
+    expect(up.scoreMultiplier).toBeCloseTo(2);
     expect(up.secondsLen5).toBe(1);
     expect(computeEffects([{ id: "againstClock", upgraded: false }]).secondsLen5).toBe(0);
     expect(computeEffects([{ id: "greed", upgraded: true }]).coinMultiplier).toBe(2);
@@ -682,7 +695,9 @@ describe("new cards", () => {
     for (const id of ["target", "compass", "twoForOne", "firstLook", "surprise", "toll", "perfectionist", "pride"])
       expect(cardFamilies(id)).toEqual(["lince"]);
     expect(cardFamilies("blindfold")).toEqual(["retador"]);
-    // Peaje: ×1,5, words with a letter showing give half (Tijeras ¾)
+    // Peaje (Bien envuelto, retired on 28 December 2026: old runs keep it):
+    // words with a letter showing give less
+    expect(RETIRED_CARDS).toContain("toll");
     const peaje = fxOf("toll");
     expect([peaje.scoreMultiplier, peaje.tollFactor, peaje.tollSeconds]).toEqual([1.75, 0.75, 0]);
     expect(fxOf("toll", true).tollSeconds).toBe(1);
@@ -701,12 +716,10 @@ describe("new cards", () => {
       for (const id of drawChoice([], Math.random, { floor: 4 }))
         expect(["inheritance", "tide", "combo", "rightSize", "pricey", "pocket", "noLives", "collector", "silence"]).not.toContain(id);
     expect(computeEffects([{ id: "tamer", upgraded: true }]).collectorCoins).toBe(2);
-    // Rayo inside A toda prisa mejorada, LEXIO dorado inside Crono LEXIO
-    const rushUp = computeEffects([{ id: "rush", upgraded: true }]);
-    expect([rushUp.boltSeconds, rushUp.boltMultiplier, rushUp.boltCoins]).toEqual([20, 1.5, 0]);
-    expect(computeEffects([{ id: "rush", upgraded: false }]).boltSeconds).toBe(0);
+    // LEXIO dorado inside Crono LEXIO
     const clock = computeEffects([{ id: "lexioClock", upgraded: false }]);
-    expect([clock.lexioClimbSeconds, clock.lexioCoinEvery]).toEqual([3, 2]);
+    expect([clock.lexioClimbSeconds, clock.lexioCoinEvery]).toEqual([5, 2]);
+    expect(computeEffects([{ id: "lexioClock", upgraded: true }]).lexioClimbSeconds).toBe(8);
     expect(RETIRED_CARDS).toEqual(expect.arrayContaining(["bloodletting", "bolt", "lexioGold", "daredevil"]));
     // Venda can't come with what it takes away
     for (let i = 0; i < 200; i++)
@@ -724,7 +737,9 @@ describe("new cards", () => {
     const fxOf = (id: string, up = false) => computeEffects([{ id, upgraded: up }]);
     expect([fxOf("hourglass").timeBonus, fxOf("hourglass").secondsPerWord]).toEqual([10, 1]);
     expect([fxOf("tide").objectiveDelta, fxOf("tide").tidePct]).toEqual([-5, 2]);
-    expect([fxOf("rush").timeRewardFactor, fxOf("rush").climbPointsFactor]).toEqual([2, 2]);
+    // (A toda prisa only does one thing: its seconds, 8 points and 12)
+    expect([2 * fxOf("rush").timeRewardFactor, 2 * fxOf("rush", true).timeRewardFactor]).toEqual([8, 12]);
+    expect([fxOf("rush").climbPointsFactor, fxOf("rush", true).boltSeconds]).toEqual([1, 0]);
     expect(fxOf("treasurer").coinPointsBonus).toBe(10);
     expect(fxOf("secondLife", true).phoenixMultiplier).toBe(1.25);
     expect(fxOf("scholar", true).vowelMultiplier).toBe(2);
@@ -758,6 +773,8 @@ describe("new cards", () => {
     const target = computeEffects([{ id: "target", upgraded: false }]);
     expect([target.targetWords, target.targetSeconds, target.targetCoins, target.targetReveal]).toEqual([3, 3, 2, true]);
     expect(computeEffects([{ id: "target", upgraded: true }])).toMatchObject({ targetWords: 5, hunterPoints: 0 });
+    // …and their prize ×2
+    expect([computeEffects([]).goldenFactor, target.goldenFactor]).toEqual([1, 2]);
     for (const id of RETIRED_CARDS) expect(CARD_BY_ID[id]?.eventOnly, id).toBe(true);
   });
 
@@ -790,7 +807,46 @@ describe("new cards", () => {
       const m = drawFloorMechanics(7, "easy", pick);
       const on = Object.entries(m).filter(([, v]) => v).map(([k]) => k).sort();
       expect(on.join("+")).toBe(sets[0]);
+      expect(pick.fateBonus).toBe(0);
     }
+  });
+
+  it("Destino's second set: always harder by weight, and its words +25 %", () => {
+    // (floor 1 has only two challenges to draw from)
+    for (const floor of [1, 4, 5, 7, 9])
+      for (let i = 0; i < 40; i++) {
+        const [easy, hard] = fateOptions(floor, BASE_EFFECTS);
+        expect([fateHard(easy), fateHard(hard)]).toEqual([false, true]);
+        expect(fateSet(hard).length - fateSet(easy).length).toBeGreaterThanOrEqual(0);
+        expect(fateSet(hard).length - fateSet(easy).length).toBeLessThanOrEqual(1);
+        const gap = fateWeight(hard) - fateWeight(easy);
+        expect(gap).toBeGreaterThanOrEqual(2);
+        expect(gap).toBeLessThanOrEqual(4);
+        // (with challenges enough, none in both)
+        if (floor === 9) expect(fateSet(hard).filter((m) => fateSet(easy).includes(m))).toEqual([]);
+        const e = computeEffects([{ id: "fate", upgraded: false, pick: hard }]);
+        expect(e.fateBonus).toBe(0.25);
+        const m = drawFloorMechanics(floor, "easy", e);
+        const on = Object.entries(m).filter(([, v]) => v).map(([k]) => k).sort();
+        expect(on).toEqual(fateSet(hard));
+      }
+    // Whatever the cards leave to draw from, there is a hard one
+    const all = ["still", "dark", "fake", "lightning", "hidden", "mirrored", "first"] as const;
+    for (const a of all)
+      for (const b of all)
+        for (const floor of [1, 5, 7, 9]) {
+          const e = { ...BASE_EFFECTS, removeMechanics: [a], forceMechanics: [b] };
+          const sets = fateOptions(floor, e, Math.random, "hard");
+          if (sets.length === 0) continue;
+          expect(fateWeight(sets[1])).toBeGreaterThan(fateWeight(sets[0]));
+          expect(fateSet(sets.join("+").replace("!", ""))).not.toContain(a);
+        }
+    // An older run's pick: as it was
+    expect(computeEffects([{ id: "fate", upgraded: false, pick: "dark>still" }])).toMatchObject({
+      fatePick: "dark",
+      fateReject: "still",
+      fateBonus: 0,
+    });
   });
 
   it("Cansancio: 3 s less on each floor after it", () => {
@@ -925,11 +981,14 @@ describe("BABEL families' new cards", () => {
     expect(floorCardBonus(o, fx("bolt"), 200, { ...floor, boss: true })).toEqual({});
   });
 
-  it("Fénix only on a floor played again; A toda prisa doubles the seconds' points", () => {
+  it("Fénix only on a floor played again; A toda prisa: 8 points a second left instead of 2", () => {
     expect(floorCardBonus(o, fx("phoenix"), 200, floor)).toEqual({});
     expect(floorCardBonus(o, fx("phoenix"), 200, { ...floor, retry: true })).toEqual({ phoenix: 50 });
-    // 35 s × 2 points, once more
-    expect(floorCardBonus(o, fx("rush"), 200, floor)).toEqual({ rush: 70 });
+    // 35 s: 6 more each, whatever the floor gave (mejorada, 10 more)
+    expect(floorCardBonus(o, fx("rush"), 200, floor)).toEqual({ rush: 35 * 6 });
+    expect(floorCardBonus({ ...o, timeLeft: 1 }, fx("rush"), 900, floor)).toEqual({ rush: 6 });
+    expect(floorCardBonus(o, fx("rush", true), 200, floor)).toEqual({ rush: 35 * 10 });
+    expect(floorCardBonus({ ...o, timeLeft: 0 }, fx("rush"), 200, floor)).toEqual({});
   });
 
   it("Caja fuerte: 20 % of the coins left, up to 15", () => {
@@ -999,7 +1058,7 @@ describe("BABEL LEXIO family", () => {
     expect(fx(["lexioGold"]).lexioCoinEvery).toBe(2);
     expect(fx(["warmUp"], true).lexioStartCharge).toBe(0.6);
     expect(fx(["frenzy"]).lexioMultBonus).toBe(0.5);
-    expect(fx(["lexioClock"]).lexioClimbSeconds).toBe(3);
+    expect(fx(["lexioClock"]).lexioClimbSeconds).toBe(5);
   });
 
   it("has its pacts: Fiebre halves words outside the steps, Barra pesada a bigger bar", () => {
@@ -1044,6 +1103,18 @@ describe("BABEL: holding coins or lives pays up to a point, pacts always cost", 
 });
 
 describe("BABEL ESTRATEGA", () => {
+  it("every strategy card asks for a choice, and only the chosen ones are in the ESTRATEGIA box", () => {
+    const strategies = CARDS.filter((c) => c.kind === "strategy" && !c.eventOnly);
+    expect(strategies.length).toBeGreaterThan(3);
+    for (const c of strategies) expect(PLAN_CARDS).toContain(c.id);
+    const owned = [
+      { id: "bet", upgraded: false, pick: "pass" },
+      { id: "fate", upgraded: false },
+      { id: "greed", upgraded: false },
+      { id: "masterPlay", upgraded: false, pick: "long" },
+    ];
+    expect(pickedPlans(owned).map((c) => c.id)).toEqual(["bet", "masterPlay"]);
+  });
   it("with 2 of its cards, one of the 3 is of it (a strategy card when the rest are taken)", () => {
     const owned = ["echo", "shield", "noTip"].map((id) => ({ id, upgraded: false }));
     for (let i = 0; i < 100; i++)
@@ -1060,7 +1131,6 @@ describe("BABEL merged cards", () => {
 
   it("Rayo's floor bonus goes to the card that gives it", () => {
     expect(computeEffects([{ id: "bolt", upgraded: false }]).boltCard).toBe("bolt");
-    expect(computeEffects([{ id: "rush", upgraded: true }]).boltCard).toBe("rush");
   });
 });
 
