@@ -1,9 +1,11 @@
 /**
- * INFINITO arcade between rounds, like BABEL between floors: first where
- * the round's points come from (ArcadeLevelScore), then the antesala (the
- * era, the numbers, the last words, the next level and its challenges).
+ * INFINITO arcade between rounds, in BABEL's order: first all of the level
+ * played in one screen (where its points come from, ArcadeLevelScore, and
+ * its words), then the walk to the next one (LevelCrossing) and, once there,
+ * only what comes: the level, its challenges and its era's rules. The walk
+ * used to come back to the level left behind (asked for by the user).
  * An era's last level goes straight to what the whole era gave
- * (ArcadeEraBreakdown) and what the next one brings; a life spent, or the era's RED, shows its own
+ * (ArcadeEraBreakdown); a life spent, or the era's RED, shows its own
  * screen. The lobby (GameLobby) keeps preparing the next round meanwhile.
  */
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
@@ -40,7 +42,6 @@ import {
   ArcadeEraRulesPanel,
   ArcadeNextPanel,
   ArcadeRetosPanel,
-  ArcadeStats,
   ArcadeTopPills,
   markNewChallengeSeen,
   usePendingNewChallenge,
@@ -53,7 +54,7 @@ import Chevron from "../../atoms/Chevron";
  *  screen is archived (ArcadeRoundScoreLines), `true` brings it back */
 const LEVEL_SCORE_AT_ERA_END: boolean = false;
 
-type Step = "score" | "eraScore" | "summary" | "era" | "life";
+type Step = "score" | "eraScore" | "next" | "life";
 
 interface Props {
   /** Starts the next round (the lobby's button) */
@@ -82,6 +83,20 @@ function useLastWords() {
   return useLastWordsWithNames(lastLevelWords, isMulti);
 }
 
+/** The level's words with its points (beside them; phones, under them):
+ *  everything played in one screen. On its own, one with only them was empty */
+export function PlayedWords({ level }: { level: number }) {
+  const { t } = useTranslation();
+  const lastLevelWords = useLastWords();
+  const myName = useMyName();
+  const isMobile = useMobileLayout();
+  return (
+    <div className="babel-v4-words">
+      <WordListDisplay lastLevelWords={lastLevelWords} columns={isMobile ? 3 : 2} title={t("arcade.levelWords", { level })} playerName={myName} />
+    </div>
+  );
+}
+
 /** Rooms: my words marked in the list */
 function useMyName() {
   const isMulti = useGameStore((s) => s.players) === "multi";
@@ -108,20 +123,18 @@ function ArcadeSteps({ onAdvance, canAdvance }: Props) {
     return last.eraEnd ? (
       <ArcadeRoundScoreLines last={last} onNext={() => setStep("eraScore")} />
     ) : (
-      <ArcadeLevelScore last={last} onNext={() => setStep("summary")} />
+      <ArcadeLevelScore last={last} onNext={() => setStep("next")} />
     );
-  // An era's end: what it gave, alone; then the summary with what comes
+  // An era's end: what it gave
   if (step === "eraScore")
     return (
       <ArcadeEraScore
         last={last}
-        onNext={() => setStep("era")}
+        onNext={() => setStep("next")}
         onBack={LEVEL_SCORE_AT_ERA_END ? () => setStep("score") : undefined}
       />
     );
-  if (step === "era")
-    return <ArcadeEraEnd last={last} onAdvance={onAdvance} canAdvance={canAdvance} onBack={() => setStep("eraScore")} />;
-  return <ArcadeSummary last={last} onAdvance={onAdvance} canAdvance={canAdvance} onBack={() => setStep("score")} />;
+  return <ArcadeNext last={last} onAdvance={onAdvance} canAdvance={canAdvance} onBack={() => setStep(last.eraEnd ? "eraScore" : "score")} />;
 }
 
 /** The box every screen shares: corner buttons, pills, ribbon, content and
@@ -215,7 +228,7 @@ function StartButton({
         />
       )}
       {onBack && (
-        <button type="button" className="btn arcade-actions__back" onClick={onBack} aria-label={t("arcade.seeScore")}>
+        <button type="button" className="btn arcade-actions__back" onClick={onBack} aria-label={t("arcade.seeSummary")}>
         <Chevron className="arcade-actions__chevron" back width={3.5} />
       </button>
       )}
@@ -232,21 +245,6 @@ function StartButton({
           ▲ {label}
         </button>
       )}
-    </div>
-  );
-}
-
-/** Phones: on to the next antesala (back: the screen before) */
-function ForwardButton({ label, onNext, onBack }: { label: string; onNext: () => void; onBack: () => void }) {
-  const { t } = useTranslation();
-  return (
-    <div className="arcade-actions">
-      <button type="button" className="btn arcade-actions__back" onClick={onBack} aria-label={t("arcade.seeScore")}>
-        <Chevron className="arcade-actions__chevron" back width={3.5} />
-      </button>
-      <button type="button" className="btn babel-climb-btn" onClick={onNext} autoFocus data-key-next>
-        {label} ›
-      </button>
     </div>
   );
 }
@@ -331,9 +329,11 @@ export function ArcadeIntro({ onStart, waiting = false }: { onStart: () => void;
   );
 }
 
-// ── Step 2: the antesala ─────────────────────────────────────────────────
+// ── Step 2: the walk, and the next level ─────────────────────────────────
 
-function ArcadeSummary({
+/** The walk gets to the next level and this is it: only what comes (its
+ *  numbers, its challenges and what its era brings) */
+function ArcadeNext({
   last,
   onAdvance,
   canAdvance,
@@ -347,151 +347,39 @@ function ArcadeSummary({
   const { t } = useTranslation();
   const isMobile = useMobileLayout();
   const level = useGameStore((s) => s.level);
-  const lastLevelWords = useLastWords();
-  const myName = useMyName();
-  // Phones: two antesalas, what was played and then the next level
-  const [tab, setTab] = useState<"summary" | "next">("summary");
-  const action =
-    isMobile && tab === "summary" ? (
-      <ForwardButton label={t("arcade.tabNext", { level })} onNext={() => setTab("next")} onBack={onBack} />
-    ) : (
-      <StartButton
-        label={t("arcade.startLevel", { level })}
-        onAdvance={onAdvance}
-        canAdvance={canAdvance}
-        onBack={isMobile ? () => setTab("summary") : onBack}
-      />
-    );
-  return (
-    <Shell
-      ribbon={
-        isMobile && tab === "next"
-          ? t("arcade.tabNext", { level })
-          : last.points.quality >= 150
-            ? t("arcade.levelPerfect", { level: last.level })
-            : t("arcade.levelDone", { level: last.level })
-      }
-      tone={isMobile && tab === "next" ? "yellow" : "green"}
-      map={<ArcadeMap level={level} />}
-      action={action}
-    >
-      <WayToNext last={last} />
-      {isMobile && tab === "next" ? (
-        <div className="babel-v4-panels arcade-panels arcade-panels--next">
-          <ArcadeNextPanel />
-          <ArcadeRetosPanel />
-          <ArcadeEraRulesPanel era={eraOf(level)} />
-        </div>
-      ) : isMobile ? (
-        <>
-          <ArcadeStats points={last.gained} />
-          <div className="babel-v4-panels babel-v4-panels--floor arcade-panels">
-            <div className="babel-v4-words">
-              <WordListDisplay lastLevelWords={lastLevelWords} columns={3} playerName={myName} />
-            </div>
-          </div>
-        </>
-      ) : (
-        // Desktop: the numbers, the words and the next level; down the whole
-        // right side, the level's challenges and what its era brings (each
-        // scrolls on its own when it has many)
-        <div className="arcade-board">
-          <div className="arcade-board__main">
-            <ArcadeStats points={last.gained} />
-            <div className="babel-v4-panels babel-v4-panels--floor arcade-panels arcade-panels--two">
-              <div className="babel-v4-words">
-                <WordListDisplay lastLevelWords={lastLevelWords} columns={3} playerName={myName} />
-              </div>
-              <ArcadeNextPanel />
-            </div>
-          </div>
-          <aside className="arcade-board__side">
-            <ArcadeRetosPanel />
-            <ArcadeEraRulesPanel era={eraOf(level)} />
-          </aside>
-        </div>
-      )}
-    </Shell>
-  );
-}
-
-// ── An era's end: what it gave (./ArcadeEraBreakdown), and the next level ─
-
-function ArcadeEraEnd({
-  last,
-  onAdvance,
-  canAdvance,
-  onBack,
-}: {
-  last: RoundOutcome;
-  onAdvance: () => void;
-  canAdvance: boolean;
-  onBack: () => void;
-}) {
-  const { t } = useTranslation();
-  const isMobile = useMobileLayout();
-  const level = useGameStore((s) => s.level);
-  // Phones: two antesalas, the era that ended and then the next level
-  const [tab, setTab] = useState<"era" | "next">("era");
-  const end = last.eraEnd!;
-  const next = end.era + 1;
-  const eraTotal = end.rounds.reduce((n, x) => n + x.score.total, 0) + end.points;
-  const action =
-    isMobile && tab === "era" ? (
-      <ForwardButton label={t("arcade.tabNext", { level })} onNext={() => setTab("next")} onBack={onBack} />
-    ) : (
-      <StartButton
-        label={t("arcade.startEra", { era: next })}
-        onAdvance={onAdvance}
-        canAdvance={canAdvance}
-        onBack={isMobile ? () => setTab("era") : onBack}
-      />
-    );
-  const lastLevelWords = useLastWords();
-  const myName = useMyName();
-  const sideNext = (
+  const era = eraOf(level);
+  const next = <ArcadeNextPanel />;
+  // (the challenges always over the era's rules)
+  const side = (
     <>
       <ArcadeRetosPanel />
-      <ArcadeEraRulesPanel era={next} />
+      <ArcadeEraRulesPanel era={era} />
     </>
   );
   return (
     <Shell
-      ribbon={isMobile && tab === "next" ? t("arcade.tabNext", { level }) : t("arcade.eraDone", { era: end.era })}
-      tone={isMobile && tab === "next" ? "yellow" : "green"}
-      map={<ArcadeMap level={last.level + 1} />}
-      action={action}
+      ribbon={t("arcade.tabNext", { level })}
+      tone="yellow"
+      map={<ArcadeMap level={level} />}
+      action={
+        <StartButton
+          label={last.eraEnd ? t("arcade.startEra", { era }) : t("arcade.startLevel", { level })}
+          onAdvance={onAdvance}
+          canAdvance={canAdvance}
+          onBack={onBack}
+        />
+      }
     >
       <WayToNext last={last} />
-      {isMobile && tab === "next" ? (
+      {isMobile ? (
         <div className="babel-v4-panels arcade-panels arcade-panels--next">
-          <ArcadeNextPanel />
-          {sideNext}
+          {next}
+          {side}
         </div>
-      ) : isMobile ? (
-        <>
-          <ArcadeStats points={eraTotal} pointsLabel={t("arcade.statEraPoints")} />
-          <div className="babel-v4-panels babel-v4-panels--floor arcade-panels">
-            <div className="babel-v4-words">
-              <WordListDisplay lastLevelWords={lastLevelWords} columns={3} playerName={myName} />
-            </div>
-          </div>
-        </>
       ) : (
-        // Desktop, like a level's summary: the era's numbers, the last words
-        // and the next level; down the right side, the level's challenges
-        // (always on top) and the next era's rules (what it gave had its own screen before)
-        <div className="arcade-board">
-          <div className="arcade-board__main">
-            <ArcadeStats points={eraTotal} pointsLabel={t("arcade.statEraPoints")} />
-            <div className="babel-v4-panels babel-v4-panels--floor arcade-panels arcade-panels--two">
-              <div className="babel-v4-words">
-                <WordListDisplay lastLevelWords={lastLevelWords} columns={3} playerName={myName} />
-              </div>
-              <ArcadeNextPanel />
-            </div>
-          </div>
-          <aside className="arcade-board__side">{sideNext}</aside>
+        <div className="babel-v4-panels babel-v4-panels--floor arcade-board">
+          {next}
+          <aside className="arcade-board__side">{side}</aside>
         </div>
       )}
     </Shell>
@@ -510,9 +398,11 @@ function WayToNext({ last }: { last: RoundOutcome }) {
 /** The era ends whose sound was already heard */
 const heardEras = new WeakSet<RoundOutcome>();
 
-/** An era's end, first: what the whole era gave, level by level, alone */
+/** An era's end, first: what the whole era gave, level by level, and its
+ *  last level's words */
 function ArcadeEraScore({ last, onNext, onBack }: { last: RoundOutcome; onNext: () => void; onBack?: () => void }) {
   const { t } = useTranslation();
+  const next = useGameStore((s) => s.level);
   // (once the level's fanfare has passed; not again when coming back)
   useEffect(() => {
     if (heardEras.has(last)) return;
@@ -530,7 +420,7 @@ function ArcadeEraScore({ last, onNext, onBack }: { last: RoundOutcome; onNext: 
         </button>
       )}
       <button type="button" className="btn babel-climb-btn" onClick={onNext} autoFocus>
-        {t("arcade.seeSummary")} ›
+        {t("arcade.tabNext", { level: next })} ›
       </button>
     </div>
   );
@@ -543,6 +433,7 @@ function ArcadeEraScore({ last, onNext, onBack }: { last: RoundOutcome; onNext: 
     >
       <div className="arcade-era-score">
         <ArcadeEraBreakdown end={end} score={last.scoreAfter} />
+        <PlayedWords level={last.level} />
       </div>
     </Shell>
   );

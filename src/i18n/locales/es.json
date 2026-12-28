@@ -2138,12 +2138,9 @@
       "perfect": "PERFECTOS"
     },
     "statPoints": "PUNTOS",
-    "statTotal": "TOTAL",
     "statTime": "TIEMPO",
-    "statLevel": "NIVEL",
     "statEra": "ERA",
     "statLives": "VIDAS",
-    "statEraPoints": "PUNTOS ERA",
     "statGoal": "OBJETIVO",
     "threshold": "UMBRAL: EL ÚLTIMO NIVEL DE LA ERA",
     "eraBonus": "FIN DE ERA: SEGUNDOS DE VUELTA",
@@ -2180,13 +2177,9 @@
       "title": "PRÓXIMO: NIVEL {{level}}",
       "threshold": "UMBRAL: NIVEL {{level}}",
       "letters": "LETRAS",
-      "lettersLong": "PRÓXIMAS LETRAS",
       "goal": "OBJETIVO",
-      "goalLong": "PRÓXIMO OBJETIVO",
       "time": "TIEMPO",
-      "timeLong": "PRÓXIMO TIEMPO",
       "challenges": "RETOS",
-      "challengesLong": "PRÓXIMOS RETOS",
       "after": "DESPUÉS, NIVEL {{level}}",
       "thresholdTag": "ÚLTIMO NIVEL DE LA ERA · +100",
       "newEraTag": "PRIMER NIVEL DE LA ERA"
@@ -2399,6 +2392,7 @@
         "quality": "{{pct}} % DEL TABLERO"
       }
     },
+    "levelWords": "PALABRAS DEL NIVEL {{level}}",
     "levelBreakdown": "LO QUE GANASTE EN EL NIVEL {{level}}",
     "lands": {
       "0": "LAS COLINAS",
@@ -5081,6 +5075,10 @@
     "stillPlaying_other": "QUEDAN {{count}} JUGANDO",
     "podium": "PODIO",
     "newRecord": "¡NUEVO RÉCORD!",
+    "flag": "RÉCORD",
+    "runRecord": "NIVEL {{n}} · {{points}} PUNTOS",
+    "runPoints": "{{points}} PUNTOS",
+    "runShort": "{{points}} PUNTOS · A {{n}} DE TU RÉCORD",
     "record": "TU RÉCORD",
     "recordBefore": "RÉCORD ANTERIOR",
     "words": "PALABRAS",

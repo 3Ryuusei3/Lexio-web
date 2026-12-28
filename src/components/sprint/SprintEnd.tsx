@@ -1,5 +1,6 @@
 /**
- * SPRINT's end. Alone and COOPERATIVO, two screens like INFINITO's: first
+ * SPRINT's end. Alone and COOPERATIVO, the last run (SprintFinish) and two
+ * screens like INFINITO's: first
  * the points level by level, then the numbers, the levels (each opens its
  * words) and the ranking. VERSUS: the podium and everyone's numbers.
  */
@@ -32,6 +33,8 @@ import { leaveToHome } from "../../utils/leaveToHome";
 import { primeMobileKeyboard } from "../../utils/mobileKeyboard";
 import { sfx } from "../../utils/sfx";
 import { soloPlayName } from "../../utils/soloName";
+import SprintFinish from "./SprintFinish";
+import { notePlayed, wasPlayed } from "./played";
 import SprintLevels, { SprintLevelWords, SprintPoints, useLevels } from "./SprintLevels";
 import { SprintPodium, SprintTile, StandingsTable, fmt, useStandings } from "./parts";
 import Chevron from "../../atoms/Chevron";
@@ -91,6 +94,7 @@ export default function SprintEnd() {
   const navigate = useNavigate();
   const isMobile = useMobileLayout();
   const kind = useSprintStore((s) => s.kind);
+  const runId = useSprintStore((s) => s.runId);
   const lane = useSprintStore((s) => s.lane);
   const boards = useSprintStore((s) => s.boards);
   const players = useSprintStore((s) => s.players);
@@ -110,8 +114,13 @@ export default function SprintEnd() {
   const versus = kind === "versus";
   const score = lane ? laneScore(lane) : 0;
   const record = kind === "solo" && score > (bestBefore?.score ?? 0);
+  // (seen as it ended: not when coming back to this screen, nor with nothing found)
+  const [running, setRunning] = useState(() => !versus && wasPlayed(runId));
+  const run = running && !!lane && score > 0;
   useEffect(() => {
-    sfx(versus || record ? "podium" : "gameover");
+    notePlayed("");
+    // (the run has its own, in step with it)
+    if (!run) sfx(versus || record ? "podium" : "gameover");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -311,6 +320,14 @@ export default function SprintEnd() {
       </div>
       {/* Phones: outside the panel, stuck to the bottom of the screen */}
       {isMobile && actions}
+      {run && lane && (
+        <SprintFinish
+          lane={lane}
+          best={kind === "solo" ? bestBefore : null}
+          record={record}
+          onDone={() => setRunning(false)}
+        />
+      )}
     </>
   );
 }

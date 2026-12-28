@@ -49,6 +49,7 @@ import type ShuffledWordObjectType from "../../types/ShuffledWordObject";
 import type Word from "../../types/Word";
 import useSprintSounds from "./useSprintSounds";
 import { fmt, useStandings } from "./parts";
+import { notePlayed } from "./played";
 
 /** The board stays a moment with its last word before the next level */
 const LAST_WORD_LOOK_MS = 700;
@@ -106,6 +107,8 @@ export default function SprintGame({ lane, canWrite }: { lane: Lane; canWrite: b
   const kind = useSprintStore((s) => s.kind);
   const board = useSprintStore((s) => s.boards[lane.level - 1]) as SprintBoard | undefined;
   const players = useSprintStore((s) => s.players);
+  const runId = useSprintStore((s) => s.runId);
+  useEffect(() => notePlayed(runId), [runId]);
   const difficulty = useGameStore((s) => s.gameDifficulty);
   const myName = useGameStore((s) => s.playerName);
 

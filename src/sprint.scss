@@ -966,3 +966,206 @@ html:not(.mobile) .sprint-standings .sprint-table {
   animation: sparkleBurst 0.7s ease-out both;
   animation-delay: calc(var(--s) * 70ms);
 }
+
+// ── The last run, before the points (SprintFinish) ────────────────────────
+// Over INFINITO's walk (levelCrossing.scss: the layer, the sky and the
+// sign). What is on the track is moved by the component (modes/sprint/
+// finish.ts), only with transform and opacity
+.level-cross.sprint-run {
+  --era: var(--clr-sprint);
+  // (its sky, the page's own, is there at once: the points under it aren't
+  // seen before their time. What is on the track fades in)
+  animation: level-cross-out 0.45s calc(var(--total) - 0.45s) ease-in forwards;
+
+  &.is-record {
+    --era: var(--clr-accent-primary);
+  }
+  // (over the arches, which come from the middle of the screen)
+  .level-cross__sign {
+    margin-bottom: 47vh;
+  }
+  .level-cross__sign b {
+    font-size: min(11vw, 16vh, 9rem);
+    animation: level-cross-sign 0.6s var(--sign-at) cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .level-cross__sign span {
+    font-size: min(5.2vw, 6vh, 3rem);
+    animation: level-cross-sign 0.6s calc(var(--sign-at) + 0.2s) cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+// In the tile's size
+.sprint-run__track {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  font-family: var(--font-display);
+  font-size: min(13vh, 24vw);
+  line-height: 1;
+  color: var(--clr-ink);
+  animation: level-cross-in 0.35s ease-out both;
+
+  b {
+    font-weight: 400;
+    white-space: nowrap;
+  }
+}
+// At the tile's feet; from there it's taken to its place
+.sprint-run__on {
+  position: absolute;
+  top: calc(var(--foot) - 2.5em);
+  left: 50%;
+  width: calc(var(--track) / 2);
+  height: 2.5em;
+  margin-left: calc(var(--track) / -4);
+  opacity: 0;
+  transform-origin: 50% 100%;
+}
+.sprint-run__line,
+.sprint-run__gate {
+  background: linear-gradient(rgba(143, 230, 238, 0.5), rgba(143, 230, 238, 0.5)) bottom / 100% 0.05em no-repeat;
+}
+.sprint-run__line {
+  width: var(--track);
+  margin-left: calc(var(--track) / -2);
+  opacity: 0;
+}
+.sprint-run__gate {
+  --sign: var(--clr-sprint);
+  --post: var(--clr-cream);
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    top: 0.2em;
+    bottom: 0;
+    width: 0.15em;
+    background: var(--post);
+    background-clip: padding-box;
+    border: 0.035em solid var(--clr-ink);
+  }
+  &::before {
+    left: 0;
+  }
+  &::after {
+    right: 0;
+  }
+  b {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    left: -0.08em;
+    right: -0.08em;
+    padding: 0.36em 0 0.4em;
+    font-size: 0.4em;
+    line-height: 1;
+    text-align: center;
+    background: var(--sign);
+    background-clip: padding-box;
+    border: 0.09em solid var(--clr-ink);
+    border-radius: 0.3em;
+    box-shadow: 0 0.12em 0 var(--clr-ink);
+  }
+  // Not reached: still to come, as on INFINITO's map
+  &.is-next {
+    --sign: #1a5590;
+    --post: #1a5590;
+    color: #9fc4e4;
+  }
+}
+// Low, and at the arches' side: over them it was never seen
+.sprint-run__flag {
+  &::after {
+    content: "";
+    position: absolute;
+    right: -0.32em;
+    bottom: 0;
+    width: 0.12em;
+    height: 1.4em;
+    background: var(--clr-cream);
+    background-clip: padding-box;
+    border: 0.03em solid var(--clr-ink);
+    border-radius: 0.06em;
+  }
+  b {
+    position: absolute;
+    right: -0.68em;
+    bottom: 2.45em;
+    padding: 0.36em 0.4em 0.4em;
+    font-size: 0.34em;
+    line-height: 1;
+    background: var(--clr-accent-primary);
+    background-clip: padding-box;
+    border: 0.1em solid var(--clr-ink);
+    border-radius: 0.3em 0 0 0.3em;
+  }
+}
+// The tile, with the level it's on
+.sprint-run__me {
+  position: absolute;
+  z-index: 100;
+  top: calc(var(--foot) - 1em);
+  left: 50%;
+  width: 1em;
+  height: 1em;
+  margin-left: -0.5em;
+
+  &::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    left: 4%;
+    bottom: -0.12em;
+    width: 92%;
+    height: 0.2em;
+    background: var(--clr-ink);
+    border-radius: 50%;
+    opacity: 0.35;
+  }
+  b {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    background: var(--clr-cream);
+    background-clip: padding-box;
+    border: 0.05em solid var(--clr-ink);
+    border-radius: 0.24em;
+    box-shadow: 0 0.07em 0 var(--clr-ink);
+    animation: sprint-run-hop 0.26s 0.35s cubic-bezier(0.3, 0.6, 0.5, 1) infinite alternate both;
+  }
+  span {
+    font-size: 0.6em;
+    animation: sprint-run-number 0.25s ease-out;
+  }
+  .is-past & b {
+    background-color: var(--era);
+  }
+  .is-there & b {
+    animation: sprint-run-stop 0.55s ease-out both;
+  }
+}
+@keyframes sprint-run-hop {
+  from {
+    transform: rotate(-2deg);
+  }
+  to {
+    transform: translateY(-0.16em) rotate(2deg);
+  }
+}
+@keyframes sprint-run-stop {
+  35% {
+    transform: translateY(-0.3em);
+  }
+  70% {
+    transform: none;
+  }
+  85% {
+    transform: translateY(-0.05em);
+  }
+}
+@keyframes sprint-run-number {
+  from {
+    transform: scale(1.4);
+  }
+}

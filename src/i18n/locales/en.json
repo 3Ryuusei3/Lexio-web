@@ -2153,12 +2153,9 @@
       "perfect": "PERFECTS"
     },
     "statPoints": "POINTS",
-    "statTotal": "TOTAL",
     "statTime": "TIME",
-    "statLevel": "LEVEL",
     "statEra": "ERA",
     "statLives": "LIVES",
-    "statEraPoints": "ERA POINTS",
     "statGoal": "GOAL",
     "threshold": "THRESHOLD: THE ERA'S LAST LEVEL",
     "eraBonus": "END OF ERA: SECONDS BACK",
@@ -2195,13 +2192,9 @@
       "title": "NEXT: LEVEL {{level}}",
       "threshold": "THRESHOLD: LEVEL {{level}}",
       "letters": "LETTERS",
-      "lettersLong": "NEXT LETTERS",
       "goal": "GOAL",
-      "goalLong": "NEXT GOAL",
       "time": "TIME",
-      "timeLong": "NEXT TIME",
       "challenges": "CHALLENGES",
-      "challengesLong": "NEXT CHALLENGES",
       "after": "THEN, LEVEL {{level}}",
       "thresholdTag": "THE ERA'S LAST LEVEL · +100",
       "newEraTag": "THE ERA'S FIRST LEVEL"
@@ -2414,6 +2407,7 @@
         "quality": "{{pct}} % OF THE BOARD"
       }
     },
+    "levelWords": "LEVEL {{level}} WORDS",
     "levelBreakdown": "WHAT YOU GOT IN LEVEL {{level}}",
     "lands": {
       "0": "THE HILLS",
@@ -5096,6 +5090,10 @@
     "stillPlaying_other": "{{count}} STILL PLAYING",
     "podium": "PODIUM",
     "newRecord": "NEW RECORD!",
+    "flag": "RECORD",
+    "runRecord": "LEVEL {{n}} · {{points}} POINTS",
+    "runPoints": "{{points}} POINTS",
+    "runShort": "{{points}} POINTS · {{n}} OFF YOUR BEST",
     "record": "YOUR RECORD",
     "recordBefore": "PREVIOUS RECORD",
     "words": "WORDS",
