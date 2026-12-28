@@ -2,44 +2,58 @@
  * The event's test (asked for by the user): before its rewards, five short
  * games of FIESTA's, all different, one question of each and its rules
  * before it. How many are right decides how good the three rewards come:
- * normal, bronze, silver or gold. Solo, or in a room everyone at the same
- * time (the group's average).
+ * normal, bronze, silver or gold. Solo, or in a room everyone together, game
+ * by game (the group's average). The result of each one stays on view until
+ * someone goes on (asked for by the user: it used to go on by itself).
  *
  * This file is only the rules and the questions (FIESTA's generators and its
  * lists come with `makeTrial`, the first time one is played).
  */
-import type { BabelTrialGame, BabelTrialRound, EventTier } from "../../store/useBabelStore";
+import type { BabelTrial, BabelTrialGame, BabelTrialRound, EventTier } from "../../store/useBabelStore";
 
 export const TRIAL_ROUNDS = 5;
 /**
- * Time for each question, by game: about a quarter less than in a FIESTA (it
- * was too easy; asked for by the user). FÁCIL gets `KIDS_TIME` more.
+ * Time for each question, by game: about 40 % less than in a FIESTA (it was
+ * too easy; the user asked for less time twice). FÁCIL gets `KIDS_TIME` more.
  */
-const TRIAL_MS: Record<BabelTrialGame, number> = { existe: 8000, intrusa: 9000, correcta: 9000, desorden: 13000, parejas: 9000 };
+const TRIAL_MS: Record<BabelTrialGame, number> = { existe: 6000, intrusa: 7000, correcta: 7000, desorden: 10000, parejas: 7000 };
 export const KIDS_TIME = 1.4;
 export const trialMs = (game: BabelTrialGame, kids = false) => TRIAL_MS[game] * (kids ? KIDS_TIME : 1);
 /** Words to choose from: four, so that guessing them all is worth little
  *  (DESORDEN has none; with ¿EXISTE?'s yes or no, half were right by luck) */
 export const TRIAL_OPTIONS = 4;
-/** The right answer stays on view this long before the next question */
-export const TRIAL_SHOW_MS = 1100;
 /** Right answers needed for each: normal, bronze, silver, gold */
 export const TRIAL_TIERS = [0, 2, 4, 5] as const;
 
 export const trialTier = (hits: number): EventTier =>
   hits >= TRIAL_TIERS[3] ? 3 : hits >= TRIAL_TIERS[2] ? 2 : hits >= TRIAL_TIERS[1] ? 1 : 0;
 
-/** A room: the average of who finished (nobody: none right) */
-export const groupHits = (hits: Record<string, number>) => {
-  const all = Object.values(hits);
-  return all.length ? Math.round(all.reduce((s, n) => s + n, 0) / all.length) : 0;
+/** Has this player done that game? */
+export const hasAnswered = ({ hits, answers }: Pick<BabelTrial, "hits" | "answers">, player: string, at: number) =>
+  hits[player] !== undefined || typeof answers?.[player]?.[at] === "boolean";
+
+/** How many right it comes to: alone, theirs; a room, the average of each
+ *  game among who answered it (someone who left or came late counts for the
+ *  ones they played; nobody: none right) */
+export const trialTotal = ({ hits, answers = {} }: Pick<BabelTrial, "hits" | "answers">) => {
+  let total = 0;
+  for (let i = 0; i < TRIAL_ROUNDS; i++) {
+    const got = [
+      ...Object.entries(answers).flatMap(([id, a]) =>
+        hits[id] === undefined && typeof a[i] === "boolean" ? [a[i] ? 1 : 0] : [],
+      ),
+      ...Object.values(hits).map((n) => n / TRIAL_ROUNDS),
+    ];
+    if (got.length) total += got.reduce((s, n) => s + n, 0) / got.length;
+  }
+  return Math.round(total + 1e-9);
 };
 
 /** A room: the rules of a game go on their own after this (alone they wait) */
 export const TRIAL_HOWTO_MS = 12000;
-/** The longest a room waits for the last one to finish */
-export const trialMaxMs = (rounds: BabelTrialRound[], kids = false) =>
-  rounds.reduce((sum, r) => sum + TRIAL_HOWTO_MS + trialMs(r.game, kids) + TRIAL_SHOW_MS + 1400, 6000);
+/** The longest a room waits for the last one's answer to a game (its rules,
+ *  its tiles coming down, its time and a slow connection) */
+export const trialWaitMs = (game: BabelTrialGame, kids = false) => TRIAL_HOWTO_MS + 1400 + trialMs(game, kids) + 4000;
 
 /** The example of each game's rules (`right`: the option marked; a test
  *  checks them) */

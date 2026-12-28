@@ -1,7 +1,9 @@
 /**
  * INFINITO arcade's end, two screens: first the points era by era (like an
- * era's end, with the final score), then the stats like BABEL's: six
- * numbers (the last goal among them), where the points came from, the last words and the ranking.
+ * era's end, with the final score) and, under them, the last level's words
+ * (asked for by the user: not behind a tab); then the stats like BABEL's: six
+ * numbers (the last goal among them), where the points came from and the
+ * ranking.
  */
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -61,9 +63,8 @@ export default function ArcadeLost({
   const level = useGameStore((s) => s.level);
   const totalPoints = useGameStore((s) => s.totalPoints);
   const perfects = useGameStore((s) => s.numberOfPerfectRounds);
-  // Phones: the points, the last game (its era and rules, its words) and
-  // the ranking
-  const [tab, setTab] = useState<"summary" | "last" | "ranking">("summary");
+  // Phones: the points and the ranking
+  const [tab, setTab] = useState<"summary" | "ranking">("summary");
   // First the points era by era, then the stats
   const [step, setStep] = useState<"points" | "stats">("points");
 
@@ -71,7 +72,7 @@ export default function ArcadeLost({
     return (
       <>
         <LevelFailed last={last} />
-        <ArcadeFinalPoints run={run} level={level} onExit={onExit} onNext={() => setStep("stats")} />
+        <ArcadeFinalPoints run={run} level={level} words={words} myName={myName} onExit={onExit} onNext={() => setStep("stats")} />
       </>
     );
 
@@ -95,12 +96,6 @@ export default function ArcadeLost({
 
   const breakdown = <ArcadeScoreBreakdown totals={run.totals} score={totalPoints} footer={placementNote} />;
 
-  const wordsPanel = (
-    <div className="babel-v4-words arcade-lost__words">
-      <WordListDisplay lastLevelWords={words} columns={3} title={t("arcade.end.lastWords", { level })} playerName={myName} />
-    </div>
-  );
-
   return (
     <Shell
       ribbon={t("game.lost")}
@@ -113,7 +108,6 @@ export default function ArcadeLost({
         <SegmentedTabs
           tabs={[
             { key: "summary", label: t("arcade.end.tabPoints") },
-            { key: "last", label: t("arcade.end.tabLast") },
             { key: "ranking", label: t("common.ranking") },
           ]}
           active={tab}
@@ -135,7 +129,6 @@ export default function ArcadeLost({
       {isMobile ? (
         <>
           {tab === "summary" && <div className="babel-v4-panels arcade-panels arcade-panels--next">{breakdown}</div>}
-          {tab === "last" && <div className="babel-v4-panels arcade-panels arcade-panels--next">{wordsPanel}</div>}
           <div className="score__container--box dark w100 mobile-ranking" hidden={tab !== "ranking"}>
             {ranking}
           </div>
@@ -143,7 +136,6 @@ export default function ArcadeLost({
       ) : (
         <div className="babel-v4-panels babel-v4-panels--end arcade-panels">
           {breakdown}
-          {wordsPanel}
           <div className="score__container--box pos-rel arcade-lost__ranking">{ranking}</div>
         </div>
       )}
@@ -151,20 +143,25 @@ export default function ArcadeLost({
   );
 }
 
-/** The game's end, first: every era's points (its levels, its prize) and
- *  the final score */
+/** The game's end, first: every era's points (its levels, its prize), the
+ *  final score and the words of the level it ended in */
 function ArcadeFinalPoints({
   run,
   level,
+  words,
+  myName,
   onExit,
   onNext,
 }: {
   run: ArcadeRun;
   level: number;
+  words: Word[];
+  myName?: string;
   onExit: () => void;
   onNext: () => void;
 }) {
   const { t } = useTranslation();
+  const isMobile = useMobileLayout();
   // The finished eras, then the one the game ended in (its levels, no prize)
   const current = run.era.rounds;
   const rows = [
@@ -183,6 +180,32 @@ function ArcadeFinalPoints({
   ];
   const sum = (of: (r: (typeof rows)[number]) => number) => rows.reduce((n, r) => n + of(r), 0);
   const name = (era: number) => t("arcade.era", { era });
+  // Computers, more than three eras: their table on the left; the final
+  // score and, under it, the words on the right (all of it in the window)
+  const split = !isMobile && rows.length > 3;
+  const finalScore = (
+    <ul className="babel-summary__rows arcade-era-prize">
+      <li className="babel-row babel-score__line babel-row--total arcade-score__line">
+        <span className="babel-score__label">
+          <span>
+            {t("arcade.end.finalScore")} <small>{t("arcade.end.finalDetail", { count: run.eras.length, level })}</small>
+          </span>
+        </span>
+        <b className="babel-score__points">{fmtNum(run.score)}</b>
+      </li>
+    </ul>
+  );
+  const lastWords = (columns: number) =>
+    words.length > 0 && (
+      <div className="babel-v4-words arcade-final__words">
+        <WordListDisplay
+          lastLevelWords={words}
+          columns={columns}
+          title={t("arcade.end.lastWords", { level })}
+          playerName={myName}
+        />
+      </div>
+    );
   const action = (
     <div className="arcade-actions">
       <button type="button" className="btn btn--ghost arcade-actions__exit" onClick={onExit}>
@@ -202,59 +225,61 @@ function ArcadeFinalPoints({
       map={<ArcadeMap level={level} mark="lost" />}
       className="arcade-screen--lost arcade-screen--final"
     >
-      <div className="arcade-era-score">
+      <div className={`arcade-era-score ${split ? "is-split" : ""}`}>
         <BabelPanel tone="yellow" label={t("arcade.end.byEra")} className="arcade-era-breakdown arcade-final">
-          <table className="arcade-era-table arcade-final__table">
-            <thead>
-              <tr>
-                <th scope="col" />
-                <th scope="col">
-                  <span>{t("arcade.end.colLevels")}</span>
-                </th>
-                <th scope="col">
-                  <span>{t("arcade.end.colPoints")}</span>
-                </th>
-                <th scope="col">
-                  <span>{t("arcade.end.colPrize")}</span>
-                </th>
-                <th scope="col" className="is-era">
-                  <span>{t("arcade.end.colTotal")}</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r.era} className={r.done ? "" : "is-open"}>
-                  <th scope="row">
-                    {name(r.era)}
-                    {!r.done && <small> {t("arcade.end.unfinished")}</small>}
+          <div className="arcade-final__eras">
+            <table className={`arcade-era-table arcade-final__table ${rows.length > 8 ? "is-long" : ""}`}>
+              <thead>
+                <tr>
+                  <th scope="col" />
+                  <th scope="col">
+                    <span>{t("arcade.end.colLevels")}</span>
                   </th>
-                  <td>{r.levels}</td>
-                  <td>{r.rounds ? `+${fmtNum(r.rounds)}` : "–"}</td>
-                  <td>{r.points ? `+${fmtNum(r.points)}` : "–"}</td>
-                  <td className="is-era">{fmtNum(r.rounds + r.points)}</td>
+                  <th scope="col">
+                    <span>{t("arcade.end.colPoints")}</span>
+                  </th>
+                  <th scope="col">
+                    <span>{t("arcade.end.colPrize")}</span>
+                  </th>
+                  <th scope="col" className="is-era">
+                    <span>{t("arcade.end.colTotal")}</span>
+                  </th>
                 </tr>
-              ))}
-              <tr className="is-total">
-                <th scope="row">{t("arcade.end.total")}</th>
-                <td>{sum((r) => r.levels)}</td>
-                <td>{fmtNum(sum((r) => r.rounds))}</td>
-                <td>{fmtNum(sum((r) => r.points))}</td>
-                <td className="is-era">{fmtNum(sum((r) => r.rounds + r.points))}</td>
-              </tr>
-            </tbody>
-          </table>
-          <ul className="babel-summary__rows arcade-era-prize">
-            <li className="babel-row babel-score__line babel-row--total arcade-score__line">
-              <span className="babel-score__label">
-                <span>
-                  {t("arcade.end.finalScore")} <small>{t("arcade.end.finalDetail", { n: run.eras.length, level })}</small>
-                </span>
-              </span>
-              <b className="babel-score__points">{fmtNum(run.score)}</b>
-            </li>
-          </ul>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.era} className={r.done ? "" : "is-open"}>
+                    <th scope="row">
+                      {name(r.era)}
+                      {!r.done && <small> {t("arcade.end.unfinished")}</small>}
+                    </th>
+                    <td>{r.levels}</td>
+                    <td>{r.rounds ? `+${fmtNum(r.rounds)}` : "–"}</td>
+                    <td>{r.points ? `+${fmtNum(r.points)}` : "–"}</td>
+                    <td className="is-era">{fmtNum(r.rounds + r.points)}</td>
+                  </tr>
+                ))}
+                <tr className="is-total">
+                  <th scope="row">{t("arcade.end.total")}</th>
+                  <td>{sum((r) => r.levels)}</td>
+                  <td>{fmtNum(sum((r) => r.rounds))}</td>
+                  <td>{fmtNum(sum((r) => r.points))}</td>
+                  <td className="is-era">{fmtNum(sum((r) => r.rounds + r.points))}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          {!split && finalScore}
         </BabelPanel>
+        {split ? (
+          <div className="arcade-final__side">
+            <BabelPanel tone="yellow">{finalScore}</BabelPanel>
+            {lastWords(words.length > 12 ? 4 : 3)}
+          </div>
+        ) : (
+          // (computers: wide and low, three rows at most)
+          lastWords(isMobile ? 3 : Math.max(4, Math.ceil(words.length / 3)))
+        )}
       </div>
     </Shell>
   );

@@ -19,7 +19,6 @@ import {
   BASE_EFFECTS,
   RELIC_TOTEM_SHARE,
   CRESCENDO_GAP_MS,
-  CRESCENDO_MAX,
   dominoes,
   babelWordPoints,
   computeEffects,
@@ -95,6 +94,7 @@ import {
   TILE_X2_ID,
 } from "./tiles";
 import { showToast } from "../../atoms/Toast";
+import { lifelineDue, lifelineSound, lifelineWords, pickLifeline } from "../lifeline";
 import { WORDLIST_COLUMNS } from "../../utils/wordColumns";
 import { usePlayLanguage } from "../../i18n/playLanguage";
 
@@ -267,6 +267,10 @@ export interface BabelStatus {
   comboStep: number;
   /** Crescendo: what each word in a row adds (0: no Crescendo) */
   crescendoStep: number;
+  /** …up to this (1: +100 %) */
+  crescendoMax: number;
+  /** Remate: what its words are worth (×3) */
+  finaleMultiplier: number;
   /** Racha: words it takes (0: no Racha) and the time they have */
   streakWords: number;
   streakWindowMs: number;
@@ -954,6 +958,26 @@ export default function useBabelFloor({
     return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active, observer, lexioUntil, lexioTuning]);
+  // SALVAVIDAS: the last seconds without the goal, some words started (once a
+  // floor; not with Venda; with the whole list in the fog, when it lifts)
+  const lifeline =
+    active && !observer && boardWords > 0 && goal > 0 && !effects.noIdleHints && lifelineDue(timeLeftMs, goalReached);
+  const lifelineSecond = lifeline ? Math.ceil(timeLeftMs / 1000) : 0;
+  useEffect(() => {
+    const st = useBabelStore.getState();
+    const view = hintView?.current;
+    if (!lifeline || st.lifeline?.length || view?.listHidden) return;
+    const given = pickLifeline(
+      possibleWords.filter((w) => !found.some((f) => f.word === w) && !view?.blockedWords?.includes(w)),
+      [...(view?.shown ?? []), ...(st.lexio?.hints ?? [])],
+      shareOf(lifelineWords(boardWords), share),
+      new Set((view?.secretLetters ?? "").toLowerCase()),
+    );
+    if (!given.length) return;
+    st.patch({ lifeline: given });
+    lifelineSound();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lifeline, lifelineSecond]);
   // (Adrenalina: when the challenges show)
   const revealAt = revealPct(floor, gameDifficulty, effects);
   useEffect(() => {
@@ -1097,7 +1121,9 @@ export default function useBabelFloor({
         // LEXIO dorado: a coin every few words found in a step
         if (effects.lexioCoinEvery) {
           lexioGoldRef.current += 1;
-          if (lexioGoldRef.current % effects.lexioCoinEvery === 0) coin(sourceCard(run.cards, "lexioCoins"), 1);
+          if (lexioGoldRef.current % effects.lexioCoinEvery === 0) {
+            coin(sourceCard(run.cards, "lexioCoins"), effects.lexioCoins);
+          }
         }
       }
       {
@@ -1251,7 +1277,7 @@ export default function useBabelFloor({
         const c = crescendoRef.current;
         const t = Date.now();
         const n = t - c.at <= CRESCENDO_GAP_MS ? c.n : 0;
-        if (!cold) times("crescendo", 1 + Math.min(CRESCENDO_MAX, n * effects.crescendoStep));
+        if (!cold) times("crescendo", 1 + Math.min(effects.crescendoMax, n * effects.crescendoStep));
         crescendoRef.current = { n: n + 1, at: t };
       }
       // Palabra de oro (event): coins and points
@@ -1260,9 +1286,9 @@ export default function useBabelFloor({
         coin("golden", EVENT_GOLDEN_COINS);
       }
       if (tile.double) pts(TILE_X2_ID, babelWordPoints(w.word, POINTS_PER_LETTER, effects));
-      // Remate: ×3 (its points twice more)
+      // Remate: ×3 (its points twice more; Eco, ×5)
       if (effects.finaleMs && timeLeftNowRef.current <= effects.finaleMs) {
-        pts("finale", 2 * babelWordPoints(w.word, POINTS_PER_LETTER, effects));
+        pts("finale", (effects.finaleMultiplier - 1) * babelWordPoints(w.word, POINTS_PER_LETTER, effects));
       }
       // Techo: past the goal a word scores nothing (a coin every few)
       const afterGoal = wordsAtGoalRef.current !== null && nth >= wordsAtGoalRef.current;
@@ -1369,7 +1395,7 @@ export default function useBabelFloor({
       if (started) {
         mode = lexioRunOf(lexio, now, started.sign);
         if (started.sign) pauseClock(LEXIO_BANNER_MS / 1000, timeLeftNowRef.current);
-        // MODO LEXIO shows how 3 to 6 missing words start (SÚPER, two more;
+        // MODO LEXIO shows how 4 to 7 missing words start (SÚPER, two more;
         // HIPER, a letter of every missing word)
         const starts = lexioTier(started.tier, goalReached, 1, possibleWords.length).starts;
         hints = [
@@ -1801,6 +1827,8 @@ export default function useBabelFloor({
       comboCap: effects.comboCap,
       comboStep: effects.comboStep,
       crescendoStep: effects.crescendoStep,
+      crescendoMax: effects.crescendoMax,
+      finaleMultiplier: effects.finaleMultiplier,
       streakWords: effects.streakSeconds ? STREAK_WORDS : 0,
       streakWindowMs: STREAK_WINDOW_MS,
       scholarLetter: active ? effects.scholarLetter : "",

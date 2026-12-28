@@ -1,5 +1,7 @@
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+
+import LifelineIcon from "./LifelineIcon";
 
 interface RoundTimerProps {
   timeLeft: number;
@@ -23,8 +25,8 @@ interface RoundTimerProps {
   /** A mark on the ring (when the challenges' letters show): still to
    *  come, or gone */
   mark?: { pct: number; state: "pending" | "hit" | "missed" };
-  /** A moment's label under the clock (the key restarts it) */
-  toast?: { id: number; text: string };
+  /** SALVAVIDAS given (modes/lifeline): its little sign, for a moment */
+  lifeline?: boolean;
 }
 
 const R = 44;
@@ -50,7 +52,7 @@ export default function RoundTimer({
   hideSeconds = false,
   stopped = false,
   mark,
-  toast,
+  lifeline = false,
 }: RoundTimerProps) {
   const { t } = useTranslation();
   const seconds = Math.max(0, Math.ceil(timeLeft / 1000));
@@ -127,17 +129,31 @@ export default function RoundTimer({
         <small className="round-timer__unit">{t("game.secondsShort")}</small>
       </span>
       </div>
+      {lifeline && <LifelineSign />}
       {urgent && !hideSeconds && (
         <span className="round-timer__warning" role="status">
           {t("game.lastSecondsWarning")}
         </span>
       )}
-      {toast && (
-        <span key={toast.id} className="round-timer__toast" role="status">
-          {toast.text}
-        </span>
-      )}
     </div>
+  );
+}
+
+/** SALVAVIDAS: a lifebuoy and its name under the clock, a moment, as its
+ *  letters show up in the list (nothing to read: asked for by the user) */
+function LifelineSign() {
+  const { t } = useTranslation();
+  const [gone, setGone] = useState(false);
+  if (gone) return null;
+  return (
+    <span
+      className="round-timer__lifeline"
+      role="status"
+      onAnimationEnd={(e) => e.target === e.currentTarget && setGone(true)}
+    >
+      <LifelineIcon />
+      {t("game.lifeline")}
+    </span>
   );
 }
 

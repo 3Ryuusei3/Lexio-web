@@ -3,11 +3,13 @@ import { useEffect, useRef } from "react";
 import useGameStore from "../../store/useGameStore";
 import { playSound } from "../../utils/sound";
 
-/** Plays a sound once when the screen opens (floor passed, run lost…) */
-export default function useBabelSound(src: string) {
+/** Plays a sound once when the screen opens (floor passed, run lost…; none:
+ *  something else plays it) */
+export default function useBabelSound(src: string | null) {
   const volume = useGameStore((s) => s.volume);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   useEffect(() => {
+    if (!src) return;
     if (!audioRef.current) {
       audioRef.current = new Audio(src);
       audioRef.current.volume = volume;

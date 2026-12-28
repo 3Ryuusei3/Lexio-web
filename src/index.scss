@@ -6873,7 +6873,7 @@ html.is-round-won body::after {
     background: var(--clr-lose);
   }
 }
-.game-hud:has(.round-timer--urgent)
+.game-hud:has(.round-timer--urgent, .round-timer__lifeline)
   + .game__container
   .warning-message--default {
   visibility: hidden;
@@ -11715,9 +11715,6 @@ html:not(.mobile) .sprint-end__ranking {
   justify-content: center;
   margin: 0;
 }
-.arcade-lost__words {
-  gap: 0.75rem;
-}
 // The game's end: where it landed in the ranking, at the breakdown's foot
 .arcade-breakdown__footer {
   margin-top: auto;
@@ -13164,43 +13161,76 @@ h5:has(> .fit-text),
     opacity: 0.25;
   }
 }
-// The streak going up: a moment under the clock
-.round-timer__toast {
+// SALVAVIDAS: a lifebuoy and its name under the clock, a moment, where the
+// last seconds' warning goes (which waits if they ever meet)
+.round-timer__lifeline {
   position: absolute;
-  top: calc(100% + 0.625rem);
+  top: calc(100% + 1.125rem);
   left: 50%;
   translate: -50% 0;
-  z-index: 6;
-  padding: 0.25rem 0.875rem;
+  z-index: 7;
+  display: flex;
+  align-items: center;
+  gap: 0.4375rem;
+  padding: 0.25rem 1rem 0.25rem 0.375rem;
   white-space: nowrap;
-  font-size: 0.9375rem;
+  font-size: 1.125rem;
   color: var(--clr-ink);
-  background: var(--clr-still);
+  background: var(--clr-win);
   border: var(--ink-w) solid var(--clr-ink);
   border-radius: 999px;
+  background-clip: padding-box;
   box-shadow: 0 0.25rem 0 var(--clr-ink);
   pointer-events: none;
-  animation: round-timer-toast 2.2s cubic-bezier(0.34, 1.6, 0.64, 1) both;
+  animation: round-timer-lifeline 2.4s cubic-bezier(0.34, 1.6, 0.64, 1) both;
+
+  > .lifeline-icon {
+    width: 1.875rem;
+    height: 1.875rem;
+    animation: lifeline-roll 0.7s cubic-bezier(0.3, 1.3, 0.5, 1) both;
+  }
+  ~ .round-timer__warning {
+    visibility: hidden;
+  }
 }
-.mobile .round-timer__toast {
-  top: calc(100% + 0.25rem);
-  padding: 0.0625rem 0.5rem;
-  font-size: 0.625rem;
+// (phones: only the lifebuoy, on the clock's corner; the sign fell on the
+// letters, just when they are needed the most)
+.mobile .round-timer__lifeline {
+  top: auto;
+  bottom: -0.375rem;
+  left: auto;
+  right: -0.625rem;
+  translate: none;
+  gap: 0;
+  padding: 0;
+  font-size: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+
+  > .lifeline-icon {
+    width: 2rem;
+    height: 2rem;
+  }
 }
-@keyframes round-timer-toast {
+@keyframes round-timer-lifeline {
   0% {
     opacity: 0;
     scale: 0.6;
   }
   15%,
-  80% {
+  85% {
     opacity: 1;
     scale: 1;
   }
   100% {
     opacity: 0;
     scale: 0.95;
-    visibility: hidden;
+  }
+}
+@keyframes lifeline-roll {
+  from {
+    transform: rotate(-200deg);
   }
 }
 // The goal reached on time: a line under the goal's ribbon
@@ -13227,11 +13257,6 @@ h5:has(> .fit-text),
 }
 // Desktop: the long word's moment goes beside the clock (the board's
 // ribbon is under it)
-html:not(.mobile) .round-timer__toast {
-  top: 50%;
-  left: calc(100% + 0.75rem);
-  translate: 0 -50%;
-}
 // Host: take a player out of the room (a second tap confirms)
 .kick-btn {
   flex: none;
@@ -13724,6 +13749,103 @@ html:not(.mobile) .arcade-era-table--level {
   }
   tr.is-open td:not(.is-era) {
     color: var(--clr-text-secondary);
+  }
+}
+// …and under it, the words of the level it ended in
+.arcade-final__words .word-review__list {
+  margin-block: auto;
+}
+html:not(.mobile) .arcade-screen--final .arcade-era-score {
+  flex-direction: column;
+  gap: 1.375rem;
+  overflow: visible;
+
+  // (many eras: only their rows slide; the total, the final score and the
+  // words stay in view)
+  > .babel-panel {
+    display: flex;
+    flex: 0 1 auto;
+    flex-direction: column;
+    min-height: 0;
+  }
+  > .arcade-final__words {
+    flex: none;
+    width: 100%;
+  }
+  .arcade-final__eras {
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  .arcade-final__table {
+    thead th,
+    .is-total > * {
+      position: sticky;
+      z-index: 1;
+    }
+    thead th {
+      top: 0;
+      background: var(--clr-dark);
+    }
+    .is-total > * {
+      bottom: 0;
+    }
+  }
+  // (more than three eras: the table | the final score and the words)
+  &.is-split {
+    flex-direction: row;
+    align-items: stretch;
+    gap: 1.25rem;
+    width: 100%;
+
+    > .babel-panel {
+      flex: 1.35 1 0;
+    }
+    .arcade-final__eras {
+      margin-block: auto;
+    }
+    .arcade-final__table:not(.is-long) tbody tr > * {
+      padding-block: 0.5rem;
+    }
+    .arcade-score__line small {
+      display: block;
+      margin: 0;
+    }
+  }
+  .arcade-final__side {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 1.375rem;
+    min-width: 0;
+
+    > .arcade-final__words {
+      display: flex;
+      flex: 1 1 auto;
+
+      > .word-review {
+        flex: 1 1 auto;
+      }
+    }
+    .arcade-era-prize {
+      margin: 0;
+    }
+    .word-review__list {
+      gap: 0.125rem 0.875rem;
+    }
+  }
+  // (many eras: lower rows, so more of them fit)
+  .arcade-final__table.is-long tbody tr:not(.is-total) > * {
+    padding-block: 0.0625rem;
+    line-height: 1.15;
+  }
+  .word-review__list {
+    gap: 0 1.375rem;
+  }
+  .word-review__word {
+    font-size: 1.125rem;
   }
 }
 
@@ -15371,6 +15493,31 @@ html:not(.mobile) .game__container--home > .h-section > .home__container.home__c
   > .history-rounds__see {
     margin-left: 0.25rem;
   }
+}
+// (a perfect round: the map's blue star on its top left corner)
+.history-floors .babel-row.is-perfect,
+.history-rounds li.history-rounds__row.is-perfect {
+  position: relative;
+}
+.history-star {
+  position: absolute;
+  top: -0.375rem;
+  left: -0.4375rem;
+  width: 1.375rem;
+  height: 1.375rem;
+  pointer-events: none;
+
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}
+.history-rounds .history-star {
+  top: 0;
+  left: -0.8125rem;
+  width: 1.125rem;
+  height: 1.125rem;
 }
 .history-floors__word {
   font-style: normal;

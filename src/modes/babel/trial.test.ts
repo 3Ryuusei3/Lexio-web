@@ -42,11 +42,11 @@ import { useRoomRealtimeStore } from "../../realtime/roomRealtime";
 import { correcta, desorden, existe, intrusa } from "../fiesta/games";
 import { seededRng } from "../fiesta/words";
 import { CARD_BY_ID } from "./cards";
-import { EVENT_POOL, chooseEvent, finishTrial, startTrial } from "./controller";
+import { EVENT_POOL, answerTrial, chooseEvent, finishTrial, startTrial } from "./controller";
 import babelMode from "./index";
 import { sendBabelAction } from "./room";
 import { EVENT_POWER } from "./eventRewards";
-import { TRIAL_EXAMPLES, TRIAL_OPTIONS, TRIAL_ROUNDS, TRIAL_TIERS, groupHits, makeTrial, trialMs, trialTier } from "./trial";
+import { TRIAL_EXAMPLES, TRIAL_OPTIONS, TRIAL_ROUNDS, TRIAL_TIERS, makeTrial, trialMs, trialTier, trialTotal } from "./trial";
 import { BOSS_FLOOR } from "./floors";
 
 const SLOW_TEST_MS = 60_000;
@@ -140,8 +140,14 @@ describe("the event's game: its questions", () => {
 
   it("medals, and a room's average", () => {
     expect([0, 1, 2, 3, 4, 5].map(trialTier)).toEqual([0, 0, 1, 1, 2, 3]);
-    expect(groupHits({})).toBe(0);
-    expect(groupHits({ a: 5, b: 2 })).toBe(4);
+    expect(trialTotal({ hits: {} })).toBe(0);
+    expect(trialTotal({ hits: { a: 5, b: 2 } })).toBe(4);
+    const [y, n] = [true, false];
+    expect(trialTotal({ hits: {}, answers: { a: [y, y, y, y, y], b: [y, y, n, n, n] } })).toBe(4);
+    // (who left after two games counts for those two)
+    expect(trialTotal({ hits: {}, answers: { a: [y, y, y, y, n], b: [y, y, null, null, null] } })).toBe(4);
+    // (and one with an older app, by how many it got)
+    expect(trialTotal({ hits: { b: 0 }, answers: { a: [y, y, y, y, y] } })).toBe(3);
   });
 });
 
@@ -227,25 +233,58 @@ describe("the event's game: in a room", () => {
     });
   });
 
-  it("no votes before it ends; it ends when everyone has finished", () => {
+  const answer = (right: boolean, at = run().eventTrial!.at!) => sendBabelAction({ type: "trialAnswer", at, right });
+
+  it("game by game: everyone answers, all see the result, and whoever steers goes on", () => {
     sendBabelAction({ type: "eventVote", option: "push" });
-    expect(run().eventVotes).toEqual({});
+    expect(run().eventVotes).toEqual({}); // (no votes before it ends)
     sendBabelAction({ type: "trialStart" });
-    expect(run().eventTrial!.state).toBe("play");
-    sendBabelAction({ type: "trialDone", hits: 5 });
-    sendBabelAction({ type: "trialDone", hits: 0 }); // (only the first counts)
-    expect(run().eventTrial).toMatchObject({ state: "play", hits: { "1": 5 } });
-    finishTrial(2, 2);
+    expect(run().eventTrial).toMatchObject({ state: "play", at: 0, shown: false });
+    for (let i = 0; i < TRIAL_ROUNDS; i++) {
+      answer(true);
+      answer(false); // (only the first counts)
+      expect(run().eventTrial).toMatchObject({ at: i, shown: false });
+      sendBabelAction({ type: "trialNext" }); // (not before the result)
+      expect(run().eventTrial!.at).toBe(i);
+      answerTrial(i, i < 2, 2);
+      expect(run().eventTrial).toMatchObject({ state: "play", at: i, shown: true });
+      sendBabelAction({ type: "trialNext" });
+    }
     expect(run()).toMatchObject({ eventTier: 2, eventTrial: { state: "over", total: 4 } });
     expect(run().voteEndsAt).toBeGreaterThan(Date.now());
     sendBabelAction({ type: "eventVote", option: "push" });
     expect(run().eventVotes).toEqual({ "1": "push" });
   });
 
-  it("who steers can stop waiting: who finished counts", () => {
+  it("who steers can stop waiting; an answer on its way still counts, one to an earlier game doesn't", () => {
     sendBabelAction({ type: "trialStart" });
-    sendBabelAction({ type: "trialDone", hits: 5 });
+    answer(true);
     sendBabelAction({ type: "trialClose" });
-    expect(run()).toMatchObject({ eventTier: 3, eventTrial: { state: "over", total: 5 } });
+    expect(run().eventTrial).toMatchObject({ at: 0, shown: true });
+    answerTrial(0, true, 2);
+    expect(run().eventTrial!.answers!["2"][0]).toBe(true);
+    sendBabelAction({ type: "trialNext" });
+    answerTrial(0, false, 2);
+    expect(run().eventTrial).toMatchObject({ at: 1, shown: false });
+    expect(run().eventTrial!.answers!["2"]).toEqual([true, null, null, null, null]);
+  });
+
+  it("nobody is waited for more than a while", () => {
+    vi.useFakeTimers();
+    sendBabelAction({ type: "trialStart" });
+    vi.advanceTimersByTime(40_000);
+    expect(run().eventTrial).toMatchObject({ at: 0, shown: true });
+    vi.useRealTimers();
+  });
+
+  it("a phone with an older app plays the five on its own and says how many", () => {
+    sendBabelAction({ type: "trialStart" });
+    finishTrial(0, 2);
+    for (let i = 0; i < TRIAL_ROUNDS; i++) {
+      answer(true);
+      expect(run().eventTrial!.shown).toBe(true); // (it isn't waited for)
+      sendBabelAction({ type: "trialNext" });
+    }
+    expect(run().eventTrial).toMatchObject({ state: "over", total: 3 });
   });
 });

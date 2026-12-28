@@ -217,6 +217,16 @@ describe("BABEL rooms", () => {
     expect(useBabelStore.getState().echoPending).toBe(false);
   });
 
+  it("Eco doubles a strategy card too, and is used up", async () => {
+    const { addCard } = await import("./controller");
+    useBabelStore.setState({ cards: [], echoPending: false, scissorsPending: false });
+    addCard("echo");
+    addCard("fate");
+    const run = useBabelStore.getState();
+    expect(run.cards.find((c) => c.id === "fate")?.power).toBe(2);
+    expect([run.echoPending, run.scissorsPending]).toEqual([false, false]);
+  });
+
   it("an elite floor won: everyone votes a relic, then the rare card", () => {
     useBabelStore.setState({ elite: true, cards: [], coins: 0 });
     completeFloor(outcome);
@@ -672,7 +682,7 @@ describe("BABEL crossroads: elite floors", () => {
   };
 
   it("the normal path: one of your cards improved for free, then the card choice", () => {
-    // (a strategy can't be improved, nor a card that already is)
+    // (a card that already is improved can't be again)
     const run = passNormal([
       { id: "hourglass", upgraded: false },
       { id: "greed", upgraded: false },
@@ -680,7 +690,7 @@ describe("BABEL crossroads: elite floors", () => {
       { id: "shorties", upgraded: true },
     ]);
     expect([run.phase, run.forging, run.canSkip]).toEqual(["choice", true, false]);
-    expect(run.choice).toEqual(["hourglass", "greed"]);
+    expect(run.choice).toEqual(["hourglass", "greed", "fate"]);
     chooseCard("greed");
     const after = useBabelStore.getState();
     expect(after.cards.find((c) => c.id === "greed")?.upgraded).toBe(true);
@@ -695,7 +705,7 @@ describe("BABEL crossroads: elite floors", () => {
   });
 
   it("the normal path with nothing to improve: coins; other floors, nothing", () => {
-    const run = passNormal([{ id: "fate", upgraded: false }]);
+    const run = passNormal([{ id: "fate", upgraded: true }]);
     expect([run.phase, run.forging, run.coins]).toEqual(["choice", false, PATH_COINS]);
     const other = passNormal([{ id: "hourglass", upgraded: false }], 5);
     expect([other.phase, other.forging, other.coins]).toEqual(["choice", false, 0]);

@@ -96,12 +96,13 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
       flyHeart(() => chooseCard(id));
     } else chooseCard(id);
   };
-  // Pacts Tijeras can't cut, advantages Eco can't double: said on the card
-  const noPowerBadge = (id: string) => {
+  // (none in play since December 2026: a card Tijeras can't cut or Eco can't
+  // double says so)
+  const cardNote = (id: string) => {
     const c = CARD_BY_ID[id];
     if (!c || c.instant || c.scalable || forging) return undefined;
     if (scissorsPending && c.kind === "pact") return t("babel.power.noCut");
-    if (echoPending && c.kind === "advantage") return t("babel.power.noDouble");
+    if (echoPending && c.kind !== "pact") return t("babel.power.noDouble");
     return undefined;
   };
 
@@ -175,7 +176,7 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
               ? lastPicked.includes(id)
                 ? t("babel.review.picked")
                 : undefined
-              : noPowerBadge(id)
+              : cardNote(id)
           }
           variant={isMobile || many > 4 ? "wide" : "tall"}
           selected={
@@ -255,7 +256,8 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
                     blessPending && t("babel.power.blessPending"),
                     secondPick && t("babel.power.wildcardSecond"),
                     echoPending && t("babel.power.echoPending"),
-                    scissorsPending && t("babel.power.scissorsPending"),
+                    // (Eco sets both: it says its own)
+                    scissorsPending && !echoPending && t("babel.power.scissorsPending"),
                   ]
                     .filter(Boolean)
                     .join(" · ")}

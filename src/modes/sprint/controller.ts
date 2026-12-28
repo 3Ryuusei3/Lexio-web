@@ -14,6 +14,8 @@ import { recentWords, rememberBoard } from "../../utils/recentWords";
 import { sfx } from "../../utils/sfx";
 import { soloPlayName } from "../../utils/soloName";
 import { insertRunScore } from "../../services/runScores";
+import { fetchOwnRank } from "../../services/ownRank";
+import useAuthStore from "../../store/useAuthStore";
 import { saveSprintResult } from "../../services/gameHistory";
 import { finishRoundToLost, setRoomPlayerCount, withRetry } from "../../services/multiplayer";
 import { noteAttempt, noteHints, noteLiveWords, noteReveal, noteRoundClock, noteRoundPoints } from "../../history/recorder";
@@ -113,12 +115,34 @@ const morePicked = (level: number) => {
 
 const newRunId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
+/** The player's best game on any device, from the ranking: the record kept
+ *  here only knows the ones played here, and said NEW RECORD! below one made
+ *  on the computer. Asked as the game starts, so it's there when it ends */
+async function learnRecord() {
+  const { gameDifficulty, playerName } = game();
+  const language = getPlayLanguage();
+  try {
+    const best = await fetchOwnRank({
+      mode: "sprint",
+      difficulty: gameDifficulty,
+      language,
+      name: playerName,
+      weekly: false,
+      who: useAuthStore.getState().profile?.id ?? "guest",
+    });
+    if (best) noteSprintScore(language, gameDifficulty, { score: Number(best.score), level: Number(best.level) });
+  } catch {
+    /* no connection: the one on this device */
+  }
+}
+
 /** A fresh game and its first boards (the countdown, or the waiting room) */
 export function prepareSprint(kind: SprintKind, players: SprintPlayer[] = []): Promise<void> {
   stopClock();
   store().reset();
   const runId = newRunId();
   store().patch({ kind, players, runId });
+  if (kind === "solo") void learnRecord();
   return pickBoards(runId, kind === "versus" ? VERSUS_BOARDS : AHEAD).catch((e) => {
     console.error("SPRINT boards:", e);
   });

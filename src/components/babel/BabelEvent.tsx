@@ -25,7 +25,7 @@ import {
 } from "../../modes/babel/controller";
 import { canSteer, sendBabelAction } from "../../modes/babel/room";
 import { TRIAL_ROUNDS } from "../../modes/babel/trial";
-import { BabelTrialIntro, BabelTrialPlay, TrialMedal } from "./BabelTrial";
+import { BabelTrialIntro, BabelTrialPlay, TrialMedal, useTrialGame } from "./BabelTrial";
 import { sfx } from "../../utils/sfx";
 import BabelScroll from "../../atoms/BabelScroll";
 import BabelTopPurse from "../../atoms/BabelTopPurse";
@@ -69,10 +69,7 @@ export default function BabelEvent() {
   const trial = useBabelStore((s) => s.eventTrial);
   const tier = useBabelStore((s) => s.eventTier) ?? PLAIN_TIER;
   const inTrial = !!trial && trial.state !== "over";
-  // The rules on view before one of its games (null: playing), and the last
-  // ones read
-  const [rulesOf, setRulesOf] = useState<number | null>(null);
-  const [read, setRead] = useState(-1);
+  const game = useTrialGame(trial);
   // (reloaded while its words were on the way: again)
   useEffect(() => {
     if (trial?.state === "loading") void openTrial();
@@ -107,29 +104,47 @@ export default function BabelEvent() {
   };
 
   const start = () => (multi ? sendBabelAction({ type: "trialStart" }) : startTrial());
+  // Its game: ¡A JUGAR! after the rules, and CONTINUAR once the result has
+  // been seen (a room: the captain or the host, for everyone)
+  const waitingName = captainName
+    ? t("babel.room.waitingFor", { name: captainName })
+    : t("babel.room.waitingHost");
+  const together = multi && trial?.at !== undefined;
+  const trialButton = ((): { text: string; press?: () => void; start?: boolean } | null => {
+    switch (game.stage) {
+      case "rules":
+        return { text: t("babel.trial.go"), press: game.go, start: true };
+      case "result":
+        return together && !mine
+          ? { text: waitingName }
+          : { text: t(`babel.trial.${game.at + 1 < TRIAL_ROUNDS ? "next" : "rewards"}`), press: game.next };
+      case "wait":
+      case "watch":
+      case "done":
+        return mine && (together || Object.keys(trial?.hits ?? {}).length > 0)
+          ? { text: t("babel.trial.close"), press: () => sendBabelAction({ type: "trialClose" }) }
+          : { text: t("babel.trial.waitAll") };
+      default:
+        return null;
+    }
+  })();
   const confirm = inTrial ? (
-    trial.state === "play" && rulesOf !== null ? (
-      <div className="babel-v4-actions">
-        <button
-          type="button"
-          className="btn babel-choice__confirm babel-trial__start"
-          onClick={() => setRead(rulesOf)}
-        >
-          {t("babel.trial.go")}
-        </button>
-      </div>
-    ) : trial.state === "play" ? (
-      multi && mine && Object.keys(trial.hits).length > 0 ? (
+    trial.state === "play" ? (
+      trialButton && (
         <div className="babel-v4-actions">
           <button
+            // (one each: a press can't fall on the next one)
+            key={`${game.at}-${game.stage}`}
             type="button"
-            className="btn babel-choice__confirm"
-            onClick={() => sendBabelAction({ type: "trialClose" })}
+            className={`btn babel-choice__confirm ${trialButton.start ? "babel-trial__start" : ""}`}
+            disabled={!trialButton.press}
+            onClick={trialButton.press}
+            autoFocus={!isMobile && game.stage === "result"}
           >
-            {t("babel.trial.close")}
+            <FitText>{trialButton.text}</FitText>
           </button>
         </div>
-      ) : null
+      )
     ) : (
       <div className="babel-v4-actions">
         <BabelNavArrows>
@@ -140,11 +155,7 @@ export default function BabelEvent() {
             onClick={start}
           >
             <FitText>
-              {mine
-                ? t("babel.trial.start")
-                : captainName
-                  ? t("babel.room.waitingFor", { name: captainName })
-                  : t("babel.room.waitingHost")}
+              {mine ? t("babel.trial.start") : waitingName}
             </FitText>
           </button>
         </BabelNavArrows>
@@ -240,7 +251,7 @@ export default function BabelEvent() {
           <BabelPanel className="babel-choice-panel">
             {inTrial &&
               (trial.state === "play" ? (
-                <BabelTrialPlay trial={trial} read={read} onRead={setRead} onRules={setRulesOf} />
+                <BabelTrialPlay trial={trial} game={game} />
               ) : (
                 <BabelTrialIntro trial={trial} />
               ))}

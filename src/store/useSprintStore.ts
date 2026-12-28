@@ -101,7 +101,9 @@ const useSprintStore = create<SprintStore>((set) => ({
   reset: () => set({ ...INITIAL_SPRINT, startedAt: 0, logs: {}, readyAt: [], bestBefore: null }),
 }));
 
-// ── The player's own record, on this device (by language and difficulty) ──
+// ── The player's own record (by language and difficulty) ──
+// Kept on this device; their games on the others come from the ranking as a
+// game starts (controller, learnRecord)
 export interface SprintBest {
   score: number;
   level: number;
@@ -135,5 +137,9 @@ export function noteSprintScore(language: string, difficulty: string, got: Sprin
   }
   return before;
 }
+
+/** A new record: only over one that is known (a first game isn't one, nor
+ *  one that can't be compared) */
+export const isSprintRecord = (score: number, before: SprintBest | null) => !!before && score > before.score;
 
 export default useSprintStore;

@@ -9,8 +9,8 @@
 import { GOLDEN_COINS, GOLDEN_SECONDS } from "../golden";
 import type { MechanicKey } from "../types";
 
-/** strategy (ESTRATEGIA): neither help nor punishment, a different floor
- *  (Letra extra, Letra robada); no multiplier, never improved */
+/** strategy (ESTRATEGIA): neither help nor punishment, a different floor,
+ *  chosen before each one; no multiplier */
 /** Apuesta (a strategy since December 2026; a pact before): before each
  *  floor, no bet or a share of its words to find, each with what the floor
  *  wins (× 1 + win) */
@@ -91,8 +91,12 @@ export interface BabelEffects {
   comboCap: number;
   /** Crescendo: each word in a row worth this much more (0: no card) */
   crescendoStep: number;
+  /** Crescendo: the most a word can add (+100 %; Eco +200 %) */
+  crescendoMax: number;
   /** Remate: words in the last this-many ms count triple (0 = none) */
   finaleMs: number;
+  /** Remate: what those words are worth (×3; Eco ×5) */
+  finaleMultiplier: number;
   /** Coins per word of 6+ letters (Cosecha) */
   coinsPerLongWord: number;
   /** Arranque: the first words of each floor give a second per letter
@@ -258,10 +262,16 @@ export interface BabelEffects {
   loanPerWord: number;
   /** …but not the words of this many letters or more (mejorado: 6) */
   loanSparesFrom: number;
-  /** Jugada maestra: the words of this length group × MASTER_PLAY */
+  /** Jugada maestra: the words of this length group… */
   lengthPick: "" | "short" | "mid" | "long";
+  /** …× this (masterPlayFactor) */
+  lengthMultiplier: number;
   /** Forjador de palabras: the next board has this letter twice or more */
   boardLetter: string;
+  /** …and what it pays (forgeCoins, forgePoints): improved, the easy ones
+   *  too; × this (Eco) */
+  forgeUp: boolean;
+  forgeFactor: number;
   /** Cartógrafo: the next board's word */
   boardWord: string;
   /** Destino: the next floor's challenges ("a+b"; an old run: one), and
@@ -332,6 +342,8 @@ export interface BabelEffects {
   /** Pleno: a perfect floor gives an extra life, once every this many
    *  floors (1: every one) */
   cleanEvery: number;
+  /** …or this many (Eco: 2) */
+  cleanLives: number;
   /** Vértigo: challenges more on the boss's floor */
   bossExtraChallenges: number;
   // ── LEXIO (the ladder is always on; these cards help it) ──
@@ -343,8 +355,10 @@ export interface BabelEffects {
   lexioComboMs: number;
   /** Added to every step's multiplier (Frenesí) */
   lexioMultBonus: number;
-  /** A coin every this many words found in a step (LEXIO dorado; 0: none) */
+  /** A coin every this many words found in a step (LEXIO dorado; 0: none)… */
   lexioCoinEvery: number;
+  /** …or this many coins (Eco) */
+  lexioCoins: number;
   /** The bar starts every floor this full, 0–1 (Precalentado) */
   lexioStartCharge: number;
   /** Words outside the steps score × this (Fiebre LEXIO) */
@@ -390,7 +404,9 @@ export const BASE_EFFECTS: BabelEffects = {
   idleHintSteady: false,
   comboCap: 0,
   crescendoStep: 0,
+  crescendoMax: 1,
   finaleMs: 0,
+  finaleMultiplier: 3,
   coinsPerLongWord: 0,
   kickoffPerLetter: 0,
   kickoffWords: 0,
@@ -473,7 +489,10 @@ export const BASE_EFFECTS: BabelEffects = {
   loanPerWord: 0,
   loanSparesFrom: 0,
   lengthPick: "",
+  lengthMultiplier: 1,
   boardLetter: "",
+  forgeUp: false,
+  forgeFactor: 1,
   boardWord: "",
   fatePick: "",
   fateReject: "",
@@ -508,12 +527,14 @@ export const BASE_EFFECTS: BabelEffects = {
   austereWords: 0,
   austereSeconds: 0,
   cleanEvery: 0,
+  cleanLives: 1,
   bossExtraChallenges: 0,
   lexioBarFactor: 1,
   lexioMsFactor: 1,
   lexioComboMs: 5000,
   lexioMultBonus: 0,
   lexioCoinEvery: 0,
+  lexioCoins: 1,
   lexioStartCharge: 0,
   lexioOffFactor: 1,
   lexioClimbSeconds: 0,
@@ -756,13 +777,12 @@ export const dominoes = (before: string, word: string) =>
  *  number, so it survives a room's JSON */
 export const NO_CAP = 999;
 
-/** Crescendo: the most a word can add (+100 %), and the seconds without a
- *  word that start it again */
-export const CRESCENDO_MAX = 1;
+/** Crescendo: the seconds without a word that start it again */
 export const CRESCENDO_GAP_MS = 8000;
 export const EMBLEM_STEP = 0.15;
 export const EMBLEM_STEP_UP = 0.2;
-export const emblemStep = (upgraded: boolean) => (upgraded ? EMBLEM_STEP_UP : EMBLEM_STEP);
+/** (`k`: ×2 with Eco) */
+export const emblemStep = (upgraded: boolean, k = 1) => (upgraded ? EMBLEM_STEP_UP : EMBLEM_STEP) * k;
 /** How many cards your biggest family has, among Emblema's (emblemFamilies) */
 export const biggestFamily = (owned: { id: string }[]): number => {
   const counts = familyCounts(owned);
@@ -806,14 +826,16 @@ export interface CardDefinition {
   rarity: Rarity;
   /** Score multiplier (pacts) */
   multiplier?: number;
-  /** Advantages that can be improved once (Herrero, evento). Every pact
-   *  can be: its multiplier goes up (PACT_UPGRADE) */
+  /** Advantages and strategy cards that can be improved once (Herrero,
+   *  the crossroads' normal path): all the ones in play (asked for by the
+   *  user, there is a test). Every pact can be too (its perk) */
   upgradable?: boolean;
   /** Applied when picked (not an ongoing effect) */
   instant?: "extraLife" | "echo" | "scissors" | "relic";
   /** Coins given when picked (Hipoteca) */
   coinsOnPick?: number;
-  /** Has a number Eco can double (advantages) or Tijeras can halve (pacts) */
+  /** Has a number Eco can double (advantages, strategy) or halve (pacts):
+   *  every card in play, so that Eco is never wasted (there is a test) */
   scalable?: boolean;
   /** Only offered / sold after floors up to this one (Cansancio: 3) */
   untilFloor?: number;
@@ -824,7 +846,7 @@ export interface CardDefinition {
   /** An elite floor's bonus: given at random, stacks (k = how many), shown
    *  in its own BONUS list, never upgraded, swapped or cut */
   bonus?: boolean;
-  /** `k`: ×2 with Eco, ×0.5 with Tijeras (a pact's punishment only) ·
+  /** `k`: ×2 with Eco, or ×0.5 a pact's punishment (Tijeras in old runs) ·
    *  `pick`: what a strategy card has chosen for the next floor */
   apply(e: BabelEffects, upgraded: boolean, k: number, pick?: string): BabelEffects;
 }
@@ -914,6 +936,21 @@ export const MASTER_PLAY: Record<"short" | "mid" | "long", number> = {
   mid: 1.5,
   long: 2.5,
 };
+/** …improved */
+export const MASTER_PLAY_UP: typeof MASTER_PLAY = { short: 1.5, mid: 2, long: 3.5 };
+/** What a group is worth with this card (Eco, `k` 2: what it adds, twice) */
+export const masterPlayFactor = (group: keyof typeof MASTER_PLAY, upgraded = false, k = 1) =>
+  1 + ((upgraded ? MASTER_PLAY_UP : MASTER_PLAY)[group] - 1) * k;
+/** Apuesta: what a floor won is × (1 + this): improved, +0,25 more; Eco, twice */
+export const BET_UP = 0.25;
+export const betWin = (tier: { win: number }, upgraded = false, k = 1) =>
+  (tier.win + (upgraded ? BET_UP : 0)) * k;
+/** Destino: what the harder set gives the floor's words: improved or with
+ *  Eco, twice */
+export const fateBonus = (upgraded = false, k = 1) => FATE_BONUS * (upgraded ? 2 : 1) * k;
+/** Cartógrafo: boards to choose from: 2, improved 3, with Eco 4, both 5 */
+export const mapCount = (o: { upgraded: boolean; power?: number } | undefined) =>
+  o ? 2 * (o.power ?? 1) + (o.upgraded ? 1 : 0) : 0;
 /** Strategy cards whose choice is made again before every floor (from
  *  options drawn for it): Destino, Forjador, Cartógrafo */
 export const PLAN_PER_FLOOR = ["fate", "wordForge", "mapMaker"];
@@ -1130,7 +1167,8 @@ export const CARDS: CardDefinition[] = [
     kind: "advantage",
     rarity: "rare",
     upgradable: true,
-    apply: (e, up) => ({ ...e, shield: e.shield + (up ? 2 : 1) }),
+    scalable: true,
+    apply: (e, up, k) => ({ ...e, shield: e.shield + (up ? 2 : 1) * k }),
   },
   {
     id: "hint",
@@ -1173,10 +1211,13 @@ export const CARDS: CardDefinition[] = [
     kind: "advantage",
     rarity: "rare",
     upgradable: true,
+    scalable: true,
     // The words of the last 20 s count triple (mejorada: the last 30 s)
-    apply: (e, up) => ({
+    // (Eco: ×5)
+    apply: (e, up, k) => ({
       ...e,
       finaleMs: Math.max(e.finaleMs, up ? 30000 : 20000),
+      finaleMultiplier: 1 + 2 * k,
     }),
   },
   {
@@ -1210,12 +1251,13 @@ export const CARDS: CardDefinition[] = [
     kind: "advantage",
     rarity: "epic",
     upgradable: true,
+    scalable: true,
     // The hard letters (J, Ñ, Q, X, Z, K, W, Y, V) ×3 (mejorada ×5)
     // (Vocales de oro inside it since December 2026: mejorado, the vowels ×2)
-    apply: (e, up) => ({
+    apply: (e, up, k) => ({
       ...e,
-      hardLetterMultiplier: up ? 5 : 3,
-      vowelMultiplier: up ? Math.max(e.vowelMultiplier, 2) : e.vowelMultiplier,
+      hardLetterMultiplier: 1 + (up ? 4 : 2) * k,
+      vowelMultiplier: up ? Math.max(e.vowelMultiplier, 1 + k) : e.vowelMultiplier,
     }),
   },
   {
@@ -1298,7 +1340,8 @@ export const CARDS: CardDefinition[] = [
     kind: "advantage",
     rarity: "common",
     upgradable: true,
-    apply: (e, up) => ({ ...e, giftFactor: e.giftFactor * (up ? 3 : 2) }),
+    scalable: true,
+    apply: (e, up, k) => ({ ...e, giftFactor: e.giftFactor * (1 + (up ? 2 : 1) * k) }),
   },
   {
     // Primer vistazo: as each floor starts, the longest word shows its first
@@ -1307,7 +1350,8 @@ export const CARDS: CardDefinition[] = [
     kind: "advantage",
     rarity: "rare",
     upgradable: true,
-    apply: (e, up) => ({ ...e, firstLookWords: Math.max(e.firstLookWords, up ? 4 : 2) }),
+    scalable: true,
+    apply: (e, up, k) => ({ ...e, firstLookWords: Math.max(e.firstLookWords, (up ? 4 : 2) * k) }),
   },
   {
     // Regalo inesperado: every 7 s (mejorado 5 s) on the smallest board a
@@ -1317,9 +1361,10 @@ export const CARDS: CardDefinition[] = [
     kind: "advantage",
     rarity: "rare",
     upgradable: true,
-    apply: (e, up) => ({
+    scalable: true,
+    apply: (e, up, k) => ({
       ...e,
-      surpriseEveryMs: Math.min(e.surpriseEveryMs || Infinity, up ? 5000 : 7000),
+      surpriseEveryMs: Math.min(e.surpriseEveryMs || Infinity, (up ? 5000 : 7000) / k),
     }),
   },
   {
@@ -1329,7 +1374,12 @@ export const CARDS: CardDefinition[] = [
     kind: "advantage",
     rarity: "epic",
     upgradable: true,
-    apply: (e, up) => ({ ...e, crescendoStep: Math.max(e.crescendoStep, up ? 0.15 : 0.1) }),
+    scalable: true,
+    apply: (e, up, k) => ({
+      ...e,
+      crescendoStep: Math.max(e.crescendoStep, (up ? 0.15 : 0.1) * k),
+      crescendoMax: Math.max(e.crescendoMax, k),
+    }),
   },
   {
     id: "rhyme",
@@ -1408,11 +1458,12 @@ export const CARDS: CardDefinition[] = [
     kind: "advantage",
     rarity: "rare",
     upgradable: true,
+    scalable: true,
     // Brújula: the hint letter comes after 5 s without a word (mejorada
     // 4 s), with no cap a floor
-    apply: (e, up) => ({
+    apply: (e, up, k) => ({
       ...e,
-      idleHintMs: Math.min(e.idleHintMs || Infinity, up ? 4000 : 5000),
+      idleHintMs: Math.min(e.idleHintMs || Infinity, (up ? 4000 : 5000) / k),
       idleHintMax: NO_CAP,
     }),
   },
@@ -1449,12 +1500,13 @@ export const CARDS: CardDefinition[] = [
     kind: "advantage",
     rarity: "rare",
     upgradable: true,
+    scalable: true,
     // (and Hucha's since December 2026: every coin earned +10 points,
     // mejorado +20)
-    apply: (e, up) => ({
+    apply: (e, up, k) => ({
       ...e,
-      treasurerEvery: up ? 3 : 5,
-      coinPointsBonus: e.coinPointsBonus + (up ? 20 : 10),
+      treasurerEvery: (up ? 3 : 5) / k,
+      coinPointsBonus: e.coinPointsBonus + (up ? 20 : 10) * k,
     }),
   },
   {
@@ -1464,9 +1516,10 @@ export const CARDS: CardDefinition[] = [
     kind: "advantage",
     rarity: "common",
     upgradable: true,
+    scalable: true,
     // Soborno (Mecenas until December 2026): a hint for every 7 coins (5
     // mejorado; 6 / 5 and 10 / 6 before), no cap
-    apply: (e, up) => ({ ...e, patronEvery: up ? 5 : 7, patronMax: NO_CAP }),
+    apply: (e, up, k) => ({ ...e, patronEvery: (up ? 5 : 7) / k, patronMax: NO_CAP }),
   },
   {
     // Caja fuerte: leaving the shop, +20 % of the coins left, up to 15
@@ -1531,11 +1584,12 @@ export const CARDS: CardDefinition[] = [
     kind: "advantage",
     rarity: "rare",
     upgradable: true,
+    scalable: true,
     // (mejorado, Coleccionista too: a floor passed, +2 coins per challenge)
-    apply: (e, up) => ({
+    apply: (e, up, k) => ({
       ...e,
-      tamerPerChallenge: up ? 0.3 : 0.2,
-      collectorCoins: e.collectorCoins + (up ? 2 : 0),
+      tamerPerChallenge: (up ? 0.3 : 0.2) * k,
+      collectorCoins: e.collectorCoins + (up ? 2 : 0) * k,
     }),
   },
   {
@@ -1553,7 +1607,8 @@ export const CARDS: CardDefinition[] = [
     kind: "advantage",
     rarity: "rare",
     upgradable: true,
-    apply: (e, up) => ({ ...e, adrenalineMultiplier: up ? 2.5 : 2 }),
+    scalable: true,
+    apply: (e, up, k) => ({ ...e, adrenalineMultiplier: 1 + (up ? 1.5 : 1) * k }),
   },
   // CORAZONES
   {
@@ -1629,7 +1684,8 @@ export const CARDS: CardDefinition[] = [
     kind: "advantage",
     rarity: "rare",
     upgradable: true,
-    apply: (e, up) => ({ ...e, cleanEvery: up ? 1 : 2 }),
+    scalable: true,
+    apply: (e, up, k) => ({ ...e, cleanEvery: up ? 1 : 2, cleanLives: k }),
   },
   // LEXIO: the ladder (MODO / SÚPER / HIPER LEXIO) is always on in
   // BABEL; these make it easier or stronger
@@ -1640,13 +1696,14 @@ export const CARDS: CardDefinition[] = [
     kind: "advantage",
     rarity: "common",
     upgradable: true,
+    scalable: true,
     // (LEXIO largo and Enlace inside it since December 2026: steps ×1,5 /
     // ×2 long, words chain with 7 / 9 s)
-    apply: (e, up) => ({
+    apply: (e, up, k) => ({
       ...e,
-      lexioBarFactor: e.lexioBarFactor * (up ? 0.7 : 0.8),
-      lexioMsFactor: e.lexioMsFactor * (up ? 2 : 1.5),
-      lexioComboMs: Math.max(e.lexioComboMs, up ? 9000 : 7000),
+      lexioBarFactor: e.lexioBarFactor * (1 - (up ? 0.3 : 0.2) * k),
+      lexioMsFactor: e.lexioMsFactor * (1 + (up ? 1 : 0.5) * k),
+      lexioComboMs: Math.max(e.lexioComboMs, BASE_EFFECTS.lexioComboMs + (up ? 4000 : 2000) * k),
     }),
   },
   {
@@ -1698,11 +1755,13 @@ export const CARDS: CardDefinition[] = [
     kind: "advantage",
     rarity: "common",
     upgradable: true,
+    scalable: true,
     // (LEXIO dorado inside it since the six families: a coin every 2 words
     // found in a step, mejorado every word)
-    apply: (e, up) => ({
+    apply: (e, up, k) => ({
       ...e,
-      lexioClimbSeconds: e.lexioClimbSeconds + (up ? 8 : 5),
+      lexioClimbSeconds: e.lexioClimbSeconds + (up ? 8 : 5) * k,
+      lexioCoins: Math.max(e.lexioCoins, k),
       lexioCoinEvery: Math.min(e.lexioCoinEvery || Infinity, up ? 1 : 2),
     }),
   },
@@ -1726,6 +1785,7 @@ export const CARDS: CardDefinition[] = [
     kind: "advantage",
     rarity: "epic",
     upgradable: true,
+    scalable: true,
     apply: (e) => e,
   },
   // Only from the event
@@ -1737,9 +1797,10 @@ export const CARDS: CardDefinition[] = [
     rarity: "rare",
     eventOnly: true,
     upgradable: true,
-    apply: (e, up) => ({
+    scalable: true,
+    apply: (e, up, k) => ({
       ...e,
-      climbMultiplierBonus: e.climbMultiplierBonus + (up ? 0.1 : 0.05),
+      climbMultiplierBonus: e.climbMultiplierBonus + (up ? 0.1 : 0.05) * k,
     }),
   },
   {
@@ -1775,7 +1836,9 @@ export const CARDS: CardDefinition[] = [
     id: "fate",
     kind: "strategy",
     rarity: "rare",
-    apply: (e, _up, _k, pick) => {
+    upgradable: true,
+    scalable: true,
+    apply: (e, up, k, pick) => {
       const [chosen, other] = (pick ?? "").split(">");
       if (!chosen) return e;
       const hard = chosen.endsWith(FATE_HARD);
@@ -1783,7 +1846,7 @@ export const CARDS: CardDefinition[] = [
         ...e,
         fatePick: hard ? chosen.slice(0, -FATE_HARD.length) : chosen,
         fateReject: other ?? "",
-        fateBonus: hard ? FATE_BONUS : 0,
+        fateBonus: hard ? fateBonus(up, k) : 0,
       };
     },
   },
@@ -1793,21 +1856,31 @@ export const CARDS: CardDefinition[] = [
     id: "masterPlay",
     kind: "strategy",
     rarity: "rare",
-    apply: (e, _up, _k, pick) =>
-      pick === "short" || pick === "mid" || pick === "long" ? { ...e, lengthPick: pick } : e,
+    upgradable: true,
+    scalable: true,
+    apply: (e, up, k, pick) =>
+      pick === "short" || pick === "mid" || pick === "long"
+        ? { ...e, lengthPick: pick, lengthMultiplier: masterPlayFactor(pick, up, k) }
+        : e,
   },
   {
     // Forjador de palabras: 1 of 3 letters, the next board has it twice
     id: "wordForge",
     kind: "strategy",
     rarity: "epic",
-    apply: (e, _up, _k, pick) => (pick ? { ...e, boardLetter: pick } : e),
+    upgradable: true,
+    scalable: true,
+    // (what each letter pays: forgeCoins, forgePoints)
+    apply: (e, up, k, pick) => ({ ...e, forgeUp: up, forgeFactor: k, ...(pick ? { boardLetter: pick } : {}) }),
   },
   {
     // Cartógrafo: the next board, 1 of 2 (their letters and words seen)
     id: "mapMaker",
     kind: "strategy",
     rarity: "rare",
+    upgradable: true,
+    scalable: true,
+    // (how many boards: mapCount)
     apply: (e, _up, _k, pick) => (pick ? { ...e, boardWord: pick } : e),
   },
   // (old runs: Medida justa does both now)
@@ -2086,14 +2159,16 @@ export const CARDS: CardDefinition[] = [
   {
     // Apuesta: before each floor, no bet or 70 % / 85 % / 100 % of its
     // words: the whole floor ×1,25 / ×1,5 / ×2, ÷1,25 / ÷1,35 / ÷1,5 if not (a pact until
-    // December 2026; the ones improved then win ×1 more)
+    // December 2026)
     id: "bet",
     kind: "strategy",
     rarity: "rare",
-    apply: (e, up, _k, pick) => {
+    upgradable: true,
+    scalable: true,
+    apply: (e, up, k, pick) => {
       const tier = pick ? BET_TIERS[pick] : undefined;
       return tier
-        ? { ...e, perfectBet: true, betShare: tier.share, betWin: tier.win + (up ? 1 : 0), betLoss: tier.loss }
+        ? { ...e, perfectBet: true, betShare: tier.share, betWin: betWin(tier, up, k), betLoss: tier.loss }
         : e;
     },
   },
@@ -2115,7 +2190,7 @@ export const CARDS: CardDefinition[] = [
     id: "hurry",
     kind: "pact",
     rarity: "rare",
-    multiplier: 1.5,
+    multiplier: 1.75,
     scalable: true,
     // Every 8 s without a word, −3 s (Tijeras −1,5 s) · mejorado: a floor
     // passed with 10 s or more left gives +3 coins
@@ -2427,9 +2502,9 @@ export const CARDS: CardDefinition[] = [
     kind: "pact",
     // (epic, ×2 and +20 s until 28 December 2026: 12 to 16 words are found
     // on a floor, so it always gave time. With 10 s, the tenth word has paid
-    // it back and the next ones cost)
+    // it back and the next ones cost: ×1,75, asked for by the user)
     rarity: "rare",
-    multiplier: 1.5,
+    multiplier: 1.75,
     scalable: true,
     // Tiempo prestado: +10 s each floor, each word found −1 s (Tijeras
     // −0,5 s) · mejorado: words of 6+ letters take nothing
@@ -2477,11 +2552,11 @@ export const cardMultiplier = (o: OwnedCard): number => {
     : m;
 };
 
-/** Can it be improved (Herrero, evento)? Every pact, some advantages
- *  (never a strategy card nor a relic) */
+/** Can it be improved (Herrero, the normal path)? Every pact, advantage and
+ *  strategy card in play (some retired ones can't; never a relic) */
 export const canUpgrade = (o: OwnedCard): boolean => {
   const c = CARD_BY_ID[o.id];
-  return !!c && !o.upgraded && (c.kind === "pact" || (c.kind === "advantage" && !!c.upgradable));
+  return !!c && !o.upgraded && (c.kind === "pact" || (c.kind !== "relic" && !!c.upgradable));
 };
 
 /** The effects on a given floor: the Tijeras' "odd floors only" ones
@@ -2521,14 +2596,14 @@ export const computeEffects = (owned: OwnedCard[]): BabelEffects => {
   const counts = familyCounts(owned);
   const extra =
     finishers.reduce((s, o) => s + finisherStep(o.id, o.upgraded) * counts[FINISHERS[o.id]], 0) +
-    (emblem ? emblemStep(emblem.upgraded) * biggestFamily(owned) : 0);
+    (emblem ? emblemStep(emblem.upgraded, emblem.power) * biggestFamily(owned) : 0);
   return { ...e, scoreMultiplier: Math.round((e.scoreMultiplier + extra) * 100) / 100 };
 };
 
 /** A finisher's multiplier now (what its card says) */
 export const finisherBonus = (owned: OwnedCard[], id: string): number => {
   const o = owned.find((c) => c.id === id);
-  if (o && id === "emblem") return Math.round(emblemStep(o.upgraded) * biggestFamily(owned) * 100) / 100;
+  if (o && id === "emblem") return Math.round(emblemStep(o.upgraded, o.power) * biggestFamily(owned) * 100) / 100;
   if (!o || !FINISHERS[id]) return 0;
   return Math.round(finisherStep(id, o.upgraded) * familyCounts(owned)[FINISHERS[id]] * 100) / 100;
 };
@@ -2761,7 +2836,7 @@ export const babelWordPoints = (
   const byLength =
     (word.length === 4 ? e.shortWordMultiplier : word.length >= 6 ? e.longWordMultiplier : 1) *
     (word.length >= 7 ? e.longerWordMultiplier : 1) *
-    (e.lengthPick && lengthGroup(word.length) === e.lengthPick ? MASTER_PLAY[e.lengthPick] : 1);
+    (e.lengthPick && lengthGroup(word.length) === e.lengthPick ? e.lengthMultiplier : 1);
   // (×1,5 and ½ can leave halves: whole points)
   return Math.round(letters * byLength);
 };

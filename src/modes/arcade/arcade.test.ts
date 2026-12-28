@@ -364,16 +364,16 @@ describe("LEXIO bar", () => {
   });
 
   it("INFINITO gives a few fewer word starts than BABEL", () => {
-    expect(arcadeTierStarts(1, 12)).toBe(2);
-    expect(arcadeTierStarts(1, 24)).toBe(5);
+    expect(arcadeTierStarts(1, 12)).toBe(3);
+    expect(arcadeTierStarts(1, 24)).toBe(6);
     expect(arcadeTierStarts(2, 24)).toBe(2);
     expect(arcadeTierStarts(3, 12)).toBe(Infinity);
   });
 
   it("MODO LEXIO: 10 s, ×1,5 before the goal and ×2 past it, two words' starts", () => {
-    expect(lexioMode(false)).toEqual({ multiplier: 1.5, ms: 12000, starts: 3 });
-    expect(lexioMode(false, 1, 24).starts).toBe(6);
-    expect(lexioMode(true)).toEqual({ multiplier: 2, ms: 12000, starts: 3 });
+    expect(lexioMode(false)).toEqual({ multiplier: 1.5, ms: 12000, starts: 4 });
+    expect(lexioMode(false, 1, 24).starts).toBe(7);
+    expect(lexioMode(true)).toEqual({ multiplier: 2, ms: 12000, starts: 4 });
   });
 
   it("shows how the shortest missing words start, without repeating letters", () => {
@@ -694,7 +694,7 @@ describe("era rules", () => {
     expect(eraEffectsFor(5, solo(9))).toMatchObject({ goalDelta: -5, autoHintMs: 30000, maxAutoHints: 2, wordsPerHint: 5, startHintsOnly: true });
     expect(eraEffectsFor(6, solo(1))).toMatchObject({ startHints: 5, autoHintMs: 8000, maxAutoHints: 8, refillFactor: 1, wrongWordSeconds: 1 });
     expect(eraEffectsFor(7, solo(1))).toMatchObject({ spareFromPct: 90, maxAutoHints: 2 });
-    expect(eraEffectsFor(8, solo(1))).toMatchObject({ autoHintMs: 20000, maxAutoHints: 3, startHintsOnly: true, goldenWords: 3, lateReveal: true });
+    expect(eraEffectsFor(8, solo(1))).toMatchObject({ autoHintMs: 15000, maxAutoHints: 4, startHintsOnly: true, goldenWords: 3, lateReveal: true });
     expect(eraEffectsFor(9, solo(1))).toMatchObject({ noGain: false, xDouble: true });
     expect(eraEffectsFor(10, solo(1))).toMatchObject({ noGain: true, goalDelta: -5 });
     // Hints never stop: never none by time nor for words found

@@ -7,7 +7,7 @@ import useBabelStore, { type BabelTrial as Trial, type BabelTrialGame, type Even
 import useGameStore from "../../store/useGameStore";
 import { finishTrial, roomVoters } from "../../modes/babel/controller";
 import { sendBabelAction } from "../../modes/babel/room";
-import { TRIAL_EXAMPLES, TRIAL_HOWTO_MS, TRIAL_ROUNDS, TRIAL_SHOW_MS, TRIAL_TIERS, trialMs } from "../../modes/babel/trial";
+import { TRIAL_EXAMPLES, TRIAL_HOWTO_MS, TRIAL_ROUNDS, TRIAL_TIERS, hasAnswered, trialMs } from "../../modes/babel/trial";
 import { dropMs, dropTiles } from "../../utils/dropTiles";
 import { sfx } from "../../utils/sfx";
 
@@ -99,166 +99,282 @@ function TrialRules({ game, seconds }: { game: BabelTrialGame; seconds: number }
   );
 }
 
-/** Its five games, each with its rules before. Each device plays them on its
- *  own and, at the end, says how many were right */
-export function BabelTrialPlay({
-  trial,
-  read,
-  onRead,
-  onRules,
-}: {
-  trial: Trial;
-  /** The last rules read (the button under the panel) */
-  read: number;
-  onRead: (at: number) => void;
-  /** Whose rules are on view (null: playing) */
-  onRules: (at: number | null) => void;
-}) {
-  const { t } = useTranslation();
+/** Where this device is in its five games. Each one: its rules, playing it,
+ *  waiting for the rest (rooms) and its result, until someone goes on.
+ *  `watch`: a screen that doesn't play · `done`: the five done, in the room of
+ *  a host with an older app */
+export interface TrialGame {
+  at: number;
+  stage: "rules" | "play" | "wait" | "result" | "watch" | "done";
+  /** The option taken (-1: out of time; undefined: not known here) */
+  picked?: number;
+  /** Right or not, by game */
+  marks: (boolean | undefined)[];
+  answer: (option: number) => void;
+  /** The rules read: play */
+  go: () => void;
+  /** The result seen: on */
+  next: () => void;
+}
+
+export function useTrialGame(trial: Trial | null): TrialGame {
   const multi = useBabelStore((s) => s.multi);
   const myId = useGameStore((s) => s.playerId);
-  const voters = multi ? roomVoters() : [];
-  const plays = !multi || voters.some((p) => p.id === myId);
-  // Each answer so far (true: right)
-  const [marks, setMarks] = useState<boolean[]>([]);
-  // The question on view, answered (-1: out of time)
-  const [picked, setPicked] = useState<number | null>(null);
-  const at = Math.min(marks.length - (picked === null ? 0 : 1), TRIAL_ROUNDS - 1);
-  const round = trial.rounds[at];
-  const mine = multi && myId !== null ? trial.hits[String(myId)] : undefined;
+  const me = String(myId);
+  const [ownAt, setOwnAt] = useState(0);
+  const [read, setRead] = useState(-1);
+  const [picks, setPicks] = useState<Record<number, number>>({});
   const [sent, setSent] = useState<number | null>(null);
-  const done = sent ?? mine ?? null;
-
-  // (`i`: the option taken; DESORDEN says `right` when the word is made)
-  const answer = (i: number) => {
-    if (picked !== null || done !== null) return;
-    const ok = i === round.right;
-    sfx(ok ? "right" : "miss");
-    setPicked(i);
-    setMarks([...marks, ok]);
+  const active = trial?.state === "play";
+  // A room plays them together, where the host says; alone (or with a host
+  // whose app is older), at this device's own pace
+  const own = !multi || trial?.at === undefined;
+  const at = own ? ownAt : trial!.at!;
+  const plays = !multi || roomVoters().some((p) => p.id === myId);
+  const rightAt = (i: number) => {
+    const said = trial?.answers?.[me]?.[i];
+    if (typeof said === "boolean") return said;
+    return picks[i] === undefined || !trial ? undefined : picks[i] === trial.rounds[i]?.right;
   };
-  // (the latest one, for the timer)
-  const answerRef = useRef(answer);
-  answerRef.current = answer;
+  const marks = Array.from({ length: TRIAL_ROUNDS }, (_, i) => rightAt(i));
+  const answered = marks[at] !== undefined;
+  const shown = own ? answered : !!trial!.shown;
+  const stage: TrialGame["stage"] =
+    sent !== null || (multi && own && trial?.hits[me] !== undefined)
+      ? "done"
+      : shown
+        ? "result"
+        : !plays
+          ? "watch"
+          : answered
+            ? "wait"
+            : read < at
+              ? "rules"
+              : "play";
 
-  // The clock starts once the tiles are down
-  const letters = round?.letters ?? [];
-  const falling = letters.length ? dropMs(letters.length) : 0;
+  // (two taps in a row on the same button: the second isn't for what has
+  // just come up)
+  const since = useRef(0);
+  useLayoutEffect(() => {
+    since.current = Date.now();
+  }, [at, stage]);
+  const early = () => Date.now() - since.current < 350;
+
+  const answer = (option: number) => {
+    if (!trial || stage !== "play") return;
+    const ok = option === trial.rounds[at].right;
+    setPicks({ ...picks, [at]: option });
+    if (own) sfx(ok ? "right" : "miss");
+    else {
+      sfx("pick");
+      sendBabelAction({ type: "trialAnswer", at, right: ok });
+    }
+  };
+  const go = () => {
+    if (!early()) setRead(at);
+  };
+  const next = () => {
+    if (stage !== "result" || early()) return;
+    if (!own) return sendBabelAction({ type: "trialNext" });
+    if (at + 1 < TRIAL_ROUNDS) return setOwnAt(at + 1);
+    const hits = marks.filter(Boolean).length;
+    if (!multi) return finishTrial(hits);
+    setSent(hits);
+    sendBabelAction({ type: "trialDone", hits });
+  };
+
+  // A room doesn't wait for ever for the rules to be read
+  useEffect(() => {
+    if (!active || !multi || stage !== "rules") return;
+    const id = setTimeout(() => setRead(at), TRIAL_HOWTO_MS);
+    return () => clearTimeout(id);
+  }, [active, multi, stage, at]);
+  // The result comes out in a room: how mine went
+  const mark = marks[at];
+  useEffect(() => {
+    if (active && !own && stage === "result") sfx(mark === undefined ? "reveal" : mark ? "right" : "miss");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active, own, stage, at]);
+  // (a message lost on a bad connection: again until the host has it)
+  const pending = own
+    ? sent !== null && trial?.hits[me] === undefined
+    : picks[at] !== undefined && trial!.answers?.[me]?.[at] == null;
+  useEffect(() => {
+    if (!active || !multi || !pending) return;
+    const id = setInterval(
+      () =>
+        sendBabelAction(
+          sent !== null ? { type: "trialDone", hits: sent } : { type: "trialAnswer", at, right: !!mark },
+        ),
+      2500,
+    );
+    return () => clearInterval(id);
+  }, [active, multi, pending, sent, at, mark]);
+
+  return { at, stage, picked: picks[at], marks, answer, go, next };
+}
+
+/** The game it's on: its rules, its question or its result */
+export function BabelTrialPlay({ trial, game }: { trial: Trial; game: TrialGame }) {
+  const { t } = useTranslation();
+  const multi = useBabelStore((s) => s.multi);
+  const { at, stage, picked, marks, answer } = game;
+  const round = trial.rounds[at];
+  const voters = multi ? roomVoters() : [];
   const kids = useGameStore((s) => s.gameDifficulty) === "kids";
   const limit = trialMs(round.game, kids);
+  // The clock starts once the tiles are down
+  const letters = round.letters ?? [];
+  const falling = letters.length ? dropMs(letters.length) : 0;
   const tiles = useRef<HTMLDivElement>(null);
-  const inPlay = plays && done === null;
-  const rules = inPlay && picked === null && read < at;
-  const playing = inPlay && !rules;
-  // (the button that goes on is the screen's; a room doesn't wait for ever)
-  const calls = useRef({ onRead, onRules });
-  calls.current = { onRead, onRules };
-  useLayoutEffect(() => {
-    calls.current.onRules(rules ? at : null);
-    if (!rules || !multi) return;
-    const id = setTimeout(() => calls.current.onRead(at), TRIAL_HOWTO_MS);
-    return () => clearTimeout(id);
-  }, [rules, at, multi]);
-  useLayoutEffect(() => () => calls.current.onRules(null), []);
+  const playing = stage === "play";
+  const result = stage === "result";
   useLayoutEffect(() => {
     if (playing && tiles.current) dropTiles(tiles.current.querySelectorAll<HTMLElement>(".selectedLetter"));
   }, [at, playing]);
+  // (the latest one, for the timer)
+  const answerRef = useRef(answer);
+  answerRef.current = answer;
   useEffect(() => {
-    if (!playing || picked !== null) return;
+    if (!playing) return;
     const id = setTimeout(() => answerRef.current(-1), falling + limit);
     return () => clearTimeout(id);
-  }, [at, playing, picked, falling, limit]);
+  }, [at, playing, falling, limit]);
 
-  // The right one stays on view a moment; then the next, or the end
-  useEffect(() => {
-    if (picked === null) return;
-    const id = setTimeout(() => {
-      setPicked(null);
-      if (marks.length < TRIAL_ROUNDS) return;
-      const hits = marks.filter(Boolean).length;
-      setSent(hits);
-      if (multi) sendBabelAction({ type: "trialDone", hits });
-      else finishTrial(hits);
-    }, TRIAL_SHOW_MS);
-    return () => clearTimeout(id);
-  }, [picked, marks, multi]);
+  const dots = (
+    <div className="babel-trial__marks" role="img" aria-label={`${at + 1}/${TRIAL_ROUNDS}`}>
+      {trial.rounds.map((_, i) => {
+        // (a room: not whether it was right before everyone has answered)
+        const mark = i < at || result ? marks[i] : undefined;
+        return <span key={i} className={mark === undefined ? (i === at ? "is-now" : "") : mark ? "is-right" : "is-wrong"} />;
+      })}
+    </div>
+  );
 
-  // (a message lost on a bad connection: again until the host has it)
-  useEffect(() => {
-    if (!multi || sent === null || mine !== undefined) return;
-    const id = setInterval(() => sendBabelAction({ type: "trialDone", hits: sent }), 2500);
-    return () => clearInterval(id);
-  }, [multi, sent, mine]);
-
-  if (!inPlay) {
+  if (stage === "done" || stage === "watch") {
+    const n = stage === "done"
+      ? Object.keys(trial.hits).length
+      : voters.filter((p) => hasAnswered(trial, String(p.id), at)).length;
     return (
       <div className="babel-trial babel-trial--wait">
+        {stage === "watch" && dots}
         <h2 className="babel-screen__title">
-          {done === null ? t("babel.trial.onPhones") : t("babel.trial.mine", { n: done, total: TRIAL_ROUNDS })}
+          {stage === "done"
+            ? t("babel.trial.mine", { n: marks.filter(Boolean).length, total: TRIAL_ROUNDS })
+            : t(nameKey(round.game))}
         </h2>
+        {stage === "watch" && <p>{t("babel.trial.onPhones")}</p>}
         <p className="babel-trial__wait">
-          {t("babel.trial.finished", { n: Object.keys(trial.hits).length, total: voters.length })}
+          {t(`babel.trial.${stage === "done" ? "finished" : "waiting"}`, { n, total: voters.length })}
         </p>
       </div>
     );
   }
-  return (
-    <div className="babel-trial babel-trial--play">
-      <div className="babel-trial__marks" role="img" aria-label={`${at + 1}/${TRIAL_ROUNDS}`}>
-        {trial.rounds.map((_, i) => (
-          <span key={i} className={marks[i] === undefined ? (i === at ? "is-now" : "") : marks[i] ? "is-right" : "is-wrong"} />
-        ))}
-      </div>
-      {rules ? (
+  if (stage === "rules") {
+    return (
+      <div className="babel-trial babel-trial--play">
+        {dots}
         <TrialRules key={at} game={round.game} seconds={limit / 1000} />
+      </div>
+    );
+  }
+
+  // How it went (a room: once everyone has answered)
+  const mark = marks[at];
+  const verdict = mark ? "right" : picked === -1 ? "late" : mark === undefined ? "result" : "wrong";
+  const got = voters.filter((p) => trial.answers?.[String(p.id)]?.[at]);
+  const heard = voters.filter((p) => typeof trial.answers?.[String(p.id)]?.[at] === "boolean");
+  return (
+    <div className={`babel-trial babel-trial--play ${result ? "is-result" : ""}`}>
+      {dots}
+      {result ? (
+        <p key={`r${at}`} className={`babel-trial__verdict is-${verdict}`} role="status">
+          {t(`babel.trial.${verdict}`)}
+        </p>
+      ) : stage === "wait" ? (
+        <p className="babel-trial__verdict is-sent" role="status">
+          {t(picked === -1 ? "babel.trial.late" : "babel.trial.sent")}
+        </p>
+      ) : (
+        <div className="babel-trial__clock">
+          <div className="babel-trial__time" aria-hidden="true">
+            <span key={at} style={{ animationDuration: `${limit}ms`, animationDelay: `${falling}ms` }} />
+          </div>
+        </div>
+      )}
+      {round.game === "desorden" ? (
+        <div key={`w${at}`} ref={tiles} className="babel-trial__scramble">
+          <Scramble
+            letters={letters}
+            words={round.options}
+            over={result ? (mark ? "right" : "missed") : playing ? null : mark ? "right" : "waiting"}
+            onRight={() => answer(round.right)}
+          />
+        </div>
       ) : (
         <>
-          <div className="babel-trial__time" aria-hidden="true">
-            <span
-              key={at}
-              className={picked !== null ? "is-stopped" : ""}
-              style={{ animationDuration: `${limit}ms`, animationDelay: `${falling}ms` }}
-            />
-          </div>
-          {round.game === "desorden" ? (
-            <div key={`w${at}`} ref={tiles} className="babel-trial__scramble">
-              <Scramble letters={letters} words={round.options} over={picked} onRight={() => answer(round.right)} />
+          {letters.length > 0 && (
+            <div
+              key={`w${at}`}
+              ref={tiles}
+              className="selectedWord babel-trial__tiles"
+              style={{ "--n": letters.length } as React.CSSProperties}
+            >
+              {letters.map((c, i) => (
+                <span key={i} className="selectedLetter">
+                  {c}
+                </span>
+              ))}
             </div>
-          ) : (
-            <>
-              {letters.length > 0 && (
-                <div
-                  key={`w${at}`}
-                  ref={tiles}
-                  className="selectedWord babel-trial__tiles"
-                  style={{ "--n": letters.length } as React.CSSProperties}
-                >
-                  {letters.map((c, i) => (
-                    <span key={i} className="selectedLetter">
-                      {c}
-                    </span>
-                  ))}
-                </div>
-              )}
-              <h2 className="babel-trial__ask">{t(`babel.trial.ask.${round.game}`)}</h2>
-              <div className="babel-trial__options">
-                {round.options.map((o, i) => (
-                  <button
-                    key={`${at}-${i}`}
-                    type="button"
-                    className={`btn babel-trial__option ${
-                      picked === null ? "" : i === round.right ? "is-right" : i === picked ? "is-wrong" : "is-off"
-                    }`}
-                    aria-disabled={picked !== null}
-                    onClick={() => answer(i)}
-                  >
-                    {o}
-                  </button>
-                ))}
-              </div>
-            </>
           )}
+          <h2 className="babel-trial__ask">{t(`babel.trial.ask.${round.game}`)}</h2>
+          <div className="babel-trial__options">
+            {round.options.map((o, i) => (
+              <button
+                key={`${at}-${i}`}
+                type="button"
+                className={`btn babel-trial__option ${
+                  result
+                    ? i === round.right
+                      ? "is-right"
+                      : i === picked
+                        ? "is-wrong"
+                        : "is-off"
+                    : playing
+                      ? ""
+                      : i === picked
+                        ? "is-mine"
+                        : "is-off"
+                }`}
+                aria-disabled={!playing}
+                onClick={() => answer(i)}
+              >
+                {o}
+              </button>
+            ))}
+          </div>
         </>
+      )}
+      {stage === "wait" && (
+        <p className="babel-trial__wait">
+          {t("babel.trial.waiting", {
+            n: voters.filter((p) => hasAnswered(trial, String(p.id), at)).length,
+            total: voters.length,
+          })}
+        </p>
+      )}
+      {result && trial.at !== undefined && heard.length > 0 && (
+        <div className="babel-trial__group">
+          <p className="babel-trial__label">{t("babel.trial.gotIt", { n: got.length, total: heard.length })}</p>
+          <ul className="babel-trial__who">
+            {heard.map((p) => (
+              <li key={p.id} className={got.includes(p) ? "is-right" : "is-wrong"}>
+                <i aria-hidden="true">{got.includes(p) ? "✓" : "✕"}</i>
+                <span>{p.name}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </div>
   );
@@ -275,8 +391,9 @@ function Scramble({
   letters: string[];
   /** What counts; the first is shown if it isn't found */
   words: string[];
-  /** Answered (-1: out of time) */
-  over: number | null;
+  /** Made · its time up (the word isn't said until the result) · the result
+   *  without it: the word */
+  over: "right" | "waiting" | "missed" | null;
   onRight: () => void;
 }) {
   const { t } = useTranslation();
@@ -321,12 +438,13 @@ function Scramble({
     return () => window.removeEventListener("keydown", onKey);
   }, [letters]);
 
-  const missed = over !== null && over < 0;
-  const shown = missed ? words[0].split("") : taken.map((i) => letters[i]);
+  // (made on this device before reloading: which one isn't known, the first)
+  const known = over === "missed" || (over === "right" && taken.length < letters.length);
+  const shown = known ? words[0].split("") : taken.map((i) => letters[i]);
   const n = { "--n": letters.length } as React.CSSProperties;
   return (
     <>
-      <div className={`babel-trial__slots ${over !== null ? "is-right" : wrong ? "is-wrong" : ""}`} style={n}>
+      <div className={`babel-trial__slots ${over === "right" || over === "missed" ? "is-right" : wrong ? "is-wrong" : ""}`} style={n}>
         {letters.map((_, i) => (
           <span key={i} className={shown[i] ? "is-in" : ""}>
             {shown[i]}
@@ -341,9 +459,11 @@ function Scramble({
           </button>
         ))}
       </div>
-      <button type="button" className="btn btn--ghost babel-trial__undo" disabled={!taken.length || locked} onClick={undo}>
-        {t("babel.trial.undo")}
-      </button>
+      {over === null && (
+        <button type="button" className="btn btn--ghost babel-trial__undo" disabled={!taken.length || locked} onClick={undo}>
+          {t("babel.trial.undo")}
+        </button>
+      )}
     </>
   );
 }

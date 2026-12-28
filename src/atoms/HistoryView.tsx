@@ -41,6 +41,7 @@ import type { OwnedCard } from "../modes/babel/cards";
 import type { FloorResult, ScoreBreakdown } from "../modes/babel/economy";
 import { MODE_SYMBOL } from "./modeSymbols";
 import SegmentedTabs from "./SegmentedTabs";
+import PerfectStar from "./PerfectStar";
 import { TAG_ICON } from "./modeTags";
 import ClanEmblem from "./ClanEmblem";
 import { useClanBadge } from "../store/useClanBadges";
@@ -742,6 +743,16 @@ function HistoryRow({
   );
 }
 
+/** A perfect round: the star of the map and the tower, on its row's corner */
+function HistoryStar() {
+  const { t } = useTranslation();
+  return (
+    <span className="history-star" role="img" aria-label={t("history.perfect")}>
+      <PerfectStar className="" />
+    </span>
+  );
+}
+
 function HistoryDetail({ id }: { id: number }) {
   const { t } = useTranslation();
   const [game, setGame] = useState<HistoryGameDetail | null | undefined>(
@@ -918,8 +929,10 @@ function GameDetailBody({ game }: { game: HistoryGameDetail }) {
         {roundOrder.map((i) => {
           const round = rounds[i];
           const w = roundWords(round, mySeat);
+          const perfect = !!w.total && w.all >= w.total && round.g == null;
           return (
-            <li key={i} className="history-rounds__row">
+            <li key={i} className={`history-rounds__row ${perfect ? "is-perfect" : ""}`}>
+              {perfect && <HistoryStar />}
               <span className="history-rounds__level">{roundLabel(i)}:</span>
               <span className="history-rounds__word">
                 {round.w?.toUpperCase()}
@@ -960,7 +973,8 @@ function GameDetailBody({ game }: { game: HistoryGameDetail }) {
     <BabelPanel label={t("history.floors")} className="history-detail__panel">
       <ul className="babel-summary__rows history-floors">
         {floors.map((f, i) => (
-          <li key={i} className={`babel-row ${f.boss ? "is-boss" : ""}`}>
+          <li key={i} className={`babel-row ${f.boss ? "is-boss" : ""} ${f.perfect ? "is-perfect" : ""}`}>
+            {f.perfect && <HistoryStar />}
             <span>
               {f.boss
                 ? t("history.bossFloor")
@@ -978,7 +992,6 @@ function GameDetailBody({ game }: { game: HistoryGameDetail }) {
               <small>
                 {[
                   t("history.floorWords", { count: f.wordsFound ?? 0 }),
-                  ...(f.perfect ? [t("history.perfect")] : []),
                   // (a floor lost to a life: played again just below)
                   ...(f.passed === false && i < floors.length - 1
                     ? [t("history.lifeSpent")]

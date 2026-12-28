@@ -142,11 +142,11 @@ export const EARLY_MAX_HINTS = 5;
 /** Eras 1–2: PISTAS RÁPIDAS's hints as the base, not a rule */
 export const QUICK_HINTS = { startHints: 5, autoHintMs: 8000, maxAutoHints: 8 };
 /** From era 5: fewer hints by time, but always some, and they show how
- *  words start (December 2026: before, the infinite era had 3 a level and
- *  SIN PISTAS took them all) */
+ *  words start (every 20 s, 3 at most, until the user asked for some more:
+ *  a good player rarely spends 20 s without a word, so they never came) */
 export const LATE_HINTS_FROM = 5;
-export const LATE_HINT_MS = 20000;
-export const LATE_MAX_HINTS = 3;
+export const LATE_HINT_MS = 15000;
+export const LATE_MAX_HINTS = 4;
 /** POCAS PISTAS (it was SIN PISTAS): slower hints, never none */
 export const FEW_HINT_MS = 30000;
 export const FEW_MAX_HINTS = 2;

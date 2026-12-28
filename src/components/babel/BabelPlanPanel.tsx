@@ -13,11 +13,14 @@ import { pickBoard } from "../../utils/pickBoard";
 import { recentWords } from "../../utils/recentWords";
 import {
   BET_TIERS,
+  betWin,
   CARD_BY_ID,
   computeEffects,
-  FATE_BONUS,
+  fateBonus,
   floorEffects,
-  MASTER_PLAY,
+  mapCount,
+  type MASTER_PLAY,
+  masterPlayFactor,
   type OwnedCard,
   pickedPlans,
   PLAN_CARDS,
@@ -44,9 +47,16 @@ const FIXED: Record<string, string[]> = {
   bet: ["pass", "b70", "b85", "b100"],
 };
 
+// What each card gives as this run has it (improved, with Eco)
+const betFactor = (pick: string, c: OwnedCard) => 1 + betWin(BET_TIERS[pick], c.upgraded, c.power);
+const masterFactor = (pick: string, c: OwnedCard) =>
+  masterPlayFactor(pick as keyof typeof MASTER_PLAY, c.upgraded, c.power);
+const fatePct = (c: OwnedCard) => Math.round(fateBonus(c.upgraded, c.power) * 100);
+const forge = (c: OwnedCard) => ({ up: c.upgraded, k: c.power });
+
 /** Destino: one of its sets: easy or hard, its challenges (as the game's
  *  chips) and what it gives (`plain`: an older run's, neither) */
-function FateSet({ set, plain }: { set: string; plain: boolean }) {
+function FateSet({ set, plain, pct }: { set: string; plain: boolean; pct: number }) {
   const { t } = useTranslation();
   const hard = fateHard(set);
   return (
@@ -63,7 +73,7 @@ function FateSet({ set, plain }: { set: string; plain: boolean }) {
       </span>
       {!plain && (
         <span className={`babel-plan__fate-prize ${hard ? "is-prize" : ""}`}>
-          {t(`babel.plan.${hard ? "fatePrize" : "fateNone"}`)}
+          {t(`babel.plan.${hard ? "fatePrize" : "fateNone"}`, { n: pct })}
         </span>
       )}
     </span>
@@ -131,15 +141,15 @@ export default function BabelPlanPanel({
           label:
             c.id === "bet" && k !== "pass" ? (
               <>
-                <span className="babel-plan__bet-line">{t(`babel.plan.${k}`).split(" ×")[0]}</span>
-                <span className="babel-plan__bet-line">×{t(`babel.plan.${k}`).split(" ×")[1]}</span>
+                <span className="babel-plan__bet-line">{Math.round(BET_TIERS[k].share * 100)}{"\u00a0"}%</span>
+                <span className="babel-plan__bet-line">×{formatMultiplier(betFactor(k, c))}</span>
               </>
             ) : c.id === "masterPlay" ? (
               // (and what that group gives)
               <>
                 {t(`babel.plan.${k}`)}
                 <span className="babel-plan__bet-line">
-                  ×{formatMultiplier(MASTER_PLAY[k as keyof typeof MASTER_PLAY])}
+                  ×{formatMultiplier(masterFactor(k, c))}
                 </span>
               </>
             ) : (
@@ -150,7 +160,7 @@ export default function BabelPlanPanel({
       : c.id === "fate"
         ? (plan?.fate ?? []).map((set) => ({
             key: set,
-            label: <FateSet set={set} plain={!plan?.fate?.some(fateHard)} />,
+            label: <FateSet set={set} plain={!plan?.fate?.some(fateHard)} pct={fatePct(c)} />,
             className: "babel-plan__fate",
           }))
         : c.id === "wordForge"
@@ -159,14 +169,17 @@ export default function BabelPlanPanel({
               label: (
                 <>
                   <span className="babel-plan__rune">{l}</span>
-                  {forgeCoins(l) > 0 && (
-                    <small className="babel-plan__forge-coins" aria-label={t("babel.plan.forgeCoins", { n: forgeCoins(l) })}>
-                      +{forgeCoins(l)}
+                  {forgeCoins(l, forge(c)) > 0 && (
+                    <small
+                      className="babel-plan__forge-coins"
+                      aria-label={t("babel.plan.forgeCoins", { n: forgeCoins(l, forge(c)) })}
+                    >
+                      +{forgeCoins(l, forge(c))}
                     </small>
                   )}
-                  {forgePoints(l) > 0 && (
+                  {forgePoints(l, forge(c)) > 0 && (
                     <small className="babel-plan__forge-points">
-                      {t("babel.plan.forgePoints", { n: forgePoints(l) })}
+                      {t("babel.plan.forgePoints", { n: forgePoints(l, forge(c)) })}
                     </small>
                   )}
                 </>
@@ -189,12 +202,13 @@ export default function BabelPlanPanel({
       <li key={c.id} className={`babel-plan__row babel-plan__row--${c.id}`}>
         <strong className="babel-plan__name">
           <BabelGlyph id={c.id} /> {t(`babel.cards.${c.id}.name`)}
+          {(c.power ?? 1) > 1 && <span className="babel-card__power">{t("babel.power.double")}</span>}
         </strong>
-        {grid && <small className="babel-plan__desc">{t(`babel.cards.${c.id}.desc`)}</small>}
+        {grid && <small className="babel-plan__desc">{t(`babel.cards.${c.id}.${c.upgraded ? "descUp" : "desc"}`)}</small>}
         {empty ? (
           <small className="babel-plan__empty">{empty}</small>
         ) : (
-          <div className="babel-plan__options">
+          <div className={`babel-plan__options ${c.id === "mapMaker" && opts.length > 2 ? "is-many" : ""}`}>
             {opts.map((o, i) => (
               <button
                 key={o.key}
@@ -211,7 +225,7 @@ export default function BabelPlanPanel({
           </div>
         )}
         {c.id === "wordForge" && !empty && (
-          <small className="babel-plan__hint">{t("babel.plan.forgeHint")}</small>
+          <small className="babel-plan__hint">{t(`babel.plan.${c.upgraded ? "forgeHintUp" : "forgeHint"}`)}</small>
         )}
         {c.id === "masterPlay" && c.last && (
           <small className="babel-plan__hint">
@@ -262,7 +276,7 @@ const usePicked = () => {
               {t(`mechanicChips.${m}.short`)}
             </span>
           )),
-          prize: fateHard(pick) ? [`+${FATE_BONUS * 100}\u00a0%`, t("babel.plan.prizeWords")] : undefined,
+          prize: fateHard(pick) ? [`+${fatePct(c)}\u00a0%`, t("babel.plan.prizeWords")] : undefined,
         };
       case "bet": {
         const bet = BET_TIERS[pick];
@@ -274,18 +288,20 @@ const usePicked = () => {
               <span className="babel-plan__pick-more">{t("babel.plan.ofWords")}</span>
             </>
           ),
-          prize: [`×${formatMultiplier(1 + bet.win)}`, t("babel.plan.prizeFloor")],
+          prize: [`×${formatMultiplier(betFactor(pick, c))}`, t("babel.plan.prizeFloor")],
         };
       }
       case "masterPlay":
         return {
           value: t(`babel.plan.${pick}`),
-          prize: [`×${formatMultiplier(MASTER_PLAY[pick as keyof typeof MASTER_PLAY] ?? 1)}`, t("babel.plan.prizeWords")],
+          prize: [`×${formatMultiplier(masterFactor(pick, c))}`, t("babel.plan.prizeWords")],
         };
       case "wordForge":
         return {
           value: <span className="babel-plan__pick-letter">{pick}</span>,
-          prize: forgePoints(pick) ? [`+${forgePoints(pick)}`, t("babel.plan.prizePoints")] : undefined,
+          prize: forgePoints(pick, forge(c))
+            ? [`+${forgePoints(pick, forge(c))}`, t("babel.plan.prizePoints")]
+            : undefined,
         };
       case "mapMaker": {
         const map = plan?.maps?.find((m) => m.word === pick);
@@ -376,8 +392,8 @@ function MapOption({ word, count, looks }: { word: string; count: number; looks:
   );
 }
 
-/** Cartógrafo: the host (or the solo player) makes the next floor's two
- *  boards; everyone sees them through the run */
+/** Cartógrafo: the host (or the solo player) makes the next floor's boards
+ *  (two; more improved or with Eco); everyone sees them through the run */
 function useMapBoards(floor: number) {
   const playLanguage = usePlayLanguage();
   const cards = useBabelStore((s) => s.cards);
@@ -400,18 +416,22 @@ function useMapBoards(floor: number) {
     const { RARE_LETTERS } = getLanguageConstants(playLanguage);
     // (words seen lately, any mode: fresh boards first, as the other floors)
     const seenWords = recentWords();
-    const first = pickBoard({ words, easyWords, board, rareLetters: RARE_LETTERS, previousRoundsWords: previous, seenWords });
-    const second = pickBoard({
-      words,
-      easyWords,
-      board,
-      rareLetters: RARE_LETTERS,
-      previousRoundsWords: [...previous, first.word],
-      seenWords: new Set([...seenWords, first.word, ...first.possibleWords]),
-    });
+    const boards: ReturnType<typeof pickBoard>[] = [];
+    while (boards.length < mapCount(cards.find((c) => c.id === "mapMaker"))) {
+      boards.push(
+        pickBoard({
+          words,
+          easyWords,
+          board,
+          rareLetters: RARE_LETTERS,
+          previousRoundsWords: [...previous, ...boards.map((b) => b.word)],
+          seenWords: new Set([...seenWords, ...boards.flatMap((b) => [b.word, ...b.possibleWords])]),
+        }),
+      );
+    }
     setPlanMaps(
       floor,
-      [first, second].map((b) => ({ word: b.word, count: b.possibleWords.length })),
+      boards.map((b) => ({ word: b.word, count: b.possibleWords.length })),
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wants, words, easyWords, floor]);

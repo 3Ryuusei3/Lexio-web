@@ -269,7 +269,7 @@ export default function BabelCard({
   const finisherNow = family
     ? finisherStep(cardId, upgraded) * (familyCounts(owned)[family] + (has ? 0 : 1))
     : emblem
-      ? emblemStep(upgraded) * biggestFamily(owned)
+      ? emblemStep(upgraded, power) * biggestFamily(owned)
       : 0;
   const fullDesc = family || emblem
     ? `${withPerk} · ${t("babel.finisherNow", { x: formatMultiplier(Math.round(finisherNow * 100) / 100) })}`

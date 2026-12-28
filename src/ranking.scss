@@ -283,10 +283,11 @@ html:not(.mobile) :is(.arcade-lost__ranking, .sprint-end__ranking, .babel-summar
     box-shadow: 0 0 0 0.125rem var(--clr-dark), var(--own-glow);
   }
 }
-// (INFINITO: the three boxes take the height the screen leaves, as BABEL's;
-// the breakdown of a short game left room for one row)
+// (INFINITO: both boxes take the height the screen leaves, as BABEL's; the
+// breakdown of a short game left room for one row)
 html:not(.mobile) .arcade-screen--lost .babel-v4-panels--end {
   flex: 1 1 auto;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-template-rows: minmax(20.75rem, auto);
 }
 // (BABEL's had more margin than its neighbours: that's the last rows' room)
