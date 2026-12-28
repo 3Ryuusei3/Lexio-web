@@ -129,7 +129,7 @@
     "roomLanguage": "GAME LANGUAGE",
     "screenLabel": "MAIN SCREEN?",
     "screenMain": "YES, THIS ONE",
-    "screenEach": "NO, JUST PHONES",
+    "screenEach": "NO",
     "createError": "COULDN'T CREATE THE ROOM",
     "nameHint": "THIS IS HOW OTHER PLAYERS WILL SEE YOU",
     "groupName": "GROUP NAME",
@@ -2898,7 +2898,7 @@
       },
       "create": "CREATE THE PARTY ROOM",
       "withScreen": "THIS SCREEN SHOWS THE GAMES AND EACH ONE PLAYS ON THEIR PHONE",
-      "noScreen": "EVERYONE PLAYS ON THEIR PHONE, YOU TOO. WITHOUT GIANT WORD SEARCH (IT NEEDS A TV)"
+      "noScreen": "EVERYONE PLAYS, YOU TOO, EACH ON THEIR PHONE OR COMPUTER. WITHOUT GIANT WORD SEARCH (IT NEEDS A TV)"
     },
     "room": {
       "list": "GAME LIST",
@@ -3987,7 +3987,7 @@
       },
       "s5": {
         "h": "ALONE OR TOGETHER",
-        "p": "PLAY ALONE OR CREATE A ROOM AND SHARE THE CODE: EVERYONE PLAYS FROM THEIR PHONE."
+        "p": "PLAY ALONE OR CREATE A ROOM AND SHARE THE CODE: EVERYONE PLAYS FROM THEIR PHONE OR COMPUTER."
       },
       "ill": {
         "room": "ROOM",

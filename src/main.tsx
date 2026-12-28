@@ -22,6 +22,7 @@ import { installErrorReporting } from './utils/errorReporting'
 import { isMobileLayout } from './hooks/useMobileLayout'
 import { shouldUseFluidScale } from './hooks/fluidScale'
 import { fontsReady } from './utils/fontsReady'
+import { installDesktopSiteZoom } from './utils/mobileUserAgent'
 import { installContainerUnitsFallback } from './utils/containerUnits'
 import { installScoreUpload } from './services/scoreUpload'
 import { installGameRecorder } from './history/recorder'
@@ -46,6 +47,8 @@ installAccessLog()
 const html = document.documentElement
 if (isMobileLayout()) html.classList.add('mobile')
 else if (shouldUseFluidScale()) html.classList.add('fluid-scale')
+// A phone with the browser's "desktop site": the page may be 980 px wide
+installDesktopSiteZoom()
 // Old phones without container units (iOS 15): the board's tiles get their
 // containers' sizes from here (see the file)
 installContainerUnitsFallback()

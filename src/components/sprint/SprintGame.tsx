@@ -316,7 +316,8 @@ export default function SprintGame({ lane, canWrite }: { lane: Lane; canWrite: b
           </div>
         )}
       </div>
-      {isPhone && canWrite && <KeyboardReserve onActivate={() => inputRef.current?.focus()} />}
+      {/* (by the layout, not the device: see HostGameView) */}
+      {isMobile && canWrite && <KeyboardReserve onActivate={() => inputRef.current?.focus()} />}
       {lane.phase === "over" && (
         <ScreenSign tone={left > 0 ? "over" : "time"} text={left > 0 ? t("game.lost") : t("game.timeUpSign")} />
       )}

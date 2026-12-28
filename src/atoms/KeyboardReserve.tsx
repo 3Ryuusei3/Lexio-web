@@ -3,11 +3,17 @@ import { useTranslation } from "react-i18next";
 
 import { isInstalledPwa } from "../utils/pwa";
 import useRootClass from "../hooks/useRootClass";
-import { isMobileUserAgent } from "../utils/mobileUserAgent";
+import { desktopSiteZoom, isMobileUserAgent } from "../utils/mobileUserAgent";
 
 const STORAGE_KEY = "wos:keyboard-height";
 /** Smaller than this is not a keyboard (e.g. the browser toolbar changing) */
 const MIN_KEYBOARD_PX = 150;
+
+/** A keyboard that comes up on the screen: phones and tablets (iPads say
+ *  they are a Mac, but have a touch screen) */
+const touchKeyboard =
+  isMobileUserAgent() ||
+  (typeof navigator !== "undefined" && navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
 
 /**
  * The screen's height with the keyboard closed, followed from the moment the
@@ -77,8 +83,15 @@ function applyHeight(px: number) {
  */
 function useKeyboardHeight() {
   useEffect(() => {
-    const saved = Number(localStorage.getItem(STORAGE_KEY));
-    if (saved > 0) applyHeight(saved);
+    // A computer in a narrow window: no keyboard on the screen, and the
+    // window may get shorter at any time (the height kept below would leave
+    // the input out of it)
+    if (!touchKeyboard) return;
+    // (kept as on the phone's own screen: with the browser's "desktop site"
+    // the page's px are smaller, see desktopSiteZoom)
+    const zoom = desktopSiteZoom();
+    const saved = Number(localStorage.getItem(STORAGE_KEY)) * zoom;
+    if (saved > 0) applyHeight(Math.round(saved));
 
     // The screen's full height, with the keyboard closed. In a browser tab
     // (not the installed app) the viewport itself can shrink while the
@@ -136,9 +149,9 @@ function useKeyboardHeight() {
       onWindowResize();
       const height = Math.round(appHeight - vv.height);
       if (height < MIN_KEYBOARD_PX) return;
-      const current = Number(localStorage.getItem(STORAGE_KEY));
+      const current = Number(localStorage.getItem(STORAGE_KEY)) * zoom;
       if (Math.abs(height - current) < 8) return;
-      localStorage.setItem(STORAGE_KEY, String(height));
+      localStorage.setItem(STORAGE_KEY, String(Math.round(height / zoom)));
       applyHeight(height);
     };
     // iOS may report the size mid-animation (a keyboard only partly open):
@@ -180,12 +193,6 @@ interface KeyboardReserveProps {
  * so opening/closing it doesn't move anything on screen. If the keyboard
  * gets closed, tapping this space opens it again.
  */
-/** A keyboard that comes up on the screen: phones and tablets (iPads say
- *  they are a Mac, but have a touch screen) */
-const touchKeyboard =
-  isMobileUserAgent() ||
-  (typeof navigator !== "undefined" && navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
-
 export default function KeyboardReserve({ onActivate }: KeyboardReserveProps) {
   const { t } = useTranslation();
   useKeyboardHeight();
