@@ -37,6 +37,8 @@ vi.mock("../../i18n/config", () => ({
 import useGameStore from "../../store/useGameStore";
 import useBabelStore, { INITIAL_RUN } from "../../store/useBabelStore";
 import {
+  PATH_COINS,
+  buy,
   chooseCard,
   chooseEvent,
   closeVote,
@@ -46,13 +48,14 @@ import {
   continueAfterScore,
   continueAfterSummary,
   failFloor,
+  rerollShop,
   retryFloor,
   roomVoters,
   setElitePath,
   voteWinner,
 } from "./controller";
 import { sendBabelAction } from "./room";
-import { CARD_BY_ID, canUpgrade, computeEffects, SKIP_CARD } from "./cards";
+import { CARD_BY_ID, canUpgrade, computeEffects, SKIP_CARD, type OwnedCard } from "./cards";
 import { BONUS_FLOOR_TIME, ELITE_TIME } from "./floors";
 import { floorBasePoints, floorsPassed } from "./economy";
 
@@ -341,11 +344,11 @@ describe("BABEL rooms", () => {
     const [, won, lost, passed] = useBabelStore.getState().results;
     expect(passed.bet).toBe(0);
     const e = computeEffects([{ id: "bet", upgraded: false, pick: "b85" }]);
-    expect([e.betShare, e.betWin]).toEqual([0.85, 1]);
-    expect(computeEffects([{ id: "bet", upgraded: false, pick: "b70" }]).betWin).toBe(0.5);
-    expect(computeEffects([{ id: "bet", upgraded: false, pick: "b100" }]).betWin).toBe(2);
-    // The whole floor (words, climbing, time, coins, perfect bonus) doubled…
-    expect(won.bet).toBe(floorBasePoints(won, e));
+    expect([e.betShare, e.betWin]).toEqual([0.85, 0.5]);
+    expect(computeEffects([{ id: "bet", upgraded: false, pick: "b70" }]).betWin).toBe(0.25);
+    expect(computeEffects([{ id: "bet", upgraded: false, pick: "b100" }]).betWin).toBe(1);
+    // The whole floor (words, climbing, time, coins, perfect bonus) ×1,5…
+    expect(won.bet).toBe(Math.round(floorBasePoints(won, e) * 0.5));
     // …or ÷1,35 (85 %)
     expect(lost.bet).toBe(Math.round(floorBasePoints(lost, e) * -(1 - 1 / 1.35)));
   });
@@ -382,7 +385,7 @@ describe("BABEL rooms", () => {
 
   it("none of the cards: its votes count like a card's", () => {
     const vote = () => {
-      useBabelStore.setState({ floor: 4, phase: "floor", coins: 0, votes: {}, picked: null });
+      useBabelStore.setState({ floor: 5, phase: "floor", coins: 0, votes: {}, picked: null });
       completeFloor(outcome);
       continueAfterScore();
       continueAfterSummary();
@@ -657,6 +660,91 @@ describe("BABEL crossroads: elite floors", () => {
     expect(choice.every((id) => CARD_BY_ID[id].rarity !== "common")).toBe(true);
     // A normal floor after it: no elite, a normal choice again possible
     expect(useBabelStore.getState().eliteReward).toBe(false);
+  });
+
+  const passNormal = (cards: OwnedCard[], floor = 4) => {
+    useBabelStore.setState({ floor, phase: "floor", cards, elite: false, coins: 0, results: [], log: [] });
+    completeFloor(outcome);
+    continueAfterScore();
+    useBabelStore.setState({ coins: 0 });
+    continueAfterSummary();
+    return useBabelStore.getState();
+  };
+
+  it("the normal path: one of your cards improved for free, then the card choice", () => {
+    // (a strategy can't be improved, nor a card that already is)
+    const run = passNormal([
+      { id: "hourglass", upgraded: false },
+      { id: "greed", upgraded: false },
+      { id: "fate", upgraded: false },
+      { id: "shorties", upgraded: true },
+    ]);
+    expect([run.phase, run.forging, run.canSkip]).toEqual(["choice", true, false]);
+    expect(run.choice).toEqual(["hourglass", "greed"]);
+    chooseCard("greed");
+    const after = useBabelStore.getState();
+    expect(after.cards.find((c) => c.id === "greed")?.upgraded).toBe(true);
+    expect(after.cards.find((c) => c.id === "hourglass")?.upgraded).toBe(false);
+    expect(after.cards).toHaveLength(4);
+    expect(after.reveal).toMatchObject({ kind: "upgrade", card: "greed" });
+    expect(after.log.at(-1)).toMatchObject({ type: "upgrade", item: "path", id: "greed", floor: 4 });
+    // Now the usual three cards, which can be turned down
+    expect([after.phase, after.forging, after.canSkip]).toEqual(["choice", false, true]);
+    expect(after.choice).toHaveLength(3);
+    expect(after.choice).not.toContain("greed");
+  });
+
+  it("the normal path with nothing to improve: coins; other floors, nothing", () => {
+    const run = passNormal([{ id: "fate", upgraded: false }]);
+    expect([run.phase, run.forging, run.coins]).toEqual(["choice", false, PATH_COINS]);
+    const other = passNormal([{ id: "hourglass", upgraded: false }], 5);
+    expect([other.phase, other.forging, other.coins]).toEqual(["choice", false, 0]);
+  });
+
+  it("Destino's harder set: its words +25 %, on their own line", () => {
+    useBabelStore.setState({
+      floor: 5,
+      phase: "floor",
+      results: [],
+      cards: [{ id: "fate", upgraded: false, pick: "dark+still!" }],
+    });
+    completeFloor(outcome);
+    const last = useBabelStore.getState().results.at(-1)!;
+    expect(last.points).toBe(63);
+    expect(last.pointsFrom?.extra.fate).toBe(13);
+    // (chosen again before the next floor)
+    expect(useBabelStore.getState().cards[0].pick).toBeUndefined();
+  });
+
+  it("one extra life a shop, also after a reroll; the second of the run at 30", () => {
+    const life = () => useBabelStore.getState().shop?.find((o) => o.item === "extraLife");
+    useBabelStore.setState({
+      floor: 3,
+      phase: "shop",
+      coins: 500,
+      log: [],
+      cards: [],
+      shop: [{ key: "extraLife", item: "extraLife", price: 16 }],
+    });
+    buy("extraLife");
+    expect(useBabelStore.getState().lives).toBe(1);
+    for (let i = 0; i < 30; i++) {
+      rerollShop();
+      expect(life()).toBeUndefined();
+      useBabelStore.setState({ coins: 500 });
+    }
+    // The last shop: it comes again (not always), dearer
+    useBabelStore.setState({ floor: 9 });
+    let seen = 0;
+    for (let i = 0; i < 40; i++) {
+      rerollShop();
+      if (life()) {
+        seen++;
+        expect(life()).toMatchObject({ price: 30, again: true });
+      }
+      useBabelStore.setState({ coins: 500 });
+    }
+    expect(seen).toBeGreaterThan(0);
   });
 
   it("no crossroads on other floors; an elite's points ×1,5", () => {

@@ -577,7 +577,8 @@
       "items": {
         "extraLife": {
           "name": "VIDA EXTRA",
-          "desc": "SI FALLAS UN PISO, LO REPITES"
+          "desc": "SI FALLAS UN PISO, LO REPITES. SOLO UNA POR TIENDA",
+          "descAgain": "SI FALLAS UN PISO, LO REPITES. LA SEGUNDA CUESTA MÁS"
         },
         "freeze": {
           "name": "CONGELAR",
@@ -849,7 +850,7 @@
       },
       "bet": {
         "name": "APUESTA",
-        "desc": "EN CADA PISO PUEDES APOSTAR CUÁNTAS HALLARÁS: HASTA ×3, O HASTA ÷1,5",
+        "desc": "EN CADA PISO PUEDES APOSTAR CUÁNTAS HALLARÁS: HASTA ×2, O HASTA ÷1,5",
         "perk": "LAS APUESTAS GANADAS MULTIPLICAN ×1 MÁS"
       },
       "forger": {
@@ -1097,8 +1098,8 @@
       },
       "target": {
         "name": "DIANA",
-        "desc": "3 PALABRAS DORADAS CON SU 1.ª LETRA: +3 S Y 2 MONEDAS CADA UNA",
-        "descUp": "5 PALABRAS DORADAS CON SU 1.ª LETRA: +3 S Y 2 MONEDAS CADA UNA"
+        "desc": "3 PALABRAS DORADAS CON SU 1.ª LETRA. CADA UNA: PREMIO ×2, +3 S, 2 MONEDAS",
+        "descUp": "5 PALABRAS DORADAS CON SU 1.ª LETRA. CADA UNA: PREMIO ×2, +3 S, 2 MONEDAS"
       },
       "tide": {
         "name": "MAREA",
@@ -1131,8 +1132,8 @@
       },
       "loan": {
         "name": "TIEMPO PRESTADO",
-        "desc": "+20 S EN CADA PISO, PERO CADA PALABRA QUITA 1 S",
-        "descHalf": "+20 S EN CADA PISO, PERO CADA PALABRA QUITA 0,5 S",
+        "desc": "+10 S AL EMPEZAR CADA PISO, PERO CADA PALABRA ACERTADA QUITA 1 S",
+        "descHalf": "+10 S AL EMPEZAR CADA PISO, PERO CADA PALABRA ACERTADA QUITA 0,5 S",
         "perk": "LAS PALABRAS DE 6+ LETRAS NO QUITAN TIEMPO"
       },
       "rightSize": {
@@ -1141,7 +1142,7 @@
       },
       "fate": {
         "name": "DESTINO",
-        "desc": "ANTES DE CADA PISO ELIGES UNO DE DOS GRUPOS DE RETOS"
+        "desc": "CADA PISO ELIGES: RETOS FÁCILES, O DIFÍCILES Y TUS PALABRAS VALEN +25 %"
       },
       "masterPlay": {
         "name": "JUGADA MAESTRA",
@@ -1217,8 +1218,8 @@
       },
       "rush": {
         "name": "A TODA PRISA",
-        "desc": "EL TIEMPO QUE SOBRA Y SUBIR DE PISO DAN EL DOBLE DE PUNTOS",
-        "descUp": "EL TIEMPO QUE SOBRA Y SUBIR DAN EL TRIPLE. CON 20 S O MÁS, EL PISO ×1,5"
+        "desc": "CADA SEGUNDO QUE TE SOBRA AL SUPERAR UN PISO DA 8 PUNTOS EN VEZ DE 2",
+        "descUp": "CADA SEGUNDO QUE TE SOBRA AL SUPERAR UN PISO DA 12 PUNTOS EN VEZ DE 2"
       },
       "shortcut": {
         "name": "ATAJO",
@@ -1363,8 +1364,8 @@
       },
       "lexioClock": {
         "name": "CRONO LEXIO",
-        "desc": "SUBIR A MODO, SÚPER O HIPER, +3 S; DENTRO, 1 MONEDA CADA 2 PALABRAS",
-        "descUp": "SUBIR A MODO, SÚPER O HIPER, +5 S; DENTRO, 1 MONEDA POR PALABRA"
+        "desc": "SUBIR A MODO, SÚPER O HIPER, +5 S; DENTRO, 1 MONEDA CADA 2 PALABRAS",
+        "descUp": "SUBIR A MODO, SÚPER O HIPER, +8 S; DENTRO, 1 MONEDA POR PALABRA"
       },
       "fever": {
         "name": "FIEBRE LEXIO",
@@ -1730,7 +1731,7 @@
       "perfectElite": "PERFECTO ANTE ESBIRRO, ÉLITE O JEFE",
       "perfectEliteDetail": "+50 % DEL PISO",
       "challengesDetail": "{{n}} RETOS",
-      "rushDetail": "SEGUNDOS ×{{x}}",
+      "rushDetail": "+{{n}} POR SEGUNDO",
       "groups": {
         "words": "PALABRAS",
         "cards": "CARTAS",
@@ -1816,7 +1817,8 @@
       "title": "CRUCE · PISO {{floor}}: ELIGE CAMINO",
       "normal": "NORMAL",
       "normalDesc": "EL PISO DE SIEMPRE",
-      "normalReward": "PREMIO: UNA CARTA",
+      "normalReward": "PREMIO: MEJORAS UNA CARTA GRATIS Y ELIGES OTRA",
+      "normalRewardCoins": "PREMIO: {{n}} MONEDAS Y UNA CARTA",
       "eliteDesc": "+20 % OBJETIVO · −15 % TIEMPO",
       "eliteReward": "PREMIO: PUNTOS ×1,5, UNA RELIQUIA Y CARTA RARA O ÉPICA",
       "pickFirst": "ELIGE UN CAMINO",
@@ -1977,6 +1979,10 @@
       "title": "ELIGE UNA RELIQUIA",
       "hint": "PREMIO DEL PISO: ACTÚA AL MOMENTO (LAS CORONAS SE QUEDAN). DESPUÉS, LA CARTA RARA"
     },
+    "forge": {
+      "title": "MEJORA UNA CARTA GRATIS",
+      "hint": "PREMIO DEL CAMINO NORMAL · DESPUÉS ELIGES UNA CARTA NUEVA"
+    },
     "plan": {
       "title": "ESTRATEGIA",
       "pickFirst": "ELIGE TU ESTRATEGIA",
@@ -2000,11 +2006,19 @@
       "pickBoss": "ELIGE AL JEFE",
       "currentBoss": "EL DE AHORA",
       "forgeCoins": "+{{n}} MONEDAS AL EMPEZAR EL PISO",
-      "b100": "100 % ×3",
-      "b85": "85 % ×2",
-      "b70": "70 % ×1,5",
+      "b100": "100 % ×2",
+      "b85": "85 % ×1,5",
+      "b70": "70 % ×1,25",
       "pass": "NO APUESTO",
-      "forgePoints": "+{{n}} PTS"
+      "forgePoints": "+{{n}} PTS",
+      "fateEasy": "FÁCILES",
+      "fateTough": "DIFÍCILES",
+      "fateNone": "SIN PREMIO",
+      "ofWords": "DE LAS PALABRAS",
+      "prizeWords": "PALABRAS",
+      "prizeFloor": "EL PISO",
+      "prizePoints": "PUNTOS",
+      "fatePrize": "PALABRAS +25 %"
     },
     "relicTotemUsed": "¡TÓTEM! EL PISO CUENTA COMO SUPERADO",
     "welcome": {
@@ -2037,6 +2051,7 @@
       "owned_other": "TIENES {{count}}"
     },
     "bloodCoins": "SANGRÍA: −{{n}} MONEDAS",
+    "pathCoins": "CAMINO NORMAL: +{{n}} MONEDAS",
     "deal": {
       "advantage": "TE DA…",
       "pact": "…Y A CAMBIO",

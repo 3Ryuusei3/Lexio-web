@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import BabelSky from "./BabelSky";
 import BabelTower from "./BabelTower";
 import closeIcon from "../assets/close.svg";
+import { skyGround } from "../scenes/babelSkies";
 import useBabelStore from "../store/useBabelStore";
 import useMobileLayout from "../hooks/useMobileLayout";
 
@@ -20,6 +21,7 @@ export default function BabelTowerButton() {
   const [open, setOpen] = useState(false);
   const floor = useBabelStore((s) => s.floor);
   const phase = useBabelStore((s) => s.phase);
+  const bossId = useBabelStore((s) => s.bossId);
   if (!isMobile) return null;
   const lost = phase === "life";
   return (
@@ -38,15 +40,17 @@ export default function BabelTowerButton() {
       </button>
       {open &&
         createPortal(
-          <div className="modal open" onClick={() => setOpen(false)} role="presentation">
+          <div className="modal open babel-tower-window" onClick={() => setOpen(false)} role="presentation">
             <div
               className="modal__content babel-tower-modal"
+              style={skyGround(bossId)}
               onClick={(ev) => ev.stopPropagation()}
               role="dialog"
               aria-modal="true"
               aria-label={t("babel.ante.tower")}
             >
               <BabelSky />
+              <i className="babel-side-tower__clouds" />
               <button
                 type="button"
                 className="modal__close btn btn--lost btn--xs"

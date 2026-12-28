@@ -342,7 +342,9 @@ export default function GameScreen() {
       ),
     [possibleWords, playLanguage],
   );
-  const goldenPrize = goldenBonus(boardPoints);
+  // (BABEL's Diana doubles it)
+  const goldenFactor = useBabelStore((st) => (isBabel ? computeEffects(st.cards).goldenFactor : 1));
+  const goldenPrize = goldenBonus(boardPoints) * goldenFactor;
   const goldHintPrize = goldHintBonus(boardPoints);
   // Golden hints: the letters the golden words found gave (how some missing
   // words start); those words count ×2. INFINITO: the round's hook gives

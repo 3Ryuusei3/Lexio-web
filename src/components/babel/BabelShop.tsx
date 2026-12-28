@@ -457,7 +457,7 @@ export default function BabelShop() {
                             symbol={<BabelGlyph id={offer.item} />}
                             kindLabel={t("babel.kind.item")}
                             name={t(`babel.shop.items.${offer.item}.name`)}
-                            desc={t(`babel.shop.items.${offer.item}.desc`)}
+                            desc={t(`babel.shop.items.${offer.item}.${offer.again ? "descAgain" : "desc"}`)}
                             {...props}
                           />
                         )}

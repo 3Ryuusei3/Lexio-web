@@ -1,14 +1,13 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
-import BabelTower, { BabelSideTower } from "../../atoms/BabelTower";
+import { BabelSideTower } from "../../atoms/BabelTower";
 import BabelPanelActions from "./BabelPanelActions";
 import {
   BabelCardsPanel,
   BabelNextPanel,
   BabelForkPanel,
 } from "./BabelPanels";
-import { useCardCount } from "../../modes/babel/useEventRewards";
 import useMinion from "../../modes/babel/useMinion";
 import useBabelStore from "../../store/useBabelStore";
 import useMobileLayout from "../../hooks/useMobileLayout";
@@ -40,7 +39,6 @@ import BabelPlayersButton from "../../atoms/BabelPlayersButton";
 import { primeMobileKeyboard } from "../../utils/mobileKeyboard";
 import BabelTowerButton from "../../atoms/BabelTowerButton";
 import FitText from "../../atoms/FitText";
-import SegmentedTabs from "../../atoms/SegmentedTabs";
 import Chevron from "../../atoms/Chevron";
 
 /**
@@ -54,7 +52,6 @@ export default function BabelNextFloor() {
   const isMobile = useMobileLayout();
   const floor = useBabelStore((s) => s.floor);
   const cards = useBabelStore((s) => s.cards);
-  const cardCount = useCardCount();
   const multi = useBabelStore((s) => s.multi);
   const captainName = useCaptainName();
   const mine = !multi || canSteer();
@@ -86,8 +83,6 @@ export default function BabelNextFloor() {
         elite: votedPaths.filter((v) => v).length,
       }
     : undefined;
-  // Phones: the tower is the antesala's own view (a tab beside your cards)
-  const [tab, setTab] = useState<"tower" | "cards">("tower");
   // New since the last floor: picked after it, or bought / won at this stop
   const newIds = cards.filter((c) => (c.since ?? -1) >= floor).map((c) => c.id);
 
@@ -392,24 +387,12 @@ export default function BabelNextFloor() {
           {/* (no run numbers here: the purse shows lives and coins, and the
               two columns take the height, the next floor and your cards) */}
           {isMobile ? (
-            // The next floor, then the tower as tall as the room left, or
-            // your cards
+            // The next floor, what you chose and your cards, down to the bar
+            // (the tower, in its button: BabelTowerButton)
             <div className="babel-ante-phone">
               <BabelNextPanel floor={next} />
               <BabelPlanSummary mine={mine} />
-              <SegmentedTabs
-                tabs={[
-                  { key: "tower", label: t("babel.ante.tower") },
-                  { key: "cards", label: t("babel.tabs.owned", { n: cardCount }) },
-                ]}
-                active={tab}
-                onChange={setTab}
-              />
-              {tab === "tower" ? (
-                <BabelTower floor={floor} passed />
-              ) : (
-                <BabelCardsPanel newCardIds={newIds} />
-              )}
+              <BabelCardsPanel newCardIds={newIds} />
             </div>
           ) : (
             <div className="babel-v4-panels babel-ante-panels">

@@ -73,6 +73,8 @@ export const noticeText = (
         ? t("babel.skipped", { floor: notice.slice("skipped:".length) })
         : notice.startsWith("vault:")
           ? t("babel.vault", { n: notice.slice("vault:".length) })
+          : notice.startsWith("pathCoins:")
+          ? t("babel.pathCoins", { n: notice.slice("pathCoins:".length) })
           : notice.startsWith("bloodCoins:")
           ? t("babel.bloodCoins", { n: notice.slice("bloodCoins:".length) })
           : // (the event's: with what its reward gives, by its medal)

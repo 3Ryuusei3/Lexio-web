@@ -28,6 +28,7 @@ import {
   canUpgrade,
   computeEffects,
   floorEffects,
+  PLAN_CARDS,
   PLAN_PER_FLOOR,
   RELIC_CHALICE_MAX,
   RELIC_CHALICE_MIN,
@@ -459,6 +460,8 @@ const recordFloor = (o: FloorOutcome, passed: boolean): FloorResult => {
   if (run.bonusFloor) extras.bonusFloor = o.points * (BONUS_FLOOR_POINTS - 1);
   else if (hot) extras.hotFloor = Math.round(o.points * (eventPower("hotFloor", run.eventTier) - 1));
   if (eliteWin) extras.eliteFloor = Math.round(o.points * (ELITE_POINTS - 1));
+  // Destino's harder set: its words +25 %
+  if (passed && !run.bonusFloor && e.fateBonus) extras.fate = Math.round(o.points * e.fateBonus);
   if (withheld) extras.austere = -withheld;
   // LEXIO: what its steps added to the words (not in the goal)
   if (run.floorLexio) extras.lexio = run.floorLexio;
@@ -592,8 +595,7 @@ export const floorCardBonus = (
     if (n) by[id] = (by[id] ?? 0) + n;
   };
   if (!floor.boss && !floor.bonus) {
-    // (Rayo, or A toda prisa mejorada since the six families: the row of
-    // the card that gives it)
+    // (Rayo: an old run's)
     if (e.boltSeconds && o.timeLeft >= e.boltSeconds) add(e.boltCard || "bolt", e.boltMultiplier);
     // Justo: climbed with the word that reached the goal (none after it)
     if (e.exactMultiplier > 1 && o.timeLeft > 0 && o.wordsBeyondGoal === 0) {
@@ -608,7 +610,7 @@ export const floorCardBonus = (
     ) {
       add("tightrope", e.tightropeMultiplier);
     }
-    // A toda prisa: the seconds left's points once more (twice improved)
+    // A toda prisa: what each second left gives over its usual points
     const time = floorTimeBonus({ timeLeft: o.timeLeft, boss: false }, e);
     if (e.timeRewardFactor > 1 && time) by.rush = Math.round(time * (e.timeRewardFactor - 1));
   }
@@ -673,6 +675,10 @@ export const completeFloor = (o: FloorOutcome) => {
     const now = useBabelStore.getState();
     const results = now.results.map((r) => (r === result ? { ...r, elite: true } : r));
     now.patch({ results, elite: false, eliteReward: true, relicPending: true });
+  } else if (ELITE_FLOORS.includes(pleno.floor) && !pleno.bonusFloor) {
+    // The normal way of a crossroads has its prize too since 28 December
+    // 2026 (everyone took the elite one): a card of yours improved
+    useBabelStore.getState().patch({ forgePending: true });
   }
   const run = useBabelStore.getState();
   if (run.floor >= BOSS_FLOOR) {
@@ -792,10 +798,29 @@ const applyRelic = (id: string) => {
   }
 };
 
+/** The normal way of a crossroads: what it gives with no card to improve
+ *  (the Herrero's price) */
+export const PATH_COINS = 10;
+/** Can the normal way's prize be a card improved (else, coins)? */
+export const pathImproves = (cards: OwnedCard[]) => cards.some(canUpgradeCard);
+
 /** Summary → the card choice (rooms: everyone votes, see closeVote).
- *  After an elite floor, first the relics */
+ *  After an elite floor, first the relics; after the normal one of a
+ *  crossroads, first which of your cards is improved */
 const openChoice = () => {
-  const run = useBabelStore.getState();
+  let run = useBabelStore.getState();
+  if (run.forgePending) {
+    const options = run.cards.filter(canUpgradeCard).map((c) => c.id);
+    run.patch({ forgePending: false });
+    if (options.length) {
+      run.patch({ choice: options, forging: true, canSkip: false, phase: "choice" });
+      if (isRoomRun()) run.patch({ votes: {}, voteEndsAt: Date.now() + VOTE_MS });
+      else useGameStore.getState().setMode("choice");
+      return;
+    }
+    run.patch({ coins: run.coins + PATH_COINS, notice: `pathCoins:${PATH_COINS}` });
+    run = useBabelStore.getState();
+  }
   if (run.relicPending) {
     run.patch({ choice: drawRelics(), relicPending: false, canSkip: false, phase: "choice" });
     if (isRoomRun()) {
@@ -838,6 +863,7 @@ export const canRerollChoice = (): boolean => {
   const run = useBabelStore.getState();
   return (
     run.amuletPending &&
+    !run.forging &&
     !run.choiceRerolled &&
     run.phase === "choice" &&
     !!run.choice?.length &&
@@ -1004,8 +1030,6 @@ export const hasPlanScreen = (): boolean => {
     run.cards.some((c) => PLAN_CARDS.includes(c.id) && (!PLAN_PER_FLOOR.includes(c.id) || !!run.plan))
   );
 };
-/** Strategy cards that choose something before a floor */
-const PLAN_CARDS = ["rightSize", "masterPlay", "bet", "fate", "wordForge", "mapMaker"];
 
 /** The strategy screen done (only once everything is chosen) or reopened */
 export const setPlanDone = (value: boolean) => {
@@ -1082,6 +1106,7 @@ const afterChoice = () => {
       exclude: bossExclusions(),
       // (always in the first shop; in the last one, by your life cards)
       lifeChance: shopLifeChance(now.cards, now.floor, false),
+      livesBought: livesBought().length,
     });
     after.patch({
       shop,
@@ -1577,6 +1602,22 @@ export const chooseCard = (cardId: string) => {
   const run = useBabelStore.getState();
   const card = CARD_BY_ID[cardId];
   if (!card || !run.choice?.includes(cardId)) return;
+  // The normal way's prize: this one improved (every screen sees the
+  // hammer), then the card choice
+  if (run.forging) {
+    run.patch({
+      cards: run.cards.map((c): OwnedCard => (c.id === cardId ? { ...c, upgraded: true } : c)),
+      reveal: { n: (run.reveal?.n ?? 0) + 1, kind: "upgrade", card: cardId, relic: true },
+      choice: null,
+      forging: false,
+      votes: {},
+      voteEndsAt: 0,
+    });
+    upgradedNow(cardId);
+    log({ type: "upgrade", id: cardId, item: "path" });
+    openChoice();
+    return;
+  }
   // Every screen shows the card chosen (rooms: with its votes)
   run.patch({
     reveal: {
@@ -1790,16 +1831,25 @@ export const leaveShop = () => {
   openNext();
 };
 
+/** The shops (the floor they come after) where the run bought VIDA EXTRA */
+const livesBought = () =>
+  useBabelStore
+    .getState()
+    .log.filter((l) => l.type === "buy" && l.item === "extraLife")
+    .map((l) => l.floor);
+
 export const rerollShop = () => {
   const run = useBabelStore.getState();
   const price = rerollPrice(run.rerolls, effects());
   // Not while a bought item waits for its card or the boss is being picked
   if (run.coins < price || run.pendingPick || run.bossOptions) return;
   // (the extra life: not always after a reroll; in the last shop, less
-  // often without CORAZONES cards)
+  // often without CORAZONES cards; one a shop, since 28 December 2026)
+  const bought = livesBought();
   const shop = generateShop(run.floor, run.cards, shopEffects(), Math.random, run.seenShop, {
     exclude: bossExclusions(),
-    lifeChance: shopLifeChance(run.cards, run.floor, true),
+    lifeChance: bought.includes(run.floor) ? 0 : shopLifeChance(run.cards, run.floor, true),
+    livesBought: bought.length,
   });
   log({ type: "reroll", price, ...shopOffered(shop) });
   run.patch({

@@ -4,15 +4,25 @@ import { useTranslation } from "react-i18next";
 import BabelPanel from "../../atoms/BabelPanel";
 import HiddenLetterIcon from "../../atoms/HiddenLetterIcon";
 import BabelGlyph from "../../atoms/BabelGlyph";
-import { BabelTileCard } from "../../atoms/BabelCard";
+import { BabelTileCard, formatMultiplier } from "../../atoms/BabelCard";
 import useBabelStore from "../../store/useBabelStore";
 import useGameStore from "../../store/useGameStore";
 import useLanguageWords from "../../hooks/useLanguageWords";
 import { getLanguageConstants } from "../../constant";
 import { pickBoard } from "../../utils/pickBoard";
 import { recentWords } from "../../utils/recentWords";
-import { CARD_BY_ID, computeEffects, floorEffects, type OwnedCard } from "../../modes/babel/cards";
-import { fateSet, floorBoard } from "../../modes/babel/floors";
+import {
+  BET_TIERS,
+  CARD_BY_ID,
+  computeEffects,
+  FATE_BONUS,
+  floorEffects,
+  MASTER_PLAY,
+  type OwnedCard,
+  pickedPlans,
+  PLAN_CARDS,
+} from "../../modes/babel/cards";
+import { fateHard, fateSet, floorBoard } from "../../modes/babel/floors";
 import {
   chooseBoss,
   masterPlayOptions,
@@ -34,16 +44,28 @@ const FIXED: Record<string, string[]> = {
   bet: ["pass", "b70", "b85", "b100"],
 };
 
-/** Destino: one of its sets, a challenge a line (as the game's chips) */
-function FateSet({ set }: { set: string }) {
+/** Destino: one of its sets: easy or hard, its challenges (as the game's
+ *  chips) and what it gives (`plain`: an older run's, neither) */
+function FateSet({ set, plain }: { set: string; plain: boolean }) {
   const { t } = useTranslation();
+  const hard = fateHard(set);
   return (
     <span className="babel-plan__fate-set">
-      {fateSet(set).map((m) => (
-        <span key={m} className={`mechanic-chip mechanic-chip--${m} babel-plan__fate-chip`}>
-          {t(`mechanicInfo.${m}.name`)}
+      {!plain && (
+        <b className="babel-plan__fate-title">{t(`babel.plan.${hard ? "fateTough" : "fateEasy"}`)}</b>
+      )}
+      <span className="babel-plan__fate-chips">
+        {fateSet(set).map((m) => (
+          <span key={m} className={`mechanic-chip mechanic-chip--${m} babel-plan__fate-chip`}>
+            {t(`mechanicChips.${m}.short`)}
+          </span>
+        ))}
+      </span>
+      {!plain && (
+        <span className={`babel-plan__fate-prize ${hard ? "is-prize" : ""}`}>
+          {t(`babel.plan.${hard ? "fatePrize" : "fateNone"}`)}
         </span>
-      ))}
+      )}
     </span>
   );
 }
@@ -76,7 +98,7 @@ export default function BabelPlanPanel({
   const cards = useBabelStore((s) => s.cards);
   const plan = useBabelStore((s) => s.plan);
   const multi = useBabelStore((s) => s.multi);
-  const strategies = cards.filter((c) => CARD_BY_ID[c.id]?.kind === "strategy" && optionsFor(c.id));
+  const strategies = cards.filter((c) => CARD_BY_ID[c.id]?.kind === "strategy" && PLAN_CARDS.includes(c.id));
   useMapBoards(floor);
 
   if (strategies.length === 0) return null;
@@ -112,6 +134,14 @@ export default function BabelPlanPanel({
                 <span className="babel-plan__bet-line">{t(`babel.plan.${k}`).split(" ×")[0]}</span>
                 <span className="babel-plan__bet-line">×{t(`babel.plan.${k}`).split(" ×")[1]}</span>
               </>
+            ) : c.id === "masterPlay" ? (
+              // (and what that group gives)
+              <>
+                {t(`babel.plan.${k}`)}
+                <span className="babel-plan__bet-line">
+                  ×{formatMultiplier(MASTER_PLAY[k as keyof typeof MASTER_PLAY])}
+                </span>
+              </>
             ) : (
               t(`babel.plan.${k}`)
             ),
@@ -120,7 +150,7 @@ export default function BabelPlanPanel({
       : c.id === "fate"
         ? (plan?.fate ?? []).map((set) => ({
             key: set,
-            label: <FateSet set={set} />,
+            label: <FateSet set={set} plain={!plan?.fate?.some(fateHard)} />,
             className: "babel-plan__fate",
           }))
         : c.id === "wordForge"
@@ -217,54 +247,101 @@ export default function BabelPlanPanel({
   );
 }
 
-/** Antesala: what the strategy screen chose, in one line each (the
- *  captain / host can go back and change it) */
+/** What a strategy card has chosen for the next floor: in words (or its
+ *  challenges' chips) and what it gives, with what it goes for */
+const usePicked = () => {
+  const { t } = useTranslation();
+  const plan = useBabelStore((s) => s.plan);
+  return (c: OwnedCard): { value: React.ReactNode; prize?: [string, string] } => {
+    const pick = c.pick!.split(">")[0];
+    switch (c.id) {
+      case "fate":
+        return {
+          value: fateSet(pick).map((m) => (
+            <span key={m} className={`mechanic-chip mechanic-chip--${m} babel-plan__fate-chip`}>
+              {t(`mechanicChips.${m}.short`)}
+            </span>
+          )),
+          prize: fateHard(pick) ? [`+${FATE_BONUS * 100}\u00a0%`, t("babel.plan.prizeWords")] : undefined,
+        };
+      case "bet": {
+        const bet = BET_TIERS[pick];
+        if (!bet) return { value: t(`babel.plan.${pick}`) };
+        return {
+          value: (
+            <>
+              <span>{Math.round(bet.share * 100)}{"\u00a0"}%</span>
+              <span className="babel-plan__pick-more">{t("babel.plan.ofWords")}</span>
+            </>
+          ),
+          prize: [`×${formatMultiplier(1 + bet.win)}`, t("babel.plan.prizeFloor")],
+        };
+      }
+      case "masterPlay":
+        return {
+          value: t(`babel.plan.${pick}`),
+          prize: [`×${formatMultiplier(MASTER_PLAY[pick as keyof typeof MASTER_PLAY] ?? 1)}`, t("babel.plan.prizeWords")],
+        };
+      case "wordForge":
+        return {
+          value: <span className="babel-plan__pick-letter">{pick}</span>,
+          prize: forgePoints(pick) ? [`+${forgePoints(pick)}`, t("babel.plan.prizePoints")] : undefined,
+        };
+      case "mapMaker": {
+        const map = plan?.maps?.find((m) => m.word === pick);
+        return { value: map ? t("babel.plan.words", { count: map.count }) : "" };
+      }
+      default:
+        return { value: t(`babel.plan.${pick}`) };
+    }
+  };
+};
+
+/** Antesala: what the strategy screen chose, a row for each card as in TUS
+ *  CARTAS (the captain / host can go back and change it) */
 export function BabelPlanSummary({ mine }: { mine: boolean }) {
   const { t } = useTranslation();
   const cards = useBabelStore((s) => s.cards);
-  const plan = useBabelStore((s) => s.plan);
   const multi = useBabelStore((s) => s.multi);
-  const shown = cards.filter((c) => optionsFor(c.id) && c.pick);
+  const picked = usePicked();
+  const shown = pickedPlans(cards);
   if (shown.length === 0) return null;
-  const label = (c: OwnedCard) => {
-    const pick = c.pick!.split(">")[0];
-    if (c.id === "fate") {
-      return fateSet(pick)
-        .map((m) => t(`mechanicInfo.${m}.name`))
-        .join(" + ");
-    }
-    if (c.id === "wordForge") return pick;
-    if (c.id === "mapMaker") {
-      const map = plan?.maps?.find((m) => m.word === pick);
-      return map ? t("babel.plan.words", { count: map.count }) : "";
-    }
-    return t(`babel.plan.${pick}`);
-  };
   const reopen = () => {
     if (multi) sendBabelAction({ type: "planDone", value: false });
     else setPlanDone(false);
   };
   return (
     <BabelPanel label={t("babel.plan.summary")} tone="cyan" className="babel-plan babel-plan--summary">
-      <ul className="babel-plan__picked">
-        {shown.map((c) => (
-          <li key={c.id}>
-            <BabelGlyph id={c.id} /> {t(`babel.cards.${c.id}.name`)}: <b>{label(c)}</b>
-          </li>
-        ))}
+      <ul className={`babel-plan__picked ${shown.length > 2 ? "is-many" : ""}`}>
+        {shown.map((c) => {
+          const { value, prize } = picked(c);
+          return (
+            <li key={c.id} className={`babel-plan__pick babel-plan__pick--${c.id}`}>
+              <span className="babel-plan__pick-tile">
+                <BabelGlyph id={c.id} />
+              </span>
+              <span className="babel-plan__pick-body">
+                <small className="babel-plan__pick-name">{t(`babel.cards.${c.id}.name`)}</small>
+                <span className="babel-plan__pick-value">{value}</span>
+              </span>
+              {prize && (
+                <b className="babel-plan__pick-prize">
+                  {prize[0]}
+                  <small>{prize[1]}</small>
+                </b>
+              )}
+            </li>
+          );
+        })}
       </ul>
       {mine && (
-        <button type="button" className="babel-panel__link" onClick={reopen}>
+        <button type="button" className="babel-plan__change" onClick={reopen}>
           {t("babel.plan.change")}
         </button>
       )}
     </BabelPanel>
   );
 }
-
-/** Which strategy cards ask for something before a floor */
-const optionsFor = (id: string) =>
-  ["rightSize", "masterPlay", "bet", "fate", "wordForge", "mapMaker"].includes(id);
 
 type MapLooks = { hidden: boolean; dark: boolean; fake: boolean };
 

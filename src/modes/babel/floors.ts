@@ -6,7 +6,7 @@
 import Difficulty from "../../types/Difficulty";
 import Mechanics from "../../types/Mechanics";
 import type { BoardSpec, MechanicKey } from "../types";
-import type { BabelEffects } from "./cards";
+import { FATE_HARD, type BabelEffects } from "./cards";
 import { BOSS_LIFE_SHARE } from "./bosses";
 import { BOARD_WORDS } from "../infinite";
 import { GROUP_GOAL_MAX, groupTimeFactor } from "../groupGoal";
@@ -215,13 +215,45 @@ const challengeCount = (
   return count;
 };
 
-/** Destino's sets: "a+b" (the challenges, besides the pacts' ones) */
+/** Destino's sets: "a+b" (the challenges, besides the pacts' ones); the
+ *  harder one, "a+b+c!" */
 export const FATE_JOIN = "+";
 export const fateSet = (pick: string): MechanicKey[] =>
-  pick ? (pick.split(FATE_JOIN).filter(Boolean) as MechanicKey[]) : [];
+  pick ? (pick.replace(FATE_HARD, "").split(FATE_JOIN).filter(Boolean) as MechanicKey[]) : [];
+/** Destino: is this the harder set (its floor's words +25 %)? */
+export const fateHard = (pick: string) => pick.endsWith(FATE_HARD);
 
-/** Destino: the two sets of challenges offered for this floor, each as
- *  many as the floor would draw (at least one; none fit: []) */
+/** How hard each challenge is (Destino): from one that hardly gets in the way
+ *  to the ones that change which words you can write */
+export const CHALLENGE_WEIGHT: Record<MechanicKey, number> = {
+  // A letter that doesn't move
+  still: 1,
+  // Only the words already found, seen by their first letter
+  first: 1,
+  // A letter black at a time: the next shuffle, another one
+  dark: 2,
+  // Read backwards, but it's all there
+  mirrored: 2,
+  // The list's letters, off now and then
+  lightning: 2,
+  // A letter that spoils every word with it, and one to guess
+  fake: 3,
+  hidden: 3,
+};
+export const fateWeight = (pick: string) =>
+  fateSet(pick).reduce((n, m) => n + CHALLENGE_WEIGHT[m], 0);
+
+/** Every group of n challenges of the pool */
+const groupsOf = (pool: MechanicKey[], n: number): MechanicKey[][] =>
+  n === 0
+    ? [[]]
+    : pool.flatMap((m, i) => groupsOf(pool.slice(i + 1), n - 1).map((rest) => [m, ...rest]));
+
+/** Destino: the two sets of challenges offered for this floor, the easy one
+ *  (as many as the floor would draw, at least one) and the hard one (as many
+ *  or one more), always harder by weight: 2 to 4 more, so it is worth
+ *  thinking about; with different challenges as far as there are (none fit:
+ *  []) */
 export const fateOptions = (
   floor: number,
   e: BabelEffects,
@@ -232,16 +264,25 @@ export const fateOptions = (
     (m) => !e.removeMechanics.includes(m) && !e.forceMechanics.includes(m),
   );
   if (pool.length < 2) return [];
-  const out: string[] = [];
-  for (let tries = 0; out.length < 2 && tries < 30; tries++) {
-    const n = Math.max(1, Math.min(pool.length, challengeCount(floor, difficulty, e, rand)));
-    const left = [...pool];
-    const set: MechanicKey[] = [];
-    while (set.length < n) set.push(left.splice(Math.floor(rand() * left.length), 1)[0]);
-    const key = set.sort().join(FATE_JOIN);
-    if (!out.includes(key)) out.push(key);
-  }
-  return out.length === 2 ? out : [];
+  // (one left out at least, so the hard one can have it)
+  const n = Math.max(1, Math.min(pool.length - 1, challengeCount(floor, difficulty, e, rand)));
+  const join = (set: MechanicKey[]) => [...set].sort().join(FATE_JOIN);
+  const hard = [...groupsOf(pool, n), ...groupsOf(pool, n + 1)];
+  const pairs = groupsOf(pool, n).flatMap((a) =>
+    hard.map((b) => ({
+      a: join(a),
+      b: join(b),
+      gap: fateWeight(join(b)) - fateWeight(join(a)),
+      shared: b.filter((m) => a.includes(m)).length,
+    })),
+  );
+  const good = pairs.filter((p) => p.gap >= 2 && p.gap <= 4);
+  // (adding any challenge makes it harder: there is always one)
+  const some = good.length ? good : pairs.filter((p) => p.gap > 0);
+  const least = Math.min(...some.map((p) => p.shared));
+  const best = some.filter((p) => p.shared === least);
+  const { a, b } = best[Math.floor(rand() * best.length)];
+  return [a, b + FATE_HARD];
 };
 
 /** Challenges that can show up on each floor (more as the tower grows) */

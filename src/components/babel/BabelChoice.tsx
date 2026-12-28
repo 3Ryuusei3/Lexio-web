@@ -20,6 +20,7 @@ import {
 } from "../../modes/babel/controller";
 import { CARD_BY_ID, SKIP_CARD } from "../../modes/babel/cards";
 import BabelScissorsModal, { asksScissors } from "./BabelScissorsModal";
+import { useUpgradeText } from "./BabelUpgradePick";
 import { flyHeart } from "../../atoms/babelHeart";
 import { BabelReviewActions, BabelNavArrows } from "../../atoms/BabelReview";
 import { canSteer, sendBabelAction } from "../../modes/babel/room";
@@ -29,7 +30,8 @@ import BabelTopPurse from "../../atoms/BabelTopPurse";
 import FitText from "../../atoms/FitText";
 import { BabelCardsModal } from "../../atoms/BabelFloorBar";
 
-/** After a floor's summary: pick one of three cards, or none */
+/** After a floor's summary: pick one of three cards, or none. After the
+ *  normal floor of a crossroads, first which of yours is improved */
 export default function BabelChoice({ review = false }: { review?: boolean }) {
   const { t } = useTranslation();
   const isMobile = useMobileLayout();
@@ -41,6 +43,9 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
   const choice = review ? lastChoice : liveChoice;
   // After an elite floor: relics first
   const relics = !review && !!choice?.length && CARD_BY_ID[choice[0]]?.kind === "relic";
+  // After the normal one: which of your cards is improved, first
+  const forging = useBabelStore((s) => s.forging) && !review;
+  const upgradeText = useUpgradeText();
   const cards = useBabelStore((s) => s.cards);
   const cardCount = useCardCount();
   const result = useBabelStore((s) => s.results[s.results.length - 1]);
@@ -84,7 +89,7 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
     if (multi) {
       sendBabelAction({ type: "vote", cardId: id });
       setSelected(null);
-    } else if (CARD_BY_ID[id]?.instant === "extraLife") {
+    } else if (CARD_BY_ID[id]?.instant === "extraLife" && !forging) {
       // Segunda vida: the heart flies to your lives, then the screen goes on
       if (busy) return;
       setBusy(true);
@@ -94,7 +99,7 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
   // Pacts Tijeras can't cut, advantages Eco can't double: said on the card
   const noPowerBadge = (id: string) => {
     const c = CARD_BY_ID[id];
-    if (!c || c.instant || c.scalable) return undefined;
+    if (!c || c.instant || c.scalable || forging) return undefined;
     if (scissorsPending && c.kind === "pact") return t("babel.power.noCut");
     if (echoPending && c.kind === "advantage") return t("babel.power.noDouble");
     return undefined;
@@ -110,7 +115,7 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
       onClick={() => {
         if (!selected) return;
         if (selected === SKIP_CARD) return skipChoice();
-        if (asksScissors(selected)) setScissorsFor(selected);
+        if (!forging && asksScissors(selected)) setScissorsFor(selected);
         else take(selected);
       }}
     >
@@ -118,7 +123,7 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
         {selected === SKIP_CARD
           ? t("babel.choice.skipPick")
           : selected
-            ? t("babel.choice.pick", { card: name(selected) })
+            ? t(forging ? "babel.event.improve" : "babel.choice.pick", { card: name(selected) })
             : t("babel.choice.tapOne")}
       </FitText>
     </button>
@@ -139,19 +144,29 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
     </button>
   );
 
+  const many = forging ? (choice ?? []).length : 0;
   const cardsRow = (
     <div
       // (phones: one under another, as wide as the screen)
-      className="babel-choice"
+      // (improving, with many: only what each one becomes, to fit the window)
+      className={`babel-choice ${forging ? `babel-choice--forge ${many > 4 ? "is-many" : ""} ${many > 8 ? "is-crowded" : ""}` : ""}`}
+      style={
+        many > 4
+          ? ({
+              "--cols": many > 8 ? 5 : many > 6 ? 4 : 3,
+              "--card": many > 8 ? "11.25rem" : "14rem",
+            } as React.CSSProperties)
+          : undefined
+      }
       role="group"
-      aria-label={t("babel.choice.subtitle")}
+      aria-label={t(forging ? "babel.forge.title" : "babel.choice.subtitle")}
     >
       {(choice ?? []).map((id) => (
         <BabelCard
           key={id}
           cardId={id}
           power={
-            review
+            review || forging
               ? (cards.find((c) => c.id === id)?.power ?? 1)
               : pendingPower(id)
           }
@@ -162,7 +177,7 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
                 : undefined
               : noPowerBadge(id)
           }
-          variant={isMobile ? "wide" : "tall"}
+          variant={isMobile || many > 4 ? "wide" : "tall"}
           selected={
             review
               ? lastPicked.includes(id)
@@ -177,6 +192,15 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
               : multi
                 ? () => sendBabelAction({ type: "vote", cardId: id })
                 : () => setSelected(id)
+          }
+          // (what it becomes, before choosing)
+          footer={
+            forging ? (
+              <span className="babel-upgrade-preview">
+                <small>{t("babel.upgrade.becomes")}</small>
+                {upgradeText(id).after}
+              </span>
+            ) : undefined
           }
           votes={
             !review && multi && countFor(id) > 0 ? (
@@ -212,11 +236,14 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
                 ? t("babel.review.choiceTitle", { floor })
                 : relics
                   ? t("babel.relics.title")
+                  : forging
+                  ? t("babel.forge.title")
                   : multi
                     ? t("babel.room.voteTitle")
                     : t("babel.choice.subtitle")}
             </h2>
             {!review &&
+              !forging &&
               (echoPending ||
                 scissorsPending ||
                 wildcardPending ||
@@ -283,10 +310,12 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
               </div>
             )}
             {/* (what the kinds are: only the first times) */}
-            {!review && (relics || multi || floor <= 2) && (
+            {!review && (relics || forging || multi || floor <= 2) && (
               <small className="babel-screen__hint">
                 {relics
                   ? t("babel.relics.hint")
+                  : forging
+                  ? t("babel.forge.hint")
                   : multi
                     ? t("babel.room.voteHint")
                     : t("babel.choice.hint")}

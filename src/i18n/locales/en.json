@@ -592,7 +592,8 @@
       "items": {
         "extraLife": {
           "name": "EXTRA LIFE",
-          "desc": "FAIL A FLOOR AND PLAY IT AGAIN"
+          "desc": "FAIL A FLOOR AND PLAY IT AGAIN. ONLY ONE A SHOP",
+          "descAgain": "FAIL A FLOOR AND PLAY IT AGAIN. THE SECOND COSTS MORE"
         },
         "freeze": {
           "name": "FREEZE",
@@ -864,7 +865,7 @@
       },
       "bet": {
         "name": "BET",
-        "desc": "ON EACH FLOOR YOU CAN BET HOW MANY YOU FIND: UP TO ×3, OR UP TO ÷1.5",
+        "desc": "ON EACH FLOOR YOU CAN BET HOW MANY YOU FIND: UP TO ×2, OR UP TO ÷1.5",
         "perk": "BETS WON MULTIPLY ×1 MORE"
       },
       "forger": {
@@ -1112,8 +1113,8 @@
       },
       "target": {
         "name": "BULLSEYE",
-        "desc": "3 GOLDEN WORDS WITH THEIR 1ST LETTER: +3 S AND 2 COINS EACH",
-        "descUp": "5 GOLDEN WORDS WITH THEIR 1ST LETTER: +3 S AND 2 COINS EACH"
+        "desc": "3 GOLDEN WORDS WITH THEIR 1ST LETTER. EACH: PRIZE ×2, +3 S, 2 COINS",
+        "descUp": "5 GOLDEN WORDS WITH THEIR 1ST LETTER. EACH: PRIZE ×2, +3 S, 2 COINS"
       },
       "tide": {
         "name": "TIDE",
@@ -1146,8 +1147,8 @@
       },
       "loan": {
         "name": "BORROWED TIME",
-        "desc": "+20 S ON EVERY FLOOR, BUT EACH WORD TAKES 1 S",
-        "descHalf": "+20 S ON EVERY FLOOR, BUT EACH WORD TAKES 0.5 S",
+        "desc": "+10 S WHEN EACH FLOOR BEGINS, BUT EVERY WORD FOUND TAKES 1 S",
+        "descHalf": "+10 S WHEN EACH FLOOR BEGINS, BUT EVERY WORD FOUND TAKES 0.5 S",
         "perk": "WORDS OF 6+ LETTERS TAKE NO TIME"
       },
       "rightSize": {
@@ -1156,7 +1157,7 @@
       },
       "fate": {
         "name": "FATE",
-        "desc": "BEFORE EACH FLOOR YOU CHOOSE ONE OF TWO SETS OF CHALLENGES"
+        "desc": "EACH FLOOR YOU CHOOSE: EASY CHALLENGES, OR HARD ONES AND YOUR WORDS +25 %"
       },
       "masterPlay": {
         "name": "MASTER PLAY",
@@ -1232,8 +1233,8 @@
       },
       "rush": {
         "name": "FULL SPEED",
-        "desc": "TIME LEFT AND CLIMBING GIVE DOUBLE POINTS",
-        "descUp": "TIME LEFT AND CLIMBING GIVE TRIPLE. WITH 20 S OR MORE, THE FLOOR ×1.5"
+        "desc": "EACH SECOND LEFT WHEN YOU PASS A FLOOR GIVES 8 POINTS INSTEAD OF 2",
+        "descUp": "EACH SECOND LEFT WHEN YOU PASS A FLOOR GIVES 12 POINTS INSTEAD OF 2"
       },
       "shortcut": {
         "name": "SHORTCUT",
@@ -1378,8 +1379,8 @@
       },
       "lexioClock": {
         "name": "LEXIO CLOCK",
-        "desc": "REACHING LEXIO, SUPER OR HYPER, +3 S; IN THEM, 1 COIN EVERY 2 WORDS",
-        "descUp": "REACHING LEXIO, SUPER OR HYPER, +5 S; IN THEM, 1 COIN PER WORD"
+        "desc": "REACHING LEXIO, SUPER OR HYPER, +5 S; IN THEM, 1 COIN EVERY 2 WORDS",
+        "descUp": "REACHING LEXIO, SUPER OR HYPER, +8 S; IN THEM, 1 COIN PER WORD"
       },
       "fever": {
         "name": "LEXIO FEVER",
@@ -1745,7 +1746,7 @@
       "perfectElite": "PERFECT VS MINION, ELITE OR BOSS",
       "perfectEliteDetail": "+50 % OF THE FLOOR",
       "challengesDetail": "{{n}} CHALLENGES",
-      "rushDetail": "SECONDS ×{{x}}",
+      "rushDetail": "+{{n}} PER SECOND",
       "groups": {
         "words": "WORDS",
         "cards": "CARDS",
@@ -1831,7 +1832,8 @@
       "title": "CROSSROADS · FLOOR {{floor}}: CHOOSE A PATH",
       "normal": "NORMAL",
       "normalDesc": "THE USUAL FLOOR",
-      "normalReward": "REWARD: A CARD",
+      "normalReward": "REWARD: ONE CARD IMPROVED FOR FREE, AND A NEW ONE",
+      "normalRewardCoins": "REWARD: {{n}} COINS AND A CARD",
       "eliteDesc": "+20 % GOAL · −15 % TIME",
       "eliteReward": "REWARD: POINTS ×1.5, A RELIC AND A RARE OR EPIC CARD",
       "pickFirst": "CHOOSE A PATH",
@@ -1992,6 +1994,10 @@
       "title": "CHOOSE A RELIC",
       "hint": "THE FLOOR'S REWARD: IT ACTS NOW (THE CROWNS STAY). THEN, THE RARE CARD"
     },
+    "forge": {
+      "title": "IMPROVE A CARD FOR FREE",
+      "hint": "THE NORMAL WAY'S REWARD · THEN YOU PICK A NEW CARD"
+    },
     "plan": {
       "title": "STRATEGY",
       "pickFirst": "CHOOSE YOUR STRATEGY",
@@ -2015,11 +2021,19 @@
       "pickBoss": "CHOOSE THE BOSS",
       "currentBoss": "THE CURRENT ONE",
       "forgeCoins": "+{{n}} COINS AS THE FLOOR STARTS",
-      "b100": "100 % ×3",
-      "b85": "85 % ×2",
-      "b70": "70 % ×1.5",
+      "b100": "100 % ×2",
+      "b85": "85 % ×1.5",
+      "b70": "70 % ×1.25",
       "pass": "NO BET",
-      "forgePoints": "+{{n}} PTS"
+      "forgePoints": "+{{n}} PTS",
+      "fateEasy": "EASY",
+      "fateTough": "HARD",
+      "fateNone": "NO PRIZE",
+      "ofWords": "OF THE WORDS",
+      "prizeWords": "WORDS",
+      "prizeFloor": "THE FLOOR",
+      "prizePoints": "POINTS",
+      "fatePrize": "WORDS +25 %"
     },
     "relicTotemUsed": "TOTEM! THE FLOOR COUNTS AS PASSED",
     "welcome": {
@@ -2052,6 +2066,7 @@
       "owned_other": "YOU HAVE {{count}}"
     },
     "bloodCoins": "BLOODLETTING: −{{n}} COINS",
+    "pathCoins": "NORMAL WAY: +{{n}} COINS",
     "deal": {
       "advantage": "IT GIVES YOU…",
       "pact": "…IN RETURN",
