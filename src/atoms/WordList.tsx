@@ -43,6 +43,10 @@ interface WordListProps {
   /** BABEL, an elite's fog: the last N columns hide their words' lengths
    *  (a list: exactly those columns, Silencio) */
   fogColumns?: number | number[];
+  /** El Camaleón: the lengths that don't count now (its rows, dimmed) */
+  offLengths?: number[];
+  /** El Murciélago hangs: these words' letters are upside down */
+  upsideWords?: string[];
   /** BABEL Regalo inesperado: letters still wrapped (a tap opens them) */
   wrapped?: { word: string; index: number; left?: number; taps?: number }[];
   onUnwrap?: (word: string, index: number) => void;
@@ -78,6 +82,8 @@ function WordListView({
   lexioWords,
   lexioTiers,
   fogColumns = 0,
+  offLengths,
+  upsideWords,
   wrapped,
   onUnwrap,
   fill = false,
@@ -245,7 +251,9 @@ function WordListView({
               : ""
           } ${wordObj.stolen ? "word--stolen" : ""} ${wordObj.golden ? "word--golden" : ""} ${wordObj.bonus ? "word--factor" : ""} ${wordObj.goldHintAt?.length ? "word--gold-hinted" : ""} ${
             wordObj.warned ? "word--warn" : ""
-          } ${wordObj.cold ? "word--cold" : ""} ${
+          } ${wordObj.cold ? "word--cold" : ""} ${upsideWords?.includes(wordObj.word) ? "word--upside" : ""} ${
+            !wordObj.guessed && offLengths?.includes(wordObj.word.length) && !inFog(index) ? "word--off" : ""
+          } ${
             wordObj.cue && !wordObj.guessed && !inFog(index) ? "word--cue" : ""
           } ${
             // Lupa / Pista: shown even in the fog (it hides the lengths)

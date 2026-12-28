@@ -45,8 +45,8 @@ import {
   tideDelta,
   towerLevel,
 } from "./floors";
-import { blackoutCount, bossPhase, BOSSES, ELITE_RULES, eliteRules } from "./bosses";
-import { eliteTier } from "./floors";
+import { bossPhase, BOSSES, ELITE_RULES, eliteRules } from "./bosses";
+import { NO_MECHANICS, COVERS, eliteTier, swapCovers } from "./floors";
 import { wordColumn } from "../../utils/wordColumns";
 import {
   computeScore,
@@ -861,6 +861,21 @@ describe("elite floors: a part of the boss's power", () => {
         expect(a.shuffleEveryMs!).toBeGreaterThan(b.shuffleEveryMs!);
         expect(b.shuffleEveryMs!).toBeGreaterThan(first.shuffleEveryMs);
       }
+      if (first.eyeEveryMs) {
+        expect(a.eyeEveryMs!).toBeGreaterThan(b.eyeEveryMs!);
+        expect(b.eyeForMs!).toBeLessThan(first.eyeForMs!);
+      }
+      if (first.guardAfter) expect(a.guardAfter!).toBeGreaterThan(b.guardAfter!);
+      if (first.growEveryMs) {
+        expect(a.growEveryMs!).toBeGreaterThan(b.growEveryMs!);
+        expect(b.growEveryMs!).toBeGreaterThan(first.growEveryMs);
+        expect(a.growPct!).toBeLessThan(b.growPct!);
+        expect(b.growPct!).toBeLessThanOrEqual(first.growPct!);
+      }
+      if (first.hangEveryMs) {
+        // (El Murciélago's are its first two phases, whole)
+        expect([a, b]).toEqual(boss.phases.slice(0, 2));
+      }
       if (first.stealEveryMs) {
         expect(a.stealEveryMs!).toBeGreaterThan(b.stealEveryMs!);
         expect(b.stealEveryMs!).toBeGreaterThan(first.stealEveryMs);
@@ -870,10 +885,9 @@ describe("elite floors: a part of the boss's power", () => {
         expect(a.fogColumns!).toBeLessThan(b.fogColumns!);
         expect(b.fogColumns!).toBeLessThan(3);
       }
-      if (first.blackoutEveryMs) {
-        expect(a.blackoutShare!).toBeLessThan(b.blackoutShare!);
-        expect(b.blackoutShare!).toBeLessThan(1);
-        expect(a.blackoutEveryMs!).toBeGreaterThan(first.blackoutEveryMs);
+      if (first.dimEveryMs) {
+        expect(a.dimEveryMs!).toBeGreaterThan(b.dimEveryMs!);
+        expect(b.dimEveryMs!).toBeGreaterThanOrEqual(first.dimEveryMs);
       }
       if (first.healOnWrongPct) {
         expect(a.goalUpOnWrongPct).toBe(0.5);
@@ -885,13 +899,6 @@ describe("elite floors: a part of the boss's power", () => {
   it("floors 4 and 8 are the first and the second elite", () => {
     expect([4, 8, 5].map(eliteTier)).toEqual([0, 1, -1]);
     expect(eliteRules("fog", eliteTier(8)).fogColumns).toBe(2);
-  });
-
-  it("a partial blackout darkens at least 2 letters", () => {
-    expect(blackoutCount(6, 0.25)).toBe(2);
-    expect(blackoutCount(6, 0.5)).toBe(3);
-    expect(blackoutCount(8, 0.5)).toBe(4);
-    expect(blackoutCount(8)).toBe(8);
   });
 
   it("knows each word's column in the list (3, top to bottom)", () => {
@@ -1065,6 +1072,22 @@ describe("BABEL glyphs", () => {
   });
 });
 
+describe("El Apagón's floor", () => {
+  const on = (m: object) => Object.entries(m).filter(([, v]) => v === true).map(([k]) => k);
+  it("never has another thing that covers letters: other challenges instead", () => {
+    for (let i = 0; i < 40; i++) {
+      const now = swapCovers({ ...NO_MECHANICS, lightning: true, dark: true, hidden: true }, 8, BASE_EFFECTS, () => i / 40);
+      expect(on(now)).toHaveLength(3);
+      for (const m of COVERS) expect(now[m]).toBe(false);
+    }
+    expect(on(swapCovers({ ...NO_MECHANICS, still: true, fake: true }, 8, BASE_EFFECTS)).sort()).toEqual(["fake", "still"]);
+  });
+  it("floor 4, with nothing else to draw: one less", () => {
+    expect(on(swapCovers({ ...NO_MECHANICS, dark: true, still: true }, 4, BASE_EFFECTS))).toEqual(["still"]);
+    expect(on(swapCovers({ ...NO_MECHANICS, dark: true }, 4, BASE_EFFECTS))).toEqual(["still"]);
+  });
+});
+
 describe("cards that make no sense with the run's boss", () => {
   it("never offers Estático against Remolino, nor Bruma against the fog", () => {
     const before = useBabelStore.getState().bossId;
@@ -1072,6 +1095,8 @@ describe("cards that make no sense with the run's boss", () => {
     expect(bossExclusions()).toEqual(["static"]);
     useBabelStore.setState({ bossId: "fog" });
     expect(bossExclusions()).toEqual(["silence"]);
+    useBabelStore.setState({ bossId: "blackout" });
+    expect(bossExclusions()).toEqual(["storm", "blind", "mask"]);
     useBabelStore.setState({ bossId: "thief" });
     expect(bossExclusions()).toEqual([]);
     useBabelStore.setState({ bossId: before });

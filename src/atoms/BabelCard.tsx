@@ -17,7 +17,7 @@ import {
 } from "../modes/babel/cards";
 import useBabelStore from "../store/useBabelStore";
 import BabelGlyph, { FamilyGlyph } from "./BabelGlyph";
-import { EVENT_GLYPH, eventRewardParams, type EventReward } from "../modes/babel/eventRewards";
+import { EVENT_GLYPH, eventDescKey, eventRewardParams, type EventReward } from "../modes/babel/eventRewards";
 
 /** A card's families, as small emblems on its tile's corner */
 export function BabelFamilies({ families }: { families: Family[] }) {
@@ -376,7 +376,7 @@ export function BabelEventRewardCard({
       symbol={<BabelGlyph id={EVENT_GLYPH[reward.id]} />}
       kindLabel={t("babel.event.kind")}
       name={reward.used ? <s className="babel-card__struck">{name}</s> : name}
-      desc={t(`babel.event.${reward.id}.desc`, eventRewardParams(reward))}
+      desc={t(eventDescKey(reward.id, reward.tier), eventRewardParams(reward, i18n.language))}
       badge={reward.used ? t("babel.used") : undefined}
       className={reward.used ? "is-spent" : ""}
       onClick={onClick}

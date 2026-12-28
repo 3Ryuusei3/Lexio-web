@@ -8462,18 +8462,43 @@ html:not(.mobile) .daily-info-panel {
 }
 
 // BABEL: board extras (boss effects)
-.game__container.is-blackout .selectedWord > *,
-.selectedWord > .is-blacked {
-  filter: brightness(0.12);
-  transition: filter 0.2s;
-  // (the letter itself gone, not only darkened: on a bright phone screen
-  // it could still be read through the filter)
-  color: transparent !important;
-  text-shadow: none !important;
-  -webkit-text-stroke-color: transparent !important;
+// El Apagón: an eclipse over the tile, a dark disc that slides in and leaves
+// its corners glowing round it (nothing of the letter shows)
+.tileEclipse {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 0.875rem;
+  pointer-events: none;
 
-  > * {
-    visibility: hidden;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 7%;
+    background: var(--clr-ink);
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 0.125rem #fff3c4,
+      0 0 0.625rem 0.25rem #ffd84a;
+    transform: translateX(125%);
+    transition: transform 0.6s ease-in-out;
+  }
+}
+.selectedWord > .selectedLetter.is-eclipsed {
+  color: transparent;
+  background-color: #ff9d2e;
+  // (the letter goes once the disc is over it)
+  transition:
+    background-color 0.5s,
+    color 0.1s 0.5s;
+
+  .letterPoints,
+  .tileSpecial {
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .tileEclipse::after {
+    transform: none;
   }
 }
 // BABEL, El Ladrón: the tile is taken off the board for a while (its
@@ -8482,6 +8507,41 @@ html:not(.mobile) .daily-info-panel {
   // (over the tiles' own entrance animations)
   opacity: 0 !important;
   transition: opacity 0.25s;
+}
+// BABEL, El Murciélago: tiles upside down for a while, each in its place
+// (the order stays), one after another as it flies over them, and in lilac:
+// it is its doing, not something broken
+.game__container:is(.is-boss, .is-elite) .selectedWord > .selectedLetter {
+  transition:
+    rotate 0.35s ease-in-out,
+    background-color 0.35s;
+
+  @for $i from 2 through 9 {
+    &:nth-child(#{$i}) {
+      transition-delay: #{($i - 1) * 0.06}s;
+    }
+  }
+}
+.game__container .selectedWord > .selectedLetter.is-upside {
+  rotate: 180deg;
+
+  &:not(.dark, .still, .common, .hidden, .fake, .lightning) {
+    background-color: #dcc6ff;
+  }
+}
+// …and some of the list's words (the letter in its tile: the tile has its
+// own turn when it is found)
+.game__container.is-boss .wordlist .letter > span {
+  display: inline-block;
+  transition: rotate 0.4s ease-in-out;
+}
+.game__container.is-boss .wordlist .word--upside {
+  .letter > span {
+    rotate: 180deg;
+  }
+  &.active:not(.word--golden) .letter {
+    background-color: #dcc6ff;
+  }
 }
 // Fog (no lengths): every hidden word is a cloud as wide as its column (no
 // tiles: nothing tells its length), drawn like the rest of the game: flat
@@ -10859,162 +10919,49 @@ html:not(.mobile)
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-// INFINITO's welcome (before level 1): the mode's tile, a big title, what
-// era 1 brings as big cards popping in, and level 1 in one row of facts
-// Desktop: two boxes as wide and tall as a mode's menu (1.15 : 1,
-// --box-h, see desktop.scss): the welcome with its button, and what comes
-.mode-welcome-pair {
-  --gap: 2rem;
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  gap: var(--gap);
-  width: 100%;
-  max-width: 81.25rem;
-  height: var(--box-h);
-  margin-inline: auto;
-
-  > .game__container {
-    max-width: none;
-    width: auto;
-    min-height: 0 !important;
-    height: 100%;
-    // (both boxes on the same line, whatever the screens' own margins)
-    margin: 0 !important;
-  }
-  > .mode-welcome-pair__side {
-    justify-content: center;
-    overflow-y: auto;
-  }
-}
-// Desktop: the same header as the mode's menu: the logo small in the top
-// bar, the corner buttons fixed beside it (back and the mode on the left,
-// ¿falta algo? / full screen / sound on the right), same sizes
-html:not(.mobile) main:has(.mode-welcome-pair) {
-  box-sizing: border-box;
-  min-height: 100vh;
-  min-height: 100dvh;
-  > .container {
-    flex: 0 0 auto;
-  }
-  > .logo-container {
-    position: fixed;
-    top: var(--logo-top);
-    left: 0;
-    right: 0;
-    z-index: 4;
-    margin: 0;
-    pointer-events: none;
-
-    .lexio-logo {
-      width: 9rem !important;
-    }
-  }
-}
-// Solo: back to the menu, the menu's own arrow on the welcome box's corner
-html:not(.mobile) .mode-welcome-pair {
-  position: relative;
-
-  > .mode-welcome-pair__back {
-    position: absolute;
-    z-index: 2;
-    // (where the menu's arrow sits in its box)
-    top: 2rem;
-    left: 2rem;
-    width: 2.75rem;
-    height: 2.75rem;
-    padding: 0;
-    font-size: 1.75rem;
-    line-height: 1;
-    color: var(--clr-accent-primary) !important;
-    background: var(--clr-dark);
-    border: var(--ink-w) solid var(--clr-accent-primary);
-    border-radius: 0.75rem;
-    box-shadow: 0 0.1875rem 0 var(--clr-ink);
-
-    > span {
-      translate: -0.0625rem -0.125rem;
-    }
-  }
-}
-html:not(.mobile) .mode-welcome-pair {
-  // (no back or mode buttons: SALIR is in the box, as in a waiting room)
-  .back-control--corner {
-    display: none;
-  }
-  .user-control,
-  .panel-actions {
-    --hb: 2.75rem;
-    position: fixed;
-    z-index: 5;
-    // (over the screens' own corner placement)
-    top: var(--head-top) !important;
-  }
-  .user-control {
-    left: max(1.125rem, calc(50vw - 40.625rem));
-    height: 2.75rem;
-    padding: 0 1.125rem;
-    font-size: 1rem;
-    color: var(--clr-ink) !important;
-    background: var(--clr-accent-primary);
-    border-width: var(--ink-w);
-    border-radius: 0.875rem;
-    box-shadow: 0 var(--ink-drop) 0 var(--clr-ink);
-
-    img {
-      width: 1.25rem;
-      height: 1.25rem;
-    }
-    &.is-inert {
-      cursor: default;
-    }
-  }
-  .panel-actions {
-    right: max(1.125rem, calc(50vw - 40.625rem)) !important;
-    gap: 0.75rem !important;
-
-    .btn {
-      height: 2.75rem !important;
-      padding: 0 1.125rem;
-      font-size: 1rem;
-      border-width: var(--ink-w);
-      border-radius: 0.875rem;
-      box-shadow: 0 var(--ink-drop) 0 var(--clr-ink);
-    }
-    .fullscreen-control,
-    .volume-control {
-      width: 2.75rem !important;
-      padding-inline: 0;
-    }
-  }
-}
+// INFINITO's and BABEL's welcome (before level 1 / floor 1): a screen like
+// the ones between rounds (the map, or the tower), with the title, what comes
+// first and the first level in one row of facts
 .mode-welcome-actions {
   display: flex;
   flex-direction: column;
   align-items: center;
   width: 100%;
 }
-// Desktop: the start button as the mode's menu's (full width, big)
-html:not(.mobile) .mode-welcome-pair {
+// Desktop: the start button, as wide as what it is under
+// (INFINITO's phones wait in a box as wide as the button)
+.mode-welcome-actions > .arcade-actions > .arcade-waiting {
+  flex: 1 1 auto;
+}
+html:not(.mobile) .mode-welcome-screen {
   .babel-v4-actions,
   .mode-welcome-actions > .arcade-actions {
     width: 100%;
+  }
+  .mode-welcome-actions {
+    width: min(60rem, 100%);
+    margin-inline: auto;
   }
   .mode-welcome-actions > .btn:last-child,
   .mode-welcome-actions > :last-child .btn {
     flex: 1 1 auto;
     // (over the between-levels screens' own button width)
     width: 100% !important;
-    font-size: 1.625rem;
-    padding-block: 1.25rem;
-    border: var(--ink-w-lg) solid var(--clr-ink);
-    border-radius: 1.5rem;
-    box-shadow: 0 var(--ink-drop-lg) 0 var(--clr-ink);
-    rotate: -0.5deg;
+    padding-block: 1rem;
+    font-size: 1.5rem;
   }
-}
-// The welcome's box: the hero in the middle, the button at the foot
-.mode-welcome-pair .mode-welcome:not(.mode-welcome--side) {
-  margin-block: auto;
+  // The welcome in the middle of what the button leaves
+  .mode-welcome {
+    gap: 1.5rem;
+    margin-block: auto;
+    padding-block: 0.5rem 0.75rem;
+  }
+  .mode-welcome__rule {
+    justify-content: center;
+  }
+  .mode-welcome__rule:not(.has-art) {
+    justify-content: flex-start;
+  }
 }
 // (the difficulty goes under the title: no corner tag or mode line)
 .mode-welcome-screen > .difficulty-tag,
@@ -11046,7 +10993,7 @@ html:not(.mobile) .mode-welcome-pair {
   flex-direction: column;
   align-items: center;
   gap: 1.75rem;
-  width: min(48rem, 100%);
+  width: min(60rem, 100%);
   margin: auto;
   padding-block: 1rem;
   text-align: center;
@@ -11056,26 +11003,6 @@ html:not(.mobile) .mode-welcome-pair {
     flex-direction: column;
     align-items: center;
     gap: 0.75rem;
-  }
-  &__tile {
-    display: grid;
-    place-items: center;
-    width: 5.5rem;
-    height: 5.5rem;
-    font-size: 3rem;
-    color: var(--clr-ink);
-    background: var(--clr-accent-primary);
-    border: var(--ink-w-lg) solid var(--clr-ink);
-    border-radius: 1.25rem;
-    box-shadow: 0 var(--ink-drop) 0 var(--clr-ink);
-    rotate: -4deg;
-    animation: welcome-tile-in 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) both;
-
-    .mode-icon,
-    svg {
-      width: 3.25rem;
-      height: 3.25rem;
-    }
   }
   &__title {
     margin: 0;
@@ -11094,6 +11021,13 @@ html:not(.mobile) .mode-welcome-pair {
     line-height: 1.35;
     color: var(--clr-cream);
     animation: welcome-up 0.5s ease-out 0.3s both;
+  }
+  // What comes first and the first level: side by side on desktop
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: inherit;
+    width: 100%;
   }
   &__section {
     display: flex;
@@ -11231,47 +11165,211 @@ html:not(.mobile) .mode-welcome-pair {
     }
   }
 }
-// BABEL's: its orange, and the boss's face in its card's tile
-.mode-welcome--babel {
-  .mode-welcome__tile {
-    background: var(--clr-babel);
+html:not(.mobile) .mode-welcome__body {
+  flex-direction: row;
+  align-items: stretch;
+  gap: 1.5rem;
+
+  .mode-welcome__section {
+    flex: 1 1 0;
+    min-width: 0;
   }
+  // (both as tall: the card and the numbers)
+  .mode-welcome__rules,
+  .mode-welcome__facts {
+    flex: 1 1 auto;
+  }
+  .mode-welcome__rule {
+    width: 100%;
+  }
+  .mode-welcome__facts {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    width: 100%;
+  }
+  .mode-welcome__fact {
+    flex: 1 1 0;
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 0.625rem 1.25rem;
+
+    dt {
+      font-size: 0.9375rem;
+    }
+    dd {
+      font-size: 1.75rem;
+    }
+  }
+}
+// (BABEL: who is on the way and floor 1's numbers, row by row as tall)
+html:not(.mobile) .mode-welcome--babel {
+  .mode-welcome__rules,
+  .mode-welcome__facts {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: minmax(5rem, 1fr);
+    gap: 0.625rem;
+  }
+  .mode-welcome__fact {
+    border-width: var(--ink-w-lg);
+    border-radius: 1rem;
+    box-shadow: none;
+  }
+}
+// (over a card's name, where it is met: floor 4, 8, 10)
+.mode-welcome__rule-text em {
+  font-size: 0.6875rem;
+  font-style: normal;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: var(--clr-babel);
+}
+.mode-welcome__rule.is-bad em {
+  color: var(--clr-lose);
+}
+// INFINITO's map, bigger here: it is what the run is about to walk
+html:not(.mobile) .mode-welcome-screen > .arcade-map {
+  font-size: clamp(0.625rem, 1.6vh, 1.375rem);
+}
+.mobile .mode-welcome-screen > .arcade-map {
+  font-size: clamp(0.4375rem, 1.6vh, 0.875rem);
+}
+// BABEL on phones: the top of the tower over the box, as INFINITO's map
+.babel-top-tower {
+  position: relative;
+  z-index: 0;
+  // (it gives way when the foes' texts are long, so that nothing slides)
+  flex: 0 1000 auto;
+  align-self: stretch;
+  min-height: 15vh;
+  height: clamp(6.5rem, 21vh, 13rem);
+  margin: -2.25rem -0.75rem 0;
+  overflow: hidden;
+  background: linear-gradient(#4b1a95, #7534c4);
+  border-bottom: var(--ink-w) solid var(--clr-ink);
+  border-radius: 1rem 1rem 0 0;
+
+  .babel-screen--v4 > & {
+    animation: none !important;
+  }
+  > .babel-spire {
+    position: absolute;
+    top: 2.75rem;
+    left: 50%;
+    width: 11.5rem;
+    height: 22rem;
+    margin-left: -5.75rem;
+  }
+  // (its top, where the boss is, stands out)
+  .babel-spire__floor.is-top {
+    flex-grow: 2;
+  }
+  // Only its shape: nothing written on its storeys, but the boss at the top
+  .babel-spire__room:not(.is-boss) {
+    color: transparent;
+
+    &::before,
+    &::after,
+    > * {
+      display: none;
+    }
+    // (the crossroads, one storey like the rest)
+    & + .babel-spire__room {
+      margin-left: 0;
+      border-left: 0;
+    }
+    &.is-elite {
+      border-right: 0;
+    }
+  }
+}
+// BABEL's: its orange, and who is on the way: a row each, with its face
+.mode-welcome--babel {
   .mode-welcome__title {
     color: var(--clr-babel);
   }
-  // (the boss's framed face, as on its own screen, with its FINAL tag;
-  // no square of the card's colour behind it)
+  .mode-welcome__rules {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+  }
+  .mode-welcome__rule {
+    flex: 1 1 auto;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+
+    &.is-first,
+    &.is-elite {
+      background: var(--clr-dark);
+    }
+    &.is-elite,
+    &.is-elite .boss-tile {
+      border-color: var(--clr-babel);
+    }
+    &.is-first em {
+      color: var(--clr-accent-primary);
+    }
+  }
+  .mode-welcome__rule-text {
+    gap: 0.1875rem;
+
+    b {
+      font-size: 1.0625rem;
+    }
+    small {
+      font-size: 0.75rem;
+      line-height: 1.2;
+    }
+  }
   .mode-welcome__rule .mode-welcome__rule-tile {
     width: auto;
     height: auto;
     background: none;
     border: 0;
 
+    // (its floor is said beside: no tag under the face)
     .boss-tile {
-      --tile: 4.5rem;
-      margin-bottom: 0.375rem;
+      --tile: 3.25rem;
+      margin: 0;
       box-shadow: none;
       background-clip: padding-box;
+
+      > :not(svg) {
+        display: none;
+      }
     }
   }
+}
+// (phones: the tower over the box and who is in it say what BABEL is)
+.mobile .mode-welcome.mode-welcome--babel {
+  gap: 0.875rem;
+
+  // (floor 1's numbers say it without a title: its place is the tower's)
+  .is-level .mode-welcome__label {
+    display: none;
+  }
+
+  .mode-welcome__sub {
+    display: none;
+  }
+  .mode-welcome__section {
+    gap: 0.5rem;
+  }
+  .mode-welcome__rules {
+    gap: 0.375rem;
+  }
   .mode-welcome__rule {
-    padding-block: 1rem 1.125rem;
+    padding: 0.375rem 0.625rem;
+  }
+  .mode-welcome__rule-text b {
+    font-size: 0.9375rem;
   }
 }
 .mobile .mode-welcome {
   gap: 1.25rem;
   padding-block: 0.5rem;
 
-  &__tile {
-    width: 4.25rem;
-    height: 4.25rem;
-    font-size: 2.25rem;
-    .mode-icon,
-    svg {
-      width: 2.5rem;
-      height: 2.5rem;
-    }
-  }
   &__title {
     font-size: 1.875rem;
   }
@@ -11308,29 +11406,58 @@ html:not(.mobile) .mode-welcome-pair {
     width: 100%;
   }
 }
+@media (min-height: 800px) {
+  .mobile .babel-top-tower {
+    height: clamp(6.5rem, 23vh, 13rem);
+  }
+}
 // (short phones: the whole welcome, without sliding)
 @media (max-height: 700px) {
-  .mobile .mode-welcome--arcade {
-    gap: 0.875rem;
+  .mobile .mode-welcome {
+    gap: 0.75rem;
     padding-block: 0;
 
-    .mode-welcome__tile {
-      width: 3.25rem;
-      height: 3.25rem;
+    .mode-welcome__hero {
+      gap: 0.5rem;
+    }
+    .mode-welcome__sub {
+      font-size: 0.75rem;
+      line-height: 1.25;
     }
     .mode-welcome__section {
-      gap: 0.5rem;
+      gap: 0.375rem;
+    }
+    .mode-welcome__rule {
+      padding-block: 0.5rem 0.625rem;
+    }
+    .mode-welcome__fact {
+      padding-block: 0.375rem 0.4375rem;
     }
     .era-rule-art {
       max-width: 9rem;
     }
   }
-}
-@keyframes welcome-tile-in {
-  from {
-    opacity: 0;
-    scale: 0.4;
-    rotate: -20deg;
+  .mobile .babel-top-tower {
+    height: 22vh;
+  }
+  .mobile .mode-welcome.mode-welcome--babel {
+    gap: 0.375rem;
+
+    .mode-welcome__rules {
+      gap: 0.3125rem;
+    }
+    .mode-welcome__rule {
+      padding: 0.25rem 0.5rem;
+    }
+    .boss-tile {
+      --tile: 2.5rem !important;
+    }
+    .mode-welcome__rule-text b {
+      font-size: 0.875rem;
+    }
+    .mode-welcome__rule-text small {
+      font-size: 0.6875rem;
+    }
   }
 }
 @keyframes welcome-up {

@@ -18,12 +18,16 @@ interface SelectedWordProps {
   goldLetter?: string | null;
   /** BABEL Estático: the letters never move, every tile tangled */
   tangled?: boolean;
-  /** BABEL, an elite's blackout: the places (0, 1…) of the tiles that are
-   *  dark now (the boss's darkens them all: the board's class) */
-  darkTiles?: number[] | null;
+  /** BABEL, El Apagón: the tiles eclipsed now, by letter ("e#2",
+   *  bosses.tileKeys); null: not its floor */
+  dimmed?: string[] | null;
   /** BABEL, El Ladrón: places taken off the board for now (their letters
    *  still count) */
   stolenTiles?: number[] | null;
+  /** El Murciélago: places whose tile is upside down */
+  upsideTiles?: number[] | null;
+  /** BABEL, El Remolino: the letter its eye is open on */
+  eyeLetter?: string | null;
   /** When the clock starts (local ms): the letters have dropped in by then */
   startsAt?: number;
 }
@@ -83,8 +87,10 @@ export default function SelectedWord({
   goldVowels = false,
   goldLetter = null,
   tangled = false,
-  darkTiles = null,
+  dimmed = null,
   stolenTiles = null,
+  upsideTiles = null,
+  eyeLetter = null,
   startsAt,
 }: SelectedWordProps) {
   const playLanguage = usePlayLanguage();
@@ -293,9 +299,16 @@ export default function SelectedWord({
             if (el) tileRefs.current.set(key, el);
             else tileRefs.current.delete(key);
           }}
-          className={`${getLetterClasses(letter)}${darkTiles?.includes(place) ? " is-blacked" : ""}${stolenTiles?.includes(place) ? " is-stolen" : ""}`}
+          className={`${getLetterClasses(letter)}${dimmed?.includes(key) ? " is-eclipsed" : ""}${stolenTiles?.includes(place) ? " is-stolen" : ""}${upsideTiles?.includes(place) ? " is-upside" : ""}${eyeLetter && !letter.isFake && letter.letter === eyeLetter ? " is-eyed" : ""}`}
         >
           {getDisplayLetter(letter)}
+          {dimmed && !letter.isFake && <i className="tileEclipse" aria-hidden="true" />}
+          {eyeLetter && !letter.isFake && letter.letter === eyeLetter && (
+            <svg className="tileEye" viewBox="0 0 40 26" aria-hidden="true">
+              <path d="M2 13Q20 -9 38 13Q20 35 2 13Z" />
+              <circle cx="20" cy="13" r="5.5" />
+            </svg>
+          )}
           {goldLetter && letter.letter === goldLetter && (
             <span className="tileSpecial" aria-hidden="true">
               ×2

@@ -54,6 +54,10 @@ export type BabelAction =
   | { type: "eventVote"; option: string | null }
   /** The event's vote closed by the captain (or the host) */
   | { type: "closeEventVote" }
+  /** The event's game: start, my right answers, don't wait for the rest */
+  | { type: "trialStart" }
+  | { type: "trialDone"; hits: number }
+  | { type: "trialClose" }
   | { type: "ready"; value: boolean }
   | { type: "event"; option: EventOption }
   | { type: "buy"; key: string }

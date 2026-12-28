@@ -6,12 +6,16 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
+import i18n from "i18next";
 
+import useMinion from "../modes/babel/useMinion";
 import useBabelStore from "../store/useBabelStore";
 import useGameStore from "../store/useGameStore";
 import useCaptainName from "../modes/babel/useCaptainName";
+import { PLAIN_TIER, eventRewardParams } from "../modes/babel/eventRewards";
 import { sendBabelAction } from "../modes/babel/room";
-import type { BabelFloorState, BabelStatus } from "../modes/babel/useBabelFloor";
+import type { BabelFloorState, BabelStatus, BatState } from "../modes/babel/useBabelFloor";
+import type { BossGuard } from "../modes/babel/bosses";
 import { FLOORS, eliteTier } from "../modes/babel/floors";
 import { FREEZE_SECONDS } from "../modes/babel/controller";
 import { CRESCENDO_GAP_MS, CRESCENDO_MAX } from "../modes/babel/cards";
@@ -49,7 +53,7 @@ export function Coin() {
 /** A notice of the run as text ("eventCard:<id>", "eventUpgrade:<id>",
  *  "skipped:<floor>") */
 export const noticeText = (
-  t: (key: string, o?: Record<string, string>) => string,
+  t: (key: string, o?: Record<string, string | number>) => string,
   notice: string,
 ) =>
   notice.startsWith("eventCard:")
@@ -71,7 +75,14 @@ export const noticeText = (
           ? t("babel.vault", { n: notice.slice("vault:".length) })
           : notice.startsWith("bloodCoins:")
           ? t("babel.bloodCoins", { n: notice.slice("bloodCoins:".length) })
-          : t(`babel.${notice}`);
+          : // (the event's: with what its reward gives, by its medal)
+            eventNotice(t, notice);
+
+const eventNotice = (t: Parameters<typeof noticeText>[0], notice: string) => {
+  const tier = useBabelStore.getState().eventTier ?? PLAIN_TIER;
+  const params = eventRewardParams({ floor: 0, tier }, i18n.language);
+  return t(`babel.${notice}${notice === "eventPush" && tier < PLAIN_TIER ? "One" : ""}`, params);
+};
 
 /** Something that happened before this floor (event card…): once */
 export function useBabelNotice() {
@@ -84,7 +95,7 @@ export function useBabelNotice() {
   }, [t]);
 }
 
-/** Boss: its name and phase over the board; "¡APAGÓN!" while it lasts */
+/** Boss: its name and phase over the board */
 export function BabelBossRibbon({ babel }: { babel: BabelFloorState }) {
   const { t } = useTranslation();
   const bossId = useBabelStore((s) => s.bossId);
@@ -110,21 +121,16 @@ export function BabelBossRibbon({ babel }: { babel: BabelFloorState }) {
         onClose={() => setInfo(false)}
         phase={babel.bossPhase}
       />
-      {babel.blackout && (
-        <span className="babel-blackout" aria-hidden="true">
-          {t("babel.blackoutNow")}
-        </span>
-      )}
     </>
   );
 }
 
-/** An elite floor: the boss's minion and what it does over the board (a tap
- *  explains it); "¡APAGÓN!" while its blackout lasts */
+/** An elite floor: the minion and what it does over the board (a tap
+ *  explains it) */
 export function BabelEliteRibbon({ babel }: { babel: BabelFloorState }) {
   const { t } = useTranslation();
-  const bossId = useBabelStore((s) => s.bossId);
   const floor = useBabelStore((s) => s.floor);
+  const bossId = useMinion(floor);
   const [info, setInfo] = useState(false);
   if (!babel.eliteRules || !bossId) return null;
   const tier = eliteTier(floor);
@@ -139,16 +145,11 @@ export function BabelEliteRibbon({ babel }: { babel: BabelFloorState }) {
         aria-label={t("babel.bossInfo.what")}
       >
         {/* (phones: only what it does; the name is in its window) */}
-        <span className="babel-boss-ribbon__name">{t(`babel.elite.names.${bossId}`)} · </span>
+        <span className="babel-boss-ribbon__name">{t(`babel.elite.names.${bossId}.p${tier + 1}`)} · </span>
         <span className="babel-boss-ribbon__rule">{t(`babel.elite.short.${bossId}.p${tier + 1}`)}</span>
         <span className="babel-boss-ribbon__i" aria-hidden="true">i</span>
       </button>
       <EliteInfoModal bossId={bossId} tier={tier} open={info} onClose={() => setInfo(false)} />
-      {babel.blackout && (
-        <span className="babel-blackout" aria-hidden="true">
-          {t("babel.blackoutNow")}
-        </span>
-      )}
     </>
   );
 }
@@ -261,9 +262,23 @@ export function BabelWaitLock({ until }: { until: number }) {
  * edge of the input (where the eyes are, nothing else on screen): Mano
  * fría's wait, Remate's ×3, the Combo's next points, the Racha's words
  */
-export function BabelStatusPills({ status }: { status: BabelStatus }) {
+export function BabelStatusPills({
+  status,
+  guard = null,
+  growWarn = false,
+  bat = null,
+}: {
+  status: BabelStatus;
+  /** What doesn't hurt the boss now (El Remolino's eye, El Camaleón) */
+  guard?: BossGuard | null;
+  /** La Hidra is about to grow */
+  growWarn?: boolean;
+  /** El Murciélago: coming, or hanging */
+  bat?: BatState | null;
+}) {
   const combo = useBabelStore((s) => s.combo);
   const streakTimes = useBabelStore((s) => s.streakTimes);
+  const batShown = bat && bat.stage !== "off" ? bat : null;
   const cold = status.coldMs > 0;
   const scholar = status.scholarLetter;
   if (
@@ -272,11 +287,17 @@ export function BabelStatusPills({ status }: { status: BabelStatus }) {
     !status.comboCap &&
     !status.streakWords &&
     !scholar &&
-    !status.crescendoStep
+    !status.crescendoStep &&
+    !guard &&
+    !growWarn &&
+    !batShown
   )
     return null;
   return (
     <span className="babel-pills" aria-hidden="true">
+      {guard && <GuardPill guard={guard} />}
+      {growWarn && <GrowPill />}
+      {batShown && <BatPill stage={batShown.stage} until={batShown.until} />}
       {cold && <ColdPill totalMs={status.coldMs} leftMs={status.coldLeftMs} />}
       {/* Erudito: no hard letter on this board, this one counts as one */}
       {scholar && (
@@ -296,6 +317,39 @@ export function BabelStatusPills({ status }: { status: BabelStatus }) {
       {status.streakWords > 0 && (
         <StreakPill times={streakTimes} words={status.streakWords} windowMs={status.streakWindowMs} />
       )}
+    </span>
+  );
+}
+
+/** What the boss is guarded from now: "CON R · NO CUENTAN" */
+function GuardPill({ guard }: { guard: BossGuard }) {
+  const { t } = useTranslation();
+  const what = guard.letters.length
+    ? t("babel.guard.letter", { letter: guard.letters[0].toUpperCase() })
+    : t("babel.guard.lengths", { list: [...guard.lengths].sort().join(t("babel.guard.and")) });
+  return (
+    <span className="babel-pill babel-pill--guard" key={what}>
+      <b>{what}</b> {t(guard.share < 1 ? "babel.guard.half" : "babel.guard.none")}
+    </span>
+  );
+}
+
+/** La Hidra: a word now, or it grows */
+function GrowPill() {
+  const { t } = useTranslation();
+  return <span className="babel-pill babel-pill--grow">{t("babel.guard.grow")}</span>;
+}
+
+/** El Murciélago: the letters turn in N, or are down for N more */
+function BatPill({ stage, until }: BatState) {
+  const { t } = useTranslation();
+  const now = useSecondTicks(until);
+  const s = Math.max(1, Math.ceil((until - now) / 1000));
+  // (its last phase: no countdown, it stays)
+  const says = stage === "coming" ? "batComing" : until ? "batHangs" : "batStays";
+  return (
+    <span className={`babel-pill babel-pill--bat is-${stage}`} key={stage}>
+      {t(`babel.guard.${says}`, { s })}
     </span>
   );
 }

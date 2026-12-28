@@ -1,0 +1,251 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("../../services/multiplayer", () => ({
+  finishRoundToLobby: vi.fn(async () => ({ data: {}, error: null })),
+  finishRoundToLost: vi.fn(async () => ({ data: {}, error: null })),
+  withRetry: (fn: () => unknown) => fn(),
+}));
+vi.mock("../../services/runScores", () => ({
+  insertRunScore: vi.fn(async () => ({ error: null })),
+}));
+vi.mock("../../realtime/roomRealtime", async () => {
+  const { create } = await import("zustand");
+  return {
+    roomRealtime: {
+      resync: vi.fn(async () => true),
+      sendEvent: vi.fn(),
+      onEvent: vi.fn(() => () => {}),
+    },
+    useRoomRealtimeStore: create(() => ({
+      players: [
+        { id: 1, name: "HOST", role: "host" },
+        { id: 2, name: "ANA", role: "player" },
+        { id: 3, name: "LUIS", role: "player" },
+      ],
+      online: { "host:1": true, "player:2": true, "player:3": true },
+      room: { name: "GRUPO" },
+    })),
+  };
+});
+vi.mock("i18next", () => ({ default: { language: "es" } }));
+vi.mock("../../i18n/config", () => ({
+  default: { language: "es", t: (k: string) => k },
+  loadLanguage: async () => {},
+  savedLanguage: () => "es",
+}));
+
+import { loadFullWords } from "../../data/fullWords";
+import { loadWordList } from "../../data/wordLists";
+import useGameStore from "../../store/useGameStore";
+import useBabelStore, { INITIAL_RUN, type BabelTrial, type BabelTrialRound, type EventOption, type EventTier } from "../../store/useBabelStore";
+import { useRoomRealtimeStore } from "../../realtime/roomRealtime";
+import { correcta, desorden, existe, intrusa } from "../fiesta/games";
+import { seededRng } from "../fiesta/words";
+import { CARD_BY_ID } from "./cards";
+import { EVENT_POOL, chooseEvent, finishTrial, startTrial } from "./controller";
+import babelMode from "./index";
+import { sendBabelAction } from "./room";
+import { EVENT_POWER } from "./eventRewards";
+import { TRIAL_EXAMPLES, TRIAL_OPTIONS, TRIAL_ROUNDS, TRIAL_TIERS, groupHits, makeTrial, trialMs, trialTier } from "./trial";
+import { BOSS_FLOOR } from "./floors";
+
+const SLOW_TEST_MS = 60_000;
+
+const trial = (over: Partial<BabelTrial> = {}): BabelTrial => ({
+  state: "intro",
+  rounds: Array.from({ length: TRIAL_ROUNDS }, () => ({ game: "intrusa" as const, letters: ["a"], options: ["x", "y"], right: 0 })),
+  hits: {},
+  total: 0,
+  ...over,
+});
+const run = () => useBabelStore.getState();
+const makes = (word: string, letters: string[]) => {
+  const left = [...letters];
+  return word.split("").every((c) => {
+    const i = left.indexOf(c);
+    if (i < 0) return false;
+    left.splice(i, 1);
+    return true;
+  });
+};
+
+describe("the event's game: its questions", () => {
+  const sorted = (w: string) => [...w].sort().join("");
+  const check = (r: BabelTrialRound, every: Set<string>, choices = TRIAL_OPTIONS) => {
+    const others = r.options.map((_, i) => i !== r.right);
+    const same = r.options.map((o) => sorted(o) === sorted(r.letters?.join("") ?? ""));
+    if (r.game === "desorden") {
+      // (any word with exactly its letters counts; never given made)
+      expect(same).not.toContain(false);
+      expect(r.options).not.toContain(r.letters!.join(""));
+      return;
+    }
+    // Four to choose from: luck alone is worth little
+    expect(new Set(r.options).size).toBe(choices);
+    // The made-up one, the only one that doesn't exist
+    const real = r.options.map((o) => every.has(o.toLowerCase()));
+    if (r.game === "existe") return expect(real).toEqual(others);
+    expect(real).not.toContain(false);
+    // INTRUSA: only the right one can't be made; CORRECTA, only it can; the
+    // same letters: only it uses them all
+    const fits = r.options.map((o) => makes(o, r.letters!));
+    expect(fits).toEqual(r.game === "intrusa" ? others : others.map((o) => !o));
+    if (r.game === "parejas") {
+      expect(same).toEqual(others.map((o) => !o));
+      expect(r.options).not.toContain(r.letters!.join(""));
+    }
+  };
+  for (const language of ["es", "en"] as const)
+    it(`the rules' examples are right (${language})`, async () => {
+      const lists = await Promise.all(["kids", "easy", "medium", "hard"].map((l) => loadWordList(`${language}-${l}` as "es-easy")));
+      const every = new Set([...lists.flat(), ...(await loadFullWords(language))]);
+      expect(TRIAL_EXAMPLES[language].map((r) => r.game).sort()).toEqual(["correcta", "desorden", "existe", "intrusa", "parejas"]);
+      for (const r of TRIAL_EXAMPLES[language]) check(r, every);
+    }, SLOW_TEST_MS);
+  for (const language of ["es", "en"] as const)
+    for (const kids of [false, true])
+      it(
+        `five different ones, with one right answer (${language}${kids ? ", FÁCIL" : ""})`,
+        async () => {
+          const lists = await Promise.all(["kids", "easy", "medium", "hard"].map((l) => loadWordList(`${language}-${l}` as "es-easy")));
+          const every = new Set([...lists.flat(), ...(await loadFullWords(language))]);
+          for (let seed = 1; seed <= 16; seed++) {
+            const made = (await makeTrial(language, { kids, rand: seededRng(seed) }))!;
+            // One of each game
+            expect(made.rounds.map((r) => r.game).sort()).toEqual(["correcta", "desorden", "existe", "intrusa", "parejas"]);
+            expect(new Set(made.rounds.map((r) => r.options[r.right])).size).toBe(TRIAL_ROUNDS);
+            for (const r of made.rounds) check(r, every);
+          }
+        },
+        SLOW_TEST_MS,
+      );
+
+  it("less time than in a FIESTA, a bit more in FÁCIL", () => {
+    expect(trialMs("intrusa")).toBeLessThan(intrusa.playMs({} as never, 1));
+    expect(trialMs("correcta")).toBeLessThan(correcta.playMs({} as never, 1));
+    expect(trialMs("existe")).toBeLessThan(existe.playMs({} as never, 1));
+    expect(trialMs("desorden")).toBeLessThan(desorden.playMs({ letters: ["a", "b", "c", "d", "e"] } as never, 1));
+    expect(trialMs("intrusa", true)).toBeGreaterThan(trialMs("intrusa"));
+  });
+
+  it("answering at random, silver is almost impossible and bronze one in four", () => {
+    // (DESORDEN can't be guessed: four games of luck)
+    const odds = (from: number) => {
+      const p = 1 / TRIAL_OPTIONS;
+      return [1, 4, 6, 4, 1].reduce((sum, n, k) => (k >= from ? sum + n * p ** k * (1 - p) ** (4 - k) : sum), 0);
+    };
+    expect(odds(TRIAL_TIERS[1])).toBeLessThan(0.27);
+    expect(odds(TRIAL_TIERS[2])).toBeLessThan(0.005);
+  });
+
+  it("medals, and a room's average", () => {
+    expect([0, 1, 2, 3, 4, 5].map(trialTier)).toEqual([0, 0, 1, 1, 2, 3]);
+    expect(groupHits({})).toBe(0);
+    expect(groupHits({ a: 5, b: 2 })).toBe(4);
+  });
+});
+
+describe("the event's game: alone", () => {
+  const at = (option: EventOption, tier: EventTier) => {
+    useBabelStore.setState({
+      ...INITIAL_RUN,
+      phase: "event",
+      floor: 6,
+      coins: 20,
+      eventOptions: [option],
+      eventTrial: trial({ state: "over", total: TRIAL_TIERS[tier] }),
+      eventTier: tier,
+    });
+    chooseEvent(option);
+    return run();
+  };
+  beforeEach(() => {
+    useGameStore.setState({ players: "single", role: null, gameMode: "babel", gameDifficulty: "easy", roomCode: null } as never);
+  });
+
+  it("played, its medal is kept and the rewards open", () => {
+    useBabelStore.setState({ ...INITIAL_RUN, phase: "event", floor: 6, eventOptions: ["push"], eventTrial: trial() });
+    finishTrial(5); // (not started yet)
+    expect(run().eventTrial!.state).toBe("intro");
+    startTrial();
+    finishTrial(4);
+    expect(run()).toMatchObject({ eventTier: 2, eventTrial: { state: "over", total: 4 } });
+    chooseEvent("push");
+    expect(run().push).toBe(true);
+    expect(run().log[run().log.length - 1]).toMatchObject({ item: "push", tier: 2, hits: 4 });
+  });
+
+  it("normal is worse than what they gave before the test, silver the same, gold better", () => {
+    const tiers = [0, 1, 2, 3] as EventTier[];
+    // (what they gave before)
+    expect([45, 20, 8, 1.5, 50]).toEqual(
+      (["bonus", "bossWeak", "alchemy", "hotFloor", "discount"] as const).map((r) => EVENT_POWER[r][2]),
+    );
+    for (const [name, list] of Object.entries(EVENT_POWER))
+      if (!name.startsWith("push")) for (const t of [1, 2, 3]) expect(list[t]).toBeGreaterThan(list[t - 1]);
+    const letters = tiers.map((t) => EVENT_POWER.push[t] * EVENT_POWER.pushLetters[t]);
+    expect(letters).toEqual([2, 3, 4, 8]);
+    const life = tiers.map((tier) => {
+      at("bossWeak", tier);
+      return babelMode.levelConfig(BOSS_FLOOR, { difficulty: "easy" } as never).objectivePct;
+    });
+    for (const t of [1, 2, 3]) expect(life[t]).toBeLessThan(life[t - 1]);
+    const wind = tiers.map((tier) => at("tailwind", tier));
+    expect(wind.map((r) => r.cards[0].upgraded)).toEqual([false, false, false, true]);
+    expect(wind.map((r) => r.coins)).toEqual([10, 15, 20, 30]);
+    const deal = tiers.map((tier) => at("devilDeal", tier).cards);
+    expect(deal.map((c) => c.length)).toEqual([2, 2, 2, 2]);
+    expect(CARD_BY_ID[deal[0][0].id].rarity).toBe("rare");
+    for (const t of [2, 3]) expect(CARD_BY_ID[deal[t][0].id].rarity).toBe("epic");
+    for (const cards of deal.slice(0, 3)) expect(cards.some((c) => c.upgraded)).toBe(false);
+    if (CARD_BY_ID[deal[3][0].id].upgradable) expect(deal[3][0].upgraded).toBe(true);
+  });
+
+  it("every reward it can bring is taken with every medal", () => {
+    for (const option of EVENT_POOL) for (const tier of [0, 1, 2, 3] as EventTier[]) expect(at(option, tier).phase).not.toBe("event");
+  });
+});
+
+describe("the event's game: in a room", () => {
+  beforeEach(() => {
+    useGameStore.setState({ players: "multi", role: "host", gameMode: "babel", roomCode: "ABC123", playerId: 1, hostPlays: true });
+    useRoomRealtimeStore.setState({
+      players: [
+        { id: 1, room_id: 1, role: "host", name: "EVA", score: 0 },
+        { id: 2, room_id: 1, role: "player", name: "ANA", score: 0 },
+      ],
+      online: { "host:1": true, "player:2": true },
+    } as never);
+    useBabelStore.setState({
+      ...INITIAL_RUN,
+      multi: true,
+      captainId: 2,
+      phase: "event",
+      floor: 6,
+      eventOptions: ["push", "discount", "bossWeak"],
+      eventTrial: trial(),
+    });
+  });
+
+  it("no votes before it ends; it ends when everyone has finished", () => {
+    sendBabelAction({ type: "eventVote", option: "push" });
+    expect(run().eventVotes).toEqual({});
+    sendBabelAction({ type: "trialStart" });
+    expect(run().eventTrial!.state).toBe("play");
+    sendBabelAction({ type: "trialDone", hits: 5 });
+    sendBabelAction({ type: "trialDone", hits: 0 }); // (only the first counts)
+    expect(run().eventTrial).toMatchObject({ state: "play", hits: { "1": 5 } });
+    finishTrial(2, 2);
+    expect(run()).toMatchObject({ eventTier: 2, eventTrial: { state: "over", total: 4 } });
+    expect(run().voteEndsAt).toBeGreaterThan(Date.now());
+    sendBabelAction({ type: "eventVote", option: "push" });
+    expect(run().eventVotes).toEqual({ "1": "push" });
+  });
+
+  it("who steers can stop waiting: who finished counts", () => {
+    sendBabelAction({ type: "trialStart" });
+    sendBabelAction({ type: "trialDone", hits: 5 });
+    sendBabelAction({ type: "trialClose" });
+    expect(run()).toMatchObject({ eventTier: 3, eventTrial: { state: "over", total: 5 } });
+  });
+});

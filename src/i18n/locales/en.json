@@ -205,7 +205,7 @@
     "startsIn": {
       "level": "LEVEL {{level}} STARTS IN...",
       "floor": "FLOOR {{floor}} STARTS IN...",
-      "elite": "ELITE FLOOR {{floor}} STARTS IN...",
+      "elite": "FLOOR {{floor}} · {{rank}}: STARTS IN...",
       "boss": "THE BOSS STARTS IN...",
       "golden": "THE GOLDEN FLOOR STARTS IN...",
       "plain": "STARTS IN..."
@@ -671,15 +671,15 @@
       },
       "blackout": {
         "name": "THE BLACKOUT",
-        "desc": "TURNS THE LETTERS OFF"
+        "desc": "TURNS THE LETTERS OFF ONE BY ONE: USE THEM AND THEY LIGHT UP"
       },
       "whirl": {
         "name": "THE WHIRL",
-        "desc": "SHUFFLES THE LETTERS NONSTOP"
+        "desc": "SHUFFLES AND GUARDS A LETTER EVERY FEW SECONDS"
       },
       "thief": {
         "name": "THE THIEF",
-        "desc": "STEALS TILES FOR A WHILE"
+        "desc": "STEALS TILES AND WORDS YOU ALREADY HAD"
       },
       "fog": {
         "name": "THE FOG",
@@ -688,6 +688,18 @@
       "echo": {
         "name": "THE ECHO",
         "desc": "MISSES HEAL IT"
+      },
+      "chameleon": {
+        "name": "THE CHAMELEON",
+        "desc": "IT GETS USED TO WORDS AS LONG AS EACH OTHER"
+      },
+      "hydra": {
+        "name": "THE HYDRA",
+        "desc": "TAKE TOO LONG TO FIND A WORD AND ITS LIFE GROWS BACK"
+      },
+      "bat": {
+        "name": "THE BAT",
+        "desc": "TURNS THE LETTERS UPSIDE DOWN"
       }
     },
     "summary": {
@@ -912,7 +924,7 @@
         "name": "FATIGUE",
         "desc": "EACH FLOOR LASTS 3 S LESS THAN THE ONE BEFORE",
         "descHalf": "EACH FLOOR LASTS 1.5 S LESS THAN THE ONE BEFORE",
-        "perk": "FATIGUE DOESN'T COUNT ON ELITE FLOORS NOR THE BOSS"
+        "perk": "FATIGUE DOESN'T COUNT AGAINST MINIONS, ELITES NOR THE BOSS"
       },
       "combo": {
         "name": "COMBO",
@@ -1426,6 +1438,10 @@
         "desc": "WORDS WITH A LETTER SHOWING ARE WORTH 25 % LESS",
         "descHalf": "WORDS WITH A LETTER SHOWING ARE WORTH 12.5 % LESS",
         "perk": "THOSE WORDS GIVE +1 S"
+      },
+      "bossGuard": {
+        "name": "GUARDED BY THE BOSS",
+        "desc": "WORDS THAT DIDN'T HURT IT AT THE TIME"
       }
     },
     "tabs": {
@@ -1468,7 +1484,7 @@
       "thisRound": "THIS ROUND",
       "stopShopHint": "CARDS, LIVES AND ITEMS FOR YOUR COINS",
       "stopEventHint": "A STOP: PICK ONE OF THREE REWARDS",
-      "nextElite": "NEXT: FLOOR {{floor}} ELITE",
+      "nextElite": "NEXT: FLOOR {{floor}} · {{rank}}",
       "boss": "BOSS'S LIFE"
     },
     "new": "NEW",
@@ -1477,7 +1493,6 @@
     },
     "boss": "BOSS",
     "coldNow": "NO POINTS",
-    "blackoutNow": "BLACKOUT!",
     "keepGoing": "KEEP GOING: +1 COIN PER WORD",
     "climbShort": "UP TO {{floor}}",
     "freezeLabel": "FREEZE: THE CLOCK STOPS FOR {{s}} S ({{n}} LEFT)",
@@ -1591,7 +1606,7 @@
       "improved": "CARD UPGRADED: {{card}}!",
       "bonus": {
         "name": "GOLDEN FLOOR",
-        "desc": "AN EXTRA 45 S FLOOR, NO CHALLENGES: WORDS ×2 AND FAILING IS FREE"
+        "desc": "AN EXTRA {{secs}} S FLOOR, NO CHALLENGES: WORDS ×2 AND FAILING IS FREE"
       },
       "grace": {
         "name": "SECOND WIND",
@@ -1599,11 +1614,12 @@
       },
       "push": {
         "name": "HEAD START",
-        "desc": "ON EVERY FLOOR LEFT, 2 WORDS SHOW TWO LETTERS"
+        "desc": "ON EVERY FLOOR LEFT, {{words}} WORDS SHOW TWO LETTERS",
+        "descOne": "ON EVERY FLOOR LEFT, {{words}} WORDS SHOW ONE LETTER"
       },
       "bossWeak": {
         "name": "ACHILLES HEEL",
-        "desc": "THE FLOOR 10 BOSS WILL HAVE 20 % LESS LIFE"
+        "desc": "THE FLOOR 10 BOSS WILL HAVE {{pct}} % LESS LIFE"
       },
       "alchemy": {
         "name": "ALCHEMY",
@@ -1619,19 +1635,25 @@
       },
       "hotFloor": {
         "name": "FLOOR ON FIRE",
-        "desc": "ON FLOOR {{floor}} YOUR WORDS COUNT ×1.5"
+        "desc": "ON FLOOR {{floor}} YOUR WORDS COUNT ×{{x}}"
       },
       "discount": {
         "name": "SALE",
-        "desc": "THE FLOOR 9 SHOP IS HALF PRICE"
+        "desc": "THE FLOOR 9 SHOP IS {{off}} % OFF"
       },
       "tailwind": {
         "name": "TAILWIND",
-        "desc": "EACH FLOOR PASSED ADDS ×0.1 TO THE MULTIPLIER, NOT ×0.05"
+        "desc": "EACH FLOOR PASSED ADDS ×0.1 TO THE MULTIPLIER, NOT ×0.05",
+        "desc1": "EACH FLOOR PASSED ADDS ×0.1 TO THE MULTIPLIER, NOT ×0.05, BUT YOU LOSE {{wc}} COINS",
+        "desc0": "EACH FLOOR PASSED ADDS ×0.1 TO THE MULTIPLIER, NOT ×0.05, BUT YOU LOSE {{wc}} COINS",
+        "desc3": "EACH FLOOR PASSED ADDS ×0.15 TO THE MULTIPLIER, NOT ×0.05. AND +{{wc}} COINS"
       },
       "devilDeal": {
         "name": "DEVIL'S DEAL",
-        "desc": "AN EPIC ADVANTAGE… AND A PACT, BOTH AT RANDOM"
+        "desc": "AN EPIC ADVANTAGE… AND A PACT, BOTH AT RANDOM",
+        "desc1": "A RARE OR EPIC ADVANTAGE… AND A PACT, BOTH AT RANDOM",
+        "desc3": "AN EPIC ADVANTAGE AND A PACT AT RANDOM, BOTH ALREADY UPGRADED",
+        "desc0": "A RARE ADVANTAGE… AND A PACT, BOTH AT RANDOM"
       },
       "gotDeal": "DEAL DONE: {{card}} AND THE PACT {{pact}}"
     },
@@ -1683,14 +1705,14 @@
     },
     "ante": {
       "title": "FLOOR {{floor}}",
-      "boss": "THE BOSS!",
+      "boss": "FINAL BOSS!",
       "start": "START FLOOR {{floor}}",
       "startBoss": "FACE THE BOSS",
       "toChoice": "PICK A CARD",
       "umbrella": "UMBRELLA: NO CHALLENGES",
-      "startElite": "START FLOOR {{floor}} ELITE",
+      "startElite": "START FLOOR {{floor}} · {{rank}}",
       "startShort": "FLOOR {{floor}}",
-      "startEliteShort": "ELITE FLOOR {{floor}}",
+      "startEliteShort": "FLOOR {{floor}} · {{rank}}",
       "tower": "THE TOWER",
       "seeTower": "SEE THE TOWER"
     },
@@ -1720,7 +1742,7 @@
       "coinPoints": "COINS EARNED",
       "coinPointsDetail": "{{n}} × {{p}} POINTS",
       "nextFloor": "NEXT FLOOR",
-      "perfectElite": "PERFECT VS ELITE OR BOSS",
+      "perfectElite": "PERFECT VS MINION, ELITE OR BOSS",
       "perfectEliteDetail": "+50 % OF THE FLOOR",
       "challengesDetail": "{{n}} CHALLENGES",
       "rushDetail": "SECONDS ×{{x}}",
@@ -1766,12 +1788,21 @@
       "ok": "GOT IT",
       "rules": {
         "cooldown": "WAIT {{s}} S BETWEEN WORDS",
-        "blackout": "LETTERS DARK {{d}} S EVERY {{s}} S",
         "shuffle": "SHUFFLES EVERY {{s}} S",
         "thief_one": "STEALS {{count}} TILE {{d}} S EVERY {{s}} S",
         "thief_other": "STEALS {{count}} TILES {{d}} S EVERY {{s}} S",
         "fog": "YOU CAN'T SEE HOW MANY LETTERS THE WORDS HAVE",
-        "heal": "MISSES AND REPEATS HEAL IT {{p}} %"
+        "heal": "MISSES AND REPEATS HEAL IT {{p}} %",
+        "eye": "EVERY {{s}} S, GUARDS A LETTER {{d}} S",
+        "lengths_one": "SAME LENGTH AGAIN: HALF",
+        "lengths_other": "AFTER {{count}} AS LONG: HALF",
+        "grow": "{{s}} S WITHOUT A WORD: +{{p}}% LIFE",
+        "hang": "LETTERS UPSIDE DOWN {{d}} S EVERY {{s}} S",
+        "hangAll": "LETTERS AND LIST UPSIDE DOWN {{d}} S EVERY {{s}} S",
+        "dim": "1 LETTER OFF EVERY {{s}} S",
+        "stealWord": "STEALS A WORD OF YOURS EVERY {{s}} S",
+        "hangAlways": "ALL UPSIDE DOWN UNTIL YOU BEAT IT",
+        "dimUse": "1 LETTER OFF EVERY {{s}} S: USE IT TO LIGHT IT"
       }
     },
     "climbAgain": "SURE? AGAIN",
@@ -1786,14 +1817,14 @@
     "bonusFloorDone": "GOLDEN FLOOR DONE!",
     "eventBonusFailed": "THE GOLDEN FLOOR DIDN'T WORK OUT, NO HARM DONE: ON WE GO",
     "eventGrace": "SECOND WIND: ONE FLOOR WILL FORGIVE YOU AT 75 %",
-    "eventPush": "HEAD START: EVERY FLOOR LEFT STARTS WITH 2 WORDS FOUND",
+    "eventPush": "HEAD START: EVERY FLOOR LEFT STARTS WITH {{words}} WORDS SHOWING TWO LETTERS",
     "eventGraceUsed": "SECOND WIND! THE FLOOR COUNTS AS PASSED",
-    "eventBossWeak": "THE BOSS WILL HAVE 20 % LESS LIFE",
+    "eventBossWeak": "THE BOSS WILL HAVE {{pct}} % LESS LIFE",
     "eventAlchemy": "YOUR COINS ARE POINTS NOW!",
     "eventSacrifice": "SACRIFICE MADE: YOUR MULTIPLIER GOES UP!",
     "eventGolden": "LOOK FOR THE SHINING WORD ON EVERY FLOOR",
-    "eventHotFloor": "THIS FLOOR IS ON FIRE: YOUR WORDS COUNT ×1.5!",
-    "eventDiscount": "THE FLOOR 9 SHOP WILL BE HALF PRICE",
+    "eventHotFloor": "THIS FLOOR IS ON FIRE: YOUR WORDS COUNT ×{{x}}!",
+    "eventDiscount": "THE FLOOR 9 SHOP WILL BE {{off}} % OFF",
     "giftsIntro": "PRESENTS! TAP THEM TOGETHER ON YOUR PHONES TO OPEN THEM",
     "tilesIntro": "SPECIAL TILES: EVERY WORD WITH THAT LETTER GIVES ×2 POINTS, $ A COIN OR +2 SECONDS",
     "path": {
@@ -1801,23 +1832,22 @@
       "normal": "NORMAL",
       "normalDesc": "THE USUAL FLOOR",
       "normalReward": "REWARD: A CARD",
-      "elite": "ELITE",
-      "eliteDesc": "+20 % GOAL · −15 % TIME · {{power}}",
+      "eliteDesc": "+20 % GOAL · −15 % TIME",
       "eliteReward": "REWARD: POINTS ×1.5, A RELIC AND A RARE OR EPIC CARD",
       "pickFirst": "CHOOSE A PATH",
       "tie": "TIE: THE HOST DECIDES",
-      "eliteTag": "ELITE FLOOR",
       "hint": "TAP A PATH TO GO UP THAT WAY",
       "voteHint": "TAP A PATH TO VOTE FOR IT: YOU CLIMB THE MOST VOTED; IN A TIE, THE HOST DECIDES",
-      "screen": "FLOOR {{floor}} · CHOOSE A PATH"
+      "screen": "FLOOR {{floor}} · CHOOSE A PATH",
+      "free": "CLEAR WAY",
+      "freeDesc": "NOBODY IN YOUR PATH"
     },
     "bonus": {
       "title": "BONUS",
-      "got": "ELITE FLOOR BONUS!",
+      "got": "FLOOR BONUS!",
       "stack": "YOU HAVE {{n}}"
     },
     "elite": {
-      "kicker": "ELITE FLOOR",
       "power": "ITS POWER",
       "rewardHead": "IF YOU BEAT IT",
       "rewardPoints": "THE FLOOR'S WORDS SCORE ×1.5",
@@ -1825,12 +1855,42 @@
       "bossLater": "YOUR FINAL BOSS: ON FLOOR 10 IT DOES ALL OF IT",
       "how": "A FORETASTE OF YOUR FINAL BOSS, {{boss}} ({{desc}}): ON FLOOR 10 IT DOES ALL OF IT.",
       "names": {
-        "silencer": "THE SILENCER'S MINION",
-        "blackout": "THE BLACKOUT'S MINION",
-        "whirl": "THE WHIRL'S MINION",
-        "thief": "THE THIEF'S MINION",
-        "fog": "THE FOG'S MINION",
-        "echo": "THE ECHO'S MINION"
+        "silencer": {
+          "p1": "THE SILENCER'S MINION",
+          "p2": "ELITE SILENCER"
+        },
+        "blackout": {
+          "p1": "THE BLACKOUT'S MINION",
+          "p2": "ELITE BLACKOUT"
+        },
+        "whirl": {
+          "p1": "THE WHIRL'S MINION",
+          "p2": "ELITE WHIRL"
+        },
+        "thief": {
+          "p1": "THE THIEF'S MINION",
+          "p2": "ELITE THIEF"
+        },
+        "fog": {
+          "p1": "THE FOG'S MINION",
+          "p2": "ELITE FOG"
+        },
+        "echo": {
+          "p1": "THE ECHO'S MINION",
+          "p2": "ELITE ECHO"
+        },
+        "chameleon": {
+          "p1": "THE CHAMELEON'S MINION",
+          "p2": "ELITE CHAMELEON"
+        },
+        "hydra": {
+          "p1": "THE HYDRA'S MINION",
+          "p2": "ELITE HYDRA"
+        },
+        "bat": {
+          "p1": "THE BAT'S MINION",
+          "p2": "ELITE BAT"
+        }
       },
       "powers": {
         "silencer": {
@@ -1838,24 +1898,36 @@
           "p2": "2 S WAIT AFTER EACH WORD"
         },
         "blackout": {
-          "p1": "2 TILES GO DARK EVERY 10 S",
-          "p2": "HALF THE BOARD GOES DARK EVERY 9 S"
+          "p1": "TURNS A LETTER OFF EVERY 4 S. USE IT IN A WORD AND IT LIGHTS UP",
+          "p2": "TURNS A LETTER OFF EVERY 3 S. USE IT IN A WORD AND IT LIGHTS UP"
         },
         "whirl": {
-          "p1": "SHUFFLES EVERY 6 S",
-          "p2": "SHUFFLES EVERY 4 S"
+          "p1": "SHUFFLES EVERY 8 S. EVERY 12 S GUARDS A LETTER 4 S",
+          "p2": "SHUFFLES EVERY 7 S. EVERY 10 S GUARDS A LETTER 4 S"
         },
         "thief": {
-          "p1": "STEALS 1 TILE EVERY 12 S",
-          "p2": "STEALS 1 TILE EVERY 10 S"
+          "p1": "STEALS 1 TILE EVERY 12 S",
+          "p2": "STEALS 1 TILE EVERY 10 S AND ONE OF YOUR WORDS EVERY 15 S: WRITE IT AGAIN"
         },
         "fog": {
-          "p1": "IN THE LAST THIRD OF THE WORDS (THE LONGEST) YOU CAN'T SEE HOW MANY LETTERS EACH ONE HAS",
-          "p2": "IN THE LAST 2 THIRDS OF THE WORDS YOU CAN'T SEE HOW MANY LETTERS EACH ONE HAS"
+          "p1": "A THIRD OF THE WORDS (THE LONGEST) HIDE HOW MANY LETTERS THEY HAVE",
+          "p2": "2 THIRDS OF THE WORDS HIDE HOW MANY LETTERS THEY HAVE"
         },
         "echo": {
           "p1": "EACH MISS RAISES THE GOAL 0.5 %",
           "p2": "EACH MISS RAISES THE GOAL 1 %"
+        },
+        "chameleon": {
+          "p1": "AFTER 3 IN A ROW AS LONG, THAT LENGTH IS WORTH HALF",
+          "p2": "AFTER 2 IN A ROW AS LONG, THAT LENGTH IS WORTH HALF"
+        },
+        "hydra": {
+          "p1": "EVERY 12 S WITHOUT A WORD, THE GOAL GOES UP 2%",
+          "p2": "EVERY 10 S WITHOUT A WORD, THE GOAL GOES UP 3%"
+        },
+        "bat": {
+          "p1": "TURNS THE LETTERS UPSIDE DOWN 3 S EVERY 9 S",
+          "p2": "TURNS THE LETTERS AND THE LIST UPSIDE DOWN 4 S EVERY 9 S"
         }
       },
       "short": {
@@ -1864,16 +1936,16 @@
           "p2": "2 S BETWEEN WORDS"
         },
         "blackout": {
-          "p1": "DARKENS 2 TILES",
-          "p2": "DARKENS HALF THE TILES"
+          "p1": "LETTERS GO DARK: USE THEM",
+          "p2": "LETTERS GO DARK: USE THEM"
         },
         "whirl": {
-          "p1": "SHUFFLES EVERY 6 S",
-          "p2": "SHUFFLES EVERY 4 S"
+          "p1": "SHUFFLES AND GUARDS A LETTER",
+          "p2": "SHUFFLES AND GUARDS A LETTER"
         },
         "thief": {
-          "p1": "TAKES 1 TILE 3 S",
-          "p2": "TAKES 1 TILE 4 S"
+          "p1": "TAKES 1 TILE 3 S",
+          "p2": "STEALS TILES AND WORDS"
         },
         "fog": {
           "p1": "FOG ON 1/3 OF THE WORDS",
@@ -1882,12 +1954,24 @@
         "echo": {
           "p1": "MISSING: GOAL +0.5 %",
           "p2": "MISSING: GOAL +1 %"
+        },
+        "chameleon": {
+          "p1": "3 AS LONG: THEN, HALF",
+          "p2": "2 AS LONG: THEN, HALF"
+        },
+        "hydra": {
+          "p1": "12 S WITHOUT A WORD: +2%",
+          "p2": "10 S WITHOUT A WORD: +3%"
+        },
+        "bat": {
+          "p1": "LETTERS UPSIDE DOWN",
+          "p2": "LETTERS AND LIST UPSIDE DOWN"
         }
       }
     },
     "intro": {
       "fight": "FIGHT!",
-      "elite": "FLOOR {{floor}} · ELITE"
+      "elite": "FLOOR {{floor}} · {{rank}}"
     },
     "picked": {
       "title": "CHOSEN CARD",
@@ -1906,7 +1990,7 @@
     },
     "relics": {
       "title": "CHOOSE A RELIC",
-      "hint": "THE ELITE FLOOR'S REWARD: IT ACTS NOW (THE CROWNS STAY). THEN, THE RARE CARD"
+      "hint": "THE FLOOR'S REWARD: IT ACTS NOW (THE CROWNS STAY). THEN, THE RARE CARD"
     },
     "plan": {
       "title": "STRATEGY",
@@ -1940,9 +2024,10 @@
     "relicTotemUsed": "TOTEM! THE FLOOR COUNTS AS PASSED",
     "welcome": {
       "title": "WELCOME TO BABEL!",
-      "sub": "CLIMB 10 FLOORS. AFTER EACH ONE YOU PICK A CARD: PERKS THAT HELP YOU OR PACTS THAT SCORE MORE AT A PRICE. ON THE WAY, SHOPS, EVENTS AND ELITES.",
-      "boss": "WAITING ON FLOOR {{floor}}",
-      "floor": "YOUR FIRST FLOOR"
+      "sub": "CLIMB 10 FLOORS. AFTER EACH ONE YOU PICK A CARD: PERKS THAT HELP YOU OR PACTS THAT SCORE MORE AT A PRICE. ON THE WAY, SHOPS, AN EVENT AND MINIONS.",
+      "floor": "YOUR FIRST FLOOR",
+      "tower": "WAITING IN THE TOWER",
+      "final": "FLOOR {{floor}} · FINAL BOSS"
     },
     "families": {
       "avaro": "MISER",
@@ -1971,6 +2056,65 @@
       "advantage": "IT GIVES YOU…",
       "pact": "…IN RETURN",
       "close": "DEAL DONE"
+    },
+    "guard": {
+      "none": "DON'T COUNT",
+      "half": "WORTH HALF",
+      "letter": "WITH {{letter}}",
+      "lengths": "{{list}} LETTERS",
+      "and": " AND ",
+      "grow": "IT'S ABOUT TO GROW!",
+      "batComing": "UPSIDE DOWN IN {{s}}!",
+      "batHangs": "UPSIDE DOWN · {{s}} S",
+      "batStays": "UPSIDE DOWN UNTIL YOU BEAT IT"
+    },
+    "trial": {
+      "loading": "GETTING THE TEST READY…",
+      "how": {
+        "existe": "ONE OF THE FOUR IS MADE UP. TAP IT",
+        "intrusa": "THREE WORDS CAN BE MADE WITH THESE LETTERS. TAP THE ONE THAT CAN'T",
+        "correcta": "ONLY ONE WORD CAN BE MADE WITH THESE LETTERS. TAP IT",
+        "desorden": "TAP THE LETTERS IN ORDER. IF YOU MISS, TRY AGAIN",
+        "parejas": "ONE USES ALL THESE LETTERS IN ANOTHER ORDER. TAP IT"
+      },
+      "ask": {
+        "existe": "WHICH ONE IS MADE UP?",
+        "intrusa": "WHICH ONE CAN'T BE MADE?",
+        "correcta": "WHICH ONE CAN BE MADE?",
+        "desorden": "TAP THE LETTERS IN ORDER",
+        "parejas": "WHICH ONE USES ALL THESE LETTERS?"
+      },
+      "tier": {
+        "0": "NORMAL",
+        "1": "BRONZE",
+        "2": "SILVER",
+        "3": "GOLD"
+      },
+      "start": "START THE TEST",
+      "onPhones": "PLAY ON YOUR PHONES",
+      "mine": "{{n}} OF {{total}} RIGHT",
+      "finished": "{{n}} OF {{total}} DONE",
+      "close": "DON'T WAIT ANY LONGER",
+      "won": {
+        "0": "NORMAL REWARDS",
+        "1": "BRONZE REWARDS",
+        "2": "SILVER REWARDS!",
+        "3": "GOLD REWARDS!"
+      },
+      "score": "{{n}} OF {{total}} RIGHT",
+      "groupScore": "GROUP AVERAGE: {{n}} OF {{total}}",
+      "undo": "DELETE LETTER",
+      "title": "5 MINIGAMES",
+      "byHits": "THE MORE YOU GET RIGHT, THE BETTER THE REWARDS",
+      "go": "LET'S PLAY!",
+      "seconds": "{{n}} SECONDS",
+      "sameLetters": "SAME LETTERS"
+    },
+    "eventPushOne": "HEAD START: EVERY FLOOR LEFT STARTS WITH {{words}} WORDS SHOWING ONE LETTER",
+    "rank": {
+      "0": "MINION",
+      "1": "ELITE",
+      "2": "FINAL BOSS"
     }
   },
   "arcade": {
@@ -3942,7 +4086,7 @@
       },
       "s2": {
         "h": "CLIMB THE TOWER",
-        "p": "EVERY FLOOR IS HARDER. ON THE WAY THERE ARE SHOPS AND AN EVENT, AND SOMETIMES YOU PICK A PATH: ELITE IS TOUGHER, BUT PAYS BETTER."
+        "p": "EVERY FLOOR IS HARDER. ON THE WAY THERE ARE SHOPS AND AN EVENT, AND SOMETIMES YOU PICK A PATH: WITH A MINION IT IS TOUGHER, BUT PAYS BETTER."
       },
       "s3": {
         "h": "YOU DECIDE",

@@ -11,7 +11,8 @@ export default function useNextFloorContext(): NextFloorContext {
   const tide = useBabelStore((s) => s.tide);
   const umbrella = useBabelStore((s) => s.umbrellaPending);
   const bossWeak = useBabelStore((s) => s.bossWeak);
+  const eventTier = useBabelStore((s) => s.eventTier);
   const difficulty = useGameStore((s) => s.gameDifficulty);
   const groupSize = useGroupSize();
-  return { cards, extraTime, carriedSeconds, tide, umbrella, bossWeak, difficulty, groupSize };
+  return { cards, extraTime, carriedSeconds, tide, umbrella, bossWeak, eventTier, difficulty, groupSize };
 }

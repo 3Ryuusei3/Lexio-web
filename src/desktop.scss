@@ -35,8 +35,8 @@ html:not(.mobile)
   > .container {
     flex: 0 0 auto;
   }
-  // Box alone in the page (not the home's nor the welcome's pair)
-  .game__container:not(.game__container--home):not(.mode-welcome-pair > *) {
+  // Box alone in the page (not the home's)
+  .game__container:not(.game__container--home) {
     max-width: 81.25rem;
     max-height: none;
     min-height: var(--box-min, var(--box-h));
@@ -44,7 +44,7 @@ html:not(.mobile)
   }
   // The logo: only on the screens before playing and the countdown; on the
   // others its place is the ribbon's, which says what the screen is
-  &:not(:has(.game__container--home)):not(:has(.mode-welcome-pair)):not(:has(.game__container--loading))
+  &:not(:has(.game__container--home)):not(:has(.game__container--loading))
     > .logo-container {
     display: none;
   }

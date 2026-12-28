@@ -205,7 +205,7 @@
     "startsIn": {
       "level": "EL NIVEL {{level}} EMPIEZA EN...",
       "floor": "EL PISO {{floor}} EMPIEZA EN...",
-      "elite": "EL PISO {{floor}} ÉLITE EMPIEZA EN...",
+      "elite": "PISO {{floor}} · {{rank}}: EMPIEZA EN...",
       "boss": "EL JEFE EMPIEZA EN...",
       "golden": "EL PISO DORADO EMPIEZA EN...",
       "plain": "EMPIEZA EN..."
@@ -656,15 +656,15 @@
       },
       "blackout": {
         "name": "EL APAGÓN",
-        "desc": "APAGA LAS LETRAS"
+        "desc": "APAGA LAS LETRAS UNA A UNA: ÚSALAS Y SE ENCIENDEN"
       },
       "whirl": {
         "name": "EL REMOLINO",
-        "desc": "BARAJA LAS LETRAS SIN PARAR"
+        "desc": "BARAJA Y PROTEGE UNA LETRA CADA POCOS SEGUNDOS"
       },
       "thief": {
         "name": "EL LADRÓN",
-        "desc": "ROBA FICHAS UN RATO"
+        "desc": "ROBA FICHAS Y PALABRAS QUE YA TENÍAS"
       },
       "fog": {
         "name": "LA NIEBLA",
@@ -673,6 +673,18 @@
       "echo": {
         "name": "EL ECO",
         "desc": "LOS FALLOS LE CURAN"
+      },
+      "chameleon": {
+        "name": "EL CAMALEÓN",
+        "desc": "SE ACOSTUMBRA A LAS PALABRAS IGUAL DE LARGAS"
+      },
+      "hydra": {
+        "name": "LA HIDRA",
+        "desc": "SI TARDAS EN ACERTAR, LE VUELVE A CRECER LA VIDA"
+      },
+      "bat": {
+        "name": "EL MURCIÉLAGO",
+        "desc": "PONE LAS LETRAS BOCA ABAJO"
       }
     },
     "summary": {
@@ -897,7 +909,7 @@
         "name": "CANSANCIO",
         "desc": "CADA PISO DURA 3 S MENOS QUE EL ANTERIOR",
         "descHalf": "CADA PISO DURA 1,5 S MENOS QUE EL ANTERIOR",
-        "perk": "EL CANSANCIO NO CUENTA EN LOS PISOS ÉLITE NI EN EL JEFE"
+        "perk": "EL CANSANCIO NO CUENTA ANTE ESBIRROS, ÉLITES NI EL JEFE"
       },
       "combo": {
         "name": "COMBO",
@@ -1411,6 +1423,10 @@
         "desc": "LAS PALABRAS CON ALGUNA LETRA A LA VISTA VALEN UN 25 % MENOS",
         "descHalf": "LAS PALABRAS CON ALGUNA LETRA A LA VISTA VALEN UN 12,5 % MENOS",
         "perk": "ESAS PALABRAS DAN +1 S"
+      },
+      "bossGuard": {
+        "name": "PROTEGIDO POR EL JEFE",
+        "desc": "PALABRAS QUE EN ESE MOMENTO NO LE HACÍAN DAÑO"
       }
     },
     "tabs": {
@@ -1453,7 +1469,7 @@
       "thisRound": "ESTA RONDA",
       "stopShopHint": "CARTAS, VIDAS Y OBJETOS A CAMBIO DE TUS MONEDAS",
       "stopEventHint": "UNA PARADA: ELIGES UNA DE TRES RECOMPENSAS",
-      "nextElite": "PRÓXIMO: PISO {{floor}} ÉLITE",
+      "nextElite": "PRÓXIMO: PISO {{floor}} · {{rank}}",
       "boss": "VIDA DEL JEFE"
     },
     "new": "NUEVA",
@@ -1462,7 +1478,6 @@
     },
     "boss": "JEFE",
     "coldNow": "SIN PUNTOS",
-    "blackoutNow": "¡APAGÓN!",
     "keepGoing": "SIGUE: +1 MONEDA POR PALABRA",
     "climbShort": "SUBIR AL {{floor}}",
     "freezeLabel": "CONGELAR: EL RELOJ SE PARA {{s}} S (TE QUEDAN {{n}})",
@@ -1576,7 +1591,7 @@
       "improved": "¡CARTA MEJORADA: {{card}}!",
       "bonus": {
         "name": "PISO DORADO",
-        "desc": "UN PISO EXTRA DE 45 S SIN RETOS: PALABRAS ×2 Y FALLAR NO CUESTA"
+        "desc": "UN PISO EXTRA DE {{secs}} S SIN RETOS: PALABRAS ×2 Y FALLAR NO CUESTA"
       },
       "grace": {
         "name": "SEGUNDO AIRE",
@@ -1584,11 +1599,12 @@
       },
       "push": {
         "name": "EMPUJÓN",
-        "desc": "EN CADA PISO QUE QUEDA, 2 PALABRAS ENSEÑAN DOS LETRAS"
+        "desc": "EN CADA PISO QUE QUEDA, {{words}} PALABRAS ENSEÑAN DOS LETRAS",
+        "descOne": "EN CADA PISO QUE QUEDA, {{words}} PALABRAS ENSEÑAN UNA LETRA"
       },
       "bossWeak": {
         "name": "TALÓN DE AQUILES",
-        "desc": "EL JEFE DEL PISO 10 TENDRÁ UN 20 % MENOS DE VIDA"
+        "desc": "EL JEFE DEL PISO 10 TENDRÁ UN {{pct}} % MENOS DE VIDA"
       },
       "alchemy": {
         "name": "ALQUIMIA",
@@ -1604,19 +1620,25 @@
       },
       "hotFloor": {
         "name": "PISO EN LLAMAS",
-        "desc": "EN EL PISO {{floor}} TUS PALABRAS VALEN ×1,5"
+        "desc": "EN EL PISO {{floor}} TUS PALABRAS VALEN ×{{x}}"
       },
       "discount": {
         "name": "REBAJAS",
-        "desc": "LA TIENDA DEL PISO 9 SALE A MITAD DE PRECIO"
+        "desc": "LA TIENDA DEL PISO 9 SALE UN {{off}} % MÁS BARATA"
       },
       "tailwind": {
         "name": "VIENTO A FAVOR",
-        "desc": "CADA PISO SUPERADO SUMA ×0,1 AL MULTIPLICADOR, NO ×0,05"
+        "desc": "CADA PISO SUPERADO SUMA ×0,1 AL MULTIPLICADOR, NO ×0,05",
+        "desc1": "CADA PISO SUPERADO SUMA ×0,1 AL MULTIPLICADOR, NO ×0,05, PERO PIERDES {{wc}} MONEDAS",
+        "desc0": "CADA PISO SUPERADO SUMA ×0,1 AL MULTIPLICADOR, NO ×0,05, PERO PIERDES {{wc}} MONEDAS",
+        "desc3": "CADA PISO SUPERADO SUMA ×0,15 AL MULTIPLICADOR, NO ×0,05. Y +{{wc}} MONEDAS"
       },
       "devilDeal": {
         "name": "TRATO DEL DIABLO",
-        "desc": "UNA VENTAJA ÉPICA… Y UN PACTO, LOS DOS AL AZAR"
+        "desc": "UNA VENTAJA ÉPICA… Y UN PACTO, LOS DOS AL AZAR",
+        "desc1": "UNA VENTAJA RARA O ÉPICA… Y UN PACTO, LOS DOS AL AZAR",
+        "desc3": "UNA VENTAJA ÉPICA Y UN PACTO AL AZAR, LOS DOS YA MEJORADOS",
+        "desc0": "UNA VENTAJA RARA… Y UN PACTO, LOS DOS AL AZAR"
       },
       "gotDeal": "TRATO HECHO: {{card}} Y EL PACTO {{pact}}"
     },
@@ -1668,14 +1690,14 @@
     },
     "ante": {
       "title": "PISO {{floor}}",
-      "boss": "¡EL JEFE!",
+      "boss": "¡JEFE FINAL!",
       "start": "EMPEZAR PISO {{floor}}",
       "startBoss": "ENFRENTARSE AL JEFE",
       "toChoice": "ELEGIR CARTA",
       "umbrella": "PARAGUAS: SIN RETOS",
-      "startElite": "EMPEZAR PISO {{floor}} ÉLITE",
+      "startElite": "EMPEZAR PISO {{floor}} · {{rank}}",
       "startShort": "PISO {{floor}}",
-      "startEliteShort": "PISO {{floor}} ÉLITE",
+      "startEliteShort": "PISO {{floor}} · {{rank}}",
       "tower": "LA TORRE",
       "seeTower": "VER LA TORRE"
     },
@@ -1705,7 +1727,7 @@
       "coinPoints": "MONEDAS GANADAS",
       "coinPointsDetail": "{{n}} × {{p}} PUNTOS",
       "nextFloor": "SIGUIENTE PISO",
-      "perfectElite": "PERFECTO ANTE ÉLITE O JEFE",
+      "perfectElite": "PERFECTO ANTE ESBIRRO, ÉLITE O JEFE",
       "perfectEliteDetail": "+50 % DEL PISO",
       "challengesDetail": "{{n}} RETOS",
       "rushDetail": "SEGUNDOS ×{{x}}",
@@ -1751,12 +1773,21 @@
       "ok": "ENTENDIDO",
       "rules": {
         "cooldown": "ESPERA {{s}} S ENTRE PALABRAS",
-        "blackout": "LETRAS APAGADAS {{d}} S CADA {{s}} S",
         "shuffle": "BARAJA CADA {{s}} S",
         "thief_one": "ROBA {{count}} FICHA {{d}} S CADA {{s}} S",
         "thief_other": "ROBA {{count}} FICHAS {{d}} S CADA {{s}} S",
         "fog": "NO VES CUÁNTAS LETRAS TIENEN LAS PALABRAS",
-        "heal": "FALLOS Y REPETIDAS LE CURAN {{p}} %"
+        "heal": "FALLOS Y REPETIDAS LE CURAN {{p}} %",
+        "eye": "CADA {{s}} S PROTEGE UNA LETRA {{d}} S",
+        "lengths_one": "REPETIR LARGO: LA MITAD",
+        "lengths_other": "TRAS {{count}} IGUAL DE LARGAS: LA MITAD",
+        "grow": "{{s}} S SIN ACERTAR: +{{p}} % DE VIDA",
+        "hang": "LETRAS BOCA ABAJO {{d}} S CADA {{s}} S",
+        "hangAll": "LETRAS Y LISTA BOCA ABAJO {{d}} S CADA {{s}} S",
+        "dim": "APAGA 1 LETRA CADA {{s}} S",
+        "stealWord": "ROBA UNA PALABRA TUYA CADA {{s}} S",
+        "hangAlways": "TODO BOCA ABAJO HASTA DERROTARLO",
+        "dimUse": "APAGA 1 LETRA CADA {{s}} S: ÚSALA Y VUELVE"
       }
     },
     "climbAgain": "¿SEGURO? OTRA VEZ",
@@ -1771,14 +1802,14 @@
     "bonusFloorDone": "¡PISO DORADO SUPERADO!",
     "eventBonusFailed": "EL PISO DORADO NO SALIÓ, PERO NO PASA NADA: SEGUIMOS",
     "eventGrace": "SEGUNDO AIRE: UN PISO TE PERDONARÁ SI LLEGAS AL 75 %",
-    "eventPush": "EMPUJÓN: CADA PISO QUE QUEDA EMPIEZA CON 2 PALABRAS ENCONTRADAS",
+    "eventPush": "EMPUJÓN: CADA PISO QUE QUEDA EMPIEZA CON {{words}} PALABRAS QUE ENSEÑAN DOS LETRAS",
     "eventGraceUsed": "¡SEGUNDO AIRE! EL PISO CUENTA COMO SUPERADO",
-    "eventBossWeak": "EL JEFE TENDRÁ UN 20 % MENOS DE VIDA",
+    "eventBossWeak": "EL JEFE TENDRÁ UN {{pct}} % MENOS DE VIDA",
     "eventAlchemy": "¡TUS MONEDAS SON AHORA PUNTOS!",
     "eventSacrifice": "¡SACRIFICIO HECHO: TU MULTIPLICADOR SUBE!",
     "eventGolden": "BUSCA LA PALABRA QUE BRILLA EN CADA PISO",
-    "eventHotFloor": "¡ESTE PISO ARDE: TUS PALABRAS VALEN ×1,5!",
-    "eventDiscount": "LA TIENDA DEL PISO 9 SALDRÁ A MITAD DE PRECIO",
+    "eventHotFloor": "¡ESTE PISO ARDE: TUS PALABRAS VALEN ×{{x}}!",
+    "eventDiscount": "LA TIENDA DEL PISO 9 SALDRÁ UN {{off}} % MÁS BARATA",
     "giftsIntro": "¡REGALOS! TOCADLOS ENTRE TODOS EN EL MÓVIL PARA ABRIRLOS",
     "tilesIntro": "FICHAS ESPECIALES: CADA PALABRA CON ESA LETRA DA ×2 PUNTOS, $ UNA MONEDA O +2 SEGUNDOS",
     "path": {
@@ -1786,23 +1817,22 @@
       "normal": "NORMAL",
       "normalDesc": "EL PISO DE SIEMPRE",
       "normalReward": "PREMIO: UNA CARTA",
-      "elite": "ÉLITE",
-      "eliteDesc": "+20 % OBJETIVO · −15 % TIEMPO · {{power}}",
+      "eliteDesc": "+20 % OBJETIVO · −15 % TIEMPO",
       "eliteReward": "PREMIO: PUNTOS ×1,5, UNA RELIQUIA Y CARTA RARA O ÉPICA",
       "pickFirst": "ELIGE UN CAMINO",
       "tie": "EMPATE: DECIDE EL ANFITRIÓN",
-      "eliteTag": "PISO ÉLITE",
       "hint": "TOCA UN CAMINO PARA SUBIR POR ÉL",
       "voteHint": "TOCA UN CAMINO PARA VOTARLO: SE SUBE POR EL MÁS VOTADO; SI HAY EMPATE, DECIDE EL ANFITRIÓN",
-      "screen": "PISO {{floor}} · ELIGE CAMINO"
+      "screen": "PISO {{floor}} · ELIGE CAMINO",
+      "free": "CAMINO LIBRE",
+      "freeDesc": "NADIE TE SALE AL PASO"
     },
     "bonus": {
       "title": "BONUS",
-      "got": "¡BONUS DEL PISO ÉLITE!",
+      "got": "¡BONUS DEL PISO!",
       "stack": "YA TIENES {{n}}"
     },
     "elite": {
-      "kicker": "PISO ÉLITE",
       "power": "SU PODER",
       "rewardHead": "SI LO SUPERAS",
       "rewardPoints": "LAS PALABRAS DEL PISO VALEN ×1,5",
@@ -1810,12 +1840,42 @@
       "bossLater": "ES TU JEFE FINAL: EN EL PISO 10 LO HARÁ ENTERO",
       "how": "ES UN ADELANTO DE TU JEFE FINAL, {{boss}} ({{desc}}): EN EL PISO 10 LO HARÁ ENTERO.",
       "names": {
-        "silencer": "ESBIRRO DEL SILENCIADOR",
-        "blackout": "ESBIRRO DEL APAGÓN",
-        "whirl": "ESBIRRO DEL REMOLINO",
-        "thief": "ESBIRRO DEL LADRÓN",
-        "fog": "ESBIRRO DE LA NIEBLA",
-        "echo": "ESBIRRO DEL ECO"
+        "silencer": {
+          "p1": "ESBIRRO DEL SILENCIADOR",
+          "p2": "SILENCIADOR DE ÉLITE"
+        },
+        "blackout": {
+          "p1": "ESBIRRO DEL APAGÓN",
+          "p2": "APAGÓN DE ÉLITE"
+        },
+        "whirl": {
+          "p1": "ESBIRRO DEL REMOLINO",
+          "p2": "REMOLINO DE ÉLITE"
+        },
+        "thief": {
+          "p1": "ESBIRRO DEL LADRÓN",
+          "p2": "LADRÓN DE ÉLITE"
+        },
+        "fog": {
+          "p1": "ESBIRRO DE LA NIEBLA",
+          "p2": "NIEBLA DE ÉLITE"
+        },
+        "echo": {
+          "p1": "ESBIRRO DEL ECO",
+          "p2": "ECO DE ÉLITE"
+        },
+        "chameleon": {
+          "p1": "ESBIRRO DEL CAMALEÓN",
+          "p2": "CAMALEÓN DE ÉLITE"
+        },
+        "hydra": {
+          "p1": "ESBIRRO DE LA HIDRA",
+          "p2": "HIDRA DE ÉLITE"
+        },
+        "bat": {
+          "p1": "ESBIRRO DEL MURCIÉLAGO",
+          "p2": "MURCIÉLAGO DE ÉLITE"
+        }
       },
       "powers": {
         "silencer": {
@@ -1823,24 +1883,36 @@
           "p2": "2 S DE ESPERA TRAS CADA PALABRA"
         },
         "blackout": {
-          "p1": "APAGA 2 FICHAS CADA 10 S",
-          "p2": "APAGA MEDIO TABLERO CADA 9 S"
+          "p1": "APAGA UNA LETRA CADA 4 S. ÚSALA EN UNA PALABRA Y SE ENCIENDE",
+          "p2": "APAGA UNA LETRA CADA 3 S. ÚSALA EN UNA PALABRA Y SE ENCIENDE"
         },
         "whirl": {
-          "p1": "BARAJA CADA 6 S",
-          "p2": "BARAJA CADA 4 S"
+          "p1": "BARAJA CADA 8 S. CADA 12 S PROTEGE 4 S UNA LETRA",
+          "p2": "BARAJA CADA 7 S. CADA 10 S PROTEGE 4 S UNA LETRA"
         },
         "thief": {
-          "p1": "ROBA 1 FICHA CADA 12 S",
-          "p2": "ROBA 1 FICHA CADA 10 S"
+          "p1": "ROBA 1 FICHA CADA 12 S",
+          "p2": "ROBA 1 FICHA CADA 10 S Y UNA PALABRA TUYA CADA 15 S: ESCRÍBELA OTRA VEZ"
         },
         "fog": {
-          "p1": "EN EL ÚLTIMO TERCIO DE LAS PALABRAS (LAS MÁS LARGAS) NO SE VE CUÁNTAS LETRAS TIENE CADA UNA",
-          "p2": "EN LOS 2 ÚLTIMOS TERCIOS DE LAS PALABRAS NO SE VE CUÁNTAS LETRAS TIENE CADA UNA"
+          "p1": "NO SE VE CUÁNTAS LETRAS TIENE UN TERCIO DE LAS PALABRAS (LAS MÁS LARGAS)",
+          "p2": "NO SE VE CUÁNTAS LETRAS TIENEN 2 TERCIOS DE LAS PALABRAS"
         },
         "echo": {
           "p1": "CADA FALLO SUBE EL OBJETIVO 0,5 %",
           "p2": "CADA FALLO SUBE EL OBJETIVO 1 %"
+        },
+        "chameleon": {
+          "p1": "TRAS 3 SEGUIDAS IGUAL DE LARGAS, ESE LARGO VALE LA MITAD",
+          "p2": "TRAS 2 SEGUIDAS IGUAL DE LARGAS, ESE LARGO VALE LA MITAD"
+        },
+        "hydra": {
+          "p1": "CADA 12 S SIN ACERTAR, EL OBJETIVO SUBE UN 2 %",
+          "p2": "CADA 10 S SIN ACERTAR, EL OBJETIVO SUBE UN 3 %"
+        },
+        "bat": {
+          "p1": "PONE LAS LETRAS BOCA ABAJO 3 S CADA 9 S",
+          "p2": "PONE LAS LETRAS Y LA LISTA BOCA ABAJO 4 S CADA 9 S"
         }
       },
       "short": {
@@ -1849,16 +1921,16 @@
           "p2": "2 S ENTRE PALABRAS"
         },
         "blackout": {
-          "p1": "APAGA 2 FICHAS",
-          "p2": "APAGA MEDIO TABLERO"
+          "p1": "APAGA LETRAS: ÚSALAS",
+          "p2": "APAGA LETRAS: ÚSALAS"
         },
         "whirl": {
-          "p1": "BARAJA CADA 6 S",
-          "p2": "BARAJA CADA 4 S"
+          "p1": "BARAJA Y PROTEGE UNA LETRA",
+          "p2": "BARAJA Y PROTEGE UNA LETRA"
         },
         "thief": {
-          "p1": "ROBA 1 FICHA 3 S",
-          "p2": "ROBA 1 FICHA 4 S"
+          "p1": "ROBA 1 FICHA 3 S",
+          "p2": "ROBA FICHAS Y PALABRAS"
         },
         "fog": {
           "p1": "NIEBLA EN 1/3 DE LAS PALABRAS",
@@ -1867,12 +1939,24 @@
         "echo": {
           "p1": "FALLAR: OBJETIVO +0,5 %",
           "p2": "FALLAR: OBJETIVO +1 %"
+        },
+        "chameleon": {
+          "p1": "3 IGUAL DE LARGAS: LUEGO, LA MITAD",
+          "p2": "2 IGUAL DE LARGAS: LUEGO, LA MITAD"
+        },
+        "hydra": {
+          "p1": "12 S SIN ACERTAR: +2 %",
+          "p2": "10 S SIN ACERTAR: +3 %"
+        },
+        "bat": {
+          "p1": "LETRAS BOCA ABAJO",
+          "p2": "LETRAS Y LISTA BOCA ABAJO"
         }
       }
     },
     "intro": {
       "fight": "¡A POR ÉL!",
-      "elite": "PISO {{floor}} · ÉLITE"
+      "elite": "PISO {{floor}} · {{rank}}"
     },
     "picked": {
       "title": "CARTA ELEGIDA",
@@ -1891,7 +1975,7 @@
     },
     "relics": {
       "title": "ELIGE UNA RELIQUIA",
-      "hint": "PREMIO DEL PISO ÉLITE: ACTÚA AL MOMENTO (LAS CORONAS SE QUEDAN). DESPUÉS, LA CARTA RARA"
+      "hint": "PREMIO DEL PISO: ACTÚA AL MOMENTO (LAS CORONAS SE QUEDAN). DESPUÉS, LA CARTA RARA"
     },
     "plan": {
       "title": "ESTRATEGIA",
@@ -1925,9 +2009,10 @@
     "relicTotemUsed": "¡TÓTEM! EL PISO CUENTA COMO SUPERADO",
     "welcome": {
       "title": "¡BIENVENIDO A BABEL!",
-      "sub": "SUBE 10 PISOS. TRAS CADA UNO ELIGES UNA CARTA: VENTAJAS QUE TE AYUDAN O PACTOS QUE DAN MÁS PUNTOS A CAMBIO DE ALGO. POR EL CAMINO, TIENDAS, EVENTOS Y ÉLITES.",
-      "boss": "TE ESPERA EN EL PISO {{floor}}",
-      "floor": "TU PRIMER PISO"
+      "sub": "SUBE 10 PISOS. TRAS CADA UNO ELIGES UNA CARTA: VENTAJAS QUE TE AYUDAN O PACTOS QUE DAN MÁS PUNTOS A CAMBIO DE ALGO. POR EL CAMINO, TIENDAS, UN EVENTO Y ESBIRROS.",
+      "floor": "TU PRIMER PISO",
+      "tower": "TE ESPERAN EN LA TORRE",
+      "final": "PISO {{floor}} · JEFE FINAL"
     },
     "families": {
       "avaro": "AVARO",
@@ -1956,6 +2041,65 @@
       "advantage": "TE DA…",
       "pact": "…Y A CAMBIO",
       "close": "TRATO HECHO"
+    },
+    "guard": {
+      "none": "NO CUENTAN",
+      "half": "VALEN LA MITAD",
+      "letter": "CON {{letter}}",
+      "lengths": "DE {{list}} LETRAS",
+      "and": " Y ",
+      "grow": "¡VA A CRECER!",
+      "batComing": "¡BOCA ABAJO EN {{s}}!",
+      "batHangs": "BOCA ABAJO · {{s}} S",
+      "batStays": "BOCA ABAJO HASTA DERROTARLO"
+    },
+    "trial": {
+      "loading": "PREPARANDO LA PRUEBA…",
+      "how": {
+        "existe": "UNA DE LAS CUATRO ES INVENTADA. TÓCALA",
+        "intrusa": "TRES PALABRAS SALEN CON ESTAS LETRAS. TOCA LA QUE NO",
+        "correcta": "SOLO UNA PALABRA SALE CON ESTAS LETRAS. TÓCALA",
+        "desorden": "TOCA LAS LETRAS EN ORDEN. SI FALLAS, PRUEBA OTRA VEZ",
+        "parejas": "UNA USA TODAS ESTAS LETRAS EN OTRO ORDEN. TÓCALA"
+      },
+      "ask": {
+        "existe": "¿CUÁL ES INVENTADA?",
+        "intrusa": "¿CUÁL NO SALE CON ESTAS LETRAS?",
+        "correcta": "¿CUÁL SALE CON ESTAS LETRAS?",
+        "desorden": "TOCA LAS LETRAS EN ORDEN",
+        "parejas": "¿CUÁL USA TODAS ESTAS LETRAS?"
+      },
+      "tier": {
+        "0": "NORMAL",
+        "1": "BRONCE",
+        "2": "PLATA",
+        "3": "ORO"
+      },
+      "start": "EMPEZAR LA PRUEBA",
+      "onPhones": "JUGAD EN VUESTROS MÓVILES",
+      "mine": "{{n}} DE {{total}} ACIERTOS",
+      "finished": "HAN ACABADO {{n}} DE {{total}}",
+      "close": "NO ESPERAR MÁS",
+      "won": {
+        "0": "PREMIOS NORMALES",
+        "1": "PREMIOS DE BRONCE",
+        "2": "¡PREMIOS DE PLATA!",
+        "3": "¡PREMIOS DE ORO!"
+      },
+      "score": "{{n}} DE {{total}} ACIERTOS",
+      "groupScore": "MEDIA DEL GRUPO: {{n}} DE {{total}}",
+      "undo": "BORRAR LETRA",
+      "title": "5 MINIJUEGOS",
+      "byHits": "SEGÚN TUS ACIERTOS, LOS PREMIOS SERÁN",
+      "go": "¡A JUGAR!",
+      "seconds": "{{n}} SEGUNDOS",
+      "sameLetters": "MISMAS LETRAS"
+    },
+    "eventPushOne": "EMPUJÓN: CADA PISO QUE QUEDA EMPIEZA CON {{words}} PALABRAS QUE ENSEÑAN UNA LETRA",
+    "rank": {
+      "0": "ESBIRRO",
+      "1": "ÉLITE",
+      "2": "JEFE FINAL"
     }
   },
   "arcade": {
@@ -3927,7 +4071,7 @@
       },
       "s2": {
         "h": "SUBE LA TORRE",
-        "p": "CADA PISO ES MÁS DIFÍCIL. POR EL CAMINO HAY TIENDAS Y UN EVENTO, Y A VECES ELIGES CAMINO: EL ÉLITE ES MÁS DURO, PERO DA MEJOR PREMIO."
+        "p": "CADA PISO ES MÁS DIFÍCIL. POR EL CAMINO HAY TIENDAS Y UN EVENTO, Y A VECES ELIGES CAMINO: CON UN ESBIRRO ES MÁS DURO, PERO DA MEJOR PREMIO."
       },
       "s3": {
         "h": "TÚ DECIDES",

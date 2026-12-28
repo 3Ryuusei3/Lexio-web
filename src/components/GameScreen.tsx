@@ -23,6 +23,7 @@ import useGameEngine from "../hooks/useGameEngine";
 
 import useGameStore from "../store/useGameStore";
 import useGameFields from "../store/useGameFields";
+import { eventPower } from "../modes/babel/eventRewards";
 import useBabelStore from "../store/useBabelStore";
 import BabelFxLayer from "../atoms/BabelFxLayer";
 import { dbDifficulty, useActiveMode, useLevelConfig } from "../modes";
@@ -652,6 +653,7 @@ export default function GameScreen() {
   // Cazador: the longest word shows its first letter · Diana: its shining
   // words too (never a secret letter: the first one that isn't)
   const pushedNow = useBabelStore((st) => st.pushedWords ?? null);
+  const eventTier = useBabelStore((st) => st.eventTier);
   const cardHints = useMemo(() => {
     if (!isBabel) return [];
     const picked: string[] = [];
@@ -673,19 +675,19 @@ export default function GameScreen() {
       const index = [...word].findIndex((l) => !secret.has(l));
       return index < 0 ? [] : [{ word, index }];
     });
-    // Empujón: its words' first two letters (never a secret one: the
-    // first two that aren't)
+    // Empujón: its words' first letters, one or two by the event's medal
+    // (never a secret one: the first that aren't)
     const pushedHints = (pushedNow ?? []).flatMap((word) =>
       [...word]
         .map((l, index) => ({ word, index, l }))
         .filter(({ l }) => !secret.has(l))
-        .slice(0, 2)
+        .slice(0, eventPower("pushLetters", eventTier))
         .map(({ word: w, index }) => ({ word: w, index })),
     );
     // Golden hints (the golden words found gave them; never a secret letter)
     const golden = allowedHints(babelGoldHints ?? [], secret);
     return [...firstOpen, ...pushedHints, ...golden];
-  }, [isBabel, babelFx.hunterSeconds, babelFx.targetReveal, possibleWords, words, targetWords, arcadeSecretLetters, pushedNow, babelGoldHints]);
+  }, [isBabel, babelFx.hunterSeconds, babelFx.targetReveal, possibleWords, words, targetWords, arcadeSecretLetters, pushedNow, eventTier, babelGoldHints]);
   // Primer vistazo: the longest word (the list's last) shows its first two
   // letters and its last one, and some at random (seeded by the board: every
   // screen the same) their first two

@@ -9,6 +9,7 @@ import {
   BabelForkPanel,
 } from "./BabelPanels";
 import { useCardCount } from "../../modes/babel/useEventRewards";
+import useMinion from "../../modes/babel/useMinion";
 import useBabelStore from "../../store/useBabelStore";
 import useMobileLayout from "../../hooks/useMobileLayout";
 import useSettled from "../../modes/babel/useSettled";
@@ -103,6 +104,7 @@ export default function BabelNextFloor() {
   const imReady = myId !== null && !!ready[String(myId)];
   const forceArmed = useClimbArmed();
 
+  const rank = t(`babel.rank.${eliteTier(next)}`);
   const start = (force = false) => {
     if (!settled || mustPick || mustPlan) return;
     // This tap opens the keyboard for the floor (phones); not when the
@@ -120,6 +122,7 @@ export default function BabelNextFloor() {
     return sfxAt([60, "door", { volume: 0.6 }], [470, "minion", { volume: big ? 0.8 : 0.55, rate: big ? 0.85 : 1.1 }]);
   }, [floorIntro]);
   const bossId = useBabelStore((s) => s.bossId);
+  const minion = useMinion(floor + 1);
   // Strategy cards (and the Oráculo): their own screen first, with the
   // next floor's numbers beside them
   const planDone = useBabelStore((s) => s.planDone);
@@ -204,7 +207,7 @@ export default function BabelNextFloor() {
       >
         {isBoss
           ? `★ ${t("babel.intro.fight")}`
-          : `▲ ${t(isMobile ? "babel.ante.startEliteShort" : "babel.ante.startElite", { floor: next })}`}
+          : `▲ ${t(isMobile ? "babel.ante.startEliteShort" : "babel.ante.startElite", { floor: next, rank })}`}
       </button>
     ) : (
       <button type="button" className="btn btn--babel" disabled>
@@ -239,7 +242,7 @@ export default function BabelNextFloor() {
           <BabelPanelActions />
           <BabelTopPurse />
           <h1 className={`screen-ribbon ${isBoss ? "screen-ribbon--boss" : "screen-ribbon--babel"}`}>
-            {isBoss ? t("babel.ante.boss") : t("babel.intro.elite", { floor: next })}
+            {isBoss ? t("babel.ante.boss") : t("babel.intro.elite", { floor: next, rank })}
           </h1>
           <BabelScroll>
             <BabelSideTower floor={floor} passed />
@@ -247,7 +250,7 @@ export default function BabelNextFloor() {
               {isBoss ? (
                 <BossInfoContent bossId={bossId} />
               ) : (
-                <EliteInfoContent bossId={bossId} tier={eliteTier(next)} />
+                <EliteInfoContent bossId={minion ?? bossId} tier={eliteTier(next)} />
               )}
             </div>
             {!isMobile && <div className="babel-v4-actions">{introNav}</div>}
@@ -302,7 +305,7 @@ export default function BabelNextFloor() {
             : // (phones: short, it has to fit beside the arrow and the
               // players)
               fork && eliteNext === true
-              ? `▲ ${t(isMobile ? "babel.ante.startEliteShort" : "babel.ante.startElite", { floor: next })}`
+              ? `▲ ${t(isMobile ? "babel.ante.startEliteShort" : "babel.ante.startElite", { floor: next, rank })}`
               : `▲ ${t(isMobile ? "babel.ante.startShort" : "babel.ante.start", { floor: next })}`}
       </FitText>
     </button>

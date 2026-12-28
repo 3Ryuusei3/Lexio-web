@@ -5,7 +5,7 @@ import type { LexioRun } from "../hooks/useArcadeRound";
 import type { TileSpecial } from "../types/ShuffledWordObject";
 
 import type { OwnedCard } from "../modes/babel/cards";
-import type { BossId } from "../modes/babel/bosses";
+import type { BossGuard, BossId } from "../modes/babel/bosses";
 import type { FloorResult, ScoreBreakdown, ShopOffer } from "../modes/babel/economy";
 
 /** Where a run is between floors (rooms show the screen from it) */
@@ -57,6 +57,31 @@ export type EventOption =
   | "tailwind"
   | "devilDeal";
 
+/** How good the event's rewards come: normal, bronze, silver (what they gave
+ *  before there was a test), gold */
+export type EventTier = 0 | 1 | 2 | 3;
+/** The games of the event's test (FIESTA's; see modes/babel/trial) */
+export type BabelTrialGame = "existe" | "intrusa" | "correcta" | "desorden" | "parejas";
+export interface BabelTrialRound {
+  game: BabelTrialGame;
+  /** The letters on view (¿EXISTE?: none) */
+  letters?: string[];
+  /** Words to choose from. DESORDEN: every one its letters make, the first
+   *  the one shown if nobody finds it */
+  options: string[];
+  right: number;
+}
+export interface BabelTrial {
+  /** loading: its words on the way · intro · play · over: the rewards */
+  state: "loading" | "intro" | "play" | "over";
+  /** One question of each game */
+  rounds: BabelTrialRound[];
+  /** Right answers of each player who has finished (solo: "me") */
+  hits: Record<string, number>;
+  /** …and what they come to */
+  total: number;
+}
+
 /** Room: a chest opened, a card improved in the shop or the event, or the
  *  card the vote chose. Every screen shows its window when `n` changes (the
  *  captain's too) */
@@ -106,6 +131,9 @@ export interface BabelLogEntry {
   /** What came of it: Tragaperras' coins, the chest's card ("" none),
    *  Trueque's new card, a strategy card's pick */
   got?: string | number;
+  /** Event: how good its reward came, and the right answers of its test */
+  tier?: number;
+  hits?: number;
 }
 
 /** LEXIO on a floor (the ladder of INFINITO, always on in BABEL): what
@@ -142,6 +170,9 @@ export interface BabelRunState {
   bossId: BossId | null;
   /** Sage (floor 9 shop): the two bosses to choose from */
   bossOptions: BossId[] | null;
+  /** Whose minions wait on the elite floors, 4 and 8 (null: an older run,
+   *  its boss's) */
+  minions: BossId[] | null;
   /** Seconds carried to the next floor (Herencia) */
   carriedSeconds: number;
   /** Cards offered after the floor just passed */
@@ -266,6 +297,10 @@ export interface BabelRunState {
   shopDiscount: boolean;
   /** The event's three rewards (drawn from ten when it opens) */
   eventOptions: EventOption[] | null;
+  /** The event's game (null: none, only the rewards) */
+  eventTrial: BabelTrial | null;
+  /** What it was worth: how good the reward taken is, to the run's end */
+  eventTier: EventTier;
   /** What was offered, picked and bought in the run (saved with the score,
    *  to balance the cards) */
   log: BabelLogEntry[];
@@ -328,8 +363,15 @@ export interface BabelRunState {
   /** Coins the words have given on this floor so far (Bolsillo, Cosecha):
    *  the purse shows them live, they join `coins` when the floor ends */
   liveCoins: number;
-  /** Boss (El Eco): life healed by wrong words */
+  /** Boss: life healed (El Eco, by wrong words; La Hidra, by itself) */
   bossHeal: number;
+  /** What doesn't hurt the boss now (El Remolino's eye, El Camaleón) */
+  bossGuard: BossGuard | null;
+  /** The floor's words in the order they came, their points already counted
+   *  with what the boss was guarded from then */
+  guardSettled: string[];
+  /** La Hidra is about to grow */
+  growWarn: boolean;
   /** Wrong words in the floor being played (every player) */
   floorErrors: number;
   /** Points of the whole run */
@@ -363,6 +405,7 @@ export const INITIAL_RUN: BabelRunState = {
   errors: 0,
   bossId: null,
   bossOptions: null,
+  minions: null,
   carriedSeconds: 0,
   choice: null,
   canSkip: false,
@@ -391,6 +434,8 @@ export const INITIAL_RUN: BabelRunState = {
   shopVotes: {},
   eventVotes: {},
   eventOptions: null,
+  eventTrial: null,
+  eventTier: 2,
   bonusFloor: false,
   grace: 0,
   bossWeak: false,
@@ -446,6 +491,9 @@ export const INITIAL_RUN: BabelRunState = {
   reveal: null,
   liveCoins: 0,
   bossHeal: 0,
+  bossGuard: null,
+  guardSettled: [],
+  growWarn: false,
   floorErrors: 0,
   totalPoints: 0,
   extraTime: 0,

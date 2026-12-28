@@ -1,3 +1,4 @@
+import BabelBat from "../../atoms/BabelBat";
 import { useRef } from "react";
 import ScreenSign from "../../atoms/ScreenSign";
 import { useTranslation } from "react-i18next";
@@ -290,7 +291,7 @@ export default function HostGameView({
       />
       {babel && players === "multi" && <BabelCaptainStrip />}
       <div
-        className={`game__container ${babel?.isBoss ? "is-boss" : ""} ${babel?.eliteRules ? "is-elite" : ""} ${babel?.blackout && !babel.blackoutTiles ? "is-blackout" : ""} ${babel?.hideWordLengths ? "is-fog" : ""} ${lightning && lightning.phase !== "none" ? `is-lightning-${lightning.phase}` : ""} ${arcadeRound?.mode ? "is-lexio-mode" : ""} ${arcadeRound?.mode?.super ? "is-lexio-super" : ""} ${arcadeRound?.mode?.tier === 3 ? "is-lexio-hyper" : ""}`}
+        className={`game__container ${babel?.isBoss ? "is-boss" : ""} ${babel?.eliteRules ? "is-elite" : ""} ${babel?.hideWordLengths ? "is-fog" : ""} ${lightning && lightning.phase !== "none" ? `is-lightning-${lightning.phase}` : ""} ${arcadeRound?.mode ? "is-lexio-mode" : ""} ${arcadeRound?.mode?.super ? "is-lexio-super" : ""} ${arcadeRound?.mode?.tier === 3 ? "is-lexio-hyper" : ""}`}
         // Mobile: tapping the board must not close the device keyboard
         onMouseDown={
           isMobile
@@ -302,6 +303,7 @@ export default function HostGameView({
       >
         {babel && <BabelBossRibbon babel={babel} />}
         {babel && <BabelEliteRibbon babel={babel} />}
+        {babel?.bat && <BabelBat stage={babel.bat.stage} level={babel.isBoss ? 2 : 0} />}
         {arcadeRound && <LexioRibbon round={arcadeRound} />}
         <div className="game__header">
           <div className="v-section">
@@ -313,8 +315,10 @@ export default function HostGameView({
               SHOW_LETTERS_PERCENTAGE={showLettersPercentage}
               goldVowels={babel?.look.goldVowels}
               tangled={babel?.look.tangled}
-              darkTiles={babel?.blackoutTiles}
+              dimmed={babel?.dimmed}
               stolenTiles={babel?.stolenTiles}
+                  upsideTiles={babel?.upsideTiles}
+                  eyeLetter={babel?.guard?.letters[0]}
               startsAt={startedAt}
             />
           </div>
@@ -333,6 +337,8 @@ export default function HostGameView({
             bonusShort={babel?.look.bonusShort}
             bonusLong={babel?.look.bonusLong}
             fogColumns={babel?.fogColumns}
+            offLengths={babel?.guard?.lengths}
+            upsideWords={babel?.upsideWords}
             struckLetter={lightning?.phase === "letter" ? lightning.letter : null}
             // (the whole list in the fog: no hint letters on its "?" tiles)
             hints={listHints}
@@ -346,7 +352,7 @@ export default function HostGameView({
             <div className="babel-input-row">
               {/* (LEXIO, always on in BABEL: its bar in the field) */}
               {arcadeRound ? <LexioField round={arcadeRound}>{input}</LexioField> : input}
-              <BabelStatusPills status={babel.status} />
+              <BabelStatusPills status={babel.status} guard={babel.guard} growWarn={babel.growWarn} bat={babel.bat} />
               <BabelInputActions babel={babel} showFreeze />
             </div>
             {!isMobileLayout && <BabelInputHint babel={babel} />}

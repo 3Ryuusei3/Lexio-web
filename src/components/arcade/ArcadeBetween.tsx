@@ -22,7 +22,7 @@ import useArcadeEraRules from "../../hooks/useArcadeEraRules";
 import { activeMechanics, arcadeObjectivePct, arcadeRoundTime } from "../../modes/arcade";
 import { BASE_RULE, ruleParams, type EraRuleId } from "../../modes/arcade/eraRules";
 import { groupGoalDelta, useGroupSize } from "../../modes/groupGoal";
-import { ModeWelcome, WelcomeCards, WelcomeFacts, WelcomeActions, WelcomePair, WelcomeSection } from "../ModeWelcome";
+import { ModeWelcome, WelcomeCards, WelcomeFacts, WelcomeActions, WelcomeSection } from "../ModeWelcome";
 import useLastWordsWithNames from "../../hooks/useLastWordsWithNames";
 import { sfx } from "../../utils/sfx";
 import ArcadeEraBreakdown from "./ArcadeEraBreakdown";
@@ -298,27 +298,16 @@ export function ArcadeIntro({ onStart, waiting = false }: { onStart: () => void;
       name: t("arcade.welcome.hintsName"),
       desc: t("arcade.welcome.hintsDesc", ruleParams(groupSize)),
     });
-  // (desktop: in a box of their own, beside the welcome)
-  const isMobile = useMobileLayout();
-  const sections = (
-    <>
-          <WelcomeSection label={t("arcade.welcome.rules", { era })}>
-            <WelcomeCards cards={cards} />
-          </WelcomeSection>
-          <WelcomeSection label={t("arcade.welcome.level")} className="is-level">
-            <WelcomeFacts facts={facts} />
-          </WelcomeSection>
-    </>
-  );
   return (
     <WaitingContext.Provider value={waiting}>
       {level === 1 && <JourneyStart />}
-      <WelcomePair mode="arcade" side={sections}>
       <Shell
         ribbon={t("arcade.era", { era })}
         tone="yellow"
         pills={false}
         className="mode-welcome-screen"
+        // (the map the whole run goes over: its first level, waiting)
+        map={<ArcadeMap level={level} />}
         action={
           <WelcomeActions>
             <StartButton
@@ -330,10 +319,14 @@ export function ArcadeIntro({ onStart, waiting = false }: { onStart: () => void;
         }
       >
         <ModeWelcome mode="arcade" title={t("arcade.welcome.title")} sub={t("arcade.welcome.sub")}>
-          {isMobile && sections}
+          <WelcomeSection label={t("arcade.welcome.rules", { era })}>
+            <WelcomeCards cards={cards} />
+          </WelcomeSection>
+          <WelcomeSection label={t("arcade.welcome.level")} className="is-level">
+            <WelcomeFacts facts={facts} />
+          </WelcomeSection>
         </ModeWelcome>
       </Shell>
-      </WelcomePair>
     </WaitingContext.Provider>
   );
 }

@@ -12,6 +12,7 @@ import useBabelStore, {
   type BabelRunState,
   type BabelFx,
   type BabelLogEntry,
+  type BabelTrial,
   type EventOption,
 } from "../../store/useBabelStore";
 import { insertRunScore } from "../../services/runScores";
@@ -44,9 +45,12 @@ import {
   SKIP_CARD,
   unspent,
   type OwnedCard,
+  type Rarity,
   sourceCard,
 } from "./cards";
-import { randomBossId, type BossId } from "./bosses";
+import { PLAIN_TIER, eventPower } from "./eventRewards";
+import { TRIAL_ROUNDS, groupHits, makeTrial, trialMaxMs, trialTier } from "./trial";
+import { drawMinions, minionOf, randomBossId, type BossId } from "./bosses";
 import { giftKey } from "./gifts";
 import type { MechanicKey } from "../types";
 import { hostPlaysNow } from "../../hooks/useHostPlays";
@@ -54,9 +58,13 @@ import { sfx } from "../../utils/sfx";
 
 /** The run's boss (every one, alone and in rooms) */
 const bossFor = (exclude: BossId[] = []) => randomBossId(exclude);
+/** A new run's tower: its boss, and whose minions are on the way */
+const newTower = () => {
+  const bossId = bossFor();
+  return { bossId, minions: drawMinions(bossId) };
+};
 import {
   BONUS_FLOOR_POINTS,
-  BONUS_FLOOR_TIME,
   BOSS_FLOOR,
   canHaveLongWords,
   ELITE_FLOORS,
@@ -66,6 +74,8 @@ import {
   shopAfter,
   SHOP_AFTER_FLOORS,
   drawFloorMechanics,
+  swapCovers,
+  eliteTier,
   challengePool,
   fateOptions,
   floorTime,
@@ -109,11 +119,11 @@ export const pauseClock = (seconds: number, timeLeftMs: number) => {
 };
 
 const effects = () => computeEffects(useBabelStore.getState().cards);
-/** The shop's effects: Rebajas (event) halves its prices */
+/** The shop's effects: Rebajas (event) cuts its prices */
 const shopEffects = () => {
   const e = effects();
   return useBabelStore.getState().shopDiscount
-    ? { ...e, shopPriceFactor: e.shopPriceFactor * EVENT_DISCOUNT }
+    ? { ...e, shopPriceFactor: e.shopPriceFactor * (1 - eventPower("discount", useBabelStore.getState().eventTier) / 100) }
     : e;
 };
 
@@ -190,7 +200,7 @@ const prepareFloor = (floor: number, fresh = true) => {
     run.carriedSeconds + run.extraTime,
     groupSize(),
   );
-  const mechanics =
+  const drawn =
     isBoss || umbrella || bonus
       ? {
           ...NO_MECHANICS,
@@ -203,6 +213,8 @@ const prepareFloor = (floor: number, fresh = true) => {
             : {}),
         }
       : drawFloorMechanics(floor, game.gameDifficulty, e);
+  const power = isBoss ? run.bossId : elite ? minionOf(run.bossId, run.minions, eliteTier(floor)) : null;
+  const mechanics = power === "blackout" ? swapCovers(drawn, floor, e) : drawn;
   const challenges = Object.values(mechanics).filter((on) => on === true).length;
   // Vértigo mejorado: seconds for each challenge of the floor · Temerario:
   // seconds less for each one (apart: each chip shows its card)
@@ -212,7 +224,7 @@ const prepareFloor = (floor: number, fresh = true) => {
   // Fénix: a failed floor played again, seconds more
   const phoenix = !fresh && run.phoenixRetry ? e.phoenixSeconds : 0;
   game.setGameTime(
-    (bonus ? BONUS_FLOOR_TIME : elite ? Math.round(time * ELITE_TIME) : time) +
+    (bonus ? eventPower("bonus", run.eventTier) : elite ? Math.round(time * ELITE_TIME) : time) +
       challengeSeconds +
       phoenix,
   );
@@ -275,6 +287,9 @@ const prepareFloor = (floor: number, fresh = true) => {
     fx: stampFx(startFx),
     liveCoins: 0,
     bossHeal: 0,
+    bossGuard: null,
+    guardSettled: [],
+    growWarn: false,
     floorErrors: 0,
     freezeShiftMs: 0,
     frozenUntil: 0,
@@ -338,7 +353,7 @@ export const startBabelRun = () => {
   useBabelStore.getState().reset();
   // The boss is known from the start (the Sage can change it)
   // (its welcome first, before floor 1's countdown: see GameLoading)
-  useBabelStore.getState().patch({ bossId: bossFor(), welcome: true });
+  useBabelStore.getState().patch({ ...newTower(), welcome: true });
   game.setGameMode("babel");
   game.setPlayers("single");
   game.setTotalPoints(0);
@@ -360,7 +375,7 @@ export const prepareBabelRoomRun = () => {
     multi: true,
     captainId,
     captainAway,
-    bossId: bossFor(),
+    ...newTower(),
     phase: "floor",
   });
   game.setTotalPoints(0);
@@ -442,7 +457,7 @@ const recordFloor = (o: FloorOutcome, passed: boolean): FloorResult => {
   const eliteWin = passed && run.elite && !run.bonusFloor && !isBoss;
   const extras: Record<string, number> = {};
   if (run.bonusFloor) extras.bonusFloor = o.points * (BONUS_FLOOR_POINTS - 1);
-  else if (hot) extras.hotFloor = Math.round(o.points * (EVENT_HOT_FLOOR - 1));
+  else if (hot) extras.hotFloor = Math.round(o.points * (eventPower("hotFloor", run.eventTier) - 1));
   if (eliteWin) extras.eliteFloor = Math.round(o.points * (ELITE_POINTS - 1));
   if (withheld) extras.austere = -withheld;
   // LEXIO: what its steps added to the words (not in the goal)
@@ -677,12 +692,13 @@ export const completeFloor = (o: FloorOutcome) => {
 };
 
 /** Cards that make no sense with this run's boss: Bruma (the list in the
- *  fog) when the final boss is the fog itself, Estático with Remolino */
+ *  fog) when the final boss is the fog itself, Estático with Remolino,
+ *  the pacts that cover letters with El Apagón (floors.COVERS) */
 export const bossExclusions = (): string[] => {
   const bossId = useBabelStore.getState().bossId;
   // (Estático with Remolino: a pact that cancels the boss and its elites,
   // nothing against and its multiplier as a gift; December 2026)
-  return bossId === "fog" ? ["silence"] : bossId === "whirl" ? ["static"] : [];
+  return bossId === "fog" ? ["silence"] : bossId === "whirl" ? ["static"] : bossId === "blackout" ? ["storm", "blind", "mask"] : [];
 };
 
 /** The relics offered: 3 of them, none that would do nothing (the forge
@@ -1085,11 +1101,14 @@ const afterChoice = () => {
       phase: "event",
       eventVotes: {},
       eventOptions: drawEventOptions(),
+      eventTrial: { state: "loading", rounds: [], hits: {}, total: 0 },
+      eventTier: PLAIN_TIER,
       visitedStops: [...after.visitedStops, after.floor],
       // (rooms: everyone votes, like the cards)
       ...(isRoomRun() ? { voteEndsAt: Date.now() + VOTE_MS } : {}),
     });
     if (!isRoomRun()) useGameStore.getState().setMode("event");
+    void openTrial();
     return;
   }
   openNext();
@@ -1267,20 +1286,10 @@ export const pendingPower = (cardId: string): number => {
 // ── Event (after floor 6): three of ten rewards, none of them a card,
 // item or shop thing the game already has ─────────────────────────────
 
-/** Alquimia: each coin you have becomes these points */
-export const EVENT_ALCHEMY_POINTS = 8;
 /** Segundo aire: a floor whose time runs out with this share of the goal
  *  counts as passed (once) */
 export const EVENT_GRACE_SHARE = 0.75;
-/** Empujón: words found already when each floor left starts */
-export const EVENT_PUSH_WORDS = 2;
-/** Talón de Aquiles: the boss's life × this */
-export const EVENT_BOSS_LIFE = 0.8;
-/** Piso en llamas: the next floor's word points × this */
-export const EVENT_HOT_FLOOR = 1.5;
 export { EVENT_GOLDEN_COINS, EVENT_GOLDEN_POINTS } from "./eventRewards";
-/** Rebajas: the shop after floor 9 costs this much */
-export const EVENT_DISCOUNT = 0.5;
 export type { EventOption };
 
 /** Every reward the event can bring (ten, three each time) */
@@ -1342,21 +1351,25 @@ const shopOffered = (shop: ShopOffer[]) => ({
   prices: shop.map((o) => o.price),
 });
 
-/** Trato del diablo: an epic advantage that acts now and a pact, none
+/** Trato del diablo: an epic advantage (or as rare as its medal says) that
+ *  acts now and a pact, none
  *  you have nor clashing with yours (null: nothing left to give) */
-const dealCards = (owned: OwnedCard[]) => {
+const dealCards = (owned: OwnedCard[], rarities: Rarity[] = ["epic"]) => {
   const ids = owned.map((c) => c.id);
   const clash = conflictsWith(ids);
-  const epics = CARDS.filter(
+  const free = CARDS.filter(
     (c) =>
       c.kind === "advantage" &&
-      c.rarity === "epic" &&
+      c.rarity !== "common" &&
       !c.instant &&
       !c.eventOnly &&
       !needsFamily(c.id) &&
       !ids.includes(c.id) &&
       !clash.has(c.id),
   );
+  // (none left of those: any other rare or epic)
+  const wanted = free.filter((c) => rarities.includes(c.rarity));
+  const epics = wanted.length ? wanted : free;
   if (epics.length === 0) return null;
   const advantage = epics[Math.floor(Math.random() * epics.length)].id;
   const pact = drawCard("pact", owned, [advantage, ...bossExclusions()]);
@@ -1385,7 +1398,16 @@ export const chooseEvent = (option: EventOption) => {
   const run = useBabelStore.getState();
   if (run.phase !== "event" || run.pendingPick) return;
   if (run.eventOptions && !run.eventOptions.includes(option)) return;
-  log({ type: "event", item: option, offered: run.eventOptions ?? undefined });
+  // (first, its game)
+  if (trialOpen(run)) return;
+  const tier = run.eventTier ?? PLAIN_TIER;
+  log({
+    type: "event",
+    item: option,
+    offered: run.eventOptions ?? undefined,
+    tier,
+    ...(run.eventTrial ? { hits: run.eventTrial.total } : {}),
+  });
   switch (option) {
     case "bonus":
       // An extra floor now (same number), then the antesala of the next
@@ -1402,7 +1424,7 @@ export const chooseEvent = (option: EventOption) => {
       run.patch({ bossWeak: true, notice: "eventBossWeak" });
       break;
     case "alchemy":
-      addPointsToLastFloor("alchemy", run.coins * EVENT_ALCHEMY_POINTS);
+      addPointsToLastFloor("alchemy", run.coins * eventPower("alchemy", tier));
       useBabelStore.getState().patch({ coins: 0, notice: "eventAlchemy" });
       break;
     case "sacrifice":
@@ -1432,15 +1454,25 @@ export const chooseEvent = (option: EventOption) => {
       break;
     case "tailwind":
       addCard("tailwind");
+      // (it takes some coins below silver; gold: improved, and it gives them)
+      if (tier > PLAIN_TIER) improveOwned("tailwind");
+      useBabelStore.getState().patch({
+        coins: Math.max(0, useBabelStore.getState().coins + eventPower("windCoins", tier)),
+      });
       useBabelStore.getState().patch({ notice: "eventCard:tailwind" });
       break;
     case "devilDeal": {
       // An epic advantage, and a pact with it (its punishment and its
       // multiplier)
-      const deal = dealCards(run.cards);
+      const deal = dealCards(run.cards, tier === 0 ? ["rare"] : tier === 1 ? ["rare", "epic"] : ["epic"]);
       if (!deal) return;
       addCard(deal.advantage);
       addCard(deal.pact);
+      // (gold: both improved)
+      if (tier > PLAIN_TIER) {
+        improveOwned(deal.advantage);
+        improveOwned(deal.pact);
+      }
       // (every screen sees which two came out)
       useBabelStore.getState().patch({
         notice: `eventDeal:${deal.advantage}:${deal.pact}`,
@@ -1457,6 +1489,75 @@ export const chooseEvent = (option: EventOption) => {
     }
   }
   openNext();
+};
+
+/** A card just taken, improved at once (if it can be) */
+const improveOwned = (cardId: string) => {
+  const run = useBabelStore.getState();
+  if (!run.cards.some((c) => c.id === cardId && canUpgradeCard(c))) return;
+  run.patch({ cards: run.cards.map((c): OwnedCard => (c.id === cardId ? { ...c, upgraded: true } : c)) });
+  upgradedNow(cardId);
+};
+
+// ── The event's game (./trial) ─────────────────────────────────────────
+
+/** Its game is still to be played: no reward yet */
+const trialOpen = (run: { eventTrial?: BabelTrial | null }) => !!run.eventTrial && run.eventTrial.state !== "over";
+
+let making = false;
+/** The questions, on opening the event (solo / host). Without words (no
+ *  connection), or if they take too long: only the rewards, as they always were */
+export const openTrial = async () => {
+  if (making || useBabelStore.getState().eventTrial?.state !== "loading") return;
+  making = true;
+  const made = await Promise.race([
+    makeTrial(getPlayLanguage() === "en" ? "en" : "es", {
+      kids: useGameStore.getState().gameDifficulty === "kids",
+    }).catch(() => null),
+    new Promise<null>((done) => setTimeout(() => done(null), TRIAL_LOAD_MS)),
+  ]);
+  making = false;
+  const run = useBabelStore.getState();
+  if (run.eventTrial?.state !== "loading") return;
+  run.patch({ eventTrial: made && { state: "intro", hits: {}, total: 0, ...made } });
+  if (!made && isRoomRun()) run.patch({ voteEndsAt: Date.now() + VOTE_MS });
+};
+const TRIAL_LOAD_MS = 8000;
+
+export const startTrial = () => {
+  const { eventTrial, patch } = useBabelStore.getState();
+  if (eventTrial?.state !== "intro") return;
+  patch({ eventTrial: { ...eventTrial, state: "play", hits: {} } });
+  // (a room never waits for ever: someone may have gone)
+  if (isRoomRun()) {
+    const { rounds } = eventTrial;
+    setTimeout(() => {
+      if (useBabelStore.getState().eventTrial?.rounds === rounds) closeTrial();
+    }, trialMaxMs(rounds, useGameStore.getState().gameDifficulty === "kids"));
+  }
+};
+
+/** It's over: how good the rewards come */
+export const closeTrial = () => {
+  const { eventTrial, patch } = useBabelStore.getState();
+  if (eventTrial?.state !== "play") return;
+  const total = groupHits(eventTrial.hits);
+  patch({
+    eventTrial: { ...eventTrial, state: "over", total },
+    eventTier: trialTier(total),
+    // (rooms: now the vote)
+    ...(isRoomRun() ? { voteEndsAt: Date.now() + VOTE_MS } : {}),
+  });
+};
+
+/** Someone has finished, with so many right (solo: that's all) */
+export const finishTrial = (hits: number, player: number | string = "me") => {
+  const { eventTrial, patch } = useBabelStore.getState();
+  if (eventTrial?.state !== "play" || eventTrial.hits[String(player)] !== undefined) return;
+  const right = Math.max(0, Math.min(TRIAL_ROUNDS, Math.round(hits)));
+  const all = { ...eventTrial.hits, [String(player)]: right };
+  patch({ eventTrial: { ...eventTrial, hits: all } });
+  if (!isRoomRun() || allVoted(all)) closeTrial();
 };
 
 /** Segunda vida's lives, all spent (Sacrificio takes them) */
@@ -2026,13 +2127,24 @@ const handleAction = (from: number, action: BabelAction) => {
     // Event: everyone votes a reward (the most voted is taken, see
     // closeEventVote)
     case "eventVote": {
-      if (run.phase !== "event" || run.pendingPick) return;
+      if (run.phase !== "event" || run.pendingPick || trialOpen(run)) return;
       const votes = { ...run.eventVotes };
       if (!action.option) delete votes[String(from)];
       else votes[String(from)] = action.option;
       run.patch({ eventVotes: votes });
       return;
     }
+    // Its game: the captain (or the host) starts it for everyone; each one
+    // says how it went, and who is left can stop being waited for
+    case "trialStart":
+      if (steer && run.phase === "event") startTrial();
+      return;
+    case "trialDone":
+      if (run.phase === "event") finishTrial(action.hits, from);
+      return;
+    case "trialClose":
+      if (steer && run.phase === "event") closeTrial();
+      return;
     case "closeEventVote":
       if (
         steer &&

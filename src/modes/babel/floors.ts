@@ -309,3 +309,23 @@ export const drawFloorMechanics = (
   for (const m of e.forceMechanics) mechanics[m] = true;
   return mechanics;
 };
+
+/** El Apagón's floor (the boss, its elites): never one of these with it, they
+ *  cover letters too (asked for by the user). Other challenges instead */
+export const COVERS: MechanicKey[] = ["lightning", "dark", "hidden"];
+export const swapCovers = (
+  mechanics: Mechanics,
+  floor: number,
+  e: BabelEffects,
+  rand: () => number = Math.random,
+): Mechanics => {
+  const out: Mechanics = { ...mechanics };
+  const others = poolFor(floor).filter((m) => !COVERS.includes(m) && !out[m] && !e.removeMechanics.includes(m));
+  for (const cover of COVERS) {
+    if (!out[cover]) continue;
+    out[cover] = false;
+    // (low floors may have none left: one challenge less)
+    if (others.length) out[others.splice(Math.floor(rand() * others.length), 1)[0]] = true;
+  }
+  return out;
+};
