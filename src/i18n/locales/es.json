@@ -129,7 +129,7 @@
     "roomLanguage": "IDIOMA DE LA PARTIDA",
     "screenLabel": "¿PANTALLA PRINCIPAL?",
     "screenMain": "SÍ, ESTA",
-    "screenEach": "NO, SOLO MÓVILES",
+    "screenEach": "NO",
     "createError": "NO SE PUDO CREAR LA SALA",
     "nameHint": "ASÍ TE VERÁN LOS DEMÁS JUGADORES",
     "groupName": "NOMBRE DEL GRUPO",
@@ -2883,7 +2883,7 @@
       },
       "create": "CREAR LA SALA DE FIESTA",
       "withScreen": "ESTA PANTALLA ENSEÑA LOS JUEGOS Y CADA UNO JUEGA EN SU MÓVIL",
-      "noScreen": "JUGÁIS TODOS EN EL MÓVIL, TÚ TAMBIÉN. SIN SOPA GIGANTE (PIDE TELE)"
+      "noScreen": "JUGÁIS TODOS, TÚ TAMBIÉN, CADA UNO EN SU MÓVIL U ORDENADOR. SIN SOPA GIGANTE (PIDE TELE)"
     },
     "room": {
       "list": "LISTA DE JUEGOS",
@@ -3972,7 +3972,7 @@
       },
       "s5": {
         "h": "SOLO O CON AMIGOS",
-        "p": "JUEGA SOLO O CREA UNA SALA Y COMPARTE EL CÓDIGO: CADA UNO JUEGA DESDE SU MÓVIL."
+        "p": "JUEGA SOLO O CREA UNA SALA Y COMPARTE EL CÓDIGO: CADA UNO JUEGA DESDE SU MÓVIL U ORDENADOR."
       },
       "ill": {
         "room": "SALA",

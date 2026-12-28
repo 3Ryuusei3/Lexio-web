@@ -231,6 +231,11 @@
 
 /* ── in the app: full screen ── */
 .ob{position:fixed;inset:0;z-index:10050;width:auto!important;height:auto!important;text-align:left}
+/* (sizes in px here: Android's "desktop site" lays the page out 980 px wide,
+   see desktopSiteZoom; 1 everywhere else) */
+.ob--m,.ob-cover--m{zoom:var(--site-zoom,1)}
+/* (the app's buttons are in rem, already bigger there) */
+.ob--m .ob-next,.ob-cover--m .btn{padding:calc(.75rem / var(--site-zoom,1)) calc(2.25rem / var(--site-zoom,1))}
 .ob--m{padding:max(18px,env(safe-area-inset-top)) 16px max(22px,env(safe-area-inset-bottom))}
 .ob--m .ob-stage{height:clamp(250px,44dvh,372px);flex:none;margin-top:14px}
 .ob--m .ob-copy{overflow:auto}

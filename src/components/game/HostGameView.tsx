@@ -393,7 +393,9 @@ export default function HostGameView({
           input
         )}
       </div>
-      {isMobile && players === "single" && (
+      {/* By the layout, not the device: it is what makes the phone board fit
+          one screen (a narrow window on a computer keeps no keyboard space) */}
+      {isMobileLayout && players === "single" && (
         <KeyboardReserve onActivate={() => wordInputRef.current?.focus()} />
       )}
     </>

@@ -38,6 +38,12 @@ export default function WordListDisplay({
   const { t } = useTranslation();
   const playLanguage = usePlayLanguage();
   const { role, hostPlays } = useGameFields("role", "hostPlays");
+  const rows = Math.max(1, Math.ceil(lastLevelWords.length / columns));
+  // The columns' longest words, one beside the other: how many letters the
+  // width has to hold (BABEL's summary sizes them with it, babel.scss)
+  const letters = Array.from({ length: columns }, (_, c) =>
+    Math.max(0, ...lastLevelWords.slice(c * rows, (c + 1) * rows).map((w) => w.word.length)),
+  ).reduce((sum, n) => sum + n, 0);
   // Someone else's words in white only for those who play (a host's main
   // screen shows every found word the same)
   const markOthers =
@@ -56,7 +62,8 @@ export default function WordListDisplay({
         className="word-review__list"
         style={
           {
-            "--wordlist-rows": Math.ceil(lastLevelWords.length / columns),
+            "--wordlist-rows": rows,
+            "--review-letters": Math.max(1, letters),
             "--wordlist-columns": columns,
           } as React.CSSProperties
         }

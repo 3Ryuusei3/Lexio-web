@@ -7560,6 +7560,38 @@ html:not(.mobile) .babel-screen--floor .babel-summary-panels {
     white-space: normal;
   }
 }
+// …the words as big as the box lets them: a full board (24 words, 8 rows)
+// made the page scroll, and long words came out of its sides beside many
+// cards. (--words-w: the room inside the box, in rem like everything here;
+// 0.66em a letter, 2.25rem the words' own padding)
+html:not(.mobile) .babel-screen--floor:not(.arcade-screen) .babel-summary-panels {
+  --words-w: 27.5rem;
+  --words-gap: 1.75rem;
+
+  &.has-many {
+    --words-w: 22rem;
+    --words-gap: 0.75rem;
+  }
+  .word-review__list {
+    column-gap: var(--words-gap);
+  }
+  .word-review__word {
+    font-size: min(
+      1.5rem,
+      11rem / var(--wordlist-rows, 4),
+      (var(--words-w) - 2.25rem - 2 * var(--words-gap)) / (var(--review-letters, 18) * 0.66)
+    );
+  }
+  // «DESPUÉS, TIENDA» on the box's bottom edge, as its title on the top one:
+  // in a row of its own it pushed the button out of the window
+  .babel-next-panel > .babel-next-panel__tag {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    translate: -50% 50%;
+    white-space: nowrap;
+  }
+}
 .babel-summary-panels__main {
   display: flex;
   flex-direction: column;

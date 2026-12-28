@@ -433,7 +433,8 @@ export default function PlayerGameView({
           )}
         </div>
       </div>
-      {isMobile && (
+      {/* (by the layout, not the device: see HostGameView) */}
+      {isMobileLayout && (
         <KeyboardReserve
           onActivate={() => inputRef.current?.focus()}
         />

@@ -114,11 +114,13 @@ html.fluid-scale {
 // (--app-height: the screen with the keyboard closed, while playing in a
 // browser tab, see KeyboardReserve. Safari shrinks vh / dvh while the
 // keyboard is open, and everything sized with them shrank with it)
+// (--site-zoom: Android's "desktop site" lays the page out 980 px wide, see
+// desktopSiteZoom in utils/mobileUserAgent.ts; 1 everywhere else)
 html.mobile {
   font-size: clamp(
-    13px,
+    calc(13px * var(--site-zoom, 1)),
     min(4.1026vw, calc(var(--app-height, 100vh) * 0.024)),
-    20px
+    calc(20px * var(--site-zoom, 1))
   );
 }
 
