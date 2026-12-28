@@ -45,6 +45,33 @@ export interface NewRunScore {
   players?: "single" | "multi";
 }
 
+/** A group's best game by points (null: none, or not known). By its clan if
+ *  it is one: a clan's name can change */
+export async function fetchGroupBest(q: {
+  mode: GameModeId;
+  difficulty: string;
+  language: string;
+  name: string;
+  clanId?: string;
+}): Promise<{ score: number; level: number } | null> {
+  try {
+    const { data } = await supabase
+      .from("run_scores")
+      .select("score, level")
+      .eq("mode", q.mode)
+      .eq("difficulty", q.difficulty)
+      .eq("language", q.language)
+      .eq("players", "multi")
+      .eq(q.clanId ? "clan_id" : "name", q.clanId ?? q.name)
+      .order("score", { ascending: false })
+      .limit(1);
+    const best = data?.[0];
+    return best ? { score: Number(best.score), level: Number(best.level) } : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Sends a run score (also the queued ones, see scoreUpload.ts) */
 export async function sendRunScore(s: NewRunScore) {
   if (LOCAL_APP && s.players !== "multi") return notSentHere(s.mode);

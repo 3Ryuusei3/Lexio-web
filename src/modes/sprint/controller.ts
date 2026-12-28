@@ -13,7 +13,7 @@ import { pickBoard } from "../../utils/pickBoard";
 import { recentWords, rememberBoard } from "../../utils/recentWords";
 import { sfx } from "../../utils/sfx";
 import { soloPlayName } from "../../utils/soloName";
-import { insertRunScore } from "../../services/runScores";
+import { fetchGroupBest, insertRunScore } from "../../services/runScores";
 import { fetchOwnRank } from "../../services/ownRank";
 import useAuthStore from "../../store/useAuthStore";
 import { saveSprintResult } from "../../services/gameHistory";
@@ -136,6 +136,20 @@ async function learnRecord() {
   }
 }
 
+/** COOPERATIVO, host: the group's best game, from the ranking (it goes to the
+ *  phones with the game). Without it, no NEW RECORD! */
+async function learnGroupRecord(runId: string) {
+  const { room } = useRoomRealtimeStore.getState();
+  const best = await fetchGroupBest({
+    mode: "sprint",
+    difficulty: game().gameDifficulty,
+    language: getPlayLanguage(),
+    name: room?.name || game().playerName,
+    clanId: room?.clan?.id,
+  });
+  if (best && store().runId === runId) store().patch({ bestBefore: best });
+}
+
 /** A fresh game and its first boards (the countdown, or the waiting room) */
 export function prepareSprint(kind: SprintKind, players: SprintPlayer[] = []): Promise<void> {
   stopClock();
@@ -143,6 +157,7 @@ export function prepareSprint(kind: SprintKind, players: SprintPlayer[] = []): P
   const runId = newRunId();
   store().patch({ kind, players, runId });
   if (kind === "solo") void learnRecord();
+  else if (kind === "coop") void learnGroupRecord(runId);
   return pickBoards(runId, kind === "versus" ? VERSUS_BOARDS : AHEAD).catch((e) => {
     console.error("SPRINT boards:", e);
   });

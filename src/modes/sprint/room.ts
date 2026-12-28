@@ -72,8 +72,8 @@ const receivedLane = ({ sinceAgo, lastAgo, ...lane }: SentLane, sentAt: number):
 });
 
 const runState = (): SprintRunState => {
-  const { kind, status, runId, boards, players, lane, standings } = useSprintStore.getState();
-  return { kind, status, runId, boards, players, lane, standings };
+  const { kind, status, runId, boards, players, lane, standings, bestBefore } = useSprintStore.getState();
+  return { kind, status, runId, boards, players, lane, standings, bestBefore };
 };
 
 const snapshot = (): SprintMessage => {
@@ -134,7 +134,7 @@ export function startHostSync(code: string): () => void {
   const unsubStore = useSprintStore.subscribe((s, prev) => {
     // (VERSUS: a host that plays moves its own lane, nobody else needs it)
     const laneMoved = s.lane !== prev.lane && s.kind === "coop";
-    if (laneMoved || s.status !== prev.status || s.boards !== prev.boards || s.standings !== prev.standings || s.players !== prev.players)
+    if (laneMoved || s.status !== prev.status || s.boards !== prev.boards || s.standings !== prev.standings || s.players !== prev.players || s.bestBefore !== prev.bestBefore)
       schedule();
     else if (s.lane !== prev.lane) saveRoomGame(code);
   });
