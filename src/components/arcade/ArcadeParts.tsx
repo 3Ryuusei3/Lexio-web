@@ -9,7 +9,6 @@ import { useTranslation } from "react-i18next";
 
 import BabelPanel from "../../atoms/BabelPanel";
 import DifficultyTag from "../../atoms/DifficultyTag";
-import StatBox from "../../atoms/StatBox";
 import { HeartIcon } from "../../atoms/BabelFloorBar";
 import MechanicsModal from "../../atoms/MechanicsModal";
 import closeIcon from "../../assets/close.svg";
@@ -20,7 +19,6 @@ import useGameStore from "../../store/useGameStore";
 import useMobileLayout from "../../hooks/useMobileLayout";
 import useArcadeEraRules from "../../hooks/useArcadeEraRules";
 import {
-  eraOf,
   isThreshold,
   levelInEra,
   newMechanicAt,
@@ -86,32 +84,9 @@ export function ArcadeModeLine() {
   );
 }
 
-/** The run's numbers in a row: this round, total, time, era (lives are
- *  the pill on top) */
-export function ArcadeStats({ points, pointsLabel }: { points: number; pointsLabel?: string }) {
-  const { t } = useTranslation();
-  const run = useArcadeStore((s) => s.run);
-  const level = useGameStore((s) => s.level);
-  const last = useArcadeStore((s) => s.last);
-  return (
-    <div className="stat-grid babel-v4-stats arcade-stats">
-      <StatBox accent="yellow" label={pointsLabel ?? t("arcade.statPoints")} value={fmtNum(points)} size="sm" />
-      <StatBox accent="cyan" label={t("arcade.statTotal")} value={fmtNum(run.score)} size="sm" />
-      <StatBox accent="white" label={t("arcade.statLevel")} value={last?.level ?? level} size="sm" />
-      <StatBox
-        accent="orange"
-        label={t("arcade.statEra")}
-        value={eraOf(level)}
-        size="sm"
-      />
-    </div>
-  );
-}
-
 /** What the next level brings: letters, goal, time and challenges */
 export function ArcadeNextPanel() {
   const { t } = useTranslation();
-  const isMobile = useMobileLayout();
   const level = useGameStore((s) => s.level);
   const gameTime = useGameStore((s) => s.gameTime);
   const randomWord = useGameStore((s) => s.randomWord);
@@ -119,8 +94,7 @@ export function ArcadeNextPanel() {
   // (with what its era's rules change: the goal, RELOJ GENEROSO's seconds)
   const { effects } = useArcadeEraRules(level);
   const active = activeMechanics(mechanics);
-  const long = !isMobile;
-  const label = (k: string) => t(`arcade.next.${k}${long ? "Long" : ""}`);
+  const label = (k: string) => t(`arcade.next.${k}`);
   // (a room's phone: the host's word, how many letters it has)
   const isRoomPlayer = useGameStore((s) => s.players === "multi" && s.role === "player");
   const roomLetters = useArcadeStore((s) => s.roomLetters);

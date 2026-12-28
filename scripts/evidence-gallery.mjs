@@ -7,7 +7,7 @@
 //   { "title": "…", "note": "…", "sections": [
 //     { "title": "…", "text": "…", "desktop": "01-d.png", "mobile": "01-m.png" },
 //     { "title": "…", "before": "a.png", "after": "b.png", "phone": true } ] }
-// An .mp4 works too (an animation: it plays on its own, over and over).
+// An .mp4 or a .gif works too (an animation: it plays on its own, over and over).
 // Any image may be missing; "labels": ["…", "…"] names a pair that isn't
 // before / now. It writes <folder>/index.html.
 import fs from "node:fs";
@@ -29,7 +29,7 @@ const figure = (file, label, size) => {
     const video = fs.readFileSync(path.resolve(folder, file)).toString("base64");
     return `<figure class="${size}"><video controls autoplay loop muted playsinline src="data:video/mp4;base64,${video}"></video><figcaption>${esc(label)}</figcaption></figure>`;
   }
-  const type = /\.jpe?g$/i.test(file) ? "jpeg" : "png";
+  const type = /\.jpe?g$/i.test(file) ? "jpeg" : /\.gif$/i.test(file) ? "gif" : "png";
   const data = fs.readFileSync(path.resolve(folder, file)).toString("base64");
   return `<figure class="${size}"><img alt="${esc(label)}" src="data:image/${type};base64,${data}"><figcaption>${esc(label)}</figcaption></figure>`;
 };

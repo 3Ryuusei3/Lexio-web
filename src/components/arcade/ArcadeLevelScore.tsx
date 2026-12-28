@@ -2,19 +2,20 @@
  * INFINITO arcade, a level's points: the era's end table with one column
  * (same place, size and rows: ArcadeScoreRows), counted up one by one; at
  * its foot the level's total and the game's score. The rows open once all
- * is counted.
+ * is counted. Beside it (phones, under it) the level's words.
  */
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import BabelPanel from "../../atoms/BabelPanel";
 import useFollowReveal from "../../hooks/useFollowReveal";
+import useGameStore from "../../store/useGameStore";
 import useMobileLayout from "../../hooks/useMobileLayout";
 import useTallySound, { afterFanfare } from "../../hooks/useTallySound";
 import { isThreshold } from "../../modes/arcade/eras";
 import type { RoundOutcome } from "../../modes/arcade/run";
 import { POINTS_PER_LEVEL, SCORE_GROUPS, groupPoints } from "../../modes/arcade/scoring";
-import { Shell } from "./ArcadeBetween";
+import { PlayedWords, Shell } from "./ArcadeBetween";
 import ArcadeMap from "./ArcadeMap";
 import { fmtNum } from "./ArcadeParts";
 import ArcadeScoreRows from "./ArcadeScoreRows";
@@ -30,6 +31,7 @@ export default function ArcadeLevelScore({ last, onNext }: { last: RoundOutcome;
   const isMobile = useMobileLayout();
   const p = last.points;
   const level = last.level;
+  const next = useGameStore((s) => s.level);
   const groups = useMemo(() => SCORE_GROUPS.filter((g) => groupPoints(g, p) !== 0), [p]);
 
   // The groups, the total and the game's score
@@ -90,7 +92,7 @@ export default function ArcadeLevelScore({ last, onNext }: { last: RoundOutcome;
     </button>
   ) : (
     <button type="button" className="btn babel-climb-btn" onClick={onNext} autoFocus>
-      {t("arcade.seeSummary")} ›
+      {t("arcade.tabNext", { level: next })} ›
     </button>
   );
 
@@ -134,6 +136,7 @@ export default function ArcadeLevelScore({ last, onNext }: { last: RoundOutcome;
             </tbody>
           </table>
         </BabelPanel>
+        <PlayedWords level={level} />
       </div>
     </Shell>
   );
