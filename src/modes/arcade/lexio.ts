@@ -267,7 +267,7 @@ export interface LexioMode {
   /** Missing words it shows the start of (WORD_START_LETTERS each) */
   starts: number;
 }
-/** ×1,5 before the goal, ×2 past it; it shows how 3 to 6 missing words
+/** ×1,5 before the goal, ×2 past it; it shows how 4 to 7 missing words
  *  start, by board (modeStarts; LEXIO LARGO: it lasts × msFactor) */
 export const lexioMode = (goalReached: boolean, msFactor = 1, boardWords: number = BOARD_WORDS.MIN): LexioMode => ({
   multiplier: goalReached ? 2 : 1.5,
@@ -275,10 +275,11 @@ export const lexioMode = (goalReached: boolean, msFactor = 1, boardWords: number
   starts: modeStarts(boardWords),
 });
 
-/** MODO LEXIO's word starts by board (December 2026; 4 to 8 until the user
- *  asked for a few fewer): 3 on a 12-word board up to 6 on a 24-word one
- *  (the biggest boards), in between in proportion */
-export const modeStarts = (boardWords: number) => byBoardSize(3, 6, boardWords);
+/** MODO LEXIO's word starts by board: 4 on a 12-word board up to 7 on a
+ *  24-word one (the biggest boards), in between in proportion. (4 to 8, then
+ *  3 to 6 for two days in December 2026: too few, even for someone who plays
+ *  a lot; his games had 15 % fewer letters and he found fewer words) */
+export const modeStarts = (boardWords: number) => byBoardSize(4, 7, boardWords);
 
 /** SÚPER LEXIO: it starts the clock over (LEXIO LARGO too), ×3 before the
  *  goal and ×4 past it, and shows how 2 more missing words start (4 letters) */
@@ -314,10 +315,10 @@ export const lexioTier = (
       : lexioMode(goalReached, msFactor, boardWords);
 
 /** INFINITO's word starts for a step (December 2026, a little fewer than
- *  lexioTier's, BABEL's): MODO LEXIO 2 on a 12-word board up to 5 on a
- *  24-word one (3 to 7 until the user asked for fewer), SÚPER 2 more (4 letters), HIPER the first letter of
- *  every missing word */
-export const ARCADE_MODE_STARTS = { min: 2, max: 5 } as const;
+ *  lexioTier's, BABEL's): MODO LEXIO 3 on a 12-word board up to 6 on a
+ *  24-word one (3 to 7, then 2 to 5: too few, see modeStarts), SÚPER 2 more
+ *  (4 letters), HIPER the first letter of every missing word */
+export const ARCADE_MODE_STARTS = { min: 3, max: 6 } as const;
 export const ARCADE_SUPER_STARTS = 2;
 export const arcadeTierStarts = (tier: number, boardWords: number = BOARD_WORDS.MIN): number =>
   tier >= TIER_HYPER

@@ -26,7 +26,7 @@ import { resetProgress } from "../../hooks/useRoomSync";
 import { useRoomRealtimeStore } from "../../realtime/roomRealtime";
 import { saveRoomSession } from "../../realtime/roomSession";
 import useGameStore from "../../store/useGameStore";
-import useSprintStore from "../../store/useSprintStore";
+import useSprintStore, { isSprintRecord } from "../../store/useSprintStore";
 import { boardWordsOf } from "../../modes/sprint/controller";
 import { laneScore } from "../../modes/sprint/engine";
 import { leaveToHome } from "../../utils/leaveToHome";
@@ -113,7 +113,7 @@ export default function SprintEnd() {
 
   const versus = kind === "versus";
   const score = lane ? laneScore(lane) : 0;
-  const record = kind === "solo" && score > (bestBefore?.score ?? 0);
+  const record = kind === "solo" && isSprintRecord(score, bestBefore);
   // (seen as it ended: not when coming back to this screen, nor with nothing found)
   const [running, setRunning] = useState(() => !versus && wasPlayed(runId));
   const run = running && !!lane && score > 0;

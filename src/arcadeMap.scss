@@ -170,6 +170,7 @@
   }
   &__tile {
     position: relative;
+    z-index: 0;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -317,8 +318,11 @@
   }
 
   // ── Perfect: a star on its corner ───────────────────────────────────────
+  // (over its tile, said and not only by its order: on the iPhone, in the
+  // walk, it went behind it as soon as its jump ended)
   &__star {
     position: absolute;
+    z-index: 1;
     top: -0.85em;
     right: -0.95em;
     width: 2.3em;
@@ -334,7 +338,9 @@
     right: -1.6em;
   }
   .is-filling &__star {
-    animation: arcade-map-star 0.5s 0.75s cubic-bezier(0.3, 1.7, 0.5, 1) backwards;
+    animation: arcade-map-star 0.5s 0.75s cubic-bezier(0.3, 1.7, 0.5, 1) both;
+    // (its own layer until the end, as the tile has: not only while it jumps)
+    will-change: transform;
   }
   &__bit {
     position: absolute;

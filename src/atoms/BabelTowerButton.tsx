@@ -5,12 +5,13 @@ import { useTranslation } from "react-i18next";
 import BabelSky from "./BabelSky";
 import BabelTower from "./BabelTower";
 import closeIcon from "../assets/close.svg";
+import { BOSS_FLOOR } from "../modes/babel/floors";
 import { skyGround } from "../scenes/babelSkies";
 import useBabelStore from "../store/useBabelStore";
 import useMobileLayout from "../hooks/useMobileLayout";
 
 /**
- * Phones, between floors: the last button of the bottom bar, in the same
+ * Phones, between floors and at the end: the last button of the bottom bar, in the same
  * place on every screen, opens the tower with where the run is (also while
  * looking again at a screen already passed). Computers have the tower
  * beside the box.
@@ -22,8 +23,10 @@ export default function BabelTowerButton() {
   const floor = useBabelStore((s) => s.floor);
   const phase = useBabelStore((s) => s.phase);
   const bossId = useBabelStore((s) => s.bossId);
+  const won = useBabelStore((s) => s.phase === "finished" && s.won);
   if (!isMobile) return null;
-  const lost = phase === "life";
+  // (the end of the run: where it fell, or the whole tower and its crown)
+  const lost = phase === "life" || (phase === "finished" && !won);
   return (
     <>
       <button
@@ -42,7 +45,7 @@ export default function BabelTowerButton() {
         createPortal(
           <div className="modal open babel-tower-window" onClick={() => setOpen(false)} role="presentation">
             <div
-              className="modal__content babel-tower-modal"
+              className={`modal__content babel-tower-modal ${won ? "is-crowned" : ""}`}
               style={skyGround(bossId)}
               onClick={(ev) => ev.stopPropagation()}
               role="dialog"
@@ -61,9 +64,10 @@ export default function BabelTowerButton() {
               </button>
               <h2 className="highlight">{t("babel.ante.tower")}</h2>
               <BabelTower
-                floor={floor}
+                floor={won ? BOSS_FLOOR : floor}
                 passed={!lost}
                 lost={lost}
+                crowned={won}
                 atStop={phase === "shop" || phase === "event" ? floor : undefined}
               />
             </div>

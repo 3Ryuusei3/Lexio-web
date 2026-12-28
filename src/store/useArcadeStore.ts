@@ -37,6 +37,8 @@ export interface ArcadeLive {
   lexioTiers?: Record<string, number>;
   /** Golden hints (their words count ×2; not sent by older hosts) */
   goldHints?: Hint[];
+  /** SALVAVIDAS given (not sent by older hosts) */
+  lifeline?: boolean;
   clockFx: { id: number; seconds: number } | null;
   /** Seconds the round has won or lost (LARGUITAS, CRISTAL) */
   bonus: number;

@@ -1041,7 +1041,7 @@ button.game-hud__card.babel-level {
   line-height: 1.1;
 }
 .mobile .babel-summary__actions .btn--babel {
-  flex: 1.6 1 0;
+  flex: 2.2 1 0;
 }
 .babel-row {
   display: grid;
@@ -1805,18 +1805,18 @@ html:not(.mobile) .babel-v4-stats > .stat-box {
   .word-review__word {
     font-size: 1.0625rem;
   }
-  .babel-v4-stack {
-    gap: 1.25rem;
-  }
 }
 html:not(.mobile) .babel-screen--end .babel-v4-stats > .stat-box {
-  min-height: 4.5rem;
+  min-height: 4rem;
 }
-.babel-v4-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-  min-width: 0;
+// (its panels hold the points and the words: they take what these leave)
+html:not(.mobile) .babel-screen--end:not(.arcade-screen) {
+  .babel-v4-stats > .stat-box {
+    padding-block: 0.75rem 0.375rem;
+  }
+  .babel-v4-actions {
+    padding-top: 0.5rem;
+  }
 }
 .mobile .babel-v4-panels {
   grid-template-columns: minmax(0, 1fr);
@@ -5689,8 +5689,90 @@ body:has(.modal.open) .babel-screen--event :is(.babel-event-cover, .babel-event-
     transform-origin: 0 50%;
     animation: babel-trial-time linear both;
   }
-  .is-stopped {
-    animation-play-state: paused;
+}
+// (the clock's place, then the result's: nothing under it moves)
+.babel-trial__clock,
+.babel-trial__verdict {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 2.75rem;
+}
+.babel-trial__verdict.babel-trial__verdict {
+  width: auto;
+  min-width: 11rem;
+  padding: 0.25rem 1.25rem;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--clr-ink);
+  background: var(--clr-lose);
+  border: var(--ink-w) solid var(--clr-ink);
+  border-radius: 0.75rem;
+  background-clip: padding-box;
+
+  &.is-right {
+    background-color: var(--clr-still);
+  }
+  &.is-result {
+    background-color: var(--clr-win);
+  }
+  &.is-sent {
+    background-color: var(--clr-cream);
+  }
+  &:not(.is-sent) {
+    animation: babel-medal-in 0.4s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+  }
+}
+// A room: who got it
+.babel-trial__group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 100%;
+  max-width: 34rem;
+}
+.babel-trial__who {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    max-width: 11rem;
+    padding: 0.25rem 0.625rem 0.25rem 0.25rem;
+    font-size: 0.875rem;
+    line-height: 1.1;
+    background: var(--clr-dark);
+    border: var(--ink-w) solid var(--clr-ink);
+    border-radius: 999px;
+  }
+  span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  i {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 1.375rem;
+    height: 1.375rem;
+    font-size: 0.8125rem;
+    font-style: normal;
+    color: var(--clr-ink);
+    background: var(--clr-lose);
+    border-radius: 50%;
+  }
+  .is-right i {
+    background: var(--clr-still);
   }
 }
 @keyframes babel-trial-time {
@@ -5740,6 +5822,12 @@ body:has(.modal.open) .babel-screen--event :is(.babel-event-cover, .babel-event-
   &.is-off,
   &.is-off:hover {
     opacity: 0.45;
+  }
+  // (a room: taken, until everyone has answered)
+  &.is-mine,
+  &.is-mine:hover {
+    color: var(--clr-ink);
+    background: var(--clr-win);
   }
 }
 // (DESORDEN: the word being made, over its tiles; tap them in order)
@@ -5813,6 +5901,21 @@ body:has(.modal.open) .babel-screen--event :is(.babel-event-cover, .babel-event-
 }
 .babel-trial__undo.babel-trial__undo {
   min-width: 11rem;
+}
+// (computers, a room's result: the names too, so everything closer)
+html:not(.mobile) .babel-trial.is-result:has(> .babel-trial__group) {
+  gap: 0.5rem;
+
+  > .babel-trial__verdict {
+    min-height: 2.25rem;
+    font-size: 1.25rem;
+  }
+  > .babel-trial__tiles .selectedLetter {
+    zoom: 0.8;
+  }
+  > .babel-trial__ask {
+    font-size: 1.25rem;
+  }
 }
 .mobile .babel-trial {
   gap: 0.75rem;
@@ -6550,6 +6653,28 @@ html .babel-plan__options:has(.babel-plan__map) {
   .babel-plan__tiles {
     flex-wrap: wrap;
     justify-content: center;
+  }
+}
+// (improved or with Eco, three to five: side by side, their letters in two
+// rows; one under the other the page had to scroll)
+html .babel-screen .babel-plan__row .babel-plan__options.is-many:has(.babel-plan__map) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-flow: row;
+  grid-auto-columns: auto;
+  gap: 0.375rem;
+
+  .babel-plan__option {
+    padding: 0.375rem 0.25rem;
+  }
+  // (four a row: never one letter alone in the second)
+  .babel-plan__tiles {
+    max-width: 5.5rem;
+  }
+  .babel-plan__tile {
+    width: 1.25rem;
+    height: 1.25rem;
+    font-size: 0.8125rem;
   }
 }
 
@@ -8004,13 +8129,17 @@ html:not(.mobile) .modal__content.babel-cards-modal {
 
 // ── The run's end, desktop: all of it in the window ──────────────────────
 html:not(.mobile) .babel-screen--end:not(.arcade-screen) .babel-v4-panels--end {
-  // (four columns came out at both sides of the box)
+  // (four columns came out at both sides of the box; low rows: under the
+  // score, the whole screen has to fit in the window)
   .word-review__list {
-    gap: 0.0625rem 0.75rem;
+    gap: 0 0.75rem;
   }
   .word-review__word {
-    font-size: 1rem;
+    padding-block: 0;
+    font-size: 0.9375rem;
+    line-height: 1.2;
   }
+  margin-top: -0.625rem;
   // (two columns: with the ranking in a third one, the names were cut)
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   grid-template-rows: minmax(19rem, auto);
@@ -8035,10 +8164,10 @@ html:not(.mobile) .babel-screen--end:not(.arcade-screen) .babel-v4-panels--end {
   }
   .babel-row {
     gap: 0.375rem;
-    min-height: 2.375rem;
-    padding: 0.125rem 0.625rem;
+    min-height: 1.875rem;
+    padding: 0.0625rem 0.625rem;
     font-size: 0.875rem;
-    line-height: 1.15;
+    line-height: 1.05;
 
     small {
       display: block;
@@ -8049,48 +8178,78 @@ html:not(.mobile) .babel-screen--end:not(.arcade-screen) .babel-v4-panels--end {
   .babel-row--sub:nth-child(odd) {
     grid-column: 1 / -1;
   }
+  // (its title, what it takes into account and the number, in a line; the
+  // parts, under them)
   .babel-row--mult {
-    padding-block: 0.3125rem;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+    padding-block: 0.25rem;
     background-clip: padding-box;
+
+    > small {
+      grid-area: 1 / 2;
+      margin: 0;
+      text-align: left;
+    }
+    > b {
+      grid-area: 1 / 3;
+    }
+    > .babel-mults {
+      grid-area: 2 / 1 / auto / -1;
+      gap: 0.1875rem 0.25rem;
+      margin: 0;
+    }
   }
   .babel-row--total {
     font-size: 1.125rem;
   }
-  // The cards: their icons, all of them in sight (a tap opens one)
-  .babel-v4-stack > .babel-cards-panel {
-    flex: 0 0 auto;
-  }
-  .babel-v4-stack > .babel-v4-words {
-    flex: 1 1 auto;
-  }
-  .babel-cards-panel__list {
+  // The words, under the score
+  .babel-end-main {
     display: flex;
-    flex-flow: row wrap;
-    justify-content: center;
-    gap: 0.375rem 0.3125rem;
-    max-height: none;
-    padding: 0.25rem 0;
-    overflow: visible;
-  }
-  .babel-cards-panel__item {
-    display: block;
-    padding: 0;
-    background: none;
-    border: 0;
+    flex-direction: column;
+    gap: 0.875rem;
+    min-width: 0;
 
-    .babel-mini {
-      width: 2rem;
-      height: 2rem;
-      font-size: 1rem;
+    > .babel-summary__box {
+      flex: 1 1 auto;
+      padding-block: 1.125rem 0.625rem;
+    }
+    > .babel-v4-words > .word-review {
+      padding: 0.9375rem 0.75rem 0.4375rem;
     }
   }
-  .babel-cards-panel__text {
-    // (its name, for screen readers)
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
+  // The cards: each with its name, in two columns (a tap opens one)
+  .babel-cards-panel {
+    contain: size;
+  }
+  .babel-cards-panel__list {
+    display: grid;
+    flex: 1 1 auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-content: start;
+    gap: 0.3125rem 0.5rem;
+    width: 100%;
+    min-height: 0;
+    max-height: none;
+    padding: 0.25rem 0.125rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  .babel-cards-panel__item {
+    min-height: 0;
+    padding: 0.1875rem 0.5rem;
+
+    .babel-mini {
+      width: 1.875rem;
+      height: 1.875rem;
+      font-size: 0.9375rem;
+    }
+  }
+  .babel-cards-panel__text small {
+    display: none;
   }
 }
 

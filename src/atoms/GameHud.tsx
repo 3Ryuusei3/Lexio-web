@@ -38,6 +38,8 @@ interface GameHudProps {
   SHOW_LETTERS_PERCENTAGE: number;
   /** The board has challenges that show later: a mark on the clock there */
   revealMark?: boolean;
+  /** SALVAVIDAS given this round (modes/lifeline) */
+  lifeline?: boolean;
   /** Right end of the bar (the sound button on desktop) */
   trailing?: ReactNode;
   /** BABEL floor: floor of 10, lives and coins, the boss's life */
@@ -72,6 +74,7 @@ export default function GameHud({
   RUNNING_OUT_OF_TIME_PERCENTAGE,
   SHOW_LETTERS_PERCENTAGE,
   revealMark = false,
+  lifeline,
   trailing,
   babel,
   arcade,
@@ -212,6 +215,7 @@ export default function GameHud({
         frozen={!!babel && Date.now() < frozenUntil}
         stopped={allFound || lexioPaused || !!clockStopped}
         hideSeconds={!!babel?.hideClock}
+        lifeline={lifeline}
         timeLeft={timeLeft}
         percentage={percentage}
         startedAt={startedAt}

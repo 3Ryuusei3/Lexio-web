@@ -23,6 +23,7 @@ import {
 } from "../modes/arcade/lexio";
 import { groupEffects, type EraEffects } from "../modes/arcade/eraRules";
 import { hintShare, shareOf, shareStep } from "../modes/groupGoal";
+import { lifelineSound, lifelineWords, pickLifeline } from "../modes/lifeline";
 import { GOLDEN_FACTOR, GOLDEN_SECONDS, GOLD_HINTS, goldHintWords, pickGoldHints } from "../modes/golden";
 import useArcadeStore from "../store/useArcadeStore";
 
@@ -53,6 +54,8 @@ export interface ArcadeRoundState {
   /** The last seconds the round won or lost (LARGUITAS, CRISTAL): a key
    *  for its animation */
   clockFx: { id: number; seconds: number } | null;
+  /** SALVAVIDAS given this level (modes/lifeline): its sign on the clock */
+  lifeline?: boolean;
   /** A word that isn't on the board (CRISTAL takes seconds) */
   wrongWord: () => void;
 }
@@ -107,6 +110,8 @@ interface Input {
   /** Golden hints given (the screen marks their words ×2 before this hook
    *  runs again) */
   onGoldHints?: (hints: Hint[]) => void;
+  /** Few seconds left and the goal not reached (modes/lifeline) */
+  lifeline?: boolean;
 }
 
 /**
@@ -135,6 +140,7 @@ export default function useArcadeRound({
   perfectStarts: perfectAll = 0,
   goldenWords = NO_GOLDEN,
   onGoldHints,
+  lifeline = false,
 }: Input): ArcadeRoundState {
   // (many heads: fewer letters for free, modes/groupGoal)
   const share = hintShare(players);
@@ -391,7 +397,7 @@ export default function useArcadeRound({
     [mode, goalReached],
   );
 
-  // 15 s without a word: a hint letter (3 at most in the round; the era's
+  // A while without a word: a hint letter (a few at most in the round; the era's
   // rules change both)
   useEffect(() => {
     if (!enabled || over || autoHints >= effects.maxAutoHints) return;
@@ -408,6 +414,22 @@ export default function useArcadeRound({
     }, 500);
     return () => clearInterval(id);
   }, [enabled, over, autoHints, startedAt, effects.maxAutoHints, effects.autoHintMs, effects.startHintsOnly]);
+
+  // SALVAVIDAS: the last seconds without the goal, some words started
+  // (once a level)
+  const lifelineTried = useRef(false);
+  const [lifelineGiven, setLifelineGiven] = useState(false);
+  useEffect(() => {
+    if (!enabled || over || !lifeline || lifelineTried.current || missingRef.current.length === 0) return;
+    lifelineTried.current = true;
+    const n = shareOf(lifelineWords(possibleWords.length), share);
+    const given = pickLifeline(missingRef.current, visible(hintsRef.current), n, bannedRef.current);
+    if (!given.length) return;
+    setHints((prev) => uniqueHints([...prev, ...given]));
+    setLifelineGiven(true);
+    lifelineSound();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [enabled, over, lifeline]);
 
   // Every word worth more: MODO LEXIO's ×2 / ×3, and FICHA DE ORO's ×2 on
   // the words with the X tile (both: they multiply)
@@ -448,6 +470,7 @@ export default function useArcadeRound({
     goldExtra,
     goldHints,
     clockFx,
+    lifeline: lifelineGiven,
     wrongWord,
   };
 }

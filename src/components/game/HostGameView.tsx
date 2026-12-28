@@ -278,6 +278,7 @@ export default function HostGameView({
         RUNNING_OUT_OF_TIME_PERCENTAGE={RUNNING_OUT_OF_TIME_PERCENTAGE}
         SHOW_LETTERS_PERCENTAGE={showLettersPercentage}
         revealMark={Object.values(gameMechanics).some(Boolean)}
+        lifeline={arcadeRound?.lifeline}
         babel={babel}
         arcade={arcade}
         trailing={

@@ -7,6 +7,8 @@ import SegmentedTabs from "../../atoms/SegmentedTabs";
 import TopScores from "../../atoms/TopScores";
 import DifficultyTag from "../../atoms/DifficultyTag";
 import { BabelSideTower } from "../../atoms/BabelTower";
+import BabelTowerButton from "../../atoms/BabelTowerButton";
+import FitText from "../../atoms/FitText";
 import WordListDisplay from "../../atoms/WordListDisplay";
 import StatBox from "../../atoms/StatBox";
 import { BabelCardsPanel } from "./BabelPanels";
@@ -16,6 +18,7 @@ import BabelPanelActions from "./BabelPanelActions";
 import useBabelSound from "../../modes/babel/useBabelSound";
 import winSound from "../../assets/sounds/win.mp3";
 import gameOverSound from "../../assets/sounds/gameover.mp3";
+import { useClimbing } from "../../modes/babel/climbing";
 import { useCardCount } from "../../modes/babel/useEventRewards";
 import useBabelStore from "../../store/useBabelStore";
 import useGameStore from "../../store/useGameStore";
@@ -76,11 +79,14 @@ export default function BabelSummary() {
   const rankedName = multi ? roomName || playerName : soloPlayName();
   const [tab, setTab] = useState<"score" | "ranking" | "cards">("score");
   // Desktop: the ranking needs the width (three columns cut the names); the
-  // words and the cards, behind the other tab
-  const [side, setSide] = useState<"ranking" | "words">("ranking");
+  // cards, behind the other tab. The words, under the score (asked for by the
+  // user, in every mode)
+  const [side, setSide] = useState<"ranking" | "cards">("ranking");
   const lastLevelWords = useGameStore((s) => s.lastLevelWords);
   const reached = won ? BOSS_FLOOR : floor;
-  useBabelSound(won ? winSound : gameOverSound);
+  // (won: the fanfare is the crown's, on the tower's animation, BabelClimb)
+  const [crowning] = useState(() => won && useClimbing.getState().on);
+  useBabelSound(crowning ? null : won ? winSound : gameOverSound);
   const perfectCount = results.filter((r) => r.perfect).length;
 
   const goHome = () => {
@@ -154,10 +160,12 @@ export default function BabelSummary() {
     </div>
   );
 
+  // (phones: with the tower's button beside them there is less room)
+  const label = (key: string) => (isMobile ? <FitText>{t(key)}</FitText> : t(key));
   const actions = (
     <div className="babel-summary__actions">
       <button type="button" className="btn btn--ghost" onClick={goHome}>
-        {t("babel.summary.exit")}
+        {label("babel.summary.exit")}
       </button>
       {!multi ? (
         <button
@@ -169,7 +177,7 @@ export default function BabelSummary() {
             startBabelRun();
           }}
         >
-          {t("babel.summary.playAgain")}
+          {label("babel.summary.playAgain")}
         </button>
       ) : role === "host" ? (
         <button
@@ -178,13 +186,15 @@ export default function BabelSummary() {
           onClick={() => void roomRematch()}
           disabled={creating}
         >
-          {t("babel.summary.playAgain")}
+          {label("babel.summary.playAgain")}
         </button>
       ) : (
         <button type="button" className="btn btn--babel" disabled>
           {t("babel.room.waitingHost")}
         </button>
       )}
+      {/* (phones: the tower is seen from here, also at the end) */}
+      <BabelTowerButton />
     </div>
   );
 
@@ -239,7 +249,7 @@ export default function BabelSummary() {
     <div className="babel-v4-words">
       <WordListDisplay
         lastLevelWords={lastLevelWords}
-        columns={3}
+        columns={isMobile ? 3 : lastLevelWords.length > 12 ? 5 : 4}
         title={`${t("common.lastWords")} · ${t("babel.floor")} ${reached}`}
       />
     </div>
@@ -260,7 +270,7 @@ export default function BabelSummary() {
           {won ? t("babel.summary.won") : t("babel.summary.lost")}
         </h1>
         <BabelScroll>
-          <BabelSideTower floor={reached} passed={won} lost={!won} />
+          <BabelSideTower floor={reached} passed={won} lost={!won} crowned={won} />
           {isMobile ? (
             <>
               <SegmentedTabs
@@ -293,24 +303,20 @@ export default function BabelSummary() {
             <>
               {stats}
               <div className="babel-v4-panels babel-v4-panels--end">
-                {breakdown}
+                <div className="babel-end-main">
+                  {breakdown}
+                  {words}
+                </div>
                 <div className="babel-end-side">
                   <SegmentedTabs
                     tabs={[
                       { key: "ranking", label: t("babel.tabs.ranking") },
-                      { key: "words", label: t("babel.tabs.words") },
+                      { key: "cards", label: t("babel.tabs.cards", { n: cardCount }) },
                     ]}
                     active={side}
                     onChange={setSide}
                   />
-                  {side === "ranking" ? (
-                    ranking
-                  ) : (
-                    <div className="babel-v4-stack">
-                      {words}
-                      <BabelCardsPanel />
-                    </div>
-                  )}
+                  {side === "ranking" ? ranking : <BabelCardsPanel />}
                 </div>
               </div>
             </>

@@ -222,7 +222,8 @@
     "perfectFloorSign": "¡PISO PERFECTO!",
     "doneSign": "¡NIVEL SUPERADO!",
     "climbFloorSign": "¡PISO SUPERADO!",
-    "conquerSign": "¡BABEL CONQUISTADA!",
+    "conquerSign": "¡JEFE DERROTADO!",
+    "lifeline": "SALVAVIDAS",
     "timeUpSign": "¡SE ACABÓ EL TIEMPO!",
     "loseSign": "¡NIVEL NO COMPLETADO!",
     "loseFloorSign": "¡PISO NO COMPLETADO!",
@@ -851,7 +852,7 @@
       "bet": {
         "name": "APUESTA",
         "desc": "EN CADA PISO PUEDES APOSTAR CUÁNTAS HALLARÁS: HASTA ×2, O HASTA ÷1,5",
-        "perk": "LAS APUESTAS GANADAS MULTIPLICAN ×1 MÁS"
+        "descUp": "EN CADA PISO PUEDES APOSTAR CUÁNTAS HALLARÁS: HASTA ×2,25, O HASTA ÷1,5"
       },
       "forger": {
         "name": "FALSARIO",
@@ -888,8 +889,8 @@
       },
       "echo": {
         "name": "ECO",
-        "desc": "TU PRÓXIMA CARTA: SI ES VENTAJA, ×2; SI ES PACTO, MEDIO CASTIGO",
-        "descUp": "TUS DOS PRÓXIMAS CARTAS: VENTAJAS ×2, PACTOS CON MEDIO CASTIGO"
+        "desc": "TU PRÓXIMA CARTA CUENTA DOBLE; SI ES UN PACTO, MEDIO CASTIGO",
+        "descUp": "TUS DOS PRÓXIMAS CARTAS CUENTAN DOBLE; LOS PACTOS, MEDIO CASTIGO"
       },
       "scissors": {
         "name": "TIJERAS",
@@ -1142,19 +1143,23 @@
       },
       "fate": {
         "name": "DESTINO",
-        "desc": "CADA PISO ELIGES: RETOS FÁCILES, O DIFÍCILES Y TUS PALABRAS VALEN +25 %"
+        "desc": "CADA PISO ELIGES: RETOS FÁCILES, O DIFÍCILES Y TUS PALABRAS VALEN +25 %",
+        "descUp": "CADA PISO ELIGES: RETOS FÁCILES, O DIFÍCILES Y TUS PALABRAS VALEN +50 %"
       },
       "masterPlay": {
         "name": "JUGADA MAESTRA",
-        "desc": "EN CADA PISO ELIGES QUÉ VALE MÁS: CORTAS, MEDIAS O LARGAS (HASTA ×2,5)"
+        "desc": "EN CADA PISO ELIGES QUÉ VALE MÁS: CORTAS, MEDIAS O LARGAS (HASTA ×2,5)",
+        "descUp": "EN CADA PISO ELIGES QUÉ VALE MÁS: CORTAS, MEDIAS O LARGAS (HASTA ×3,5)"
       },
       "wordForge": {
         "name": "FORJADOR DE PALABRAS",
-        "desc": "EN CADA PISO ELIGES UNA LETRA REPETIDA; LAS DIFÍCILES PAGAN MÁS"
+        "desc": "EN CADA PISO ELIGES UNA LETRA REPETIDA; LAS DIFÍCILES PAGAN MÁS",
+        "descUp": "EN CADA PISO ELIGES UNA LETRA REPETIDA; TODAS PAGAN, LAS DIFÍCILES MÁS"
       },
       "mapMaker": {
         "name": "CARTÓGRAFO",
-        "desc": "EN CADA PISO ELIGES ENTRE DOS TABLEROS, VIENDO SUS LETRAS"
+        "desc": "EN CADA PISO ELIGES ENTRE DOS TABLEROS, VIENDO SUS LETRAS",
+        "descUp": "EN CADA PISO ELIGES ENTRE TRES TABLEROS, VIENDO SUS LETRAS"
       },
       "relicChalice": {
         "name": "CÁLIZ",
@@ -1437,8 +1442,7 @@
       "score": "PUNTUACIÓN",
       "summary": "RESUMEN",
       "ranking": "RANKING",
-      "cards": "CARTAS ({{n}})",
-      "words": "PALABRAS Y CARTAS"
+      "cards": "CARTAS ({{n}})"
     },
     "stats": {
       "floorPoints": "PUNTOS DEL PISO {{floor}}",
@@ -1669,7 +1673,7 @@
     "power": {
       "double": "ECO ×2",
       "half": "TIJERAS ½",
-      "echoPending": "ECO: LA VENTAJA QUE ELIJAS CUENTA DOBLE",
+      "echoPending": "ECO: LA CARTA QUE ELIJAS CUENTA DOBLE (UN PACTO, MEDIO CASTIGO)",
       "scissorsPending": "TIJERAS: EL PACTO QUE ELIJAS CASTIGA LA MITAD",
       "wildcardPending": "COMODÍN: TE QUEDAS DOS CARTAS",
       "wildcardSecond": "COMODÍN: ELIGE LA SEGUNDA",
@@ -2006,9 +2010,6 @@
       "pickBoss": "ELIGE AL JEFE",
       "currentBoss": "EL DE AHORA",
       "forgeCoins": "+{{n}} MONEDAS AL EMPEZAR EL PISO",
-      "b100": "100 % ×2",
-      "b85": "85 % ×1,5",
-      "b70": "70 % ×1,25",
       "pass": "NO APUESTO",
       "forgePoints": "+{{n}} PTS",
       "fateEasy": "FÁCILES",
@@ -2018,7 +2019,8 @@
       "prizeWords": "PALABRAS",
       "prizeFloor": "EL PISO",
       "prizePoints": "PUNTOS",
-      "fatePrize": "PALABRAS +25 %"
+      "fatePrize": "PALABRAS +{{n}} %",
+      "forgeHintUp": "ESA LETRA SE REPETIRÁ EN EL TABLERO · DA MONEDAS AL EMPEZAR EL PISO Y PUNTOS AL SUPERARLO; MÁS, CUANTO MÁS DIFÍCIL"
     },
     "relicTotemUsed": "¡TÓTEM! EL PISO CUENTA COMO SUPERADO",
     "welcome": {
@@ -2108,7 +2110,17 @@
       "byHits": "SEGÚN TUS ACIERTOS, LOS PREMIOS SERÁN",
       "go": "¡A JUGAR!",
       "seconds": "{{n}} SEGUNDOS",
-      "sameLetters": "MISMAS LETRAS"
+      "sameLetters": "MISMAS LETRAS",
+      "right": "¡ACIERTO!",
+      "wrong": "¡FALLO!",
+      "late": "¡TIEMPO!",
+      "next": "CONTINUAR",
+      "rewards": "VER LOS PREMIOS",
+      "waiting": "HAN RESPONDIDO {{n}} DE {{total}}",
+      "gotIt": "ACIERTAN {{n}} DE {{total}}",
+      "result": "RESULTADO",
+      "sent": "¡RESPONDIDO!",
+      "waitAll": "ESPERANDO A LOS DEMÁS"
     },
     "eventPushOne": "EMPUJÓN: CADA PISO QUE QUEDA EMPIEZA CON {{words}} PALABRAS QUE ENSEÑAN UNA LETRA",
     "rank": {
@@ -2137,7 +2149,6 @@
       "duration": "DURACIÓN",
       "perfects": "PERFECTAS",
       "tabPoints": "PUNTOS",
-      "tabLast": "PALABRAS",
       "exit": "SALIR",
       "byEra": "TUS PUNTOS, ERA A ERA",
       "colLevels": "NIVELES",
@@ -2147,7 +2158,8 @@
       "unfinished": "SIN ACABAR",
       "total": "TOTAL",
       "finalScore": "PUNTUACIÓN FINAL",
-      "finalDetail": "{{n}} ERAS · NIVEL {{level}}",
+      "finalDetail_one": "{{count}} ERA · NIVEL {{level}}",
+      "finalDetail_other": "{{count}} ERAS · NIVEL {{level}}",
       "seeStats": "VER ESTADÍSTICAS",
       "seePoints": "VOLVER A LOS PUNTOS",
       "perfect": "PERFECTOS"
@@ -4012,7 +4024,7 @@
       },
       "s6": {
         "h": "LA BARRA LEXIO",
-        "p": "CADA PALABRA LLENA EL CAMPO, Y MÁS SI LAS ENCADENAS RÁPIDO. LLENO, EMPIEZA EL MODO LEXIO: PUNTOS ×1,5 (×2 PASADO EL OBJETIVO) Y DE 2 A 5 PALABRAS EMPEZADAS, SEGÚN EL TABLERO. CADA ACIERTO LO ALARGA 0,5 S."
+        "p": "CADA PALABRA LLENA EL CAMPO, Y MÁS SI LAS ENCADENAS RÁPIDO. LLENO, EMPIEZA EL MODO LEXIO: PUNTOS ×1,5 (×2 PASADO EL OBJETIVO) Y DE 3 A 6 PALABRAS EMPEZADAS, SEGÚN EL TABLERO. CADA ACIERTO LO ALARGA 0,5 S."
       },
       "s7": {
         "h": "¡SÚPER LEXIO!",

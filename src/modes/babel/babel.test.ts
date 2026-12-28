@@ -28,9 +28,11 @@ import {
   PLAN_CARDS,
   RETIRED_CARDS,
   dominoes,
+  emblemStep,
+  mapCount,
 } from "./cards";
 import { pickBoard } from "../../utils/pickBoard";
-import { bossExclusions, floorCardBonus, vaultCoins } from "./controller";
+import { bossExclusions, floorCardBonus, forgeCoins, forgePoints, vaultCoins } from "./controller";
 import useBabelStore from "../../store/useBabelStore";
 import { babelLexioBar, babelLexioMultiplier } from "./useBabelFloor";
 import {
@@ -558,7 +560,41 @@ describe("cards of the second batch", () => {
     expect(computeEffects([{ id: "storm", upgraded: false }]).lightningStrikes).toBe(3);
     expect(computeEffects([{ id: "opening", upgraded: false, power: 2 }]).openingMultiplier).toBe(7);
     expect(computeEffects([{ id: "hunter", upgraded: false, power: 2 }]).hunterSeconds).toBe(20);
-    expect(computeEffects([{ id: "loan", upgraded: false }])).toMatchObject({ timeBonus: 10, loanPerWord: 1, scoreMultiplier: 1.5 });
+    expect(computeEffects([{ id: "loan", upgraded: false }])).toMatchObject({ timeBonus: 10, loanPerWord: 1, scoreMultiplier: 1.75 });
+  });
+
+  it("every card in play can be improved, and Eco changes every one of them", () => {
+    const play = CARDS.filter((c) => !c.eventOnly && c.kind !== "relic");
+    expect(play.length).toBeGreaterThan(45);
+    expect(play.filter((c) => !canUpgrade({ id: c.id, upgraded: false })).map((c) => c.id)).toEqual([]);
+    expect(play.filter((c) => !c.scalable && !c.instant).map((c) => c.id)).toEqual([]);
+    const picks: Record<string, string> = { fate: "still+dark!", masterPlay: "long", bet: "b100", wordForge: "Z" };
+    // (of the hand or of its own screen, not in the effects)
+    const apart = ["emblem", "mapMaker"];
+    for (const c of play) {
+      if (c.instant || apart.includes(c.id)) continue;
+      for (const upgraded of [false, true]) {
+        const as = (power: number, up = upgraded) =>
+          JSON.stringify(computeEffects([{ id: c.id, upgraded: up, power, pick: picks[c.id] }]));
+        expect(as(c.kind === "pact" ? 0.5 : 2), `${c.id} with Eco`).not.toBe(as(1));
+        if (upgraded && c.id !== "purist") expect(as(1), `${c.id} improved`).not.toBe(as(1, false));
+      }
+    }
+    expect(emblemStep(false, 2)).toBeCloseTo(0.3);
+    expect([mapCount({ upgraded: false }), mapCount({ upgraded: true }), mapCount({ upgraded: false, power: 2 })]).toEqual([2, 3, 4]);
+  });
+
+  it("the strategy cards improved and with Eco give more", () => {
+    const e = (id: string, pick: string, upgraded: boolean, power = 1) => computeEffects([{ id, pick, upgraded, power }]);
+    expect([e("fate", "still!", false), e("fate", "still!", true), e("fate", "still!", true, 2)].map((x) => x.fateBonus)).toEqual([0.25, 0.5, 1]);
+    expect(e("fate", "still", true).fateBonus).toBe(0);
+    expect([e("bet", "b100", false), e("bet", "b100", true), e("bet", "b100", false, 2)].map((x) => x.betWin)).toEqual([1, 1.25, 2]);
+    // (what a lost bet costs stays)
+    expect(e("bet", "b100", true, 2).betLoss).toBe(e("bet", "b100", false).betLoss);
+    expect([e("masterPlay", "long", true), e("masterPlay", "short", false, 2)].map((x) => x.lengthMultiplier)).toEqual([3.5, 1.5]);
+    expect(["A", "D", "G"].map((l) => forgePoints(l, {}, "es"))).toEqual([0, 25, 50]);
+    expect(["A", "D", "G"].map((l) => forgePoints(l, { up: true }, "es"))).toEqual([25, 50, 75]);
+    expect(forgeCoins("G", { up: true, k: 2 }, "es")).toBe(24);
   });
 
   it("Escudo and Pista improved", () => {

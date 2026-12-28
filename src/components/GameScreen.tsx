@@ -50,6 +50,7 @@ import useIdleHints, { IDLE_MAX_HINTS } from "../hooks/useIdleHints";
 import { giftKey, giftLayers, hintLayers, splitWrapped } from "../modes/babel/gifts";
 import { hintShare, shareOf, useGroupSize } from "../modes/groupGoal";
 import { sendBabelAction } from "../modes/babel/room";
+import { lifelineDue } from "../modes/lifeline";
 import useArcadeRound, { type ArcadeRoundState } from "../hooks/useArcadeRound";
 import { sendArcadeAction, setArcadeActionHandler } from "../modes/arcade/room";
 import useArcadeEraRules from "../hooks/useArcadeEraRules";
@@ -351,6 +352,7 @@ export default function GameScreen() {
   // them (rooms: the host's, with its bar); BABEL: the run (the host's)
   const [arcadeGoldHints, setArcadeGoldHints] = useState<Hint[]>(NO_HINTS);
   const babelGoldHints = useBabelStore((st) => (isBabel ? st.goldHints : undefined));
+  const babelLifeline = useBabelStore((st) => (isBabel ? st.lifeline : undefined));
   const goldHints = isArcade
     ? isPlayer
       ? (arcadeLive?.goldHints ?? NO_HINTS)
@@ -688,8 +690,10 @@ export default function GameScreen() {
     );
     // Golden hints (the golden words found gave them; never a secret letter)
     const golden = allowedHints(babelGoldHints ?? [], secret);
-    return [...firstOpen, ...pushedHints, ...golden];
-  }, [isBabel, babelFx.hunterSeconds, babelFx.targetReveal, possibleWords, words, targetWords, arcadeSecretLetters, pushedNow, eventTier, babelGoldHints]);
+    // SALVAVIDAS (modes/lifeline)
+    const saving = allowedHints(babelLifeline ?? [], secret);
+    return [...firstOpen, ...pushedHints, ...golden, ...saving];
+  }, [isBabel, babelFx.hunterSeconds, babelFx.targetReveal, possibleWords, words, targetWords, arcadeSecretLetters, pushedNow, eventTier, babelGoldHints, babelLifeline]);
   // Primer vistazo: the longest word (the list's last) shows its first two
   // letters and its last one, and some at random (seeded by the board: every
   // screen the same) their first two
@@ -878,6 +882,7 @@ export default function GameScreen() {
     onGoldHints: setArcadeGoldHints,
     // The perfect prize of the level before: word starts (by this board)
     perfectStarts: arcadePerfectNext ? perfectHintsFor(possibleWords.length) : 0,
+    lifeline: isArcade && lifelineDue(timeLeft, hasReachedGoal),
   });
   // Rooms, host: the bar goes to the phones
   const isRoomArcadeHost = isArcade && isMulti && role === "host";
@@ -894,6 +899,7 @@ export default function GameScreen() {
         lexioWords: arcadeRound.lexioWords,
         lexioTiers: arcadeRound.lexioTiers,
         goldHints: arcadeRound.goldHints,
+        lifeline: arcadeRound.lifeline,
         clockFx: arcadeRound.clockFx,
         bonus: arcadeRoundBonus,
       },
@@ -909,6 +915,7 @@ export default function GameScreen() {
     arcadeRound.lexioWords,
     arcadeRound.lexioTiers,
     arcadeRound.goldHints,
+    arcadeRound.lifeline,
     arcadeRound.clockFx,
     arcadeRoundBonus,
   ]);
@@ -952,12 +959,13 @@ export default function GameScreen() {
       lexioExtra: 0,
       goldExtra: 0,
       goldHints: babelGoldHints ?? NO_HINTS,
+      lifeline: !!babelLifeline?.length,
       clockFx: null,
       wrongWord: () => {},
     };
     // (timeLeft: the combo and the step end as the clock ticks)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isBabel, babelLexio, babelGoalReached, babelFx.lexioMultBonus, babelHints, babelGoldHints, timeLeft]);
+  }, [isBabel, babelLexio, babelGoalReached, babelFx.lexioMultBonus, babelHints, babelGoldHints, babelLifeline, timeLeft]);
   // What the screen shows: phones, the host's bar
   const shownArcadeRound = useMemo<ArcadeRoundState>(
     () =>
@@ -976,6 +984,7 @@ export default function GameScreen() {
             lexioExtra: 0,
             goldExtra: 0,
             goldHints: arcadeLive?.goldHints ?? NO_HINTS,
+            lifeline: arcadeLive?.lifeline,
             clockFx: arcadeLive?.clockFx ?? null,
             wrongWord: () => sendArcadeAction({ type: "wrong" }),
           },

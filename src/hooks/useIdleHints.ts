@@ -3,9 +3,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { pickHint, type Hint } from "../modes/arcade/lexio";
 import { seeded } from "../utils/giftHints";
 
-/** BABEL: this long without a word, a letter of a missing word shows */
-export const IDLE_HINT_MS = 15000;
-export const IDLE_MAX_HINTS = 3;
+/** BABEL: this long without a word, a letter of a missing word shows (15 s
+ *  and 3 at most until the user asked for some more) */
+export const IDLE_HINT_MS = 12000;
+export const IDLE_MAX_HINTS = 4;
 
 interface Input {
   enabled: boolean;

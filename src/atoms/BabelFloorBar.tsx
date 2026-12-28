@@ -18,7 +18,7 @@ import type { BabelFloorState, BabelStatus, BatState } from "../modes/babel/useB
 import type { BossGuard } from "../modes/babel/bosses";
 import { FLOORS, eliteTier } from "../modes/babel/floors";
 import { FREEZE_SECONDS } from "../modes/babel/controller";
-import { CRESCENDO_GAP_MS, CRESCENDO_MAX } from "../modes/babel/cards";
+import { CRESCENDO_GAP_MS } from "../modes/babel/cards";
 import useMobileLayout from "../hooks/useMobileLayout";
 import useSecondTicks from "../hooks/useSecondTicks";
 import BabelGlyph from "./BabelGlyph";
@@ -310,12 +310,11 @@ export function BabelStatusPills({
       )}
       {status.finale && (
         <span className="babel-pill babel-pill--finale">
-          <BabelGlyph id="finale" />
-          ×3
+          <BabelGlyph id="finale" />×{status.finaleMultiplier}
         </span>
       )}
       {status.comboCap > 0 && <ComboPill value={Math.min(combo * (status.comboStep || 1), status.comboCap)} />}
-      {status.crescendoStep > 0 && <CrescendoPill step={status.crescendoStep} />}
+      {status.crescendoStep > 0 && <CrescendoPill step={status.crescendoStep} max={status.crescendoMax} />}
       {status.streakWords > 0 && (
         <StreakPill times={streakTimes} words={status.streakWords} windowMs={status.streakWindowMs} />
       )}
@@ -415,7 +414,7 @@ function ComboPill({ value }: { value: number }) {
 
 /** Crescendo: what the next word adds (+%), while the run of words lasts
  *  (8 s without one and it goes) */
-function CrescendoPill({ step }: { step: number }) {
+function CrescendoPill({ step, max }: { step: number; max: number }) {
   const n = useBabelStore((s) => s.crescendo);
   const at = useBabelStore((s) => s.crescendoAt);
   const [, wake] = useState(0);
@@ -426,7 +425,7 @@ function CrescendoPill({ step }: { step: number }) {
     return () => clearTimeout(id);
   }, [at, left]);
   if (left <= 0 || n <= 0) return null;
-  const pct = Math.round(Math.min(CRESCENDO_MAX, n * step) * 100);
+  const pct = Math.round(Math.min(max, n * step) * 100);
   return (
     <span className="babel-pill babel-pill--crescendo" key={`c-${n}`}>
       <BabelGlyph id="crescendo" />+{pct} %

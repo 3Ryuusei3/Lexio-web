@@ -76,8 +76,16 @@ export interface BabelTrial {
   state: "loading" | "intro" | "play" | "over";
   /** One question of each game */
   rounds: BabelTrialRound[];
-  /** Right answers of each player who has finished (solo: "me") */
+  /** Right answers of each player who has finished (solo: "me"; a room: only
+   *  the ones with an older app, who play it at their own pace) */
   hits: Record<string, number>;
+  /** A room plays them together: the one it's on (missing: alone, or a host
+   *  with an older app, and each one goes at their own pace) … */
+  at?: number;
+  /** …whether its result is on view, until the captain or the host goes on… */
+  shown?: boolean;
+  /** …and each player's answers so far (true: right; by game) */
+  answers?: Record<string, (boolean | null)[]>;
   /** …and what they come to */
   total: number;
 }
@@ -272,6 +280,9 @@ export interface BabelRunState {
   /** Golden hints: the letters this floor's golden words found gave (how
    *  some missing words start); those words count ×2 (December 2026) */
   goldHints?: Hint[];
+  /** SALVAVIDAS: the letters this floor gave with the time almost up and its
+   *  goal not reached (modes/lifeline) */
+  lifeline?: Hint[];
   /** Room, Regalo inesperado: the wrapped letters of this floor (the host
    *  draws them), the same for everyone */
   gifts?: Hint[];
@@ -510,6 +521,7 @@ export const INITIAL_RUN: BabelRunState = {
   lexio: null,
   lexioHyperUsed: false,
   goldHints: [],
+  lifeline: [],
   gifts: [],
   giftTaps: null,
   floorLexio: 0,

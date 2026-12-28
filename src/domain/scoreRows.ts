@@ -50,6 +50,8 @@ export function babelScoreRows(
     .filter((r) => !r.boss)
     .reduce((s, r) => s + (r.timeLeft ?? 0), 0);
   const bossResult = results.find((r) => r.boss);
+  const flat = perfectBonus(computeEffects(cards));
+  const shares = score.perfects - perfectCount * flat;
 
   const rows: PointsRow[] = [
     { label: t("babel.summary.letters"), value: score.letters },
@@ -70,7 +72,8 @@ export function babelScoreRows(
     },
     {
       label: t("babel.summary.perfects"),
-      detail: `${perfectCount} × ${perfectBonus(computeEffects(cards))}`,
+      // (and what the perfect ones add as a share of their points)
+      detail: [`${perfectCount} × ${flat}`, ...(shares > 0 ? [`+${shares}`] : [])].join(" "),
       value: score.perfects,
     },
     { label: t("babel.summary.bet"), value: score.bet },

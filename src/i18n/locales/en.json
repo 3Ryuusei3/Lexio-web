@@ -222,7 +222,8 @@
     "perfectFloorSign": "PERFECT FLOOR!",
     "doneSign": "LEVEL CLEARED!",
     "climbFloorSign": "FLOOR CLEARED!",
-    "conquerSign": "BABEL CONQUERED!",
+    "conquerSign": "BOSS BEATEN!",
+    "lifeline": "LIFELINE",
     "timeUpSign": "TIME'S UP!",
     "loseSign": "LEVEL NOT CLEARED!",
     "loseFloorSign": "FLOOR NOT CLEARED!",
@@ -866,7 +867,7 @@
       "bet": {
         "name": "BET",
         "desc": "ON EACH FLOOR YOU CAN BET HOW MANY YOU FIND: UP TO ×2, OR UP TO ÷1.5",
-        "perk": "BETS WON MULTIPLY ×1 MORE"
+        "descUp": "ON EACH FLOOR YOU CAN BET HOW MANY YOU FIND: UP TO ×2.25, OR DOWN TO ÷1.5"
       },
       "forger": {
         "name": "FORGER",
@@ -903,8 +904,8 @@
       },
       "echo": {
         "name": "ECHO",
-        "desc": "YOUR NEXT CARD: AN ADVANTAGE, ×2; A PACT, HALF THE PUNISHMENT",
-        "descUp": "YOUR NEXT TWO CARDS: ADVANTAGES ×2, PACTS HALF THE PUNISHMENT"
+        "desc": "YOUR NEXT CARD COUNTS DOUBLE; IF IT IS A PACT, HALF THE PUNISHMENT",
+        "descUp": "YOUR NEXT TWO CARDS COUNT DOUBLE; PACTS, HALF THE PUNISHMENT"
       },
       "scissors": {
         "name": "SCISSORS",
@@ -1157,19 +1158,23 @@
       },
       "fate": {
         "name": "FATE",
-        "desc": "EACH FLOOR YOU CHOOSE: EASY CHALLENGES, OR HARD ONES AND YOUR WORDS +25 %"
+        "desc": "EACH FLOOR YOU CHOOSE: EASY CHALLENGES, OR HARD ONES AND YOUR WORDS +25 %",
+        "descUp": "EACH FLOOR YOU CHOOSE: EASY CHALLENGES, OR HARD ONES AND YOUR WORDS +50 %"
       },
       "masterPlay": {
         "name": "MASTER PLAY",
-        "desc": "ON EACH FLOOR YOU CHOOSE WHAT PAYS MORE: SHORT, MID OR LONG (UP TO ×2.5)"
+        "desc": "ON EACH FLOOR YOU CHOOSE WHAT PAYS MORE: SHORT, MID OR LONG (UP TO ×2.5)",
+        "descUp": "ON EACH FLOOR YOU CHOOSE WHAT PAYS MORE: SHORT, MID OR LONG (UP TO ×3.5)"
       },
       "wordForge": {
         "name": "WORDSMITH",
-        "desc": "ON EACH FLOOR YOU CHOOSE A LETTER TO COME TWICE; HARD ONES PAY MORE"
+        "desc": "ON EACH FLOOR YOU CHOOSE A LETTER TO COME TWICE; HARD ONES PAY MORE",
+        "descUp": "ON EACH FLOOR YOU CHOOSE A LETTER TO COME TWICE; ALL PAY, HARD ONES MORE"
       },
       "mapMaker": {
         "name": "CARTOGRAPHER",
-        "desc": "ON EACH FLOOR YOU CHOOSE BETWEEN TWO BOARDS, SEEING THEIR LETTERS"
+        "desc": "ON EACH FLOOR YOU CHOOSE BETWEEN TWO BOARDS, SEEING THEIR LETTERS",
+        "descUp": "ON EACH FLOOR YOU CHOOSE BETWEEN THREE BOARDS, SEEING THEIR LETTERS"
       },
       "relicChalice": {
         "name": "CHALICE",
@@ -1452,8 +1457,7 @@
       "score": "SCORE",
       "summary": "SUMMARY",
       "ranking": "RANKING",
-      "cards": "CARDS ({{n}})",
-      "words": "WORDS AND CARDS"
+      "cards": "CARDS ({{n}})"
     },
     "stats": {
       "floorPoints": "FLOOR {{floor}} POINTS",
@@ -1684,7 +1688,7 @@
     "power": {
       "double": "ECHO ×2",
       "half": "SCISSORS ½",
-      "echoPending": "ECHO: THE ADVANTAGE YOU PICK COUNTS DOUBLE",
+      "echoPending": "ECHO: THE CARD YOU PICK COUNTS DOUBLE (A PACT, HALF THE PUNISHMENT)",
       "scissorsPending": "SCISSORS: THE PACT YOU PICK PUNISHES HALF",
       "wildcardPending": "WILDCARD: YOU KEEP TWO CARDS",
       "wildcardSecond": "WILDCARD: PICK THE SECOND ONE",
@@ -1744,7 +1748,7 @@
       "coinPointsDetail": "{{n}} × {{p}} POINTS",
       "nextFloor": "NEXT FLOOR",
       "perfectElite": "PERFECT VS MINION, ELITE OR BOSS",
-      "perfectEliteDetail": "+50 % OF THE FLOOR",
+      "perfectEliteDetail": "+50 % OF THE FLOOR",
       "challengesDetail": "{{n}} CHALLENGES",
       "rushDetail": "+{{n}} PER SECOND",
       "groups": {
@@ -2021,9 +2025,6 @@
       "pickBoss": "CHOOSE THE BOSS",
       "currentBoss": "THE CURRENT ONE",
       "forgeCoins": "+{{n}} COINS AS THE FLOOR STARTS",
-      "b100": "100 % ×2",
-      "b85": "85 % ×1.5",
-      "b70": "70 % ×1.25",
       "pass": "NO BET",
       "forgePoints": "+{{n}} PTS",
       "fateEasy": "EASY",
@@ -2033,7 +2034,8 @@
       "prizeWords": "WORDS",
       "prizeFloor": "THE FLOOR",
       "prizePoints": "POINTS",
-      "fatePrize": "WORDS +25 %"
+      "fatePrize": "WORDS +{{n}} %",
+      "forgeHintUp": "THAT LETTER WILL REPEAT ON THE BOARD · IT GIVES COINS AS THE FLOOR STARTS AND POINTS WHEN YOU PASS IT; THE HARDER, THE MORE"
     },
     "relicTotemUsed": "TOTEM! THE FLOOR COUNTS AS PASSED",
     "welcome": {
@@ -2123,7 +2125,17 @@
       "byHits": "THE MORE YOU GET RIGHT, THE BETTER THE REWARDS",
       "go": "LET'S PLAY!",
       "seconds": "{{n}} SECONDS",
-      "sameLetters": "SAME LETTERS"
+      "sameLetters": "SAME LETTERS",
+      "right": "RIGHT!",
+      "wrong": "WRONG!",
+      "late": "TIME!",
+      "next": "CONTINUE",
+      "rewards": "SEE THE REWARDS",
+      "waiting": "{{n}} OF {{total}} HAVE ANSWERED",
+      "gotIt": "{{n}} OF {{total}} RIGHT",
+      "result": "RESULT",
+      "sent": "ANSWERED!",
+      "waitAll": "WAITING FOR THE REST"
     },
     "eventPushOne": "HEAD START: EVERY FLOOR LEFT STARTS WITH {{words}} WORDS SHOWING ONE LETTER",
     "rank": {
@@ -2152,7 +2164,6 @@
       "duration": "DURATION",
       "perfects": "PERFECT",
       "tabPoints": "POINTS",
-      "tabLast": "WORDS",
       "exit": "EXIT",
       "byEra": "YOUR POINTS, ERA BY ERA",
       "colLevels": "LEVELS",
@@ -2162,7 +2173,8 @@
       "unfinished": "UNFINISHED",
       "total": "TOTAL",
       "finalScore": "FINAL SCORE",
-      "finalDetail": "{{n}} ERAS · LEVEL {{level}}",
+      "finalDetail_one": "{{count}} ERA · LEVEL {{level}}",
+      "finalDetail_other": "{{count}} ERAS · LEVEL {{level}}",
       "seeStats": "SEE STATS",
       "seePoints": "BACK TO THE POINTS",
       "perfect": "PERFECTS"
@@ -4027,7 +4039,7 @@
       },
       "s6": {
         "h": "THE LEXIO BAR",
-        "p": "EVERY WORD FILLS THE FIELD, MORE IF YOU CHAIN THEM FAST. FULL, LEXIO MODE STARTS: ×1.5 POINTS (×2 PAST THE GOAL) AND 2 TO 5 WORDS STARTED FOR YOU, BY BOARD. EVERY WORD YOU FIND MAKES IT LAST 0.5 S LONGER."
+        "p": "EVERY WORD FILLS THE FIELD, MORE IF YOU CHAIN THEM FAST. FULL, LEXIO MODE STARTS: ×1.5 POINTS (×2 PAST THE GOAL) AND 3 TO 6 WORDS STARTED FOR YOU, BY BOARD. EVERY WORD YOU FIND MAKES IT LAST 0.5 S LONGER."
       },
       "s7": {
         "h": "SUPER LEXIO!",

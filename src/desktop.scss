@@ -148,10 +148,6 @@ html:not(.mobile) .babel-screen--end {
     flex: 1 1 auto;
     grid-template-rows: minmax(19rem, auto);
   }
-  // (the cards take what the last words leave)
-  .babel-v4-stack > :last-child {
-    flex: 1 1 auto;
-  }
   .babel-summary__ranking {
     contain: size;
     display: flex;

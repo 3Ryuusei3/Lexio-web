@@ -33,6 +33,8 @@ interface Props {
   quiet?: boolean;
   /** A run about to start, still going up: floor 1 isn't marked yet */
   rising?: boolean;
+  /** The run was won: the crown on its top (leave room over it) */
+  crowned?: boolean;
   className?: string;
 }
 
@@ -47,6 +49,7 @@ export default function BabelTower({
   atStop,
   quiet = false,
   rising = false,
+  crowned = false,
   className = "",
 }: Props) {
   const { t } = useTranslation();
@@ -156,6 +159,7 @@ export default function BabelTower({
         style={{ "--f": f } as CSSProperties}
         title={perfect ? t("babel.score.perfect") : undefined}
       >
+        {crowned && f === BOSS_FLOOR && <TowerCrown />}
         {perfect && (
           <PerfectStar className={`babel-spire__star ${elitePath ? "is-left" : ""}`} />
         )}
@@ -167,7 +171,8 @@ export default function BabelTower({
           </>
         ) : (
           <span className={`babel-spire__room ${f === BOSS_FLOOR ? "is-boss" : ""} ${state}`}>
-            {f !== BOSS_FLOOR ? (
+            {/* (beaten, the boss is gone: a floor as the others) */}
+            {f !== BOSS_FLOOR || done ? (
               <span>{f}</span>
             ) : bossId ? (
               <BossIcon bossId={bossId} level={2} className="babel-spire__face" />
@@ -199,11 +204,25 @@ export function BabelSideTower(props: Props) {
   const bossId = useBabelStore((s) => s.bossId);
   if (isMobile) return null;
   return (
-    <div className="babel-side-tower" style={skyGround(bossId)}>
+    <div className={`babel-side-tower ${props.crowned ? "is-crowned" : ""}`} style={skyGround(bossId)}>
       <BabelSky />
       <i className="babel-side-tower__clouds" />
       <BabelTower {...props} />
     </div>
+  );
+}
+
+/** The crown on the top of a tower conquered */
+function TowerCrown() {
+  return (
+    <svg className="babel-spire__crown" viewBox="0 0 76 60" aria-hidden="true">
+      <path className="is-gold" d="M11 48 5 20l18 11L38 9l15 22 18-11-6 28Z" />
+      <path className="is-band" d="M10 44h56v13H10Z" />
+      <circle className="is-gem" cx="38" cy="50.5" r="4" />
+      <circle className="is-tip" cx="5.5" cy="18" r="4" />
+      <circle className="is-tip" cx="38" cy="7" r="5" />
+      <circle className="is-tip" cx="70.5" cy="18" r="4" />
+    </svg>
   );
 }
 

@@ -50,7 +50,7 @@ import {
   sourceCard,
 } from "./cards";
 import { PLAIN_TIER, eventPower } from "./eventRewards";
-import { TRIAL_ROUNDS, groupHits, makeTrial, trialMaxMs, trialTier } from "./trial";
+import { TRIAL_ROUNDS, hasAnswered, makeTrial, trialTier, trialTotal, trialWaitMs } from "./trial";
 import { drawMinions, minionOf, randomBossId, type BossId } from "./bosses";
 import { giftKey } from "./gifts";
 import type { MechanicKey } from "../types";
@@ -175,7 +175,7 @@ const prepareFloor = (floor: number, fresh = true) => {
     const paid = Math.min(Math.max(0, due), have + gain);
     if (gain > 0) startFx.push({ kind: "coins", amount: gain, card: "interest", start: true });
     // Forjador: a harder letter, coins as its floor starts
-    const forged = e.boardLetter ? forgeCoins(e.boardLetter) : 0;
+    const forged = e.boardLetter ? forgeCoins(e.boardLetter, { up: e.forgeUp, k: e.forgeFactor }) : 0;
     if (forged > 0) {
       useBabelStore.getState().patch({ coins: useBabelStore.getState().coins + forged });
       startFx.push({ kind: "coins", amount: forged, card: "wordForge", start: true });
@@ -299,6 +299,7 @@ const prepareFloor = (floor: number, fresh = true) => {
     goldenWord: null,
     targetWords: null,
     goldHints: [],
+    lifeline: [],
     gifts: [],
     giftTaps: isRoomRun() ? {} : null,
     pushedWords: null,
@@ -518,7 +519,7 @@ const recordFloor = (o: FloorOutcome, passed: boolean): FloorResult => {
       result.cardBonusBy = by;
     }
     // Forjador: points for a harder letter
-    const forged = e.boardLetter ? forgePoints(e.boardLetter) : 0;
+    const forged = e.boardLetter ? forgePoints(e.boardLetter, { up: e.forgeUp, k: e.forgeFactor }) : 0;
     if (forged) {
       result.cardBonus = (result.cardBonus ?? 0) + forged;
       result.cardBonusBy = { ...(result.cardBonusBy ?? {}), wordForge: forged };
@@ -663,8 +664,8 @@ export const completeFloor = (o: FloorOutcome) => {
     (!e.noLives || e.livesToPoints > 0) &&
     (!pleno.cleanLast || pleno.floor - pleno.cleanLast >= e.cleanEvery)
   ) {
-    if (e.livesToPoints) addPointsToLastFloor("noLives", e.livesToPoints);
-    else pleno.patch({ lives: pleno.lives + 1 });
+    if (e.livesToPoints) addPointsToLastFloor("noLives", e.livesToPoints * e.cleanLives);
+    else pleno.patch({ lives: pleno.lives + e.cleanLives });
     useBabelStore.getState().patch({ cleanLast: pleno.floor });
     plenoLife = true;
   }
@@ -914,17 +915,23 @@ const FORGE_LETTERS: Record<string, [string, string, string]> = {
   es: ["aeiorsnlct", "dubmpvh", "gfz"],
   en: ["aeiorsnlt", "dcmpgbu", "fhvwykz"],
 };
-export const FORGE_COINS = [0, 4, 8];
-/** …and points when its floor is passed */
-export const FORGE_POINTS = [0, 25, 50];
+export const FORGE_COINS = [0, 4, 8, 12];
+/** …and points when its floor is passed. Improved, every letter pays as one
+ *  group harder; with Eco, twice */
+export const FORGE_POINTS = [0, 25, 50, 75];
+type Forge = { up?: boolean; k?: number };
+const forged = (table: number[], letter: string, { up, k = 1 }: Forge, lang: string) => {
+  const group = forgeGroup(letter, lang);
+  return group < 0 ? 0 : table[group + (up ? 1 : 0)] * k;
+};
 const forgeGroup = (letter: string, lang: string) =>
   (FORGE_LETTERS[lang] ?? FORGE_LETTERS.es).findIndex((g) => g.includes(letter.toLowerCase()));
 /** The coins a Forjador letter gives (its group's) */
-export const forgeCoins = (letter: string, lang = getPlayLanguage()): number =>
-  FORGE_COINS[forgeGroup(letter, lang)] ?? 0;
+export const forgeCoins = (letter: string, card: Forge = {}, lang = getPlayLanguage()): number =>
+  forged(FORGE_COINS, letter, card, lang);
 /** The points a Forjador letter gives (its group's) */
-export const forgePoints = (letter: string, lang = getPlayLanguage()): number =>
-  FORGE_POINTS[forgeGroup(letter, lang)] ?? 0;
+export const forgePoints = (letter: string, card: Forge = {}, lang = getPlayLanguage()): number =>
+  forged(FORGE_POINTS, letter, card, lang);
 
 /** The strategy cards' options for the next floor (Destino's challenges,
  *  Forjador's letters; Cartógrafo's boards come from the antesala) */
@@ -1039,7 +1046,7 @@ export const setPlanDone = (value: boolean) => {
   run.patch({ planDone: value });
 };
 
-/** Cartógrafo: the two boards the antesala made (host / solo) */
+/** Cartógrafo: the boards the antesala made (host / solo) */
 export const setPlanMaps = (floor: number, maps: { word: string; count: number }[]) => {
   const run = useBabelStore.getState();
   if (run.phase !== "next" || run.floor + 1 !== floor || run.plan?.maps) return;
@@ -1225,8 +1232,8 @@ export const retryFloor = () => {
 
 /**
  * A card joins the run. Instant ones act now (Segunda vida: +1 life; Eco /
- * Tijeras: wait for the next card). Eco doubles the next advantage with a
- * number, Tijeras halves the next pact's punishment (same multiplier).
+ * Tijeras: wait for the next card). Eco doubles the next advantage or
+ * strategy card, or halves the next pact's punishment (same multiplier).
  */
 export const addCard = (cardId: string) => {
   const run = useBabelStore.getState();
@@ -1249,7 +1256,7 @@ export const addCard = (cardId: string) => {
     });
     return;
   }
-  const echo = run.echoPending && card.kind === "advantage" && !!card.scalable;
+  const echo = run.echoPending && doubles(card);
   const scissors = run.scissorsPending && card.kind === "pact" && !!card.scalable;
   // Eco / Tijeras used: they stay in the hand, crossed out once all of
   // them are used (with two, the second one still waits)
@@ -1282,6 +1289,10 @@ export const addCard = (cardId: string) => {
   run.patch({ cards, ...stillPending(cards) });
 };
 
+/** Eco doubles it (a pact it halves instead) */
+const doubles = (card: { kind: string; scalable?: boolean }) =>
+  !!card.scalable && (card.kind === "advantage" || card.kind === "strategy");
+
 /** A one-use card with some still to use (a second Eco…) */
 const hasUnspent = (cards: OwnedCard[], id: string) =>
   cards.some((c) => c.id === id && unspent(c) > 0);
@@ -1303,7 +1314,7 @@ export const pendingPower = (cardId: string): number => {
   const run = useBabelStore.getState();
   const card = CARD_BY_ID[cardId];
   if (!card?.scalable) return 1;
-  if (run.echoPending && card.kind === "advantage") return 2;
+  if (run.echoPending && doubles(card)) return 2;
   if (run.scissorsPending && card.kind === "pact") return 0.5;
   return 1;
 };
@@ -1552,21 +1563,69 @@ const TRIAL_LOAD_MS = 8000;
 export const startTrial = () => {
   const { eventTrial, patch } = useBabelStore.getState();
   if (eventTrial?.state !== "intro") return;
-  patch({ eventTrial: { ...eventTrial, state: "play", hits: {} } });
-  // (a room never waits for ever: someone may have gone)
-  if (isRoomRun()) {
-    const { rounds } = eventTrial;
-    setTimeout(() => {
-      if (useBabelStore.getState().eventTrial?.rounds === rounds) closeTrial();
-    }, trialMaxMs(rounds, useGameStore.getState().gameDifficulty === "kids"));
-  }
+  const play: BabelTrial = { ...eventTrial, state: "play", hits: {} };
+  patch({ eventTrial: isRoomRun() ? { ...play, at: 0, shown: false, answers: {} } : play });
+  if (isRoomRun()) limitTrialWait();
+};
+
+/** A room never waits for ever for an answer: someone may have gone */
+const limitTrialWait = () => {
+  const trial = useBabelStore.getState().eventTrial;
+  if (trial?.at === undefined) return;
+  const { rounds, at } = trial;
+  setTimeout(
+    () => {
+      const now = useBabelStore.getState().eventTrial;
+      if (now?.rounds === rounds && now.at === at) showTrial();
+    },
+    trialWaitMs(rounds[at].game, useGameStore.getState().gameDifficulty === "kids"),
+  );
+};
+
+/** A room: this game's result, on every screen (everyone has answered, the
+ *  time is up, or nobody waits any longer) */
+export const showTrial = () => {
+  const { eventTrial, patch } = useBabelStore.getState();
+  if (eventTrial?.state !== "play" || eventTrial.shown) return;
+  patch({ eventTrial: { ...eventTrial, shown: true } });
+};
+
+const showIfAllAnswered = () => {
+  const trial = useBabelStore.getState().eventTrial;
+  if (trial?.at === undefined) return;
+  const { at } = trial;
+  const voters = roomVoters();
+  if (voters.length && voters.every((p) => hasAnswered(trial, String(p.id), at))) showTrial();
+};
+
+/** A room: someone's answer to a game (only the first; one that was on its
+ *  way when the result came out still counts) */
+export const answerTrial = (at: number, right: boolean, player: number | string) => {
+  const { eventTrial, patch } = useBabelStore.getState();
+  if (eventTrial?.state !== "play" || eventTrial.at !== at || hasAnswered(eventTrial, String(player), at)) return;
+  // (null, not a hole: it travels as JSON)
+  const mine = Array.from({ length: TRIAL_ROUNDS }, (_, i) => eventTrial.answers?.[String(player)]?.[i] ?? null);
+  mine[at] = !!right;
+  patch({ eventTrial: { ...eventTrial, answers: { ...eventTrial.answers, [String(player)]: mine } } });
+  showIfAllAnswered();
+};
+
+/** A room: the result seen, on to the next game (or the rewards) */
+export const nextTrial = () => {
+  const { eventTrial, patch } = useBabelStore.getState();
+  if (eventTrial?.state !== "play" || eventTrial.at === undefined || !eventTrial.shown) return;
+  if (eventTrial.at + 1 >= eventTrial.rounds.length) return closeTrial();
+  patch({ eventTrial: { ...eventTrial, at: eventTrial.at + 1, shown: false } });
+  limitTrialWait();
+  // (all of them with an older app: they have already done it)
+  showIfAllAnswered();
 };
 
 /** It's over: how good the rewards come */
 export const closeTrial = () => {
   const { eventTrial, patch } = useBabelStore.getState();
   if (eventTrial?.state !== "play") return;
-  const total = groupHits(eventTrial.hits);
+  const total = trialTotal(eventTrial);
   patch({
     eventTrial: { ...eventTrial, state: "over", total },
     eventTier: trialTier(total),
@@ -1575,14 +1634,16 @@ export const closeTrial = () => {
   });
 };
 
-/** Someone has finished, with so many right (solo: that's all) */
+/** The five done at one's own pace, with so many right: alone, that's all; in
+ *  a room, someone with an older app (its next answers aren't waited for) */
 export const finishTrial = (hits: number, player: number | string = "me") => {
   const { eventTrial, patch } = useBabelStore.getState();
   if (eventTrial?.state !== "play" || eventTrial.hits[String(player)] !== undefined) return;
   const right = Math.max(0, Math.min(TRIAL_ROUNDS, Math.round(hits)));
   const all = { ...eventTrial.hits, [String(player)]: right };
   patch({ eventTrial: { ...eventTrial, hits: all } });
-  if (!isRoomRun() || allVoted(all)) closeTrial();
+  if (!isRoomRun()) closeTrial();
+  else showIfAllAnswered();
 };
 
 /** Segunda vida's lives, all spent (Sacrificio takes them) */
@@ -1641,7 +1702,7 @@ export const chooseCard = (cardId: string) => {
   // Bendición: this one comes improved (if it can be; else the next),
   // with the hammer's window (what it turned into, animated) on every screen
   const blessed = useBabelStore.getState();
-  if (blessed.blessPending && card.upgradable) {
+  if (blessed.blessPending && canUpgradeCard({ id: cardId, upgraded: false })) {
     // (and, since December 2026, one more of your cards of its kind,
     // advantage or pact, at random)
     const sameKind = blessed.cards.filter(
@@ -2192,8 +2253,14 @@ const handleAction = (from: number, action: BabelAction) => {
     case "trialDone":
       if (run.phase === "event") finishTrial(action.hits, from);
       return;
+    case "trialAnswer":
+      if (run.phase === "event") answerTrial(action.at, action.right, from);
+      return;
     case "trialClose":
-      if (steer && run.phase === "event") closeTrial();
+      if (steer && run.phase === "event") showTrial();
+      return;
+    case "trialNext":
+      if (steer && run.phase === "event") nextTrial();
       return;
     case "closeEventVote":
       if (

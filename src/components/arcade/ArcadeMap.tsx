@@ -170,7 +170,9 @@ export const LevelTile = memo(function LevelTile({
             </g>
           </svg>
         )}
-        <b className={level > 99 ? "is-long" : ""}>{state === "failed" ? "✕" : level}</b>
+        {/* (lost: in red, and always its number: with a ✕ instead you
+            couldn't tell which level it was; asked for by the user) */}
+        <b className={level > 99 ? "is-long" : ""}>{level}</b>
       </span>
       {star && <PerfectStar className="arcade-map__star" />}
     </span>
