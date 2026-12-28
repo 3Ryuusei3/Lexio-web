@@ -29,6 +29,8 @@ interface WordInputProps {
   /** Shake and sounds on Enter (off on a room's phones: they are silent
    *  and show their own feedback) */
   feedback?: boolean;
+  /** …only the shake (a room's player: the sound is the host's) */
+  quiet?: boolean;
 }
 
 const WordInput = forwardRef<WordInputHandle, WordInputProps>(
@@ -44,6 +46,7 @@ const WordInput = forwardRef<WordInputHandle, WordInputProps>(
       disabled = percentage === 0,
       className = "mx-auto mt-auto",
       feedback = true,
+      quiet = false,
     },
     ref,
   ) {
@@ -55,7 +58,7 @@ const WordInput = forwardRef<WordInputHandle, WordInputProps>(
       animateSuccess,
       animateRepeated,
       handleKeyDownWithShake,
-    } = useInputResponse(possibleWords, inputWord, correctWords, handleKeyDown);
+    } = useInputResponse(possibleWords, inputWord, correctWords, handleKeyDown, quiet);
 
     useImperativeHandle(
       ref,

@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import { sfx } from '../utils/sfx';
 
-export default function useInputResponse(possibleWords: string[], inputWord: string, correctWords: string[], handleKeyDown: (event: React.KeyboardEvent<HTMLInputElement>) => void) {
+export default function useInputResponse(possibleWords: string[], inputWord: string, correctWords: string[], handleKeyDown: (event: React.KeyboardEvent<HTMLInputElement>) => void, quiet = false) {
   const [animateError, setAnimateError] = useState(false);
   const [animateSuccess, setAnimateSuccess] = useState(false);
   const [animateRepeated, setAnimateRepeated] = useState(false);
@@ -32,10 +32,10 @@ export default function useInputResponse(possibleWords: string[], inputWord: str
       const typed = inputWord.trim() !== '';
       if (!possibleWords.includes(inputWord)) {
         triggerAnimateErrpr();
-        if (typed) sfx('wrong');
+        if (typed && !quiet) sfx('wrong');
       } else if (correctWords.includes(inputWord)) {
         triggerAnimateRepeated();
-        sfx('repeat');
+        if (!quiet) sfx('repeat');
       } else {
         triggerAnimateSuccess();
       }

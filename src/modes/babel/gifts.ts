@@ -9,7 +9,8 @@ import { seeded } from "../../utils/giftHints";
 /** The share of letters wrapped three times and twice (the rest, once) */
 const TRIPLE_SHARE = 0.15;
 const DOUBLE_SHARE = 0.3;
-/** Rooms: the share of the hints received that come wrapped */
+/** Rooms, with Regalo inesperado (never without its card): the share of the
+ *  hints received that come wrapped */
 export const WRAPPED_HINTS_SHARE = 0.4;
 /** From this many players on, never a present a single tap opens */
 const GROUP_LAYERS_FROM = 3;

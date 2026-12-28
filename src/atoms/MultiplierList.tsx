@@ -26,8 +26,12 @@ export default function MultiplierList({
   chips?: boolean;
 }) {
   const { t } = useTranslation();
+  const many = !chips && parts.length > 7;
   return (
-    <ul className={`babel-mults ${chips ? "babel-mults--chips" : parts.length > 7 ? "is-many" : ""}`}>
+    <ul
+      className={`babel-mults ${chips ? "babel-mults--chips" : many ? "is-many" : ""}`}
+      style={{ "--rows": many ? Math.ceil(parts.length / 2) : parts.length } as React.CSSProperties}
+    >
       {parts.map((p) => (
         <li key={p.id}>
           {CARD_BY_ID[p.id] ? (

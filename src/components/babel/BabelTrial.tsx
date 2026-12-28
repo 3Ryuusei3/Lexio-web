@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import Chevron from "../../atoms/Chevron";
@@ -7,8 +7,9 @@ import useBabelStore, { type BabelTrial as Trial, type BabelTrialGame, type Even
 import useGameStore from "../../store/useGameStore";
 import { finishTrial, roomVoters } from "../../modes/babel/controller";
 import { sendBabelAction } from "../../modes/babel/room";
-import { TRIAL_EXAMPLES, TRIAL_HOWTO_MS, TRIAL_ROUNDS, TRIAL_TIERS, hasAnswered, trialMs } from "../../modes/babel/trial";
-import { dropMs, dropTiles } from "../../utils/dropTiles";
+import { TRIAL_EXAMPLES, TRIAL_HOWTO_MS, TRIAL_ROUNDS, TRIAL_TIERS, hasAnswered, trialFallMs, trialMs } from "../../modes/babel/trial";
+import useSecondTicks from "../../hooks/useSecondTicks";
+import { dropTiles } from "../../utils/dropTiles";
 import { sfx } from "../../utils/sfx";
 
 const TIERS: EventTier[] = [0, 1, 2, 3];
@@ -99,6 +100,18 @@ function TrialRules({ game, seconds }: { game: BabelTrialGame; seconds: number }
   );
 }
 
+/** A room: they all start together, in so many seconds at most */
+function TrialStartsIn({ trial }: { trial: Trial }) {
+  const { t } = useTranslation();
+  const now = useSecondTicks(trial.goAt);
+  const n = Math.max(0, Math.ceil(((trial.goAt ?? 0) - now) / 1000));
+  return (
+    <p className="babel-trial__label babel-trial__together" role="status">
+      {t(trial.startsAt || n === 0 ? "babel.trial.starting" : "babel.trial.together", { n })}
+    </p>
+  );
+}
+
 /** Where this device is in its five games. Each one: its rules, playing it,
  *  waiting for the rest (rooms) and its result, until someone goes on.
  *  `watch`: a screen that doesn't play · `done`: the five done, in the room of
@@ -106,6 +119,9 @@ function TrialRules({ game, seconds }: { game: BabelTrialGame; seconds: number }
 export interface TrialGame {
   at: number;
   stage: "rules" | "play" | "wait" | "result" | "watch" | "done";
+  /** A room: the game starts on every screen at once, this device ready */
+  together: boolean;
+  ready: boolean;
   /** The option taken (-1: out of time; undefined: not known here) */
   picked?: number;
   /** Right or not, by game */
@@ -138,6 +154,13 @@ export function useTrialGame(trial: Trial | null): TrialGame {
   };
   const marks = Array.from({ length: TRIAL_ROUNDS }, (_, i) => rightAt(i));
   const answered = marks[at] !== undefined;
+  // Its rules: read here (alone, or with a host whose app is older), or by
+  // everyone, and then it starts on every screen at the same moment
+  const together = !own && trial!.ready !== undefined;
+  const startsAt = together ? (trial!.startsAt ?? null) : null;
+  const now = useSecondTicks(startsAt);
+  const started = together ? startsAt !== null && now >= startsAt : read >= at;
+  const ready = together && (read >= at || !!trial!.ready![me]);
   const shown = own ? answered : !!trial!.shown;
   const stage: TrialGame["stage"] =
     sent !== null || (multi && own && trial?.hits[me] !== undefined)
@@ -148,9 +171,9 @@ export function useTrialGame(trial: Trial | null): TrialGame {
           ? "watch"
           : answered
             ? "wait"
-            : read < at
-              ? "rules"
-              : "play";
+            : started
+              ? "play"
+              : "rules";
 
   // (two taps in a row on the same button: the second isn't for what has
   // just come up)
@@ -171,7 +194,9 @@ export function useTrialGame(trial: Trial | null): TrialGame {
     }
   };
   const go = () => {
-    if (!early()) setRead(at);
+    if (early() || read >= at) return;
+    setRead(at);
+    if (together) sendBabelAction({ type: "trialReady", at });
   };
   const next = () => {
     if (stage !== "result" || early()) return;
@@ -183,12 +208,13 @@ export function useTrialGame(trial: Trial | null): TrialGame {
     sendBabelAction({ type: "trialDone", hits });
   };
 
-  // A room doesn't wait for ever for the rules to be read
+  // A room doesn't wait for ever for the rules to be read (together, the
+  // host counts)
   useEffect(() => {
-    if (!active || !multi || stage !== "rules") return;
+    if (!active || !multi || together || stage !== "rules") return;
     const id = setTimeout(() => setRead(at), TRIAL_HOWTO_MS);
     return () => clearTimeout(id);
-  }, [active, multi, stage, at]);
+  }, [active, multi, together, stage, at]);
   // The result comes out in a room: how mine went
   const mark = marks[at];
   useEffect(() => {
@@ -198,48 +224,68 @@ export function useTrialGame(trial: Trial | null): TrialGame {
   // (a message lost on a bad connection: again until the host has it)
   const pending = own
     ? sent !== null && trial?.hits[me] === undefined
-    : picks[at] !== undefined && trial!.answers?.[me]?.[at] == null;
+    : picks[at] !== undefined
+      ? trial!.answers?.[me]?.[at] == null
+      : stage === "rules" && ready && !startsAt && !trial!.ready![me];
+  const unready = pending && !own && picks[at] === undefined;
   useEffect(() => {
     if (!active || !multi || !pending) return;
     const id = setInterval(
       () =>
         sendBabelAction(
-          sent !== null ? { type: "trialDone", hits: sent } : { type: "trialAnswer", at, right: !!mark },
+          unready
+            ? { type: "trialReady", at }
+            : sent !== null
+              ? { type: "trialDone", hits: sent }
+              : { type: "trialAnswer", at, right: !!mark },
         ),
-      2500,
+      1200,
     );
     return () => clearInterval(id);
-  }, [active, multi, pending, sent, at, mark]);
+  }, [active, multi, pending, unready, sent, at, mark]);
 
-  return { at, stage, picked: picks[at], marks, answer, go, next };
+  return { at, stage, together, ready, picked: picks[at], marks, answer, go, next };
 }
 
 /** The game it's on: its rules, its question or its result */
 export function BabelTrialPlay({ trial, game }: { trial: Trial; game: TrialGame }) {
   const { t } = useTranslation();
   const multi = useBabelStore((s) => s.multi);
-  const { at, stage, picked, marks, answer } = game;
+  const { at, stage, together, picked, marks, answer } = game;
   const round = trial.rounds[at];
   const voters = multi ? roomVoters() : [];
   const kids = useGameStore((s) => s.gameDifficulty) === "kids";
   const limit = trialMs(round.game, kids);
   // The clock starts once the tiles are down
   const letters = round.letters ?? [];
-  const falling = letters.length ? dropMs(letters.length) : 0;
+  const falling = trialFallMs(round);
   const tiles = useRef<HTMLDivElement>(null);
   const playing = stage === "play";
   const result = stage === "result";
+  // (a room: how late this screen gets to it, so its time ends with the rest)
+  const startsAt = together ? trial.startsAt : null;
+  const startsRef = useRef(startsAt);
+  startsRef.current = startsAt;
+  const late = useMemo(
+    () => (playing && startsRef.current ? Math.max(0, Date.now() - startsRef.current) : 0),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [at, playing],
+  );
   useLayoutEffect(() => {
-    if (playing && tiles.current) dropTiles(tiles.current.querySelectorAll<HTMLElement>(".selectedLetter"));
-  }, [at, playing]);
+    if (playing && tiles.current)
+      dropTiles(
+        tiles.current.querySelectorAll<HTMLElement>(".selectedLetter"),
+        startsRef.current ? startsRef.current + falling : undefined,
+      );
+  }, [at, playing, falling]);
   // (the latest one, for the timer)
   const answerRef = useRef(answer);
   answerRef.current = answer;
   useEffect(() => {
     if (!playing) return;
-    const id = setTimeout(() => answerRef.current(-1), falling + limit);
+    const id = setTimeout(() => answerRef.current(-1), Math.max(0, falling + limit - late));
     return () => clearTimeout(id);
-  }, [at, playing, falling, limit]);
+  }, [at, playing, falling, limit, late]);
 
   const dots = (
     <div className="babel-trial__marks" role="img" aria-label={`${at + 1}/${TRIAL_ROUNDS}`}>
@@ -250,6 +296,18 @@ export function BabelTrialPlay({ trial, game }: { trial: Trial; game: TrialGame 
       })}
     </div>
   );
+
+  // (a main screen: the rules too, everyone reads them there)
+  const rules = stage === "rules" || (stage === "watch" && together && !trial.startsAt);
+  if (rules) {
+    return (
+      <div className="babel-trial babel-trial--play">
+        {dots}
+        <TrialRules key={at} game={round.game} seconds={limit / 1000} />
+        {together && <TrialStartsIn key={`s${at}`} trial={trial} />}
+      </div>
+    );
+  }
 
   if (stage === "done" || stage === "watch") {
     const n = stage === "done"
@@ -270,15 +328,6 @@ export function BabelTrialPlay({ trial, game }: { trial: Trial; game: TrialGame 
       </div>
     );
   }
-  if (stage === "rules") {
-    return (
-      <div className="babel-trial babel-trial--play">
-        {dots}
-        <TrialRules key={at} game={round.game} seconds={limit / 1000} />
-      </div>
-    );
-  }
-
   // How it went (a room: once everyone has answered)
   const mark = marks[at];
   const verdict = mark ? "right" : picked === -1 ? "late" : mark === undefined ? "result" : "wrong";
@@ -298,7 +347,7 @@ export function BabelTrialPlay({ trial, game }: { trial: Trial; game: TrialGame 
       ) : (
         <div className="babel-trial__clock">
           <div className="babel-trial__time" aria-hidden="true">
-            <span key={at} style={{ animationDuration: `${limit}ms`, animationDelay: `${falling}ms` }} />
+            <span key={at} style={{ animationDuration: `${limit}ms`, animationDelay: `${falling - late}ms` }} />
           </div>
         </div>
       )}

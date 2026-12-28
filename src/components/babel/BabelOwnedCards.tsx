@@ -82,7 +82,10 @@ export default function BabelOwnedCards({
 
   if (!split)
     return (
-      <div className="babel-owned">
+      <div
+        className={`babel-owned ${selectable ? "babel-owned--pick" : ""}`}
+        style={{ "--cols": shown.length > 10 ? 3 : shown.length > 4 ? 2 : 1 } as React.CSSProperties}
+      >
         {list([...shown, ...bonuses])}
         {eventList}
       </div>

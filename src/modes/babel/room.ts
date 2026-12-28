@@ -54,9 +54,10 @@ export type BabelAction =
   | { type: "eventVote"; option: string | null }
   /** The event's vote closed by the captain (or the host) */
   | { type: "closeEventVote" }
-  /** The event's games: start; my answer to one; don't wait for the rest;
-   *  on to the next one (or the rewards) */
+  /** The event's games: start; the rules of one read; my answer to it; on to
+   *  the next one (or the rewards). An older app: don't wait for the rest */
   | { type: "trialStart" }
+  | { type: "trialReady"; at: number }
   | { type: "trialAnswer"; at: number; right: boolean }
   | { type: "trialClose" }
   | { type: "trialNext" }
@@ -84,13 +85,16 @@ type RunMessage = BabelRunState & {
   now?: number;
 };
 
-/** The run's moments (the clock stopped, a LEXIO step, the combo, Crescendo)
- *  come in the host's time: in this device's (`gap`: how far apart) */
+/** The run's moments (the clock stopped, a LEXIO step, the combo, Crescendo,
+ *  a game of the event starting) come in the host's time: in this device's (`gap`: how far apart) */
 export function inLocalTime(run: BabelRunState, gap: number): BabelRunState {
   const local = (at: number) => (at > 0 ? at + gap : at);
-  const { lexio } = run;
+  const { lexio, eventTrial: trial } = run;
   return {
     ...run,
+    ...(trial?.goAt !== undefined
+      ? { eventTrial: { ...trial, goAt: local(trial.goAt), startsAt: trial.startsAt && local(trial.startsAt) } }
+      : {}),
     frozenUntil: local(run.frozenUntil),
     crescendoAt: local(run.crescendoAt),
     lexio: lexio && {

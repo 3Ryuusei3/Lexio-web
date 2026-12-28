@@ -37,7 +37,7 @@ import { amCaptain, sendBabelAction } from "../../modes/babel/room";
 import {
   BabelBossRibbon,
   BabelEliteRibbon,
-  BabelCaptainStrip,
+  BabelItemButtons,
   BabelClimbButton,
   BabelItemsButton,
   BabelStatusPills,
@@ -81,9 +81,6 @@ interface PlayerGameViewProps {
   /** INFINITO arcade: the room's LEXIO bar, MODO LEXIO, hint letters */
   arcadeRound?: ArcadeRoundState;
 }
-
-/** (the input's feedback is off here: no found words to compare) */
-const NO_WORDS: string[] = [];
 
 export default function PlayerGameView({
   clockStopped,
@@ -135,6 +132,7 @@ export default function PlayerGameView({
   const storeDifficulty = useGameStore((s) => s.gameDifficulty);
   const [playerAttempts, setPlayerAttempts] = useState<PlayerAttempt[]>([]);
   const lastAttempt = playerAttempts[0];
+  const foundWords = useMemo(() => words.filter((w) => w.guessed).map((w) => w.word), [words]);
   // BABEL: the captain uses the powers (climb, congelar); the boss El
   // Silenciador makes everyone wait between words
   useBabelNotice();
@@ -293,9 +291,11 @@ export default function PlayerGameView({
       handleChange={handleChange}
       handleKeyDown={handleKeyDown}
       possibleWords={possibleWords}
-      correctWords={NO_WORDS}
-      // (silent here: the feedback is the last attempt shown below)
-      feedback={false}
+      correctWords={foundWords}
+      // (phones are silent: their feedback is the last attempt, below. A
+      // computer: the field shakes, with a sound only on the host's)
+      feedback={!isMobileLayout}
+      quiet={!localBoard}
       percentage={percentage}
       // (BABEL, Prórroga: the clock at 0 isn't the end)
       disabled={percentage === 0 && !babel?.status.calmReady}
@@ -331,7 +331,6 @@ export default function PlayerGameView({
           ) : undefined
         }
       />
-      {babel && <BabelCaptainStrip />}
       <div
         className={`game__container game__container--player ${babel?.isBoss ? "is-boss" : ""} ${babel?.eliteRules ? "is-elite" : ""} ${babel?.hideWordLengths ? "is-fog" : ""} ${lightningPhase !== "none" ? `is-lightning-${lightningPhase}` : ""} ${arcadeRound?.mode ? "is-lexio-mode" : ""} ${arcadeRound?.mode?.super ? "is-lexio-super" : ""} ${arcadeRound?.mode?.tier === 3 ? "is-lexio-hyper" : ""}`}
         // Mobile: tapping the board must not close the device keyboard
@@ -396,22 +395,25 @@ export default function PlayerGameView({
           lexioWords={arcadeRound?.lexioWords}
           lexioTiers={arcadeRound?.lexioTiers}
         />
-        {/* Only the last attempt, as feedback */}
-        <div className="attemptList attemptList--last">
-          {/* (its row is always there, empty until the first word, so
-              nothing moves when it appears) */}
-          {lastAttempt ? (
-            <h4
-              className={`attempt attempt--${lastAttempt.status} ${lastAttempt.status === "correct" ? "highlight" : lastAttempt.status === "tip" ? "tip" : "dark"} txt-center`}
-            >
-              {lastAttempt.word.toUpperCase()}
-            </h4>
-          ) : (
-            <h4 className="attempt attempt--placeholder txt-center" aria-hidden="true">
-              {"\u00a0"}
-            </h4>
-          )}
-        </div>
+        {/* Phones: only the last attempt, as feedback. (A computer: the field
+            itself says it, as alone; asked for by the user) */}
+        {isMobileLayout && (
+          <div className="attemptList attemptList--last">
+            {/* (its row is always there, empty until the first word, so
+                nothing moves when it appears) */}
+            {lastAttempt ? (
+              <h4
+                className={`attempt attempt--${lastAttempt.status} ${lastAttempt.status === "correct" ? "highlight" : lastAttempt.status === "tip" ? "tip" : "dark"} txt-center`}
+              >
+                {lastAttempt.word.toUpperCase()}
+              </h4>
+            ) : (
+              <h4 className="attempt attempt--placeholder txt-center" aria-hidden="true">
+                {"\u00a0"}
+              </h4>
+            )}
+          </div>
+        )}
         {/* Right above the device keyboard */}
         <div className={babel || onFinish || arcadeRound ? "babel-input-row" : "babel-input-plain"}>
           {arcadeRound ? <LexioField round={arcadeRound}>{input}</LexioField> : input}
@@ -421,6 +423,14 @@ export default function PlayerGameView({
           {/* Phones, the captain: the items next to the input */}
           {babel && isMobileLayout && isCaptain && (
             <BabelItemsButton
+              onFreeze={() => sendBabelAction({ type: "freeze" })}
+              onReveal={() => sendBabelAction({ type: "reveal" })}
+            />
+          )}
+          {babel && !isMobileLayout && isCaptain && (
+            <BabelItemButtons
+              freezes={babel.freezes}
+              magnifiers={babel.magnifiers}
               onFreeze={() => sendBabelAction({ type: "freeze" })}
               onReveal={() => sendBabelAction({ type: "reveal" })}
             />

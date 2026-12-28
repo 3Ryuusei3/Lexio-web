@@ -50,7 +50,7 @@ import {
   sourceCard,
 } from "./cards";
 import { PLAIN_TIER, eventPower } from "./eventRewards";
-import { TRIAL_ROUNDS, hasAnswered, makeTrial, trialTier, trialTotal, trialWaitMs } from "./trial";
+import { TRIAL_HOWTO_MS, TRIAL_LEAD_MS, TRIAL_ROUNDS, hasAnswered, makeTrial, trialEndsAt, trialTier, trialTotal } from "./trial";
 import { drawMinions, minionOf, randomBossId, type BossId } from "./bosses";
 import { giftKey } from "./gifts";
 import type { MechanicKey } from "../types";
@@ -708,6 +708,14 @@ export const bossExclusions = (): string[] => {
   return bossId === "fog" ? ["silence"] : bossId === "whirl" ? ["static"] : bossId === "blackout" ? ["storm", "blind", "mask"] : [];
 };
 
+/** Not in the last shop either (nor from its Trueque): Purista, which takes
+ *  the shops away, with none left to take (its ×2 for nothing; asked for by
+ *  the user) */
+export const shopExclusions = (floor: number): string[] => [
+  ...bossExclusions(),
+  ...(SHOP_AFTER_FLOORS.some((f) => f > floor) ? [] : ["purist"]),
+];
+
 /** The relics offered: 3 of them, none that would do nothing (the forge
  *  with nothing to improve, a heart with Corazón roto) */
 export const drawRelics = (rand: () => number = Math.random): string[] => {
@@ -1110,7 +1118,7 @@ const afterChoice = () => {
     bleedAtShop();
     const now = useBabelStore.getState();
     const shop = generateShop(now.floor, now.cards, shopEffects(), Math.random, now.seenShop, {
-      exclude: bossExclusions(),
+      exclude: shopExclusions(now.floor),
       // (always in the first shop; in the last one, by your life cards)
       lifeChance: shopLifeChance(now.cards, now.floor, false),
       livesBought: livesBought().length,
@@ -1564,22 +1572,54 @@ export const startTrial = () => {
   const { eventTrial, patch } = useBabelStore.getState();
   if (eventTrial?.state !== "intro") return;
   const play: BabelTrial = { ...eventTrial, state: "play", hits: {} };
-  patch({ eventTrial: isRoomRun() ? { ...play, at: 0, shown: false, answers: {} } : play });
-  if (isRoomRun()) limitTrialWait();
+  patch({ eventTrial: isRoomRun() ? { ...play, ...trialRules(0), answers: {} } : play });
+  if (isRoomRun()) armTrial();
 };
 
-/** A room never waits for ever for an answer: someone may have gone */
-const limitTrialWait = () => {
+/** A room: a game's rules, on every screen */
+const trialRules = (at: number) => ({
+  at,
+  shown: false,
+  ready: {},
+  goAt: Date.now() + TRIAL_HOWTO_MS,
+  startsAt: null,
+});
+
+let trialTimer: ReturnType<typeof setTimeout> | undefined;
+/** Host: what the room's test is on (its rules, its game) ends by itself in
+ *  time: nobody is waited for, for ever (someone may have gone). Also after
+ *  a reload, with what was left */
+export const armTrial = () => {
+  clearTimeout(trialTimer);
+  const trial = useBabelStore.getState().eventTrial;
+  if (trial?.state !== "play" || trial.at === undefined || trial.shown) return;
+  const kids = useGameStore.getState().gameDifficulty === "kids";
+  trialTimer = setTimeout(trial.startsAt ? showTrial : playTrial, Math.max(0, trialEndsAt(trial, kids) - Date.now()));
+};
+
+/** A room: its rules read by everyone (or their time is up): the game, on
+ *  every screen at the same moment */
+const playTrial = () => {
+  const { eventTrial, patch } = useBabelStore.getState();
+  if (eventTrial?.state !== "play" || eventTrial.shown || eventTrial.startsAt) return;
+  patch({ eventTrial: { ...eventTrial, startsAt: Date.now() + TRIAL_LEAD_MS } });
+  armTrial();
+};
+
+/** A room: someone has read the rules (an older app doesn't say so: its
+ *  answer does) */
+export const readyTrial = (at: number, player: number | string) => {
+  const { eventTrial, patch } = useBabelStore.getState();
+  if (eventTrial?.state !== "play" || eventTrial.at !== at || eventTrial.startsAt || eventTrial.shown) return;
+  patch({ eventTrial: { ...eventTrial, ready: { ...eventTrial.ready, [String(player)]: true } } });
+  playIfAllReady();
+};
+const playIfAllReady = () => {
   const trial = useBabelStore.getState().eventTrial;
   if (trial?.at === undefined) return;
-  const { rounds, at } = trial;
-  setTimeout(
-    () => {
-      const now = useBabelStore.getState().eventTrial;
-      if (now?.rounds === rounds && now.at === at) showTrial();
-    },
-    trialWaitMs(rounds[at].game, useGameStore.getState().gameDifficulty === "kids"),
-  );
+  const { at, ready } = trial;
+  const voters = roomVoters();
+  if (voters.length && voters.every((p) => ready?.[String(p.id)] || hasAnswered(trial, String(p.id), at))) playTrial();
 };
 
 /** A room: this game's result, on every screen (everyone has answered, the
@@ -1587,6 +1627,7 @@ const limitTrialWait = () => {
 export const showTrial = () => {
   const { eventTrial, patch } = useBabelStore.getState();
   if (eventTrial?.state !== "play" || eventTrial.shown) return;
+  clearTimeout(trialTimer);
   patch({ eventTrial: { ...eventTrial, shown: true } });
 };
 
@@ -1596,6 +1637,7 @@ const showIfAllAnswered = () => {
   const { at } = trial;
   const voters = roomVoters();
   if (voters.length && voters.every((p) => hasAnswered(trial, String(p.id), at))) showTrial();
+  else if (!trial.startsAt) playIfAllReady();
 };
 
 /** A room: someone's answer to a game (only the first; one that was on its
@@ -1615,8 +1657,8 @@ export const nextTrial = () => {
   const { eventTrial, patch } = useBabelStore.getState();
   if (eventTrial?.state !== "play" || eventTrial.at === undefined || !eventTrial.shown) return;
   if (eventTrial.at + 1 >= eventTrial.rounds.length) return closeTrial();
-  patch({ eventTrial: { ...eventTrial, at: eventTrial.at + 1, shown: false } });
-  limitTrialWait();
+  patch({ eventTrial: { ...eventTrial, ...trialRules(eventTrial.at + 1) } });
+  armTrial();
   // (all of them with an older app: they have already done it)
   showIfAllAnswered();
 };
@@ -1908,7 +1950,7 @@ export const rerollShop = () => {
   // often without CORAZONES cards; one a shop, since 28 December 2026)
   const bought = livesBought();
   const shop = generateShop(run.floor, run.cards, shopEffects(), Math.random, run.seenShop, {
-    exclude: bossExclusions(),
+    exclude: shopExclusions(run.floor),
     lifeChance: bought.includes(run.floor) ? 0 : shopLifeChance(run.cards, run.floor, true),
     livesBought: bought.length,
   });
@@ -2092,7 +2134,7 @@ export const resolvePick = (cardId: string): string | null => {
     const kind = CARD_BY_ID[cardId]?.kind ?? "advantage";
     const rest = run.cards.filter((c) => c.id !== cardId);
     // Something new, of the same kind, that clashes with nothing you keep
-    const next = drawCard(kind, run.cards, [...conflictsWith(rest.map((c) => c.id)), ...bossExclusions()], Math.random, {
+    const next = drawCard(kind, run.cards, [...conflictsWith(rest.map((c) => c.id)), ...shopExclusions(run.floor)], Math.random, {
       floor: run.floor,
     });
     if (!next) {
@@ -2252,6 +2294,9 @@ const handleAction = (from: number, action: BabelAction) => {
       return;
     case "trialDone":
       if (run.phase === "event") finishTrial(action.hits, from);
+      return;
+    case "trialReady":
+      if (run.phase === "event") readyTrial(action.at, from);
       return;
     case "trialAnswer":
       if (run.phase === "event") answerTrial(action.at, action.right, from);
