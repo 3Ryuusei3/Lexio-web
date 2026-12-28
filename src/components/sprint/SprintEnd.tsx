@@ -113,7 +113,8 @@ export default function SprintEnd() {
 
   const versus = kind === "versus";
   const score = lane ? laneScore(lane) : 0;
-  const record = kind === "solo" && isSprintRecord(score, bestBefore);
+  // (COOPERATIVO: the group's)
+  const record = !versus && isSprintRecord(score, bestBefore);
   // (seen as it ended: not when coming back to this screen, nor with nothing found)
   const [running, setRunning] = useState(() => !versus && wasPlayed(runId));
   const run = running && !!lane && score > 0;
@@ -214,9 +215,9 @@ export default function SprintEnd() {
       <StatBox label={t("common.reachedLevel")} value={lane.level} accent="cyan" size="sm" />
       <StatBox label={t("sprint.words")} value={lane.words} accent="green" size="sm" />
       {/* (a first game has no record to compare with) */}
-      {kind === "solo" && bestBefore && (
+      {bestBefore && (
         <StatBox
-          label={t(record ? "sprint.recordBefore" : "sprint.record")}
+          label={t(record ? "sprint.recordBefore" : kind === "coop" ? "sprint.groupRecord" : "sprint.record")}
           value={fmt(bestBefore.score, i18n.language)}
           accent="orange"
           size="sm"
@@ -323,7 +324,8 @@ export default function SprintEnd() {
       {run && lane && (
         <SprintFinish
           lane={lane}
-          best={kind === "solo" ? bestBefore : null}
+          best={bestBefore}
+          group={kind === "coop"}
           record={record}
           onDone={() => setRunning(false)}
         />

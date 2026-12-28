@@ -72,12 +72,14 @@ export default function SprintFinish({
   lane,
   best,
   record,
+  group,
   onDone,
 }: {
   lane: Lane;
-  /** The record before this game (alone) */
+  /** The record before this game (COOPERATIVO: the group's) */
   best: SprintBest | null;
   record: boolean;
+  group: boolean;
   onDone: () => void;
 }) {
   const { t, i18n } = useTranslation();
@@ -182,7 +184,7 @@ export default function SprintFinish({
           {record
             ? t("sprint.runRecord", { n: lane.level, points })
             : short > 0
-              ? t("sprint.runShort", { points, n: fmt(short, i18n.language) })
+              ? t(group ? "sprint.runShortGroup" : "sprint.runShort", { points, n: fmt(short, i18n.language) })
               : t("sprint.runPoints", { points })}
         </span>
       </div>

@@ -5104,6 +5104,8 @@
     "flag": "RÉCORD",
     "runRecord": "NIVEL {{n}} · {{points}} PUNTOS",
     "runPoints": "{{points}} PUNTOS",
+    "groupRecord": "VUESTRO RÉCORD",
+    "runShortGroup": "{{points}} PUNTOS · A {{n}} DE VUESTRO RÉCORD",
     "runShort": "{{points}} PUNTOS · A {{n}} DE TU RÉCORD",
     "record": "TU RÉCORD",
     "recordBefore": "RÉCORD ANTERIOR",

@@ -34,6 +34,9 @@ export interface SprintRunState {
   /** Mine; COOPERATIVO: the room's */
   lane: Lane | null;
   standings: Record<number, Standing>;
+  /** The best game before this one: alone, theirs (known as it ends);
+   *  COOPERATIVO, the group's (from the ranking, as it's prepared) */
+  bestBefore: SprintBest | null;
 }
 
 export const INITIAL_SPRINT: SprintRunState = {
@@ -44,6 +47,7 @@ export const INITIAL_SPRINT: SprintRunState = {
   players: [],
   lane: null,
   standings: {},
+  bestBefore: null,
 };
 
 /** Also this game's, but not sent with it while it's played */
@@ -58,8 +62,6 @@ export interface SprintKept {
 interface SprintStore extends SprintRunState, SprintKept {
   /** When each board got here (local ms) */
   readyAt: number[];
-  /** The best game before the one that just ended (alone) */
-  bestBefore: SprintBest | null;
   /** Rooms: how the next one is played, remembered on this device */
   roomKind: SprintRoomKind;
   setRoomKind: (kind: SprintRoomKind) => void;
@@ -81,7 +83,6 @@ const useSprintStore = create<SprintStore>((set) => ({
   startedAt: 0,
   logs: {},
   readyAt: [],
-  bestBefore: null,
   roomKind: savedKind(),
   setRoomKind: (roomKind) => {
     set({ roomKind });
@@ -98,7 +99,7 @@ const useSprintStore = create<SprintStore>((set) => ({
         ? { readyAt: p.boards.map((b, i) => (s.boards[i]?.word === b.word ? s.readyAt[i] : undefined) ?? Date.now()) }
         : {}),
     })),
-  reset: () => set({ ...INITIAL_SPRINT, startedAt: 0, logs: {}, readyAt: [], bestBefore: null }),
+  reset: () => set({ ...INITIAL_SPRINT, startedAt: 0, logs: {}, readyAt: [] }),
 }));
 
 // ── The player's own record (by language and difficulty) ──
