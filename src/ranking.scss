@@ -199,6 +199,16 @@ html:not(.mobile) :is(.arcade-lost__ranking, .sprint-end__ranking, .babel-summar
 .mobile .mobile-ranking .top-scores__heading .top-scores__title {
   display: none;
 }
+// (the end of a game: nor the mode, it's the one just played; so the tags fit
+// in one line beside weekly / total)
+.mobile .top-scores--tabs.is-end {
+  :is(.top-scores__title, .top-scores__mode) {
+    display: none;
+  }
+  .top-scores__sub {
+    margin-top: 0;
+  }
+}
 .mobile .mobile-ranking .top-scores__sub {
   font-size: 0.6875rem;
   letter-spacing: 0;

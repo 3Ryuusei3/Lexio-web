@@ -149,6 +149,7 @@ export default function BabelSummary() {
   const ranking = (
     <div className="score__container--box dark babel-summary__ranking">
       <TopScores
+        end
         mode="babel"
         difficulty={gameDifficulty}
         ownGame={

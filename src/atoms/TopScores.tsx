@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import useGameStore from "../store/useGameStore";
@@ -30,6 +30,7 @@ import { onScoreAdded } from "../realtime/scoresRealtime";
 
 import type { GameModeId } from "../modes/types";
 import SegmentedTabs from "./SegmentedTabs";
+import { DifficultyPill, LanguagePill } from "./SmallTags";
 import { usePlayLanguage } from "../i18n/playLanguage";
 import type { Language } from "../i18n/config";
 
@@ -381,15 +382,35 @@ export default function TopScores({
     if (mode === "infinite" && !isDaily) return null;
     return points > 0 ? t("topScores.pointsToTop", { count: points, n: format(points) }) : null;
   };
-  // Each language has its rankings: which one, after the difficulty
-  const langTag = ` · ${playLanguage.toUpperCase()}`;
-  // Ranking of BABEL / the classic infinite: its name before the difficulty
-  const modePrefix =
-    mode === "babel"
-      ? `${t("babel.name")} · `
-      : mode === "infinite"
-        ? `${t("arcade.classic")} · `
-        : "";
+  // Which ranking it is: BABEL's or the classic infinite's by its name, then
+  // the difficulty and the language (each has its own) as the game's tags
+  const modeName = mode === "babel" ? t("babel.name") : mode === "infinite" ? t("arcade.classic") : "";
+  const heading = (): ReactNode => {
+    if (isDaily) {
+      if (!challengeNumber) return t("dailyChallenge.ranking");
+      const number = t("dailyChallenge.challengeNumber", { number: challengeNumber });
+      // (RANKING on phones: all of it is the green tab over the table)
+      if (!end)
+        return [number, dailyDifficulty && t(`difficulties.${dailyDifficulty}`), playLanguage.toUpperCase()]
+          .filter(Boolean)
+          .join(" · ");
+      return (
+        <>
+          {number}
+          {dailyDifficulty && <DifficultyPill difficulty={dailyDifficulty} />}
+          <LanguagePill language={playLanguage} />
+        </>
+      );
+    }
+    return (
+      <>
+        {/* (difficulty tabs: the difficulty is in them; totals only) */}
+        {difficultyTabs ? `${modeName} · ${t("topScores.tabTotal")}` : modeName && <span className="top-scores__mode">{modeName}</span>}
+        {!difficultyTabs && <DifficultyPill difficulty={difficulty} />}
+        <LanguagePill language={playLanguage} />
+      </>
+    );
+  };
 
   // The daily: when the last word was found only breaks the ties, so it's
   // only shown to those tied (on every row it looked like how long they took)
@@ -406,23 +427,14 @@ export default function TopScores({
   const missing = under && missingText(under);
 
   return (
-    <div className="v-section gap-md top-scores--tabs">
+    <div className={`v-section gap-md top-scores--tabs ${end ? "is-end" : ""}`}>
       <div className={`top-scores__head ${isDaily ? "is-daily" : ""}`}>
         <div className="top-scores__heading">
           <h2 className="top-scores__title">{t("common.ranking")}</h2>
           <p
             className={`top-scores__sub ${mode === "babel" ? "is-babel" : mode === "infinite" && !isDaily ? "is-classic" : ""}`}
           >
-            {isDaily
-              ? challengeNumber
-                ? t("dailyChallenge.challengeNumber", { number: challengeNumber }) +
-                  (dailyDifficulty ? ` · ${t(`difficulties.${dailyDifficulty}`)}` : "") +
-                  langTag
-                : t("dailyChallenge.ranking")
-              : // (difficulty tabs: the difficulty is in them; totals only)
-                difficultyTabs
-                ? `${modePrefix}${t("topScores.tabTotal")}${langTag}`
-                : `${modePrefix}${t(`difficulties.${difficulty}`)}${langTag}`}
+            {heading()}
           </p>
         </div>
         {!isDaily && difficultyTabs && (

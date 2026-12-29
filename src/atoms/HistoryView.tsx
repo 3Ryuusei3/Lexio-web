@@ -31,6 +31,8 @@ import BabelPanel from "./BabelPanel";
 import BoardModal, { WordsBoard } from "./BoardModal";
 import StatBox from "./StatBox";
 import { BossTile } from "./BossIcon";
+import FitText from "./FitText";
+import { DifficultyPill, LanguagePill } from "./SmallTags";
 import BabelScoreBreakdown from "../components/babel/BabelScoreBreakdown";
 import ArcadeScoreBreakdown from "../components/arcade/ArcadeScoreBreakdown";
 import type { RunTotals } from "../modes/arcade/run";
@@ -509,14 +511,6 @@ export default function HistoryScreen() {
   );
 }
 
-// Difficulty tag colours: the game's chips (DifficultyTag)
-const DIFFICULTY_TONE: Record<string, string> = {
-  kids: "var(--clr-still)",
-  easy: "var(--clr-win)",
-  medium: "var(--clr-accent-primary)",
-  hard: "var(--clr-lose)",
-};
-
 /** Solo / group (with its icon), as the mode tiles' tags, and the
  *  difficulty, as the game's chips; then a short extra (FIESTA's podium, the daily word) */
 function HistoryTags({
@@ -544,17 +538,7 @@ function HistoryTags({
         </span>
       )}
       {g.difficulty && g.mode !== "fiesta" && (
-        <span
-          className="history-tag history-tag--difficulty"
-          style={
-            {
-              "--tag":
-                DIFFICULTY_TONE[g.difficulty] ?? "var(--clr-accent-primary)",
-            } as CSSProperties
-          }
-        >
-          {t(`difficulties.${g.difficulty}`)}
-        </span>
+        <DifficultyPill difficulty={g.difficulty} />
       )}
       {extra && <span className="history-row__extra">{extra}</span>}
     </span>
@@ -680,9 +664,7 @@ function HistoryHead({
           <span className="history-row__name">{t(`modes.${g.mode}`)}</span>
           {/* The words' language (here: the tags' line is full on a phone) */}
           {g.language && (
-            <span className="history-tag history-tag--language">
-              {g.language.toUpperCase()}
-            </span>
+            <LanguagePill language={g.language} />
           )}
         </span>
         <HistoryTags game={g} extra={extra} />
@@ -874,7 +856,9 @@ function GameDetailBody({ game }: { game: HistoryGameDetail }) {
           <p>{t("history.bossLabel")}</p>
           <h3>
             <BossTile bossId={boss} level={2} />
-            {t(`babel.bosses.${boss}.name`, { defaultValue: boss })}
+            {/* (always in one line: without its article, under JEFE, and a
+                long name smaller) */}
+            <FitText>{t(`babel.bosses.${boss}.name`, { defaultValue: boss }).replace(/^(EL|LA|THE) /, "")}</FitText>
           </h3>
         </div>,
       );
