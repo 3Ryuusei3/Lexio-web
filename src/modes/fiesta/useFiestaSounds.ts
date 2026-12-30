@@ -14,6 +14,7 @@ import type { FarolX } from "./games6";
 import type { TictacX } from "./games7";
 import type { FalsoX } from "./games8";
 import type { GritosX, AbecedarioX } from "./games10";
+import type { DiezX } from "./games11";
 import { TICTAC_ORDER_MS, type FiestaGameId, type GameResult } from "./types";
 import type { Attempt } from "./words";
 
@@ -30,7 +31,7 @@ function resultSound(r: GameResult) {
 
 /** Games without a board to fill where a word (or AHORCADO's letter) can be
  *  right: the word list has its own sound. Not LEXIDLE: it only says it's sent */
-const SOUNDS_RIGHT = new Set<FiestaGameId>(["desorden", "sinLaE", "destapa", "masLarga", "ahorcado", "escalera", "unica", "telepatia", "farol", "derrumbe", "tictac", "sopa", "cuenta"]);
+const SOUNDS_RIGHT = new Set<FiestaGameId>(["desorden", "sinLaE", "destapa", "masLarga", "ahorcado", "escalera", "unica", "telepatia", "farol", "derrumbe", "tictac", "sopa", "cuenta", "diez"]);
 /** Each player's last try that went right (a new object each time) */
 const rightTries = (s: FiestaRunState) =>
   Object.values((s.play.x as { last?: Record<number, Attempt> } | undefined)?.last ?? {}).filter((a) => a.ok);
@@ -74,6 +75,13 @@ export default function useFiestaSounds() {
         const now = (s.play.x as FarolX | undefined)?.phase;
         const before = (prev.play.x as FarolX | undefined)?.phase;
         if (now !== before && now === "vote") sfx("sign");
+        else if (now !== before && now === "show") sfx("right");
+      }
+      if (game === "diez") {
+        // The letters come out, and everyone's words
+        const now = (s.play.x as DiezX | undefined)?.phase;
+        const before = (prev.play.x as DiezX | undefined)?.phase;
+        if (now !== before && now === "write") sfx("sign");
         else if (now !== before && now === "show") sfx("right");
       }
       if (game === "tictac") {

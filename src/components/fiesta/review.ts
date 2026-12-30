@@ -3,6 +3,7 @@
 import useFiestaStore, { type FiestaRunState } from "../../store/useFiestaStore";
 import type { FiestaGameId } from "../../modes/fiesta/types";
 import { pescaFound, type PescaRound, type PescaX } from "../../modes/fiesta/games2";
+import { diezReview, type DiezRound, type DiezX } from "../../modes/fiesta/games11";
 import type Word from "../../types/Word";
 
 /** Games whose result lists other words that would have done */
@@ -38,6 +39,10 @@ export function reviewOf(
         guessedByName: nameOf(by?.[w]),
       })),
     };
+  }
+  if (game === "diez") {
+    const list = diezReview(s.round as DiezRound, s.play.x as DiezX, s.players);
+    return list.length ? { title: "fiesta.result.found", words: list.sort((a, b) => byLength(a.word, b.word)).slice(-24) } : null;
   }
   if (COULD_HAVE.has(game) && Array.isArray(round?.valid)) {
     const answered = new Set(Object.values(result.players).map((o) => o.label));

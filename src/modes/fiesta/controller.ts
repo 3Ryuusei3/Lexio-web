@@ -5,7 +5,7 @@
 import useFiestaStore, { type FiestaRunState } from "../../store/useFiestaStore";
 import useGameStore from "../../store/useGameStore";
 import { loadWordList, type WordListKey } from "../../data/wordLists";
-import { loadFullWords } from "../../data/fullWords";
+import { loadFullWords, loadTenWords } from "../../data/fullWords";
 import { finishRoundToLost, withRetry } from "../../services/multiplayer";
 import { roomRealtime } from "../../realtime/roomRealtime";
 import { discardFiesta, saveFiestaGame, saveFiestaProgress, saveFiestaResult } from "../../services/gameHistory";
@@ -38,6 +38,7 @@ import { setScoringLanguage } from "./games2";
 import { setGamesDictionary } from "./games5";
 import { setFarolDictionary } from "./games6";
 import { setDerrumbeDictionary } from "./games7";
+import { setDiezDictionary } from "./games11";
 import { setEveryWord, setPartyLanguage } from "./words";
 import type { FiestaAction, FiestaControl, FiestaGameId, FiestaPlayer } from "./types";
 import { getPlayLanguage } from "../../i18n/playLanguage";
@@ -71,11 +72,12 @@ const listsFor = (language: string): WordListKey[] =>
 async function loadWords() {
   const language = getPlayLanguage() === "en" ? "en" : "es";
   if (words && wordsLanguage === language) return;
-  const [easy, rare, medium, real, full] = await Promise.all([
+  const [easy, rare, medium, real, full, ten] = await Promise.all([
     ...listsFor(language).map((k) => loadWordList(k)),
     // (a party can do without it)
     loadWordList(language === "en" ? "en-real" : "es-real").catch((): string[] => []),
     loadFullWords(language).catch((): string[] => []),
+    loadTenWords(language).catch((): string[] => []),
   ]);
   setScoringLanguage(language);
   setPartyLanguage(language);
@@ -88,7 +90,9 @@ async function loadWords() {
   // (FAROL refuses the ones that exist, also after a reload)
   setFarolDictionary(dict);
   const known = new Set([...easy, ...medium]);
-  words = { easy, rare, rarest: rare.filter((w) => !known.has(w)), dict };
+  const every = [...medium, ...full, ...ten];
+  setDiezDictionary([easy, rare, every]);
+  words = { easy, rare, rarest: rare.filter((w) => !known.has(w)), dict, full: every };
   wordsLanguage = language;
 }
 

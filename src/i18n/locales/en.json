@@ -3394,13 +3394,13 @@
       "masLarga": {
         "name": "LONGEST WORD",
         "command": "THE LONGEST!",
-        "hint": "FIND THE LONGEST WORD",
+        "hint": "FIND THE LONG WORD HIDDEN IN THE LETTERS",
         "best": "YOUR BEST WORD",
         "target": "THE LONGEST HAS {{n}} LETTERS",
         "done": "GOT IT!",
         "doneYou": "GOT IT! FIND MORE WITH {{n}} LETTERS: +{{points}} EACH",
         "explain": {
-          "1": "YOU HAVE 60 s TO MAKE THE LONGEST WORD WITH THE LETTERS",
+          "1": "THE LETTERS HIDE A LONG WORD. YOU HAVE 60 s TO FIND IT",
           "2": "THE TV SHOWS HOW MANY LETTERS EACH PLAYER'S BEST WORD HAS, BUT NOT WHICH ONE",
           "3": "WHOEVER FINDS THE LONGEST LOOKS FOR OTHERS JUST AS LONG; THE REST SCORE BY THE SIZE OF THEIRS",
           "2_phones": "YOU'LL SEE HOW MANY LETTERS THE LONGEST ONE HAS"
@@ -3878,6 +3878,37 @@
         "verdict": {
           "right": "RIGHT ON TIME!",
           "none": "NOT DROPPED"
+        }
+      },
+      "diez": {
+        "name": "TEN LETTERS",
+        "command": "TEN LETTERS!",
+        "hint": "RANDOM LETTERS: THE LONGEST WORD WINS",
+        "vote": "HOW MANY VOWELS DO YOU WANT?",
+        "vowels_one": "{{count}} VOWEL",
+        "vowels_other": "{{count}} VOWELS",
+        "team": "TEAM: {{n}} / {{total}} LETTERS",
+        "has": "HAS ONE!",
+        "none": "NO WORD",
+        "secret": "HOW LONG EACH ONE IS COMES OUT AT THE END",
+        "yours": "YOUR WORD",
+        "longest": "THE LONGEST!",
+        "best": "THE LONGEST POSSIBLE: {{word}} ({{n}})",
+        "explain": {
+          "1": "VOTE HOW MANY VOWELS COME OUT, 3 TO 6, AND 10 RANDOM LETTERS DROP",
+          "2": "YOU HAVE 30 s TO MAKE THE LONGEST WORD. ANY WORD THAT EXISTS COUNTS",
+          "3": "3 ROUNDS. 10 POINTS A LETTER AND +50 FOR THE LONGEST OF EACH ROUND"
+        },
+        "role": {
+          "1": "VOTE HOW MANY VOWELS YOU WANT",
+          "2": "TYPE THE LONGEST WORD YOU CAN. A LONGER ONE REPLACES IT",
+          "3": "KEEP YOURS QUIET: THE OTHERS COME OUT AT THE END"
+        },
+        "refuse": {
+          "short": "4 LETTERS AT LEAST",
+          "letters": "{{word}}: LETTERS MISSING",
+          "notWord": "{{word}} ISN'T A WORD",
+          "done": "YOU HAVE ONE AS LONG OR LONGER"
         }
       },
       "gritos": {

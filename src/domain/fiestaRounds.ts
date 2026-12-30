@@ -65,7 +65,7 @@ export interface FiestaRounds {
 
 const isRefused = (t: Try) => t[2] !== undefined;
 /** Not a word that isn't good: sent at the wrong moment, or twice */
-const TIMING = new Set(["turn", "wait", "repeat", "early", "done"]);
+const TIMING = new Set(["turn", "wait", "repeat", "early", "done", "short"]);
 /** …and in these ones only what was typed is a word: the rest are taps on
  *  what was on the screen */
 const TAPPED = new Set(["existe", "intrusa", "correcta", "rellena", "pesca", "parejas", "falso", "abecedario", "gritos"]);

@@ -127,10 +127,12 @@ function SinLaEPhone({ round, mine, meId, send }: PhoneProps<SinLaERound>) {
 
 /** Letters that change places every `every` ms (same order on every
  *  screen: the slot of time is the seed) */
-export function DancingTiles({ letters, every, size }: { letters: string[]; every: number; size?: "sm" | "lg" }) {
+export function DancingTiles({ letters, every, size, from }: { letters: string[]; every: number; size?: "sm" | "lg"; from?: number }) {
   // A render when the slot changes, not four a second (and none until they
   // have all dropped in)
   const [startsAt] = useState(() => {
+    // (letters of their own turn, not the round's)
+    if (from !== undefined) return from;
     const s = useFiestaStore.getState();
     return s.phase === "play" ? s.deadline - s.phaseMs : 0;
   });
@@ -147,7 +149,7 @@ export function DancingTiles({ letters, every, size }: { letters: string[]; ever
     return () => clearTimeout(id);
   }, [every, startsAt]);
   const order = useMemo(() => shuffle(letters, seededRng(slot)), [letters, slot]);
-  const ref = useDropIn<HTMLDivElement>();
+  const ref = useDropIn<HTMLDivElement>(from);
   return (
     <div ref={ref} className={`selectedWord fiesta-tiles ${size ? `fiesta-tiles--${size}` : ""}`}>
       {order.map((c, i) => (

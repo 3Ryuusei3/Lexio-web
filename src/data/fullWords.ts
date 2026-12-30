@@ -14,5 +14,15 @@ export function unpackWords(packed: string): string[] {
   return (packed.match(/\d\D+/g) ?? []).map((k) => (prev = prev.slice(0, Number(k[0])) + k.slice(1)));
 }
 
+/** The ones of exactly 10 letters, for DIEZ LETRAS: every other list stops at
+ *  9 (src/scripts/generateTenWords.cjs) */
+const TEN_LOADERS = {
+  es: () => import("./es-ten.json"),
+  en: () => import("./en-ten.json"),
+};
+
+export const loadTenWords = (language: "es" | "en"): Promise<string[]> =>
+  TEN_LOADERS[language]().then((m) => unpackWords(m.default.packed));
+
 export const loadFullWords = (language: "es" | "en"): Promise<string[]> =>
   LOADERS[language]().then((m) => unpackWords(m.default.packed));

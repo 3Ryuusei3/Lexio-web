@@ -5674,7 +5674,8 @@ html.mobile body.kb-reserve .fiesta-captain__row {
 .fiesta-grid__games {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.5rem 0.625rem;
+  // (28 games fit a 1280×720 TV without a scroll)
+  gap: 0.375rem 0.625rem;
 }
 .fiesta-grid__game {
   position: relative;
@@ -7788,4 +7789,197 @@ html.mobile .fiesta-party-options.is-many .fiesta-party-options__list {
 }
 .fiesta-podium__unsaved {
   align-self: center;
+}
+
+// ── DIEZ LETRAS (Dec 2026) ───────────────────────────────────────────────
+.fiesta-tv .fiesta-diez {
+  gap: 1.5rem;
+
+  .fiesta-fuse {
+    width: min(100%, 60rem);
+  }
+  .fiesta-hint {
+    font-size: 1.5rem;
+  }
+  // Ten in a row, whatever the screen
+  .fiesta-tiles.fiesta-tiles--lg {
+    flex-wrap: nowrap;
+    width: min(100%, 68rem);
+
+    .selectedLetter {
+      flex: 0 1 6rem;
+      width: auto;
+      min-width: 0;
+      height: 6rem;
+      font-size: 3.75rem;
+    }
+  }
+}
+// A vote drawn: ten tiles, the vowels in yellow
+.fiesta-diez__mix {
+  display: flex;
+  gap: 0.1875rem;
+
+  i {
+    width: 1.125rem;
+    height: 1.125rem;
+    background: var(--clr-cream);
+    border: 0.125rem solid var(--clr-ink);
+    border-radius: 0.3125rem;
+  }
+  i.is-vowel {
+    background: var(--clr-accent-primary);
+  }
+}
+.fiesta-diez__options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.25rem;
+  width: min(100%, 68rem);
+  margin-bottom: 0.75rem;
+}
+.fiesta-diez__option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.75rem 0.75rem 1rem;
+  background: var(--clr-dark);
+  background-clip: padding-box;
+  border: var(--ink-w-lg) solid var(--clr-ink);
+  border-radius: 1.25rem;
+  box-shadow: 0 0.375rem 0 var(--clr-ink);
+
+  > b {
+    font-family: var(--font-display);
+    font-size: 5rem;
+    font-weight: 400;
+    line-height: 1;
+    color: var(--clr-cream);
+    text-shadow: 0 0.1875rem 0 var(--clr-ink);
+  }
+  // (their room is there from the start: nothing jumps; twelve fit in two rows)
+  .fiesta-voters {
+    flex-wrap: wrap;
+    justify-content: center;
+    align-content: flex-start;
+    min-height: 2.5rem;
+  }
+}
+// Everyone's word, the longest first
+.fiesta-diez__words {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.625rem 1rem;
+  width: min(100%, 68rem);
+}
+.fiesta-diez__word {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.3125rem 0.875rem 0.3125rem 0.5rem;
+  color: var(--clr-cream);
+  background: var(--clr-dark);
+  background-clip: padding-box;
+  border: var(--ink-w) solid var(--clr-ink);
+  border-radius: 0.875rem;
+
+  // (as wide as its letters; the points, at the other end)
+  .word {
+    flex: none;
+    width: max-content;
+    margin-right: auto;
+  }
+  .letter {
+    width: 2.25rem;
+    height: 2.25rem;
+    font-size: 1.375rem;
+  }
+  > b {
+    font-size: 1.5rem;
+    font-weight: 400;
+  }
+  &.is-top {
+    color: var(--clr-ink);
+    background-color: var(--clr-still);
+  }
+}
+.fiesta-diez__none {
+  flex: 1;
+  font-size: 1.125rem;
+  text-align: left;
+  color: var(--clr-muted);
+}
+.fiesta-tv .fiesta-diez.is-many {
+  gap: 0.75rem;
+
+  .fiesta-tiles.fiesta-tiles--lg .selectedLetter {
+    flex-basis: 4.5rem;
+    height: 4.5rem;
+    font-size: 2.75rem;
+  }
+  .fiesta-diez__words {
+    gap: 0.25rem 1rem;
+  }
+  .fiesta-diez__word {
+    padding-block: 0.125rem;
+
+    .letter {
+      width: 1.875rem;
+      height: 1.875rem;
+      font-size: 1.1875rem;
+    }
+  }
+}
+// The phone: four buttons to vote
+.fiesta-diez__votes {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 11rem);
+  align-content: center;
+  gap: 0.75rem;
+  min-height: 0;
+  padding-bottom: 0.375rem;
+}
+.btn.fiesta-diez__vote {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 0.25rem;
+  color: var(--clr-cream);
+  background: var(--clr-dark);
+
+  // (a tap leaves the hover on: it stays as it was)
+  &:hover {
+    color: var(--clr-cream);
+    background: var(--clr-dark);
+  }
+  b {
+    color: var(--clr-cream);
+    font-size: 4rem;
+    font-weight: 400;
+    line-height: 1;
+  }
+  .fiesta-diez__mix {
+    gap: 0.125rem;
+
+    i {
+      width: 0.8125rem;
+      height: 0.8125rem;
+      border-width: 0.0938rem;
+      border-radius: 0.25rem;
+    }
+  }
+}
+// (the lowest phones leave no gap: the card, at an angle, touched the words)
+.fiesta-diez__mine .fiesta-whose {
+  margin-top: 0.5rem;
 }

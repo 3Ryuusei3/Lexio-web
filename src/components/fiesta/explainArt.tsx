@@ -69,6 +69,9 @@ const EX: Record<Lang, Record<string, string>> = {
     abc3: "ZAPATO",
     shout: "CAMINO",
     shoutMix: "NOCIMA",
+    ten: "TPAMSLORIA",
+    tenLong: "MARIPOSA",
+    tenShort: "PALOS",
   },
   en: {
     real: "CASTLE",
@@ -126,6 +129,9 @@ const EX: Record<Lang, Record<string, string>> = {
     abc3: "ZEBRA",
     shout: "YELLOW",
     shoutMix: "LOWLEY",
+    ten: "NSAEHTLIPO",
+    tenLong: "HOSPITAL",
+    tenShort: "PLANE",
   },
 };
 
@@ -436,6 +442,26 @@ export function explainArt(game: FiestaGameId): React.ReactNode[] {
           <Row>
             <Opt tone="bad">{x.w1}</Opt>
             <Chip>{x.secs}</Chip>
+          </Row>
+        </Col>,
+      ];
+    case "diez":
+      return [
+        <Phone key={1} who="A" color={YELLOW}>
+          <Opt>3</Opt>
+          <Opt tone="press">4</Opt>
+          <Opt>5</Opt>
+          <Opt>6</Opt>
+        </Phone>,
+        <Tiles key={2} v={x.ten} small />,
+        <Col key={3}>
+          <Row>
+            <BoardWord word={x.tenLong} shown />
+            <Chip>+130</Chip>
+          </Row>
+          <Row>
+            <BoardWord word={x.tenShort} shown />
+            <Chip>+50</Chip>
           </Row>
         </Col>,
       ];

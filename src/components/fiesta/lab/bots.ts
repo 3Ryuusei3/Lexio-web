@@ -18,6 +18,8 @@ import {
 import { obeys, wallWords } from "../../../modes/fiesta/games7";
 import { cuentaTotal, nextWord, wordsLeft } from "../../../modes/fiesta/games10";
 
+import { diezHand, diezWords } from "../../../modes/fiesta/games11";
+
 type Move = [number, FiestaAction];
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -160,6 +162,12 @@ export function botAction(s: FiestaRunState, id: number, accuracy: number): Move
         return o ? [[id, answer({ v: o.i, t: x.t })]] : [];
       }
       return [];
+    }
+    case "diez": {
+      if (x.phase === "vote") return x.votes[id] === undefined ? [[id, answer({ v: pickOne([3, 4, 4, 5, 5, 6]), t: x.t })]] : [];
+      if (x.phase !== "write" || Math.random() > 0.12) return [];
+      const words = [...diezWords(diezHand(r, x)!.letters)].filter((w) => w.length >= 5 && w.length <= 8);
+      return [[id, answer({ w: right ? pickOne(words) : "zzzz", t: x.t })]];
     }
     case "derrumbe": {
       if (Math.random() > 0.12) return [];

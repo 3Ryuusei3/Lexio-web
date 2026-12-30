@@ -17,6 +17,7 @@ import { focusInputWithoutScroll, primeMobileKeyboard } from "../../utils/mobile
 import { cleanWord, type Attempt } from "../../modes/fiesta/games2";
 import useFiestaStore, { type FiestaRunState } from "../../store/useFiestaStore";
 import { type FarolRound, type FarolX } from "../../modes/fiesta/games6";
+import type { DiezX } from "../../modes/fiesta/games11";
 import type { FiestaGameId } from "../../modes/fiesta/types";
 
 /** Games typed on the phone (COMPARTIR: only its typist) */
@@ -50,6 +51,11 @@ function farolTypes(x: FarolX | undefined, meId: number, turns: number): boolean
   return x.phase === "show" || x.votes[meId] !== undefined;
 }
 
+/** DIEZ LETRAS: writing, or once voted (that tap opens it). Its rules open no
+ *  keyboard: a vote goes first, and the words of each turn have the screen */
+const diezTypes = (x: DiezX | undefined, meId: number) =>
+  x?.phase === "write" || (x?.phase === "vote" && x.votes[meId] !== undefined);
+
 /** This player types in the game that's on (or about to start) */
 export function typesIn(s: Pick<FiestaRunState, "game" | "round">, meId: number | undefined): boolean {
   if (!s.game || meId === undefined || !TYPING_GAMES.has(s.game)) return false;
@@ -63,6 +69,7 @@ export function keepsKeyboard(
   s: Pick<FiestaRunState, "game" | "round" | "phase" | "roundNo" | "rounds" | "practice"> & Partial<Pick<FiestaRunState, "play">>,
   meId: number | undefined,
 ): boolean {
+  if (s.game === "diez") return s.phase === "play" && meId !== undefined && diezTypes(s.play?.x as DiezX | undefined, meId);
   if (!typesIn(s, meId)) return false;
   if (s.game === "farol" && s.phase === "play") return farolTypes(s.play?.x as FarolX | undefined, meId!, (s.round as FarolRound | null)?.turns.length ?? 0);
   if (s.phase === "result") return !s.practice && s.roundNo < s.rounds;

@@ -47,6 +47,7 @@ export const GAME_INFO: Record<FiestaGameId, GameInfo> = {
   cuenta: { kind: "short", teams: ["juntos"], minPlayers: 2 },
   abecedario: { kind: "short", teams: ["juntos"], minPlayers: 2 },
   gritos: { kind: "long", teams: ["juntos"], minPlayers: 2 },
+  diez: { kind: "long", teams: ["todos", "juntos"] },
 };
 
 /** Games a party can play (not the retired ones) */

@@ -9,6 +9,7 @@ import { derrumbe, tictac } from "./games7";
 import { falso, type FalsoRound } from "./games8";
 import { sopa } from "./games9";
 import { cuenta, gritos, abecedario } from "./games10";
+import { diez } from "./games11";
 import type { FiestaGameId } from "./types";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -42,6 +43,7 @@ export const GAMES: Record<FiestaGameId, GameDef<any>> = {
   cuenta,
   abecedario,
   gritos,
+  diez,
 };
 
 const STRINGS = (v: unknown): string[] => (Array.isArray(v) ? v.filter((w): w is string => typeof w === "string") : []);
@@ -81,6 +83,8 @@ export function wordsOfRound(game: FiestaGameId, round: unknown): string[] {
       // (the ones that surely come out; the rest of its bank may not)
       return STRINGS(r.bank).slice(0, 40);
     case "rellena":
+    case "diez":
+      // (DIEZ LETRAS: letters at random, no word was picked)
       return [];
     default:
       return Array.isArray(r.board) ? STRINGS(r.board) : STRINGS([r.word]);

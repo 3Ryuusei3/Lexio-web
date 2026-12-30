@@ -317,11 +317,13 @@ export const roundStartsAt = () => {
   return s.phase === "play" ? s.deadline - s.phaseMs : 0;
 };
 
-/** A round begins: its letters drop in, as in the other modes */
-export function useDropIn<E extends HTMLElement>() {
+/** A round begins: its letters drop in, as in the other modes (`startsAt`:
+ *  when their own clock starts, for a game with several) */
+export function useDropIn<E extends HTMLElement>(startsAt?: number) {
   const ref = useRef<E>(null);
   useLayoutEffect(() => {
-    if (ref.current) dropTiles(ref.current.querySelectorAll<HTMLElement>(":scope > .selectedLetter"), roundStartsAt());
+    if (ref.current) dropTiles(ref.current.querySelectorAll<HTMLElement>(":scope > .selectedLetter"), startsAt ?? roundStartsAt());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return ref;
 }
@@ -599,6 +601,7 @@ const GAME_COLORS: Record<string, string> = {
   cuenta: "var(--clr-still)",
   abecedario: "var(--clr-mirrored)",
   gritos: "var(--clr-accent-primary)",
+  diez: "var(--clr-win)",
 };
 export const gameColor = (game: string) => GAME_COLORS[game] ?? "var(--clr-accent-primary)";
 

@@ -50,6 +50,7 @@ export type FiestaGameId =
   | "falso"
   | "sopa"
   | "gritos"
+  | "diez"
   // Short (added later)
   | "destapa"
   | "unica"

@@ -17,6 +17,7 @@ import type { FarolRound, FarolX, TelepatiaRound } from "./games6";
 import type { TictacRound } from "./games7";
 import type { FalsoRound, FalsoX } from "./games8";
 import type { AbecedarioRound, AbecedarioX, CuentaRound } from "./games10";
+import { diezHand, type DiezRound, type DiezX } from "./games11";
 import type { FiestaGameId } from "./types";
 import { isWord, type Attempt } from "./words";
 
@@ -70,7 +71,7 @@ const ONE_ANSWER: FiestaGameId[] = ["existe", "intrusa", "rellena", "correcta"];
 const joined = (letters: string[]) => [letters.join("")];
 
 /** What the round showed, and its answer */
-export function shownIn(game: FiestaGameId, round: unknown): Pick<RoundDetail, "w" | "s"> {
+export function shownIn(game: FiestaGameId, round: unknown, play?: PlayState): Pick<RoundDetail, "w" | "s"> {
   switch (game) {
     case "existe": {
       const r = round as ExisteRound;
@@ -113,6 +114,12 @@ export function shownIn(game: FiestaGameId, round: unknown): Pick<RoundDetail, "
     case "falso": {
       const { boards } = round as FalsoRound;
       return { w: boards.flatMap((b) => b.words), s: boards.flatMap((b) => b.fakes.map((i) => b.words[i])).join(" ") };
+    }
+    case "diez": {
+      // (the letters that came out, of the ones that could have)
+      const x = play?.x as DiezX | undefined;
+      const hands = (x?.vowels ?? []).map((_, t) => diezHand(round as DiezRound, x!, t)!);
+      return { w: hands.map((h) => h.letters), s: hands.map((h) => h.best).join(" ") };
     }
     case "abecedario":
       return { w: (round as AbecedarioRound).words };
@@ -202,6 +209,9 @@ function putIn(game: FiestaGameId, round: unknown, was: PlayState, now: PlayStat
       const written = changed((was.x as { last?: Record<number, Attempt> })?.last, (now.x as { last?: Record<number, Attempt> })?.last).map(
         ([by, a]) => fromAttempt(by, a),
       );
+      if (game === "diez") {
+        return [...written, ...changed((was.x as DiezX).votes, (now.x as DiezX).votes).map(([by, v]) => ({ by, what: String(v) }))];
+      }
       if (game !== "farol") return written;
       const { options, votes } = now.x as FarolX;
       return [
@@ -250,7 +260,7 @@ export function stepDetail(log: DetailLog, prev: FiestaRunState, next: FiestaRun
   const ok = result.team === "juntos" ? !!result.teamOk : outcomes.some(([, o]) => o.ok);
   const idle = outcomes.filter(([id, o]) => o.ok === null && !a[id]).map(([id]) => Number(id));
   const round: RoundDetail = {
-    ...shownIn(prev.game, prev.round),
+    ...shownIn(prev.game, prev.round, prev.play),
     ok: ok ? 1 : 0,
     ms: Math.max(0, Math.round(now - open.at)),
     p: Object.fromEntries(outcomes.map(([id, o]) => [id, Math.round(o.points)])),

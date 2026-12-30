@@ -3379,13 +3379,13 @@
       "masLarga": {
         "name": "PALABRA MÁS LARGA",
         "command": "¡LA MÁS LARGA!",
-        "hint": "ENCUENTRA LA PALABRA MÁS LARGA",
+        "hint": "DESCUBRE LA PALABRA LARGA QUE ESCONDEN LAS LETRAS",
         "best": "TU MEJOR PALABRA",
         "target": "LA MÁS LARGA TIENE {{n}} LETRAS",
         "done": "¡LA TIENE!",
         "doneYou": "¡LA TIENES! BUSCA OTRAS DE {{n}} LETRAS: +{{points}} CADA UNA",
         "explain": {
-          "1": "TENÉIS 60 s PARA FORMAR LA PALABRA MÁS LARGA CON LAS LETRAS",
+          "1": "LAS LETRAS ESCONDEN UNA PALABRA LARGA. TENÉIS 60 s PARA DAR CON ELLA",
           "2": "LA TELE ENSEÑA CUÁNTAS LETRAS TIENE LA MEJOR DE CADA UNO, PERO NO CUÁL ES",
           "3": "QUIEN DA CON LA MÁS LARGA BUSCA OTRAS IGUAL DE LARGAS; LOS DEMÁS PUNTÚAN POR EL TAMAÑO DE LA SUYA",
           "2_phones": "VERÁS CUÁNTAS LETRAS TIENE LA MÁS LARGA QUE HAY"
@@ -3863,6 +3863,37 @@
         "verdict": {
           "right": "¡A TIEMPO!",
           "none": "SIN SOLTAR"
+        }
+      },
+      "diez": {
+        "name": "DIEZ LETRAS",
+        "command": "¡DIEZ LETRAS!",
+        "hint": "LETRAS AL AZAR: LA PALABRA MÁS LARGA GANA",
+        "vote": "¿CUÁNTAS VOCALES QUERÉIS?",
+        "vowels_one": "{{count}} VOCAL",
+        "vowels_other": "{{count}} VOCALES",
+        "team": "EQUIPO: {{n}} / {{total}} LETRAS",
+        "has": "¡TIENE UNA!",
+        "none": "SIN PALABRA",
+        "secret": "CUÁNTO MIDE CADA UNA SE VE AL FINAL",
+        "yours": "TU PALABRA",
+        "longest": "¡LA MÁS LARGA!",
+        "best": "LA MÁS LARGA POSIBLE: {{word}} ({{n}})",
+        "explain": {
+          "1": "VOTAD CUÁNTAS VOCALES SALEN, DE 3 A 6, Y CAEN 10 LETRAS AL AZAR",
+          "2": "TENÉIS 30 s PARA FORMAR LA PALABRA MÁS LARGA. VALE CUALQUIERA QUE EXISTA",
+          "3": "3 RONDAS. 10 PUNTOS POR LETRA Y +50 PARA LA MÁS LARGA DE CADA RONDA"
+        },
+        "role": {
+          "1": "VOTA CUÁNTAS VOCALES QUIERES",
+          "2": "ESCRIBE LA PALABRA MÁS LARGA QUE PUEDAS. SI DAS CON OTRA MÁS LARGA, LA CAMBIA",
+          "3": "NO DIGAS LA TUYA: LAS DEMÁS SE VEN AL FINAL"
+        },
+        "refuse": {
+          "short": "MÍNIMO 4 LETRAS",
+          "letters": "{{word}}: FALTAN LETRAS",
+          "notWord": "{{word}} NO EXISTE",
+          "done": "YA TIENES UNA IGUAL O MÁS LARGA"
         }
       },
       "gritos": {
