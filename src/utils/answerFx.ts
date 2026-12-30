@@ -9,6 +9,8 @@
  * - and a small stamp at the end of the field says which one it was.
  * Drawn over the page, by hand (nothing renders again while playing).
  */
+import { create } from "zustand";
+
 import "../answerFx.scss";
 
 export type Answer = "ok" | "wrong" | "repeated";
@@ -19,9 +21,20 @@ const SIGN: Record<Answer, string> = {
   wrong: "M4 4l9 9M13 4l-9 9",
   repeated: "M3 6h11M3 11h11",
 };
-const STAMP_MS = 850;
-const LEAVE_MS = 650;
-const RING_MS = 520;
+const STAMP_MS = 1100;
+const LEAVE_MS = 850;
+const RING_MS = 700;
+/** The flight: it comes off the field, crosses the board and lands (at this
+ *  share of it). Slow enough to be followed (at 0.3 s it was gone: the user) */
+const FLY_MS = 520;
+const FLY_MAX_MS = 750;
+const LANDS = 0.88;
+/** …and the board shows it as found just before */
+const TURNS = 0.8;
+
+/** The words on their way: until they land, WordList draws them as still to
+ *  find (the points and the sound don't wait) */
+export const useFlying = create<{ words: string[] }>(() => ({ words: [] }));
 
 /** A word's row on the board on screen */
 export const boardWord = (word?: string) =>
@@ -99,10 +112,21 @@ function putStamp(input: HTMLInputElement, kind: Answer) {
   );
 }
 
+/** What a word's flight takes, from its place on the board */
+const flight = (field: DOMRect, row?: DOMRect) =>
+  Math.min(FLY_MAX_MS, FLY_MS + (row ? Math.hypot(row.left - field.left, row.top - field.top) * 0.35 : 0));
+
 /** Call it as the word is sent (the field is emptied right then) */
 export function answerFx(input: HTMLInputElement | null, sent: string, kind: Answer) {
   const text = sent.trim().toLowerCase();
   if (!input || !text) return;
+  // (said now, before the board draws it as found)
+  const row = kind === "ok" ? boardWord(text) : null;
+  const duration = flight(input.getBoundingClientRect(), row?.getBoundingClientRect());
+  if (row) {
+    useFlying.setState((s) => ({ words: [...s.words, text] }));
+    setTimeout(() => useFlying.setState((s) => ({ words: s.words.filter((w) => w !== text) })), duration * TURNS);
+  }
   requestAnimationFrame(() => {
     // (still written: it wasn't taken, as with a boss that makes you wait)
     if (!input.isConnected || input.value.trim().toLowerCase() === text) return;
@@ -126,17 +150,17 @@ export function answerFx(input: HTMLInputElement | null, sent: string, kind: Ans
       const dy = to?.width ? to.top + to.height / 2 - from.top - from.height / 2 : -from.height;
       const scale = to?.width ? Math.min(1.7, Math.max(0.6, to.width / from.width)) : 1;
       const there = `translate(${dx}px, ${dy}px) scale(${scale})`;
-      const duration = Math.min(400, 240 + Math.hypot(dx, dy) * 0.3);
       play(
         ghost,
         [
-          { opacity: 1, transform: "none" },
-          { opacity: 1, transform: there, offset: 0.85 },
+          { opacity: 1, transform: "none", easing: "ease-out" },
+          { opacity: 1, transform: "translateY(-0.75em) scale(1.15)", offset: 0.25, easing: "cubic-bezier(0.45, 0, 0.35, 1)" },
+          { opacity: 1, transform: there, offset: LANDS },
           { opacity: 0, transform: there },
         ],
-        { duration, easing: "cubic-bezier(0.4, 0, 0.4, 1)" },
+        { duration },
       );
-      light(text, duration * 0.8);
+      light(text, duration * LANDS);
       return;
     }
 

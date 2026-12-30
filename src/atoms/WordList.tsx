@@ -1,4 +1,4 @@
-import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import Word from "../types/Word";
 import i18n from "i18next";
@@ -9,6 +9,7 @@ import Mechanics from "../types/Mechanics";
 import useMobileLayout from "../hooks/useMobileLayout";
 import { playSound, preloadSound } from "../utils/sound";
 import { WORDLIST_COLUMNS, wordColumn } from "../utils/wordColumns";
+import { useFlying } from "../utils/answerFx";
 
 interface WordListProps {
   words: Word[];
@@ -66,7 +67,7 @@ type WordListViewProps = Omit<
 };
 
 function WordListView({
-  words,
+  words: board,
   playerName,
   covered,
   wordPoints,
@@ -108,7 +109,7 @@ function WordListView({
   }, []);
 
   useEffect(() => {
-    const guessedCount = words.filter((w) => w.guessed).length;
+    const guessedCount = board.filter((w) => w.guessed).length;
     if (guessedCount > prevGuessedCountRef.current) {
       const effectiveVol = players === "multi" && role === "player" ? 0 : volume;
       if (audioRef.current) {
@@ -120,7 +121,13 @@ function WordListView({
       }
     }
     prevGuessedCountRef.current = guessedCount;
-  }, [words, players, role, volume]);
+  }, [board, players, role, volume]);
+  // (a word on its way from the field: found once it lands)
+  const flying = useFlying((s) => s.words);
+  const words = useMemo(
+    () => (flying.length ? board.map((w) => (flying.includes(w.word) ? { ...w, guessed: false } : w)) : board),
+    [board, flying],
+  );
   const wordRefs = useRef<(HTMLLIElement | null)[]>([]);
   // Pista: the longest word's first letters, and the first letter of every
   // other word that starts the same
