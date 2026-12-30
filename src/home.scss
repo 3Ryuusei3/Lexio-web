@@ -266,12 +266,15 @@ html:not(.mobile) .mode-top {
   &.home-mode--babel {
     --rest: 32.5rem;
   }
-  &.home-mode--daily,
+  &.home-mode--daily {
+    --rest: 32.1rem;
+  }
   &.home-mode--fiesta {
     --rest: 31.2rem;
   }
+  // (34.4 left it 1.4px over: enough to shrink this screen and the next ones)
   &.home-mode--sprint {
-    --rest: 34.4rem;
+    --rest: 34.5rem;
   }
   // (a game saved here: its box is tall, and what the mode is, is known)
   &.is-saved {
@@ -281,6 +284,10 @@ html:not(.mobile) .mode-top {
       display: none;
     }
   }
+}
+// (the daily, already played: its result goes under the board's facts)
+html:not(.mobile) .home__container:has(.daily-info-panel__result) > .home-mode--daily {
+  --rest: 34.7rem;
 }
 html:not(.mobile) .home__container:has(> .mode-top) {
   gap: 1rem;
@@ -1031,31 +1038,103 @@ html:not(.mobile)
 }
 
 // ── Phones: RANKING ───────────────────────────────────────────────────────
-// (as wide as their names)
-.ranking-home__modes .segmented-tabs__tab {
-  flex: 1 1 auto;
-  gap: 0.3125rem;
-  min-width: 0;
-  height: 2.75rem;
-  padding: 0 0.375rem;
-  font-size: 0.8125rem;
+// The modes: a tile each with its symbol in its colour; the one on screen,
+// filled and with its name (four names in a bar, over two bars more, were
+// ten tabs: too many, said the user)
+.ranking-home__modes {
+  display: flex;
+  gap: 0.5rem;
+  width: 100%;
+}
+.ranking-home__mode {
+  display: flex;
+  flex: 0 0 3rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 3rem;
+  padding: 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  line-height: 1;
   white-space: nowrap;
+  color: var(--mode) !important;
+  background: var(--clr-dark);
+  border: var(--ink-w) solid var(--clr-ink);
+  border-radius: 0.875rem;
+  box-shadow: 0 0.1875rem 0 var(--clr-ink);
 
+  &:hover {
+    background: var(--clr-bg-primary-dim);
+  }
   &.is-active,
   &.is-active:hover {
-    background-color: var(--mode);
+    flex: 1 1 auto;
+    color: var(--clr-ink) !important;
+    background: var(--mode);
+  }
+  // (the longest name: air at its sides)
+  &.home-mode--daily.is-active {
+    font-size: 1.125rem;
   }
 }
-// The difficulties: to be read and hit with a finger (the small tabs are
-// for desktop)
-.ranking-home .mobile-ranking .segmented-tabs--sm {
-  padding: 0.1875rem;
+// The difficulty: one button in its colour that opens the four
+.ranking-pick {
+  --pick: var(--clr-accent-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  height: 2.5rem;
+  padding: 0 0.75rem;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--pick) !important;
+  background: var(--clr-dark);
+  border: var(--ink-w) solid var(--clr-ink);
+  border-radius: 0.875rem;
+  box-shadow: 0 0.1875rem 0 var(--clr-ink);
 
-  .segmented-tabs__tab {
-    flex: 1 1 auto;
-    height: 2.375rem;
-    padding: 0 0.25rem;
-    font-size: 0.8125rem;
+  &:hover {
+    background: var(--clr-bg-primary-dim);
+  }
+  &--kids {
+    --pick: var(--clr-still);
+  }
+  &--easy {
+    --pick: var(--clr-win);
+  }
+  &--hard {
+    --pick: var(--clr-lose);
+  }
+  // (it opens something: down)
+  svg {
+    width: 0.875rem;
+    height: 0.875rem;
+    rotate: 90deg;
+  }
+}
+.ranking-pick-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  width: min(86vw, 20rem);
+
+  h2 {
+    margin: 0 0 0.25rem;
+  }
+  .ranking-pick {
+    width: 100%;
+    height: 3.25rem;
+    font-size: 1.25rem;
+
+    &.is-active,
+    &.is-active:hover {
+      color: var(--clr-ink) !important;
+      background: var(--pick);
+    }
   }
 }
 .mode-panels[hidden] {
@@ -1065,15 +1144,15 @@ html:not(.mobile)
 // comfortable height (--rank-rest: all the rest, with ten rows without
 // padding; --rank-foot: the player's own row under them, when it's there)
 .mobile .ranking-home {
-  --rank-rest: 38.25rem;
+  --rank-rest: 33.75rem;
   --rank-foot: 0rem;
 
   .ranking__grid.has-foot {
-    --rank-foot: 3rem;
+    --rank-foot: 4.5rem;
   }
   // (the daily, played: its sign and the note under the table)
   &.has-note {
-    --rank-rest: 39.75rem;
+    --rank-rest: 35.25rem;
   }
   .ranking .ranking__row:not(.ranking__row--head) {
     padding-block: 0.125rem;
@@ -1084,16 +1163,16 @@ html:not(.mobile)
     padding-block: clamp(
       0rem,
       calc((100dvh - var(--rank-rest) - var(--rank-foot) - var(--nav-safe)) / 20),
-      0.5rem
+      0.75rem
     );
   }
   // (CLÁSICO's, in its menu: the mode's name and its tabs over it)
   .mobile .ranking-home--in-mode {
-    --rank-rest: 44.75rem;
+    --rank-rest: 41.25rem;
   }
   @media (min-aspect-ratio: 1/2) {
     .mobile .ranking-home--in-mode {
-      --rank-rest: 39.75rem;
+      --rank-rest: 36.25rem;
     }
   }
 }
@@ -1108,14 +1187,10 @@ html:not(.mobile)
   overflow: visible;
   filter: drop-shadow(0 0.125rem 0 var(--clr-ink));
 }
-// (four modes: no room for their symbols beside the names)
-.mobile .ranking-home__symbol {
-  display: none;
-}
 .ranking-home__symbol {
   display: grid;
   place-items: center;
-  font-size: 1rem;
+  font-size: 1.375rem;
   line-height: 1;
 }
 

@@ -51,9 +51,12 @@ import {
 } from "./ArcadeParts";
 import Chevron from "../../atoms/Chevron";
 
-/** An era's end opens with its table, not with its last level's points: that
- *  screen is archived (ArcadeRoundScoreLines), `true` brings it back */
-const LEVEL_SCORE_AT_ERA_END: boolean = false;
+/** An era's last level ends as any other, and the walk to the next one tells
+ *  the era is over (asked for by the user: its own screen mixed the era's
+ *  points with that level's words). The screens it had are archived (its last
+ *  level line by line, ArcadeRoundScoreLines, and then ArcadeEraScore):
+ *  `true` brings them back */
+const ERA_END_SCREENS: boolean = false;
 
 type Step = "score" | "eraScore" | "next" | "life";
 
@@ -89,16 +92,23 @@ function useLastWords() {
 export function PlayedWords({
   last,
   prefix,
+  summed,
   counting,
   shown,
   settled,
+  view,
+  onView,
 }: {
   last: RoundOutcome;
+  /** Their points are in the sum beside: not in the title too */
+  summed?: boolean;
   /** Before the title (an era's end: which level they are from) */
   prefix?: string;
   counting?: boolean;
   shown?: boolean;
   settled?: boolean;
+  view?: string | null;
+  onView?: (view: string | null) => void;
 }) {
   const words = useLastWords();
   const myName = useMyName();
@@ -107,21 +117,28 @@ export function PlayedWords({
       why
       words={words}
       scores={last.wordScores}
-      total={last.points.letters}
+      total={summed ? undefined : last.points.letters}
       prefix={prefix}
       playerName={myName}
       counting={counting}
       shown={shown}
       settled={settled}
+      view={view}
+      onView={onView}
     />
   );
 }
+
+/** All its words found. (Not the prize for the whole board: the golden words'
+ *  extra gets there with one missing) */
+export const useWasPerfect = (last: RoundOutcome) =>
+  !!useArcadeStore((s) => s.run.perfectLevels)?.includes(last.level);
 
 /** What a level gave besides its words (tiles or lines: PointsExtras) */
 export function useLevelExtras(last: RoundOutcome): PointsExtra[] {
   const { t } = useTranslation();
   const p = last.points;
-  const perfect = p.quality >= 150;
+  const perfect = useWasPerfect(last);
   const threshold = p.threshold > 0;
   const texts: Record<LevelExtra["key"], Pick<PointsExtra, "label" | "detail" | "good">> = {
     speed: { label: t("wordPoints.speed"), detail: t("wordPoints.speedDetail", { s: last.secondsLeft }) },
@@ -131,7 +148,7 @@ export function useLevelExtras(last: RoundOutcome): PointsExtra[] {
     },
     board: perfect
       ? { label: t("wordPoints.perfect"), detail: t("wordPoints.perfectDetail"), good: true }
-      : { label: t("wordPoints.board", { pct: last.completionPct }), detail: t("wordPoints.boardDetail") },
+      : { label: t("wordPoints.board", { pct: Math.min(99, last.completionPct) }), detail: t("wordPoints.boardDetail") },
     level: threshold
       ? { label: t("wordPoints.threshold"), detail: t("wordPoints.thresholdDetail", { level: last.level }) }
       : { label: t("wordPoints.level", { level: last.level }), detail: t("wordPoints.levelDetail") },
@@ -164,12 +181,12 @@ export default function ArcadeBetween({ onAdvance, canAdvance, waiting = false }
 function ArcadeSteps({ onAdvance, canAdvance }: Props) {
   const last = useArcadeStore((s) => s.last);
   const [step, setStep] = useState<Step>(
-    last?.repeat ? "life" : last?.eraEnd && !LEVEL_SCORE_AT_ERA_END ? "eraScore" : "score",
+    last?.repeat ? "life" : "score",
   );
   if (!last) return null;
   if (step === "life") return <ArcadeLifeUsed last={last} onAdvance={onAdvance} canAdvance={canAdvance} />;
   if (step === "score")
-    return last.eraEnd ? (
+    return last.eraEnd && ERA_END_SCREENS ? (
       <ArcadeRoundScoreLines last={last} onNext={() => setStep("eraScore")} />
     ) : (
       <ArcadeLevelScore last={last} onNext={() => setStep("next")} />
@@ -180,10 +197,10 @@ function ArcadeSteps({ onAdvance, canAdvance }: Props) {
       <ArcadeEraScore
         last={last}
         onNext={() => setStep("next")}
-        onBack={LEVEL_SCORE_AT_ERA_END ? () => setStep("score") : undefined}
+        onBack={() => setStep("score")}
       />
     );
-  return <ArcadeNext last={last} onAdvance={onAdvance} canAdvance={canAdvance} onBack={() => setStep(last.eraEnd ? "eraScore" : "score")} />;
+  return <ArcadeNext last={last} onAdvance={onAdvance} canAdvance={canAdvance} onBack={() => setStep(last.eraEnd && ERA_END_SCREENS ? "eraScore" : "score")} />;
 }
 
 /** The box every screen shares: corner buttons, pills, ribbon, content and
@@ -412,7 +429,7 @@ function ArcadeNext({
       map={<ArcadeMap level={level} />}
       action={
         <StartButton
-          label={last.eraEnd ? t("arcade.startEra", { era }) : t("arcade.startLevel", { level })}
+          label={t("arcade.startLevel", { level })}
           onAdvance={onAdvance}
           canAdvance={canAdvance}
           onBack={onBack}
@@ -503,7 +520,7 @@ function ArcadeEraScore({ last, onNext, onBack }: { last: RoundOutcome; onNext: 
         </button>
       )}
       <button type="button" className="btn babel-climb-btn" onClick={onNext} autoFocus>
-        {t("arcade.tabNext", { level: next })} ›
+        {t("arcade.tabNext", { level: next })}
       </button>
     </div>
   );

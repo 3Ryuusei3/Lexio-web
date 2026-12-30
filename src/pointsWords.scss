@@ -55,6 +55,11 @@
     font-variant-numeric: tabular-nums;
     color: var(--clr-cream);
   }
+  // (touch screens too: tapped, it stays hovered, and with nothing said here
+  // it took every button's yellow, under yellow letters)
+  &:hover {
+    background-color: #4b1a92;
+  }
   @media (hover: hover) {
     &:hover {
       background-color: #5d28ab;
@@ -80,9 +85,12 @@
     b {
       color: #4a2600;
     }
+    &:hover {
+      background-color: #e9b22c;
+    }
     @media (hover: hover) {
       &:hover {
-        background-color: #f7c84a;
+        background-color: #ffe9a8;
       }
     }
   }
@@ -93,11 +101,11 @@
   min-height: 1.5rem;
   padding-block: 0.125rem;
 }
-.points-words.is-counting li {
+.points-words.is-counting .points-words__list > li {
   animation: points-in 0.24s ease-out both;
   animation-delay: calc(var(--i) * 28ms);
 }
-.points-words.is-pending li {
+.points-words.is-pending .points-words__list > li {
   opacity: 0;
   animation: none;
 }
@@ -224,6 +232,178 @@
     background-color: var(--clr-dark);
   }
 }
+// ── The sum (PointsSheet): a line each, one column of numbers, the total ──
+.points-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  min-width: 0;
+  min-height: 0;
+}
+.babel-panel.points-sheet__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  padding: 1rem 0.5rem 0.5rem;
+}
+.points-sheet__lines {
+  // (every number over the total's)
+  --side: calc(0.75rem + var(--ink-w));
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  > li + li {
+    border-top: 0.0625rem solid rgb(255 255 255 / 0.12);
+  }
+  small {
+    display: inline;
+    margin: 0 0 0 0.25rem;
+    font-size: 0.75rem;
+    color: var(--clr-text-secondary);
+    opacity: 1;
+  }
+  b {
+    font-size: 1.1875rem;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+}
+.points-extras__item.points-sheet__mult b {
+  color: #ff9dc0;
+}
+.points-sheet__line,
+html button.points-sheet__line,
+html button.points-sheet__line:hover,
+html button.points-sheet__line:active {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.25rem var(--side);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  line-height: 1.15;
+  letter-spacing: inherit;
+  text-align: left;
+  color: var(--clr-cream) !important;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  transform: none;
+
+  // (by the name of what opens)
+  svg {
+    width: 0.625em;
+    height: 0.625em;
+    margin-left: 0.125em;
+  }
+}
+@media (hover: hover) {
+  html button.points-sheet__line:hover {
+    background: rgb(255 255 255 / 0.08);
+  }
+}
+// The level's: yellow. The game's, apart: blue (chosen by the user)
+.points-bar.points-sheet__total {
+  margin: 0;
+  padding: 0.4375rem 0.75rem;
+  background-color: var(--clr-accent-primary);
+
+  > span {
+    font-size: 1rem;
+    text-align: left;
+  }
+  > b {
+    font-size: 1.625rem;
+  }
+}
+.points-bar.points-sheet__score {
+  margin: 0;
+  // (its number under the total's)
+  padding: 0.4375rem calc(1.25rem + var(--ink-w));
+
+  > span {
+    font-size: 1rem;
+    text-align: left;
+  }
+  > b {
+    font-size: 1.625rem;
+    font-variant-numeric: tabular-nums;
+  }
+}
+.mobile .points-sheet {
+  gap: 0.5rem;
+  // (its title's pill, clear of the words' box)
+  margin-top: 0.375rem;
+
+  .points-sheet__panel {
+    gap: 0.1875rem;
+  }
+  // (low bars: with 24 words and five lines it all fits)
+  .points-sheet__total,
+  .points-sheet__score {
+    padding-block: 0.25rem;
+
+    > b {
+      font-size: 1.5rem;
+    }
+  }
+}
+html:not(.mobile) .points-sheet {
+  gap: 0.875rem;
+
+  .points-sheet__panel {
+    flex: 1 1 auto;
+    padding: 1.25rem 0.75rem 0.75rem;
+  }
+  .points-sheet__lines {
+    flex: 1 1 auto;
+    justify-content: space-evenly;
+
+    > li {
+      flex: 0 1 4rem;
+      align-items: stretch;
+    }
+    .points-sheet__line {
+      font-size: 1.1875rem !important;
+    }
+    small {
+      display: block;
+      margin: 0.125rem 0 0;
+      font-size: 0.8125rem;
+    }
+    b {
+      font-size: 1.5rem;
+    }
+  }
+  .points-sheet__total {
+    padding: 0.625rem 0.75rem;
+
+    > span {
+      font-size: 1.125rem;
+    }
+    > b {
+      font-size: 2rem;
+    }
+  }
+  .points-sheet__score {
+    padding: 0.5rem calc(1.5rem + var(--ink-w));
+
+    > span {
+      font-size: 1.125rem;
+    }
+
+    > b {
+      font-size: 1.875rem;
+    }
+  }
+}
 .points-layout__note {
   margin: -0.25rem 0 0;
   font-size: 0.75rem;
@@ -328,7 +508,7 @@ html:not(.mobile) .arcade-screen--final .arcade-era-score.is-split {
   .arcade-final__words {
     min-height: 0;
   }
-  .points-bar {
+  .points-bar:not(.word-why__total) {
     flex: none;
 
     > span {
@@ -651,6 +831,26 @@ html .points-words__title:active {
         #ffe27a 100%
       );
     }
+    // (FICHA DE ORO's letter: the X it has on the board)
+    > .is-x {
+      position: relative;
+
+      &::after {
+        content: "X";
+        position: absolute;
+        top: -0.4375rem;
+        left: -0.375rem;
+        padding: 0 0.25em;
+        font-size: 0.6875rem;
+        line-height: 1.4;
+        color: var(--clr-ink);
+        text-shadow: none;
+        background: var(--clr-accent-primary);
+        border: 0.125rem solid var(--clr-ink);
+        border-radius: 0.4em;
+        rotate: -6deg;
+      }
+    }
     small {
       margin-top: 0.0625rem;
       font-size: 0.75rem;
@@ -664,7 +864,8 @@ html .points-words__title:active {
       grid-template-columns: auto minmax(0, 1fr) auto;
       align-items: center;
       column-gap: 0.625rem;
-      padding: 0.4375rem 0;
+      // (its number, over the total's under it)
+      padding: 0.4375rem calc(0.875rem + var(--ink-w));
       font-family: var(--font-display);
       font-size: 1rem;
       line-height: 1.15;
@@ -674,10 +875,6 @@ html .points-words__title:active {
     }
     li:first-child {
       border-top: 0;
-    }
-    // (with no card's sign, from the edge)
-    li > span:first-child:not(.babel-score__tile) {
-      grid-column: 1 / 3;
     }
     small {
       display: block;
@@ -692,27 +889,6 @@ html .points-words__title:active {
       color: var(--clr-accent-primary);
     }
   }
-  &__words {
-    display: flex;
-    flex-wrap: wrap;
-    grid-column: 1 / -1;
-    gap: 0.25rem;
-    margin-top: 0.375rem;
-
-    > span {
-      padding: 0.1875rem 0.4375rem;
-      font-size: 0.8125rem;
-      line-height: 1.1;
-      color: var(--clr-accent-primary);
-      background: #4b1a92;
-      border-radius: 0.375rem;
-    }
-    i {
-      font-style: normal;
-      color: var(--clr-cream);
-    }
-  }
-  h3.is-minus,
   ul.word-why__lines b.is-minus {
     color: #ff9dc0;
   }
@@ -724,42 +900,426 @@ html .points-words__title:active {
       text-align: left;
     }
   }
-  .btn.word-why__meaning {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.375rem;
-    width: 100%;
-    margin-top: 0.75rem;
-    font-size: 1rem;
-    text-decoration: none;
+}
+.word-why__card {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+  overflow: hidden;
+  // (the tiles' and the bar's shadows)
+  padding-bottom: 0.3125rem;
 
-    svg {
-      width: 0.625em;
-      height: 0.625em;
+  > * {
+    flex: none;
+  }
+}
+// (with many reasons only they scroll: the total is always seen)
+.word-why__sum {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-height: 0;
+
+  > .word-why__lines {
+    min-height: 0;
+    overflow-y: auto;
+  }
+  > .word-why__total {
+    flex: none;
+  }
+}
+.word-why__card > .word-why__sum {
+  flex: 0 1 auto;
+  width: 100%;
+  min-height: 0;
+}
+.word-why__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-family: var(--font-display);
+  font-size: 1.625rem;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  // (over the links' own colour)
+  color: var(--clr-accent-primary) !important;
+
+  svg {
+    width: 0.5em;
+    height: 0.5em;
+  }
+  @media (hover: hover) {
+    &:hover {
+      text-decoration: underline;
+      text-decoration-thickness: 0.08em;
+      text-underline-offset: 0.16em;
     }
   }
 }
-html:not(.mobile) .modal__content.word-why {
-  width: 27rem;
-  max-width: calc(100vw - 4rem);
 
-  &.word-why--all {
-    width: 54rem;
+// All the words' reasons: sign | name and how many words | what it weighs |
+// its points; a tap opens its words under it
+.word-why__sides {
+  --side: calc(0.875rem + var(--ink-w));
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 0;
+  overflow-y: auto;
 
-    &.is-single {
-      width: 32rem;
+  > section {
+    flex: none;
+    margin: 0 !important;
+  }
+  h3 {
+    margin: 0;
+    padding: 0 var(--side) 0.25rem;
+    font-size: 1rem;
+    border-bottom: 0.125rem solid rgb(255 255 255 / 0.2);
+  }
+  .is-minus h3,
+  .is-minus .word-why__row > b {
+    color: #ff9dc0;
+  }
+  li + li {
+    border-top: 0.0625rem solid rgb(255 255 255 / 0.12);
+  }
+}
+.word-why .word-why__row,
+.word-why button.word-why__row:hover,
+.word-why button.word-why__row:active {
+  display: grid;
+  grid-template:
+    "sign name weight points" auto
+    "sign count weight points" auto / 1.625rem minmax(0, 1.75fr) minmax(0, 1fr) minmax(3.25rem, auto);
+  align-items: center;
+  column-gap: 0.625rem;
+  width: 100%;
+  margin: 0;
+  padding: 0.4375rem var(--side);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: inherit;
+  text-align: left;
+  color: var(--clr-cream);
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  transform: none;
+
+  > .babel-score__tile {
+    grid-area: sign;
+  }
+  > b {
+    grid-area: points;
+    justify-self: end;
+    font-size: 1.25rem;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    color: var(--clr-accent-primary);
+  }
+}
+.word-why .word-why__row > .word-why__reason {
+  grid-area: name;
+  // (a button's text is ink)
+  color: var(--clr-cream);
+}
+.word-why .word-why__count {
+  display: flex;
+  grid-area: count;
+  align-items: center;
+  gap: 0.3125rem;
+  font-size: 0.75rem;
+  color: var(--clr-text-secondary);
+
+  svg {
+    flex: none;
+    width: 0.75em;
+    height: 0.75em;
+    transform: rotate(90deg);
+    transition: transform 0.15s;
+  }
+}
+.word-why .is-open .word-why__count svg {
+  transform: rotate(-90deg);
+}
+.word-why button.word-why__row > .word-why__count {
+  color: var(--clr-cream);
+}
+@media (hover: hover) {
+  .word-why button.word-why__row:hover {
+    background: rgb(255 255 255 / 0.08);
+  }
+}
+.word-why__weight {
+  grid-area: weight;
+  height: 0.5rem;
+  overflow: hidden;
+  background: rgb(0 0 0 / 0.25);
+  border-radius: 1rem;
+
+  > i {
+    display: block;
+    min-width: 0.25rem;
+    height: 100%;
+    background: var(--clr-accent-primary);
+    border-radius: inherit;
+    transform-origin: left;
+    animation: weight-in 0.45s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  }
+  .is-minus & > i {
+    background: #ff9dc0;
+  }
+}
+@keyframes weight-in {
+  from {
+    transform: scaleX(0);
+  }
+}
+.word-why p.word-why__words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.875rem;
+  margin: 0;
+  // (under the name)
+  padding: 0 var(--side) 0.625rem calc(var(--side) + 2.25rem);
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  line-height: 1.2;
+  text-align: left;
+  color: var(--clr-cream);
+
+  > span {
+    white-space: nowrap;
+  }
+  b {
+    font-weight: 400;
+    color: var(--clr-accent-primary);
+  }
+}
+.word-why .is-minus > .word-why__words b {
+  color: #ff9dc0;
+}
+// (the signs of what isn't a card)
+.babel-score__tile {
+  &--letters {
+    background: var(--clr-cream);
+  }
+  &--gold {
+    background: linear-gradient(175deg, #fff4b8, #f7d04a 30%, #e0a20c 60%, #ffe27a);
+  }
+  // (the logo's X over its step's gradient)
+  .lexio-x {
+    width: 74%;
+    height: 74%;
+  }
+  &--guard {
+    background: var(--clr-dark);
+    border-color: var(--clr-lose);
+
+    .boss-icon {
+      width: 104%;
+      height: 104%;
     }
   }
-  .word-why__sides {
-    display: grid;
-    grid-auto-columns: minmax(0, 1fr);
-    grid-auto-flow: column;
-    gap: 2.25rem;
+  &--lexio1 {
+    background: linear-gradient(135deg, var(--lexio-1));
+  }
+  &--lexio2 {
+    background: linear-gradient(135deg, var(--lexio-2));
+  }
+  &--lexio3 {
+    background: linear-gradient(135deg, var(--lexio-3));
+  }
+}
+.word-why__at {
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  white-space: nowrap;
+  color: var(--clr-text-secondary);
+}
 
-    section + section {
-      margin-top: 0;
+// Computers: in the words' own box, which keeps its size (they stay under
+// it, unseen): the word, its tiles, what added and took, and its total, all
+// centred (chosen by the user over two halves side by side)
+.points-words.is-told > .points-words__list {
+  visibility: hidden;
+}
+.word-why--inline {
+  position: absolute;
+  inset: 1.25rem 1rem 0.875rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+
+  // (back on the left, as everywhere; the other words, on the right)
+  > .word-why__head {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 2rem;
+
+    > .btn {
+      display: flex;
+      flex: none;
+      align-items: center;
+      justify-content: center;
+      gap: 0.375rem;
+      width: auto;
+      min-height: 2rem;
+      margin: 0;
+      padding: 0.1875rem 0.75rem;
+      font-size: 0.875rem;
     }
+    > .word-why__back {
+      margin-right: auto;
+
+      svg {
+        width: 1em;
+        height: 1em;
+      }
+    }
+    > .word-why__nav {
+      padding-inline: 0.5rem;
+
+      .history__chevron {
+        width: 1.125rem;
+        height: 1.125rem;
+      }
+    }
+    // (in the middle of the box, whatever is beside it)
+    > .word-why__title {
+      position: absolute;
+      left: 50%;
+      margin: 0;
+      font-size: 1.25rem;
+      translate: -50% 0;
+    }
+  }
+  > .word-why__card {
+    flex: 1 1 0;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+
+    > .word-why__sum {
+      width: min(100%, 27rem);
+
+      &.is-wide {
+        width: min(100%, 46rem);
+      }
+    }
+  }
+  .word-why__side {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+  }
+  .word-why__tiles {
+    width: 100%;
+    margin: 0;
+  }
+  // (as the total's bar here)
+  ul.word-why__lines li {
+    padding-inline: calc(1.125rem + var(--ink-w));
+  }
+  .points-bar.word-why__total {
+    margin-top: 0.5rem;
+    padding-block: 0.5rem;
+  }
+  .word-why__tiles > span {
+    flex-basis: 2.875rem;
+    padding-block: 0.375rem 0.25rem;
+    font-size: 1.625rem;
+  }
+  &.word-why--all {
+    gap: 0.75rem;
+  }
+  &.word-why--all > .word-why__card > .word-why__sum {
+    width: 100%;
+  }
+  // (one line each: sign | name | how many words | what it weighs | points)
+  .word-why__sides {
+    --side: calc(1.125rem + var(--ink-w));
+  }
+  .word-why__row,
+  button.word-why__row:hover,
+  button.word-why__row:active {
+    grid-template: "sign name count weight points" auto / 1.625rem minmax(0, 1.2fr) 6.25rem minmax(0, 1fr) minmax(3.5rem, auto);
+  }
+  // (more than two)
+  .word-why__sum.is-wide > .word-why__lines {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.5rem;
+
+    > li {
+      align-content: start;
+    }
+    > li:nth-child(2) {
+      border-top: 0;
+    }
+  }
+}
+
+// (a low box, or a word with many reasons: the word beside its tiles)
+.word-why--inline.is-tight {
+  > .word-why__card {
+    gap: 0.375rem;
+  }
+  ul.word-why__lines li {
+    padding-block: 0.25rem;
+  }
+  .word-why__sides {
+    gap: 0.375rem;
+  }
+  .word-why__row,
+  button.word-why__row:hover,
+  button.word-why__row:active {
+    padding-block: 0.125rem;
+  }
+  .word-why__row > .babel-score__tile {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+  .word-why__sides h3 {
+    padding-bottom: 0.125rem;
+  }
+  .word-why__side {
+    flex-direction: row;
+    justify-content: center;
+    gap: 1.25rem;
+  }
+  .word-why__tiles {
+    width: auto;
+
+    > span {
+      flex: none;
+      width: 2.25rem;
+      padding-block: 0.25rem 0.125rem;
+      font-size: 1.25rem;
+    }
+  }
+  .points-bar.word-why__total {
+    margin-top: 0.125rem;
+    padding-block: 0.25rem;
+
+    > b {
+      font-size: 1.75rem;
+    }
+  }
+  &.is-bare ul.word-why__lines small {
+    display: none;
   }
 }
 
@@ -842,5 +1402,44 @@ html:not(.mobile) .history-board {
   .points-words__word {
     padding: 0.125rem 0.5rem;
     font-size: 1rem;
+  }
+}
+
+// ── CLÁSICO and RETO DIARIO: beside or under the numbers ────────────────
+.lost-words > .points-words,
+.game__container--lobby .game__summary > .points-words {
+  width: 100%;
+  // (its title sits on the top edge)
+  margin-top: 0.625rem;
+}
+html:not(.mobile) {
+  .lost-words > .points-words {
+    flex: 1 1 auto;
+    margin-top: 0;
+  }
+  .game__container--lobby .game__summary > .points-words {
+    margin-top: 0;
+
+    // (it asks for its lowest rows and grows with what is left: asking for
+    // the tallest, the whole screen shrank to fit them, useFitScreen)
+    > .points-words__list {
+      contain: size;
+      row-gap: 0.25rem;
+      min-height: calc(var(--rows) * 1.75rem - 0.25rem);
+    }
+  }
+  // (what the box has left is theirs)
+  .game__container--lobby > .game__summary:has(> .points-words) {
+    flex: 1 1 auto;
+    grid-template-rows: auto minmax(0, 1fr);
+    min-height: 0;
+  }
+  // (half the box: a nine letter word and its points)
+  .lost-words .points-words__word,
+  .game__container--lobby .game__summary .points-words__word {
+    min-height: 1.5rem;
+    padding-block: 0;
+    padding-inline: 0.5rem;
+    font-size: 1.125rem;
   }
 }

@@ -20,9 +20,9 @@ describe("each word's points", () => {
 
   it("tells MODO LEXIO's part from FICHA DE ORO's", () => {
     const both = arcadeWordScores(["cima"], val, { cima: 4 }, [], { ...from, tiers: { cima: 1 }, tile: "c" });
-    expect(both.cima).toEqual({ p: 28, o: [0], r: [["letters", 7], ["lexio1", 7, 2], ["goldTile", 14, 2]] });
+    expect(both.cima).toEqual({ p: 28, x: [0], r: [["letters", 7], ["lexio1", 7, 2], ["goldTile", 14, 2]] });
     const alone = arcadeWordScores(["cima"], val, { cima: 2 }, [], { ...from, tiers: {}, tile: "c" });
-    expect(alone.cima).toEqual({ p: 14, o: [0], r: [["letters", 7], ["goldTile", 7, 2]] });
+    expect(alone.cima).toEqual({ p: 14, x: [0], r: [["letters", 7], ["goldTile", 7, 2]] });
   });
 
   it("never takes points away without FICHA DE ORO", () => {
@@ -35,6 +35,17 @@ describe("each word's points", () => {
   it("knows its golden hint's letter", () => {
     const hinted = arcadeWordScores(["cima"], (w) => val(w) + 4, {}, [], { ...from, goldHints: [{ word: "cima", index: 1 }] });
     expect(hinted.cima).toEqual({ p: 11, o: [1], r: [["letters", 7], ["goldHint", 4]] });
+  });
+
+  it("only paints gold the golden hint's letter, not FICHA DE ORO's", () => {
+    const both = arcadeWordScores(["cima", "camino"], (w) => val(w) + (w === "cima" ? 4 : 0), { cima: 2, camino: 2 }, [], {
+      ...from,
+      tiers: {},
+      tile: "c",
+      goldHints: [{ word: "cima", index: 1 }],
+    });
+    expect([both.cima.o, both.cima.x]).toEqual([[1], [0]]);
+    expect([both.camino.o, both.camino.x]).toEqual([undefined, [0]]);
   });
 
   it("adds up, with the rest, to what the level gave", () => {

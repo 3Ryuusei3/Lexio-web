@@ -2,7 +2,7 @@
  * ARCHIVED (December 2026), kept on purpose: the level's points line by
  * line (letters, golden words, MODO LEXIO, level, speed…). It opened an
  * era's end, before the era's table; now the table comes at once. To bring
- * it back: LEVEL_SCORE_AT_ERA_END = true in ArcadeBetween.tsx.
+ * it back: ERA_END_SCREENS = true in ArcadeBetween.tsx.
  * The levels' own screen is ArcadeLevelScore.
  */
 import { useEffect, useMemo, useState } from "react";
@@ -15,7 +15,7 @@ import useMobileLayout from "../../hooks/useMobileLayout";
 import useTallySound, { afterFanfare } from "../../hooks/useTallySound";
 import type { RoundOutcome } from "../../modes/arcade/run";
 import { CHALLENGE_SHARE, PERFECT_SHARE, POINTS_PER_LEVEL } from "../../modes/arcade/scoring";
-import { Shell } from "./ArcadeBetween";
+import { Shell, useWasPerfect } from "./ArcadeBetween";
 import { fmtNum } from "./ArcadeParts";
 import CountUp from "../../atoms/CountUp";
 
@@ -37,6 +37,7 @@ export default function ArcadeRoundScoreLines({ last, onNext }: { last: RoundOut
   const isMobile = useMobileLayout();
   const p = last.points;
   const level = last.level;
+  const perfect = useWasPerfect(last);
 
   const lines = useMemo(() => {
     const ls: Line[] = [];
@@ -134,14 +135,14 @@ export default function ArcadeRoundScoreLines({ last, onNext }: { last: RoundOut
     </button>
   ) : (
     <button type="button" className="btn babel-climb-btn" onClick={onNext} autoFocus>
-      {last.eraEnd ? t("arcade.seeEra") : t("arcade.seeSummary")} ›
+      {last.eraEnd ? t("arcade.seeEra") : t("arcade.seeSummary")}
     </button>
   );
 
   return (
     <Shell
       className="babel-screen--score"
-      ribbon={last.points.quality >= 150 ? t("arcade.levelPerfect", { level }) : t("arcade.levelDone", { level })}
+      ribbon={perfect ? t("arcade.levelPerfect", { level }) : t("arcade.levelDone", { level })}
       action={action}
       onClick={done ? undefined : skip}
     >

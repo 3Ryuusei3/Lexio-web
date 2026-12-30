@@ -226,12 +226,12 @@ export function useSlides(mode: HowtoMode): ReactNode[] {
             <em>{t("arcade.combo", { n: 3 })}</em>
           </div>
           <Arrow />
-          <LexioScene ribbon={t("arcade.lexioMode", { x: 2 })} pill="×2 · 8 S" />
+          <LexioScene ribbon={t("arcade.lexioMode", { x: 2 })} pill="×2 · 8 s" />
         </Col>,
         // SÚPER LEXIO: in MODO LEXIO the bar charges again (yellow, at the
         // bottom); full in time, the next step's gradient
         <Col gap={12}>
-          <LexioScene ribbon={t("arcade.lexioMode", { x: 2 })} pill="×2 · 4 S" charge={85} small />
+          <LexioScene ribbon={t("arcade.lexioMode", { x: 2 })} pill="×2 · 4 s" charge={85} small />
           <Arrow />
           <LexioScene ribbon={t("arcade.superMode", { x: 4 })} pill={t("arcade.superPill", { x: 4, s: 10 })} super />
         </Col>,

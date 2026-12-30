@@ -115,7 +115,7 @@ export function BabelReviewActions({ view }: { view: BabelReviewView }) {
         onClick={() => go(view, null)}
         autoFocus
       >
-        {t(`babel.review.to.${phase}`, { defaultValue: t("babel.review.return") })} ›
+        {t(`babel.review.to.${phase}`, { defaultValue: t("babel.review.return") })}
       </button>
     </BabelNavArrows>
   );

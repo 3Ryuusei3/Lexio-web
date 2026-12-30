@@ -67,12 +67,12 @@ export default function FriendsView() {
   if (!isAccount) {
     return (
       <div className="friends-guest">
-        {/* Like the clans' (guest): its badge, a title and the text */}
+        {/* Like the clans' (guest): its badge and the text (the section's
+            name is on top already) */}
         <span className="clan-emblem clan-emblem--lg friends-guest__badge" aria-hidden="true">
           <Icon name="users" />
         </span>
         <div className="access-modal__header">
-          <h2>{t("friends.guestTitle")}</h2>
           <p className="access-modal__subtitle">{t("friends.needAccount")}</p>
         </div>
         <button

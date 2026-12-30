@@ -215,7 +215,7 @@ function ArcadeFinalPoints({
         {t("arcade.end.exit")}
       </button>
       <button type="button" className="btn babel-climb-btn" onClick={onNext} autoFocus data-key-next>
-        {t("arcade.end.seeStats")} ›
+        {t("arcade.end.seeStats")}
       </button>
     </div>
   );

@@ -20,6 +20,8 @@ export interface PointsExtra {
   good?: boolean;
   /** What was missing */
   bad?: boolean;
+  /** Tapped, it tells where it comes from (PointsSheet: an arrow by its name) */
+  onOpen?: () => void;
 }
 
 export default function PointsExtras({

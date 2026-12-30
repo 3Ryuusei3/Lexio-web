@@ -57,13 +57,13 @@ export default function LobbyStatsContainer({
       <StatBox
         accent="red"
         label={t("common.remainingTime")}
-        value={`${gameTime}${t("common.seconds")}`}
+        value={`${gameTime} ${t("common.seconds")}`}
         tone={perfect ? "good" : secondsToRemove > 0 ? "bad" : undefined}
         delta={
           perfect
-            ? `+1${t("common.seconds")}`
+            ? `+1 ${t("common.seconds")}`
             : secondsToRemove > 0
-              ? `−${secondsToRemove}${t("common.seconds")}`
+              ? `−${secondsToRemove} ${t("common.seconds")}`
               : undefined
         }
         size="sm"

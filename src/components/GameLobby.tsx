@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import RoomCodeButton from "../atoms/RoomCodeButton";
 import MechanicsModal from "../atoms/MechanicsModal";
-import WordListDisplay from "../atoms/WordListDisplay";
+import PlainWords from "../atoms/PlainWords";
 import ModeHowtoButton from "../atoms/ModeHowtoButton";
 import ResultScreen from "./ResultScreen";
 import LevelJump from "../atoms/LevelJump";
@@ -335,11 +335,7 @@ export default function GameLobby() {
               showLevel={isMobile}
             />
           )}
-          <WordListDisplay
-            lastLevelWords={words}
-            columns={3}
-            playerName={isMulti ? playerName : undefined}
-          />
+          <PlainWords words={words} playerName={isMulti ? playerName : undefined} />
           {view?.mechanics && (
             <>
               <NextChallengesSection

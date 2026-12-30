@@ -14,7 +14,7 @@ import CountUp from "../../atoms/CountUp";
 import FitText from "../../atoms/FitText";
 
 const sum = (r: Record<number, number>) => Object.values(r).reduce((a, b) => a + b, 0);
-const seconds = (ms: number) => `${(ms / 1000).toFixed(1).replace(".", ",")} S`;
+const seconds = (ms: number) => `${(ms / 1000).toFixed(1).replace(".", ",")} s`;
 
 /** Who helped most, was quickest, missed most in a team game (only if
  *  someone did) */

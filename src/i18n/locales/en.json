@@ -5,11 +5,21 @@
     "home": "BACK TO THE START"
   },
   "wordPoints": {
+    "sheet": {
+      "words": "WORDS",
+      "wordsAll": "ALL {{n}}",
+      "wordsSome": "{{n}} OF {{total}}",
+      "levelTitle": "LEVEL {{level}} POINTS",
+      "levelTotal": "LEVEL TOTAL",
+      "floorTitle": "FLOOR {{floor}} POINTS",
+      "floorTotal": "FLOOR TOTAL",
+      "over": "ON {{n}}"
+    },
     "all": "ALL {{n}} WORDS!",
     "some": "{{n}} OF {{total}} WORDS",
     "besides": "PLUS",
     "speed": "SPEED",
-    "speedDetail": "{{s}} S LEFT",
+    "speedDetail": "{{s}} s LEFT",
     "challenges_one": "{{count}} CHALLENGE",
     "challenges_other": "{{count}} CHALLENGES",
     "challengesDetail": "TRICKY LETTERS",
@@ -21,6 +31,7 @@
     "levelDetail": "FOR PASSING IT",
     "threshold": "THRESHOLD",
     "thresholdDetail": "LEVEL {{level}} AND ITS ★",
+    "eraDetail": "LEVEL {{level}} AND THE END OF THE ERA",
     "score": "YOUR SCORE",
     "scoreRoom": "YOUR TEAM'S SCORE",
     "inEra": "IN THE ERA",
@@ -37,6 +48,10 @@
       "word": "THIS WORD",
       "words": "THE WORDS",
       "meaning": "WHAT IT MEANS",
+      "prev": "PREVIOUS WORD",
+      "next": "NEXT WORD",
+      "back": "BACK",
+      "at": "{{n}} OF {{total}}",
       "count_one": "{{count}} WORD",
       "count_other": "{{count}} WORDS",
       "letters": "LETTERS",
@@ -50,23 +65,24 @@
       "lexio2Detail": "FOUND IN SUPER LEXIO",
       "lexio3": "HYPER LEXIO",
       "lexio3Detail": "FOUND IN HYPER LEXIO",
-      "goldTileDetail": "IT USES THE LETTER MARKED WITH AN X"
+      "goldTileDetail": "IT USES THE LETTER MARKED WITH AN X",
+      "guard0": "GUARDED BY THE MINION",
+      "guard1": "GUARDED BY THE ELITE"
     }
   },
   "common": {
     "play": "PLAY",
     "playAgain": "PLAY AGAIN",
-    "startNewGame": "START A NEW GAME",
     "start": "START GAME IN {{difficulty}}",
     "startMultiplayer": "CREATE ROOM IN {{difficulty}}",
     "close": "CLOSE",
     "yes": "YES",
     "no": "NO",
-    "loading": "LOADING...",
+    "loading": "LOADING…",
     "level": "LEVEL",
     "points": "POINTS",
     "seconds": "s",
-    "enterName": "ENTER YOUR NAME...",
+    "enterName": "ENTER YOUR NAME",
     "lastWords": "LAST WORDS",
     "totalPoints": "YOUR TOTAL POINTS",
     "highestScore": "HIGHEST SCORE",
@@ -94,7 +110,7 @@
     "perfect": "Perfect",
     "ready": "Ready?",
     "go": "Go!",
-    "typeWord": "Type a word...",
+    "typeWord": "Type a word…",
     "enterWord": "Enter a word",
     "difficulty": "Difficulty",
     "top": "Top",
@@ -189,7 +205,7 @@
     "practiceDaily": "PRACTISE THE CHALLENGE"
   },
   "game": {
-    "lost": "YOU LOST...",
+    "lost": "YOU LOST",
     "reachedLevel": "YOU REACHED LEVEL {{level}}",
     "wordMeaning": "Click on the word to see its meaning in the dictionary",
     "countdown": "GET READY!",
@@ -220,11 +236,11 @@
     "timeBonus": "Time bonus",
     "perfectBonus": "Perfect bonus",
     "joinRoom": "Join room",
-    "waitingForHost": "WAITING FOR THE HOST...",
+    "waitingForHost": "WAITING FOR THE HOST…",
     "continue": "Continue",
     "retry": "Retry",
     "playAgain": "Play again",
-    "creatingNewRoom": "Creating new room...",
+    "creatingNewRoom": "CREATING THE ROOM…",
     "exit": "EXIT",
     "backHome": "BACK TO HOME",
     "skipLevel": "Skip level",
@@ -232,7 +248,6 @@
     "exitConfirmTitle": "BACK TO HOME?",
     "exitConfirmText": "YOU'LL LOSE THIS GAME'S PROGRESS.",
     "exitGameTitle": "LEAVE THE GAME?",
-    "exitGameText": "GIVE UP TO SAVE YOUR SCORE TO THE RANKING, OR QUIT WITHOUT SAVING.",
     "surrender": "GIVE UP",
     "surrenderHint": "SCORE SAVED",
     "abandon": "QUIT",
@@ -252,17 +267,15 @@
     "lastSecondsWarning": "LAST SECONDS!",
     "timeUp": "TIME'S UP!",
     "startsIn": {
-      "level": "LEVEL {{level}} STARTS IN...",
-      "floor": "FLOOR {{floor}} STARTS IN...",
-      "elite": "FLOOR {{floor}} · {{rank}}: STARTS IN...",
-      "boss": "THE BOSS STARTS IN...",
-      "golden": "THE GOLDEN FLOOR STARTS IN...",
-      "plain": "STARTS IN..."
+      "level": "LEVEL {{level}} STARTS IN…",
+      "floor": "FLOOR {{floor}} STARTS IN…",
+      "elite": "FLOOR {{floor}} · {{rank}}: STARTS IN…",
+      "boss": "THE BOSS STARTS IN…",
+      "golden": "THE GOLDEN FLOOR STARTS IN…",
+      "plain": "STARTS IN…"
     },
     "pause": "SAVE AND EXIT",
     "pauseHint": "CARRY ON FROM ANY DEVICE",
-    "exitPauseText": "SAVE IT TO CARRY ON FROM HERE ANOTHER DAY, GIVE UP TO SAVE YOUR SCORE TO THE RANKING, OR QUIT WITHOUT SAVING.",
-    "exitPauseNoSaveText": "SAVE IT TO CARRY ON FROM HERE ANOTHER DAY, OR QUIT WITHOUT SAVING.",
     "pauseHintGuest": "ON THIS DEVICE ONLY",
     "pauseLaterLevel": "FINISH THE LEVEL TO SAVE",
     "pauseLaterFloor": "FINISH THE FLOOR TO SAVE",
@@ -282,7 +295,8 @@
     "failedFloorSmall": "FLOOR NOT CLEARED",
     "bossPhaseSign": "PHASE {{n}}!",
     "calmSign": "OVERTIME!",
-    "exitDailyText": "THE DAILY CHALLENGE COUNTS ONLY ONCE: IF YOU LEAVE NOW, WHAT YOU HAVE IS SAVED."
+    "exitDailyText": "THE DAILY CHALLENGE COUNTS ONLY ONCE: IF YOU LEAVE NOW, WHAT YOU HAVE IS SAVED.",
+    "surrenderRanking": "GOES TO THE RANKING"
   },
   "topScores": {
     "title": "TOP SCORES",
@@ -315,9 +329,9 @@
     "empty": "NOBODY IN THIS RANKING YET. BE THE FIRST!",
     "tabWeek": "WEEKLY",
     "tabTotal": "ALL TIME",
-    "followsMode": "THE RANKING FOLLOWS THE MODE AND DIFFICULTY YOU HAVE PICKED",
     "groupOf": "{{count}} PLAYERS",
-    "groupGame": "GROUP GAME"
+    "groupGame": "GROUP GAME",
+    "failed": "COULDN'T LOAD THE RANKING"
   },
   "voting": {
     "title": "Do you like this project?",
@@ -397,15 +411,15 @@
     "nextChallenges": "NEXT CHALLENGES",
     "challengeTooltip": "Click on each challenge to see more information",
     "noChallenges": "THE NEXT LEVEL WILL HAVE NO CHALLENGES",
-    "lessTime": "YOU WILL HAVE <span class=\"lost\">{{seconds}}s</span> LESS IN THE NEXT LEVEL",
-    "perfectBonus": "THE <span class=\"tip\">2 MOST USED LETTERS</span> WILL BE <span class=\"tip\">HIGHLIGHTED</span> AND YOU WILL HAVE <span class=\"won\">1s EXTRA</span>",
+    "lessTime": "YOU WILL HAVE <span class=\"lost\">{{seconds}} s</span> LESS IN THE NEXT LEVEL",
+    "perfectBonus": "THE <span class=\"tip\">2 MOST USED LETTERS</span> WILL BE <span class=\"tip\">HIGHLIGHTED</span> AND YOU WILL HAVE <span class=\"won\">1\u00a0s EXTRA</span>",
     "threeStarBonus": "THE MOST USED LETTER WILL BE <span class=\"tip\">HIGHLIGHTED</span>",
     "playLevel": "PLAY LEVEL {{level}}",
     "levelCompleted": "Level {{level}} completed!",
     "score": "Score: {{score}}",
     "foundWords": "Words found: {{found}}/{{total}}",
     "perfectLevel": "Perfect level!",
-    "bonusTime": "+{{seconds}}s extra for perfect level",
+    "bonusTime": "+{{seconds}} s EXTRA FOR PERFECT LEVEL",
     "nextLevel": "Next level: {{level}}",
     "challenge": "Challenge: {{challenge}}",
     "bonus": "Bonus: {{bonus}}",
@@ -415,7 +429,7 @@
     "checkDefinition": "Check definition",
     "rankingTotal": "TOTAL RANKING",
     "rankingLastRound": "LAST ROUND",
-    "loadingSummary": "LOADING SUMMARY...",
+    "loadingSummary": "LOADING SUMMARY…",
     "noScoresYet": "NO SCORES YET",
     "advanceAria": "GO TO THE NEXT LEVEL"
   },
@@ -434,7 +448,7 @@
     "checkDefinition": "Check definition"
   },
   "loading": {
-    "starting": "Starting...",
+    "starting": "Starting…",
     "level": "Level {{level}}",
     "getReady": "Get ready"
   },
@@ -448,10 +462,10 @@
   },
   "connection": {
     "disconnected": "Connection lost",
-    "reconnecting": "Reconnecting...",
+    "reconnecting": "Reconnecting…",
     "error": "Connection error. Reload the page",
     "connected": "Connected",
-    "hostOffline": "The host disconnected. Waiting for them to come back..."
+    "hostOffline": "The host disconnected. Waiting for them to come back…"
   },
   "dailyChallenge": {
     "title": "DAILY CHALLENGE",
@@ -475,7 +489,8 @@
     "place": "PLACE {{place}} OF {{players}} IN TODAY'S CHALLENGE",
     "practice": "PRACTICE GAME: ONLY YOUR FIRST ONE RANKS",
     "yourResult": "YOUR RESULT: {{points}} PTS · PLACE {{place}} OF {{players}}",
-    "lastWord": "LAST WORD"
+    "lastWord": "LAST WORD",
+    "backToMenu": "BACK TO THE MENU"
   },
   "wordFeedback": {
     "buttonText": "MISSING A WORD?",
@@ -490,7 +505,7 @@
     "addWarningHard": "THE WORD MAY NOT EXIST IN THE DICTIONARY",
     "cancel": "CANCEL",
     "submit": "SUBMIT",
-    "submitting": "SUBMITTING...",
+    "submitting": "SUBMITTING…",
     "errorEmpty": "Please enter a word",
     "errorSubmit": "Error submitting request",
     "sent_one": "GOT IT! WE'LL REVIEW IT",
@@ -500,7 +515,7 @@
     "tabWord": "WORD",
     "tabFeedback": "FEEDBACK",
     "feedbackDescription": "TELL US WHAT YOU'D IMPROVE OR ANY BUG YOU FOUND. WE READ EVERYTHING.",
-    "feedbackPlaceholder": "Write your feedback...",
+    "feedbackPlaceholder": "WRITE YOUR SUGGESTION",
     "errorEmptyFeedback": "Please write your feedback",
     "successFeedback": "Thanks! We got your feedback",
     "missing": "MISSING A WORD?"
@@ -546,12 +561,12 @@
       "gone": "THIS ROOM NO LONGER EXISTS",
       "sessionLost": "YOUR SESSION COULDN'T BE RECOVERED, PLEASE JOIN AGAIN",
       "hostNewRoom": "THE HOST HAS CREATED A NEW ROOM",
-      "advance": "UNEXPECTED ERROR MOVING TO THE NEXT LEVEL",
-      "start": "UNEXPECTED ERROR STARTING THE GAME",
+      "advance": "COULDN'T GO TO THE NEXT LEVEL",
+      "start": "COULDN'T START THE GAME",
       "notifyEnd": "COULDN'T TELL THE PLAYERS THE GAME IS OVER",
       "notifyRound": "COULDN'T TELL THE PLAYERS THE ROUND IS OVER",
-      "word": "ERROR GENERATING THE WORD",
-      "newRoom": "ERROR CREATING THE NEW ROOM",
+      "word": "COULDN'T PREPARE THE BOARD",
+      "newRoom": "COULDN'T CREATE THE NEW ROOM",
       "notFound": "THERE'S NO ROOM WITH THAT CODE",
       "closed": "THAT GAME IS ALREADY OVER",
       "join": "COULDN'T JOIN THE ROOM"
@@ -592,7 +607,7 @@
     "lives": "LIVES",
     "climb": "CLIMB TO FLOOR {{floor}}",
     "climbHint": "OR KEEP LOOKING: EVERY EXTRA WORD GIVES A COIN",
-    "freeze": "FREEZE 10 S",
+    "freeze": "FREEZE 10 s",
     "wait": "WAIT",
     "bossLife": "LIFE",
     "phase": "PHASE {{n}}",
@@ -647,7 +662,7 @@
         },
         "freeze": {
           "name": "FREEZE",
-          "desc": "STOPS THE CLOCK FOR 10 S WHENEVER YOU WANT"
+          "desc": "STOPS THE CLOCK FOR 10 s WHENEVER YOU WANT"
         },
         "chest": {
           "name": "MYSTERY CHEST",
@@ -770,8 +785,8 @@
       "total": "SCORE",
       "duration": "TIME",
       "playAgain": "CLIMB AGAIN",
-      "timeDetail": "{{s}} S × 2",
-      "bossDetail": "{{bonus}} + {{s}} S × 2",
+      "timeDetail": "{{s}} s × 2",
+      "bossDetail": "{{bonus}} + {{s}} s × 2",
       "coinsRow": "COINS",
       "cards": "CARDS",
       "exit": "EXIT",
@@ -788,8 +803,8 @@
     "cards": {
       "hourglass": {
         "name": "HOURGLASS",
-        "desc": "+10 S ON EVERY FLOOR AND +1 S PER WORD",
-        "descUp": "+15 S ON EVERY FLOOR AND +1 S PER WORD"
+        "desc": "+10 s ON EVERY FLOOR AND +1 s PER WORD",
+        "descUp": "+15 s ON EVERY FLOOR AND +1 s PER WORD"
       },
       "lowAim": {
         "name": "LOW AIM",
@@ -804,12 +819,12 @@
       "inheritance": {
         "name": "INHERITANCE",
         "desc": "ALL THE TIME LEFT GOES TO THE NEXT FLOOR",
-        "descUp": "ALL THE TIME LEFT GOES TO THE NEXT FLOOR, AND +5 S ON EVERY FLOOR"
+        "descUp": "ALL THE TIME LEFT GOES TO THE NEXT FLOOR, AND +5 s ON EVERY FLOOR"
       },
       "streak": {
         "name": "STREAK",
-        "desc": "3 WORDS IN 10 S GIVE +3 S",
-        "descUp": "3 WORDS IN 10 S GIVE +5 S"
+        "desc": "3 WORDS IN 10 s GIVE +3 s",
+        "descUp": "3 WORDS IN 10 s GIVE +5 s"
       },
       "hawkEye": {
         "name": "HAWK EYE",
@@ -828,8 +843,8 @@
       },
       "compass": {
         "name": "COMPASS",
-        "desc": "AFTER 5 S WITHOUT A WORD, A LETTER OF A MISSING ONE",
-        "descUp": "AFTER 4 S WITHOUT A WORD, A LETTER OF A MISSING ONE"
+        "desc": "AFTER 5 s WITHOUT A WORD, A LETTER OF A MISSING ONE",
+        "descUp": "AFTER 4 s WITHOUT A WORD, A LETTER OF A MISSING ONE"
       },
       "shorties": {
         "name": "SHORTIES",
@@ -838,13 +853,13 @@
       },
       "longWords": {
         "name": "LONG ONES",
-        "desc": "WORDS OF 6+ LETTERS: ×2, +5 S AND 1 COIN",
-        "descUp": "WORDS OF 6+ LETTERS: ×3, +8 S AND 2 COINS"
+        "desc": "WORDS OF 6+ LETTERS: ×2, +5 s AND 1 COIN",
+        "descUp": "WORDS OF 6+ LETTERS: ×3, +8 s AND 2 COINS"
       },
       "secondLife": {
         "name": "SECOND LIFE",
         "desc": "+1 LIFE: FAIL A FLOOR AND PLAY IT AGAIN",
-        "descUp": "+1 LIFE: REPLAY A FAILED FLOOR WITH +10 S AND POINTS ×1.25"
+        "descUp": "+1 LIFE: REPLAY A FAILED FLOOR WITH +10 s AND POINTS ×1.25"
       },
       "pocket": {
         "name": "POCKET",
@@ -857,8 +872,8 @@
       },
       "magnet": {
         "name": "MAGNET",
-        "desc": "EVERY WORD FOUND GIVES +1 S",
-        "descUp": "EVERY WORD FOUND GIVES +2 S"
+        "desc": "EVERY WORD FOUND GIVES +1 s",
+        "descUp": "EVERY WORD FOUND GIVES +2 s"
       },
       "shield": {
         "name": "SHIELD",
@@ -867,9 +882,9 @@
       },
       "againstClock": {
         "name": "AGAINST THE CLOCK",
-        "desc": "−10 S ON EVERY FLOOR",
-        "descHalf": "−6 S ON EVERY FLOOR",
-        "perk": "EVERY WORD OF 5+ LETTERS, +1 S"
+        "desc": "−10 s ON EVERY FLOOR",
+        "descHalf": "−6 s ON EVERY FLOOR",
+        "perk": "EVERY WORD OF 5+ LETTERS, +1 s"
       },
       "greed": {
         "name": "GREED",
@@ -886,7 +901,7 @@
       "mirror": {
         "name": "ENDLESS MIRROR",
         "desc": "EVERY LETTER MIRRORED",
-        "perk": "EVERY WORD FOUND ADDS +0.5 S",
+        "perk": "EVERY WORD FOUND ADDS +0.5 s",
         "descHalf": "MIRRORED LETTERS ON EVERY OTHER FLOOR (THE ODD ONES)"
       },
       "static": {
@@ -903,9 +918,9 @@
       },
       "glass": {
         "name": "GLASS",
-        "desc": "EVERY WRONG WORD, −1 S",
-        "descHalf": "EVERY WRONG WORD, −0.5 S",
-        "perk": "5 WORDS IN A ROW WITHOUT A MISTAKE, +3 S"
+        "desc": "EVERY WRONG WORD, −1 s",
+        "descHalf": "EVERY WRONG WORD, −0.5 s",
+        "perk": "5 WORDS IN A ROW WITHOUT A MISTAKE, +3 s"
       },
       "longTongue": {
         "name": "LONG TONGUE",
@@ -926,9 +941,9 @@
       },
       "hurry": {
         "name": "HURRY",
-        "desc": "EVERY 8 S WITHOUT A WORD, −3 S",
-        "descHalf": "EVERY 8 S WITHOUT A WORD, −1.5 S",
-        "perk": "PASSING A FLOOR WITH 10 S OR MORE, +3 COINS"
+        "desc": "EVERY 8 s WITHOUT A WORD, −3 s",
+        "descHalf": "EVERY 8 s WITHOUT A WORD, −1.5 s",
+        "perk": "PASSING A FLOOR WITH 10 s OR MORE, +3 COINS"
       },
       "purist": {
         "name": "PURIST",
@@ -948,8 +963,8 @@
       },
       "calm": {
         "name": "OVERTIME",
-        "desc": "IF THE CLOCK REACHES 0 SHORT OF THE GOAL, +10 S (ONCE A FLOOR)",
-        "descUp": "IF THE CLOCK REACHES 0 SHORT OF THE GOAL, +15 S (ONCE A FLOOR)"
+        "desc": "IF THE CLOCK REACHES 0 SHORT OF THE GOAL, +10 s (ONCE A FLOOR)",
+        "descUp": "IF THE CLOCK REACHES 0 SHORT OF THE GOAL, +15 s (ONCE A FLOOR)"
       },
       "echo": {
         "name": "ECHO",
@@ -973,8 +988,8 @@
       },
       "fatigue": {
         "name": "FATIGUE",
-        "desc": "EACH FLOOR LASTS 3 S LESS THAN THE ONE BEFORE",
-        "descHalf": "EACH FLOOR LASTS 1.5 S LESS THAN THE ONE BEFORE",
+        "desc": "EACH FLOOR LASTS 3 s LESS THAN THE ONE BEFORE",
+        "descHalf": "EACH FLOOR LASTS 1.5 s LESS THAN THE ONE BEFORE",
         "perk": "FATIGUE DOESN'T COUNT AGAINST MINIONS, ELITES NOR THE BOSS"
       },
       "combo": {
@@ -984,8 +999,8 @@
       },
       "finale": {
         "name": "FINALE",
-        "desc": "WORDS IN THE LAST 20 S: ×3",
-        "descUp": "WORDS IN THE LAST 30 S: ×3"
+        "desc": "WORDS IN THE LAST 20 s: ×3",
+        "descUp": "WORDS IN THE LAST 30 s: ×3"
       },
       "harvest": {
         "name": "HARVEST",
@@ -1010,15 +1025,15 @@
       },
       "thiefPact": {
         "name": "THIEF",
-        "desc": "EVERY 10 S IT STEALS A WORD: WRITE IT AGAIN",
-        "descHalf": "EVERY 20 S IT STEALS A WORD: WRITE IT AGAIN",
-        "perk": "WINNING A WORD BACK, +3 S AND +1 COIN"
+        "desc": "EVERY 10 s IT STEALS A WORD: WRITE IT AGAIN",
+        "descHalf": "EVERY 20 s IT STEALS A WORD: WRITE IT AGAIN",
+        "perk": "WINNING A WORD BACK, +3 s AND +1 COIN"
       },
       "whirlPact": {
         "name": "WHIRL",
-        "desc": "THE LETTERS SHUFFLE BY THEMSELVES EVERY 5 S",
-        "descHalf": "THE LETTERS SHUFFLE BY THEMSELVES EVERY 10 S",
-        "perk": "EVERY TIME THEY SHUFFLE ALONE, +1 S"
+        "desc": "THE LETTERS SHUFFLE BY THEMSELVES EVERY 5 s",
+        "descHalf": "THE LETTERS SHUFFLE BY THEMSELVES EVERY 10 s",
+        "perk": "EVERY TIME THEY SHUFFLE ALONE, +1 s"
       },
       "mortgage": {
         "name": "MORTGAGE",
@@ -1050,7 +1065,7 @@
       "vertigo": {
         "name": "VERTIGO",
         "desc": "ONE MORE CHALLENGE A FLOOR (BOSS TOO), AND THEY SHOW LATER",
-        "perk": "+3 S PER CHALLENGE OF THE FLOOR",
+        "perk": "+3 s PER CHALLENGE OF THE FLOOR",
         "descHalf": "ONE MORE CHALLENGE ON ODD FLOORS, AND THEY SHOW LATER"
       },
       "noTip": {
@@ -1091,7 +1106,7 @@
       },
       "bonusTime": {
         "name": "TIME BONUS",
-        "desc": "+{{n}} S ON EVERY FLOOR"
+        "desc": "+{{n}} s ON EVERY FLOOR"
       },
       "bonusGoal": {
         "name": "GOAL BONUS",
@@ -1143,33 +1158,33 @@
       },
       "opening": {
         "name": "OPENING",
-        "desc": "THE FLOOR'S 1ST WORD IS ×4; THE FIRST 3 GIVE +1 S PER LETTER",
-        "descUp": "THE FIRST 2 WORDS ARE ×4; THE FIRST 5 GIVE +1 S PER LETTER"
+        "desc": "THE FLOOR'S 1ST WORD IS ×4; THE FIRST 3 GIVE +1 s PER LETTER",
+        "descUp": "THE FIRST 2 WORDS ARE ×4; THE FIRST 5 GIVE +1 s PER LETTER"
       },
       "rhyme": {
         "name": "DOMINO",
-        "desc": "STARTS AS THE LAST ONE ENDED, OR AN ANAGRAM OF ANOTHER: ×3 AND +2 S",
-        "descUp": "STARTS AS THE LAST ONE ENDED, OR AN ANAGRAM OF ANOTHER: ×4 AND +3 S"
+        "desc": "STARTS AS THE LAST ONE ENDED, OR AN ANAGRAM OF ANOTHER: ×3 AND +2 s",
+        "descUp": "STARTS AS THE LAST ONE ENDED, OR AN ANAGRAM OF ANOTHER: ×4 AND +3 s"
       },
       "hunter": {
         "name": "HUNTER",
-        "desc": "THE FLOOR'S LONGEST WORD SHOWS ITS FIRST LETTER: +50 POINTS, +10 S AND 3 COINS",
-        "descUp": "THE FLOOR'S LONGEST WORD SHOWS ITS FIRST LETTER: +80 POINTS, +15 S AND 5 COINS"
+        "desc": "THE FLOOR'S LONGEST WORD SHOWS ITS FIRST LETTER: +50 POINTS, +10 s AND 3 COINS",
+        "descUp": "THE FLOOR'S LONGEST WORD SHOWS ITS FIRST LETTER: +80 POINTS, +15 s AND 5 COINS"
       },
       "anagram": {
         "name": "ANAGRAMMER",
         "desc": "SAME LETTERS AS ONE ALREADY FOUND (STOP → POTS): TRIPLE. A DOT MARKS WHICH",
-        "descUp": "SAME LETTERS AS ONE ALREADY FOUND (STOP → POTS): TRIPLE AND +5 S. A DOT MARKS WHICH"
+        "descUp": "SAME LETTERS AS ONE ALREADY FOUND (STOP → POTS): TRIPLE AND +5 s. A DOT MARKS WHICH"
       },
       "target": {
         "name": "BULLSEYE",
-        "desc": "3 GOLDEN WORDS WITH THEIR 1ST LETTER. EACH: PRIZE ×2, +3 S, 2 COINS",
-        "descUp": "5 GOLDEN WORDS WITH THEIR 1ST LETTER. EACH: PRIZE ×2, +3 S, 2 COINS"
+        "desc": "3 GOLDEN WORDS WITH THEIR 1ST LETTER. EACH: PRIZE ×2, +3 s, 2 COINS",
+        "descUp": "5 GOLDEN WORDS WITH THEIR 1ST LETTER. EACH: PRIZE ×2, +3 s, 2 COINS"
       },
       "tide": {
         "name": "TIDE",
-        "desc": "THE GOAL GOES DOWN 5 %, AND EVERY FLOOR PASSED WITH 20 S OR MORE TAKES 2 % MORE (IT ADDS UP)",
-        "descUp": "THE GOAL GOES DOWN 8 %, AND EVERY FLOOR PASSED WITH 15 S OR MORE TAKES 3 % MORE (IT ADDS UP)"
+        "desc": "THE GOAL GOES DOWN 5 %, AND EVERY FLOOR PASSED WITH 20 s OR MORE TAKES 2 % MORE (IT ADDS UP)",
+        "descUp": "THE GOAL GOES DOWN 8 %, AND EVERY FLOOR PASSED WITH 15 s OR MORE TAKES 3 % MORE (IT ADDS UP)"
       },
       "mask": {
         "name": "MASK",
@@ -1181,24 +1196,24 @@
         "name": "STORM",
         "desc": "ALWAYS LIGHTNING: THE LIST GOES DARK THREE TIMES BEFORE THE LETTERS SHOW",
         "descHalf": "LIGHTNING ON EVERY OTHER FLOOR (THE ODD ONES), AND IT ONLY STRIKES TWICE",
-        "perk": "EACH LIGHTNING STRIKE GIVES +2 S"
+        "perk": "EACH LIGHTNING STRIKE GIVES +2 s"
       },
       "pride": {
         "name": "PRIDE",
         "desc": "NO CLIMBING EARLY: FIND THEM ALL OR LET TIME RUN OUT",
-        "descHalf": "YOU CAN ONLY CLIMB WITH 20 S OR LESS",
+        "descHalf": "YOU CAN ONLY CLIMB WITH 20 s OR LESS",
         "perk": "EACH WORD AFTER THE GOAL, +1 COIN"
       },
       "cold": {
         "name": "COLD HANDS",
-        "desc": "FIRST 10 S OF EACH FLOOR: WORDS GIVE NO POINTS NOR TIME",
-        "descHalf": "FIRST 5 S OF EACH FLOOR: WORDS GIVE NO POINTS NOR TIME",
+        "desc": "FIRST 10 s OF EACH FLOOR: WORDS GIVE NO POINTS NOR TIME",
+        "descHalf": "FIRST 5 s OF EACH FLOOR: WORDS GIVE NO POINTS NOR TIME",
         "perk": "THOSE WORDS DO GIVE THEIR TIME"
       },
       "loan": {
         "name": "BORROWED TIME",
-        "desc": "+10 S WHEN EACH FLOOR BEGINS, BUT EVERY WORD FOUND TAKES 1 S",
-        "descHalf": "+10 S WHEN EACH FLOOR BEGINS, BUT EVERY WORD FOUND TAKES 0.5 S",
+        "desc": "+10 s WHEN EACH FLOOR BEGINS, BUT EVERY WORD FOUND TAKES 1 s",
+        "descHalf": "+10 s WHEN EACH FLOOR BEGINS, BUT EVERY WORD FOUND TAKES 0.5 s",
         "perk": "WORDS OF 6+ LETTERS TAKE NO TIME"
       },
       "rightSize": {
@@ -1282,8 +1297,8 @@
       },
       "bolt": {
         "name": "LIGHTNING",
-        "desc": "PASS A FLOOR WITH 20 S OR MORE LEFT: ALL ITS POINTS ×1.5 AND +3 COINS",
-        "descUp": "PASS A FLOOR WITH 15 S OR MORE LEFT: ALL ITS POINTS ×1.75 AND +5 COINS"
+        "desc": "PASS A FLOOR WITH 20 s OR MORE LEFT: ALL ITS POINTS ×1.5 AND +3 COINS",
+        "descUp": "PASS A FLOOR WITH 15 s OR MORE LEFT: ALL ITS POINTS ×1.75 AND +5 COINS"
       },
       "rush": {
         "name": "FULL SPEED",
@@ -1292,8 +1307,8 @@
       },
       "shortcut": {
         "name": "SHORTCUT",
-        "desc": "PASS A FLOOR WITH 10 S OR MORE LEFT: +3 COINS",
-        "descUp": "PASS A FLOOR WITH 10 S OR MORE LEFT: +5 COINS"
+        "desc": "PASS A FLOOR WITH 10 s OR MORE LEFT: +3 COINS",
+        "descUp": "PASS A FLOOR WITH 10 s OR MORE LEFT: +5 COINS"
       },
       "comet": {
         "name": "COMET",
@@ -1317,9 +1332,9 @@
       },
       "daredevil": {
         "name": "DAREDEVIL",
-        "desc": "EACH FLOOR STARTS WITH 4 S LESS FOR EACH CHALLENGE IT HAS",
-        "perk": "ONLY 3 S LESS FOR EACH CHALLENGE",
-        "descHalf": "EACH FLOOR STARTS WITH 2 S LESS FOR EACH CHALLENGE IT HAS"
+        "desc": "EACH FLOOR STARTS WITH 4 s LESS FOR EACH CHALLENGE IT HAS",
+        "perk": "ONLY 3 s LESS FOR EACH CHALLENGE",
+        "descHalf": "EACH FLOOR STARTS WITH 2 s LESS FOR EACH CHALLENGE IT HAS"
       },
       "arena": {
         "name": "THE ARENA",
@@ -1333,13 +1348,13 @@
       },
       "transfusion": {
         "name": "TRANSFUSION",
-        "desc": "CLOCK AT 0 SHORT OF THE GOAL: AN EXTRA LIFE IS SPENT FOR +30 S (ONCE A FLOOR, NOT THE BOSS)",
-        "descUp": "CLOCK AT 0 SHORT OF THE GOAL: AN EXTRA LIFE IS SPENT FOR +45 S (ONCE A FLOOR, NOT THE BOSS)"
+        "desc": "CLOCK AT 0 SHORT OF THE GOAL: AN EXTRA LIFE IS SPENT FOR +30 s (ONCE A FLOOR, NOT THE BOSS)",
+        "descUp": "CLOCK AT 0 SHORT OF THE GOAL: AN EXTRA LIFE IS SPENT FOR +45 s (ONCE A FLOOR, NOT THE BOSS)"
       },
       "phoenix": {
         "name": "PHOENIX",
-        "desc": "PLAYING A FAILED FLOOR AGAIN: +10 S AND ALL ITS POINTS ×1.25",
-        "descUp": "PLAYING A FAILED FLOOR AGAIN: +15 S AND ALL ITS POINTS ×1.5"
+        "desc": "PLAYING A FAILED FLOOR AGAIN: +10 s AND ALL ITS POINTS ×1.25",
+        "descUp": "PLAYING A FAILED FLOOR AGAIN: +15 s AND ALL ITS POINTS ×1.5"
       },
       "bloodletting": {
         "name": "BLOODLETTING",
@@ -1370,7 +1385,7 @@
       "austere": {
         "name": "AUSTERE",
         "desc": "ONLY THE FIRST 10 WORDS OF EACH FLOOR ADD POINTS (THE REST COUNT FOR THE GOAL)",
-        "perk": "THE WORDS THAT DON'T ADD GIVE +1 S EACH",
+        "perk": "THE WORDS THAT DON'T ADD GIVE +1 s EACH",
         "descHalf": "ONLY THE FIRST 15 WORDS OF EACH FLOOR ADD POINTS (THE REST COUNT FOR THE GOAL)"
       },
       "goldMeasure": {
@@ -1403,8 +1418,8 @@
       },
       "spark": {
         "name": "SPARK",
-        "desc": "LEXIO BAR: ASKS 20 % LESS, LASTS ×1.5 AND CHAINS WITH 7 S",
-        "descUp": "LEXIO BAR: ASKS 30 % LESS, LASTS ×2 AND CHAINS WITH 9 S"
+        "desc": "LEXIO BAR: ASKS 20 % LESS, LASTS ×1.5 AND CHAINS WITH 7 s",
+        "descUp": "LEXIO BAR: ASKS 30 % LESS, LASTS ×2 AND CHAINS WITH 9 s"
       },
       "longLexio": {
         "name": "LONG LEXIO",
@@ -1413,8 +1428,8 @@
       },
       "chainWindow": {
         "name": "LINK",
-        "desc": "FOR THE LEXIO BAR, WORDS CHAIN WITH UP TO 7 S BETWEEN THEM (WAS 5)",
-        "descUp": "FOR THE LEXIO BAR, WORDS CHAIN WITH UP TO 9 S BETWEEN THEM (WAS 5)"
+        "desc": "FOR THE LEXIO BAR, WORDS CHAIN WITH UP TO 7 s BETWEEN THEM (WAS 5)",
+        "descUp": "FOR THE LEXIO BAR, WORDS CHAIN WITH UP TO 9 s BETWEEN THEM (WAS 5)"
       },
       "lexioGold": {
         "name": "GOLDEN LEXIO",
@@ -1433,8 +1448,8 @@
       },
       "lexioClock": {
         "name": "LEXIO CLOCK",
-        "desc": "REACHING LEXIO, SUPER OR HYPER, +5 S; IN THEM, 1 COIN EVERY 2 WORDS",
-        "descUp": "REACHING LEXIO, SUPER OR HYPER, +8 S; IN THEM, 1 COIN PER WORD"
+        "desc": "REACHING LEXIO, SUPER OR HYPER, +5 s; IN THEM, 1 COIN EVERY 2 WORDS",
+        "descUp": "REACHING LEXIO, SUPER OR HYPER, +8 s; IN THEM, 1 COIN PER WORD"
       },
       "fever": {
         "name": "LEXIO FEVER",
@@ -1464,8 +1479,8 @@
       },
       "crescendo": {
         "name": "CRESCENDO",
-        "desc": "EACH WORD IN A ROW, +10 % (UP TO +100 %). 8 S WITHOUT ONE ENDS IT",
-        "descUp": "EACH WORD IN A ROW, +15 % (UP TO +100 %). 8 S WITHOUT ONE ENDS IT"
+        "desc": "EACH WORD IN A ROW, +10 % (UP TO +100 %). 8 s WITHOUT ONE ENDS IT",
+        "descUp": "EACH WORD IN A ROW, +15 % (UP TO +100 %). 8 s WITHOUT ONE ENDS IT"
       },
       "twoForOne": {
         "name": "2×1",
@@ -1479,20 +1494,20 @@
       },
       "surprise": {
         "name": "SURPRISE GIFT",
-        "desc": "EVERY 7 S OR SOONER, A WRAPPED LETTER: TAP IT OR PRESS SPACE TO OPEN IT",
-        "descUp": "EVERY 5 S OR SOONER, A WRAPPED LETTER: TAP IT OR PRESS SPACE TO OPEN IT"
+        "desc": "EVERY 7 s OR SOONER, A WRAPPED LETTER: TAP IT OR PRESS SPACE TO OPEN IT",
+        "descUp": "EVERY 5 s OR SOONER, A WRAPPED LETTER: TAP IT OR PRESS SPACE TO OPEN IT"
       },
       "blindfold": {
         "name": "BLINDFOLD",
         "desc": "NO LETTER TO START WITH, NOR HINTS FOR TIME OR WORDS",
         "descHalf": "NO LETTER TO START WITH (THE OTHER HINTS STILL COME)",
-        "perk": "EVERY WORD, +1 S"
+        "perk": "EVERY WORD, +1 s"
       },
       "toll": {
         "name": "WELL WRAPPED",
         "desc": "WORDS WITH A LETTER SHOWING ARE WORTH 25 % LESS",
         "descHalf": "WORDS WITH A LETTER SHOWING ARE WORTH 12.5 % LESS",
-        "perk": "THOSE WORDS GIVE +1 S"
+        "perk": "THOSE WORDS GIVE +1 s"
       },
       "bossGuard": {
         "name": "GUARDED BY THE BOSS",
@@ -1521,7 +1536,7 @@
       "lettersRange": "{{min}}–{{max}} LETTERS",
       "objective": "GOAL {{n}} %",
       "bossLife": "LIFE {{n}} %",
-      "time": "{{n}} S",
+      "time": "{{n}} s",
       "noChallenges": "NO CHALLENGES",
       "challenges": "{{n}} CHALLENGES",
       "challengesOne": "1 CHALLENGE",
@@ -1549,7 +1564,7 @@
     "coldNow": "NO POINTS",
     "keepGoing": "KEEP GOING: +1 COIN PER WORD",
     "climbShort": "UP TO {{floor}}",
-    "freezeLabel": "FREEZE: THE CLOCK STOPS FOR {{s}} S ({{n}} LEFT)",
+    "freezeLabel": "FREEZE: THE CLOCK STOPS FOR {{s}} s ({{n}} LEFT)",
     "toClimb": "{{n}} POINTS LEFT TO CLIMB TO FLOOR {{floor}}",
     "toBeatBoss": "{{n}} POINTS LEFT TO BEAT THE BOSS",
     "climbEnterHint": "ENTER WITH AN EMPTY FIELD ALSO CLIMBS · EVERY EXTRA WORD GIVES A COIN",
@@ -1558,10 +1573,10 @@
       "startError": "COULDN'T START THE FLOOR",
       "preparing": "GETTING THE FLOOR READY…",
       "retry": "TRY AGAIN",
-      "vote": "VOTE A CARD · {{s}} S",
+      "vote": "VOTE A CARD · {{s}} s",
       "votes_one": "{{count}} VOTE",
       "votes_other": "{{count}} VOTES",
-      "voteHint": "TAP A CARD TO VOTE FOR IT (YOU CAN CHANGE IT). ONCE EVERYONE HAS VOTED, OR AFTER 20 S, THE CAPTAIN CONFIRMS THE MOST VOTED; IN A TIE, THE HOST DECIDES.",
+      "voteHint": "TAP A CARD TO VOTE FOR IT (YOU CAN CHANGE IT). ONCE EVERYONE HAS VOTED, OR AFTER 20 s, THE CAPTAIN CONFIRMS THE MOST VOTED; IN A TIE, THE HOST DECIDES.",
       "waitingFor": "WAITING FOR {{name}}",
       "captainBuys": "{{name}}, THE CAPTAIN, BUYS FOR EVERYONE",
       "rematchError": "COULDN'T CREATE THE NEW ROOM",
@@ -1573,7 +1588,7 @@
       "captainNoteShared": "THE CAPTAIN USES THE POWERS (FREEZE AND CLIMB); CARDS ARE VOTED BY EVERYONE. IF THEY DISCONNECT, SOMEONE ELSE TAKES OVER UNTIL THEY'RE BACK.",
       "useCards": "USE CARDS",
       "sheetNote": "THE EFFECT IS FOR THE WHOLE ROOM. THE CLOCK KEEPS RUNNING.",
-      "freezeDesc": "THE CLOCK STOPS FOR {{s}} S FOR EVERYONE",
+      "freezeDesc": "THE CLOCK STOPS FOR {{s}} s FOR EVERYONE",
       "use": "USE",
       "lifeDesc": "USED BY ITSELF IF THE ROOM FAILS A FLOOR",
       "auto": "AUTOMATIC",
@@ -1589,7 +1604,7 @@
       "players": "PLAYERS ({{n}})",
       "confirmCard": "CONFIRM {{card}}",
       "votesOf": "{{count}} OF {{total}} VOTES",
-      "eventVoteHint": "TAP A REWARD TO VOTE FOR IT (YOU CAN CHANGE IT). ONCE EVERYONE HAS VOTED, OR AFTER 20 S, THE CAPTAIN CONFIRMS THE MOST VOTED; IN A TIE, THE HOST DECIDES.",
+      "eventVoteHint": "TAP A REWARD TO VOTE FOR IT (YOU CAN CHANGE IT). ONCE EVERYONE HAS VOTED, OR AFTER 20 s, THE CAPTAIN CONFIRMS THE MOST VOTED; IN A TIE, THE HOST DECIDES.",
       "votedShort": "✓ VOTED",
       "voteShort": "TAP A CARD",
       "confirmShort": "CONFIRM"
@@ -1626,7 +1641,7 @@
       "kind": "EVENT",
       "gotCard": "THE EVENT GAVE YOU {{card}}!",
       "time": {
-        "name": "+{{s}} S",
+        "name": "+{{s}} s",
         "desc": "EVERY FLOOR LEFT LASTS {{s}} SECONDS MORE"
       },
       "card": {
@@ -1653,7 +1668,7 @@
       "improved": "CARD UPGRADED: {{card}}!",
       "bonus": {
         "name": "GOLDEN FLOOR",
-        "desc": "AN EXTRA {{secs}} S FLOOR, NO CHALLENGES: WORDS ×2 AND FAILING IS FREE"
+        "desc": "AN EXTRA {{secs}} s FLOOR, NO CHALLENGES: WORDS ×2 AND FAILING IS FREE"
       },
       "grace": {
         "name": "SECOND WIND",
@@ -1838,22 +1853,22 @@
       "now": "NOW",
       "ok": "GOT IT",
       "rules": {
-        "cooldown": "WAIT {{s}} S BETWEEN WORDS",
-        "shuffle": "SHUFFLES EVERY {{s}} S",
-        "thief_one": "STEALS {{count}} TILE {{d}} S EVERY {{s}} S",
-        "thief_other": "STEALS {{count}} TILES {{d}} S EVERY {{s}} S",
+        "cooldown": "WAIT {{s}} s BETWEEN WORDS",
+        "shuffle": "SHUFFLES EVERY {{s}} s",
+        "thief_one": "STEALS {{count}} TILE {{d}} s EVERY {{s}} s",
+        "thief_other": "STEALS {{count}} TILES {{d}} s EVERY {{s}} s",
         "fog": "YOU CAN'T SEE HOW MANY LETTERS THE WORDS HAVE",
         "heal": "MISSES AND REPEATS HEAL IT {{p}} %",
-        "eye": "EVERY {{s}} S, GUARDS A LETTER {{d}} S",
+        "eye": "EVERY {{s}} s, GUARDS A LETTER {{d}} s",
         "lengths_one": "SAME LENGTH AGAIN: HALF",
         "lengths_other": "AFTER {{count}} AS LONG: HALF",
-        "grow": "{{s}} S WITHOUT A WORD: +{{p}}% LIFE",
-        "hang": "LETTERS UPSIDE DOWN {{d}} S EVERY {{s}} S",
-        "hangAll": "LETTERS AND LIST UPSIDE DOWN {{d}} S EVERY {{s}} S",
-        "dim": "1 LETTER OFF EVERY {{s}} S",
-        "stealWord": "STEALS A WORD OF YOURS EVERY {{s}} S",
+        "grow": "{{s}} s WITHOUT A WORD: +{{p}}% LIFE",
+        "hang": "LETTERS UPSIDE DOWN {{d}} s EVERY {{s}} s",
+        "hangAll": "LETTERS AND LIST UPSIDE DOWN {{d}} s EVERY {{s}} s",
+        "dim": "1 LETTER OFF EVERY {{s}} s",
+        "stealWord": "STEALS A WORD OF YOURS EVERY {{s}} s",
         "hangAlways": "ALL UPSIDE DOWN UNTIL YOU BEAT IT",
-        "dimUse": "1 LETTER OFF EVERY {{s}} S: USE IT TO LIGHT IT"
+        "dimUse": "1 LETTER OFF EVERY {{s}} s: USE IT TO LIGHT IT"
       }
     },
     "climbAgain": "SURE? AGAIN",
@@ -1946,20 +1961,20 @@
       },
       "powers": {
         "silencer": {
-          "p1": "1 S WAIT AFTER EACH WORD",
-          "p2": "2 S WAIT AFTER EACH WORD"
+          "p1": "1 s WAIT AFTER EACH WORD",
+          "p2": "2 s WAIT AFTER EACH WORD"
         },
         "blackout": {
-          "p1": "TURNS A LETTER OFF EVERY 4 S. USE IT IN A WORD AND IT LIGHTS UP",
-          "p2": "TURNS A LETTER OFF EVERY 3 S. USE IT IN A WORD AND IT LIGHTS UP"
+          "p1": "TURNS A LETTER OFF EVERY 4 s. USE IT IN A WORD AND IT LIGHTS UP",
+          "p2": "TURNS A LETTER OFF EVERY 3 s. USE IT IN A WORD AND IT LIGHTS UP"
         },
         "whirl": {
-          "p1": "SHUFFLES EVERY 8 S. EVERY 12 S GUARDS A LETTER 4 S",
-          "p2": "SHUFFLES EVERY 7 S. EVERY 10 S GUARDS A LETTER 4 S"
+          "p1": "SHUFFLES EVERY 8 s. EVERY 12 s GUARDS A LETTER 4 s",
+          "p2": "SHUFFLES EVERY 7 s. EVERY 10 s GUARDS A LETTER 4 s"
         },
         "thief": {
-          "p1": "STEALS 1 TILE EVERY 12 S",
-          "p2": "STEALS 1 TILE EVERY 10 S AND ONE OF YOUR WORDS EVERY 15 S: WRITE IT AGAIN"
+          "p1": "STEALS 1 TILE EVERY 12 s",
+          "p2": "STEALS 1 TILE EVERY 10 s AND ONE OF YOUR WORDS EVERY 15 s: WRITE IT AGAIN"
         },
         "fog": {
           "p1": "A THIRD OF THE WORDS (THE LONGEST) HIDE HOW MANY LETTERS THEY HAVE",
@@ -1974,18 +1989,18 @@
           "p2": "AFTER 2 IN A ROW AS LONG, THAT LENGTH IS WORTH HALF"
         },
         "hydra": {
-          "p1": "EVERY 12 S WITHOUT A WORD, THE GOAL GOES UP 2%",
-          "p2": "EVERY 10 S WITHOUT A WORD, THE GOAL GOES UP 3%"
+          "p1": "EVERY 12 s WITHOUT A WORD, THE GOAL GOES UP 2%",
+          "p2": "EVERY 10 s WITHOUT A WORD, THE GOAL GOES UP 3%"
         },
         "bat": {
-          "p1": "TURNS THE LETTERS UPSIDE DOWN 3 S EVERY 9 S",
-          "p2": "TURNS THE LETTERS AND THE LIST UPSIDE DOWN 4 S EVERY 9 S"
+          "p1": "TURNS THE LETTERS UPSIDE DOWN 3 s EVERY 9 s",
+          "p2": "TURNS THE LETTERS AND THE LIST UPSIDE DOWN 4 s EVERY 9 s"
         }
       },
       "short": {
         "silencer": {
-          "p1": "1 S BETWEEN WORDS",
-          "p2": "2 S BETWEEN WORDS"
+          "p1": "1 s BETWEEN WORDS",
+          "p2": "2 s BETWEEN WORDS"
         },
         "blackout": {
           "p1": "LETTERS GO DARK: USE THEM",
@@ -1996,7 +2011,7 @@
           "p2": "SHUFFLES AND GUARDS A LETTER"
         },
         "thief": {
-          "p1": "TAKES 1 TILE 3 S",
+          "p1": "TAKES 1 TILE 3 s",
           "p2": "STEALS TILES AND WORDS"
         },
         "fog": {
@@ -2012,8 +2027,8 @@
           "p2": "2 AS LONG: THEN, HALF"
         },
         "hydra": {
-          "p1": "12 S WITHOUT A WORD: +2%",
-          "p2": "10 S WITHOUT A WORD: +3%"
+          "p1": "12 s WITHOUT A WORD: +2%",
+          "p2": "10 s WITHOUT A WORD: +3%"
         },
         "bat": {
           "p1": "LETTERS UPSIDE DOWN",
@@ -2128,7 +2143,7 @@
       "and": " AND ",
       "grow": "IT'S ABOUT TO GROW!",
       "batComing": "UPSIDE DOWN IN {{s}}!",
-      "batHangs": "UPSIDE DOWN · {{s}} S",
+      "batHangs": "UPSIDE DOWN · {{s}} s",
       "batStays": "UPSIDE DOWN UNTIL YOU BEAT IT"
     },
     "trial": {
@@ -2184,7 +2199,7 @@
       "waitAll": "WAITING FOR THE REST",
       "ready": "READY!",
       "readyCount": "{{n}} OF {{total}} READY",
-      "together": "EVERYONE STARTS TOGETHER, IN {{n}} S AT MOST",
+      "together": "EVERYONE STARTS TOGETHER, IN {{n}} s AT MOST",
       "starting": "HERE WE GO!"
     },
     "eventPushOne": "HEAD START: EVERY FLOOR LEFT STARTS WITH {{words}} WORDS SHOWING ONE LETTER",
@@ -2198,7 +2213,7 @@
     "lexioMode": "LEXIO MODE! ×{{x}}",
     "lexioBar": "LEXIO BAR",
     "superMode": "SUPER LEXIO! ×{{x}}",
-    "superPill": "SUPER ×{{x}} · {{s}} S",
+    "superPill": "SUPER ×{{x}} · {{s}} s",
     "combo": "COMBO ×{{n}}",
     "end": {
       "letters": "LETTERS",
@@ -2244,7 +2259,7 @@
     "rowLettersDetail": "{{n}} FOUND",
     "rowLevelDetail": "LEVEL {{level}} × {{x}}",
     "rowChallengesDetail": "{{n}} · +{{pct}} % OF THE LETTERS EACH",
-    "rowSpeedDetail": "{{s}} OF {{total}} S · {{pct}} % OF THE LETTERS",
+    "rowSpeedDetail": "{{s}} OF {{total}} s · {{pct}} % OF THE LETTERS",
     "rowQualityDetail": "{{pct}} % OF THE BOARD",
     "rowThresholdDetail": "THE ERA'S LAST LEVEL",
     "levelTotal": "LEVEL {{level}}",
@@ -2295,7 +2310,7 @@
     "total": "TOTAL",
     "eraDone": "ERA {{era}} CLEARED!",
     "repeat": "LIFE SPENT! SAME LEVEL AGAIN",
-    "seconds": "{{s}} S FOR THE NEXT ONE",
+    "seconds": "{{s}} s FOR THE NEXT ONE",
     "classic": "CLASSIC",
     "classicTitle": "CLASSIC",
     "classicTagline": "THE ENDLESS YOU KNOW",
@@ -2336,11 +2351,11 @@
     "rules": {
       "quickHints": {
         "name": "QUICK HINTS",
-        "desc": "{{n}} HINT LETTERS AND ANOTHER EVERY 8 S"
+        "desc": "{{n}} HINT LETTERS AND ANOTHER EVERY 8 s"
       },
       "longCombo": {
         "name": "LONG COMBO",
-        "desc": "8 S TO CHAIN WORDS, INSTEAD OF 5"
+        "desc": "8 s TO CHAIN WORDS, INSTEAD OF 5"
       },
       "goldTile": {
         "name": "GOLD TILE",
@@ -2361,7 +2376,7 @@
       },
       "longLexio": {
         "name": "LONG LEXIO",
-        "desc": "LEXIO MODE LASTS 24 S"
+        "desc": "LEXIO MODE LASTS 24 s"
       },
       "perfectBonus": {
         "name": "PERFECT PRIZE",
@@ -2373,11 +2388,11 @@
       },
       "spareTime": {
         "name": "GENEROUS CLOCK",
-        "desc": "8 S MORE ON EVERY LEVEL"
+        "desc": "8 s MORE ON EVERY LEVEL"
       },
       "noHints": {
         "name": "FEW HINTS",
-        "desc": "NO LETTERS AT THE START, A HINT EVERY 30 S ({{max}} AT MOST) AND ONE EVERY {{words}} WORDS"
+        "desc": "NO LETTERS AT THE START, A HINT EVERY 30 s ({{max}} AT MOST) AND ONE EVERY {{words}} WORDS"
       },
       "heavyBar": {
         "name": "HEAVY BAR",
@@ -2385,15 +2400,15 @@
       },
       "glass": {
         "name": "GLASS",
-        "desc": "EVERY WRONG WORD: −1 S"
+        "desc": "EVERY WRONG WORD: −1 s"
       },
       "shortCombo": {
         "name": "SHORT COMBO",
-        "desc": "ONLY 4 S TO CHAIN WORDS"
+        "desc": "ONLY 4 s TO CHAIN WORDS"
       },
       "nervousShuffle": {
         "name": "JITTERY SHUFFLE",
-        "desc": "LETTERS SHUFFLE EVERY 5 S, BUT YOU GET 1 MORE S TO CHAIN WORDS"
+        "desc": "LETTERS SHUFFLE EVERY 5 s, BUT YOU GET 1 s MORE TO CHAIN WORDS"
       },
       "stubborn": {
         "name": "STUBBORN CHALLENGES",
@@ -2422,15 +2437,15 @@
       "rules": "WHAT ERA {{era}} BRINGS",
       "level": "YOUR FIRST LEVEL",
       "hintsName": "HINTS TO SPARE",
-      "hintsDesc": "{{n}} HINT LETTERS AND ANOTHER EVERY 8 S, TO WARM UP"
+      "hintsDesc": "{{n}} HINT LETTERS AND ANOTHER EVERY 8 s, TO WARM UP"
     },
     "lexioSign": "LEXIO MODE!",
     "superSign": "SUPER LEXIO!",
     "hyperSign": "HYPER LEXIO!",
     "hyperMode": "HYPER LEXIO! ×{{x}}",
-    "hyperPill": "HYPER ×{{x}} · {{s}} S",
-    "lexioGain": "+0.5 S",
-    "superGain": "+1 S",
+    "hyperPill": "HYPER ×{{x}} · {{s}} s",
+    "lexioGain": "+0.5 s",
+    "superGain": "+1 s",
     "rowGolden": "GOLDEN WORDS",
     "rowGoldenDetail": "WITH THEIR HINTS",
     "rowPerfect": "PERFECT",
@@ -2476,7 +2491,7 @@
       "own": {
         "letters_one": "{{count}} WORD",
         "letters_other": "{{count}} WORDS",
-        "speed": "{{s}} S LEFT",
+        "speed": "{{s}} s LEFT",
         "quality": "{{pct}} % OF THE BOARD"
       }
     },
@@ -2678,9 +2693,8 @@
       "self": "THAT'S YOU",
       "limit": "YOU'VE REACHED THE LIMIT OF FRIENDS OR REQUESTS",
       "noProfile": "YOU NEED AN ACCOUNT WITH A NAME",
-      "generic": "SOMETHING WENT WRONG. TRY AGAIN"
-    },
-    "guestTitle": "FRIENDS"
+      "generic": "COULDN'T MAKE THE CHANGE. TRY AGAIN"
+    }
   },
   "notices": {
     "current": "CURRENT · {{count}}",
@@ -2817,7 +2831,7 @@
       "weakPassword": "THE PASSWORD MUST HAVE AT LEAST 8 CHARACTERS",
       "rateLimit": "TOO MANY ATTEMPTS. WAIT A BIT",
       "googleInUse": "THAT GOOGLE ACCOUNT IS ALREADY LINKED TO ANOTHER PLAYER",
-      "generic": "SOMETHING WENT WRONG. TRY AGAIN",
+      "generic": "COULDN'T COMPLETE IT. TRY AGAIN",
       "badCredentials": "WRONG USERNAME OR PASSWORD"
     },
     "haveAccount": "GOT AN ACCOUNT? SIGN IN HERE",
@@ -2922,7 +2936,7 @@
       "clanFull": "THIS CLAN ALREADY HAS 50 MEMBERS",
       "notFound": "THERE'S NO CLAN WITH THAT CODE",
       "noProfile": "YOU NEED AN ACCOUNT WITH A NAME",
-      "generic": "SOMETHING WENT WRONG. TRY AGAIN"
+      "generic": "COULDN'T MAKE THE CHANGE. TRY AGAIN"
     },
     "namePlaceholder": "E.G. THE-OWLS",
     "edit": "EDIT CLAN",
@@ -2990,7 +3004,6 @@
       "group": "GROUP NAME",
       "groupPlaceholder": "OPTIONAL",
       "size": "ROOM SIZE",
-      "sizeHint": "UP TO {{n}} PLAYERS",
       "players": "{{n}} / {{total}} PLAYERS",
       "picker": {
         "title": "PICK THE GAMES",
@@ -3296,20 +3309,20 @@
         "command": "MEMORIZE!",
         "hint": "THE LETTERS SHOW FOR 1 SECOND",
         "look": "LOOK CLOSELY!",
-        "again": "BACK IN {{n}} S",
+        "again": "BACK IN {{n}} s",
         "noMore": "IT WON'T SHOW AGAIN",
         "lookNow": "LOOK AT THE TV NOW!",
         "explain": {
           "1": "THE LETTERS SHOW ON THE TV FOR JUST 1 SECOND",
           "2": "THEN THEY ARE COVERED: TYPE WORDS FROM MEMORY ON YOUR PHONE",
-          "3": "THEY SHOW FOR ANOTHER SECOND EVERY 20 S. WATCH THE TV!",
+          "3": "THEY SHOW FOR ANOTHER SECOND EVERY 20 s. WATCH THE TV!",
           "1_phones": "THE LETTERS SHOW FOR JUST 1 SECOND",
-          "3_phones": "THEY SHOW FOR ANOTHER SECOND EVERY 20 S. WATCH OUT!"
+          "3_phones": "THEY SHOW FOR ANOTHER SECOND EVERY 20 s. WATCH OUT!"
         },
         "role": {
           "1": "LOOK AT THE TV: JUST 1 SECOND!",
           "2": "TYPE WORDS WITH THOSE LETTERS",
-          "3": "THEY SHOW AGAIN EVERY 20 S: YOUR PHONE WARNS YOU",
+          "3": "THEY SHOW AGAIN EVERY 20 s: YOUR PHONE WARNS YOU",
           "1_phones": "LOOK AT THE LETTERS: JUST 1 SECOND!"
         },
         "soon": "LOOK AT THE TV IN {{n}}!",
@@ -3340,11 +3353,11 @@
       "bailan": {
         "name": "DANCING LETTERS",
         "command": "DANCE!",
-        "hint": "THE LETTERS MOVE EVERY 1.5 S",
-        "every": "SHUFFLED EVERY 1.5 S",
+        "hint": "THE LETTERS MOVE EVERY 1.5 s",
+        "every": "SHUFFLED EVERY 1.5 s",
         "goal": "TEAM: {{n}} / {{total}}",
         "explain": {
-          "1": "THE LETTERS CHANGE PLACES EVERY 1.5 S",
+          "1": "THE LETTERS CHANGE PLACES EVERY 1.5 s",
           "2": "WATCH THEM AND TYPE EVERY WORD YOU SEE ON YOUR PHONE",
           "3": "FILL THE BOARD BEFORE TIME RUNS OUT"
         },
@@ -3362,21 +3375,21 @@
         "passing": "PASSING IT!",
         "yours": "YOU HAVE THE POTATO!",
         "goal": "WORDS: {{n}} / {{total}}",
-        "burnt": "MISSES: −{{n}} S",
+        "burnt": "MISSES: −{{n}} s",
         "explain": {
           "1": "A POTATO IS PASSED FROM PHONE TO PHONE",
           "2": "WHOEVER HOLDS IT TYPES A WORD AND PASSES IT. THE OTHERS CAN'T TYPE: HELP OUT LOUD!",
-          "3": "REACH {{goal}} WORDS BEFORE THE BOOM! EVERY MISS BURNS 3 S",
-          "3_open": "REACH THE GOAL OF WORDS BEFORE THE BOOM! EVERY MISS BURNS 3 S"
+          "3": "REACH {{goal}} WORDS BEFORE THE BOOM! EVERY MISS BURNS 3 s",
+          "3_open": "REACH THE GOAL OF WORDS BEFORE THE BOOM! EVERY MISS BURNS 3 s"
         },
         "role": {
           "1": "WHEN YOU GET THE POTATO, TYPE A WORD",
           "2": "WITHOUT IT, YOUR KEYBOARD IS OFF: HELP OUT LOUD!",
-          "3": "DON'T MISS: EVERY MISS BURNS 3 S"
+          "3": "DON'T MISS: EVERY MISS BURNS 3 s"
         },
         "youNext": "YOU'RE NEXT!",
-        "missed": "{{name}} MISSED! −{{n}} S",
-        "missedYou": "YOU MISSED! −{{n}} S"
+        "missed": "{{name}} MISSED! −{{n}} s",
+        "missedYou": "YOU MISSED! −{{n}} s"
       },
       "masLarga": {
         "name": "LONGEST WORD",
@@ -3387,7 +3400,7 @@
         "done": "GOT IT!",
         "doneYou": "GOT IT! FIND MORE WITH {{n}} LETTERS: +{{points}} EACH",
         "explain": {
-          "1": "YOU HAVE 60 S TO MAKE THE LONGEST WORD WITH THE LETTERS",
+          "1": "YOU HAVE 60 s TO MAKE THE LONGEST WORD WITH THE LETTERS",
           "2": "THE TV SHOWS HOW MANY LETTERS EACH PLAYER'S BEST WORD HAS, BUT NOT WHICH ONE",
           "3": "WHOEVER FINDS THE LONGEST LOOKS FOR OTHERS JUST AS LONG; THE REST SCORE BY THE SIZE OF THEIRS",
           "2_phones": "YOU'LL SEE HOW MANY LETTERS THE LONGEST ONE HAS"
@@ -3427,10 +3440,10 @@
           "wait": "WAIT FOR THE NEXT ORDER"
         },
         "explain": {
-          "1": "THE LETTERS NEVER CHANGE, BUT EVERY 16 S THE TV GIVES AN ORDER",
+          "1": "THE LETTERS NEVER CHANGE, BUT EVERY 16 s THE TV GIVES AN ORDER",
           "2": "TYPE A WORD THAT OBEYS IT BEFORE THE TOCK",
           "3": "EACH ORDER IN A ROW IS WORTH MORE: ×1, ×2, ×3, ×4. MISS ONE AND YOU'RE BACK TO ×1",
-          "1_phones": "THE LETTERS NEVER CHANGE, BUT EVERY 16 S THERE'S AN ORDER"
+          "1_phones": "THE LETTERS NEVER CHANGE, BUT EVERY 16 s THERE'S AN ORDER"
         },
         "role": {
           "1": "CHECK WHAT THE ORDER ASKS FOR",
@@ -3445,11 +3458,11 @@
         "left": "{{n}} FAKE LETTERS LEFT",
         "uncoveredBy": "{{name}} UNCOVERED A FAKE!",
         "uncoveredClock": "A FAKE IS UNCOVERED!",
-        "nextReveal": "ANOTHER AT {{n}} S",
+        "nextReveal": "ANOTHER AT {{n}} s",
         "explain": {
           "1": "A NORMAL BOARD… WITH 3 LETTERS THAT AREN'T PART OF THE WORD",
           "2": "TYPE A WORD WITH A FAKE ONE AND YOU MISS AND REVEAL IT FOR EVERYONE",
-          "3": "WHEN 30, 20 AND 10 S ARE LEFT, ONE IS REVEALED BY ITSELF"
+          "3": "WHEN 30, 20 AND 10 s ARE LEFT, ONE IS REVEALED BY ITSELF"
         },
         "role": {
           "1": "TYPE WORDS WITH THE BOARD'S LETTERS",
@@ -3486,7 +3499,7 @@
         "hint": "ASK FOR LETTERS IN TURNS, OR SOLVE IT",
         "misses": "MISSES: {{n}} / {{total}}",
         "turn": "{{name}}'S TURN",
-        "secs": "{{n}} S",
+        "secs": "{{n}} s",
         "passing": "NEXT!",
         "solveHint": "ANYONE CAN SOLVE IT FROM THEIR PHONE, ANY TIME",
         "yours": "YOUR TURN! PICK A LETTER",
@@ -3508,7 +3521,7 @@
           "3": "KNOW IT? ANYONE CAN SOLVE IT ANY TIME. A WRONG GUESS LOSES THEIR TURN"
         },
         "role": {
-          "1": "ON YOUR TURN, TAP A LETTER (YOU HAVE 12 S)",
+          "1": "ON YOUR TURN, TAP A LETTER (YOU HAVE 12 s)",
           "2": "+30 FOR EVERY TIME IT APPEARS",
           "3": "TAP SOLVE IF YOU KNOW IT: THE SOONER, THE MORE POINTS"
         },
@@ -3527,14 +3540,14 @@
         "explain": {
           "1": "WORDS SWIM ACROSS YOUR PHONE. MANY ARE TRAPS",
           "2": "CATCH ONLY THE ONES THE LETTERS CAN MAKE",
-          "3": "IN A ROW THEY ADD UP MORE (UP TO ×2) AND GOLDEN ONES ARE WORTH ×3. A BAD ONE: YOU LOSE THE STREAK AND YOUR ROD FOR 2 S"
+          "3": "IN A ROW THEY ADD UP MORE (UP TO ×2) AND GOLDEN ONES ARE WORTH ×3. A BAD ONE: YOU LOSE THE STREAK AND YOUR ROD FOR 2 s"
         },
         "role": {
           "1": "TAP A FISH TO CATCH IT",
           "2": "CAREFUL: SOME WORDS ARE MADE UP OR LOOK-ALIKES",
           "3": "THE FIRST TO TAP IT GETS IT"
         },
-        "badCost": "A BAD FISH: {{n}} S WITHOUT FISHING",
+        "badCost": "A BAD FISH: {{n}} s WITHOUT FISHING",
         "mine": "YOURS: {{good}} GOOD · {{bad}} BAD · {{points}} PTS",
         "blocked": "NO ROD",
         "gotGood": "GOOD ONE!",
@@ -3575,7 +3588,7 @@
         },
         "role": {
           "1": "ON YOUR TURN, CHANGE ONE LETTER OF THE LAST WORD",
-          "2": "YOU HAVE 15 S A TURN",
+          "2": "YOU HAVE 15 s A TURN",
           "3": "REACH THE LAST WORD BEFORE TIME RUNS OUT"
         },
         "hintChange": "HINT: CHANGE THE MARKED LETTER",
@@ -3586,7 +3599,7 @@
         "turn": "{{name}}'S TURN",
         "yours": "YOUR TURN! CHANGE ONE LETTER",
         "passing": "NEXT!",
-        "secs": "{{n}} S",
+        "secs": "{{n}} s",
         "perfect": "PERFECT LADDER!",
         "notReached": "YOU DIDN'T MAKE IT",
         "ev": {
@@ -3619,7 +3632,7 @@
         },
         "try": "TRY {{n}} / {{total}}",
         "sent": "{{n}} / {{total}} SENT",
-        "secs": "{{n}} S",
+        "secs": "{{n}} s",
         "reveal": "LET'S SEE!",
         "group": "WHAT THE GROUP KNOWS",
         "closest": "THE CLOSEST ONES",
@@ -3651,7 +3664,7 @@
           "1_phones": "MEMORISE THE WORDS BEFORE THEY ARE COVERED"
         },
         "memorize": "MEMORISE THE WORDS!",
-        "startsIn": "STARTS IN {{n}} S",
+        "startsIn": "STARTS IN {{n}} s",
         "lookTv": "LOOK AT THE TV! THESE ARE YOUR CARDS",
         "pairs": "{{n}} / {{total}} PAIRS",
         "place": "#{{n}}!",
@@ -3764,7 +3777,7 @@
         "hint": "THREE WORDS ARE A LIE",
         "ask": "WHICH THREE ARE A LIE?",
         "board": "BOARD {{n}} / {{total}}",
-        "frozen": "{{word}} IS REAL! FROZEN {{n}} S",
+        "frozen": "{{word}} IS REAL! FROZEN {{n}} s",
         "left_one": "{{count}} TO GO",
         "left_other": "{{count}} TO GO",
         "all": "ALL THREE! WAIT FOR THE REST",
@@ -3848,19 +3861,19 @@
         "start": "WHO GOES FIRST?",
         "last": "LAST ONE: {{word}}",
         "drop": "TAP TO DROP IT",
-        "soon": "{{word}}, NOT YET! −{{n}} S",
+        "soon": "{{word}}, NOT YET! −{{n}} s",
         "then": "THEN:",
         "all": "ALL DROPPED! HELP THE OTHERS",
         "none": "YOU WATCH THIS ROUND",
         "explain": {
           "1": "EACH ONE HAS WORDS ONLY THEIR PHONE SHOWS",
           "2": "TALK AND DROP THEM TOGETHER IN ALPHABETICAL ORDER",
-          "3": "IF SOMEONE GOES TOO SOON, THE WORD COMES BACK AND YOU LOSE 3 S. 5 ROUNDS"
+          "3": "IF SOMEONE GOES TOO SOON, THE WORD COMES BACK AND YOU LOSE 3 s. 5 ROUNDS"
         },
         "role": {
           "1": "LOOK AT YOUR WORD: EARLY OR LATE IN THE ALPHABET?",
           "2": "ASK THE OTHERS WHAT THEY HAVE",
-          "3": "DROP IT WHEN ITS TURN COMES. TOO SOON: −3 S"
+          "3": "DROP IT WHEN ITS TURN COMES. TOO SOON: −3 s"
         },
         "verdict": {
           "right": "RIGHT ON TIME!",
@@ -3876,14 +3889,14 @@
         "words": "WORDS",
         "made": "YOU MADE IT!",
         "right": "YES!",
-        "wrong": "NOBODY ASKED! −{{n}} S",
+        "wrong": "NOBODY ASKED! −{{n}} s",
         "did": "{{n}} WORDS",
         "cry": "{{word}}!",
         "explain": {
           "1": "YOUR PHONE SHOWS A SCRAMBLED WORD: WORK IT OUT AND SHOUT IT",
           "2": "SOMEONE ELSE HAS IT ON A BUTTON: GET THEM TO PRESS IT. EVERYONE SHOUTS AT ONCE!",
-          "3": "DO {{goal}} BEFORE TIME RUNS OUT. PRESSING ONE NOBODY ASKED FOR TAKES 2 S",
-          "3_open": "DO AS MANY AS ASKED BEFORE TIME RUNS OUT. PRESSING ONE NOBODY ASKED FOR TAKES 2 S"
+          "3": "DO {{goal}} BEFORE TIME RUNS OUT. PRESSING ONE NOBODY ASKED FOR TAKES 2 s",
+          "3_open": "DO AS MANY AS ASKED BEFORE TIME RUNS OUT. PRESSING ONE NOBODY ASKED FOR TAKES 2 s"
         },
         "role": {
           "1": "ON TOP, YOUR SCRAMBLED WORD: WORK IT OUT AND SHOUT IT",
@@ -4085,7 +4098,7 @@
       },
       "s6": {
         "h": "THE LEXIO BAR",
-        "p": "EVERY WORD FILLS THE FIELD, MORE IF YOU CHAIN THEM FAST. FULL, LEXIO MODE STARTS: ×1.5 POINTS (×2 PAST THE GOAL) AND 3 TO 6 WORDS STARTED FOR YOU, BY BOARD. EVERY WORD YOU FIND MAKES IT LAST 0.5 S LONGER."
+        "p": "EVERY WORD FILLS THE FIELD, MORE IF YOU CHAIN THEM FAST. FULL, LEXIO MODE STARTS: ×1.5 POINTS (×2 PAST THE GOAL) AND 3 TO 6 WORDS STARTED FOR YOU, BY BOARD. EVERY WORD YOU FIND MAKES IT LAST 0.5 s LONGER."
       },
       "s7": {
         "h": "SUPER LEXIO!",
@@ -4106,7 +4119,7 @@
         "hint": "HINT LETTER",
         "typeHere": "TYPE THE WORD",
         "goldenPoints": "+ PRIZE",
-        "goldenGoal": "+2 S",
+        "goldenGoal": "+2 s",
         "goldenBar": "2 HINTS"
       }
     },
@@ -4166,7 +4179,7 @@
       },
       "s5": {
         "h": "COINS AND SHOP",
-        "p": "YOU EARN COINS AS YOU CLIMB (EVERY FLOOR HAS A GOLDEN WORD: PRIZE POINTS, +2 S, 1 COIN AND 2 GOLDEN HINTS, WITH A PRIZE TOO). SPEND THEM AT THE SHOP: CARDS, ITEMS OR AN EXTRA LIFE IN CASE YOU FAIL A FLOOR."
+        "p": "YOU EARN COINS AS YOU CLIMB (EVERY FLOOR HAS A GOLDEN WORD: PRIZE POINTS, +2 s, 1 COIN AND 2 GOLDEN HINTS, WITH A PRIZE TOO). SPEND THEM AT THE SHOP: CARDS, ITEMS OR AN EXTRA LIFE IN CASE YOU FAIL A FLOOR."
       },
       "s6": {
         "h": "THE FINAL BOSS",

@@ -1,0 +1,97 @@
+// A phone's window at the foot of the screen (atoms/Drawer): stuck to the
+// edge, it grows upwards, so its buttons don't move with what it shows
+.modal.modal--drawer {
+  align-items: flex-end;
+  padding: calc(1.5rem + env(safe-area-inset-top, 0px)) 0 0;
+  overflow: hidden;
+  animation: drawer-shade 0.2s ease-out;
+
+  &.is-leaving {
+    background-color: transparent;
+    transition: background-color 0.18s;
+  }
+}
+.modal .modal__content.drawer:not(.access-modal, .clans-modal, .letter-modal) {
+  gap: 0.75rem;
+  max-width: 36rem;
+  max-height: 100%;
+  margin-block: 0;
+  padding: 0 0.875rem calc(0.75rem + var(--nav-safe));
+  border-bottom: 0;
+  border-radius: 1.5rem 1.5rem 0 0;
+  box-shadow: none;
+  animation: drawer-in 0.24s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+// The handle: a line, in a strip wide enough for the thumb
+html button.drawer__grip,
+html button.drawer__grip:hover,
+html button.drawer__grip:active {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 1.5rem;
+  margin: 0 0 -0.5rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  transform: none;
+
+  &::before {
+    content: "";
+    width: 2.75rem;
+    height: 0.3125rem;
+    background: var(--clr-text-secondary);
+    border-radius: 999px;
+    opacity: 0.7;
+  }
+}
+.drawer__title {
+  flex: none;
+}
+// (what doesn't fit scrolls here; the title and the buttons stay)
+.drawer__body {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+// (small and dark: what the screen under it asks for is the yellow one)
+.drawer__foot {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+
+  > .btn {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 3.5rem;
+    height: 2.75rem;
+    margin: 0;
+    padding: 0;
+  }
+  .history__chevron {
+    width: 1.375rem;
+    height: 1.375rem;
+  }
+}
+@keyframes drawer-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes drawer-shade {
+  from {
+    background-color: transparent;
+  }
+}

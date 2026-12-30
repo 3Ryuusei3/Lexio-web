@@ -3,7 +3,8 @@
  * unseen, and then every level the same way): a calm walk, close to the
  * ground of the map: the level just played fills up (its star too), the way
  * goes on to the next one, which lights up, and its sign. A level's is short; its era's threshold, a bit longer; into a new
- * era, whole: the sky changes and its light comes up. Nothing spins, flashes
+ * era, whole: «¡ERA 1 SUPERADA!» where it ends, the sky changes, its light
+ * comes up and «ERA 2». Nothing spins, flashes
  * nor shakes (a vortex that swallowed the screen was too fast and annoying).
  * Once per level, between its points and what comes; a tap or a key skips
  * it. The screen under it is already on the new level.
@@ -11,7 +12,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { biomeOf, isDarkEra, levelWay } from "../../modes/arcade/landscape";
+import { biomeOf, eraColor, isDarkEra, levelWay } from "../../modes/arcade/landscape";
 import { eraOf, isThreshold } from "../../modes/arcade/eras";
 import useArcadeStore from "../../store/useArcadeStore";
 import useSkip from "../../hooks/useSkip";
@@ -65,6 +66,12 @@ export default function LevelCrossing({ level, onDone }: { level: number; onDone
       way={way}
       to={way.to}
       vars={{ "--t": SHARE[kind] }}
+      // (the era that ends has no screen of its own: it's told here)
+      before={
+        kind === "era" && (
+          <b style={{ background: eraColor(era - 1), backgroundClip: "padding-box" }}>{t("arcade.eraDone", { era: era - 1 })}</b>
+        )
+      }
       sign={
         <>
           <b>{kind === "era" ? t("arcade.era", { era }) : t("arcade.crossLevel", { level })}</b>

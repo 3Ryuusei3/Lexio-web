@@ -5,11 +5,21 @@
     "home": "VOLVER AL INICIO"
   },
   "wordPoints": {
+    "sheet": {
+      "words": "PALABRAS",
+      "wordsAll": "LAS {{n}}",
+      "wordsSome": "{{n}} DE {{total}}",
+      "levelTitle": "PUNTOS DEL NIVEL {{level}}",
+      "levelTotal": "TOTAL DEL NIVEL",
+      "floorTitle": "PUNTOS DEL PISO {{floor}}",
+      "floorTotal": "TOTAL DEL PISO",
+      "over": "SOBRE {{n}}"
+    },
     "all": "¡LAS {{n}} PALABRAS!",
     "some": "{{n}} DE {{total}} PALABRAS",
     "besides": "ADEMÁS",
     "speed": "RAPIDEZ",
-    "speedDetail": "{{s}} S DE SOBRA",
+    "speedDetail": "{{s}} s DE SOBRA",
     "challenges_one": "{{count}} RETO",
     "challenges_other": "{{count}} RETOS",
     "challengesDetail": "LETRAS DIFÍCILES",
@@ -21,6 +31,7 @@
     "levelDetail": "POR SUPERARLO",
     "threshold": "UMBRAL",
     "thresholdDetail": "NIVEL {{level}} Y SU ★",
+    "eraDetail": "NIVEL {{level}} Y FIN DE LA ERA",
     "score": "TU PUNTUACIÓN",
     "scoreRoom": "VUESTRA PUNTUACIÓN",
     "inEra": "EN LA ERA",
@@ -37,6 +48,10 @@
       "word": "ESTA PALABRA",
       "words": "LAS PALABRAS",
       "meaning": "QUÉ SIGNIFICA",
+      "prev": "PALABRA ANTERIOR",
+      "next": "PALABRA SIGUIENTE",
+      "back": "VOLVER",
+      "at": "{{n}} DE {{total}}",
       "count_one": "{{count}} PALABRA",
       "count_other": "{{count}} PALABRAS",
       "letters": "LETRAS",
@@ -50,23 +65,24 @@
       "lexio2Detail": "ENCONTRADA EN SÚPER LEXIO",
       "lexio3": "HIPER LEXIO",
       "lexio3Detail": "ENCONTRADA EN HIPER LEXIO",
-      "goldTileDetail": "USA LA LETRA MARCADA CON UNA X"
+      "goldTileDetail": "USA LA LETRA MARCADA CON UNA X",
+      "guard0": "PROTEGIDO POR EL ESBIRRO",
+      "guard1": "PROTEGIDO POR LA ÉLITE"
     }
   },
   "common": {
     "play": "JUGAR",
     "playAgain": "JUGAR DE NUEVO",
-    "startNewGame": "EMPEZAR UNA PARTIDA NUEVA",
     "start": "EMPEZAR PARTIDA EN {{difficulty}}",
     "startMultiplayer": "CREAR SALA EN {{difficulty}}",
     "close": "CERRAR",
     "yes": "SÍ",
     "no": "NO",
-    "loading": "CARGANDO...",
+    "loading": "CARGANDO…",
     "level": "NIVEL",
     "points": "PUNTOS",
     "seconds": "s",
-    "enterName": "INTRODUCE TU NOMBRE...",
+    "enterName": "INTRODUCE TU NOMBRE",
     "lastWords": "ÚLTIMAS PALABRAS",
     "totalPoints": "TUS PUNTOS TOTALES",
     "highestScore": "LA PUNTUACIÓN MÁS ALTA",
@@ -94,7 +110,7 @@
     "perfect": "Perfecto",
     "ready": "¿Listo?",
     "go": "¡Vamos!",
-    "typeWord": "Escribe una palabra...",
+    "typeWord": "Escribe una palabra…",
     "enterWord": "Ingresa una palabra",
     "difficulty": "Dificultad",
     "top": "Top",
@@ -179,7 +195,7 @@
     "screenLabel": "¿PANTALLA PRINCIPAL?",
     "screenMain": "SÍ, ESTA",
     "screenEach": "NO",
-    "createError": "NO SE PUDO CREAR LA SALA",
+    "createError": "NO SE HA PODIDO CREAR LA SALA",
     "nameHint": "ASÍ TE VERÁN LOS DEMÁS JUGADORES",
     "groupName": "NOMBRE DEL GRUPO",
     "groupNameHint": "ASÍ SALDRÉIS EN EL RANKING GLOBAL",
@@ -189,7 +205,7 @@
     "practiceDaily": "PRACTICAR EL RETO"
   },
   "game": {
-    "lost": "HAS PERDIDO...",
+    "lost": "HAS PERDIDO",
     "reachedLevel": "HAS ALCANZADO EL NIVEL {{level}}",
     "wordMeaning": "Haz clic en la palabra para ver su significado en el diccionario",
     "countdown": "¡PREPÁRATE!",
@@ -220,11 +236,11 @@
     "timeBonus": "Bonus de tiempo",
     "perfectBonus": "Bonus perfecto",
     "joinRoom": "Entrar a la sala",
-    "waitingForHost": "ESPERANDO AL ANFITRIÓN...",
+    "waitingForHost": "ESPERANDO AL ANFITRIÓN…",
     "continue": "Continuar",
     "retry": "Reintentar",
     "playAgain": "Jugar de nuevo",
-    "creatingNewRoom": "Creando nueva sala...",
+    "creatingNewRoom": "CREANDO LA SALA…",
     "exit": "SALIR",
     "backHome": "VOLVER AL INICIO",
     "skipLevel": "Saltar nivel",
@@ -232,7 +248,6 @@
     "exitConfirmTitle": "¿VOLVER AL INICIO?",
     "exitConfirmText": "PERDERÁS EL PROGRESO DE ESTA PARTIDA.",
     "exitGameTitle": "¿SALIR DE LA PARTIDA?",
-    "exitGameText": "RÍNDETE PARA GUARDAR TU PUNTUACIÓN EN EL RANKING, O ABANDONA SIN GUARDAR.",
     "surrender": "RENDIRSE",
     "surrenderHint": "SE GUARDA",
     "abandon": "ABANDONAR",
@@ -252,17 +267,15 @@
     "lastSecondsWarning": "¡ÚLTIMOS SEGUNDOS!",
     "timeUp": "¡SE ACABÓ!",
     "startsIn": {
-      "level": "EL NIVEL {{level}} EMPIEZA EN...",
-      "floor": "EL PISO {{floor}} EMPIEZA EN...",
-      "elite": "PISO {{floor}} · {{rank}}: EMPIEZA EN...",
-      "boss": "EL JEFE EMPIEZA EN...",
-      "golden": "EL PISO DORADO EMPIEZA EN...",
-      "plain": "EMPIEZA EN..."
+      "level": "EL NIVEL {{level}} EMPIEZA EN…",
+      "floor": "EL PISO {{floor}} EMPIEZA EN…",
+      "elite": "PISO {{floor}} · {{rank}}: EMPIEZA EN…",
+      "boss": "EL JEFE EMPIEZA EN…",
+      "golden": "EL PISO DORADO EMPIEZA EN…",
+      "plain": "EMPIEZA EN…"
     },
     "pause": "GUARDAR Y SALIR",
     "pauseHint": "SÍGUELA DESDE CUALQUIER DISPOSITIVO",
-    "exitPauseText": "GUÁRDALA PARA SEGUIR OTRO DÍA DESDE AQUÍ, RÍNDETE PARA GUARDAR TU PUNTUACIÓN EN EL RANKING, O ABANDONA SIN GUARDAR.",
-    "exitPauseNoSaveText": "GUÁRDALA PARA SEGUIR OTRO DÍA DESDE AQUÍ, O ABANDONA SIN GUARDAR.",
     "pauseHintGuest": "SOLO EN ESTE DISPOSITIVO",
     "pauseLaterLevel": "COMPLETA EL NIVEL PARA PODER GUARDAR",
     "pauseLaterFloor": "COMPLETA EL PISO PARA PODER GUARDAR",
@@ -282,7 +295,8 @@
     "failedFloorSmall": "PISO NO COMPLETADO",
     "bossPhaseSign": "¡FASE {{n}}!",
     "calmSign": "¡PRÓRROGA!",
-    "exitDailyText": "EL RETO DIARIO CUENTA UNA SOLA VEZ: SI SALES AHORA, SE GUARDA LO QUE LLEVAS."
+    "exitDailyText": "EL RETO DIARIO CUENTA UNA SOLA VEZ: SI SALES AHORA, SE GUARDA LO QUE LLEVAS.",
+    "surrenderRanking": "VA AL RANKING"
   },
   "topScores": {
     "title": "TOP PUNTUACIONES",
@@ -315,9 +329,9 @@
     "empty": "TODAVÍA NO HAY NADIE EN ESTE RANKING. ¡SÉ EL PRIMERO!",
     "tabWeek": "SEMANAL",
     "tabTotal": "TOTAL",
-    "followsMode": "EL RANKING SIGUE AL MODO Y A LA DIFICULTAD QUE TENGAS ELEGIDOS",
     "groupOf": "{{count}} JUGADORES",
-    "groupGame": "PARTIDA EN GRUPO"
+    "groupGame": "PARTIDA EN GRUPO",
+    "failed": "NO SE HA PODIDO CARGAR EL RANKING"
   },
   "voting": {
     "title": "¿Te gusta este proyecto?",
@@ -382,15 +396,15 @@
     "nextChallenges": "PRÓXIMOS RETOS",
     "challengeTooltip": "Haz clic sobre cada reto para ver más información",
     "noChallenges": "EL SIGUIENTE NIVEL NO CONTENDRÁ NINGÚN RETO",
-    "lessTime": "DISPONDRÁS DE <span class=\"lost\">{{seconds}}s</span> MENOS EN EL SIGUIENTE NIVEL",
-    "perfectBonus": "LAS <span class=\"tip\">2 LETRAS</span> MÁS USADAS ESTARÁN <span class=\"tip\">RESALTADAS</span> y TENDRÁS <span class=\"won\">1s EXTRA</span>",
+    "lessTime": "DISPONDRÁS DE <span class=\"lost\">{{seconds}} s</span> MENOS EN EL SIGUIENTE NIVEL",
+    "perfectBonus": "LAS <span class=\"tip\">2 LETRAS</span> MÁS USADAS ESTARÁN <span class=\"tip\">RESALTADAS</span> Y TENDRÁS <span class=\"won\">1\u00a0s EXTRA</span>",
     "threeStarBonus": "LA LETRA MÁS USADA ESTARÁ <span class=\"tip\">RESALTADA</span>",
     "playLevel": "JUGAR AL NIVEL {{level}}",
     "levelCompleted": "¡Nivel {{level}} completado!",
     "score": "Puntuación: {{score}}",
     "foundWords": "Palabras encontradas: {{found}}/{{total}}",
     "perfectLevel": "¡Nivel perfecto!",
-    "bonusTime": "+{{seconds}}s extra por nivel perfecto",
+    "bonusTime": "+{{seconds}} s EXTRA POR NIVEL PERFECTO",
     "nextLevel": "Siguiente nivel: {{level}}",
     "challenge": "Reto: {{challenge}}",
     "bonus": "Bonus: {{bonus}}",
@@ -400,7 +414,7 @@
     "checkDefinition": "Ver definición",
     "rankingTotal": "RANKING TOTAL",
     "rankingLastRound": "ÚLTIMA RONDA",
-    "loadingSummary": "CARGANDO RESUMEN...",
+    "loadingSummary": "CARGANDO RESUMEN…",
     "noScoresYet": "TODAVÍA NO HAY PUNTUACIONES",
     "advanceAria": "AVANZAR AL SIGUIENTE NIVEL"
   },
@@ -419,7 +433,7 @@
     "checkDefinition": "Ver definición"
   },
   "loading": {
-    "starting": "Iniciando...",
+    "starting": "Iniciando…",
     "level": "Nivel {{level}}",
     "getReady": "Prepárate"
   },
@@ -433,10 +447,10 @@
   },
   "connection": {
     "disconnected": "Conexión perdida",
-    "reconnecting": "Reconectando...",
+    "reconnecting": "Reconectando…",
     "error": "Error de conexión. Recarga la página",
     "connected": "Conectado",
-    "hostOffline": "El anfitrión se ha desconectado. Esperando a que vuelva..."
+    "hostOffline": "El anfitrión se ha desconectado. Esperando a que vuelva…"
   },
   "dailyChallenge": {
     "title": "RETO DIARIO",
@@ -460,7 +474,8 @@
     "place": "PUESTO {{place}} DE {{players}} EN EL RETO DE HOY",
     "practice": "PARTIDA DE PRÁCTICA: EN EL RANKING CUENTA LA PRIMERA",
     "yourResult": "TU RESULTADO: {{points}} PTS · PUESTO {{place}} DE {{players}}",
-    "lastWord": "ÚLTIMA PALABRA"
+    "lastWord": "ÚLTIMA PALABRA",
+    "backToMenu": "VOLVER AL MENÚ"
   },
   "wordFeedback": {
     "buttonText": "¿FALTA ALGO?",
@@ -475,7 +490,7 @@
     "addWarningHard": "ES POSIBLE QUE LA PALABRA NO EXISTA EN EL DICCIONARIO",
     "cancel": "CANCELAR",
     "submit": "ENVIAR",
-    "submitting": "ENVIANDO...",
+    "submitting": "ENVIANDO…",
     "errorEmpty": "Por favor, introduce una palabra",
     "errorSubmit": "Error al enviar la solicitud",
     "sent_one": "¡RECIBIDA! LA REVISAREMOS",
@@ -485,7 +500,7 @@
     "tabWord": "PALABRA",
     "tabFeedback": "SUGERENCIA",
     "feedbackDescription": "CUÉNTANOS QUÉ MEJORARÍAS O SI HAS ENCONTRADO ALGÚN ERROR. LO LEEMOS TODO.",
-    "feedbackPlaceholder": "Escribe tu sugerencia...",
+    "feedbackPlaceholder": "ESCRIBE TU SUGERENCIA",
     "errorEmptyFeedback": "Por favor, escribe tu sugerencia",
     "successFeedback": "¡Gracias! Hemos recibido tu sugerencia",
     "missing": "¿FALTA UNA PALABRA?"
@@ -531,12 +546,12 @@
       "gone": "LA SALA YA NO EXISTE",
       "sessionLost": "NO SE HA PODIDO RECUPERAR TU SESIÓN, VUELVE A UNIRTE",
       "hostNewRoom": "EL ANFITRIÓN HA CREADO UNA NUEVA SALA",
-      "advance": "ERROR INESPERADO AL AVANZAR DE NIVEL",
-      "start": "ERROR INESPERADO AL INICIAR LA PARTIDA",
-      "notifyEnd": "NO SE PUDO AVISAR A LOS JUGADORES DEL FIN DE PARTIDA",
-      "notifyRound": "NO SE PUDO AVISAR A LOS JUGADORES DEL FIN DE RONDA",
-      "word": "ERROR AL GENERAR LA PALABRA",
-      "newRoom": "ERROR AL CREAR LA NUEVA SALA",
+      "advance": "NO SE HA PODIDO PASAR DE NIVEL",
+      "start": "NO SE HA PODIDO EMPEZAR LA PARTIDA",
+      "notifyEnd": "NO SE HA PODIDO AVISAR A LOS JUGADORES DEL FIN DE PARTIDA",
+      "notifyRound": "NO SE HA PODIDO AVISAR A LOS JUGADORES DEL FIN DE RONDA",
+      "word": "NO SE HA PODIDO PREPARAR EL TABLERO",
+      "newRoom": "NO SE HA PODIDO CREAR LA SALA NUEVA",
       "notFound": "NO HAY NINGUNA SALA CON ESE CÓDIGO",
       "closed": "ESA PARTIDA YA HA TERMINADO",
       "join": "NO SE HA PODIDO ENTRAR EN LA SALA"
@@ -577,7 +592,7 @@
     "lives": "VIDAS",
     "climb": "SUBIR AL PISO {{floor}}",
     "climbHint": "O SIGUE BUSCANDO: CADA PALABRA DE MÁS DA UNA MONEDA",
-    "freeze": "CONGELAR 10 S",
+    "freeze": "CONGELAR 10 s",
     "wait": "ESPERA",
     "bossLife": "VIDA",
     "phase": "FASE {{n}}",
@@ -632,7 +647,7 @@
         },
         "freeze": {
           "name": "CONGELAR",
-          "desc": "PARA EL RELOJ 10 S CUANDO QUIERAS"
+          "desc": "PARA EL RELOJ 10 s CUANDO QUIERAS"
         },
         "chest": {
           "name": "COFRE MISTERIOSO",
@@ -755,8 +770,8 @@
       "total": "PUNTUACIÓN",
       "duration": "DURACIÓN",
       "playAgain": "VOLVER A SUBIR",
-      "timeDetail": "{{s}} S × 2",
-      "bossDetail": "{{bonus}} + {{s}} S × 2",
+      "timeDetail": "{{s}} s × 2",
+      "bossDetail": "{{bonus}} + {{s}} s × 2",
       "coinsRow": "MONEDAS",
       "cards": "CARTAS",
       "exit": "SALIR",
@@ -773,8 +788,8 @@
     "cards": {
       "hourglass": {
         "name": "RELOJ DE ARENA",
-        "desc": "+10 S EN CADA PISO Y +1 S POR PALABRA",
-        "descUp": "+15 S EN CADA PISO Y +1 S POR PALABRA"
+        "desc": "+10 s EN CADA PISO Y +1 s POR PALABRA",
+        "descUp": "+15 s EN CADA PISO Y +1 s POR PALABRA"
       },
       "lowAim": {
         "name": "MIRA BAJA",
@@ -789,12 +804,12 @@
       "inheritance": {
         "name": "HERENCIA",
         "desc": "TODO EL TIEMPO QUE TE SOBRE PASA AL PISO SIGUIENTE",
-        "descUp": "TODO EL TIEMPO QUE TE SOBRE PASA AL PISO SIGUIENTE, Y +5 S EN CADA PISO"
+        "descUp": "TODO EL TIEMPO QUE TE SOBRE PASA AL PISO SIGUIENTE, Y +5 s EN CADA PISO"
       },
       "streak": {
         "name": "RACHA",
-        "desc": "3 PALABRAS EN 10 S SUMAN +3 S",
-        "descUp": "3 PALABRAS EN 10 S SUMAN +5 S"
+        "desc": "3 PALABRAS EN 10 s SUMAN +3 s",
+        "descUp": "3 PALABRAS EN 10 s SUMAN +5 s"
       },
       "hawkEye": {
         "name": "OJO DE HALCÓN",
@@ -813,8 +828,8 @@
       },
       "compass": {
         "name": "BRÚJULA",
-        "desc": "TRAS 5 S SIN ACERTAR, UNA LETRA DE UNA PALABRA QUE FALTA",
-        "descUp": "TRAS 4 S SIN ACERTAR, UNA LETRA DE UNA PALABRA QUE FALTA"
+        "desc": "TRAS 5 s SIN ACERTAR, UNA LETRA DE UNA PALABRA QUE FALTA",
+        "descUp": "TRAS 4 s SIN ACERTAR, UNA LETRA DE UNA PALABRA QUE FALTA"
       },
       "shorties": {
         "name": "CORTITAS",
@@ -823,13 +838,13 @@
       },
       "longWords": {
         "name": "LARGUÍSIMAS",
-        "desc": "PALABRAS DE 6+ LETRAS: ×2, +5 S Y 1 MONEDA",
-        "descUp": "PALABRAS DE 6+ LETRAS: ×3, +8 S Y 2 MONEDAS"
+        "desc": "PALABRAS DE 6+ LETRAS: ×2, +5 s Y 1 MONEDA",
+        "descUp": "PALABRAS DE 6+ LETRAS: ×3, +8 s Y 2 MONEDAS"
       },
       "secondLife": {
         "name": "SEGUNDA VIDA",
         "desc": "+1 VIDA: SI FALLAS UN PISO, LO REPITES",
-        "descUp": "+1 VIDA: REPITES EL PISO FALLADO CON +10 S Y PUNTOS ×1,25"
+        "descUp": "+1 VIDA: REPITES EL PISO FALLADO CON +10 s Y PUNTOS ×1,25"
       },
       "pocket": {
         "name": "BOLSILLO",
@@ -842,8 +857,8 @@
       },
       "magnet": {
         "name": "IMÁN",
-        "desc": "CADA PALABRA ACERTADA SUMA +1 S",
-        "descUp": "CADA PALABRA ACERTADA SUMA +2 S"
+        "desc": "CADA PALABRA ACERTADA SUMA +1 s",
+        "descUp": "CADA PALABRA ACERTADA SUMA +2 s"
       },
       "shield": {
         "name": "ESCUDO",
@@ -852,9 +867,9 @@
       },
       "againstClock": {
         "name": "CONTRARRELOJ",
-        "desc": "−10 S EN CADA PISO",
-        "descHalf": "−6 S EN CADA PISO",
-        "perk": "CADA PALABRA DE 5+ LETRAS, +1 S"
+        "desc": "−10 s EN CADA PISO",
+        "descHalf": "−6 s EN CADA PISO",
+        "perk": "CADA PALABRA DE 5+ LETRAS, +1 s"
       },
       "greed": {
         "name": "CODICIA",
@@ -871,7 +886,7 @@
       "mirror": {
         "name": "ESPEJO ETERNO",
         "desc": "TODAS LAS LETRAS ESPEJADAS",
-        "perk": "CADA PALABRA ACERTADA SUMA +0,5 S",
+        "perk": "CADA PALABRA ACERTADA SUMA +0,5 s",
         "descHalf": "LETRAS ESPEJADAS EN UNO DE CADA DOS PISOS (LOS IMPARES)"
       },
       "static": {
@@ -888,9 +903,9 @@
       },
       "glass": {
         "name": "CRISTAL",
-        "desc": "CADA PALABRA ERRÓNEA, −1 S",
-        "descHalf": "CADA PALABRA ERRÓNEA, −0,5 S",
-        "perk": "5 PALABRAS SEGUIDAS SIN FALLAR, +3 S"
+        "desc": "CADA PALABRA ERRÓNEA, −1 s",
+        "descHalf": "CADA PALABRA ERRÓNEA, −0,5 s",
+        "perk": "5 PALABRAS SEGUIDAS SIN FALLAR, +3 s"
       },
       "longTongue": {
         "name": "LENGUA LARGA",
@@ -911,9 +926,9 @@
       },
       "hurry": {
         "name": "PRISA",
-        "desc": "CADA 8 S SIN ACERTAR, −3 S",
-        "descHalf": "CADA 8 S SIN ACERTAR, −1,5 S",
-        "perk": "SUPERAR UN PISO CON 10 S O MÁS, +3 MONEDAS"
+        "desc": "CADA 8 s SIN ACERTAR, −3 s",
+        "descHalf": "CADA 8 s SIN ACERTAR, −1,5 s",
+        "perk": "SUPERAR UN PISO CON 10 s O MÁS, +3 MONEDAS"
       },
       "purist": {
         "name": "PURISTA",
@@ -933,8 +948,8 @@
       },
       "calm": {
         "name": "PRÓRROGA",
-        "desc": "SI EL RELOJ LLEGA A 0 SIN LLEGAR AL OBJETIVO, +10 S (UNA VEZ POR PISO)",
-        "descUp": "SI EL RELOJ LLEGA A 0 SIN LLEGAR AL OBJETIVO, +15 S (UNA VEZ POR PISO)"
+        "desc": "SI EL RELOJ LLEGA A 0 SIN LLEGAR AL OBJETIVO, +10 s (UNA VEZ POR PISO)",
+        "descUp": "SI EL RELOJ LLEGA A 0 SIN LLEGAR AL OBJETIVO, +15 s (UNA VEZ POR PISO)"
       },
       "echo": {
         "name": "ECO",
@@ -958,8 +973,8 @@
       },
       "fatigue": {
         "name": "CANSANCIO",
-        "desc": "CADA PISO DURA 3 S MENOS QUE EL ANTERIOR",
-        "descHalf": "CADA PISO DURA 1,5 S MENOS QUE EL ANTERIOR",
+        "desc": "CADA PISO DURA 3 s MENOS QUE EL ANTERIOR",
+        "descHalf": "CADA PISO DURA 1,5 s MENOS QUE EL ANTERIOR",
         "perk": "EL CANSANCIO NO CUENTA ANTE ESBIRROS, ÉLITES NI EL JEFE"
       },
       "combo": {
@@ -969,8 +984,8 @@
       },
       "finale": {
         "name": "REMATE",
-        "desc": "PALABRAS DE LOS ÚLTIMOS 20 S: ×3",
-        "descUp": "PALABRAS DE LOS ÚLTIMOS 30 S: ×3"
+        "desc": "PALABRAS DE LOS ÚLTIMOS 20 s: ×3",
+        "descUp": "PALABRAS DE LOS ÚLTIMOS 30 s: ×3"
       },
       "harvest": {
         "name": "COSECHA",
@@ -995,15 +1010,15 @@
       },
       "thiefPact": {
         "name": "LADRÓN",
-        "desc": "CADA 10 S TE ROBA UNA PALABRA: VUELVE A ESCRIBIRLA",
-        "descHalf": "CADA 20 S TE ROBA UNA PALABRA: VUELVE A ESCRIBIRLA",
-        "perk": "RECUPERAR UNA PALABRA, +3 S Y +1 MONEDA"
+        "desc": "CADA 10 s TE ROBA UNA PALABRA: VUELVE A ESCRIBIRLA",
+        "descHalf": "CADA 20 s TE ROBA UNA PALABRA: VUELVE A ESCRIBIRLA",
+        "perk": "RECUPERAR UNA PALABRA, +3 s Y +1 MONEDA"
       },
       "whirlPact": {
         "name": "REMOLINO",
-        "desc": "LAS LETRAS SE BARAJAN SOLAS CADA 5 S",
-        "descHalf": "LAS LETRAS SE BARAJAN SOLAS CADA 10 S",
-        "perk": "CADA VEZ QUE SE BARAJAN SOLAS, +1 S"
+        "desc": "LAS LETRAS SE BARAJAN SOLAS CADA 5 s",
+        "descHalf": "LAS LETRAS SE BARAJAN SOLAS CADA 10 s",
+        "perk": "CADA VEZ QUE SE BARAJAN SOLAS, +1 s"
       },
       "mortgage": {
         "name": "HIPOTECA",
@@ -1035,7 +1050,7 @@
       "vertigo": {
         "name": "VÉRTIGO",
         "desc": "UN RETO MÁS EN CADA PISO (JEFE INCLUIDO), Y SALEN MÁS TARDE",
-        "perk": "+3 S POR CADA RETO DEL PISO",
+        "perk": "+3 s POR CADA RETO DEL PISO",
         "descHalf": "UN RETO MÁS EN LOS PISOS IMPARES, Y SALEN MÁS TARDE"
       },
       "noTip": {
@@ -1076,7 +1091,7 @@
       },
       "bonusTime": {
         "name": "BONUS DE TIEMPO",
-        "desc": "+{{n}} S EN CADA PISO"
+        "desc": "+{{n}} s EN CADA PISO"
       },
       "bonusGoal": {
         "name": "BONUS DE OBJETIVO",
@@ -1128,33 +1143,33 @@
       },
       "opening": {
         "name": "ESTRENO",
-        "desc": "LA 1.ª PALABRA DEL PISO VALE ×4; LAS 3 PRIMERAS, +1 S POR LETRA",
-        "descUp": "LAS 2 PRIMERAS PALABRAS VALEN ×4; LAS 5 PRIMERAS, +1 S POR LETRA"
+        "desc": "LA 1.ª PALABRA DEL PISO VALE ×4; LAS 3 PRIMERAS, +1 s POR LETRA",
+        "descUp": "LAS 2 PRIMERAS PALABRAS VALEN ×4; LAS 5 PRIMERAS, +1 s POR LETRA"
       },
       "rhyme": {
         "name": "DOMINÓ",
-        "desc": "SI EMPIEZA COMO ACABÓ LA ANTERIOR, O ES ANAGRAMA DE OTRA: ×3 Y +2 S",
-        "descUp": "SI EMPIEZA COMO ACABÓ LA ANTERIOR, O ES ANAGRAMA DE OTRA: ×4 Y +3 S"
+        "desc": "SI EMPIEZA COMO ACABÓ LA ANTERIOR, O ES ANAGRAMA DE OTRA: ×3 Y +2 s",
+        "descUp": "SI EMPIEZA COMO ACABÓ LA ANTERIOR, O ES ANAGRAMA DE OTRA: ×4 Y +3 s"
       },
       "hunter": {
         "name": "CAZADOR",
-        "desc": "LA MÁS LARGA DEL PISO ENSEÑA SU PRIMERA LETRA: +50 PUNTOS, +10 S Y 3 MONEDAS",
-        "descUp": "LA MÁS LARGA DEL PISO ENSEÑA SU PRIMERA LETRA: +80 PUNTOS, +15 S Y 5 MONEDAS"
+        "desc": "LA MÁS LARGA DEL PISO ENSEÑA SU PRIMERA LETRA: +50 PUNTOS, +10 s Y 3 MONEDAS",
+        "descUp": "LA MÁS LARGA DEL PISO ENSEÑA SU PRIMERA LETRA: +80 PUNTOS, +15 s Y 5 MONEDAS"
       },
       "anagram": {
         "name": "ANAGRAMISTA",
         "desc": "MISMAS LETRAS QUE OTRA YA ENCONTRADA (ROMA → AMOR): VALE EL TRIPLE. UN PUNTO MARCA CUÁLES",
-        "descUp": "MISMAS LETRAS QUE OTRA YA ENCONTRADA (ROMA → AMOR): VALE EL TRIPLE Y +5 S. UN PUNTO MARCA CUÁLES"
+        "descUp": "MISMAS LETRAS QUE OTRA YA ENCONTRADA (ROMA → AMOR): VALE EL TRIPLE Y +5 s. UN PUNTO MARCA CUÁLES"
       },
       "target": {
         "name": "DIANA",
-        "desc": "3 PALABRAS DORADAS CON SU 1.ª LETRA. CADA UNA: PREMIO ×2, +3 S, 2 MONEDAS",
-        "descUp": "5 PALABRAS DORADAS CON SU 1.ª LETRA. CADA UNA: PREMIO ×2, +3 S, 2 MONEDAS"
+        "desc": "3 PALABRAS DORADAS CON SU 1.ª LETRA. CADA UNA: PREMIO ×2, +3 s, 2 MONEDAS",
+        "descUp": "5 PALABRAS DORADAS CON SU 1.ª LETRA. CADA UNA: PREMIO ×2, +3 s, 2 MONEDAS"
       },
       "tide": {
         "name": "MAREA",
-        "desc": "EL OBJETIVO BAJA UN 5 %, Y CADA PISO SUPERADO CON 20 S O MÁS LO BAJA UN 2 % MÁS (SE ACUMULA)",
-        "descUp": "EL OBJETIVO BAJA UN 8 %, Y CADA PISO SUPERADO CON 15 S O MÁS LO BAJA UN 3 % MÁS (SE ACUMULA)"
+        "desc": "EL OBJETIVO BAJA UN 5 %, Y CADA PISO SUPERADO CON 20 s O MÁS LO BAJA UN 2 % MÁS (SE ACUMULA)",
+        "descUp": "EL OBJETIVO BAJA UN 8 %, Y CADA PISO SUPERADO CON 15 s O MÁS LO BAJA UN 3 % MÁS (SE ACUMULA)"
       },
       "mask": {
         "name": "MÁSCARA",
@@ -1166,24 +1181,24 @@
         "name": "TORMENTA",
         "desc": "SIEMPRE HABRÁ RELÁMPAGO: LA LISTA SE FUNDE TRES VECES ANTES DE QUE SE VEAN LAS LETRAS",
         "descHalf": "RELÁMPAGO EN UNO DE CADA DOS PISOS (LOS IMPARES), Y SOLO CAE DOS VECES",
-        "perk": "CADA RELÁMPAGO DA +2 S"
+        "perk": "CADA RELÁMPAGO DA +2 s"
       },
       "pride": {
         "name": "ORGULLO",
         "desc": "SIN SUBIR ANTES: O LAS ENCUENTRAS TODAS O SE ACABA EL TIEMPO",
-        "descHalf": "SOLO PUEDES SUBIR CON 20 S O MENOS",
+        "descHalf": "SOLO PUEDES SUBIR CON 20 s O MENOS",
         "perk": "CADA PALABRA TRAS EL OBJETIVO, +1 MONEDA"
       },
       "cold": {
         "name": "MANO FRÍA",
-        "desc": "PRIMEROS 10 S DE CADA PISO: PALABRAS SIN PUNTOS NI TIEMPO",
-        "descHalf": "PRIMEROS 5 S DE CADA PISO: PALABRAS SIN PUNTOS NI TIEMPO",
+        "desc": "PRIMEROS 10 s DE CADA PISO: PALABRAS SIN PUNTOS NI TIEMPO",
+        "descHalf": "PRIMEROS 5 s DE CADA PISO: PALABRAS SIN PUNTOS NI TIEMPO",
         "perk": "ESAS PALABRAS SÍ DAN SU TIEMPO"
       },
       "loan": {
         "name": "TIEMPO PRESTADO",
-        "desc": "+10 S AL EMPEZAR CADA PISO, PERO CADA PALABRA ACERTADA QUITA 1 S",
-        "descHalf": "+10 S AL EMPEZAR CADA PISO, PERO CADA PALABRA ACERTADA QUITA 0,5 S",
+        "desc": "+10 s AL EMPEZAR CADA PISO, PERO CADA PALABRA ACERTADA QUITA 1 s",
+        "descHalf": "+10 s AL EMPEZAR CADA PISO, PERO CADA PALABRA ACERTADA QUITA 0,5 s",
         "perk": "LAS PALABRAS DE 6+ LETRAS NO QUITAN TIEMPO"
       },
       "rightSize": {
@@ -1267,8 +1282,8 @@
       },
       "bolt": {
         "name": "RAYO",
-        "desc": "SI SUPERAS UN PISO CON 20 S O MÁS: TODOS SUS PUNTOS ×1,5 Y +3 MONEDAS",
-        "descUp": "SI SUPERAS UN PISO CON 15 S O MÁS: TODOS SUS PUNTOS ×1,75 Y +5 MONEDAS"
+        "desc": "SI SUPERAS UN PISO CON 20 s O MÁS: TODOS SUS PUNTOS ×1,5 Y +3 MONEDAS",
+        "descUp": "SI SUPERAS UN PISO CON 15 s O MÁS: TODOS SUS PUNTOS ×1,75 Y +5 MONEDAS"
       },
       "rush": {
         "name": "A TODA PRISA",
@@ -1277,8 +1292,8 @@
       },
       "shortcut": {
         "name": "ATAJO",
-        "desc": "SI SUPERAS UN PISO CON 10 S O MÁS, +3 MONEDAS",
-        "descUp": "SI SUPERAS UN PISO CON 10 S O MÁS, +5 MONEDAS"
+        "desc": "SI SUPERAS UN PISO CON 10 s O MÁS, +3 MONEDAS",
+        "descUp": "SI SUPERAS UN PISO CON 10 s O MÁS, +5 MONEDAS"
       },
       "comet": {
         "name": "COMETA",
@@ -1302,9 +1317,9 @@
       },
       "daredevil": {
         "name": "TEMERARIO",
-        "desc": "CADA PISO EMPIEZA CON 4 S MENOS POR CADA RETO QUE TENGA",
-        "perk": "SOLO 3 S MENOS POR CADA RETO",
-        "descHalf": "CADA PISO EMPIEZA CON 2 S MENOS POR CADA RETO QUE TENGA"
+        "desc": "CADA PISO EMPIEZA CON 4 s MENOS POR CADA RETO QUE TENGA",
+        "perk": "SOLO 3 s MENOS POR CADA RETO",
+        "descHalf": "CADA PISO EMPIEZA CON 2 s MENOS POR CADA RETO QUE TENGA"
       },
       "arena": {
         "name": "LA ARENA",
@@ -1318,13 +1333,13 @@
       },
       "transfusion": {
         "name": "TRANSFUSIÓN",
-        "desc": "SI NO LOGRAS EL OBJETIVO, GASTAS UNA VIDA EXTRA Y SIGUES CON +30 S (UNA VEZ POR PISO, NO EN EL JEFE)",
-        "descUp": "SI NO LOGRAS EL OBJETIVO, GASTAS UNA VIDA EXTRA Y SIGUES CON +45 S (UNA VEZ POR PISO, NO EN EL JEFE)"
+        "desc": "SI NO LOGRAS EL OBJETIVO, GASTAS UNA VIDA EXTRA Y SIGUES CON +30 s (UNA VEZ POR PISO, NO EN EL JEFE)",
+        "descUp": "SI NO LOGRAS EL OBJETIVO, GASTAS UNA VIDA EXTRA Y SIGUES CON +45 s (UNA VEZ POR PISO, NO EN EL JEFE)"
       },
       "phoenix": {
         "name": "FÉNIX",
-        "desc": "AL REPETIR UN PISO FALLADO: +10 S Y TODOS SUS PUNTOS ×1,25",
-        "descUp": "AL REPETIR UN PISO FALLADO: +15 S Y TODOS SUS PUNTOS ×1,5"
+        "desc": "AL REPETIR UN PISO FALLADO: +10 s Y TODOS SUS PUNTOS ×1,25",
+        "descUp": "AL REPETIR UN PISO FALLADO: +15 s Y TODOS SUS PUNTOS ×1,5"
       },
       "bloodletting": {
         "name": "SANGRÍA",
@@ -1355,7 +1370,7 @@
       "austere": {
         "name": "AUSTERO",
         "desc": "SOLO SUMAN PUNTOS LAS 10 PRIMERAS PALABRAS DE CADA PISO (LAS DEMÁS CUENTAN PARA EL OBJETIVO)",
-        "perk": "LAS PALABRAS QUE NO SUMAN DAN +1 S CADA UNA",
+        "perk": "LAS PALABRAS QUE NO SUMAN DAN +1 s CADA UNA",
         "descHalf": "SOLO SUMAN PUNTOS LAS 15 PRIMERAS PALABRAS DE CADA PISO (LAS DEMÁS CUENTAN PARA EL OBJETIVO)"
       },
       "goldMeasure": {
@@ -1388,8 +1403,8 @@
       },
       "spark": {
         "name": "CHISPA",
-        "desc": "BARRA LEXIO: PIDE UN 20 % MENOS, DURA ×1,5 Y ENCADENAS CON 7 S",
-        "descUp": "BARRA LEXIO: PIDE UN 30 % MENOS, DURA ×2 Y ENCADENAS CON 9 S"
+        "desc": "BARRA LEXIO: PIDE UN 20 % MENOS, DURA ×1,5 Y ENCADENAS CON 7 s",
+        "descUp": "BARRA LEXIO: PIDE UN 30 % MENOS, DURA ×2 Y ENCADENAS CON 9 s"
       },
       "longLexio": {
         "name": "LEXIO LARGO",
@@ -1398,8 +1413,8 @@
       },
       "chainWindow": {
         "name": "ENLACE",
-        "desc": "PARA LA BARRA LEXIO, LAS PALABRAS SE ENCADENAN CON HASTA 7 S ENTRE UNA Y OTRA (ANTES 5)",
-        "descUp": "PARA LA BARRA LEXIO, LAS PALABRAS SE ENCADENAN CON HASTA 9 S ENTRE UNA Y OTRA (ANTES 5)"
+        "desc": "PARA LA BARRA LEXIO, LAS PALABRAS SE ENCADENAN CON HASTA 7 s ENTRE UNA Y OTRA (ANTES 5)",
+        "descUp": "PARA LA BARRA LEXIO, LAS PALABRAS SE ENCADENAN CON HASTA 9 s ENTRE UNA Y OTRA (ANTES 5)"
       },
       "lexioGold": {
         "name": "LEXIO DORADO",
@@ -1418,8 +1433,8 @@
       },
       "lexioClock": {
         "name": "CRONO LEXIO",
-        "desc": "SUBIR A MODO, SÚPER O HIPER, +5 S; DENTRO, 1 MONEDA CADA 2 PALABRAS",
-        "descUp": "SUBIR A MODO, SÚPER O HIPER, +8 S; DENTRO, 1 MONEDA POR PALABRA"
+        "desc": "SUBIR A MODO, SÚPER O HIPER, +5 s; DENTRO, 1 MONEDA CADA 2 PALABRAS",
+        "descUp": "SUBIR A MODO, SÚPER O HIPER, +8 s; DENTRO, 1 MONEDA POR PALABRA"
       },
       "fever": {
         "name": "FIEBRE LEXIO",
@@ -1449,8 +1464,8 @@
       },
       "crescendo": {
         "name": "CRESCENDO",
-        "desc": "CADA PALABRA SEGUIDA, +10 % (HASTA +100 %). SE CORTA A LOS 8 S",
-        "descUp": "CADA PALABRA SEGUIDA, +15 % (HASTA +100 %). SE CORTA A LOS 8 S"
+        "desc": "CADA PALABRA SEGUIDA, +10 % (HASTA +100 %). SE CORTA A LOS 8 s",
+        "descUp": "CADA PALABRA SEGUIDA, +15 % (HASTA +100 %). SE CORTA A LOS 8 s"
       },
       "twoForOne": {
         "name": "2×1",
@@ -1464,20 +1479,20 @@
       },
       "surprise": {
         "name": "REGALO INESPERADO",
-        "desc": "CADA 7 S O ANTES, UNA LETRA ENVUELTA: ÁBRELA TOCÁNDOLA O CON ESPACIO",
-        "descUp": "CADA 5 S O ANTES, UNA LETRA ENVUELTA: ÁBRELA TOCÁNDOLA O CON ESPACIO"
+        "desc": "CADA 7 s O ANTES, UNA LETRA ENVUELTA: ÁBRELA TOCÁNDOLA O CON ESPACIO",
+        "descUp": "CADA 5 s O ANTES, UNA LETRA ENVUELTA: ÁBRELA TOCÁNDOLA O CON ESPACIO"
       },
       "blindfold": {
         "name": "VENDA",
         "desc": "SIN LETRA DE REGALO AL EMPEZAR NI PISTAS POR TIEMPO O PALABRAS",
         "descHalf": "SIN LETRA DE REGALO AL EMPEZAR (LAS DEMÁS PISTAS, SÍ)",
-        "perk": "CADA PALABRA, +1 S"
+        "perk": "CADA PALABRA, +1 s"
       },
       "toll": {
         "name": "BIEN ENVUELTO",
         "desc": "LAS PALABRAS CON ALGUNA LETRA A LA VISTA VALEN UN 25 % MENOS",
         "descHalf": "LAS PALABRAS CON ALGUNA LETRA A LA VISTA VALEN UN 12,5 % MENOS",
-        "perk": "ESAS PALABRAS DAN +1 S"
+        "perk": "ESAS PALABRAS DAN +1 s"
       },
       "bossGuard": {
         "name": "PROTEGIDO POR EL JEFE",
@@ -1506,7 +1521,7 @@
       "lettersRange": "{{min}}–{{max}} LETRAS",
       "objective": "OBJETIVO {{n}} %",
       "bossLife": "VIDA {{n}} %",
-      "time": "{{n}} S",
+      "time": "{{n}} s",
       "noChallenges": "SIN RETOS",
       "challenges": "{{n}} RETOS",
       "challengesOne": "1 RETO",
@@ -1534,7 +1549,7 @@
     "coldNow": "SIN PUNTOS",
     "keepGoing": "SIGUE: +1 MONEDA POR PALABRA",
     "climbShort": "SUBIR AL {{floor}}",
-    "freezeLabel": "CONGELAR: EL RELOJ SE PARA {{s}} S (TE QUEDAN {{n}})",
+    "freezeLabel": "CONGELAR: EL RELOJ SE PARA {{s}} s (TE QUEDAN {{n}})",
     "toClimb": "TE FALTAN {{n}} PUNTOS PARA SUBIR AL PISO {{floor}}",
     "toBeatBoss": "TE FALTAN {{n}} PUNTOS PARA DERROTAR AL JEFE",
     "climbEnterHint": "INTRO CON EL CAMPO VACÍO TAMBIÉN SUBE · CADA PALABRA DE MÁS DA UNA MONEDA",
@@ -1543,10 +1558,10 @@
       "startError": "NO SE HA PODIDO EMPEZAR EL PISO",
       "preparing": "PREPARANDO EL PISO…",
       "retry": "VOLVER A INTENTARLO",
-      "vote": "VOTAD UNA CARTA · {{s}} S",
+      "vote": "VOTAD UNA CARTA · {{s}} s",
       "votes_one": "{{count}} VOTO",
       "votes_other": "{{count}} VOTOS",
-      "voteHint": "TOCA UNA CARTA PARA VOTARLA (PUEDES CAMBIAR). CUANDO HAYÁIS VOTADO TODOS, O PASADOS 20 S, EL CAPITÁN CONFIRMA LA MÁS VOTADA; SI HAY EMPATE, DECIDE EL ANFITRIÓN.",
+      "voteHint": "TOCA UNA CARTA PARA VOTARLA (PUEDES CAMBIAR). CUANDO HAYÁIS VOTADO TODOS, O PASADOS 20 s, EL CAPITÁN CONFIRMA LA MÁS VOTADA; SI HAY EMPATE, DECIDE EL ANFITRIÓN.",
       "waitingFor": "ESPERANDO A {{name}}",
       "captainBuys": "COMPRA {{name}}, EL CAPITÁN, PARA TODOS",
       "rematchError": "NO SE HA PODIDO CREAR LA SALA NUEVA",
@@ -1558,7 +1573,7 @@
       "captainNoteShared": "EL CAPITÁN USA LOS PODERES (CONGELAR Y SUBIR DE PISO); LAS CARTAS SE VOTAN ENTRE TODOS. SI SE DESCONECTA, LO SUSTITUYE OTRO HASTA QUE VUELVA.",
       "useCards": "USAR CARTAS",
       "sheetNote": "EL EFECTO ES PARA TODA LA SALA. EL RELOJ SIGUE CORRIENDO.",
-      "freezeDesc": "EL RELOJ SE PARA {{s}} S PARA TODOS",
+      "freezeDesc": "EL RELOJ SE PARA {{s}} s PARA TODOS",
       "use": "USAR",
       "lifeDesc": "SE USA SOLA SI LA SALA FALLA UN PISO",
       "auto": "SE USA SOLA",
@@ -1574,7 +1589,7 @@
       "players": "JUGADORES ({{n}})",
       "confirmCard": "CONFIRMAR {{card}}",
       "votesOf": "{{count}} DE {{total}} VOTOS",
-      "eventVoteHint": "TOCA UNA RECOMPENSA PARA VOTARLA (PUEDES CAMBIAR). CUANDO HAYÁIS VOTADO TODOS, O PASADOS 20 S, EL CAPITÁN CONFIRMA LA MÁS VOTADA; SI HAY EMPATE, DECIDE EL ANFITRIÓN.",
+      "eventVoteHint": "TOCA UNA RECOMPENSA PARA VOTARLA (PUEDES CAMBIAR). CUANDO HAYÁIS VOTADO TODOS, O PASADOS 20 s, EL CAPITÁN CONFIRMA LA MÁS VOTADA; SI HAY EMPATE, DECIDE EL ANFITRIÓN.",
       "votedShort": "✓ VOTADO",
       "voteShort": "TOCA UNA CARTA",
       "confirmShort": "CONFIRMAR"
@@ -1611,7 +1626,7 @@
       "kind": "EVENTO",
       "gotCard": "¡EL EVENTO TE HA DADO {{card}}!",
       "time": {
-        "name": "+{{s}} S",
+        "name": "+{{s}} s",
         "desc": "CADA PISO QUE QUEDA DURA {{s}} SEGUNDOS MÁS"
       },
       "card": {
@@ -1638,7 +1653,7 @@
       "improved": "¡CARTA MEJORADA: {{card}}!",
       "bonus": {
         "name": "PISO DORADO",
-        "desc": "UN PISO EXTRA DE {{secs}} S SIN RETOS: PALABRAS ×2 Y FALLAR NO CUESTA"
+        "desc": "UN PISO EXTRA DE {{secs}} s SIN RETOS: PALABRAS ×2 Y FALLAR NO CUESTA"
       },
       "grace": {
         "name": "SEGUNDO AIRE",
@@ -1823,22 +1838,22 @@
       "now": "AHORA",
       "ok": "ENTENDIDO",
       "rules": {
-        "cooldown": "ESPERA {{s}} S ENTRE PALABRAS",
-        "shuffle": "BARAJA CADA {{s}} S",
-        "thief_one": "ROBA {{count}} FICHA {{d}} S CADA {{s}} S",
-        "thief_other": "ROBA {{count}} FICHAS {{d}} S CADA {{s}} S",
+        "cooldown": "ESPERA {{s}} s ENTRE PALABRAS",
+        "shuffle": "BARAJA CADA {{s}} s",
+        "thief_one": "ROBA {{count}} FICHA {{d}} s CADA {{s}} s",
+        "thief_other": "ROBA {{count}} FICHAS {{d}} s CADA {{s}} s",
         "fog": "NO VES CUÁNTAS LETRAS TIENEN LAS PALABRAS",
         "heal": "FALLOS Y REPETIDAS LE CURAN {{p}} %",
-        "eye": "CADA {{s}} S PROTEGE UNA LETRA {{d}} S",
+        "eye": "CADA {{s}} s PROTEGE UNA LETRA {{d}} s",
         "lengths_one": "REPETIR LARGO: LA MITAD",
         "lengths_other": "TRAS {{count}} IGUAL DE LARGAS: LA MITAD",
-        "grow": "{{s}} S SIN ACERTAR: +{{p}} % DE VIDA",
-        "hang": "LETRAS BOCA ABAJO {{d}} S CADA {{s}} S",
-        "hangAll": "LETRAS Y LISTA BOCA ABAJO {{d}} S CADA {{s}} S",
-        "dim": "APAGA 1 LETRA CADA {{s}} S",
-        "stealWord": "ROBA UNA PALABRA TUYA CADA {{s}} S",
+        "grow": "{{s}} s SIN ACERTAR: +{{p}} % DE VIDA",
+        "hang": "LETRAS BOCA ABAJO {{d}} s CADA {{s}} s",
+        "hangAll": "LETRAS Y LISTA BOCA ABAJO {{d}} s CADA {{s}} s",
+        "dim": "APAGA 1 LETRA CADA {{s}} s",
+        "stealWord": "ROBA UNA PALABRA TUYA CADA {{s}} s",
         "hangAlways": "TODO BOCA ABAJO HASTA DERROTARLO",
-        "dimUse": "APAGA 1 LETRA CADA {{s}} S: ÚSALA Y VUELVE"
+        "dimUse": "APAGA 1 LETRA CADA {{s}} s: ÚSALA Y VUELVE"
       }
     },
     "climbAgain": "¿SEGURO? OTRA VEZ",
@@ -1931,20 +1946,20 @@
       },
       "powers": {
         "silencer": {
-          "p1": "1 S DE ESPERA TRAS CADA PALABRA",
-          "p2": "2 S DE ESPERA TRAS CADA PALABRA"
+          "p1": "1 s DE ESPERA TRAS CADA PALABRA",
+          "p2": "2 s DE ESPERA TRAS CADA PALABRA"
         },
         "blackout": {
-          "p1": "APAGA UNA LETRA CADA 4 S. ÚSALA EN UNA PALABRA Y SE ENCIENDE",
-          "p2": "APAGA UNA LETRA CADA 3 S. ÚSALA EN UNA PALABRA Y SE ENCIENDE"
+          "p1": "APAGA UNA LETRA CADA 4 s. ÚSALA EN UNA PALABRA Y SE ENCIENDE",
+          "p2": "APAGA UNA LETRA CADA 3 s. ÚSALA EN UNA PALABRA Y SE ENCIENDE"
         },
         "whirl": {
-          "p1": "BARAJA CADA 8 S. CADA 12 S PROTEGE 4 S UNA LETRA",
-          "p2": "BARAJA CADA 7 S. CADA 10 S PROTEGE 4 S UNA LETRA"
+          "p1": "BARAJA CADA 8 s. CADA 12 s PROTEGE 4 s UNA LETRA",
+          "p2": "BARAJA CADA 7 s. CADA 10 s PROTEGE 4 s UNA LETRA"
         },
         "thief": {
-          "p1": "ROBA 1 FICHA CADA 12 S",
-          "p2": "ROBA 1 FICHA CADA 10 S Y UNA PALABRA TUYA CADA 15 S: ESCRÍBELA OTRA VEZ"
+          "p1": "ROBA 1 FICHA CADA 12 s",
+          "p2": "ROBA 1 FICHA CADA 10 s Y UNA PALABRA TUYA CADA 15 s: ESCRÍBELA OTRA VEZ"
         },
         "fog": {
           "p1": "NO SE VE CUÁNTAS LETRAS TIENE UN TERCIO DE LAS PALABRAS (LAS MÁS LARGAS)",
@@ -1959,18 +1974,18 @@
           "p2": "TRAS 2 SEGUIDAS IGUAL DE LARGAS, ESE LARGO VALE LA MITAD"
         },
         "hydra": {
-          "p1": "CADA 12 S SIN ACERTAR, EL OBJETIVO SUBE UN 2 %",
-          "p2": "CADA 10 S SIN ACERTAR, EL OBJETIVO SUBE UN 3 %"
+          "p1": "CADA 12 s SIN ACERTAR, EL OBJETIVO SUBE UN 2 %",
+          "p2": "CADA 10 s SIN ACERTAR, EL OBJETIVO SUBE UN 3 %"
         },
         "bat": {
-          "p1": "PONE LAS LETRAS BOCA ABAJO 3 S CADA 9 S",
-          "p2": "PONE LAS LETRAS Y LA LISTA BOCA ABAJO 4 S CADA 9 S"
+          "p1": "PONE LAS LETRAS BOCA ABAJO 3 s CADA 9 s",
+          "p2": "PONE LAS LETRAS Y LA LISTA BOCA ABAJO 4 s CADA 9 s"
         }
       },
       "short": {
         "silencer": {
-          "p1": "1 S ENTRE PALABRAS",
-          "p2": "2 S ENTRE PALABRAS"
+          "p1": "1 s ENTRE PALABRAS",
+          "p2": "2 s ENTRE PALABRAS"
         },
         "blackout": {
           "p1": "APAGA LETRAS: ÚSALAS",
@@ -1981,7 +1996,7 @@
           "p2": "BARAJA Y PROTEGE UNA LETRA"
         },
         "thief": {
-          "p1": "ROBA 1 FICHA 3 S",
+          "p1": "ROBA 1 FICHA 3 s",
           "p2": "ROBA FICHAS Y PALABRAS"
         },
         "fog": {
@@ -1997,8 +2012,8 @@
           "p2": "2 IGUAL DE LARGAS: LUEGO, LA MITAD"
         },
         "hydra": {
-          "p1": "12 S SIN ACERTAR: +2 %",
-          "p2": "10 S SIN ACERTAR: +3 %"
+          "p1": "12 s SIN ACERTAR: +2 %",
+          "p2": "10 s SIN ACERTAR: +3 %"
         },
         "bat": {
           "p1": "LETRAS BOCA ABAJO",
@@ -2113,7 +2128,7 @@
       "and": " Y ",
       "grow": "¡VA A CRECER!",
       "batComing": "¡BOCA ABAJO EN {{s}}!",
-      "batHangs": "BOCA ABAJO · {{s}} S",
+      "batHangs": "BOCA ABAJO · {{s}} s",
       "batStays": "BOCA ABAJO HASTA DERROTARLO"
     },
     "trial": {
@@ -2169,7 +2184,7 @@
       "waitAll": "ESPERANDO A LOS DEMÁS",
       "ready": "¡LISTO!",
       "readyCount": "LISTOS {{n}} DE {{total}}",
-      "together": "EMPEZÁIS TODOS A LA VEZ, EN {{n}} S COMO MUCHO",
+      "together": "EMPEZÁIS TODOS A LA VEZ, EN {{n}} s COMO MUCHO",
       "starting": "¡YA EMPIEZA!"
     },
     "eventPushOne": "EMPUJÓN: CADA PISO QUE QUEDA EMPIEZA CON {{words}} PALABRAS QUE ENSEÑAN UNA LETRA",
@@ -2183,7 +2198,7 @@
     "lexioMode": "¡MODO LEXIO! ×{{x}}",
     "lexioBar": "BARRA LEXIO",
     "superMode": "¡SÚPER LEXIO! ×{{x}}",
-    "superPill": "SÚPER ×{{x}} · {{s}} S",
+    "superPill": "SÚPER ×{{x}} · {{s}} s",
     "combo": "COMBO ×{{n}}",
     "end": {
       "letters": "LETRAS",
@@ -2229,7 +2244,7 @@
     "rowLettersDetail": "{{n}} ENCONTRADAS",
     "rowLevelDetail": "NIVEL {{level}} × {{x}}",
     "rowChallengesDetail": "{{n}} · +{{pct}} % DE LAS LETRAS CADA UNO",
-    "rowSpeedDetail": "{{s}} DE {{total}} S · {{pct}} % DE LAS LETRAS",
+    "rowSpeedDetail": "{{s}} DE {{total}} s · {{pct}} % DE LAS LETRAS",
     "rowQualityDetail": "{{pct}} % DEL TABLERO",
     "rowThresholdDetail": "ÚLTIMO NIVEL DE LA ERA",
     "levelTotal": "NIVEL {{level}}",
@@ -2280,7 +2295,7 @@
     "total": "TOTAL",
     "eraDone": "¡ERA {{era}} SUPERADA!",
     "repeat": "¡VIDA GASTADA! REPITES EL NIVEL",
-    "seconds": "{{s}} S PARA LA SIGUIENTE",
+    "seconds": "{{s}} s PARA LA SIGUIENTE",
     "classic": "CLÁSICO",
     "classicTitle": "CLÁSICO",
     "classicTagline": "EL INFINITO DE SIEMPRE",
@@ -2321,11 +2336,11 @@
     "rules": {
       "quickHints": {
         "name": "PISTAS RÁPIDAS",
-        "desc": "{{n}} LETRAS DE PISTA Y OTRA CADA 8 S"
+        "desc": "{{n}} LETRAS DE PISTA Y OTRA CADA 8 s"
       },
       "longCombo": {
         "name": "COMBO LARGO",
-        "desc": "8 S PARA ENCADENAR, EN VEZ DE 5"
+        "desc": "8 s PARA ENCADENAR, EN VEZ DE 5"
       },
       "goldTile": {
         "name": "FICHA DE ORO",
@@ -2346,7 +2361,7 @@
       },
       "longLexio": {
         "name": "LEXIO LARGO",
-        "desc": "EL MODO LEXIO DURA 24 S"
+        "desc": "EL MODO LEXIO DURA 24 s"
       },
       "perfectBonus": {
         "name": "PERFECTO PREMIADO",
@@ -2358,11 +2373,11 @@
       },
       "spareTime": {
         "name": "RELOJ GENEROSO",
-        "desc": "8 S MÁS EN CADA NIVEL"
+        "desc": "8 s MÁS EN CADA NIVEL"
       },
       "noHints": {
         "name": "POCAS PISTAS",
-        "desc": "SIN LETRAS AL EMPEZAR, UNA PISTA CADA 30 S (MÁXIMO {{max}}) Y OTRA CADA {{words}} PALABRAS"
+        "desc": "SIN LETRAS AL EMPEZAR, UNA PISTA CADA 30 s (MÁXIMO {{max}}) Y OTRA CADA {{words}} PALABRAS"
       },
       "heavyBar": {
         "name": "BARRA PESADA",
@@ -2370,15 +2385,15 @@
       },
       "glass": {
         "name": "CRISTAL",
-        "desc": "CADA PALABRA QUE NO VALE: −1 S"
+        "desc": "CADA PALABRA QUE NO VALE: −1 s"
       },
       "shortCombo": {
         "name": "COMBO CORTO",
-        "desc": "SOLO 4 S PARA ENCADENAR"
+        "desc": "SOLO 4 s PARA ENCADENAR"
       },
       "nervousShuffle": {
         "name": "BARAJADO NERVIOSO",
-        "desc": "LAS LETRAS SE BARAJAN CADA 5 S, PERO TIENES 1 S MÁS PARA ENCADENAR"
+        "desc": "LAS LETRAS SE BARAJAN CADA 5 s, PERO TIENES 1 s MÁS PARA ENCADENAR"
       },
       "stubborn": {
         "name": "RETOS TERCOS",
@@ -2407,15 +2422,15 @@
       "rules": "LO QUE TRAE LA ERA {{era}}",
       "level": "TU PRIMER NIVEL",
       "hintsName": "PISTAS DE SOBRA",
-      "hintsDesc": "{{n}} LETRAS DE PISTA Y OTRA CADA 8 S, PARA CALENTAR"
+      "hintsDesc": "{{n}} LETRAS DE PISTA Y OTRA CADA 8 s, PARA CALENTAR"
     },
     "lexioSign": "¡MODO LEXIO!",
     "superSign": "¡SÚPER LEXIO!",
     "hyperSign": "¡HIPER LEXIO!",
     "hyperMode": "¡HIPER LEXIO! ×{{x}}",
-    "hyperPill": "HIPER ×{{x}} · {{s}} S",
-    "lexioGain": "+0,5 S",
-    "superGain": "+1 S",
+    "hyperPill": "HIPER ×{{x}} · {{s}} s",
+    "lexioGain": "+0,5 s",
+    "superGain": "+1 s",
     "rowGolden": "PALABRAS DORADAS",
     "rowGoldenDetail": "CON SUS PISTAS",
     "rowPerfect": "PERFECTO",
@@ -2461,7 +2476,7 @@
       "own": {
         "letters_one": "{{count}} PALABRA",
         "letters_other": "{{count}} PALABRAS",
-        "speed": "{{s}} S DE SOBRA",
+        "speed": "{{s}} s DE SOBRA",
         "quality": "{{pct}} % DEL TABLERO"
       }
     },
@@ -2663,9 +2678,8 @@
       "self": "ESE ERES TÚ",
       "limit": "HAS LLEGADO AL LÍMITE DE AMIGOS O SOLICITUDES",
       "noProfile": "NECESITAS UNA CUENTA CON NOMBRE",
-      "generic": "ALGO HA FALLADO. INTÉNTALO DE NUEVO"
-    },
-    "guestTitle": "AMIGOS"
+      "generic": "NO SE HA PODIDO HACER EL CAMBIO. INTÉNTALO DE NUEVO"
+    }
   },
   "notices": {
     "current": "ACTUALES · {{count}}",
@@ -2719,10 +2733,10 @@
     "send_other": "ENVIAR {{count}} INVITACIONES",
     "sent_one": "INVITACIÓN ENVIADA",
     "sent_other": "{{count}} INVITACIONES ENVIADAS",
-    "busy": "NO SE PUDO INVITAR (ESTÁN JUGANDO): {{names}}",
+    "busy": "NO SE HA PODIDO INVITAR (ESTÁN JUGANDO): {{names}}",
     "nobody": "NO HABÍA NADIE A QUIEN INVITAR",
     "empty": "AÚN NO TIENES AMIGOS NI CLANES. AÑÁDELOS DESDE TU PERFIL.",
-    "error": "NO SE PUDO INVITAR. INTÉNTALO DE NUEVO"
+    "error": "NO SE HA PODIDO INVITAR. INTÉNTALO DE NUEVO"
   },
   "presence": {
     "online": "EN LÍNEA",
@@ -2802,7 +2816,7 @@
       "weakPassword": "LA CONTRASEÑA DEBE TENER AL MENOS 8 CARACTERES",
       "rateLimit": "DEMASIADOS INTENTOS. ESPERA UN POCO",
       "googleInUse": "ESA CUENTA DE GOOGLE YA ESTÁ VINCULADA A OTRO JUGADOR",
-      "generic": "ALGO HA FALLADO. INTÉNTALO DE NUEVO",
+      "generic": "NO SE HA PODIDO COMPLETAR. INTÉNTALO DE NUEVO",
       "badCredentials": "USUARIO O CONTRASEÑA INCORRECTOS"
     },
     "haveAccount": "¿TIENES CUENTA? ENTRA AQUÍ",
@@ -2907,7 +2921,7 @@
       "clanFull": "ESTE CLAN YA TIENE 50 MIEMBROS",
       "notFound": "NO HAY NINGÚN CLAN CON ESE CÓDIGO",
       "noProfile": "NECESITAS UNA CUENTA CON NOMBRE",
-      "generic": "ALGO HA FALLADO. INTÉNTALO DE NUEVO"
+      "generic": "NO SE HA PODIDO HACER EL CAMBIO. INTÉNTALO DE NUEVO"
     },
     "namePlaceholder": "P. EJ. LOS-PEPES",
     "edit": "EDITAR CLAN",
@@ -2975,7 +2989,6 @@
       "group": "NOMBRE DEL GRUPO",
       "groupPlaceholder": "OPCIONAL",
       "size": "TAMAÑO DE LA SALA",
-      "sizeHint": "HASTA {{n}} JUGADORES",
       "players": "{{n}} / {{total}} JUGADORES",
       "picker": {
         "title": "ELIGE LOS JUEGOS",
@@ -3281,20 +3294,20 @@
         "command": "¡MEMORIZA!",
         "hint": "LAS LETRAS SALEN 1 SEGUNDO",
         "look": "¡MÍRALA BIEN!",
-        "again": "VUELVE A SALIR EN {{n}} S",
+        "again": "VUELVE A SALIR EN {{n}} s",
         "noMore": "YA NO VUELVE A SALIR",
         "lookNow": "¡MIRA LA TELE AHORA!",
         "explain": {
           "1": "LAS LETRAS SE VEN SOLO 1 SEGUNDO EN LA TELE",
           "2": "LUEGO SE TAPAN: ESCRIBE EN TU MÓVIL PALABRAS DE MEMORIA",
-          "3": "VUELVEN A SALIR OTRO SEGUNDO CADA 20 S. ¡ATENTOS A LA TELE!",
+          "3": "VUELVEN A SALIR OTRO SEGUNDO CADA 20 s. ¡ATENTOS A LA TELE!",
           "1_phones": "LAS LETRAS SE VEN SOLO 1 SEGUNDO",
-          "3_phones": "VUELVEN A SALIR OTRO SEGUNDO CADA 20 S. ¡ATENTOS!"
+          "3_phones": "VUELVEN A SALIR OTRO SEGUNDO CADA 20 s. ¡ATENTOS!"
         },
         "role": {
           "1": "MIRA LA TELE: ¡SOLO 1 SEGUNDO!",
           "2": "ESCRIBE PALABRAS CON ESAS LETRAS",
-          "3": "CADA 20 S VUELVEN A SALIR: TU MÓVIL TE AVISA",
+          "3": "CADA 20 s VUELVEN A SALIR: TU MÓVIL TE AVISA",
           "1_phones": "MIRA BIEN LAS LETRAS: ¡SOLO 1 SEGUNDO!"
         },
         "soon": "¡MIRA LA TELE EN {{n}}!",
@@ -3325,11 +3338,11 @@
       "bailan": {
         "name": "LETRAS QUE BAILAN",
         "command": "¡A BAILAR!",
-        "hint": "LAS LETRAS SE MUEVEN CADA 1,5 S",
-        "every": "SE BARAJAN CADA 1,5 S",
+        "hint": "LAS LETRAS SE MUEVEN CADA 1,5 s",
+        "every": "SE BARAJAN CADA 1,5 s",
         "goal": "EQUIPO: {{n}} / {{total}}",
         "explain": {
-          "1": "LAS LETRAS CAMBIAN DE SITIO CADA 1,5 S",
+          "1": "LAS LETRAS CAMBIAN DE SITIO CADA 1,5 s",
           "2": "MÍRALAS Y ESCRIBE EN TU MÓVIL TODAS LAS PALABRAS QUE VEAS",
           "3": "RELLENAD EL TABLERO ANTES DE QUE ACABE EL TIEMPO"
         },
@@ -3347,21 +3360,21 @@
         "passing": "¡VA PASANDO!",
         "yours": "¡TIENES LA PATATA!",
         "goal": "PALABRAS: {{n}} / {{total}}",
-        "burnt": "FALLOS: −{{n}} S",
+        "burnt": "FALLOS: −{{n}} s",
         "explain": {
           "1": "UNA PATATA VA PASANDO DE MÓVIL EN MÓVIL",
           "2": "QUIEN LA TIENE ESCRIBE UNA PALABRA Y LA PASA. LOS DEMÁS NO PUEDEN ESCRIBIR: ¡AYUDAD EN VOZ ALTA!",
-          "3": "LLEGAD A {{goal}} PALABRAS ANTES DEL ¡BOOM! CADA FALLO QUEMA 3 S",
-          "3_open": "LLEGAD A LAS PALABRAS QUE SE PIDEN ANTES DEL ¡BOOM! CADA FALLO QUEMA 3 S"
+          "3": "LLEGAD A {{goal}} PALABRAS ANTES DEL ¡BOOM! CADA FALLO QUEMA 3 s",
+          "3_open": "LLEGAD A LAS PALABRAS QUE SE PIDEN ANTES DEL ¡BOOM! CADA FALLO QUEMA 3 s"
         },
         "role": {
           "1": "CUANDO TENGAS LA PATATA, ESCRIBE UNA PALABRA",
           "2": "SI NO LA TIENES, TU TECLADO SE APAGA: ¡AYUDA EN VOZ ALTA!",
-          "3": "NO FALLES: CADA FALLO QUEMA 3 S"
+          "3": "NO FALLES: CADA FALLO QUEMA 3 s"
         },
         "youNext": "¡DESPUÉS TE TOCA A TI!",
-        "missed": "¡{{name}} FALLÓ! −{{n}} S",
-        "missedYou": "¡FALLASTE! −{{n}} S"
+        "missed": "¡{{name}} FALLÓ! −{{n}} s",
+        "missedYou": "¡FALLASTE! −{{n}} s"
       },
       "masLarga": {
         "name": "PALABRA MÁS LARGA",
@@ -3372,7 +3385,7 @@
         "done": "¡LA TIENE!",
         "doneYou": "¡LA TIENES! BUSCA OTRAS DE {{n}} LETRAS: +{{points}} CADA UNA",
         "explain": {
-          "1": "TENÉIS 60 S PARA FORMAR LA PALABRA MÁS LARGA CON LAS LETRAS",
+          "1": "TENÉIS 60 s PARA FORMAR LA PALABRA MÁS LARGA CON LAS LETRAS",
           "2": "LA TELE ENSEÑA CUÁNTAS LETRAS TIENE LA MEJOR DE CADA UNO, PERO NO CUÁL ES",
           "3": "QUIEN DA CON LA MÁS LARGA BUSCA OTRAS IGUAL DE LARGAS; LOS DEMÁS PUNTÚAN POR EL TAMAÑO DE LA SUYA",
           "2_phones": "VERÁS CUÁNTAS LETRAS TIENE LA MÁS LARGA QUE HAY"
@@ -3412,10 +3425,10 @@
           "wait": "ESPERA LA SIGUIENTE ORDEN"
         },
         "explain": {
-          "1": "LAS LETRAS NO CAMBIAN, PERO CADA 16 S LA TELE DA UNA ORDEN",
+          "1": "LAS LETRAS NO CAMBIAN, PERO CADA 16 s LA TELE DA UNA ORDEN",
           "2": "ESCRIBE UNA PALABRA QUE LA CUMPLA ANTES DEL TAC",
           "3": "CADA ORDEN SEGUIDA VALE MÁS: ×1, ×2, ×3, ×4. SI FALLAS UNA, VUELVES A ×1",
-          "1_phones": "LAS LETRAS NO CAMBIAN, PERO CADA 16 S SALE UNA ORDEN"
+          "1_phones": "LAS LETRAS NO CAMBIAN, PERO CADA 16 s SALE UNA ORDEN"
         },
         "role": {
           "1": "MIRA QUÉ PIDE LA ORDEN",
@@ -3430,11 +3443,11 @@
         "left": "QUEDAN {{n}} LETRAS FALSAS",
         "uncoveredBy": "¡{{name}} DESTAPÓ UNA FALSA!",
         "uncoveredClock": "¡SE DESTAPA UNA FALSA!",
-        "nextReveal": "OTRA A LOS {{n}} S",
+        "nextReveal": "OTRA A LOS {{n}} s",
         "explain": {
           "1": "UN TABLERO NORMAL… CON 3 LETRAS QUE NO SON DE LA PALABRA",
           "2": "SI ESCRIBES UNA PALABRA CON UNA FALSA, FALLAS Y LA DESTAPAS PARA TODOS",
-          "3": "CUANDO QUEDAN 30, 20 Y 10 S, SE DESTAPA UNA SOLA"
+          "3": "CUANDO QUEDAN 30, 20 Y 10 s, SE DESTAPA UNA SOLA"
         },
         "role": {
           "1": "ESCRIBE PALABRAS CON LAS LETRAS DEL TABLERO",
@@ -3471,7 +3484,7 @@
         "hint": "PIDE LETRAS POR TURNOS O RESUÉLVELA",
         "misses": "FALLOS: {{n}} / {{total}}",
         "turn": "LE TOCA A {{name}}",
-        "secs": "{{n}} S",
+        "secs": "{{n}} s",
         "passing": "¡SIGUIENTE!",
         "solveHint": "CUALQUIERA PUEDE RESOLVER DESDE SU MÓVIL, EN CUALQUIER MOMENTO",
         "yours": "¡TE TOCA! PIDE UNA LETRA",
@@ -3493,7 +3506,7 @@
           "3": "¿LA SABES? CUALQUIERA PUEDE RESOLVER CUANDO QUIERA. SI FALLA, PIERDE SU TURNO"
         },
         "role": {
-          "1": "CUANDO TE TOQUE, TOCA UNA LETRA (TIENES 12 S)",
+          "1": "CUANDO TE TOQUE, TOCA UNA LETRA (TIENES 12 s)",
           "2": "+30 POR CADA VEZ QUE SALE",
           "3": "PULSA RESOLVER SI LA SABES: CUANTO ANTES, MÁS PUNTOS"
         },
@@ -3512,14 +3525,14 @@
         "explain": {
           "1": "POR TU MÓVIL NADAN PALABRAS. MUCHAS SON TRAMPA",
           "2": "PESCA SOLO LAS QUE SE FORMAN CON LAS LETRAS",
-          "3": "SEGUIDOS SUMAN MÁS (HASTA ×2) Y LOS DORADOS VALEN ×3. UNO MALO: PIERDES LA RACHA Y 2 S SIN CAÑA"
+          "3": "SEGUIDOS SUMAN MÁS (HASTA ×2) Y LOS DORADOS VALEN ×3. UNO MALO: PIERDES LA RACHA Y 2 s SIN CAÑA"
         },
         "role": {
           "1": "TOCA UN PEZ PARA PESCARLO",
           "2": "OJO: HAY PALABRAS INVENTADAS Y PARECIDAS",
           "3": "EL PRIMERO QUE LO TOCA SE LO LLEVA"
         },
-        "badCost": "UN PEZ MALO: {{n}} S SIN PESCAR",
+        "badCost": "UN PEZ MALO: {{n}} s SIN PESCAR",
         "mine": "TUYOS: {{good}} BUENOS · {{bad}} MALOS · {{points}} PTS",
         "blocked": "SIN CAÑA",
         "gotGood": "¡BUENO!",
@@ -3560,7 +3573,7 @@
         },
         "role": {
           "1": "CUANDO TE TOQUE, CAMBIA UNA LETRA DE LA ÚLTIMA PALABRA",
-          "2": "TIENES 15 S POR TURNO",
+          "2": "TIENES 15 s POR TURNO",
           "3": "LLEGA A LA PALABRA FINAL ANTES DE QUE ACABE EL TIEMPO"
         },
         "hintChange": "PISTA: CAMBIA LA LETRA MARCADA",
@@ -3571,7 +3584,7 @@
         "turn": "LE TOCA A {{name}}",
         "yours": "¡TE TOCA! CAMBIA UNA LETRA",
         "passing": "¡SIGUIENTE!",
-        "secs": "{{n}} S",
+        "secs": "{{n}} s",
         "perfect": "¡ESCALERA PERFECTA!",
         "notReached": "NO LLEGASTEIS",
         "ev": {
@@ -3604,7 +3617,7 @@
         },
         "try": "INTENTO {{n}} / {{total}}",
         "sent": "ENVIADAS {{n}} / {{total}}",
-        "secs": "{{n}} S",
+        "secs": "{{n}} s",
         "reveal": "¡A VER!",
         "group": "LO QUE SABE EL GRUPO",
         "closest": "LAS QUE MÁS SE ACERCAN",
@@ -3636,7 +3649,7 @@
           "1_phones": "MEMORIZA LAS PALABRAS ANTES DE QUE SE TAPEN"
         },
         "memorize": "¡MEMORIZA LAS PALABRAS!",
-        "startsIn": "EMPIEZA EN {{n}} S",
+        "startsIn": "EMPIEZA EN {{n}} s",
         "lookTv": "¡MIRA LA TELE! SON LAS PALABRAS DE TUS CARTAS",
         "pairs": "{{n}} / {{total}} PAREJAS",
         "place": "¡{{n}}.º!",
@@ -3749,7 +3762,7 @@
         "hint": "TRES PALABRAS SON MENTIRA",
         "ask": "¿QUÉ TRES SON MENTIRA?",
         "board": "TABLERO {{n}} / {{total}}",
-        "frozen": "¡{{word}} EXISTE! {{n}} S PARADO",
+        "frozen": "¡{{word}} EXISTE! {{n}} s PARADO",
         "left_one": "TE FALTA {{count}}",
         "left_other": "TE FALTAN {{count}}",
         "all": "¡LAS TRES! ESPERA A LOS DEMÁS",
@@ -3833,19 +3846,19 @@
         "start": "¿QUIÉN EMPIEZA?",
         "last": "VA POR {{word}}",
         "drop": "TOCA PARA SOLTARLA",
-        "soon": "{{word}}, ¡AÚN NO! −{{n}} S",
+        "soon": "{{word}}, ¡AÚN NO! −{{n}} s",
         "then": "DESPUÉS:",
         "all": "¡SOLTADAS! AYUDA A LOS DEMÁS",
         "none": "ESTA RONDA, MIRAS",
         "explain": {
           "1": "CADA UNO TIENE PALABRAS QUE SOLO VE EN SU MÓVIL",
           "2": "HABLAD Y SOLTADLAS ENTRE TODOS POR ORDEN ALFABÉTICO",
-          "3": "SI ALGUIEN SE ADELANTA, LA PALABRA VUELVE Y PERDÉIS 3 S. 5 RONDAS"
+          "3": "SI ALGUIEN SE ADELANTA, LA PALABRA VUELVE Y PERDÉIS 3 s. 5 RONDAS"
         },
         "role": {
           "1": "MIRA TU PALABRA: ¿VA PRONTO O TARDE EN EL ABECEDARIO?",
           "2": "PREGUNTA A LOS DEMÁS QUÉ TIENEN",
-          "3": "SUÉLTALA CUANDO LE TOQUE. SI TE ADELANTAS, −3 S"
+          "3": "SUÉLTALA CUANDO LE TOQUE. SI TE ADELANTAS, −3 s"
         },
         "verdict": {
           "right": "¡A TIEMPO!",
@@ -3861,14 +3874,14 @@
         "words": "PALABRAS",
         "made": "¡RETO SUPERADO!",
         "right": "¡BIEN!",
-        "wrong": "¡NADIE LA PEDÍA! −{{n}} S",
+        "wrong": "¡NADIE LA PEDÍA! −{{n}} s",
         "did": "{{n}} PALABRAS",
         "cry": "¡{{word}}!",
         "explain": {
           "1": "EN TU MÓVIL SALE UNA PALABRA DESORDENADA: DESCÍFRALA Y GRÍTALA",
           "2": "OTRO LA TIENE EN UN BOTÓN: QUE LA PULSE. ¡TODOS GRITÁIS A LA VEZ!",
-          "3": "HACED {{goal}} ANTES DE QUE ACABE EL TIEMPO. PULSAR UNA QUE NADIE PIDE QUITA 2 S",
-          "3_open": "HACED LAS QUE SE PIDEN ANTES DE QUE ACABE EL TIEMPO. PULSAR UNA QUE NADIE PIDE QUITA 2 S"
+          "3": "HACED {{goal}} ANTES DE QUE ACABE EL TIEMPO. PULSAR UNA QUE NADIE PIDE QUITA 2 s",
+          "3_open": "HACED LAS QUE SE PIDEN ANTES DE QUE ACABE EL TIEMPO. PULSAR UNA QUE NADIE PIDE QUITA 2 s"
         },
         "role": {
           "1": "ARRIBA, TU PALABRA DESORDENADA: DESCÍFRALA Y GRÍTALA",
@@ -4070,11 +4083,11 @@
       },
       "s6": {
         "h": "LA BARRA LEXIO",
-        "p": "CADA PALABRA LLENA EL CAMPO, Y MÁS SI LAS ENCADENAS RÁPIDO. LLENO, EMPIEZA EL MODO LEXIO: PUNTOS ×1,5 (×2 PASADO EL OBJETIVO) Y DE 3 A 6 PALABRAS EMPEZADAS, SEGÚN EL TABLERO. CADA ACIERTO LO ALARGA 0,5 S."
+        "p": "CADA PALABRA LLENA EL CAMPO, Y MÁS SI LAS ENCADENAS RÁPIDO. LLENO, EMPIEZA EL MODO LEXIO: PUNTOS ×1,5 (×2 PASADO EL OBJETIVO) Y DE 3 A 6 PALABRAS EMPEZADAS, SEGÚN EL TABLERO. CADA ACIERTO LO ALARGA 0,5 s."
       },
       "s7": {
         "h": "¡SÚPER LEXIO!",
-        "p": "EN EL MODO LEXIO LA BARRA SE CARGA OTRA VEZ, ABAJO EN AMARILLO. SI LA LLENAS ANTES DE QUE ACABE: ×3 (×4 PASADO EL OBJETIVO), 12 S MÁS Y 4 LETRAS DE PISTA. Y AÚN MÁS ARRIBA, MUY DIFÍCIL: HIPER LEXIO, ×5 (×6). AL ACABARSE EL TIEMPO BAJAS UN ESCALÓN."
+        "p": "EN EL MODO LEXIO LA BARRA SE CARGA OTRA VEZ, ABAJO EN AMARILLO. SI LA LLENAS ANTES DE QUE ACABE: ×3 (×4 PASADO EL OBJETIVO), 12 s MÁS Y 4 LETRAS DE PISTA. Y AÚN MÁS ARRIBA, MUY DIFÍCIL: HIPER LEXIO, ×5 (×6). AL ACABARSE EL TIEMPO BAJAS UN ESCALÓN."
       },
       "s8": {
         "h": "TIEMPO Y PISTAS",
@@ -4091,7 +4104,7 @@
         "hint": "LETRA DE PISTA",
         "typeHere": "INTRODUCE LA PALABRA",
         "goldenPoints": "+ PREMIO",
-        "goldenGoal": "+2 S",
+        "goldenGoal": "+2 s",
         "goldenBar": "2 PISTAS"
       }
     },
@@ -4151,7 +4164,7 @@
       },
       "s5": {
         "h": "MONEDAS Y TIENDA",
-        "p": "GANAS MONEDAS AL SUBIR (CADA PISO TIENE UNA PALABRA DORADA: PUNTOS DE PREMIO, +2 S, 1 MONEDA Y 2 PISTAS DORADAS, CON PREMIO TAMBIÉN). GÁSTALAS EN LA TIENDA: CARTAS, OBJETOS O UNA VIDA EXTRA POR SI FALLAS UN PISO."
+        "p": "GANAS MONEDAS AL SUBIR (CADA PISO TIENE UNA PALABRA DORADA: PUNTOS DE PREMIO, +2 s, 1 MONEDA Y 2 PISTAS DORADAS, CON PREMIO TAMBIÉN). GÁSTALAS EN LA TIENDA: CARTAS, OBJETOS O UNA VIDA EXTRA POR SI FALLAS UN PISO."
       },
       "s6": {
         "h": "EL JEFE FINAL",

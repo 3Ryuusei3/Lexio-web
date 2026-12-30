@@ -2,11 +2,12 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import useFollowReveal from "../../hooks/useFollowReveal";
 import { useTranslation } from "react-i18next";
 
-import PointsExtras, { PointsBar, type PointsExtra } from "../../atoms/PointsExtras";
+import type { PointsExtra } from "../../atoms/PointsExtras";
+import PointsSheet from "../../atoms/PointsSheet";
 import PointsWords from "../../atoms/PointsWords";
+import ReasonSign from "../../atoms/ReasonSign";
 import useGameStore from "../../store/useGameStore";
 import useLastWordsWithNames from "../../hooks/useLastWordsWithNames";
-import BabelGlyph from "../../atoms/BabelGlyph";
 import BabelScroll from "../../atoms/BabelScroll";
 import BabelTopPurse from "../../atoms/BabelTopPurse";
 import { BabelBonusGot } from "./BabelPanels";
@@ -21,7 +22,8 @@ import useSettled from "../../modes/babel/useSettled";
 import useCaptainName from "../../modes/babel/useCaptainName";
 import { continueAfterScore } from "../../modes/babel/controller";
 import { canSteer, sendBabelAction } from "../../modes/babel/room";
-import { CARD_BY_ID, computeEffects, sourceCard } from "../../modes/babel/cards";
+import { computeEffects, sourceCard } from "../../modes/babel/cards";
+import useFloorGuard from "../../modes/babel/useFloorGuard";
 import {
   floorMultiplier,
   multiplierParts,
@@ -37,7 +39,7 @@ import {
 } from "../../modes/babel/economy";
 import { BabelReviewActions } from "../../atoms/BabelReview";
 import PointsWindow from "../../atoms/PointsWindow";
-import { PointsSum } from "./BabelPointsDetail";
+import { useWordsLine } from "../../hooks/useWordsLine";
 import BabelTowerButton from "../../atoms/BabelTowerButton";
 import FitText from "../../atoms/FitText";
 import { useClimbing } from "../../modes/babel/climbing";
@@ -124,6 +126,7 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
   const scores = useBabelStore((s) => s.wordScores);
   const myName = useGameStore((s) => s.playerName);
 
+  const { level: guardLevel } = useFloorGuard();
   const { groups, multParts, mult, coinMult, coinsWon, runBefore, runNow } = useMemo(() => {
     if (!result)
       return {
@@ -136,7 +139,8 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
         runNow: 0,
       };
     const multParts = multiplierParts(cards, results, result);
-    const name = (id: string) => t(`babel.cards.${id}.name`);
+    const name = (id: string) =>
+      t(id === "bossGuard" && guardLevel < 2 ? `wordPoints.why.guard${guardLevel}` : `babel.cards.${id}.name`);
     const from = result.pointsFrom ?? { base: result.points, cards: {}, extra: {} };
     const parts = floorCoinsParts(result, effects);
     const lines: Line[] = [];
@@ -280,7 +284,7 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
       runBefore: result.scoreBefore ?? runPoints(results.slice(0, -1), effects),
       runNow: result.scoreAfter ?? runPoints(results, effects),
     };
-  }, [result, results, effects, cards, t]);
+  }, [result, results, effects, cards, t, guardLevel]);
 
   const pointsOf = (key: Group) => groups.find((g) => g.key === key)?.points ?? 0;
   const partsOf = (key: Group) => groups.find((g) => g.key === key)?.parts ?? [];
@@ -315,15 +319,17 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
       value: pointsOf("coins"),
     },
   ].filter((x) => x.value !== 0);
+  const { line: wordsLine, view, setView } = useWordsLine(pointsOf("words"), scores);
+  const items = [wordsLine, ...extras];
 
   // The words, the rest one by one, the multiplier and the run's score
-  const steps = extras.length + 3;
+  const steps = items.length + 2;
   // (looked at again: all at once)
   const [shown, setShown] = useState(review ? steps : 0);
   const [skipped, setSkipped] = useState(review);
   const done = shown >= steps;
   // (the screen follows the lines down as they come)
-  useFollowReveal(shown, ".points-extras__item, .babel-floor-sum, .points-bar");
+  useFollowReveal(shown, ".points-extras__item, .points-sheet__mult, .points-sheet__score");
   // (the tower is still over it, winning the floor: the lines wait)
   const climbing = useClimbing((c) => c.on) && !review;
   useEffect(() => {
@@ -375,7 +381,7 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
       onClick={() => settled && (multi ? sendBabelAction({ type: "continue" }) : continueAfterScore())}
       autoFocus
     >
-      {result?.bonus ? t("babel.ante.startShort", { floor: floor + 1 }) : t("babel.ante.toChoice")} ›
+      {result?.bonus ? t("babel.ante.startShort", { floor: floor + 1 }) : t("babel.ante.toChoice")}
     </button>
   ) : (
     <button type="button" className="btn btn--babel" disabled>
@@ -383,7 +389,6 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
     </button>
   );
 
-  const sumShown = shown > extras.length + 1;
   return (
     <>
       <div
@@ -413,29 +418,31 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
               why
               words={words}
               scores={scores}
-              total={pointsOf("words")}
               playerName={multi ? myName : undefined}
               counting={!skipped}
               shown={shown > 0}
               settled={done}
+              view={view}
+              onView={setView}
             />
-            <div className="points-layout__side">
-              <PointsExtras items={extras} title={t("wordPoints.besides")} shown={shown - 1} instant={skipped} />
-              <PointsSum
-                sum={formatPoints(subtotal)}
-                mult={mult}
-                shown={sumShown}
-                onOpen={done ? () => setDetail(true) : undefined}
-              />
-              <PointsBar
-                gained={Math.round(subtotal * mult)}
-                label={t(multi ? "wordPoints.scoreRoom" : "wordPoints.score")}
-                from={runBefore}
-                score={runNow}
-                shown={done}
-                instant={skipped}
-              />
-            </div>
+            <PointsSheet
+              title={t("wordPoints.sheet.floorTitle", { floor })}
+              items={items}
+              multiplier={{
+                label: t("babel.score.multipliers"),
+                detail: t("wordPoints.sheet.over", { n: formatPoints(subtotal) }),
+                value: `×${formatMultiplier(mult)}`,
+                onOpen: () => setDetail(true),
+              }}
+              totalLabel={t("wordPoints.sheet.floorTotal")}
+              total={Math.round(subtotal * mult)}
+              scoreLabel={t(multi ? "wordPoints.scoreRoom" : "wordPoints.score")}
+              scoreBefore={runBefore}
+              score={runNow}
+              shown={shown}
+              settled={done}
+              instant={skipped}
+            />
           </div>
           {!isMobile && <div className="babel-v4-actions">{action}</div>}
         </BabelScroll>
@@ -496,16 +503,7 @@ function FloorDetail({
                 <ul>
                   {g.parts.map((l) => (
                     <li key={l.key}>
-                      {l.card && (
-                        <span
-                          className={`babel-score__tile babel-score__tile--${
-                            CARD_BY_ID[l.card]?.kind ?? (ON_THE_FLOOR.has(l.card) ? "event" : "item")
-                          }`}
-                          aria-hidden="true"
-                        >
-                          <BabelGlyph id={l.card} />
-                        </span>
-                      )}
+                      {l.card && <ReasonSign id={l.card} other={ON_THE_FLOOR.has(l.card) ? "event" : "item"} />}
                       <span>
                         {l.label} {l.detail && <small>{l.detail}</small>}
                       </span>

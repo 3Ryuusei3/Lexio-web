@@ -44,9 +44,8 @@ export function arcadeWordScores(
         ["goldTile", p - base - lexio, 2],
       ],
       golden.includes(w),
-      [...w].flatMap((l, i) =>
-        l === from.tile || from.goldHints?.some((h) => h.word === w && h.index === i) ? [i] : [],
-      ),
+      [...w].flatMap((_, i) => (from.goldHints?.some((h) => h.word === w && h.index === i) ? [i] : [])),
+      [...w].flatMap((l, i) => (l === from.tile ? [i] : [])),
     );
   }
   return out;

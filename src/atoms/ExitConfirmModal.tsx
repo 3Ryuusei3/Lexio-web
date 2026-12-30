@@ -67,12 +67,9 @@ export default function ExitConfirmModal() {
     : withChoices
       ? t("game.exitGameTitle")
       : t("game.exitConfirmTitle");
-  const text = withPause
-    ? withSave
-      ? t("game.exitPauseText")
-      : t("game.exitPauseNoSaveText")
-    : withSave
-    ? t(onlySave ? "game.exitDailyText" : "game.exitGameText")
+  // (with choices, each button already says what happens to the game)
+  const text = withChoices
+    ? onlySave && t("game.exitDailyText")
     : !inRoom
       ? t("game.exitConfirmText")
       : !joinable
@@ -89,7 +86,7 @@ export default function ExitConfirmModal() {
       {isMobile && mode === "game" && <GameSound className="back-home-modal__sound" />}
       <div className="v-section gap-2xs">
         <h2 className="won">{title}</h2>
-        <p className="modal__text">{text}</p>
+        {text && <p className="modal__text">{text}</p>}
       </div>
       {withChoices ? (
         <div className="v-section gap-sm w100">
@@ -126,7 +123,7 @@ export default function ExitConfirmModal() {
             {withSave && (
               <button type="button" className="btn" onClick={surrender}>
                 {t("game.surrender")}
-                <small>{t("game.surrenderHint")}</small>
+                <small>{t(onlySave ? "game.surrenderHint" : "game.surrenderRanking")}</small>
               </button>
             )}
             {!onlySave && (

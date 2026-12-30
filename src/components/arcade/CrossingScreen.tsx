@@ -14,6 +14,7 @@ export default function CrossingScreen({
   way,
   to = way.from,
   vars,
+  before,
   sign,
   onSkip,
   children,
@@ -27,6 +28,8 @@ export default function CrossingScreen({
   to?: number;
   /** Its own CSS variables */
   vars?: Record<`--${string}`, string | number>;
+  /** A sign before that one, that goes as the view leaves */
+  before?: ReactNode;
   sign: ReactNode;
   onSkip: () => void;
   children: ReactNode;
@@ -66,6 +69,11 @@ export default function CrossingScreen({
         />
       ))}
       {children}
+      {before && (
+        <div className="level-cross__sign level-cross__sign--before" role="status">
+          {before}
+        </div>
+      )}
       <div className="level-cross__sign" role="status">
         {sign}
       </div>

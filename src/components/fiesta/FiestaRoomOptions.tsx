@@ -112,7 +112,6 @@ export default function FiestaOptions({ className = "" }: { className?: string }
           active={String(maxPlayers)}
           onChange={(key) => setOptions({ maxPlayers: Number(key) })}
         />
-        <small>{t("fiesta.room.sizeHint", { n: maxPlayers })}</small>
       </section>
     </div>
   );

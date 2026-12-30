@@ -8,8 +8,12 @@ export interface WordScore {
   p: number;
   /** A golden word */
   g?: boolean;
-  /** The places of its gold letters (golden hints, FICHA DE ORO) */
+  /** The places of its gold letters: golden hints, at most (a golden word
+   *  gives two of them) */
   o?: number[];
+  /** The places of FICHA DE ORO's letter: with its X, as on the board (gold
+   *  too, every word with it looked like a golden hint's) */
+  x?: number[];
   /** Where they come from, adding up to `p` (none: its letters alone) */
   r?: WordReason[];
 }
