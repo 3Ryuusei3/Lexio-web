@@ -2276,7 +2276,9 @@
       "time": "TIME",
       "challenges": "CHALLENGES",
       "after": "THEN, LEVEL {{level}}",
-      "thresholdTag": "THE ERA'S LAST LEVEL · +100",
+      "thresholdTitle": "LAST LEVEL OF ERA {{era}}!",
+      "thresholdGoal": "IT'S HARDER: THE GOAL GOES FROM {{from}} % TO {{to}} %.",
+      "thresholdPrize": "BEAT IT FOR +{{points}} POINTS, AND ERA {{next}} BEGINS, WITH OTHER RULES.",
       "newEraTag": "THE ERA'S FIRST LEVEL"
     },
     "finish": "FINISH",

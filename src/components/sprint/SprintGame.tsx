@@ -176,13 +176,10 @@ export default function SprintGame({ lane, canWrite }: { lane: Lane; canWrite: b
 
   // ── The field ──
   const [typed, setTyped] = useState("");
-  const [answer, setAnswer] = useState("");
-  const answerTimer = useRef<ReturnType<typeof setTimeout>>();
   const inputRef = useRef<WordInputHandle>(null);
   // (whatever was half written is of the board before: gone as soon as the
   // level is passed, and what was typed on the card, when the next starts)
   useEffect(() => setTyped(""), [lane.level, lane.phase]);
-  useEffect(() => () => clearTimeout(answerTimer.current), []);
   const send = () => {
     if (!typed.trim()) return;
     const result = writeWord(typed);
@@ -190,9 +187,7 @@ export default function SprintGame({ lane, canWrite }: { lane: Lane; canWrite: b
     if (result === "closed") return;
     if (result === "wrong") sfx("wrong");
     if (result === "repeated") sfx("repeat");
-    setAnswer(result === "ok" ? "animate-success" : result === "wrong" ? "animate-error" : "animate-repeated");
-    clearTimeout(answerTimer.current);
-    answerTimer.current = setTimeout(() => setAnswer(""), 500);
+    inputRef.current?.answer(typed, result);
   };
 
   const alarm = playing && seconds > 0 && seconds <= 10 ? (seconds <= 3 ? "last" : "soon") : null;
@@ -301,7 +296,7 @@ export default function SprintGame({ lane, canWrite }: { lane: Lane; canWrite: b
           <div className="babel-input-plain">
             <WordInput
               ref={inputRef}
-              className={`mx-auto ${answer}`}
+              className="mx-auto"
               inputWord={typed}
               handleChange={(e) => setTyped(e.target.value)}
               handleKeyDown={(e) => {

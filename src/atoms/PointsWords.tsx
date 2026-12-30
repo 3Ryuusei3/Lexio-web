@@ -7,8 +7,7 @@
  * Tapped, a found word tells why it gave its points and the title, where
  * they all come from (PointsWhy; from there, the dictionary), on a computer
  * in this same box and on a phone at its foot; a missed one
- * opens its dictionary entry. They come in one after another with their
- * final points (counting each reason in turn wasn't understood).
+ * opens its dictionary entry. The box comes in whole, with all of them.
  */
 import { lazy, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -53,7 +52,7 @@ export default function PointsWords({
   prefix?: string;
   /** Rooms: mine in yellow, the others' in white */
   playerName?: string;
-  /** The words come in one after another */
+  /** The box comes in, instead of being there */
   counting?: boolean;
   /** Not yet: its room is kept */
   shown?: boolean;
@@ -103,7 +102,7 @@ export default function PointsWords({
 
   return (
     <BabelPanel
-      className={`points-words ${counting ? "is-counting" : ""} ${shown ? "" : "is-pending"} ${open && !isMobile ? "is-told" : ""}`}
+      className={`points-words ${!shown ? "is-pending" : counting ? "is-coming" : ""} ${open && !isMobile ? "is-told" : ""}`}
       label={
         <Title onOpen={tells && reasons ? () => setView(open === ALL ? null : ALL) : undefined} name={t("wordPoints.why.open")}>
           {prefix && `${prefix} · `}
@@ -111,7 +110,7 @@ export default function PointsWords({
           {!!total && (
             <>
               {" · "}
-              {shown ? <CountUp to={total} instant={!counting} ms={700} signed /> : "+0"}
+              <CountUp to={total} instant signed />
             </>
           )}
         </Title>

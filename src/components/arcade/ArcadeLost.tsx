@@ -94,16 +94,16 @@ export default function ArcadeLost({
         <ArcadeLevelScore
           last={last}
           wait={failing}
-          lost={
+          lost={(skip) => (
             <div className="arcade-actions">
               <button type="button" className="btn btn--ghost arcade-actions__exit" onClick={onExit}>
                 {t("arcade.end.exit")}
               </button>
-              <button type="button" className="btn babel-climb-btn" onClick={() => setStep("stats")} autoFocus data-key-next>
+              <button type="button" className="btn babel-climb-btn" onClick={skip ?? (() => setStep("stats"))} autoFocus data-key-next>
                 {t("arcade.end.seeStats")}
               </button>
             </div>
-          }
+          )}
         />
       </>
     );

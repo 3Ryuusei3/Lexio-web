@@ -47,9 +47,6 @@ import { sfx } from "../../utils/sfx";
 import usePointsReveal from "../../hooks/usePointsReveal";
 import useTallySound from "../../hooks/useTallySound";
 
-/** Time between two lines appearing */
-const STEP_MS = 340;
-
 /** One line: what it is, and what it gives in points and/or coins */
 interface Line {
   key: string;
@@ -321,28 +318,19 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
   const { line: wordsLine, view, setView } = useWordsLine(pointsOf("words"), scores);
   const items = [wordsLine, ...extras];
 
-  // The words, the rest one by one, the multiplier and the run's score
-  const steps = items.length + 2;
   // (the tower is still over it, winning the floor: it all waits)
   const climbing = useClimbing((c) => c.on) && !review;
-  const { wordsIn, sheetIn, shown, done, skipped, skip } = usePointsReveal({
-    words: words.length,
-    steps,
-    stepMs: STEP_MS,
-    instant: review,
-    wait: climbing,
-  });
-  // (the screen follows the lines down as they come)
-  useFollowReveal(shown, ".points-extras__item, .points-sheet__mult, .points-sheet__score");
-  // A tick per line, higher each time, and the total (once per floor;
+  const { wordsIn, sheetIn, scoreIn, sounds, done, skipped, skip } = usePointsReveal({ instant: review, wait: climbing });
+  // (the screen follows them down as they come)
+  useFollowReveal(sounds, ".points-sheet__panel, .points-sheet__score");
+  // A tick with the sum and the total with the score (once per floor;
   // looked at again, quiet)
-  useTallySound(review || !result ? null : result, shown, steps, skipped);
+  useTallySound(review || !result ? null : result, sounds, 2, skipped);
   // Where it all comes from, line by line (tapped, once all is counted)
   const [detail, setDetail] = useState(false);
 
-  // The coins fly to the purse as they come
-  const coinsAt = extras.findIndex((x) => x.key === "coins");
-  const coinsIn = shown > (coinsAt >= 0 ? coinsAt + 1 : extras.length);
+  // The coins fly to the purse once the sum is there
+  const coinsIn = scoreIn;
   const [purseCoins, setPurseCoins] = useState(coins - coinsWon);
   useEffect(() => {
     if (!coinsIn) return;
@@ -361,15 +349,12 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
 
   const action = review ? (
     <BabelReviewActions view="score" />
-  ) : !done ? (
-    <button type="button" className="btn btn--ghost babel-climb-btn" onClick={skip}>
-      {t("babel.score.skip")}
-    </button>
   ) : mine ? (
+    // (until all is there, it only shows it)
     <button
       type="button"
       className="btn btn--babel babel-climb-btn"
-      onClick={() => settled && (multi ? sendBabelAction({ type: "continue" }) : continueAfterScore())}
+      onClick={done ? () => settled && (multi ? sendBabelAction({ type: "continue" }) : continueAfterScore()) : skip}
       autoFocus
     >
       {result?.bonus ? t("babel.ante.startShort", { floor: floor + 1 }) : t("babel.ante.toChoice")}
@@ -431,7 +416,7 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
               scoreBefore={runBefore}
               score={runNow}
               open={sheetIn}
-              shown={shown}
+              scoreOpen={scoreIn}
               settled={done}
               instant={skipped}
             />

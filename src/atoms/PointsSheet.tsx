@@ -23,8 +23,8 @@ export default function PointsSheet({
   scoreBefore,
   score,
   open = true,
+  scoreOpen = true,
   bars = false,
-  shown,
   settled,
   instant,
 }: {
@@ -38,63 +38,62 @@ export default function PointsSheet({
   scoreLabel: string;
   scoreBefore: number;
   score: number;
-  /** Its box is there (not yet: its room is kept) */
+  /** Its box is there, whole (not yet: its room is kept) */
   open?: boolean;
+  /** The game's score is there: it comes in last, counting up */
+  scoreOpen?: boolean;
   /** Only its words gave points: no box for one line, that said the total
    *  twice; just the two bars */
   bars?: boolean;
-  /** How many lines are seen (the multiplier, one more; the total and the
-   *  score, the last): the rest keep their room */
-  shown: number;
   /** All counted: its lines can be opened */
   settled: boolean;
-  /** The numbers don't count up */
+  /** Nothing comes in nor counts up: all there */
   instant: boolean;
 }) {
-  const summed = shown > items.length + (multiplier ? 1 : 0);
+  // (a piece still to come keeps its room, unseen; then it comes in whole)
+  const piece = (on: boolean) => (!on ? "is-pending" : instant ? "" : "is-coming");
   const scoreBar = (
-    <p className={`points-bar points-sheet__score ${summed ? "" : "is-pending"}`} aria-label={`${scoreLabel}: ${score}`}>
+    <p className={`points-bar points-sheet__score ${piece(scoreOpen)}`} aria-label={`${scoreLabel}: ${score}`}>
       <span>{scoreLabel}</span>
-      <b>{summed ? <CountUp to={score} from={scoreBefore} instant={instant} /> : "0"}</b>
+      <b>{scoreOpen ? <CountUp to={score} from={scoreBefore} instant={instant} /> : "0"}</b>
     </p>
   );
   if (bars)
     return (
-      <div className={`points-sheet points-sheet--bars ${open ? "" : "is-closed"} ${instant ? "" : "is-counting"}`} aria-hidden={!open || undefined}>
-        <p className={`points-bar points-sheet__total ${shown ? "" : "is-pending"}`}>
+      <div className="points-sheet points-sheet--bars">
+        <p className={`points-bar points-sheet__total ${piece(open)}`}>
           <span>{title}</span>
-          <b>{shown ? <CountUp to={total} instant={instant} signed /> : "+0"}</b>
+          <b>
+            <CountUp to={total} instant signed />
+          </b>
         </p>
         {scoreBar}
       </div>
     );
   return (
-    <div className={`points-sheet ${open ? "" : "is-closed"} ${instant ? "" : "is-counting"}`} aria-hidden={!open || undefined}>
-      <BabelPanel label={title} className="points-sheet__panel">
+    <div className="points-sheet">
+      <BabelPanel label={title} className={`points-sheet__panel ${piece(open)}`}>
         <ul className="points-sheet__lines">
-          {items.map((x, i) => (
-            <li
-              key={x.key}
-              data-key={x.key}
-              className={`points-extras__item ${x.good ? "is-good" : ""} ${i >= shown ? "is-pending" : ""}`}
-              aria-hidden={i >= shown || undefined}
-            >
+          {items.map((x) => (
+            <li key={x.key} data-key={x.key} className={`points-extras__item ${x.good ? "is-good" : ""}`}>
               <Line label={x.label} detail={x.detail} onOpen={x.onOpen} settled={settled}>
-                {i >= shown ? "+0" : <CountUp to={x.value} instant={instant} signed />}
+                <CountUp to={x.value} instant signed />
               </Line>
             </li>
           ))}
           {multiplier && (
-            <li className={`points-extras__item points-sheet__mult ${shown > items.length ? "" : "is-pending"}`}>
+            <li className="points-extras__item points-sheet__mult">
               <Line label={multiplier.label} detail={multiplier.detail} onOpen={multiplier.onOpen} settled={settled}>
                 {multiplier.value}
               </Line>
             </li>
           )}
         </ul>
-        <p className={`points-bar points-sheet__total ${summed ? "" : "is-pending"}`} aria-hidden={!summed || undefined}>
+        <p className="points-bar points-sheet__total">
           <span>{totalLabel}</span>
-          <b>{summed ? <CountUp to={total} instant={instant} signed /> : "+0"}</b>
+          <b>
+            <CountUp to={total} instant signed />
+          </b>
         </p>
       </BabelPanel>
       {scoreBar}

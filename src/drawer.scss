@@ -58,6 +58,9 @@ html button.drawer__grip:active {
   flex-direction: column;
   width: 100%;
   min-height: 0;
+  // (room for what sticks out over its first line, as a tile's X: it was cut)
+  margin-top: -0.625rem;
+  padding-top: 0.625rem;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -79,6 +82,11 @@ html button.drawer__grip:active {
     height: 2.75rem;
     margin: 0;
     padding: 0;
+
+    // (every disabled button turns yellow)
+    &:disabled {
+      background: var(--clr-bg-primary-dim);
+    }
   }
   .history__chevron {
     width: 1.375rem;

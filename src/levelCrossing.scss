@@ -16,9 +16,19 @@
   place-items: center;
   overflow: hidden;
   cursor: pointer;
-  animation:
-    level-cross-in 0.35s ease-out both,
-    level-cross-out 0.5s calc(var(--lead) + 5.4s * var(--t) - 0.5s) ease-in forwards;
+  // (opaque at once: fading in, the next level's screen showed under it for
+  // a moment. What fades is a curtain over it, the colour of the page)
+  animation: level-cross-out 0.5s calc(var(--lead) + 5.4s * var(--t) - 0.5s) ease-in forwards;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    background: var(--page-bg);
+    pointer-events: none;
+    animation: level-cross-out 0.35s ease-out forwards;
+  }
 }
 @keyframes level-cross-out {
   to {
@@ -191,9 +201,7 @@
 
 // ── A level lost (LevelFailed): the same ground, still ───────────────────
 .level-cross--failed {
-  animation:
-    level-cross-in 0.35s ease-out both,
-    level-cross-out 0.5s calc(var(--total) - 0.5s) ease-in forwards;
+  animation: level-cross-out 0.5s calc(var(--total) - 0.5s) ease-in forwards;
 
   .level-cross__way {
     animation: none;

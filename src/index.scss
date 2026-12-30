@@ -53,7 +53,7 @@
   // (the same in LexioBulbs) and the box's colour
   --lexio-1: #ffd84a;
   --lexio-2: #ff4b55;
-  --lexio-3: #8b3cdf;
+  --lexio-3: #a12be0;
   --lexio-3-lit: #b978ff;
   --clr-tip: #b3d7fb;
   // (the letters shown of a word still to be found; the light blue stays for
@@ -532,6 +532,7 @@ input {
   }
 }
 
+// (FIESTA's field: the others' never moves, utils/answerFx)
 .animate-success {
   animation: success 0.5s;
 }
@@ -11859,30 +11860,8 @@ html:not(.mobile) .arcade-screen--lost .arcade-breakdown {
   overflow: hidden;
   pointer-events: none;
 }
-// It follows the field when it bounces (right word) or shakes (wrong one)
-.lexio-field:has(> .animate-success) > .lexio-field__run {
-  animation: lexio-run-success 0.5s;
-}
-.lexio-field:has(> .animate-error) > .lexio-field__run,
-.lexio-field:has(> .animate-repeated) > .lexio-field__run {
-  animation: lexio-run-shake 0.5s;
-}
 .mobile .lexio-field > input {
   padding-right: 0.75rem;
-}
-@keyframes lexio-run-success {
-  50% {
-    transform: scale(1.05);
-  }
-}
-@keyframes lexio-run-shake {
-  25%,
-  75% {
-    transform: translateX(-0.3125rem);
-  }
-  50% {
-    transform: translateX(0.3125rem);
-  }
 }
 .lexio-field__pill {
   position: absolute;
@@ -12258,8 +12237,8 @@ body:has(> .lexio-sign-layer--perfect) > .lexio-sign-layer:not(.lexio-sign-layer
   }
 }
 // MODO LEXIO: a frame of light bulbs around the board's box (LexioBulbs):
-// every other one lit; in SÚPER, the rest too, in red; in HIPER, the box
-// itself changes colour. The page and the words, as always (chosen by the
+// every other one lit; in SÚPER, the rest too, in red; in HIPER, its frame
+// turns from ink to curtain red and the box itself changes colour. The page and the words, as always (chosen by the
 // user, December 2026, after stripes and gradients: too many colours). They
 // light up once around as a step comes in; then, still.
 .game__container.is-lexio-mode {
@@ -12286,6 +12265,15 @@ body:has(> .lexio-sign-layer--perfect) > .lexio-sign-layer:not(.lexio-sign-layer
   }
   &.is-after-sign {
     --wait: 1250ms;
+  }
+  // (with the box's colour, once HIPER's sign has gone)
+  &.is-after-sign &__curtain {
+    animation: lexio-curtain 0.5s 1.25s ease-out backwards;
+  }
+}
+@keyframes lexio-curtain {
+  from {
+    opacity: 0;
   }
 }
 @keyframes lexio-bulb {
@@ -13039,8 +13027,37 @@ html:not(.mobile) .game__container:is(.is-boss, .is-elite) > .lexio-ribbon {
   animation: none !important;
 }
 // Desktop: the era's rules from the top of their panel (not centred in it)
-.babel-panel.arcade-retos-panel {
-  border-color: var(--clr-win);
+// (before a level: every box with the same ink edge, the colour is only in
+// its title; asked for by the user)
+:is(.arcade-panels, .arcade-board) {
+  .babel-panel,
+  .era-rule .era-rule__button,
+  .era-rule .era-rule__button:hover {
+    border-color: var(--clr-ink);
+  }
+  .era-rule__button,
+  .era-rule__button:hover {
+    box-shadow: 0 0.25rem 0 var(--clr-ink);
+  }
+}
+.arcade-threshold {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.25;
+  color: var(--clr-cream);
+  text-wrap: balance;
+
+  strong {
+    font-family: var(--font-display);
+    font-size: 1.25em;
+    font-weight: 400;
+    color: var(--clr-lose);
+  }
+}
+html:not(.mobile) .arcade-threshold {
+  font-size: 1rem;
 }
 html:not(.mobile) .arcade-rules-panel {
   justify-content: flex-start;
@@ -15655,39 +15672,5 @@ html:not(.mobile) .room-code-modal .room-invite .room-invite__qr {
   > .babel-input-row:has(> button) > .lexio-field > input,
   > .babel-input-row:has(> button) > .lexio-field > .lexio-field__run {
     border-bottom-right-radius: 0;
-  }
-  // Right, wrong, repeated: a flash of colour (scaled or shaken it came
-  // off the box); wrong and repeated, only its text shakes
-  .animate-success {
-    animation: foot-flash 0.5s;
-    --flash: var(--clr-still);
-  }
-  .animate-error,
-  .animate-repeated {
-    animation: foot-flash 0.5s, foot-shake 0.5s;
-    --flash: var(--clr-lose);
-  }
-  .animate-repeated {
-    --flash: var(--clr-accent-secondary);
-  }
-}
-// (the whole field takes the colour and lets it go: only its edge, open on
-// the button's side, looked like a loose piece of a border: the user)
-@keyframes foot-flash {
-  0%,
-  35% {
-    box-shadow: inset 0 0 0 3rem var(--flash);
-  }
-  100% {
-    box-shadow: inset 0 0 0 3rem transparent;
-  }
-}
-@keyframes foot-shake {
-  25%,
-  75% {
-    text-indent: -0.3125rem;
-  }
-  50% {
-    text-indent: 0.3125rem;
   }
 }

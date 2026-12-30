@@ -17,12 +17,14 @@ import useGameStore from "../../store/useGameStore";
 import useMobileLayout from "../../hooks/useMobileLayout";
 import useArcadeEraRules from "../../hooks/useArcadeEraRules";
 import {
+  eraOf,
   isThreshold,
   levelInEra,
   newMechanicAt,
 } from "../../modes/arcade/eras";
 import { BASE_RULE, LAST_FIXED_ERA, NO_GAIN_FROM, ruleParams, type EraRuleId, type EraRuleKind } from "../../modes/arcade/eraRules";
 import { activeMechanics, arcadeObjectivePct, arcadeRoundTime } from "../../modes/arcade";
+import { THRESHOLD_POINTS, eraPoints } from "../../modes/arcade/scoring";
 import { groupGoalDelta, useGroupSize } from "../../modes/groupGoal";
 import type { MechanicKey } from "../../modes/types";
 import EraRuleArt from "./EraRuleArt";
@@ -108,12 +110,22 @@ export function ArcadeNextPanel() {
     { key: "time", label: label("time"), value: `${time} ${t("common.seconds")}` },
     { key: "challenges", label: label("challenges"), value: active.length },
   ];
+  // The era's last level: what makes it different, said (asked for by the user)
+  const era = eraOf(level);
+  const goalBefore = arcadeObjectivePct(level - 1, effects, groupGoalDelta(groupSize));
   return (
     <BabelPanel
       tone={isThreshold(level) ? "pink" : "yellow"}
       label={isThreshold(level) ? t("arcade.next.threshold", { level }) : t("arcade.next.title", { level })}
       className="babel-next-panel arcade-next-panel"
     >
+      {isThreshold(level) && (
+        <p className="arcade-threshold">
+          <strong>{t("arcade.next.thresholdTitle", { era })}</strong>
+          {goal > goalBefore && <span>{t("arcade.next.thresholdGoal", { from: goalBefore, to: goal })}</span>}
+          <span>{t("arcade.next.thresholdPrize", { points: THRESHOLD_POINTS + eraPoints(era), next: era + 1 })}</span>
+        </p>
+      )}
       <dl className="babel-next-panel__grid" data-cells={cells.length} style={{ "--cells": cells.length } as React.CSSProperties}>
         {cells.map((c) => (
           <div key={c.key} className={`babel-next-panel__cell is-${c.key}`}>
@@ -122,13 +134,11 @@ export function ArcadeNextPanel() {
           </div>
         ))}
       </dl>
-      <span className="babel-next-panel__tag">
-        {isThreshold(level)
-          ? t("arcade.next.thresholdTag")
-          : levelInEra(level) === 1
-            ? t("arcade.next.newEraTag")
-            : t("arcade.next.after", { level: level + 1 })}
-      </span>
+      {!isThreshold(level) && (
+        <span className="babel-next-panel__tag">
+          {levelInEra(level) === 1 ? t("arcade.next.newEraTag") : t("arcade.next.after", { level: level + 1 })}
+        </span>
+      )}
     </BabelPanel>
   );
 }

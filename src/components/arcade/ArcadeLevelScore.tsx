@@ -1,8 +1,8 @@
 /**
  * INFINITO arcade, a level's points, all in one screen: its words with what
  * each one gave, in the board's order, and the sum (PointsSheet): the words,
- * what the level gave besides, the total and, apart, the game's score. First the words
- * come in, then the sum, line by line (usePointsReveal); a tap shows it all.
+ * what the level gave besides, the total and, apart, the game's score. One
+ * after another, each whole (usePointsReveal); a tap shows it all.
  * The level a game ends in, the same (ArcadeLost).
  */
 import { useEffect, useState, type ReactNode } from "react";
@@ -19,8 +19,6 @@ import { PlayedWords, Shell, useLevelExtras, useScoreLabel, useWasPerfect } from
 import { useWordsLine } from "../../hooks/useWordsLine";
 import ArcadeMap from "./ArcadeMap";
 
-const STEP_MS = 300;
-
 /** The rounds whose points were already counted (on screen once) */
 const countedScores = new WeakSet<RoundOutcome>();
 
@@ -32,8 +30,9 @@ export default function ArcadeLevelScore({
 }: {
   last: RoundOutcome;
   onNext?: () => void;
-  /** The game ended here: its buttons, instead of the next level's */
-  lost?: ReactNode;
+  /** The game ended here: its buttons, instead of the next level's (given
+   *  `skip`, going on only shows what is still to come) */
+  lost?: (skip?: () => void) => ReactNode;
   /** Something is still over the screen (LevelFailed) */
   wait?: boolean;
 }) {
@@ -61,23 +60,15 @@ export default function ArcadeLevelScore({
   // the two bars under them)
   const bars = !!lost && items.length === 1;
 
-  // The words, the rest one by one and the total with the game's score
-  const steps = items.length + 1;
   // Back from a later screen: all there at once, no counting again
   const [again] = useState(() => {
     const seen = countedScores.has(last);
     countedScores.add(last);
     return seen;
   });
-  const { wordsIn, sheetIn, shown, done, skipped, skip } = usePointsReveal({
-    words: useGameStore((st) => st.lastLevelWords.length),
-    steps,
-    stepMs: STEP_MS,
-    instant: again,
-    wait,
-  });
-  // A tick per line, higher each time, and the total (once per round)
-  useTallySound(last, shown, steps, skipped);
+  const { wordsIn, sheetIn, scoreIn, sounds, done, skipped, skip } = usePointsReveal({ instant: again, wait });
+  // A tick with the sum and the total with the score (once per round)
+  useTallySound(last, sounds, 2, skipped);
   // An era's end: its chord, once it's all counted (not on coming back)
   const eraSound = done && !again && !!era;
   useEffect(() => {
@@ -85,18 +76,14 @@ export default function ArcadeLevelScore({
     const id = setTimeout(() => sfx("era"), 300);
     return () => clearTimeout(id);
   }, [eraSound]);
-  // (the screen follows the lines down as they come)
-  useFollowReveal(shown, ".points-extras__item, .points-sheet__score");
-  const action = !done ? (
-    <button type="button" className="btn btn--ghost babel-climb-btn" onClick={skip}>
-      {t("arcade.skip")}
+  // (the screen follows them down as they come)
+  useFollowReveal(sounds, ".points-sheet__panel, .points-sheet__score");
+  // (its button from the start: another one for that second was a flicker.
+  // Until all is there, it only shows it)
+  const action = lost?.(done ? undefined : skip) ?? (
+    <button type="button" className="btn babel-climb-btn" onClick={done ? onNext : skip} autoFocus>
+      {t("arcade.tabNext", { level: next })}
     </button>
-  ) : (
-    lost ?? (
-      <button type="button" className="btn babel-climb-btn" onClick={onNext} autoFocus>
-        {t("arcade.tabNext", { level: next })}
-      </button>
-    )
   );
 
   return (
@@ -120,8 +107,8 @@ export default function ArcadeLevelScore({
           scoreBefore={last.scoreBefore}
           score={last.scoreAfter}
           open={sheetIn}
+          scoreOpen={scoreIn}
           bars={bars}
-          shown={shown}
           settled={done}
           instant={skipped}
         />

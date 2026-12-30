@@ -23,20 +23,24 @@ export default function useTallySound(key: unknown, shown: number, steps: number
   }
   const played = useRef(0);
   const totalDone = useRef(false);
+  const cancel = useRef<() => void>();
 
   useEffect(() => {
     if (!quiet.current) preloadSfx("tally", "tallyTotal");
+    return () => cancel.current?.();
   }, []);
 
   useEffect(() => {
     if (quiet.current || totalDone.current) return;
     if (shown >= steps) {
       totalDone.current = true;
-      sfx("tallyTotal", { volume: 0.55 });
+      // (not over the round's fanfare: when it has passed)
+      cancel.current = afterFanfare(0, () => sfx("tallyTotal", { volume: 0.55 }));
       return;
     }
     if (skipped || shown <= played.current) return;
     played.current = shown;
+    if (msUntilQuiet() > 0) return;
     const i = Math.min(shown - 1, SCALE.length - 1);
     sfx("tally", {
       volume: Math.min(0.6, 0.25 + 0.04 * i),
@@ -46,7 +50,7 @@ export default function useTallySound(key: unknown, shown: number, steps: number
 }
 
 /**
- * The first line's delay: `ms`, and longer while the round's fanfare is
+ * A delay under the round's fanfare: `ms`, and longer while the round's fanfare is
  * still loud (the count starts once it has passed). Cancel with the result.
  */
 export function afterFanfare(ms: number, then: () => void): () => void {

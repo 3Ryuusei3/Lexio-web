@@ -2,13 +2,17 @@ import { useLayoutEffect, useRef, useState } from "react";
 
 import useMobileLayout from "../../hooks/useMobileLayout";
 
-/** The frame: a theatre's curtain */
-const BAND = "#7d0f38";
-const OFF = "#430a22";
+/** The frame: ink, as the box's own edge; in HIPER, a theatre's curtain with
+ *  its gold lines (chosen by the user: the last step was hardly noticed) */
+const INK = "#24004a";
+const CURTAIN = "#a3164a";
+const GOLD = "#ffcc1f";
+const OFF = "#4d3a6e";
 const YELLOW = "#ffd84a";
 const RED = "#ff5a52";
 /** Each step's bulbs, one and the next: MODO, every other one lit; SÚPER, the
- *  rest too, in red; HIPER, the same, and the box changes colour (index.scss).
+ *  rest too, in red; HIPER, the same, the frame turns curtain red and the box
+ *  changes colour (index.scss).
  *  Two colours at most: with a blue it looked like Christmas (the user) */
 const STEPS = [[OFF], [YELLOW, OFF], [YELLOW, RED], [YELLOW, RED]];
 /** The bulbs go in groups of this many (so the turn closes well) */
@@ -134,8 +138,13 @@ export default function LexioBulbs({ tier, small }: { tier: number; small?: bool
     >
       {frame && (
         <>
-          <rect {...frame} stroke="#ffcc1f" strokeWidth={band + 2 * edge} />
-          <rect {...frame} stroke={BAND} strokeWidth={band} />
+          <rect {...frame} stroke={INK} strokeWidth={band + 2 * edge} />
+          {tier === 3 && (
+            <g className="lexio-bulbs__curtain">
+              <rect {...frame} stroke={GOLD} strokeWidth={band + 2 * edge} />
+              <rect {...frame} stroke={CURTAIN} strokeWidth={band} />
+            </g>
+          )}
           {up && <g>{bulbs(from, false)}</g>}
           <g key={tier}>{bulbs(tier, up)}</g>
         </>

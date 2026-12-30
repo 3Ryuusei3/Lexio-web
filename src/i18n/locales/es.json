@@ -2261,7 +2261,9 @@
       "time": "TIEMPO",
       "challenges": "RETOS",
       "after": "DESPUÉS, NIVEL {{level}}",
-      "thresholdTag": "ÚLTIMO NIVEL DE LA ERA · +100",
+      "thresholdTitle": "¡ÚLTIMO NIVEL DE LA ERA {{era}}!",
+      "thresholdGoal": "ES MÁS DIFÍCIL: EL OBJETIVO SUBE DEL {{from}} % AL {{to}} %.",
+      "thresholdPrize": "SI LO SUPERAS, +{{points}} PUNTOS Y EMPIEZA LA ERA {{next}}, CON OTRAS REGLAS.",
       "newEraTag": "PRIMER NIVEL DE LA ERA"
     },
     "finish": "TERMINAR",

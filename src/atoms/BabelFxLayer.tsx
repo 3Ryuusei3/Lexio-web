@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
+import { boardWord } from "../utils/answerFx";
 import useBabelStore, { type BabelFx } from "../store/useBabelStore";
 import { Coin } from "./BabelFloorBar";
 import BabelGlyph, { hasGlyph } from "./BabelGlyph";
@@ -59,9 +60,6 @@ const center = (el: Element): Point => {
   return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height };
 };
 
-const wordEl = (word?: string) =>
-  word ? document.querySelector(`.wordlist [data-word="${CSS.escape(word)}"]`) : null;
-
 /** The word that caused it, if it's on screen; the board for what comes
  *  from the letters; else the input; else just under the target */
 const sourceOf = (fx: BabelFx, target: Element): Point => {
@@ -72,7 +70,7 @@ const sourceOf = (fx: BabelFx, target: Element): Point => {
     fx.start || (fx.card && FROM_BOARD.includes(fx.card))
       ? document.querySelector(".selectedWord")
       : null;
-  const el = board || wordEl(fx.word) || document.querySelector("[data-fx-source]");
+  const el = board || boardWord(fx.word) || document.querySelector("[data-fx-source]");
   if (el) {
     const c = center(el);
     if (c.w > 0 && c.h > 0) return c;
@@ -116,7 +114,7 @@ export default function BabelFxLayer() {
         // Lost points stay on their word (Mano fría); seconds and coins
         // lost drop from the clock, the purse
         const drop = f.amount < 0;
-        const from = drop ? (f.kind === "points" && wordEl(f.word) ? sourceOf(f, target) : to) : sourceOf(f, target);
+        const from = drop ? (f.kind === "points" && boardWord(f.word) ? sourceOf(f, target) : to) : sourceOf(f, target);
         const key = `${Math.round(from.x)}:${Math.round(from.y)}`;
         const nth = stack.get(key) ?? 0;
         stack.set(key, nth + 1);
@@ -137,7 +135,7 @@ export default function BabelFxLayer() {
           target,
         });
         if (drop && f.kind !== "points") shake(target);
-        const el = !drop && f.card && RING_CARDS.includes(f.card) ? wordEl(f.word) : null;
+        const el = !drop && f.card && RING_CARDS.includes(f.card) ? boardWord(f.word) : null;
         if (el && !ring.some((r) => r.id === f.id)) {
           const c = center(el);
           ring.push({ id: f.id, x: c.x, y: c.y, w: c.w, h: c.h, round: false });

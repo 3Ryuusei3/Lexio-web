@@ -1,0 +1,74 @@
+// A word sent (utils/answerFx): what is drawn over the field and the board
+.answer-fx {
+  position: fixed;
+  // (under MODO LEXIO's sign and the windows)
+  z-index: 45;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.answer-fx--word {
+  --word: var(--clr-accent-primary);
+  white-space: nowrap;
+  color: var(--word);
+  // (an ink outline: read on the cream field, on the yellow one and on the
+  // board it goes over)
+  text-shadow:
+    0.125rem 0 0 var(--clr-ink),
+    -0.125rem 0 0 var(--clr-ink),
+    0 0.125rem 0 var(--clr-ink),
+    0 -0.125rem 0 var(--clr-ink),
+    0.09375rem 0.09375rem 0 var(--clr-ink),
+    -0.09375rem 0.09375rem 0 var(--clr-ink),
+    0.09375rem -0.09375rem 0 var(--clr-ink),
+    -0.09375rem -0.09375rem 0 var(--clr-ink);
+
+  &.is-wrong {
+    --word: #ff8fb8;
+  }
+  &.is-repeated {
+    --word: #d3b5ff;
+  }
+}
+.answer-fx--stamp {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  background: var(--clr-still);
+  border: 0.15625rem solid var(--clr-ink);
+  border-radius: 50%;
+  background-clip: padding-box;
+
+  &.is-wrong {
+    background-color: var(--clr-lose);
+  }
+  &.is-repeated {
+    background-color: #b27cff;
+  }
+  svg {
+    width: 0.875rem;
+    height: 0.875rem;
+    fill: none;
+    stroke: var(--clr-ink);
+    stroke-width: 3.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+.mobile .answer-fx--stamp {
+  width: 1.5rem;
+  height: 1.5rem;
+
+  svg {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+}
+.answer-fx--ring {
+  box-shadow: 0 0 0 0.1875rem var(--clr-cream);
+  border-radius: 0.4375rem;
+}
+// (the word that is going is over it)
+input[data-answer]::placeholder {
+  color: transparent !important;
+}

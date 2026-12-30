@@ -5,10 +5,13 @@ import useInputResponse from "../hooks/useInputResponse";
 import useMobileUserAgent from "../hooks/useMobileUserAgent";
 import useAutoKeyboardFocus from "../hooks/useAutoKeyboardFocus";
 import { focusInputWithoutScroll } from "../utils/mobileKeyboard";
+import { answerFx, clearAnswer, type Answer } from "../utils/answerFx";
 
 export type WordInputHandle = {
   /** Focus the input (on mobile this opens the device keyboard) */
   focus: () => void;
+  /** Shows how a word went (without `feedback`, whoever checks it) */
+  answer: (word: string, kind: Answer) => void;
 };
 
 interface WordInputProps {
@@ -26,10 +29,10 @@ interface WordInputProps {
   disabled?: boolean;
   /** By default "mx-auto mt-auto" */
   className?: string;
-  /** Shake and sounds on Enter (off on a room's phones: they are silent
-   *  and show their own feedback) */
+  /** What a word sent gets (utils/answerFx) and its sounds, on Enter (off on
+   *  a room's phones: they are silent and show their own feedback) */
   feedback?: boolean;
-  /** …only the shake (a room's player: the sound is the host's) */
+  /** …without sounds (a room's player: they are the host's) */
   quiet?: boolean;
 }
 
@@ -53,16 +56,14 @@ const WordInput = forwardRef<WordInputHandle, WordInputProps>(
     const { t } = useTranslation();
     const inputRef = useRef<HTMLInputElement>(null);
     const isMobile = useMobileUserAgent();
-    const {
-      animateError,
-      animateSuccess,
-      animateRepeated,
-      handleKeyDownWithShake,
-    } = useInputResponse(possibleWords, inputWord, correctWords, handleKeyDown, quiet);
+    const sendAndAnswer = useInputResponse(possibleWords, inputWord, correctWords, handleKeyDown, quiet);
 
     useImperativeHandle(
       ref,
-      () => ({ focus: () => inputRef.current?.focus({ preventScroll: true }) }),
+      () => ({
+        focus: () => inputRef.current?.focus({ preventScroll: true }),
+        answer: (word, kind) => answerFx(inputRef.current, word, kind),
+      }),
       [],
     );
 
@@ -79,11 +80,14 @@ const WordInput = forwardRef<WordInputHandle, WordInputProps>(
       <input
         type="text"
         data-fx-source
-        className={`${className} ${animateError ? "animate-error" : ""} ${animateSuccess ? "animate-success" : ""} ${animateRepeated ? "animate-repeated" : ""}`}
+        className={className}
         placeholder={placeholder ?? t("game.inputWord")}
         value={inputWord}
-        onChange={handleChange}
-        onKeyDown={feedback ? handleKeyDownWithShake : handleKeyDown}
+        onChange={(e) => {
+          clearAnswer();
+          handleChange(e);
+        }}
+        onKeyDown={feedback ? sendAndAnswer : handleKeyDown}
         disabled={disabled}
         ref={inputRef}
         autoFocus={!isMobile}
