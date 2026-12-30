@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from "react";
 
 import SegmentedTabs from "../../atoms/SegmentedTabs";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
 
 import useFiestaStore from "../../store/useFiestaStore";
 import useGameStore from "../../store/useGameStore";
@@ -18,12 +17,12 @@ import CountUp from "../../atoms/CountUp";
 import TvFrame from "./TvFrame";
 import FitText from "../../atoms/FitText";
 import { leaveToHome } from "../../utils/leaveToHome";
+import { navigate } from "../../utils/navigation";
 
 /** Host: a new FIESTA room for the same group (the phones follow it, as in
  *  the other modes' rematch) */
 function useAnotherParty() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const roomManager = useRoomManager();
   const [creating, setCreating] = useState(false);
   const start = async () => {
@@ -286,7 +285,6 @@ export default function FiestaPodium({ tv = false }: { tv?: boolean }) {
   const team = list === "juntos";
   const allAwards = useAwards();
   const again = useAnotherParty();
-  const navigate = useNavigate();
   // (ended before its last game, and not to be kept)
   const unsaved = useFiestaStore((s) => s.ended === "unsaved");
   const unsavedTag = unsaved && <span className="fiesta-tag fiesta-tag--ink fiesta-podium__unsaved">{t("fiesta.podium.unsaved")}</span>;
@@ -357,7 +355,7 @@ export default function FiestaPodium({ tv = false }: { tv?: boolean }) {
               {t("fiesta.podium.again")}
             </button>
           )}
-          <button type="button" className="btn btn--ghost" onClick={() => leaveToHome(navigate)}>
+          <button type="button" className="btn btn--ghost" onClick={() => leaveToHome()}>
             {t("fiesta.podium.leave")}
           </button>
         </div>
@@ -389,7 +387,7 @@ export default function FiestaPodium({ tv = false }: { tv?: boolean }) {
     <div className="fiesta-podium__actions">
       {unsavedTag}
       {/* The party is over: out of the room (no need to ask) */}
-      <button type="button" className="btn btn--ghost" onClick={() => leaveToHome(navigate)}>
+      <button type="button" className="btn btn--ghost" onClick={() => leaveToHome()}>
         {t("fiesta.podium.leave")}
       </button>
       <button type="button" className="btn btn--lose btn--start" disabled={again.creating} onClick={() => void again.start()}>

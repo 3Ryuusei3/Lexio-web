@@ -1,8 +1,7 @@
-import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
 import { MODE_SYMBOL } from "./modeSymbols";
-import closeIcon from "../assets/close.svg";
+import Modal from "./Modal";
 
 /** CLÁSICO in three short tiles, each with its drawing */
 const FEATURES: { key: string; icon: React.ReactNode }[] = [
@@ -81,29 +80,17 @@ export default function ClassicModeModal({
 }) {
   const { t } = useTranslation();
   if (!isOpen) return null;
-  return createPortal(
-    <div className="modal open" onClick={onClose} role="presentation">
-      <div
-        className="modal__content back-home-modal classic-modal"
-        onClick={(e) => e.stopPropagation()}
-        role="alertdialog"
-        aria-modal="true"
-        aria-label={t("arcade.classicTitle")}
-      >
-        <button
-          type="button"
-          className="modal__close btn btn--lost btn--xs"
-          onClick={onClose}
-          aria-label={t("common.close")}
-        >
-          <img src={closeIcon} alt="" width={16} height={16} />
-        </button>
-        <ClassicModeInfo withTitle />
-        <button type="button" className="btn btn--classic" onClick={onPlay}>
-          {t("arcade.classicPlay")}
-        </button>
-      </div>
-    </div>,
-    document.body,
+  return (
+    <Modal
+      className="back-home-modal classic-modal"
+      label={t("arcade.classicTitle")}
+      role="alertdialog"
+      onClose={onClose}
+    >
+      <ClassicModeInfo withTitle />
+      <button type="button" className="btn btn--classic" onClick={onPlay}>
+        {t("arcade.classicPlay")}
+      </button>
+    </Modal>
   );
 }

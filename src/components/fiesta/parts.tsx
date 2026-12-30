@@ -247,7 +247,7 @@ export function PhaseCountdown({ label }: { label?: string }) {
     <div className="fiesta-phone-clock fiesta-phone-clock--phase" role="timer">
       {label && <span className="fiesta-phone-clock__label">{label}</span>}
       <span className="fiesta-phone-clock__bar">
-        <i style={{ width: `${Math.max(0, Math.min(100, (1 - gone) * 100))}%` }} />
+        <i style={{ transform: `translateX(${-Math.max(0, Math.min(100, gone * 100))}%)` }} />
       </span>
       <strong className="fiesta-phone-clock__secs">
         {Math.ceil(left / 1000)}
@@ -289,7 +289,7 @@ export function PhoneClock({ turn }: { turn?: { left: number; total: number } })
   return (
     <div className={`fiesta-phone-clock ${state ? `is-${state}` : ""}`} role="timer" aria-label={`${secs} s`}>
       <span className="fiesta-phone-clock__bar">
-        <i style={{ width: `${Math.max(0, Math.min(100, (1 - gone) * 100))}%` }} />
+        <i style={{ transform: `translateX(${-Math.max(0, Math.min(100, gone * 100))}%)` }} />
       </span>
       <strong className="fiesta-phone-clock__secs">
         {secs}

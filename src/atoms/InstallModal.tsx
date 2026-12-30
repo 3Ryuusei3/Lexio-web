@@ -1,9 +1,7 @@
 import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
-import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
 import SegmentedTabs from "./SegmentedTabs";
-import closeIcon from "../assets/close.svg";
 import logo from "../assets/lexio-logo.svg";
 import { ICONS } from "../utils/faIcons";
 import {
@@ -12,6 +10,7 @@ import {
   onInstallPromptChange,
   promptInstall,
 } from "../utils/installPrompt";
+import Modal from "./Modal";
 
 type Platform = "ios" | "android";
 type IconKey = keyof typeof ICONS;
@@ -52,68 +51,51 @@ export default function InstallModal({ isOpen, setOpen }: InstallModalProps) {
   if (!isOpen) return null;
   const close = () => setOpen(false);
 
-  return createPortal(
-    <div className="modal open" onClick={close} role="presentation">
-      <div
-        className="modal__content install-modal"
-        onClick={(e) => e.stopPropagation()}
-        role="dialog"
-        aria-modal="true"
-        aria-label={`${t("install.title")} LEXIO`}
-      >
+  return (
+    <Modal className="install-modal" label={`${t("install.title")} LEXIO`} onClose={close}>
+      <h2 className="won install-modal__title">
+        {t("install.title")}
+        <img src={logo} alt="LEXIO" className="install-modal__logo" />
+      </h2>
+      <p className="install-modal__intro">{t("install.intro")}</p>
+      <SegmentedTabs
+        tabs={[
+          { key: "ios", label: t("install.ios") },
+          { key: "android", label: t("install.android") },
+        ]}
+        active={platform}
+        onChange={setPlatform}
+      />
+      {platform === "android" && canInstall && (
         <button
           type="button"
-          className="modal__close btn btn--lost btn--xs"
-          onClick={close}
-          aria-label={t("common.close")}
+          className="btn btn--win install-modal__now"
+          onClick={() => void promptInstall().then((ok) => ok && close())}
         >
-          <img src={closeIcon} alt="close" width={16} height={16} />
+          {t("install.installNow")}
         </button>
-        <h2 className="won install-modal__title">
-          {t("install.title")}
-          <img src={logo} alt="LEXIO" className="install-modal__logo" />
-        </h2>
-        <p className="install-modal__intro">{t("install.intro")}</p>
-        <SegmentedTabs
-          tabs={[
-            { key: "ios", label: t("install.ios") },
-            { key: "android", label: t("install.android") },
-          ]}
-          active={platform}
-          onChange={setPlatform}
-        />
-        {platform === "android" && canInstall && (
-          <button
-            type="button"
-            className="btn btn--win install-modal__now"
-            onClick={() => void promptInstall().then((ok) => ok && close())}
-          >
-            {t("install.installNow")}
-          </button>
-        )}
-        <ol className="install-steps">
-          {STEPS[platform].map((icon, i) => (
-            <li key={`${platform}-${i}`} className="install-steps__step">
-              <span className="install-steps__num">{i + 1}</span>
-              <span className="install-steps__icon">
-                <Icon name={icon} />
-              </span>
-              <span
-                className="install-steps__text"
-                dangerouslySetInnerHTML={{
-                  __html: t(`install.steps.${platform}.${i}`),
-                }}
-              />
-            </li>
-          ))}
-        </ol>
-        <div className="modal__footer">
-          <button type="button" className="btn modal__primary" onClick={close}>
-            {t("common.understood")}
-          </button>
-        </div>
+      )}
+      <ol className="install-steps">
+        {STEPS[platform].map((icon, i) => (
+          <li key={`${platform}-${i}`} className="install-steps__step">
+            <span className="install-steps__num">{i + 1}</span>
+            <span className="install-steps__icon">
+              <Icon name={icon} />
+            </span>
+            <span
+              className="install-steps__text"
+              dangerouslySetInnerHTML={{
+                __html: t(`install.steps.${platform}.${i}`),
+              }}
+            />
+          </li>
+        ))}
+      </ol>
+      <div className="modal__footer">
+        <button type="button" className="btn modal__primary" onClick={close}>
+          {t("common.understood")}
+        </button>
       </div>
-    </div>,
-    document.body,
+    </Modal>
   );
 }

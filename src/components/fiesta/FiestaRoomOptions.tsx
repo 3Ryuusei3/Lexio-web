@@ -4,10 +4,8 @@
  * from its settings button (a modal).
  */
 import { useState } from "react";
-import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
-import closeIcon from "../../assets/close.svg";
 import SegmentedTabs from "../../atoms/SegmentedTabs";
 import useFiestaStore, { FIESTA_MAX_PLAYERS } from "../../store/useFiestaStore";
 import useGameStore from "../../store/useGameStore";
@@ -16,6 +14,7 @@ import { sanitizePlayerName } from "../../utils";
 import { ALL_GAMES, FIESTA_CHOOSES, FIESTA_COUNTS, MIN_CUSTOM_GAMES, type FiestaCount, type FiestaList } from "../../modes/fiesta/types";
 import { LONG_GAMES, SHORT_GAMES, partySize } from "../../modes/fiesta/catalog";
 import FiestaGamePicker from "./FiestaGamePicker";
+import Modal from "../../atoms/Modal";
 
 const LISTS: FiestaList[] = ["juntos", "todos", "mezcla", "custom"];
 /** About how long a game takes, roulette and rules included (minutes) */
@@ -181,33 +180,19 @@ export function FiestaRoomSettings() {
           {t("fiesta.room.settings")}
         </button>
       </div>
-      {open &&
-        createPortal(
-          <div className="modal open" onClick={() => setOpen(false)} role="presentation">
-            <div
-              className="modal__content fiesta-settings-modal"
-              onClick={(e) => e.stopPropagation()}
-              role="dialog"
-              aria-modal="true"
-              aria-label={t("fiesta.room.settingsTitle")}
-            >
-              <button
-                type="button"
-                className="modal__close btn btn--lost btn--xs"
-                onClick={() => setOpen(false)}
-                aria-label={t("common.close")}
-              >
-                <img src={closeIcon} alt="close" width={16} height={16} />
-              </button>
-              <h2 className="screen-ribbon screen-ribbon--pink">{t("fiesta.room.settingsTitle")}</h2>
-              <FiestaOptions className="fiesta-settings--stack" />
-              <button type="button" className="btn btn--lose" onClick={() => setOpen(false)}>
-                {t("fiesta.room.done")}
-              </button>
-            </div>
-          </div>,
-          document.body,
-        )}
+      {open && (
+        <Modal
+          className="fiesta-settings-modal"
+          label={t("fiesta.room.settingsTitle")}
+          onClose={() => setOpen(false)}
+        >
+          <h2 className="screen-ribbon screen-ribbon--pink">{t("fiesta.room.settingsTitle")}</h2>
+          <FiestaOptions className="fiesta-settings--stack" />
+          <button type="button" className="btn btn--lose" onClick={() => setOpen(false)}>
+            {t("fiesta.room.done")}
+          </button>
+        </Modal>
+      )}
     </>
   );
 }
@@ -269,43 +254,26 @@ export function FiestaPhoneHostModal({
 }) {
   const { t } = useTranslation();
   if (!open) return null;
-  return createPortal(
-    <div className="modal open" onClick={onClose} role="presentation">
-      <div
-        className="modal__content fiesta-host-warn"
-        onClick={(e) => e.stopPropagation()}
-        role="dialog"
-        aria-modal="true"
-        aria-label={t("fiesta.home.phoneHost.title")}
-      >
-        <button
-          type="button"
-          className="modal__close btn btn--lost btn--xs"
-          onClick={onClose}
-          aria-label={t("common.close")}
-        >
-          <img src={closeIcon} alt="" width={16} height={16} />
+  return (
+    <Modal className="fiesta-host-warn" label={t("fiesta.home.phoneHost.title")} onClose={onClose}>
+      <svg viewBox="0 0 24 24" aria-hidden="true" className="fiesta-tv-icon fiesta-host-warn__icon">
+        <rect x="2.5" y="4" width="19" height="13" rx="2.5" />
+        <path d="M8 21h8M12 17v4" />
+      </svg>
+      <h2 className="fiesta-host-warn__title">{t("fiesta.home.phoneHost.title")}</h2>
+      <p>{t("fiesta.home.phoneHost.text")}</p>
+      <p className="fiesta-host-warn__tip">{t("fiesta.home.phoneHost.tip")}</p>
+      <div className="fiesta-host-warn__actions">
+        <button type="button" className="btn w100" onClick={onJoin}>
+          {t("fiesta.home.phoneHost.join")}
         </button>
-        <svg viewBox="0 0 24 24" aria-hidden="true" className="fiesta-tv-icon fiesta-host-warn__icon">
-          <rect x="2.5" y="4" width="19" height="13" rx="2.5" />
-          <path d="M8 21h8M12 17v4" />
-        </svg>
-        <h2 className="fiesta-host-warn__title">{t("fiesta.home.phoneHost.title")}</h2>
-        <p>{t("fiesta.home.phoneHost.text")}</p>
-        <p className="fiesta-host-warn__tip">{t("fiesta.home.phoneHost.tip")}</p>
-        <div className="fiesta-host-warn__actions">
-          <button type="button" className="btn w100" onClick={onJoin}>
-            {t("fiesta.home.phoneHost.join")}
-          </button>
-          <button type="button" className="btn btn--win w100" onClick={onPhones}>
-            {t("fiesta.home.phoneHost.phones")}
-          </button>
-          <button type="button" className="btn btn--lose w100" onClick={onCreate}>
-            {t("fiesta.home.phoneHost.create")}
-          </button>
-        </div>
+        <button type="button" className="btn btn--win w100" onClick={onPhones}>
+          {t("fiesta.home.phoneHost.phones")}
+        </button>
+        <button type="button" className="btn btn--lose w100" onClick={onCreate}>
+          {t("fiesta.home.phoneHost.create")}
+        </button>
       </div>
-    </div>,
-    document.body,
+    </Modal>
   );
 }

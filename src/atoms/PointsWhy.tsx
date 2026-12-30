@@ -6,7 +6,6 @@
  */
 import { Fragment } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
 
 import { getLanguageConstants } from "../constant";
 import { reasonTotals, reasonsOf, type ReasonTotal } from "../domain/wordReasons";
@@ -87,10 +86,10 @@ export function WordWhy({ word, score, onClose }: { word: string; score: WordSco
         <span>{t("wordPoints.why.word")}</span>
         <b>{score.p.toLocaleString("es-ES")}</b>
       </p>
-      <Link className="btn btn--ghost word-why__meaning" to={getDictionaryUrl(word, language)} target="_blank" rel="noreferrer">
+      <a className="btn btn--ghost word-why__meaning" href={getDictionaryUrl(word, language)} target="_blank" rel="noreferrer">
         {t("wordPoints.why.meaning")}
         <Chevron width={4} />
-      </Link>
+      </a>
     </PointsWindow>
   );
 }

@@ -1,5 +1,4 @@
 import { useEffect } from "react";
-import { useNavigate } from "react-router-dom";
 import i18n from "i18next";
 
 import { showToast } from "../atoms/Toast";
@@ -10,6 +9,7 @@ import useFriendsStore from "../store/useFriendsStore";
 import useGameStore from "../store/useGameStore";
 import useNoticesStore from "../store/useNoticesStore";
 import useJoinRoom from "./useJoinRoom";
+import { navigate } from "../utils/navigation";
 
 /** Screens where the player isn't in a game (can be invited) */
 const FREE_MODES = new Set(["start", "lost"]);
@@ -21,7 +21,6 @@ const BEAT_MS = 45_000;
  * heartbeat (online / playing what) and "UNIRSE" on an invite.
  */
 export default function useSocial() {
-  const navigate = useNavigate();
   const userId = useAuthStore((s) => (s.status === "account" ? (s.user?.id ?? null) : null));
   const mode = useGameStore((s) => s.mode);
   const gameMode = useGameStore((s) => s.gameMode);

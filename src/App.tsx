@@ -1,5 +1,4 @@
 import { lazy, Suspense, useLayoutEffect } from "react";
-import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 
 import GamePage from "./components/GamePage";
 import RotateNotice from "./atoms/RotateNotice";
@@ -8,6 +7,7 @@ import { shouldUseFluidScale } from "./hooks/fluidScale";
 import useContentUnderBar from "./hooks/useContentUnderBar";
 import useMobileLayout from "./hooks/useMobileLayout";
 import { useIsStage } from "./store/useStageStore";
+import { usePathname } from "./utils/navigation";
 
 // The admin page (admins only; nobody else downloads it)
 const AdminPage = lazy(() => import("./admin/AdminPage"));
@@ -44,36 +44,34 @@ function BodyLayoutClassSync() {
   return null;
 }
 
+/** The admin page and, in development, FIESTA's lab; any other address is the
+ *  game ("/" = start screen, "/game" while playing), so changing it doesn't
+ *  remount it */
+function Page() {
+  const path = usePathname().replace(/\/+$/, "").toLowerCase();
+  if (path === "/admin")
+    return (
+      <Suspense fallback={null}>
+        <AdminPage />
+      </Suspense>
+    );
+  if (FiestaLab && path === "/fiesta-lab")
+    return (
+      <Suspense fallback={null}>
+        <FiestaLab />
+      </Suspense>
+    );
+  return <GamePage />;
+}
+
 function App() {
   return (
-    <Router>
+    <>
       <BodyLayoutClassSync />
       <RotateNotice />
       <StageTurnNotice />
-      <Routes>
-        {FiestaLab && (
-          <Route
-            path="/fiesta-lab"
-            element={
-              <Suspense fallback={null}>
-                <FiestaLab />
-              </Suspense>
-            }
-          />
-        )}
-        <Route
-          path="/admin"
-          element={
-            <Suspense fallback={null}>
-              <AdminPage />
-            </Suspense>
-          }
-        />
-        {/* One route for the whole game ("/" = start screen, "/game" while
-            playing): changing the address doesn't remount the game */}
-        <Route path="*" element={<GamePage />} />
-      </Routes>
-    </Router>
+      <Page />
+    </>
   );
 }
 

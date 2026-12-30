@@ -1,10 +1,9 @@
-import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
 import type { GameModeId } from "../modes/types";
 import useRejoinStore, { type OpenRoom } from "../store/useRejoinStore";
-import closeIcon from "../assets/close.svg";
 import { MODE_SYMBOL } from "./modeSymbols";
+import Modal from "./Modal";
 
 const modeOf = (room: OpenRoom) => (room.mode ?? "infinite") as GameModeId;
 
@@ -43,53 +42,36 @@ export function RejoinModal({
   if (!room || !asking) return null;
   const host = room.role === "host";
   const title = t(host ? "rejoin.titleHost" : "rejoin.title");
-  return createPortal(
-    <div className="modal open" onClick={decline} role="presentation">
-      <div
-        className="modal__content back-home-modal rejoin-modal"
-        onClick={(e) => e.stopPropagation()}
-        role="alertdialog"
-        aria-modal="true"
-        aria-label={title}
-      >
-        <button
-          type="button"
-          className="modal__close btn btn--lost btn--xs"
-          onClick={decline}
-          aria-label={t("common.close")}
-        >
-          <img src={closeIcon} alt="" width={16} height={16} />
-        </button>
-        <div className="v-section gap-2xs">
-          <h2 className="won">{title}</h2>
-          <p className="modal__text">{t(host ? "rejoin.textHost" : "rejoin.text")}</p>
-        </div>
-        <div className={`rejoin-modal__room home-mode--${modeOf(room)}`}>
-          <RoomLines room={room} />
-        </div>
-        <div className="v-section gap-sm w100">
-          <div className="h-section gap-xs w100 back-home-modal__choices">
-            <button type="button" className="btn btn--sta" disabled={busy} onClick={decline}>
-              {t("rejoin.notNow")}
-            </button>
-            <button type="button" className="btn btn--win" disabled={busy} onClick={() => onBack(room)}>
-              {t(host ? "rejoin.goOn" : "rejoin.back")}
-            </button>
-          </div>
-          {host && (
-            <button
-              type="button"
-              className="btn btn--sm btn--ghost mx-auto back-home-modal__cancel"
-              disabled={busy}
-              onClick={() => void close()}
-            >
-              {t("rejoin.closeRoom")}
-            </button>
-          )}
-        </div>
+  return (
+    <Modal className="back-home-modal rejoin-modal" label={title} role="alertdialog" onClose={decline}>
+      <div className="v-section gap-2xs">
+        <h2 className="won">{title}</h2>
+        <p className="modal__text">{t(host ? "rejoin.textHost" : "rejoin.text")}</p>
       </div>
-    </div>,
-    document.body,
+      <div className={`rejoin-modal__room home-mode--${modeOf(room)}`}>
+        <RoomLines room={room} />
+      </div>
+      <div className="v-section gap-sm w100">
+        <div className="h-section gap-xs w100 back-home-modal__choices">
+          <button type="button" className="btn btn--sta" disabled={busy} onClick={decline}>
+            {t("rejoin.notNow")}
+          </button>
+          <button type="button" className="btn btn--win" disabled={busy} onClick={() => onBack(room)}>
+            {t(host ? "rejoin.goOn" : "rejoin.back")}
+          </button>
+        </div>
+        {host && (
+          <button
+            type="button"
+            className="btn btn--sm btn--ghost mx-auto back-home-modal__cancel"
+            disabled={busy}
+            onClick={() => void close()}
+          >
+            {t("rejoin.closeRoom")}
+          </button>
+        )}
+      </div>
+    </Modal>
   );
 }
 

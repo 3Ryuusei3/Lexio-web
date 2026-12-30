@@ -9,7 +9,6 @@
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
-import { useNavigate } from "react-router-dom";
 
 import { useIsStage } from "../../store/useStageStore";
 import { requestExit } from "../../utils/leaveToHome";
@@ -26,7 +25,6 @@ function lockLandscape() {
 export default function StageTurnNotice() {
   const { t } = useTranslation();
   const stage = useIsStage();
-  const navigate = useNavigate();
   useEffect(() => {
     if (!stage) return;
     lockLandscape();
@@ -43,7 +41,7 @@ export default function StageTurnNotice() {
       <p className="fiesta-turn-notice__title">{t("rotate.title")}</p>
       <p className="fiesta-turn-notice__desc">{t("fiesta.tv.landscape")}</p>
       {/* A way out without turning the phone: closes the room (asks first) */}
-      <button type="button" className="btn btn--ghost fiesta-turn-notice__exit" onClick={() => requestExit(navigate)}>
+      <button type="button" className="btn btn--ghost fiesta-turn-notice__exit" onClick={() => requestExit()}>
         ‹ {t("fiesta.tv.leave")}
       </button>
     </div>

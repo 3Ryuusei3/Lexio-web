@@ -5,14 +5,13 @@
  * end's.
  */
 import { useEffect, type ReactNode } from "react";
-import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
-import closeIcon from "../assets/close.svg";
 import useBoardWords from "../hooks/useBoardWords";
 import useMobileLayout from "../hooks/useMobileLayout";
 import PointsWords from "./PointsWords";
 import type { WordScores } from "../types/WordScore";
+import Modal from "./Modal";
 
 export default function BoardModal({
   title,
@@ -37,11 +36,10 @@ export default function BoardModal({
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "ArrowLeft") onPrev?.();
       else if (e.key === "ArrowRight") onNext?.();
-      else if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onPrev, onNext, onClose]);
+  }, [onPrev, onNext]);
 
   const nav = (dir: -1 | 1) => {
     const go = dir < 0 ? onPrev : onNext;
@@ -60,47 +58,33 @@ export default function BoardModal({
     );
   };
 
-  return createPortal(
-    <div className="modal open" onClick={onClose} role="presentation">
-      <div
-        className={`modal__content history-board-modal ${isMobile ? "history-board-modal--screen" : ""}`}
-        onClick={(e) => e.stopPropagation()}
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-      >
-        {!isMobile && (
-          <button
-            type="button"
-            className="modal__close btn btn--lost btn--xs"
-            onClick={onClose}
-            aria-label={t("common.close")}
-          >
-            <img src={closeIcon} alt="" width={16} height={16} />
-          </button>
-        )}
-        <div className="history-board-modal__head">
-          {!isMobile && nav(-1)}
-          <div className="history-board-modal__title">
-            <h2 className="modal__title">{title}</h2>
-            {points && <p className="history-board-modal__points">{points}</p>}
-          </div>
-          {!isMobile && nav(1)}
+  return (
+    <Modal
+      className={`history-board-modal ${isMobile ? "history-board-modal--screen" : ""}`}
+      label={title}
+      onClose={onClose}
+      closeButton={!isMobile}
+    >
+      <div className="history-board-modal__head">
+        {!isMobile && nav(-1)}
+        <div className="history-board-modal__title">
+          <h2 className="modal__title">{title}</h2>
+          {points && <p className="history-board-modal__points">{points}</p>}
         </div>
-        {children}
-        {/* Phones: the window is a screen, its buttons at the foot, big */}
-        {isMobile && (
-          <div className="history-board-modal__bar">
-            {nav(-1)}
-            <button type="button" className="btn btn--ghost history-board-modal__close" onClick={onClose}>
-              {t("common.close")}
-            </button>
-            {nav(1)}
-          </div>
-        )}
+        {!isMobile && nav(1)}
       </div>
-    </div>,
-    document.body,
+      {children}
+      {/* Phones: the window is a screen, its buttons at the foot, big */}
+      {isMobile && (
+        <div className="history-board-modal__bar">
+          {nav(-1)}
+          <button type="button" className="btn btn--ghost history-board-modal__close" onClick={onClose}>
+            {t("common.close")}
+          </button>
+          {nav(1)}
+        </div>
+      )}
+    </Modal>
   );
 }
 

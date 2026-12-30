@@ -1,8 +1,6 @@
 import { useState } from "react";
-import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
-import closeIcon from "../assets/close.svg";
 import { showToast } from "./Toast";
 import {
   discardSavedGame,
@@ -16,6 +14,7 @@ import {
 import { savedPoints, savedWhere } from "../utils/savedGameInfo";
 import { MODE_SYMBOL } from "./modeSymbols";
 import useAuthStore from "../store/useAuthStore";
+import Modal from "./Modal";
 
 /** When it was put aside ("HACE 2 H") */
 function useSavedAgo(savedAt: number): string {
@@ -118,52 +117,35 @@ export function SavedPickModal({
   const classic = useSavedGame("infinite");
   const games = [arcade, classic].filter((g): g is SavedGame => !!g);
   if (!open || games.length === 0) return null;
-  return createPortal(
-    <div className="modal open" onClick={onClose} role="presentation">
-      <div
-        className="modal__content back-home-modal saved-pick"
-        onClick={(e) => e.stopPropagation()}
-        role="dialog"
-        aria-modal="true"
-        aria-label={t("savedGame.pickTitle")}
-      >
-        <button
-          type="button"
-          className="modal__close btn btn--lost btn--xs"
-          onClick={onClose}
-          aria-label={t("common.close")}
-        >
-          <img src={closeIcon} alt="" width={16} height={16} />
-        </button>
-        <h2 className="won">{t("savedGame.pickTitle")}</h2>
-        <div className="v-section gap-sm w100">
-          {games.map((g) => {
-            const where = savedWhere(g);
-            return (
-              <button
-                key={g.gameMode}
-                type="button"
-                className={`home-row home-mode--${g.gameMode}`}
-                disabled={busy}
-                onClick={() => onPick(g.gameMode)}
-              >
-                <span className="home-row__icon" aria-hidden="true">
-                  {MODE_SYMBOL[g.gameMode]}
+  return (
+    <Modal className="back-home-modal saved-pick" label={t("savedGame.pickTitle")} onClose={onClose}>
+      <h2 className="won">{t("savedGame.pickTitle")}</h2>
+      <div className="v-section gap-sm w100">
+        {games.map((g) => {
+          const where = savedWhere(g);
+          return (
+            <button
+              key={g.gameMode}
+              type="button"
+              className={`home-row home-mode--${g.gameMode}`}
+              disabled={busy}
+              onClick={() => onPick(g.gameMode)}
+            >
+              <span className="home-row__icon" aria-hidden="true">
+                {MODE_SYMBOL[g.gameMode]}
+              </span>
+              <span className="home-row__text">
+                <span className="home-row__name">{t(`modes.${g.gameMode}`)}</span>
+                <span className="home-row__desc">
+                  {t(where.label)} {where.value} · {t(`difficulties.${g.gameDifficulty}`)}
                 </span>
-                <span className="home-row__text">
-                  <span className="home-row__name">{t(`modes.${g.gameMode}`)}</span>
-                  <span className="home-row__desc">
-                    {t(where.label)} {where.value} · {t(`difficulties.${g.gameDifficulty}`)}
-                  </span>
-                </span>
-                <span className="home-row__action">{t("home.resume")}</span>
-              </button>
-            );
-          })}
-        </div>
+              </span>
+              <span className="home-row__action">{t("home.resume")}</span>
+            </button>
+          );
+        })}
       </div>
-    </div>,
-    document.body,
+    </Modal>
   );
 }
 
@@ -202,54 +184,37 @@ function EndWindow({ saved, onClose }: { saved: SavedGame; onClose: () => void }
     toast(result);
   };
 
-  return createPortal(
-    <div className="modal open" onClick={onClose} role="presentation">
-      <div
-        className="modal__content back-home-modal"
-        onClick={(e) => e.stopPropagation()}
-        role="alertdialog"
-        aria-modal="true"
-        aria-label={t("savedGame.endTitle")}
-      >
-        <button
-          type="button"
-          className="modal__close btn btn--lost btn--xs"
-          onClick={onClose}
-          aria-label={t("common.close")}
-        >
-          <img src={closeIcon} alt="" width={16} height={16} />
-        </button>
-        <div className="v-section gap-2xs">
-          <h2 className="won">{t("savedGame.endTitle")}</h2>
-          {/* (the game itself is on the panel behind) */}
-          <p className="modal__text">{t("savedGame.endText")}</p>
-        </div>
-        <div className="v-section gap-sm w100">
-          <div className="h-section gap-xs w100 back-home-modal__choices">
-            {withScore && (
-              <button type="button" className="btn" disabled={busy} onClick={() => void end(true)}>
-                {t("savedGame.surrender")}
-              </button>
-            )}
-            <button
-              type="button"
-              className="btn btn--lose"
-              disabled={busy}
-              onClick={() => void end(false)}
-            >
-              {t("game.abandon")}
+  return (
+    <Modal className="back-home-modal" label={t("savedGame.endTitle")} role="alertdialog" onClose={onClose}>
+      <div className="v-section gap-2xs">
+        <h2 className="won">{t("savedGame.endTitle")}</h2>
+        {/* (the game itself is on the panel behind) */}
+        <p className="modal__text">{t("savedGame.endText")}</p>
+      </div>
+      <div className="v-section gap-sm w100">
+        <div className="h-section gap-xs w100 back-home-modal__choices">
+          {withScore && (
+            <button type="button" className="btn" disabled={busy} onClick={() => void end(true)}>
+              {t("savedGame.surrender")}
             </button>
-          </div>
+          )}
           <button
             type="button"
-            className="btn btn--sm btn--ghost mx-auto back-home-modal__cancel"
-            onClick={onClose}
+            className="btn btn--lose"
+            disabled={busy}
+            onClick={() => void end(false)}
           >
-            {t("common.cancel")}
+            {t("game.abandon")}
           </button>
         </div>
+        <button
+          type="button"
+          className="btn btn--sm btn--ghost mx-auto back-home-modal__cancel"
+          onClick={onClose}
+        >
+          {t("common.cancel")}
+        </button>
       </div>
-    </div>,
-    document.body,
+    </Modal>
   );
 }

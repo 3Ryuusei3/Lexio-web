@@ -6,7 +6,6 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
 
 import BackHomeButton from "../../atoms/BackHomeButton";
 import ClanJoinPrompt from "../../atoms/ClanJoinPrompt";
@@ -38,12 +37,12 @@ import { notePlayed, wasPlayed } from "./played";
 import SprintLevels, { SprintLevelWords, SprintPoints, useLevels } from "./SprintLevels";
 import { SprintPodium, SprintTile, StandingsTable, fmt, useStandings } from "./parts";
 import Chevron from "../../atoms/Chevron";
+import { navigate } from "../../utils/navigation";
 
 /** OTRA VEZ. Alone, straight to the countdown; in a room, a new one with
  *  the same group (the phones follow it) */
 function usePlayAgain() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const roomManager = useRoomManager();
   const [busy, setBusy] = useState(false);
   const again = async () => {
@@ -91,7 +90,6 @@ function usePlayAgain() {
 
 export default function SprintEnd() {
   const { t, i18n } = useTranslation();
-  const navigate = useNavigate();
   const isMobile = useMobileLayout();
   const kind = useSprintStore((s) => s.kind);
   const runId = useSprintStore((s) => s.runId);
@@ -142,7 +140,7 @@ export default function SprintEnd() {
   const points = !versus && step === "points" && !!lane;
 
   const exit = (
-    <button type="button" className="btn btn--ghost arcade-actions__exit" onClick={() => leaveToHome(navigate)}>
+    <button type="button" className="btn btn--ghost arcade-actions__exit" onClick={() => leaveToHome()}>
       {t("game.exit")}
     </button>
   );

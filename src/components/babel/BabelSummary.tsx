@@ -1,7 +1,6 @@
 import { useState } from "react";
 import ClanJoinPrompt from "../../atoms/ClanJoinPrompt";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
 
 import SegmentedTabs from "../../atoms/SegmentedTabs";
 import TopScores from "../../atoms/TopScores";
@@ -39,6 +38,7 @@ import { showToast } from "../../atoms/Toast";
 import BabelScroll from "../../atoms/BabelScroll";
 import { primeMobileKeyboard } from "../../utils/mobileKeyboard";
 import { soloPlayName } from "../../utils/soloName";
+import { navigate } from "../../utils/navigation";
 
 const formatDuration = (ms: number) => {
   const s = Math.round(ms / 1000);
@@ -74,7 +74,6 @@ export default function BabelSummary() {
     "players",
     "role",
   );
-  const navigate = useNavigate();
   const roomManager = useRoomManager();
   const roomName = useRoomRealtimeStore((s) => s.room?.name);
   const multi = players === "multi";
@@ -96,7 +95,7 @@ export default function BabelSummary() {
 
   const goHome = () => {
     if (multi) {
-      requestExit(navigate);
+      requestExit();
       return;
     }
     resetBabelRun();

@@ -7,7 +7,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { NO_MECHANICS } from "../../constant/noMechanics";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
 
 import BabelPanel from "../../atoms/BabelPanel";
 import BackHomeButton from "../../atoms/BackHomeButton";
@@ -101,7 +100,6 @@ function useTiles(board: SprintBoard | undefined, { phase, since }: Lane): Shuff
 
 export default function SprintGame({ lane, canWrite }: { lane: Lane; canWrite: boolean }) {
   const { t, i18n } = useTranslation();
-  const navigate = useNavigate();
   const isMobile = useMobileLayout();
   const isPhone = useMobileUserAgent();
   const kind = useSprintStore((s) => s.kind);
@@ -222,7 +220,7 @@ export default function SprintGame({ lane, canWrite }: { lane: Lane; canWrite: b
           stopped={!running}
           RUNNING_OUT_OF_TIME_PERCENTAGE={RUNNING_OUT_OF_TIME_PERCENTAGE}
           SHOW_LETTERS_PERCENTAGE={0}
-          onClick={isMobile ? () => requestExit(navigate) : undefined}
+          onClick={isMobile ? () => requestExit() : undefined}
           clickLabel={t("game.backHome")}
         />
         <div className="game-hud__side game-hud__side--end">

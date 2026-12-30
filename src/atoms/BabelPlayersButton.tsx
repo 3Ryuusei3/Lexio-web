@@ -1,14 +1,13 @@
 import { useState } from "react";
-import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
 import RoomRankingPanel from "./RoomRankingPanel";
-import closeIcon from "../assets/close.svg";
 import { useRoomRealtimeStore } from "../realtime/roomRealtime";
 import useMobileLayout from "../hooks/useMobileLayout";
 import useHostPlays from "../hooks/useHostPlays";
 import useRoomCaptain from "../hooks/useRoomCaptain";
 import RoomPlayersList from "./RoomPlayersList";
+import Modal from "./Modal";
 
 /**
  * BABEL room, between floors: the players and their points (last round or
@@ -60,44 +59,30 @@ export default function BabelPlayersButton() {
           label
         )}
       </button>
-      {open &&
-        createPortal(
-          <div className="modal open" onClick={() => setOpen(false)} role="presentation">
-            <div
-              className="modal__content babel-players-modal"
-              onClick={(e) => e.stopPropagation()}
-              role="dialog"
-              aria-modal="true"
-              aria-label={t("babel.room.players", { n: count })}
-            >
-              <button
-                type="button"
-                className="modal__close btn btn--lost btn--xs"
-                onClick={() => setOpen(false)}
-                aria-label={t("common.close")}
-              >
-                <img src={closeIcon} alt="" width={16} height={16} />
-              </button>
-              <h2 className="won">{t("babel.room.players", { n: count })}</h2>
-              <RoomRankingPanel
-                more={
-                  canChange
-                    ? {
-                        label: t("babel.room.captain"),
-                        content: (
-                          <div className="room-players">
-                            <RoomPlayersList />
-                            <p className="captain-note">★ {t("babel.room.changeNote")}</p>
-                          </div>
-                        ),
-                      }
-                    : undefined
-                }
-              />
-            </div>
-          </div>,
-          document.body,
-        )}
+      {open && (
+        <Modal
+          className="babel-players-modal"
+          label={t("babel.room.players", { n: count })}
+          onClose={() => setOpen(false)}
+        >
+          <h2 className="won">{t("babel.room.players", { n: count })}</h2>
+          <RoomRankingPanel
+            more={
+              canChange
+                ? {
+                    label: t("babel.room.captain"),
+                    content: (
+                      <div className="room-players">
+                        <RoomPlayersList />
+                        <p className="captain-note">★ {t("babel.room.changeNote")}</p>
+                      </div>
+                    ),
+                  }
+                : undefined
+            }
+          />
+        </Modal>
+      )}
     </>
   );
 }

@@ -9,6 +9,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperti
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
+import useSkip from "../../hooks/useSkip";
 import { laneScore, type Lane } from "../../modes/sprint/engine";
 import { finishMs, finishOf, runEase, runWhen, seenAt, type TrackView } from "../../modes/sprint/finish";
 import { isSmall } from "../../scenes/draw";
@@ -99,8 +100,7 @@ export default function SprintFinish({
   const [there, setThere] = useState(false);
   // (the flag left behind: the tile takes its colour right then)
   const [past, setPast] = useState(false);
-  const done = useRef(onDone);
-  done.current = onDone;
+  const done = useSkip(onDone);
 
   useEffect(() => {
     const when = (at: number) => START_MS + ms * runWhen(at / run.end);
@@ -117,20 +117,11 @@ export default function SprintFinish({
       ...(flagAt < stopAt ? [[flagAt, "goal", { volume: 0.6 }] as [number, "goal", object]] : []),
       [stopAt, record ? "podium" : "gameover"],
     );
-    // (Enter would press the button under it, still unseen)
-    const onKey = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
-      e.preventDefault();
-      e.stopPropagation();
-      if (!e.repeat) done.current();
-    };
-    window.addEventListener("keydown", onKey, true);
     return () => {
       ids.forEach(clearTimeout);
       quiet();
-      window.removeEventListener("keydown", onKey, true);
     };
-  }, [run, ms, stopAt, total, record]);
+  }, [run, ms, stopAt, total, record, done]);
 
   const on = { end: run.end, ms, view };
   const points = fmt(score, i18n.language);

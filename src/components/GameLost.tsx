@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import TopScores from "../atoms/TopScores";
+import ResultScreen from "./ResultScreen";
 import ArcadeLost from "./arcade/ArcadeLost";
 import SegmentedTabs from "../atoms/SegmentedTabs";
 import RoomRankingPanel from "../atoms/RoomRankingPanel";
@@ -12,53 +12,40 @@ import useRequestSummary from "../hooks/useRequestSummary";
 import useGroupName from "../hooks/useGroupName";
 import ClanJoinPrompt from "../atoms/ClanJoinPrompt";
 import { useRoomRealtimeStore } from "../realtime/roomRealtime";
-import GameSound from "../atoms/GameSound";
-import FullscreenButton from "../atoms/FullscreenButton";
-import DifficultyTag from "../atoms/DifficultyTag";
 import type Difficulty from "../types/Difficulty";
 import WordListDisplay from "../atoms/WordListDisplay";
 import StatBox from "../atoms/StatBox";
-import WordFeedbackModal from "../atoms/WordFeedbackModal";
-import HelpButton from "../atoms/HelpButton";
-import BackHomeButton from "../atoms/BackHomeButton";
 
 import useGameStore from "../store/useGameStore";
 import useGameFields from "../store/useGameFields";
-import { resetArcadeRun } from "../store/useArcadeStore";
 import useMobileLayout from "../hooks/useMobileLayout";
 import useLanguageWords from "../hooks/useLanguageWords";
 import useRoomManager from "../hooks/useRoomManager";
 
 import gameOverSound from "../assets/sounds/gameover.mp3";
-import { getMode, useActiveMode } from "../modes";
+import { useActiveMode } from "../modes";
 import { showToast } from "../atoms/Toast";
 import { saveRoomSession } from "../realtime/roomSession";
 import { countLetters, canFormWord } from "../utils";
 import { playSound } from "../utils/sound";
 import { soloPlayName } from "../utils/soloName";
+import { resetRun } from "../utils/resetRun";
+import { navigate } from "../utils/navigation";
 
 export default function GameLost() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const {
     setMode,
     totalPoints,
-    setTotalPoints,
     level,
-    setLevel,
     playerName,
     highestScore,
     setHighestScore,
     lastLevelWords,
-    setGameMechanics,
-    setGameTime,
-    setLevelsToAdvance,
     players,
     role,
     numberOfRounds,
-    setNumberOfRounds,
     numberOfPerfectRounds,
-    setNumberOfPerfectRounds,
     gameDifficulty,
     volume,
     roomCode,
@@ -68,29 +55,21 @@ export default function GameLost() {
     setRandomWord,
     setPossibleWords,
     setHiddenLetterIndex,
-    setPreviousRoundsWords,
     currentChallengeNumber,
     dailySaved,
     dailySeconds,
   } = useGameFields(
     "setMode",
     "totalPoints",
-    "setTotalPoints",
     "level",
-    "setLevel",
     "playerName",
     "highestScore",
     "setHighestScore",
     "lastLevelWords",
-    "setGameMechanics",
-    "setGameTime",
-    "setLevelsToAdvance",
     "players",
     "role",
     "numberOfRounds",
-    "setNumberOfRounds",
     "numberOfPerfectRounds",
-    "setNumberOfPerfectRounds",
     "gameDifficulty",
     "volume",
     "roomCode",
@@ -100,7 +79,6 @@ export default function GameLost() {
     "setRandomWord",
     "setPossibleWords",
     "setHiddenLetterIndex",
-    "setPreviousRoundsWords",
     "currentChallengeNumber",
     "dailySaved",
     "dailySeconds",
@@ -117,7 +95,6 @@ export default function GameLost() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const isMobileUa = useMobileLayout();
   const [isCreatingRoom, setIsCreatingRoom] = useState(false);
-  const [isFeedbackModalOpen, setIsFeedbackModalOpen] = useState(false);
   // Single player on mobile: ranking is a tab of the screen instead of a
   // modal. Multiplayer (any device): summary / room ranking / global top.
   // The summary tab has the stats and the last level's words together.
@@ -175,26 +152,6 @@ export default function GameLost() {
   const groupName = useGroupName();
   const rtRoomName = useRoomRealtimeStore((s) => s.room?.name ?? null);
 
-  // Hook para resetear el estado del juego
-  const resetGameState = () => {
-    setTotalPoints(0);
-    setLevel(1);
-    setGameMechanics({
-      fake: false,
-      hidden: false,
-      first: false,
-      dark: false,
-      still: false,
-      mirrored: false,
-    });
-    setGameTime(getMode(useGameStore.getState().gameMode).startTime);
-    setNumberOfPerfectRounds(0);
-    setNumberOfRounds(0);
-    setLevelsToAdvance(0);
-    setPreviousRoundsWords([]);
-    resetArcadeRun();
-  };
-
   const handleExit = () => {
     if (players === "multi") {
       if (role === "host") {
@@ -206,7 +163,7 @@ export default function GameLost() {
       }
     } else {
       // (already on /game: navigating alone changed nothing)
-      resetGameState();
+      resetRun();
       setMode("start");
       navigate("/game");
     }
@@ -279,7 +236,7 @@ export default function GameLost() {
           role: "host",
         });
 
-        resetGameState();
+        resetRun();
 
         navigate(`/game?id=${newRoomCode}`);
         setMode("room");
@@ -291,7 +248,7 @@ export default function GameLost() {
       return;
     } else {
       setMode("start");
-      resetGameState();
+      resetRun();
     }
   };
 
@@ -507,124 +464,98 @@ export default function GameLost() {
   }
 
   return (
-    <>
-      <div className="game__container game__container--lost f-jc-c">
-        <div className="difficulty-tag">
-          <DifficultyTag
-            gameDifficulty={gameDifficulty}
-          />
-        </div>
-        {isDailyChallenge ? (
-          <h1
-            className={`screen-ribbon ${isDailyChallengeCompleted ? "screen-ribbon--green" : ""}`}
-          >
-            {isDailyChallengeCompleted
-              ? t("dailyChallenge.completed")
-              : t("dailyChallenge.done")}
-          </h1>
-        ) : (
-          <h1 className="screen-ribbon screen-ribbon--pink">{t("game.lost")}</h1>
-        )}
-        {isMulti ? (
+    <ResultScreen kind="lost" actions={actions}>
+      {isDailyChallenge ? (
+        <h1
+          className={`screen-ribbon ${isDailyChallengeCompleted ? "screen-ribbon--green" : ""}`}
+        >
+          {isDailyChallengeCompleted
+            ? t("dailyChallenge.completed")
+            : t("dailyChallenge.done")}
+        </h1>
+      ) : (
+        <h1 className="screen-ribbon screen-ribbon--pink">{t("game.lost")}</h1>
+      )}
+      {isMulti ? (
+        <SegmentedTabs
+          tabs={[
+            { key: "summary", label: t("common.summary") },
+            { key: "ranking", label: t("common.ranking") },
+            { key: "top", label: t("common.globalTop") },
+          ]}
+          active={multiTab}
+          onChange={setMultiTab}
+        />
+      ) : (
+        isMobileUa && (
           <SegmentedTabs
             tabs={[
               { key: "summary", label: t("common.summary") },
               { key: "ranking", label: t("common.ranking") },
-              { key: "top", label: t("common.globalTop") },
             ]}
-            active={multiTab}
-            onChange={setMultiTab}
+            active={mobileTab}
+            onChange={setMobileTab}
           />
-        ) : (
-          isMobileUa && (
-            <SegmentedTabs
-              tabs={[
-                { key: "summary", label: t("common.summary") },
-                { key: "ranking", label: t("common.ranking") },
-              ]}
-              active={mobileTab}
-              onChange={setMobileTab}
-            />
-          )
-        )}
-        {showSummary && isMulti && (
-          // Desktop: points and levels (2x2) on the left, words on the right.
-          // Phones: one under the other.
-          <div className="lost-summary">
-            {reviewBlock}
-            {wordsBlock}
-          </div>
-        )}
-        {showSummary && !isMulti && reviewBlock}
-        {/* Phones: the words right under the stats, same tab */}
-        {showSummary && !isMulti && isMobileUa && wordsBlock}
-        {showSummary && !isMulti && !isMobileUa && (
-          <div className="game__summary">
-            {wordsBlock}
-            <div className="score__container--box pos-rel">{ranking}</div>
-          </div>
-        )}
-        {/* Always mounted on phones (hidden outside its tab), so the note
-            under the words knows where this game landed */}
-        {!isMulti && isMobileUa && (
-          <div
-            className="score__container--box dark w100 mobile-ranking"
-            hidden={mobileTab !== "ranking"}
-          >
-            {ranking}
-          </div>
-        )}
-        {isMulti && multiTab === "ranking" && (
-          <div className="score__container--box dark w100 mobile-ranking multi-tab-panel">
-            <RoomRankingPanel />
-          </div>
-        )}
-        {isMulti && multiTab === "top" && (
-          <div className="score__container--box dark w100 mobile-ranking multi-tab-panel">
-            {stats && (
-              <h4 className="txt-center highlight">
-                {groupName && (
-                  <>
-                    <span className="won">{groupName}</span>
-                    {" · "}
-                  </>
-                )}
-                {t("common.reachedLevel")}{" "}
-                <span className="won">{stats.level}</span>
-                {" · "}
-                <span className="won">{stats.totalPoints}</span>{" "}
-                {t("common.points")}
-              </h4>
-            )}
-            <TopScores
-              end
-              difficulty={gameDifficulty}
-              highlightCode={roomCode || undefined}
-            />
-          </div>
-        )}
-        {isMulti && <ClanJoinPrompt />}
-        {!isMobileUa && actions}
-        {/* Top-right corner: "¿Falta algo?" next to the sound button */}
-        {/* Mobile: top-left of the logo row, facing "¿Falta algo?" */}
-        {/* Back, always on the left (as on the home screen) */}
-        <BackHomeButton className="back-control--corner" />
-        <div className="panel-actions">
-          <HelpButton onClick={() => setIsFeedbackModalOpen(true)} />
-          <FullscreenButton />
-          <GameSound />
+        )
+      )}
+      {showSummary && isMulti && (
+        // Desktop: points and levels (2x2) on the left, words on the right.
+        // Phones: one under the other.
+        <div className="lost-summary">
+          {reviewBlock}
+          {wordsBlock}
         </div>
-        <WordFeedbackModal
-          isOpen={isFeedbackModalOpen}
-          setModalOpen={setIsFeedbackModalOpen}
-          lastLevelWords={lastLevelWords}
-          difficulty={gameDifficulty}
-          roomName={playerName}
-        />
-      </div>
-      {/* Mobile: outside the panel, stuck to the bottom of the screen */}
-      {isMobileUa && actions}
-    </>
+      )}
+      {showSummary && !isMulti && reviewBlock}
+      {/* Phones: the words right under the stats, same tab */}
+      {showSummary && !isMulti && isMobileUa && wordsBlock}
+      {showSummary && !isMulti && !isMobileUa && (
+        <div className="game__summary">
+          {wordsBlock}
+          <div className="score__container--box pos-rel">{ranking}</div>
+        </div>
+      )}
+      {/* Always mounted on phones (hidden outside its tab), so the note
+          under the words knows where this game landed */}
+      {!isMulti && isMobileUa && (
+        <div
+          className="score__container--box dark w100 mobile-ranking"
+          hidden={mobileTab !== "ranking"}
+        >
+          {ranking}
+        </div>
+      )}
+      {isMulti && multiTab === "ranking" && (
+        <div className="score__container--box dark w100 mobile-ranking multi-tab-panel">
+          <RoomRankingPanel />
+        </div>
+      )}
+      {isMulti && multiTab === "top" && (
+        <div className="score__container--box dark w100 mobile-ranking multi-tab-panel">
+          {stats && (
+            <h4 className="txt-center highlight">
+              {groupName && (
+                <>
+                  <span className="won">{groupName}</span>
+                  {" · "}
+                </>
+              )}
+              {t("common.reachedLevel")}{" "}
+              <span className="won">{stats.level}</span>
+              {" · "}
+              <span className="won">{stats.totalPoints}</span>{" "}
+              {t("common.points")}
+            </h4>
+          )}
+          <TopScores
+            end
+            difficulty={gameDifficulty}
+            highlightCode={roomCode || undefined}
+          />
+        </div>
+      )}
+      {isMulti && <ClanJoinPrompt />}
+    </ResultScreen>
   );
 }
 

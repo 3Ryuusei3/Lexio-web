@@ -295,6 +295,16 @@
   background: var(--clr-accent-primary);
   background-clip: padding-box;
   border-color: var(--clr-ink);
+}
+// (the ring, on its own and only its opacity: animating the button's shadow
+// painted it again in every frame, all the time the start screen was open)
+.btn.howto-btn--new::before {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--ink-w));
+  border-radius: inherit;
+  box-shadow: 0 0 0 0.375rem rgba(255, 204, 31, 0.6);
+  pointer-events: none;
   animation: howto-ring 1.8s ease-out infinite;
 }
 .btn.howto-btn--new:hover,
@@ -319,9 +329,9 @@
   rotate: 12deg;
 }
 @keyframes howto-ring {
-  0% { box-shadow: 0 0.25rem 0 var(--clr-ink), 0 0 0 0 rgba(255, 204, 31, 0.55); }
-  70% { box-shadow: 0 0.25rem 0 var(--clr-ink), 0 0 0 0.625rem rgba(255, 204, 31, 0); }
-  100% { box-shadow: 0 0.25rem 0 var(--clr-ink), 0 0 0 0 rgba(255, 204, 31, 0); }
+  0% { opacity: 0; }
+  15% { opacity: 1; }
+  70%, 100% { opacity: 0; }
 }
 
 /* ── Motion: coming in, between steps, going out ── */
@@ -420,7 +430,7 @@
 .ob-lexfield::before{content:"";position:absolute;inset:0 auto 0 0;width:calc(var(--p,60)*1%);background:repeating-linear-gradient(-45deg,#ffcc1f 0 8px,#ffdc5e 8px 16px);animation:ob-lexfill 2.4s ease-in-out infinite alternate}
 .ob-lexfield>span{position:relative;font-size:13px;color:rgba(17,6,34,.45)}
 .ob-lexfield>em{position:absolute;right:8px;font-style:normal;font-size:11px;padding:2px 8px;color:var(--clr-accent-primary);background:var(--clr-ink);border-radius:999px}
-@keyframes ob-lexfill{from{width:calc(var(--p,60)*.55%)}}
+@keyframes ob-lexfill{from{transform:translateX(-45%)}}
 // A piece of the game in MODO LEXIO: the page's stripes (still, as in the
 // game) behind the box
 .ob-lexscene{position:relative;width:300px;max-width:100%;flex:none;padding:18px 14px 12px;border:3px solid var(--clr-ink);border-radius:18px;box-shadow:0 4px 0 var(--clr-ink);overflow:hidden;background:#7534c4}
@@ -431,9 +441,9 @@
 .ob-lexscene__field>i{position:absolute;inset:0 0 0 -23px;background:repeating-linear-gradient(-45deg,#ffcc1f 0 8px,#ffdc5e 8px 16px);animation:ob-lexfield 1.8s linear infinite}
 .ob-lexscene__field>em{position:absolute;right:6px;top:50%;translate:0 -50%;font-style:normal;font-size:11px;padding:2px 8px;color:var(--clr-accent-primary);background:var(--clr-ink);border-radius:999px}
 // The charge towards SÚPER LEXIO, pink along the bottom
-.ob-lexscene__field>u{position:absolute;left:6px;right:6px;bottom:4px;height:5px;background:rgba(17,6,34,.3);border-radius:999px;text-decoration:none}
+.ob-lexscene__field>u{position:absolute;left:6px;right:6px;bottom:4px;height:5px;background:rgba(17,6,34,.3);border-radius:999px;text-decoration:none;overflow:hidden}
 .ob-lexscene__field>u::after{content:"";position:absolute;inset:0 auto 0 0;width:calc(var(--c,50)*1%);background:var(--clr-lose);border-radius:inherit;animation:ob-lexcharge 2s ease-in-out infinite alternate}
-@keyframes ob-lexcharge{from{width:calc(var(--c,50)*.4%)}}
+@keyframes ob-lexcharge{from{transform:translateX(-60%)}}
 .ob-lexscene.is-small{width:260px;padding:14px 10px 10px}
 .ob-lexscene.is-small .ob-lexscene__ribbon{font-size:13px}
 // SÚPER: in pink
@@ -470,9 +480,15 @@ html.mobile .modal__content.mechanic-card .btn.btn--xs.mechanic-card__reveal{mar
 .mobile .mechanic-card__what{font-size:17px}
 // Relámpago: the tile over the list, whose letters go dark now and then
 .mechanic-lightning-ex{display:flex;flex-direction:column;align-items:center;gap:14px}
-.mechanic-first-ex.is-striking li{animation:mech-strike 2.4s steps(1) infinite}
-.mechanic-first-ex.is-striking li:nth-child(2){animation-delay:.1s}
-@keyframes mech-strike{0%{color:var(--clr-muted);background:var(--clr-dark)}40%{color:#fff;background:#ffcc1f}44%{color:transparent;background:#0b0016}80%{color:var(--clr-muted);background:var(--clr-dark)}}
+.mechanic-first-ex.is-striking li{position:relative}
+// (the flash, with the word in white, and the dark: two covers that turn on
+// and off, so nothing is painted again)
+.mechanic-first-ex.is-striking li::before,.mechanic-first-ex.is-striking li::after{position:absolute;inset:0;padding:.25rem .75rem;border-radius:.4375rem;opacity:0}
+.mechanic-first-ex.is-striking li::before{content:attr(data-word);color:#fff;background:#ffcc1f;animation:mech-flash 2.4s steps(1) infinite}
+.mechanic-first-ex.is-striking li::after{content:"";background:#0b0016;animation:mech-dark 2.4s steps(1) infinite}
+.mechanic-first-ex.is-striking li:nth-child(2):before,.mechanic-first-ex.is-striking li:nth-child(2):after{animation-delay:.1s}
+@keyframes mech-flash{0%,44%,100%{opacity:0}40%{opacity:1}}
+@keyframes mech-dark{0%,80%,100%{opacity:0}44%{opacity:1}}
 /* LEXIO (the app's own walkthrough): its badge holds the logo, so it's
    a wide one */
 .ob--lexio .ob-badge{width:auto;padding:0 12px;background:var(--clr-bg-primary)}

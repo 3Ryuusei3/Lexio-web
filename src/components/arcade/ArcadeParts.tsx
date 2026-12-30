@@ -4,14 +4,12 @@
  * its challenges, the era's rules). They use BABEL's classes: the same look.
  */
 import { useState } from "react";
-import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
 import BabelPanel from "../../atoms/BabelPanel";
 import DifficultyTag from "../../atoms/DifficultyTag";
 import { HeartIcon } from "../../atoms/BabelFloorBar";
 import MechanicsModal from "../../atoms/MechanicsModal";
-import closeIcon from "../../assets/close.svg";
 import { Tiles } from "../../atoms/onboarding/parts";
 import { usePlayLanguage } from "../../i18n/playLanguage";
 import useArcadeStore from "../../store/useArcadeStore";
@@ -28,6 +26,7 @@ import { activeMechanics, arcadeObjectivePct, arcadeRoundTime } from "../../mode
 import { groupGoalDelta, useGroupSize } from "../../modes/groupGoal";
 import type { MechanicKey } from "../../modes/types";
 import EraRuleArt from "./EraRuleArt";
+import Modal from "../../atoms/Modal";
 
 export const fmtNum = (n: number) => n.toLocaleString("es-ES");
 
@@ -258,32 +257,20 @@ function EraRuleModal({ id, kind, base, isOpen, onClose }: { id: EraRuleId; kind
   if (!isOpen) return null;
   const example = RULE_EXAMPLES[id];
   const name = base ? t("arcade.welcome.hintsName") : t(`arcade.rules.${id}.name`);
-  return createPortal(
-    <div className="modal open" onClick={onClose} role="presentation">
-      <div
-        className="modal__content mechanic-card"
-        onClick={(e) => e.stopPropagation()}
-        role="dialog"
-        aria-modal="true"
-        aria-label={name}
-      >
-        <button type="button" className="modal__close btn btn--lost btn--xs" onClick={onClose} aria-label={t("common.close")}>
-          <img src={closeIcon} alt="close" width={16} height={16} />
+  return (
+    <Modal className="mechanic-card" label={name} onClose={onClose}>
+      <span className="mechanic-card__kicker">{t(kind === "good" ? "arcade.ruleGood" : "arcade.ruleBad")}</span>
+      <h2 className="won">{name}</h2>
+      <div className="mechanic-card__example">{example ? example(language) : <EraRuleArt id={id} />}</div>
+      <p className="mechanic-card__what">
+        {example ? t(`arcade.rules.${id}.more`) : t(base ? "arcade.welcome.hintsDesc" : `arcade.rules.${id}.desc`, ruleParams(groupSize))}
+      </p>
+      <div className="modal__footer">
+        <button type="button" onClick={onClose} className="btn modal__primary" autoFocus>
+          {t("common.understood")}
         </button>
-        <span className="mechanic-card__kicker">{t(kind === "good" ? "arcade.ruleGood" : "arcade.ruleBad")}</span>
-        <h2 className="won">{name}</h2>
-        <div className="mechanic-card__example">{example ? example(language) : <EraRuleArt id={id} />}</div>
-        <p className="mechanic-card__what">
-          {example ? t(`arcade.rules.${id}.more`) : t(base ? "arcade.welcome.hintsDesc" : `arcade.rules.${id}.desc`, ruleParams(groupSize))}
-        </p>
-        <div className="modal__footer">
-          <button type="button" onClick={onClose} className="btn modal__primary" autoFocus>
-            {t("common.understood")}
-          </button>
-        </div>
       </div>
-    </div>,
-    document.body,
+    </Modal>
   );
 }
 

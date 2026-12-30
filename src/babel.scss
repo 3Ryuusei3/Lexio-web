@@ -4608,7 +4608,8 @@ html:has(.babel-screen--event) body::after {
   &::after {
     content: "";
     position: absolute;
-    inset: 0;
+    inset: 0 auto 0 0;
+    width: 250%;
     pointer-events: none;
     background-image: linear-gradient(
       105deg,
@@ -4616,9 +4617,7 @@ html:has(.babel-screen--event) body::after {
       rgba(255, 255, 255, 0.55) 45%,
       transparent 60%
     );
-    background-size: 250% 100%;
-    background-repeat: no-repeat;
-    background-position: 130% 0;
+    transform: translateX(-78%);
     animation: ribbon-shine 2.6s ease-in-out infinite;
   }
 }
@@ -4632,13 +4631,14 @@ html:has(.babel-screen--event) body::after {
     transform: rotate(3.5deg);
   }
 }
+// (the light slides, two and a half times as wide as the ribbon)
 @keyframes ribbon-shine {
   0% {
-    background-position: 130% 0;
+    transform: translateX(-78%);
   }
   60%,
   100% {
-    background-position: -30% 0;
+    transform: translateX(18%);
   }
 }
 // …and the box takes a hint of it

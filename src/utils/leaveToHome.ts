@@ -1,5 +1,4 @@
 import { useEffect } from "react";
-import type { NavigateFunction } from "react-router-dom";
 
 import useGameStore from "../store/useGameStore";
 import { loadRoomSession, markRoomLeft, rememberLeftRoom } from "../realtime/roomSession";
@@ -7,6 +6,7 @@ import { useRoomRealtimeStore } from "../realtime/roomRealtime";
 import { resetProgress } from "../hooks/useRoomSync";
 import { closeRoom, isOpenRoomState, stepOutRoom } from "../services/multiplayer";
 import { forgetRoom } from "../store/useRejoinStore";
+import { navigate } from "./navigation";
 
 /** Inside a room (joined as a player, or as its host) */
 export function isInRoom(): boolean {
@@ -43,7 +43,7 @@ export function needsExitConfirm(): boolean {
  * players list (the home offers going back while it's open); the host closes
  * it for everyone.
  */
-export function leaveToHome(navigate: NavigateFunction) {
+export function leaveToHome() {
   const s = useGameStore.getState();
   s.setExitConfirmOpen(false);
   if (s.players === "multi" && s.roomCode) {
@@ -74,7 +74,7 @@ export function leaveToHome(navigate: NavigateFunction) {
 }
 
 /** "Back" (our button or the browser's): ask first when needed */
-export function requestExit(navigate: NavigateFunction) {
+export function requestExit() {
   if (needsExitConfirm()) useGameStore.getState().setExitConfirmOpen(true);
-  else leaveToHome(navigate);
+  else leaveToHome();
 }
