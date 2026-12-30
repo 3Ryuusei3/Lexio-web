@@ -11,7 +11,8 @@ import { useTranslation } from "react-i18next";
 import closeIcon from "../assets/close.svg";
 import useBoardWords from "../hooks/useBoardWords";
 import useMobileLayout from "../hooks/useMobileLayout";
-import WordListDisplay from "./WordListDisplay";
+import PointsWords from "./PointsWords";
+import type { WordScores } from "../types/WordScore";
 
 export default function BoardModal({
   title,
@@ -116,6 +117,7 @@ export function WordsBoard({
   others = [],
   boardWords,
   uncounted,
+  scores,
 }: {
   word: string;
   difficulty?: string;
@@ -128,6 +130,8 @@ export function WordsBoard({
   boardWords?: string[];
   /** Found words that gave no points (SPRINT's groups) */
   uncounted?: string[];
+  /** What each word gave (games since December 2026) */
+  scores?: WordScores;
 }) {
   const { t } = useTranslation();
   const got = new Set((mine ?? []).map((w) => w.toLowerCase()));
@@ -135,23 +139,22 @@ export function WordsBoard({
   const words = useBoardWords({ word, difficulty, language, found: [...(mine ?? []), ...others], known: boardWords });
   if (words === null)
     return <p className="friends-empty">{t("history.loading")}</p>;
-  // The game's own list of last words: the board's word on top, three
-  // columns; the player's in yellow, the others' in blue, the rest grey
-  // (older games kept none: all as missed)
+  // The points screens' own words: the player's in yellow, the others' in
+  // blue, the missed ones only outlined (older games kept none: all missed)
   return (
     <div className="history-board">
-      <WordListDisplay
-        columns={3}
-        title={word.toUpperCase()}
-        info={false}
-        playerName="me"
-        showOthers
-        uncounted={uncounted}
-        lastLevelWords={words.map((w) => ({
+      <p className="history-board__word">{word.toUpperCase()}</p>
+      <PointsWords
+        words={words.map((w) => ({
           word: w,
           guessed: got.has(w) || theirs.has(w),
           guessedByName: got.has(w) ? "me" : "other",
         }))}
+        scores={scores}
+        total={scores && Object.values(scores).reduce((n, s) => n + s.p, 0)}
+        playerName="me"
+        showOthers
+        uncounted={uncounted}
       />
       <WordsLegend others={theirs.size > 0} uncounted={!!uncounted?.length} />
     </div>

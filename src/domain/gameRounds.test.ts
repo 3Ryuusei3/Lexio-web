@@ -1,12 +1,21 @@
 import { describe, expect, it } from "vitest";
 
-import { babelFloorPoints, babelOf, reachedRound, roundPoints, roundWords, stepRound, type AnyRound } from "./gameRounds";
+import { babelFloorPoints, babelOf, reachedRound, roundPoints, roundScores, roundWords, stepRound, type AnyRound } from "./gameRounds";
 
 const solo: AnyRound = { w: "casa", f: ["saca", "asca"], n: 5, p: 40 };
 const room: AnyRound = { w: "casa", p: { "1": ["saca"], "2": ["saca", "asca"] }, s: 70 };
 const versus: AnyRound = { w: "casa", g: 3, p: { "1": ["saca"] }, es: { "1": 900 }, ps: { "1": 30 } };
 
 describe("a saved game's rounds", () => {
+  it("each word's points, and the round says at least their sum", () => {
+    const round = { w: "camino", f: ["mina", "camino"], n: 12, p: 20, q: [6, 84], y: ["camino"] } as AnyRound;
+    expect(roundScores(round)).toEqual({ mina: { p: 6 }, camino: { p: 84, g: true } });
+    expect(roundPoints(round)).toBe(90);
+    // Older rounds kept none, nor do the ones cut short
+    expect(roundScores({ w: "camino", f: ["mina"], n: 12, p: 6 } as AnyRound)).toBeUndefined();
+    expect(roundScores({ ...round, q: [6] } as AnyRound)).toBeUndefined();
+  });
+
   it("solo: the player's words, of the board's", () => {
     expect(roundWords(solo)).toEqual({ mine: ["saca", "asca"], others: [], all: 2, total: 5 });
     expect(roundPoints(solo)).toBe(40);

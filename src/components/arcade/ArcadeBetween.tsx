@@ -5,16 +5,18 @@
  * only what comes: the level, its challenges and its era's rules. The walk
  * used to come back to the level left behind (asked for by the user).
  * An era's last level goes straight to what the whole era gave
- * (ArcadeEraBreakdown); a life spent, or the era's RED, shows its own
+ * (ArcadeEraScore); a life spent, or the era's RED, shows its own
  * screen. The lobby (GameLobby) keeps preparing the next round meanwhile.
  */
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import BabelScroll from "../../atoms/BabelScroll";
-import StatBox from "../../atoms/StatBox";
-import WordListDisplay from "../../atoms/WordListDisplay";
-import { HeartIcon } from "../../atoms/BabelFloorBar";
+import LifeUsed from "../../atoms/LifeUsed";
+import RepeatIcon from "../../atoms/RepeatIcon";
+import PointsExtras, { PointsBar, type PointsExtra } from "../../atoms/PointsExtras";
+import PointsWords from "../../atoms/PointsWords";
+import { levelExtras, type LevelExtra } from "../../modes/arcade/wordScores";
 import BabelPanelActions from "../babel/BabelPanelActions";
 import MechanicsModal from "../../atoms/MechanicsModal";
 import useArcadeStore from "../../store/useArcadeStore";
@@ -27,7 +29,6 @@ import { groupGoalDelta, useGroupSize } from "../../modes/groupGoal";
 import { ModeWelcome, WelcomeCards, WelcomeFacts, WelcomeActions, WelcomeSection } from "../ModeWelcome";
 import useLastWordsWithNames from "../../hooks/useLastWordsWithNames";
 import { sfx } from "../../utils/sfx";
-import ArcadeEraBreakdown from "./ArcadeEraBreakdown";
 import ArcadeMap from "./ArcadeMap";
 import EraRuleArt from "./EraRuleArt";
 import JourneyStart from "./JourneyStart";
@@ -83,18 +84,66 @@ function useLastWords() {
   return useLastWordsWithNames(lastLevelWords, isMulti);
 }
 
-/** The level's words with its points (beside them; phones, under them):
- *  everything played in one screen. On its own, one with only them was empty */
-export function PlayedWords({ level }: { level: number }) {
-  const { t } = useTranslation();
-  const lastLevelWords = useLastWords();
+/** The level's words, each with its points: all that was played in one
+ *  screen, in the board's order (asked for by the user) */
+export function PlayedWords({
+  last,
+  prefix,
+  counting,
+  shown,
+  settled,
+}: {
+  last: RoundOutcome;
+  /** Before the title (an era's end: which level they are from) */
+  prefix?: string;
+  counting?: boolean;
+  shown?: boolean;
+  settled?: boolean;
+}) {
+  const words = useLastWords();
   const myName = useMyName();
-  const isMobile = useMobileLayout();
   return (
-    <div className="babel-v4-words">
-      <WordListDisplay lastLevelWords={lastLevelWords} columns={isMobile ? 3 : 2} title={t("arcade.levelWords", { level })} playerName={myName} />
-    </div>
+    <PointsWords
+      why
+      words={words}
+      scores={last.wordScores}
+      total={last.points.letters}
+      prefix={prefix}
+      playerName={myName}
+      counting={counting}
+      shown={shown}
+      settled={settled}
+    />
   );
+}
+
+/** What a level gave besides its words (tiles or lines: PointsExtras) */
+export function useLevelExtras(last: RoundOutcome): PointsExtra[] {
+  const { t } = useTranslation();
+  const p = last.points;
+  const perfect = p.quality >= 150;
+  const threshold = p.threshold > 0;
+  const texts: Record<LevelExtra["key"], Pick<PointsExtra, "label" | "detail" | "good">> = {
+    speed: { label: t("wordPoints.speed"), detail: t("wordPoints.speedDetail", { s: last.secondsLeft }) },
+    challenges: {
+      label: t("wordPoints.challenges", { count: last.mechanics }),
+      detail: t("wordPoints.challengesDetail"),
+    },
+    board: perfect
+      ? { label: t("wordPoints.perfect"), detail: t("wordPoints.perfectDetail"), good: true }
+      : { label: t("wordPoints.board", { pct: last.completionPct }), detail: t("wordPoints.boardDetail") },
+    level: threshold
+      ? { label: t("wordPoints.threshold"), detail: t("wordPoints.thresholdDetail", { level: last.level }) }
+      : { label: t("wordPoints.level", { level: last.level }), detail: t("wordPoints.levelDetail") },
+  };
+  return levelExtras(last).map((x) => ({ ...x, ...texts[x.key] }));
+}
+
+/** "TU PUNTUACIÓN", or the group's */
+export function useScoreLabel() {
+  const { t } = useTranslation();
+  const isMulti = useGameStore((st) => st.players) === "multi";
+  return t(isMulti ? "wordPoints.scoreRoom" : "wordPoints.score");
 }
 
 /** Rooms: my words marked in the list */
@@ -411,7 +460,41 @@ function ArcadeEraScore({ last, onNext, onBack }: { last: RoundOutcome; onNext: 
       sfx("era");
     });
   }, [last]);
+  const isMobile = useMobileLayout();
+  const extras = useLevelExtras(last);
+  const scoreLabel = useScoreLabel();
   const end = last.eraEnd!;
+  // A level played again (a life spent) scores nothing: not a tile, a note
+  const rounds = end.rounds.filter((x) => x.passed);
+  const repeated = end.rounds.filter((x) => !x.passed);
+  const era = (
+    <div>
+      <PointsExtras
+        tiles
+        items={[
+          ...rounds.map((x, i) => ({
+            key: `${x.level}-${i}`,
+            label: t("arcade.colLevel", { level: x.level }),
+            value: x.score.total,
+            plain: true,
+          })),
+          { key: "era", label: t("arcade.era", { era: end.era }), value: end.points },
+        ]}
+      />
+      {repeated.length > 0 && (
+        <p className="points-layout__note">
+          {repeated
+            .map((x) =>
+              t("arcade.eraRepeatedNote", {
+                level: x.level,
+                why: x.net ? t("arcade.eraRoundNet") : t("arcade.eraRoundLife"),
+              }),
+            )
+            .join(" · ")}
+        </p>
+      )}
+    </div>
+  );
   const action = (
     <div className="arcade-actions">
       {onBack && (
@@ -431,9 +514,21 @@ function ArcadeEraScore({ last, onNext, onBack }: { last: RoundOutcome; onNext: 
       map={<ArcadeMap level={last.level} mark="done" />}
       action={action}
     >
-      <div className="arcade-era-score">
-        <ArcadeEraBreakdown end={end} score={last.scoreAfter} />
-        <PlayedWords level={last.level} />
+      <div className="points-layout">
+        {/* Phones: the era first, then its last level */}
+        {isMobile && era}
+        <PlayedWords last={last} prefix={t("arcade.colLevel", { level: last.level })} />
+        <div className="points-layout__side">
+          <PointsExtras items={extras} title={`${t("arcade.colLevel", { level: last.level })} · ${t("wordPoints.besides")}`} />
+          {!isMobile && era}
+          <PointsBar
+            gained={rounds.reduce((n, x) => n + x.score.total, 0) + end.points}
+            note={t("wordPoints.inEra")}
+            label={scoreLabel}
+            from={last.scoreAfter}
+            score={last.scoreAfter}
+          />
+        </div>
       </div>
     </Shell>
   );
@@ -455,7 +550,6 @@ function ArcadeLifeUsed({
   const myName = useMyName();
   const lives = useArcadeStore((s) => s.run.lives);
   const waiting = useContext(WaitingContext);
-  const missed = lastLevelWords.filter((w) => !w.guessed);
   // RED: no life spent
   const net = last.netUsed;
   const action = waiting ? (
@@ -471,10 +565,7 @@ function ArcadeLifeUsed({
         onClick={onAdvance}
         autoFocus
       >
-        <svg className="arcade-repeat-btn__icon" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3" />
-          <path d="M18.5 3v4.5H14" />
-        </svg>
+        <RepeatIcon />
         {t("arcade.repeatLevel", { level: last.level })}
       </button>
     </div>
@@ -485,54 +576,17 @@ function ArcadeLifeUsed({
       tone={net ? "green" : "pink"}
       map={<ArcadeMap level={last.level} mark="repeat" />}
       action={action}
-      className={`arcade-screen--life ${net ? "arcade-screen--net" : ""}`}
+      className="arcade-screen--life"
     >
-      <div className="arcade-life">
-        <span className={`arcade-life__tile ${net ? "arcade-life__tile--net" : ""}`} aria-hidden="true">
-          {net ? <NetIcon /> : <HeartIcon />}
-        </span>
-        <div className="arcade-life__text">
-          <p>{net ? t("arcade.netText", { level: last.level }) : t("arcade.lifeText", { level: last.level })}</p>
-        </div>
-      </div>
-      {/* The numbers 2×2, the board's words beside them */}
-      <div className="arcade-life__body">
-      <div className="stat-grid babel-v4-stats arcade-life__stats">
-        <StatBox accent="yellow" label={t("arcade.statPoints")} value={last.letterPoints} size="sm" />
-        <StatBox accent="cyan" label={t("arcade.statGoal")} value={last.goalPoints} size="sm" />
-        <StatBox accent="pink" label={t("arcade.statMissingPts")} value={Math.max(0, last.goalPoints - last.letterPoints)} size="sm" />
-        <StatBox accent="green" label={t("arcade.statLives")} value={lives} size="sm" icon={<HeartIcon />} />
-      </div>
-      {/* Every word of the board, the ones not found in grey (as always) */}
-      <div className="babel-v4-words arcade-life__words">
-        <WordListDisplay
-          lastLevelWords={lastLevelWords}
-          columns={3}
-          title={t("arcade.missed", { n: missed.length })}
-          playerName={myName}
-        />
-      </div>
-      </div>
+      <LifeUsed
+        words={lastLevelWords}
+        scores={last.wordScores}
+        points={last.letterPoints}
+        goal={last.goalPoints}
+        lives={lives}
+        title={t("arcade.colLevel", { level: last.level })}
+        playerName={myName}
+      />
     </Shell>
-  );
-}
-
-/** The era's RED: a net hanging from its rope, thick strokes like the
- *  game's icons */
-function NetIcon() {
-  return (
-    <svg className="arcade-net-icon" viewBox="0 3 32 22" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
-      <defs>
-        <clipPath id="arcade-net-clip">
-          <path d="M3 9Q16 33 29 9Z" />
-        </clipPath>
-      </defs>
-      <g clipPath="url(#arcade-net-clip)" strokeWidth="2">
-        <path d="M-6 6l20 26M1 6l20 26M8 6l20 26M15 6l20 26" />
-        <path d="M38 6L18 32M31 6L11 32M24 6L4 32M17 6L-3 32" />
-      </g>
-      <path d="M3 9Q16 33 29 9" strokeWidth="3" />
-      <path d="M1.5 9h29" strokeWidth="3" />
-    </svg>
   );
 }

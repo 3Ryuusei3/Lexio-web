@@ -24,6 +24,7 @@ import {
   noteReveal,
   noteRoundClock,
   noteRoundPoints,
+  noteWordScores,
   resumeGameRecorder,
   savedRunFields,
   setSnapshotSource,
@@ -131,6 +132,7 @@ describe("game recorder", () => {
     });
     noteReveal();
     noteRoundPoints(31);
+    noteWordScores({ esos: { p: 4 }, seso: { p: 22, g: true }, vies: { p: 5 } });
     vi.advanceTimersByTime(500);
     noteReveal();
     set({
@@ -155,6 +157,8 @@ describe("game recorder", () => {
           e: 4_000,
           d: 65_000,
           p: 31,
+          q: [22, 4, 5],
+          y: ["seso"],
           m: ["dark", "+longCombo", "boss:x"],
           v: 3_500,
           h: { vies: [0, 2], esos: [1_000, 1] },

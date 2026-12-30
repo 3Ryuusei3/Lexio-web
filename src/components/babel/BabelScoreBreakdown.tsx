@@ -27,6 +27,7 @@ export default function BabelScoreBreakdown({
   cards: allCards,
   coins,
   className = "babel-summary__box",
+  full = false,
 }: {
   score: ScoreBreakdown;
   results: FloorResult[];
@@ -34,6 +35,8 @@ export default function BabelScoreBreakdown({
   /** Coins left at the end (null: unknown, only their points show) */
   coins: number | null;
   className?: string;
+  /** In its own window: plain lines, and the multipliers with their names */
+  full?: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const num = (n: number) =>
@@ -47,6 +50,37 @@ export default function BabelScoreBreakdown({
     ...(score.noErrors ? [t("babel.summary.noErrors")] : []),
   ];
   const rows = babelScoreRows({ score, results, cards: allCards, coins }, t);
+
+  const parts = multiplierParts(allCards, results);
+  if (full)
+    return (
+      <>
+        <div className="babel-floor-detail__groups is-single">
+          <section>
+            <h3>
+              {t("babel.summary.subtotal")} <b>{num(score.subtotal)}</b>
+            </h3>
+            <ul>
+              {rows.map((r) => (
+                <li key={r.label}>
+                  <span>
+                    {r.label} {r.detail && <small>{r.detail}</small>}
+                  </span>
+                  <b className={r.value < 0 ? "is-minus" : ""}>{r.value > 0 ? `+${num(r.value)}` : num(r.value)}</b>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+        <section>
+          <h3>
+            {t("babel.score.multipliers")} <b>×{formatMultiplier(score.multiplier)}</b>
+          </h3>
+          {notes.length > 0 && <p className="babel-floor-detail__note">{notes.join(" · ")}</p>}
+          <MultiplierList parts={parts} />
+        </section>
+      </>
+    );
 
   return (
     <BabelPanel label={t("babel.summary.scoreTitle")} className={className}>
@@ -69,7 +103,7 @@ export default function BabelScoreBreakdown({
             <b>×{formatMultiplier(score.multiplier)}</b>
             {/* (what it was made of at the end) */}
             <MultiplierList
-              parts={multiplierParts(allCards, results).filter((p) => p.id !== "base")}
+              parts={parts.filter((p) => p.id !== "base")}
               chips
             />
             {notes.length > 0 && <small>{notes.join(" · ")}</small>}

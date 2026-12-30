@@ -10,7 +10,7 @@ import { useTranslation } from "react-i18next";
 
 import BabelPanel from "../../atoms/BabelPanel";
 import StatBox from "../../atoms/StatBox";
-import WordListDisplay from "../../atoms/WordListDisplay";
+import PointsWords from "../../atoms/PointsWords";
 import SegmentedTabs from "../../atoms/SegmentedTabs";
 import useArcadeStore from "../../store/useArcadeStore";
 import useGameStore from "../../store/useGameStore";
@@ -20,7 +20,7 @@ import ArcadeMap from "./ArcadeMap";
 import { fmtNum } from "./ArcadeParts";
 import ArcadeScoreBreakdown from "./ArcadeScoreBreakdown";
 import { eraOf } from "../../modes/arcade/eras";
-import type { ArcadeRun } from "../../modes/arcade/run";
+import type { ArcadeRun, RoundOutcome } from "../../modes/arcade/run";
 import type Word from "../../types/Word";
 import Chevron from "../../atoms/Chevron";
 import LevelFailed from "./LevelFailed";
@@ -72,7 +72,7 @@ export default function ArcadeLost({
     return (
       <>
         <LevelFailed last={last} />
-        <ArcadeFinalPoints run={run} level={level} words={words} myName={myName} onExit={onExit} onNext={() => setStep("stats")} />
+        <ArcadeFinalPoints run={run} last={last} level={level} words={words} myName={myName} onExit={onExit} onNext={() => setStep("stats")} />
       </>
     );
 
@@ -147,6 +147,7 @@ export default function ArcadeLost({
  *  final score and the words of the level it ended in */
 function ArcadeFinalPoints({
   run,
+  last,
   level,
   words,
   myName,
@@ -154,6 +155,7 @@ function ArcadeFinalPoints({
   onNext,
 }: {
   run: ArcadeRun;
+  last: RoundOutcome | null;
   level: number;
   words: Word[];
   myName?: string;
@@ -180,9 +182,9 @@ function ArcadeFinalPoints({
   ];
   const sum = (of: (r: (typeof rows)[number]) => number) => rows.reduce((n, r) => n + of(r), 0);
   const name = (era: number) => t("arcade.era", { era });
-  // Computers, more than three eras: their table on the left; the final
-  // score and, under it, the words on the right (all of it in the window)
-  const split = !isMobile && rows.length > 3;
+  // Computers: the eras on the left; the final score and, under it, the
+  // words on the right (all of it in the window)
+  const split = !isMobile;
   const finalScore = (
     <ul className="babel-summary__rows arcade-era-prize">
       <li className="babel-row babel-score__line babel-row--total arcade-score__line">
@@ -195,13 +197,14 @@ function ArcadeFinalPoints({
       </li>
     </ul>
   );
-  const lastWords = (columns: number) =>
-    words.length > 0 && (
+  const lastWords = words.length > 0 && (
       <div className="babel-v4-words arcade-final__words">
-        <WordListDisplay
-          lastLevelWords={words}
-          columns={columns}
-          title={t("arcade.end.lastWords", { level })}
+        <PointsWords
+          why
+          words={words}
+          scores={last?.wordScores}
+          total={last?.points.letters}
+          prefix={t("arcade.colLevel", { level })}
           playerName={myName}
         />
       </div>
@@ -273,12 +276,17 @@ function ArcadeFinalPoints({
         </BabelPanel>
         {split ? (
           <div className="arcade-final__side">
-            <BabelPanel tone="yellow">{finalScore}</BabelPanel>
-            {lastWords(words.length > 12 ? 4 : 3)}
+            <div className="points-bar">
+              <span>
+                {t("arcade.end.finalScore")}
+                <small>{t("arcade.end.finalDetail", { count: run.eras.length, level })}</small>
+              </span>
+              <b>{fmtNum(run.score)}</b>
+            </div>
+            {lastWords}
           </div>
         ) : (
-          // (computers: wide and low, three rows at most)
-          lastWords(isMobile ? 3 : Math.max(4, Math.ceil(words.length / 3)))
+          lastWords
         )}
       </div>
     </Shell>

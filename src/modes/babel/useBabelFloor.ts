@@ -3,6 +3,8 @@
  * the boss's life), time won or lost by words, the boss's rules, and when
  * the floor ends. GameScreen uses it only in BABEL.
  */
+import { wordScore } from "../../domain/wordReasons";
+import type { WordReason, WordScores } from "../../types/WordScore";
 import { GOLD_HINTS, GOLD_HINTS_DIANA, boardPointsOf, goldHintBonus, goldHintWords, goldenBonus, goldenWordsOf, pickGoldHints } from "../golden";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { tryClimb } from "./climbConfirm";
@@ -1058,6 +1060,7 @@ export default function useBabelFloor({
     // (words out of the steps: every few, a hint letter; Venda, none)
     let plainHints = 0;
     const lexioWordsNow: Record<string, number> = {};
+    const wordScores: WordScores = {};
     const lexioTiersNow: Record<string, number> = {};
     // (a joined card names the effect of the card it took in, unless an
     // old run still has that one: sourceCard)
@@ -1299,8 +1302,13 @@ export default function useBabelFloor({
       }
       // Austero: past its first words, they count for the goal but add
       // nothing to the score (mejorado: a second each)
+      // (what it adds to the run's points besides `p`)
+      let apart = 0;
+      const apartBy: WordReason[] = [];
       if (effects.austereWords && nth >= effects.austereWords) {
         withheld += Math.max(0, wordPts + p);
+        apart -= Math.max(0, wordPts + p);
+        apartBy.push(["austere", -Math.max(0, wordPts + p)]);
         if (effects.austereSeconds) {
           seconds += effects.austereSeconds;
           fx.push({ kind: "seconds", amount: effects.austereSeconds, word: w.word, card: "austere" });
@@ -1320,6 +1328,8 @@ export default function useBabelFloor({
         const lost = Math.round((1 - effects.lexioOffFactor) * wordPts);
         if (lost) {
           feverLost += lost;
+          apart -= lost;
+          apartBy.push(["fever", -lost]);
           fx.push({ kind: "points", amount: -lost, word: w.word, card: "fever" });
         }
       }
@@ -1330,10 +1340,29 @@ export default function useBabelFloor({
         const extraLexio = Math.round((lexioMult - 1) * (wordPts + prizeOf(w.word)));
         if (extraLexio) {
           lexioPoints += extraLexio;
+          apart += extraLexio;
+          apartBy.push([`lexio${lexioStep}`, extraLexio, lexioMult]);
           fx.push({ kind: "points", amount: extraLexio, word: w.word, card: "lexio" });
         }
       }
       if (!cold && guarded > 0) pts("bossGuard", -Math.round(guarded * (wordPts + p)));
+      {
+        // Where they come from: its letters, what each card changed in them
+        // and what was added or taken, each with its name
+        const golden = !!run.targetWords?.includes(w.word);
+        const own = pointsFrom([w.word], run.cards, POINTS_PER_LETTER, {}, boardWord);
+        wordScores[w.word] = wordScore(
+          Math.round(wordPts + p + apart),
+          [
+            ["letters", own.base],
+            ...Object.entries(own.cards).map(([id, n]): WordReason => [id, Math.round(n)]),
+            ...Object.entries(ptsBy).map(([id, n]): WordReason => [id === "golden" && !golden && w.word !== run.goldenWord ? "goldHint" : id, n]),
+            ...apartBy,
+          ],
+          golden,
+          (run.goldHints ?? []).filter((h) => h.word === w.word).map((h) => h.index),
+        );
+      }
       if (p) {
         const lost = Object.fromEntries(Object.entries(ptsBy).filter(([, n]) => n < 0));
         fx.push({ kind: "points", amount: p, word: w.word, card: mainCard(p < 0 ? lost : ptsBy) });
@@ -1341,6 +1370,10 @@ export default function useBabelFloor({
       // (a word's coins in one chip)
       const coins = Object.values(coinBy).reduce((a, b) => a + b, 0);
       if (coins) fx.push({ kind: "coins", amount: coins, word: w.word, card: mainCard(coinBy) });
+    }
+    {
+      const r = useBabelStore.getState();
+      r.patch({ wordScores: { ...r.wordScores, ...wordScores } });
     }
     if (seconds) addSeconds(seconds);
     if (withheld) {

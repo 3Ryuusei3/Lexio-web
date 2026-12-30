@@ -12,6 +12,7 @@ import {
   payClock,
 } from "./eras";
 import type { MechanicKey } from "../types";
+import type { WordScores } from "../../types/WordScore";
 import { eraPoints, roundScore, type RoundScore } from "./scoring";
 import { NO_ERA_EFFECTS, type EraEffects } from "./eraRules";
 
@@ -122,6 +123,8 @@ export interface RoundResultInput {
   wordsFound?: number;
   /** What the level's era rules change (none: as always) */
   effects?: EraEffects;
+  /** What each word found gave (the points screen says it) */
+  wordScores?: WordScores;
 }
 
 export interface EraEnd {
@@ -165,6 +168,8 @@ export interface RoundOutcome {
   roundTime: number;
   goalPoints: number;
   wordsFound: number;
+  /** What each word found gave (rounds from before don't have it) */
+  wordScores?: WordScores;
   /** The score before and after this round */
   scoreBefore: number;
   scoreAfter: number;
@@ -351,6 +356,7 @@ export function settleRound(
       roundTime: roundClock,
       goalPoints: r.goalPoints ?? 0,
       wordsFound: r.wordsFound ?? 0,
+      ...(r.wordScores ? { wordScores: r.wordScores } : {}),
       scoreBefore: run.score,
       scoreAfter: run.score + gained,
     },

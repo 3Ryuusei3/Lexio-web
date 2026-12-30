@@ -3,6 +3,7 @@
  * the admin's page of a game: whose each word is, what a round scored, what
  * each of BABEL's floors added.
  */
+import type { WordScores } from "../types/WordScore";
 import type { HistoryRoomRound, HistoryRound } from "../services/gameHistory";
 import { computeEffects, type OwnedCard } from "../modes/babel/cards";
 import { runPoints, type FloorResult } from "../modes/babel/economy";
@@ -37,9 +38,12 @@ export function roundWords(round: AnyRound, seat?: number) {
   };
 }
 
-/** What a round scored: the seat's, or the group's */
+/** What a round scored: the seat's, or the group's. With every word's points
+ *  (`q`), at least their sum: INFINITO's `p` are the goal's, without what
+ *  MODO LEXIO gave, and the words beside it said more */
 export function roundPoints(round: AnyRound, seat?: number) {
-  if ("f" in round) return round.p;
+  if ("f" in round)
+    return round.q ? Math.max(round.p ?? 0, round.q.reduce((n, p) => n + p, 0)) : round.p;
   return round.ps ? (seat != null ? round.ps[String(seat)] : undefined) : round.s;
 }
 
@@ -69,4 +73,11 @@ export function babelOf(details: unknown) {
     cards: Array.isArray(d.cards) ? d.cards.filter((c) => !!c?.id) : [],
     floors: Array.isArray(d.floors) ? d.floors.filter((f) => typeof f?.floor === "number") : [],
   };
+}
+
+/** What each word gave, if the round kept it (solo games since December 2026) */
+export function roundScores(round: AnyRound): WordScores | undefined {
+  if (!("f" in round) || !round.q || round.q.length !== round.f.length) return undefined;
+  const { f, q, y } = round;
+  return Object.fromEntries(f.map((w, i) => [w.toLowerCase(), { p: q[i], ...(y?.includes(w) ? { g: true } : {}) }]));
 }

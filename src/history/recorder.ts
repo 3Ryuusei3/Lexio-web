@@ -28,6 +28,7 @@ import useBabelStore from "../store/useBabelStore";
 import { getPlayLanguage } from "../i18n/playLanguage";
 import { soloPlayName } from "../utils/soloName";
 import type Word from "../types/Word";
+import type { WordScores } from "../types/WordScore";
 import { getDeviceId } from "../utils/deviceId";
 import { LOCAL_APP } from "../utils/localApp";
 import {
@@ -174,6 +175,8 @@ interface RoundLog {
   lexioExtra: number;
   goldExtra: number;
   points: number | null;
+  /** What each word found gave (and the golden ones) */
+  scores: WordScores;
   /** Time with the page hidden during the round */
   hiddenMs: number;
   hiddenSince: number | null;
@@ -207,6 +210,9 @@ const toRound = (word: string, words: Word[]): HistoryRound => {
     e: ms(log, Date.now()),
     d: Math.round(log.durationMs),
     ...(log.points != null ? { p: Math.round(log.points) } : {}),
+    // (every word's points, in the order of `f`)
+    ...(ordered.length && ordered.every((w) => log.scores[w]) ? { q: ordered.map((w) => log.scores[w].p) } : {}),
+    ...(ordered.some((w) => log.scores[w]?.g) ? { y: ordered.filter((w) => log.scores[w]?.g) } : {}),
     ...(hiddenOf(log) ? { o: hiddenOf(log) } : {}),
     ...(log.tags.length ? { m: [...log.tags] } : {}),
     ...(log.revealAt != null ? { v: ms(log, log.revealAt) } : {}),
@@ -459,6 +465,7 @@ export function noteRoundClock(
       lexioExtra: 0,
       goldExtra: 0,
       points: null,
+    scores: {},
       hiddenMs: 0,
       hiddenSince: typeof document !== "undefined" && document.visibilityState === "hidden" ? Date.now() : null,
     };
@@ -515,6 +522,11 @@ export function noteLexio(state: {
 /** GameScreen: the round's points as the screen shows them */
 export function noteRoundPoints(points: number) {
   if (roundLog && Number.isFinite(points)) roundLog.points = points;
+}
+
+/** GameScreen: what each word found gave, everything in */
+export function noteWordScores(scores: WordScores) {
+  if (roundLog) roundLog.scores = scores;
 }
 
 /** GameScreen: a word sent (Enter), before the mode's own handling: a word

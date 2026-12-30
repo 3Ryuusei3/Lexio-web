@@ -33,6 +33,11 @@ export interface HistoryRound {
   d?: number;
   /** The round's points, as the screen showed them */
   p?: number;
+  /** What each word of `f` gave, everything in (cards, LEXIO, prizes; BABEL:
+   *  before the floor's multiplier). Since December 2026 */
+  q?: number[];
+  /** The golden words found */
+  y?: string[];
   /** ms with the page hidden during the round (its times include them) */
   o?: number;
   /** Challenges in play: board mechanics (dark, fake, hidden…), INFINITO's

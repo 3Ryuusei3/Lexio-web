@@ -4,6 +4,7 @@ import {
   babelOf,
   reachedRound,
   roundPoints,
+  roundScores,
   roundWords,
   stepRound,
 } from "../domain/gameRounds";
@@ -1057,6 +1058,7 @@ function GameDetailBody({ game }: { game: HistoryGameDetail }) {
         language={game.language}
         mine={boardWords.mine}
         others={boardWords.others}
+        scores={roundScores(boardRound)}
       />
     </BoardModal>
   );
@@ -1218,6 +1220,7 @@ function GameDetailBody({ game }: { game: HistoryGameDetail }) {
               mine={
                 (rounds[0] && "f" in rounds[0] ? rounds[0].f : null) ?? null
               }
+              scores={rounds[0] && roundScores(rounds[0])}
             />
           ) : (
             roundsPanel ||

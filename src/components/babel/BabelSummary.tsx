@@ -9,11 +9,14 @@ import DifficultyTag from "../../atoms/DifficultyTag";
 import { BabelSideTower } from "../../atoms/BabelTower";
 import BabelTowerButton from "../../atoms/BabelTowerButton";
 import FitText from "../../atoms/FitText";
-import WordListDisplay from "../../atoms/WordListDisplay";
+import PointsWords from "../../atoms/PointsWords";
+import useLastWordsWithNames from "../../hooks/useLastWordsWithNames";
 import StatBox from "../../atoms/StatBox";
 import { BabelCardsPanel } from "./BabelPanels";
 import BabelOwnedCards from "./BabelOwnedCards";
 import BabelScoreBreakdown from "./BabelScoreBreakdown";
+import PointsWindow from "../../atoms/PointsWindow";
+import { PointsSum } from "./BabelPointsDetail";
 import BabelPanelActions from "./BabelPanelActions";
 import useBabelSound from "../../modes/babel/useBabelSound";
 import winSound from "../../assets/sounds/win.mp3";
@@ -25,6 +28,7 @@ import useGameStore from "../../store/useGameStore";
 import useGameFields from "../../store/useGameFields";
 import useMobileLayout from "../../hooks/useMobileLayout";
 import { resetBabelRun, startBabelRun } from "../../modes/babel/controller";
+import { goalPoints } from "../../modes/babel/economy";
 import { BOSS_FLOOR } from "../../modes/babel/floors";
 import { requestExit } from "../../utils/leaveToHome";
 import { saveRoomSession } from "../../realtime/roomSession";
@@ -82,7 +86,8 @@ export default function BabelSummary() {
   // cards, behind the other tab. The words, under the score (asked for by the
   // user, in every mode)
   const [side, setSide] = useState<"ranking" | "cards">("ranking");
-  const lastLevelWords = useGameStore((s) => s.lastLevelWords);
+  const lastWords = useLastWordsWithNames(useGameStore((s) => s.lastLevelWords), multi);
+  const wordScores = useBabelStore((s) => s.wordScores);
   const reached = won ? BOSS_FLOOR : floor;
   // (won: the fanfare is the crown's, on the tower's animation, BabelClimb)
   const [crowning] = useState(() => won && useClimbing.getState().on);
@@ -135,15 +140,19 @@ export default function BabelSummary() {
 
   const lastResult = results[results.length - 1];
   // The floor that couldn't be climbed: how far it got (the boss: its life)
-  const missed = !won && lastResult?.goal && lastResult.points < lastResult.goal ? lastResult : null;
+  const missed = !won && lastResult?.goal && goalPoints(lastResult) < lastResult.goal ? lastResult : null;
 
-  const breakdown = score && (
-    <BabelScoreBreakdown
-      score={score}
-      results={results}
-      cards={allCards}
-      coins={coins}
-    />
+  // The sum, its multiplier and the final score; what they are made of, in
+  // its window (the whole breakdown on the screen was too much at once)
+  const [detail, setDetail] = useState(false);
+  const total = score && (
+    <div className="babel-end-total">
+      <PointsSum sum={num(score.subtotal)} mult={score.multiplier} onOpen={() => setDetail(true)} />
+      <div className="points-bar">
+        <span>{t("arcade.end.finalScore")}</span>
+        <b>{num(score.total)}</b>
+      </div>
+    </div>
   );
 
   const ranking = (
@@ -211,23 +220,18 @@ export default function BabelSummary() {
         <StatBox
           accent="orange"
           label={t(reached >= BOSS_FLOOR ? "babel.stats.boss" : "common.goal")}
-          value={`${missed.points}/${missed.goal}`}
+          value={`${goalPoints(missed)}/${missed.goal}`}
           size="sm"
         />
       )}
-      <StatBox
-        accent="yellow"
-        label={t("babel.summary.total")}
-        value={score ? num(score.total) : "—"}
-        size="sm"
-      />
       <StatBox
         accent="cyan"
         label={t("babel.summary.duration")}
         value={formatDuration(durationMs)}
         size="sm"
       />
-      {(!isMobile || missed) && (
+      {/* (phones: three in one row) */}
+      {(!isMobile || !missed) && (
         <StatBox
           accent="green"
           label={t(isMobile ? "arcade.end.perfect" : "babel.summary.perfects")}
@@ -235,7 +239,7 @@ export default function BabelSummary() {
           size="sm"
         />
       )}
-      {(isMobile ? missed : !missed) && (
+      {!isMobile && (
         <StatBox
           accent="orange"
           label={t("babel.coins")}
@@ -248,10 +252,13 @@ export default function BabelSummary() {
 
   const words = (
     <div className="babel-v4-words">
-      <WordListDisplay
-        lastLevelWords={lastLevelWords}
-        columns={isMobile ? 3 : lastLevelWords.length > 12 ? 5 : 4}
-        title={`${t("common.lastWords")} · ${t("babel.floor")} ${reached}`}
+      <PointsWords
+        why
+        words={lastWords}
+        scores={wordScores}
+        total={Object.values(wordScores).reduce((n, s) => n + s.p, 0)}
+        prefix={`${t("babel.floor")} ${reached}`}
+        playerName={multi ? playerName : undefined}
       />
     </div>
   );
@@ -290,8 +297,8 @@ export default function BabelSummary() {
                 <>
                   {stats}
                   <div className="babel-v4-panels">
-                    {breakdown}
                     {words}
+                    {total}
                   </div>
                 </>
               ) : tab === "ranking" ? (
@@ -305,8 +312,8 @@ export default function BabelSummary() {
               {stats}
               <div className="babel-v4-panels babel-v4-panels--end">
                 <div className="babel-end-main">
-                  {breakdown}
                   {words}
+                  {total}
                 </div>
                 <div className="babel-end-side">
                   <SegmentedTabs
@@ -327,6 +334,11 @@ export default function BabelSummary() {
         </BabelScroll>
       </div>
       {isMobile && <div className="screen-actions">{actions}</div>}
+      {detail && score && (
+        <PointsWindow title={t("arcade.end.finalScore")} onClose={() => setDetail(false)}>
+          <BabelScoreBreakdown score={score} results={results} cards={allCards} coins={coins} full />
+        </PointsWindow>
+      )}
     </>
   );
 }

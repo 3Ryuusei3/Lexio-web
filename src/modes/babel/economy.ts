@@ -544,6 +544,14 @@ export interface ScoreBreakdown {
  * Coins (spendable until the end) and the no-errors bonus are added only in
  * the final score (computeScore).
  */
+/** What multiplies or takes from a floor's points once it is over, or only in
+ *  the run's (MODO LEXIO, Austero, Fiebre): its goal didn't see it */
+const OUT_OF_GOAL = ["bonusFloor", "hotFloor", "eliteFloor", "fate", "lexio", "austere", "fever"];
+
+/** The points a floor made towards its goal */
+export const goalPoints = (r: FloorResult): number =>
+  r.points - OUT_OF_GOAL.reduce((n, id) => n + (r.pointsFrom?.extra[id] ?? 0), 0);
+
 export const runPoints = (floors: FloorResult[], e: BabelEffects): number =>
   computeScore(floors, 0, e, 1).total;
 

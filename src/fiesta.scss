@@ -5092,7 +5092,7 @@ button.fiesta-fish.is-gold {
 .mobile .modal .modal__content.fiesta-picker {
   width: calc(100vw - 1.25rem);
   // (the ribbon above, the phone's bars and the overlay's own padding)
-  height: calc(100dvh - 5.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  height: calc(100dvh - 5.5rem - env(safe-area-inset-top) - var(--nav-safe));
   max-height: none;
   margin-block: auto;
   padding: 2.5rem 0.75rem 0.75rem;
@@ -5177,7 +5177,7 @@ button.fiesta-fish.is-gold {
 // podium keeps its frame, its ribbon sits on the top edge)
 html.mobile body .game__container.fiesta-phone:not(.fiesta-phone--podium) {
   margin: 0;
-  padding: calc(0.625rem + env(safe-area-inset-top, 0px)) 0.75rem calc(0.625rem + env(safe-area-inset-bottom, 0px));
+  padding: calc(0.625rem + env(safe-area-inset-top, 0px)) 0.75rem calc(0.625rem + var(--nav-safe));
   border: 0;
   border-radius: 0;
   box-shadow: none;

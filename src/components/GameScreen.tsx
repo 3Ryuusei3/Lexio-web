@@ -7,6 +7,7 @@ import {
   noteReveal,
   noteRoundClock,
   noteRoundPoints,
+  noteWordScores,
 } from "../history/recorder";
 import { seeded, useGiftHints, useGiftLetters } from "../utils/giftHints";
 import ScreenSign from "../atoms/ScreenSign";
@@ -43,6 +44,8 @@ import { boardPointsOf, goldHintBonus, goldHintWords, goldenBonus, goldenWordsOf
 import useGoldHintsSound from "../hooks/useGoldHintsSound";
 import { LEXIO_BANNER_MS, allowedHints, uniqueHints, type Hint } from "../modes/arcade/lexio";
 import { failFate } from "../modes/arcade/run";
+import { arcadeWordScores } from "../modes/arcade/wordScores";
+import type { WordScores } from "../types/WordScore";
 import useArcadeStore from "../store/useArcadeStore";
 import useLightning from "../hooks/useLightning";
 import { WORDLIST_COLUMNS, wordColumn } from "../utils/wordColumns";
@@ -585,6 +588,11 @@ export default function GameScreen() {
   const shownPoints = isBabel ? babel.points : currentPoints;
   const correctWordsPoints = useCallback(() => shownPoints, [shownPoints]);
 
+  /** A word's letters, with nothing else */
+  const letterPoints = useMemo(() => {
+    const points = getLanguageConstants(playLanguage).POINTS_PER_LETTER as Record<string, number>;
+    return (w: string) => w.split("").reduce((sum, l) => sum + (points[l] ?? 0), 0);
+  }, [playLanguage]);
   // Points of each word (its row shows them): BABEL with the cards
   const wordPoints = useMemo(() => {
     const POINTS_PER_LETTER = getLanguageConstants(playLanguage)
@@ -1053,6 +1061,20 @@ export default function GameScreen() {
   arcadeExtraRef.current = arcadeRound.lexioExtra;
   const arcadeGoldRef = useRef(0);
   arcadeGoldRef.current = arcadeRound.goldExtra;
+  const arcadeScoresRef = useRef<WordScores>({});
+  arcadeScoresRef.current = useMemo(
+    () =>
+      isArcade
+        ? arcadeWordScores(correctWords, wordPoints, arcadeRound.lexioWords, goldenWords, {
+            letters: letterPoints,
+            tiers: arcadeRound.lexioTiers,
+            // (every board has an X tile: it only doubles with FICHA DE ORO)
+            tile: arcadeFx.xDouble ? xLetter : null,
+            goldHints: arcadeRound.goldHints,
+          })
+        : {},
+    [isArcade, correctWords, wordPoints, letterPoints, arcadeRound.lexioWords, arcadeRound.lexioTiers, arcadeRound.goldHints, goldenWords, xLetter, arcadeFx.xDouble],
+  );
   const arcadeWrongWord = arcadeRound.wrongWord;
 
   // (RELOJ VORAZ: one of the board's longest words found)
@@ -1128,6 +1150,15 @@ export default function GameScreen() {
   useEffect(() => {
     if (mode === "game") noteRoundPoints(shownPoints);
   }, [mode, shownPoints]);
+  const babelScores = useBabelStore((st) => (isBabel ? st.wordScores : null));
+  useEffect(() => {
+    if (mode !== "game") return;
+    noteWordScores(
+      isArcade
+        ? arcadeScoresRef.current
+        : (babelScores ?? Object.fromEntries(correctWords.map((w) => [w, { p: wordPoints(w) }]))),
+    );
+  }, [mode, isArcade, babelScores, correctWords, wordPoints, arcadeRound.lexioWords]);
 
   // Resetear la bandera al entrar en modo game (nueva ronda)
   useEffect(() => {
@@ -1363,6 +1394,7 @@ export default function GameScreen() {
       effects: arcadeFx,
       roundTime: baseDuration,
       longestFound: arcadeLongestFound,
+      wordScores: arcadeScoresRef.current,
     });
     const { run } = useArcadeStore.getState();
     // Rooms: the host moves everyone on (its run is the group's)

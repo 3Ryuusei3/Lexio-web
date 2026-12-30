@@ -4,6 +4,55 @@
     "text": "WE HAVE LOGGED IT SO WE CAN FIX IT. GO BACK TO THE START AND KEEP PLAYING.",
     "home": "BACK TO THE START"
   },
+  "wordPoints": {
+    "all": "ALL {{n}} WORDS!",
+    "some": "{{n}} OF {{total}} WORDS",
+    "besides": "PLUS",
+    "speed": "SPEED",
+    "speedDetail": "{{s}} S LEFT",
+    "challenges_one": "{{count}} CHALLENGE",
+    "challenges_other": "{{count}} CHALLENGES",
+    "challengesDetail": "TRICKY LETTERS",
+    "perfect": "PERFECT",
+    "perfectDetail": "EVERY WORD",
+    "board": "{{pct}} %",
+    "boardDetail": "OF THE BOARD DONE",
+    "level": "LEVEL {{level}}",
+    "levelDetail": "FOR PASSING IT",
+    "threshold": "THRESHOLD",
+    "thresholdDetail": "LEVEL {{level}} AND ITS ★",
+    "score": "YOUR SCORE",
+    "scoreRoom": "YOUR TEAM'S SCORE",
+    "inEra": "IN THE ERA",
+    "life": {
+      "points": "POINTS",
+      "pointsDetail": "TOWARDS THE GOAL",
+      "goalDetail": "WHAT WAS ASKED"
+    },
+    "why": {
+      "title": "WHERE THEY COME FROM",
+      "open": "WHERE THE POINTS COME FROM",
+      "adds": "ADDED",
+      "takes": "TAKEN AWAY",
+      "word": "THIS WORD",
+      "words": "THE WORDS",
+      "meaning": "WHAT IT MEANS",
+      "count_one": "{{count}} WORD",
+      "count_other": "{{count}} WORDS",
+      "letters": "LETTERS",
+      "golden": "GOLDEN WORD",
+      "goldenDetail": "THE ONE WITH THIS BOARD'S PRIZE",
+      "goldHint": "GOLDEN HINT",
+      "goldHintDetail": "THE GOLDEN WORD GAVE ITS HINT",
+      "lexio1": "LEXIO MODE",
+      "lexio1Detail": "FOUND IN LEXIO MODE",
+      "lexio2": "SUPER LEXIO",
+      "lexio2Detail": "FOUND IN SUPER LEXIO",
+      "lexio3": "HYPER LEXIO",
+      "lexio3Detail": "FOUND IN HYPER LEXIO",
+      "goldTileDetail": "IT USES THE LETTER MARKED WITH AN X"
+    }
+  },
   "common": {
     "play": "PLAY",
     "playAgain": "PLAY AGAIN",
@@ -1563,15 +1612,13 @@
     },
     "life": {
       "title": "EXTRA LIFE!",
-      "text": "FLOOR {{floor}} WASN'T PASSED, BUT YOU HAD AN EXTRA LIFE: THE FLOOR IS PLAYED AGAIN.",
       "left_one": "{{count}} LIFE LEFT",
       "left_other": "{{count}} LIVES LEFT",
       "left_zero": "NO LIVES LEFT",
+      "again": "FLOOR {{floor}} AGAIN",
       "retry": "PLAY FLOOR {{floor}} AGAIN",
       "goal": "GOAL",
-      "short": "YOU MISSED BY",
-      "shortValue": "{{n}} PTS",
-      "missed": "WORDS THAT GOT AWAY ({{n}})"
+      "short": "YOU MISSED BY"
     },
     "event": {
       "title": "EVENT!",
@@ -1735,6 +1782,9 @@
       "skip": "SKIP",
       "next": "SEE SUMMARY",
       "tabPoints": "POINTS",
+      "coinsTile_one": "{{count}} COIN",
+      "coinsTile_other": "{{count}} COINS",
+      "coinsTileDetail": "{{p}} POINTS EACH",
       "tabCoins": "COINS",
       "multipliers": "MULTIPLIERS",
       "climb": "CLIMBING",
@@ -1750,7 +1800,8 @@
         "words": "WORDS",
         "cards": "CARDS",
         "time": "TIME",
-        "floor": "FLOOR"
+        "floor": "FLOOR",
+        "coins": "COINS"
       },
       "mult": {
         "base": "TO START",
@@ -2210,9 +2261,6 @@
     "retosNone": "NO CHALLENGES: JUST THE LETTERS",
     "new": "NEW",
     "noLife": "NO LIFE SPENT",
-    "lifeText": "LEVEL {{level}} WASN'T CLEARED, BUT YOU HAD A LIFE: THE LEVEL IS PLAYED AGAIN WITH ANOTHER BOARD.",
-    "statMissingPts": "POINTS SHORT",
-    "missed": "YOU MISSED ({{n}})",
     "repeatLevel": "PLAY LEVEL {{level}} AGAIN",
     "next": {
       "title": "NEXT: LEVEL {{level}}",
@@ -2283,7 +2331,6 @@
     "ruleGood": "FOR YOU",
     "ruleBad": "AGAINST YOU",
     "netTitle": "THE NET CATCHES YOU!",
-    "netText": "LEVEL {{level}} WASN'T CLEARED, BUT THIS ERA'S NET GIVES YOU ANOTHER GO: THE LEVEL IS PLAYED AGAIN WITH ANOTHER BOARD.",
     "eraRoundNet": "NET",
     "eraRepeatedNote": "LEVEL {{level}} · {{why}}: NO POINTS",
     "rules": {

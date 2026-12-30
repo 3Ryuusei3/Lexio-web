@@ -273,6 +273,7 @@ const prepareFloor = (floor: number, fresh = true) => {
     lexio: null,
     floorLexio: 0,
     floorFever: 0,
+    wordScores: {},
     carriedSeconds: 0,
     floorBonus: 0,
     floorPoints: 0,
@@ -1899,8 +1900,10 @@ export const roomVoters = () => {
 export const continueAfterScore = () => {
   const run = useBabelStore.getState();
   if (run.phase !== "score") return;
-  // (the event's extra floor too: its summary like any other floor)
+  // The floor's points have its words too: nothing left for a summary (its
+  // phase stays for older apps and saved runs)
   run.patch({ phase: "summary" });
+  continueAfterSummary();
 };
 
 export const continueAfterSummary = () => {

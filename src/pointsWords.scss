@@ -1,0 +1,846 @@
+// A round's words with their points, what it gave besides and the score at
+// the foot (INFINITO, BABEL). One look for all: dark tiles, yellow words,
+// cream numbers. No coloured edges to tell things apart, nor MODO LEXIO's
+// ×N, that left no room for a long word (both asked for by the user)
+
+.points-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+  margin-top: 0.875rem;
+}
+
+.babel-panel.points-words {
+  padding: 1.125rem 0.4375rem 0.625rem;
+}
+.points-words__list {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(var(--rows), auto);
+  gap: 0.25rem;
+  width: 100%;
+  margin: auto 0;
+  padding: 0;
+  list-style: none;
+
+  > li {
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+  }
+}
+.points-words__word {
+  --word: var(--clr-accent-primary);
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.1875rem;
+  min-width: 0;
+  padding: 0.25rem 0.375rem;
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  line-height: 1.15;
+  white-space: nowrap;
+  text-decoration: none;
+  color: var(--word) !important;
+  background: #4b1a92;
+  border: 0.09375rem solid var(--clr-ink);
+  border-radius: 0.4375rem;
+  background-clip: padding-box;
+
+  b {
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    color: var(--clr-cream);
+  }
+  @media (hover: hover) {
+    &:hover {
+      background-color: #5d28ab;
+    }
+  }
+  &:focus-visible {
+    outline: 0.125rem solid var(--clr-accent-primary);
+  }
+
+  &.is-other {
+    --word: var(--clr-cream);
+  }
+  // The missed: only their outline, in their place
+  &.is-missed {
+    --word: var(--clr-text-terciary);
+    background: none;
+    border: 0.09375rem dashed rgb(167 151 191 / 0.45);
+  }
+  &.is-golden {
+    --word: #4a2600;
+    background: #e9b22c;
+
+    b {
+      color: #4a2600;
+    }
+    @media (hover: hover) {
+      &:hover {
+        background-color: #f7c84a;
+      }
+    }
+  }
+}
+// Phones: close to the word, however tall the screen is (asked for by the
+// user: they grew with it and were mostly air)
+.mobile .points-words__word {
+  min-height: 1.5rem;
+  padding-block: 0.125rem;
+}
+.points-words.is-counting li {
+  animation: points-in 0.24s ease-out both;
+  animation-delay: calc(var(--i) * 28ms);
+}
+.points-words.is-pending li {
+  opacity: 0;
+  animation: none;
+}
+@keyframes points-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.375rem);
+  }
+}
+
+// ── Besides the words ───────────────────────────────────────────────────
+.points-extras {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.points-extras__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-family: var(--font-display);
+  transition: opacity 0.15s;
+
+  > span {
+    text-align: left;
+    color: var(--clr-cream);
+  }
+  small {
+    display: block;
+    margin-top: 0.125rem;
+    font-size: 0.75em;
+    color: var(--clr-text-secondary);
+    opacity: 0.85;
+  }
+  b {
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    color: var(--clr-accent-primary);
+  }
+  &.is-good b {
+    color: var(--clr-still);
+  }
+  &.is-bad b {
+    color: var(--clr-lose);
+  }
+  &.is-pending {
+    opacity: 0;
+  }
+}
+.points-extras--tiles {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 0.5rem;
+
+  .points-extras__item {
+    flex-direction: column;
+    gap: 0.125rem;
+    padding: 0.4375rem 0.125rem 0.375rem;
+    line-height: 1.1;
+    background: var(--clr-dark);
+    border: var(--ink-w) solid var(--clr-ink);
+    border-radius: 0.75rem;
+    background-clip: padding-box;
+
+    > span {
+      font-size: 0.75rem;
+      white-space: nowrap;
+      color: var(--clr-text-secondary);
+    }
+    b {
+      font-size: 1.125rem;
+    }
+  }
+}
+
+// ── The score, at the foot ──────────────────────────────────────────────
+.points-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.5rem 0.875rem;
+  font-family: var(--font-display);
+  line-height: 1;
+  color: var(--clr-ink);
+  // (blue: the score, apart from the yellow words; chosen by the user)
+  background: var(--clr-win);
+  border: var(--ink-w) solid var(--clr-ink);
+  border-radius: 0.875rem;
+  background-clip: padding-box;
+  box-shadow: 0 0.25rem 0 var(--clr-ink);
+  transition:
+    color 0.2s,
+    background-color 0.2s;
+
+  b {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    font-size: 1.75rem;
+    font-weight: 400;
+  }
+  small {
+    font-size: 0.8125rem;
+  }
+  > span {
+    display: grid;
+    gap: 0.1875rem;
+    font-size: 0.75rem;
+    text-align: right;
+  }
+  strong {
+    font-size: 1.375rem;
+    font-weight: 400;
+  }
+  &.is-pending {
+    color: transparent;
+    background-color: var(--clr-dark);
+  }
+}
+.points-layout__note {
+  margin: -0.25rem 0 0;
+  font-size: 0.75rem;
+  text-align: center;
+  color: var(--clr-lose);
+}
+
+// ── Computers: the words | what else, with the score under it ───────────
+html:not(.mobile) {
+  .points-layout {
+    display: grid;
+    flex: 1 1 0;
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+    gap: 1.25rem;
+    min-height: 0;
+    margin-top: 0.25rem;
+  }
+  .points-layout__side {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    min-width: 0;
+    min-height: 0;
+  }
+  .babel-panel.points-words {
+    min-height: 0;
+    padding: 1.375rem 1rem 1rem;
+  }
+  .points-words__list {
+    flex: 1 1 0;
+    min-height: 0;
+    grid-template-rows: repeat(var(--rows), minmax(0, 3.75rem));
+    align-content: center;
+    gap: 0.375rem 0.5rem;
+  }
+  .points-words__word {
+    gap: 0.5rem;
+    padding: 0.1875rem 0.75rem;
+    font-size: 1.25rem;
+    border-width: 0.125rem;
+    border-radius: 0.5625rem;
+  }
+  .points-extras__panel {
+    flex: 1 1 auto;
+    padding: 1.375rem 1.25rem 1rem;
+
+    .points-extras {
+      flex: 1 1 auto;
+      justify-content: space-evenly;
+      gap: 0.25rem;
+    }
+  }
+  .points-extras:not(.points-extras--tiles) .points-extras__item {
+    font-size: 1.25rem;
+
+    small {
+      font-size: 0.875rem;
+    }
+    b {
+      font-size: 1.625rem;
+    }
+  }
+  .points-bar {
+    padding: 0.75rem 1.125rem;
+
+    b {
+      font-size: 2.25rem;
+    }
+    small {
+      font-size: 1rem;
+    }
+    > span {
+      font-size: 0.9375rem;
+    }
+    strong {
+      font-size: 1.75rem;
+    }
+  }
+}
+.mobile .points-layout__side {
+  display: contents;
+}
+
+// ── The game's end (INFINITO): the last level's words with the eras ────
+.arcade-final__words > .points-words {
+  flex: 1 1 auto;
+}
+.mobile .arcade-final__words .points-words__word {
+  min-height: 1.5rem;
+}
+html:not(.mobile) .arcade-screen--final .arcade-era-score.is-split {
+  flex: 1 1 0;
+
+  > .babel-panel {
+    flex: 1 1 0;
+  }
+  .arcade-final__side {
+    gap: 1.5rem;
+    min-height: 0;
+  }
+  .arcade-final__words {
+    min-height: 0;
+  }
+  .points-bar {
+    flex: none;
+
+    > span {
+      gap: 0.25rem;
+      font-size: 1.5rem;
+      text-align: left;
+    }
+    small {
+      font-size: 0.875rem;
+      opacity: 0.7;
+    }
+  }
+  .points-words__word {
+    padding-inline: 0.5rem;
+    font-size: 1.0625rem;
+  }
+}
+
+// ── BABEL: the floor's sum before its multiplier (it opens into all of it)
+html .babel-floor-sum,
+html .babel-floor-sum:hover,
+html .babel-floor-sum:active {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  min-width: 0;
+  padding: 0.4375rem 0.4375rem 0.4375rem 0.875rem;
+  font-family: var(--font-display);
+  line-height: 1;
+  text-align: left;
+  color: var(--clr-ink);
+  // (yellow: what it all adds, chosen by the user; the score, blue)
+  background: var(--clr-accent-primary);
+  border: var(--ink-w) solid var(--clr-ink);
+  border-radius: 0.875rem;
+  background-clip: padding-box;
+  box-shadow: none;
+  transform: none;
+  transition: background-color 0.12s;
+
+  > b {
+    font-size: 1.375rem;
+    font-weight: 400;
+  }
+  > span {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.4375rem 0.625rem;
+    font-size: 0.875rem;
+    color: var(--clr-ink);
+    background: var(--clr-lose);
+    border: 0.125rem solid var(--clr-ink);
+    border-radius: 0.5rem;
+    background-clip: padding-box;
+  }
+  &.is-pending {
+    background: var(--clr-dark);
+
+    > * {
+      opacity: 0;
+    }
+  }
+}
+.babel-floor-sum__chevron {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+@media (hover: hover) {
+  html .babel-floor-sum:hover {
+    background-color: #ffe07a;
+  }
+}
+html:not(.mobile) .babel-floor-sum {
+  padding: 0.625rem 0.625rem 0.625rem 1.125rem;
+
+  > b {
+    font-size: 1.75rem;
+  }
+  > span {
+    font-size: 1.25rem;
+  }
+}
+// The box as tall as the window gives, the words and the rest share it out
+html:not(.mobile) .babel-screen--score:not(.arcade-screen) {
+  height: var(--box-h);
+
+  > .points-layout {
+    margin-block: 0.5rem 0;
+  }
+}
+
+// Its window: every line, then what the multiplier is made of
+.babel-floor-detail {
+  section + section,
+  &__groups + section {
+    margin-top: 1rem;
+  }
+  h3 {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 0 0 0.25rem;
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    font-weight: 400;
+    color: var(--clr-accent-primary);
+
+    b {
+      font-weight: 400;
+    }
+  }
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  &__groups li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2rem;
+    padding: 0.1875rem 0;
+    font-family: var(--font-display);
+    font-size: 0.9375rem;
+    text-align: left;
+    color: var(--clr-cream);
+    border-top: 0.0625rem solid rgb(255 255 255 / 0.1);
+
+    > span:not(.babel-score__tile) {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    small {
+      color: var(--clr-text-secondary);
+    }
+    > b {
+      flex: none;
+      font-weight: 400;
+    }
+    .is-minus {
+      color: var(--clr-lose);
+    }
+  }
+  &__coins {
+    margin: 0.5rem 0 0;
+    font-family: var(--font-display);
+    font-size: 0.875rem;
+    color: var(--clr-text-secondary);
+  }
+}
+html:not(.mobile) .babel-floor-detail__groups {
+  column-count: 2;
+  column-gap: 2rem;
+
+  section {
+    break-inside: avoid;
+    margin: 0 0 1rem;
+  }
+}
+
+// ── BABEL's end: the last floor's words, the sum and the final score ────
+.babel-end-total {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+
+  .points-bar > span {
+    font-size: 1rem;
+    text-align: left;
+  }
+}
+.babel-floor-detail__note {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  text-align: left;
+  color: var(--clr-text-secondary);
+}
+html:not(.mobile) .babel-end-main {
+  > .babel-v4-words {
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+
+    > .points-words {
+      flex: 1 1 auto;
+    }
+  }
+  .points-words__list {
+    grid-template-rows: repeat(var(--rows), minmax(1.75rem, 3rem));
+    gap: 0.3125rem 0.375rem;
+  }
+  .points-words__word {
+    padding: 0.125rem 0.5rem;
+    font-size: 1rem;
+  }
+  .babel-end-total .points-bar > span {
+    font-size: 1.375rem;
+  }
+}
+html:not(.mobile) .babel-floor-detail__groups.is-single {
+  column-count: 1;
+}
+
+.points-words__word {
+  // (Mano fría and the like: it gave nothing)
+  &.is-zero:not(.is-golden) {
+    --word: var(--clr-text-secondary);
+
+    > span {
+      text-decoration: line-through;
+      text-decoration-thickness: 0.09em;
+    }
+    b {
+      color: var(--clr-text-secondary);
+    }
+  }
+}
+
+// A found word and the title are buttons: they tell why (PointsWhy)
+button.points-words__word,
+button.points-words__word:hover,
+button.points-words__word:active {
+  width: 100%;
+  letter-spacing: inherit;
+  text-align: left;
+  box-shadow: none;
+  transform: none;
+}
+@media (hover: hover) {
+  button.points-words__word:not(.is-golden):hover {
+    background: #5d28ab;
+  }
+}
+html .points-words__title,
+html .points-words__title:hover,
+html .points-words__title:active {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  transform: none;
+
+  // (a finger's room around it)
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -0.75rem;
+  }
+  svg {
+    flex: none;
+    width: 0.625em;
+    height: 0.625em;
+  }
+}
+@media (hover: hover) {
+  .babel-panel__label:has(> .points-words__title:hover) {
+    background: #ffe07a;
+  }
+}
+
+// ── Why a word gave its points (the window) ─────────────────────────────
+.word-why {
+  &__tiles {
+    display: flex;
+    justify-content: center;
+    gap: 0.25rem;
+    margin: 0 0 0.75rem;
+
+    > span {
+      display: flex;
+      flex: 0 1 2.5rem;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      padding: 0.25rem 0 0.1875rem;
+      font-family: var(--font-display);
+      font-size: 1.375rem;
+      line-height: 1;
+      color: var(--clr-ink);
+      background: var(--clr-cream);
+      border: 0.125rem solid var(--clr-ink);
+      border-radius: 0.5rem;
+      background-clip: padding-box;
+      box-shadow: 0 0.1875rem 0 var(--clr-ink);
+    }
+    // (a golden word, or its gold letters: the game's gold, the letter white
+    // with an ink outline to be read on it; asked for by the user)
+    > .is-gold {
+      color: #fff;
+      text-shadow:
+        0.0625rem 0.0625rem 0 var(--clr-ink),
+        -0.0625rem 0.0625rem 0 var(--clr-ink),
+        0.0625rem -0.0625rem 0 var(--clr-ink),
+        -0.0625rem -0.0625rem 0 var(--clr-ink),
+        0.09375rem 0 0 var(--clr-ink),
+        -0.09375rem 0 0 var(--clr-ink),
+        0 0.09375rem 0 var(--clr-ink),
+        0 -0.09375rem 0 var(--clr-ink);
+      background: linear-gradient(
+        175deg,
+        #fff4b8 0%,
+        #f7d04a 22%,
+        #d99a06 48%,
+        #b87400 62%,
+        #e8b52a 85%,
+        #ffe27a 100%
+      );
+    }
+    small {
+      margin-top: 0.0625rem;
+      font-size: 0.75rem;
+    }
+  }
+  ul.word-why__lines {
+    display: grid;
+
+    li {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      column-gap: 0.625rem;
+      padding: 0.4375rem 0;
+      font-family: var(--font-display);
+      font-size: 1rem;
+      line-height: 1.15;
+      text-align: left;
+      color: var(--clr-cream);
+      border-top: 0.0625rem solid rgb(255 255 255 / 0.12);
+    }
+    li:first-child {
+      border-top: 0;
+    }
+    // (with no card's sign, from the edge)
+    li > span:first-child:not(.babel-score__tile) {
+      grid-column: 1 / 3;
+    }
+    small {
+      display: block;
+      margin-top: 0.125rem;
+      font-size: 0.75rem;
+      color: var(--clr-text-secondary);
+    }
+    b {
+      font-size: 1.25rem;
+      font-weight: 400;
+      font-variant-numeric: tabular-nums;
+      color: var(--clr-accent-primary);
+    }
+  }
+  &__words {
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: 1 / -1;
+    gap: 0.25rem;
+    margin-top: 0.375rem;
+
+    > span {
+      padding: 0.1875rem 0.4375rem;
+      font-size: 0.8125rem;
+      line-height: 1.1;
+      color: var(--clr-accent-primary);
+      background: #4b1a92;
+      border-radius: 0.375rem;
+    }
+    i {
+      font-style: normal;
+      color: var(--clr-cream);
+    }
+  }
+  h3.is-minus,
+  ul.word-why__lines b.is-minus {
+    color: #ff9dc0;
+  }
+  .points-bar.word-why__total {
+    margin: 0.875rem 0 0;
+
+    > span {
+      font-size: 1rem;
+      text-align: left;
+    }
+  }
+  .btn.word-why__meaning {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    width: 100%;
+    margin-top: 0.75rem;
+    font-size: 1rem;
+    text-decoration: none;
+
+    svg {
+      width: 0.625em;
+      height: 0.625em;
+    }
+  }
+}
+html:not(.mobile) .modal__content.word-why {
+  width: 27rem;
+  max-width: calc(100vw - 4rem);
+
+  &.word-why--all {
+    width: 54rem;
+
+    &.is-single {
+      width: 32rem;
+    }
+  }
+  .word-why__sides {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 2.25rem;
+
+    section + section {
+      margin-top: 0;
+    }
+  }
+}
+
+// ── An extra life spent: played again, and the lives left ───────────────
+.points-bar.life-used__bar {
+  justify-content: center;
+  background: var(--clr-lose);
+
+  .babel-heart {
+    flex: none;
+    width: 1.625rem;
+    height: 1.625rem;
+    fill: currentColor;
+  }
+  > strong {
+    font-size: 1.25rem;
+  }
+}
+html:not(.mobile) .points-bar.life-used__bar {
+  padding-block: 1.125rem;
+
+  .babel-heart {
+    width: 2rem;
+    height: 2rem;
+  }
+  > strong {
+    font-size: 1.5rem;
+  }
+}
+html:not(.mobile) .babel-screen--life {
+  height: var(--box-h);
+
+  > .points-layout {
+    margin-block: 0.5rem 0;
+  }
+}
+
+// ── The history: the same tiles, in the board's window ─────────────────
+.history-board__word {
+  margin: 0 0 1.125rem;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+  text-align: center;
+  color: var(--h-tone, var(--clr-accent-primary));
+}
+// (beat the phones' own text sizes in a window)
+.mobile .modal .modal__content {
+  .history-board__word {
+    margin: 0 0 1rem;
+    font-size: 1.75rem;
+  }
+  .history-board .babel-panel__label {
+    font-size: 0.8125rem;
+  }
+}
+// The words' box takes the window's height, the words in its middle
+.mobile .history-board-modal--screen > .history-board > .points-words {
+  flex: 1 1 auto;
+}
+.history-board {
+  .points-words__word {
+    // (the others' words, blue here, as its legend says)
+    &.is-other {
+      --word: var(--clr-win);
+    }
+    &.is-uncounted > span {
+      text-decoration: line-through;
+      text-decoration-thickness: 0.09em;
+      opacity: 0.75;
+    }
+  }
+}
+html:not(.mobile) .history-board {
+  .points-words__list {
+    flex: none;
+    grid-template-rows: repeat(var(--rows), 2.125rem);
+  }
+  .points-words__word {
+    padding: 0.125rem 0.5rem;
+    font-size: 1rem;
+  }
+}
