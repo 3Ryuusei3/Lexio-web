@@ -930,17 +930,22 @@ export const RELIC_CROWN_COINS = 10;
 export const VERTIGO_LATE_PCT = 10;
 
 /** Jugada maestra: the words of the length group chosen × this (short
- *  words are most of a board's points, long ones the fewest) */
+ *  words are most of a board's points, long ones the fewest). Up from ×1,25 /
+ *  ×1,5 / ×2,5 on 30 December 2026 (asked for by the user: in real games it
+ *  gave some 5 % of a floor's points) */
 export const MASTER_PLAY: Record<"short" | "mid" | "long", number> = {
-  short: 1.25,
-  mid: 1.5,
-  long: 2.5,
+  short: 2,
+  mid: 4,
+  long: 8,
 };
 /** …improved */
-export const MASTER_PLAY_UP: typeof MASTER_PLAY = { short: 1.5, mid: 2, long: 3.5 };
+export const MASTER_PLAY_UP: typeof MASTER_PLAY = { short: 2.5, mid: 5, long: 10 };
 /** What a group is worth with this card (Eco, `k` 2: what it adds, twice) */
 export const masterPlayFactor = (group: keyof typeof MASTER_PLAY, upgraded = false, k = 1) =>
   1 + ((upgraded ? MASTER_PLAY_UP : MASTER_PLAY)[group] - 1) * k;
+/** Domador: the challenges the boss counts as, besides its floor's own */
+export const TAMER_BOSS = 2;
+export const tamerChallenges = (challenges: number, boss: boolean) => challenges + (boss ? TAMER_BOSS : 0);
 /** Apuesta: what a floor won is × (1 + this): improved, +0,25 more; Eco, twice */
 export const BET_UP = 0.25;
 export const betWin = (tier: { win: number }, upgraded = false, k = 1) =>
@@ -1110,8 +1115,8 @@ export const CARDS: CardDefinition[] = [
     rarity: "common",
     upgradable: true,
     scalable: true,
-    // 4-letter words ×1,5 (mejorada ×2)
-    apply: (e, up, k) => ({ ...e, shortWordMultiplier: 1 + (up ? 1 : 0.5) * k }),
+    // 4-letter words ×2 (mejorada ×2,5; ×1,5 and ×2 until 30 December 2026)
+    apply: (e, up, k) => ({ ...e, shortWordMultiplier: 1 + (up ? 1.5 : 1) * k }),
   },
   {
     id: "longWords",
@@ -1582,7 +1587,10 @@ export const CARDS: CardDefinition[] = [
   },
   // RETADOR
   {
-    // Domador: words × (1 + 0,2 for each challenge of the floor) (mejorado 0,3)
+    // Domador: words × (1 + 0,35 for each challenge of the floor) (mejorado
+    // 0,5); the boss counts as TAMER_BOSS more. (0,2 and 0,3 until 30
+    // December 2026: in real games some 8 % of a floor's points, and nothing
+    // against a boss without challenges)
     id: "tamer",
     kind: "advantage",
     rarity: "rare",
@@ -1591,7 +1599,7 @@ export const CARDS: CardDefinition[] = [
     // (mejorado, Coleccionista too: a floor passed, +2 coins per challenge)
     apply: (e, up, k) => ({
       ...e,
-      tamerPerChallenge: (up ? 0.3 : 0.2) * k,
+      tamerPerChallenge: (up ? 0.5 : 0.35) * k,
       collectorCoins: e.collectorCoins + (up ? 2 : 0) * k,
     }),
   },
@@ -1854,8 +1862,8 @@ export const CARDS: CardDefinition[] = [
     },
   },
   {
-    // Jugada maestra: before each floor, short ×1,25 / mid ×1,5 / long
-    // ×2,5 (never the group of the floor before)
+    // Jugada maestra: before each floor, short ×2 / mid ×4 / long ×8
+    // (never the group of the floor before)
     id: "masterPlay",
     kind: "strategy",
     rarity: "rare",
@@ -2428,8 +2436,10 @@ export const CARDS: CardDefinition[] = [
     }),
   },
   {
-    // Barra pesada: the LEXIO bar asks for 50 % more (Tijeras 25 %) ·
-    // mejorada: every step lasts ×1,25
+    // Barra pesada: the LEXIO bar asks for 20 % more (Tijeras 10 %) ·
+    // mejorada: every step lasts ×1,25. (50 % until 30 December 2026: with
+    // it HIPER LEXIO was out of reach, and LEXIO gave a third of what it
+    // gives without the card: worse than not taking it)
     id: "heavyBar",
     kind: "pact",
     rarity: "common",
@@ -2437,7 +2447,7 @@ export const CARDS: CardDefinition[] = [
     scalable: true,
     apply: (e, up, k) => ({
       ...e,
-      lexioBarFactor: e.lexioBarFactor * (1 + 0.5 * k),
+      lexioBarFactor: e.lexioBarFactor * (1 + 0.2 * k),
       lexioMsFactor: e.lexioMsFactor * (up ? 1.25 : 1),
     }),
   },

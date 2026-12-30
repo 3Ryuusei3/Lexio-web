@@ -27,6 +27,7 @@ import {
   floorEffects,
   withBoard,
   sourceCard,
+  tamerChallenges,
 } from "./cards";
 import {
   BOSS_BY_ID,
@@ -62,6 +63,7 @@ import {
   setBabelWrongWordHandler,
   type FloorOutcome,
 } from "./controller";
+import { addGains } from "./cardGains";
 import { wordCoins, type FloorPointsFrom } from "./economy";
 import {
   barSize,
@@ -160,9 +162,13 @@ export const GOAL_BOOST = 0.25;
 /** …and this against the boss */
 export const GOAL_BOOST_BOSS = 0.5;
 
-export const addSeconds = (n: number) => {
+/** `by`: whose they are, card by card (the end of the run says it) */
+export const addSeconds = (n: number, by: Record<string, number>) => {
   const run = useBabelStore.getState();
-  run.patch({ floorBonus: run.floorBonus + n });
+  run.patch({
+    floorBonus: run.floorBonus + n,
+    floorSecondsBy: addGains(run.floorSecondsBy ?? {}, by),
+  });
 };
 
 export interface BabelLook {
@@ -583,7 +589,7 @@ export default function useBabelFloor({
     ) {
       // Prórroga: short of the goal, a few seconds more (once a floor)
       secondWindRef.current = true;
-      addSeconds(effects.secondWindSeconds);
+      addSeconds(effects.secondWindSeconds, { calm: effects.secondWindSeconds });
       pushFx([{ kind: "seconds", amount: effects.secondWindSeconds, card: "calm" }]);
       sfx("speedUp");
       // Its sign crosses the screen: the clock waits for it
@@ -600,7 +606,7 @@ export default function useBabelFloor({
       // Transfusión: an extra life spent for seconds (once a floor), with
       // Prórroga's sign
       transfusionRef.current = true;
-      addSeconds(effects.transfusionSeconds);
+      addSeconds(effects.transfusionSeconds, { transfusion: effects.transfusionSeconds });
       pushFx([{ kind: "seconds", amount: effects.transfusionSeconds, card: "transfusion" }]);
       sfx("speedUp");
       pauseClock(SCREEN_SIGN_MS / 1000, effects.transfusionSeconds * 1000);
@@ -1034,6 +1040,9 @@ export default function useBabelFloor({
     if (fresh.length === 0) return;
     let seconds = 0;
     let goldenCoins = 0;
+    // (the same, card by card)
+    let secondsBy: Record<string, number> = {};
+    let coinsBy: Record<string, number> = {};
     let withheld = 0;
     // (Fiebre LEXIO: what it takes, from the run's points only)
     let feverLost = 0;
@@ -1041,6 +1050,7 @@ export default function useBabelFloor({
     const challenges = Object.values(useGameStore.getState().gameMechanics ?? {}).filter(
       (on) => on === true,
     ).length;
+    const tamed = tamerChallenges(challenges, isBoss);
     const extraBy: Record<string, number> = {};
     const fx: Parameters<typeof pushFx>[0] = [];
     const now = Date.now();
@@ -1222,6 +1232,8 @@ export default function useBabelFloor({
       // Mano fría: the first seconds' words give nothing (mejorada: their
       // seconds stay)
       if (coldNow && !effects.coldKeepsSeconds) s = Math.min(0, s);
+      else secondsBy = addGains(secondsBy, secBy);
+      coinsBy = addGains(coinsBy, coinBy);
       if (s) {
         // (what took them, if they went; else what gave most)
         const lost = Object.fromEntries(Object.entries(secBy).filter(([, n]) => n < 0));
@@ -1254,9 +1266,9 @@ export default function useBabelFloor({
           Math.min(TREASURER_MAX, Math.floor(useBabelStore.getState().coins / effects.treasurerEvery)),
         );
       }
-      // Domador: more for each challenge of the floor
-      if (!cold && effects.tamerPerChallenge && challenges > 0) {
-        times("tamer", 1 + effects.tamerPerChallenge * challenges);
+      // Domador: more for each challenge of the floor (the boss is some too)
+      if (!cold && effects.tamerPerChallenge && tamed > 0) {
+        times("tamer", 1 + effects.tamerPerChallenge * tamed);
       }
       // Adrenalina: found before the challenges show
       if (
@@ -1375,7 +1387,7 @@ export default function useBabelFloor({
       const r = useBabelStore.getState();
       r.patch({ wordScores: { ...r.wordScores, ...wordScores } });
     }
-    if (seconds) addSeconds(seconds);
+    if (seconds) addSeconds(seconds, secondsBy);
     if (withheld) {
       const r = useBabelStore.getState();
       r.patch({ floorWithheld: (r.floorWithheld ?? 0) + withheld });
@@ -1386,7 +1398,7 @@ export default function useBabelFloor({
     }
     if (goldenCoins) {
       const r = useBabelStore.getState();
-      r.patch({ coins: r.coins + goldenCoins });
+      r.patch({ coins: r.coins + goldenCoins, floorCoinsBy: addGains(r.floorCoinsBy ?? {}, coinsBy) });
     }
     if (isBoss || eliteBase)
       useBabelStore.getState().patch({
@@ -1528,7 +1540,7 @@ export default function useBabelFloor({
       ...(healBy ? { bossHeal: run.bossHeal + healBy } : {}),
     });
     if (effects.wrongWordPenalty) {
-      addSeconds(-effects.wrongWordPenalty);
+      addSeconds(-effects.wrongWordPenalty, { glass: -effects.wrongWordPenalty });
       pushFx([{ kind: "seconds", amount: -effects.wrongWordPenalty, card: "glass" }]);
     }
   }, [echoHeal, effects.wrongWordPenalty, effects.forgiveErrors]);
@@ -1675,7 +1687,7 @@ export default function useBabelFloor({
       }
       if (now - hurryLastRef.current < hurryMs) return;
       hurryLastRef.current = now;
-      addSeconds(-effects.hurrySeconds);
+      addSeconds(-effects.hurrySeconds, { hurry: -effects.hurrySeconds });
       pushFx([{ kind: "seconds", amount: -effects.hurrySeconds, card: "hurry" }]);
     }, 250);
     return () => clearInterval(id);
@@ -1784,7 +1796,7 @@ export default function useBabelFloor({
   useEffect(() => {
     if (!whirlMs) return;
     const id = setInterval(() => {
-      addSeconds(effects.shuffleSeconds);
+      addSeconds(effects.shuffleSeconds, { whirlPact: effects.shuffleSeconds });
       pushFx([{ kind: "seconds", amount: effects.shuffleSeconds, card: "whirlPact" }]);
     }, whirlMs);
     return () => clearInterval(id);

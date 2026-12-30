@@ -671,7 +671,7 @@
         },
         "ladder": {
           "name": "ESCALERA",
-          "desc": "TE SALTAS EL PRÓXIMO PISO (SIN PUNTOS)"
+          "desc": "TE SALTAS EL PRÓXIMO PISO Y TE DA LOS PUNTOS DE TU MEJOR PISO"
         },
         "amulet": {
           "name": "AMULETO",
@@ -833,8 +833,8 @@
       },
       "shorties": {
         "name": "CORTITAS",
-        "desc": "PALABRAS DE 4 LETRAS: ×1,5",
-        "descUp": "PALABRAS DE 4 LETRAS: ×2"
+        "desc": "PALABRAS DE 4 LETRAS: ×2",
+        "descUp": "PALABRAS DE 4 LETRAS: ×2,5"
       },
       "longWords": {
         "name": "LARGUÍSIMAS",
@@ -1212,8 +1212,8 @@
       },
       "masterPlay": {
         "name": "JUGADA MAESTRA",
-        "desc": "EN CADA PISO ELIGES QUÉ VALE MÁS: CORTAS, MEDIAS O LARGAS (HASTA ×2,5)",
-        "descUp": "EN CADA PISO ELIGES QUÉ VALE MÁS: CORTAS, MEDIAS O LARGAS (HASTA ×3,5)"
+        "desc": "EN CADA PISO ELIGES QUÉ VALE MÁS: CORTAS, MEDIAS O LARGAS (HASTA ×8)",
+        "descUp": "EN CADA PISO ELIGES QUÉ VALE MÁS: CORTAS, MEDIAS O LARGAS (HASTA ×10)"
       },
       "wordForge": {
         "name": "FORJADOR DE PALABRAS",
@@ -1302,8 +1302,8 @@
       },
       "tamer": {
         "name": "DOMADOR",
-        "desc": "POR CADA RETO DEL PISO, PALABRAS +20 %",
-        "descUp": "POR CADA RETO DEL PISO, PALABRAS +30 % Y 2 MONEDAS AL SUPERARLO"
+        "desc": "PALABRAS +35 % POR CADA RETO DEL PISO (EL JEFE CUENTA COMO 2)",
+        "descUp": "PALABRAS +50 % Y 2 MONEDAS POR CADA RETO DEL PISO (EL JEFE, COMO 2)"
       },
       "collector": {
         "name": "COLECCIONISTA",
@@ -1444,9 +1444,9 @@
       },
       "heavyBar": {
         "name": "BARRA PESADA",
-        "desc": "LA BARRA LEXIO PIDE UN 50 % MÁS",
+        "desc": "LA BARRA LEXIO PIDE UN 20 % MÁS",
         "perk": "MODO, SÚPER E HIPER LEXIO DURAN ×1,25",
-        "descHalf": "LA BARRA LEXIO PIDE UN 25 % MÁS"
+        "descHalf": "LA BARRA LEXIO PIDE UN 10 % MÁS"
       },
       "lexioCrown": {
         "name": "CORONA LEXIO",
@@ -2131,6 +2131,16 @@
       "batHangs": "BOCA ABAJO · {{s}} s",
       "batStays": "BOCA ABAJO HASTA DERROTARLO"
     },
+    "gains": {
+      "title": "LO QUE DIO CADA CARTA",
+      "hint": "LOS PUNTOS QUE TE FALTARÍAN SIN CADA UNA",
+      "coins_one": "{{n}} MONEDA",
+      "coins_other": "{{n}} MONEDAS",
+      "hints": "DIO PISTAS",
+      "bar": "LLENÓ ANTES LA BARRA LEXIO",
+      "lives": "DIO VIDAS",
+      "none": "NO DA PUNTOS"
+    },
     "trial": {
       "loading": "PREPARANDO LA PRUEBA…",
       "how": {
@@ -2170,7 +2180,6 @@
       "title": "5 MINIJUEGOS",
       "byHits": "SEGÚN TUS ACIERTOS, LOS PREMIOS SERÁN",
       "go": "¡A JUGAR!",
-      "seconds": "{{n}} SEGUNDOS",
       "sameLetters": "MISMAS LETRAS",
       "right": "¡ACIERTO!",
       "wrong": "¡FALLO!",
@@ -2183,9 +2192,7 @@
       "sent": "¡RESPONDIDO!",
       "waitAll": "ESPERANDO A LOS DEMÁS",
       "ready": "¡LISTO!",
-      "readyCount": "LISTOS {{n}} DE {{total}}",
-      "together": "EMPEZÁIS TODOS A LA VEZ, EN {{n}} s COMO MUCHO",
-      "starting": "¡YA EMPIEZA!"
+      "readyCount": "LISTOS {{n}} DE {{total}}"
     },
     "eventPushOne": "EMPUJÓN: CADA PISO QUE QUEDA EMPIEZA CON {{words}} PALABRAS QUE ENSEÑAN UNA LETRA",
     "rank": {

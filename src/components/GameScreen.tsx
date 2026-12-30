@@ -1594,7 +1594,7 @@ export default function GameScreen() {
     const before = lastStrikeRef.current;
     lastStrikeRef.current = lightningPhase;
     if (!stormSeconds || lightningPhase !== "warn" || before === "warn") return;
-    addBabelSeconds(stormSeconds);
+    addBabelSeconds(stormSeconds, { storm: stormSeconds });
     pushFx([{ kind: "seconds", amount: stormSeconds, card: "storm" }]);
   }, [lightningPhase, stormSeconds]);
   const lightning = useMemo(

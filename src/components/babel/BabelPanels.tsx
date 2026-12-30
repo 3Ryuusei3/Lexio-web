@@ -265,7 +265,7 @@ export function BabelCardPeek({
 
 /** The window of one card. Phones: over the whole width, closed with the X on
  *  its corner */
-function PeekWindow({ label, onClose, children }: { label: string; onClose: () => void; children: React.ReactNode }) {
+export function PeekWindow({ label, onClose, children }: { label: string; onClose: () => void; children: React.ReactNode }) {
   const { t } = useTranslation();
   const isMobile = useMobileLayout();
   return (

@@ -22,6 +22,7 @@ import {
   isBonusCard,
   floorEffects,
   MASTER_PLAY,
+  tamerChallenges,
   scholarLetterFor,
   withBoard,
   pickedPlans,
@@ -200,7 +201,7 @@ describe("cards", () => {
     const gold = computeEffects([{ id: "goldenVowels", upgraded: false }]);
     expect(babelWordPoints("casa", P, gold)).toBe(8);
     const shorties = computeEffects([{ id: "shorties", upgraded: false }]);
-    expect(babelWordPoints("casa", P, shorties)).toBe(9);
+    expect(babelWordPoints("casa", P, shorties)).toBe(12);
     const longTongue = computeEffects([{ id: "longTongue", upgraded: false }]);
     expect(babelWordPoints("casa", P, longTongue)).toBe(0);
     expect(babelWordPoints("casas", P, longTongue)).toBe(7);
@@ -404,7 +405,7 @@ describe("economy", () => {
 });
 
 describe("cards of the second batch", () => {
-  it("Erudito triples the hard letters; Larguísimas doubles 6+; Cortitas mejorada triples 4", () => {
+  it("Erudito triples the hard letters; Larguísimas doubles 6+; Cortitas mejorada ×2,5 the 4-letter ones", () => {
     const e = computeEffects([{ id: "scholar", upgraded: false }]);
     // (Z is hard: its points ×3, the rest as they were)
     expect(babelWordPoints("zeta", P, e) - babelWordPoints("zeta", P, BASE_EFFECTS)).toBe(
@@ -426,7 +427,7 @@ describe("cards of the second batch", () => {
     expect(babelWordPoints("pera", P, board)).toBeGreaterThanOrEqual(babelWordPoints("pera", P, e));
     expect(babelWordPoints(top.repeat(4), P, board)).toBe(3 * babelWordPoints(top.repeat(4), P, e));
     const s = computeEffects([{ id: "shorties", upgraded: true }]);
-    expect(babelWordPoints("sale", P, s)).toBe(2 * babelWordPoints("sale", P, BASE_EFFECTS));
+    expect(babelWordPoints("sale", P, s)).toBe(2.5 * babelWordPoints("sale", P, BASE_EFFECTS));
   });
 
   it("Larguísimas (Cosecha inside): coins for long words; Hipoteca and Ladrón set their rules", () => {
@@ -596,7 +597,7 @@ describe("cards of the second batch", () => {
     expect([e("bet", "b100", false), e("bet", "b100", true), e("bet", "b100", false, 2)].map((x) => x.betWin)).toEqual([1, 1.25, 2]);
     // (what a lost bet costs stays)
     expect(e("bet", "b100", true, 2).betLoss).toBe(e("bet", "b100", false).betLoss);
-    expect([e("masterPlay", "long", true), e("masterPlay", "short", false, 2)].map((x) => x.lengthMultiplier)).toEqual([3.5, 1.5]);
+    expect([e("masterPlay", "long", true), e("masterPlay", "short", false, 2)].map((x) => x.lengthMultiplier)).toEqual([10, 3]);
     expect(["A", "D", "G"].map((l) => forgePoints(l, {}, "es"))).toEqual([0, 25, 50]);
     expect(["A", "D", "G"].map((l) => forgePoints(l, { up: true }, "es"))).toEqual([25, 50, 75]);
     expect(forgeCoins("G", { up: true, k: 2 }, "es")).toBe(24);
@@ -757,6 +758,8 @@ describe("new cards", () => {
       for (const id of drawChoice([], Math.random, { floor: 4 }))
         expect(["inheritance", "tide", "combo", "rightSize", "pricey", "pocket", "noLives", "collector", "silence"]).not.toContain(id);
     expect(computeEffects([{ id: "tamer", upgraded: true }]).collectorCoins).toBe(2);
+    // (Domador: the boss counts as two challenges, with none of its own too)
+    expect([tamerChallenges(2, false), tamerChallenges(0, true), tamerChallenges(1, true)]).toEqual([2, 2, 3]);
     // LEXIO dorado inside Crono LEXIO
     const clock = computeEffects([{ id: "lexioClock", upgraded: false }]);
     expect([clock.lexioClimbSeconds, clock.lexioCoinEvery]).toEqual([5, 2]);
@@ -1104,7 +1107,7 @@ describe("BABEL LEXIO family", () => {
 
   it("has its pacts: Fiebre halves words outside the steps, Barra pesada a bigger bar", () => {
     expect(fx(["fever"]).lexioOffFactor).toBe(0.5);
-    expect(fx(["heavyBar"]).lexioBarFactor).toBe(1.5);
+    expect(fx(["heavyBar"]).lexioBarFactor).toBe(1.2);
     expect(CARD_BY_ID.fever.multiplier).toBe(2);
     expect(CARD_BY_ID.heavyBar.multiplier).toBe(1.5);
   });

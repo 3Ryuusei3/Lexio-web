@@ -58,7 +58,7 @@ import {
 import { sendBabelAction } from "./room";
 import { CARDS, CARD_BY_ID, canUpgrade, computeEffects, SKIP_CARD, type OwnedCard } from "./cards";
 import { BONUS_FLOOR_TIME, ELITE_TIME } from "./floors";
-import { floorBasePoints, floorsPassed } from "./economy";
+import { floorBasePoints, floorsPassed, legacyScore } from "./economy";
 
 const outcome = {
   words: [],
@@ -633,6 +633,19 @@ describe("BABEL crossroads: elite floors", () => {
       gameDifficulty: "medium",
     });
     useBabelStore.setState({ ...INITIAL_RUN, floor: 3, phase: "next", lives: 0, coins: 0 });
+  });
+
+  it("Escalera: the floor skipped counts as passed, with your best one's points", () => {
+    const played = (floor: number, points: number) => ({
+      floor, points, timeLeft: 5, wordsFound: 9, wordsBeyondGoal: 0, perfect: false, boss: false, coins: 2, passed: true, pactMultiplier: 1,
+    });
+    useBabelStore.setState({ skipNext: true, results: [played(1, 80), played(2, 210), played(3, 120)] });
+    startNextFloor();
+    const run = useBabelStore.getState();
+    expect(run.floor).toBe(5);
+    expect(run.results.at(-1)).toMatchObject({ floor: 4, points: 210, passed: true, pactMultiplier: 1 });
+    // (without its multiplier the whole run counted the old way)
+    expect(legacyScore(run.results)).toBe(false);
   });
 
   it("the elite path: less time; passed, a bonus (it stacks) and rare cards", () => {

@@ -364,6 +364,10 @@ export interface BabelRunState {
   floorPoints: number;
   /** The same, card by card (the floor's score screen shows it) */
   floorPointsBy: Record<string, number>;
+  /** Seconds and coins each card gave (or took) on this floor: the end of
+   *  the run says what each one was worth (cardGains.ts) */
+  floorSecondsBy: Record<string, number>;
+  floorCoinsBy: Record<string, number>;
   /** Ladrón: found words covered again (until someone writes them again) */
   stolenWords: string[];
   /** Ladrón: the found word it is about to cover (it trembles first) */
@@ -508,6 +512,8 @@ export const INITIAL_RUN: BabelRunState = {
   floorBonus: 0,
   floorPoints: 0,
   floorPointsBy: {},
+  floorSecondsBy: {},
+  floorCoinsBy: {},
   stolenWords: [],
   thiefWarn: null,
   coldWords: [],

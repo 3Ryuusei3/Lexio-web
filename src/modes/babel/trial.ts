@@ -54,7 +54,7 @@ export const trialTotal = ({ hits, answers = {} }: Pick<BabelTrial, "hits" | "an
 };
 
 /** A room: the rules of a game go on their own after this (alone they wait) */
-export const TRIAL_HOWTO_MS = 12000;
+export const TRIAL_HOWTO_MS = 20000;
 /** A room: everyone ready, the game starts this long after, so that the news
  *  has reached every screen and it starts on all of them at once */
 export const TRIAL_LEAD_MS = 700;

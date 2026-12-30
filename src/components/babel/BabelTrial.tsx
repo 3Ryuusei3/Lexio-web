@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import Chevron from "../../atoms/Chevron";
+import ClockIcon from "../../atoms/ClockIcon";
 import { usePlayLanguage } from "../../i18n/playLanguage";
 import useBabelStore, { type BabelTrial as Trial, type BabelTrialGame, type EventTier } from "../../store/useBabelStore";
 import useGameStore from "../../store/useGameStore";
@@ -95,20 +96,11 @@ function TrialRules({ game, seconds }: { game: BabelTrialGame; seconds: number }
         )}
       </div>
       <p className="babel-trial__how">{t(`babel.trial.how.${game}`)}</p>
-      <p className="babel-trial__label">{t("babel.trial.seconds", { n: Math.round(seconds) })}</p>
+      <p className="babel-trial__secs">
+        <ClockIcon />
+        {Math.round(seconds)} {t("common.seconds")}
+      </p>
     </>
-  );
-}
-
-/** A room: they all start together, in so many seconds at most */
-function TrialStartsIn({ trial }: { trial: Trial }) {
-  const { t } = useTranslation();
-  const now = useSecondTicks(trial.goAt);
-  const n = Math.max(0, Math.ceil(((trial.goAt ?? 0) - now) / 1000));
-  return (
-    <p className="babel-trial__label babel-trial__together" role="status">
-      {t(trial.startsAt || n === 0 ? "babel.trial.starting" : "babel.trial.together", { n })}
-    </p>
   );
 }
 
@@ -304,7 +296,6 @@ export function BabelTrialPlay({ trial, game }: { trial: Trial; game: TrialGame 
       <div className="babel-trial babel-trial--play">
         {dots}
         <TrialRules key={at} game={round.game} seconds={limit / 1000} />
-        {together && <TrialStartsIn key={`s${at}`} trial={trial} />}
       </div>
     );
   }

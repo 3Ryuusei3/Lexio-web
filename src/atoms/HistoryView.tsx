@@ -35,6 +35,7 @@ import { DifficultyPill, LanguagePill } from "./SmallTags";
 import BabelScoreBreakdown from "../components/babel/BabelScoreBreakdown";
 import ArcadeScoreBreakdown from "../components/arcade/ArcadeScoreBreakdown";
 import type { RunTotals } from "../modes/arcade/run";
+import BabelCardGains from "../components/babel/BabelCardGains";
 import BabelOwnedCards from "../components/babel/BabelOwnedCards";
 import { eventRewards } from "../modes/babel/eventRewards";
 import { BabelCardPeek } from "../components/babel/BabelPanels";
@@ -1122,7 +1123,11 @@ function GameDetailBody({ game }: { game: HistoryGameDetail }) {
             ))}
           {tab === "cards" && (
             <div className="history-detail__cards">
-              <BabelOwnedCards split cards={babelCards} events={babelEvents} onPeek={setPeek} />
+              {floors.length > 0 && breakdown ? (
+                <BabelCardGains cards={babelCards} floors={floors} score={breakdown} events={babelEvents} />
+              ) : (
+                <BabelOwnedCards split cards={babelCards} events={babelEvents} onPeek={setPeek} />
+              )}
             </div>
           )}
           {tab === "players" && seatsPanel}

@@ -11,8 +11,8 @@ import FitText from "../../atoms/FitText";
 import PointsWords from "../../atoms/PointsWords";
 import useLastWordsWithNames from "../../hooks/useLastWordsWithNames";
 import StatBox from "../../atoms/StatBox";
-import { BabelCardsPanel } from "./BabelPanels";
-import BabelOwnedCards from "./BabelOwnedCards";
+import BabelPanel from "../../atoms/BabelPanel";
+import BabelCardGains from "./BabelCardGains";
 import BabelScoreBreakdown from "./BabelScoreBreakdown";
 import PointsWindow from "../../atoms/PointsWindow";
 import { PointsSum } from "./BabelPointsDetail";
@@ -21,7 +21,7 @@ import useBabelSound from "../../modes/babel/useBabelSound";
 import winSound from "../../assets/sounds/win.mp3";
 import gameOverSound from "../../assets/sounds/gameover.mp3";
 import { useClimbing } from "../../modes/babel/climbing";
-import { useCardCount } from "../../modes/babel/useEventRewards";
+import useEventRewards, { useCardCount } from "../../modes/babel/useEventRewards";
 import useBabelStore from "../../store/useBabelStore";
 import useGameStore from "../../store/useGameStore";
 import useGameFields from "../../store/useGameFields";
@@ -45,6 +45,8 @@ const formatDuration = (ms: number) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 };
 
+const NO_SCORE = { coins: 0, noErrors: false };
+
 /** End of a BABEL run: score breakdown, cards and the mode's ranking */
 export default function BabelSummary() {
   const { t, i18n } = useTranslation();
@@ -59,6 +61,7 @@ export default function BabelSummary() {
   const durationMs = useBabelStore((s) => s.durationMs);
   const allCards = useBabelStore((s) => s.cards);
   const cardCount = useCardCount();
+  const events = useEventRewards();
   const coins = useBabelStore((s) => s.coins);
   const results = useBabelStore((s) => s.results);
   const {
@@ -167,6 +170,14 @@ export default function BabelSummary() {
         }
       />
     </div>
+  );
+
+  // What each card gave to the score (asked for by the user: which ones had
+  // been worth it wasn't said anywhere)
+  const gains = (
+    <BabelPanel tone="cyan" label={t("babel.gains.title")} className="babel-gains-panel">
+      <BabelCardGains cards={allCards} floors={results} score={score ?? NO_SCORE} events={events} />
+    </BabelPanel>
   );
 
   // (phones: with the tower's button beside them there is less room)
@@ -303,7 +314,7 @@ export default function BabelSummary() {
               ) : tab === "ranking" ? (
                 ranking
               ) : (
-                <BabelOwnedCards split />
+                gains
               )}
             </>
           ) : (
@@ -323,7 +334,7 @@ export default function BabelSummary() {
                     active={side}
                     onChange={setSide}
                   />
-                  {side === "ranking" ? ranking : <BabelCardsPanel />}
+                  {side === "ranking" ? ranking : gains}
                 </div>
               </div>
             </>

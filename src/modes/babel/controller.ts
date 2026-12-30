@@ -48,6 +48,7 @@ import {
   type OwnedCard,
   type Rarity,
   sourceCard,
+  tamerChallenges,
 } from "./cards";
 import { PLAIN_TIER, eventPower } from "./eventRewards";
 import { TRIAL_HOWTO_MS, TRIAL_LEAD_MS, TRIAL_ROUNDS, hasAnswered, makeTrial, trialEndsAt, trialTier, trialTotal } from "./trial";
@@ -87,7 +88,7 @@ import {
   runPoints,
   floorBasePoints,
   floorBet,
-  floorCoins,
+  floorCoinsParts,
   floorPerfection,
   PERFECT_ELITE_SHARE,
   floorTimeBonus,
@@ -101,6 +102,7 @@ import {
   type FloorResult,
   type ShopOffer,
 } from "./economy";
+import { addGains, floorCoinsByCard } from "./cardGains";
 import { getPlayLanguage } from "../../i18n/playLanguage";
 
 export const FREEZE_SECONDS = 10;
@@ -201,6 +203,16 @@ const prepareFloor = (floor: number, fresh = true) => {
     run.carriedSeconds + run.extraTime,
     groupSize(),
   );
+  // (what each of your cards did to that clock: cardGains.ts)
+  const clockCards: Record<string, number> = {};
+  if (!bonus) {
+    for (const c of run.cards) {
+      const without = floorEffects(computeEffects(run.cards.filter((o) => o !== c)), floor);
+      const bare = floorTime(floor, game.gameDifficulty, without, run.carriedSeconds + run.extraTime, groupSize());
+      const n = Math.round((time - bare) * (elite ? ELITE_TIME : 1));
+      if (n) clockCards[c.id] = n;
+    }
+  }
   const drawn =
     isBoss || umbrella || bonus
       ? {
@@ -278,6 +290,8 @@ const prepareFloor = (floor: number, fresh = true) => {
     floorBonus: 0,
     floorPoints: 0,
     floorPointsBy: {},
+    floorSecondsBy: { ...clockCards, ...gainsOf(startFx, "seconds") },
+    floorCoinsBy: gainsOf(startFx, "coins"),
     stolenWords: [],
     thiefWarn: null,
     coldWords: [],
@@ -308,24 +322,42 @@ const prepareFloor = (floor: number, fresh = true) => {
   });
 };
 
+/** The seconds or coins of these chips, card by card */
+const gainsOf = (fx: Omit<BabelFx, "id">[], kind: BabelFx["kind"]): Record<string, number> => {
+  const by: Record<string, number> = {};
+  for (const f of fx) if (f.kind === kind && f.card) by[f.card] = (by[f.card] ?? 0) + f.amount;
+  return by;
+};
+
 /** Next floor. Rooms: the host's "starting" screen picks the word and starts
  *  the round in the database (everyone goes to the countdown from there) */
 const goToFloor = (floor: number, fresh = true) => {
-  // Escalera: the floor is skipped (passed, no points), never the boss's
+  // Escalera: the floor is skipped, never the boss's. It counts as passed,
+  // with the points of your best one (none until 30 December 2026: nobody
+  // bought it; and, saved without its multiplier, it made the whole run
+  // count the old way, legacyScore)
   const run = useBabelStore.getState();
   if (fresh && run.skipNext && floor < BOSS_FLOOR) {
+    const points = Math.max(
+      0,
+      ...run.results.filter((r) => r.passed && !r.bonus).map((r) => r.points),
+    );
     const skipped: FloorResult = {
       floor,
-      points: 0,
+      points,
       timeLeft: 0,
       wordsFound: 0,
       wordsBeyondGoal: 0,
       perfect: false,
       boss: false,
       coins: 0,
+      passed: true,
+      pactMultiplier: effects().scoreMultiplier,
     };
+    useGameStore.getState().setTotalPoints((p) => p + points);
     run.patch({
       skipNext: false,
+      totalPoints: run.totalPoints + points,
       results: [...run.results, skipped],
       notice: `skipped:${floor}`,
     });
@@ -400,6 +432,8 @@ export const recoverStolenWord = (word: string) => {
     now.patch({
       floorBonus: now.floorBonus + e.recoverSeconds,
       coins: now.coins + e.recoverCoins,
+      floorSecondsBy: addGains(now.floorSecondsBy, { thiefPact: e.recoverSeconds }),
+      floorCoinsBy: addGains(now.floorCoinsBy, { thiefPact: e.recoverCoins }),
     });
     pushFx([
       ...(e.recoverSeconds
@@ -449,9 +483,10 @@ const recordFloor = (o: FloorOutcome, passed: boolean): FloorResult => {
   const isBoss = run.floor >= BOSS_FLOOR;
   // (Coleccionista: the floor's challenges)
   const challenges = Object.values(game.gameMechanics ?? {}).filter((on) => on === true).length;
-  const coins = passed
-    ? floorCoins({ ...o, challenges }, e)
-    : 0;
+  // (Domador mejorado's coins: the boss counts as challenges too)
+  const paidChallenges = e.tamerPerChallenge ? tamerChallenges(challenges, isBoss) : challenges;
+  const coinParts = floorCoinsParts({ ...o, challenges: paidChallenges }, e);
+  const coins = passed ? coinParts.total : 0;
   // Austero: the words past its first ones counted for the goal, not here
   const withheld = run.floorWithheld ?? 0;
   // The event's extra floor: its word points count double · Piso en
@@ -497,6 +532,12 @@ const recordFloor = (o: FloorOutcome, passed: boolean): FloorResult => {
     pactMultiplier: Math.round((e.scoreMultiplier + (run.floorMult ?? 0)) * 100) / 100,
     ...(run.bonusFloor ? { bonus: true } : {}),
   };
+  // What each card gave in seconds and coins, during the floor and now
+  const coinsBy = passed
+    ? addGains(run.floorCoinsBy ?? {}, floorCoinsByCard(coinParts, run.cards))
+    : (run.floorCoinsBy ?? {});
+  if (Object.keys(coinsBy).length) result.coinsBy = coinsBy;
+  if (Object.keys(run.floorSecondsBy ?? {}).length) result.secondsBy = run.floorSecondsBy;
   // Perfeccionista (a perfect floor ×1,25) and Apuesta (the whole floor
   // ×2 if perfect, ÷2 if not; from the floor it was taken on, passed
   // floors only), on the floor's points

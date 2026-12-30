@@ -29,6 +29,7 @@ import { canSteer, isRoomHost, sendBabelAction } from "../../modes/babel/room";
 import { TRIAL_ROUNDS } from "../../modes/babel/trial";
 import { BabelTrialIntro, BabelTrialPlay, TrialMedal, useTrialGame } from "./BabelTrial";
 import { sfx } from "../../utils/sfx";
+import { primeMobileKeyboard } from "../../utils/mobileKeyboard";
 import BabelScroll from "../../atoms/BabelScroll";
 import BabelTopPurse from "../../atoms/BabelTopPurse";
 import { BabelNavArrows } from "../../atoms/BabelReview";
@@ -95,8 +96,16 @@ export default function BabelEvent() {
     mult: String(Math.round(lives * 0.3 * 10) / 10).replace(".", ","),
   };
 
-  const pick = (o: EventOption) =>
-    multi ? sendBabelAction({ type: "event", option: o }) : chooseEvent(o);
+  // (Piso dorado starts at once, with no antesala: this tap opens the
+  // keyboard for it on phones)
+  const pick = (o: EventOption) => {
+    if (o === "bonus") primeMobileKeyboard();
+    chooseEvent(o);
+  };
+  const closeVote = () => {
+    if (leading === "bonus") primeMobileKeyboard();
+    sendBabelAction({ type: "closeEventVote" });
+  };
   const improve = (cardId: string) => {
     if (multi) sendBabelAction({ type: "pick", cardId });
     else setUpgrading(cardId);
@@ -228,7 +237,7 @@ export default function BabelEvent() {
           <button
             type="button"
             className="btn babel-choice__confirm"
-            onClick={() => sendBabelAction({ type: "closeEventVote" })}
+            onClick={closeVote}
           >
             {leading ? t("babel.room.confirmShort") : t("babel.room.closeVote")}
           </button>

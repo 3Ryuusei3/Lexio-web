@@ -686,7 +686,7 @@
         },
         "ladder": {
           "name": "LADDER",
-          "desc": "YOU SKIP THE NEXT FLOOR (NO POINTS)"
+          "desc": "YOU SKIP THE NEXT FLOOR AND GET THE POINTS OF YOUR BEST ONE"
         },
         "amulet": {
           "name": "AMULET",
@@ -848,8 +848,8 @@
       },
       "shorties": {
         "name": "SHORTIES",
-        "desc": "4-LETTER WORDS: ×1.5",
-        "descUp": "4-LETTER WORDS: ×2"
+        "desc": "4-LETTER WORDS: ×2",
+        "descUp": "4-LETTER WORDS: ×2.5"
       },
       "longWords": {
         "name": "LONG ONES",
@@ -1227,8 +1227,8 @@
       },
       "masterPlay": {
         "name": "MASTER PLAY",
-        "desc": "ON EACH FLOOR YOU CHOOSE WHAT PAYS MORE: SHORT, MID OR LONG (UP TO ×2.5)",
-        "descUp": "ON EACH FLOOR YOU CHOOSE WHAT PAYS MORE: SHORT, MID OR LONG (UP TO ×3.5)"
+        "desc": "ON EACH FLOOR YOU CHOOSE WHAT PAYS MORE: SHORT, MID OR LONG (UP TO ×8)",
+        "descUp": "ON EACH FLOOR YOU CHOOSE WHAT PAYS MORE: SHORT, MID OR LONG (UP TO ×10)"
       },
       "wordForge": {
         "name": "WORDSMITH",
@@ -1317,8 +1317,8 @@
       },
       "tamer": {
         "name": "TAMER",
-        "desc": "PER CHALLENGE OF THE FLOOR, WORDS +20 %",
-        "descUp": "PER CHALLENGE OF THE FLOOR, WORDS +30 % AND 2 COINS ON PASSING IT"
+        "desc": "WORDS +35 % PER CHALLENGE OF THE FLOOR (THE BOSS COUNTS AS 2)",
+        "descUp": "WORDS +50 % AND 2 COINS PER CHALLENGE OF THE FLOOR (THE BOSS, AS 2)"
       },
       "collector": {
         "name": "COLLECTOR",
@@ -1459,9 +1459,9 @@
       },
       "heavyBar": {
         "name": "HEAVY BAR",
-        "desc": "THE LEXIO BAR ASKS FOR 50 % MORE",
+        "desc": "THE LEXIO BAR ASKS FOR 20 % MORE",
         "perk": "LEXIO, SUPER AND HYPER LEXIO LAST ×1.25",
-        "descHalf": "THE LEXIO BAR ASKS FOR 25 % MORE"
+        "descHalf": "THE LEXIO BAR ASKS FOR 10 % MORE"
       },
       "lexioCrown": {
         "name": "LEXIO CROWN",
@@ -2146,6 +2146,16 @@
       "batHangs": "UPSIDE DOWN · {{s}} s",
       "batStays": "UPSIDE DOWN UNTIL YOU BEAT IT"
     },
+    "gains": {
+      "title": "WHAT EACH CARD GAVE",
+      "hint": "THE POINTS YOU WOULD MISS WITHOUT EACH ONE",
+      "coins_one": "{{n}} COIN",
+      "coins_other": "{{n}} COINS",
+      "hints": "GAVE HINTS",
+      "bar": "FILLED THE LEXIO BAR SOONER",
+      "lives": "GAVE LIVES",
+      "none": "GIVES NO POINTS"
+    },
     "trial": {
       "loading": "GETTING THE TEST READY…",
       "how": {
@@ -2185,7 +2195,6 @@
       "title": "5 MINIGAMES",
       "byHits": "THE MORE YOU GET RIGHT, THE BETTER THE REWARDS",
       "go": "LET'S PLAY!",
-      "seconds": "{{n}} SECONDS",
       "sameLetters": "SAME LETTERS",
       "right": "RIGHT!",
       "wrong": "WRONG!",
@@ -2198,9 +2207,7 @@
       "sent": "ANSWERED!",
       "waitAll": "WAITING FOR THE REST",
       "ready": "READY!",
-      "readyCount": "{{n}} OF {{total}} READY",
-      "together": "EVERYONE STARTS TOGETHER, IN {{n}} s AT MOST",
-      "starting": "HERE WE GO!"
+      "readyCount": "{{n}} OF {{total}} READY"
     },
     "eventPushOne": "HEAD START: EVERY FLOOR LEFT STARTS WITH {{words}} WORDS SHOWING ONE LETTER",
     "rank": {

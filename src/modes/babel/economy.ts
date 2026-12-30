@@ -61,6 +61,10 @@ export interface FloorResult {
    *  Equilibrista, Fénix, A toda prisa), and card by card */
   cardBonus?: number;
   cardBonusBy?: Record<string, number>;
+  /** Seconds and coins each card gave (or took) on it (since 30 December
+   *  2026: cardGains.ts) */
+  secondsBy?: Record<string, number>;
+  coinsBy?: Record<string, number>;
   /** Played as the elite floor of a crossroads, and the bonus it gave */
   elite?: boolean;
   eliteBonus?: string;
@@ -552,6 +556,16 @@ const OUT_OF_GOAL = ["bonusFloor", "hotFloor", "eliteFloor", "fate", "lexio", "a
 export const goalPoints = (r: FloorResult): number =>
   r.points - OUT_OF_GOAL.reduce((n, id) => n + (r.pointsFrom?.extra[id] ?? 0), 0);
 
+/** All a floor's points, before its multiplier */
+export const floorOwnPoints = (f: FloorResult, e: BabelEffects): number =>
+  f.points +
+  (f.boss ? BOSS_BONUS + f.timeLeft * BOSS_TIME_BONUS_PER_SECOND : floorTimeBonus(f, e)) +
+  (f.perfect ? perfectBonus(e) + (f.perfection ?? 0) + (f.perfectElite ?? 0) : 0) +
+  floorClimbPoints(f, e) +
+  floorCoinPoints(f, e) +
+  (f.bet ?? 0) +
+  (f.cardBonus ?? 0);
+
 export const runPoints = (floors: FloorResult[], e: BabelEffects): number =>
   computeScore(floors, 0, e, 1).total;
 
@@ -572,7 +586,6 @@ export const computeScore = (
   // Each floor × its own multiplier (the pacts it was played with)
   let weighted = 0;
   for (const f of floors) {
-    const before = letters + climb + coinsEarned + time + perfects + bet + cards + boss;
     letters += f.points;
     if (f.boss) {
       boss += BOSS_BONUS + f.timeLeft * BOSS_TIME_BONUS_PER_SECOND;
@@ -585,8 +598,7 @@ export const computeScore = (
     // Apuesta: counted floor by floor, from when the card was taken
     bet += f.bet ?? 0;
     cards += f.cardBonus ?? 0;
-    const own = letters + climb + coinsEarned + time + perfects + bet + cards + boss - before;
-    weighted += own * floorMultiplier(f, floors, e);
+    weighted += floorOwnPoints(f, e) * floorMultiplier(f, floors, e);
   }
   // (Tesoro enterrado: ×2 each)
   const coins = coinsLeft * COIN_VALUE * e.coinValueFactor;
