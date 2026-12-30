@@ -14,7 +14,8 @@ import BabelTower from "../../atoms/BabelTower";
 import { skyGround } from "../../scenes/babelSkies";
 import BabelSky from "../../atoms/BabelSky";
 import useMobileLayout from "../../hooks/useMobileLayout";
-import useBabelStore, { type BabelPhase } from "../../store/useBabelStore";
+import useBabelStore, { type BabelPhase, type BabelRunState } from "../../store/useBabelStore";
+import { goalPoints } from "../../modes/babel/economy";
 import { useClimbing } from "../../modes/babel/climbing";
 import { BOSS_FLOOR, stopAfter, towerLevel } from "../../modes/babel/floors";
 import { noteWin, preloadSfx, sfx, sfxAt } from "../../utils/sfx";
@@ -29,6 +30,7 @@ const FROM: BabelPhase[] = ["choice", "shop", "event", "summary", "score"];
  *  out. Won: the floor played, close; it is won; out.
  *  Lost: the floor played, close; it fills up as far as it got; it falls
  *  short (up); out.
+ *  Life: as lost, then a heart beats in the floor, which is yours again; out.
  *  Crown (the run won): the boss, close; it is beaten (hit) and falls off its
  *  tower; its floor is won; the whole tower (far); the crown lands on it; out.
  *  (lit, once the camera has stopped, 300 + 1100 ms and a bit: drawing it is
@@ -38,6 +40,7 @@ const STEPS = {
   climb: { up: 300, lit: 1450, out: 2450, end: 2650 },
   won: { up: null, lit: 500, out: 2200, end: 2400 },
   lost: { up: null, lit: 400, out: 3800, end: 4000 },
+  life: { up: null, lit: 400, out: 5300, end: 5500 },
   crown: { up: null, lit: 1650, out: 6700, end: 6900 },
 };
 /** Crown: the boss is hit, the camera goes back, the crown falls (and, a
@@ -59,6 +62,10 @@ const LAND_EVERY_MS = 70;
 const STOREYS = 13;
 /** Lost: the floor, as full as it got, empties */
 const SHORT_MS = 1750;
+/** Life: a heart beats in the floor (babel-climb-heart, babelTower.scss),
+ *  then the floor is yours again */
+const HEART_MS = 2700;
+const SAVED_MS = 4100;
 /** Won, lost: the last keys of the floor don't skip it */
 const WON_KEYS_MS = 500;
 /** Won: the little tiles that fly out of the floor */
@@ -75,7 +82,7 @@ const cover = (on: boolean) =>
   document.documentElement.classList.toggle("is-climbing", on);
 
 type Kind = keyof typeof STEPS;
-type Step = "hold" | "up" | "hit" | "lit" | "far" | "crown" | "short" | "out";
+type Step = "hold" | "up" | "hit" | "lit" | "far" | "crown" | "short" | "heart" | "saved" | "out";
 interface Show {
   kind: Kind;
   /** The floor just passed */
@@ -85,7 +92,17 @@ interface Show {
   /** Lost: the floor's points and the ones it asked for */
   points?: number;
   goal?: number;
+  /** Life: the ones left */
+  lives?: number;
 }
+
+/** A floor that fell short of its goal */
+const short = (kind: "lost" | "life", { floor, results, lives }: BabelRunState): Show | null => {
+  const last = results[results.length - 1];
+  const points = last ? goalPoints(last) : 0;
+  const goal = last?.goal ?? 0;
+  return points < goal ? { kind, floor, points, goal, lives } : null;
+};
 
 const BUILD: Show = { kind: "build", floor: 1 };
 
@@ -111,7 +128,8 @@ function Burst({ className = "" }: { className?: string }) {
  *   camera follows and the place you get to lights up.
  * And, from the board to the end (both asked for by the user): `lost`, when
  * the tower wins, the floor fills up as far as its goal was reached, and goes
- * out; `crown`, when you do: the boss falls, its floor is won and the
+ * out (with an extra life, `life`: then a heart beats in it and the floor is
+ * yours to play again); `crown`, when you do: the boss falls, its floor is won and the
  * tower gets its crown, the one it wears on the screen under it.
  * A tap or a key skips it. Each screen of a room plays its own. `hold`: a
  * window is open over it (the card chosen): it waits until it closes.
@@ -149,8 +167,9 @@ export default function BabelClimb({ hold }: { hold: boolean }) {
       )
         play({ kind: "won", floor: s.floor });
       else if (sameRun && prev.phase === "floor" && s.phase === "finished" && !s.won) {
-        const { points = 0, goal = 0 } = s.results[s.results.length - 1] ?? {};
-        play(points < goal ? { kind: "lost", floor: s.floor, points, goal } : null);
+        play(short("lost", s));
+      } else if (sameRun && prev.phase === "floor" && s.phase === "life") {
+        play(short("life", s));
       } else if (sameRun && prev.phase === "floor" && s.phase === "finished" && s.won)
         play({ kind: "crown", floor: BOSS_FLOOR });
       else if (
@@ -203,7 +222,12 @@ export default function BabelClimb({ hold }: { hold: boolean }) {
       }, at.out),
       setTimeout(() => play(null), at.end),
     ];
-    if (kind === "lost") timers.push(setTimeout(() => setStep("short"), SHORT_MS));
+    if (kind === "lost" || kind === "life") timers.push(setTimeout(() => setStep("short"), SHORT_MS));
+    if (kind === "life")
+      timers.push(
+        setTimeout(() => setStep("heart"), HEART_MS),
+        setTimeout(() => setStep("saved"), SAVED_MS),
+      );
     if (kind === "crown")
       timers.push(
         setTimeout(() => setStep("hit"), HIT_MS),
@@ -237,6 +261,12 @@ export default function BabelClimb({ hold }: { hold: boolean }) {
         : kind === "lost"
           ? // (the end's own sound is under it)
             () => {}
+        : kind === "life"
+          ? sfxAt(
+              [HEART_MS, "storey", { volume: 0.5, rate: 1.2 }],
+              [HEART_MS + 600, "storey", { volume: 0.5, rate: 1.2 }],
+              [SAVED_MS, "arrive", { volume: 0.5 }],
+            )
         : sfxAt(
             ...(kind === "build"
               ? Array.from({ length: STOREYS }, (_, i): [number, "storey", { volume: number; rate: number }] => [
@@ -308,11 +338,13 @@ export default function BabelClimb({ hold }: { hold: boolean }) {
     .results.some((r) => r.floor === floor && r.perfect && r.passed !== false && !r.bonus);
   // (the crown starts as any floor won: the boss's)
   const won = show.kind === "won" || crowning;
-  const lost = show.kind === "lost";
+  const life = show.kind === "life";
+  const saved = life && (step === "saved" || step === "out");
+  const lost = show.kind === "lost" || life;
   const { points = 0, goal = 1 } = show;
   // (however close it was, it's seen that it didn't get there)
   const share = Math.min(0.92, Math.max(0, points / goal));
-  const fell = lost && (step === "short" || step === "out");
+  const fell = lost && !saved && (step === "short" || step === "heart" || step === "out");
   const next = floor + 1;
   const lit = step === "lit" || step === "far" || step === "crown" || step === "out";
   const crowned = crowning && (step === "crown" || step === "out");
@@ -329,7 +361,7 @@ export default function BabelClimb({ hold }: { hold: boolean }) {
   const sky = building && step === "hold" ? at + 4 : at;
   return createPortal(
     <div
-      className={`babel-climb is-${step} ${won ? "is-won" : ""} ${crowning ? `is-crowning ${lit ? "is-lit" : ""}` : ""} ${crowned ? "is-crowned" : ""} ${building ? "is-build" : ""} ${lost ? "is-lost" : ""} ${fell ? "is-fell" : ""} ${share > 0.5 ? "is-over" : ""}`}
+      className={`babel-climb is-${step} ${won ? "is-won" : ""} ${crowning ? `is-crowning ${lit ? "is-lit" : ""}` : ""} ${crowned ? "is-crowned" : ""} ${building ? "is-build" : ""} ${lost ? "is-lost" : ""} ${fell ? "is-fell" : ""} ${saved ? "is-saved" : ""} ${share > 0.5 ? "is-over" : ""}`}
       onClick={() => play(null)}
       role="presentation"
       style={{ ...skyGround(bossId), ...(lost ? { "--short": `${((1 - share) * 100).toFixed(1)}%` } : {}) } as CSSProperties}
@@ -359,11 +391,13 @@ export default function BabelClimb({ hold }: { hold: boolean }) {
             quiet={won || !lit}
             atStop={toStop ? floor : undefined}
             crowned={crowned}
+            heart={step === "heart"}
             className="babel-climb__tower"
           />
           {crowned && <Burst className="is-crown" />}
         </div>
         {won && lit && <Burst />}
+        {saved && <Burst className="is-life" />}
       </div>
       <span className="babel-climb__sign" ref={signRef}>
         {fell && (
@@ -372,6 +406,14 @@ export default function BabelClimb({ hold }: { hold: boolean }) {
             <span className="babel-climb__short">
               {t(floor >= BOSS_FLOOR ? "babel.summary.failedBoss" : "babel.summary.failed", { floor, points, goal })}
             </span>
+          </>
+        )}
+        {saved && (
+          <>
+            <strong key="saved" className="screen-ribbon screen-ribbon--green">
+              {t("babel.life.again", { floor })}
+            </strong>
+            <span className="babel-climb__short">{t("babel.life.left", { count: show.lives ?? 0 })}</span>
           </>
         )}
         {crowned && (

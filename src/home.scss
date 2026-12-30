@@ -873,17 +873,6 @@ html:not(.mobile)
   }
 }
 
-// Under the bottom menu: the phone's own bar (to leave the app). Installed,
-// iOS says it takes 0, so there's always a little room (not on the phones
-// with a home button, which are shorter and have no bar)
-:root {
-  --nav-safe: env(safe-area-inset-bottom, 0px);
-}
-@media (display-mode: standalone) and (max-aspect-ratio: 5/9) {
-  :root {
-    --nav-safe: max(env(safe-area-inset-bottom, 0px), 0.875rem);
-  }
-}
 .home-nav {
   position: fixed;
   right: 0;

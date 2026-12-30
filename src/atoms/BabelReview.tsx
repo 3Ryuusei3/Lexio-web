@@ -12,9 +12,9 @@ export const passedViews = (): BabelReviewView[] => {
   const { phase, lastChoice, results } = useBabelStore.getState();
   if (results.length === 0) return [];
   if (phase === "summary") return ["score"];
-  if (phase === "choice") return ["score", "summary"];
+  if (phase === "choice") return ["score"];
   if (phase === "shop" || phase === "event" || phase === "next") {
-    return ["score", "summary", ...(lastChoice ? (["choice"] as const) : [])];
+    return ["score", ...(lastChoice ? (["choice"] as const) : [])];
   }
   return [];
 };

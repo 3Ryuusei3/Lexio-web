@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import RepeatIcon from "../../atoms/RepeatIcon";
 import { useTranslation } from "react-i18next";
 
 import BabelCard, { BabelTileCard, BabelVotes } from "../../atoms/BabelCard";
@@ -490,7 +491,7 @@ export default function BabelShop() {
                   }}
                 >
                   <span className="babel-shop__reroll-icon" aria-hidden="true">
-                    ↻
+                    <RepeatIcon />
                   </span>{" "}
                   {t("babel.shop.reroll", { price: reroll })} <Coin />
                 </button>

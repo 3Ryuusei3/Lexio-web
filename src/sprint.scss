@@ -702,30 +702,26 @@ html:not(.mobile) .sprint-end {
     min-height: 0;
 
     // (the box is already there)
-    > .word-review {
-      justify-content: safe center;
-      max-width: none;
-      min-height: 0;
+    > .points-words {
+      flex: 1 1 auto;
+      width: 100%;
       margin: 0;
       padding: 0;
-      overflow-y: auto;
       background: none;
       border: 0;
       box-shadow: none;
 
-      > p {
+      > .babel-panel__label {
         display: none;
       }
+      // (its rows share the box's height: 24 words over the buttons)
+      > .points-words__list {
+        flex: 0 1 auto;
+        height: 100%;
+        max-height: calc(var(--rows) * 2.4375rem);
+        grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
+      }
     }
-  }
-  .word-review__list {
-    column-gap: 2rem;
-    row-gap: 0;
-    margin: 0;
-  }
-  .word-review__word {
-    font-size: 1.1875rem;
-    line-height: 1.25;
   }
   .history-board__legend {
     margin: 0;

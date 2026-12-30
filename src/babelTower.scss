@@ -424,7 +424,7 @@ html:not(.mobile) .babel-screen--end .top-scores__head {
 .modal.babel-tower-window {
   align-items: stretch;
   // (over it, only what the X needs)
-  padding: calc(1.375rem + env(safe-area-inset-top, 0px)) 0.75rem calc(1.125rem + env(safe-area-inset-bottom, 0px));
+  padding: calc(1.375rem + env(safe-area-inset-top, 0px)) 0.75rem calc(1.125rem + var(--nav-safe));
 }
 .mobile .modal .modal__content.babel-tower-modal:not(.access-modal) {
   --ground: 3rem;
@@ -711,6 +711,20 @@ html:not(.mobile) .babel-screen--end .top-scores__head {
   &.is-fell .is-current::after {
     opacity: 0.5;
   }
+  // Life: a heart, as big as the floor lets it, beats in place of its number;
+  // then the floor is yours again
+  .babel-spire__room > .babel-heart {
+    width: 5rem;
+    height: 5rem;
+    overflow: visible;
+    fill: var(--clr-cream);
+    stroke: var(--clr-ink);
+    stroke-width: 1.75;
+    animation: babel-climb-heart 1.4s both;
+  }
+  &.is-saved .is-current > .babel-spire__room:not(.is-off) {
+    animation: babel-climb-won 0.5s;
+  }
   &__short {
     padding: 0.3em 0.9em 0.35em;
     font-family: var(--font-display);
@@ -725,6 +739,10 @@ html:not(.mobile) .babel-screen--end .top-scores__head {
     position: absolute;
     top: 58%;
     left: 50%;
+
+    &.is-life > i {
+      animation-delay: 0s;
+    }
 
     > i {
       position: absolute;
@@ -941,6 +959,29 @@ html.is-climbing .babel-screen--event :is(.babel-event-cover, .babel-event-cover
   from {
     opacity: 0;
     transform: scale(1.25, 1.6);
+  }
+}
+@keyframes babel-climb-heart {
+  from {
+    transform: scale(0);
+    animation-timing-function: cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+  18%,
+  32% {
+    transform: none;
+  }
+  42% {
+    transform: scale(1.22);
+  }
+  54%,
+  66% {
+    transform: none;
+  }
+  76% {
+    transform: scale(1.22);
+  }
+  88% {
+    transform: none;
   }
 }
 @keyframes babel-climb-won {

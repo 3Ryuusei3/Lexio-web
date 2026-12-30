@@ -1,3 +1,4 @@
+import type { WordScores } from "../types/WordScore";
 import { create } from "zustand";
 import type { Hint } from "../modes/arcade/lexio";
 import type { LexioRun } from "../hooks/useArcadeRound";
@@ -416,6 +417,9 @@ export interface BabelRunState {
   /** What Fiebre LEXIO took from this floor's words (from the run's points,
    *  not the goal) */
   floorFever: number;
+  /** What each word found on the floor gave, all of it (cards, LEXIO, its
+   *  prize): the points screen says it. Kept until the next floor */
+  wordScores: WordScores;
 }
 
 export const INITIAL_RUN: BabelRunState = {
@@ -533,6 +537,7 @@ export const INITIAL_RUN: BabelRunState = {
   giftTaps: null,
   floorLexio: 0,
   floorFever: 0,
+  wordScores: {},
 };
 
 interface BabelStore extends BabelRunState {

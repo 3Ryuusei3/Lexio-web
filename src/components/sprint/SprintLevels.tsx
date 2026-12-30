@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 
 import BabelPanel from "../../atoms/BabelPanel";
 import BoardModal, { WordsBoard, WordsLegend } from "../../atoms/BoardModal";
-import WordListDisplay from "../../atoms/WordListDisplay";
+import PointsWords from "../../atoms/PointsWords";
 import { getPlayLanguage } from "../../i18n/playLanguage";
 import useMobileLayout from "../../hooks/useMobileLayout";
 import useGameStore from "../../store/useGameStore";
@@ -217,15 +217,12 @@ export function SprintLevelWords({
         </span>
       </div>
       <div className="history-board">
-        <WordListDisplay
+        <PointsWords
           key={n}
-          columns={3}
-          title=""
-          info={false}
           playerName="me"
           showOthers
           uncounted={level.uncounted}
-          lastLevelWords={level.words.map((word) => {
+          words={level.words.map((word) => {
             const mine = level.mine.includes(word);
             return { word, guessed: mine || level.others.includes(word), guessedByName: mine ? "me" : "other" };
           })}

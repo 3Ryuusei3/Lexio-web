@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import useBabelStore from "../store/useBabelStore";
 import useMobileLayout from "../hooks/useMobileLayout";
 import BabelSky from "./BabelSky";
+import { HeartIcon } from "./BabelFloorBar";
 import BossIcon from "./BossIcon";
 import PerfectStar from "./PerfectStar";
 
@@ -35,6 +36,8 @@ interface Props {
   rising?: boolean;
   /** The run was won: the crown on its top (leave room over it) */
   crowned?: boolean;
+  /** An extra life: a heart in the floor, instead of its number */
+  heart?: boolean;
   className?: string;
 }
 
@@ -50,6 +53,7 @@ export default function BabelTower({
   quiet = false,
   rising = false,
   crowned = false,
+  heart = false,
   className = "",
 }: Props) {
   const { t } = useTranslation();
@@ -141,7 +145,9 @@ export default function BabelTower({
           elitePath !== null && elitePath !== isElite ? "is-off" : state
         }`}
       >
-        {isElite ? (
+        {heart && f === floor && elitePath === isElite ? (
+          <HeartIcon />
+        ) : isElite ? (
           minion ? (
             <BossIcon bossId={minion} level={eliteTier(f)} className="babel-spire__face" />
           ) : (
@@ -172,7 +178,9 @@ export default function BabelTower({
         ) : (
           <span className={`babel-spire__room ${f === BOSS_FLOOR ? "is-boss" : ""} ${state}`}>
             {/* (beaten, the boss is gone: a floor as the others) */}
-            {f !== BOSS_FLOOR || done ? (
+            {heart && f === floor ? (
+              <HeartIcon />
+            ) : f !== BOSS_FLOOR || done ? (
               <span>{f}</span>
             ) : bossId ? (
               <BossIcon bossId={bossId} level={2} className="babel-spire__face" />

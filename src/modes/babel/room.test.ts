@@ -364,13 +364,11 @@ describe("BABEL rooms", () => {
     expect(lost.bet).toBe(Math.round(floorBasePoints(lost, e) * -(1 - 1 / 1.35)));
   });
 
-  it("a passed floor: its summary, then a vote for everyone", () => {
+  it("a passed floor: its points (with its words), then a vote for everyone", () => {
     completeFloor(outcome);
-    // First where the points come from, then the summary
+    // Where the points come from, words and all: no summary after it
     expect(useBabelStore.getState().phase).toBe("score");
     sendBabelAction({ type: "continue" }); // the host
-    expect(useBabelStore.getState().phase).toBe("summary");
-    sendBabelAction({ type: "continue" });
     const run = useBabelStore.getState();
     expect(run.phase).toBe("choice");
     expect(run.choice).toHaveLength(3);
@@ -676,9 +674,8 @@ describe("BABEL crossroads: elite floors", () => {
   const passNormal = (cards: OwnedCard[], floor = 4) => {
     useBabelStore.setState({ floor, phase: "floor", cards, elite: false, coins: 0, results: [], log: [] });
     completeFloor(outcome);
-    continueAfterScore();
     useBabelStore.setState({ coins: 0 });
-    continueAfterSummary();
+    continueAfterScore();
     return useBabelStore.getState();
   };
 

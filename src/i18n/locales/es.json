@@ -4,6 +4,55 @@
     "text": "LO HEMOS APUNTADO PARA ARREGLARLO. VUELVE AL INICIO Y SIGUE JUGANDO.",
     "home": "VOLVER AL INICIO"
   },
+  "wordPoints": {
+    "all": "¡LAS {{n}} PALABRAS!",
+    "some": "{{n}} DE {{total}} PALABRAS",
+    "besides": "ADEMÁS",
+    "speed": "RAPIDEZ",
+    "speedDetail": "{{s}} S DE SOBRA",
+    "challenges_one": "{{count}} RETO",
+    "challenges_other": "{{count}} RETOS",
+    "challengesDetail": "LETRAS DIFÍCILES",
+    "perfect": "PERFECTO",
+    "perfectDetail": "TODAS LAS PALABRAS",
+    "board": "{{pct}} %",
+    "boardDetail": "DEL TABLERO COMPLETADO",
+    "level": "NIVEL {{level}}",
+    "levelDetail": "POR SUPERARLO",
+    "threshold": "UMBRAL",
+    "thresholdDetail": "NIVEL {{level}} Y SU ★",
+    "score": "TU PUNTUACIÓN",
+    "scoreRoom": "VUESTRA PUNTUACIÓN",
+    "inEra": "EN LA ERA",
+    "life": {
+      "points": "PUNTOS",
+      "pointsDetail": "PARA EL OBJETIVO",
+      "goalDetail": "LO QUE SE PEDÍA"
+    },
+    "why": {
+      "title": "DE DÓNDE SALEN",
+      "open": "DE DÓNDE SALEN LOS PUNTOS",
+      "adds": "SUMAN",
+      "takes": "QUITAN",
+      "word": "ESTA PALABRA",
+      "words": "LAS PALABRAS",
+      "meaning": "QUÉ SIGNIFICA",
+      "count_one": "{{count}} PALABRA",
+      "count_other": "{{count}} PALABRAS",
+      "letters": "LETRAS",
+      "golden": "PALABRA DORADA",
+      "goldenDetail": "LA DEL PREMIO DE ESTE TABLERO",
+      "goldHint": "PISTA DORADA",
+      "goldHintDetail": "SU PISTA LA DIO LA PALABRA DORADA",
+      "lexio1": "MODO LEXIO",
+      "lexio1Detail": "ENCONTRADA EN MODO LEXIO",
+      "lexio2": "SÚPER LEXIO",
+      "lexio2Detail": "ENCONTRADA EN SÚPER LEXIO",
+      "lexio3": "HIPER LEXIO",
+      "lexio3Detail": "ENCONTRADA EN HIPER LEXIO",
+      "goldTileDetail": "USA LA LETRA MARCADA CON UNA X"
+    }
+  },
   "common": {
     "play": "JUGAR",
     "playAgain": "JUGAR DE NUEVO",
@@ -1548,15 +1597,13 @@
     },
     "life": {
       "title": "¡VIDA EXTRA!",
-      "text": "EL PISO {{floor}} NO SE HA SUPERADO, PERO HABÍA UNA VIDA EXTRA: SE REPITE EL PISO.",
       "left_one": "TE QUEDA {{count}} VIDA",
       "left_other": "TE QUEDAN {{count}} VIDAS",
       "left_zero": "YA NO TE QUEDAN VIDAS",
+      "again": "SE REPITE EL PISO {{floor}}",
       "retry": "REPETIR EL PISO {{floor}}",
       "goal": "OBJETIVO",
-      "short": "TE FALTARON",
-      "shortValue": "{{n}} PTS",
-      "missed": "SE TE ESCAPARON ({{n}})"
+      "short": "TE FALTARON"
     },
     "event": {
       "title": "¡EVENTO!",
@@ -1720,6 +1767,9 @@
       "skip": "SALTAR",
       "next": "VER RESUMEN",
       "tabPoints": "PUNTOS",
+      "coinsTile_one": "{{count}} MONEDA",
+      "coinsTile_other": "{{count}} MONEDAS",
+      "coinsTileDetail": "{{p}} PUNTOS CADA UNA",
       "tabCoins": "MONEDAS",
       "multipliers": "MULTIPLICADORES",
       "climb": "SUBIR DE PISO",
@@ -1735,7 +1785,8 @@
         "words": "PALABRAS",
         "cards": "CARTAS",
         "time": "TIEMPO",
-        "floor": "PISO"
+        "floor": "PISO",
+        "coins": "MONEDAS"
       },
       "mult": {
         "base": "DE PARTIDA",
@@ -2195,9 +2246,6 @@
     "retosNone": "SIN RETOS: SOLO LAS LETRAS",
     "new": "NUEVO",
     "noLife": "SIN GASTAR VIDA",
-    "lifeText": "EL NIVEL {{level}} NO SE HA SUPERADO, PERO TENÍAS UNA VIDA: SE REPITE EL NIVEL CON OTRO TABLERO.",
-    "statMissingPts": "PUNTOS QUE FALTARON",
-    "missed": "SE TE ESCAPARON ({{n}})",
     "repeatLevel": "REPETIR EL NIVEL {{level}}",
     "next": {
       "title": "PRÓXIMO: NIVEL {{level}}",
@@ -2268,7 +2316,6 @@
     "ruleGood": "A FAVOR",
     "ruleBad": "EN CONTRA",
     "netTitle": "¡LA RED TE SALVA!",
-    "netText": "EL NIVEL {{level}} NO SE HA SUPERADO, PERO LA RED DE ESTA ERA TE DA OTRA OPORTUNIDAD: SE REPITE EL NIVEL CON OTRO TABLERO.",
     "eraRoundNet": "RED",
     "eraRepeatedNote": "NIVEL {{level}} · {{why}}: NO PUNTÚA",
     "rules": {
