@@ -49,6 +49,11 @@
   --clr-win: #1dffee;
   --clr-win-dim: #74fef2;
   --clr-win-highlight: #0196b4;
+  // MODO / SÚPER / HIPER LEXIO: each step's gradient (the box, the words
+  // found in it, the field and the ribbon), as the stops of a linear-gradient
+  --lexio-1: #4a22b8, #8f2470;
+  --lexio-2: #6a1c8c, #a8357f 55%, #e39a3c;
+  --lexio-3: #0d7a90, #4a3fae 42%, #a3286f;
   --clr-tip: #b3d7fb;
   --clr-tip-dim: #b3d7fb77;
   --clr-still: #1ae940;
@@ -1436,11 +1441,8 @@ main {
 }
 // Desktop: the found row keeps its box, in honey amber (deeper than the
 // found words' yellow; its points in dark brown)
-// (its points, like on SÚPER / HIPER LEXIO's busy rows: white with an ink
-// outline, readable on any colour)
-.word.word--golden.active:not(.word--stolen) .wordPoints,
-.word.word--super.active .wordPoints,
-.word.word--hyper.active .wordPoints {
+// (its points: white with an ink outline, readable on the metal)
+.word.word--golden.active:not(.word--stolen) .wordPoints {
   color: var(--clr-cream);
   text-shadow:
     0.0625rem 0.0625rem 0 var(--clr-ink),
@@ -11692,13 +11694,19 @@ html:not(.mobile) .arcade-lost__stats > .stat-box {
     background-size: var(--fill, 0%) 100%;
     transition: background-size 0.35s ease;
   }
-  // MODO LEXIO: the stripes run under a see-through field (a layer of
-  // their own slid with a transform; moving the field's background-position
-  // repainted the field, text and caret, every frame while typing)
+  // MODO LEXIO: the step's gradient, still, under a see-through field; what
+  // is typed, in cream over it
   &.is-on > input {
     position: relative;
     z-index: 1;
+    color: var(--clr-cream);
+    caret-color: var(--clr-cream);
     background: transparent;
+
+    &::placeholder {
+      color: var(--clr-cream);
+      opacity: 0.9;
+    }
   }
 }
 // The room's main screen: just the bar (no one types there)
@@ -11711,27 +11719,11 @@ html:not(.mobile) .arcade-lost__stats > .stat-box {
   position: absolute;
   inset: 0;
   z-index: 0;
-  overflow: hidden;
-  background-color: #ffcc1f;
+  background-image: linear-gradient(90deg, var(--lexio, var(--lexio-1)));
+  background-origin: border-box;
   border: var(--ink-w) solid transparent;
   border-radius: 0.875rem;
   pointer-events: none;
-
-  &::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: -1.414rem;
-    right: 0;
-    background-image: repeating-linear-gradient(
-      -45deg,
-      #ffcc1f 0 0.5rem,
-      #ffdc5e 0.5rem 1rem
-    );
-    background-size: 1.414rem 1.414rem;
-    animation: lexio-field-run 1.8s linear infinite;
-  }
 }
 // It follows the field when it bounces (right word) or shakes (wrong one)
 .lexio-field:has(> .animate-success) > .lexio-field__run {
@@ -11743,11 +11735,6 @@ html:not(.mobile) .arcade-lost__stats > .stat-box {
 }
 .mobile .lexio-field > input {
   padding-right: 0.75rem;
-}
-@keyframes lexio-field-run {
-  to {
-    transform: translateX(1.414rem);
-  }
 }
 @keyframes lexio-run-success {
   50% {
@@ -11765,7 +11752,7 @@ html:not(.mobile) .arcade-lost__stats > .stat-box {
 }
 .lexio-field__pill {
   position: absolute;
-  // (above the field, which MODO LEXIO lifts over its stripes, and its ring)
+  // (above the field, which MODO LEXIO lifts over its colour, and its ring)
   z-index: 6;
   top: 50%;
   right: 0.5rem;
@@ -11845,16 +11832,20 @@ html:not(.mobile) .arcade-lost__stats > .stat-box {
   --sign-bg: var(--clr-accent-primary);
   --sign-fg: var(--clr-ink);
   --ray: rgba(255, 204, 31, 0.3);
+  // SÚPER LEXIO: its gradient
   &--super {
+    --sign-bg: linear-gradient(90deg, var(--lexio-2));
+    --sign-fg: var(--clr-cream);
+  }
+  // FIESTA: a round with a twist, or the last one
+  &--twist {
     --sign-bg: var(--clr-lose);
     --sign-fg: var(--clr-cream);
-    --ray: rgba(248, 80, 145, 0.35);
   }
-  // HIPER LEXIO: red, yellow and blue together
+  // HIPER LEXIO: its gradient
   &--hyper {
-    --sign-bg: linear-gradient(90deg, #f85091, #ffcc1f 50%, #1dffee);
-    --sign-fg: var(--clr-ink);
-    --ray: rgba(29, 255, 238, 0.35);
+    --sign-bg: linear-gradient(90deg, var(--lexio-3));
+    --sign-fg: var(--clr-cream);
   }
   // A perfect level: green, as the perfect word list
   &--perfect {
@@ -11901,8 +11892,14 @@ html:not(.mobile) .arcade-lost__stats > .stat-box {
 }
 // (SÚPER / HIPER LEXIO come often: just the sign over a flat, light shade. No
 // turning rays nor white flash: too much, and slow on old phones)
+.lexio-sign-layer--super .lexio-sign,
+.lexio-sign-layer--hyper .lexio-sign {
+  text-shadow: 0 0.1875rem 0 var(--clr-ink);
+  border-color: var(--clr-accent-primary);
+}
 .lexio-sign-layer--super,
-.lexio-sign-layer--hyper {
+.lexio-sign-layer--hyper,
+.lexio-sign-layer--twist {
   .lexio-sign-layer__rays {
     display: none;
   }
@@ -12121,48 +12118,31 @@ body:has(> .lexio-sign-layer--perfect) > .lexio-sign-layer:not(.lexio-sign-layer
     rotate: -6deg;
   }
 }
-// MODO LEXIO: the page changes colour, in wide stripes of two close tones,
-// still (html.lexio-mode from HostGameView; the class twice keeps the weight
-// the old html:has(.game__container.is-lexio-mode) had over the eras'
-// colours). They used to run, with yellow lines, faster at each step: too much
-// for some players, and the whole page drawn every frame on old phones. What
-// tells the steps apart is the colour: violet, pink, blue.
-html.lexio-mode.lexio-mode {
-  --lexio-page: #6a2bb8;
-  --lexio-page-2: #7534c4;
-  background-color: var(--lexio-page-2);
-  --page-bg: #7534c4;
-  --page-top: #7534c4;
-
-  .page-scene {
-    visibility: hidden;
-  }
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background-image: repeating-linear-gradient(
-      -45deg,
-      var(--lexio-page) 0 1.75rem,
-      var(--lexio-page-2) 1.75rem 3.5rem
-    );
-  }
-  body::after {
-    opacity: 0;
-  }
-}
+// MODO LEXIO: the board's box takes the step's gradient (--lexio, also for
+// its field and its ribbon) and a yellow frame; the page stays as it was, its
+// illustration behind (chosen by the user, December 2026: hiding it under
+// flat stripes looked odd). Everything still.
 .game__container.is-lexio-mode {
+  --lexio: var(--lexio-1);
   --lexio-ow: 0.25rem;
   --lexio-oo: 0.1875rem;
+  background-image: linear-gradient(118deg, var(--lexio));
   outline: var(--lexio-ow) solid var(--clr-accent-primary);
   outline-offset: var(--lexio-oo);
+
+  &.is-lexio-super {
+    --lexio: var(--lexio-2);
+  }
+  &.is-lexio-hyper {
+    --lexio: var(--lexio-3);
+  }
 }
 // Phones: right against the box's edge (a gap read as a second frame)
 .mobile .game__container.is-lexio-mode {
   --lexio-ow: 0.1875rem;
   --lexio-oo: -0.0625rem;
+  // (almost square there: from corner to corner too)
+  background-image: linear-gradient(137deg, var(--lexio));
 }
 .lexio-ribbon {
   position: absolute;
@@ -12173,9 +12153,10 @@ html.lexio-mode.lexio-mode {
   padding: 0.125rem 0.875rem;
   font-size: 1.25rem;
   white-space: nowrap;
-  color: var(--clr-ink);
-  background: var(--clr-accent-primary);
-  border: var(--ink-w-lg) solid var(--clr-ink);
+  color: var(--clr-cream);
+  text-shadow: 0 0.125rem 0 var(--clr-ink);
+  background: linear-gradient(90deg, var(--lexio, var(--lexio-1)));
+  border: var(--ink-w-lg) solid var(--clr-accent-primary);
   border-radius: 0.75rem;
   box-shadow: 0 0.25rem 0 var(--clr-ink);
   rotate: -2deg;
@@ -12214,7 +12195,7 @@ html.lexio-mode.lexio-mode {
   }
 }
 // ── SÚPER LEXIO: the bar filled again during MODO LEXIO ──────────────────
-// The charge towards it, along the bottom of the moving field
+// The charge towards it, along the bottom of the field
 .lexio-field__super {
   position: absolute;
   left: 0.5rem;
@@ -12222,7 +12203,7 @@ html.lexio-mode.lexio-mode {
   bottom: 0.25rem;
   z-index: 2;
   height: 0.3125rem;
-  background: rgba(17, 6, 34, 0.35);
+  background: rgba(17, 6, 34, 0.45);
   border-radius: 999px;
   pointer-events: none;
 
@@ -12231,43 +12212,14 @@ html.lexio-mode.lexio-mode {
     position: absolute;
     inset: 0 auto 0 0;
     width: var(--super, 0%);
-    background: var(--clr-lose);
+    background: var(--clr-accent-primary);
     border-radius: inherit;
     transition: width 0.3s ease;
   }
 }
-// The field: pink and gold stripes
-.lexio-field.is-super .lexio-field__run {
-  background-color: #f85091;
-
-  &::before {
-    background-image: repeating-linear-gradient(-45deg, #ff8db8 0 0.5rem, #ffcc1f 0.5rem 1rem);
-  }
-}
-.lexio-field.is-super > input {
-  color: var(--clr-ink);
-}
-.lexio-field.is-super .lexio-field__pill {
-  color: var(--clr-ink);
-  background: var(--clr-cream);
-  border-color: var(--clr-lose);
-}
-// The page and the box's frame, in pink
-html.lexio-mode.lexio-mode.lexio-super {
-  --lexio-page: #a82566;
-  --lexio-page-2: #b52c70;
-  --page-bg: #b52c70;
-  --page-top: #b52c70;
-}
-.game__container.is-lexio-mode.is-lexio-super {
-  outline-color: var(--clr-lose);
-}
-// Its ribbon: pink, bigger, it lands with a bounce
+// Its ribbon: bigger, it lands with a bounce
 .lexio-ribbon.lexio-ribbon--super {
   font-size: 1.5rem;
-  color: var(--clr-cream);
-  text-shadow: 0 0.125rem 0 var(--clr-ink);
-  background: var(--clr-lose);
   rotate: 2deg;
   animation: lexio-super-in 0.45s cubic-bezier(0.34, 1.4, 0.64, 1);
 }
@@ -12281,55 +12233,42 @@ html.lexio-mode.lexio-mode.lexio-super {
     opacity: 1;
   }
 }
-// ── HIPER LEXIO (once a game): red, yellow and blue together in the field
-// and the ribbon; the page and the frame, blue ──────────────────────────────
-.lexio-field.is-hyper .lexio-field__run {
-  background-color: #1dffee;
+// Words found in MODO / SÚPER / HIPER LEXIO: the box in small, its step's
+// gradient (its colours all in the room of the points: the tiles cover the
+// rest) with the yellow frame, and the tiles as in any other word. In a room,
+// somebody else's keep the frame that tells them apart. The golden ones, in
+// gold.
+.word.active.word--lexio {
+  --lexio-word: #4a22b8 8%, #8f2470 56%;
+  position: relative;
 
-  &::before {
-    background-image: repeating-linear-gradient(
-      -45deg,
-      #ff8db8 0 0.3334rem,
-      #ffdc5e 0.3334rem 0.6667rem,
-      #7dfff5 0.6667rem 1rem
-    );
+  &.word--super {
+    --lexio-word: #6a1c8c 6%, #a8357f 30%, #e39a3c 56%;
+  }
+  &.word--hyper {
+    --lexio-word: #0d7a90 6%, #4a3fae 30%, #a3286f 56%;
   }
 }
-.lexio-field.is-hyper .lexio-field__pill {
-  background: var(--clr-accent-primary);
-  border-color: var(--clr-ink);
-}
-html.lexio-mode.lexio-mode.lexio-hyper {
-  --lexio-page: #01799a;
-  --lexio-page-2: #0186a8;
-  --page-bg: #0186a8;
-  --page-top: #0186a8;
-}
-.game__container.is-lexio-mode.is-lexio-hyper {
-  outline-color: var(--clr-win);
-}
-.lexio-ribbon.lexio-ribbon--hyper {
-  color: var(--clr-ink);
-  text-shadow: none;
-  background: linear-gradient(90deg, #ff8db8, #ffcc1f 50%, #1dffee);
-}
-// Words found in HIPER LEXIO (×5 / ×6): the three colours, side by side
-.word.active.word--lexio.word--super.word--hyper {
-  background-image: linear-gradient(90deg, #ff8db8, #ffdc5e 50%, #7dfff5);
-}
-// Words found in SÚPER LEXIO (×3 / ×4): two pinks
-.word.active.word--lexio.word--super {
-  background-image: repeating-linear-gradient(-45deg, #ff7ab0 0 0.3125rem, #ff8dbb 0.3125rem 0.625rem);
-}
+.wordlist .word.active.word--lexio:not(.word--golden) {
+  background-image: linear-gradient(90deg, var(--lexio-word));
+  background-origin: border-box;
 
-// Words found in MODO LEXIO: stripes and their multiplier
-.word.active.word--lexio {
-  position: relative;
-  background-image: repeating-linear-gradient(
-    -45deg,
-    #ffcc1f 0 0.3125rem,
-    #ffdc5e 0.3125rem 0.625rem
-  );
+  .wordPoints,
+  .playerName {
+    color: var(--clr-cream);
+  }
+  // (the gradient shows between the tiles)
+  .letter {
+    border-color: transparent;
+    background-clip: padding-box;
+  }
+}
+html:not(.mobile) .wordlist .word.active.word--lexio:not(.word--golden):not(.word--other) {
+  border-color: var(--clr-accent-primary);
+}
+// (phones: over the found words' `background:`, and other people's)
+.mobile body .wordlist > .word.active.word--lexio:not(.word--golden) {
+  background-image: linear-gradient(90deg, var(--lexio-word));
 }
 .word__lexio-tag {
   position: absolute;
@@ -12372,15 +12311,28 @@ html.lexio-mode.lexio-mode.lexio-hyper {
   border-width: 0.09375rem;
   border-radius: 0.25rem;
 }
-// Hint letters: shown in the tip blue
-.word:not(.active) .letter.letter--hint {
-  color: var(--clr-ink);
-  background-color: var(--clr-tip);
-  border-color: var(--clr-ink);
+// Hint letters (and those the cards Lupa and Pista show): just the letter, in
+// cream, on the cell as it was (chosen by the user, December 2026: in light
+// blue tiles they were nearly as light as the found ones). A light tile is a
+// letter found; a dark one, still to find. As it comes it pops, from yellow
+.word:not(.active) .letter.letter--hint,
+.word:not(.active) .letter.letter--peek {
+  color: var(--clr-cream);
   transform: rotateX(0);
 
   span {
     opacity: 1;
+    animation: hint-in 0.6s ease-out;
+  }
+}
+@keyframes hint-in {
+  0% {
+    color: var(--clr-accent-primary);
+    transform: scale(1.6);
+  }
+  60% {
+    color: var(--clr-accent-primary);
+    transform: none;
   }
 }
 
@@ -12408,6 +12360,7 @@ html.lexio-mode.lexio-mode.lexio-hyper {
 
   span {
     text-shadow: 0 0.0625rem 0 rgba(255, 236, 160, 0.8);
+    animation: none;
   }
   // (the shine: once as it lands, then every few seconds)
   &::after {
@@ -13263,7 +13216,7 @@ h5:has(> .fit-text),
   }
 }
 // Phones: no MODO LEXIO ribbon (it covered the one on top and there's no
-// room); the field (striped, moving) and its pill (×2 · 7 S) carry it
+// room); the box's colour, the field's and its pill (×2 · 7 S) carry it
 // Phones: no room to keep it; MODO LEXIO's shoots in, stays a moment and
 // goes (SÚPER LEXIO has its big sign)
 .mobile .lexio-ribbon {

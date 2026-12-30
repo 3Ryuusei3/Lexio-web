@@ -20,7 +20,6 @@ import { NO_MECHANICS } from "../../constant/noMechanics";
 import type { ArcadeRoundState } from "../../hooks/useArcadeRound";
 import useMobileLayout from "../../hooks/useMobileLayout";
 import useMobileUserAgent from "../../hooks/useMobileUserAgent";
-import useRootClass from "../../hooks/useRootClass";
 import type { LightningPhase } from "../../modes/arcade/lexio";
 import type { BabelFloorState } from "../../modes/babel/useBabelFloor";
 import useBabelListHints from "../../modes/babel/useBabelListHints";
@@ -97,11 +96,8 @@ export default function GameBoard({
   // the panel's top-left corner
   const isMobileLayout = useMobileLayout();
   useBabelNotice();
-  // MODO LEXIO: the page turns into moving stripes (html.lexio-mode)
+  // MODO LEXIO: the box in its step's gradient (is-lexio-*)
   const lexio = arcadeRound?.mode;
-  useRootClass("lexio-mode", !!lexio);
-  useRootClass("lexio-super", !!lexio?.super);
-  useRootClass("lexio-hyper", lexio?.tier === 3);
 
   const state = [
     className,
