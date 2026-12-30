@@ -94,7 +94,6 @@ export default function PlayerGameView({
   const arcadeRoundRef = useRef(arcadeRound);
   arcadeRoundRef.current = arcadeRound;
   const captainId = useBabelStore((s) => s.captainId);
-  const floor = useBabelStore((s) => s.floor);
   // BABEL, Tormenta with Tijeras: fewer lightning strikes
   const babelCards = useBabelStore((s) => s.cards);
   const hasBabel = !!babel;
@@ -309,7 +308,6 @@ export default function PlayerGameView({
           {canClimb && (
             <BabelClimbButton
               isBoss={!!babel?.isBoss}
-              floor={floor}
               onClimb={() => sendBabelAction({ type: "climb" })}
             />
           )}

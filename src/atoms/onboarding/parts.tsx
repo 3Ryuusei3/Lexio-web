@@ -170,9 +170,10 @@ export const Arrow = () => (
   </svg>
 );
 
-/** A button as a picture (not clickable) */
-export const FakeButton = ({ color, ghost, children }: { color?: string; ghost?: boolean; children: ReactNode }) => (
-  <span className={`btn ob-fake ${ghost ? "ob-fake--ghost" : ""}`} style={color ? { background: color } : undefined} aria-hidden="true">
+/** A button as a picture (not clickable); `foot`: TERMINAR and SUBIR, beside
+ *  the field, in their curtain red */
+export const FakeButton = ({ foot, ghost, children }: { foot?: boolean; ghost?: boolean; children: ReactNode }) => (
+  <span className={`btn ob-fake ${ghost ? "ob-fake--ghost" : ""} ${foot ? "ob-fake--foot" : ""}`} aria-hidden="true">
     {children}
   </span>
 );

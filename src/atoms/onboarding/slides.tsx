@@ -2,6 +2,7 @@
  * The pictures of each mode's "cómo se juega" (the texts are in
  * onboarding.<mode>.s<n> of the i18n files: h title, p text, note).
  */
+import LexioBulbs from "../../components/game/LexioBulbs";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -33,6 +34,8 @@ const P = "#f85091";
 const L = "#c88efe";
 const CR = "#fff6dc";
 const TIP = "#b3d7fb";
+/** Hint letters (index.scss, --clr-hint) */
+const HINT = "#c39bff";
 
 const STAR = (
   <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -180,7 +183,7 @@ export function useSlides(mode: HowtoMode): ReactNode[] {
             <Clock secs={38} pct={58} />
             <HudCard label={t("arcade.statPoints")} value="48" sub="/45" yellow />
           </Row>
-          <FakeButton color={Y}>▲ {t("arcade.finish")}</FakeButton>
+          <FakeButton foot>▲ {t("arcade.finish")}</FakeButton>
         </Col>,
         <Col gap={16}>
           <Pill color={Y}>{t("arcade.era", { era: 2 })}</Pill>
@@ -228,8 +231,8 @@ export function useSlides(mode: HowtoMode): ReactNode[] {
           <Arrow />
           <LexioScene ribbon={t("arcade.lexioMode", { x: 2 })} pill="×2 · 8 s" />
         </Col>,
-        // SÚPER LEXIO: in MODO LEXIO the bar charges again (yellow, at the
-        // bottom); full in time, the next step's gradient
+        // SÚPER LEXIO: in MODO LEXIO the bar charges again (red, at the
+        // bottom); full in time, the next step's colour
         <Col gap={12}>
           <LexioScene ribbon={t("arcade.lexioMode", { x: 2 })} pill="×2 · 4 s" charge={85} small />
           <Arrow />
@@ -242,7 +245,7 @@ export function useSlides(mode: HowtoMode): ReactNode[] {
             <Clock secs={84} pct={93} color={Y} />
           </Row>
           <Row gap={8}>
-            <Pill>{ill("hint")}</Pill>
+            <Pill color={HINT}>{ill("hint")}</Pill>
           </Row>
         </Col>,
         ranking(["4.210", "3.980", "3.415", "3.120", "2.874"], weekTabs),
@@ -342,7 +345,7 @@ export function useSlides(mode: HowtoMode): ReactNode[] {
             <HudCard label={t("arcade.statPoints")} value="48" sub="/45" yellow />
           </Row>
           <Row gap={10}>
-            <FakeButton color={O}>▲ {b("climb")}</FakeButton>
+            <FakeButton foot>▲ {b("climb")}</FakeButton>
             <FakeButton ghost>{b("keep")}</FakeButton>
           </Row>
         </Col>,
@@ -571,8 +574,8 @@ export function useSlides(mode: HowtoMode): ReactNode[] {
   }
 }
 
-/** A piece of the game in MODO LEXIO (or SÚPER): the page behind and, in the
- *  step's gradient, the box, the ribbon and the field */
+/** A piece of the game in MODO LEXIO (or SÚPER): the page behind, and the
+ *  box with its bulbs */
 function LexioScene({
   ribbon,
   pill,
@@ -590,6 +593,7 @@ function LexioScene({
   return (
     <div className={`ob-lexscene ${isSuper ? "is-super" : ""} ${small ? "is-small" : ""}`}>
       <div className="ob-lexscene__box">
+        <LexioBulbs tier={isSuper ? 2 : 1} small />
         <b className="ob-lexscene__ribbon">{ribbon}</b>
         <div className="ob-lexscene__field">
           <em>{pill}</em>

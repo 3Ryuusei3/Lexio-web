@@ -167,6 +167,8 @@ function WordListView({
   const wordsKey = words.map((w) => w.word).join(",");
   const [columns, setColumns] = useState(WORDLIST_COLUMNS);
   const [fillTile, setFillTile] = useState<number | null>(null);
+  // Phones: the list's size, to know which rows have room for their ×N
+  const [phoneSize, setPhoneSize] = useState<{ width: number; height: number } | null>(null);
   const showNames = names && players === "multi" && !isMobile;
   useLayoutEffect(() => {
     const el = listRef.current;
@@ -196,6 +198,7 @@ function WordListView({
       const { width, height } = el.getBoundingClientRect();
       if (!width || !height) return;
       setColumns(phoneColumns(words, width, height));
+      setPhoneSize((s) => (s && s.width === width && s.height === height ? s : { width, height }));
     };
     pick();
     const ro = new ResizeObserver(pick);
@@ -210,6 +213,19 @@ function WordListView({
     w.guessed && lexioWords?.[w.word]
       ? `×${fmtMultiplier(lexioWords[w.word], i18n.language)}`
       : null;
+
+  const lengths = columnLengths(words, columns);
+  const tagFits = (w: (typeof words)[number], index: number) => {
+    const tag = phoneSize && lexioTagOf(w);
+    if (!tag) return false;
+    const { width, height } = phoneSize;
+    const column = lengths[Math.floor(index / Math.ceil(words.length / columns))];
+    const lane = ((width - (columns - 1) * 8) * column) / columnLetters(words, columns);
+    return lane - w.word.length * phoneTile(words, columns, width, height) >= 9 + tag.length * 5;
+  };
+  const lanes = (fogColumns ? lengths.map(() => Math.max(...lengths)) : lengths).map(
+    (n) => n + (showNames ? LANE_NAME : LANE_POINTS),
+  );
 
   return (
     <ul
@@ -227,6 +243,14 @@ function WordListView({
           "--wordlist-template": columnLengths(words, columns)
             .map((n) => `minmax(0, ${n}fr)`)
             .join(" "),
+          // Desktop: the same, plus each row's room for its points or its
+          // finder's name (in the fog, equal: a width would tell lengths)
+          ...(isMobile
+            ? {}
+            : {
+                "--wordlist-lanes": lanes.map((n) => `minmax(0, ${n}fr)`).join(" "),
+                "--lane-letters": lanes.reduce((a, b) => a + b, 0),
+              }),
           ...(fillTile ? { "--fill-tile": `${fillTile}px` } : {}),
         } as React.CSSProperties
       }
@@ -287,7 +311,12 @@ function WordListView({
           {/* MODO LEXIO's ×N: on the row's corner where the row is a box
               (desktop); on phones the row is the column, so on the tiles' */}
           {!isMobile && lexioTagOf(wordObj) && <span className="word__lexio-tag">{lexioTagOf(wordObj)}</span>}
-          <span className={`wordLetters${isMobile && lexioTagOf(wordObj) ? " wordLetters--tagged" : ""}`}>
+          <span
+            className={`wordLetters${isMobile && lexioTagOf(wordObj) ? " wordLetters--tagged" : ""}${
+              // (the ×N in the room left of its tiles, if it fits there)
+              tagFits(wordObj, index) ? " has-room" : ""
+            }`}
+          >
             {isMobile && lexioTagOf(wordObj) && <b className="word__lexio-tag">{lexioTagOf(wordObj)}</b>}
             {/* (golden words: the tag and the sparkles hug the tiles; not
                 spans, so the tiles' :first-of-type still finds the first) */}
@@ -402,6 +431,11 @@ const phoneColumns = (words: Word[], width: number, height: number) =>
   words.length > 1 && phoneTile(words, 2, width, height) > phoneTile(words, 3, width, height) + 1
     ? 2
     : WORDLIST_COLUMNS;
+
+/** Desktop: the room left of a row's tiles (its points, or its finder's
+ *  name), in tiles */
+const LANE_POINTS = 1.8;
+const LANE_NAME = 2.2;
 
 /** The main screen's board: rem of each row besides its tiles (the finder's
  *  tile and the row's padding), between columns, and the biggest tile */

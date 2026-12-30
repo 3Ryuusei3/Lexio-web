@@ -94,7 +94,7 @@ export default function useFitScreen() {
 
       // 1. The board's tiles: the height left once the rest is in (the box's
       // own spare room, when it is taller than what it holds, isn't "the rest")
-      const list = box.querySelector<HTMLElement>(".game__container .wordlist:not(.wordlist--names)");
+      const list = box.querySelector<HTMLElement>(".game__container .wordlist");
       if (list) {
         const panel = list.closest<HTMLElement>(".game__container");
         const reserve = Math.max(0, Math.round(total - (panel ? spareIn(panel) : 0) - list.offsetHeight + BOTTOM_GAP));

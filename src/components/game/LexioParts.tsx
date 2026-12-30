@@ -11,7 +11,7 @@ import { useClimbArmed } from "../../modes/babel/climbConfirm";
 /**
  * INFINITO arcade: the LEXIO bar inside the field (it fills from the left
  * with the favicon's yellow stripes), the combo on its right; in MODO LEXIO
- * the whole field in its gradient, with the multiplier and the seconds left.
+ * the whole field in yellow, with the multiplier and the seconds left.
  */
 export function LexioField({ round, children }: { round: ArcadeRoundState; children: React.ReactNode }) {
   const { t, i18n } = useTranslation();
@@ -37,10 +37,14 @@ export function LexioField({ round, children }: { round: ArcadeRoundState; child
         } as React.CSSProperties
       }
     >
-      {/* MODO LEXIO: its gradient, under the see-through field */}
-      {round.mode && <span className="lexio-field__run" aria-hidden="true" />}
-      {/* …and along its bottom, the charge towards SÚPER LEXIO */}
-      {round.mode && round.superFill < 1 && <span className="lexio-field__super" aria-hidden="true" />}
+      {/* MODO LEXIO: its yellow, under the see-through field; it fills in
+          orange with the charge towards the next step (the whole field, as
+          the LEXIO bar: along its bottom it looked like a scrollbar) */}
+      {round.mode && (
+        <span className="lexio-field__run" aria-hidden="true">
+          {round.superFill < 1 && <span className="lexio-field__super" />}
+        </span>
+      )}
       {children}
       {pill && <span className="lexio-field__pill">{pill}</span>}
       {/* A word in MODO LEXIO / SÚPER LEXIO: its second, over the pill */}

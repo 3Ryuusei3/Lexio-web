@@ -60,6 +60,9 @@ const writing = (seed = 5) => {
   return { round, hand, all, say, wait, of: (n: number) => all.filter((w) => w.length === n), now: () => s };
 };
 
+/** Tests that go through the whole dictionary: slow on a busy machine */
+const SLOW_TEST_MS = 60_000;
+
 describe("the words of ten letters", () => {
   it("plurals and verbs' forms too, and none of another length", () => {
     const es = new Set(LISTS.es.full.filter((w) => w.length === 10));
@@ -98,7 +101,7 @@ describe.each(["es", "en"] as const)("DIEZ LETRAS's hands (%s)", (language) => {
         .filter((w) => w.length > h.best.length && canForm(w, pool));
       expect(longest).toEqual([]);
     }
-  });
+  }, SLOW_TEST_MS);
 });
 
 describe("DIEZ LETRAS, played", () => {

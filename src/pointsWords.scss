@@ -70,7 +70,7 @@
   }
 
   &.is-other {
-    --word: var(--clr-cream);
+    --word: var(--clr-other);
   }
   // The missed: only their outline, in their place
   &.is-missed {
@@ -1116,7 +1116,7 @@ html .points-words__title:active {
   &--gold {
     background: linear-gradient(175deg, #fff4b8, #f7d04a 30%, #e0a20c 60%, #ffe27a);
   }
-  // (the logo's X over its step's gradient)
+  // (the logo's X, framed in its step's colour)
   .lexio-x {
     width: 74%;
     height: 74%;
@@ -1131,13 +1131,16 @@ html .points-words__title:active {
     }
   }
   &--lexio1 {
-    background: linear-gradient(135deg, var(--lexio-1));
+    background: var(--clr-dark);
+    border-color: var(--lexio-1);
   }
   &--lexio2 {
-    background: linear-gradient(135deg, var(--lexio-2));
+    background: var(--clr-dark);
+    border-color: var(--lexio-2);
   }
   &--lexio3 {
-    background: linear-gradient(135deg, var(--lexio-3));
+    background: var(--clr-dark);
+    border-color: var(--lexio-3-lit);
   }
 }
 .word-why__at {
@@ -1383,10 +1386,6 @@ html:not(.mobile) .babel-screen--life {
 }
 .history-board {
   .points-words__word {
-    // (the others' words, blue here, as its legend says)
-    &.is-other {
-      --word: var(--clr-win);
-    }
     &.is-uncounted > span {
       text-decoration: line-through;
       text-decoration-thickness: 0.09em;

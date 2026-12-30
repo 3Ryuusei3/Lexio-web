@@ -1548,7 +1548,7 @@
     "boss": "JEFE",
     "coldNow": "SIN PUNTOS",
     "keepGoing": "SIGUE: +1 MONEDA POR PALABRA",
-    "climbShort": "SUBIR AL {{floor}}",
+    "climbShort": "SUBIR",
     "freezeLabel": "CONGELAR: EL RELOJ SE PARA {{s}} s (TE QUEDAN {{n}})",
     "toClimb": "TE FALTAN {{n}} PUNTOS PARA SUBIR AL PISO {{floor}}",
     "toBeatBoss": "TE FALTAN {{n}} PUNTOS PARA DERROTAR AL JEFE",
@@ -1856,7 +1856,7 @@
         "dimUse": "APAGA 1 LETRA CADA {{s}} s: ÚSALA Y VUELVE"
       }
     },
-    "climbAgain": "¿SEGURO? OTRA VEZ",
+    "climbAgain": "¿SEGURO?",
     "bossFinishShort": "CONQUISTAR",
     "ready": {
       "me": "ESTOY LISTO",
@@ -4118,7 +4118,7 @@
       },
       "s7": {
         "h": "¡SÚPER LEXIO!",
-        "p": "EN EL MODO LEXIO LA BARRA SE CARGA OTRA VEZ, ABAJO EN AMARILLO. SI LA LLENAS ANTES DE QUE ACABE: ×3 (×4 PASADO EL OBJETIVO), 12 s MÁS Y 4 LETRAS DE PISTA. Y AÚN MÁS ARRIBA, MUY DIFÍCIL: HIPER LEXIO, ×5 (×6). AL ACABARSE EL TIEMPO BAJAS UN ESCALÓN."
+        "p": "EN EL MODO LEXIO LA BARRA SE CARGA OTRA VEZ, EN NARANJA. SI LA LLENAS ANTES DE QUE ACABE: ×3 (×4 PASADO EL OBJETIVO), 12 s MÁS Y 4 LETRAS DE PISTA. Y AÚN MÁS ARRIBA, MUY DIFÍCIL: HIPER LEXIO, ×5 (×6). AL ACABARSE EL TIEMPO BAJAS UN ESCALÓN."
       },
       "s8": {
         "h": "TIEMPO Y PISTAS",

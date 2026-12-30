@@ -29,6 +29,7 @@ import type ShuffledWordObjectType from "../../types/ShuffledWordObject";
 import type Word from "../../types/Word";
 import type { GiftHint } from "../../utils/giftHints";
 import { LexioRibbon } from "./LexioParts";
+import LexioBulbs from "./LexioBulbs";
 
 /** What both views get from GameScreen and only the board uses */
 export interface BoardProps {
@@ -96,7 +97,7 @@ export default function GameBoard({
   // the panel's top-left corner
   const isMobileLayout = useMobileLayout();
   useBabelNotice();
-  // MODO LEXIO: the box in its step's gradient (is-lexio-*)
+  // MODO LEXIO: bulbs around the box, more of them on each step
   const lexio = arcadeRound?.mode;
 
   const state = [
@@ -152,6 +153,7 @@ export default function GameBoard({
         {babel && <BabelBossRibbon babel={babel} />}
         {babel && <BabelEliteRibbon babel={babel} />}
         {babel?.bat && <BabelBat stage={babel.bat.stage} level={babel.isBoss ? 2 : 0} />}
+        {lexio && <LexioBulbs tier={lexio.tier === 3 ? 3 : lexio.super ? 2 : 1} />}
         {arcadeRound && <LexioRibbon round={arcadeRound} />}
         <div className="game__header">
           <div className="v-section">

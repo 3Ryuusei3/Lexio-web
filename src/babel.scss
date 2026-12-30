@@ -2115,6 +2115,18 @@ html:not(.mobile) .babel-choice-panel .babel-screen__hint {
   animation: babel-chest-pop 0.3s ease-out both;
 }
 
+// Lupa / Pista: letters of a word shown before it is found
+.word:not(.active) .letter.letter--peek {
+  color: var(--clr-ink);
+  background-color: var(--clr-hint);
+  border-color: var(--clr-ink);
+  transform: rotateX(0);
+
+  span {
+    opacity: 1;
+  }
+}
+
 // Card icons (BabelGlyph): drawn in ink, as big as their tile allows
 .babel-glyph {
   display: block;
@@ -4358,12 +4370,25 @@ html.mobile main:has(.screen-actions) .babel-scroll {
 
 // SUBIR / CONQUISTAR next to the input: smaller (the input keeps its room);
 // armed after the first tap, it asks again
+// (curtain red, as MODO LEXIO's frame: in yellow or orange it melted into
+// the field in that mode and into its charge; chosen by the user)
 .babel-climb-btn--input {
   font-size: 0.9375rem;
   padding-inline: 0.75rem !important;
+  color: var(--clr-cream) !important;
 
-  &.is-armed {
+  &,
+  &.btn--babel {
+    background-color: var(--clr-curtain);
+
+    &:hover {
+      background-color: #bd2560;
+    }
+  }
+  &.is-armed,
+  &.is-armed:hover {
     animation: none;
+    color: var(--clr-ink) !important;
     background-color: var(--clr-lose);
   }
 }

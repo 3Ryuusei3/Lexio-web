@@ -1563,7 +1563,7 @@
     "boss": "BOSS",
     "coldNow": "NO POINTS",
     "keepGoing": "KEEP GOING: +1 COIN PER WORD",
-    "climbShort": "UP TO {{floor}}",
+    "climbShort": "CLIMB",
     "freezeLabel": "FREEZE: THE CLOCK STOPS FOR {{s}} s ({{n}} LEFT)",
     "toClimb": "{{n}} POINTS LEFT TO CLIMB TO FLOOR {{floor}}",
     "toBeatBoss": "{{n}} POINTS LEFT TO BEAT THE BOSS",
@@ -1871,7 +1871,7 @@
         "dimUse": "1 LETTER OFF EVERY {{s}} s: USE IT TO LIGHT IT"
       }
     },
-    "climbAgain": "SURE? AGAIN",
+    "climbAgain": "SURE?",
     "bossFinishShort": "CONQUER",
     "ready": {
       "me": "I'M READY",
@@ -4133,7 +4133,7 @@
       },
       "s7": {
         "h": "SUPER LEXIO!",
-        "p": "IN LEXIO MODE THE BAR CHARGES AGAIN, YELLOW AT THE BOTTOM. FILL IT BEFORE IT ENDS: ×3 (×4 PAST THE GOAL), 12 MORE SECONDS AND 4 HINT LETTERS. AND HIGHER STILL, VERY HARD: HYPER LEXIO, ×5 (×6). WHEN THE TIME RUNS OUT YOU GO ONE STEP DOWN."
+        "p": "IN LEXIO MODE THE BAR CHARGES AGAIN, IN ORANGE. FILL IT BEFORE IT ENDS: ×3 (×4 PAST THE GOAL), 12 MORE SECONDS AND 4 HINT LETTERS. AND HIGHER STILL, VERY HARD: HYPER LEXIO, ×5 (×6). WHEN THE TIME RUNS OUT YOU GO ONE STEP DOWN."
       },
       "s8": {
         "h": "TIME AND HINTS",

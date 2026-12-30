@@ -209,7 +209,6 @@ export function BabelInputActions({
   babel: BabelFloorState;
   showFreeze: boolean;
 }) {
-  const floor = useBabelStore((s) => s.floor);
   const isMobile = useMobileLayout();
 
   return (
@@ -219,7 +218,7 @@ export function BabelInputActions({
         <BabelItemButtons freezes={babel.freezes} magnifiers={babel.magnifiers} onFreeze={babel.freeze} onReveal={babel.reveal} />
       )}
       {babel.canClimb && (
-        <BabelClimbButton isBoss={babel.isBoss} floor={floor} onClimb={babel.climb} />
+        <BabelClimbButton isBoss={babel.isBoss} onClimb={babel.climb} />
       )}
       {/* Phones: one button for the items (a sheet on top, over the
           keyboard), so the input keeps its room; right of "subir" */}
@@ -678,11 +677,9 @@ function BabelPowersSheet({
  */
 export function BabelClimbButton({
   isBoss,
-  floor,
   onClimb,
 }: {
   isBoss: boolean;
-  floor: number;
   onClimb: () => void;
 }) {
   const { t } = useTranslation();
@@ -698,7 +695,7 @@ export function BabelClimbButton({
         ? t("babel.climbAgain")
         : isBoss
           ? `★ ${t("babel.bossFinishShort")}`
-          : `▲ ${t("babel.climbShort", { floor: Math.min(FLOORS, floor + 1) })}`}
+          : `▲ ${t("babel.climbShort")}`}
     </button>
   );
 }
