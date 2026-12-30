@@ -431,30 +431,22 @@
 .ob-lexfield>span{position:relative;font-size:13px;color:rgba(17,6,34,.45)}
 .ob-lexfield>em{position:absolute;right:8px;font-style:normal;font-size:11px;padding:2px 8px;color:var(--clr-accent-primary);background:var(--clr-ink);border-radius:999px}
 @keyframes ob-lexfill{from{transform:translateX(-45%)}}
-// A piece of the game in MODO LEXIO: the page's stripes (still, as in the
-// game) behind the box
-.ob-lexscene{position:relative;width:300px;max-width:100%;flex:none;padding:18px 14px 12px;border:3px solid var(--clr-ink);border-radius:18px;box-shadow:0 4px 0 var(--clr-ink);overflow:hidden;background:#7534c4}
-.ob-lexscene::before{content:"";position:absolute;inset:0 0 0 -60px;background:repeating-linear-gradient(-45deg,#6a2bb8 0 18px,#7534c4 18px 36px)}
-.ob-lexscene__box{position:relative;padding:20px 10px 10px;background:#6f36c6;border:3px solid var(--clr-ink);border-radius:14px;outline:3px solid var(--clr-accent-primary);outline-offset:-1px}
-.ob-lexscene__ribbon{position:absolute;top:0;left:50%;translate:-50% -55%;rotate:-2deg;font-weight:400;font-size:15px;white-space:nowrap;padding:1px 10px;color:var(--clr-ink);background:var(--clr-accent-primary);border:3px solid var(--clr-ink);border-radius:10px;box-shadow:0 3px 0 var(--clr-ink)}
-.ob-lexscene__field{position:relative;height:38px;border:3px solid var(--clr-ink);border-radius:12px;overflow:hidden;background:#ffcc1f}
-.ob-lexscene__field>i{position:absolute;inset:0 0 0 -23px;background:repeating-linear-gradient(-45deg,#ffcc1f 0 8px,#ffdc5e 8px 16px);animation:ob-lexfield 1.8s linear infinite}
+// A piece of the game in MODO LEXIO: the page behind (an era's dusk) and the
+// box in the step's gradient (--lexio-1, -2: index.scss), still, as in the game
+.ob-lexscene{--lexio:var(--lexio-1);position:relative;width:300px;max-width:100%;flex:none;padding:18px 14px 12px;border:3px solid var(--clr-ink);border-radius:18px;box-shadow:0 4px 0 var(--clr-ink);overflow:hidden;background:linear-gradient(#24112f,#4a2a16)}
+.ob-lexscene.is-super{--lexio:var(--lexio-2)}
+.ob-lexscene__box{position:relative;padding:20px 10px 10px;background:linear-gradient(118deg,var(--lexio));border:3px solid var(--clr-ink);border-radius:14px;outline:3px solid var(--clr-accent-primary);outline-offset:-1px}
+.ob-lexscene__ribbon{position:absolute;top:0;left:50%;translate:-50% -55%;rotate:-2deg;font-weight:400;font-size:15px;white-space:nowrap;padding:1px 10px;color:var(--clr-cream);text-shadow:0 2px 0 var(--clr-ink);background:linear-gradient(90deg,var(--lexio));background-clip:padding-box;border:3px solid var(--clr-accent-primary);border-radius:10px;box-shadow:0 3px 0 var(--clr-ink)}
+.ob-lexscene__field{position:relative;height:38px;border:3px solid var(--clr-ink);border-radius:12px;overflow:hidden;background:linear-gradient(90deg,var(--lexio))}
 .ob-lexscene__field>em{position:absolute;right:6px;top:50%;translate:0 -50%;font-style:normal;font-size:11px;padding:2px 8px;color:var(--clr-accent-primary);background:var(--clr-ink);border-radius:999px}
-// The charge towards SÚPER LEXIO, pink along the bottom
-.ob-lexscene__field>u{position:absolute;left:6px;right:6px;bottom:4px;height:5px;background:rgba(17,6,34,.3);border-radius:999px;text-decoration:none;overflow:hidden}
-.ob-lexscene__field>u::after{content:"";position:absolute;inset:0 auto 0 0;width:calc(var(--c,50)*1%);background:var(--clr-lose);border-radius:inherit;animation:ob-lexcharge 2s ease-in-out infinite alternate}
+// The charge towards SÚPER LEXIO, along the bottom
+.ob-lexscene__field>u{position:absolute;left:6px;right:6px;bottom:4px;height:5px;background:rgba(17,6,34,.45);border-radius:999px;text-decoration:none;overflow:hidden}
+.ob-lexscene__field>u::after{content:"";position:absolute;inset:0 auto 0 0;width:calc(var(--c,50)*1%);background:var(--clr-accent-primary);border-radius:inherit;animation:ob-lexcharge 2s ease-in-out infinite alternate}
 @keyframes ob-lexcharge{from{transform:translateX(-60%)}}
 .ob-lexscene.is-small{width:260px;padding:14px 10px 10px}
 .ob-lexscene.is-small .ob-lexscene__ribbon{font-size:13px}
-// SÚPER: in pink
-.ob-lexscene.is-super{background:#b52c70}
-.ob-lexscene.is-super::before{background:repeating-linear-gradient(-45deg,#a82566 0 18px,#b52c70 18px 36px)}
-.ob-lexscene.is-super .ob-lexscene__box{outline-color:var(--clr-lose)}
-.ob-lexscene.is-super .ob-lexscene__ribbon{font-size:17px;color:var(--clr-cream);text-shadow:0 2px 0 var(--clr-ink);background:var(--clr-lose);rotate:2deg}
-.ob-lexscene.is-super .ob-lexscene__field{background:#f85091}
-.ob-lexscene.is-super .ob-lexscene__field>i{background:repeating-linear-gradient(-45deg,#ff8db8 0 8px,#ffcc1f 8px 16px)}
-.ob-lexscene.is-super .ob-lexscene__field>em{color:var(--clr-ink);background:var(--clr-cream)}
-@keyframes ob-lexfield{to{transform:translateX(22.6px)}}
+// SÚPER: its ribbon, bigger
+.ob-lexscene.is-super .ob-lexscene__ribbon{font-size:17px;rotate:2deg}
 .ob--d .ob-lexfield,.ob--d .ob-lexscene{width:420px}
 .ob--d .ob-lexscene.is-small{width:360px}
 .ob--d .ob-lexscene__field{height:48px}

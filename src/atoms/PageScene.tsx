@@ -1,8 +1,8 @@
 /**
  * The page's background: the mode's illustration (scenes/scenes.ts), still.
  * The home its own, INFINITO its era's land. It goes in <body>, behind
- * everything: under the round-won glow (body::after) and hidden by MODO
- * LEXIO's stripes. A new one fades in over the one before.
+ * everything, under the round-won glow (body::after). A new one fades in over
+ * the one before.
  */
 import { memo, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";

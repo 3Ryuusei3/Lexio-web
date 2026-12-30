@@ -22,7 +22,7 @@ const [C1, C2, C3, C4] = [11, 36, 61, 86];
 const word = () => [C1, C2, C3, C4].map((x) => empty(x, 25)).join("");
 /** A hint falling into its place */
 const hint = (x: number, l: string, d: number, n = "in") =>
-  `<g class="a" style="--n:rule-${n};--d:${d}s">${cell(x, 25, "#b3d7fb", "#24004a")}<text x="${x + 11.5}" y="37.5" font-size="15" fill="#24004a">${l}</text></g>`;
+  `<g class="a" style="--n:rule-${n};--d:${d}s">${empty(x, 25)}<text x="${x + 11.5}" y="37.5" font-size="15" fill="#fff6dc">${l}</text></g>`;
 /** The level's clock */
 const clock = (x: number, y: number, l: string, r = 26) =>
   `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff6dc" stroke="#24004a" stroke-width="2"/><circle cx="${x}" cy="${y}" r="${r-4}" fill="none" stroke="#1dffee" stroke-width="4"/><text x="${x}" y="${y+2}" font-size="24" fill="#24004a">${l}</text>`;

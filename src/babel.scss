@@ -2124,18 +2124,6 @@ html:not(.mobile) .babel-choice-panel .babel-screen__hint {
   animation: babel-chest-pop 0.3s ease-out both;
 }
 
-// Lupa / Pista: letters of a word shown before it is found
-.word:not(.active) .letter.letter--peek {
-  color: var(--clr-ink);
-  background-color: #c9fffb;
-  border-color: var(--clr-ink);
-  transform: rotateX(0);
-
-  span {
-    opacity: 1;
-  }
-}
-
 // Card icons (BabelGlyph): drawn in ink, as big as their tile allows
 .babel-glyph {
   display: block;

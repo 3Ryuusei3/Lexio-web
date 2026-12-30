@@ -8,7 +8,7 @@ import { GAMES } from "../../modes/fiesta/registry";
 import { boardComplete } from "../../modes/fiesta/hints";
 import { SCREEN_SIGN_MS } from "../../constant";
 
-type Sign = { id: number; tone: "super" | "lose" | "perfect" | "lexio"; text: string; small?: string; quiet?: boolean };
+type Sign = { id: number; tone: "twist" | "lose" | "perfect" | "lexio"; text: string; small?: string; quiet?: boolean };
 
 /**
  * FIESTA's big moments, on the TV and on the phones (each from its own copy
@@ -33,10 +33,10 @@ export default function FiestaSign() {
         if (s.phase === "explain") {
           const last = s.index >= s.plan.length - 1;
           if (s.mod) {
-            next = { tone: "super", text: t("fiesta.sign.twist"), small: t(`fiesta.mod.${s.mod}.name`) };
+            next = { tone: "twist", text: t("fiesta.sign.twist"), small: t(`fiesta.mod.${s.mod}.name`) };
           } else if (last) {
             next = {
-              tone: "super",
+              tone: "twist",
               text: t("fiesta.sign.lastGame"),
               small: s.team === "todos" ? t("fiesta.tv.double", { n: LAST_GAME }) : undefined,
             };

@@ -219,7 +219,7 @@ export function useSlides(mode: HowtoMode): ReactNode[] {
           </Row>
         </Col>,
         // The bar as it is: the field filling with yellow stripes, then the
-        // page itself turning into MODO LEXIO
+        // board in MODO LEXIO
         <Col gap={12}>
           <div className="ob-lexfield" style={{ "--p": 72 } as React.CSSProperties}>
             <span>{ill("typeHere")}</span>
@@ -228,8 +228,8 @@ export function useSlides(mode: HowtoMode): ReactNode[] {
           <Arrow />
           <LexioScene ribbon={t("arcade.lexioMode", { x: 2 })} pill="×2 · 8 S" />
         </Col>,
-        // SÚPER LEXIO: in MODO LEXIO the bar charges again (pink, at the
-        // bottom); full in time, everything goes pink and faster
+        // SÚPER LEXIO: in MODO LEXIO the bar charges again (yellow, at the
+        // bottom); full in time, the next step's gradient
         <Col gap={12}>
           <LexioScene ribbon={t("arcade.lexioMode", { x: 2 })} pill="×2 · 4 S" charge={85} small />
           <Arrow />
@@ -242,7 +242,7 @@ export function useSlides(mode: HowtoMode): ReactNode[] {
             <Clock secs={84} pct={93} color={Y} />
           </Row>
           <Row gap={8}>
-            <Pill color={TIP}>{ill("hint")}</Pill>
+            <Pill>{ill("hint")}</Pill>
           </Row>
         </Col>,
         ranking(["4.210", "3.980", "3.415", "3.120", "2.874"], weekTabs),
@@ -571,8 +571,8 @@ export function useSlides(mode: HowtoMode): ReactNode[] {
   }
 }
 
-/** A piece of the game in MODO LEXIO (SÚPER: pink), its colours: the
- *  page's moving stripes, the box, the ribbon and the striped field */
+/** A piece of the game in MODO LEXIO (or SÚPER): the page behind and, in the
+ *  step's gradient, the box, the ribbon and the field */
 function LexioScene({
   ribbon,
   pill,
@@ -592,7 +592,6 @@ function LexioScene({
       <div className="ob-lexscene__box">
         <b className="ob-lexscene__ribbon">{ribbon}</b>
         <div className="ob-lexscene__field">
-          <i aria-hidden="true" />
           <em>{pill}</em>
           {charge != null && <u style={{ "--c": charge } as React.CSSProperties} />}
         </div>
