@@ -35,6 +35,9 @@ vi.mock("../services/gameHistory", () => ({
   startGameRow: async () => null,
 }));
 
+// (no page here: going to an address does nothing)
+vi.mock("./navigation", () => ({ navigate: () => undefined }));
+
 import useGameStore from "../store/useGameStore";
 import useArcadeStore from "../store/useArcadeStore";
 import useBabelStore from "../store/useBabelStore";
@@ -73,8 +76,6 @@ const soloGame = (
     previousRoundsWords: ["platano", "ventana"],
   });
 };
-
-const nav = () => {};
 
 describe("saved games", () => {
   beforeEach(() => {
@@ -117,7 +118,7 @@ describe("saved games", () => {
     useGameStore.setState({ players: "multi", roomCode: "ABCD" });
     expect(canPauseLater()).toBe(false);
     soloGame("infinite", "lobby");
-    await pauseGame(nav);
+    await pauseGame();
     soloGame("infinite", "game");
     expect(canPauseLater()).toBe(false);
   });
@@ -130,7 +131,7 @@ describe("saved games", () => {
       lastId: 6,
       startedAt: Date.now() - 60_000,
     });
-    expect(await pauseGame(nav)).toBe("saved");
+    expect(await pauseGame()).toBe("saved");
     expect(useGameStore.getState().mode).toBe("start");
 
     // Another browser: nothing in memory, read from the database
@@ -160,11 +161,11 @@ describe("saved games", () => {
 
   it("only one browser can go on with it", async () => {
     soloGame("infinite", "lobby");
-    await pauseGame(nav);
+    await pauseGame();
     expect(await resumeSavedGame("infinite")).toBe("ok");
     // The other browser still showed it
     soloGame("infinite", "lobby");
-    await pauseGame(nav);
+    await pauseGame();
     db.rows.delete("infinite");
     expect(await resumeSavedGame("infinite")).toBe("gone");
     expect(getSavedGame("infinite")).toBeNull();
@@ -173,7 +174,7 @@ describe("saved games", () => {
   it("a BABEL game resumes on its screen", async () => {
     soloGame("babel", "next");
     useBabelStore.getState().patch({ phase: "next", floor: 4, coins: 9, totalPoints: 300, startedAt: Date.now() - 1000 });
-    expect(await pauseGame(nav)).toBe("saved");
+    expect(await pauseGame()).toBe("saved");
     useBabelStore.getState().reset();
     expect(await resumeSavedGame("babel")).toBe("ok");
     const s = useGameStore.getState();
@@ -189,7 +190,7 @@ describe("saved games", () => {
     soloGame("babel", "shop");
     const shop = [{ key: "freeze", item: "freeze", price: 6 }];
     useBabelStore.getState().patch({ phase: "shop", floor: 3, coins: 4, shop: shop as never, rerolls: 1 });
-    expect(await pauseGame(nav)).toBe("saved");
+    expect(await pauseGame()).toBe("saved");
     useBabelStore.getState().reset();
     expect(await resumeSavedGame("babel")).toBe("ok");
     expect(useGameStore.getState().mode).toBe("shop");
@@ -207,7 +208,7 @@ describe("saved games", () => {
     const choice = ["focus", "greed", "calm"];
     useBabelStore.getState().patch({ choice: choice as never, floor: 2, coins: 5 });
     expect(canPauseGame()).toBe(true);
-    expect(await pauseGame(nav)).toBe("saved");
+    expect(await pauseGame()).toBe("saved");
     useBabelStore.getState().reset();
     expect(await resumeSavedGame("babel")).toBe("ok");
     expect(useGameStore.getState().mode).toBe("choice");
@@ -224,7 +225,7 @@ describe("saved games", () => {
     expect(canPauseGame()).toBe(false);
     useBabelStore.getState().patch({ pendingPick: null, floor: 6, coins: 9 });
     expect(canPauseGame()).toBe(true);
-    expect(await pauseGame(nav)).toBe("saved");
+    expect(await pauseGame()).toBe("saved");
     useBabelStore.getState().reset();
     expect(await resumeSavedGame("babel")).toBe("ok");
     expect(useGameStore.getState().mode).toBe("event");
@@ -240,7 +241,7 @@ describe("saved games", () => {
       soloGame("babel", "floor");
       useBabelStore.getState().patch({ phase, floor: 3, coins: 7, results: [{} as never] });
       expect(canPauseGame()).toBe(true);
-      expect(await pauseGame(nav)).toBe("saved");
+      expect(await pauseGame()).toBe("saved");
       useBabelStore.getState().reset();
       expect(await resumeSavedGame("babel")).toBe("ok");
       expect(useGameStore.getState().mode).toBe("floor");
@@ -267,7 +268,7 @@ describe("saved games", () => {
   it("a CLÁSICO lobby comes back without settling its round again", async () => {
     soloGame("infinite", "lobby");
     noteLobbySecondsRemoved(3);
-    await pauseGame(nav);
+    await pauseGame();
     await resumeSavedGame("infinite");
     expect(useGameStore.getState().mode).toBe("lobby");
     expect(getResumedLobby()).toEqual({ secondsRemoved: 3 });
@@ -280,12 +281,12 @@ describe("saved games", () => {
 
   it("keeps one game per mode, each on its own", async () => {
     soloGame("infinite", "lobby");
-    expect(await pauseGame(nav)).toBe("saved");
+    expect(await pauseGame()).toBe("saved");
     soloGame("arcade", "lobby");
-    expect(await pauseGame(nav)).toBe("saved");
+    expect(await pauseGame()).toBe("saved");
     soloGame("babel", "next");
     useBabelStore.getState().patch({ phase: "next", floor: 2 });
-    expect(await pauseGame(nav)).toBe("saved");
+    expect(await pauseGame()).toBe("saved");
     expect(PAUSABLE.map((m) => getSavedGame(m)?.gameMode)).toEqual(["infinite", "arcade", "babel"]);
     // Not a mode that can be saved
     expect(getSavedGame("daily")).toBeNull();
@@ -301,7 +302,7 @@ describe("saved games", () => {
     useBabelStore.getState().patch({ phase: "next", floor: 2 });
     // Meanwhile, another browser saved a BABEL game
     db.rows.set("babel", { v: 1, gameMode: "babel", game: { level: 1 }, babel: { floor: 8 } });
-    expect(await pauseGame(nav)).toBe("taken");
+    expect(await pauseGame()).toBe("taken");
     expect((db.rows.get("babel") as { babel: { floor: number } }).babel.floor).toBe(8);
     // Still playing it here
     expect(useGameStore.getState().mode).toBe("next");
@@ -310,7 +311,7 @@ describe("saved games", () => {
   it("stays in the game when it can't be saved", async () => {
     soloGame("infinite", "lobby");
     db.fail = true;
-    expect(await pauseGame(nav)).toBe("error");
+    expect(await pauseGame()).toBe("error");
     expect(useGameStore.getState().mode).toBe("lobby");
     expect(getSavedGame("infinite")).toBeNull();
   });

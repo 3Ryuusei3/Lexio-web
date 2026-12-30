@@ -4,10 +4,8 @@
  * on the phone with the remote (and, without a main screen, on the host's).
  */
 import { useEffect, useState } from "react";
-import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
-import closeIcon from "../../assets/close.svg";
 import FitText from "../../atoms/FitText";
 import SegmentedTabs from "../../atoms/SegmentedTabs";
 import { isPlayerOnline, useRoomRealtimeStore } from "../../realtime/roomRealtime";
@@ -17,6 +15,7 @@ import { FIESTA_CHOOSES, type FiestaControl, type FiestaPlayer } from "../../mod
 import useFiestaStore from "../../store/useFiestaStore";
 import useGameStore from "../../store/useGameStore";
 import { PlayerTile, useMe } from "./parts";
+import Modal from "../../atoms/Modal";
 
 /** Straight into the party on the host's device; asked for from a phone */
 export const controlParty = (action: FiestaControl) => (isFiestaHost() ? controlFiesta(action) : sendFiestaAction(action));
@@ -71,93 +70,84 @@ export function FiestaOptions({ onClose }: { onClose: () => void }) {
   // On the host's keyboard Enter moves the party on: not behind this window
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
       if (e.key === "Enter" || e.key === " ") e.stopPropagation();
     };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
-  }, [onClose]);
+  }, []);
   const end = (save: boolean) => {
     controlParty({ type: "endParty", save });
     onClose();
   };
-  return createPortal(
-    <div className="modal open" onClick={onClose} role="presentation">
-      <div
-        className={`modal__content fiesta-settings-modal fiesta-party-options ${missing > 3 && !ending ? "is-many" : ""}`}
-        onClick={(e) => e.stopPropagation()}
-        role="dialog"
-        aria-modal="true"
-        aria-label={t("fiesta.options.title")}
-      >
-        <button type="button" className="modal__close btn btn--lost btn--xs" onClick={onClose} aria-label={t("common.close")}>
-          <img src={closeIcon} alt="close" width={16} height={16} />
-        </button>
-        <h2 className="screen-ribbon screen-ribbon--pink">{t(ending ? "fiesta.options.end" : "fiesta.options.title")}</h2>
-        {ending ? (
-          <>
-            <p className="fiesta-party-options__note">
-              {t(played ? "fiesta.options.endNote" : "fiesta.options.endNone", { count: played })}
-              {halfway && ` ${t("fiesta.options.halfway")}`}
-            </p>
-            {played > 0 && (
-              <button type="button" className="btn btn--sta" onClick={() => end(true)}>
-                {t("fiesta.options.endSave")}
-              </button>
+  return (
+    <Modal
+      className={`fiesta-settings-modal fiesta-party-options ${missing > 3 && !ending ? "is-many" : ""}`}
+      label={t("fiesta.options.title")}
+      onClose={onClose}
+    >
+      <h2 className="screen-ribbon screen-ribbon--pink">{t(ending ? "fiesta.options.end" : "fiesta.options.title")}</h2>
+      {ending ? (
+        <>
+          <p className="fiesta-party-options__note">
+            {t(played ? "fiesta.options.endNote" : "fiesta.options.endNone", { count: played })}
+            {halfway && ` ${t("fiesta.options.halfway")}`}
+          </p>
+          {played > 0 && (
+            <button type="button" className="btn btn--sta" onClick={() => end(true)}>
+              {t("fiesta.options.endSave")}
+            </button>
+          )}
+          <button type="button" className="btn btn--lose" onClick={() => end(false)}>
+            {t(played ? "fiesta.options.endDiscard" : "fiesta.options.end")}
+          </button>
+          <button type="button" className="btn btn--ghost" onClick={() => setEnding(false)}>
+            {t("fiesta.options.keep")}
+          </button>
+        </>
+      ) : (
+        <>
+          <section className="babel-panel babel-panel--pink">
+            <h3 className="babel-panel__label">{t("fiesta.room.choose")}</h3>
+            <SegmentedTabs
+              tabs={FIESTA_CHOOSES.map((k) => ({ key: k, label: t(`fiesta.room.chooses.${k}`) }))}
+              active={choose}
+              onChange={(k) => controlParty({ type: "setChoose", choose: k })}
+            />
+            <small>{t(`fiesta.room.chooseHint.${choose}`)}</small>
+          </section>
+          <section className="babel-panel babel-panel--pink">
+            <h3 className="babel-panel__label">{t("fiesta.options.players")}</h3>
+            {missing > 0 && (
+            <div className="fiesta-party-options__list">
+              {offline.map((p) => (
+                <div key={p.id} className="fiesta-party-options__player">
+                  <PlayerTile player={p} />
+                  <FitText className="fiesta-name">{p.name}</FitText>
+                  <button type="button" className="btn btn--xs btn--lose" onClick={() => controlParty({ type: "bench", id: p.id })}>
+                    {t("fiesta.options.goOnShort")}
+                  </button>
+                </div>
+              ))}
+              {(bench ?? []).map((p) => (
+                <div key={p.id} className="fiesta-party-options__player is-out">
+                  <PlayerTile player={p} />
+                  <FitText className="fiesta-name">{p.name}</FitText>
+                  <small>{t("fiesta.options.out")}</small>
+                </div>
+              ))}
+            </div>
             )}
-            <button type="button" className="btn btn--lose" onClick={() => end(false)}>
-              {t(played ? "fiesta.options.endDiscard" : "fiesta.options.end")}
-            </button>
-            <button type="button" className="btn btn--ghost" onClick={() => setEnding(false)}>
-              {t("fiesta.options.keep")}
-            </button>
-          </>
-        ) : (
-          <>
-            <section className="babel-panel babel-panel--pink">
-              <h3 className="babel-panel__label">{t("fiesta.room.choose")}</h3>
-              <SegmentedTabs
-                tabs={FIESTA_CHOOSES.map((k) => ({ key: k, label: t(`fiesta.room.chooses.${k}`) }))}
-                active={choose}
-                onChange={(k) => controlParty({ type: "setChoose", choose: k })}
-              />
-              <small>{t(`fiesta.room.chooseHint.${choose}`)}</small>
-            </section>
-            <section className="babel-panel babel-panel--pink">
-              <h3 className="babel-panel__label">{t("fiesta.options.players")}</h3>
-              {missing > 0 && (
-              <div className="fiesta-party-options__list">
-                {offline.map((p) => (
-                  <div key={p.id} className="fiesta-party-options__player">
-                    <PlayerTile player={p} />
-                    <FitText className="fiesta-name">{p.name}</FitText>
-                    <button type="button" className="btn btn--xs btn--lose" onClick={() => controlParty({ type: "bench", id: p.id })}>
-                      {t("fiesta.options.goOnShort")}
-                    </button>
-                  </div>
-                ))}
-                {(bench ?? []).map((p) => (
-                  <div key={p.id} className="fiesta-party-options__player is-out">
-                    <PlayerTile player={p} />
-                    <FitText className="fiesta-name">{p.name}</FitText>
-                    <small>{t("fiesta.options.out")}</small>
-                  </div>
-                ))}
-              </div>
-              )}
-              <small>{t(missing ? "fiesta.options.playersNote" : "fiesta.options.allHere")}</small>
-            </section>
-            <button type="button" className="btn btn--ghost" onClick={() => setEnding(true)}>
-              {t("fiesta.options.end")}
-            </button>
-            <button type="button" className="btn btn--lose" onClick={onClose}>
-              {t("fiesta.room.done")}
-            </button>
-          </>
-        )}
-      </div>
-    </div>,
-    document.body,
+            <small>{t(missing ? "fiesta.options.playersNote" : "fiesta.options.allHere")}</small>
+          </section>
+          <button type="button" className="btn btn--ghost" onClick={() => setEnding(true)}>
+            {t("fiesta.options.end")}
+          </button>
+          <button type="button" className="btn btn--lose" onClick={onClose}>
+            {t("fiesta.room.done")}
+          </button>
+        </>
+      )}
+    </Modal>
   );
 }
 

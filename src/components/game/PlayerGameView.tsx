@@ -1,48 +1,30 @@
-import BabelBat from "../../atoms/BabelBat";
 import { useState, useRef, useEffect, useCallback, useMemo } from "react";
-import { NO_MECHANICS } from "../../constant/noMechanics";
 import { tryClimb } from "../../modes/babel/climbConfirm";
 import { useTranslation } from "react-i18next";
 import { useGiftHints, type GiftHint } from "../../utils/giftHints";
 import { hintShare, useGroupSize } from "../../modes/groupGoal";
-import useBabelListHints from "../../modes/babel/useBabelListHints";
 import { submitWord } from "../../services/multiplayer";
-import Word from "../../types/Word";
 import Difficulty from "../../types/Difficulty";
 
-import GameHud from "../../atoms/GameHud";
-import WarningMessage from "../../atoms/WarningMessage";
-import SelectedWord from "../../atoms/SelectedWord";
 import KeyboardReserve from "../../atoms/KeyboardReserve";
-import GameSound from "../../atoms/GameSound";
-import FullscreenButton from "../../atoms/FullscreenButton";
 import useMobileLayout from "../../hooks/useMobileLayout";
-import WordList from "../../atoms/WordList";
 import useLightning from "../../hooks/useLightning";
-import { ArcadeFinishButton, LexioField, LexioRibbon } from "./HostGameView";
-import useRootClass from "../../hooks/useRootClass";
-import type { ArcadeHudInfo } from "../../atoms/GameHud";
-import type { ArcadeRoundState } from "../../hooks/useArcadeRound";
-import useMobileUserAgent from "../../hooks/useMobileUserAgent";
+import GameBoard, { type BoardProps } from "./GameBoard";
+import { ArcadeFinishButton, LexioField } from "./LexioParts";
 import WordInput, { type WordInputHandle } from "../../atoms/WordInput";
 import useGameStore from "../../store/useGameStore";
 import {
   useRoomRealtimeStore,
   type RtBoard,
 } from "../../realtime/roomRealtime";
-import { RUNNING_OUT_OF_TIME_PERCENTAGE } from "../../constant";
-import type { BabelFloorState } from "../../modes/babel/useBabelFloor";
 import { computeEffects } from "../../modes/babel/cards";
 import { amCaptain, sendBabelAction } from "../../modes/babel/room";
 import {
-  BabelBossRibbon,
-  BabelEliteRibbon,
   BabelItemButtons,
   BabelClimbButton,
   BabelItemsButton,
   BabelStatusPills,
   BabelWaitLock,
-  useBabelNotice,
 } from "../../atoms/BabelFloorBar";
 import useBabelStore from "../../store/useBabelStore";
 
@@ -51,64 +33,37 @@ interface PlayerAttempt {
   status: "pending" | "correct" | "invalid" | "rejected" | "tip";
 }
 
-interface PlayerGameViewProps {
-  /** The round is ending with its sign: the clock stays where it was */
-  clockStopped?: boolean;
+interface PlayerGameViewProps extends BoardProps {
   inputWord: string;
   handleChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   clearInput: () => void;
   possibleWords: string[];
-  words: Word[];
   playerId: number | null;
   roomCode: string;
   markWordGuessed: (word: string) => void;
-  percentage: number;
-  timeLeft: number;
-  startedAt: number;
-  durationMs: number;
-  correctWordsPoints: () => number;
-  goalPoints: number;
   /** Host playing too: its own letters (it doesn't receive its broadcast) */
   localBoard?: RtBoard | null;
   /** The host's own phone: its gift letter and hints, from GameScreen */
   hints?: GiftHint[];
-  /** BABEL room: the shared floor (HUD, boss, captain's powers) */
-  babel?: BabelFloorState;
   /** INFINITO arcade, the host that plays: ends the round (TERMINAR) */
   onFinish?: () => void;
-  /** INFINITO arcade: lives, streak, era (the HUD) */
-  arcade?: ArcadeHudInfo;
-  /** INFINITO arcade: the room's LEXIO bar, MODO LEXIO, hint letters */
-  arcadeRound?: ArcadeRoundState;
 }
 
 export default function PlayerGameView({
-  clockStopped,
   inputWord,
   handleChange,
   clearInput,
   possibleWords,
-  words,
   playerId,
   roomCode,
   markWordGuessed,
-  percentage,
-  timeLeft,
-  startedAt,
-  durationMs,
-  correctWordsPoints,
-  goalPoints,
   localBoard,
   hints: hostHints,
-  babel,
   onFinish,
-  arcade,
-  arcadeRound,
+  ...shared
 }: PlayerGameViewProps) {
   const { t } = useTranslation();
-  const isMobile = useMobileUserAgent();
-  // Mobile layout: "back" next to the level box (top row); desktop: the
-  // panel's top-left corner
+  const { words, percentage, startedAt, durationMs, babel, arcadeRound } = shared;
   const isMobileLayout = useMobileLayout();
   // Letras exactamente como las ve el host (llegan por Realtime)
   const rtBoard = useRoomRealtimeStore((s) => s.board);
@@ -126,7 +81,6 @@ export default function PlayerGameView({
     babel?.giftFactor ?? (isArcadeRoom ? hintShare(groupPlayers) : 1),
   );
   const hints = hostHints ?? ownHints;
-  const { listHints, wrapped } = useBabelListHints(babel, hints);
   const storeLevel = useGameStore((s) => s.level);
   const myName = useGameStore((s) => s.playerName);
   const storeDifficulty = useGameStore((s) => s.gameDifficulty);
@@ -135,11 +89,6 @@ export default function PlayerGameView({
   const foundWords = useMemo(() => words.filter((w) => w.guessed).map((w) => w.word), [words]);
   // BABEL: the captain uses the powers (climb, congelar); the boss El
   // Silenciador makes everyone wait between words
-  useBabelNotice();
-  // MODO LEXIO: the page turns into moving stripes (html.lexio-mode)
-  useRootClass("lexio-mode", !!arcadeRound?.mode);
-  useRootClass("lexio-super", !!arcadeRound?.mode?.super);
-  useRootClass("lexio-hyper", arcadeRound?.mode?.tier === 3);
   const onFinishRef = useRef(onFinish);
   onFinishRef.current = onFinish;
   const arcadeRoundRef = useRef(arcadeRound);
@@ -305,96 +254,18 @@ export default function PlayerGameView({
 
   return (
     <>
-      <GameHud
-        clockStopped={clockStopped}
-        words={words}
-        correctWordsPoints={correctWordsPoints}
-        goalPoints={goalPoints}
+      <GameBoard
+        {...shared}
+        className="game__container--player"
         level={board?.level ?? storeLevel}
-        gameDifficulty={(board?.difficulty as Difficulty) ?? storeDifficulty}
-        timeLeft={timeLeft}
-        startedAt={startedAt}
-        durationMs={durationMs}
-        percentage={percentage}
-        RUNNING_OUT_OF_TIME_PERCENTAGE={RUNNING_OUT_OF_TIME_PERCENTAGE}
-        SHOW_LETTERS_PERCENTAGE={board?.show_letters_percentage ?? 0}
-        revealMark={!!board && Object.values(board.mechanics).some(Boolean)}
-        lifeline={arcadeRound?.lifeline}
-        babel={babel}
-        arcade={arcade}
-        trailing={
-          !isMobileLayout ? (
-            <>
-              <FullscreenButton className="volume-control--hud" />
-              <GameSound className="volume-control--hud" />
-            </>
-          ) : undefined
-        }
-      />
-      <div
-        className={`game__container game__container--player ${babel?.isBoss ? "is-boss" : ""} ${babel?.eliteRules ? "is-elite" : ""} ${babel?.hideWordLengths ? "is-fog" : ""} ${lightningPhase !== "none" ? `is-lightning-${lightningPhase}` : ""} ${arcadeRound?.mode ? "is-lexio-mode" : ""} ${arcadeRound?.mode?.super ? "is-lexio-super" : ""} ${arcadeRound?.mode?.tier === 3 ? "is-lexio-hyper" : ""}`}
-        // Mobile: tapping the board must not close the device keyboard
-        onMouseDown={
-          isMobile
-            ? (e) => {
-                if (!(e.target instanceof HTMLInputElement)) e.preventDefault();
-              }
-            : undefined
-        }
+        difficulty={(board?.difficulty as Difficulty) ?? storeDifficulty}
+        letters={board?.letters}
+        mechanics={board?.mechanics}
+        showLettersPercentage={board?.show_letters_percentage ?? 0}
+        playerName={myName}
+        lightning={{ phase: lightningPhase, letter: lightningLetter }}
+        hints={hints}
       >
-        {/* Host that plays, on a phone: sound in the board's corner */}
-        {babel && <BabelBossRibbon babel={babel} />}
-        {babel && <BabelEliteRibbon babel={babel} />}
-        {babel?.bat && <BabelBat stage={babel.bat.stage} level={babel.isBoss ? 2 : 0} />}
-        {arcadeRound && <LexioRibbon round={arcadeRound} />}
-        <div className="game__header">
-          <div className="v-section">
-            {board ? (
-              <>
-                <WarningMessage gameMechanics={board.mechanics} />
-                <SelectedWord
-                  shuffledWordObject={board.letters}
-                  percentage={percentage}
-                  gameMechanics={board.mechanics}
-                  SHOW_LETTERS_PERCENTAGE={board.show_letters_percentage}
-                  goldVowels={babel?.look.goldVowels}
-                  tangled={babel?.look.tangled}
-                  dimmed={babel?.dimmed}
-                  stolenTiles={babel?.stolenTiles}
-                  upsideTiles={babel?.upsideTiles}
-                  eyeLetter={babel?.guard?.letters[0]}
-                  startsAt={startedAt}
-                />
-              </>
-            ) : (
-              <p className="txt-center">{t("game.waitingForHost")}</p>
-            )}
-          </div>
-        </div>
-        {/* Always there: it is what everybody plays with (hints, presents) */}
-        <WordList
-          words={words}
-          playerName={myName}
-          percentage={percentage}
-          gameMechanics={board?.mechanics ?? NO_MECHANICS}
-          SHOW_LETTERS_PERCENTAGE={board?.show_letters_percentage ?? 0}
-          revealedWords={babel?.revealedWords}
-          hintWord={babel?.hintWord}
-          hintLetters={babel?.hintLetters}
-          minScoringLength={babel?.look.minScoringLength}
-          bonusShort={babel?.look.bonusShort}
-          bonusLong={babel?.look.bonusLong}
-          fogColumns={babel?.fogColumns}
-            offLengths={babel?.guard?.lengths}
-            upsideWords={babel?.upsideWords}
-          struckLetter={lightningPhase === "letter" ? lightningLetter : null}
-          // (the whole list in the fog: no hint letters on its "?" tiles)
-          hints={listHints}
-          wrapped={wrapped}
-          onUnwrap={babel?.onUnwrap}
-          lexioWords={arcadeRound?.lexioWords}
-          lexioTiers={arcadeRound?.lexioTiers}
-        />
         {/* Phones: only the last attempt, as feedback. (A computer: the field
             itself says it, as alone; asked for by the user) */}
         {isMobileLayout && (
@@ -443,7 +314,7 @@ export default function PlayerGameView({
             />
           )}
         </div>
-      </div>
+      </GameBoard>
       {/* (by the layout, not the device: see HostGameView) */}
       {isMobileLayout && (
         <KeyboardReserve

@@ -1,5 +1,4 @@
 import { Suspense, useState } from "react";
-import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
 import { RoomInvitePanel } from "../lazyScreens";
@@ -9,7 +8,7 @@ import useGameStore from "../store/useGameStore";
 import RoomPlayersList, { useListedPlayers } from "./RoomPlayersList";
 import SegmentedTabs from "./SegmentedTabs";
 import useRoomCaptain from "../hooks/useRoomCaptain";
-import closeIcon from "../assets/close.svg";
+import Modal from "./Modal";
 
 /** The room can still be joined, and this device is in it */
 export function useRoomJoinable(): boolean {
@@ -57,47 +56,33 @@ export default function RoomCodeButton({ label = false }: { label?: boolean }) {
         </svg>
         {label && text}
       </button>
-      {open &&
-        createPortal(
-          <div className="modal open" onClick={() => setOpen(false)} role="presentation">
-            <div
-              className="modal__content room-code-modal"
-              onClick={(e) => e.stopPropagation()}
-              role="dialog"
-              aria-modal="true"
-              aria-label={t("room.roomTitle", { code })}
-            >
-              <button
-                type="button"
-                className="modal__close btn btn--lost btn--xs"
-                onClick={() => setOpen(false)}
-                aria-label={t("common.close")}
-              >
-                <img src={closeIcon} alt="" width={16} height={16} />
-              </button>
-              <h2 className="won">{t("room.roomTitle", { code })}</h2>
-              <SegmentedTabs
-                tabs={[
-                  { key: "invite", label: t("room.invite") },
-                  { key: "players", label: `${t("room.players")} (${count})` },
-                ]}
-                active={tab}
-                onChange={setTab}
-              />
-              {tab === "invite" ? (
-                <Suspense fallback={null}>
-                  <RoomInvitePanel />
-                </Suspense>
-              ) : (
-                <div className="room-players">
-                  <RoomPlayersList />
-                  {mode === "babel" && canChange && <p className="captain-note">★ {t("babel.room.changeNote")}</p>}
-                </div>
-              )}
+      {open && (
+        <Modal
+          className="room-code-modal"
+          label={t("room.roomTitle", { code })}
+          onClose={() => setOpen(false)}
+        >
+          <h2 className="won">{t("room.roomTitle", { code })}</h2>
+          <SegmentedTabs
+            tabs={[
+              { key: "invite", label: t("room.invite") },
+              { key: "players", label: `${t("room.players")} (${count})` },
+            ]}
+            active={tab}
+            onChange={setTab}
+          />
+          {tab === "invite" ? (
+            <Suspense fallback={null}>
+              <RoomInvitePanel />
+            </Suspense>
+          ) : (
+            <div className="room-players">
+              <RoomPlayersList />
+              {mode === "babel" && canChange && <p className="captain-note">★ {t("babel.room.changeNote")}</p>}
             </div>
-          </div>,
-          document.body,
-        )}
+          )}
+        </Modal>
+      )}
     </>
   );
 }

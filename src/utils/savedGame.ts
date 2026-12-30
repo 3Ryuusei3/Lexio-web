@@ -13,7 +13,6 @@
  * it takes it off (only one browser can): it is a game in progress again.
  */
 import { create } from "zustand";
-import type { NavigateFunction } from "react-router-dom";
 
 import useGameStore from "../store/useGameStore";
 import useArcadeStore from "../store/useArcadeStore";
@@ -311,7 +310,7 @@ export type PauseResult = "saved" | "taken" | "error";
 
 /** «GUARDAR Y SALIR»: the game goes to the database, back to the home.
  *  "taken": that mode already had one saved (another browser) */
-export async function pauseGame(navigate: NavigateFunction): Promise<PauseResult> {
+export async function pauseGame(): Promise<PauseResult> {
   const snap = snapshotGame();
   if (!snap) return "error";
   const saved: SavedGame = { ...snap, ...savedRunFields(), auto: false };
@@ -332,7 +331,7 @@ export async function pauseGame(navigate: NavigateFunction): Promise<PauseResult
   setLocal(saved.gameMode, saved);
   // (the game stays open in the history: it goes on from its saved game)
   detachGameRecorder();
-  leaveToHome(navigate);
+  leaveToHome();
   return "saved";
 }
 

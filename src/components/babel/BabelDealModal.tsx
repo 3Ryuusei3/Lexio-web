@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
 import BabelCard from "../../atoms/BabelCard";
@@ -7,6 +6,7 @@ import BabelGlyph from "../../atoms/BabelGlyph";
 import useMobileLayout from "../../hooks/useMobileLayout";
 import { CARDS } from "../../modes/babel/cards";
 import { sfx } from "../../utils/sfx";
+import Modal from "../../atoms/Modal";
 
 interface Props {
   /** What the deal gave: an epic advantage and its pact; null: closed */
@@ -86,38 +86,32 @@ export default function BabelDealModal({ deal, resultKey, onClose }: Props) {
     );
   };
 
-  return createPortal(
+  return (
     // (a tap before the end turns both over; then, it closes)
-    <div className="modal open" onClick={done ? onClose : () => setTurned(2)} role="presentation">
-      <div
-        className="modal__content babel-deal"
-        role="dialog"
-        aria-modal="true"
-        aria-label={t("babel.event.devilDeal.name")}
+    <Modal
+      className="babel-deal"
+      label={t("babel.event.devilDeal.name")}
+      onClose={done ? onClose : () => setTurned(2)}
+      closeButton={false}
+      onBoxClick={done ? undefined : () => setTurned(2)}
+    >
+      <h2 className="babel-picked__kicker babel-picked__kicker--pact">{t("babel.event.devilDeal.name")}</h2>
+      <div className="babel-deal__cards">
+        {side("advantage", 1)}
+        {side("pact", 2)}
+      </div>
+      <button
+        type="button"
+        className="btn btn--babel"
+        autoFocus
         onClick={(e) => {
           e.stopPropagation();
-          if (!done) setTurned(2);
+          if (done) onClose();
+          else setTurned(2);
         }}
       >
-        <h2 className="babel-picked__kicker babel-picked__kicker--pact">{t("babel.event.devilDeal.name")}</h2>
-        <div className="babel-deal__cards">
-          {side("advantage", 1)}
-          {side("pact", 2)}
-        </div>
-        <button
-          type="button"
-          className="btn btn--babel"
-          autoFocus
-          onClick={(e) => {
-            e.stopPropagation();
-            if (done) onClose();
-            else setTurned(2);
-          }}
-        >
-          {t(done ? "babel.deal.close" : "babel.score.skip")}
-        </button>
-      </div>
-    </div>,
-    document.body,
+        {t(done ? "babel.deal.close" : "babel.score.skip")}
+      </button>
+    </Modal>
   );
 }

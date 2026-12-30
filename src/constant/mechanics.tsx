@@ -44,7 +44,7 @@ const lightningList = (on: boolean) => (
     {tiles([["A"], on ? ["B", "lightning"] : ["B"], ["L"], ["A"]])}
     <ul className={`mechanic-first-ex ${on ? "is-striking" : ""}`}>
       {FIRST_WORDS.map((w) => (
-        <li key={w}>{w}</li>
+        <li key={w} data-word={w}>{w}</li>
       ))}
     </ul>
   </div>

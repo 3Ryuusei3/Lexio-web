@@ -4,12 +4,11 @@
  * it scores. Short and long ones still take turns in the party.
  */
 import { useState } from "react";
-import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
-import closeIcon from "../../assets/close.svg";
 import { GAME_INFO, LONG_GAMES, SHORT_GAMES } from "../../modes/fiesta/catalog";
 import { MIN_CUSTOM_GAMES, type FiestaGameId } from "../../modes/fiesta/types";
+import Modal from "../../atoms/Modal";
 
 export default function FiestaGamePicker({
   initial,
@@ -66,42 +65,30 @@ export default function FiestaGamePicker({
     </section>
   );
 
-  return createPortal(
-    <div className="modal open" onClick={onCancel} role="presentation">
-      <div
-        className="modal__content fiesta-picker"
-        onClick={(e) => e.stopPropagation()}
-        role="dialog"
-        aria-modal="true"
-        aria-label={t("fiesta.room.picker.title")}
-      >
-        <button type="button" className="modal__close btn btn--lost btn--xs" onClick={onCancel} aria-label={t("common.close")}>
-          <img src={closeIcon} alt="" width={16} height={16} />
+  return (
+    <Modal className="fiesta-picker" label={t("fiesta.room.picker.title")} onClose={onCancel}>
+      <h2 className="screen-ribbon screen-ribbon--pink">{t("fiesta.room.picker.title")}</h2>
+      <p className="fiesta-picker__lead">{t("fiesta.room.picker.lead", { n: MIN_CUSTOM_GAMES })}</p>
+      <div className="fiesta-picker__quick">
+        <button type="button" className="btn btn--xs btn--ghost" onClick={() => setPicked(all)}>
+          {t("fiesta.room.picker.all")}
         </button>
-        <h2 className="screen-ribbon screen-ribbon--pink">{t("fiesta.room.picker.title")}</h2>
-        <p className="fiesta-picker__lead">{t("fiesta.room.picker.lead", { n: MIN_CUSTOM_GAMES })}</p>
-        <div className="fiesta-picker__quick">
-          <button type="button" className="btn btn--xs btn--ghost" onClick={() => setPicked(all)}>
-            {t("fiesta.room.picker.all")}
-          </button>
-          <button type="button" className="btn btn--xs btn--ghost" onClick={() => setPicked([])}>
-            {t("fiesta.room.picker.none")}
-          </button>
-        </div>
-        <div className="fiesta-picker__scroll">
-          {group(t("fiesta.room.picker.shorts"), SHORT_GAMES)}
-          {group(t("fiesta.room.picker.longs", phones ? { context: "phones" } : {}), LONG_GAMES)}
-        </div>
-        <div className="fiesta-picker__foot">
-          <span className={`fiesta-picker__count ${enough ? "" : "is-short"}`}>
-            {t("fiesta.room.picker.count", { n: picked.length, count: picked.length })}
-          </span>
-          <button type="button" className="btn btn--lose" disabled={!enough} onClick={() => onDone(picked)}>
-            {enough ? t("fiesta.room.done") : t("fiesta.room.picker.min", { n: MIN_CUSTOM_GAMES })}
-          </button>
-        </div>
+        <button type="button" className="btn btn--xs btn--ghost" onClick={() => setPicked([])}>
+          {t("fiesta.room.picker.none")}
+        </button>
       </div>
-    </div>,
-    document.body,
+      <div className="fiesta-picker__scroll">
+        {group(t("fiesta.room.picker.shorts"), SHORT_GAMES)}
+        {group(t("fiesta.room.picker.longs", phones ? { context: "phones" } : {}), LONG_GAMES)}
+      </div>
+      <div className="fiesta-picker__foot">
+        <span className={`fiesta-picker__count ${enough ? "" : "is-short"}`}>
+          {t("fiesta.room.picker.count", { n: picked.length, count: picked.length })}
+        </span>
+        <button type="button" className="btn btn--lose" disabled={!enough} onClick={() => onDone(picked)}>
+          {enough ? t("fiesta.room.done") : t("fiesta.room.picker.min", { n: MIN_CUSTOM_GAMES })}
+        </button>
+      </div>
+    </Modal>
   );
 }

@@ -1,12 +1,9 @@
 /** FIESTA on a player's phone: only what this player needs right now */
 import { useCallback, useEffect, useState } from "react";
-import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
-import closeIcon from "../../assets/close.svg";
 
 import useFiestaStore from "../../store/useFiestaStore";
-import { useNavigate } from "react-router-dom";
 import { requestExit } from "../../utils/leaveToHome";
 import RoomCodeButton from "../../atoms/RoomCodeButton";
 import { IN_A_GAME } from "../../modes/fiesta/types";
@@ -52,6 +49,7 @@ import FiestaPodium from "./FiestaPodium";
 import { FiestaOptions, FiestaOptionsButton, OfflineNotice, controlParty, useCanControl } from "./FiestaOptions";
 import FitText from "../../atoms/FitText";
 import { autoKeyboard, primeMobileKeyboard, releaseMobileKeyboard } from "../../utils/mobileKeyboard";
+import Modal from "../../atoms/Modal";
 
 /** Inside a tap that starts a game or its next round: the keyboard comes up
  *  now, ready for it (iOS only opens it with a tap) */
@@ -339,33 +337,25 @@ function RulesModal({ game, onClose }: { game: FiestaGameId; onClose: () => void
         {t(`fiesta.games.${game}.${key}.${i + 1}`, params)}
       </p>
     ));
-  return createPortal(
-    <div className="modal open" onClick={onClose} role="presentation">
-      <div
-        className="modal__content fiesta-settings-modal fiesta-rules-modal"
-        onClick={(e) => e.stopPropagation()}
-        role="dialog"
-        aria-modal="true"
-        aria-label={t(`fiesta.games.${game}.name`)}
-      >
-        <button type="button" className="modal__close btn btn--lost btn--xs" onClick={onClose} aria-label={t("common.close")}>
-          <img src={closeIcon} alt="close" width={16} height={16} />
-        </button>
-        <h2 className="screen-ribbon screen-ribbon--pink">{t(`fiesta.games.${game}.name`)}</h2>
-        <section className="babel-panel babel-panel--pink fiesta-phone__role">
-          <h3 className="babel-panel__label">{t("fiesta.phone.howItGoes")}</h3>
-          {list("explain")}
-        </section>
-        <section className="babel-panel babel-panel--pink fiesta-phone__role">
-          <h3 className="babel-panel__label">{t("fiesta.phone.yourRole")}</h3>
-          {list("role")}
-        </section>
-        <button type="button" className="btn btn--lose" onClick={onClose}>
-          {t("fiesta.room.done")}
-        </button>
-      </div>
-    </div>,
-    document.body,
+  return (
+    <Modal
+      className="fiesta-settings-modal fiesta-rules-modal"
+      label={t(`fiesta.games.${game}.name`)}
+      onClose={onClose}
+    >
+      <h2 className="screen-ribbon screen-ribbon--pink">{t(`fiesta.games.${game}.name`)}</h2>
+      <section className="babel-panel babel-panel--pink fiesta-phone__role">
+        <h3 className="babel-panel__label">{t("fiesta.phone.howItGoes")}</h3>
+        {list("explain")}
+      </section>
+      <section className="babel-panel babel-panel--pink fiesta-phone__role">
+        <h3 className="babel-panel__label">{t("fiesta.phone.yourRole")}</h3>
+        {list("role")}
+      </section>
+      <button type="button" className="btn btn--lose" onClick={onClose}>
+        {t("fiesta.room.done")}
+      </button>
+    </Modal>
   );
 }
 
@@ -448,50 +438,37 @@ function MeModal({ onClose, onPass, onOptions }: { onClose: () => void; onPass: 
   const captain = useFiestaStore((s) => s.captain);
   const phase = useFiestaStore((s) => s.phase);
   const canControl = useCanControl();
-  const navigate = useNavigate();
   if (!me) return null;
-  return createPortal(
-    <div className="modal open" onClick={onClose} role="presentation">
-      <div
-        className="modal__content fiesta-settings-modal fiesta-me-modal"
-        onClick={(e) => e.stopPropagation()}
-        role="dialog"
-        aria-modal="true"
-        aria-label={me.name}
+  return (
+    <Modal className="fiesta-settings-modal fiesta-me-modal" label={me.name} onClose={onClose}>
+      <span className="fiesta-me-modal__who">
+        <PlayerTile player={me} size="lg" />
+        {captain === me.id && <Crown />}
+      </span>
+      <h2 className="screen-ribbon screen-ribbon--pink">{me.name}</h2>
+      {captain === me.id && (
+        <button type="button" className="btn btn--sta" onClick={onPass}>
+          {t("fiesta.phone.passCaptain")}
+        </button>
+      )}
+      {canControl && phase !== "idle" && (
+        <button type="button" className="btn btn--sta" onClick={onOptions}>
+          {t("fiesta.options.title")}
+        </button>
+      )}
+      {/* (never during a game) */}
+      {!IN_A_GAME.includes(phase) && <RoomCodeButton label />}
+      <button
+        type="button"
+        className="btn btn--lose"
+        onClick={() => {
+          onClose();
+          requestExit();
+        }}
       >
-        <button type="button" className="modal__close btn btn--lost btn--xs" onClick={onClose} aria-label={t("common.close")}>
-          <img src={closeIcon} alt="close" width={16} height={16} />
-        </button>
-        <span className="fiesta-me-modal__who">
-          <PlayerTile player={me} size="lg" />
-          {captain === me.id && <Crown />}
-        </span>
-        <h2 className="screen-ribbon screen-ribbon--pink">{me.name}</h2>
-        {captain === me.id && (
-          <button type="button" className="btn btn--sta" onClick={onPass}>
-            {t("fiesta.phone.passCaptain")}
-          </button>
-        )}
-        {canControl && phase !== "idle" && (
-          <button type="button" className="btn btn--sta" onClick={onOptions}>
-            {t("fiesta.options.title")}
-          </button>
-        )}
-        {/* (never during a game) */}
-        {!IN_A_GAME.includes(phase) && <RoomCodeButton label />}
-        <button
-          type="button"
-          className="btn btn--lose"
-          onClick={() => {
-            onClose();
-            requestExit(navigate);
-          }}
-        >
-          {t("fiesta.podium.leave")}
-        </button>
-      </div>
-    </div>,
-    document.body,
+        {t("fiesta.podium.leave")}
+      </button>
+    </Modal>
   );
 }
 
@@ -500,40 +477,32 @@ function PassModal({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();
   const me = useMe();
   const players = useFiestaStore((s) => s.players);
-  return createPortal(
-    <div className="modal open" onClick={onClose} role="presentation">
-      <div
-        className="modal__content fiesta-settings-modal fiesta-pass-modal"
-        onClick={(e) => e.stopPropagation()}
-        role="dialog"
-        aria-modal="true"
-        aria-label={t("fiesta.phone.passTitle")}
-      >
-        <button type="button" className="modal__close btn btn--lost btn--xs" onClick={onClose} aria-label={t("common.close")}>
-          <img src={closeIcon} alt="close" width={16} height={16} />
-        </button>
-        <h2 className="screen-ribbon screen-ribbon--pink">{t("fiesta.phone.passTitle")}</h2>
-        <div className="fiesta-pass-list">
-          {players
-            .filter((p) => p.id !== me?.id)
-            .map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                className="player-row fiesta-pass-list__p"
-                onClick={() => {
-                  sendFiestaAction({ type: "passCaptain", to: p.id });
-                  onClose();
-                }}
-              >
-                <PlayerTile player={p} />
-                <h5><FitText>{p.name}</FitText></h5>
-              </button>
-            ))}
-        </div>
+  return (
+    <Modal
+      className="fiesta-settings-modal fiesta-pass-modal"
+      label={t("fiesta.phone.passTitle")}
+      onClose={onClose}
+    >
+      <h2 className="screen-ribbon screen-ribbon--pink">{t("fiesta.phone.passTitle")}</h2>
+      <div className="fiesta-pass-list">
+        {players
+          .filter((p) => p.id !== me?.id)
+          .map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              className="player-row fiesta-pass-list__p"
+              onClick={() => {
+                sendFiestaAction({ type: "passCaptain", to: p.id });
+                onClose();
+              }}
+            >
+              <PlayerTile player={p} />
+              <h5><FitText>{p.name}</FitText></h5>
+            </button>
+          ))}
       </div>
-    </div>,
-    document.body,
+    </Modal>
   );
 }
 

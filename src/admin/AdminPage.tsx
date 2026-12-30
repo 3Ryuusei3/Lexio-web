@@ -6,9 +6,8 @@
  * A menu by groups on the left (on phones, behind a button), one page per
  * mode, and the period and language picked once for all (./nav).
  */
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
 
 import { getAdminSummary, refreshAdmin, useAdminStore } from "../services/admin";
 import useAuthStore from "../store/useAuthStore";
@@ -27,6 +26,7 @@ import { href, isMode, MODES, modeHref, PERIODS, useFilters, useRoute, type Lang
 import { Choice, ModeName } from "./ui";
 import logo from "../assets/admin-logo.svg";
 import "./admin.css";
+import { navigate } from "../utils/navigation";
 
 const SECTIONS = ["summary", "visits", "usage", "players", "games", "rooms", "requests", "words", "rounds", "exits", "log"] as const;
 type Section = (typeof SECTIONS)[number];
@@ -43,6 +43,13 @@ const BY_LANGUAGE: string[] = ["words", "rooms", "rounds", "exits", "mode"];
 
 /** Where the page was scrolled to at each address (back returns there) */
 const scrolls = new Map<string, number>();
+
+/** To the game, without loading the page again (a new tab, as any link) */
+const toGame = (e: MouseEvent) => {
+  if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  navigate("/");
+};
 
 export default function AdminPage() {
   const { t } = useTranslation();
@@ -141,17 +148,17 @@ export default function AdminPage() {
         </a>
         <span className="adm-spacer" />
         {name && <span className="adm-who">{name}</span>}
-        <Link className="adm-link" to="/">
+        <a className="adm-link" href="/" onClick={toGame}>
           {t("admin.page.toGame")}
-        </Link>
+        </a>
       </header>
       {denied ? (
         <main className="adm-main">
           <div className="adm-denied">
             <p>{status === "account" ? t("admin.page.notAdmin", { name }) : t("admin.page.signIn")}</p>
-            <Link className="adm-btn" to="/">
+            <a className="adm-btn" href="/" onClick={toGame}>
               {t("admin.page.toGame")}
-            </Link>
+            </a>
           </div>
         </main>
       ) : !isAdmin ? (

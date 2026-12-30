@@ -16,8 +16,6 @@ import {
   type ReactNode,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { createPortal } from "react-dom";
-import closeIcon from "../assets/close.svg";
 
 import {
   getMyGame,
@@ -53,6 +51,7 @@ import {
   useHistoryDate as useDate,
   useHistoryReach as useReach,
 } from "./historyFormat";
+import Modal from "./Modal";
 
 // Fetched 20 at a time; a page shows as many rows as fit
 const FETCH = 20;
@@ -370,50 +369,32 @@ export default function HistoryScreen() {
               onLang={pickLang}
             />
           ))}
-        {filtersOpen &&
-          createPortal(
-            <div
-              className="modal open"
+        {filtersOpen && (
+          <Modal
+            className="history-filters-modal"
+            label={t("history.filters")}
+            onClose={() => setFiltersOpen(false)}
+          >
+            <h2 className="modal__title">{t("history.filters")}</h2>
+            <HistoryFilters
+              filter={filter}
+              who={who}
+              lang={lang}
+              langs={langs}
+              onFilter={pickFilter}
+              onWho={pickWho}
+              onLang={pickLang}
+              stacked
+            />
+            <button
+              type="button"
+              className="btn"
               onClick={() => setFiltersOpen(false)}
-              role="presentation"
             >
-              <div
-                className="modal__content history-filters-modal"
-                onClick={(e) => e.stopPropagation()}
-                role="dialog"
-                aria-modal="true"
-                aria-label={t("history.filters")}
-              >
-                <button
-                  type="button"
-                  className="modal__close btn btn--lost btn--xs"
-                  onClick={() => setFiltersOpen(false)}
-                  aria-label={t("common.close")}
-                >
-                  <img src={closeIcon} alt="" width={16} height={16} />
-                </button>
-                <h2 className="modal__title">{t("history.filters")}</h2>
-                <HistoryFilters
-                  filter={filter}
-                  who={who}
-                  lang={lang}
-                  langs={langs}
-                  onFilter={pickFilter}
-                  onWho={pickWho}
-                  onLang={pickLang}
-                  stacked
-                />
-                <button
-                  type="button"
-                  className="btn"
-                  onClick={() => setFiltersOpen(false)}
-                >
-                  {t("history.seeGames")}
-                </button>
-              </div>
-            </div>,
-            document.body,
-          )}
+              {t("history.seeGames")}
+            </button>
+          </Modal>
+        )}
         {showList && (
           <div className="history-screen__list">
             {status === "off" ? (

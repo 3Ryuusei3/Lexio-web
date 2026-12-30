@@ -1,5 +1,4 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import useAuthStore from "../store/useAuthStore";
@@ -20,6 +19,7 @@ import { ClansContent } from "./ClansModal";
 import PlayerTile from "./PlayerTile";
 import SegmentedTabs from "./SegmentedTabs";
 import StatsPanel from "./StatsPanel";
+import { navigate } from "../utils/navigation";
 
 /** The list's icons (phones) */
 const MENU_ICONS: Record<string, ReactNode> = {
@@ -134,7 +134,6 @@ export default function UserSection({
     else close();
   };
   // The admin page (/admin, admins only): its button on top
-  const navigate = useNavigate();
 
   // The clans inside the page (their views don't open the window)
   useEffect(() => {

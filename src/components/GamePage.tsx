@@ -33,7 +33,6 @@ import ConnectionStatus from "../atoms/ConnectionStatus";
 import OfflineBadge from "../atoms/OfflineBadge";
 import { ToastContainer } from "../atoms/Toast";
 
-import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -74,6 +73,7 @@ import { fontsReady } from "../utils/fontsReady";
 import { markArrivedByLink } from "../utils/howtoSeen";
 import usePlayerReady from "../hooks/usePlayerReady";
 import useLobbyKeys from "../hooks/useLobbyKeys";
+import { navigate, usePathname, useSearch } from "../utils/navigation";
 
 /** The home's logo intro already played (once per session) */
 let homeIntroShown = false;
@@ -96,8 +96,9 @@ const GamePage = () => {
     "players",
     "gameMode",
   );
-  const [searchParams] = useSearchParams();
-  const navigate = useNavigate();
+  const pathname = usePathname();
+  const search = useSearch();
+  const searchParams = new URLSearchParams(search);
   // Session (account or guest), read once at startup
   const initAuth = useAuthStore((s) => s.init);
   useEffect(() => initAuth(), [initAuth]);
@@ -124,7 +125,7 @@ const GamePage = () => {
     navigate(`${window.location.pathname}${query ? `?${query}` : ""}`, {
       replace: true,
     });
-  }, [clanParam, navigate]);
+  }, [clanParam]);
   // Friend link (/?friend=NAME): "Mi usuario" asks to add them
   const friendParam = searchParams.get("friend");
   useEffect(() => {
@@ -140,11 +141,10 @@ const GamePage = () => {
     navigate(`${window.location.pathname}${query ? `?${query}` : ""}`, {
       replace: true,
     });
-  }, [friendParam, navigate]);
+  }, [friendParam]);
 
   // Accounts: notices, friends, presence, joining from an invite
   useSocial();
-  const { pathname, search } = useLocation();
   // Única suscripción en tiempo real de la sala (multijugador)
   useRoomSync();
   // Host with an account: its game on the server too (to go on elsewhere)
@@ -255,7 +255,7 @@ const GamePage = () => {
       }
     }
     setMode("room");
-  }, [roomId, mode, setRoomCode, setMode, navigate]);
+  }, [roomId, mode, setRoomCode, setMode]);
 
   // Host: keep the run progress with the saved session (survives a reload)
   const progressRole = useGameStore((s) => s.role);
@@ -295,11 +295,11 @@ const GamePage = () => {
     guard();
     const onPop = () => {
       guard();
-      requestExit(navigate);
+      requestExit();
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
-  }, [awayFromStart, navigate]);
+  }, [awayFromStart]);
 
   // Address follows the screen: "/" on the start screen, "/game" otherwise.
   // A room link (/game?id=CODE) stays as is while it opens the room.
@@ -310,7 +310,7 @@ const GamePage = () => {
     } else if (!onStart && pathname !== "/game") {
       navigate(`/game${search}`, { replace: true });
     }
-  }, [mode, roomId, pathname, search, navigate]);
+  }, [mode, roomId, pathname, search]);
 
   const isScaled = shouldUseFluidScale();
   // (the first visit's home keeps the logo in the middle)

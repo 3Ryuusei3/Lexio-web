@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import i18n from "i18next";
 
@@ -8,7 +7,6 @@ import { BossInfoButton, EliteInfoButton } from "../../atoms/BabelBossInfo";
 import StatBox from "../../atoms/StatBox";
 import BossIcon from "../../atoms/BossIcon";
 import BabelCard, { BabelEventRewardCard, formatMultiplier } from "../../atoms/BabelCard";
-import closeIcon from "../../assets/close.svg";
 import { FamilyGlyph } from "../../atoms/BabelGlyph";
 import { cardFamilies, familyCounts, type OwnedCard } from "../../modes/babel/cards";
 import {
@@ -45,6 +43,7 @@ import {
   eliteTier,
   ELITE_BONUS_TIMES,
 } from "../../modes/babel/floors";
+import Modal, { ModalClose } from "../../atoms/Modal";
 
 /** "Tus cartas": each card as a short line (tile, name, effect); the
  *  whole list in a window */
@@ -269,35 +268,18 @@ export function BabelCardPeek({
 function PeekWindow({ label, onClose, children }: { label: string; onClose: () => void; children: React.ReactNode }) {
   const { t } = useTranslation();
   const isMobile = useMobileLayout();
-  return createPortal(
-    <div className="modal open" onClick={onClose} role="presentation">
-      <div
-        className="modal__content babel-card-peek"
-        onClick={(e) => e.stopPropagation()}
-        role="dialog"
-        aria-modal="true"
-        aria-label={label}
-      >
-        {isMobile && (
-          <button
-            type="button"
-            className="modal__close btn btn--lost btn--xs"
-            onClick={onClose}
-            aria-label={t("common.close")}
-            autoFocus
-          >
-            <img src={closeIcon} alt="" width={16} height={16} />
-          </button>
-        )}
-        {children}
-        {!isMobile && (
-          <button type="button" className="btn btn--babel" autoFocus onClick={onClose}>
-            {t("common.close")}
-          </button>
-        )}
-      </div>
-    </div>,
-    document.body,
+  return (
+    <Modal className="babel-card-peek" label={label} onClose={onClose} closeButton={false}>
+      {isMobile && (
+        <ModalClose onClose={onClose} autoFocus />
+      )}
+      {children}
+      {!isMobile && (
+        <button type="button" className="btn btn--babel" autoFocus onClick={onClose}>
+          {t("common.close")}
+        </button>
+      )}
+    </Modal>
   );
 }
 

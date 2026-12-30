@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
-import closeIcon from "../assets/close.svg";
 import { roomCodeFromQr } from "../utils/pwa";
+import Modal from "./Modal";
 
 interface QrScannerModalProps {
   isOpen: boolean;
@@ -152,45 +151,28 @@ export default function QrScannerModal({
           ? t("scanner.invalid")
           : t("scanner.hint");
 
-  return createPortal(
-    <div className="modal open" onClick={onClose} role="presentation">
-      <div
-        className="modal__content modal__content--steps qr-scanner"
-        onClick={(e) => e.stopPropagation()}
-        role="dialog"
-        aria-modal="true"
-        aria-label={t("scanner.title")}
+  return (
+    <Modal className="modal__content--steps qr-scanner" label={t("scanner.title")} onClose={onClose}>
+      <h2 className="won">{t("scanner.title")}</h2>
+      <div className="qr-scanner__view">
+        {/* playsInline + muted: required to show the camera inline on iOS */}
+        <video ref={videoRef} playsInline muted autoPlay />
+        <span className="qr-scanner__frame" aria-hidden="true" />
+      </div>
+      <p
+        className={`txt-center ${status === "denied" || status === "invalid" || status === "unavailable" ? "lost" : "highlight"}`}
       >
+        {message}
+      </p>
+      <div className="modal__footer">
         <button
           type="button"
-          className="modal__close btn btn--lost btn--xs"
+          className="btn modal__primary"
           onClick={onClose}
-          aria-label={t("common.close")}
         >
-          <img src={closeIcon} alt="close" width={16} height={16} />
+          {t("common.close")}
         </button>
-        <h2 className="won">{t("scanner.title")}</h2>
-        <div className="qr-scanner__view">
-          {/* playsInline + muted: required to show the camera inline on iOS */}
-          <video ref={videoRef} playsInline muted autoPlay />
-          <span className="qr-scanner__frame" aria-hidden="true" />
-        </div>
-        <p
-          className={`txt-center ${status === "denied" || status === "invalid" || status === "unavailable" ? "lost" : "highlight"}`}
-        >
-          {message}
-        </p>
-        <div className="modal__footer">
-          <button
-            type="button"
-            className="btn modal__primary"
-            onClick={onClose}
-          >
-            {t("common.close")}
-          </button>
-        </div>
       </div>
-    </div>,
-    document.body,
+    </Modal>
   );
 }

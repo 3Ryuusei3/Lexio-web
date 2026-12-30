@@ -10,7 +10,6 @@
  * final points (counting each reason in turn wasn't understood).
  */
 import { lazy, Suspense, useState } from "react";
-import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import { usePlayLanguage } from "../i18n/playLanguage";
@@ -145,16 +144,16 @@ export default function PointsWords({
             );
           return (
             <li key={`${i}-${w.word}`} style={{ "--i": i } as React.CSSProperties}>
-              <Link
+              <a
                 className={className}
-                to={getDictionaryUrl(w.word, language)}
+                href={getDictionaryUrl(w.word, language)}
                 target="_blank"
                 rel="noreferrer"
                 title={t("game.wordMeaning")}
               >
                 <span>{w.word.toUpperCase()}</span>
                 {s && <b>{s.p}</b>}
-              </Link>
+              </a>
             </li>
           );
         })}

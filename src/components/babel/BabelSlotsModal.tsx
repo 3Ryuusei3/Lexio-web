@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
 import { JACKPOT_MAX } from "../../modes/babel/controller";
 import { sfx } from "../../utils/sfx";
+import Modal from "../../atoms/Modal";
 
 interface Props {
   /** Coins it gave; null: closed */
@@ -60,59 +60,55 @@ export default function BabelSlotsModal({ won, paid, resultKey, onClose }: Props
   const reels = slotReels(won);
   const done = stopped >= 3;
   const net = won - paid;
-  return createPortal(
-    <div className="modal open" onClick={done ? onClose : undefined} role="presentation">
-      <div
-        className="modal__content babel-slots"
-        onClick={(e) => e.stopPropagation()}
-        role="dialog"
-        aria-modal="true"
-        aria-label={t("babel.shop.items.jackpot.name")}
-      >
-        <p className="babel-slots__kicker">{t("babel.shop.items.jackpot.name")}</p>
-        <div className="babel-slots__machine">
-          {reels.map((symbol, i) => (
-            <span
-              key={i}
-              className={`babel-slots__reel ${i < stopped ? "is-stopped" : ""}`}
-              aria-hidden="true"
-            >
-              {i < stopped ? (
-                <b>{symbol}</b>
-              ) : (
-                <span className="babel-slots__strip">
-                  {[...SYMBOLS, ...SYMBOLS].map((s, j) => (
-                    <b key={j}>{s}</b>
-                  ))}
-                </span>
-              )}
-            </span>
-          ))}
-        </div>
-        <div className={`babel-slots__result ${done ? "is-shown" : ""}`} aria-live="polite">
-          {done && (
-            <>
-              <h2 className="babel-slots__won">
-                {won > 0 ? t("babel.slots.won", { n: won }) : t("babel.slots.none")}
-              </h2>
-              <p className={`babel-slots__net ${net >= 0 ? "is-up" : "is-down"}`}>
-                {t("babel.slots.paid", { n: paid })} ·{" "}
-                {net > 0
-                  ? t("babel.slots.gain", { n: net })
-                  : net < 0
-                    ? t("babel.slots.loss", { n: -net })
-                    : t("babel.slots.even")}
-              </p>
-            </>
-          )}
-        </div>
+  return (
+    <Modal
+      className="babel-slots"
+      label={t("babel.shop.items.jackpot.name")}
+      onClose={done ? onClose : undefined}
+      closeButton={false}
+    >
+      <p className="babel-slots__kicker">{t("babel.shop.items.jackpot.name")}</p>
+      <div className="babel-slots__machine">
+        {reels.map((symbol, i) => (
+          <span
+            key={i}
+            className={`babel-slots__reel ${i < stopped ? "is-stopped" : ""}`}
+            aria-hidden="true"
+          >
+            {i < stopped ? (
+              <b>{symbol}</b>
+            ) : (
+              <span className="babel-slots__strip">
+                {[...SYMBOLS, ...SYMBOLS].map((s, j) => (
+                  <b key={j}>{s}</b>
+                ))}
+              </span>
+            )}
+          </span>
+        ))}
+      </div>
+      <div className={`babel-slots__result ${done ? "is-shown" : ""}`} aria-live="polite">
         {done && (
-          <button type="button" className="btn btn--babel" autoFocus onClick={onClose}>
-            {t("common.close")}
-          </button>
+          <>
+            <h2 className="babel-slots__won">
+              {won > 0 ? t("babel.slots.won", { n: won }) : t("babel.slots.none")}
+            </h2>
+            <p className={`babel-slots__net ${net >= 0 ? "is-up" : "is-down"}`}>
+              {t("babel.slots.paid", { n: paid })} ·{" "}
+              {net > 0
+                ? t("babel.slots.gain", { n: net })
+                : net < 0
+                  ? t("babel.slots.loss", { n: -net })
+                  : t("babel.slots.even")}
+            </p>
+          </>
         )}
       </div>
-    </div>,
-    document.body,
+      {done && (
+        <button type="button" className="btn btn--babel" autoFocus onClick={onClose}>
+          {t("common.close")}
+        </button>
+      )}
+    </Modal>
   );
 }

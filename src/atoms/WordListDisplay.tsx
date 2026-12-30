@@ -1,4 +1,3 @@
-import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import Word from "../types/Word";
@@ -76,15 +75,15 @@ export default function WordListDisplay({
             word.guessedByName !== playerName;
           return (
             <li key={`${index}-${word.word}`}>
-              <Link
+              <a
                 className={`word-review__word ${word.guessed ? (isOther ? "is-other" : "is-found") : "is-missed"} ${uncounted?.includes(word.word) ? "is-uncounted" : ""}`}
-                to={getDictionaryUrl(word.word, playLanguage)}
+                href={getDictionaryUrl(word.word, playLanguage)}
                 target="_blank"
                 rel="noreferrer"
                 title={t("game.wordMeaning")}
               >
                 {word.word.toUpperCase()}
-              </Link>
+              </a>
             </li>
           );
         })}

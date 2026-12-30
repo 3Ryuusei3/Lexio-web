@@ -1,6 +1,5 @@
 import { Fragment, Suspense, useState, useEffect, useLayoutEffect, useCallback, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate, useSearchParams } from "react-router-dom";
 
 import TopScores from "../atoms/TopScores";
 import { HistoryScreen, ModeOnboarding, UserNoticesBox, UserSection } from "../lazyScreens";
@@ -26,7 +25,6 @@ import useMobileLayout from "../hooks/useMobileLayout";
 import useGameStore from "../store/useGameStore";
 import useGameFields from "../store/useGameFields";
 import { usePageScene } from "../store/usePageScene";
-import { resetArcadeRun } from "../store/useArcadeStore";
 import useAuthStore from "../store/useAuthStore";
 import { showToast } from "../atoms/Toast";
 import { primeMobileKeyboard } from "../utils/mobileKeyboard";
@@ -46,7 +44,7 @@ import { saveRoomSession, unmarkRoomLeft } from "../realtime/roomSession";
 import { isInstalledPwa } from "../utils/pwa";
 
 import Difficulty from "../types/Difficulty";
-import { getMode, useActiveMode } from "../modes";
+import { useActiveMode } from "../modes";
 import type { GameModeId } from "../modes/types";
 import { startBabelRun } from "../modes/babel/controller";
 import {
@@ -100,6 +98,8 @@ import {
   useOwnPlayLanguage,
   usePlayLanguage,
 } from "../i18n/playLanguage";
+import { resetRun } from "../utils/resetRun";
+import { navigate } from "../utils/navigation";
 
 /** The sound of each mode when it is picked on the start screen */
 const MODE_SOUND: Partial<Record<GameModeId, SfxName>> = {
@@ -143,7 +143,6 @@ export default function GameStart() {
     setMode,
     gameMechanics,
     level,
-    setLevel,
     setGameDifficulty,
     gameDifficulty,
     volume,
@@ -153,13 +152,6 @@ export default function GameStart() {
     setRole,
     setRoomId,
     setPlayerId,
-    setTotalPoints,
-    setGameMechanics,
-    setGameTime,
-    setNumberOfPerfectRounds,
-    setNumberOfRounds,
-    setLevelsToAdvance,
-    setPreviousRoundsWords,
     gameMode,
     setGameMode,
   } = useGameFields(
@@ -172,7 +164,6 @@ export default function GameStart() {
     "setMode",
     "gameMechanics",
     "level",
-    "setLevel",
     "setGameDifficulty",
     "gameDifficulty",
     "volume",
@@ -182,13 +173,6 @@ export default function GameStart() {
     "setRole",
     "setRoomId",
     "setPlayerId",
-    "setTotalPoints",
-    "setGameMechanics",
-    "setGameTime",
-    "setNumberOfPerfectRounds",
-    "setNumberOfRounds",
-    "setLevelsToAdvance",
-    "setPreviousRoundsWords",
     "gameMode",
     "setGameMode",
   );
@@ -276,31 +260,9 @@ export default function GameStart() {
   const roomLanguagePicker = (
     <RoomLanguagePicker value={newRoomLanguage} onChange={setRoomLang} />
   );
-  const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  void searchParams;
   const roomManager = useRoomManager();
 
   // Función para resetear el estado del juego
-  const resetGameState = () => {
-    setLevel(1);
-    setTotalPoints(0);
-    setGameMechanics({
-      fake: false,
-      hidden: false,
-      first: false,
-      dark: false,
-      still: false,
-      mirrored: false,
-    });
-    setGameTime(getMode(useGameStore.getState().gameMode).startTime);
-    setNumberOfPerfectRounds(0);
-    setNumberOfRounds(0);
-    setLevelsToAdvance(0);
-    setPreviousRoundsWords([]);
-    resetArcadeRun();
-  };
-
   const {
     dailyChallenge,
     loading: loadingChallenge,
@@ -400,7 +362,7 @@ export default function GameStart() {
       // Same tap opens the keyboard on iOS (see primeMobileKeyboard)
       primeMobileKeyboard();
       // A new game from level 1 (also after leaving one halfway)
-      resetGameState();
+      resetRun();
       setMode("loading");
     } else {
       // (the button says so already; a tap that got through anyway)
@@ -408,7 +370,7 @@ export default function GameStart() {
         showToast(t("offline.roomsNeedConnection"), "error");
         return;
       }
-      resetGameState();
+      resetRun();
 
       // Everyone plays on their device: the game needs a group name (the
       // host plays with its own name), asked in a window

@@ -8,17 +8,17 @@
  * Once per level, between its points and what comes; a tap or a key skips
  * it. The screen under it is already on the new level.
  */
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { biomeOf, eraColor, isDarkEra, levelWay } from "../../modes/arcade/landscape";
+import { biomeOf, isDarkEra, levelWay } from "../../modes/arcade/landscape";
 import { eraOf, isThreshold } from "../../modes/arcade/eras";
-import { sceneOf } from "../../scenes/scenes";
 import useArcadeStore from "../../store/useArcadeStore";
+import useSkip from "../../hooks/useSkip";
 import { sfxAt } from "../../utils/sfx";
 import { LevelTile } from "./ArcadeMap";
 import CrossingLand from "./CrossingLand";
+import CrossingScreen from "./CrossingScreen";
 
 /** The level played fills up, then the walk (levelCrossing.scss, `--lead`) */
 const FILL_MS = 350;
@@ -35,15 +35,8 @@ export default function LevelCrossing({ level, onDone }: { level: number; onDone
   const kind = eraOf(level - 1) !== era ? "era" : isThreshold(level) ? "threshold" : "level";
   const perfect = useArcadeStore((s) => s.run.perfectLevels)?.includes(level - 1);
   const [stage, setStage] = useState<"played" | "full" | "there">("played");
-  const [{ w, h }] = useState(() => ({ w: window.innerWidth, h: window.innerHeight }));
-  // (our own drawings: nothing in them comes from outside)
-  const skies = useMemo(
-    () => (kind === "era" ? [era - 1, era] : [era]).map((e) => sceneOf(`era-${e}`).draw(w, h, `crossing-${e}`)),
-    [kind, era, w, h],
-  );
   const way = useMemo(() => levelWay(level), [level]);
-  const done = useRef(onDone);
-  done.current = onDone;
+  const done = useSkip(onDone);
 
   useEffect(() => {
     const sign = LEAD_MS + SIGN_MS * SHARE[kind];
@@ -57,48 +50,30 @@ export default function LevelCrossing({ level, onDone }: { level: number; onDone
       setTimeout(() => setStage("there"), sign),
       setTimeout(() => done.current(), LEAD_MS + WALK_MS * SHARE[kind]),
     ];
-    // (Enter would press the button that starts the level, still unseen)
-    const onKey = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
-      e.preventDefault();
-      e.stopPropagation();
-      if (!e.repeat) done.current();
-    };
-    window.addEventListener("keydown", onKey, true);
     return () => {
       cancelSounds();
       ids.forEach(clearTimeout);
-      window.removeEventListener("keydown", onKey, true);
     };
-  }, [kind, level]);
+  }, [kind, level, done]);
 
   const name = t(`arcade.lands.${biomeOf(era).index}`);
-  return createPortal(
-    <div
-      className={`level-cross level-cross--${kind}`}
-      role="presentation"
-      onClick={() => done.current()}
-      style={
-        {
-          "--t": SHARE[kind],
-          "--era": eraColor(era),
-          "--ratio": way.ratio,
-          "--from": `${-way.from}%`,
-          "--to": `${-way.to}%`,
-          "--half": `${-(way.from + way.to) / 2}%`,
-        } as CSSProperties
+  return (
+    <CrossingScreen
+      className={kind}
+      era={era}
+      skies={(kind === "era" ? [era - 1, era] : [era]).map((e) => ({ era: e, seed: `crossing-${e}` }))}
+      way={way}
+      to={way.to}
+      vars={{ "--t": SHARE[kind] }}
+      sign={
+        <>
+          <b>{kind === "era" ? t("arcade.era", { era }) : t("arcade.crossLevel", { level })}</b>
+          {kind === "era" && <span>{isDarkEra(era) ? t("arcade.landNight", { land: name }) : name}</span>}
+          {kind === "threshold" && <span>{t("arcade.crossThreshold")}</span>}
+        </>
       }
+      onSkip={() => done.current()}
     >
-      {skies.map((__html, i) => (
-        <svg
-          key={i}
-          className={`level-cross__sky ${i ? "is-new" : ""}`}
-          viewBox={`0 0 ${w} ${h}`}
-          preserveAspectRatio="xMidYMid slice"
-          aria-hidden="true"
-          dangerouslySetInnerHTML={{ __html }}
-        />
-      ))}
       <span className="level-cross__light" />
       <CrossingLand way={way} walk />
       <div className="level-cross__way level-cross__way--tiles" aria-hidden="true">
@@ -120,12 +95,6 @@ export default function LevelCrossing({ level, onDone }: { level: number; onDone
           );
         })}
       </div>
-      <div className="level-cross__sign" role="status">
-        <b>{kind === "era" ? t("arcade.era", { era }) : t("arcade.crossLevel", { level })}</b>
-        {kind === "era" && <span>{isDarkEra(era) ? t("arcade.landNight", { land: name }) : name}</span>}
-        {kind === "threshold" && <span>{t("arcade.crossThreshold")}</span>}
-      </div>
-    </div>,
-    document.body,
+    </CrossingScreen>
   );
 }

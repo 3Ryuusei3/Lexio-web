@@ -1,6 +1,4 @@
 import { useEffect, useRef } from "react";
-import { resetArcadeRun } from "../store/useArcadeStore";
-import { useNavigate, type NavigateFunction } from "react-router-dom";
 
 import useGameStore from "../store/useGameStore";
 import useLanguageWords from "./useLanguageWords";
@@ -21,10 +19,12 @@ import i18n from "../i18n/config";
 import { getPlayLanguage, getRoomLanguage, setRoomLanguage } from "../i18n/playLanguage";
 import { countLetters, canFormWord } from "../utils";
 import { showToast } from "../atoms/Toast";
-import { getMode, isGameModeId } from "../modes";
+import { isGameModeId } from "../modes";
 import Difficulty from "../types/Difficulty";
 import { rememberBoard } from "../utils/recentWords";
 import { buildLastLevelWords } from "../realtime/roundEnd";
+import { resetRun } from "../utils/resetRun";
+import { navigate } from "../utils/navigation";
 
 const FINALIZE_SYNC_TIMEOUT_MS = 2500;
 
@@ -37,31 +37,17 @@ export function computePossibleWords(word: string, dictionary: string[]) {
 }
 
 
+/** The run, and the round's word too */
 export function resetProgress() {
+  resetRun();
   const s = useGameStore.getState();
-  s.setTotalPoints(0);
-  s.setLevel(1);
-  s.setGameMechanics({
-    fake: false,
-    hidden: false,
-    first: false,
-    dark: false,
-    still: false,
-    mirrored: false,
-  });
-  s.setGameTime(getMode(s.gameMode).startTime);
-  s.setNumberOfPerfectRounds(0);
-  s.setNumberOfRounds(0);
-  s.setLevelsToAdvance(0);
-  s.setPreviousRoundsWords([]);
-  resetArcadeRun();
   s.setRandomWord("");
   s.setPossibleWords([]);
   s.setHiddenLetterIndex(0);
 }
 
 /** The room is over for this device (gone, closed, taken out): the home */
-function outOfRoom(code: string, navigate: NavigateFunction) {
+function outOfRoom(code: string) {
   forgetRoom(code);
   markRoomLeft(code);
   resetProgress();
@@ -87,7 +73,6 @@ function outOfRoom(code: string, navigate: NavigateFunction) {
  * mismo resultado.
  */
 export default function useRoomSync() {
-  const navigate = useNavigate();
   const players = useGameStore((s) => s.players);
   const role = useGameStore((s) => s.role);
   const roomCode = useGameStore((s) => s.roomCode);
@@ -151,16 +136,16 @@ export default function useRoomSync() {
   const closed = inRoom && room?.code === roomCode && room.state === "closed";
   useEffect(() => {
     if (!closed) return;
-    outOfRoom(roomCode, navigate);
+    outOfRoom(roomCode);
     showToast(i18n.t(role === "player" ? "room.closed" : "room.errors.gone"), "warning", 5000);
-  }, [closed, roomCode, role, navigate]);
+  }, [closed, roomCode, role]);
 
   // Host restored after a reload, but the room is gone -> start screen
   useEffect(() => {
     if (players !== "multi" || role !== "host" || !notFound || !roomCode) return;
-    outOfRoom(roomCode, navigate);
+    outOfRoom(roomCode);
     showToast(i18n.t("room.errors.gone"), "warning", 4000);
-  }, [notFound, players, role, roomCode, navigate]);
+  }, [notFound, players, role, roomCode]);
 
   // Seen in the room's list: if it then disappears, the host took this
   // player out (leaving is this player's own doing: it's gone by then)
@@ -172,9 +157,9 @@ export default function useRoomSync() {
     if (players !== "multi" || role !== "player" || !playerId || !roomCode) return;
     if (wasInRoomRef.current !== playerId || notFound) return;
     if (lastSyncAt === 0 || rtPlayers.some((p) => p.id === playerId)) return;
-    outOfRoom(roomCode, navigate);
+    outOfRoom(roomCode);
     showToast(i18n.t("room.kicked"), "warning", 5000);
-  }, [notFound, lastSyncAt, rtPlayers, players, role, playerId, roomCode, navigate]);
+  }, [notFound, lastSyncAt, rtPlayers, players, role, playerId, roomCode]);
 
   // Sesión restaurada que el servidor ya no reconoce -> volver a unirse
   useEffect(() => {
@@ -351,5 +336,5 @@ export default function useRoomSync() {
       default:
         break;
     }
-  }, [room, round, words, roomCode, players, navigate]);
+  }, [room, round, words, roomCode, players]);
 }

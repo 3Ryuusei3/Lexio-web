@@ -1,10 +1,8 @@
 import { useEffect, useState } from "react";
-import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import useNoticesStore from "../store/useNoticesStore";
 import { QRCodeSVG } from "qrcode.react";
 
-import closeIcon from "../assets/close.svg";
 import useMobileLayout from "../hooks/useMobileLayout";
 import useNameStatus from "../hooks/useNameStatus";
 import {
@@ -37,6 +35,7 @@ import EditorForm from "./EditorForm";
 import { IconCustomizer } from "./EmblemPicker";
 import { CLAN_EMBLEMS } from "./clanGlyphs";
 import { showToast } from "./Toast";
+import Modal from "./Modal";
 
 const errorKey = (e: unknown): ClanErrorKey =>
   e instanceof ClanError ? e.key : "generic";
@@ -51,27 +50,10 @@ export default function ClansModal() {
 
   if (!open) return null;
 
-  return createPortal(
-    <div className="modal open" onClick={close} role="presentation">
-      <div
-        className="modal__content player-name-modal access-modal clans-modal"
-        onClick={(e) => e.stopPropagation()}
-        role="dialog"
-        aria-modal="true"
-        aria-label={t("clans.title")}
-      >
-        <button
-          type="button"
-          className="modal__close btn btn--lost btn--xs"
-          onClick={close}
-          aria-label={t("common.close")}
-        >
-          <img src={closeIcon} alt="close" width={16} height={16} />
-        </button>
-        <ClansContent />
-      </div>
-    </div>,
-    document.body,
+  return (
+    <Modal className="player-name-modal access-modal clans-modal" label={t("clans.title")} onClose={close}>
+      <ClansContent />
+    </Modal>
   );
 }
 
@@ -779,35 +761,31 @@ function ClanInviteModal({
       /* the code is on screen */
     }
   };
-  return createPortal(
-    <div className="modal open" onClick={onClose} role="presentation">
-      <div
-        className="modal__content clan-invite-modal"
-        onClick={(e) => e.stopPropagation()}
-        role="dialog"
-        aria-modal="true"
-        aria-label={t("clans.inviteTitle", { name })}
-      >
-        <h2 className="won">{t("clans.inviteTitle", { name })}</h2>
-        <div className="clan-invite__qr">
-          <QRCodeSVG value={url} size={180} bgColor="#fff6dc" fgColor="#24004a" />
-        </div>
-        <span className="clan-invite-modal__code">{code}</span>
-        <div className="clan-invite-modal__actions">
-          <button type="button" className="btn btn--sm" onClick={() => void copy()}>
-            {t("clans.copyLink")}
-          </button>
-          {typeof navigator !== "undefined" && "share" in navigator && (
-            <button type="button" className="btn btn--sm btn--cream" onClick={onShare}>
-              {t("clans.share")}
-            </button>
-          )}
-        </div>
-        <button type="button" className="btn btn--ghost btn--sm" onClick={onClose}>
-          {t("common.close")}
-        </button>
+  return (
+    <Modal
+      className="clan-invite-modal"
+      label={t("clans.inviteTitle", { name })}
+      onClose={onClose}
+      closeButton={false}
+    >
+      <h2 className="won">{t("clans.inviteTitle", { name })}</h2>
+      <div className="clan-invite__qr">
+        <QRCodeSVG value={url} size={180} bgColor="#fff6dc" fgColor="#24004a" />
       </div>
-    </div>,
-    document.body,
+      <span className="clan-invite-modal__code">{code}</span>
+      <div className="clan-invite-modal__actions">
+        <button type="button" className="btn btn--sm" onClick={() => void copy()}>
+          {t("clans.copyLink")}
+        </button>
+        {typeof navigator !== "undefined" && "share" in navigator && (
+          <button type="button" className="btn btn--sm btn--cream" onClick={onShare}>
+            {t("clans.share")}
+          </button>
+        )}
+      </div>
+      <button type="button" className="btn btn--ghost btn--sm" onClick={onClose}>
+        {t("common.close")}
+      </button>
+    </Modal>
   );
 }

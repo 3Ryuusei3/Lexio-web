@@ -1,11 +1,10 @@
 import { useState } from "react";
-import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
-import closeIcon from "../assets/close.svg";
 import { ELITE_FLOORS } from "../modes/babel/floors";
 import { BossTile } from "./BossIcon";
 import { BOSS_BY_ID, BOSS_LIFE_SHARE, type BossId, type BossRules } from "../modes/babel/bosses";
+import Modal from "./Modal";
 
 /** Seconds, with the language's decimal comma / point */
 const sec = (ms: number | undefined, lang: string) =>
@@ -109,30 +108,13 @@ export function BossInfoModal({
   const { t } = useTranslation();
   const boss = BOSS_BY_ID[bossId as BossId];
   if (!open || !boss) return null;
-  return createPortal(
-    <div className="modal open" onClick={onClose} role="presentation">
-      <div
-        className="modal__content boss-info"
-        onClick={(e) => e.stopPropagation()}
-        role="dialog"
-        aria-modal="true"
-        aria-label={t(`babel.bosses.${boss.id}.name`)}
-      >
-        <button
-          type="button"
-          className="modal__close btn btn--lost btn--xs"
-          onClick={onClose}
-          aria-label={t("common.close")}
-        >
-          <img src={closeIcon} alt="" width={16} height={16} />
-        </button>
-        <BossInfoContent bossId={bossId} phase={phase} />
-        <button type="button" className="btn w100" onClick={onClose}>
-          {t("babel.bossInfo.ok")}
-        </button>
-      </div>
-    </div>,
-    document.body,
+  return (
+    <Modal className="boss-info" label={t(`babel.bosses.${boss.id}.name`)} onClose={onClose}>
+      <BossInfoContent bossId={bossId} phase={phase} />
+      <button type="button" className="btn w100" onClick={onClose}>
+        {t("babel.bossInfo.ok")}
+      </button>
+    </Modal>
   );
 }
 
@@ -217,30 +199,17 @@ export function EliteInfoModal({
   const { t } = useTranslation();
   const boss = BOSS_BY_ID[bossId as BossId];
   if (!open || !boss) return null;
-  return createPortal(
-    <div className="modal open" onClick={onClose} role="presentation">
-      <div
-        className="modal__content boss-info boss-info--elite"
-        onClick={(e) => e.stopPropagation()}
-        role="dialog"
-        aria-modal="true"
-        aria-label={t(`babel.elite.names.${boss.id}.p${tier + 1}`)}
-      >
-        <button
-          type="button"
-          className="modal__close btn btn--lost btn--xs"
-          onClick={onClose}
-          aria-label={t("common.close")}
-        >
-          <img src={closeIcon} alt="" width={16} height={16} />
-        </button>
-        <EliteInfoContent bossId={bossId} tier={tier} />
-        <button type="button" className="btn w100" onClick={onClose}>
-          {t("babel.bossInfo.ok")}
-        </button>
-      </div>
-    </div>,
-    document.body,
+  return (
+    <Modal
+      className="boss-info boss-info--elite"
+      label={t(`babel.elite.names.${boss.id}.p${tier + 1}`)}
+      onClose={onClose}
+    >
+      <EliteInfoContent bossId={bossId} tier={tier} />
+      <button type="button" className="btn w100" onClick={onClose}>
+        {t("babel.bossInfo.ok")}
+      </button>
+    </Modal>
   );
 }
 

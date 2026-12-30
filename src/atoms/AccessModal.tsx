@@ -1,9 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { createPortal } from "react-dom";
 import i18n from "i18next";
 import { useTranslation } from "react-i18next";
 
-import closeIcon from "../assets/close.svg";
 import userIcon from "../assets/user.svg";
 import usePlayerReady from "../hooks/usePlayerReady";
 import useNameStatus from "../hooks/useNameStatus";
@@ -71,35 +69,21 @@ export default function AccessModal() {
     if (canClose) setNameModalOpen(false);
   };
 
-  return createPortal(
-    <div className="modal open" onClick={close} role="presentation">
-      <div
-        className="modal__content player-name-modal access-modal"
-        onClick={(e) => e.stopPropagation()}
-        role="dialog"
-        aria-modal="true"
-        aria-label={t("auth.title")}
-      >
-        {canClose && (
-          <button
-            type="button"
-            className="modal__close btn btn--lost btn--xs"
-            onClick={close}
-            aria-label={t("common.close")}
-          >
-            <img src={closeIcon} alt="close" width={16} height={16} />
-          </button>
-        )}
-        {authStatus === "account" ? (
-          <ProfileView onDone={() => setNameModalOpen(false)} />
-        ) : authStatus === "needsName" ? (
-          <ChooseNameView onDone={() => setNameModalOpen(false)} />
-        ) : (
-          <EntryView onDone={() => setNameModalOpen(false)} />
-        )}
-      </div>
-    </div>,
-    document.body,
+  return (
+    <Modal
+      className="player-name-modal access-modal"
+      label={t("auth.title")}
+      onClose={close}
+      closeButton={canClose}
+    >
+      {authStatus === "account" ? (
+        <ProfileView onDone={() => setNameModalOpen(false)} />
+      ) : authStatus === "needsName" ? (
+        <ChooseNameView onDone={() => setNameModalOpen(false)} />
+      ) : (
+        <EntryView onDone={() => setNameModalOpen(false)} />
+      )}
+    </Modal>
   );
 }
 
@@ -108,6 +92,7 @@ export default function AccessModal() {
 // ----------------------------------------------------------------------------
 
 import type { Tone } from "../hooks/useNameMessage";
+import Modal from "./Modal";
 export type { Tone };
 
 /** Stroke icons, same weight as the rest of the LEXIO design */
@@ -796,38 +781,29 @@ function LetterModal({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
-  return createPortal(
-    <div className="modal open" onClick={onClose} role="presentation">
-      <div
-        className="modal__content letter-modal"
-        onClick={(e) => e.stopPropagation()}
-        role="dialog"
-        aria-modal="true"
-        aria-label={t("user.icon.pickLetter")}
-      >
-        <h2 className="won">{t("user.icon.pickLetter")}</h2>
-        <div className="letter-modal__grid">
-          {ICON_LETTERS.map((l) => (
-            <button
-              key={l}
-              type="button"
-              className={`user-icon user-icon--letter clan-tone--${color} icon-ink--${ink} letter-modal__item ${l === letter ? "is-active" : ""}`}
-              onClick={() => {
-                onPick(l);
-                onClose();
-              }}
-              aria-pressed={l === letter}
-            >
-              <span className="user-icon__letter">{l}</span>
-            </button>
-          ))}
-        </div>
-        <button type="button" className="btn btn--ghost btn--sm" onClick={onClose}>
-          {t("common.cancel")}
-        </button>
+  return (
+    <Modal className="letter-modal" label={t("user.icon.pickLetter")} onClose={onClose} closeButton={false}>
+      <h2 className="won">{t("user.icon.pickLetter")}</h2>
+      <div className="letter-modal__grid">
+        {ICON_LETTERS.map((l) => (
+          <button
+            key={l}
+            type="button"
+            className={`user-icon user-icon--letter clan-tone--${color} icon-ink--${ink} letter-modal__item ${l === letter ? "is-active" : ""}`}
+            onClick={() => {
+              onPick(l);
+              onClose();
+            }}
+            aria-pressed={l === letter}
+          >
+            <span className="user-icon__letter">{l}</span>
+          </button>
+        ))}
       </div>
-    </div>,
-    document.body,
+      <button type="button" className="btn btn--ghost btn--sm" onClick={onClose}>
+        {t("common.cancel")}
+      </button>
+    </Modal>
   );
 }
 

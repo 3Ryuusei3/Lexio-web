@@ -1,16 +1,11 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
-import GameSound from "../atoms/GameSound";
-import FullscreenButton from "../atoms/FullscreenButton";
 import RoomCodeButton from "../atoms/RoomCodeButton";
-import DifficultyTag from "../atoms/DifficultyTag";
 import MechanicsModal from "../atoms/MechanicsModal";
 import WordListDisplay from "../atoms/WordListDisplay";
-import WordFeedbackModal from "../atoms/WordFeedbackModal";
-import HelpButton from "../atoms/HelpButton";
-import BackHomeButton from "../atoms/BackHomeButton";
 import ModeHowtoButton from "../atoms/ModeHowtoButton";
+import ResultScreen from "./ResultScreen";
 import LevelJump from "../atoms/LevelJump";
 import LobbyStatsContainer from "../atoms/LobbyStatsContainer";
 import NextChallengesSection from "../atoms/NextChallengesSection";
@@ -94,7 +89,6 @@ export default function GameLobby() {
   const [canAdvance, setCanAdvance] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedMechanic, setSelectedMechanic] = useState("");
-  const [isFeedbackModalOpen, setIsFeedbackModalOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isAdvancing, setIsAdvancing] = useState(false);
@@ -286,127 +280,102 @@ export default function GameLobby() {
   }
 
   return (
-    <>
-      <div
-        ref={containerRef}
-        className="game__container game__container--lobby f-jc-c"
-        tabIndex={0}
-        role="button"
-        aria-label={t("lobby.advanceAria")}
-      >
-        <div className="difficulty-tag">
-          <DifficultyTag
-            gameDifficulty={gameDifficulty}
-          />
+    <ResultScreen
+      ref={containerRef}
+      kind="lobby"
+      tabIndex={0}
+      role="button"
+      aria-label={t("lobby.advanceAria")}
+      actions={actions}
+      // (next to the back arrow, the mode: how it is played)
+      left={<ModeHowtoButton />}
+      right={<RoomCodeButton />}
+    >
+      {view?.levelsToAdvance === LEVELS_TO_ADVANCE.FIVE_STAR ? (
+        <h1 className="screen-ribbon screen-ribbon--green">{t("lobby.perfect")}</h1>
+      ) : (
+        <h1 className="screen-ribbon screen-ribbon--green">{t("lobby.congratulations")}</h1>
+      )}
+      {isMulti && (
+        <SegmentedTabs
+          tabs={[
+            { key: "summary", label: t("common.summary") },
+            { key: "ranking", label: t("common.ranking") },
+          ]}
+          active={tab}
+          onChange={setTab}
+        />
+      )}
+      {isMulti && tab === "ranking" && (
+        <div className="score__container--box dark w100 mobile-ranking multi-tab-panel">
+          <RoomRankingPanel />
         </div>
-        {view?.levelsToAdvance === LEVELS_TO_ADVANCE.FIVE_STAR ? (
-          <h1 className="screen-ribbon screen-ribbon--green">{t("lobby.perfect")}</h1>
-        ) : (
-          <h1 className="screen-ribbon screen-ribbon--green">{t("lobby.congratulations")}</h1>
-        )}
-        {isMulti && (
-          <SegmentedTabs
-            tabs={[
-              { key: "summary", label: t("common.summary") },
-              { key: "ranking", label: t("common.ranking") },
-            ]}
-            active={tab}
-            onChange={setTab}
-          />
-        )}
-        {isMulti && tab === "ranking" && (
-          <div className="score__container--box dark w100 mobile-ranking multi-tab-panel">
-            <RoomRankingPanel />
-          </div>
-        )}
-        {showSummary && view && !isMobile && (
-          <LevelJump
-            from={view.level - view.levelsToAdvance}
-            to={view.level}
-          />
-        )}
-        {showSummary && !view && (
-          <p className="txt-center unguessed">{t("lobby.loadingSummary")}</p>
-        )}
-        {showSummary && (
-          <div className="game__summary">
-            {view && (
-              <LobbyStatsContainer
-                level={view.level}
-                levelsToAdvance={view.levelsToAdvance}
-                lastRoundPoints={view.lastRoundPoints}
-                totalPoints={view.totalPoints}
-                gameTime={view.gameTime}
-                numberOfRounds={view.numberOfRounds}
-                numberOfPerfectRounds={view.numberOfPerfectRounds}
-                secondsToRemove={view.secondsToRemove}
-                showLevel={isMobile}
-              />
-            )}
-            <WordListDisplay
-              lastLevelWords={words}
-              columns={3}
-              playerName={isMulti ? playerName : undefined}
+      )}
+      {showSummary && view && !isMobile && (
+        <LevelJump
+          from={view.level - view.levelsToAdvance}
+          to={view.level}
+        />
+      )}
+      {showSummary && !view && (
+        <p className="txt-center unguessed">{t("lobby.loadingSummary")}</p>
+      )}
+      {showSummary && (
+        <div className="game__summary">
+          {view && (
+            <LobbyStatsContainer
+              level={view.level}
+              levelsToAdvance={view.levelsToAdvance}
+              lastRoundPoints={view.lastRoundPoints}
+              totalPoints={view.totalPoints}
+              gameTime={view.gameTime}
+              numberOfRounds={view.numberOfRounds}
+              numberOfPerfectRounds={view.numberOfPerfectRounds}
+              secondsToRemove={view.secondsToRemove}
+              showLevel={isMobile}
             />
-            {view?.mechanics && (
-              <>
-                <NextChallengesSection
-                  gameMechanics={view.mechanics}
-                  canAdvance={canAdvance}
-                  onMechanicClick={handleMechanicClick}
-                />
-                <MechanicsModal
-                  isOpen={isModalOpen}
-                  setModalOpen={setIsModalOpen}
-                  mechanicType={selectedMechanic}
-                />
-              </>
-            )}
-          </div>
-        )}
-        {showSummary && view && view.secondsToRemove > 0 && (
+          )}
+          <WordListDisplay
+            lastLevelWords={words}
+            columns={3}
+            playerName={isMulti ? playerName : undefined}
+          />
+          {view?.mechanics && (
+            <>
+              <NextChallengesSection
+                gameMechanics={view.mechanics}
+                canAdvance={canAdvance}
+                onMechanicClick={handleMechanicClick}
+              />
+              <MechanicsModal
+                isOpen={isModalOpen}
+                setModalOpen={setIsModalOpen}
+                mechanicType={selectedMechanic}
+              />
+            </>
+          )}
+        </div>
+      )}
+      {showSummary && view && view.secondsToRemove > 0 && (
+        <h3
+          dangerouslySetInnerHTML={{
+            __html: t("lobby.lessTime", { seconds: view.secondsToRemove }),
+          }}
+        ></h3>
+      )}
+      {showSummary &&
+        view?.levelsToAdvance === LEVELS_TO_ADVANCE.FIVE_STAR && (
           <h3
-            dangerouslySetInnerHTML={{
-              __html: t("lobby.lessTime", { seconds: view.secondsToRemove }),
-            }}
+            dangerouslySetInnerHTML={{ __html: t("lobby.perfectBonus") }}
           ></h3>
         )}
-        {showSummary &&
-          view?.levelsToAdvance === LEVELS_TO_ADVANCE.FIVE_STAR && (
-            <h3
-              dangerouslySetInnerHTML={{ __html: t("lobby.perfectBonus") }}
-            ></h3>
-          )}
-        {showSummary &&
-          !isArcade &&
-          view?.levelsToAdvance === LEVELS_TO_ADVANCE.THREE_STAR && (
-            <h3
-              dangerouslySetInnerHTML={{ __html: t("lobby.threeStarBonus") }}
-            ></h3>
-          )}
-        {!isMobile && actions}
-        {/* Top-right corner: "¿Falta algo?" next to the sound button */}
-        {/* Mobile: top-left of the logo row, facing "¿Falta algo?" */}
-        {/* Back, always on the left (as on the home screen) */}
-        <BackHomeButton className="back-control--corner" />
-        {/* Next to it, the mode: how it is played */}
-        <ModeHowtoButton />
-        <div className="panel-actions">
-          <HelpButton onClick={() => setIsFeedbackModalOpen(true)} />
-          <RoomCodeButton />
-          <FullscreenButton />
-          <GameSound />
-        </div>
-        <WordFeedbackModal
-          isOpen={isFeedbackModalOpen}
-          setModalOpen={setIsFeedbackModalOpen}
-          lastLevelWords={lastLevelWords}
-          difficulty={gameDifficulty}
-          roomName={playerName}
-        />
-      </div>
-      {/* Mobile: outside the panel, stuck to the bottom of the screen */}
-      {isMobile && actions}
-    </>
+      {showSummary &&
+        !isArcade &&
+        view?.levelsToAdvance === LEVELS_TO_ADVANCE.THREE_STAR && (
+          <h3
+            dangerouslySetInnerHTML={{ __html: t("lobby.threeStarBonus") }}
+          ></h3>
+        )}
+    </ResultScreen>
   );
 }

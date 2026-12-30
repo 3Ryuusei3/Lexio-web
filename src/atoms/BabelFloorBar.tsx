@@ -4,7 +4,6 @@
  * and the "tus cartas" window.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import i18n from "i18next";
 
@@ -23,7 +22,7 @@ import { BossInfoModal, EliteInfoModal } from "./BabelBossInfo";
 import { tryClimb, useClimbArmed } from "../modes/babel/climbConfirm";
 import BabelOwnedCards from "../components/babel/BabelOwnedCards";
 import { showToast } from "./Toast";
-import closeIcon from "../assets/close.svg";
+import Modal, { ModalClose } from "./Modal";
 
 export function FreezeIcon() {
   return (
@@ -507,30 +506,13 @@ export function BabelCardsModal({
 }) {
   const { t } = useTranslation();
   if (!open) return null;
-  return createPortal(
-    <div className="modal open" onClick={onClose} role="presentation">
-      <div
-        className="modal__content babel-cards-modal"
-        onClick={(e) => e.stopPropagation()}
-        role="dialog"
-        aria-modal="true"
-        aria-label={t("babel.yourCards")}
-      >
-        <button
-          type="button"
-          className="modal__close btn btn--lost btn--xs"
-          onClick={onClose}
-          aria-label={t("common.close")}
-        >
-          <img src={closeIcon} alt="" width={16} height={16} />
-        </button>
-        <h2 className="highlight">{t("babel.yourCards")}</h2>
-        <div className="babel-cards-modal__body">
-          <BabelOwnedCards split newCardId={newCardId} />
-        </div>
+  return (
+    <Modal className="babel-cards-modal" label={t("babel.yourCards")} onClose={onClose}>
+      <h2 className="highlight">{t("babel.yourCards")}</h2>
+      <div className="babel-cards-modal__body">
+        <BabelOwnedCards split newCardId={newCardId} />
       </div>
-    </div>,
-    document.body,
+    </Modal>
   );
 }
 
@@ -590,117 +572,103 @@ function BabelPowersSheet({
   const lives = useBabelStore((s) => s.lives);
   const multi = useBabelStore((s) => s.multi);
   if (!open) return null;
-  return createPortal(
-    <div
-      className="modal open babel-sheet-backdrop"
-      onClick={onClose}
-      role="presentation"
+  return (
+    <Modal
+      boxClass="babel-sheet"
+      backdropClassName="babel-sheet-backdrop"
+      label={t("babel.room.useCards")}
+      onClose={onClose}
+      closeButton={false}
     >
-      <div
-        className="babel-sheet"
-        onClick={(e) => e.stopPropagation()}
-        role="dialog"
-        aria-modal="true"
-        aria-label={t("babel.room.useCards")}
-      >
-        <div className="babel-sheet__head">
-          <span>{t("babel.items.title")}</span>
-          <button
-            type="button"
-            className="modal__close btn btn--lost btn--xs"
-            onClick={onClose}
-            aria-label={t("common.close")}
-          >
-            <img src={closeIcon} alt="" width={16} height={16} />
-          </button>
-        </div>
-        {multi && (
-          <small className="babel-sheet__note">
-            {t("babel.room.sheetNote")}
+      <div className="babel-sheet__head">
+        <span>{t("babel.items.title")}</span>
+        <ModalClose onClose={onClose} />
+      </div>
+      {multi && (
+        <small className="babel-sheet__note">
+          {t("babel.room.sheetNote")}
+        </small>
+      )}
+      {freezes > 0 && (
+      <div className="babel-sheet__row">
+        <span
+          className="babel-sheet__icon babel-sheet__icon--freeze"
+          aria-hidden="true"
+        >
+          <FreezeIcon />
+        </span>
+        <span className="babel-sheet__text">
+          <b>
+            {t("babel.shop.items.freeze.name")} <em>×{freezes}</em>
+          </b>
+          <small>
+            {multi
+              ? t("babel.room.freezeDesc", { s: FREEZE_SECONDS })
+              : t("babel.shop.items.freeze.desc")}
           </small>
-        )}
-        {freezes > 0 && (
+        </span>
+        <button
+          type="button"
+          className="btn btn--win btn--sm"
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => {
+            onFreeze();
+            if (freezes <= 1 && magnifiers <= 0) onClose();
+          }}
+        >
+          {t("babel.room.use")}
+        </button>
+      </div>
+      )}
+      {magnifiers > 0 && (
         <div className="babel-sheet__row">
           <span
             className="babel-sheet__icon babel-sheet__icon--freeze"
             aria-hidden="true"
           >
-            <FreezeIcon />
+            <BabelGlyph id="magnifier" />
           </span>
           <span className="babel-sheet__text">
             <b>
-              {t("babel.shop.items.freeze.name")} <em>×{freezes}</em>
+              {t("babel.shop.items.magnifier.name")} <em>×{magnifiers}</em>
             </b>
-            <small>
-              {multi
-                ? t("babel.room.freezeDesc", { s: FREEZE_SECONDS })
-                : t("babel.shop.items.freeze.desc")}
-            </small>
+            <small>{t("babel.shop.items.magnifier.desc")}</small>
           </span>
           <button
             type="button"
             className="btn btn--win btn--sm"
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => {
-              onFreeze();
-              if (freezes <= 1 && magnifiers <= 0) onClose();
+              onReveal();
+              if (magnifiers <= 1 && freezes <= 0) onClose();
             }}
           >
             {t("babel.room.use")}
           </button>
         </div>
-        )}
-        {magnifiers > 0 && (
-          <div className="babel-sheet__row">
-            <span
-              className="babel-sheet__icon babel-sheet__icon--freeze"
-              aria-hidden="true"
-            >
-              <BabelGlyph id="magnifier" />
-            </span>
-            <span className="babel-sheet__text">
-              <b>
-                {t("babel.shop.items.magnifier.name")} <em>×{magnifiers}</em>
-              </b>
-              <small>{t("babel.shop.items.magnifier.desc")}</small>
-            </span>
-            <button
-              type="button"
-              className="btn btn--win btn--sm"
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => {
-                onReveal();
-                if (magnifiers <= 1 && freezes <= 0) onClose();
-              }}
-            >
-              {t("babel.room.use")}
-            </button>
-          </div>
-        )}
-        {lives > 0 && (
-          <div className="babel-sheet__row">
-            <span className="babel-sheet__icon" aria-hidden="true">
-              <HeartIcon />
-            </span>
-            <span className="babel-sheet__text">
-              <b>
-                {t("babel.shop.items.extraLife.name")} <em>×{lives}</em>
-              </b>
-              <small>
-                {multi
-                  ? t("babel.room.lifeDesc")
-                  : t("babel.shop.items.extraLife.desc")}
-              </small>
-            </span>
-            <span className="babel-sheet__auto">{t("babel.room.auto")}</span>
-          </div>
-        )}
-        <small className="babel-sheet__foot">
-          {t("babel.room.passiveNote")}
-        </small>
-      </div>
-    </div>,
-    document.body,
+      )}
+      {lives > 0 && (
+        <div className="babel-sheet__row">
+          <span className="babel-sheet__icon" aria-hidden="true">
+            <HeartIcon />
+          </span>
+          <span className="babel-sheet__text">
+            <b>
+              {t("babel.shop.items.extraLife.name")} <em>×{lives}</em>
+            </b>
+            <small>
+              {multi
+                ? t("babel.room.lifeDesc")
+                : t("babel.shop.items.extraLife.desc")}
+            </small>
+          </span>
+          <span className="babel-sheet__auto">{t("babel.room.auto")}</span>
+        </div>
+      )}
+      <small className="babel-sheet__foot">
+        {t("babel.room.passiveNote")}
+      </small>
+    </Modal>
   );
 }
 

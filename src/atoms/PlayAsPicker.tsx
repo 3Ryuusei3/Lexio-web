@@ -1,5 +1,4 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
 import useAuthStore from "../store/useAuthStore";
@@ -7,7 +6,7 @@ import useClanStore from "../store/useClanStore";
 import useGameStore from "../store/useGameStore";
 import ClanEmblem from "./ClanEmblem";
 import { UserMark } from "./UserIcon";
-import closeIcon from "../assets/close.svg";
+import Modal from "./Modal";
 
 /**
  * Solo game: who it's saved as. An account with clans can play as one of
@@ -67,54 +66,36 @@ export default function PlayAsPicker({
         </span>
       </button>
       {aside}
-      {open &&
-        createPortal(
-          <div className="modal open" onClick={() => setOpen(false)} role="presentation">
-            <div
-              className="modal__content play-as-modal"
-              onClick={(e) => e.stopPropagation()}
-              role="dialog"
-              aria-modal="true"
-              aria-label={t("clans.playAs")}
-            >
+      {open && (
+        <Modal className="play-as-modal" label={t("clans.playAs")} onClose={() => setOpen(false)}>
+          <h2 className="modal__title">{t("clans.playAs")}</h2>
+          <div className="play-as">
+            <div className="group-clans">
               <button
                 type="button"
-                className="modal__close btn btn--lost btn--xs"
-                onClick={() => setOpen(false)}
-                aria-label={t("common.close")}
+                className={`group-clans__chip group-clans__chip--me ${!soloClan ? "is-active" : ""}`}
+                aria-pressed={!soloClan}
+                onClick={() => pick("")}
               >
-                <img src={closeIcon} alt="" width={16} height={16} />
+                {me}
+                {playerName}
               </button>
-              <h2 className="modal__title">{t("clans.playAs")}</h2>
-              <div className="play-as">
-                <div className="group-clans">
-                  <button
-                    type="button"
-                    className={`group-clans__chip group-clans__chip--me ${!soloClan ? "is-active" : ""}`}
-                    aria-pressed={!soloClan}
-                    onClick={() => pick("")}
-                  >
-                    {me}
-                    {playerName}
-                  </button>
-                  {clans.map((c) => (
-                    <button
-                      key={c.id}
-                      type="button"
-                      className={`group-clans__chip ${soloClan === c.name ? "is-active" : ""}`}
-                      aria-pressed={soloClan === c.name}
-                      onClick={() => pick(c.name)}
-                    >
-                      <ClanEmblem emblem={c.emblem} color={c.color} ink={c.ink} size="sm" />
-                      {c.name}
-                    </button>
-                  ))}
-                </div>
-              </div>
+              {clans.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  className={`group-clans__chip ${soloClan === c.name ? "is-active" : ""}`}
+                  aria-pressed={soloClan === c.name}
+                  onClick={() => pick(c.name)}
+                >
+                  <ClanEmblem emblem={c.emblem} color={c.color} ink={c.ink} size="sm" />
+                  {c.name}
+                </button>
+              ))}
             </div>
-          </div>,
-          document.body,
-        )}
+          </div>
+        </Modal>
+      )}
     </div>
   );
 }

@@ -8,7 +8,6 @@ import BackHomeButton from "./BackHomeButton";
 import RoundTimer from "./RoundTimer";
 import useMobileLayout from "../hooks/useMobileLayout";
 import useRootClass from "../hooks/useRootClass";
-import { useNavigate } from "react-router-dom";
 import { requestExit } from "../utils/leaveToHome";
 import { useActiveMode } from "../modes";
 import useGameStore from "../store/useGameStore";
@@ -81,7 +80,6 @@ export default function GameHud({
   clockStopped,
 }: GameHudProps) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   // Phones: no back button in the bar (more room for the level card); the
   // clock does its job when tapped
   const isMobile = useMobileLayout();
@@ -232,7 +230,7 @@ export default function GameHud({
               }
             : undefined
         }
-        onClick={isMobile ? () => requestExit(navigate) : undefined}
+        onClick={isMobile ? () => requestExit() : undefined}
         clickLabel={t("game.backHome")}
       />
 

@@ -5,16 +5,16 @@
  * last one first; the light comes up while the view goes down to level 1,
  * which lights up, and the era's sign. Once per game; a tap or a key skips it.
  */
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { biomeOf, eraColor, levelWay } from "../../modes/arcade/landscape";
-import { sceneOf } from "../../scenes/scenes";
+import { biomeOf, levelWay } from "../../modes/arcade/landscape";
 import useArcadeStore from "../../store/useArcadeStore";
+import useSkip from "../../hooks/useSkip";
 import { sfxAt } from "../../utils/sfx";
 import { LevelTile } from "./ArcadeMap";
 import CrossingLand from "./CrossingLand";
+import CrossingScreen from "./CrossingScreen";
 import { begun } from "./crossed";
 
 /** Levels 1, 2 and 3: each one falls as the view goes by, on a phone too
@@ -32,14 +32,10 @@ const hold = (on: boolean) => void document.documentElement.classList.toggle("is
 function Journey({ onDone }: { onDone: () => void }) {
   const { t } = useTranslation();
   const [there, setThere] = useState(false);
-  const [{ w, h }] = useState(() => ({ w: window.innerWidth, h: window.innerHeight }));
-  // (our own drawing: nothing in it comes from outside)
-  const sky = useMemo(() => sceneOf(`era-${ERA}`).draw(w, h, "journey"), [w, h]);
   // (level 1 to 2: the view ends on the first of the two)
   const way = useMemo(() => levelWay(ERA * 3 - 1, 2), []);
   const levels = way.tiles.map((x) => x.level);
-  const done = useRef(onDone);
-  done.current = onDone;
+  const done = useSkip(onDone);
 
   useLayoutEffect(() => {
     hold(true);
@@ -60,44 +56,30 @@ function Journey({ onDone }: { onDone: () => void }) {
       setTimeout(() => hold(false), OUT_MS),
       setTimeout(() => done.current(), END_MS),
     ];
-    // (Enter would press the welcome's button, still unseen)
-    const onKey = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
-      e.preventDefault();
-      e.stopPropagation();
-      if (!e.repeat) done.current();
-    };
-    window.addEventListener("keydown", onKey, true);
     return () => {
       cancelSounds();
       ids.forEach(clearTimeout);
-      window.removeEventListener("keydown", onKey, true);
     };
-  }, []);
+  }, [done]);
 
-  return createPortal(
-    <div
-      className="level-cross level-cross--start"
-      role="presentation"
-      onClick={() => done.current()}
-      style={
-        {
-          "--era": eraColor(ERA),
-          "--ratio": way.ratio,
-          "--from": `${-way.from}%`,
-          "--to": `${-way.from}%`,
-          // (from level 1 to the era's last one, in the drawing's units)
-          "--dist": (way.tiles[2].x - way.tiles[0].x) * 10,
-        } as CSSProperties
+  return (
+    <CrossingScreen
+      className="start"
+      era={ERA}
+      skies={[{ era: ERA, seed: "journey" }]}
+      way={way}
+      vars={{
+        // (from level 1 to the era's last one, in the drawing's units)
+        "--dist": (way.tiles[2].x - way.tiles[0].x) * 10,
+      }}
+      sign={
+        <>
+          <b>{t("arcade.era", { era: ERA })}</b>
+          <span>{t(`arcade.lands.${biomeOf(ERA).index}`)}</span>
+        </>
       }
+      onSkip={() => done.current()}
     >
-      <svg
-        className="level-cross__sky"
-        viewBox={`0 0 ${w} ${h}`}
-        preserveAspectRatio="xMidYMid slice"
-        aria-hidden="true"
-        dangerouslySetInnerHTML={{ __html: sky }}
-      />
       <span className="level-cross__light" />
       <div className="level-cross__camera">
         <CrossingLand way={way} />
@@ -109,12 +91,7 @@ function Journey({ onDone }: { onDone: () => void }) {
         </div>
       </div>
       <span className="level-cross__night" />
-      <div className="level-cross__sign" role="status">
-        <b>{t("arcade.era", { era: ERA })}</b>
-        <span>{t(`arcade.lands.${biomeOf(ERA).index}`)}</span>
-      </div>
-    </div>,
-    document.body,
+    </CrossingScreen>
   );
 }
 

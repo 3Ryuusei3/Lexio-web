@@ -1,4 +1,3 @@
-import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import { requestExit } from "../utils/leaveToHome";
@@ -15,13 +14,12 @@ interface BackHomeButtonProps {
  */
 export default function BackHomeButton({ className = "" }: BackHomeButtonProps) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
 
   return (
     <button
       type="button"
       className={`back-control btn btn--sta btn--xs ${className}`}
-      onClick={() => requestExit(navigate)}
+      onClick={() => requestExit()}
       aria-label={t("game.backHome")}
       title={t("game.backHome")}
       // Mobile: don't close the device keyboard just by touching it

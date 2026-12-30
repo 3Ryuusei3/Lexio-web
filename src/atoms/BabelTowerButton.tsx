@@ -1,14 +1,13 @@
 import { useState } from "react";
-import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
 import BabelSky from "./BabelSky";
 import BabelTower from "./BabelTower";
-import closeIcon from "../assets/close.svg";
 import { BOSS_FLOOR } from "../modes/babel/floors";
 import { skyGround } from "../scenes/babelSkies";
 import useBabelStore from "../store/useBabelStore";
 import useMobileLayout from "../hooks/useMobileLayout";
+import Modal, { ModalClose } from "./Modal";
 
 /**
  * Phones, between floors and at the end: the last button of the bottom bar, in the same
@@ -41,39 +40,28 @@ export default function BabelTowerButton() {
           <path d="M9 9V3.5h6V9M6 15V9h12v6M3 20.5V15h18v5.5z" />
         </svg>
       </button>
-      {open &&
-        createPortal(
-          <div className="modal open babel-tower-window" onClick={() => setOpen(false)} role="presentation">
-            <div
-              className={`modal__content babel-tower-modal ${won ? "is-crowned" : ""}`}
-              style={skyGround(bossId)}
-              onClick={(ev) => ev.stopPropagation()}
-              role="dialog"
-              aria-modal="true"
-              aria-label={t("babel.ante.tower")}
-            >
-              <BabelSky />
-              <i className="babel-side-tower__clouds" />
-              <button
-                type="button"
-                className="modal__close btn btn--lost btn--xs"
-                onClick={() => setOpen(false)}
-                aria-label={t("common.close")}
-              >
-                <img src={closeIcon} alt="" width={16} height={16} />
-              </button>
-              <h2 className="highlight">{t("babel.ante.tower")}</h2>
-              <BabelTower
-                floor={won ? BOSS_FLOOR : floor}
-                passed={!lost}
-                lost={lost}
-                crowned={won}
-                atStop={phase === "shop" || phase === "event" ? floor : undefined}
-              />
-            </div>
-          </div>,
-          document.body,
-        )}
+      {open && (
+        <Modal
+          className={`babel-tower-modal ${won ? "is-crowned" : ""}`}
+          backdropClassName="babel-tower-window"
+          label={t("babel.ante.tower")}
+          style={skyGround(bossId)}
+          onClose={() => setOpen(false)}
+          closeButton={false}
+        >
+          <BabelSky />
+          <i className="babel-side-tower__clouds" />
+          <ModalClose onClose={() => setOpen(false)} />
+          <h2 className="highlight">{t("babel.ante.tower")}</h2>
+          <BabelTower
+            floor={won ? BOSS_FLOOR : floor}
+            passed={!lost}
+            lost={lost}
+            crowned={won}
+            atStop={phase === "shop" || phase === "event" ? floor : undefined}
+          />
+        </Modal>
+      )}
     </>
   );
 }
