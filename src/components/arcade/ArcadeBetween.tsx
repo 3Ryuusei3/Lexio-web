@@ -18,7 +18,6 @@ import PointsExtras, { PointsBar, type PointsExtra } from "../../atoms/PointsExt
 import PointsWords from "../../atoms/PointsWords";
 import { levelExtras, type LevelExtra } from "../../modes/arcade/wordScores";
 import BabelPanelActions from "../babel/BabelPanelActions";
-import MechanicsModal from "../../atoms/MechanicsModal";
 import useArcadeStore from "../../store/useArcadeStore";
 import useGameStore from "../../store/useGameStore";
 import useMobileLayout from "../../hooks/useMobileLayout";
@@ -44,8 +43,10 @@ import {
   ArcadeNextPanel,
   ArcadeRetosPanel,
   ArcadeTopPills,
-  markNewChallengeSeen,
-  usePendingNewChallenge,
+  ArcadeCards,
+  isCardSeen,
+  useArcadeNews,
+  type ArcadeCard,
   ArcadeDifficultyOnly,
   ArcadeModeLine,
 } from "./ArcadeParts";
@@ -92,6 +93,7 @@ function useLastWords() {
 export function PlayedWords({
   last,
   prefix,
+  columns,
   summed,
   counting,
   shown,
@@ -104,6 +106,8 @@ export function PlayedWords({
   summed?: boolean;
   /** Before the title (an era's end: which level they are from) */
   prefix?: string;
+  /** Computers: how many columns */
+  columns?: number;
   counting?: boolean;
   shown?: boolean;
   settled?: boolean;
@@ -119,6 +123,7 @@ export function PlayedWords({
       scores={last.wordScores}
       total={summed ? undefined : last.points.letters}
       prefix={prefix}
+      columns={columns}
       playerName={myName}
       counting={counting}
       shown={shown}
@@ -260,37 +265,37 @@ function StartButton({
 }) {
   const { t } = useTranslation();
   const waiting = useContext(WaitingContext);
-  // A challenge seen for the first time this game: its card first (once:
-  // closed in any way it's seen), and its ENTENDIDO starts the level
-  const pendingNew = usePendingNewChallenge();
-  const [cardOpen, setCardOpen] = useState(false);
-  const [, setSeenTick] = useState(0);
+  // What the level brings for the first time this game (its era's rules, its
+  // challenge): their cards first, one after another (once: each is seen as
+  // it shows), and the button starts the level when none is left
+  const news = useArcadeNews();
+  const [cards, setCards] = useState<ArcadeCard[]>([]);
+  const [at, setAt] = useState(0);
   const start = () => {
-    if (pendingNew) setCardOpen(true);
-    else onAdvance();
+    const left = news.filter((c) => !isCardSeen(c));
+    if (left.length === 0) return onAdvance();
+    setCards(left);
+    setAt(0);
+  };
+  const nextCard = () => {
+    const i = cards.findIndex((c) => !isCardSeen(c));
+    if (i >= 0) return setAt(i);
+    setCards([]);
+    if (canAdvance) onAdvance();
   };
   return (
     <div className="arcade-actions">
-      {pendingNew && (
-        <MechanicsModal
-          isOpen={cardOpen}
-          // Closed with the X or outside: seen too (it doesn't come back
-          // on the next tap of SIGUIENTE NIVEL), the level doesn't start
-          setModalOpen={(open) => {
-            if (!open) {
-              markNewChallengeSeen(pendingNew.key);
-              setSeenTick((n) => n + 1);
-            }
-            setCardOpen(open);
-          }}
-          mechanicType={pendingNew.id}
-          kicker={t("arcade.newChallengeKicker")}
-          primaryLabel={t("arcade.newChallengeStart")}
-          onUnderstood={() => {
-            markNewChallengeSeen(pendingNew.key);
-            setSeenTick((n) => n + 1);
-            if (canAdvance) onAdvance();
-          }}
+      {cards.length > 0 && (
+        <ArcadeCards
+          news
+          cards={cards}
+          at={at}
+          onGo={setAt}
+          // Closed with the X or outside: the level doesn't start (the next
+          // tap shows the ones left, if any)
+          onClose={() => setCards([])}
+          onNext={nextCard}
+          nextLabel={t(cards.some((c, i) => i !== at && !isCardSeen(c)) ? "arcade.newsNext" : "arcade.newChallengeStart")}
         />
       )}
       {onBack && (

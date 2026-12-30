@@ -327,7 +327,17 @@ button,
     text-transform: uppercase;
   }
 
-  &:hover,
+  &:hover {
+    background-color: var(--clr-accent-primary-highlight);
+  }
+  // Touch: what was tapped last stays hovered, and so does whatever comes
+  // under that finger next (a screen's main button came a bit lighter: the
+  // user). There, its own colour; its variants below, the same
+  @media (hover: none) {
+    &:hover {
+      background-color: var(--clr-accent-primary);
+    }
+  }
   &.selected {
     background-color: var(--clr-accent-primary-highlight);
   }
@@ -369,6 +379,11 @@ button,
     &.selected {
       background-color: var(--clr-win-dim);
     }
+    @media (hover: none) {
+      &:hover {
+        background-color: var(--clr-win);
+      }
+    }
   }
 
   &--lose,
@@ -378,6 +393,11 @@ button,
     &:hover,
     &.selected {
       background-color: var(--clr-lose-dim);
+    }
+    @media (hover: none) {
+      &:hover {
+        background-color: var(--clr-lose);
+      }
     }
   }
 
@@ -390,6 +410,11 @@ button,
     &.selected {
       background-color: var(--clr-still-dim);
     }
+    @media (hover: none) {
+      &:hover {
+        background-color: var(--clr-still);
+      }
+    }
   }
 
   &--babel {
@@ -398,6 +423,11 @@ button,
     &:hover,
     &.selected {
       background-color: var(--clr-babel-dim);
+    }
+    @media (hover: none) {
+      &:hover {
+        background-color: var(--clr-babel);
+      }
     }
   }
 }
@@ -11713,6 +11743,65 @@ html:not(.mobile) .sprint-end__ranking {
 html:not(.mobile) .arcade-lost__stats > .stat-box {
   min-height: 4.5rem;
 }
+// (the breakdown fills its box, as tall as the ranking's: its rows share the
+// height, bigger; small and on top, half of it was empty: the user)
+html:not(.mobile) .arcade-screen--lost .arcade-breakdown {
+  display: flex;
+  flex-direction: column;
+
+  > .babel-summary__rows {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 0.5rem;
+
+    > .babel-row {
+      flex: 1 1 0;
+      align-content: center;
+      min-height: 2rem;
+      max-height: 5rem;
+      padding-inline: 1.25rem;
+    }
+    > .babel-row--total {
+      flex-grow: 1.25;
+      max-height: 6rem;
+      margin-top: auto;
+    }
+  }
+  .babel-score__label {
+    font-size: 1.375rem;
+
+    small {
+      font-size: 0.9375rem;
+    }
+  }
+  .babel-score__points {
+    font-size: 1.75rem;
+  }
+  .babel-row--total {
+    .babel-score__label {
+      font-size: 1.5rem;
+    }
+    .babel-score__points {
+      font-size: 2.25rem;
+    }
+  }
+}
+// (phones: five, three and two, or four, two and two, with no gap)
+.mobile .stat-grid.babel-v4-stats.arcade-lost__stats {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+
+  > .stat-box,
+  > :last-child:nth-child(odd) {
+    grid-column: span 2;
+  }
+  > :nth-child(4),
+  > :nth-child(4) ~ .stat-box,
+  > .stat-box:first-child:nth-last-child(4),
+  > .stat-box:first-child:nth-last-child(4) ~ .stat-box {
+    grid-column: span 3;
+  }
+}
 
 // ===========================================================================
 // INFINITO arcade, the round: LEXIO bar (the favicon's colours), MODO LEXIO,
@@ -11881,6 +11970,23 @@ html:not(.mobile) .arcade-lost__stats > .stat-box {
   &--twist {
     --sign-bg: var(--clr-lose);
     --sign-fg: var(--clr-cream);
+  }
+  // MODO LEXIO (and SÚPER LEXIO once more): it comes often, in the middle of a run of words. Quicker, a
+  // little smaller, and the board stays as it is behind
+  &--step {
+    --sign-ms: 1.1s;
+
+    .lexio-sign-layer__dim,
+    .lexio-sign-layer__rays {
+      display: none;
+    }
+    .lexio-sign {
+      font-size: 2.25rem;
+
+      small {
+        font-size: 1.5rem;
+      }
+    }
   }
   // A perfect level: green, as the perfect word list
   &--perfect {
@@ -12103,6 +12209,9 @@ html.mobile body:has(.keyboard-reserve) > .lexio-sign-layer {
 // (the last word set MODO LEXIO off too: only the perfect level's sign)
 body:has(> .lexio-sign-layer--perfect) > .lexio-sign-layer:not(.lexio-sign-layer--perfect) {
   display: none;
+}
+.mobile .lexio-sign-layer--step .lexio-sign {
+  font-size: 1.625rem;
 }
 .mobile .lexio-sign {
   font-size: 1.875rem;
@@ -12930,6 +13039,9 @@ html:not(.mobile) .game__container:is(.is-boss, .is-elite) > .lexio-ribbon {
   animation: none !important;
 }
 // Desktop: the era's rules from the top of their panel (not centred in it)
+.babel-panel.arcade-retos-panel {
+  border-color: var(--clr-win);
+}
 html:not(.mobile) .arcade-rules-panel {
   justify-content: flex-start;
 
@@ -13220,20 +13332,9 @@ h5:has(> .fit-text),
 // room); the box's colour, the field's and its pill (×2 · 7 S) carry it
 // Phones: no room to keep it; MODO LEXIO's shoots in, stays a moment and
 // goes (SÚPER LEXIO has its big sign)
+// (no room for it to stay: the sign tells the step, and the pill keeps it)
 .mobile .lexio-ribbon {
-  font-size: 1rem;
-  animation:
-    lexio-ribbon-in 0.8s linear both,
-    lexio-ribbon-out 0.3s 1.5s ease-in forwards;
-}
-.mobile .lexio-ribbon.lexio-ribbon--super {
   display: none;
-}
-@keyframes lexio-ribbon-out {
-  to {
-    opacity: 0;
-    transform: translateX(40vw) scale(0.9);
-  }
 }
 
 // The numbers' row breathes a little before what comes under it (the panels'
@@ -13368,9 +13469,7 @@ html:not(.mobile) .arcade-era-score {
 // Desktop: the box never grows past the window; when the table doesn't fit
 // (short windows, many lines), it scrolls inside, the ribbon and the
 // buttons stay in view
-// (the game's end, its points era by era: the same, with many eras)
-html:not(.mobile) .arcade-screen--era-score,
-html:not(.mobile) .arcade-screen--final {
+html:not(.mobile) .arcade-screen--era-score {
   height: var(--box-h);
   gap: 0.75rem;
 
@@ -13618,7 +13717,7 @@ html:not(.mobile) .arcade-era-table--level {
     line-height: 1;
   }
 }
-// The game's end, first screen: a line per era, the final score below
+// SPRINT's end, first screen: a line per level
 .arcade-final__table {
   tbody th small {
     font-size: 0.625rem;
@@ -13626,103 +13725,6 @@ html:not(.mobile) .arcade-era-table--level {
   }
   tr.is-open td:not(.is-era) {
     color: var(--clr-text-secondary);
-  }
-}
-// …and under it, the words of the level it ended in
-.arcade-final__words .word-review__list {
-  margin-block: auto;
-}
-html:not(.mobile) .arcade-screen--final .arcade-era-score {
-  flex-direction: column;
-  gap: 1.375rem;
-  overflow: visible;
-
-  // (many eras: only their rows slide; the total, the final score and the
-  // words stay in view)
-  > .babel-panel {
-    display: flex;
-    flex: 0 1 auto;
-    flex-direction: column;
-    min-height: 0;
-  }
-  > .arcade-final__words {
-    flex: none;
-    width: 100%;
-  }
-  .arcade-final__eras {
-    flex: 0 1 auto;
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: thin;
-  }
-  .arcade-final__table {
-    thead th,
-    .is-total > * {
-      position: sticky;
-      z-index: 1;
-    }
-    thead th {
-      top: 0;
-      background: var(--clr-dark);
-    }
-    .is-total > * {
-      bottom: 0;
-    }
-  }
-  // (more than three eras: the table | the final score and the words)
-  &.is-split {
-    flex-direction: row;
-    align-items: stretch;
-    gap: 1.25rem;
-    width: 100%;
-
-    > .babel-panel {
-      flex: 1.35 1 0;
-    }
-    .arcade-final__eras {
-      margin-block: auto;
-    }
-    .arcade-final__table:not(.is-long) tbody tr > * {
-      padding-block: 0.5rem;
-    }
-    .arcade-score__line small {
-      display: block;
-      margin: 0;
-    }
-  }
-  .arcade-final__side {
-    display: flex;
-    flex: 1 1 0;
-    flex-direction: column;
-    gap: 1.375rem;
-    min-width: 0;
-
-    > .arcade-final__words {
-      display: flex;
-      flex: 1 1 auto;
-
-      > .word-review {
-        flex: 1 1 auto;
-      }
-    }
-    .arcade-era-prize {
-      margin: 0;
-    }
-    .word-review__list {
-      gap: 0.125rem 0.875rem;
-    }
-  }
-  // (many eras: lower rows, so more of them fit)
-  .arcade-final__table.is-long tbody tr:not(.is-total) > * {
-    padding-block: 0.0625rem;
-    line-height: 1.15;
-  }
-  .word-review__list {
-    gap: 0 1.375rem;
-  }
-  .word-review__word {
-    font-size: 1.125rem;
   }
 }
 
@@ -15654,11 +15656,11 @@ html:not(.mobile) .room-code-modal .room-invite .room-invite__qr {
   > .babel-input-row:has(> button) > .lexio-field > .lexio-field__run {
     border-bottom-right-radius: 0;
   }
-  // Right, wrong, repeated: a flash inside it (scaled or shaken it came
+  // Right, wrong, repeated: a flash of colour (scaled or shaken it came
   // off the box); wrong and repeated, only its text shakes
   .animate-success {
     animation: foot-flash 0.5s;
-    --flash: var(--clr-win);
+    --flash: var(--clr-still);
   }
   .animate-error,
   .animate-repeated {
@@ -15669,10 +15671,15 @@ html:not(.mobile) .room-code-modal .room-invite .room-invite__qr {
     --flash: var(--clr-accent-secondary);
   }
 }
+// (the whole field takes the colour and lets it go: only its edge, open on
+// the button's side, looked like a loose piece of a border: the user)
 @keyframes foot-flash {
-  25%,
-  60% {
-    box-shadow: inset 0 0 0 0.4375rem var(--flash);
+  0%,
+  35% {
+    box-shadow: inset 0 0 0 3rem var(--flash);
+  }
+  100% {
+    box-shadow: inset 0 0 0 3rem transparent;
   }
 }
 @keyframes foot-shake {

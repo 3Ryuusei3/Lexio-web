@@ -283,6 +283,16 @@
 .mechanic-first-ex b{font-weight:400;color:var(--clr-accent-primary)}
 .mechanic-card .modal__footer{width:100%}
 .mechanic-card .modal__primary{width:100%}
+/* On a phone, a drawer (atoms/RuleWindow): its chip over its name, and all
+   of it in the middle */
+.mechanic-card__heading{display:flex;flex-direction:column;align-items:center;gap:.375rem}
+.mechanic-card__heading .howto-chip{text-shadow:none}
+.mechanic-card.drawer .drawer__body{align-items:center;gap:.875rem;padding-bottom:.5rem}
+.mechanic-card.drawer .drawer__foot>.btn.modal__primary{flex:1 1 auto;width:auto;height:2.875rem}
+/* Several to look at: its arrows over its button */
+.mechanic-card__page{display:flex;flex-direction:column;align-items:center;gap:.875rem;width:100%}
+.mechanic-card.drawer .drawer__foot:has(>.mechanic-card__nav){flex-wrap:wrap}
+.mechanic-card__nav{display:flex;flex:1 0 100%;align-items:center;justify-content:center;gap:.75rem}
 
 /* A "CÓMO JUGAR" button until its walkthrough is seen (or put off): yellow,
    a star and a ring that pulses around it. Nothing grows: scaling made the

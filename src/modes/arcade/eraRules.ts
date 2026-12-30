@@ -220,9 +220,7 @@ export const ERA_RULES: Record<EraRuleId, EraRuleDef> = {
   heavyBar: { kind: "bad", apply: (e) => ({ ...e, barFactor: e.barFactor * 1.25 }) },
   glass: { kind: "bad", apply: (e) => ({ ...e, wrongWordSeconds: 1 }) },
   shortCombo: { kind: "bad", apply: (e) => ({ ...e, comboWindowMs: e.comboWindowMs - 1000 }) },
-  // (1 s more to chain words, so the shuffle doesn't break the combos; the
-  // combo rules add to or take from the window, in any order)
-  nervousShuffle: { kind: "bad", apply: (e) => ({ ...e, shuffleMs: 5000, comboWindowMs: e.comboWindowMs + 1000 }) },
+  nervousShuffle: { kind: "bad", apply: (e) => ({ ...e, shuffleMs: 5000 }) },
   stubborn: { kind: "bad", apply: (e) => ({ ...e, lateReveal: true }) },
   highThreshold: { kind: "bad", apply: (e) => ({ ...e, thresholdExtra: 12 }) },
   noTip: { kind: "bad", apply: (e) => ({ ...e, noSpeed: true }) },

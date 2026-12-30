@@ -1,14 +1,14 @@
 /**
  * SALVAVIDAS (INFINITO and BABEL; asked for by the user, December 2026): with
  * LIFELINE_MS left on the round's clock and its goal not reached, a few of
- * the missing words show how they start, more on a bigger board. Once a
+ * the missing words show one letter more, more words on a bigger board. Once a
  * round, and only then: whoever has the goal already doesn't need it.
  */
 import { byBoardSize } from "../utils/boardSize";
 import { sfx } from "../utils/sfx";
-import { allowedHints, pickStartHint, pickWordStarts, type Hint } from "./arcade/lexio";
+import { pickStartHint, type Hint } from "./arcade/lexio";
 
-export const LIFELINE_MS = 15000;
+export const LIFELINE_MS = 12000;
 /** Words it starts: on the smallest board, on the biggest */
 export const LIFELINE_WORDS = { min: 3, max: 6 } as const;
 export const lifelineWords = (boardWords: number) => byBoardSize(LIFELINE_WORDS.min, LIFELINE_WORDS.max, boardWords);
@@ -16,24 +16,16 @@ export const lifelineWords = (boardWords: number) => byBoardSize(LIFELINE_WORDS.
 export const lifelineDue = (timeLeftMs: number, goalReached: boolean) =>
   !goalReached && timeLeftMs > 0 && timeLeftMs <= LIFELINE_MS;
 
-/** The first two letters of `n` missing words, the shortest first (the
- *  quickest to finish); when there aren't so many without them, one letter
- *  more of the others. Never a secret letter (`banned`) */
+/** One letter of `n` missing words, as they start: the first one, or the next
+ *  not shown yet (two were too much help: the user). First the words whose
+ *  start isn't on view, the shortest ones before (the quickest to finish).
+ *  Never a secret letter (`banned`) */
 export function pickLifeline(missing: string[], shown: Hint[], n: number, banned?: ReadonlySet<string>): Hint[] {
-  const out = allowedHints(pickWordStarts(missing, shown, n), banned);
-  const helped = new Set(out.map((h) => h.word));
-  while (helped.size < Math.min(n, missing.length)) {
-    const h = pickStartHint(
-      missing.filter((w) => !helped.has(w)),
-      [...shown, ...out],
-      Math.random,
-      banned,
-    );
-    if (!h) break;
-    out.push(h);
-    helped.add(h.word);
-  }
-  return out;
+  const started = (w: string) => Number(shown.some((h) => h.word === w && h.index === 0));
+  return [...missing]
+    .sort((a, b) => started(a) - started(b) || a.length - b.length || a.localeCompare(b))
+    .flatMap((w) => pickStartHint([w], shown, Math.random, banned) ?? [])
+    .slice(0, n);
 }
 
 /** Its sound: the sign on the clock (RoundTimer) and the letters say the rest */

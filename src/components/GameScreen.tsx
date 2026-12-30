@@ -42,7 +42,7 @@ import { activeMechanics, arcadeRoundTime } from "../modes/arcade";
 import { eraOf, levelInEra, perfectHintsFor } from "../modes/arcade/eras";
 import { boardPointsOf, goldHintBonus, goldHintWords, goldenBonus, goldenWordsOf } from "../modes/golden";
 import useGoldHintsSound from "../hooks/useGoldHintsSound";
-import { LEXIO_BANNER_MS, allowedHints, uniqueHints, type Hint } from "../modes/arcade/lexio";
+import { allowedHints, lexioSignMs, uniqueHints, type Hint } from "../modes/arcade/lexio";
 import { failFate } from "../modes/arcade/run";
 import { arcadeWordScores } from "../modes/arcade/wordScores";
 import type { WordScores } from "../types/WordScore";
@@ -1022,23 +1022,28 @@ export default function GameScreen() {
         listHidden: !!babel.hideWordLengths,
       }
     : { shown: [], secretLetters: "" };
-  // SÚPER LEXIO comes in: while its sign crosses the screen this device's
+  // A step of MODO LEXIO starts: while its sign crosses the screen this device's
   // clock stops (rooms: every phone its own, when it sees it), then goes on
-  // from there (MODO LEXIO only shows its ribbon: nothing stops)
+  // from there (coming down a step there is no sign)
   const lexioSince = shownArcadeRound.mode?.since;
   const lastLexioSince = useRef(lexioSince);
+  const lastLexioTier = useRef(0);
   const clockEndRef = useRef(0);
   clockEndRef.current = startedAt + durationMs;
   useEffect(() => {
     if (lexioSince === lastLexioSince.current) return;
     lastLexioSince.current = lexioSince;
-    if (!isArcade || lexioSince === undefined || !shownArcadeRound.mode?.sign || doneAt !== null) return;
+    const tier = shownArcadeRound.mode?.tier ?? 0;
+    const down = tier < lastLexioTier.current;
+    lastLexioTier.current = tier;
+    if (!isArcade || lexioSince === undefined || down || doneAt !== null) return;
+    const signMs = lexioSignMs(!!shownArcadeRound.mode?.sign);
     const now = Date.now();
     const leftMs = Math.max(0, clockEndRef.current - now);
     if (leftMs <= 0) return;
-    useArcadeStore.setState({ lexioPause: { until: now + LEXIO_BANNER_MS, leftMs } });
-    setLexioShiftMs((ms) => ms + LEXIO_BANNER_MS);
-    const id = setTimeout(() => useArcadeStore.setState({ lexioPause: null }), LEXIO_BANNER_MS);
+    useArcadeStore.setState({ lexioPause: { until: now + signMs, leftMs } });
+    setLexioShiftMs((ms) => ms + signMs);
+    const id = setTimeout(() => useArcadeStore.setState({ lexioPause: null }), signMs);
     return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lexioSince]);

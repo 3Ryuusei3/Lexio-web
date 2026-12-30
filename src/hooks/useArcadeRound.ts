@@ -14,7 +14,7 @@ import {
   pickStartHint,
   pickWordStarts,
   uniqueHints,
-  LEXIO_BANNER_MS,
+  lexioSignMs,
   TIER_HYPER,
   TIER_SUPER,
   type Hint,
@@ -311,11 +311,11 @@ export default function useArcadeRound({
       }, tuning);
       state = next;
       if (filled || tierUp) {
-        // The big sign (the clocks stop while it crosses): the level's
-        // first SÚPER LEXIO and HIPER LEXIO; climbing again, only the ribbon
+        // The big sign: the level's first SÚPER LEXIO and HIPER LEXIO; the
+        // rest, the quick one (the clocks stop while any of them crosses)
         const sign = tierUp === TIER_HYPER || (tierUp === TIER_SUPER && !superSigned.current);
         if (tierUp === TIER_SUPER) superSigned.current = true;
-        if (sign) state = { ...state, activeUntil: state.activeUntil + LEXIO_BANNER_MS };
+        state = { ...state, activeUntil: state.activeUntil + lexioSignMs(sign) };
         started = { tier: state.tier, sign };
       }
     }

@@ -1,50 +1,61 @@
-import { Dispatch, SetStateAction, useEffect, useState } from "react";
+import { Dispatch, SetStateAction, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { getMechanicInfo } from "../constant/mechanics";
-import Modal from "./Modal";
+import RuleWindow from "./RuleWindow";
 
 interface MechanicsModalProps {
   isOpen: boolean;
   setModalOpen: Dispatch<SetStateAction<boolean>>;
   mechanicType: string;
-  /** Its main button does this (and closes it); the backdrop and ✕ only close */
-  onUnderstood?: () => void;
-  /** Over the chip (e.g. «¡RETO NUEVO!») and the main button's text */
-  kicker?: string;
-  primaryLabel?: string;
+  /** The challenges beside it, itself too: arrows go from one to another */
+  among?: string[];
+  onSelect?: (mechanicType: string) => void;
 }
 
 /**
  * A challenge's card (fake, hidden, dark…): its chip, an example with the
  * game's tiles, and three short rows: what it does, how to spot it and when
- * it is revealed. Same name as the chip that opened it.
+ * it is revealed. Same name as the chip that opened it. On a phone, a drawer.
  */
-export default function MechanicsModal({
-  isOpen,
-  setModalOpen,
-  mechanicType,
-  onUnderstood,
-  kicker,
-  primaryLabel,
-}: MechanicsModalProps) {
+export default function MechanicsModal({ isOpen, setModalOpen, mechanicType, among, onSelect }: MechanicsModalProps) {
   const { t } = useTranslation();
-  const handleClose = () => setModalOpen(false);
+  const info = getMechanicInfo(mechanicType);
+  if (!isOpen || !info) return null;
+  return (
+    <RuleWindow
+      name={t(`mechanicInfo.${info.key}.name`)}
+      over={<MechanicChip id={info.key} />}
+      onClose={() => setModalOpen(false)}
+      pages={
+        among && onSelect
+          ? {
+              labels: among.map((k) => t(`mechanicInfo.${k}.name`)),
+              at: Math.max(0, among.indexOf(mechanicType)),
+              onGo: (i) => onSelect(among[i]),
+            }
+          : undefined
+      }
+    >
+      <MechanicCardBody key={info.key} id={info.key} />
+    </RuleWindow>
+  );
+}
+
+export function MechanicChip({ id }: { id: string }) {
+  const { t } = useTranslation();
+  return <span className={`howto-chip howto-chip--${id}`}>{t(`mechanicChips.${id}.short`)}</span>;
+}
+
+/** What its window holds under its name */
+export function MechanicCardBody({ id }: { id: string }) {
+  const { t } = useTranslation();
   // REVELAR: the example as it looks once the challenge is revealed
   const [revealed, setRevealed] = useState(false);
-  useEffect(() => {
-    if (isOpen) setRevealed(false);
-  }, [isOpen, mechanicType]);
-
-  if (!isOpen) return null;
-  const info = getMechanicInfo(mechanicType);
+  const info = getMechanicInfo(id);
   if (!info) return null;
   const k = info.key;
-
   return (
-    <Modal className="mechanic-card" label={t(`mechanicInfo.${k}.name`)} onClose={handleClose}>
-      {kicker && <span className="mechanic-card__kicker">{kicker}</span>}
-      <span className={`howto-chip howto-chip--${k}`}>{t(`mechanicChips.${k}.short`)}</span>
-      <h2 className="won">{t(`mechanicInfo.${k}.name`)}</h2>
+    <>
       <div
         key={revealed ? "revealed" : "hidden"}
         className={`mechanic-card__example ${revealed ? "is-revealed" : ""}`}
@@ -67,19 +78,6 @@ export default function MechanicsModal({
       <p className="mechanic-card__when">
         <small>{t("mechanicInfo.when")}</small> {t(`mechanicInfo.${k}.when`)}
       </p>
-      <div className="modal__footer">
-        <button
-          type="button"
-          onClick={() => {
-            handleClose();
-            onUnderstood?.();
-          }}
-          className="btn modal__primary"
-          autoFocus={!!onUnderstood}
-        >
-          {primaryLabel ?? t("common.understood")}
-        </button>
-      </div>
-    </Modal>
+    </>
   );
 }

@@ -76,7 +76,7 @@ import {
   superFill,
   allowedHints,
   WORDS_PER_HINT,
-  LEXIO_BANNER_MS,
+  lexioSignMs,
   REFILL_FACTOR,
   TIER_HYPER,
   TIER_SUPER,
@@ -1142,7 +1142,7 @@ export default function useBabelFloor({
           const sign =
             r.tierUp === TIER_HYPER || (r.tierUp === TIER_SUPER && !lexioSignedRef.current);
           if (r.tierUp === TIER_SUPER) lexioSignedRef.current = true;
-          if (sign) lexio = { ...lexio, activeUntil: lexio.activeUntil + LEXIO_BANNER_MS };
+          lexio = { ...lexio, activeUntil: lexio.activeUntil + lexioSignMs(sign) };
           lexioStarted = { tier: lexio.tier, sign };
           // Crono LEXIO: seconds for every step climbed
           sec("lexioClock", effects.lexioClimbSeconds);
@@ -1427,7 +1427,7 @@ export default function useBabelFloor({
       const started = lexioStarted as { tier: number; sign: boolean } | null;
       if (started) {
         mode = lexioRunOf(lexio, now, started.sign);
-        if (started.sign) pauseClock(LEXIO_BANNER_MS / 1000, timeLeftNowRef.current);
+        pauseClock(lexioSignMs(started.sign) / 1000, timeLeftNowRef.current);
         // MODO LEXIO shows how 4 to 7 missing words start (SÚPER, two more;
         // HIPER, a letter of every missing word)
         const starts = lexioTier(started.tier, goalReached, 1, possibleWords.length).starts;

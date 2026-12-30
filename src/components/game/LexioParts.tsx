@@ -1,5 +1,6 @@
 /** What MODO LEXIO puts on the board (the host's and the players'): its bar
  *  in the field, its ribbon, and TERMINAR */
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import ScreenSign from "../../atoms/ScreenSign";
@@ -73,9 +74,13 @@ export function LexioField({ round, children }: { round: ArcadeRoundState; child
 }
 
 /** MODO LEXIO / SÚPER LEXIO: the ribbon over the board (it shoots in each
- *  time the mode starts); SÚPER LEXIO, also its big sign */
+ *  time the mode starts), and each step's big sign */
 export function LexioRibbon({ round }: { round: ArcadeRoundState }) {
   const { t, i18n } = useTranslation();
+  // (coming down a step starts it again too: no sign then)
+  const { since, tier = 1 } = round.mode ?? { tier: 0 };
+  const [step, setStep] = useState({ since, tier, down: false });
+  if (step.since !== since || step.tier !== tier) setStep({ since, tier, down: tier < step.tier });
   if (!round.mode) return null;
   const hyper = round.mode.tier === 3;
   const x = fmtMultiplier(round.mode.multiplier, i18n.language);
@@ -90,10 +95,21 @@ export function LexioRibbon({ round }: { round: ArcadeRoundState }) {
           ? t(hyper ? "arcade.hyperMode" : "arcade.superMode", { x })
           : t("arcade.lexioMode", { x })}
       </span>
+      {/* MODO LEXIO comes in, or SÚPER LEXIO once more: a quicker sign over
+          the board, that darkens nothing (the clock stops too, see
+          GameScreen; with only the ribbon, yellow on the frame's yellow, nobody noticed: the
+          user) */}
+      {round.mode.since !== undefined && !round.mode.sign && !step.down && (
+        <ScreenSign
+          key={`sign-${round.mode.since}`}
+          tone="step"
+          text={t(hyper ? "arcade.hyperSign" : round.mode.super ? "arcade.superSign" : "arcade.lexioSign")}
+          small={`×${x}`}
+        />
+      )}
       {/* SÚPER LEXIO comes in: its sign crosses the screen, fast in from
           one side, still a moment, out the other (the clock stops
-          meanwhile, see GameScreen). MODO LEXIO, only the ribbon: it comes
-          often and mustn't break the player's run */}
+          meanwhile, see GameScreen) */}
       {round.mode.since !== undefined && round.mode.sign && (
         <ScreenSign
           // (not the ribbon's key: two siblings with the same one, and the

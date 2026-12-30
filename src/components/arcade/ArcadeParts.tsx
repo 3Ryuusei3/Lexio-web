@@ -3,13 +3,13 @@
  * top, the round's numbers, what comes next and
  * its challenges, the era's rules). They use BABEL's classes: the same look.
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import BabelPanel from "../../atoms/BabelPanel";
 import DifficultyTag from "../../atoms/DifficultyTag";
 import { HeartIcon } from "../../atoms/BabelFloorBar";
-import MechanicsModal from "../../atoms/MechanicsModal";
+import { MechanicCardBody, MechanicChip } from "../../atoms/MechanicsModal";
 import { Tiles } from "../../atoms/onboarding/parts";
 import { usePlayLanguage } from "../../i18n/playLanguage";
 import useArcadeStore from "../../store/useArcadeStore";
@@ -26,7 +26,7 @@ import { activeMechanics, arcadeObjectivePct, arcadeRoundTime } from "../../mode
 import { groupGoalDelta, useGroupSize } from "../../modes/groupGoal";
 import type { MechanicKey } from "../../modes/types";
 import EraRuleArt from "./EraRuleArt";
-import Modal from "../../atoms/Modal";
+import RuleWindow from "../../atoms/RuleWindow";
 
 export const fmtNum = (n: number) => n.toLocaleString("es-ES");
 
@@ -142,6 +142,7 @@ export function ArcadeRetosPanel() {
   const order = useArcadeStore((s) => s.run.order);
   const active = activeMechanics(mechanics);
   const fresh = newMechanicAt(level, order);
+  const [open, setOpen] = useState<number | null>(null);
   return (
     <BabelPanel
       tone="cyan"
@@ -153,48 +154,126 @@ export function ArcadeRetosPanel() {
         <p className="babel-panel__empty">{t("arcade.retosNone")}</p>
       ) : (
         <ul className="reto-tags">
-          {active.map((k) => (
-            <RetoTag key={k} id={k} isNew={k === fresh} />
+          {active.map((k, i) => (
+            <RetoTag key={k} id={k} isNew={k === fresh} onOpen={() => setOpen(i)} />
           ))}
         </ul>
+      )}
+      {/* (only looked at here: the new one's card still comes at EMPEZAR) */}
+      {open !== null && (
+        <ArcadeCards
+          cards={active.map((id) => ({ type: "challenge", id, key: id }))}
+          at={open}
+          onGo={setOpen}
+          onClose={() => setOpen(null)}
+        />
       )}
     </BabelPanel>
   );
 }
 
-/** The new challenges whose card has been seen this game (game seed +
- *  level): the level doesn't start before it (StartButton) */
-const seenNew = new Set<string>();
-export const newChallengeKey = (seed: number, level: number) => `${seed}:${level}`;
-export const markNewChallengeSeen = (key: string) => seenNew.add(key);
-export const newChallengeSeen = (key: string) => seenNew.has(key);
+/** A rule of the era or a challenge, as its window tells it (its key, once
+ *  seen, carries its game's seed) */
+export type ArcadeCard = { key: string } & (
+  | { type: "rule"; id: EraRuleId; kind: EraRuleKind; base?: boolean }
+  | { type: "challenge"; id: MechanicKey }
+);
 
-/** The new challenge of the next level whose card hasn't been seen yet
- *  (null: none, or seen) */
-export function usePendingNewChallenge(): { id: MechanicKey; key: string } | null {
+/** The cards seen (news: the level doesn't start before them) */
+const seenCards = new Set<string>();
+const ruleKey = (seed: number, id: EraRuleId) => `${seed}:rule:${id}`;
+export const isCardSeen = (card: ArcadeCard) => seenCards.has(card.key);
+
+/** What is new in the next level and has to be seen before it starts, seen
+ *  or not: the rules its era brings for the first time in the game, then its
+ *  challenge */
+export function useArcadeNews(): ArcadeCard[] {
   const level = useGameStore((s) => s.level);
   const mechanics = useGameStore((s) => s.gameMechanics);
   const order = useArcadeStore((s) => s.run.order);
   const seed = useArcadeStore((s) => s.run.ruleSeed);
-  const fresh = newMechanicAt(level, order);
-  if (!fresh || !activeMechanics(mechanics).includes(fresh)) return null;
-  const key = newChallengeKey(seed, level);
-  return newChallengeSeen(key) ? null : { id: fresh, key };
+  const { rules, fresh } = useArcadeEraRules(level);
+  const news: ArcadeCard[] = [];
+  if (levelInEra(level) === 1)
+    for (const kind of ["good", "bad"] as const)
+      for (const id of rules[kind]) if (fresh.has(id)) news.push({ type: "rule", id, kind, key: ruleKey(seed, id) });
+  const challenge = newMechanicAt(level, order);
+  if (challenge && activeMechanics(mechanics).includes(challenge))
+    news.push({ type: "challenge", id: challenge, key: `${seed}:${level}` });
+  return news;
+}
+
+/** The window of a rule or a challenge, with arrows to the ones beside it */
+export function ArcadeCards({
+  cards,
+  at,
+  onGo,
+  onClose,
+  news = false,
+  onNext,
+  nextLabel,
+}: {
+  cards: ArcadeCard[];
+  at: number;
+  onGo: (i: number) => void;
+  onClose: () => void;
+  /** Said to be new */
+  news?: boolean;
+  /** Its button goes on to something (before a level) */
+  onNext?: () => void;
+  nextLabel?: string;
+}) {
+  const { t } = useTranslation();
+  const card = cards[at];
+  useEffect(() => {
+    seenCards.add(card.key);
+  }, [card.key]);
+  const nameOf = (c: ArcadeCard) =>
+    c.type === "challenge"
+      ? t(`mechanicInfo.${c.id}.name`)
+      : t(c.base ? "arcade.welcome.hintsName" : `arcade.rules.${c.id}.name`);
+  const good = card.type === "rule" && card.kind === "good";
+  const kicker =
+    card.type === "challenge"
+      ? news && t("arcade.newChallengeKicker")
+      : t(news ? (good ? "arcade.newRuleGood" : "arcade.newRuleBad") : good ? "arcade.ruleGood" : "arcade.ruleBad");
+  return (
+    <RuleWindow
+      name={nameOf(card)}
+      over={
+        <>
+          {kicker && (
+            <span key={card.key} className="mechanic-card__kicker">
+              {kicker}
+            </span>
+          )}
+          {card.type === "challenge" && <MechanicChip id={card.id} />}
+        </>
+      }
+      onClose={onClose}
+      onNext={onNext}
+      nextLabel={nextLabel}
+      pages={{ labels: cards.map(nameOf), at, onGo }}
+    >
+      {card.type === "challenge" ? (
+        <MechanicCardBody key={card.key} id={card.id} />
+      ) : (
+        <EraRuleBody key={card.key} id={card.id} base={card.base} />
+      )}
+    </RuleWindow>
+  );
 }
 
 /** A challenge: the game's tag; a tap explains it (the same window as
  *  everywhere) */
-function RetoTag({ id, isNew = false }: { id: MechanicKey; isNew?: boolean }) {
+function RetoTag({ id, isNew = false, onOpen }: { id: MechanicKey; isNew?: boolean; onOpen: () => void }) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
   return (
     <li className={isNew ? "is-new" : ""}>
-      <button type="button" className={`mechanic-chip mechanic-chip--${id}`} onClick={() => setOpen(true)}>
+      <button type="button" className={`mechanic-chip mechanic-chip--${id}`} onClick={onOpen}>
         {t(`mechanicChips.${id}.short`)}
       </button>
       {isNew && <span className="babel-card__badge">{t("arcade.new")}</span>}
-      {/* (only looked at here: the new one's card still comes at EMPEZAR) */}
-      <MechanicsModal isOpen={open} setModalOpen={setOpen} mechanicType={id} />
     </li>
   );
 }
@@ -206,12 +285,27 @@ function RetoTag({ id, isNew = false }: { id: MechanicKey; isNew?: boolean }) {
  *  rule next to it. Its name is there too, unseen, so that both names take
  *  the same lines and the row's drawings stay level. `base`: era 1's hints,
  *  not a rule, with their own name */
-function EraRuleCard({ id, kind, order, beside, isNew = false, base = false }: { id: EraRuleId; kind: EraRuleKind; order: number; beside?: EraRuleId; isNew?: boolean; base?: boolean }) {
+function EraRuleCard({
+  id,
+  kind,
+  order,
+  beside,
+  isNew = false,
+  base = false,
+  onOpen,
+}: {
+  id: EraRuleId;
+  kind: EraRuleKind;
+  order: number;
+  beside?: EraRuleId;
+  isNew?: boolean;
+  base?: boolean;
+  onOpen: () => void;
+}) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
   return (
     <li className={`era-rule era-rule--${kind}`}>
-      <button type="button" className="era-rule__button" onClick={() => setOpen(true)}>
+      <button type="button" className="era-rule__button" onClick={onOpen}>
         <EraRuleArt id={id} delay={0.2 + order * 0.7} />
         <strong>
           <span>
@@ -225,13 +319,11 @@ function EraRuleCard({ id, kind, order, beside, isNew = false, base = false }: {
         </strong>
       </button>
       {isNew && <span className="babel-card__badge">{t("arcade.new")}</span>}
-      <EraRuleModal id={id} kind={kind} base={base} isOpen={open} onClose={() => setOpen(false)} />
     </li>
   );
 }
 
-/** Rules whose window has an example with the game's tiles, not the drawing,
- *  and a longer text */
+/** Rules whose window has an example with the game's tiles, not the drawing */
 const RULE_EXAMPLES: Partial<Record<EraRuleId, (language: string) => JSX.Element>> = {
   // FICHA DE ORO: the tile with the X sticker, and a word that uses it ×2
   // (in the language played)
@@ -249,28 +341,19 @@ const RULE_EXAMPLES: Partial<Record<EraRuleId, (language: string) => JSX.Element
   },
 };
 
-/** A rule's window: its name, its drawing (or an example) and what it does */
-function EraRuleModal({ id, kind, base, isOpen, onClose }: { id: EraRuleId; kind: EraRuleKind; base: boolean; isOpen: boolean; onClose: () => void }) {
+/** What a rule's window holds: its drawing (or an example) and what it does */
+function EraRuleBody({ id, base = false }: { id: EraRuleId; base?: boolean }) {
   const { t } = useTranslation();
   const language = usePlayLanguage();
   const groupSize = useGroupSize();
-  if (!isOpen) return null;
   const example = RULE_EXAMPLES[id];
-  const name = base ? t("arcade.welcome.hintsName") : t(`arcade.rules.${id}.name`);
   return (
-    <Modal className="mechanic-card" label={name} onClose={onClose}>
-      <span className="mechanic-card__kicker">{t(kind === "good" ? "arcade.ruleGood" : "arcade.ruleBad")}</span>
-      <h2 className="won">{name}</h2>
+    <>
       <div className="mechanic-card__example">{example ? example(language) : <EraRuleArt id={id} />}</div>
       <p className="mechanic-card__what">
-        {example ? t(`arcade.rules.${id}.more`) : t(base ? "arcade.welcome.hintsDesc" : `arcade.rules.${id}.desc`, ruleParams(groupSize))}
+        {t(base ? "arcade.welcome.hintsDesc" : `arcade.rules.${id}.desc`, ruleParams(groupSize))}
       </p>
-      <div className="modal__footer">
-        <button type="button" onClick={onClose} className="btn modal__primary" autoFocus>
-          {t("common.understood")}
-        </button>
-      </div>
-    </Modal>
+    </>
   );
 }
 
@@ -280,21 +363,28 @@ export function ArcadeEraRulesPanel({ era }: { era: number }) {
   const { t } = useTranslation();
   const eraName = useEraName();
   const { rules, fresh } = useArcadeEraRules(era, true);
+  const seed = useArcadeStore((s) => s.run.ruleSeed);
+  const [open, setOpen] = useState<number | null>(null);
   const cards = (["good", "bad"] as const).flatMap((kind) => rules[kind].map((id) => ({ id, kind })));
+  // (looked at here, they don't come back before the level)
+  const windows: ArcadeCard[] = cards.length
+    ? cards.map((c) => ({ ...c, type: "rule", key: ruleKey(seed, c.id) }))
+    : [{ type: "rule", id: BASE_RULE, kind: "good", base: true, key: "base" }];
   return (
     <BabelPanel tone="orange" label={t("arcade.rulesTitle", { name: eraName(era) })} className="arcade-rules-panel">
       {cards.length > 0 ? (
         <ul className="era-rules">
           {cards.map(({ id, kind }, i) => (
-            <EraRuleCard key={id} id={id} kind={kind} order={i} beside={cards[i ^ 1]?.id} isNew={fresh.has(id)} />
+            <EraRuleCard key={id} id={id} kind={kind} order={i} beside={cards[i ^ 1]?.id} isNew={fresh.has(id)} onOpen={() => setOpen(i)} />
           ))}
         </ul>
       ) : (
         // (era 1: no rules, its hints)
         <ul className="era-rules era-rules--one">
-          <EraRuleCard id={BASE_RULE} kind="good" order={0} base />
+          <EraRuleCard id={BASE_RULE} kind="good" order={0} base onOpen={() => setOpen(0)} />
         </ul>
       )}
+      {open !== null && <ArcadeCards cards={windows} at={open} onGo={setOpen} onClose={() => setOpen(null)} />}
       {/* (drawn every era from era 11; before, the same every game) */}
       {(era > LAST_FIXED_ERA || era >= NO_GAIN_FROM) && (
         <span className="babel-next-panel__tag">

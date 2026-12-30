@@ -4015,6 +4015,12 @@ html .babel-purse--corner > .babel-purse__coins {
   &:hover {
     background: var(--clr-bg-primary-dim);
   }
+  // (touch: what was tapped stays hovered, see .btn)
+  @media (hover: none) {
+    &:hover {
+      background: var(--clr-dark);
+    }
+  }
 }
 // The main button gets the focus on arrival (Enter goes on): no browser
 // ring around it (it already pulses); the rest: a yellow outline
@@ -4383,6 +4389,11 @@ html.mobile main:has(.screen-actions) .babel-scroll {
 
     &:hover {
       background-color: #bd2560;
+    }
+    @media (hover: none) {
+      &:hover {
+        background-color: var(--clr-curtain);
+      }
     }
   }
   &.is-armed,

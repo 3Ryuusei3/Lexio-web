@@ -195,7 +195,7 @@ export const newRun = (rand: () => number = Math.random): ArcadeRun => ({
 });
 
 /** A round that gives nothing (a level that will be played again) */
-const zeroScore = (): RoundScore => ({
+export const zeroScore = (): RoundScore => ({
   letters: 0,
   lexio: 0,
   gold: 0,

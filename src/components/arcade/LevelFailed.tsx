@@ -84,13 +84,13 @@ function Failed({ last, onDone }: { last: RoundOutcome; onDone: () => void }) {
   );
 }
 
-/** The first time its screen is seen (not on coming back to it) */
-export default function LevelFailed({ last }: { last: RoundOutcome | null }) {
-  const [on, setOn] = useState(
-    () => !!last && last.gameOver && last.letterPoints < last.goalPoints && !crossed.has(last),
-  );
+/** It is seen the first time its screen is (not on coming back to it) */
+export const failsNow = (last: RoundOutcome): boolean =>
+  last.gameOver && last.letterPoints < last.goalPoints && !crossed.has(last);
+
+export default function LevelFailed({ last, onDone }: { last: RoundOutcome; onDone: () => void }) {
   useEffect(() => {
-    if (last) crossed.add(last);
+    crossed.add(last);
   }, [last]);
-  return on && last ? <Failed last={last} onDone={() => setOn(false)} /> : null;
+  return <Failed last={last} onDone={onDone} />;
 }

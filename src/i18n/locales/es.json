@@ -2206,7 +2206,6 @@
       "levels": "NIVELES",
       "challengesSpeed": "RETOS Y RAPIDEZ",
       "qualityThresholds": "CALIDAD Y UMBRALES",
-      "eras": "ERAS",
       "score": "PUNTUACIÓN",
       "breakdown": "DESGLOSE",
       "lastWords": "ÚLTIMAS PALABRAS · NIVEL {{level}}",
@@ -2215,23 +2214,15 @@
       "perfects": "PERFECTAS",
       "tabPoints": "PUNTOS",
       "exit": "SALIR",
-      "byEra": "TUS PUNTOS, ERA A ERA",
-      "colLevels": "NIVELES",
-      "colPoints": "PUNTOS",
-      "colPrize": "FIN DE ERA",
       "colTotal": "TOTAL",
       "unfinished": "SIN ACABAR",
-      "total": "TOTAL",
       "finalScore": "PUNTUACIÓN FINAL",
-      "finalDetail_one": "{{count}} ERA · NIVEL {{level}}",
-      "finalDetail_other": "{{count}} ERAS · NIVEL {{level}}",
       "seeStats": "VER ESTADÍSTICAS",
       "seePoints": "VOLVER A LOS PUNTOS",
       "perfect": "PERFECTOS"
     },
     "statPoints": "PUNTOS",
     "statTime": "TIEMPO",
-    "statEra": "ERA",
     "statLives": "VIDAS",
     "statGoal": "OBJETIVO",
     "threshold": "UMBRAL: EL ÚLTIMO NIVEL DE LA ERA",
@@ -2283,6 +2274,10 @@
     "rowLetters": "LETRAS",
     "newChallengeKicker": "¡RETO NUEVO!",
     "newChallengeStart": "ENTENDIDO, ¡A JUGAR!",
+    "newsNext": "SIGUIENTE",
+    "newsPrev": "ANTERIOR",
+    "newRuleGood": "¡VENTAJA NUEVA!",
+    "newRuleBad": "¡DESVENTAJA NUEVA!",
     "rowLexio": "MODO LEXIO",
     "rowLexioDetail": "PALABRAS EN MODO LEXIO, SÚPER E HIPER LEXIO",
     "rowGoldDetail": "REGLA DE LA ERA · PALABRAS CON LA X ×2",
@@ -2336,16 +2331,15 @@
     "rules": {
       "quickHints": {
         "name": "PISTAS RÁPIDAS",
-        "desc": "{{n}} LETRAS DE PISTA Y OTRA CADA 8 s"
+        "desc": "{{n}} PISTAS Y OTRA CADA 8 s"
       },
       "longCombo": {
         "name": "COMBO LARGO",
-        "desc": "8 s PARA ENCADENAR, EN VEZ DE 5"
+        "desc": "8 s PARA ENCADENAR, NO 5"
       },
       "goldTile": {
         "name": "FICHA DE ORO",
-        "desc": "LAS PALABRAS QUE USAN LA FICHA MARCADA CON UNA X VALEN EL DOBLE",
-        "more": "EN CADA TABLERO HAY UNA FICHA CON UNA X AMARILLA EN LA ESQUINA. CADA PALABRA QUE USA ESA LETRA VALE EL DOBLE DE PUNTOS (Y CARGA MÁS LA BARRA LEXIO). BÚSCALA ANTES DE EMPEZAR A ESCRIBIR."
+        "desc": "LAS PALABRAS CON LA FICHA X VALEN DOBLE"
       },
       "lowAim": {
         "name": "MIRA BAJA",
@@ -2357,7 +2351,7 @@
       },
       "secondFill": {
         "name": "RECARGA",
-        "desc": "LA BARRA LEXIO NO CRECE AL VOLVER A LLENARSE"
+        "desc": "LA BARRA LEXIO NO CRECE AL RECARGARSE"
       },
       "longLexio": {
         "name": "LEXIO LARGO",
@@ -2365,7 +2359,7 @@
       },
       "perfectBonus": {
         "name": "PERFECTO PREMIADO",
-        "desc": "LAS RONDAS AL 90 % O MÁS RECIBEN EL PREMIO DEL PERFECTO"
+        "desc": "PREMIO DE PERFECTO DESDE EL 90 %"
       },
       "spyglass": {
         "name": "CATALEJO",
@@ -2373,11 +2367,11 @@
       },
       "spareTime": {
         "name": "RELOJ GENEROSO",
-        "desc": "8 s MÁS EN CADA NIVEL"
+        "desc": "8 s MÁS POR NIVEL"
       },
       "noHints": {
         "name": "POCAS PISTAS",
-        "desc": "SIN LETRAS AL EMPEZAR, UNA PISTA CADA 30 s (MÁXIMO {{max}}) Y OTRA CADA {{words}} PALABRAS"
+        "desc": "SIN PISTAS AL EMPEZAR, LUEGO UNA CADA 30 s"
       },
       "heavyBar": {
         "name": "BARRA PESADA",
@@ -2385,15 +2379,15 @@
       },
       "glass": {
         "name": "CRISTAL",
-        "desc": "CADA PALABRA QUE NO VALE: −1 s"
+        "desc": "CADA FALLO: −1 s"
       },
       "shortCombo": {
         "name": "COMBO CORTO",
-        "desc": "SOLO 4 s PARA ENCADENAR"
+        "desc": "4 s PARA ENCADENAR, NO 5"
       },
       "nervousShuffle": {
         "name": "BARAJADO NERVIOSO",
-        "desc": "LAS LETRAS SE BARAJAN CADA 5 s, PERO TIENES 1 s MÁS PARA ENCADENAR"
+        "desc": "LAS LETRAS SE BARAJAN CADA 5 s"
       },
       "stubborn": {
         "name": "RETOS TERCOS",
@@ -2409,11 +2403,11 @@
       },
       "safeClock": {
         "name": "RELOJ A SALVO",
-        "desc": "SI ENCUENTRAS EL 90 % DEL TABLERO, EL NIVEL NO TE QUITA SEGUNDOS"
+        "desc": "CON EL 90 % DEL TABLERO, NO PIERDES SEGUNDOS"
       },
       "goldenWords": {
         "name": "PALABRAS DORADAS",
-        "desc": "3 PALABRAS DORADAS EN CADA NIVEL, NO 1"
+        "desc": "3 PALABRAS DORADAS POR NIVEL, NO 1"
       }
     },
     "welcome": {
@@ -2422,7 +2416,7 @@
       "rules": "LO QUE TRAE LA ERA {{era}}",
       "level": "TU PRIMER NIVEL",
       "hintsName": "PISTAS DE SOBRA",
-      "hintsDesc": "{{n}} LETRAS DE PISTA Y OTRA CADA 8 s, PARA CALENTAR"
+      "hintsDesc": "{{n}} PISTAS Y OTRA CADA 8 s"
     },
     "lexioSign": "¡MODO LEXIO!",
     "superSign": "¡SÚPER LEXIO!",

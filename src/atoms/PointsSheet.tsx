@@ -22,6 +22,8 @@ export default function PointsSheet({
   scoreLabel,
   scoreBefore,
   score,
+  open = true,
+  bars = false,
   shown,
   settled,
   instant,
@@ -36,6 +38,11 @@ export default function PointsSheet({
   scoreLabel: string;
   scoreBefore: number;
   score: number;
+  /** Its box is there (not yet: its room is kept) */
+  open?: boolean;
+  /** Only its words gave points: no box for one line, that said the total
+   *  twice; just the two bars */
+  bars?: boolean;
   /** How many lines are seen (the multiplier, one more; the total and the
    *  score, the last): the rest keep their room */
   shown: number;
@@ -45,8 +52,24 @@ export default function PointsSheet({
   instant: boolean;
 }) {
   const summed = shown > items.length + (multiplier ? 1 : 0);
+  const scoreBar = (
+    <p className={`points-bar points-sheet__score ${summed ? "" : "is-pending"}`} aria-label={`${scoreLabel}: ${score}`}>
+      <span>{scoreLabel}</span>
+      <b>{summed ? <CountUp to={score} from={scoreBefore} instant={instant} /> : "0"}</b>
+    </p>
+  );
+  if (bars)
+    return (
+      <div className={`points-sheet points-sheet--bars ${open ? "" : "is-closed"} ${instant ? "" : "is-counting"}`} aria-hidden={!open || undefined}>
+        <p className={`points-bar points-sheet__total ${shown ? "" : "is-pending"}`}>
+          <span>{title}</span>
+          <b>{shown ? <CountUp to={total} instant={instant} signed /> : "+0"}</b>
+        </p>
+        {scoreBar}
+      </div>
+    );
   return (
-    <div className="points-sheet">
+    <div className={`points-sheet ${open ? "" : "is-closed"} ${instant ? "" : "is-counting"}`} aria-hidden={!open || undefined}>
       <BabelPanel label={title} className="points-sheet__panel">
         <ul className="points-sheet__lines">
           {items.map((x, i) => (
@@ -74,10 +97,7 @@ export default function PointsSheet({
           <b>{summed ? <CountUp to={total} instant={instant} signed /> : "+0"}</b>
         </p>
       </BabelPanel>
-      <p className={`points-bar points-sheet__score ${summed ? "" : "is-pending"}`} aria-label={`${scoreLabel}: ${score}`}>
-        <span>{scoreLabel}</span>
-        <b>{summed ? <CountUp to={score} from={scoreBefore} instant={instant} /> : "0"}</b>
-      </p>
+      {scoreBar}
     </div>
   );
 }

@@ -44,12 +44,11 @@ import BabelTowerButton from "../../atoms/BabelTowerButton";
 import FitText from "../../atoms/FitText";
 import { useClimbing } from "../../modes/babel/climbing";
 import { sfx } from "../../utils/sfx";
-import useTallySound, { afterFanfare } from "../../hooks/useTallySound";
+import usePointsReveal from "../../hooks/usePointsReveal";
+import useTallySound from "../../hooks/useTallySound";
 
 /** Time between two lines appearing */
 const STEP_MS = 340;
-/** The words come in, one after another */
-const WORDS_MS = 850;
 
 /** One line: what it is, and what it gives in points and/or coins */
 interface Line {
@@ -324,28 +323,20 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
 
   // The words, the rest one by one, the multiplier and the run's score
   const steps = items.length + 2;
-  // (looked at again: all at once)
-  const [shown, setShown] = useState(review ? steps : 0);
-  const [skipped, setSkipped] = useState(review);
-  const done = shown >= steps;
+  // (the tower is still over it, winning the floor: it all waits)
+  const climbing = useClimbing((c) => c.on) && !review;
+  const { wordsIn, sheetIn, shown, done, skipped, skip } = usePointsReveal({
+    words: words.length,
+    steps,
+    stepMs: STEP_MS,
+    instant: review,
+    wait: climbing,
+  });
   // (the screen follows the lines down as they come)
   useFollowReveal(shown, ".points-extras__item, .points-sheet__mult, .points-sheet__score");
-  // (the tower is still over it, winning the floor: the lines wait)
-  const climbing = useClimbing((c) => c.on) && !review;
-  useEffect(() => {
-    if (done || climbing) return;
-    // The first line waits for the round's fanfare to pass
-    if (shown === 0) return afterFanfare(400, () => setShown(1));
-    const id = setTimeout(() => setShown((n) => n + 1), shown === 1 ? WORDS_MS : STEP_MS);
-    return () => clearTimeout(id);
-  }, [shown, done, climbing]);
   // A tick per line, higher each time, and the total (once per floor;
   // looked at again, quiet)
   useTallySound(review || !result ? null : result, shown, steps, skipped);
-  const skip = () => {
-    setSkipped(true);
-    setShown(steps);
-  };
   // Where it all comes from, line by line (tapped, once all is counted)
   const [detail, setDetail] = useState(false);
 
@@ -420,7 +411,7 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
               scores={scores}
               playerName={multi ? myName : undefined}
               counting={!skipped}
-              shown={shown > 0}
+              shown={wordsIn}
               settled={done}
               view={view}
               onView={setView}
@@ -439,6 +430,7 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
               scoreLabel={t(multi ? "wordPoints.scoreRoom" : "wordPoints.score")}
               scoreBefore={runBefore}
               score={runNow}
+              open={sheetIn}
               shown={shown}
               settled={done}
               instant={skipped}

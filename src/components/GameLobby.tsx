@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import RoomCodeButton from "../atoms/RoomCodeButton";
 import MechanicsModal from "../atoms/MechanicsModal";
+import { activeMechanics } from "../modes/arcade";
 import PlainWords from "../atoms/PlainWords";
 import ModeHowtoButton from "../atoms/ModeHowtoButton";
 import ResultScreen from "./ResultScreen";
@@ -347,6 +348,8 @@ export default function GameLobby() {
                 isOpen={isModalOpen}
                 setModalOpen={setIsModalOpen}
                 mechanicType={selectedMechanic}
+                among={activeMechanics(view.mechanics)}
+                onSelect={setSelectedMechanic}
               />
             </>
           )}

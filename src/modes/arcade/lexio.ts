@@ -155,6 +155,10 @@ export const SUPER_WORD_MS = 1000;
  *  round's clock stops meanwhile (that time is given back to the round;
  *  the sign's animation in index.scss lasts the same) */
 export const LEXIO_BANNER_MS = SCREEN_SIGN_MS;
+/** …and so does MODO LEXIO's quicker one (index.scss,
+ *  `.lexio-sign-layer--step`): how long the clocks stop when a step starts */
+export const LEXIO_STEP_MS = 1100;
+export const lexioSignMs = (big: boolean) => (big ? LEXIO_BANNER_MS : LEXIO_STEP_MS);
 
 /** The state at `now`: a step whose clock ran out goes one down (with
  *  LEXIO_DROP_MS from then), MODO LEXIO out */

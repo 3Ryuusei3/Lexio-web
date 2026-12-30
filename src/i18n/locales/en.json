@@ -2221,7 +2221,6 @@
       "levels": "LEVELS",
       "challengesSpeed": "CHALLENGES AND SPEED",
       "qualityThresholds": "QUALITY AND THRESHOLDS",
-      "eras": "ERAS",
       "score": "SCORE",
       "breakdown": "BREAKDOWN",
       "lastWords": "LAST WORDS · LEVEL {{level}}",
@@ -2230,23 +2229,15 @@
       "perfects": "PERFECT",
       "tabPoints": "POINTS",
       "exit": "EXIT",
-      "byEra": "YOUR POINTS, ERA BY ERA",
-      "colLevels": "LEVELS",
-      "colPoints": "POINTS",
-      "colPrize": "ERA END",
       "colTotal": "TOTAL",
       "unfinished": "UNFINISHED",
-      "total": "TOTAL",
       "finalScore": "FINAL SCORE",
-      "finalDetail_one": "{{count}} ERA · LEVEL {{level}}",
-      "finalDetail_other": "{{count}} ERAS · LEVEL {{level}}",
       "seeStats": "SEE STATS",
       "seePoints": "BACK TO THE POINTS",
       "perfect": "PERFECTS"
     },
     "statPoints": "POINTS",
     "statTime": "TIME",
-    "statEra": "ERA",
     "statLives": "LIVES",
     "statGoal": "GOAL",
     "threshold": "THRESHOLD: THE ERA'S LAST LEVEL",
@@ -2298,6 +2289,10 @@
     "rowLetters": "LETTERS",
     "newChallengeKicker": "NEW CHALLENGE!",
     "newChallengeStart": "GOT IT, LET'S PLAY!",
+    "newsNext": "NEXT",
+    "newsPrev": "PREVIOUS",
+    "newRuleGood": "NEW ADVANTAGE!",
+    "newRuleBad": "NEW DISADVANTAGE!",
     "rowLexio": "LEXIO MODE",
     "rowLexioDetail": "WORDS IN LEXIO MODE, SUPER AND HYPER LEXIO",
     "rowGoldDetail": "ERA RULE · WORDS WITH THE X ×2",
@@ -2351,16 +2346,15 @@
     "rules": {
       "quickHints": {
         "name": "QUICK HINTS",
-        "desc": "{{n}} HINT LETTERS AND ANOTHER EVERY 8 s"
+        "desc": "{{n}} HINTS AND ANOTHER EVERY 8 s"
       },
       "longCombo": {
         "name": "LONG COMBO",
-        "desc": "8 s TO CHAIN WORDS, INSTEAD OF 5"
+        "desc": "8 s TO CHAIN WORDS, NOT 5"
       },
       "goldTile": {
         "name": "GOLD TILE",
-        "desc": "WORDS THAT USE THE TILE MARKED WITH AN X ARE WORTH DOUBLE",
-        "more": "EVERY BOARD HAS ONE TILE WITH A YELLOW X IN THE CORNER. EVERY WORD THAT USES THAT LETTER IS WORTH DOUBLE POINTS (AND CHARGES THE LEXIO BAR MORE). SPOT IT BEFORE YOU START TYPING."
+        "desc": "WORDS WITH THE X TILE ARE WORTH DOUBLE"
       },
       "lowAim": {
         "name": "LOW AIM",
@@ -2372,7 +2366,7 @@
       },
       "secondFill": {
         "name": "RECHARGE",
-        "desc": "THE LEXIO BAR DOESN'T GROW WHEN IT FILLS AGAIN"
+        "desc": "THE LEXIO BAR DOESN'T GROW ON REFILLS"
       },
       "longLexio": {
         "name": "LONG LEXIO",
@@ -2380,7 +2374,7 @@
       },
       "perfectBonus": {
         "name": "PERFECT PRIZE",
-        "desc": "ROUNDS AT 90 % OR MORE GET THE PERFECT PRIZE"
+        "desc": "PERFECT PRIZE FROM 90 %"
       },
       "spyglass": {
         "name": "SPYGLASS",
@@ -2388,11 +2382,11 @@
       },
       "spareTime": {
         "name": "GENEROUS CLOCK",
-        "desc": "8 s MORE ON EVERY LEVEL"
+        "desc": "8 s MORE PER LEVEL"
       },
       "noHints": {
         "name": "FEW HINTS",
-        "desc": "NO LETTERS AT THE START, A HINT EVERY 30 s ({{max}} AT MOST) AND ONE EVERY {{words}} WORDS"
+        "desc": "NO HINTS AT THE START, THEN ONE EVERY 30 s"
       },
       "heavyBar": {
         "name": "HEAVY BAR",
@@ -2400,15 +2394,15 @@
       },
       "glass": {
         "name": "GLASS",
-        "desc": "EVERY WRONG WORD: −1 s"
+        "desc": "EVERY MISS: −1 s"
       },
       "shortCombo": {
         "name": "SHORT COMBO",
-        "desc": "ONLY 4 s TO CHAIN WORDS"
+        "desc": "4 s TO CHAIN WORDS, NOT 5"
       },
       "nervousShuffle": {
         "name": "JITTERY SHUFFLE",
-        "desc": "LETTERS SHUFFLE EVERY 5 s, BUT YOU GET 1 s MORE TO CHAIN WORDS"
+        "desc": "LETTERS SHUFFLE EVERY 5 s"
       },
       "stubborn": {
         "name": "STUBBORN CHALLENGES",
@@ -2424,11 +2418,11 @@
       },
       "safeClock": {
         "name": "SAFE CLOCK",
-        "desc": "FIND 90 % OF THE BOARD AND THE LEVEL COSTS NO SECONDS"
+        "desc": "WITH 90 % OF THE BOARD, YOU LOSE NO SECONDS"
       },
       "goldenWords": {
         "name": "GOLDEN WORDS",
-        "desc": "3 GOLDEN WORDS ON EVERY LEVEL, NOT 1"
+        "desc": "3 GOLDEN WORDS PER LEVEL, NOT 1"
       }
     },
     "welcome": {
@@ -2437,7 +2431,7 @@
       "rules": "WHAT ERA {{era}} BRINGS",
       "level": "YOUR FIRST LEVEL",
       "hintsName": "HINTS TO SPARE",
-      "hintsDesc": "{{n}} HINT LETTERS AND ANOTHER EVERY 8 s, TO WARM UP"
+      "hintsDesc": "{{n}} HINTS AND ANOTHER EVERY 8 s"
     },
     "lexioSign": "LEXIO MODE!",
     "superSign": "SUPER LEXIO!",

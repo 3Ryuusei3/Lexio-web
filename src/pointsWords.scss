@@ -79,27 +79,44 @@
     border: 0.09375rem dashed rgb(167 151 191 / 0.45);
   }
   &.is-golden {
+    // (the gold of its mark on the board: flat, it was one more yellow)
     --word: #4a2600;
-    background: #e9b22c;
+    background: #e3a812 linear-gradient(175deg, #fff4b8, #f7d04a 35%, #d99a06 70%, #ffe27a);
 
     b {
       color: #4a2600;
     }
-    &:hover {
-      background-color: #e9b22c;
-    }
     @media (hover: hover) {
       &:hover {
-        background-color: #ffe9a8;
+        filter: brightness(1.08);
       }
     }
   }
 }
-// Phones: close to the word, however tall the screen is (asked for by the
-// user: they grew with it and were mostly air)
+// Phones: a grid, one cell against the next with a single line between them,
+// only its own corners rounded (asked for by the user, for the room the gaps
+// took). Close to the word, however tall the screen is
+.mobile .points-words__list {
+  gap: 0.09375rem;
+  background: var(--clr-ink);
+  border: 0.09375rem solid var(--clr-ink);
+  border-radius: 0.625rem;
+  overflow: hidden;
+}
 .mobile .points-words__word {
   min-height: 1.5rem;
-  padding-block: 0.125rem;
+  padding: 0.125rem 0.4375rem;
+  border: 0;
+  border-radius: 0;
+
+  &.is-missed {
+    background: var(--clr-dark);
+    border: 0;
+  }
+  // (inside its cell: the grid clips what sticks out)
+  &:focus-visible {
+    outline-offset: -0.125rem;
+  }
 }
 .points-words.is-counting .points-words__list > li {
   animation: points-in 0.24s ease-out both;
@@ -239,6 +256,24 @@
   gap: 0.625rem;
   min-width: 0;
   min-height: 0;
+}
+// (once the words are in: it comes up as one, then its lines)
+.points-sheet.is-counting {
+  animation: sheet-in 0.32s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+.points-sheet.is-closed {
+  visibility: hidden;
+  animation: none;
+}
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(1rem) scale(0.96);
+  }
+}
+// (still to come: no empty yellow bar)
+.points-bar.points-sheet__total.is-pending {
+  background-color: transparent;
 }
 .babel-panel.points-sheet__panel {
   display: flex;
@@ -404,6 +439,27 @@ html:not(.mobile) .points-sheet {
     }
   }
 }
+// (a level lost: only the bars, their numbers one under the other; side by
+// side on computers)
+.points-sheet--bars > .points-bar.points-sheet__score {
+  padding-inline: 0.75rem;
+}
+html:not(.mobile) .points-sheet--bars {
+  flex-direction: row;
+  gap: 1.25rem;
+
+  > .points-bar {
+    flex: 1 1 0;
+    padding: 0.75rem 1.5rem;
+
+    > span {
+      font-size: 1.375rem;
+    }
+    > b {
+      font-size: 2.25rem;
+    }
+  }
+}
 .points-layout__note {
   margin: -0.25rem 0 0;
   font-size: 0.75rem;
@@ -421,6 +477,10 @@ html:not(.mobile) {
     gap: 1.25rem;
     min-height: 0;
     margin-top: 0.25rem;
+  }
+  .points-layout--bars {
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
   }
   .points-layout__side {
     display: flex;
@@ -486,45 +546,6 @@ html:not(.mobile) {
 }
 .mobile .points-layout__side {
   display: contents;
-}
-
-// ── The game's end (INFINITO): the last level's words with the eras ────
-.arcade-final__words > .points-words {
-  flex: 1 1 auto;
-}
-.mobile .arcade-final__words .points-words__word {
-  min-height: 1.5rem;
-}
-html:not(.mobile) .arcade-screen--final .arcade-era-score.is-split {
-  flex: 1 1 0;
-
-  > .babel-panel {
-    flex: 1 1 0;
-  }
-  .arcade-final__side {
-    gap: 1.5rem;
-    min-height: 0;
-  }
-  .arcade-final__words {
-    min-height: 0;
-  }
-  .points-bar:not(.word-why__total) {
-    flex: none;
-
-    > span {
-      gap: 0.25rem;
-      font-size: 1.5rem;
-      text-align: left;
-    }
-    small {
-      font-size: 0.875rem;
-      opacity: 0.7;
-    }
-  }
-  .points-words__word {
-    padding-inline: 0.5rem;
-    font-size: 1.0625rem;
-  }
 }
 
 // ── BABEL: the floor's sum before its multiplier (it opens into all of it)

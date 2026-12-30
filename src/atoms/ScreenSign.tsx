@@ -13,6 +13,7 @@ import { sfx } from "../utils/sfx";
  */
 export type ScreenSignTone =
   | "lexio"
+  | "step"
   | "super"
   | "twist"
   | "hyper"
@@ -37,7 +38,8 @@ export default function ScreenSign({
   sound?: boolean;
 }) {
   useEffect(() => {
-    if (sound) sfx("sign");
+    // (the quick one, in 1,1 s: its sound as quick)
+    if (sound) sfx("sign", tone === "step" ? { volume: 0.7, rate: 1.36 } : undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return createPortal(

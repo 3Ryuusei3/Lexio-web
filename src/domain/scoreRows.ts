@@ -30,11 +30,12 @@ export function arcadeScoreRows(tt: Partial<RunTotals>, t: TFunction) {
       detail: t("arcade.end.lettersDetail", { n: n(tt.words) }),
       value: n(tt.letters),
     },
-    { key: "levels", label: t("arcade.end.levels"), value: n(tt.levels) },
+    // (what each era's end gave too: its last level's. The eras have no line
+    // of their own: the user)
+    { key: "levels", label: t("arcade.end.levels"), value: n(tt.levels) + n(tt.eras) },
     { key: "speed", label: t("arcade.end.challengesSpeed"), value: n(tt.challenges) + n(tt.speed) },
     { key: "quality", label: t("arcade.end.qualityThresholds"), value: n(tt.quality) + n(tt.thresholds) },
     { key: "perfect", label: t("arcade.end.perfect"), value: n(tt.perfect) },
-    { key: "eras", label: t("arcade.end.eras"), value: n(tt.eras) },
   ].filter((r) => r.value > 0);
   return rows;
 }

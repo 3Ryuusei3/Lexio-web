@@ -80,7 +80,8 @@ export default function ArcadeMap({
         className="arcade-map__track"
         style={{ transform: `translateX(${(win.left - levelX(at)).toFixed(2)}em)` }}
       >
-        <Scene win={win} />
+        {/* (the game's end tells nothing of the eras: the user) */}
+        <Scene win={win} signs={mark !== "lost"} />
         {/* Ahead of the level: still night, and the way only dots; behind it,
             lit and a solid line */}
         <span
@@ -180,7 +181,7 @@ export const LevelTile = memo(function LevelTile({
 });
 
 /** Sky, far hills, ground, the way and each era's sign */
-const Scene = memo(function Scene({ win }: { win: MapWindow }) {
+const Scene = memo(function Scene({ win, signs }: { win: MapWindow; signs: boolean }) {
   const { t } = useTranslation();
   const ridge = ridgePath(win);
   const width = `${win.width.toFixed(2)}em`;
@@ -211,7 +212,7 @@ const Scene = memo(function Scene({ win }: { win: MapWindow }) {
         <path d={nearPath(win)} fill={`url(#${id}-3)`} />
         <polyline className="arcade-map__way" points={wayPoints(win)} />
       </svg>
-      {win.eras.map((era) => (
+      {signs && win.eras.map((era) => (
         <span
           key={era}
           className="arcade-map__sign"

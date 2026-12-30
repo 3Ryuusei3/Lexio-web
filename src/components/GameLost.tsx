@@ -452,12 +452,10 @@ export default function GameLost() {
           )
         }
         placementNote={isMulti ? null : placementNote}
-        words={namedLastWords}
         onPlayAgain={handlePlayAgain}
         onExit={handleExit}
         waiting={isPlayer}
         playAgainBusy={isMulti && isCreatingRoom}
-        myName={isMulti ? playerName : undefined}
       />
     );
   }
