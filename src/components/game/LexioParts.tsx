@@ -23,7 +23,7 @@ export function LexioField({ round, children }: { round: ArcadeRoundState; child
   const pill = round.mode
     ? round.mode.super
       ? t(hyper ? "arcade.hyperPill" : "arcade.superPill", { x, s: left })
-      : `×${x} · ${left} S`
+      : `×${x} · ${left} s`
     : round.combo >= 2
       ? t("arcade.combo", { n: round.combo })
       : null;

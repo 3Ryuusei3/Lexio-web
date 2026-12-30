@@ -1,4 +1,4 @@
-import { useState, useEffect, type ReactNode } from "react";
+import { useState, useEffect, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import useGameStore from "../store/useGameStore";
@@ -79,6 +79,8 @@ interface TopScoresProps {
   /** The difficulties as the tabs instead of weekly / total, all time only
    *  (desktop, INFINITO's CLÁSICO tab) */
   difficultyTabs?: (d: Difficulty) => void;
+  /** Phones' RANKING: what goes beside weekly / total, instead of the title */
+  lead?: ReactNode;
   /** The words' language of the ranking (default: the game's); the home's
    *  "crear sala" shows the new room's */
   language?: Language;
@@ -95,6 +97,7 @@ export default function TopScores({
   loading = false,
   mode = "infinite",
   difficultyTabs,
+  lead,
   language,
 }: TopScoresProps) {
   const { t, i18n } = useTranslation();
@@ -130,13 +133,25 @@ export default function TopScores({
 
   const isDaily = difficulty === "daily";
 
+  // How asking for this ranking went: until it answers it isn't "nobody yet",
+  // and neither is one that couldn't be loaded
+  const listKey = [mode, difficulty, playLanguage, challengeNumber].join("|");
+  const [asked, setAsked] = useState<{ key: string; ok: boolean } | null>(null);
+  const answer = asked?.key === listKey ? asked : null;
+  const shownKey = useRef(listKey);
+  shownKey.current = listKey;
+
   // maxAge: a copy fetched this long ago or less is shown as is (no request)
   const fetchScores = async (maxAge = 0) => {
     try {
       if (isDaily) {
         // Challenge not loaded yet: nothing to ask for
         if (!challengeNumber) return;
-        setDailyScores(await fetchDailyRanking(challengeNumber, playLanguage, maxAge));
+        const daily = await fetchDailyRanking(challengeNumber, playLanguage, maxAge);
+        // (another ranking was picked meanwhile: this one is no longer shown)
+        if (shownKey.current !== listKey) return;
+        setDailyScores(daily);
+        setAsked({ key: listKey, ok: true });
       } else {
         const currentLanguage = playLanguage;
         const ranking = await fetchDifficultyRanking(
@@ -145,8 +160,10 @@ export default function TopScores({
           mode,
           maxAge,
         );
+        if (shownKey.current !== listKey) return;
         setAllTimeScores(ranking.allTime);
         setWeeklyScores(ranking.weekly);
+        setAsked({ key: listKey, ok: true });
 
         if (highlightCode) {
           const { data: rankData } = await getRoomRank(
@@ -167,6 +184,8 @@ export default function TopScores({
       }
     } catch (error) {
       console.error("Error fetching scores:", error);
+      // (a list already loaded stays: only what comes with it failed)
+      setAsked((prev) => (prev?.key === listKey && prev.ok ? prev : { key: listKey, ok: false }));
     }
   };
 
@@ -363,6 +382,12 @@ export default function TopScores({
   const under = !inList && ownRow && ownRow.place > PLACES ? ownRow : null;
   const invite = !end && !ownGame && !highlightCode && !inList && ownRow === null;
   const isEmpty = rows.length === 0 && !under;
+  const failed = isEmpty && !loading && answer?.ok === false;
+  const waiting = isEmpty && !failed && (loading || !answer);
+  const retry = () => {
+    setAsked(null);
+    void fetchScores();
+  };
 
   const format = (n: number) =>
     new Intl.NumberFormat(i18n.language, {
@@ -419,7 +444,7 @@ export default function TopScores({
   const lastCell = (e: { score: number; level?: number; seconds?: number | null }) =>
     isDaily
       ? e.seconds != null && tied(e)
-        ? `${e.seconds}s`
+        ? `${e.seconds} ${t("common.seconds")}`
         : ""
       : e.level
         ? String(e.level)
@@ -429,6 +454,7 @@ export default function TopScores({
   return (
     <div className={`v-section gap-md top-scores--tabs ${end ? "is-end" : ""}`}>
       <div className={`top-scores__head ${isDaily ? "is-daily" : ""}`}>
+        {!isDaily && lead}
         <div className="top-scores__heading">
           <h2 className="top-scores__title">{t("common.ranking")}</h2>
           <p
@@ -463,15 +489,21 @@ export default function TopScores({
         )}
       </div>
 
-      <div className="ranking">
-        {/* Nobody yet: a message instead of empty rows */}
-        {isEmpty && (
-          <p className="ranking__empty">
-            {loading ? t("common.loading") : t("topScores.empty")}
-          </p>
+      <div className="ranking" aria-busy={waiting}>
+        {/* Nobody yet, or it couldn't be loaded: a message instead of rows.
+            Still loading: the rows themselves, blank */}
+        {isEmpty && !waiting && (
+          <div className="ranking__empty">
+            <p>{t(failed ? "topScores.failed" : "topScores.empty")}</p>
+            {failed && (
+              <button type="button" className="btn btn--sm" onClick={retry}>
+                {t("history.retry")}
+              </button>
+            )}
+          </div>
         )}
         <div
-          className={`ranking__grid ${isEmpty ? "is-empty" : ""} ${!isEmpty && !inList ? "has-foot" : ""}`}
+          className={`ranking__grid ${waiting ? "is-loading" : isEmpty ? "is-empty" : ""} ${!isEmpty && !inList ? "has-foot" : ""}`}
         >
           <div className="ranking__row ranking__row--head">
             <span className="ranking__cell ranking__cell--rank"></span>

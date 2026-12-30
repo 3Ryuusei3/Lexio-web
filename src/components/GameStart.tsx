@@ -74,7 +74,7 @@ import useRejoinStore, {
   resumeAsHost,
   type OpenRoom,
 } from "../store/useRejoinStore";
-import RankingHome, { RankingDifficulties } from "../atoms/RankingHome";
+import RankingHome, { RankingDifficulty } from "../atoms/RankingHome";
 import ClassicModeModal, { ClassicModeInfo } from "../atoms/ClassicModeModal";
 import useSlideIn from "../hooks/useSlideIn";
 import GroupNameModal from "../atoms/GroupNameModal";
@@ -701,10 +701,6 @@ export default function GameStart() {
         dailyDifficulty={dailyChallenge?.difficulty}
         loading={rankingDifficulty === "daily" && !dailyChallenge}
       />
-      {/* (the daily challenge has a single ranking: nothing to follow) */}
-      {!classicTab && rankingDifficulty !== "daily" && (
-        <small className="top-scores__note">{t("topScores.followsMode")}</small>
-      )}
     </>
   );
 
@@ -1225,13 +1221,15 @@ export default function GameStart() {
                 {classicRanking && (
                   <div className="ranking-home ranking-home--in-mode">
                     <div className="score__container--box dark w100 mobile-ranking">
-                      <RankingDifficulties
-                        active={classicRankDifficulty ?? gameDifficulty}
-                        onChange={setClassicRankDifficulty}
-                      />
                       <TopScores
                         mode="infinite"
                         difficulty={classicRankDifficulty ?? gameDifficulty}
+                        lead={
+                          <RankingDifficulty
+                            active={classicRankDifficulty ?? gameDifficulty}
+                            onChange={setClassicRankDifficulty}
+                          />
+                        }
                       />
                     </div>
                   </div>

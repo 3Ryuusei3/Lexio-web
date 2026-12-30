@@ -226,31 +226,33 @@ html:not(.mobile) :is(.arcade-lost__ranking, .sprint-end__ranking, .babel-summar
   .top-scores__heading {
     box-sizing: border-box;
     width: 100%;
-    padding: 0.1875rem;
-    background: var(--clr-dark);
-    border: var(--ink-w) solid var(--clr-ink);
-    border-radius: 1rem;
   }
   .top-scores__sub {
     display: grid;
     place-items: center;
     box-sizing: border-box;
     width: 100%;
-    height: 2.375rem;
+    height: 2.5rem;
     margin: 0;
     font-size: 1.0625rem;
     line-height: 1;
-    color: var(--clr-ink);
-    text-shadow: none;
-    background: var(--clr-still);
+    color: var(--clr-still);
+    background: var(--clr-dark);
     border: var(--ink-w) solid var(--clr-ink);
-    border-radius: 0.75rem;
-    box-shadow: 0 0.1875rem 0 var(--clr-ink);
+    border-radius: 0.875rem;
   }
 }
 .mobile .ranking-home .mobile-ranking .top-scores__period {
-  flex: 1 1 auto;
-  width: 100%;
+  flex: 0 1 12rem;
+  padding: 0.125rem;
+  border-radius: 0.875rem;
+
+  .segmented-tabs__tab {
+    height: 2rem;
+    padding: 0 0.375rem;
+    font-size: 0.875rem;
+    border-radius: 0.6875rem;
+  }
 }
 // (straight on the page's panel: a box in a box took the room of the rows)
 .mobile .ranking-home .mobile-ranking {
@@ -321,7 +323,7 @@ html:not(.mobile) .babel-screen--end .babel-v4-panels--end {
     align-content: space-between;
   }
 }
-// (CLÁSICO and the daily: words and ranking, two equal boxes, and with the
+// (CLÁSICO and the daily: words and ranking, as tall as each other, and with the
 // numbers over them they take the box: narrower, they were lost in it)
 html:not(.mobile) .game__container--lost:not(.babel-screen, .sprint-end) {
   > .stat-grid {
@@ -338,7 +340,12 @@ html:not(.mobile) .game__container--lost:not(.babel-screen, .sprint-end) {
     }
   }
   > .game__summary {
+    // (the words, three columns with their points, wider than the ranking:
+    // 60 / 40, asked for by the user)
+    display: grid;
     flex: 1 1 auto;
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
     gap: 1.75rem;
     width: min(100%, 78rem);
     max-height: 34rem;

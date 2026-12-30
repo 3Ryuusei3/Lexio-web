@@ -597,7 +597,7 @@ function PescaPhone({ round, meId, send }: PhoneProps<PescaRound>) {
         {blockedLeft > 0 && (
           <div className="fiesta-pond__blocked">
             <strong>{t("fiesta.games.pesca.blocked")}</strong>
-            <span>{Math.ceil(blockedLeft / 1000)} S</span>
+            <span>{Math.ceil(blockedLeft / 1000)} s</span>
           </div>
         )}
         {/* What you just caught: good (its points) or bad */}

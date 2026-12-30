@@ -503,7 +503,7 @@ function ArcadeEraScore({ last, onNext, onBack }: { last: RoundOutcome; onNext: 
         </button>
       )}
       <button type="button" className="btn babel-climb-btn" onClick={onNext} autoFocus>
-        {t("arcade.tabNext", { level: next })} ›
+        {t("arcade.tabNext", { level: next })}
       </button>
     </div>
   );

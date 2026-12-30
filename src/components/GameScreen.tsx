@@ -1883,7 +1883,7 @@ export default function GameScreen() {
           key={babel.calmSign.id}
           tone="done"
           text={t("game.calmSign")}
-          small={`+${babel.calmSign.seconds} ${t("common.seconds").toUpperCase()}`}
+          small={`+${babel.calmSign.seconds} ${t("common.seconds")}`}
           sound={false}
         />
       )}

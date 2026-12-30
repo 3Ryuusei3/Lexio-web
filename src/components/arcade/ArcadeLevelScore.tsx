@@ -63,7 +63,7 @@ export default function ArcadeLevelScore({ last, onNext }: { last: RoundOutcome;
     </button>
   ) : (
     <button type="button" className="btn babel-climb-btn" onClick={onNext} autoFocus>
-      {t("arcade.tabNext", { level: next })} ›
+      {t("arcade.tabNext", { level: next })}
     </button>
   );
 

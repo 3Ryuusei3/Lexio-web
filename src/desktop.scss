@@ -167,3 +167,18 @@ html:not(.mobile) .babel-screen--end {
     }
   }
 }
+
+// ── The smallest texts ────────────────────────────────────────────────────
+// (10–11 px on a computer: notes and column names nobody could read)
+html:not(.mobile) {
+  .access-modal__legal,
+  .access-modal__note,
+  .access-modal__note p,
+  .access-modal__or,
+  .access-modal__promo-text small,
+  .access-modal__status,
+  .fiesta-settings .babel-panel > small,
+  .top-scores--tabs .ranking .ranking__row--head .ranking__cell {
+    font-size: 0.75rem;
+  }
+}

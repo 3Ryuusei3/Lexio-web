@@ -134,7 +134,7 @@ export default function ArcadeRoundScoreLines({ last, onNext }: { last: RoundOut
     </button>
   ) : (
     <button type="button" className="btn babel-climb-btn" onClick={onNext} autoFocus>
-      {last.eraEnd ? t("arcade.seeEra") : t("arcade.seeSummary")} ›
+      {last.eraEnd ? t("arcade.seeEra") : t("arcade.seeSummary")}
     </button>
   );
 

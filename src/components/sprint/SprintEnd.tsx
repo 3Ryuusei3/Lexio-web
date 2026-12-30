@@ -154,7 +154,7 @@ export default function SprintEnd() {
         onClick={() => setStep("stats")}
         autoFocus={!isMobile}
       >
-        {t("arcade.end.seeStats")} ›
+        {t("arcade.end.seeStats")}
       </button>
     </div>
   ) : (

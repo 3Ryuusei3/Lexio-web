@@ -76,7 +76,7 @@ interface Award {
   value?: string;
 }
 
-const secs = (ms: number) => `${(ms / 1000).toFixed(1).replace(".", ",")} S`;
+const secs = (ms: number) => `${(ms / 1000).toFixed(1).replace(".", ",")} s`;
 
 /**
  * The night's awards (jokes too): everyone has a chance to be on the TV.
@@ -259,7 +259,7 @@ function PodiumTabs({ awards }: { awards: React.ReactNode }) {
                       <FitText className="fiesta-name">{p.name}</FitText>
                     </span>
                     <span>{st ? `${st.right} / ${st.answered}` : "–"}</span>
-                    <span>{st?.fastMs != null ? `${(st.fastMs / 1000).toFixed(1).replace(".", ",")} S` : "–"}</span>
+                    <span>{st?.fastMs != null ? `${(st.fastMs / 1000).toFixed(1).replace(".", ",")} s` : "–"}</span>
                   </div>
                 );
               })}
@@ -322,7 +322,7 @@ export default function FiestaPodium({ tv = false }: { tv?: boolean }) {
               </div>
               <div className="score__container--box score__container--box-sm stat-box stat-box--cyan">
                 <p>{t("fiesta.podium.fastest")}</p>
-                <h3>{st.fastMs === null ? "–" : `${(st.fastMs / 1000).toFixed(1).replace(".", ",")} S`}</h3>
+                <h3>{st.fastMs === null ? "–" : `${(st.fastMs / 1000).toFixed(1).replace(".", ",")} s`}</h3>
               </div>
             </div>
           )}

@@ -5,7 +5,8 @@ import type { GameModeId } from "../modes/types";
 import type Difficulty from "../types/Difficulty";
 import useGameStore from "../store/useGameStore";
 import { MODE_SYMBOL } from "./modeSymbols";
-import SegmentedTabs from "./SegmentedTabs";
+import Chevron from "./Chevron";
+import Modal from "./Modal";
 import TopScores from "./TopScores";
 
 type RankedMode = Extract<GameModeId, "arcade" | "babel" | "sprint" | "daily">;
@@ -13,8 +14,8 @@ type RankedMode = Extract<GameModeId, "arcade" | "babel" | "sprint" | "daily">;
 const RANKED: RankedMode[] = ["arcade", "babel", "sprint", "daily"];
 const DIFFICULTIES: Difficulty[] = ["kids", "easy", "medium", "hard"];
 
-/** A ranking's difficulties, each in its colour */
-export function RankingDifficulties({
+/** Which difficulty's ranking it is, in its colour: a tap opens the four */
+export function RankingDifficulty({
   active,
   onChange,
 }: {
@@ -22,17 +23,40 @@ export function RankingDifficulties({
   onChange: (d: Difficulty) => void;
 }) {
   const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const title = t("dailyChallenge.info.difficulty");
   return (
-    <SegmentedTabs
-      tabs={DIFFICULTIES.map((d) => ({
-        key: d,
-        label: t(`difficulties.${d}`),
-        className: `segmented-tabs__tab--${d}`,
-      }))}
-      active={active}
-      onChange={onChange}
-      size="sm"
-    />
+    <>
+      <button
+        type="button"
+        className={`ranking-pick ranking-pick--${active}`}
+        aria-haspopup="dialog"
+        aria-label={`${title}: ${t(`difficulties.${active}`)}`}
+        onClick={() => setOpen(true)}
+      >
+        {t(`difficulties.${active}`)}
+        <Chevron width={4} />
+      </button>
+      {open && (
+        <Modal className="ranking-pick-modal" label={title} onClose={() => setOpen(false)}>
+          <h2>{title}</h2>
+          {DIFFICULTIES.map((d) => (
+            <button
+              key={d}
+              type="button"
+              className={`ranking-pick ranking-pick--${d} ${d === active ? "is-active" : ""}`}
+              aria-pressed={d === active}
+              onClick={() => {
+                onChange(d);
+                setOpen(false);
+              }}
+            >
+              {t(`difficulties.${d}`)}
+            </button>
+          ))}
+        </Modal>
+      )}
+    </>
   );
 }
 
@@ -59,27 +83,26 @@ export default function RankingHome({
   const isDaily = mode === "daily";
   return (
     <div className={`ranking-home ${isDaily && dailyPlayed ? "has-note" : ""}`}>
-      <div className="segmented-tabs ranking-home__modes" role="tablist">
+      {/* Their symbols; the one on screen, with its name */}
+      <div className="ranking-home__modes" role="tablist">
         {RANKED.map((m) => (
           <button
             key={m}
             type="button"
             role="tab"
             aria-selected={m === mode}
-            className={`segmented-tabs__tab home-mode--${m} ${m === mode ? "is-active" : ""}`}
+            aria-label={t(`modes.${m}`)}
+            className={`ranking-home__mode home-mode--${m} ${m === mode ? "is-active" : ""}`}
             onClick={() => setMode(m)}
           >
             <span className="ranking-home__symbol" aria-hidden="true">
               {MODE_SYMBOL[m]}
             </span>
-            {t(`modes.${m}`)}
+            {m === mode && t(`modes.${m}`)}
           </button>
         ))}
       </div>
       <div className="score__container--box dark w100 mobile-ranking">
-        {!isDaily && (
-          <RankingDifficulties active={difficulty} onChange={setDifficulty} />
-        )}
         <TopScores
           key={mode}
           mode={isDaily ? "infinite" : mode}
@@ -87,6 +110,7 @@ export default function RankingHome({
           challengeNumber={isDaily ? challengeNumber : undefined}
           dailyDifficulty={dailyDifficulty}
           loading={isDaily && !challengeNumber}
+          lead={<RankingDifficulty active={difficulty} onChange={setDifficulty} />}
         />
         {isDaily && dailyPlayed && (
           <p className="daily-retry-note">{t("dailyChallenge.retryNote")}</p>

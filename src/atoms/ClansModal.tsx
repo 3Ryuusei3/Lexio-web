@@ -124,10 +124,11 @@ function NeedAccount() {
   const { close, view, setResumeJoin, embedded } = useClanStore();
   const setNameModalOpen = useGameStore((s) => s.setNameModalOpen);
   return (
-    <>
+    <div className="friends-guest">
       <ClanEmblem emblem="shield" color="yellow" size="lg" />
       <div className="access-modal__header">
-        <h2>{t("clans.title")}</h2>
+        {/* (in "Mi usuario" the section's name is on top already) */}
+        {!embedded && <h2>{t("clans.title")}</h2>}
         <p className="access-modal__subtitle">{t("clans.needAccount")}</p>
       </div>
       <button
@@ -147,7 +148,7 @@ function NeedAccount() {
       >
         {t("clans.createAccount")}
       </button>
-    </>
+    </div>
   );
 }
 

@@ -483,7 +483,7 @@ export function BabelRunStats() {
       <StatBox
         accent="white"
         label={t("babel.stats.time_short")}
-        value={`${result.timeLeft}${t("common.seconds")}`}
+        value={`${result.timeLeft} ${t("common.seconds")}`}
         size="sm"
       />
       <StatBox

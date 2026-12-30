@@ -1,7 +1,7 @@
 /* "Cómo se juega" (atoms/ModeOnboarding): full-screen walkthrough of each mode.
    Designed in the LEXIO · Cómo jugar canvas. */
 /* LEXIO · onboarding a pantalla completa ("Cómo se juega"). Encima de la hoja de la app. */
-.ob{--m:#ffcc1f;--m-dim:#ffd84d;position:relative;box-sizing:border-box;overflow:hidden;color:var(--clr-text-secondary);font-family:var(--font-display);text-transform:uppercase;display:flex;flex-direction:column}
+.ob{--m:#ffcc1f;--m-dim:#ffd84d;position:relative;box-sizing:border-box;overflow:hidden;color:var(--clr-text-secondary);font-family:var(--font-display);display:flex;flex-direction:column}
 .ob *{box-sizing:border-box}
 .ob{background:var(--clr-bg-primary)}.ob--infinite{background:#2a0b4a}
 .ob--arcade{--m:#ffcc1f}.ob--infinite{--m:#d97a45}.ob--babel{--m:#ff9d3d}.ob--daily{--m:#1ae940}.ob--fiesta{--m:#f85091}.ob--sprint{--m:#1dffee}.ob--lexio{--m:#c88efe}
@@ -350,7 +350,7 @@
 .ob.is-leaving{animation:ob-out .26s ease-in both;pointer-events:none}
 
 /* ── The cover ("¡PRIMERA VEZ EN …!"), when it opens by itself ── */
-.ob-cover{position:fixed;inset:0;z-index:10050;display:flex;font-family:var(--font-display);text-transform:uppercase;background:rgba(28,12,47,.72);animation:ob-fade .25s ease both}
+.ob-cover{position:fixed;inset:0;z-index:10050;display:flex;font-family:var(--font-display);background:rgba(28,12,47,.72);animation:ob-fade .25s ease both}
 .ob-cover--m{align-items:flex-end}
 .ob-cover--d{align-items:center;justify-content:center}
 .ob-cover__card{position:relative;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;background:var(--clr-bg-secondary);border:4px solid var(--clr-ink);box-shadow:0 7px 0 var(--clr-ink)}

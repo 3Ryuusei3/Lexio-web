@@ -346,7 +346,7 @@ export function explainArt(game: FiestaGameId): React.ReactNode[] {
       return [
         <Col key={1}>
           <Tiles v={x.letters} />
-          <Chip>1 S</Chip>
+          <Chip>1 s</Chip>
         </Col>,
         <Tiles key={2} v={x.letters} hidden={x.letters.split("").map((_, i) => i)} />,
         <Words key={3} list={[[x.w1, true], [x.w2, false], [x.w3, true]]} />,
@@ -393,7 +393,7 @@ export function explainArt(game: FiestaGameId): React.ReactNode[] {
         </Row>,
         <Words key={2} list={[[x.board1, true], [x.board2, true], [x.board3, false]]} />,
         <Col key={3}>
-          <Chip>120 S</Chip>
+          <Chip>120 s</Chip>
           <Big>{i18n.t("fiesta.art.boom")}</Big>
         </Col>,
       ];
@@ -479,9 +479,9 @@ export function explainArt(game: FiestaGameId): React.ReactNode[] {
         <Tiles key={1} v={x.fakes} />,
         <Tiles key={2} v={x.fakes} marked={[1, 5]} mark="fake" />,
         <Row key={3}>
-          <Chip>30 S</Chip>
-          <Chip>20 S</Chip>
-          <Chip>10 S</Chip>
+          <Chip>30 s</Chip>
+          <Chip>20 s</Chip>
+          <Chip>10 s</Chip>
         </Row>,
       ];
     case "compartir":
@@ -529,7 +529,7 @@ export function explainArt(game: FiestaGameId): React.ReactNode[] {
         </Col>,
         <Row key={3}>
           <Crossed>{x.bad}</Crossed>
-          <Big>2 S</Big>
+          <Big>2 s</Big>
         </Row>,
       ];
     case "destapa":
@@ -711,7 +711,7 @@ export function explainArt(game: FiestaGameId): React.ReactNode[] {
         <Col key={3}>
           <Row>
             <Opt tone="bad">{x.abc2}</Opt>
-            <Chip>−3 S</Chip>
+            <Chip>−3 s</Chip>
           </Row>
           <Opt tone="good">{x.abc1}</Opt>
         </Col>,
@@ -731,7 +731,7 @@ export function explainArt(game: FiestaGameId): React.ReactNode[] {
           <Opt tone="good">{x.shout}</Opt>
           <Row>
             <Opt tone="bad">{x.w1}</Opt>
-            <Chip>−2 S</Chip>
+            <Chip>−2 s</Chip>
           </Row>
         </Col>,
       ];

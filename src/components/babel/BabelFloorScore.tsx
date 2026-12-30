@@ -4,9 +4,9 @@ import { useTranslation } from "react-i18next";
 
 import PointsExtras, { PointsBar, type PointsExtra } from "../../atoms/PointsExtras";
 import PointsWords from "../../atoms/PointsWords";
+import ReasonSign from "../../atoms/ReasonSign";
 import useGameStore from "../../store/useGameStore";
 import useLastWordsWithNames from "../../hooks/useLastWordsWithNames";
-import BabelGlyph from "../../atoms/BabelGlyph";
 import BabelScroll from "../../atoms/BabelScroll";
 import BabelTopPurse from "../../atoms/BabelTopPurse";
 import { BabelBonusGot } from "./BabelPanels";
@@ -21,7 +21,8 @@ import useSettled from "../../modes/babel/useSettled";
 import useCaptainName from "../../modes/babel/useCaptainName";
 import { continueAfterScore } from "../../modes/babel/controller";
 import { canSteer, sendBabelAction } from "../../modes/babel/room";
-import { CARD_BY_ID, computeEffects, sourceCard } from "../../modes/babel/cards";
+import { computeEffects, sourceCard } from "../../modes/babel/cards";
+import useFloorGuard from "../../modes/babel/useFloorGuard";
 import {
   floorMultiplier,
   multiplierParts,
@@ -124,6 +125,7 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
   const scores = useBabelStore((s) => s.wordScores);
   const myName = useGameStore((s) => s.playerName);
 
+  const { level: guardLevel } = useFloorGuard();
   const { groups, multParts, mult, coinMult, coinsWon, runBefore, runNow } = useMemo(() => {
     if (!result)
       return {
@@ -136,7 +138,8 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
         runNow: 0,
       };
     const multParts = multiplierParts(cards, results, result);
-    const name = (id: string) => t(`babel.cards.${id}.name`);
+    const name = (id: string) =>
+      t(id === "bossGuard" && guardLevel < 2 ? `wordPoints.why.guard${guardLevel}` : `babel.cards.${id}.name`);
     const from = result.pointsFrom ?? { base: result.points, cards: {}, extra: {} };
     const parts = floorCoinsParts(result, effects);
     const lines: Line[] = [];
@@ -280,7 +283,7 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
       runBefore: result.scoreBefore ?? runPoints(results.slice(0, -1), effects),
       runNow: result.scoreAfter ?? runPoints(results, effects),
     };
-  }, [result, results, effects, cards, t]);
+  }, [result, results, effects, cards, t, guardLevel]);
 
   const pointsOf = (key: Group) => groups.find((g) => g.key === key)?.points ?? 0;
   const partsOf = (key: Group) => groups.find((g) => g.key === key)?.parts ?? [];
@@ -375,7 +378,7 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
       onClick={() => settled && (multi ? sendBabelAction({ type: "continue" }) : continueAfterScore())}
       autoFocus
     >
-      {result?.bonus ? t("babel.ante.startShort", { floor: floor + 1 }) : t("babel.ante.toChoice")} ›
+      {result?.bonus ? t("babel.ante.startShort", { floor: floor + 1 }) : t("babel.ante.toChoice")}
     </button>
   ) : (
     <button type="button" className="btn btn--babel" disabled>
@@ -496,16 +499,7 @@ function FloorDetail({
                 <ul>
                   {g.parts.map((l) => (
                     <li key={l.key}>
-                      {l.card && (
-                        <span
-                          className={`babel-score__tile babel-score__tile--${
-                            CARD_BY_ID[l.card]?.kind ?? (ON_THE_FLOOR.has(l.card) ? "event" : "item")
-                          }`}
-                          aria-hidden="true"
-                        >
-                          <BabelGlyph id={l.card} />
-                        </span>
-                      )}
+                      {l.card && <ReasonSign id={l.card} other={ON_THE_FLOOR.has(l.card) ? "event" : "item"} />}
                       <span>
                         {l.label} {l.detail && <small>{l.detail}</small>}
                       </span>

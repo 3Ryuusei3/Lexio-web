@@ -5,7 +5,8 @@
  * outlined and with no number. Nothing says MODO LEXIO (its points are in
  * the number): a tag took the room a long word needs (asked for by the user).
  * Tapped, a found word tells why it gave its points and the title, where
- * they all come from (PointsWhy; from there, the dictionary); a missed one
+ * they all come from (PointsWhy; from there, the dictionary), on a computer
+ * in this same box and on a phone at its foot; a missed one
  * opens its dictionary entry. They come in one after another with their
  * final points (counting each reason in turn wasn't understood).
  */
@@ -22,10 +23,10 @@ import releaseFocus from "../utils/releaseFocus";
 import BabelPanel from "./BabelPanel";
 import Chevron from "./Chevron";
 import CountUp from "./CountUp";
+import { ALL } from "./pointsWhyView";
 import "../pointsWords.scss";
 
-const WordWhy = lazy(() => import("./PointsWhy").then((m) => ({ default: m.WordWhy })));
-const PointsWhy = lazy(() => import("./PointsWhy").then((m) => ({ default: m.PointsWhy })));
+const PointsWhy = lazy(() => import("./PointsWhy"));
 
 export default function PointsWords({
   words,
@@ -86,9 +87,9 @@ export default function PointsWords({
   const tells = why && shown && settled;
   // (letters alone have nothing to tell)
   const reasons = !!scores && Object.values(scores).some((x) => x.r);
-  const [open, setOpen] = useState<string | null>(null);
-  const [all, setAll] = useState(false);
-  const openScore = open ? scores?.[open] : undefined;
+  const scored = words.filter((w) => w.guessed && scores?.[w.word]).map((w) => w.word);
+  const [view, setView] = useState<string | null>(null);
+  const open = view && scores && (view === ALL || scored.includes(view)) ? view : null;
   const title =
     found === words.length
       ? t("wordPoints.all", { n: found })
@@ -96,9 +97,9 @@ export default function PointsWords({
 
   return (
     <BabelPanel
-      className={`points-words ${counting ? "is-counting" : ""} ${shown ? "" : "is-pending"}`}
+      className={`points-words ${counting ? "is-counting" : ""} ${shown ? "" : "is-pending"} ${open && !isMobile ? "is-told" : ""}`}
       label={
-        <Title onOpen={tells && reasons ? () => setAll(true) : undefined} name={t("wordPoints.why.open")}>
+        <Title onOpen={tells && reasons ? () => setView(open === ALL ? null : ALL) : undefined} name={t("wordPoints.why.open")}>
           {prefix && `${prefix} · `}
           {title}
           {!!total && (
@@ -134,7 +135,7 @@ export default function PointsWords({
                 <button
                   type="button"
                   className={className}
-                  onClick={tells ? (e) => (releaseFocus(e), setOpen(w.word)) : undefined}
+                  onClick={tells ? (e) => (releaseFocus(e), setView(w.word)) : undefined}
                   aria-haspopup="dialog"
                 >
                   <span>{w.word.toUpperCase()}</span>
@@ -159,8 +160,7 @@ export default function PointsWords({
         })}
       </ul>
       <Suspense fallback={null}>
-        {open && openScore && <WordWhy word={open} score={openScore} onClose={() => setOpen(null)} />}
-        {all && scores && <PointsWhy scores={scores} onClose={() => setAll(false)} />}
+        {open && scores && <PointsWhy view={open} words={scored} scores={scores} inline={!isMobile} onView={setView} />}
       </Suspense>
     </BabelPanel>
   );

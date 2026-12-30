@@ -176,7 +176,7 @@ export default function ModeOnboarding({ mode, isOpen, onClose, intro = false }:
         <BackIcon />
       </button>
       <button type="button" className={`btn ob-next ${isLast ? "is-last" : ""}`} onClick={next}>
-        {isLast ? t("onboarding.common.play") : `${t("onboarding.common.next")} ›`}
+        {t(isLast ? "onboarding.common.play" : "onboarding.common.next")}
       </button>
     </div>
   );

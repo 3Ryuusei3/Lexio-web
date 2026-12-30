@@ -13,7 +13,7 @@ import useGroupName from "../hooks/useGroupName";
 import ClanJoinPrompt from "../atoms/ClanJoinPrompt";
 import { useRoomRealtimeStore } from "../realtime/roomRealtime";
 import type Difficulty from "../types/Difficulty";
-import WordListDisplay from "../atoms/WordListDisplay";
+import PlainWords from "../atoms/PlainWords";
 import StatBox from "../atoms/StatBox";
 
 import useGameStore from "../store/useGameStore";
@@ -366,7 +366,7 @@ export default function GameLost() {
         disabled={!isDailyChallenge && isCreatingRoom}
       >
         {isDailyChallenge
-          ? t("common.startNewGame")
+          ? t("dailyChallenge.backToMenu")
           : isCreatingRoom
             ? t("game.creatingNewRoom")
             : t("common.playAgain")}
@@ -428,9 +428,8 @@ export default function GameLost() {
 
   const wordsBlock = (
     <div className="v-section gap-sm lost-words">
-      <WordListDisplay
-        lastLevelWords={namedLastWords}
-        columns={3}
+      <PlainWords
+        words={namedLastWords}
         playerName={isMulti ? playerName : undefined}
       />
       {placementNote}

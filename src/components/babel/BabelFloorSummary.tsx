@@ -66,7 +66,7 @@ export default function BabelFloorSummary({
       }
       autoFocus
     >
-      {bonus ? t("babel.ante.startShort", { floor: floor + 1 }) : t("babel.ante.toChoice")} ›
+      {bonus ? t("babel.ante.startShort", { floor: floor + 1 }) : t("babel.ante.toChoice")}
     </button>
   ) : (
     <button type="button" className="btn btn--babel" disabled>
