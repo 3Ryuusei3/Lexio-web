@@ -69,6 +69,9 @@ export default defineConfig({
   test: {
     // (a WebSocket stand-in for Node 20, see the file)
     setupFiles: ['src/test/setup.ts'],
+    // As fast as one worker per core (8 s), with half the processes, so it
+    // doesn't freeze a laptop with other things open
+    ...(process.env.CI ? {} : { maxWorkers: 4 }),
     env: {
       VITE_SUPABASE_URL: 'http://supabase.test',
       VITE_SUPABASE_ANON_KEY: 'test',

@@ -11,6 +11,11 @@ Juego web de anagramas en español (y en inglés): con las letras de una palabra
 - `npm run lint`: 0 errores (los avisos de `react-refresh` y 4 de dependencias de hooks son a propósito); no añadir errores.
 - `npm run check`: lint + tests + build. Lo mismo corre en GitHub Actions (`.github/workflows/ci.yml`) en cada push; Vercel despliega igualmente, así que mirar que esté en verde.
 - `npm run build`: `tsc -b` + Vite.
+- **Sin saturar el Mac** (18 GB de RAM; pedido por el usuario, diciembre de 2026: se llegaba a parar):
+  - Pruebas en el navegador, solo en **Chrome** (la extensión, o Chrome sin ventana con `channel: "chrome"`). No descargar ni abrir otros (Firefox/Nightly, WebKit de Playwright) sin preguntar antes.
+  - Como mucho **2 navegadores sin ventana a la vez**, y cerrarlos siempre (`browser.close()` también si el script falla).
+  - `npm test` entero, sin partirlo con `--shard` (tarda unos 8 s, con 4 procesos como tope en `vite.config.ts`). El lint y el build, después, no a la vez que los tests.
+  - Al terminar, cerrar lo que se haya abierto: el servidor de Vite y, si hizo falta para la BD, los contenedores y Docker Desktop. El Supabase local (`supabase_*_woses`) no se usa: no arrancarlo.
 - Supabase CLI enlazada (`siwwouwbxbgawocekujt`): `supabase migration list`, `supabase db push --dry-run`, `supabase db push`. En Node, supabase-js necesita `fetch` contra REST.
 
 ## Stack y estructura
