@@ -2132,6 +2132,12 @@
       "batStays": "BOCA ABAJO HASTA DERROTARLO"
     },
     "gains": {
+      "nothing": "NO LLEGÓ A DAR NADA",
+      "unknown": {
+        "time": "TIEMPO: SIN DATOS",
+        "coins": "MONEDAS: SIN DATOS",
+        "both": "TIEMPO Y MONEDAS: SIN DATOS"
+      },
       "title": "LO QUE DIO CADA CARTA",
       "hint": "LOS PUNTOS QUE TE FALTARÍAN SIN CADA UNA",
       "coins_one": "{{n}} MONEDA",

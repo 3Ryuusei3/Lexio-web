@@ -536,8 +536,9 @@ const recordFloor = (o: FloorOutcome, passed: boolean): FloorResult => {
   const coinsBy = passed
     ? addGains(run.floorCoinsBy ?? {}, floorCoinsByCard(coinParts, run.cards))
     : (run.floorCoinsBy ?? {});
-  if (Object.keys(coinsBy).length) result.coinsBy = coinsBy;
-  if (Object.keys(run.floorSecondsBy ?? {}).length) result.secondsBy = run.floorSecondsBy;
+  // (empty too: it says that they were counted, nothingLabel)
+  result.coinsBy = coinsBy;
+  result.secondsBy = run.floorSecondsBy ?? {};
   // Perfeccionista (a perfect floor ×1,25) and Apuesta (the whole floor
   // ×2 if perfect, ÷2 if not; from the floor it was taken on, passed
   // floors only), on the floor's points

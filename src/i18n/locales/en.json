@@ -2147,6 +2147,12 @@
       "batStays": "UPSIDE DOWN UNTIL YOU BEAT IT"
     },
     "gains": {
+      "nothing": "GAVE NOTHING THIS TIME",
+      "unknown": {
+        "time": "TIME: NO DATA",
+        "coins": "COINS: NO DATA",
+        "both": "TIME AND COINS: NO DATA"
+      },
       "title": "WHAT EACH CARD GAVE",
       "hint": "THE POINTS YOU WOULD MISS WITHOUT EACH ONE",
       "coins_one": "{{n}} COIN",

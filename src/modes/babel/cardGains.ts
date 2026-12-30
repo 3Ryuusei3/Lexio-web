@@ -77,6 +77,33 @@ const HELP: Record<string, "hints" | "bar" | "lives"> = {
 };
 export const cardHelp = (id: string): "hints" | "bar" | "lives" | "none" => HELP[id] ?? "none";
 
+/** What gives time or coins, no points of its own. Games from before 30
+ *  December 2026 didn't keep how much: said as it is, never "no points" (the
+ *  user read it as a card that had done nothing) */
+const GIVES: Record<string, "time" | "coins" | "both"> = {
+  hourglass: "time",
+  streak: "time",
+  opening: "time",
+  magnet: "time",
+  kickoff: "time",
+  calm: "time",
+  lexioClock: "both",
+  interest: "coins",
+  wordForge: "coins",
+  pocket: "coins",
+  harvest: "coins",
+  lexioGold: "coins",
+  shortcut: "coins",
+  collector: "coins",
+};
+/** The text for a card with nothing to count */
+export const nothingLabel = (id: string, floors: FloorResult[]): string => {
+  const gives = GIVES[id];
+  if (!gives) return cardHelp(id);
+  const kept = floors.some((f) => f.secondsBy || f.coinsBy);
+  return kept ? "nothing" : `unknown.${gives}`;
+};
+
 /** The event's reward that gives points while it lasts */
 const EVENT_IDS = ["hotFloor"];
 

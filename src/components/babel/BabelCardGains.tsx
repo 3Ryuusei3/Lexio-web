@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { BabelEventRewardCard, BabelMini } from "../../atoms/BabelCard";
 import BabelGlyph from "../../atoms/BabelGlyph";
 import { BabelCardPeek, PeekWindow } from "./BabelPanels";
-import { cardGains, cardHelp, type CardGain } from "../../modes/babel/cardGains";
+import { cardGains, cardHelp, nothingLabel, type CardGain } from "../../modes/babel/cardGains";
 import { CARD_BY_ID, isBonusCard, type OwnedCard } from "../../modes/babel/cards";
 import type { FloorResult, ScoreBreakdown } from "../../modes/babel/economy";
 import { EVENT_GLYPH, type EventReward } from "../../modes/babel/eventRewards";
@@ -66,7 +66,8 @@ export default function BabelCardGains({
       ...(g.coins ? [t("babel.gains.coins", { count: Math.abs(g.coins), n: num(g.coins) })] : []),
     ];
     const help = cardHelp(id);
-    if (help !== "none" || (!parts.length && !g.points)) parts.push(t(`babel.gains.${help}`));
+    if (help !== "none") parts.push(t(`babel.gains.${help}`));
+    else if (!parts.length && !g.points) parts.push(t(`babel.gains.${nothingLabel(id, floors)}`));
     return parts.join(" · ");
   };
 

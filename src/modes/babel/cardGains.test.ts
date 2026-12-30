@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { addGains, cardGains, floorCoinsByCard } from "./cardGains";
+import { addGains, cardGains, floorCoinsByCard, nothingLabel } from "./cardGains";
 import { computeEffects, type OwnedCard } from "./cards";
 import { computeScore, floorCoinsParts, type FloorResult } from "./economy";
 
@@ -57,6 +57,13 @@ describe("cardGains: the points the score would lose without a card", () => {
     const old = floor(1);
     delete old.pactMultiplier;
     expect(cardGains([card("glass")], [old], { coins: 0, noErrors: false }).glass.points).toBeGreaterThan(0);
+  });
+
+  it("a card that gives time says when it isn't known how much", () => {
+    // (Crono LEXIO in a game from before they were kept: "NO DA PUNTOS")
+    expect(nothingLabel("lexioClock", [floor(1)])).toBe("unknown.both");
+    expect(nothingLabel("lexioClock", [floor(1, { secondsBy: {}, coinsBy: {} })])).toBe("nothing");
+    expect(nothingLabel("shield", [floor(1)])).toBe("none");
   });
 
   it("a floor's coins, each with its card, Codicia's share too", () => {
