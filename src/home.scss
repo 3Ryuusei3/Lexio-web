@@ -1148,11 +1148,23 @@ html:not(.mobile)
   --rank-foot: 0rem;
 
   .ranking__grid.has-foot {
-    --rank-foot: 4.5rem;
+    --rank-foot: 5.25rem;
+  }
+  // (the daily's line about ties)
+  .ranking__grid.has-ties {
+    --rank-foot: 2.75rem;
+  }
+  .ranking__grid.has-foot.has-ties {
+    --rank-foot: 8rem;
   }
   // (the daily, played: its sign and the note under the table)
   &.has-note {
-    --rank-rest: 35.25rem;
+    --rank-rest: 35.5rem;
+  }
+  // (the last thing in the box: its margin made the page scroll, seen by the
+  // user with two rows)
+  .daily-retry-note {
+    margin-bottom: 0;
   }
   .ranking .ranking__row:not(.ranking__row--head) {
     padding-block: 0.125rem;

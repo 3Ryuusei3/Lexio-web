@@ -262,15 +262,15 @@ describe("LEXIO bar", () => {
   const board = Array.from({ length: 12 }, () => "CASAS");
   const marks = lexioMarks(boardCharge(board));
 
-  it("asks for half the board's letters, and three quarters", () => {
-    expect(marks).toEqual({ mode: 30, super: 45 });
-    expect(lexioMark(marks)).toBeCloseTo(2 / 3);
+  it("asks for 35 % of the board's letters, and 60 %", () => {
+    expect(marks).toEqual({ mode: 21, super: 36 });
+    expect(lexioMark(marks)).toBeCloseTo(21 / 36);
     // (rooms: everyone fills it, and they find nearly everything)
-    expect(lexioShares(2)).toEqual({ mode: 0.5, super: 0.75 });
-    expect(lexioMarks(60, 3)).toEqual({ mode: 36, super: 51 });
-    expect(lexioMarks(60, 8)).toEqual({ mode: 42, super: 54 });
+    expect(lexioShares(2)).toEqual({ mode: 0.35, super: 0.6 });
+    expect(lexioMarks(60, 3)).toEqual({ mode: 27, super: 42 });
+    expect(lexioMarks(60, 8)).toEqual({ mode: 33, super: 45 });
     // …and whatever asks for more, never for the whole board
-    expect(lexioMarks(60, 8, { barFactor: 1.5 })).toEqual({ mode: 51, super: 57 });
+    expect(lexioMarks(60, 8, { barFactor: 1.6 })).toEqual({ mode: 51, super: 57 });
   });
 
   it("fills with each word's letters, never goes down and stays till the end", () => {
@@ -283,11 +283,11 @@ describe("LEXIO bar", () => {
       if (r.tierUp) ups.push([i + 1, r.tierUp]);
       s = r.state;
     });
-    expect(ups).toEqual([[6, 1], [9, 2]]);
+    expect(ups).toEqual([[5, 1], [8, 2]]);
     expect(lexioFill(s, marks)).toBe(1);
     // A single word may pass both
-    expect(lexioOnWord({ charge: 28, tier: 0 }, 18, marks)).toMatchObject({ tierUp: 2, climbed: 2 });
-    expect(lexioOnWord({ charge: 28, tier: 0 }, 5, marks)).toMatchObject({ tierUp: 1, climbed: 1 });
+    expect(lexioOnWord({ charge: 20, tier: 0 }, 18, marks)).toMatchObject({ tierUp: 2, climbed: 2 });
+    expect(lexioOnWord({ charge: 20, tier: 0 }, 5, marks)).toMatchObject({ tierUp: 1, climbed: 1 });
   });
 
   it("multiplies ×2 and ×3, whatever the goal; SÚPER LEXIO shows three starts", () => {
@@ -677,8 +677,8 @@ describe("era rules", () => {
     const fx = eraEffects({ good: ["longCombo", "secondFill", "longLexio"], bad: ["heavyBar", "shortCombo"] });
     expect(fx).toMatchObject({ barFactor: 1.2, longFill: 2, shortFill: 0.5, barStart: 0.2, modeHints: 2 });
     const tuning = { barFactor: fx.barFactor, longFill: fx.longFill, shortFill: fx.shortFill, start: fx.barStart };
-    expect(lexioMarks(100, 1, tuning)).toEqual({ mode: 60, super: 90 });
-    expect(emptyLexio(lexioMarks(100, 1, tuning), tuning)).toEqual({ charge: 18, tier: 0 });
+    expect(lexioMarks(100, 1, tuning)).toEqual({ mode: 42, super: 72 });
+    expect(emptyLexio(lexioMarks(100, 1, tuning), tuning)).toEqual({ charge: 14, tier: 0 });
     expect([4, 5, 6, 8].map((n) => wordCharge(n, false, tuning))).toEqual([2, 5, 12, 16]);
     // (never in MODO LEXIO from the start)
     expect(emptyLexio({ mode: 20, super: 90 }, { barFactor: 1, start: 0.6 }).charge).toBe(19);

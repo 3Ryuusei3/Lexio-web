@@ -5,11 +5,13 @@ import ModeHowtoButton from "../../atoms/ModeHowtoButton";
 import FullscreenButton from "../../atoms/FullscreenButton";
 import RoomCodeButton from "../../atoms/RoomCodeButton";
 import GameSound from "../../atoms/GameSound";
+import BabelCardsButton from "../../atoms/BabelCardsButton";
+import useMobileLayout from "../../hooks/useMobileLayout";
 import HelpButton from "../../atoms/HelpButton";
 import WordFeedbackModal from "../../atoms/WordFeedbackModal";
 import useGameFields from "../../store/useGameFields";
 
-/** BABEL screens between floors: back, "¿falta algo?", full screen and
+/** BABEL screens between floors: back, your cards (computers), "¿falta algo?", full screen and
  *  sound in the panel's corners, like the other screens */
 export default function BabelPanelActions() {
   const {
@@ -21,6 +23,7 @@ export default function BabelPanelActions() {
     "gameDifficulty",
     "playerName",
   );
+  const isMobile = useMobileLayout();
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   return (
     <>
@@ -28,6 +31,7 @@ export default function BabelPanelActions() {
       <BackHomeButton className="back-control--corner" />
         {/* Next to it, the mode: how it is played */}
         <ModeHowtoButton />
+        {!isMobile && <BabelCardsButton />}
       <div className="panel-actions">
         <HelpButton onClick={() => setFeedbackOpen(true)} />
         <RoomCodeButton />

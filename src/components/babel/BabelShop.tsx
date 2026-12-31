@@ -5,7 +5,6 @@ import { useTranslation } from "react-i18next";
 import BabelCard, { BabelTileCard, BabelVotes } from "../../atoms/BabelCard";
 import { BabelSideTower } from "../../atoms/BabelTower";
 import { Coin } from "../../atoms/BabelFloorBar";
-import BabelCardsModal from "./BabelCardsModal";
 import BabelPanel from "../../atoms/BabelPanel";
 import CheckIcon from "../../atoms/CheckIcon";
 import BabelGlyph from "../../atoms/BabelGlyph";
@@ -15,7 +14,7 @@ import BabelPanelActions from "./BabelPanelActions";
 import BabelChestModal from "./BabelChestModal";
 import BabelUpgradeModal from "./BabelUpgradeModal";
 import BabelSlotsModal from "./BabelSlotsModal";
-import { useCardCount } from "../../modes/babel/useEventRewards";
+
 import useBabelStore from "../../store/useBabelStore";
 import useGameStore from "../../store/useGameStore";
 import useMobileLayout from "../../hooks/useMobileLayout";
@@ -50,7 +49,6 @@ import FitText from "../../atoms/FitText";
 /** Shop after floors 5 and 9: spend coins, then go on */
 export default function BabelShop() {
   const { t } = useTranslation();
-  const cardCount = useCardCount();
   useCoverSound("awning");
   const isMobile = useMobileLayout();
   const floor = useBabelStore((s) => s.floor);
@@ -75,7 +73,6 @@ export default function BabelShop() {
   // Tijeras waiting and a pact about to be bought: its window asks first
   const [scissorsOffer, setScissorsOffer] = useState<ShopOffer | null>(null);
   const scissorsPending = useBabelStore((s) => s.scissorsPending);
-  const [cardsOpen, setCardsOpen] = useState(false);
   // What was on sale (bought ones stay, marked)
   const [shown, setShown] = useState<ShopOffer[]>(shop);
   const onSale = new Set(shop.map((o) => o.key));
@@ -496,15 +493,6 @@ export default function BabelShop() {
                   </span>{" "}
                   {t("babel.shop.reroll", { price: reroll })} <Coin />
                 </button>
-                {cardCount > 0 && (
-                  <button
-                    type="button"
-                    className="btn btn--sm btn--ghost"
-                    onClick={() => setCardsOpen(true)}
-                  >
-                    {t("babel.tabs.owned", { n: cardCount })}
-                  </button>
-                )}
               </div>
             )}
           </BabelPanel>
@@ -512,7 +500,6 @@ export default function BabelShop() {
         </BabelScroll>
       </div>
       {isMobile && leave && <div className="screen-actions">{leave}</div>}
-      <BabelCardsModal open={cardsOpen} onClose={() => setCardsOpen(false)} />
       <BabelScissorsModal
         cardId={scissorsOffer?.cardId ?? null}
         onClose={() => setScissorsOffer(null)}

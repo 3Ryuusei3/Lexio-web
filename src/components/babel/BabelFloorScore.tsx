@@ -1,18 +1,14 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import useFollowReveal from "../../hooks/useFollowReveal";
 import { useTranslation } from "react-i18next";
 
-import type { PointsExtra } from "../../atoms/PointsExtras";
 import PointsSheet from "../../atoms/PointsSheet";
 import PointsWords from "../../atoms/PointsWords";
-import ReasonSign from "../../atoms/ReasonSign";
 import useGameStore from "../../store/useGameStore";
 import useLastWordsWithNames from "../../hooks/useLastWordsWithNames";
 import BabelScroll from "../../atoms/BabelScroll";
 import BabelTopPurse from "../../atoms/BabelTopPurse";
 import { BabelBonusGot } from "./BabelPanels";
-import MultiplierList from "../../atoms/MultiplierList";
-import { Coin } from "../../atoms/BabelFloorBar";
 import { formatMultiplier } from "../../atoms/BabelCard";
 import { BabelSideTower } from "../../atoms/BabelTower";
 import BabelPanelActions from "./BabelPanelActions";
@@ -22,87 +18,17 @@ import useSettled from "../../modes/babel/useSettled";
 import useCaptainName from "../../modes/babel/useCaptainName";
 import { continueAfterScore } from "../../modes/babel/controller";
 import { canSteer, sendBabelAction } from "../../modes/babel/room";
-import { computeEffects, sourceCard } from "../../modes/babel/cards";
-import useFloorGuard from "../../modes/babel/useFloorGuard";
-import {
-  floorMultiplier,
-  multiplierParts,
-  runPoints,
-  type MultiplierPart,
-  floorCoinsParts,
-  floorTimeBonus,
-  TIME_BONUS_PER_SECOND,
-  COIN_EARN_POINTS,
-  floorClimbPoints,
-  floorCoinPoints,
-  perfectBonus,
-} from "../../modes/babel/economy";
+import useKeepFloorWords from "../../modes/babel/floorWords";
+import useFloorSum, { formatPoints } from "../../modes/babel/useFloorSum";
 import { BabelReviewActions } from "../../atoms/BabelReview";
-import PointsWindow from "../../atoms/PointsWindow";
 import { useWordsLine } from "../../hooks/useWordsLine";
-import BabelTowerButton from "../../atoms/BabelTowerButton";
+import BabelRunButtons from "../../atoms/BabelRunButtons";
 import FitText from "../../atoms/FitText";
 import { useClimbing } from "../../modes/babel/climbing";
 import { sfx } from "../../utils/sfx";
 import usePointsReveal from "../../hooks/usePointsReveal";
 import useTallySound from "../../hooks/useTallySound";
-
-/** One line: what it is, and what it gives in points and/or coins */
-interface Line {
-  key: string;
-  label: string;
-  detail?: ReactNode;
-  /** The card behind it (its tile shows) */
-  card?: string;
-  points?: number;
-  coins?: number;
-}
-
-/** What acts on the whole floor, not on its words (their own points have
- *  the rest in: `run.wordScores`) */
-const ON_THE_FLOOR = new Set(["bonusFloor", "hotFloor", "eliteFloor", "fate", "noLives", "bloodletting", "alchemy"]);
-
-/** What gives points and coins, in five groups: the words (their cards in),
- *  what acts on the floor, the time, the floor and the coins */
-const GROUPS = ["words", "cards", "time", "floor", "coins"] as const;
-type Group = (typeof GROUPS)[number];
-const GROUP_OF: Record<string, Group> = {
-  words: "words",
-  climb: "floor",
-  perfect: "floor",
-  perfectElite: "floor",
-  coinPoints: "coins",
-  time: "time",
-};
-const groupOf = (l: Line): Group =>
-  GROUP_OF[l.key] ??
-  // (lines of coins alone)
-  (l.points ? null : "coins") ??
-  (l.key.startsWith("c-") || (l.key.startsWith("x-") && !ON_THE_FLOOR.has(l.card ?? "")) ? "words" : "cards");
-
-/** What a card that multiplies a whole floor did (its row's detail) */
-const floorCardDetail = (
-  id: string,
-  e: ReturnType<typeof computeEffects>,
-  t: (key: string, o?: Record<string, unknown>) => string,
-): string | undefined => {
-  const m =
-    id === "bolt"
-      ? e.boltMultiplier
-      : id === "exact"
-        ? e.exactMultiplier
-        : id === "tightrope"
-          ? e.tightropeMultiplier
-          : id === "phoenix"
-            ? e.phoenixMultiplier
-            : null;
-  if (m !== null) return `×${formatMultiplier(m)}`;
-  // (what each second gave over its usual points, the time's row)
-  if (id === "rush") {
-    return t("babel.score.rushDetail", { n: TIME_BONUS_PER_SECOND * (e.timeRewardFactor - 1) });
-  }
-  return undefined;
-};
+import BabelFloorDetail from "./BabelFloorDetail";
 
 export default function BabelFloorScore({ review = false }: { review?: boolean }) {
   const { t } = useTranslation();
@@ -116,205 +42,18 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
   const captainName = useCaptainName();
   const mine = !multi || canSteer();
   const result = results[results.length - 1];
-  const effects = useMemo(() => computeEffects(cards), [cards]);
 
   const words = useLastWordsWithNames(useGameStore((s) => s.lastLevelWords), multi);
   const scores = useBabelStore((s) => s.wordScores);
   const myName = useGameStore((s) => s.playerName);
 
-  const { level: guardLevel } = useFloorGuard();
-  const { groups, multParts, mult, coinMult, coinsWon, runBefore, runNow } = useMemo(() => {
-    if (!result)
-      return {
-        groups: [] as { key: Group; parts: Line[]; points: number }[],
-        multParts: [] as MultiplierPart[],
-        mult: 1,
-        coinMult: 1,
-        coinsWon: 0,
-        runBefore: 0,
-        runNow: 0,
-      };
-    const multParts = multiplierParts(cards, results, result);
-    const name = (id: string) =>
-      t(id === "bossGuard" && guardLevel < 2 ? `wordPoints.why.guard${guardLevel}` : `babel.cards.${id}.name`);
-    const from = result.pointsFrom ?? { base: result.points, cards: {}, extra: {} };
-    const parts = floorCoinsParts(result, effects);
-    const lines: Line[] = [];
-    const add = (l: Line) => {
-      if (l.points || l.coins) lines.push(l);
-    };
-    add({
-      key: "words",
-      label: t("babel.score.words"),
-      detail: t("babel.score.wordsDetail", { n: result.wordsFound }),
-      points: Math.round(from.base),
-    });
-    for (const [id, v] of Object.entries(from.cards)) {
-      add({ key: `c-${id}`, label: name(id), card: id, points: Math.round(v) });
-    }
-    for (const [id, v] of Object.entries(from.extra)) {
-      add({ key: `x-${id}`, label: name(id), card: id, points: Math.round(v) });
-    }
-    add({
-      key: "climb",
-      label: t("babel.score.climb"),
-      detail:
-        t("babel.score.climbDetail", { floor: result.floor }) +
-        (effects.climbPointsFactor !== 1 ? ` × ${effects.climbPointsFactor}` : ""),
-      points: floorClimbPoints(result, effects),
-      coins: parts.climb,
-    });
-    add({
-      key: "beyond",
-      label: t("babel.score.coinsBeyond"),
-      detail: t("babel.score.coinsBeyondDetail"),
-      coins: parts.beyond,
-    });
-    add({
-      key: "time",
-      label: t("babel.score.time"),
-      detail: `${result.timeLeft} ${t("common.seconds")}`,
-      points: floorTimeBonus(result, effects),
-      coins: parts.time,
-    });
-    add({
-      key: "perfect",
-      label: t("babel.score.perfect"),
-      points: result.perfect ? perfectBonus(effects) : 0,
-      coins: parts.perfect,
-    });
-    add({ key: "pocket", label: name("pocket"), card: "pocket", coins: parts.words });
-    // (Cosecha's coins: Larguísimas gives them now, unless an old run has it)
-    const harvestCard = sourceCard(cards, "harvest");
-    add({
-      key: "harvest",
-      label: name(harvestCard),
-      card: harvestCard,
-      coins: parts.longWords,
-    });
-    // (Prisa mejorada, Rayo and old Atajo give these coins: the one you
-    // have names it)
-    const fastCard = sourceCard(cards, "fastCoins");
-    add({ key: "hurry", label: name(fastCard), card: fastCard, coins: parts.fast });
-    // (Domador mejorado does it now; old runs may still own Coleccionista)
-    const challengesCard = sourceCard(cards, "challengeCoins");
-    add({
-      key: "collector",
-      label: name(challengesCard),
-      card: challengesCard,
-      detail: t("babel.score.challengesDetail", { n: result.challenges ?? 0 }),
-      coins: parts.challenges,
-    });
-    add({
-      key: "brokenClock",
-      label: name("brokenClock"),
-      card: "brokenClock",
-      coins: parts.steady,
-    });
-    // The coins earned also give points (spending them doesn't take them away)
-    add({
-      key: "coinPoints",
-      label: t("babel.score.coinPoints"),
-      detail: t("babel.score.coinPointsDetail", {
-        n: result.coins,
-        p: COIN_EARN_POINTS + effects.coinPointsBonus,
-      }),
-      points: floorCoinPoints(result, effects),
-    });
-    // Perfeccionista and Apuesta act on everything above
-    add({
-      key: "perfection",
-      label: name("perfectionist"),
-      card: "perfectionist",
-      detail: `×${formatMultiplier(effects.perfectFloorMultiplier)}`,
-      points: result.perfection ?? 0,
-    });
-    if (result.perfectElite) {
-      add({
-        key: "perfectElite",
-          label: t("babel.score.perfectElite"),
-        detail: t("babel.score.perfectEliteDetail"),
-        points: result.perfectElite,
-      });
-    }
-    // Cards that multiply the whole floor (Rayo, Justo, Equilibrista,
-    // Fénix) and A toda prisa's seconds
-    for (const [id, v] of Object.entries(result.cardBonusBy ?? {})) {
-      // (Fénix is inside Segunda vida mejorada now: it names it, unless an
-      // old run still has Fénix)
-      const shown = id === "phoenix" ? sourceCard(cards, "phoenix") : id;
-      add({
-        key: `f-${id}`,
-          label: name(shown),
-        card: shown,
-        detail: floorCardDetail(id, effects, t),
-        points: v,
-      });
-    }
-    if (result.bet) {
-      add({
-        key: "bet",
-          label: name("bet"),
-        card: "bet",
-        detail:
-          result.bet > 0
-            ? t("babel.score.betWon", { x: formatMultiplier(result.betX ?? 1 + effects.betWin) })
-            : t("babel.score.betLost", { x: formatMultiplier(result.betX ?? 1 / (1 - effects.betLoss)) }),
-        points: result.bet,
-      });
-    }
-    const groups = GROUPS.map((key) => {
-      const parts = lines.filter((l) => groupOf(l) === key);
-      return { key, parts, points: parts.reduce((n, l) => n + (l.points ?? 0), 0) };
-    }).filter((g) => g.parts.length > 0);
-    return {
-      groups,
-      multParts,
-      // Multipliers: this floor's for the points (the pacts it was played
-      // with, and the floors passed: those count for the whole run),
-      // Codicia's for the coins
-      mult: floorMultiplier(result, results, effects),
-      coinMult: parts.multiplier,
-      coinsWon: result.coins,
-      // The run's points so far (every floor × the pacts), before and after
-      runBefore: result.scoreBefore ?? runPoints(results.slice(0, -1), effects),
-      runNow: result.scoreAfter ?? runPoints(results, effects),
-    };
-  }, [result, results, effects, cards, t, guardLevel]);
-
-  const pointsOf = (key: Group) => groups.find((g) => g.key === key)?.points ?? 0;
-  const partsOf = (key: Group) => groups.find((g) => g.key === key)?.parts ?? [];
-  const subtotal = groups.reduce((n, g) => n + g.points, 0);
-  const extras: PointsExtra[] = [
-    {
-      key: "cards",
-      label: t("babel.score.groups.cards"),
-      detail: partsOf("cards")
-        .filter((l) => l.points)
-        .map((l) => l.label)
-        .join(" · "),
-      value: pointsOf("cards"),
-    },
-    {
-      key: "time",
-      label: t("babel.score.groups.time"),
-      detail: t("wordPoints.speedDetail", { s: result?.timeLeft ?? 0 }),
-      value: pointsOf("time"),
-    },
-    {
-      key: "floor",
-      label: result?.perfect ? t("wordPoints.perfect") : t("babel.score.floorTotal", { floor }),
-      detail: t(result?.perfect ? "wordPoints.perfectDetail" : "wordPoints.levelDetail"),
-      value: pointsOf("floor"),
-      good: result?.perfect,
-    },
-    {
-      key: "coins",
-      label: isMobile ? t("babel.score.groups.coins") : t("babel.score.coinsTile", { count: coinsWon }),
-      detail: t("babel.score.coinsTileDetail", { p: COIN_EARN_POINTS + effects.coinPointsBonus }),
-      value: pointsOf("coins"),
-    },
-  ].filter((x) => x.value !== 0);
+  const { groups, multParts, mult, coinMult, coinsWon, runBefore, runNow, pointsOf, extras, subtotal } = useFloorSum(
+    result,
+    results,
+    cards,
+  );
+  // (its summary, from the tower, any time later)
+  useKeepFloorWords(results.length - 1, words, scores, cards);
   const { line: wordsLine, view, setView } = useWordsLine(pointsOf("words"), scores);
   const items = [wordsLine, ...extras];
 
@@ -427,11 +166,11 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
       {isMobile && (
         <div className="screen-actions">
           {action}
-          {!review && <BabelTowerButton />}
+          {!review && <BabelRunButtons />}
         </div>
       )}
       {detail && (
-        <FloorDetail
+        <BabelFloorDetail
           title={t("babel.score.floorTotal", { floor })}
           groups={groups}
           mult={mult}
@@ -442,73 +181,6 @@ export default function BabelFloorScore({ review = false }: { review?: boolean }
         />
       )}
     </>
-  );
-}
-
-const formatPoints = (n: number) => Math.round(n).toLocaleString("es-ES");
-
-/** Where a floor's points and coins come from, line by line (the cards that
- *  act on its words too), and what its multiplier is made of */
-function FloorDetail({
-  title,
-  groups,
-  mult,
-  coinMult,
-  coinsWon,
-  multParts,
-  onClose,
-}: {
-  title: string;
-  groups: { key: Group; parts: Line[]; points: number }[];
-  mult: number;
-  coinMult: number;
-  coinsWon: number;
-  multParts: MultiplierPart[];
-  onClose: () => void;
-}) {
-  const { t } = useTranslation();
-  const signed = (n: number) => (n < 0 ? "−" : "+") + formatPoints(Math.abs(n));
-  return (
-    <PointsWindow title={title} onClose={onClose}>
-          <div className="babel-floor-detail__groups">
-            {groups.map((g) => (
-              <section key={g.key}>
-                <h3>
-                  {t(`babel.score.groups.${g.key}`)}
-                  {!!g.points && <b>{signed(g.points)}</b>}
-                </h3>
-                <ul>
-                  {g.parts.map((l) => (
-                    <li key={l.key}>
-                      {l.card && <ReasonSign id={l.card} other={ON_THE_FLOOR.has(l.card) ? "event" : "item"} />}
-                      <span>
-                        {l.label} {l.detail && <small>{l.detail}</small>}
-                      </span>
-                      {!!l.points && <b className={l.points < 0 ? "is-minus" : ""}>{signed(l.points)}</b>}
-                      {!!l.coins && (
-                        <b className="babel-score__coins">
-                          <Coin />
-                          {l.coins}
-                        </b>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ))}
-          </div>
-          <section>
-            <h3>
-              {t("babel.score.multipliers")} <b>×{formatMultiplier(mult)}</b>
-            </h3>
-            <MultiplierList parts={multParts} />
-            {coinMult !== 1 && (
-              <p className="babel-floor-detail__coins">
-                {t("babel.score.tabCoins")} ×{formatMultiplier(coinMult)} = {coinsWon}
-              </p>
-            )}
-          </section>
-    </PointsWindow>
   );
 }
 

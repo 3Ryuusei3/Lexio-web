@@ -56,6 +56,9 @@ export interface FloorResult {
    *  its points count with it, not with the ones taken later (older runs
    *  without it: the whole run × the multiplier at the end) */
   pactMultiplier?: number;
+  /** What passing it adds to the run's multiplier (without it, a floor from
+   *  before 1 January 2027: ×0,05) */
+  climb?: number;
   /** Challenges it had (Coleccionista) */
   challenges?: number;
   /** What the cards that multiply a whole floor added (Rayo, Justo,
@@ -435,11 +438,13 @@ export const floorPerfection = (r: FloorResult, e: BabelEffects) =>
     : 0;
 export const NO_ERRORS_BONUS = 1.1;
 /** Every floor passed adds this much to the run's multiplier (for the
- *  whole run: the floors before it too; ×0,1 until MODO LEXIO came to
- *  BABEL, whose steps give as much as in INFINITO) */
-export const CLIMB_MULTIPLIER = 0.05;
-/** …as it was when the pacts multiplied the whole run (older runs) */
-export const LEGACY_CLIMB_MULTIPLIER = 0.05;
+ *  whole run: the floors before it too). ×0,05 while MODO LEXIO had its
+ *  HIPER; without it, runs with no LEXIO card gave too little (the user;
+ *  simulated with the sooner bar: ×0,1 gave up to 45 % more than before).
+ *  Each floor keeps its own (`climb`): the runs before don't change */
+export const CLIMB_MULTIPLIER = 0.08;
+/** …of the floors played before that */
+export const OLD_CLIMB_MULTIPLIER = 0.05;
 
 /** A run saved before each floor kept its pacts' multiplier: it counts the
  *  old way (the pacts of the end on every floor, ×0,05 a floor) */
@@ -447,16 +452,15 @@ export const legacyScore = (floors: FloorResult[]) =>
   floors.some((f) => f.pactMultiplier === undefined);
 
 /** Floors passed (older results without the flag: those with time left) */
-export const floorsPassed = (floors: FloorResult[]) =>
-  floors.filter((f) => !f.bonus && (f.passed ?? f.timeLeft > 0)).length;
+const passedFloors = (floors: FloorResult[]) =>
+  floors.filter((f) => !f.bonus && (f.passed ?? f.timeLeft > 0));
+export const floorsPassed = (floors: FloorResult[]) => passedFloors(floors).length;
 
-/** What the floors passed add to the multiplier: ×0,05 each (Viento a
+/** What the floors passed add to the multiplier: ×0,08 each (Viento a
  *  favor more), for the whole run */
 export const climbMultiplier = (floors: FloorResult[], e: BabelEffects) =>
   Math.round(
-    ((legacyScore(floors) ? LEGACY_CLIMB_MULTIPLIER : CLIMB_MULTIPLIER) + e.climbMultiplierBonus) *
-      floorsPassed(floors) *
-      100,
+    passedFloors(floors).reduce((n, f) => n + (f.climb ?? OLD_CLIMB_MULTIPLIER) + e.climbMultiplierBonus, 0) * 100,
   ) / 100;
 
 /** The run's multiplier now: the pacts you have plus the floors passed (the

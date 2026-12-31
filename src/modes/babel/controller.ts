@@ -101,6 +101,7 @@ import {
   rerollPrice,
   shopLifeChance,
   type FloorPointsFrom,
+  CLIMB_MULTIPLIER,
   type FloorResult,
   type ShopOffer,
 } from "./economy";
@@ -356,6 +357,7 @@ const goToFloor = (floor: number, fresh = true) => {
       coins: 0,
       passed: true,
       pactMultiplier: effects().scoreMultiplier,
+      climb: CLIMB_MULTIPLIER,
     };
     useGameStore.getState().setTotalPoints((p) => p + points);
     run.patch({
@@ -534,6 +536,7 @@ const recordFloor = (o: FloorOutcome, passed: boolean): FloorResult => {
     // (its points count with the pacts it was played with; Lingote and
     // Corazón de piedra add to this floor's)
     pactMultiplier: Math.round((e.scoreMultiplier + (run.floorMult ?? 0)) * 100) / 100,
+    climb: CLIMB_MULTIPLIER,
     ...(run.bonusFloor ? { bonus: true } : {}),
   };
   // What each card gave in seconds and coins, during the floor and now
@@ -675,8 +678,8 @@ export const betWon = (o: Pick<FloorOutcome, "words" | "wordsFound" | "perfect">
 const perFloorPick = (id: string) => PLAN_PER_FLOOR.includes(id) || id === "bet";
 
 /** The strategy choices made for one floor only, cleared (Jugada
- *  maestra: once the floor is passed, kept as `last`; a floor failed and
- *  played again keeps it) */
+ *  maestra: once the floor is passed; a floor failed and played again
+ *  keeps it) */
 const clearFloorPicks = (cards: OwnedCard[], climbed: boolean): OwnedCard[] =>
   cards.some(
     (c) =>
@@ -685,12 +688,7 @@ const clearFloorPicks = (cards: OwnedCard[], climbed: boolean): OwnedCard[] =>
   )
     ? cards.map((c) => {
         if (c.pick === undefined) return c;
-        if (c.id === "masterPlay" && climbed) {
-          const rest = { ...c, last: c.pick };
-          delete rest.pick;
-          return rest;
-        }
-        if (!perFloorPick(c.id)) return c;
+        if (!perFloorPick(c.id) && !(c.id === "masterPlay" && climbed)) return c;
         const rest = { ...c };
         delete rest.pick;
         return rest;
@@ -1072,16 +1070,14 @@ export const setPlan = (cardId: string, pick: string | null) => {
   }
 };
 
-/** Jugada maestra: the groups it can choose for the next floor (not the
- *  one of the floor before; LARGAS only if the board can have 7+ letters) */
+/** Jugada maestra: the groups it can choose for the next floor (the same one
+ *  every time if you like, the user; LARGAS only if the board can have 7+
+ *  letters) */
 export const masterPlayOptions = (): string[] => {
   const run = useBabelStore.getState();
-  const owned = run.cards.find((c) => c.id === "masterPlay");
   const next = run.floor + 1;
   const e = floorEffects(computeEffects(run.cards), next);
-  return ["short", "mid", "long"].filter(
-    (g) => g !== owned?.last && (g !== "long" || canHaveLongWords(next, e)),
-  );
+  return ["short", "mid", "long"].filter((g) => g !== "long" || canHaveLongWords(next, e));
 };
 
 /** Does the next floor have a strategy screen first (strategy cards to
@@ -1807,12 +1803,13 @@ export const chooseCard = (cardId: string) => {
         ),
         "relicBless",
       ),
-      // (the other card's hammer comes right after: see BabelRevealLayer)
+      // (the other card's hammer comes right after: see BabelUpgradeModal)
       reveal: {
         n: (blessed.reveal?.n ?? 0) + 1,
         kind: "upgrade",
         card: cardId,
         relic: true,
+        blessed: true,
         ...(also ? { also } : {}),
       },
     });

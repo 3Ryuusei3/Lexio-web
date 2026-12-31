@@ -503,7 +503,7 @@ export default function TopScores({
           </div>
         )}
         <div
-          className={`ranking__grid ${waiting ? "is-loading" : isEmpty ? "is-empty" : ""} ${!isEmpty && !inList ? "has-foot" : ""}`}
+          className={`ranking__grid ${waiting ? "is-loading" : isEmpty ? "is-empty" : ""} ${!isEmpty && !inList ? "has-foot" : ""} ${ties ? "has-ties" : ""}`}
         >
           <div className="ranking__row ranking__row--head">
             <span className="ranking__cell ranking__cell--rank"></span>

@@ -57,6 +57,7 @@ import { bossPhase, BOSSES, ELITE_RULES, eliteRules } from "./bosses";
 import { NO_MECHANICS, COVERS, eliteTier, swapCovers } from "./floors";
 import { wordColumn } from "../../utils/wordColumns";
 import {
+  CLIMB_MULTIPLIER,
   computeScore,
   runMultiplier,
   shopLifeChance,
@@ -201,7 +202,7 @@ describe("cards", () => {
     const gold = computeEffects([{ id: "goldenVowels", upgraded: false }]);
     expect(babelWordPoints("casa", P, gold)).toBe(8);
     const shorties = computeEffects([{ id: "shorties", upgraded: false }]);
-    expect(babelWordPoints("casa", P, shorties)).toBe(12);
+    expect(babelWordPoints("casa", P, shorties)).toBe(15);
     const longTongue = computeEffects([{ id: "longTongue", upgraded: false }]);
     expect(babelWordPoints("casa", P, longTongue)).toBe(0);
     expect(babelWordPoints("casas", P, longTongue)).toBe(7);
@@ -398,6 +399,10 @@ describe("economy", () => {
     expect(s.total).toBe(Math.round(sum));
     // Without errors: all ×1,1
     expect(computeScore(floors, 4, e, 0).total).toBe(Math.round(sum * 1.1));
+    // The floors since January 2027 bring their own ×0,08; the ones before, ×0,05
+    const now = floors.map((f) => ({ ...f, climb: CLIMB_MULTIPLIER }));
+    expect(computeScore(now, 4, e, 1).total).toBe(Math.round(own(floors[0]) * 1.16 + own(floors[1]) * 2.16 + 4 * 3 * 2.16));
+    expect(runMultiplier([floors[0], now[1]], BASE_EFFECTS)).toBe(1.13);
     // A floor without the pacts' multiplier (a run saved before): the old way
     const old = [{ ...floors[0], pactMultiplier: undefined }, floors[1]];
     expect(computeScore(old, 4, e, 1).total).toBe(Math.round((own(floors[0]) + own(floors[1]) + 12) * 2.1));
@@ -405,7 +410,7 @@ describe("economy", () => {
 });
 
 describe("cards of the second batch", () => {
-  it("Erudito triples the hard letters; Larguísimas doubles 6+; Cortitas mejorada ×2,5 the 4-letter ones", () => {
+  it("Erudito triples the hard letters; Larguísimas doubles 6+; Cortitas mejorada ×3 the 4-letter ones", () => {
     const e = computeEffects([{ id: "scholar", upgraded: false }]);
     // (Z is hard: its points ×3, the rest as they were)
     expect(babelWordPoints("zeta", P, e) - babelWordPoints("zeta", P, BASE_EFFECTS)).toBe(
@@ -427,7 +432,7 @@ describe("cards of the second batch", () => {
     expect(babelWordPoints("pera", P, board)).toBeGreaterThanOrEqual(babelWordPoints("pera", P, e));
     expect(babelWordPoints(top.repeat(4), P, board)).toBe(3 * babelWordPoints(top.repeat(4), P, e));
     const s = computeEffects([{ id: "shorties", upgraded: true }]);
-    expect(babelWordPoints("sale", P, s)).toBe(2.5 * babelWordPoints("sale", P, BASE_EFFECTS));
+    expect(babelWordPoints("sale", P, s)).toBe(3 * babelWordPoints("sale", P, BASE_EFFECTS));
   });
 
   it("Larguísimas (Cosecha inside): coins for long words; Hipoteca and Ladrón set their rules", () => {

@@ -17,7 +17,8 @@ import endSound from "../../assets/sounds/end.mp3";
 import BabelScroll from "../../atoms/BabelScroll";
 import BabelTopPurse from "../../atoms/BabelTopPurse";
 import { primeMobileKeyboard } from "../../utils/mobileKeyboard";
-import BabelTowerButton from "../../atoms/BabelTowerButton";
+import useKeepFloorWords from "../../modes/babel/floorWords";
+import BabelRunButtons from "../../atoms/BabelRunButtons";
 import FitText from "../../atoms/FitText";
 
 /**
@@ -34,6 +35,8 @@ export default function BabelLifeUsed() {
   const result = useBabelStore((s) => s.results[s.results.length - 1]);
   const words = useLastWordsWithNames(useGameStore((s) => s.lastLevelWords), multi);
   const scores = useBabelStore((s) => s.wordScores);
+  const at = useBabelStore((s) => s.results.length - 1);
+  useKeepFloorWords(at, words, scores, useBabelStore((s) => s.cards));
   const myName = useGameStore((s) => s.playerName);
   const captainName = useCaptainName();
   useBabelSound(endSound);
@@ -87,7 +90,7 @@ export default function BabelLifeUsed() {
       {isMobile && (
         <div className="screen-actions">
           {action}
-          <BabelTowerButton />
+          <BabelRunButtons />
         </div>
       )}
     </>

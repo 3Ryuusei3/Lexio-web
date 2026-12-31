@@ -201,6 +201,52 @@
   }
 }
 
+// ── A floor of the tower, tapped: its words | its sum ─────────────────────
+html:not(.mobile) .modal .modal__content.babel-floor-window {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1rem;
+  width: min(94vw, 70rem);
+  max-width: none;
+  height: min(88vh, 42rem);
+  overflow: visible;
+
+  // (no words to show: as tall as its sum)
+  &:has(.is-wordless) {
+    width: min(94vw, 30rem);
+    height: auto;
+  }
+  .points-layout.is-wordless {
+    display: flex;
+    flex: 0 0 auto;
+  }
+  > .welcome-modes__nav {
+    margin: 0 auto;
+  }
+}
+.babel-floor-window .points-layout {
+  margin-top: 0;
+  // (the sum's title stands out of its box)
+  padding-top: 0.75rem;
+}
+.mobile .modal .babel-floor-window {
+  .babel-panel > h2.babel-panel__label {
+    font-size: 0.8125rem;
+  }
+  // (its last bar's shadow)
+  .points-layout {
+    padding-bottom: var(--ink-drop);
+  }
+  .welcome-modes__nav {
+    margin: 0 auto;
+  }
+}
+.babel-floor-window .points-layout__note {
+  margin: 0;
+  color: var(--clr-cream);
+}
+
 // ── TUS CARTAS, on a computer: the list | the card chosen ─────────────────
 html:not(.mobile) .modal .modal__content.babel-cards-screen {
   display: flex;

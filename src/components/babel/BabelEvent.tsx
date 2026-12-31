@@ -10,7 +10,6 @@ import BabelUpgradePick from "./BabelUpgradePick";
 import BabelUpgradeModal from "./BabelUpgradeModal";
 import useBabelStore from "../../store/useBabelStore";
 import useRoomVote from "../../modes/babel/useRoomVote";
-import BabelCardsModal from "./BabelCardsModal";
 import useMobileLayout from "../../hooks/useMobileLayout";
 import useCaptainName from "../../modes/babel/useCaptainName";
 import useCoverSound from "../../modes/babel/useCoverSound";
@@ -48,7 +47,6 @@ export default function BabelEvent() {
   useCoverSound("curtain");
   const isMobile = useMobileLayout();
   const floor = useBabelStore((s) => s.floor);
-  const cards = useBabelStore((s) => s.cards);
   const pendingPick = useBabelStore((s) => s.pendingPick);
   const multi = useBabelStore((s) => s.multi);
   const captainName = useCaptainName();
@@ -65,7 +63,6 @@ export default function BabelEvent() {
   // too); the most voted is taken, a tie is the host's vote
   const eventVotes = useBabelStore((s) => s.eventVotes);
   const { myVote, countFor, canClose, leading } = useRoomVote(eventVotes, options);
-  const [cardsOpen, setCardsOpen] = useState(false);
   const coins = useBabelStore((s) => s.coins);
   const lives = useBabelStore((s) => s.lives);
   // Its game first; then the rewards, as good as its medal
@@ -328,15 +325,6 @@ export default function BabelEvent() {
                 ))}
               </div>
             )}
-            {!inTrial && !picking && cards.length > 0 && (
-              <button
-                type="button"
-                className="btn btn--sm btn--ghost babel-choice__owned"
-                onClick={() => setCardsOpen(true)}
-              >
-                {t("babel.tabs.owned", { n: cards.length })}
-              </button>
-            )}
             {!inTrial && <small className="babel-screen__hint">
               {picking
                 ? !mine && captainName
@@ -351,7 +339,6 @@ export default function BabelEvent() {
         </BabelScroll>
       </div>
       {isMobile && confirm && <div className="screen-actions">{confirm}</div>}
-      <BabelCardsModal open={cardsOpen} onClose={() => setCardsOpen(false)} />
       <BabelUpgradeModal
         cardId={upgrading}
         onClose={() => {

@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { lazy, Suspense, useState, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 
 import useBabelStore from "../store/useBabelStore";
@@ -7,6 +7,7 @@ import BabelSky from "./BabelSky";
 import { HeartIcon } from "./BabelFloorBar";
 import BossIcon from "./BossIcon";
 import PerfectStar from "./PerfectStar";
+import releaseFocus from "../utils/releaseFocus";
 
 import { minionOf } from "../modes/babel/bosses";
 import { computeEffects } from "../modes/babel/cards";
@@ -19,6 +20,8 @@ import {
   shopAfter,
   stopAfter,
 } from "../modes/babel/floors";
+
+const BabelFloorWindow = lazy(() => import("../components/babel/BabelFloorWindow"));
 
 interface Props {
   /** Floor being played or just passed */
@@ -39,6 +42,8 @@ interface Props {
   /** An extra life: a heart in the floor, instead of its number */
   heart?: boolean;
   className?: string;
+  /** A floor already played, tapped: its summary */
+  onFloor?: (floor: number) => void;
 }
 
 /** The tower, standing: floor 1 at the bottom, the boss at the top, each
@@ -55,6 +60,7 @@ export default function BabelTower({
   crowned = false,
   heart = false,
   className = "",
+  onFloor,
 }: Props) {
   const { t } = useTranslation();
   // Stops you went through stay on the tower (even with Purista later)
@@ -170,6 +176,15 @@ export default function BabelTower({
           <PerfectStar className={`babel-spire__star ${elitePath ? "is-left" : ""}`} />
         )}
         {(next || now) && you}
+        {onFloor && results.some((r) => r.floor === f) && (
+          <button
+            type="button"
+            className="babel-spire__open"
+            onClick={(e) => (releaseFocus(e), onFloor(f))}
+            aria-label={t("babel.floorSummary.open", { floor: f })}
+            title={t("babel.floorSummary.open", { floor: f })}
+          />
+        )}
         {fork ? (
           <>
             {door(true)}
@@ -196,7 +211,7 @@ export default function BabelTower({
   return (
     <div
       className={`babel-spire ${className}`}
-      role="img"
+      role={onFloor ? "group" : "img"}
       aria-label={t("babel.floorOf", { floor })}
     >
       {Array.from({ length: FLOORS }, (_, i) => FLOORS - i).flatMap((f) => [stopRow(f), row(f)])}
@@ -215,8 +230,21 @@ export function BabelSideTower(props: Props) {
     <div className={`babel-side-tower ${props.crowned ? "is-crowned" : ""}`} style={skyGround(bossId)}>
       <BabelSky />
       <i className="babel-side-tower__clouds" />
-      <BabelTower {...props} />
+      <BabelTowerFloors {...props} />
     </div>
+  );
+}
+
+/** The tower to look at between floors: a floor played opens its summary */
+export function BabelTowerFloors(props: Props) {
+  const [open, setOpen] = useState<number | null>(null);
+  return (
+    <>
+      <BabelTower {...props} onFloor={setOpen} />
+      <Suspense fallback={null}>
+        {open !== null && <BabelFloorWindow floor={open} onClose={() => setOpen(null)} />}
+      </Suspense>
+    </>
   );
 }
 

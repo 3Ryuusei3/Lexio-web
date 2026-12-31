@@ -390,6 +390,55 @@
 .babel-stage.babel-upgrade > .babel-stage__body {
   animation: babel-jolt 0.5s 0.5s ease-out 3;
 }
+// (Bendición's second card, in the same window: only it feels them)
+.babel-upgrade__stage.is-second:not(.is-done) {
+  animation: babel-jolt 0.5s 0.5s ease-out 3;
+}
+// (whose doing it is: the relic's sign and name, in its gold)
+.babel-upgrade__by {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  z-index: 1;
+  padding: 0.1875rem 0.875rem 0.1875rem 0.375rem;
+  font-size: 1rem;
+  line-height: 1.2;
+  color: var(--clr-accent-primary);
+  background: var(--clr-dark);
+  border: var(--ink-w) solid var(--clr-accent-primary);
+  border-radius: 999px;
+
+  // (as on its card: ink on a gold tile)
+  > i {
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    color: var(--clr-ink);
+    background: #ffe27a;
+    border-radius: 0.4375rem;
+  }
+  .babel-glyph {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+  b {
+    font-weight: inherit;
+    color: var(--clr-cream);
+  }
+}
+.babel-stage .babel-upgrade__by {
+  font-size: 1.25rem;
+}
+// (its place kept from the start; it comes with the first one improved)
+.babel-upgrade__nav {
+  transition: opacity 0.2s;
+
+  &.is-waiting {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
 @keyframes babel-hammer-first {
   from {
     transform: rotate(-20deg);

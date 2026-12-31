@@ -37,7 +37,7 @@ import { BabelNavArrows } from "../../atoms/BabelReview";
 import BabelPlayersButton from "../../atoms/BabelPlayersButton";
 
 import { primeMobileKeyboard } from "../../utils/mobileKeyboard";
-import BabelTowerButton from "../../atoms/BabelTowerButton";
+import BabelRunButtons from "../../atoms/BabelRunButtons";
 import FitText from "../../atoms/FitText";
 import Chevron from "../../atoms/Chevron";
 
@@ -226,7 +226,7 @@ export default function BabelNextFloor() {
         )}
         {multi && <BabelPlayersButton />}
         {introAction}
-        <BabelTowerButton />
+        {isMobile && <BabelRunButtons />}
       </>
     );
     return (

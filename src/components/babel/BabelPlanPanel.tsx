@@ -44,11 +44,13 @@ import { usePlayLanguage } from "../../i18n/playLanguage";
 const FIXED: Record<string, string[]> = {
   rightSize: ["less", "none", "more"],
   masterPlay: ["short", "mid", "long"],
-  bet: ["pass", "b70", "b85", "b100"],
+  // (NO APUESTO, the way out, on a row of its own under the three)
+  bet: ["b70", "b85", "b100", "pass"],
 };
 
 // What each card gives as this run has it (improved, with Eco)
 const betFactor = (pick: string, c: OwnedCard) => 1 + betWin(BET_TIERS[pick], c.upgraded, c.power);
+const betLost = (pick: string) => formatMultiplier(Math.round(100 / (1 - BET_TIERS[pick].loss)) / 100);
 const masterFactor = (pick: string, c: OwnedCard) =>
   masterPlayFactor(pick as keyof typeof MASTER_PLAY, c.upgraded, c.power);
 const fatePct = (c: OwnedCard) => Math.round(fateBonus(c.upgraded, c.power) * 100);
@@ -137,20 +139,25 @@ export default function BabelPlanPanel({
     const opts: { key: string; label: React.ReactNode; className?: string; off?: boolean }[] = fixed
       ? fixed.map((k) => ({
           key: k,
-          // (Apuesta: the share and what it wins, each on its own line)
+          // (Apuesta: the share, big, and what it does if it's reached and if
+          // it isn't)
           label:
             c.id === "bet" && k !== "pass" ? (
               <>
-                <span className="babel-plan__bet-line">{Math.round(BET_TIERS[k].share * 100)}{"\u00a0"}%</span>
-                <span className="babel-plan__bet-line">×{formatMultiplier(betFactor(k, c))}</span>
+                <span className="babel-plan__big">{Math.round(BET_TIERS[k].share * 100)}{"\u00a0"}%</span>
+                <span className="babel-plan__pay">
+                  <small>{t("babel.plan.betYes")}</small> ×{formatMultiplier(betFactor(k, c))}
+                </span>
+                <span className="babel-plan__pay is-loss">
+                  <small>{t("babel.plan.betNo")}</small> ÷{betLost(k)}
+                </span>
               </>
             ) : c.id === "masterPlay" ? (
-              // (and what that group gives)
+              // (the group, how long its words are and what they give)
               <>
-                {t(`babel.plan.${k}`)}
-                <span className="babel-plan__bet-line">
-                  ×{formatMultiplier(masterFactor(k, c))}
-                </span>
+                <span className="babel-plan__big is-word">{t(`babel.plan.group.${k}`)}</span>
+                <small className="babel-plan__len">{t(`babel.plan.letters.${k}`)}</small>
+                <span className="babel-plan__pay">×{formatMultiplier(masterFactor(k, c))}</span>
               </>
             ) : (
               t(`babel.plan.${k}`)
@@ -204,7 +211,16 @@ export default function BabelPlanPanel({
           <BabelGlyph id={c.id} /> {t(`babel.cards.${c.id}.name`)}
           {(c.power ?? 1) > 1 && <span className="babel-card__power">{t("babel.power.double")}</span>}
         </strong>
-        {grid && <small className="babel-plan__desc">{t(`babel.cards.${c.id}.${c.upgraded ? "descUp" : "desc"}`)}</small>}
+        {/* (those two, what is being asked: their numbers are on the options) */}
+        {grid && (
+          <small className="babel-plan__desc">
+            {t(
+              c.id === "bet" || c.id === "masterPlay"
+                ? `babel.plan.ask.${c.id}`
+                : `babel.cards.${c.id}.${c.upgraded ? "descUp" : "desc"}`,
+            )}
+          </small>
+        )}
         {empty ? (
           <small className="babel-plan__empty">{empty}</small>
         ) : (
@@ -226,11 +242,6 @@ export default function BabelPlanPanel({
         )}
         {c.id === "wordForge" && !empty && (
           <small className="babel-plan__hint">{t(`babel.plan.${c.upgraded ? "forgeHintUp" : "forgeHint"}`)}</small>
-        )}
-        {c.id === "masterPlay" && c.last && (
-          <small className="babel-plan__hint">
-            {t("babel.plan.masterHint", { last: t(`babel.plan.${c.last}`) })}
-          </small>
         )}
       </li>
     );
@@ -266,7 +277,7 @@ export default function BabelPlanPanel({
 const usePicked = () => {
   const { t } = useTranslation();
   const plan = useBabelStore((s) => s.plan);
-  return (c: OwnedCard): { value: React.ReactNode; prize?: [string, string] } => {
+  return (c: OwnedCard): { value: React.ReactNode; prize?: [string, string]; loss?: [string, string] } => {
     const pick = c.pick!.split(">")[0];
     switch (c.id) {
       case "fate":
@@ -288,7 +299,8 @@ const usePicked = () => {
               <span className="babel-plan__pick-more">{t("babel.plan.ofWords")}</span>
             </>
           ),
-          prize: [`×${formatMultiplier(betFactor(pick, c))}`, t("babel.plan.prizeFloor")],
+          prize: [`×${formatMultiplier(betFactor(pick, c))}`, t("babel.plan.betYes")],
+          loss: [`÷${betLost(pick)}`, t("babel.plan.betNo")],
         };
       }
       case "masterPlay":
@@ -330,7 +342,7 @@ export function BabelPlanSummary({ mine }: { mine: boolean }) {
     <BabelPanel label={t("babel.plan.summary")} tone="cyan" className="babel-plan babel-plan--summary">
       <ul className={`babel-plan__picked ${shown.length > 2 ? "is-many" : ""}`}>
         {shown.map((c) => {
-          const { value, prize } = picked(c);
+          const { value, prize, loss } = picked(c);
           return (
             <li key={c.id} className={`babel-plan__pick babel-plan__pick--${c.id}`}>
               <span className="babel-plan__pick-tile">
@@ -344,6 +356,12 @@ export function BabelPlanSummary({ mine }: { mine: boolean }) {
                 <b className="babel-plan__pick-prize">
                   {prize[0]}
                   <small>{prize[1]}</small>
+                </b>
+              )}
+              {loss && (
+                <b className="babel-plan__pick-prize is-loss">
+                  {loss[0]}
+                  <small>{loss[1]}</small>
                 </b>
               )}
             </li>

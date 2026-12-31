@@ -1,5 +1,5 @@
 /** A carousel's controls: an arrow each side of its dots (the welcome's
- *  modes, a FIESTA game's rules). It goes round */
+ *  modes, a FIESTA game's rules). It goes round, unless it has `ends` */
 import Chevron from "./Chevron";
 
 interface Props {
@@ -11,13 +11,16 @@ interface Props {
   arrows: [string, string];
   className?: string;
   arrowClass?: string;
+  /** No arrow back on the first one nor forward on the last (their place stays) */
+  ends?: boolean;
 }
 
-export default function SlideNav({ slides, at, onGo, arrows, className = "welcome-modes__nav", arrowClass = "" }: Props) {
+export default function SlideNav({ slides, at, onGo, arrows, className = "welcome-modes__nav", arrowClass = "", ends = false }: Props) {
   const arrow = (step: -1 | 1) => (
     <button
       type="button"
       className={`btn btn--xs btn--ghost welcome-modes__arrow ${arrowClass}`}
+      style={ends && !slides[at + step] ? { visibility: "hidden" } : undefined}
       onClick={() => onGo((at + step + slides.length) % slides.length)}
       aria-label={arrows[step < 0 ? 0 : 1]}
     >

@@ -25,6 +25,7 @@ import { formatMultiplier } from "./BabelCard";
 import BackArrow from "./BackArrow";
 import Chevron from "./Chevron";
 import Drawer from "./Drawer";
+import { useEscape } from "./Modal";
 import { ALL } from "./pointsWhyView";
 import ReasonSign from "./ReasonSign";
 
@@ -284,18 +285,16 @@ export default function PointsWhy({
   const box = useRef<HTMLDivElement>(null);
   useFitWord(box, view);
 
-  // Before the page's own keys (← → change of screen between rounds); Esc
-  // is the window's own when it is one (Modal)
+  // Before the page's own keys (← → change of screen between rounds), unless
+  // another window is over it (it can be inside one: BabelFloorWindow)
   const latest = useRef(go);
   latest.current = go;
-  const close = useRef(onView);
-  close.current = onView;
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (inline && document.querySelector(".modal.open, .ob, .ob-cover")) return;
+      const top = [...document.querySelectorAll(".modal.open, .ob, .ob-cover")].pop();
+      if (inline && top && !top.contains(box.current)) return;
       if (e.key === "ArrowLeft") latest.current(-1);
       else if (e.key === "ArrowRight") latest.current(1);
-      else if (e.key === "Escape" && inline) close.current(null);
       else return;
       e.preventDefault();
       e.stopPropagation();
@@ -303,6 +302,8 @@ export default function PointsWhy({
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
   }, [inline]);
+  // (a window has its own)
+  useEscape(() => onView(null), inline);
 
   const isAll = view === ALL;
   const title = isAll ? t("wordPoints.why.title") : view.toUpperCase();

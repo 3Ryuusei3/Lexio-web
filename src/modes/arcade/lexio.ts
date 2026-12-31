@@ -5,9 +5,9 @@ import { SCREEN_SIGN_MS } from "../../constant";
  * whenever no word came to mind).
  *
  * One bar for the whole level that never goes down: every word found fills it
- * with its letters, however long it took. Half the board's letters, MODO
+ * with its letters, however long it took. 35 % of the board's letters, MODO
  * LEXIO: every word is worth ×2 until the level ends and gives a hint letter.
- * Three quarters, SÚPER LEXIO: ×3 until the end, and three words show how they
+ * 60 %, SÚPER LEXIO: ×3 until the end, and three words show how they
  * start as it comes in. Nothing to lose: once in, it stays.
  */
 
@@ -17,13 +17,15 @@ export const TIER_SUPER = 2;
 
 /** How much of the board's letters each mark asks for. Rooms: everyone's
  *  words fill it, and a group finds nearly the whole board, so more. (Tried
- *  with a simulation: at 25 % and 45 % the points doubled) */
+ *  with a simulation: at 25 % and 45 % the points doubled; at 50 % and 75 %,
+ *  as it began, a usual player of INFINITO got to MODO in 1 level of 5: now,
+ *  in most. BABEL: MODO on every floor, SÚPER on half of them) */
 export const lexioShares = (players = 1): { mode: number; super: number } =>
   players >= 5
-    ? { mode: 0.7, super: 0.9 }
+    ? { mode: 0.55, super: 0.75 }
     : players >= 3
-      ? { mode: 0.6, super: 0.85 }
-      : { mode: 0.5, super: 0.75 };
+      ? { mode: 0.45, super: 0.7 }
+      : { mode: 0.35, super: 0.6 };
 /** Whatever asks for more (BARRA PESADA), never past these */
 export const MODE_SHARE_MAX = 0.85;
 export const SUPER_SHARE_MAX = 0.95;

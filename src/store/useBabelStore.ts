@@ -110,6 +110,8 @@ export type BabelReveal = (
       relic?: boolean;
       /** Bendición: a second card improved, its hammer after the first */
       also?: string;
+      /** It is Bendición's doing: its window says so */
+      blessed?: boolean;
     }
   | {
       n: number;

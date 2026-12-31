@@ -28,17 +28,19 @@ function onEscape(e: KeyboardEvent) {
   close();
 }
 
-function useEscape(onClose: Close) {
+/** Esc for something open inside a page or a window (`on`: only then) */
+export function useEscape(onClose: Close, on = true) {
   const latest = useRef(onClose);
   latest.current = onClose;
   useEffect(() => {
+    if (!on) return;
     if (!stack.length) window.addEventListener("keydown", onEscape, true);
     stack.push(latest);
     return () => {
       stack.splice(stack.indexOf(latest), 1);
       if (!stack.length) window.removeEventListener("keydown", onEscape, true);
     };
-  }, []);
+  }, [on]);
 }
 
 /** The cross on the corner; on its own, for a window that has it elsewhere */

@@ -26,6 +26,12 @@ export default function BabelRevealLayer({ relicOnly = false }: { relicOnly?: bo
       : store;
   const seenRef = useRef(reveal?.n ?? 0);
   const [shown, setShown] = useState<BabelReveal | null>(null);
+  // (whoever steers closed the hammer: here it ends first)
+  const [closing, setClosing] = useState(false);
+  const playing = useBabelStore((s) => s.phase === "floor" || s.phase === "starting");
+  useEffect(() => {
+    if (closing && playing) setShown(null);
+  }, [closing, playing]);
   useEffect(() => {
     // (a new run starts over from none)
     if (!reveal && !relicOnly) seenRef.current = 0;
@@ -33,21 +39,18 @@ export default function BabelRevealLayer({ relicOnly = false }: { relicOnly?: bo
     // Closed by whoever steers: gone here too (and never opened late)
     if (reveal.closed) {
       seenRef.current = reveal.n;
-      setShown((s) => (s?.n === reveal.n ? null : s));
+      if (reveal.kind === "upgrade") setClosing(true);
+      else setShown((s) => (s?.n === reveal.n ? null : s));
       return;
     }
     if (reveal.n === seenRef.current) return;
     seenRef.current = reveal.n;
+    setClosing(false);
     setShown(reveal);
   }, [reveal, relicOnly]);
 
   const close = () => {
-    // Bendición's second card: its hammer next (the window closes after it)
-    if (shown?.kind === "upgrade" && shown.also) {
-      setShown({ ...shown, card: shown.also, also: undefined });
-      return;
-    }
-    if (shown && !relicOnly && canSteer()) sendBabelAction({ type: "closeReveal", n: shown.n });
+    if (shown && !relicOnly && !closing && canSteer()) sendBabelAction({ type: "closeReveal", n: shown.n });
     setShown(null);
   };
   return (
@@ -61,6 +64,9 @@ export default function BabelRevealLayer({ relicOnly = false }: { relicOnly?: bo
       />
       <BabelUpgradeModal
         cardId={shown?.kind === "upgrade" ? shown.card : null}
+        also={shown?.kind === "upgrade" ? shown.also : undefined}
+        blessed={shown?.kind === "upgrade" && (shown.blessed || !!shown.also)}
+        closing={closing}
         resultKey={shown?.n}
         onClose={close}
       />

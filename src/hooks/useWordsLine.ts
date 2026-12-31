@@ -4,14 +4,16 @@ import { useTranslation } from "react-i18next";
 import type { PointsExtra } from "../atoms/PointsExtras";
 import { ALL, hasReasons } from "../atoms/pointsWhyView";
 import useGameStore from "../store/useGameStore";
+import type Word from "../types/Word";
 import type { WordScores } from "../types/WordScore";
 
 /** The first line of a level's or floor's sum (PointsSheet): all its words.
  *  Tapped, it opens where their points come from, as their box's title does
- *  (`view`, for PointsWords) */
-export function useWordsLine(value: number, scores?: WordScores) {
+ *  (`view`, for PointsWords). `of`: another level's words, not the last's */
+export function useWordsLine(value: number, scores?: WordScores, of?: Word[]) {
   const { t } = useTranslation();
-  const words = useGameStore((s) => s.lastLevelWords);
+  const last = useGameStore((s) => s.lastLevelWords);
+  const words = of ?? last;
   const [view, setView] = useState<string | null>(null);
   const n = words.filter((w) => w.guessed).length;
   const line: PointsExtra = {

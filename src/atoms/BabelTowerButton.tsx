@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import BabelSky from "./BabelSky";
-import BabelTower from "./BabelTower";
+import { BabelTowerFloors } from "./BabelTower";
 import { BOSS_FLOOR } from "../modes/babel/floors";
 import { skyGround } from "../scenes/babelSkies";
 import useBabelStore from "../store/useBabelStore";
@@ -23,6 +23,7 @@ export default function BabelTowerButton() {
   const phase = useBabelStore((s) => s.phase);
   const bossId = useBabelStore((s) => s.bossId);
   const won = useBabelStore((s) => s.phase === "finished" && s.won);
+  const played = useBabelStore((s) => s.results.length > 0);
   if (!isMobile) return null;
   // (the end of the run: where it fell, or the whole tower and its crown)
   const lost = phase === "life" || (phase === "finished" && !won);
@@ -53,7 +54,8 @@ export default function BabelTowerButton() {
           <i className="babel-side-tower__clouds" />
           <ModalClose onClose={() => setOpen(false)} />
           <h2 className="highlight">{t("babel.ante.tower")}</h2>
-          <BabelTower
+          {played && <small className="babel-tower-modal__hint">{t("babel.floorSummary.hint")}</small>}
+          <BabelTowerFloors
             floor={won ? BOSS_FLOOR : floor}
             passed={!lost}
             lost={lost}

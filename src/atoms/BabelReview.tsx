@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import useBabelStore from "../store/useBabelStore";
 import useBabelReview, { type BabelReviewView } from "../store/useBabelReview";
 import useMobileLayout from "../hooks/useMobileLayout";
-import BabelTowerButton from "./BabelTowerButton";
+import BabelRunButtons from "./BabelRunButtons";
 import Chevron from "./Chevron";
 
 /** The screens already passed at this point, in order */
@@ -96,7 +96,7 @@ export function BabelNavArrows({ children }: { children: React.ReactNode }) {
       ) : (
         slot("fwd")
       )}
-      <BabelTowerButton />
+      {isMobile && <BabelRunButtons />}
     </>
   );
 }

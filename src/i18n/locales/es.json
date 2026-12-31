@@ -837,8 +837,8 @@
       },
       "shorties": {
         "name": "CORTITAS",
-        "desc": "PALABRAS DE 4 LETRAS: ×2",
-        "descUp": "PALABRAS DE 4 LETRAS: ×2,5"
+        "desc": "PALABRAS DE 4 LETRAS: ×2,5",
+        "descUp": "PALABRAS DE 4 LETRAS: ×3"
       },
       "longWords": {
         "name": "LARGUÍSIMAS",
@@ -919,8 +919,8 @@
       },
       "bet": {
         "name": "APUESTA",
-        "desc": "EN CADA PISO PUEDES APOSTAR CUÁNTAS HALLARÁS: HASTA ×2, O HASTA ÷1,5",
-        "descUp": "EN CADA PISO PUEDES APOSTAR CUÁNTAS HALLARÁS: HASTA ×2,25, O HASTA ÷1,5"
+        "desc": "APUESTA CUÁNTAS HALLARÁS: SI ACIERTAS, HASTA ×2; SI NO, HASTA ÷1,5",
+        "descUp": "APUESTA CUÁNTAS HALLARÁS: SI ACIERTAS, HASTA ×2,25; SI NO, HASTA ÷1,5"
       },
       "forger": {
         "name": "FALSARIO",
@@ -1069,8 +1069,8 @@
       },
       "tailwind": {
         "name": "VIENTO A FAVOR",
-        "desc": "CADA PISO SUPERADO SUMA ×0,1 AL MULTIPLICADOR, NO ×0,05",
-        "descUp": "CADA PISO SUPERADO SUMA ×0,15 AL MULTIPLICADOR, NO ×0,05"
+        "desc": "CADA PISO SUPERADO SUMA ×0,13 AL MULTIPLICADOR, NO ×0,08",
+        "descUp": "CADA PISO SUPERADO SUMA ×0,18 AL MULTIPLICADOR, NO ×0,08"
       },
       "sacrifice": {
         "name": "SACRIFICIO",
@@ -1216,8 +1216,8 @@
       },
       "masterPlay": {
         "name": "JUGADA MAESTRA",
-        "desc": "EN CADA PISO ELIGES QUÉ VALE MÁS: CORTAS, MEDIAS O LARGAS (HASTA ×8)",
-        "descUp": "EN CADA PISO ELIGES QUÉ VALE MÁS: CORTAS, MEDIAS O LARGAS (HASTA ×10)"
+        "desc": "ANTES DE CADA PISO ELIGES: CORTAS ×2, MEDIAS ×4 O LARGAS ×8",
+        "descUp": "ANTES DE CADA PISO ELIGES: CORTAS ×2,5, MEDIAS ×5 O LARGAS ×10"
       },
       "wordForge": {
         "name": "FORJADOR DE PALABRAS",
@@ -1699,10 +1699,10 @@
       },
       "tailwind": {
         "name": "VIENTO A FAVOR",
-        "desc": "CADA PISO SUPERADO SUMA ×0,1 AL MULTIPLICADOR, NO ×0,05",
-        "desc1": "CADA PISO SUPERADO SUMA ×0,1 AL MULTIPLICADOR, NO ×0,05, PERO PIERDES {{wc}} MONEDAS",
-        "desc0": "CADA PISO SUPERADO SUMA ×0,1 AL MULTIPLICADOR, NO ×0,05, PERO PIERDES {{wc}} MONEDAS",
-        "desc3": "CADA PISO SUPERADO SUMA ×0,15 AL MULTIPLICADOR, NO ×0,05. Y +{{wc}} MONEDAS"
+        "desc": "CADA PISO SUPERADO SUMA ×0,13 AL MULTIPLICADOR, NO ×0,08",
+        "desc1": "CADA PISO SUPERADO SUMA ×0,13 AL MULTIPLICADOR, NO ×0,08, PERO PIERDES {{wc}} MONEDAS",
+        "desc0": "CADA PISO SUPERADO SUMA ×0,13 AL MULTIPLICADOR, NO ×0,08, PERO PIERDES {{wc}} MONEDAS",
+        "desc3": "CADA PISO SUPERADO SUMA ×0,18 AL MULTIPLICADOR, NO ×0,08. Y +{{wc}} MONEDAS"
       },
       "devilDeal": {
         "name": "TRATO DEL DIABLO",
@@ -1723,6 +1723,7 @@
       "becomes": "AL MEJORARLA:",
       "working": "EL HERRERO TRABAJA…",
       "done": "¡CARTA MEJORADA!",
+      "of": "{{n}} DE {{total}}",
       "pactAfter": "MISMO CASTIGO · PUNTOS ×{{x}}",
       "perk": "MEJORADO"
     },
@@ -1771,6 +1772,17 @@
       "startEliteShort": "PISO {{floor}} · {{rank}}",
       "tower": "LA TORRE",
       "seeTower": "VER LA TORRE"
+    },
+    "floorSummary": {
+      "open": "VER EL RESUMEN DEL PISO {{floor}}",
+      "hint": "TOCA UN PISO JUGADO PARA VER SU RESUMEN",
+      "extra": "EXTRA",
+      "failed": "FALLADO",
+      "perfect": "PERFECTO",
+      "noWords": "SUS PALABRAS NO ESTÁN EN ESTE DISPOSITIVO",
+      "skipped": "PISO SALTADO CON LA ESCALERA",
+      "likeBest": "COMO TU MEJOR PISO",
+      "scoreThen": "PUNTUACIÓN ENTONCES"
     },
     "score": {
       "title": "PUNTOS Y MONEDAS DEL PISO",
@@ -2070,7 +2082,6 @@
       "making": "PREPARANDO LOS TABLEROS…",
       "notNow": "NO EN ESTE PISO",
       "forgeHint": "ESA LETRA SE REPETIRÁ EN EL TABLERO · LAS DIFÍCILES DAN MONEDAS AL EMPEZAR EL PISO Y PUNTOS AL SUPERARLO",
-      "masterHint": "NO PUEDES REPETIR {{last}} DEL PISO ANTERIOR",
       "oracle": "ORÁCULO: ELIGE AL JEFE",
       "screen": "ESTRATEGIA · PISO {{floor}}",
       "done": "LISTO",
@@ -2087,7 +2098,22 @@
       "fateNone": "SIN PREMIO",
       "ofWords": "DE LAS PALABRAS",
       "prizeWords": "PALABRAS",
-      "prizeFloor": "EL PISO",
+      "betYes": "SÍ",
+      "betNo": "NO",
+      "ask": {
+        "masterPlay": "ELIGE QUÉ PALABRAS VALEN MÁS",
+        "bet": "¿LLEGARÁS A ESTE % DE LAS PALABRAS?"
+      },
+      "group": {
+        "short": "CORTAS",
+        "mid": "MEDIAS",
+        "long": "LARGAS"
+      },
+      "letters": {
+        "short": "4 LETRAS",
+        "mid": "5 O 6 LETRAS",
+        "long": "7+ LETRAS"
+      },
       "prizePoints": "PUNTOS",
       "fatePrize": "PALABRAS +{{n}} %",
       "forgeHintUp": "ESA LETRA SE REPETIRÁ EN EL TABLERO · DA MONEDAS AL EMPEZAR EL PISO Y PUNTOS AL SUPERARLO; MÁS, CUANTO MÁS DIFÍCIL"
@@ -2243,7 +2269,9 @@
       "2": "JEFE FINAL"
     },
     "stage": {
-      "continue": "CONTINUAR"
+      "continue": "CONTINUAR",
+      "prev": "CARTA ANTERIOR",
+      "next": "CARTA SIGUIENTE"
     }
   },
   "arcade": {

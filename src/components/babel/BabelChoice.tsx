@@ -7,7 +7,7 @@ import BabelPanel from "../../atoms/BabelPanel";
 import BabelPanelActions from "./BabelPanelActions";
 import useBabelSound from "../../modes/babel/useBabelSound";
 import levelPassedSound from "../../assets/sounds/win.mp3";
-import { useCardCount } from "../../modes/babel/useEventRewards";
+
 import useBabelStore from "../../store/useBabelStore";
 import useMobileLayout from "../../hooks/useMobileLayout";
 import {
@@ -28,7 +28,6 @@ import useRoomVote from "../../modes/babel/useRoomVote";
 import BabelScroll from "../../atoms/BabelScroll";
 import BabelTopPurse from "../../atoms/BabelTopPurse";
 import FitText from "../../atoms/FitText";
-import BabelCardsModal from "./BabelCardsModal";
 
 /** After a floor's summary: pick one of three cards, or none. After the
  *  normal floor of a crossroads, first which of yours is improved */
@@ -47,7 +46,6 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
   const forging = useBabelStore((s) => s.forging) && !review;
   const upgradeText = useUpgradeText();
   const cards = useBabelStore((s) => s.cards);
-  const cardCount = useCardCount();
   const result = useBabelStore((s) => s.results[s.results.length - 1]);
   const echoPending = useBabelStore((s) => s.echoPending);
   const scissorsPending = useBabelStore((s) => s.scissorsPending);
@@ -72,7 +70,6 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
   const setSelected = (id: string | null) => setSel(id ? { key: choiceKey, id } : null);
   // Tijeras waiting and a pact chosen: its window asks first
   const [scissorsFor, setScissorsFor] = useState<string | null>(null);
-  const [cardsOpen, setCardsOpen] = useState(false);
   useBabelSound(levelPassedSound);
   // Room: everyone votes; a tap is a vote (it can be changed). No
   // countdown: it closes when everyone voted; after a while the captain (or
@@ -258,7 +255,7 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
                 </p>
               )}
             {cardsRow}
-            {!review && (canSkip || canReroll || cardCount > 0) && (
+            {!review && (canSkip || canReroll) && (
               <div className="babel-choice__tools">
                 {canSkip && (
                   <button
@@ -291,16 +288,6 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
                     }}
                   >
                     {t("babel.choice.reroll")}
-                  </button>
-                )}
-                {/* Your cards, without going back to the summary */}
-                {cardCount > 0 && (
-                  <button
-                    type="button"
-                    className="btn btn--sm btn--ghost"
-                    onClick={() => setCardsOpen(true)}
-                  >
-                    {t("babel.tabs.owned", { n: cardCount })}
                   </button>
                 )}
               </div>
@@ -343,7 +330,6 @@ export default function BabelChoice({ review = false }: { review?: boolean }) {
           )}
         </div>
       )}
-      <BabelCardsModal open={cardsOpen} onClose={() => setCardsOpen(false)} />
       <BabelScissorsModal
         cardId={scissorsFor}
         onClose={() => setScissorsFor(null)}

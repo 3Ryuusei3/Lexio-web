@@ -19,6 +19,7 @@ import PointsWindow from "../../atoms/PointsWindow";
 import { PointsSum } from "./BabelPointsDetail";
 import BabelPanelActions from "./BabelPanelActions";
 import useBabelSound from "../../modes/babel/useBabelSound";
+import useKeepFloorWords from "../../modes/babel/floorWords";
 import winSound from "../../assets/sounds/win.mp3";
 import gameOverSound from "../../assets/sounds/gameover.mp3";
 import { useClimbing } from "../../modes/babel/climbing";
@@ -89,6 +90,8 @@ export default function BabelSummary() {
   const lastWords = useLastWordsWithNames(useGameStore((s) => s.lastLevelWords), multi);
   const wordScores = useBabelStore((s) => s.wordScores);
   const reached = won ? BOSS_FLOOR : floor;
+  // (given up: the last result is another floor's)
+  useKeepFloorWords(results[results.length - 1]?.floor === reached ? results.length - 1 : -1, lastWords, wordScores, allCards);
   // (won: the fanfare is the crown's, on the tower's animation, BabelClimb)
   const [crowning] = useState(() => won && useClimbing.getState().on);
   useBabelSound(crowning ? null : won ? winSound : gameOverSound);

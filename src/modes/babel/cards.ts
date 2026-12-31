@@ -1131,7 +1131,7 @@ export const CARDS: CardDefinition[] = [
     upgradable: true,
     scalable: true,
     // 4-letter words ×2 (mejorada ×2,5; ×1,5 and ×2 until 30 December 2026)
-    apply: (e, up, k) => ({ ...e, shortWordMultiplier: 1 + (up ? 1.5 : 1) * k }),
+    apply: (e, up, k) => ({ ...e, shortWordMultiplier: 1 + (up ? 2 : 1.5) * k }),
   },
   {
     id: "longWords",
@@ -1827,8 +1827,8 @@ export const CARDS: CardDefinition[] = [
   },
   // Only from the event
   {
-    // Viento a favor: every floor passed adds ×0,05 more (×0,1 instead of
-    // ×0,05; mejorado ×0,15)
+    // Viento a favor: every floor passed adds ×0,05 more (×0,13 instead of
+    // ×0,08; mejorado ×0,18)
     id: "tailwind",
     kind: "advantage",
     rarity: "rare",
@@ -1889,7 +1889,6 @@ export const CARDS: CardDefinition[] = [
   },
   {
     // Jugada maestra: before each floor, short ×2 / mid ×4 / long ×8
-    // (never the group of the floor before)
     id: "masterPlay",
     kind: "strategy",
     rarity: "rare",
@@ -2574,8 +2573,6 @@ export interface OwnedCard {
   spent?: number;
   /** A strategy card: what was chosen for the next floor */
   pick?: string;
-  /** Jugada maestra: the group of the floor before (it can't repeat) */
-  last?: string;
 }
 
 /** Cards that act once and stay in your hand as a reminder */
