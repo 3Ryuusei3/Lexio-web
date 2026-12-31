@@ -113,11 +113,6 @@ html:not(.mobile) .game__container:not(.game__container--home):not(.fiesta-box):
   }
 }
 
-// The waiting room's code, big enough to scan from the sofa
-html:not(.mobile) .room-lobby .room-invite__qr {
-  width: 16rem;
-}
-
 // A mode's menu: big difficulties
 html:not(.mobile) .game__container--home {
   .difficulty-selector .btn {
@@ -129,13 +124,15 @@ html:not(.mobile) .game__container--home .mode-panels:has(> .is-active > .classi
   margin-block: auto;
 }
 
-// FIESTA's waiting room has two more rows: a smaller code, so it fits
-html:not(.mobile) .room-lobby:has(.fiesta-room-summary) {
+// SPRINT's: its picker and what it means, without growing the box
+html:not(.mobile) .room-lobby:has(.sprint-kind) {
+  gap: 0.75rem;
+}
+
+// FIESTA's waiting room has one more row
+html:not(.mobile) .room-lobby:has(.fiesta-setup) {
   gap: 0.75rem;
 
-  .room-invite__qr {
-    width: 12.5rem;
-  }
   .room-lobby__split > * {
     min-height: 0;
   }

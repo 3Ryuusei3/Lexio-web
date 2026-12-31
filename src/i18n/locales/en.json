@@ -536,7 +536,7 @@
     "linkCopied": "LINK COPIED",
     "noPlayers": "NO PLAYERS IN THE ROOM YET",
     "needPlayer": "AT LEAST 1 PLAYER IS NEEDED TO START",
-    "playersList": "PLAYERS",
+    "bigQr": "SHOW THE QR BIGGER",
     "kick": "REMOVE {{name}} FROM THE ROOM",
     "kickSure": "REMOVE?",
     "kickError": "THE PLAYER COULDN'T BE REMOVED",
@@ -569,12 +569,16 @@
       "newRoom": "COULDN'T CREATE THE NEW ROOM",
       "notFound": "THERE'S NO ROOM WITH THAT CODE",
       "closed": "THAT GAME IS ALREADY OVER",
-      "join": "COULDN'T JOIN THE ROOM"
+      "join": "COULDN'T JOIN THE ROOM",
+      "full": "THE ROOM IS FULL: {{n}} PLAYERS AT MOST"
     },
     "languageNotice": {
       "en": "THIS ROOM PLAYS IN ENGLISH: THE WORDS ARE IN ENGLISH",
       "es": "THIS ROOM PLAYS IN SPANISH: THE WORDS ARE IN SPANISH"
-    }
+    },
+    "host": "HOST",
+    "makeHost": "MAKE HOST",
+    "nowHost": "YOU ARE THE HOST NOW"
   },
   "install": {
     "button": "DOWNLOAD",
@@ -3036,14 +3040,11 @@
       },
       "count": "NUMBER OF GAMES",
       "countHint": "≈{{n}} MIN · SHORT AND LONG, MIXED",
-      "games": "{{n}} GAMES",
       "settings": "SETTINGS",
       "settingsTitle": "PARTY SETTINGS",
       "done": "DONE",
       "group": "GROUP NAME",
       "groupPlaceholder": "OPTIONAL",
-      "size": "ROOM SIZE",
-      "players": "{{n}} / {{total}} PLAYERS",
       "picker": {
         "title": "PICK THE GAMES",
         "lead": "TICK THE ONES YOU WANT TO PLAY, AT LEAST {{n}}. SHORT AND LONG ONES TAKE TURNS; PICK FEW AND THEY REPEAT.",
@@ -3064,8 +3065,6 @@
         "needsTv": "NEEDS A MAIN SCREEN",
         "longs_phones": "LONG · WITH MORE TIME"
       },
-      "host": "HOST",
-      "makeHost": "MAKE HOST",
       "choose": "HOW GAMES COME UP",
       "chooses": {
         "reel": "ROULETTE",
@@ -3077,7 +3076,12 @@
       },
       "allGames": "ALL",
       "allHint": "≈{{n}} MIN · ALL {{games}} GAMES, NONE TWICE",
-      "noTvGames": "WITHOUT GIANT WORD SEARCH (IT NEEDS A TV)"
+      "noTvGames": "WITHOUT GIANT WORD SEARCH (IT NEEDS A TV)",
+      "facts": {
+        "list": "GAMES",
+        "count": "HOW MANY",
+        "choose": "NEXT GAME"
+      }
     },
     "tv": {
       "gameOf": "GAME {{n}} / {{total}}",

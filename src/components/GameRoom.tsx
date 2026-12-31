@@ -17,7 +17,6 @@ import RoomLanguageBar from "../atoms/RoomLanguageBar";
 import { showToast } from "../atoms/Toast";
 import useMobileLayout from "../hooks/useMobileLayout";
 import { primeMobileKeyboard } from "../utils/mobileKeyboard";
-import SegmentedTabs from "../atoms/SegmentedTabs";
 import RoomInvitePanel from "../atoms/RoomInvitePanel";
 import useGroupName from "../hooks/useGroupName";
 import useBabelStore from "../store/useBabelStore";
@@ -32,6 +31,7 @@ import useArcadeStore, { resetArcadeRun } from "../store/useArcadeStore";
 import { ArcadeIntro } from "./arcade/ArcadeBetween";
 import BabelWelcome from "./babel/BabelWelcome";
 import { FiestaRoomSettings } from "./fiesta/FiestaRoomOptions";
+import { useLeaderPress, useLeaderStep } from "../realtime/roomLeader";
 import { ModeOnboarding } from "../lazyScreens";
 import { highlightHowto, isHowtoMode, type HowtoMode } from "../utils/howtoSeen";
 import HowtoPicker from "../atoms/HowtoPicker";
@@ -168,6 +168,18 @@ export default function GameRoom() {
     }
   };
 
+  // Whoever has the crown starts it too, from their device
+  const welcoming = arcadeWelcome || babelWelcome;
+  const hostReady = rtRoomState === "room" && canStart && !isStarting;
+  useLeaderStep("start", hostReady && !welcoming ? () => void handleStart() : null);
+  useLeaderStep("welcome", hostReady && welcoming ? () => void handleStart() : null);
+  const leadStart = useLeaderPress("start");
+  const leadWelcome = useLeaderPress("welcome");
+  const pressLead = (press: () => void) => () => {
+    primeMobileKeyboard();
+    press();
+  };
+
   const handleJoin = async () => {
     setJoinError(null);
     if (!roomCode || !playerName) return;
@@ -180,15 +192,6 @@ export default function GameRoom() {
   };
 
   const showJoinForm = !isHost && (role !== "player" || !roomId);
-
-  // Host with a main screen on a desktop: QR and players side by side (it is
-  // what the TV shows). Everyone else (host that plays, players, phones):
-  // tabs, so each part gets the whole panel.
-  const mainScreen = isHost && !hostPlays;
-  const useTabs = !(mainScreen && !isMobile);
-  const [roomTab, setRoomTab] = useState<"invite" | "players">(
-    isHost ? "invite" : "players",
-  );
 
   // "CÓMO JUGAR": pick the game in general (LEXIO) or the room's mode.
   // Nothing opens by itself here; the button stands out until both are seen
@@ -208,7 +211,9 @@ export default function GameRoom() {
   // Players in the room (host and players see the same list)
   const playersPanel = (
     <div className="v-section score__container--box dark player-list room-players">
-      {!useTabs && <h2 className="highlight">{t("room.playersList")}</h2>}
+      <h2 className="highlight room-players__title">
+        {t("room.players")} ({listedPlayers.length})
+      </h2>
       <RoomPlayersList kick />
       {/* Why it can't start yet, where the players will show up */}
       {isHost && !canStart && <p className="room-players__need">{t("room.needPlayer")}</p>}
@@ -226,37 +231,32 @@ export default function GameRoom() {
   // Everyone on their device: the group's name, so all know their game
   // (FIESTA's is optional: with none, the room has the host's name)
   const unnamed = isFiesta && groupName === roomPlayers.find((p) => p.role === "host")?.name;
-  const groupHeading = groupName && !unnamed && (
+  const groupHeading = groupName && !unnamed && (isFiesta || !isHost || hostPlays) && (
     <h2 className="txt-center">
       <span className="unguessed">{t("room.group")} </span>
       <span className="won">{groupName}</span>
     </h2>
   );
 
-  const roomTabs = (
+  // All in one view, on every screen (asked for by the user; it was two
+  // tabs): asking people in, small, and who is already here
+  const roomView = (
     <>
       {groupHeading}
-      <SegmentedTabs
-        tabs={[
-          { key: "invite", label: t("room.invite") },
-          {
-            key: "players",
-            label: `${t("room.players")} (${listedPlayers.length})`,
-          },
-        ]}
-        active={roomTab}
-        onChange={setRoomTab}
-      />
-      {roomTab === "invite" ? <RoomInvitePanel /> : playersPanel}
+      <div className="room-lobby__split">
+        <RoomInvitePanel />
+        {playersPanel}
+      </div>
     </>
   );
 
+  const leads = leadStart.leads && rtRoomState === "room";
   const startBlock = (
     <div className={isMobile ? "screen-actions" : "room-lobby__action"}>
       <button
         className="btn btn--start"
-        disabled={!canStart || isStarting}
-        onClick={() => void handleStart()}
+        disabled={isHost ? !canStart || isStarting : leadStart.busy}
+        onClick={isHost ? () => void handleStart() : pressLead(leadStart.press)}
       >
         {t("room.startGame")}
       </button>
@@ -283,11 +283,16 @@ export default function GameRoom() {
     </div>
   );
 
-  // INFINITO / BABEL: the run's welcome, the host's (phones wait)
-  if (arcadeWelcome && !showJoinForm)
-    return <ArcadeIntro onStart={() => void handleStart()} waiting={!isHost} />;
-  if (babelWelcome && !showJoinForm)
-    return <BabelWelcome onStart={() => void handleStart()} waiting={!isHost} />;
+  // INFINITO / BABEL: the run's welcome, for whoever leads (the rest wait)
+  if (welcoming && !showJoinForm) {
+    const Welcome = arcadeWelcome ? ArcadeIntro : BabelWelcome;
+    return (
+      <Welcome
+        onStart={isHost ? () => void handleStart() : pressLead(leadWelcome.press)}
+        waiting={!isHost && (!leadWelcome.leads || leadWelcome.busy)}
+      />
+    );
+  }
 
   return (
     <>
@@ -308,14 +313,7 @@ export default function GameRoom() {
         </h1>
         {isHost ? (
           <div className="room-lobby">
-            {useTabs ? (
-              roomTabs
-            ) : (
-              <div className="room-lobby__split">
-                <RoomInvitePanel />
-                {playersPanel}
-              </div>
-            )}
+            {roomView}
             {isFiesta && <FiestaRoomSettings />}
             {isSprint && <SprintKindPicker />}
             {!isMobile && startBlock}
@@ -370,15 +368,15 @@ export default function GameRoom() {
               </p>
             )}
             <RoomLanguageBar />
-            {roomTabs}
-            {!isMobile && waitingBlock}
+            {roomView}
+            {!isMobile && (leads ? startBlock : waitingBlock)}
           </div>
         )}
         {showJoinForm && !isMobile && joinAction}
       </div>
       {/* Mobile: outside the panel, stuck to the bottom of the screen */}
       {showJoinForm && isMobile && joinAction}
-      {!showJoinForm && isMobile && (isHost ? startBlock : waitingBlock)}
+      {!showJoinForm && isMobile && (isHost || leads ? startBlock : waitingBlock)}
       {howtoPicker && roomHowto && (
         <HowtoPicker
           mode={roomHowto}

@@ -21,6 +21,8 @@ export interface RoomSession {
   /** To go back to it from the home: its mode, and whether the host plays */
   gameMode?: string;
   hostPlays?: boolean;
+  /** Host only: who was made the room's leader (./roomLeader) */
+  leader?: { id: number; name: string } | null;
   /** Host only: run progress, so a reload doesn't start over at level 1 */
   progress?: HostProgress;
   savedAt: number;
@@ -142,6 +144,15 @@ export function clearRoomSession(code?: string) {
       /* ignore */
     }
   }
+}
+
+/** Host: keep who leads the room, for a reload */
+export function saveRoomLeader(code: string, leader: RoomSession["leader"]) {
+  const current = loadRoomSession(code);
+  if (!current || current.role !== "host") return;
+  const { savedAt: _savedAt, ...rest } = current;
+  void _savedAt;
+  saveRoomSession({ ...rest, leader });
 }
 
 /** Host: keep the run progress in the saved session */

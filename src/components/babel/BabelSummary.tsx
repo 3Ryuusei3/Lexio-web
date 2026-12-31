@@ -24,6 +24,7 @@ import gameOverSound from "../../assets/sounds/gameover.mp3";
 import { useClimbing } from "../../modes/babel/climbing";
 import useEventRewards, { useCardCount } from "../../modes/babel/useEventRewards";
 import useBabelStore from "../../store/useBabelStore";
+import { useLeaderPress, useLeaderStep } from "../../realtime/roomLeader";
 import useGameStore from "../../store/useGameStore";
 import useGameFields from "../../store/useGameFields";
 import useMobileLayout from "../../hooks/useMobileLayout";
@@ -137,6 +138,10 @@ export default function BabelSummary() {
     setMode("room");
   };
 
+  // Whoever was made captain can ask for another game too
+  useLeaderStep("again", creating ? null : () => void roomRematch());
+  const lead = useLeaderPress("again");
+
   const lastResult = results[results.length - 1];
   // The floor that couldn't be climbed: how far it got (the boss: its life)
   const missed = !won && lastResult?.goal && goalPoints(lastResult) < lastResult.goal ? lastResult : null;
@@ -197,12 +202,12 @@ export default function BabelSummary() {
         >
           {label("babel.summary.playAgain")}
         </button>
-      ) : role === "host" ? (
+      ) : role === "host" || lead.leads ? (
         <button
           type="button"
           className="btn btn--babel"
-          onClick={() => void roomRematch()}
-          disabled={creating}
+          onClick={role === "host" ? () => void roomRematch() : lead.press}
+          disabled={creating || lead.busy}
         >
           {label("babel.summary.playAgain")}
         </button>

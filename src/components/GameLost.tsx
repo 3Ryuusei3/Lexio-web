@@ -16,6 +16,7 @@ import type Difficulty from "../types/Difficulty";
 import PlainWords from "../atoms/PlainWords";
 import StatBox from "../atoms/StatBox";
 
+import { useLeaderPress, useLeaderStep } from "../realtime/roomLeader";
 import useGameStore from "../store/useGameStore";
 import useGameFields from "../store/useGameFields";
 import useMobileLayout from "../hooks/useMobileLayout";
@@ -344,7 +345,14 @@ export default function GameLost() {
     ? multiTab === "summary"
     : !isMobileUa || mobileTab === "summary";
 
-  const actions = isPlayer ? (
+  // Whoever has the crown can ask for another game too
+  useLeaderStep("again", isCreatingRoom ? null : () => void handlePlayAgain());
+  const lead = useLeaderPress("again");
+  const waiting = isPlayer && !lead.leads;
+  const playAgain = isPlayer ? lead.press : () => void handlePlayAgain();
+  const creating = isCreatingRoom || lead.busy;
+
+  const actions = waiting ? (
     <div className="h-section gap-xs f-jc-c mb-sm screen-actions">
       <div className="score__container--box dark">
         <p className="txt-center">{t("game.waitingForHost")}</p>
@@ -362,12 +370,12 @@ export default function GameLost() {
       )}
       <button
         className="btn"
-        onClick={handlePlayAgain}
-        disabled={!isDailyChallenge && isCreatingRoom}
+        onClick={playAgain}
+        disabled={!isDailyChallenge && creating}
       >
         {isDailyChallenge
           ? t("dailyChallenge.backToMenu")
-          : isCreatingRoom
+          : creating
             ? t("game.creatingNewRoom")
             : t("common.playAgain")}
       </button>
@@ -452,10 +460,10 @@ export default function GameLost() {
           )
         }
         placementNote={isMulti ? null : placementNote}
-        onPlayAgain={handlePlayAgain}
+        onPlayAgain={playAgain}
         onExit={handleExit}
-        waiting={isPlayer}
-        playAgainBusy={isMulti && isCreatingRoom}
+        waiting={waiting}
+        playAgainBusy={isMulti && creating}
       />
     );
   }

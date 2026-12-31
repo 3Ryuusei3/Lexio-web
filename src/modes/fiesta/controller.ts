@@ -2,7 +2,8 @@
  * FIESTA on the host (the main screen): starts the party, runs its clock and
  * applies what the phones send. The rules are in ./engine (pure).
  */
-import useFiestaStore, { type FiestaRunState } from "../../store/useFiestaStore";
+import useFiestaStore, { FIESTA_MAX_PLAYERS, type FiestaRunState } from "../../store/useFiestaStore";
+import { pickLeader } from "../../realtime/roomLeader";
 import useGameStore from "../../store/useGameStore";
 import { loadWordList, type WordListKey } from "../../data/wordLists";
 import { loadFullWords, loadTenWords } from "../../data/fullWords";
@@ -175,6 +176,7 @@ function handleAction(from: number, action: FiestaAction) {
     return;
   }
   apply(act(useFiestaStore.getState(), from, action, ctx()));
+  if (action.type === "passCaptain" && useFiestaStore.getState().captain === action.to) pickLeader(action.to);
 }
 
 /** Games this main screen has played in earlier parties (the next party
@@ -208,8 +210,8 @@ export async function startFiesta(players: FiestaPlayer[], phones = false) {
   await loadWords();
   if (useFiestaStore.getState().phase !== "idle") return;
   setFiestaActionHandler(handleAction);
-  // The first ones in, up to the room's size (the rest only watch)
-  const inParty = players.slice(0, s.maxPlayers);
+  // The first ones in, as many as a party takes (useRoomSync takes the rest out)
+  const inParty = players.slice(0, FIESTA_MAX_PLAYERS);
   rng = s.trial ? seededRng(TRIAL_SEED) : Math.random;
   apply(
     startParty(
@@ -296,6 +298,7 @@ export function giveCaptainFiesta(to: number) {
     return;
   }
   apply(giveCaptain(useFiestaStore.getState(), to));
+  pickLeader(to);
 }
 
 /** Host (the main screen): by hand, marks the next game on the grid */
@@ -334,7 +337,7 @@ export function syncPlayers(players: FiestaPlayer[]) {
     s = useFiestaStore.getState();
   }
   const known = new Set([...s.players, ...(s.bench ?? [])].map((p) => p.id));
-  const room = Math.max(0, s.maxPlayers - s.players.length);
+  const room = Math.max(0, FIESTA_MAX_PLAYERS - s.players.length);
   apply(addPlayers(s, players.filter((p) => !known.has(p.id)).slice(0, room)));
 }
 

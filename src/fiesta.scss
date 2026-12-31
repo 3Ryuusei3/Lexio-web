@@ -43,22 +43,87 @@
 .mobile .fiesta-settings {
   grid-template-columns: minmax(0, 1fr);
 }
-// The room: what was picked, and the settings button
-.fiesta-room-summary {
+// The room: how the party will be, one box that opens its settings
+.fiesta-setup {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
+  align-items: stretch;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  color: var(--clr-cream);
+  text-align: center;
+  background: var(--clr-dark);
+  border: var(--ink-w) solid var(--clr-ink);
+  border-radius: 0.875rem;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--clr-cream);
+    background: var(--clr-ink);
+  }
 }
-.fiesta-settings-btn {
-  display: inline-flex;
+.fiesta-setup__fact {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.125rem;
+  padding: 0.5rem 0.625rem;
+
+  & + & {
+    border-left: 0.125rem solid var(--clr-ink);
+  }
+  small {
+    font-size: 0.75rem;
+    color: var(--clr-text-secondary);
+    white-space: nowrap;
+  }
+}
+.fiesta-setup__value {
+  font-size: 1.125rem;
+  color: var(--clr-accent-primary);
+}
+.fiesta-setup__edit {
+  flex: none;
+  display: flex;
   align-items: center;
-  gap: 0.375rem;
+  gap: 0.5rem;
+  padding: 0.5rem 1.25rem;
+  color: var(--clr-ink);
+  background: var(--clr-lose);
 
   svg {
-    width: 1.1em;
-    height: 1.1em;
+    width: 1.375rem;
+    height: 1.375rem;
+  }
+}
+.mobile .fiesta-setup {
+  .fiesta-setup__fact {
+    padding: 0.4375rem 0.25rem;
+
+    small {
+      font-size: 0.625rem;
+    }
+  }
+  // (the longest ones, in two lines)
+  .fiesta-setup__value {
+    font-size: 0.9375rem;
+    line-height: 1.05;
+  }
+  .fiesta-setup__fact.is-list {
+    flex-grow: 1.5;
+  }
+  .fiesta-setup__fact.is-count {
+    flex-grow: 0.6;
+  }
+  // (just the gear)
+  .fiesta-setup__edit {
+    padding: 0.5rem 0.75rem;
+
+    > span {
+      display: none;
+    }
   }
 }
 .fiesta-settings-modal > .btn {
@@ -1512,7 +1577,7 @@ button.fiesta-fish.is-rtl {
   gap: 1.25rem;
   justify-content: center;
 }
-// (four sections: they must fit in the box, or the whole page shrinks)
+// (they must fit in the box, or the whole page shrinks)
 .fiesta-home-options .fiesta-settings {
   gap: 1.375rem;
   margin-top: 0.75rem;
@@ -1946,11 +2011,6 @@ html:has(.fiesta-tv) body {
   color: var(--clr-cream);
 }
 
-// Room: its tags as big as the settings button
-.fiesta-room-summary .fiesta-tag {
-  font-size: 1rem;
-  padding: 0.5rem 1rem;
-}
 // The group's name, under the difficulty (first step)
 .fiesta-group-field {
   display: flex;
@@ -1975,6 +2035,12 @@ html:has(.fiesta-tv) body {
 // Mode screen (computers): the options column from the top
 .fiesta-home-options .score__container--box {
   justify-content: flex-start;
+
+  // (its three sections take the whole box)
+  > .fiesta-settings {
+    flex: 1;
+    align-content: space-evenly;
+  }
 }
 .fiesta-tv {
   padding-top: 2rem;
@@ -4108,8 +4174,8 @@ html .fiesta-turn-notice .fiesta-turn-notice__desc {
   padding: 0 0.5rem;
   font-size: 0.6875rem;
 }
-// (four sections have to fit whole over the start button and the bottom
-// menu, without scrolling: tight, and the room's size says it all already)
+// (its sections have to fit whole over the start button and the bottom
+// menu, without scrolling: tight)
 .mobile .fiesta-settings {
   row-gap: 1.125rem;
   margin-top: 0.25rem;
@@ -4124,9 +4190,6 @@ html .fiesta-turn-notice .fiesta-turn-notice__desc {
   .segmented-tabs.fiesta-lists .segmented-tabs__tab {
     min-height: 2.375rem;
     padding-block: 0.125rem;
-  }
-  .fiesta-settings__size small {
-    display: none;
   }
 }
 @media (max-height: 700px) {

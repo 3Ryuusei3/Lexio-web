@@ -29,6 +29,7 @@ import useBroadcastSummary from "../hooks/useBroadcastSummary";
 import useLastWordsWithNames from "../hooks/useLastWordsWithNames";
 import useRequestSummary from "../hooks/useRequestSummary";
 import { roomRealtime, useRoomRealtimeStore } from "../realtime/roomRealtime";
+import { useLeaderPress, useLeaderStep } from "../realtime/roomLeader";
 import { startRound } from "../services/multiplayer";
 import { showToast } from "../atoms/Toast";
 import { primeMobileKeyboard } from "../utils/mobileKeyboard";
@@ -200,7 +201,7 @@ export default function GameLobby() {
   const arcadeLastId = useArcadeStore((s) => s.lastId);
 
   const handleAdvance = useCallback(async () => {
-    // Players wait for the host (Enter on the panel must not advance them)
+    // Players: not the round itself, that is the host's (Enter on the panel must not advance them)
     if (isPlayer || !canAdvance || isAdvancing) return;
     // Same tap opens the keyboard on iOS for the next round (see
     // primeMobileKeyboard); also for the host that plays
@@ -248,18 +249,31 @@ export default function GameLobby() {
     setMode,
   ]);
 
+  // Whoever has the crown goes on too, from their device
+  useLeaderStep("next", canAdvance && !isAdvancing ? () => void handleAdvance() : null);
+  const lead = useLeaderPress("next");
+  const waiting = isPlayer && !lead.leads;
+  const advance = isPlayer
+    ? () => {
+        if (!canAdvance) return;
+        primeMobileKeyboard();
+        lead.press();
+      }
+    : () => void handleAdvance();
+  const ready = canAdvance && !isAdvancing && !lead.busy;
+
   const actions = (
     <div className="h-section gap-xs f-jc-c mb-sm screen-actions">
-      {isPlayer ? (
+      {waiting ? (
         <div className="score__container--box dark">
           <p className="txt-center">{t("game.waitingForHost")}</p>
         </div>
       ) : (
         <button
-          onClick={handleAdvance}
+          onClick={advance}
           data-key-next
-          disabled={!canAdvance || isAdvancing}
-          className={!canAdvance || isAdvancing ? "btn button-disabled" : "btn"}
+          disabled={!ready}
+          className={ready ? "btn" : "btn button-disabled"}
         >
           {t("lobby.playLevel", { level })}
         </button>
@@ -273,9 +287,9 @@ export default function GameLobby() {
     return (
       <ArcadeBetween
         key={arcadeLastId}
-        onAdvance={handleAdvance}
-        canAdvance={canAdvance && !isAdvancing}
-        waiting={isPlayer}
+        onAdvance={advance}
+        canAdvance={ready}
+        waiting={waiting}
       />
     );
   }

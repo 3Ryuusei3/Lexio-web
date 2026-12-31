@@ -521,7 +521,7 @@
     "linkCopied": "ENLACE COPIADO",
     "noPlayers": "TODAVÍA NO HAY JUGADORES EN LA SALA",
     "needPlayer": "SE NECESITA AL MENOS 1 JUGADOR PARA EMPEZAR",
-    "playersList": "LISTADO DE JUGADORES",
+    "bigQr": "VER EL QR EN GRANDE",
     "kick": "SACAR A {{name}} DE LA SALA",
     "kickSure": "¿SACAR?",
     "kickError": "NO SE HA PODIDO SACAR AL JUGADOR",
@@ -554,12 +554,16 @@
       "newRoom": "NO SE HA PODIDO CREAR LA SALA NUEVA",
       "notFound": "NO HAY NINGUNA SALA CON ESE CÓDIGO",
       "closed": "ESA PARTIDA YA HA TERMINADO",
-      "join": "NO SE HA PODIDO ENTRAR EN LA SALA"
+      "join": "NO SE HA PODIDO ENTRAR EN LA SALA",
+      "full": "LA SALA ESTÁ LLENA: MÁXIMO {{n}} JUGADORES"
     },
     "languageNotice": {
       "en": "ESTA SALA JUEGA EN INGLÉS: LAS PALABRAS SON EN INGLÉS",
       "es": "ESTA SALA JUEGA EN ESPAÑOL: LAS PALABRAS SON EN ESPAÑOL"
-    }
+    },
+    "host": "ANFITRIÓN",
+    "makeHost": "HACER ANFITRIÓN",
+    "nowHost": "AHORA ERES EL ANFITRIÓN"
   },
   "install": {
     "button": "DESCARGAR",
@@ -3021,14 +3025,11 @@
       },
       "count": "NÚMERO DE JUEGOS",
       "countHint": "≈{{n}} MIN · CORTOS Y LARGOS MEZCLADOS",
-      "games": "{{n}} JUEGOS",
       "settings": "AJUSTES",
       "settingsTitle": "AJUSTES DE LA FIESTA",
       "done": "LISTO",
       "group": "NOMBRE DEL GRUPO",
       "groupPlaceholder": "OPCIONAL",
-      "size": "TAMAÑO DE LA SALA",
-      "players": "{{n}} / {{total}} JUGADORES",
       "picker": {
         "title": "ELIGE LOS JUEGOS",
         "lead": "MARCA LOS QUE QUIERAS JUGAR, AL MENOS {{n}}. CORTOS Y LARGOS SE VAN TURNANDO; SI ELIGES POCOS, SE REPITEN.",
@@ -3049,8 +3050,6 @@
         "needsTv": "NECESITA PANTALLA PRINCIPAL",
         "longs_phones": "LARGOS · CON MÁS TIEMPO"
       },
-      "host": "ANFITRIÓN",
-      "makeHost": "HACER ANFITRIÓN",
       "choose": "CÓMO SALEN LOS JUEGOS",
       "chooses": {
         "reel": "RULETA",
@@ -3062,7 +3061,12 @@
       },
       "allGames": "TODOS",
       "allHint": "≈{{n}} MIN · LOS {{games}} JUEGOS, SIN REPETIR",
-      "noTvGames": "SIN SOPA GIGANTE (PIDE TELE)"
+      "noTvGames": "SIN SOPA GIGANTE (PIDE TELE)",
+      "facts": {
+        "list": "JUEGOS",
+        "count": "CUÁNTOS",
+        "choose": "CÓMO SALEN"
+      }
     },
     "tv": {
       "gameOf": "JUEGO {{n}} / {{total}}",

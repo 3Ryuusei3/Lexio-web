@@ -24,9 +24,9 @@ const Crown = () => (
 );
 
 /**
- * Who is in the room: online or not, who leads it (BABEL, FIESTA) and the
- * button to give that to someone else. In the waiting room and, once the
- * game is on, in the room's window (RoomCodeButton) and in BABEL's players.
+ * Who is in the room: online or not, who leads it (the crown) and the
+ * button to give that to someone else. In the waiting room (`kick`: the host
+ * can take someone out; no points yet, all at 0) and, once the game is on, in the room's window (RoomCodeButton) and in BABEL's players.
  */
 export default function RoomPlayersList({ kick = false }: { kick?: boolean }) {
   const { t } = useTranslation();
@@ -36,9 +36,13 @@ export default function RoomPlayersList({ kick = false }: { kick?: boolean }) {
   const online = useRoomRealtimeStore((s) => s.online);
   const presenceReady = useRoomRealtimeStore((s) => s.presenceReady);
   const { mode, captainId, canChange, change } = useRoomCaptain();
-  const lead = t(mode === "fiesta" ? "fiesta.room.host" : "babel.room.captain");
-  const makeLead = t(mode === "fiesta" ? "fiesta.room.makeHost" : "babel.room.makeCaptain");
+  const lead = t(mode === "babel" ? "babel.room.captain" : "room.host");
+  const makeLead = t(mode === "babel" ? "babel.room.makeCaptain" : "room.makeHost");
+  // (BABEL and FIESTA keep their points somewhere else)
+  const scores = !kick && mode !== "babel" && mode !== "fiesta";
 
+  // (the waiting room says itself that someone has to come in)
+  if (listed.length === 0 && kick) return null;
   if (listed.length === 0) return <h3 className="lost txt-center">{t("room.noPlayers")}</h3>;
   return (
     <div className="v-section gap-xs room-players__rows">
@@ -60,23 +64,22 @@ export default function RoomPlayersList({ kick = false }: { kick?: boolean }) {
                 title={t(isOnline ? "room.online" : "room.offline")}
               />
             )}
+            {scores && <h3 className="unguessed ml-auto">{player.score}</h3>}
             {mode && player.id === captainId ? (
-              <span className="captain-badge ml-auto" role="img" aria-label={lead} title={lead}>
+              <span className={`captain-badge ${scores ? "" : "ml-auto"}`} role="img" aria-label={lead} title={lead}>
                 <Crown />
               </span>
             ) : mode && canChange ? (
               <button
                 type="button"
-                className="captain-make ml-auto"
+                className={`captain-make ${scores ? "" : "ml-auto"}`}
                 onClick={() => change(player.id)}
                 aria-label={`${makeLead}: ${player.name}`}
                 title={makeLead}
               >
                 <Crown />
               </button>
-            ) : mode ? null : (
-              <h3 className="unguessed ml-auto">{player.score}</h3>
-            )}
+            ) : null}
             {kick && isHost && player.role === "player" && <KickButton playerId={player.id} name={player.name} />}
           </div>
         );

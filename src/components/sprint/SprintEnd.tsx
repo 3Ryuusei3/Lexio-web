@@ -24,6 +24,7 @@ import useRoomManager from "../../hooks/useRoomManager";
 import { resetProgress } from "../../hooks/useRoomSync";
 import { useRoomRealtimeStore } from "../../realtime/roomRealtime";
 import { saveRoomSession } from "../../realtime/roomSession";
+import { useLeaderPress, useLeaderStep } from "../../realtime/roomLeader";
 import useGameStore from "../../store/useGameStore";
 import useSprintStore, { isSprintRecord } from "../../store/useSprintStore";
 import { boardWordsOf } from "../../modes/sprint/controller";
@@ -103,7 +104,11 @@ export default function SprintEnd() {
   const isPhone = useGameStore((s) => s.players === "multi" && s.role === "player");
   const groupName = useRoomRealtimeStore((s) => s.room?.name ?? null);
   const rows = useStandings();
-  const { again, busy } = usePlayAgain();
+  const { again, busy: creating } = usePlayAgain();
+  // Whoever has the crown can ask for another game too
+  useLeaderStep("again", creating ? null : () => void again());
+  const lead = useLeaderPress("again");
+  const busy = creating || lead.busy;
   const [tab, setTab] = useState<"summary" | "levels" | "ranking">("summary");
   const [feedback, setFeedback] = useState(false);
   // First the points level by level, then everything else
@@ -170,7 +175,7 @@ export default function SprintEnd() {
         </button>
       )}
       {exit}
-      {isPhone ? (
+      {isPhone && !lead.leads ? (
         <button type="button" className="btn btn--sprint" disabled>
           {t("game.waitingForHost")}
         </button>
@@ -179,7 +184,7 @@ export default function SprintEnd() {
           key="again"
           type="button"
           className="btn btn--sprint"
-          onClick={() => void again()}
+          onClick={isPhone ? lead.press : () => void again()}
           disabled={busy}
           autoFocus={!isMobile}
         >

@@ -11,6 +11,7 @@
  */
 import useFiestaStore, { INITIAL_FIESTA, type FiestaRunState } from "../../store/useFiestaStore";
 import useGameStore from "../../store/useGameStore";
+import { pickLeader } from "../../realtime/roomLeader";
 import { roomRealtime, useRoomRealtimeStore } from "../../realtime/roomRealtime";
 import { loadRun, saveRun } from "../../realtime/hostRun";
 import { hostClock } from "../../realtime/hostClock";
@@ -85,8 +86,10 @@ function passedWhileWaiting(from: number, action: FiestaAction): boolean {
   const s = useFiestaStore.getState();
   if (action.type !== "passCaptain" || s.phase !== "idle") return false;
   const { players } = useRoomRealtimeStore.getState();
-  if (from === fiestaCaptain(s, players) && players.some((p) => p.id === action.to))
+  if (from === fiestaCaptain(s, players) && players.some((p) => p.id === action.to)) {
     s.patch({ captainPick: action.to });
+    pickLeader(action.to);
+  }
   return true;
 }
 
@@ -224,7 +227,10 @@ export function sendFiestaAction(action: FiestaAction) {
 export function passFiestaCaptain(to: number) {
   if (!isFiestaHost()) return sendFiestaAction({ type: "passCaptain", to });
   const s = useFiestaStore.getState();
-  if (s.phase === "idle") s.patch({ captainPick: to });
+  if (s.phase === "idle") {
+    s.patch({ captainPick: to });
+    pickLeader(to);
+  }
   // (the party's engine isn't in the app's first download)
   else void import("./controller").then((c) => c.giveCaptainFiesta(to));
 }

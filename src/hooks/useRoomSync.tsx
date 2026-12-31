@@ -13,6 +13,11 @@ import {
   markRoomLeft,
   noteRoomSession,
 } from "../realtime/roomSession";
+import { useRoomLeaderHost } from "../realtime/roomLeader";
+import { useModeCaptain } from "./useRoomCaptain";
+import useHostPlays from "./useHostPlays";
+import { leaveRoom } from "../services/multiplayer";
+import { FIESTA_MAX_PLAYERS } from "../store/useFiestaStore";
 import { answerRoomTabs } from "../realtime/roomTabs";
 import { forgetRoom } from "../store/useRejoinStore";
 import i18n from "../i18n/config";
@@ -116,6 +121,20 @@ export default function useRoomSync() {
 
   useEffect(() => () => roomRealtime.leave(), []);
 
+  // Who leads the room: the host says it, and does what they ask for
+  useRoomLeaderHost(useModeCaptain());
+  const leaderId = useRoomRealtimeStore((s) => s.leaderId);
+  const leaderBefore = useRef<number | null>(null);
+  useEffect(() => {
+    const before = leaderBefore.current;
+    leaderBefore.current = leaderId;
+    if (role !== "player" || before === null || before === leaderId || leaderId !== playerId) return;
+    // (in the waiting room the crown and its start button say it already, and
+    // the notice would be over the button)
+    const { gameMode, mode } = useGameStore.getState();
+    if (gameMode !== "babel" && mode !== "room") showToast(i18n.t("room.nowHost"), "info", 4000);
+  }, [leaderId, role, playerId]);
+
   // The other tabs of this browser don't offer (nor close) the room this one
   // is in; and what the home needs to offer it if the app closes
   const inRoom = players === "multi" && !!roomCode && !!roomId && !!playerId && !!role;
@@ -160,6 +179,23 @@ export default function useRoomSync() {
     outOfRoom(roomCode);
     showToast(i18n.t("room.kicked"), "warning", 5000);
   }, [notFound, lastSyncAt, rtPlayers, players, role, playerId, roomCode]);
+
+  // FIESTA is for so many: whoever comes in after them goes out again, told
+  // why (looked at once, as they come in: the rest stay whoever comes back)
+  const hostPlaysToo = useHostPlays();
+  const presenceReady = useRoomRealtimeStore((s) => s.presenceReady);
+  const fitsRef = useRef<number | null>(null);
+  useEffect(() => {
+    if (players !== "multi" || role !== "player" || !playerId || room?.game_mode !== "fiesta") return;
+    if (!presenceReady || fitsRef.current === playerId) return;
+    const at = rtPlayers.filter((p) => hostPlaysToo || p.role !== "host").findIndex((p) => p.id === playerId);
+    if (at < 0) return;
+    fitsRef.current = playerId;
+    if (at < FIESTA_MAX_PLAYERS) return;
+    void leaveRoom(roomCode, playerId);
+    outOfRoom(roomCode);
+    showToast(i18n.t("room.errors.full", { n: FIESTA_MAX_PLAYERS }), "warning", 6000);
+  }, [players, role, playerId, roomCode, room?.game_mode, rtPlayers, presenceReady, hostPlaysToo]);
 
   // Sesión restaurada que el servidor ya no reconoce -> volver a unirse
   useEffect(() => {

@@ -5214,29 +5214,24 @@ html.kb-reserve {
   max-width: 32rem;
   margin-inline: auto;
 
-  > .segmented-tabs {
-    width: 100%;
-  }
-
-  // Host with a main screen (desktop): QR and players side by side, big
   &:has(.room-lobby__split) {
     max-width: 60rem;
   }
 }
 
+// Asking people in | who is here (on phones, one over the other)
 .room-lobby__split {
   display: flex;
-  justify-content: center;
   align-items: stretch;
-  gap: 2rem;
+  gap: 1.5rem;
 
-  .room-invite__qr {
+  .room-invite {
+    flex: 0 0 auto;
     width: 20rem;
   }
-
   .room-players {
     flex: 1 1 0;
-    min-width: 20rem;
+    min-width: 0;
   }
 }
 
@@ -5244,13 +5239,141 @@ html.kb-reserve {
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 1rem;
+}
+.room-invite__title,
+.room-players__title {
+  margin: 0;
+  text-align: center;
+}
+// Small: a tap makes it big (`.room-qr`)
+button.room-invite__qr,
+button.room-invite__qr:hover {
+  position: relative;
+  flex: none;
+  width: 9rem;
+  aspect-ratio: 1;
+  height: auto;
+  padding: 0.25rem;
+  line-height: 0;
+  background: var(--clr-cream);
+  border: var(--ink-w) solid var(--clr-ink);
+  border-radius: 0.875rem;
+  box-shadow: 0 0.25rem 0 var(--clr-ink);
+
+  svg {
+    display: block;
+  }
+}
+.room-invite__zoom {
+  position: absolute;
+  right: -0.625rem;
+  bottom: -0.625rem;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  background: var(--clr-accent-primary);
+  border: var(--ink-w) solid var(--clr-ink);
+  border-radius: 0.625rem;
+
+  svg {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+}
+.room-invite__zoom path,
+.room-invite__code path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.room-invite__zoom {
+  color: var(--clr-ink);
+}
+.room-invite__actions {
+  display: flex;
+  flex-direction: column;
   gap: 0.75rem;
+  width: 100%;
+
+  .btn {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+  }
+}
+.room-invite__code.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  font-size: 1.5rem;
+  letter-spacing: 0.12em;
+
+  svg {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+}
+.room-invite__hint {
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  text-align: center;
+  color: var(--clr-text-secondary);
+}
+// Computers: both boxes as tall as the invite, so the room doesn't grow as
+// people come in (nor shrink the whole page: useFitScreen); from the seventh
+// player on, two columns, as nobody scrolls a TV
+html:not(.mobile) .room-lobby__split {
+  > .score__container--box {
+    padding: 1.5rem;
+  }
+  .room-players {
+    min-height: 0;
+  }
+  .room-players__rows:has(> :nth-child(7)) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
-.room-invite__qr {
-  width: min(17rem, 70vw);
+// The QR in its own window
+.room-qr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+}
+.room-qr__code {
+  box-sizing: border-box;
+  width: min(34rem, 100%, 62vh);
   aspect-ratio: 1;
   line-height: 0;
+  background: var(--clr-cream);
+  border: var(--ink-w-lg) solid var(--clr-ink);
+  border-radius: 1rem;
+  overflow: hidden;
+}
+.room-qr__hint {
+  margin: 0;
+  font-size: 1rem;
+  text-align: center;
+  color: var(--clr-text-secondary);
+}
+.modal .room-qr-modal {
+  gap: 1rem;
+  width: auto;
+  max-width: 40rem;
+  text-align: center;
+
+  .room-qr__code {
+    width: min(34rem, 62vh);
+  }
 }
 
 .room-players {
@@ -5270,12 +5393,59 @@ html.kb-reserve {
     gap: 0.75rem;
   }
 
-  .room-invite__qr {
-    width: min(15rem, 62vw);
+  .room-lobby__split {
+    flex-direction: column;
+    gap: 0.75rem;
+
+    .room-invite {
+      flex-direction: row;
+      gap: 1.25rem;
+      width: 100%;
+    }
+    .room-players {
+      flex: 1 0 auto;
+    }
+  }
+  .room-invite__title {
+    display: none;
+  }
+  .room-lobby__split .room-players h2.room-players__title {
+    font-size: 1.125rem;
+  }
+  button.room-invite__qr {
+    width: 6.5rem;
+  }
+  .room-invite__actions {
+    flex: 1 1 0;
+    min-width: 0;
+
+    .btn {
+      padding-inline: 0.5rem;
+      white-space: nowrap;
+    }
   }
 
   .room-players {
     min-height: 0;
+  }
+}
+
+// (short phones: the players and the mode's options, with less scrolling)
+@media (max-height: 700px) {
+  .mobile .room-lobby__split {
+    button.room-invite__qr {
+      width: 5.5rem;
+    }
+    .score__container--box {
+      padding-block: 0.75rem;
+    }
+    .room-players {
+      gap: 0.5rem;
+    }
+    .room-players__rows .player-row {
+      min-height: 2.5rem;
+      padding-block: 0.0625rem;
+    }
   }
 }
 
@@ -5828,18 +5998,10 @@ button.mechanic-chip:hover {
 .room-players .v-section.gap-xs {
   gap: 0.25rem;
 }
-
-// Room QR: cream sticker
-.room-invite__qr {
-  padding: 0.5rem;
-  background: var(--clr-cream);
-  border: var(--ink-w-lg) solid var(--clr-ink);
-  border-radius: 1rem;
-  box-shadow: 0 0.375rem 0 var(--clr-ink);
-}
-.room-invite .btn {
-  font-size: 1.5rem;
-  letter-spacing: 0.12em;
+// (no points nor crown before it: at the end of the row anyway)
+.player-row > .presence-dot + .kick-btn,
+.player-row > h3 + .kick-btn:not(.ml-auto ~ .kick-btn) {
+  margin-left: auto;
 }
 
 // Countdown: the number sits on a yellow tile, with purple tiles behind it
@@ -7232,20 +7394,6 @@ html:not(.mobile) .round-timer__warning {
   display: none !important;
 }
 
-// Room QR: smaller, so the invite card never sticks out of the panel
-.room-invite__qr {
-  width: min(13rem, 60vw);
-  height: auto;
-}
-.room-lobby__split .room-invite__qr {
-  width: 14rem;
-}
-.mobile .room-invite__qr {
-  width: min(11.5rem, 52vw);
-}
-.room-invite__qr svg {
-  display: block;
-}
 .mobile .room-lobby .btn--start {
   font-size: 1.125rem;
   padding: 0.75rem 1.5rem;
@@ -10162,9 +10310,6 @@ html:not(.mobile) .friend-list--grid {
 // ---------------------------------------------------------------------------
 // A room's "INVITAR AMIGOS"
 // ---------------------------------------------------------------------------
-.btn.room-invite__friends {
-  margin-top: 0.25rem;
-}
 .invite-modal {
   gap: 1rem;
 }
@@ -13299,15 +13444,15 @@ h5:has(> .fit-text),
 // Phones, the room's players (waiting room, room's window): read at arm's
 // length, buttons to tap with a thumb
 .mobile .room-players__rows {
-  gap: 0.5rem;
+  gap: 0.375rem;
 
   .player-row {
-    min-height: 3.25rem;
-    padding: 0.375rem 0.75rem;
-    gap: 0.625rem;
+    min-height: 2.75rem;
+    padding: 0.1875rem 0.625rem;
+    gap: 0.5rem;
 
     h3 {
-      font-size: 1.375rem;
+      font-size: 1.1875rem;
     }
     // (the name gives way, never the badge or the buttons)
     h3:nth-child(2) {
@@ -13316,13 +13461,14 @@ h5:has(> .fit-text),
     }
     .captain-badge,
     .captain-make {
-      width: 2.5rem;
-      height: 2.5rem;
+      width: 2.125rem;
+      height: 2.125rem;
     }
     .kick-btn {
       flex: none;
-      min-width: 2.25rem;
-      height: 2.25rem;
+      margin-left: -0.125rem !important;
+      min-width: 2rem;
+      height: 2rem;
     }
   }
   .presence-dot {
@@ -15532,12 +15678,8 @@ html:not(.mobile) .game__container--home > .h-section > .home__container.home__c
   > .room-lobby {
     flex: 1 1 auto;
   }
-  .room-players,
-  .room-invite {
+  .room-lobby__split {
     flex: 1 1 auto;
-  }
-  .room-invite {
-    justify-content: center;
   }
   .captain-note {
     margin-top: auto;
@@ -15567,32 +15709,30 @@ html:not(.mobile) .game__container--home > .h-section > .home__container.home__c
     height: 1.25rem;
   }
 }
-.room-code-modal {
+.modal .room-code-modal {
   gap: 1rem;
+  text-align: center;
 
+  &:not(.drawer) {
+    width: 100%;
+    max-width: 52rem;
+  }
+  .room-lobby__split {
+    width: 100%;
+  }
+  // (its boxes' shadow, not cut by the drawer's scroll)
+  &.drawer .room-lobby__split {
+    padding-bottom: 0.5rem;
+  }
+  .room-invite,
+  .room-players {
+    box-sizing: border-box;
+  }
   .room-players {
     display: flex;
     flex-direction: column;
-    width: 100%;
     min-height: 0;
-    text-align: left;
   }
-  max-width: 24rem;
-  text-align: center;
-  text-transform: uppercase;
-
-  .room-invite {
-    box-sizing: border-box;
-    width: 100%;
-  }
-  // (short screens: the code and its button must fit too)
-  .room-invite .room-invite__qr {
-    width: min(15rem, 62vw, 38vh);
-  }
-}
-// (on a TV or a computer: read from the sofa)
-html:not(.mobile) .room-code-modal .room-invite .room-invite__qr {
-  width: min(24rem, 50vh);
 }
 
 // ===========================================================================

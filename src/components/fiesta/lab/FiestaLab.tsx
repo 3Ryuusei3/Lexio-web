@@ -167,7 +167,7 @@ function LabControl() {
   const start = () => {
     setPaused(false);
     resetFiesta();
-    useFiestaStore.getState().patch({ list, count, choose, maxPlayers: 12 });
+    useFiestaStore.getState().patch({ list, count, choose });
     void startFiesta(players);
   };
 

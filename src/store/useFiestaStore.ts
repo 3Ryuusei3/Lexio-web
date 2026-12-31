@@ -71,7 +71,6 @@ export interface FiestaRunState {
    *  there are is the plan's length) */
   count: FiestaCount;
   /** Most players the party takes (later ones only watch) */
-  maxPlayers: number;
   plan: FiestaGameId[];
   /** Game of the plan being played */
   index: number;
@@ -145,7 +144,6 @@ export const INITIAL_FIESTA: FiestaRunState = {
   picked: [],
   choose: "reel",
   count: 10,
-  maxPlayers: 8,
   plan: [],
   index: 0,
   game: null,
@@ -194,9 +192,10 @@ interface FiestaStore extends FiestaRunState {
 /** The options picked on the mode screen, remembered on this device */
 const OPTIONS_KEY = "lexio-fiesta-options";
 
-export const FIESTA_MAX_PLAYERS = [4, 6, 8, 12];
+/** How many can play a party (asked for by the user: no room sizes to pick) */
+export const FIESTA_MAX_PLAYERS = 12;
 
-type FiestaOptions = Pick<FiestaRunState, "list" | "picked" | "choose" | "count" | "maxPlayers">;
+type FiestaOptions = Pick<FiestaRunState, "list" | "picked" | "choose" | "count">;
 
 function savedOptions(): FiestaOptions {
   try {
@@ -208,10 +207,9 @@ function savedOptions(): FiestaOptions {
       : INITIAL_FIESTA.list;
     const count = FIESTA_COUNTS.includes(raw.count as FiestaCount) ? (raw.count as FiestaCount) : INITIAL_FIESTA.count;
     const choose = FIESTA_CHOOSES.includes(raw.choose as FiestaChoose) ? (raw.choose as FiestaChoose) : INITIAL_FIESTA.choose;
-    const maxPlayers = FIESTA_MAX_PLAYERS.includes(raw.maxPlayers as number) ? (raw.maxPlayers as number) : INITIAL_FIESTA.maxPlayers;
-    return { list, picked, choose, count, maxPlayers };
+    return { list, picked, choose, count };
   } catch {
-    return { list: INITIAL_FIESTA.list, picked: [], choose: INITIAL_FIESTA.choose, count: INITIAL_FIESTA.count, maxPlayers: INITIAL_FIESTA.maxPlayers };
+    return { list: INITIAL_FIESTA.list, picked: [], choose: INITIAL_FIESTA.choose, count: INITIAL_FIESTA.count };
   }
 }
 
@@ -225,12 +223,12 @@ const useFiestaStore = create<FiestaStoreWithOptions>((set, get) => ({
   ...savedOptions(),
   patch: (p) => set(p),
   reset: () =>
-    set((s) => ({ ...INITIAL_FIESTA, list: s.list, picked: s.picked, choose: s.choose, count: s.count, maxPlayers: s.maxPlayers, captainPick: s.captainPick })),
+    set((s) => ({ ...INITIAL_FIESTA, list: s.list, picked: s.picked, choose: s.choose, count: s.count, captainPick: s.captainPick })),
   setOptions: (p) => {
     set(p);
     try {
-      const { list, picked, choose, count, maxPlayers } = get();
-      localStorage.setItem(OPTIONS_KEY, JSON.stringify({ list, picked, choose, count, maxPlayers }));
+      const { list, picked, choose, count } = get();
+      localStorage.setItem(OPTIONS_KEY, JSON.stringify({ list, picked, choose, count }));
     } catch {
       /* private mode */
     }

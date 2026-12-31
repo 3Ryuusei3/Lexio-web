@@ -5,6 +5,7 @@ import SegmentedTabs from "../../atoms/SegmentedTabs";
 import { useTranslation } from "react-i18next";
 
 import useFiestaStore from "../../store/useFiestaStore";
+import { useLeaderPress, useLeaderStep } from "../../realtime/roomLeader";
 import useGameStore from "../../store/useGameStore";
 import { showToast } from "../../atoms/Toast";
 import useRoomManager from "../../hooks/useRoomManager";
@@ -60,7 +61,10 @@ function useAnotherParty() {
     navigate(`/game?id=${newCode}`);
     g.setMode("room");
   };
-  return { start, creating };
+  // Whoever was given the remote can ask for it too, from their phone
+  useLeaderStep("again", creating ? null : () => void start());
+  const lead = useLeaderPress("again");
+  return { start: lead.leads ? lead.press : () => void start(), creating: creating || lead.busy, leads: lead.leads };
 }
 
 function useRanking() {
@@ -342,7 +346,7 @@ export default function FiestaPodium({ tv = false }: { tv?: boolean }) {
             </section>
           )}
           <Summary compact />
-          {!isHost && <p className="fiesta-phone__hint">{t("fiesta.podium.waitHost")}</p>}
+          {!isHost && !again.leads && <p className="fiesta-phone__hint">{t("fiesta.podium.waitHost")}</p>}
         </main>
         {/* Still in the room: cheer the podium on the TV */}
         <ReactBar />
@@ -350,8 +354,8 @@ export default function FiestaPodium({ tv = false }: { tv?: boolean }) {
         {/* The party is over: out of the room (no need to ask), or another
             one (whoever created it, without a main screen) */}
         <div className="fiesta-phone__bottom fiesta-phone__exit">
-          {isHost && (
-            <button type="button" className="btn btn--lose" disabled={again.creating} onClick={() => void again.start()}>
+          {(isHost || again.leads) && (
+            <button type="button" className="btn btn--lose" disabled={again.creating} onClick={again.start}>
               {t("fiesta.podium.again")}
             </button>
           )}
@@ -390,7 +394,7 @@ export default function FiestaPodium({ tv = false }: { tv?: boolean }) {
       <button type="button" className="btn btn--ghost" onClick={() => leaveToHome()}>
         {t("fiesta.podium.leave")}
       </button>
-      <button type="button" className="btn btn--lose btn--start" disabled={again.creating} onClick={() => void again.start()}>
+      <button type="button" className="btn btn--lose btn--start" disabled={again.creating} onClick={again.start}>
         {t("fiesta.podium.again")}
       </button>
     </div>

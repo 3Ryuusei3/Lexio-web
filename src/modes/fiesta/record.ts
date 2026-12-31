@@ -7,7 +7,7 @@
  * The times are counted by the main screen as the party goes (`track` in the
  * store: kept for a reload, not sent to the phones).
  */
-import type { FiestaRunState } from "../../store/useFiestaStore";
+import { FIESTA_MAX_PLAYERS, type FiestaRunState } from "../../store/useFiestaStore";
 import { stepDetail, type DetailLog } from "./detail";
 import type { FiestaGameId, FiestaPhase } from "./types";
 
@@ -140,7 +140,7 @@ export function fiestaRecord(s: FiestaRunState): FiestaRecord {
     list: s.list,
     choose: s.choose,
     count: s.plan.length,
-    max: s.maxPlayers,
+    max: FIESTA_MAX_PLAYERS,
     ids: [...s.players, ...(s.bench ?? [])].map((p) => p.id),
     ms: track ? Math.round(track.ms) : undefined,
     emojis: s.reactions[s.reactions.length - 1]?.n ?? 0,

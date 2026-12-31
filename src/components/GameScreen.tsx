@@ -37,6 +37,7 @@ import useBabelFloor, {
 import { babelWordPoints, computeEffects, dominoes, withBoard } from "../modes/babel/cards";
 import { finishRun, pushFx } from "../modes/babel/controller";
 import { BOSS_FLOOR } from "../modes/babel/floors";
+import { useLeaderPress, useLeaderStep } from "../realtime/roomLeader";
 import { resetClimbConfirm, tryClimb } from "../modes/babel/climbConfirm";
 import { activeMechanics, arcadeRoundTime } from "../modes/arcade";
 import { eraOf, levelInEra, perfectHintsFor } from "../modes/arcade/eras";
@@ -1532,15 +1533,16 @@ export default function GameScreen() {
 
   // Arcade: with the goal reached the player may end the round (TERMINAR,
   // or Enter on the empty field; twice, like BABEL's climb)
-  // (rooms: only the host)
+  // (rooms: the host, and whoever has the crown: the host's ends it)
   // Not once the level ends by itself (every word found: its fanfare; the
   // time up: "¡se acabó!")
   const levelEnding =
     percentage === 0 ||
     endSign !== null ||
     (levelPoints > 0 && correctWords.length === possibleWords.length);
+  const leadFinish = useLeaderPress("finish");
   const canFinish =
-    isArcade && (players === "single" || role === "host") && hasReachedGoal && !levelEnding;
+    isArcade && (players === "single" || role === "host" || leadFinish.leads) && hasReachedGoal && !levelEnding;
   const finishRound = useCallback(() => {
     if (hasCalledEndOfLevelRef.current) return;
     hasCalledEndOfLevelRef.current = true;
@@ -1553,6 +1555,7 @@ export default function GameScreen() {
     setEndSign("done");
     setTimeout(() => endOfLevelRef.current(), LAST_WORD_MS);
   }, [startedAt, durationMs]);
+  useLeaderStep("finish", canFinish ? finishRound : null);
   useEffect(() => {
     if (isArcade) resetClimbConfirm();
   }, [isArcade]);
@@ -1917,7 +1920,11 @@ export default function GameScreen() {
           correctWordsPoints={correctWordsPoints}
           goalPoints={goalPoints}
           babel={isBabel ? babelView : undefined}
-          onFinish={hostPlays && canFinish ? () => tryClimb(finishRound) : undefined}
+          onFinish={
+            canFinish && (hostPlays || leadFinish.leads)
+              ? () => tryClimb(leadFinish.leads ? leadFinish.press : finishRound)
+              : undefined
+          }
           arcade={arcadeHud}
           arcadeRound={viewArcadeRound}
         />

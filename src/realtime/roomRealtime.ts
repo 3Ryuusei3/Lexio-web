@@ -121,6 +121,8 @@ export interface RoomIdentity {
   name: string;
   /** Host only: room without main screen (the host plays too) */
   hostPlays?: boolean;
+  /** Host only: who leads the room now (./roomLeader) */
+  leader?: number;
 }
 
 interface RoomRealtimeState {
@@ -142,6 +144,9 @@ interface RoomRealtimeState {
   /** The host announced (presence) that it plays too: players know it from
    *  the waiting room on, before any board arrives. Sticky for the room. */
   hostPlaysPresence: boolean;
+  /** Who leads the room (./roomLeader): the host says it with its presence.
+   *  null: not known yet, or a host with an older app */
+  leaderId: number | null;
   /** serverTime - localTime, en ms */
   clockOffsetMs: number;
   syncing: boolean;
@@ -166,6 +171,7 @@ const initialState = (): RoomRealtimeState => ({
   online: {},
   presenceReady: false,
   hostPlaysPresence: false,
+  leaderId: null,
   clockOffsetMs: 0,
   syncing: false,
   lastSyncAt: 0,
@@ -194,7 +200,7 @@ export const serverIsoToLocalMs = (iso: string, offsetMs: number) =>
 // Manager
 // ---------------------------------------------------------------------------
 /** Broadcast events other parts of the app listen to (BABEL, FIESTA,
- *  INFINITO and SPRINT rooms) */
+ *  INFINITO and SPRINT rooms, and who leads any of them) */
 export type RoomEvent =
   | "arcade"
   | "arcade_request"
@@ -208,7 +214,8 @@ export type RoomEvent =
   | "fiesta_action"
   | "sprint"
   | "sprint_request"
-  | "sprint_action";
+  | "sprint_action"
+  | "leader_action";
 const ROOM_EVENTS: RoomEvent[] = [
   "arcade",
   "arcade_request",
@@ -223,6 +230,7 @@ const ROOM_EVENTS: RoomEvent[] = [
   "sprint",
   "sprint_request",
   "sprint_action",
+  "leader_action",
 ];
 type RoomEventHandler = (payload: unknown) => void;
 
@@ -414,6 +422,29 @@ class RoomRealtimeManager {
     };
   }
 
+  /** Host: who leads the room now, for everyone (whoever comes in later gets
+   *  it with the presence too) */
+  announceLeader(id: number) {
+    if (this.identity?.role !== "host") return;
+    this.set({ leaderId: id });
+    if (this.identity.leader === id) return;
+    this.identity.leader = id;
+    if (this.channel && this.get().connection === "connected") this.trackMe(this.channel);
+  }
+
+  private trackMe(ch: RealtimeChannel) {
+    const id = this.identity;
+    if (!id) return;
+    void ch.track({
+      role: id.role,
+      playerId: id.playerId,
+      name: id.name,
+      host_plays: id.role === "host" && id.hostPlays === true,
+      ...(id.role === "host" && id.leader !== undefined ? { leader: id.leader } : {}),
+      at: Date.now(),
+    });
+  }
+
   /** Who this device is in the room */
   getIdentity() {
     return this.identity;
@@ -484,14 +515,21 @@ class RoomRealtimeManager {
     }
     ch.on("presence", { event: "sync" }, () => {
         if (this.channel !== ch) return;
-        const state = ch.presenceState<{ role?: string; host_plays?: boolean }>();
+        const state = ch.presenceState<{ role?: string; host_plays?: boolean; leader?: number; at?: number }>();
         const online: Record<string, true> = {};
         for (const key of Object.keys(state)) online[key] = true;
         const hostPlays = Object.values(state).some((metas) =>
           metas.some((m) => m.role === "host" && m.host_plays === true),
         );
+        // (the newest: for a moment there may be the one before too)
+        const leader = Object.values(state)
+          .flat()
+          .filter((m) => m.role === "host" && typeof m.leader === "number")
+          .sort((a, b) => (b.at ?? 0) - (a.at ?? 0))[0]?.leader;
         this.set({
           online,
+          // (the host knows it first; the host gone for a moment: as it was)
+          ...(id.role !== "host" && leader !== undefined ? { leaderId: leader } : {}),
           presenceReady: true,
           hostPlaysPresence: this.get().hostPlaysPresence || hostPlays,
         });
@@ -500,13 +538,7 @@ class RoomRealtimeManager {
         if (this.channel !== ch) return;
         if (status === "SUBSCRIBED") {
           this.set({ connection: "connected", disconnectedSince: 0 });
-          void ch.track({
-            role: id.role,
-            playerId: id.playerId,
-            name: id.name,
-            host_plays: id.role === "host" && id.hostPlays === true,
-            at: Date.now(),
-          });
+          this.trackMe(ch);
           // Nos hemos podido perder eventos mientras no estábamos unidos
           void this.resync();
         } else {

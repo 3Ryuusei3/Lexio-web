@@ -7,7 +7,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import SegmentedTabs from "../../atoms/SegmentedTabs";
-import useFiestaStore, { FIESTA_MAX_PLAYERS } from "../../store/useFiestaStore";
+import useFiestaStore from "../../store/useFiestaStore";
 import useGameStore from "../../store/useGameStore";
 import { useRoomRealtimeStore } from "../../realtime/roomRealtime";
 import { sanitizePlayerName } from "../../utils";
@@ -39,7 +39,6 @@ export default function FiestaOptions({ className = "" }: { className?: string }
   const joined = useJoined();
   const phones = usePhones();
   const games = partySize(count, list, picked, joined || undefined, phones);
-  const maxPlayers = useFiestaStore((s) => s.maxPlayers);
   const setOptions = useFiestaStore((s) => s.setOptions);
   // Custom: its picker (opens by itself when there aren't enough games yet)
   const [picking, setPicking] = useState(false);
@@ -105,14 +104,6 @@ export default function FiestaOptions({ className = "" }: { className?: string }
           })}
         </small>
       </section>
-      <section className="babel-panel babel-panel--pink fiesta-settings__size">
-        <h2 className="babel-panel__label">{t("fiesta.room.size")}</h2>
-        <SegmentedTabs
-          tabs={FIESTA_MAX_PLAYERS.map((n) => ({ key: String(n), label: String(n) }))}
-          active={String(maxPlayers)}
-          onChange={(key) => setOptions({ maxPlayers: Number(key) })}
-        />
-      </section>
     </div>
   );
 }
@@ -142,43 +133,44 @@ export function FiestaGroupField() {
 
 function GearIcon() {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="12" r="3.2" />
-      <path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7" />
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="2.9" />
+      <path d="M9.9 5.3L10.1 2.4L13.9 2.4L14.1 5.3L15.3 5.8L17.5 3.9L20.1 6.5L18.2 8.7L18.7 9.9L21.6 10.1L21.6 13.9L18.7 14.1L18.2 15.3L20.1 17.5L17.5 20.1L15.3 18.2L14.1 18.7L13.9 21.6L10.1 21.6L9.9 18.7L8.7 18.2L6.5 20.1L3.9 17.5L5.8 15.3L5.3 14.1L2.4 13.9L2.4 10.1L5.3 9.9L5.8 8.7L3.9 6.5L6.5 3.9L8.7 5.8z" />
     </svg>
   );
 }
 
-/** The room (host): what was picked, and a button to change it */
+/** The room (host): how the party will be, all of it one button that opens
+ *  its settings (asked for by the user: loose tags and a button among them
+ *  looked all the same) */
 export function FiestaRoomSettings() {
   const { t } = useTranslation();
   const list = useFiestaStore((s) => s.list);
   const picked = useFiestaStore((s) => s.picked);
   const choose = useFiestaStore((s) => s.choose);
   const count = useFiestaStore((s) => s.count);
-  const maxPlayers = useFiestaStore((s) => s.maxPlayers);
   const joined = useJoined();
   const phones = usePhones();
-  const roomName = useRoomRealtimeStore((s) => s.room?.name || "");
   const [open, setOpen] = useState(false);
+  const facts = [
+    { key: "list", value: t(`fiesta.room.lists.${list}`) },
+    { key: "count", value: String(partySize(count, list, picked, joined || undefined, phones)) },
+    { key: "choose", value: t(`fiesta.room.chooses.${choose}`) },
+  ];
   return (
     <>
-      <div className="fiesta-room-summary">
-        {roomName && <span className="fiesta-tag fiesta-tag--hot">{roomName}</span>}
-        <span className="fiesta-tag fiesta-tag--pink">
-          {t(`fiesta.room.lists.${list}`)}
-          {list === "custom" && ` · ${picked.length}`}
-        </span>
-        <span className="fiesta-tag">{t("fiesta.room.games", { n: partySize(count, list, picked, joined || undefined, phones) })}</span>
-        <span className="fiesta-tag">{t(`fiesta.room.chooses.${choose}`)}</span>
-        <span className={`fiesta-tag ${joined > maxPlayers ? "fiesta-tag--pink" : ""}`}>
-          {t("fiesta.room.players", { n: joined, total: maxPlayers })}
-        </span>
-        <button type="button" className="btn btn--sm btn--ghost fiesta-settings-btn" onClick={() => setOpen(true)}>
+      <button type="button" className="fiesta-setup" onClick={() => setOpen(true)} aria-label={t("fiesta.room.settingsTitle")}>
+        {facts.map(({ key, value }) => (
+          <span key={key} className={`fiesta-setup__fact is-${key}`}>
+            <small>{t(`fiesta.room.facts.${key}`)}</small>
+            <span className="fiesta-setup__value">{value}</span>
+          </span>
+        ))}
+        <span className="fiesta-setup__edit">
           <GearIcon />
-          {t("fiesta.room.settings")}
-        </button>
-      </div>
+          <span>{t("fiesta.room.settings")}</span>
+        </span>
+      </button>
       {open && (
         <Modal
           className="fiesta-settings-modal"
@@ -187,7 +179,7 @@ export function FiestaRoomSettings() {
         >
           <h2 className="screen-ribbon screen-ribbon--pink">{t("fiesta.room.settingsTitle")}</h2>
           <FiestaOptions className="fiesta-settings--stack" />
-          <button type="button" className="btn btn--lose" onClick={() => setOpen(false)}>
+          <button type="button" className="btn btn--lose w100" onClick={() => setOpen(false)}>
             {t("fiesta.room.done")}
           </button>
         </Modal>

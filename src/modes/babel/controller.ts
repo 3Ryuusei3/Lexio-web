@@ -17,6 +17,7 @@ import useBabelStore, {
 } from "../../store/useBabelStore";
 import { insertRunScore } from "../../services/runScores";
 import { finishRoundToLobby, finishRoundToLost, withRetry } from "../../services/multiplayer";
+import { pickLeader } from "../../realtime/roomLeader";
 import { roomRealtime, useRoomRealtimeStore } from "../../realtime/roomRealtime";
 import type Word from "../../types/Word";
 import { VOTE_MS, isRoomHost, isRoomRun, setBabelActionHandler, type BabelAction } from "./room";
@@ -2297,7 +2298,10 @@ const handleAction = (from: number, action: BabelAction) => {
     // Someone else is the captain from now on (any screen; also when the
     // one who was comes back)
     case "captain":
-      if (steer && canBeCaptain(action.id)) run.patch({ captainId: action.id, captainAway: null });
+      if (steer && canBeCaptain(action.id)) {
+        run.patch({ captainId: action.id, captainAway: null });
+        pickLeader(action.id);
+      }
       return;
     case "vote":
       if (run.phase !== "choice" || !choiceOptions(run).includes(action.cardId)) return;

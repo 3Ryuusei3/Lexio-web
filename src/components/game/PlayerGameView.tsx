@@ -45,7 +45,7 @@ interface PlayerGameViewProps extends BoardProps {
   localBoard?: RtBoard | null;
   /** The host's own phone: its gift letter and hints, from GameScreen */
   hints?: GiftHint[];
-  /** INFINITO arcade, the host that plays: ends the round (TERMINAR) */
+  /** INFINITO arcade, the host that plays or whoever has the crown: ends the round (TERMINAR) */
   onFinish?: () => void;
 }
 
@@ -121,7 +121,7 @@ export default function PlayerGameView({
         // Captain, goal reached: Enter on an empty field climbs
         if (canClimb && amCaptain())
           tryClimb(() => sendBabelAction({ type: "climb" }));
-        // INFINITO, the host that plays: Enter on the empty field ends it
+        // INFINITO, who can end it: Enter on the empty field ends it
         else onFinishRef.current?.();
         return;
       }
