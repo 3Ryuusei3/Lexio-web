@@ -38,7 +38,8 @@ import type { RunTotals } from "../modes/arcade/run";
 import BabelCardGains from "../components/babel/BabelCardGains";
 import BabelOwnedCards from "../components/babel/BabelOwnedCards";
 import { eventRewards } from "../modes/babel/eventRewards";
-import { BabelCardPeek } from "../components/babel/BabelPanels";
+import BabelCardPeek from "../components/babel/BabelCardPeek";
+import type { RunCards } from "../modes/babel/cardGains";
 import type { OwnedCard } from "../modes/babel/cards";
 import type { FloorResult, ScoreBreakdown } from "../modes/babel/economy";
 import { MODE_SYMBOL } from "./modeSymbols";
@@ -771,7 +772,7 @@ function GameDetailBody({ game }: { game: HistoryGameDetail }) {
   const rounds = game.data?.rounds ?? [];
   const time = duration(game.duration_ms);
   const [tab, setTab] = useState<BabelTab>("stats");
-  const [peek, setPeek] = useState<OwnedCard | null>(null);
+  const [peek, setPeek] = useState<string | null>(null);
   const isBabel = game.mode === "babel";
   const isArcade = game.mode === "arcade";
   const noResult = fiestaWithoutResult({
@@ -788,6 +789,13 @@ function GameDetailBody({ game }: { game: HistoryGameDetail }) {
     isBabel && d.breakdown && typeof d.breakdown.total === "number"
       ? d.breakdown
       : null;
+  const babelRun: RunCards = {
+    cards: babelCards,
+    floors,
+    events: babelEvents,
+    score: breakdown ?? { coins: 0, noErrors: false },
+    total: breakdown?.total ?? game.score,
+  };
   // INFINITO: its points' breakdown
   const ad = (game.details ?? {}) as ArcadeDetails;
   const arcadeTotals =
@@ -1124,24 +1132,14 @@ function GameDetailBody({ game }: { game: HistoryGameDetail }) {
           {tab === "cards" && (
             <div className="history-detail__cards">
               {floors.length > 0 && breakdown ? (
-                <BabelCardGains cards={babelCards} floors={floors} score={breakdown} events={babelEvents} />
+                <BabelCardGains run={babelRun} />
               ) : (
-                <BabelOwnedCards split cards={babelCards} events={babelEvents} onPeek={setPeek} />
+                <BabelOwnedCards split cards={babelCards} events={babelEvents} onPeek={(c) => setPeek(c.id)} />
               )}
             </div>
           )}
           {tab === "players" && seatsPanel}
-          {peek && (
-            <BabelCardPeek
-              cardId={peek.id}
-              upgraded={peek.upgraded}
-              power={peek.power}
-              count={peek.count}
-              spent={peek.spent}
-              owned={babelCards}
-              onClose={() => setPeek(null)}
-            />
-          )}
+          {peek && <BabelCardPeek id={peek} run={babelRun} onClose={() => setPeek(null)} />}
         </>
       ) : isArcade ? (
         <>

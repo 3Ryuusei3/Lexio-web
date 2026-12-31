@@ -1,6 +1,7 @@
 /**
  * BABEL coins, shop and score.
  */
+import { takenFloors } from "./floors";
 import {
   CARD_BY_ID,
   CARDS,
@@ -491,7 +492,17 @@ export const multiplierParts = (
   const e = computeEffects(cards);
   const own = f && f.pactMultiplier !== undefined && !legacyScore(floors) ? f : null;
   // (the ones taken before that floor)
-  const had = own ? cards.filter((c) => (c.since ?? 0) < own.floor) : cards;
+  // (with two crowns, only the ones there were on that floor)
+  const had = own
+    ? cards
+        .filter((c) => (c.since ?? 0) < own.floor)
+        .map((c) => {
+          const floorsTaken = takenFloors(c);
+          return c.count && c.count === floorsTaken.length
+            ? { ...c, count: floorsTaken.filter((n) => n < own.floor).length }
+            : c;
+        })
+    : cards;
   const parts = had
     .map((c) => ({
       id: c.id,

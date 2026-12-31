@@ -4,11 +4,14 @@
  * with Esc: it has no close button (asked for by the user). What doesn't fit scrolls inside:
  * then the drag only closes from the top of it. For any screen of the game
  * (asked for by the user); on a computer, a plain `Modal`.
+ * Opened with the keyboard up (in the middle of a round), the keyboard goes
+ * down, or it would cover it, and comes back with the tap that closes it.
  */
 import { useCallback, useEffect, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import "../drawer.scss";
+import { isMobileUserAgent } from "../utils/mobileUserAgent";
 import Modal from "./Modal";
 
 /** Let go this far down (or this fast), it closes; if not, it goes back */
@@ -34,10 +37,12 @@ export default function Drawer({
   children,
 }: {
   title: string;
-  /** What is seen as its title, when it isn't just the text */
+  /** What is seen as its title, when it isn't just the text (null: nothing,
+   *  what it shows has its own) */
   heading?: ReactNode;
   className?: string;
-  onClose: () => void;
+  /** Without it, for now it can't be closed (a chest still opening…) */
+  onClose?: () => void;
   /** Its buttons, if any: they stay while the rest scrolls */
   foot?: ReactNode;
   children: ReactNode;
@@ -48,16 +53,27 @@ export default function Drawer({
   latest.current = onClose;
   const leaving = useRef(false);
 
+  // The field that had the keyboard
+  const typing = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    const el = document.activeElement;
+    if (!isMobileUserAgent() || !(el instanceof HTMLInputElement)) return;
+    typing.current = el;
+    el.blur();
+  }, []);
+
   const close = useCallback(() => {
     const box = grip.current?.parentElement;
-    if (leaving.current) return;
+    if (leaving.current || !latest.current) return;
     leaving.current = true;
+    // (now, inside the tap: later iOS wouldn't open the keyboard)
+    if (typing.current?.isConnected) typing.current.focus({ preventScroll: true });
     if (box) {
       box.style.transition = `transform ${LEAVE_MS}ms ease-in`;
       box.style.transform = "translateY(100%)";
       box.parentElement?.classList.add("is-leaving");
     }
-    setTimeout(() => latest.current(), box ? LEAVE_MS : 0);
+    setTimeout(() => latest.current?.(), box ? LEAVE_MS : 0);
   }, []);
 
   // (not React's: its touchmove can't stop the page from moving too)
@@ -69,7 +85,7 @@ export default function Drawer({
     const start = (e: TouchEvent) => {
       dragging = false;
       from =
-        e.touches.length === 1 && !leaving.current && !scrolled(e.target, box)
+        e.touches.length === 1 && !leaving.current && latest.current && !scrolled(e.target, box)
           ? { x: e.touches[0].clientX, y: e.touches[0].clientY, at: e.timeStamp }
           : null;
     };
@@ -115,9 +131,9 @@ export default function Drawer({
   }, [close]);
 
   return (
-    <Modal className={`drawer ${className}`} backdropClassName="modal--drawer" label={title} onClose={close} closeButton={false}>
+    <Modal className={`drawer ${onClose ? "" : "is-locked"} ${className}`} backdropClassName="modal--drawer" label={title} onClose={close} closeButton={false}>
       <button ref={grip} type="button" className="drawer__grip" onClick={close} aria-label={t("common.close")} />
-      <h2 className="highlight drawer__title">{heading ?? title}</h2>
+      {heading !== null && <h2 className="highlight drawer__title">{heading ?? title}</h2>}
       <div className="drawer__body">{children}</div>
       {foot && <div className="drawer__foot">{foot}</div>}
     </Modal>

@@ -1,0 +1,744 @@
+// BABEL's three moments that play out: the chest, the blacksmith and the slot
+// machine. Drawn once, at a phone's size, and larger on a computer (`zoom`).
+// Their times are also in their components (sounds, and when they can close).
+
+.babel-chest__scene,
+.babel-upgrade__stage,
+.babel-slots__cabinet {
+  flex: none;
+}
+.babel-stage {
+  .babel-chest__scene,
+  .babel-upgrade__stage {
+    zoom: 1.35;
+  }
+  .babel-slots__cabinet {
+    zoom: 1.6;
+  }
+  // (the rays are inside, so they grow with it)
+  .babel-chest__scene > .babel-chest__burst,
+  .babel-upgrade__stage > .babel-chest__burst {
+    width: 30rem;
+  }
+}
+@media (max-height: 820px) {
+  .babel-stage {
+    .babel-chest__scene,
+    .babel-upgrade__stage {
+      zoom: 1.05;
+    }
+    .babel-slots__cabinet {
+      zoom: 1.25;
+    }
+  }
+}
+
+// ── The chest ─────────────────────────────────────────────────────────────
+.babel-chest__scene {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 16.5rem;
+  // (the card and, under it, the trunk it came from)
+  min-height: 23rem;
+  // (above, room for the card's little bounce)
+  padding: 0.5rem 0 4.5rem;
+
+  > .babel-chest__burst {
+    top: 9.5rem;
+  }
+}
+// (two halves, one behind the card and one before it, moving as one. Closed,
+// or empty, in the middle; with a card it drops to the foot, under it)
+.babel-chest__trunk {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 12.375rem;
+  transform: translateY(-4.5rem);
+  pointer-events: none;
+
+  &.is-front {
+    z-index: 3;
+  }
+  > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    stroke: var(--clr-ink);
+    stroke-width: 5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    transform-origin: 50% 95%;
+    animation: babel-chest-rattle 1.4s linear both;
+  }
+  .is-wood {
+    fill: var(--clr-babel);
+  }
+  .is-lid {
+    fill: #ffb766;
+  }
+  .is-iron {
+    fill: var(--clr-accent-primary);
+  }
+  .is-inside {
+    fill: #b45a1c;
+  }
+  .is-dark,
+  .is-hole {
+    fill: var(--clr-ink);
+  }
+  .is-hole {
+    stroke: none;
+  }
+  .is-seam {
+    fill: none;
+    stroke: #d6741f;
+    stroke-width: 4;
+  }
+  .is-inside + .is-seam {
+    stroke: #8b4111;
+  }
+}
+.babel-chest__ground {
+  fill: rgb(36 0 74 / 0.35);
+  stroke: none;
+}
+.babel-chest__glow {
+  fill: var(--clr-accent-primary);
+  stroke: none;
+  opacity: 0;
+}
+// The lid seen from the front goes flat, and its inside comes up behind
+.babel-chest__lid {
+  transform-origin: 100px 86px;
+}
+.babel-chest__lid-in {
+  opacity: 0;
+  transform: scaleY(0);
+  transform-origin: 100px 86px;
+}
+.babel-chest__scene.is-open {
+  .babel-chest__trunk > svg {
+    animation: babel-chest-pushed 0.4s ease-out both;
+  }
+  .babel-chest__lid {
+    animation: babel-chest-lid 0.12s ease-in both;
+  }
+  .babel-chest__lid-in {
+    opacity: 1;
+    animation: babel-chest-lid-in 0.35s 0.1s cubic-bezier(0.2, 1.7, 0.4, 1) both;
+  }
+}
+.babel-chest__scene.is-full {
+  .babel-chest__trunk {
+    transform: none;
+    animation: babel-chest-drop 0.45s 0.15s cubic-bezier(0.5, 0, 0.5, 1) both;
+  }
+  .babel-chest__glow {
+    animation: babel-chest-glow 0.5s 0.1s ease-out both;
+  }
+}
+.babel-chest__card {
+  position: relative;
+  z-index: 2;
+  transform-origin: 50% 100%;
+  animation: babel-chest-rise 0.7s 0.1s both;
+
+  > .babel-card {
+    width: 13.5rem;
+    min-height: 18rem;
+  }
+}
+// (empty: a puff of dust, fading as one)
+.babel-chest__dust {
+  opacity: 0;
+  animation: babel-chest-dust-out 1.2s 0.1s ease-in;
+}
+.babel-chest__dust > i {
+  position: absolute;
+  bottom: 5rem;
+  left: calc(50% - 1.25rem);
+  width: 2.5rem;
+  height: 2.5rem;
+  background: var(--clr-cream);
+  border-radius: 50%;
+  animation: babel-chest-dust 1.2s 0.1s ease-out both;
+}
+// (three tries, each harder: the lid jumps at the last ones)
+@keyframes babel-chest-rattle {
+  0%,
+  14%,
+  30%,
+  42%,
+  62%,
+  70% {
+    transform: none;
+  }
+  18% {
+    transform: rotate(-2deg);
+  }
+  22% {
+    transform: rotate(2deg);
+  }
+  26% {
+    transform: rotate(-1deg);
+  }
+  46% {
+    transform: translateY(-0.25rem) rotate(-3.5deg);
+  }
+  50% {
+    transform: rotate(3.5deg);
+  }
+  54% {
+    transform: translateY(-0.25rem) rotate(-3deg);
+  }
+  58% {
+    transform: rotate(2deg);
+  }
+  73% {
+    transform: translateY(-0.5rem) rotate(-6deg);
+  }
+  77% {
+    transform: rotate(6deg);
+  }
+  81% {
+    transform: translateY(-0.625rem) rotate(-6deg);
+  }
+  85% {
+    transform: rotate(6deg);
+  }
+  89% {
+    transform: translateY(-0.375rem) rotate(-4deg);
+  }
+  // (it gathers itself, and pops)
+  100% {
+    transform: scale(1.08, 0.88);
+  }
+}
+@keyframes babel-chest-pushed {
+  from {
+    transform: scale(1.08, 0.88);
+  }
+  40% {
+    transform: scale(0.96, 1.07);
+  }
+}
+@keyframes babel-chest-lid {
+  to {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+}
+@keyframes babel-chest-lid-in {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes babel-chest-glow {
+  40% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.85;
+  }
+}
+@keyframes babel-chest-drop {
+  from {
+    transform: translateY(-4.5rem);
+  }
+}
+@keyframes babel-chest-rise {
+  from {
+    transform: translateY(-0.5rem) scale(0.28);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  45% {
+    transform: translateY(-6.5rem) scale(0.5);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
+  }
+  80% {
+    transform: translateY(-0.25rem) scale(1.03);
+  }
+}
+@keyframes babel-chest-dust {
+  from {
+    transform: translate(calc(var(--x) * 0.75rem), 0) scale(0.3);
+  }
+  to {
+    transform: translate(calc(var(--x) * 1.5rem), calc(-5.5rem + var(--late) * 1rem)) scale(calc(1.5 - var(--late) * 0.3));
+  }
+}
+@keyframes babel-chest-dust-out {
+  0%,
+  45% {
+    opacity: 1;
+  }
+}
+
+// ── The blacksmith: blows at 0.5, 1 and 1.5 s; it turns over at 1.65 ───────
+.babel-upgrade__stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 18.5rem;
+}
+.babel-upgrade__anvil {
+  position: relative;
+  z-index: 1;
+  animation: babel-anvil 0.5s 0.5s ease-out 3;
+}
+.babel-upgrade__card {
+  position: relative;
+  // (the old face turns away right after the last blow…)
+  animation: babel-turn-away 0.12s 1.53s ease-in both;
+
+  > .babel-card {
+    width: 13.5rem;
+    min-height: 18rem;
+  }
+}
+// (…and the improved one comes round)
+.babel-upgrade__stage.is-done .babel-upgrade__card {
+  animation: babel-turn-in 0.5s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+.babel-upgrade__flash {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  background: var(--clr-cream);
+  border-radius: 1.125rem;
+  opacity: 0;
+  pointer-events: none;
+  animation: babel-flash 0.45s ease-out;
+}
+// (held by the end of its handle, beside the card: its head lands in the
+// middle of it)
+.babel-upgrade__hammer {
+  position: absolute;
+  z-index: 3;
+  top: calc(50% - 8rem);
+  left: calc(50% + 5.4rem);
+  width: 5rem;
+  height: 10rem;
+  transform-origin: 50% 95%;
+  animation:
+    babel-hammer-first 0.5s both,
+    babel-hammer 0.5s 0.5s 3;
+
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    stroke: var(--clr-ink);
+    stroke-width: 4;
+    stroke-linejoin: round;
+  }
+  .is-handle {
+    fill: var(--clr-babel);
+  }
+  .is-head {
+    fill: var(--clr-muted);
+  }
+  .is-face {
+    fill: var(--clr-cream);
+  }
+}
+.babel-upgrade__sparks {
+  position: absolute;
+  z-index: 4;
+  top: calc(50% - 1.5rem);
+  left: calc(50% + 0.5rem);
+  pointer-events: none;
+
+  > i {
+    position: absolute;
+    width: 0.875rem;
+    height: 0.375rem;
+    margin: -0.1875rem -0.4375rem;
+    background: var(--clr-accent-primary);
+    border-radius: 999px;
+    opacity: 0;
+    animation: babel-spark 0.5s 0.5s 3;
+
+    &:nth-child(3n) {
+      background: var(--clr-cream);
+    }
+    &:nth-child(3n + 1) {
+      background: var(--clr-babel);
+    }
+  }
+}
+// (the whole drawer feels each blow. Three short ones and not one repeated:
+// it has to be still when it can be dragged)
+.modal .modal__content.drawer.babel-upgrade:not(.access-modal, .clans-modal, .letter-modal) {
+  animation:
+    drawer-in 0.24s cubic-bezier(0.2, 0.8, 0.3, 1),
+    babel-jolt 0.15s 0.5s ease-out,
+    babel-jolt 0.15s 1s ease-out,
+    babel-jolt 0.15s 1.5s ease-out;
+}
+.babel-stage.babel-upgrade > .babel-stage__body {
+  animation: babel-jolt 0.5s 0.5s ease-out 3;
+}
+@keyframes babel-hammer-first {
+  from {
+    transform: rotate(-20deg);
+    animation-timing-function: ease-out;
+  }
+  65% {
+    transform: rotate(8deg);
+    animation-timing-function: cubic-bezier(0.7, 0, 1, 0.6);
+  }
+  to {
+    transform: rotate(-52deg);
+  }
+}
+@keyframes babel-hammer {
+  0%,
+  8% {
+    transform: rotate(-52deg);
+    animation-timing-function: ease-out;
+  }
+  60% {
+    transform: rotate(8deg);
+    animation-timing-function: cubic-bezier(0.7, 0, 1, 0.6);
+  }
+  100% {
+    transform: rotate(-52deg);
+  }
+}
+@keyframes babel-anvil {
+  0% {
+    transform: translateY(0.375rem) rotate(-1.5deg) scale(1.02, 0.96);
+  }
+  35% {
+    transform: translateY(-0.125rem) rotate(0.75deg);
+  }
+  60% {
+    transform: none;
+  }
+}
+@keyframes babel-jolt {
+  30% {
+    transform: translateY(0.4375rem);
+  }
+}
+@keyframes babel-spark {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--a)) translateX(0.5rem) scaleX(0.6);
+    animation-timing-function: cubic-bezier(0.1, 0.7, 0.4, 1);
+  }
+  40% {
+    opacity: 1;
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateX(var(--far)) scaleX(1.2);
+  }
+}
+@keyframes babel-turn-away {
+  to {
+    transform: perspective(50rem) rotateY(90deg);
+  }
+}
+@keyframes babel-turn-in {
+  from {
+    transform: perspective(50rem) rotateY(-90deg);
+  }
+  to {
+    transform: perspective(50rem) rotateY(0deg);
+  }
+}
+@keyframes babel-flash {
+  0%,
+  25% {
+    opacity: 0.9;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+// ── The slot machine: the lever, three reels (1.2, 1.65, 2.15 s), the tray ──
+.babel-slots__cabinet {
+  position: relative;
+  width: 17rem;
+  // (the lever, at its right: the machine stays centred)
+  padding-bottom: 2.5rem;
+}
+.babel-slots__machine {
+  position: relative;
+  z-index: 2;
+  padding: 0.5rem 0.75rem 0.875rem;
+  background: var(--clr-babel);
+  background-clip: padding-box;
+  border: var(--ink-w-lg) solid var(--clr-ink);
+  border-radius: 1.5rem 1.5rem 1rem 1rem;
+}
+.babel-slots__lights {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 0.5rem 0.5rem;
+
+  > i {
+    width: 0.75rem;
+    height: 0.75rem;
+    background: #a4561b;
+    border: 0.125rem solid var(--clr-ink);
+    border-radius: 50%;
+
+    &::after {
+      content: "";
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: #fff3a8;
+      border-radius: 50%;
+      opacity: 0;
+    }
+  }
+}
+// (one yes, one no while it spins; all of them if it gave something)
+.babel-slots__cabinet {
+  &.is-spinning .babel-slots__lights > i::after {
+    animation: babel-slots-light 0.5s steps(1) infinite;
+  }
+  &.is-spinning .babel-slots__lights > i:nth-child(2n)::after {
+    animation-delay: -0.25s;
+  }
+  &.is-won .babel-slots__lights > i::after {
+    opacity: 1;
+  }
+  &.is-jackpot .babel-slots__lights > i::after {
+    animation: babel-slots-light 0.24s steps(1) infinite;
+  }
+  &.is-jackpot .babel-slots__lights > i:nth-child(2n)::after {
+    animation-delay: -0.12s;
+  }
+}
+.babel-slots__reels {
+  display: flex;
+  gap: 0.5rem;
+}
+.babel-slots__reel {
+  --cell: 5rem;
+  position: relative;
+  flex: 1 1 0;
+  height: var(--cell);
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: 3rem;
+  line-height: 1;
+  color: var(--clr-ink);
+  background: var(--clr-cream);
+  border: var(--ink-w) solid var(--clr-ink);
+  border-radius: 0.75rem;
+
+  // (round: darker at its top and its foot)
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(rgb(36 0 74 / 0.32), transparent 28%, transparent 72%, rgb(36 0 74 / 0.32));
+  }
+}
+.babel-slots__strip {
+  position: absolute;
+  top: calc(var(--ink-w) * -1);
+  right: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  // (braking; it goes a bit too far and falls back into place)
+  animation: babel-slots-spin 1s cubic-bezier(0.25, 0.55, 0.45, 1) both;
+
+  > b {
+    display: grid;
+    flex: none;
+    place-items: center;
+    height: var(--cell);
+    font-weight: 400;
+
+    &.is-seven {
+      color: #e0296f;
+    }
+    &.is-gem {
+      color: var(--clr-win-highlight);
+    }
+  }
+}
+// (what won gives a little jump)
+.babel-slots__cabinet.is-won .babel-slots__strip > b:nth-last-child(2),
+.babel-slots__cabinet.is-jackpot .babel-slots__strip > b:nth-last-child(2) {
+  animation: babel-slots-cheer 0.4s ease-out;
+}
+.babel-slots__lever {
+  position: absolute;
+  z-index: 1;
+  top: 1.25rem;
+  right: -1.375rem;
+  width: 1.75rem;
+  height: 5.5rem;
+
+  // (its base, on the machine's side)
+  &::before {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 1.25rem;
+    height: 1.75rem;
+    background: var(--clr-accent-primary);
+    border: var(--ink-w) solid var(--clr-ink);
+    border-radius: 0 0.5rem 0.5rem 0;
+  }
+  > i {
+    position: absolute;
+    bottom: 0.875rem;
+    left: 0.5625rem;
+    width: 0.5rem;
+    height: 3.75rem;
+    background: var(--clr-ink);
+    border-radius: 999px;
+    transform-origin: 50% 100%;
+    animation: babel-slots-lever 0.75s ease-in-out both;
+  }
+  // (its ball goes on its own: with the stick, it got flat)
+  > b {
+    position: absolute;
+    bottom: 3.875rem;
+    left: 0.0625rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    background: var(--clr-lose);
+    background-clip: padding-box;
+    border: var(--ink-w) solid var(--clr-ink);
+    border-radius: 50%;
+    animation: babel-slots-ball 0.75s ease-in-out both;
+  }
+}
+.babel-slots__tray {
+  position: absolute;
+  z-index: 1;
+  bottom: 0;
+  left: 1rem;
+  right: 1rem;
+  height: 3.5rem;
+  background: var(--clr-dark);
+  background-clip: padding-box;
+  border: var(--ink-w-lg) solid var(--clr-ink);
+  border-radius: 0 0 1.25rem 1.25rem;
+
+  // (out from under the machine, which is over the tray)
+  > i {
+    position: absolute;
+    bottom: 0.125rem;
+    left: calc(50% - 0.6875rem);
+    display: grid;
+    place-items: center;
+    width: 1.375rem;
+    height: 1.375rem;
+    font-family: var(--font-display);
+    font-size: 0.8125rem;
+    font-style: normal;
+    line-height: 1;
+    color: var(--clr-ink);
+    background: var(--clr-accent-primary);
+    border: 0.125rem solid var(--clr-ink);
+    border-radius: 50%;
+    transform: translate(var(--x), var(--y));
+    animation: babel-slots-coin 0.4s both;
+  }
+}
+.babel-slots__result {
+  min-height: 4.25rem;
+}
+.babel-slots__won {
+  margin: 0;
+  font-size: 2rem;
+  color: var(--clr-accent-primary);
+  animation: babel-chest-pop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.babel-slots__net {
+  margin: 0.375rem 0 0;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+
+  &.is-up {
+    color: var(--clr-still);
+  }
+  &.is-down {
+    color: var(--clr-lose);
+  }
+}
+@keyframes babel-slots-light {
+  0% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes babel-slots-lever {
+  0%,
+  100% {
+    transform: none;
+  }
+  // (away from whoever pulls it: seen from the front, it gets shorter)
+  35% {
+    transform: scaleY(-0.45);
+  }
+  50% {
+    transform: scaleY(-0.45);
+  }
+}
+@keyframes babel-slots-ball {
+  35%,
+  50% {
+    transform: translateY(5.4375rem);
+  }
+}
+// (the symbol is the last but one of the strip)
+@keyframes babel-slots-spin {
+  from {
+    transform: none;
+  }
+  88% {
+    transform: translateY(calc(-100% + var(--cell) * 2 - 0.875rem));
+  }
+  to {
+    transform: translateY(calc(-100% + var(--cell) * 2));
+  }
+}
+@keyframes babel-slots-cheer {
+  40% {
+    transform: scale(1.25);
+  }
+}
+@keyframes babel-slots-coin {
+  from {
+    transform: translate(calc(var(--x) * 0.4), -3.5rem);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  60% {
+    transform: translate(var(--x), var(--y));
+    animation-timing-function: ease-out;
+  }
+  78% {
+    transform: translate(var(--x), calc(var(--y) - 0.5rem));
+    animation-timing-function: ease-in;
+  }
+}

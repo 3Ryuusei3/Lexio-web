@@ -12,6 +12,7 @@ import PointsWords from "../../atoms/PointsWords";
 import useLastWordsWithNames from "../../hooks/useLastWordsWithNames";
 import StatBox from "../../atoms/StatBox";
 import BabelPanel from "../../atoms/BabelPanel";
+import BabelBestCards from "./BabelBestCards";
 import BabelCardGains from "./BabelCardGains";
 import BabelScoreBreakdown from "./BabelScoreBreakdown";
 import PointsWindow from "../../atoms/PointsWindow";
@@ -84,10 +85,6 @@ export default function BabelSummary() {
   // Rooms: the group's name in the ranking
   const rankedName = multi ? roomName || playerName : soloPlayName();
   const [tab, setTab] = useState<"score" | "ranking" | "cards">("score");
-  // Desktop: the ranking needs the width (three columns cut the names); the
-  // cards, behind the other tab. The words, under the score (asked for by the
-  // user, in every mode)
-  const [side, setSide] = useState<"ranking" | "cards">("ranking");
   const lastWords = useLastWordsWithNames(useGameStore((s) => s.lastLevelWords), multi);
   const wordScores = useBabelStore((s) => s.wordScores);
   const reached = won ? BOSS_FLOOR : floor;
@@ -174,9 +171,10 @@ export default function BabelSummary() {
 
   // What each card gave to the score (asked for by the user: which ones had
   // been worth it wasn't said anywhere)
+  const run = { cards: allCards, floors: results, events, score: score ?? NO_SCORE, total: score?.total ?? 0 };
   const gains = (
     <BabelPanel tone="cyan" label={t("babel.gains.title")} className="babel-gains-panel">
-      <BabelCardGains cards={allCards} floors={results} score={score ?? NO_SCORE} events={events} />
+      <BabelCardGains run={run} />
     </BabelPanel>
   );
 
@@ -325,16 +323,11 @@ export default function BabelSummary() {
                   {words}
                   {total}
                 </div>
+                {/* The ranking needs the width (three columns cut the names);
+                    the cards, in a window of their own */}
                 <div className="babel-end-side">
-                  <SegmentedTabs
-                    tabs={[
-                      { key: "ranking", label: t("babel.tabs.ranking") },
-                      { key: "cards", label: t("babel.tabs.cards", { n: cardCount }) },
-                    ]}
-                    active={side}
-                    onChange={setSide}
-                  />
-                  {side === "ranking" ? ranking : gains}
+                  <BabelBestCards run={run} />
+                  {ranking}
                 </div>
               </div>
             </>

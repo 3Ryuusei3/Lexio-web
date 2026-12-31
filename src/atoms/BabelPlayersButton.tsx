@@ -7,6 +7,7 @@ import useMobileLayout from "../hooks/useMobileLayout";
 import useHostPlays from "../hooks/useHostPlays";
 import useRoomCaptain from "../hooks/useRoomCaptain";
 import RoomPlayersList from "./RoomPlayersList";
+import Drawer from "./Drawer";
 import Modal from "./Modal";
 
 /**
@@ -27,6 +28,23 @@ export default function BabelPlayersButton() {
   const compact = useMobileLayout();
   const label = t("babel.room.players", { n: count });
   const { canChange } = useRoomCaptain();
+  const ranking = (
+    <RoomRankingPanel
+      more={
+        canChange
+          ? {
+              label: t("babel.room.captain"),
+              content: (
+                <div className="room-players">
+                  <RoomPlayersList />
+                  <p className="captain-note">★ {t("babel.room.changeNote")}</p>
+                </div>
+              ),
+            }
+          : undefined
+      }
+    />
+  );
   return (
     <>
       <button
@@ -59,30 +77,17 @@ export default function BabelPlayersButton() {
           label
         )}
       </button>
-      {open && (
-        <Modal
-          className="babel-players-modal"
-          label={t("babel.room.players", { n: count })}
-          onClose={() => setOpen(false)}
-        >
-          <h2 className="won">{t("babel.room.players", { n: count })}</h2>
-          <RoomRankingPanel
-            more={
-              canChange
-                ? {
-                    label: t("babel.room.captain"),
-                    content: (
-                      <div className="room-players">
-                        <RoomPlayersList />
-                        <p className="captain-note">★ {t("babel.room.changeNote")}</p>
-                      </div>
-                    ),
-                  }
-                : undefined
-            }
-          />
-        </Modal>
-      )}
+      {open &&
+        (compact ? (
+          <Drawer className="babel-players-modal" title={label} onClose={() => setOpen(false)}>
+            {ranking}
+          </Drawer>
+        ) : (
+          <Modal className="babel-players-modal" label={label} onClose={() => setOpen(false)}>
+            <h2 className="won">{label}</h2>
+            {ranking}
+          </Modal>
+        ))}
     </>
   );
 }

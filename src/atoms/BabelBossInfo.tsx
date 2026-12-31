@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { ELITE_FLOORS } from "../modes/babel/floors";
 import { BossTile } from "./BossIcon";
 import { BOSS_BY_ID, BOSS_LIFE_SHARE, type BossId, type BossRules } from "../modes/babel/bosses";
+import useMobileLayout from "../hooks/useMobileLayout";
+import Drawer from "./Drawer";
 import Modal from "./Modal";
 
 /** Seconds, with the language's decimal comma / point */
@@ -93,6 +95,37 @@ export function BossInfoContent({ bossId, phase }: { bossId: BossId | string; ph
   );
 }
 
+/** The window of a boss or its minion; on a phone, a drawer (its name comes
+ *  with its face, so without a title) */
+function InfoWindow({
+  label,
+  className = "",
+  onClose,
+  children,
+}: {
+  label: string;
+  className?: string;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  const { t } = useTranslation();
+  const isMobile = useMobileLayout();
+  if (isMobile)
+    return (
+      <Drawer className={`boss-info ${className}`} title={label} heading={null} onClose={onClose}>
+        {children}
+      </Drawer>
+    );
+  return (
+    <Modal className={`boss-info ${className}`} label={label} onClose={onClose}>
+      {children}
+      <button type="button" className="btn w100" onClick={onClose}>
+        {t("babel.bossInfo.ok")}
+      </button>
+    </Modal>
+  );
+}
+
 export function BossInfoModal({
   bossId,
   open,
@@ -109,12 +142,9 @@ export function BossInfoModal({
   const boss = BOSS_BY_ID[bossId as BossId];
   if (!open || !boss) return null;
   return (
-    <Modal className="boss-info" label={t(`babel.bosses.${boss.id}.name`)} onClose={onClose}>
+    <InfoWindow label={t(`babel.bosses.${boss.id}.name`)} className="is-boss" onClose={onClose}>
       <BossInfoContent bossId={bossId} phase={phase} />
-      <button type="button" className="btn w100" onClick={onClose}>
-        {t("babel.bossInfo.ok")}
-      </button>
-    </Modal>
+    </InfoWindow>
   );
 }
 
@@ -200,16 +230,9 @@ export function EliteInfoModal({
   const boss = BOSS_BY_ID[bossId as BossId];
   if (!open || !boss) return null;
   return (
-    <Modal
-      className="boss-info boss-info--elite"
-      label={t(`babel.elite.names.${boss.id}.p${tier + 1}`)}
-      onClose={onClose}
-    >
+    <InfoWindow className="boss-info--elite" label={t(`babel.elite.names.${boss.id}.p${tier + 1}`)} onClose={onClose}>
       <EliteInfoContent bossId={bossId} tier={tier} />
-      <button type="button" className="btn w100" onClick={onClose}>
-        {t("babel.bossInfo.ok")}
-      </button>
-    </Modal>
+    </InfoWindow>
   );
 }
 

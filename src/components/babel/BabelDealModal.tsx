@@ -3,10 +3,9 @@ import { useTranslation } from "react-i18next";
 
 import BabelCard from "../../atoms/BabelCard";
 import BabelGlyph from "../../atoms/BabelGlyph";
-import useMobileLayout from "../../hooks/useMobileLayout";
 import { CARDS } from "../../modes/babel/cards";
 import { sfx } from "../../utils/sfx";
-import Modal from "../../atoms/Modal";
+import BabelStage from "./BabelStage";
 
 interface Props {
   /** What the deal gave: an epic advantage and its pact; null: closed */
@@ -33,7 +32,6 @@ const signsOf = (kind: "advantage" | "pact") =>
  *  advantage turns over first, then the pact that comes with it */
 export default function BabelDealModal({ deal, resultKey, onClose }: Props) {
   const { t } = useTranslation();
-  const isMobile = useMobileLayout();
   /** Cards turned over: 0, 1 or both */
   const [turned, setTurned] = useState(0);
   const [spin, setSpin] = useState(0);
@@ -73,7 +71,7 @@ export default function BabelDealModal({ deal, resultKey, onClose }: Props) {
         <p className="babel-deal__label">{t(`babel.deal.${kind}`)}</p>
         <div className="babel-deal__slot">
           {up ? (
-            <BabelCard cardId={deal[kind]} variant={isMobile ? "wide" : "tall"} />
+            <BabelCard cardId={deal[kind]} variant="tall" />
           ) : (
             <span className="babel-deal__back" aria-hidden="true">
               <span>
@@ -88,30 +86,20 @@ export default function BabelDealModal({ deal, resultKey, onClose }: Props) {
 
   return (
     // (a tap before the end turns both over; then, it closes)
-    <Modal
+    <BabelStage
+      key={resultKey}
       className="babel-deal"
       label={t("babel.event.devilDeal.name")}
-      onClose={done ? onClose : () => setTurned(2)}
-      closeButton={false}
-      onBoxClick={done ? undefined : () => setTurned(2)}
+      title={t("babel.event.devilDeal.name")}
+      tone="pact"
+      next={t("babel.deal.close")}
+      onClose={done ? onClose : undefined}
+      onSkip={done ? undefined : () => setTurned(2)}
     >
-      <h2 className="babel-picked__kicker babel-picked__kicker--pact">{t("babel.event.devilDeal.name")}</h2>
       <div className="babel-deal__cards">
         {side("advantage", 1)}
         {side("pact", 2)}
       </div>
-      <button
-        type="button"
-        className="btn btn--babel"
-        autoFocus
-        onClick={(e) => {
-          e.stopPropagation();
-          if (done) onClose();
-          else setTurned(2);
-        }}
-      >
-        {t(done ? "babel.deal.close" : "babel.score.skip")}
-      </button>
-    </Modal>
+    </BabelStage>
   );
 }

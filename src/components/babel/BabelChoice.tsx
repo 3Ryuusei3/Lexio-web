@@ -28,7 +28,7 @@ import useRoomVote from "../../modes/babel/useRoomVote";
 import BabelScroll from "../../atoms/BabelScroll";
 import BabelTopPurse from "../../atoms/BabelTopPurse";
 import FitText from "../../atoms/FitText";
-import { BabelCardsModal } from "../../atoms/BabelFloorBar";
+import BabelCardsModal from "./BabelCardsModal";
 
 /** After a floor's summary: pick one of three cards, or none. After the
  *  normal floor of a crossroads, first which of yours is improved */

@@ -82,6 +82,7 @@ import {
   fateOptions,
   floorTime,
   NO_MECHANICS,
+  takenFloors,
 } from "./floors";
 import {
   computeScore,
@@ -1351,7 +1352,7 @@ const hasUnspent = (cards: OwnedCard[], id: string) =>
 /** A one-use card in the hand: one more of it (Segunda vida ×2…) */
 const keepInstant = (cards: OwnedCard[], id: string, n: number, floor: number): OwnedCard[] =>
   cards.some((c) => c.id === id)
-    ? cards.map((c) => (c.id === id ? { ...c, count: (c.count ?? 1) + n } : c))
+    ? cards.map((c) => (c.id === id ? { ...c, count: (c.count ?? 1) + n, taken: [...takenFloors(c), floor] } : c))
     : [...cards, { id, upgraded: false, since: floor, count: n, spent: 0 }];
 
 /** A one-use card used once (it stays, crossed out when all are used) */

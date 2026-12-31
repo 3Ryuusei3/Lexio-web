@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import BabelCard from "../../atoms/BabelCard";
 import { CARD_BY_ID } from "../../modes/babel/cards";
 import useBabelStore from "../../store/useBabelStore";
-import Modal from "../../atoms/Modal";
+import BabelStage from "./BabelStage";
 
 /** A pact picked (or bought) with Tijeras waiting: it asks first */
 export const asksScissors = (cardId: string | null | undefined) =>
@@ -27,25 +27,29 @@ export default function BabelScissorsModal({
   if (!cardId) return null;
   const cuts = !!CARD_BY_ID[cardId]?.scalable;
   return (
-    <Modal
-      className="babel-scissors-modal"
+    <BabelStage
+      className="babel-scissors"
       label={t("babel.power.scissorsTitle")}
+      title={t("babel.power.scissorsTitle")}
+      tone="pact"
       onClose={onClose}
-      closeButton={false}
+      actions={
+        <div className="babel-stage__choices">
+          <button type="button" className="btn btn--ghost" onClick={onClose}>
+            {t("babel.power.change")}
+          </button>
+          <button type="button" className="btn btn--babel" onClick={onAccept} autoFocus>
+            {t("babel.power.accept")}
+          </button>
+        </div>
+      }
     >
-      <h2 className="won">✂ {t("babel.power.scissorsTitle")}</h2>
-      <BabelCard cardId={cardId} power={cuts ? 0.5 : 1} variant="wide" />
-      <p className="babel-scissors-modal__text">
+      <div className="babel-stage__card">
+        <BabelCard cardId={cardId} power={cuts ? 0.5 : 1} variant="tall" />
+      </div>
+      <p className="babel-stage__text">
         {cuts ? t("babel.power.scissorsCut") : t("babel.power.scissorsNoCut")}
       </p>
-      <div className="babel-scissors-modal__actions">
-        <button type="button" className="btn btn--ghost" onClick={onClose}>
-          {t("babel.power.change")}
-        </button>
-        <button type="button" className="btn btn--babel" onClick={onAccept} autoFocus>
-          {t("babel.power.accept")}
-        </button>
-      </div>
-    </Modal>
+    </BabelStage>
   );
 }

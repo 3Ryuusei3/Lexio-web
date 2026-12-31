@@ -4,7 +4,8 @@ import { useTranslation } from "react-i18next";
 
 import BabelCard, { BabelTileCard, BabelVotes } from "../../atoms/BabelCard";
 import { BabelSideTower } from "../../atoms/BabelTower";
-import { BabelCardsModal, Coin } from "../../atoms/BabelFloorBar";
+import { Coin } from "../../atoms/BabelFloorBar";
+import BabelCardsModal from "./BabelCardsModal";
 import BabelPanel from "../../atoms/BabelPanel";
 import CheckIcon from "../../atoms/CheckIcon";
 import BabelGlyph from "../../atoms/BabelGlyph";

@@ -2541,6 +2541,9 @@ export interface OwnedCard {
   power?: number;
   /** Floor it was picked after (Cansancio counts from there) */
   since?: number;
+  /** Every floor it was picked after, if more than once (since January 2027;
+   *  see takenFloors) */
+  taken?: number[];
   /** One-use cards (Segunda vida, Eco, Tijeras): how many you got… */
   count?: number;
   /** …and how many are used up (all used: shown crossed out) */

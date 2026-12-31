@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import BabelCard from "../../atoms/BabelCard";
 import { CARD_BY_ID } from "../../modes/babel/cards";
-import Modal from "../../atoms/Modal";
+import BabelStage from "./BabelStage";
 
 interface Props {
   /** The card the vote chose; null: closed */
@@ -30,21 +30,21 @@ export default function BabelPickedModal({ cardId, votes, voters, resultKey, onC
   }, [cardId, resultKey]);
   if (!cardId) return null;
 
+  const kind = CARD_BY_ID[cardId]?.kind ?? "advantage";
+  const title = t(kind === "relic" ? "babel.picked.relic" : "babel.picked.title");
   return (
-    <Modal
-      className="babel-chest babel-picked"
-      label={t("babel.picked.title")}
+    // (the ribbon in the card's colour: the card itself carries its name)
+    <BabelStage
+      key={`${cardId}:${resultKey}`}
+      className="babel-picked"
+      label={title}
+      title={title}
+      tone={kind === "relic" ? "gold" : kind}
       onClose={onClose}
-      closeButton={false}
     >
-      <div className="babel-chest__burst" aria-hidden="true" />
-      {/* The heading in a ribbon of the card's colour (the card itself
-          carries its name) */}
-      <h2 className={`babel-picked__kicker babel-picked__kicker--${CARD_BY_ID[cardId]?.kind ?? "advantage"}`}>
-        {t(CARD_BY_ID[cardId]?.kind === "relic" ? "babel.picked.relic" : "babel.picked.title")}
-      </h2>
-      <div className="babel-chest__card babel-picked__card">
-        <BabelCard cardId={cardId} />
+      <div className="babel-stage__card">
+        <span className="babel-chest__burst" aria-hidden="true" />
+        <BabelCard cardId={cardId} variant="tall" />
       </div>
       {/* (alone: no votes) */}
       {voters > 0 && (
@@ -54,9 +54,6 @@ export default function BabelPickedModal({ cardId, votes, voters, resultKey, onC
             : t("babel.picked.random")}
         </p>
       )}
-      <button type="button" className="btn btn--babel" autoFocus onClick={onClose}>
-        {t("common.close")}
-      </button>
-    </Modal>
+    </BabelStage>
   );
 }

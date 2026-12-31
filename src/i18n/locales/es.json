@@ -397,7 +397,7 @@
     "challengeTooltip": "Haz clic sobre cada reto para ver más información",
     "noChallenges": "EL SIGUIENTE NIVEL NO CONTENDRÁ NINGÚN RETO",
     "lessTime": "DISPONDRÁS DE <span class=\"lost\">{{seconds}} s</span> MENOS EN EL SIGUIENTE NIVEL",
-    "perfectBonus": "LAS <span class=\"tip\">2 LETRAS</span> MÁS USADAS ESTARÁN <span class=\"tip\">RESALTADAS</span> Y TENDRÁS <span class=\"won\">1\u00a0s EXTRA</span>",
+    "perfectBonus": "LAS <span class=\"tip\">2 LETRAS</span> MÁS USADAS ESTARÁN <span class=\"tip\">RESALTADAS</span> Y TENDRÁS <span class=\"won\">1 s EXTRA</span>",
     "threeStarBonus": "LA LETRA MÁS USADA ESTARÁ <span class=\"tip\">RESALTADA</span>",
     "playLevel": "JUGAR AL NIVEL {{level}}",
     "levelCompleted": "¡Nivel {{level}} completado!",
@@ -2145,7 +2145,34 @@
       "hints": "DIO PISTAS",
       "bar": "LLENÓ ANTES LA BARRA LEXIO",
       "lives": "DIO VIDAS",
-      "none": "NO DA PUNTOS"
+      "none": "NO DA PUNTOS",
+      "hintLive": "PUNTOS QUE TE FALTARÍAN SIN CADA UNA, HASTA EL PISO {{n}}",
+      "byPoints": "POR PUNTOS",
+      "byFloor": "POR PISO",
+      "onFloor": "PISO {{n}}",
+      "points": "PUNTOS",
+      "time": "TIEMPO",
+      "share": "EL {{n}} % DEL TOTAL",
+      "average": "MEDIA POR PISO",
+      "taken": "COGIDA EN",
+      "unplayed": "SIN ESTRENAR",
+      "unplayedLong": "SIN ESTRENAR: EMPIEZA A CONTAR EN EL PRÓXIMO PISO",
+      "nothingYet": "DE MOMENTO, NADA",
+      "before": "AÚN NO LA TENÍAS",
+      "ahead": "POR JUGAR",
+      "perFloor": {
+        "points": "PUNTOS EN CADA PISO",
+        "seconds": "SEGUNDOS EN CADA PISO",
+        "coins": "MONEDAS EN CADA PISO"
+      },
+      "best": "MEJOR PISO",
+      "place": "PUESTO",
+      "placeOf": "{{n}}.º DE {{total}}",
+      "floorsWith": "PISOS CON ELLA",
+      "floorShare": "EL {{n}} % DEL PISO",
+      "onFloors": "PISOS {{list}} Y {{last}}",
+      "prevCard": "CARTA ANTERIOR",
+      "nextCard": "CARTA SIGUIENTE"
     },
     "trial": {
       "loading": "PREPARANDO LA PRUEBA…",
@@ -2205,6 +2232,9 @@
       "0": "ESBIRRO",
       "1": "ÉLITE",
       "2": "JEFE FINAL"
+    },
+    "stage": {
+      "continue": "CONTINUAR"
     }
   },
   "arcade": {

@@ -888,7 +888,7 @@ button.game-hud__card.babel-level {
   padding-top: 2.125rem;
 }
 
-// "Tus cartas" window during a floor
+// A window with a list that scrolls inside (the points' ones, PointsWindow)
 .babel-cards-modal {
   align-items: center;
   max-width: 54rem;
@@ -903,19 +903,6 @@ button.game-hud__card.babel-level {
     width: 100%;
     overflow-y: auto;
     padding: 0.25rem 0.375rem 0.5rem;
-  }
-  .babel-owned {
-    width: 100%;
-  }
-  .babel-owned--split .babel-owned__list {
-    max-height: none;
-    overflow: visible;
-    padding: 0.25rem;
-  }
-  // "Ventajas" / "Pactos", bigger
-  .babel-owned__title {
-    margin-bottom: 0.5rem;
-    font-size: 1.125rem;
   }
 }
 // ── Shop ───────────────────────────────────────────────────────────────────
@@ -1403,51 +1390,6 @@ button.game-hud__card.babel-level {
 
 // Mysterious chest
 .babel-chest {
-  position: relative;
-  align-items: center;
-  gap: 1rem;
-  min-height: 18rem;
-  justify-content: center;
-  overflow: hidden;
-
-  &__box {
-    display: grid;
-    place-items: center;
-    width: 6rem;
-    height: 6rem;
-    font-family: var(--font-display);
-    font-size: 3.5rem;
-    color: var(--clr-ink);
-    background: var(--babel-item-tile);
-    border: var(--ink-w-lg) solid var(--clr-ink);
-    border-radius: 1.25rem;
-    box-shadow: 0 0.5rem 0 var(--clr-ink);
-    animation: babel-chest-shake 0.45s ease-in-out infinite;
-
-    &.is-empty {
-      background: var(--clr-dark);
-      color: var(--clr-muted);
-      animation: none;
-      rotate: -6deg;
-    }
-  }
-  &__text {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: 1.25rem;
-    color: var(--clr-muted);
-  }
-  &__title {
-    position: relative;
-    margin: 0;
-    font-size: 1.375rem;
-    color: var(--clr-cream);
-    text-align: center;
-  }
-  &__card {
-    position: relative;
-    animation: babel-chest-pop 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both;
-  }
   // A soft halo right behind the card: short rays that fade out (no hard
   // edges against the box)
   &__burst {
@@ -1471,15 +1413,6 @@ button.game-hud__card.babel-level {
       babel-burst-in 0.5s ease-out both,
       babel-chest-spin 24s linear infinite;
     pointer-events: none;
-  }
-}
-@keyframes babel-chest-shake {
-  0%,
-  100% {
-    transform: rotate(-6deg) translateY(0);
-  }
-  50% {
-    transform: rotate(6deg) translateY(-4px);
   }
 }
 @keyframes babel-chest-pop {
@@ -2000,40 +1933,6 @@ html:not(.mobile) .babel-choice-panel .babel-screen__hint {
     --burst: var(--clr-still);
     top: calc(50% + 0.5rem);
   }
-  &__stage {
-    position: relative;
-    display: grid;
-    place-items: center;
-    min-height: 17rem;
-    padding-top: 1rem;
-  }
-  &__card {
-    position: relative;
-    z-index: 1;
-    animation: babel-anvil 0.5s ease-in-out infinite;
-  }
-  &__stage.is-done &__card {
-    animation: babel-chest-pop 0.45s ease-out both;
-  }
-  &__hammer {
-    position: absolute;
-    z-index: 2;
-    top: -0.75rem;
-    right: calc(50% - 8.5rem);
-    width: 6rem;
-    height: 6rem;
-    transform-origin: 80% 90%;
-    animation: babel-hammer 0.5s ease-in infinite;
-
-    svg {
-      width: 100%;
-      height: 100%;
-      fill: var(--clr-babel);
-      stroke: var(--clr-ink);
-      stroke-width: 2.5;
-      stroke-linejoin: round;
-    }
-  }
   &__diff {
     display: flex;
     flex-direction: column;
@@ -2065,31 +1964,6 @@ html:not(.mobile) .babel-choice-panel .babel-screen__hint {
     animation: babel-chest-pop 0.45s ease-out both;
   }
 }
-@keyframes babel-hammer {
-  0% {
-    rotate: -35deg;
-  }
-  70% {
-    rotate: 12deg;
-  }
-  100% {
-    rotate: -35deg;
-  }
-}
-@keyframes babel-anvil {
-  0%,
-  60%,
-  100% {
-    transform: translateY(0);
-  }
-  70% {
-    transform: translateY(3px) rotate(-1deg);
-  }
-  85% {
-    transform: translateY(-1px) rotate(1deg);
-  }
-}
-
 // Congelar / Calma: the clock stops (icy ring and face, a snowflake)
 .round-timer--frozen {
   --clr-progress-color: var(--clr-win);
@@ -3971,31 +3845,8 @@ html .babel-purse--corner > .babel-purse__coins {
   }
 }
 
-// Tijeras: how the pact would come, accept or change
-.babel-scissors-modal {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 1rem;
-  width: min(92vw, 28rem);
-  text-align: center;
-}
-.babel-scissors-modal__text {
-  margin: 0;
-  font-size: 0.875rem;
-  color: var(--clr-text-secondary);
-}
-.babel-scissors-modal__actions {
-  display: flex;
-  gap: 0.75rem;
-
-  .btn {
-    flex: 1 1 0;
-  }
-}
-
 // Room players: a window with the ranking
-.babel-players-modal {
+html:not(.mobile) .babel-players-modal {
   width: min(92vw, 30rem);
 }
 .screen-actions .babel-players-btn {
@@ -4337,15 +4188,6 @@ button.babel-boss-ribbon {
       background: var(--phase);
     }
   }
-}
-// Phones: the window takes the screen (it is read before the fight)
-html.mobile .boss-info {
-  width: 96vw;
-  max-width: none;
-  max-height: 94vh;
-  max-height: 94dvh;
-  overflow-y: auto;
-  padding: 1.5rem 1rem 1.25rem;
 }
 
 // Phones, between floors: the players as an icon with the count, and every
@@ -5992,11 +5834,6 @@ html.mobile .babel-players-modal {
     font-size: 0.9375rem;
   }
 }
-// (phones: the close button inside the window, it takes the whole width)
-html.mobile .boss-info .modal__close {
-  top: 0.625rem;
-  right: 0.625rem;
-}
 
 // An elite floor's ribbon: the boss's minion (its colour, a star before);
 // it takes the place of "¡encuentra anagramas!", as the boss's
@@ -6157,35 +5994,6 @@ html.mobile .babel-floor-intro {
 }
 // Rooms: the card the vote chose (everyone sees it)
 .babel-picked {
-  &__kicker {
-    position: relative;
-    z-index: 1;
-    margin: 0;
-    padding: 0.375rem 1.25rem;
-    font-size: 1.75rem;
-    letter-spacing: 0.04em;
-    color: var(--clr-ink) !important;
-    text-shadow: none;
-    background: var(--clr-accent-primary);
-    border: var(--ink-w) solid var(--clr-ink);
-    border-radius: 0.875rem;
-    box-shadow: 0 var(--ink-drop) 0 var(--clr-ink);
-    rotate: -2deg;
-    animation: babel-chest-pop 0.4s cubic-bezier(0.2, 1.6, 0.4, 1) both;
-
-    &--pact {
-      background: var(--babel-pact);
-    }
-    &--strategy {
-      background: var(--babel-strat);
-    }
-    &--advantage {
-      background: var(--babel-adv);
-    }
-  }
-  &__card {
-    zoom: 1.15;
-  }
   &__votes {
     position: relative;
     margin: 0;
@@ -6196,101 +6004,6 @@ html.mobile .babel-floor-intro {
 }
 
 // Tragaperras: three reels in a cabinet, then what it gave and the balance
-.babel-slots {
-  align-items: center;
-  gap: 1rem;
-  text-align: center;
-
-  &__kicker {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: 1.125rem;
-    color: var(--clr-babel);
-  }
-  &__machine {
-    display: flex;
-    gap: 0.625rem;
-    padding: 0.875rem;
-    background: var(--clr-babel);
-    border: var(--ink-w-lg) solid var(--clr-ink);
-    border-radius: 1.25rem;
-    box-shadow: 0 var(--ink-drop-lg) 0 var(--clr-ink);
-  }
-  &__reel {
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: 4.5rem;
-    height: 5.5rem;
-    overflow: hidden;
-    font-family: var(--font-display);
-    font-size: 3rem;
-    line-height: 1;
-    color: var(--clr-ink);
-    background: var(--clr-cream);
-    border: var(--ink-w) solid var(--clr-ink);
-    border-radius: 0.75rem;
-    box-shadow: inset 0 0.5rem 0.5rem -0.375rem rgb(0 0 0 / 0.35);
-
-    > b {
-      font-weight: 400;
-      animation: babel-slots-land 0.35s cubic-bezier(0.2, 1.6, 0.4, 1) both;
-    }
-  }
-  &__strip {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    display: flex;
-    flex-direction: column;
-    animation: babel-slots-spin 0.35s linear infinite;
-    filter: blur(1px);
-
-    > b {
-      display: grid;
-      place-items: center;
-      height: 5.5rem;
-      font-weight: 400;
-    }
-  }
-  &__result {
-    min-height: 4.5rem;
-  }
-  &__won {
-    margin: 0;
-    font-size: 2rem;
-    color: var(--clr-accent-primary);
-    animation: babel-chest-pop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both;
-  }
-  &__net {
-    margin: 0.375rem 0 0;
-    font-family: var(--font-display);
-    font-size: 1.125rem;
-
-    &.is-up {
-      color: var(--clr-still);
-    }
-    &.is-down {
-      color: var(--clr-lose);
-    }
-  }
-}
-@keyframes babel-slots-spin {
-  from {
-    transform: translateY(0);
-  }
-  to {
-    transform: translateY(-50%);
-  }
-}
-@keyframes babel-slots-land {
-  from {
-    transform: translateY(-60%);
-    opacity: 0.4;
-  }
-}
-
 // ── Antesala: the strategy cards' choices (BabelPlanPanel) ──────────
 .babel-plan {
   --panel-tone: var(--babel-strat);
@@ -7366,54 +7079,6 @@ html:not(.mobile) .babel-plan__grid > .babel-plan__row {
     outline-offset: 0.125rem;
   }
 }
-.babel-card-peek {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.25rem;
-  width: min(92vw, 17rem);
-  padding: 1.5rem 1.25rem 1.25rem;
-
-  > .babel-card {
-    width: 100%;
-    min-height: 17rem;
-  }
-  > .btn:not(.modal__close) {
-    width: 100%;
-  }
-}
-// Phones: the whole width, the X on the top right corner
-.mobile .modal .modal__content.babel-card-peek {
-  position: relative;
-  width: calc(100vw - 1.5rem);
-  max-width: none;
-  padding: 3.25rem 1rem 1.5rem;
-
-  > .babel-card {
-    min-height: 16rem;
-  }
-}
-.mobile .babel-card-peek .modal__close {
-  top: 0.625rem;
-  right: 0.625rem;
-}
-// Desktop: the card in the window much bigger (on phones it fills the width)
-html:not(.mobile) .babel-card-peek {
-  width: fit-content;
-  gap: 1.5rem;
-  padding: 2rem 2rem 1.75rem;
-
-  // (the tall card at its own size, zoomed; the window fits it)
-  > .babel-card {
-    zoom: 1.6;
-    width: 12rem;
-    min-height: 16rem;
-  }
-  > .btn {
-    font-size: 1.25rem;
-  }
-}
-
 // A list row's tile: its families' emblems on the corner, smaller
 .babel-mini > .babel-card__families {
   bottom: -0.375rem;
@@ -7985,42 +7650,6 @@ html:not(.mobile) .babel-screen--floor:not(.arcade-screen) .babel-summary-panels
     grid-column: 2;
   }
 }
-// The window with your cards, desktop: kind under kind, each a grid as wide
-// as the window (four narrow columns left one word per line)
-html:not(.mobile) .modal__content.babel-cards-modal {
-  width: min(94vw, 66rem);
-  max-width: none;
-
-  .babel-owned--split,
-  .babel-owned--split.has-bonus,
-  .babel-owned--split.has-bonus.has-strategy,
-  .babel-owned--split.has-bonus.has-strategy.has-event {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: stretch;
-    gap: 0.875rem 1rem;
-    width: 100%;
-  }
-  .babel-owned__column {
-    grid-column: 1 / -1;
-  }
-  // (few of each: strategies and relics share the last row)
-  .has-bonus.has-strategy > .babel-owned__column:nth-last-child(-n + 2) {
-    grid-column: auto;
-
-    .babel-owned__list {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-  .babel-owned__list {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.625rem;
-  }
-  .babel-card--row .babel-card__desc {
-    font-size: 0.8125rem;
-  }
-}
-
 // ── The run's end, desktop: all of it in the window ──────────────────────
 html:not(.mobile) .babel-screen--end:not(.arcade-screen) .babel-v4-panels--end {
   // (four columns came out at both sides of the box; low rows: under the
@@ -8239,63 +7868,9 @@ html:not(.mobile) .babel-screen--end:not(.arcade-screen) .babel-v4-panels--end {
 .babel-gains-panel {
   width: 100%;
 }
-html:not(.mobile) .babel-screen--end .babel-gains-panel {
-  contain: size;
-
-  .babel-gains__list {
-    flex: 1 1 auto;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 0.3125rem 0.5rem;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: thin;
-  }
-  // (its number under the name: beside it, the long names didn't fit)
-  .babel-gains__text {
-    display: contents;
-
-    strong {
-      grid-column: 2 / -1;
-      grid-row: 1;
-      align-self: end;
-    }
-    small {
-      grid-column: 3;
-      grid-row: 2;
-      font-size: 0.6875rem;
-    }
-  }
-  .babel-gains__row {
-    grid-template-columns: auto auto minmax(0, 1fr);
-    grid-template-rows: auto auto;
-    min-height: 2.75rem;
-    padding: 0.1875rem 0.5rem 0.1875rem 0.3125rem;
-    gap: 0.0625rem 0.5rem;
-
-    .babel-mini {
-      width: 1.875rem;
-      height: 1.875rem;
-      font-size: 0.9375rem;
-      grid-row: 1 / -1;
-    }
-    > b {
-      grid-column: 2;
-      grid-row: 2;
-      font-size: 0.9375rem;
-    }
-  }
-}
-
 // ── Trato del diablo: the two cards it gives, face down with their signs
 // spinning, turn over one after the other ────────────────────────────────
 .babel-deal {
-  align-items: center;
-  gap: 1.25rem;
-  width: auto;
-  max-width: min(94vw, 40rem);
-  overflow: hidden;
-  text-align: center;
-
   &__cards {
     display: flex;
     justify-content: center;
@@ -8357,24 +7932,23 @@ html:not(.mobile) .babel-screen--end .babel-gains-panel {
   }
 }
 .mobile .babel-deal {
-  gap: 0.75rem;
-  width: min(94vw, 24rem);
-
   &__cards {
-    flex-direction: column;
     gap: 0.75rem;
     width: 100%;
   }
   &__side {
-    gap: 0.25rem;
-    width: 100%;
+    flex: 1 1 0;
+    gap: 0.375rem;
+    min-width: 0;
   }
   &__label {
     font-size: 0.9375rem;
   }
+  // (both as tall as the longest)
   &__slot {
+    flex: 1 1 auto;
     width: 100%;
-    min-height: 7.25rem;
+    min-height: 15.5rem;
   }
   &__back > span {
     width: 3.75rem;

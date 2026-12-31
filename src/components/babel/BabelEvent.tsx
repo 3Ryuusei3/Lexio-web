@@ -10,7 +10,7 @@ import BabelUpgradePick from "./BabelUpgradePick";
 import BabelUpgradeModal from "./BabelUpgradeModal";
 import useBabelStore from "../../store/useBabelStore";
 import useRoomVote from "../../modes/babel/useRoomVote";
-import { BabelCardsModal } from "../../atoms/BabelFloorBar";
+import BabelCardsModal from "./BabelCardsModal";
 import useMobileLayout from "../../hooks/useMobileLayout";
 import useCaptainName from "../../modes/babel/useCaptainName";
 import useCoverSound from "../../modes/babel/useCoverSound";

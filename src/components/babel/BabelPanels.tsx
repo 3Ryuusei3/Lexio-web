@@ -1,14 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import i18n from "i18next";
 
 import BabelPanel from "../../atoms/BabelPanel";
 import { BossInfoButton, EliteInfoButton } from "../../atoms/BabelBossInfo";
 import StatBox from "../../atoms/StatBox";
 import BossIcon from "../../atoms/BossIcon";
-import BabelCard, { BabelEventRewardCard, formatMultiplier } from "../../atoms/BabelCard";
-import { FamilyGlyph } from "../../atoms/BabelGlyph";
-import { cardFamilies, familyCounts, type OwnedCard } from "../../modes/babel/cards";
+import { formatMultiplier } from "../../atoms/BabelCard";
 import {
   floorClimbPoints,
   floorCoinPoints,
@@ -18,8 +15,14 @@ import {
   runPoints,
 } from "../../modes/babel/economy";
 import { BabelMini, BabelVotes } from "../../atoms/BabelCard";
-import { BabelCardsModal, Coin, HeartIcon } from "../../atoms/BabelFloorBar";
-import { EVENT_GLYPH, eventDescKey, eventRewardParams } from "../../modes/babel/eventRewards";
+import { Coin, HeartIcon } from "../../atoms/BabelFloorBar";
+import BabelCardPeek from "./BabelCardPeek";
+import BabelCardsModal from "./BabelCardsModal";
+import { cardRows } from "../../modes/babel/cardGains";
+import useCardText from "../../modes/babel/useCardText";
+import useGainText from "../../modes/babel/useGainText";
+import useRunCards from "../../modes/babel/useRunCards";
+import { EVENT_GLYPH } from "../../modes/babel/eventRewards";
 import useEventRewards from "../../modes/babel/useEventRewards";
 import useMinion from "../../modes/babel/useMinion";
 import { PATH_COINS, pathImproves } from "../../modes/babel/controller";
@@ -43,7 +46,6 @@ import {
   eliteTier,
   ELITE_BONUS_TIMES,
 } from "../../modes/babel/floors";
-import Modal, { ModalClose } from "../../atoms/Modal";
 
 /** "Tus cartas": each card as a short line (tile, name, effect); the
  *  whole list in a window */
@@ -66,11 +68,22 @@ export function BabelCardsPanel({
   const events = useEventRewards();
   const total = cards.length + events.length;
   const isNew = (id: string) => id === newCardId || newCardIds.includes(id);
+  const isMobile = useMobileLayout();
+  const text = useCardText();
+  // What each one has given so far (asked for by the user)
+  const run = useRunCards();
+  const { signed } = useGainText();
+  const points = useMemo(() => {
+    const by = Object.fromEntries(cardRows(run, "points").map((r) => [r.id, r.gain.points]));
+    return (id: string) =>
+      by[id] ? <b className={by[id] < 0 ? "is-minus" : ""}>{signed(by[id])}</b> : null;
+    // (its words change with the language, as everything here)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [run]);
   const [open, setOpen] = useState(false);
-  // A row tapped: that card, whole, in a window
+  // A row tapped: that card, whole: on a phone, in its drawer; on a
+  // computer, in the window with all of them
   const [peek, setPeek] = useState<string | null>(null);
-  const peeked = peek ? cards.find((c) => c.id === peek) : undefined;
-  const peekedEvent = peek ? events.find((r) => `event:${r.id}` === peek) : undefined;
   return (
     <BabelPanel
       tone="cyan"
@@ -133,22 +146,9 @@ export function BabelCardsPanel({
                         </span>
                       )}
                     </strong>
-                    <small>
-                      {bonus
-                        ? t(`babel.cards.${c.id}.desc`, { n: bonusAmount(c.id, c.power ?? 1) })
-                        : t(
-                        (c.power ?? 1) < 1
-                          ? `babel.cards.${c.id}.descHalf`
-                          : c.upgraded && CARD_BY_ID[c.id]?.upgradable
-                            ? `babel.cards.${c.id}.descUp`
-                            : `babel.cards.${c.id}.desc`,
-                        { defaultValue: t(`babel.cards.${c.id}.desc`) },
-                      )}
-                      {c.upgraded && CARD_BY_ID[c.id]?.kind === "pact" && (
-                        <> · {t("babel.upgrade.perk")}: {t(`babel.cards.${c.id}.perk`)}</>
-                      )}
-                    </small>
+                    <small>{text(c)}</small>
                   </span>
+                  {points(c.id)}
                 </li>
               );
             })}
@@ -160,11 +160,11 @@ export function BabelCardsPanel({
                   className={`babel-cards-panel__item is-event ${r.used ? "is-spent" : ""}`}
                   role="button"
                   tabIndex={0}
-                  onClick={() => setPeek(`event:${r.id}`)}
+                  onClick={() => setPeek(r.id)}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" || e.key === " ") {
                       e.preventDefault();
-                      setPeek(`event:${r.id}`);
+                      setPeek(r.id);
                     }
                   }}
                 >
@@ -176,8 +176,9 @@ export function BabelCardsPanel({
                       {r.used ? <s>{name}</s> : name}
                       {r.used && <span className="babel-card__badge">{t("babel.used")}</span>}
                     </strong>
-                    <small>{t(eventDescKey(r.id, r.tier), eventRewardParams(r, i18n.language))}</small>
+                    <small>{text(r)}</small>
                   </span>
+                  {points(r.id)}
                 </li>
               );
             })}
@@ -192,94 +193,16 @@ export function BabelCardsPanel({
         </>
       )}
       <BabelCardsModal
-        open={open}
-        onClose={() => setOpen(false)}
+        open={open || (!isMobile && !!peek)}
+        cardId={peek}
+        onClose={() => {
+          setOpen(false);
+          setPeek(null);
+        }}
         newCardId={newCardId}
       />
-      {peeked && (
-        <BabelCardPeek
-          cardId={peeked.id}
-          upgraded={peeked.upgraded}
-          power={peeked.power}
-          count={peeked.count}
-          spent={peeked.spent}
-          onClose={() => setPeek(null)}
-        />
-      )}
-      {peekedEvent && (
-        <PeekWindow label={t(`babel.event.${peekedEvent.id}.name`)} onClose={() => setPeek(null)}>
-          <BabelEventRewardCard reward={peekedEvent} variant="tall" />
-        </PeekWindow>
-      )}
+      {isMobile && peek && <BabelCardPeek id={peek} run={run} order="floor" onClose={() => setPeek(null)} />}
     </BabelPanel>
-  );
-}
-
-/** One of your cards, whole (a row of the list tapped) */
-export function BabelCardPeek({
-  cardId,
-  upgraded,
-  power,
-  count,
-  spent,
-  onClose,
-  owned: given,
-}: {
-  cardId: string;
-  upgraded: boolean;
-  power?: number;
-  count?: number;
-  spent?: number;
-  onClose: () => void;
-  /** The cards it goes with (a run in the history), not the run's */
-  owned?: OwnedCard[];
-}) {
-  const { t } = useTranslation();
-  // Its families: what they are and how many of each you have
-  const ownCards = useBabelStore((s) => s.cards);
-  const owned = given ?? ownCards;
-  const families = CARD_BY_ID[cardId]?.bonus ? [] : cardFamilies(cardId);
-  const counts = familyCounts(owned);
-  return (
-    <PeekWindow label={t(`babel.cards.${cardId}.name`)} onClose={onClose}>
-      <BabelCard cardId={cardId} upgraded={upgraded} power={power} count={count} spent={spent} />
-      {families.length > 0 && (
-        <div className="babel-card-peek__families">
-          <ul>
-            {families.map((f) => (
-              <li key={f}>
-                <span className={`babel-family babel-family--${f}`} aria-hidden="true">
-                  <FamilyGlyph family={f} />
-                </span>
-                <strong>{t(`babel.families.${f}`)}</strong>
-                <small>{t("babel.familyInfo.owned", { count: counts[f] ?? 0 })}</small>
-              </li>
-            ))}
-          </ul>
-          <p>{t("babel.familyInfo.desc")}</p>
-        </div>
-      )}
-    </PeekWindow>
-  );
-}
-
-/** The window of one card. Phones: over the whole width, closed with the X on
- *  its corner */
-export function PeekWindow({ label, onClose, children }: { label: string; onClose: () => void; children: React.ReactNode }) {
-  const { t } = useTranslation();
-  const isMobile = useMobileLayout();
-  return (
-    <Modal className="babel-card-peek" label={label} onClose={onClose} closeButton={false}>
-      {isMobile && (
-        <ModalClose onClose={onClose} autoFocus />
-      )}
-      {children}
-      {!isMobile && (
-        <button type="button" className="btn btn--babel" autoFocus onClick={onClose}>
-          {t("common.close")}
-        </button>
-      )}
-    </Modal>
   );
 }
 

@@ -6,7 +6,7 @@
 import Difficulty from "../../types/Difficulty";
 import Mechanics from "../../types/Mechanics";
 import type { BoardSpec, MechanicKey } from "../types";
-import { FATE_HARD, type BabelEffects } from "./cards";
+import { CARD_BY_ID, FATE_HARD, type BabelEffects, type OwnedCard } from "./cards";
 import { BOSS_LIFE_SHARE } from "./bosses";
 import { BOARD_WORDS } from "../infinite";
 import { GROUP_GOAL_MAX, groupTimeFactor } from "../groupGoal";
@@ -298,6 +298,17 @@ const poolFor = (floor: number): MechanicKey[] => {
 /** Floors with a crossroads: in the antesala you choose the normal floor or
  *  its elite version (harder; a rare card and a bonus if you pass it) */
 export const ELITE_FLOORS = [4, 8];
+
+/** The floors a card was picked after: one, or more for the ones that can
+ *  come again (a crown from each elite floor). Runs from before `taken` only
+ *  kept the first; a relic taken twice can only be one from each elite */
+export const takenFloors = (c: Pick<OwnedCard, "id" | "since" | "taken" | "count">): number[] =>
+  c.taken ??
+  (CARD_BY_ID[c.id]?.kind === "relic" && c.count === ELITE_FLOORS.length
+    ? ELITE_FLOORS
+    : c.since === undefined
+      ? []
+      : [c.since]);
 /** Elite floor: goal × this, time × this, and its boss's power (see
  *  bosses.ELITE_RULES) */
 export const ELITE_GOAL = 1.2;

@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 
 import BabelCard from "../../atoms/BabelCard";
 import { useUpgradeText } from "./BabelUpgradePick";
 import { sfxAt } from "../../utils/sfx";
-import Modal from "../../atoms/Modal";
+import BabelStage from "./BabelStage";
 
 interface Props {
   /** Card being improved; null: closed */
@@ -14,7 +14,18 @@ interface Props {
   onClose: () => void;
 }
 
-/** Blacksmith: the hammer hits the card, then the improved card and the change */
+/** Each blow of the hammer, and when the card has turned over (the same
+ *  times as in babelMoments.scss) */
+const BLOWS_MS = [500, 1000, 1500];
+const DONE_MS = 1650;
+
+/** The sparks of a blow: where each one goes, and how far */
+const SPARKS = [
+  [-172, 5.5], [-148, 7], [-120, 5], [-95, 6.5], [-68, 5], [-40, 6.5], [-12, 5], [22, 6], [70, 4.5], [118, 5], [155, 6],
+];
+
+/** Blacksmith: three blows of the hammer on the card, sparks flying, and it
+ *  turns over, improved; under it, the change */
 export default function BabelUpgradeModal({ cardId, resultKey, onClose }: Props) {
   const { t } = useTranslation();
   const [done, setDone] = useState(false);
@@ -22,13 +33,13 @@ export default function BabelUpgradeModal({ cardId, resultKey, onClose }: Props)
   useEffect(() => {
     if (!cardId) return;
     setDone(false);
-    const id = setTimeout(() => setDone(true), 1500);
+    const id = setTimeout(() => setDone(true), DONE_MS);
     // (each blow of the hammer, then the card improved)
     const quiet = sfxAt(
-      [350, "hammer", { volume: 0.5 }],
-      [850, "hammer", { volume: 0.55, rate: 1.06 }],
-      [1350, "hammer", { volume: 0.6, rate: 1.12 }],
-      [1500, "card", { rate: 1.12 }],
+      [BLOWS_MS[0], "hammer", { volume: 0.5 }],
+      [BLOWS_MS[1], "hammer", { volume: 0.55, rate: 1.06 }],
+      [BLOWS_MS[2], "hammer", { volume: 0.65, rate: 1.12 }],
+      [DONE_MS, "card", { rate: 1.12 }],
     );
     return () => {
       clearTimeout(id);
@@ -38,30 +49,38 @@ export default function BabelUpgradeModal({ cardId, resultKey, onClose }: Props)
   if (!cardId) return null;
 
   return (
-    <Modal
-      className="babel-chest babel-upgrade"
+    // (its key: Bendición's second card comes in a drawer of its own)
+    <BabelStage
+      key={`${cardId}:${resultKey}`}
+      className="babel-upgrade"
       label={t("babel.shop.items.blacksmith.name")}
+      title={t(done ? "babel.upgrade.done" : "babel.upgrade.working")}
+      tone={done ? "green" : "gold"}
       onClose={done ? onClose : undefined}
-      closeButton={false}
     >
-      <h2 className="babel-chest__title">
-        {done
-          ? t("babel.upgrade.done", { card: t(`babel.cards.${cardId}.name`) })
-          : t("babel.upgrade.working")}
-      </h2>
       <div className={`babel-upgrade__stage ${done ? "is-done" : ""}`}>
         {done && <div className="babel-chest__burst" aria-hidden="true" />}
+        <div className="babel-upgrade__anvil">
+          <div className="babel-upgrade__card">
+            <BabelCard cardId={cardId} upgraded={done} variant="tall" />
+            {done && <span className="babel-upgrade__flash" aria-hidden="true" />}
+          </div>
+        </div>
+        {/* (they stay a moment after the last blow) */}
+        <span className="babel-upgrade__sparks" aria-hidden="true">
+          {SPARKS.map(([angle, far], i) => (
+            <i key={i} style={{ "--a": `${angle}deg`, "--far": `${far}rem` } as CSSProperties} />
+          ))}
+        </span>
         {!done && (
           <span className="babel-upgrade__hammer" aria-hidden="true">
-            <svg viewBox="0 0 48 48">
-              <path d="M20 6h16l4 6-4 6H20z" />
-              <path d="M26 18h6v26h-6z" />
+            <svg viewBox="0 0 60 120">
+              <path className="is-handle" d="M25 34H35L37 114Q30 120 23 114Z" />
+              <path className="is-head" d="M12 8H42L54 14V30L42 36H12Z" />
+              <path className="is-face" d="M4 5H14V39H4Z" />
             </svg>
           </span>
         )}
-        <div className="babel-upgrade__card">
-          <BabelCard cardId={cardId} upgraded={done} />
-        </div>
       </div>
       <div className={`babel-upgrade__diff ${done ? "is-done" : ""}`}>
         <span className="babel-upgrade__before">{text(cardId).before}</span>
@@ -70,11 +89,6 @@ export default function BabelUpgradeModal({ cardId, resultKey, onClose }: Props)
         </span>
         <span className="babel-upgrade__after">{text(cardId).after}</span>
       </div>
-      {done && (
-        <button type="button" className="btn btn--babel" autoFocus onClick={onClose}>
-          {t("common.close")}
-        </button>
-      )}
-    </Modal>
+    </BabelStage>
   );
 }

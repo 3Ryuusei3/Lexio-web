@@ -48,6 +48,9 @@ html button.drawer__grip:active {
     opacity: 0.7;
   }
 }
+.drawer.is-locked > .drawer__grip {
+  visibility: hidden;
+}
 .drawer__title {
   flex: none;
 }

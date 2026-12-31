@@ -1,7 +1,7 @@
 /**
  * BABEL pieces of the game screen: the boss ribbon over the board, the
- * buttons next to the input (congelar, subir), the captain's strip in rooms
- * and the "tus cartas" window.
+ * buttons next to the input (congelar, subir) and the captain's strip in
+ * rooms.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -20,7 +20,6 @@ import useSecondTicks from "../hooks/useSecondTicks";
 import BabelGlyph from "./BabelGlyph";
 import { BossInfoModal, EliteInfoModal } from "./BabelBossInfo";
 import { tryClimb, useClimbArmed } from "../modes/babel/climbConfirm";
-import BabelOwnedCards from "../components/babel/BabelOwnedCards";
 import { showToast } from "./Toast";
 import Modal, { ModalClose } from "./Modal";
 
@@ -489,29 +488,6 @@ export function BabelInputHint({ babel }: { babel: BabelFloorState }) {
                 floor: Math.min(FLOORS, floor + 1),
               })}
     </small>
-  );
-}
-
-/** "Tus cartas" in a window (during a floor) */
-export function BabelCardsModal({
-  open,
-  onClose,
-  newCardId,
-}: {
-  open: boolean;
-  onClose: () => void;
-  /** Card just picked: tagged NUEVA */
-  newCardId?: string | null;
-}) {
-  const { t } = useTranslation();
-  if (!open) return null;
-  return (
-    <Modal className="babel-cards-modal" label={t("babel.yourCards")} onClose={onClose}>
-      <h2 className="highlight">{t("babel.yourCards")}</h2>
-      <div className="babel-cards-modal__body">
-        <BabelOwnedCards split newCardId={newCardId} />
-      </div>
-    </Modal>
   );
 }
 

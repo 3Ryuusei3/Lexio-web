@@ -412,7 +412,7 @@
     "challengeTooltip": "Click on each challenge to see more information",
     "noChallenges": "THE NEXT LEVEL WILL HAVE NO CHALLENGES",
     "lessTime": "YOU WILL HAVE <span class=\"lost\">{{seconds}} s</span> LESS IN THE NEXT LEVEL",
-    "perfectBonus": "THE <span class=\"tip\">2 MOST USED LETTERS</span> WILL BE <span class=\"tip\">HIGHLIGHTED</span> AND YOU WILL HAVE <span class=\"won\">1\u00a0s EXTRA</span>",
+    "perfectBonus": "THE <span class=\"tip\">2 MOST USED LETTERS</span> WILL BE <span class=\"tip\">HIGHLIGHTED</span> AND YOU WILL HAVE <span class=\"won\">1 s EXTRA</span>",
     "threeStarBonus": "THE MOST USED LETTER WILL BE <span class=\"tip\">HIGHLIGHTED</span>",
     "playLevel": "PLAY LEVEL {{level}}",
     "levelCompleted": "Level {{level}} completed!",
@@ -2160,7 +2160,34 @@
       "hints": "GAVE HINTS",
       "bar": "FILLED THE LEXIO BAR SOONER",
       "lives": "GAVE LIVES",
-      "none": "GIVES NO POINTS"
+      "none": "GIVES NO POINTS",
+      "hintLive": "POINTS YOU WOULD BE MISSING WITHOUT EACH ONE, UP TO FLOOR {{n}}",
+      "byPoints": "BY POINTS",
+      "byFloor": "BY FLOOR",
+      "onFloor": "FLOOR {{n}}",
+      "points": "POINTS",
+      "time": "TIME",
+      "share": "{{n}}% OF THE TOTAL",
+      "average": "AVERAGE PER FLOOR",
+      "taken": "TAKEN ON",
+      "unplayed": "NOT PLAYED YET",
+      "unplayedLong": "NOT PLAYED YET: IT STARTS COUNTING ON THE NEXT FLOOR",
+      "nothingYet": "NOTHING SO FAR",
+      "before": "YOU DIDN'T HAVE IT YET",
+      "ahead": "STILL TO PLAY",
+      "perFloor": {
+        "points": "POINTS ON EACH FLOOR",
+        "seconds": "SECONDS ON EACH FLOOR",
+        "coins": "COINS ON EACH FLOOR"
+      },
+      "best": "BEST FLOOR",
+      "place": "RANK",
+      "placeOf": "{{n}} OF {{total}}",
+      "floorsWith": "FLOORS WITH IT",
+      "floorShare": "{{n}}% OF THE FLOOR",
+      "onFloors": "FLOORS {{list}} AND {{last}}",
+      "prevCard": "PREVIOUS CARD",
+      "nextCard": "NEXT CARD"
     },
     "trial": {
       "loading": "GETTING THE TEST READY…",
@@ -2220,6 +2247,9 @@
       "0": "MINION",
       "1": "ELITE",
       "2": "FINAL BOSS"
+    },
+    "stage": {
+      "continue": "CONTINUE"
     }
   },
   "arcade": {
