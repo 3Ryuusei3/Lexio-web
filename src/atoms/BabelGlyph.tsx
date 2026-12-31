@@ -1114,6 +1114,13 @@ SHAPES.lexioClock = (
     <path {...st(2.8)} d="M20 10V2.5M17.3 5.2 20 2.5l2.7 2.7" />
   </>
 );
+// Rebobinar: two triangles going back
+SHAPES.rewind = (
+  <>
+    <path {...fill} d="M12.4 4.2v15.6L1.6 12z" />
+    <path {...fill} d="M22.6 4.2v15.6L11.8 12z" />
+  </>
+);
 // Fiebre LEXIO: a thermometer, full
 SHAPES.fever = (
   <>

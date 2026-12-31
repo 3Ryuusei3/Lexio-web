@@ -45,8 +45,7 @@ const gauge = (to: number, l: string, c: string) =>
 const cross = (d: number, x = 60, y = 36, s = 20) =>
   `<path class="a" style="--n:rule-in;--d:${d}s" d="M${x-s} ${y-s}l${2*s} ${2*s}M${x+s} ${y-s}l${-2*s} ${2*s}" stroke="#f85091" stroke-width="7" stroke-linecap="round"/>`;
 
-/** (`same`: the only word in them) */
-const ART: Record<EraRuleId, (same: string) => string> = {
+const ART: Record<EraRuleId, () => string> = {
   goldTile: () =>
     tile(18,25,"M")+tile(48,25,"E")+tile(78,25,"S")+`<g class="a" style="--n:rule-in"><rect x="46.5" y="23.5" width="26" height="26" rx="7" fill="none" stroke="#24004a" stroke-width="1.5"/><rect x="48" y="25" width="23" height="23" rx="5.75" fill="none" stroke="#ffcc1f" stroke-width="2"/><g transform="rotate(-6 49 25)"><rect x="43.5" y="19.5" width="11" height="11" rx="3" fill="#ffcc1f" stroke="#24004a" stroke-width="1.25"/><text x="49" y="25.3" font-size="8" fill="#24004a">X</text></g></g>`+big(88,13,"×2","#ffcc1f","in",1),
   spyglass: () =>
@@ -57,14 +56,14 @@ const ART: Record<EraRuleId, (same: string) => string> = {
     gauge(12,"−5","#1ae940"),
   quickHints: () =>
     word()+hint(C1,"C",0.5)+hint(C3,"S",0.8)+hint(C2,"A",1.1)+hint(C4,"A",1.4),
-  secondFill: (same) =>
-    track(14,92)+bar(14,92,"--n:rule-fillbar;--t:1.6s;--d:.4s")+big(60,60,same,"#1ae940","up",1.7,14),
+  secondFill: () =>
+    track(14,92,40)+bar(14,30,"--n:rule-wx;--from:0;--t:.7s;--d:.4s",40)+big(60,20,"20 %","#1ae940","in",0.9,24),
   longLexio: () =>
-    track(14,92,38)+bar(14,92,"--n:rule-wx;--from:.5;--t:.8s",38,"#ff9d3d")+`<g class="a" style="--n:rule-jig;--d:.6s">${lexioX(18,4)}</g>`+big(82,20,"24 s","#ffcc1f","in",1.2,20),
+    lexioX(8,20)+[52,82].map((x,i)=>empty(x,25)+hint(x,"AS"[i],0.6+i*0.35)).join(""),
   perfectBonus: () =>
     `<text x="34" y="38" font-size="22" fill="#fff6dc">90 %</text><path class="a" style="--n:rule-in;--t:.5s;--d:.7s" d="M84 12l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="#ffcc1f" stroke="#24004a" stroke-width="2"/>`,
   longCombo: () =>
-    track(14,92,40)+bar(14,92,"--n:rule-wx;--from:.6;--t:.6s",40,"#1dffee")+`<text class="a" style="--n:rule-out;--t:.2s" x="60" y="20" font-size="20" fill="#c9b8ea">5 s</text>`+big(60,20,"8 s","#1dffee","in",0.8,24),
+    [0,1,2,3,4,5].map(k=>empty(12.5+k*16,8,15)).join("")+track(14,92,42)+bar(14,92,"--n:rule-wx;--from:.4;--t:.7s",42)+big(60,52,"×2","#1ae940","in",1,24),
   goldenWords: () =>
     [5,27,49].map((y,i)=>[0,1,2,3,4].map(k=>empty(20.5+k*16,y,15)).join("")+`<rect class="a" style="--n:rule-in;--d:${.5+i*.3}s" x="18.5" y="${y-2}" width="83" height="19" rx="3.5" fill="none" stroke="#ffcc1f" stroke-width="2.5"/>`).join(""),
   spareTime: () =>
@@ -84,12 +83,12 @@ const ART: Record<EraRuleId, (same: string) => string> = {
   noTip: () =>
     clock(32,36,"20")+`<text x="90" y="37" font-size="22" fill="#ffcc1f">+40</text>`+cross(0.8,90,36,17),
   shortCombo: () =>
-    track(14,92,40)+`<g class="a" style="transform-origin:0 50%;--n:rule-sh;--t:.5s"><rect x="14" y="40" width="92" height="14" rx="7" fill="#f85091" stroke="#24004a" stroke-width="2"/></g><text class="a" style="--n:rule-out;--t:.2s" x="60" y="20" font-size="20" fill="#c9b8ea">5 s</text>`+big(60,20,"4 s","#ff7aac","in",0.8,24),
+    [0,1,2,3].map(k=>empty(28.5+k*16,8,15)).join("")+track(14,92,42)+`<g class="a" style="transform-origin:0 50%;--n:rule-sh;--t:.5s"><rect x="14" y="42" width="92" height="14" rx="7" fill="#ffcc1f" stroke="#24004a" stroke-width="2"/></g>`+big(84,52,"½","#ff7aac","in",0.9,24),
 };
 
 /** Its drawing, starting `delay` seconds later */
-export const eraRuleArt = (id: EraRuleId, same: string, delay = 0) =>
-  ART[id](same)
+export const eraRuleArt = (id: EraRuleId, delay = 0) =>
+  ART[id]()
     .replace(/--d:([\d.]+)s/g, (_, d) => `--d:${(Number(d) + delay).toFixed(2)}s`)
     // (the ones with no time of their own)
     .replace(/class="a" style="(?![^"]*--d:)/g, `class="a" style="--d:${(0.6 + delay).toFixed(2)}s;`);

@@ -54,7 +54,7 @@ interface RunMessage {
 
 type LiveMessage = Omit<ArcadeLive, "mode"> & {
   mode:
-    | (Pick<LexioRun, "multiplier" | "super" | "tier" | "since" | "sign" | "ext"> & { msLeft: number })
+    | (Pick<LexioRun, "multiplier" | "super" | "tier" | "since" | "sign"> & { msLeft: number })
     | null;
   /** The host's clock when it was sent (missing: an older app) */
   now?: number;
@@ -84,7 +84,7 @@ const keyOf = (m: RunMessage) => JSON.stringify({ ...m, startedAgoMs: 0 });
 const liveMessage = (live: ArcadeLive): LiveMessage => {
   const now = Date.now();
   if (!live.mode) return { ...live, mode: null, now };
-  // (`since` only tells one step from the next: its big sign and the clock
+  // (`since` only tells MODO from SÚPER LEXIO: its sign and the clock
   // that stops meanwhile, on every phone)
   const { until, ...mode } = live.mode;
   return { ...live, mode: { ...mode, msLeft: Math.max(0, until - now) }, now };

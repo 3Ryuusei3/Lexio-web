@@ -2,10 +2,12 @@
  * The pictures of each mode's "cómo se juega" (the texts are in
  * onboarding.<mode>.s<n> of the i18n files: h title, p text, note).
  */
-import LexioBulbs from "../../components/game/LexioBulbs";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
+import logo from "../../assets/lexio-logo.svg";
+import LexioBar from "../../components/game/LexioBar";
+import { LEXIO_MARK, LEXIO_STEPS } from "../../modes/arcade/lexio";
 import type { HowtoMode } from "../../utils/howtoSeen";
 import { MODE_SYMBOL } from "../modeSymbols";
 import {
@@ -221,22 +223,18 @@ export function useSlides(mode: HowtoMode): ReactNode[] {
             <Pill>{ill("goldenBar")}</Pill>
           </Row>
         </Col>,
-        // The bar as it is: the field filling with yellow stripes, then the
-        // board in MODO LEXIO
-        <Col gap={12}>
-          <div className="ob-lexfield" style={{ "--p": 72 } as React.CSSProperties}>
-            <span>{ill("typeHere")}</span>
-            <em>{t("arcade.combo", { n: 3 })}</em>
-          </div>
+        // The bar as it is: the field filling with its stripes, and the board
+        // in MODO LEXIO
+        <Col gap={20}>
+          <LexioFieldArt fill={44} text={ill("typeHere")} />
           <Arrow />
-          <LexioScene ribbon={t("arcade.lexioMode", { x: 2 })} pill="×2 · 8 s" />
+          <LexioScene sign="arcade.lexioSign" x={2} fill={72} tier={1} />
         </Col>,
-        // SÚPER LEXIO: in MODO LEXIO the bar charges again (red, at the
-        // bottom); full in time, the next step's colour
-        <Col gap={12}>
-          <LexioScene ribbon={t("arcade.lexioMode", { x: 2 })} pill="×2 · 4 s" charge={85} small />
+        // SÚPER LEXIO: the same bar, to its end
+        <Col gap={20}>
+          <LexioFieldArt fill={92} tier={1} text={ill("typeHere")} />
           <Arrow />
-          <LexioScene ribbon={t("arcade.superMode", { x: 4 })} pill={t("arcade.superPill", { x: 4, s: 10 })} super />
+          <LexioScene sign="arcade.superSign" x={3} fill={100} tier={2} />
         </Col>,
         <Col gap={18}>
           <Row gap={10}>
@@ -574,32 +572,29 @@ export function useSlides(mode: HowtoMode): ReactNode[] {
   }
 }
 
-/** A piece of the game in MODO LEXIO (or SÚPER): the page behind, and the
- *  box with its bulbs */
-function LexioScene({
-  ribbon,
-  pill,
-  charge,
-  small,
-  super: isSuper,
-}: {
-  ribbon: string;
-  pill: string;
-  /** The charge towards SÚPER LEXIO (0–100) */
-  charge?: number;
-  small?: boolean;
-  super?: boolean;
-}) {
+/** The field with the LEXIO bar, as in the game (`fill`: 0–100) */
+function LexioFieldArt({ fill, tier = 0, text }: { fill: number; tier?: number; text?: string }) {
   return (
-    <div className={`ob-lexscene ${isSuper ? "is-super" : ""} ${small ? "is-small" : ""}`}>
-      <div className="ob-lexscene__box">
-        <LexioBulbs tier={isSuper ? 2 : 1} small />
-        <b className="ob-lexscene__ribbon">{ribbon}</b>
-        <div className="ob-lexscene__field">
-          <em>{pill}</em>
-          {charge != null && <u style={{ "--c": charge } as React.CSSProperties} />}
-        </div>
-      </div>
+    <div className="ob-lexfield">
+      <LexioBar fill={fill / 100} mark={LEXIO_MARK} steps={LEXIO_STEPS} tier={tier} />
+      {text && <span>{text}</span>}
+    </div>
+  );
+}
+
+/** A piece of the game in MODO LEXIO (1) or in SÚPER LEXIO (2): its box, its
+ *  sign and the field */
+function LexioScene({ sign, x, fill, tier }: { sign: string; x: number; fill: number; tier: number }) {
+  const { t } = useTranslation();
+  const [before, after = ""] = t(sign).split("*");
+  return (
+    <div className={`ob-lexscene ${tier >= 2 ? "is-super" : ""}`}>
+      <b className="ob-lexscene__sign">
+        {before.trim()}
+        <img src={logo} alt="LEXIO" />
+        {after.trim()} <small>×{x}</small>
+      </b>
+      <LexioFieldArt fill={fill} tier={tier} />
     </div>
   );
 }

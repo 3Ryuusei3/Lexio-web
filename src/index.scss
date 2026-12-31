@@ -49,11 +49,7 @@
   --clr-win: #1dffee;
   --clr-win-dim: #74fef2;
   --clr-win-highlight: #0196b4;
-  // MODO / SÚPER / HIPER LEXIO: what each step adds, yellow bulbs, red ones
-  // (the same in LexioBulbs) and the box's colour
-  --lexio-1: #ffd84a;
-  --lexio-2: #ff4b55;
-  --lexio-3: #a12be0;
+  // (HIPER LEXIO, only in games from before December 2026)
   --lexio-3-lit: #b978ff;
   --clr-tip: #b3d7fb;
   // (the letters shown of a word still to be found; the light blue stays for
@@ -62,7 +58,7 @@
   // (another player's words in a room, everywhere: mint)
   --clr-other: #86dcb0;
   // (TERMINAR and SUBIR, beside the field)
-  --clr-curtain: #a3164a;
+  --clr-finish: #1fe5e5;
   --clr-tip-dim: #b3d7fb77;
   --clr-still: #1ae940;
   --clr-still-dim: #3ef35f;
@@ -253,9 +249,8 @@ a {
 // with a border: add them here (or set background-clip: padding-box).
 .btn,
 .screen-ribbon,
-.lexio-ribbon,
 .lexio-sign,
-.lexio-field__gain,
+.lexio-tag,
 .round-timer,
 .round-timer__face,
 .countdown-ready,
@@ -429,6 +424,19 @@ button,
         background-color: var(--clr-babel);
       }
     }
+  }
+}
+
+// (BABEL's and INFINITO's buttons — the cards, the elite's ribbon… — and
+// FIESTA's list of games tell seconds, always «10 s» with a small s: their texts come in capitals already)
+button[class*="babel"],
+button[class*="arcade"],
+button[class*="boss-info"],
+button.fiesta-picker__game {
+  text-transform: none;
+
+  span {
+    text-transform: none;
   }
 }
 
@@ -11960,34 +11968,22 @@ html:not(.mobile) .arcade-screen--lost .arcade-breakdown {
   min-width: 0;
   max-width: 28rem;
 
+  // (over the bar, see-through)
   > input {
+    position: relative;
+    z-index: 1;
     flex: 1 1 auto;
     min-width: 0;
     max-width: none;
     margin: 0 !important;
-    padding-right: 6.5rem;
-    background-image: repeating-linear-gradient(
-      -45deg,
-      #ffcc1f 0 0.5rem,
-      #ffdc5e 0.5rem 1rem
-    );
-    background-repeat: no-repeat;
-    background-size: var(--fill, 0%) 100%;
-    transition: background-size 0.35s ease;
-  }
-  // MODO LEXIO: all in yellow, under a see-through field
-  &.is-on > input {
-    position: relative;
-    z-index: 1;
-    color: var(--clr-ink);
-    caret-color: var(--clr-ink);
+    padding-right: 2.75rem;
     background: transparent;
-    box-shadow: inset 0 0.25rem 0 rgba(255, 255, 255, 0.4);
-
-    &::placeholder {
-      color: var(--clr-ink);
-      opacity: 0.75;
-    }
+    box-shadow: none;
+  }
+  // (over the yellow, its usual grey could hardly be read)
+  > input::placeholder {
+    color: var(--clr-ink);
+    opacity: 0.75;
   }
 }
 // The room's main screen: just the bar (no one types there)
@@ -11996,76 +11992,101 @@ html:not(.mobile) .arcade-screen--lost .arcade-breakdown {
   text-align: center;
   caret-color: transparent;
 }
-.lexio-field__run {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  background: var(--clr-accent-primary);
-  border-radius: 0.875rem;
-  overflow: hidden;
-  pointer-events: none;
-}
 .mobile .lexio-field > input {
   padding-right: 0.75rem;
 }
-.lexio-field__pill {
+// The LEXIO bar (components/game/LexioBar; chosen by the user among many
+// mock-ups): plain yellow from the left; in SÚPER LEXIO, stripes in its words' yellows,
+// as wide as the box's (the user), sweep over it. Its marks ride the field's top edge
+.lexio-bar {
   position: absolute;
-  // (above the field, which MODO LEXIO lifts over its colour, and its ring)
-  z-index: 6;
-  top: 50%;
-  right: 0.5rem;
-  translate: 0 -50%;
-  padding: 0.125rem 0.5rem;
-  font-size: 0.75rem;
-  line-height: 1.2;
-  white-space: nowrap;
-  color: var(--clr-accent-primary);
-  background: var(--clr-ink);
-  border-radius: 999px;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background-color: var(--clr-cream);
+  border-radius: 0.875rem;
   pointer-events: none;
-}
-// MODO LEXIO / SÚPER LEXIO: a word's extra second. A "+1 S" over the
-// pill that rises and goes
-.lexio-field__gain {
-  position: absolute;
-  z-index: 7;
-  top: 0;
-  right: 0.75rem;
-  padding: 0.0625rem 0.5rem;
-  font-size: 0.875rem;
-  line-height: 1.2;
-  white-space: nowrap;
-  color: var(--clr-ink);
-  background: var(--clr-accent-primary);
-  border: 0.125rem solid var(--clr-ink);
-  border-radius: 999px;
-  box-shadow: 0 0.125rem 0 var(--clr-ink);
-  pointer-events: none;
-  animation: lexio-gain 1s ease-out forwards;
+  contain: strict;
 
-  &.is-super {
-    background: var(--clr-cream);
+  > i {
+    position: absolute;
+    inset: 0 auto 0 0;
+  }
+  &__fill {
+    background: var(--clr-accent-primary);
+    transition: width 0.35s ease;
+  }
+  &__super {
+    background: repeating-linear-gradient(
+      135deg,
+      #f0b400 0 2.5rem,
+      #ffcc1f 2.5rem 5rem,
+      #ffd95a 5rem 7.5rem
+    );
+    transition: width 0.7s cubic-bezier(0.3, 0, 0.2, 1);
+  }
+  // (short: a whole line crossed out what is written there)
+  > &__notch {
+    bottom: auto;
+    width: 0.125rem;
+    height: 0.5rem;
+    margin-left: -0.0625rem;
+    background: var(--clr-ink);
+  }
+  // (utils/lexioFx moves it, once)
+  > &__shine {
+    width: 30%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), transparent);
+    transform: translateX(-120%) skewX(-20deg);
   }
 }
-@keyframes lexio-gain {
-  0% {
-    opacity: 0;
-    transform: translateY(0.25rem) scale(0.7);
+.lexio-tag {
+  position: absolute;
+  z-index: 6;
+  top: 0;
+  display: grid;
+  place-items: center;
+  height: 1.7em;
+  padding: 0 0.45em;
+  font-weight: 400;
+  font-size: 0.9375rem;
+  line-height: 1;
+  white-space: nowrap;
+  color: #c39bff;
+  background: #3a0078;
+  border: 0.125rem solid var(--clr-ink);
+  border-radius: 0.4375rem;
+  pointer-events: none;
+  translate: -50% -74%;
+  transition:
+    background-color 0.3s,
+    color 0.3s;
+
+  &--super {
+    right: 0.625rem;
+    translate: 0 -74%;
   }
-  18% {
-    opacity: 1;
-    transform: translateY(-0.75rem) scale(1.15);
+  &.is-lit {
+    font-size: 1.3125rem;
+    color: var(--clr-ink);
+    background: var(--clr-accent-primary);
+    box-shadow: 0 0.125rem 0 var(--clr-ink);
   }
-  35% {
-    transform: translateY(-0.875rem) scale(1);
+  &--super.is-lit {
+    color: var(--clr-accent-primary);
+    background: var(--clr-ink);
   }
-  75% {
-    opacity: 1;
-    transform: translateY(-1rem);
+}
+.mobile .lexio-tag {
+  padding: 0 0.35em;
+  font-size: 0.8125rem;
+  translate: -50% -62%;
+
+  &--super {
+    translate: 0 -62%;
   }
-  100% {
-    opacity: 0;
-    transform: translateY(-1.5rem);
+  &.is-lit {
+    font-size: 1.0625rem;
   }
 }
 
@@ -12095,8 +12116,8 @@ html:not(.mobile) .arcade-screen--lost .arcade-breakdown {
     --sign-bg: var(--clr-lose);
     --sign-fg: var(--clr-cream);
   }
-  // MODO LEXIO (and SÚPER LEXIO once more): it comes often, in the middle of a run of words. Quicker, a
-  // little smaller, and the board stays as it is behind
+  // MODO LEXIO: in the middle of a run of words, so quicker, and the board
+  // stays as it is behind. Yellow stripes
   &--step {
     --sign-ms: 1.1s;
 
@@ -12105,11 +12126,37 @@ html:not(.mobile) .arcade-screen--lost .arcade-breakdown {
       display: none;
     }
     .lexio-sign {
-      font-size: 2.25rem;
+      background: repeating-linear-gradient(-45deg, #ffcc1f 0 0.7rem, #ffdc5e 0.7rem 1.4rem);
+      background-clip: padding-box;
+    }
+  }
+  // SÚPER LEXIO: purples
+  &--super {
+    --sign-fg: var(--clr-accent-primary);
 
-      small {
-        font-size: 1.5rem;
-      }
+    .lexio-sign {
+      background: repeating-linear-gradient(-45deg, #43147f 0 0.5rem, #24004a 0.5rem 1rem);
+      background-clip: padding-box;
+    }
+  }
+  // (both, in a line: with the game's logo, a bit taller than the letters)
+  &--step .lexio-sign,
+  &--super .lexio-sign {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.5rem 1.25rem;
+    font-size: 2.125rem;
+    white-space: nowrap;
+
+    small {
+      font-size: 1.5rem;
+    }
+    img {
+      display: block;
+      width: auto;
+      height: 1.32em;
+      margin: -0.1em 0;
     }
   }
   // A perfect level: green, as the perfect word list
@@ -12155,10 +12202,9 @@ html:not(.mobile) .arcade-screen--lost .arcade-breakdown {
     --ray: rgba(255, 157, 61, 0.32);
   }
 }
-// (SÚPER / HIPER LEXIO come often: just the sign over a flat, light shade. No
+// (SÚPER LEXIO: just the sign over a flat, light shade. No
 // turning rays nor white flash: too much, and slow on old phones)
 .lexio-sign-layer--super,
-.lexio-sign-layer--hyper,
 .lexio-sign-layer--twist {
   .lexio-sign-layer__rays {
     display: none;
@@ -12334,9 +12380,6 @@ html.mobile body:has(.keyboard-reserve) > .lexio-sign-layer {
 body:has(> .lexio-sign-layer--perfect) > .lexio-sign-layer:not(.lexio-sign-layer--perfect) {
   display: none;
 }
-.mobile .lexio-sign-layer--step .lexio-sign {
-  font-size: 1.625rem;
-}
 .mobile .lexio-sign {
   font-size: 1.875rem;
   padding: 0.5rem 1.125rem;
@@ -12353,6 +12396,18 @@ body:has(> .lexio-sign-layer--perfect) > .lexio-sign-layer:not(.lexio-sign-layer
     max-width: 92vw;
     white-space: normal;
     text-align: center;
+  }
+}
+.mobile .lexio-sign-layer:is(.lexio-sign-layer--step, .lexio-sign-layer--super) .lexio-sign {
+  flex-direction: row;
+  gap: 0.4rem;
+  max-width: none;
+  padding: 0.45rem 0.9rem;
+  font-size: 1.375rem;
+  white-space: nowrap;
+
+  small {
+    font-size: 1.0625rem;
   }
 }
 // ¡VIDA EXTRA!: it stays longer (LIFE_SIGN_MS)
@@ -12381,136 +12436,91 @@ body:has(> .lexio-sign-layer--perfect) > .lexio-sign-layer:not(.lexio-sign-layer
     rotate: -6deg;
   }
 }
-// MODO LEXIO: a frame of light bulbs around the board's box (LexioBulbs):
-// every other one lit; in SÚPER, the rest too, in red; in HIPER, its frame
-// turns from ink to curtain red and the box itself changes colour. The page and the words, as always (chosen by the
-// user, December 2026, after stripes and gradients: too many colours). They
-// light up once around as a step comes in; then, still.
-.game__container.is-lexio-mode {
+// MODO LEXIO, SÚPER LEXIO: the box's own purple a bit darker, and darker still,
+// with very wide stripes that hardly show; SÚPER LEXIO also lights up its
+// border (chosen by the user). It changes as the sign goes and stays till the
+// level ends: nothing blinks nor moves
+.game__container.has-lexio {
   position: relative;
-  transition: background-color 0.6s ease;
+  isolation: isolate;
+  transition:
+    background-color 0.8s ease,
+    border-color 0.8s ease;
 
-  &.is-lexio-hyper {
-    background-color: var(--lexio-3);
-    // (once its sign has gone, with the bulbs)
-    transition-delay: 1.25s;
-  }
-}
-.lexio-bulbs {
-  position: absolute;
-  z-index: 0;
-  max-width: none;
-  overflow: visible;
-  pointer-events: none;
-
-  // (a stretch at a time, on or off: 16 repaints in all)
-  .is-coming {
-    animation: lexio-bulb 0.05s steps(1) backwards;
-    animation-delay: calc(var(--wait, 0ms) + var(--s) * 60ms);
-  }
-  &.is-after-sign {
-    --wait: 1250ms;
-  }
-  // (with the box's colour, once HIPER's sign has gone)
-  &.is-after-sign &__curtain {
-    animation: lexio-curtain 0.5s 1.25s ease-out backwards;
-  }
-}
-@keyframes lexio-curtain {
-  from {
-    opacity: 0;
-  }
-}
-@keyframes lexio-bulb {
-  from {
-    visibility: hidden;
-  }
-}
-.lexio-ribbon {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  translate: -50% -50%;
-  z-index: 3;
-  padding: 0.125rem 0.875rem;
-  font-size: 1.25rem;
-  white-space: nowrap;
-  color: var(--clr-ink);
-  background: var(--clr-accent-primary);
-  border: var(--ink-w-lg) solid var(--clr-ink);
-  border-radius: 0.75rem;
-  box-shadow: 0 0.25rem 0 var(--clr-ink);
-  rotate: -2deg;
-  overflow: hidden;
-  // shoots in from the left (a bit past its place and back), a punch, and
-  // a shine crosses it
-  animation: lexio-ribbon-in 0.8s linear both;
-
-  &::after {
+  &::before {
     content: "";
     position: absolute;
-    inset: -50% auto -50% 0;
-    width: 35%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.7), transparent);
-    transform: translateX(-150%) skewX(-20deg);
-    animation: lexio-shine 0.8s ease-in-out both;
+    inset: 0;
+    z-index: -1;
+    background: repeating-linear-gradient(
+      -45deg,
+      transparent 0 2.5rem,
+      rgba(36, 0, 74, 0.16) 2.5rem 5rem
+    );
+    border-radius: 0.9rem;
+    opacity: 0;
+    transition: opacity 0.8s ease;
     pointer-events: none;
   }
-}
-@keyframes lexio-ribbon-in {
-  0% {
-    opacity: 0;
-    transform: translateX(-60vw) scale(0.8);
-    animation-timing-function: cubic-bezier(0.34, 1.4, 0.64, 1);
+  &.is-lexio-mode {
+    background-color: #6428b0;
+
+    &::before {
+      opacity: 0.55;
+    }
   }
-  8% {
-    opacity: 1;
-  }
-  40% {
-    transform: translateX(0) scale(1.25);
-    animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
-  }
-  65%,
-  100% {
-    transform: translateX(0) scale(1);
+  &.is-lexio-super {
+    background-color: #4d1a94;
+    border-color: var(--clr-accent-primary);
+
+    &::before {
+      opacity: 1;
+    }
   }
 }
-// ── SÚPER LEXIO: the bar filled again during MODO LEXIO ──────────────────
-// The charge towards the next step: the whole field, from the left
-.lexio-field__super {
-  position: absolute;
-  inset: 0;
-  background: #ff9d2e;
-  transform: translateX(calc(var(--super, 0%) - 100%));
-  transition: transform 0.3s ease;
-}
-// A boss's or an elite's floor: on the bottom edge (on top is their name, and
-// the boss's phase)
-html:not(.mobile) .game__container:is(.is-boss, .is-elite) > .lexio-ribbon {
-  top: auto;
-  bottom: 0;
-  translate: -50% 50%;
-}
-// Its ribbon: bigger, it lands with a bounce
-.lexio-ribbon.lexio-ribbon--super {
-  font-size: 1.5rem;
-  rotate: 2deg;
-  animation: lexio-super-in 0.45s cubic-bezier(0.34, 1.4, 0.64, 1);
-}
-@keyframes lexio-super-in {
-  0% {
-    scale: 1.5;
-    opacity: 0;
-  }
-  60% {
-    scale: 0.96;
-    opacity: 1;
-  }
-}
-// Words found in MODO / SÚPER / HIPER LEXIO: as any other found word, and
-// their ×N tells the step
+// Words found in MODO LEXIO or in SÚPER LEXIO: wide stripes behind their tiles,
+// never on them (the user), of two yellows or of three, and their ×N. Those
+// from before stay plain, and the golden ones, golden. Another player's: theirs
+// in mint
 .word.active.word--lexio {
   position: relative;
+}
+.word.active:is(.word--modo, .word--super):not(.word--golden):not(.word--stolen) {
+  --row-w: 1.35rem;
+  --row-1: #ffcc1f;
+  --row-2: #ffd95a;
+  --row-3: #f0b400;
+
+  &.word--other {
+    --row-1: #86dcb0;
+    --row-2: #9ee6c1;
+    --row-3: #6fcd9e;
+  }
+}
+// (phones: just a strip shows beside the letters. The stripes start on the
+// left, so that it always has two tones)
+.mobile .word.active:is(.word--modo, .word--super):not(.word--golden):not(.word--stolen) {
+  --row-w: 0.8rem;
+}
+html .word.active.word--modo:not(.word--golden):not(.word--stolen) {
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--row-1) 0 var(--row-w),
+    var(--row-2) var(--row-w) calc(var(--row-w) * 2)
+  );
+}
+html .word.active.word--super:not(.word--golden):not(.word--stolen) {
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--row-3) 0 var(--row-w),
+    var(--row-1) var(--row-w) calc(var(--row-w) * 2),
+    var(--row-2) calc(var(--row-w) * 2) calc(var(--row-w) * 3)
+  );
+}
+.word--super > .word__lexio-tag,
+.word--super .word__lexio-tag:not(.word__golden-tag) {
+  color: var(--clr-accent-primary);
+  background: var(--clr-ink);
 }
 .word__lexio-tag {
   position: absolute;
@@ -12703,21 +12713,8 @@ html:not(.mobile) .game__container:is(.is-boss, .is-elite) > .lexio-ribbon {
 
 // Cómo jugar a INFINITO: TERMINAR, as in the game
 .howto-chip--finish {
-  color: var(--clr-cream);
-  background: var(--clr-curtain);
-}
-// MODO LEXIO's ribbon takes the place of the board's banner
-.game__container.is-lexio-mode .warning-message {
-  visibility: hidden;
-}
-// Phones: the pill sits on the field's top edge, so the placeholder fits
-.mobile .lexio-field__pill {
-  top: 0;
-  right: 0.75rem;
-  // (sits on the field's edge, clear of its yellow ring)
-  translate: 0 -85%;
-  border: 0.125rem solid var(--clr-accent-primary);
-  font-size: 0.6875rem;
+  color: var(--clr-ink);
+  background: var(--clr-finish);
 }
 .mobile .babel-input-row .arcade-finish-btn {
   padding-inline: 0.5rem !important;
@@ -13222,7 +13219,9 @@ html:not(.mobile) .arcade-rules-panel {
 // Seconds won or lost in the field (LARGUITAS, CRISTAL): they jump up and go
 .lexio-field__clock {
   position: absolute;
-  top: -0.25rem;
+  // (over the ×3 on that edge)
+  z-index: 9;
+  top: -2.6rem;
   right: 1rem;
   padding: 0.0625rem 0.4375rem;
   font-size: 0.8125rem;
@@ -13491,15 +13490,6 @@ h5:has(> .fit-text),
     scale: 1.05;
   }
 }
-// Phones: no MODO LEXIO ribbon (it covered the one on top and there's no
-// room); the box's colour, the field's and its pill (×2 · 7 S) carry it
-// Phones: no room to keep it; MODO LEXIO's shoots in, stays a moment and
-// goes (SÚPER LEXIO has its big sign)
-// (no room for it to stay: the sign tells the step, and the pill keeps it)
-.mobile .lexio-ribbon {
-  display: none;
-}
-
 // The numbers' row breathes a little before what comes under it (the panels'
 // labels sit on their top edge), in every mode
 .stat-grid:not(:last-child) {
@@ -15738,8 +15728,7 @@ html:not(.mobile) .game__container--home > .h-section > .home__container.home__c
 // ===========================================================================
 // Phones, playing: the field is the board's foot. It goes from side to side,
 // glued to the box's border (one line between them, not two boxes one inside
-// the other), in every mode; MODO LEXIO's frame lies over its edges, so
-// nothing changes size when a step comes in or goes (asked for by the user)
+// the other), in every mode, and always the same size (asked for by the user)
 // ===========================================================================
 .mobile body.kb-reserve .game__container:has(> .game__header) {
   --foot-radius: calc(1.125rem - var(--ink-w));
@@ -15766,8 +15755,6 @@ html:not(.mobile) .game__container--home > .h-section > .home__container.home__c
   > .babel-input-plain > input,
   > .babel-input-row > input,
   > .babel-input-row > .lexio-field > input {
-    // (under MODO LEXIO's frame)
-    z-index: 0;
     max-width: none;
     height: 2.875rem;
     padding-inline: 1rem;
@@ -15776,16 +15763,8 @@ html:not(.mobile) .game__container--home > .h-section > .home__container.home__c
     // (always focused while playing: a ring around it was a second frame)
     outline: 0;
   }
-  > .babel-input-row > .lexio-field > .lexio-field__run {
+  > .babel-input-row > .lexio-field > .lexio-bar {
     border-radius: 0 0 var(--foot-radius) var(--foot-radius);
-    animation: none;
-  }
-  > .lexio-bulbs {
-    z-index: 1;
-  }
-  // (half on the field: any higher it covered the last row)
-  > .babel-input-row > .lexio-field > .lexio-field__pill {
-    translate: 0 -50%;
   }
   // TERMINAR, SUBIR, the cards: the foot's right end
   > .babel-input-row > button {
@@ -15798,19 +15777,18 @@ html:not(.mobile) .game__container--home > .h-section > .home__container.home__c
     &:last-of-type {
       border-bottom-right-radius: var(--foot-radius);
     }
-    // (centred in what MODO LEXIO's frame leaves in sight)
     &.arcade-finish-btn {
       padding-inline: 0.625rem 0.8125rem !important;
     }
   }
-  // (the cards' number, inside: MODO LEXIO's frame goes over the edge)
+  // (the cards' number, inside)
   > .babel-input-row > button > .babel-count {
     top: 0.125rem;
     right: 0.375rem;
   }
   > .babel-input-row:has(> button) > input,
   > .babel-input-row:has(> button) > .lexio-field > input,
-  > .babel-input-row:has(> button) > .lexio-field > .lexio-field__run {
+  > .babel-input-row:has(> button) > .lexio-field > .lexio-bar {
     border-bottom-right-radius: 0;
   }
 }

@@ -1,7 +1,7 @@
 /**
  * The round's board, the same for whoever plays alone, the room's host and
  * the players on their devices (HostGameView, PlayerGameView): the HUD, the
- * boss's or MODO LEXIO's ribbons, the letters and the list. Each view puts
+ * boss's ribbon, the letters and the list. Each view puts
  * its own field under it (`children`).
  */
 import type { ReactNode } from "react";
@@ -18,6 +18,7 @@ import WordList from "../../atoms/WordList";
 import { RUNNING_OUT_OF_TIME_PERCENTAGE } from "../../constant";
 import { NO_MECHANICS } from "../../constant/noMechanics";
 import type { ArcadeRoundState } from "../../hooks/useArcadeRound";
+import useLitTier from "../../hooks/useLitTier";
 import useMobileLayout from "../../hooks/useMobileLayout";
 import useMobileUserAgent from "../../hooks/useMobileUserAgent";
 import type { LightningPhase } from "../../modes/arcade/lexio";
@@ -28,8 +29,7 @@ import type Mechanics from "../../types/Mechanics";
 import type ShuffledWordObjectType from "../../types/ShuffledWordObject";
 import type Word from "../../types/Word";
 import type { GiftHint } from "../../utils/giftHints";
-import { LexioRibbon } from "./LexioParts";
-import LexioBulbs from "./LexioBulbs";
+import { LexioSign } from "./LexioParts";
 
 /** What both views get from GameScreen and only the board uses */
 export interface BoardProps {
@@ -97,8 +97,8 @@ export default function GameBoard({
   // the panel's top-left corner
   const isMobileLayout = useMobileLayout();
   useBabelNotice();
-  // MODO LEXIO: bulbs around the box, more of them on each step
-  const lexio = arcadeRound?.mode;
+  // MODO LEXIO and SÚPER LEXIO: the box's purple, with wide stripes
+  const lexio = useLitTier(arcadeRound?.mode);
 
   const state = [
     className,
@@ -106,9 +106,9 @@ export default function GameBoard({
     babel?.eliteRules && "is-elite",
     babel?.hideWordLengths && "is-fog",
     lightning && lightning.phase !== "none" && `is-lightning-${lightning.phase}`,
-    lexio && "is-lexio-mode",
-    lexio?.super && "is-lexio-super",
-    lexio?.tier === 3 && "is-lexio-hyper",
+    arcadeRound && "has-lexio",
+    lexio > 0 && "is-lexio-mode",
+    lexio > 1 && "is-lexio-super",
   ];
 
   return (
@@ -153,8 +153,7 @@ export default function GameBoard({
         {babel && <BabelBossRibbon babel={babel} />}
         {babel && <BabelEliteRibbon babel={babel} />}
         {babel?.bat && <BabelBat stage={babel.bat.stage} level={babel.isBoss ? 2 : 0} />}
-        {lexio && <LexioBulbs tier={lexio.tier === 3 ? 3 : lexio.super ? 2 : 1} />}
-        {arcadeRound && <LexioRibbon round={arcadeRound} />}
+        {arcadeRound && <LexioSign round={arcadeRound} />}
         <div className="game__header">
           <div className="v-section">
             {letters ? (

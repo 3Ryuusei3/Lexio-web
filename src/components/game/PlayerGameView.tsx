@@ -286,8 +286,16 @@ export default function PlayerGameView({
         )}
         {/* Right above the device keyboard */}
         <div className={babel || onFinish || arcadeRound ? "babel-input-row" : "babel-input-plain"}>
-          {arcadeRound ? <LexioField round={arcadeRound}>{input}</LexioField> : input}
-          {babel && <BabelStatusPills status={babel.status} guard={babel.guard} growWarn={babel.growWarn} bat={babel.bat} />}
+          {arcadeRound ? (
+            <LexioField round={arcadeRound} marks={babel && <BabelStatusPills babel={babel} />}>
+              {input}
+            </LexioField>
+          ) : (
+            <>
+              {input}
+              {babel && <BabelStatusPills babel={babel} />}
+            </>
+          )}
           {babel && <BabelWaitLock until={lockedUntil} />}
           {onFinish && <ArcadeFinishButton onFinish={onFinish} />}
           {/* Phones, the captain: the items next to the input */}

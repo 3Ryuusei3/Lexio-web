@@ -4,12 +4,10 @@
  * a golden word gives a prize on top of its points, a share of what the
  * whole board is worth (so its letters don't matter: an Ñ made a ×3 too
  * much), for the points and the goal; seconds (BABEL: and coins), and
- * golden hints (INFINITO: it charges the LEXIO bar ×3 too).
+ * golden hints (INFINITO: it fills the LEXIO bar twice too, SPECIAL_FILL).
  */
 import { seeded } from "../utils/giftHints";
 
-/** INFINITO: a golden word charges the LEXIO bar this many times */
-export const GOLDEN_FACTOR = 3;
 /** A golden word's prize: a base and a share of the board's points (the
  *  base so small boards get something worth it too) */
 export const GOLDEN_BASE = 3;
@@ -92,7 +90,8 @@ export function pickGoldHints(
   const size = (w: string) =>
     w.length >= GOLDEN_MIN_LEN && w.length < longest ? 0 : w.length < longest ? 1 : 2;
   const options = missing
-    .filter((w) => !exclude.includes(w))
+    // (nor one with a single letter left: a hint never finishes a word)
+    .filter((w) => !exclude.includes(w) && shownIn(w) < w.length - 1)
     .flatMap((word) => {
       for (let index = 0; index < word.length; index++) {
         if (shown.some((h) => h.word === word && h.index === index)) continue;

@@ -10,7 +10,7 @@ import i18n from "i18next";
 import useMinion from "../modes/babel/useMinion";
 import useBabelStore from "../store/useBabelStore";
 import { PLAIN_TIER, eventRewardParams } from "../modes/babel/eventRewards";
-import type { BabelFloorState, BabelStatus, BatState } from "../modes/babel/useBabelFloor";
+import type { BabelFloorState, BatState } from "../modes/babel/useBabelFloor";
 import type { BossGuard } from "../modes/babel/bosses";
 import { FLOORS, eliteTier } from "../modes/babel/floors";
 import { FREEZE_SECONDS } from "../modes/babel/controller";
@@ -277,18 +277,11 @@ export function BabelWaitLock({ until }: { until: number }) {
  * fría's wait, Remate's ×3, the Combo's next points, the Racha's words
  */
 export function BabelStatusPills({
-  status,
-  guard = null,
-  growWarn = false,
-  bat = null,
+  // (guard: what doesn't hurt the boss now, El Remolino's eye or El Camaleón;
+  // growWarn: La Hidra is about to grow; bat: El Murciélago, coming or hanging)
+  babel: { status, guard = null, growWarn = false, bat = null },
 }: {
-  status: BabelStatus;
-  /** What doesn't hurt the boss now (El Remolino's eye, El Camaleón) */
-  guard?: BossGuard | null;
-  /** La Hidra is about to grow */
-  growWarn?: boolean;
-  /** El Murciélago: coming, or hanging */
-  bat?: BatState | null;
+  babel: Pick<BabelFloorState, "status"> & Partial<Pick<BabelFloorState, "guard" | "growWarn" | "bat">>;
 }) {
   const combo = useBabelStore((s) => s.combo);
   const streakTimes = useBabelStore((s) => s.streakTimes);

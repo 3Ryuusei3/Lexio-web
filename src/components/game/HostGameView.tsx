@@ -107,8 +107,16 @@ export default function HostGameView({
           <>
             <div className="babel-input-row">
               {/* (LEXIO, always on in BABEL: its bar in the field) */}
-              {arcadeRound ? <LexioField round={arcadeRound}>{input}</LexioField> : input}
-              <BabelStatusPills status={babel.status} guard={babel.guard} growWarn={babel.growWarn} bat={babel.bat} />
+              {arcadeRound ? (
+                <LexioField round={arcadeRound} marks={<BabelStatusPills babel={babel} />}>
+                  {input}
+                </LexioField>
+              ) : (
+                <>
+                  {input}
+                  <BabelStatusPills babel={babel} />
+                </>
+              )}
               <BabelInputActions babel={babel} showFreeze />
             </div>
             {!isMobileLayout && <BabelInputHint babel={babel} />}

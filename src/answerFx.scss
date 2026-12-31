@@ -64,6 +64,14 @@
     height: 0.75rem;
   }
 }
+// MODO LEXIO comes in (utils/lexioFx): bits of paper from its tag
+.answer-fx--bit {
+  z-index: 60;
+  width: 0.5rem;
+  height: 0.5rem;
+  border: 0.0625rem solid var(--clr-ink);
+  border-radius: 0.125rem;
+}
 .answer-fx--ring {
   box-shadow: 0 0 0 0.1875rem var(--clr-cream);
   border-radius: 0.4375rem;

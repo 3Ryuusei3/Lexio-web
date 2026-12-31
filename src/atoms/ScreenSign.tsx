@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
 
+import logo from "../assets/lexio-logo.svg";
 import { sfx } from "../utils/sfx";
 
 /**
@@ -16,7 +17,6 @@ export type ScreenSignTone =
   | "step"
   | "super"
   | "twist"
-  | "hyper"
   | "perfect"
   | "done"
   | "time"
@@ -32,6 +32,7 @@ export default function ScreenSign({
   sound = true,
 }: {
   tone: ScreenSignTone;
+  /** A `*` in it: the game's logo */
   text: string;
   small?: string;
   /** Its whoosh, hit and shimmer (false: the moment has its own sound) */
@@ -42,12 +43,21 @@ export default function ScreenSign({
     if (sound) sfx("sign", tone === "step" ? { volume: 0.7, rate: 1.36 } : undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  const [before, after] = text.split("*");
   return createPortal(
     <span className={`lexio-sign-layer lexio-sign-layer--${tone}`} aria-hidden="true">
       <span className="lexio-sign-layer__dim" />
       <span className="lexio-sign-layer__rays" />
       <span className="lexio-sign">
-        {text}
+        {after === undefined ? (
+          text
+        ) : (
+          <>
+            {before.trim()}
+            <img src={logo} alt="LEXIO" />
+            {after.trim()}
+          </>
+        )}
         {small && <small>{small}</small>}
       </span>
     </span>,

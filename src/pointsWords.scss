@@ -1137,12 +1137,12 @@ html .points-words__title:active {
     }
   }
   &--lexio1 {
-    background: var(--clr-dark);
-    border-color: var(--lexio-1);
+    background: repeating-linear-gradient(-45deg, #ffcc1f 0 0.3rem, #ffe27a 0.3rem 0.6rem);
+    border-color: var(--clr-ink);
   }
   &--lexio2 {
-    background: var(--clr-dark);
-    border-color: var(--lexio-2);
+    background: repeating-linear-gradient(-45deg, #43147f 0 0.3rem, #24004a 0.3rem 0.6rem);
+    border-color: var(--clr-accent-primary);
   }
   &--lexio3 {
     background: var(--clr-dark);

@@ -35,7 +35,7 @@ import {
 import { pickBoard } from "../../utils/pickBoard";
 import { bossExclusions, floorCardBonus, forgeCoins, forgePoints, vaultCoins } from "./controller";
 import useBabelStore from "../../store/useBabelStore";
-import { babelLexioBar, babelLexioMultiplier } from "./useBabelFloor";
+import { babelLexioSteps } from "./useBabelFloor";
 import {
   FLOORS,
   canHaveLongWords,
@@ -740,6 +740,10 @@ describe("new cards", () => {
     // Peaje (Bien envuelto, retired on 28 December 2026: old runs keep it):
     // words with a letter showing give less
     expect(RETIRED_CARDS).toContain("toll");
+    // (Prórroga is back, in VELOZ)
+    expect(RETIRED_CARDS).not.toContain("calm");
+    expect(cardFamilies("calm")).toEqual(["veloz"]);
+    expect([false, true].map((upgraded) => computeEffects([{ id: "calm", upgraded }]).secondWindSeconds)).toEqual([10, 15]);
     const peaje = fxOf("toll");
     expect([peaje.scoreMultiplier, peaje.tollFactor, peaje.tollSeconds]).toEqual([1.75, 0.75, 0]);
     expect(fxOf("toll", true).tollSeconds).toBe(1);
@@ -760,9 +764,9 @@ describe("new cards", () => {
     expect(computeEffects([{ id: "tamer", upgraded: true }]).collectorCoins).toBe(2);
     // (Domador: the boss counts as two challenges, with none of its own too)
     expect([tamerChallenges(2, false), tamerChallenges(0, true), tamerChallenges(1, true)]).toEqual([2, 2, 3]);
-    // LEXIO dorado inside Crono LEXIO
+    // (Crono LEXIO: only seconds, its coins gone in December 2026)
     const clock = computeEffects([{ id: "lexioClock", upgraded: false }]);
-    expect([clock.lexioClimbSeconds, clock.lexioCoinEvery]).toEqual([5, 2]);
+    expect([clock.lexioClimbSeconds, clock.lexioCoinEvery]).toEqual([5, 0]);
     expect(computeEffects([{ id: "lexioClock", upgraded: true }]).lexioClimbSeconds).toBe(8);
     expect(RETIRED_CARDS).toEqual(expect.arrayContaining(["bloodletting", "bolt", "lexioGold", "daredevil"]));
     // Venda can't come with what it takes away
@@ -1087,48 +1091,44 @@ describe("BABEL LEXIO family", () => {
   it("leaves LEXIO as in INFINITO without its cards", () => {
     const e = fx([]);
     expect(e.lexioBarFactor).toBe(1);
-    expect(e.lexioMsFactor).toBe(1);
-    expect(e.lexioComboMs).toBe(5000);
-    expect(e.lexioMultBonus).toBe(0);
+    expect(babelLexioSteps(e)).toEqual([2, 3]);
     expect(e.lexioOffFactor).toBe(1);
   });
 
-  it("tunes the bar, the steps and the combo window", () => {
-    expect(fx(["spark"]).lexioBarFactor).toBe(0.8);
-    expect(fx(["spark"], true).lexioBarFactor).toBe(0.7);
-    // (Chispa took LEXIO largo and Enlace)
-    expect(fx(["spark"]).lexioMsFactor).toBe(1.5);
-    expect(fx(["spark"], true).lexioComboMs).toBe(9000);
+  it("tunes the bar and the multipliers", () => {
+    expect(fx(["spark"])).toMatchObject({ lexioBarFactor: 1, lexioStartCharge: 0.3, lexioArriveHints: 2 });
+    expect(fx(["spark"], true)).toMatchObject({ lexioStartCharge: 0.45, lexioArriveHints: 2 });
+    // (LEXIO largo and Enlace, retired, in games saved before)
+    expect(fx(["longLexio"]).lexioBarFactor).toBe(0.9);
+    expect(fx(["chainWindow"], true).lexioBarFactor).toBe(0.8);
     expect(fx(["lexioGold"]).lexioCoinEvery).toBe(2);
-    expect(fx(["warmUp"], true).lexioStartCharge).toBe(0.6);
-    expect(fx(["frenzy"]).lexioMultBonus).toBe(0.5);
-    expect(fx(["lexioClock"]).lexioClimbSeconds).toBe(5);
+    expect(fx(["warmUp"], true).lexioStartCharge).toBe(0.4);
+    expect(babelLexioSteps(fx(["frenzy"]))).toEqual([3, 4]);
+    expect(babelLexioSteps(fx(["frenzy"], true))).toEqual([4, 5]);
+    // (its improvement gives coins, not SÚPER's multiplier; Eco, half more)
+    expect([fx([]), fx(["rewind"]), fx(["rewind"], true)].map((e) => [e.lexioRewind, e.lexioRewindCoins])).toEqual([[false, 0], [true, 0], [true, 1]]);
+    expect(computeEffects([{ id: "rewind", upgraded: false, power: 2 }]).lexioRewindBonus).toBe(0.5);
+    expect(babelLexioSteps(computeEffects([{ id: "frenzy", upgraded: true, power: 2 }]))).toEqual([5, 6]);
+    // (Frenesí is back; Rebobinar took Crono LEXIO's place)
+    expect(RETIRED_CARDS).not.toContain("frenzy");
+    expect(RETIRED_CARDS).toContain("lexioClock");
+    // (Crono LEXIO: no coins since it only says its seconds)
+    expect(fx(["lexioClock"])).toMatchObject({ lexioClimbSeconds: 5, lexioCoinEvery: 0 });
   });
 
-  it("has its pacts: Fiebre halves words outside the steps, Barra pesada a bigger bar", () => {
+  it("has its pacts: Fiebre halves the words before MODO LEXIO, Barra pesada asks for more", () => {
     expect(fx(["fever"]).lexioOffFactor).toBe(0.5);
+    expect(babelLexioSteps(fx(["fever"], true))).toEqual([2.25, 3.25]);
     expect(fx(["heavyBar"]).lexioBarFactor).toBe(1.2);
+    expect(babelLexioSteps(fx(["heavyBar"], true))).toEqual([2, 3.5]);
     expect(CARD_BY_ID.fever.multiplier).toBe(2);
     expect(CARD_BY_ID.heavyBar.multiplier).toBe(1.5);
   });
 
   it("has a finisher and every card in the LEXIO family", () => {
     expect(FINISHERS.lexioCrown).toBe("lexio");
-    for (const id of ["spark", "longLexio", "chainWindow", "lexioGold", "warmUp", "frenzy", "lexioClock", "fever", "heavyBar", "lexioCrown"])
+    for (const id of ["spark", "longLexio", "chainWindow", "lexioGold", "warmUp", "frenzy", "rewind", "lexioClock", "fever", "heavyBar", "lexioCrown"])
       expect(cardFamilies(id)).toContain("lexio");
-  });
-
-  it("asks for 60 % of INFINITO's bar on floor 1, 2 % more every floor", () => {
-    expect(babelLexioBar(1)).toBe(0.6);
-    expect(babelLexioBar(10)).toBeCloseTo(0.78);
-  });
-
-  it("gives what INFINITO's steps give", () => {
-    expect(babelLexioMultiplier(1, false)).toBe(1.5);
-    expect(babelLexioMultiplier(1, true)).toBe(2);
-    expect(babelLexioMultiplier(2, true)).toBe(4);
-    expect(babelLexioMultiplier(3, false)).toBe(5);
-    expect(babelLexioMultiplier(1, false, 0.5)).toBe(2);
   });
 
   it("never offers Chispa with Barra pesada", () => {

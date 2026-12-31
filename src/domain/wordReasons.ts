@@ -28,6 +28,13 @@ export function wordScore(p: number, reasons: WordReason[], golden = false, gold
   return { ...base, r: [["letters", letters], ...rest] };
 }
 
+/** The same word with something more that came later (Rebobinar) */
+export function withReason(s: WordScore, id: string, points: number): WordScore {
+  const r = reasonsOf(s);
+  const had = r.find(([x]) => x === id)?.[1] ?? 0;
+  return { ...s, p: s.p + points, r: [...r.filter(([x]) => x !== id), [id, had + points]] };
+}
+
 /** CLÁSICO and the daily: each found word's letters and, if it was the golden
  *  one or a golden hint's, its prize (the words carry it themselves) */
 export function plainWordScores(words: readonly Word[], points: Record<string, number>): WordScores {

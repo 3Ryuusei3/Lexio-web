@@ -152,20 +152,16 @@ export interface BabelLogEntry {
   hits?: number;
 }
 
-/** LEXIO on a floor (the ladder of INFINITO, always on in BABEL): what
+/** LEXIO on a floor (the bar of INFINITO, always on in BABEL): what
  *  every screen shows; the host's useBabelFloor runs it */
 export interface BabelLexio {
-  /** 0–1: the bar, and during a step the charge towards the next one */
+  /** 0–1: the bar, and where on it MODO LEXIO is (not sent by hosts on an
+   *  app from before December 2026) */
   fill: number;
-  superFill: number;
-  /** Words in a row, and when the last one came (the combo shows while
-   *  the next can still keep it going) */
-  combo: number;
-  lastWordAt: number | null;
-  comboMs: number;
-  /** The step running (null: none) */
+  mark?: number;
+  /** MODO or SÚPER LEXIO, until the floor ends (null: not yet) */
   mode: LexioRun | null;
-  /** Words found in a step: their multiplier and step (their look) */
+  /** Words found in either: their multiplier and which one (their look) */
   words: Record<string, number>;
   tiers: Record<string, number>;
   /** Letters the steps showed */
@@ -418,6 +414,8 @@ export interface BabelRunState {
   /** What LEXIO's steps added to this floor's words (in the run's points,
    *  not the goal) */
   floorLexio: number;
+  /** …and what its cards did apart (Frenesí, Rebobinar), each its own */
+  floorLexioBy: Record<string, number>;
   /** What Fiebre LEXIO took from this floor's words (from the run's points,
    *  not the goal) */
   floorFever: number;
@@ -542,6 +540,7 @@ export const INITIAL_RUN: BabelRunState = {
   gifts: [],
   giftTaps: null,
   floorLexio: 0,
+  floorLexioBy: {},
   floorFever: 0,
   wordScores: {},
 };

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { WordScores } from "../types/WordScore";
-import { plainWordScores, reasonTotals, wordScore } from "./wordReasons";
+import { plainWordScores, reasonTotals, withReason, wordScore } from "./wordReasons";
 
 const scores: WordScores = {
   mano: wordScore(6, [["letters", 6]]),
@@ -16,6 +16,12 @@ describe("why a word gave its points", () => {
 
   it("adds up to its points, rounding on the letters", () => {
     expect(wordScore(20, [["letters", 13.4], ["tamer", 7]])).toEqual({ p: 20, r: [["letters", 13], ["tamer", 7]] });
+  });
+
+  it("takes what comes later (Rebobinar), once in its reasons", () => {
+    const once = withReason(scores.mano, "rewind", 6);
+    expect(once).toEqual({ p: 12, r: [["letters", 6], ["rewind", 6]] });
+    expect(withReason(once, "rewind", 3)).toEqual({ p: 15, r: [["letters", 6], ["rewind", 9]] });
   });
 
   it("keeps where its gold letters are, unless all of it is golden", () => {

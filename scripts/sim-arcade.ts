@@ -5,10 +5,10 @@
  * time that grows with its length, with how rare it is and with the
  * level's challenges. Profiles are calibrated on level 1 boards (share of
  * the words they find in 90 s). The era's rules count where they touch
- * the goal, the clock or the RED. The LEXIO ladder is played
- * over the times the model found its words (points, how often each step
- * comes); the X tile and the hint letters aren't (the model doesn't use
- * them, so real players fill the bar more often than it says).
+ * the goal, the clock or the RED. The LEXIO bar is played over the words
+ * the model found (points, how often each mark is reached); the golden
+ * words, the X tile and the hint letters aren't (the model doesn't use
+ * them, so real players fill the bar a bit sooner than it says).
  *
  *   node node_modules/vite-node/vite-node.mjs scripts/sim-arcade.ts [runs] [dict]
  */
@@ -19,7 +19,16 @@ import arcadeMode, { arcadeBoardSpec } from "../src/modes/arcade";
 import { START_TIME, drawArcadeMechanics, eraOf, goalPct } from "../src/modes/arcade/eras";
 import { eraEffectsFor } from "../src/modes/arcade/eraRules";
 import { newRun, settleRound } from "../src/modes/arcade/run";
-import { emptyLexio, lexioOnWord, lexioSettle, lexioTier, TIER_HYPER, TIER_SUPER } from "../src/modes/arcade/lexio";
+import {
+  boardCharge,
+  emptyLexio,
+  lexioMarks,
+  lexioMultiplier,
+  lexioOnWord,
+  TIER_LEXIO,
+  TIER_SUPER,
+  wordCharge,
+} from "../src/modes/arcade/lexio";
 import type { MechanicKey } from "../src/modes/types";
 import { pickBoard } from "../src/utils/pickBoard";
 
@@ -127,14 +136,11 @@ interface RunResult {
   livesUsed: number;
   /** Minutes played (rounds, plus 25 s between levels) */
   minutes: number;
-  /** Levels played; in how many MODO LEXIO / SÚPER LEXIO came; HIPER */
+  /** Levels played; in how many MODO LEXIO / SÚPER LEXIO came */
   levels: number;
   withLexio: number;
   withSuper: number;
-  hyper: number;
-  /** MODO LEXIO starts in all (refills too) */
-  fills: number;
-  /** Letters' points and what the ladder added */
+  /** Letters' points and what LEXIO added */
   letters: number;
   lexio: number;
   /** By era: [levels, with MODO LEXIO] */
@@ -145,8 +151,7 @@ function simulateRun(tau: number, failsAt: number[], passPct: number[][]) {
   let level = 1;
   let gameTime = START_TIME;
   let previous: MechanicKey[] = [];
-  const st = { minutes: 0, levels: 0, withLexio: 0, withSuper: 0, hyper: 0, fills: 0, letters: 0, lexio: 0, byEra: {} as Record<number, [number, number]> };
-  let hyperUsed = false;
+  const st = { minutes: 0, levels: 0, withLexio: 0, withSuper: 0, letters: 0, lexio: 0, byEra: {} as Record<number, [number, number]> };
   const result = () => ({
     ...st,
     level,
@@ -182,33 +187,23 @@ function simulateRun(tau: number, failsAt: number[], passPct: number[][]) {
     }
     if (reachedAt !== null && used === found.length) end = Math.min(clock, (found[used - 1]?.at ?? 0) + 2);
     const passed = got >= goal;
-    // The LEXIO ladder over the words that counted
-    let lx = emptyLexio();
-    const tuning = { comboWindowMs: fx.comboWindowMs, barFactor: fx.barFactor, refillFactor: fx.refillFactor, msFactor: fx.lexioMsFactor };
+    // The LEXIO bar over the words that counted
+    const tuning = { barFactor: fx.barFactor, longFill: fx.longFill, shortFill: fx.shortFill, start: fx.barStart };
+    const marks = lexioMarks(boardCharge(board.possibleWords), 1, tuning);
+    let lx = emptyLexio(marks, tuning);
     let lexioExtra = 0;
-    let sum = 0;
-    let fillsHere = 0;
-    let superHere = false;
     for (const f of found.slice(0, used)) {
-      const at = f.at * 1000;
-      lx = lexioSettle(lx, at, tuning);
-      if (lx.tier > 0) lexioExtra += points(f.w) * (lexioTier(lx.tier, sum >= goal).multiplier - 1);
-      sum += points(f.w);
-      const x = lexioOnWord(lx, { at, length: f.w.length, usesX: false, boardWords: board.possibleWords.length, maxTier: hyperUsed ? TIER_SUPER : TIER_HYPER }, tuning);
-      lx = x.state;
-      if (x.filled) fillsHere++;
-      if (x.tierUp === TIER_SUPER) superHere = true;
-      if (x.tierUp === TIER_HYPER) { hyperUsed = true; st.hyper++; }
+      lexioExtra += points(f.w) * (lexioMultiplier(lx.tier) - 1);
+      lx = lexioOnWord(lx, wordCharge(f.w.length, false, tuning), marks).state;
     }
     st.levels++;
-    st.fills += fillsHere;
-    if (fillsHere) st.withLexio++;
-    if (superHere) st.withSuper++;
+    if (lx.tier >= TIER_LEXIO) st.withLexio++;
+    if (lx.tier >= TIER_SUPER) st.withSuper++;
     st.letters += got;
     st.lexio += lexioExtra;
     const eb = (st.byEra[eraOf(level)] ??= [0, 0]);
     eb[0]++;
-    if (fillsHere) eb[1]++;
+    if (lx.tier >= TIER_LEXIO) eb[1]++;
     st.minutes += (Math.min(end, clock) + 25) / 60;
     const pct = Math.round((got / total) * 100);
     (passPct[level] ??= []).push(pct);
@@ -286,9 +281,9 @@ for (const [name, share] of PROFILES) {
   const mins = results.map((r) => r.minutes);
   console.log(
     `   minutes: p10 ${q(mins, 0.1).toFixed(0)} · median ${q(mins, 0.5).toFixed(0)} · p90 ${q(mins, 0.9).toFixed(0)}` +
-      ` · LEXIO: in ${Math.round((100 * tot((r) => r.withLexio)) / tot((r) => r.levels))} % of the levels (${(tot((r) => r.fills) / tot((r) => r.levels)).toFixed(2)} a level)` +
-      ` · SÚPER in ${Math.round((100 * tot((r) => r.withSuper)) / tot((r) => r.levels))} % · HIPER in ${Math.round((100 * tot((r) => Math.min(1, r.hyper))) / RUNS)} % of the games` +
-      ` · the ladder adds ${Math.round((100 * tot((r) => r.lexio)) / tot((r) => r.letters))} % to the letters`,
+      ` · LEXIO: in ${Math.round((100 * tot((r) => r.withLexio)) / tot((r) => r.levels))} % of the levels` +
+      ` · SÚPER in ${Math.round((100 * tot((r) => r.withSuper)) / tot((r) => r.levels))} %` +
+      ` · LEXIO adds ${Math.round((100 * tot((r) => r.lexio)) / tot((r) => r.letters))} % to the letters`,
   );
   const eras: Record<number, [number, number]> = {};
   for (const r of results)

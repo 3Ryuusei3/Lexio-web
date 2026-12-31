@@ -19,7 +19,8 @@ import type { Hint } from "../modes/arcade/lexio";
 export interface ArcadeLive {
   round_id: number;
   fill: number;
-  combo: number;
+  /** Where on it MODO LEXIO is (not sent by hosts on an older build) */
+  mark?: number;
   /** MODO LEXIO running (until: this device's clock) */
   mode: {
     multiplier: number;
@@ -28,9 +29,7 @@ export interface ArcadeLive {
     tier?: number;
     since?: number;
     sign?: boolean;
-    ext?: number;
   } | null;
-  superFill: number;
   hints: Hint[];
   lexioWords: Record<string, number>;
   /** (not sent by hosts on an older build) */

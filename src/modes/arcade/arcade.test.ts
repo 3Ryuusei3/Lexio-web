@@ -45,33 +45,28 @@ import es from "../../i18n/locales/es.json";
 import en from "../../i18n/locales/en.json";
 import {
   AUTO_HINT_MS,
-  COMBO_WINDOW_MS,
   MAX_AUTO_HINTS,
-  REFILL_FACTOR,
-  DEFAULT_LEXIO,
-  lexioSettle,
-  lexioHyper,
-  lexioTier,
-  lexioFill,
-  tierSize,
-  barSize,
-  emptyLexio,
-  lexioMode,
-  lexioSuper,
-  superFill,
-  superSize,
-  lexioOnWord,
-  lightningPhase,
-  nextLightningChange,
-  lightningSchedule,
-  pickHint,
-  pickFirstLetters,
+  MODE_HINTS,
   allowedHints,
+  boardCharge,
+  emptyLexio,
+  lexioFill,
+  lexioMark,
+  lexioMarks,
+  lexioMultiplier,
+  lexioOnWord,
+  lexioShares,
+  lexioStarts,
+  lightningPhase,
+  lightningSchedule,
+  neverWhole,
+  nextLightningChange,
+  pickHint,
+  pickStartHint,
   pickWordStarts,
-  roomBarFactor,
   uniqueHints,
+  wordCharge,
   WORDS_PER_HINT,
-  arcadeTierStarts,
 } from "./lexio";
 
 /** Deterministic random numbers */
@@ -263,117 +258,47 @@ describe("points", () => {
 });
 
 describe("LEXIO bar", () => {
-  const word = (at: number, length = 5, usesX = false) => ({ at, length, usesX, boardWords: 20 });
+  // A board of 12 words, 60 letters
+  const board = Array.from({ length: 12 }, () => "CASAS");
+  const marks = lexioMarks(boardCharge(board));
 
-  it("charges with every word, more in combo and with the X tile", () => {
-    let s = emptyLexio();
-    // A word: 1 per letter; in combo +15, +20, +25 (half for 4 letters);
-    // the X tile +12
-    ({ state: s } = lexioOnWord(s, word(0)));
-    expect(s.charge).toBe(5);
-    ({ state: s } = lexioOnWord(s, word(3000)));
-    expect(s.charge).toBe(25);
-    ({ state: s } = lexioOnWord(s, word(6000, 4)));
-    expect(s.charge).toBe(39);
-    ({ state: s } = lexioOnWord(s, word(20000, 6, true)));
-    expect(s.combo).toBe(1);
-    expect(s.charge).toBe(57);
+  it("asks for half the board's letters, and three quarters", () => {
+    expect(marks).toEqual({ mode: 30, super: 45 });
+    expect(lexioMark(marks)).toBeCloseTo(2 / 3);
+    // (rooms: everyone fills it, and they find nearly everything)
+    expect(lexioShares(2)).toEqual({ mode: 0.5, super: 0.75 });
+    expect(lexioMarks(60, 3)).toEqual({ mode: 36, super: 51 });
+    expect(lexioMarks(60, 8)).toEqual({ mode: 42, super: 54 });
+    // …and whatever asks for more, never for the whole board
+    expect(lexioMarks(60, 8, { barFactor: 1.5 })).toEqual({ mode: 51, super: 57 });
   });
 
-  it("fills again in the level, each time a bigger bar (RECARGA: the same)", () => {
+  it("fills with each word's letters, never goes down and stays till the end", () => {
     let s = emptyLexio();
-    let fills = 0;
-    // (8 s apart: no combos, and each MODO LEXIO is over before the next word)
-    for (let i = 1; i <= 200; i++) {
-      const r = lexioOnWord(s, word(i * 30000, 7));
+    const ups: [number, number][] = [];
+    board.forEach((w, i) => {
+      const r = lexioOnWord(s, wordCharge(w.length), marks);
+      expect(r.state.charge).toBeGreaterThan(s.charge);
+      expect(r.state.tier).toBeGreaterThanOrEqual(s.tier);
+      if (r.tierUp) ups.push([i + 1, r.tierUp]);
       s = r.state;
-      if (r.filled) fills++;
-    }
-    expect(fills).toBeGreaterThan(3);
-    expect(barSize(16, 1)).toBe(Math.round(barSize(16, 0) * REFILL_FACTOR));
-    expect(barSize(16, 9)).toBe(barSize(16, 4));
-    expect(barSize(16, 3, 1, 1, 1)).toBe(barSize(16, 0));
-    expect(barSize(14, 0, 3)).toBe(Math.round(98 * 1.5));
-    // (rooms: it stops growing at 3 players, a step more from 5 and from 8)
-    expect(roomBarFactor(2)).toBe(1.25);
-    expect(roomBarFactor(4)).toBe(1.5);
-    expect(roomBarFactor(5)).toBe(1.75);
-    expect(roomBarFactor(7)).toBe(1.75);
-    expect(roomBarFactor(8)).toBe(2);
-    expect(roomBarFactor(12)).toBe(2);
-    expect(barSize(4, 0)).toBe(60);
-    expect(barSize(40, 0)).toBe(100);
+    });
+    expect(ups).toEqual([[6, 1], [9, 2]]);
+    expect(lexioFill(s, marks)).toBe(1);
+    // A single word may pass both
+    expect(lexioOnWord({ charge: 28, tier: 0 }, 18, marks)).toMatchObject({ tierUp: 2, climbed: 2 });
+    expect(lexioOnWord({ charge: 28, tier: 0 }, 5, marks)).toMatchObject({ tierUp: 1, climbed: 1 });
   });
 
-  it("is a ladder: MODO LEXIO charges towards SÚPER LEXIO, and it towards HIPER LEXIO", () => {
-    let s: ReturnType<typeof emptyLexio> = { ...emptyLexio(), tier: 1, activeUntil: 10000, lastWordAt: 1000, combo: 3 };
-    const r = lexioOnWord(s, word(2000));
-    expect(r.state.charge).toBe(0);
-    expect(r.state.superCharge).toBeGreaterThan(0);
-    // (each word keeps the step going: +0,5 s)
-    expect(r.state.activeUntil).toBe(10500);
-    const climb = (from: number, maxTier?: number) => {
-      for (let t = from; t < from + 9000; t += 500) {
-        const x = lexioOnWord(s, { ...word(t, 7), maxTier });
-        s = x.state;
-        if (x.tierUp) return { at: t, ...x };
-      }
-      return null;
-    };
-    const up = climb(2000);
-    expect(up?.superFilled).toBe(true);
-    expect(s.tier).toBe(2);
-    expect(s.activeUntil).toBe(up!.at + 12000);
-    // HIPER LEXIO already used in the game: nothing above SÚPER LEXIO
-    expect(superFill(s, 20, 1, undefined, 2)).toBe(1);
-    expect(lexioOnWord(s, { ...word(up!.at + 300, 7), maxTier: 2 }).tierUp).toBeUndefined();
-    const top = climb(up!.at + 500);
-    expect(top?.tierUp).toBe(3);
-    expect(top?.superFilled).toBe(false);
-    expect(superFill(s, 20)).toBe(1);
-    expect(lexioSuper(false)).toEqual({ multiplier: 3, ms: 12000, starts: 2 });
-    expect(lexioSuper(true).multiplier).toBe(4);
-    expect(lexioHyper(false).multiplier).toBe(5);
-    expect(lexioTier(3, true).multiplier).toBe(6);
-    // The steps' bars go by board: SÚPER 4.5 a word, HIPER 3.75 (the climb to
-    // SÚPER it always needs doesn't make it bigger)
-    expect(superSize(16)).toBe(72);
-    expect(tierSize(3, 1, 16)).toBe(60);
-    expect(tierSize(3, 1, 12)).toBe(45);
-    expect(tierSize(3, 2, 16)).toBeGreaterThan(tierSize(3, 1, 16));
-    // The era's growth of the bar stops at ×1 for the steps
-    const late = { comboWindowMs: 5000, barFactor: 1.6, refillFactor: 1.3 };
-    expect(tierSize(2, 0, 16, 1, late)).toBe(tierSize(2, 0, 16));
-    expect(tierSize(2, 0, 16, 1, { ...late, barFactor: 0.6 })).toBe(Math.round(0.6 * tierSize(2, 0, 16)));
-    // Each climb in the level makes the next one bigger
-    expect(tierSize(2, 1, 16)).toBeGreaterThan(tierSize(2, 0, 16));
+  it("multiplies ×2 and ×3, whatever the goal; SÚPER LEXIO shows three starts", () => {
+    expect([0, 1, 2, 3].map((tier) => lexioMultiplier(tier))).toEqual([1, 2, 3, 3]);
+    expect(lexioMultiplier(2, [2.5, 3.5])).toBe(3.5);
+    expect([lexioStarts(1), lexioStarts(2)]).toEqual([0, 3]);
   });
 
-  it("goes down a step when a step's clock runs out, then out; the bar charges again", () => {
-    const hyper = { ...emptyLexio(), tier: 3, activeUntil: 10000, fills: 1, climbs: 2, superCharge: 9 };
-    expect(lexioSettle(hyper, 9999)).toBe(hyper);
-    expect(lexioSettle(hyper, 10000)).toMatchObject({ tier: 2, activeUntil: 17000, superCharge: 0 });
-    expect(lexioSettle(hyper, 17000)).toMatchObject({ tier: 1, activeUntil: 24000 });
-    expect(lexioSettle(hyper, 24000)).toMatchObject({ tier: 0 });
-    // LEXIO LARGO: the way down lasts twice too
-    expect(lexioSettle(hyper, 10000, { ...DEFAULT_LEXIO, msFactor: 2 }).activeUntil).toBe(24000);
-    // Out of the ladder: the word charges the bar (the second one, bigger)
-    const r = lexioOnWord(hyper, word(30000, 7));
-    expect(r.state).toMatchObject({ tier: 0, charge: 7 });
-    expect(lexioFill(r.state, 20)).toBeCloseTo(7 / barSize(20, 1));
-  });
-
-  it("INFINITO gives a few fewer word starts than BABEL", () => {
-    expect(arcadeTierStarts(1, 12)).toBe(3);
-    expect(arcadeTierStarts(1, 24)).toBe(6);
-    expect(arcadeTierStarts(2, 24)).toBe(2);
-    expect(arcadeTierStarts(3, 12)).toBe(Infinity);
-  });
-
-  it("MODO LEXIO: 10 s, ×1,5 before the goal and ×2 past it, two words' starts", () => {
-    expect(lexioMode(false)).toEqual({ multiplier: 1.5, ms: 12000, starts: 4 });
-    expect(lexioMode(false, 1, 24).starts).toBe(7);
-    expect(lexioMode(true)).toEqual({ multiplier: 2, ms: 12000, starts: 4 });
+  it("the golden words and the X tile's fill it twice, on the board's count too", () => {
+    expect(wordCharge(5, true)).toBe(10);
+    expect(boardCharge(["ROSA", "TACO"], (w) => w === "ROSA")).toBe(12);
   });
 
   it("shows how the shortest missing words start, without repeating letters", () => {
@@ -434,14 +359,19 @@ describe("hints and lightning", () => {
       expect(h.word[h.index]).not.toBe("A");
     }
     expect(pickHint(["ALA"], [{ word: "ALA", index: 1 }], Math.random, banned)).toBeNull();
-    expect(allowedHints(pickFirstLetters(["ALA", "ROSA"], []), banned)).toEqual([{ word: "ROSA", index: 0 }]);
-    // HIPER LEXIO: a word that already shows its first letter gets the next
-    // one; a banned first letter, the one after it
-    expect(pickFirstLetters(["ROSA", "TACO"], [{ word: "ROSA", index: 0 }])).toEqual([
-      { word: "ROSA", index: 1 },
-      { word: "TACO", index: 0 },
-    ]);
-    expect(pickFirstLetters(["ALA"], [], banned)).toEqual([{ word: "ALA", index: 1 }]);
+    expect(allowedHints([{ word: "ALA", index: 0 }, { word: "ROSA", index: 0 }], banned)).toEqual([{ word: "ROSA", index: 0 }]);
+  });
+
+  it("never finishes a word: one letter is always left to find", () => {
+    const three = [0, 1, 2].map((index) => ({ word: "ROSA", index }));
+    expect(pickHint(["ROSA"], three, Math.random)).toBeNull();
+    expect(pickStartHint(["ROSA"], three, Math.random)).toBeNull();
+    expect(pickWordStarts(["ROSA"], three, 2)).toEqual([]);
+    expect(pickWordStarts(["ROSA"], [{ word: "ROSA", index: 2 }, { word: "ROSA", index: 3 }], 1)).toHaveLength(1);
+    // …nor two sources together
+    const all = [...three, { word: "ROSA", index: 3 }, { word: "TACO", index: 0 }];
+    expect(neverWhole(all)).toEqual([...three, { word: "TACO", index: 0 }]);
+    expect(neverWhole(three)).toBe(three);
   });
 
   it("strikes three times before the letters show (two if they show soon)", () => {
@@ -678,8 +608,9 @@ describe("era rules", () => {
       autoHintMs: AUTO_HINT_MS,
       maxAutoHints: MAX_AUTO_HINTS,
       wordsPerHint: WORDS_PER_HINT,
-      comboWindowMs: COMBO_WINDOW_MS,
-      refillFactor: REFILL_FACTOR,
+      barFactor: 1,
+      barStart: 0,
+      modeHints: MODE_HINTS,
       roundLoss: 1,
       longWordLoss: 0,
       thresholdExtra: 6,
@@ -692,7 +623,7 @@ describe("era rules", () => {
     expect(eraEffectsFor(4, solo(1))).toMatchObject({ safeClockPct: 90, startHintsOnly: false });
     // From era 5: word starts every 20 s, 3 at most; POCAS PISTAS: 30 s, 2, one every 5 words
     expect(eraEffectsFor(5, solo(9))).toMatchObject({ goalDelta: -5, autoHintMs: 30000, maxAutoHints: 2, wordsPerHint: 5, startHintsOnly: true });
-    expect(eraEffectsFor(6, solo(1))).toMatchObject({ startHints: 5, autoHintMs: 8000, maxAutoHints: 8, refillFactor: 1, wrongWordSeconds: 1 });
+    expect(eraEffectsFor(6, solo(1))).toMatchObject({ startHints: 5, autoHintMs: 8000, maxAutoHints: 8, barStart: 0.2, wrongWordSeconds: 1 });
     expect(eraEffectsFor(7, solo(1))).toMatchObject({ spareFromPct: 90, maxAutoHints: 2 });
     expect(eraEffectsFor(8, solo(1))).toMatchObject({ autoHintMs: 15000, maxAutoHints: 4, startHintsOnly: true, goldenWords: 3, lateReveal: true });
     expect(eraEffectsFor(9, solo(1))).toMatchObject({ noGain: false, xDouble: true });
@@ -711,7 +642,7 @@ describe("era rules", () => {
     }
     expect(eraEffectsFor(1, room(1))).toEqual(eraEffectsFor(1, solo(1)));
     expect(eraEffects({ good: ["secondFill"], bad: ["highThreshold", "stubborn"] })).toMatchObject({
-      refillFactor: 1,
+      barStart: 0.2,
       thresholdExtra: 12,
       lateReveal: true,
     });
@@ -742,16 +673,15 @@ describe("era rules", () => {
     expect(arcadeMode.levelConfig(4, ctx).shuffleIntervalMs).toBe(5000);
   });
 
-  it("tunes the LEXIO bar (BARRA PESADA, TERCERA CARGA, COMBO LARGO, LEXIO LARGO)", () => {
-    expect(barSize(16, 0, 1, 1.5)).toBe(Math.round(barSize(16, 0) * 1.5));
-    const word = (at: number) => ({ at, length: 7, usesX: false, boardWords: 20 });
-    const tuning = { comboWindowMs: 8000, barFactor: 1, refillFactor: 1 };
-    let s = emptyLexio();
-    for (let i = 1; i <= 20; i++) s = lexioOnWord(s, word(i * 7000), tuning).state;
-    // 7 s apart: a combo with 8 s, not with 5
-    expect(s.combo).toBeGreaterThan(1);
-    expect(lexioOnWord({ ...emptyLexio(), lastWordAt: 0, combo: 1 }, word(7000)).state.combo).toBe(1);
-    expect(lexioMode(false, 2).ms).toBe(24000);
+  it("tunes the LEXIO bar (BARRA PESADA, PRECARGA, CARGA LARGA, CARGA CORTA, DOBLE PISTA)", () => {
+    const fx = eraEffects({ good: ["longCombo", "secondFill", "longLexio"], bad: ["heavyBar", "shortCombo"] });
+    expect(fx).toMatchObject({ barFactor: 1.2, longFill: 2, shortFill: 0.5, barStart: 0.2, modeHints: 2 });
+    const tuning = { barFactor: fx.barFactor, longFill: fx.longFill, shortFill: fx.shortFill, start: fx.barStart };
+    expect(lexioMarks(100, 1, tuning)).toEqual({ mode: 60, super: 90 });
+    expect(emptyLexio(lexioMarks(100, 1, tuning), tuning)).toEqual({ charge: 18, tier: 0 });
+    expect([4, 5, 6, 8].map((n) => wordCharge(n, false, tuning))).toEqual([2, 5, 12, 16]);
+    // (never in MODO LEXIO from the start)
+    expect(emptyLexio({ mode: 20, super: 90 }, { barFactor: 1, start: 0.6 }).charge).toBe(19);
   });
 });
 

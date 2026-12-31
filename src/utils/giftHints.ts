@@ -2,7 +2,7 @@ import { useMemo } from "react";
 
 import type ShuffledWordObjectType from "../types/ShuffledWordObject";
 import { byBoardSize } from "./boardSize";
-import { uniqueHints } from "../modes/arcade/lexio";
+import { neverWhole, uniqueHints } from "../modes/arcade/lexio";
 
 /** A letter shown in a word not found yet (same shape as INFINITO's hints) */
 export interface GiftHint {
@@ -148,6 +148,6 @@ export function useGiftHints(
   return useMemo(() => {
     if (!extra || extra.length === 0) return visible;
     const secret = new Set(secretKey);
-    return uniqueHints([...visible, ...(secretKey ? extra.filter((h) => !isSecret(h, secret)) : extra)]);
+    return neverWhole(uniqueHints([...visible, ...(secretKey ? extra.filter((h) => !isSecret(h, secret)) : extra)]));
   }, [visible, extra, secretKey]);
 }

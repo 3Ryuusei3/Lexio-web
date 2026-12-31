@@ -255,7 +255,7 @@
 .ob--d .ob-player{width:56px;height:56px;font-size:30px}
 .ob .ob-ribbon{font-size:22px;padding:4px 16px}
 .ob .ob-fake--ghost{background:var(--clr-dark)!important;color:var(--clr-text-secondary)!important}
-.ob .ob-fake--foot{background:var(--clr-curtain);color:var(--clr-cream)!important}
+.ob .ob-fake--foot{background:var(--clr-finish);color:var(--clr-ink)!important}
 .ob-bar--goal{--p:52;--g:45}.ob-bar--goal>i{background:var(--clr-accent-primary)}
 .ob-rule{position:relative;width:100%;max-width:290px;display:flex;flex-direction:column;gap:4px;padding:12px 14px 10px;border:3px solid var(--clr-ink);border-radius:16px;box-shadow:0 4px 0 var(--clr-ink)}
 .ob-rule b{font-weight:400;font-size:20px;line-height:1;color:var(--clr-cream)}
@@ -436,32 +436,29 @@
 @keyframes ob-slide-up-in{from{opacity:0;transform:translateY(-36px)}to{opacity:1;transform:none}}
 
 // ── MODO LEXIO / SÚPER LEXIO in the walkthrough: the game's own colours ──
-// The field filling (the bar is the field: yellow stripes from the left)
-.ob-lexfield{position:relative;width:300px;max-width:100%;flex:none;height:44px;display:flex;align-items:center;padding:0 12px;background:var(--clr-cream);border:3px solid var(--clr-ink);border-radius:14px;box-shadow:0 4px 0 var(--clr-ink);overflow:hidden}
-.ob-lexfield::before{content:"";position:absolute;inset:0 auto 0 0;width:calc(var(--p,60)*1%);background:repeating-linear-gradient(-45deg,#ffcc1f 0 8px,#ffdc5e 8px 16px);animation:ob-lexfill 2.4s ease-in-out infinite alternate}
-.ob-lexfield>span{position:relative;font-size:13px;color:rgba(17,6,34,.45)}
-.ob-lexfield>em{position:absolute;right:8px;font-style:normal;font-size:11px;padding:2px 8px;color:var(--clr-accent-primary);background:var(--clr-ink);border-radius:999px}
-@keyframes ob-lexfill{from{transform:translateX(-45%)}}
-// A piece of the game in MODO LEXIO: the page behind (an era's dusk) and the
-// box with its bulbs (LexioBulbs), as in the game
-.ob-lexscene{position:relative;width:300px;max-width:100%;flex:none;padding:18px 14px 12px;border:3px solid var(--clr-ink);border-radius:18px;box-shadow:0 4px 0 var(--clr-ink);overflow:hidden;background:linear-gradient(#24112f,#4a2a16)}
-.ob-lexscene__box{position:relative;padding:20px 10px 10px;background:#7534c4;border:3px solid var(--clr-ink);border-radius:14px}
-.ob-lexscene__ribbon{position:absolute;top:0;left:50%;translate:-50% -55%;rotate:-2deg;font-weight:400;font-size:15px;white-space:nowrap;padding:1px 10px;z-index:1;color:var(--clr-ink);background:var(--clr-accent-primary);background-clip:padding-box;border:3px solid var(--clr-ink);border-radius:10px;box-shadow:0 3px 0 var(--clr-ink)}
-.ob-lexscene__field{position:relative;height:38px;border:3px solid var(--clr-ink);border-radius:12px;overflow:hidden;background:var(--clr-accent-primary)}
-.ob-lexscene__field>em{position:absolute;right:6px;top:50%;translate:0 -50%;font-style:normal;font-size:11px;padding:2px 8px;color:var(--clr-accent-primary);background:var(--clr-ink);border-radius:999px}
-// The charge towards SÚPER LEXIO: the field fills in orange
-.ob-lexscene__field>u{position:absolute;inset:0 auto 0 0;width:calc(var(--c,50)*1%);background:#ff9d2e;animation:ob-lexcharge 2s ease-in-out infinite alternate}
-@keyframes ob-lexcharge{from{transform:translateX(-60%)}}
-.ob-lexscene.is-small{width:260px;padding:14px 10px 10px}
-.ob-lexscene.is-small .ob-lexscene__ribbon{font-size:13px}
-// SÚPER: its ribbon, bigger
-.ob-lexscene.is-super .ob-lexscene__ribbon{font-size:17px;rotate:2deg}
+// The field with the bar inside (components/game/LexioBar), in px as the rest
+.ob-lexfield{position:relative;width:300px;max-width:100%;flex:none;height:46px;display:flex;align-items:center;padding:0 12px;border:3px solid var(--clr-ink);border-radius:14px;box-shadow:0 4px 0 var(--clr-ink)}
+.ob-lexfield>span:not(.lexio-bar){position:relative;font-size:13px;color:var(--clr-ink);opacity:.7}
+.ob-lexfield .lexio-bar{border-radius:11px}
+.ob .ob-lexfield .lexio-tag{height:26px;padding:0 7px;font-size:15px;border-width:2px;border-radius:7px}
+.ob .ob-lexfield .lexio-tag--super{right:10px}
+.ob .ob-lexfield .lexio-tag.is-lit{height:32px;font-size:19px}
+// A piece of the game in either of them: the box in its colour, with its wide
+// stripes, and its sign
+.ob-lexscene{position:relative;width:300px;max-width:100%;flex:none;display:flex;flex-direction:column;align-items:center;gap:26px;padding:18px 14px 16px;background:repeating-linear-gradient(-45deg,transparent 0 36px,rgba(36,0,74,.09) 36px 72px) #6428b0;border:3px solid var(--clr-ink);border-radius:18px;box-shadow:0 4px 0 var(--clr-ink)}
+.ob-lexscene.is-super{background:repeating-linear-gradient(-45deg,transparent 0 36px,rgba(36,0,74,.16) 36px 72px) #4d1a94;border-color:var(--clr-accent-primary)}
+.ob-lexscene .ob-lexfield{width:100%}
+.ob-lexscene__sign{display:flex;align-items:center;gap:7px;rotate:-2deg;font-weight:400;font-size:20px;line-height:1;white-space:nowrap;padding:7px 14px;color:var(--clr-ink);background:repeating-linear-gradient(-45deg,#ffcc1f 0 11px,#ffdc5e 11px 22px);background-clip:padding-box;border:3px solid var(--clr-ink);border-radius:12px;box-shadow:0 4px 0 var(--clr-ink)}
+.ob-lexscene__sign img{display:block;height:27px;width:auto;margin:-2px 0}
+.ob-lexscene__sign small{font-size:15px}
+.ob-lexscene.is-super .ob-lexscene__sign{color:var(--clr-accent-primary);background:repeating-linear-gradient(-45deg,#43147f 0 8px,#24004a 8px 16px);background-clip:padding-box}
 .ob--d .ob-lexfield,.ob--d .ob-lexscene{width:420px}
-.ob--d .ob-lexscene.is-small{width:360px}
-.ob--d .ob-lexscene__field{height:48px}
-.ob--d .ob-lexscene__ribbon{font-size:20px}
-.ob--d .ob-lexscene.is-super .ob-lexscene__ribbon{font-size:22px}
-.ob--d .ob-lexscene__field>em,.ob--d .ob-lexfield>em{font-size:14px}
+.ob--d .ob-lexfield{height:54px}
+.ob--d .ob-lexfield>span:not(.lexio-bar){font-size:17px}
+.ob--d .ob-lexscene .ob-lexfield{width:100%}
+.ob--d .ob-lexscene__sign{font-size:27px}
+.ob--d .ob-lexscene__sign img{height:36px}
+.ob--d .ob-lexscene__sign small{font-size:20px}
 
 // (one under the other: the arrow points down)
 .ob-lexfield+.ob-arrow,.ob-lexscene+.ob-arrow{rotate:90deg}

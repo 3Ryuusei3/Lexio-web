@@ -560,8 +560,8 @@ export interface ScoreBreakdown {
  * the final score (computeScore).
  */
 /** What multiplies or takes from a floor's points once it is over, or only in
- *  the run's (MODO LEXIO, Austero, Fiebre): its goal didn't see it */
-const OUT_OF_GOAL = ["bonusFloor", "hotFloor", "eliteFloor", "fate", "lexio", "austere", "fever"];
+ *  the run's (MODO LEXIO and its cards, Austero, Fiebre): its goal didn't see it */
+const OUT_OF_GOAL = ["bonusFloor", "hotFloor", "eliteFloor", "fate", "lexio", "rewind", "frenzy", "austere", "fever"];
 
 /** The points a floor made towards its goal */
 export const goalPoints = (r: FloorResult): number =>

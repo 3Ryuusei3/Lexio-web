@@ -13,7 +13,7 @@
  * every screen of a room gets the same rules without sending them.
  */
 import { SECONDS_PER_ROUND, THRESHOLD_EXTRA, isInfiniteEra } from "./eras";
-import { AUTO_HINT_MS, COMBO_WINDOW_MS, MAX_AUTO_HINTS, REFILL_FACTOR, WORDS_PER_HINT } from "./lexio";
+import { AUTO_HINT_MS, MAX_AUTO_HINTS, MODE_HINTS, WORDS_PER_HINT } from "./lexio";
 import { hintShare, shareOf } from "../groupGoal";
 
 export type EraRuleKind = "good" | "bad";
@@ -50,14 +50,16 @@ export interface EraEffects {
   maxAutoHints: number;
   /** A hint letter every this many words found out of MODO LEXIO (0: none) */
   wordsPerHint: number;
-  /** Words closer than this keep the combo going */
-  comboWindowMs: number;
-  /** The LEXIO bar's size × this */
+  /** What the LEXIO bar's marks ask for × this (BARRA PESADA) */
   barFactor: number;
-  /** Each time the bar has filled in a level, the next one × this */
-  refillFactor: number;
-  /** MODO LEXIO lasts × this */
-  lexioMsFactor: number;
+  /** Words of 6 letters or more fill it × this (CARGA LARGA)… */
+  longFill: number;
+  /** …and those of 4 (CARGA CORTA) */
+  shortFill: number;
+  /** It starts the level this full, 0–1 (PRECARGA) */
+  barStart: number;
+  /** Hint letters every word gives in MODO and SÚPER LEXIO (DOBLE PISTA) */
+  modeHints: number;
   /** Words with the X tile are worth double */
   xDouble: boolean;
   /** The longest word shows its first and last letter */
@@ -108,10 +110,11 @@ export const NO_ERA_EFFECTS: EraEffects = {
   autoHintMs: AUTO_HINT_MS,
   maxAutoHints: MAX_AUTO_HINTS,
   wordsPerHint: WORDS_PER_HINT,
-  comboWindowMs: COMBO_WINDOW_MS,
   barFactor: 1,
-  refillFactor: REFILL_FACTOR,
-  lexioMsFactor: 1,
+  longFill: 1,
+  shortFill: 1,
+  barStart: 0,
+  modeHints: MODE_HINTS,
   xDouble: false,
   spyglass: false,
   goldenWords: 1,
@@ -157,16 +160,6 @@ export const GREEDY_CLOCK_FROM = 3;
 export const SAFE_CLOCK_PCT = 90;
 
 /** What every level of an era has before its rules */
-/** The LEXIO bar along the game: small in era 1 (its boards are small) and
- *  a bit bigger every era, at most ×1,6, so MODO LEXIO gets rarer steadily
- *  (BARRA PESADA multiplies on top). Smaller than it was (×0,75, +0,12 to
- *  ×2): the bar must feel within reach, the ladder does the rest */
-export const BAR_ERA_1 = 0.6;
-export const BAR_GROWTH_PER_ERA = 0.1;
-export const BAR_GROWTH_MAX = 1.6;
-export const eraBarFactor = (era: number) =>
-  Math.min(BAR_GROWTH_MAX, BAR_ERA_1 + BAR_GROWTH_PER_ERA * (Math.max(1, Math.floor(era)) - 1));
-
 export const baseEraEffects = (era: number): EraEffects => ({
   ...NO_ERA_EFFECTS,
   ...(era <= 2
@@ -176,8 +169,12 @@ export const baseEraEffects = (era: number): EraEffects => ({
       : { autoHintMs: LATE_HINT_MS, maxAutoHints: LATE_MAX_HINTS, startHintsOnly: true }),
   ...(isInfiniteEra(era) ? { roundLoss: INFINITE_ROUND_LOSS } : {}),
   longWordLoss: era >= GREEDY_CLOCK_FROM ? 1 : 0,
-  barFactor: eraBarFactor(era),
 });
+
+/** BARRA PESADA: the bar asks for this much more */
+export const HEAVY_BAR = 1.2;
+/** PRECARGA: how full it starts */
+export const BAR_HEAD_START = 0.2;
 
 /** PALABRAS DORADAS: golden words on every board */
 export const MANY_GOLDEN_WORDS = 3;
@@ -190,13 +187,15 @@ interface EraRuleDef {
 export const ERA_RULES: Record<EraRuleId, EraRuleDef> = {
   // ── For ──
   quickHints: { kind: "good", apply: (e) => ({ ...e, ...QUICK_HINTS }) },
-  longCombo: { kind: "good", apply: (e) => ({ ...e, comboWindowMs: e.comboWindowMs + 3000 }) },
+  // CARGA LARGA and CARGA CORTA (ids longCombo, shortCombo: the bar went by
+  // combos until December 2026)
+  longCombo: { kind: "good", apply: (e) => ({ ...e, longFill: 2 }) },
   goldTile: { kind: "good", apply: (e) => ({ ...e, xDouble: true }) },
   lowAim: { kind: "good", apply: (e) => ({ ...e, goalDelta: e.goalDelta - 5 }) },
-  // RECARGA (it was SEGUNDA CARGA: the bar filled twice; now it always
-  // fills again): every refill, the same size as the first
-  secondFill: { kind: "good", apply: (e) => ({ ...e, refillFactor: 1 }) },
-  longLexio: { kind: "good", apply: (e) => ({ ...e, lexioMsFactor: 2 }) },
+  // PRECARGA (id secondFill: it was RECARGA, when the bar filled again)
+  secondFill: { kind: "good", apply: (e) => ({ ...e, barStart: BAR_HEAD_START }) },
+  // DOBLE PISTA (id longLexio: it was LEXIO LARGO, when the mode ran out)
+  longLexio: { kind: "good", apply: (e) => ({ ...e, modeHints: MODE_HINTS * 2 }) },
   // (it gave 3 s for a perfect round, then made 90 % cost as a perfect
   // one; now a round at 90 % gets the perfect prize: points and hints)
   perfectBonus: { kind: "good", apply: (e) => ({ ...e, spareFromPct: 90 }) },
@@ -217,9 +216,9 @@ export const ERA_RULES: Record<EraRuleId, EraRuleDef> = {
       wordsPerHint: FEW_WORDS_PER_HINT,
     }),
   },
-  heavyBar: { kind: "bad", apply: (e) => ({ ...e, barFactor: e.barFactor * 1.25 }) },
+  heavyBar: { kind: "bad", apply: (e) => ({ ...e, barFactor: e.barFactor * HEAVY_BAR }) },
   glass: { kind: "bad", apply: (e) => ({ ...e, wrongWordSeconds: 1 }) },
-  shortCombo: { kind: "bad", apply: (e) => ({ ...e, comboWindowMs: e.comboWindowMs - 1000 }) },
+  shortCombo: { kind: "bad", apply: (e) => ({ ...e, shortFill: 0.5 }) },
   nervousShuffle: { kind: "bad", apply: (e) => ({ ...e, shuffleMs: 5000 }) },
   stubborn: { kind: "bad", apply: (e) => ({ ...e, lateReveal: true }) },
   highThreshold: { kind: "bad", apply: (e) => ({ ...e, thresholdExtra: 12 }) },

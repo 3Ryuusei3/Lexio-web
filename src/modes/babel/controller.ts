@@ -286,6 +286,7 @@ const prepareFloor = (floor: number, fresh = true) => {
     // (LEXIO: a fresh bar every floor)
     lexio: null,
     floorLexio: 0,
+    floorLexioBy: {},
     floorFever: 0,
     wordScores: {},
     carriedSeconds: 0,
@@ -502,8 +503,9 @@ const recordFloor = (o: FloorOutcome, passed: boolean): FloorResult => {
   // Destino's harder set: its words +25 %
   if (passed && !run.bonusFloor && e.fateBonus) extras.fate = Math.round(o.points * e.fateBonus);
   if (withheld) extras.austere = -withheld;
-  // LEXIO: what its steps added to the words (not in the goal)
+  // LEXIO: what it added to the words (not in the goal)
   if (run.floorLexio) extras.lexio = run.floorLexio;
+  Object.assign(extras, run.floorLexioBy);
   // Fiebre LEXIO: what it took (the goal had it whole)
   if (run.floorFever) extras.fever = -run.floorFever;
   const bonusPoints = Object.values(extras).reduce((a, b) => a + b, 0);
@@ -618,6 +620,7 @@ const recordFloor = (o: FloorOutcome, passed: boolean): FloorResult => {
     plan: null,
     floorWithheld: 0,
     floorLexio: 0,
+    floorLexioBy: {},
     floorFever: 0,
     floorMult: 0,
     patronHints: 0,

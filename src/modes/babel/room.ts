@@ -99,8 +99,7 @@ export function inLocalTime(run: BabelRunState, gap: number): BabelRunState {
     crescendoAt: local(run.crescendoAt),
     lexio: lexio && {
       ...lexio,
-      lastWordAt: lexio.lastWordAt === null ? null : local(lexio.lastWordAt),
-      // (`since` only tells one step from the next)
+      // (`since` only tells MODO from SÚPER LEXIO)
       mode: lexio.mode && { ...lexio.mode, until: local(lexio.mode.until) },
     },
   };

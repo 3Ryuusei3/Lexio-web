@@ -952,8 +952,8 @@
       },
       "calm": {
         "name": "PRÓRROGA",
-        "desc": "SI EL RELOJ LLEGA A 0 SIN LLEGAR AL OBJETIVO, +10 s (UNA VEZ POR PISO)",
-        "descUp": "SI EL RELOJ LLEGA A 0 SIN LLEGAR AL OBJETIVO, +15 s (UNA VEZ POR PISO)"
+        "desc": "SI SE ACABA EL TIEMPO SIN LLEGAR AL OBJETIVO, +10 s (UNA VEZ POR PISO)",
+        "descUp": "SI SE ACABA EL TIEMPO SIN LLEGAR AL OBJETIVO, +15 s (UNA VEZ POR PISO)"
       },
       "echo": {
         "name": "ECO",
@@ -1407,49 +1407,54 @@
       },
       "spark": {
         "name": "CHISPA",
-        "desc": "BARRA LEXIO: PIDE UN 20 % MENOS, DURA ×1,5 Y ENCADENAS CON 7 s",
-        "descUp": "BARRA LEXIO: PIDE UN 30 % MENOS, DURA ×2 Y ENCADENAS CON 9 s"
+        "desc": "LA BARRA LEXIO EMPIEZA AL 30 %. MODO LEXIO Y SÚPER LEXIO: +2 PISTAS",
+        "descUp": "LA BARRA LEXIO EMPIEZA AL 45 %. MODO LEXIO Y SÚPER LEXIO: +2 PISTAS"
       },
       "longLexio": {
         "name": "LEXIO LARGO",
-        "desc": "MODO, SÚPER E HIPER LEXIO DURAN ×1,5",
-        "descUp": "MODO, SÚPER E HIPER LEXIO DURAN EL DOBLE"
+        "desc": "LA BARRA LEXIO PIDE UN 10 % MENOS",
+        "descUp": "LA BARRA LEXIO PIDE UN 20 % MENOS"
       },
       "chainWindow": {
         "name": "ENLACE",
-        "desc": "PARA LA BARRA LEXIO, LAS PALABRAS SE ENCADENAN CON HASTA 7 s ENTRE UNA Y OTRA (ANTES 5)",
-        "descUp": "PARA LA BARRA LEXIO, LAS PALABRAS SE ENCADENAN CON HASTA 9 s ENTRE UNA Y OTRA (ANTES 5)"
+        "desc": "LA BARRA LEXIO PIDE UN 10 % MENOS",
+        "descUp": "LA BARRA LEXIO PIDE UN 20 % MENOS"
       },
       "lexioGold": {
         "name": "LEXIO DORADO",
-        "desc": "+1 MONEDA CADA 2 PALABRAS QUE ENCUENTRES EN MODO LEXIO (O SÚPER, O HIPER)",
-        "descUp": "+1 MONEDA POR CADA PALABRA QUE ENCUENTRES EN MODO LEXIO (O SÚPER, O HIPER)"
+        "desc": "EN MODO LEXIO, +1 MONEDA CADA 2 PALABRAS",
+        "descUp": "EN MODO LEXIO, +1 MONEDA POR PALABRA"
       },
       "warmUp": {
         "name": "PRECALENTADO",
-        "desc": "CADA PISO EMPIEZA CON LA BARRA LEXIO AL 40 %",
-        "descUp": "CADA PISO EMPIEZA CON LA BARRA LEXIO AL 60 %"
+        "desc": "CADA PISO EMPIEZA CON LA BARRA LEXIO AL 20 %",
+        "descUp": "CADA PISO EMPIEZA CON LA BARRA LEXIO AL 40 %"
       },
       "frenzy": {
         "name": "FRENESÍ",
-        "desc": "MODO, SÚPER E HIPER LEXIO MULTIPLICAN +0,5 MÁS (MODO LEXIO ×2)",
-        "descUp": "MODO, SÚPER E HIPER LEXIO MULTIPLICAN +1 MÁS (MODO LEXIO ×2,5)"
+        "desc": "MODO LEXIO ×3 Y SÚPER LEXIO ×4",
+        "descUp": "MODO LEXIO ×4 Y SÚPER LEXIO ×5"
+      },
+      "rewind": {
+        "name": "REBOBINAR",
+        "desc": "MODO LEXIO TAMBIÉN MULTIPLICA LAS PALABRAS DE ANTES",
+        "descUp": "MODO LEXIO TAMBIÉN MULTIPLICA LAS PALABRAS DE ANTES (+1 MONEDA CADA UNA)"
       },
       "lexioClock": {
         "name": "CRONO LEXIO",
-        "desc": "SUBIR A MODO, SÚPER O HIPER, +5 s; DENTRO, 1 MONEDA CADA 2 PALABRAS",
-        "descUp": "SUBIR A MODO, SÚPER O HIPER, +8 s; DENTRO, 1 MONEDA POR PALABRA"
+        "desc": "MODO LEXIO: +5 s. SÚPER LEXIO: OTROS +5 s",
+        "descUp": "MODO LEXIO: +8 s. SÚPER LEXIO: OTROS +8 s"
       },
       "fever": {
         "name": "FIEBRE LEXIO",
-        "desc": "FUERA DE MODO LEXIO, LA MITAD DE PUNTOS (EL OBJETIVO NO LO NOTA)",
-        "perk": "MODO, SÚPER E HIPER MULTIPLICAN +0,25 MÁS",
-        "descHalf": "FUERA DE MODO LEXIO, 25 % MENOS DE PUNTOS (EL OBJETIVO NO LO NOTA)"
+        "desc": "ANTES DEL MODO LEXIO, LA MITAD DE PUNTOS",
+        "perk": "MODO LEXIO ×2,25 Y SÚPER LEXIO ×3,25",
+        "descHalf": "ANTES DEL MODO LEXIO, 25 % MENOS DE PUNTOS"
       },
       "heavyBar": {
         "name": "BARRA PESADA",
         "desc": "LA BARRA LEXIO PIDE UN 20 % MÁS",
-        "perk": "MODO, SÚPER E HIPER LEXIO DURAN ×1,25",
+        "perk": "SÚPER LEXIO ×3,5",
         "descHalf": "LA BARRA LEXIO PIDE UN 10 % MÁS"
       },
       "lexioCrown": {
@@ -1551,7 +1556,7 @@
     },
     "boss": "JEFE",
     "coldNow": "SIN PUNTOS",
-    "keepGoing": "SIGUE: +1 MONEDA POR PALABRA",
+    "keepGoing": "+1 MONEDA POR PALABRA",
     "climbShort": "SUBIR",
     "freezeLabel": "CONGELAR: EL RELOJ SE PARA {{s}} s (TE QUEDAN {{n}})",
     "toClimb": "TE FALTAN {{n}} PUNTOS PARA SUBIR AL PISO {{floor}}",
@@ -2242,11 +2247,7 @@
     }
   },
   "arcade": {
-    "lexioMode": "¡MODO LEXIO! ×{{x}}",
     "lexioBar": "BARRA LEXIO",
-    "superMode": "¡SÚPER LEXIO! ×{{x}}",
-    "superPill": "SÚPER ×{{x}} · {{s}} s",
-    "combo": "COMBO ×{{n}}",
     "end": {
       "letters": "LETRAS",
       "lettersDetail": "{{n}} PALABRAS",
@@ -2328,7 +2329,7 @@
     "newRuleGood": "¡VENTAJA NUEVA!",
     "newRuleBad": "¡DESVENTAJA NUEVA!",
     "rowLexio": "MODO LEXIO",
-    "rowLexioDetail": "PALABRAS EN MODO LEXIO, SÚPER E HIPER LEXIO",
+    "rowLexioDetail": "PALABRAS EN MODO LEXIO Y SÚPER LEXIO",
     "rowGoldDetail": "REGLA DE LA ERA · PALABRAS CON LA X ×2",
     "rowLevel": "NIVEL",
     "rowChallenges": "RETOS",
@@ -2371,7 +2372,6 @@
     "rulesFor": "A FAVOR",
     "rulesAgainst": "EN CONTRA",
     "rulesNoGain": "YA NO SE GANAN SEGUNDOS",
-    "ruleArtSame": "IGUAL",
     "ruleGood": "A FAVOR",
     "ruleBad": "EN CONTRA",
     "netTitle": "¡LA RED TE SALVA!",
@@ -2383,8 +2383,8 @@
         "desc": "{{n}} PISTAS Y OTRA CADA 8 s"
       },
       "longCombo": {
-        "name": "COMBO LARGO",
-        "desc": "8 s PARA ENCADENAR, NO 5"
+        "name": "CARGA LARGA",
+        "desc": "LAS PALABRAS DE 6 LETRAS O MÁS LLENAN EL DOBLE LA BARRA LEXIO"
       },
       "goldTile": {
         "name": "FICHA DE ORO",
@@ -2399,12 +2399,12 @@
         "desc": "SI FALLAS, REPITES GRATIS (UNA VEZ)"
       },
       "secondFill": {
-        "name": "RECARGA",
-        "desc": "LA BARRA LEXIO NO CRECE AL RECARGARSE"
+        "name": "PRECARGA",
+        "desc": "LA BARRA LEXIO EMPIEZA AL 20 %"
       },
       "longLexio": {
-        "name": "LEXIO LARGO",
-        "desc": "EL MODO LEXIO DURA 24 s"
+        "name": "DOBLE PISTA",
+        "desc": "EN MODO LEXIO, CADA PALABRA DA 2 PISTAS"
       },
       "perfectBonus": {
         "name": "PERFECTO PREMIADO",
@@ -2424,15 +2424,15 @@
       },
       "heavyBar": {
         "name": "BARRA PESADA",
-        "desc": "LA BARRA LEXIO ES UN 25 % MAYOR"
+        "desc": "LA BARRA LEXIO PIDE UN 20 % MÁS"
       },
       "glass": {
         "name": "CRISTAL",
         "desc": "CADA FALLO: −1 s"
       },
       "shortCombo": {
-        "name": "COMBO CORTO",
-        "desc": "4 s PARA ENCADENAR, NO 5"
+        "name": "CARGA CORTA",
+        "desc": "LAS PALABRAS DE 4 LETRAS LLENAN LA MITAD LA BARRA LEXIO"
       },
       "nervousShuffle": {
         "name": "BARAJADO NERVIOSO",
@@ -2467,13 +2467,8 @@
       "hintsName": "PISTAS DE SOBRA",
       "hintsDesc": "{{n}} PISTAS Y OTRA CADA 8 s"
     },
-    "lexioSign": "¡MODO LEXIO!",
-    "superSign": "¡SÚPER LEXIO!",
-    "hyperSign": "¡HIPER LEXIO!",
-    "hyperMode": "¡HIPER LEXIO! ×{{x}}",
-    "hyperPill": "HIPER ×{{x}} · {{s}} s",
-    "lexioGain": "+0,5 s",
-    "superGain": "+1 s",
+    "lexioSign": "MODO *",
+    "superSign": "SÚPER *",
     "rowGolden": "PALABRAS DORADAS",
     "rowGoldenDetail": "CON SUS PISTAS",
     "rowPerfect": "PERFECTO",
@@ -4153,15 +4148,15 @@
       },
       "s5": {
         "h": "LA PALABRA DORADA",
-        "p": "EN CADA NIVEL HAY UNA PALABRA DORADA. SI LA ENCUENTRAS, TE DA PUNTOS DE PREMIO (LOS QUE PONE SU ETIQUETA, TAMBIÉN PARA EL OBJETIVO), 2 SEGUNDOS, CARGA ×3 LA BARRA LEXIO Y DA 2 PISTAS DORADAS: DOS PALABRAS ENSEÑAN CÓMO EMPIEZAN Y TAMBIÉN TRAEN PREMIO."
+        "p": "EN CADA NIVEL HAY UNA PALABRA DORADA. SI LA ENCUENTRAS, TE DA PUNTOS DE PREMIO (LOS QUE PONE SU ETIQUETA, TAMBIÉN PARA EL OBJETIVO), 2 SEGUNDOS, LLENA EL DOBLE LA BARRA LEXIO Y DA 2 PISTAS DORADAS: DOS PALABRAS ENSEÑAN CÓMO EMPIEZAN Y TAMBIÉN TRAEN PREMIO."
       },
       "s6": {
         "h": "LA BARRA LEXIO",
-        "p": "CADA PALABRA LLENA EL CAMPO, Y MÁS SI LAS ENCADENAS RÁPIDO. LLENO, EMPIEZA EL MODO LEXIO: PUNTOS ×1,5 (×2 PASADO EL OBJETIVO) Y DE 3 A 6 PALABRAS EMPEZADAS, SEGÚN EL TABLERO. CADA ACIERTO LO ALARGA 0,5 s."
+        "p": "CADA PALABRA LLENA EL CAMPO, Y MÁS CUANTO MÁS LARGA. NUNCA BAJA. AL LLEGAR AL ×2 EMPIEZA EL MODO LEXIO: HASTA EL FINAL DEL NIVEL, TODO VALE EL DOBLE Y CADA PALABRA TE DA UNA PISTA."
       },
       "s7": {
         "h": "¡SÚPER LEXIO!",
-        "p": "EN EL MODO LEXIO LA BARRA SE CARGA OTRA VEZ, EN NARANJA. SI LA LLENAS ANTES DE QUE ACABE: ×3 (×4 PASADO EL OBJETIVO), 12 s MÁS Y 4 LETRAS DE PISTA. Y AÚN MÁS ARRIBA, MUY DIFÍCIL: HIPER LEXIO, ×5 (×6). AL ACABARSE EL TIEMPO BAJAS UN ESCALÓN."
+        "p": "SI SIGUES HASTA EL FINAL DE LA BARRA, SÚPER LEXIO: ×3 HASTA QUE ACABE EL NIVEL Y 3 PALABRAS TE ENSEÑAN CÓMO EMPIEZAN."
       },
       "s8": {
         "h": "TIEMPO Y PISTAS",
@@ -4173,7 +4168,7 @@
         "p": "TU MEJOR PARTIDA ENTRA EN EL RANKING: TOP SEMANAL Y TOP TOTAL. ¿HASTA DÓNDE LLEGARÁS?"
       },
       "ill": {
-        "goodDesc": "MÁS TIEMPO PARA ENCADENAR PALABRAS",
+        "goodDesc": "LAS LARGAS LLENAN MÁS LA BARRA",
         "badDesc": "MENOS LETRAS DE PISTA",
         "hint": "LETRA DE PISTA",
         "typeHere": "INTRODUCE LA PALABRA",

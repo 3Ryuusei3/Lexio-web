@@ -295,8 +295,13 @@ function WordListView({
           } ${
             back.includes(wordObj.word) ? "word--back" : ""
           } ${wordObj.guessed && lexioWords?.[wordObj.word] ? "word--lexio" : ""} ${
-            wordObj.guessed && (lexioTiers?.[wordObj.word] ?? 0) >= 2 ? "word--super" : ""
-          } ${wordObj.guessed && (lexioTiers?.[wordObj.word] ?? 0) >= 3 ? "word--hyper" : ""} ${
+            // (found in MODO LEXIO, or in SÚPER LEXIO: its stripes)
+            !wordObj.guessed || wordObj.cold || !lexioTiers?.[wordObj.word]
+              ? ""
+              : lexioTiers[wordObj.word] >= 2
+                ? "word--super"
+                : "word--modo"
+          } ${
             inFog(index) ? "word--fog"
               : ""
           }`}

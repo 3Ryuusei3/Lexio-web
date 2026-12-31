@@ -346,27 +346,36 @@ export interface BabelEffects {
   cleanLives: number;
   /** Vértigo: challenges more on the boss's floor */
   bossExtraChallenges: number;
-  // ── LEXIO (the ladder is always on; these cards help it) ──
-  /** The LEXIO bar's size × this (Chispa smaller, Barra pesada bigger) */
+  // ── LEXIO (its bar is always on; these cards help it) ──
+  /** What the LEXIO bar's marks ask for × this (Chispa smaller, Barra pesada bigger) */
   lexioBarFactor: number;
-  /** Every step lasts × this (LEXIO largo) */
-  lexioMsFactor: number;
-  /** Words chain if they come this close (Enlace) */
-  lexioComboMs: number;
-  /** Added to every step's multiplier (Frenesí) */
+  /** Added to both multipliers (Fiebre LEXIO mejorada)… */
   lexioMultBonus: number;
-  /** A coin every this many words found in a step (LEXIO dorado; 0: none)… */
+  /** …the same, Frenesí's (apart: what the card gave) */
+  lexioFrenzy: number;
+  /** …and only to SÚPER LEXIO's (Barra pesada mejorada) */
+  lexioSuperBonus: number;
+  /** A coin every this many words found in MODO LEXIO (LEXIO dorado; 0: none)… */
   lexioCoinEvery: number;
   /** …or this many coins (Eco) */
   lexioCoins: number;
-  /** The bar starts every floor this full, 0–1 (Precalentado) */
+  /** The bar starts every floor this full, 0–1 (Chispa) */
   lexioStartCharge: number;
-  /** Words outside the steps score × this (Fiebre LEXIO) */
+  /** Hint letters more as MODO LEXIO comes, and again with SÚPER (Chispa) */
+  lexioArriveHints: number;
+  /** Rebobinar: as MODO LEXIO comes, the words found before it are
+   *  multiplied too… */
+  lexioRewind: boolean;
+  /** …by this much more (with Eco) */
+  lexioRewindBonus: number;
+  /** …and each of them gives these coins (mejorado) */
+  lexioRewindCoins: number;
+  /** Words found before MODO LEXIO score × this (Fiebre LEXIO) */
   lexioOffFactor: number;
   /** Peaje: a word that had a letter showing scores × this */
   tollFactor: number;
   tollSeconds: number;
-  /** Seconds on the floor's clock each time a step is climbed (Crono LEXIO) */
+  /** Seconds on the floor's clock for MODO and for SÚPER LEXIO (Crono LEXIO) */
   lexioClimbSeconds: number;
 }
 
@@ -530,12 +539,16 @@ export const BASE_EFFECTS: BabelEffects = {
   cleanLives: 1,
   bossExtraChallenges: 0,
   lexioBarFactor: 1,
-  lexioMsFactor: 1,
-  lexioComboMs: 5000,
   lexioMultBonus: 0,
+  lexioFrenzy: 0,
+  lexioSuperBonus: 0,
   lexioCoinEvery: 0,
   lexioCoins: 1,
   lexioStartCharge: 0,
+  lexioArriveHints: 0,
+  lexioRewind: false,
+  lexioRewindBonus: 0,
+  lexioRewindCoins: 0,
   lexioOffFactor: 1,
   lexioClimbSeconds: 0,
 };
@@ -597,7 +610,8 @@ export const CARD_FAMILIES: Record<string, Family[]> = {
   magnet: ["veloz"],
   hint: ["perfeccion"],
   interest: ["avaro"],
-  calm: ["corazones"],
+  // (back in December 2026: nothing else saved a floor as its time ends)
+  calm: ["veloz"],
   combo: ["lexio"],
   harvest: ["lexico"],
   kickoff: ["veloz"],
@@ -701,6 +715,7 @@ export const CARD_FAMILIES: Record<string, Family[]> = {
   warmUp: ["lexio"],
   frenzy: ["lexio"],
   lexioClock: ["lexio"],
+  rewind: ["lexio"],
   fever: ["lexio"],
   heavyBar: ["lexio"],
   lexioCrown: ["lexio"],
@@ -718,7 +733,7 @@ export const MERGED_SOURCES = {
   fastCoins: ["shortcut", "bolt", "hurry"],
   /** Domador mejorado (old Coleccionista) */
   challengeCoins: ["collector", "tamer"],
-  /** LEXIO dorado's coins, now Reloj LEXIO's */
+  /** LEXIO dorado's coins (Crono LEXIO's too for a while, December 2026) */
   lexioCoins: ["lexioGold", "lexioClock"],
   /** Imán's seconds a word, now Reloj de arena's */
   wordSeconds: ["magnet", "hourglass"],
@@ -1698,43 +1713,41 @@ export const CARDS: CardDefinition[] = [
     scalable: true,
     apply: (e, up, k) => ({ ...e, cleanEvery: up ? 1 : 2, cleanLives: k }),
   },
-  // LEXIO: the ladder (MODO / SÚPER / HIPER LEXIO) is always on in
-  // BABEL; these make it easier or stronger
+  // LEXIO: its bar (MODO / SÚPER LEXIO) is always on in BABEL; these make
+  // it easier or stronger
   {
-    // Chispa: the LEXIO bar asks for 20 % less (mejorada 30 %; BABEL's
-    // bar is already half of INFINITO's on floor 1)
+    // Chispa: the LEXIO bar starts every floor 30 % full and MODO and SÚPER
+    // LEXIO give 2 hints more each (mejorada 45 %; it asked for 20 %
+    // less, which hardly showed: December 2026, the user)
     id: "spark",
     kind: "advantage",
     rarity: "common",
     upgradable: true,
     scalable: true,
-    // (LEXIO largo and Enlace inside it since December 2026: steps ×1,5 /
-    // ×2 long, words chain with 7 / 9 s)
     apply: (e, up, k) => ({
       ...e,
-      lexioBarFactor: e.lexioBarFactor * (1 - (up ? 0.3 : 0.2) * k),
-      lexioMsFactor: e.lexioMsFactor * (1 + (up ? 1 : 0.5) * k),
-      lexioComboMs: Math.max(e.lexioComboMs, BASE_EFFECTS.lexioComboMs + (up ? 4000 : 2000) * k),
+      lexioStartCharge: Math.max(e.lexioStartCharge, (up ? 0.45 : 0.3) * k),
+      lexioArriveHints: e.lexioArriveHints + Math.round(2 * k),
     }),
   },
   {
-    // LEXIO largo: every step lasts ×1,5 (mejorado ×2)
+    // LEXIO largo and Enlace (retired): the steps lasted longer and words
+    // chained from further; with no clock nor combos, a lighter bar
     id: "longLexio",
     kind: "advantage",
     rarity: "common",
     upgradable: true,
-    apply: (e, up) => ({ ...e, lexioMsFactor: e.lexioMsFactor * (up ? 2 : 1.5) }),
+    apply: (e, up) => ({ ...e, lexioBarFactor: e.lexioBarFactor * (up ? 0.8 : 0.9) }),
   },
   {
-    // Enlace: words chain with up to 7 s between them (mejorado 9 s)
     id: "chainWindow",
     kind: "advantage",
     rarity: "common",
     upgradable: true,
-    apply: (e, up) => ({ ...e, lexioComboMs: Math.max(e.lexioComboMs, up ? 9000 : 7000) }),
+    apply: (e, up) => ({ ...e, lexioBarFactor: e.lexioBarFactor * (up ? 0.8 : 0.9) }),
   },
   {
-    // LEXIO dorado: a coin every 2 words found in a step (mejorado every
+    // LEXIO dorado: a coin every 2 words found in MODO LEXIO (mejorado every
     // word: the steps come often)
     id: "lexioGold",
     kind: "advantage",
@@ -1743,38 +1756,51 @@ export const CARDS: CardDefinition[] = [
     apply: (e, up) => ({ ...e, lexioCoinEvery: up ? 1 : 2 }),
   },
   {
-    // Precalentado: every floor starts with the bar 40 % full (mejorado 60 %)
+    // Precalentado: every floor starts with the bar 20 % full (mejorado 40 %)
     id: "warmUp",
     kind: "advantage",
     rarity: "rare",
     upgradable: true,
-    apply: (e, up) => ({ ...e, lexioStartCharge: Math.max(e.lexioStartCharge, up ? 0.6 : 0.4) }),
+    apply: (e, up) => ({ ...e, lexioStartCharge: Math.max(e.lexioStartCharge, up ? 0.4 : 0.2) }),
   },
   {
-    // Frenesí: every step multiplies 0,5 more (mejorado 1): MODO LEXIO ×2
+    // Frenesí: MODO LEXIO ×3 and SÚPER LEXIO ×4 (mejorado ×4 and ×5; Eco,
+    // one more: twice would be ×6 and ×7)
     id: "frenzy",
+    kind: "advantage",
+    rarity: "epic",
+    upgradable: true,
+    scalable: true,
+    apply: (e, up, k) => ({ ...e, lexioFrenzy: e.lexioFrenzy + (up ? 2 : 1) + (k > 1 ? 1 : 0) }),
+  },
+  {
+    // Rebobinar: as MODO LEXIO comes, the words found before it are
+    // multiplied too, by Frenesí's if you have it (the user: no cap).
+    // Mejorado: a coin for each of them (some 7 a floor, as Bolsillo
+    // mejorado; SÚPER LEXIO's multiplier was too much: the user). Eco: half
+    // a point more for them
+    id: "rewind",
     kind: "advantage",
     rarity: "rare",
     upgradable: true,
-    apply: (e, up) => ({ ...e, lexioMultBonus: e.lexioMultBonus + (up ? 1 : 0.5) }),
+    scalable: true,
+    apply: (e, up, k) => ({
+      ...e,
+      lexioRewind: true,
+      lexioRewindBonus: k > 1 ? 0.5 : 0,
+      lexioRewindCoins: up ? 1 : 0,
+    }),
   },
   {
-    // Crono LEXIO: +5 s on the floor's clock each time you climb a step
-    // (mejorado +8; two or three climbs a floor; 3 and 5 until 28 December
-    // 2026)
+    // Crono LEXIO (retired: Rebobinar instead): +5 s on the floor's clock as MODO LEXIO comes, and again
+    // with SÚPER LEXIO (mejorado +8)
     id: "lexioClock",
     kind: "advantage",
     rarity: "common",
     upgradable: true,
     scalable: true,
-    // (LEXIO dorado inside it since the six families: a coin every 2 words
-    // found in a step, mejorado every word)
-    apply: (e, up, k) => ({
-      ...e,
-      lexioClimbSeconds: e.lexioClimbSeconds + (up ? 8 : 5) * k,
-      lexioCoins: Math.max(e.lexioCoins, k),
-      lexioCoinEvery: Math.min(e.lexioCoinEvery || Infinity, up ? 1 : 2),
-    }),
+    // (no coins since December 2026: it said too much, the user)
+    apply: (e, up, k) => ({ ...e, lexioClimbSeconds: e.lexioClimbSeconds + (up ? 8 : 5) * k }),
   },
   // Finishers (retired for Emblema, kept for old runs): +×0,15 for each
   // card of the family you have (the multiplier is added in computeEffects)
@@ -2422,8 +2448,8 @@ export const CARDS: CardDefinition[] = [
   },
   // ── LEXIO's pacts ──
   {
-    // Fiebre LEXIO: outside the steps words score half (Tijeras ×0,75) ·
-    // mejorada: every step multiplies 0,25 more
+    // Fiebre LEXIO: before MODO LEXIO words score half (Tijeras ×0,75) ·
+    // mejorada: MODO and SÚPER LEXIO multiply 0,25 more
     id: "fever",
     kind: "pact",
     rarity: "rare",
@@ -2437,9 +2463,7 @@ export const CARDS: CardDefinition[] = [
   },
   {
     // Barra pesada: the LEXIO bar asks for 20 % more (Tijeras 10 %) ·
-    // mejorada: every step lasts ×1,25. (50 % until 30 December 2026: with
-    // it HIPER LEXIO was out of reach, and LEXIO gave a third of what it
-    // gives without the card: worse than not taking it)
+    // mejorada: SÚPER LEXIO ×3,5
     id: "heavyBar",
     kind: "pact",
     rarity: "common",
@@ -2448,7 +2472,7 @@ export const CARDS: CardDefinition[] = [
     apply: (e, up, k) => ({
       ...e,
       lexioBarFactor: e.lexioBarFactor * (1 + 0.2 * k),
-      lexioMsFactor: e.lexioMsFactor * (up ? 1.25 : 1),
+      lexioSuperBonus: e.lexioSuperBonus + (up ? 0.5 : 0),
     }),
   },
   // ── Families' pacts (December 2026) ──
@@ -2787,9 +2811,9 @@ export const RETIRED_CARDS = [
   "tightrope", "ceiling", "austere",
   // second round (Eco · Tesorero · Hipoteca · Reloj de arena · Marea · A toda
   // prisa · Vértigo · Segunda vida · Erudito · Larguísimas · Chispa; Reloj
-  // de bronce → Tesoro enterrado; Prórroga, Sacrificio and Frenesí, gone)
+  // de bronce → Tesoro enterrado; Sacrificio, gone)
   "scissors", "piggyBank", "usury", "magnet", "lowAim", "climber", "mirror", "phoenix",
-  "goldenVowels", "harvest", "longLexio", "chainWindow", "relicClock", "calm", "sacrifice", "frenzy",
+  "goldenVowels", "harvest", "longLexio", "chainWindow", "relicClock", "sacrifice",
   // six families (Herencia: A toda prisa · Marea: Rayo · Combo: Crescendo ·
   // Medida justa: Cartógrafo · Tienda cara, Bolsillo, Corazón roto ·
   // Coleccionista: Domador mejorado · Bruma: the boss's fog)
@@ -2800,6 +2824,8 @@ export const RETIRED_CARDS = [
   "daredevil",
   // (Bien envuelto: Venda already is the pact about hints)
   "toll",
+  // (Crono LEXIO: little for a card)
+  "lexioClock",
 ];
 for (const c of CARDS) if (RETIRED_CARDS.includes(c.id)) c.eventOnly = true;
 

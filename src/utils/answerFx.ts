@@ -94,10 +94,8 @@ function putStamp(input: HTMLInputElement, kind: Answer) {
   stamp.innerHTML = `<svg viewBox="0 0 17 17"><path d="${SIGN[kind]}" /></svg>`;
   const size = stamp.offsetWidth;
   const middle = at.top + at.height / 2;
-  // (MODO LEXIO's pill inside the field, on a computer: beside it)
-  const pill = input.parentElement?.querySelector(".lexio-field__pill")?.getBoundingClientRect();
-  const end = pill && pill.top < middle && pill.bottom > middle ? pill.left : at.right;
-  stamp.style.left = `${end - size - size / 3}px`;
+  // (right at the field's edge: asked for by the user)
+  stamp.style.left = `${at.right - size - 4}px`;
   stamp.style.top = `${middle - size / 2}px`;
   play(
     stamp,
@@ -131,8 +129,7 @@ export function answerFx(input: HTMLInputElement | null, sent: string, kind: Ans
     // (still written: it wasn't taken, as with a boss that makes you wait)
     if (!input.isConnected || input.value.trim().toLowerCase() === text) return;
     clearAnswer();
-    // (a frame later: the word may bring the pill it goes beside)
-    requestAnimationFrame(() => input.isConnected && putStamp(input, kind));
+    putStamp(input, kind);
     const at = input.getBoundingClientRect();
     const css = getComputedStyle(input);
     const ghost = add(`answer-fx--word is-${kind}`);

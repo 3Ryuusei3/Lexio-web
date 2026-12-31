@@ -3,7 +3,7 @@
  * the boss's life), time won or lost by words, the boss's rules, and when
  * the floor ends. GameScreen uses it only in BABEL.
  */
-import { wordScore } from "../../domain/wordReasons";
+import { withReason, wordScore } from "../../domain/wordReasons";
 import type { WordReason, WordScores } from "../../types/WordScore";
 import { GOLD_HINTS, GOLD_HINTS_DIANA, boardPointsOf, goldHintBonus, goldHintWords, goldenBonus, goldenWordsOf, pickGoldHints } from "../golden";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -66,21 +66,21 @@ import {
 import { addGains } from "./cardGains";
 import { wordCoins, type FloorPointsFrom } from "./economy";
 import {
-  barSize,
+  boardCharge,
   emptyLexio,
   lexioFill,
+  lexioMark,
+  lexioMarks,
+  lexioMultiplier,
   lexioOnWord,
-  lexioSettle,
-  lexioTier,
-  pickFirstLetters,
+  lexioStarts,
   pickHint,
   pickWordStarts,
-  superFill,
   allowedHints,
   WORDS_PER_HINT,
   lexioSignMs,
-  REFILL_FACTOR,
-  TIER_HYPER,
+  LEXIO_KEEPS_MS,
+  LEXIO_STEPS,
   TIER_SUPER,
   type Hint,
   type LexioState,
@@ -90,7 +90,7 @@ import type { LexioRun } from "../../hooks/useArcadeRound";
 import type { BabelLexio } from "../../store/useBabelStore";
 import { useLevelConfig } from "..";
 import { groupGoalDelta, hintShare, shareOf, shareStep, useGroupSize } from "../groupGoal";
-import type { OwnedCard } from "./cards";
+import type { BabelEffects, OwnedCard } from "./cards";
 import {
   drawSpecialTiles,
   tileRewards,
@@ -113,21 +113,17 @@ const THIEF_WARN_MS = 1000;
 /** The special tiles are explained the first times they show (device) */
 const TILES_SEEN_KEY = "lexio-babel-tiles-seen";
 const TILES_EXPLAINED = 2;
-/** LEXIO in BABEL: the bar is this part of INFINITO's on floor 1 and grows
- *  a little every floor (at full size it asked for more words than a floor
- *  1 board has) */
-export const LEXIO_BAR_START = 0.6;
 /** Tesorero: at most this many points a word (hoarding pays, up to a point) */
 /** Tesorero: no cap since December 2026 (it was +4) */
 export const TREASURER_MAX = Infinity;
-export const LEXIO_BAR_PER_FLOOR = 0.02;
-export const babelLexioBar = (floor: number) =>
-  LEXIO_BAR_START + LEXIO_BAR_PER_FLOOR * Math.max(0, floor - 1);
-/** A step adds this part of what it adds in INFINITO: all of it (the
- *  floors passed add less to the multiplier instead: CLIMB_MULTIPLIER) */
-export const LEXIO_BABEL_SHARE = 1;
-export const babelLexioMultiplier = (tier: number, goalReached: boolean, bonus = 0) =>
-  1 + (lexioTier(tier, goalReached).multiplier - 1) * LEXIO_BABEL_SHARE + bonus;
+/** What MODO and SÚPER LEXIO multiply by on a floor: INFINITO's, plus what
+ *  the cards add (Frenesí; Fiebre LEXIO and Barra pesada, mejoradas) */
+export const babelLexioSteps = (
+  e: Pick<BabelEffects, "lexioMultBonus" | "lexioFrenzy" | "lexioSuperBonus">,
+): [number, number] => [
+  LEXIO_STEPS[0] + e.lexioMultBonus + e.lexioFrenzy,
+  LEXIO_STEPS[1] + e.lexioMultBonus + e.lexioFrenzy + e.lexioSuperBonus,
+];
 
 interface Params {
   active: boolean;
@@ -868,53 +864,45 @@ export default function useBabelFloor({
   durationNowRef.current = durationMs;
   /** Techo: words found past the goal (a coin every few) */
   const ceilingRef = useRef(0);
-  // ── LEXIO: the ladder of INFINITO, always on (the cards tune it) ──
-  /** The bar and the step running (null: the floor hasn't set it yet) */
+  // ── LEXIO: the bar of INFINITO, always on (the cards tune it) ──
+  /** The bar (null: the floor hasn't set it yet) */
   const lexioRef = useRef<LexioState | null>(null);
-  /** The floor's first SÚPER LEXIO already showed its big sign */
-  const lexioSignedRef = useRef(false);
-  /** LEXIO dorado: words found in a step on this floor */
+  /** Rebobinar: the words found before MODO LEXIO on this floor, each with
+   *  the points it would have multiplied */
+  const rewindRef = useRef(new Map<string, number>());
+  /** LEXIO dorado: words found in MODO LEXIO on this floor */
   const lexioGoldRef = useRef(0);
-  /** Words found out of LEXIO's steps on this floor (every few, a letter) */
+  /** Words found before MODO LEXIO on this floor (every few, a letter) */
   const plainWordsRef = useRef(0);
   /** Of those letters, the ones still to give (the fog left no word to
    *  show them on: they come when it lifts, with the next word) */
   const plainPendingRef = useRef(0);
-  /** Words found in SÚPER / HIPER LEXIO on this floor */
-  const superWordsRef = useRef(0);
+  /** Words found in MODO LEXIO on this floor (each one, a letter) */
+  const modeWordsRef = useRef(0);
   const lexioTuning = useMemo<LexioTuning>(
     () => ({
-      comboWindowMs: effects.lexioComboMs,
-      barFactor: effects.lexioBarFactor * babelLexioBar(floor),
-      refillFactor: REFILL_FACTOR,
-      msFactor: effects.lexioMsFactor,
+      barFactor: effects.lexioBarFactor,
+      start: effects.lexioStartCharge,
     }),
-    [effects.lexioComboMs, effects.lexioBarFactor, effects.lexioMsFactor, floor],
+    [effects.lexioBarFactor, effects.lexioStartCharge],
   );
   const boardWords = possibleWords.length;
-  // (rooms: everyone's words charge it, so it is bigger, as in INFINITO)
+  // (rooms: everyone's words fill it, so it asks for more, as in INFINITO)
   const lexioPlayers = groupPlayers;
   // (many heads: fewer letters for free, ../groupGoal)
   const share = hintShare(lexioPlayers);
+  const marks = useMemo(
+    () => lexioMarks(boardCharge(possibleWords), lexioPlayers, lexioTuning),
+    [possibleWords, lexioPlayers, lexioTuning],
+  );
   /** What every screen shows of it (rooms: it goes with the run) */
   const publishLexio = useCallback(
     (state: LexioState, mode: LexioRun | null, more: Partial<BabelLexio> = {}) => {
       const prev = useBabelStore.getState().lexio;
       useBabelStore.getState().patch({
         lexio: {
-          fill: lexioFill(state, boardWords, lexioPlayers, lexioTuning),
-          superFill: mode
-            ? superFill(
-                state,
-                boardWords,
-                lexioPlayers,
-                lexioTuning,
-                TIER_HYPER,
-              )
-            : 0,
-          combo: state.combo,
-          lastWordAt: state.lastWordAt,
-          comboMs: lexioTuning.comboWindowMs,
+          fill: lexioFill(state, marks),
+          mark: lexioMark(marks),
           mode,
           words: prev?.words ?? {},
           tiers: prev?.tiers ?? {},
@@ -923,49 +911,26 @@ export default function useBabelFloor({
         },
       });
     },
-    [boardWords, lexioTuning, lexioPlayers],
+    [marks],
   );
-  const lexioRunOf = (state: LexioState, since: number, sign: boolean): LexioRun => ({
-    multiplier: babelLexioMultiplier(state.tier, false),
-    until: state.activeUntil,
+  const lexioSteps = babelLexioSteps(effects);
+  const lexioRunOf = (state: LexioState, since: number): LexioRun => ({
+    multiplier: lexioMultiplier(state.tier, lexioSteps),
+    until: since + LEXIO_KEEPS_MS,
     tier: state.tier,
     super: state.tier >= TIER_SUPER,
     since,
-    sign,
+    // (its sign: SÚPER LEXIO, the big one)
+    sign: state.tier >= TIER_SUPER,
   });
-  // The floor starts: an empty bar (Precalentado: part of it charged)
+  // The floor starts: an empty bar (Chispa: part of it charged)
   useEffect(() => {
     if (!active || observer || boardWords === 0 || lexioRef.current) return;
-    const s = emptyLexio();
-    if (effects.lexioStartCharge > 0) {
-      s.charge = Math.floor(
-        effects.lexioStartCharge * barSize(boardWords, 0, lexioPlayers, lexioTuning.barFactor),
-      );
-    }
+    const s = emptyLexio(marks, lexioTuning);
     lexioRef.current = s;
     publishLexio(s, null, { words: {}, tiers: {}, hints: [] });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active, observer, boardWords]);
-  // A step's clock runs out: one step down (a few seconds to climb again),
-  // MODO LEXIO out
-  const lexioUntil = useBabelStore((s) => s.lexio?.mode?.until ?? 0);
-  useEffect(() => {
-    if (!active || observer || !lexioUntil) return;
-    const id = setTimeout(
-      () => {
-        const st = lexioRef.current;
-        if (!st) return;
-        const now = Date.now();
-        const next = lexioSettle(st, now, lexioTuning);
-        if (next === st) return;
-        lexioRef.current = next;
-        publishLexio(next, next.tier > 0 ? lexioRunOf(next, now, false) : null);
-      },
-      Math.max(0, lexioUntil - Date.now()) + 5,
-    );
-    return () => clearTimeout(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active, observer, lexioUntil, lexioTuning]);
   // SALVAVIDAS: the last seconds without the goal, some words started (once a
   // floor; not with Venda; with the whole list in the fog, when it lifts)
   const lifeline =
@@ -1000,11 +965,11 @@ export default function useBabelFloor({
       recentRef.current = [];
       ceilingRef.current = 0;
       lexioRef.current = null;
-      lexioSignedRef.current = false;
       lexioGoldRef.current = 0;
+      rewindRef.current.clear();
       plainWordsRef.current = 0;
       plainPendingRef.current = 0;
-      superWordsRef.current = 0;
+      modeWordsRef.current = 0;
       return;
     }
     if (observer) return;
@@ -1059,15 +1024,14 @@ export default function useBabelFloor({
       (useGameStore.getState().gameTime + run.floorBonus) * 1000 - timeLeftNowRef.current;
     const coldNow = effects.coldMs > 0 && elapsedMs < effects.coldMs;
     const coldFound: string[] = [];
-    // LEXIO: the words of this batch on the ladder
+    // LEXIO: the words of this batch
     let lexio = lexioRef.current ?? emptyLexio();
-    // (HIPER LEXIO: once a floor since December 2026, not once a game)
-    const lexioMax = TIER_HYPER;
-    let lexioStarted: { tier: number; sign: boolean } | null = null;
-    let lexioExtended = false;
+    let lexioStarted = 0;
+    let lexioClimbed = 0;
     let lexioPoints = 0;
-    let lexioSuperWords = 0;
-    // (words out of the steps: every few, a hint letter; Venda, none)
+    let lexioBy: Record<string, number> = {};
+    let lexioModeWords = 0;
+    // (words found before it: every few, a hint letter; Venda, none)
     let plainHints = 0;
     const lexioWordsNow: Record<string, number> = {};
     const wordScores: WordScores = {};
@@ -1116,12 +1080,10 @@ export default function useBabelFloor({
         useBabelStore.getState().patch({ lastWord: w.word });
       }
       const wordPts = babelWordPoints(w.word, POINTS_PER_LETTER, effects);
-      // LEXIO: the step this word was found in (its multiplier), then the
-      // bar (the word that climbs a step counts with the one it was found in)
-      lexio = lexioSettle(lexio, now, lexioTuning);
+      // LEXIO: this word's multiplier, then the bar (the one that reaches a
+      // mark counts as it was found: before it)
       const lexioStep = lexio.tier;
-      const lexioMult =
-        lexioStep > 0 ? babelLexioMultiplier(lexioStep, goalReached, effects.lexioMultBonus) : 1;
+      const lexioMult = lexioMultiplier(lexioStep, lexioSteps);
       if (lexioStep === 0 && !effects.noIdleHints) {
         plainWordsRef.current += 1;
         plainHints += shareStep(plainWordsRef.current - 1, 1, share / WORDS_PER_HINT);
@@ -1129,9 +1091,8 @@ export default function useBabelFloor({
       if (lexioStep > 0) {
         lexioWordsNow[w.word] = lexioMult;
         lexioTiersNow[w.word] = lexioStep;
-        lexioExtended = true;
-        if (lexioStep >= TIER_SUPER) lexioSuperWords++;
-        // LEXIO dorado: a coin every few words found in a step
+        lexioModeWords++;
+        // LEXIO dorado: a coin every few words found in MODO LEXIO
         if (effects.lexioCoinEvery) {
           lexioGoldRef.current += 1;
           if (lexioGoldRef.current % effects.lexioCoinEvery === 0) {
@@ -1140,23 +1101,12 @@ export default function useBabelFloor({
         }
       }
       {
-        const r = lexioOnWord(
-          lexio,
-          { at: now, length: w.word.length, usesX: false, boardWords, players: lexioPlayers, maxTier: lexioMax },
-          lexioTuning,
-        );
+        const r = lexioOnWord(lexio, w.word.length, marks);
         lexio = r.state;
-        if (r.filled || r.tierUp) {
-          // The big sign (the clock stops while it crosses): the floor's
-          // first SÚPER LEXIO and HIPER LEXIO; the rest, only the ribbon
-          const sign =
-            r.tierUp === TIER_HYPER || (r.tierUp === TIER_SUPER && !lexioSignedRef.current);
-          if (r.tierUp === TIER_SUPER) lexioSignedRef.current = true;
-          lexio = { ...lexio, activeUntil: lexio.activeUntil + lexioSignMs(sign) };
-          lexioStarted = { tier: lexio.tier, sign };
-          // Crono LEXIO: seconds for every step climbed
-          sec("lexioClock", effects.lexioClimbSeconds);
-        }
+        if (r.tierUp) lexioStarted = r.tierUp;
+        lexioClimbed += r.climbed;
+        // Crono LEXIO: seconds for each one reached
+        sec("lexioClock", effects.lexioClimbSeconds * r.climbed);
       }
       // Seconds this word gives (Imán, Larguísimas, Arranque, Racha)
       sec(sourceCard(run.cards, "wordSeconds"), effects.secondsPerWord);
@@ -1334,7 +1284,7 @@ export default function useBabelFloor({
           fx.push({ kind: "seconds", amount: effects.tollSeconds, word: w.word, card: "toll" });
         }
       }
-      // Fiebre LEXIO: outside the steps a word scores less, in the run's
+      // Fiebre LEXIO: before MODO LEXIO a word scores less, in the run's
       // points only (the goal counts it whole, like Austero's words)
       if (!cold && lexioStep === 0 && effects.lexioOffFactor < 1) {
         const lost = Math.round((1 - effects.lexioOffFactor) * wordPts);
@@ -1345,16 +1295,27 @@ export default function useBabelFloor({
           fx.push({ kind: "points", amount: -lost, word: w.word, card: "fever" });
         }
       }
-      // LEXIO: the step's multiplier on the word's points (in the run's
+      // LEXIO: its multiplier on the word's points (in the run's
       // points, not the goal, as in INFINITO; nothing where Techo or Austero
       // take the word's points). A golden word's prize too, as in INFINITO
-      if (!cold && lexioStep > 0 && !(afterGoal && effects.ceilingCoinEvery) && !(effects.austereWords && nth >= effects.austereWords)) {
-        const extraLexio = Math.round((lexioMult - 1) * (wordPts + prizeOf(w.word)));
-        if (extraLexio) {
+      const multiplied =
+        !cold && !(afterGoal && effects.ceilingCoinEvery) && !(effects.austereWords && nth >= effects.austereWords);
+      const lexioBase = wordPts + prizeOf(w.word);
+      if (multiplied && lexioStep === 0) rewindRef.current.set(w.word, lexioBase);
+      if (multiplied && lexioStep > 0) {
+        const all = Math.round((lexioMult - 1) * lexioBase);
+        // (Frenesí's part, apart: what the card gave)
+        const frenzy = Math.round(effects.lexioFrenzy * lexioBase);
+        const extraLexio = all - frenzy;
+        if (all) {
           lexioPoints += extraLexio;
-          apart += extraLexio;
-          apartBy.push([`lexio${lexioStep}`, extraLexio, lexioMult]);
-          fx.push({ kind: "points", amount: extraLexio, word: w.word, card: "lexio" });
+          apart += all;
+          apartBy.push([`lexio${lexioStep}`, extraLexio, lexioMult - effects.lexioFrenzy]);
+          if (frenzy) {
+            lexioBy = addGains(lexioBy, { frenzy });
+            apartBy.push(["frenzy", frenzy]);
+          }
+          fx.push({ kind: "points", amount: all, word: w.word, card: frenzy ? "frenzy" : "lexio" });
         }
       }
       if (!cold && guarded > 0) pts("bossGuard", -Math.round(guarded * (wordPts + p)));
@@ -1382,6 +1343,31 @@ export default function useBabelFloor({
       // (a word's coins in one chip)
       const coins = Object.values(coinBy).reduce((a, b) => a + b, 0);
       if (coins) fx.push({ kind: "coins", amount: coins, word: w.word, card: mainCard(coinBy) });
+    }
+    // Rebobinar: MODO LEXIO has just come, and the words found before it are
+    // multiplied too (mejorado: a coin for each)
+    if (effects.lexioRewind && lexioStarted && rewindRef.current.size) {
+      const kept = useBabelStore.getState().wordScores;
+      const to = lexioMultiplier(1, lexioSteps) + effects.lexioRewindBonus;
+      const at = fresh[fresh.length - 1].word;
+      let rewind = 0;
+      for (const [word, base] of rewindRef.current) {
+        const n = Math.round((to - 1) * base);
+        lexioWordsNow[word] = to;
+        lexioTiersNow[word] = 1;
+        const score = wordScores[word] ?? kept[word];
+        if (score) wordScores[word] = withReason(score, "rewind", n);
+        rewind += n;
+      }
+      const coins = rewindRef.current.size * effects.lexioRewindCoins;
+      rewindRef.current.clear();
+      lexioBy = addGains(lexioBy, { rewind });
+      fx.push({ kind: "points", amount: rewind, word: at, card: "rewind" });
+      if (coins) {
+        goldenCoins += coins;
+        coinsBy = addGains(coinsBy, { rewind: coins });
+        fx.push({ kind: "coins", amount: coins, word: at, card: "rewind" });
+      }
     }
     {
       const r = useBabelStore.getState();
@@ -1412,7 +1398,7 @@ export default function useBabelFloor({
       useBabelStore.getState().patch({ floorPoints: run.floorPoints + extra, floorPointsBy: by });
     }
     pushFx(fx);
-    // LEXIO: the bar, the step and its letters, for every screen
+    // LEXIO: the bar, MODO LEXIO and its letters, for every screen
     lexioRef.current = lexio;
     {
       const st = useBabelStore.getState();
@@ -1436,29 +1422,23 @@ export default function useBabelFloor({
       // would charge for it)
       const letter = () => (view?.listHidden ? null : pickHint(clear, shown(), Math.random, banned));
       let mode: LexioRun | null = prev?.mode ?? null;
-      const started = lexioStarted as { tier: number; sign: boolean } | null;
-      if (started) {
-        mode = lexioRunOf(lexio, now, started.sign);
-        pauseClock(lexioSignMs(started.sign) / 1000, timeLeftNowRef.current);
-        // MODO LEXIO shows how 4 to 7 missing words start (SÚPER, two more;
-        // HIPER, a letter of every missing word)
-        const starts = lexioTier(started.tier, goalReached, 1, possibleWords.length).starts;
-        hints = [
-          ...hints,
-          ...(Number.isFinite(starts)
-            ? allowedHints(pickWordStarts(pool, shown(), shareOf(starts, share)), banned)
-            : pickFirstLetters(pool, shown(), banned)),
-        ];
-      } else if (lexioExtended && mode) {
-        mode = { ...mode, until: lexio.activeUntil, ext: (mode.ext ?? 0) + 1 };
-      } else if (lexio.tier === 0) {
-        mode = null;
+      if (lexioStarted) {
+        mode = lexioRunOf(lexio, now);
+        pauseClock(lexioSignMs(!!mode.sign) / 1000, timeLeftNowRef.current);
+        // SÚPER LEXIO shows how some missing words start
+        const starts = shareOf(lexioStarts(lexioStarted), share);
+        if (starts > 0) hints = [...hints, ...allowedHints(pickWordStarts(pool, shown(), starts), banned)];
+        // Chispa: some letters more, with each of them
+        for (let i = shareOf(effects.lexioArriveHints, share) * lexioClimbed; i > 0; i--) {
+          const h = letter();
+          if (h) hints = [...hints, h];
+        }
       }
-      // SÚPER / HIPER LEXIO: every word found in it gives a letter; out of
-      // the steps, every WORDS_PER_HINT words (a group, its share)
-      const superLetters = shareStep(superWordsRef.current, lexioSuperWords, share);
-      superWordsRef.current += lexioSuperWords;
-      for (let i = 0; i < superLetters; i++) {
+      // MODO LEXIO: every word found in it gives a letter; before it, every
+      // WORDS_PER_HINT words (a group, its share)
+      const modeLetters = shareStep(modeWordsRef.current, lexioModeWords, share);
+      modeWordsRef.current += lexioModeWords;
+      for (let i = 0; i < modeLetters; i++) {
         const h = letter();
         if (h) hints = [...hints, h];
       }
@@ -1486,6 +1466,10 @@ export default function useBabelFloor({
       if (lexioPoints) {
         const r = useBabelStore.getState();
         r.patch({ floorLexio: (r.floorLexio ?? 0) + lexioPoints });
+      }
+      if (Object.keys(lexioBy).length) {
+        const r = useBabelStore.getState();
+        r.patch({ floorLexioBy: addGains(r.floorLexioBy ?? {}, lexioBy) });
       }
     }
     // What the marks on the input show (every screen of a room): Combo,

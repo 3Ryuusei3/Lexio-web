@@ -967,8 +967,8 @@
       },
       "calm": {
         "name": "OVERTIME",
-        "desc": "IF THE CLOCK REACHES 0 SHORT OF THE GOAL, +10 s (ONCE A FLOOR)",
-        "descUp": "IF THE CLOCK REACHES 0 SHORT OF THE GOAL, +15 s (ONCE A FLOOR)"
+        "desc": "IF TIME RUNS OUT SHORT OF THE GOAL, +10 s (ONCE A FLOOR)",
+        "descUp": "IF TIME RUNS OUT SHORT OF THE GOAL, +15 s (ONCE A FLOOR)"
       },
       "echo": {
         "name": "ECHO",
@@ -1422,49 +1422,54 @@
       },
       "spark": {
         "name": "SPARK",
-        "desc": "LEXIO BAR: ASKS 20 % LESS, LASTS ×1.5 AND CHAINS WITH 7 s",
-        "descUp": "LEXIO BAR: ASKS 30 % LESS, LASTS ×2 AND CHAINS WITH 9 s"
+        "desc": "THE LEXIO BAR STARTS 30 % FULL. LEXIO MODE AND SUPER LEXIO: +2 HINTS",
+        "descUp": "THE LEXIO BAR STARTS 45 % FULL. LEXIO MODE AND SUPER LEXIO: +2 HINTS"
       },
       "longLexio": {
         "name": "LONG LEXIO",
-        "desc": "LEXIO, SUPER AND HYPER LEXIO LAST ×1.5",
-        "descUp": "LEXIO, SUPER AND HYPER LEXIO LAST TWICE AS LONG"
+        "desc": "THE LEXIO BAR ASKS FOR 10 % LESS",
+        "descUp": "THE LEXIO BAR ASKS FOR 20 % LESS"
       },
       "chainWindow": {
         "name": "LINK",
-        "desc": "FOR THE LEXIO BAR, WORDS CHAIN WITH UP TO 7 s BETWEEN THEM (WAS 5)",
-        "descUp": "FOR THE LEXIO BAR, WORDS CHAIN WITH UP TO 9 s BETWEEN THEM (WAS 5)"
+        "desc": "THE LEXIO BAR ASKS FOR 10 % LESS",
+        "descUp": "THE LEXIO BAR ASKS FOR 20 % LESS"
       },
       "lexioGold": {
         "name": "GOLDEN LEXIO",
-        "desc": "+1 COIN EVERY 2 WORDS YOU FIND IN LEXIO MODE (OR SUPER, OR HYPER)",
-        "descUp": "+1 COIN FOR EVERY WORD YOU FIND IN LEXIO MODE (OR SUPER, OR HYPER)"
+        "desc": "IN LEXIO MODE, +1 COIN EVERY 2 WORDS",
+        "descUp": "IN LEXIO MODE, +1 COIN PER WORD"
       },
       "warmUp": {
         "name": "WARM-UP",
-        "desc": "EVERY FLOOR STARTS WITH THE LEXIO BAR 40 % FULL",
-        "descUp": "EVERY FLOOR STARTS WITH THE LEXIO BAR 60 % FULL"
+        "desc": "EVERY FLOOR STARTS WITH THE LEXIO BAR 20 % FULL",
+        "descUp": "EVERY FLOOR STARTS WITH THE LEXIO BAR 40 % FULL"
       },
       "frenzy": {
         "name": "FRENZY",
-        "desc": "LEXIO, SUPER AND HYPER LEXIO MULTIPLY +0.5 MORE (LEXIO MODE ×2)",
-        "descUp": "LEXIO, SUPER AND HYPER LEXIO MULTIPLY +1 MORE (LEXIO MODE ×2.5)"
+        "desc": "LEXIO MODE ×3 AND SUPER LEXIO ×4",
+        "descUp": "LEXIO MODE ×4 AND SUPER LEXIO ×5"
+      },
+      "rewind": {
+        "name": "REWIND",
+        "desc": "LEXIO MODE ALSO MULTIPLIES THE WORDS FOUND BEFORE IT",
+        "descUp": "LEXIO MODE ALSO MULTIPLIES THE WORDS FOUND BEFORE IT (+1 COIN EACH)"
       },
       "lexioClock": {
         "name": "LEXIO CLOCK",
-        "desc": "REACHING LEXIO, SUPER OR HYPER, +5 s; IN THEM, 1 COIN EVERY 2 WORDS",
-        "descUp": "REACHING LEXIO, SUPER OR HYPER, +8 s; IN THEM, 1 COIN PER WORD"
+        "desc": "LEXIO MODE: +5 s. SUPER LEXIO: ANOTHER +5 s",
+        "descUp": "LEXIO MODE: +8 s. SUPER LEXIO: ANOTHER +8 s"
       },
       "fever": {
         "name": "LEXIO FEVER",
-        "desc": "OUTSIDE LEXIO MODE, HALF THE POINTS (NOT FOR THE GOAL)",
-        "perk": "LEXIO, SUPER AND HYPER MULTIPLY +0.25 MORE",
-        "descHalf": "OUTSIDE LEXIO MODE, 25 % FEWER POINTS (NOT FOR THE GOAL)"
+        "desc": "BEFORE LEXIO MODE, HALF THE POINTS",
+        "perk": "LEXIO MODE ×2.25 AND SUPER LEXIO ×3.25",
+        "descHalf": "BEFORE LEXIO MODE, 25 % FEWER POINTS"
       },
       "heavyBar": {
         "name": "HEAVY BAR",
         "desc": "THE LEXIO BAR ASKS FOR 20 % MORE",
-        "perk": "LEXIO, SUPER AND HYPER LEXIO LAST ×1.25",
+        "perk": "SUPER LEXIO ×3.5",
         "descHalf": "THE LEXIO BAR ASKS FOR 10 % MORE"
       },
       "lexioCrown": {
@@ -1566,7 +1571,7 @@
     },
     "boss": "BOSS",
     "coldNow": "NO POINTS",
-    "keepGoing": "KEEP GOING: +1 COIN PER WORD",
+    "keepGoing": "+1 COIN PER WORD",
     "climbShort": "CLIMB",
     "freezeLabel": "FREEZE: THE CLOCK STOPS FOR {{s}} s ({{n}} LEFT)",
     "toClimb": "{{n}} POINTS LEFT TO CLIMB TO FLOOR {{floor}}",
@@ -2257,11 +2262,7 @@
     }
   },
   "arcade": {
-    "lexioMode": "LEXIO MODE! ×{{x}}",
     "lexioBar": "LEXIO BAR",
-    "superMode": "SUPER LEXIO! ×{{x}}",
-    "superPill": "SUPER ×{{x}} · {{s}} s",
-    "combo": "COMBO ×{{n}}",
     "end": {
       "letters": "LETTERS",
       "lettersDetail": "{{n}} WORDS",
@@ -2343,7 +2344,7 @@
     "newRuleGood": "NEW ADVANTAGE!",
     "newRuleBad": "NEW DISADVANTAGE!",
     "rowLexio": "LEXIO MODE",
-    "rowLexioDetail": "WORDS IN LEXIO MODE, SUPER AND HYPER LEXIO",
+    "rowLexioDetail": "WORDS IN LEXIO MODE AND SUPER LEXIO",
     "rowGoldDetail": "ERA RULE · WORDS WITH THE X ×2",
     "rowLevel": "LEVEL",
     "rowChallenges": "CHALLENGES",
@@ -2386,7 +2387,6 @@
     "rulesFor": "FOR YOU",
     "rulesAgainst": "AGAINST YOU",
     "rulesNoGain": "NO MORE SECONDS WON",
-    "ruleArtSame": "SAME",
     "ruleGood": "FOR YOU",
     "ruleBad": "AGAINST YOU",
     "netTitle": "THE NET CATCHES YOU!",
@@ -2398,8 +2398,8 @@
         "desc": "{{n}} HINTS AND ANOTHER EVERY 8 s"
       },
       "longCombo": {
-        "name": "LONG COMBO",
-        "desc": "8 s TO CHAIN WORDS, NOT 5"
+        "name": "LONG CHARGE",
+        "desc": "WORDS OF 6 LETTERS OR MORE FILL THE LEXIO BAR TWICE AS MUCH"
       },
       "goldTile": {
         "name": "GOLD TILE",
@@ -2414,12 +2414,12 @@
         "desc": "FAIL A LEVEL, REPEAT IT FREE (ONCE)"
       },
       "secondFill": {
-        "name": "RECHARGE",
-        "desc": "THE LEXIO BAR DOESN'T GROW ON REFILLS"
+        "name": "HEAD START",
+        "desc": "THE LEXIO BAR STARTS 20 % FULL"
       },
       "longLexio": {
-        "name": "LONG LEXIO",
-        "desc": "LEXIO MODE LASTS 24 s"
+        "name": "DOUBLE HINT",
+        "desc": "IN LEXIO MODE, EVERY WORD GIVES 2 HINTS"
       },
       "perfectBonus": {
         "name": "PERFECT PRIZE",
@@ -2439,15 +2439,15 @@
       },
       "heavyBar": {
         "name": "HEAVY BAR",
-        "desc": "THE LEXIO BAR IS 25 % BIGGER"
+        "desc": "THE LEXIO BAR ASKS FOR 20 % MORE"
       },
       "glass": {
         "name": "GLASS",
         "desc": "EVERY MISS: −1 s"
       },
       "shortCombo": {
-        "name": "SHORT COMBO",
-        "desc": "4 s TO CHAIN WORDS, NOT 5"
+        "name": "SHORT CHARGE",
+        "desc": "4-LETTER WORDS FILL THE LEXIO BAR HALF AS MUCH"
       },
       "nervousShuffle": {
         "name": "JITTERY SHUFFLE",
@@ -2482,13 +2482,8 @@
       "hintsName": "HINTS TO SPARE",
       "hintsDesc": "{{n}} HINTS AND ANOTHER EVERY 8 s"
     },
-    "lexioSign": "LEXIO MODE!",
-    "superSign": "SUPER LEXIO!",
-    "hyperSign": "HYPER LEXIO!",
-    "hyperMode": "HYPER LEXIO! ×{{x}}",
-    "hyperPill": "HYPER ×{{x}} · {{s}} s",
-    "lexioGain": "+0.5 s",
-    "superGain": "+1 s",
+    "lexioSign": "* MODE",
+    "superSign": "SUPER *",
     "rowGolden": "GOLDEN WORDS",
     "rowGoldenDetail": "WITH THEIR HINTS",
     "rowPerfect": "PERFECT",
@@ -4168,15 +4163,15 @@
       },
       "s5": {
         "h": "THE GOLDEN WORD",
-        "p": "EVERY LEVEL HAS A GOLDEN WORD. FIND IT AND IT GIVES YOU PRIZE POINTS (THE ONES ON ITS TAG, TOWARDS THE GOAL TOO), 2 SECONDS, CHARGES THE LEXIO BAR ×3 AND GIVES 2 GOLDEN HINTS: TWO WORDS SHOW HOW THEY START AND BRING A PRIZE TOO."
+        "p": "EVERY LEVEL HAS A GOLDEN WORD. FIND IT AND IT GIVES YOU PRIZE POINTS (THE ONES ON ITS TAG, TOWARDS THE GOAL TOO), 2 SECONDS, FILLS THE LEXIO BAR TWICE AS MUCH AND GIVES 2 GOLDEN HINTS: TWO WORDS SHOW HOW THEY START AND BRING A PRIZE TOO."
       },
       "s6": {
         "h": "THE LEXIO BAR",
-        "p": "EVERY WORD FILLS THE FIELD, MORE IF YOU CHAIN THEM FAST. FULL, LEXIO MODE STARTS: ×1.5 POINTS (×2 PAST THE GOAL) AND 3 TO 6 WORDS STARTED FOR YOU, BY BOARD. EVERY WORD YOU FIND MAKES IT LAST 0.5 s LONGER."
+        "p": "EVERY WORD FILLS THE FIELD, LONGER ONES MORE. IT NEVER GOES DOWN. AT THE ×2, LEXIO MODE STARTS: UNTIL THE LEVEL ENDS, EVERYTHING IS WORTH DOUBLE AND EVERY WORD GIVES YOU A HINT."
       },
       "s7": {
         "h": "SUPER LEXIO!",
-        "p": "IN LEXIO MODE THE BAR CHARGES AGAIN, IN ORANGE. FILL IT BEFORE IT ENDS: ×3 (×4 PAST THE GOAL), 12 MORE SECONDS AND 4 HINT LETTERS. AND HIGHER STILL, VERY HARD: HYPER LEXIO, ×5 (×6). WHEN THE TIME RUNS OUT YOU GO ONE STEP DOWN."
+        "p": "KEEP GOING TO THE END OF THE BAR FOR SUPER LEXIO: ×3 UNTIL THE LEVEL ENDS, AND 3 WORDS SHOW YOU HOW THEY START."
       },
       "s8": {
         "h": "TIME AND HINTS",
@@ -4188,7 +4183,7 @@
         "p": "YOUR BEST GAME GOES ON THE RANKING: WEEKLY TOP AND ALL-TIME TOP. HOW FAR CAN YOU GO?"
       },
       "ill": {
-        "goodDesc": "MORE TIME TO CHAIN WORDS",
+        "goodDesc": "LONG WORDS FILL THE BAR MORE",
         "badDesc": "FEWER HINT LETTERS",
         "hint": "HINT LETTER",
         "typeHere": "TYPE THE WORD",

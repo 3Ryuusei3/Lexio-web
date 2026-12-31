@@ -31,7 +31,7 @@ import { dbDifficulty, useActiveMode, useLevelConfig } from "../modes";
 import { BOARD_WORDS } from "../modes/infinite";
 import useBabelFloor, {
   addSeconds as addBabelSeconds,
-  babelLexioMultiplier,
+  babelLexioSteps,
   type HintView,
 } from "../modes/babel/useBabelFloor";
 import { babelWordPoints, computeEffects, dominoes, withBoard } from "../modes/babel/cards";
@@ -43,7 +43,15 @@ import { activeMechanics, arcadeRoundTime } from "../modes/arcade";
 import { eraOf, levelInEra, perfectHintsFor } from "../modes/arcade/eras";
 import { boardPointsOf, goldHintBonus, goldHintWords, goldenBonus, goldenWordsOf } from "../modes/golden";
 import useGoldHintsSound from "../hooks/useGoldHintsSound";
-import { allowedHints, lexioSignMs, uniqueHints, type Hint } from "../modes/arcade/lexio";
+import {
+  allowedHints,
+  lexioMultiplier,
+  lexioSignMs,
+  uniqueHints,
+  LEXIO_MARK,
+  LEXIO_STEPS,
+  type Hint,
+} from "../modes/arcade/lexio";
 import { failFate } from "../modes/arcade/run";
 import { arcadeWordScores } from "../modes/arcade/wordScores";
 import type { WordScores } from "../types/WordScore";
@@ -725,7 +733,7 @@ export default function GameScreen() {
         if (!secret.has(word[index])) firstLook.push({ word, index });
     return firstLook;
   }, [isBabel, babelFx.firstLookWords, possibleWords, arcadeSecretLetters]);
-  // LEXIO (always on in BABEL): the letters its steps showed (never a
+  // LEXIO (always on in BABEL): the letters it showed (never a
   // secret one)
   const babelLexio = useBabelStore((st) => (isBabel ? st.lexio : null));
   const lexioHints = useMemo(
@@ -883,7 +891,6 @@ export default function GameScreen() {
     correctWords,
     possibleWords,
     xLetter,
-    goalReached: hasReachedGoal,
     startedAt,
     over: doneAt !== null || percentage === 0,
     wordPoints,
@@ -904,9 +911,8 @@ export default function GameScreen() {
       live: {
         round_id: rtRound.id,
         fill: arcadeRound.fill,
-        combo: arcadeRound.combo,
+        mark: arcadeRound.mark,
         mode: arcadeRound.mode,
-        superFill: arcadeRound.superFill,
         hints: arcadeRound.hints,
         lexioWords: arcadeRound.lexioWords,
         lexioTiers: arcadeRound.lexioTiers,
@@ -920,9 +926,8 @@ export default function GameScreen() {
     isRoomArcadeHost,
     rtRound?.id,
     arcadeRound.fill,
-    arcadeRound.combo,
+    arcadeRound.mark,
     arcadeRound.mode,
-    arcadeRound.superFill,
     arcadeRound.hints,
     arcadeRound.lexioWords,
     arcadeRound.lexioTiers,
@@ -941,30 +946,15 @@ export default function GameScreen() {
     });
     return () => setArcadeActionHandler(null);
   }, [isRoomArcadeHost]);
-  // BABEL: LEXIO's bar and steps, from the run (every screen of a room)
-  const babelGoalReached = isBabel && babel.goalReached;
+  // BABEL: LEXIO's bar and mode, from the run (every screen of a room)
   const babelLexioRound = useMemo<ArcadeRoundState | null>(() => {
     if (!isBabel || !babelLexio) return null;
-    const now = Date.now();
-    const mode =
-      babelLexio.mode && babelLexio.mode.until > now
-        ? {
-            ...babelLexio.mode,
-            multiplier: babelLexioMultiplier(
-              babelLexio.mode.tier ?? 1,
-              babelGoalReached,
-              babelFx.lexioMultBonus,
-            ),
-          }
-        : null;
+    const steps = babelLexioSteps(babelFx);
     return {
       fill: babelLexio.fill,
-      combo:
-        babelLexio.lastWordAt !== null && now - babelLexio.lastWordAt <= babelLexio.comboMs
-          ? babelLexio.combo
-          : 0,
-      mode,
-      superFill: mode ? babelLexio.superFill : 0,
+      mark: babelLexio.mark ?? LEXIO_MARK,
+      steps,
+      mode: babelLexio.mode && { ...babelLexio.mode, multiplier: lexioMultiplier(babelLexio.mode.tier ?? 1, steps) },
       hints: babelHints,
       lexioWords: babelLexio.words,
       lexioTiers: babelLexio.tiers,
@@ -975,9 +965,7 @@ export default function GameScreen() {
       clockFx: null,
       wrongWord: () => {},
     };
-    // (timeLeft: the combo and the step end as the clock ticks)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isBabel, babelLexio, babelGoalReached, babelFx.lexioMultBonus, babelHints, babelGoldHints, babelLifeline, timeLeft]);
+  }, [isBabel, babelLexio, babelFx, babelHints, babelGoldHints, babelLifeline]);
   // What the screen shows: phones, the host's bar
   const shownArcadeRound = useMemo<ArcadeRoundState>(
     () =>
@@ -987,9 +975,9 @@ export default function GameScreen() {
         ? arcadeRound
         : {
             fill: arcadeLive?.fill ?? 0,
-            combo: arcadeLive?.combo ?? 0,
+            mark: arcadeLive?.mark ?? LEXIO_MARK,
+            steps: LEXIO_STEPS,
             mode: arcadeLive?.mode && arcadeLive.mode.until > Date.now() ? arcadeLive.mode : null,
-            superFill: arcadeLive?.superFill ?? 0,
             hints: arcadeLive?.hints ?? [],
             lexioWords: arcadeLive?.lexioWords ?? {},
             lexioTiers: arcadeLive?.lexioTiers ?? {},
@@ -1023,9 +1011,10 @@ export default function GameScreen() {
         listHidden: !!babel.hideWordLengths,
       }
     : { shown: [], secretLetters: "" };
-  // A step of MODO LEXIO starts: while its sign crosses the screen this device's
-  // clock stops (rooms: every phone its own, when it sees it), then goes on
-  // from there (coming down a step there is no sign)
+  // MODO LEXIO or SÚPER LEXIO comes in: while its sign crosses the screen this
+  // device's clock stops (rooms: every phone its own, when it sees it), then
+  // goes on from there (`down`: only with a host on an app from before
+  // December 2026, whose steps ran out)
   const lexioSince = shownArcadeRound.mode?.since;
   const lastLexioSince = useRef(lexioSince);
   const lastLexioTier = useRef(0);
@@ -1049,7 +1038,7 @@ export default function GameScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lexioSince]);
   useEffect(() => () => useArcadeStore.setState({ lexioPause: null }), []);
-  // MODO LEXIO: the music gets stronger while it lasts (SÚPER LEXIO, more;
+  // MODO LEXIO: the music gets stronger until the level ends (SÚPER LEXIO, more;
   // it comes in with its stinger)
   const lexioTierNow = shownArcadeRound.mode?.tier ?? (shownArcadeRound.mode ? 1 : 0);
   const lexioLevel = Math.min(2, lexioTierNow);
@@ -1057,7 +1046,7 @@ export default function GameScreen() {
   useEffect(() => {
     setMusicBoost(lexioLevel as 0 | 1 | 2);
   }, [lexioLevel]);
-  // (the stinger with the big sign: the level's first SÚPER LEXIO, HIPER LEXIO)
+  // (the stinger with the big sign, SÚPER LEXIO's)
   useEffect(() => {
     if (lexioSigned && lexioSince !== undefined) sfx("superLexio");
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1137,7 +1126,8 @@ export default function GameScreen() {
     if (mode !== "game" || !lexioOn) return;
     noteLexio({
       mode: shownArcadeRound.mode,
-      fill: shownArcadeRound.fill,
+      // (how near MODO LEXIO was, if it never came)
+      fill: Math.min(1, shownArcadeRound.fill / shownArcadeRound.mark),
       tiers: shownArcadeRound.lexioTiers,
       extra: isBabel ? babelFloorLexio : arcadeRound.lexioExtra,
       gold: isBabel ? 0 : arcadeRound.goldExtra,
@@ -1148,6 +1138,7 @@ export default function GameScreen() {
     isBabel,
     shownArcadeRound.mode,
     shownArcadeRound.fill,
+    shownArcadeRound.mark,
     shownArcadeRound.lexioTiers,
     babelFloorLexio,
     arcadeRound.lexioExtra,
