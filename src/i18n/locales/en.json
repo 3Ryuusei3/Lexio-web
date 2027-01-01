@@ -827,8 +827,8 @@
       },
       "streak": {
         "name": "STREAK",
-        "desc": "3 WORDS IN 10 s GIVE +3 s",
-        "descUp": "3 WORDS IN 10 s GIVE +5 s"
+        "desc": "EVERY 2 COMBOS: +3 s AND A HINT",
+        "descUp": "EVERY 2 COMBOS: +5 s AND A HINT"
       },
       "hawkEye": {
         "name": "HAWK EYE",
@@ -1468,9 +1468,10 @@
       },
       "heavyBar": {
         "name": "HEAVY BAR",
-        "desc": "THE LEXIO BAR ASKS FOR 20 % MORE",
-        "perk": "SUPER LEXIO ×3.5",
-        "descHalf": "THE LEXIO BAR ASKS FOR 10 % MORE"
+        "desc": "THE LEXIO BAR ASKS FOR 20 % MORE AND A COMBO ONLY LASTS 4 s",
+        "descUp": "THE LEXIO BAR ASKS FOR 15 % MORE AND A COMBO ONLY LASTS 5 s",
+        "descHalfUp": "THE LEXIO BAR ASKS FOR 5 % MORE",
+        "descHalf": "THE LEXIO BAR ASKS FOR 10 % MORE AND A COMBO ONLY LASTS 5 s"
       },
       "lexioCrown": {
         "name": "LEXIO CROWN",
@@ -1488,8 +1489,8 @@
       },
       "crescendo": {
         "name": "CRESCENDO",
-        "desc": "EACH WORD IN A ROW, +10 % (UP TO +100 %). 8 s WITHOUT ONE ENDS IT",
-        "descUp": "EACH WORD IN A ROW, +15 % (UP TO +100 %). 8 s WITHOUT ONE ENDS IT"
+        "desc": "A COMBO LASTS 8 s. EACH COMBO IN A ROW, +10 % (UP TO +100 %)",
+        "descUp": "A COMBO LASTS 8 s. EACH COMBO IN A ROW, +15 % (UP TO +100 %)"
       },
       "twoForOne": {
         "name": "2×1",
@@ -2159,7 +2160,7 @@
     "bloodLife": "BLOODLETTING: YOU LOST AN EXTRA LIFE",
     "vault": "VAULT: +{{n}} COINS",
     "familyInfo": {
-      "desc": "THE MORE CARDS OF A FAMILY YOU HAVE, THE MORE OFTEN ITS CARDS COME; WITH AN ADVANTAGE AND A PACT OF THE SAME FAMILY, STANDARD CAN COME",
+      "desc": "OWNING MORE BRINGS MORE",
       "owned_one": "YOU HAVE {{count}}",
       "owned_other": "YOU HAVE {{count}}"
     },
@@ -2290,6 +2291,7 @@
     }
   },
   "arcade": {
+    "combo": "COMBO",
     "lexioBar": "LEXIO BAR",
     "end": {
       "letters": "LETTERS",
@@ -4195,7 +4197,7 @@
       },
       "s6": {
         "h": "THE LEXIO BAR",
-        "p": "EVERY WORD FILLS THE FIELD, LONGER ONES MORE. IT NEVER GOES DOWN. AT THE ×2, LEXIO MODE STARTS: UNTIL THE LEVEL ENDS, EVERYTHING IS WORTH DOUBLE AND EVERY WORD GIVES YOU A HINT."
+        "p": "EVERY WORD FILLS THE BAR. FIND ANOTHER WITHIN 6 s FOR A COMBO: IT FILLS MORE. AT THE ×2, EVERYTHING IS WORTH DOUBLE AND EVERY WORD GIVES A HINT."
       },
       "s7": {
         "h": "SUPER LEXIO!",

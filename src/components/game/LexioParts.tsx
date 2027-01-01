@@ -6,9 +6,9 @@ import { useTranslation } from "react-i18next";
 import ScreenSign from "../../atoms/ScreenSign";
 import type { ArcadeRoundState } from "../../hooks/useArcadeRound";
 import useLitTier from "../../hooks/useLitTier";
-import { fmtMultiplier } from "../../modes/arcade/lexio";
+import { fmtMultiplier, lexioSignMs, QUICK_MS } from "../../modes/arcade/lexio";
 import { useClimbArmed } from "../../modes/babel/climbConfirm";
-import { lexioArrives } from "../../utils/lexioFx";
+import { lexioArrives, lexioStops } from "../../utils/lexioFx";
 import LexioBar from "./LexioBar";
 
 /**
@@ -32,8 +32,15 @@ export function LexioField({
     if (tier > before.current) lexioArrives(ref.current, tier >= 2);
     before.current = tier;
   }, [tier]);
+  const since = round.mode?.since;
+  const big = !!round.mode?.sign;
+  const sinceBefore = useRef(since);
+  useEffect(() => {
+    if (since !== undefined && since !== sinceBefore.current) lexioStops(ref.current, lexioSignMs(big));
+    sinceBefore.current = since;
+  }, [since, big]);
   return (
-    <div ref={ref} className="lexio-field">
+    <div ref={ref} className="lexio-field" data-combo={round.mode?.super && !round.combo?.keeps ? undefined : (round.combo?.ms ?? QUICK_MS)}>
       <LexioBar fill={round.fill} mark={round.mark} steps={round.steps} tier={tier} />
       {children}
       {marks}

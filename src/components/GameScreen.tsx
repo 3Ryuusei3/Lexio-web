@@ -894,6 +894,7 @@ export default function GameScreen() {
     startedAt,
     over: doneAt !== null || percentage === 0,
     wordPoints,
+    finderOf: (w) => typedWords.find((x) => x.word === w)?.guessedByName,
     effects: arcadeFx,
     secretLetters: arcadeSecretLetters,
     alsoShown: giftLetters,
@@ -956,6 +957,7 @@ export default function GameScreen() {
       steps,
       mode: babelLexio.mode && { ...babelLexio.mode, multiplier: lexioMultiplier(babelLexio.mode.tier ?? 1, steps) },
       hints: babelHints,
+      combo: { ms: babel.status.comboMs, keeps: babel.status.comboKeeps },
       lexioWords: babelLexio.words,
       lexioTiers: babelLexio.tiers,
       lexioExtra: 0,
@@ -965,7 +967,7 @@ export default function GameScreen() {
       clockFx: null,
       wrongWord: () => {},
     };
-  }, [isBabel, babelLexio, babelFx, babelHints, babelGoldHints, babelLifeline]);
+  }, [isBabel, babelLexio, babelFx, babelHints, babelGoldHints, babelLifeline, babel.status.comboMs, babel.status.comboKeeps]);
   // What the screen shows: phones, the host's bar
   const shownArcadeRound = useMemo<ArcadeRoundState>(
     () =>

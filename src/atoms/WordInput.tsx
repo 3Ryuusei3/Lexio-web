@@ -5,13 +5,15 @@ import useInputResponse from "../hooks/useInputResponse";
 import useMobileUserAgent from "../hooks/useMobileUserAgent";
 import useAutoKeyboardFocus from "../hooks/useAutoKeyboardFocus";
 import { focusInputWithoutScroll } from "../utils/mobileKeyboard";
-import { answerFx, clearAnswer, type Answer } from "../utils/answerFx";
+import { answerFx, clearAnswer, quickFx, type Answer } from "../utils/answerFx";
 
 export type WordInputHandle = {
   /** Focus the input (on mobile this opens the device keyboard) */
   focus: () => void;
   /** Shows how a word went (without `feedback`, whoever checks it) */
   answer: (word: string, kind: Answer) => void;
+  /** A right word, where they show apart: its stamp if it was a quick one */
+  quick: () => void;
 };
 
 interface WordInputProps {
@@ -63,6 +65,7 @@ const WordInput = forwardRef<WordInputHandle, WordInputProps>(
       () => ({
         focus: () => inputRef.current?.focus({ preventScroll: true }),
         answer: (word, kind) => answerFx(inputRef.current, word, kind),
+        quick: () => quickFx(inputRef.current),
       }),
       [],
     );

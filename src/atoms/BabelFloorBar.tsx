@@ -14,7 +14,6 @@ import type { BabelFloorState, BatState } from "../modes/babel/useBabelFloor";
 import type { BossGuard } from "../modes/babel/bosses";
 import { FLOORS, eliteTier } from "../modes/babel/floors";
 import { FREEZE_SECONDS } from "../modes/babel/controller";
-import { CRESCENDO_GAP_MS } from "../modes/babel/cards";
 import useMobileLayout from "../hooks/useMobileLayout";
 import useSecondTicks from "../hooks/useSecondTicks";
 import BabelGlyph from "./BabelGlyph";
@@ -292,7 +291,7 @@ export function BabelStatusPills({
     !cold &&
     !status.finale &&
     !status.comboCap &&
-    !status.streakWords &&
+    !status.streakCombos &&
     !scholar &&
     !status.crescendoStep &&
     !guard &&
@@ -319,10 +318,10 @@ export function BabelStatusPills({
         </span>
       )}
       {status.comboCap > 0 && <ComboPill value={Math.min(combo * (status.comboStep || 1), status.comboCap)} />}
-      {status.crescendoStep > 0 && <CrescendoPill step={status.crescendoStep} max={status.crescendoMax} />}
-      {status.streakWords > 0 && (
-        <StreakPill times={streakTimes} words={status.streakWords} windowMs={status.streakWindowMs} />
+      {status.crescendoStep > 0 && (
+        <CrescendoPill step={status.crescendoStep} max={status.crescendoMax} ms={status.comboMs} />
       )}
+      {status.streakCombos > 0 && <StreakPill combos={streakTimes.length} of={status.streakCombos} />}
     </span>
   );
 }
@@ -417,20 +416,19 @@ function ComboPill({ value }: { value: number }) {
   );
 }
 
-/** Crescendo: what the next word adds (+%), while the run of words lasts
- *  (8 s without one and it goes) */
-function CrescendoPill({ step, max }: { step: number; max: number }) {
+/** Crescendo: what the next combo adds (+%), while there is time for it */
+function CrescendoPill({ step, max, ms }: { step: number; max: number; ms: number }) {
   const n = useBabelStore((s) => s.crescendo);
   const at = useBabelStore((s) => s.crescendoAt);
   const [, wake] = useState(0);
-  const left = at ? at + CRESCENDO_GAP_MS - Date.now() : 0;
+  const left = at ? at + ms - Date.now() : 0;
   useEffect(() => {
     if (left <= 0) return;
     const id = setTimeout(() => wake((x) => x + 1), left + 50);
     return () => clearTimeout(id);
   }, [at, left]);
-  if (left <= 0 || n <= 0) return null;
-  const pct = Math.round(Math.min(max, n * step) * 100);
+  if (left <= 0) return null;
+  const pct = Math.round(Math.min(max, (n + 1) * step) * 100);
   return (
     <span className="babel-pill babel-pill--crescendo" key={`c-${n}`}>
       <BabelGlyph id="crescendo" />+{pct} %
@@ -438,26 +436,14 @@ function CrescendoPill({ step, max }: { step: number; max: number }) {
   );
 }
 
-/** Racha: a dot for each word of the last seconds (all of them: its
- *  seconds; they go out when their time passes) */
-function StreakPill({
-  times,
-  words,
-  windowMs,
-}: {
-  times: number[];
-  words: number;
-  windowMs: number;
-}) {
-  const oldest = times.length ? Math.min(...times) + windowMs : null;
-  const now = useSecondTicks(oldest);
-  const n = times.filter((t) => now - t < windowMs).length;
-  if (n <= 0) return null;
+/** Racha: a dot for each combo since it last paid */
+function StreakPill({ combos, of }: { combos: number; of: number }) {
+  if (combos <= 0) return null;
   return (
-    <span className="babel-pill babel-pill--streak" key={n}>
+    <span className="babel-pill babel-pill--streak" key={combos}>
       <BabelGlyph id="streak" />
-      {Array.from({ length: words }, (_, i) => (
-        <b key={i} className={i < n ? "is-on" : ""} />
+      {Array.from({ length: of }, (_, i) => (
+        <b key={i} className={i < combos ? "is-on" : ""} />
       ))}
     </span>
   );

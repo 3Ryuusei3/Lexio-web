@@ -6,7 +6,8 @@ import { fmtMultiplier } from "../../modes/arcade/lexio";
  * The LEXIO bar (modes/arcade/lexio): what the field is filled with, and its
  * two marks over the field's top edge, ×2 and ×3. In SÚPER LEXIO its stripes
  * sweep over the whole field, and only the ×3 is left (asked for by the user).
- * Also in «how to play».
+ * Until SÚPER LEXIO, a thin line at its foot shows how long the next word has
+ * for a COMBO (utils/lexioFx moves it). Also in «how to play».
  */
 export default function LexioBar({
   fill,
@@ -31,6 +32,7 @@ export default function LexioBar({
         <i className="lexio-bar__super" style={{ width: tier >= 2 ? "100%" : 0 }} />
         {tier < 2 && <i className="lexio-bar__notch" style={{ left: at }} />}
         <i className="lexio-bar__shine" />
+        <i className="lexio-bar__quick" />
       </span>
       {tier < 2 && (
         <b className={`lexio-tag ${tier === 1 ? "is-lit" : ""}`} data-lexio-tag={1} style={{ left: at }} aria-hidden="true">

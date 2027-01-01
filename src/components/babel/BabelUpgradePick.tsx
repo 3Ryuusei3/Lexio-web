@@ -4,11 +4,13 @@ import BabelCard from "../../atoms/BabelCard";
 import useMobileLayout from "../../hooks/useMobileLayout";
 import useBabelStore from "../../store/useBabelStore";
 import { CARD_BY_ID, canUpgrade } from "../../modes/babel/cards";
+import { softerPact } from "../../modes/babel/useCardText";
 
 /** What improving a card does, in words: an advantage's better effect, or
- *  the perk a pact gains (same punishment and multiplier) */
+ *  the perk a pact gains (same punishment and multiplier; or a smaller
+ *  punishment) */
 export function useUpgradeText() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   return (cardId: string) => {
     const card = CARD_BY_ID[cardId];
     if (!card) return { before: "", after: "" };
@@ -16,7 +18,7 @@ export function useUpgradeText() {
     if (card.kind === "pact") {
       return {
         before: t(`babel.cards.${cardId}.desc`),
-        after: t(`babel.cards.${cardId}.perk`),
+        after: t(softerPact(i18n, cardId) ?? `babel.cards.${cardId}.perk`),
       };
     }
     return {

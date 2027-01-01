@@ -190,6 +190,7 @@ export default function PlayerGameView({
             ),
           );
           markWordGuessed(localWord);
+          if (isMobileLayout) inputRef.current?.quick();
         } else {
           setPlayerAttempts((prev) =>
             prev.map((it) =>
@@ -209,6 +210,7 @@ export default function PlayerGameView({
       babel,
       canClimb,
       cooldownMs,
+      isMobileLayout,
     ],
   );
 

@@ -812,8 +812,8 @@
       },
       "streak": {
         "name": "RACHA",
-        "desc": "3 PALABRAS EN 10 s SUMAN +3 s",
-        "descUp": "3 PALABRAS EN 10 s SUMAN +5 s"
+        "desc": "CADA 2 COMBOS: +3 s Y UNA PISTA",
+        "descUp": "CADA 2 COMBOS: +5 s Y UNA PISTA"
       },
       "hawkEye": {
         "name": "OJO DE HALCÓN",
@@ -1453,9 +1453,10 @@
       },
       "heavyBar": {
         "name": "BARRA PESADA",
-        "desc": "LA BARRA LEXIO PIDE UN 20 % MÁS",
-        "perk": "SÚPER LEXIO ×3,5",
-        "descHalf": "LA BARRA LEXIO PIDE UN 10 % MÁS"
+        "desc": "LA BARRA LEXIO PIDE UN 20 % MÁS Y EL COMBO SOLO DURA 4 s",
+        "descUp": "LA BARRA LEXIO PIDE UN 15 % MÁS Y EL COMBO SOLO DURA 5 s",
+        "descHalfUp": "LA BARRA LEXIO PIDE UN 5 % MÁS",
+        "descHalf": "LA BARRA LEXIO PIDE UN 10 % MÁS Y EL COMBO SOLO DURA 5 s"
       },
       "lexioCrown": {
         "name": "CORONA LEXIO",
@@ -1473,8 +1474,8 @@
       },
       "crescendo": {
         "name": "CRESCENDO",
-        "desc": "CADA PALABRA SEGUIDA, +10 % (HASTA +100 %). SE CORTA A LOS 8 s",
-        "descUp": "CADA PALABRA SEGUIDA, +15 % (HASTA +100 %). SE CORTA A LOS 8 s"
+        "desc": "EL COMBO DURA 8 s. CADA COMBO SEGUIDO, +10 % (HASTA +100 %)",
+        "descUp": "EL COMBO DURA 8 s. CADA COMBO SEGUIDO, +15 % (HASTA +100 %)"
       },
       "twoForOne": {
         "name": "2×1",
@@ -2144,7 +2145,7 @@
     "bloodLife": "SANGRÍA: HAS PERDIDO UNA VIDA EXTRA",
     "vault": "CAJA FUERTE: +{{n}} MONEDAS",
     "familyInfo": {
-      "desc": "CUANTAS MÁS CARTAS TENGAS DE UNA FAMILIA, MÁS A MENUDO TE SALEN SUS CARTAS; CON UNA VENTAJA Y UN PACTO DE LA MISMA FAMILIA, PUEDE SALIR ESTANDARTE",
+      "desc": "CUANTAS MÁS, MÁS TE SALEN",
       "owned_one": "TIENES {{count}}",
       "owned_other": "TIENES {{count}}"
     },
@@ -2275,6 +2276,7 @@
     }
   },
   "arcade": {
+    "combo": "COMBO",
     "lexioBar": "BARRA LEXIO",
     "end": {
       "letters": "LETRAS",
@@ -4180,7 +4182,7 @@
       },
       "s6": {
         "h": "LA BARRA LEXIO",
-        "p": "CADA PALABRA LLENA EL CAMPO, Y MÁS CUANTO MÁS LARGA. NUNCA BAJA. AL LLEGAR AL ×2 EMPIEZA EL MODO LEXIO: HASTA EL FINAL DEL NIVEL, TODO VALE EL DOBLE Y CADA PALABRA TE DA UNA PISTA."
+        "p": "CADA PALABRA LLENA LA BARRA. SI ENCUENTRAS OTRA EN MENOS DE 6 s, ¡COMBO!: LLENA MÁS. AL LLEGAR AL ×2, TODO VALE EL DOBLE Y CADA PALABRA DA UNA PISTA."
       },
       "s7": {
         "h": "¡SÚPER LEXIO!",

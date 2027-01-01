@@ -6,12 +6,14 @@
  *   up as it gets there;
  * - wrong: it shakes, in pink, and goes; written before, it goes in lilac and
  *   its place on the board lights up;
- * - and a small stamp at the end of the field says which one it was.
+ * - and a small stamp at the end of the field says which one it was
+ *   (and COMBO, if it filled the LEXIO bar more).
  * Drawn over the page, by hand (nothing renders again while playing).
  */
 import { create } from "zustand";
 
 import "../answerFx.scss";
+import { lexioQuick } from "./lexioFx";
 
 export type Answer = "ok" | "wrong" | "repeated";
 
@@ -87,16 +89,19 @@ function light(target: string, delay: number) {
   }, delay);
 }
 
-function putStamp(input: HTMLInputElement, kind: Answer) {
+function putStamp(input: HTMLInputElement, kind: Answer, says?: string) {
   const at = input.getBoundingClientRect();
   stamp?.remove();
   stamp = add(`answer-fx--stamp is-${kind}`);
   stamp.innerHTML = `<svg viewBox="0 0 17 17"><path d="${SIGN[kind]}" /></svg>`;
-  const size = stamp.offsetWidth;
+  if (says) {
+    stamp.classList.add("is-quick");
+    stamp.append(says);
+  }
   const middle = at.top + at.height / 2;
   // (right at the field's edge: asked for by the user)
-  stamp.style.left = `${at.right - size - 4}px`;
-  stamp.style.top = `${middle - size / 2}px`;
+  stamp.style.left = `${at.right - stamp.offsetWidth - 4}px`;
+  stamp.style.top = `${middle - stamp.offsetHeight / 2}px`;
   play(
     stamp,
     [
@@ -108,6 +113,13 @@ function putStamp(input: HTMLInputElement, kind: Answer) {
     ],
     { duration: STAMP_MS, easing: "ease-out" },
   );
+}
+
+/** A room's phone, whose words show apart (`feedback` off in WordInput): only
+ *  the quick ones get their stamp */
+export function quickFx(input: HTMLInputElement | null) {
+  const says = input && lexioQuick(input);
+  if (says) putStamp(input, "ok", says);
 }
 
 /** What a word's flight takes, from its place on the board */
@@ -129,7 +141,7 @@ export function answerFx(input: HTMLInputElement | null, sent: string, kind: Ans
     // (still written: it wasn't taken, as with a boss that makes you wait)
     if (!input.isConnected || input.value.trim().toLowerCase() === text) return;
     clearAnswer();
-    putStamp(input, kind);
+    putStamp(input, kind, kind === "ok" ? lexioQuick(input) : undefined);
     const at = input.getBoundingClientRect();
     const css = getComputedStyle(input);
     const ghost = add(`answer-fx--word is-${kind}`);

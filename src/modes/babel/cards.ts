@@ -50,7 +50,7 @@ export interface BabelEffects {
   secondsPerWord: number;
   /** Words of 7+ letters */
   secondsLongWord: number;
-  /** 3 words within 10 s */
+  /** Racha: seconds (and a hint) every STREAK_COMBOS combos */
   streakSeconds: number;
   /** Seconds lost per wrong word */
   wrongWordPenalty: number;
@@ -89,7 +89,7 @@ export interface BabelEffects {
   idleHintSteady: boolean;
   /** Each word in a row without a mistake +1 point more, up to this (Combo) */
   comboCap: number;
-  /** Crescendo: each word in a row worth this much more (0: no card) */
+  /** Crescendo: each combo in a row worth this much more (0: no card) */
   crescendoStep: number;
   /** Crescendo: the most a word can add (+100 %; Eco +200 %) */
   crescendoMax: number;
@@ -353,8 +353,9 @@ export interface BabelEffects {
   lexioMultBonus: number;
   /** …the same, Frenesí's (apart: what the card gave) */
   lexioFrenzy: number;
-  /** …and only to SÚPER LEXIO's (Barra pesada mejorada) */
-  lexioSuperBonus: number;
+  /** How much longer (Crescendo) or shorter (Barra pesada) a combo lasts
+   *  than in INFINITO (modes/arcade/lexio, QUICK_MS) */
+  comboMs: number;
   /** A coin every this many words found in MODO LEXIO (LEXIO dorado; 0: none)… */
   lexioCoinEvery: number;
   /** …or this many coins (Eco) */
@@ -541,7 +542,7 @@ export const BASE_EFFECTS: BabelEffects = {
   lexioBarFactor: 1,
   lexioMultBonus: 0,
   lexioFrenzy: 0,
-  lexioSuperBonus: 0,
+  comboMs: 0,
   lexioCoinEvery: 0,
   lexioCoins: 1,
   lexioStartCharge: 0,
@@ -792,8 +793,8 @@ export const dominoes = (before: string, word: string) =>
  *  number, so it survives a room's JSON */
 export const NO_CAP = 999;
 
-/** Crescendo: the seconds without a word that start it again */
-export const CRESCENDO_GAP_MS = 8000;
+/** Racha: combos it takes (three words in a row) */
+export const STREAK_COMBOS = 2;
 export const EMBLEM_STEP = 0.15;
 export const EMBLEM_STEP_UP = 0.2;
 /** (`k`: ×2 with Eco) */
@@ -982,7 +983,8 @@ export const pickedPlans = (cards: OwnedCard[]) =>
 
 
 /** A pact improved: its multiplier stays (it gets a perk instead: each
- *  pact's `up`, text `perk`) */
+ *  pact's `up`, text `perk`; or, as Barra pesada, it punishes less, text
+ *  `descUp`) */
 export const PACT_UPGRADE = 0;
 
 /** Cards that cancel each other: one is never offered if you have the other */
@@ -1402,6 +1404,8 @@ export const CARDS: CardDefinition[] = [
       ...e,
       crescendoStep: Math.max(e.crescendoStep, (up ? 0.15 : 0.1) * k),
       crescendoMax: Math.max(e.crescendoMax, k),
+      // (a combo lasts 8 s)
+      comboMs: e.comboMs + 2000,
     }),
   },
   {
@@ -2461,8 +2465,9 @@ export const CARDS: CardDefinition[] = [
     }),
   },
   {
-    // Barra pesada: the LEXIO bar asks for 20 % more (Tijeras 10 %) ·
-    // mejorada: SÚPER LEXIO ×3,5
+    // Barra pesada: the LEXIO bar asks for 20 % more and a combo lasts 4 s
+    // (Tijeras 10 % and 5 s) · mejorada: 15 % and 5 s (Tijeras 5 %, a usual
+    // combo). No perk: it only punishes less (chosen by the user)
     id: "heavyBar",
     kind: "pact",
     rarity: "common",
@@ -2470,8 +2475,8 @@ export const CARDS: CardDefinition[] = [
     scalable: true,
     apply: (e, up, k) => ({
       ...e,
-      lexioBarFactor: e.lexioBarFactor * (1 + 0.2 * k),
-      lexioSuperBonus: e.lexioSuperBonus + (up ? 0.5 : 0),
+      lexioBarFactor: e.lexioBarFactor * (1 + 0.2 * k - (up ? 0.05 : 0)),
+      comboMs: e.comboMs - 2000 * k + (up ? 1000 : 0),
     }),
   },
   // ── Families' pacts (December 2026) ──

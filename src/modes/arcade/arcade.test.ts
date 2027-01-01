@@ -55,6 +55,7 @@ import {
   lexioMarks,
   lexioMultiplier,
   lexioOnWord,
+  quickFill,
   lexioShares,
   lexioStarts,
   lightningPhase,
@@ -288,6 +289,12 @@ describe("LEXIO bar", () => {
     // A single word may pass both
     expect(lexioOnWord({ charge: 20, tier: 0 }, 18, marks)).toMatchObject({ tierUp: 2, climbed: 2 });
     expect(lexioOnWord({ charge: 20, tier: 0 }, 5, marks)).toMatchObject({ tierUp: 1, climbed: 1 });
+  });
+
+  it("a word within 6 s of the same player's last one fills half as much again (COMBO)", () => {
+    expect(quickFill(undefined, 1000)).toBe(1);
+    expect(quickFill(1000, 7000)).toBe(1.5);
+    expect(quickFill(1000, 7001)).toBe(1);
   });
 
   it("multiplies ×2 and ×3, whatever the goal; SÚPER LEXIO shows three starts", () => {

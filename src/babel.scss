@@ -7215,7 +7215,7 @@ html:not(.mobile) .babel-family[data-name] {
     pointer-events: none;
   }
 }
-// The card window: its families, what they mean
+// The card window: its family, in a line
 .babel-card-peek__families {
   display: flex;
   flex-direction: column;
@@ -7257,12 +7257,6 @@ html:not(.mobile) .babel-family[data-name] {
       height: 0.875rem;
     }
   }
-  > p {
-    margin: 0;
-    font-size: 0.75rem;
-    line-height: 1.3;
-    color: var(--clr-text-secondary);
-  }
 }
 html:not(.mobile) .babel-card-peek__families {
   strong {
@@ -7270,9 +7264,6 @@ html:not(.mobile) .babel-card-peek__families {
   }
   small {
     font-size: 0.75rem;
-  }
-  > p {
-    font-size: 0.875rem;
   }
 }
 

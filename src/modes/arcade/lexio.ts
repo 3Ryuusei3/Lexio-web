@@ -5,7 +5,8 @@ import { SCREEN_SIGN_MS } from "../../constant";
  * whenever no word came to mind).
  *
  * One bar for the whole level that never goes down: every word found fills it
- * with its letters, however long it took. 35 % of the board's letters, MODO
+ * with its letters, and half as much again if it comes right after another
+ * (quickFill; waiting takes nothing away). 35 % of the board's letters, MODO
  * LEXIO: every word is worth ×2 until the level ends and gives a hint letter.
  * 60 %, SÚPER LEXIO: ×3 until the end, and three words show how they
  * start as it comes in. Nothing to lose: once in, it stays.
@@ -63,6 +64,19 @@ export const wordCharge = (length: number, special = false, tuning: LexioTuning 
   (special ? SPECIAL_FILL : 1) *
   (length >= LONG_FILL_LETTERS ? (tuning.longFill ?? 1) : 1) *
   (length <= SHORT_FILL_LETTERS ? (tuning.shortFill ?? 1) : 1);
+
+/** COMBO: a word this soon after the same player's last one… */
+export const QUICK_MS = 6000;
+/** …fills this many times more, until SÚPER LEXIO: who strings words together
+ *  gets there more often, on purpose (the user). Going slowly loses nothing */
+export const QUICK_FILL = 1.5;
+/** What a word's charge is multiplied by (`last`: when the same player found
+ *  the one before, or later if MODO LEXIO's sign stopped the clock since) */
+export const quickFill = (last: number | undefined, now: number, ms = QUICK_MS) =>
+  isCombo(last, now, ms) ? QUICK_FILL : 1;
+/** (`ms`: how long a combo lasts, BABEL's cards change it) */
+export const isCombo = (last: number | undefined, now: number, ms = QUICK_MS) =>
+  last !== undefined && now - last <= ms;
 
 /** What a whole board would put in it (the special words count twice here
  *  too, so they get there sooner but the marks don't move; the rules on

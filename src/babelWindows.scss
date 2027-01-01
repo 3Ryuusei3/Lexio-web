@@ -687,7 +687,8 @@ html:not(.mobile) .modal .modal__content.babel-card-peek {
     align-items: center;
     gap: 1rem;
     width: 100%;
-    padding-inline: 0.125rem;
+    // (below, the family's icon has its edge)
+    padding: 0 0.125rem 0.25rem;
 
     > .babel-card {
       flex: none;
@@ -702,6 +703,24 @@ html:not(.mobile) .modal .modal__content.babel-card-peek {
     > .babel-card-peek__arrow {
       flex: 0 0 5.5rem;
       min-height: 3rem;
+    }
+  }
+}
+
+// (a low phone: everything in sight, without scroll; the card was taller than
+// what it says)
+@media (max-height: 43.75rem) {
+  .mobile .babel-card-peek .babel-card-peek__body {
+    gap: 0.75rem;
+
+    > .babel-card {
+      min-height: 13.5rem;
+    }
+    .babel-card-stats {
+      gap: 0.75rem;
+    }
+    .babel-floors__bars {
+      --plot: 4rem;
     }
   }
 }

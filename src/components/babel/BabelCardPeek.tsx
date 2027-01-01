@@ -18,7 +18,8 @@ import { cardRows, floorBars, isUnplayed, type CardOrder, type CardRow, type Flo
 import { CARD_BY_ID, cardFamilies, familyCounts, type OwnedCard } from "../../modes/babel/cards";
 import useGainText from "../../modes/babel/useGainText";
 
-/** Its families: what they are and how many of each you have */
+/** Its family and how many of its cards you have, in one line (the user:
+ *  there was too much to read, and it made phones scroll) */
 function Families({ cardId, owned }: { cardId: string; owned: OwnedCard[] }) {
   const { t } = useTranslation();
   const families = CARD_BY_ID[cardId]?.bonus ? [] : cardFamilies(cardId);
@@ -33,11 +34,10 @@ function Families({ cardId, owned }: { cardId: string; owned: OwnedCard[] }) {
               <FamilyGlyph family={f} />
             </span>
             <strong>{t(`babel.families.${f}`)}</strong>
-            <small>{t("babel.familyInfo.owned", { count: counts[f] ?? 0 })}</small>
+            <small>{t("babel.familyInfo.owned", { count: counts[f] ?? 0 })} · {t("babel.familyInfo.desc")}</small>
           </li>
         ))}
       </ul>
-      <p>{t("babel.familyInfo.desc")}</p>
     </div>
   );
 }

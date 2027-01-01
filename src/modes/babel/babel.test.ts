@@ -1125,7 +1125,12 @@ describe("BABEL LEXIO family", () => {
     expect(fx(["fever"]).lexioOffFactor).toBe(0.5);
     expect(babelLexioSteps(fx(["fever"], true))).toEqual([2.25, 3.25]);
     expect(fx(["heavyBar"]).lexioBarFactor).toBe(1.2);
-    expect(babelLexioSteps(fx(["heavyBar"], true))).toEqual([2, 3.5]);
+    expect(fx(["heavyBar"]).comboMs).toBe(-2000);
+    // (improved, it only punishes less)
+    expect(fx(["heavyBar"], true).lexioBarFactor).toBeCloseTo(1.15);
+    expect(fx(["heavyBar"], true).comboMs).toBe(-1000);
+    // (with Crescendo, that makes it longer, the usual)
+    expect(fx(["heavyBar", "crescendo"]).comboMs).toBe(0);
     expect(CARD_BY_ID.fever.multiplier).toBe(2);
     expect(CARD_BY_ID.heavyBar.multiplier).toBe(1.5);
   });

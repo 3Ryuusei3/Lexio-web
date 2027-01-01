@@ -12026,15 +12026,27 @@ html:not(.mobile) .arcade-screen--lost .arcade-breakdown {
     transition: width 0.7s cubic-bezier(0.3, 0, 0.2, 1);
   }
   // (short: a whole line crossed out what is written there)
-  > &__notch {
+  > .lexio-bar__notch {
     bottom: auto;
     width: 0.125rem;
     height: 0.5rem;
     margin-left: -0.0625rem;
     background: var(--clr-ink);
   }
+  // (utils/lexioFx empties it: how long the next word has for a COMBO)
+  > .lexio-bar__quick {
+    // (over the field's border, that covers the bar's edge)
+    inset: auto 0 var(--ink-w);
+    height: 0.25rem;
+    background: #7a35d8;
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  div:not([data-combo]) > & > .lexio-bar__quick {
+    visibility: hidden;
+  }
   // (utils/lexioFx moves it, once)
-  > &__shine {
+  > .lexio-bar__shine {
     width: 30%;
     background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), transparent);
     transform: translateX(-120%) skewX(-20deg);
@@ -15765,6 +15777,11 @@ html:not(.mobile) .game__container--home > .h-section > .home__container.home__c
   }
   > .babel-input-row > .lexio-field > .lexio-bar {
     border-radius: 0 0 var(--foot-radius) var(--foot-radius);
+
+    // (no border at its foot here)
+    > .lexio-bar__quick {
+      bottom: 0;
+    }
   }
   // TERMINAR, SUBIR, the cards: the foot's right end
   > .babel-input-row > button {

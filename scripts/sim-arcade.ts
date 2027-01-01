@@ -25,6 +25,7 @@ import {
   lexioMarks,
   lexioMultiplier,
   lexioOnWord,
+  quickFill,
   TIER_LEXIO,
   TIER_SUPER,
   wordCharge,
@@ -192,9 +193,11 @@ function simulateRun(tau: number, failsAt: number[], passPct: number[][]) {
     const marks = lexioMarks(boardCharge(board.possibleWords), 1, tuning);
     let lx = emptyLexio(marks, tuning);
     let lexioExtra = 0;
+    let before: number | undefined;
     for (const f of found.slice(0, used)) {
       lexioExtra += points(f.w) * (lexioMultiplier(lx.tier) - 1);
-      lx = lexioOnWord(lx, wordCharge(f.w.length, false, tuning), marks).state;
+      lx = lexioOnWord(lx, wordCharge(f.w.length, false, tuning) * quickFill(before, f.at * 1000), marks).state;
+      before = f.at * 1000;
     }
     st.levels++;
     if (lx.tier >= TIER_LEXIO) st.withLexio++;

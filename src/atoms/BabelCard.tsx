@@ -15,6 +15,7 @@ import {
   type Family,
   type Rarity,
 } from "../modes/babel/cards";
+import { softerPact } from "../modes/babel/useCardText";
 import useBabelStore from "../store/useBabelStore";
 import BabelGlyph, { FamilyGlyph } from "./BabelGlyph";
 import { EVENT_GLYPH, eventDescKey, eventRewardParams, type EventReward } from "../modes/babel/eventRewards";
@@ -250,7 +251,10 @@ export default function BabelCard({
   // A bonus (elite floors): its own colour; how much it gives now, and ×k
   // when it has stacked
   const bonus = !!card.bonus;
-  const desc = bonus
+  const softer = upgraded ? softerPact(i18n, cardId, halved) : null;
+  const desc = softer
+    ? t(softer)
+    : bonus
     ? t(`babel.cards.${cardId}.desc`, { n: bonusAmount(cardId, power) })
     : halved
     ? t(`babel.cards.${cardId}.descHalf`)
@@ -259,7 +263,7 @@ export default function BabelCard({
       : t(`babel.cards.${cardId}.desc`);
   // An improved pact: its punishment and, after it, what it gives now
   const withPerk =
-    upgraded && card.kind === "pact" && i18n.exists(`babel.cards.${cardId}.perk`)
+    upgraded && !softer && card.kind === "pact" && i18n.exists(`babel.cards.${cardId}.perk`)
       ? `${desc} · ${t("babel.upgrade.perk")}: ${t(`babel.cards.${cardId}.perk`)}`
       : desc;
   // A finisher: what it gives now (taken: with itself counted)

@@ -8,6 +8,8 @@ import {
   lexioMarks,
   lexioMultiplier,
   lexioOnWord,
+  lexioSignMs,
+  quickFill,
   lexioStarts,
   wordCharge,
   allowedHints,
@@ -51,6 +53,9 @@ export interface ArcadeRoundState {
   goldHints: Hint[];
   /** Of it: what FICHA DE ORO added (the rest is MODO LEXIO's) */
   goldExtra: number;
+  /** COMBO: how long it lasts, and whether it still counts in SÚPER LEXIO
+   *  (BABEL's cards; none: INFINITO's) */
+  combo?: { ms: number; keeps: boolean };
   /** The last seconds the round won or lost (LARGUITAS, CRISTAL): a key
    *  for its animation */
   clockFx: { id: number; seconds: number } | null;
@@ -88,6 +93,8 @@ interface Input {
   /** The round is over (no more hints) */
   over: boolean;
   wordPoints: (word: string) => number;
+  /** Rooms: who found a word (each one's quick words are their own) */
+  finderOf?: (word: string) => string | undefined;
   /** What the era's rules change (hints, bar, X tile, seconds) */
   effects: EraEffects;
   /** Rooms: how many play (they fill one bar, that asks for more) */
@@ -125,6 +132,7 @@ export default function useArcadeRound({
   startedAt,
   over,
   wordPoints,
+  finderOf,
   effects: eraEffects,
   players = 1,
   secretLetters = "",
@@ -178,6 +186,8 @@ export default function useArcadeRound({
   // (the words already counted: the list comes in the board's order, not
   // in the order they were found)
   const seen = useRef<Set<string>>(new Set());
+  // When each player found their last word (a quick one fills the bar more)
+  const lastBy = useRef(new Map<string, number>());
   // Words found out of MODO LEXIO (every WORDS_PER_HINT, a hint letter)
   const plainWords = useRef(0);
   // …and the letters due for those found in it (a group gets its share)
@@ -271,6 +281,8 @@ export default function useArcadeRound({
     // word)
     let modeWords = 0;
     let plainHints = 0;
+    // (words that come together, as after a reload, aren't quick by each other)
+    const before = new Map(lastBy.current);
     for (const w of fresh) {
       // (before it: every few words, a hint letter)
       if (state.tier === 0 && effects.wordsPerHint > 0) {
@@ -283,7 +295,10 @@ export default function useArcadeRound({
         inTier[w] = state.tier;
         modeWords++;
       }
-      const r = lexioOnWord(state, wordCharge(w.length, special(w), tuning), marks);
+      const by = finderOf?.(w) ?? "";
+      lastBy.current.set(by, now);
+      const gain = wordCharge(w.length, special(w), tuning) * quickFill(before.get(by), now);
+      const r = lexioOnWord(state, gain, marks);
       state = r.state;
       if (r.tierUp) started = r.tierUp;
     }
@@ -293,6 +308,8 @@ export default function useArcadeRound({
       setLexioTiers((prev) => ({ ...prev, ...inTier }));
     }
     if (started) {
+      // (the sign stops the clock: a combo's time too)
+      lastBy.current.forEach((at, by) => lastBy.current.set(by, at + lexioSignMs(started >= TIER_SUPER)));
       // (its sign: SÚPER LEXIO, the big one; the clocks stop with either)
       setMode({
         multiplier: lexioMultiplier(started),

@@ -20,7 +20,7 @@ import Word from "../../types/Word";
 import {
   BASE_EFFECTS,
   RELIC_TOTEM_SHARE,
-  CRESCENDO_GAP_MS,
+  STREAK_COMBOS,
   dominoes,
   babelWordPoints,
   computeEffects,
@@ -73,6 +73,9 @@ import {
   lexioMarks,
   lexioMultiplier,
   lexioOnWord,
+  isCombo,
+  QUICK_MS,
+  quickFill,
   lexioStarts,
   pickHint,
   pickWordStarts,
@@ -102,8 +105,6 @@ import { lifelineDue, lifelineSound, lifelineWords, pickLifeline } from "../life
 import { WORDLIST_COLUMNS } from "../../utils/wordColumns";
 import { usePlayLanguage } from "../../i18n/playLanguage";
 
-const STREAK_WORDS = 3;
-const STREAK_WINDOW_MS = 10000;
 /** Cristal mejorado: words in a row for its seconds */
 const CLEAN_STREAK = 5;
 /** Ladrón (boss and pact): no words taken with less time than this left */
@@ -119,10 +120,10 @@ export const TREASURER_MAX = Infinity;
 /** What MODO and SÚPER LEXIO multiply by on a floor: INFINITO's, plus what
  *  the cards add (Frenesí; Fiebre LEXIO and Barra pesada, mejoradas) */
 export const babelLexioSteps = (
-  e: Pick<BabelEffects, "lexioMultBonus" | "lexioFrenzy" | "lexioSuperBonus">,
+  e: Pick<BabelEffects, "lexioMultBonus" | "lexioFrenzy">,
 ): [number, number] => [
   LEXIO_STEPS[0] + e.lexioMultBonus + e.lexioFrenzy,
-  LEXIO_STEPS[1] + e.lexioMultBonus + e.lexioFrenzy + e.lexioSuperBonus,
+  LEXIO_STEPS[1] + e.lexioMultBonus + e.lexioFrenzy,
 ];
 
 interface Params {
@@ -275,9 +276,12 @@ export interface BabelStatus {
   crescendoMax: number;
   /** Remate: what its words are worth (×3) */
   finaleMultiplier: number;
-  /** Racha: words it takes (0: no Racha) and the time they have */
-  streakWords: number;
-  streakWindowMs: number;
+  /** Racha: combos it takes (0: no Racha) */
+  streakCombos: number;
+  /** How long a combo lasts, and whether it still counts in SÚPER LEXIO
+   *  (Racha, Crescendo) */
+  comboMs: number;
+  comboKeeps: boolean;
   /** Erudito on a board without hard letters: the letter that counts as
    *  one (its mark shows it) */
   scholarLetter: string;
@@ -344,6 +348,8 @@ export default function useBabelFloor({
   const [dimmed, setDimmed] = useState<string[] | null>(null);
   const [cooldownUntil, setCooldownUntil] = useState(0);
   const recentRef = useRef<number[]>([]);
+  /** Racha: times it has paid on this floor */
+  const streakPaidRef = useRef(0);
   const endedRef = useRef(false);
   /** Words found when the goal was first reached */
   const wordsAtGoalRef = useRef<number | null>(null);
@@ -879,6 +885,9 @@ export default function useBabelFloor({
   const plainPendingRef = useRef(0);
   /** Words found in MODO LEXIO on this floor (each one, a letter) */
   const modeWordsRef = useRef(0);
+  /** When each player found their last word (a quick one fills the bar more) */
+  const lastByRef = useRef(new Map<string, number>());
+  const comboMs = QUICK_MS + effects.comboMs;
   const lexioTuning = useMemo<LexioTuning>(
     () => ({
       barFactor: effects.lexioBarFactor,
@@ -963,6 +972,7 @@ export default function useBabelFloor({
       lastWordRef.current = null;
       huntedRef.current = false;
       recentRef.current = [];
+      streakPaidRef.current = 0;
       ceilingRef.current = 0;
       lexioRef.current = null;
       lexioGoldRef.current = 0;
@@ -970,6 +980,7 @@ export default function useBabelFloor({
       plainWordsRef.current = 0;
       plainPendingRef.current = 0;
       modeWordsRef.current = 0;
+      lastByRef.current.clear();
       return;
     }
     if (observer) return;
@@ -1033,6 +1044,8 @@ export default function useBabelFloor({
     let lexioModeWords = 0;
     // (words found before it: every few, a hint letter; Venda, none)
     let plainHints = 0;
+    // (Racha: one each time it pays)
+    let streakHints = 0;
     const lexioWordsNow: Record<string, number> = {};
     const wordScores: WordScores = {};
     const lexioTiersNow: Record<string, number> = {};
@@ -1051,7 +1064,10 @@ export default function useBabelFloor({
         : goldHinted.includes(word)
           ? goldHintBonus(boardPts)
           : 0;
+    // (words that come together aren't quick by each other)
+    const lastBy = new Map(lastByRef.current);
     for (const w of fresh) {
+      let signMs = 0;
       // (El Remolino's eye, El Camaleón: a guarded word gives no points, or
       // half of them; its seconds and coins stay)
       const guarded = guardedShare(w.word, run.bossGuard, now);
@@ -1080,6 +1096,9 @@ export default function useBabelFloor({
         useBabelStore.getState().patch({ lastWord: w.word });
       }
       const wordPts = babelWordPoints(w.word, POINTS_PER_LETTER, effects);
+      // COMBO: soon after the same player's last one
+      const by = w.guessedByName ?? "";
+      const combo = isCombo(lastBy.get(by), now, comboMs);
       // LEXIO: this word's multiplier, then the bar (the one that reaches a
       // mark counts as it was found: before it)
       const lexioStep = lexio.tier;
@@ -1101,9 +1120,17 @@ export default function useBabelFloor({
         }
       }
       {
-        const r = lexioOnWord(lexio, w.word.length, marks);
+        lastByRef.current.set(by, now);
+        const r = lexioOnWord(lexio, w.word.length * quickFill(lastBy.get(by), now, comboMs), marks);
         lexio = r.state;
-        if (r.tierUp) lexioStarted = r.tierUp;
+        if (r.tierUp) {
+          lexioStarted = r.tierUp;
+          // (the sign stops the clock: a combo's time too)
+          lastByRef.current.forEach((at, who) =>
+            lastByRef.current.set(who, at + lexioSignMs(lexio.tier >= TIER_SUPER)),
+          );
+          signMs = lexioSignMs(lexio.tier >= TIER_SUPER);
+        }
         lexioClimbed += r.climbed;
         // Crono LEXIO: seconds for each one reached
         sec("lexioClock", effects.lexioClimbSeconds * r.climbed);
@@ -1166,13 +1193,13 @@ export default function useBabelFloor({
       if (nth < effects.kickoffWords) sec(sourceCard(run.cards, "kickoff"), w.word.length * effects.kickoffPerLetter);
       // Estreno: its words also give a second per letter
       if (nth < effects.openingWords) sec("opening", w.word.length);
-      if (effects.streakSeconds) {
-        const recent = [...recentRef.current, now].filter((t) => now - t <= STREAK_WINDOW_MS);
-        if (recent.length >= STREAK_WORDS) {
+      // (Racha: every few combos, a hint too)
+      if (effects.streakSeconds && combo) {
+        recentRef.current = [...recentRef.current, now];
+        if (recentRef.current.length >= STREAK_COMBOS) {
           sec("streak", effects.streakSeconds);
+          streakHints++;
           recentRef.current = [];
-        } else {
-          recentRef.current = recent;
         }
       }
       // Special tiles: +2 s, a coin, its points again
@@ -1233,17 +1260,17 @@ export default function useBabelFloor({
       if (!cold && run.targetWords?.includes(w.word)) pts(goldenSource, prizeOf(w.word));
       else if (!cold && goldHinted.includes(w.word)) pts("golden", prizeOf(w.word));
       if (effects.comboCap) {
-        const combo = Math.min(comboRef.current * effects.comboStep, effects.comboCap);
+        const more = Math.min(comboRef.current * effects.comboStep, effects.comboCap);
         comboRef.current += 1;
-        pts("combo", combo);
+        pts("combo", more);
       }
-      // Crescendo: +10 % for each word in a row (up to +100 %)
+      // Crescendo: +10 % for each combo in a row (up to +100 %). Rooms:
+      // everyone's make it grow, and it ends when none comes in time
       if (effects.crescendoStep) {
         const c = crescendoRef.current;
-        const t = Date.now();
-        const n = t - c.at <= CRESCENDO_GAP_MS ? c.n : 0;
+        const n = combo ? c.n + 1 : isCombo(c.at || undefined, now, comboMs) ? c.n : 0;
         if (!cold) times("crescendo", 1 + Math.min(effects.crescendoMax, n * effects.crescendoStep));
-        crescendoRef.current = { n: n + 1, at: t };
+        crescendoRef.current = { n, at: now + signMs };
       }
       // Palabra de oro (event): coins and points
       if (w.word === run.goldenWord) {
@@ -1442,7 +1469,8 @@ export default function useBabelFloor({
         const h = letter();
         if (h) hints = [...hints, h];
       }
-      plainPendingRef.current += plainHints;
+      plainPendingRef.current += plainHints + shareStep(streakPaidRef.current, streakHints, share);
+      streakPaidRef.current += streakHints;
       while (plainPendingRef.current > 0) {
         const h = letter();
         if (!h) break;
@@ -1858,8 +1886,9 @@ export default function useBabelFloor({
       crescendoStep: effects.crescendoStep,
       crescendoMax: effects.crescendoMax,
       finaleMultiplier: effects.finaleMultiplier,
-      streakWords: effects.streakSeconds ? STREAK_WORDS : 0,
-      streakWindowMs: STREAK_WINDOW_MS,
+      streakCombos: effects.streakSeconds ? STREAK_COMBOS : 0,
+      comboMs,
+      comboKeeps: effects.streakSeconds > 0 || effects.crescendoStep > 0,
       scholarLetter: active ? effects.scholarLetter : "",
     },
     isBoss,
